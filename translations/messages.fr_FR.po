@@ -1480,6 +1480,9 @@ msgstr "Vue par mois"
 msgid "Weekly"
 msgstr "Hebdomadaire"
 
+msgid "At once"
+msgstr "Immédiatement"
+
 msgid "Daily"
 msgstr "Quotidien"
 
@@ -3788,6 +3791,9 @@ msgstr "Décompresser un fichier ZIP"
 
 msgid "Export as SCORM"
 msgstr "Export SCORM"
+
+msgid "Export as SCORM (offline)"
+msgstr "Exporter en SCORM (hors ligne)"
 
 msgid "All day"
 msgstr "Toute la journée"
@@ -6595,6 +6601,9 @@ msgstr "Créer un export spécial complet"
 
 msgid "Special let me select items"
 msgstr "Sélection manuelle des composants"
+
+msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
+msgstr "Les documents brouillons (non publiés) sont inclus dans l'export : leur nom de fichier se termine par (#) avant l'extension."
 
 msgid "Allow coaches to edit inside course sessions"
 msgstr "Autoriser les formateurs à éditer le contenu des sessions de cours"
@@ -14848,6 +14857,9 @@ msgstr "Librairies et fonctionnalités que le serveur doit être en mesure de fo
 msgid "PHP version"
 msgstr "Version de PHP"
 
+msgid "PHP server API (how PHP is run by the web server)"
+msgstr "API du serveur PHP (comment PHP est exécuté par le serveur web)"
+
 msgid "Support"
 msgstr "disponible"
 
@@ -21225,6 +21237,9 @@ msgstr "Veuillez vérifier votre courriel et suivre les instructions."
 
 msgid "Link expired, please try again."
 msgstr "Lien expiré, merci de recommencer la procédure."
+
+msgid "This link has expired. Please use the link in the most recent notification email."
+msgstr "Ce lien a expiré. Veuillez utiliser le lien du dernier e-mail de notification."
 
 msgid "Instructions for the password change procedure"
 msgstr "Instructions de changement de mot de passe"
@@ -40251,6 +40266,9 @@ msgstr "Sélectionnez un type de question pour créer une question."
 msgid "Click to preview"
 msgstr "Cliquer pour prévisualiser"
 
+msgid "Thresholds need to be set for the question validation to work."
+msgstr "Des seuils doivent être définis pour que la validation de la question fonctionne."
+
 msgid "Hide preview"
 msgstr "Masquer la prévisualisation"
 
@@ -43446,8 +43464,29 @@ msgstr "Clé du champ supplémentaire utilisateur à utiliser lors de la recherc
 msgid "JSON configuration for search prefilter fields."
 msgstr "Configuration JSON pour les champs de préfiltre de recherche."
 
-msgid "This records the migrations your database already carries, and leaves the newer ones pending so the update can execute them. Your data is not modified."
-msgstr "Cela enregistre les migrations déjà présentes dans votre base de données et laisse les plus récentes en attente afin que la mise à jour puisse les exécuter. Vos données ne sont pas modifiées."
+msgid "Fill in the migration history"
+msgstr "Renseigner l'historique des migrations"
+
+msgid "Fill in the history"
+msgstr "Renseigner l'historique"
+
+msgid "Doctrine, which runs the updates of Chamilo, needs a record in the version table for every migration applied to the database. Chamilo 2.0 and 3.0.0 created the database without these records, so the next update would try to apply every migration again over your current database."
+msgstr "Doctrine, qui exécute les mises à jour de Chamilo, a besoin d'un enregistrement dans la table version pour chaque migration appliquée à la base de données. Chamilo 2.0 et 3.0.0 ont créé la base de données sans ces enregistrements, de sorte que la prochaine mise à jour tenterait d'appliquer à nouveau toutes les migrations sur votre base de données actuelle."
+
+msgid "Your database structure already includes the changes of %s migrations."
+msgstr "La structure de votre base de données inclut déjà les modifications de %s migrations."
+
+msgid "The changes of %s newer migrations are not applied yet."
+msgstr "Les modifications de %s migrations plus récentes ne sont pas encore appliquées."
+
+msgid "This action adds the %s missing records to the version table. These migrations are not executed again, and your data is not modified."
+msgstr "Cette action ajoute les %s enregistrements manquants à la table version. Ces migrations ne sont pas exécutées à nouveau et vos données ne sont pas modifiées."
+
+msgid "After this action, the update applies only the %s pending migrations."
+msgstr "Après cette action, la mise à jour n'applique que les %s migrations en attente."
+
+msgid "After this action, your platform is up to date, and future updates work normally."
+msgstr "Après cette action, votre plateforme est à jour et les futures mises à jour fonctionnent normalement."
 
 msgid "%s migrations recorded. Your platform can now be updated normally."
 msgstr "%s migrations enregistrées. Votre plateforme peut maintenant être mise à jour normalement."
@@ -43455,11 +43494,23 @@ msgstr "%s migrations enregistrées. Votre plateforme peut maintenant être mise
 msgid "%s migrations recorded, and %s are still pending. Run the update to execute them."
 msgstr "%s migrations enregistrées, et %s sont encore en attente. Lancez la mise à jour pour les exécuter."
 
-msgid "Migration history not recorded yet: click to record it"
-msgstr "Historique des migrations pas encore enregistré : cliquez pour l'enregistrer"
+msgid "Migration history is empty: fill in the missing records"
+msgstr "L'historique des migrations est vide : renseigner les enregistrements manquants"
+
+msgid "Migration history is inconsistent: %s. Review it before you run the update"
+msgstr "L'historique des migrations est incohérent : %s. Vérifiez-le avant d'exécuter la mise à jour"
+
+msgid "%s migrations older than the last executed one are not recorded"
+msgstr "%s migrations plus anciennes que la dernière exécutée ne sont pas enregistrées"
+
+msgid "%s records match no migration of this version"
+msgstr "%s enregistrements ne correspondent à aucune migration de cette version"
 
 msgid "Migration history is recorded"
 msgstr "L'historique des migrations est enregistré"
+
+msgid "%s migrations pending: execute them from the command line"
+msgstr "%s migrations en attente : exécutez-les en ligne de commande"
 
 msgid "%s is present in the project root: delete it to close the upgrade endpoints"
 msgstr "%s est présent à la racine du projet : supprimez-le pour fermer les points d'accès de mise à niveau"
@@ -45157,6 +45208,186 @@ msgstr "Thème de couleurs (aperçu)"
 msgid "The themes storage is not writable. Check its file permissions before saving."
 msgstr "Le stockage des thèmes n'est pas accessible en écriture. Vérifiez les permissions des fichiers avant d'enregistrer."
 
+msgid "The recording will be saved with the correction."
+msgstr "L'enregistrement sera enregistré avec la correction."
+
+msgid "Create linked exercise"
+msgstr "Créer un exercice lié"
+
+msgid "Questions will be shared between both exercises. Editing a shared question affects both exercises. Continue?"
+msgstr "Les questions seront partagées entre les deux exercices. La modification d'une question partagée affecte les deux exercices. Continuer ?"
+
+msgid "Linked exercise created"
+msgstr "Exercice lié créé"
+
+msgid "My Files: total storage quota per user (MB)"
+msgstr "Mes fichiers : quota de stockage total par utilisateur (Mo)"
+
+msgid "Maximum total size in MB of personal files owned by each user. 0 means unlimited. This does not affect course quotas or BuyCourses benefits."
+msgstr "Taille totale maximale en Mo des fichiers personnels appartenant à chaque utilisateur. 0 signifie illimité. Cela n'affecte pas les quotas de cours ni les avantages BuyCourses."
+
+msgid "Dropbox: total storage quota per user (MB)"
+msgstr "Dropbox : quota de stockage total par utilisateur (Mo)"
+
+msgid "Maximum combined size of files uploaded by one user across courses. 0 means unlimited. Recipients do not incur a second charge."
+msgstr "Taille combinée maximale des fichiers téléversés par un utilisateur dans les cours. 0 signifie illimité. Les destinataires ne subissent pas de second décompte."
+
+msgid "Dropbox: total storage quota per course (MB)"
+msgstr "Dropbox : quota de stockage total par cours (Mo)"
+
+msgid "Maximum combined size of Dropbox files for one course, including sessions. 0 means unlimited. Separate from the Documents course quota."
+msgstr "Taille combinée maximale des fichiers Dropbox pour un cours, y compris les sessions. 0 signifie illimité. Distinct du quota Documents du cours."
+
+msgid "Dropbox storage quotas are enabled. Please upload files from the new Dropbox interface."
+msgstr "Les quotas de stockage Dropbox sont activés. Veuillez téléverser les fichiers depuis la nouvelle interface Dropbox."
+
+msgid "Your Dropbox storage quota has been reached. Delete some sent files or contact an administrator to increase the limit."
+msgstr "Votre quota de stockage Dropbox a été atteint. Supprimez des fichiers envoyés ou contactez un administrateur pour augmenter la limite."
+
+msgid "The Dropbox storage quota for this course has been reached. Delete some sent files or contact a teacher or administrator."
+msgstr "Le quota de stockage Dropbox de ce cours a été atteint. Supprimez des fichiers envoyés ou contactez un enseignant ou un administrateur."
+
+msgid "This file exceeds the maximum size allowed for Dropbox. Choose a smaller file."
+msgstr "Ce fichier dépasse la taille maximale autorisée pour la Dropbox. Choisissez un fichier plus petit."
+
+msgid "Show maximum score per question during the test"
+msgstr "Afficher le score maximum par question pendant le test"
+
+msgid "Expired certificates"
+msgstr "Certificats expirés"
+
+msgid "Disable account"
+msgstr "Désactiver le compte"
+
+msgid "Disable selected accounts"
+msgstr "Désactiver les comptes sélectionnés"
+
+msgid "Are you sure you want to disable the selected accounts?"
+msgstr "Voulez-vous vraiment désactiver les comptes sélectionnés ?"
+
+msgid "Disabled users cannot sign in until an administrator reactivates their account."
+msgstr "Les utilisateurs désactivés ne peuvent pas se connecter tant qu'un administrateur n'a pas réactivé leur compte."
+
+msgid "SVG only (maximum 256 KB)"
+msgstr "SVG uniquement (maximum 256 Ko)"
+
+msgid "The web updater must temporarily write to the whole Chamilo installation at %s to replace application code. Grant the web server write access only for the update, then restore restricted ownership and permissions. Do not use chmod 777."
+msgstr "Le programme de mise à jour web doit temporairement écrire dans toute l'installation Chamilo à %s pour remplacer le code de l'application. Accordez l'accès en écriture au serveur web uniquement pour la mise à jour, puis rétablissez la propriété et les permissions restreintes. N'utilisez pas chmod 777."
+
+msgid "Example Linux command (review before running): %s"
+msgstr "Exemple de commande Linux (à vérifier avant exécution) : %s"
+
+msgid "Composer dependencies have changed or vendor/autoload.php is missing. The web updater deliberately preserves vendor/ and cannot finish this update without matching PHP dependencies. Deploy them separately as the deployment owner; do not run Composer as the web server user."
+msgstr "Les dépendances Composer ont changé ou vendor/autoload.php est manquant. Le programme de mise à jour web préserve volontairement vendor/ et ne peut pas terminer cette mise à jour sans les dépendances PHP correspondantes. Déployez-les séparément en tant que propriétaire du déploiement ; n'exécutez pas Composer avec l'utilisateur du serveur web."
+
+msgid "The staged update does not contain compiled frontend entrypoints. Use a release package with public/build assets; Yarn is not required on a correctly packaged production server."
+msgstr "La mise à jour préparée ne contient pas les points d'entrée frontend compilés. Utilisez un paquet de version avec les ressources public/build ; Yarn n'est pas requis sur un serveur de production correctement empaqueté."
+
+msgid "The update package requires additional deployment steps before the installation can be considered complete. Review the warnings and install a complete release package."
+msgstr "Le paquet de mise à jour nécessite des étapes de déploiement supplémentaires avant que l'installation puisse être considérée comme terminée. Examinez les avertissements et installez un paquet de version complet."
+
+msgid "The PHP CLI used by the web updater is missing the mbstring extension (mb_ord, mb_strlen or mb_detect_encoding). Install or enable mbstring for the CLI PHP version, check php --ini and php -m, then retry cache:clear."
+msgstr "Le PHP CLI utilisé par le programme de mise à jour web n'a pas l'extension mbstring (mb_ord, mb_strlen ou mb_detect_encoding). Installez ou activez mbstring pour la version PHP CLI, vérifiez php --ini et php -m, puis réessayez cache:clear."
+
+msgid "Temporary update permissions"
+msgstr "Permissions temporaires de mise à jour"
+
+msgid "The web server must temporarily write to the Chamilo code to apply this update. Review the actual installation path and account before running commands. Never use chmod 777."
+msgstr "Le serveur web doit temporairement écrire dans le code Chamilo pour appliquer cette mise à jour. Vérifiez le chemin d'installation réel et le compte avant d'exécuter des commandes. N'utilisez jamais chmod 777."
+
+msgid "Restore permissions after the update"
+msgstr "Rétablir les permissions après la mise à jour"
+
+msgid "These commands use the original root and var directory owners captured at the first apply-plan check. They are examples only: do not run recursive ownership changes on installations with mixed file ownership. Restore ACLs and file modes separately if necessary."
+msgstr "Ces commandes utilisent les propriétaires d’origine des répertoires root et var capturés lors de la première vérification apply-plan. Ce ne sont que des exemples : n’exécutez pas de changements récursifs de propriété sur des installations à propriété de fichiers mixte. Restaurez séparément les ACL et les modes de fichiers si nécessaire."
+
+msgid "The original ownership snapshot could not be saved. Record ownership manually before changing permissions."
+msgstr "L’instantané de propriété d’origine n’a pas pu être enregistré. Notez manuellement la propriété avant de modifier les permissions."
+
+msgid "Only use these example commands if the installation originally had uniform ownership. Restore any mixed ownership or ACLs from your own backup."
+msgstr "N’utilisez ces commandes d’exemple que si l’installation avait à l’origine une propriété uniforme. Restaurez toute propriété mixte ou ACL à partir de votre propre sauvegarde."
+
+msgid "Database migrations can modify the database. Select them only after confirming backups and permissions."
+msgstr "Les migrations de base de données peuvent modifier la base de données. Sélectionnez-les uniquement après avoir confirmé les sauvegardes et les permissions."
+
+msgid "These commands can modify the cache or the database. Confirm backups before continuing."
+msgstr "Ces commandes peuvent modifier le cache ou la base de données. Confirmez les sauvegardes avant de continuer."
+
+msgid "I understand that database migrations can modify the database."
+msgstr "Je comprends que les migrations de base de données peuvent modifier la base de données."
+
+msgid "Post-apply actions are blocked because the release package readiness checks failed. Resolve those errors and review post-apply checks again."
+msgstr "Les actions post-application sont bloquées car les vérifications de préparation du paquet de version ont échoué. Résolvez ces erreurs et revoyez à nouveau les vérifications post-application."
+
+msgid "The import finished, but some content could not be restored: %s"
+msgstr "L’importation est terminée, mais certains contenus n’ont pas pu être restaurés : %s"
+
+msgid "SCORM learning paths were not imported. To import them, enable SCORM import within course import in the learning path settings."
+msgstr "Les parcours d’apprentissage SCORM n’ont pas été importés. Pour les importer, activez l’importation SCORM dans l’importation de cours, dans les paramètres des parcours d’apprentissage."
+
+msgid "Number of users by language"
+msgstr "Nombre d’utilisateurs par langue"
+
+msgid "All languages"
+msgstr "Toutes les langues"
+
+msgid "Select a ZIP file smaller than 10 MB."
+msgstr "Sélectionnez un fichier ZIP de moins de 10 Mo."
+
+msgid "Color theme imported"
+msgstr "Thème de couleurs importé"
+
+msgid "Theme renamed"
+msgstr "Thème renommé"
+
+msgid "Delete color theme"
+msgstr "Supprimer le thème de couleurs"
+
+msgid "Delete this theme permanently? This is only possible when it is not in use."
+msgstr "Supprimer définitivement ce thème ? Ce n'est possible que s'il n'est pas utilisé."
+
+msgid "Theme deleted"
+msgstr "Thème supprimé"
+
+msgid "Import color theme ZIP"
+msgstr "Importer un thème de couleurs (ZIP)"
+
+msgid "New theme name"
+msgstr "Nom du nouveau thème"
+
+msgid "Import theme ZIP"
+msgstr "Importer le thème (ZIP)"
+
+msgid "Export theme ZIP"
+msgstr "Exporter le thème (ZIP)"
+
+msgid "Rename theme"
+msgstr "Renommer le thème"
+
+msgid "Delete theme"
+msgstr "Supprimer le thème"
+
+msgid "Certificates whose validity period has ended."
+msgstr "Certificats dont la période de validité est terminée."
+
+msgid "External ID"
+msgstr "ID externe"
+
+msgid "Generate TXT"
+msgstr "Générer TXT"
+
+msgid "Generate XLSX"
+msgstr "Générer XLSX"
+
+msgid "Allow inviting non-friends to social groups"
+msgstr "Autoriser l’invitation de non-amis aux groupes sociaux"
+
+msgid "By default (off), the admin or moderator of a social group can only invite their own friends to it. Enable this to let them invite any user of the platform."
+msgstr "Par défaut (désactivé), l’administrateur ou le modérateur d’un groupe social ne peut y inviter que ses propres amis. Activez cette option pour leur permettre d’inviter n’importe quel utilisateur de la plateforme."
+
+msgid "Some of the selected users cannot be invited and were skipped"
+msgstr "Certains des utilisateurs sélectionnés ne peuvent pas être invités et ont été ignorés"
+
 msgid "Your first message in this thread must contain at least %d words (currently %d)."
 msgstr "Votre premier message dans ce fil de discussion doit contenir au moins %d mots (actuellement %d)."
 
@@ -45165,6 +45396,60 @@ msgstr "Vos messages suivants dans ce fil de discussion doivent contenir au moin
 
 msgid "Share of the thread's posts"
 msgstr "Part des messages du fil"
+
+msgid "AI course analyzer is disabled for this course."
+msgstr "L’analyseur de cours par IA est désactivé pour ce cours."
+
+msgid "AI-assisted skills mapping"
+msgstr "Cartographie des compétences assistée par IA"
+
+msgid "Add selected skills to referential and Gradebook"
+msgstr "Ajouter les compétences sélectionnées au référentiel et au carnet de notes"
+
+msgid "Analyzing course, please wait…"
+msgstr "Analyse du cours en cours, veuillez patienter…"
+
+msgid "Back to AI course analyzer"
+msgstr "Retour à l’analyseur de cours par IA"
+
+msgid "Course content and existing skills may be sent to an external AI provider. Only continue if sharing is authorized."
+msgstr "Le contenu du cours et les compétences existantes peuvent être envoyés à un fournisseur d’IA externe. Ne continuez que si le partage est autorisé."
+
+msgid "Criteria"
+msgstr "Critères"
+
+msgid "Existing skill"
+msgstr "Compétence existante"
+
+msgid "Match course content with existing skills or propose new skills for administrator approval."
+msgstr "Faire correspondre le contenu du cours aux compétences existantes ou proposer de nouvelles compétences pour validation par l’administrateur."
+
+msgid "New skill"
+msgstr "Nouvelle compétence"
+
+msgid "Only a platform administrator can create new skills."
+msgstr "Seul un administrateur de la plateforme peut créer de nouvelles compétences."
+
+msgid "Parent skill"
+msgstr "Compétence parente"
+
+msgid "Review all suggestions before adding skills. AI suggestions never change the referential automatically."
+msgstr "Examinez toutes les suggestions avant d’ajouter des compétences. Les suggestions de l’IA ne modifient jamais automatiquement le référentiel."
+
+msgid "Review suggested skills"
+msgstr "Examiner les compétences suggérées"
+
+msgid "Suggest skills for this course"
+msgstr "Suggérer des compétences pour ce cours"
+
+msgid "The selected session is used for analysis. Approved skills are attached to the main course Gradebook."
+msgstr "La session sélectionnée est utilisée pour l’analyse. Les compétences approuvées sont rattachées au carnet de notes du cours principal."
+
+msgid "You can review suggestions, but you do not have permission to assign skills to Gradebook."
+msgstr "Vous pouvez examiner les suggestions, mais vous n’avez pas l’autorisation d’assigner des compétences au carnet de notes."
+
+msgid "Invalid JSON syntax"
+msgstr "Syntaxe JSON invalide"
 
 msgid "Conversations"
 msgstr "Conversations"
@@ -45207,6 +45492,15 @@ msgstr "Supprimer l'image importée et rétablir l'image du thème ?"
 
 msgid "Theme image restored"
 msgstr "Image du thème rétablie"
+
+msgid "Login page (visitors who are not signed in)"
+msgstr "Page de connexion (visiteurs non connectés)"
+
+msgid "Interface of signed-in users"
+msgstr "Interface des utilisateurs connectés"
+
+msgid "Too many results. Please refine your search."
+msgstr "Trop de résultats. Veuillez affiner votre recherche."
 
 msgid "Password fortress: visual preview"
 msgstr "Forteresse des mots de passe : aperçu visuel"
@@ -45253,11 +45547,149 @@ msgstr "Trésor volé"
 msgid "Attack blocked"
 msgstr "Attaque repoussée"
 
+msgid "Automation"
+msgstr "Automatisation"
+
+msgid "Configure actions to run when the course opens or closes."
+msgstr "Configurer les actions à exécuter à l’ouverture ou à la fermeture du cours."
+
+msgid "Course opens now"
+msgstr "Le cours s’ouvre maintenant"
+
+msgid "Course ends now"
+msgstr "Le cours se termine maintenant"
+
+msgid "Add action"
+msgstr "Ajouter une action"
+
+msgid "Configured actions"
+msgstr "Actions configurées"
+
+msgid "No actions configured"
+msgstr "Aucune action configurée"
+
+msgid "Make content visible"
+msgstr "Rendre le contenu visible"
+
+msgid "Make content invisible"
+msgstr "Rendre le contenu invisible"
+
+msgid "Send survey invitation"
+msgstr "Envoyer une invitation au sondage"
+
+msgid "Send certificates to students"
+msgstr "Envoyer les certificats aux étudiants"
+
+msgid "Change course visibility"
+msgstr "Modifier la visibilité du cours"
+
+msgid "Execute the configured course actions now? Completed actions will not run again."
+msgstr "Exécuter maintenant les actions de cours configurées ? Les actions terminées ne seront pas relancées."
+
+msgid "Unable to load automation"
+msgstr "Impossible de charger l'automatisation"
+
+msgid "Automation action failed"
+msgstr "Échec de l'action d'automatisation"
+
+msgid "pending"
+msgstr "en attente"
+
+msgid "running"
+msgstr "en cours"
+
+msgid "success"
+msgstr "succès"
+
+msgid "This action is already configured."
+msgstr "Cette action est déjà configurée."
+
+msgid "Personality survey"
+msgstr "Questionnaire de personnalité"
+
+msgid "Personality surveys use preference categories and do not generate grades."
+msgstr "Les questionnaires de personnalité utilisent des catégories de préférence et ne génèrent pas de notes."
+
+msgid "Personality categories"
+msgstr "Catégories de personnalité"
+
+msgid "Define preference categories before adding personality questions. Each answer option must belong to a category."
+msgstr "Définissez les catégories de préférence avant d'ajouter des questions de personnalité. Chaque option de réponse doit appartenir à une catégorie."
+
+msgid "Personality category"
+msgstr "Catégorie de personnalité"
+
+msgid "Select a personality category for every answer option. The survey will display a preference profile, not a grade."
+msgstr "Sélectionnez une catégorie de personnalité pour chaque option de réponse. Le questionnaire affichera un profil de préférence, et non une note."
+
+msgid "Every personality option must have a valid category."
+msgstr "Chaque option de personnalité doit avoir une catégorie valide."
+
+msgid "Could not add category"
+msgstr "Impossible d'ajouter la catégorie"
+
+msgid "Category choice"
+msgstr "Choix de catégorie"
+
+msgid "Most / least agreement"
+msgstr "Accord le plus / le moins"
+
+msgid "Agreement scale"
+msgstr "Échelle d'accord"
+
+msgid "Preference ranking"
+msgstr "Classement des préférences"
+
+msgid "Survey type"
+msgstr "Type de questionnaire"
+
+msgid "Preference scores are descriptive, not grades or a clinical assessment."
+msgstr "Les scores de préférence sont descriptifs, et non des notes ni une évaluation clinique."
+
+msgid "Preference score"
+msgstr "Score de préférence"
+
+msgid "Your personality profile"
+msgstr "Votre profil de personnalité"
+
+msgid "Personality profile — all learners"
+msgstr "Profil de personnalité — tous les apprenants"
+
+msgid "Most like me"
+msgstr "Le plus comme moi"
+
+msgid "Least like me"
+msgstr "Le moins comme moi"
+
+msgid "Use the arrows to rank these options from most to least preferred."
+msgstr "Utilisez les flèches pour classer ces options de la plus à la moins préférée."
+
+msgid "Select rating"
+msgstr "Sélectionner une note"
+
 msgid "Download configuration for debugging"
 msgstr "Télécharger la configuration pour le diagnostic"
 
 msgid "The download excludes confidential values. Review the file before sharing it."
 msgstr "Le téléchargement exclut les valeurs confidentielles. Vérifiez le fichier avant de le partager."
+
+msgid "The selected file is empty."
+msgstr "Le fichier sélectionné est vide."
+
+msgid "ZIP uploads are unavailable on this server."
+msgstr "Les envois de fichiers ZIP ne sont pas disponibles sur ce serveur."
+
+msgid "The selected ZIP file is invalid."
+msgstr "Le fichier ZIP sélectionné n'est pas valide."
+
+msgid "The selected ZIP file contains no non-empty files."
+msgstr "Le fichier ZIP sélectionné ne contient aucun fichier non vide."
+
+msgid "Teachers can use JavaScript in WYSIWYG editors"
+msgstr "Les enseignants peuvent utiliser JavaScript dans les éditeurs WYSIWYG"
+
+msgid "When disabled, apply the teacher HTMLPurifier profile to content that was explicitly marked as trusted teacher HTML. Scripts and unsafe HTML attributes are removed from those paths. This is a global setting for all access URLs."
+msgstr "Lorsque cette option est désactivée, appliquer le profil HTMLPurifier enseignant au contenu explicitement marqué comme HTML enseignant de confiance. Les scripts et les attributs HTML non sécurisés sont supprimés de ces chemins. Il s'agit d'un paramètre global pour toutes les URL d'accès."
 
 msgid "Already attempted"
 msgstr "Déjà tenté"
@@ -45340,6 +45772,135 @@ msgstr "Éditer le JSON"
 msgid "The JSON of the access conditions must be a JSON object."
 msgstr "Le JSON des conditions d'accès doit être un objet JSON."
 
+msgid "Enable the CAS sign-in button when the server and portal URL are correctly configured."
+msgstr "Activer le bouton de connexion CAS lorsque le serveur et l'URL du portail sont correctement configurés."
+
+msgid "Use false to disable automatic creation, platform to use CAS attributes, or extldap to use the configured LDAP directory."
+msgstr "Utilisez false pour désactiver la création automatique, platform pour utiliser les attributs CAS, ou extldap pour utiliser l'annuaire LDAP configuré."
+
+msgid "Select CAS1, CAS2 (default), or CAS3. TLS is always required. The legacy SAML 1.1 protocol is not supported."
+msgstr "Sélectionnez CAS1, CAS2 (par défaut) ou CAS3. TLS est toujours requis. Le protocole SAML 1.1 historique n'est pas pris en charge."
+
+msgid "Update the first name, last name and email from the configured LDAP directory over verified LDAPS. Roles and passwords are never synchronized by CAS."
+msgstr "Mettre à jour le prénom, le nom et l'e-mail depuis l'annuaire LDAP configuré via LDAPS vérifié. Les rôles et les mots de passe ne sont jamais synchronisés par CAS."
+
+msgid "User authentication method not allowed"
+msgstr "Méthode d'authentification utilisateur non autorisée"
+
+msgid "Two-factor authentication is required for this account."
+msgstr "L'authentification à deux facteurs est requise pour ce compte."
+
+msgid "Migration completed with warnings"
+msgstr "Migration terminée avec des avertissements"
+
+msgid "Recoverable data issues recorded:"
+msgstr "Problèmes de données récupérables enregistrés :"
+
+msgid "Review affected content before use. The full report is available on the server at:"
+msgstr "Examinez le contenu concerné avant utilisation. Le rapport complet est disponible sur le serveur à :"
+
+msgid "Unable to summarize migration data issues. Ask the server administrator to check var/log/migration-data-issues."
+msgstr "Impossible de résumer les problèmes de données de migration. Demandez à l'administrateur du serveur de vérifier var/log/migration-data-issues."
+
+msgid "Download the migration report (global administrator login required)"
+msgstr "Télécharger le rapport de migration (connexion administrateur global requise)"
+
+msgid "Assign scores"
+msgstr "Attribuer des scores"
+
+msgid "Assign these scores to the selected questions?"
+msgstr "Attribuer ces scores aux questions sélectionnées ?"
+
+msgid "Below-full-score attempts"
+msgstr "Tentatives avec score inférieur au maximum"
+
+msgid "Edit classification"
+msgstr "Modifier la classification"
+
+msgid "Full-score attempts"
+msgstr "Tentatives avec score maximal"
+
+msgid "Occurrences"
+msgstr "Occurrences"
+
+msgid "Only unused single-answer questions owned by this context can receive bulk scores."
+msgstr "Seules les questions à réponse unique non utilisées et appartenant à ce contexte peuvent recevoir des scores en masse."
+
+msgid "Question classification updated"
+msgstr "Classification de la question mise à jour"
+
+msgid "Question scores updated"
+msgstr "Scores des questions mis à jour"
+
+msgid "Questions in test"
+msgstr "Questions dans le test"
+
+msgid "Statistics count completed, graded attempts in this course and session, using the current maximum question score. Partial scores count as below full score."
+msgstr "Les statistiques comptent les tentatives terminées et notées dans ce cours et cette session, en utilisant le score maximal actuel de la question. Les scores partiels sont comptés comme inférieurs au score maximal."
+
+msgid "Antivirus scan report"
+msgstr "Rapport d'analyse antivirus"
+
+msgid "Enable antivirus upload scanning"
+msgstr "Activer l'analyse antivirus des téléversements"
+
+msgid "Require a successful ClamAV scan for protected upload paths. Configure the daemon before enabling this setting. This setting is global for all access URLs."
+msgstr "Exiger une analyse ClamAV réussie pour les chemins de téléversement protégés. Configurez le démon avant d'activer ce paramètre. Ce paramètre est global pour toutes les URL d'accès."
+
+msgid "Infected"
+msgstr "Infecté"
+
+msgid "Scan error"
+msgstr "Erreur d'analyse"
+
+msgid "Threat"
+msgstr "Menace"
+
+msgid "Size (bytes)"
+msgstr "Taille (octets)"
+
+msgid "Export includes up to 10000 matching scans. Dates are in UTC."
+msgstr "L'export inclut jusqu'à 10 000 analyses correspondantes. Les dates sont en UTC."
+
+msgid "File upload rejected by antivirus."
+msgstr "Téléversement de fichier rejeté par l'antivirus."
+
+msgid "File upload rejected: antivirus scan could not be completed."
+msgstr "Téléversement de fichier rejeté : l'analyse antivirus n'a pas pu être terminée."
+
+msgid "File upload rejected: antivirus audit is unavailable."
+msgstr "Téléversement de fichier rejeté : l'audit antivirus est indisponible."
+
+msgid "Session ID"
+msgstr "ID de session"
+
+msgid "Each row represents a scan, not necessarily a separate upload."
+msgstr "Chaque ligne représente une analyse, pas nécessairement un téléversement distinct."
+
+msgid "Total scans"
+msgstr "Total des analyses"
+
+msgid "No threat detected"
+msgstr "Aucune menace détectée"
+
+msgid "HTTP upload"
+msgstr "Téléversement HTTP"
+
+msgid "Resource storage"
+msgstr "Stockage des ressources"
+
+msgid "Asset storage"
+msgstr "Stockage des actifs"
+
+msgid "ZIP entry"
+msgstr "Entrée ZIP"
+
+msgid "SCORM package"
+msgstr "Paquet SCORM"
+
+msgid "SCORM entry"
+msgstr "Entrée SCORM"
+
 msgid "((user_first_name)),<br /><br />You have obtained the certificate of the course ((course_title)).<br />You can view it here: ((certificate_link))"
 msgstr "((user_first_name)),<br /><br />Vous avez obtenu le certificat du cours ((course_title)).<br />Vous pouvez le consulter ici : ((certificate_link))"
 
@@ -45364,8 +45925,804 @@ msgstr "Test rapide : %s"
 msgid "Quick test: Document"
 msgstr "Test rapide : document"
 
+msgid "Invitation history"
+msgstr "Historique des invitations"
+
+msgid "No invitation history found"
+msgstr "Aucun historique d'invitation trouvé"
+
+msgid "Invitation history records messages accepted by Chamilo, not confirmed email delivery."
+msgstr "L'historique des invitations enregistre les messages acceptés par Chamilo, et non la confirmation de livraison des e-mails."
+
+msgid "Additional email addresses"
+msgstr "Adresses e-mail supplémentaires"
+
+msgid "Enter up to 50 external email addresses separated by commas, semicolons or line breaks. Existing invitations are not resent unless requested."
+msgstr "Saisissez jusqu'à 50 adresses e-mail externes séparées par des virgules, des points-virgules ou des sauts de ligne. Les invitations existantes ne sont pas renvoyées sauf demande."
+
+msgid "Automatically invite newly enrolled learners"
+msgstr "Inviter automatiquement les apprenants nouvellement inscrits"
+
+msgid "New enrollments are processed by the scheduled survey invitation command while the survey is open."
+msgstr "Les nouvelles inscriptions sont traitées par la commande planifiée d'invitation aux enquêtes tant que l'enquête est ouverte."
+
+msgid "Some external invitations could not be sent. Check the mail configuration and retry the failed recipients."
+msgstr "Certaines invitations externes n'ont pas pu être envoyées. Vérifiez la configuration du courrier et réessayez pour les destinataires en échec."
+
+msgid "Subscription column in the learner sessions report"
+msgstr "Colonne d'inscription dans le rapport des sessions de l'apprenant"
+
+msgid "In the reporting page of a learner, add a column to the list of session courses to subscribe the learner to a course of the session or unsubscribe them from it, one course at a time or several at once."
+msgstr "Dans la page de reporting d'un apprenant, ajouter une colonne à la liste des cours de session pour inscrire l'apprenant à un cours de la session ou le désinscrire, un cours à la fois ou plusieurs à la fois."
+
+msgid "Sessions progress summary in the learner report"
+msgstr "Résumé de la progression des sessions dans le rapport de l'apprenant"
+
+msgid "In the reporting page of a learner, show the average progress in each session, the time spent during the last week with an exportable detail, and a summary of the time spent per week over the last 52 weeks."
+msgstr "Dans la page de reporting d'un apprenant, afficher la progression moyenne dans chaque session, le temps passé au cours de la dernière semaine avec un détail exportable, et un résumé du temps passé par semaine sur les 52 dernières semaines."
+
+msgid "Show the theoretical time of courses"
+msgstr "Afficher le temps théorique des cours"
+
+msgid "Show the expected time to spend in each course next to the time actually spent, in the reporting page of a learner and in the session summary page. The expected time is read from the course extra field with the identifier 'theoretical_time', which has to be created first."
+msgstr "Afficher le temps attendu à passer dans chaque cours à côté du temps réellement passé, dans la page de reporting d'un apprenant et dans la page de résumé de session. Le temps attendu est lu depuis le champ supplémentaire du cours avec l'identifiant « theoretical_time », qui doit d'abord être créé."
+
+msgid "The original calculated variables are unavailable. Existing variations are preserved if the calculation is unchanged."
+msgstr "Les variables calculées d'origine sont indisponibles. Les variations existantes sont conservées si le calcul est inchangé."
+
+msgid "Theoretical time"
+msgstr "Durée théorique"
+
+msgid "Synthesis"
+msgstr "Synthèse"
+
+msgid "Average progress in sessions"
+msgstr "Progression moyenne dans les sessions"
+
+msgid "Time spent in courses last week"
+msgstr "Temps passé dans les cours la semaine dernière"
+
+msgid "Session progress"
+msgstr "Progression de la session"
+
+msgid "Weekly time spent summary"
+msgstr "Résumé hebdomadaire du temps passé"
+
+msgid "Time report"
+msgstr "Rapport de temps"
+
+msgid "Starting access date"
+msgstr "Date de début d'accès"
+
+msgid "Ending access date"
+msgstr "Date de fin d'accès"
+
+msgid "Email preview"
+msgstr "Aperçu de l'e-mail"
+
+msgid "This preview uses your own recipient details. Remote images and links are disabled."
+msgstr "Cet aperçu utilise vos propres informations de destinataire. Les images distantes et les liens sont désactivés."
+
+msgid "The email preview is unavailable."
+msgstr "L'aperçu de l'e-mail n'est pas disponible."
+
+msgid "Complete all learning paths before notifying the teacher."
+msgstr "Terminez tous les parcours d'apprentissage avant de notifier l'enseignant."
+
+msgid "No teacher is available to receive the notification."
+msgstr "Aucun enseignant n'est disponible pour recevoir la notification."
+
+msgid "Enroll the new user as a learner (optional)."
+msgstr "Inscrire le nouvel utilisateur en tant qu'apprenant (facultatif)."
+
+msgid "The user was created, but some enrollments could not be completed. Check the course and session subscriptions."
+msgstr "L'utilisateur a été créé, mais certaines inscriptions n'ont pas pu être terminées. Vérifiez les abonnements aux cours et aux sessions."
+
+msgid "Enrollment-relative announcement"
+msgstr "Annonce relative à l'inscription"
+
+msgid "Enrollment-relative announcements"
+msgstr "Annonces relatives à l'inscription"
+
+msgid "Add enrollment-relative announcement"
+msgstr "Ajouter une annonce relative à l'inscription"
+
+msgid "Days after enrollment"
+msgstr "Jours après l'inscription"
+
+msgid "Messages are scheduled from each learner’s registration date. Dates before the announcement was created are skipped."
+msgstr "Les messages sont planifiés à partir de la date d'inscription de chaque apprenant. Les dates antérieures à la création de l'annonce sont ignorées."
+
+msgid "Enter a valid subject, message and number of days within the session duration."
+msgstr "Saisissez un objet, un message et un nombre de jours valides dans la durée de la session."
+
+msgid "Needs review"
+msgstr "À revoir"
+
+msgid "Delete announcement and delivery history"
+msgstr "Supprimer l'annonce et l'historique d'envoi"
+
+msgid "Based on learner enrollment"
+msgstr "Basé sur l'inscription de l'apprenant"
+
+msgid "Browser local time"
+msgstr "Heure locale du navigateur"
+
+msgid "Fixed-date announcements processed"
+msgstr "Annonces à date fixe traitées"
+
+msgid "Invalid dispatch date."
+msgstr "Date d'envoi non valide."
+
+msgid "Reference date"
+msgstr "Date de référence"
+
+msgid "Remove attachment"
+msgstr "Supprimer la pièce jointe"
+
+msgid "Schedule type"
+msgstr "Type de planification"
+
+msgid "Send pending announcements"
+msgstr "Envoyer les annonces en attente"
+
+msgid "Send pending announcements for this session?"
+msgstr "Envoyer les annonces en attente pour cette session ?"
+
+msgid "Some announcement deliveries need review."
+msgstr "Certains envois d'annonces nécessitent une révision."
+
+msgid "Allow multiple files per submission"
+msgstr "Autoriser plusieurs fichiers par dépôt"
+
+msgid "Maximum number of submissions"
+msgstr "Nombre maximal de dépôts"
+
+msgid "0 means unlimited. The platform single-submission setting takes precedence."
+msgstr "0 signifie illimité. Le paramètre de dépôt unique de la plateforme prévaut."
+
+msgid "Submissions used: {0} of {1}"
+msgstr "Dépôts utilisés : {0} sur {1}"
+
+msgid "You have reached the maximum number of submissions."
+msgstr "Vous avez atteint le nombre maximal de dépôts."
+
+msgid "Select up to 10 files. Multiple files will be submitted together as one ZIP archive."
+msgstr "Sélectionnez jusqu'à 10 fichiers. Plusieurs fichiers seront déposés ensemble sous forme d'une archive ZIP."
+
+msgid "The file upload failed."
+msgstr "Le téléversement du fichier a échoué."
+
+msgid "File type not allowed."
+msgstr "Type de fichier non autorisé."
+
+msgid "Multiple files are not enabled for this assignment."
+msgstr "Les fichiers multiples ne sont pas activés pour ce devoir."
+
+msgid "Select between 2 and 10 files for one submission."
+msgstr "Sélectionnez entre 2 et 10 fichiers pour un seul dépôt."
+
+msgid "ZIP uploads are not allowed by the campus upload policy."
+msgstr "Les téléversements ZIP ne sont pas autorisés par la politique de téléversement du campus."
+
+msgid "The submission archive could not be created."
+msgstr "L'archive de dépôt n'a pas pu être créée."
+
+msgid "Enable training follow-up emails"
+msgstr "Activer les e-mails de suivi de formation"
+
+msgid "Enable recurring training reminders on this access URL. Configure the app:send-training-follow-ups command separately. Disabled by default."
+msgstr "Activer les rappels de formation récurrents sur cette URL d'accès. Configurez séparément la commande app:send-training-follow-ups. Désactivé par défaut."
+
+msgid "Training follow-up interval (days)"
+msgstr "Intervalle de suivi de formation (jours)"
+
+msgid "Minimum number of days between reminders and before the first reminder after enrollment or access starts (1 to 365)."
+msgstr "Nombre minimum de jours entre les rappels et avant le premier rappel après l'inscription ou le début d'accès (1 à 365)."
+
+msgid "Training follow-up recipients"
+msgstr "Destinataires du suivi de formation"
+
+msgid "Remind learners with incomplete learning paths, without an issued certificate when configured, or matching either condition."
+msgstr "Rappeler aux apprenants ayant des parcours incomplets, sans certificat délivré le cas échéant, ou correspondant à l'une ou l'autre condition."
+
+msgid "Training follow-up email subject"
+msgstr "Objet de l'e-mail de suivi de formation"
+
+msgid "Reusable plain-text email subject. Supports the same placeholders as the email body."
+msgstr "Objet d'e-mail en texte brut réutilisable. Prend en charge les mêmes espaces réservés que le corps de l'e-mail."
+
+msgid "Training follow-up email template"
+msgstr "Modèle d'e-mail de suivi de formation"
+
+msgid "Reusable plain-text email body. Placeholders: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+msgstr "Corps d'e-mail en texte brut réutilisable. Espaces réservés : ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+
+msgid "Certificate not issued"
+msgstr "Certificat non délivré"
+
+msgid "Either condition"
+msgstr "L'une ou l'autre condition"
+
+msgid "Question and answer forum"
+msgstr "Forum questions-réponses"
+
+msgid "Learners must answer before viewing other replies. Replies unlock after 30 minutes."
+msgstr "Les apprenants doivent répondre avant de voir les autres réponses. Les réponses se débloquent après 30 minutes."
+
+msgid "Other replies unlock 30 minutes after your first answer."
+msgstr "Les autres réponses se débloquent 30 minutes après votre première réponse."
+
+msgid "Available at"
+msgstr "Disponible à"
+
+msgid "Answer the question first. Other replies unlock after 30 minutes."
+msgstr "Répondez d'abord à la question. Les autres réponses se débloquent après 30 minutes."
+
+msgid "The question and answer editing window has ended."
+msgstr "La fenêtre d'édition des questions-réponses est terminée."
+
+msgid "Allow learners to edit their posts if they should be able to revise their answers during the first 30 minutes."
+msgstr "Autoriser les apprenants à modifier leurs messages s'ils doivent pouvoir réviser leurs réponses pendant les 30 premières minutes."
+
+msgid "Generate audio narration for each page"
+msgstr "Générer une narration audio pour chaque page"
+
+msgid "Audio provider"
+msgstr "Fournisseur audio"
+
+msgid "Audio narration supports up to five pages and 4096 characters per page. Text is sent to the selected audio provider."
+msgstr "La narration audio prend en charge jusqu'à cinq pages et 4096 caractères par page. Le texte est envoyé au fournisseur audio sélectionné."
+
+msgid "Select an audio provider and a maximum of five pages."
+msgstr "Sélectionnez un fournisseur audio et un maximum de cinq pages."
+
+msgid "The learning path was saved, but audio narration is incomplete. Generated: {0}. Missing: {1}."
+msgstr "Le parcours d'apprentissage a été enregistré, mais la narration audio est incomplète. Généré : {0}. Manquant : {1}."
+
+msgid "AI-generated narration"
+msgstr "Narration générée par IA"
+
+msgid "Select words"
+msgstr "Sélectionner des mots"
+
+msgid "Not marked"
+msgstr "Non marqué"
+
+msgid "Word groups"
+msgstr "Groupes de mots"
+
+msgid "Text to classify"
+msgstr "Texte à classer"
+
+msgid "Choose a group, then select words. Select a marked word again to clear it."
+msgstr "Choisissez un groupe, puis sélectionnez des mots. Sélectionnez à nouveau un mot marqué pour l'effacer."
+
+msgid "Enter one group per line and a plain text passage. Changing either clears the word selections."
+msgstr "Saisissez un groupe par ligne et un passage en texte brut. Modifier l'un ou l'autre efface les sélections de mots."
+
+msgid "Correctly marked words earn points. Incorrectly marked distractors deduct points, down to zero."
+msgstr "Les mots correctement marqués rapportent des points. Les distracteurs incorrectement marqués en déduisent, jusqu'à zéro."
+
+msgid "Define between 1 and 8 word groups, enter 2 to 300 words and mark at least one word."
+msgstr "Définissez entre 1 et 8 groupes de mots, saisissez de 2 à 300 mots et marquez au moins un mot."
+
+msgid "Identify and classify words in a text."
+msgstr "Identifier et classer des mots dans un texte."
+
+msgid "Edit this word selection question using the modern exercise editor."
+msgstr "Modifier cette question de sélection de mots avec l'éditeur d'exercices moderne."
+
+msgid "Insert GeoGebra"
+msgstr "Insérer GeoGebra"
+
+msgid "GeoGebra material URL"
+msgstr "URL du matériel GeoGebra"
+
+msgid "Enter a valid GeoGebra material URL."
+msgstr "Saisissez une URL de matériel GeoGebra valide."
+
+msgid "Scratch example project"
+msgstr "Projet Scratch d'exemple"
+
+msgid "Scratch project"
+msgstr "Projet Scratch"
+
+msgid "Preview Scratch project"
+msgstr "Aperçu du projet Scratch"
+
+msgid "Open in Scratch"
+msgstr "Ouvrir dans Scratch"
+
+msgid "For a Scratch assignment, add a public project link in Enrich question and ask learners to submit their own project URL."
+msgstr "Pour un devoir Scratch, ajoutez un lien de projet public dans Enrichir la question et demandez aux apprenants de soumettre l'URL de leur propre projet."
+
+msgid "Share your project on Scratch and paste its public project URL as your answer."
+msgstr "Partagez votre projet sur Scratch et collez l'URL publique de votre projet comme réponse."
+
+msgid "Alternative formats"
+msgstr "Formats alternatifs"
+
+msgid "Upload another version of this media file. The original file will be kept."
+msgstr "Téléversez une autre version de ce fichier multimédia. Le fichier d'origine sera conservé."
+
+msgid "Format label"
+msgstr "Libellé du format"
+
+msgid "Upload format"
+msgstr "Téléverser le format"
+
+msgid "Remove the alternative formats before replacing the original file."
+msgstr "Supprimez les formats alternatifs avant de remplacer le fichier d'origine."
+
+msgid "Require password change after administrator reset"
+msgstr "Exiger un changement de mot de passe après une réinitialisation par l'administrateur"
+
+msgid "Temporary password validity (hours)"
+msgstr "Validité du mot de passe temporaire (heures)"
+
+msgid "Require a new password after an administrator creates or resets a local password in the user administration forms or CSV import."
+msgstr "Exiger un nouveau mot de passe après qu'un administrateur a créé ou réinitialisé un mot de passe local dans les formulaires d'administration des utilisateurs ou l'import CSV."
+
+msgid "A positive value enables temporary passwords for administrative local password creation and resets. Zero disables expiration; the separate renewal setting may still require a password change."
+msgstr "Une valeur positive active les mots de passe temporaires pour la création et la réinitialisation administratives de mots de passe locaux. Zéro désactive l'expiration ; le paramètre de renouvellement distinct peut toujours exiger un changement de mot de passe."
+
+msgid "This temporary password has expired. Contact an administrator or request a password reset."
+msgstr "Ce mot de passe temporaire a expiré. Contactez un administrateur ou demandez une réinitialisation du mot de passe."
+
+msgid "Password change required."
+msgstr "Changement de mot de passe requis."
+
+msgid "Choose a password different from your temporary password."
+msgstr "Choisissez un mot de passe différent de votre mot de passe temporaire."
+
+msgid "Change your temporary password before continuing."
+msgstr "Changez votre mot de passe temporaire avant de continuer."
+
+msgid "Require 2FA for these roles"
+msgstr "Exiger la 2FA pour ces rôles"
+
+msgid "JSON. Roles listed here must set up two-factor authentication before using the platform. Requires Enable 2FA. Leave empty to keep 2FA optional. Exempt service accounts explicitly."
+msgstr "JSON. Les rôles listés ici doivent configurer l'authentification à deux facteurs avant d'utiliser la plateforme. Nécessite Activer la 2FA. Laissez vide pour garder la 2FA facultative. Exemptez explicitement les comptes de service."
+
+msgid "Invalid JSON for required 2FA roles."
+msgstr "JSON invalide pour les rôles 2FA requis."
+
+msgid "Required 2FA configuration must contain roles and only supported keys."
+msgstr "La configuration 2FA requise doit contenir des rôles et uniquement des clés prises en charge."
+
+msgid "Invalid required 2FA roles or option types."
+msgstr "Rôles 2FA requis ou types d’option non valides."
+
+msgid "Invalid or duplicate required 2FA role."
+msgstr "Rôle 2FA requis non valide ou en double."
+
+msgid "Invalid required 2FA exemption."
+msgstr "Exemption 2FA requise non valide."
+
+msgid "Enable 2FA must be turned on to require it for roles."
+msgstr "L’activation de la 2FA doit être activée pour l’exiger pour les rôles."
+
+msgid "Your role requires two-factor authentication."
+msgstr "Votre rôle exige l’authentification à deux facteurs."
+
+msgid "Regenerate recovery codes"
+msgstr "Régénérer les codes de récupération"
+
+msgid "Too many authentication attempts. Try again later."
+msgstr "Trop de tentatives d’authentification. Réessayez plus tard."
+
+msgid "Two-factor authentication"
+msgstr "Authentification à deux facteurs"
+
+msgid "Save these recovery codes in a safe place. Each code can be used only once."
+msgstr "Enregistrez ces codes de récupération en lieu sûr. Chaque code ne peut être utilisé qu’une seule fois."
+
+msgid "Your role requires two-factor authentication. Set it up to continue."
+msgstr "Votre rôle exige l’authentification à deux facteurs. Configurez-la pour continuer."
+
+msgid "QR code for your authenticator app"
+msgstr "Code QR pour votre application d’authentification"
+
+msgid "Manual setup key"
+msgstr "Clé de configuration manuelle"
+
+msgid "Set up two-factor authentication before"
+msgstr "Configurer l’authentification à deux facteurs avant"
+
+msgid "Regenerating recovery codes invalidates all previous recovery codes."
+msgstr "La régénération des codes de récupération invalide tous les codes de récupération précédents."
+
+msgid "Enter an authentication code or a recovery code."
+msgstr "Saisissez un code d’authentification ou un code de récupération."
+
+msgid "Authentication code"
+msgstr "Code d’authentification"
+
+msgid "Remind me later"
+msgstr "Me le rappeler plus tard"
+
+msgid "Reset 2FA"
+msgstr "Réinitialiser la 2FA"
+
+msgid "Two-factor authentication has been reset."
+msgstr "L’authentification à deux facteurs a été réinitialisée."
+
+msgid "Resetting two-factor authentication removes the current authenticator, recovery codes and remember-me tokens."
+msgstr "La réinitialisation de l’authentification à deux facteurs supprime l’authentificateur actuel, les codes de récupération et les jetons « se souvenir de moi »."
+
+msgid "Require re-enrolment"
+msgstr "Exiger une nouvelle inscription"
+
+msgid "Authentication code or recovery code"
+msgstr "Code d’authentification ou code de récupération"
+
+msgid "Set up two-factor authentication"
+msgstr "Configurer l’authentification à deux facteurs"
+
+msgid "Users matching the new role policy will be asked to set up two-factor authentication."
+msgstr "Les utilisateurs correspondant à la nouvelle politique de rôles seront invités à configurer l’authentification à deux facteurs."
+
+msgid "Course tool access rules"
+msgstr "Règles d’accès aux outils de cours"
+
+msgid "Optional JSON rules for forum access by course ID and private administrator-managed user extra fields. Use dedicated tool_access_ fields. All conditions must match. Platform administrators are exempt. Leave empty to disable."
+msgstr "Règles JSON facultatives pour l’accès au forum par identifiant de cours et champs supplémentaires utilisateur privés gérés par l’administrateur. Utilisez des champs tool_access_ dédiés. Toutes les conditions doivent correspondre. Les administrateurs de la plateforme sont exemptés. Laissez vide pour désactiver."
+
+msgid "Invalid course tool access rules."
+msgstr "Règles d’accès aux outils de cours non valides."
+
+msgid "Use an existing course and a private administrator-managed tool access field of the correct type."
+msgstr "Utilisez un cours existant et un champ d’accès aux outils privé géré par l’administrateur du type correct."
+
+msgid "You are not allowed to access this course tool."
+msgstr "Vous n’êtes pas autorisé à accéder à cet outil de cours."
+
+msgid "Allow learners to request aggregate study advice when explicitly enabled in their course."
+msgstr "Autoriser les apprenants à demander un conseil d’étude agrégé lorsqu’il est explicitement activé dans leur cours."
+
+msgid "Allow learners to request their own Student Success analysis"
+msgstr "Autoriser les apprenants à demander leur propre analyse de réussite étudiante"
+
+msgid "Allow teachers to read learner-requested analyses. Disabled by default for privacy."
+msgstr "Autoriser les enseignants à lire les analyses demandées par les apprenants. Désactivé par défaut pour la confidentialité."
+
+msgid "Always"
+msgstr "Toujours"
+
+msgid "Analyse my progress"
+msgstr "Analyser ma progression"
+
+msgid "Analysis content is retained for %s days when scheduled cleanup is enabled."
+msgstr "Le contenu des analyses est conservé pendant %s jours lorsque le nettoyage planifié est activé."
+
+msgid "Analysis content is retained until you delete it."
+msgstr "Le contenu des analyses est conservé jusqu’à ce que vous le supprimiez."
+
+msgid "Automatic"
+msgstr "Automatique"
+
+msgid "Calendar day, week or month."
+msgstr "Jour, semaine ou mois civil."
+
+msgid "Completed analyses per learner and course context per quota period. Zero means unlimited."
+msgstr "Analyses terminées par apprenant et contexte de cours par période de quota. Zéro signifie illimité."
+
+msgid "Daily usage for the current portal (UTC). Token totals may include conservative estimates for pending or unreported requests."
+msgstr "Utilisation quotidienne pour le portail actuel (UTC). Les totaux de jetons peuvent inclure des estimations prudentes pour les demandes en attente ou non signalées."
+
+msgid "Days to retain analysis content. Zero means keep until deleted."
+msgstr "Jours de conservation du contenu des analyses. Zéro signifie conserver jusqu’à suppression."
+
+msgid "Delete all my analyses"
+msgstr "Supprimer toutes mes analyses"
+
+msgid "Enable learner self-service analysis"
+msgstr "Activer l’analyse en libre-service pour les apprenants"
+
+msgid "Enable the course analyser before learner self-service analysis."
+msgstr "Activez l’analyseur de cours avant l’analyse en libre-service des apprenants."
+
+msgid "Estimated requests"
+msgstr "Demandes estimées"
+
+msgid "Generated with AI. It may contain mistakes. If something seems wrong, talk to your teacher."
+msgstr "Généré par IA. Des erreurs sont possibles. Si quelque chose semble incorrect, parlez-en à votre enseignant."
+
+msgid "High priority"
+msgstr "Priorité haute"
+
+msgid "I understand"
+msgstr "J’ai compris"
+
+msgid "Learner analysis age threshold"
+msgstr "Seuil d’âge pour l’analyse des apprenants"
+
+msgid "Learner analysis audience"
+msgstr "Public de l’analyse des apprenants"
+
+msgid "Learner analysis cooldown minutes"
+msgstr "Délai d'attente (minutes) entre analyses apprenant"
+
+msgid "Learner analysis monthly token budget"
+msgstr "Budget mensuel de jetons pour l'analyse apprenant"
+
+msgid "Learner analysis quota period"
+msgstr "Période de quota d'analyse apprenant"
+
+msgid "Learner analysis retention days"
+msgstr "Jours de conservation des analyses apprenant"
+
+msgid "Learner analysis usage"
+msgstr "Utilisation de l'analyse apprenant"
+
+msgid "Learner-requested analyses"
+msgstr "Analyses demandées par l'apprenant"
+
+msgid "Looking at your results…"
+msgstr "Examen de vos résultats…"
+
+msgid "Low priority"
+msgstr "Priorité basse"
+
+msgid "Maximum learner analyses"
+msgstr "Nombre maximal d'analyses apprenant"
+
+msgid "Medium priority"
+msgstr "Priorité moyenne"
+
+msgid "Minimum elapsed minutes between completed analyses."
+msgstr "Nombre minimal de minutes écoulées entre deux analyses terminées."
+
+msgid "My learning coach"
+msgstr "Mon coach d'apprentissage"
+
+msgid "Optional per-portal token budget. Usage may be estimated. Zero means unlimited."
+msgstr "Budget de jetons optionnel par portail. L'utilisation peut être estimée. Zéro signifie illimité."
+
+msgid "Personal analyses are not enabled in this course."
+msgstr "Les analyses personnelles ne sont pas activées dans ce cours."
+
+msgid "Personal analyses are paused while you are taking a test."
+msgstr "Les analyses personnelles sont en pause pendant que vous passez un test."
+
+msgid "Please accept the current privacy notice first."
+msgstr "Veuillez d'abord accepter l'avis de confidentialité en vigueur."
+
+msgid "Prepare this course for learner analyses"
+msgstr "Préparer ce cours pour les analyses apprenant"
+
+msgid "Privacy notice"
+msgstr "Avis de confidentialité"
+
+msgid "Quota period ends: %s"
+msgstr "Fin de la période de quota : %s"
+
+msgid "Request personal study advice based on a sample of your learning activity."
+msgstr "Demander des conseils d'étude personnalisés à partir d'un échantillon de votre activité d'apprentissage."
+
+msgid "Share learner analyses with teachers"
+msgstr "Partager les analyses apprenant avec les enseignants"
+
+msgid "Study tips"
+msgstr "Conseils d'étude"
+
+msgid "Summary"
+msgstr "Résumé"
+
+msgid "The AI service configured by your institution receives aggregate activity counts and learning path progress. It does not receive your name, email, files, answers or teacher instructions."
+msgstr "Le service d'IA configuré par votre établissement reçoit des totaux d'activité agrégés et la progression dans les parcours. Il ne reçoit ni votre nom, ni votre e-mail, ni vos fichiers, ni vos réponses, ni les consignes des enseignants."
+
+msgid "The analysis could not be completed. Please try again later."
+msgstr "L'analyse n'a pas pu être terminée. Veuillez réessayer plus tard."
+
+msgid "The analysis is not available right now. Please try again later or ask your teacher."
+msgstr "L'analyse n'est pas disponible pour le moment. Veuillez réessayer plus tard ou demander à votre enseignant."
+
+msgid "This course is prepared for learner analyses."
+msgstr "Ce cours est préparé pour les analyses apprenant."
+
+msgid "Tokens"
+msgstr "Jetons"
+
+msgid "Too many results. Select a shorter date range."
+msgstr "Trop de résultats. Sélectionnez une plage de dates plus courte."
+
+msgid "Topics to reinforce"
+msgstr "Sujets à renforcer"
+
+msgid "Try again from %s"
+msgstr "Réessayer à partir de %s"
+
+msgid "Unlimited analyses"
+msgstr "Analyses illimitées"
+
+msgid "Use a young learner prompt automatically, always or never."
+msgstr "Utiliser automatiquement, toujours ou jamais une invite pour jeune apprenant."
+
+msgid "What you're doing well"
+msgstr "Ce que vous réussissez bien"
+
+msgid "You can delete your analyses from the history below. Deleting a result does not reset your quota."
+msgstr "Vous pouvez supprimer vos analyses dans l'historique ci-dessous. Supprimer un résultat ne réinitialise pas votre quota."
+
+msgid "You have used all your analyses for this period."
+msgstr "Vous avez utilisé toutes vos analyses pour cette période."
+
+msgid "You just received an analysis. Try the suggested next steps before requesting another."
+msgstr "Vous venez de recevoir une analyse. Essayez les prochaines étapes suggérées avant d'en demander une autre."
+
+msgid "Young learner age threshold, between 1 and 18."
+msgstr "Seuil d'âge du jeune apprenant, entre 1 et 18."
+
+msgid "Your analyses are not shared with teachers through course reporting."
+msgstr "Vos analyses ne sont pas partagées avec les enseignants via les rapports du cours."
+
+msgid "Your analysis is already being prepared…"
+msgstr "Votre analyse est déjà en cours de préparation…"
+
+msgid "Your next steps"
+msgstr "Vos prochaines étapes"
+
+msgid "Your teacher has not prepared this course for personal analyses yet."
+msgstr "Votre enseignant n'a pas encore préparé ce cours pour les analyses personnelles."
+
+msgid "Your teachers may see analyses created after you accept this notice."
+msgstr "Vos enseignants peuvent voir les analyses créées après votre acceptation de cet avis."
+
+msgid "%s analyses remaining out of %s"
+msgstr "%s analyses restantes sur %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Deleting messages: %s of %s"
+msgstr "Suppression des messages : %s sur %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s"
+msgstr "Messages supprimés : %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s. Deletion not confirmed: %s. Refresh and try again."
+msgstr "Messages supprimés : %s. Suppression non confirmée : %s. Actualisez et réessayez."
+
+msgid "Too many registration attempts from your network. Please try again later."
+msgstr "Trop de tentatives d'inscription depuis votre réseau. Veuillez réessayer plus tard."
+
+msgid "This value is too long. It should have %s characters or less."
+msgstr "Cette valeur est trop longue. Elle doit comporter %s caractères ou moins."
+
+msgid "This file type is not allowed."
+msgstr "Ce type de fichier n'est pas autorisé."
+
+msgid "The file is too large."
+msgstr "Le fichier est trop volumineux."
+
+msgid "A valid start and end date are required."
+msgstr "Une date de début et une date de fin valides sont requises."
+
+msgid "Are you sure you want to cancel \"%s\"?"
+msgstr "Voulez-vous vraiment annuler \"%s\" ?"
+
+msgid "Cancel meeting"
+msgstr "Annuler la réunion"
+
+msgid "Copy meeting link"
+msgstr "Copier le lien de la réunion"
+
+msgid "Create a course announcement for this meeting"
+msgstr "Créer une annonce de cours pour cette réunion"
+
+msgid "Edit Microsoft Teams meeting"
+msgstr "Modifier la réunion Microsoft Teams"
+
+msgid "Global conferences"
+msgstr "Conférences globales"
+
+msgid "Join Microsoft Teams meeting"
+msgstr "Rejoindre la réunion Microsoft Teams"
+
+msgid "Join meeting"
+msgstr "Rejoindre la réunion"
+
+msgid "Meeting details"
+msgstr "Détails de la réunion"
+
+msgid "Meeting link copied."
+msgstr "Lien de la réunion copié."
+
+msgid "Microsoft Teams"
+msgstr "Microsoft Teams"
+
+msgid "Microsoft Teams integration is not configured."
+msgstr "L'intégration Microsoft Teams n'est pas configurée."
+
+msgid "Microsoft Teams meeting"
+msgstr "Réunion Microsoft Teams"
+
+msgid "Microsoft sign-in could not be completed. Please try joining the meeting again."
+msgstr "La connexion Microsoft n'a pas pu être effectuée. Veuillez réessayer de rejoindre la réunion."
+
+msgid "No past conferences."
+msgstr "Aucune conférence passée."
+
+msgid "No upcoming conferences."
+msgstr "Aucune conférence à venir."
+
+msgid "Organizer"
+msgstr "Organisateur"
+
+msgid "Past conferences"
+msgstr "Conférences passées"
+
+msgid "Personal conferences"
+msgstr "Conférences personnelles"
+
+msgid "Schedule Microsoft Teams meeting"
+msgstr "Planifier une réunion Microsoft Teams"
+
+msgid "Schedule meeting"
+msgstr "Planifier une réunion"
+
+msgid "Sign in to Microsoft with the same account used by this meeting organizer, then try again."
+msgstr "Connectez-vous à Microsoft avec le même compte que celui utilisé par l'organisateur de cette réunion, puis réessayez."
+
+msgid "Start Microsoft Teams meeting"
+msgstr "Démarrer la réunion Microsoft Teams"
+
+msgid "Start meeting"
+msgstr "Démarrer la réunion"
+
+msgid "The meeting join link is not available."
+msgstr "Le lien pour rejoindre la réunion n'est pas disponible."
+
+msgid "The meeting starts immediately and is created with a one-hour duration."
+msgstr "La réunion démarre immédiatement et est créée avec une durée d'une heure."
+
+msgid "The meeting was cancelled."
+msgstr "La réunion a été annulée."
+
+msgid "The meeting was created, but its announcement could not be created because the join link is missing."
+msgstr "La réunion a été créée, mais son annonce n'a pas pu être créée car le lien pour la rejoindre est manquant."
+
+msgid "The meeting was created, but the course announcement could not be created."
+msgstr "La réunion a été créée, mais l'annonce du cours n'a pas pu être créée."
+
+msgid "The meeting was created."
+msgstr "La réunion a été créée."
+
+msgid "The meeting was scheduled."
+msgstr "La réunion a été planifiée."
+
+msgid "The meeting was updated."
+msgstr "La réunion a été mise à jour."
+
+msgid "Upcoming"
+msgstr "À venir"
+
+msgid "Upcoming conferences"
+msgstr "Conférences à venir"
+
+msgid "You are not allowed to manage Microsoft Teams meetings in this context."
+msgstr "Vous n'êtes pas autorisé à gérer les réunions Microsoft Teams dans ce contexte."
+
+msgid "%s conference"
+msgstr "%s conférence"
+
+msgid "%s conferences"
+msgstr "%s conférences"
+
 msgid "Temporary password"
 msgstr "Mot de passe temporaire"
+
+msgid "Temporary password valid until %s"
+msgstr "Mot de passe temporaire valable jusqu'au %s"
+
+msgid "The temporary password could not be generated."
+msgstr "Le mot de passe temporaire n'a pas pu être généré."
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Logins with a temporary password"
+msgstr "Connexions avec un mot de passe temporaire"
 
 msgid "Show the base course forum threads in sessions"
 msgstr "Afficher les fils de forum du cours de base dans les sessions"
@@ -45480,6 +46837,33 @@ msgstr "J’accepte la publication des métadonnées de la compétence et l’é
 
 msgid "Issuance requested. Refresh this page when processing is complete."
 msgstr "Émission demandée. Actualisez cette page une fois le traitement terminé."
+
+msgid "Database system"
+msgstr "Système de base de données"
+
+msgid "MySQL / MariaDB"
+msgstr "MySQL / MariaDB"
+
+msgid "SQLite (beta)"
+msgstr "SQLite (bêta)"
+
+msgid "PostgreSQL (beta)"
+msgstr "PostgreSQL (bêta)"
+
+msgid "Support for SQLite and PostgreSQL is experimental: do not use it in production."
+msgstr "La prise en charge de SQLite et PostgreSQL est expérimentale : ne l'utilisez pas en production."
+
+msgid "Database file"
+msgstr "Fichier de base de données"
+
+msgid "The database is a file inside the var/ directory of Chamilo, created if it does not exist. ex. var/data/chamilo.sqlite"
+msgstr "La base de données est un fichier dans le répertoire var/ de Chamilo, créé s'il n'existe pas. ex. var/data/chamilo.sqlite"
+
+msgid "The database is created if the user is allowed to create databases; otherwise, create it first and enter its name here."
+msgstr "La base de données est créée si l'utilisateur est autorisé à créer des bases de données ; sinon, créez-la d'abord et saisissez son nom ici."
+
+msgid "ex. 5432"
+msgstr "ex. 5432"
 
 msgid "A CSV record contains more values than its header."
 msgstr "Une ligne CSV contient plus de valeurs que son en-tête."
@@ -45672,6 +47056,24 @@ msgstr "Ancien éditeur"
 
 msgid "Save extra fields"
 msgstr "Enregistrer les champs supplémentaires"
+
+msgid "Some classes are outside this portal. Catalogue access is read-only. Only local classes are listed."
+msgstr "Certaines classes sont hors de ce portail. L'accès au catalogue est en lecture seule. Seules les classes locales sont listées."
+
+msgid "This field has multiple stored values. Review the duplicate records before editing."
+msgstr "Ce champ contient plusieurs valeurs stockées. Vérifiez les enregistrements en double avant de modifier."
+
+msgid "The stored checkbox value does not identify individual options."
+msgstr "La valeur de case à cocher stockée n'identifie pas les options individuelles."
+
+msgid "This file has no safe local preview."
+msgstr "Ce fichier n'a pas d'aperçu local sûr."
+
+msgid "No choices are configured for this field."
+msgstr "Aucun choix n'est configuré pour ce champ."
+
+msgid "A saved choice is no longer available. The original value has been preserved."
+msgstr "Un choix enregistré n'est plus disponible. La valeur d'origine a été conservée."
 
 msgid "Some catalogue classes are outside this portal. Use the legacy editor to review them."
 msgstr "Certaines classes du catalogue appartiennent à un autre portail. Utilisez l’ancien éditeur pour les vérifier."
@@ -45871,41 +47273,29 @@ msgstr "Colonne CSV obligatoire manquante : Status."
 msgid "Unable to read import file."
 msgstr "Impossible de lire le fichier d’importation."
 
-msgid "Select a ZIP file smaller than 10 MB."
-msgstr "Sélectionnez un fichier ZIP de moins de 10 Mo."
+msgid "Disable custom CSS"
+msgstr "Désactiver le CSS personnalisé"
 
-msgid "Color theme imported"
-msgstr "Thème de couleurs importé"
+msgid "Custom CSS setting saved"
+msgstr "Paramètre CSS personnalisé enregistré"
 
-msgid "Theme renamed"
-msgstr "Thème renommé"
+msgid "This theme contains custom CSS"
+msgstr "Ce thème contient du CSS personnalisé"
 
-msgid "Delete color theme"
-msgstr "Supprimer le thème de couleurs"
+msgid "Custom CSS can change how any page of the platform looks, for every user, including the login page. A malicious theme could use it to hide or fake buttons, links or messages, for example to trick users into entering their password on a fake form, or to make administration pages unusable. Such changes can be limited to specific pages, roles or devices, so they may not show up in a quick preview."
+msgstr "Le CSS personnalisé peut modifier l'apparence de n'importe quelle page de la plateforme, pour tous les utilisateurs, y compris la page de connexion. Un thème malveillant pourrait l'utiliser pour masquer ou falsifier des boutons, liens ou messages, par exemple pour inciter les utilisateurs à saisir leur mot de passe sur un faux formulaire, ou pour rendre les pages d'administration inutilisables. De telles modifications peuvent être limitées à des pages, rôles ou appareils spécifiques, et peuvent donc ne pas apparaître dans un aperçu rapide."
 
-msgid "Delete this theme permanently? This is only possible when it is not in use."
-msgstr "Supprimer définitivement ce thème ? Ce n'est possible que s'il n'est pas utilisé."
+msgid "Chamilo removes external resources and known dangerous instructions from this file, but cannot detect misleading visual changes."
+msgstr "Chamilo supprime les ressources externes et les instructions dangereuses connues de ce fichier, mais ne peut pas détecter les modifications visuelles trompeuses."
 
-msgid "Theme deleted"
-msgstr "Thème supprimé"
+msgid "Only import themes from a source you trust. The theme is added as inactive: preview it on several pages before making it the current theme. If a theme breaks the interface, you can disable its custom CSS from Administration > System > Colors, or by adding ?nocustomcss=1 to any page URL as an administrator."
+msgstr "N'importez des thèmes que depuis une source de confiance. Le thème est ajouté comme inactif : prévisualisez-le sur plusieurs pages avant de le définir comme thème actuel. Si un thème casse l'interface, vous pouvez désactiver son CSS personnalisé depuis Administration > Système > Couleurs, ou en ajoutant ?nocustomcss=1 à l'URL de n'importe quelle page en tant qu'administrateur."
 
-msgid "Rename theme"
-msgstr "Renommer le thème"
+msgid "I trust the source of this theme"
+msgstr "Je fais confiance à la source de ce thème"
 
-msgid "Export theme ZIP"
-msgstr "Exporter le thème (ZIP)"
-
-msgid "Delete theme"
-msgstr "Supprimer le thème"
-
-msgid "Import color theme ZIP"
-msgstr "Importer un thème de couleurs (ZIP)"
-
-msgid "New theme name"
-msgstr "Nom du nouveau thème"
-
-msgid "Import theme ZIP"
-msgstr "Importer le thème (ZIP)"
+msgid "Confirm that you trust the source of this theme before importing custom CSS."
+msgstr "Confirmez que vous faites confiance à la source de ce thème avant d'importer le CSS personnalisé."
 
 msgid "Leave the course session before creating a session."
 msgstr "Quittez la session de cours avant de créer une session."
@@ -45921,9 +47311,6 @@ msgstr "Informations sur la session"
 
 msgid "Session settings"
 msgstr "Paramètres de la session"
-
-msgid "The file is too large."
-msgstr "Le fichier est trop volumineux."
 
 msgid "Use the legacy form for this configuration."
 msgstr "Utilisez le formulaire classique pour cette configuration."
@@ -45990,9 +47377,6 @@ msgstr "Catégorie de session"
 
 msgid "The session operation did not complete."
 msgstr "L’opération sur la session n’a pas abouti."
-
-msgid "Theoretical time"
-msgstr "Durée théorique"
 
 msgid "Source sessions"
 msgstr "Sessions sources"
@@ -46555,6 +47939,39 @@ msgstr "Ce diagramme de filière ne peut pas être affiché. Les données origin
 msgid "No career diagram available."
 msgstr "Aucun diagramme de filière disponible."
 
+msgid "Existing account"
+msgstr "Compte existant"
+
+msgid "Enrolled"
+msgstr "Inscrit"
+
+msgid "Select up to 200 LDAP users per import."
+msgstr "Sélectionnez jusqu'à 200 utilisateurs LDAP par import."
+
+msgid "Some LDAP accounts cannot be imported on this portal."
+msgstr "Certains comptes LDAP ne peuvent pas être importés sur ce portail."
+
+msgid "Import the selected LDAP learners into this course?"
+msgstr "Importer les apprenants LDAP sélectionnés dans ce cours ?"
+
+msgid "Import or update the selected LDAP users?"
+msgstr "Importer ou mettre à jour les utilisateurs LDAP sélectionnés ?"
+
+msgid "Some LDAP users could not be imported."
+msgstr "Certains utilisateurs LDAP n'ont pas pu être importés."
+
+msgid "LDAP import completed."
+msgstr "Import LDAP terminé."
+
+msgid "Invalid LDAP user selection."
+msgstr "Sélection d'utilisateurs LDAP non valide."
+
+msgid "Too many LDAP users. Refine your search."
+msgstr "Trop d'utilisateurs LDAP. Affinez votre recherche."
+
+msgid "LDAP import failed. Check the user or course list before retrying."
+msgstr "Échec de l'import LDAP. Vérifiez la liste des utilisateurs ou des cours avant de réessayer."
+
 msgid "Another language update is in progress. Please try again later."
 msgstr "Une autre mise à jour des langues est en cours. Veuillez réessayer plus tard."
 
@@ -46578,6 +47995,9 @@ msgstr "Les langues utilisées ou définies par défaut pour un portail n'ont pa
 
 msgid "Leave the translation empty to restore the parent language."
 msgstr "Laissez la traduction vide pour rétablir celle de la langue parente."
+
+msgid "Please reload the page."
+msgstr "Veuillez recharger la page."
 
 msgid "The default language could not be changed."
 msgstr "La langue par défaut n'a pas pu être modifiée."
@@ -46617,6 +48037,24 @@ msgstr "Cette langue est utilisée par des utilisateurs ou des cours. Les bascul
 
 msgid "The language name was saved."
 msgstr "Le nom de la langue a été enregistré."
+
+msgid "Content Security Policy mode"
+msgstr "Mode Content Security Policy"
+
+msgid "Disabled preserves existing behavior. Report only observes violations without blocking. Enforce applies the configured policy. Start with Report only on a test portal. The policy applies to pages using the shared Chamilo layout."
+msgstr "Désactivé conserve le comportement existant. Report only observe les violations sans bloquer. Enforce applique la politique configurée. Commencez par Report only sur un portail de test. La politique s'applique aux pages utilisant la mise en page partagée de Chamilo."
+
+msgid "Policy used in Enforce mode. Configure and test it before enabling enforcement. Use 'nonce-{nonce}' to authorize explicitly marked core scripts with a fresh nonce per response. Leave blank to omit this header. Existing course content and plugins may need compatible directives."
+msgstr "Politique utilisée en mode Enforce. Configurez-la et testez-la avant d'activer l'application. Utilisez 'nonce-{nonce}' pour autoriser les scripts principaux explicitement marqués avec un nonce frais par réponse. Laissez vide pour omettre cet en-tête. Le contenu de cours existant et les plugins peuvent nécessiter des directives compatibles."
+
+msgid "Policy used in Report only mode. Use 'nonce-{nonce}' to test nonce-based script protection. Violations can be inspected in browser developer tools or sent to a configured reporting endpoint. Leave blank to omit this header."
+msgstr "Politique utilisée en mode Report only. Utilisez 'nonce-{nonce}' pour tester la protection des scripts basée sur le nonce. Les violations peuvent être inspectées dans les outils de développement du navigateur ou envoyées à un point de reporting configuré. Laissez vide pour omettre cet en-tête."
+
+msgid "Report only"
+msgstr "Rapport uniquement"
+
+msgid "Enforce"
+msgstr "Enforce"
 
 msgid "Field definitions are shared by all portals."
 msgstr "Les définitions des champs supplémentaires sont communes à tous les portails."
@@ -46807,14 +48245,18 @@ msgstr "J'ai terminé cette étape"
 msgid "You have indicated that you have completed this step."
 msgstr "Vous avez indiqué avoir terminé cette étape."
 
-msgid "Learners who validated at least one manual validation item are highlighted in yellow."
-msgstr "Les apprenants qui ont validé au moins un item de validation manuelle sont surlignés en jaune."
-
 msgid "Highlight learners who completed a manual validation item"
 msgstr "Surligner les apprenants ayant validé un item de validation manuelle"
 
 msgid "In the list view of the assessments, highlight in yellow the learners who clicked the button of at least one manual validation item of a learning path of the course."
 msgstr "Dans la vue en liste du cahier de notes, surligner en jaune les apprenants qui ont cliqué sur le bouton d'au moins un item de validation manuelle d'un parcours du cours."
+
+msgid "Learners who validated at least one manual validation item are highlighted in yellow."
+msgstr "Les apprenants qui ont validé au moins un item de validation manuelle sont surlignés en jaune."
+
+#: assets/vue/views/exercise/ExerciseAiAikenGeneratorView.vue
+msgid "The text of a PDF is read on the server. Scanned or protected PDFs cannot be used, and only the first pages of long PDFs are taken into account."
+msgstr "Le texte d'un PDF est lu sur le serveur. Les PDF scannés ou protégés ne peuvent pas être utilisés, et seules les premières pages des PDF longs sont prises en compte."
 
 msgid "Invalid badge image"
 msgstr "Image de badge invalide"
@@ -46833,6 +48275,18 @@ msgstr "Badge prêt à être enregistré"
 
 msgid "Select an image (upload or Badge Studio) to enable saving."
 msgstr "Sélectionnez une image (téléversement ou Badge Studio) pour pouvoir enregistrer."
+
+msgid "Activities audit"
+msgstr "Audit des activités"
+
+msgid "Important activities"
+msgstr "Activités importantes"
+
+msgid "Data type"
+msgstr "Type de données"
+
+msgid "Reports catalog"
+msgstr "Catalogue des rapports"
 
 #: assets/vue/views/admin/ActivitiesAudit.vue
 msgid "Resource"
@@ -46854,9 +48308,17 @@ msgstr "Les valeurs protégées sont masquées. La recherche par mot-clé ne por
 msgid "IP addresses are hidden; keyword search excludes event values."
 msgstr "Les adresses IP sont masquées ; la recherche par mot-clé exclut les valeurs des événements."
 
-#: assets/vue/views/admin/SecurityReports.vue
-msgid "Logins with a temporary password"
-msgstr "Connexions avec un mot de passe temporaire"
+msgid "Login attempts"
+msgstr "Tentatives de connexion"
+
+msgid "Simple IDS"
+msgstr "IDS simple"
+
+msgid "Detection type"
+msgstr "Type de détection"
+
+msgid "All event types"
+msgstr "Tous les types d'événements"
 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Latest 100 records"
@@ -46873,6 +48335,18 @@ msgstr "Les URL, paramètres et contenus des requêtes sont masqués pour proté
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "IP addresses are hidden."
 msgstr "Les adresses IP sont masquées."
+
+msgid "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
+msgstr "IDS est actuellement désactivé. Définissez IDS_ENABLED=true dans votre .env pour activer le scan."
+
+msgid "Events by day (last 7 days)"
+msgstr "Événements par jour (7 derniers jours)"
+
+msgid "Events by type (last 30 days)"
+msgstr "Événements par type (30 derniers jours)"
+
+msgid "Top attacking IPs (last 30 days)"
+msgstr "IPs attaquantes principales (30 derniers jours)"
 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Attempts by day (last 7 days)"
@@ -46902,6 +48376,9 @@ msgstr "IP uniques par jour (30 derniers jours)"
 msgid "Failed attempts"
 msgstr "Tentatives échouées"
 
+msgid "Failed"
+msgstr "Raté"
+
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Unique IPs"
 msgstr "IP uniques"
@@ -46916,8 +48393,14 @@ msgstr "Anonymiser ce compte ? Les données personnelles seront modifiées de ma
 msgid "Delete this account? The account will be marked as deleted, not permanently erased."
 msgstr "Supprimer ce compte ? Il sera marqué comme supprimé, sans être effacé définitivement."
 
+msgid "Remove legal agreement"
+msgstr "Supprimer l'accord légal"
+
 msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
 msgstr "Retirer le consentement aux conditions légales et sa demande de retrait ? Les autres demandes de suppression de compte seront conservées."
+
+msgid "Request type"
+msgstr "Type de demande"
 
 msgid "Requests for users shared with other portals are restricted to global administrators."
 msgstr "Les demandes des utilisateurs partagés avec d’autres portails sont réservées aux administrateurs globaux."
@@ -46928,8 +48411,26 @@ msgstr "Droit à l’oubli"
 msgid "The request could not be processed. It may have changed or the action may be restricted."
 msgstr "La demande n’a pas pu être traitée. Elle a peut-être changé ou l’action est restreinte."
 
+msgid "User consent list"
+msgstr "Liste des consentements des utilisateurs"
+
+msgid "%count% file(s) could not be read (permissions) and were skipped."
+msgstr "%count% fichier(s) n'ont pas pu être lus (permissions) et ont été ignorés."
+
 msgid "A full scan can take several minutes."
 msgstr "Une analyse complète peut prendre plusieurs minutes."
+
+msgid "A previous scan (started at %date%) was interrupted before it finished — the process is no longer running. You can safely start a new one."
+msgstr "Une analyse précédente (démarrée le %date%) a été interrompue avant sa fin — le processus n'est plus en cours. Vous pouvez lancer une nouvelle analyse sans risque."
+
+msgid "A scan is currently running (started at %date%). A full scan can take several minutes; this page can be safely reloaded to check progress."
+msgstr "Une analyse est en cours (démarrée le %date%). Une analyse complète peut prendre plusieurs minutes ; cette page peut être rechargée sans risque pour vérifier la progression."
+
+msgid "Alert history"
+msgstr "Historique des alertes"
+
+msgid "Alerting is currently paused for maintenance. It will automatically resume at %date%."
+msgstr "Les alertes sont actuellement suspendues pour maintenance. Elles reprendront automatiquement le %date%."
 
 msgid "Are you sure you want to reset the selected users passwords?"
 msgstr "Voulez-vous vraiment réinitialiser les mots de passe des utilisateurs sélectionnés ?"
@@ -46943,17 +48444,71 @@ msgstr "Vérifiez le rapport actuel avant de réessayer cette opération."
 msgid "Commonly used password detected"
 msgstr "Mot de passe couramment utilisé détecté"
 
+msgid "Currently processing"
+msgstr "Traitement en cours"
+
+msgid "E-mail settings need to be configured"
+msgstr "Les paramètres e-mail doivent être configurés"
+
+msgid "Establish new baseline"
+msgstr "Établir une nouvelle ligne de base"
+
+msgid "Every scan that found something, kept even after the drift is resolved or a new baseline is established — unlike the report above, a clean scan or a rebaseline never clears this."
+msgstr "Chaque analyse ayant détecté quelque chose est conservée, même après résolution de l'écart ou établissement d'une nouvelle ligne de base — contrairement au rapport ci-dessus, une analyse propre ou une réinitialisation de la ligne de base ne vide jamais cet historique."
+
+msgid "File integrity"
+msgstr "Intégrité des fichiers"
+
+msgid "Files scanned"
+msgstr "Fichiers analysés"
+
 msgid "Forced password reset"
 msgstr "Réinitialisation forcée du mot de passe"
+
+msgid "Git remote changed"
+msgstr "Dépôt Git distant modifié"
 
 msgid "Invalid user IDs."
 msgstr "Identifiants utilisateur invalides."
 
+msgid "Last scan"
+msgstr "Dernière analyse"
+
 msgid "Leave this field empty to scan all active users."
 msgstr "Laissez ce champ vide pour analyser tous les utilisateurs actifs."
 
+msgid "No alert has been recorded yet."
+msgstr "Aucune alerte n'a encore été enregistrée."
+
+msgid "No baseline existed yet: this scan established one. Changes will be reported starting from the next scan."
+msgstr "Aucune ligne de base n'existait encore : cette analyse en a établi une. Les modifications seront signalées à partir de la prochaine analyse."
+
 msgid "No baseline exists yet. The first scan will establish one."
 msgstr "Aucune ligne de base n’existe encore. La première analyse en établira une."
+
+msgid "No changes detected since the baseline."
+msgstr "Aucune modification détectée depuis la ligne de base."
+
+msgid "No scan has run yet. Run one from here, or from the command line with app:file-integrity:scan."
+msgstr "Aucune analyse n'a encore été effectuée. Lancez-en une ici ou depuis la ligne de commande avec app:file-integrity:scan."
+
+msgid "Password strength checker"
+msgstr "Valider la complexité du mot de passe"
+
+msgid "Password to confirm pausing alerts"
+msgstr "Mot de passe pour confirmer la mise en pause des alertes"
+
+msgid "Password to confirm the new baseline"
+msgstr "Mot de passe pour confirmer la nouvelle ligne de base"
+
+msgid "Pause alerting for 1 hour (for maintenance)"
+msgstr "Suspendre les alertes pendant 1 heure (pour maintenance)"
+
+msgid "Pause for 1 hour"
+msgstr "Suspendre pendant 1 heure"
+
+msgid "Permissions changed"
+msgstr "Permissions modifiées"
 
 msgid "Request password change"
 msgstr "Demander un changement de mot de passe"
@@ -46961,20 +48516,44 @@ msgstr "Demander un changement de mot de passe"
 msgid "Run a new scan"
 msgstr "Lancer une nouvelle analyse"
 
+msgid "Run a scan now"
+msgstr "Lancer une analyse maintenant"
+
 msgid "Run password strength scan"
 msgstr "Lancer la vérification de la robustesse des mots de passe"
 
 msgid "Scanning passwords..."
 msgstr "Analyse des mots de passe en cours…"
 
+msgid "Schedule the scan from a system crontab, for example"
+msgstr "Planifier l'analyse depuis une crontab système, par exemple"
+
 msgid "Some users were skipped or the operation failed."
 msgstr "Certains utilisateurs ont été ignorés ou l’opération a échoué."
+
+msgid "Stop"
+msgstr "Arrêter"
+
+msgid "The Git remote configuration (.git/config) has changed. Verify this was expected."
+msgstr "La configuration du dépôt Git distant (.git/config) a changé. Vérifiez que cela était prévu."
+
+msgid "The scan stopped early because a subdirectory could not be read (check file permissions). Results below may be partial."
+msgstr "L'analyse s'est arrêtée prématurément car un sous-répertoire n'a pas pu être lu (vérifiez les permissions des fichiers). Les résultats ci-dessous peuvent être partiels."
+
+msgid "This entry was truncated at capture time; see the CEF log for the complete list."
+msgstr "Cette entrée a été tronquée lors de la capture ; consultez le journal CEF pour la liste complète."
+
+msgid "This report compares the installed files (everything except var/ and .git/, though .git/config is still watched to catch a hijacked remote) against a trusted baseline, to detect unexpected additions, modifications or deletions."
+msgstr "Ce rapport compare les fichiers installés (tout sauf var/ et .git/, bien que .git/config soit toujours surveillé pour détecter un détournement distant) avec une ligne de base de confiance, afin de détecter des ajouts, modifications ou suppressions inattendus."
 
 msgid "This report lists active users whose current password matches a list of commonly used passwords. The password itself is never displayed."
 msgstr "Ce rapport répertorie les utilisateurs actifs dont le mot de passe actuel correspond à une liste de mots de passe couramment utilisés. Le mot de passe lui-même n’est jamais affiché."
 
 msgid "This scan can take time because every active user password has to be checked against a list of commonly used passwords. Passwords are never displayed."
 msgstr "Cette analyse peut prendre du temps, car chaque mot de passe d’utilisateur actif est comparé à une liste de mots de passe couramment utilisés. Les mots de passe ne sont jamais affichés."
+
+msgid "This will trust every current file as correct, including any unreviewed change. Continue?"
+msgstr "Cela considérera chaque fichier actuel comme correct, y compris toute modification non examinée. Continuer ?"
 
 msgid "User IDs to scan"
 msgstr "Identifiants des utilisateurs à analyser"
@@ -46987,6 +48566,477 @@ msgstr "Utilisateurs utilisant des mots de passe courants détectés jusqu’à 
 
 msgid "Verified users"
 msgstr "Utilisateurs vérifiés"
+
+msgid "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator."
+msgstr "Vous pouvez consulter le dernier rapport ci-dessous. Lancer une analyse, suspendre les alertes ou établir une nouvelle ligne de base nécessite un administrateur global."
+
+msgid "files"
+msgstr "fichiers"
+
+msgid "Acronym"
+msgstr "Acronyme"
+
+msgid "The sum of all values must be 100"
+msgstr "La somme de toutes les valeurs doit être égale à 100"
+
+msgid "This grading model is in use."
+msgstr "Ce modèle de notation est en cours d'utilisation."
+
+msgid "AI recommendations and change history"
+msgstr "Recommandations IA et historique des modifications"
+
+msgid "Actionable recommendations"
+msgstr "Recommandations actionnables"
+
+msgid "Apply recommendations"
+msgstr "Appliquer les recommandations"
+
+msgid "Compare document versions"
+msgstr "Comparer les versions du document"
+
+msgid "Content analyzer"
+msgstr "Analyseur de contenu"
+
+msgid "Course analyzer"
+msgstr "Analyseur de cours"
+
+msgid "Document not found."
+msgstr "Document introuvable."
+
+msgid "Explicit confirmation is required."
+msgstr "Une confirmation explicite est requise."
+
+msgid "Generate preview"
+msgstr "Générer un aperçu"
+
+msgid "Generating a preview sends the complete document to the configured AI provider. The original is not modified until you confirm."
+msgstr "La génération d'un aperçu envoie le document complet au fournisseur d'IA configuré. L'original n'est pas modifié tant que vous n'avez pas confirmé."
+
+msgid "HTML source"
+msgstr "Source HTML"
+
+msgid "I confirm that I want to restore the original version."
+msgstr "Je confirme que je souhaite restaurer la version d'origine."
+
+msgid "I have reviewed the proposed changes and confirm that I want to update this document."
+msgstr "J'ai examiné les modifications proposées et je confirme que je souhaite mettre à jour ce document."
+
+msgid "Invalid recommendation selection."
+msgstr "Sélection de recommandation non valide."
+
+msgid "Invalid request parameters."
+msgstr "Paramètres de requête non valides."
+
+msgid "Multilingual HTML documents are not supported by AI editing."
+msgstr "Les documents HTML multilingues ne sont pas pris en charge par l'édition IA."
+
+msgid "Next"
+msgstr "Suivant"
+
+msgid "No actionable recommendations or document changes found."
+msgstr "Aucune recommandation exploitable ni modification de document trouvée."
+
+msgid "No valid AI text provider is configured."
+msgstr "Aucun fournisseur de texte IA valide n'est configuré."
+
+msgid "Only documents with a single stored file can be modified."
+msgstr "Seuls les documents comportant un seul fichier stocké peuvent être modifiés."
+
+msgid "Only standalone editable HTML files without alternative formats can be modified."
+msgstr "Seuls les fichiers HTML autonomes modifiables sans formats alternatifs peuvent être modifiés."
+
+msgid "Pagination"
+msgstr "Pagination"
+
+msgid "Pending review"
+msgstr "En attente de relecture"
+
+msgid "Preview available"
+msgstr "Aperçu disponible"
+
+msgid "Previous"
+msgstr "Précédent"
+
+msgid "Restore original version"
+msgstr "Restaurer la version d'origine"
+
+msgid "Restored"
+msgstr "Restauré"
+
+msgid "Review AI document changes"
+msgstr "Examiner les modifications IA du document"
+
+msgid "Review recommendations"
+msgstr "Examiner les recommandations"
+
+msgid "Review recommendations from your analyses and the document changes you have approved."
+msgstr "Examinez les recommandations issues de vos analyses et les modifications du document que vous avez approuvées."
+
+msgid "Review the complete text and HTML source of both versions. Check that links, images and unrelated content are preserved."
+msgstr "Examinez le texte complet et le code source HTML des deux versions. Vérifiez que les liens, les images et le contenu non concerné sont conservés."
+
+msgid "Select at least one recommendation."
+msgstr "Sélectionnez au moins une recommandation."
+
+msgid "Selected recommendations"
+msgstr "Recommandations sélectionnées"
+
+msgid "Session"
+msgstr "Session"
+
+msgid "Status"
+msgstr "Statut"
+
+msgid "The AI analysis could not be completed."
+msgstr "L'analyse IA n'a pas pu être terminée."
+
+msgid "The AI did not propose any document changes."
+msgstr "L'IA n'a proposé aucune modification du document."
+
+msgid "The HTML document is empty, too large or not valid UTF-8."
+msgstr "Le document HTML est vide, trop volumineux ou n'est pas en UTF-8 valide."
+
+msgid "The HTML document is too large for AI editing."
+msgstr "Le document HTML est trop volumineux pour l'édition IA."
+
+msgid "The analysis completed, but the actionable recommendations could not be saved."
+msgstr "L'analyse est terminée, mais les recommandations exploitables n'ont pas pu être enregistrées."
+
+msgid "The document has been replaced. Run a new analysis."
+msgstr "Le document a été remplacé. Lancez une nouvelle analyse."
+
+msgid "The document has changed since the analysis. Run a new analysis before editing it."
+msgstr "Le document a changé depuis l'analyse. Lancez une nouvelle analyse avant de le modifier."
+
+msgid "The document is no longer eligible for AI editing."
+msgstr "Le document n'est plus éligible à l'édition IA."
+
+msgid "The operation could not be completed. Check the document and its history before trying again."
+msgstr "L'opération n'a pas pu être terminée. Vérifiez le document et son historique avant de réessayer."
+
+msgid "The proposed HTML contains new external URLs or removes existing images. Generate another preview."
+msgstr "Le HTML proposé contient de nouvelles URL externes ou supprime des images existantes. Générez un autre aperçu."
+
+msgid "The proposed HTML is empty or too large after sanitization."
+msgstr "Le HTML proposé est vide ou trop volumineux après assainissement."
+
+msgid "The proposed HTML is empty, too large or invalid."
+msgstr "Le HTML proposé est vide, trop volumineux ou non valide."
+
+msgid "The recommendation has changed. Reload the page."
+msgstr "La recommandation a changé. Rechargez la page."
+
+msgid "The stored document could not be read."
+msgstr "Le document stocké n'a pas pu être lu."
+
+msgid "This AI feature is not enabled for this course."
+msgstr "Cette fonctionnalité IA n'est pas activée pour ce cours."
+
+msgid "Unsupported file type. Only PDF, TXT and HTML are supported."
+msgstr "Type de fichier non pris en charge. Seuls PDF, TXT et HTML sont pris en charge."
+
+msgid "Your AI token limit has been reached."
+msgstr "Votre limite de jetons IA a été atteinte."
+
+msgid "Original document"
+msgstr "Document d'origine"
+
+msgid "Proposed document"
+msgstr "Document proposé"
+
+msgid "Open document"
+msgstr "Ouvrir document"
+
+msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
+msgstr "L'analyse a atteint la limite configurée de %limit% documents autonomes. D'autres documents peuvent ne pas avoir été inclus."
+
+msgid "No compatible AI providers available for this file type."
+msgstr "Aucun fournisseur IA compatible disponible pour ce type de fichier."
+
+msgid "Mode: PDF (document processing)"
+msgstr "Mode : PDF (traitement de document)"
+
+msgid "Mode: TXT (text processing)"
+msgstr "Mode : TXT (traitement de texte)"
+
+msgid "Write your question for the AI..."
+msgstr "Écrivez votre question pour l'IA..."
+
+msgid "Navigation"
+msgstr "Navigation"
+
+msgid "Documents"
+msgstr "Documents"
+
+msgid "AI analyzer"
+msgstr "Analyseur IA"
+
+msgid "Course homepage"
+msgstr "Page d'accueil du cours"
+
+msgid "In progress"
+msgstr "en cours"
+
+msgid "Added"
+msgstr "Ajoutés"
+
+msgid "Removed"
+msgstr "Supprimé"
+
+msgid "Mode: unsupported"
+msgstr "Mode : non pris en charge"
+
+msgid "AI provider"
+msgstr "Fournisseur d'IA"
+
+msgid "Prompt"
+msgstr "Invite"
+
+msgid "Answer"
+msgstr "Réponse"
+
+msgid "Student linking requests"
+msgstr "Demandes de liens entre utilisateurs"
+
+msgid "Linked to student"
+msgstr "Lié à l'apprenant"
+
+msgid "Student linking request accepted"
+msgstr "Demande de lien acceptée"
+
+msgid "Student linking request rejected"
+msgstr "Demande de lien refusée"
+
+msgid "Student link removed"
+msgstr "Lien avec apprenant supprimé"
+
+msgid "This student linking request is no longer available."
+msgstr "Cette demande de liaison d'étudiant n'est plus disponible."
+
+msgid "This student is already linked to the Human Resources Manager."
+msgstr "Cet étudiant est déjà lié au responsable des ressources humaines."
+
+msgid "Request linking to student"
+msgstr "Liens avec apprenants"
+
+msgid "Request linking with student"
+msgstr "Demander le lien avec cet apprenant"
+
+msgid "Link me to student"
+msgstr "Me lier à l'apprenant"
+
+msgid "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request."
+msgstr "Sélectionnez l'apprenant auquel vous souhaitez être lié afin que les administrateurs puissent réviser et approuver votre requête. Merci de bien vouloir suivre les procédures administratives obligatoires avant votre sollicitude, afin que l'administrateur puisse accepter votre requête en toute légalité."
+
+msgid "Linking request added"
+msgstr "Demande de lien enregistrée"
+
+msgid "No new linking requests were needed."
+msgstr "Aucune nouvelle demande de liaison n'était nécessaire."
+
+msgid "Select no more than 100 students at a time."
+msgstr "Sélectionnez au plus 100 étudiants à la fois."
+
+msgid "Report role matrix"
+msgstr "Rapport de la matrice des rôles"
+
+msgid "Report permission categories"
+msgstr "Rapport des catégories de permissions"
+
+msgid "Permission"
+msgstr "Permission"
+
+msgid "Canonical URL"
+msgstr "URL canonique"
+
+msgid "Legacy URL"
+msgstr "URL legacy"
+
+msgid "Permission category"
+msgstr "Catégorie de permission"
+
+msgid "Teachers time report"
+msgstr "Rapport de temps des enseignants"
+
+msgid "Excel export"
+msgstr "Export Excel"
+
+msgid "Invalid date range."
+msgstr "Plage de dates non valide."
+
+msgid "Time spent between %s and %s"
+msgstr "Temps passsé entre %s et %s"
+
+msgid "Time report including all courses and sessions, by teacher"
+msgstr "Rapport de temps, incluant tous les cours et sessions, par enseignant"
+
+msgid "Time report for course %s"
+msgstr "Temps passé dans %s"
+
+msgid "Time report for session %s"
+msgstr "Rapport de temps pour la session %s"
+
+msgid "Time report for teacher %s"
+msgstr "Rapport de temps pour l'enseignant %s"
+
+msgid "Tutor"
+msgstr "Tuteur"
+
+msgid "Total time"
+msgstr "Temps total"
+
+msgid "Code"
+msgstr "Code de cours"
+
+msgid "Tutor name"
+msgstr "Nom du tuteur"
+
+msgid "Time spent in portal"
+msgstr "Temps passé sur la plateforme"
+
+msgid "First login in platform"
+msgstr "Premier login sur la plateforme"
+
+msgid "Latest login in platform"
+msgstr "Dernier login sur la plateforme"
+
+msgid "Number of students"
+msgstr "Nombre d'étudiants"
+
+msgid "Number of works"
+msgstr "NB Travaux demandés"
+
+msgid "Last work"
+msgstr "Dernier travail"
+
+msgid "h"
+msgstr "h"
+
+msgid "Access denied"
+msgstr "Accès refusé"
+
+msgid "Add"
+msgstr "Ajouter"
+
+msgid "An error occurred. Please try again."
+msgstr "Une erreur s'est produite. Veuillez réessayer."
+
+msgid "Back"
+msgstr "Retour"
+
+msgid "Cancel"
+msgstr "Annuler"
+
+msgid "Category exists"
+msgstr "La catégorie existe"
+
+msgid "Check the gradebook and its dependencies."
+msgstr "Vérifier le carnet de notes et ses dépendances."
+
+msgid "Course"
+msgstr "Cours"
+
+msgid "Course list"
+msgstr "Liste des cours"
+
+msgid "Depends on assessments"
+msgstr "Dépend des évaluations"
+
+msgid "Detail"
+msgstr "Détail"
+
+msgid "Edit"
+msgstr "Éditer"
+
+msgid "Gradebooks"
+msgstr "Carnets de notes"
+
+msgid "Loading"
+msgstr "Chargement"
+
+msgid "Mandatory courses"
+msgstr "Cours obligatoires"
+
+msgid "Minimum number of assessments to validate"
+msgstr "Nombre minimum d'évaluations pour valider"
+
+msgid "Name"
+msgstr "Nom"
+
+msgid "Name or course code"
+msgstr "Nom ou code du cours"
+
+msgid "No"
+msgstr "Non"
+
+msgid "No results found"
+msgstr "Aucun résultat trouvé"
+
+msgid "Not found"
+msgstr "Non trouvé"
+
+msgid "Number of assessments to validate in dependencies"
+msgstr "Nombre d'évaluations à valider dans les dépendances"
+
+msgid "Other courses"
+msgstr "Autres cours"
+
+msgid "Other courses passed"
+msgstr "Autres cours réussis"
+
+msgid "Passed"
+msgstr "Réussi"
+
+msgid "Reset"
+msgstr "Réinitialiser"
+
+msgid "Save"
+msgstr "Enregistrer"
+
+msgid "Search"
+msgstr "Rechercher"
+
+msgid "The required number exceeds the selected dependencies."
+msgstr "Le nombre requis dépasse les dépendances sélectionnées."
+
+msgid "This gradebook has no dependency"
+msgstr "Ce cahier de notes n'a aucune dépendance"
+
+msgid "Update successful"
+msgstr "Mise à jour enregistrée"
+
+msgid "Users"
+msgstr "Utilisateurs"
+
+msgid "Weight"
+msgstr "Pondération"
+
+msgid "Yes"
+msgstr "Oui"
+
+msgid "Special exports"
+msgstr "Exports spéciaux"
+
+msgid "Special create full backup"
+msgstr "Créer un export spécial complet"
+
+msgid "Special let me select items"
+msgstr "Sélection manuelle des composants"
+
+msgid "This is a very heavy operation. Run it outside normal usage hours."
+msgstr "Il s'agit d'une opération très lourde. Exécutez-la en dehors des heures d'utilisation normales."
+
+msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
+msgstr "Les documents brouillons (non publiés) sont inclus dans l'export : leur nom de fichier se termine par (#) avant l'extension."
+
+msgid "Selecting a session also includes the base course documents."
+msgstr "La sélection d'une session inclut également les documents du cours de base."
+
+msgid "No documents to export."
+msgstr "Aucun document à exporter."
+
+msgid "Create a backup"
+msgstr "Créer une sauvegarde"
 
 msgid "Partial score: some answers have not been reviewed yet."
 msgstr "Score partiel : certaines réponses n'ont pas encore été corrigées."
@@ -47066,6 +49116,12 @@ msgstr "Cet exercice n'a aucune question à noter manuellement."
 msgid "This exercise is locked by gradebook."
 msgstr "Cet exercice est verrouillé par le carnet de notes."
 
+msgid "Assign users to URLs from CSV"
+msgstr "Assigner des utilisateurs aux URLs depuis CSV"
+
+msgid "Remove users from URLs with a CSV file"
+msgstr "Retirer les utilisateurs des URLs avec un fichier CSV"
+
 msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
 msgstr "Importez un fichier CSV de deux colonnes : username et url. Chaque url doit commencer par https:// et se terminer par /. Les affectations existantes ne seront pas supprimées."
 
@@ -47108,483 +49164,32 @@ msgstr "Ligne %s : utilisateur '%s' retiré de '%s'."
 msgid "Line %s: user '%s' successfully assigned to '%s'."
 msgstr "Ligne %s : utilisateur '%s' affecté à '%s'."
 
-msgid "Too many registration attempts from your network. Please try again later."
-msgstr "Trop de tentatives d'inscription depuis votre réseau. Veuillez réessayer plus tard."
+msgid "Slack"
+msgstr "Slack"
 
-msgid "This value is too long. It should have %s characters or less."
-msgstr "Cette valeur est trop longue. Elle doit comporter %s caractères ou moins."
+msgid "Slack channel"
+msgstr "Canal Slack"
 
-msgid "This file type is not allowed."
-msgstr "Ce type de fichier n'est pas autorisé."
+msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
+msgstr "ID du canal (ex. C0123456789) pour les notifications de ce cours. Laissez vide pour utiliser le canal de la plateforme. Invitez d'abord l'application Slack dans le canal."
 
-msgid "A valid start and end date are required."
-msgstr "Une date de début et une date de fin valides sont requises."
+msgid "this password  is too simple. Use a pass like this"
+msgstr "Ce mot de passe est trop simple. Veuillez choisir un autre mot de passe comme par exemple"
 
-msgid "Are you sure you want to cancel \"%s\"?"
-msgstr "Voulez-vous vraiment annuler \"%s\" ?"
+msgid "This version will be restored. The current content stays in the history."
+msgstr "Cette version sera restaurée. Le contenu actuel reste dans l'historique."
 
-msgid "Cancel meeting"
-msgstr "Annuler la réunion"
+msgid "The content has changed. Reload the page and try again."
+msgstr "Le contenu a changé. Rechargez la page et réessayez."
 
-msgid "Copy meeting link"
-msgstr "Copier le lien de la réunion"
+msgid "Only HTML documents keep versions, from their first change on."
+msgstr "Seuls les documents HTML conservent des versions, à partir de leur première modification."
 
-msgid "Create a course announcement for this meeting"
-msgstr "Créer une annonce de cours pour cette réunion"
+msgid "Initial content"
+msgstr "Contenu initial"
 
-msgid "Edit Microsoft Teams meeting"
-msgstr "Modifier la réunion Microsoft Teams"
-
-msgid "Global conferences"
-msgstr "Conférences globales"
-
-msgid "Join Microsoft Teams meeting"
-msgstr "Rejoindre la réunion Microsoft Teams"
-
-msgid "Join meeting"
-msgstr "Rejoindre la réunion"
-
-msgid "Meeting details"
-msgstr "Détails de la réunion"
-
-msgid "Meeting link copied."
-msgstr "Lien de la réunion copié."
-
-msgid "Microsoft Teams"
-msgstr "Microsoft Teams"
-
-msgid "Microsoft Teams integration is not configured."
-msgstr "L'intégration Microsoft Teams n'est pas configurée."
-
-msgid "Microsoft Teams meeting"
-msgstr "Réunion Microsoft Teams"
-
-msgid "Microsoft sign-in could not be completed. Please try joining the meeting again."
-msgstr "La connexion Microsoft n'a pas pu être effectuée. Veuillez réessayer de rejoindre la réunion."
-
-msgid "No past conferences."
-msgstr "Aucune conférence passée."
-
-msgid "No upcoming conferences."
-msgstr "Aucune conférence à venir."
-
-msgid "Organizer"
-msgstr "Organisateur"
-
-msgid "Past conferences"
-msgstr "Conférences passées"
-
-msgid "Personal conferences"
-msgstr "Conférences personnelles"
-
-msgid "Schedule Microsoft Teams meeting"
-msgstr "Planifier une réunion Microsoft Teams"
-
-msgid "Schedule meeting"
-msgstr "Planifier une réunion"
-
-msgid "Sign in to Microsoft with the same account used by this meeting organizer, then try again."
-msgstr "Connectez-vous à Microsoft avec le même compte que celui utilisé par l'organisateur de cette réunion, puis réessayez."
-
-msgid "Start Microsoft Teams meeting"
-msgstr "Démarrer la réunion Microsoft Teams"
-
-msgid "Start meeting"
-msgstr "Démarrer la réunion"
-
-msgid "The meeting join link is not available."
-msgstr "Le lien pour rejoindre la réunion n'est pas disponible."
-
-msgid "The meeting starts immediately and is created with a one-hour duration."
-msgstr "La réunion démarre immédiatement et est créée avec une durée d'une heure."
-
-msgid "The meeting was cancelled."
-msgstr "La réunion a été annulée."
-
-msgid "The meeting was created, but its announcement could not be created because the join link is missing."
-msgstr "La réunion a été créée, mais son annonce n'a pas pu être créée car le lien pour la rejoindre est manquant."
-
-msgid "The meeting was created, but the course announcement could not be created."
-msgstr "La réunion a été créée, mais l'annonce du cours n'a pas pu être créée."
-
-msgid "The meeting was created."
-msgstr "La réunion a été créée."
-
-msgid "The meeting was scheduled."
-msgstr "La réunion a été planifiée."
-
-msgid "The meeting was updated."
-msgstr "La réunion a été mise à jour."
-
-msgid "Upcoming"
-msgstr "À venir"
-
-msgid "Upcoming conferences"
-msgstr "Conférences à venir"
-
-msgid "You are not allowed to manage Microsoft Teams meetings in this context."
-msgstr "Vous n'êtes pas autorisé à gérer les réunions Microsoft Teams dans ce contexte."
-
-msgid "%s conference"
-msgstr "%s conférence"
-
-msgid "%s conferences"
-msgstr "%s conférences"
-
-msgid "Temporary password valid until %s"
-msgstr "Mot de passe temporaire valable jusqu'au %s"
-
-msgid "The temporary password could not be generated."
-msgstr "Le mot de passe temporaire n'a pas pu être généré."
-
-msgid "Database system"
-msgstr "Système de base de données"
-
-msgid "MySQL / MariaDB"
-msgstr "MySQL / MariaDB"
-
-msgid "SQLite (beta)"
-msgstr "SQLite (bêta)"
-
-msgid "PostgreSQL (beta)"
-msgstr "PostgreSQL (bêta)"
-
-msgid "Support for SQLite and PostgreSQL is experimental: do not use it in production."
-msgstr "La prise en charge de SQLite et PostgreSQL est expérimentale : ne l'utilisez pas en production."
-
-msgid "Database file"
-msgstr "Fichier de base de données"
-
-msgid "The database is a file inside the var/ directory of Chamilo, created if it does not exist. ex. var/data/chamilo.sqlite"
-msgstr "La base de données est un fichier dans le répertoire var/ de Chamilo, créé s'il n'existe pas. ex. var/data/chamilo.sqlite"
-
-msgid "The database is created if the user is allowed to create databases; otherwise, create it first and enter its name here."
-msgstr "La base de données est créée si l'utilisateur est autorisé à créer des bases de données ; sinon, créez-la d'abord et saisissez son nom ici."
-
-msgid "ex. 5432"
-msgstr "ex. 5432"
-
-msgid "Some classes are outside this portal. Catalogue access is read-only. Only local classes are listed."
-msgstr "Certaines classes sont hors de ce portail. L'accès au catalogue est en lecture seule. Seules les classes locales sont listées."
-
-msgid "This field has multiple stored values. Review the duplicate records before editing."
-msgstr "Ce champ contient plusieurs valeurs stockées. Vérifiez les enregistrements en double avant de modifier."
-
-msgid "The stored checkbox value does not identify individual options."
-msgstr "La valeur de case à cocher stockée n'identifie pas les options individuelles."
-
-msgid "This file has no safe local preview."
-msgstr "Ce fichier n'a pas d'aperçu local sûr."
-
-msgid "No choices are configured for this field."
-msgstr "Aucun choix n'est configuré pour ce champ."
-
-msgid "A saved choice is no longer available. The original value has been preserved."
-msgstr "Un choix enregistré n'est plus disponible. La valeur d'origine a été conservée."
-
-msgid "Disable custom CSS"
-msgstr "Désactiver le CSS personnalisé"
-
-msgid "Custom CSS setting saved"
-msgstr "Paramètre CSS personnalisé enregistré"
-
-msgid "This theme contains custom CSS"
-msgstr "Ce thème contient du CSS personnalisé"
-
-msgid "Custom CSS can change how any page of the platform looks, for every user, including the login page. A malicious theme could use it to hide or fake buttons, links or messages, for example to trick users into entering their password on a fake form, or to make administration pages unusable. Such changes can be limited to specific pages, roles or devices, so they may not show up in a quick preview."
-msgstr "Le CSS personnalisé peut modifier l'apparence de n'importe quelle page de la plateforme, pour tous les utilisateurs, y compris la page de connexion. Un thème malveillant pourrait l'utiliser pour masquer ou falsifier des boutons, liens ou messages, par exemple pour inciter les utilisateurs à saisir leur mot de passe sur un faux formulaire, ou pour rendre les pages d'administration inutilisables. De telles modifications peuvent être limitées à des pages, rôles ou appareils spécifiques, et peuvent donc ne pas apparaître dans un aperçu rapide."
-
-msgid "Chamilo removes external resources and known dangerous instructions from this file, but cannot detect misleading visual changes."
-msgstr "Chamilo supprime les ressources externes et les instructions dangereuses connues de ce fichier, mais ne peut pas détecter les modifications visuelles trompeuses."
-
-msgid "Only import themes from a source you trust. The theme is added as inactive: preview it on several pages before making it the current theme. If a theme breaks the interface, you can disable its custom CSS from Administration > System > Colors, or by adding ?nocustomcss=1 to any page URL as an administrator."
-msgstr "N'importez des thèmes que depuis une source de confiance. Le thème est ajouté comme inactif : prévisualisez-le sur plusieurs pages avant de le définir comme thème actuel. Si un thème casse l'interface, vous pouvez désactiver son CSS personnalisé depuis Administration > Système > Couleurs, ou en ajoutant ?nocustomcss=1 à l'URL de n'importe quelle page en tant qu'administrateur."
-
-msgid "I trust the source of this theme"
-msgstr "Je fais confiance à la source de ce thème"
-
-msgid "Confirm that you trust the source of this theme before importing custom CSS."
-msgstr "Confirmez que vous faites confiance à la source de ce thème avant d'importer le CSS personnalisé."
-
-msgid "Existing account"
-msgstr "Compte existant"
-
-msgid "Enrolled"
-msgstr "Inscrit"
-
-msgid "Select up to 200 LDAP users per import."
-msgstr "Sélectionnez jusqu'à 200 utilisateurs LDAP par import."
-
-msgid "Some LDAP accounts cannot be imported on this portal."
-msgstr "Certains comptes LDAP ne peuvent pas être importés sur ce portail."
-
-msgid "Import the selected LDAP learners into this course?"
-msgstr "Importer les apprenants LDAP sélectionnés dans ce cours ?"
-
-msgid "Import or update the selected LDAP users?"
-msgstr "Importer ou mettre à jour les utilisateurs LDAP sélectionnés ?"
-
-msgid "Some LDAP users could not be imported."
-msgstr "Certains utilisateurs LDAP n'ont pas pu être importés."
-
-msgid "LDAP import completed."
-msgstr "Import LDAP terminé."
-
-msgid "Invalid LDAP user selection."
-msgstr "Sélection d'utilisateurs LDAP non valide."
-
-msgid "Too many LDAP users. Refine your search."
-msgstr "Trop d'utilisateurs LDAP. Affinez votre recherche."
-
-msgid "LDAP import failed. Check the user or course list before retrying."
-msgstr "Échec de l'import LDAP. Vérifiez la liste des utilisateurs ou des cours avant de réessayer."
-
-msgid "Please reload the page."
-msgstr "Veuillez recharger la page."
-
-msgid "Content Security Policy mode"
-msgstr "Mode Content Security Policy"
-
-msgid "Disabled preserves existing behavior. Report only observes violations without blocking. Enforce applies the configured policy. Start with Report only on a test portal. The policy applies to pages using the shared Chamilo layout."
-msgstr "Désactivé conserve le comportement existant. Report only observe les violations sans bloquer. Enforce applique la politique configurée. Commencez par Report only sur un portail de test. La politique s'applique aux pages utilisant la mise en page partagée de Chamilo."
-
-msgid "Policy used in Enforce mode. Configure and test it before enabling enforcement. Use 'nonce-{nonce}' to authorize explicitly marked core scripts with a fresh nonce per response. Leave blank to omit this header. Existing course content and plugins may need compatible directives."
-msgstr "Politique utilisée en mode Enforce. Configurez-la et testez-la avant d'activer l'application. Utilisez 'nonce-{nonce}' pour autoriser les scripts principaux explicitement marqués avec un nonce frais par réponse. Laissez vide pour omettre cet en-tête. Le contenu de cours existant et les plugins peuvent nécessiter des directives compatibles."
-
-msgid "Policy used in Report only mode. Use 'nonce-{nonce}' to test nonce-based script protection. Violations can be inspected in browser developer tools or sent to a configured reporting endpoint. Leave blank to omit this header."
-msgstr "Politique utilisée en mode Report only. Utilisez 'nonce-{nonce}' pour tester la protection des scripts basée sur le nonce. Les violations peuvent être inspectées dans les outils de développement du navigateur ou envoyées à un point de reporting configuré. Laissez vide pour omettre cet en-tête."
-
-msgid "Report only"
-msgstr "Report only"
-
-msgid "Enforce"
-msgstr "Enforce"
-
-#: assets/vue/views/exercise/ExerciseAiAikenGeneratorView.vue
-msgid "The text of a PDF is read on the server. Scanned or protected PDFs cannot be used, and only the first pages of long PDFs are taken into account."
-msgstr "Le texte d'un PDF est lu sur le serveur. Les PDF scannés ou protégés ne peuvent pas être utilisés, et seules les premières pages des PDF longs sont prises en compte."
-
-msgid "Acronym"
-msgstr "Acronyme"
-
-msgid "This grading model is in use."
-msgstr "Ce modèle de notation est en cours d'utilisation."
-
-msgid "AI recommendations and change history"
-msgstr "Recommandations IA et historique des modifications"
-
-msgid "Actionable recommendations"
-msgstr "Recommandations actionnables"
-
-msgid "Apply recommendations"
-msgstr "Appliquer les recommandations"
-
-msgid "Compare document versions"
-msgstr "Comparer les versions du document"
-
-msgid "Content analyzer"
-msgstr "Analyseur de contenu"
-
-msgid "Course analyzer"
-msgstr "Analyseur de cours"
-
-msgid "Document not found."
-msgstr "Document introuvable."
-
-msgid "Explicit confirmation is required."
-msgstr "Une confirmation explicite est requise."
-
-msgid "Generate preview"
-msgstr "Générer un aperçu"
-
-msgid "Generating a preview sends the complete document to the configured AI provider. The original is not modified until you confirm."
-msgstr "La génération d'un aperçu envoie le document complet au fournisseur d'IA configuré. L'original n'est pas modifié tant que vous n'avez pas confirmé."
-
-msgid "HTML source"
-msgstr "Source HTML"
-
-msgid "I confirm that I want to restore the original version."
-msgstr "Je confirme que je souhaite restaurer la version d'origine."
-
-msgid "I have reviewed the proposed changes and confirm that I want to update this document."
-msgstr "J'ai examiné les modifications proposées et je confirme que je souhaite mettre à jour ce document."
-
-msgid "Invalid recommendation selection."
-msgstr "Sélection de recommandation non valide."
-
-msgid "Invalid request parameters."
-msgstr "Paramètres de requête non valides."
-
-msgid "Multilingual HTML documents are not supported by AI editing."
-msgstr "Les documents HTML multilingues ne sont pas pris en charge par l'édition IA."
-
-msgid "No actionable recommendations or document changes found."
-msgstr "Aucune recommandation exploitable ni modification de document trouvée."
-
-msgid "No valid AI text provider is configured."
-msgstr "Aucun fournisseur de texte IA valide n'est configuré."
-
-msgid "Only documents with a single stored file can be modified."
-msgstr "Seuls les documents comportant un seul fichier stocké peuvent être modifiés."
-
-msgid "Only standalone editable HTML files without alternative formats can be modified."
-msgstr "Seuls les fichiers HTML autonomes modifiables sans formats alternatifs peuvent être modifiés."
-
-msgid "Pagination"
-msgstr "Pagination"
-
-msgid "Pending review"
-msgstr "En attente de relecture"
-
-msgid "Preview available"
-msgstr "Aperçu disponible"
-
-msgid "Restore original version"
-msgstr "Restaurer la version d'origine"
-
-msgid "Restored"
-msgstr "Restauré"
-
-msgid "Review AI document changes"
-msgstr "Examiner les modifications IA du document"
-
-msgid "Review recommendations"
-msgstr "Examiner les recommandations"
-
-msgid "Review recommendations from your analyses and the document changes you have approved."
-msgstr "Examinez les recommandations issues de vos analyses et les modifications du document que vous avez approuvées."
-
-msgid "Review the complete text and HTML source of both versions. Check that links, images and unrelated content are preserved."
-msgstr "Examinez le texte complet et le code source HTML des deux versions. Vérifiez que les liens, les images et le contenu non concerné sont conservés."
-
-msgid "Select at least one recommendation."
-msgstr "Sélectionnez au moins une recommandation."
-
-msgid "Selected recommendations"
-msgstr "Recommandations sélectionnées"
-
-msgid "The AI analysis could not be completed."
-msgstr "L'analyse IA n'a pas pu être terminée."
-
-msgid "The AI did not propose any document changes."
-msgstr "L'IA n'a proposé aucune modification du document."
-
-msgid "The HTML document is empty, too large or not valid UTF-8."
-msgstr "Le document HTML est vide, trop volumineux ou n'est pas en UTF-8 valide."
-
-msgid "The HTML document is too large for AI editing."
-msgstr "Le document HTML est trop volumineux pour l'édition IA."
-
-msgid "The analysis completed, but the actionable recommendations could not be saved."
-msgstr "L'analyse est terminée, mais les recommandations exploitables n'ont pas pu être enregistrées."
-
-msgid "The document has been replaced. Run a new analysis."
-msgstr "Le document a été remplacé. Lancez une nouvelle analyse."
-
-msgid "The document has changed since the analysis. Run a new analysis before editing it."
-msgstr "Le document a changé depuis l'analyse. Lancez une nouvelle analyse avant de le modifier."
-
-msgid "The document is no longer eligible for AI editing."
-msgstr "Le document n'est plus éligible à l'édition IA."
-
-msgid "The operation could not be completed. Check the document and its history before trying again."
-msgstr "L'opération n'a pas pu être terminée. Vérifiez le document et son historique avant de réessayer."
-
-msgid "The proposed HTML contains new external URLs or removes existing images. Generate another preview."
-msgstr "Le HTML proposé contient de nouvelles URL externes ou supprime des images existantes. Générez un autre aperçu."
-
-msgid "The proposed HTML is empty or too large after sanitization."
-msgstr "Le HTML proposé est vide ou trop volumineux après assainissement."
-
-msgid "The proposed HTML is empty, too large or invalid."
-msgstr "Le HTML proposé est vide, trop volumineux ou non valide."
-
-msgid "The recommendation has changed. Reload the page."
-msgstr "La recommandation a changé. Rechargez la page."
-
-msgid "The stored document could not be read."
-msgstr "Le document stocké n'a pas pu être lu."
-
-msgid "This AI feature is not enabled for this course."
-msgstr "Cette fonctionnalité IA n'est pas activée pour ce cours."
-
-msgid "Unsupported file type. Only PDF, TXT and HTML are supported."
-msgstr "Type de fichier non pris en charge. Seuls PDF, TXT et HTML sont pris en charge."
-
-msgid "Your AI token limit has been reached."
-msgstr "Votre limite de jetons IA a été atteinte."
-
-msgid "Original document"
-msgstr "Document d'origine"
-
-msgid "Proposed document"
-msgstr "Document proposé"
-
-msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
-msgstr "L'analyse a atteint la limite configurée de %limit% documents autonomes. D'autres documents peuvent ne pas avoir été inclus."
-
-msgid "No compatible AI providers available for this file type."
-msgstr "Aucun fournisseur IA compatible disponible pour ce type de fichier."
-
-msgid "Mode: PDF (document processing)"
-msgstr "Mode : PDF (traitement de document)"
-
-msgid "Mode: TXT (text processing)"
-msgstr "Mode : TXT (traitement de texte)"
-
-msgid "Write your question for the AI..."
-msgstr "Écrivez votre question pour l'IA..."
-
-msgid "Mode: unsupported"
-msgstr "Mode : non pris en charge"
-
-msgid "This student linking request is no longer available."
-msgstr "Cette demande de liaison d'étudiant n'est plus disponible."
-
-msgid "This student is already linked to the Human Resources Manager."
-msgstr "Cet étudiant est déjà lié au responsable des ressources humaines."
-
-msgid "No new linking requests were needed."
-msgstr "Aucune nouvelle demande de liaison n'était nécessaire."
-
-msgid "Select no more than 100 students at a time."
-msgstr "Sélectionnez au plus 100 étudiants à la fois."
-
-msgid "Invalid date range."
-msgstr "Plage de dates non valide."
-
-msgid "Number of students"
-msgstr "Nombre d'étudiants"
-
-msgid "Check the gradebook and its dependencies."
-msgstr "Vérifier le carnet de notes et ses dépendances."
-
-msgid "Mandatory courses"
-msgstr "Cours obligatoires"
-
-msgid "Name or course code"
-msgstr "Nom ou code du cours"
-
-msgid "Other courses"
-msgstr "Autres cours"
-
-msgid "Other courses passed"
-msgstr "Autres cours réussis"
-
-msgid "The required number exceeds the selected dependencies."
-msgstr "Le nombre requis dépasse les dépendances sélectionnées."
-
-msgid "This is a very heavy operation. Run it outside normal usage hours."
-msgstr "Il s'agit d'une opération très lourde. Exécutez-la en dehors des heures d'utilisation normales."
-
-msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
-msgstr "Les documents brouillons (non publiés) sont inclus dans l'export : leur nom de fichier se termine par (#) avant l'extension."
-
-msgid "Selecting a session also includes the base course documents."
-msgstr "La sélection d'une session inclut également les documents du cours de base."
-
-msgid "No documents to export."
-msgstr "Aucun document à exporter."
+msgid "Resources with changes to their title or content. Only the text is kept: dates, settings and the work of the learners are not included."
+msgstr "Ressources dont le titre ou le contenu a changé. Seul le texte est conservé : les dates, les paramètres et le travail des apprenants ne sont pas inclus."
 
 msgid "Assign courses to URLs from CSV"
 msgstr "Assigner des cours aux URLs depuis CSV"
@@ -47624,3 +49229,25 @@ msgstr "Ligne %s : cours '%s' retiré de '%s'."
 
 msgid "Line %s: no relation found between course and URL."
 msgstr "Ligne %s : aucune affectation trouvée entre le cours et l'URL."
+
+msgid "Number of terms"
+msgstr "Nombre de termes"
+
+msgid "Result (edit before import)"
+msgstr "Résultat (modifier avant l'import)"
+
+msgid "Detected terms: %s"
+msgstr "Termes détectés : %s"
+
+msgid "Restore default prompt"
+msgstr "Restaurer l'invite par défaut"
+
+msgid "Errors"
+msgstr "Erreurs"
+
+msgid "Terms"
+msgstr "Termes"
+
+msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
+msgstr "Générez des suggestions de glossaire avec l'IA, révisez/modifiez le résultat, puis importez-le dans le glossaire du cours."
+

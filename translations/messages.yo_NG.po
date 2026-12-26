@@ -1263,6 +1263,9 @@ msgstr "Bọ́tù ìparí ìdàgbàsókè"
 msgid "Hide question title"
 msgstr "Fi akọle ìbéèrè pamọ́"
 
+msgid "Hide question type"
+msgstr "Fi irú ìbéèrè pamọ́"
+
 msgid "Question selection type"
 msgstr "Ìrùǹyàn ìbéèrè"
 
@@ -1382,6 +1385,9 @@ msgstr "Ìwò òṣù"
 
 msgid "Weekly"
 msgstr "Ọsẹ̀"
+
+msgid "At once"
+msgstr "Lẹ́ẹ̀kan náà"
 
 msgid "Daily"
 msgstr "Ọjọ́"
@@ -3674,6 +3680,9 @@ msgstr "Ṣàtúnṣe zip"
 
 msgid "Export as SCORM"
 msgstr "Fàásí gẹ́gẹ́ SCORM"
+
+msgid "Export as SCORM (offline)"
+msgstr "Ṣe ẹ̀dà gẹ́gẹ́ bí SCORM (aìsí ayélujára)"
 
 msgid "All day"
 msgstr "Gbogbo ọjọ́"
@@ -6386,6 +6395,9 @@ msgstr "Ṣẹ̀dá ìdàbò pàtàkì kíkún"
 
 msgid "Special let me select items"
 msgstr "Jẹ́ kí n yan awọn ohun kan"
+
+msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
+msgstr "Awọn iwe ti o jẹ iwe-afọwọkọ (ti a ko tẹjade) wa ninu okeere: orukọ faili wọn pari pẹlu (#) ṣaaju itẹsiwaju."
 
 msgid "Allow coaches to edit inside course sessions"
 msgstr "Gba awọn olùkọ́ laaye láti ṣàtúnṣe nínú àwùjọ ẹ̀kọ́ àwùjọ"
@@ -14376,6 +14388,9 @@ msgstr "Olùkọ̀wẹ́rẹ́ rẹ gbọ́dọ̀ pèsè àwọn ààfin wọ̀n
 msgid "PHP version"
 msgstr "Àfidí PHP"
 
+msgid "PHP server API (how PHP is run by the web server)"
+msgstr "API ìpèsè PHP (bí PHP ṣe ń ṣiṣẹ́ lórí ìpèsè ayélujára)"
+
 msgid "Support"
 msgstr "Ìtìlẹ́yìn"
 
@@ -20591,6 +20606,9 @@ msgstr "Ṣayẹwo imeeli rẹ ki o tẹle awọn ilọsiwaju."
 
 msgid "Link expired, please try again."
 msgstr "Asopọ ti pari, jọwọ gbiyanju lẹẹkansi."
+
+msgid "This link has expired. Please use the link in the most recent notification email."
+msgstr "Àjápọ̀ yìí ti dópin. Jọ̀wọ́ lo àjápọ̀ inú ìméèlì ìfitónilétí tuntun jùlọ."
 
 msgid "Instructions for the password change procedure"
 msgstr "Awọn ilọsiwaju fun ilana iyipada ọrọigbaniwọle"
@@ -30117,6 +30135,12 @@ msgstr "Fi awọn alaye iraye si olumulo ranṣẹ nipasẹ imeeli"
 msgid "Course sent to"
 msgstr "Akoko ti a fi ranṣẹ si"
 
+msgid "Resend invitation"
+msgstr "Tún fi ìpè ránṣẹ́"
+
+msgid "Invitation resent to"
+msgstr "A tún fi ìpè ránṣẹ́ sí"
+
 msgid "An error occurred while sending the course."
 msgstr "Aṣiṣe waye lakoko fifiranṣẹ akoko."
 
@@ -32960,6 +32984,12 @@ msgstr "Nipasẹ gbigba ìpè yìí, yóò ṣe ìsọpọ̀ pẹ̀lú olùbéè
 
 msgid "Showing %d of approximately %d result(s) for %s."
 msgstr "Àfihàn %d nínú ìdàbọ̀bù %d ìdíje fún %s."
+
+msgid "%d/%d items match your search."
+msgstr "%d/%d àwọn nǹkan bá ìwákiri rẹ mu."
+
+msgid "Showing %d of %d result(s) for %s."
+msgstr "Ń fi %d nínú %d àbájáde hàn fún %s."
 
 msgid "Showing %d accessible result(s) for %s."
 msgstr "Àfihàn %d ìdíje tí a ṣe ìrírí fún %s."
@@ -38352,6 +38382,9 @@ msgstr "Yan irú ìbéèrè kan láti ṣẹ̀dá ìbéèrè kan."
 msgid "Click to preview"
 msgstr "Tẹ lati ṣe àkọ́tán"
 
+msgid "Thresholds need to be set for the question validation to work."
+msgstr "A nílò láti ṣètò àwọn ìpele ìdíwọ̀n kí ìfọwọ́sí ìbéèrè lè ṣiṣẹ́."
+
 msgid "Hide preview"
 msgstr "Tọ́jú àkọ́tán"
 
@@ -41547,8 +41580,29 @@ msgstr "Bọ́tìnì pápá àfikún olùmúlò láti lò nígbà ìwákiri àti
 msgid "JSON configuration for search prefilter fields."
 msgstr "Ìṣètò JSON fún àwọn pápá àṣàtò ìwákiri tẹ́lẹ̀."
 
-msgid "This records the migrations your database already carries, and leaves the newer ones pending so the update can execute them. Your data is not modified."
-msgstr "Èyí ń ṣàkọsílẹ̀ àwọn ìṣípòpadà tí àkójọpọ̀-dátà rẹ ti ní tẹ́lẹ̀, ó sì fi àwọn tuntun sílẹ̀ ní ìdúró kí ìmúdójúìwọ̀n lè ṣiṣẹ́ wọn. A kò yí dátà rẹ padà."
+msgid "Fill in the migration history"
+msgstr "Kún ìtàn ìṣípadà"
+
+msgid "Fill in the history"
+msgstr "Kún ìtàn náà"
+
+msgid "Doctrine, which runs the updates of Chamilo, needs a record in the version table for every migration applied to the database. Chamilo 2.0 and 3.0.0 created the database without these records, so the next update would try to apply every migration again over your current database."
+msgstr "Doctrine, tí ó ń ṣe àwọn ìmúdójúìwọ̀n Chamilo, nílò àkọsílẹ̀ nínú tábìlì version fún gbogbo ìṣípadà tí a fi sí ibi ìpèsè dátà. Chamilo 2.0 àti 3.0.0 ṣẹ̀dá ibi ìpèsè dátà láìsí àwọn àkọsílẹ̀ wọ̀nyí, nítorí náà ìmúdójúìwọ̀n tó tẹ̀lé yóò gbìyànjú láti tún lo gbogbo ìṣípadà lórí ibi ìpèsè dátà rẹ lọ́wọ́lọ́wọ́."
+
+msgid "Your database structure already includes the changes of %s migrations."
+msgstr "Ìlànà ibi ìpèsè dátà rẹ ti ní àwọn àyípadà ti %s àwọn ìṣípadà nínú."
+
+msgid "The changes of %s newer migrations are not applied yet."
+msgstr "Àwọn àyípadà ti %s àwọn ìṣípadà tuntun kò tíì wà ní lílò."
+
+msgid "This action adds the %s missing records to the version table. These migrations are not executed again, and your data is not modified."
+msgstr "Iṣẹ́ yìí ń fi %s àwọn àkọsílẹ̀ tó sọnù kún tábìlì version. A kì í tún ṣe àwọn ìṣípadà wọ̀nyí, bẹ́ẹ̀ sì ni a kì í yí dátà rẹ padà."
+
+msgid "After this action, the update applies only the %s pending migrations."
+msgstr "Lẹ́yìn iṣẹ́ yìí, ìmúdójúìwọ̀n yóò lo %s àwọn ìṣípadà tó ń dúró nìkan."
+
+msgid "After this action, your platform is up to date, and future updates work normally."
+msgstr "Lẹ́yìn iṣẹ́ yìí, pẹpẹ rẹ ti wà ní ìmúdójúìwọ̀n, àti àwọn ìmúdójúìwọ̀n ọjọ́ iwájú yóò ṣiṣẹ́ déédéé."
 
 msgid "%s migrations recorded. Your platform can now be updated normally."
 msgstr "%s ìkópadà ni a kọ sílẹ̀. Pẹpẹ rẹ lè jẹ́ ìmúdójúìwọ̀n ní ìṣe déédé báyìí."
@@ -41556,11 +41610,23 @@ msgstr "%s ìkópadà ni a kọ sílẹ̀. Pẹpẹ rẹ lè jẹ́ ìmúdójú�
 msgid "%s migrations recorded, and %s are still pending. Run the update to execute them."
 msgstr "%s ìṣípòpadà ti jẹ́ kíkọsílẹ̀, %s sì ń dúró. Ṣe ìmúdójúìwọ̀n láti ṣiṣẹ́ wọn."
 
-msgid "No migration history: click to fix (or updates might break)"
-msgstr "Kò sí ìtàn ìkópadà: tẹ̀ ẹ́ láti tún ṣe (tàbí ìmúdójúìwọ̀n lè bàjẹ́)"
+msgid "Migration history is empty: fill in the missing records"
+msgstr "Ìtàn ìṣípadà ṣófo: kún àwọn àkọsílẹ̀ tó sọnù"
+
+msgid "Migration history is inconsistent: %s. Review it before you run the update"
+msgstr "Ìtàn ìṣípadà kò bá ara mu: %s. Ṣàyẹ̀wò rẹ́ kí o tó ṣe ìmúdójúìwọ̀n"
+
+msgid "%s migrations older than the last executed one are not recorded"
+msgstr "%s àwọn ìṣípadà tó pẹ́ ju èyí tí a ṣe kẹ́yìn lọ kò sí ní àkọsílẹ̀"
+
+msgid "%s records match no migration of this version"
+msgstr "%s àwọn àkọsílẹ̀ kò bá ìṣípadà kankan ti ẹ̀yà yìí mu"
 
 msgid "Migration history is recorded"
 msgstr "A ti kọ ìtàn ìkópadà sílẹ̀"
+
+msgid "%s migrations pending: execute them from the command line"
+msgstr "%s àwọn ìṣípadà ń dúró: ṣe wọ́n láti ilà àṣẹ"
 
 msgid "%s is present in the project root: delete it to close the upgrade endpoints"
 msgstr "%s wà nínú gbòngbò iṣẹ́-àkànṣe: pa á kúrò láti ti àwọn ìparí ìmúdójúìwọ̀n"
@@ -42965,10 +43031,10 @@ msgid "Evidence could not be downloaded."
 msgstr "A kò lè gba ẹ̀rí sílẹ̀."
 
 msgid "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Example fill the form activity : calculate the Body Mass Index</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Age</strong></td>            <td width=\"75%\" style=\"\">[25] years old</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Sex</strong></td>            <td style=\"\" text-align:=\"\">[M] (M or F)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Weight</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Height</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Body Mass Index</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =Weight/Size<sup>2</sup> (Cf.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> Wikipedia article</a>)</td>        </tr>    </tbody></table>"
-msgstr "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Àpẹẹrẹ ìṣe ìfọwọ́kọ fọ́ọ̀mù: ṣe ìṣirò Ìwọ̀n Ìwúwo Ara</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Ọjọ́ orí</strong></td>            <td width=\"75%\" style=\"\">[25] ọdún</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Ìṣẹ̀dá</strong></td>            <td style=\"\" text-align:=\"\">[M] (M tàbí F)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Ìwúwo</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Gíga</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Ìwọ̀n Ìwúwo Ara</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =Ìwúwo/Gíga<sup>2</sup> (Cf.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> Àpilẹ̀kọ Wikipedia</a>)</td>        </tr>    </tbody></table>"
+msgstr "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Àpẹẹrẹ iṣẹ́ kíkún fọ́ọ̀mù : ṣe ìṣirò Body Mass Index</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Ọjọ́ orí</strong></td>            <td width=\"75%\" style=\"\">[25] ọdún</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Akọ tabi abo</strong></td>            <td style=\"\" text-align:=\"\">[M] (M tàbí F)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Ìwúwo</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Gíga</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Body Mass Index</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =Ìwúwo/Gíga<sup>2</sup> (Cf.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> Àpilẹ̀kọ Wikipedia</a>)</td>        </tr>    </tbody></table>"
 
 msgid "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Example fill the form activity : calculate the Body Mass Index</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Age</strong></td>            <td width=\"75%\" style=\"\">[25] years old</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Sex</strong></td>            <td style=\"\" text-align:=\"\">[M] (M or F)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Weight</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Height</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Body Mass Index</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =Weight/Size<sup>2</sup> (Cf.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> Wikipedia article</a>)</td>        </tr>    </tbody></table>"
-msgstr "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Àpẹẹrẹ ìṣe ìfọwọ́kọ fọ́ọ̀mù: ṣe ìṣirò Ìwọ̀n Ìwúwo Ara</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Ọjọ́ orí</strong></td>            <td width=\"75%\" style=\"\">[25] ọdún</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Ìṣẹ̀dá</strong></td>            <td style=\"\" text-align:=\"\">[M] (M tàbí F)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Ìwúwo</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Gíga</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Ìwọ̀n Ìwúwo Ara</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =Ìwúwo/Gíga<sup>2</sup> (Cf.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> Àpilẹ̀kọ Wikipedia</a>)</td>        </tr>    </tbody></table>"
+msgstr "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Àpẹẹrẹ iṣẹ́ kíkún fọ́ọ̀mù : ṣe ìṣirò Body Mass Index</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Ọjọ́ orí</strong></td>            <td width=\"75%\" style=\"\">[25] ọdún</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Akọ tabi abo</strong></td>            <td style=\"\" text-align:=\"\">[M] (M tàbí F)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Ìwúwo</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Gíga</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Body Mass Index</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =Ìwúwo/Gíga<sup>2</sup> (Cf.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> Àpilẹ̀kọ Wikipedia</a>)</td>        </tr>    </tbody></table>"
 
 msgid "Hide IP address from reports"
 msgstr "Fi àdírẹ́sì IP pamọ́ kúrò nínú àwọn ìjábọ̀"
@@ -43176,6 +43242,1464 @@ msgstr "kọ́ọ̀sì"
 
 msgid "You have been enrolled in %s"
 msgstr "A ti forúkọ sílẹ̀ rẹ nínú %s"
+
+msgid "Delete CMS pages"
+msgstr "Pa àwọn ojúewé CMS rẹ́"
+
+msgid "The following page will be deleted:"
+msgstr "A ó pa ojúewé yìí rẹ́:"
+
+msgid "Pages in different languages are not automatically linked. Select only related pages."
+msgstr "Àwọn ojúewé ní àwọn èdè tó yàtọ̀ kì í so pọ̀ fúnra wọn. Yan àwọn ojúewé tó jọra nìkan."
+
+msgid "Select additional pages from other languages"
+msgstr "Yan àwọn ojúewé àfikún láti àwọn èdè mìíràn"
+
+msgid "No other language pages were found in this category."
+msgstr "A kò rí àwọn ojúewé èdè mìíràn nínú ẹ̀ka yìí."
+
+msgid "Other language pages could not be loaded. You can still delete only the current page."
+msgstr "A kò le kó àwọn ojúewé èdè mìíràn wọlé. O ṣì le pa ojúewé lọ́wọ́lọ́wọ́ nìkan rẹ́."
+
+msgid "Selected pages to delete:"
+msgstr "Àwọn ojúewé tí a yàn láti pa rẹ́:"
+
+msgid "Delete selected pages"
+msgstr "Pa àwọn ojúewé tí a yàn rẹ́"
+
+msgid "The following pages will be deleted:"
+msgstr "A ó pa àwọn ojúewé wọ̀nyí rẹ́:"
+
+msgid "A maximum of 100 pages can be deleted at once."
+msgstr "Ó pọ̀ jù ní ojúewé 100 tí a le pa rẹ́ lẹ́ẹ̀kan."
+
+msgid "Chart color palette"
+msgstr "Àkójọpọ̀ àwọ̀ àwòrán ìṣirò"
+
+msgid "Upload a .color file to customize chart colors in the current visual theme."
+msgstr "Gbé fáìlì .color sókè láti ṣe àkànṣe àwọn àwọ̀ àwòrán ìṣirò nínú àkójọpọ̀ ìrísí lọ́wọ́lọ́wọ́."
+
+msgid "One color per line: R,G,B,Alpha (RGB 0-255, Alpha 0-100; maximum 256 colors)."
+msgstr "Àwọ̀ kan lórí ìlà kọ̀ọ̀kan: R,G,B,Alpha (RGB 0-255, Alpha 0-100; ó pọ̀ jù ní àwọ̀ 256)."
+
+msgid "Custom chart palette"
+msgstr "Àkójọpọ̀ àwọ̀ àwòrán ìṣirò àkànṣe"
+
+msgid "Default chart palette"
+msgstr "Àkójọpọ̀ àwọ̀ àwòrán ìṣirò àìyípadà"
+
+msgid "Upload chart palette"
+msgstr "Gbé àkójọpọ̀ àwọ̀ àwòrán ìṣirò sókè"
+
+msgid "Restore default palette"
+msgstr "Da àkójọpọ̀ àìyípadà padà"
+
+msgid "Remove chart palette"
+msgstr "Yọ àkójọpọ̀ àwọ̀ àwòrán ìṣirò kúrò"
+
+msgid "Restore the default chart palette for this theme?"
+msgstr "Da àkójọpọ̀ àwọ̀ àwòrán ìṣirò àìyípadà padà fún àkójọpọ̀ yìí?"
+
+msgid "Chart palette uploaded"
+msgstr "A ti gbé àkójọpọ̀ àwọ̀ àwòrán ìṣirò sókè"
+
+msgid "Default chart palette restored"
+msgstr "A ti da àkójọpọ̀ àwọ̀ àwòrán ìṣirò àìyípadà padà"
+
+msgid "Select a .color file smaller than 16 KB."
+msgstr "Yan fáìlì .color tó kéré ju 16 KB lọ."
+
+msgid "The active visual theme has no assets directory. Install its theme files or select another theme to upload a chart palette."
+msgstr "Àkójọpọ̀ ìrísí tó ń ṣiṣẹ́ kò ní àkójọ fáìlì assets. Fi àwọn fáìlì àkójọpọ̀ rẹ̀ sórí ẹ̀rọ tàbí yan àkójọpọ̀ mìíràn láti gbé àkójọpọ̀ àwọ̀ àwòrán ìṣirò sókè."
+
+msgid "Selecting a color theme only previews its colors. Click 'Select as current theme' to activate it."
+msgstr "Yíyan àkójọpọ̀ àwọ̀ ń ṣe àfihàn àwọn àwọ̀ rẹ̀ nìkan. Tẹ 'Yan gẹ́gẹ́ bí àkójọpọ̀ lọ́wọ́lọ́wọ́' láti mú un ṣiṣẹ́."
+
+msgid "Chart palettes and logos belong to the active visual theme, not the previewed color theme."
+msgstr "Àwọn pálẹ́ẹ̀tì àti àmì ìdánimọ̀ chart jẹ́ ti àkọ́lé ìrísí tó ń ṣiṣẹ́, kì í ṣe ti àkọ́lé àwọ̀ tí a ń wo tẹ́lẹ̀."
+
+msgid "Color theme (preview)"
+msgstr "Àkọ́lé àwọ̀ (àkọ́yẹ̀wò)"
+
+msgid "The themes storage is not writable. Check its file permissions before saving."
+msgstr "Ibi ìfipamọ́ àwọn àkọ́lé kò ṣe é kọ sí. Ṣàyẹ̀wò àṣẹ fáìlì rẹ̀ kí o tó fi pamọ́."
+
+msgid "The recording will be saved with the correction."
+msgstr "A ó fi gbigbasílẹ̀ pamọ́ pẹ̀lú àtúnṣe náà."
+
+msgid "Create linked exercise"
+msgstr "Ṣẹ̀dá idánwò tí a so pọ̀"
+
+msgid "Questions will be shared between both exercises. Editing a shared question affects both exercises. Continue?"
+msgstr "A ó pín àwọn ìbéèrè láàárín idánwò méjèèjì. Àtúnṣe ìbéèrè tí a pín yóò kan idánwò méjèèjì. Máa tẹ̀síwájú?"
+
+msgid "Linked exercise created"
+msgstr "A ti ṣẹ̀dá idánwò tí a so pọ̀"
+
+msgid "My Files: total storage quota per user (MB)"
+msgstr "Àwọn Fáìlì Mi: iye àpapọ̀ ìfipamọ́ fún olùmúlò kọ̀ọ̀kan (MB)"
+
+msgid "Maximum total size in MB of personal files owned by each user. 0 means unlimited. This does not affect course quotas or BuyCourses benefits."
+msgstr "Iwọn àpapọ̀ tó pọ̀jù ní MB ti àwọn fáìlì ti ara ẹni ti olùmúlò kọ̀ọ̀kan. 0 túmọ̀ sí aláìlópin. Èyí kò kan iye ìfipamọ́ kọ́ọ̀sì tàbí àǹfààní BuyCourses."
+
+msgid "Dropbox: total storage quota per user (MB)"
+msgstr "Dropbox: iye àpapọ̀ ìfipamọ́ fún olùmúlò kọ̀ọ̀kan (MB)"
+
+msgid "Maximum combined size of files uploaded by one user across courses. 0 means unlimited. Recipients do not incur a second charge."
+msgstr "Iwọn àpapọ̀ tó pọ̀jù ti àwọn fáìlì tí olùmúlò kan gbé sórí ẹ̀rọ kọjá àwọn kọ́ọ̀sì. 0 túmọ̀ sí aláìlópin. Àwọn olùgbà kì í san owó lẹ́ẹ̀kan sí i."
+
+msgid "Dropbox: total storage quota per course (MB)"
+msgstr "Dropbox: iye àpapọ̀ ìfipamọ́ fún kọ́ọ̀sì kọ̀ọ̀kan (MB)"
+
+msgid "Maximum combined size of Dropbox files for one course, including sessions. 0 means unlimited. Separate from the Documents course quota."
+msgstr "Iwọn àpapọ̀ tó pọ̀jù ti àwọn fáìlì Dropbox fún kọ́ọ̀sì kan, pẹ̀lú àwọn sẹ́ṣọ̀n. 0 túmọ̀ sí aláìlópin. Ó yàtọ̀ sí iye ìfipamọ́ Documents kọ́ọ̀sì."
+
+msgid "Dropbox storage quotas are enabled. Please upload files from the new Dropbox interface."
+msgstr "A ti tan iye ìfipamọ́ Dropbox. Jọ̀wọ́ gbé àwọn fáìlì sórí ẹ̀rọ láti ojú-ìwòye Dropbox tuntun."
+
+msgid "Your Dropbox storage quota has been reached. Delete some sent files or contact an administrator to increase the limit."
+msgstr "Iye ìfipamọ́ Dropbox rẹ ti kún. Pa díẹ̀ nínú àwọn fáìlì tí o firánṣẹ́ tàbí kàn sí olùṣàkóso láti mú òpin pọ̀ sí i."
+
+msgid "The Dropbox storage quota for this course has been reached. Delete some sent files or contact a teacher or administrator."
+msgstr "Iye ìfipamọ́ Dropbox fún kọ́ọ̀sì yìí ti kún. Pa díẹ̀ nínú àwọn fáìlì tí a firánṣẹ́ tàbí kàn sí olùkọ́ tàbí olùṣàkóso."
+
+msgid "This file exceeds the maximum size allowed for Dropbox. Choose a smaller file."
+msgstr "Fáìlì yìí kọjá iwọn tó pọ̀jù tí a fàyè gba fún Dropbox. Yan fáìlì tó kéré ju."
+
+msgid "Show maximum score per question during the test"
+msgstr "Fi óóri tó pọ̀jù hàn fún ìbéèrè kọ̀ọ̀kan nígbà idánwò"
+
+msgid "Expired certificates"
+msgstr "Àwọn ìwé-ẹ̀rí tí akókò wọn ti kọjá"
+
+msgid "Disable account"
+msgstr "Pa àkántì"
+
+msgid "Disable selected accounts"
+msgstr "Pa àwọn àkántì tí a yàn"
+
+msgid "Are you sure you want to disable the selected accounts?"
+msgstr "Ṣé ó dá ọ lójú pé o fẹ́ pa àwọn àkántì tí a yàn?"
+
+msgid "Disabled users cannot sign in until an administrator reactivates their account."
+msgstr "Àwọn olùmúlò tí a ti pa kò lè wọlé títí olùṣàkóso yóò fi tún àkántì wọn ṣí."
+
+msgid "SVG only (maximum 256 KB)"
+msgstr "SVG nìkan (tó pọ̀jù 256 KB)"
+
+msgid "The web updater must temporarily write to the whole Chamilo installation at %s to replace application code. Grant the web server write access only for the update, then restore restricted ownership and permissions. Do not use chmod 777."
+msgstr "Olùṣàtúnṣe wẹ́ẹ̀bù gbọ́dọ̀ kọ sí gbogbo ìgbékalẹ̀ Chamilo ní ìgbà díẹ̀ ní %s láti rọ́pò kóòdù ohun èlò. Fún ìwọ̀n ìkọsílẹ̀ sáfà wẹ́ẹ̀bù nìkan fún ìmúdójúìwọ̀n, lẹ́yìn náà dá ìní àti àṣẹ padà sí ipò ìdíwọ́. Má ṣe lo chmod 777."
+
+msgid "Example Linux command (review before running): %s"
+msgstr "Àpẹẹrẹ àṣẹ Linux (ṣàyẹ̀wò kí o tó ṣiṣẹ́): %s"
+
+msgid "Composer dependencies have changed or vendor/autoload.php is missing. The web updater deliberately preserves vendor/ and cannot finish this update without matching PHP dependencies. Deploy them separately as the deployment owner; do not run Composer as the web server user."
+msgstr "Àwọn ìgbẹ́kẹ̀lé Composer ti yí padà tàbí vendor/autoload.php kò sí. Olùṣàtúnṣe wẹ́ẹ̀bù mọ̀ọ́mọ̀ pa vendor/ mọ́, kò sì lè parí ìmúdójúìwọ̀n yìí láìsí àwọn ìgbẹ́kẹ̀lé PHP tó báamu. Gbé wọn kalẹ̀ lọ́tọ̀ gẹ́gẹ́ bí oníṣẹ́ ìgbékalẹ̀; má ṣe ṣiṣẹ́ Composer gẹ́gẹ́ bí olùmúlò sáfà wẹ́ẹ̀bù."
+
+msgid "The staged update does not contain compiled frontend entrypoints. Use a release package with public/build assets; Yarn is not required on a correctly packaged production server."
+msgstr "Ìmúdójúìwọ̀n tí a ti ṣètò kò ní àwọn ibi-ìwọlé frontend tí a ti kó. Lo àpótí ìtújáde pẹ̀lú àwọn ohun-ìní public/build; a kò nílò Yarn lórí sáfà ìṣelọ́pọ̀ tí a kó dáradára."
+
+msgid "The update package requires additional deployment steps before the installation can be considered complete. Review the warnings and install a complete release package."
+msgstr "Àpótí ìmúdójúìwọ̀n nílò àwọn ìgbésẹ̀ ìgbékalẹ̀ àfikún kí a tó ka ìgbékalẹ̀ yìí pé ó ti parí. Ṣàyẹ̀wò àwọn ìkìlọ̀ kí o sì fi àpótí ìtújáde pípé sórí ẹ̀rọ."
+
+msgid "The PHP CLI used by the web updater is missing the mbstring extension (mb_ord, mb_strlen or mb_detect_encoding). Install or enable mbstring for the CLI PHP version, check php --ini and php -m, then retry cache:clear."
+msgstr "PHP CLI tí olùṣàtúnṣe wẹ́ẹ̀bù ń lò kò ní ìtẹ́síwájú mbstring (mb_ord, mb_strlen tàbí mb_detect_encoding). Fi mbstring sórí ẹ̀rọ tàbí tan án fún ẹ̀yà PHP CLI, ṣàyẹ̀wò php --ini àti php -m, lẹ́yìn náà tún gbìyànjú cache:clear."
+
+msgid "Temporary update permissions"
+msgstr "Àṣẹ ìmúdójúìwọ̀n fún ìgbà díẹ̀"
+
+msgid "The web server must temporarily write to the Chamilo code to apply this update. Review the actual installation path and account before running commands. Never use chmod 777."
+msgstr "Sáfà wẹ́ẹ̀bù gbọ́dọ̀ kọ sí kóòdù Chamilo fún ìgbà díẹ̀ láti lo ìmúdójúìwọ̀n yìí. Ṣàyẹ̀wò ọ̀nà ìgbékalẹ̀ gangan àti àkántì kí o tó ṣiṣẹ́ àwọn àṣẹ. Má ṣe lo chmod 777 rárá."
+
+msgid "Restore permissions after the update"
+msgstr "Dá àṣẹ padà lẹ́yìn ìmúdójúìwọ̀n"
+
+msgid "These commands use the original root and var directory owners captured at the first apply-plan check. They are examples only: do not run recursive ownership changes on installations with mixed file ownership. Restore ACLs and file modes separately if necessary."
+msgstr "Àwọn àṣẹ wọ̀nyí ń lo àwọn oníṣẹ́ root àti àkójọ var àkọ́kọ́ tí a mú ní ìyẹ̀wò apply-plan àkọ́kọ́. Àpẹẹrẹ nìkan ni wọ́n: má ṣe ṣe àyípadà ìní ẹ̀ẹ̀mẹ̀wàá lórí àwọn ìgbékalẹ̀ tí ó ní ìní fáìlì adalu. Dá ACL àti ìṣẹ̀ṣe fáìlì padà lọ́tọ̀ bí ó bá nílò."
+
+msgid "The original ownership snapshot could not be saved. Record ownership manually before changing permissions."
+msgstr "A kò lè fi àwòrán ìní àkọ́kọ́ pamọ́. Kọ ìní sílẹ̀ fúnra rẹ kí o tó yí àṣẹ padà."
+
+msgid "Only use these example commands if the installation originally had uniform ownership. Restore any mixed ownership or ACLs from your own backup."
+msgstr "Lo àwọn àṣẹ àpẹẹrẹ wọ̀nyí nìkan bí ìgbékalẹ̀ bá ní ìní kan náà ní àkọ́kọ́. Dá ìní adalu tàbí ACL padà láti ẹ̀dà àbọ̀ tirẹ."
+
+msgid "Database migrations can modify the database. Select them only after confirming backups and permissions."
+msgstr "Àwọn ìṣípò database lè yí database padà. Yan wọn nìkan lẹ́yìn tí o bá ti jẹ́rìí sí àwọn ẹ̀dà àbọ̀ àti àṣẹ."
+
+msgid "These commands can modify the cache or the database. Confirm backups before continuing."
+msgstr "Àwọn àṣẹ wọ̀nyí lè yí cache tàbí database padà. Jẹ́rìí sí àwọn ẹ̀dà àbọ̀ kí o tó tẹ̀síwájú."
+
+msgid "I understand that database migrations can modify the database."
+msgstr "Mo ye pé àwọn ìṣípò database lè yí database padà."
+
+msgid "Post-apply actions are blocked because the release package readiness checks failed. Resolve those errors and review post-apply checks again."
+msgstr "A ti dínà àwọn ìgbésẹ̀ lẹ́yìn-ìlo nítorí pé àwọn ìyẹ̀wò ìmúrasílẹ̀ àpótí ìtújáde kùnà. Yanjú àwọn àṣìṣe yẹn kí o sì tún ṣàyẹ̀wò àwọn ìyẹ̀wò lẹ́yìn-ìlo."
+
+msgid "The import finished, but some content could not be restored: %s"
+msgstr "Ìgbéwọlé ti parí, ṣùgbọ́n a kò lè dá díẹ̀ nínú àkóónú padà: %s"
+
+msgid "SCORM learning paths were not imported. To import them, enable SCORM import within course import in the learning path settings."
+msgstr "A kò gbé àwọn ọ̀nà ẹ̀kọ́ SCORM wọlé. Láti gbé wọn wọlé, tan ìgbéwọlé SCORM nínú ìgbéwọlé kọ́ọ̀sì nínú àwọn ètò ọ̀nà ẹ̀kọ́."
+
+msgid "Number of users by language"
+msgstr "Iye àwọn olùmúlò nípa èdè"
+
+msgid "All languages"
+msgstr "Gbogbo àwọn èdè"
+
+msgid "Select a ZIP file smaller than 10 MB."
+msgstr "Yan fáìlì ZIP tó kéré ju 10 MB."
+
+msgid "Color theme imported"
+msgstr "A ti gbé àkọ́lé àwọ̀ wọlé"
+
+msgid "Theme renamed"
+msgstr "A ti yí orúkọ àkọ́lé padà"
+
+msgid "Delete color theme"
+msgstr "Pa àkọ́lé àwọ̀"
+
+msgid "Delete this theme permanently? This is only possible when it is not in use."
+msgstr "Pa àkọ́lé yìí títí láé? Èyí ṣe é ṣe nìkan nígbà tí a kò bá ń lò ó."
+
+msgid "Theme deleted"
+msgstr "A ti pa àkọ́lé"
+
+msgid "Import color theme ZIP"
+msgstr "Gbé wọlé àkójọpọ̀ àwọ̀ ZIP"
+
+msgid "New theme name"
+msgstr "Orúkọ àkójọpọ̀ àwọ̀ tuntun"
+
+msgid "Import theme ZIP"
+msgstr "Gbé wọlé àkójọpọ̀ àwọ̀ ZIP"
+
+msgid "Export theme ZIP"
+msgstr "Gbé jáde àkójọpọ̀ àwọ̀ ZIP"
+
+msgid "Rename theme"
+msgstr "Tún orúkọ àkójọpọ̀ àwọ̀ ṣe"
+
+msgid "Delete theme"
+msgstr "Pa àkójọpọ̀ àwọ̀ rẹ́"
+
+msgid "Certificates whose validity period has ended."
+msgstr "Àwọn ìwé ẹ̀rí tí àkókò wíwà lẹ́lẹ̀ wọn ti parí."
+
+msgid "External ID"
+msgstr "ID ìta"
+
+msgid "Generate TXT"
+msgstr "Ṣẹ̀dá TXT"
+
+msgid "Generate XLSX"
+msgstr "Ṣẹ̀dá XLSX"
+
+msgid "Allow inviting non-friends to social groups"
+msgstr "Fàyè gba ìpè àwọn tí kìí ṣe ọ̀rẹ́ sí àwọn ẹgbẹ́ àwùjọ"
+
+msgid "By default (off), the admin or moderator of a social group can only invite their own friends to it. Enable this to let them invite any user of the platform."
+msgstr "Nípa àìyípadà (pipa), olùṣàkóso tàbí olùdarí ẹgbẹ́ àwùjọ lè pe àwọn ọ̀rẹ́ tirẹ̀ nìkan. Tan èyí láti jẹ́ kí wọ́n pe eyikéyìí olùṣàmúlò pẹpẹ náà."
+
+msgid "Some of the selected users cannot be invited and were skipped"
+msgstr "Àwọn kan nínú àwọn olùṣàmúlò tí a yàn kò lè jẹ́ ìpè, a sì fo wọ́n"
+
+msgid "Your first message in this thread must contain at least %d words (currently %d)."
+msgstr "Àtẹ̀jáde àkọ́kọ́ rẹ nínú ìtàkurọ̀sọ yìí gbọ́dọ̀ ní ó kéré tán ọ̀rọ̀ %d (lọ́wọ́lọ́wọ́ %d)."
+
+msgid "Your next messages in this thread must contain at least %d words (currently %d)."
+msgstr "Àwọn àtẹ̀jáde tó tẹ̀lé nínú ìtàkurọ̀sọ yìí gbọ́dọ̀ ní ó kéré tán ọ̀rọ̀ %d (lọ́wọ́lọ́wọ́ %d)."
+
+msgid "Share of the thread's posts"
+msgstr "Ìpín àwọn àtẹ̀jáde ìtàkurọ̀sọ náà"
+
+msgid "AI course analyzer is disabled for this course."
+msgstr "Atúpale kọ́ọ̀sì AI ti jẹ́ dídálẹ́kun fún kọ́ọ̀sì yìí."
+
+msgid "AI-assisted skills mapping"
+msgstr "Ìṣàpẹẹrẹ ìmọ̀ pẹ̀lú ìrànlọ́wọ́ AI"
+
+msgid "Add selected skills to referential and Gradebook"
+msgstr "Fi àwọn ìmọ̀ tí a yàn kún ìtọ́kasí àti Gradebook"
+
+msgid "Analyzing course, please wait…"
+msgstr "Ń ṣàtúpalẹ̀ kọ́ọ̀sì, jọ̀wọ́ dúró…"
+
+msgid "Back to AI course analyzer"
+msgstr "Padà sí atúpale kọ́ọ̀sì AI"
+
+msgid "Course content and existing skills may be sent to an external AI provider. Only continue if sharing is authorized."
+msgstr "Àkóónú kọ́ọ̀sì àti àwọn ìmọ̀ tó wà tẹ́lẹ̀ lè jẹ́ fífiránṣẹ́ sí olùpèsè AI ìta. Tẹ̀síwájú nìkan bí ìpínrírín bá jẹ́ ìfàyègbà."
+
+msgid "Criteria"
+msgstr "Àwọn àmì ìdíwọ̀n"
+
+msgid "Existing skill"
+msgstr "Ìmọ̀ tó wà tẹ́lẹ̀"
+
+msgid "Match course content with existing skills or propose new skills for administrator approval."
+msgstr "Bá àkóónú kọ́ọ̀sì mu pẹ̀lú àwọn ìmọ̀ tó wà tẹ́lẹ̀ tàbí dábàá àwọn ìmọ̀ tuntun fún ìfọwọ́sí olùṣàkóso."
+
+msgid "New skill"
+msgstr "Ìmọ̀ tuntun"
+
+msgid "Only a platform administrator can create new skills."
+msgstr "Olùṣàkóso pẹpẹ nìkan ló lè ṣẹ̀dá àwọn ìmọ̀ tuntun."
+
+msgid "Parent skill"
+msgstr "Ìmọ̀ òbí"
+
+msgid "Review all suggestions before adding skills. AI suggestions never change the referential automatically."
+msgstr "Ṣàyẹ̀wò gbogbo àbá ṣáájú kí o fi ìmọ̀ kún. Àwọn àbá AI kìí yí ìtọ́kasí padà ní fúnrarẹ̀."
+
+msgid "Review suggested skills"
+msgstr "Ṣàyẹ̀wò àwọn ìmọ̀ tí a dábàá"
+
+msgid "Suggest skills for this course"
+msgstr "Dábàá ìmọ̀ fún kọ́ọ̀sì yìí"
+
+msgid "The selected session is used for analysis. Approved skills are attached to the main course Gradebook."
+msgstr "Sẹ́ṣọ̀n tí a yàn ni a ń lò fún ìtúpalẹ̀. Àwọn ìmọ̀ tí a fọwọ́sí ni a so mọ́ Gradebook kọ́ọ̀sì àkọ́kọ́."
+
+msgid "You can review suggestions, but you do not have permission to assign skills to Gradebook."
+msgstr "O lè ṣàyẹ̀wò àwọn àbá, ṣùgbọ́n o kò ní ìyọ̀nda láti fi ìmọ̀ sí Gradebook."
+
+msgid "Invalid JSON syntax"
+msgstr "Síntààsì JSON tí kò tọ́"
+
+msgid "Conversations"
+msgstr "Àwọn ìtàkurọ̀sọ"
+
+msgid "Published and archived trees are read-only. To make changes, duplicate the tree, edit the new draft, and publish it. Publishing a new tree automatically archives the previously published tree for the same portal."
+msgstr "Àwọn igi tí a tẹ̀jáde àti tí a fi pamọ́ jẹ́ kíkà-nìkan. Láti ṣe àyípadà, ṣẹ̀dá ẹ̀dà igi náà, ṣàtúnṣe àkọsílẹ̀ tuntun, kí o sì tẹ̀jáde rẹ̀. Títẹ̀jáde igi tuntun yóò fi igi tí a tẹ̀jáde tẹ́lẹ̀ pamọ́ fún póòtálù kannáà."
+
+msgid "Use View conversations on any tree to review its conversation logs, even when the count is zero."
+msgstr "Lo Wo àwọn ìtàkurọ̀sọ lórí eyikéyìí igi láti ṣàyẹ̀wò àwọn àkọsílẹ̀ ìtàkurọ̀sọ rẹ̀, kódà nígbà tí kàntà jẹ́ òdo."
+
+msgid "Download an example file, edit its questions and options, then import it. The examples work without an existing ticket project; add ticket escalation after importing if needed."
+msgstr "Ṣe ìgbàsílẹ̀ fáìlì àpẹẹrẹ, ṣàtúnṣe àwọn ìbéèrè àti àṣàyàn rẹ̀, lẹ́yìn náà gbé wọlé. Àwọn àpẹẹrẹ ń ṣiṣẹ́ láìsí iṣẹ́ tíkẹ́ẹ̀tì tó wà tẹ́lẹ̀; fi ìgbéga tíkẹ́ẹ̀tì kún lẹ́yìn ìgbéwọlé bí ó bá nílò."
+
+msgid "Download JSON example"
+msgstr "Ṣe ìgbàsílẹ̀ àpẹẹrẹ JSON"
+
+msgid "Download CSV example"
+msgstr "Ṣe ìgbàsílẹ̀ àpẹẹrẹ CSV"
+
+msgid "Page backgrounds"
+msgstr "Àwọn ẹ̀yìn ojú-ìwé"
+
+msgid "Images shown at the bottom of some pages, repeated horizontally. Upload a PNG, JPEG or WebP image (2 MB maximum) to replace one, or hide it."
+msgstr "Àwọn àwòrán tí a fi hàn ní ìsàlẹ̀ àwọn ojú-ìwé kan, tí a ń tún ṣe ní ìlà gígùn. Gbé àwòrán PNG, JPEG tàbí WebP wọlé (ó pọ̀ jù 2 MB) láti rọ́pò ọ̀kan, tàbí fi pamọ́."
+
+msgid "Uploaded image"
+msgstr "Àwòrán tí a gbé wọlé"
+
+msgid "Image of the theme"
+msgstr "Àwòrán àkójọpọ̀ àwọ̀"
+
+msgid "Restore the image of the theme"
+msgstr "Mú àwòrán àkójọpọ̀ àwọ̀ padà"
+
+msgid "Select a PNG, JPEG or WebP image smaller than 2 MB."
+msgstr "Yan àwòrán PNG, JPEG tàbí WebP tó kéré ju 2 MB lọ."
+
+msgid "Delete the uploaded image and restore the image of the theme?"
+msgstr "Pa àwòrán tí a gbé wọlé rẹ́ kí o sì mú àwòrán àkójọpọ̀ àwọ̀ padà?"
+
+msgid "Theme image restored"
+msgstr "A ti mú àwòrán àkójọpọ̀ àwọ̀ padà"
+
+msgid "Login page (visitors who are not signed in)"
+msgstr "Ojú-ìwé ìwọlé (àwọn àlejò tí kò wọlé sí àkọọ́lẹ̀)"
+
+msgid "Interface of signed-in users"
+msgstr "Ìfojúsọ́nà àwọn olùṣàmúlò tí wọ́n ti wọlé"
+
+msgid "Too many results. Please refine your search."
+msgstr "Àwọn èsì pọ̀ jù. Jọ̀wọ́ tún ìwádìí rẹ ṣe."
+
+msgid "Password fortress: visual preview"
+msgstr "Ibi ààbò ọ̀rọ̀ ìgbaniwọlé: àkọ́yẹ̀wò ojú ìran"
+
+msgid "Try an example password to explore the visual indicator. Do not enter a real password here."
+msgstr "Gbìyànjú ọ̀rọ̀ ìgbaniwọlé àpẹẹrẹ láti ṣàwárí atọ́ka ojú ìran. Má ṣe tẹ ọ̀rọ̀ ìgbaniwọlé gidi síbí."
+
+msgid "Example password"
+msgstr "Ọ̀rọ̀ ìgbaniwọlé àpẹẹrẹ"
+
+msgid "Show or hide example password"
+msgstr "Fi hàn tàbí fi pamọ́ ọ̀rọ̀ ìgbaniwọlé àpẹẹrẹ"
+
+msgid "Illustration only. Passwords are not submitted or stored, and the existing security rules still apply."
+msgstr "Àpẹẹrẹ nìkan. A kò fi àwọn ọ̀rọ̀ ìgbaniwọlé ránṣẹ́ tàbí fi pamọ́, àti pé àwọn òfin ààbò tó wà tẹ́lẹ̀ ṣì wà ní ipò."
+
+msgid "Illustration only. The configured password policy is enforced by the existing form validation."
+msgstr "Àpẹẹrẹ nìkan. Ìlànà ọ̀rọ̀ ìgbaniwọlé tí a ṣètò ni a fi ìfọwọ́sí fọ́ọ̀mù tó wà tẹ́lẹ̀ mú ṣiṣẹ́."
+
+msgid "Unprotected"
+msgstr "Láìní ààbò"
+
+msgid "Fence"
+msgstr "Odi"
+
+msgid "Palisade"
+msgstr "Odi igi"
+
+msgid "Stone walls"
+msgstr "Àwọn odi okúta"
+
+msgid "Castle"
+msgstr "Ile-iṣọ́"
+
+msgid "Fortified castle"
+msgstr "Ile-iṣọ́ tí a fún ní ààbò"
+
+msgid "Visual guide only"
+msgstr "Itọsọna ojú ìran nìkan"
+
+msgid "Treasure stolen"
+msgstr "A jí ìṣúra"
+
+msgid "Attack blocked"
+msgstr "A dí ìkọlù dúró"
+
+msgid "Automation"
+msgstr "Iṣẹ́-aifọwọ́yi"
+
+msgid "Configure actions to run when the course opens or closes."
+msgstr "Ṣètò àwọn ìgbésẹ̀ láti ṣiṣẹ́ nígbà tí kọ́ọ̀sù bá ṣí tàbí tí ó bá ti."
+
+msgid "Course opens now"
+msgstr "Kọ́ọ̀sù ṣí nísinsin yìí"
+
+msgid "Course ends now"
+msgstr "Kọ́ọ̀sù parí nísinsin yìí"
+
+msgid "Add action"
+msgstr "Ṣafikun ìgbésẹ̀"
+
+msgid "Configured actions"
+msgstr "Àwọn ìgbésẹ̀ tí a ṣètò"
+
+msgid "No actions configured"
+msgstr "Kò sí àwọn ìgbésẹ̀ tí a ṣètò"
+
+msgid "Make content visible"
+msgstr "Jẹ́ kí àkóónú hàn"
+
+msgid "Make content invisible"
+msgstr "Jẹ́ kí àkóónú má hàn"
+
+msgid "Send survey invitation"
+msgstr "Fi ìpè ìwádìí ránṣẹ́"
+
+msgid "Send certificates to students"
+msgstr "Fi àwọn ìwé ẹ̀rí ránṣẹ́ sí àwọn akẹ́kọ̀ọ́"
+
+msgid "Change course visibility"
+msgstr "Yí ìhàn kọ́ọ̀sù padà"
+
+msgid "Execute the configured course actions now? Completed actions will not run again."
+msgstr "Ṣe àwọn ìgbésẹ̀ kọ́ọ̀sù tí a ṣètò nísinsin yìí? Àwọn ìgbésẹ̀ tí a ti parí kò ní ṣiṣẹ́ mọ́."
+
+msgid "Unable to load automation"
+msgstr "Kò le ṣe àkójọpọ̀ iṣẹ́-aifọwọ́yi"
+
+msgid "Automation action failed"
+msgstr "Ìgbésẹ̀ iṣẹ́-aifọwọ́yi kùnà"
+
+msgid "pending"
+msgstr "ń dúró"
+
+msgid "running"
+msgstr "ń ṣiṣẹ́"
+
+msgid "success"
+msgstr "àṣeyọrí"
+
+msgid "This action is already configured."
+msgstr "A ti ṣètò ìgbésẹ̀ yìí tẹ́lẹ̀."
+
+msgid "Personality survey"
+msgstr "Ìwádìí ìwà-ẹni"
+
+msgid "Personality surveys use preference categories and do not generate grades."
+msgstr "Àwọn ìwádìí ìwà-ẹni nlo àwọn ẹ̀ka ààyò kò sì ṣe àgbéjáde àwọn wúrà."
+
+msgid "Personality categories"
+msgstr "Àwọn ẹ̀ka ìwà-ẹni"
+
+msgid "Define preference categories before adding personality questions. Each answer option must belong to a category."
+msgstr "Ṣàlàyé àwọn ẹ̀ka ààyò ṣáájú kí o tó ṣafikun àwọn ìbéèrè ìwà-ẹni. Gbogbo àṣàyàn ìdáhùn gbọ́dọ̀ jẹ́ ti ẹ̀ka kan."
+
+msgid "Personality category"
+msgstr "Ẹ̀ka ìwà-ẹni"
+
+msgid "Select a personality category for every answer option. The survey will display a preference profile, not a grade."
+msgstr "Yan ẹ̀ka ìwà-ẹni fún gbogbo àṣàyàn ìdáhùn. Ìwádìí yóò ṣàfihàn àwòrán ààyò, kì í ṣe wúrà."
+
+msgid "Every personality option must have a valid category."
+msgstr "Gbogbo àṣàyàn ìwà-ẹni gbọ́dọ̀ ní ẹ̀ka tó tọ́."
+
+msgid "Could not add category"
+msgstr "Kò le ṣafikun ẹ̀ka"
+
+msgid "Category choice"
+msgstr "Àṣàyàn ẹ̀ka"
+
+msgid "Most / least agreement"
+msgstr "Ìfọwọ́sowọ́pọ̀ jùlọ / kéré jùlọ"
+
+msgid "Agreement scale"
+msgstr "Òṣùwọ̀n ìfọwọ́sowọ́pọ̀"
+
+msgid "Preference ranking"
+msgstr "Ìṣàtò ààyò"
+
+msgid "Survey type"
+msgstr "Iru ìwádìí"
+
+msgid "Preference scores are descriptive, not grades or a clinical assessment."
+msgstr "Àwọn wúrà ààyò jẹ́ àpèjúwe, kì í ṣe àwọn wúrà tàbí ìṣàyẹ̀wò ìtọ́jú."
+
+msgid "Preference score"
+msgstr "Wúrà ààyò"
+
+msgid "Your personality profile"
+msgstr "Àwòrán ìwà rẹ"
+
+msgid "Personality profile — all learners"
+msgstr "Àwòrán ìwà — gbogbo akẹ́kọ̀ọ́"
+
+msgid "Most like me"
+msgstr "Ó jọ mí jù"
+
+msgid "Least like me"
+msgstr "Kò jọ mí rárá"
+
+msgid "Use the arrows to rank these options from most to least preferred."
+msgstr "Lo àwọn ofà láti ṣe ipò àwọn àṣàyàn wọ̀nyí láti èyí tí o fẹ́ jù sí èyí tí o kò fẹ́."
+
+msgid "Select rating"
+msgstr "Yan ìdíwọ̀n"
+
+msgid "Download configuration for debugging"
+msgstr "Ṣe ìgbàsílẹ̀ ìṣètò fún ṣíṣàtúnṣe àṣìṣe"
+
+msgid "The download excludes confidential values. Review the file before sharing it."
+msgstr "Ìgbàsílẹ̀ náà kò ní àwọn iye aṣírí. Ṣàyẹ̀wò fáìlì náà kí o tó pín in."
+
+msgid "The selected file is empty."
+msgstr "Fáìlì tí a yàn ṣófo."
+
+msgid "ZIP uploads are unavailable on this server."
+msgstr "Ìgbéjáde ZIP kò sí lórí sẹ́fà yìí."
+
+msgid "The selected ZIP file is invalid."
+msgstr "Fáìlì ZIP tí a yàn kò tọ́."
+
+msgid "The selected ZIP file contains no non-empty files."
+msgstr "Fáìlì ZIP tí a yàn kò ní fáìlì kankan tí kì í ṣe òfo."
+
+msgid "Teachers can use JavaScript in WYSIWYG editors"
+msgstr "Àwọn olùkọ́ lè lo JavaScript nínú àwọn olóòtú WYSIWYG"
+
+msgid "When disabled, apply the teacher HTMLPurifier profile to content that was explicitly marked as trusted teacher HTML. Scripts and unsafe HTML attributes are removed from those paths. This is a global setting for all access URLs."
+msgstr "Nígbà tí a bá pa á, lo àwòrán HTMLPurifier olùkọ́ sí àkóónú tí a fi ṣààmì gẹ́gẹ́ bí HTML olùkọ́ tí a gbẹ́kẹ̀lé. A yọ àwọn ìwé àṣẹ àti àwọn àbùdá HTML tí kò léwu kúrò lára àwọn ọ̀nà wọ̀nyí. Èyí jẹ́ ìṣètò àgbáyé fún gbogbo URL ìráàyè."
+
+msgid "Already attempted"
+msgstr "Ti gbìyànjú tẹ́lẹ̀"
+
+msgid "Show learners the time spent in the course"
+msgstr "Fi àkókò tí a lo nínú iṣẹ́ ìkẹ́kọ̀ọ́ hàn àwọn akẹ́kọ̀ọ́"
+
+msgid "Time spent clock can be changed by course"
+msgstr "A lè yí aago àkókò tí a lo padà nípasẹ̀ iṣẹ́ ìkẹ́kọ̀ọ́"
+
+msgid "Display, on every page of a course including the learning paths, a clock showing learners the total time they have spent in the course, as counted by the course tracking. It keeps running while the learner is active and stops after the maximum inactivity time considered by the tracking."
+msgstr "Ṣàfihàn, lórí gbogbo ojú-ìwé iṣẹ́ ìkẹ́kọ̀ọ́ pẹ̀lú àwọn ọ̀nà ẹ̀kọ́, aago kan tí ó fi àpapọ̀ àkókò tí wọ́n ti lo nínú iṣẹ́ ìkẹ́kọ̀ọ́ hàn àwọn akẹ́kọ̀ọ́, gẹ́gẹ́ bí ìtọ́pinpin iṣẹ́ ìkẹ́kọ̀ọ́ ṣe kà á. Ó ń ṣiṣẹ́ nígbà tí akẹ́kọ̀ọ́ bá ń ṣiṣẹ́ ó sì dúró lẹ́yìn àkókò àìṣiṣẹ́ tó pọ̀ jù gẹ́gẹ́ bí ìtọ́pinpin ṣe kà á."
+
+msgid "When enabled, teachers can choose in the course settings whether their course shows learners the time spent in the course, instead of following the platform setting."
+msgstr "Nígbà tí a bá tan án, àwọn olùkọ́ lè yan nínú àwọn ìṣètò iṣẹ́ ìkẹ́kọ̀ọ́ bóyá iṣẹ́ ìkẹ́kọ̀ọ́ wọn fi àkókò tí a lo nínú iṣẹ́ ìkẹ́kọ̀ọ́ hàn àwọn akẹ́kọ̀ọ́, dípò títẹ̀lé ìṣètò pẹpẹ."
+
+msgid "Access conditions before a test"
+msgstr "Àwọn ipò ìráàyè ṣáájú ìdánwò"
+
+msgid "Lets teachers keep a test, such as a final exam, closed until the learner has spent a minimum time in the course and has filled in a required profile field."
+msgstr "Ó jẹ́ kí àwọn olùkọ́ pa ìdánwò mọ́, bíi ìdánwò ìparí, títí akẹ́kọ̀ọ́ yóò fi lo àkókò tó kéré jù nínú iṣẹ́ ìkẹ́kọ̀ọ́ ó sì ti kún pápá àwòrán tí a nílò."
+
+msgid "You do not meet the conditions to start this test yet."
+msgstr "O kò tì í pàdé àwọn ipò láti bẹ̀rẹ̀ ìdánwò yìí."
+
+msgid "Access conditions"
+msgstr "Àwọn ipò ìráàyè"
+
+msgid "The learner can only start the test once these conditions are met. Teachers are not concerned."
+msgstr "Akẹ́kọ̀ọ́ lè bẹ̀rẹ̀ ìdánwò náà nìkan nígbà tí a bá pàdé àwọn ipò wọ̀nyí. Kò kan àwọn olùkọ́."
+
+msgid "Time spent in the course, as the course reports count it. 0 sets no minimum."
+msgstr "Àkókò tí a lo nínú iṣẹ́ ìkẹ́kọ̀ọ́, gẹ́gẹ́ bí àwọn ìròyìn iṣẹ́ ìkẹ́kọ̀ọ́ ṣe kà á. 0 kò ṣètò ìwọ̀n tó kéré jù."
+
+msgid "Minimum time in the course before starting the test (in minutes)"
+msgstr "Àkókò tó kéré jù nínú iṣẹ́ ìkẹ́kọ̀ọ́ ṣáájú kí a tó bẹ̀rẹ̀ ìdánwò (ní ìṣẹ́jú)"
+
+msgid "Profile field required before starting the test"
+msgstr "Pápá àwòrán tí a nílò ṣáájú kí a tó bẹ̀rẹ̀ ìdánwò"
+
+msgid "The learner can choose not to fill in this field"
+msgstr "Akẹ́kọ̀ọ́ lè yàn láti má kún pápá yìí"
+
+msgid "Question asked to the learner, answered with Yes or No. No starts the test without the field."
+msgstr "Ìbéèrè tí a béèrè lọ́wọ́ akẹ́kọ̀ọ́, tí a dáhùn pẹ̀lú Bẹ́ẹ̀ni tàbí Bẹ́ẹ̀kọ́. Bẹ́ẹ̀kọ́ bẹ̀rẹ̀ ìdánwò láìsí pápá náà."
+
+msgid "Question asked before filling in the field"
+msgstr "Ìbéèrè tí a béèrè ṣáájú kíkún pápá náà"
+
+msgid "You must spend {0} more in this course before starting this test."
+msgstr "O gbọ́dọ̀ lo {0} sí i nínú iṣẹ́ ìkẹ́kọ̀ọ́ yìí kí o tó bẹ̀rẹ̀ ìdánwò yìí."
+
+msgid "Time spent in the course: {0} of {1}"
+msgstr "Àkókò tí a lo nínú iṣẹ́ ìkẹ́kọ̀ọ́: {0} nínú {1}"
+
+msgid "Your {0} is required to start this test."
+msgstr "A nílò {0} rẹ láti bẹ̀rẹ̀ ìdánwò yìí."
+
+msgid "Digits only"
+msgstr "Àwọn dígítì nìkan"
+
+msgid "Please enter at least 3 digits."
+msgstr "Jọ̀wọ́ tẹ àwọn dígítì tó kéré jù 3."
+
+msgid "The value could not be saved."
+msgstr "A kò lè fi iye náà pamọ́."
+
+msgid "{0} h {1} min"
+msgstr "{0} wkt {1} ìṣẹ́jú"
+
+msgid "Access conditions in JSON"
+msgstr "Àwọn ipò ìráàyè nínú JSON"
+
+msgid "The saved JSON is invalid. Edit it, or save the fields above to replace it."
+msgstr "JSON tí a fi pamọ́ kò tọ́. Ṣàtúnkọ ọ́, tàbí fi àwọn pápá lókè pamọ́ láti rọ́pò rẹ̀."
+
+msgid "Edit the JSON"
+msgstr "Ṣàtúnkọ JSON"
+
+msgid "The JSON of the access conditions must be a JSON object."
+msgstr "JSON ti àwọn ipò ìráàyè gbọ́dọ̀ jẹ́ ohun JSON."
+
+msgid "Enable the CAS sign-in button when the server and portal URL are correctly configured."
+msgstr "Mú bọ́tìnì wíwọlé CAS ṣiṣẹ́ nígbà tí a bá ṣètò sẹ́fà àti URL pọtálì dáadáa."
+
+msgid "Use false to disable automatic creation, platform to use CAS attributes, or extldap to use the configured LDAP directory."
+msgstr "Lo false láti pa ìṣẹ̀dá aìfọwọ́yí, platform láti lo àwọn àbùdá CAS, tàbí extldap láti lo àtòjọ LDAP tí a ṣètò."
+
+msgid "Select CAS1, CAS2 (default), or CAS3. TLS is always required. The legacy SAML 1.1 protocol is not supported."
+msgstr "Yan CAS1, CAS2 (àìpéyà), tàbí CAS3. A nílò TLS nígbà gbogbo. A kò ṣètìlẹ́yìn ìlànà SAML 1.1 àtijọ́."
+
+msgid "Update the first name, last name and email from the configured LDAP directory over verified LDAPS. Roles and passwords are never synchronized by CAS."
+msgstr "Ṣe ìmúdójúìwọ̀n orúkọ àkọ́kọ́, orúkọ ìdílé àti ímeèlì láti àtòjọ LDAP tí a ṣètò lórí LDAPS tí a ti jẹ́rìísí. A kò fi CAS ṣe ìṣọ̀kan àwọn ipa àti àwọn ọ̀rọ̀ ìgbaniwọlé rárá."
+
+msgid "User authentication method not allowed"
+msgstr "Ọ̀nà ìjẹ́rìísí olùmúlò kò gba ààyè"
+
+msgid "Two-factor authentication is required for this account."
+msgstr "A nílò ìjẹ́rìísí onípele méjì fún àkántì yìí."
+
+msgid "Migration completed with warnings"
+msgstr "Ìṣípadà parí pẹ̀lú àwọn ìkìlọ̀"
+
+msgid "Recoverable data issues recorded:"
+msgstr "Àwọn ọ̀ràn data tí a lè túnṣe tí a kọ sílẹ̀:"
+
+msgid "Review affected content before use. The full report is available on the server at:"
+msgstr "Ṣàyẹ̀wò àkóónú tí ó kan ṣáájú lílò. Ìròyìn kíkún wà lórí sẹ́fà ní:"
+
+msgid "Unable to summarize migration data issues. Ask the server administrator to check var/log/migration-data-issues."
+msgstr "Kò ṣeé ṣàkópọ̀ àwọn ìṣòro data ìfirannṣẹ́. Béèrè lọ́wọ́ olùṣàkóso sáfà láti ṣàyẹ̀wò var/log/migration-data-issues."
+
+msgid "Download the migration report (global administrator login required)"
+msgstr "Ṣe ìgbàsílẹ̀ ìròyìn ìfirannṣẹ́ (wíwọlé olùṣàkóso gbogbogbò nílò)"
+
+msgid "Assign scores"
+msgstr "Fi àwọn àmì sílẹ̀"
+
+msgid "Assign these scores to the selected questions?"
+msgstr "Fi àwọn àmì wọ̀nyí sí àwọn ìbéèrè tí a yàn?"
+
+msgid "Below-full-score attempts"
+msgstr "Àwọn ìgbìyànjú tí kò pé àmì kíkún"
+
+msgid "Edit classification"
+msgstr "Ṣàtúnṣe ìṣọ̀rí"
+
+msgid "Full-score attempts"
+msgstr "Àwọn ìgbìyànjú àmì kíkún"
+
+msgid "Occurrences"
+msgstr "Àwọn ìṣẹ̀lẹ̀"
+
+msgid "Only unused single-answer questions owned by this context can receive bulk scores."
+msgstr "Àwọn ìbéèrè ìdáhùn kan ṣoṣo tí a kò lò tí ó jẹ́ ti àyíká yìí nìkan ló lè gba àmì lọ́pọ̀lọpọ̀."
+
+msgid "Question classification updated"
+msgstr "A ti ṣàtúnṣe ìṣọ̀rí ìbéèrè"
+
+msgid "Question scores updated"
+msgstr "A ti ṣàtúnṣe àwọn àmì ìbéèrè"
+
+msgid "Questions in test"
+msgstr "Àwọn ìbéèrè nínú ìdánwò"
+
+msgid "Statistics count completed, graded attempts in this course and session, using the current maximum question score. Partial scores count as below full score."
+msgstr "Ìṣirò ìṣirò ń ka àwọn ìgbìyànjú tí a parí, tí a sì fún ní àmì nínú kọ́ọ̀sì àti ìpàdé yìí, ní lílo àmì ìbéèrè tó pọ̀jù lọ́wọ́lọ́wọ́. Àwọn àmì apá kan ń kà gẹ́gẹ́ bí èyí tí kò pé àmì kíkún."
+
+msgid "Antivirus scan report"
+msgstr "Ìròyìn ìṣàyẹ̀wò antivirus"
+
+msgid "Enable antivirus upload scanning"
+msgstr "Mú ìṣàyẹ̀wò antivirus fún ìfiránṣẹ́ ṣiṣẹ́"
+
+msgid "Require a successful ClamAV scan for protected upload paths. Configure the daemon before enabling this setting. This setting is global for all access URLs."
+msgstr "Beere ìṣàyẹ̀wò ClamAV tí ó ṣeé ṣe fún àwọn ọ̀nà ìfiránṣẹ́ tí a dáàbò bò. Ṣètò daemon kí o tó mú ètò yìí ṣiṣẹ́. Ètò yìí jẹ́ ti gbogbo URL wíwọlé."
+
+msgid "Infected"
+msgstr "Ó ní àkóràn"
+
+msgid "Scan error"
+msgstr "Aṣìṣe ìṣàyẹ̀wò"
+
+msgid "Threat"
+msgstr "Ìhalẹ̀"
+
+msgid "Size (bytes)"
+msgstr "Iwọn (bytes)"
+
+msgid "Export includes up to 10000 matching scans. Dates are in UTC."
+msgstr "Ìgbéjáde ní àwọn ìṣàyẹ̀wò tó báamu tó 10000. Àwọn ọjọ́ wà ní UTC."
+
+msgid "File upload rejected by antivirus."
+msgstr "Antivirus kọ ìfiránṣẹ́ fáìlì."
+
+msgid "File upload rejected: antivirus scan could not be completed."
+msgstr "A kọ ìfiránṣẹ́ fáìlì: a kò lè parí ìṣàyẹ̀wò antivirus."
+
+msgid "File upload rejected: antivirus audit is unavailable."
+msgstr "A kọ ìfiránṣẹ́ fáìlì: ìṣàyẹ̀wò antivirus kò sí."
+
+msgid "Session ID"
+msgstr "ID Ìpàdé"
+
+msgid "Each row represents a scan, not necessarily a separate upload."
+msgstr "Ọ̀kọ̀ọ̀kan ìlà dúró fún ìṣàyẹ̀wò kan, kì í ṣe dandan pé ó jẹ́ ìfiránṣẹ́ ọtọ̀ọ̀tọ̀."
+
+msgid "Total scans"
+msgstr "Àpapọ̀ àwọn ìṣàyẹ̀wò"
+
+msgid "No threat detected"
+msgstr "Kò rí ìhalẹ̀"
+
+msgid "HTTP upload"
+msgstr "Ìfiránṣẹ́ HTTP"
+
+msgid "Resource storage"
+msgstr "Ìpamọ́ ohun èlò"
+
+msgid "Asset storage"
+msgstr "Ìpamọ́ asset"
+
+msgid "ZIP entry"
+msgstr "Ìwọlé ZIP"
+
+msgid "SCORM package"
+msgstr "Àpótí SCORM"
+
+msgid "SCORM entry"
+msgstr "Ìwọlé SCORM"
+
+msgid "((user_first_name)),<br /><br />You have obtained the certificate of the course ((course_title)).<br />You can view it here: ((certificate_link))"
+msgstr "((user_first_name)),<br /><br />O ti gba ìwé ẹ̀rí kọ́ọ̀sì ((course_title)).<br />O lè wo ó níbí: ((certificate_link))"
+
+msgid "Learners who reached the minimum certification score ({0}%) are highlighted in green."
+msgstr "Àwọn akẹ́kọ̀ọ́ tí wọ́n dé àmì ìwé ẹ̀rí tó kéré jù ({0}%) ni a fi àwọ̀ ewé ṣe àfihàn."
+
+msgid "List by documents"
+msgstr "Àtòkọ nípa àwọn ìwé"
+
+msgid "List by users"
+msgstr "Àtòkọ nípa àwọn olùmúlò"
+
+msgid "%s Completed"
+msgstr "%s Ti parí"
+
+msgid "Received invitations"
+msgstr "Àwọn ìpè tí a gbà"
+
+msgid "Quick test: %s"
+msgstr "Ìdánwò kíákíá: %s"
+
+msgid "Quick test: Document"
+msgstr "Ìdánwò kíákíá: Ìwé"
+
+msgid "Invitation history"
+msgstr "Ìtàn ìpè"
+
+msgid "No invitation history found"
+msgstr "A kò rí ìtàn ìpè"
+
+msgid "Invitation history records messages accepted by Chamilo, not confirmed email delivery."
+msgstr "Ìtàn ìpè ń ṣàkọsílẹ̀ àwọn ìfiránṣẹ́ tí Chamilo gbà, kì í ṣe ìjẹ́rìísí ìfiránṣẹ́ ímeèlì."
+
+msgid "Additional email addresses"
+msgstr "Àwọn àdírẹ́sì ímeèlì mìíràn"
+
+msgid "Enter up to 50 external email addresses separated by commas, semicolons or line breaks. Existing invitations are not resent unless requested."
+msgstr "Tẹ àwọn àdírẹ́sì ímeèlì ìta tó 50, pín wọn pẹ̀lú kọ́mà, sẹ́míkólọ́nù tàbí ìlà tuntun. A kì í tún fi àwọn ìpè tó wà ránṣẹ́ àyàfi bí a bá béèrè."
+
+msgid "Automatically invite newly enrolled learners"
+msgstr "Fi ìpè ránṣẹ́ fún àwọn akẹ́kọ̀ọ́ tuntun láìfọwọ́yìí"
+
+msgid "New enrollments are processed by the scheduled survey invitation command while the survey is open."
+msgstr "Àwọn ìforúkọsílẹ̀ tuntun ni a ń ṣiṣẹ́ pẹ̀lú àṣẹ ìpè ìwádìí tí a ṣètò nígbà tí ìwádìí ṣì ṣí sílẹ̀."
+
+msgid "Some external invitations could not be sent. Check the mail configuration and retry the failed recipients."
+msgstr "A kò lè fi díẹ̀ nínú àwọn ìpè ìta ránṣẹ́. Ṣàyẹ̀wò ìṣètò meèlì kí o sì tún gbìyànjú fún àwọn olùgbà tí ó kùnà."
+
+msgid "Subscription column in the learner sessions report"
+msgstr "Iwe iroyin iwe-ẹkọ akẹkọ ninu ijabọ awọn akoko akẹkọ"
+
+msgid "In the reporting page of a learner, add a column to the list of session courses to subscribe the learner to a course of the session or unsubscribe them from it, one course at a time or several at once."
+msgstr "Ninu oju-iwe ijabọ akẹkọ kan, ṣafikun iwe-ẹkọ si atokọ awọn iṣẹ akoko lati forukọsilẹ akẹkọ naa si iṣẹ kan ti akoko naa tabi yọ wọn kuro ninu rẹ, iṣẹ kan ni akoko kan tabi ọpọlọpọ ni ẹẹkan."
+
+msgid "Sessions progress summary in the learner report"
+msgstr "Akopọ ilọsiwaju awọn akoko ninu ijabọ akẹkọ"
+
+msgid "In the reporting page of a learner, show the average progress in each session, the time spent during the last week with an exportable detail, and a summary of the time spent per week over the last 52 weeks."
+msgstr "Ninu oju-iwe ijabọ akẹkọ kan, ṣafihan aropin ilọsiwaju ninu akoko kọọkan, akoko ti a lo ni ọsẹ to kọja pẹlu alaye ti o le gbe jade, ati akopọ akoko ti a lo fun ọsẹ kọọkan ni awọn ọsẹ 52 to kọja."
+
+msgid "Show the theoretical time of courses"
+msgstr "Ṣafihan akoko imọ-jinlẹ ti awọn iṣẹ"
+
+msgid "Show the expected time to spend in each course next to the time actually spent, in the reporting page of a learner and in the session summary page. The expected time is read from the course extra field with the identifier 'theoretical_time', which has to be created first."
+msgstr "Ṣafihan akoko ti a nireti lati lo ninu iṣẹ kọọkan lẹgbẹẹ akoko ti a lo gangan, ninu oju-iwe ijabọ akẹkọ ati ninu oju-iwe akopọ akoko. A ka akoko ti a nireti lati aaye afikun iṣẹ pẹlu idanimọ 'theoretical_time', eyiti a gbọdọ ṣẹda ni akọkọ."
+
+msgid "The original calculated variables are unavailable. Existing variations are preserved if the calculation is unchanged."
+msgstr "Awọn oniyipada ti a ṣe iṣiro atilẹba ko si. A pa awọn iyatọ ti o wa tẹlẹ mọ ti iṣiro naa ko ba yipada."
+
+msgid "Theoretical time"
+msgstr "Akoko imọ-jinlẹ"
+
+msgid "Synthesis"
+msgstr "Akopọ"
+
+msgid "Average progress in sessions"
+msgstr "Aropin ilọsiwaju ninu awọn akoko"
+
+msgid "Time spent in courses last week"
+msgstr "Akoko ti a lo ninu awọn iṣẹ ni ọsẹ to kọja"
+
+msgid "Session progress"
+msgstr "Ilọsiwaju akoko"
+
+msgid "Weekly time spent summary"
+msgstr "Akopọ akoko ti a lo ni ọsẹ"
+
+msgid "Time report"
+msgstr "Ijabọ akoko"
+
+msgid "Starting access date"
+msgstr "Ọjọ ibẹrẹ wiwọle"
+
+msgid "Ending access date"
+msgstr "Ọjọ ipari wiwọle"
+
+msgid "Email preview"
+msgstr "Àkọ́yẹ̀wò ímeèlì"
+
+msgid "This preview uses your own recipient details. Remote images and links are disabled."
+msgstr "Àkọ́yẹ̀wò yìí n lo àwọn àlàyé olùgbà tìrẹ. A ti pa àwọn àwòrán àti àwọn ọ̀nà àsopọ̀ ọ̀nà jìnnà."
+
+msgid "The email preview is unavailable."
+msgstr "Àkọ́yẹ̀wò ímeèlì kò sí."
+
+msgid "Complete all learning paths before notifying the teacher."
+msgstr "Pari gbogbo awọn ọna ẹkọ ṣaaju ki o to sọ fun olukọ."
+
+msgid "No teacher is available to receive the notification."
+msgstr "Ko si olukọ ti o wa lati gba iwifunni naa."
+
+msgid "Enroll the new user as a learner (optional)."
+msgstr "Forukọsilẹ olumulo tuntun gẹgẹ bi akẹkọ (ayanfẹ)."
+
+msgid "The user was created, but some enrollments could not be completed. Check the course and session subscriptions."
+msgstr "A ṣẹda olumulo naa, ṣugbọn a ko le pari diẹ ninu awọn iforukọsilẹ. Ṣayẹwo awọn iwe-ẹkọ iṣẹ ati akoko."
+
+msgid "Enrollment-relative announcement"
+msgstr "Ikede ti o jẹmọ iforukọsilẹ"
+
+msgid "Enrollment-relative announcements"
+msgstr "Awọn ikede ti o jẹmọ iforukọsilẹ"
+
+msgid "Add enrollment-relative announcement"
+msgstr "Ṣafikun ikede ti o jẹmọ iforukọsilẹ"
+
+msgid "Days after enrollment"
+msgstr "Awọn ọjọ lẹhin iforukọsilẹ"
+
+msgid "Messages are scheduled from each learner’s registration date. Dates before the announcement was created are skipped."
+msgstr "A ṣeto awọn ifiranṣẹ lati ọjọ iforukọsilẹ akẹkọ kọọkan. A fo awọn ọjọ ṣaaju ki a to ṣẹda ikede naa."
+
+msgid "Enter a valid subject, message and number of days within the session duration."
+msgstr "Tẹ koko ọrọ, ifiranṣẹ ati nọmba awọn ọjọ ti o wulo laarin iye akoko akoko naa."
+
+msgid "Needs review"
+msgstr "Nilo atunyẹwo"
+
+msgid "Delete announcement and delivery history"
+msgstr "Pa ikede ati itan ifijiṣẹ rẹ"
+
+msgid "Based on learner enrollment"
+msgstr "Da lori iforukọsilẹ akẹkọ"
+
+msgid "Browser local time"
+msgstr "Akoko agbegbe aṣawakiri"
+
+msgid "Fixed-date announcements processed"
+msgstr "Awọn ikede ọjọ ti o wa titi ti a ṣe"
+
+msgid "Invalid dispatch date."
+msgstr "Ọjọ ifiranṣẹ ti ko tọ."
+
+msgid "Reference date"
+msgstr "Ọjọ itọkasi"
+
+msgid "Remove attachment"
+msgstr "Yọ asomọ kuro"
+
+msgid "Schedule type"
+msgstr "Iru iṣeto"
+
+msgid "Send pending announcements"
+msgstr "Fi awọn ikede ti o duro ranṣẹ"
+
+msgid "Send pending announcements for this session?"
+msgstr "Fi awọn ikede ti o duro ranṣẹ fun akoko yii?"
+
+msgid "Some announcement deliveries need review."
+msgstr "Diẹ ninu awọn ifijiṣẹ ikede nilo atunyẹwo."
+
+msgid "Allow multiple files per submission"
+msgstr "Gba ọpọlọpọ awọn faili laaye fun ifisilẹ kọọkan"
+
+msgid "Maximum number of submissions"
+msgstr "Nọmba to pọju ti awọn ifisilẹ"
+
+msgid "0 means unlimited. The platform single-submission setting takes precedence."
+msgstr "0 tumọ si ailopin. Eto ifisilẹ ẹyọkan ti pẹpẹ ni ipa ju."
+
+msgid "Submissions used: {0} of {1}"
+msgstr "Awọn ifisilẹ ti a lo: {0} ninu {1}"
+
+msgid "You have reached the maximum number of submissions."
+msgstr "O ti de nọmba to pọju ti awọn ifisilẹ."
+
+msgid "Select up to 10 files. Multiple files will be submitted together as one ZIP archive."
+msgstr "Yan to awọn faili 10. A o fi ọpọlọpọ awọn faili silẹ papọ gẹgẹ bi aṣẹ ZIP kan."
+
+msgid "The file upload failed."
+msgstr "Ikọja faili kuna."
+
+msgid "File type not allowed."
+msgstr "Iru faili ko gba laaye."
+
+msgid "Multiple files are not enabled for this assignment."
+msgstr "A ko ṣiṣẹ ọpọlọpọ awọn faili fun iṣẹ yii."
+
+msgid "Select between 2 and 10 files for one submission."
+msgstr "Yan faili láàárín 2 sí 10 fún ìfìsìlẹ̀ kan."
+
+msgid "ZIP uploads are not allowed by the campus upload policy."
+msgstr "Àwọn ìgbéjáde ZIP kò ṣe é gbà láàyè nípa ìlànà ìgbéjáde ti kámọ́ọ̀sì."
+
+msgid "The submission archive could not be created."
+msgstr "A kò le ṣẹ̀dá àkójọpọ̀ ìfìsìlẹ̀ náà."
+
+msgid "Enable training follow-up emails"
+msgstr "Mu àwọn ímeèlì ìtẹ̀lé ìdánilẹ́kọ̀ọ́ ṣiṣẹ́"
+
+msgid "Enable recurring training reminders on this access URL. Configure the app:send-training-follow-ups command separately. Disabled by default."
+msgstr "Mu àwọn ìránilétí ìdánilẹ́kọ̀ọ́ tó ń ṣẹlẹ̀ léraléra ṣiṣẹ́ lórí URL wíwọlé yìí. Ṣètò àṣẹ app:send-training-follow-ups lọ́tọ̀. Ó wà ní àìṣiṣẹ́ nípa àkọ́kọ́."
+
+msgid "Training follow-up interval (days)"
+msgstr "Ààrín àkókò ìtẹ̀lé ìdánilẹ́kọ̀ọ́ (ọjọ́)"
+
+msgid "Minimum number of days between reminders and before the first reminder after enrollment or access starts (1 to 365)."
+msgstr "Iye ọjọ́ tó kéré jù láàárín àwọn ìránilétí àti ṣáájú ìránilétí àkọ́kọ́ lẹ́yìn ìforúkọsílẹ̀ tàbí ìbẹ̀rẹ̀ wíwọlé (1 sí 365)."
+
+msgid "Training follow-up recipients"
+msgstr "Àwọn olùgbà ìtẹ̀lé ìdánilẹ́kọ̀ọ́"
+
+msgid "Remind learners with incomplete learning paths, without an issued certificate when configured, or matching either condition."
+msgstr "Rán àwọn akẹ́kọ̀ọ́ létí tí wọ́n ní ọ̀nà ẹ̀kọ́ tí kò pé, láìsí ìwé ẹ̀rí tí a ti fún ni nígbà tí a bá ṣètò rẹ̀, tàbí tí ó bá bá ìpò kankan nínú méjèèjì mu."
+
+msgid "Training follow-up email subject"
+msgstr "Àkọlé ímeèlì ìtẹ̀lé ìdánilẹ́kọ̀ọ́"
+
+msgid "Reusable plain-text email subject. Supports the same placeholders as the email body."
+msgstr "Àkọlé ímeèlì ọ̀rọ̀-gbọọrọ tí a lè tún lò. Ó ṣe àtìlẹ́yìn àwọn ibi-ìfipamọ́ kannáà bí ara ímeèlì."
+
+msgid "Training follow-up email template"
+msgstr "Àdàkọ ímeèlì ìtẹ̀lé ìdánilẹ́kọ̀ọ́"
+
+msgid "Reusable plain-text email body. Placeholders: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+msgstr "Ara ímeèlì ọ̀rọ̀-gbọọrọ tí a lè tún lò. Àwọn ibi-ìfipamọ́: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+
+msgid "Certificate not issued"
+msgstr "A kò ti fún ni ní ìwé ẹ̀rí"
+
+msgid "Either condition"
+msgstr "Ìpò kankan nínú méjèèjì"
+
+msgid "Question and answer forum"
+msgstr "Fórọ́mù ìbéèrè àti ìdáhùn"
+
+msgid "Learners must answer before viewing other replies. Replies unlock after 30 minutes."
+msgstr "Àwọn akẹ́kọ̀ọ́ gbọ́dọ̀ dáhùn ṣáájú kí wọ́n tó wo àwọn ìdáhùn mìíràn. Àwọn ìdáhùn máa ṣí sílẹ̀ lẹ́yìn ìṣẹ́jú 30."
+
+msgid "Other replies unlock 30 minutes after your first answer."
+msgstr "Àwọn ìdáhùn mìíràn máa ṣí sílẹ̀ ní ìṣẹ́jú 30 lẹ́yìn ìdáhùn àkọ́kọ́ rẹ."
+
+msgid "Available at"
+msgstr "Ó wà nílẹ̀ ní"
+
+msgid "Answer the question first. Other replies unlock after 30 minutes."
+msgstr "Dáhùn ìbéèrè náà ní àkọ́kọ́. Àwọn ìdáhùn mìíràn máa ṣí sílẹ̀ lẹ́yìn ìṣẹ́jú 30."
+
+msgid "The question and answer editing window has ended."
+msgstr "Fèrèsé ìṣàtúnṣe ìbéèrè àti ìdáhùn ti parí."
+
+msgid "Allow learners to edit their posts if they should be able to revise their answers during the first 30 minutes."
+msgstr "Jẹ́ kí àwọn akẹ́kọ̀ọ́ ṣàtúnṣe àwọn ìfiránṣẹ́ wọn bí wọ́n bá yẹ kí wọ́n lè ṣàtúnṣe àwọn ìdáhùn wọn ní àkókò ìṣẹ́jú 30 àkọ́kọ́."
+
+msgid "Generate audio narration for each page"
+msgstr "Ṣẹ̀dá ìtàn ohùn fún ojúewé kọ̀ọ̀kan"
+
+msgid "Audio provider"
+msgstr "Olùpèsè ohùn"
+
+msgid "Audio narration supports up to five pages and 4096 characters per page. Text is sent to the selected audio provider."
+msgstr "Ìtàn ohùn ṣe àtìlẹ́yìn títí dé ojúewé márùn-ún àti ẹyọ ọ̀rọ̀ 4096 fún ojúewé kọ̀ọ̀kan. A máa fi ọ̀rọ̀ ránṣẹ́ sí olùpèsè ohùn tí a yàn."
+
+msgid "Select an audio provider and a maximum of five pages."
+msgstr "Yan olùpèsè ohùn kan àti ojúewé tí kò ju márùn-ún lọ."
+
+msgid "The learning path was saved, but audio narration is incomplete. Generated: {0}. Missing: {1}."
+msgstr "A ti fi ọ̀nà ẹ̀kọ́ pamọ́, ṣùgbọ́n ìtàn ohùn kò pé. Ti ṣẹ̀dá: {0}. Kò sí: {1}."
+
+msgid "AI-generated narration"
+msgstr "Ìtàn tí AI ṣẹ̀dá"
+
+msgid "Select words"
+msgstr "Yan àwọn ọ̀rọ̀"
+
+msgid "Not marked"
+msgstr "A kò ti sàmì sí"
+
+msgid "Word groups"
+msgstr "Àwọn ẹgbẹ́ ọ̀rọ̀"
+
+msgid "Text to classify"
+msgstr "Ọ̀rọ̀ láti pín sí ẹgbẹ́"
+
+msgid "Choose a group, then select words. Select a marked word again to clear it."
+msgstr "Yan ẹgbẹ́ kan, lẹ́yìn náà yan àwọn ọ̀rọ̀. Tun yan ọ̀rọ̀ tí a ti sàmì sí láti pa á rẹ́."
+
+msgid "Enter one group per line and a plain text passage. Changing either clears the word selections."
+msgstr "Tẹ ẹgbẹ́ kan sí orí ìlà kọ̀ọ̀kan àti ọ̀rọ̀-gbọọrọ. Yíyí èyíkéyìí padà máa pa àwọn yíyàn ọ̀rọ̀ rẹ́."
+
+msgid "Correctly marked words earn points. Incorrectly marked distractors deduct points, down to zero."
+msgstr "Àwọn ọ̀rọ̀ tí a sàmì sí dáradára máa gba àwọn óóò. Àwọn ohun ìdàrúdàpọ̀ tí a sàmì sí lọ́nà tí kò tọ́ máa dín óóò kù, títí dé òdo."
+
+msgid "Define between 1 and 8 word groups, enter 2 to 300 words and mark at least one word."
+msgstr "Ṣàlàyé àwọn ẹgbẹ́ ọ̀rọ̀ láàárín 1 sí 8, tẹ ọ̀rọ̀ 2 sí 300 kí o sì sàmì sí ó kéré tán ọ̀rọ̀ kan."
+
+msgid "Identify and classify words in a text."
+msgstr "Ṣàwárí kí o sì pín àwọn ọ̀rọ̀ nínú ọ̀rọ̀ kan sí ẹgbẹ́."
+
+msgid "Edit this word selection question using the modern exercise editor."
+msgstr "Ṣàtúnṣe ìbéèrè yíyàn ọ̀rọ̀ yìí nípa lílo olóòtú ìdánwò òde òní."
+
+msgid "Insert GeoGebra"
+msgstr "Fi GeoGebra sínú"
+
+msgid "GeoGebra material URL"
+msgstr "URL ohun èlò GeoGebra"
+
+msgid "Enter a valid GeoGebra material URL."
+msgstr "Tẹ URL ohun èlò GeoGebra tó wúlò."
+
+msgid "Scratch example project"
+msgstr "Àpẹẹrẹ iṣẹ́ àkànṣe Scratch"
+
+msgid "Scratch project"
+msgstr "Iṣẹ́ àkànṣe Scratch"
+
+msgid "Preview Scratch project"
+msgstr "Ṣàkíyèsí iṣẹ́ àkànṣe Scratch"
+
+msgid "Open in Scratch"
+msgstr "Ṣí nínú Scratch"
+
+msgid "For a Scratch assignment, add a public project link in Enrich question and ask learners to submit their own project URL."
+msgstr "Fún iṣẹ́ àkànṣe Scratch, fi ọ̀nà àsopọ̀ iṣẹ́ àkànṣe gbogbogbòò kún Enrich question kí o sì béèrè lọ́wọ́ àwọn akẹ́kọ̀ọ́ kí wọ́n fi URL iṣẹ́ àkànṣe tiwọn sílẹ̀."
+
+msgid "Share your project on Scratch and paste its public project URL as your answer."
+msgstr "Pín iṣẹ́ àkànṣe rẹ lórí Scratch kí o sì fi URL iṣẹ́ àkànṣe gbogbogbòò rẹ̀ rọ́pò gẹ́gẹ́ bí ìdáhùn rẹ."
+
+msgid "Alternative formats"
+msgstr "Àwọn ọ̀nà mìíràn"
+
+msgid "Upload another version of this media file. The original file will be kept."
+msgstr "Gbé ẹ̀yà mìíràn ti faili mídíà yìí jáde. A máa pa faili àtèyìnwá mọ́."
+
+msgid "Format label"
+msgstr "Àkọlé ọ̀nà"
+
+msgid "Upload format"
+msgstr "Ọna ìgbéwọlé"
+
+msgid "Remove the alternative formats before replacing the original file."
+msgstr "Yọ àwọn ọna mìíràn kúrò kí o tó rọ́pò fáìlì àtìlẹ́yìn."
+
+msgid "Require password change after administrator reset"
+msgstr "Beere ìyípadà ọ̀rọ̀ ìgbaniwọlé lẹ́yìn ìtúntò olùṣàkóso"
+
+msgid "Temporary password validity (hours)"
+msgstr "Ìwàlóòótọ́ ọ̀rọ̀ ìgbaniwọlé ìgbà díẹ̀ (wákàtí)"
+
+msgid "Require a new password after an administrator creates or resets a local password in the user administration forms or CSV import."
+msgstr "Beere ọ̀rọ̀ ìgbaniwọlé tuntun lẹ́yìn tí olùṣàkóso bá ṣẹ̀dá tàbí tún ọ̀rọ̀ ìgbaniwọlé agbègbè ṣe nínú àwọn fọ́ọ̀mù ìṣàkóso olùmúlò tàbí ìgbéwọlé CSV."
+
+msgid "A positive value enables temporary passwords for administrative local password creation and resets. Zero disables expiration; the separate renewal setting may still require a password change."
+msgstr "Iye tó dára ń jẹ́ kí ọ̀rọ̀ ìgbaniwọlé ìgbà díẹ̀ ṣiṣẹ́ fún ìṣẹ̀dá àti ìtúntò ọ̀rọ̀ ìgbaniwọlé agbègbè láti ọwọ́ olùṣàkóso. Odo ń pa ìparí run; ètò ìtúntò ọtọ̀ lè ṣì beere ìyípadà ọ̀rọ̀ ìgbaniwọlé."
+
+msgid "This temporary password has expired. Contact an administrator or request a password reset."
+msgstr "Ọ̀rọ̀ ìgbaniwọlé ìgbà díẹ̀ yìí ti parí. Kan si olùṣàkóso tàbí beere ìtúntò ọ̀rọ̀ ìgbaniwọlé."
+
+msgid "Password change required."
+msgstr "A nílò ìyípadà ọ̀rọ̀ ìgbaniwọlé."
+
+msgid "Choose a password different from your temporary password."
+msgstr "Yan ọ̀rọ̀ ìgbaniwọlé tó yàtọ̀ sí ọ̀rọ̀ ìgbaniwọlé ìgbà díẹ̀ rẹ."
+
+msgid "Change your temporary password before continuing."
+msgstr "Yí ọ̀rọ̀ ìgbaniwọlé ìgbà díẹ̀ rẹ padà kí o tó tẹ̀síwájú."
+
+msgid "Require 2FA for these roles"
+msgstr "Beere 2FA fún àwọn ipa wọ̀nyí"
+
+msgid "JSON. Roles listed here must set up two-factor authentication before using the platform. Requires Enable 2FA. Leave empty to keep 2FA optional. Exempt service accounts explicitly."
+msgstr "JSON. Àwọn ipa tí a kọ síbí gbọ́dọ̀ ṣètò ìjẹ́rìísí onípele méjì kí wọ́n tó lo pẹpẹ náà. Ó nílò Ṣí 2FA. Fi sílẹ̀ lásán láti jẹ́ kí 2FA jẹ́ àṣàyàn. Yọ àwọn àkọọ́lẹ̀ iṣẹ́ kúrò ní pàtó."
+
+msgid "Invalid JSON for required 2FA roles."
+msgstr "JSON tí kò tọ́ fún àwọn ipa 2FA tí a nílò."
+
+msgid "Required 2FA configuration must contain roles and only supported keys."
+msgstr "Ìṣètò 2FA tí a nílò gbọ́dọ̀ ní àwọn ipa àti àwọn bọtìnì tí a ṣe àtìlẹ́yìn nìkan."
+
+msgid "Invalid required 2FA roles or option types."
+msgstr "Àwọn ipa 2FA tí a nílò tàbí irú àṣàyàn tí kò tọ́."
+
+msgid "Invalid or duplicate required 2FA role."
+msgstr "Ipa 2FA tí a nílò tí kò tọ́ tàbí tí ó tún ṣẹlẹ̀."
+
+msgid "Invalid required 2FA exemption."
+msgstr "Ìyọ̀nda 2FA tí a nílò tí kò tọ́."
+
+msgid "Enable 2FA must be turned on to require it for roles."
+msgstr "A gbọ́dọ̀ tan Ṣí 2FA láti beere rẹ̀ fún àwọn ipa."
+
+msgid "Your role requires two-factor authentication."
+msgstr "Ipa rẹ nílò ìjẹ́rìísí onípele méjì."
+
+msgid "Regenerate recovery codes"
+msgstr "Tún ṣẹ̀dá àwọn kóòdù ìmúláradá"
+
+msgid "Too many authentication attempts. Try again later."
+msgstr "Ìgbìyànjú ìjẹ́rìísí púpọ̀ jù. Gbìyànjú lẹ́ẹ̀kan sí i nígbà mìíràn."
+
+msgid "Two-factor authentication"
+msgstr "Ìjẹ́rìísí onípele méjì"
+
+msgid "Save these recovery codes in a safe place. Each code can be used only once."
+msgstr "Fi àwọn kóòdù ìmúláradá wọ̀nyí pamọ́ sí ibi tó dáa. A lè lo kóòdù kọ̀ọ̀kan lẹ́ẹ̀kan ṣoṣo."
+
+msgid "Your role requires two-factor authentication. Set it up to continue."
+msgstr "Ipa rẹ nílò ìjẹ́rìísí onípele méjì. Ṣètò rẹ̀ láti tẹ̀síwájú."
+
+msgid "QR code for your authenticator app"
+msgstr "Kóòdù QR fún ápù ìjẹ́rìísí rẹ"
+
+msgid "Manual setup key"
+msgstr "Bọtìnì ìṣètò ọwọ́"
+
+msgid "Set up two-factor authentication before"
+msgstr "Ṣètò ìjẹ́rìísí onípele méjì ṣáájú"
+
+msgid "Regenerating recovery codes invalidates all previous recovery codes."
+msgstr "Títún ṣẹ̀dá àwọn kóòdù ìmúláradá ń sọ gbogbo àwọn kóòdù ìmúláradá tẹ́lẹ̀ di asán."
+
+msgid "Enter an authentication code or a recovery code."
+msgstr "Tẹ kóòdù ìjẹ́rìísí tàbí kóòdù ìmúláradá."
+
+msgid "Authentication code"
+msgstr "Kóòdù ìjẹ́rìísí"
+
+msgid "Remind me later"
+msgstr "Rán mi létí nígbà mìíràn"
+
+msgid "Reset 2FA"
+msgstr "Tún 2FA ṣe"
+
+msgid "Two-factor authentication has been reset."
+msgstr "A ti tún ìjẹ́rìísí onípele méjì ṣe."
+
+msgid "Resetting two-factor authentication removes the current authenticator, recovery codes and remember-me tokens."
+msgstr "Títún ìjẹ́rìísí onípele méjì ṣe ń yọ ìjẹ́rìísí lọ́wọ́lọ́wọ́, àwọn kóòdù ìmúláradá àti àwọn àmì rántí-mi kúrò."
+
+msgid "Require re-enrolment"
+msgstr "Beere ìforúkọsílẹ̀ tuntun"
+
+msgid "Authentication code or recovery code"
+msgstr "Kóòdù ìjẹ́rìísí tàbí kóòdù ìmúláradá"
+
+msgid "Set up two-factor authentication"
+msgstr "Ṣètò ìjẹ́rìísí onípele méjì"
+
+msgid "Users matching the new role policy will be asked to set up two-factor authentication."
+msgstr "A óò beere lọ́wọ́ àwọn olùmúlò tó bá mu ètò ipa tuntun láti ṣètò ìjẹ́rìísí onípele méjì."
+
+msgid "Course tool access rules"
+msgstr "Àwọn òfin wíwọlé irinṣẹ́ kọ́ọ̀sì"
+
+msgid "Optional JSON rules for forum access by course ID and private administrator-managed user extra fields. Use dedicated tool_access_ fields. All conditions must match. Platform administrators are exempt. Leave empty to disable."
+msgstr "Àwọn òfin JSON àṣàyàn fún wíwọlé fóórọ̀mù nípa ID kọ́ọ̀sì àti àwọn pápá àfikún olùmúlò àdáni tí olùṣàkóso ń ṣàkóso. Lo àwọn pápá tool_access_ pàtó. Gbogbo àwọn ipò gbọ́dọ̀ bá a mu. Àwọn olùṣàkóso pẹpẹ kò sí nínú. Fi sílẹ̀ lásán láti pa á."
+
+msgid "Invalid course tool access rules."
+msgstr "Àwọn òfin wíwọlé irinṣẹ́ kọ́ọ̀sì tí kò tọ́."
+
+msgid "Use an existing course and a private administrator-managed tool access field of the correct type."
+msgstr "Lo kọ́ọ̀sì tó wà tẹ́lẹ̀ àti pápá wíwọlé irinṣẹ́ àdáni tí olùṣàkóso ń ṣàkóso ti irú tó tọ́."
+
+msgid "You are not allowed to access this course tool."
+msgstr "A kò gbà ọ́ láàyè láti wọlé sí irinṣẹ́ kọ́ọ̀sì yìí."
+
+msgid "Allow learners to request aggregate study advice when explicitly enabled in their course."
+msgstr "Jẹ́ kí àwọn akẹ́kọ̀ọ́ beere ìmọ̀ràn ìkẹ́kọ̀ọ́ àpapọ̀ nígbà tí a bá ṣí i ní pàtó nínú kọ́ọ̀sì wọn."
+
+msgid "Allow learners to request their own Student Success analysis"
+msgstr "Jẹ́ kí àwọn akẹ́kọ̀ọ́ beere ìtúpalẹ̀ Àṣeyọrí Akẹ́kọ̀ọ́ tiwọn"
+
+msgid "Allow teachers to read learner-requested analyses. Disabled by default for privacy."
+msgstr "Jẹ́ kí àwọn olùkọ́ ka àwọn ìtúpalẹ̀ tí akẹ́kọ̀ọ́ béèrè. A pa á ní ìpilẹ̀ṣẹ̀ nítorí ìkọ̀kọ̀."
+
+msgid "Always"
+msgstr "Nígbà gbogbo"
+
+msgid "Analyse my progress"
+msgstr "Ṣe ìtúpalẹ̀ ìtẹ̀síwájú mi"
+
+msgid "Analysis content is retained for %s days when scheduled cleanup is enabled."
+msgstr "A máa pa àkóónú ìtúpalẹ̀ mọ́ fún ọjọ́ %s nígbà tí a bá ṣí ìmọ́tọ́tọ́ tí a ṣètò."
+
+msgid "Analysis content is retained until you delete it."
+msgstr "A máa pa àkóónú ìtúpalẹ̀ mọ́ títí tí o óò fi pa á."
+
+msgid "Automatic"
+msgstr "Aìfọwọ́yí"
+
+msgid "Calendar day, week or month."
+msgstr "Ọjọ́ kàlẹ́ńdà, ọ̀sẹ̀ tàbí oṣù."
+
+msgid "Completed analyses per learner and course context per quota period. Zero means unlimited."
+msgstr "Àwọn àtúpalẹ̀ tí a ti parí fún ọmọkẹ́kọ̀ọ́ kọ̀ọ̀kan àti àyíká iṣẹ́-ìkẹ́kọ̀ọ́ nígbà ìpín. Odo túmọ̀ sí àìlópin."
+
+msgid "Daily usage for the current portal (UTC). Token totals may include conservative estimates for pending or unreported requests."
+msgstr "Lílò ojoojúmọ́ fún póòtálì lọ́wọ́lọ́wọ́ (UTC). Àpapọ̀ àwọn tóòkènù le ní àwọn ìṣirò tó ṣọ́ra fún àwọn ìbéèrè tó ń dúró tàbí tí a kò ròyìn."
+
+msgid "Days to retain analysis content. Zero means keep until deleted."
+msgstr "Àwọn ọjọ́ láti pa àkóónú àtúpalẹ̀ mọ́. Odo túmọ̀ sí kí a pa mọ́ títí a ó fi pa á rẹ́."
+
+msgid "Delete all my analyses"
+msgstr "Pa gbogbo àtúpalẹ̀ mi rẹ́"
+
+msgid "Enable learner self-service analysis"
+msgstr "Mú kí ọmọkẹ́kọ̀ọ́ ṣe àtúpalẹ̀ fún ara rẹ̀"
+
+msgid "Enable the course analyser before learner self-service analysis."
+msgstr "Tan olùtúpalẹ̀ iṣẹ́-ìkẹ́kọ̀ọ́ ṣáájú àtúpalẹ̀ tí ọmọkẹ́kọ̀ọ́ ń ṣe fún ara rẹ̀."
+
+msgid "Estimated requests"
+msgstr "Àwọn ìbéèrè tí a ṣirò"
+
+msgid "Generated with AI. It may contain mistakes. If something seems wrong, talk to your teacher."
+msgstr "A ṣẹ̀dá pẹ̀lú AI. Ó le ní àṣìṣe. Bí ohun kan bá dà bí ẹni pé kò tọ́, sọ̀rọ̀ pẹ̀lú olùkọ́ rẹ."
+
+msgid "High priority"
+msgstr "Pàtàkì gíga"
+
+msgid "I understand"
+msgstr "Mo ye mí"
+
+msgid "Learner analysis age threshold"
+msgstr "Ìdíwọ̀n ọjọ́ orí àtúpalẹ̀ ọmọkẹ́kọ̀ọ́"
+
+msgid "Learner analysis audience"
+msgstr "Olùgbọ́ àtúpalẹ̀ ọmọkẹ́kọ̀ọ́"
+
+msgid "Learner analysis cooldown minutes"
+msgstr "Ìṣẹ́jú ìtura láàárín àtúpalẹ̀ ọmọkẹ́kọ̀ọ́"
+
+msgid "Learner analysis monthly token budget"
+msgstr "Ìṣirò tóòkènù oṣooṣù fún àtúpalẹ̀ ọmọkẹ́kọ̀ọ́"
+
+msgid "Learner analysis quota period"
+msgstr "Àkókò ìpín àtúpalẹ̀ ọmọkẹ́kọ̀ọ́"
+
+msgid "Learner analysis retention days"
+msgstr "Àwọn ọjọ́ ìpamọ́ àtúpalẹ̀ ọmọkẹ́kọ̀ọ́"
+
+msgid "Learner analysis usage"
+msgstr "Lílò àtúpalẹ̀ ọmọkẹ́kọ̀ọ́"
+
+msgid "Learner-requested analyses"
+msgstr "Àwọn àtúpalẹ̀ tí ọmọkẹ́kọ̀ọ́ béèrè"
+
+msgid "Looking at your results…"
+msgstr "Ń wo àwọn àbájáde rẹ…"
+
+msgid "Low priority"
+msgstr "Pàtàkì kékeré"
+
+msgid "Maximum learner analyses"
+msgstr "Àwọn àtúpalẹ̀ ọmọkẹ́kọ̀ọ́ tó pọ̀ jù"
+
+msgid "Medium priority"
+msgstr "Pàtàkì àárín"
+
+msgid "Minimum elapsed minutes between completed analyses."
+msgstr "Ìṣẹ́jú tó kéré jùláti kọjá láàárín àwọn àtúpalẹ̀ tí a ti parí."
+
+msgid "My learning coach"
+msgstr "Olùdarí ẹ̀kọ́ mi"
+
+msgid "Optional per-portal token budget. Usage may be estimated. Zero means unlimited."
+msgstr "Ìṣirò tóòkènù yíyàn fún póòtálì kọ̀ọ̀kan. Lílò le jẹ́ ìṣirò. Odo túmọ̀ sí àìlópin."
+
+msgid "Personal analyses are not enabled in this course."
+msgstr "A kò tan àtúpalẹ̀ ti ara ẹni nínú iṣẹ́-ìkẹ́kọ̀ọ́ yìí."
+
+msgid "Personal analyses are paused while you are taking a test."
+msgstr "A dáwọ́ àtúpalẹ̀ ti ara ẹni dúró nígbà tí o ń ṣe ìdánwò."
+
+msgid "Please accept the current privacy notice first."
+msgstr "Jọ̀wọ́ gba àkíyèsí ìpamọ́ lọ́wọ́lọ́wọ́ náà ṣáájú."
+
+msgid "Prepare this course for learner analyses"
+msgstr "Pèsè iṣẹ́-ìkẹ́kọ̀ọ́ yìí sílẹ̀ fún àtúpalẹ̀ ọmọkẹ́kọ̀ọ́"
+
+msgid "Privacy notice"
+msgstr "Àkíyèsí ìpamọ́"
+
+msgid "Quota period ends: %s"
+msgstr "Àkókò ìpín parí: %s"
+
+msgid "Request personal study advice based on a sample of your learning activity."
+msgstr "Béèrè ìmọ̀ràn ìkẹ́kọ̀ọ́ ti ara ẹni tó dá lórí àpẹẹrẹ iṣẹ́ ìkẹ́kọ̀ọ́ rẹ."
+
+msgid "Share learner analyses with teachers"
+msgstr "Pín àtúpalẹ̀ ọmọkẹ́kọ̀ọ́ pẹ̀lú àwọn olùkọ́"
+
+msgid "Study tips"
+msgstr "Àwọn ìmọ̀ràn ìkẹ́kọ̀ọ́"
+
+msgid "Summary"
+msgstr "Àkópọ̀"
+
+msgid "The AI service configured by your institution receives aggregate activity counts and learning path progress. It does not receive your name, email, files, answers or teacher instructions."
+msgstr "Iṣẹ́ AI tí ilé-ẹ̀kọ́ rẹ ṣètò gba àpapọ̀ iye iṣẹ́ àti ìtẹ̀síwájú ọ̀nà ẹ̀kọ́. Kò gba orúkọ rẹ, ímeèlì, àwọn fáìlì, àwọn ìdáhùn tàbí àwọn ìtọ́nisọ́nà olùkọ́."
+
+msgid "The analysis could not be completed. Please try again later."
+msgstr "A kò le parí àtúpalẹ̀ náà. Jọ̀wọ́ gbìyànjú lẹ́ẹ̀kansi nígbà mìíràn."
+
+msgid "The analysis is not available right now. Please try again later or ask your teacher."
+msgstr "Àtúpalẹ̀ kò sí nílẹ̀ nísinsin yìí. Jọ̀wọ́ gbìyànjú lẹ́ẹ̀kansi nígbà mìíràn tàbí béèrè lọ́wọ́ olùkọ́ rẹ."
+
+msgid "This course is prepared for learner analyses."
+msgstr "A ti pèsè iṣẹ́-ìkẹ́kọ̀ọ́ yìí sílẹ̀ fún àtúpalẹ̀ ọmọkẹ́kọ̀ọ́."
+
+msgid "Tokens"
+msgstr "Àwọn tóòkènù"
+
+msgid "Too many results. Select a shorter date range."
+msgstr "Àwọn àbájáde pọ̀ jù. Yan àkókò ọjọ́ tó kúrú."
+
+msgid "Topics to reinforce"
+msgstr "Àwọn kókó láti tún mú lágbára"
+
+msgid "Try again from %s"
+msgstr "Gbìyànjú lẹ́ẹ̀kansi láti %s"
+
+msgid "Unlimited analyses"
+msgstr "Àtúpalẹ̀ àìlópin"
+
+msgid "Use a young learner prompt automatically, always or never."
+msgstr "Lo ìtọ́nisọ́nà ọmọkẹ́kọ̀ọ́ kékeré ní aìfọwọ́yí, nígbà gbogbo tàbí kò rárá."
+
+msgid "What you're doing well"
+msgstr "Ohun tí o ń ṣe dáradára"
+
+msgid "You can delete your analyses from the history below. Deleting a result does not reset your quota."
+msgstr "O le pa àwọn àtúpalẹ̀ rẹ rẹ́ láti ìtàn ìsàlẹ̀ yìí. Pípa àbájáde rẹ́ kò ṣe àtúnṣe ìpín rẹ."
+
+msgid "You have used all your analyses for this period."
+msgstr "O ti lo gbogbo àtúpalẹ̀ rẹ fún àkókò yìí."
+
+msgid "You just received an analysis. Try the suggested next steps before requesting another."
+msgstr "O ṣẹṣẹ gba ìtúpalẹ̀ kan. Gbìyànjú àwọn ìgbésẹ̀ tó tẹ̀lé tí a dábàá kí o tó béèrè òmíràn."
+
+msgid "Young learner age threshold, between 1 and 18."
+msgstr "Ààlà ọjọ́ orí akẹ́kọ̀ọ́ kékeré, láàárín 1 sí 18."
+
+msgid "Your analyses are not shared with teachers through course reporting."
+msgstr "A kò pín àwọn ìtúpalẹ̀ rẹ pẹ̀lú àwọn olùkọ́ nípasẹ̀ ìròyìn kọ́ọ̀sì."
+
+msgid "Your analysis is already being prepared…"
+msgstr "A ti ń múra ìtúpalẹ̀ rẹ sílẹ̀…"
+
+msgid "Your next steps"
+msgstr "Àwọn ìgbésẹ̀ rẹ tó tẹ̀lé"
+
+msgid "Your teacher has not prepared this course for personal analyses yet."
+msgstr "Olùkọ́ rẹ kò tíì múra kọ́ọ̀sì yìí sílẹ̀ fún àwọn ìtúpalẹ̀ ti ara ẹni."
+
+msgid "Your teachers may see analyses created after you accept this notice."
+msgstr "Àwọn olùkọ́ rẹ lè rí àwọn ìtúpalẹ̀ tí a ṣẹ̀dá lẹ́yìn tí o bá gba àkíyèsí yìí."
+
+msgid "%s analyses remaining out of %s"
+msgstr "%s ìtúpalẹ̀ tó kù nínú %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Deleting messages: %s of %s"
+msgstr "N ń pa àwọn ìránṣẹ́: %s nínú %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s"
+msgstr "Àwọn ìránṣẹ́ tí a pa: %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s. Deletion not confirmed: %s. Refresh and try again."
+msgstr "Àwọn ìránṣẹ́ tí a pa: %s. A kò jẹ́rìí sí píparẹ́: %s. Tún ojú-ìwé yìí ṣe kí o sì gbìyànjú lẹ́ẹ̀kan sí i."
 
 msgid "Too many registration attempts from your network. Please try again later."
 msgstr "Ìgbìyànjú ìforúkọsílẹ̀ púpọ̀ jù láti nẹ́tíwọ́ọ̀kì rẹ. Jọ̀wọ́ gbìyànjú lẹ́ẹ̀kan si nígbà mìíràn."
@@ -44642,7 +46166,7 @@ msgid "Policy used in Report only mode. Use 'nonce-{nonce}' to test nonce-based 
 msgstr "Ìlànà tí a ń lò ní ipo Report only. Lo 'nonce-{nonce}' láti dán ààbò ìwé-àṣẹ tí ó dá lórí nonce wò. A lè ṣàyẹ̀wò àwọn ìrúfin nínú irinṣẹ́ olùgbéejáde browser tàbí ránṣẹ́ sí ibi ìròyìn tí a ṣètò. Fi sílẹ̀ ní òfo láti yọ header yìí kúrò."
 
 msgid "Report only"
-msgstr "Report only"
+msgstr "Ìròyìn nìkan"
 
 msgid "Enforce"
 msgstr "Enforce"
@@ -44867,6 +46391,18 @@ msgstr "Bàájì ti ṣetán láti fi pamọ́"
 msgid "Select an image (upload or Badge Studio) to enable saving."
 msgstr "Yan àwòrán (ìfiránṣẹ́ tàbí Badge Studio) láti jẹ́ kí ìfipamọ́ ṣiṣẹ́."
 
+msgid "Activities audit"
+msgstr "Ìṣàfihàn àwọn ìgbòòrò"
+
+msgid "Important activities"
+msgstr "Awọn iṣẹ ṣiṣe pataki"
+
+msgid "Data type"
+msgstr "Iru data"
+
+msgid "Reports catalog"
+msgstr "Àkójọpọ̀ ìròyìn"
+
 #: assets/vue/views/admin/ActivitiesAudit.vue
 msgid "Resource"
 msgstr "Ohun èlò"
@@ -44887,6 +46423,18 @@ msgstr "A yọ àwọn iye ìṣẹ̀lẹ̀ tí a dáàbò bò kúrò. Ìwádì�
 msgid "IP addresses are hidden; keyword search excludes event values."
 msgstr "A fi àwọn àdírẹ́sì IP pamọ́; ìwádìí ọ̀rọ̀-kókó kò ní àwọn iye ìṣẹ̀lẹ̀."
 
+msgid "Login attempts"
+msgstr "Ìgbìyànwó ìwọlé"
+
+msgid "Simple IDS"
+msgstr "IDS ti o rọrun"
+
+msgid "Detection type"
+msgstr "Iru iṣawari"
+
+msgid "All event types"
+msgstr "Gbogbo awọn iru iṣẹlẹ"
+
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Latest 100 records"
 msgstr "Àkọsílẹ̀ 100 tó ṣẹ̀ṣẹ̀ wáyé"
@@ -44902,6 +46450,18 @@ msgstr "A yọ àwọn URL ìbéèrè, àwọn pàrámítà àti àwọn ẹrù 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "IP addresses are hidden."
 msgstr "A fi àwọn àdírẹ́sì IP pamọ́."
+
+msgid "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
+msgstr "IDS ti wa ni pipa lọwọlọwọ. Ṣeto IDS_ENABLED=true ni .env rẹ lati mu ṣiṣe ṣiṣe."
+
+msgid "Events by day (last 7 days)"
+msgstr "Awọn iṣẹlẹ nipasẹ ọjọ (ọjọ 7 ti o kẹhin)"
+
+msgid "Events by type (last 30 days)"
+msgstr "Awọn iṣẹlẹ nipasẹ iru (ọjọ 30 ti o kẹhin)"
+
+msgid "Top attacking IPs (last 30 days)"
+msgstr "Awọn IP ikọlu oke (ọjọ 30 ti o kẹhin)"
 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Attempts by day (last 7 days)"
@@ -44931,6 +46491,9 @@ msgstr "Àwọn IP ọtọ̀ọtọ̀ ní ọjọ́ kan (ọjọ́ 30 tó kọj�
 msgid "Failed attempts"
 msgstr "Àwọn ìgbìyànjú tí kò ṣeéṣe"
 
+msgid "Failed"
+msgstr "Kù"
+
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Unique IPs"
 msgstr "Àwọn IP ọtọ̀ọtọ̀"
@@ -44945,8 +46508,14 @@ msgstr "Ṣe àìlóórúkọ àkántì yìí? A ó yí dátà ti ara ẹni pad�
 msgid "Delete this account? The account will be marked as deleted, not permanently erased."
 msgstr "Pa àkántì yìí rẹ́? A ó fi àmì sí àkántì náà gẹ́gẹ́ bí èyí tí a ti pa, kì í ṣe píparẹ́ pátápátá."
 
+msgid "Remove legal agreement"
+msgstr "Yọ ìfọwọ́sowọ́ òfin kúrò"
+
 msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
 msgstr "Yọ àdéhùn òfin àti ìbéèrè yíyọ rẹ̀ kúrò? A ó tọ́jú àwọn ìbéèrè yíyọ àkántì mìíràn."
+
+msgid "Request type"
+msgstr "Irú ìbéèrè"
 
 msgid "Requests for users shared with other portals are restricted to global administrators."
 msgstr "Àwọn ìbéèrè fún àwọn olùṣàmúlò tí a pín pẹ̀lú àwọn pọ́tàlì mìíràn jẹ́ ti àwọn alákóso àgbáyé nìkan."
@@ -44957,8 +46526,26 @@ msgstr "Ẹ̀tọ́ láti gbàgbé"
 msgid "The request could not be processed. It may have changed or the action may be restricted."
 msgstr "A kò lè ṣe ìbéèrè náà. Ó ṣeéṣe kó ti yí padà tàbí kí iṣẹ́ náà jẹ́ èyí tí a dínà."
 
+msgid "User consent list"
+msgstr "Àtòjọ ìfọ̀kanbalẹ̀ olùkọ́"
+
+msgid "%count% file(s) could not be read (permissions) and were skipped."
+msgstr "%count% faili ko le ṣe kika (awọn igbanilaaye) ati pe a fo wọn."
+
 msgid "A full scan can take several minutes."
 msgstr "Ìwádìí kíkún lè gba ìṣẹ́jú díẹ̀."
+
+msgid "A previous scan (started at %date%) was interrupted before it finished — the process is no longer running. You can safely start a new one."
+msgstr "Ayẹwo iṣaaju (ti bẹrẹ ni %date%) ti da duro ṣaaju ki o to pari — ilana naa ko ṣiṣẹ mọ. O le bẹrẹ tuntun lailewu."
+
+msgid "A scan is currently running (started at %date%). A full scan can take several minutes; this page can be safely reloaded to check progress."
+msgstr "Ayẹwo kan n ṣiṣẹ lọwọlọwọ (ti bẹrẹ ni %date%). Ayẹwo pipe le gba iṣẹju pupọ; oju-iwe yii le tun gbejade lailewu lati ṣayẹwo ilọsiwaju."
+
+msgid "Alert history"
+msgstr "Itan ifiranṣẹ"
+
+msgid "Alerting is currently paused for maintenance. It will automatically resume at %date%."
+msgstr "Ifiranṣẹ ti da duro lọwọlọwọ fun itọju. Yoo tun bẹrẹ laifọwọyi ni %date%."
 
 msgid "Are you sure you want to reset the selected users passwords?"
 msgstr "Ṣé o dá ọ lójú pé o fẹ́ tún ṣètò àwọn ọ̀rọ̀ ìgbaniwọlé àwọn olùṣàmúlò tí a yàn?"
@@ -44972,17 +46559,71 @@ msgstr "Ṣàyẹ̀wò ìròyìn lọ́wọ́lọ́wọ́ kí o tó tún gbìyà
 msgid "Commonly used password detected"
 msgstr "A rí ọ̀rọ̀ ìgbaniwọlé tí a máa ń lò"
 
+msgid "Currently processing"
+msgstr "Ṣiṣe lọwọlọwọ"
+
+msgid "E-mail settings need to be configured"
+msgstr "Ètò ìmeẹ̀lì nilò ìdásílẹ̀"
+
+msgid "Establish new baseline"
+msgstr "Ṣeto ipele ipilẹ tuntun"
+
+msgid "Every scan that found something, kept even after the drift is resolved or a new baseline is established — unlike the report above, a clean scan or a rebaseline never clears this."
+msgstr "Gbogbo ayẹwo ti o ri nkan kan, ti a tọju paapaa lẹhin ti a ti yanju iyipada tabi ti ṣeto ipele ipilẹ tuntun — ko dabi iroyin ti o wa loke, ayẹwo mimọ tabi atunṣeto ko le paarẹ eyi."
+
+msgid "File integrity"
+msgstr "Iduroṣinṣin faili"
+
+msgid "Files scanned"
+msgstr "Awọn faili ti a ṣayẹwo"
+
 msgid "Forced password reset"
 msgstr "Àtúnṣe ọ̀rọ̀ ìgbaniwọlé fífipá mú"
+
+msgid "Git remote changed"
+msgstr "Ọna jijin Git ti yipada"
 
 msgid "Invalid user IDs."
 msgstr "Àwọn ID olùṣàmúlò kò tọ́."
 
+msgid "Last scan"
+msgstr "Ayẹwo ti o kẹhin"
+
 msgid "Leave this field empty to scan all active users."
 msgstr "Fi ààyè yìí sílẹ̀ lásán láti ṣàyẹ̀wò gbogbo àwọn olùṣàmúlò tó ń ṣiṣẹ́."
 
+msgid "No alert has been recorded yet."
+msgstr "Ko si ifiranṣẹ ti a ti gbasilẹ tẹlẹ."
+
+msgid "No baseline existed yet: this scan established one. Changes will be reported starting from the next scan."
+msgstr "Ko si ipele ipilẹ ti o wa tẹlẹ: ayẹwo yii ṣeto ọkan. Awọn iyipada yoo jẹ ijabọ lati ayẹwo ti o tẹle."
+
 msgid "No baseline exists yet. The first scan will establish one."
 msgstr "Kò sí ìpilẹ̀ṣẹ̀ síbẹ̀. Ìwádìí àkọ́kọ́ yóò dá ọ̀kan sílẹ̀."
+
+msgid "No changes detected since the baseline."
+msgstr "Ko si iyipada ti a ri lati ipele ipilẹ."
+
+msgid "No scan has run yet. Run one from here, or from the command line with app:file-integrity:scan."
+msgstr "Ko si ayẹwo ti a ti ṣe tẹlẹ. Ṣe ọkan nibi, tabi lati laini aṣẹ pẹlu app:file-integrity:scan."
+
+msgid "Password strength checker"
+msgstr "Olupandan agbara ọrọigbaniwọle"
+
+msgid "Password to confirm pausing alerts"
+msgstr "Ọrọigbaniwọle lati jẹrisi idaduro awọn ifiranṣẹ"
+
+msgid "Password to confirm the new baseline"
+msgstr "Ọrọigbaniwọle lati jẹrisi ipele ipilẹ tuntun"
+
+msgid "Pause alerting for 1 hour (for maintenance)"
+msgstr "Da ifiranṣẹ duro fun wakati 1 (fun itọju)"
+
+msgid "Pause for 1 hour"
+msgstr "Da duro fun wakati 1"
+
+msgid "Permissions changed"
+msgstr "Awọn igbanilaaye ti yipada"
 
 msgid "Request password change"
 msgstr "Béèrè fún àyípadà ọ̀rọ̀ ìgbaniwọlé"
@@ -44990,20 +46631,44 @@ msgstr "Béèrè fún àyípadà ọ̀rọ̀ ìgbaniwọlé"
 msgid "Run a new scan"
 msgstr "Ṣe ìwádìí tuntun"
 
+msgid "Run a scan now"
+msgstr "Ṣe ayẹwo bayi"
+
 msgid "Run password strength scan"
 msgstr "Ṣe ìwádìí agbára ọ̀rọ̀ ìgbaniwọlé"
 
 msgid "Scanning passwords..."
 msgstr "Ń ṣàyẹ̀wò àwọn ọ̀rọ̀ ìgbaniwọlé..."
 
+msgid "Schedule the scan from a system crontab, for example"
+msgstr "Ṣeto ayẹwo lati crontab eto kan, fun apẹẹrẹ"
+
 msgid "Some users were skipped or the operation failed."
 msgstr "A fo àwọn olùmúlò kan tàbí iṣẹ́ náà kùnà."
+
+msgid "Stop"
+msgstr "Dudu"
+
+msgid "The Git remote configuration (.git/config) has changed. Verify this was expected."
+msgstr "Iṣeto ọna jijin Git (.git/config) ti yipada. Ṣayẹwo pe eyi ni a nireti."
+
+msgid "The scan stopped early because a subdirectory could not be read (check file permissions). Results below may be partial."
+msgstr "Ayẹwo naa duro ni kutukutu nitori pe subdirectory kan ko le ṣe kika (ṣayẹwo awọn igbanilaaye faili). Awọn abajade ni isalẹ le jẹ apakan."
+
+msgid "This entry was truncated at capture time; see the CEF log for the complete list."
+msgstr "Iṣẹlẹ yii ti ge ni akoko gbigba; wo iwe akọọlẹ CEF fun atokọ pipe."
+
+msgid "This report compares the installed files (everything except var/ and .git/, though .git/config is still watched to catch a hijacked remote) against a trusted baseline, to detect unexpected additions, modifications or deletions."
+msgstr "Iroyin yii ṣe afiwe awọn faili ti a fi sori ẹrọ (gbogbo nkan ayafi var/ ati .git/, botilẹjẹpe .git/config tun wa ni iṣọra lati mu ọna jijin ti a gba) pẹlu ipele ipilẹ ti o gbẹkẹle, lati ṣe awari awọn afikun, iyipada tabi piparẹ ti a ko nireti."
 
 msgid "This report lists active users whose current password matches a list of commonly used passwords. The password itself is never displayed."
 msgstr "Ìròyìn yìí ṣe àkójọ àwọn olùmúlò tó ń ṣiṣẹ́ tí ọ̀rọ̀ ìgbaniwọlé wọn lọ́wọ́lọ́wọ́ bá àkójọ àwọn ọ̀rọ̀ ìgbaniwọlé tí a sábà ń lò. A kì í fi ọ̀rọ̀ ìgbaniwọlé náà hàn rárá."
 
 msgid "This scan can take time because every active user password has to be checked against a list of commonly used passwords. Passwords are never displayed."
 msgstr "Ìwádìí yìí lè gba àkókò nítorí a ní láti ṣàyẹ̀wò ọ̀rọ̀ ìgbaniwọlé gbogbo olùmúlò tó ń ṣiṣẹ́ sí àkójọ àwọn ọ̀rọ̀ ìgbaniwọlé tí a sábà ń lò. A kì í fi àwọn ọ̀rọ̀ ìgbaniwọlé hàn rárá."
+
+msgid "This will trust every current file as correct, including any unreviewed change. Continue?"
+msgstr "Eyi yoo gbẹkẹle gbogbo faili lọwọlọwọ bi o tọ, pẹlu eyikeyi iyipada ti a ko ṣe atunyẹwo. Tẹsiwaju?"
 
 msgid "User IDs to scan"
 msgstr "Àwọn ID olùmúlò láti ṣàyẹ̀wò"
@@ -45017,8 +46682,17 @@ msgstr "Àwọn olùmúlò pẹ̀lú ọ̀rọ̀ ìgbaniwọlé tí a sábà ń 
 msgid "Verified users"
 msgstr "Àwọn olùmúlò tí a ti jẹ́rìísí"
 
+msgid "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator."
+msgstr "O le ṣe atunyẹwo iroyin tuntun ni isalẹ. Ṣiṣe ayẹwo, idaduro ifiranṣẹ, tabi ṣeto ipele ipilẹ tuntun nilo alabojuto agbaye."
+
+msgid "files"
+msgstr "awọn faili"
+
 msgid "Acronym"
 msgstr "Àkótán ọ̀rọ̀"
+
+msgid "The sum of all values must be 100"
+msgstr "Apapọ gbogbo awọn iye gbọdọ jẹ 100"
 
 msgid "This grading model is in use."
 msgstr "A ń lo àwòrán ìṣàmì yìí."
@@ -45071,6 +46745,9 @@ msgstr "Àwọn pàrámítà ìbéèrè kò tọ́."
 msgid "Multilingual HTML documents are not supported by AI editing."
 msgstr "AI kò ṣe àtìlẹ́yìn fún àtúnṣe àwọn ìwé HTML onírúurú èdè."
 
+msgid "Next"
+msgstr "Tọka siwaju"
+
 msgid "No actionable recommendations or document changes found."
 msgstr "A kò rí ìmọ̀ràn tí a lè ṣe tàbí àyípadà ìwé kankan."
 
@@ -45091,6 +46768,9 @@ msgstr "Ń dúró fún àyẹ̀wò"
 
 msgid "Preview available"
 msgstr "Àkọ́yẹ̀wò wà"
+
+msgid "Previous"
+msgstr "Ti tẹlẹ"
 
 msgid "Restore original version"
 msgstr "Mú ẹ̀yà ìpilẹ̀ṣẹ̀ padà"
@@ -45115,6 +46795,12 @@ msgstr "Yan ó kéré tán ìmọ̀ràn kan."
 
 msgid "Selected recommendations"
 msgstr "Àwọn ìmọ̀ràn tí a yàn"
+
+msgid "Session"
+msgstr "Igba"
+
+msgid "Status"
+msgstr "Ipò"
 
 msgid "The AI analysis could not be completed."
 msgstr "A kò lè parí ìtúpalẹ̀ AI."
@@ -45173,6 +46859,9 @@ msgstr "Iwe atilẹba"
 msgid "Proposed document"
 msgstr "Iwe ti a dabaa"
 
+msgid "Open document"
+msgstr "Ṣii ìwé ìpamọ́"
+
 msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
 msgstr "Itupalẹ naa de opin ti a ṣeto ti %limit% awọn iwe adashe. O ṣee ṣe pe a ko fi awọn iwe miiran pọ mọ."
 
@@ -45188,8 +46877,53 @@ msgstr "Ipo: TXT (iṣẹ ṣiṣe ọrọ)"
 msgid "Write your question for the AI..."
 msgstr "Kọ ibeere rẹ fun AI..."
 
+msgid "Navigation"
+msgstr "Ìdarí"
+
+msgid "Documents"
+msgstr "Àwùnṣọ"
+
+msgid "AI analyzer"
+msgstr "Olùtúpalẹ̀ AI"
+
+msgid "Course homepage"
+msgstr "Ibi akọkọ akoko-ẹkọ"
+
+msgid "In progress"
+msgstr "Nínú ìlọsíwájú"
+
+msgid "Added"
+msgstr "Ti ṣàfikún"
+
+msgid "Removed"
+msgstr "Ti yọkuro"
+
 msgid "Mode: unsupported"
 msgstr "Ipo: a ko ṣe atilẹyin"
+
+msgid "AI provider"
+msgstr "Olùpèsè AI"
+
+msgid "Prompt"
+msgstr "Ìdásílẹ̀"
+
+msgid "Answer"
+msgstr "Idahun"
+
+msgid "Student linking requests"
+msgstr "Àwùsọ ìfọ̀rọ̀wérọ̀ ìsọ ìdàpọ̀ akẹ́kọ̀ọ́"
+
+msgid "Linked to student"
+msgstr "Ìsọ ìdàpọ̀ pẹ̀lú akẹ́kọ̀ọ́"
+
+msgid "Student linking request accepted"
+msgstr "Àwùsọ ìfọ̀rọ̀wérọ̀ ìsọ ìdàpọ̀ akẹ́kọ̀ọ́ ti gba"
+
+msgid "Student linking request rejected"
+msgstr "Ìbéèrè ìsọ̀ pọ̀ akẹ́kọ̀ọ́ ti kọ"
+
+msgid "Student link removed"
+msgstr "Ìnọ́nnì akẹ́kọ̀ọ́ ti yọ kúrò"
 
 msgid "This student linking request is no longer available."
 msgstr "Ibere asopọ akẹkọ yii ko si mọ."
@@ -45197,26 +46931,167 @@ msgstr "Ibere asopọ akẹkọ yii ko si mọ."
 msgid "This student is already linked to the Human Resources Manager."
 msgstr "Akẹkọ yii ti sopọ tẹlẹ mọ Oluṣakoso Awọn Ohun-ini Eniyan."
 
+msgid "Request linking to student"
+msgstr "Ìfọ̀rọ̀wérọ̀ ìsọ ìdàpọ̀ pẹ̀lú akẹ́kọ̀ọ́"
+
+msgid "Request linking with student"
+msgstr "Béèrè ìsọ̀ pọ̀ pẹ̀lú akẹ́kọ̀ọ́"
+
+msgid "Link me to student"
+msgstr "So mi pọ̀ mọ́ akẹ́kọ̀ọ́"
+
+msgid "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request."
+msgstr "Jọ̀wọ́ yan akẹ́kọ̀ọ́ tí o fẹ́ béèrè ìnọ́nnì lọ́dọ̀ rẹ, kí àwọn olùdarí lè ṣàyẹ̀wò àti fọwọ́si ìbéèrè rẹ. Jọ̀wọ́ ṣe àfihàn pé ìlò ìṣàkóso ìdàrì yẹ kọ́kọ́ ṣẹlẹ̀ láti rí i dájú pé olùdarí lè gbà ìbéèrè rẹ gẹ́gẹ́ òfin."
+
+msgid "Linking request added"
+msgstr "Àwùsọ ìfọ̀rọ̀wérọ̀ ìsọ ìdàpọ̀ ti ṣàfikún"
+
 msgid "No new linking requests were needed."
 msgstr "Ko si awọn ibere asopọ tuntun ti a nilo."
 
 msgid "Select no more than 100 students at a time."
 msgstr "Yan kii ṣe ju awọn akẹkọ 100 lọ ni akoko kan."
 
+msgid "Report role matrix"
+msgstr "Ijabọ ipò àkópọ̀"
+
+msgid "Report permission categories"
+msgstr "Ijabọ àwọn ẹ̀ka ìyọ̀ǹda"
+
+msgid "Permission"
+msgstr "Ìyọ̀ǹda"
+
+msgid "Canonical URL"
+msgstr "URL kanoníkà"
+
+msgid "Legacy URL"
+msgstr "URL àtọwọ́dọ́wọ́"
+
+msgid "Permission category"
+msgstr "Ẹ̀ka ìyọ̀ǹda"
+
+msgid "Teachers time report"
+msgstr "Ìròyìn àkókò olùkọ́"
+
+msgid "Excel export"
+msgstr "Àtẹ̀gùn Excel"
+
 msgid "Invalid date range."
 msgstr "Iwọn ọjọ ti ko tọ."
+
+msgid "Time spent between %s and %s"
+msgstr "Akoko ti a lo laarin %s ati %s"
+
+msgid "Time report including all courses and sessions, by teacher"
+msgstr "Ìròyìn àkókò tí ó kan gbogbo àwùjọ ẹ̀kọ́ àti ìpàdé, nípa olùkọ́"
+
+msgid "Time report for course %s"
+msgstr "Ìròyìn àkókò fún ẹ̀kọ́ %s"
+
+msgid "Time report for session %s"
+msgstr "Ijabọ akoko fun igba %s"
+
+msgid "Time report for teacher %s"
+msgstr "Ijabọ akoko fun olukọ %s"
+
+msgid "Tutor"
+msgstr "Olùkọ́"
+
+msgid "Total time"
+msgstr "Àkókò àpapọ̀"
+
+msgid "Code"
+msgstr "Koodu"
+
+msgid "Tutor name"
+msgstr "Orúkọ olùkọ́"
+
+msgid "Time spent in portal"
+msgstr "Àkókò tí a lò nínú ọ̀nà àyè"
+
+msgid "First login in platform"
+msgstr "Wiwọle akọkọ si pẹpẹ"
+
+msgid "Latest login in platform"
+msgstr "Wiwọle tuntun si pẹpẹ"
 
 msgid "Number of students"
 msgstr "Nọmba awọn akẹkọ"
 
+msgid "Number of works"
+msgstr "Nọmba awọn iṣẹ"
+
+msgid "Last work"
+msgstr "Iṣẹ ikẹhin"
+
+msgid "h"
+msgstr "w"
+
+msgid "Access denied"
+msgstr "Wiwọle kọ"
+
+msgid "Add"
+msgstr "Ṣafikun"
+
+msgid "An error occurred. Please try again."
+msgstr "Aṣiṣe kan ṣẹlẹ. Jọwọ gbiyanju lẹẹkansi."
+
+msgid "Back"
+msgstr "Sọ padà"
+
+msgid "Cancel"
+msgstr "Fagilee"
+
+msgid "Category exists"
+msgstr "Ẹka wa"
+
 msgid "Check the gradebook and its dependencies."
 msgstr "Ṣayẹwo iwe-ami ati awọn igbẹkẹle rẹ."
+
+msgid "Course"
+msgstr "Ẹkọ"
+
+msgid "Course list"
+msgstr "Àtòjọ ẹkọ"
+
+msgid "Depends on assessments"
+msgstr "Gbẹ́kẹ̀le lórí ìdíwò"
+
+msgid "Detail"
+msgstr "Kùnkùn"
+
+msgid "Edit"
+msgstr "Ṣatunṣe"
+
+msgid "Gradebooks"
+msgstr "Àwùjọ ìdíwò"
+
+msgid "Loading"
+msgstr "Ṣe ìdọ̀wọ̀dù"
 
 msgid "Mandatory courses"
 msgstr "Awọn iṣẹ-ẹkọ dandan"
 
+msgid "Minimum number of assessments to validate"
+msgstr "Nọ́mba ìdíwò ìdíwò láti ṣe ìdíwò"
+
+msgid "Name"
+msgstr "Orukọ"
+
 msgid "Name or course code"
 msgstr "Orukọ tabi koodu iṣẹ-ẹkọ"
+
+msgid "No"
+msgstr "Rara"
+
+msgid "No results found"
+msgstr "Ko si awọn abajade ti a ri"
+
+msgid "Not found"
+msgstr "Kò rí"
+
+msgid "Number of assessments to validate in dependencies"
+msgstr "Nọ́mba ìdíwò ìdíwò nínú ìgbẹ́kẹ̀le"
 
 msgid "Other courses"
 msgstr "Awọn iṣẹ-ẹkọ miiran"
@@ -45224,8 +47099,44 @@ msgstr "Awọn iṣẹ-ẹkọ miiran"
 msgid "Other courses passed"
 msgstr "Awọn iṣẹ-ẹkọ miiran ti a kọja"
 
+msgid "Passed"
+msgstr "Kọja"
+
+msgid "Reset"
+msgstr "Ṣàtúnṣe"
+
+msgid "Save"
+msgstr "Fi pamọ"
+
+msgid "Search"
+msgstr "Ṣàwárí"
+
 msgid "The required number exceeds the selected dependencies."
 msgstr "Nọmba ti a beere ju awọn igbẹkẹle ti a yan lọ."
+
+msgid "This gradebook has no dependency"
+msgstr "Iwe-igbakọ yii ko ni igbẹkẹle"
+
+msgid "Update successful"
+msgstr "Ṣiṣẹ tuntun ṣaṣeyọri"
+
+msgid "Users"
+msgstr "Awọn olumulo"
+
+msgid "Weight"
+msgstr "Àwùjọ"
+
+msgid "Yes"
+msgstr "Bẹẹni"
+
+msgid "Special exports"
+msgstr "Àwọn ìtànjáde pàtàkì"
+
+msgid "Special create full backup"
+msgstr "Ṣẹ̀dá ìdàbò pàtàkì kíkún"
+
+msgid "Special let me select items"
+msgstr "Jẹ́ kí n yan awọn ohun kan"
 
 msgid "This is a very heavy operation. Run it outside normal usage hours."
 msgstr "Eyi jẹ iṣẹ ti o wuwo pupọ. Ṣe e ni ita awọn wakati lilo deede."
@@ -45238,6 +47149,9 @@ msgstr "Yiyan akoko kan tun pẹlu awọn iwe iṣẹ-ẹkọ ipilẹ."
 
 msgid "No documents to export."
 msgstr "Ko si awọn iwe lati gbe jade."
+
+msgid "Create a backup"
+msgstr "Ṣẹ̀dá ìpamọ́"
 
 msgid "Partial score: some answers have not been reviewed yet."
 msgstr "Ami apakan: a ko ṣayẹwo diẹ ninu awọn idahun sibẹsibẹ."
@@ -45317,6 +47231,12 @@ msgstr "Iṣẹ́ yìí kò ní ìbéèrè kankan láti ṣe àyẹ̀wò pẹ̀l
 msgid "This exercise is locked by gradebook."
 msgstr "Iṣẹ́ yìí ti di títìpa nípasẹ̀ ìwé àmì."
 
+msgid "Assign users to URLs from CSV"
+msgstr "Yan awọn olumulo si awọn URL lati CSV"
+
+msgid "Remove users from URLs with a CSV file"
+msgstr "Yọ awọn olumulo kuro lati awọn URL pẹlu faili CSV"
+
 msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
 msgstr "Gbé fáìlì CSV kan sórí pẹ̀lú ọwọ́n méjì: orúkọ olùmúlò àti url. URL kọ̀ọ̀kan gbọ́dọ̀ bẹ̀rẹ̀ pẹ̀lú https:// kí ó sì parí pẹ̀lú /. A kò ní yọ àwọn iṣẹ́ tí ó wà tẹ́lẹ̀ kúrò."
 
@@ -45358,3 +47278,91 @@ msgstr "Ilà %s: a ti yọ olùmúlò '%s' kúrò lára '%s'."
 
 msgid "Line %s: user '%s' successfully assigned to '%s'."
 msgstr "Ilà %s: a ti yàn olùmúlò '%s' sí '%s' ní àṣeyọrí."
+
+msgid "Slack"
+msgstr "Slack"
+
+msgid "Slack channel"
+msgstr "Ìkànnì Slack"
+
+msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
+msgstr "ID ìkànnì (àpẹẹrẹ C0123456789) fún àwọn ìfitónilétí kọ́ọ̀sì yìí. Fi sílẹ̀ lásán láti lo ìkànnì pẹpẹ. Pe ohun èlò Slack wá sí ìkànnì náà kọ́kọ́."
+
+msgid "this password  is too simple. Use a pass like this"
+msgstr "ọrọigbaniwọle yìí rọrùn ju. Lo ọrọigbaniwọle bii yi"
+
+msgid "This version will be restored. The current content stays in the history."
+msgstr "A ó mú ẹ̀yà yìí padà. Àkóónú lọ́wọ́lọ́wọ́ yóò wà nínú ìtàn."
+
+msgid "The content has changed. Reload the page and try again."
+msgstr "Àkóónú ti yí padà. Tún ojú-ìwé náà kó kí o sì gbìyànjú lẹ́ẹ̀kan sí i."
+
+msgid "Only HTML documents keep versions, from their first change on."
+msgstr "Àwọn ìwé HTML nìkan ló ń pa àwọn ẹ̀yà mọ́, láti ìyípadà àkọ́kọ́ wọn lọ."
+
+msgid "Initial content"
+msgstr "Àkóónú àkọ́kọ́"
+
+msgid "Resources with changes to their title or content. Only the text is kept: dates, settings and the work of the learners are not included."
+msgstr "Àwọn ohun èlò tí àkọ́lé tàbí àkóónú wọn yí padà. Ọ̀rọ̀ nìkan ni a pa mọ́: ọjọ́, àwọn ètò àti iṣẹ́ àwọn akẹ́kọ̀ọ́ kò sí nínú rẹ̀."
+
+msgid "Assign courses to URLs from CSV"
+msgstr "Fi àwọn kọ́ọ̀sì sí àwọn URL láti CSV"
+
+msgid "Remove courses from URLs with a CSV file"
+msgstr "Yọ àwọn kọ́ọ̀sì kúrò lára àwọn URL pẹ̀lú fáìlì CSV"
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
+msgstr "Gbé fáìlì CSV kan sókè pẹ̀lú ọwọ́n méjì: code àti url. URL kọ̀ọ̀kan gbọ́dọ̀ bẹ̀rẹ̀ pẹ̀lú https:// kí ó sì parí pẹ̀lú /. A kò ní yọ àwọn ìṣàkóso tó wà tẹ́lẹ̀."
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Only existing assignments will be removed."
+msgstr "Gbé fáìlì CSV kan sókè pẹ̀lú ọwọ́n méjì: code àti url. URL kọ̀ọ̀kan gbọ́dọ̀ bẹ̀rẹ̀ pẹ̀lú https:// kí ó sì parí pẹ̀lú /. Àwọn ìṣàkóso tó wà tẹ́lẹ̀ nìkan ni a ó yọ."
+
+msgid "Are you sure you want to remove courses from URLs in batch?"
+msgstr "Ṣé ó dájú pé o fẹ́ yọ àwọn kọ́ọ̀sì kúrò lára àwọn URL ní ẹgbẹ́?"
+
+msgid "Back to course assignment page"
+msgstr "Padà sí ojú-ìwé ìṣàkóso kọ́ọ̀sì"
+
+msgid "Remove courses"
+msgstr "Yọ àwọn kọ́ọ̀sì"
+
+msgid "Line %s: missing course code or URL."
+msgstr "Ìlà %s: kòdù kọ́ọ̀sì tàbí URL kò sí."
+
+msgid "Line %s: course '%s' not found."
+msgstr "Ìlà %s: a kò rí kọ́ọ̀sì '%s'."
+
+msgid "Line %s: course '%s' is already assigned to '%s'."
+msgstr "Ìlà %s: a ti fi kọ́ọ̀sì '%s' sí '%s' tẹ́lẹ̀."
+
+msgid "Line %s: course '%s' successfully assigned to '%s'."
+msgstr "Ìlà %s: a fi kọ́ọ̀sì '%s' sí '%s' ní àṣeyọrí."
+
+msgid "Line %s: course '%s' removed from '%s'."
+msgstr "Ìlà %s: a yọ kọ́ọ̀sì '%s' kúrò lára '%s'."
+
+msgid "Line %s: no relation found between course and URL."
+msgstr "Ìlà %s: a kò rí ìbáṣepọ̀ láàárín kọ́ọ̀sì àti URL."
+
+msgid "Number of terms"
+msgstr "Iye àwọn ọ̀rọ̀"
+
+msgid "Result (edit before import)"
+msgstr "Èsì (ṣàtúnṣe kí o tó gbé wọlé)"
+
+msgid "Detected terms: %s"
+msgstr "Àwọn ọ̀rọ̀ tí a rí: %s"
+
+msgid "Restore default prompt"
+msgstr "Mú ìtọ́nisọ́nà àìkọ́kọ́ padà"
+
+msgid "Errors"
+msgstr "Àwọn àṣìṣe"
+
+msgid "Terms"
+msgstr "Àwọn ọ̀rọ̀"
+
+msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
+msgstr "Ṣẹ̀dá àwọn àbá àkójọ ọ̀rọ̀ pẹ̀lú AI, ṣàyẹ̀wò/ṣàtúnṣe èsì, lẹ́yìn náà gbé e wọlé sínú àkójọ ọ̀rọ̀ kọ́ọ̀sì."
+

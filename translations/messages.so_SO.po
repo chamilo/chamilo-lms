@@ -340,7 +340,7 @@ msgid "Sincerely"
 msgstr "Si sax ah"
 
 msgid "Formula sample: sqrt( [x] / [y] ) * ( e ^ ( ln(pi) ) )"
-msgstr "Tusaale qaacido: sqrt( [x] / [y] ) * ( e ^ ( ln(pi) ) )"
+msgstr "Tusaale formula: sqrt( [x] / [y] ) * ( e ^ ( ln(pi) ) )"
 
 msgid "Variable ranges"
 msgstr "Kala duwanaanshaha doorsoomaha"
@@ -1263,6 +1263,9 @@ msgstr "Badhanka dhammaadka layliga"
 msgid "Hide question title"
 msgstr "Qari cinwaanka su'aasha"
 
+msgid "Hide question type"
+msgstr "Qari nooca su'aasha"
+
 msgid "Question selection type"
 msgstr "Nooca doorashada su'aasha"
 
@@ -1382,6 +1385,9 @@ msgstr "Muuqaalka bisha"
 
 msgid "Weekly"
 msgstr "Todobaad"
+
+msgid "At once"
+msgstr "Isla markiiba"
 
 msgid "Daily"
 msgstr "Maalinle"
@@ -3674,6 +3680,9 @@ msgstr "Furo zip"
 
 msgid "Export as SCORM"
 msgstr "Dhoofiso SCORM"
+
+msgid "Export as SCORM (offline)"
+msgstr "Dhoofi sida SCORM (offline)"
 
 msgid "All day"
 msgstr "Maalin dhan"
@@ -6386,6 +6395,9 @@ msgstr "Samee kayd buuxa gaar ah"
 
 msgid "Special let me select items"
 msgstr "Ii oggolow inaan doorto walxaha"
+
+msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
+msgstr "Dukumeentiyada qabyada ah (aan la daabicin) ayaa lagu daraa dhoofinta: magaca faylkooda wuxuu ku dhammaadaa (#) ka hor kordhinta."
 
 msgid "Allow coaches to edit inside course sessions"
 msgstr "Oggol macallimiinta inay wax ka beddelaan gudaha koorasyada kalfadhigyada"
@@ -14376,6 +14388,9 @@ msgstr "Server-kaagu waa in uu bixiyaa maktabadaha soo socda si uu u shaqeeyo dh
 msgid "PHP version"
 msgstr "Nooca PHP"
 
+msgid "PHP server API (how PHP is run by the web server)"
+msgstr "PHP server API (sida PHP ugu shaqeeyo web server-ka)"
+
 msgid "Support"
 msgstr "Taageero"
 
@@ -20591,6 +20606,9 @@ msgstr "Hubi iimaylkaaga oo raac tilmaamaha."
 
 msgid "Link expired, please try again."
 msgstr "Xiriirka wuu dhacay, fadlan isku day mar kale."
+
+msgid "This link has expired. Please use the link in the most recent notification email."
+msgstr "Xiriirkan wuu dhacay. Fadlan isticmaal xiriirka ku jira email-ka ugu dambeeyay ee ogeysiiska."
 
 msgid "Instructions for the password change procedure"
 msgstr "Tilmaamaha nidaamka beddelka erayga sirta ah"
@@ -30117,6 +30135,12 @@ msgstr "U dir faahfaahinta gelitaanka isticmaaleka iimaylka"
 msgid "Course sent to"
 msgstr "Koorsada loo diray"
 
+msgid "Resend invitation"
+msgstr "Dib u dir martiqaadka"
+
+msgid "Invitation resent to"
+msgstr "Martiqaadka ayaa dib loogu diray"
+
 msgid "An error occurred while sending the course."
 msgstr "Qalad ayaa dhacay intii la dirayay koorsada."
 
@@ -32960,6 +32984,12 @@ msgstr "Marka aad aqbasho martiqaadkan, waxaad la xiriiri doontaa isticmaaleha c
 
 msgid "Showing %d of approximately %d result(s) for %s."
 msgstr "Muujinaya %d ee qiyaastii %d natiijo(oyin) %s."
+
+msgid "%d/%d items match your search."
+msgstr "%d/%d shay ayaa ku habboon raadintaada."
+
+msgid "Showing %d of %d result(s) for %s."
+msgstr "Waxaa la muujinayaa %d ka mid ah %d natiijo(oyin) ee %s."
 
 msgid "Showing %d accessible result(s) for %s."
 msgstr "Muujinaya %d natiijo(oyin) la heli karo %s."
@@ -38352,6 +38382,9 @@ msgstr "Dooro nooca su'aasha si aad u abuurto su'aal."
 msgid "Click to preview"
 msgstr "Guji si aad u aragto"
 
+msgid "Thresholds need to be set for the question validation to work."
+msgstr "Xuduudaha waa in la dejiyaa si ansixinta su'aasha u shaqeyso."
+
 msgid "Hide preview"
 msgstr "Qari aragga"
 
@@ -41547,8 +41580,29 @@ msgstr "Furaha goobta dheeraadka ah ee isticmaalaha ee loo isticmaalo marka la r
 msgid "JSON configuration for search prefilter fields."
 msgstr "Qaabaynta JSON ee goobaha shaandhaynta horudhaca ah ee raadinta."
 
-msgid "This records the migrations your database already carries, and leaves the newer ones pending so the update can execute them. Your data is not modified."
-msgstr "Tani waxay diiwaangelisaa socdaalka kaydkaaga xogta uu horay u hayo, waxayna ka tagtaa kuwa cusub ee sugaya si cusboonaysiinta ay u fulin karto. Xogtaada lama beddelo."
+msgid "Fill in the migration history"
+msgstr "Buuxi taariikhda guuritaanka"
+
+msgid "Fill in the history"
+msgstr "Buuxi taariikhda"
+
+msgid "Doctrine, which runs the updates of Chamilo, needs a record in the version table for every migration applied to the database. Chamilo 2.0 and 3.0.0 created the database without these records, so the next update would try to apply every migration again over your current database."
+msgstr "Doctrine, oo maamusha cusboonaysiinta Chamilo, waxay u baahan tahay diiwaan miiska version-ka ah dhammaan guuritaan kasta oo lagu dabaqay database-ka. Chamilo 2.0 iyo 3.0.0 waxay abuureen database-ka iyada oo aan lahayn diiwaannadan, sidaas darteed cusboonaysiinta xigta waxay isku dayi lahayd inay dib u dabaqdo dhammaan guuritaannada database-kaaga hadda jira."
+
+msgid "Your database structure already includes the changes of %s migrations."
+msgstr "Qaab-dhismeedka database-kaaga wuxuu horey ugu jiraa isbeddellada %s guuritaan."
+
+msgid "The changes of %s newer migrations are not applied yet."
+msgstr "Isbeddellada %s guuritaan oo cusub weli lama dabaqin."
+
+msgid "This action adds the %s missing records to the version table. These migrations are not executed again, and your data is not modified."
+msgstr "Ficilkani wuxuu ku darayaa %s diiwaannada maqan miiska version-ka. Guuritaannadan dib looma fuliyo, xogtaadana lama beddelo."
+
+msgid "After this action, the update applies only the %s pending migrations."
+msgstr "Ficilkan ka dib, cusboonaysiintu waxay dabaqaysaa kaliya %s guuritaan ee sugaya."
+
+msgid "After this action, your platform is up to date, and future updates work normally."
+msgstr "Ficilkan ka dib, platform-kaagu wuu cusboonaaday, cusboonaysiinnada mustaqbalkana si caadi ah ayay u shaqeynayaan."
 
 msgid "%s migrations recorded. Your platform can now be updated normally."
 msgstr "%s wareejin ayaa la diiwaangeliyay. Madalkaaga hadda si caadi ah ayaa loo cusboonaysiin karaa."
@@ -41556,11 +41610,23 @@ msgstr "%s wareejin ayaa la diiwaangeliyay. Madalkaaga hadda si caadi ah ayaa lo
 msgid "%s migrations recorded, and %s are still pending. Run the update to execute them."
 msgstr "%s socdaal ayaa la diiwaangeliyay, %s-na weli way sugayaan. Socodsii cusboonaysiinta si loo fulo."
 
-msgid "No migration history: click to fix (or updates might break)"
-msgstr "Ma jiro taariikh wareejin: riix si aad u saxdo (ama cusboonaysiinta way jabi karaan)"
+msgid "Migration history is empty: fill in the missing records"
+msgstr "Taariikhda guuritaanku waa madhan: buuxi diiwaannada maqan"
+
+msgid "Migration history is inconsistent: %s. Review it before you run the update"
+msgstr "Taariikhda guuritaanku waa mid aan iswaafaqsanayn: %s. Dib u eeg ka hor intaadan fulinin cusboonaysiinta"
+
+msgid "%s migrations older than the last executed one are not recorded"
+msgstr "%s guuritaan oo ka da' weyn kii ugu dambeeyay ee la fuliyay lama diiwaangelin"
+
+msgid "%s records match no migration of this version"
+msgstr "%s diiwaan lama waafaqsan guuritaan noocan ah"
 
 msgid "Migration history is recorded"
 msgstr "Taariikhda wareejinta waa la diiwaangeliyay"
+
+msgid "%s migrations pending: execute them from the command line"
+msgstr "%s guuritaan ayaa sugaya: ka fuli khadka amarka"
 
 msgid "%s is present in the project root: delete it to close the upgrade endpoints"
 msgstr "%s wuxuu ku jiraa xididka mashruuca: tirtir si aad u xirto dhammaadka casriyeynta"
@@ -42965,10 +43031,10 @@ msgid "Evidence could not be downloaded."
 msgstr "Caddaynta lama soo dejin karin."
 
 msgid "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Example fill the form activity : calculate the Body Mass Index</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Age</strong></td>            <td width=\"75%\" style=\"\">[25] years old</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Sex</strong></td>            <td style=\"\" text-align:=\"\">[M] (M or F)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Weight</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Height</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Body Mass Index</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =Weight/Size<sup>2</sup> (Cf.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> Wikipedia article</a>)</td>        </tr>    </tbody></table>"
-msgstr "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Tusaale buuxi howsha foomka : xisaabi Tusaha Cufnaanta Jidhka</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Da'da</strong></td>            <td width=\"75%\" style=\"\">[25] sano</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Jinsiga</strong></td>            <td style=\"\" text-align:=\"\">[M] (M ama F)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Miisaanka</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Dhererka</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Tusaha Cufnaanta Jidhka</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =Miisaanka/Dhererka<sup>2</sup> (Cf.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> Maqaalka Wikipedia</a>)</td>        </tr>    </tbody></table>"
+msgstr "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Tusaale buuxi foomka dhaqdhaqaaqa : xisaabi Body Mass Index</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Da'da</strong></td>            <td width=\"75%\" style=\"\">[25] sano jir</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Jinsiga</strong></td>            <td style=\"\" text-align:=\"\">[M] (M ama F)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Miisaanka</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Dhererka</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Body Mass Index</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =Miisaanka/Dhererka<sup>2</sup> (Cf.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> Maqaalka Wikipedia</a>)</td>        </tr>    </tbody></table>"
 
 msgid "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Example fill the form activity : calculate the Body Mass Index</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Age</strong></td>            <td width=\"75%\" style=\"\">[25] years old</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Sex</strong></td>            <td style=\"\" text-align:=\"\">[M] (M or F)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Weight</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Height</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Body Mass Index</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =Weight/Size<sup>2</sup> (Cf.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> Wikipedia article</a>)</td>        </tr>    </tbody></table>"
-msgstr "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Tusaale buuxi howsha foomka : xisaabi Tusaha Cufnaanta Jidhka</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Da'da</strong></td>            <td width=\"75%\" style=\"\">[25] sano</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Jinsiga</strong></td>            <td style=\"\" text-align:=\"\">[M] (M ama F)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Miisaanka</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Dhererka</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Tusaha Cufnaanta Jidhka</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =Miisaanka/Dhererka<sup>2</sup> (Cf.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> Maqaalka Wikipedia</a>)</td>        </tr>    </tbody></table>"
+msgstr "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Tusaale buuxi foomka dhaqdhaqaaqa : xisaabi Body Mass Index</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Da'da</strong></td>            <td width=\"75%\" style=\"\">[25] sano jir</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Jinsiga</strong></td>            <td style=\"\" text-align:=\"\">[M] (M ama F)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Miisaanka</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Dhererka</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Body Mass Index</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =Miisaanka/Dhererka<sup>2</sup> (Cf.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> Maqaalka Wikipedia</a>)</td>        </tr>    </tbody></table>"
 
 msgid "Hide IP address from reports"
 msgstr "Qari cinwaanka IP-ga warbixinnada"
@@ -43176,6 +43242,1464 @@ msgstr "koorso"
 
 msgid "You have been enrolled in %s"
 msgstr "Waxaa laguu diiwaangeliyay %s"
+
+msgid "Delete CMS pages"
+msgstr "Tirtir bogagga CMS"
+
+msgid "The following page will be deleted:"
+msgstr "Bogga soo socda waa la tirtiri doonaa:"
+
+msgid "Pages in different languages are not automatically linked. Select only related pages."
+msgstr "Bogagga luqadaha kala duwan si toos ah looma xiriiriyo. Kaliya dooro bogagga la xiriira."
+
+msgid "Select additional pages from other languages"
+msgstr "Dooro bogag dheeraad ah oo luqado kale ah"
+
+msgid "No other language pages were found in this category."
+msgstr "Lama helin bogag luqado kale ah qaybtan."
+
+msgid "Other language pages could not be loaded. You can still delete only the current page."
+msgstr "Bogagga luqadaha kale lama soo rarayn. Weli waad tirtiri kartaa kaliya bogga hadda jira."
+
+msgid "Selected pages to delete:"
+msgstr "Bogagga la doortay ee la tirtirayo:"
+
+msgid "Delete selected pages"
+msgstr "Tirtir bogagga la doortay"
+
+msgid "The following pages will be deleted:"
+msgstr "Bogagga soo socda waa la tirtiri doonaa:"
+
+msgid "A maximum of 100 pages can be deleted at once."
+msgstr "Ugu badnaan 100 bog ayaa la tirtiri karaa mar qudha."
+
+msgid "Chart color palette"
+msgstr "Palette midabka jaantuska"
+
+msgid "Upload a .color file to customize chart colors in the current visual theme."
+msgstr "Soo rar fayl .color si aad u habaysid midabada jaantuska mawduuca muuqaalka hadda jira."
+
+msgid "One color per line: R,G,B,Alpha (RGB 0-255, Alpha 0-100; maximum 256 colors)."
+msgstr "Hal midab sadar kasta: R,G,B,Alpha (RGB 0-255, Alpha 0-100; ugu badnaan 256 midab)."
+
+msgid "Custom chart palette"
+msgstr "Palette jaantus oo gaar ah"
+
+msgid "Default chart palette"
+msgstr "Palette jaantuska caadiga ah"
+
+msgid "Upload chart palette"
+msgstr "Soo rar palette jaantuska"
+
+msgid "Restore default palette"
+msgstr "Soo celi palette-ka caadiga ah"
+
+msgid "Remove chart palette"
+msgstr "Ka saar palette jaantuska"
+
+msgid "Restore the default chart palette for this theme?"
+msgstr "Soo celi palette-ka jaantuska caadiga ah ee mawduucan?"
+
+msgid "Chart palette uploaded"
+msgstr "Palette jaantuska waa la soo raray"
+
+msgid "Default chart palette restored"
+msgstr "Palette jaantuska caadiga ah waa la soo celiyay"
+
+msgid "Select a .color file smaller than 16 KB."
+msgstr "Dooro fayl .color ka yar 16 KB."
+
+msgid "The active visual theme has no assets directory. Install its theme files or select another theme to upload a chart palette."
+msgstr "Mawduuca muuqaalka firfircoon ma laha directory assets. Ku rakib faylasha mawduuciisa ama dooro mawduuc kale si aad u soo rarto palette jaantus."
+
+msgid "Selecting a color theme only previews its colors. Click 'Select as current theme' to activate it."
+msgstr "Doorashada mawduuc midab ah kaliya waxay horay u eegaysaa midabadiisa. Guji 'Dooro sidii mawduuca hadda jira' si aad u hawlgeliso."
+
+msgid "Chart palettes and logos belong to the active visual theme, not the previewed color theme."
+msgstr "Palette-yada jaantusyada iyo calaamadaha waxay ka tirsan yihiin mawduuca muuqaalka firfircoon, ma aha mawduuca midabka la hor-fiiriyay."
+
+msgid "Color theme (preview)"
+msgstr "Mawduuca midabka (hor-fiirin)"
+
+msgid "The themes storage is not writable. Check its file permissions before saving."
+msgstr "Kaydka mawduucyada lama qori karo. Hubi oggolaanshaha faylka ka hor intaadan kaydin."
+
+msgid "The recording will be saved with the correction."
+msgstr "Duubista waxaa lagu kaydin doonaa sixitaanka."
+
+msgid "Create linked exercise"
+msgstr "Samee layli isku xiran"
+
+msgid "Questions will be shared between both exercises. Editing a shared question affects both exercises. Continue?"
+msgstr "Su'aalaha waa la wadaagi doonaa labada layli. Tafatirka su'aal la wadaago wuxuu saameeyaa labada layli. Sii wad?"
+
+msgid "Linked exercise created"
+msgstr "Layliga isku xiran waa la sameeyay"
+
+msgid "My Files: total storage quota per user (MB)"
+msgstr "Faylashaayda: wadarta xadka kaydka isticmaale kasta (MB)"
+
+msgid "Maximum total size in MB of personal files owned by each user. 0 means unlimited. This does not affect course quotas or BuyCourses benefits."
+msgstr "Cabbirka ugu badan ee MB ee faylasha shakhsiyeed ee isticmaale kasta leeyahay. 0 waxay ka dhigan tahay xad la'aan. Tani ma saamaynayso xadadka koorsada ama faa'iidooyinka BuyCourses."
+
+msgid "Dropbox: total storage quota per user (MB)"
+msgstr "Dropbox: wadarta xadka kaydka isticmaale kasta (MB)"
+
+msgid "Maximum combined size of files uploaded by one user across courses. 0 means unlimited. Recipients do not incur a second charge."
+msgstr "Cabbirka isku darka ugu badan ee faylasha uu isticmaale ku soo geliyay koorsooyinka. 0 waxay ka dhigan tahay xad la'aan. Qaatayaasha ma qaadaan kharash labaad."
+
+msgid "Dropbox: total storage quota per course (MB)"
+msgstr "Dropbox: wadarta xadka kaydka koorso kasta (MB)"
+
+msgid "Maximum combined size of Dropbox files for one course, including sessions. 0 means unlimited. Separate from the Documents course quota."
+msgstr "Cabbirka isku darka ugu badan ee faylasha Dropbox ee koorso keliya, oo ay ku jiraan kalfadhiyada. 0 waxay ka dhigan tahay xad la'aan. Waa ka duwan xadka koorsada Documents."
+
+msgid "Dropbox storage quotas are enabled. Please upload files from the new Dropbox interface."
+msgstr "Xadadka kaydka Dropbox waa la daaweeyay. Fadlan soo geli faylasha ka soo interface-ka cusub ee Dropbox."
+
+msgid "Your Dropbox storage quota has been reached. Delete some sent files or contact an administrator to increase the limit."
+msgstr "Xadka kaydkaaga Dropbox waa la gaaray. Tirtir qaar ka mid ah faylasha la diray ama la xiriir maamule si loo kordhiyo xadka."
+
+msgid "The Dropbox storage quota for this course has been reached. Delete some sent files or contact a teacher or administrator."
+msgstr "Xadka kaydka Dropbox ee koorsadan waa la gaaray. Tirtir qaar ka mid ah faylasha la diray ama la xiriir macallin ama maamule."
+
+msgid "This file exceeds the maximum size allowed for Dropbox. Choose a smaller file."
+msgstr "Faylkani wuxuu dhaafayaa cabbirka ugu badan ee loo oggol yahay Dropbox. Dooro fayl ka yar."
+
+msgid "Show maximum score per question during the test"
+msgstr "Muuji dhibcaha ugu badan su'aal kasta inta imtixaanka socdo"
+
+msgid "Expired certificates"
+msgstr "Shahaadooyinka dhacay"
+
+msgid "Disable account"
+msgstr "Jooji akoonka"
+
+msgid "Disable selected accounts"
+msgstr "Jooji akoonnada la xushay"
+
+msgid "Are you sure you want to disable the selected accounts?"
+msgstr "Ma hubtaa inaad rabto inaad joojiso akoonnada la xushay?"
+
+msgid "Disabled users cannot sign in until an administrator reactivates their account."
+msgstr "Isticmaalayaasha la joojiyay ma geli karaan ilaa maamule uu dib u hawlgeliyo akoonkooda."
+
+msgid "SVG only (maximum 256 KB)"
+msgstr "SVG oo keliya (ugu badnaan 256 KB)"
+
+msgid "The web updater must temporarily write to the whole Chamilo installation at %s to replace application code. Grant the web server write access only for the update, then restore restricted ownership and permissions. Do not use chmod 777."
+msgstr "Cusboonaysiinta shabakadda waa inay si ku meel gaar ah u qorto dhammaan rakibaadda Chamilo ee %s si ay u beddesho koodka barnaamijka. Sii server-ka shabakadda oggolaansho qoris oo keliya cusboonaysiinta, ka dibna soo celi lahaanshaha iyo oggolaanshaha xaddidan. Ha isticmaalin chmod 777."
+
+msgid "Example Linux command (review before running): %s"
+msgstr "Tusaale amarka Linux (dib u eeg ka hor intaadan fulinin): %s"
+
+msgid "Composer dependencies have changed or vendor/autoload.php is missing. The web updater deliberately preserves vendor/ and cannot finish this update without matching PHP dependencies. Deploy them separately as the deployment owner; do not run Composer as the web server user."
+msgstr "Ku-tiirsanaanta Composer way is beddeleen ama vendor/autoload.php waa maqan. Cusboonaysiinta shabakadda si ula kac ah ayay u ilaalisaa vendor/ mana dhamayn karto cusboonaysiintaan iyada oo aan lahelayn ku-tiirsanaanta PHP ee u dhigma. U dir si gooni ah sida milkiilaha diritaanka; ha u fulinin Composer sidii isticmaalaha server-ka shabakadda."
+
+msgid "The staged update does not contain compiled frontend entrypoints. Use a release package with public/build assets; Yarn is not required on a correctly packaged production server."
+msgstr "Cusboonaysiinta la diyaariyay kuma jirto entrypoint-yada frontend ee la isku daray. Isticmaal xirmo sii deyn ah oo leh hantida public/build; Yarn looma baahna server wax soo saar oo si sax ah loo xiray."
+
+msgid "The update package requires additional deployment steps before the installation can be considered complete. Review the warnings and install a complete release package."
+msgstr "Xirmada cusboonaysiinta waxay u baahan tahay tallaabooyin diritaan oo dheeraad ah ka hor inta aan rakibaadda loo arkin mid dhammaystiran. Dib u eeg digniinaha oo rakib xirmo sii deyn oo dhammaystiran."
+
+msgid "The PHP CLI used by the web updater is missing the mbstring extension (mb_ord, mb_strlen or mb_detect_encoding). Install or enable mbstring for the CLI PHP version, check php --ini and php -m, then retry cache:clear."
+msgstr "PHP CLI ee ay isticmaasho cusboonaysiinta shabakadda waxaa ka maqan kordhinta mbstring (mb_ord, mb_strlen ama mb_detect_encoding). Rakib ama daawo mbstring nooca PHP CLI, hubi php --ini iyo php -m, ka dibna isku day cache:clear."
+
+msgid "Temporary update permissions"
+msgstr "Oggolaanshaha cusboonaysiinta ku meel gaarka ah"
+
+msgid "The web server must temporarily write to the Chamilo code to apply this update. Review the actual installation path and account before running commands. Never use chmod 777."
+msgstr "Server-ka shabakadda waa inuu si ku meel gaar ah u qoro koodka Chamilo si loo dabaqo cusboonaysiintaan. Dib u eeg jidka rakibaadda dhabta ah iyo akoonka ka hor intaadan fulinin amarrada. Weligaa ha isticmaalin chmod 777."
+
+msgid "Restore permissions after the update"
+msgstr "Soo celi oggolaanshaha ka dib cusboonaysiinta"
+
+msgid "These commands use the original root and var directory owners captured at the first apply-plan check. They are examples only: do not run recursive ownership changes on installations with mixed file ownership. Restore ACLs and file modes separately if necessary."
+msgstr "Amarradan waxay isticmaalaan milkiilayaasha asalka ah ee xididka iyo hagaha var ee la qabtay hubinta apply-plan ee ugu horreysay. Waa tusaalooyin oo keliya: ha fulinin isbeddelada lahaanshaha recursive ee rakibaadaha leh lahaansho fayl oo isku dhafan. Soo celi ACL-yada iyo hababka faylka si gooni ah haddii loo baahdo."
+
+msgid "The original ownership snapshot could not be saved. Record ownership manually before changing permissions."
+msgstr "Sawirka lahaanshaha asalka ah lama kaydin karin. Diiwaangeli lahaanshaha gacanta ka hor intaadan beddelin oggolaanshaha."
+
+msgid "Only use these example commands if the installation originally had uniform ownership. Restore any mixed ownership or ACLs from your own backup."
+msgstr "Isticmaal amarradan tusaalaha ah oo keliya haddii rakibaaddu asal ahaan lahayd lahaansho isku mid ah. Soo celi wixii lahaansho isku dhafan ama ACL ah kaydkaaga gaarka ah."
+
+msgid "Database migrations can modify the database. Select them only after confirming backups and permissions."
+msgstr "Socdaalka xogta database-ka waxay beddeli karaan database-ka. Dooro iyaga oo keliya ka dib markaad xaqiijiso kaydadka iyo oggolaanshaha."
+
+msgid "These commands can modify the cache or the database. Confirm backups before continuing."
+msgstr "Amarradan waxay beddeli karaan kaydka ama database-ka. Xaqiiji kaydadka ka hor intaadan sii wadin."
+
+msgid "I understand that database migrations can modify the database."
+msgstr "Waan fahamsanahay in socdaalka xogta database-ka ay beddeli karaan database-ka."
+
+msgid "Post-apply actions are blocked because the release package readiness checks failed. Resolve those errors and review post-apply checks again."
+msgstr "Ficilada post-apply waa la xannibay sababtoo ah hubinta diyaarinta xirmada sii daynta way fashilantay. Xalli khaladaadkaas oo dib u eeg hubinta post-apply mar kale."
+
+msgid "The import finished, but some content could not be restored: %s"
+msgstr "Soo dejintu way dhammaatay, laakiin qaar ka mid ah nuxurka lama soo celin karin: %s"
+
+msgid "SCORM learning paths were not imported. To import them, enable SCORM import within course import in the learning path settings."
+msgstr "Waddooyinka barashada SCORM lama soo dejin. Si aad u soo dejiso, daawo soo dejinta SCORM gudaha soo dejinta koorsada ee goobaha waddada barashada."
+
+msgid "Number of users by language"
+msgstr "Tirada isticmaalayaasha luqad ahaan"
+
+msgid "All languages"
+msgstr "Dhammaan luqadaha"
+
+msgid "Select a ZIP file smaller than 10 MB."
+msgstr "Dooro fayl ZIP ka yar 10 MB."
+
+msgid "Color theme imported"
+msgstr "Mawduuca midabka waa la soo dejiyay"
+
+msgid "Theme renamed"
+msgstr "Mawduuca waa la magacaabay"
+
+msgid "Delete color theme"
+msgstr "Tirtir mawduuca midabka"
+
+msgid "Delete this theme permanently? This is only possible when it is not in use."
+msgstr "Si joogto ah u tirtir mawduucan? Tani waa suurtagal oo keliya marka aan la isticmaalin."
+
+msgid "Theme deleted"
+msgstr "Mawduuca waa la tirtiray"
+
+msgid "Import color theme ZIP"
+msgstr "Soo dejiso mawduuca midabka ZIP"
+
+msgid "New theme name"
+msgstr "Magaca mawduuca cusub"
+
+msgid "Import theme ZIP"
+msgstr "Soo dejiso mawduuca ZIP"
+
+msgid "Export theme ZIP"
+msgstr "Dhoofso mawduuca ZIP"
+
+msgid "Rename theme"
+msgstr "Dib u magacaab mawduuca"
+
+msgid "Delete theme"
+msgstr "Tirtir mawduuca"
+
+msgid "Certificates whose validity period has ended."
+msgstr "Shahaadooyinka muddada ansaxnimadoodu dhammaatay."
+
+msgid "External ID"
+msgstr "Aqoonsiga dibadda"
+
+msgid "Generate TXT"
+msgstr "Abuur TXT"
+
+msgid "Generate XLSX"
+msgstr "Abuur XLSX"
+
+msgid "Allow inviting non-friends to social groups"
+msgstr "Oggolow martiqaadka dadka aan saaxiibada ahayn kooxaha bulshada"
+
+msgid "By default (off), the admin or moderator of a social group can only invite their own friends to it. Enable this to let them invite any user of the platform."
+msgstr "Sida caadiga ah (dami), maamulaha ama kormeeraha koox bulsho wuxuu kaliya martiqaadi karaa saaxiibadiisa. Daawo tan si ay ugu oggolaadaan inay martiqaadaan isticmaale kasta oo platform-ka."
+
+msgid "Some of the selected users cannot be invited and were skipped"
+msgstr "Qaar ka mid ah isticmaalayaasha la doortay lama martiqaadi karo waxaana laga dhaafay"
+
+msgid "Your first message in this thread must contain at least %d words (currently %d)."
+msgstr "Fariintaada ugu horreysa ee duntaan waa inay ka kooban tahay ugu yaraan %d eray (hadda %d)."
+
+msgid "Your next messages in this thread must contain at least %d words (currently %d)."
+msgstr "Fariimahaaga xiga ee duntaan waa inay ka kooban yihiin ugu yaraan %d eray (hadda %d)."
+
+msgid "Share of the thread's posts"
+msgstr "Qaybta qoraallada dunta"
+
+msgid "AI course analyzer is disabled for this course."
+msgstr "Falanqeeyaha koorsada AI waa la damiyay koorsadan."
+
+msgid "AI-assisted skills mapping"
+msgstr "Khariidaynta xirfadaha la caawiyay AI"
+
+msgid "Add selected skills to referential and Gradebook"
+msgstr "Ku dar xirfadaha la doortay tixraaca iyo Gradebook"
+
+msgid "Analyzing course, please wait…"
+msgstr "Falanqaynaya koorsada, fadlan sug…"
+
+msgid "Back to AI course analyzer"
+msgstr "Ku noqo falanqeeyaha koorsada AI"
+
+msgid "Course content and existing skills may be sent to an external AI provider. Only continue if sharing is authorized."
+msgstr "Nuxurka koorsada iyo xirfadaha jira waxaa loo diri karaa bixiye AI dibadda ah. Kaliya sii wad haddii wadaagista la oggolaaday."
+
+msgid "Criteria"
+msgstr "Shuruudaha"
+
+msgid "Existing skill"
+msgstr "Xirfad jirta"
+
+msgid "Match course content with existing skills or propose new skills for administrator approval."
+msgstr "Isku dheellitir nuxurka koorsada xirfadaha jira ama soo jeedi xirfado cusub si maamuluhu u ansixiyo."
+
+msgid "New skill"
+msgstr "Xirfad cusub"
+
+msgid "Only a platform administrator can create new skills."
+msgstr "Kaliya maamulaha platform-ka ayaa abuuri kara xirfado cusub."
+
+msgid "Parent skill"
+msgstr "Xirfadda waalidka"
+
+msgid "Review all suggestions before adding skills. AI suggestions never change the referential automatically."
+msgstr "Dib u eeg dhammaan soo jeedimaha ka hor intaadan ku darin xirfadaha. Soo jeedimaha AI weligood si toos ah uma beddelaan tixraaca."
+
+msgid "Review suggested skills"
+msgstr "Dib u eeg xirfadaha la soo jeediyay"
+
+msgid "Suggest skills for this course"
+msgstr "Soo jeedi xirfado koorsadan"
+
+msgid "The selected session is used for analysis. Approved skills are attached to the main course Gradebook."
+msgstr "Kalfadhiga la doortay ayaa loo isticmaalaa falanqaynta. Xirfadaha la ansixiyay waxaa lagu xidhaa Gradebook-ka koorsada ugu weyn."
+
+msgid "You can review suggestions, but you do not have permission to assign skills to Gradebook."
+msgstr "Waad dib u eegi kartaa soo jeedimaha, laakiin ma lihid oggolaansho inaad xirfadaha u qoondeyso Gradebook."
+
+msgid "Invalid JSON syntax"
+msgstr "Naxwaha JSON aan sax ahayn"
+
+msgid "Conversations"
+msgstr "Wadahadallada"
+
+msgid "Published and archived trees are read-only. To make changes, duplicate the tree, edit the new draft, and publish it. Publishing a new tree automatically archives the previously published tree for the same portal."
+msgstr "Geedaha la daabacay iyo kuwa kaydsan waa akhris-kaliya. Si aad u sameyso isbeddel, nuqul ka samee geedka, wax ka beddel qabyada cusub, oo daabac. Daabacaadda geed cusub si toos ah ayay u kaydisaa geedkii hore ee la daabacay ee isla portal-ka."
+
+msgid "Use View conversations on any tree to review its conversation logs, even when the count is zero."
+msgstr "Isticmaal View conversations geed kasta si aad u dib u eegto diiwaannada wadahadalkiisa, xitaa marka tiradu eber tahay."
+
+msgid "Download an example file, edit its questions and options, then import it. The examples work without an existing ticket project; add ticket escalation after importing if needed."
+msgstr "Soo degso fayl tusaale ah, wax ka beddel su'aalaha iyo doorashooyinka, ka dibna soo deji. Tusaalooyinku way shaqeeyaan iyada oo aan jirin mashruuc tigidh jira; ku dar kor u qaadista tigidhada ka dib soo dejinta haddii loo baahdo."
+
+msgid "Download JSON example"
+msgstr "Soo degso tusaalaha JSON"
+
+msgid "Download CSV example"
+msgstr "Soo degso tusaalaha CSV"
+
+msgid "Page backgrounds"
+msgstr "Asalka bogagga"
+
+msgid "Images shown at the bottom of some pages, repeated horizontally. Upload a PNG, JPEG or WebP image (2 MB maximum) to replace one, or hide it."
+msgstr "Sawirada lagu muujiyo xagga hoose ee qaar ka mid ah bogagga, oo si toos ah loo soo celiyo. Soo geli sawir PNG, JPEG ama WebP (ugu badnaan 2 MB) si aad mid u beddesho, ama qari."
+
+msgid "Uploaded image"
+msgstr "Sawirka la soo geliyay"
+
+msgid "Image of the theme"
+msgstr "Sawirka mawduuca"
+
+msgid "Restore the image of the theme"
+msgstr "Soo celi sawirka mawduuca"
+
+msgid "Select a PNG, JPEG or WebP image smaller than 2 MB."
+msgstr "Dooro sawir PNG, JPEG ama WebP ka yar 2 MB."
+
+msgid "Delete the uploaded image and restore the image of the theme?"
+msgstr "Tirtir sawirka la soo geliyay oo soo celi sawirka mawduuca?"
+
+msgid "Theme image restored"
+msgstr "Sawirka mawduuca waa la soo celiyay"
+
+msgid "Login page (visitors who are not signed in)"
+msgstr "Bogga gelitaanka (booqdayaasha aan soo galin)"
+
+msgid "Interface of signed-in users"
+msgstr "Interface-ka isticmaalayaasha soo galay"
+
+msgid "Too many results. Please refine your search."
+msgstr "Natiijooyin aad u badan. Fadlan hagaaji raadintaada."
+
+msgid "Password fortress: visual preview"
+msgstr "Qalcad erayga sirta: horudhac muuqaal ah"
+
+msgid "Try an example password to explore the visual indicator. Do not enter a real password here."
+msgstr "Isku day eray sir ah oo tusaale ah si aad u sahabto tilmaamaha muuqaalka. Halkan ha gelin eray sir ah oo dhab ah."
+
+msgid "Example password"
+msgstr "Erayga sirta ee tusaalaha"
+
+msgid "Show or hide example password"
+msgstr "Muuji ama qari erayga sirta ee tusaalaha"
+
+msgid "Illustration only. Passwords are not submitted or stored, and the existing security rules still apply."
+msgstr "Tusaale keliya. Erayada sirta lama gudbinayo mana la kaydinayo, xeerarka amniga ee jira weli waa la dabaqayaa."
+
+msgid "Illustration only. The configured password policy is enforced by the existing form validation."
+msgstr "Tusaale keliya. Siyaasadda erayga sirta ee la habeeyey waxaa dhaqan geliya xaqiijinta foomka ee jirta."
+
+msgid "Unprotected"
+msgstr "Aan la ilaalin"
+
+msgid "Fence"
+msgstr "Xayndaab"
+
+msgid "Palisade"
+msgstr "Xayndaab adag"
+
+msgid "Stone walls"
+msgstr "Derbiyo dhagax ah"
+
+msgid "Castle"
+msgstr "Qalcad"
+
+msgid "Fortified castle"
+msgstr "Qalcad la xoojiyey"
+
+msgid "Visual guide only"
+msgstr "Hagitaan muuqaal ah oo keliya"
+
+msgid "Treasure stolen"
+msgstr "Khasnadda waa la xaday"
+
+msgid "Attack blocked"
+msgstr "Weerarka waa la joojiyey"
+
+msgid "Automation"
+msgstr "Otomaatig"
+
+msgid "Configure actions to run when the course opens or closes."
+msgstr "Habeey falalka inay shaqeeyaan marka koorsadu furanto ama xiranto."
+
+msgid "Course opens now"
+msgstr "Koorsadu hadda way furantahay"
+
+msgid "Course ends now"
+msgstr "Koorsadu hadda way dhammaatay"
+
+msgid "Add action"
+msgstr "Kudar fal"
+
+msgid "Configured actions"
+msgstr "Falalka la habeeyey"
+
+msgid "No actions configured"
+msgstr "Wax fal ah lama habeyn"
+
+msgid "Make content visible"
+msgstr "Ka dhig nuxurka mid muuqda"
+
+msgid "Make content invisible"
+msgstr "Ka dhig nuxurka mid aan muuqan"
+
+msgid "Send survey invitation"
+msgstr "Dir casumaad sahamin"
+
+msgid "Send certificates to students"
+msgstr "U dir shahaadooyinka ardayda"
+
+msgid "Change course visibility"
+msgstr "Beddel muuqaalka koorsada"
+
+msgid "Execute the configured course actions now? Completed actions will not run again."
+msgstr "Hadda fuliso falalka koorsada ee la habeeyey? Falalka dhammaaday mar kale ma shaqeyn doonaan."
+
+msgid "Unable to load automation"
+msgstr "Waa la waayay in la soo raro otomaatigga"
+
+msgid "Automation action failed"
+msgstr "Falka otomaatigga wuu fashilmay"
+
+msgid "pending"
+msgstr "sugaya"
+
+msgid "running"
+msgstr "socda"
+
+msgid "success"
+msgstr "guul"
+
+msgid "This action is already configured."
+msgstr "Falkan horey ayaa loo habeeyey."
+
+msgid "Personality survey"
+msgstr "Sahamin shakhsiyadeed"
+
+msgid "Personality surveys use preference categories and do not generate grades."
+msgstr "Sahaminta shakhsiyadeed waxay isticmaashaa qaybaha doorbidka mana soo saarto buundooyin."
+
+msgid "Personality categories"
+msgstr "Qaybaha shakhsiyadeed"
+
+msgid "Define preference categories before adding personality questions. Each answer option must belong to a category."
+msgstr "Qeex qaybaha doorbidka ka hor intaadan ku darin su'aalaha shakhsiyadeed. Doorasho kasta oo jawaab ah waa inay ka mid noqotaa qayb."
+
+msgid "Personality category"
+msgstr "Qaybta shakhsiyadeed"
+
+msgid "Select a personality category for every answer option. The survey will display a preference profile, not a grade."
+msgstr "Door qayb shakhsiyadeed doorasho kasta oo jawaab ah. Sahamintu waxay soo bandhigi doontaa muuqaal doorbid, ma aha buundo."
+
+msgid "Every personality option must have a valid category."
+msgstr "Doorasho kasta oo shakhsiyadeed waa inay lahaato qayb sax ah."
+
+msgid "Could not add category"
+msgstr "Waa la waayay in la daro qaybta"
+
+msgid "Category choice"
+msgstr "Doorashada qaybta"
+
+msgid "Most / least agreement"
+msgstr "Heshiis ugu badan / ugu yar"
+
+msgid "Agreement scale"
+msgstr "Miisaanka heshiiska"
+
+msgid "Preference ranking"
+msgstr "Kala sarreynta doorbidka"
+
+msgid "Survey type"
+msgstr "Nooca sahaminta"
+
+msgid "Preference scores are descriptive, not grades or a clinical assessment."
+msgstr "Buundooyinka doorbidka waa sharrax, ma aha buundooyin ama qiimeyn caafimaad."
+
+msgid "Preference score"
+msgstr "Buundada doorbidka"
+
+msgid "Your personality profile"
+msgstr "Astaantaada shakhsiyadeed"
+
+msgid "Personality profile — all learners"
+msgstr "Astaanta shakhsiyadeed — dhammaan ardayda"
+
+msgid "Most like me"
+msgstr "Aniga ugu eeg"
+
+msgid "Least like me"
+msgstr "Aniga ugu yar eeg"
+
+msgid "Use the arrows to rank these options from most to least preferred."
+msgstr "Isticmaal fallaadhihii si aad u kala saarto doorashooyinkan ka ugu doorbidan ilaa ugu yar."
+
+msgid "Select rating"
+msgstr "Dooro qiimeynta"
+
+msgid "Download configuration for debugging"
+msgstr "Soo deji habaynta si loo baaro khaladaadka"
+
+msgid "The download excludes confidential values. Review the file before sharing it."
+msgstr "Soo dejintu ma geliso qiimayaasha sirta ah. Dib u eeg faylka ka hor intaadan la wadaagin."
+
+msgid "The selected file is empty."
+msgstr "Faylka la doortay waa madhan."
+
+msgid "ZIP uploads are unavailable on this server."
+msgstr "Soo gelinta ZIP ma heli karo serverkan."
+
+msgid "The selected ZIP file is invalid."
+msgstr "Faylka ZIP ee la doortay waa mid aan sax ahayn."
+
+msgid "The selected ZIP file contains no non-empty files."
+msgstr "Faylka ZIP ee la doortay kuma jiro wax faylal ah oo aan madhanayn."
+
+msgid "Teachers can use JavaScript in WYSIWYG editors"
+msgstr "Macallimiintu waxay isticmaali karaan JavaScript tifaftirayaasha WYSIWYG"
+
+msgid "When disabled, apply the teacher HTMLPurifier profile to content that was explicitly marked as trusted teacher HTML. Scripts and unsafe HTML attributes are removed from those paths. This is a global setting for all access URLs."
+msgstr "Marka la damiyo, ku dabaq astaanta HTMLPurifier ee macallinka nuxurka si cad loogu calaamadeeyay HTML macallin la aamminay. Qoraallada iyo sifooyinka HTML ee aan ammaan ahayn waa laga saaraa waddooyinkaas. Tani waa go’aan guud oo dhammaan URL-yada gelitaanka ah."
+
+msgid "Already attempted"
+msgstr "Horey loo isku dayay"
+
+msgid "Show learners the time spent in the course"
+msgstr "Tus ardayda waqtiga ay ku bixiyeen koorsada"
+
+msgid "Time spent clock can be changed by course"
+msgstr "Saacadda waqtiga la bixiyay waxaa beddeli kara koorsada"
+
+msgid "Display, on every page of a course including the learning paths, a clock showing learners the total time they have spent in the course, as counted by the course tracking. It keeps running while the learner is active and stops after the maximum inactivity time considered by the tracking."
+msgstr "Ku muuji, bog kasta oo koorsada ah oo ay ku jiraan waddooyinka waxbarashada, saacad tusaysa ardayda wadarta waqtiga ay ku bixiyeen koorsada, sida ay u tiriso raadraaca koorsada. Way sii socotaa inta ardaygu firfircoon yahay waxayna istaagtaa ka dib waqtiga ugu badan ee dhaqdhaqaaq la’aanta ee raadraacu tixgeliyo."
+
+msgid "When enabled, teachers can choose in the course settings whether their course shows learners the time spent in the course, instead of following the platform setting."
+msgstr "Marka la daawo, macallimiintu waxay dooran karaan goobaha koorsada in koorsadoodu tusiso ardayda waqtiga la bixiyay koorsada, halkii ay ka raaci lahayd goobta platform-ka."
+
+msgid "Access conditions before a test"
+msgstr "Shuruudaha gelitaanka ka hor imtixaanka"
+
+msgid "Lets teachers keep a test, such as a final exam, closed until the learner has spent a minimum time in the course and has filled in a required profile field."
+msgstr "U oggolaanayaa macallimiinta inay imtixaan, sida imtixaanka ugu dambeeya, xiran hayaan ilaa ardaygu uu ku bixiyo waqti ugu yar koorsada oo uu buuxiyo goob astaanta loo baahan yahay."
+
+msgid "You do not meet the conditions to start this test yet."
+msgstr "Weli ma buuxin shuruudaha aad ku bilowdo imtixaankan."
+
+msgid "Access conditions"
+msgstr "Shuruudaha gelitaanka"
+
+msgid "The learner can only start the test once these conditions are met. Teachers are not concerned."
+msgstr "Ardaygu wuxuu bilaabi karaa imtixaanka kaliya marka shuruudahan la buuxiyo. Macallimiinta kuma khusayso."
+
+msgid "Time spent in the course, as the course reports count it. 0 sets no minimum."
+msgstr "Waqtiga la bixiyay koorsada, sida warbixinnada koorsadu u tiriso. 0 ma dejinayo ugu yaraan."
+
+msgid "Minimum time in the course before starting the test (in minutes)"
+msgstr "Waqtiga ugu yar ee koorsada ka hor bilowga imtixaanka (daqiiqado ahaan)"
+
+msgid "Profile field required before starting the test"
+msgstr "Goobta astaanta loo baahan yahay ka hor bilowga imtixaanka"
+
+msgid "The learner can choose not to fill in this field"
+msgstr "Ardaygu wuxuu dooran karaa inuusan buuxin goobtan"
+
+msgid "Question asked to the learner, answered with Yes or No. No starts the test without the field."
+msgstr "Su’aal la weydiiyo ardayga, looga jawaabo Haa ama Maya. Maya waxay bilawdaa imtixaanka iyada oo aan goobta la buuxin."
+
+msgid "Question asked before filling in the field"
+msgstr "Su’aasha la weydiiyo ka hor buuxinta goobta"
+
+msgid "You must spend {0} more in this course before starting this test."
+msgstr "Waa inaad ku bixisaa {0} dheeraad ah koorsadan ka hor intaadan bilawin imtixaankan."
+
+msgid "Time spent in the course: {0} of {1}"
+msgstr "Waqtiga la bixiyay koorsada: {0} ee {1}"
+
+msgid "Your {0} is required to start this test."
+msgstr "{0} kaaga ayaa loo baahan yahay si aad u bilowdo imtixaankan."
+
+msgid "Digits only"
+msgstr "Tirooyin keliya"
+
+msgid "Please enter at least 3 digits."
+msgstr "Fadlan geli ugu yaraan 3 tiro."
+
+msgid "The value could not be saved."
+msgstr "Qiimaha lama kaydin karin."
+
+msgid "{0} h {1} min"
+msgstr "{0} s {1} daq"
+
+msgid "Access conditions in JSON"
+msgstr "Shuruudaha gelitaanka ee JSON"
+
+msgid "The saved JSON is invalid. Edit it, or save the fields above to replace it."
+msgstr "JSON-ka la kaydiyay waa mid aan sax ahayn. Tafatir, ama kaydi goobaha kore si aad u beddesho."
+
+msgid "Edit the JSON"
+msgstr "Tafatir JSON-ka"
+
+msgid "The JSON of the access conditions must be a JSON object."
+msgstr "JSON-ka shuruudaha gelitaanka waa inuu noqdaa shay JSON."
+
+msgid "Enable the CAS sign-in button when the server and portal URL are correctly configured."
+msgstr "Daawo badhanka gelitaanka CAS marka server-ka iyo URL-ka portal-ka si sax ah loo habeeyay."
+
+msgid "Use false to disable automatic creation, platform to use CAS attributes, or extldap to use the configured LDAP directory."
+msgstr "Isticmaal false si aad u damiiso abuurista tooska ah, platform si aad u isticmaasho sifooyinka CAS, ama extldap si aad u isticmaasho hagaha LDAP ee la habeeyay."
+
+msgid "Select CAS1, CAS2 (default), or CAS3. TLS is always required. The legacy SAML 1.1 protocol is not supported."
+msgstr "Dooro CAS1, CAS2 (caadi ahaan), ama CAS3. TLS had iyo jeer waa loo baahan yahay. Borotokoolka SAML 1.1 ee hore lama taageero."
+
+msgid "Update the first name, last name and email from the configured LDAP directory over verified LDAPS. Roles and passwords are never synchronized by CAS."
+msgstr "Cusboonaysii magaca hore, magaca dambe iyo iimaylka ka yimid hagaha LDAP ee la habeeyay iyadoo la adeegsanayo LDAPS la xaqiijiyay. Doorarka iyo furayaasha weligood lama synchro-gareeyo CAS."
+
+msgid "User authentication method not allowed"
+msgstr "Habka xaqiijinta isticmaalaha lama oggola"
+
+msgid "Two-factor authentication is required for this account."
+msgstr "Xaqiijinta laba-tallaabo ayaa loo baahan yahay akoonkan."
+
+msgid "Migration completed with warnings"
+msgstr "Socdaalka waa la dhammeeyay iyadoo digniino jiraan"
+
+msgid "Recoverable data issues recorded:"
+msgstr "Arrimaha xogta la soo celin karo ee la diiwaangeliyay:"
+
+msgid "Review affected content before use. The full report is available on the server at:"
+msgstr "Dib u eeg nuxurka saameeyay ka hor isticmaalka. Warbixinta buuxda waxaa laga heli karaa server-ka:"
+
+msgid "Unable to summarize migration data issues. Ask the server administrator to check var/log/migration-data-issues."
+msgstr "Lama soo koobi karo arrimaha xogta socdaalka. Weydii maamulaha serverka inuu hubiyo var/log/migration-data-issues."
+
+msgid "Download the migration report (global administrator login required)"
+msgstr "Soo deji warbixinta socdaalka (gelitaanka maamulaha guud ayaa loo baahan yahay)"
+
+msgid "Assign scores"
+msgstr "U qoondee dhibcaha"
+
+msgid "Assign these scores to the selected questions?"
+msgstr "Dhibcahan ma u qoondeenaysaa su'aalaha la doortay?"
+
+msgid "Below-full-score attempts"
+msgstr "Isku dayada dhibcaha ka hooseeya"
+
+msgid "Edit classification"
+msgstr "Wax ka beddel kala soocidda"
+
+msgid "Full-score attempts"
+msgstr "Isku dayada dhibcaha buuxa"
+
+msgid "Occurrences"
+msgstr "Dhacdooyinka"
+
+msgid "Only unused single-answer questions owned by this context can receive bulk scores."
+msgstr "Kaliya su'aalaha jawaabta keliya ee aan la isticmaalin ee ay leedahay macnahan ayaa heli kara dhibco wadajir ah."
+
+msgid "Question classification updated"
+msgstr "Kala soocidda su'aasha waa la cusbooneysiiyay"
+
+msgid "Question scores updated"
+msgstr "Dhibcaha su'aasha waa la cusbooneysiiyay"
+
+msgid "Questions in test"
+msgstr "Su'aalaha imtixaanka ku jira"
+
+msgid "Statistics count completed, graded attempts in this course and session, using the current maximum question score. Partial scores count as below full score."
+msgstr "Tirakoobka wuxuu tirinayaa isku dayada dhammaystiran ee la qiimeeyay ee koorsadan iyo kalfadhiga, isagoo isticmaalaya dhibcaha ugu sarreeya ee su'aasha hadda. Dhibcaha qayb ahaan waxay u tirsan yihiin kuwa ka hooseeya dhibcaha buuxa."
+
+msgid "Antivirus scan report"
+msgstr "Warbixinta baaritaanka antivirus"
+
+msgid "Enable antivirus upload scanning"
+msgstr "Daar baaritaanka antivirus ee soo gelinta"
+
+msgid "Require a successful ClamAV scan for protected upload paths. Configure the daemon before enabling this setting. This setting is global for all access URLs."
+msgstr "U baahan baaritaan ClamAV oo guulaysta waddooyinka soo gelinta ee la ilaaliyo. Deji daemon-ka ka hor intaadan daarin goobtan. Goobtani waa mid caalami ah dhammaan URL-yada gelitaanka."
+
+msgid "Infected"
+msgstr "Waa la infekshoonay"
+
+msgid "Scan error"
+msgstr "Khalad baaritaan"
+
+msgid "Threat"
+msgstr "Khatar"
+
+msgid "Size (bytes)"
+msgstr "Cabbirka (bytes)"
+
+msgid "Export includes up to 10000 matching scans. Dates are in UTC."
+msgstr "Dhoofintu waxay ka kooban tahay ilaa 10000 baaritaan oo iswaafaqaya. Taariikhdu waa UTC."
+
+msgid "File upload rejected by antivirus."
+msgstr "Soo gelinta faylka waxaa diiday antivirus."
+
+msgid "File upload rejected: antivirus scan could not be completed."
+msgstr "Soo gelinta faylka waa la diiday: baaritaanka antivirus lama dhammaystiri karin."
+
+msgid "File upload rejected: antivirus audit is unavailable."
+msgstr "Soo gelinta faylka waa la diiday: xisaabinta antivirus lama heli karo."
+
+msgid "Session ID"
+msgstr "Aqoonsiga kalfadhiga"
+
+msgid "Each row represents a scan, not necessarily a separate upload."
+msgstr "Saf kasta wuxuu matalaa baaritaan, ma aha daruuri soo gelin gooni ah."
+
+msgid "Total scans"
+msgstr "Wadarta baaritaannada"
+
+msgid "No threat detected"
+msgstr "Khatar lama ogaan"
+
+msgid "HTTP upload"
+msgstr "Soo gelinta HTTP"
+
+msgid "Resource storage"
+msgstr "Kaydinta kheyraadka"
+
+msgid "Asset storage"
+msgstr "Kaydinta hantida"
+
+msgid "ZIP entry"
+msgstr "Gelitaanka ZIP"
+
+msgid "SCORM package"
+msgstr "Xirmada SCORM"
+
+msgid "SCORM entry"
+msgstr "Gelitaanka SCORM"
+
+msgid "((user_first_name)),<br /><br />You have obtained the certificate of the course ((course_title)).<br />You can view it here: ((certificate_link))"
+msgstr "((user_first_name)),<br /><br />Waxaad heshay shahaadada koorsada ((course_title)).<br />Halkan ayaad ka arki kartaa: ((certificate_link))"
+
+msgid "Learners who reached the minimum certification score ({0}%) are highlighted in green."
+msgstr "Ardayda gaadhay dhibcaha ugu yar ee shahaadada ({0}%) waxaa lagu calaamadeeyay cagaar."
+
+msgid "List by documents"
+msgstr "Liiska dokumentiyada"
+
+msgid "List by users"
+msgstr "Liiska isticmaalayaasha"
+
+msgid "%s Completed"
+msgstr "%s waa la dhammaystiray"
+
+msgid "Received invitations"
+msgstr "Casumaadaha la helay"
+
+msgid "Quick test: %s"
+msgstr "Imtixaan degdeg ah: %s"
+
+msgid "Quick test: Document"
+msgstr "Imtixaan degdeg ah: Dokumenti"
+
+msgid "Invitation history"
+msgstr "Taariikhda casumaadda"
+
+msgid "No invitation history found"
+msgstr "Taariikh casumaad lama helin"
+
+msgid "Invitation history records messages accepted by Chamilo, not confirmed email delivery."
+msgstr "Taariikhda casumaaddu waxay diiwaangelisaa fariimaha Chamilo aqbalay, ma aha xaqiijinta gaarsiinta iimaylka."
+
+msgid "Additional email addresses"
+msgstr "Cinwaannada iimaylka dheeraadka ah"
+
+msgid "Enter up to 50 external email addresses separated by commas, semicolons or line breaks. Existing invitations are not resent unless requested."
+msgstr "Geli ilaa 50 cinwaan iimayl oo dibadda ah oo kala soocan koma, semicolon ama xariiqo. Casumaadaha jira dib looma diro haddii aan la codsan."
+
+msgid "Automatically invite newly enrolled learners"
+msgstr "Si toos ah ugu casuum ardayda cusub ee isdiiwaangeliyay"
+
+msgid "New enrollments are processed by the scheduled survey invitation command while the survey is open."
+msgstr "Diiwaangelinta cusub waxaa fuliya amarka casumaadda sahanka ee jadwalka ah inta sahanku furan yahay."
+
+msgid "Some external invitations could not be sent. Check the mail configuration and retry the failed recipients."
+msgstr "Qaar ka mid ah casumaadaha dibadda lama diri karin. Hubi qaabeynta boostada oo dib u isku day kuwa fashilmay."
+
+msgid "Subscription column in the learner sessions report"
+msgstr "Tiirka isdiiwaangelinta ee warbixinta kulamada ardayga"
+
+msgid "In the reporting page of a learner, add a column to the list of session courses to subscribe the learner to a course of the session or unsubscribe them from it, one course at a time or several at once."
+msgstr "Bogga warbixinta ardayga, ku dar tiir liiska koorsooyinka kulamada si aad ardayga ugu diiwaangeliso koorsada kulanka ama uga saarto, koorso keliya ama dhowr isku mar."
+
+msgid "Sessions progress summary in the learner report"
+msgstr "Soo koobida horumarka kulamada ee warbixinta ardayga"
+
+msgid "In the reporting page of a learner, show the average progress in each session, the time spent during the last week with an exportable detail, and a summary of the time spent per week over the last 52 weeks."
+msgstr "Bogga warbixinta ardayga, muuji celceliska horumarka kulan kasta, waqtiga la qaatay toddobaadkii u dambeeyay oo faahfaahin la soo dejin karo leh, iyo soo koobida waqtiga toddobaad kasta ee 52-kii toddobaad ee u dambeeyay."
+
+msgid "Show the theoretical time of courses"
+msgstr "Muuji waqtiga aragtida ah ee koorsooyinka"
+
+msgid "Show the expected time to spend in each course next to the time actually spent, in the reporting page of a learner and in the session summary page. The expected time is read from the course extra field with the identifier 'theoretical_time', which has to be created first."
+msgstr "Muuji waqtiga la filayo in lagu qaato koorso kasta oo ku xiga waqtiga dhabta ah ee la qaatay, bogga warbixinta ardayga iyo bogga soo koobida kulanka. Waqtiga la filayo waxaa laga akhriyaa goobta dheeraadka ah ee koorsada ee aqoonsigeedu yahay 'theoretical_time', oo marka hore la abuuro."
+
+msgid "The original calculated variables are unavailable. Existing variations are preserved if the calculation is unchanged."
+msgstr "Doorsooyinka asalka ah ee la xisaabiyay lama heli karo. Kala duwanaanshaha jira waa la ilaaliyaa haddii xisaabinta aan la beddelin."
+
+msgid "Theoretical time"
+msgstr "Waqtiga aragtida ah"
+
+msgid "Synthesis"
+msgstr "Isku-darka"
+
+msgid "Average progress in sessions"
+msgstr "Celceliska horumarka kulamada"
+
+msgid "Time spent in courses last week"
+msgstr "Waqtiga lagu qaatay koorsooyinka toddobaadkii hore"
+
+msgid "Session progress"
+msgstr "Horumarka kulanka"
+
+msgid "Weekly time spent summary"
+msgstr "Soo koobida waqtiga toddobaadlaha ah ee la qaatay"
+
+msgid "Time report"
+msgstr "Warbixinta waqtiga"
+
+msgid "Starting access date"
+msgstr "Taariikhda bilowga gelitaanka"
+
+msgid "Ending access date"
+msgstr "Taariikhda dhammaadka gelitaanka"
+
+msgid "Email preview"
+msgstr "Horudhac iimaylka"
+
+msgid "This preview uses your own recipient details. Remote images and links are disabled."
+msgstr "Horudhacaani wuxuu isticmaalaa faahfaahinta qaatahaaga. Sawirrada fog iyo xiriiriyeyaasha waa la joojiyay."
+
+msgid "The email preview is unavailable."
+msgstr "Horudhaca iimaylka lama heli karo."
+
+msgid "Complete all learning paths before notifying the teacher."
+msgstr "Dhammaystir dhammaan waddooyinka waxbarasho ka hor intaadan ogeysiin macallinka."
+
+msgid "No teacher is available to receive the notification."
+msgstr "Macallin looma heli karo oo qaata ogeysiiska."
+
+msgid "Enroll the new user as a learner (optional)."
+msgstr "Diiwaangeli isticmaalaha cusub sidii arday (ikhtiyaari)."
+
+msgid "The user was created, but some enrollments could not be completed. Check the course and session subscriptions."
+msgstr "Isticmaalaha waa la abuuray, laakiin qaar ka mid ah diiwaangelintii lama dhammaystirin. Hubi isdiiwaangelinta koorsada iyo kulanka."
+
+msgid "Enrollment-relative announcement"
+msgstr "Ogeysiis ku salaysan diiwaangelinta"
+
+msgid "Enrollment-relative announcements"
+msgstr "Ogeysiisyada ku salaysan diiwaangelinta"
+
+msgid "Add enrollment-relative announcement"
+msgstr "Kudar ogeysiis ku salaysan diiwaangelinta"
+
+msgid "Days after enrollment"
+msgstr "Maalmaha ka dib diiwaangelinta"
+
+msgid "Messages are scheduled from each learner’s registration date. Dates before the announcement was created are skipped."
+msgstr "Fariimaha waxaa la jadwaleeyaa laga bilaabo taariikhda diiwaangelinta arday kasta. Taariikhaha ka hor inta ogeysiiska la abuuray waa la dhaafaa."
+
+msgid "Enter a valid subject, message and number of days within the session duration."
+msgstr "Geli mawduuc sax ah, fariin iyo tiro maalmood oo ku jirta muddada kulanka."
+
+msgid "Needs review"
+msgstr "U baahan dib-u-eegis"
+
+msgid "Delete announcement and delivery history"
+msgstr "Tirtir ogeysiiska iyo taariikhda gaarsiinta"
+
+msgid "Based on learner enrollment"
+msgstr "Ku salaysan diiwaangelinta ardayga"
+
+msgid "Browser local time"
+msgstr "Waqtiga maxalliga ah ee biraawsarka"
+
+msgid "Fixed-date announcements processed"
+msgstr "Ogeysiisyada taariikhda go'an ee la farsameeyay"
+
+msgid "Invalid dispatch date."
+msgstr "Taariikhda dirista aan sax ahayn."
+
+msgid "Reference date"
+msgstr "Taariikhda tixraaca"
+
+msgid "Remove attachment"
+msgstr "Ka saar lifaaqa"
+
+msgid "Schedule type"
+msgstr "Nooca jadwalka"
+
+msgid "Send pending announcements"
+msgstr "Dir ogeysiisyada sugaya"
+
+msgid "Send pending announcements for this session?"
+msgstr "Dir ogeysiisyada sugaya ee kulankan?"
+
+msgid "Some announcement deliveries need review."
+msgstr "Qaar ka mid ah gaarsiinta ogeysiisyada ayaa u baahan dib-u-eegis."
+
+msgid "Allow multiple files per submission"
+msgstr "Ogolow faylal badan gudbin kasta"
+
+msgid "Maximum number of submissions"
+msgstr "Tirada ugu badan ee gudbinta"
+
+msgid "0 means unlimited. The platform single-submission setting takes precedence."
+msgstr "0 waxay ka dhigan tahay xad la'aan. Dejinta gudbinta keliya ee platform-ka ayaa mudnaanta leh."
+
+msgid "Submissions used: {0} of {1}"
+msgstr "Gudbinta la isticmaalay: {0} ka mid ah {1}"
+
+msgid "You have reached the maximum number of submissions."
+msgstr "Waxaad gaartay tirada ugu badan ee gudbinta."
+
+msgid "Select up to 10 files. Multiple files will be submitted together as one ZIP archive."
+msgstr "Dooro ilaa 10 fayl. Faylalo badan ayaa si wadajir ah loo gudbin doonaa sidii hal kayd ZIP ah."
+
+msgid "The file upload failed."
+msgstr "Soo rarista faylka way fashilantay."
+
+msgid "File type not allowed."
+msgstr "Nooca faylka lama oggola."
+
+msgid "Multiple files are not enabled for this assignment."
+msgstr "Faylalo badan looma oggola hawshan."
+
+msgid "Select between 2 and 10 files for one submission."
+msgstr "Dooro inta u dhaxaysa 2 iyo 10 fayl gudbin keliya."
+
+msgid "ZIP uploads are not allowed by the campus upload policy."
+msgstr "Soo raridda ZIP looma oggola siyaasadda soo raridda ee kambaska."
+
+msgid "The submission archive could not be created."
+msgstr "Kaydda gudbinta lama abuuri karin."
+
+msgid "Enable training follow-up emails"
+msgstr "Daar iimaylada dabagalka tababarka"
+
+msgid "Enable recurring training reminders on this access URL. Configure the app:send-training-follow-ups command separately. Disabled by default."
+msgstr "Daar xusuusinno tababar oo soo noqnoqda URL-kan gelitaanka. Si gooni ah u habeeya amarka app:send-training-follow-ups. Asal ahaan waa la damiyay."
+
+msgid "Training follow-up interval (days)"
+msgstr "U dhaxaysa dabagalka tababarka (maalmo)"
+
+msgid "Minimum number of days between reminders and before the first reminder after enrollment or access starts (1 to 365)."
+msgstr "Tirada ugu yar ee maalmaha u dhaxaysa xusuusinnada iyo ka hor xusuusinta ugu horreysa ka dib diiwaangelinta ama bilowga gelitaanka (1 ilaa 365)."
+
+msgid "Training follow-up recipients"
+msgstr "Qaataha dabagalka tababarka"
+
+msgid "Remind learners with incomplete learning paths, without an issued certificate when configured, or matching either condition."
+msgstr "Xusuusi ardayda leh waddooyin waxbarasho oo aan dhammaystirnayn, aan lahayn shahaado la soo saaray marka la habeeyo, ama u dhigma mid ka mid ah shuruudaha."
+
+msgid "Training follow-up email subject"
+msgstr "Mawduuca iimaylka dabagalka tababarka"
+
+msgid "Reusable plain-text email subject. Supports the same placeholders as the email body."
+msgstr "Mawduuc iimayl qoraal cad oo dib loo isticmaali karo. Wuxuu taageeraa isla meelaynta jidhka iimaylka."
+
+msgid "Training follow-up email template"
+msgstr "Qaabka iimaylka dabagalka tababarka"
+
+msgid "Reusable plain-text email body. Placeholders: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+msgstr "Jidh iimayl qoraal cad oo dib loo isticmaali karo. Meelaynta: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+
+msgid "Certificate not issued"
+msgstr "Shahaadada lama soo saarin"
+
+msgid "Either condition"
+msgstr "Mid ka mid ah shuruudaha"
+
+msgid "Question and answer forum"
+msgstr "Golaha su'aalaha iyo jawaabaha"
+
+msgid "Learners must answer before viewing other replies. Replies unlock after 30 minutes."
+msgstr "Ardaydu waa inay jawaabaan ka hor inta aysan arkin jawaabaha kale. Jawaabuhu waxay furmaan 30 daqiiqo ka dib."
+
+msgid "Other replies unlock 30 minutes after your first answer."
+msgstr "Jawaabaha kale waxay furmaan 30 daqiiqo ka dib jawaabtaada ugu horreysa."
+
+msgid "Available at"
+msgstr "La heli karaa"
+
+msgid "Answer the question first. Other replies unlock after 30 minutes."
+msgstr "Marka hore ka jawaab su'aasha. Jawaabaha kale waxay furmaan 30 daqiiqo ka dib."
+
+msgid "The question and answer editing window has ended."
+msgstr "Daakadaha tafatirka su'aasha iyo jawaabta waa dhammaadeen."
+
+msgid "Allow learners to edit their posts if they should be able to revise their answers during the first 30 minutes."
+msgstr "U oggolow ardayda inay tafatiraan qoraalladooda haddii ay awoodaan inay dib u eegaan jawaabahooda 30-ka daqiiqo ee ugu horreeya."
+
+msgid "Generate audio narration for each page"
+msgstr "Abuur sheeko maqal ah bog kasta"
+
+msgid "Audio provider"
+msgstr "Bixiyaha maqalka"
+
+msgid "Audio narration supports up to five pages and 4096 characters per page. Text is sent to the selected audio provider."
+msgstr "Sheekada maqalka waxay taageertaa ilaa shan bog iyo 4096 xaraf boggiiba. Qoraalka waxaa loo diraa bixiyaha maqalka la doortay."
+
+msgid "Select an audio provider and a maximum of five pages."
+msgstr "Dooro bixiye maqal iyo ugu badnaan shan bog."
+
+msgid "The learning path was saved, but audio narration is incomplete. Generated: {0}. Missing: {1}."
+msgstr "Waddada waxbarashada waa la keydiyay, laakiin sheekada maqalka ma dhammaystirna. La abuuray: {0}. Maqan: {1}."
+
+msgid "AI-generated narration"
+msgstr "Sheeko AI-abuuray"
+
+msgid "Select words"
+msgstr "Dooro erayo"
+
+msgid "Not marked"
+msgstr "Lama calaamadin"
+
+msgid "Word groups"
+msgstr "Kooxaha erayada"
+
+msgid "Text to classify"
+msgstr "Qoraal la kala saaro"
+
+msgid "Choose a group, then select words. Select a marked word again to clear it."
+msgstr "Dooro koox, ka dibna dooro erayo. Mar kale dooro eray la calaamadiyay si aad u nadiifiso."
+
+msgid "Enter one group per line and a plain text passage. Changing either clears the word selections."
+msgstr "Geli koox kasta sadar iyo qoraal cad. Beddelidda midkood waxay nadiifisaa doorashada erayada."
+
+msgid "Correctly marked words earn points. Incorrectly marked distractors deduct points, down to zero."
+msgstr "Erayada si sax ah loo calaamadiyay waxay helayaan dhibco. Kuwa khaldan ee la calaamadiyay waxay ka jaraan dhibco, ilaa eber."
+
+msgid "Define between 1 and 8 word groups, enter 2 to 300 words and mark at least one word."
+msgstr "Qeex inta u dhaxaysa 1 iyo 8 koox erayo, geli 2 ilaa 300 eray oo ugu yaraan mid calaamadi."
+
+msgid "Identify and classify words in a text."
+msgstr "Aqoonsi oo kala saar erayada qoraal dhexdiisa."
+
+msgid "Edit this word selection question using the modern exercise editor."
+msgstr "Tafatir su'aashan doorashada erayada adoo isticmaalaya tifaftiraha casriga ah ee layliga."
+
+msgid "Insert GeoGebra"
+msgstr "Geli GeoGebra"
+
+msgid "GeoGebra material URL"
+msgstr "URL-ka agabka GeoGebra"
+
+msgid "Enter a valid GeoGebra material URL."
+msgstr "Geli URL sax ah oo agabka GeoGebra ah."
+
+msgid "Scratch example project"
+msgstr "Mashruuc tusaale Scratch"
+
+msgid "Scratch project"
+msgstr "Mashruuca Scratch"
+
+msgid "Preview Scratch project"
+msgstr "Horudhac mashruuca Scratch"
+
+msgid "Open in Scratch"
+msgstr "Ku fur Scratch"
+
+msgid "For a Scratch assignment, add a public project link in Enrich question and ask learners to submit their own project URL."
+msgstr "Hawsha Scratch, ku dar xiriir mashruuc dadweyne Enrich question oo ka codso ardayda inay gudbiyaan URL-ka mashruucooda."
+
+msgid "Share your project on Scratch and paste its public project URL as your answer."
+msgstr "La wadaag mashruucaaga Scratch oo ku dheji URL-kiisa dadweynaha jawaab ahaan."
+
+msgid "Alternative formats"
+msgstr "Qaabab kale"
+
+msgid "Upload another version of this media file. The original file will be kept."
+msgstr "Soo rar nooc kale oo faylkan warbaahinta ah. Faylka asalka ah waa la hayn doonaa."
+
+msgid "Format label"
+msgstr "Calaamada qaabka"
+
+msgid "Upload format"
+msgstr "Qaabka soo gelinta"
+
+msgid "Remove the alternative formats before replacing the original file."
+msgstr "Ka saar qaababka kale ka hor intaadan beddelin faylka asalka ah."
+
+msgid "Require password change after administrator reset"
+msgstr "U baahan beddelka erayga sirta ah ka dib dib-u-dejinta maamulaha"
+
+msgid "Temporary password validity (hours)"
+msgstr "Ansaxnimada erayga sirta ah ee ku meel gaarka ah (saacado)"
+
+msgid "Require a new password after an administrator creates or resets a local password in the user administration forms or CSV import."
+msgstr "U baahan eray sir ah oo cusub ka dib marka maamuluhu abuuro ama dib u dejiyo erayga sirta ah ee maxalliga ah foomamka maamulka isticmaalaha ama soo dejinta CSV."
+
+msgid "A positive value enables temporary passwords for administrative local password creation and resets. Zero disables expiration; the separate renewal setting may still require a password change."
+msgstr "Qiime togan ayaa awood u siinaya erayada sirta ah ee ku meel gaarka ah abuurista iyo dib-u-dejinta erayga sirta ah ee maamulka maxalliga ah. Eber wuxuu joojiyaa dhicitaanka; dejinta cusboonaysiinta ee goonida ahi weli waxay u baahan kartaa beddelka erayga sirta ah."
+
+msgid "This temporary password has expired. Contact an administrator or request a password reset."
+msgstr "Eraygan sirta ah ee ku meel gaarka ah wuu dhacay. La xiriir maamulaha ama codso dib-u-dejinta erayga sirta ah."
+
+msgid "Password change required."
+msgstr "Beddelka erayga sirta ah ayaa loo baahan yahay."
+
+msgid "Choose a password different from your temporary password."
+msgstr "Dooro eray sir ah oo ka duwan eraygaaga sirta ah ee ku meel gaarka ah."
+
+msgid "Change your temporary password before continuing."
+msgstr "Beddel eraygaaga sirta ah ee ku meel gaarka ah ka hor intaadan sii wadin."
+
+msgid "Require 2FA for these roles"
+msgstr "U baahan 2FA doorarkan"
+
+msgid "JSON. Roles listed here must set up two-factor authentication before using the platform. Requires Enable 2FA. Leave empty to keep 2FA optional. Exempt service accounts explicitly."
+msgstr "JSON. Doorarka halkan ku taxan waa inay dejiyaan xaqiijinta laba-tallaabo ka hor intaysan isticmaalin platform-ka. Wuxuu u baahan yahay Enable 2FA. Ka tag madhan si 2FA ay ikhtiyaari u ahaato. Si cad uga dhaaf akoonnada adeegga."
+
+msgid "Invalid JSON for required 2FA roles."
+msgstr "JSON aan sax ahayn doorarka 2FA ee loo baahan yahay."
+
+msgid "Required 2FA configuration must contain roles and only supported keys."
+msgstr "Habaynta 2FA ee loo baahan yahay waa inay ka kooban tahay doorar iyo furayaasha la taageeray oo keliya."
+
+msgid "Invalid required 2FA roles or option types."
+msgstr "Doorarka 2FA ee loo baahan yahay ama noocyada ikhtiyaarka ah ee aan sax ahayn."
+
+msgid "Invalid or duplicate required 2FA role."
+msgstr "Doorka 2FA ee loo baahan yahay oo aan sax ahayn ama soo noqnoqda."
+
+msgid "Invalid required 2FA exemption."
+msgstr "Ka-dhaafitaanka 2FA ee loo baahan yahay oo aan sax ahayn."
+
+msgid "Enable 2FA must be turned on to require it for roles."
+msgstr "Enable 2FA waa in la shidaa si loogu baahdo doorarka."
+
+msgid "Your role requires two-factor authentication."
+msgstr "Doorkaagu wuxuu u baahan yahay xaqiijinta laba-tallaabo."
+
+msgid "Regenerate recovery codes"
+msgstr "Dib u soo saar koodhadka soo kabashada"
+
+msgid "Too many authentication attempts. Try again later."
+msgstr "Isku dayo xaqiijin oo aad u badan. Isku day mar kale goor dambe."
+
+msgid "Two-factor authentication"
+msgstr "Xaqiijinta laba-tallaabo"
+
+msgid "Save these recovery codes in a safe place. Each code can be used only once."
+msgstr "Ku kaydi koodhadkan soo kabashada meel ammaan ah. Kood kasta waxaa la isticmaali karaa hal mar oo keliya."
+
+msgid "Your role requires two-factor authentication. Set it up to continue."
+msgstr "Doorkaagu wuxuu u baahan yahay xaqiijinta laba-tallaabo. Deji si aad u sii wadato."
+
+msgid "QR code for your authenticator app"
+msgstr "Koodka QR ee app-kaaga xaqiijiyaha"
+
+msgid "Manual setup key"
+msgstr "Furaha dejinta gacanta"
+
+msgid "Set up two-factor authentication before"
+msgstr "Deji xaqiijinta laba-tallaabo ka hor"
+
+msgid "Regenerating recovery codes invalidates all previous recovery codes."
+msgstr "Dib-u-soo-saaridda koodhadka soo kabashada waxay burinaysaa dhammaan koodhadkii soo kabashada ee hore."
+
+msgid "Enter an authentication code or a recovery code."
+msgstr "Geli kood xaqiijin ama kood soo kabasho."
+
+msgid "Authentication code"
+msgstr "Koodka xaqiijinta"
+
+msgid "Remind me later"
+msgstr "I xasuusi goor dambe"
+
+msgid "Reset 2FA"
+msgstr "Dib u deji 2FA"
+
+msgid "Two-factor authentication has been reset."
+msgstr "Xaqiijinta laba-tallaabo waa la dib u dejiyay."
+
+msgid "Resetting two-factor authentication removes the current authenticator, recovery codes and remember-me tokens."
+msgstr "Dib-u-dejinta xaqiijinta laba-tallaabo waxay ka saartaa xaqiijiyaha hadda jira, koodhadka soo kabashada iyo calaamadaha i-xasuusi."
+
+msgid "Require re-enrolment"
+msgstr "U baahan dib-u-diiwaangelin"
+
+msgid "Authentication code or recovery code"
+msgstr "Koodka xaqiijinta ama koodka soo kabashada"
+
+msgid "Set up two-factor authentication"
+msgstr "Deji xaqiijinta laba-tallaabo"
+
+msgid "Users matching the new role policy will be asked to set up two-factor authentication."
+msgstr "Isticmaalayaasha u dhigma siyaasadda doorka cusub ayaa la waydiin doonaa inay dejiyaan xaqiijinta laba-tallaabo."
+
+msgid "Course tool access rules"
+msgstr "Xeerarka gelitaanka qalabka koorsada"
+
+msgid "Optional JSON rules for forum access by course ID and private administrator-managed user extra fields. Use dedicated tool_access_ fields. All conditions must match. Platform administrators are exempt. Leave empty to disable."
+msgstr "Xeerar JSON oo ikhtiyaari ah oo loogu talagalay gelitaanka gofka iyadoo loo eegayo aqoonsiga koorsada iyo goobaha dheeraadka ah ee isticmaalaha ee gaarka ah ee maamulaha maamulo. Isticmaal goobaha tool_access_ ee gaarka ah. Dhammaan shuruudaha waa inay iswaafaqaan. Maamulayaasha platform-ka waa laga dhaafay. Ka tag madhan si aad u joojiso."
+
+msgid "Invalid course tool access rules."
+msgstr "Xeerarka gelitaanka qalabka koorsada ee aan sax ahayn."
+
+msgid "Use an existing course and a private administrator-managed tool access field of the correct type."
+msgstr "Isticmaal koorso jirta iyo goob gelitaan qalab oo gaar ah oo maamuluhu maamulo oo nooca saxda ah ah."
+
+msgid "You are not allowed to access this course tool."
+msgstr "Lama oggola inaad gasho qalabkan koorsada."
+
+msgid "Allow learners to request aggregate study advice when explicitly enabled in their course."
+msgstr "U oggolow ardayda inay codsadaan talo waxbarasho oo isku-dhafan marka si cad loogu daaro koorsadooda."
+
+msgid "Allow learners to request their own Student Success analysis"
+msgstr "U oggolow ardayda inay codsadaan falanqaynta Guusha Ardayga ee iyaga u gaarka ah"
+
+msgid "Allow teachers to read learner-requested analyses. Disabled by default for privacy."
+msgstr "U oggolow macallimiinta inay akhriyaan falanqaynta ardaydu codsadeen. Si caadi ah waa la damiyay si loo ilaaliyo sirta."
+
+msgid "Always"
+msgstr "Had iyo jeer"
+
+msgid "Analyse my progress"
+msgstr "Falanqee horumarkayga"
+
+msgid "Analysis content is retained for %s days when scheduled cleanup is enabled."
+msgstr "Nuxurka falanqaynta waxaa la hayaa %s maalmood marka nadiifinta jadwalka ah la daaro."
+
+msgid "Analysis content is retained until you delete it."
+msgstr "Nuxurka falanqaynta waa la hayaa ilaa aad tirtirto."
+
+msgid "Automatic"
+msgstr "Toos ah"
+
+msgid "Calendar day, week or month."
+msgstr "Maalinta, usbuuca ama bisha kalandarka."
+
+msgid "Completed analyses per learner and course context per quota period. Zero means unlimited."
+msgstr "Falanqaynaha la dhammeeyay ee arday kasta iyo macnaha koorsada muddada kootada. Eber waxay ka dhigan tahay xad la'aan."
+
+msgid "Daily usage for the current portal (UTC). Token totals may include conservative estimates for pending or unreported requests."
+msgstr "Isticmaalka maalinlaha ee portal-ka hadda (UTC). Wadarta token-yada waxay ku jiri karaan qiyaaso taxaddar leh oo loogu talagalay codsiyada sugaya ama aan la soo sheegin."
+
+msgid "Days to retain analysis content. Zero means keep until deleted."
+msgstr "Maalmaha lagu haynayo nuxurka falanqaynta. Eber waxay ka dhigan tahay hay ilaa la tirtirayo."
+
+msgid "Delete all my analyses"
+msgstr "Tirtir dhammaan falanqaynahayga"
+
+msgid "Enable learner self-service analysis"
+msgstr "Daar falanqaynta is-adeegga ardayga"
+
+msgid "Enable the course analyser before learner self-service analysis."
+msgstr "Daar falanqeeyaha koorsada ka hor falanqaynta is-adeegga ardayga."
+
+msgid "Estimated requests"
+msgstr "Codsiyada la qiyaasay"
+
+msgid "Generated with AI. It may contain mistakes. If something seems wrong, talk to your teacher."
+msgstr "Waxaa lagu soo saaray AI. Waxaa ku jiri kara khaladaad. Haddii wax qaldan u muuqdaan, la hadal macallinkaaga."
+
+msgid "High priority"
+msgstr "Mudnaan sare"
+
+msgid "I understand"
+msgstr "Waan fahmay"
+
+msgid "Learner analysis age threshold"
+msgstr "Xadka da'da falanqaynta ardayga"
+
+msgid "Learner analysis audience"
+msgstr "Dhagaystayaasha falanqaynta ardayga"
+
+msgid "Learner analysis cooldown minutes"
+msgstr "Daqiiqadaha qaboojinta falanqaynta ardayga"
+
+msgid "Learner analysis monthly token budget"
+msgstr "Miisaaniyadda token-ka bilaha ee falanqaynta ardayga"
+
+msgid "Learner analysis quota period"
+msgstr "Muddada kootada falanqaynta ardayga"
+
+msgid "Learner analysis retention days"
+msgstr "Maalmaha haynta falanqaynta ardayga"
+
+msgid "Learner analysis usage"
+msgstr "Isticmaalka falanqaynta ardayga"
+
+msgid "Learner-requested analyses"
+msgstr "Falanqaynaha ardaygu codsaday"
+
+msgid "Looking at your results…"
+msgstr "Waan eegayaa natiijooyinkaaga…"
+
+msgid "Low priority"
+msgstr "Mudnaan hoose"
+
+msgid "Maximum learner analyses"
+msgstr "Ugu badnaan falanqaynaha ardayga"
+
+msgid "Medium priority"
+msgstr "Mudnaan dhexe"
+
+msgid "Minimum elapsed minutes between completed analyses."
+msgstr "Ugu yaraan daqiiqadaha dhaaftay ee u dhexeeya falanqaynaha la dhammeeyay."
+
+msgid "My learning coach"
+msgstr "Tababarahayga waxbarasho"
+
+msgid "Optional per-portal token budget. Usage may be estimated. Zero means unlimited."
+msgstr "Miisaaniyad token oo ikhtiyaari ah oo portal kasta. Isticmaalka waa la qiyaasi karaa. Eber waxay ka dhigan tahay xad la'aan."
+
+msgid "Personal analyses are not enabled in this course."
+msgstr "Falanqaynaha shakhsi ahaaneed laguma daarayo koorsadan."
+
+msgid "Personal analyses are paused while you are taking a test."
+msgstr "Falanqaynaha shakhsi ahaaneed waa la hakiyay intaad imtixaan qaadanayso."
+
+msgid "Please accept the current privacy notice first."
+msgstr "Fadlan marka hore aqbal ogeysiiska sirta hadda jira."
+
+msgid "Prepare this course for learner analyses"
+msgstr "U diyaari koorsadan falanqaynaha ardayga"
+
+msgid "Privacy notice"
+msgstr "Ogeysiiska sirta"
+
+msgid "Quota period ends: %s"
+msgstr "Muddada kootada waxay dhammaanaysaa: %s"
+
+msgid "Request personal study advice based on a sample of your learning activity."
+msgstr "Codso talo waxbarasho oo shakhsi ah oo ku salaysan muunad ka mid ah dhaqdhaqaaqaaga waxbarasho."
+
+msgid "Share learner analyses with teachers"
+msgstr "La wadaag falanqaynaha ardayga macallimiinta"
+
+msgid "Study tips"
+msgstr "Talooyin waxbarasho"
+
+msgid "Summary"
+msgstr "Soo koobid"
+
+msgid "The AI service configured by your institution receives aggregate activity counts and learning path progress. It does not receive your name, email, files, answers or teacher instructions."
+msgstr "Adeegga AI ee ay dejisay machadkaagu wuxuu helaa tirinta dhaqdhaqaaqa isku-darka iyo horumarka waddada waxbarasho. Ma helo magacaaga, iimaylkaaga, faylalka, jawaabaha ama tilmaamaha macallinka."
+
+msgid "The analysis could not be completed. Please try again later."
+msgstr "Falanqaynta lama dhammayn karin. Fadlan isku day mar kale goor dambe."
+
+msgid "The analysis is not available right now. Please try again later or ask your teacher."
+msgstr "Falanqaynta hadda lama heli karo. Fadlan isku day mar kale goor dambe ama weydii macallinkaaga."
+
+msgid "This course is prepared for learner analyses."
+msgstr "Koorsadan waa loo diyaariyay falanqaynaha ardayga."
+
+msgid "Tokens"
+msgstr "Token-yo"
+
+msgid "Too many results. Select a shorter date range."
+msgstr "Natiijooyin aad u badan. Dooro xilli taariikh oo gaaban."
+
+msgid "Topics to reinforce"
+msgstr "Mawduucyada la xoojinayo"
+
+msgid "Try again from %s"
+msgstr "Isku day mar kale laga bilaabo %s"
+
+msgid "Unlimited analyses"
+msgstr "Falanqayn xad la'aan ah"
+
+msgid "Use a young learner prompt automatically, always or never."
+msgstr "Isticmaal prompt arday da'yar si toos ah, had iyo jeer ama marnaba."
+
+msgid "What you're doing well"
+msgstr "Waxa aad si fiican u samaynayso"
+
+msgid "You can delete your analyses from the history below. Deleting a result does not reset your quota."
+msgstr "Waxaad ka tirtiri kartaa falanqaynahaaga taariikhda hoose. Tirtiridda natiijo kootadaada ma dib u dejinayso."
+
+msgid "You have used all your analyses for this period."
+msgstr "Waxaad isticmaashay dhammaan falanqaynahaaga muddadan."
+
+msgid "You just received an analysis. Try the suggested next steps before requesting another."
+msgstr "Waxaad hadda heshay falanqayn. Isku day tallaabooyinka soo socda ee la soo jeediyay ka hor intaadan mid kale codsan."
+
+msgid "Young learner age threshold, between 1 and 18."
+msgstr "Xadka da'da ardayga da'da yar, inta u dhexeysa 1 iyo 18."
+
+msgid "Your analyses are not shared with teachers through course reporting."
+msgstr "Falanqayntaada laguma wadaago macallimiinta iyada oo loo marayo warbixinta koorsada."
+
+msgid "Your analysis is already being prepared…"
+msgstr "Falanqayntaada ayaa horey loogu diyaarinayaa…"
+
+msgid "Your next steps"
+msgstr "Tallaabooyinkaaga soo socda"
+
+msgid "Your teacher has not prepared this course for personal analyses yet."
+msgstr "Macallinkaagu weli uma diyaarin koorsadan falanqayn shakhsi ah."
+
+msgid "Your teachers may see analyses created after you accept this notice."
+msgstr "Macallimiintaadu waxay arki karaan falanqayn la sameeyay ka dib markaad aqbasho ogeysiiskan."
+
+msgid "%s analyses remaining out of %s"
+msgstr "%s falanqayn ayaa haray oo ka mid ah %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Deleting messages: %s of %s"
+msgstr "Tirtiridda fariimaha: %s ee %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s"
+msgstr "Fariimaha la tirtiray: %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s. Deletion not confirmed: %s. Refresh and try again."
+msgstr "Fariimaha la tirtiray: %s. Tirtiridda lama xaqiijin: %s. Cusboonaysii oo isku day mar kale."
 
 msgid "Too many registration attempts from your network. Please try again later."
 msgstr "Isku dayo diiwaangelin oo aad u badan ayaa ka yimid shabakaddaada. Fadlan isku day mar kale goor dambe."
@@ -44642,7 +46166,7 @@ msgid "Policy used in Report only mode. Use 'nonce-{nonce}' to test nonce-based 
 msgstr "Siyaasadda loo isticmaalo habka Report only. Isticmaal 'nonce-{nonce}' si aad u tijaabiso ilaalinta qoraalka ku salaysan nonce. Xadgudubyada waxaa lagu baari karaa qalabka horumarinta browser-ka ama loo diri karaa barta warbixinta la habeeyey. Ka tag madhan si aad uga tagto madax-xogtan."
 
 msgid "Report only"
-msgstr "Report only"
+msgstr "Warbixin oo keliya"
 
 msgid "Enforce"
 msgstr "Enforce"
@@ -44867,6 +46391,18 @@ msgstr "Calaamaddu diyaar bay u tahay in la kaydiyo"
 msgid "Select an image (upload or Badge Studio) to enable saving."
 msgstr "Dooro sawir (soo rar ama Badge Studio) si aad u awoodid kaydinta."
 
+msgid "Activities audit"
+msgstr "Xisaabinta dhaqdhaqaaqyada"
+
+msgid "Important activities"
+msgstr "Dhaqdhaqaaqyada muhiimka ah"
+
+msgid "Data type"
+msgstr "Nooca xogta"
+
+msgid "Reports catalog"
+msgstr "Kataloogga warbixinnada"
+
 #: assets/vue/views/admin/ActivitiesAudit.vue
 msgid "Resource"
 msgstr "Kheyraad"
@@ -44887,6 +46423,18 @@ msgstr "Qiimayaasha dhacdooyinka la ilaaliyay waa laga saaray. Raadinta ereyga m
 msgid "IP addresses are hidden; keyword search excludes event values."
 msgstr "Cinwaanada IP waa la qariyay; raadinta ereyga muhiimka ah waxay ka saartaa qiimayaasha dhacdooyinka."
 
+msgid "Login attempts"
+msgstr "Isku dayga galitaanka"
+
+msgid "Simple IDS"
+msgstr "IDS fudud"
+
+msgid "Detection type"
+msgstr "Nooca ogaashada"
+
+msgid "All event types"
+msgstr "Dhammaan noocyada dhacdooyinka"
+
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Latest 100 records"
 msgstr "100-kii diiwaan ee ugu dambeeyay"
@@ -44902,6 +46450,18 @@ msgstr "URL-yada codsiga, parameters-ka iyo payloads-ka waa laga saaray si loo i
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "IP addresses are hidden."
 msgstr "Cinwaanada IP waa la qariyay."
+
+msgid "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
+msgstr "IDS hadda waa la cabbiray. Ku dheji IDS_ENABLED=true faylka .env si aad u shaqeyso baaritaanka."
+
+msgid "Events by day (last 7 days)"
+msgstr "Dhacdooyinka maalmo (7tii maalma ee ugu dambeeyay)"
+
+msgid "Events by type (last 30 days)"
+msgstr "Dhacdooyinka nooca (30ka maalmood ee ugu dambeeyay)"
+
+msgid "Top attacking IPs (last 30 days)"
+msgstr "IP-yada ugu sareeya ee weerarka (30ka maalmood ee ugu dambeeyay)"
 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Attempts by day (last 7 days)"
@@ -44931,6 +46491,9 @@ msgstr "IP-yo kala duwan maalintii (30-kii maalmood ee u dambeeyay)"
 msgid "Failed attempts"
 msgstr "Isku dayo fashilmay"
 
+msgid "Failed"
+msgstr "Guul-darraystay"
+
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Unique IPs"
 msgstr "IP-yo kala duwan"
@@ -44945,8 +46508,14 @@ msgstr "Akoonkan ma la qarsoominayaa? Xogta shakhsi ahaaneed si aan la beddeli k
 msgid "Delete this account? The account will be marked as deleted, not permanently erased."
 msgstr "Akoonkan ma la tirtirayaa? Akoonka waxaa loo calaamadin doonaa mid la tirtiray, lama tirtirin si joogto ah."
 
+msgid "Remove legal agreement"
+msgstr "Ka saar heshiiska sharciga ah"
+
 msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
 msgstr "Ka saar heshiiska sharciga iyo codsiga ka noqoshadiisa? Codsiyada kale ee ka saarista akoonka waa la hayn doonaa."
+
+msgid "Request type"
+msgstr "Nooca codsiga"
 
 msgid "Requests for users shared with other portals are restricted to global administrators."
 msgstr "Codsiyada isticmaalayaasha la wadaago portals kale waxaa xaddidan maamulayaasha guud."
@@ -44957,8 +46526,26 @@ msgstr "Xaqa in la iloobo"
 msgid "The request could not be processed. It may have changed or the action may be restricted."
 msgstr "Codsiga lama fulin karin. Waxaa laga yaabaa inuu isbeddelay ama ficilku xaddidan yahay."
 
+msgid "User consent list"
+msgstr "Liiska oggolaanshaha isticmaalaha"
+
+msgid "%count% file(s) could not be read (permissions) and were skipped."
+msgstr "%count% fayl (faylasha) lama akhri karin (oggolaanshaha) waana la booday."
+
 msgid "A full scan can take several minutes."
 msgstr "Baaris buuxda waxay qaadan kartaa dhowr daqiiqo."
+
+msgid "A previous scan (started at %date%) was interrupted before it finished — the process is no longer running. You can safely start a new one."
+msgstr "Baadhitaan hore (wuxuu bilaabmay %date%) waa la joojiyay ka hor inta uusan dhammaan — hawsha hadda ma socoto. Si badbaado ah ayaad mid cusub bilaabi kartaa."
+
+msgid "A scan is currently running (started at %date%). A full scan can take several minutes; this page can be safely reloaded to check progress."
+msgstr "Baadhitaan hadda wuu socdaa (wuxuu bilaabmay %date%). Baadhitaan buuxa wuxuu qaadan karaa dhowr daqiiqo; boggan si badbaado leh ayaa dib loogu soo dejin karaa si loo hubiyo horumarka."
+
+msgid "Alert history"
+msgstr "Taariikhda digniinta"
+
+msgid "Alerting is currently paused for maintenance. It will automatically resume at %date%."
+msgstr "Digniin bixintu hadda waa la joojiyay dayactirka dartiis. Waxay si toos ah dib uga bilaaban doontaa %date%."
 
 msgid "Are you sure you want to reset the selected users passwords?"
 msgstr "Ma hubtaa inaad dib u dejiso furaha sirta ee isticmaalayaasha la doortay?"
@@ -44972,17 +46559,71 @@ msgstr "Hubi warbixinta hadda ka hor intaadan dib u isku dayin howshan."
 msgid "Commonly used password detected"
 msgstr "Furaha sirta ee caadi ahaan la isticmaalo ayaa la ogaaday"
 
+msgid "Currently processing"
+msgstr "Hadda la shaqeynayaa"
+
+msgid "E-mail settings need to be configured"
+msgstr "Hababka iimaylka waa la baahnaa in la sameeyo"
+
+msgid "Establish new baseline"
+msgstr "Aasaas heer cusub"
+
+msgid "Every scan that found something, kept even after the drift is resolved or a new baseline is established — unlike the report above, a clean scan or a rebaseline never clears this."
+msgstr "Baadhitaan kasta oo wax helay, waa la hayaa xitaa ka dib markii isbeddelka la xaliyo ama heer cusub la aasaaso — si ka duwan warbixinta sare, baadhitaan nadiif ah ama dib u aasaasid weligood ma nadiifin doonto tan."
+
+msgid "File integrity"
+msgstr "Daacadnimada faylka"
+
+msgid "Files scanned"
+msgstr "Faylasha la baadhay"
+
 msgid "Forced password reset"
 msgstr "Dib u dejinta furaha sirta ee qasabka ah"
+
+msgid "Git remote changed"
+msgstr "Fogeynta Git waa la beddelay"
 
 msgid "Invalid user IDs."
 msgstr "Aqoonsiyada isticmaalaha ee aan sax ahayn."
 
+msgid "Last scan"
+msgstr "Baadhitaankii ugu dambeeyay"
+
 msgid "Leave this field empty to scan all active users."
 msgstr "Ka tag goobtan madhan si aad u baarto dhammaan isticmaalayaasha firfircoon."
 
+msgid "No alert has been recorded yet."
+msgstr "Wax digniin ah weli lama diiwaangelin."
+
+msgid "No baseline existed yet: this scan established one. Changes will be reported starting from the next scan."
+msgstr "Heer weli ma jirin: baadhitaankan ayaa mid cusub aasaasay. Isbeddelada waxaa laga soo sheegi doonaa laga bilaabo baadhitaanka xiga."
+
 msgid "No baseline exists yet. The first scan will establish one."
 msgstr "Weli ma jiro aasaas. Baarista ugu horreysa ayaa mid samayn doonta."
+
+msgid "No changes detected since the baseline."
+msgstr "Wax isbeddel ah lama helin tan iyo heerka."
+
+msgid "No scan has run yet. Run one from here, or from the command line with app:file-integrity:scan."
+msgstr "Wax baadhitaan ah weli lama samayn. Mid ka socodsiiso halkan, ama khadka amarka adigoo isticmaalaya app:file-integrity:scan."
+
+msgid "Password strength checker"
+msgstr "Baaraha xoogga erayga sirta ah"
+
+msgid "Password to confirm pausing alerts"
+msgstr "Furaha sirta ah si loo xaqiijiyo joojinta digniinta"
+
+msgid "Password to confirm the new baseline"
+msgstr "Furaha sirta ah si loo xaqiijiyo heerka cusub"
+
+msgid "Pause alerting for 1 hour (for maintenance)"
+msgstr "Jooji digniinta 1 saac (dayactirka dartiis)"
+
+msgid "Pause for 1 hour"
+msgstr "Jooji 1 saac"
+
+msgid "Permissions changed"
+msgstr "Oggolaanshaha la beddelay"
 
 msgid "Request password change"
 msgstr "Codso beddelka furaha sirta"
@@ -44990,20 +46631,44 @@ msgstr "Codso beddelka furaha sirta"
 msgid "Run a new scan"
 msgstr "Samee baaris cusub"
 
+msgid "Run a scan now"
+msgstr "Hadda baadhitaan samee"
+
 msgid "Run password strength scan"
 msgstr "Samee baaris xoogga furaha sirta"
 
 msgid "Scanning passwords..."
 msgstr "Furaha sirta ayaa la baarayaa..."
 
+msgid "Schedule the scan from a system crontab, for example"
+msgstr "Jadwal baadhitaanka ka soo qaad crontab nidaamka, tusaale ahaan"
+
 msgid "Some users were skipped or the operation failed."
 msgstr "Isticmaaleyaasha qaar waa la dhaafay ama howshu way fashilantay."
+
+msgid "Stop"
+msgstr "Joogsi"
+
+msgid "The Git remote configuration (.git/config) has changed. Verify this was expected."
+msgstr "Qaabeynta fog ee Git (.git/config) waa la beddelay. Xaqiiji in tani ay ahayd mid la filayay."
+
+msgid "The scan stopped early because a subdirectory could not be read (check file permissions). Results below may be partial."
+msgstr "Baadhitaanku wuxuu joogsaday goor hore sababtoo ah ma jirin in la akhriyo hoosaad (hubi oggolaanshaha faylka). Natiijooyinka hoos waxaa laga yaabaa inay qayb ahaan yihiin."
+
+msgid "This entry was truncated at capture time; see the CEF log for the complete list."
+msgstr "Qoraalkan waa la gooyay waqtigii la qabtay; eeg diiwaanka CEF si aad u hesho liiska dhammaystiran."
+
+msgid "This report compares the installed files (everything except var/ and .git/, though .git/config is still watched to catch a hijacked remote) against a trusted baseline, to detect unexpected additions, modifications or deletions."
+msgstr "Warbixintan waxay isbarbardhigaysaa faylasha la rakibay (wax kasta oo aan ahayn var/ iyo .git/, in kasta oo .git/config weli la ilaalinayo si loo qabto fogaan la qafaashay) oo ka dhanka ah heer aamin ah, si loo ogaado waxyaabo lama filaan ah oo lagu daray, wax laga beddelay ama la tirtiray."
 
 msgid "This report lists active users whose current password matches a list of commonly used passwords. The password itself is never displayed."
 msgstr "Warbixintani waxay liis gareysaa isticmaaleyaasha firfircoon ee furaha sirtooda hadda ah uu u dhigma liiska furayaasha sirta ah ee caadiga ah. Furaha sirta laftiisa weligiis lama soo bandhigo."
 
 msgid "This scan can take time because every active user password has to be checked against a list of commonly used passwords. Passwords are never displayed."
 msgstr "Baaritaankan wuxuu qaadan karaa waqti maxaa yeelay furaha sirta ah ee isticmaale kasta oo firfircoon waa in laga hubiyaa liiska furayaasha sirta ah ee caadiga ah. Furayaasha sirta ah weligiis lama soo bandhigo."
+
+msgid "This will trust every current file as correct, including any unreviewed change. Continue?"
+msgstr "Tani waxay aamini doontaa fayl kasta oo hadda jira inuu sax yahay, oo ay ku jiraan isbeddel kasta oo aan dib loo eegin. Sii wad?"
 
 msgid "User IDs to scan"
 msgstr "Aqoonsiyada isticmaaleyaasha ee la baarayo"
@@ -45017,8 +46682,17 @@ msgstr "Isticmaaleyaasha leh furayaasha sirta ah ee caadiga ah ee la helay illaa
 msgid "Verified users"
 msgstr "Isticmaaleyaasha la xaqiijiyay"
 
+msgid "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator."
+msgstr "Waxaad dib u eegi kartaa warbixinta ugu dambeysa hoos. Socodsiinta baadhitaan, joojinta digniinta, ama aasaasidda heer cusub waxay u baahan tahay maamule guud."
+
+msgid "files"
+msgstr "faylasha"
+
 msgid "Acronym"
 msgstr "Gaagaaban"
+
+msgid "The sum of all values must be 100"
+msgstr "Wadarta dhammaan qiimayaashu waa inay noqotaa 100"
 
 msgid "This grading model is in use."
 msgstr "Qaabkan qiimeynta waa la isticmaalayaa."
@@ -45071,6 +46745,9 @@ msgstr "Halbeegyada codsiga waa kuwo aan sax ahayn."
 msgid "Multilingual HTML documents are not supported by AI editing."
 msgstr "Dukumeentiyada HTML ee luuqadaha badan ma taageeraan tafatirka AI."
 
+msgid "Next"
+msgstr "Xiga"
+
 msgid "No actionable recommendations or document changes found."
 msgstr "Lama helin talooyin la fulin karo ama isbeddello dukumeenti."
 
@@ -45091,6 +46768,9 @@ msgstr "Dib u eegis sugaysa"
 
 msgid "Preview available"
 msgstr "Horudhac waa la heli karaa"
+
+msgid "Previous"
+msgstr "Hore"
 
 msgid "Restore original version"
 msgstr "Soo celi nooca asalka ah"
@@ -45115,6 +46795,12 @@ msgstr "Dooro ugu yaraan hal talo."
 
 msgid "Selected recommendations"
 msgstr "Talooyinka la doortay"
+
+msgid "Session"
+msgstr "Kalfadhi"
+
+msgid "Status"
+msgstr "Xaalad"
 
 msgid "The AI analysis could not be completed."
 msgstr "Falanqaynta AI lama dhammayn karin."
@@ -45173,6 +46859,9 @@ msgstr "Dukumeentiga asalka ah"
 msgid "Proposed document"
 msgstr "Dukumeentiga la soo jeediyay"
 
+msgid "Open document"
+msgstr "Furo dukumentiga"
+
 msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
 msgstr "Falanqaynta waxay gaartay xadka la habeeyay ee %limit% dukumeenti madax-bannaan. Dukumeentiyada kale lagama yaabo in lagu darin."
 
@@ -45188,8 +46877,53 @@ msgstr "Habka: TXT (habaynta qoraalka)"
 msgid "Write your question for the AI..."
 msgstr "Qor su'aashaada AI-ga..."
 
+msgid "Navigation"
+msgstr "Dabaysha"
+
+msgid "Documents"
+msgstr "Dukumintiyada"
+
+msgid "AI analyzer"
+msgstr "Falanqeeyaha AI"
+
+msgid "Course homepage"
+msgstr "Bogga koorska"
+
+msgid "In progress"
+msgstr "Socda"
+
+msgid "Added"
+msgstr "Lagu daray"
+
+msgid "Removed"
+msgstr "Laga saaray"
+
 msgid "Mode: unsupported"
 msgstr "Habka: lama taageero"
+
+msgid "AI provider"
+msgstr "Bixiyaha AI"
+
+msgid "Prompt"
+msgstr "Tilmaam"
+
+msgid "Answer"
+msgstr "Jawaab"
+
+msgid "Student linking requests"
+msgstr "Codsiinta isku xidhka ardayda"
+
+msgid "Linked to student"
+msgstr "Ku xidhan tahay ardayga"
+
+msgid "Student linking request accepted"
+msgstr "Codsiinta isku xidhka ardayda waa la aqbalay"
+
+msgid "Student linking request rejected"
+msgstr "Xiriirka ardayga waa la saaray"
+
+msgid "Student link removed"
+msgstr "Qaabka kalfadka kalfadka"
 
 msgid "This student linking request is no longer available."
 msgstr "Codsigan isku xirka ardayga hadda ma heli karo."
@@ -45197,26 +46931,167 @@ msgstr "Codsigan isku xirka ardayga hadda ma heli karo."
 msgid "This student is already linked to the Human Resources Manager."
 msgstr "Ardaygan horey ayaa loogu xiray Maareeyaha Shaqaalaha."
 
+msgid "Request linking to student"
+msgstr "Ku codso xidhid ardayga"
+
+msgid "Request linking with student"
+msgstr "Dir ogeysiisyada sugaya si gacanta ah"
+
+msgid "Link me to student"
+msgstr "Fadlan dooro ardayga aad rabto inaad codsato xiriir la leh, si ay maamulayaashu u eegi karaan oo u oggolaadaan codsigaaga. Fadlan ogow in nidaamyada maamul ee saxda ah la raaco marka hore si loo hubiyo in maamulku si sharci ah u aqbalo codsigaaga."
+
+msgid "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request."
+msgstr "Ku codsato xiriir la arday"
+
+msgid "Linking request added"
+msgstr "Cod xidhid lagu daray"
+
 msgid "No new linking requests were needed."
 msgstr "Ma jirin codsiyo isku xirid oo cusub oo loo baahnaa."
 
 msgid "Select no more than 100 students at a time."
 msgstr "Ha dooran wax ka badan 100 arday markiiba."
 
+msgid "Report role matrix"
+msgstr "Warbixinta shaxanka doorka"
+
+msgid "Report permission categories"
+msgstr "Warbixinta qaybaha oggolaanshaha"
+
+msgid "Permission"
+msgstr "Oggolaanshaha"
+
+msgid "Canonical URL"
+msgstr "URL-kanonikalka"
+
+msgid "Legacy URL"
+msgstr "URL-legacy"
+
+msgid "Permission category"
+msgstr "Qaybta oggolaanshaha"
+
+msgid "Teachers time report"
+msgstr "War-bixinta waqtiga macallimiinta"
+
+msgid "Excel export"
+msgstr "Dhoof Excel"
+
 msgid "Invalid date range."
 msgstr "Kala duwanaanshaha taariikhda waa khaldan."
+
+msgid "Time spent between %s and %s"
+msgstr "Waqtigii la qaatay inta u dhaxaysa %s iyo %s"
+
+msgid "Time report including all courses and sessions, by teacher"
+msgstr "War-bixinta waqtiga oo ay ku jiraan dhammaan koorsaska iyo fadhiyada, macallin ahaan"
+
+msgid "Time report for course %s"
+msgstr "War-bixinta waqtiga ee koorsada %s"
+
+msgid "Time report for session %s"
+msgstr "War-bixinta waqtiga ee kalfadhiga %s"
+
+msgid "Time report for teacher %s"
+msgstr "War-bixinta waqtiga macallin %s"
+
+msgid "Tutor"
+msgstr "Macallin"
+
+msgid "Total time"
+msgstr "Waqti guud"
+
+msgid "Code"
+msgstr "Kood"
+
+msgid "Tutor name"
+msgstr "Magaca macallinka"
+
+msgid "Time spent in portal"
+msgstr "Waqtiga lagu qaatay portal"
+
+msgid "First login in platform"
+msgstr "Galitaankii ugu horreeyay ee goobta"
+
+msgid "Latest login in platform"
+msgstr "Galitaankii ugu dambeeyay ee goobta"
 
 msgid "Number of students"
 msgstr "Tirada ardayda"
 
+msgid "Number of works"
+msgstr "Tirada shaqooyinka"
+
+msgid "Last work"
+msgstr "Shaqadii ugu dambeysay"
+
+msgid "h"
+msgstr "sa"
+
+msgid "Access denied"
+msgstr "Gelitaanka la diiday"
+
+msgid "Add"
+msgstr "Ku dar"
+
+msgid "An error occurred. Please try again."
+msgstr "Khaldar ayaa dhacay. Fadlan isku day mar kale."
+
+msgid "Back"
+msgstr "Dib u soo noqdo"
+
+msgid "Cancel"
+msgstr "Baajin"
+
+msgid "Category exists"
+msgstr "Qaybta way jirtaa"
+
 msgid "Check the gradebook and its dependencies."
 msgstr "Hubi buugga darajooyinka iyo ku tiirsanaantiisa."
+
+msgid "Course"
+msgstr "Koorsada"
+
+msgid "Course list"
+msgstr "Magaca hore iyo Magaca dambe"
+
+msgid "Depends on assessments"
+msgstr "Waxay ku xidhan tahay qiimeynta"
+
+msgid "Detail"
+msgstr "Faahfaah"
+
+msgid "Edit"
+msgstr "Tafatir"
+
+msgid "Gradebooks"
+msgstr "Buugaadka darajada"
+
+msgid "Loading"
+msgstr "Raraya"
 
 msgid "Mandatory courses"
 msgstr "Koorsooyinka qasabka ah"
 
+msgid "Minimum number of assessments to validate"
+msgstr "Tirada ugu yar ee qiimeynta si loo xaqiijiyo"
+
+msgid "Name"
+msgstr "Magac"
+
 msgid "Name or course code"
 msgstr "Magaca ama koodhka koorsada"
+
+msgid "No"
+msgstr "Maya"
+
+msgid "No results found"
+msgstr "Natiijooyin la helin"
+
+msgid "Not found"
+msgstr "Ma helin"
+
+msgid "Number of assessments to validate in dependencies"
+msgstr "Tirada qiimeynta si loo xaqiijiyo ee ku xidhan"
 
 msgid "Other courses"
 msgstr "Koorsooyinka kale"
@@ -45224,8 +47099,44 @@ msgstr "Koorsooyinka kale"
 msgid "Other courses passed"
 msgstr "Koorsooyinka kale ee la dhaafay"
 
+msgid "Passed"
+msgstr " Gudhay"
+
+msgid "Reset"
+msgstr " Dib u deji"
+
+msgid "Save"
+msgstr "Keyd"
+
+msgid "Search"
+msgstr "Raadi"
+
 msgid "The required number exceeds the selected dependencies."
 msgstr "Tirada loo baahan yahay way ka badan tahay ku tiirsanaanta la doortay."
+
+msgid "This gradebook has no dependency"
+msgstr "Buuggan buundooyinka ma hayo wax ku xidhan"
+
+msgid "Update successful"
+msgstr "Cusboonaysii guul leh"
+
+msgid "Users"
+msgstr "Isticmaale"
+
+msgid "Weight"
+msgstr "Miisaan"
+
+msgid "Yes"
+msgstr "Haa"
+
+msgid "Special exports"
+msgstr "Dhoofinta gaarka ah"
+
+msgid "Special create full backup"
+msgstr "Samee kayd buuxa gaar ah"
+
+msgid "Special let me select items"
+msgstr "Ii oggolow inaan doorto walxaha"
 
 msgid "This is a very heavy operation. Run it outside normal usage hours."
 msgstr "Tani waa hawl aad u culus. Ku samee saacadaha ka baxsan isticmaalka caadiga ah."
@@ -45238,6 +47149,9 @@ msgstr "Doorashada kalfadhiga waxay sidoo kale ku daraa dukumeentiyada koorsada 
 
 msgid "No documents to export."
 msgstr "Ma jiraan dukumeenti la dhoofiyo."
+
+msgid "Create a backup"
+msgstr "Samee kayd"
 
 msgid "Partial score: some answers have not been reviewed yet."
 msgstr "Dhibcaha qayb ahaan: qaar ka mid ah jawaabaha weli lama eegin."
@@ -45317,6 +47231,12 @@ msgstr "Layligan ma laha su'aal gacanta lagu qiimeeyo."
 msgid "This exercise is locked by gradebook."
 msgstr "Layligan waxaa xiran buugga dhibcaha."
 
+msgid "Assign users to URLs from CSV"
+msgstr "Ku meel mari isticmaale URL-yada CSV"
+
+msgid "Remove users from URLs with a CSV file"
+msgstr "Isticmaale ka saar URL-yada fayl CSV ah"
+
 msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
 msgstr "Soo rar fayl CSV ah oo leh laba tiir: username iyo url. Url kasta waa inuu ku bilaabmaa https:// oo ku dhamaadaa /. Hawlaha jira lama saari doono."
 
@@ -45358,3 +47278,91 @@ msgstr "Safka %s: isticmaalaha '%s' waa laga saaray '%s'."
 
 msgid "Line %s: user '%s' successfully assigned to '%s'."
 msgstr "Safka %s: isticmaalaha '%s' si guul leh ayaa loogu qoondeeyay '%s'."
+
+msgid "Slack"
+msgstr "Slack"
+
+msgid "Slack channel"
+msgstr "Kanaalka Slack"
+
+msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
+msgstr "Aqoonsiga kanaalka (tusaale C0123456789) ee ogeysiisyada koorsadan. Ka tag madhan si loo isticmaalo kanaalka platform-ka. Marka hore ku casuum app-ka Slack kanaalka."
+
+msgid "this password  is too simple. Use a pass like this"
+msgstr "eraygan sirta ah waa fudud. Isticmaal eray sida kan"
+
+msgid "This version will be restored. The current content stays in the history."
+msgstr "Noocan waa la soo celin doonaa. Waxa hadda jira wuxuu ku sii jiri doonaa taariikhda."
+
+msgid "The content has changed. Reload the page and try again."
+msgstr "Waxyaabaha ayaa isbeddelay. Dib u soo rar bogga oo isku day mar kale."
+
+msgid "Only HTML documents keep versions, from their first change on."
+msgstr "Kaliya dukumeentiyada HTML ayaa haysta noocyo, laga bilaabo isbeddelkooda ugu horreeya."
+
+msgid "Initial content"
+msgstr "Waxyaabaha bilowga ah"
+
+msgid "Resources with changes to their title or content. Only the text is kept: dates, settings and the work of the learners are not included."
+msgstr "Kheyraadka leh isbeddel ku yimid cinwaankooda ama waxyaabahooda. Kaliya qoraalka ayaa la hayaa: taariikhaha, goobaha iyo shaqada ardayda laguma darin."
+
+msgid "Assign courses to URLs from CSV"
+msgstr "U qoondee koorsooyinka URL-yada laga bilaabo CSV"
+
+msgid "Remove courses from URLs with a CSV file"
+msgstr "Ka saar koorsooyinka URL-yada fayl CSV ah"
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
+msgstr "Soo rar fayl CSV ah oo leh laba tiir: code iyo url. Url kasta waa inuu ku bilaabmaa https:// oo ku dhamaadaa /. Qoondeynta jirta lama saari doono."
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Only existing assignments will be removed."
+msgstr "Soo rar fayl CSV ah oo leh laba tiir: code iyo url. Url kasta waa inuu ku bilaabmaa https:// oo ku dhamaadaa /. Kaliya qoondeynta jirta ayaa la saari doonaa."
+
+msgid "Are you sure you want to remove courses from URLs in batch?"
+msgstr "Ma hubtaa inaad rabto inaad koorsooyinka ka saarto URL-yada si wadajir ah?"
+
+msgid "Back to course assignment page"
+msgstr "Ku noqo bogga qoondeynta koorsada"
+
+msgid "Remove courses"
+msgstr "Ka saar koorsooyinka"
+
+msgid "Line %s: missing course code or URL."
+msgstr "Safka %s: koodhka koorsada ama URL ayaa maqan."
+
+msgid "Line %s: course '%s' not found."
+msgstr "Safka %s: koorsada '%s' lama helin."
+
+msgid "Line %s: course '%s' is already assigned to '%s'."
+msgstr "Safka %s: koorsada '%s' horey ayaa loogu qoondeeyay '%s'."
+
+msgid "Line %s: course '%s' successfully assigned to '%s'."
+msgstr "Safka %s: koorsada '%s' si guul leh ayaa loogu qoondeeyay '%s'."
+
+msgid "Line %s: course '%s' removed from '%s'."
+msgstr "Safka %s: koorsada '%s' waxaa laga saaray '%s'."
+
+msgid "Line %s: no relation found between course and URL."
+msgstr "Safka %s: xiriir lama helin u dhexeeya koorsada iyo URL-ka."
+
+msgid "Number of terms"
+msgstr "Tirada ereyada"
+
+msgid "Result (edit before import)"
+msgstr "Natiijada (wax ka beddel ka hor soo dejinta)"
+
+msgid "Detected terms: %s"
+msgstr "Ereyada la ogaaday: %s"
+
+msgid "Restore default prompt"
+msgstr "Soo celi amarka asalka ah"
+
+msgid "Errors"
+msgstr "Khaladaadka"
+
+msgid "Terms"
+msgstr "Ereyada"
+
+msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
+msgstr "Soo saar soo jeedinno qaamuus AI ah, dib u eeg/wax ka beddel natiijada, ka dibna ku soo deji qaamuuska koorsada."
+

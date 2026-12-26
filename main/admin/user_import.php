@@ -306,6 +306,11 @@ function save_data(array $users, bool $sendMail = false, ?string $targetFolder =
                     ),
                     'info'
                 );
+                // Skip accounts the current user is not allowed to edit (e.g. a global admin).
+                if (!api_global_admin_can_edit_admin($user_id, null, true)) {
+                    continue;
+                }
+
                 $userInfo = api_get_user_info($user_id);
                 $firstName = $user['FirstName'] ?? $userInfo['firstname'];
                 $lastName = $user['LastName'] ?? $userInfo['lastname'];
@@ -349,6 +354,15 @@ function save_data(array $users, bool $sendMail = false, ?string $targetFolder =
                 $creatorId = $userInfo['creator_id'];
                 $hrDeptId = $userInfo['hr_dept_id'];
                 $language = $user['Language'] ?? $userInfo['language'];
+
+                if ((0 !== $changePassMethod || $email != $userInfo['email'] || $status != $userInfo['status'])
+                    && !api_can_manage_credentials($user_id)
+                ) {
+                    Display::addFlash(
+                        Display::return_message(get_lang('NotAllowed').': '.$userInfo['complete_name_with_username'], 'warning')
+                    );
+                    continue;
+                }
 
                 UserManager::update_user(
                     $user_id,

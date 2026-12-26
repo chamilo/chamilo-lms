@@ -432,10 +432,27 @@ if (empty($expiration_date)) {
 }
 $form->setDefaults($user_data);
 
+$canManageCredentials = api_can_manage_credentials($user_id);
+if (!$canManageCredentials) {
+    foreach (['reset_password', 'password', 'openid'] as $elementName) {
+        while ($form->elementExists($elementName)) {
+            $form->removeElement($elementName);
+        }
+    }
+    $form->freeze(['email', 'status']);
+}
+
 $error_drh = false;
 // Validate form
 if ($form->validate()) {
     $user = $form->getSubmitValues(1);
+    if (!$canManageCredentials) {
+        $user['reset_password'] = 0;
+        $user['password'] = '';
+        $user['email'] = $user_data['email'];
+        $user['status'] = $user_data['status'];
+        unset($user['auth_source'], $user['openid']);
+    }
     $reset_password = (int) $user['reset_password'];
     if ($reset_password == 2 && empty($user['password'])) {
         Display::addFlash(Display::return_message(get_lang('PasswordIsTooShort')));

@@ -8,6 +8,7 @@ namespace Chamilo\Tests\CoreBundle\Doctrine\Dbal;
 
 use Chamilo\CoreBundle\Doctrine\Dbal\OracleMiddleware;
 use Chamilo\CoreBundle\Doctrine\Dbal\OracleResult;
+use Doctrine\DBAL\Cache\ArrayResult;
 use Doctrine\DBAL\Driver\AbstractOracleDriver;
 use Doctrine\DBAL\Driver\Connection;
 use Doctrine\DBAL\Driver\Exception as DriverException;
@@ -44,8 +45,8 @@ final class OracleConnectionTest extends TestCase
 
         $connection->exec('INSERT INTO c_document (iid, title) VALUES (1, \'x\')');
 
-        self::assertSame('7', $connection->lastInsertId());
-        self::assertSame('C_DOCUMENT_SEQ', $fake->asked);
+        self::assertSame(7, $connection->lastInsertId());
+        self::assertSame('SELECT C_DOCUMENT_SEQ.CURRVAL FROM DUAL', $fake->asked);
     }
 
     public function testAPreparedInsertIsRememberedToo(): void
@@ -55,7 +56,7 @@ final class OracleConnectionTest extends TestCase
         $connection->prepare('insert into user (username) values (?)');
 
         $connection->lastInsertId();
-        self::assertSame('USER_SEQ', $fake->asked, 'The table that is reserved on Oracle is rewritten, its sequence is not.');
+        self::assertSame('SELECT USER_SEQ.CURRVAL FROM DUAL', $fake->asked, 'The table that is reserved on Oracle is rewritten, its sequence is not.');
     }
 
     public function testQuotingAlwaysQuotesAndOnlyDoublesTheQuote(): void
@@ -76,7 +77,7 @@ final class OracleConnectionTest extends TestCase
 
         $connection->lastInsertId('C_FORUM_SEQ');
 
-        self::assertSame('C_FORUM_SEQ', $fake->asked, 'The ORM names its own sequence.');
+        self::assertSame('SELECT C_FORUM_SEQ.CURRVAL FROM DUAL', $fake->asked, 'The ORM names its own sequence.');
     }
 
     public function testNothingWasInsertedSoTheDriverIsAskedAsItWas(): void
@@ -283,7 +284,24 @@ final class OracleConnectionTest extends TestCase
 
                     public function query(string $sql): Result
                     {
-                        throw new Exception('not executed here');
+                        if (!str_contains($sql, '.CURRVAL')) {
+                            // The lookup of the columns of the schema when the connection opens.
+                            throw new Exception('not executed here');
+                        }
+                        $this->fake->asked = $sql;
+                        if ($this->fake->crash) {
+                            throw new Exception('connection lost');
+                        }
+                        if ($this->fake->fail) {
+                            throw new class('ORA-02289: sequence does not exist') extends Exception implements DriverException {
+                                public function getSQLState()
+                                {
+                                    return null;
+                                }
+                            };
+                        }
+
+                        return new ArrayResult([['CURRVAL' => '7']]);
                     }
 
                     public function quote($value, $type = 2)
@@ -299,19 +317,8 @@ final class OracleConnectionTest extends TestCase
                     public function lastInsertId($name = null)
                     {
                         $this->fake->asked = $name;
-                        if ($this->fake->crash) {
-                            throw new Exception('connection lost');
-                        }
-                        if ($this->fake->fail) {
-                            throw new class('ORA-02289: sequence does not exist') extends Exception implements DriverException {
-                                public function getSQLState()
-                                {
-                                    return null;
-                                }
-                            };
-                        }
 
-                        return '7';
+                        return false;
                     }
 
                     public function beginTransaction()

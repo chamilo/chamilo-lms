@@ -817,6 +817,14 @@ class Session implements ResourceWithAccessUrlInterface, Stringable
         return $this->users->matching($criteria)->count() > 0;
     }
 
+    /**
+     * Whether the user is an HR manager who follows this session.
+     */
+    public function hasUserAsHrManager(User $user): bool
+    {
+        return $user->isHRM() && $this->hasUserInSession($user, self::HRM);
+    }
+
     public function addGeneralCoach(User $coach): self
     {
         return $this->addUserInSession(self::GENERAL_COACH, $coach);

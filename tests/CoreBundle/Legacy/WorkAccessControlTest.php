@@ -256,6 +256,27 @@ final class WorkAccessControlTest extends KernelTestCase
     }
 
     /**
+     * The same goes for a HR manager who follows only the session.
+     */
+    public function testTheAssignmentOfAPrivateGroupIsOpenToTheHrManagerOfTheSessionOnly(): void
+    {
+        [$course, $workId] = $this->createPrivateGroupWork('wa_session_drh_course');
+        $courseId = (int) $course->getId();
+        $follower = $this->createUser('wa_session_drh', '', '', 'ROLE_HR');
+        $stranger = $this->createUser('wa_other_session_drh', '', '', 'ROLE_HR');
+        $courseSession = $this->createSession('wa_drh_session')->addCourse($course)->addUserInSession(CourseSession::DRH, $follower);
+        self::getContainer()->get(SessionRepository::class)->update($courseSession);
+        $sessionId = (int) $courseSession->getId();
+
+        $this->logInAs($follower);
+        $this->assertTrue(workGroupIsOpenToUser($workId, $courseId, $sessionId, (int) $follower->getId()));
+        $this->assertFalse(workGroupIsOpenToUser($workId, $courseId, 0, (int) $follower->getId()));
+
+        $this->logInAs($stranger);
+        $this->assertFalse(workGroupIsOpenToUser($workId, $courseId, $sessionId, (int) $stranger->getId()));
+    }
+
+    /**
      * Whoever left the group keeps reading their own submission, but not the assignment.
      */
     public function testAFormerMemberKeepsOnlyTheirOwnSubmission(): void

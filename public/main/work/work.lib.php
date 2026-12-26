@@ -5822,13 +5822,16 @@ function getWorkCreatedByUser($userId, $courseId, $sessionId)
  * Tells whether the user may use an assignment as far as its group is concerned: one of its links in the course
  * has no group, or has a group whose assignment tool is open to the user. The gid of the request does not count.
  * An assignment shared by groups has no group in its links: it is open to the users of the groups it applies to.
- * The coaches of the session and the HR managers of the course read the assignments of every group.
+ * The coaches of the session and the HR managers of the course or session read the assignments of every group.
  */
 function workGroupIsOpenToUser(int $workId, int $courseId, int $sessionId, int $userId): bool
 {
     $work = Container::getAssignmentRepository()->find($workId);
     $links = $work?->getResourceNode()?->getResourceLinks() ?? [];
-    $readsAllGroups = ($sessionId > 0 && api_is_coach($sessionId, $courseId, false, $userId))
+    $readsAllGroups = ($sessionId > 0 && (
+        api_is_coach($sessionId, $courseId, false, $userId)
+        || (api_is_drh() && SessionManager::isUserSubscribedAsHRM($sessionId, $userId))
+    ))
         || CourseManager::isUserSubscribedInCourseAsDrh($userId, api_get_course_info_by_id($courseId));
     foreach ($links as $link) {
         $linkSessionId = (int) $link->getSession()?->getId();

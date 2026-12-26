@@ -774,6 +774,11 @@ class ResourceNodeVoter extends Voter
             return true;
         }
 
+        // A hidden course is not visible to anyone except admins, who are granted earlier.
+        if ($linkCourse->isHidden()) {
+            return $user instanceof User && $this->resourceAccessResolver->mayReadPublishedLink($link, $user);
+        }
+
         if ($linkCourse->isPublic()) {
             return true;
         }

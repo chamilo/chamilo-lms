@@ -224,7 +224,7 @@ trait PortfolioAccessHelperTrait
         }
 
         if (!$course instanceof Course) {
-            return Portfolio::VISIBILITY_VISIBLE === $item->getVisibility();
+            return Portfolio::VISIBILITY_VISIBLE === $item->getVisibility() && !$this->isCoursePortfolioItem($item);
         }
 
         return match ($item->getVisibility()) {
@@ -239,6 +239,16 @@ trait PortfolioAccessHelperTrait
             ),
             default => false,
         };
+    }
+
+    /**
+     * "Visible" means visible to the members of the course, so others must open the item inside its course.
+     */
+    private function isCoursePortfolioItem(Portfolio $item): bool
+    {
+        return $item->getResourceNode()->getResourceLinks()->exists(
+            static fn (int|string $key, ResourceLink $link): bool => $link->getCourse() instanceof Course
+        );
     }
 
     private function canViewPortfolioComment(

@@ -847,7 +847,8 @@ class Statistics
 
         $result = [];
         foreach ($qb->getQuery()->getArrayResult() as $row) {
-            $result[$tool_names[$row['access_tool']]] = (int) $row['number_of_logins'];
+            // The database groups 'quiz' and 'Quiz' together and may hand over either spelling.
+            $result[$tool_names[strtolower((string) $row['access_tool'])]] = (int) $row['number_of_logins'];
         }
 
         return $result;
@@ -2623,12 +2624,16 @@ class Statistics
                 return [];
             }
 
-            $qb
-                ->andWhere("LOWER(TRIM(COALESCE(u.firstname, ''))) = :first_name")
-                ->andWhere("LOWER(TRIM(COALESCE(u.lastname, ''))) = :last_name")
-                ->setParameter('first_name', $fn)
-                ->setParameter('last_name', $ln)
-            ;
+            // An empty name is compared with the literal '' (a bound '' is NULL on Oracle, and NULL equals nothing).
+            foreach (['firstname' => $fn, 'lastname' => $ln] as $field => $value) {
+                $expression = "LOWER(TRIM(COALESCE(u.$field, '')))";
+                if ('' === $value) {
+                    $qb->andWhere($expression." = ''");
+
+                    continue;
+                }
+                $qb->andWhere($expression.' = :'.$field)->setParameter($field, $value);
+            }
         } elseif ('email' === $dupMode) {
             $em = mb_strtolower(trim((string) ($target['email'] ?? '')), 'UTF-8');
             if ('' === $em) {

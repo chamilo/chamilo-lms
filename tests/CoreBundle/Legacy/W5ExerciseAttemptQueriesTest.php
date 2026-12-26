@@ -308,7 +308,7 @@ final class W5ExerciseAttemptQueriesTest extends AbstractApiTest
         $this->assertSame(5.0, (float) $row['exresult']);
         $this->assertSame(10.0, (float) $row['exweight']);
         $this->assertSame('completed', $row['exstatus']);
-        $this->assertNull($row['lp_name']);
+        $this->assertSame($this->mappedNull(), $row['lp_name']);
         $this->assertMatchesRegularExpression('/^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/', $row['exdate']);
     }
 

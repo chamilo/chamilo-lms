@@ -255,11 +255,20 @@ final class UserMergeHelperHardeningTest extends KernelTestCase
         $this->assertGreaterThan(10, \count($left));
         $this->assertSame([], array_values(array_intersect(array_keys($covered), $left)), 'A column cannot be both merged and left');
 
-        $columns = $this->conn()->fetchFirstColumn(
-            "SELECT CONCAT(table_name, '.', column_name) FROM information_schema.key_column_usage
-             WHERE table_schema = DATABASE() AND referenced_table_name = 'user'
-             ORDER BY 1"
-        );
+        // Read through the schema manager: information_schema differs from one database platform to another.
+        $columns = [];
+        foreach ($this->conn()->createSchemaManager()->listTables() as $table) {
+            foreach ($table->getForeignKeys() as $foreignKey) {
+                if ('user' === strtolower(trim($foreignKey->getForeignTableName(), '[]"`'))) {
+                    foreach ($foreignKey->getLocalColumns() as $column) {
+                        $columns[] = strtolower(trim($table->getName(), '[]"`').'.'.trim($column, '[]"`'));
+                    }
+                }
+            }
+        }
+        sort($columns);
+        $columns = array_values(array_unique(preg_replace('/^[^.]+\.(?=[^.]+\.)/', '', $columns)));
+        $this->assertGreaterThan(10, \count($columns));
         $undecided = array_values(array_filter($columns, static fn (string $c): bool => !isset($covered[$c]) && !\in_array($c, $left, true)));
         $this->assertSame([], $undecided, 'Columns referencing user that the merge neither moves nor declares left');
     }

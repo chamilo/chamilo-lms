@@ -84,7 +84,7 @@
     </section>
 
     <Message
-      v-if="'new' === installerData.installType"
+      v-if="'new' === installerData.installType && !requiresEmptyDatabase"
       :closable="false"
       class="mt-8"
       severity="warn"
@@ -94,6 +94,14 @@
           "The install script will erase all tables of the selected database. We heavily recommend you do a full backup of them before confirming this last install step.",
         )
       }}
+    </Message>
+    <Message
+      v-else-if="'new' === installerData.installType"
+      :closable="false"
+      class="mt-8"
+      severity="info"
+    >
+      {{ t("The installation stops if the database already contains tables: nothing is erased.") }}
     </Message>
 
     <hr />
@@ -300,6 +308,11 @@ const { t } = useI18n()
 const installerData = inject("installerData")
 
 // Compute the sanitized database name as it will be created on the server.
+// SQL Server and Oracle are never emptied by the installer: it stops on a database that already has tables.
+const requiresEmptyDatabase = computed(() =>
+  ["sqlserver", "oracle"].includes(installerData.value?.stepData?.dbDriverForm),
+)
+
 const sanitizedDbName = computed(() => {
   const raw = installerData.value?.stepData?.dbNameForm || ""
 
@@ -308,8 +321,11 @@ const sanitizedDbName = computed(() => {
     return raw
   }
 
-  // Same rule as backend: only letters, digits and underscore are kept.
-  return raw.replace(/[^a-zA-Z0-9_]/g, "")
+  // Same rule as backend: only letters, digits and underscore are kept (an Oracle service name keeps dots and hyphens).
+  return raw.replace(
+    "oracle" === installerData.value?.stepData?.dbDriverForm ? /[^a-zA-Z0-9_.-]/g : /[^a-zA-Z0-9_]/g,
+    "",
+  )
 })
 
 // Rows of the summary. The administrator login and password are rendered apart, before these.
@@ -348,10 +364,14 @@ const databaseRows = computed(() => {
     ]
   }
 
-  const system =
-    "postgresql" === data.dbDriverForm
-      ? [{ label: t("Database system"), value: t("PostgreSQL (beta)") }]
-      : []
+  const systemLabels = {
+    postgresql: t("PostgreSQL (beta)"),
+    sqlserver: t("SQL Server (beta)"),
+    oracle: t("Oracle (beta)"),
+  }
+  const system = systemLabels[data.dbDriverForm]
+    ? [{ label: t("Database system"), value: systemLabels[data.dbDriverForm] }]
+    : []
 
   return [
     ...system,
@@ -359,7 +379,7 @@ const databaseRows = computed(() => {
     { label: t("Port"), value: data.dbPortForm },
     { label: t("Database user"), value: data.dbUsernameForm },
     { label: t("Database Password"), value: data.dbPassForm },
-    { label: t("Database name"), value: sanitizedDbName.value },
+    { label: "oracle" === data.dbDriverForm ? t("Service name") : t("Database name"), value: sanitizedDbName.value },
   ]
 })
 

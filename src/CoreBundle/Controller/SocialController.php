@@ -1151,7 +1151,13 @@ class SocialController extends AbstractController
                     break;
 
                 case 'deny':
-                    $usergroupRepository->removeUserFromGroup($userId, $groupId, false);
+                    // Declining skips the "members may leave" rule, so it only withdraws a pending invitation or request.
+                    if (\in_array($usergroupRepository->getUserGroupRole((int) $groupId, $userId), [
+                        Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION,
+                        Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION_SENT_BY_USER,
+                    ], true)) {
+                        $usergroupRepository->removeUserFromGroup($userId, $groupId, false);
+                    }
 
                     break;
 

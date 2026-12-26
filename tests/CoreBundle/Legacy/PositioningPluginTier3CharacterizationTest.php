@@ -18,6 +18,7 @@ final class PositioningPluginTier3CharacterizationTest extends PluginCharacteriz
 
     public static function setUpBeforeClass(): void
     {
+        PluginTestDatabase::skipUnlessMySql();
         parent::setUpBeforeClass();
         // The plugin installer also touches the course settings of every course: create the table only (plain
         // PDO, outside the DAMA transaction), with the DDL of Positioning::install().

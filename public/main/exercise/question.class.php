@@ -2082,7 +2082,8 @@ abstract class Question
 
             $sm = $conn->createSchemaManager();
 
-            $tableNames = method_exists($sm, 'listTableNames') ? $sm->listTableNames() : [];
+            // Oracle lists the names in upper case.
+            $tableNames = method_exists($sm, 'listTableNames') ? array_map('strtolower', $sm->listTableNames()) : [];
 
             $relCandidates = [
                 'c_quiz_rel_question',

@@ -14,6 +14,7 @@ use Chamilo\CoreBundle\Repository\ResourceRepository;
 use Chamilo\CoreBundle\Repository\ResourceWithLinkInterface;
 use Chamilo\CourseBundle\Entity\CLpItem;
 use Chamilo\CourseBundle\Entity\CQuiz;
+use Chamilo\CourseBundle\Entity\CQuizRelQuestion;
 use DateTime;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\QueryBuilder;
@@ -194,14 +195,13 @@ final class CQuizRepository extends ResourceRepository implements ResourceWithLi
         $qb
             ->select('quiz', 'rn', 'rl', 'course', 'session')
             ->from(CQuiz::class, 'quiz')
-            ->innerJoin('quiz.questions', 'rel')
             ->innerJoin('quiz.resourceNode', 'rn')
             ->leftJoin('rn.resourceLinks', 'rl')
             ->leftJoin('rl.course', 'course')
             ->leftJoin('rl.session', 'session')
-            ->where('rel.question = :questionId')
+            // A quiz that uses the question twice is still one quiz: a test of existence, not a join that repeats it.
+            ->where('EXISTS (SELECT rel.iid FROM '.CQuizRelQuestion::class.' rel WHERE rel.quiz = quiz AND rel.question = :questionId)')
             ->setParameter('questionId', $questionId)
-            ->groupBy('quiz.iid')
         ;
 
         if ($excludeQuizId > 0) {

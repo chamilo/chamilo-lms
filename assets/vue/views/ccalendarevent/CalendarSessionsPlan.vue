@@ -37,7 +37,7 @@
 
       <div class="calendar-toolbar__title">
         <span
-          class="text-body-2 text-gray-50"
+          class="text-body-2 text-gray-90"
           v-text="t('Weeks are displayed from 1 to 52')"
         />
         <span
@@ -105,12 +105,12 @@
               >
                 {{ s.title }}
               </div>
-              <div class="text-tiny text-gray-50">
+              <div class="text-tiny text-gray-90">
                 {{ t("From {0} to {1}", [s.startDate || "—", s.endDate || "—"]) }}
               </div>
               <div
                 v-if="s.humanDate"
-                class="mt-0.5 text-tiny text-gray-50"
+                class="mt-0.5 text-tiny text-gray-90"
               >
                 {{ s.humanDate }}
               </div>

@@ -22,6 +22,7 @@ final class BuyCoursesRecurringQueriesTest extends BuyCoursesCharacterizationTes
 {
     public static function setUpBeforeClass(): void
     {
+        PluginTestDatabase::skipUnlessMySql();
         parent::setUpBeforeClass();
         // The IPN log table is created on demand by the endpoint; DDL cannot run inside the DAMA transaction.
         $pdo = new PDO(

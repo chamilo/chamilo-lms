@@ -20,8 +20,8 @@
  *   node tests/scripts/check-tailwind-classes.cjs [path...]
  *   yarn check:tailwind-classes [path...]
  * With no path, scans the same places as the Tailwind `content` setting, plus the SCSS
- * sources (for `@apply`). Exit code 0
- * when nothing is found, 1 otherwise.
+ * sources (for `@apply`) and all of src/, whose PHP classes also build HTML.
+ * Exit code 0 when nothing is found, 1 otherwise.
  */
 
 const fs = require("fs")
@@ -31,14 +31,7 @@ const defaultColors = require("tailwindcss/colors")
 
 const repoRoot = path.resolve(__dirname, "../..")
 
-const defaultRoots = [
-  "assets/vue",
-  "assets/js",
-  "assets/css",
-  "src/CoreBundle/Resources/views",
-  "public/main",
-  "public/plugin",
-]
+const defaultRoots = ["assets/vue", "assets/js", "assets/css", "src", "public/main", "public/plugin"]
 
 const scannedExtensions = new Set([".vue", ".js", ".scss", ".twig", ".php", ".tpl"])
 

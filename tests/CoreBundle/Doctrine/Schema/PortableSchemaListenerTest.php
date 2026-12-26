@@ -7,7 +7,9 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Doctrine\Schema;
 
 use Chamilo\CoreBundle\Doctrine\Dbal\OracleMiddleware;
+use Chamilo\CoreBundle\Doctrine\Dbal\SqlServerMiddleware;
 use Chamilo\CoreBundle\Doctrine\Schema\PortableSchemaListener;
+use Chamilo\CoreBundle\Doctrine\Schema\SessionTableSchemaListener;
 use Doctrine\Common\EventManager;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
@@ -177,49 +179,29 @@ final class PortableSchemaListenerTest extends KernelTestCase
     }
 
     /**
-     * SQL Server refuses a foreign key that "may cause cycles or multiple cascade paths". The oracle below is not
-     * the listener's: it counts, for every pair of tables, the distinct cascade paths of the generated DDL itself.
+     * SQL Server refuses a foreign key that "may cause cycles or multiple cascade paths", and a trigger on a table that
+     * has a cascading key: no key cascades, and each table that a cascading key of MySQL references gets one trigger
+     * that does the cascade. The oracle is the MySQL DDL of the same entities, not the generator.
      */
-    public function testSqlServerCascadesFormNoCycleAndNoSecondPath(): void
+    public function testSqlServerHasNoCascadingKeyAndOneTriggerForEveryCascadeOfTheOtherSystems(): void
     {
         $statements = $this->createSchemaSql($this->portableEntityManager('pdo_sqlsrv'));
-        $edges = $this->cascadeEdges($statements);
+        $expected = array_unique(array_column($this->cascadeEdges($this->createSchemaSql($this->mysqlEntityManager())), 0));
+        sort($expected);
 
-        self::assertGreaterThan(100, \count($edges), 'Most cascades stay: only the ones SQL Server refuses become NO ACTION.');
-
-        $children = [];
-        foreach ($edges as [$parent, $child]) {
-            self::assertNotSame($parent, $child, $parent.' cascades to itself.');
-            $children[$parent][] = $child;
-        }
-
-        $paths = static function (string $from, string $to) use (&$paths, $children): int {
-            if ($from === $to) {
-                return 1;
-            }
-            $count = 0;
-            foreach ($children[$from] ?? [] as $next) {
-                $count += $paths($next, $to);
-            }
-
-            return $count;
-        };
-
-        // A cycle would never end: guard the walk with a depth bound well above any real chain.
-        $tables = array_keys($children);
-        foreach ($tables as $from) {
-            $seen = [];
-            $stack = [[$from, [$from => true]]];
-            while ([] !== $stack) {
-                [$node, $ancestors] = array_pop($stack);
-                foreach ($children[$node] ?? [] as $next) {
-                    self::assertArrayNotHasKey($next, $ancestors, 'Cascade cycle through '.$next.' from '.$from.'.');
-                    $seen[$next] = ($seen[$next] ?? 0) + 1;
-                    self::assertSame(1, $seen[$next], 'Two cascade paths from '.$from.' to '.$next.'.');
-                    $stack[] = [$next, $ancestors + [$next => true]];
-                }
+        $triggers = [];
+        foreach ($statements as $statement) {
+            if (1 === preg_match('/^CREATE TRIGGER \[chamilo_cascade_(\w+)\] ON \[?(\w+)\]? INSTEAD OF DELETE AS /', $statement, $match)) {
+                self::assertSame($match[1], $match[2], 'The trigger of a table is named after it.');
+                self::assertStringNotContainsString("\n", $statement, 'A trigger is one line, like the other statements of a dump.');
+                $triggers[] = strtolower($match[2]);
             }
         }
+        sort($triggers);
+
+        self::assertGreaterThan(50, \count($triggers));
+        self::assertSame($expected, $triggers, 'One trigger for each table that a cascading key references.');
+        self::assertSame(0, $this->cascadeClauseCount($statements), 'No key of SQL Server cascades: the triggers do.');
     }
 
     public function testSqlServerDoesNotIndexMaxColumns(): void
@@ -297,6 +279,16 @@ final class PortableSchemaListenerTest extends KernelTestCase
         self::assertMatchesRegularExpression('/\btitle VARCHAR2\(4000\)/', $course);
         self::assertDoesNotMatchRegularExpression('/\bdescription CLOB[^,]* NOT NULL/', $this->statementFor($statements, 'access_url'));
         self::assertMatchesRegularExpression('/\bdescription CLOB/', $this->statementFor($statements, 'access_url'));
+
+        // The columns that had to become nullable say so in their comment: the rewriter reads it to count their NULL in.
+        $marked = array_filter($statements, static fn (string $statement): bool => str_starts_with($statement, 'COMMENT ON COLUMN') && str_contains($statement, "'".PortableSchemaListener::EMPTY_AS_NULL_MARK));
+        self::assertGreaterThan(100, \count($marked));
+
+        // A revision-less preview does not collide with another one: a NULL takes the row out of the unique key.
+        self::assertStringContainsString(
+            'CASE WHEN resource_file_id IS NOT NULL AND revision IS NOT NULL THEN revision END',
+            implode("\n", $statements)
+        );
     }
 
     public function testPortableIndexNameIsPrefixedAndShortenedDeterministically(): void
@@ -328,18 +320,28 @@ final class PortableSchemaListenerTest extends KernelTestCase
      * The MySQL schema comes from the application's entity manager WITHOUT the session handler schema listener:
      * its check creates (and drops) a real table through the connection. That DDL commits implicitly and ends the
      * test transaction of DAMA, so every later test of the run fails with "SAVEPOINT DAMA_TEST does not exist".
+     *
+     * The listener of the application (SessionTableSchemaListener) wraps the one of Symfony and is not an instance of
+     * it: both are removed, and the helper fails here, loudly, if one is left, instead of breaking the tests that run
+     * after this one.
      */
     private function mysqlEntityManager(): EntityManagerInterface
     {
         self::bootKernel();
         $em = self::getContainer()->get('doctrine.orm.entity_manager');
-        self::assertInstanceOf(MySQLPlatform::class, $em->getConnection()->getDatabasePlatform());
+        if (!$em->getConnection()->getDatabasePlatform() instanceof MySQLPlatform) {
+            self::markTestSkipped('Compares against the schema of the MySQL/MariaDB platform of the run.');
+        }
 
         $events = $em->getEventManager();
         foreach ($events->getListeners(ToolEvents::postGenerateSchema) as $listener) {
-            if ($listener instanceof PdoSessionHandlerSchemaListener) {
+            if ($listener instanceof PdoSessionHandlerSchemaListener || $listener instanceof SessionTableSchemaListener) {
                 $events->removeEventListener(ToolEvents::postGenerateSchema, $listener);
             }
+        }
+        foreach ($events->getListeners(ToolEvents::postGenerateSchema) as $listener) {
+            self::assertNotInstanceOf(PdoSessionHandlerSchemaListener::class, $listener);
+            self::assertNotInstanceOf(SessionTableSchemaListener::class, $listener);
         }
 
         return $em;
@@ -358,7 +360,11 @@ final class PortableSchemaListenerTest extends KernelTestCase
 
         $configuration = clone $source->getConnection()->getConfiguration();
         // No test-transaction or logging middleware: this connection is never opened.
-        $configuration->setMiddlewares('oci8' === $driver ? [new OracleMiddleware()] : []);
+        $configuration->setMiddlewares(match ($driver) {
+            'oci8' => [new OracleMiddleware()],
+            'pdo_sqlsrv' => [new SqlServerMiddleware()],
+            default => [],
+        });
         $configuration->setSchemaManagerFactory(match ($driver) {
             'pdo_pgsql' => new class implements SchemaManagerFactory {
                 public function createSchemaManager(Connection $connection): AbstractSchemaManager

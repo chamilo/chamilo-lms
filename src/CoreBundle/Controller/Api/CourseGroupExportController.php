@@ -6,11 +6,11 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Controller\Api;
 
+use Chamilo\CoreBundle\Component\Mpdf\SafeMpdf;
 use Chamilo\CoreBundle\Component\Mpdf\SafeMpdfHttpClient;
 use Chamilo\CoreBundle\Helpers\CsvFormulaEscaper;
 use Chamilo\CoreBundle\Helpers\SpreadsheetFormulaEscaper;
 use Chamilo\CoreBundle\State\CourseGroup\CourseGroupManager;
-use Mpdf\Mpdf;
 use Mpdf\Output\Destination;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
@@ -126,7 +126,7 @@ final class CourseGroupExportController extends AbstractController
         if (PHP_SESSION_ACTIVE === session_status()) {
             session_write_close();
         }
-        $mpdf = new Mpdf([
+        $mpdf = new SafeMpdf([
             'format' => 'A4',
             'orientation' => 'L',
             'tempDir' => api_get_path(SYS_ARCHIVE_PATH).'mpdf/',

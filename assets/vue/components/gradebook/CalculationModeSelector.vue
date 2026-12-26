@@ -9,7 +9,7 @@
       :disabled="disabled"
       @change="onChange"
     />
-    <p class="text-sm text-gray-50 flex items-start gap-1">
+    <p class="text-sm text-gray-90 flex items-start gap-1">
       <BaseIcon icon="information" />
       <span>{{ helpText }}</span>
     </p>

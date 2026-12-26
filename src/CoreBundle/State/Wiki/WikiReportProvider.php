@@ -361,10 +361,10 @@ final readonly class WikiReportProvider implements ProviderInterface
             ->select('c.pageId AS pageId')
             ->andWhere('c.cId = :courseId')
             ->andWhere($queryBuilder->expr()->in('c.pageId', ':pageIds'))
-            ->andWhere('c.task <> :emptyTask')
+            // Not "<> ''": the column is a long text, and Oracle (beta) reads '' as NULL.
+            ->andWhere('LENGTH(c.task) > 0')
             ->setParameter('courseId', $courseId, Types::INTEGER)
             ->setParameter('pageIds', array_values($pageIds), ArrayParameterType::INTEGER)
-            ->setParameter('emptyTask', '', Types::STRING)
             ->getQuery()
             ->getArrayResult()
         ;

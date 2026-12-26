@@ -56,6 +56,11 @@ final class W2bBannerCustomTabsTest extends AbstractApiTest
 
     private function tab(string $variable, ?string $subkey, int $urlId, ?string $subkeytext = 'MyTabs'): void
     {
+        if (null === $subkey) {
+            // The setting installed with the platform is already there: Oracle's unique index refuses a second row
+            // without a subkey, which MySQL's lets through.
+            $this->conn()->executeStatement('DELETE FROM settings WHERE variable = ? AND access_url = ? AND subkey IS NULL', [$variable, $urlId]);
+        }
         $this->conn()->executeStatement(
             'INSERT INTO settings (access_url, variable, subkey, subkeytext, title, access_url_changeable, selected_value)
              VALUES (?, ?, ?, ?, \'t\', 1, \'true\')',

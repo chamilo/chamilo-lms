@@ -114,7 +114,7 @@
           <Column :header="t('Course')">
             <template #body="{ data }">
               <div class="font-semibold text-gray-90">{{ data.course?.title || "-" }}</div>
-              <div class="text-caption text-gray-50">{{ data.course?.code || "" }}</div>
+              <div class="text-caption text-gray-90">{{ data.course?.code || "" }}</div>
             </template>
           </Column>
           <Column :header="t('Score')">
@@ -167,7 +167,7 @@
           <Column :header="t('Course')">
             <template #body="{ data }">
               <div class="font-semibold text-gray-90">{{ data.course?.title || "-" }}</div>
-              <div class="text-caption text-gray-50">{{ data.course?.code || "" }}</div>
+              <div class="text-caption text-gray-90">{{ data.course?.code || "" }}</div>
             </template>
           </Column>
           <Column :header="t('Score')">

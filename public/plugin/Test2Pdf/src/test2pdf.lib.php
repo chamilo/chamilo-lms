@@ -149,17 +149,19 @@ function showExerciseCourse($courseId, $sessionId = 0)
     [$select, $columns] = test2pdf_all_columns(CQuiz::class, 'q');
     $rows = test2pdf_quiz_query($courseId, $sessionId)
         ->select($select)
-        ->distinct()
         ->orderBy('q.title', 'ASC')
         ->getQuery()
         ->getScalarResult();
 
+    // A quiz with several links in the context comes once per link. It is told apart here, not with DISTINCT, which
+    // Oracle (beta) only accepts on a long text cut to 4000 characters.
     $items = [];
     foreach ($rows as $row) {
-        $items[] = test2pdf_legacy_row($row, $columns);
+        $item = test2pdf_legacy_row($row, $columns);
+        $items[$item['iid']] = $item;
     }
 
-    return $items;
+    return array_values($items);
 }
 
 /**
@@ -180,7 +182,6 @@ function getInfoQuiz($courseId, $id, $sessionId = 0)
     [$select, $columns] = test2pdf_all_columns(CQuiz::class, 'q');
     $rows = test2pdf_quiz_query($courseId, $sessionId)
         ->select($select)
-        ->distinct()
         ->andWhere('q.iid = :id')
         ->setParameter('id', $id)
         ->setMaxResults(1)

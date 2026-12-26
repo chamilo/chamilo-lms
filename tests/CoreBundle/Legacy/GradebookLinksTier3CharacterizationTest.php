@@ -349,7 +349,7 @@ final class GradebookLinksTier3CharacterizationTest extends KernelTestCase
         $row = $this->conn->fetchAssociative('SELECT thread_weight, thread_qualify_max, thread_title_qualify FROM c_forum_thread WHERE iid = ?', [$thread]);
         $this->assertEquals(0, $row['thread_weight']);
         $this->assertEquals(0, $row['thread_qualify_max']);
-        $this->assertSame('', $row['thread_title_qualify']);
+        $this->assertSame($this->rawEmpty(), $row['thread_title_qualify']);
         $row = $this->conn->fetchAssociative('SELECT thread_weight, thread_qualify_max, thread_title_qualify FROM c_forum_thread WHERE iid = ?', [$other]);
         $this->assertEquals(3, $row['thread_weight']);
         $this->assertEquals(5, $row['thread_qualify_max']);

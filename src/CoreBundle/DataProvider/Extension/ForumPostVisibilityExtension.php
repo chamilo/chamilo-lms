@@ -10,8 +10,11 @@ use ApiPlatform\Doctrine\Orm\Extension\QueryCollectionExtensionInterface;
 use ApiPlatform\Doctrine\Orm\Util\QueryNameGeneratorInterface;
 use ApiPlatform\Metadata\Operation;
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\ResourceFile;
+use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Service\Forum\ForumGroupAccess;
 use Chamilo\CoreBundle\Service\Forum\ForumPostVisibility;
 use Chamilo\CourseBundle\Entity\CForumAttachment;
 use Chamilo\CourseBundle\Entity\CForumPost;
@@ -25,6 +28,7 @@ final readonly class ForumPostVisibilityExtension implements QueryCollectionExte
         private Security $security,
         private CidReqHelper $cidReqHelper,
         private ForumPostVisibility $forumPostVisibility,
+        private ForumGroupAccess $forumGroupAccess,
     ) {}
 
     public function applyToCollection(
@@ -34,11 +38,31 @@ final readonly class ForumPostVisibilityExtension implements QueryCollectionExte
         ?Operation $operation = null,
         array $context = [],
     ): void {
-        if (!\in_array($resourceClass, [CForumPost::class, CForumAttachment::class], true)
+        if (!\in_array($resourceClass, [CForumPost::class, CForumAttachment::class, ResourceNode::class, ResourceFile::class], true)
             || $this->security->isGranted('ROLE_ADMIN')
-            || $this->security->isGranted('ROLE_CURRENT_COURSE_TEACHER')
-            || $this->security->isGranted('ROLE_CURRENT_COURSE_SESSION_TEACHER')
         ) {
+            return;
+        }
+
+        $user = $this->security->getUser();
+        $user = $user instanceof User ? $user : null;
+        $rootAlias = $queryBuilder->getRootAliases()[0];
+
+        if (ResourceNode::class === $resourceClass) {
+            $this->forumPostVisibility->restrictNodes($queryBuilder, $rootAlias, $user);
+
+            return;
+        }
+
+        if (ResourceFile::class === $resourceClass) {
+            $node = $queryNameGenerator->generateJoinAlias('forum_visible_node');
+            $queryBuilder->leftJoin("$rootAlias.resourceNode", $node);
+            $this->forumPostVisibility->restrictNodes($queryBuilder, $node, $user);
+
+            return;
+        }
+
+        if (null !== $user && $this->forumGroupAccess->teachesCurrentCourse($user)) {
             return;
         }
 
@@ -48,20 +72,12 @@ final readonly class ForumPostVisibilityExtension implements QueryCollectionExte
             return;
         }
 
-        $post = $queryBuilder->getRootAliases()[0];
-        if (CForumAttachment::class === $resourceClass) {
-            $attachment = $post;
-            $post = $queryNameGenerator->generateJoinAlias('forum_visible_post');
-            $queryBuilder->innerJoin("$attachment.post", $post);
-        }
-
-        $user = $this->security->getUser();
         $this->forumPostVisibility->restrictPosts(
             $queryBuilder,
-            $post,
+            CForumAttachment::class === $resourceClass ? "pv_post.iid = IDENTITY($rootAlias.post)" : "pv_post.iid = $rootAlias.iid",
             $course,
             $this->cidReqHelper->getDoctrineSessionEntity(),
-            $user instanceof User ? $user : null,
+            $user,
         );
     }
 }

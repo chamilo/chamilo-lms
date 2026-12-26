@@ -881,7 +881,7 @@ class ResourceNodeVoter extends Voter
     {
         foreach ($resourceNode->getResourceLinks() as $link) {
             $linkCourse = $link->getCourse();
-            if (!$linkCourse instanceof Course) {
+            if (!$linkCourse instanceof Course || $linkCourse->isHidden()) {
                 continue;
             }
 
@@ -996,7 +996,7 @@ class ResourceNodeVoter extends Voter
     {
         foreach ($submission->getResourceNode()?->getResourceLinks() ?? [] as $link) {
             $course = $link->getCourse();
-            if (!$course instanceof Course) {
+            if (!$course instanceof Course || $course->isHidden()) {
                 continue;
             }
 

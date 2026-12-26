@@ -12,12 +12,16 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Repository\SessionRepository;
+use Chamilo\CoreBundle\Security\Authorization\Voter\ResourceNodeVoter;
+use Chamilo\CoreBundle\Security\ResourceAccessResolver;
+use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Entity\CGroup;
 use Chamilo\CourseBundle\Entity\CGroupRelUser;
 use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Entity\CLpItem;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
+use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 
 /**
  * A learner reads a resource only while its link is published, whatever the context the request
@@ -58,6 +62,67 @@ final class ResourceNodeVoterLearnerVisibilityTest extends AbstractApiTest
         $this->assertReadStatus($ctx['courseLearner'], $document, '', 403);
         $this->assertReadStatus($ctx['courseLearner'], $document, '?cid='.$ctx['course']->getId(), 403);
         $this->assertReadStatus($ctx['sessionLearner'], $sessionDocument, '', 403);
+    }
+
+    /**
+     * The other course that shares the document opens it to its own learners, but a link to one of its groups
+     * or to one of its users is not a link to the whole course.
+     */
+    public function testADocumentOfAHiddenCourseKeepsTheAudienceOfItsOtherCourse(): void
+    {
+        $hidden = $this->bootstrapScenario('hidden_shared');
+        $other = $this->bootstrapScenario('other_shared');
+        $toCourse = $this->document($hidden['course'], ResourceLink::VISIBILITY_PUBLISHED);
+        $toGroup = $this->document($hidden['course'], ResourceLink::VISIBILITY_PUBLISHED);
+        $toUser = $this->document($hidden['course'], ResourceLink::VISIBILITY_PUBLISHED);
+
+        $em = $this->getEntityManager();
+        $em->clear();
+        $em->find(Course::class, $hidden['course']->getId())->setVisibility(Course::HIDDEN);
+        $course = $em->find(Course::class, $other['course']->getId());
+        $links = [
+            $toCourse => new ResourceLink(),
+            $toGroup => (new ResourceLink())->setGroup($em->find(CGroup::class, $other['group']->getIid())),
+            $toUser => (new ResourceLink())->setUser($em->find(User::class, $other['groupLearner']->getId())),
+        ];
+        foreach ($links as $documentId => $link) {
+            $em->find(CDocument::class, $documentId)->getResourceNode()->addResourceLink(
+                $link->setCourse($course)->setVisibility(ResourceLink::VISIBILITY_PUBLISHED)
+            );
+        }
+        $em->flush();
+
+        $this->assertTrue($this->mayOpenFile($other['courseLearner'], $toCourse));
+        $this->assertFalse($this->mayOpenFile($other['courseLearner'], $toGroup));
+        $this->assertFalse($this->mayOpenFile($other['courseLearner'], $toUser));
+        $this->assertFalse($this->mayOpenFile($hidden['courseLearner'], $toCourse));
+    }
+
+    /**
+     * The rights that come from the teachers of the resource, and not from the request, end too.
+     */
+    public function testATeacherDoesNotTeachTheResourcesOfAHiddenCourse(): void
+    {
+        $ctx = $this->bootstrapScenario('hidden_teacher');
+        $documentId = $this->document($ctx['course'], ResourceLink::VISIBILITY_PUBLISHED);
+        $sessionDocumentId = $this->document($ctx['course'], ResourceLink::VISIBILITY_PUBLISHED, $ctx['session']);
+        $teaches = function (User $user, int $id): bool {
+            $em = $this->getEntityManager();
+
+            return self::getContainer()->get(ResourceAccessResolver::class)->teachesResourceCourse(
+                $em->find(CDocument::class, $id)->getResourceNode(),
+                $em->find(User::class, $user->getId())
+            );
+        };
+        $this->assertTrue($teaches($ctx['teacher'], $documentId));
+        $this->assertTrue($teaches($ctx['coach'], $sessionDocumentId));
+
+        $em = $this->getEntityManager();
+        $em->find(Course::class, $ctx['course']->getId())->setVisibility(Course::HIDDEN);
+        $em->flush();
+
+        $this->assertFalse($teaches($ctx['teacher'], $documentId));
+        $this->assertFalse($teaches($ctx['coach'], $sessionDocumentId));
     }
 
     public function testSessionLearnerReadsPublishedSessionDocumentOnly(): void
@@ -285,6 +350,22 @@ final class ResourceNodeVoterLearnerVisibilityTest extends AbstractApiTest
         $em->flush();
 
         return ['lp' => (int) $lp->getIid(), 'item' => (int) $item->getIid()];
+    }
+
+    /**
+     * The file pages ask only the voter; the API also applies the filter of the groups.
+     */
+    private function mayOpenFile(User $user, int $documentId): bool
+    {
+        $em = $this->getEntityManager();
+        $em->clear();
+        $user = $em->find(User::class, $user->getId());
+
+        return self::getContainer()->get('security.access.decision_manager')->decide(
+            new UsernamePasswordToken($user, 'main', $user->getRoles()),
+            [ResourceNodeVoter::VIEW],
+            $em->find(CDocument::class, $documentId)->getResourceNode()
+        );
     }
 
     private function assertReadStatus(User $user, int $documentId, string $query, int $expected): void

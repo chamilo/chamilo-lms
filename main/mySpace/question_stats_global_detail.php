@@ -59,10 +59,13 @@ function isUserLinkedToCourse($courseId)
 }
 
 if (!empty($courseIdList)) {
-    $isUnrestricted = api_is_platform_admin(true, true);
+    $isUnrestricted = api_is_platform_admin();
     foreach ($courseIdList as $courseId) {
-        // Only the courses the user teaches, tutors or coaches may be reported on.
-        if (!$isUnrestricted && !isUserLinkedToCourse($courseId)) {
+        // Only the courses that the user teaches, tutors or coaches, or that are assigned to them, may be reported on.
+        if (!$isUnrestricted
+            && !isUserLinkedToCourse($courseId)
+            && !MySpace::isCourseAssignedToCurrentUser($courseId)
+        ) {
             continue;
         }
 

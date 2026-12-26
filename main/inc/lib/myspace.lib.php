@@ -12,6 +12,42 @@ use CpChart\Image as pImage;
 class MySpace
 {
     /**
+     * Whether the course is assigned to the current user, directly or through a session, as an HR manager or as a
+     * session administrator.
+     *
+     * @param int $courseId
+     *
+     * @return bool
+     */
+    public static function isCourseAssignedToCurrentUser($courseId)
+    {
+        $userId = api_get_user_id();
+        $courseId = (int) $courseId;
+        $sessionTable = Database::get_main_table(TABLE_MAIN_SESSION);
+        $sessionCourseTable = Database::get_main_table(TABLE_MAIN_SESSION_COURSE);
+
+        if (api_is_drh()) {
+            $sql = "SELECT 1
+                    FROM ".Database::get_main_table(TABLE_MAIN_COURSE_USER)."
+                    WHERE user_id = $userId AND c_id = $courseId AND relation_type = ".COURSE_RELATION_TYPE_RRHH."
+                    UNION
+                    SELECT 1
+                    FROM ".Database::get_main_table(TABLE_MAIN_SESSION_USER)." su
+                    INNER JOIN $sessionCourseTable sc ON sc.session_id = su.session_id
+                    WHERE su.user_id = $userId AND sc.c_id = $courseId AND su.relation_type = ".SESSION_RELATION_TYPE_RRHH;
+        } elseif (api_is_session_admin()) {
+            $sql = "SELECT 1
+                    FROM $sessionTable s
+                    INNER JOIN $sessionCourseTable sc ON sc.session_id = s.id
+                    WHERE s.session_admin_id = $userId AND sc.c_id = $courseId";
+        } else {
+            return false;
+        }
+
+        return Database::num_rows(Database::query($sql)) > 0;
+    }
+
+    /**
      * Get admin actions.
      *
      * @return string

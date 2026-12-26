@@ -610,7 +610,19 @@ class ImsLtiPlugin extends Plugin
     {
         $publicKey = '';
         if (!empty($tool->getJwksUrl())) {
-            $publicKeySet = json_decode(file_get_contents($tool->getJwksUrl()), true);
+            $jwksUrl = $tool->getJwksUrl();
+            $safeIp = SafeHttp::resolveSafeIp($jwksUrl);
+            if (null === $safeIp) {
+                return '';
+            }
+            $ch = curl_init($jwksUrl);
+            curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 10] + SafeHttp::secureCurlOptions($jwksUrl, $safeIp));
+            $jwksRaw = curl_exec($ch);
+            curl_close($ch);
+            if (!is_string($jwksRaw) || '' === trim($jwksRaw)) {
+                return '';
+            }
+            $publicKeySet = json_decode($jwksRaw, true);
             $pk = [];
             foreach ($publicKeySet['keys'] as $key) {
                 $pk = openssl_pkey_get_details(

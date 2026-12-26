@@ -46,8 +46,9 @@ jobs:
                     - 3306:3306
                 # Without a health check the job starts before the server
                 # accepts connections.
+                # MySQL images ship mysqladmin, recent MariaDB ones healthcheck.sh instead.
                 options: >-
-                    --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+                    --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot || healthcheck.sh --connect --innodb_initialized"
                     --health-interval=10s
                     --health-timeout=5s
                     --health-retries=10

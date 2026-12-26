@@ -23,7 +23,7 @@ if (null === $work) {
 }
 
 $parentId = $work->getPublicationParent()->getIid();
-protectWork(api_get_course_info(), $parentId);
+protectWork(api_get_course_info(), $parentId, user_is_author($id));
 
 $action = $_REQUEST['action'] ?? null;
 $page = $_REQUEST['page'] ?? null;

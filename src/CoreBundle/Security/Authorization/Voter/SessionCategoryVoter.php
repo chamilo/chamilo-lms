@@ -51,8 +51,8 @@ class SessionCategoryVoter extends Voter
                 SessionRelUser::class,
                 SessionRelCourseRelUser::class,
             ))
-            ->setParameter('category', $subject)
-            ->setParameter('user', $user)
+            ->setParameter('category', (int) $subject->getId())
+            ->setParameter('user', (int) $user->getId())
             ->getQuery()
             ->getSingleScalarResult()
         ;

@@ -17,7 +17,7 @@ use Symfony\Component\DomCrawler\Crawler;
  */
 class PDF
 {
-    /** @var Mpdf */
+    /** @var SafeMpdf */
     public $pdf;
     public $custom_header = [];
     public $custom_footer = [];

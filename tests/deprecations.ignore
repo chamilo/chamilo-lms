@@ -22,3 +22,12 @@
 # Remove this entry once the minimum PHP is 8.4 and native lazy objects are on,
 # then pass true at every Criteria::create() call site.
 %^Not enabling raw field value access for .+ is deprecated\. Raw field access will be the only supported method in 3\.0%
+#
+# ---------------------------------------------------------------------------
+# phpoffice/phpspreadsheet 1.x: the library announces that its branch is
+# deprecated each time a process creates its first workbook.
+#
+# Release 5 is a major upgrade, and this branch only takes security fixes.
+#
+# Remove this entry once composer.json requires phpoffice/phpspreadsheet 5.
+%^This branch of PhpSpreadsheet is deprecated\. Please migrate to release 5 or later ASAP\.%

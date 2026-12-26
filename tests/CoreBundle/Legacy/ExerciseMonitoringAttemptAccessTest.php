@@ -218,10 +218,10 @@ final class ExerciseMonitoringAttemptAccessTest extends KernelTestCase
 
         // Only the Doctrine lookup is replaced: it answers the same criteria the real table would, with the
         // case-insensitive comparison of the default MySQL collation.
-        $repository = self::getStubBuilder(LogRepository::class)
+        $repository = $this->getMockBuilder(LogRepository::class)
             ->disableOriginalConstructor()
             ->onlyMethods(['findOneBy'])
-            ->getStub()
+            ->getMock()
         ;
         $repository->method('findOneBy')->willReturnCallback(function (array $criteria): ?Log {
             $log = null;

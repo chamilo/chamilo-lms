@@ -144,6 +144,29 @@ final class ExerciseAttemptLimitApiSecurityTest extends AbstractApiTest
         $this->assertFalse($this->postAttempt($context, $lesson)['success']);
     }
 
+    /**
+     * An attempt cannot start in a lesson that is not published, so it cannot end in one to free the limit.
+     */
+    public function testFinishingInsideADraftLessonDoesNotFreeTheLimit(): void
+    {
+        $context = $this->createExerciseWithOneAttemptLimit('finish_draft');
+        [$lpId, $lpItemId, $lpItemViewId] = $this->createLearnpathQuizContext($context);
+        $em = $this->getEntityManager();
+        $em->find(CLp::class, $lpId)->getResourceNode()->getResourceLinks()->first()->setVisibility(ResourceLink::VISIBILITY_DRAFT);
+        $em->flush();
+
+        $attemptId = $this->consumeAllowedAttempt(
+            $context,
+            '',
+            \sprintf('&learnpath_id=%d&learnpath_item_id=%d&learnpath_item_view_id=%d', $lpId, $lpItemId, $lpItemViewId)
+        );
+
+        $em = $this->getEntityManager();
+        $em->clear();
+        $this->assertSame(0, (int) $em->find(TrackEExercise::class, $attemptId)->getOrigLpItemViewId());
+        $this->assertFalse($this->postAttempt($context, '')['success']);
+    }
+
     public function testFinishingLearnpathQuizRebasesTheElapsedTimeCursor(): void
     {
         $context = $this->createExerciseWithAttemptLimit('lp_time', 0);

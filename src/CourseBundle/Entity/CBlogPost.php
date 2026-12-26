@@ -33,7 +33,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
         ),
         new Patch(
             security: "is_granted('ROLE_CURRENT_COURSE_TEACHER') or is_granted('ROLE_TEACHER') or (object.getAuthor() != null and object.getAuthor() === user)",
-            securityPostDenormalize: "object.getBlog() === previous_object.getBlog()"
+            securityPostDenormalize: 'object.getBlog() === previous_object.getBlog()'
         ),
         new Delete(security: "is_granted('ROLE_CURRENT_COURSE_TEACHER') or is_granted('ROLE_TEACHER') or (object.getAuthor() != null and object.getAuthor() === user)"),
     ],

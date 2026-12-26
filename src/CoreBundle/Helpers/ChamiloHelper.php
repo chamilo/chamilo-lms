@@ -33,6 +33,7 @@ use const ENT_QUOTES;
 use const PATHINFO_EXTENSION;
 use const PHP_ROUND_HALF_UP;
 use const PHP_SAPI;
+use const PHP_URL_HOST;
 use const PHP_URL_PATH;
 
 class ChamiloHelper

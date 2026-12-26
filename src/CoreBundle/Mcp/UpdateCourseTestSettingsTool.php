@@ -10,6 +10,7 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Service\Mcp\McpTeacherCourseContext;
 use Chamilo\CoreBundle\Settings\SettingsManager;
+use Chamilo\CourseBundle\Entity\CLpItem;
 use Chamilo\CourseBundle\Entity\CQuiz;
 use DateTime;
 use Doctrine\DBAL\Types\Types;
@@ -138,15 +139,11 @@ final readonly class UpdateCourseTestSettingsTool
             }
 
             if (null !== $publish) {
-                if (!$this->security->isGranted('ROLE_ADMIN')
-                    && 'true' === $this->settingsManager->getSetting('exercise.limit_exercise_teacher_access', true)
-                ) {
-                    throw new AccessDeniedException('You are not allowed to change this exercise visibility.');
-                }
                 $visibility = $publish
                     ? ResourceLink::VISIBILITY_PUBLISHED
                     : ResourceLink::VISIBILITY_DRAFT;
                 if ($resourceLink->getVisibility() !== $visibility) {
+                    $this->assertMayChangeVisibility($quiz);
                     $resourceLink->setVisibility($visibility);
                     $this->entityManager->persist($resourceLink);
                     $changedFields[] = 'visibility';
@@ -194,6 +191,37 @@ final readonly class UpdateCourseTestSettingsTool
             throw new ToolCallException($exception->getMessage());
         } catch (Throwable $throwable) {
             throw new ToolCallException('The test settings could not be updated because of an unexpected server error. Check the Chamilo log for technical details.', 0, $throwable);
+        }
+    }
+
+    /**
+     * The rules that the exercise list applies before it shows or hides a test.
+     */
+    private function assertMayChangeVisibility(CQuiz $quiz): void
+    {
+        if ('true' === $this->settingsManager->getSetting('exercise.limit_exercise_teacher_access', true)
+            && !$this->security->isGranted('ROLE_ADMIN')
+        ) {
+            throw new AccessDeniedException('You are not allowed to change this exercise visibility.');
+        }
+
+        if ('true' === $this->settingsManager->getSetting('lp.force_edit_exercise_in_lp', true)) {
+            return;
+        }
+
+        $lpItem = $this->entityManager->createQueryBuilder()
+            ->select('item.iid')
+            ->from(CLpItem::class, 'item')
+            ->andWhere('item.itemType = :itemType')
+            ->andWhere('item.path = :quizId OR item.ref = :quizId')
+            ->setParameter('itemType', 'quiz')
+            ->setParameter('quizId', (string) $quiz->getIid())
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getOneOrNullResult()
+        ;
+        if (null !== $lpItem) {
+            throw new AccessDeniedException('This exercise visibility is managed from the learning path.');
         }
     }
 

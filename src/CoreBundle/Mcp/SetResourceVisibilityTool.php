@@ -12,17 +12,15 @@ use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\ResourceRight;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\SessionRelCourse;
+use Chamilo\CoreBundle\Helpers\ResourceVisibilityLockHelper;
 use Chamilo\CoreBundle\Security\Authorization\Voter\ResourceNodeVoter;
 use Chamilo\CoreBundle\Service\Mcp\McpTeacherCourseContext;
-use Chamilo\CoreBundle\Settings\SettingsManager;
-use Chamilo\CourseBundle\Entity\CQuiz;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\ORM\EntityManagerInterface;
 use InvalidArgumentException;
 use Mcp\Capability\Attribute\McpTool;
 use Mcp\Exception\ToolCallException;
 use RuntimeException;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Throwable;
 
@@ -36,8 +34,7 @@ final readonly class SetResourceVisibilityTool
     public function __construct(
         private McpTeacherCourseContext $courseContext,
         private EntityManagerInterface $entityManager,
-        private SettingsManager $settingsManager,
-        private Security $security,
+        private ResourceVisibilityLockHelper $visibilityLockHelper,
     ) {}
 
     /**
@@ -68,7 +65,10 @@ final readonly class SetResourceVisibilityTool
                 throw new InvalidArgumentException('No resource with this resourceNodeId was found in this course (or session context).');
             }
 
-            $this->assertMayChangeVisibility($node);
+            $lockReason = $this->visibilityLockHelper->getLockReason($node, $course, $session);
+            if (null !== $lockReason) {
+                throw new AccessDeniedException($lockReason);
+            }
 
             $target = $visible ? ResourceLink::VISIBILITY_PUBLISHED : ResourceLink::VISIBILITY_DRAFT;
             $changed = $this->apply($node, $target, $course, $session);
@@ -92,23 +92,6 @@ final readonly class SetResourceVisibilityTool
             throw new ToolCallException($exception->getMessage());
         } catch (Throwable $throwable) {
             throw new ToolCallException('The resource visibility could not be updated because of an unexpected server error. Check the Chamilo log for technical details.', 0, $throwable);
-        }
-    }
-
-    /**
-     * Tests keep the restriction of the exercise list.
-     */
-    private function assertMayChangeVisibility(ResourceNode $node): void
-    {
-        if ('true' !== $this->settingsManager->getSetting('exercise.limit_exercise_teacher_access', true)
-            || $this->security->isGranted('ROLE_ADMIN')
-        ) {
-            return;
-        }
-
-        $quiz = $this->entityManager->getRepository(CQuiz::class)->findOneBy(['resourceNode' => (int) $node->getId()]);
-        if ($quiz instanceof CQuiz) {
-            throw new AccessDeniedException('You are not allowed to change this exercise visibility.');
         }
     }
 

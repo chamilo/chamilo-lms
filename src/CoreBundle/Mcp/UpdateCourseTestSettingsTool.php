@@ -8,8 +8,8 @@ namespace Chamilo\CoreBundle\Mcp;
 
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\ResourceLink;
+use Chamilo\CoreBundle\Helpers\ResourceVisibilityLockHelper;
 use Chamilo\CoreBundle\Service\Mcp\McpTeacherCourseContext;
-use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CQuiz;
 use DateTime;
 use Doctrine\DBAL\Types\Types;
@@ -19,7 +19,6 @@ use Mcp\Capability\Attribute\McpTool;
 use Mcp\Exception\ToolCallException;
 use RuntimeException;
 use Security;
-use Symfony\Bundle\SecurityBundle\Security as SymfonySecurity;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Throwable;
 
@@ -30,8 +29,7 @@ final readonly class UpdateCourseTestSettingsTool
     public function __construct(
         private McpTeacherCourseContext $courseContext,
         private EntityManagerInterface $entityManager,
-        private SettingsManager $settingsManager,
-        private SymfonySecurity $security,
+        private ResourceVisibilityLockHelper $visibilityLockHelper,
     ) {}
 
     /**
@@ -138,15 +136,14 @@ final readonly class UpdateCourseTestSettingsTool
             }
 
             if (null !== $publish) {
-                if (!$this->security->isGranted('ROLE_ADMIN')
-                    && 'true' === $this->settingsManager->getSetting('exercise.limit_exercise_teacher_access', true)
-                ) {
-                    throw new AccessDeniedException('You are not allowed to change this exercise visibility.');
-                }
                 $visibility = $publish
                     ? ResourceLink::VISIBILITY_PUBLISHED
                     : ResourceLink::VISIBILITY_DRAFT;
                 if ($resourceLink->getVisibility() !== $visibility) {
+                    $lockReason = $this->visibilityLockHelper->getTestLockReason($quiz);
+                    if (null !== $lockReason) {
+                        throw new AccessDeniedException($lockReason);
+                    }
                     $resourceLink->setVisibility($visibility);
                     $this->entityManager->persist($resourceLink);
                     $changedFields[] = 'visibility';

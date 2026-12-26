@@ -1825,7 +1825,7 @@ function _api_format_user($user, $add_password = false, $loadAvatars = true)
     $userIdHash = UserManager::generateUserHash($user_id);
     $sendMessage = api_get_path(WEB_AJAX_PATH).'user_manager.ajax.php?a=get_user_popup&hash='.$userIdHash;
     $result['complete_name_with_message_link'] = Display::url(
-        $result['complete_name_with_username'],
+        htmlspecialchars((string) $result['complete_name_with_username'], ENT_QUOTES, 'UTF-8'),
         $sendMessage,
         ['class' => 'ajax']
     );

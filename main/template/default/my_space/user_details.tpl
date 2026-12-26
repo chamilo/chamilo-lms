@@ -5,7 +5,7 @@
 {% endif %}
 
 <div class="page-header">
-    <h3>{{ user.complete_name }}</h3>
+    <h3>{{ user.complete_name|e }}</h3>
 </div>
 <!-- NO DETAILS -->
 {% if details != true %}

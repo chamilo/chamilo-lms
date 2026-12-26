@@ -139,6 +139,8 @@ class SlackEventSubscriber implements EventSubscriberInterface
             || !$course instanceof Course
             || !$course->isActive()
             || null !== $event->getGroup()
+            // A group forum is linked to its course only: the group is in the forum itself.
+            || (int) $forum->getForumOfGroup() > 0
             || !$this->isPublishedToWholeCourse($forum, $course, $event->getSession())
             || $this->postIsHiddenFromTheCourse($post, $course, $event->getSession())
             || !$this->isChannelEventEnabled(SlackPlugin::SETTING_NOTIFY_FORUM_POSTS, $course)

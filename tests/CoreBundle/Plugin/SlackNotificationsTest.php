@@ -229,6 +229,22 @@ final class SlackNotificationsTest extends AbstractApiTest
         self::assertSame('Posted by '.$author->getFullName(), $request['body']['blocks'][2]['elements'][0]['text']);
     }
 
+    public function testPostOfAGroupForumStaysOutOfTheChannel(): void
+    {
+        $subscriber = $this->subscriber(['notify_forum_posts' => 'true']);
+        // As CourseGroupWriter creates it: linked to the whole course, the group is only in the forum.
+        $forum = (new CForum())->setTitle('Group')->setForumOfGroup('1')->setParent($this->course)->setCreator($this->getAdmin())->addCourseLink($this->course);
+        $this->getEntityManager()->persist($forum);
+        $this->getEntityManager()->flush();
+        $thread = (new CForumThread())->setTitle('Private thread')->setForum($forum);
+        $post = (new CForumPost())->setTitle('Private thread')->setPostText('Secret')->setThread($thread)->setForum($forum)->setUser($this->getAdmin());
+
+        $subscriber->onForumPostPublished(new ForumPostPublishedEvent($this->context(['post' => $post, 'new_thread' => true])));
+        $subscriber->flush();
+
+        self::assertSame([], $this->requests);
+    }
+
     public function testGradesGoOnlyToEachLearnerByDirectMessage(): void
     {
         $subscriber = $this->subscriber(['notify_grades' => 'true']);

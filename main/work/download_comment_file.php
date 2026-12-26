@@ -32,7 +32,7 @@ if (empty($workData['file_path']) ||
 
 $work = get_work_data_by_id($workData['work_id']);
 
-protectWork($courseInfo, $work['parent_id']);
+protectWork($courseInfo, $work['parent_id'], user_is_author($workData['work_id']));
 
 $userHasAccess = api_is_coach() ||
     api_is_allowed_to_edit(false, false, true) ||

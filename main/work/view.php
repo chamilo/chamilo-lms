@@ -15,7 +15,7 @@ if (empty($work)) {
 }
 
 $courseInfo = api_get_course_info();
-protectWork($courseInfo, $work['parent_id']);
+protectWork($courseInfo, $work['parent_id'], user_is_author($id));
 
 $action = $_REQUEST['action'] ?? null;
 $page = $_REQUEST['page'] ?? null;

@@ -9,10 +9,10 @@ namespace Chamilo\CoreBundle\Service\Gradebook;
 use Chamilo\CoreBundle\ApiResource\Gradebook\GradebookEvaluationResults;
 use Chamilo\CoreBundle\ApiResource\Gradebook\GradebookLearnerReport;
 use Chamilo\CoreBundle\ApiResource\Gradebook\GradebookReport;
+use Chamilo\CoreBundle\Component\Mpdf\SafeMpdf;
 use Chamilo\CoreBundle\Helpers\CsvFormulaEscaper;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use DOMDocument;
-use Mpdf\Mpdf;
 use Mpdf\Output\Destination;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
@@ -516,7 +516,7 @@ final readonly class GradebookExportService
 
     private function createPdfResponse(string $html, string $fileName, string $title, string $orientation): Response
     {
-        $pdf = new Mpdf([
+        $pdf = new SafeMpdf([
             'format' => 'A4',
             'mode' => 'utf-8',
             'orientation' => $orientation,

@@ -77,6 +77,46 @@ final class FillBlanksStudentAnswerTest extends KernelTestCase
         self::assertTrue(FillBlanks::isStudentAnswerGood($info['student_answer'][0], 'f(x)', true));
     }
 
+    /**
+     * The score is computed again from the saved answer, so an apostrophe must not depend on how it was written.
+     *
+     * @dataProvider rightAnswersWithApostrophe
+     */
+    public function testAnAnswerWithAnApostropheIsCorrectBeforeAndAfterItIsSaved(string $rightAnswer): void
+    {
+        $submitted = FillBlanks::clearStudentAnswer("l'eau");
+        $info = FillBlanks::getAnswerInfo($this->save($submitted, 0), true);
+
+        self::assertTrue(FillBlanks::isStudentAnswerGood($submitted, $rightAnswer));
+        self::assertTrue(FillBlanks::isStudentAnswerGood($info['student_answer'][0], $rightAnswer, true));
+        self::assertFalse(FillBlanks::isStudentAnswerGood("l'air", $rightAnswer, true));
+    }
+
+    /**
+     * @return iterable<string, array{0: string}>
+     */
+    public static function rightAnswersWithApostrophe(): iterable
+    {
+        yield 'entity' => ['l&#39;eau'];
+
+        yield 'entity with a leading zero' => ['l&#039;eau'];
+
+        yield 'character' => ["l'eau"];
+
+        yield 'one of several answers' => ['le vin||l&#39;eau'];
+    }
+
+    public function testAMenuOptionWithAnApostropheIsCorrectBeforeAndAfterItIsSaved(): void
+    {
+        $menu = 'l&#39;eau|le vin';
+        [$option] = FillBlanks::getFillTheBlankMenuAnswers($menu, false);
+        $info = FillBlanks::getAnswerInfo($this->save($option, 0), true);
+
+        self::assertTrue(FillBlanks::isStudentAnswerGood(sha1($option), $menu));
+        self::assertTrue(FillBlanks::isStudentAnswerGood($info['student_answer'][0], $menu, true));
+        self::assertFalse(FillBlanks::isStudentAnswerGood('le vin', $menu, true));
+    }
+
     public function testTheCorrectionPageShowsTheAnswerAsText(): void
     {
         $payload = '<img src=x onerror=alert(1)>';

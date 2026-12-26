@@ -30,6 +30,7 @@ use Chamilo\CourseBundle\Entity\CQuiz;
 use Chamilo\CourseBundle\Entity\CQuizDestinationResult;
 use Chamilo\CourseBundle\Entity\CQuizQuestion;
 use Chamilo\CourseBundle\Entity\CQuizQuestionCategory;
+use Chamilo\CourseBundle\Repository\CLpItemRepository;
 use Chamilo\CourseBundle\Repository\CQuizRepository;
 use DateTime;
 use DateTimeInterface;
@@ -106,6 +107,7 @@ final readonly class ExerciseRuntimeFinishProcessor implements ProcessorInterfac
         private ExerciseAttemptScoringService $exerciseAttemptScoringService,
         private ExerciseNotificationManager $exerciseNotificationManager,
         private TrackEExerciseRepository $trackEExerciseRepository,
+        private CLpItemRepository $lpItemRepository,
     ) {}
 
     /**
@@ -305,7 +307,8 @@ final readonly class ExerciseRuntimeFinishProcessor implements ProcessorInterfac
 
     /**
      * Attempts are limited per learning path context. An attempt that started in another context only moves to this
-     * one while it has room; otherwise finishing with other ids in the URL would free the limit where it started.
+     * one if it could start here and there is room; otherwise finishing with other ids in the URL would free the
+     * limit where it started.
      *
      * @param array{lpId: int, lpItemId: int, lpItemViewId: int} $lpContext
      */
@@ -327,10 +330,21 @@ final readonly class ExerciseRuntimeFinishProcessor implements ProcessorInterfac
             return true;
         }
 
+        $sessionId = null !== $session ? (int) $session->getId() : null;
+        if (!$this->lpItemRepository->hasPublishedQuizItem(
+            $lpContext['lpItemId'],
+            $lpContext['lpId'],
+            (int) $quiz->getIid(),
+            (int) $course->getId(),
+            $sessionId,
+        )) {
+            return false;
+        }
+
         return $this->trackEExerciseRepository->countUserAttemptsInContext(
             (int) $quiz->getIid(),
             (int) $course->getId(),
-            null !== $session ? (int) $session->getId() : null,
+            $sessionId,
             (int) $user->getId(),
             $lpContext,
         ) < $maxAttempt;

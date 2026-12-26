@@ -221,7 +221,7 @@ if (count($userList) == 0) {
     echo '</th></tr>';
     $allowComments = api_get_configuration_value('allow_gradebook_comments');
     foreach ($userList as $index => $value) {
-        $userData = api_get_person_name($value['firstname'], $value['lastname']).' ('.$value['username'].')';
+        $userData = htmlspecialchars(api_get_person_name($value['firstname'], $value['lastname']), ENT_QUOTES, 'UTF-8').' ('.$value['username'].')';
         echo '<tr>
                 <td width="70%">'.$userData.'</td>';
         echo '<td>';

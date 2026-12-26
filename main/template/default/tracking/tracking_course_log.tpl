@@ -186,14 +186,14 @@ $(function () {
                                 <div class="avatar">
                                     <span class="round">
                                         <img
-                                                title="{{ student.fullname }}"
-                                                alt="{{ student.fullname }}"
+                                                title="{{ student.fullname|e }}"
+                                                alt="{{ student.fullname|e }}"
                                                 src="{{ student.avatar }}"
                                                 width="40px">
                                     </span>
                                 </div>
                                 <div class="info">
-                                    <h3 class="name">{{ student.fullname }}</h3>
+                                    <h3 class="name">{{ student.fullname|e }}</h3>
                                     <div class="progress">
                                         <div
                                             class="progress-bar progress-bar-success progress-bar-striped"

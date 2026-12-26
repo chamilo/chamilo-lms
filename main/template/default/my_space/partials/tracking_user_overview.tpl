@@ -6,10 +6,10 @@
                     <img src="{{ item.avatar }}" class="img-circle">
                 </div>
                 <div class="user">
-                    <a title="{{ item.complete_name }}" href="{{ _p.web }}main/social/profile.php?u={{ item.id }}" class="name">
-                        {{ item.complete_name }}
+                    <a title="{{ item.complete_name|e }}" href="{{ _p.web }}main/social/profile.php?u={{ item.id }}" class="name">
+                        {{ item.complete_name|e }}
                     </a>
-                    <div class="username">{{ item.username }}</div>
+                    <div class="username">{{ item.username|e }}</div>
                 </div>
                 <div class="summary-course">
                     {% if item.course %}

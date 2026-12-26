@@ -73,6 +73,9 @@ final class CStudioPublishedImagesTest extends AbstractApiTest
         $this->assertFalse($this->assets->fileExists(self::PAGE.'/secret-9987.txt'));
     }
 
+    /**
+     * @psalm-suppress UndefinedFunction setUp() loads the legacy file that declares pagePrepareFileProcess()
+     */
     private function publish(string $html): void
     {
         ob_start();

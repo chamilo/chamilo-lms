@@ -13,6 +13,7 @@ use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 use Database;
+use Doctrine\DBAL\Connection;
 use SessionManager;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session as HttpSession;
@@ -50,7 +51,7 @@ final class SessionAccessControlTest extends AbstractApiTest
 
     // ---------------------------------------------------------------- helpers
 
-    private function conn(): \Doctrine\DBAL\Connection
+    private function conn(): Connection
     {
         return $this->getEntityManager()->getConnection();
     }
@@ -141,7 +142,6 @@ final class SessionAccessControlTest extends AbstractApiTest
             [$sessionId, $userId, $type]
         );
     }
-
 
     private array $users = [];
 

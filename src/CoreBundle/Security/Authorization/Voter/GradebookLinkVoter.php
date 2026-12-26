@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Security\Authorization\Voter;
 
+use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\GradebookLink;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\State\Gradebook\GradebookLinkResourceResolver;
@@ -106,6 +107,13 @@ final class GradebookLinkVoter extends Voter
         }
 
         $session = $link->getCategory()->getSession();
+
+        // Only the coaches read the gradebook of a Closed course.
+        if (Course::CLOSED === $course->getVisibility()) {
+            return null !== $session
+                && ($session->hasUserAsGeneralCoach($user) || $session->hasCourseCoachInCourse($user, $course));
+        }
+
         if (null === $session) {
             return $course->hasSubscriptionByUser($user);
         }

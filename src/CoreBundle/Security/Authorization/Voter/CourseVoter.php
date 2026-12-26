@@ -112,6 +112,19 @@ class CourseVoter extends Voter
                     return false;
                 }
 
+                // Course::CLOSED is only accessible to the teachers.
+                if (Course::CLOSED === $course->getVisibility()) {
+                    if (!$user instanceof User) {
+                        return false;
+                    }
+
+                    return $course->hasUserAsTeacher($user)
+                        || (null !== $session && (
+                            ($session->hasUserAsGeneralCoach($user) && $session->hasCourse($course))
+                            || $session->hasCourseCoachInCourse($user, $course)
+                        ));
+                }
+
                 // Course::OPEN_WORLD
                 if ($course->isPublic()) {
                     if ($user instanceof User

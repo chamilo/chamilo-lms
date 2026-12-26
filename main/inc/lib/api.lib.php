@@ -9065,6 +9065,15 @@ function api_can_login_as($loginAsUserId, $userId = null)
 }
 
 /**
+ * Checks if the current user can change the password, the e-mail, the status or the authentication source of another
+ * user. All of them give access to the account, so only the users who can login as that user can change them.
+ */
+function api_can_manage_credentials(int $userId): bool
+{
+    return $userId === (int) api_get_user_id() || api_can_login_as($userId);
+}
+
+/**
  * @return bool
  */
 function api_is_allowed_in_course()

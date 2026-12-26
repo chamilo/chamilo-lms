@@ -566,8 +566,13 @@ switch ($action) {
             $userId = (int) $userData['user_id'];
             $currentUserData = api_get_user_info($userId);
 
-            if (!$currentUserData) {
+            // Skip accounts the current user is not allowed to edit (e.g. a global admin).
+            if (!$currentUserData || !api_global_admin_can_edit_admin($userId, null, true)) {
                 continue;
+            }
+
+            if (!api_can_manage_credentials($userId)) {
+                unset($userData['email'], $userData['status'], $userData['password']);
             }
 
             $updatedData = [

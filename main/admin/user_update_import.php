@@ -170,6 +170,15 @@ function _updateUsers(
             if ($resetPassword && $sendEmail == false) {
                 $sendEmail = true;
             }
+            if ((0 !== $changePassMethod || $email != $userInfo['email'] || $status != $userInfo['status'])
+                && !api_can_manage_credentials($user_id)
+            ) {
+                Display::addFlash(
+                    Display::return_message(get_lang('NotAllowed').': '.$userInfo['complete_name_with_username'], 'warning')
+                );
+                continue;
+            }
+
             $extra = [];
             if ($askNewPassword) {
                 $extra['ask_new_password'] = 1;

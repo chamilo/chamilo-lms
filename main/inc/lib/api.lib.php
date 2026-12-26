@@ -9041,8 +9041,15 @@ function api_can_login_as($loginAsUserId, $userId = null)
         return false;
     };
 
-    $allowSessionAdmin = function () use ($userInfo) {
+    $allowSessionAdmin = function () use ($userInfo, $loginAsUserId) {
         if (!api_is_session_admin()) {
+            return false;
+        }
+
+        // A user who is not assigned to the current URL cannot log in there.
+        if (api_is_multiple_url_enabled()
+            && !in_array(api_get_current_access_url_id(), api_get_access_url_from_user($loginAsUserId))
+        ) {
             return false;
         }
 

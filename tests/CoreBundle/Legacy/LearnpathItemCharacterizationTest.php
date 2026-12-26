@@ -1166,7 +1166,7 @@ final class LearnpathItemCharacterizationTest extends KernelTestCase
         $lp = $this->newLpRow('li_terms');
         $a = $this->addItem($lp, 'li_a');
         $item = $this->item($a);
-        $this->assertSame($this->mappedNull(), $item->get_terms());
+        $this->assertNull($item->get_terms());
 
         $this->assertTrue($item->set_terms('b,a'));
         $this->assertSame('b,a', $item->get_terms(), 'a never-set (NULL) column adds no empty term');

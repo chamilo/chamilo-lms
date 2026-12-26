@@ -19,6 +19,7 @@ use Doctrine\DBAL\Driver\Statement;
 use Doctrine\DBAL\ParameterType;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use ReflectionClass;
 
 /**
  * The raw SQL of the legacy code is written for MySQL/MariaDB: SQL Server (beta) has no LIMIT, no backticks and
@@ -26,6 +27,39 @@ use PHPUnit\Framework\TestCase;
  */
 final class SqlServerSqlRewriterTest extends TestCase
 {
+    private const SCHEMA_STATE = [
+        'oracleClobColumns' => [],
+        'oracleTableColumns' => [],
+        'oracleClobPattern' => null,
+        'oracleEmptyAsNull' => [],
+    ];
+
+    /**
+     * @var array<string, mixed>
+     */
+    private array $schemaState = [];
+
+    /**
+     * The rewriter keeps what it knows of the Oracle schema in static properties, filled when the connection opens. A
+     * test starts without it, and puts it back for the tests that run later on the live connection.
+     */
+    protected function setUp(): void
+    {
+        $rewriter = new ReflectionClass(SqlServerSqlRewriter::class);
+        foreach (self::SCHEMA_STATE as $property => $empty) {
+            $this->schemaState[$property] = $rewriter->getStaticPropertyValue($property);
+            $rewriter->setStaticPropertyValue($property, $empty);
+        }
+    }
+
+    protected function tearDown(): void
+    {
+        $rewriter = new ReflectionClass(SqlServerSqlRewriter::class);
+        foreach ($this->schemaState as $property => $value) {
+            $rewriter->setStaticPropertyValue($property, $value);
+        }
+    }
+
     #[DataProvider('rewrittenProvider')]
     public function testRewritesWhatSqlServerRefuses(string $sql, string $expected): void
     {
@@ -90,6 +124,11 @@ final class SqlServerSqlRewriterTest extends TestCase
         yield 'a subquery in the select list is not repeated in the group by' => [
             'SELECT c.id, (SELECT MAX(x) FROM t) AS m FROM course c GROUP BY c.id',
             'SELECT c.id, (SELECT MAX(x) FROM t) AS m FROM course c GROUP BY c.id',
+        ];
+
+        yield 'the escape character follows a whole concatenation' => [
+            "SELECT a FROM t WHERE a LIKE '%' || ? || '%' AND b = 1",
+            "SELECT a FROM t WHERE a LIKE '%' || ? || '%' ESCAPE '\\' AND b = 1",
         ];
 
         yield 'LIKE says its escape character, like MySQL has by default' => [
@@ -450,6 +489,17 @@ final class SqlServerSqlRewriterTest extends TestCase
         self::assertSame("SELECT DATE_FORMAT(x, '%Q') FROM t", SqlServerSqlRewriter::rewrite("SELECT DATE_FORMAT(x, '%Q') FROM t"), 'A code that is not known leaves the call alone.');
     }
 
+    public function testOracleRewritesALongTextColumnInsideTheNullTest(): void
+    {
+        SqlServerSqlRewriter::setOracleTableColumns(['track_e_default' => [['DEFAULT_ID', false], ['DEFAULT_VALUE', true]]]);
+        SqlServerSqlRewriter::setOracleEmptyAsNullColumns(['track_e_default' => ['default_value']]);
+
+        self::assertSame(
+            "SELECT COUNT(*) FROM track_e_default WHERE (default_value IS NULL OR DBMS_LOB.COMPARE(UPPER(default_value), UPPER('a')) <> 0)",
+            SqlServerSqlRewriter::rewriteForOracleWithSwaps("SELECT COUNT(*) FROM track_e_default WHERE default_value <> 'a'")[0],
+        );
+    }
+
     public function testOracleCountsTheNullOfAColumnThatHoldsAnEmptyStringInANotEqualComparison(): void
     {
         SqlServerSqlRewriter::setOracleTableColumns([
@@ -473,6 +523,16 @@ final class SqlServerSqlRewriterTest extends TestCase
                 "SELECT COUNT(*) FROM track_e_exercises te WHERE (te.status IS NULL OR te.status NOT IN ('a', 'b')) OR te.score <> 3",
                 $oracle("SELECT COUNT(*) FROM track_e_exercises te WHERE te.status NOT IN ('a', 'b') OR te.score <> 3"),
             );
+            // A bound '' is NULL too: an equal status has to find it, and an assignment stays an assignment.
+            self::assertSame(
+                'SELECT COUNT(*) FROM track_e_exercises t0_ WHERE NVL(t0_.status, CHR(1)) = NVL(?, CHR(1))',
+                $oracle('SELECT COUNT(*) FROM track_e_exercises t0_ WHERE t0_.status = ?'),
+            );
+            self::assertSame(
+                'UPDATE track_e_exercises SET status = ? WHERE exe_id = ?',
+                $oracle('UPDATE track_e_exercises SET status = ? WHERE exe_id = ?'),
+            );
+
             // The column of another table that is called the same, a number, and a column on the right are left alone.
             self::assertSame("SELECT COUNT(*) FROM \"USER\" u WHERE u.status <> 'x'", $oracle("SELECT COUNT(*) FROM user u WHERE u.status <> 'x'"));
             self::assertSame('SELECT COUNT(*) FROM track_e_exercises te WHERE te.score <> 3', $oracle('SELECT COUNT(*) FROM track_e_exercises te WHERE te.score <> 3'));
@@ -837,5 +897,29 @@ final class SqlServerSqlRewriterTest extends TestCase
 
         [$days] = SqlServerSqlRewriter::rewriteForOracleWithSwaps('SELECT TIMESTAMPDIFF(DAY, a, b) FROM t');
         self::assertStringContainsString('TIMESTAMPDIFF(DAY, a, b)', $days, 'Only the unit of seconds is translated.');
+    }
+    public function testAnAverageKeepsItsDecimals(): void
+    {
+        $this->assertSame('SELECT AVG( 1.0 * (progress)) FROM t', SqlServerSqlRewriter::rewrite('SELECT AVG(progress) FROM t'));
+        $this->assertSame(
+            'SELECT ROUND(AVG(DISTINCT 1.0 * ( COALESCE(a, 0))), 2) FROM t',
+            SqlServerSqlRewriter::rewrite('SELECT ROUND(AVG(DISTINCT COALESCE(a, 0)), 2) FROM t')
+        );
+        $this->assertSame('SELECT \'avg(x)\' FROM t', SqlServerSqlRewriter::rewrite('SELECT \'avg(x)\' FROM t'));
+    }
+
+    public function testLengthHasAnotherName(): void
+    {
+        $this->assertSame('SELECT LEN(a), CHAR_LENGTH FROM t', SqlServerSqlRewriter::rewrite('SELECT LENGTH(a), CHAR_LENGTH FROM t'));
+    }
+
+    public function testAnUpdateThroughAnAliasNamesItsTableInAFromClause(): void
+    {
+        $this->assertSame(
+            'UPDATE t SET t.count = (SELECT COUNT(*) FROM r WHERE r.tag_id = t.id)  FROM tag t WHERE t.count <> ?',
+            SqlServerSqlRewriter::rewrite('UPDATE tag t SET t.count = (SELECT COUNT(*) FROM r WHERE r.tag_id = t.id) WHERE t.count <> ?')
+        );
+        $this->assertSame('UPDATE u SET u.active = ? FROM [user] u ', SqlServerSqlRewriter::rewrite('UPDATE user AS u SET u.active = ?'));
+        $this->assertSame('UPDATE tag SET count = 0', SqlServerSqlRewriter::rewrite('UPDATE tag SET count = 0'));
     }
 }

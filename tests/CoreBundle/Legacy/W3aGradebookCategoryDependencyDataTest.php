@@ -69,7 +69,7 @@ final class W3aGradebookCategoryDependencyDataTest extends KernelTestCase
         $id = $this->category('w3a_nodep', null, null, null);
 
         $this->assertSame(
-            ['depends' => $this->mappedNull(), 'minimum_to_validate' => null, 'gradebooks_to_validate_in_dependence' => null],
+            ['depends' => null, 'minimum_to_validate' => null, 'gradebooks_to_validate_in_dependence' => null],
             GradebookUtils::getCategoryDependencyData($id)
         );
     }

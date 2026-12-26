@@ -9,7 +9,6 @@ namespace Chamilo\Tests\CoreBundle\Legacy;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Repository\SettingsCurrentRepository;
 use Doctrine\DBAL\Connection;
-use Doctrine\DBAL\Platforms\OraclePlatform;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session as HttpSession;
@@ -110,9 +109,7 @@ final class W3aSettingsCurrentAdminTest extends KernelTestCase
         $subkeys = $this->repo->findSubkeysByVariable($var);
 
         sort($subkeys);
-        // A missing subkey is NULL, and '' through a mapped read on Oracle, which has no empty string.
-        $noSubkey = $this->conn->getDatabasePlatform() instanceof OraclePlatform ? '' : null;
-        $this->assertSame([$noSubkey, 'one', 'one', 'two'], $subkeys);
+        $this->assertSame([null, 'one', 'one', 'two'], $subkeys);
         $this->assertSame([], $this->repo->findSubkeysByVariable('w3a_missing_'.uniqid()));
     }
 }

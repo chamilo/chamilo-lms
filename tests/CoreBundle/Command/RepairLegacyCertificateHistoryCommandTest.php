@@ -8,6 +8,7 @@ namespace Chamilo\Tests\CoreBundle\Command;
 
 use Chamilo\Tests\ChamiloTestTrait;
 use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Console\Command\Command;
@@ -48,6 +49,9 @@ final class RepairLegacyCertificateHistoryCommandTest extends KernelTestCase
 
     private function runCommand(array $args): CommandTester
     {
+        if (!$this->conn()->getDatabasePlatform() instanceof AbstractMySQLPlatform) {
+            $this->markTestSkipped('The command reads the MySQL database of a 1.11 platform: upgrades are MySQL/MariaDB only.');
+        }
         $tester = new CommandTester((new Application(self::$kernel))->find('chamilo:migration:repair-legacy-certificate-history'));
         $tester->execute($args + ['--source-database' => $this->conn()->fetchOne('SELECT DATABASE()'), '--legacy-root' => $this->root]);
 

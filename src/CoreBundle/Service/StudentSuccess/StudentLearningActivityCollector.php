@@ -212,7 +212,8 @@ final readonly class StudentLearningActivityCollector
                 'viewCount' => (int) ($row['view_count'] ?? 0),
                 'lastItemId' => (int) ($row['last_item'] ?? 0),
                 'progress' => null !== $row['progress'] ? (int) $row['progress'] : null,
-                'completionDate' => null !== $row['completion_date'] ? (string) $row['completion_date'] : null,
+                // Oracle (beta) gives a date with its time.
+                'completionDate' => null !== $row['completion_date'] ? substr((string) $row['completion_date'], 0, 10) : null,
                 'items' => $itemsByView[$viewId] ?? [],
             ];
         }

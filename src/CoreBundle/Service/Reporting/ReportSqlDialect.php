@@ -19,6 +19,8 @@ use Symfony\Component\DependencyInjection\Attribute\Exclude;
 
 use const PREG_SPLIT_DELIM_CAPTURE;
 use const PREG_SPLIT_NO_EMPTY;
+use const SORT_FLAG_CASE;
+use const SORT_STRING;
 
 /**
  * SQL expression builder for the few date computations the reports cannot express in a platform-neutral way.
@@ -217,8 +219,8 @@ final readonly class ReportSqlDialect
 
     /**
      * The distinct values of a column in ascending order, joined by ", " (MySQL's GROUP_CONCAT(DISTINCT x ORDER BY x
-     * SEPARATOR ', ')); an aggregate expression. Not available on SQL Server: its STRING_AGG() has no DISTINCT, so
-     * an emulation would silently return duplicates.
+     * SEPARATOR ', ')); an aggregate expression. SQL Server's STRING_AGG() has no DISTINCT, so the values it returns
+     * are only complete once the result went through distinctList().
      */
     public function groupConcatDistinct(string $column): string
     {
@@ -236,8 +238,37 @@ final readonly class ReportSqlDialect
         if ($this->platform instanceof OraclePlatform) {
             return "LISTAGG(DISTINCT $column, ', ') WITHIN GROUP (ORDER BY $column)";
         }
+        if ($this->platform instanceof SQLServerPlatform) {
+            // A separator that no title holds, so that distinctList() can tell the values apart.
+            return "STRING_AGG(CAST($column AS NVARCHAR(MAX)), CHAR(31))";
+        }
 
         throw $this->unsupported();
+    }
+
+    /**
+     * A long text column as a value that can be grouped and compared: Oracle refuses both on a CLOB.
+     */
+    public function comparableText(string $column): string
+    {
+        $this->assertColumn($column);
+
+        return $this->platform instanceof OraclePlatform ? "DBMS_LOB.SUBSTR($column, 1000, 1)" : $column;
+    }
+
+    /**
+     * The list a groupConcatDistinct() column is meant to hold. Only SQL Server needs work: the other database
+     * platforms already return it.
+     */
+    public function distinctList(?string $value): ?string
+    {
+        if (null === $value || !$this->platform instanceof SQLServerPlatform) {
+            return $value;
+        }
+        $values = array_unique(explode("\x1F", $value));
+        sort($values, SORT_STRING | SORT_FLAG_CASE);
+
+        return implode(', ', $values);
     }
 
     /**

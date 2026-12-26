@@ -131,8 +131,10 @@ class ReportSqlDialectTest extends TestCase
             $d->greatest('a', 'b')
         );
 
-        $this->expectException(LogicException::class);
-        $d->groupConcatDistinct('x');
+        $this->assertSame('STRING_AGG(CAST(x AS NVARCHAR(MAX)), CHAR(31))', $d->groupConcatDistinct('x'));
+        $this->assertSame('Algebra, biology', $d->distinctList("biology\x1FAlgebra\x1Fbiology"));
+        $this->assertNull($d->distinctList(null));
+        $this->assertSame('b, a, b', (new ReportSqlDialect(new MySQLPlatform()))->distinctList('b, a, b'));
     }
 
     public function testOracleExpressions(): void

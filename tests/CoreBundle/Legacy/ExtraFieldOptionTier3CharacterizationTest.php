@@ -135,8 +135,8 @@ class ExtraFieldOptionTier3CharacterizationTest extends AbstractApiTest
                 'field_id' => $field,
                 'option_value' => 'val1',
                 'display_text' => 'Shown',
-                'priority' => $this->mappedNull(),
-                'priority_message' => $this->mappedNull(),
+                'priority' => null,
+                'priority_message' => null,
                 'option_order' => 3,
             ],
             $row

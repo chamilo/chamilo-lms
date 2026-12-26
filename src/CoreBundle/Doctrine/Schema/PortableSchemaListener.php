@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Doctrine\Schema;
 
+use Chamilo\CoreBundle\Doctrine\Dbal\Oracle12cPlatform;
 use Chamilo\CoreBundle\Doctrine\Dbal\SqlServerCascadeTriggers;
 use Chamilo\CoreBundle\Doctrine\Type\CitextType;
 use Chamilo\CoreBundle\Doctrine\Type\PostgreSqlBooleanType;
@@ -204,7 +205,43 @@ final class PortableSchemaListener
             return 0;
         }
 
-        return self::boundIndexedTextColumns($schema) + self::boundShortTextColumns($schema) + self::allowEmptyStringsAsNull($schema);
+        // The unique keys first: they read which columns are nullable in the entities, before more of them become so.
+        return self::boundIndexedTextColumns($schema) + self::boundShortTextColumns($schema)
+            + self::allowNullsInUniqueKeys($schema) + self::allowEmptyStringsAsNull($schema);
+    }
+
+    /**
+     * On the other databases a row with a NULL in a unique key never collides. Oracle does compare two rows whose key
+     * is partly NULL, so the index is marked for Oracle12cPlatform to leave those rows out of it.
+     */
+    private static function allowNullsInUniqueKeys(Schema $schema): int
+    {
+        $changed = 0;
+
+        foreach ($schema->getTables() as $table) {
+            foreach ($table->getIndexes() as $index) {
+                if (!$index->isUnique() || $index->isPrimary() || \count($index->getColumns()) < 2) {
+                    continue;
+                }
+                $nullable = array_values(array_filter(
+                    $index->getColumns(),
+                    static fn (string $column): bool => !$table->getColumn($column)->getNotnull()
+                ));
+                if ([] === $nullable) {
+                    continue;
+                }
+
+                $table->dropIndex($index->getName());
+                $table->addUniqueIndex(
+                    $index->getColumns(),
+                    $index->getName(),
+                    $index->getOptions() + [Oracle12cPlatform::NULLS_DISTINCT => $nullable]
+                );
+                ++$changed;
+            }
+        }
+
+        return $changed;
     }
 
     /**

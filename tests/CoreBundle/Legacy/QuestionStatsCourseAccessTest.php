@@ -63,6 +63,20 @@ final class QuestionStatsCourseAccessTest extends KernelTestCase
         self::assertFalse($this->isManaged($course, $learner), 'A teacher who only follows the course as a learner.');
     }
 
+    public function testAFollowUpOfTheCourseDoesNotHideTheTeacherSubscription(): void
+    {
+        $course = $this->createCourse('QS follow-up '.uniqid());
+        $user = $this->createTeacher('followup');
+        foreach ([[1, 4], [0, CourseRelUser::TEACHER]] as [$relationType, $status]) {
+            $this->em->persist(
+                (new CourseRelUser())->setCourse($course)->setUser($user)->setRelationType($relationType)->setStatus($status)
+            );
+            $this->em->flush();
+        }
+
+        self::assertTrue($this->isManaged($course, $user));
+    }
+
     public function testTheCoachesOfASessionManageOnlyTheCoursesTheyCoach(): void
     {
         $course = $this->createCourse('QS session '.uniqid());

@@ -155,6 +155,10 @@ final readonly class IllustrateDocumentParagraphTool
             throw new AccessDeniedException('The course was not found or is not managed by the authenticated teacher.');
         }
 
+        if ($course->isHidden() && !$this->security->isGranted('ROLE_ADMIN')) {
+            throw new AccessDeniedException('The course was not found or is not managed by the authenticated teacher.');
+        }
+
         $document = $this->documentContentService->resolveDocument(
             $course,
             $documentId,

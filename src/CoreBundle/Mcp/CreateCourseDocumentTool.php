@@ -159,6 +159,10 @@ final readonly class CreateCourseDocumentTool
             throw new AccessDeniedException('The course was not found or is not managed by the authenticated teacher.');
         }
 
+        if ($course->isHidden() && !$this->security->isGranted('ROLE_ADMIN')) {
+            throw new AccessDeniedException('The course was not found or is not managed by the authenticated teacher.');
+        }
+
         $title = trim(strip_tags($title));
         if ('' === $title) {
             throw new InvalidArgumentException('The document title is required.');

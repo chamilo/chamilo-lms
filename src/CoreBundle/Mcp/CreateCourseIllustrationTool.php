@@ -160,6 +160,10 @@ final readonly class CreateCourseIllustrationTool
             throw new AccessDeniedException('The course was not found or is not managed by the authenticated teacher.');
         }
 
+        if ($course->isHidden() && !$this->security->isGranted('ROLE_ADMIN')) {
+            throw new AccessDeniedException('The course was not found or is not managed by the authenticated teacher.');
+        }
+
         $enabledFeatures = $this->courseAiFeatureManager->ensureEnabled(
             $course,
             $user,

@@ -9,6 +9,7 @@ namespace Chamilo\CoreBundle\Mcp;
 use Chamilo\CoreBundle\Entity\Language;
 use Chamilo\CoreBundle\Repository\LanguageRepository;
 use Chamilo\CoreBundle\Service\Mcp\McpTeacherCourseContext;
+use Chamilo\CoreBundle\State\CourseSettings\CourseSettingsManager;
 use Doctrine\ORM\EntityManagerInterface;
 use InvalidArgumentException;
 use Mcp\Capability\Attribute\McpTool;
@@ -16,6 +17,7 @@ use Mcp\Exception\ToolCallException;
 use RuntimeException;
 use Security;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Throwable;
 
@@ -26,6 +28,7 @@ final readonly class UpdateCourseSettingsTool
         private LanguageRepository $languageRepository,
         private EntityManagerInterface $entityManager,
         private UrlGeneratorInterface $urlGenerator,
+        private CourseSettingsManager $courseSettingsManager,
     ) {}
 
     /**
@@ -104,7 +107,11 @@ final readonly class UpdateCourseSettingsTool
                     throw new InvalidArgumentException('The visibility must be one of the valid Chamilo course visibility values: 0, 1, 2, 3 or 4.');
                 }
                 if ($visibility !== $course->getVisibility()) {
-                    $course->setVisibility($visibility);
+                    try {
+                        $this->courseSettingsManager->changeVisibilityForAutomation($course, $visibility);
+                    } catch (HttpExceptionInterface $exception) {
+                        throw new AccessDeniedException($exception->getMessage());
+                    }
                     $changedFields[] = 'visibility';
                 }
             }

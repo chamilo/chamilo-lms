@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle\Security\Authorization;
 
+use Chamilo\CoreBundle\Entity\AccessUrl;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UserRelUser;
@@ -88,6 +89,34 @@ class LoginAsAuthorizationCheckerTest extends AbstractApiTest
                 $this->assertFalse($this->decide($sessionAdmin, $target), $status.' '.$role);
             }
         }
+    }
+
+    /**
+     * An account that is not assigned to the current URL cannot log in there, so nobody enters as that account.
+     */
+    public function testSessionAdminCannotImpersonateAnAccountOfAnotherUrl(): void
+    {
+        $this->allowSessionAdminLoginAsTeacher('false');
+        $sessionAdmin = $this->createUser('login_as_sa_4', '', '', 'ROLE_SESSION_MANAGER');
+        $learner = $this->createUserWithStatus('login_as_sa_here', STUDENT, 'ROLE_STUDENT');
+        $foreigner = $this->createUserWithStatus('login_as_sa_elsewhere', STUDENT, 'ROLE_STUDENT');
+
+        $em = $this->getEntityManager();
+        $otherUrl = (new AccessUrl())
+            ->setUrl('https://other-portal.example.com/')
+            ->setDescription('')
+            ->setActive(1)
+            ->setCreator($this->getUser('admin'))
+            ->setParent($this->getAccessUrl())
+        ;
+        $em->persist($otherUrl);
+        foreach ($foreigner->getPortals() as $portal) {
+            $portal->setUrl($otherUrl);
+        }
+        $em->flush();
+
+        $this->assertTrue($this->decide($sessionAdmin, $learner));
+        $this->assertFalse($this->decide($sessionAdmin, $foreigner));
     }
 
     // --- HR manager (DRH) paths -------------------------------------------------------

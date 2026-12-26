@@ -20,6 +20,7 @@ use DateTime;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
+use FillBlanks;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 
 use const ENT_QUOTES;
@@ -744,7 +745,7 @@ final readonly class ExerciseAttemptScoringService
                 $baseWordsWithBracket[] = $wordsWithBracket[$index] ?? '';
                 $baseWords[] = $words[$index] ?? '';
                 ++$index;
-                $studentAnswer[] = $words[$index] ?? '';
+                $studentAnswer[] = FillBlanks::decodeStudentAnswerSeparators($words[$index] ?? '');
                 ++$index;
                 $studentScore[] = $words[$index] ?? '0';
             }
@@ -791,7 +792,7 @@ final readonly class ExerciseAttemptScoringService
         for ($index = 0; $index < $count; ++$index) {
             $result .= (string) ($commonWords[$index] ?? '');
             $result .= (string) ($teacherInfo['words_with_bracket'][$index] ?? '');
-            $result .= $start.\FillBlanks::encodeStudentAnswerSeparators((string) ($studentAnswers[$index] ?? '')).$end;
+            $result .= $start.FillBlanks::encodeStudentAnswerSeparators((string) ($studentAnswers[$index] ?? '')).$end;
             $result .= $start.(string) ($studentScores[$index] ?? '0').$end;
         }
 

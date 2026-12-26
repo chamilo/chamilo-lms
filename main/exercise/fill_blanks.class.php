@@ -590,7 +590,7 @@ class FillBlanks extends Question
                 // It is checked special chars used in menu
                 $correctItem = self::replaceSpecialCharsForMenuValues($correctItem);
                 foreach ($resultOptions as $key => $value) {
-                    if ($correctItem == $value) {
+                    if (self::decodeApostrophes((string) $correctItem) == self::decodeApostrophes($value)) {
                         $selected = $key;
 
                         break;
@@ -738,18 +738,17 @@ class FillBlanks extends Question
         bool $studentAnswerIsHash = false
     ): bool {
         $result = false;
+        $studentAnswer = self::decodeApostrophes($studentAnswer);
         switch (self::getFillTheBlankAnswerType($correctAnswer)) {
             case self::FILL_THE_BLANK_MENU:
                 $listMenu = self::getFillTheBlankMenuAnswers($correctAnswer, false);
                 if ($studentAnswer != '' && isset($listMenu[0])) {
                     // First item is always the correct one.
                     $item = $listMenu[0];
-                    if (!$fromDatabase) {
+                    if (!$fromDatabase && $studentAnswerIsHash) {
                         $item = sha1($item);
-
-                        if (!$studentAnswerIsHash) {
-                            $studentAnswer = sha1($studentAnswer);
-                        }
+                    } else {
+                        $item = self::decodeApostrophes($item);
                     }
                     if ($item === $studentAnswer) {
                         $result = true;
@@ -761,7 +760,7 @@ class FillBlanks extends Question
                 $listSeveral = self::getFillTheBlankSeveralAnswers($correctAnswer);
                 $listSeveral = array_map(
                     function ($item) {
-                        return self::trimOption(api_html_entity_decode($item));
+                        return self::trimOption(self::decodeApostrophes(api_html_entity_decode($item)));
                     },
                     $listSeveral
                 );
@@ -770,7 +769,7 @@ class FillBlanks extends Question
                 break;
             case self::FILL_THE_BLANK_STANDARD:
             default:
-                $correctAnswer = api_html_entity_decode($correctAnswer);
+                $correctAnswer = self::decodeApostrophes(api_html_entity_decode($correctAnswer));
                 //$studentAnswer = htmlspecialchars($studentAnswer);
                 $result = self::trimOption($studentAnswer) == self::trimOption($correctAnswer);
                 break;
@@ -1451,7 +1450,15 @@ class FillBlanks extends Question
      */
     public static function encodeStudentAnswerSeparators(string $answer): string
     {
-        return strtr(str_replace(['&#039;', '&#39;'], "'", $answer), self::ENCODED_SEPARATORS);
+        return strtr(self::decodeApostrophes($answer), self::ENCODED_SEPARATORS);
+    }
+
+    /**
+     * The editor writes the apostrophe of a right answer as an entity or as it is. Both are the same answer.
+     */
+    private static function decodeApostrophes(string $text): string
+    {
+        return str_replace(['&#039;', '&#39;'], "'", $text);
     }
 
     /**

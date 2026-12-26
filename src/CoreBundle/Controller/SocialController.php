@@ -1132,21 +1132,37 @@ class SocialController extends AbstractController
         try {
             switch ($action) {
                 case 'accept':
-                    $userRole = $usergroupRepository->getUserGroupRole($groupId, $userId);
-                    if (\in_array(
-                        $userRole,
-                        [
-                            Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION_SENT_BY_USER,
-                            Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION,
-                        ]
-                    )) {
+                    // Only an invitation made by the group can be accepted: a request to join waits for a moderator.
+                    if (Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION === $usergroupRepository->getUserGroupRole((int) $groupId, $userId)) {
                         $usergroupRepository->updateUserRole($userId, $groupId, Usergroup::GROUP_USER_PERMISSION_READER);
                     }
 
                     break;
 
                 case 'join':
-                    $usergroupRepository->addUserToGroup($userId, $groupId);
+                    $role = $usergroupRepository->getUserGroupRole((int) $groupId, $userId);
+                    if (\in_array($role, [
+                        Usergroup::GROUP_USER_PERMISSION_ADMIN,
+                        Usergroup::GROUP_USER_PERMISSION_MODERATOR,
+                        Usergroup::GROUP_USER_PERMISSION_READER,
+                        Usergroup::GROUP_USER_PERMISSION_HRM,
+                    ], true)) {
+                        break;
+                    }
+
+                    if (Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION === $role) {
+                        $usergroupRepository->updateUserRole($userId, $groupId, Usergroup::GROUP_USER_PERMISSION_READER);
+
+                        break;
+                    }
+
+                    $usergroupRepository->addUserToGroup(
+                        $userId,
+                        (int) $groupId,
+                        Usergroup::GROUP_PERMISSION_CLOSED === (int) $group->getVisibility()
+                            ? Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION_SENT_BY_USER
+                            : Usergroup::GROUP_USER_PERMISSION_READER
+                    );
 
                     break;
 

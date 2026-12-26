@@ -347,7 +347,10 @@ class UsergroupRepository extends ResourceRepository
             throw new Exception('Group or User not found');
         }
 
-        if (Usergroup::GROUP_PERMISSION_CLOSED === (int) $group->getVisibility()) {
+        // Adding a plain member to a closed group only invites them.
+        if (Usergroup::GROUP_USER_PERMISSION_READER === $relationType
+            && Usergroup::GROUP_PERMISSION_CLOSED === (int) $group->getVisibility()
+        ) {
             $relationType = Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION;
         }
 

@@ -12,6 +12,8 @@ use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Mcp\UpdateCourseSettingsTool;
 use Chamilo\CoreBundle\Mcp\UpdateCourseTestSettingsTool;
 use Chamilo\CoreBundle\Settings\SettingsManager;
+use Chamilo\CourseBundle\Entity\CLp;
+use Chamilo\CourseBundle\Entity\CLpItem;
 use Chamilo\CourseBundle\Entity\CQuiz;
 use Chamilo\CourseBundle\Repository\CQuizRepository;
 use Chamilo\Tests\ChamiloTestTrait;
@@ -65,13 +67,7 @@ final class TeacherCourseRulesTest extends KernelTestCase
     public function testATeacherCannotPublishATestWhenOnlyAdminsMay(): void
     {
         $course = $this->createCourseWithTeacher('test', Course::REGISTERED);
-        $quiz = (new CQuiz())
-            ->setTitle('Restricted test')
-            ->setCreator($this->getUser('admin'))
-            ->setParent($course)
-            ->addCourseLink($course, null, null, ResourceLink::VISIBILITY_DRAFT)
-        ;
-        self::getContainer()->get(CQuizRepository::class)->create($quiz);
+        $quiz = $this->createDraftTest($course);
         $courseId = (int) $course->getId();
         $byTest = fn () => self::getContainer()->get(UpdateCourseTestSettingsTool::class)
             ->updateCourseTestSettings($courseId, (int) $quiz->getIid(), publish: true)
@@ -82,6 +78,54 @@ final class TeacherCourseRulesTest extends KernelTestCase
 
         self::getContainer()->get(SettingsManager::class)->updateSetting('exercise.limit_exercise_teacher_access', 'false');
         self::assertSame(['visibility'], $byTest()['changed_fields']);
+    }
+
+    public function testATeacherCannotPublishATestThatALearningPathManages(): void
+    {
+        $course = $this->createCourseWithTeacher('lp_test', Course::REGISTERED);
+        $courseId = (int) $course->getId();
+        $quiz = $this->createDraftTest($course);
+        $lp = (new CLp())
+            ->setTitle('Learning path')
+            ->setLpType(CLp::LP_TYPE)
+            ->setCreator($this->getUser('admin'))
+            ->setParent($course)
+            ->addCourseLink($course)
+        ;
+        $em = $this->getEntityManager();
+        $em->persist($lp);
+        $em->persist(
+            (new CLpItem())
+                ->setLp($lp)
+                ->setItemType('quiz')
+                ->setTitle('Test')
+                ->setPath((string) $quiz->getIid())
+                ->setRef((string) $quiz->getIid())
+                ->setDisplayOrder(1)
+        );
+        $em->flush();
+        $byTest = fn () => self::getContainer()->get(UpdateCourseTestSettingsTool::class)
+            ->updateCourseTestSettings($courseId, (int) $quiz->getIid(), publish: true)
+        ;
+        $message = 'This exercise visibility is managed from the learning path.';
+
+        self::assertSame($message, $this->error($byTest));
+
+        self::getContainer()->get(SettingsManager::class)->updateSetting('lp.force_edit_exercise_in_lp', 'true');
+        self::assertSame(['visibility'], $byTest()['changed_fields']);
+    }
+
+    private function createDraftTest(Course $course): CQuiz
+    {
+        $quiz = (new CQuiz())
+            ->setTitle('Restricted test')
+            ->setCreator($this->getUser('admin'))
+            ->setParent($course)
+            ->addCourseLink($course, null, null, ResourceLink::VISIBILITY_DRAFT)
+        ;
+        self::getContainer()->get(CQuizRepository::class)->create($quiz);
+
+        return $quiz;
     }
 
     private function error(callable $call): string

@@ -27,7 +27,7 @@ $selectedExercises = [];
 $groupList = [];
 $allGroups = [];
 $allUsers = [];
-$isPlatformAdmin = api_is_platform_admin(true, true);
+$isPlatformAdmin = api_is_platform_admin();
 $currentUserId = api_get_user_id();
 
 if (!empty($courseIdList)) {
@@ -41,6 +41,7 @@ if (!empty($courseIdList)) {
         if (!$isPlatformAdmin
             && !CourseManager::is_course_teacher($currentUserId, $courseInfo['code'])
             && 1 != CourseManager::get_tutor_in_course_status($currentUserId, $courseId)
+            && !MySpace::isCourseAssignedToCurrentUser($courseId)
         ) {
             $sessionCoachResult = Database::query(
                 "SELECT 1

@@ -52,16 +52,15 @@ final readonly class ForumGroupAccessExtension implements QueryCollectionExtensi
             return;
         }
 
-        $post = $queryBuilder->getRootAliases()[0];
-        if (CForumAttachment::class === $resourceClass) {
-            $attachment = $post;
-            $post = $queryNameGenerator->generateJoinAlias('forum_group_post');
-            $queryBuilder->innerJoin("$attachment.post", $post);
-        }
-
+        // No join: see ForumPostVisibility::restrictPosts().
+        $rootAlias = $queryBuilder->getRootAliases()[0];
+        $post = $queryNameGenerator->generateJoinAlias('forum_group_post');
+        $matchingPost = CForumAttachment::class === $resourceClass ? "$post.iid = IDENTITY($rootAlias.post)" : "$post.iid = $rootAlias.iid";
         $parameter = $queryNameGenerator->generateParameterName('denied_group_forums');
         $queryBuilder
-            ->andWhere("IDENTITY($post.forum) NOT IN (:$parameter)")
+            ->andWhere(
+                "(SELECT COUNT($post.iid) FROM ".CForumPost::class." $post WHERE $matchingPost AND IDENTITY($post.forum) IN (:$parameter)) = 0"
+            )
             ->setParameter($parameter, $deniedForumIds)
         ;
     }

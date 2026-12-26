@@ -10,6 +10,8 @@ use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\Tests\ChamiloTestTrait;
 use Chamilo\Tests\CoreBundle\Service\GenericRowInsertTrait;
 use Chamilo\Tests\CoreBundle\Service\RawReportingFixturesTrait;
+use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
+use Doctrine\DBAL\Platforms\SQLServerPlatform;
 use ReflectionMethod;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
@@ -44,12 +46,7 @@ final class UserRepositoryHardDeleteTest extends KernelTestCase
         $covered = array_map(static fn (array $r): string => $r['table'].'.'.$r['field'], $this->relations());
         // Handled by deleteUser() itself, not by getRelations().
         $explicit = ['usergroup_rel_user.user_id', 'resource_node.creator_id', 'message.user_sender_id'];
-        $rows = $this->conn()->fetchAllAssociative(
-            "SELECT k.table_name AS t, k.column_name AS c FROM information_schema.key_column_usage k
-             INNER JOIN information_schema.referential_constraints r ON r.constraint_name = k.constraint_name AND r.constraint_schema = k.table_schema
-             WHERE k.table_schema = DATABASE() AND k.referenced_table_name = 'user' AND k.referenced_column_name = 'id'
-               AND r.delete_rule IN ('NO ACTION', 'RESTRICT') ORDER BY 1, 2"
-        );
+        $rows = $this->foreignKeysToUserWithoutCascade();
 
         $missing = [];
         foreach ($rows as $row) {
@@ -62,8 +59,49 @@ final class UserRepositoryHardDeleteTest extends KernelTestCase
         $this->assertSame([], $missing, 'These foreign keys would make the permanent deletion of a user fail');
     }
 
+    /**
+     * @return list<array{t: string, c: string}> the columns that reference user.id with no ON DELETE rule that deletes or clears them
+     */
+    private function foreignKeysToUserWithoutCascade(): array
+    {
+        $platform = $this->conn()->getDatabasePlatform();
+        if ($platform instanceof AbstractMySQLPlatform) {
+            return $this->conn()->fetchAllAssociative(
+                "SELECT k.table_name AS t, k.column_name AS c FROM information_schema.key_column_usage k
+                 INNER JOIN information_schema.referential_constraints r ON r.constraint_name = k.constraint_name AND r.constraint_schema = k.table_schema
+                 WHERE k.table_schema = DATABASE() AND k.referenced_table_name = 'user' AND k.referenced_column_name = 'id'
+                   AND r.delete_rule IN ('NO ACTION', 'RESTRICT') ORDER BY 1, 2"
+            );
+        }
+        if ($platform instanceof SQLServerPlatform) {
+            $this->markTestSkipped('On SQL Server the cascades are triggers (the keys are NO ACTION), which the keys do not tell apart.');
+        }
+
+        $rows = [];
+        $manager = $this->conn()->createSchemaManager();
+        foreach ($manager->listTableNames() as $table) {
+            foreach ($manager->listTableForeignKeys($table) as $key) {
+                $onDelete = strtoupper((string) ($key->getOption('onDelete') ?? 'NO ACTION'));
+                if ('user' !== strtolower($key->getForeignTableName()) || ['id'] !== array_map('strtolower', $key->getForeignColumns())
+                    || \in_array($onDelete, ['CASCADE', 'SET NULL'], true)) {
+                    continue;
+                }
+                foreach ($key->getLocalColumns() as $column) {
+                    $rows[] = ['t' => strtolower($table), 'c' => strtolower($column)];
+                }
+            }
+        }
+        usort($rows, static fn (array $a, array $b): int => [$a['t'], $a['c']] <=> [$b['t'], $b['c']]);
+
+        return $rows;
+    }
+
     public function testEveryRelationIsDeletedOrReassignedToTheFallbackUser(): void
     {
+        if (!$this->conn()->getDatabasePlatform() instanceof AbstractMySQLPlatform && !$this->conn()->getDatabasePlatform() instanceof SQLServerPlatform) {
+            $this->markTestSkipped('The rows point to parents that do not exist: it needs the foreign keys switched off, which only MySQL and SQL Server allow.');
+        }
+
         $this->conn()->executeStatement('SET FOREIGN_KEY_CHECKS = 0');
 
         try {

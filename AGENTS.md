@@ -590,7 +590,7 @@ error. Use only the theme colours:
 - Theme colours: `primary`, `secondary`, `tertiary`, `success`, `info`, `warning`, `danger`
   (`error` is the same colour), and the grays of the config: `gray-5`, `10`, `15`, `20`, `25`, `30`,
   `50` and `90` (there is no `gray-40`, `60`, `70` or `80`).
-- Tints: each theme colour has only two, `X-light` (background) and `X-border` (border), e.g.
+- Tints: each theme colour except `tertiary` has only two, `X-light` (background) and `X-border` (border), e.g.
   `bg-danger-light border-danger-border`. Text on a tint is `text-gray-90`, never the colour itself
   (it does not reach 4.5:1 contrast on its tint).
 - No opacity modifiers (`bg-danger/10`): a variant must have a name in the palette.

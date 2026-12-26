@@ -714,7 +714,7 @@ class ChamiloHelper
 
             echo '<div><button type="submit" class="inline-block bg-primary text-white font-semibold px-6 py-3 rounded hover:opacity-90 transition">'.Container::getTranslator()->trans('Accept Terms and Conditions').'</button></div>';
         } else {
-            echo '<div><button type="button" class="inline-block bg-gray-400 text-white font-semibold px-6 py-3 rounded cursor-not-allowed" disabled>'.Container::getTranslator()->trans('Accept Terms and Conditions').'</button></div>';
+            echo '<div><button type="button" class="inline-block bg-gray-25 text-gray-50 font-semibold px-6 py-3 rounded cursor-not-allowed" disabled>'.Container::getTranslator()->trans('Accept Terms and Conditions').'</button></div>';
         }
 
         echo '</form>';

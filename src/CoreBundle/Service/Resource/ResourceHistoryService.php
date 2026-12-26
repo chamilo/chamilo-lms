@@ -48,10 +48,10 @@ final readonly class ResourceHistoryService
         $last = $this->em->createQueryBuilder()
             ->select('h.revision', 'h.checksum', 'h.nodeId', 'h.scopeHash')
             ->from(ResourceHistory::class, 'h')
-            ->where('h.file = :file AND h.revision IS NOT NULL')
+            ->where('h.file = :file')
+            // No ORDER BY with a limit: Oracle (beta) refuses to lock the rows of such a query.
+            ->andWhere('h.revision = (SELECT MAX(other.revision) FROM '.ResourceHistory::class.' other WHERE other.file = :file)')
             ->setParameter('file', $file->getId())
-            ->orderBy('h.revision', 'DESC')
-            ->setMaxResults(1)
             ->getQuery()->setLockMode(LockMode::PESSIMISTIC_WRITE)->getOneOrNullResult()
         ;
         $revision = (int) ($last['revision'] ?? 0);

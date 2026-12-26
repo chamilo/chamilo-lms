@@ -328,13 +328,12 @@ final class ChatTier3CharacterizationTest extends KernelTestCase
 
     public function testGetIncomingSinceReturnsAtMost200Messages(): void
     {
-        $this->conn()->executeStatement(
-            "INSERT INTO chat (from_user, to_user, message, sent, recd)
-             SELECT ?, ?, 'bulk', '2030-01-02 03:04:05', 0 FROM (
-                SELECT 1 FROM information_schema.columns LIMIT 210
-             ) t",
-            [$this->peer, $this->me]
-        );
+        for ($i = 0; $i < 210; ++$i) {
+            $this->conn()->executeStatement(
+                "INSERT INTO chat (from_user, to_user, message, sent, recd) VALUES (?, ?, 'bulk', '2030-01-02 03:04:05', 0)",
+                [$this->peer, $this->me]
+            );
+        }
 
         $this->assertCount(200, (new Chat())->getIncomingSince($this->peer, $this->me));
         $this->assertSame(

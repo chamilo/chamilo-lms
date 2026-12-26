@@ -344,7 +344,7 @@ msgid "Sincerely"
 msgstr "Ar cieņu"
 
 msgid "Formula sample: sqrt( [x] / [y] ) * ( e ^ ( ln(pi) ) )"
-msgstr "Formulas paraugs: sqrt( [x] / [y] ) * ( e ^ ( ln(pi) ) )"
+msgstr "Formulas paraugs: sqrt( [x] \/ [y] ) * ( e ^ ( ln(pi) ) )"
 
 msgid "Variable ranges"
 msgstr "Mainīgo diapazoni"
@@ -1267,6 +1267,9 @@ msgstr "Uzdevuma beigu poga"
 msgid "Hide question title"
 msgstr "Paslēpt jautājuma nosaukumu"
 
+msgid "Hide question type"
+msgstr "Slēpt jautājuma tipu"
+
 msgid "Question selection type"
 msgstr "Jautājuma atlases veids"
 
@@ -1386,6 +1389,9 @@ msgstr "Mēneša griezumā"
 
 msgid "Weekly"
 msgstr "Nedēļas griezumā"
+
+msgid "At once"
+msgstr "Uzreiz"
 
 msgid "Daily"
 msgstr "Dienas griezumā"
@@ -3678,6 +3684,9 @@ msgstr "atarhivēt ZIP failu"
 
 msgid "Export as SCORM"
 msgstr "Eksportēt kā SCORM"
+
+msgid "Export as SCORM (offline)"
+msgstr "Eksportēt kā SCORM (bezsaistē)"
 
 msgid "All day"
 msgstr "Visu dienu"
@@ -6390,6 +6399,9 @@ msgstr "Īpašs pilns dublējums"
 
 msgid "Special let me select items"
 msgstr "Īpašs ļaut man izvēlēties vienumus"
+
+msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
+msgstr "Eksportā ir iekļauti dokumenti, kas ir melnraksti (nav publicēti): to faila nosaukums beidzas ar (#) pirms paplašinājuma."
 
 msgid "Allow coaches to edit inside course sessions"
 msgstr "Atļaut treneriem rediģēt kursu sesijās"
@@ -14380,6 +14392,9 @@ msgstr "Bibliotēkām un servera funkcijām ir jānodrošina izmantot Chamilo pi
 msgid "PHP version"
 msgstr "PHP versija"
 
+msgid "PHP server API (how PHP is run by the web server)"
+msgstr "PHP servera API (kā tīmekļa serveris izpilda PHP)"
+
 msgid "Support"
 msgstr "atbalsts"
 
@@ -20595,6 +20610,9 @@ msgstr "Pārbaudiet savu e-pastu un ievērojiet norādījumus."
 
 msgid "Link expired, please try again."
 msgstr "Saite ir beigusies, lūdzu mēģiniet vēlreiz."
+
+msgid "This link has expired. Please use the link in the most recent notification email."
+msgstr "Šī saite ir beigusies. Lūdzu, izmantojiet saiti no jaunākā paziņojuma e-pasta."
 
 msgid "Instructions for the password change procedure"
 msgstr "Norādījumi par paroles maiņas procedūru"
@@ -30122,6 +30140,12 @@ msgstr "Sūtīt piekļuves datus lietotājam pa e-pastu"
 msgid "Course sent to"
 msgstr "Kursu nosūtīja"
 
+msgid "Resend invitation"
+msgstr "Nosūtīt uzaicinājumu atkārtoti"
+
+msgid "Invitation resent to"
+msgstr "Uzaicinājums atkārtoti nosūtīts uz"
+
 msgid "An error occurred while sending the course."
 msgstr "Radās kļūda, sūtot kursu."
 
@@ -32965,6 +32989,12 @@ msgstr "Pieņemot šo ielūgumu, jūs tiksiet saistīts ar pieprasītāju tā, k
 
 msgid "Showing %d of approximately %d result(s) for %s."
 msgstr "Tiek rādīti %d no aptuveni %d rezultātiem '%s'."
+
+msgid "%d/%d items match your search."
+msgstr "%d\/%d vienumi atbilst jūsu meklēšanai."
+
+msgid "Showing %d of %d result(s) for %s."
+msgstr "Rāda %d no %d rezultāta(-iem) vaicājumam %s."
 
 msgid "Showing %d accessible result(s) for %s."
 msgstr "Tiek rādīti %d pieejamie rezultāti '%s'."
@@ -38357,6 +38387,9 @@ msgstr "Izvēlieties jautājuma veidu, lai izveidotu jautājumu."
 msgid "Click to preview"
 msgstr "Noklikšķiniet, lai priekšskatītu"
 
+msgid "Thresholds need to be set for the question validation to work."
+msgstr "Jautājuma validācijai jāiestata sliekšņi."
+
 msgid "Hide preview"
 msgstr "Paslēpt priekšskatījumu"
 
@@ -41552,8 +41585,29 @@ msgstr "Lietotāja papildlauka atslēga, ko izmantot, meklējot un nosaucot sesi
 msgid "JSON configuration for search prefilter fields."
 msgstr "JSON konfigurācija meklēšanas priekšfiltra laukiem."
 
-msgid "This records the migrations your database already carries, and leaves the newer ones pending so the update can execute them. Your data is not modified."
-msgstr "Tas reģistrē migrācijas, kuras jūsu datubāze jau satur, un atstāj jaunākās gaidīšanas režīmā, lai atjauninājums tās varētu izpildīt. Jūsu dati netiek mainīti."
+msgid "Fill in the migration history"
+msgstr "Aizpildīt migrācijas vēsturi"
+
+msgid "Fill in the history"
+msgstr "Aizpildīt vēsturi"
+
+msgid "Doctrine, which runs the updates of Chamilo, needs a record in the version table for every migration applied to the database. Chamilo 2.0 and 3.0.0 created the database without these records, so the next update would try to apply every migration again over your current database."
+msgstr "Doctrine, kas izpilda Chamilo atjauninājumus, versiju tabulā vajag ierakstu par katru datubāzei piemēroto migrāciju. Chamilo 2.0 un 3.0.0 izveidoja datubāzi bez šiem ierakstiem, tāpēc nākamais atjauninājums mēģinātu atkārtoti piemērot visas migrācijas jūsu pašreizējai datubāzei."
+
+msgid "Your database structure already includes the changes of %s migrations."
+msgstr "Jūsu datubāzes struktūra jau ietver %s migrāciju izmaiņas."
+
+msgid "The changes of %s newer migrations are not applied yet."
+msgstr "%s jaunāku migrāciju izmaiņas vēl nav piemērotas."
+
+msgid "This action adds the %s missing records to the version table. These migrations are not executed again, and your data is not modified."
+msgstr "Šī darbība pievieno %s trūkstošos ierakstus versiju tabulai. Šīs migrācijas netiek izpildītas atkārtoti, un jūsu dati netiek mainīti."
+
+msgid "After this action, the update applies only the %s pending migrations."
+msgstr "Pēc šīs darbības atjauninājums piemēro tikai %s gaidošās migrācijas."
+
+msgid "After this action, your platform is up to date, and future updates work normally."
+msgstr "Pēc šīs darbības jūsu platforma ir atjaunināta, un turpmākie atjauninājumi darbojas normāli."
 
 msgid "%s migrations recorded. Your platform can now be updated normally."
 msgstr "Reģistrētas %s migrācijas. Jūsu platformu tagad var atjaunināt parasti."
@@ -41561,11 +41615,23 @@ msgstr "Reģistrētas %s migrācijas. Jūsu platformu tagad var atjaunināt para
 msgid "%s migrations recorded, and %s are still pending. Run the update to execute them."
 msgstr "%s migrācijas reģistrētas, un %s joprojām ir gaidīšanas režīmā. Palaižiet atjauninājumu, lai tās izpildītu."
 
-msgid "No migration history: click to fix (or updates might break)"
-msgstr "Nav migrācijas vēstures: noklikšķiniet, lai labotu (vai atjauninājumi var sabojāties)"
+msgid "Migration history is empty: fill in the missing records"
+msgstr "Migrācijas vēsture ir tukša: aizpildiet trūkstošos ierakstus"
+
+msgid "Migration history is inconsistent: %s. Review it before you run the update"
+msgstr "Migrācijas vēsture ir neatbilstoša: %s. Pārskatiet to pirms atjauninājuma izpildes"
+
+msgid "%s migrations older than the last executed one are not recorded"
+msgstr "%s migrācijas, kas vecākas par pēdējo izpildīto, nav reģistrētas"
+
+msgid "%s records match no migration of this version"
+msgstr "%s ieraksti neatbilst nevienai šīs versijas migrācijai"
 
 msgid "Migration history is recorded"
 msgstr "Migrācijas vēsture ir reģistrēta"
+
+msgid "%s migrations pending: execute them from the command line"
+msgstr "%s migrācijas gaida: izpildiet tās no komandrindas"
 
 msgid "%s is present in the project root: delete it to close the upgrade endpoints"
 msgstr "%s atrodas projekta saknē: dzēsiet to, lai aizvērtu jaunināšanas galapunktus"
@@ -43181,6 +43247,1464 @@ msgstr "kurss"
 
 msgid "You have been enrolled in %s"
 msgstr "Jūs esat reģistrēts %s"
+
+msgid "Delete CMS pages"
+msgstr "Dzēst CMS lapas"
+
+msgid "The following page will be deleted:"
+msgstr "Tiks dzēsta šāda lapa:"
+
+msgid "Pages in different languages are not automatically linked. Select only related pages."
+msgstr "Lapas dažādās valodās netiek automātiski saistītas. Atlasiet tikai saistītās lapas."
+
+msgid "Select additional pages from other languages"
+msgstr "Atlasīt papildu lapas no citām valodām"
+
+msgid "No other language pages were found in this category."
+msgstr "Šajā kategorijā netika atrastas citu valodu lapas."
+
+msgid "Other language pages could not be loaded. You can still delete only the current page."
+msgstr "Citu valodu lapas neizdevās ielādēt. Joprojām varat dzēst tikai pašreizējo lapu."
+
+msgid "Selected pages to delete:"
+msgstr "Atlasītās lapas dzēšanai:"
+
+msgid "Delete selected pages"
+msgstr "Dzēst atlasītās lapas"
+
+msgid "The following pages will be deleted:"
+msgstr "Tiks dzēstas šādas lapas:"
+
+msgid "A maximum of 100 pages can be deleted at once."
+msgstr "Vienlaikus var dzēst ne vairāk kā 100 lapas."
+
+msgid "Chart color palette"
+msgstr "Diagrammu krāsu palete"
+
+msgid "Upload a .color file to customize chart colors in the current visual theme."
+msgstr "Augšupielādējiet .color failu, lai pielāgotu diagrammu krāsas pašreizējā vizuālajā tēmā."
+
+msgid "One color per line: R,G,B,Alpha (RGB 0-255, Alpha 0-100; maximum 256 colors)."
+msgstr "Viena krāsa katrā rindā: R,G,B,Alpha (RGB 0–255, Alpha 0–100; ne vairāk kā 256 krāsas)."
+
+msgid "Custom chart palette"
+msgstr "Pielāgota diagrammu palete"
+
+msgid "Default chart palette"
+msgstr "Noklusējuma diagrammu palete"
+
+msgid "Upload chart palette"
+msgstr "Augšupielādēt diagrammu paleti"
+
+msgid "Restore default palette"
+msgstr "Atjaunot noklusējuma paleti"
+
+msgid "Remove chart palette"
+msgstr "Noņemt diagrammu paleti"
+
+msgid "Restore the default chart palette for this theme?"
+msgstr "Atjaunot šīs tēmas noklusējuma diagrammu paleti?"
+
+msgid "Chart palette uploaded"
+msgstr "Diagrammu palete augšupielādēta"
+
+msgid "Default chart palette restored"
+msgstr "Noklusējuma diagrammu palete atjaunota"
+
+msgid "Select a .color file smaller than 16 KB."
+msgstr "Atlasiet .color failu, kas mazāks par 16 KB."
+
+msgid "The active visual theme has no assets directory. Install its theme files or select another theme to upload a chart palette."
+msgstr "Aktīvajai vizuālajai tēmai nav assets direktorija. Instalējiet tās tēmas failus vai atlasiet citu tēmu, lai augšupielādētu diagrammu paleti."
+
+msgid "Selecting a color theme only previews its colors. Click 'Select as current theme' to activate it."
+msgstr "Krāsu tēmas atlase tikai priekšskata tās krāsas. Noklikšķiniet uz „Atlasīt kā pašreizējo tēmu”, lai to aktivizētu."
+
+msgid "Chart palettes and logos belong to the active visual theme, not the previewed color theme."
+msgstr "Diagrammu paletes un logotipi pieder aktīvajai vizuālajai tēmai, nevis priekšskatītajai krāsu tēmai."
+
+msgid "Color theme (preview)"
+msgstr "Krāsu tēma (priekšskatījums)"
+
+msgid "The themes storage is not writable. Check its file permissions before saving."
+msgstr "Tēmu krātuve nav rakstāma. Pirms saglabāšanas pārbaudiet failu atļaujas."
+
+msgid "The recording will be saved with the correction."
+msgstr "Ieraksts tiks saglabāts kopā ar labojumu."
+
+msgid "Create linked exercise"
+msgstr "Izveidot saistītu vingrinājumu"
+
+msgid "Questions will be shared between both exercises. Editing a shared question affects both exercises. Continue?"
+msgstr "Jautājumi tiks kopīgoti starp abiem vingrinājumiem. Kopīgota jautājuma rediģēšana ietekmē abus vingrinājumus. Turpināt?"
+
+msgid "Linked exercise created"
+msgstr "Saistītais vingrinājums izveidots"
+
+msgid "My Files: total storage quota per user (MB)"
+msgstr "Mani faili: kopējā krātuves kvota lietotājam (MB)"
+
+msgid "Maximum total size in MB of personal files owned by each user. 0 means unlimited. This does not affect course quotas or BuyCourses benefits."
+msgstr "Maksimālais personīgo failu kopējais izmērs MB katram lietotājam. 0 nozīmē neierobežoti. Tas neietekmē kursu kvotas vai BuyCourses priekšrocības."
+
+msgid "Dropbox: total storage quota per user (MB)"
+msgstr "Dropbox: kopējā krātuves kvota lietotājam (MB)"
+
+msgid "Maximum combined size of files uploaded by one user across courses. 0 means unlimited. Recipients do not incur a second charge."
+msgstr "Maksimālais viena lietotāja augšupielādēto failu kopējais izmērs visos kursos. 0 nozīmē neierobežoti. Saņēmējiem netiek piemērota otra kvota."
+
+msgid "Dropbox: total storage quota per course (MB)"
+msgstr "Dropbox: kopējā krātuves kvota kursam (MB)"
+
+msgid "Maximum combined size of Dropbox files for one course, including sessions. 0 means unlimited. Separate from the Documents course quota."
+msgstr "Maksimālais Dropbox failu kopējais izmērs vienam kursam, ieskaitot sesijas. 0 nozīmē neierobežoti. Atsevišķi no dokumentu kursa kvotas."
+
+msgid "Dropbox storage quotas are enabled. Please upload files from the new Dropbox interface."
+msgstr "Dropbox krātuves kvotas ir iespējotas. Lūdzu, augšupielādējiet failus no jaunās Dropbox saskarnes."
+
+msgid "Your Dropbox storage quota has been reached. Delete some sent files or contact an administrator to increase the limit."
+msgstr "Jūsu Dropbox krātuves kvota ir sasniegta. Dzēsiet dažus nosūtītos failus vai sazinieties ar administratoru, lai palielinātu limitu."
+
+msgid "The Dropbox storage quota for this course has been reached. Delete some sent files or contact a teacher or administrator."
+msgstr "Šī kursa Dropbox krātuves kvota ir sasniegta. Dzēsiet dažus nosūtītos failus vai sazinieties ar skolotāju vai administratoru."
+
+msgid "This file exceeds the maximum size allowed for Dropbox. Choose a smaller file."
+msgstr "Šis fails pārsniedz maksimālo Dropbox atļauto izmēru. Izvēlieties mazāku failu."
+
+msgid "Show maximum score per question during the test"
+msgstr "Rādīt maksimālo punktu skaitu par jautājumu testa laikā"
+
+msgid "Expired certificates"
+msgstr "Beigušies sertifikāti"
+
+msgid "Disable account"
+msgstr "Atspējot kontu"
+
+msgid "Disable selected accounts"
+msgstr "Atspējot atlasītos kontus"
+
+msgid "Are you sure you want to disable the selected accounts?"
+msgstr "Vai tiešām vēlaties atspējot atlasītos kontus?"
+
+msgid "Disabled users cannot sign in until an administrator reactivates their account."
+msgstr "Atspējoti lietotāji nevar pieteikties, kamēr administrators neatjauno viņu kontu."
+
+msgid "SVG only (maximum 256 KB)"
+msgstr "Tikai SVG (maksimums 256 KB)"
+
+msgid "The web updater must temporarily write to the whole Chamilo installation at %s to replace application code. Grant the web server write access only for the update, then restore restricted ownership and permissions. Do not use chmod 777."
+msgstr "Tīmekļa atjauninātājam īslaicīgi jāraksta visā Chamilo instalācijā %s, lai aizstātu lietojumprogrammas kodu. Piešķiriet tīmekļa serverim rakstīšanas piekļuvi tikai atjaunināšanai, pēc tam atjaunojiet ierobežotu īpašumtiesību un atļauju iestatījumu. Neizmantojiet chmod 777."
+
+msgid "Example Linux command (review before running): %s"
+msgstr "Linux komandas piemērs (pārskatiet pirms izpildes): %s"
+
+msgid "Composer dependencies have changed or vendor/autoload.php is missing. The web updater deliberately preserves vendor/ and cannot finish this update without matching PHP dependencies. Deploy them separately as the deployment owner; do not run Composer as the web server user."
+msgstr "Composer atkarības ir mainījušās vai trūkst vendor/autoload.php. Tīmekļa atjauninātājs apzināti saglabā vendor/ un nevar pabeigt šo atjauninājumu bez atbilstošām PHP atkarībām. Izvietojiet tās atsevišķi kā izvietošanas īpašnieks; neizpildiet Composer kā tīmekļa servera lietotājs."
+
+msgid "The staged update does not contain compiled frontend entrypoints. Use a release package with public/build assets; Yarn is not required on a correctly packaged production server."
+msgstr "Sagatavotajā atjauninājumā nav kompilētu frontend ieejas punktu. Izmantojiet laidiena pakotni ar public/build resursiem; Yarn nav nepieciešams pareizi iepakotā produkcijas serverī."
+
+msgid "The update package requires additional deployment steps before the installation can be considered complete. Review the warnings and install a complete release package."
+msgstr "Atjauninājuma pakotnei nepieciešami papildu izvietošanas soļi, pirms instalāciju var uzskatīt par pabeigtu. Pārskatiet brīdinājumus un instalējiet pilnīgu laidiena pakotni."
+
+msgid "The PHP CLI used by the web updater is missing the mbstring extension (mb_ord, mb_strlen or mb_detect_encoding). Install or enable mbstring for the CLI PHP version, check php --ini and php -m, then retry cache:clear."
+msgstr "PHP CLI, ko izmanto tīmekļa atjauninātājs, trūkst mbstring paplašinājuma (mb_ord, mb_strlen vai mb_detect_encoding). Instalējiet vai iespējojiet mbstring CLI PHP versijai, pārbaudiet php --ini un php -m, pēc tam mēģiniet atkārtoti cache:clear."
+
+msgid "Temporary update permissions"
+msgstr "Pagaidu atjaunināšanas atļaujas"
+
+msgid "The web server must temporarily write to the Chamilo code to apply this update. Review the actual installation path and account before running commands. Never use chmod 777."
+msgstr "Tīmekļa serverim īslaicīgi jāraksta Chamilo kodā, lai piemērotu šo atjauninājumu. Pirms komandu izpildes pārskatiet faktisko instalācijas ceļu un kontu. Nekad neizmantojiet chmod 777."
+
+msgid "Restore permissions after the update"
+msgstr "Atjaunot atļaujas pēc atjaunināšanas"
+
+msgid "These commands use the original root and var directory owners captured at the first apply-plan check. They are examples only: do not run recursive ownership changes on installations with mixed file ownership. Restore ACLs and file modes separately if necessary."
+msgstr "Šīs komandas izmanto sākotnējos root un var direktoriju īpašniekus, kas saglabāti pirmajā apply-plan pārbaudē. Tie ir tikai piemēri: neveiciet rekursīvas īpašumtiesību izmaiņas instalācijās ar jauktām failu īpašumtiesībām. Ja nepieciešams, atsevišķi atjaunojiet ACL un failu režīmus."
+
+msgid "The original ownership snapshot could not be saved. Record ownership manually before changing permissions."
+msgstr "Sākotnējo īpašumtiesību momentuzņēmumu nevarēja saglabāt. Pirms atļauju maiņas reģistrējiet īpašumtiesības manuāli."
+
+msgid "Only use these example commands if the installation originally had uniform ownership. Restore any mixed ownership or ACLs from your own backup."
+msgstr "Izmantojiet šīs piemēra komandas tikai tad, ja instalācijai sākotnēji bija vienotas īpašumtiesības. Jebkuras jauktās īpašumtiesības vai ACL atjaunojiet no sava dublējuma."
+
+msgid "Database migrations can modify the database. Select them only after confirming backups and permissions."
+msgstr "Datubāzes migrācijas var mainīt datubāzi. Atlasiet tās tikai pēc dublējumu un atļauju apstiprināšanas."
+
+msgid "These commands can modify the cache or the database. Confirm backups before continuing."
+msgstr "Šīs komandas var mainīt kešatmiņu vai datubāzi. Pirms turpināšanas apstipriniet dublējumus."
+
+msgid "I understand that database migrations can modify the database."
+msgstr "Es saprotu, ka datubāzes migrācijas var mainīt datubāzi."
+
+msgid "Post-apply actions are blocked because the release package readiness checks failed. Resolve those errors and review post-apply checks again."
+msgstr "Darbības pēc piemērošanas ir bloķētas, jo laidiena pakotnes gatavības pārbaudes neizdevās. Novērsiet šīs kļūdas un vēlreiz pārskatiet pārbaudes pēc piemērošanas."
+
+msgid "The import finished, but some content could not be restored: %s"
+msgstr "Imports pabeigts, bet daļu satura nevarēja atjaunot: %s"
+
+msgid "SCORM learning paths were not imported. To import them, enable SCORM import within course import in the learning path settings."
+msgstr "SCORM mācību ceļi netika importēti. Lai tos importētu, iespējojiet SCORM importu kursa importā mācību ceļa iestatījumos."
+
+msgid "Number of users by language"
+msgstr "Lietotāju skaits pēc valodas"
+
+msgid "All languages"
+msgstr "Visas valodas"
+
+msgid "Select a ZIP file smaller than 10 MB."
+msgstr "Atlasiet ZIP failu, kas mazāks par 10 MB."
+
+msgid "Color theme imported"
+msgstr "Krāsu tēma importēta"
+
+msgid "Theme renamed"
+msgstr "Tēma pārdēvēta"
+
+msgid "Delete color theme"
+msgstr "Dzēst krāsu tēmu"
+
+msgid "Delete this theme permanently? This is only possible when it is not in use."
+msgstr "Dzēst šo tēmu neatgriezeniski? Tas iespējams tikai tad, ja tā netiek izmantota."
+
+msgid "Theme deleted"
+msgstr "Tēma dzēsta"
+
+msgid "Import color theme ZIP"
+msgstr "Importēt krāsu tēmas ZIP"
+
+msgid "New theme name"
+msgstr "Jaunā tēmas nosaukums"
+
+msgid "Import theme ZIP"
+msgstr "Importēt tēmas ZIP"
+
+msgid "Export theme ZIP"
+msgstr "Eksportēt tēmas ZIP"
+
+msgid "Rename theme"
+msgstr "Pārdēvēt tēmu"
+
+msgid "Delete theme"
+msgstr "Dzēst tēmu"
+
+msgid "Certificates whose validity period has ended."
+msgstr "Sertifikāti, kuru derīguma termiņš ir beidzies."
+
+msgid "External ID"
+msgstr "Ārējais ID"
+
+msgid "Generate TXT"
+msgstr "Ģenerēt TXT"
+
+msgid "Generate XLSX"
+msgstr "Ģenerēt XLSX"
+
+msgid "Allow inviting non-friends to social groups"
+msgstr "Atļaut uzaicināt ne-draugus uz sociālajām grupām"
+
+msgid "By default (off), the admin or moderator of a social group can only invite their own friends to it. Enable this to let them invite any user of the platform."
+msgstr "Pēc noklusējuma (izslēgts) sociālās grupas administrators vai moderators var uzaicināt tikai savus draugus. Iespējojiet, lai ļautu uzaicināt jebkuru platformas lietotāju."
+
+msgid "Some of the selected users cannot be invited and were skipped"
+msgstr "Dažus no atlasītajiem lietotājiem nevar uzaicināt, un tie tika izlaisti"
+
+msgid "Your first message in this thread must contain at least %d words (currently %d)."
+msgstr "Jūsu pirmajam ziņojumam šajā pavedienā jāsatur vismaz %d vārdi (pašlaik %d)."
+
+msgid "Your next messages in this thread must contain at least %d words (currently %d)."
+msgstr "Jūsu nākamajiem ziņojumiem šajā pavedienā jāsatur vismaz %d vārdi (pašlaik %d)."
+
+msgid "Share of the thread's posts"
+msgstr "Pavediena ierakstu daļa"
+
+msgid "AI course analyzer is disabled for this course."
+msgstr "MI kursa analizators šim kursam ir atspējots."
+
+msgid "AI-assisted skills mapping"
+msgstr "MI atbalstīta prasmju kartēšana"
+
+msgid "Add selected skills to referential and Gradebook"
+msgstr "Pievienot atlasītās prasmes referenciālam un vērtējumam"
+
+msgid "Analyzing course, please wait…"
+msgstr "Notiek kursa analīze, lūdzu, uzgaidiet…"
+
+msgid "Back to AI course analyzer"
+msgstr "Atpakaļ uz MI kursa analizatoru"
+
+msgid "Course content and existing skills may be sent to an external AI provider. Only continue if sharing is authorized."
+msgstr "Kursa saturs un esošās prasmes var tikt nosūtītas ārējam MI pakalpojumu sniedzējam. Turpiniet tikai tad, ja koplietošana ir atļauta."
+
+msgid "Criteria"
+msgstr "Kritēriji"
+
+msgid "Existing skill"
+msgstr "Esošā prasme"
+
+msgid "Match course content with existing skills or propose new skills for administrator approval."
+msgstr "Saskaņot kursa saturu ar esošajām prasmēm vai ierosināt jaunas prasmes administratora apstiprināšanai."
+
+msgid "New skill"
+msgstr "Jauna prasme"
+
+msgid "Only a platform administrator can create new skills."
+msgstr "Jaunas prasmes var izveidot tikai platformas administrators."
+
+msgid "Parent skill"
+msgstr "Vecākprasme"
+
+msgid "Review all suggestions before adding skills. AI suggestions never change the referential automatically."
+msgstr "Pirms prasmju pievienošanas pārskatiet visus ieteikumus. MI ieteikumi nekad automātiski nemaina referenciālu."
+
+msgid "Review suggested skills"
+msgstr "Pārskatīt ieteiktās prasmes"
+
+msgid "Suggest skills for this course"
+msgstr "Ieteikt prasmes šim kursam"
+
+msgid "The selected session is used for analysis. Approved skills are attached to the main course Gradebook."
+msgstr "Analīzei tiek izmantota atlasītā sesija. Apstiprinātās prasmes tiek piesaistītas galvenā kursa vērtējumam."
+
+msgid "You can review suggestions, but you do not have permission to assign skills to Gradebook."
+msgstr "Jūs varat pārskatīt ieteikumus, bet jums nav atļaujas piešķirt prasmes vērtējumam."
+
+msgid "Invalid JSON syntax"
+msgstr "Nederīga JSON sintakse"
+
+msgid "Conversations"
+msgstr "Sarunas"
+
+msgid "Published and archived trees are read-only. To make changes, duplicate the tree, edit the new draft, and publish it. Publishing a new tree automatically archives the previously published tree for the same portal."
+msgstr "Publicētie un arhivētie koki ir tikai lasāmi. Lai veiktu izmaiņas, dublējiet koku, rediģējiet jauno melnrakstu un publicējiet to. Jauna koka publicēšana automātiski arhivē iepriekš publicēto koku tam pašam portālam."
+
+msgid "Use View conversations on any tree to review its conversation logs, even when the count is zero."
+msgstr "Izmantojiet «Skatīt sarunas» jebkuram kokam, lai pārskatītu tā sarunu žurnālus, pat ja skaits ir nulle."
+
+msgid "Download an example file, edit its questions and options, then import it. The examples work without an existing ticket project; add ticket escalation after importing if needed."
+msgstr "Lejupielādējiet paraugfailu, rediģējiet tā jautājumus un opcijas, pēc tam importējiet to. Paraugi darbojas bez esoša biļešu projekta; pēc importēšanas vajadzības gadījumā pievienojiet biļešu eskalāciju."
+
+msgid "Download JSON example"
+msgstr "Lejupielādēt JSON paraugu"
+
+msgid "Download CSV example"
+msgstr "Lejupielādēt CSV paraugu"
+
+msgid "Page backgrounds"
+msgstr "Lapu foni"
+
+msgid "Images shown at the bottom of some pages, repeated horizontally. Upload a PNG, JPEG or WebP image (2 MB maximum) to replace one, or hide it."
+msgstr "Attēli, kas rādīti dažu lapu apakšā un atkārtojas horizontāli. Augšupielādējiet PNG, JPEG vai WebP attēlu (ne vairāk kā 2 MB), lai aizstātu kādu no tiem, vai paslēpiet to."
+
+msgid "Uploaded image"
+msgstr "Augšupielādētais attēls"
+
+msgid "Image of the theme"
+msgstr "Tēmas attēls"
+
+msgid "Restore the image of the theme"
+msgstr "Atjaunot tēmas attēlu"
+
+msgid "Select a PNG, JPEG or WebP image smaller than 2 MB."
+msgstr "Atlasiet PNG, JPEG vai WebP attēlu, kas mazāks par 2 MB."
+
+msgid "Delete the uploaded image and restore the image of the theme?"
+msgstr "Dzēst augšupielādēto attēlu un atjaunot tēmas attēlu?"
+
+msgid "Theme image restored"
+msgstr "Tēmas attēls atjaunots"
+
+msgid "Login page (visitors who are not signed in)"
+msgstr "Pieteikšanās lapa (apmeklētāji, kas nav pierakstījušies)"
+
+msgid "Interface of signed-in users"
+msgstr "Pierakstījušos lietotāju saskarne"
+
+msgid "Too many results. Please refine your search."
+msgstr "Pārāk daudz rezultātu. Lūdzu, precizējiet meklēšanu."
+
+msgid "Password fortress: visual preview"
+msgstr "Paroles cietoksnis: vizuālais priekšskatījums"
+
+msgid "Try an example password to explore the visual indicator. Do not enter a real password here."
+msgstr "Izmēģiniet piemēra paroli, lai izpētītu vizuālo indikatoru. Šeit neievadiet īstu paroli."
+
+msgid "Example password"
+msgstr "Piemēra parole"
+
+msgid "Show or hide example password"
+msgstr "Rādīt vai paslēpt piemēra paroli"
+
+msgid "Illustration only. Passwords are not submitted or stored, and the existing security rules still apply."
+msgstr "Tikai ilustrācija. Paroles netiek iesniegtas un netiek saglabātas, un spēkā esošie drošības noteikumi joprojām ir spēkā."
+
+msgid "Illustration only. The configured password policy is enforced by the existing form validation."
+msgstr "Tikai ilustrācija. Konfigurēto paroļu politiku nodrošina esošā veidlapas validācija."
+
+msgid "Unprotected"
+msgstr "Neaizsargāts"
+
+msgid "Fence"
+msgstr "Žogs"
+
+msgid "Palisade"
+msgstr "Palissāde"
+
+msgid "Stone walls"
+msgstr "Akmens sienas"
+
+msgid "Castle"
+msgstr "Pils"
+
+msgid "Fortified castle"
+msgstr "Nostiprināta pils"
+
+msgid "Visual guide only"
+msgstr "Tikai vizuāls ceļvedis"
+
+msgid "Treasure stolen"
+msgstr "Dārgumi nozagti"
+
+msgid "Attack blocked"
+msgstr "Uzbrukums bloķēts"
+
+msgid "Automation"
+msgstr "Automatizācija"
+
+msgid "Configure actions to run when the course opens or closes."
+msgstr "Konfigurējiet darbības, kas jāizpilda, kad kurss tiek atvērts vai aizvērts."
+
+msgid "Course opens now"
+msgstr "Kurss tiek atvērts tagad"
+
+msgid "Course ends now"
+msgstr "Kurss beidzas tagad"
+
+msgid "Add action"
+msgstr "Pievienot darbību"
+
+msgid "Configured actions"
+msgstr "Konfigurētās darbības"
+
+msgid "No actions configured"
+msgstr "Nav konfigurētu darbību"
+
+msgid "Make content visible"
+msgstr "Padarīt saturu redzamu"
+
+msgid "Make content invisible"
+msgstr "Padarīt saturu neredzamu"
+
+msgid "Send survey invitation"
+msgstr "Nosūtīt aptaujas uzaicinājumu"
+
+msgid "Send certificates to students"
+msgstr "Nosūtīt sertifikātus studentiem"
+
+msgid "Change course visibility"
+msgstr "Mainīt kursa redzamību"
+
+msgid "Execute the configured course actions now? Completed actions will not run again."
+msgstr "Izpildīt konfigurētās kursa darbības tagad? Pabeigtās darbības netiks izpildītas atkārtoti."
+
+msgid "Unable to load automation"
+msgstr "Neizdevās ielādēt automatizāciju"
+
+msgid "Automation action failed"
+msgstr "Automatizācijas darbība neizdevās"
+
+msgid "pending"
+msgstr "gaida"
+
+msgid "running"
+msgstr "darbojas"
+
+msgid "success"
+msgstr "veiksmīgi"
+
+msgid "This action is already configured."
+msgstr "Šī darbība jau ir konfigurēta."
+
+msgid "Personality survey"
+msgstr "Personības aptauja"
+
+msgid "Personality surveys use preference categories and do not generate grades."
+msgstr "Personības aptaujas izmanto preferenču kategorijas un neveido vērtējumus."
+
+msgid "Personality categories"
+msgstr "Personības kategorijas"
+
+msgid "Define preference categories before adding personality questions. Each answer option must belong to a category."
+msgstr "Definējiet preferenču kategorijas pirms personības jautājumu pievienošanas. Katrai atbildes opcijai jābūt piederīgai kādai kategorijai."
+
+msgid "Personality category"
+msgstr "Personības kategorija"
+
+msgid "Select a personality category for every answer option. The survey will display a preference profile, not a grade."
+msgstr "Izvēlieties personības kategoriju katrai atbildes opcijai. Aptauja rādīs preferenču profilu, nevis vērtējumu."
+
+msgid "Every personality option must have a valid category."
+msgstr "Katrai personības opcijai jābūt derīgai kategorijai."
+
+msgid "Could not add category"
+msgstr "Neizdevās pievienot kategoriju"
+
+msgid "Category choice"
+msgstr "Kategorijas izvēle"
+
+msgid "Most / least agreement"
+msgstr "Visvairāk / vismazāk piekrišana"
+
+msgid "Agreement scale"
+msgstr "Piekrišanas skala"
+
+msgid "Preference ranking"
+msgstr "Preferenču rangs"
+
+msgid "Survey type"
+msgstr "Aptaujas veids"
+
+msgid "Preference scores are descriptive, not grades or a clinical assessment."
+msgstr "Preferenču rādītāji ir aprakstoši, nevis vērtējumi vai klīnisks novērtējums."
+
+msgid "Preference score"
+msgstr "Preferenču rādītājs"
+
+msgid "Your personality profile"
+msgstr "Jūsu personības profils"
+
+msgid "Personality profile — all learners"
+msgstr "Personības profils — visi apmācāmie"
+
+msgid "Most like me"
+msgstr "Visvairāk līdzīgs man"
+
+msgid "Least like me"
+msgstr "Vismazāk līdzīgs man"
+
+msgid "Use the arrows to rank these options from most to least preferred."
+msgstr "Izmantojiet bultiņas, lai sakārtotu šīs opcijas no visvairāk līdz vismazāk vēlamajām."
+
+msgid "Select rating"
+msgstr "Atlasīt vērtējumu"
+
+msgid "Download configuration for debugging"
+msgstr "Lejupielādēt konfigurāciju atkļūdošanai"
+
+msgid "The download excludes confidential values. Review the file before sharing it."
+msgstr "Lejupielāde neietver konfidenciālas vērtības. Pirms koplietošanas pārskatiet failu."
+
+msgid "The selected file is empty."
+msgstr "Atlasītais fails ir tukšs."
+
+msgid "ZIP uploads are unavailable on this server."
+msgstr "ZIP augšupielādes šajā serverī nav pieejamas."
+
+msgid "The selected ZIP file is invalid."
+msgstr "Atlasītais ZIP fails nav derīgs."
+
+msgid "The selected ZIP file contains no non-empty files."
+msgstr "Atlasītajā ZIP failā nav neviena netukša faila."
+
+msgid "Teachers can use JavaScript in WYSIWYG editors"
+msgstr "Skolotāji var izmantot JavaScript WYSIWYG redaktoros"
+
+msgid "When disabled, apply the teacher HTMLPurifier profile to content that was explicitly marked as trusted teacher HTML. Scripts and unsafe HTML attributes are removed from those paths. This is a global setting for all access URLs."
+msgstr "Kad atspējots, skolotāja HTMLPurifier profilu piemēro saturam, kas skaidri atzīmēts kā uzticams skolotāja HTML. No šiem ceļiem tiek noņemti skripti un nedroši HTML atribūti. Šis ir globāls iestatījums visiem piekļuves URL."
+
+msgid "Already attempted"
+msgstr "Jau mēģināts"
+
+msgid "Show learners the time spent in the course"
+msgstr "Rādīt apmācāmajiem kursā pavadīto laiku"
+
+msgid "Time spent clock can be changed by course"
+msgstr "Kursā pavadītā laika pulksteni var mainīt pa kursiem"
+
+msgid "Display, on every page of a course including the learning paths, a clock showing learners the total time they have spent in the course, as counted by the course tracking. It keeps running while the learner is active and stops after the maximum inactivity time considered by the tracking."
+msgstr "Katra kursa lapā, tostarp mācību ceļos, rādīt pulksteni, kas apmācāmajiem parāda kopējo kursā pavadīto laiku, kā to skaita kursa izsekošana. Tas turpina darboties, kamēr apmācāmais ir aktīvs, un apstājas pēc maksimālā neaktivitātes laika, ko ņem vērā izsekošana."
+
+msgid "When enabled, teachers can choose in the course settings whether their course shows learners the time spent in the course, instead of following the platform setting."
+msgstr "Kad iespējots, skolotāji kursa iestatījumos var izvēlēties, vai viņu kurss rāda apmācāmajiem kursā pavadīto laiku, nevis seko platformas iestatījumam."
+
+msgid "Access conditions before a test"
+msgstr "Piekļuves nosacījumi pirms testa"
+
+msgid "Lets teachers keep a test, such as a final exam, closed until the learner has spent a minimum time in the course and has filled in a required profile field."
+msgstr "Ļauj skolotājiem turēt testu, piemēram, gala eksāmenu, slēgtu, līdz apmācāmais ir pavadījis kursā minimālo laiku un aizpildījis obligāto profila lauku."
+
+msgid "You do not meet the conditions to start this test yet."
+msgstr "Jūs vēl neatbilstat nosacījumiem, lai sāktu šo testu."
+
+msgid "Access conditions"
+msgstr "Piekļuves nosacījumi"
+
+msgid "The learner can only start the test once these conditions are met. Teachers are not concerned."
+msgstr "Apmācāmais var sākt testu tikai tad, kad šie nosacījumi ir izpildīti. Skolotājiem tas neattiecas."
+
+msgid "Time spent in the course, as the course reports count it. 0 sets no minimum."
+msgstr "Kursā pavadītais laiks, kā to skaita kursa pārskati. 0 nozīmē, ka minimums nav iestatīts."
+
+msgid "Minimum time in the course before starting the test (in minutes)"
+msgstr "Minimālais laiks kursā pirms testa sākšanas (minūtēs)"
+
+msgid "Profile field required before starting the test"
+msgstr "Pirms testa sākšanas obligātais profila lauks"
+
+msgid "The learner can choose not to fill in this field"
+msgstr "Apmācāmais var izvēlēties neaizpildīt šo lauku"
+
+msgid "Question asked to the learner, answered with Yes or No. No starts the test without the field."
+msgstr "Jautājums apmācāmajam, uz kuru atbild ar Jā vai Nē. Nē sāk testu bez lauka."
+
+msgid "Question asked before filling in the field"
+msgstr "Jautājums pirms lauka aizpildīšanas"
+
+msgid "You must spend {0} more in this course before starting this test."
+msgstr "Pirms šī testa sākšanas jums šajā kursā jāpavada vēl {0}."
+
+msgid "Time spent in the course: {0} of {1}"
+msgstr "Kursā pavadītais laiks: {0} no {1}"
+
+msgid "Your {0} is required to start this test."
+msgstr "Lai sāktu šo testu, ir nepieciešams jūsu {0}."
+
+msgid "Digits only"
+msgstr "Tikai cipari"
+
+msgid "Please enter at least 3 digits."
+msgstr "Lūdzu, ievadiet vismaz 3 ciparus."
+
+msgid "The value could not be saved."
+msgstr "Vērtību neizdevās saglabāt."
+
+msgid "{0} h {1} min"
+msgstr "{0} h {1} min"
+
+msgid "Access conditions in JSON"
+msgstr "Piekļuves nosacījumi JSON formātā"
+
+msgid "The saved JSON is invalid. Edit it, or save the fields above to replace it."
+msgstr "Saglabātais JSON nav derīgs. Rediģējiet to vai saglabājiet iepriekšējos laukus, lai to aizstātu."
+
+msgid "Edit the JSON"
+msgstr "Rediģēt JSON"
+
+msgid "The JSON of the access conditions must be a JSON object."
+msgstr "Piekļuves nosacījumu JSON jābūt JSON objektam."
+
+msgid "Enable the CAS sign-in button when the server and portal URL are correctly configured."
+msgstr "Iespējot CAS pierakstīšanās pogu, kad serveris un portāla URL ir pareizi konfigurēti."
+
+msgid "Use false to disable automatic creation, platform to use CAS attributes, or extldap to use the configured LDAP directory."
+msgstr "Izmantojiet false, lai atspējotu automātisko izveidi, platform — lai izmantotu CAS atribūtus, vai extldap — lai izmantotu konfigurēto LDAP direktoriju."
+
+msgid "Select CAS1, CAS2 (default), or CAS3. TLS is always required. The legacy SAML 1.1 protocol is not supported."
+msgstr "Atlasiet CAS1, CAS2 (noklusējums) vai CAS3. TLS vienmēr ir obligāts. Novecojusī SAML 1.1 protokols netiek atbalstīts."
+
+msgid "Update the first name, last name and email from the configured LDAP directory over verified LDAPS. Roles and passwords are never synchronized by CAS."
+msgstr "Atjaunināt vārdu, uzvārdu un e-pastu no konfigurētā LDAP direktorija, izmantojot verificētu LDAPS. Lomas un paroles CAS nekad nesinhronizē."
+
+msgid "User authentication method not allowed"
+msgstr "Lietotāja autentifikācijas metode nav atļauta"
+
+msgid "Two-factor authentication is required for this account."
+msgstr "Šim kontam ir nepieciešama divfaktoru autentifikācija."
+
+msgid "Migration completed with warnings"
+msgstr "Migrācija pabeigta ar brīdinājumiem"
+
+msgid "Recoverable data issues recorded:"
+msgstr "Reģistrētas atgūstamas datu problēmas:"
+
+msgid "Review affected content before use. The full report is available on the server at:"
+msgstr "Pirms lietošanas pārskatiet skarto saturu. Pilnais ziņojums ir pieejams serverī:"
+
+msgid "Unable to summarize migration data issues. Ask the server administrator to check var/log/migration-data-issues."
+msgstr "Neizdevās apkopot migrācijas datu problēmas. Lūdziet servera administratoram pārbaudīt var/log/migration-data-issues."
+
+msgid "Download the migration report (global administrator login required)"
+msgstr "Lejupielādēt migrācijas pārskatu (nepieciešama globālā administratora pieteikšanās)"
+
+msgid "Assign scores"
+msgstr "Piešķirt punktus"
+
+msgid "Assign these scores to the selected questions?"
+msgstr "Piešķirt šos punktus atlasītajiem jautājumiem?"
+
+msgid "Below-full-score attempts"
+msgstr "Mēģinājumi ar nepilnu punktu skaitu"
+
+msgid "Edit classification"
+msgstr "Rediģēt klasifikāciju"
+
+msgid "Full-score attempts"
+msgstr "Mēģinājumi ar pilnu punktu skaitu"
+
+msgid "Occurrences"
+msgstr "Sastopamība"
+
+msgid "Only unused single-answer questions owned by this context can receive bulk scores."
+msgstr "Masveida punktus var piešķirt tikai neizmantotiem vienas atbildes jautājumiem, kas pieder šim kontekstam."
+
+msgid "Question classification updated"
+msgstr "Jautājuma klasifikācija atjaunināta"
+
+msgid "Question scores updated"
+msgstr "Jautājumu punkti atjaunināti"
+
+msgid "Questions in test"
+msgstr "Jautājumi testā"
+
+msgid "Statistics count completed, graded attempts in this course and session, using the current maximum question score. Partial scores count as below full score."
+msgstr "Statistikā tiek skaitīti pabeigti, novērtēti mēģinājumi šajā kursā un sesijā, izmantojot pašreizējo maksimālo jautājuma punktu skaitu. Daļēji punkti tiek skaitīti kā zem pilna punktu skaita."
+
+msgid "Antivirus scan report"
+msgstr "Antivīrusa skenēšanas pārskats"
+
+msgid "Enable antivirus upload scanning"
+msgstr "Iespējot antivīrusa skenēšanu augšupielādēm"
+
+msgid "Require a successful ClamAV scan for protected upload paths. Configure the daemon before enabling this setting. This setting is global for all access URLs."
+msgstr "Pieprasīt veiksmīgu ClamAV skenēšanu aizsargātajiem augšupielādes ceļiem. Pirms šī iestatījuma ieslēgšanas konfigurējiet dēmonu. Šis iestatījums ir globāls visiem piekļuves URL."
+
+msgid "Infected"
+msgstr "Inficēts"
+
+msgid "Scan error"
+msgstr "Skenēšanas kļūda"
+
+msgid "Threat"
+msgstr "Drauds"
+
+msgid "Size (bytes)"
+msgstr "Izmērs (baiti)"
+
+msgid "Export includes up to 10000 matching scans. Dates are in UTC."
+msgstr "Eksports ietver līdz 10000 atbilstošām skenēšanām. Datumi ir UTC."
+
+msgid "File upload rejected by antivirus."
+msgstr "Faila augšupielāde noraidīta antivīrusa dēļ."
+
+msgid "File upload rejected: antivirus scan could not be completed."
+msgstr "Faila augšupielāde noraidīta: antivīrusa skenēšanu nevarēja pabeigt."
+
+msgid "File upload rejected: antivirus audit is unavailable."
+msgstr "Faila augšupielāde noraidīta: antivīrusa audits nav pieejams."
+
+msgid "Session ID"
+msgstr "Sesijas ID"
+
+msgid "Each row represents a scan, not necessarily a separate upload."
+msgstr "Katra rinda apzīmē skenēšanu, ne vienmēr atsevišķu augšupielādi."
+
+msgid "Total scans"
+msgstr "Skenēšanu kopā"
+
+msgid "No threat detected"
+msgstr "Drauds nav konstatēts"
+
+msgid "HTTP upload"
+msgstr "HTTP augšupielāde"
+
+msgid "Resource storage"
+msgstr "Resursu krātuve"
+
+msgid "Asset storage"
+msgstr "Aktīvu krātuve"
+
+msgid "ZIP entry"
+msgstr "ZIP ieraksts"
+
+msgid "SCORM package"
+msgstr "SCORM pakotne"
+
+msgid "SCORM entry"
+msgstr "SCORM ieraksts"
+
+msgid "((user_first_name)),<br /><br />You have obtained the certificate of the course ((course_title)).<br />You can view it here: ((certificate_link))"
+msgstr "((user_first_name)),<br /><br />Jūs esat saņēmis kursa ((course_title)) sertifikātu.<br />To varat apskatīt šeit: ((certificate_link))"
+
+msgid "Learners who reached the minimum certification score ({0}%) are highlighted in green."
+msgstr "Apmācāmie, kuri sasnieguši minimālo sertifikācijas punktu skaitu ({0}%), ir izcelti zaļā krāsā."
+
+msgid "List by documents"
+msgstr "Saraksts pēc dokumentiem"
+
+msgid "List by users"
+msgstr "Saraksts pēc lietotājiem"
+
+msgid "%s Completed"
+msgstr "%s pabeigts"
+
+msgid "Received invitations"
+msgstr "Saņemtie uzaicinājumi"
+
+msgid "Quick test: %s"
+msgstr "Ātrais tests: %s"
+
+msgid "Quick test: Document"
+msgstr "Ātrais tests: Dokuments"
+
+msgid "Invitation history"
+msgstr "Uzaicinājumu vēsture"
+
+msgid "No invitation history found"
+msgstr "Uzaicinājumu vēsture nav atrasta"
+
+msgid "Invitation history records messages accepted by Chamilo, not confirmed email delivery."
+msgstr "Uzaicinājumu vēsture reģistrē ziņojumus, ko pieņēmis Chamilo, nevis apstiprinātu e-pasta piegādi."
+
+msgid "Additional email addresses"
+msgstr "Papildu e-pasta adreses"
+
+msgid "Enter up to 50 external email addresses separated by commas, semicolons or line breaks. Existing invitations are not resent unless requested."
+msgstr "Ievadiet līdz 50 ārējām e-pasta adresēm, atdalot tās ar komatiem, semikoliem vai rindas pārtraukumiem. Esošie uzaicinājumi netiek nosūtīti atkārtoti, ja vien tas nav pieprasīts."
+
+msgid "Automatically invite newly enrolled learners"
+msgstr "Automātiski uzaicināt jauni reģistrētos apmācāmos"
+
+msgid "New enrollments are processed by the scheduled survey invitation command while the survey is open."
+msgstr "Jaunas reģistrācijas apstrādā ieplānotā aptaujas uzaicinājumu komanda, kamēr aptauja ir atvērta."
+
+msgid "Some external invitations could not be sent. Check the mail configuration and retry the failed recipients."
+msgstr "Dažus ārējos uzaicinājumus nevarēja nosūtīt. Pārbaudiet pasta konfigurāciju un mēģiniet vēlreiz neveiksmīgajiem saņēmējiem."
+
+msgid "Subscription column in the learner sessions report"
+msgstr "Abonēšanas kolonna apmācāmo sesiju pārskatā"
+
+msgid "In the reporting page of a learner, add a column to the list of session courses to subscribe the learner to a course of the session or unsubscribe them from it, one course at a time or several at once."
+msgstr "Apmācāmā pārskata lapā pievienot kolonnu sesijas kursu sarakstam, lai reģistrētu apmācāmo sesijas kursā vai atreģistrētu no tā, pa vienam kursam vai vairākus vienlaikus."
+
+msgid "Sessions progress summary in the learner report"
+msgstr "Sesiju progresa kopsavilkums apmācāmā pārskatā"
+
+msgid "In the reporting page of a learner, show the average progress in each session, the time spent during the last week with an exportable detail, and a summary of the time spent per week over the last 52 weeks."
+msgstr "Apmācāmā pārskata lapā rādīt vidējo progresu katrā sesijā, pēdējā nedēļā pavadīto laiku ar eksportējamu detalizāciju un pēdējo 52 nedēļu laikā nedēļā pavadītā laika kopsavilkumu."
+
+msgid "Show the theoretical time of courses"
+msgstr "Rādīt kursu teorētisko laiku"
+
+msgid "Show the expected time to spend in each course next to the time actually spent, in the reporting page of a learner and in the session summary page. The expected time is read from the course extra field with the identifier 'theoretical_time', which has to be created first."
+msgstr "Apmācāmā pārskata lapā un sesijas kopsavilkuma lapā blakus faktiski pavadītajam laikam rādīt paredzamo laiku katrā kursā. Paredzamais laiks tiek nolasīts no kursa papildlauka ar identifikatoru „theoretical_time”, kas vispirms jāizveido."
+
+msgid "The original calculated variables are unavailable. Existing variations are preserved if the calculation is unchanged."
+msgstr "Sākotnējie aprēķinātie mainīgie nav pieejami. Esošās variācijas tiek saglabātas, ja aprēķins nav mainīts."
+
+msgid "Theoretical time"
+msgstr "Teorētiskais laiks"
+
+msgid "Synthesis"
+msgstr "Sintēze"
+
+msgid "Average progress in sessions"
+msgstr "Vidējais progress sesijās"
+
+msgid "Time spent in courses last week"
+msgstr "Kursos pavadītais laiks pēdējā nedēļā"
+
+msgid "Session progress"
+msgstr "Sesijas progress"
+
+msgid "Weekly time spent summary"
+msgstr "Nedēļas pavadītā laika kopsavilkums"
+
+msgid "Time report"
+msgstr "Laika pārskats"
+
+msgid "Starting access date"
+msgstr "Piekļuves sākuma datums"
+
+msgid "Ending access date"
+msgstr "Piekļuves beigu datums"
+
+msgid "Email preview"
+msgstr "E-pasta priekšskatījums"
+
+msgid "This preview uses your own recipient details. Remote images and links are disabled."
+msgstr "Šajā priekšskatījumā tiek izmantoti jūsu pašu saņēmēja dati. Attālie attēli un saites ir atspējotas."
+
+msgid "The email preview is unavailable."
+msgstr "E-pasta priekšskatījums nav pieejams."
+
+msgid "Complete all learning paths before notifying the teacher."
+msgstr "Pirms skolotāja paziņošanas pabeidziet visus mācību ceļus."
+
+msgid "No teacher is available to receive the notification."
+msgstr "Nav pieejams skolotājs, kas saņemtu paziņojumu."
+
+msgid "Enroll the new user as a learner (optional)."
+msgstr "Reģistrēt jauno lietotāju kā apmācāmo (pēc izvēles)."
+
+msgid "The user was created, but some enrollments could not be completed. Check the course and session subscriptions."
+msgstr "Lietotājs tika izveidots, bet dažas reģistrācijas neizdevās pabeigt. Pārbaudiet kursu un sesiju abonementus."
+
+msgid "Enrollment-relative announcement"
+msgstr "Ar reģistrāciju saistīts paziņojums"
+
+msgid "Enrollment-relative announcements"
+msgstr "Ar reģistrāciju saistīti paziņojumi"
+
+msgid "Add enrollment-relative announcement"
+msgstr "Pievienot ar reģistrāciju saistītu paziņojumu"
+
+msgid "Days after enrollment"
+msgstr "Dienas pēc reģistrācijas"
+
+msgid "Messages are scheduled from each learner’s registration date. Dates before the announcement was created are skipped."
+msgstr "Ziņojumi tiek plānoti no katra apmācāmā reģistrācijas datuma. Datumi pirms paziņojuma izveides tiek izlaisti."
+
+msgid "Enter a valid subject, message and number of days within the session duration."
+msgstr "Ievadiet derīgu tematu, ziņojumu un dienu skaitu sesijas ilguma ietvaros."
+
+msgid "Needs review"
+msgstr "Nepieciešama pārskatīšana"
+
+msgid "Delete announcement and delivery history"
+msgstr "Dzēst paziņojumu un piegādes vēsturi"
+
+msgid "Based on learner enrollment"
+msgstr "Balstīts uz apmācāmā reģistrāciju"
+
+msgid "Browser local time"
+msgstr "Pārlūkprogrammas vietējais laiks"
+
+msgid "Fixed-date announcements processed"
+msgstr "Apstrādāti fiksēta datuma paziņojumi"
+
+msgid "Invalid dispatch date."
+msgstr "Nederīgs nosūtīšanas datums."
+
+msgid "Reference date"
+msgstr "Atsauces datums"
+
+msgid "Remove attachment"
+msgstr "Noņemt pielikumu"
+
+msgid "Schedule type"
+msgstr "Plānojuma veids"
+
+msgid "Send pending announcements"
+msgstr "Sūtīt gaidošos paziņojumus"
+
+msgid "Send pending announcements for this session?"
+msgstr "Sūtīt gaidošos paziņojumus šai sesijai?"
+
+msgid "Some announcement deliveries need review."
+msgstr "Dažām paziņojumu piegādēm nepieciešama pārskatīšana."
+
+msgid "Allow multiple files per submission"
+msgstr "Atļaut vairākus failus vienā iesniegumā"
+
+msgid "Maximum number of submissions"
+msgstr "Maksimālais iesniegumu skaits"
+
+msgid "0 means unlimited. The platform single-submission setting takes precedence."
+msgstr "0 nozīmē neierobežoti. Platformas viena iesnieguma iestatījums ir prioritārs."
+
+msgid "Submissions used: {0} of {1}"
+msgstr "Izmantotie iesniegumi: {0} no {1}"
+
+msgid "You have reached the maximum number of submissions."
+msgstr "Jūs esat sasniedzis maksimālo iesniegumu skaitu."
+
+msgid "Select up to 10 files. Multiple files will be submitted together as one ZIP archive."
+msgstr "Atlasiet līdz 10 failiem. Vairāki faili tiks iesniegti kopā kā viens ZIP arhīvs."
+
+msgid "The file upload failed."
+msgstr "Faila augšupielāde neizdevās."
+
+msgid "File type not allowed."
+msgstr "Faila tips nav atļauts."
+
+msgid "Multiple files are not enabled for this assignment."
+msgstr "Šim uzdevumam vairāki faili nav iespējoti."
+
+msgid "Select between 2 and 10 files for one submission."
+msgstr "Atlasiet no 2 līdz 10 failiem vienam iesniegumam."
+
+msgid "ZIP uploads are not allowed by the campus upload policy."
+msgstr "ZIP augšupielādes nav atļautas saskaņā ar campus augšupielādes politiku."
+
+msgid "The submission archive could not be created."
+msgstr "Iesnieguma arhīvu neizdevās izveidot."
+
+msgid "Enable training follow-up emails"
+msgstr "Iespējot apmācības uzraudzības e-pastus"
+
+msgid "Enable recurring training reminders on this access URL. Configure the app:send-training-follow-ups command separately. Disabled by default."
+msgstr "Iespējot periodiskus apmācības atgādinājumus šajā piekļuves URL. Atsevišķi konfigurējiet komandu app:send-training-follow-ups. Pēc noklusējuma atspējots."
+
+msgid "Training follow-up interval (days)"
+msgstr "Apmācības uzraudzības intervāls (dienas)"
+
+msgid "Minimum number of days between reminders and before the first reminder after enrollment or access starts (1 to 365)."
+msgstr "Minimālais dienu skaits starp atgādinājumiem un pirms pirmā atgādinājuma pēc reģistrācijas vai piekļuves sākuma (no 1 līdz 365)."
+
+msgid "Training follow-up recipients"
+msgstr "Apmācības uzraudzības saņēmēji"
+
+msgid "Remind learners with incomplete learning paths, without an issued certificate when configured, or matching either condition."
+msgstr "Atgādināt izglītojamajiem ar nepabeigtiem mācību ceļiem, bez izsniegta sertifikāta, ja tas ir konfigurēts, vai atbilstoši abiem nosacījumiem."
+
+msgid "Training follow-up email subject"
+msgstr "Apmācības uzraudzības e-pasta temats"
+
+msgid "Reusable plain-text email subject. Supports the same placeholders as the email body."
+msgstr "Atkārtoti izmantojams vienkārša teksta e-pasta temats. Atbalsta tos pašus vietturi kā e-pasta saturs."
+
+msgid "Training follow-up email template"
+msgstr "Apmācības uzraudzības e-pasta veidne"
+
+msgid "Reusable plain-text email body. Placeholders: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+msgstr "Atkārtoti izmantojams vienkārša teksta e-pasta saturs. Vietturis: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+
+msgid "Certificate not issued"
+msgstr "Sertifikāts nav izsniegts"
+
+msgid "Either condition"
+msgstr "Jebkurš no nosacījumiem"
+
+msgid "Question and answer forum"
+msgstr "Jautājumu un atbilžu forums"
+
+msgid "Learners must answer before viewing other replies. Replies unlock after 30 minutes."
+msgstr "Izglītojamajiem jāatbild pirms citu atbilžu skatīšanas. Atbildes tiek atbloķētas pēc 30 minūtēm."
+
+msgid "Other replies unlock 30 minutes after your first answer."
+msgstr "Citas atbildes tiek atbloķētas 30 minūtes pēc jūsu pirmās atbildes."
+
+msgid "Available at"
+msgstr "Pieejams"
+
+msgid "Answer the question first. Other replies unlock after 30 minutes."
+msgstr "Vispirms atbildiet uz jautājumu. Citas atbildes tiek atbloķētas pēc 30 minūtēm."
+
+msgid "The question and answer editing window has ended."
+msgstr "Jautājumu un atbilžu rediģēšanas logs ir beidzies."
+
+msgid "Allow learners to edit their posts if they should be able to revise their answers during the first 30 minutes."
+msgstr "Atļaut izglītojamajiem rediģēt savus ierakstus, ja viņiem jābūt iespējai labot atbildes pirmajās 30 minūtēs."
+
+msgid "Generate audio narration for each page"
+msgstr "Ģenerēt audio narāciju katrai lapai"
+
+msgid "Audio provider"
+msgstr "Audio pakalpojuma sniedzējs"
+
+msgid "Audio narration supports up to five pages and 4096 characters per page. Text is sent to the selected audio provider."
+msgstr "Audio narācija atbalsta līdz piecām lapām un 4096 rakstzīmēm katrā lapā. Teksts tiek nosūtīts izvēlētajam audio pakalpojuma sniedzējam."
+
+msgid "Select an audio provider and a maximum of five pages."
+msgstr "Izvēlieties audio pakalpojuma sniedzēju un ne vairāk kā piecas lapas."
+
+msgid "The learning path was saved, but audio narration is incomplete. Generated: {0}. Missing: {1}."
+msgstr "Mācību ceļš tika saglabāts, bet audio narācija ir nepilnīga. Ģenerēts: {0}. Trūkst: {1}."
+
+msgid "AI-generated narration"
+msgstr "MI ģenerēta narācija"
+
+msgid "Select words"
+msgstr "Atlasīt vārdus"
+
+msgid "Not marked"
+msgstr "Nav atzīmēts"
+
+msgid "Word groups"
+msgstr "Vārdu grupas"
+
+msgid "Text to classify"
+msgstr "Teksts klasificēšanai"
+
+msgid "Choose a group, then select words. Select a marked word again to clear it."
+msgstr "Izvēlieties grupu, pēc tam atlasiet vārdus. Atlasiet atzīmētu vārdu vēlreiz, lai to notīrītu."
+
+msgid "Enter one group per line and a plain text passage. Changing either clears the word selections."
+msgstr "Ievadiet vienu grupu katrā rindā un vienkārša teksta fragmentu. Mainot jebkuru no tiem, vārdu atlases tiek notīrītas."
+
+msgid "Correctly marked words earn points. Incorrectly marked distractors deduct points, down to zero."
+msgstr "Pareizi atzīmēti vārdi dod punktus. Nepareizi atzīmēti traucēkļi atņem punktus līdz nullei."
+
+msgid "Define between 1 and 8 word groups, enter 2 to 300 words and mark at least one word."
+msgstr "Definējiet no 1 līdz 8 vārdu grupām, ievadiet no 2 līdz 300 vārdiem un atzīmējiet vismaz vienu vārdu."
+
+msgid "Identify and classify words in a text."
+msgstr "Identificēt un klasificēt vārdus tekstā."
+
+msgid "Edit this word selection question using the modern exercise editor."
+msgstr "Rediģēt šo vārdu atlases jautājumu, izmantojot moderno uzdevumu redaktoru."
+
+msgid "Insert GeoGebra"
+msgstr "Ievietot GeoGebra"
+
+msgid "GeoGebra material URL"
+msgstr "GeoGebra materiāla URL"
+
+msgid "Enter a valid GeoGebra material URL."
+msgstr "Ievadiet derīgu GeoGebra materiāla URL."
+
+msgid "Scratch example project"
+msgstr "Scratch piemēra projekts"
+
+msgid "Scratch project"
+msgstr "Scratch projekts"
+
+msgid "Preview Scratch project"
+msgstr "Priekšskatīt Scratch projektu"
+
+msgid "Open in Scratch"
+msgstr "Atvērt Scratch"
+
+msgid "For a Scratch assignment, add a public project link in Enrich question and ask learners to submit their own project URL."
+msgstr "Scratch uzdevumam pievienojiet publisku projekta saiti sadaļā Enrich question un lūdziet izglītojamajiem iesniegt sava projekta URL."
+
+msgid "Share your project on Scratch and paste its public project URL as your answer."
+msgstr "Kopīgojiet savu projektu Scratch un ielīmējiet tā publisko projekta URL kā atbildi."
+
+msgid "Alternative formats"
+msgstr "Alternatīvie formāti"
+
+msgid "Upload another version of this media file. The original file will be kept."
+msgstr "Augšupielādējiet citu šī multivides faila versiju. Oriģinālais fails tiks saglabāts."
+
+msgid "Format label"
+msgstr "Formāta etiķete"
+
+msgid "Upload format"
+msgstr "Augšupielādēt formātu"
+
+msgid "Remove the alternative formats before replacing the original file."
+msgstr "Pirms oriģinālā faila aizstāšanas noņemiet alternatīvos formātus."
+
+msgid "Require password change after administrator reset"
+msgstr "Pieprasīt paroles maiņu pēc administratora atiestatīšanas"
+
+msgid "Temporary password validity (hours)"
+msgstr "Pagaidu paroles derīgums (stundās)"
+
+msgid "Require a new password after an administrator creates or resets a local password in the user administration forms or CSV import."
+msgstr "Pieprasīt jaunu paroli pēc tam, kad administrators izveido vai atiestata lokālo paroli lietotāju administrēšanas formās vai CSV importā."
+
+msgid "A positive value enables temporary passwords for administrative local password creation and resets. Zero disables expiration; the separate renewal setting may still require a password change."
+msgstr "Pozitīva vērtība iespējo pagaidu paroles administratīvai lokālo paroļu izveidei un atiestatīšanai. Nulle atspējo derīguma termiņu; atsevišķais atjaunošanas iestatījums joprojām var pieprasīt paroles maiņu."
+
+msgid "This temporary password has expired. Contact an administrator or request a password reset."
+msgstr "Šī pagaidu parole ir beigusies. Sazinieties ar administratoru vai pieprasiet paroles atiestatīšanu."
+
+msgid "Password change required."
+msgstr "Nepieciešama paroles maiņa."
+
+msgid "Choose a password different from your temporary password."
+msgstr "Izvēlieties paroli, kas atšķiras no jūsu pagaidu paroles."
+
+msgid "Change your temporary password before continuing."
+msgstr "Pirms turpināšanas nomainiet pagaidu paroli."
+
+msgid "Require 2FA for these roles"
+msgstr "Pieprasīt 2FA šīm lomām"
+
+msgid "JSON. Roles listed here must set up two-factor authentication before using the platform. Requires Enable 2FA. Leave empty to keep 2FA optional. Exempt service accounts explicitly."
+msgstr "JSON. Šeit norādītajām lomām pirms platformas lietošanas jāiestata divfaktoru autentifikācija. Nepieciešams Iespējot 2FA. Atstājiet tukšu, lai 2FA paliktu neobligāta. Servisa kontus skaidri atbrīvojiet."
+
+msgid "Invalid JSON for required 2FA roles."
+msgstr "Nederīgs JSON obligātajām 2FA lomām."
+
+msgid "Required 2FA configuration must contain roles and only supported keys."
+msgstr "Obligātajai 2FA konfigurācijai jāsatur lomas un tikai atbalstītās atslēgas."
+
+msgid "Invalid required 2FA roles or option types."
+msgstr "Nederīgas obligātās 2FA lomas vai opciju tipi."
+
+msgid "Invalid or duplicate required 2FA role."
+msgstr "Nederīga vai dublēta obligātā 2FA loma."
+
+msgid "Invalid required 2FA exemption."
+msgstr "Nederīgs obligātais 2FA atbrīvojums."
+
+msgid "Enable 2FA must be turned on to require it for roles."
+msgstr "Lai pieprasītu 2FA lomām, jābūt ieslēgtam Iespējot 2FA."
+
+msgid "Your role requires two-factor authentication."
+msgstr "Jūsu lomai nepieciešama divfaktoru autentifikācija."
+
+msgid "Regenerate recovery codes"
+msgstr "Ģenerēt atjaunošanas kodus no jauna"
+
+msgid "Too many authentication attempts. Try again later."
+msgstr "Pārāk daudz autentifikācijas mēģinājumu. Mēģiniet vēlāk."
+
+msgid "Two-factor authentication"
+msgstr "Divfaktoru autentifikācija"
+
+msgid "Save these recovery codes in a safe place. Each code can be used only once."
+msgstr "Saglabājiet šos atjaunošanas kodus drošā vietā. Katru kodu var izmantot tikai vienreiz."
+
+msgid "Your role requires two-factor authentication. Set it up to continue."
+msgstr "Jūsu lomai nepieciešama divfaktoru autentifikācija. Iestatiet to, lai turpinātu."
+
+msgid "QR code for your authenticator app"
+msgstr "QR kods autentifikatora lietotnei"
+
+msgid "Manual setup key"
+msgstr "Manuālās iestatīšanas atslēga"
+
+msgid "Set up two-factor authentication before"
+msgstr "Iestatiet divfaktoru autentifikāciju pirms"
+
+msgid "Regenerating recovery codes invalidates all previous recovery codes."
+msgstr "Atjaunošanas kodu ģenerēšana no jauna anulē visus iepriekšējos atjaunošanas kodus."
+
+msgid "Enter an authentication code or a recovery code."
+msgstr "Ievadiet autentifikācijas kodu vai atjaunošanas kodu."
+
+msgid "Authentication code"
+msgstr "Autentifikācijas kods"
+
+msgid "Remind me later"
+msgstr "Atgādināt vēlāk"
+
+msgid "Reset 2FA"
+msgstr "Atiestatīt 2FA"
+
+msgid "Two-factor authentication has been reset."
+msgstr "Divfaktoru autentifikācija ir atiestatīta."
+
+msgid "Resetting two-factor authentication removes the current authenticator, recovery codes and remember-me tokens."
+msgstr "Divfaktoru autentifikācijas atiestatīšana noņem pašreizējo autentifikatoru, atjaunošanas kodus un atcerēties-mani žetonus."
+
+msgid "Require re-enrolment"
+msgstr "Pieprasīt atkārtotu reģistrāciju"
+
+msgid "Authentication code or recovery code"
+msgstr "Autentifikācijas kods vai atjaunošanas kods"
+
+msgid "Set up two-factor authentication"
+msgstr "Iestatīt divfaktoru autentifikāciju"
+
+msgid "Users matching the new role policy will be asked to set up two-factor authentication."
+msgstr "Lietotājiem, kas atbilst jaunajai lomu politikai, tiks lūgts iestatīt divfaktoru autentifikāciju."
+
+msgid "Course tool access rules"
+msgstr "Kursa rīku piekļuves noteikumi"
+
+msgid "Optional JSON rules for forum access by course ID and private administrator-managed user extra fields. Use dedicated tool_access_ fields. All conditions must match. Platform administrators are exempt. Leave empty to disable."
+msgstr "Neobligāti JSON noteikumi foruma piekļuvei pēc kursa ID un privātiem administratora pārvaldītiem lietotāju papildlaukiem. Izmantojiet speciālos tool_access_ laukus. Jāsakrīt visiem nosacījumiem. Platformas administratori ir atbrīvoti. Atstājiet tukšu, lai atspējotu."
+
+msgid "Invalid course tool access rules."
+msgstr "Nederīgi kursa rīku piekļuves noteikumi."
+
+msgid "Use an existing course and a private administrator-managed tool access field of the correct type."
+msgstr "Izmantojiet esošu kursu un privātu administratora pārvaldītu rīka piekļuves lauku ar pareizo tipu."
+
+msgid "You are not allowed to access this course tool."
+msgstr "Jums nav atļauts piekļūt šim kursa rīkam."
+
+msgid "Allow learners to request aggregate study advice when explicitly enabled in their course."
+msgstr "Atļaut apmācāmajiem pieprasīt apkopotus mācību ieteikumus, kad tas ir skaidri iespējots viņu kursā."
+
+msgid "Allow learners to request their own Student Success analysis"
+msgstr "Atļaut apmācāmajiem pieprasīt savu Student Success analīzi"
+
+msgid "Allow teachers to read learner-requested analyses. Disabled by default for privacy."
+msgstr "Atļaut skolotājiem lasīt apmācāmo pieprasītās analīzes. Pēc noklusējuma atspējots privātuma dēļ."
+
+msgid "Always"
+msgstr "Vienmēr"
+
+msgid "Analyse my progress"
+msgstr "Analizēt manu progresu"
+
+msgid "Analysis content is retained for %s days when scheduled cleanup is enabled."
+msgstr "Analīzes saturs tiek saglabāts %s dienas, ja ir iespējota plānotā tīrīšana."
+
+msgid "Analysis content is retained until you delete it."
+msgstr "Analīzes saturs tiek saglabāts, līdz jūs to dzēšat."
+
+msgid "Automatic"
+msgstr "Automātiski"
+
+msgid "Calendar day, week or month."
+msgstr "Kalendāra diena, nedēļa vai mēnesis."
+
+msgid "Completed analyses per learner and course context per quota period. Zero means unlimited."
+msgstr "Pabeigtās analīzes uz vienu apmācāmo un kursa kontekstu uz kvotas periodu. Nulle nozīmē neierobežoti."
+
+msgid "Daily usage for the current portal (UTC). Token totals may include conservative estimates for pending or unreported requests."
+msgstr "Pašreizējā portāla dienas lietojums (UTC). Tokenu kopsummas var ietvert konservatīvas aplēses gaidošiem vai neziņotiem pieprasījumiem."
+
+msgid "Days to retain analysis content. Zero means keep until deleted."
+msgstr "Dienas, cik ilgi saglabāt analīzes saturu. Nulle nozīmē glabāt līdz dzēšanai."
+
+msgid "Delete all my analyses"
+msgstr "Dzēst visas manas analīzes"
+
+msgid "Enable learner self-service analysis"
+msgstr "Iespējot apmācāmā pašapkalpošanās analīzi"
+
+msgid "Enable the course analyser before learner self-service analysis."
+msgstr "Iespējojiet kursa analizatoru pirms apmācāmā pašapkalpošanās analīzes."
+
+msgid "Estimated requests"
+msgstr "Paredzamie pieprasījumi"
+
+msgid "Generated with AI. It may contain mistakes. If something seems wrong, talk to your teacher."
+msgstr "Ģenerēts ar MI. Var saturēt kļūdas. Ja kaut kas šķiet nepareizi, runājiet ar skolotāju."
+
+msgid "High priority"
+msgstr "Augsta prioritāte"
+
+msgid "I understand"
+msgstr "Es saprotu"
+
+msgid "Learner analysis age threshold"
+msgstr "Apmācāmā analīzes vecuma slieksnis"
+
+msgid "Learner analysis audience"
+msgstr "Apmācāmā analīzes auditorija"
+
+msgid "Learner analysis cooldown minutes"
+msgstr "Apmācāmā analīzes atdzesēšanas minūtes"
+
+msgid "Learner analysis monthly token budget"
+msgstr "Apmācāmā analīzes mēneša tokenu budžets"
+
+msgid "Learner analysis quota period"
+msgstr "Apmācāmā analīzes kvotas periods"
+
+msgid "Learner analysis retention days"
+msgstr "Apmācāmā analīzes saglabāšanas dienas"
+
+msgid "Learner analysis usage"
+msgstr "Apmācāmā analīzes lietojums"
+
+msgid "Learner-requested analyses"
+msgstr "Apmācāmā pieprasītās analīzes"
+
+msgid "Looking at your results…"
+msgstr "Skatos jūsu rezultātus…"
+
+msgid "Low priority"
+msgstr "Zema prioritāte"
+
+msgid "Maximum learner analyses"
+msgstr "Maksimālais apmācāmo analīžu skaits"
+
+msgid "Medium priority"
+msgstr "Vidēja prioritāte"
+
+msgid "Minimum elapsed minutes between completed analyses."
+msgstr "Minimālais minūšu skaits starp pabeigtām analīzēm."
+
+msgid "My learning coach"
+msgstr "Mans mācību treneris"
+
+msgid "Optional per-portal token budget. Usage may be estimated. Zero means unlimited."
+msgstr "Neobligāts tokenu budžets uz portālu. Lietojums var tikt aplēsts. Nulle nozīmē neierobežoti."
+
+msgid "Personal analyses are not enabled in this course."
+msgstr "Personīgās analīzes šajā kursā nav iespējotas."
+
+msgid "Personal analyses are paused while you are taking a test."
+msgstr "Personīgās analīzes ir apturētas, kamēr kārtojat testu."
+
+msgid "Please accept the current privacy notice first."
+msgstr "Vispirms lūdzu pieņemiet pašreizējo privātuma paziņojumu."
+
+msgid "Prepare this course for learner analyses"
+msgstr "Sagatavot šo kursu apmācāmo analīzēm"
+
+msgid "Privacy notice"
+msgstr "Privātuma paziņojums"
+
+msgid "Quota period ends: %s"
+msgstr "Kvotas periods beidzas: %s"
+
+msgid "Request personal study advice based on a sample of your learning activity."
+msgstr "Pieprasīt personīgus mācību padomus, pamatojoties uz jūsu mācību aktivitātes paraugu."
+
+msgid "Share learner analyses with teachers"
+msgstr "Kopīgot apmācāmo analīzes ar skolotājiem"
+
+msgid "Study tips"
+msgstr "Mācību padomi"
+
+msgid "Summary"
+msgstr "Kopsavilkums"
+
+msgid "The AI service configured by your institution receives aggregate activity counts and learning path progress. It does not receive your name, email, files, answers or teacher instructions."
+msgstr "Jūsu iestādes konfigurētais MI pakalpojums saņem apkopotus aktivitāšu skaitļus un mācību ceļa progresu. Tas nesaņem jūsu vārdu, e-pastu, failus, atbildes vai skolotāja norādījumus."
+
+msgid "The analysis could not be completed. Please try again later."
+msgstr "Analīzi nevarēja pabeigt. Lūdzu, mēģiniet vēlāk."
+
+msgid "The analysis is not available right now. Please try again later or ask your teacher."
+msgstr "Analīze pašlaik nav pieejama. Lūdzu, mēģiniet vēlāk vai jautājiet skolotājam."
+
+msgid "This course is prepared for learner analyses."
+msgstr "Šis kurss ir sagatavots apmācāmo analīzēm."
+
+msgid "Tokens"
+msgstr "Tokeni"
+
+msgid "Too many results. Select a shorter date range."
+msgstr "Pārāk daudz rezultātu. Izvēlieties īsāku datumu diapazonu."
+
+msgid "Topics to reinforce"
+msgstr "Temati, ko nostiprināt"
+
+msgid "Try again from %s"
+msgstr "Mēģiniet vēlreiz no %s"
+
+msgid "Unlimited analyses"
+msgstr "Neierobežotas analīzes"
+
+msgid "Use a young learner prompt automatically, always or never."
+msgstr "Automātiski, vienmēr vai nekad izmantot jauna apmācāmā uzvedni."
+
+msgid "What you're doing well"
+msgstr "Kas jums labi sanāk"
+
+msgid "You can delete your analyses from the history below. Deleting a result does not reset your quota."
+msgstr "Varat dzēst savas analīzes no vēstures zemāk. Rezultāta dzēšana neatjauno jūsu kvotu."
+
+msgid "You have used all your analyses for this period."
+msgstr "Esat izmantojis visas šī perioda analīzes."
+
+msgid "You just received an analysis. Try the suggested next steps before requesting another."
+msgstr "Tikko saņēmāt analīzi. Pirms nākamā pieprasījuma izmēģiniet ieteiktos nākamos soļus."
+
+msgid "Young learner age threshold, between 1 and 18."
+msgstr "Jauno apguvēju vecuma slieksnis, no 1 līdz 18."
+
+msgid "Your analyses are not shared with teachers through course reporting."
+msgstr "Jūsu analīzes netiek kopīgotas ar skolotājiem caur kursa pārskatiem."
+
+msgid "Your analysis is already being prepared…"
+msgstr "Jūsu analīze jau tiek sagatavota…"
+
+msgid "Your next steps"
+msgstr "Jūsu nākamie soļi"
+
+msgid "Your teacher has not prepared this course for personal analyses yet."
+msgstr "Jūsu skolotājs vēl nav sagatavojis šo kursu personīgajām analīzēm."
+
+msgid "Your teachers may see analyses created after you accept this notice."
+msgstr "Jūsu skolotāji var redzēt analīzes, kas izveidotas pēc tam, kad pieņemat šo paziņojumu."
+
+msgid "%s analyses remaining out of %s"
+msgstr "Atlikušas %s analīzes no %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Deleting messages: %s of %s"
+msgstr "Ziņojumu dzēšana: %s no %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s"
+msgstr "Dzēsti ziņojumi: %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s. Deletion not confirmed: %s. Refresh and try again."
+msgstr "Dzēsti ziņojumi: %s. Dzēšana nav apstiprināta: %s. Atsvaidziniet un mēģiniet vēlreiz."
 
 msgid "Too many registration attempts from your network. Please try again later."
 msgstr "Pārāk daudz reģistrācijas mēģinājumu no jūsu tīkla. Lūdzu, mēģiniet vēlāk."
@@ -44872,6 +46396,18 @@ msgstr "Nozīmīte gatava saglabāšanai"
 msgid "Select an image (upload or Badge Studio) to enable saving."
 msgstr "Atlasiet attēlu (augšupielāde vai Badge Studio), lai iespējotu saglabāšanu."
 
+msgid "Activities audit"
+msgstr "Darbību revīzija"
+
+msgid "Important activities"
+msgstr "Svarīgas darbības"
+
+msgid "Data type"
+msgstr "Datu tips"
+
+msgid "Reports catalog"
+msgstr "Atskaišu katalogs"
+
 #: assets/vue/views/admin/ActivitiesAudit.vue
 msgid "Resource"
 msgstr "Resurss"
@@ -44892,6 +46428,18 @@ msgstr "Aizsargātās notikumu vērtības ir izlaistas. Atslēgvārdu meklēšan
 msgid "IP addresses are hidden; keyword search excludes event values."
 msgstr "IP adreses ir slēptas; atslēgvārdu meklēšana izslēdz notikumu vērtības."
 
+msgid "Login attempts"
+msgstr "Ielogošanās mēģinājumi"
+
+msgid "Simple IDS"
+msgstr "Vienkāršs IDS"
+
+msgid "Detection type"
+msgstr "Noteikšanas veids"
+
+msgid "All event types"
+msgstr "Visi notikumu tipi"
+
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Latest 100 records"
 msgstr "Pēdējie 100 ieraksti"
@@ -44907,6 +46455,18 @@ msgstr "Pieprasījumu URL, parametri un datu saturs ir izlaisti, lai aizsargātu
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "IP addresses are hidden."
 msgstr "IP adreses ir slēptas."
+
+msgid "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
+msgstr "IDS pašlaik ir izslēgts. Iestatiet IDS_ENABLED=true savā .env, lai aktivizētu skenēšanu."
+
+msgid "Events by day (last 7 days)"
+msgstr "Notikumi pa dienām (pēdējās 7 dienas)"
+
+msgid "Events by type (last 30 days)"
+msgstr "Notikumi pa tipiem (pēdējās 30 dienas)"
+
+msgid "Top attacking IPs (last 30 days)"
+msgstr "Populārākās uzbrūkošās IP (pēdējās 30 dienas)"
 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Attempts by day (last 7 days)"
@@ -44936,6 +46496,9 @@ msgstr "Unikālās IP pa dienām (pēdējās 30 dienas)"
 msgid "Failed attempts"
 msgstr "Neizdevušies mēģinājumi"
 
+msgid "Failed"
+msgstr "Neieskaitīts"
+
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Unique IPs"
 msgstr "Unikālās IP"
@@ -44950,8 +46513,14 @@ msgstr "Anonimizēt šo kontu? Personas dati tiks neatgriezeniski mainīti."
 msgid "Delete this account? The account will be marked as deleted, not permanently erased."
 msgstr "Dzēst šo kontu? Konts tiks atzīmēts kā dzēsts, nevis neatgriezeniski izdzēsts."
 
+msgid "Remove legal agreement"
+msgstr "Noņemt juridisko vienošanos"
+
 msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
 msgstr "Noņemt juridisko vienošanos un tās atsaukšanas pieprasījumu? Citi konta noņemšanas pieprasījumi tiks saglabāti."
+
+msgid "Request type"
+msgstr "Pieprasījuma veids"
 
 msgid "Requests for users shared with other portals are restricted to global administrators."
 msgstr "Pieprasījumi lietotājiem, kas kopīgoti ar citiem portāliem, ir pieejami tikai globālajiem administratoriem."
@@ -44962,8 +46531,26 @@ msgstr "Tiesības tikt aizmirstam"
 msgid "The request could not be processed. It may have changed or the action may be restricted."
 msgstr "Pieprasījumu nevarēja apstrādāt. Tas, iespējams, ir mainījies, vai darbība ir ierobežota."
 
+msgid "User consent list"
+msgstr "Lietotāju piekrišanas saraksts"
+
+msgid "%count% file(s) could not be read (permissions) and were skipped."
+msgstr "%count% failu(s) nevarēja nolasīt (atļaujas) un tika izlaisti."
+
 msgid "A full scan can take several minutes."
 msgstr "Pilna skenēšana var aizņemt vairākas minūtes."
+
+msgid "A previous scan (started at %date%) was interrupted before it finished — the process is no longer running. You can safely start a new one."
+msgstr "Iepriekšējā skenēšana (sākta %date%) tika pārtraukta pirms pabeigšanas — process vairs nedarbojas. Varat droši sākt jaunu."
+
+msgid "A scan is currently running (started at %date%). A full scan can take several minutes; this page can be safely reloaded to check progress."
+msgstr "Pašlaik notiek skenēšana (sākta %date%). Pilna skenēšana var ilgt vairākas minūtes; šo lapu var droši atkārtoti ielādēt, lai pārbaudītu progresu."
+
+msgid "Alert history"
+msgstr "Brīdinājumu vēsture"
+
+msgid "Alerting is currently paused for maintenance. It will automatically resume at %date%."
+msgstr "Brīdinājumi pašlaik ir apturēti apkopes dēļ. Tie automātiski atsāksies %date%."
 
 msgid "Are you sure you want to reset the selected users passwords?"
 msgstr "Vai tiešām vēlaties atiestatīt atlasīto lietotāju paroles?"
@@ -44977,17 +46564,71 @@ msgstr "Pirms šīs operācijas atkārtošanas pārbaudiet pašreizējo pārskat
 msgid "Commonly used password detected"
 msgstr "Konstatēta bieži izmantota parole"
 
+msgid "Currently processing"
+msgstr "Pašlaik apstrādā"
+
+msgid "E-mail settings need to be configured"
+msgstr "E-pasta iestatījumi jākonfigurē"
+
+msgid "Establish new baseline"
+msgstr "Izveidot jaunu bāzlīniju"
+
+msgid "Every scan that found something, kept even after the drift is resolved or a new baseline is established — unlike the report above, a clean scan or a rebaseline never clears this."
+msgstr "Katrs skenējums, kas kaut ko atrada, tiek saglabāts pat pēc tam, kad novirze ir novērsta vai izveidota jauna bāzlīnija — atšķirībā no iepriekšējā atskaites, tīrs skenējums vai atkārtota bāzlīnijas izveide nekad to nenotīra."
+
+msgid "File integrity"
+msgstr "Failu integritāte"
+
+msgid "Files scanned"
+msgstr "Skenētie faili"
+
 msgid "Forced password reset"
 msgstr "Piespiedu paroles atiestatīšana"
+
+msgid "Git remote changed"
+msgstr "Git attālā krātuve mainīta"
 
 msgid "Invalid user IDs."
 msgstr "Nederīgi lietotāju ID."
 
+msgid "Last scan"
+msgstr "Pēdējā skenēšana"
+
 msgid "Leave this field empty to scan all active users."
 msgstr "Atstājiet šo lauku tukšu, lai skenētu visus aktīvos lietotājus."
 
+msgid "No alert has been recorded yet."
+msgstr "Vēl nav reģistrēts neviens brīdinājums."
+
+msgid "No baseline existed yet: this scan established one. Changes will be reported starting from the next scan."
+msgstr "Bāze vēl nebija izveidota: šī skenēšana to izveidoja. Izmaiņas tiks ziņotas, sākot ar nākamo skenēšanu."
+
 msgid "No baseline exists yet. The first scan will establish one."
 msgstr "Bāzes līnija vēl nepastāv. Pirmā skenēšana to izveidos."
+
+msgid "No changes detected since the baseline."
+msgstr "Kopš bāzes izveides izmaiņas nav konstatētas."
+
+msgid "No scan has run yet. Run one from here, or from the command line with app:file-integrity:scan."
+msgstr "Skenēšana vēl nav veikta. Veiciet to šeit vai komandrindā ar app:file-integrity:scan."
+
+msgid "Password strength checker"
+msgstr "Paroles stipruma pārbaudītājs"
+
+msgid "Password to confirm pausing alerts"
+msgstr "Parole, lai apstiprinātu brīdinājumu pauzi"
+
+msgid "Password to confirm the new baseline"
+msgstr "Parole, lai apstiprinātu jauno bāzlīniju"
+
+msgid "Pause alerting for 1 hour (for maintenance)"
+msgstr "Apturēt brīdinājumus uz 1 stundu (apkopes dēļ)"
+
+msgid "Pause for 1 hour"
+msgstr "Apturēt uz 1 stundu"
+
+msgid "Permissions changed"
+msgstr "Atļaujas mainītas"
 
 msgid "Request password change"
 msgstr "Pieprasīt paroles maiņu"
@@ -44995,20 +46636,44 @@ msgstr "Pieprasīt paroles maiņu"
 msgid "Run a new scan"
 msgstr "Palaist jaunu skenēšanu"
 
+msgid "Run a scan now"
+msgstr "Veikt skenēšanu tagad"
+
 msgid "Run password strength scan"
 msgstr "Palaist paroļu stipruma skenēšanu"
 
 msgid "Scanning passwords..."
 msgstr "Skenē paroles..."
 
+msgid "Schedule the scan from a system crontab, for example"
+msgstr "Plānot skenēšanu no sistēmas crontab, piemēram"
+
 msgid "Some users were skipped or the operation failed."
 msgstr "Daži lietotāji tika izlaisti vai operācija neizdevās."
+
+msgid "Stop"
+msgstr "Apturēt"
+
+msgid "The Git remote configuration (.git/config) has changed. Verify this was expected."
+msgstr "Git attālās konfigurācijas (.git/config) ir mainījusies. Pārbaudiet, vai tas bija paredzēts."
+
+msgid "The scan stopped early because a subdirectory could not be read (check file permissions). Results below may be partial."
+msgstr "Skenēšana priekšlaicīgi pārtraukta, jo apakšdirektoriju nevarēja nolasīt (pārbaudiet failu atļaujas). Zemāk redzamie rezultāti var būt daļēji."
+
+msgid "This entry was truncated at capture time; see the CEF log for the complete list."
+msgstr "Šis ieraksts tika saīsināts uztveršanas brīdī; pilnu sarakstu skatiet CEF žurnālā."
+
+msgid "This report compares the installed files (everything except var/ and .git/, though .git/config is still watched to catch a hijacked remote) against a trusted baseline, to detect unexpected additions, modifications or deletions."
+msgstr "Šis ziņojums salīdzina instalētos failus (visu, izņemot var/ un .git/, lai gan .git/config joprojām tiek uzraudzīts, lai atklātu nolaupītu attālo krātuvi) ar uzticamu bāzi, lai noteiktu negaidītas pievienošanas, izmaiņas vai dzēšanas."
 
 msgid "This report lists active users whose current password matches a list of commonly used passwords. The password itself is never displayed."
 msgstr "Šajā pārskatā ir uzskaitīti aktīvie lietotāji, kuru pašreizējā parole atbilst bieži izmantoto paroļu sarakstam. Pati parole nekad netiek rādīta."
 
 msgid "This scan can take time because every active user password has to be checked against a list of commonly used passwords. Passwords are never displayed."
 msgstr "Šī pārbaude var aizņemt laiku, jo katra aktīvā lietotāja parole ir jāsalīdzina ar bieži izmantoto paroļu sarakstu. Paroles nekad netiek rādītas."
+
+msgid "This will trust every current file as correct, including any unreviewed change. Continue?"
+msgstr "Tas uzticēsies katram pašreizējam failam kā pareizam, ieskaitot jebkuras nepārskatītas izmaiņas. Turpināt?"
 
 msgid "User IDs to scan"
 msgstr "Pārbaudāmie lietotāju ID"
@@ -45022,8 +46687,17 @@ msgstr "Līdz šim atrastie lietotāji ar bieži izmantotām parolēm"
 msgid "Verified users"
 msgstr "Pārbaudītie lietotāji"
 
+msgid "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator."
+msgstr "Jūs varat pārskatīt jaunāko ziņojumu zemāk. Skenēšanas palaišanai, brīdinājumu apturēšanai vai jaunas bāzes izveidei nepieciešamas globālā administratora tiesības."
+
+msgid "files"
+msgstr "faili"
+
 msgid "Acronym"
 msgstr "Akronīms"
+
+msgid "The sum of all values must be 100"
+msgstr "Visu vērtību kopējai summai ir jābūt 100"
 
 msgid "This grading model is in use."
 msgstr "Šis vērtēšanas modelis tiek izmantots."
@@ -45076,6 +46750,9 @@ msgstr "Nederīgi pieprasījuma parametri."
 msgid "Multilingual HTML documents are not supported by AI editing."
 msgstr "Daudzvalodu HTML dokumentus MI rediģēšana neatbalsta."
 
+msgid "Next"
+msgstr "Nākošais"
+
 msgid "No actionable recommendations or document changes found."
 msgstr "Nav atrasti izmantojami ieteikumi vai dokumentu izmaiņas."
 
@@ -45096,6 +46773,9 @@ msgstr "Gaida pārskatīšanu"
 
 msgid "Preview available"
 msgstr "Priekšskatījums pieejams"
+
+msgid "Previous"
+msgstr "Iepriekšējais"
 
 msgid "Restore original version"
 msgstr "Atjaunot oriģinālo versiju"
@@ -45120,6 +46800,12 @@ msgstr "Atlasiet vismaz vienu ieteikumu."
 
 msgid "Selected recommendations"
 msgstr "Atlasītie ieteikumi"
+
+msgid "Session"
+msgstr "Sesija"
+
+msgid "Status"
+msgstr "Statuss"
 
 msgid "The AI analysis could not be completed."
 msgstr "MI analīzi nevarēja pabeigt."
@@ -45178,6 +46864,9 @@ msgstr "Oriģinālais dokuments"
 msgid "Proposed document"
 msgstr "Ierosinātais dokuments"
 
+msgid "Open document"
+msgstr "Atvērt dokumentu"
+
 msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
 msgstr "Analīze sasniedza konfigurēto limitu — %limit% atsevišķus dokumentus. Citi dokumenti, iespējams, netika iekļauti."
 
@@ -45193,8 +46882,53 @@ msgstr "Režīms: TXT (teksta apstrāde)"
 msgid "Write your question for the AI..."
 msgstr "Uzrakstiet savu jautājumu MI..."
 
+msgid "Navigation"
+msgstr "Navigācija"
+
+msgid "Documents"
+msgstr "Dokumenti"
+
+msgid "AI analyzer"
+msgstr "AI analizators"
+
+msgid "Course homepage"
+msgstr "Kursa sākumlapa"
+
+msgid "In progress"
+msgstr "Norit"
+
+msgid "Added"
+msgstr "Pievienots"
+
+msgid "Removed"
+msgstr "Noņemts"
+
 msgid "Mode: unsupported"
 msgstr "Režīms: neatbalstīts"
+
+msgid "AI provider"
+msgstr "MĀ mākoņu pakalpojumu sniedzējs"
+
+msgid "Prompt"
+msgstr "Uzvedne"
+
+msgid "Answer"
+msgstr "Atbilde"
+
+msgid "Student linking requests"
+msgstr "Studentu saistīšanas pieprasījumi"
+
+msgid "Linked to student"
+msgstr "Saistīts ar studentu"
+
+msgid "Student linking request accepted"
+msgstr "Studentu saistīšanas pieprasījums apstiprināts"
+
+msgid "Student linking request rejected"
+msgstr "Studentu saites pieprasījums noraidīts"
+
+msgid "Student link removed"
+msgstr "Studentu saite dzēsta"
 
 msgid "This student linking request is no longer available."
 msgstr "Šis studenta sasaistes pieprasījums vairs nav pieejams."
@@ -45202,26 +46936,167 @@ msgstr "Šis studenta sasaistes pieprasījums vairs nav pieejams."
 msgid "This student is already linked to the Human Resources Manager."
 msgstr "Šis students jau ir sasaistīts ar personāla vadītāju."
 
+msgid "Request linking to student"
+msgstr "Pieprasīt saistīšanu ar studentu"
+
+msgid "Request linking with student"
+msgstr "Pieprasīt saiti ar studentu"
+
+msgid "Link me to student"
+msgstr "Saistīt mani ar studentu"
+
+msgid "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request."
+msgstr "Lūdzu, izvēlieties studentu, kam vēlaties pieprasīt saiti, lai administratori varētu izskatīt un apstiprināt jūsu pieprasījumu. Lūdzu, ņemiet vērā, ka vispirms jāievēro pareizas administratīvās procedūras, lai admins varētu legāli pieņemt jūsu pieprasījumu."
+
+msgid "Linking request added"
+msgstr "Saistīšanas pieprasījums pievienots"
+
 msgid "No new linking requests were needed."
 msgstr "Jauni sasaistes pieprasījumi nebija nepieciešami."
 
 msgid "Select no more than 100 students at a time."
 msgstr "Atlasiet ne vairāk kā 100 studentus vienlaikus."
 
+msgid "Report role matrix"
+msgstr "Lomu matricas pārskats"
+
+msgid "Report permission categories"
+msgstr "Atļauju kategoriju pārskats"
+
+msgid "Permission"
+msgstr "Atļauja"
+
+msgid "Canonical URL"
+msgstr "Kanoniskais URL"
+
+msgid "Legacy URL"
+msgstr "Mantotais URL"
+
+msgid "Permission category"
+msgstr "Atļauju kategorija"
+
+msgid "Teachers time report"
+msgstr "Pasniedzēju laika pārskats"
+
+msgid "Excel export"
+msgstr "Excel eksports"
+
 msgid "Invalid date range."
 msgstr "Nederīgs datumu diapazons."
+
+msgid "Time spent between %s and %s"
+msgstr "Laiks, kas pavadīts starp %s un %s"
+
+msgid "Time report including all courses and sessions, by teacher"
+msgstr "Laika ziņojums visiem kursiem un sesijām, pa skolotāju"
+
+msgid "Time report for course %s"
+msgstr "Laika ziņojums kursam %s"
+
+msgid "Time report for session %s"
+msgstr "Laika ziņojums sesijai %s"
+
+msgid "Time report for teacher %s"
+msgstr "Laika ziņojums skolotājam %s"
+
+msgid "Tutor"
+msgstr "Pasniedzējs"
+
+msgid "Total time"
+msgstr "Kopējais laiks"
+
+msgid "Code"
+msgstr "Kursa kods"
+
+msgid "Tutor name"
+msgstr "Tutora vārds"
+
+msgid "Time spent in portal"
+msgstr "Patērētais laiks portālā"
+
+msgid "First login in platform"
+msgstr "Pirmā pieteikšanās platformā"
+
+msgid "Latest login in platform"
+msgstr "Pēdējā pieteikšanās platformā"
 
 msgid "Number of students"
 msgstr "Studentu skaits"
 
+msgid "Number of works"
+msgstr "Darbu skaits"
+
+msgid "Last work"
+msgstr "Pēdējais darbs"
+
+msgid "h"
+msgstr "st."
+
+msgid "Access denied"
+msgstr "Piekļuve liegta"
+
+msgid "Add"
+msgstr "Pievienot"
+
+msgid "An error occurred. Please try again."
+msgstr "Radās kļūda. Lūdzu, mēģiniet vēlreiz."
+
+msgid "Back"
+msgstr "Atpakaļ"
+
+msgid "Cancel"
+msgstr "Atcelt!"
+
+msgid "Category exists"
+msgstr "Kategorija jau eksistē"
+
 msgid "Check the gradebook and its dependencies."
 msgstr "Pārbaudiet vērtējumu grāmatu un tās atkarības."
+
+msgid "Course"
+msgstr "Kursa nosaukums"
+
+msgid "Course list"
+msgstr "Kursu saraksts"
+
+msgid "Depends on assessments"
+msgstr "Atkarīgs no novērtējumiem"
+
+msgid "Detail"
+msgstr "Sīkāk"
+
+msgid "Edit"
+msgstr "Labot"
+
+msgid "Gradebooks"
+msgstr "Vērtējumu grāmatas"
+
+msgid "Loading"
+msgstr "Ielādēt"
 
 msgid "Mandatory courses"
 msgstr "Obligātie kursi"
 
+msgid "Minimum number of assessments to validate"
+msgstr "Minimālais novērtējumu skaits validācijai"
+
+msgid "Name"
+msgstr "Nosaukums/vārds (aktivitātei; elementam)"
+
 msgid "Name or course code"
 msgstr "Nosaukums vai kursa kods"
+
+msgid "No"
+msgstr "Nē!"
+
+msgid "No results found"
+msgstr "Rezultāti nav atrasti"
+
+msgid "Not found"
+msgstr "Nav atrasts"
+
+msgid "Number of assessments to validate in dependencies"
+msgstr "Novērtējumu skaits validācijai atkarībās"
 
 msgid "Other courses"
 msgstr "Citi kursi"
@@ -45229,8 +47104,44 @@ msgstr "Citi kursi"
 msgid "Other courses passed"
 msgstr "Citi nokārtotie kursi"
 
+msgid "Passed"
+msgstr "Ieskaitīts"
+
+msgid "Reset"
+msgstr "Atiestatīt"
+
+msgid "Save"
+msgstr "Saglabāt"
+
+msgid "Search"
+msgstr "Meklēt"
+
 msgid "The required number exceeds the selected dependencies."
 msgstr "Nepieciešamais skaits pārsniedz atlasītās atkarības."
+
+msgid "This gradebook has no dependency"
+msgstr "Šai atzīmju grāmatai nav atkarību"
+
+msgid "Update successful"
+msgstr "Atjauninājums veiksmīgs"
+
+msgid "Users"
+msgstr "Lietotāji"
+
+msgid "Weight"
+msgstr "Max., ieskaitēs iegūstamā, punktu summa"
+
+msgid "Yes"
+msgstr "Jā"
+
+msgid "Special exports"
+msgstr "Speciālais satura eksports <b>(tikai ADMIN)</b>"
+
+msgid "Special create full backup"
+msgstr "Īpašs pilns dublējums"
+
+msgid "Special let me select items"
+msgstr "Īpašs ļaut man izvēlēties vienumus"
 
 msgid "This is a very heavy operation. Run it outside normal usage hours."
 msgstr "Šī ir ļoti smaga operācija. Veiciet to ārpus parastā lietošanas laika."
@@ -45243,6 +47154,9 @@ msgstr "Sesijas atlase iekļauj arī pamatkursa dokumentus."
 
 msgid "No documents to export."
 msgstr "Nav dokumentu, ko eksportēt."
+
+msgid "Create a backup"
+msgstr "izveidot rezerves kopiju"
 
 msgid "Partial score: some answers have not been reviewed yet."
 msgstr "Daļējs vērtējums: dažas atbildes vēl nav pārskatītas."
@@ -45322,6 +47236,12 @@ msgstr "Šajā uzdevumā nav jautājumu, ko vērtēt manuāli."
 msgid "This exercise is locked by gradebook."
 msgstr "Šis uzdevums ir bloķēts ar vērtējumu grāmatu."
 
+msgid "Assign users to URLs from CSV"
+msgstr "Piešķirt lietotājus URL no CSV"
+
+msgid "Remove users from URLs with a CSV file"
+msgstr "Noņemt lietotājus no URL ar CSV failu"
+
 msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
 msgstr "Augšupielādējiet CSV failu ar divām kolonnām: lietotājvārds un url. Katram url jāsākas ar https:// un jābeidzas ar /. Esošie piešķīrumi netiks noņemti."
 
@@ -45363,3 +47283,91 @@ msgstr "Rinda %s: lietotājs '%s' noņemts no '%s'."
 
 msgid "Line %s: user '%s' successfully assigned to '%s'."
 msgstr "Rinda %s: lietotājs '%s' veiksmīgi piešķirts '%s'."
+
+msgid "Slack"
+msgstr "Slack"
+
+msgid "Slack channel"
+msgstr "Slack kanāls"
+
+msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
+msgstr "Kanāla ID (piem., C0123456789) šī kursa paziņojumiem. Atstājiet tukšu, lai izmantotu platformas kanālu. Vispirms uzaiciniet Slack lietotni kanālā."
+
+msgid "this password  is too simple. Use a pass like this"
+msgstr "Šī parole ir pārāk vienkārša. Vēlams lietot paroli, kas līdzinās šai"
+
+msgid "This version will be restored. The current content stays in the history."
+msgstr "Šī versija tiks atjaunota. Pašreizējais saturs paliek vēsturē."
+
+msgid "The content has changed. Reload the page and try again."
+msgstr "Saturs ir mainījies. Pārlādējiet lapu un mēģiniet vēlreiz."
+
+msgid "Only HTML documents keep versions, from their first change on."
+msgstr "Tikai HTML dokumenti saglabā versijas, sākot no to pirmās izmaiņas."
+
+msgid "Initial content"
+msgstr "Sākotnējais saturs"
+
+msgid "Resources with changes to their title or content. Only the text is kept: dates, settings and the work of the learners are not included."
+msgstr "Resursi ar izmaiņām nosaukumā vai saturā. Tiek saglabāts tikai teksts: datumi, iestatījumi un apguvēju darbs netiek iekļauti."
+
+msgid "Assign courses to URLs from CSV"
+msgstr "Piešķirt kursus URL no CSV"
+
+msgid "Remove courses from URLs with a CSV file"
+msgstr "Noņemt kursus no URL ar CSV failu"
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
+msgstr "Augšupielādējiet CSV failu ar divām kolonnām: code un url. Katram url jāsākas ar https:// un jābeidzas ar /. Esošās piešķiršanas netiks noņemtas."
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Only existing assignments will be removed."
+msgstr "Augšupielādējiet CSV failu ar divām kolonnām: code un url. Katram url jāsākas ar https:// un jābeidzas ar /. Tiks noņemtas tikai esošās piešķiršanas."
+
+msgid "Are you sure you want to remove courses from URLs in batch?"
+msgstr "Vai tiešām vēlaties partijas veidā noņemt kursus no URL?"
+
+msgid "Back to course assignment page"
+msgstr "Atpakaļ uz kursu piešķiršanas lapu"
+
+msgid "Remove courses"
+msgstr "Noņemt kursus"
+
+msgid "Line %s: missing course code or URL."
+msgstr "Rinda %s: trūkst kursa koda vai URL."
+
+msgid "Line %s: course '%s' not found."
+msgstr "Rinda %s: kurss '%s' nav atrasts."
+
+msgid "Line %s: course '%s' is already assigned to '%s'."
+msgstr "Rinda %s: kurss '%s' jau ir piešķirts '%s'."
+
+msgid "Line %s: course '%s' successfully assigned to '%s'."
+msgstr "Rinda %s: kurss '%s' veiksmīgi piešķirts '%s'."
+
+msgid "Line %s: course '%s' removed from '%s'."
+msgstr "Rinda %s: kurss '%s' noņemts no '%s'."
+
+msgid "Line %s: no relation found between course and URL."
+msgstr "Rinda %s: nav atrasta saistība starp kursu un URL."
+
+msgid "Number of terms"
+msgstr "Terminu skaits"
+
+msgid "Result (edit before import)"
+msgstr "Rezultāts (rediģēt pirms importēšanas)"
+
+msgid "Detected terms: %s"
+msgstr "Noteiktie termini: %s"
+
+msgid "Restore default prompt"
+msgstr "Atjaunot noklusējuma uzvedni"
+
+msgid "Errors"
+msgstr "Kļūdas"
+
+msgid "Terms"
+msgstr "Termini"
+
+msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
+msgstr "Ģenerējiet glosārija ieteikumus ar MI, pārskatiet/rediģējiet rezultātu, pēc tam importējiet to kursa glosārijā."
+

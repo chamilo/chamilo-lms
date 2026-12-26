@@ -1937,7 +1937,15 @@ class Tracking
             $qb->select('u.login_date', 'u.logout_date', self::loginDurationSql().' AS diff')
                 ->orderBy('u.login_date');
 
-            return $qb->executeQuery()->fetchAllAssociative();
+            // The difference of two dates is a bigint, which some drivers (SQL Server) hand over as a string.
+            return array_map(
+                static function (array $row): array {
+                    $row['diff'] = null === $row['diff'] ? null : (int) $row['diff'];
+
+                    return $row;
+                },
+                $qb->executeQuery()->fetchAllAssociative()
+            );
         }
 
         $qb->select('SUM('.self::loginDurationSql().') AS diff');
@@ -4582,7 +4590,7 @@ class Tracking
     public static function getQuizToolVisibility(int $courseId, int $sessionId, bool $global): ?int
     {
         $qb = Database::getManager()->createQueryBuilder()
-            ->select('COALESCE(rl.visibility, :published) AS visibility')
+            ->select('COALESCE(rl.visibility, '.ResourceLink::VISIBILITY_PUBLISHED.') AS visibility')
             ->from(CTool::class, 'ct')
             ->leftJoin(
                 ResourceLink::class,
@@ -4596,7 +4604,6 @@ class Tracking
             )
             ->where('IDENTITY(ct.course) = :courseId')
             ->andWhere('ct.title = :title')
-            ->setParameter('published', ResourceLink::VISIBILITY_PUBLISHED)
             ->setParameter('courseId', $courseId)
             ->setParameter('title', 'quiz')
             ->setMaxResults(1);
@@ -4806,7 +4813,7 @@ class Tracking
                 ->format('Y-m-d H:i:s');
             $qb->where('c.id = :courseId')
                 ->groupBy('stats_login.user_id')
-                ->having(':limitDate > max_date')
+                ->having(':limitDate > MAX(login_course_date)')
                 ->setParameter('courseId', $courseId)
                 ->setParameter('limitDate', $limitDate);
         }
@@ -4912,7 +4919,8 @@ class Tracking
             $qb->andWhere('l.session_id = :sessionId')
                 ->setParameter('sessionId', $session_id);
         }
-        $qb->groupBy('n.id')->orderBy('count_down', 'DESC');
+        // Documents downloaded as often come in the order of their first link: the database does not decide it.
+        $qb->groupBy('n.id')->orderBy('count_down', 'DESC')->addOrderBy('MIN(t.resource_link_id)', 'ASC');
         // A limit of 0 (the default) means "without limit".
         if ((int) $limit > 0) {
             $qb->setMaxResults((int) $limit);

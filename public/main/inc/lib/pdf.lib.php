@@ -7,7 +7,7 @@ use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Security\Authorization\Voter\ResourceNodeVoter;
 use Masterminds\HTML5;
 use Mpdf\HTMLParserMode;
-use Mpdf\Mpdf;
+use Chamilo\CoreBundle\Component\Mpdf\SafeMpdf;
 use Mpdf\MpdfException;
 use Mpdf\Output\Destination;
 use Mpdf\Utils\UtfString;
@@ -90,7 +90,7 @@ class PDF
         }
         // SSRF protection: route mPDF's remote asset fetches through an
         // IP-filtered HTTP client (blocks loopback/private/reserved/metadata).
-        $this->pdf = new Mpdf($params, SafeMpdfHttpClient::container());
+        $this->pdf = new SafeMpdf($params, SafeMpdfHttpClient::container());
     }
 
     /**

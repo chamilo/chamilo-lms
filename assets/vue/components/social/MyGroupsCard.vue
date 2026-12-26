@@ -101,7 +101,7 @@
           class="mdi mdi-account-group-outline text-3xl text-gray-50"
           aria-hidden="true"
         ></i>
-        <p class="mt-2 text-body-2 text-gray-50">{{ t("No communities") }}</p>
+        <p class="mt-2 text-body-2 text-gray-90">{{ t("No communities") }}</p>
       </div>
     </div>
   </BaseCard>

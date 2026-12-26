@@ -476,18 +476,25 @@ class LdapSyncUsersCommand extends Command
     {
         $conn = $this->entityManager->getConnection();
 
-        /** @var string[] $longDisabledIds */
-        $longDisabledIds = $conn
+        // The value is a text column (a CLOB on Oracle, which can neither group nor compare it): the latest date of each
+        // user is found while reading the rows, instead of with a GROUP BY on it.
+        $limit = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->modify('-3 years')->getTimestamp();
+        $lastDisabledAt = [];
+        $rows = $conn
             ->executeQuery(
-                "SELECT default_value
+                "SELECT default_value, default_date
                  FROM track_e_default
-                 WHERE default_event_type = 'user_disable' AND default_value_type = 'user_id'
-                 GROUP BY default_value
-                 HAVING MAX(default_date) < :limit",
-                ['limit' => (new DateTimeImmutable('now', new DateTimeZone('UTC')))->modify('-3 years')->format('Y-m-d H:i:s')]
+                 WHERE default_event_type = 'user_disable' AND default_value_type = 'user_id'"
             )
-            ->fetchFirstColumn()
+            ->iterateNumeric()
         ;
+        foreach ($rows as [$userId, $date]) {
+            $disabledAt = (new DateTimeImmutable((string) $date, new DateTimeZone('UTC')))->getTimestamp();
+            $lastDisabledAt[(string) $userId] = max($lastDisabledAt[(string) $userId] ?? $disabledAt, $disabledAt);
+        }
+
+        /** @var string[] $longDisabledIds */
+        $longDisabledIds = array_map('strval', array_keys(array_filter($lastDisabledAt, static fn (int $at): bool => $at < $limit)));
 
         if ([] === $longDisabledIds) {
             return;
@@ -496,7 +503,7 @@ class LdapSyncUsersCommand extends Command
         /** @var string[] $alreadyAnonymizedIds */
         $alreadyAnonymizedIds = $conn
             ->executeQuery(
-                "SELECT DISTINCT default_value
+                "SELECT default_value
                  FROM track_e_default
                  WHERE default_event_type = 'user_anonymized'
                    AND default_value_type = 'user_id'"

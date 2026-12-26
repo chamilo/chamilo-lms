@@ -209,7 +209,6 @@ if ($createMode) {
         $qb = $em->createQueryBuilder();
         $qb
             ->select('p')
-            ->distinct()
             ->from(CarePost::class, 'p')
             ->orderBy('p.createdAt', 'desc')
         ;

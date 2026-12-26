@@ -149,14 +149,14 @@
               {{ user.fullName }}
               <span
                 v-if="user.username"
-                class="font-normal text-gray-50"
+                class="font-normal text-gray-90"
               >
                 ({{ user.username }})
               </span>
             </h1>
             <p
               v-if="user.email"
-              class="mt-1 max-w-full truncate text-body-2 text-gray-50"
+              class="mt-1 max-w-full truncate text-body-2 text-gray-90"
               :title="user.email"
             >
               {{ user.email }}
@@ -229,7 +229,7 @@
               </span>
               <div class="min-w-0 flex-1">
                 <h2 class="text-body-2 font-semibold text-gray-90">{{ t("Legal accepted") }}</h2>
-                <p class="mt-1 text-body-2 text-gray-50">
+                <p class="mt-1 text-body-2 text-gray-90">
                   {{
                     report.meta.legal.accepted
                       ? formatDateTime(report.meta.legal.acceptedAt, t("Accepted"))
@@ -284,7 +284,7 @@
         <div class="rounded-lg border border-gray-25 bg-white p-4 shadow-sm">
           <p
             v-if="!skills.length"
-            class="text-body-2 text-gray-50"
+            class="text-body-2 text-gray-90"
           >
             {{ t("No acquired skill") }}
           </p>
@@ -317,7 +317,7 @@
                   <span class="block font-semibold underline">{{ skill.title }}</span>
                   <span
                     v-if="skill.shortCode"
-                    class="mt-1 block text-body-2 text-gray-50"
+                    class="mt-1 block text-body-2 text-gray-90"
                   >
                     {{ skill.shortCode }}
                   </span>
@@ -325,7 +325,7 @@
               </a>
               <div
                 v-if="skill.acquiredAt"
-                class="mt-2 text-caption text-gray-50"
+                class="mt-2 text-caption text-gray-90"
               >
                 {{ formatDateTime(skill.acquiredAt) }}
               </div>
@@ -400,7 +400,7 @@
           <!-- Aligned with the title, after the icon box of the section header. -->
           <p
             v-if="subscription.accessStartDate && subscription.accessEndDate"
-            class="mt-1 ps-14 text-body-2 text-gray-50"
+            class="mt-1 ps-14 text-body-2 text-gray-90"
           >
             {{ t("From") }} {{ formatDate(subscription.accessStartDate) }} {{ t("Until") }}
             {{ formatDate(subscription.accessEndDate) }}
@@ -602,7 +602,7 @@ const InfoCard = defineComponent({
           ),
           h("div", { class: "min-w-0" }, [
             h("h2", { class: "text-body-2 font-semibold text-gray-90" }, props.title),
-            h("p", { class: "mt-1 break-words text-body-2 text-gray-50" }, props.value),
+            h("p", { class: "mt-1 break-words text-body-2 text-gray-90" }, props.value),
           ]),
         ]),
       ])

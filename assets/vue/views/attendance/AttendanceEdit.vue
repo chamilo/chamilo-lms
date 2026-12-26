@@ -25,7 +25,7 @@
     />
     <p
       v-else
-      class="text-body-2 text-gray-50"
+      class="text-body-2 text-gray-90"
     >
       {{ t("No data available") }}
     </p>

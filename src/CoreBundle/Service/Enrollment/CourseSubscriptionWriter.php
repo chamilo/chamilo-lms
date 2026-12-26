@@ -310,10 +310,11 @@ final class CourseSubscriptionWriter
      */
     public function setTutor(int $userId, int $courseId, bool $isTutor): bool
     {
-        return $this->entityManager->getConnection()->update(
-            'course_rel_user',
-            ['is_tutor' => (int) $isTutor],
-            ['user_id' => $userId, 'c_id' => $courseId]
+        // Only the rows that change are counted: MySQL does that by itself, the other database platforms count every
+        // row the WHERE clause finds.
+        return $this->entityManager->getConnection()->executeStatement(
+            'UPDATE course_rel_user SET is_tutor = ? WHERE user_id = ? AND c_id = ? AND (is_tutor IS NULL OR is_tutor <> ?)',
+            [(int) $isTutor, $userId, $courseId, (int) $isTutor]
         ) > 0;
     }
 

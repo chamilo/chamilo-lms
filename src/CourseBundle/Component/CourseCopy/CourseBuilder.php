@@ -1366,21 +1366,19 @@ class CourseBuilder
             return;
         }
 
+        // Force strict session links when copying only session items.
         $qb = $this->createContextQb(
             CAssignment::class,
             $courseEntity,
             $sessionEntity,
-            'w'
+            'w',
+            $copyOnlySessionItems && $sessionEntity
         );
-
-        $linksAlias = $this->getContextLinksAlias('w');
 
         $qb
             ->andWhere('w.filetype = :ft')
             ->setParameter('ft', 'folder')
             ->andWhere('w.active IN (0,1)')
-            ->distinct()
-            ->groupBy('w.iid')
             ->orderBy('w.iid', 'ASC')
         ;
 
@@ -1388,14 +1386,6 @@ class CourseBuilder
             $qb
                 ->andWhere('w.iid IN (:ids)')
                 ->setParameter('ids', array_values(array_unique(array_map('intval', $ids))))
-            ;
-        }
-
-        // Force strict session links when copying only session items.
-        if ($copyOnlySessionItems && $sessionEntity) {
-            $qb
-                ->andWhere($linksAlias.'.session = :session')
-                ->setParameter('session', $sessionEntity)
             ;
         }
 
@@ -2416,16 +2406,10 @@ class CourseBuilder
             ->innerJoin('q.survey', 's')
         ;
 
-        // Apply the same context rules on the survey alias "s".
-        $this->applyContextToQb(
-            $qb,
-            's',
-            $courseEntity,
-            $sessionEntity
-        );
+        // The same context rules, on the survey of the question.
+        $this->restrictToContext($qb, 's.iid', CSurvey::class, $courseEntity, $sessionEntity);
 
-        $qb->distinct()
-            ->orderBy('s.iid', 'ASC')
+        $qb->orderBy('s.iid', 'ASC')
             ->addOrderBy('q.sort', 'ASC')
         ;
 
@@ -3019,8 +3003,11 @@ class CourseBuilder
                 ->setParameter('session', $sessionEntity)
             ;
 
-            // prefer session-specific tool intros first
-            $qb->addOrderBy('CASE WHEN ct.session IS NULL THEN 0 ELSE 1 END', 'DESC');
+            // prefer session-specific tool intros first. The query is DISTINCT: SQL Server wants the expression it
+            // orders by in the select list too (HIDDEN keeps it out of the result).
+            $qb->addSelect('CASE WHEN ct.session IS NULL THEN 0 ELSE 1 END AS HIDDEN sessionRank')
+                ->addOrderBy('CASE WHEN ct.session IS NULL THEN 0 ELSE 1 END', 'DESC')
+            ;
         } else {
             $qb->andWhere('ct.session IS NULL');
         }
@@ -3630,18 +3617,55 @@ class CourseBuilder
         string $fromClass,
         CourseEntity $courseEntity,
         ?SessionEntity $sessionEntity,
-        string $alias = 'resource'
+        string $alias = 'resource',
+        bool $onlyInSession = false
     ): QueryBuilder {
+        $idField = $this->em->getClassMetadata($fromClass)->getSingleIdentifierFieldName();
+
         $qb = $this->em->createQueryBuilder()
             ->select($alias)
             ->from($fromClass, $alias)
         ;
-
-        $this->applyContextToQb($qb, $alias, $courseEntity, $sessionEntity);
-
-        $qb->distinct();
+        $this->restrictToContext($qb, $alias.'.'.$idField, $fromClass, $courseEntity, $sessionEntity, $onlyInSession);
 
         return $qb;
+    }
+
+    /**
+     * Keeps the rows whose id is in the course (and session) context. The context is applied in a subquery on the
+     * id: the resources would otherwise come back once per matching link, and a DISTINCT on the whole row cannot
+     * compare its text, which Oracle stores as a CLOB.
+     *
+     * @param class-string $fromClass the class of the rows the id belongs to
+     */
+    private function restrictToContext(
+        QueryBuilder $qb,
+        string $idExpression,
+        string $fromClass,
+        CourseEntity $courseEntity,
+        ?SessionEntity $sessionEntity,
+        bool $onlyInSession = false
+    ): void {
+        $idField = $this->em->getClassMetadata($fromClass)->getSingleIdentifierFieldName();
+
+        $inner = $this->em->createQueryBuilder()
+            ->select('ctx.'.$idField)
+            ->from($fromClass, 'ctx')
+        ;
+
+        $this->applyContextToQb($inner, 'ctx', $courseEntity, $sessionEntity);
+
+        if ($onlyInSession && null !== $sessionEntity) {
+            $inner
+                ->andWhere($this->getContextLinksAlias('ctx').'.session = :session')
+                ->setParameter('session', $sessionEntity)
+            ;
+        }
+
+        $qb->andWhere($idExpression.' IN ('.$inner->getDQL().')');
+        foreach ($inner->getParameters() as $parameter) {
+            $qb->setParameter($parameter->getName(), $parameter->getValue());
+        }
     }
 
     /**

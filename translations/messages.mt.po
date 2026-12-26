@@ -345,7 +345,7 @@ msgid "Sincerely"
 msgstr "Sinċerament"
 
 msgid "Formula sample: sqrt( [x] / [y] ) * ( e ^ ( ln(pi) ) )"
-msgstr "Kampjun tal-formula: sqrt( [x] / [y] ) * ( e ^ ( ln(pi) ) )"
+msgstr "Eżempju ta' formula: sqrt( [x] / [y] ) * ( e ^ ( ln(pi) ) )"
 
 msgid "Variable ranges"
 msgstr "Firxiet tal-varjabbli"
@@ -1268,6 +1268,9 @@ msgstr "Buttuna tat-tmiem tal-eżerċizzju"
 msgid "Hide question title"
 msgstr "Aħbi t-titlu tal-mistoqsija"
 
+msgid "Hide question type"
+msgstr "Aħbi t-tip ta' mistoqsija"
+
 msgid "Question selection type"
 msgstr "Tip ta' għażla tal-mistoqsija"
 
@@ -1387,6 +1390,9 @@ msgstr "Veduta tax-xahar"
 
 msgid "Weekly"
 msgstr "Ġimgħa"
+
+msgid "At once"
+msgstr "Mill-ewwel"
 
 msgid "Daily"
 msgstr "Kuljum"
@@ -3679,6 +3685,9 @@ msgstr "Iżżarma zip"
 
 msgid "Export as SCORM"
 msgstr "Esporta bħala SCORM"
+
+msgid "Export as SCORM (offline)"
+msgstr "Esporta bħala SCORM (offline)"
 
 msgid "All day"
 msgstr "Il-ġurnata kollha"
@@ -6392,6 +6401,9 @@ msgstr "Oħloq backup sħiħ speċjali"
 msgid "Special let me select items"
 msgstr "Ħallini nagħżel l-oġġetti speċjali"
 
+msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
+msgstr "Dokumenti li huma abbozzi (mhux ippubblikati) huma inklużi fl-esportazzjoni: l-isem tal-fajl tagħhom jispiċċa b'(#) qabel l-estensjoni."
+
 msgid "Allow coaches to edit inside course sessions"
 msgstr "Ħalli l-kowċis jeditjaw ġewwa s-sessjonijiet tal-kors"
 
@@ -7719,52 +7731,52 @@ msgid "Recycle existing questions"
 msgstr "Irriċikla mistoqsijiet eżistenti"
 
 msgid "Add this question to the test: %s"
-msgstr ""
+msgstr "Żid din il-mistoqsija mat-test: %s"
 
 msgid "Edit question: %s"
-msgstr ""
+msgstr "Editja l-mistoqsija: %s"
 
 msgid "Add a question: %s"
-msgstr ""
+msgstr "Żid mistoqsija: %s"
 
 msgid "Detected blanks: %s"
-msgstr ""
+msgstr "Spazji vojta identifikati: %s"
 
 msgid "%s questions, for a total score (all questions) of %s."
-msgstr ""
+msgstr "%s mistoqsijiet, għal total ta' punti (il-mistoqsijiet kollha) ta' %s."
 
 msgid "Unique answer"
-msgstr ""
+msgstr "Tweġiba unika"
 
 msgid "Multiple answer true/false"
-msgstr ""
+msgstr "Tweġibiet multipli veru/falz"
 
 msgid "Multiple answer combination true/false"
-msgstr ""
+msgstr "Kombinazzjoni ta' tweġibiet multipli veru/falz"
 
 msgid "Unique answer with images"
-msgstr ""
+msgstr "Tweġiba unika b'immaġini"
 
 msgid "Multiple answer true/false with degree of certainty"
-msgstr ""
+msgstr "Tweġibiet multipli veru/falz bi grad ta' ċertezza"
 
 msgid "Answer in Office document"
-msgstr ""
+msgstr "Tweġiba f'dokument Office"
 
 msgid "Matching draggable"
-msgstr ""
+msgstr "Tqabbil li jista' jinġarr"
 
 msgid "Matching draggable combination"
-msgstr ""
+msgstr "Kombinazzjoni ta' tqabbil li jista' jinġarr"
 
 msgid "Fill in blanks combination"
-msgstr ""
+msgstr "Kombinazzjoni ta' imla l-ispazji"
 
 msgid "Multiple answer dropdown combination"
-msgstr ""
+msgstr "Kombinazzjoni ta' menu drop-down b'tweġibiet multipli"
 
 msgid "Matching combination"
-msgstr ""
+msgstr "Kombinazzjoni ta' tqabbil"
 
 msgid "Correct test"
 msgstr "Ikkoreġi t-test"
@@ -8685,7 +8697,7 @@ msgid "%A %B %d, %Y"
 msgstr "%A %B %d, %Y"
 
 msgid "%B %d, %Y at %I:%M %p"
-msgstr "%B %d, %Y at %I:%M %p"
+msgstr "%B %d, %Y fis-%I:%M %p"
 
 msgid "%I:%M %p"
 msgstr "%I:%M %p"
@@ -8796,7 +8808,7 @@ msgid "Personal agenda"
 msgstr "Aġenda personali"
 
 msgid "Group agenda"
-msgstr ""
+msgstr "Aġenda tal-grupp"
 
 msgid "Switch to teacher view"
 msgstr "Aqleb għall-vista tal-għalliem"
@@ -14280,46 +14292,46 @@ msgid "<p><b>Introduction</b></p><p>This tool allows you to create and manage wo
 msgstr "<p><b>Introduzzjoni</b></p><p>Din l-għodda tippermettilek toħloq u timmaniġġja gruppi ta' xogħol. Fl-ewwel ħolqien (Oħloq gruppi), il-gruppi jkunu 'vojta'. Hemm ħafna modi biex timliehom:<ul><li>awtomatikament ('Imla l-gruppi (random)'),</li><li>manwalment ('Editja'),</li><li>awto-reġistrazzjoni mill-utenti (Settings tal-gruppi: 'Awto-reġistrazzjoni permessa...').</li></ul>Dawn it-tliet modi jistgħu jiġu kkombinati. Tista', pereżempju, l-ewwel tistaqsi lill-utenti biex jirreġistraw ruħhom. Imbagħad jekk issib li xi wħud minnhom ma rreġistrawx, tiddeċiedi li timla l-gruppi awtomatikament (random) biex tlestihom. Tista' wkoll teditja kull grupp biex tiddetermina s-sħubija, utent b'utent, wara jew qabel l-awto-reġistrazzjoni u/jew awtomatikament fir-reġistrazzjoni.</p><p>Il-mili tal-gruppi, kemm awtomatikament kif ukoll manwalment, huwa possibbli biss għall-utenti rreġistrati fuq il-kors. Il-lista tal-utenti hija viżibbli fl-għodda <b>Utenti</b>. </p><hr noshade size=1><p><b>Oħloq gruppi</b></p><p>Biex toħloq gruppi ġodda, ikklikkja fuq 'Oħloq grupp(i) ġdid(a)' u ddeċiedi n-numru ta' gruppi li trid toħloq.</p><hr noshade size=1><p><b>Settings tal-gruppi</b></p><p>Tista' tiddetermina s-settings tal-gruppi globalment (għall-gruppi kollha).<b>L-utenti jistgħu jirreġistraw ruħhom fil-gruppi</b>:<p>Toħloq gruppi vojta, l-utenti jirreġistraw ruħhom. Jekk iddefinixxejt numru massimu, il-gruppi sħaħ ma jaċċettawx membri ġodda. Dan il-metodu huwa utli għal trainers li mhumiex familjari mal-lista tal-utenti meta joħolqu gruppi.</p><b>Għodod</b>:</p><p>Kull grupp jingħata jew forum (privat jew pubbliku) jew żona tad-Dokumenti (file manager kondiviż) jew (fil-biċċa l-kbira tal-każijiet) it-tnejn.</p><hr noshade size=1><p><b>Editjar manwali</b></p><p>Ladarba l-gruppi jkunu nħolqu (Oħloq gruppi), tara, fil-qiegħ tal-paġna, lista ta' gruppi flimkien ma' diversi opzjonijiet:<ul><li><b>Editja</b> Immodifika manwalment l-isem tal-grupp, id-deskrizzjoni, it-tutor, il-lista tal-membri.</li><li><b>Ħassar</b> Ħassar grupp.</li></ul><hr noshade size=1>"
 
 msgid "<p>The tests tool allows you to create tests containing as many questions as you like.<br><br> You can choose from a range of question formats clearly displayed at the top of the page when you create a test including (for example):<br><br><ul>  <li>Multiple choice (single or multiple answers)</li>  <li>Matching</li>  <li>Fill in the blanks etc.</li></ul>A test can include any number and combination of questions and question formats.</p><hr><b>Test creation</b><p>To create a test, click on the \"New test\" link.<br><br>Type a name for the test, as well as an optional description.<br><br>You can add various elements to this, including audio or video files, e.g. for listening comprehension, but take care to make such files as small as possible to optimise download time (e.g. use mp3 rather than wav files - they're far smaller but perfectly good quality). <br><br>You can also choose between two modes of presentation:<br><br><ul>  <li>Questions on an single page</li>  <li>One question per page (sequentially)</li></ul>and opt for questions to be randomly organised when the test is run.<br><br>Finally, save your test. You will be taken to the question administration.</p><hr><b>Adding a question</b><p>You can now add a question to the newly created test. You can if you wish include a description and/or an image. To create the test types mentioned above, follow the following steps: </p><hr><b>Multiple choice</b><p>In order to create a MAQ / MCQ :<br><br><ul>  <li>Define the answers for your question. You can add or delete an answer by clicking on the right-hand button</li>  <li>Check the left box for the correct answer(s)</li>  <li>Add an optional comment. This comment won't be seen by the user until he/she has answered the question</li>  <li>Give a weighting to each answer. The weighting can be any positive or negative integer (or zero)</li>  <li>Save your answers</li></ul></p><hr><b>Fill in the blanks</b><p>This allows you to create a cloze passage. The purpose is to prompt the user to find words that you have removed from the text.<br><br>To remove a word from the text, and thus create a blank, put brackets [like this] around it.<br><br>Once the text has been typed and blanks defined, you can add a comment that will be seen by the learner depending on the reply to the question.<br><br>Save your text, and you will be taken to the next step allowing you to assign a weighting to each blank. For example, if the question is worth 10 points and you have 5 blanks, you can give a weighting of 2 points to each blank.</p><hr><b>Matching</b><p>This answer type can be chosen so as to create a question where the user will have to connect elements from list A with elements from list B.<br><br>It can also be used to ask the user to arrange elements in a given order.<br><br>First, define the options from which the user will be able to choose the best answer. Then, define the questions which will have to be linked to one of the options previously defined. Finally, connect elements from the first list with those of the second list via the drop-down menu.<br><br>Note: Several elements from the first unit might point to the same element in the second unit.<br><br>Assign a weighting to each correct match, and save your answer.</p><hr><b>Modifying a test</b><p>In order to modify a test, the principle is the same as for creating a test. Just click on the picture <img src=\"../img/edit.gif\" border=\"0\" align=\"absmiddle\"> beside the test to modify, and follow the instructions above.</p><hr><b>Deleting a test</b><p>In order to delete a test, click on the picture <img src=\"../img/delete.gif\" border=\"0\" align=\"absmiddle\"> beside the test to delete it.</p><hr><b>Enabling a test</b><p>For a test can be used, you have to enable it by clicking on the picture <img src=\"../img/invisible.gif\" border=\"0\" align=\"absmiddle\"> beside the test name.</p><hr><b>Running the test</b><p>You can try out your test by clicking on its name in the tests list.</p><hr><b>Random questions</b><p>Whenever you create/modify a test, you can decide if you want questions to be drawn in a random order from amongst all test questions.<br><br>By enabling this option, questions will be drawn in a different order every time a user runs the test.<br><br>If you have got a large number of questions, you can opt to randomly draw only x-number of questions from the questions available.</p><hr><b>Questions pool</b><p>When you delete a test, its questions are not removed from the database, so they can be recycled back into another test via the questions pool.<br><br>The questions pool also allows you to re-use the same question in several tests.<br><br>By default, all the questions pertaining to your course are hidden. You can display the questions related to a test, by chosing 'filter' in the drop-down menu.<br><br>Orphan questions are questions that don not belong to any test.</p><hr><b>HotPotatoes Tests</b><p>You can import HotPotatoes tests into a Chamilo portal, to use in the Tests tool. The results of these tests are stored the same way as the results of Chamilo tests and as such can be readily monitored using the Reporting tool. In the case of simple tests, we recommend you use html or htm format; if your test contains pictures, a zip file upload is the most convenient way.</p><p>Note: You can also include HotPotatoes Tests as a step in the Learning Path.</p><b>Method of import</b><ul>  <li>Select the file on your computer using the Browse button <input type=submit value=Browse name=submit2>\ton the right of your screen.</li>\t\t<li>\t\t\tLaunch the upload with the Upload Button <input type=submit value=Upload name=submit2>.\t\t</li>\t\t<li>\t\t\tYou can open the test by clicking onto its name.\t\t</li>\t</ul>\t<br><b>Useful link</b><br><ul><li>Hot Potatoes home page :  <ahref=\"http://web.uvic.ca/hrd/halfbaked/\">http://web.uvic.ca/hrd/halfbaked/</a></li></li></ul>"
-msgstr ""
+msgstr "<p>L-għodda tat-testijiet tippermettilek toħloq testijiet li jkun fihom kemm mistoqsijiet trid.<br><br> Tista' tagħżel minn firxa ta' formati ta' mistoqsijiet murija b'mod ċar fin-naħa ta' fuq tal-paġna meta toħloq test, inklużi (pereżempju):<br><br><ul>  <li>Għażla multipla (tweġiba waħda jew multipli)</li>  <li>Tqabbil</li>  <li>Imla l-ispazji eċċ.</li></ul>Test jista' jinkludi kwalunkwe numru u kombinazzjoni ta' mistoqsijiet u formati ta' mistoqsijiet.</p><hr><b>Ħolqien tat-test</b><p>Biex toħloq test, ikklikkja fuq il-link \"Test ġdid\".<br><br>Ikteb isem għat-test, kif ukoll deskrizzjoni fakultattiva.<br><br>Tista' żżid diversi elementi ma' dan, inklużi fajls awdjo jew vidjo, eż. għall-fehim tas-smigħ, imma oqgħod attent li tagħmel dawn il-fajls żgħar kemm jista' jkun biex tottimizza l-ħin tat-tniżżil (eż. uża fajls mp3 minflok wav - huma ħafna iżgħar iżda ta' kwalità perfettament tajba). <br><br>Tista' wkoll tagħżel bejn żewġ modi ta' preżentazzjoni:<br><br><ul>  <li>Mistoqsijiet fuq paġna waħda</li>  <li>Mistoqsija waħda kull paġna (sekwenzjalment)</li></ul>u tagħżel li l-mistoqsijiet jiġu organizzati b'mod każwali meta jkun qed isir it-test.<br><br>Fl-aħħar, issejvja t-test tiegħek. Se tittieħed lejn l-amministrazzjoni tal-mistoqsijiet.</p><hr><b>Żieda ta' mistoqsija</b><p>Issa tista' żżid mistoqsija mat-test maħluq ġdid. Tista', jekk trid, tinkludi deskrizzjoni u/jew immaġni. Biex toħloq it-tipi ta' test imsemmija hawn fuq, segwi l-passi li ġejjin: </p><hr><b>Għażla multipla</b><p>Biex toħloq MAQ / MCQ :<br><br><ul>  <li>Iddefinixxi t-tweġibiet għall-mistoqsija tiegħek. Tista' żżid jew tħassar tweġiba billi tikklikkja fuq il-buttuna tal-lemin</li>  <li>Iċċekkja l-kaxxa tax-xellug għat-tweġiba/i korretta/i</li>  <li>Żid kumment fakultattiv. Dan il-kumment ma jidhirx lill-utent sakemm hu/hi jkun/tkun wieġeb/wieġbet il-mistoqsija</li>  <li>Agħti piż lil kull tweġiba. Il-piż jista' jkun kwalunkwe numru sħiħ pożittiv jew negattiv (jew żero)</li>  <li>Issejvja t-tweġibiet tiegħek</li></ul></p><hr><b>Imla l-ispazji</b><p>Dan jippermettilek toħloq passagg cloze. L-għan huwa li tħeġġeġ lill-utent isib kliem li neħħejt mit-test.<br><br>Biex tneħħi kelma mit-test, u b'hekk toħloq spazju vojt, poġġi parentesi [bħal din] madwarha.<br><br>Ladarba t-test ikun ġie miktub u l-ispazji vojta definiti, tista' żżid kumment li jidher lit-tagħlim skont it-tweġiba għall-mistoqsija.<br><br>Issejvja t-test tiegħek, u se tittieħed għall-pass li jmiss li jippermettilek tassenja piż lil kull spazju vojt. Pereżempju, jekk il-mistoqsija tiswa 10 punti u għandek 5 spazji vojta, tista' tagħti piż ta' 2 punti lil kull spazju vojt.</p><hr><b>Tqabbil</b><p>Dan it-tip ta' tweġiba jista' jintgħażel biex toħloq mistoqsija fejn l-utent ikollu jgħaqqad elementi mil-lista A ma' elementi mil-lista B.<br><br>Jista' jintuża wkoll biex tistaqsi lill-utent jirranġa elementi f'ordni mogħtija.<br><br>L-ewwel, iddefinixxi l-għażliet li minnhom l-utent ikun jista' jagħżel l-aħjar tweġiba. Imbagħad, iddefinixxi l-mistoqsijiet li jkollhom jiġu marbuta ma' waħda mill-għażliet definiti qabel. Fl-aħħar, għaqqad elementi mill-ewwel lista ma' dawk tat-tieni lista permezz tal-menu drop-down.<br><br>Nota: Diversi elementi mill-ewwel unità jistgħu jippuntaw lejn l-istess element fit-tieni unità.<br><br>Assenja piż lil kull tqabbil korrett, u issejvja t-tweġiba tiegħek.</p><hr><b>Modifika ta' test</b><p>Biex timmodifika test, il-prinċipju huwa l-istess bħal għall-ħolqien ta' test. Ikklikkja biss fuq l-istampa <img src=\"../img/edit.gif\" border=\"0\" align=\"absmiddle\"> ħdejn it-test biex timmodifika, u segwi l-istruzzjonijiet hawn fuq.</p><hr><b>Tħassir ta' test</b><p>Biex tħassar test, ikklikkja fuq l-istampa <img src=\"../img/delete.gif\" border=\"0\" align=\"absmiddle\"> ħdejn it-test biex tħassru.</p><hr><b>Attivazzjoni ta' test</b><p>Biex test ikun jista' jintuża, trid tattivah billi tikklikkja fuq l-istampa <img src=\"../img/invisible.gif\" border=\"0\" align=\"absmiddle\"> ħdejn l-isem tat-test.</p><hr><b>Twettiq tat-test</b><p>Tista' tipprova t-test tiegħek billi tikklikkja fuq ismu fil-lista tat-testijiet.</p><hr><b>Mistoqsijiet każwali</b><p>Kull meta toħloq/timmodifika test, tista' tiddeċiedi jekk tridx li l-mistoqsijiet jittieħdu f'ordni każwali minn fost il-mistoqsijiet kollha tat-test.<br><br>Billi tattiva din l-għażla, il-mistoqsijiet jittieħdu f'ordni differenti kull darba li utent iwettaq it-test.<br><br>Jekk għandek numru kbir ta' mistoqsijiet, tista' tagħżel li tirtira b'mod każwali biss x-numru ta' mistoqsijiet mill-mistoqsijiet disponibbli.</p><hr><b>Ġabra ta' mistoqsijiet</b><p>Meta tħassar test, il-mistoqsijiet tiegħu ma jitneħħewx mid-database, għalhekk jistgħu jiġu riċiklati f'test ieħor permezz tal-ġabra ta' mistoqsijiet.<br><br>Il-ġabra ta' mistoqsijiet tippermettilek ukoll terġa' tuża l-istess mistoqsija f'diversi testijiet.<br><br>B'mod awtomatiku, il-mistoqsijiet kollha relatati mal-kors tiegħek huma moħbija. Tista' turi l-mistoqsijiet relatati ma' test, billi tagħżel 'filtru' fil-menu drop-down.<br><br>Mistoqsijiet orfni huma mistoqsijiet li ma jappartjenux għal ebda test.</p><hr><b>Testijiet HotPotatoes</b><p>Tista' timporta testijiet HotPotatoes f'portal Chamilo, biex tużahom fl-għodda tat-Testijiet. Ir-riżultati ta' dawn it-testijiet jinħażnu bl-istess mod bħar-riżultati tat-testijiet Chamilo u bħala tali jistgħu jiġu mmonitorjati faċilment bl-użu tal-għodda tar-Rappurtar. Fil-każ ta' testijiet sempliċi, nirrakkomandaw li tuża format html jew htm; jekk it-test tiegħek fih stampi, upload ta' fajl zip huwa l-aktar mod konvenjenti.</p><p>Nota: Tista' wkoll tinkludi Testijiet HotPotatoes bħala pass fil-Mogħdija tat-Tagħlim.</p><b>Metodu ta' importazzjoni</b><ul>  <li>Agħżel il-fajl fuq il-kompjuter tiegħek bl-użu tal-buttuna Browse <input type=submit value=Browse name=submit2>\tfin-naħa tal-lemin tal-iskrin tiegħek.</li>\t\t<li>\t\t\tIbda l-upload bil-Buttuna Upload <input type=submit value=Upload name=submit2>.\t\t</li>\t\t<li>\t\t\tTista' tiftaħ it-test billi tikklikkja fuq ismu.\t\t</li>\t</ul>\t<br><b>Link utli</b><br><ul><li>Paġna ewlenija ta' Hot Potatoes :  <ahref=\"http://web.uvic.ca/hrd/halfbaked/\">http://web.uvic.ca/hrd/halfbaked/</a></li></li></ul>"
 
 msgid "The Course tool supports two approaches :<ul><li>Create a new course (allowing you to author your own content)</li><li>Import SCORM course</li></ul><img src=\"../img/path_help.gif\"><p><b>What is a Learning Path?</b></p><p>A Learning Path allows for the presentation of a sequence of learning experiences or activities arranged in distinct sections (in this sense, the Learning Path is what distinguishes a 'course' from a mere repository of random documents). It can be content-based (serving as a table of contents) or activities-based, serving as an agenda or program of action necessary to understand and apply a particular area of knowledge or skill.</p><p>In addition to being  structured, a Learning Path can also be <i>sequential</i>, meaning that the completion of certain steps constitute pre-requisites for accessing others (i.e. 'you cannot go to learning object 2 before learning object 1'). Your sequence can be <i>suggestive</i> (simply displaying steps one after the other) or <i>prescriptive</i> (involving pre-requisites so that learners are required to follow steps in a particular order).</p><p><b>How do I create my own Learning Path (Course)?</b></p><p>Proceed to the 'Learning Path' section.  There you can create as many courses/paths as you wish by clicking the <i>Create a new course</i> tool. You will need to choose a name for the course/path (e.g. <i>Unit 1</i> if you plan to create several units within the overall course). To begin with, the course is empty, waiting for you to add sections and learning objects to it.<br>If you set a course to Visible, it will appear as a new tool on the course homepage. This makes it easier and clearer for students to access.</p><p><b>What learning objects can I add?</b></p><p>All Chamilo tools, activities and content that you consider useful and relevant to your course can be added :<br><ul><li>Separate documents (texts, pictures, Office docs, ...)</li><li>Forums as a whole</li><li>Topics</li><li>Links</li><li>Chamilo Tests</li><li>HotPotatoes Tests<br />(note :tests made invisible on the homepage, but included in a path, become visible for learners only as they work through the course.)</li><li>Assignments</li><li>External links</li></ul></p><p><b>Other features</b></p><p>Learners can be asked to follow your course in a given order, as you can set <u>pre-requisites</u>. This means for example that learners cannot go to e.g. Quiz 2 until they have read e.g. Document 1. All learning objects have a status:<i>completed</i> or <i>incomplete</i>, so the progress of learners is clearly reported.</p><p>If you alter the original title of a learning object, the new name will appear in the course, but the original title will not be deleted. So if you want test8.doc to appear as 'Final Exam' in the path, you do not have to rename the file, you can use the new title in the path. It is also useful to give new titles to links which are too long.</p><p>When you're finished, don't forget to check Display mode, (showing, as in learner view, the table of contents on the left and the learning objects on the right,one at a time.)</p><br><p><b>What is a SCORM course and how do I import one?</b></p><p>The learning path tool allows you to upload SCORM-compliant courses.</p><p>SCORM  (<i>Sharable Content Object Reference Model</i>) is a public standard followed by major e-Learning companies like NETg, Macromedia, Microsoft, Skillsoft, etc. They act at three levels:</p><ul><li><b>Economy</b> : SCORM renders whole courses or small content units reusable on different Learning Management Systems (LMS) through the separation of content and context,</li><li><b>Pedagogy</b> : SCORM integrates the notion of pre-requisite or <i>sequencing</i> (<i>e.g. </i>\"You cannot go to chapter 2 before passing Quiz 1\"),</li><li><b>Technology</b> : SCORM generates a table of contents as an abstraction layer located outside the content and the LMS. It helps both communicate with each other. Mainly communicated are <i>bookmarks</i>(\"Where is John in the course?\"), <i>scoring</i> (\"How did John pass the test?\") and <i>time</i> (\"How much time did John spent in chapter 1?\").</li></ul><b>How can I create a SCORM-compliant Learning Path?</b><br><br>The obvious way is to use the Chamilo Authoring tool. However, you may prefer to create complete SCORM compliant websites locally on your own computer before uploading it onto your Chamilo platform. In this case, we recommend the use of a sophisticated tool such as Lectora®, eXe Learning® or Reload®<br></p><p>"
-msgstr ""
+msgstr "<p>L-għodda tal-Kors tappoġġja żewġ approċċi :<ul><li>Oħloq kors ġdid (li jippermettilek tawtorizza l-kontenut tiegħek stess)</li><li>Importa kors SCORM</li></ul><img src=\"../img/path_help.gif\"><p><b>X'inhi Mogħdija tat-Tagħlim?</b></p><p>Mogħdija tat-Tagħlim tippermetti l-preżentazzjoni ta' sekwenza ta' esperjenzi jew attivitajiet ta' tagħlim irranġati f'sezzjonijiet distinti (f'dan is-sens, il-Mogħdija tat-Tagħlim hija dak li jiddistingwi 'kors' minn sempliċi repożitorju ta' dokumenti każwali). Jista' jkun ibbażat fuq il-kontenut (li jservi bħala tabella tal-kontenut) jew ibbażat fuq attivitajiet, li jservi bħala aġenda jew programm ta' azzjoni meħtieġ biex tifhem u tapplika qasam partikolari ta' għarfien jew ħila.</p><p>Minbarra li tkun strutturata, Mogħdija tat-Tagħlim tista' tkun ukoll <i>sekwenzjali</i>, li jfisser li t-tlestija ta' ċerti passi tikkostitwixxi pre-rekwiżiti biex taċċessa oħrajn (jiġifieri 'ma tistax tmur għall-oġġett tat-tagħlim 2 qabel l-oġġett tat-tagħlim 1'). Is-sekwenza tiegħek tista' tkun <i>suġġestiva</i> (li sempliċement turi passi wieħed wara l-ieħor) jew <i>preskrittiva</i> (li tinvolvi pre-rekwiżiti sabiex l-istudenti jkunu meħtieġa jsegwu passi f'ordni partikolari).</p><p><b>Kif noħloq il-Mogħdija tat-Tagħlim (Kors) tiegħi stess?</b></p><p>Mur fis-sezzjoni 'Mogħdija tat-Tagħlim'. Hemmhekk tista' toħloq kemm korsijiet/mogħdijiet trid billi tikklikkja l-għodda <i>Oħloq kors ġdid</i>. Ikollok bżonn tagħżel isem għall-kors/mogħdija (eż. <i>Unità 1</i> jekk qed tippjana li toħloq diversi unitajiet fi ħdan il-kors ġenerali). Għall-bidu, il-kors ikun vojt, jistenna li żżid sezzjonijiet u oġġetti tat-tagħlim miegħu.<br>Jekk tissettja kors bħala Viżibbli, jidher bħala għodda ġdida fuq il-paġna ewlenija tal-kors. Dan jagħmilha aktar faċli u ċara għall-istudenti biex jaċċessaw.</p><p><b>Liema oġġetti tat-tagħlim nista' nżid?</b></p><p>L-għodod, attivitajiet u kontenut kollha ta' Chamilo li tikkunsidra utli u rilevanti għall-kors tiegħek jistgħu jiżdiedu :<br><ul><li>Dokumenti separati (testi, stampi, docs Office, ...)</li><li>Forums b'mod sħiħ</li><li>Suġġetti</li><li>Links</li><li>Testijiet Chamilo</li><li>Testijiet HotPotatoes<br />(nota :testijiet magħmula inviżibbli fuq il-paġna ewlenija, iżda inklużi f'mogħdija, isiru viżibbli għall-istudenti biss hekk kif jaħdmu mill-kors.)</li><li>Assenjazzjonijiet</li><li>Links esterni</li></ul></p><p><b>Karatteristiċi oħra</b></p><p>L-istudenti jistgħu jintalbu jsegwu l-kors tiegħek f'ordni mogħtija, peress li tista' tissettja <u>pre-rekwiżiti</u>. Dan ifisser pereżempju li l-istudenti ma jistgħux imorru eż. għall-Kwiżż 2 sakemm ma jkunux qraw eż. Dokument 1. L-oġġetti tat-tagħlim kollha għandhom status:<i>tlestija</i> jew <i>mhux komplut</i>, għalhekk il-progress tal-istudenti huwa rrappurtat b'mod ċar.</p><p>Jekk tibdel it-titlu oriġinali ta' oġġett tat-tagħlim, l-isem il-ġdid jidher fil-kors, iżda t-titlu oriġinali ma jitħassarx. Għalhekk jekk trid li test8.doc jidher bħala 'Eżami Finali' fil-mogħdija, m'għandekx bżonn terġa' ssemmi l-fajl, tista' tuża t-titlu l-ġdid fil-mogħdija. Huwa utli wkoll li tagħti titli ġodda lil links li huma twal wisq.</p><p>Meta tkun lestejt, tinsiex tiċċekkja l-mod Display, (li juri, bħal fil-veduta tal-istudent, it-tabella tal-kontenut fuq ix-xellug u l-oġġetti tat-tagħlim fuq il-lemin, wieħed kull darba.)</p><br><p><b>X'inhu kors SCORM u kif nimporta wieħed?</b></p><p>L-għodda tal-mogħdija tat-tagħlim tippermettilek ittella' korsijiet konformi ma' SCORM.</p><p>SCORM  (<i>Sharable Content Object Reference Model</i>) huwa standard pubbliku segwit minn kumpaniji ewlenin tal-e-Learning bħal NETg, Macromedia, Microsoft, Skillsoft, eċċ. Jaġixxu fuq tliet livelli:</p><ul><li><b>Ekonomija</b> : SCORM jagħmel korsijiet sħaħ jew unitajiet żgħar ta' kontenut li jistgħu jerġgħu jintużaw fuq Sistemi ta' Ġestjoni tat-Tagħlim (LMS) differenti permezz tas-separazzjoni tal-kontenut u l-kuntest,</li><li><b>Pedagoġija</b> : SCORM jintegra l-kunċett ta' pre-rekwiżit jew <i>sekwenzjar</i> (<i>eż. </i>\"Ma tistax tmur għall-kapitlu 2 qabel ma tgħaddi mill-Kwiżż 1\"),</li><li><b>Teknoloġija</b> : SCORM jiġġenera tabella tal-kontenut bħala saff ta' astrazzjoni li jinsab barra mill-kontenut u l-LMS. Jgħin lit-tnejn jikkomunikaw ma' xulxin. Prinċipalment jiġu kkomunikati <i>bookmarks</i>(\"Fejn hu John fil-kors?\"), <i>punteġġ</i> (\"Kif għadda John mit-test?\") u <i>ħin</i> (\"Kemm ħin qatta' John fil-kapitlu 1?\").</li></ul><b>Kif nista' noħloq Mogħdija tat-Tagħlim konformi ma' SCORM?</b><br><br>Il-mod ovvju huwa li tuża l-għodda ta' Awtorizzazzjoni ta' Chamilo. Madankollu, tista' tippreferi toħloq websajts sħaħ konformi ma' SCORM lokalment fuq il-kompjuter tiegħek qabel ma ttellagħhom fuq il-pjattaforma Chamilo tiegħek. F'dan il-każ, nirrakkomandaw l-użu ta' għodda sofistikata bħal Lectora®, eXe Learning® jew Reload®<br></p><p>"
 
 msgid "<p>The Course Description tool prompts you to comprehensively describe your course in a systematic way. This description can be used to provide learners with an overview of what awaits them, and can be helpful when you review and evaluate your course. </p> The items merely offer suggestions. If you want to write your own course description, simply create your own headings and descriptions by selecting the  'Other' tool. </p> Otherwise, to complete a description of the course, click on each image, fill it with your text/content and submit. </p>"
-msgstr ""
+msgstr "<p>L-għodda tad-Deskrizzjoni tal-Kors tħeġġeġek tiddeskrivi l-kors tiegħek b'mod komprensiv u sistematiku. Din id-deskrizzjoni tista' tintuża biex tipprovdi lill-istudenti ħarsa ġenerali ta' dak li jistenna lilhom, u tista' tkun utli meta tirrevedi u tevalwa l-kors tiegħek. </p> L-oġġetti joffru biss suġġerimenti. Jekk trid tikteb id-deskrizzjoni tal-kors tiegħek stess, sempliċement oħloq l-intestaturi u d-deskrizzjonijiet tiegħek stess billi tagħżel l-għodda 'Oħrajn'. </p> Inkella, biex tlesti deskrizzjoni tal-kors, ikklikkja fuq kull immaġni, imliha bit-test/kontenut tiegħek u ssottometti. </p>"
 
 msgid "<p>The Links tool allows you to create a library of resources for your students, particularly of resources that you have not created yourself.</p><p>As the list grows, it might prove useful to organise it into categories to help your students find the right information at the right place. You can edit every link to re-assign it to a new category (you will need to create this category first).</p><p>The Description field can be used to provide advance-information on the target web pages but also to describe what you expect the student to do with the link. If, for instance, you point to a website on Aristotle, the description field may ask the student to study the difference between synthesis and analysis."
-msgstr ""
+msgstr "<p>L-għodda tal-Links tippermettilek toħloq librerija ta' riżorsi għall-istudenti tiegħek, partikolarment ta' riżorsi li ma ħloqtx int stess.</p><p>Hekk kif il-lista tikber, jista' jkun utli li torganizzaha f'kategoriji biex tgħin lill-istudenti tiegħek isibu l-informazzjoni t-tajba fil-post it-tajjeb. Tista' teditja kull link biex terġa' tassenjah lil kategorija ġdida (ikollok bżonn toħloq din il-kategorija l-ewwel).</p><p>Il-qasam tad-Deskrizzjoni jista' jintuża biex jipprovdi informazzjoni bil-quddiem dwar il-paġni web fil-mira iżda wkoll biex jiddeskrivi dak li tistenna li l-istudent jagħmel bil-link. Jekk, pereżempju, tipponta lejn websajt dwar Aristotle, il-qasam tad-deskrizzjoni jista' jistaqsi lill-istudent jistudja d-differenza bejn is-sintesi u l-analiżi."
 
 msgid "<p> As soon as you log in to the system, you will be taken to your own main  page. Here you will see the following: <li> <b> My Courses </b> in the centre of the page, lists the courses in which you are enrolled, with an option for you to create new courses (using the button in the right menu) </li> In the header section, <b> My Profile </b> allows you to change your password, upload your photo to the system or change your username, </li> <b> My Calendar </b>: contains the events within the courses for which you are registered, </li> in the right menu: <b> Edit my list of courses </b> allows you to enroll in courses as learner, (provided the trainer/teacher has authorized entry. here you can also unsubscribe from a course, </li> Links <b> Support Forum </b> and <b> Documentation </b> refer you to the main Chamilo site, where you can ask questions or find up to date information about Chamilo. </li> </ ul> To enter a course (left side of the screen), click on its title. Your profile may vary from course to course. It could be that you are a teacher in one course and a learner in another. In courses for which you are responsible, you have access to the editing tools designed for authoring and managing students, while in courses where you learn, you access a more limited range of tools appropriate for undertaking the course.</p> The form  your own main page takes can vary from one platform to another depending on the options enabled by the system administrator. Thus, for example, there may be some cases where you do not have access to course creation even as a teacher, because this particular function is managed by others within your institution. </p>"
-msgstr ""
+msgstr "<p> Hekk kif tidħol fis-sistema, tittieħed lejn il-paġna ewlenija tiegħek stess. Hawnhekk tara dan li ġej: <li> <b> Il-Korsijiet Tiegħi </b> fiċ-ċentru tal-paġna, telenka l-korsijiet li fihom int irreġistrat, b'għażla biex toħloq korsijiet ġodda (bl-użu tal-buttuna fil-menu tal-lemin) </li> Fis-sezzjoni tal-header, <b> Il-Profil Tiegħi </b> tippermettilek tibdel il-password tiegħek, ittella' r-ritratt tiegħek fis-sistema jew tibdel l-username tiegħek, </li> <b> Il-Kalendarju Tiegħi </b>: fih l-avvenimenti fi ħdan il-korsijiet li għalihom int irreġistrat, </li> fil-menu tal-lemin: <b> Editja l-lista tal-korsijiet tiegħi </b> tippermettilek tirreġistra f'korsijiet bħala student, (sakemm it-trainer/għalliem ikun awtorizza d-dħul. hawn tista' wkoll tneħħi r-reġistrazzjoni minn kors, </li> Links <b> Forum ta' Appoġġ </b> u <b> Dokumentazzjoni </b> jirreferuk lejn is-sit ewlieni ta' Chamilo, fejn tista' tistaqsi mistoqsijiet jew issib informazzjoni aġġornata dwar Chamilo. </li> </ ul> Biex tidħol f'kors (in-naħa tax-xellug tal-iskrin), ikklikkja fuq it-titlu tiegħu. Il-profil tiegħek jista' jvarja minn kors għal kors. Jista' jkun li int għalliem f'kors wieħed u student f'ieħor. F'korsijiet li għalihom int responsabbli, għandek aċċess għall-għodod tal-editjar iddisinjati għall-awtorizzazzjoni u l-ġestjoni tal-istudenti, filwaqt li f'korsijiet fejn titgħallem, taċċessa firxa aktar limitata ta' għodod xierqa biex twettaq il-kors.</p> Il-forma li tieħu l-paġna ewlenija tiegħek stess tista' tvarja minn pjattaforma għal oħra skont l-għażliet attivati mill-amministratur tas-sistema. Għalhekk, pereżempju, jista' jkun hemm xi każijiet fejn m'għandekx aċċess għall-ħolqien tal-kors anke bħala għalliem, għax din il-funzjoni partikolari hija ġestita minn oħrajn fi ħdan l-istituzzjoni tiegħek. </p>"
 
 msgid "<p> The Agenda tool appears both as a calendar within each course and as a personal diary tool for each student providing an overview of events in the courses in which they are enrolled. (Groups can also have their own Agenda.) </ p> Users can use the Agenda, which displays course content and activites, as a reference tool to organise their day to day or week to week learning.<p>In addition to being visible in the agenda, new events are indicated to the learner whenever he/she logs in. The system sees what has been added since his/her last visit and icons appear on the portal home page beside the courses indicating new events and announcements.</p> </p> If you want to organize students' work in a time-related way, it is best to use the Learning Paths tool as a way of charting a logical progression through various activites and content through the presentation of a formal table of contents.</p>"
-msgstr ""
+msgstr "<p> L-għodda tal-Aġenda tidher kemm bħala kalendarju fi ħdan kull kors kif ukoll bħala għodda ta' djarju personali għal kull student li tipprovdi ħarsa ġenerali tal-avvenimenti fil-korsijiet li fihom huma rreġistrati. (Il-gruppi jistgħu wkoll ikollhom l-Aġenda tagħhom stess.) </ p> L-utenti jistgħu jużaw l-Aġenda, li turi l-kontenut u l-attivitajiet tal-kors, bħala għodda ta' referenza biex jorganizzaw it-tagħlim tagħhom ta' kuljum jew ta' kull ġimgħa.<p>Minbarra li jkunu viżibbli fl-aġenda, avvenimenti ġodda huma indikati lit-tagħlim kull meta hu/hi jidħol/tidħol. Is-sistema tara dak li ġie miżjud mill-aħħar żjara tiegħu/tagħha u ikoni jidhru fuq il-paġna ewlenija tal-portal ħdejn il-korsijiet li jindikaw avvenimenti u avviżi ġodda.</p> </p> Jekk trid torganizza x-xogħol tal-istudenti b'mod relatat mal-ħin, l-aħjar huwa li tuża l-għodda tal-Mogħdijiet tat-Tagħlim bħala mod biex tiċċartja progressjoni loġika permezz ta' diversi attivitajiet u kontenut permezz tal-preżentazzjoni ta' tabella formali tal-kontenut.</p>"
 
 msgid "<p> The Announcements tool allows you to send an e-mail to some or all of your students, or to specific groups.  to might want to alert them to the addition of a new document, to remind them of a deadline for submission of an assignment or to highlight and share a particularly good piece of work. Sending such e-mail announcements can also serve as a useful prompt to re-engage students who have not visited the site for some time (as long as it's not overdone!). </p> <b> Contacting specific users </b> <p> In addition to sending a general one to all members of the course, you can send an e-mail to one or more individuals/groups groups. When you create a new announcement, just click <i>Visible to</i> and select users from the left hand lists and and add them as recipients using the arrows.</p>"
-msgstr ""
+msgstr "<p> L-għodda tal-Avviżi tippermettilek tibgħat e-mail lil xi wħud jew lill-istudenti kollha tiegħek, jew lil gruppi speċifiċi.  tista' trid twissihom dwar iż-żieda ta' dokument ġdid, tfakkarhom f'deadline għas-sottomissjoni ta' assenjazzjoni jew tenfasizza u taqsam biċċa xogħol partikolarment tajba. Ibgħat tali avviżi bl-e-mail jista' jservi wkoll bħala prompt utli biex terġa' tinvolvi studenti li ma żarux is-sit għal xi żmien (sakemm ma jkunx eċċessiv!). </p> <b> Kuntatt ma' utenti speċifiċi </b> <p> Minbarra li tibgħat waħda ġenerali lill-membri kollha tal-kors, tista' tibgħat e-mail lil individwu/i jew grupp/i wieħed jew aktar. Meta toħloq avviż ġdid, ikklikkja biss <i>Viżibbli għal</i> u agħżel utenti mil-listi tax-xellug u żidhom bħala riċevituri bl-użu tal-vleġeġ.</p>"
 
 msgid "<p>The Chat tool allows you to chat 'live' with your students in real time. </p> In contrast to most commercial chat tools, the chat in Chamilo is web based and does not require any additional install (e.g.  MSN® Yahoo Messenger®. Skype® etc.) A key advantage of this solution is therefore it's immediate availablilty for students, allowing chat to be easily integrated into the course. Moreover, the Chamilo chat tool will automatically archive discussions and save them for ready access later via the Documents tool. (Be warned that the message may take from 1 to 5 seconds to refresh with each exchange - this doesn't mean anything is wrong!!). </p> If learners have uploaded a profile picture it will appear (reduced in size) in the left column -  otherwise, it will show a default image. </p> It is the responsibility of the teacher to delete threads whenever he/she deems relevant. </p> <b>Educational Use</b> <p>Adding Chat to your course is not always a good idea. To make best use of this tool, you need to ensure discussions remain focussed on course content. You might, for example, decide to keep the chat facility hidden until it is time for a 'formal' scheduled session. That way,while the freedom of discussions may admittedly be curbed, you are able to better guarantee thatsuch live meetings will be beneficial .</p>"
-msgstr ""
+msgstr "<p>L-għodda tal-Chat tippermettilek tiċċettja 'live' mal-istudenti tiegħek f'ħin reali. </p> B'kuntrast mal-biċċa l-kbira tal-għodod kummerċjali tal-chat, iċ-chat f'Chamilo huwa bbażat fuq il-web u ma jeħtieġ l-ebda installazzjoni addizzjonali (eż.  MSN® Yahoo Messenger®. Skype® eċċ.) Vantaġġ ewlieni ta' din is-soluzzjoni huwa għalhekk id-disponibbiltà immedjata tiegħu għall-istudenti, li tippermetti li ċ-chat jiġi integrat faċilment fil-kors. Barra minn hekk, l-għodda tal-chat ta' Chamilo awtomatikament tarchivja d-diskussjonijiet u ssalvahom għal aċċess lest aktar tard permezz tal-għodda tad-Dokumenti. (Oqgħod attent li l-messaġġ jista' jieħu minn 1 sa 5 sekondi biex jirreġenera ma' kull skambju - dan ma jfissirx li hemm xi ħaġa ħażina!!). </p> Jekk l-istudenti tella' ritratt tal-profil se jidher (imnaqqas fid-daqs) fil-kolonna tax-xellug -  inkella, se juri immaġni default. </p> Huwa r-responsabbiltà tal-għalliem li jħassar threads kull meta hu/hi jqis/tqis rilevanti. </p> <b>Użu Edukattiv</b> <p>Iż-żieda ta' Chat mal-kors tiegħek mhux dejjem hija idea tajba. Biex tagħmel l-aħjar użu minn din l-għodda, trid tiżgura li d-diskussjonijiet jibqgħu ffukati fuq il-kontenut tal-kors. Tista', pereżempju, tiddeċiedi li żżomm il-faċilità taċ-chat moħbija sakemm ikun wasal iż-żmien għal sessjoni skedata 'formali'. B'dan il-mod, filwaqt li l-libertà tad-diskussjonijiet tista' tabilħaqq tkun limitata, int kapaċi tiggarantixxi aħjar li tali laqgħat live ikunu ta' benefiċċju .</p>"
 
 msgid "<p>The assignments tool  is a very simple tool that allows your students to upload documents to the course.It can be used to accept responses to open questions from individuals or groups, or for uploading any other form of document</p><p>You can make files visible to all students by default, or only visible to yourself according to the requirements of your course. Making all files visible is useful when, for instance, you want to ask students to share opinions on each others papers, or when you want to give them experience in publishing texts globally. Keep files invisible if, for example, you want ask everybody the same question but to avoid 'cheating'. Making the documents invisible will also allow you to have some form of control over when a document is available to all the other students. </p><p>If you want  students to hand in a document for grading you're best, from within the tool, to assign submissions to a folder.</p> <p>You can use the the tool to set deadlines and instructions for delivery, as well as a maximum grade/score.</p>"
-msgstr ""
+msgstr "<p>L-għodda tal-assenjazzjonijiet  hija għodda sempliċi ħafna li tippermetti lill-istudenti tiegħek ittella' dokumenti lejn il-kors.Tista' tintuża biex taċċetta tweġibiet għal mistoqsijiet miftuħa minn individwi jew gruppi, jew biex ittella' kwalunkwe forma oħra ta' dokument</p><p>Tista' tagħmel fajls viżibbli għall-istudenti kollha b'mod awtomatiku, jew viżibbli biss għalik skont ir-rekwiżiti tal-kors tiegħek. Li tagħmel il-fajls kollha viżibbli huwa utli meta, pereżempju, trid tistaqsi lill-istudenti jaqsmu opinjonijiet dwar il-karti ta' xulxin, jew meta trid tagħtihom esperjenza fil-pubblikazzjoni ta' testi globalment. Żomm il-fajls inviżibbli jekk, pereżempju, trid tistaqsi lil kulħadd l-istess mistoqsija iżda biex tevita 'qerq'. Li tagħmel id-dokumenti inviżibbli tippermettilek ukoll li jkollok xi forma ta' kontroll fuq meta dokument ikun disponibbli għall-istudenti l-oħra kollha. </p><p>Jekk trid li l-istudenti jissottomettu dokument għall-marka l-aħjar, mill-għodda, tassenja s-sottomissjonijiet lil folder.</p> <p>Tista' tuża l-għodda biex tissettja deadlines u struzzjonijiet għall-kunsinna, kif ukoll grad/punteġġ massimu.</p>"
 
 msgid "<p>The Reporting tool helps you track your students' attendance and progress: Did they connect to the system, When? How many times? How much do they score in tests? Did they already upload their assignment paper? When? If you use SCORM courses, you can even track how much time a student spent on a particular module or chapter. Reporting provides two levels of information:<ul><li><b>Global</b>: How many students have accessed the course? What are the most frequently visited pages and links?</i><li><b>Specific</b>: What pages has John Doe visited? What score does he get in tests? When did he last connect to the platform?</li></ul>"
-msgstr ""
+msgstr "<p>L-għodda tar-Rappurtar tgħinek issegwi l-attendenza u l-progress tal-istudenti tiegħek: Qabdu mas-sistema? Meta? Kemm-il darba? Kemm jiksbu f'testijiet? Diġà tella' l-karta tal-assenjazzjoni tagħhom? Meta? Jekk tuża korsijiet SCORM, tista' anke ssegwi kemm ħin student qatta' fuq moduli jew kapitlu partikolari. Ir-Rappurtar jipprovdi żewġ livelli ta' informazzjoni:<ul><li><b>Globali</b>: Kemm-il student aċċessaw il-kors? X'inhuma l-paġni u l-links l-aktar frekwenti miżjura?</i><li><b>Speċifiku</b>: Liema paġni żar John Doe? X'punteġġ jikseb f'testijiet? Meta kien l-aħħar li qabad mal-pjattaforma?</li></ul>"
 
 msgid "Course settings Help"
-msgstr ""
+msgstr "Għajnuna għas-settings tal-kors"
 
 msgid "<p>The Course Settings allows you to manage the global parameters of your course: Title, code, language, name of trainer etc.</p><p>The options situated in the centre of the page deal with confidentiality settings : is the course public or private? Can users register to it? You can use these settings dynamically e.g. allow self-registration for one week > ask your students to register > close access to self-registration > remove possible intruders through the Users list. This way you keep control of who is registered while avoiding the administrative hassle of registering them yourself.</p>(Note - some organizations prefer not to use this method and opt to centralise registration. In this case, participants cannot enrol in your course at all, even if you, as a trainer / teacher, wish to give them access. To check this, look at the home page of your campus (as opposed to your course homepage) to see if the 'Register' link is present.) </p> <p>At the bottom of the page, you can back up the course and delete it. Backup will create a file on the server and allow you to copy it on your own Hard Disk locally so that there will be two backups each in different places. If you back up a course and then delete it you will not be be able to restore it yourself, but the system administrator can do this for you if you give him/her the code of your course. Backing up a course is also a good way to get all your documents transferred to your own computer. You will need a tool, like Winzip® to UNZIP the archive. Note that backing up a course does not automatically remove it.</p>"
-msgstr ""
+msgstr "<p>Is-Settings tal-Kors jippermettulek timmaniġġja l-parametri globali tal-kors tiegħek: Titlu, kodiċi, lingwa, isem tat-trainer eċċ.</p><p>L-għażliet sitwati fiċ-ċentru tal-paġna jittrattaw settings ta' kunfidenzjalità : il-kors huwa pubbliku jew privat? Jistgħu l-utenti jirreġistraw fih? Tista' tuża dawn is-settings b'mod dinamiku eż. tippermetti awto-reġistrazzjoni għal ġimgħa > staqsi lill-istudenti tiegħek jirreġistraw > agħlaq l-aċċess għall-awto-reġistrazzjoni > neħħi intruders possibbli permezz tal-lista tal-Utenti. B'dan il-mod iżżomm kontroll ta' min hu rreġistrat filwaqt li tevita l-inkwiet amministrattiv li tirreġistrahom int stess.</p>(Nota - xi organizzazzjonijiet jippreferu ma jużawx dan il-metodu u jagħżlu li jiċċentralizzaw ir-reġistrazzjoni. F'dan il-każ, il-parteċipanti ma jistgħux jirreġistraw fil-kors tiegħek xejn, anke jekk int, bħala trainer / għalliem, tixtieq tagħtihom aċċess. Biex tiċċekkja dan, ħares lejn il-paġna ewlenija tal-kampus tiegħek (b'kuntrast mal-paġna ewlenija tal-kors tiegħek) biex tara jekk il-link 'Irreġistra' hux preżenti.) </p> <p>Fil-qiegħ tal-paġna, tista' tagħmel backup tal-kors u tħassru. Il-backup joħloq fajl fuq is-server u jippermettilek tikkopjah fuq il-Hard Disk tiegħek stess lokalment sabiex ikun hemm żewġ backups kull wieħed f'postijiet differenti. Jekk tagħmel backup ta' kors u mbagħad tħassru ma tkunx tista' tirrestawrah int stess, iżda l-amministratur tas-sistema jista' jagħmel dan għalik jekk tagħtih/ha l-kodiċi tal-kors tiegħek. Li tagħmel backup ta' kors huwa wkoll mod tajjeb biex tikseb id-dokumenti kollha tiegħek trasferiti lejn il-kompjuter tiegħek stess. Ikollok bżonn għodda, bħal Winzip® biex TUNZIP l-arkivju. Innota li l-backup ta' kors ma jneħħihx awtomatikament.</p>"
 
 msgid "Add a Link help"
-msgstr ""
+msgstr "Għajnuna biex iżżid Link"
 
 msgid "<p>Chamilo is a modular tool. You can hide and show tools whenever you want, according to the requirements of your project or to a particular chronological part of it. But you can also add tools or pages to your home page that you have created yourself or that come from outwith your Chamilo portal. That way, you can customise your course home page to make it your own.</p><p>In so doing, you will doubtless want to add your own links to the page. Links can be of two types:<ul><li><b>External link</b>: you create a link on your home page to a website situated outside your course area. In this case, you will select 'Target= In a new window' because you don't want that website to replace your Chamilo environment.</li><li><b>Internal link</b>: you link to a page or a tool inside your Chamilo course. To do this, first go to the relevant page (or document, or tool), copy its URL from the address bar of your browser (CTRL+C), then you go to 'Add link' and  paste this URL in the URL field, giving it whatever name you want. In this case, you will select 'Target=Same window' because you want to keep the Chamilo banner on top and the link page in the same environment.</li></ul>Once created, links cannot be edited. To modify them, the only solution is to deactivate and delete them, then start over.</p>"
-msgstr ""
+msgstr "<p>Chamilo hija għodda modulari. Tista' taħbi u turi għodod kull meta trid, skont ir-rekwiżiti tal-proġett tiegħek jew ta' parti kronoloġika partikolari tiegħu. Imma tista' wkoll iżżid għodod jew paġni mal-paġna ewlenija tiegħek li ħloqt int stess jew li ġejjin minn barra l-portal Chamilo tiegħek. B'dak il-mod, tista' tippersonalizza l-paġna ewlenija tal-kors tiegħek biex tagħmilha tiegħek.</p><p>Billi tagħmel hekk, bla dubju trid iżżid il-links tiegħek stess mal-paġna. Il-links jistgħu jkunu ta' żewġ tipi:<ul><li><b>Link estern</b>: toħloq link fuq il-paġna ewlenija tiegħek lejn websajt sitwata barra ż-żona tal-kors tiegħek. F'dan il-każ, tagħżel 'Target= F'tieqa ġdida' għax ma tridx li dik il-websajt tissostitwixxi l-ambjent Chamilo tiegħek.</li><li><b>Link intern</b>: torbot ma' paġna jew għodda ġewwa l-kors Chamilo tiegħek. Biex tagħmel dan, l-ewwel mur fil-paġna rilevanti (jew dokument, jew għodda), ikkopja l-URL tagħha mill-bar tal-indirizz tal-browser tiegħek (CTRL+C), imbagħad mur għal 'Żid link' u pejstja din l-URL fil-qasam URL, billi tagħtiha kwalunkwe isem trid. F'dan il-każ, tagħżel 'Target=L-istess tieqa' għax trid iżżomm il-banner Chamilo fuq nett u l-paġna tal-link fl-istess ambjent.</li></ul>Ladarba maħluqa, il-links ma jistgħux jiġu editjati. Biex timmodifikahom, l-unika soluzzjoni hija li tiddiżattivahom u tħassarhom, imbagħad terġa' tibda.</p>"
 
 msgid "Clear content"
 msgstr "Ħassar il-kontenut"
@@ -14380,6 +14392,9 @@ msgstr "Is-server tiegħek irid jipprovdi l-libreriji li ġejjin biex jippermett
 
 msgid "PHP version"
 msgstr "Verżjoni PHP"
+
+msgid "PHP server API (how PHP is run by the web server)"
+msgstr "API tas-server PHP (kif PHP jitmexxa mis-server tal-web)"
 
 msgid "Support"
 msgstr "Appoġġ"
@@ -14472,7 +14487,7 @@ msgid "has not been found in that directory"
 msgstr "ma nstabx f’dik id-direttorja"
 
 msgid "The installer has no login of its own, so an upgrade must be authorised on the server. Create an empty file named %s in the project root, next to .env, then continue."
-msgstr ""
+msgstr "L-installer m'għandux login tiegħu stess, għalhekk aġġornament irid jiġi awtorizzat fuq is-server. Oħloq fajl vojt bl-isem %s fl-għerq tal-proġett, ħdejn .env, imbagħad kompli."
 
 msgid "Old version's root path"
 msgstr "Mogħdija ewlenija tal-verżjoni l-antika"
@@ -14508,10 +14523,10 @@ msgid "Compose"
 msgstr "Ikkomponi"
 
 msgid "Baby Orange"
-msgstr "Baby Orange"
+msgstr "Oranġjo ċkejken"
 
 msgid "Blue lagoon"
-msgstr "Blue lagoon"
+msgstr "Laguna blu"
 
 msgid "Cool blue"
 msgstr "Blu kiesaħ"
@@ -15372,10 +15387,10 @@ msgid "System status"
 msgstr "Status tas-sistema"
 
 msgid "Courses space"
-msgstr ""
+msgstr "Spazju tal-korsijiet"
 
 msgid "Database server configuration and metadata"
-msgstr ""
+msgstr "Konfigurazzjoni tas-server tad-database u metadata"
 
 msgid "Disk usage per course vs disk quota"
 msgstr "Użu tad-diska għal kull kors vs kwota tad-diska"
@@ -20596,6 +20611,9 @@ msgstr "Iċċekkja l-email tiegħek u segwi l-istruzzjonijiet."
 
 msgid "Link expired, please try again."
 msgstr "Link skadiet, jekk jogħġbok erġa' pprova."
+
+msgid "This link has expired. Please use the link in the most recent notification email."
+msgstr "Din il-link skadiet. Jekk jogħġbok uża l-link fl-aktar email ta’ notifika reċenti."
 
 msgid "Instructions for the password change procedure"
 msgstr "Istruzzjonijiet għall-proċedura tal-bidla tal-password"
@@ -30122,6 +30140,12 @@ msgstr "Ibgħat id-dettalji tal-aċċess lill-utent permezz tal-email"
 msgid "Course sent to"
 msgstr "Kors mibgħut lil"
 
+msgid "Resend invitation"
+msgstr "Ibgħat mill-ġdid l-istedina"
+
+msgid "Invitation resent to"
+msgstr "Stedina mibgħuta mill-ġdid lil"
+
 msgid "An error occurred while sending the course."
 msgstr "Seħħet żball waqt li kien qed jintbagħat il-kors."
 
@@ -32965,6 +32989,12 @@ msgstr "Billi taċċetta din l-istedina, inti se tkun marbut mal-utent li qed ji
 
 msgid "Showing %d of approximately %d result(s) for %s."
 msgstr "Jintwerew %d minn madwar %d riżultat(i) għal %s."
+
+msgid "%d/%d items match your search."
+msgstr "%d/%d oġġetti jaqblu mat-tfittxija tiegħek."
+
+msgid "Showing %d of %d result(s) for %s."
+msgstr "Qed jintwerew %d minn %d riżultat(i) għal %s."
 
 msgid "Showing %d accessible result(s) for %s."
 msgstr "Jintwerew %d riżultat(i) aċċessibbli għal %s."
@@ -38357,6 +38387,9 @@ msgstr "Agħżel tip ta' mistoqsija biex toħloq mistoqsija."
 msgid "Click to preview"
 msgstr "Ikklikkja biex tara l-anteprima"
 
+msgid "Thresholds need to be set for the question validation to work."
+msgstr "Jeħtieġ li jiġu stabbiliti l-limiti biex il-validazzjoni tal-mistoqsija taħdem."
+
 msgid "Hide preview"
 msgstr "Aħbi l-anteprima"
 
@@ -41552,8 +41585,29 @@ msgstr "Ċavetta tal-qasam extra tal-utent biex tintuża meta tfittex u ssemmi s
 msgid "JSON configuration for search prefilter fields."
 msgstr "Konfigurazzjoni JSON għall-oqsma tal-prefiltru tat-tiftix."
 
-msgid "This records the migrations your database already carries, and leaves the newer ones pending so the update can execute them. Your data is not modified."
-msgstr "Dan jirreġistra l-migrazzjonijiet li d-database tiegħek diġà ġġorr, u jħalli dawk aktar ġodda pendenti biex l-aġġornament ikun jista' jeżegwihom. Id-data tiegħek ma tiġix modifikata."
+msgid "Fill in the migration history"
+msgstr "Imla l-istorja tal-migrazzjoni"
+
+msgid "Fill in the history"
+msgstr "Imla l-istorja"
+
+msgid "Doctrine, which runs the updates of Chamilo, needs a record in the version table for every migration applied to the database. Chamilo 2.0 and 3.0.0 created the database without these records, so the next update would try to apply every migration again over your current database."
+msgstr "Doctrine, li jmexxi l-aġġornamenti ta’ Chamilo, jeħtieġ rekord fit-tabella tal-verżjoni għal kull migrazzjoni applikata għad-database. Chamilo 2.0 u 3.0.0 ħolqu d-database mingħajr dawn ir-rekords, għalhekk l-aġġornament li jmiss jipprova japplika mill-ġdid kull migrazzjoni fuq id-database attwali tiegħek."
+
+msgid "Your database structure already includes the changes of %s migrations."
+msgstr "L-istruttura tad-database tiegħek diġà tinkludi l-bidliet ta’ %s migrazzjonijiet."
+
+msgid "The changes of %s newer migrations are not applied yet."
+msgstr "Il-bidliet ta’ %s migrazzjonijiet aktar ġodda għadhom mhumiex applikati."
+
+msgid "This action adds the %s missing records to the version table. These migrations are not executed again, and your data is not modified."
+msgstr "Din l-azzjoni żżid ir-%s rekords nieqsa fit-tabella tal-verżjoni. Dawn il-migrazzjonijiet ma jiġux eżegwiti mill-ġdid, u d-data tiegħek ma tiġix mibdula."
+
+msgid "After this action, the update applies only the %s pending migrations."
+msgstr "Wara din l-azzjoni, l-aġġornament japplika biss l-%s migrazzjonijiet pendenti."
+
+msgid "After this action, your platform is up to date, and future updates work normally."
+msgstr "Wara din l-azzjoni, il-pjattaforma tiegħek tkun aġġornata, u aġġornamenti futuri jaħdmu normalment."
 
 msgid "%s migrations recorded. Your platform can now be updated normally."
 msgstr "%s migrazzjonijiet irreġistrati. Il-pjattaforma tiegħek issa tista' tiġi aġġornata normalment."
@@ -41561,11 +41615,23 @@ msgstr "%s migrazzjonijiet irreġistrati. Il-pjattaforma tiegħek issa tista' ti
 msgid "%s migrations recorded, and %s are still pending. Run the update to execute them."
 msgstr "%s migrazzjonijiet irreġistrati, u %s għadhom pendenti. Mexxi l-aġġornament biex teżegwihom."
 
-msgid "No migration history: click to fix (or updates might break)"
-msgstr "L-ebda storja ta' migrazzjoni: ikklikkja biex tissewwa (jew l-aġġornamenti jistgħu jinkisru)"
+msgid "Migration history is empty: fill in the missing records"
+msgstr "L-istorja tal-migrazzjoni hija vojta: imla r-rekords nieqsa"
+
+msgid "Migration history is inconsistent: %s. Review it before you run the update"
+msgstr "L-istorja tal-migrazzjoni hija inkonsistenti: %s. Irrevediha qabel ma tħaddem l-aġġornament"
+
+msgid "%s migrations older than the last executed one are not recorded"
+msgstr "%s migrazzjonijiet aktar qodma mill-aħħar waħda eżegwita mhumiex irreġistrati"
+
+msgid "%s records match no migration of this version"
+msgstr "%s rekords ma jaqblu ma’ l-ebda migrazzjoni ta’ din il-verżjoni"
 
 msgid "Migration history is recorded"
 msgstr "L-istorja tal-migrazzjoni hija rreġistrata"
+
+msgid "%s migrations pending: execute them from the command line"
+msgstr "%s migrazzjonijiet pendenti: eżegwihom mill-linja tal-kmand"
 
 msgid "%s is present in the project root: delete it to close the upgrade endpoints"
 msgstr "%s huwa preżenti fl-għerq tal-proġett: ħassru biex tagħlaq l-endpoints tal-aġġornament"
@@ -43182,6 +43248,1464 @@ msgstr "kors"
 msgid "You have been enrolled in %s"
 msgstr "Ġejt irreġistrat/a f’%s"
 
+msgid "Delete CMS pages"
+msgstr "Ħassar paġni CMS"
+
+msgid "The following page will be deleted:"
+msgstr "Il-paġna li ġejja se titħassar:"
+
+msgid "Pages in different languages are not automatically linked. Select only related pages."
+msgstr "Paġni f’lingwi differenti mhumiex marbuta awtomatikament. Agħżel biss paġni relatati."
+
+msgid "Select additional pages from other languages"
+msgstr "Agħżel paġni addizzjonali minn lingwi oħra"
+
+msgid "No other language pages were found in this category."
+msgstr "Ma nstabu l-ebda paġni f’lingwi oħra f’din il-kategorija."
+
+msgid "Other language pages could not be loaded. You can still delete only the current page."
+msgstr "Paġni f’lingwi oħra ma setgħux jitgħabbew. Xorta tista’ tħassar biss il-paġna attwali."
+
+msgid "Selected pages to delete:"
+msgstr "Paġni magħżula biex jitħassru:"
+
+msgid "Delete selected pages"
+msgstr "Ħassar il-paġni magħżula"
+
+msgid "The following pages will be deleted:"
+msgstr "Il-paġni li ġejjin se jitħassru:"
+
+msgid "A maximum of 100 pages can be deleted at once."
+msgstr "Jistgħu jitħassru massimu ta’ 100 paġna f’daqqa."
+
+msgid "Chart color palette"
+msgstr "Paletta tal-kuluri tal-graffs"
+
+msgid "Upload a .color file to customize chart colors in the current visual theme."
+msgstr "Ittella’ fajl .color biex tippersonalizza l-kuluri tal-graffs fit-tema viżwali attwali."
+
+msgid "One color per line: R,G,B,Alpha (RGB 0-255, Alpha 0-100; maximum 256 colors)."
+msgstr "Kulur wieħed għal kull linja: R,G,B,Alpha (RGB 0-255, Alpha 0-100; massimu 256 kulur)."
+
+msgid "Custom chart palette"
+msgstr "Paletta personalizzata tal-graffs"
+
+msgid "Default chart palette"
+msgstr "Paletta default tal-graffs"
+
+msgid "Upload chart palette"
+msgstr "Ittella’ paletta tal-graffs"
+
+msgid "Restore default palette"
+msgstr "Irrestawra l-paletta default"
+
+msgid "Remove chart palette"
+msgstr "Neħħi l-paletta tal-graffs"
+
+msgid "Restore the default chart palette for this theme?"
+msgstr "Tirrestawra l-paletta default tal-graffs għal din it-tema?"
+
+msgid "Chart palette uploaded"
+msgstr "Paletta tal-graffs ittella’"
+
+msgid "Default chart palette restored"
+msgstr "Paletta default tal-graffs irrestawrata"
+
+msgid "Select a .color file smaller than 16 KB."
+msgstr "Agħżel fajl .color iżgħar minn 16 KB."
+
+msgid "The active visual theme has no assets directory. Install its theme files or select another theme to upload a chart palette."
+msgstr "It-tema viżwali attiva m’għandhiex direttorju tal-assets. Installa l-fajls tat-tema tagħha jew agħżel tema oħra biex ittella’ paletta tal-graffs."
+
+msgid "Selecting a color theme only previews its colors. Click 'Select as current theme' to activate it."
+msgstr "L-għażla ta’ tema tal-kulur tipprevedi biss il-kuluri tagħha. Ikklikkja ‘Agħżel bħala t-tema attwali’ biex tattivaha."
+
+msgid "Chart palettes and logos belong to the active visual theme, not the previewed color theme."
+msgstr "Il-paletti tal-graffs u l-logos jappartjenu għat-tema viżwali attiva, mhux għat-tema tal-kulur ippreveduta."
+
+msgid "Color theme (preview)"
+msgstr "Tema tal-kulur (previżjoni)"
+
+msgid "The themes storage is not writable. Check its file permissions before saving."
+msgstr "Il-ħażna tat-temi mhijiex tista’ tinħadem. Iċċekkja l-permessi tal-fajls qabel ma ssalva."
+
+msgid "The recording will be saved with the correction."
+msgstr "Ir-reġistrazzjoni se tiġi ssejvjata bil-korrezzjoni."
+
+msgid "Create linked exercise"
+msgstr "Oħloq eżerċizzju marbut"
+
+msgid "Questions will be shared between both exercises. Editing a shared question affects both exercises. Continue?"
+msgstr "Il-mistoqsijiet se jinqasmu bejn iż-żewġ eżerċizzji. L-editjar ta’ mistoqsija kondiviża jaffettwa t-tnejn. Tkompli?"
+
+msgid "Linked exercise created"
+msgstr "Eżerċizzju marbut inħoloq"
+
+msgid "My Files: total storage quota per user (MB)"
+msgstr "Il-fajls tiegħi: kwota totali tal-ħażna għal kull utent (MB)"
+
+msgid "Maximum total size in MB of personal files owned by each user. 0 means unlimited. This does not affect course quotas or BuyCourses benefits."
+msgstr "Id-daqs massimu totali f’MB tal-fajls personali ta’ kull utent. 0 ifisser bla limitu. Dan ma jaffettwax il-kwoti tal-korsijiet jew il-benefiċċji ta’ BuyCourses."
+
+msgid "Dropbox: total storage quota per user (MB)"
+msgstr "Dropbox: kwota totali tal-ħażna għal kull utent (MB)"
+
+msgid "Maximum combined size of files uploaded by one user across courses. 0 means unlimited. Recipients do not incur a second charge."
+msgstr "Id-daqs massimu kkombinat tal-fajls imtella’ minn utent wieħed fil-korsijiet. 0 ifisser bla limitu. Ir-riċevituri ma jġarrbux ħlas doppju."
+
+msgid "Dropbox: total storage quota per course (MB)"
+msgstr "Dropbox: kwota totali tal-ħażna għal kull kors (MB)"
+
+msgid "Maximum combined size of Dropbox files for one course, including sessions. 0 means unlimited. Separate from the Documents course quota."
+msgstr "Id-daqs massimu kkombinat tal-fajls Dropbox għal kors wieħed, inklużi s-sessjonijiet. 0 ifisser bla limitu. Separat mill-kwota tad-Dokumenti tal-kors."
+
+msgid "Dropbox storage quotas are enabled. Please upload files from the new Dropbox interface."
+msgstr "Il-kwoti tal-ħażna Dropbox huma attivi. Jekk jogħġbok ittella’ l-fajls mill-interface l-ġdida tad-Dropbox."
+
+msgid "Your Dropbox storage quota has been reached. Delete some sent files or contact an administrator to increase the limit."
+msgstr "Il-kwota tal-ħażna Dropbox tiegħek intlaħqet. Ħassar xi fajls mibgħuta jew ikkuntattja amministratur biex iżid il-limitu."
+
+msgid "The Dropbox storage quota for this course has been reached. Delete some sent files or contact a teacher or administrator."
+msgstr "Il-kwota tal-ħażna Dropbox għal dan il-kors intlaħqet. Ħassar xi fajls mibgħuta jew ikkuntattja għalliem jew amministratur."
+
+msgid "This file exceeds the maximum size allowed for Dropbox. Choose a smaller file."
+msgstr "Dan il-fajl jaqbeż id-daqs massimu permess għad-Dropbox. Agħżel fajl iżgħar."
+
+msgid "Show maximum score per question during the test"
+msgstr "Uri l-punteġġ massimu għal kull mistoqsija waqt it-test"
+
+msgid "Expired certificates"
+msgstr "Ċertifikati skaduti"
+
+msgid "Disable account"
+msgstr "Iddiżattiva l-kont"
+
+msgid "Disable selected accounts"
+msgstr "Iddiżattiva l-kontijiet magħżula"
+
+msgid "Are you sure you want to disable the selected accounts?"
+msgstr "Int żgur li trid tiddiżattiva l-kontijiet magħżula?"
+
+msgid "Disabled users cannot sign in until an administrator reactivates their account."
+msgstr "L-utenti diżattivati ma jistgħux jidħlu sakemm amministratur jerġa’ jattiva l-kont tagħhom."
+
+msgid "SVG only (maximum 256 KB)"
+msgstr "SVG biss (massimu 256 KB)"
+
+msgid "The web updater must temporarily write to the whole Chamilo installation at %s to replace application code. Grant the web server write access only for the update, then restore restricted ownership and permissions. Do not use chmod 777."
+msgstr "L-aġġornatur web irid jikteb temporanjament għall-installazzjoni kollha ta’ Chamilo f’%s biex jissostitwixxi l-kodiċi tal-applikazzjoni. Agħti lill-web server aċċess għall-kitba biss għall-aġġornament, imbagħad irrestawra s-sjieda u l-permessi ristretti. Tużax chmod 777."
+
+msgid "Example Linux command (review before running): %s"
+msgstr "Eżempju ta’ kmand Linux (irrieża qabel ma tħaddmu): %s"
+
+msgid "Composer dependencies have changed or vendor/autoload.php is missing. The web updater deliberately preserves vendor/ and cannot finish this update without matching PHP dependencies. Deploy them separately as the deployment owner; do not run Composer as the web server user."
+msgstr "Id-dipendenzi ta’ Composer inbidlu jew vendor/autoload.php nieqes. L-aġġornatur web jippreserva deliberatament vendor/ u ma jistax itemm dan l-aġġornament mingħajr dipendenzi PHP li jaqblu. Iskjerahom separatament bħala s-sid tal-iskjerament; tħaddimx Composer bħala l-utent tal-web server."
+
+msgid "The staged update does not contain compiled frontend entrypoints. Use a release package with public/build assets; Yarn is not required on a correctly packaged production server."
+msgstr "L-aġġornament ippreparat ma fihx entrypoints tal-frontend ikkompilati. Uża pakkett ta’ rilaxx b’assi public/build; Yarn mhuwiex meħtieġ fuq server ta’ produzzjoni ppakkjat sew."
+
+msgid "The update package requires additional deployment steps before the installation can be considered complete. Review the warnings and install a complete release package."
+msgstr "Il-pakkett tal-aġġornament jeħtieġ passi addizzjonali ta’ skjerament qabel ma l-installazzjoni tista’ titqies kompluta. Irrevedi t-twissijiet u installa pakkett ta’ rilaxx komplet."
+
+msgid "The PHP CLI used by the web updater is missing the mbstring extension (mb_ord, mb_strlen or mb_detect_encoding). Install or enable mbstring for the CLI PHP version, check php --ini and php -m, then retry cache:clear."
+msgstr "Il-PHP CLI użat mill-aġġornatur web nieqes mill-estensjoni mbstring (mb_ord, mb_strlen jew mb_detect_encoding). Installa jew attiva mbstring għall-verżjoni PHP CLI, iċċekkja php --ini u php -m, imbagħad erġa’ pprova cache:clear."
+
+msgid "Temporary update permissions"
+msgstr "Permessi temporanji tal-aġġornament"
+
+msgid "The web server must temporarily write to the Chamilo code to apply this update. Review the actual installation path and account before running commands. Never use chmod 777."
+msgstr "Il-web server irid jikteb temporanjament għall-kodiċi ta’ Chamilo biex japplika dan l-aġġornament. Irrevedi l-mogħdija attwali tal-installazzjoni u l-kont qabel ma tħaddem il-kmandi. Qatt tuża chmod 777."
+
+msgid "Restore permissions after the update"
+msgstr "Irrestawra l-permessi wara l-aġġornament"
+
+msgid "These commands use the original root and var directory owners captured at the first apply-plan check. They are examples only: do not run recursive ownership changes on installations with mixed file ownership. Restore ACLs and file modes separately if necessary."
+msgstr "Dawn il-kmandi jużaw is-sidien oriġinali tad-direttorji root u var maqbuda fl-ewwel kontroll apply-plan. Huma eżempji biss: tħaddimx bidliet rekursivi fis-sjieda fuq installazzjonijiet b’sjieda mħallta tal-fajls. Irrestawra l-ACLs u l-modi tal-fajls separatament jekk meħtieġ."
+
+msgid "The original ownership snapshot could not be saved. Record ownership manually before changing permissions."
+msgstr "L-istampa oriġinali tas-sjieda ma setgħetx tiġi ssejvjata. Irreġistra s-sjieda manwalment qabel ma tbiddel il-permessi."
+
+msgid "Only use these example commands if the installation originally had uniform ownership. Restore any mixed ownership or ACLs from your own backup."
+msgstr "Uża biss dawn il-kmandi ta’ eżempju jekk l-installazzjoni oriġinarjament kellha sjieda uniformi. Irrestawra kwalunkwe sjieda mħallta jew ACLs mill-backup tiegħek stess."
+
+msgid "Database migrations can modify the database. Select them only after confirming backups and permissions."
+msgstr "Il-migrazzjonijiet tad-database jistgħu jimmodifikaw id-database. Agħżilhom biss wara li tikkonferma l-backups u l-permessi."
+
+msgid "These commands can modify the cache or the database. Confirm backups before continuing."
+msgstr "Dawn il-kmandi jistgħu jimmodifikaw il-cache jew id-database. Ikkonferma l-backups qabel ma tkompli."
+
+msgid "I understand that database migrations can modify the database."
+msgstr "Nifhem li l-migrazzjonijiet tad-database jistgħu jimmodifikaw id-database."
+
+msgid "Post-apply actions are blocked because the release package readiness checks failed. Resolve those errors and review post-apply checks again."
+msgstr "L-azzjonijiet post-apply huma mblukkati għax il-kontrolli ta’ tħejjija tal-pakkett ta’ rilaxx fallew. Issolvi dawk l-iżbalji u erġa’ rrevedi l-kontrolli post-apply."
+
+msgid "The import finished, but some content could not be restored: %s"
+msgstr "L-importazzjoni spiċċat, imma xi kontenut ma setax jiġi restawrat: %s"
+
+msgid "SCORM learning paths were not imported. To import them, enable SCORM import within course import in the learning path settings."
+msgstr "Il-mogħdijiet ta’ tagħlim SCORM ma ġewx importati. Biex timportahom, attiva l-importazzjoni SCORM fl-importazzjoni tal-kors fis-settings tal-mogħdija tat-tagħlim."
+
+msgid "Number of users by language"
+msgstr "Numru ta’ utenti skont il-lingwa"
+
+msgid "All languages"
+msgstr "Il-lingwi kollha"
+
+msgid "Select a ZIP file smaller than 10 MB."
+msgstr "Agħżel fajl ZIP iżgħar minn 10 MB."
+
+msgid "Color theme imported"
+msgstr "Tema tal-kulur importata"
+
+msgid "Theme renamed"
+msgstr "Tema mibdula isem"
+
+msgid "Delete color theme"
+msgstr "Ħassar it-tema tal-kulur"
+
+msgid "Delete this theme permanently? This is only possible when it is not in use."
+msgstr "Ħassar din it-tema b’mod permanenti? Dan huwa possibbli biss meta ma tkunx qed tintuża."
+
+msgid "Theme deleted"
+msgstr "Tema mħassra"
+
+msgid "Import color theme ZIP"
+msgstr "Importa ZIP tat-tema tal-kulur"
+
+msgid "New theme name"
+msgstr "Isem ġdid tat-tema"
+
+msgid "Import theme ZIP"
+msgstr "Importa ZIP tat-tema"
+
+msgid "Export theme ZIP"
+msgstr "Esporta t-tema ZIP"
+
+msgid "Rename theme"
+msgstr "Ibdel l-isem tat-tema"
+
+msgid "Delete theme"
+msgstr "Ħassar it-tema"
+
+msgid "Certificates whose validity period has ended."
+msgstr "Ċertifikati li l-perjodu ta’ validità tagħhom spiċċa."
+
+msgid "External ID"
+msgstr "ID esterna"
+
+msgid "Generate TXT"
+msgstr "Iġġenera TXT"
+
+msgid "Generate XLSX"
+msgstr "Iġġenera XLSX"
+
+msgid "Allow inviting non-friends to social groups"
+msgstr "Ippermetti stediniet lil min mhuwiex ħabib għal gruppi soċjali"
+
+msgid "By default (off), the admin or moderator of a social group can only invite their own friends to it. Enable this to let them invite any user of the platform."
+msgstr "B’mod awtomatiku (mitfi), l-amministratur jew il-moderatur ta’ grupp soċjali jista’ jistieden biss il-ħbieb tiegħu stess. Ixgħel din l-għażla biex ikunu jistgħu jistiednu kwalunkwe utent tal-pjattaforma."
+
+msgid "Some of the selected users cannot be invited and were skipped"
+msgstr "Xi wħud mill-utenti magħżula ma jistgħux jiġu mistiedna u ġew injorati"
+
+msgid "Your first message in this thread must contain at least %d words (currently %d)."
+msgstr "L-ewwel messaġġ tiegħek f’din it-thread irid ikun fih mill-inqas %d kelma (bħalissa %d)."
+
+msgid "Your next messages in this thread must contain at least %d words (currently %d)."
+msgstr "Il-messaġġi li jmiss f’din it-thread iridu jkun fihom mill-inqas %d kelma (bħalissa %d)."
+
+msgid "Share of the thread's posts"
+msgstr "Sehem tal-posts tat-thread"
+
+msgid "AI course analyzer is disabled for this course."
+msgstr "L-analizzatur tal-kors bl-IA huwa diżattivat għal dan il-kors."
+
+msgid "AI-assisted skills mapping"
+msgstr "Immappjar tal-ħiliet assistit bl-IA"
+
+msgid "Add selected skills to referential and Gradebook"
+msgstr "Żid il-ħiliet magħżula mar-referenzjali u l-Gradebook"
+
+msgid "Analyzing course, please wait…"
+msgstr "Qed janalizza l-kors, jekk jogħġbok stenna…"
+
+msgid "Back to AI course analyzer"
+msgstr "Lura għall-analizzatur tal-kors bl-IA"
+
+msgid "Course content and existing skills may be sent to an external AI provider. Only continue if sharing is authorized."
+msgstr "Il-kontenut tal-kors u l-ħiliet eżistenti jistgħu jintbagħtu lil fornitur estern tal-IA. Kompli biss jekk il-qsim huwa awtorizzat."
+
+msgid "Criteria"
+msgstr "Kriterji"
+
+msgid "Existing skill"
+msgstr "Ħila eżistenti"
+
+msgid "Match course content with existing skills or propose new skills for administrator approval."
+msgstr "Aqbel il-kontenut tal-kors ma’ ħiliet eżistenti jew ipproponi ħiliet ġodda għall-approvazzjoni tal-amministratur."
+
+msgid "New skill"
+msgstr "Ħila ġdida"
+
+msgid "Only a platform administrator can create new skills."
+msgstr "L-amministratur tal-pjattaforma biss jista’ joħloq ħiliet ġodda."
+
+msgid "Parent skill"
+msgstr "Ħila ġenitur"
+
+msgid "Review all suggestions before adding skills. AI suggestions never change the referential automatically."
+msgstr "Irrevedi s-suġġerimenti kollha qabel ma żżid ħiliet. Is-suġġerimenti tal-IA qatt ma jibdlu r-referenzjali awtomatikament."
+
+msgid "Review suggested skills"
+msgstr "Irrevedi l-ħiliet suġġeriti"
+
+msgid "Suggest skills for this course"
+msgstr "Issuġġerixxi ħiliet għal dan il-kors"
+
+msgid "The selected session is used for analysis. Approved skills are attached to the main course Gradebook."
+msgstr "Is-sessjoni magħżula tintuża għall-analiżi. Il-ħiliet approvati jiġu mehmuża mal-Gradebook prinċipali tal-kors."
+
+msgid "You can review suggestions, but you do not have permission to assign skills to Gradebook."
+msgstr "Tista’ tirrevedi s-suġġerimenti, imma m’għandekx permess li tassenja ħiliet lill-Gradebook."
+
+msgid "Invalid JSON syntax"
+msgstr "Sintassi JSON invalida"
+
+msgid "Conversations"
+msgstr "Konversazzjonijiet"
+
+msgid "Published and archived trees are read-only. To make changes, duplicate the tree, edit the new draft, and publish it. Publishing a new tree automatically archives the previously published tree for the same portal."
+msgstr "Is-siġar ippubblikati u arkivjati huma read-only. Biex tagħmel bidliet, idduplika s-siġra, editja l-abbozz il-ġdid, u ppubblikah. Il-pubblikazzjoni ta’ siġra ġdida awtomatikament tarkivja s-siġra ppubblikata qabel għall-istess portal."
+
+msgid "Use View conversations on any tree to review its conversation logs, even when the count is zero."
+msgstr "Uża Ara l-konversazzjonijiet fuq kwalunkwe siġra biex tirrevedi l-logs tal-konversazzjoni tagħha, anke meta l-għadd ikun żero."
+
+msgid "Download an example file, edit its questions and options, then import it. The examples work without an existing ticket project; add ticket escalation after importing if needed."
+msgstr "Niżżel fajl eżempju, editja l-mistoqsijiet u l-għażliet tiegħu, imbagħad importah. L-eżempji jaħdmu mingħajr proġett ta’ tickets eżistenti; żid l-escalation tat-tickets wara l-importazzjoni jekk meħtieġ."
+
+msgid "Download JSON example"
+msgstr "Niżżel eżempju JSON"
+
+msgid "Download CSV example"
+msgstr "Niżżel eżempju CSV"
+
+msgid "Page backgrounds"
+msgstr "Sfondi tal-paġni"
+
+msgid "Images shown at the bottom of some pages, repeated horizontally. Upload a PNG, JPEG or WebP image (2 MB maximum) to replace one, or hide it."
+msgstr "Stampi murija fil-qiegħ ta’ xi paġni, ripetuti orizzontalment. Tella’ stampa PNG, JPEG jew WebP (massimu 2 MB) biex tissostitwixxi waħda, jew aħbiha."
+
+msgid "Uploaded image"
+msgstr "Stampa mtella’"
+
+msgid "Image of the theme"
+msgstr "Stampa tat-tema"
+
+msgid "Restore the image of the theme"
+msgstr "Irrestawra l-istampa tat-tema"
+
+msgid "Select a PNG, JPEG or WebP image smaller than 2 MB."
+msgstr "Agħżel stampa PNG, JPEG jew WebP iżgħar minn 2 MB."
+
+msgid "Delete the uploaded image and restore the image of the theme?"
+msgstr "Ħassar l-istampa mtella’ u rrestawra l-istampa tat-tema?"
+
+msgid "Theme image restored"
+msgstr "L-istampa tat-tema ġiet irrestawrata"
+
+msgid "Login page (visitors who are not signed in)"
+msgstr "Paġna tal-login (viżitaturi li mhumiex iffirmati)"
+
+msgid "Interface of signed-in users"
+msgstr "Interface tal-utenti ffirmati"
+
+msgid "Too many results. Please refine your search."
+msgstr "Wisq riżultati. Jekk jogħġbok irfina t-tiftix tiegħek."
+
+msgid "Password fortress: visual preview"
+msgstr "Fortizza tal-password: preview viżwali"
+
+msgid "Try an example password to explore the visual indicator. Do not enter a real password here."
+msgstr "Ipprova password eżempju biex tesplora l-indikatur viżwali. Tużax password reali hawn."
+
+msgid "Example password"
+msgstr "Eżempju ta' password"
+
+msgid "Show or hide example password"
+msgstr "Uri jew aħbi l-eżempju tal-password"
+
+msgid "Illustration only. Passwords are not submitted or stored, and the existing security rules still apply."
+msgstr "Illustrazzjoni biss. Il-passwords ma jiġux sottomessi jew maħżuna, u r-regoli tas-sigurtà eżistenti jibqgħu japplikaw."
+
+msgid "Illustration only. The configured password policy is enforced by the existing form validation."
+msgstr "Illustrazzjoni biss. Il-politika tal-password ikkonfigurata tiġi infurzata mill-validazzjoni eżistenti tal-formola."
+
+msgid "Unprotected"
+msgstr "Mhux protett"
+
+msgid "Fence"
+msgstr "Ċint"
+
+msgid "Palisade"
+msgstr "Palizzata"
+
+msgid "Stone walls"
+msgstr "Ħitan tal-ġebel"
+
+msgid "Castle"
+msgstr "Kastell"
+
+msgid "Fortified castle"
+msgstr "Kastell iffortifikat"
+
+msgid "Visual guide only"
+msgstr "Gwida viżwali biss"
+
+msgid "Treasure stolen"
+msgstr "Teżor misruq"
+
+msgid "Attack blocked"
+msgstr "Attakk imblukkat"
+
+msgid "Automation"
+msgstr "Awtomazzjoni"
+
+msgid "Configure actions to run when the course opens or closes."
+msgstr "Ikkonfigura azzjonijiet biex jitħaddmu meta l-kors jinfetaħ jew jingħalaq."
+
+msgid "Course opens now"
+msgstr "Il-kors jinfetaħ issa"
+
+msgid "Course ends now"
+msgstr "Il-kors jispiċċa issa"
+
+msgid "Add action"
+msgstr "Żid azzjoni"
+
+msgid "Configured actions"
+msgstr "Azzjonijiet ikkonfigurati"
+
+msgid "No actions configured"
+msgstr "L-ebda azzjoni mhija kkonfigurata"
+
+msgid "Make content visible"
+msgstr "Agħmel il-kontenut viżibbli"
+
+msgid "Make content invisible"
+msgstr "Agħmel il-kontenut inviżibbli"
+
+msgid "Send survey invitation"
+msgstr "Ibgħat stedina għall-istħarriġ"
+
+msgid "Send certificates to students"
+msgstr "Ibgħat iċ-ċertifikati lill-istudenti"
+
+msgid "Change course visibility"
+msgstr "Ibdel il-viżibbiltà tal-kors"
+
+msgid "Execute the configured course actions now? Completed actions will not run again."
+msgstr "Twettaq l-azzjonijiet tal-kors ikkonfigurati issa? L-azzjonijiet kompluti ma jerġgħux jitħaddmu."
+
+msgid "Unable to load automation"
+msgstr "Ma setgħetx titgħabba l-awtomazzjoni"
+
+msgid "Automation action failed"
+msgstr "L-azzjoni tal-awtomazzjoni falliet"
+
+msgid "pending"
+msgstr "pendenti"
+
+msgid "running"
+msgstr "qed taħdem"
+
+msgid "success"
+msgstr "suċċess"
+
+msgid "This action is already configured."
+msgstr "Din l-azzjoni diġà hija kkonfigurata."
+
+msgid "Personality survey"
+msgstr "Stħarriġ tal-personalità"
+
+msgid "Personality surveys use preference categories and do not generate grades."
+msgstr "L-istħarriġiet tal-personalità jużaw kategoriji ta' preferenza u ma jiġġenerawx marki."
+
+msgid "Personality categories"
+msgstr "Kategoriji tal-personalità"
+
+msgid "Define preference categories before adding personality questions. Each answer option must belong to a category."
+msgstr "Iddefinixxi kategoriji ta' preferenza qabel ma żżid mistoqsijiet tal-personalità. Kull għażla ta' tweġiba trid tappartjeni għal kategorija."
+
+msgid "Personality category"
+msgstr "Kategorija tal-personalità"
+
+msgid "Select a personality category for every answer option. The survey will display a preference profile, not a grade."
+msgstr "Agħżel kategorija tal-personalità għal kull għażla ta' tweġiba. L-istħarriġ se juri profil ta' preferenza, mhux marka."
+
+msgid "Every personality option must have a valid category."
+msgstr "Kull għażla tal-personalità trid ikollha kategorija valida."
+
+msgid "Could not add category"
+msgstr "Ma setgħetx tiżdied il-kategorija"
+
+msgid "Category choice"
+msgstr "Għażla tal-kategorija"
+
+msgid "Most / least agreement"
+msgstr "L-aktar / l-inqas qbil"
+
+msgid "Agreement scale"
+msgstr "Skala ta' qbil"
+
+msgid "Preference ranking"
+msgstr "Klassifikazzjoni tal-preferenza"
+
+msgid "Survey type"
+msgstr "Tip ta' stħarriġ"
+
+msgid "Preference scores are descriptive, not grades or a clinical assessment."
+msgstr "Il-punteġġi tal-preferenza huma deskrittivi, mhux marki jew valutazzjoni klinika."
+
+msgid "Preference score"
+msgstr "Punteġġ tal-preferenza"
+
+msgid "Your personality profile"
+msgstr "Il-profil tal-personalità tiegħek"
+
+msgid "Personality profile — all learners"
+msgstr "Profil tal-personalità — l-istudenti kollha"
+
+msgid "Most like me"
+msgstr "L-aktar bħali"
+
+msgid "Least like me"
+msgstr "L-inqas bħali"
+
+msgid "Use the arrows to rank these options from most to least preferred."
+msgstr "Uża l-vleġeġ biex tikklassifika dawn l-għażliet mill-aktar għall-inqas preferuti."
+
+msgid "Select rating"
+msgstr "Agħżel il-klassifikazzjoni"
+
+msgid "Download configuration for debugging"
+msgstr "Niżżel il-konfigurazzjoni għad-debugging"
+
+msgid "The download excludes confidential values. Review the file before sharing it."
+msgstr "It-tniżżil jeskludi valuri kunfidenzjali. Irrevedi l-fajl qabel ma taqsmu."
+
+msgid "The selected file is empty."
+msgstr "Il-fajl magħżul huwa vojt."
+
+msgid "ZIP uploads are unavailable on this server."
+msgstr "It-tlugħ ta' fajls ZIP mhuwiex disponibbli fuq dan is-server."
+
+msgid "The selected ZIP file is invalid."
+msgstr "Il-fajl ZIP magħżul mhuwiex validu."
+
+msgid "The selected ZIP file contains no non-empty files."
+msgstr "Il-fajl ZIP magħżul ma fih l-ebda fajl mhux vojt."
+
+msgid "Teachers can use JavaScript in WYSIWYG editors"
+msgstr "L-għalliema jistgħu jużaw JavaScript fl-edituri WYSIWYG"
+
+msgid "When disabled, apply the teacher HTMLPurifier profile to content that was explicitly marked as trusted teacher HTML. Scripts and unsafe HTML attributes are removed from those paths. This is a global setting for all access URLs."
+msgstr "Meta jkun diżattivat, applika l-profil HTMLPurifier tal-għalliem għall-kontenut li kien immarkat espliċitament bħala HTML fdat tal-għalliem. L-iskripts u l-attributi HTML mhux sikuri jitneħħew minn dawk il-mogħdijiet. Din hija setting globali għall-URLs kollha ta' aċċess."
+
+msgid "Already attempted"
+msgstr "Diġà ppruvat"
+
+msgid "Show learners the time spent in the course"
+msgstr "Uri lill-istudenti l-ħin mgħoddi fil-kors"
+
+msgid "Time spent clock can be changed by course"
+msgstr "L-arloġġ tal-ħin mgħoddi jista' jinbidel skont il-kors"
+
+msgid "Display, on every page of a course including the learning paths, a clock showing learners the total time they have spent in the course, as counted by the course tracking. It keeps running while the learner is active and stops after the maximum inactivity time considered by the tracking."
+msgstr "Uri, fuq kull paġna ta' kors inklużi l-mogħdijiet tat-tagħlim, arloġġ li juri lill-istudenti l-ħin totali li qattgħu fil-kors, kif ikkalkulat mit-traċċar tal-kors. Jibqa' jaħdem waqt li l-istudent ikun attiv u jieqaf wara l-ħin massimu ta' inattività kkunsidrat mit-traċċar."
+
+msgid "When enabled, teachers can choose in the course settings whether their course shows learners the time spent in the course, instead of following the platform setting."
+msgstr "Meta jkun attivat, l-għalliema jistgħu jagħżlu fis-settings tal-kors jekk il-kors tagħhom juri lill-istudenti l-ħin mgħoddi fil-kors, minflok isegwu s-setting tal-pjattaforma."
+
+msgid "Access conditions before a test"
+msgstr "Kundizzjonijiet ta' aċċess qabel test"
+
+msgid "Lets teachers keep a test, such as a final exam, closed until the learner has spent a minimum time in the course and has filled in a required profile field."
+msgstr "Jippermetti lill-għalliema jżommu test, bħal eżami finali, magħluq sakemm l-istudent ikun qatta' ħin minimu fil-kors u jkun imla kamp ta' profil meħtieġ."
+
+msgid "You do not meet the conditions to start this test yet."
+msgstr "Għad m'għandekx il-kundizzjonijiet biex tibda dan it-test."
+
+msgid "Access conditions"
+msgstr "Kundizzjonijiet ta' aċċess"
+
+msgid "The learner can only start the test once these conditions are met. Teachers are not concerned."
+msgstr "L-istudent jista' jibda t-test biss ladarba dawn il-kundizzjonijiet ikunu ssodisfati. L-għalliema mhumiex ikkonċernati."
+
+msgid "Time spent in the course, as the course reports count it. 0 sets no minimum."
+msgstr "Ħin mgħoddi fil-kors, kif jgħodduh ir-rapporti tal-kors. 0 ma jissettjax minimu."
+
+msgid "Minimum time in the course before starting the test (in minutes)"
+msgstr "Ħin minimu fil-kors qabel tibda t-test (f'minuti)"
+
+msgid "Profile field required before starting the test"
+msgstr "Kamp tal-profil meħtieġ qabel tibda t-test"
+
+msgid "The learner can choose not to fill in this field"
+msgstr "L-istudent jista' jagħżel li ma jimlax dan il-kamp"
+
+msgid "Question asked to the learner, answered with Yes or No. No starts the test without the field."
+msgstr "Mistoqsija magħmula lill-istudent, imwieġba b'Iva jew Le. Le jibda t-test mingħajr il-kamp."
+
+msgid "Question asked before filling in the field"
+msgstr "Mistoqsija magħmula qabel timla l-kamp"
+
+msgid "You must spend {0} more in this course before starting this test."
+msgstr "Trid tqatta' {0} oħra f'dan il-kors qabel tibda dan it-test."
+
+msgid "Time spent in the course: {0} of {1}"
+msgstr "Ħin mgħoddi fil-kors: {0} minn {1}"
+
+msgid "Your {0} is required to start this test."
+msgstr "Il-{0} tiegħek huwa meħtieġ biex tibda dan it-test."
+
+msgid "Digits only"
+msgstr "Ċifri biss"
+
+msgid "Please enter at least 3 digits."
+msgstr "Jekk jogħġbok daħħal mill-inqas 3 ċifri."
+
+msgid "The value could not be saved."
+msgstr "Il-valur ma setax jiġi ssejvjat."
+
+msgid "{0} h {1} min"
+msgstr "{0} s {1} min"
+
+msgid "Access conditions in JSON"
+msgstr "Kundizzjonijiet ta' aċċess f'JSON"
+
+msgid "The saved JSON is invalid. Edit it, or save the fields above to replace it."
+msgstr "Il-JSON isejvjat mhuwiex validu. Editjah, jew issejvja l-kampijiet ta' hawn fuq biex tissostitwih."
+
+msgid "Edit the JSON"
+msgstr "Editja l-JSON"
+
+msgid "The JSON of the access conditions must be a JSON object."
+msgstr "Il-JSON tal-kundizzjonijiet ta' aċċess irid ikun oġġett JSON."
+
+msgid "Enable the CAS sign-in button when the server and portal URL are correctly configured."
+msgstr "Attiva l-buttuna tal-login CAS meta s-server u l-URL tal-portal ikunu kkonfigurati b'mod korrett."
+
+msgid "Use false to disable automatic creation, platform to use CAS attributes, or extldap to use the configured LDAP directory."
+msgstr "Uża false biex tiddiżattiva l-ħolqien awtomatiku, platform biex tuża l-attributi CAS, jew extldap biex tuża d-direttorju LDAP ikkonfigurat."
+
+msgid "Select CAS1, CAS2 (default), or CAS3. TLS is always required. The legacy SAML 1.1 protocol is not supported."
+msgstr "Agħżel CAS1, CAS2 (default), jew CAS3. TLS huwa dejjem meħtieġ. Il-protokoll legacy SAML 1.1 mhuwiex appoġġjat."
+
+msgid "Update the first name, last name and email from the configured LDAP directory over verified LDAPS. Roles and passwords are never synchronized by CAS."
+msgstr "Aġġorna l-isem, il-kunjom u l-email mid-direttorju LDAP ikkonfigurat permezz ta' LDAPS verifikat. Ir-rwoli u l-passwords qatt ma jiġu sinkronizzati mill-CAS."
+
+msgid "User authentication method not allowed"
+msgstr "Metodu ta' awtentikazzjoni tal-utent mhux permess"
+
+msgid "Two-factor authentication is required for this account."
+msgstr "L-awtentikazzjoni b'żewġ fatturi hija meħtieġa għal dan il-kont."
+
+msgid "Migration completed with warnings"
+msgstr "Il-migrazzjoni tlestiet b'twissijiet"
+
+msgid "Recoverable data issues recorded:"
+msgstr "Problemi ta' data irkuperrabbli rreġistrati:"
+
+msgid "Review affected content before use. The full report is available on the server at:"
+msgstr "Irrevedi l-kontenut affettwat qabel l-użu. Ir-rapport sħiħ huwa disponibbli fuq is-server fi:"
+
+msgid "Unable to summarize migration data issues. Ask the server administrator to check var/log/migration-data-issues."
+msgstr "Ma setax jiġi ssummarizzat il-problemi tad-data tal-migrazzjoni. Staqsi lill-amministratur tas-server biex jiċċekkja var/log/migration-data-issues."
+
+msgid "Download the migration report (global administrator login required)"
+msgstr "Niżżel ir-rapport tal-migrazzjoni (login ta' amministratur globali meħtieġ)"
+
+msgid "Assign scores"
+msgstr "Assenja l-punteġġi"
+
+msgid "Assign these scores to the selected questions?"
+msgstr "Tassenja dawn il-punteġġi għall-mistoqsijiet magħżula?"
+
+msgid "Below-full-score attempts"
+msgstr "Tentattivi taħt il-punteġġ sħiħ"
+
+msgid "Edit classification"
+msgstr "Editja l-klassifikazzjoni"
+
+msgid "Full-score attempts"
+msgstr "Tentattivi bil-punteġġ sħiħ"
+
+msgid "Occurrences"
+msgstr "Okkorrenzi"
+
+msgid "Only unused single-answer questions owned by this context can receive bulk scores."
+msgstr "Mistoqsijiet b'risposta waħda mhux użati u proprjetà ta' dan il-kuntest biss jistgħu jirċievu punteġġi bil-massa."
+
+msgid "Question classification updated"
+msgstr "Klassifikazzjoni tal-mistoqsija aġġornata"
+
+msgid "Question scores updated"
+msgstr "Punteġġi tal-mistoqsijiet aġġornati"
+
+msgid "Questions in test"
+msgstr "Mistoqsijiet fit-test"
+
+msgid "Statistics count completed, graded attempts in this course and session, using the current maximum question score. Partial scores count as below full score."
+msgstr "L-istatistika tgħodd tentattivi kompluti u kklassifikati f'dan il-kors u s-sessjoni, bl-użu tal-punteġġ massimu attwali tal-mistoqsija. Punteġġi parzjali jgħoddu bħala taħt il-punteġġ sħiħ."
+
+msgid "Antivirus scan report"
+msgstr "Rapport tal-iskannjar antivirus"
+
+msgid "Enable antivirus upload scanning"
+msgstr "Ippermetti skannjar antivirus tat-tlugħ"
+
+msgid "Require a successful ClamAV scan for protected upload paths. Configure the daemon before enabling this setting. This setting is global for all access URLs."
+msgstr "Jeħtieġ skannjar ClamAV b'suċċess għal mogħdijiet ta' tlugħ protetti. Ikkonfigura d-daemon qabel ma tippermetti din is-setting. Din is-setting hija globali għall-URLs ta' aċċess kollha."
+
+msgid "Infected"
+msgstr "Infettat"
+
+msgid "Scan error"
+msgstr "Żball fl-iskannjar"
+
+msgid "Threat"
+msgstr "Theddida"
+
+msgid "Size (bytes)"
+msgstr "Daqs (bytes)"
+
+msgid "Export includes up to 10000 matching scans. Dates are in UTC."
+msgstr "L-esportazzjoni tinkludi sa 10000 skannjar li jaqblu. Id-dati huma f'UTC."
+
+msgid "File upload rejected by antivirus."
+msgstr "It-tlugħ tal-fajl ġie miċħud mill-antivirus."
+
+msgid "File upload rejected: antivirus scan could not be completed."
+msgstr "It-tlugħ tal-fajl ġie miċħud: l-iskannjar antivirus ma setax jitlesta."
+
+msgid "File upload rejected: antivirus audit is unavailable."
+msgstr "It-tlugħ tal-fajl ġie miċħud: l-awditjar antivirus mhux disponibbli."
+
+msgid "Session ID"
+msgstr "ID tas-sessjoni"
+
+msgid "Each row represents a scan, not necessarily a separate upload."
+msgstr "Kull ringiela tirrappreżenta skannjar, mhux neċessarjament tlugħ separat."
+
+msgid "Total scans"
+msgstr "Skannjar totali"
+
+msgid "No threat detected"
+msgstr "L-ebda theddida ma nstabet"
+
+msgid "HTTP upload"
+msgstr "Tlugħ HTTP"
+
+msgid "Resource storage"
+msgstr "Ħażna tar-riżorsi"
+
+msgid "Asset storage"
+msgstr "Ħażna tal-assi"
+
+msgid "ZIP entry"
+msgstr "Daħla ZIP"
+
+msgid "SCORM package"
+msgstr "Pakkett SCORM"
+
+msgid "SCORM entry"
+msgstr "Daħla SCORM"
+
+msgid "((user_first_name)),<br /><br />You have obtained the certificate of the course ((course_title)).<br />You can view it here: ((certificate_link))"
+msgstr "((user_first_name)),<br /><br />Kisibt iċ-ċertifikat tal-kors ((course_title)).<br />Tista' tarah hawn: ((certificate_link))"
+
+msgid "Learners who reached the minimum certification score ({0}%) are highlighted in green."
+msgstr "L-istudenti li laħqu l-punteġġ minimu ta' ċertifikazzjoni ({0}%) huma enfasizzati bl-aħdar."
+
+msgid "List by documents"
+msgstr "Lista skont id-dokumenti"
+
+msgid "List by users"
+msgstr "Lista skont l-utenti"
+
+msgid "%s Completed"
+msgstr "%s Imwettaq"
+
+msgid "Received invitations"
+msgstr "Stedini riċevuti"
+
+msgid "Quick test: %s"
+msgstr "Test mgħaġġel: %s"
+
+msgid "Quick test: Document"
+msgstr "Test mgħaġġel: Dokument"
+
+msgid "Invitation history"
+msgstr "Storja tal-istedini"
+
+msgid "No invitation history found"
+msgstr "Ma nstabet l-ebda storja tal-istedini"
+
+msgid "Invitation history records messages accepted by Chamilo, not confirmed email delivery."
+msgstr "L-istorja tal-istedini tirreġistra messaġġi aċċettati minn Chamilo, mhux il-kunsinna kkonfermata tal-email."
+
+msgid "Additional email addresses"
+msgstr "Indirizzi tal-email addizzjonali"
+
+msgid "Enter up to 50 external email addresses separated by commas, semicolons or line breaks. Existing invitations are not resent unless requested."
+msgstr "Daħħal sa 50 indirizz tal-email estern separati b'virgoli, punti u virgoli jew interruzzjonijiet tal-linja. Stedini eżistenti ma jintbagħtux mill-ġdid sakemm ma jintalabx."
+
+msgid "Automatically invite newly enrolled learners"
+msgstr "Stieden awtomatikament studenti rreġistrati ġodda"
+
+msgid "New enrollments are processed by the scheduled survey invitation command while the survey is open."
+msgstr "Reġistrazzjonijiet ġodda jiġu pproċessati mill-kmand skedat tal-istedina għall-istħarriġ waqt li l-istħarriġ ikun miftuħ."
+
+msgid "Some external invitations could not be sent. Check the mail configuration and retry the failed recipients."
+msgstr "Xi stedini esterni ma setgħux jintbagħtu. Iċċekkja l-konfigurazzjoni tal-posta u erġa' pprova r-riċevituri falluti."
+
+msgid "Subscription column in the learner sessions report"
+msgstr "Kolonna tas-sottoskrizzjoni fir-rapport tas-sessjonijiet tal-istudent"
+
+msgid "In the reporting page of a learner, add a column to the list of session courses to subscribe the learner to a course of the session or unsubscribe them from it, one course at a time or several at once."
+msgstr "Fil-paġna tar-rapportar ta' student, żid kolonna mal-lista tal-korsijiet tas-sessjoni biex tissottoskrivi l-istudent għal kors tas-sessjoni jew tneħħih minnha, kors wieħed kull darba jew diversi f'daqqa."
+
+msgid "Sessions progress summary in the learner report"
+msgstr "Sommarju tal-progress tas-sessjonijiet fir-rapport tal-istudent"
+
+msgid "In the reporting page of a learner, show the average progress in each session, the time spent during the last week with an exportable detail, and a summary of the time spent per week over the last 52 weeks."
+msgstr "Fil-paġna tar-rapporti ta’ student, uri l-progress medju f’kull sessjoni, il-ħin mgħoddi matul l-aħħar ġimgħa b’dettall li jista’ jiġi esportat, u sommarju tal-ħin mgħoddi kull ġimgħa matul l-aħħar 52 ġimgħa."
+
+msgid "Show the theoretical time of courses"
+msgstr "Uri l-ħin teoretiku tal-korsijiet"
+
+msgid "Show the expected time to spend in each course next to the time actually spent, in the reporting page of a learner and in the session summary page. The expected time is read from the course extra field with the identifier 'theoretical_time', which has to be created first."
+msgstr "Uri l-ħin mistenni li għandu jintefaq f’kull kors ħdejn il-ħin li tassew intefaq, fil-paġna tar-rapporti ta’ student u fil-paġna tas-sommarju tas-sessjoni. Il-ħin mistenni jinqara mill-kamp żejjed tal-kors bl-identifikatur 'theoretical_time', li jrid jinħoloq l-ewwel."
+
+msgid "The original calculated variables are unavailable. Existing variations are preserved if the calculation is unchanged."
+msgstr "Il-varjabbli oriġinali kkalkulati mhumiex disponibbli. Il-varjazzjonijiet eżistenti jinżammu jekk il-kalkolu ma jinbidilx."
+
+msgid "Theoretical time"
+msgstr "Ħin teoretiku"
+
+msgid "Synthesis"
+msgstr "Sinteżi"
+
+msgid "Average progress in sessions"
+msgstr "Progress medju fis-sessjonijiet"
+
+msgid "Time spent in courses last week"
+msgstr "Ħin mgħoddi fil-korsijiet l-aħħar ġimgħa"
+
+msgid "Session progress"
+msgstr "Progress tas-sessjoni"
+
+msgid "Weekly time spent summary"
+msgstr "Sommarju tal-ħin mgħoddi kull ġimgħa"
+
+msgid "Time report"
+msgstr "Rapport tal-ħin"
+
+msgid "Starting access date"
+msgstr "Data tal-bidu tal-aċċess"
+
+msgid "Ending access date"
+msgstr "Data tat-tmiem tal-aċċess"
+
+msgid "Email preview"
+msgstr "Previżjoni tal-email"
+
+msgid "This preview uses your own recipient details. Remote images and links are disabled."
+msgstr "Din il-previżjoni tuża d-dettalji tar-riċevitur tiegħek stess. L-istampi u l-links remoti huma diżattivati."
+
+msgid "The email preview is unavailable."
+msgstr "Il-previżjoni tal-email mhix disponibbli."
+
+msgid "Complete all learning paths before notifying the teacher."
+msgstr "Tlesti l-mogħdijiet tat-tagħlim kollha qabel tinforma lill-għalliem."
+
+msgid "No teacher is available to receive the notification."
+msgstr "L-ebda għalliem mhu disponibbli biex jirċievi n-notifika."
+
+msgid "Enroll the new user as a learner (optional)."
+msgstr "Irreġistra l-utent il-ġdid bħala student (fakultattiv)."
+
+msgid "The user was created, but some enrollments could not be completed. Check the course and session subscriptions."
+msgstr "L-utent inħoloq, iżda xi reġistrazzjonijiet ma setgħux jitlestew. Iċċekkja l-abbonamenti tal-kors u tas-sessjoni."
+
+msgid "Enrollment-relative announcement"
+msgstr "Avviż relatat mar-reġistrazzjoni"
+
+msgid "Enrollment-relative announcements"
+msgstr "Avviżi relatati mar-reġistrazzjoni"
+
+msgid "Add enrollment-relative announcement"
+msgstr "Żid avviż relatat mar-reġistrazzjoni"
+
+msgid "Days after enrollment"
+msgstr "Jiem wara r-reġistrazzjoni"
+
+msgid "Messages are scheduled from each learner’s registration date. Dates before the announcement was created are skipped."
+msgstr "Il-messaġġi huma skedati mid-data tar-reġistrazzjoni ta’ kull student. Id-dati qabel ma nħoloq l-avviż jinqabżu."
+
+msgid "Enter a valid subject, message and number of days within the session duration."
+msgstr "Daħħal suġġett, messaġġ u numru ta’ jiem validi fi ħdan it-tul tas-sessjoni."
+
+msgid "Needs review"
+msgstr "Jeħtieġ reviżjoni"
+
+msgid "Delete announcement and delivery history"
+msgstr "Ħassar l-avviż u l-istorja tal-kunsinna"
+
+msgid "Based on learner enrollment"
+msgstr "Ibbażat fuq ir-reġistrazzjoni tal-istudent"
+
+msgid "Browser local time"
+msgstr "Ħin lokali tal-brawżer"
+
+msgid "Fixed-date announcements processed"
+msgstr "Avviżi b’data fissa pproċessati"
+
+msgid "Invalid dispatch date."
+msgstr "Data ta’ dispaċċ invalida."
+
+msgid "Reference date"
+msgstr "Data ta’ referenza"
+
+msgid "Remove attachment"
+msgstr "Neħħi l-anness"
+
+msgid "Schedule type"
+msgstr "Tip ta’ skeda"
+
+msgid "Send pending announcements"
+msgstr "Ibgħat l-avviżi pendenti"
+
+msgid "Send pending announcements for this session?"
+msgstr "Ibgħat l-avviżi pendenti għal din is-sessjoni?"
+
+msgid "Some announcement deliveries need review."
+msgstr "Xi kunsinni ta’ avviżi jeħtieġu reviżjoni."
+
+msgid "Allow multiple files per submission"
+msgstr "Ħalli fajls multipli għal kull sottomissjoni"
+
+msgid "Maximum number of submissions"
+msgstr "Numru massimu ta’ sottomissjonijiet"
+
+msgid "0 means unlimited. The platform single-submission setting takes precedence."
+msgstr "0 ifisser bla limitu. Is-setting tal-pjattaforma ta’ sottomissjoni waħda jieħu preċedenza."
+
+msgid "Submissions used: {0} of {1}"
+msgstr "Sottomissjonijiet użati: {0} minn {1}"
+
+msgid "You have reached the maximum number of submissions."
+msgstr "Laħaqt in-numru massimu ta’ sottomissjonijiet."
+
+msgid "Select up to 10 files. Multiple files will be submitted together as one ZIP archive."
+msgstr "Agħżel sa 10 fajls. Fajls multipli se jiġu sottomessi flimkien bħala arkivju ZIP wieħed."
+
+msgid "The file upload failed."
+msgstr "It-tlugħ tal-fajl falliet."
+
+msgid "File type not allowed."
+msgstr "Tip ta’ fajl mhux permess."
+
+msgid "Multiple files are not enabled for this assignment."
+msgstr "Fajls multipli mhumiex attivati għal din l-assenjazzjoni."
+
+msgid "Select between 2 and 10 files for one submission."
+msgstr "Agħżel bejn 2 u 10 fajls għal sottomissjoni waħda."
+
+msgid "ZIP uploads are not allowed by the campus upload policy."
+msgstr "It-tlugħ ta’ ZIP mhuwiex permess mill-politika tat-tlugħ tal-kampus."
+
+msgid "The submission archive could not be created."
+msgstr "L-arkivju tas-sottomissjoni ma setax jinħoloq."
+
+msgid "Enable training follow-up emails"
+msgstr "Ippermetti emails ta' segwitu tat-taħriġ"
+
+msgid "Enable recurring training reminders on this access URL. Configure the app:send-training-follow-ups command separately. Disabled by default."
+msgstr "Ippermetti tfakkiriet rikorrenti tat-taħriġ f'dan l-URL tal-aċċess. Ikkonfigura l-kmand app:send-training-follow-ups separatament. Diżattivat b'mod awtomatiku."
+
+msgid "Training follow-up interval (days)"
+msgstr "Intervall ta' segwitu tat-taħriġ (jiem)"
+
+msgid "Minimum number of days between reminders and before the first reminder after enrollment or access starts (1 to 365)."
+msgstr "Numru minimu ta' jiem bejn it-tfakkiriet u qabel l-ewwel tfakkira wara r-reġistrazzjoni jew il-bidu tal-aċċess (1 sa 365)."
+
+msgid "Training follow-up recipients"
+msgstr "Riċevituri tas-segwitu tat-taħriġ"
+
+msgid "Remind learners with incomplete learning paths, without an issued certificate when configured, or matching either condition."
+msgstr "Fakkar lit-tagħlimin b'passaġġi tat-tagħlim mhux kompluti, mingħajr ċertifikat maħruġ meta kkonfigurat, jew li jaqblu ma' kwalunkwe kundizzjoni."
+
+msgid "Training follow-up email subject"
+msgstr "Suġġett tal-email ta' segwitu tat-taħriġ"
+
+msgid "Reusable plain-text email subject. Supports the same placeholders as the email body."
+msgstr "Suġġett tal-email testwali li jista' jerġa' jintuża. Jappoġġja l-istess placeholders bħall-korp tal-email."
+
+msgid "Training follow-up email template"
+msgstr "Mudell tal-email ta' segwitu tat-taħriġ"
+
+msgid "Reusable plain-text email body. Placeholders: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+msgstr "Korp tal-email testwali li jista' jerġa' jintuża. Placeholders: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+
+msgid "Certificate not issued"
+msgstr "Ċertifikat mhux maħruġ"
+
+msgid "Either condition"
+msgstr "Kwalunkwe kundizzjoni"
+
+msgid "Question and answer forum"
+msgstr "Forum ta' mistoqsija u tweġiba"
+
+msgid "Learners must answer before viewing other replies. Replies unlock after 30 minutes."
+msgstr "It-tagħlimin iridu jwieġbu qabel ma jaraw tweġibiet oħra. It-tweġibiet jinfetħu wara 30 minuta."
+
+msgid "Other replies unlock 30 minutes after your first answer."
+msgstr "It-tweġibiet l-oħra jinfetħu 30 minuta wara l-ewwel tweġiba tiegħek."
+
+msgid "Available at"
+msgstr "Disponibbli fi"
+
+msgid "Answer the question first. Other replies unlock after 30 minutes."
+msgstr "Wieġeb il-mistoqsija l-ewwel. It-tweġibiet l-oħra jinfetħu wara 30 minuta."
+
+msgid "The question and answer editing window has ended."
+msgstr "It-tieqa tal-editjar tal-mistoqsija u t-tweġiba ntemmet."
+
+msgid "Allow learners to edit their posts if they should be able to revise their answers during the first 30 minutes."
+msgstr "Ippermetti lit-tagħlimin jeditjaw il-postijiet tagħhom jekk għandhom ikunu jistgħu jirrevedu t-tweġibiet tagħhom matul l-ewwel 30 minuta."
+
+msgid "Generate audio narration for each page"
+msgstr "Iġġenera narrazzjoni awdjo għal kull paġna"
+
+msgid "Audio provider"
+msgstr "Fornitur tal-awdjo"
+
+msgid "Audio narration supports up to five pages and 4096 characters per page. Text is sent to the selected audio provider."
+msgstr "In-narrazzjoni awdjo tappoġġja sa ħames paġni u 4096 karattru għal kull paġna. It-test jintbagħat lill-fornitur tal-awdjo magħżul."
+
+msgid "Select an audio provider and a maximum of five pages."
+msgstr "Agħżel fornitur tal-awdjo u massimu ta' ħames paġni."
+
+msgid "The learning path was saved, but audio narration is incomplete. Generated: {0}. Missing: {1}."
+msgstr "Il-passaġġ tat-tagħlim ġie salvat, iżda n-narrazzjoni awdjo mhijiex kompluta. Iġġenerati: {0}. Nieqsa: {1}."
+
+msgid "AI-generated narration"
+msgstr "Narrazzjoni ġġenerata bl-IA"
+
+msgid "Select words"
+msgstr "Agħżel kliem"
+
+msgid "Not marked"
+msgstr "Mhux immarkat"
+
+msgid "Word groups"
+msgstr "Gruppi ta' kliem"
+
+msgid "Text to classify"
+msgstr "Test biex jiġi kklassifikat"
+
+msgid "Choose a group, then select words. Select a marked word again to clear it."
+msgstr "Agħżel grupp, imbagħad agħżel kliem. Agħżel mill-ġdid kelma mmarkata biex tneħħiha."
+
+msgid "Enter one group per line and a plain text passage. Changing either clears the word selections."
+msgstr "Daħħal grupp wieħed għal kull linja u passaġġ testwali sempliċi. Il-bidla f'wieħed minnhom tneħħi l-għażliet tal-kliem."
+
+msgid "Correctly marked words earn points. Incorrectly marked distractors deduct points, down to zero."
+msgstr "Kliem immarkat b'mod korrett jagħti punti. Distratturi mmarkati ħażin inaqqsu punti, sa żero."
+
+msgid "Define between 1 and 8 word groups, enter 2 to 300 words and mark at least one word."
+msgstr "Iddefinixxi bejn 1 u 8 gruppi ta' kliem, daħħal minn 2 sa 300 kelma u mmarka mill-inqas kelma waħda."
+
+msgid "Identify and classify words in a text."
+msgstr "Identifika u kklassifika kliem f'test."
+
+msgid "Edit this word selection question using the modern exercise editor."
+msgstr "Editja din il-mistoqsija tal-għażla tal-kliem bl-użu tal-editur modern tal-eżerċizzji."
+
+msgid "Insert GeoGebra"
+msgstr "Daħħal GeoGebra"
+
+msgid "GeoGebra material URL"
+msgstr "URL tal-materjal GeoGebra"
+
+msgid "Enter a valid GeoGebra material URL."
+msgstr "Daħħal URL validu ta' materjal GeoGebra."
+
+msgid "Scratch example project"
+msgstr "Proġett eżempju ta' Scratch"
+
+msgid "Scratch project"
+msgstr "Proġett Scratch"
+
+msgid "Preview Scratch project"
+msgstr "Preview tal-proġett Scratch"
+
+msgid "Open in Scratch"
+msgstr "Iftaħ fi Scratch"
+
+msgid "For a Scratch assignment, add a public project link in Enrich question and ask learners to submit their own project URL."
+msgstr "Għal assenjament Scratch, żid link pubbliku tal-proġett f'Enrich question u itlob lit-tagħlimin jissottomettu l-URL tal-proġett tagħhom stess."
+
+msgid "Share your project on Scratch and paste its public project URL as your answer."
+msgstr "Aqsam il-proġett tiegħek fuq Scratch u pejstja l-URL pubbliku tal-proġett bħala t-tweġiba tiegħek."
+
+msgid "Alternative formats"
+msgstr "Formati alternattivi"
+
+msgid "Upload another version of this media file. The original file will be kept."
+msgstr "Tella' verżjoni oħra ta' dan il-fajl tal-midja. Il-fajl oriġinali jinżamm."
+
+msgid "Format label"
+msgstr "Tikketta tal-format"
+
+msgid "Upload format"
+msgstr "Tella' format"
+
+msgid "Remove the alternative formats before replacing the original file."
+msgstr "Neħħi l-formati alternattivi qabel ma tissostitwixxi l-fajl oriġinali."
+
+msgid "Require password change after administrator reset"
+msgstr "Jeħtieġ bidla tal-password wara reset mill-amministratur"
+
+msgid "Temporary password validity (hours)"
+msgstr "Validità tal-password temporanja (sigħat)"
+
+msgid "Require a new password after an administrator creates or resets a local password in the user administration forms or CSV import."
+msgstr "Irrikjedi password ġdida wara li amministratur joħloq jew jirrisettja password lokali fil-formoli tal-amministrazzjoni tal-utenti jew fl-importazzjoni CSV."
+
+msgid "A positive value enables temporary passwords for administrative local password creation and resets. Zero disables expiration; the separate renewal setting may still require a password change."
+msgstr "Valur pożittiv jippermetti passwords temporanji għall-ħolqien u r-reset amministrattivi ta’ passwords lokali. Żero jiddizattiva l-iskadenza; is-setting separat ta’ tiġdid xorta jista’ jirrikjedi bidla fil-password."
+
+msgid "This temporary password has expired. Contact an administrator or request a password reset."
+msgstr "Din il-password temporanja skadiet. Ikkuntattja amministratur jew itlob reset tal-password."
+
+msgid "Password change required."
+msgstr "Hija meħtieġa bidla fil-password."
+
+msgid "Choose a password different from your temporary password."
+msgstr "Agħżel password differenti mill-password temporanja tiegħek."
+
+msgid "Change your temporary password before continuing."
+msgstr "Ibdel il-password temporanja tiegħek qabel tkompli."
+
+msgid "Require 2FA for these roles"
+msgstr "Irrikjedi 2FA għal dawn ir-rwoli"
+
+msgid "JSON. Roles listed here must set up two-factor authentication before using the platform. Requires Enable 2FA. Leave empty to keep 2FA optional. Exempt service accounts explicitly."
+msgstr "JSON. Ir-rwoli elenkati hawn iridu jwaqqfu l-awtentikazzjoni b’żewġ fatturi qabel jużaw il-pjattaforma. Teħtieġ Enable 2FA. Ħalli vojt biex 2FA jibqa’ fakultattiv. Eżenta b’mod espliċitu l-kontijiet tas-servizz."
+
+msgid "Invalid JSON for required 2FA roles."
+msgstr "JSON invalidu għar-rwoli 2FA meħtieġa."
+
+msgid "Required 2FA configuration must contain roles and only supported keys."
+msgstr "Il-konfigurazzjoni 2FA meħtieġa trid tikkontjeni rwoli u biss ċwievet appoġġjati."
+
+msgid "Invalid required 2FA roles or option types."
+msgstr "Rwoli 2FA meħtieġa jew tipi ta’ għażliet invalidi."
+
+msgid "Invalid or duplicate required 2FA role."
+msgstr "Rwol 2FA meħtieġ invalidu jew duplikat."
+
+msgid "Invalid required 2FA exemption."
+msgstr "Eżenzjoni 2FA meħtieġa invalida."
+
+msgid "Enable 2FA must be turned on to require it for roles."
+msgstr "Enable 2FA irid ikun mixgħul biex jiġi rrikjest għar-rwoli."
+
+msgid "Your role requires two-factor authentication."
+msgstr "Ir-rwol tiegħek jirrikjedi awtentikazzjoni b’żewġ fatturi."
+
+msgid "Regenerate recovery codes"
+msgstr "Iġġenera mill-ġdid il-kodiċijiet ta’ rkupru"
+
+msgid "Too many authentication attempts. Try again later."
+msgstr "Wisq tentattivi ta’ awtentikazzjoni. Erġa’ pprova aktar tard."
+
+msgid "Two-factor authentication"
+msgstr "Awtentikazzjoni b’żewġ fatturi"
+
+msgid "Save these recovery codes in a safe place. Each code can be used only once."
+msgstr "Issejvja dawn il-kodiċijiet ta’ rkupru f’post sikur. Kull kodiċi jista’ jintuża darba biss."
+
+msgid "Your role requires two-factor authentication. Set it up to continue."
+msgstr "Ir-rwol tiegħek jirrikjedi awtentikazzjoni b’żewġ fatturi. Waħħalha biex tkompli."
+
+msgid "QR code for your authenticator app"
+msgstr "Kodiċi QR għall-app tal-awtentikatur tiegħek"
+
+msgid "Manual setup key"
+msgstr "Ċavetta ta’ setup manwali"
+
+msgid "Set up two-factor authentication before"
+msgstr "Waħħal l-awtentikazzjoni b’żewġ fatturi qabel"
+
+msgid "Regenerating recovery codes invalidates all previous recovery codes."
+msgstr "Ir-riġenerazzjoni tal-kodiċijiet ta’ rkupru tinvalidda l-kodiċijiet ta’ rkupru preċedenti kollha."
+
+msgid "Enter an authentication code or a recovery code."
+msgstr "Daħħal kodiċi ta’ awtentikazzjoni jew kodiċi ta’ rkupru."
+
+msgid "Authentication code"
+msgstr "Kodiċi ta’ awtentikazzjoni"
+
+msgid "Remind me later"
+msgstr "Fakkarni aktar tard"
+
+msgid "Reset 2FA"
+msgstr "Irrisettja 2FA"
+
+msgid "Two-factor authentication has been reset."
+msgstr "L-awtentikazzjoni b’żewġ fatturi ġiet irrisettjata."
+
+msgid "Resetting two-factor authentication removes the current authenticator, recovery codes and remember-me tokens."
+msgstr "Ir-reset tal-awtentikazzjoni b’żewġ fatturi jneħħi l-awtentikatur attwali, il-kodiċijiet ta’ rkupru u t-tokens remember-me."
+
+msgid "Require re-enrolment"
+msgstr "Irrikjedi re-enrolment"
+
+msgid "Authentication code or recovery code"
+msgstr "Kodiċi ta’ awtentikazzjoni jew kodiċi ta’ rkupru"
+
+msgid "Set up two-factor authentication"
+msgstr "Waħħal l-awtentikazzjoni b’żewġ fatturi"
+
+msgid "Users matching the new role policy will be asked to set up two-factor authentication."
+msgstr "L-utenti li jaqblu mal-politika l-ġdida tar-rwoli se jintalbu jwaħħlu l-awtentikazzjoni b’żewġ fatturi."
+
+msgid "Course tool access rules"
+msgstr "Regoli ta’ aċċess għall-għodod tal-kors"
+
+msgid "Optional JSON rules for forum access by course ID and private administrator-managed user extra fields. Use dedicated tool_access_ fields. All conditions must match. Platform administrators are exempt. Leave empty to disable."
+msgstr "Regoli JSON fakultattivi għall-aċċess tal-forum skont l-ID tal-kors u oqsma żejda privati tal-utent immaniġġjati mill-amministratur. Uża oqsma ddedikati tool_access_. Il-kundizzjonijiet kollha jridu jaqblu. L-amministraturi tal-pjattaforma huma eżentati. Ħalli vojt biex tiddizattiva."
+
+msgid "Invalid course tool access rules."
+msgstr "Regoli ta’ aċċess għall-għodod tal-kors invalidi."
+
+msgid "Use an existing course and a private administrator-managed tool access field of the correct type."
+msgstr "Uża kors eżistenti u qasam privat ta’ aċċess għall-għodda mmaniġġjat mill-amministratur tat-tip korrett."
+
+msgid "You are not allowed to access this course tool."
+msgstr "M’intix awtorizzat taċċessa din l-għodda tal-kors."
+
+msgid "Allow learners to request aggregate study advice when explicitly enabled in their course."
+msgstr "Ippermetti lill-istudenti jitolbu parir ta’ studju aggregat meta jkun attiv b’mod espliċitu fil-kors tagħhom."
+
+msgid "Allow learners to request their own Student Success analysis"
+msgstr "Ippermetti lill-istudenti jitolbu l-analiżi Student Success tagħhom stess"
+
+msgid "Allow teachers to read learner-requested analyses. Disabled by default for privacy."
+msgstr "Ippermetti lill-għalliema jaqraw analiżijiet mitluba mill-istudenti. Diżattivata b’mod awtomatiku għall-privatezza."
+
+msgid "Always"
+msgstr "Dejjem"
+
+msgid "Analyse my progress"
+msgstr "Analizza l-progress tiegħi"
+
+msgid "Analysis content is retained for %s days when scheduled cleanup is enabled."
+msgstr "Il-kontenut tal-analiżi jinżamm għal %s jum meta t-tindif skedat ikun attiv."
+
+msgid "Analysis content is retained until you delete it."
+msgstr "Il-kontenut tal-analiżi jinżamm sakemm tħassru int."
+
+msgid "Automatic"
+msgstr "Awtomatiku"
+
+msgid "Calendar day, week or month."
+msgstr "Jum, ġimgħa jew xahar tal-kalendarju."
+
+msgid "Completed analyses per learner and course context per quota period. Zero means unlimited."
+msgstr "Analiżijiet kompluti għal kull student u kuntest ta’ kors għal kull perjodu ta’ kwota. Żero jfisser bla limitu."
+
+msgid "Daily usage for the current portal (UTC). Token totals may include conservative estimates for pending or unreported requests."
+msgstr "Użu ta’ kuljum għall-portal kurrenti (UTC). It-totali tat-tokens jistgħu jinkludu stimi konservattivi għal talbiet pendenti jew mhux irrapportati."
+
+msgid "Days to retain analysis content. Zero means keep until deleted."
+msgstr "Jiem biex jinżamm il-kontenut tal-analiżi. Żero jfisser li jinżamm sakemm jitħassar."
+
+msgid "Delete all my analyses"
+msgstr "Ħassar l-analiżijiet tiegħi kollha"
+
+msgid "Enable learner self-service analysis"
+msgstr "Ippermetti analiżi self-service għall-istudenti"
+
+msgid "Enable the course analyser before learner self-service analysis."
+msgstr "Ippermetti l-analizzatur tal-kors qabel l-analiżi self-service tal-istudenti."
+
+msgid "Estimated requests"
+msgstr "Talbiet stmati"
+
+msgid "Generated with AI. It may contain mistakes. If something seems wrong, talk to your teacher."
+msgstr "Iġġenerat bl-AI. Jista’ jkun fih żbalji. Jekk xi ħaġa tidher ħażina, kellem lill-għalliem tiegħek."
+
+msgid "High priority"
+msgstr "Prijorità għolja"
+
+msgid "I understand"
+msgstr "Nifhem"
+
+msgid "Learner analysis age threshold"
+msgstr "Limitu tal-età għall-analiżi tal-istudenti"
+
+msgid "Learner analysis audience"
+msgstr "Udjenza tal-analiżi tal-istudenti"
+
+msgid "Learner analysis cooldown minutes"
+msgstr "Minuti ta’ cooldown għall-analiżi tal-istudenti"
+
+msgid "Learner analysis monthly token budget"
+msgstr "Baġit mensili tat-tokens għall-analiżi tal-istudenti"
+
+msgid "Learner analysis quota period"
+msgstr "Perjodu tal-kwota għall-analiżi tal-istudenti"
+
+msgid "Learner analysis retention days"
+msgstr "Jiem ta’ retenzjoni tal-analiżi tal-istudenti"
+
+msgid "Learner analysis usage"
+msgstr "Użu tal-analiżi tal-istudenti"
+
+msgid "Learner-requested analyses"
+msgstr "Analiżijiet mitluba mill-istudenti"
+
+msgid "Looking at your results…"
+msgstr "Qed inħares lejn ir-riżultati tiegħek…"
+
+msgid "Low priority"
+msgstr "Prijorità baxxa"
+
+msgid "Maximum learner analyses"
+msgstr "Massimu ta’ analiżijiet tal-istudenti"
+
+msgid "Medium priority"
+msgstr "Prijorità medja"
+
+msgid "Minimum elapsed minutes between completed analyses."
+msgstr "Minimu ta’ minuti mgħoddija bejn analiżijiet kompluti."
+
+msgid "My learning coach"
+msgstr "Il-kowċ tat-tagħlim tiegħi"
+
+msgid "Optional per-portal token budget. Usage may be estimated. Zero means unlimited."
+msgstr "Baġit opzjonali tat-tokens għal kull portal. L-użu jista’ jkun stmat. Żero jfisser bla limitu."
+
+msgid "Personal analyses are not enabled in this course."
+msgstr "L-analiżijiet personali mhumiex attivati f’dan il-kors."
+
+msgid "Personal analyses are paused while you are taking a test."
+msgstr "L-analiżijiet personali huma sospiżi waqt li qed tagħmel test."
+
+msgid "Please accept the current privacy notice first."
+msgstr "Jekk jogħġbok aċċetta l-ewwel l-avviż attwali tal-privatezza."
+
+msgid "Prepare this course for learner analyses"
+msgstr "Ipprepara dan il-kors għall-analiżijiet tal-istudenti"
+
+msgid "Privacy notice"
+msgstr "Avviż tal-privatezza"
+
+msgid "Quota period ends: %s"
+msgstr "Il-perjodu tal-kwota jispiċċa: %s"
+
+msgid "Request personal study advice based on a sample of your learning activity."
+msgstr "Itlob parir personali ta’ studju bbażat fuq kampjun tal-attività tat-tagħlim tiegħek."
+
+msgid "Share learner analyses with teachers"
+msgstr "Aqsam l-analiżijiet tal-istudenti mal-għalliema"
+
+msgid "Study tips"
+msgstr "Pariri ta’ studju"
+
+msgid "Summary"
+msgstr "Sommarju"
+
+msgid "The AI service configured by your institution receives aggregate activity counts and learning path progress. It does not receive your name, email, files, answers or teacher instructions."
+msgstr "Is-servizz tal-AI ikkonfigurat mill-istituzzjoni tiegħek jirċievi għadd aggregati tal-attività u l-progress tal-mogħdija tat-tagħlim. Ma jirċevix ismek, email, fajls, tweġibiet jew istruzzjonijiet tal-għalliem."
+
+msgid "The analysis could not be completed. Please try again later."
+msgstr "L-analiżi ma setgħetx titlesta. Jekk jogħġbok erġa’ pprova aktar tard."
+
+msgid "The analysis is not available right now. Please try again later or ask your teacher."
+msgstr "L-analiżi mhix disponibbli bħalissa. Jekk jogħġbok erġa’ pprova aktar tard jew staqsi lill-għalliem tiegħek."
+
+msgid "This course is prepared for learner analyses."
+msgstr "Dan il-kors huwa ppreparat għall-analiżijiet tal-istudenti."
+
+msgid "Tokens"
+msgstr "Tokens"
+
+msgid "Too many results. Select a shorter date range."
+msgstr "Riżultati wisq. Agħżel firxa ta’ dati iqsar."
+
+msgid "Topics to reinforce"
+msgstr "Suġġetti biex jissaħħu"
+
+msgid "Try again from %s"
+msgstr "Erġa’ pprova minn %s"
+
+msgid "Unlimited analyses"
+msgstr "Analiżijiet bla limitu"
+
+msgid "Use a young learner prompt automatically, always or never."
+msgstr "Uża prompt għal studenti żgħar awtomatikament, dejjem jew qatt."
+
+msgid "What you're doing well"
+msgstr "X’qed tagħmel tajjeb"
+
+msgid "You can delete your analyses from the history below. Deleting a result does not reset your quota."
+msgstr "Tista’ tħassar l-analiżijiet tiegħek mill-istorja hawn taħt. It-tħassir ta’ riżultat ma jirrisettjax il-kwota tiegħek."
+
+msgid "You have used all your analyses for this period."
+msgstr "Użajt l-analiżijiet kollha tiegħek għal dan il-perjodu."
+
+msgid "You just received an analysis. Try the suggested next steps before requesting another."
+msgstr "Għadek kemm irċevejt analiżi. Ipprova l-passi li jmiss suġġeriti qabel titlob oħra."
+
+msgid "Young learner age threshold, between 1 and 18."
+msgstr "Limitu tal-età għal studenti żgħar, bejn 1 u 18."
+
+msgid "Your analyses are not shared with teachers through course reporting."
+msgstr "L-analiżijiet tiegħek mhumiex maqsuma mal-għalliema permezz tar-rapportar tal-kors."
+
+msgid "Your analysis is already being prepared…"
+msgstr "L-analiżi tiegħek diġà qed tiġi ppreparata…"
+
+msgid "Your next steps"
+msgstr "Il-passi li jmiss tiegħek"
+
+msgid "Your teacher has not prepared this course for personal analyses yet."
+msgstr "L-għalliem tiegħek għadu ma ppreparax dan il-kors għal analiżijiet personali."
+
+msgid "Your teachers may see analyses created after you accept this notice."
+msgstr "L-għalliema tiegħek jistgħu jaraw analiżijiet maħluqa wara li taċċetta din l-avviż."
+
+msgid "%s analyses remaining out of %s"
+msgstr "%s analiżijiet li fadal minn %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Deleting messages: %s of %s"
+msgstr "Qed jitħassru l-messaġġi: %s minn %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s"
+msgstr "Messaġġi mħassra: %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s. Deletion not confirmed: %s. Refresh and try again."
+msgstr "Messaġġi mħassra: %s. It-tħassir mhux ikkonfermat: %s. Aġġorna u erġa' pprova."
+
 msgid "Too many registration attempts from your network. Please try again later."
 msgstr "Wisq tentattivi ta' reġistrazzjoni mill-netwerk tiegħek. Jekk jogħġbok erġa' pprova aktar tard."
 
@@ -44647,7 +46171,7 @@ msgid "Policy used in Report only mode. Use 'nonce-{nonce}' to test nonce-based 
 msgstr "Politika użata fil-modalità Report only. Uża 'nonce-{nonce}' biex tittestja l-protezzjoni tal-iskripts ibbażata fuq nonce. Il-ksur jista' jiġi spezzjonat fl-għodod tal-iżviluppatur tal-browser jew jintbagħat lil endpoint ta' rapportar ikkonfigurat. Ħalli vojt biex tħalli barra dan l-header."
 
 msgid "Report only"
-msgstr "Report only"
+msgstr "Rapport biss"
 
 msgid "Enforce"
 msgstr "Enforce"
@@ -44872,6 +46396,18 @@ msgstr "Badge lest biex jiġi salvat"
 msgid "Select an image (upload or Badge Studio) to enable saving."
 msgstr "Agħżel immaġni (upload jew Badge Studio) biex tippermetti s-salvataġġ."
 
+msgid "Activities audit"
+msgstr "Verifika tal-attivitajiet"
+
+msgid "Important activities"
+msgstr "Attivitajiet importanti"
+
+msgid "Data type"
+msgstr "Tip ta' data"
+
+msgid "Reports catalog"
+msgstr "Katalgu tar-rapporti"
+
 #: assets/vue/views/admin/ActivitiesAudit.vue
 msgid "Resource"
 msgstr "Riżorsa"
@@ -44892,6 +46428,18 @@ msgstr "Il-valuri tal-avvenimenti protetti huma ommessi. It-tfittxija bil-kliem 
 msgid "IP addresses are hidden; keyword search excludes event values."
 msgstr "L-indirizzi IP huma moħbija; it-tfittxija bil-kliem ewlenin teskludi l-valuri tal-avvenimenti."
 
+msgid "Login attempts"
+msgstr "Tentattivi ta' login"
+
+msgid "Simple IDS"
+msgstr "IDS Sempliċi"
+
+msgid "Detection type"
+msgstr "Tip ta' skoperta"
+
+msgid "All event types"
+msgstr "It-tipi kollha ta' avvenimenti"
+
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Latest 100 records"
 msgstr "L-aħħar 100 rekord"
@@ -44907,6 +46455,18 @@ msgstr "URLs tat-talbiet, parametri u payloads huma ommessi biex jipproteġu dat
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "IP addresses are hidden."
 msgstr "L-indirizzi IP huma moħbija."
+
+msgid "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
+msgstr "L-IDS bħalissa huwa diżattivat. Issettja IDS_ENABLED=true fil-fajl .env tiegħek biex tattiva l-iskannjar."
+
+msgid "Events by day (last 7 days)"
+msgstr "Avvenimenti skont il-ġurnata (l-aħħar 7 ijiem)"
+
+msgid "Events by type (last 30 days)"
+msgstr "Avvenimenti skont it-tip (l-aħħar 30 ġurnata)"
+
+msgid "Top attacking IPs (last 30 days)"
+msgstr "L-IPs l-aktar attakkanti (l-aħħar 30 ġurnata)"
 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Attempts by day (last 7 days)"
@@ -44936,6 +46496,9 @@ msgstr "IPs uniċi kuljum (l-aħħar 30 jum)"
 msgid "Failed attempts"
 msgstr "Tentattivi falluti"
 
+msgid "Failed"
+msgstr "Falla"
+
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Unique IPs"
 msgstr "IPs uniċi"
@@ -44950,8 +46513,14 @@ msgstr "Anonimiża dan il-kont? Id-data personali se tinbidel b'mod irreversibbl
 msgid "Delete this account? The account will be marked as deleted, not permanently erased."
 msgstr "Ħassar dan il-kont? Il-kont se jiġi mmarkat bħala mħassar, mhux imħassar b'mod permanenti."
 
+msgid "Remove legal agreement"
+msgstr "Neħħi l-ftehim legali"
+
 msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
 msgstr "Neħħi l-ftehim legali u t-talba ta' rtirar tiegħu? Talbiet oħra għat-tneħħija tal-kont se jinżammu."
+
+msgid "Request type"
+msgstr "Tip ta' talba"
 
 msgid "Requests for users shared with other portals are restricted to global administrators."
 msgstr "Talbiet għal utenti kondiviżi ma' portali oħra huma ristretti għal amministraturi globali."
@@ -44962,8 +46531,26 @@ msgstr "Dritt li tkun minsija"
 msgid "The request could not be processed. It may have changed or the action may be restricted."
 msgstr "It-talba ma setgħetx tiġi pproċessata. Jista' jkun li nbidlet jew l-azzjoni tista' tkun ristretta."
 
+msgid "User consent list"
+msgstr "Lista tal-kunsens tal-utent"
+
+msgid "%count% file(s) could not be read (permissions) and were skipped."
+msgstr "%count% fajl(s) ma setgħux jinqraw (permessi) u qabżu."
+
 msgid "A full scan can take several minutes."
 msgstr "Skenn sħiħ jista' jieħu diversi minuti."
+
+msgid "A previous scan (started at %date%) was interrupted before it finished — the process is no longer running. You can safely start a new one."
+msgstr "Skan preċedenti (beda f'%date%') ġie interrott qabel ma spiċċa — il-proċess m'għadux qed jiġri. Tista' tibda wieħed ġdid b'mod sigur."
+
+msgid "A scan is currently running (started at %date%). A full scan can take several minutes; this page can be safely reloaded to check progress."
+msgstr "Skan bħalissa qed jiġri (beda f'%date%'). Skan sħiħ jista' jieħu diversi minuti; din il-paġna tista' tiġi mgħobbija mill-ġdid b'mod sigur biex tiċċekkja l-progress."
+
+msgid "Alert history"
+msgstr "Storja tal-allerti"
+
+msgid "Alerting is currently paused for maintenance. It will automatically resume at %date%."
+msgstr "L-allertar bħalissa huwa sospiż għall-manutenzjoni. Jerġa' jibda awtomatikament f'%date%'."
 
 msgid "Are you sure you want to reset the selected users passwords?"
 msgstr "Int żgur li trid tirrisettja l-passwords tal-utenti magħżula?"
@@ -44977,17 +46564,71 @@ msgstr "Iċċekkja r-rapport kurrenti qabel ma terġa' tipprova din l-operazzjon
 msgid "Commonly used password detected"
 msgstr "Password użata komunement individwata"
 
+msgid "Currently processing"
+msgstr "Bħalissa qed jiġi pproċessat"
+
+msgid "E-mail settings need to be configured"
+msgstr "Is-settings tal-email jeħtieġu li jiġu kkonfigurati"
+
+msgid "Establish new baseline"
+msgstr "Stabbilixxi linja bażi ġdida"
+
+msgid "Every scan that found something, kept even after the drift is resolved or a new baseline is established — unlike the report above, a clean scan or a rebaseline never clears this."
+msgstr "Kull skan li sab xi ħaġa, miżmum anke wara li r-riżoluzzjoni tal-bidla ssir jew tinħoloq linja bażi ġdida — b'differenza mir-rapport ta' hawn fuq, skan nadif jew rebaseline qatt ma jħassar dan."
+
+msgid "File integrity"
+msgstr "Integrità tal-fajls"
+
+msgid "Files scanned"
+msgstr "Fajls skanjati"
+
 msgid "Forced password reset"
 msgstr "Risettjar sfurzat tal-password"
+
+msgid "Git remote changed"
+msgstr "Remote Git inbidel"
 
 msgid "Invalid user IDs."
 msgstr "IDs tal-utenti invalidi."
 
+msgid "Last scan"
+msgstr "L-aħħar skan"
+
 msgid "Leave this field empty to scan all active users."
 msgstr "Ħalli dan il-qasam vojt biex tiskennja l-utenti attivi kollha."
 
+msgid "No alert has been recorded yet."
+msgstr "Għadha ma ġiet irreġistrata l-ebda allerta."
+
+msgid "No baseline existed yet: this scan established one. Changes will be reported starting from the next scan."
+msgstr "Għadha ma kienet teżisti l-ebda linja bażi: dan l-iskan stabbilixxa waħda. Il-bidliet se jiġu rrappurtati mill-iskan li jmiss 'il quddiem."
+
 msgid "No baseline exists yet. The first scan will establish one."
 msgstr "Għad m'hemm l-ebda bażi. L-ewwel skenn se jistabbilixxi waħda."
+
+msgid "No changes detected since the baseline."
+msgstr "Ma nstabet l-ebda bidla mill-linja bażi."
+
+msgid "No scan has run yet. Run one from here, or from the command line with app:file-integrity:scan."
+msgstr "Għadu ma sar l-ebda skan. Mexxi wieħed minn hawn, jew mill-linja tal-kmand b'app:file-integrity:scan."
+
+msgid "Password strength checker"
+msgstr "Kontroll tas-saħħa tal-password"
+
+msgid "Password to confirm pausing alerts"
+msgstr "Password biex tikkonferma s-sospensjoni tal-allerti"
+
+msgid "Password to confirm the new baseline"
+msgstr "Password biex tikkonferma l-linja bażi l-ġdida"
+
+msgid "Pause alerting for 1 hour (for maintenance)"
+msgstr "Issospendi l-allertar għal siegħa (għall-manutenzjoni)"
+
+msgid "Pause for 1 hour"
+msgstr "Issospendi għal siegħa"
+
+msgid "Permissions changed"
+msgstr "Permessi mibdula"
 
 msgid "Request password change"
 msgstr "Itlob bidla fil-password"
@@ -44995,20 +46636,44 @@ msgstr "Itlob bidla fil-password"
 msgid "Run a new scan"
 msgstr "Wettaq skenn ġdid"
 
+msgid "Run a scan now"
+msgstr "Mexxi skan issa"
+
 msgid "Run password strength scan"
 msgstr "Wettaq skenn tal-qawwa tal-password"
 
 msgid "Scanning passwords..."
 msgstr "Qed jiskennja l-passwords..."
 
+msgid "Schedule the scan from a system crontab, for example"
+msgstr "Skeda l-iskan minn crontab tas-sistema, pereżempju"
+
 msgid "Some users were skipped or the operation failed."
 msgstr "Xi utenti tħallew barra jew l-operazzjoni falliet."
+
+msgid "Stop"
+msgstr "Waqqaf"
+
+msgid "The Git remote configuration (.git/config) has changed. Verify this was expected."
+msgstr "Il-konfigurazzjoni tar-remote Git (.git/config) inbidlet. Ivverifika jekk dan kienx mistenni."
+
+msgid "The scan stopped early because a subdirectory could not be read (check file permissions). Results below may be partial."
+msgstr "L-iskan waqaf kmieni għax sottodirettorju ma setax jinqara (iċċekkja l-permessi tal-fajls). Ir-riżultati hawn taħt jistgħu jkunu parzjali."
+
+msgid "This entry was truncated at capture time; see the CEF log for the complete list."
+msgstr "Din l-entrata ġiet maqtugħa fil-ħin tal-qbid; ara l-log CEF għal-lista sħiħa."
+
+msgid "This report compares the installed files (everything except var/ and .git/, though .git/config is still watched to catch a hijacked remote) against a trusted baseline, to detect unexpected additions, modifications or deletions."
+msgstr "Dan ir-rapport iqabbel il-fajls installati (kollox ħlief var/ u .git/, għalkemm .git/config għadu qed jiġi osservat biex jinqabad remote maħtuf) ma' linja bażi fdata, biex jinstabu żidiet, modifiki jew tħassir mhux mistennija."
 
 msgid "This report lists active users whose current password matches a list of commonly used passwords. The password itself is never displayed."
 msgstr "Dan ir-rapport jelenka utenti attivi li l-password attwali tagħhom taqbel ma’ lista ta’ passwords użati komunement. Il-password innifisha qatt ma tintwera."
 
 msgid "This scan can take time because every active user password has to be checked against a list of commonly used passwords. Passwords are never displayed."
 msgstr "Dan l-iskann jista’ jieħu żmien għax kull password ta’ utent attiv trid tiġi kkontrollata ma’ lista ta’ passwords użati komunement. Il-passwords qatt ma jintwerew."
+
+msgid "This will trust every current file as correct, including any unreviewed change. Continue?"
+msgstr "Dan se jafda kull fajl attwali bħala korrett, inkluż kwalunkwe bidla li ma ġietx riveduta. Tkompli?"
 
 msgid "User IDs to scan"
 msgstr "IDs tal-utenti biex jiġu skennjati"
@@ -45022,8 +46687,17 @@ msgstr "Utenti b’passwords użati komunement misjuba s’issa"
 msgid "Verified users"
 msgstr "Utenti vverifikati"
 
+msgid "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator."
+msgstr "Tista' tirrevedi l-aħħar rapport hawn taħt. L-eżekuzzjoni ta' skan, il-waqfien tal-allerti, jew l-istabbiliment ta' linja bażi ġdida jirrikjedi amministratur globali."
+
+msgid "files"
+msgstr "fajls"
+
 msgid "Acronym"
 msgstr "Akronimu"
+
+msgid "The sum of all values must be 100"
+msgstr "Is-somma tal-valuri kollha trid tkun 100"
 
 msgid "This grading model is in use."
 msgstr "Dan il-mudell tal-marki qed jintuża."
@@ -45076,6 +46750,9 @@ msgstr "Parametri tat-talba invalidi."
 msgid "Multilingual HTML documents are not supported by AI editing."
 msgstr "Dokumenti HTML multilingwi mhumiex appoġġjati mill-editjar tal-IA."
 
+msgid "Next"
+msgstr "Li jmiss"
+
 msgid "No actionable recommendations or document changes found."
 msgstr "Ma nstabu l-ebda rakkomandazzjonijiet azzjonabbli jew bidliet fid-dokument."
 
@@ -45096,6 +46773,9 @@ msgstr "Pendenti għar-reviżjoni"
 
 msgid "Preview available"
 msgstr "Preview disponibbli"
+
+msgid "Previous"
+msgstr "Preċedenti"
 
 msgid "Restore original version"
 msgstr "Irrestawra l-verżjoni oriġinali"
@@ -45120,6 +46800,12 @@ msgstr "Agħżel mill-inqas rakkomandazzjoni waħda."
 
 msgid "Selected recommendations"
 msgstr "Rakkomandazzjonijiet magħżula"
+
+msgid "Session"
+msgstr "Sessjoni"
+
+msgid "Status"
+msgstr "Status"
 
 msgid "The AI analysis could not be completed."
 msgstr "L-analiżi tal-IA ma setgħetx titlesta."
@@ -45178,6 +46864,9 @@ msgstr "Dokument oriġinali"
 msgid "Proposed document"
 msgstr "Dokument propost"
 
+msgid "Open document"
+msgstr "Iftaħ id-dokument"
+
 msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
 msgstr "L-analiżi laħqet il-limitu kkonfigurat ta' %limit% dokumenti standalone. Dokumenti oħra setgħu ma ġewx inklużi."
 
@@ -45193,8 +46882,53 @@ msgstr "Modalità: TXT (ipproċessar tat-test)"
 msgid "Write your question for the AI..."
 msgstr "Ikteb il-mistoqsija tiegħek għall-AI..."
 
+msgid "Navigation"
+msgstr "Navigazzjoni"
+
+msgid "Documents"
+msgstr "Dokumenti"
+
+msgid "AI analyzer"
+msgstr "Analizzatur tal-AI"
+
+msgid "Course homepage"
+msgstr "Paġna ewlenija tal-kors"
+
+msgid "In progress"
+msgstr "Għaddej"
+
+msgid "Added"
+msgstr "Miżjud"
+
+msgid "Removed"
+msgstr "Imneħħi"
+
 msgid "Mode: unsupported"
 msgstr "Modalità: mhux appoġġjata"
+
+msgid "AI provider"
+msgstr "Fornitur tal-AI"
+
+msgid "Prompt"
+msgstr "Prompt"
+
+msgid "Answer"
+msgstr "Tweġiba"
+
+msgid "Student linking requests"
+msgstr "Talba ta’ rabta tal-istudent"
+
+msgid "Linked to student"
+msgstr "Marbut ma’ student"
+
+msgid "Student linking request accepted"
+msgstr "Talba ta’ rabta tal-istudent aċċettata"
+
+msgid "Student linking request rejected"
+msgstr "Talba ta' link ma' student ġiet miċħuda"
+
+msgid "Student link removed"
+msgstr "Link ma' student tneħħa"
 
 msgid "This student linking request is no longer available."
 msgstr "Din it-talba għall-irbit tal-istudent m'għadhiex disponibbli."
@@ -45202,26 +46936,167 @@ msgstr "Din it-talba għall-irbit tal-istudent m'għadhiex disponibbli."
 msgid "This student is already linked to the Human Resources Manager."
 msgstr "Dan l-istudent diġà huwa marbut mal-Maniġer tar-Riżorsi Umani."
 
+msgid "Request linking to student"
+msgstr "Talba għal rabta ma' student"
+
+msgid "Request linking with student"
+msgstr "Itlob link ma' student"
+
+msgid "Link me to student"
+msgstr "Linkja lili ma' student"
+
+msgid "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request."
+msgstr "Jekk jogħġbok agħżel l-istudent li trid titlob link għalih, sabiex l-amministraturi jkunu jistgħu jirrevedu u japprovaw it-talba tiegħek. Jekk jogħġbok innota li għandhom ikunu ġew segwiti proċeduri amministrattivi xierqa qabel biex jiġi żgurat li l-amministratur jista' jaċċetta t-talba tiegħek legalment."
+
+msgid "Linking request added"
+msgstr "Talba għal rabta miżjuda"
+
 msgid "No new linking requests were needed."
 msgstr "Ma kienux meħtieġa talbiet ġodda għall-irbit."
 
 msgid "Select no more than 100 students at a time."
 msgstr "Agħżel mhux aktar minn 100 student kull darba."
 
+msgid "Report role matrix"
+msgstr "Rapport tal-matriċi tar-rwoli"
+
+msgid "Report permission categories"
+msgstr "Rapport tal-kategoriji tal-permessi"
+
+msgid "Permission"
+msgstr "Permess"
+
+msgid "Canonical URL"
+msgstr "URL kanoniku"
+
+msgid "Legacy URL"
+msgstr "URL legacy"
+
+msgid "Permission category"
+msgstr "Kategorija tal-permessi"
+
+msgid "Teachers time report"
+msgstr "Rapport tal-ħin tal-għalliema"
+
+msgid "Excel export"
+msgstr "Esportazzjoni Excel"
+
 msgid "Invalid date range."
 msgstr "Firxa ta' dati invalida."
+
+msgid "Time spent between %s and %s"
+msgstr "Ħin mgħoddi bejn %s u %s"
+
+msgid "Time report including all courses and sessions, by teacher"
+msgstr "Rapport tal-ħin inklużi l-korsijiet u s-sessjonijiet kollha, mill-għalliem"
+
+msgid "Time report for course %s"
+msgstr "Rapport tal-ħin għall-kors %s"
+
+msgid "Time report for session %s"
+msgstr "Rapport tal-ħin għas-sessjoni %s"
+
+msgid "Time report for teacher %s"
+msgstr "Rapport tal-ħin għall-għalliem %s"
+
+msgid "Tutor"
+msgstr "Tutor"
+
+msgid "Total time"
+msgstr "Ħin totali"
+
+msgid "Code"
+msgstr "Kodiċi"
+
+msgid "Tutor name"
+msgstr "Isem it-tutor"
+
+msgid "Time spent in portal"
+msgstr "Ħin mgħoddi fil-portal"
+
+msgid "First login in platform"
+msgstr "L-ewwel login fil-pjattaforma"
+
+msgid "Latest login in platform"
+msgstr "Login l-aktar riċenti fil-pjattaforma"
 
 msgid "Number of students"
 msgstr "Numru ta' studenti"
 
+msgid "Number of works"
+msgstr "Numru ta' xogħlijiet"
+
+msgid "Last work"
+msgstr "L-aħħar xogħol"
+
+msgid "h"
+msgstr "s"
+
+msgid "Access denied"
+msgstr "Aċċess miċħud"
+
+msgid "Add"
+msgstr "Żid"
+
+msgid "An error occurred. Please try again."
+msgstr "Seħħ żball. Jekk jogħġbok erġa' pprova."
+
+msgid "Back"
+msgstr "Lura"
+
+msgid "Cancel"
+msgstr "Ikkanċella"
+
+msgid "Category exists"
+msgstr "Il-kategorija teżisti"
+
 msgid "Check the gradebook and its dependencies."
 msgstr "Iċċekkja l-gradebook u d-dipendenzi tiegħu."
+
+msgid "Course"
+msgstr "Kors"
+
+msgid "Course list"
+msgstr "Lista tal-korsijiet"
+
+msgid "Depends on assessments"
+msgstr "Jiddependi fuq valutazzjonijiet"
+
+msgid "Detail"
+msgstr "Dettall"
+
+msgid "Edit"
+msgstr "Editja"
+
+msgid "Gradebooks"
+msgstr "Gradebooks"
+
+msgid "Loading"
+msgstr "Qed jitgħabba"
 
 msgid "Mandatory courses"
 msgstr "Korsijiet obbligatorji"
 
+msgid "Minimum number of assessments to validate"
+msgstr "Numru minimu ta' valutazzjonijiet biex jivvalidaw"
+
+msgid "Name"
+msgstr "Isem"
+
 msgid "Name or course code"
 msgstr "Isem jew kodiċi tal-kors"
+
+msgid "No"
+msgstr "Le"
+
+msgid "No results found"
+msgstr "L-ebda riżultat misjub"
+
+msgid "Not found"
+msgstr "Mhux misjub"
+
+msgid "Number of assessments to validate in dependencies"
+msgstr "Numru ta' valutazzjonijiet biex jivvalidaw fid-dipendenzi"
 
 msgid "Other courses"
 msgstr "Korsijiet oħra"
@@ -45229,8 +47104,44 @@ msgstr "Korsijiet oħra"
 msgid "Other courses passed"
 msgstr "Korsijiet oħra mgħoddija"
 
+msgid "Passed"
+msgstr "Għadda"
+
+msgid "Reset"
+msgstr "Irrisettja"
+
+msgid "Save"
+msgstr "Ħlief"
+
+msgid "Search"
+msgstr "Fittex"
+
 msgid "The required number exceeds the selected dependencies."
 msgstr "In-numru meħtieġ jaqbeż id-dipendenzi magħżula."
+
+msgid "This gradebook has no dependency"
+msgstr "Dan il-gradebook m'għandu l-ebda dipendenza"
+
+msgid "Update successful"
+msgstr "Aġġornament b'suċċess"
+
+msgid "Users"
+msgstr "Utenti"
+
+msgid "Weight"
+msgstr "Piż"
+
+msgid "Yes"
+msgstr "Iva"
+
+msgid "Special exports"
+msgstr "Esportazzjonijiet speċjali"
+
+msgid "Special create full backup"
+msgstr "Oħloq backup sħiħ speċjali"
+
+msgid "Special let me select items"
+msgstr "Ħallini nagħżel l-oġġetti speċjali"
 
 msgid "This is a very heavy operation. Run it outside normal usage hours."
 msgstr "Din hija operazzjoni tqila ħafna. Wettha barra s-sigħat normali tal-użu."
@@ -45243,6 +47154,9 @@ msgstr "L-għażla ta' sessjoni tinkludi wkoll id-dokumenti tal-kors bażi."
 
 msgid "No documents to export."
 msgstr "Ebda dokumenti x'jiġu esportati."
+
+msgid "Create a backup"
+msgstr "Oħloq backup"
 
 msgid "Partial score: some answers have not been reviewed yet."
 msgstr "Punteġġ parzjali: xi tweġibiet għadhom ma ġewx riveduti."
@@ -45322,6 +47236,12 @@ msgstr "Dan l-eżerċizzju m'għandu l-ebda mistoqsija biex tiġi kkorretta manw
 msgid "This exercise is locked by gradebook."
 msgstr "Dan l-eżerċizzju huwa msakkar mill-gradebook."
 
+msgid "Assign users to URLs from CSV"
+msgstr "Assenja l-utenti lill-URLs minn CSV"
+
+msgid "Remove users from URLs with a CSV file"
+msgstr "Neħħi l-utenti mill-URLs b'fajl CSV"
+
 msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
 msgstr "Tella' fajl CSV b'żewġ kolonni: username u url. Kull url trid tibda b'https:// u tispiċċa b'/. L-assenjazzjonijiet eżistenti mhux se jitneħħew."
 
@@ -45363,3 +47283,91 @@ msgstr "Linja %s: l-utent '%s' tneħħa minn '%s'."
 
 msgid "Line %s: user '%s' successfully assigned to '%s'."
 msgstr "Linja %s: l-utent '%s' ġie assenjat b'suċċess lil '%s'."
+
+msgid "Slack"
+msgstr "Slack"
+
+msgid "Slack channel"
+msgstr "Kanal Slack"
+
+msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
+msgstr "ID tal-kanal (eż. C0123456789) għan-notifikazzjonijiet ta' dan il-kors. Ħalli vojt biex tuża l-kanal tal-pjattaforma. Stieden l-app Slack fil-kanal l-ewwel."
+
+msgid "this password  is too simple. Use a pass like this"
+msgstr "din il-password hija sempliċi wisq. Uża password bħal din"
+
+msgid "This version will be restored. The current content stays in the history."
+msgstr "Din il-verżjoni se tiġi restawrata. Il-kontenut attwali jibqa' fl-istorja."
+
+msgid "The content has changed. Reload the page and try again."
+msgstr "Il-kontenut inbidel. Erġa' tella' l-paġna u pprova mill-ġdid."
+
+msgid "Only HTML documents keep versions, from their first change on."
+msgstr "Dokumenti HTML biss iżommu verżjonijiet, mill-ewwel bidla tagħhom 'il quddiem."
+
+msgid "Initial content"
+msgstr "Kontenut inizjali"
+
+msgid "Resources with changes to their title or content. Only the text is kept: dates, settings and the work of the learners are not included."
+msgstr "Riżorsi b'bidliet fit-titlu jew fil-kontenut. Jinżamm biss it-test: id-dati, is-settings u x-xogħol tal-istudenti mhumiex inklużi."
+
+msgid "Assign courses to URLs from CSV"
+msgstr "Assenja korsijiet lil URLs minn CSV"
+
+msgid "Remove courses from URLs with a CSV file"
+msgstr "Neħħi korsijiet minn URLs b'fajl CSV"
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
+msgstr "Tella' fajl CSV b'żewġ kolonni: code u url. Kull url trid tibda b'https:// u tispiċċa b'/. L-assenjazzjonijiet eżistenti mhux se jitneħħew."
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Only existing assignments will be removed."
+msgstr "Tella' fajl CSV b'żewġ kolonni: code u url. Kull url trid tibda b'https:// u tispiċċa b'/. Se jitneħħew biss l-assenjazzjonijiet eżistenti."
+
+msgid "Are you sure you want to remove courses from URLs in batch?"
+msgstr "Int żgur li trid tneħħi korsijiet minn URLs f'lott?"
+
+msgid "Back to course assignment page"
+msgstr "Lura għall-paġna tal-assenjazzjoni tal-korsijiet"
+
+msgid "Remove courses"
+msgstr "Neħħi korsijiet"
+
+msgid "Line %s: missing course code or URL."
+msgstr "Linja %s: nieqes kodiċi tal-kors jew URL."
+
+msgid "Line %s: course '%s' not found."
+msgstr "Linja %s: il-kors '%s' ma nstabx."
+
+msgid "Line %s: course '%s' is already assigned to '%s'."
+msgstr "Linja %s: il-kors '%s' diġà assenjat lil '%s'."
+
+msgid "Line %s: course '%s' successfully assigned to '%s'."
+msgstr "Linja %s: il-kors '%s' ġie assenjat b'suċċess lil '%s'."
+
+msgid "Line %s: course '%s' removed from '%s'."
+msgstr "Linja %s: il-kors '%s' tneħħa minn '%s'."
+
+msgid "Line %s: no relation found between course and URL."
+msgstr "Linja %s: ma nstabit l-ebda relazzjoni bejn il-kors u l-URL."
+
+msgid "Number of terms"
+msgstr "Numru ta' termini"
+
+msgid "Result (edit before import)"
+msgstr "Riżultat (editja qabel l-importazzjoni)"
+
+msgid "Detected terms: %s"
+msgstr "Termini identifikati: %s"
+
+msgid "Restore default prompt"
+msgstr "Irrestawra l-prompt default"
+
+msgid "Errors"
+msgstr "Żbalji"
+
+msgid "Terms"
+msgstr "Termini"
+
+msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
+msgstr "Iġġenera suġġerimenti għall-glossarju bl-AI, irrevedi/editja r-riżultat, imbagħad importah fil-glossarju tal-kors."
+

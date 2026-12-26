@@ -21,6 +21,7 @@ use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\ValidationTokenHelper;
 use Chamilo\CourseBundle\Entity\CLp;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
+use Doctrine\DBAL\Types\Types;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 /**
@@ -973,14 +974,8 @@ class TicketManager
                 ticket.*,
                 ticket.id ticket_id,
                 status.title AS status_title,
-                ticket.start_date,
-                ticket.sys_lastedit_datetime,
                 cat.title AS category_title,
-                priority.title AS priority_title,
-                ticket.total_messages AS total_messages,
-                ticket.message AS message,
-                ticket.subject AS subject,
-                ticket.assigned_last_user
+                priority.title AS priority_title
             FROM $table_support_tickets ticket
             LEFT JOIN $table_support_category cat
             ON (cat.id = ticket.category_id)
@@ -1384,8 +1379,9 @@ class TicketManager
                     api_get_timezone()
                 );
                 $row['course_url'] = null;
-                if (0 != $row['course_id']) {
-                    $course = api_get_course_info_by_id($row['course_id']);
+                // An empty value is no course: NULL, 0, and the '' that Oracle gives for a NULL.
+                if (!empty($row['course_id'])) {
+                    $course = api_get_course_info_by_id((int) $row['course_id']);
                     $sessionId = 0;
                     if ($row['session_id']) {
                         $sessionId = $row['session_id'];
@@ -1835,6 +1831,10 @@ class TicketManager
         $now = api_get_utc_datetime();
         $userId = api_get_user_id();
         $accessUrlId = (int) Container::getAccessUrlUtil()->getCurrent()->getId();
+        // More than 7 days between the dates (DATE_DIFF) is a last edit before the midnight that starts the day 7 days
+        // ago: a plain comparison, which every database takes (Oracle's TRUNC() does not take a bound text).
+        $nowDate = new DateTime($now, new DateTimeZone('UTC'));
+        $cutoff = (clone $nowDate)->setTime(0, 0)->modify('-7 days');
 
         Container::getEntityManager()->createQueryBuilder()
             ->update(Ticket::class, 'ticket')
@@ -1842,7 +1842,7 @@ class TicketManager
             ->set('ticket.lastEditUserId', ':userId')
             ->set('ticket.lastEditDateTime', ':now')
             ->set('ticket.endDate', ':now')
-            ->where('DATE_DIFF(:now, ticket.lastEditDateTime) > 7')
+            ->where('ticket.lastEditDateTime < :cutoff')
             ->andWhere('IDENTITY(ticket.status) <> :closed')
             ->andWhere('IDENTITY(ticket.status) <> :newStatus')
             ->andWhere('IDENTITY(ticket.status) <> :forwarded')
@@ -1851,7 +1851,8 @@ class TicketManager
             ->setParameter('newStatus', self::STATUS_NEW)
             ->setParameter('forwarded', self::STATUS_FORWARDED)
             ->setParameter('userId', (int) $userId)
-            ->setParameter('now', $now)
+            ->setParameter('now', $nowDate, Types::DATETIME_MUTABLE)
+            ->setParameter('cutoff', $cutoff, Types::DATETIME_MUTABLE)
             ->setParameter('accessUrlId', $accessUrlId)
             ->getQuery()
             ->execute()
@@ -1997,7 +1998,7 @@ class TicketManager
                           OR CONCAT(usr.lastname, \' \', usr.firstname) LIKE :requestUserLike
                           OR usr.username LIKE :requestUserLike)'
                     )
-                    ->setParameter('requestUser', $keyword_request_user)
+                    ->setParameter('requestUser', (int) $keyword_request_user)
                     ->setParameter('requestUserLike', '%'.$keyword_request_user.'%')
                 ;
             }

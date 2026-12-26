@@ -65,7 +65,7 @@ final class SessionResultsMove
             ? 'SELECT r.user_id FROM session_rel_course_rel_user r INNER JOIN user u ON u.id = r.user_id WHERE r.c_id = ? AND r.session_id = ? AND r.status = ? AND u.active <> ? ORDER BY r.user_id'
             : 'SELECT r.user_id FROM course_rel_user r INNER JOIN user u ON u.id = r.user_id WHERE r.c_id = ? AND r.relation_type <> ? AND r.status = ? AND u.active <> ? ORDER BY r.user_id';
         $ids = $db->fetchFirstColumn(
-            $membershipSql.' LIMIT '.(self::MAX_LEARNERS + 1).$suffix,
+            $membershipSql.RowLock::limit($db, self::MAX_LEARNERS + 1, $suffix),
             [$cid, $from > 0 ? $from : COURSE_RELATION_TYPE_RRHH, $from > 0 ? Session::STUDENT : CourseRelUser::STUDENT, USER_SOFT_DELETED]
         );
         if (\count($ids) > self::MAX_LEARNERS) {
@@ -153,34 +153,34 @@ final class SessionResultsMove
         $rows = [];
         foreach (self::TABLES as $key => [$table, $id, $owner]) {
             $rows[$key] = $db->fetchAllAssociative(
-                "SELECT * FROM $table WHERE c_id = ? AND $owner = ? AND COALESCE(session_id, 0) = ? ORDER BY $id LIMIT ".(self::MAX_ROWS + 1).$suffix,
+                "SELECT * FROM $table WHERE c_id = ? AND $owner = ? AND COALESCE(session_id, 0) = ? ORDER BY $id".RowLock::limit($db, self::MAX_ROWS + 1, $suffix),
                 [$course, $user, $session]
             );
         }
         foreach (['qualifications' => ['track_e_attempt_qualify', 'exe_id'], 'confirmations' => ['track_e_exercise_confirmation', 'attempt_id']] as $key => [$table, $foreignKey]) {
             $rows[$key] = $db->fetchAllAssociative(
-                "SELECT t.* FROM $table t INNER JOIN track_e_exercises e ON e.exe_id = t.$foreignKey WHERE e.c_id = ? AND e.exe_user_id = ? AND COALESCE(e.session_id, 0) = ? ORDER BY t.id LIMIT ".(self::MAX_ROWS + 1).$suffix,
+                "SELECT t.* FROM $table t INNER JOIN track_e_exercises e ON e.exe_id = t.$foreignKey WHERE e.c_id = ? AND e.exe_user_id = ? AND COALESCE(e.session_id, 0) = ? ORDER BY t.id".RowLock::limit($db, self::MAX_ROWS + 1, $suffix),
                 [$course, $user, $session]
             );
         }
         // Dependent answers and item views retain their foreign keys. Include them in the revision
         // and row locks so a concurrent change invalidates the preview rather than moving stale data.
         $rows['answers'] = $db->fetchAllAssociative(
-            'SELECT a.* FROM track_e_attempt a INNER JOIN track_e_exercises e ON e.exe_id = a.exe_id WHERE e.c_id = ? AND e.exe_user_id = ? AND COALESCE(e.session_id, 0) = ? ORDER BY a.id LIMIT '.(self::MAX_ROWS + 1).$suffix,
+            'SELECT a.* FROM track_e_attempt a INNER JOIN track_e_exercises e ON e.exe_id = a.exe_id WHERE e.c_id = ? AND e.exe_user_id = ? AND COALESCE(e.session_id, 0) = ? ORDER BY a.id'.RowLock::limit($db, self::MAX_ROWS + 1, $suffix),
             [$course, $user, $session]
         );
         $rows['itemViews'] = $db->fetchAllAssociative(
-            'SELECT i.* FROM c_lp_item_view i INNER JOIN c_lp_view v ON v.iid = i.lp_view_id WHERE v.c_id = ? AND v.user_id = ? AND COALESCE(v.session_id, 0) = ? ORDER BY i.iid LIMIT '.(self::MAX_ROWS + 1).$suffix,
+            'SELECT i.* FROM c_lp_item_view i INNER JOIN c_lp_view v ON v.iid = i.lp_view_id WHERE v.c_id = ? AND v.user_id = ? AND COALESCE(v.session_id, 0) = ? ORDER BY i.iid'.RowLock::limit($db, self::MAX_ROWS + 1, $suffix),
             [$course, $user, $session]
         );
         foreach (['agenda' => ['c_calendar_event', 'rn.creator_id'], 'assignments' => ['c_assignment', 'r.user_id']] as $key => [$table, $owner]) {
             $rows[$key] = $db->fetchAllAssociative(
-                "SELECT rl.*, r.iid AS item_id, rn.title AS item_title FROM $table r INNER JOIN resource_node rn ON rn.id = r.resource_node_id INNER JOIN resource_link rl ON rl.resource_node_id = rn.id WHERE rl.c_id = ? AND $owner = ? AND COALESCE(rl.session_id, 0) = ? AND rl.deleted_at IS NULL ORDER BY rl.id LIMIT ".(self::MAX_ROWS + 1).$suffix,
+                "SELECT rl.*, r.iid AS item_id, rn.title AS item_title FROM $table r INNER JOIN resource_node rn ON rn.id = r.resource_node_id INNER JOIN resource_link rl ON rl.resource_node_id = rn.id WHERE rl.c_id = ? AND $owner = ? AND COALESCE(rl.session_id, 0) = ? AND rl.deleted_at IS NULL ORDER BY rl.id".RowLock::limit($db, self::MAX_ROWS + 1, $suffix),
                 [$course, $user, $session]
             );
         }
         $rows['dropboxPosts'] = $db->fetchAllAssociative(
-            'SELECT p.* FROM c_dropbox_post p INNER JOIN c_dropbox_file f ON f.iid = p.file_id WHERE f.c_id = ? AND f.uploader_id = ? AND COALESCE(f.session_id, 0) = ? ORDER BY p.iid LIMIT '.(self::MAX_ROWS + 1).$suffix,
+            'SELECT p.* FROM c_dropbox_post p INNER JOIN c_dropbox_file f ON f.iid = p.file_id WHERE f.c_id = ? AND f.uploader_id = ? AND COALESCE(f.session_id, 0) = ? ORDER BY p.iid'.RowLock::limit($db, self::MAX_ROWS + 1, $suffix),
             [$course, $user, $session]
         );
 
@@ -213,7 +213,7 @@ final class SessionResultsMove
             if (isset($quizKeys[$row['exe_exo_id'].':'.$row['orig_lp_id'].':'.$row['orig_lp_item_id']])) {
                 $errors[] = 'The destination already contains results for the same exercise or learning path.';
             }
-            if (!\in_array($row['status'], ['', 'completed'], true)) {
+            if (!\in_array((string) $row['status'], ['', 'completed'], true)) {
                 $errors[] = 'An exercise attempt is not completed.';
             }
             if (!$this->available($db, 'c_quiz', (int) $row['exe_exo_id'], $course, $from) || !$this->available($db, 'c_quiz', (int) $row['exe_exo_id'], $course, $to)) {

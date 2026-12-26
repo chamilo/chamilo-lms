@@ -51,8 +51,15 @@ final class CalendarEventStateProvider implements ProviderInterface
 
         $accessUrl = $this->accessUrlHelper->getCurrent();
 
-        /** @var array<CCalendarEvent> $cCalendarEvents */
-        $cCalendarEvents = $this->collectionProvider->provide($operation, $uriVariables, $context);
+        // An event linked to several recipients is selected once per link: the query cannot ask the database for
+        // DISTINCT events (the text of an event is a CLOB on Oracle), and this collection is not paginated.
+        $cCalendarEvents = [];
+
+        /** @var CCalendarEvent $event */
+        foreach ($this->collectionProvider->provide($operation, $uriVariables, $context) as $event) {
+            $cCalendarEvents[$event->getIid()] = $event;
+        }
+        $cCalendarEvents = array_values($cCalendarEvents);
         $userSessions = [];
 
         $courseId = (int) ($this->cidReqHelper->getCourseId() ?? 0);

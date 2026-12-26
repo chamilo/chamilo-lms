@@ -831,6 +831,9 @@ final class WorkListsCharacterizationTest extends KernelTestCase
 
     private function setCourseSetting(int $courseId, string $variable, string $value): void
     {
+        // One row per setting: a second row for the same variable would be read in the order the database
+        // happens to return them, which is not the same on every platform.
+        $this->conn->delete('c_course_setting', ['c_id' => $courseId, 'variable' => $variable]);
         $this->conn->insert('c_course_setting', [
             'c_id' => $courseId,
             'variable' => $variable,

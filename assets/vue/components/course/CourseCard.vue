@@ -76,7 +76,7 @@
 
               <div
                 v-if="showCourseDuration && courseDurationSeconds"
-                class="text-gray-50 font-normal text-caption"
+                class="text-gray-90 font-normal text-caption"
               >
                 ({{ (courseDurationSeconds / 60 / 60).toFixed(2) }} hours)
               </div>
@@ -208,7 +208,7 @@
           <BaseAvatarList :users="teachers" />
           <div
             v-if="languageLabel"
-            class="flex items-center gap-2 text-xs mt-4 font-semibold tracking-wide text-gray-50"
+            class="flex items-center gap-2 text-xs mt-4 font-semibold tracking-wide text-gray-90"
           >
             <BaseIcon icon="globe" />
             {{ languageLabel }}
@@ -345,7 +345,7 @@
                         >({{ it.count }})</span
                       >
                     </span>
-                    <span class="text-xs text-gray-50">{{ t("Open") }}</span>
+                    <span class="text-xs text-gray-90">{{ t("Open") }}</span>
                   </a>
                   <button
                     v-else
@@ -361,13 +361,13 @@
                         >({{ it.count }})</span
                       >
                     </span>
-                    <span class="text-xs text-gray-50">{{ t("Open") }}</span>
+                    <span class="text-xs text-gray-90">{{ t("Open") }}</span>
                   </button>
                 </li>
               </ul>
               <div
                 v-if="notificationsMeta.lastAccess"
-                class="mt-3 text-[11px] text-gray-50"
+                class="mt-3 text-[11px] text-gray-90"
               >
                 {{ t("Last access") }}: {{ notificationsMeta.lastAccess }}
               </div>

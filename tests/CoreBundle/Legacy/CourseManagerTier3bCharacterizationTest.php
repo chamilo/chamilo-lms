@@ -135,6 +135,10 @@ final class CourseManagerTier3bCharacterizationTest extends KernelTestCase
 
     public function testUnsubscribeUserClearsGroupForumAndMailQueueRowsOfThatCourseOnly(): void
     {
+        if ($this->isOracle()) {
+            self::markTestSkipped('The rows are inserted without their parents after SET FOREIGN_KEY_CHECKS = 0, which Oracle cannot do without DDL (its foreign keys stay enforced).');
+        }
+
         $course = $this->createCourse('cm3b_unsub_a');
         $other = $this->createCourse('cm3b_unsub_b');
         $user = $this->createUser('cm3b_unsub_user');
@@ -229,6 +233,10 @@ final class CourseManagerTier3bCharacterizationTest extends KernelTestCase
 
     public function testDeleteCourseClearsItsRowsInEveryTableItNamesAndLeavesOtherCoursesAlone(): void
     {
+        if ($this->isOracle()) {
+            self::markTestSkipped('The rows are inserted without their parents after SET FOREIGN_KEY_CHECKS = 0, which Oracle cannot do without DDL (its foreign keys stay enforced).');
+        }
+
         $course = $this->createCourse('cm3b_del_a');
         $other = $this->createCourse('cm3b_del_b');
         $user = $this->createUser('cm3b_del_user');

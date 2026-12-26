@@ -473,7 +473,7 @@ final class SessionEditController extends AbstractController
         foreach ($this->dateGetters() as $key => $getter) {
             $rawDates[$key] = $session->{$getter}()?->format('Y-m-d H:i:s');
         }
-        $revision = hash('sha256', serialize([$fields, $rawDates, $session->getDescription(), $extra, $reinscription, $replication, $parentReadOnly, $session->getImage()?->getId()->toRfc4122()]));
+        $revision = hash('sha256', serialize([$fields, $rawDates, $session->getDescription() ?? '', $extra, $reinscription, $replication, $parentReadOnly, $session->getImage()?->getId()->toRfc4122()]));
 
         return [
             'id' => $session->getId(), 'fields' => $fields, 'categories' => $categories, 'statuses' => $statuses,

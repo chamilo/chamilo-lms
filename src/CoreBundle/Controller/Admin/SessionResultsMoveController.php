@@ -33,6 +33,8 @@ use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
+use Symfony\Component\Lock\LockFactory;
+use Symfony\Component\Lock\Store\FlockStore;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -132,10 +134,10 @@ final class SessionResultsMoveController extends AbstractController
         }
         [$course, $source, $destination] = $this->pair($payload, $portal);
         $db = $this->em->getConnection();
-        if (!$db->getDatabasePlatform() instanceof AbstractMySQLPlatform) {
-            return $this->reply(['error' => 'Moving session results requires the supported MySQL or MariaDB database.'], 422);
-        }
-        $database = (string) $db->fetchOne('SELECT DATABASE()');
+        // Named locks of the database on MySQL and MariaDB, lock files elsewhere, as in the other session tools.
+        $mysql = $db->getDatabasePlatform() instanceof AbstractMySQLPlatform;
+        $database = $mysql ? (string) $db->fetchOne('SELECT DATABASE()') : serialize($db->getParams());
+        $locks = $mysql ? null : new LockFactory(new FlockStore());
         $keys = [hash('sha256', 'chamilo:session-results-move:'.$database.':'.$course->getId())];
         foreach (array_filter([$source, $destination]) as $session) {
             // Same lock as session enrollment and the other administrative session tools.
@@ -147,10 +149,11 @@ final class SessionResultsMoveController extends AbstractController
 
         try {
             foreach ($keys as $key) {
-                if (1 !== (int) $db->fetchOne('SELECT GET_LOCK(?, 0)', [$key])) {
+                $lock = $locks?->createLock($key, null);
+                if (!($lock ? $lock->acquire() : 1 === (int) $db->fetchOne('SELECT GET_LOCK(?, 0)', [$key]))) {
                     return $this->reply(['error' => 'Another session operation is in progress. Please try again later.'], 409);
                 }
-                $locked[] = $key;
+                $locked[$key] = $lock;
             }
             $db->beginTransaction();
             $transaction = true;
@@ -196,8 +199,12 @@ final class SessionResultsMoveController extends AbstractController
             if ($transaction && $db->isTransactionActive()) {
                 $db->rollBack();
             }
-            foreach (array_reverse($locked) as $key) {
-                $db->fetchOne('SELECT RELEASE_LOCK(?)', [$key]);
+            foreach (array_reverse($locked, true) as $key => $lock) {
+                if ($lock) {
+                    $lock->release();
+                } else {
+                    $db->fetchOne('SELECT RELEASE_LOCK(?)', [$key]);
+                }
             }
         }
     }

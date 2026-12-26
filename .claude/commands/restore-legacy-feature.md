@@ -260,7 +260,7 @@ Create `assets/vue/views/<domain>/YourFeatureView.vue` (one file per logical pag
 - Read/view/export/list → `type="primary"`
 - Update/edit/configure/move → `type="secondary"`
 - Delete/disable/remove → `type="danger"`
-- Cancel/dismiss → `type="plain"`
+- Cancel/dismiss → `type="tertiary-alternative"`
 - Buttons are for actions only — never style a non-action link as a button.
 
 **Icons — `<BaseIcon icon="{key}" />`** (see CLAUDE.md "Icons"). `icon` takes a key of
@@ -273,11 +273,13 @@ to the canonical MDI icon below:
 - Visible/invisible: `mdi-eye` / `mdi-eye-off`
 - Active/inactive: `mdi-toggle-switch` / `mdi-toggle-switch-off`
 
-**Status badges:**
-- Planned/info: `bg-blue-100 text-blue-700`
-- Active/success: `bg-green-100 text-green-700`
-- Finished/neutral: `bg-gray-100 text-gray-700`
-- Error/cancelled: `bg-red-100 text-red-700`
+**Status badges and notices:** use `BaseTag` for a status in a list and `BaseMessage` for a notice inside a page (see AGENTS.md
+"Notices and statuses"). Never build them with colour utilities: Tailwind's default colours (`bg-blue-100`, `text-gray-600`) do not
+exist in this theme and produce no CSS (see AGENTS.md "Colours"). A helper that picks the colour returns a `type`:
+- Planned/info: `info`
+- Active/success: `success`
+- Finished/neutral: `neutral`
+- Error/cancelled: `danger`
 
 **Tables:** `BaseTable` wrapping PrimeVue `DataTable`. Key props: `:values`, `:total-items`,
 `:is-loading`, `:lazy`, `@page`, `@sort`.

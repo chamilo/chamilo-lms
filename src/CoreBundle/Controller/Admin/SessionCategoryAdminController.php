@@ -336,6 +336,10 @@ final class SessionCategoryAdminController extends AbstractController
                 throw $this->createNotFoundException();
             }
             $row['id'] = (int) $row['id'];
+            // Oracle (beta) gives a date with its time: the revision must match the one of the unlocked read.
+            foreach (['date_start', 'date_end'] as $key) {
+                $row[$key] = null === $row[$key] ? null : substr((string) $row[$key], 0, 10);
+            }
 
             return $row;
         }

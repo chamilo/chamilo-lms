@@ -862,6 +862,11 @@ class ResourceNodeVoter extends Voter
                 return false;
             }
 
+            // Only the admins enter a hidden course.
+            if ($course->isHidden()) {
+                continue;
+            }
+
             $foundCourseLink = true;
             if (!$this->studentAccessChecker->isDisabled($user, $course, $session)) {
                 return false;

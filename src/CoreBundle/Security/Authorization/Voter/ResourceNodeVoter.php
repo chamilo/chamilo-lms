@@ -786,6 +786,11 @@ class ResourceNodeVoter extends Voter
             return true;
         }
 
+        // A hidden course is not visible to anyone except admins, who are granted earlier.
+        if ($linkCourse->isHidden()) {
+            return $user instanceof User && $this->mayReadThroughOtherCourse($link, $user);
+        }
+
         if ($linkCourse->isPublic()) {
             return true;
         }
@@ -801,6 +806,26 @@ class ResourceNodeVoter extends Voter
         }
 
         return $user instanceof User && $this->belongsToResourceCourse($resourceNode, $user);
+    }
+
+    private function mayReadThroughOtherCourse(ResourceLink $link, User $user): bool
+    {
+        foreach ($link->getResourceNode()->getResourceLinks() as $other) {
+            $otherCourse = $other->getCourse();
+            if ($other === $link
+                || !$otherCourse instanceof Course
+                || $otherCourse->isHidden()
+                || ResourceLink::VISIBILITY_PUBLISHED !== $other->getVisibility()
+            ) {
+                continue;
+            }
+
+            if ($this->mayUseDefaultReadFallback($other, $other->getResourceNode(), $user)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -963,12 +988,16 @@ class ResourceNodeVoter extends Voter
     private function belongsToLink(ResourceLink $link, User $user): bool
     {
         // Corrections and feedback are linked to the student they were sent to.
+        $linkCourse = $link->getCourse();
+        if ($linkCourse instanceof Course && $linkCourse->isHidden()) {
+            return false;
+        }
+
         $linkUser = $link->getUser();
         if ($linkUser instanceof User && $linkUser->getId() === $user->getId()) {
             return true;
         }
 
-        $linkCourse = $link->getCourse();
         if (!$linkCourse instanceof Course) {
             return false;
         }

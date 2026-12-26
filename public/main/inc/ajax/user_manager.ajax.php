@@ -111,7 +111,9 @@ switch ($action) {
                     var url = "'.$url.'";
                     var params = $("#send_message").serialize();
                     $.ajax({
-                        url: url+"&"+params,
+                        type: "POST",
+                        url: url,
+                        data: params,
                         success:function(data) {
                             $("#subject_id").val("");
                             $("#content_id").val("");

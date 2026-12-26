@@ -114,11 +114,11 @@ class ReplaceDocumentFileAction extends BaseResourceFileAction
         $resourceFile->setOriginalName($newFileName);
         $resourceNode->setUpdatedAt(new DateTime());
 
-        $em->wrapInTransaction(static function () use ($em, $document, $resourceNode, $resourceFile, $filePath, $before, $history): void {
+        $em->wrapInTransaction(static function () use ($em, $document, $resourceNode, $resourceFile, $resourceNodeRepository, $rel, $before, $history): void {
             $em->persist($document);
             $em->persist($resourceNode);
             $em->persist($resourceFile);
-            $after = false !== $before ? file_get_contents($filePath) : false;
+            $after = false !== $before ? $resourceNodeRepository->getFileSystem()->read($rel) : false;
             if (false !== $before && false !== $after) {
                 $em->lock($resourceNode, LockMode::PESSIMISTIC_WRITE);
                 $history->record($resourceNode, $resourceFile, $before, $after, 'replace');

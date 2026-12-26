@@ -11,6 +11,7 @@ use Chamilo\LtiBundle\Entity\LineItem;
 use Chamilo\LtiBundle\Entity\Platform;
 use Chamilo\LtiBundle\Entity\Token;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\SafeHttpClientHelper;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\PluginSchemaHelper;
 use Firebase\JWT\JWK;
@@ -672,7 +673,13 @@ class ImsLtiPlugin extends Plugin
             return '';
         }
 
-        $jwksRaw = @file_get_contents($tool->getJwksUrl());
+        try {
+            $jwksRaw = SafeHttpClientHelper::create()
+                ->request('GET', (string) $tool->getJwksUrl(), SafeHttpClientHelper::withChamiloProxy(['timeout' => 10]))
+                ->getContent();
+        } catch (\Throwable $e) {
+            return '';
+        }
         if (false === $jwksRaw || '' === trim($jwksRaw)) {
             return '';
         }

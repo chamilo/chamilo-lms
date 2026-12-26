@@ -22,13 +22,12 @@ class MySpace
      */
     public static function isCourseManagedByUser(Course $course, User $user): bool
     {
-        $subscription = $course->getUsers()
-            ->matching(Criteria::create()->where(Criteria::expr()->eq('user', $user)))
-            ->first();
-        if ($subscription instanceof CourseRelUser
-            && (CourseRelUser::TEACHER === $subscription->getStatus() || $subscription->isTutor())
-        ) {
-            return true;
+        // The user can have several subscriptions, such as the one of the HR managers next to the one of the teachers.
+        $subscriptions = $course->getUsers()->matching(Criteria::create()->where(Criteria::expr()->eq('user', $user)));
+        foreach ($subscriptions as $subscription) {
+            if (CourseRelUser::TEACHER === $subscription->getStatus() || $subscription->isTutor()) {
+                return true;
+            }
         }
 
         foreach ($user->getSessionRelCourseRelUsers() as $sessionSubscription) {

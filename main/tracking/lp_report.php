@@ -304,7 +304,7 @@ function getCount()
  *
  * @see SortableTable#get_table_data($from)
  */
-$getData = function ($from, $numberOfItems, $column, $direction) use ($additionalExtraFieldsInfo) {
+$getData = function ($from, $numberOfItems, $column, $direction) use ($additionalExtraFieldsInfo, $action) {
     $sessionId = api_get_session_id();
     $courseCode = api_get_course_id();
     $courseId = api_get_course_int_id();
@@ -347,8 +347,8 @@ $getData = function ($from, $numberOfItems, $column, $direction) use ($additiona
     foreach ($students as $student) {
         $user = [];
         $userId = $student['id'];
-        $user[] = htmlspecialchars($student['firstname'], ENT_QUOTES, 'UTF-8');
-        $user[] = htmlspecialchars($student['lastname'], ENT_QUOTES, 'UTF-8');
+        $user[] = 'export' === $action ? $student['firstname'] : htmlspecialchars($student['firstname'], ENT_QUOTES, 'UTF-8');
+        $user[] = 'export' === $action ? $student['lastname'] : htmlspecialchars($student['lastname'], ENT_QUOTES, 'UTF-8');
         $user[] = $student['username'];
 
         $objExtraValue = new ExtraFieldValue('user');

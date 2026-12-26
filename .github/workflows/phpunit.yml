@@ -1,6 +1,22 @@
 name: PHPUnit 🐛
 
-on: [push, pull_request]
+# Branches with a pull request are tested by the pull request: also running on
+# their pushes would test the same commit twice. For a branch without one, start
+# the workflow by hand.
+#
+# Changes to the instructions for coding agents only are not tested: no test reads
+# these files. A workflow is skipped only when all the changed files are listed.
+on:
+  push:
+    branches: [ master, '[0-9]+.*' ]
+    paths-ignore:
+      - 'AGENTS.md'
+      - '.claude/**'
+  pull_request:
+    paths-ignore:
+      - 'AGENTS.md'
+      - '.claude/**'
+  workflow_dispatch:
 
 permissions:
   contents: read

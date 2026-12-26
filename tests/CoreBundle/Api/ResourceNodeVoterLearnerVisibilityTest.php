@@ -47,6 +47,26 @@ final class ResourceNodeVoterLearnerVisibilityTest extends AbstractApiTest
         $this->assertReadStatus($ctx['courseLearner'], $this->document($ctx['course'], ResourceLink::VISIBILITY_DRAFT), $query, 403);
     }
 
+    /**
+     * Only the admins enter a hidden course, with or without the course in the request.
+     */
+    public function testNobodyReadsADocumentOfAHiddenCourse(): void
+    {
+        $ctx = $this->bootstrapScenario('hidden');
+        $document = $this->document($ctx['course'], ResourceLink::VISIBILITY_PUBLISHED);
+        $sessionDocument = $this->document($ctx['course'], ResourceLink::VISIBILITY_PUBLISHED, $ctx['session']);
+        $this->assertReadStatus($ctx['courseLearner'], $document, '', 200);
+        $this->assertReadStatus($ctx['sessionLearner'], $sessionDocument, '', 200);
+
+        $em = $this->getEntityManager();
+        $em->find(Course::class, $ctx['course']->getId())->setVisibility(Course::HIDDEN);
+        $em->flush();
+
+        $this->assertReadStatus($ctx['courseLearner'], $document, '', 403);
+        $this->assertReadStatus($ctx['courseLearner'], $document, '?cid='.$ctx['course']->getId(), 403);
+        $this->assertReadStatus($ctx['sessionLearner'], $sessionDocument, '', 403);
+    }
+
     public function testSessionLearnerReadsPublishedSessionDocumentOnly(): void
     {
         $ctx = $this->bootstrapScenario('session');

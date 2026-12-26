@@ -19,6 +19,15 @@ $this_section = SECTION_COURSES;
 $work_id = isset($_GET['id']) ? (int) $_GET['id'] : null;
 $my_folder_data = get_work_data_by_id($work_id);
 
+// The data of an assignment is read here with the same access as in work_list.php. The data of a submission is not:
+// view.php shows it.
+if (!empty($my_folder_data) && 'folder' !== $my_folder_data['filetype']) {
+    $my_folder_data = [];
+}
+if (!empty($my_folder_data)) {
+    protectWork($courseInfo, $work_id);
+}
+
 $curdirpath = '';
 $htmlHeadXtra[] = api_get_jqgrid_js();
 $htmlHeadXtra[] = to_javascript_work();

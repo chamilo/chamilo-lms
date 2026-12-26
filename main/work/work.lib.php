@@ -6105,7 +6105,8 @@ function getFileContents($id, $courseInfo, $sessionId = 0, $correction = false, 
             if ($is_editor ||
                 $student_is_owner_of_work ||
                 ($forceAccessForCourseAdmins && $isAllow) ||
-                ($doc_visible_for_all && $work_is_visible)
+                ($doc_visible_for_all && $work_is_visible &&
+                    workGroupIsOpenToUser(get_work_data_by_id($row['parent_id'], $courseInfo['real_id']), $courseInfo))
             ) {
                 $title = $row['title'];
                 if ($correction) {
@@ -6447,12 +6448,57 @@ function getWorkCreatedByUser($user_id, $courseId, $sessionId)
 }
 
 /**
+ * Tells whether the current user may use an assignment as far as its group is concerned: it has no group, or it has
+ * one whose assignment tool is open to the user. The group of the request does not count.
+ * The coaches of the session, the HR managers of the course or session and, when the configuration gives them access
+ * to all the sessions, the teachers of the base course read the assignments of every group.
+ *
+ * @param array $workData   Data of the assignment, as returned by get_work_data_by_id()
  * @param array $courseInfo
- * @param int   $workId
  *
  * @return bool
  */
-function protectWork($courseInfo, $workId)
+function workGroupIsOpenToUser($workData, $courseInfo)
+{
+    $userId = api_get_user_id();
+    $sessionId = api_get_session_id();
+
+    if (empty($workData)) {
+        return false;
+    }
+
+    $workGroupId = (int) ($workData['post_group_id'] ?? 0);
+
+    if ($workGroupId <= 0
+        || GroupManager::user_has_access($userId, $workGroupId, GroupManager::GROUP_TOOL_WORK)
+    ) {
+        return true;
+    }
+
+    if (CourseManager::isUserSubscribedInCourseAsDrh($userId, $courseInfo)) {
+        return true;
+    }
+
+    if ($sessionId <= 0) {
+        return false;
+    }
+
+    return api_is_coach($sessionId, $courseInfo['real_id'], false)
+        || (api_is_drh() && !empty(SessionManager::getSessionFollowedByDrh($userId, $sessionId)))
+        || (api_get_configuration_value('assignment_base_course_teacher_access_to_all_session')
+            && !api_is_student_view_active()
+            && CourseManager::is_course_teacher($userId, $courseInfo['code']));
+}
+
+/**
+ * @param array $courseInfo
+ * @param int   $workId
+ * @param bool  $isOwnSubmission The page only shows a submission of the current user, who keeps reading it after
+ *                               leaving the group
+ *
+ * @return bool
+ */
+function protectWork($courseInfo, $workId, $isOwnSubmission = false)
 {
     $userId = api_get_user_id();
     $groupId = api_get_group_id();
@@ -6484,13 +6530,11 @@ function protectWork($courseInfo, $workId)
         api_not_allowed(true);
     }
 
-    // A group work is only open to the users who have access to the work tool of the group it belongs to,
-    // whatever group (if any) the current request is about, and to the coaches of the session.
-    $workGroupId = (int) ($workData['post_group_id'] ?? 0);
-    $isCoach = $sessionId > 0 && api_is_coach($sessionId, $courseInfo['real_id'], false);
-    if ($workGroupId > 0 && !$isCoach
-        && !GroupManager::user_has_access($userId, $workGroupId, GroupManager::GROUP_TOOL_WORK)
-    ) {
+    if ($isOwnSubmission) {
+        return true;
+    }
+
+    if (!workGroupIsOpenToUser($workData, $courseInfo)) {
         api_not_allowed(true);
     }
 

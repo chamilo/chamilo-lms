@@ -78,6 +78,19 @@ if (!in_array(
     api_protect_teacher_script(true);
 }
 
+// The grids of submissions are open to the users who may open the page that shows each of them.
+if (in_array($action, ['get_work_user_list', 'get_work_user_list_others', 'get_work_user_list_all'])) {
+    require_once api_get_path(SYS_CODE_PATH).'work/work.lib.php';
+    $workCourseInfo = api_get_course_info();
+    if ('get_work_user_list_all' !== $action) {
+        protectWork($workCourseInfo, $_REQUEST['work_id'] ?? 0);
+    } elseif (!api_is_allowed_to_edit() && !api_is_coach()
+        && !CourseManager::isUserSubscribedInCourseAsDrh(api_get_user_id(), $workCourseInfo)
+    ) {
+        api_not_allowed(true);
+    }
+}
+
 $toRemove = ['extra_access_start_date', 'extra_access_end_date'];
 
 // Search features

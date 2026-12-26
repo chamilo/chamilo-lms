@@ -4,7 +4,9 @@
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\Session as SessionEntity;
+use Chamilo\CoreBundle\Entity\SessionRelCourse;
 use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
+use Chamilo\CoreBundle\Entity\SessionRelUser;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\SessionConditionHelper;
@@ -22,7 +24,8 @@ use Doctrine\Common\Collections\Criteria;
 class MySpace
 {
     /**
-     * Whether the user teaches or tutors the course, or coaches it in one of its sessions.
+     * Whether the user teaches or tutors the course, or coaches it in one of its sessions. An HR manager and a
+     * session administrator also reach the courses assigned to them, directly or through a session.
      */
     public static function isCourseManagedByUser(Course $course, User $user): bool
     {
@@ -30,6 +33,9 @@ class MySpace
         $subscriptions = $course->getUsers()->matching(Criteria::create()->where(Criteria::expr()->eq('user', $user)));
         foreach ($subscriptions as $subscription) {
             if (CourseRelUser::TEACHER === $subscription->getStatus() || $subscription->isTutor()) {
+                return true;
+            }
+            if ($user->isHRM() && COURSE_RELATION_TYPE_HRM === $subscription->getRelationType()) {
                 return true;
             }
         }
@@ -48,7 +54,33 @@ class MySpace
             }
         }
 
-        return false;
+        $relationTypes = [];
+        if ($user->isHRM()) {
+            $relationTypes[] = SessionEntity::HRM;
+        }
+        if ($user->isSessionAdmin()) {
+            $relationTypes[] = SessionEntity::SESSION_ADMIN;
+        }
+        if ([] === $relationTypes) {
+            return false;
+        }
+
+        // One query: a session administrator can have hundreds of sessions.
+        $count = Container::getEntityManager()->createQueryBuilder()
+            ->select('COUNT(sru.id)')
+            ->from(SessionRelUser::class, 'sru')
+            ->innerJoin(SessionRelCourse::class, 'src', 'WITH', 'src.session = sru.session')
+            ->where('IDENTITY(sru.user) = :userId')
+            ->andWhere('IDENTITY(src.course) = :courseId')
+            ->andWhere('sru.relationType IN (:relationTypes)')
+            ->setParameter('userId', (int) $user->getId())
+            ->setParameter('courseId', (int) $course->getId())
+            ->setParameter('relationTypes', $relationTypes)
+            ->getQuery()
+            ->getSingleScalarResult()
+        ;
+
+        return (int) $count > 0;
     }
 
     /**

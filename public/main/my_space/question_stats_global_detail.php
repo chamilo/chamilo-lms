@@ -29,7 +29,7 @@ $courseOptions = [];
 $exerciseList = [];
 $selectedExercises = [];
 
-$isPlatformAdmin = api_is_platform_admin(true, true);
+$isPlatformAdmin = api_is_platform_admin();
 $currentUser = api_get_user_entity();
 
 if (!empty($courseIdList)) {

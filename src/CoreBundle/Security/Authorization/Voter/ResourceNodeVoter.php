@@ -118,6 +118,10 @@ class ResourceNodeVoter extends Voter
             return true;
         }
 
+        if ('files' === $resourceTypeName && $this->isDeletedCourseDocument($resourceNode)) {
+            return false;
+        }
+
         if (self::VIEW === $attribute && $this->canViewOwnStudentPublicationRelatedResource($resourceNode, $token)) {
             return true;
         }
@@ -767,6 +771,31 @@ class ResourceNodeVoter extends Voter
         }
 
         return false;
+    }
+
+    /**
+     * Deleting a document, or one of its folders, removes the CDocument but keeps the node and its file.
+     */
+    private function isDeletedCourseDocument(ResourceNode $resourceNode): bool
+    {
+        $nodeIds = [];
+        $node = $resourceNode;
+        while ('files' === $node?->getResourceType()->getTitle()) {
+            $parent = $node->getParent();
+            // The "Documents" root of a course has never had a CDocument.
+            $isRoot = 'files' !== $parent?->getResourceType()->getTitle() && 'Documents' === $node->getTitle();
+            if (!$isRoot) {
+                $nodeIds[] = (int) $node->getId();
+            }
+            $node = $parent;
+        }
+
+        // Personal files share the resource type, but they hang from the node of their user.
+        if ([] === $nodeIds || ($node && 'courses' !== $node->getResourceType()->getTitle())) {
+            return false;
+        }
+
+        return \count($nodeIds) !== $this->entityManager->getRepository(CDocument::class)->count(['resourceNode' => $nodeIds]);
     }
 
     /**

@@ -3,6 +3,7 @@
 /* For licensing terms, see /license.txt */
 
 use Chamilo\CoreBundle\Entity\Message;
+use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\Usergroup;
 use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Enums\ObjectIcon;
@@ -59,29 +60,53 @@ $allowToQualify = api_is_allowed_to_edit(null, true) ||
 // 2) Every other role -- teachers, coaches, course tutors, session admins, HR
 //    managers (DRH) and student bosses -- may only view a student they have an
 //    actual relationship with: a shared course (as teacher), a shared session
-//    (as coach, or as the session admin managing it), a course they tutor
-//    where the student is enrolled, a student they are the boss of, or a
-//    student followed by them as HRM.
+//    (as coach), a course they tutor where the student is enrolled, a student
+//    they are the boss of, or a student followed by them as HRM. This closes
+//    the hole where a session admin, HRM user or student boss could read any
+//    student's data just by changing the student GET parameter.
+//
+// A relationship to the student alone is not enough once this request names a
+// specific course (cid) or session (sid): a session admin managing session A,
+// or an HRM following a different session of the same student, must not reach
+// session B's or an unrelated course's data of that same student just by
+// changing cid/sid. MySpace::isCourseManagedByUser() already resolves this for
+// a named course (it checks the HRM/session-admin relation against THAT
+// course specifically); SessionManager::getSessionsForAdmin()/
+// getSessionFollowedByDrh() do the same for a named session. $isAuthorizedForSession()
+// below applies the same per-session check wherever a session id arrives
+// through a different request parameter (export_to_pdf's session_to_export).
 $isGlobalAdmin = api_is_platform_admin();
+$actorId = api_get_user_id();
+$actorUser = api_get_user_entity();
 
 $tracksThisStudent = false;
 if (!$isGlobalAdmin && !empty($studentId)) {
-    $actorId = api_get_user_id();
     $tracksThisStudent =
         UserManager::isTeacherOfStudent($actorId, $studentId)
         || Tracking::is_allowed_to_coach_student($actorId, $studentId)
         || (api_is_student_boss()
-            && in_array($actorId, array_map('intval', array_column(UserManager::getStudentBossList($studentId), 'boss_id')), true))
-        || (api_is_drh() && UserManager::is_user_followed_by_drh($studentId, $actorId));
+            && in_array($actorId, array_map('intval', array_column(UserManager::getStudentBossList($studentId), 'boss_id')), true));
 
-    if (!$tracksThisStudent && api_is_session_admin()) {
-        $managedSessionIds = array_column(SessionManager::getSessionsForAdmin($actorId), 'id');
-        $tblSessionUser = Database::get_main_table(TABLE_MAIN_SESSION_USER);
-        $tblSessionCourseUser = Database::get_main_table(TABLE_MAIN_SESSION_COURSE_USER);
-        $sql = "SELECT session_id FROM $tblSessionUser WHERE user_id = $studentId
-                UNION SELECT session_id FROM $tblSessionCourseUser WHERE user_id = $studentId";
-        $studentSessionIds = array_column(Database::store_result(Database::query($sql), 'ASSOC'), 'session_id');
-        $tracksThisStudent = [] !== array_intersect($managedSessionIds, $studentSessionIds);
+    if (!$tracksThisStudent && (api_is_drh() || api_is_session_admin())) {
+        if (null !== $course) {
+            $tracksThisStudent = $actorUser instanceof User && MySpace::isCourseManagedByUser($course, $actorUser);
+        } elseif (!empty($sessionId)) {
+            $tracksThisStudent = api_is_session_admin()
+                ? in_array($sessionId, array_column(SessionManager::getSessionsForAdmin($actorId), 'id'), true)
+                : [] !== SessionManager::getSessionFollowedByDrh($actorId, $sessionId);
+        } else {
+            // No course/session named (e.g. the "My learners" list view): fall back to "follows/manages
+            // at least one of the student's courses/sessions".
+            $tracksThisStudent = api_is_drh()
+                ? UserManager::is_user_followed_by_drh($studentId, $actorId)
+                : [] !== array_intersect(
+                    array_column(SessionManager::getSessionsForAdmin($actorId), 'id'),
+                    array_column(Database::store_result(Database::query(
+                        'SELECT session_id FROM '.Database::get_main_table(TABLE_MAIN_SESSION_USER)." WHERE user_id = $studentId
+                        UNION SELECT session_id FROM ".Database::get_main_table(TABLE_MAIN_SESSION_COURSE_USER)." WHERE user_id = $studentId"
+                    ), 'ASSOC'), 'session_id')
+                );
+        }
     }
 
     // A course tutor keeps access, but only to students enrolled in the course
@@ -105,13 +130,25 @@ if (empty($studentId) || (!$isGlobalAdmin && !$tracksThisStudent)) {
     api_not_allowed(true);
 }
 
-// Kept for the working-time edit check below ($canEditWorkingTime), which already re-verifies
-// a real relationship to the specific course being edited for every non-admin role.
-$hasWideTrackingScope =
-    api_is_platform_admin(true, true)
-    || api_is_session_admin()
-    || api_is_drh()
-    || api_is_student_boss();
+/**
+ * Whether the actor's relationship to $studentId extends to session $id specifically. Used wherever a
+ * request names a session through a parameter other than the ambient sid already checked above (export_to_pdf
+ * and export_one_session_row's session_to_export), so a session admin/HRM cannot export a session of this
+ * same student they do not themselves manage/follow.
+ */
+$isAuthorizedForSession = static function (int $id) use ($isGlobalAdmin, $actorId, $studentId): bool {
+    if ($isGlobalAdmin || empty($id)) {
+        return true;
+    }
+
+    return UserManager::isTeacherOfStudent($actorId, $studentId)
+        || Tracking::is_allowed_to_coach_student($actorId, $studentId)
+        || (api_is_session_admin()
+            && in_array($id, array_column(SessionManager::getSessionsForAdmin($actorId), 'id'), true))
+        || (api_is_drh() && [] !== SessionManager::getSessionFollowedByDrh($actorId, $id))
+        || (api_is_student_boss()
+            && in_array($actorId, array_map('intval', array_column(UserManager::getStudentBossList($studentId), 'boss_id')), true));
+};
 
 $user = api_get_user_entity($studentId);
 if (null === $user) {
@@ -242,13 +279,19 @@ if (!empty($details)) {
 $tbl_course_user = Database::get_main_table(TABLE_MAIN_COURSE_USER);
 $tbl_stats_exercices = Database::get_main_table(TABLE_STATISTIC_TRACK_E_EXERCISES);
 
-// The working time of a learner can only be changed in a course that the user manages.
+// The working time of a learner can only be changed in a course that the user manages. A student
+// boss has no course-management concept in this codebase (their whole relationship is to the
+// student, not to any course), so they are not given this bypass at all: there is no relationship
+// check that would mean anything for them here.
 $canEditWorkingTime = $workingTimeEdit
     && null !== $course
-    && ($hasWideTrackingScope
-        || CourseManager::isCourseTeacher(api_get_user_id(), $course->getId())
-        || 1 === (int) CourseManager::get_tutor_in_course_status(api_get_user_id(), $course->getId())
-        || (!empty($sessionId) && api_is_coach($sessionId, $course->getId())));
+    && ($isGlobalAdmin
+        || CourseManager::isCourseTeacher($actorId, $course->getId())
+        || 1 === (int) CourseManager::get_tutor_in_course_status($actorId, $course->getId())
+        || (!empty($sessionId) && api_is_coach($sessionId, $course->getId()))
+        || ((api_is_drh() || api_is_session_admin())
+            && $actorUser instanceof User
+            && MySpace::isCourseManagedByUser($course, $actorUser)));
 
 switch ($action) {
     case 'add_work_time':
@@ -276,6 +319,9 @@ switch ($action) {
         exit;
     case 'export_to_pdf':
         $sessionToExport = $sId = isset($_GET['session_to_export']) ? (int) $_GET['session_to_export'] : 0;
+        if (!$isAuthorizedForSession($sessionToExport)) {
+            api_not_allowed(true);
+        }
         $sessionInfo = api_get_session_info($sessionToExport);
         if (empty($sessionInfo)) {
             api_not_allowed(true);
@@ -472,6 +518,9 @@ switch ($action) {
         exit;
     case 'export_one_session_row':
         $sessionToExport = isset($_GET['session_to_export']) ? (int) $_GET['session_to_export'] : 0;
+        if (!$isAuthorizedForSession($sessionToExport)) {
+            api_not_allowed(true);
+        }
         $exportList = Session::read('export_course_list');
 
         if (isset($exportList[$sessionToExport])) {

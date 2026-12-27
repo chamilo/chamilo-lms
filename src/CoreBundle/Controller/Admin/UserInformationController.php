@@ -15,6 +15,7 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\CourseTimeSpentHelper;
+use Chamilo\CoreBundle\Helpers\DateTimeHelper;
 use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Helpers\RowLock;
 use Chamilo\CoreBundle\Helpers\SessionAccessHelper;
@@ -256,8 +257,8 @@ final class UserInformationController extends AbstractController
                     $connection->delete($table, ['c_id' => $courseId, 'user_id' => $userId]);
                 }
             }
-            Event::addEvent(LOG_UNSUBSCRIBE_USER_FROM_COURSE, LOG_COURSE_CODE, $course->getCode(), api_get_utc_datetime(), $actorId, $courseId);
-            Event::addEvent(LOG_UNSUBSCRIBE_USER_FROM_COURSE, LOG_USER_OBJECT, ['id' => $userId], api_get_utc_datetime(), $actorId, $courseId);
+            Event::addEvent(LOG_UNSUBSCRIBE_USER_FROM_COURSE, LOG_COURSE_CODE, $course->getCode(), DateTimeHelper::nowUtc(), $actorId, $courseId);
+            Event::addEvent(LOG_UNSUBSCRIBE_USER_FROM_COURSE, LOG_USER_OBJECT, ['id' => $userId], DateTimeHelper::nowUtc(), $actorId, $courseId);
 
             return $this->json(['success' => true], 200, ['Cache-Control' => 'private, no-store']);
         });
@@ -416,7 +417,7 @@ final class UserInformationController extends AbstractController
             $value = (new ExtraFieldValue('user'))->get_values_by_handler_and_field_variable($id, 'legal_accept');
             $legalAccepted = !empty($value['value']);
             $parts = explode(':', (string) ($value['value'] ?? ''), 3);
-            $legal = !empty($parts[2]) ? api_get_local_time($parts[2]) : '';
+            $legal = !empty($parts[2]) ? DateTimeHelper::localTimeYmdHis($parts[2]) : '';
         }
         $actions = [
             ['label' => 'CSV export', 'icon' => 'export', 'url' => '/admin/user-information-export/'.$id],
@@ -460,7 +461,7 @@ final class UserInformationController extends AbstractController
             $information[] = ['label' => 'Created by', 'value' => $creatorName];
         }
         if (null !== $user->getCreatedAt()) {
-            $information[] = ['label' => 'Creation date', 'value' => api_get_local_time($user->getCreatedAt()->format('Y-m-d H:i:s'))];
+            $information[] = ['label' => 'Creation date', 'value' => DateTimeHelper::localTimeYmdHis($user->getCreatedAt()->format('Y-m-d H:i:s'))];
         }
 
         return [

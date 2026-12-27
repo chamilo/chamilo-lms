@@ -10,6 +10,7 @@ use Chamilo\CoreBundle\Entity\AccessUrl;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
+use Chamilo\CoreBundle\Helpers\DateTimeHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Service\Reporting\ActivitiesAuditQuery;
@@ -49,7 +50,7 @@ final class ActivitiesAuditController extends AbstractController
         $page = min(1000000, max(1, $request->query->getInt('page', 1)));
         $size = min(100, max(1, $request->query->getInt('size', 50)));
         $hideIp = $this->ipVisibility->isHidden();
-        $timezone = api_get_timezone();
+        $timezone = DateTimeHelper::resolveTimezone();
         $sort = $request->query->getString('sort', 'date');
         $direction = $request->query->getString('direction', 'desc');
         $group = $request->query->getString('group', 'all');

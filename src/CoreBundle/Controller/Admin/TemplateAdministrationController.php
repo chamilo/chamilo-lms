@@ -12,6 +12,7 @@ use Chamilo\CoreBundle\Entity\MailTemplate;
 use Chamilo\CoreBundle\Entity\SystemTemplate;
 use Chamilo\CoreBundle\Entity\SystemTemplatePortal;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\DateTimeHelper;
 use Chamilo\CoreBundle\Helpers\SystemTemplatePortalContext;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\SystemTemplateRepository;
@@ -285,7 +286,7 @@ final class TemplateAdministrationController extends AbstractController
 
     private function logSystemChange(): void
     {
-        Event::addEvent(LOG_CONFIGURATION_SETTINGS_CHANGE, LOG_CONFIGURATION_SETTINGS_CATEGORY, 'Templates', api_get_utc_datetime(), $this->userHelper->getCurrentId());
+        Event::addEvent(LOG_CONFIGURATION_SETTINGS_CHANGE, LOG_CONFIGURATION_SETTINGS_CATEGORY, 'Templates', DateTimeHelper::nowUtc(), $this->userHelper->getCurrentId());
     }
 
     private function reply(array $data, int $status = 200): JsonResponse

@@ -15,6 +15,7 @@ use Chamilo\CoreBundle\Entity\UserAuthSource;
 use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
 use Chamilo\CoreBundle\Helpers\AuthenticationConfigHelper;
 use Chamilo\CoreBundle\Helpers\CourseMembershipHelper;
+use Chamilo\CoreBundle\Helpers\DateTimeHelper;
 use Chamilo\CoreBundle\Helpers\UsernameHelper;
 use Chamilo\CoreBundle\Repository\CourseRelUserRepository;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
@@ -392,7 +393,7 @@ final readonly class UserUpdateImportService
 
             return null;
         }
-        $zone = new DateTimeZone(api_get_timezone());
+        $zone = new DateTimeZone(DateTimeHelper::resolveTimezone());
         foreach (['Y-m-d H:i:s', 'Y-m-d'] as $format) {
             $date = DateTimeImmutable::createFromFormat('!'.$format, $value, $zone);
             if (false !== $date && $date->format($format) === $value) {

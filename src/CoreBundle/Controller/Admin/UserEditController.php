@@ -15,6 +15,7 @@ use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
 use Chamilo\CoreBundle\Helpers\AuthenticationConfigHelper;
 use Chamilo\CoreBundle\Helpers\CourseMembershipHelper;
+use Chamilo\CoreBundle\Helpers\DateTimeHelper;
 use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Helpers\UsernameHelper;
 use Chamilo\CoreBundle\Repository\AssetRepository;
@@ -128,7 +129,7 @@ final class UserEditController extends AbstractController
         $defaultExpiration = null;
         if (!$hideFields && $hideNeverExpireOption && null === $expirationDate) {
             $days = (int) $this->settingsManager->getSetting('account_valid_duration', true);
-            $defaultExpiration = api_get_local_time('+'.$days.' day');
+            $defaultExpiration = DateTimeHelper::localTimeYmdHis('+'.$days.' day');
         }
 
         $creatorInfo = null;
@@ -323,7 +324,7 @@ final class UserEditController extends AbstractController
             $expirationDate = (string) $payload->get('expirationDate', '');
             if ('' === $expirationDate) {
                 $days = (int) $this->settingsManager->getSetting('account_valid_duration', true);
-                $expirationDate = api_get_local_time('+'.$days.' day');
+                $expirationDate = DateTimeHelper::localTimeYmdHis('+'.$days.' day');
             }
         }
 

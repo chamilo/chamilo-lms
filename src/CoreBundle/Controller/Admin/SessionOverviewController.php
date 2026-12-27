@@ -22,6 +22,7 @@ use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\CourseUserLimitHelper;
 use Chamilo\CoreBundle\Helpers\CourseUsersUrlHelper;
+use Chamilo\CoreBundle\Helpers\DateTimeHelper;
 use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Helpers\SessionAccessHelper;
 use Chamilo\CoreBundle\Helpers\SessionLabelHelper;
@@ -159,7 +160,7 @@ final class SessionOverviewController extends AbstractController
                 'userId' => $userId,
                 'label' => $this->nameConventionHelper->getCompleteName($user, true),
                 'status' => $drh ? 'Human Resources Manager' : 'Learner',
-                'registeredAt' => api_get_local_time($relation->getRegisteredAt()->format('Y-m-d H:i:s')),
+                'registeredAt' => DateTimeHelper::localTimeYmdHis($relation->getRegisteredAt()->format('Y-m-d H:i:s')),
                 'profileUrl' => $this->profileUrl($user, $url, $id),
                 'reportingUrl' => '/reporting/learners/'.$userId.'?'.http_build_query(['returnTo' => 'admin-session-overview', 'returnOverviewSessionId' => $id]),
                 'coursesUrl' => !$drh && $this->canManageCourseUser($user, $url) && $canEditUserCourses && User::SOFT_DELETED !== $user->getActive()

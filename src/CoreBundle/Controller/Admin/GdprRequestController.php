@@ -11,6 +11,7 @@ use Chamilo\CoreBundle\Entity\ExtraFieldValues;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AdminPageQueryHelper;
+use Chamilo\CoreBundle\Helpers\DateTimeHelper;
 use Chamilo\CoreBundle\Helpers\UserAnonymizationHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
@@ -116,8 +117,8 @@ final class GdprRequestController extends AbstractController
                 'email' => (string) $row[5],
                 'profile' => $user->isAdmin() || $user->isSuperAdmin() ? $this->translator->trans('Administrator') : ($labels[(int) $row[6]] ?? ''),
                 'active' => $active,
-                'created' => $row[9] ? api_get_local_time($row[9]) : '',
-                'requested' => $row[13] ? api_get_local_time($row[13]) : '',
+                'created' => $row[9] ? DateTimeHelper::localTimeYmdHis($row[9]) : '',
+                'requested' => $row[13] ? DateTimeHelper::localTimeYmdHis($row[13]) : '',
                 'version' => (string) $row[13],
                 'requestType' => (int) $row[12] === $fields[0] ? 'consent' : 'account',
                 'avatarUrl' => $this->users->getUserPicture($id, UserRepository::USER_IMAGE_SIZE_SMALL),

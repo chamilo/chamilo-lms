@@ -8,6 +8,7 @@ namespace Chamilo\CoreBundle\Helpers;
 
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Settings\SettingsManager;
+use DateTime;
 use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
@@ -109,6 +110,36 @@ final class DateTimeHelper
             return $localDate->format($defaultFormat);
         } catch (Exception) {
             return $returnNullIfInvalidDate ? null : '';
+        }
+    }
+
+    /**
+     * The current date and time in UTC, as the database stores it.
+     */
+    public static function nowUtc(): string
+    {
+        return gmdate('Y-m-d H:i:s');
+    }
+
+    /**
+     * The date and time in UTC of the one that a user has written in his time zone. A number is a timestamp.
+     *
+     * @return DateTime|null null without a date, or with a wrong one
+     */
+    public static function localToUtc(int|string|null $time): ?DateTime
+    {
+        if (empty($time) || '0000-00-00 00:00:00' === $time) {
+            return null;
+        }
+        $utc = new DateTimeZone('UTC');
+        if (is_numeric($time)) {
+            return new DateTime(gmdate('Y-m-d H:i:s', (int) $time), $utc);
+        }
+
+        try {
+            return (new DateTime($time, new DateTimeZone(self::resolveTimezone())))->setTimezone($utc);
+        } catch (Exception) {
+            return null;
         }
     }
 

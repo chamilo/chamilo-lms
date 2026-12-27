@@ -8,6 +8,7 @@ namespace Chamilo\CoreBundle\Controller\Admin;
 
 use AppPlugin;
 use Chamilo\CoreBundle\Entity\Plugin as PluginEntity;
+use Chamilo\CoreBundle\Helpers\DateTimeHelper;
 use Chamilo\CoreBundle\Helpers\PluginAdministrationAccess;
 use Chamilo\CoreBundle\Helpers\PluginAdministrationCatalogHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
@@ -160,7 +161,7 @@ class PluginsController extends AbstractController
         }
 
         $this->em->flush();
-        Event::addEvent(LOG_CONFIGURATION_SETTINGS_CHANGE, LOG_CONFIGURATION_SETTINGS_CATEGORY, 'Regions', api_get_utc_datetime(), $this->userHelper->getCurrentId());
+        Event::addEvent(LOG_CONFIGURATION_SETTINGS_CHANGE, LOG_CONFIGURATION_SETTINGS_CATEGORY, 'Regions', DateTimeHelper::nowUtc(), $this->userHelper->getCurrentId());
 
         return $this->reply(['saved' => true]);
     }

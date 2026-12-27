@@ -11,6 +11,7 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UserAuthSource;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AuthenticationConfigHelper;
+use Chamilo\CoreBundle\Helpers\DateTimeHelper;
 use Chamilo\CoreBundle\Helpers\LoginOnlyUrlAccessHelper;
 use Chamilo\CoreBundle\Helpers\UsernameHelper;
 use Chamilo\CoreBundle\Repository\Node\IllustrationRepository;
@@ -96,7 +97,7 @@ final class UserAddController extends AbstractController
             'firstnameRequired' => 'false' !== $this->settingsManager->getSetting('registration.firstname_required', true),
             'hideNeverExpireOption' => 'true' === $this->settingsManager->getSetting('registration.user_hide_never_expire_option', true) && !$this->isGranted('ROLE_ADMIN'),
             'adminsCanSetUsersPass' => 'true' === $this->settingsManager->getSetting('security.admins_can_set_users_pass', true),
-            'defaultExpirationDate' => api_get_local_time('+'.$days.' day'),
+            'defaultExpirationDate' => DateTimeHelper::localTimeYmdHis('+'.$days.' day'),
             'defaultLocale' => api_get_language_isocode(),
             'redirectToAddAnotherAfterCreate' => $isSessionAdmin && 'true' === $this->settingsManager->getSetting('session.limit_session_admin_list_users', true),
             'authSources' => $this->buildAuthSources(),
@@ -203,7 +204,7 @@ final class UserAddController extends AbstractController
             $expirationDate = (string) $payload->get('expirationDate', '');
             if ('' === $expirationDate) {
                 $days = (int) $this->settingsManager->getSetting('account_valid_duration', true);
-                $expirationDate = api_get_local_time('+'.$days.' day');
+                $expirationDate = DateTimeHelper::localTimeYmdHis('+'.$days.' day');
             }
         }
 

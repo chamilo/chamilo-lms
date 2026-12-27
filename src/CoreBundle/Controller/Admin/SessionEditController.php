@@ -13,6 +13,7 @@ use Chamilo\CoreBundle\Entity\SessionCategory;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\Usergroup;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\DateTimeHelper;
 use Chamilo\CoreBundle\Helpers\SessionAccessHelper;
 use Chamilo\CoreBundle\Helpers\SessionLabelHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
@@ -532,7 +533,7 @@ final class SessionEditController extends AbstractController
         foreach ($this->dateGetters() as $key => $getter) {
             $original = $session->{$getter}();
             $submitted = $input[$key];
-            $dates[$key] = null === $submitted ? null : ($this->localDate($original) === str_replace(' ', 'T', $submitted) ? $original : api_get_utc_datetime($submitted, true, true));
+            $dates[$key] = null === $submitted ? null : ($this->localDate($original) === str_replace(' ', 'T', $submitted) ? $original : DateTimeHelper::localToUtc($submitted));
             $changed[$key] = $original != $dates[$key];
         }
         $session->setDuration($duration);
@@ -615,7 +616,7 @@ final class SessionEditController extends AbstractController
 
     private function localDate(?DateTime $date): string
     {
-        return null === $date ? '' : str_replace(' ', 'T', substr((string) api_get_local_time($date), 0, 16));
+        return null === $date ? '' : str_replace(' ', 'T', substr(DateTimeHelper::localTimeYmdHis($date), 0, 16));
     }
 
     private function picture(Request $request): ?array

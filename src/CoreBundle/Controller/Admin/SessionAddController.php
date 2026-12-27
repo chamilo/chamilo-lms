@@ -12,6 +12,7 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\SessionCategory;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\DateTimeHelper;
 use Chamilo\CoreBundle\Helpers\SessionAccessHelper;
 use Chamilo\CoreBundle\Helpers\SessionLabelHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
@@ -74,7 +75,7 @@ final class SessionAddController extends AbstractController
         foreach ($this->sessionLabelHelper->getStatuses() as $value => $label) {
             $statuses[] = ['value' => $value, 'label' => $label];
         }
-        $localNow = str_replace(' ', 'T', substr((string) api_get_local_time(), 0, 16));
+        $localNow = str_replace(' ', 'T', substr(DateTimeHelper::localTimeYmdHis(), 0, 16));
 
         return $this->response([
             'categories' => $categories,
@@ -385,7 +386,7 @@ final class SessionAddController extends AbstractController
 
     private function localDate(?DateTimeInterface $date): string
     {
-        return null === $date ? '' : str_replace(' ', 'T', substr((string) api_get_local_time($date), 0, 16));
+        return null === $date ? '' : str_replace(' ', 'T', substr(DateTimeHelper::localTimeYmdHis($date), 0, 16));
     }
 
     /**

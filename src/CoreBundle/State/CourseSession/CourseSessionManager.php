@@ -15,6 +15,7 @@ use Chamilo\CoreBundle\Entity\SessionRelUser;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\CourseUserLimitHelper;
+use Chamilo\CoreBundle\Helpers\DateTimeHelper;
 use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Helpers\SessionLabelHelper;
 use Chamilo\CoreBundle\Helpers\UserExtraFieldFilterHelper;
@@ -976,7 +977,7 @@ final readonly class CourseSessionManager
             return '';
         }
 
-        return api_get_local_time($date->format('Y-m-d H:i:s'));
+        return DateTimeHelper::localTimeYmdHis($date->format('Y-m-d H:i:s'));
     }
 
     private function formatDateRange(?DateTimeInterface $start, ?DateTimeInterface $end): string

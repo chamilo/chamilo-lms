@@ -20,6 +20,7 @@ use Chamilo\CoreBundle\Event\SessionResubscriptionEvent;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\CourseCodeHelper;
 use Chamilo\CoreBundle\Helpers\CourseUserLimitHelper;
+use Chamilo\CoreBundle\Helpers\DateTimeHelper;
 use Chamilo\CoreBundle\Helpers\SessionAccessHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Helpers\UsernameHelper;
@@ -394,7 +395,7 @@ final class SessionExchangeController extends AbstractController
 
     private function date(?DateTimeInterface $date): string
     {
-        return null === $date ? '' : (string) api_get_local_time($date);
+        return null === $date ? '' : DateTimeHelper::localTimeYmdHis($date);
     }
 
     private function records(array $ids, AccessUrl $url): iterable
@@ -793,7 +794,7 @@ final class SessionExchangeController extends AbstractController
             'TutorStartDate' => 'getCoachAccessStartDate', 'TutorEndDate' => 'getCoachAccessEndDate',
         ] as $key => $getter) {
             $old = $session->{$getter}();
-            $dates[$key] = '' === $fields[$key] ? null : api_get_utc_datetime($fields[$key], true, true);
+            $dates[$key] = '' === $fields[$key] ? null : DateTimeHelper::localToUtc($fields[$key]);
             $changed[$key] = $old != $dates[$key];
         }
         $fixed = 0 === $duration;

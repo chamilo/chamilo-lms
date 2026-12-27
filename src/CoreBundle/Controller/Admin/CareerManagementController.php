@@ -17,6 +17,7 @@ use Chamilo\CoreBundle\Entity\SysAnnouncement;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UserCareer;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\DateTimeHelper;
 use Chamilo\CoreBundle\Helpers\RowLock;
 use Chamilo\CoreBundle\Helpers\StudentViewHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
@@ -250,7 +251,7 @@ final class CareerManagementController extends AbstractController
                     $promotion ? LOG_PROMOTION_CREATE : LOG_CAREER_CREATE,
                     $promotion ? LOG_PROMOTION_ID : LOG_CAREER_ID,
                     $entity->getId(),
-                    api_get_utc_datetime(),
+                    DateTimeHelper::nowUtc(),
                     (int) $actor->getId(),
                 );
             }
@@ -585,7 +586,7 @@ final class CareerManagementController extends AbstractController
             $promotion ? LOG_PROMOTION_DELETE : LOG_CAREER_DELETE,
             $promotion ? LOG_PROMOTION_ID : LOG_CAREER_ID,
             $id,
-            api_get_utc_datetime(),
+            DateTimeHelper::nowUtc(),
             (int) $actor->getId(),
         );
 
@@ -599,7 +600,7 @@ final class CareerManagementController extends AbstractController
             $promotion ? LOG_PROMOTION_CREATE : LOG_CAREER_CREATE,
             $promotion ? LOG_PROMOTION_ID : LOG_CAREER_ID,
             $entity->getId(),
-            api_get_utc_datetime(),
+            DateTimeHelper::nowUtc(),
             (int) $actor->getId(),
         );
     }

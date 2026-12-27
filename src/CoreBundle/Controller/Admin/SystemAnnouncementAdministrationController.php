@@ -14,6 +14,7 @@ use Chamilo\CoreBundle\Entity\SysAnnouncement;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\Usergroup;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\DateTimeHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\SysAnnouncementRepository;
@@ -63,8 +64,8 @@ final class SystemAnnouncementAdministrationController extends AbstractControlle
             $items[] = [
                 'id' => $announcement->getId(),
                 'title' => $announcement->getTitle(),
-                'start' => api_get_local_time($announcement->getDateStart()),
-                'end' => api_get_local_time($announcement->getDateEnd()),
+                'start' => DateTimeHelper::localTimeYmdHis($announcement->getDateStart()),
+                'end' => DateTimeHelper::localTimeYmdHis($announcement->getDateEnd()),
                 'active' => $announcement->isVisible(),
                 'language' => $announcement->getLang() ? ($languages[$announcement->getLang()] ?? $announcement->getLang()) : $this->translator->trans('All'),
                 'roles' => implode(', ', array_map(static fn (string $role): string => $roles[$role] ?? $role, $announcement->getRoles())),
@@ -116,8 +117,8 @@ final class SystemAnnouncementAdministrationController extends AbstractControlle
         return $this->reply([
             'title' => $announcement?->getTitle() ?? '',
             'content' => $announcement?->getContent() ?? '',
-            'start' => api_get_local_time($announcement?->getDateStart() ?? time()),
-            'end' => api_get_local_time($announcement?->getDateEnd() ?? time() + 7 * 86400),
+            'start' => DateTimeHelper::localTimeYmdHis($announcement?->getDateStart() ?? time()),
+            'end' => DateTimeHelper::localTimeYmdHis($announcement?->getDateEnd() ?? time() + 7 * 86400),
             'language' => $language,
             'roles' => $selectedRoles,
             'groupIds' => $groupIds,
@@ -338,7 +339,7 @@ final class SystemAnnouncementAdministrationController extends AbstractControlle
         if (!\is_string($value)) {
             return null;
         }
-        $date = DateTime::createFromFormat('!Y-m-d H:i:s', $value, new DateTimeZone(api_get_timezone()));
+        $date = DateTime::createFromFormat('!Y-m-d H:i:s', $value, new DateTimeZone(DateTimeHelper::resolveTimezone()));
         if (!$date || $date->format('Y-m-d H:i:s') !== $value) {
             return null;
         }

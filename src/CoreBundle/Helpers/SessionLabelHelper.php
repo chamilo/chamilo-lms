@@ -64,7 +64,7 @@ final class SessionLabelHelper
         $format = $showTime ? DATE_TIME_FORMAT_LONG_24H : DATE_FORMAT_LONG_NO_DAY;
         [$from, $until] = array_map(
             static function (?DateTimeInterface $date) use ($showTime, $format): string {
-                $local = api_get_local_time($date, null, null, true, $showTime, true);
+                $local = DateTimeHelper::localTime($date, null, null, true, $showTime);
 
                 return empty($local) ? '' : (string) api_format_date($local, $format);
             },

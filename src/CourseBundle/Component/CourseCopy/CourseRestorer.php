@@ -2243,7 +2243,7 @@ class CourseRestorer
 
         $p = (array) $topicRes->obj;
 
-        $threadDate = $this->toUtcDateTime($p['thread_date'] ?? null) ?: new DateTime(api_get_utc_datetime(), new DateTimeZone('UTC'));
+        $threadDate = $this->toUtcDateTime($p['thread_date'] ?? null) ?: new DateTime('now', new DateTimeZone('UTC'));
 
         $thread = (new CForumThread())
             ->setTitle((string) ($p['thread_title'] ?? "Thread #$srcThreadId"))
@@ -2383,7 +2383,7 @@ class CourseRestorer
         $postText = (string) ($p['post_text'] ?? '');
         $postText = $this->rewriteHtmlForCourse($postText, (int) $sessionId, '[forums.post]');
 
-        $postDate = $this->toUtcDateTime($p['post_date'] ?? null) ?: new DateTime(api_get_utc_datetime(), new DateTimeZone('UTC'));
+        $postDate = $this->toUtcDateTime($p['post_date'] ?? null) ?: new DateTime('now', new DateTimeZone('UTC'));
 
         $status = (int) ($p['status'] ?? CForumPost::STATUS_VALIDATED);
         if (!\in_array($status, [CForumPost::STATUS_VALIDATED, CForumPost::STATUS_WAITING_MODERATION, CForumPost::STATUS_REJECTED], true)) {

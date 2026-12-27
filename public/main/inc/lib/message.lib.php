@@ -770,6 +770,10 @@ class MessageManager
         $topics_per_page = 10;
         $html_messages = '';
         $query_vars = ['id' => $groupId, 'topics_page_nr' => 0];
+        // One token for every delete link below (group_topics.php validates it with check_token('get')):
+        // generated once per page, outside the topics loop, since Security::get_token() invalidates the
+        // previous one each time it is called.
+        $token = Security::get_token();
 
         if (is_array($rows) && count($rows) > 0) {
             // prepare array for topics with its items
@@ -829,7 +833,7 @@ class MessageManager
                             get_lang('Delete'),
                             api_get_path(
                                 WEB_CODE_PATH
-                            ).'social/group_topics.php?action=delete&id='.$groupId.'&topic_id='.$topic['id'],
+                            ).'social/group_topics.php?action=delete&id='.$groupId.'&topic_id='.$topic['id'].'&sec_token='.$token,
                             ['class' => 'btn btn--plain']
                         );
                 }
@@ -941,6 +945,8 @@ class MessageManager
 
         $items_per_page = 50;
         $query_vars = ['id' => $groupId, 'topic_id' => $topic_id, 'topics_page_nr' => 0];
+        // group_topics.php's delete action validates this with check_token('get').
+        $token = Security::get_token();
 
         // Main message
         $links = '';
@@ -1011,7 +1017,7 @@ class MessageManager
         if (api_is_platform_admin()) {
             $links .= Display::toolbarButton(
                 get_lang('Delete'),
-                'group_topics.php?action=delete&id='.$groupId.'&topic_id='.$topic_id,
+                'group_topics.php?action=delete&id='.$groupId.'&topic_id='.$topic_id.'&sec_token='.$token,
                 'trash',
                 'default',
                 [],

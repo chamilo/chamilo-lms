@@ -13,6 +13,7 @@ use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\Tests\ChamiloTestTrait;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
@@ -268,6 +269,83 @@ class UpdateUserPasswordActionTest extends WebTestCase
         $this->patchJson($client, '/api/users/'.$insideTarget->getId(), ['firstname' => 'EditedByScopedAdmin']);
 
         $this->assertResponseIsSuccessful();
+    }
+
+    public function testAdminCannotChangeTheirOwnPasswordViaGenericPatchWithoutCurrentPassword(): void
+    {
+        // plainPassword is only writable via user:admin:write, so only an admin can reach this
+        // path at all through the generic endpoint -- and changing their OWN password here must
+        // require currentPassword exactly like the dedicated /password endpoint does.
+        $client = static::createClient();
+        $root = $this->getAccessUrl();
+        $admin = $this->createUserOnUrl('update_pwd_genself_admin_'.uniqid(), $root, 'ROLE_GLOBAL_ADMIN');
+
+        $client->loginUser($admin);
+        $this->patchJson($client, '/api/users/'.$admin->getId(), ['plainPassword' => 'Brand-New-Pass-1!']);
+
+        $this->assertResponseStatusCodeSame(400);
+
+        // setPlainPassword()'s own dirty-tracking side effect cleared the managed entity's
+        // in-memory hash as soon as the body was denormalized, before the guard even ran;
+        // since the request never flushed, only a fresh reload reflects the untouched DB row.
+        static::getContainer()->get(EntityManagerInterface::class)->clear();
+
+        /** @var UserRepository $repo */
+        $repo = static::getContainer()->get(UserRepository::class);
+        self::assertTrue($repo->isPasswordValid($repo->find($admin->getId()), 'Original-Pass-1!'));
+    }
+
+    public function testAdminCannotChangeTheirOwnPasswordViaGenericPatchWithTheWrongCurrentPassword(): void
+    {
+        $client = static::createClient();
+        $root = $this->getAccessUrl();
+        $admin = $this->createUserOnUrl('update_pwd_genself_wrong_'.uniqid(), $root, 'ROLE_GLOBAL_ADMIN');
+
+        $client->loginUser($admin);
+        $this->patchJson($client, '/api/users/'.$admin->getId(), [
+            'plainPassword' => 'Brand-New-Pass-1!',
+            'currentPassword' => 'Not-The-Real-One-1!',
+        ]);
+
+        $this->assertResponseStatusCodeSame(400);
+    }
+
+    public function testAdminCanChangeTheirOwnPasswordViaGenericPatchWithTheCurrentPassword(): void
+    {
+        $client = static::createClient();
+        $root = $this->getAccessUrl();
+        $admin = $this->createUserOnUrl('update_pwd_genself_ok_'.uniqid(), $root, 'ROLE_GLOBAL_ADMIN');
+
+        $client->loginUser($admin);
+        $this->patchJson($client, '/api/users/'.$admin->getId(), [
+            'plainPassword' => 'Brand-New-Pass-1!',
+            'currentPassword' => 'Original-Pass-1!',
+        ]);
+
+        $this->assertResponseIsSuccessful();
+
+        /** @var UserRepository $repo */
+        $repo = static::getContainer()->get(UserRepository::class);
+        self::assertTrue($repo->isPasswordValid($repo->find($admin->getId()), 'Brand-New-Pass-1!'));
+    }
+
+    public function testAdminChangingAnotherUsersPasswordViaGenericPatchDoesNotNeedCurrentPassword(): void
+    {
+        // Unaffected case: an admin acting on someone ELSE'S account is never asked for it,
+        // on the generic endpoint any more than on the dedicated one.
+        $client = static::createClient();
+        $root = $this->getAccessUrl();
+        $admin = $this->createUserOnUrl('update_pwd_genother_admin_'.uniqid(), $root, 'ROLE_GLOBAL_ADMIN');
+        $target = $this->createUserOnUrl('update_pwd_genother_target_'.uniqid(), $root);
+
+        $client->loginUser($admin);
+        $this->patchJson($client, '/api/users/'.$target->getId(), ['plainPassword' => 'Brand-New-Pass-1!']);
+
+        $this->assertResponseIsSuccessful();
+
+        /** @var UserRepository $repo */
+        $repo = static::getContainer()->get(UserRepository::class);
+        self::assertTrue($repo->isPasswordValid($repo->find($target->getId()), 'Brand-New-Pass-1!'));
     }
 
     public function testPlainAdminCannotEditAUserOnAChildUrlEvenThoughAGlobalAdminInTheSameSpotCould(): void

@@ -7124,10 +7124,19 @@ class Tracking
      */
     public static function isAllowToTrack($sessionId)
     {
+        $actor = api_get_user_entity();
+        if (!$actor instanceof User) {
+            return false;
+        }
+
+        $sessionId = (int) $sessionId;
+        $session = $sessionId ? api_get_session_entity($sessionId) : null;
+
         return
-            api_is_platform_admin(true, true) ||
-            (!empty($sessionId) && api_get_session_entity($sessionId)->hasUserAsGeneralCoach(api_get_user_entity())) ||
-            api_is_allowed_to_create_course() ||
+            api_is_platform_admin() ||
+            api_is_drh() ||
+            (api_is_session_admin() && self::isSessionAdminAllowedForSession($session, $actor)) ||
+            (null !== $session && $session->hasUserAsGeneralCoach($actor)) ||
             api_is_course_tutor() ||
             api_is_course_admin();
     }
@@ -7199,6 +7208,40 @@ class Tracking
         }
 
         return $result;
+    }
+
+    /**
+     * By default (allow_session_admins_to_manage_all_sessions = 'false') a session admin may only
+     * track a session they actually manage, and that belongs to their own access URL when Multi
+     * URL is enabled. The platform setting can widen that to every session, consistent with the
+     * admin session list (SessionManager::getSessionsForAdmin()'s own use of the same setting).
+     *
+     * isAllowToTrack() used to also bypass through api_is_allowed_to_create_course(), a
+     * platform-wide "can create courses" permission unrelated to the course/session being
+     * viewed, letting any such teacher track a course/session they had no relation to.
+     */
+    private static function isSessionAdminAllowedForSession(?SessionEntity $session, User $actor): bool
+    {
+        if ('false' !== api_get_setting('allow_session_admins_to_manage_all_sessions')) {
+            return true;
+        }
+
+        if (null === $session || !$session->hasUserAsSessionAdmin($actor)) {
+            return false;
+        }
+
+        if (!api_is_multiple_url_enabled()) {
+            return true;
+        }
+
+        $currentUrlId = (int) api_get_current_access_url_id();
+        foreach ($session->getUrls() as $url) {
+            if ($currentUrlId === (int) $url->getId()) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

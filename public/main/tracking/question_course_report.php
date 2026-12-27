@@ -9,12 +9,6 @@ require_once __DIR__.'/../inc/global.inc.php';
 
 $this_section = 'session_my_space';
 
-$allow = Tracking::isAllowToTrack(api_get_session_id());
-
-if (!$allow) {
-    api_not_allowed(true);
-}
-
 $export_to_xls = false;
 if (isset($_GET['export'])) {
     $export_to_xls = true;
@@ -44,8 +38,17 @@ function load_courses() {
 
 $session_id = isset($_REQUEST['session_id']) ? (int) $_REQUEST['session_id'] : null;
 
+if (!Tracking::isAllowToTrack($session_id)) {
+    api_not_allowed(true);
+}
+
+$isWideScopeUser = api_is_platform_admin() || api_is_drh();
+
 if (empty($session_id)) {
-    $temp_course_list = CourseManager::get_courses_list();
+    // Outside a session, a non-admin/non-HRM user may only pick a course they actually teach.
+    $temp_course_list = $isWideScopeUser
+        ? CourseManager::get_courses_list()
+        : CourseManager::get_courses_list_by_user_id(api_get_user_id());
 } else {
     $temp_course_list = SessionManager::get_course_list_by_session_id($session_id);
 }
@@ -55,8 +58,8 @@ foreach ($temp_course_list as $temp_course_item) {
     $course_select_list[$temp_course_item['code']] = $course_item['title'];
 }
 
-// Get session list
-$session_list = SessionManager::get_sessions_list([], ['title']);
+// Get session list: only sessions the current user is allowed to manage/track.
+$session_list = SessionManager::getSessionsForAdmin(api_get_user_id());
 
 $my_session_list = [];
 $my_session_list[0] = get_lang('none');
@@ -102,6 +105,22 @@ if (empty($course_code)) {
 $form->setDefaults(['course_code' => (string) $course_code]);
 
 $course_info = api_get_course_info($course_code);
+
+// The selected course must be one this user actually teaches, or belong to a session already
+// validated above, so a general coach of one session cannot read an unrelated course's stats
+// by only changing course_code.
+if (!empty($course_info['real_id']) && !$isWideScopeUser) {
+    $courseId = (int) $course_info['real_id'];
+    $isOwnCourse = CourseManager::isCourseTeacher(api_get_user_id(), $courseId);
+    if (!$isOwnCourse && !empty($session_id)) {
+        $sessionCourseIds = array_column(SessionManager::get_course_list_by_session_id($session_id), 'real_id');
+        $isOwnCourse = in_array($courseId, $sessionCourseIds, true);
+    }
+    if (!$isOwnCourse) {
+        api_not_allowed(true);
+    }
+}
+
 $main_question_list = [];
 
 if (!empty($course_info)) {

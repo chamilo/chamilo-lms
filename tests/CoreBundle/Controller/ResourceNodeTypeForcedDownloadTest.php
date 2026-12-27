@@ -6,9 +6,13 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle\Controller;
 
+use Chamilo\CourseBundle\Entity\CAnnouncement;
+use Chamilo\CourseBundle\Entity\CAnnouncementAttachment;
 use Chamilo\CourseBundle\Entity\CBlog;
 use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Entity\CDropboxFile;
+use Chamilo\CourseBundle\Repository\CAnnouncementAttachmentRepository;
+use Chamilo\CourseBundle\Repository\CAnnouncementRepository;
 use Chamilo\CourseBundle\Repository\CBlogRepository;
 use Chamilo\CourseBundle\Repository\CDocumentRepository;
 use Chamilo\CourseBundle\Repository\CDropboxFileRepository;
@@ -106,6 +110,54 @@ final class ResourceNodeTypeForcedDownloadTest extends WebTestCase
         $response = $client->getResponse();
         $this->assertStringStartsWith('application/octet-stream', (string) $response->headers->get('Content-Type'));
         $this->assertStringContainsString('attachment', (string) $response->headers->get('Content-Disposition'));
+    }
+
+    public function testAnnouncementAttachmentIsForcedToDownload(): void
+    {
+        $client = self::createClient();
+        $teacher = $this->createUser('announcement_node_teacher');
+        $student = $this->createUser('announcement_node_student');
+        $course = $this->createCourse('Announcement Node Type');
+        $course->addUserAsTeacher($teacher);
+        $course->addUserAsStudent($student);
+
+        /** @var CAnnouncementRepository $announcementRepo */
+        $announcementRepo = self::getContainer()->get(CAnnouncementRepository::class);
+        $announcement = (new CAnnouncement())
+            ->setTitle('Announcement')
+            ->setContent('body')
+            ->setParent($course)
+            ->setCreator($teacher)
+            ->addCourseLink($course)
+        ;
+        $announcementRepo->create($announcement);
+
+        /** @var CAnnouncementAttachmentRepository $attachmentRepo */
+        $attachmentRepo = self::getContainer()->get(CAnnouncementAttachmentRepository::class);
+        $attachment = (new CAnnouncementAttachment())
+            ->setPath('marker.html')
+            ->setFilename('marker.html')
+            ->setSize(0)
+            ->setAnnouncement($announcement)
+            ->setParent($course)
+            ->setCreator($teacher)
+            ->addCourseLink($course)
+        ;
+        $attachmentRepo->create($attachment);
+        $attachmentRepo->addFileFromString($attachment, 'marker.html', 'text/plain', 'not actually markup', true);
+
+        /** @var CAnnouncementAttachment $attachment */
+        $attachment = $attachmentRepo->find($attachment->getIid());
+        $uuid = $attachment->getResourceNode()->getUuid()->toRfc4122();
+
+        $client->loginUser($student);
+        $client->request('GET', '/r/announcement/files/'.$uuid.'/view?cid='.$course->getId());
+
+        $this->assertResponseIsSuccessful();
+        $response = $client->getResponse();
+        $this->assertStringStartsWith('application/octet-stream', (string) $response->headers->get('Content-Type'));
+        $this->assertStringContainsString('attachment', (string) $response->headers->get('Content-Disposition'));
+        $this->assertSame('nosniff', $response->headers->get('X-Content-Type-Options'));
     }
 
     public function testOrdinaryHtmlDocumentIsStillRenderedInline(): void

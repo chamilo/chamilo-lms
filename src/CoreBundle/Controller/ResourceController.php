@@ -815,12 +815,29 @@ class ResourceController extends AbstractResourceController implements CourseCon
         // different route cannot drop the protection.
         $isDropboxFile = 'dropbox' === $resourceNode->getResourceType()?->getTitle();
 
+        // Every other user-uploaded attachment type that is never meant to be viewed as a page
+        // in its own right: forum posts, support tickets, portfolio entries and their comments,
+        // calendar events and course announcements all accept an attachment from any course
+        // member (or, for tickets, any platform user).
+        $isOtherUserUploadAttachment = \in_array(
+            $resourceNode->getResourceType()?->getTitle(),
+            [
+                'forum_attachments',
+                'ticket_message_attachments',
+                'portfolio_items',
+                'portfolio_comments',
+                'event_attachments',
+                'announcements_attachments',
+            ],
+            true
+        );
+
         // Such files are always delivered as a neutral download, so the browser can never
         // execute them in the Chamilo origin, whatever the requested mode is.
         // XML counts too (an XHTML document runs script), except SVG, which is sanitized below.
         $isPersonalFile = $resourceNodeRepo->isPersonalFileNode($resourceNode);
 
-        $forceSocialHtmlDownload = ($isSocialAttachment || $isAttemptFile || $isMessageAttachment || $isAssignmentFile || $isDropboxFile || $isPersonalFile)
+        $forceSocialHtmlDownload = ($isSocialAttachment || $isAttemptFile || $isMessageAttachment || $isAssignmentFile || $isDropboxFile || $isOtherUserUploadAttachment || $isPersonalFile)
             && (str_contains($mimeType, 'html')
                 || (str_contains($mimeType, 'xml') && !str_contains($mimeType, 'svg')));
         if ($forceSocialHtmlDownload) {

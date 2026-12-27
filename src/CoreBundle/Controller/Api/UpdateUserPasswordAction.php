@@ -63,8 +63,10 @@ final readonly class UpdateUserPasswordAction
 
         $currentUser = $this->userHelper->getCurrent();
         if (null !== $currentUser && (int) $currentUser->getId() === (int) $user->getId()) {
+            // Reserve the token up front, before the password check runs, so two concurrent
+            // requests cannot both pass a "peek" and only pay for it afterwards.
             $limiter = $this->userPasswordChangeLimiter->create('user-'.(string) $user->getId());
-            if ($limiter->consume(0)->getRemainingTokens() <= 0) {
+            if (!$limiter->consume(1)->isAccepted()) {
                 $this->logger->warning('Self-service password change blocked by rate limit.', ['user_id' => $user->getId()]);
 
                 throw new TooManyRequestsHttpException(null, 'Too many attempts. Please try again later.');
@@ -74,7 +76,6 @@ final readonly class UpdateUserPasswordAction
             if (!\is_string($currentPassword) || '' === $currentPassword
                 || !$this->userRepository->isPasswordValid($user, $currentPassword)
             ) {
-                $limiter->consume(1);
                 $this->logger->warning('Self-service password change rejected: current password incorrect.', ['user_id' => $user->getId()]);
 
                 throw new BadRequestHttpException('The current password is missing or incorrect.');

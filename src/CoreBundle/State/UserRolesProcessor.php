@@ -144,16 +144,19 @@ final readonly class UserRolesProcessor implements ProcessorInterface
         }
 
         // setPlainPassword() always blanks $data's own hash to force Doctrine's dirty tracking,
-        // even when called with null/''. Detect the real change from the hash itself, not from
-        // the plaintext: a blanked hash with no replacement plaintext must never reach the
-        // persist processor, whatever the actor, or it persists an empty password.
+        // even when called with null/''. A blanked hash alone does not prove plainPassword was
+        // ever written (the stored hash could coincidentally already be '', e.g. a corrupted or
+        // imported row), so a real change requires BOTH signals: the hash no longer matches what
+        // was loaded, AND a replacement plaintext was actually supplied.
         $originalHash = (string) ($this->em->getUnitOfWork()->getOriginalEntityData($data)['password'] ?? '');
-        if ($data->getPassword() === $originalHash) {
+        $newPassword = $data->getPlainPassword();
+        $hasNewPassword = null !== $newPassword && '' !== $newPassword;
+
+        if (!$hasNewPassword && $data->getPassword() === $originalHash) {
             return;
         }
 
-        $newPassword = $data->getPlainPassword();
-        if (null === $newPassword || '' === $newPassword) {
+        if (!$hasNewPassword) {
             throw new BadRequestHttpException('A new password is required to change the password.');
         }
 
@@ -167,8 +170,10 @@ final readonly class UserRolesProcessor implements ProcessorInterface
         $shadow = clone $data;
         $shadow->setPassword($originalHash);
 
+        // Reserve the token up front, before the password check runs, so two concurrent
+        // requests cannot both pass a "peek" and only pay for it afterwards.
         $limiter = $this->userPasswordChangeLimiter->create('user-'.(string) $data->getId());
-        if ($limiter->consume(0)->getRemainingTokens() <= 0) {
+        if (!$limiter->consume(1)->isAccepted()) {
             $this->logger->warning('Self-service password change blocked by rate limit.', ['user_id' => $data->getId()]);
 
             throw new TooManyRequestsHttpException(null, 'Too many attempts. Please try again later.');
@@ -183,7 +188,6 @@ final readonly class UserRolesProcessor implements ProcessorInterface
             && $this->userRepository->isPasswordValid($shadow, $currentPassword);
 
         if (!$isValid) {
-            $limiter->consume(1);
             $this->logger->warning('Self-service password change rejected: current password incorrect.', ['user_id' => $data->getId()]);
 
             throw new BadRequestHttpException('The current password is missing or incorrect.');

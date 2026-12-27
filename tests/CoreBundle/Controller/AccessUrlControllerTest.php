@@ -263,6 +263,30 @@ class AccessUrlControllerTest extends WebTestCase
         $this->assertResponseStatusCodeSame(403);
     }
 
+    /**
+     * The "current" URL the plain-admin branch confines a request to is resolved from the
+     * client-controlled Host header, not from anything proving the actor belongs there: matching
+     * the target URL against it is not by itself an authorization check. An admin registered only
+     * on a child URL, never on root, must still be refused even when the Host and the access_url
+     * both happen to be root's.
+     */
+    public function testPlainAdminNotRegisteredOnTheCurrentUrlIsStillRefused(): void
+    {
+        $client = static::createClient();
+        $root = $this->getAccessUrl();
+        $child = $this->createChildUrl();
+        // Not registered on $root at all -- only on $child.
+        $plainAdmin = $this->createUserOnUrl('auc_plain_admin_unregistered_root', $child, 'ROLE_ADMIN');
+
+        $client->loginUser($plainAdmin);
+        // No HTTP_HOST override: the test client's default Host matches $root, so $root is the
+        // "current" URL, and the request targets $root too -- the only thing missing is that
+        // the actor is actually registered there.
+        $client->request('GET', '/access-url/auth-sources/list', ['access_url' => '/api/access_urls/'.$root->getId()]);
+
+        $this->assertResponseStatusCodeSame(403);
+    }
+
     public function testPlainAdminCannotReadAnotherUrlsUserCurrentAuthSources(): void
     {
         $client = static::createClient();

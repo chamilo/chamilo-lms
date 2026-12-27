@@ -1104,7 +1104,8 @@ class AssignmentController extends AbstractController
         CAssignmentCorrectionRepository $correctionRepo,
         EntityManagerInterface $em,
         TranslatorInterface $translator,
-        KernelInterface $kernel
+        KernelInterface $kernel,
+        UserHelper $userHelper
     ): JsonResponse {
         $assignment = $repo->find($assignmentId);
         if (!$assignment) {
@@ -1181,6 +1182,11 @@ class AssignmentController extends AbstractController
                         $submission->setQualification(0);
                         $submission->setDateOfQualification(new DateTime());
                         $submission->setAccepted(true);
+                        // Marks the submission as reviewed for MobileAssignmentSubmissionAccess::
+                        // capabilities(), the same way CreateAssignmentCommentAction and
+                        // CAssignmentPostStateProcessor do -- otherwise a corrected submission
+                        // stays editable/deletable by its student.
+                        $submission->setQualificatorId((int) $userHelper->getCurrent()?->getId());
                         $em->persist($submission);
 
                         $uploaded++;

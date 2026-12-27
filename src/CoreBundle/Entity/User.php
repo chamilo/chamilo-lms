@@ -1577,7 +1577,8 @@ class User implements UserInterface, EquatableInterface, ResourceInterface, Reso
             return false;
         }
 
-        return true;
+        // Closing an account ends its open sessions, as a new password does.
+        return !$user instanceof self || $this->active === $user->getActive();
     }
 
     public function getPassword(): ?string

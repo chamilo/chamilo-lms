@@ -41,7 +41,7 @@ $session_id = isset($_REQUEST['session_id']) ? (int) $_REQUEST['session_id'] : n
 /**
  * isAllowToTrack() deliberately keeps HRM access broad (other tracking pages narrow it to a
  * specific course/session afterwards, see total_time.php's own
- * CourseManager::get_courses_followed_by_hrm() check). When a session is requested, a non-admin
+ * CourseManager::get_courses_followed_by_drh() check). When a session is requested, a non-admin
  * HRM must actually follow it; every other role (admin, session admin, coach, tutor, course
  * admin) is already correctly scoped by isAllowToTrack() itself. api_hrm_can_access_all_session_
  * content() is NOT used here: that setting only widens which COURSES an HRM reaches through a
@@ -56,7 +56,7 @@ $isSessionTrackable = static function (?int $id): bool {
     if (!Tracking::isAllowToTrack($id)) {
         return false;
     }
-    if (api_is_hrm() && !api_is_platform_admin()) {
+    if (api_is_drh() && !api_is_platform_admin()) {
         return [] !== SessionManager::getSessionFollowedByDrh(api_get_user_id(), $id);
     }
 
@@ -68,12 +68,12 @@ if (!$isSessionTrackable($session_id)) {
 }
 
 $isWideScopeUser = api_is_platform_admin();
-$isHrmUser = api_is_hrm() && !$isWideScopeUser;
-$hrmCourseCodeList = $isHrmUser ? array_keys(CourseManager::get_courses_followed_by_hrm(api_get_user_id())) : [];
+$isHrmUser = api_is_drh() && !$isWideScopeUser;
+$hrmCourseCodeList = $isHrmUser ? array_keys(CourseManager::get_courses_followed_by_drh(api_get_user_id())) : [];
 
 if (empty($session_id)) {
     // Outside a session, a non-admin user may only pick a course they actually teach or, for
-    // HRM, actually follow (CourseManager::get_courses_followed_by_hrm(), same as total_time.php).
+    // HRM, actually follow (CourseManager::get_courses_followed_by_drh(), same as total_time.php).
     if ($isWideScopeUser) {
         $temp_course_list = CourseManager::get_courses_list();
     } elseif ($isHrmUser) {

@@ -4943,6 +4943,65 @@ class SessionManager
         }
     }
 
+    /**
+     * Whether the current user may manage the session with this id: the session exists, belongs to the current
+     * access URL (when several are enabled) and cantEditSession() accepts it. Use it for every session id that
+     * comes from a request, including the ones posted next to the session the page was protected for.
+     */
+    public static function canManageSessionId(int $sessionId): bool
+    {
+        if ($sessionId <= 0) {
+            return false;
+        }
+
+        $session = api_get_session_entity($sessionId);
+        if (null === $session) {
+            return false;
+        }
+
+        if (api_get_multiple_access_url()) {
+            $inUrl = Database::fetch_row(Database::query(
+                'SELECT 1 FROM '.Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_SESSION).'
+                 WHERE session_id = '.$sessionId.' AND access_url_id = '.(int) api_get_current_access_url_id().'
+                 LIMIT 1'
+            ));
+            if (empty($inUrl)) {
+                return false;
+            }
+        }
+
+        return self::cantEditSession($session);
+    }
+
+    /**
+     * Session/course subscriptions of a user as student or coach (my_space/myStudents.php). Pass $status (e.g.
+     * Session::STUDENT) to restrict to one relation type only, for a caller that must not also match a
+     * coach/teacher relation (my_space/survey_report.php).
+     *
+     * @return array<int, array{session_id: int, c_id: int}>
+     */
+    public static function getCourseSubscriptionsOfUser(int $userId, ?int $status = null): array
+    {
+        $qb = Database::getManager()->createQueryBuilder()
+            ->select('IDENTITY(scu.session) AS sessionId', 'IDENTITY(scu.course) AS courseId')
+            ->from(SessionRelCourseRelUser::class, 'scu')
+            ->where('IDENTITY(scu.user) = :userId')
+            ->orderBy('scu.id', 'ASC')
+            ->setParameter('userId', $userId)
+        ;
+
+        if (null !== $status) {
+            $qb->andWhere('scu.status = :status')->setParameter('status', $status);
+        }
+
+        $rows = $qb->getQuery()->getArrayResult();
+
+        return array_map(
+            static fn (array $row): array => ['session_id' => (int) $row['sessionId'], 'c_id' => (int) $row['courseId']],
+            $rows
+        );
+    }
+
     public static function allowToManageSessions(): bool
     {
         if (self::allowManageAllSessions()) {

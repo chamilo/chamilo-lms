@@ -18,10 +18,10 @@ use PHPUnit\Framework\TestCase;
  *
  * Follow-up: Tracking::isAllowToTrack() deliberately keeps HRM (api_is_drh()) access broad -- other tracking
  * pages narrow it to a specific course/session afterwards (total_time.php's own
- * CourseManager::get_courses_followed_by_hrm() check) -- so both pages wrap it in a local $isSessionTrackable
+ * CourseManager::get_courses_followed_by_drh() check) -- so both pages wrap it in a local $isSessionTrackable
  * predicate that additionally requires a non-admin HRM to actually follow the requested session
  * (SessionManager::getSessionFollowedByDrh()). question_course_report.php does the same for courses picked
- * outside a session (CourseManager::get_courses_followed_by_hrm()).
+ * outside a session (CourseManager::get_courses_followed_by_drh()).
  *
  * Second follow-up: an earlier version of $isSessionTrackable additionally skipped the follow check
  * entirely whenever api_hrm_can_access_all_session_content() was true -- which, since that setting
@@ -98,7 +98,7 @@ final class TrackingSelectorPagesScopingTest extends TestCase
             'outside a session, a plain teacher\'s course dropdown must be scoped to courses they teach'
         );
         self::assertStringContainsString(
-            'CourseManager::get_courses_followed_by_hrm(api_get_user_id())',
+            'CourseManager::get_courses_followed_by_drh(api_get_user_id())',
             $source,
             'outside a session, an HRM\'s course dropdown must be scoped to courses they follow'
         );

@@ -2,7 +2,6 @@
 
 /* For licensing terms, see /license.txt */
 
-use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Enums\ObjectIcon;
 use Chamilo\CoreBundle\Enums\StateIcon;
@@ -39,21 +38,19 @@ $courseId = $courseInfo['real_id'];
 $userInfo = api_get_user_info($user_id);
 $name = $userInfo['complete_name'];
 $actorId = api_get_user_id();
-$actorUser = api_get_user_entity();
-$courseEntity = api_get_course_entity($courseId);
-$isBoss = UserManager::userIsBossOfStudent($actorId, $user_id);
 
-// api_is_drh() is a platform-wide HRM flag and api_is_platform_admin(true) also passes for ANY session admin,
-// neither scoped to $courseEntity -- the course THIS request names via its own "course" GET parameter, which
-// can differ from the ambient course context. api_is_course_tutor() has the same problem: it reflects the
-// CURRENT course context's tutor flag, not specifically $courseEntity. MySpace::isCourseManagedByUser()
-// already resolves teacher/tutor/coach/HRM/session-admin against the SPECIFIC course, replacing all three
-// role-wide checks with one that is actually scoped to the course this request names.
-if (!$isBoss
-    && !api_is_platform_admin()
-    && !CourseManager::isCourseTeacher($actorId, $courseInfo['real_id'])
-    && !Tracking::is_allowed_to_coach_student($actorId, $user_id)
-    && !($actorUser instanceof User && null !== $courseEntity && MySpace::isCourseManagedByUser($courseEntity, $actorUser))
+// api_is_drh() is a platform-wide HRM flag, api_is_platform_admin(true) also passes for ANY session admin, and
+// api_is_course_tutor() reflects the CURRENT course context's tutor flag -- none of them scoped to $courseId,
+// the course THIS request names via its own "course" GET parameter, which can differ from the ambient course
+// context. learnpath::mayViewStatsOfUser() already resolves self/teacher/coach/boss/HRM against the SPECIFIC
+// course and session named, and -- unlike the checks it replaces -- requires $user_id to actually be a learner
+// of $courseId before any of those relationships can satisfy it. The session-admin branch mirrors lp_stats.php's
+// own gate: a session admin of the SPECIFIC session named, for a learner of this course in it.
+if (!api_is_platform_admin()
+    && !learnpath::mayViewStatsOfUser($actorId, $user_id, $courseId, $session_id)
+    && !($session_id > 0
+        && SessionManager::canManageSessionId($session_id)
+        && learnpath::userIsLearnerOfCourse($user_id, $courseId, $session_id))
 ) {
     api_not_allowed('learnpath' !== api_get_origin());
 }
@@ -106,6 +103,13 @@ switch ($action) {
         $itemView = $repo->find($itemViewId);
 
         if (!$itemView) {
+            api_not_allowed();
+        }
+
+        // The page-level gate above authorized the actor for $user_id/$courseId/$lp_id, but $itemViewId is an
+        // ID taken straight from the request -- without this, an authorized actor could still pull another
+        // student's (or another course's/learning path's) attempt data by supplying an unrelated extend_attempt_id.
+        if (!learnpath::itemViewBelongsTo($itemView, $user_id, (int) $courseId, $lp_id)) {
             api_not_allowed();
         }
 

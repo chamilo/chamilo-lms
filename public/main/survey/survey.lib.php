@@ -1970,8 +1970,9 @@ class SurveyManager
      * @param int   $answered (1 = answered 0 = not answered)
      *
      * @return string
+     * @param int[]|null $allowedSessionIds when given, only the invitations of these sessions are reported
      */
-    public static function surveyReport($userInfo, $answered = 0)
+    public static function surveyReport($userInfo, $answered = 0, ?array $allowedSessionIds = null)
     {
         $userId = isset($userInfo['user_id']) ? (int) $userInfo['user_id'] : 0;
         $answered = (int) $answered;
@@ -2013,6 +2014,10 @@ class SurveyManager
                 $courseId = $course->getId();
                 $courseCode = $course->getCode();
                 $sessionId = $invitation->getSession() ? $invitation->getSession()->getId() : 0;
+
+                if (null !== $allowedSessionIds && !in_array($sessionId, $allowedSessionIds, true)) {
+                    continue;
+                }
 
                 if (!empty($answered)) {
                     // check if user is subscribed to the course/session

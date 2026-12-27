@@ -10,7 +10,13 @@ use Chamilo\CoreBundle\Component\Editor\Editor;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\SystemTemplate;
 use Chamilo\CoreBundle\Entity\Templates;
+use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
+use Chamilo\CoreBundle\Helpers\LanguageHelper;
+use Chamilo\CoreBundle\Helpers\UserHelper;
 
 use const JSON_UNESCAPED_SLASHES;
 
@@ -43,7 +49,7 @@ class TinyEditor extends Editor
 
         if ('' === $value || '<html><head><title></title></head><body></body></html>' === $value) {
             // Load default CSS only when the editor is empty to provide a visual baseline
-            $style = api_get_bootstrap_and_font_awesome();
+            $style = '<link href="'.$this->getBaseUrl().'build/css/bootstrap.css" rel="stylesheet" type="text/css" />'."\n";
             $style .= Container::getThemeHelper()->getThemeAssetLinkTag('document.css');
         }
 
@@ -167,12 +173,12 @@ class TinyEditor extends Editor
             return '';
         }
         $templateList = [];
-        $cssTheme = api_get_path(WEB_CSS_PATH).'themes/'.api_get_visual_theme().'/';
+        $cssTheme = $this->getBaseUrl().'build/css/themes/'.Container::getThemeHelper()->getVisualTheme().'/';
         $search = ['{CSS_THEME}', '{IMG_DIR}', '{REL_PATH}', '{COURSE_DIR}', '{CSS}'];
         $replace = [
             $cssTheme,
-            api_get_path(REL_CODE_PATH).'img/',
-            api_get_path(REL_PATH),
+            '/main/img/',
+            '',
             '',
         ];
 
@@ -203,7 +209,7 @@ class TinyEditor extends Editor
     {
         $templates = $this->getEmptyTemplate();
 
-        if (api_is_allowed_to_edit(false, true)) {
+        if (Container::$container->get(IsAllowedToEditHelper::class)->check(coach: true)) {
             $platformTemplates = $this->getPlatformTemplates();
             $templates = array_merge($templates, $platformTemplates);
         }
@@ -354,8 +360,8 @@ class TinyEditor extends Editor
      */
     private function getLegacyManagerBaseUrl(bool $onlyPersonalfiles): ?string
     {
-        $user = api_get_user_entity();
-        $course = api_get_course_entity();
+        $user = Container::$container->get(UserHelper::class)->getCurrent();
+        $course = Container::$container->get(CidReqHelper::class)->getDoctrineCourseEntity();
 
         // Prefer Documents manager when in a course (unless explicitly forced to personal files)
         if (!$onlyPersonalfiles && null !== $course) {
@@ -363,12 +369,12 @@ class TinyEditor extends Editor
 
             // Example produced URL:
             // /resources/document/{node}/manager?cid=...&sid=...&gid=...
-            return api_get_path(WEB_PATH).'resources/document/'.$resourceNodeId.'/manager?'.api_get_cidreq();
+            return $this->getBaseUrl().'resources/document/'.$resourceNodeId.'/manager?'.api_get_cidreq();
         }
 
         if (null !== $user) {
             $resourceNodeId = $user->getResourceNode()->getId();
-            $url = api_get_path(WEB_PATH).'resources/filemanager/personal_list/'.$resourceNodeId.'?loadNode=1';
+            $url = $this->getBaseUrl().'resources/filemanager/personal_list/'.$resourceNodeId.'?loadNode=1';
 
             // If a course exists and caller forced personal manager, keep cidreq available for context (safe no-op if ignored)
             if (null !== $course) {
@@ -390,14 +396,14 @@ class TinyEditor extends Editor
             [
                 'title' => $this->translator->trans('Blank template'),
                 'description' => null,
-                'image' => api_get_path(WEB_PUBLIC_PATH).'img/template_thumb/empty.gif',
+                'image' => $this->getBaseUrl().'img/template_thumb/empty.gif',
                 'html' => '
                 <!DOCTYPE html>
                 <html>
                     <head>
-                        <meta charset="'.api_get_system_encoding().'" />
+                        <meta charset="UTF-8" />
                     </head>
-                    <body dir="'.api_get_text_direction().'">
+                    <body dir="'.Container::$container->get(LanguageHelper::class)->getTextDirection().'">
                         <p><br/></p>
                     </body>
                 </html>
@@ -418,13 +424,13 @@ class TinyEditor extends Editor
         && method_exists($systemTemplateRepository, 'findForLanguageFilter')
             ? $systemTemplateRepository->findForLanguageFilter($this->getTemplateLanguageCandidates())
             : $systemTemplateRepository->findVisible();
-        $cssTheme = api_get_path(WEB_CSS_PATH).'themes/'.api_get_visual_theme().'/';
+        $cssTheme = $this->getBaseUrl().'build/css/themes/'.Container::getThemeHelper()->getVisualTheme().'/';
         $search = ['{CSS_THEME}', '{IMG_DIR}', '{REL_PATH}', '{COURSE_DIR}', '{CSS}'];
         $replace = [
             $cssTheme,
-            api_get_path(REL_PATH).'public/img/',
-            api_get_path(REL_PATH),
-            api_get_path(REL_PATH).'public/img/document/',
+            'public/img/',
+            '',
+            'public/img/document/',
             '',
         ];
 
@@ -432,7 +438,7 @@ class TinyEditor extends Editor
 
         foreach ($systemTemplates as $template) {
             $image = $systemTemplateRepository->getImageUrl($template)
-                ?? api_get_path(WEB_PUBLIC_PATH).'img/template_thumb/empty.gif';
+                ?? $this->getBaseUrl().'img/template_thumb/empty.gif';
             $templateContent = $template->getContent();
             $content = str_replace($search, $replace, $templateContent);
 
@@ -455,13 +461,13 @@ class TinyEditor extends Editor
     private function getPersonalTemplates($userId = 0)
     {
         if (empty($userId)) {
-            $userId = api_get_user_id();
+            $userId = Container::$container->get(UserHelper::class)->getCurrentId();
         }
 
         $entityManager = Container::getEntityManager();
         $templatesRepo = $entityManager->getRepository(Templates::class);
-        $user = api_get_user_entity($userId);
-        $course = $entityManager->find(Course::class, api_get_course_int_id());
+        $user = $entityManager->find(User::class, (int) $userId);
+        $course = $entityManager->find(Course::class, (int) Container::$container->get(CidReqHelper::class)->getCourseId());
 
         if (!$user || !$course) {
             return [];
@@ -476,7 +482,7 @@ class TinyEditor extends Editor
             $templateItem = [];
             $templateItem['title'] = $template->getTitle();
             $templateItem['description'] = $template->getDescription();
-            $templateItem['image'] = api_get_path(WEB_PUBLIC_PATH).'img/template_thumb/noimage.gif';
+            $templateItem['image'] = $this->getBaseUrl().'img/template_thumb/noimage.gif';
 
             $image = $template->getImage();
             if (!empty($image)) {
@@ -494,15 +500,9 @@ class TinyEditor extends Editor
     {
         $candidates = [];
 
-        if (\function_exists('api_get_language_isocode')) {
-            $this->addTemplateLanguageCandidates($candidates, api_get_language_isocode());
-        }
+        $this->addTemplateLanguageCandidates($candidates, LanguageHelper::getRequestLocale());
 
-        if (\function_exists('api_get_interface_language')) {
-            $this->addTemplateLanguageCandidates($candidates, api_get_interface_language());
-        }
-
-        $user = api_get_user_entity();
+        $user = Container::$container->get(UserHelper::class)->getCurrent();
 
         if ($user && method_exists($user, 'getLocale')) {
             $this->addTemplateLanguageCandidates($candidates, $user->getLocale());
@@ -528,17 +528,10 @@ class TinyEditor extends Editor
         if (2 === \strlen($shortLocale)) {
             $candidates[] = $shortLocale;
         }
+    }
 
-        if (\function_exists('api_get_language_from_iso')) {
-            $languageInfo = api_get_language_from_iso($locale);
-
-            if (\is_array($languageInfo)) {
-                foreach (['english_name', 'englishName', 'original_name', 'name', 'isocode', 'iso_code'] as $key) {
-                    if (!empty($languageInfo[$key])) {
-                        $candidates[] = (string) $languageInfo[$key];
-                    }
-                }
-            }
-        }
+    private function getBaseUrl(): string
+    {
+        return Container::$container->get(AccessUrlHelper::class)->getRequestBaseUrl();
     }
 }

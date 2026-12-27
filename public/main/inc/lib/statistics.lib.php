@@ -2457,7 +2457,7 @@ class Statistics
                     $activeInfo = ['section' => $section, 'label' => (string) $label];
                 }
                 $aClass = $active
-                    ? 'bg-primary-light text-gray-90 ring-1 ring-primary-border'
+                    ? 'bg-support-1 text-gray-90 ring-1 ring-primary-border'
                     : 'text-gray-90 hover:bg-gray-15 hover:text-gray-90';
 
                 $itemDotClass = $active ? 'bg-primary' : 'bg-gray-50 group-hover:bg-primary';
@@ -2473,7 +2473,7 @@ class Statistics
               </span>';
 
                 if ($active) {
-                    $out .= '<span class="inline-flex items-center rounded-full bg-primary-light px-2 py-0.5 text-xs font-semibold text-gray-90">'
+                    $out .= '<span class="inline-flex items-center rounded-full bg-support-1 px-2 py-0.5 text-xs font-semibold text-gray-90">'
                         .htmlspecialchars(get_lang('Active'), \ENT_QUOTES).
                         '</span>';
                 }
@@ -2490,7 +2490,7 @@ class Statistics
         if (!empty($activeInfo)) {
             $out .= '<div class="mt-4 flex flex-wrap items-center gap-2 text-sm text-gray-90">
         <span class="font-semibold">'.htmlspecialchars(get_lang('You are here'), \ENT_QUOTES).':</span>
-        <span class="inline-flex items-center rounded-full bg-primary-light px-3 py-1 text-xs font-semibold text-gray-90">'
+        <span class="inline-flex items-center rounded-full bg-support-1 px-3 py-1 text-xs font-semibold text-gray-90">'
                 .htmlspecialchars($activeInfo['section'], \ENT_QUOTES).' · '.htmlspecialchars($activeInfo['label'], \ENT_QUOTES).
                 '</span>
     </div>';

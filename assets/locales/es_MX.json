@@ -6454,5 +6454,12 @@
     "Restore default prompt": "Restaurar prompt predeterminado",
     "Errors": "Errores",
     "Terms": "T\u00e9rminos",
-    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Genera sugerencias de glosario con IA, revisa/edita el resultado y luego imp\u00f3rtalo al glosario del curso."
+    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Genera sugerencias de glosario con IA, revisa/edita el resultado y luego imp\u00f3rtalo al glosario del curso.",
+    "Add as simple user": "Agregar como usuario simple",
+    "Add as moderator": "Agregar como moderador",
+    "Deny access": "Denegar acceso",
+    "There are no users in the waiting list": "No hay usuarios en la lista de espera",
+    "The user has been deleted": "El usuario ha sido borrado",
+    "User updated to moderator": "Usuario actualizado a moderador",
+    "You already sent an invitation": "Ud. ya ha enviado una invitación"
 }

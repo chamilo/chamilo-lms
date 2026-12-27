@@ -6454,5 +6454,12 @@
     "Restore default prompt": "Gjenopprett standardprompt",
     "Errors": "Feil",
     "Terms": "Termar",
-    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Generer ordboksforslag med KI, g\u00e5 gjennom/rediger resultatet, og importer det deretter til kursordboka."
+    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Generer ordboksforslag med KI, g\u00e5 gjennom/rediger resultatet, og importer det deretter til kursordboka.",
+    "Add as simple user": "Legg til som enkel brukar",
+    "Add as moderator": "Legg til som moderator",
+    "Deny access": "Nek tilgang",
+    "There are no users in the waiting list": "Det er ingen brukarar på ventelista",
+    "The user has been deleted": "Brukeren ble slettet",
+    "User updated to moderator": "Brukar oppdatert til moderator",
+    "You already sent an invitation": "Du har allereie sendt ein invitasjon"
 }

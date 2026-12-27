@@ -504,7 +504,7 @@ $reporting-text-muted: theme("colors.gray.90");
 
 .admin-report-card-active {
   border-color: rgb(var(--color-primary-base)) !important;
-  background-color: rgb(var(--color-info-base) / 0.1) !important;
+  background-color: theme("colors.support.1") !important;
 }
 
 .reporting-admin-card {

@@ -471,7 +471,7 @@ class MessageHelper
     private function notify(OutgoingMessage $outgoing, Message $message, int $senderId): void
     {
         $messageId = (int) $message->getId();
-        $baseUrl = $outgoing->baseUrl ?? (string) api_get_path(WEB_PATH);
+        $baseUrl = $outgoing->baseUrl ?? $this->accessUrlHelper->getCurrentBaseUrl();
         // In an e-mail the links need the domain.
         $content = (string) preg_replace(
             '/(href|src)="(\/[^"]*)"/',

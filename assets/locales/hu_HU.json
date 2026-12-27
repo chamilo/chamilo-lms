@@ -6454,5 +6454,12 @@
     "Restore default prompt": "Alap\u00e9rtelmezett prompt vissza\u00e1ll\u00edt\u00e1sa",
     "Errors": "Hib\u00e1k",
     "Terms": "Fogalmak",
-    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Sz\u00f3szedet-javaslatok gener\u00e1l\u00e1sa MI-vel, az eredm\u00e9ny \u00e1ttekint\u00e9se/szerkeszt\u00e9se, majd import\u00e1l\u00e1sa a kurzus sz\u00f3szedet\u00e9be."
+    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Sz\u00f3szedet-javaslatok gener\u00e1l\u00e1sa MI-vel, az eredm\u00e9ny \u00e1ttekint\u00e9se/szerkeszt\u00e9se, majd import\u00e1l\u00e1sa a kurzus sz\u00f3szedet\u00e9be.",
+    "Add as simple user": "Hozzáadás egyszerű felhasználóként",
+    "Add as moderator": "Hozzáadás moderátorként",
+    "Deny access": "Hozzáférés megtagadása",
+    "There are no users in the waiting list": "Nincsenek felhasználók a várólistán",
+    "The user has been deleted": "A felhasználó törölve lett",
+    "User updated to moderator": "Felhasználó frissítve moderátorrá",
+    "You already sent an invitation": "Már elküldtél egy meghívást"
 }

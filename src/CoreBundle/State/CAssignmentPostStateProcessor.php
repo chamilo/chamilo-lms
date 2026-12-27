@@ -25,6 +25,7 @@ use Chamilo\CourseBundle\Entity\CAssignmentSettings;
 use Chamilo\CourseBundle\Entity\CCalendarEvent;
 use Chamilo\CourseBundle\Entity\CGroup;
 use Chamilo\CourseBundle\Repository\CAssignmentFollowRepository;
+use Chamilo\CourseBundle\Settings\SettingsCourseManager;
 use DateTime;
 use DateTimeZone;
 use Doctrine\ORM\EntityManagerInterface;
@@ -54,6 +55,7 @@ final class CAssignmentPostStateProcessor implements ProcessorInterface
         private readonly RequestStack $requestStack,
         private readonly CAssignmentFollowRepository $followRepository,
         private readonly EventDispatcherInterface $eventDispatcher,
+        private readonly SettingsCourseManager $courseSettings,
     ) {}
 
     public function process(
@@ -457,7 +459,7 @@ final class CAssignmentPostStateProcessor implements ProcessorInterface
         Course $course,
         ?Session $session
     ): void {
-        $sendEmailAlert = api_get_course_setting('email_alert_students_on_new_homework');
+        $sendEmailAlert = $this->courseSettings->getSettingOfCourse((int) $course->getId(), 'email_alert_students_on_new_homework');
 
         switch ($sendEmailAlert) {
             case 1:

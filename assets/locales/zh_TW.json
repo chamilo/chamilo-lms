@@ -6454,5 +6454,12 @@
     "Restore default prompt": "\u9084\u539f\u9810\u8a2d\u63d0\u793a",
     "Errors": "\u932f\u8aa4",
     "Terms": "\u8a5e\u689d",
-    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "\u4ee5 AI \u7522\u751f\u8a5e\u5f59\u8868\u5efa\u8b70\uff0c\u6aa2\u8996\uff0f\u7de8\u8f2f\u7d50\u679c\u5f8c\uff0c\u518d\u532f\u5165\u8ab2\u7a0b\u8a5e\u5f59\u8868\u3002"
+    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "\u4ee5 AI \u7522\u751f\u8a5e\u5f59\u8868\u5efa\u8b70\uff0c\u6aa2\u8996\uff0f\u7de8\u8f2f\u7d50\u679c\u5f8c\uff0c\u518d\u532f\u5165\u8ab2\u7a0b\u8a5e\u5f59\u8868\u3002",
+    "Add as simple user": "新增為一般使用者",
+    "Add as moderator": "新增為管理員",
+    "Deny access": "拒絕存取",
+    "There are no users in the waiting list": "候補名單中無使用者",
+    "The user has been deleted": "此使用者已被刪除",
+    "User updated to moderator": "使用者已更新為管理員",
+    "You already sent an invitation": "您已經發送過邀請"
 }

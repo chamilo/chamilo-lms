@@ -6454,5 +6454,12 @@
     "Restore default prompt": "Standaardprompt herstellen",
     "Errors": "Fouten",
     "Terms": "Termen",
-    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Genereer woordenlijstvoorstellen met AI, controleer/bewerk het resultaat en importeer het daarna in de cursuswoordenlijst."
+    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Genereer woordenlijstvoorstellen met AI, controleer/bewerk het resultaat en importeer het daarna in de cursuswoordenlijst.",
+    "Add as simple user": "Voeg een eenvoudige gebruiker toe",
+    "Add as moderator": "Toevoegen als leider",
+    "Deny access": "Toegang verbieden",
+    "There are no users in the waiting list": "Er zijn geen gebruikers in de wachtlijst",
+    "The user has been deleted": "De gebruiker is verwijderd.",
+    "User updated to moderator": "Gebruiker gepromoveerd naar leider",
+    "You already sent an invitation": "U hebt reeds een uitnodiging verzonden"
 }

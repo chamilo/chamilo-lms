@@ -6454,5 +6454,12 @@
     "Restore default prompt": "Atkurti numatyt\u0105j\u012f raginim\u0105",
     "Errors": "Klaidos",
     "Terms": "Terminai",
-    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Generuokite \u017eodyno pasi\u016blymus su DI, per\u017ei\u016br\u0117kite/redaguokite rezultat\u0105, tada importuokite j\u012f \u012f kurso \u017eodyn\u0105."
+    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Generuokite \u017eodyno pasi\u016blymus su DI, per\u017ei\u016br\u0117kite/redaguokite rezultat\u0105, tada importuokite j\u012f \u012f kurso \u017eodyn\u0105.",
+    "Add as simple user": "Pridėti kaip paprastą vartotoją",
+    "Add as moderator": "Pridėti kaip moderatorių",
+    "Deny access": "Uždrausti prieigą",
+    "There are no users in the waiting list": "Laukiančiųjų sąraše nėra vartotojų",
+    "The user has been deleted": "Vartotojas ištrintas",
+    "User updated to moderator": "Vartotojas atnaujintas į moderatorių",
+    "You already sent an invitation": "Jūs jau išsiuntėte kvietimą"
 }

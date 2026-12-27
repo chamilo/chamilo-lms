@@ -6454,5 +6454,12 @@
     "Restore default prompt": "Vrati podrazumijevani prompt",
     "Errors": "Gre\u0161ke",
     "Terms": "Pojmovi",
-    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Generi\u0161ite prijedloge rje\u010dnika pomo\u0107u AI, pregledajte/uredite rezultat, zatim ga uvezite u rje\u010dnik kursa."
+    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Generi\u0161ite prijedloge rje\u010dnika pomo\u0107u AI, pregledajte/uredite rezultat, zatim ga uvezite u rje\u010dnik kursa.",
+    "Add as simple user": "Dodaj kao običnog korisnika",
+    "Add as moderator": "Dodaj kao moderatora",
+    "Deny access": "Odbij pristup",
+    "There are no users in the waiting list": "Nema korisnika na listi čekanja",
+    "The user has been deleted": "Korisnik je obrisan",
+    "User updated to moderator": "Korisnik ažuriran na moderatora",
+    "You already sent an invitation": "Već ste poslali pozivnicu"
 }

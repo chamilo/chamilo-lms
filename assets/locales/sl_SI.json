@@ -6454,5 +6454,12 @@
     "Restore default prompt": "Obnovi privzeti poziv",
     "Errors": "Napake",
     "Terms": "Izrazi",
-    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Ustvarite predloge glosarja z UI, preglejte/uredite rezultat, nato ga uvozite v glosar te\u010daja."
+    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Ustvarite predloge glosarja z UI, preglejte/uredite rezultat, nato ga uvozite v glosar te\u010daja.",
+    "Add as simple user": "Dodaj kot enostavnega (običajnega) uporabnika",
+    "Add as moderator": "Dodaj moderatorja",
+    "Deny access": "Onemogoči dostop",
+    "There are no users in the waiting list": "Trenutno ni uporabnikov na čakalni listi",
+    "The user has been deleted": "Uporabnik je bil odstranjen",
+    "User updated to moderator": "Uporabnik je postal moderator",
+    "You already sent an invitation": "Povabilo ste predhodno že odposlali"
 }

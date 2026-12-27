@@ -295,13 +295,12 @@ final readonly class AnnouncementFormProvider implements ProviderInterface
         ?Session $session,
         ?CGroup $group,
     ): void {
-        $recipientValues = [];
         $since = 7;
         $never = false;
 
         $inactiveUserId = $request->query->getInt('remind_inactive');
         if ($inactiveUserId > 0) {
-            $recipientValues[] = 'USER:'.$inactiveUserId;
+            $inactiveUserIds = [$inactiveUserId];
         } elseif ($request->query->getBoolean('remindallinactives')) {
             $sinceValue = trim((string) $request->query->get('since', '6'));
             if ('never' === $sinceValue) {
@@ -316,21 +315,12 @@ final readonly class AnnouncementFormProvider implements ProviderInterface
                 (int) $session?->getId(),
                 $never ? null : $since,
             );
-            foreach ($inactiveUserIds as $inactiveId) {
-                $recipientValues[] = 'USER:'.$inactiveId;
-            }
-        }
-
-        if ([] === $recipientValues) {
+        } else {
             return;
         }
 
-        $form->recipients = $this->recipientResolver->normalizeSelection(
-            $recipientValues,
-            $course,
-            $session,
-            $group,
-        );
+        // Nobody, and not everyone, when there are no inactive learners.
+        $form->recipients = $this->recipientResolver->getUserSelection($inactiveUserIds, $course, $session, $group);
         $form->sendByEmail = true;
 
         $siteName = $course->getTitle();

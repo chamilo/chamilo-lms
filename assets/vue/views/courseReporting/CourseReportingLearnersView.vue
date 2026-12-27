@@ -59,7 +59,7 @@
         class="rounded-xl border border-gray-25 bg-white p-4 shadow-sm"
       >
         <div class="flex items-center gap-3">
-          <span class="inline-flex h-11 w-11 items-center justify-center rounded-full bg-info-light text-primary">
+          <span class="inline-flex h-11 w-11 items-center justify-center rounded-full bg-support-1 text-primary">
             <i :class="card.icon" />
           </span>
           <div>

@@ -6454,5 +6454,12 @@
     "Restore default prompt": "Restaurare prompt implicit",
     "Errors": "Erori",
     "Terms": "Termeni",
-    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Genera\u021bi sugestii de glosar cu IA, revizui\u021bi/edita\u021bi rezultatul, apoi importa\u021bi-l \u00een glosarul cursului."
+    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Genera\u021bi sugestii de glosar cu IA, revizui\u021bi/edita\u021bi rezultatul, apoi importa\u021bi-l \u00een glosarul cursului.",
+    "Add as simple user": "Adaugati ca uzuar basic",
+    "Add as moderator": "Adaugati ca moderator",
+    "Deny access": "Respinsa intrarea",
+    "There are no users in the waiting list": "Nu sunt uzuari in lista de asteptare",
+    "The user has been deleted": "Uzuarii selecctionati au fost eliminati din grup",
+    "User updated to moderator": "Uzuar modificat in moderator",
+    "You already sent an invitation": "Am trimis deja o invitatie"
 }

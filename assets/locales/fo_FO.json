@@ -6454,5 +6454,12 @@
     "Restore default prompt": "Endurstovna standard-prompt",
     "Errors": "Villur",
     "Terms": "Hugt\u00f8k",
-    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Framlei\u00f0 or\u00f0ab\u00f3karuppskot vi\u00f0 AI, umm\u00e6t/r\u00e6tta \u00farsliti\u00f0, og innflyt ta\u00f0 s\u00ed\u00f0ani \u00ed skei\u00f0sor\u00f0ab\u00f3kina."
+    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Framlei\u00f0 or\u00f0ab\u00f3karuppskot vi\u00f0 AI, umm\u00e6t/r\u00e6tta \u00farsliti\u00f0, og innflyt ta\u00f0 s\u00ed\u00f0ani \u00ed skei\u00f0sor\u00f0ab\u00f3kina.",
+    "Add as simple user": "Legg afturat sum vanligur brúkari",
+    "Add as moderator": "Legg afturat sum stjórara",
+    "Deny access": "Nekta atgongu",
+    "There are no users in the waiting list": "Ongir brúkarar á biðiliistanum",
+    "The user has been deleted": "Brúkarin er slettur",
+    "User updated to moderator": "Brúkari dagførdur til stjórnari",
+    "You already sent an invitation": "Tú hevur longu sent eitt boð"
 }

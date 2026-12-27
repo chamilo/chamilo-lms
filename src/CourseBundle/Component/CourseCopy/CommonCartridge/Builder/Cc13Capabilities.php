@@ -37,10 +37,34 @@ final class Cc13Capabilities
 
                 continue;
             }
+            // Documents come as a folder tree: the export page lists them flat, under "items".
+            if ('document' === $type && isset($group['children'])) {
+                $group['items'] = self::files((array) $group['children']);
+                unset($group['children']);
+            }
             $out[] = $group;
         }
 
         return $out;
+    }
+
+    /**
+     * The files of a document tree, labelled with their path. Folders are not exported.
+     */
+    private static function files(array $nodes, string $path = ''): array
+    {
+        $files = [];
+        foreach ($nodes as $node) {
+            $label = $path.($node['label'] ?? '');
+            if (isset($node['children'])) {
+                array_push($files, ...self::files((array) $node['children'], $label));
+
+                continue;
+            }
+            $files[] = ['label' => $label] + $node;
+        }
+
+        return $files;
     }
 
     /**

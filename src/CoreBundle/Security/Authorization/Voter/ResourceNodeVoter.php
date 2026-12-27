@@ -9,6 +9,8 @@ namespace Chamilo\CoreBundle\Security\Authorization\Voter;
 use Chamilo\CoreBundle\Entity\AttemptFeedback;
 use Chamilo\CoreBundle\Entity\AttemptFile;
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\GradebookCertificate;
+use Chamilo\CoreBundle\Entity\PersonalFile;
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\ResourceRight;
@@ -187,6 +189,10 @@ class ResourceNodeVoter extends Voter
         // Checking admin role.
         if ($isAdmin) {
             return true;
+        }
+
+        if ('files' === $resourceTypeName && $this->isDeletedFile($resourceNode)) {
+            return false;
         }
 
         if ($token->getUser() instanceof User
@@ -838,6 +844,24 @@ class ResourceNodeVoter extends Voter
         }
 
         return false;
+    }
+
+    /**
+     * Deleting a document or a personal file keeps its node and its file, which then belong to no resource.
+     */
+    private function isDeletedFile(ResourceNode $resourceNode): bool
+    {
+        if (null === $resourceNode->getId() || !$resourceNode->hasResourceFile()) {
+            return false;
+        }
+
+        foreach ([CDocument::class, PersonalFile::class, GradebookCertificate::class] as $owner) {
+            if ($this->entityManager->getRepository($owner)->count(['resourceNode' => $resourceNode->getId()]) > 0) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**

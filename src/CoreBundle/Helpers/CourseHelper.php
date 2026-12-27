@@ -1235,7 +1235,7 @@ class CourseHelper
             $parameters = [
                 'activeStatus' => 'active',
                 'completedStatus' => 1,
-                'now' => api_get_utc_datetime(),
+                'now' => DateTimeHelper::nowUtc(),
             ];
 
             foreach ($courseIds as $index => $courseId) {
@@ -1442,7 +1442,7 @@ class CourseHelper
             LOG_COURSE_DELETE,
             LOG_COURSE_CODE,
             $courseCode,
-            api_get_utc_datetime(),
+            DateTimeHelper::nowUtc(),
             $this->userHelper->getCurrentId(),
             $courseId
         );

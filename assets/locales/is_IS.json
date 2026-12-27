@@ -6454,5 +6454,12 @@
     "Restore default prompt": "Endurheimta sj\u00e1lfgefna lei\u00f0beiningu",
     "Errors": "Villur",
     "Terms": "Hugt\u00f6k",
-    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "B\u00fa\u00f0u til till\u00f6gur a\u00f0 or\u00f0asafni me\u00f0 gervigreind, yfirfar\u00f0u/breyttu ni\u00f0urst\u00f6\u00f0unni og flyttu hana s\u00ed\u00f0an inn \u00ed or\u00f0asafn n\u00e1mskei\u00f0sins."
+    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "B\u00fa\u00f0u til till\u00f6gur a\u00f0 or\u00f0asafni me\u00f0 gervigreind, yfirfar\u00f0u/breyttu ni\u00f0urst\u00f6\u00f0unni og flyttu hana s\u00ed\u00f0an inn \u00ed or\u00f0asafn n\u00e1mskei\u00f0sins.",
+    "Add as simple user": "Bæta við sem venjulegum notanda",
+    "Add as moderator": "Bæta við sem umsjónarmann",
+    "Deny access": "Hafna aðgangi",
+    "There are no users in the waiting list": "Engir notendur á biðlista",
+    "The user has been deleted": "Notandinn hefur verið eytt",
+    "User updated to moderator": "Notandi uppfærður í umsjónarmann",
+    "You already sent an invitation": "Þú hefur þegar sent boð"
 }

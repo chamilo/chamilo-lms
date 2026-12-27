@@ -6454,5 +6454,12 @@
     "Restore default prompt": "Przywr\u00f3\u0107 domy\u015blny monity",
     "Errors": "B\u0142\u0119dy",
     "Terms": "Has\u0142a",
-    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Generuj propozycje hase\u0142 do s\u0142ownika za pomoc\u0105 AI, przejrzyj/edytuj wynik, a nast\u0119pnie zaimportuj go do s\u0142ownika kursu."
+    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Generuj propozycje hase\u0142 do s\u0142ownika za pomoc\u0105 AI, przejrzyj/edytuj wynik, a nast\u0119pnie zaimportuj go do s\u0142ownika kursu.",
+    "Add as simple user": "Dodaj jako zwykłego użytkownika",
+    "Add as moderator": "Dodaj jako moderatora",
+    "Deny access": "Odmowa dostępu",
+    "There are no users in the waiting list": "Brak użytkowników na liście oczekujących",
+    "The user has been deleted": "Użytkownik został usunięty",
+    "User updated to moderator": "Użytkownik mianowany moderatorem",
+    "You already sent an invitation": "Już wysłałeś zaproszenie"
 }

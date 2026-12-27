@@ -94,7 +94,7 @@
 
 /* Hover state for a tab */
 #resource_tab .nav-tabs .nav-link:hover {
-  @apply bg-primary-gradient text-white;
+  @apply bg-primary-hover text-white;
 }
 
 /* Active tab: solid primary background */
@@ -1134,7 +1134,7 @@
 }
 
 #learning_path_main.lp-modern-view .lp-view-primary-nav .icon-toolbar:hover {
-    background: rgb(var(--color-primary-gradient)) !important;
+    background: theme("colors.primary.hover") !important;
     color: #ffffff !important;
 }
 

@@ -24,6 +24,7 @@ use Chamilo\CourseBundle\Entity\CLpItem;
 use Chamilo\CourseBundle\Entity\CQuiz;
 use Chamilo\CourseBundle\Entity\CQuizCategory;
 use Chamilo\CourseBundle\Entity\CQuizRelQuestion;
+use Chamilo\CourseBundle\Settings\SettingsCourseManager;
 use DateTimeImmutable;
 use DateTimeInterface;
 use Doctrine\DBAL\ArrayParameterType;
@@ -54,6 +55,7 @@ final readonly class ExerciseListProvider implements ProviderInterface
         private IsAllowedToEditHelper $isAllowedToEditHelper,
         private UserHelper $userHelper,
         private ExerciseScoreVisibilityHelper $exerciseScoreVisibilityHelper,
+        private SettingsCourseManager $courseSettings,
     ) {}
 
     /**
@@ -643,11 +645,7 @@ final readonly class ExerciseListProvider implements ProviderInterface
 
     private function isCourseSettingEnabled(Course $course, string $name): bool
     {
-        if (!\function_exists('api_get_course_setting')) {
-            return false;
-        }
-
-        $value = api_get_course_setting($name, $course);
+        $value = $this->courseSettings->getSettingOfCourse((int) $course->getId(), $name);
 
         return \in_array(strtolower((string) $value), ['1', 'true', 'yes', 'on'], true);
     }

@@ -6454,5 +6454,12 @@
     "Restore default prompt": "Atjaunot noklus\u0113juma uzvedni",
     "Errors": "K\u013c\u016bdas",
     "Terms": "Termini",
-    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "\u0122ener\u0113jiet glos\u0101rija ieteikumus ar MI, p\u0101rskatiet/redi\u0123\u0113jiet rezult\u0101tu, p\u0113c tam import\u0113jiet to kursa glos\u0101rij\u0101."
+    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "\u0122ener\u0113jiet glos\u0101rija ieteikumus ar MI, p\u0101rskatiet/redi\u0123\u0113jiet rezult\u0101tu, p\u0113c tam import\u0113jiet to kursa glos\u0101rij\u0101.",
+    "Add as simple user": "Pievienot, kā vienkāršu lietotāju",
+    "Add as moderator": "Pievienot, kā moderatoru",
+    "Deny access": "Liegt piekļuvi",
+    "There are no users in the waiting list": "Gaidīšanas sarakstā Lietotāju nav.",
+    "The user has been deleted": "Lietotājs tika izdzēsts",
+    "User updated to moderator": "Lietotājs iecelts par moderatoru",
+    "You already sent an invitation": "Jūs jau nosūtījāt ielūgumu"
 }

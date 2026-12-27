@@ -6454,5 +6454,12 @@
     "Restore default prompt": "Leheneratu prompt lehenetsia",
     "Errors": "Erroreak",
     "Terms": "Terminoak",
-    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Sortu glosategiko iradokizunak AArekin, berrikusi/editatu emaitza, eta gero inportatu ikastaroaren glosategira."
+    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Sortu glosategiko iradokizunak AArekin, berrikusi/editatu emaitza, eta gero inportatu ikastaroaren glosategira.",
+    "Add as simple user": "Gehitu erabiltzaile arrunt gisa",
+    "Add as moderator": "Gehitu moderatzaile gisa",
+    "Deny access": "Ukatu sarbidea",
+    "There are no users in the waiting list": "Ez dago erabiltzailerik itxarote zerrendan",
+    "The user has been deleted": "Erabiltzailea kendu da",
+    "User updated to moderator": "Erabiltzailea moderatzaile bihurtu da",
+    "You already sent an invitation": "Lehen bidali zenuen gonbite bat"
 }

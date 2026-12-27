@@ -6454,5 +6454,12 @@
     "Restore default prompt": "\u0627\u0635\u0644\u064a \u067e\u0631\u0627\u0645\u067e\u067c \u0628\u06cc\u0631\u062a\u0647 \u0631\u0627\u0648\u06ab\u0631\u0681\u0648\u0626",
     "Errors": "\u062a\u06d0\u0631\u0648\u062a\u0646\u06d0",
     "Terms": "\u0627\u0635\u0637\u0644\u0627\u062d\u0627\u062a",
-    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "\u062f AI \u0633\u0631\u0647 \u062f \u06ab\u0644\u0648\u0633\u0631\u064a \u0648\u0693\u0627\u0646\u062f\u06cc\u0632\u0648\u0646\u0647 \u062c\u0648\u0693 \u06a9\u0693\u0626\u060c \u067e\u0627\u06cc\u0644\u0647 \u0628\u06cc\u0627\u06a9\u062a\u0646\u0647/\u0633\u0645\u0648\u0646 \u0648\u06a9\u0693\u0626\u060c \u0628\u06cc\u0627 \u06cc\u06d0 \u062f \u06a9\u0648\u0631\u0633 \u06ab\u0644\u0648\u0633\u0631\u064a \u062a\u0647 \u0648\u0627\u0631\u062f \u06a9\u0693\u0626."
+    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "\u062f AI \u0633\u0631\u0647 \u062f \u06ab\u0644\u0648\u0633\u0631\u064a \u0648\u0693\u0627\u0646\u062f\u06cc\u0632\u0648\u0646\u0647 \u062c\u0648\u0693 \u06a9\u0693\u0626\u060c \u067e\u0627\u06cc\u0644\u0647 \u0628\u06cc\u0627\u06a9\u062a\u0646\u0647/\u0633\u0645\u0648\u0646 \u0648\u06a9\u0693\u0626\u060c \u0628\u06cc\u0627 \u06cc\u06d0 \u062f \u06a9\u0648\u0631\u0633 \u06ab\u0644\u0648\u0633\u0631\u064a \u062a\u0647 \u0648\u0627\u0631\u062f \u06a9\u0693\u0626.",
+    "Add as simple user": "د ساده کاروونکي په توګه اضافه کول",
+    "Add as moderator": "د مدير په توګه اضافه کړه",
+    "Deny access": "لاسرسی رد کول",
+    "There are no users in the waiting list": "په انتظار لیست کې هېڅ کاروونکي نشته",
+    "The user has been deleted": "کاروونکي حذف شوی دی",
+    "User updated to moderator": "کاروونکي مدير ته اپډېټ شو",
+    "You already sent an invitation": "تاسو پخوا بلنه واستولې ده"
 }

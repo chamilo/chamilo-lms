@@ -69,34 +69,38 @@
             />
           </div>
 
-          <div
+          <BaseMessage
             v-if="certificate.viewUrl"
-            class="mt-4 flex flex-wrap items-center gap-4 rounded-xl border-2 border-success-border bg-success-light p-4"
+            class="mt-4"
+            type="success"
+            variant="card"
           >
-            <BaseIcon
-              icon="certificate"
-              class="text-4xl text-success"
-            />
-            <div class="flex-1">
-              <div class="text-base font-semibold text-gray-90">{{ t("Certificate") }}</div>
-              <div class="text-sm text-gray-90">{{ t("You have earned a certificate for this exercise") }}</div>
-            </div>
-            <div class="flex flex-wrap gap-2">
-              <BaseButton
-                :label="t('View')"
-                :to-url="certificate.viewUrl"
-                icon="eye-on"
-                type="primary"
+            <div class="flex flex-wrap items-center gap-4">
+              <BaseIcon
+                icon="certificate"
+                class="text-4xl text-success"
               />
-              <BaseButton
-                v-if="certificate.downloadUrl"
-                :label="t('Download')"
-                :to-url="certificate.downloadUrl"
-                icon="download"
-                type="primary"
-              />
+              <div class="flex-1">
+                <div class="text-base font-semibold text-gray-90">{{ t("Certificate") }}</div>
+                <div class="text-sm text-gray-90">{{ t("You have earned a certificate for this exercise") }}</div>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <BaseButton
+                  :label="t('View')"
+                  :to-url="certificate.viewUrl"
+                  icon="eye-on"
+                  type="primary"
+                />
+                <BaseButton
+                  v-if="certificate.downloadUrl"
+                  :label="t('Download')"
+                  :to-url="certificate.downloadUrl"
+                  icon="download"
+                  type="primary"
+                />
+              </div>
             </div>
-          </div>
+          </BaseMessage>
 
           <BaseMessage
             v-if="attempt.textWhenFinished"
@@ -328,7 +332,7 @@
                 v-for="item in ranking"
                 :key="`${item.position}-${item.userId}`"
                 class="border-b border-gray-20"
-                :class="item.currentUser ? 'bg-warning-light' : ''"
+                :class="item.currentUser ? 'bg-support-1' : ''"
               >
                 <td class="px-3 py-2 text-end font-semibold">{{ item.position }}</td>
                 <td class="px-3 py-2">{{ item.user }}</td>
@@ -624,14 +628,14 @@
                 <div class="mt-2 grid gap-2 text-sm md:grid-cols-2">
                   <div
                     v-if="visibility.showStudentAnswers !== false"
-                    class="rounded bg-info-light p-2 text-gray-90"
+                    class="rounded bg-support-1 p-2 text-gray-90"
                   >
                     <span class="font-semibold">{{ t("Your answer") }}:</span>
                     {{ displayText(prompt.selectedOptionAnswer, t("No answer")) }}
                   </div>
                   <div
                     v-if="prompt.correctOptionAnswer"
-                    class="rounded bg-success-light p-2 text-gray-90"
+                    class="rounded border border-success bg-white p-2 text-gray-90"
                   >
                     <span class="font-semibold">{{ t("Correct answer") }}:</span>
                     {{ displayText(prompt.correctOptionAnswer) }}
@@ -671,7 +675,7 @@
                     >
                       <span
                         v-if="question.answer.orientation === 'h'"
-                        class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary-light text-xs font-semibold text-gray-90"
+                        class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-support-1 text-xs font-semibold text-gray-90"
                       >
                         {{ index + 1 }}
                       </span>
@@ -700,9 +704,9 @@
 
                 <div
                   v-if="question.answer.expectedItems?.length"
-                  class="rounded-lg border border-success-border bg-success-light p-3"
+                  class="rounded-lg border border-success bg-white p-3"
                 >
-                  <h3 class="mb-3 text-sm font-semibold text-success">{{ t("Correct order") }}</h3>
+                  <h3 class="mb-3 text-sm font-semibold text-gray-90">{{ t("Correct order") }}</h3>
                   <ol
                     :class="
                       question.answer.orientation === 'h'
@@ -721,7 +725,7 @@
                     >
                       <span
                         v-if="question.answer.orientation === 'h'"
-                        class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-success-light text-xs font-semibold text-gray-90"
+                        class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-success text-xs font-semibold text-white"
                       >
                         {{ index + 1 }}
                       </span>
@@ -755,14 +759,14 @@
                 <div class="grid gap-2 md:grid-cols-2">
                   <div
                     v-if="visibility.showStudentAnswers !== false"
-                    class="rounded bg-info-light p-2 text-gray-90"
+                    class="rounded bg-support-1 p-2 text-gray-90"
                   >
                     <span class="font-semibold">{{ t("Your answer") }}:</span>
                     {{ question.answer.studentAnswer || t("No answer") }}
                   </div>
                   <div
                     v-if="question.answer.expectedAnswer"
-                    class="rounded bg-success-light p-2 text-gray-90"
+                    class="rounded border border-success bg-white p-2 text-gray-90"
                   >
                     <span class="font-semibold">{{ t("Correct answer") }}:</span>
                     {{ question.answer.expectedAnswer }}
@@ -849,25 +853,26 @@
                     v-if="question.answer.delineation && question.answer.studentPoints?.length"
                     class="mt-2 flex flex-wrap gap-2 text-xs"
                   >
-                    <span class="rounded bg-primary-light px-2 py-1 text-gray-90">{{ t("Learner delineation") }}</span>
-                    <span
+                    <BaseTag
+                      :label="t('Learner delineation')"
+                      type="primary"
+                    />
+                    <BaseTag
                       v-if="hasResultHotspotZoneType(question, 'delineation')"
-                      class="rounded bg-success-light px-2 py-1 text-gray-90"
-                    >
-                      {{ t("Expected delineation") }}
-                    </span>
-                    <span
+                      :label="t('Expected delineation')"
+                      type="success"
+                    />
+                    <BaseTag
                       v-if="hasResultHotspotZoneType(question, 'oar')"
-                      class="rounded bg-danger-light px-2 py-1 text-gray-90"
-                    >
-                      {{ t("Area to avoid") }}
-                    </span>
+                      :label="t('Area to avoid')"
+                      type="danger"
+                    />
                   </div>
                 </div>
 
                 <div
                   v-if="question.answer.zones?.length"
-                  class="rounded-lg border border-success-border bg-success-light p-3 text-sm text-gray-90"
+                  class="rounded-lg border border-success bg-white p-3 text-sm text-gray-90"
                 >
                   <div class="mb-2 text-xs font-semibold uppercase tracking-wide">
                     {{ t("Expected zones") }}
@@ -2485,7 +2490,7 @@ function questionResultBadgeType(question) {
 
 function choiceClass(choice) {
   if (choice.correct) {
-    return "border-success-border bg-success-light"
+    return "border-success bg-white"
   }
 
   if (choice.selected) {
@@ -2509,16 +2514,16 @@ function choiceIconClass(choice) {
 
 function trueFalseClass(choice) {
   if (isTrueFalseChoiceCorrect(choice)) {
-    return "border-success-border bg-success-light"
+    return "border-success bg-white"
   }
 
   if (visibility.value.showStudentAnswers === false && choice.correctOptionLabel) {
-    return "border-success-border bg-success-light"
+    return "border-success bg-white"
   }
 
   if (choice.selectedOptionLabel) {
     // Without the expected answer, a selection is not necessarily wrong.
-    return choice.correctOptionLabel ? "border-danger-border bg-danger-light" : "border-info-border bg-support-1"
+    return choice.correctOptionLabel ? "border-danger bg-white" : "border-info-border bg-support-1"
   }
 
   return "border-gray-20 bg-white"
@@ -2561,14 +2566,14 @@ function isTrueFalseChoiceCorrect(choice) {
 
 function blankClass(blank) {
   if (visibility.value.showStudentAnswers === false && blank.correctAnswer) {
-    return "border-success-border"
+    return "border-success"
   }
 
   if (isBlankCorrect(blank)) {
-    return "border-success-border"
+    return "border-success"
   }
 
-  return "border-danger-border"
+  return "border-danger"
 }
 
 function blankIconClass(blank) {
@@ -2585,15 +2590,15 @@ function isBlankCorrect(blank) {
 
 function matchingClass(prompt) {
   if (isMatchingCorrect(prompt)) {
-    return "border-success-border bg-success-light"
+    return "border-success bg-white"
   }
 
   if (visibility.value.showStudentAnswers === false && prompt.correctOptionAnswer) {
-    return "border-success-border bg-success-light"
+    return "border-success bg-white"
   }
 
   if (prompt.selectedOptionAnswer) {
-    return "border-danger-border bg-danger-light"
+    return "border-danger bg-white"
   }
 
   return "border-gray-20 bg-white"

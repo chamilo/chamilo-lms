@@ -27,6 +27,7 @@ use Chamilo\CourseBundle\Entity\CQuiz;
 use Chamilo\CourseBundle\Entity\CQuizQuestion;
 use Chamilo\CourseBundle\Entity\CQuizRelQuestion;
 use Chamilo\CourseBundle\Repository\CQuizRepository;
+use Chamilo\CourseBundle\Settings\SettingsCourseManager;
 use DateTime;
 use DateTimeImmutable;
 use DateTimeInterface;
@@ -94,6 +95,7 @@ final readonly class ExerciseRuntimeAttemptProcessor implements ProcessorInterfa
         private ExerciseNotificationManager $exerciseNotificationManager,
         private TrackEExerciseRepository $trackEExerciseRepository,
         private FinalExamAccessHelper $finalExamAccessHelper,
+        private SettingsCourseManager $courseSettings,
     ) {}
 
     /**
@@ -912,11 +914,7 @@ final readonly class ExerciseRuntimeAttemptProcessor implements ProcessorInterfa
 
     private function getCourseSettingInt(Course $course, string $settingName): int
     {
-        if (!\function_exists('api_get_course_setting')) {
-            return 0;
-        }
-
-        return (int) api_get_course_setting($settingName, $course);
+        return (int) ($this->courseSettings->getSettingOfCourse((int) $course->getId(), $settingName) ?? -1);
     }
 
     private function isSettingEnabled(string $name): bool

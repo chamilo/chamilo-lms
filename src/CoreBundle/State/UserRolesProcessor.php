@@ -13,9 +13,12 @@ use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
+use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
+use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 /**
@@ -48,6 +51,8 @@ final readonly class UserRolesProcessor implements ProcessorInterface
         private AccessUrlScopeHelper $accessUrlScope,
         private AuthorizationCheckerInterface $authorizationChecker,
         private UserRepository $userRepository,
+        private RateLimiterFactory $userPasswordChangeLimiter,
+        private LoggerInterface $logger,
     ) {}
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): mixed
@@ -129,13 +134,27 @@ final readonly class UserRolesProcessor implements ProcessorInterface
      * plainPassword is only writable through user:admin:write, so this only ever runs for an
      * admin. When they are changing their OWN password (object === currentUser, same rule as
      * UpdateUserPasswordAction), the generic PUT/PATCH must not bypass the current-password
-     * requirement that the dedicated /password endpoint enforces for that same case.
+     * requirement, or the rate limit, that the dedicated /password endpoint enforces for that
+     * same case.
      */
     private function guardPasswordChange(User $data): void
     {
-        $newPassword = $data->getPlainPassword();
-        if (null === $newPassword || '' === $newPassword || null === $data->getId()) {
+        if (null === $data->getId()) {
             return;
+        }
+
+        // setPlainPassword() always blanks $data's own hash to force Doctrine's dirty tracking,
+        // even when called with null/''. Detect the real change from the hash itself, not from
+        // the plaintext: a blanked hash with no replacement plaintext must never reach the
+        // persist processor, whatever the actor, or it persists an empty password.
+        $originalHash = (string) ($this->em->getUnitOfWork()->getOriginalEntityData($data)['password'] ?? '');
+        if ($data->getPassword() === $originalHash) {
+            return;
+        }
+
+        $newPassword = $data->getPlainPassword();
+        if (null === $newPassword || '' === $newPassword) {
+            throw new BadRequestHttpException('A new password is required to change the password.');
         }
 
         $actor = $this->userHelper->getCurrent();
@@ -143,19 +162,33 @@ final readonly class UserRolesProcessor implements ProcessorInterface
             return;
         }
 
-        // setPlainPassword() already cleared $data's own hash to force Doctrine's dirty
-        // tracking. Validate against a throwaway clone carrying the persisted (pre-request)
-        // hash instead of mutating the managed entity back and forth.
-        $originalHash = (string) ($this->em->getUnitOfWork()->getOriginalEntityData($data)['password'] ?? '');
+        // Validate against a throwaway clone carrying the persisted (pre-request) hash instead
+        // of mutating the managed entity back and forth.
         $shadow = clone $data;
         $shadow->setPassword($originalHash);
 
+        $limiter = $this->userPasswordChangeLimiter->create('user-'.(string) $data->getId());
+        if ($limiter->consume(0)->getRemainingTokens() <= 0) {
+            $this->logger->warning('Self-service password change blocked by rate limit.', ['user_id' => $data->getId()]);
+
+            throw new TooManyRequestsHttpException(null, 'Too many attempts. Please try again later.');
+        }
+
         $currentPassword = $data->getCurrentPassword();
+        // Not persisted, but read it out of the managed entity as soon as it has been used: it
+        // must not linger in memory as a plaintext property of an object that outlives this call
+        // (e.g. if ever placed in a session or logged by unrelated code further down the stack).
+        $data->setCurrentPassword(null);
         $isValid = null !== $currentPassword && '' !== $currentPassword
             && $this->userRepository->isPasswordValid($shadow, $currentPassword);
 
         if (!$isValid) {
+            $limiter->consume(1);
+            $this->logger->warning('Self-service password change rejected: current password incorrect.', ['user_id' => $data->getId()]);
+
             throw new BadRequestHttpException('The current password is missing or incorrect.');
         }
+
+        $limiter->reset();
     }
 }

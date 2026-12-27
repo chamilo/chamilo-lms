@@ -3,6 +3,7 @@
 
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
 use Chamilo\CoreBundle\Helpers\ChamiloHelper;
 use Chamilo\CoreBundle\Helpers\DiskUsageHelper;
 
@@ -94,17 +95,35 @@ switch ($action) {
         $studentId = isset($_GET['student_id']) ? (int) $_GET['student_id'] : 0;
         $bossId = isset($_GET['boss_id']) ? (int) $_GET['boss_id'] : 0;
 
-        if ($studentId && $bossId) {
+        // Keep both ends of the relationship within the URLs this admin actually manages: neither
+        // id was otherwise checked against the admin's own access-URL scope.
+        $currentUserEntity = api_get_user_entity(api_get_user_id());
+        $accessUrlScopeHelper = Container::$container->get(AccessUrlScopeHelper::class);
+        $bossIsManaged = $currentUserEntity && $accessUrlScopeHelper->isUserManaged($currentUserEntity, $bossId);
+        $studentIsManaged = $currentUserEntity && $accessUrlScopeHelper->isUserManaged($currentUserEntity, $studentId);
+
+        if ($studentId && $bossId && $studentIsManaged && $bossIsManaged) {
             UserManager::subscribeUserToBossList($studentId, [$bossId], true);
         }
 
-        echo Statistics::getBossTable($bossId);
+        echo $bossIsManaged ? Statistics::getBossTable($bossId) : '';
         exit;
         break;
     case 'get_user_session':
         $list = [];
 
         $urlList = Container::getAccessUrlRepository()->findAll($order);
+        // An admin of one access URL (or one subtree, in a hierarchy) must only see that URL's (or
+        // subtree's) own sessions here, not every portal's -- only a genuinely unrestricted admin
+        // sees them all.
+        $currentUserEntity = api_get_user_entity(api_get_user_id());
+        if ($currentUserEntity) {
+            $accessUrlScopeHelper = Container::$container->get(AccessUrlScopeHelper::class);
+            $urlList = array_filter(
+                $urlList,
+                fn ($url) => $accessUrlScopeHelper->isUrlManaged($currentUserEntity, (int) $url->getId())
+            );
+        }
         $sessionUrl = api_get_path(WEB_CODE_PATH).'session/resume_session.php?id_session=';
 
         $start = isset($_GET['start']) ? Database::escape_string(api_get_utc_datetime($_GET['start'])) : api_get_utc_datetime();

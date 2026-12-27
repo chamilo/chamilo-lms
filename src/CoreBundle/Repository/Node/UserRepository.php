@@ -1013,6 +1013,11 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
      * (allow_message_tool, allow_social_tool, allow_send_message_to_all_platform_users, and the
      * friends-only fallback). Used to re-check the recipient server-side when the request names
      * one directly, instead of trusting that it only came from that picker.
+     *
+     * A platform admin is exempt from the friends-only restriction below, exactly like
+     * findUsersToSendMessage() -- but NOT from the access-URL scope: that method applies
+     * addAccessUrlQueryBuilder() unconditionally, for every caller including admins, so a portal
+     * admin of a multi-URL platform still cannot reach a user registered on another portal.
      */
     public function canSendMessageTo(int $currentUserId, int $receiverId): bool
     {
@@ -1024,10 +1029,6 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
             return false;
         }
 
-        if ($this->userHelper->isPlatformAdmin()) {
-            return true;
-        }
-
         $allowSendMessageToAllUsers = $this->settingsManager->getSetting('allow_send_message_to_all_platform_users', true);
         $accessUrlId = $this->accessUrlHelper->isMultiple() ? $this->accessUrlHelper->getCurrentId() : 1;
 
@@ -1036,11 +1037,43 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
         $this->addAccessUrlQueryBuilder($accessUrlId, $qb);
 
         if ('true' === $this->settingsManager->getSetting('allow_social_tool', true)) {
-            if ('true' !== $allowSendMessageToAllUsers) {
+            if ('true' !== $allowSendMessageToAllUsers && !$this->userHelper->isPlatformAdmin()) {
                 $this->addOnlyMyFriendsQueryBuilder($currentUserId, $qb);
             }
         } elseif ('true' !== $allowSendMessageToAllUsers) {
             return false;
+        }
+
+        $qb
+            ->andWhere('u.id = :receiverId')
+            ->setParameter('receiverId', $receiverId, Types::INTEGER)
+        ;
+
+        return null !== $qb->getQuery()->getOneOrNullResult();
+    }
+
+    /**
+     * Whether $currentUserId may have $receiverId as a message recipient, mirroring exactly who
+     * UserCollectionStateProvider already exposes as a selectable user on GET /api/users (the
+     * API message composer's own recipient autocomplete): a platform admin, teacher or session
+     * manager reaches every active user, allow_send_message_to_all_platform_users opens it to
+     * everyone, and otherwise only a user getRelatedUsersCondition() already allows (a confirmed
+     * or pending relation, or a student of a course/session the sender teaches or coaches).
+     *
+     * $isPrivileged carries the ROLE_ADMIN / ROLE_TEACHER / ROLE_SESSION_MANAGER decision: this
+     * repository has no Security service of its own, and the caller (a voter) already has it.
+     */
+    public function isReachableAsMessageRecipient(int $currentUserId, int $receiverId, bool $isPrivileged): bool
+    {
+        if ($isPrivileged) {
+            return true;
+        }
+
+        $qb = $this->createQueryBuilder('u');
+        $this->addActiveAndNotAnonUserQueryBuilder($qb);
+
+        if ('true' !== $this->settingsManager->getSetting('allow_send_message_to_all_platform_users', true)) {
+            $qb->andWhere($this->getRelatedUsersCondition($qb, 'u', $currentUserId));
         }
 
         $qb

@@ -194,6 +194,50 @@ class CourseControllerTest extends WebTestCase
         $this->assertStringContainsString('new course', $client->getResponse()->getContent());
     }
 
+    public function testWelcomeIsDeniedToAnonymousVisitors(): void
+    {
+        $client = static::createClient();
+        $course = $this->createCourse('welcome anonymous');
+
+        // No loginUser() call: the request is anonymous.
+        $client->request('GET', '/course/'.$course->getId().'/welcome');
+        $this->assertResponseStatusCodeSame(Response::HTTP_FOUND);
+        $this->assertStringContainsString('/login', (string) $client->getResponse()->headers->get('Location'));
+    }
+
+    public function testWelcomeIsDeniedToAUserWithNoRelationToAClosedCourse(): void
+    {
+        $client = static::createClient();
+
+        $courseRepo = self::getContainer()->get(CourseRepository::class);
+
+        $course = $this->createCourse('welcome closed course');
+        $course->setVisibility(Course::CLOSED);
+        $courseRepo->update($course);
+
+        $outsider = $this->createUser('welcome_outsider');
+        $client->loginUser($outsider);
+
+        $client->request('GET', '/course/'.$course->getId().'/welcome');
+        $this->assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
+    }
+
+    public function testWelcomeEscapesTheCourseTitle(): void
+    {
+        $client = static::createClient();
+        $course = $this->createCourse('V3 <img src=x onerror=alert(1)>');
+        $admin = $this->getUser('admin');
+
+        $client->loginUser($admin);
+
+        $client->request('GET', '/course/'.$course->getId().'/welcome');
+        $this->assertResponseIsSuccessful();
+
+        $content = (string) $client->getResponse()->getContent();
+        $this->assertStringNotContainsString('<img src=x onerror=alert(1)>', $content);
+        $this->assertStringContainsString('&lt;img src=x onerror=alert(1)&gt;', $content);
+    }
+
     public function testAboutAction(): void
     {
         $client = static::createClient();

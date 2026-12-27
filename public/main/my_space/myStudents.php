@@ -4,6 +4,7 @@
 
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Message;
+use Chamilo\CoreBundle\Entity\Session as SessionEntity;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\Usergroup;
 use Chamilo\CoreBundle\Enums\ActionIcon;
@@ -76,29 +77,40 @@ $allowToQualify = api_is_allowed_to_edit(null, true) ||
 $isGlobalAdmin = api_is_platform_admin();
 $actorId = api_get_user_id();
 $actorUser = api_get_user_entity();
+// api_is_student_boss() alone only checks the actor HAS the role platform-wide, not that they are boss of
+// THIS SPECIFIC student -- computed once here and reused everywhere a boss bypass is granted below.
+$isBossOfStudent = api_is_student_boss()
+    && in_array($actorId, array_map('intval', array_column(UserManager::getStudentBossList($studentId), 'boss_id')), true);
 
 /**
- * Ids of the sessions where $targetStudentId is subscribed.
+ * Session/course subscriptions of a user, as rows with session_id and c_id.
  */
-$getStudentSessionIds = static function (int $targetStudentId): array {
-    $sql = 'SELECT session_id FROM '.Database::get_main_table(TABLE_MAIN_SESSION_USER)." WHERE user_id = $targetStudentId
-            UNION SELECT session_id FROM ".Database::get_main_table(TABLE_MAIN_SESSION_COURSE_USER)." WHERE user_id = $targetStudentId";
+$getSessionCourseSubscriptions = static function (int $targetStudentId): array {
+    $sql = 'SELECT session_id, c_id FROM '.Database::get_main_table(TABLE_MAIN_SESSION_COURSE_USER)."
+            WHERE user_id = $targetStudentId";
 
-    return array_map('intval', array_column(Database::store_result(Database::query($sql), 'ASSOC'), 'session_id'));
+    return Database::store_result(Database::query($sql), 'ASSOC');
 };
 
 /**
- * Whether the actor manages/coaches/follows session $targetSessionId specifically, with no course named.
+ * Whether the actor holds a genuinely session-WIDE role on $targetSessionId: general coach, session admin, or
+ * HRM following the session. A course-coach relation is deliberately excluded here -- it is scoped to ONE
+ * course within the session, not the whole session, so it must never grant session-wide authorization (e.g.
+ * every course of the session through export_to_pdf); it is authorized per course instead, through
+ * $actorManagesCourse()'s own coach check.
  */
-$actorManagesSession = static function (int $targetSessionId) use ($actorId): bool {
-    if (empty($targetSessionId)) {
+$actorManagesSession = static function (int $targetSessionId) use ($actorUser): bool {
+    if (empty($targetSessionId) || !($actorUser instanceof User)) {
+        return false;
+    }
+    $targetSession = api_get_session_entity($targetSessionId);
+    if (null === $targetSession) {
         return false;
     }
 
-    return in_array($targetSessionId, array_column(Tracking::get_sessions_coached_by_user($actorId), 'id'), true)
-        || (api_is_session_admin()
-            && in_array($targetSessionId, array_column(SessionManager::getSessionsForAdmin($actorId), 'id'), true))
-        || (api_is_drh() && [] !== SessionManager::getSessionFollowedByDrh($actorId, $targetSessionId));
+    return $targetSession->hasUserInSession($actorUser, SessionEntity::GENERAL_COACH)
+        || (api_is_session_admin() && $targetSession->hasUserInSession($actorUser, SessionEntity::SESSION_ADMIN))
+        || (api_is_drh() && $targetSession->hasUserInSession($actorUser, SessionEntity::DRH));
 };
 
 /**
@@ -117,14 +129,15 @@ $courseBelongsToSession = static function (Course $targetCourse, int $targetSess
 
 /**
  * Whether the actor manages course $targetCourse specifically: teacher, tutor, the coach of $targetSessionId
- * (when one is named), or, for HRM/session admin, a relation that covers THIS course specifically -- the
- * SPECIFIC named session when one is given (via $actorManagesSession(), so managing the course through a
- * DIFFERENT session of theirs is never enough), or MySpace::isCourseManagedByUser() when the course stands on
- * its own. Never "any course the actor happens to manage elsewhere".
+ * (when one is named), or, for HRM/session admin, a relation that covers THIS course specifically. When a
+ * session IS named, that relation must be $actorManagesSession() for THAT SPECIFIC session (so managing the
+ * course only through a DIFFERENT session of theirs is never enough); when none is named, only a DIRECT HRM
+ * course subscription counts -- a session admin has no course-level relation of their own, and an HRM relation
+ * that only comes from managing some OTHER session containing this course must not apply here, since no
+ * session was named to check it against. Never "any course the actor happens to manage elsewhere".
  */
 $actorManagesCourse = static function (Course $targetCourse, int $targetSessionId) use (
     $actorId,
-    $actorUser,
     $actorManagesSession,
     $courseBelongsToSession
 ): bool {
@@ -143,32 +156,44 @@ $actorManagesCourse = static function (Course $targetCourse, int $targetSessionI
             || ((api_is_drh() || api_is_session_admin()) && $actorManagesSession($targetSessionId));
     }
 
-    return (api_is_drh() || api_is_session_admin())
-        && $actorUser instanceof User
-        && MySpace::isCourseManagedByUser($targetCourse, $actorUser);
+    return api_is_drh()
+        && CourseManager::isUserSubscribedInCourseAsDrh($actorId, ['real_id' => $targetCourse->getId()]);
 };
 
 /**
  * Whether $targetStudentId is actually enrolled in $targetCourse (within $targetSessionId, when one is also
  * named) -- required alongside $actorManagesCourse so managing the course is never enough on its own: the
- * course must genuinely be the student's, in that same session, not just a course the actor also manages.
+ * course must genuinely be the student's, in that same session, not just a course the actor also manages. When
+ * a session IS named, this requires the EXACT (session, course, user) subscription row -- not merely "the
+ * student is subscribed to this course somewhere" (is_user_subscribed_in_course() checks the base-course
+ * enrollment table first, with no session filter at all, so it would otherwise accept a base-course enrollment
+ * that has nothing to do with the named session).
  */
-$studentIsInCourse = static function (Course $targetCourse, int $targetSessionId, int $targetStudentId): bool {
-    return CourseManager::is_user_subscribed_in_course(
-        $targetStudentId,
-        $targetCourse->getCode(),
-        !empty($targetSessionId),
-        $targetSessionId
-    );
+$studentIsInCourse = static function (Course $targetCourse, int $targetSessionId, int $targetStudentId) use (
+    $getSessionCourseSubscriptions
+): bool {
+    if (empty($targetSessionId)) {
+        return CourseManager::is_user_subscribed_in_course($targetStudentId, $targetCourse->getCode(), false, 0);
+    }
+
+    foreach ($getSessionCourseSubscriptions($targetStudentId) as $subscription) {
+        if ($targetSessionId === (int) $subscription['session_id']
+            && $targetCourse->getId() === (int) $subscription['c_id']
+        ) {
+            return true;
+        }
+    }
+
+    return false;
 };
 
 /**
  * Whether $targetStudentId is enrolled in session $targetSessionId (any of its courses).
  */
-$studentIsInSession = static function (int $targetSessionId, int $targetStudentId) use ($getStudentSessionIds): bool {
+$studentIsInSession = static function (int $targetSessionId, int $targetStudentId) use ($getSessionCourseSubscriptions): bool {
     return in_array(
         $targetSessionId,
-        $getStudentSessionIds($targetStudentId),
+        array_map('intval', array_column($getSessionCourseSubscriptions($targetStudentId), 'session_id')),
         true
     );
 };
@@ -205,8 +230,7 @@ $isAuthorizedForScope = static function (?Course $targetCourse, int $targetSessi
 $tracksThisStudent = false;
 if (!$isGlobalAdmin && !empty($studentId)) {
     $tracksThisStudent =
-        (api_is_student_boss()
-            && in_array($actorId, array_map('intval', array_column(UserManager::getStudentBossList($studentId), 'boss_id')), true))
+        $isBossOfStudent
         || (null !== $course && $isAuthorizedForScope($course, $sessionId, $studentId))
         || (null === $course && !empty($sessionId) && $isAuthorizedForScope(null, $sessionId, $studentId));
 
@@ -219,7 +243,7 @@ if (!$isGlobalAdmin && !empty($studentId)) {
             || (api_is_drh() && UserManager::is_user_followed_by_drh($studentId, $actorId))
             || (api_is_session_admin() && [] !== array_intersect(
                 array_column(SessionManager::getSessionsForAdmin($actorId), 'id'),
-                $getStudentSessionIds($studentId)
+                array_column($getSessionCourseSubscriptions($studentId), 'session_id')
             ));
     }
 }
@@ -878,26 +902,29 @@ switch ($action) {
 
 $courses_in_session = [];
 // See #4676
-// HRM/session admin are deliberately excluded from this bypass: their relationship to a student can be
-// scoped to one session/course and not another, so they must go through the $courses/$courses_in_session_by_coach
-// filtering built below instead of seeing every course of the student unconditionally. A student boss has no
-// course-management concept at all (their relationship is to the whole student), so once the per-student gate
-// above has let them in, there is nothing left to scope per-course for that role.
-$drh_can_access_all_courses = $isGlobalAdmin || api_is_student_boss();
+// A student boss has no course-management concept at all (their relationship is to the whole student), so
+// once the per-student gate above confirmed ($isBossOfStudent) they are boss of THIS student, there is nothing
+// left to scope per-course for them. HRM/session admin are deliberately excluded from this bypass: their
+// relationship to a student can be scoped to one session/course and not another, so they must go through the
+// $courses/$courses_in_session_by_coach filtering built below instead of seeing every course unconditionally.
+$drh_can_access_all_courses = $isGlobalAdmin || $isBossOfStudent;
 
-$courses = CourseManager::get_course_list_of_user_as_course_admin(api_get_user_id());
+// Course id lists below are built as plain, strictly-typed-int arrays (not keyed by course id): the lookup
+// against them uses in_array(..., true), not isset(), which would otherwise test an ARRAY INDEX rather than a
+// course id.
+$courses = array_map(
+    'intval',
+    array_column(CourseManager::get_course_list_of_user_as_course_admin($actorId), 'id')
+);
 $courses_in_session_by_coach = [];
-$sessions_coached_by_user = Tracking::get_sessions_coached_by_user(api_get_user_id());
+$sessions_coached_by_user = Tracking::get_sessions_coached_by_user($actorId);
 
 // DRH or session admin
 if (api_is_session_admin() || api_is_drh()) {
-    $courses = CourseManager::get_courses_followed_by_drh(api_get_user_id());
-    if (!empty($courses)) {
-        $courses = array_column($courses, 'real_id');
-    }
+    $courses = array_map('intval', array_column(CourseManager::get_courses_followed_by_drh($actorId), 'real_id'));
     $session_by_session_admin = api_is_drh()
-        ? SessionManager::get_sessions_followed_by_drh(api_get_user_id())
-        : SessionManager::getSessionsFollowedByUser(api_get_user_id(), SESSIONADMIN);
+        ? SessionManager::get_sessions_followed_by_drh($actorId)
+        : SessionManager::getSessionsFollowedByUser($actorId, SESSIONADMIN);
 
     if (!empty($session_by_session_admin)) {
         foreach ($session_by_session_admin as $session_coached_by_user) {
@@ -913,7 +940,7 @@ if (api_is_session_admin() || api_is_drh()) {
 if (!empty($sessions_coached_by_user)) {
     foreach ($sessions_coached_by_user as $session_coached_by_user) {
         $sid = (int) $session_coached_by_user['id'];
-        $courses_followed_by_coach = Tracking::get_courses_followed_by_coach(api_get_user_id(), $sid);
+        $courses_followed_by_coach = Tracking::get_courses_followed_by_coach($actorId, $sid);
         $courses_in_session_by_coach[$sid] = $courses_followed_by_coach;
     }
 }
@@ -926,12 +953,8 @@ $sql = "SELECT c_id
 $rs = Database::query($sql);
 
 while ($row = Database::fetch_array($rs)) {
-    if ($drh_can_access_all_courses) {
+    if ($drh_can_access_all_courses || in_array((int) $row['c_id'], $courses, true)) {
         $courses_in_session[0][] = $row['c_id'];
-    } else {
-        if (isset($courses[$row['c_id']])) {
-            $courses_in_session[0][] = $row['c_id'];
-        }
     }
 }
 

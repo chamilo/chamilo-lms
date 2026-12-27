@@ -255,8 +255,8 @@ switch ($action) {
                     );
                 }
                 $array = [
-                    $row['firstname'],
-                    $row['lastname'],
+                    htmlspecialchars((string) $row['firstname'], ENT_QUOTES, 'UTF-8'),
+                    htmlspecialchars((string) $row['lastname'], ENT_QUOTES, 'UTF-8'),
                     $timeInfo,
                     $row['count_questions'],
                     round($row['score'] * 100).'%',

@@ -12,6 +12,8 @@ use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 use DateTime;
 
+use const JSON_THROW_ON_ERROR;
+
 /**
  * SecurityController::loginJson() refused a disabled, soft-deleted or expired account, but
  * /api/authentication_token (the api firewall's own json_login) did not, so such an account
@@ -95,5 +97,59 @@ final class AccountStatusAuthenticationTest extends AbstractApiTest
 
         $this->createClientWithCredentials($token)->request('GET', '/api/users/'.$id);
         $this->assertResponseStatusCodeSame(401);
+    }
+
+    public function testWrongPasswordOnDisabledAccountDoesNotRevealAccountStatus(): void
+    {
+        $username = 'acc_status_enum_'.uniqid();
+        $user = $this->createUser($username, role: 'ROLE_TEACHER');
+        self::assertNotNull($user);
+        $user->setActive(User::INACTIVE);
+        self::getContainer()->get(UserRepository::class)->updateUser($user);
+
+        $disabledResponse = self::createClient()->request('POST', '/api/authentication_token', [
+            'json' => ['username' => $username, 'password' => 'definitely-the-wrong-password'],
+        ]);
+        $this->assertResponseStatusCodeSame(401);
+        $disabledMessage = $disabledResponse->toArray(false)['message'] ?? null;
+
+        $unknownResponse = self::createClient()->request('POST', '/api/authentication_token', [
+            'json' => ['username' => 'acc_status_enum_unknown_'.uniqid(), 'password' => 'definitely-the-wrong-password'],
+        ]);
+        $this->assertResponseStatusCodeSame(401);
+        $unknownMessage = $unknownResponse->toArray(false)['message'] ?? null;
+
+        self::assertSame($unknownMessage, $disabledMessage);
+    }
+
+    public function testDeactivatedAccountSessionStopsAuthenticatingOnNextRequest(): void
+    {
+        $username = 'acc_status_session_revoke_'.uniqid();
+        $user = $this->createUser($username, role: 'ROLE_TEACHER');
+        self::assertNotNull($user);
+        $id = $user->getId();
+
+        $client = self::createClient();
+        $browser = $client->getKernelBrowser();
+        $browser->jsonRequest(
+            'POST',
+            '/login_json',
+            ['username' => $username, 'password' => $username],
+            ['HTTP_SEC_FETCH_SITE' => 'same-origin']
+        );
+        self::assertTrue($browser->getResponse()->isSuccessful());
+        $logged = json_decode((string) $browser->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
+        self::assertSame($username, $logged['username']);
+
+        $em = $this->getEntityManager();
+        $em->clear();
+
+        /** @var User $fresh */
+        $fresh = $em->getRepository(User::class)->find($id);
+        $fresh->setActive(User::INACTIVE);
+        self::getContainer()->get(UserRepository::class)->updateUser($fresh);
+
+        $browser->request('GET', '/api/users/'.$id);
+        self::assertContains($browser->getResponse()->getStatusCode(), [401, 302]);
     }
 }

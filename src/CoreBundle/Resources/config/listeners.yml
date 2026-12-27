@@ -180,10 +180,14 @@ services:
             - { name: kernel.event_listener, event: Symfony\Component\Security\Http\Event\CheckPassportEvent, method: checkNonInteractive, dispatcher: security.event_dispatcher.resource_view, priority: -30 }
 
     # Refuses a disabled, soft-deleted or expired account on every firewall (no dispatcher:
-    # bubbles to all of them, see AccountStatusAuthenticationListener's own docblock).
+    # bubbles to all of them, see AccountStatusAuthenticationListener's own docblock). Priority
+    # -5: after CheckCredentialsListener (0), so a wrong password on an inactive/expired/
+    # soft-deleted account still gets the same generic response as an unknown username instead
+    # of revealing the account's status before the password is even verified; before the MFA
+    # listener (-10) and TemporaryPasswordAuthenticationListener's own check (-20).
     Chamilo\CoreBundle\EventListener\AccountStatusAuthenticationListener:
         tags:
-            - { name: kernel.event_listener, event: Symfony\Component\Security\Http\Event\CheckPassportEvent, method: checkAccountStatus }
+            - { name: kernel.event_listener, event: Symfony\Component\Security\Http\Event\CheckPassportEvent, method: checkAccountStatus, priority: -5 }
 
     # Temporary passwords are only accepted on the login page, before CheckCredentialsListener (priority 0)
     Chamilo\CoreBundle\EventListener\TemporaryLoginCodeListener:

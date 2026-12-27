@@ -1318,6 +1318,8 @@ class CourseController extends ToolBaseController
     #[Route('/{id}/welcome', name: 'chamilo_core_course_welcome')]
     public function welcome(Course $course): Response
     {
+        $this->denyAccessUnlessGranted(CourseVoter::VIEW, $course);
+
         return $this->render('@ChamiloCore/Course/welcome.html.twig', [
             'course' => $course,
         ]);

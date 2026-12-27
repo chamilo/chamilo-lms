@@ -21,6 +21,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session as HttpSession;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
+use Tracking;
 use UserManager;
 
 /**
@@ -81,6 +82,21 @@ use UserManager;
  * session admin, HRM only) for (3); keying/casting the course-id lists and using in_array(..., true) for (4);
  * and computing $isBossOfStudent once (api_is_student_boss() AND an actual boss relation to THIS studentId) and
  * reusing it everywhere a boss bypass is granted for (5).
+ *
+ * Follow-up round 5: the overview-list's own $courses_in_session_by_coach building (separate from the
+ * $isAuthorizedForScope() rule above, which only gates the single-student tracking page itself) had the same
+ * class of bug as round 4's claim 4, one level down: it recorded "the actor manages SOME course of session S"
+ * (isset($courses_in_session_by_coach[$sessionId])) and then listed EVERY course of that session the student is
+ * in, never checking that the SPECIFIC course ($row['c_id']) was one the actor actually coaches -- a coach of
+ * course A in session S also got course B of session S in their overview. Fixed by building
+ * $courses_in_session_by_coach as session id => int[] of course ids the actor is SPECIFICALLY authorized for
+ * (normalizing Tracking::get_courses_followed_by_coach()'s course CODES to ids via api_get_course_info(), since
+ * Tracking::get_courses_list_from_session() already returns c_id), and checking
+ * in_array((int) $row['c_id'], $courses_in_session_by_coach[$row['session_id']] ?? [], true) instead of the
+ * session-level isset(). The two authorization paths (session admin/HRM's "every course of the session", and the
+ * coach's "only the course(s) coached") are merged (array_unique+array_merge) rather than one overwriting the
+ * other, so a session admin who is also listed as coach of one course keeps the broader visibility they are
+ * separately entitled to.
  *
  * This test exercises the exact functions/expressions the page's gate composes, with real relationship data,
  * rather than executing the whole procedural page (impractical: it renders a full HTML report). A separate
@@ -368,6 +384,73 @@ final class MyStudentsTrackingAccessTest extends AbstractApiTest
             $bossIds,
             'holding the student-boss role platform-wide must not, on its own, grant "all courses" access to '
             .'an arbitrary student -- a real boss relation to THIS student is required'
+        );
+    }
+
+    /**
+     * Round 5's exact scenario: a coach of ONE course of a session must not reach a DIFFERENT course of the
+     * SAME session in the overview just because the session itself is "known" to them --
+     * Tracking::get_courses_followed_by_coach() (what $courses_in_session_by_coach now normalizes to course ids)
+     * must report ONLY the course(s) actually coached, never every course of the session.
+     */
+    public function testCoachOfOneCourseInASessionIsNotFollowedByCoachForAnotherCourseOfTheSameSession(): void
+    {
+        $coach = $this->createUser('ms03_coach_a_only');
+        $session = $this->createSession('ms05 session with two courses');
+        $coachedCourse = $this->createCourse('ms05 coached course a');
+        $otherCourse = $this->createCourse('ms05 other course b');
+        $session->addCourse($coachedCourse);
+        $session->addCourse($otherCourse);
+        $session->addUserInCourse(SessionEntity::COURSE_COACH, $coach, $coachedCourse);
+        $this->getEntityManager()->persist($session);
+        $this->getEntityManager()->flush();
+
+        $coachedCourseCodes = Tracking::get_courses_followed_by_coach($coach->getId(), $session->getId());
+
+        self::assertContains(
+            $coachedCourse->getCode(),
+            $coachedCourseCodes,
+            'sanity check: the coach does follow the course they were actually made coach of'
+        );
+        self::assertNotContains(
+            $otherCourse->getCode(),
+            $coachedCourseCodes,
+            'a coach of one course of a session must not be reported as following a DIFFERENT, uncoached course '
+            .'of that same session -- that is the data the overview-list filter relies on to scope access'
+        );
+    }
+
+    /**
+     * Pins, by source, that the overview-list's course filter checks the SPECIFIC course id (not just the
+     * session) and that the session-admin/HRM and coach authorization paths are merged, not overwritten.
+     */
+    public function testOverviewListCourseFilterIsScopedPerCourseAndMergesBothAuthorizationPaths(): void
+    {
+        $source = (string) file_get_contents(__DIR__.'/../../../public/main/my_space/myStudents.php');
+        self::assertNotSame('', $source, 'myStudents.php is missing');
+
+        self::assertStringContainsString(
+            'in_array((int) $row[\'c_id\'], $courses_in_session_by_coach[$row[\'session_id\']] ?? [], true)',
+            $source,
+            'the overview-list filter must check the SPECIFIC course id the student row names, not merely that '
+            .'the actor is known to manage something in that session'
+        );
+        self::assertStringNotContainsString(
+            'isset($courses_in_session_by_coach[$row[\'session_id\']])',
+            $source,
+            'the old session-only isset() check (true as soon as the actor coaches ANY course of the session) '
+            .'must be gone'
+        );
+        self::assertSame(
+            2,
+            substr_count($source, '$courses_in_session_by_coach[$sid] = array_values(array_unique('),
+            '$courses_in_session_by_coach must be assigned through array_unique(array_merge(...)) in BOTH the '
+            .'session-admin/HRM branch and the coach branch, so one merges into the other instead of overwriting it'
+        );
+        self::assertSame(
+            2,
+            substr_count($source, 'array_merge($courses_in_session_by_coach[$sid] ?? [], '),
+            'both branches must merge into the EXISTING list for that session id, not overwrite it'
         );
     }
 

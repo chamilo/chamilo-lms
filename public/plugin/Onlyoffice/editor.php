@@ -838,7 +838,7 @@ if ($hideChamiloLayout) {
 
     <script type="text/javascript">
         (function () {
-            const config = <?php echo json_encode($config, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
+            const config = <?php echo json_encode($config, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;
             const errorPage = <?php echo json_encode(api_get_path(WEB_PLUGIN_PATH).'Onlyoffice/error.php'); ?>;
             const saveAsUrl = <?php echo json_encode(api_get_path(WEB_PLUGIN_PATH).'Onlyoffice/ajax/saveas.php'); ?>;
             const folderId = <?php echo json_encode((int) ($docInfo['legacy_parent_id'] ?? 0)); ?>;
@@ -851,9 +851,9 @@ if ($hideChamiloLayout) {
             const isMobileAgent = <?php echo json_encode((bool) $isMobileAgent); ?>;
             const debugEnabled = <?php echo json_encode((bool) ONLYOFFICE_EDITOR_LOG_ENABLED); ?>;
             const saveAsCsrfToken = <?php echo json_encode($saveAsCsrfToken); ?>;
-            const safeReturnUrl = <?php echo json_encode($returnUrl, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
+            const safeReturnUrl = <?php echo json_encode($returnUrl, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;
             const isEmbeddedEditor = <?php echo json_encode((bool) $isLearnpathEmbedded); ?>;
-            const fallbackHomeUrl = <?php echo json_encode(api_get_path(WEB_PATH), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
+            const fallbackHomeUrl = <?php echo json_encode(api_get_path(WEB_PATH), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;
 
             const isEditableMode = !!(
                 config &&
@@ -1982,6 +1982,13 @@ function isOnlyofficeSafeInternalUrl(string $url): bool
     }
 
     if (!filter_var($url, FILTER_VALIDATE_URL)) {
+        return false;
+    }
+
+    // FILTER_VALIDATE_URL accepts '<', '>', '"' and '\'' in the path/query, and this URL is
+    // later embedded inside an inline <script> block: reject them outright rather than relying
+    // solely on the JSON encoding flags at the print site.
+    if (preg_match('/[<>"\']/', $url)) {
         return false;
     }
 

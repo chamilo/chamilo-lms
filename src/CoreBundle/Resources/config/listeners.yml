@@ -20,6 +20,11 @@ services:
         tags:
             - {name: kernel.event_listener, event: kernel.request, method: onKernelRequest, priority: 9}
 
+    # Same priority as the CSRF check, before the firewall (8) ends the session.
+    Chamilo\CoreBundle\EventListener\LogoutConfirmationListener:
+        tags:
+            - { name: kernel.event_listener, event: kernel.request, method: onKernelRequest, priority: 9 }
+
     Chamilo\CoreBundle\EventListener\CidReqListener:
         tags:
             - {name: kernel.event_listener, event: kernel.request, method: onKernelRequest, priority: 6}

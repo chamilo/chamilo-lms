@@ -78,6 +78,45 @@ final class AuthenticationLoginRouteTest extends TestCase
         $this->assertSame(['annuaire' => 'ldap'], $helper->getLoginRoutes());
     }
 
+    /**
+     * The client case: the home page offers Azure only, and the local accounts sign in on their own page.
+     */
+    public function testTheLocalLoginFormCanHaveItsOwnRoute(): void
+    {
+        $helper = $this->createHelper([
+            'platform' => ['route' => 'interimaire'],
+            'oauth2' => ['azure' => ['enabled' => true]],
+        ]);
+
+        $this->assertSame(['interimaire' => 'platform'], $helper->getLoginRoutes());
+        $this->assertTrue($helper->hasLoginRoute('platform'));
+        $this->assertFalse($helper->hasLoginRoute('azure'));
+    }
+
+    /**
+     * The local form is always available, so it keeps its route over any other method declaring the same one.
+     */
+    public function testTheLocalLoginFormKeepsARouteThatAnotherMethodAlsoDeclares(): void
+    {
+        $helper = $this->createHelper([
+            'platform' => ['route' => 'interimaire'],
+            'oauth2' => ['azure' => ['enabled' => true, 'route' => 'interimaire']],
+        ]);
+
+        $this->assertSame(['interimaire' => 'platform'], $helper->getLoginRoutes());
+    }
+
+    public function testAnEmptyRouteLeavesTheLocalLoginFormOnTheStandardPage(): void
+    {
+        $helper = $this->createHelper([
+            'platform' => ['route' => ''],
+            'oauth2' => ['azure' => ['enabled' => true]],
+        ]);
+
+        $this->assertSame([], $helper->getLoginRoutes());
+        $this->assertFalse($helper->hasLoginRoute('platform'));
+    }
+
     public function testTheFirstMethodKeepsARouteDeclaredTwice(): void
     {
         $helper = $this->createHelper([

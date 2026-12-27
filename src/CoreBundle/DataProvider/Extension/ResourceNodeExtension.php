@@ -10,6 +10,7 @@ use ApiPlatform\Doctrine\Orm\Extension\QueryCollectionExtensionInterface;
 use ApiPlatform\Doctrine\Orm\Util\QueryNameGeneratorInterface;
 use ApiPlatform\Metadata\Operation;
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\User;
@@ -31,8 +32,13 @@ use Symfony\Bundle\SecurityBundle\Security;
  *      * they created it,
  *      * it has at least one ResourceLink targeting them as user
  *        (personal links: shares, personal files…),
- *      * it has at least one ResourceLink whose linked course they belong to
- *        (teacher or student via CourseRelUser),
+ *      * they teach a linked course (CourseRelUser status TEACHER), regardless of the
+ *        link's own visibility,
+ *      * they are a student of a linked course AND that link is published AND not ALSO
+ *        narrowed to a specific user, group, userGroup or session (draft/hidden links, and
+ *        links privately scoped to someone else -- e.g. another student's assignment
+ *        submission -- stay invisible to students in the collection, matching what the
+ *        item GET's ResourceNodeVoter would answer for the same node),
  *      * it has at least one published ResourceLink whose linked course is
  *        OPEN_WORLD (public to any authenticated platform user);
  *  - teacher-only assignment comments are listed to their creator only.
@@ -77,7 +83,19 @@ final class ResourceNodeExtension implements QueryCollectionExtensionInterface
                 $queryBuilder->expr()->orX(
                     "$rootAlias.creator = :rn_acl_user",
                     'rn_acl_link.user = :rn_acl_user',
-                    'rn_acl_course_user.user = :rn_acl_user',
+                    $queryBuilder->expr()->andX(
+                        'rn_acl_course_user.user = :rn_acl_user',
+                        $queryBuilder->expr()->orX(
+                            'rn_acl_course_user.status = :rn_acl_course_teacher',
+                            $queryBuilder->expr()->andX(
+                                'rn_acl_link.visibility = :rn_acl_published',
+                                'rn_acl_link.user IS NULL',
+                                'rn_acl_link.group IS NULL',
+                                'rn_acl_link.userGroup IS NULL',
+                                'rn_acl_link.session IS NULL'
+                            )
+                        )
+                    ),
                     $queryBuilder->expr()->andX(
                         'rn_acl_course.visibility = :rn_acl_open_world',
                         'rn_acl_link.visibility = :rn_acl_published'
@@ -96,6 +114,7 @@ final class ResourceNodeExtension implements QueryCollectionExtensionInterface
             ->setParameter('rn_acl_user', $user->getId())
             ->setParameter('rn_acl_open_world', Course::OPEN_WORLD)
             ->setParameter('rn_acl_published', ResourceLink::VISIBILITY_PUBLISHED)
+            ->setParameter('rn_acl_course_teacher', CourseRelUser::TEACHER)
             ->distinct()
         ;
     }

@@ -387,4 +387,14 @@ final class ExerciseAccessControlTest extends KernelTestCase
         $this->assertSame([], $rows, 'the payload is a literal that matches nothing, not extra SQL');
         $this->assertSame('te.exe_idOR1', Database::escapeField('te.exe_id OR 1; --'));
     }
+
+    public function testTheResultsPageOnlyScoresTheOpenAttemptOfTheRequest(): void
+    {
+        $source = (string) file_get_contents(__DIR__.'/../../../public/main/exercise/exercise_result.php');
+
+        $this->assertMatchesRegularExpression(
+            '/\$saveResults = !empty\(\$exercise_stat_info\)\s+&& \'incomplete\' === \$exercise_stat_info\[\'status\'\]\s+&& \$objExercise->isAttemptOfRequest\(\$exercise_stat_info\);/',
+            $source
+        );
+    }
 }

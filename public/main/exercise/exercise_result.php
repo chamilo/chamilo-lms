@@ -294,7 +294,12 @@ if ('embeddable' === $origin && !$isLtiEmbeddable) {
     );
 }
 
-$saveResults = true;
+// An attempt can only still be scored while it is the one currently in progress ('incomplete')
+// and matches the exercise/course/session currently held in session: revisiting this page for an
+// attempt that is already finished must replay the stored result, never save/rescore it again.
+$saveResults = !empty($exercise_stat_info)
+    && 'incomplete' === $exercise_stat_info['status']
+    && $objExercise->isAttemptOfRequest($exercise_stat_info);
 $feedbackType = $objExercise->getFeedbackType();
 
 ob_start();

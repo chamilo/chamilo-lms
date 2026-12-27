@@ -500,21 +500,22 @@ switch ($action) {
             exit;
         }
 
-        // Re-check the attempt under a row lock, held for the rest of this request: the check above
-        // reads without locking, so two concurrent requests for the same exe_id could otherwise both
-        // pass it, then both delete/rewrite the attempt's answers before either one's final save
-        // landed. Taking the lock now, before any destructive write (delete_attempt/manage_answer)
-        // below, and only committing once everything succeeded, makes the whole save atomic: if this
-        // request later aborts for any reason, exiting with the transaction uncommitted rolls back
-        // every write it made, instead of leaving the attempt half-rewritten.
+        // Lock the attempt row for the rest of this request: the check above reads without locking,
+        // so two concurrent requests for the same exe_id could otherwise both pass it, then both
+        // delete/rewrite the attempt's answers before either one's final save landed. Taking the
+        // lock now, before any destructive write (delete_attempt/manage_answer) below, and only
+        // committing once everything succeeded, makes the whole save atomic: if this request later
+        // aborts for any reason, exiting with the transaction uncommitted rolls back every write it
+        // made, instead of leaving the attempt half-rewritten.
         $lockConnection = Container::getEntityManager()->getConnection();
         $lockConnection->beginTransaction();
-        $lockedStatInfo = $lockConnection->fetchAssociative(
-            'SELECT exe_user_id, c_id, session_id, exe_exo_id, status, data_tracking FROM track_e_exercises WHERE exe_id = ? FOR UPDATE',
-            [$exeId]
-        );
-        if (false === $lockedStatInfo || !ExerciseLib::attemptCanBeSaved(
-            $lockedStatInfo,
+        $lockConnection->executeQuery('SELECT exe_id FROM track_e_exercises WHERE exe_id = ? FOR UPDATE', [$exeId]);
+        // Re-fetch the full row now that it is locked: everything computed below (score, LP ids,
+        // duration, data_tracking...) must come from this fresh read, never from the unlocked one
+        // above, which a concurrent request could have changed in the meantime.
+        $exercise_stat_info = $objExercise->get_stat_track_exercise_info_by_exe_id($exeId);
+        if (!ExerciseLib::attemptCanBeSaved(
+            $exercise_stat_info,
             (int) $objExercise->getId(),
             (int) $course_id,
             (int) api_get_session_id(),

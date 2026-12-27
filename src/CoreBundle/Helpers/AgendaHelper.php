@@ -93,6 +93,29 @@ readonly class AgendaHelper
     }
 
     /**
+     * Whether a member of the course gets its events: nobody does in a hidden course, and only the teachers and
+     * the coaches of the session do in a Closed one. The administrators always do.
+     */
+    public function followsCourseEvents(User $user, Course $course, ?Session $session = null): bool
+    {
+        if ($this->security->isGranted('ROLE_ADMIN')) {
+            return true;
+        }
+
+        if ($course->isHidden()) {
+            return false;
+        }
+
+        if (Course::CLOSED !== $course->getVisibility()) {
+            return true;
+        }
+
+        return $session instanceof Session
+            ? $session->hasUserAsGeneralCoach($user) || $session->hasCourseCoachInCourse($user, $course)
+            : $course->hasUserAsTeacher($user);
+    }
+
+    /**
      * An invitation shows the event in the invitee's own calendar, so it is limited to the
      * contacts the invitation picker offers, unless the platform lets users message everyone.
      * A pending request is not a contact yet.

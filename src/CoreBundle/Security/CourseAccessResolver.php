@@ -113,7 +113,7 @@ final class CourseAccessResolver
     /**
      * @return array<int, string> ROLE_CURRENT_COURSE_GROUP_* role names the user holds in the given group
      */
-    public function resolveGroupRoles(User $user, Course $course, CGroup $group): array
+    public function resolveGroupRoles(User $user, Course $course, CGroup $group, ?Session $session = null): array
     {
         if ($course->isHidden()) {
             return [];
@@ -121,6 +121,16 @@ final class CourseAccessResolver
 
         if (Course::REGISTERED === $course->getVisibility()
             && false === $course->hasSubscriptionByUser($user)
+        ) {
+            return [];
+        }
+
+        // A Closed course is only open to its teachers and to the coaches of the session.
+        if (Course::CLOSED === $course->getVisibility()
+            && !$course->hasUserAsTeacher($user)
+            && !(null !== $session
+                && $session->hasCourse($course)
+                && ($session->hasUserAsGeneralCoach($user) || $session->hasCourseCoachInCourse($user, $course)))
         ) {
             return [];
         }

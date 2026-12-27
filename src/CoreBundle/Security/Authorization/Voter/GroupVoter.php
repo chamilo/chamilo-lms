@@ -118,6 +118,14 @@ class GroupVoter extends Voter
             return true;
         }
 
+        // The coaches of the session are the only other users of a Closed course.
+        if (Course::CLOSED === $course->getVisibility()
+            && !($user instanceof User
+                && $this->groupToolAccess->isCoachInSession($user, $course, $this->cidReqHelper->getDoctrineSessionEntity()))
+        ) {
+            return false;
+        }
+
         // Legacy
         // \GroupManager::userHasAccessToBrowse($user->getId(), $group);
         $isTutor = $group->hasTutor($user);

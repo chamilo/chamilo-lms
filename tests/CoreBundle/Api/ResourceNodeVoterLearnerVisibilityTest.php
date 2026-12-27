@@ -99,6 +99,75 @@ final class ResourceNodeVoterLearnerVisibilityTest extends AbstractApiTest
     }
 
     /**
+     * A Closed course stays open to its teachers and to the coaches of its sessions, who also read the base
+     * content that every session shares.
+     */
+    public function testOnlyTeachersAndCoachesReadADocumentOfAClosedCourse(): void
+    {
+        $ctx = $this->bootstrapScenario('closed');
+        $document = $this->document($ctx['course'], ResourceLink::VISIBILITY_PUBLISHED);
+        $sessionDocument = $this->document($ctx['course'], ResourceLink::VISIBILITY_PUBLISHED, $ctx['session']);
+        $outsider = $this->createUser('rnv_outsider_closed');
+
+        $em = $this->getEntityManager();
+        $em->clear();
+        $em->find(Course::class, $ctx['course']->getId())->setVisibility(Course::CLOSED);
+        $courseCoach = $em->find(User::class, $this->createUser('rnv_course_coach_closed')->getId());
+        $em->find(Session::class, $ctx['session']->getId())->addUserInCourse(
+            Session::COURSE_COACH,
+            $courseCoach,
+            $em->find(Course::class, $ctx['course']->getId())
+        );
+        $em->flush();
+
+        $this->assertTrue($this->mayOpenFile($ctx['teacher'], $document));
+        foreach ([$ctx['coach'], $courseCoach] as $coach) {
+            $this->assertTrue($this->mayOpenFile($coach, $document));
+            $this->assertTrue($this->mayOpenFile($coach, $sessionDocument));
+        }
+        foreach ([$ctx['courseLearner'], $ctx['sessionLearner'], $outsider] as $user) {
+            $this->assertFalse($this->mayOpenFile($user, $document), $user->getUsername());
+            $this->assertFalse($this->mayOpenFile($user, $sessionDocument), $user->getUsername());
+        }
+    }
+
+    /**
+     * An open course opens what it shares with all its members, not what it sends to a group, a session or a user.
+     */
+    public function testADocumentOfAClosedCourseIsReadOnlyThroughALinkToAWholeCourse(): void
+    {
+        $closed = $this->bootstrapScenario('closed_shared');
+        $open = $this->bootstrapScenario('open_shared');
+        $ids = [];
+        foreach (['course', 'group', 'session', 'user'] as $name) {
+            $ids[$name] = $this->document($closed['course'], ResourceLink::VISIBILITY_PUBLISHED);
+        }
+
+        $em = $this->getEntityManager();
+        $em->clear();
+        $em->find(Course::class, $closed['course']->getId())->setVisibility(Course::CLOSED);
+        $course = $em->find(Course::class, $open['course']->getId());
+        $course->setVisibility(Course::OPEN_PLATFORM);
+        $links = [
+            'course' => new ResourceLink(),
+            'group' => (new ResourceLink())->setGroup($em->find(CGroup::class, $open['group']->getIid())),
+            'session' => (new ResourceLink())->setSession($em->find(Session::class, $open['session']->getId())),
+            'user' => (new ResourceLink())->setUser($em->find(User::class, $open['groupLearner']->getId())),
+        ];
+        foreach ($links as $name => $link) {
+            $em->find(CDocument::class, $ids[$name])->getResourceNode()->addResourceLink(
+                $link->setCourse($course)->setVisibility(ResourceLink::VISIBILITY_PUBLISHED)
+            );
+        }
+        $em->flush();
+
+        $this->assertTrue($this->mayOpenFile($closed['courseLearner'], $ids['course']));
+        foreach (['group', 'session', 'user'] as $name) {
+            $this->assertFalse($this->mayOpenFile($closed['courseLearner'], $ids[$name]), $name);
+        }
+    }
+
+    /**
      * The rights that come from the teachers of the resource, and not from the request, end too.
      */
     public function testATeacherDoesNotTeachTheResourcesOfAHiddenCourse(): void
@@ -361,8 +430,12 @@ final class ResourceNodeVoterLearnerVisibilityTest extends AbstractApiTest
         $em->clear();
         $user = $em->find(User::class, $user->getId());
 
+        $token = new UsernamePasswordToken($user, 'main', $user->getRoles());
+        // The voter also reads the context roles of the logged in user: not the ones of the last request.
+        self::getContainer()->get('security.token_storage')->setToken($token);
+
         return self::getContainer()->get('security.access.decision_manager')->decide(
-            new UsernamePasswordToken($user, 'main', $user->getRoles()),
+            $token,
             [ResourceNodeVoter::VIEW],
             $em->find(CDocument::class, $documentId)->getResourceNode()
         );

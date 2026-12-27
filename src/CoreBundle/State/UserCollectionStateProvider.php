@@ -61,14 +61,24 @@ final class UserCollectionStateProvider implements ProviderInterface
 
         $currentUser = $this->userHelper->getCurrent();
 
-        // Privileged roles: delegate entirely to the default provider with full groups.
+        // Admins: delegate entirely to the default provider with full groups and filters —
+        // UserSerializerContextBuilder::isPrivileged() grants them the full "user:read" group too.
         if (
             $this->security->isGranted('ROLE_ADMIN')
             || $this->security->isGranted('ROLE_SUPER_ADMIN')
             || $this->security->isGranted('ROLE_GLOBAL_ADMIN')
-            || $this->security->isGranted('ROLE_TEACHER')
-            || $this->security->isGranted('ROLE_SESSION_MANAGER')
         ) {
+            return $this->collectionProvider->provide($operation, $uriVariables, $context);
+        }
+
+        // Teachers and session managers may list every platform user (no row restriction), but
+        // UserSerializerContextBuilder does NOT grant them "user:read" — they only ever see
+        // "user:read:public" (no e-mail). The ?email= search filter would otherwise still work
+        // as an existence oracle even though the value never appears in the response, so it is
+        // dropped here before FilterExtension reads it, the same as for unprivileged users below.
+        if ($this->security->isGranted('ROLE_TEACHER') || $this->security->isGranted('ROLE_SESSION_MANAGER')) {
+            unset($context['filters']['email']);
+
             return $this->collectionProvider->provide($operation, $uriVariables, $context);
         }
 

@@ -345,6 +345,8 @@ foreach ($languageFilesToLoad as $languageFile) {
 // include the local (contextual) parameters of this course or section
 require $includePath.'/local.inc.php';
 
+closeSessionOfClosedAccount((int) ($_user['user_id'] ?? 0));
+
 // Update of the logout_date field in the table track_e_login
 // (needed for the calculation of the total connection time)
 if (!isset($_SESSION['login_as']) && isset($_user) && isset($_user["user_id"])) {

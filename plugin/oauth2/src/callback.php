@@ -76,6 +76,9 @@ try {
     if ($userInfo['active'] != '1') {
         throw new Exception($plugin->get_lang('AccountInactive'));
     }
+    if ('' !== UserManager::getClosedAccountError((int) $userInfo['user_id'])) {
+        throw new Exception(get_lang('AccountExpired'));
+    }
     if (api_is_multiple_url_enabled()) {
         $userId = $userInfo['user_id'];
         $urlIdsTheUserCanAccess = api_get_access_url_from_user($userId);

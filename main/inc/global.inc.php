@@ -570,6 +570,8 @@ foreach ($languageFilesToLoad as $languageFile) {
 // include the local (contextual) parameters of this course or section
 require $includePath.'/local.inc.php';
 
+closeSessionOfClosedAccount((int) ($_user['user_id'] ?? 0));
+
 // The global variable $text_dir has been defined in the language file trad4all.inc.php.
 // For determining text direction correspondent to the current language
 // we use now information from the internationalization library.

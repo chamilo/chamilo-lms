@@ -71,6 +71,28 @@ function LoginCheck($uid)
 }
 
 /**
+ * Closes the session of a user whose account was disabled, deleted or has expired,
+ * whichever way the user logged in. An admin who uses "Login as" keeps the session.
+ */
+function closeSessionOfClosedAccount(int $userId)
+{
+    if (empty($userId) || api_is_anonymous() || Session::read('login_as')) {
+        return;
+    }
+
+    $error = UserManager::getClosedAccountError($userId);
+
+    if ('' === $error) {
+        return;
+    }
+
+    session_regenerate_id();
+    Session::destroy();
+    header('Location: '.api_get_path(WEB_PATH).'index.php?loginFailed=1&error='.$error);
+    exit;
+}
+
+/**
  * @param int $userId
  */
 function preventMultipleLogin($userId)

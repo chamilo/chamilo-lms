@@ -140,6 +140,10 @@ try {
     if ($userInfo['active'] != '1') {
         throw new Exception(get_lang('AccountInactive'));
     }
+
+    if ('' !== UserManager::getClosedAccountError((int) $userInfo['user_id'])) {
+        throw new Exception(get_lang('AccountExpired'));
+    }
 } catch (Exception $exception) {
     $message = Display::return_message($exception->getMessage(), 'error');
     Display::addFlash($message);

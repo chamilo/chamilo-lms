@@ -195,11 +195,11 @@ final class WorkAccessControlPagesTest extends KernelTestCase
 
     public function testProtectWorkPassingOnTheFolderDoesNotClearASubmissionOfAnotherSession(): void
     {
-        // legacy-tools-03: view.php only ran protectWork() on the PARENT folder, never workBelongsToCourse()
-        // on the submission ($id) itself. A folder shared at base-course level passes protectWork() in any
-        // session, but a submission posted under session A must still be refused to someone in session B
-        // (or the base course) -- exactly the gap view.php now closes with its own workBelongsToCourse($id, ...)
-        // check, mirroring edit.php's existing one on $item_id.
+        // legacy-tools-03: view.php only ran protectWork() on the PARENT folder, never a scoping check on
+        // the submission ($id) itself. A folder shared at base-course level passes protectWork() in any
+        // session (workBelongsToCourse()'s inherited rule is deliberately permissive there), but a specific
+        // submission must be scoped EXACTLY to the session (or base course) it was posted in: view.php and
+        // edit.php now both use workIsInCourseSession() for the submission id, never workBelongsToCourse().
         $admin = $this->getUser('admin');
         self::getContainer()->get('security.token_storage')->setToken(new UsernamePasswordToken($admin, 'main', $admin->getRoles()));
         ChamiloSession::write('_user', ['id' => $admin->getId()]);
@@ -208,18 +208,24 @@ final class WorkAccessControlPagesTest extends KernelTestCase
         $sessionA = $this->session();
         $sessionB = $this->session();
         $folder = $this->publishedWork(1);
-        $submission = $this->publishedWork(1, $folder, 1, 1, $sessionA);
+        $inSession = $this->publishedWork(1, $folder, 1, 1, $sessionA);
+        $baseCourse = $this->publishedWork(1, $folder);
 
         $this->assertTrue(protectWork($courseInfo, $folder), 'the shared base-course folder passes on its own');
         $this->assertFalse(
-            workBelongsToCourse($submission, 1, $sessionB),
+            workIsInCourseSession($inSession, 1, $sessionB),
             'a submission of session A must not belong to the course when checked from session B'
         );
         $this->assertFalse(
-            workBelongsToCourse($submission, 1, 0),
+            workIsInCourseSession($inSession, 1, 0),
             'nor from the base course'
         );
-        $this->assertTrue(workBelongsToCourse($submission, 1, $sessionA), 'only its own session may see it');
+        $this->assertTrue(workIsInCourseSession($inSession, 1, $sessionA), 'only its own session may see it');
+        $this->assertFalse(
+            workIsInCourseSession($baseCourse, 1, $sessionA),
+            'the inherited rule that lets a shared folder work from any session must not also apply to a base-course submission'
+        );
+        $this->assertTrue(workIsInCourseSession($baseCourse, 1, 0), 'a base-course submission is only reachable from the base course');
     }
 
     public function testGetFileContentsRefusesASubmissionOfAnotherCourseEvenToAnAdministrator(): void

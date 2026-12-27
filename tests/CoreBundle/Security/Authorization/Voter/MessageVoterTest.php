@@ -398,6 +398,73 @@ final class MessageVoterTest extends WebTestCase
         );
     }
 
+    /**
+     * The admin bypass on the sender-identity check (an admin may author a message as any
+     * sender) must not become an impersonation vector for a sender who only exists on another
+     * portal: the self-exemption inside the receiver loops must key on the AUTHENTICATED admin,
+     * not on $message->getSender(), and voteOnCreate() itself must verify a forged sender is
+     * within the current access URL before anything else runs.
+     */
+    public function testCreateDeniesAnAdminAuthoringOnBehalfOfASenderWhoOnlyExistsOnAnotherAccessUrl(): void
+    {
+        $client = self::createClient();
+        $admin = $this->getAdmin();
+        $client->loginUser($admin);
+
+        $em = $this->getEntityManager();
+        $otherUrl = (new AccessUrl())->setUrl('https://msgvoter-forged-sender-portal.example.com/')->setActive(1);
+        $em->persist($otherUrl);
+        $em->flush();
+
+        $forgedSender = $this->createUser('msgvoter_forged_sender_other_url');
+        $receiver = $this->createUser('msgvoter_forged_sender_receiver');
+        self::getContainer()->get(Connection::class)->executeStatement(
+            'UPDATE access_url_rel_user SET access_url_id = ? WHERE user_id = ?',
+            [$otherUrl->getId(), $forgedSender->getId()]
+        );
+        self::getContainer()->get(SettingsManager::class)
+            ->updateSetting('message.allow_send_message_to_all_platform_users', 'true')
+        ;
+
+        $voter = self::getContainer()->get(MessageVoter::class);
+        $token = self::getContainer()->get(TokenStorageInterface::class)->getToken();
+
+        $message = (new Message())->setSender($forgedSender)->setContent('hi')->setTitle('hi')->addReceiverTo($receiver);
+        self::assertSame(
+            VoterInterface::ACCESS_DENIED,
+            $voter->vote($token, $message, [MessageVoter::CREATE]),
+            'An admin must not author a message as a sender who only exists on another portal.'
+        );
+    }
+
+    /**
+     * Positive counterpart: an admin authoring on behalf of a different sender who IS within the
+     * current access URL keeps working -- the fix above narrows tenant isolation, it must not
+     * also take away the pre-existing "admin composes as another user" capability.
+     */
+    public function testCreateAllowsAnAdminAuthoringOnBehalfOfASenderOnTheSameAccessUrl(): void
+    {
+        $client = self::createClient();
+        $admin = $this->getAdmin();
+        $client->loginUser($admin);
+
+        $otherSender = $this->createUser('msgvoter_admin_composed_sender');
+        $receiver = $this->createUser('msgvoter_admin_composed_receiver');
+        self::getContainer()->get(SettingsManager::class)
+            ->updateSetting('message.allow_send_message_to_all_platform_users', 'true')
+        ;
+
+        $voter = self::getContainer()->get(MessageVoter::class);
+        $token = self::getContainer()->get(TokenStorageInterface::class)->getToken();
+
+        $message = (new Message())->setSender($otherSender)->setContent('hi')->setTitle('hi')->addReceiverTo($receiver);
+        self::assertSame(
+            VoterInterface::ACCESS_GRANTED,
+            $voter->vote($token, $message, [MessageVoter::CREATE]),
+            'An admin composing as a same-portal sender must keep working.'
+        );
+    }
+
     private function relate(User $user, User $friend, int $relationType = 3): void
     {
         self::getContainer()->get(Connection::class)->executeStatement(

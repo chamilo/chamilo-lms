@@ -116,7 +116,20 @@ class MessageVoter extends Voter
      */
     private function voteOnCreate(Message $message, UserInterface $user, bool $isAdmin): bool
     {
-        if (!$isAdmin && $message->getSender() !== $user) {
+        $claimedSender = $message->getSender();
+
+        if (!$isAdmin && $claimedSender !== $user) {
+            return false;
+        }
+
+        // An admin authoring on behalf of a different sender still must keep that sender within
+        // the current access URL/portal: the bypass above only waives the IDENTITY check, not
+        // tenant isolation. isReachableAsMessageRecipient(..., true) only checks active/not-anon
+        // and the access-URL scope here, since the relationship condition is skipped for an admin.
+        if ($isAdmin && $claimedSender !== $user
+            && (!$claimedSender instanceof User
+                || !$this->userRepository->isReachableAsMessageRecipient((int) $user->getId(), (int) $claimedSender->getId(), true))
+        ) {
             return false;
         }
 
@@ -146,7 +159,7 @@ class MessageVoter extends Voter
             // Sender membership in the group is not enough: a group message can still list
             // explicit TO/CC receivers who were never checked, so every one of them must also be
             // a member of that same group.
-            return $this->receiversAreGroupMembers($message, $group);
+            return $this->receiversAreGroupMembers($message, $group, $user);
         }
 
         return $this->receiversAreReachable($message, $user, $isAdmin);
@@ -214,11 +227,15 @@ class MessageVoter extends Voter
      * listing arbitrary unrelated receivers never validated against anything. Each receiver must
      * also still pass isReachableAsMessageRecipient(..., true): group membership does not waive
      * the receiver's own active-user/access-URL scoping, only the relationship requirement.
+     *
+     * $actor is the AUTHENTICATED user voting, not $message->getSender() -- the two only diverge
+     * for an admin authoring on behalf of a different sender (voteOnCreate() already waives the
+     * identity check for that case), and the self-exemption below must stay keyed on who is
+     * really making the request, the same way receiversAreReachable() already does.
      */
-    private function receiversAreGroupMembers(Message $message, Usergroup $group): bool
+    private function receiversAreGroupMembers(Message $message, Usergroup $group, UserInterface $actor): bool
     {
-        $sender = $message->getSender();
-        $senderId = $sender instanceof User ? (int) $sender->getId() : 0;
+        $actorId = (int) $actor->getId();
         $groupId = (int) $group->getId();
 
         foreach ($message->getReceivers() as $messageRelUser) {
@@ -228,7 +245,7 @@ class MessageVoter extends Voter
             }
 
             $receiverId = (int) $receiver->getId();
-            if ($receiverId === $senderId) {
+            if ($receiverId === $actorId) {
                 continue;
             }
 
@@ -240,7 +257,7 @@ class MessageVoter extends Voter
                 return false;
             }
 
-            if (!$this->userRepository->isReachableAsMessageRecipient($senderId, $receiverId, true)) {
+            if (!$this->userRepository->isReachableAsMessageRecipient($actorId, $receiverId, true)) {
                 return false;
             }
         }

@@ -620,7 +620,7 @@ form .field {
     text-align: center;
   }
   .save-button:hover {
-    background-color: rgb(var(--color-success-gradient));
+    background-color: theme("colors.success.hover");
   }
 }
 
@@ -634,7 +634,7 @@ form .field {
   }
 
   .btn-primary:hover {
-    @apply bg-secondary-hover;
+    @apply bg-primary-hover;
   }
 
   .modal {
@@ -895,7 +895,7 @@ img.course-tool__icon {
   .wd-form .form-control{ width:100%; }
   .wd-form .wd-rating{ max-width:160px; }
   .btn--primary{ background:rgb(var(--color-primary-base)); border:1px solid rgb(var(--color-primary-base)); color:#fff; padding:6px 14px; border-radius:4px; font-weight:600; }
-  .btn--primary:hover{ background:rgb(var(--color-primary-gradient)); }
+  .btn--primary:hover{ background:theme("colors.primary.hover"); }
   .wd-stats{ margin:12px 0 6px; padding:8px 10px; @apply flex; gap:8px; flex-wrap:wrap; color:theme("colors.gray.90"); background:theme("colors.gray.10"); border:1px solid theme("colors.gray.25"); border-radius:4px; }
   .wd-empty{ margin-top:8px; }
   .wd-comment{ @apply flex; gap:12px; padding:12px 0; border-bottom:1px solid theme("colors.gray.25"); }

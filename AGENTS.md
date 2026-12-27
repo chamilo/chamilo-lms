@@ -627,6 +627,10 @@ error. Use only the theme colours:
   - A comparison of texts: `underline decoration-success` (added), `line-through decoration-danger`
     (deleted). The matched word in a search result: `bg-warning text-gray-90`.
   - The hover of a delete action: `hover:bg-support-1`, like any other action.
+- The hover of a solid button is `X-hover` (`hover:bg-primary-hover`), a darker shade that the
+  palette calculates from the base colour; for `primary` and `secondary` it is `support-4` and
+  `support-5`. `primary-gradient` is only the end of a gradient that starts in `primary`; no other
+  colour has a `gradient`.
 - `X-border` (every theme colour except `tertiary`) is the soft border. Text on
   `support-1` or `support-2` is `text-gray-90` or the colour of its action.
 - No opacity modifiers (`bg-danger/10`): a variant must have a name in the palette.

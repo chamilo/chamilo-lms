@@ -166,4 +166,135 @@ final class ExerciseAccessControlTest extends KernelTestCase
             new UsernamePasswordToken($user, 'main', $user->getRoles())
         );
     }
+
+    /**
+     * A learner of a session only may not open the base course, so the link must carry the session of the attempt.
+     */
+    public function testTheCorrectionEmailLinksToTheSessionOfTheAttempt(): void
+    {
+        $sid = $this->session();
+        $exe = $this->attempt(1, $this->quiz(1), $sid);
+        Container::$twig = self::getContainer()->get('twig');
+        ChamiloSession::write('_user', api_get_user_info((int) $this->getUser('admin')->getId()));
+        ChamiloSession::write('_course', api_get_course_info_by_id(1));
+        ChamiloSession::write('_real_cid', 1);
+        ChamiloSession::write('sid', 0);
+
+        $message = ExerciseLib::getEmailContentForAttempt($exe)['message'];
+
+        $this->assertStringContainsString('sid='.$sid, $message);
+        $this->assertStringNotContainsString('sid=0', $message);
+    }
+
+    public function testExerciseOfAnotherCourseIsRejected(): void
+    {
+        $quiz = $this->quiz(2);
+
+        $this->assertFalse(ExerciseLib::exerciseBelongsToCourse($quiz, 1, 0));
+        $this->assertTrue(ExerciseLib::exerciseBelongsToCourse($quiz, 2, 0));
+    }
+
+    public function testExerciseWithoutLinkOrSoftDeletedIsRejected(): void
+    {
+        $unlinked = $this->quiz(null);
+        $deleted = $this->quiz(1, null, '2020-02-02 00:00:00');
+        $live = $this->quiz(1);
+
+        $this->assertFalse(ExerciseLib::exerciseBelongsToCourse($unlinked, 1, 0));
+        $this->assertFalse(ExerciseLib::exerciseBelongsToCourse($deleted, 1, 0));
+        $this->assertTrue(ExerciseLib::exerciseBelongsToCourse($live, 1, 0));
+        $this->assertFalse(ExerciseLib::exerciseBelongsToCourse(0, 1, 0));
+        $this->assertFalse(ExerciseLib::exerciseBelongsToCourse($live, 0, 0));
+    }
+
+    public function testSessionExerciseIsNotBaseCourseContentButBaseContentShowsInSessions(): void
+    {
+        $sid = $this->session();
+        $other = $this->session();
+        $base = $this->quiz(1);
+        $inSession = $this->quiz(1, $sid);
+
+        $this->assertTrue(ExerciseLib::exerciseBelongsToCourse($base, 1, $sid), 'base content is visible in a session');
+        $this->assertTrue(ExerciseLib::exerciseBelongsToCourse($inSession, 1, $sid));
+        $this->assertFalse(ExerciseLib::exerciseBelongsToCourse($inSession, 1, 0), 'session content is not base content');
+        $this->assertFalse(ExerciseLib::exerciseBelongsToCourse($inSession, 1, $other), 'nor content of another session');
+    }
+
+    public function testQuestionOfAnotherCourseIsRejected(): void
+    {
+        $question = $this->question(2);
+        $unlinked = $this->question(null);
+
+        $this->assertFalse(ExerciseLib::questionBelongsToCourse($question, 1, 0));
+        $this->assertTrue(ExerciseLib::questionBelongsToCourse($question, 2, 0));
+        $this->assertFalse(ExerciseLib::questionBelongsToCourse($unlinked, 1, 0));
+        $this->assertFalse(ExerciseLib::questionBelongsToCourse(0, 1, 0));
+    }
+
+    public function testQuestionMustBeOneOfTheAttempt(): void
+    {
+        $quiz = $this->quiz(1);
+        $given = $this->question(1);
+        $notGiven = $this->question(1);
+        $ofAnotherTest = $this->question(1);
+        foreach ([$given, $notGiven] as $position => $question) {
+            $this->conn->insert('c_quiz_rel_question', [
+                'quiz_id' => $quiz,
+                'question_id' => $question,
+                'question_order' => $position + 1,
+            ]);
+        }
+
+        // A random test gives only some of its questions: the solution of the others must stay hidden.
+        $attempt = ['exe_exo_id' => $quiz, 'data_tracking' => $given.',999999'];
+        $this->assertTrue(ExerciseLib::questionBelongsToAttempt($given, $attempt));
+        $this->assertFalse(ExerciseLib::questionBelongsToAttempt($notGiven, $attempt));
+
+        // An old attempt without its question list still shows its result, but only for the questions of its test.
+        foreach (['', null] as $emptyTracking) {
+            $oldAttempt = ['exe_exo_id' => $quiz, 'data_tracking' => $emptyTracking];
+            $this->assertTrue(ExerciseLib::questionBelongsToAttempt($given, $oldAttempt));
+            $this->assertFalse(ExerciseLib::questionBelongsToAttempt($ofAnotherTest, $oldAttempt));
+            $this->assertFalse(ExerciseLib::questionBelongsToAttempt(0, $oldAttempt));
+        }
+    }
+
+    public function testExportModeFlagCannotBeSetFromTheRequest(): void
+    {
+        // exercise_show.php used to trust export_type=all_results|result_pdf from the query string and skipped every
+        // access check for it: reading any attempt needed no login at all.
+        $_GET = ['action' => 'export', 'export_type' => 'all_results'];
+        $_REQUEST = $_GET;
+
+        try {
+            $this->assertFalse(ExerciseLib::isInternalAttemptExport());
+        } finally {
+            $_GET = [];
+            $_REQUEST = [];
+        }
+    }
+
+    public function testGridFilterValuesCannotBreakOutOfTheQuotedContext(): void
+    {
+        // model.ajax.php getWhereClause() builds the results grid's $extra_where_conditions as
+        // " <escapeField(col)> <op> '<escape_string(val)>' ": a value is quoted and a column name is reduced to
+        // [A-Za-z0-9_.], so neither can close the quote or add SQL (audit: no injection found).
+        $payload = "x' OR '1'='1' -- \\";
+        $escaped = Database::escape_string($payload);
+        $this->assertStringNotContainsString("x' OR", $escaped, 'the quote must be escaped');
+        $fragment = "te.title = '".$escaped."'";
+        $rows = $this->conn->fetchFirstColumn("SELECT te.title FROM (SELECT 'a' AS title) te WHERE 1 = 1 AND ".$fragment);
+        $this->assertSame([], $rows, 'the payload is a literal that matches nothing, not extra SQL');
+        $this->assertSame('te.exe_idOR1', Database::escapeField('te.exe_id OR 1; --'));
+    }
+
+    public function testTheResultsPageOnlyScoresTheOpenAttemptOfTheRequest(): void
+    {
+        $source = (string) file_get_contents(__DIR__.'/../../../public/main/exercise/exercise_result.php');
+
+        $this->assertMatchesRegularExpression(
+            '/\$saveResults = !empty\(\$exercise_stat_info\)\s+&& \'incomplete\' === \$exercise_stat_info\[\'status\'\]\s+&& \$objExercise->isAttemptOfRequest\(\$exercise_stat_info\);/',
+            $source
+        );
+    }
 }

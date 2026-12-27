@@ -38,16 +38,18 @@ $form = new FormValidator('search_simple', 'POST', $formAction, '', null, false)
 /**
  * isAllowToTrack() deliberately keeps HRM access broad (other tracking pages narrow it to a
  * specific course/session afterwards, see total_time.php's own
- * CourseManager::get_courses_followed_by_hrm() check). This page is session-scoped, so unless
- * the platform lets HRM see all session content, an HRM must actually follow the requested
- * session; every other role (admin, session admin, coach, tutor, course admin) is already
- * correctly scoped by isAllowToTrack() itself.
+ * CourseManager::get_courses_followed_by_hrm() check). This page is session-scoped, so a
+ * non-admin HRM must actually follow the requested session; every other role (admin, session
+ * admin, coach, tutor, course admin) is already correctly scoped by isAllowToTrack() itself.
+ * api_hrm_can_access_all_session_content() is NOT used here: that setting only widens which
+ * COURSES an HRM reaches through a session they already follow (see total_time.php), it does
+ * not let them bypass following the session in the first place.
  */
 $isSessionTrackable = static function (int $id): bool {
     if (!Tracking::isAllowToTrack($id)) {
         return false;
     }
-    if (api_is_hrm() && !api_is_platform_admin() && !api_hrm_can_access_all_session_content()) {
+    if (api_is_hrm() && !api_is_platform_admin()) {
         return [] !== SessionManager::getSessionFollowedByDrh(api_get_user_id(), $id);
     }
 

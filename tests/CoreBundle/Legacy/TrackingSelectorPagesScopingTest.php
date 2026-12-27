@@ -19,15 +19,21 @@ use PHPUnit\Framework\TestCase;
  * Follow-up: Tracking::isAllowToTrack() deliberately keeps HRM (api_is_drh()) access broad -- other tracking
  * pages narrow it to a specific course/session afterwards (total_time.php's own
  * CourseManager::get_courses_followed_by_hrm() check) -- so both pages wrap it in a local $isSessionTrackable
- * predicate that additionally requires an HRM to actually follow the requested session
- * (SessionManager::getSessionFollowedByDrh()), unless the platform is configured to let HRM see all session
- * content. question_course_report.php does the same for courses picked outside a session
- * (CourseManager::get_courses_followed_by_hrm()).
+ * predicate that additionally requires a non-admin HRM to actually follow the requested session
+ * (SessionManager::getSessionFollowedByDrh()). question_course_report.php does the same for courses picked
+ * outside a session (CourseManager::get_courses_followed_by_hrm()).
+ *
+ * Second follow-up: an earlier version of $isSessionTrackable additionally skipped the follow check
+ * entirely whenever api_hrm_can_access_all_session_content() was true -- which, since that setting
+ * defaults to 'true', made the HRM follow check a no-op for the common case. That setting only widens
+ * which COURSES an HRM reaches through a session they already follow (total_time.php), it must not let
+ * them bypass following the session in the first place, so the follow check is now unconditional for a
+ * non-admin HRM.
  *
  * Pins, by source, that: the session/course dropdowns are scoped per-user (including HRM), the gate runs against
- * the SAME session_id used to fetch data and runs AFTER that value is resolved (not before), and
- * question_course_report.php re-validates the selected course against the actual teacher/HRM/session relationship
- * before using it.
+ * the SAME session_id used to fetch data and runs AFTER that value is resolved (not before), the HRM follow
+ * check cannot be bypassed through api_hrm_can_access_all_session_content(), and question_course_report.php
+ * re-validates the selected course against the actual teacher/HRM/session relationship before using it.
  */
 final class TrackingSelectorPagesScopingTest extends TestCase
 {
@@ -44,7 +50,13 @@ final class TrackingSelectorPagesScopingTest extends TestCase
         self::assertStringContainsString(
             '[] !== SessionManager::getSessionFollowedByDrh(api_get_user_id(), $id)',
             $source,
-            'an HRM must actually follow the session, unless the platform lets HRM see all session content'
+            'a non-admin HRM must actually follow the session'
+        );
+        self::assertStringNotContainsString(
+            '&& !api_hrm_can_access_all_session_content()',
+            $source,
+            'that setting must not gate the HRM follow check (it defaults to true platform-wide, which made '
+            .'an earlier version of this check a no-op)'
         );
         self::assertStringContainsString('if (!$isSessionTrackable($session_id)) {', $source);
 
@@ -74,6 +86,12 @@ final class TrackingSelectorPagesScopingTest extends TestCase
             $source,
             'the session dropdown must only list sessions the current user (including HRM) is allowed to track'
         );
+        self::assertStringNotContainsString(
+            '&& !api_hrm_can_access_all_session_content()',
+            $source,
+            'that setting must not gate the HRM follow check (it defaults to true platform-wide, which made '
+            .'an earlier version of this check a no-op)'
+        );
         self::assertStringContainsString(
             'CourseManager::get_courses_list_by_user_id(api_get_user_id())',
             $source,
@@ -93,6 +111,17 @@ final class TrackingSelectorPagesScopingTest extends TestCase
             'in_array((string) $course_code, $hrmCourseCodeList, true)',
             $source,
             'the selected course must be re-validated against the HRM-followed course list too'
+        );
+        self::assertStringContainsString(
+            'static function (?int $id): bool {',
+            $source,
+            '$isSessionTrackable must accept a null session_id without throwing: this page also supports a '
+            .'course-only view (no session_id in the request at all)'
+        );
+        self::assertStringContainsString(
+            'if (empty($id)) {',
+            $source,
+            'with no session requested, this page defers entirely to the course-level HRM check below'
         );
 
         $resolvePos = strpos($source, "\$session_id = isset(\$_REQUEST['session_id'])");

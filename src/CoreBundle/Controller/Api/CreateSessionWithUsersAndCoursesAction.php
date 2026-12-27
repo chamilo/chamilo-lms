@@ -14,6 +14,7 @@ use Chamilo\CoreBundle\Entity\SessionRelCourse;
 use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
 use Chamilo\CoreBundle\Entity\SessionRelUser;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
 use Chamilo\CoreBundle\Helpers\SessionManagerApiScope;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
@@ -36,6 +37,7 @@ class CreateSessionWithUsersAndCoursesAction
         private AssignmentSessionDuplicator $assignmentDuplicator,
         private SessionGradebookCopier $gradebookCopier,
         private SessionManagerApiScope $sessionManagerApiScope,
+        private AccessUrlScopeHelper $accessUrlScopeHelper,
         private Security $security,
     ) {}
 
@@ -98,17 +100,19 @@ class CreateSessionWithUsersAndCoursesAction
 
         $this->em->persist($session);
 
-        // A session manager (unlike an admin) may only enroll courses and users of their own
-        // access URL, so that one portal cannot pull another portal's courses/users into a
-        // session it creates.
+        // A session manager may only enroll courses and users of their own access URL, so that
+        // one portal cannot pull another portal's courses/users into a session it creates. A
+        // ROLE_ADMIN is scoped the same way through AccessUrlScopeHelper, which already returns
+        // every id unfiltered for an unrestricted (root-URL) admin, so this never narrows that
+        // admin's existing privileges — only a subtree-scoped admin is actually restricted here.
         $actor = $this->security->getUser();
-        $restrictToCurrentUrl = $actor instanceof User && !$this->security->isGranted('ROLE_ADMIN');
+        $isGlobalAdmin = $this->security->isGranted('ROLE_ADMIN');
 
         $relCourses = [];
         $courses = [];
         $copiedGradebooks = [];
         foreach ($data->getCourseIds() as $courseId) {
-            if ($restrictToCurrentUrl && !$this->sessionManagerApiScope->isCourseOnCurrentUrl($actor, $courseId)) {
+            if ($actor instanceof User && !$this->isCourseAllowedForActor($actor, $courseId, $isGlobalAdmin)) {
                 continue;
             }
 
@@ -133,7 +137,7 @@ class CreateSessionWithUsersAndCoursesAction
         }
 
         foreach ($data->getStudentIds() as $userId) {
-            if ($restrictToCurrentUrl && !$this->sessionManagerApiScope->isUserOnCurrentUrl($actor, $userId)) {
+            if ($actor instanceof User && !$this->isUserAllowedForActor($actor, $userId, $isGlobalAdmin)) {
                 continue;
             }
 
@@ -174,7 +178,7 @@ class CreateSessionWithUsersAndCoursesAction
         }
 
         foreach ($data->getTutorIds() as $userId) {
-            if ($restrictToCurrentUrl && !$this->sessionManagerApiScope->isUserOnCurrentUrl($actor, $userId)) {
+            if ($actor instanceof User && !$this->isUserAllowedForActor($actor, $userId, $isGlobalAdmin)) {
                 continue;
             }
 
@@ -204,5 +208,19 @@ class CreateSessionWithUsersAndCoursesAction
         $this->em->flush();
 
         return [$session, $courses, $copiedGradebooks];
+    }
+
+    private function isCourseAllowedForActor(User $actor, int $courseId, bool $isGlobalAdmin): bool
+    {
+        return $isGlobalAdmin
+            ? $this->accessUrlScopeHelper->isCourseManaged($actor, $courseId)
+            : $this->sessionManagerApiScope->isCourseOnCurrentUrl($actor, $courseId);
+    }
+
+    private function isUserAllowedForActor(User $actor, int $userId, bool $isGlobalAdmin): bool
+    {
+        return $isGlobalAdmin
+            ? $this->accessUrlScopeHelper->isUserManaged($actor, $userId)
+            : $this->sessionManagerApiScope->isUserOnCurrentUrl($actor, $userId);
     }
 }

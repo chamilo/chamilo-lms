@@ -224,7 +224,8 @@ trait PortfolioAccessHelperTrait
         }
 
         if (!$course instanceof Course) {
-            return Portfolio::VISIBILITY_VISIBLE === $item->getVisibility() && !$this->isCoursePortfolioItem($item);
+            return Portfolio::VISIBILITY_VISIBLE === $item->getVisibility()
+                && $this->canViewPortfolioItemOutsideCourse($item, $currentUser);
         }
 
         return match ($item->getVisibility()) {
@@ -242,13 +243,20 @@ trait PortfolioAccessHelperTrait
     }
 
     /**
-     * "Visible" means visible to the members of the course, so others must open the item inside its course.
+     * "Visible" means visible to the members of the course when the item belongs to one, and to everyone when it does not.
      */
-    private function isCoursePortfolioItem(Portfolio $item): bool
+    private function canViewPortfolioItemOutsideCourse(Portfolio $item, User $currentUser): bool
     {
-        return $item->getResourceNode()->getResourceLinks()->exists(
-            static fn (int|string $key, ResourceLink $link): bool => $link->getCourse() instanceof Course
+        $courseLinks = $item->getResourceNode()->getResourceLinks()->filter(
+            static fn (ResourceLink $link): bool => $link->getCourse() instanceof Course
         );
+
+        return $courseLinks->isEmpty()
+            || $this->security->isGranted('ROLE_ADMIN')
+            || $courseLinks->exists(
+                fn (int|string $key, ResourceLink $link): bool => null === $link->getDeletedAt()
+                    && $this->isPortfolioCourseUser($currentUser, $link->getCourse(), $link->getSession())
+            );
     }
 
     private function canViewPortfolioComment(

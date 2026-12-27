@@ -40,6 +40,8 @@ final class PortfolioPersonalModeTest extends AbstractApiTest
         self::assertSame(200, $this->get($stranger, '/api/portfolio/'.$personal->getId()));
         self::assertSame(200, $this->get($owner, $url));
         self::assertSame(200, $this->get($member, $url.'?cid='.$course->getId()));
+        self::assertSame(200, $this->get($member, $url));
+        self::assertSame(200, $this->get($this->getAdmin(), $url));
 
         $list = $this->createClientWithCredentials($this->getUserTokenFromUser($stranger))
             ->request('GET', '/api/portfolio/list?user='.$owner->getId())
@@ -54,6 +56,31 @@ final class PortfolioPersonalModeTest extends AbstractApiTest
             ['json' => ['itemId' => $inCourse->getId(), 'content' => 'Not a member']]
         );
         self::assertResponseStatusCodeSame(403);
+    }
+
+    /**
+     * The members who commented on the item keep their comments in their own portfolio.
+     */
+    public function testAMemberKeepsTheirCommentsOutsideTheCourse(): void
+    {
+        $owner = $this->createUser('commented_owner');
+        $member = $this->createUser('commenting_member');
+        $course = $this->createCourse('Commented course');
+        $course->setVisibility(Course::REGISTERED);
+        $course->addUserAsStudent($owner);
+        $course->addUserAsStudent($member);
+        $item = $this->item($owner, 'Commented item')->addCourseLink($course);
+        $this->getEntityManager()->flush();
+
+        $client = $this->createClientWithCredentials($this->getUserTokenFromUser($member));
+        $client->request(
+            'POST',
+            '/api/portfolio/comments?cid='.$course->getId(),
+            ['json' => ['itemId' => $item->getId(), 'content' => 'From a member']]
+        );
+        self::assertResponseIsSuccessful();
+
+        self::assertSame(1, $client->request('GET', '/api/portfolio/details')->toArray()['totalComments']);
     }
 
     private function item(User $owner, string $title): Portfolio

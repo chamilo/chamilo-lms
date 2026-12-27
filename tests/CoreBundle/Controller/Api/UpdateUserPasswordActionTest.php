@@ -171,9 +171,39 @@ class UpdateUserPasswordActionTest extends WebTestCase
         $user = $this->createUserOnUrl('update_pwd_self_'.uniqid(), $root);
 
         $client->loginUser($user);
-        $this->patchJson($client, '/api/users/'.$user->getId().'/password', ['password' => 'Brand-New-Pass-1!']);
+        $this->patchJson($client, '/api/users/'.$user->getId().'/password', [
+            'password' => 'Brand-New-Pass-1!',
+            'currentPassword' => 'Original-Pass-1!',
+        ]);
 
         $this->assertResponseIsSuccessful();
+    }
+
+    public function testUserCannotResetTheirOwnPasswordWithoutTheCurrentOne(): void
+    {
+        $client = static::createClient();
+        $root = $this->getAccessUrl();
+        $user = $this->createUserOnUrl('update_pwd_self_nocur_'.uniqid(), $root);
+
+        $client->loginUser($user);
+        $this->patchJson($client, '/api/users/'.$user->getId().'/password', ['password' => 'Brand-New-Pass-1!']);
+
+        $this->assertResponseStatusCodeSame(400);
+    }
+
+    public function testUserCannotResetTheirOwnPasswordWithTheWrongCurrentOne(): void
+    {
+        $client = static::createClient();
+        $root = $this->getAccessUrl();
+        $user = $this->createUserOnUrl('update_pwd_self_wrongcur_'.uniqid(), $root);
+
+        $client->loginUser($user);
+        $this->patchJson($client, '/api/users/'.$user->getId().'/password', [
+            'password' => 'Brand-New-Pass-1!',
+            'currentPassword' => 'Not-The-Real-One-1!',
+        ]);
+
+        $this->assertResponseStatusCodeSame(400);
     }
 
     public function testWeakPasswordIsRejectedWhenPolicyCheckIsEnabled(): void

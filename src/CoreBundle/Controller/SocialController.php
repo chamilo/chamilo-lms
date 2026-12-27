@@ -14,6 +14,7 @@ use Chamilo\CoreBundle\Entity\MessageAttachment;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\Usergroup;
 use Chamilo\CoreBundle\Entity\UserRelUser;
+use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
 use Chamilo\CoreBundle\Helpers\DateTimeHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\ExtraFieldOptionsRepository;
@@ -84,10 +85,21 @@ class SocialController extends AbstractController
         #[CurrentUser]
         User $currentUser,
         SettingsManager $settingsManager,
-        UserToJsonNormalizer $userToJsonNormalizer
+        UserToJsonNormalizer $userToJsonNormalizer,
+        UserRepository $userRepo,
+        AccessUrlScopeHelper $accessUrlScope
     ): JsonResponse {
-        if ($userId !== $currentUser->getId() && !$this->isGranted('ROLE_ADMIN')) {
-            throw $this->createAccessDeniedException();
+        if ($userId !== $currentUser->getId()) {
+            // A plain ROLE_ADMIN is not enough: an admin of one access URL must not dump the
+            // personal data of a user of another one. Same scope as UserVoter::EDIT.
+            if (!$this->isGranted('ROLE_ADMIN')) {
+                throw $this->createAccessDeniedException();
+            }
+
+            $targetUser = $userRepo->find($userId);
+            if (!$targetUser || !$accessUrlScope->canEditUser($currentUser, $targetUser)) {
+                throw $this->createAccessDeniedException();
+            }
         }
 
         $propertiesToJson = $userToJsonNormalizer->serializeUserData($userId);

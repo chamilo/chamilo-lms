@@ -60,8 +60,21 @@ class SessionController extends AbstractController
         Session $session,
         IllustrationRepository $illustrationRepo,
         UserRepository $userRepo,
-        EntityManagerInterface $em
+        EntityManagerInterface $em,
+        AccessUrlHelper $accessUrlHelper
     ): Response {
+        // This page is public (anonymous visitors included): with several access URLs, it must
+        // never disclose a session that belongs to another tenant.
+        if ($accessUrlHelper->isMultiple()) {
+            $currentUrl = $accessUrlHelper->getCurrent();
+            $sessionOnThisUrl = null !== $currentUrl && $session->getUrls()->exists(
+                fn ($k, $rel) => $rel->getUrl()?->getId() === $currentUrl->getId()
+            );
+            if (!$sessionOnThisUrl) {
+                throw $this->createNotFoundException('Session not found');
+            }
+        }
+
         $requestSession = $request->getSession();
         $htmlHeadXtra[] = api_get_asset('readmore-js/readmore.js');
 

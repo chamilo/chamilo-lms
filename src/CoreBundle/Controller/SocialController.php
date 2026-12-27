@@ -292,7 +292,8 @@ class SocialController extends AbstractController
         TranslatorInterface $translator,
         LegalRepository $legalTermsRepo,
         UserRepository $userRepo,
-        LanguageRepository $languageRepo
+        LanguageRepository $languageRepo,
+        AccessUrlScopeHelper $accessUrlScope
     ): JsonResponse {
         if (!$this->isTermsConditionsEnabled($settingsManager)) {
             return $this->json([
@@ -321,6 +322,11 @@ class SocialController extends AbstractController
             $user = $userRepo->find($targetUserId);
             if (!$user) {
                 return $this->json(['error' => 'User not found'], Response::HTTP_NOT_FOUND);
+            }
+
+            // An admin must not accept legal terms for a user they may not edit.
+            if ($targetUserId !== $currentUser->getId() && !$accessUrlScope->canEditUser($currentUser, $user)) {
+                return $this->json(['error' => 'Access denied.'], Response::HTTP_FORBIDDEN);
             }
         }
 
@@ -375,7 +381,9 @@ class SocialController extends AbstractController
         #[CurrentUser]
         User $currentUser,
         Request $request,
-        TranslatorInterface $translator
+        TranslatorInterface $translator,
+        UserRepository $userRepo,
+        AccessUrlScopeHelper $accessUrlScope
     ): JsonResponse {
         $data = json_decode($request->getContent(), true);
         if (!\is_array($data)) {
@@ -393,6 +401,14 @@ class SocialController extends AbstractController
             $targetUserId = $requestedUserId > 0 ? $requestedUserId : 0;
             if (0 === $targetUserId) {
                 return $this->json(['error' => 'Missing or invalid userId'], Response::HTTP_BAD_REQUEST);
+            }
+
+            // An admin must not revoke the consent of a user they may not edit.
+            $targetUser = $userRepo->find($targetUserId);
+            if ($targetUserId !== $currentUser->getId()
+                && (!$targetUser || !$accessUrlScope->canEditUser($currentUser, $targetUser))
+            ) {
+                return $this->json(['error' => 'Access denied.'], Response::HTTP_FORBIDDEN);
             }
         }
 
@@ -422,7 +438,8 @@ class SocialController extends AbstractController
         SettingsManager $settingsManager,
         UserRepository $userRepo,
         TranslatorInterface $translator,
-        MailerInterface $mailer
+        MailerInterface $mailer,
+        AccessUrlScopeHelper $accessUrlScope
     ): JsonResponse {
         $data = json_decode($request->getContent(), true);
         if (!\is_array($data)) {
@@ -446,6 +463,9 @@ class SocialController extends AbstractController
             $user = $userRepo->find($targetUserId);
             if (!$user) {
                 return $this->json(['success' => false, 'message' => 'User not found'], Response::HTTP_NOT_FOUND);
+            }
+            if ($targetUserId !== $currentUser->getId() && !$accessUrlScope->canEditUser($currentUser, $user)) {
+                return $this->json(['success' => false, 'message' => 'Access denied.'], Response::HTTP_FORBIDDEN);
             }
         }
 

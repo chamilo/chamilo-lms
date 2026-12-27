@@ -1569,8 +1569,18 @@ class User implements UserInterface, EquatableInterface, ResourceInterface, Reso
             return false;
         }
 
+        if (!$user instanceof self) {
+            return true;
+        }
+
+        // An expired account ends its open sessions too.
+        $expirationDate = $user->getExpirationDate();
+        if (null !== $expirationDate && $expirationDate <= new DateTime()) {
+            return false;
+        }
+
         // Closing an account ends its open sessions, as a new password does.
-        return !$user instanceof self || $this->active === $user->getActive();
+        return $this->active === $user->getActive();
     }
 
     public function getPassword(): ?string

@@ -9,6 +9,8 @@ namespace Chamilo\CoreBundle\Security\Authorization\Voter;
 use Chamilo\CoreBundle\Entity\AttemptFeedback;
 use Chamilo\CoreBundle\Entity\AttemptFile;
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\GradebookCertificate;
+use Chamilo\CoreBundle\Entity\PersonalFile;
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\ResourceRight;
@@ -150,7 +152,7 @@ class ResourceNodeVoter extends Voter
             return true;
         }
 
-        if ('files' === $resourceTypeName && $this->isDeletedCourseDocument($resourceNode)) {
+        if ('files' === $resourceTypeName && $this->isDeletedFile($resourceNode)) {
             return false;
         }
 
@@ -777,28 +779,21 @@ class ResourceNodeVoter extends Voter
     }
 
     /**
-     * Deleting a document, or one of its folders, removes the CDocument but keeps the node and its file.
+     * Deleting a document or a personal file keeps its node and its file, which then belong to no resource.
      */
-    private function isDeletedCourseDocument(ResourceNode $resourceNode): bool
+    private function isDeletedFile(ResourceNode $resourceNode): bool
     {
-        $nodeIds = [];
-        $node = $resourceNode;
-        while ('files' === $node?->getResourceType()->getTitle()) {
-            $parent = $node->getParent();
-            // The "Documents" root of a course has never had a CDocument.
-            $isRoot = 'files' !== $parent?->getResourceType()->getTitle() && 'Documents' === $node->getTitle();
-            if (!$isRoot) {
-                $nodeIds[] = (int) $node->getId();
-            }
-            $node = $parent;
-        }
-
-        // Personal files share the resource type, but they hang from the node of their user.
-        if ([] === $nodeIds || ($node && 'courses' !== $node->getResourceType()->getTitle())) {
+        if (null === $resourceNode->getId() || !$resourceNode->hasResourceFile()) {
             return false;
         }
 
-        return \count($nodeIds) !== $this->entityManager->getRepository(CDocument::class)->count(['resourceNode' => $nodeIds]);
+        foreach ([CDocument::class, PersonalFile::class, GradebookCertificate::class] as $owner) {
+            if ($this->entityManager->getRepository($owner)->count(['resourceNode' => $resourceNode->getId()]) > 0) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**

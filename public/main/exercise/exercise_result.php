@@ -298,13 +298,35 @@ if ('embeddable' === $origin && !$isLtiEmbeddable) {
 // belongs to the current user, and matches the exercise/course/session currently held in session:
 // revisiting this page for an attempt that is already finished (or that is someone else's, which a
 // teacher may legitimately be viewing) must replay the stored result, never save/rescore it again.
-$saveResults = !empty($exercise_stat_info) && ExerciseLib::attemptCanBeSaved(
+// When it does qualify, the row is locked and re-checked under that lock for the rest of the
+// request, so a concurrent save of the same attempt (e.g. exercise.ajax.php) cannot race this one.
+$saveResults = false;
+$resultLockConnection = null;
+if (!empty($exercise_stat_info) && ExerciseLib::attemptCanBeSaved(
     $exercise_stat_info,
     (int) $objExercise->getId(),
     (int) api_get_course_int_id(),
     (int) api_get_session_id(),
     $currentUserId
-);
+)) {
+    $resultLockConnection = Container::getEntityManager()->getConnection();
+    $resultLockConnection->beginTransaction();
+    $lockedStatInfo = $resultLockConnection->fetchAssociative(
+        'SELECT exe_user_id, c_id, session_id, exe_exo_id, status, data_tracking FROM track_e_exercises WHERE exe_id = ? FOR UPDATE',
+        [$exeId]
+    );
+    $saveResults = false !== $lockedStatInfo && ExerciseLib::attemptCanBeSaved(
+        $lockedStatInfo,
+        (int) $objExercise->getId(),
+        (int) api_get_course_int_id(),
+        (int) api_get_session_id(),
+        $currentUserId
+    );
+    if (!$saveResults) {
+        $resultLockConnection->rollBack();
+        $resultLockConnection = null;
+    }
+}
 $feedbackType = $objExercise->getFeedbackType();
 
 ob_start();
@@ -319,6 +341,11 @@ $stats = ExerciseLib::displayQuestionListByAttempt(
 );
 $pageContent .= ob_get_contents();
 ob_end_clean();
+
+// Commit the lock taken above, now that the save (if any) completed.
+if (null !== $resultLockConnection) {
+    $resultLockConnection->commit();
+}
 
 if (is_array($stats)) {
     if (isset($stats['total_score'])) {

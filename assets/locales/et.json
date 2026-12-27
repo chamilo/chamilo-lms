@@ -3820,6 +3820,8 @@
     "Top learners": "Parimad \u00f5ppijad",
     "This progress combines learning path progress and the learner's average exercise result": "See edenemine \u00fchendab \u00f5pitee edenemise ja \u00f5ppija keskmise harjutustulemuse",
     "Additional profile fields": "Lisaprofiiliv\u00e4ljad",
+    "Remind learners inactive since": "Meenuta \u00f5ppijaid, kes on olnud passiivsed alates",
+    "%s days": "{0} p\u00e4eva",
     "Visible columns": "N\u00e4htavad veerud",
     "Learning path completion": "\u00d5pitee l\u00f5petamine",
     "Number of certificates": "Sertifikaatide arv",

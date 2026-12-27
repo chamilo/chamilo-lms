@@ -3820,6 +3820,8 @@
     "Top learners": "Parhaat oppijat",
     "This progress combines learning path progress and the learner's average exercise result": "T\u00e4m\u00e4 edistyminen yhdist\u00e4\u00e4 oppimispolun edistymisen ja oppijan keskim\u00e4\u00e4r\u00e4isen harjoitustuloksen",
     "Additional profile fields": "Lis\u00e4profiilikent\u00e4t",
+    "Remind learners inactive since": "Muistuta oppilaita,jotka ovat viimeksi kirjautuneet",
+    "%s days": "{0} p\u00e4iv\u00e4\u00e4",
     "Visible columns": "N\u00e4kyv\u00e4t sarakkeet",
     "Learning path completion": "Oppimispolun suorittaminen",
     "Number of certificates": "Todistusten m\u00e4\u00e4r\u00e4",

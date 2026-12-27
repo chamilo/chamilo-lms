@@ -7,16 +7,19 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Repository;
 
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\TrackECourseAccess;
 use Chamilo\CoreBundle\Entity\User;
 use DateTime;
 use DateTimeZone;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\NonUniqueResultException;
 use Doctrine\ORM\NoResultException;
 use Doctrine\Persistence\ManagerRegistry;
+use PauseTraining;
 
 /**
  * @extends ServiceEntityRepository<TrackECourseAccess>
@@ -47,6 +50,55 @@ class TrackECourseAccessRepository extends ServiceEntityRepository
 
         // Use a reference to avoid an extra database query.
         return $this->getEntityManager()->getReference(User::class, $id);
+    }
+
+    /**
+     * Users of a course, or of a course in a session, who have not entered it for some days. Those who have paused their
+     * training with the PauseTraining plugin are left out.
+     *
+     * @param int|null $days null for those who have never entered it
+     *
+     * @return int[]
+     */
+    public function findInactiveUserIds(int $courseId, int $sessionId, ?int $days): array
+    {
+        $parameters = ['courseId' => $courseId];
+        $subscriptions = 'course_rel_user s';
+        $condition = 's.c_id = :courseId';
+        if (0 !== $sessionId) {
+            $subscriptions = 'session_rel_course_rel_user s';
+            $condition .= ' AND s.session_id = :sessionId';
+            $parameters['sessionId'] = $sessionId;
+        }
+
+        if (null === $days) {
+            $join = 's.user_id = a.user_id AND a.c_id = s.c_id';
+            if (0 === $sessionId) {
+                $join .= ' AND s.relation_type <> :hrm';
+                $parameters['hrm'] = COURSE_RELATION_TYPE_HRM;
+            }
+            $sql = "SELECT DISTINCT s.user_id FROM $subscriptions LEFT JOIN track_e_course_access a ON $join
+                    WHERE $condition AND a.login_course_date IS NULL ORDER BY s.user_id";
+        } else {
+            $sql = "SELECT a.user_id FROM track_e_course_access a INNER JOIN $subscriptions ON s.user_id = a.user_id AND s.c_id = a.c_id
+                    WHERE $condition GROUP BY a.user_id HAVING MAX(a.login_course_date) < :limit ORDER BY a.user_id";
+            $parameters['limit'] = (new DateTime('-'.$days.' days', new DateTimeZone('UTC')))->format('Y-m-d H:i:s');
+        }
+
+        $userIds = array_map('intval', $this->getEntityManager()->getConnection()->fetchFirstColumn($sql, $parameters));
+        $plugin = PauseTraining::create();
+        if ([] === $userIds || !$plugin->isEnabled() || 'true' !== $plugin->get('allow_users_to_edit_pause_formation')) {
+            return $userIds;
+        }
+
+        $paused = $this->getEntityManager()->getConnection()->fetchFirstColumn(
+            "SELECT v.item_id FROM extra_field_values v INNER JOIN extra_field f ON f.id = v.field_id
+             WHERE f.variable = 'pause_formation' AND f.item_type = :itemType AND v.field_value = '1' AND v.item_id IN (:userIds)",
+            ['itemType' => ExtraField::USER_FIELD_TYPE, 'userIds' => $userIds],
+            ['userIds' => ArrayParameterType::INTEGER]
+        );
+
+        return array_values(array_diff($userIds, array_map('intval', $paused)));
     }
 
     /**

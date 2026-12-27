@@ -3820,6 +3820,8 @@
     "Top learners": "Topcursisten",
     "This progress combines learning path progress and the learner's average exercise result": "Deze voortgang combineert de voortgang van het leerpad en het gemiddelde oefenresultaat van de cursist",
     "Additional profile fields": "Extra profielvelden",
+    "Remind learners inactive since": "Waarschuw gebruikers inactief sinds 7 dagen",
+    "%s days": "{0} dagen",
     "Visible columns": "Zichtbare kolommen",
     "Learning path completion": "Voltooiing van het leerpad",
     "Number of certificates": "Aantal certificaten",

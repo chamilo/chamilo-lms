@@ -3821,6 +3821,8 @@
     "Top learners": "Top learners",
     "This progress combines learning path progress and the learner's average exercise result": "This progress combines learning path progress and the learner's average exercise result",
     "Additional profile fields": "Additional profile fields",
+    "Remind learners inactive since": "Remind learners inactive since",
+    "%s days": "{0} days",
     "Visible columns": "Visible columns",
     "Learning path completion": "Learning path completion",
     "Number of certificates": "Number of certificates",

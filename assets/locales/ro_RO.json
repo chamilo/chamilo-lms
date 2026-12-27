@@ -3820,6 +3820,8 @@
     "Top learners": "Cei mai buni cursan\u021bi",
     "This progress combines learning path progress and the learner's average exercise result": "Acest progres combin\u0103 progresul traseului de \u00eenv\u0103\u021bare \u0219i media rezultatelor la exerci\u021bii ale cursantului",
     "Additional profile fields": "C\u00e2mpuri suplimentare de profil",
+    "Remind learners inactive since": "Atentioneaza utilizatorii care nu sunt activi de 7 zile",
+    "%s days": "{0} zile",
     "Visible columns": "Coloane vizibile",
     "Learning path completion": "Finalizarea traseului de \u00eenv\u0103\u021bare",
     "Number of certificates": "Num\u0103r de certificate",

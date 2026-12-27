@@ -96,6 +96,45 @@ class UsergroupApiTest extends AbstractApiTest
         $this->assertSame(Message::MESSAGE_TYPE_GROUP, $message['msgType']);
     }
 
+    public function testTheThreadsAreListedWithTheNumberOfTheirReplies(): void
+    {
+        $group = $this->createOpenUsergroup('replies_group');
+        $reader = $this->createUser('replies_reader');
+        $this->addReader($reader, $group);
+        $this->createGroupMessage($reader, $group, 'First', 'without replies');
+        $this->createGroupMessage($reader, $group, 'Second', 'with replies');
+        $em = $this->getEntityManager();
+        $thread = $em->getRepository(Message::class)->findOneBy(['title' => 'Second']);
+        $reply = $this->createReply($reader, $group, $thread);
+        $this->createReply($reader, $group, $reply);
+        $em->clear();
+
+        $threads = $this
+            ->createClientWithCredentials($this->getUserTokenFromUser($reader))
+            ->request('GET', '/api/usergroups/'.$group->getId().'/messages')
+            ->toArray()['hydra:member']
+        ;
+
+        $this->assertSame(['Second' => 2, 'First' => 0], array_column($threads, 'repliesCount', 'title'));
+    }
+
+    private function createReply(User $sender, Usergroup $group, Message $parent): Message
+    {
+        $reply = (new Message())
+            ->setSender($sender)
+            ->addReceiverTo($sender)
+            ->setTitle('Reply')
+            ->setContent('Reply')
+            ->setMsgType(Message::MESSAGE_TYPE_GROUP)
+            ->setGroup($group)
+            ->setParent($parent)
+        ;
+        $this->getEntityManager()->persist($reply);
+        $this->getEntityManager()->flush();
+
+        return $reply;
+    }
+
     public function testAdminCanListAnyGroupMessages(): void
     {
         $group = $this->createOpenUsergroup('idor_admin_group');

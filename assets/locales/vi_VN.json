@@ -3820,6 +3820,8 @@
     "Top learners": "H\u1ecdc vi\u00ean xu\u1ea5t s\u1eafc",
     "This progress combines learning path progress and the learner's average exercise result": "Ti\u1ebfn \u0111\u1ed9 n\u00e0y k\u1ebft h\u1ee3p ti\u1ebfn \u0111\u1ed9 l\u1ed9 tr\u00ecnh h\u1ecdc t\u1eadp v\u00e0 k\u1ebft qu\u1ea3 trung b\u00ecnh b\u00e0i t\u1eadp c\u1ee7a h\u1ecdc vi\u00ean",
     "Additional profile fields": "Tr\u01b0\u1eddng h\u1ed3 s\u01a1 b\u1ed5 sung",
+    "Remind learners inactive since": "Nh\u1eafc nh\u1edf h\u1ecdc vi\u00ean kh\u00f4ng ho\u1ea1t \u0111\u1ed9ng k\u1ec3 t\u1eeb",
+    "%s days": "{0} ng\u00e0y",
     "Visible columns": "C\u1ed9t hi\u1ec3n th\u1ecb",
     "Learning path completion": "Ho\u00e0n th\u00e0nh l\u1ed9 tr\u00ecnh h\u1ecdc t\u1eadp",
     "Number of certificates": "S\u1ed1 l\u01b0\u1ee3ng ch\u1ee9ng ch\u1ec9",

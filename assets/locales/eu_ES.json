@@ -3820,6 +3820,8 @@
     "Top learners": "Ikasle onenak",
     "This progress combines learning path progress and the learner's average exercise result": "Aurrerapen hau ikaskuntza-bidearen aurrerapena eta ikaslearen batez besteko ariketaren emaitza konbinatzen ditu",
     "Additional profile fields": "Profil-eremu gehigarriak",
+    "Remind learners inactive since": "Gogorarazi ikasleei, gaur arte inaktibo egon badira. Noizetik:",
+    "%s days": "{0} egun",
     "Visible columns": "Zutabe ikusgaiak",
     "Learning path completion": "Ikaskuntza-bidearen osaketa",
     "Number of certificates": "Ziurtagirien kopurua",

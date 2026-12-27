@@ -3820,6 +3820,8 @@
     "Top learners": "Migliori studenti",
     "This progress combines learning path progress and the learner's average exercise result": "Questo progresso combina l'avanzamento nel percorso di apprendimento e la media dei risultati degli esercizi dello studente",
     "Additional profile fields": "Campi profilo aggiuntivi",
+    "Remind learners inactive since": "Richiama gli utenti inattivi dal",
+    "%s days": "{0} giorni",
     "Visible columns": "Colonne visibili",
     "Learning path completion": "Completamento del percorso di apprendimento",
     "Number of certificates": "Numero di certificati",

@@ -14,6 +14,7 @@ use Chamilo\CoreBundle\Entity\TrackEOnline;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\CourseTimeSpentHelper;
 use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Helpers\RowLock;
 use Chamilo\CoreBundle\Helpers\SessionAccessHelper;
@@ -22,6 +23,7 @@ use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Repository\SessionRelCourseRelUserRepository;
+use Chamilo\CoreBundle\Repository\TrackELoginRepository;
 use Chamilo\CoreBundle\Service\Admin\UserExportFile;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Doctrine\ORM\EntityManagerInterface;
@@ -37,7 +39,6 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Tracking;
 
 use const COURSE_RELATION_TYPE_RRHH;
 use const DRH;
@@ -63,6 +64,8 @@ final class UserInformationController extends AbstractController
         private readonly SessionAccessHelper $sessionAccessHelper,
         private readonly SessionRelCourseRelUserRepository $sessionCourseUserRepository,
         private readonly SessionLabelHelper $sessionLabelHelper,
+        private readonly TrackELoginRepository $trackELoginRepository,
+        private readonly CourseTimeSpentHelper $courseTimeSpentHelper,
     ) {}
 
     #[Route('/admin/user-information-data/{id}', name: 'admin_user_information_data', requirements: ['id' => '\d+'], methods: ['GET'], priority: 10)]
@@ -466,8 +469,8 @@ final class UserInformationController extends AbstractController
             'picture' => $this->userRepository->getUserPicture($id, UserRepository::USER_IMAGE_SIZE_BIG, false),
             'information' => $information,
             'socialEnabled' => 'true' === $this->settingsManager->getSetting('allow_social_tool', true),
-            'firstConnection' => (string) Tracking::get_first_connection_date($id),
-            'lastConnection' => (string) Tracking::get_last_connection_date($id),
+            'firstConnection' => $this->formatLoginDate($this->trackELoginRepository->getFirstLoginDate($id)),
+            'lastConnection' => $this->formatLoginDate($this->trackELoginRepository->getLastLoginDate($id)),
             'legal' => $legal,
             'legalAccepted' => $legalAccepted,
             'canManageLegal' => $canManageAccount && null !== $legal,
@@ -485,6 +488,11 @@ final class UserInformationController extends AbstractController
         ];
     }
 
+    private function formatLoginDate(?string $date): string
+    {
+        return null === $date ? '' : (string) api_convert_and_format_date($date, DATE_FORMAT_SHORT);
+    }
+
     private function courseRow(User $user, Course $course, ?Session $session, string $status): array
     {
         $id = (int) $course->getId();
@@ -497,7 +505,7 @@ final class UserInformationController extends AbstractController
             'code' => $course->getCode(),
             'title' => $course->getTitle(),
             'status' => '' === $status ? '' : $this->translator->trans($status),
-            'time' => api_time_to_hms(Tracking::get_time_spent_on_the_course($userId, $id, $sid)),
+            'time' => api_time_to_hms($this->courseTimeSpentHelper->getRecordedSeconds($userId, $id, $sid)),
             'posts' => (int) (null === $session
                 ? Container::getForumPostRepository()->countUserForumPosts($user, $course)
                 : Container::getForumPostRepository()->countUserForumPosts($user, $course, $session)),

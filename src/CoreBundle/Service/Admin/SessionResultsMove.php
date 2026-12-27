@@ -12,13 +12,13 @@ use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\RowLock;
+use Chamilo\CoreBundle\Helpers\TrackingStatsHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
 use InvalidArgumentException;
 use RuntimeException;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
-use Tracking;
 
 use const COURSE_RELATION_TYPE_RRHH;
 use const USER_SOFT_DELETED;
@@ -48,6 +48,7 @@ final class SessionResultsMove
     public function __construct(
         private readonly EntityManagerInterface $em,
         private readonly AccessUrlRepository $urls,
+        private readonly TrackingStatsHelper $trackingStatsHelper,
     ) {}
 
     /**
@@ -328,8 +329,8 @@ final class SessionResultsMove
         foreach (array_unique(array_map('intval', array_column($rows['learningPaths'], 'lp_id'))) as $lp) {
             $summary['learningPaths'][] = [
                 'id' => $lp,
-                'score' => Tracking::get_avg_student_score($user, $course, [$lp], $session),
-                'progress' => Tracking::get_avg_student_progress($user, $course, [$lp], $session),
+                'score' => $this->trackingStatsHelper->getUserLpScore($user, $course, $session, [$lp]),
+                'progress' => $this->trackingStatsHelper->getUserVisibleLpProgress($user, $course, $session, [$lp]),
             ];
         }
         foreach (['agenda', 'assignments'] as $key) {

@@ -11,6 +11,7 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\SessionRelUser;
 use Chamilo\CoreBundle\Helpers\MailHelper;
 use Chamilo\CoreBundle\Helpers\RowLock;
+use Chamilo\CoreBundle\Helpers\TrackingStatsHelper;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use DateTimeImmutable;
 use DateTimeInterface;
@@ -22,7 +23,6 @@ use ExtraFieldValue;
 use Psr\Log\LoggerInterface;
 use Security;
 use Throwable;
-use Tracking;
 
 use const COURSEMANAGER;
 use const ENT_QUOTES;
@@ -38,6 +38,7 @@ final readonly class RelativeSessionAnnouncementService
         private SettingsManager $settingsManager,
         private MailHelper $mailHelper,
         private LoggerInterface $logger,
+        private TrackingStatsHelper $trackingStatsHelper,
     ) {}
 
     public static function isDurationSession(Session $session): bool
@@ -239,8 +240,8 @@ final readonly class RelativeSessionAnnouncementService
         $firstCourse = $session->getCourses()->first();
         if (false !== $firstCourse && str_contains($row['message'], '((lp_progress))')) {
             $course = $firstCourse->getCourse();
-            $value = Tracking::get_avg_student_progress($user->getId(), $course, [], $session);
-            $progress = is_numeric($value) ? $value.'%' : '0%';
+            $value = $this->trackingStatsHelper->getUserVisibleLpProgress((int) $user->getId(), $course, $session);
+            $progress = ($value ?? 0).'%';
         }
         $tags = [
             '((session_name))' => $session->getTitle(),

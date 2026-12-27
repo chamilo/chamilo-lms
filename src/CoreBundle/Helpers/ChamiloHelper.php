@@ -12,6 +12,7 @@ use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Repository\ExtraFieldValuesRepository;
 use Chamilo\CoreBundle\Repository\ResourceRepository;
+use Chamilo\CoreBundle\Service\Message\OutgoingMessage;
 use ChamiloSession as Session;
 use DateInterval;
 use DateTime;
@@ -23,7 +24,6 @@ use Exception;
 use ExtraFieldValue;
 use FormValidator;
 use LegalManager;
-use MessageManager;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Throwable;
 
@@ -645,7 +645,7 @@ class ChamiloHelper
             foreach ($bossIds as $bossId) {
                 $subject = \sprintf(Container::getTranslator()->trans('User %s signed the agreement.'), $current['complete_name']);
                 $content = \sprintf(Container::getTranslator()->trans('User %s signed the agreement the %s.'), $current['complete_name'], $dateStr);
-                MessageManager::send_message_simple($bossId, $subject, $content, $userId);
+                Container::$container->get(MessageHelper::class)->send(new OutgoingMessage($bossId, $subject, $content, (int) $userId));
             }
         }
     }

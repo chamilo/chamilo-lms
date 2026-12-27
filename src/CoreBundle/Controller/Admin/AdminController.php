@@ -29,13 +29,13 @@ use Chamilo\CoreBundle\Repository\Node\TicketMessageAttachmentRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Repository\ResourceFileRepository;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
+use Chamilo\CoreBundle\Service\Mailer\MailQueueReader;
 use Chamilo\CoreBundle\Service\Mailer\MassMailingTransportSelector;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CDocument;
 use Closure;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\ORM\EntityManagerInterface;
-use MessageManager;
 use RuntimeException;
 use Symfony\Component\DependencyInjection\Attribute\AutowireServiceClosure;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -975,6 +975,7 @@ class AdminController extends BaseController
         SettingsManager $settingsManager,
         UserHelper $userHelper,
         MassMailingTransportSelector $transportSelector,
+        MailQueueReader $mailQueueReader,
     ): Response {
         $actor = $userHelper->getCurrent();
         if (null === $actor) {
@@ -1023,7 +1024,7 @@ class AdminController extends BaseController
         if (Container::getAccessUrlRepository()->count([]) <= 1
             || ($actor->isSuperAdmin() && Container::getAccessUrlScopeHelper()->isUnrestricted($actor))) {
             try {
-                $errorsInfo = MessageManager::failedSentMailErrors() ?: [];
+                $errorsInfo = $mailQueueReader->getErrors();
             } catch (Throwable $e) {
                 error_log('Email tester: unable to read the mail queue log ('.$e::class.').');
             }

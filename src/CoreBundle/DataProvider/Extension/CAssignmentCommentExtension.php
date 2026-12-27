@@ -18,10 +18,8 @@ use Doctrine\ORM\QueryBuilder;
 use Symfony\Bundle\SecurityBundle\Security;
 
 /**
- * Hides the teacher-only comments of a submission from whoever is not one of its teachers.
- *
- * The teachers are those of the filtered submissions (publication.iid). A list that is not
- * narrowed to known submissions never carries private comments, whoever asks for it.
+ * Lists the comments of one submission (publication.iid) to the users who may read that submission, and its
+ * teacher-only comments to its teachers. Except for an administrator, a list without that filter is empty.
  */
 final readonly class CAssignmentCommentExtension implements QueryCollectionExtensionInterface
 {

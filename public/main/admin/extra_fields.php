@@ -184,9 +184,11 @@ switch ($action) {
         break;
     case 'delete':
         // Action handling: delete
-        $res = $obj->delete($_GET['id']);
-        if ($res) {
-            echo Display::return_message(get_lang('Item deleted'), 'confirmation');
+        if ($check) {
+            $res = $obj->delete($_GET['id']);
+            if ($res) {
+                echo Display::return_message(get_lang('Item deleted'), 'confirmation');
+            }
         }
         $obj->display();
         break;

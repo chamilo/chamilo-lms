@@ -3820,6 +3820,8 @@
     "Top learners": "Geriausi besimokantieji",
     "This progress combines learning path progress and the learner's average exercise result": "\u0160i pa\u017eanga apjungia mokymosi kelio pa\u017eang\u0105 ir besimokan\u010diojo vidutin\u012f pratim\u0173 rezultat\u0105",
     "Additional profile fields": "Papildomi profilio laukai",
+    "Remind learners inactive since": "Priminti besimokantiesiems neaktyviems nuo",
+    "%s days": "{0} dienos",
     "Visible columns": "Matomi stulpeliai",
     "Learning path completion": "Mokymosi kelio u\u017ebaigimas",
     "Number of certificates": "Sertifikat\u0173 skai\u010dius",

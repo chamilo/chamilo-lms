@@ -3820,6 +3820,8 @@
     "Top learners": "\u4e0a\u4f4d\u5b66\u7fd2\u8005",
     "This progress combines learning path progress and the learner's average exercise result": "\u3053\u306e\u9032\u6357\u306f\u5b66\u7fd2\u30d1\u30b9\u306e\u9032\u6357\u3068\u5b66\u7fd2\u8005\u306e\u5e73\u5747\u6f14\u7fd2\u7d50\u679c\u3092\u7d44\u307f\u5408\u308f\u305b\u305f\u3082\u306e\u3067\u3059",
     "Additional profile fields": "\u8ffd\u52a0\u306e\u30d7\u30ed\u30d5\u30a3\u30fc\u30eb\u9805\u76ee",
+    "Remind learners inactive since": "\u975e\u30a2\u30af\u30c6\u30a3\u30d6\u306a\u5b66\u751f\u306b\u901a\u77e5",
+    "%s days": "{0} \u65e5",
     "Visible columns": "\u8868\u793a\u5217",
     "Learning path completion": "\u5b66\u7fd2\u30d1\u30b9\u306e\u5b8c\u4e86",
     "Number of certificates": "\u8a3c\u660e\u66f8\u306e\u6570",

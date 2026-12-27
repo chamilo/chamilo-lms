@@ -3820,6 +3820,8 @@
     "Top learners": "Nangungunang mga mag-aaral",
     "This progress combines learning path progress and the learner's average exercise result": "Pinagsasama ng pag-unlad na ito ang pag-unlad sa learning path at ang average na resulta ng ehersisyo ng mag-aaral",
     "Additional profile fields": "Karagdagang mga field ng profile",
+    "Remind learners inactive since": "Paalalahanan ang mga mag-aaral na di-aktibo mula",
+    "%s days": "{0} araw",
     "Visible columns": "Mga nakikitang column",
     "Learning path completion": "Pagkumpleto ng learning path",
     "Number of certificates": "Bilang ng mga sertipiko",

@@ -3820,6 +3820,8 @@
     "Top learners": "Top-Lernende",
     "This progress combines learning path progress and the learner's average exercise result": "Dieser Fortschritt kombiniert den Lernpfad-Fortschritt und das durchschnittliche \u00dcbungsergebnis des Lernenden",
     "Additional profile fields": "Zus\u00e4tzliche Profilfelder",
+    "Remind learners inactive since": "Erinnerung an inaktive Benutzer seit",
+    "%s days": "{0} Tage",
     "Visible columns": "Sichtbare Spalten",
     "Learning path completion": "Lernpfad-Abschluss",
     "Number of certificates": "Anzahl der Zertifikate",

@@ -3820,6 +3820,8 @@
     "Top learners": "Millors estudiants",
     "This progress combines learning path progress and the learner's average exercise result": "Aquest progr\u00e9s combina el progr\u00e9s del cam\u00ed d'aprenentatge i la mitjana de resultats d'exercicis de l'estudiant",
     "Additional profile fields": "Camps de perfil addicionals",
+    "Remind learners inactive since": "Recordatori per als usuaris que han rom\u00e0s inactius durant m\u00e9s de",
+    "%s days": "{0} dies",
     "Visible columns": "Columnes visibles",
     "Learning path completion": "Compleci\u00f3 del cam\u00ed d'aprenentatge",
     "Number of certificates": "Nombre de certificats",

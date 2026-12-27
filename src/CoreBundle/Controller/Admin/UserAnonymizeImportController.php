@@ -9,6 +9,7 @@ namespace Chamilo\CoreBundle\Controller\Admin;
 use Chamilo\CoreBundle\Entity\AccessUrl;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Service\Admin\UserAnonymizeImportFile;
 use Chamilo\CoreBundle\Service\Admin\UserAnonymizeImportService;
@@ -44,6 +45,7 @@ final class UserAnonymizeImportController extends AbstractController
         private readonly SettingsManager $settings,
         private readonly TranslatorInterface $translator,
         private readonly LoggerInterface $logger,
+        private readonly CidReqHelper $cidReqHelper,
     ) {}
 
     #[Route('/admin/user-anonymize-import-data', name: 'admin_user_anonymize_import_data', methods: ['GET'], priority: 10)]
@@ -204,17 +206,17 @@ final class UserAnonymizeImportController extends AbstractController
     {
         $actor = $this->getUser();
         $url = $this->accessUrlHelper->getCurrent();
-        if (!$actor instanceof User || !$actor->isActive() || !$url instanceof AccessUrl || null === $url->getId() || 1 !== $url->getActive() || $url->isLoginOnly() || !$this->urls->isUrlActiveForUser($url, $actor) || $actor->getId() !== (int) api_get_user_id()) {
+        if (!$actor instanceof User || !$actor->isActive() || !$url instanceof AccessUrl || null === $url->getId() || 1 !== $url->getActive() || $url->isLoginOnly() || !$this->urls->isUrlActiveForUser($url, $actor) || !$this->accessUrlHelper->isLegacyContextOf($actor, $url)) {
             throw $this->createAccessDeniedException();
         }
         // Anonymization requires the same delegation as individual anonymization.
         if (!$this->isGranted('ROLE_ADMIN') && 'true' !== $this->settings->getSetting('session.allow_delete_user_for_session_admin')) {
             throw $this->createAccessDeniedException();
         }
-        if ($this->accessUrlHelper->isMultiple() && ($url->getUrl() !== $request->getSchemeAndHttpHost().'/' || $url->getId() !== (int) api_get_current_access_url_id())) {
+        if ($this->accessUrlHelper->isMultiple() && $url->getUrl() !== $request->getSchemeAndHttpHost().'/') {
             throw $this->createAccessDeniedException();
         }
-        if (0 !== (int) api_get_session_id()) {
+        if (0 !== (int) $this->cidReqHelper->getSessionId()) {
             throw new BadRequestHttpException('Unexpected course session context.');
         }
 

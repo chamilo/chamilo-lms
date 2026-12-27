@@ -3820,6 +3820,8 @@
     "Top learners": "\u00c0w\u1ecdn ak\u1eb9\u0301k\u1ecd\u0300\u1ecd\u0301 t\u00f3 ga j\u00f9",
     "This progress combines learning path progress and the learner's average exercise result": "\u00cct\u1eb9\u0300s\u00edw\u00e1j\u00fa y\u00ec\u00ed darap\u1ecd\u0300 \u00ect\u1eb9\u0300s\u00edw\u00e1j\u00fa \u1ecd\u0300n\u00e0 \u1eb9\u0300k\u1ecd\u0301 \u00e0ti \u00e0pap\u1ecd\u0300 \u00e8s\u00ec \u00ecd\u00e1nw\u00f2 ak\u1eb9\u0301k\u1ecd\u0300\u1ecd\u0301",
     "Additional profile fields": "\u00c0w\u1ecdn p\u00e1p\u00e1 \u00ecw\u00e9-\u00ecd\u00e1nim\u1ecd\u0300 \u00e0fik\u00fan",
+    "Remind learners inactive since": "F\u00ecl\u00f2 \u00e0w\u00f9j\u1ecd \u00e0w\u00f9j\u1ecd t\u00ed k\u00f2 \u1e63i\u1e63\u1eb9\u0301 l\u00e1ti \u00ecgb\u00e0",
+    "%s days": "{0} \u1ecdj\u1ecd\u0301",
     "Visible columns": "\u00c0w\u1ecdn \u00f2p\u00f3 t\u00f3 \u0144 h\u00e0n",
     "Learning path completion": "\u00ccpar\u00ed \u1ecd\u0300n\u00e0 \u1eb9\u0300k\u1ecd\u0301",
     "Number of certificates": "Iye \u00e0w\u1ecdn \u00ecw\u00e9-\u1eb9\u0300r\u00ed",
@@ -6452,5 +6454,12 @@
     "Restore default prompt": "M\u00fa \u00ect\u1ecd\u0301nis\u1ecd\u0301n\u00e0 \u00e0\u00eck\u1ecd\u0301k\u1ecd\u0301 pad\u00e0",
     "Errors": "\u00c0w\u1ecdn \u00e0\u1e63\u00ec\u1e63e",
     "Terms": "\u00c0w\u1ecdn \u1ecd\u0300r\u1ecd\u0300",
-    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "\u1e62\u1eb9\u0300d\u00e1 \u00e0w\u1ecdn \u00e0b\u00e1 \u00e0k\u00f3j\u1ecd \u1ecd\u0300r\u1ecd\u0300 p\u1eb9\u0300l\u00fa AI, \u1e63\u00e0y\u1eb9\u0300w\u00f2/\u1e63\u00e0t\u00fan\u1e63e \u00e8s\u00ec, l\u1eb9\u0301y\u00ecn n\u00e1\u00e0 gb\u00e9 e w\u1ecdl\u00e9 s\u00edn\u00fa \u00e0k\u00f3j\u1ecd \u1ecd\u0300r\u1ecd\u0300 k\u1ecd\u0301\u1ecd\u0300s\u00ec."
+    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "\u1e62\u1eb9\u0300d\u00e1 \u00e0w\u1ecdn \u00e0b\u00e1 \u00e0k\u00f3j\u1ecd \u1ecd\u0300r\u1ecd\u0300 p\u1eb9\u0300l\u00fa AI, \u1e63\u00e0y\u1eb9\u0300w\u00f2/\u1e63\u00e0t\u00fan\u1e63e \u00e8s\u00ec, l\u1eb9\u0301y\u00ecn n\u00e1\u00e0 gb\u00e9 e w\u1ecdl\u00e9 s\u00edn\u00fa \u00e0k\u00f3j\u1ecd \u1ecd\u0300r\u1ecd\u0300 k\u1ecd\u0301\u1ecd\u0300s\u00ec.",
+    "Add as simple user": "Fi kun bi olòpàlò pàápàá",
+    "Add as moderator": "Fi ṣe olùdíwò",
+    "Deny access": "Kọ ìwọlé",
+    "There are no users in the waiting list": "Kò sí olùpẹ̀yìndà lórí àkòkò ìdúró",
+    "The user has been deleted": "Olùpẹ̀yìn ti parẹ́",
+    "User updated to moderator": "Olùpẹ̀yìndà ti di olùdíwò",
+    "You already sent an invitation": "O ti fi ìpè ránṣẹ́ tẹ́lẹ̀"
 }

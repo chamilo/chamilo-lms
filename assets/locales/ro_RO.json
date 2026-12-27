@@ -3820,6 +3820,8 @@
     "Top learners": "Cei mai buni cursan\u021bi",
     "This progress combines learning path progress and the learner's average exercise result": "Acest progres combin\u0103 progresul traseului de \u00eenv\u0103\u021bare \u0219i media rezultatelor la exerci\u021bii ale cursantului",
     "Additional profile fields": "C\u00e2mpuri suplimentare de profil",
+    "Remind learners inactive since": "Atentioneaza utilizatorii care nu sunt activi de 7 zile",
+    "%s days": "{0} zile",
     "Visible columns": "Coloane vizibile",
     "Learning path completion": "Finalizarea traseului de \u00eenv\u0103\u021bare",
     "Number of certificates": "Num\u0103r de certificate",
@@ -6452,5 +6454,12 @@
     "Restore default prompt": "Restaurare prompt implicit",
     "Errors": "Erori",
     "Terms": "Termeni",
-    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Genera\u021bi sugestii de glosar cu IA, revizui\u021bi/edita\u021bi rezultatul, apoi importa\u021bi-l \u00een glosarul cursului."
+    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Genera\u021bi sugestii de glosar cu IA, revizui\u021bi/edita\u021bi rezultatul, apoi importa\u021bi-l \u00een glosarul cursului.",
+    "Add as simple user": "Adaugati ca uzuar basic",
+    "Add as moderator": "Adaugati ca moderator",
+    "Deny access": "Respinsa intrarea",
+    "There are no users in the waiting list": "Nu sunt uzuari in lista de asteptare",
+    "The user has been deleted": "Uzuarii selecctionati au fost eliminati din grup",
+    "User updated to moderator": "Uzuar modificat in moderator",
+    "You already sent an invitation": "Am trimis deja o invitatie"
 }

@@ -3820,6 +3820,8 @@
     "Top learners": "Pelajar terbaik",
     "This progress combines learning path progress and the learner's average exercise result": "Kemajuan ini menggabungkan kemajuan laluan pembelajaran dan purata keputusan latihan pelajar",
     "Additional profile fields": "Medan profil tambahan",
+    "Remind learners inactive since": "Ingatkan pelajar tidak aktif sejak",
+    "%s days": "{0} hari",
     "Visible columns": "Lajur yang kelihatan",
     "Learning path completion": "Penyelesaian laluan pembelajaran",
     "Number of certificates": "Bilangan sijil",
@@ -6452,5 +6454,12 @@
     "Restore default prompt": "Pulihkan prompt lalai",
     "Errors": "Ralat",
     "Terms": "Istilah",
-    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Jana cadangan glosari dengan AI, semak/edit hasilnya, kemudian import ke glosari kursus."
+    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Jana cadangan glosari dengan AI, semak/edit hasilnya, kemudian import ke glosari kursus.",
+    "Add as simple user": "Tambah sebagai pengguna biasa",
+    "Add as moderator": "Tambah sebagai pentadbir",
+    "Deny access": "Tolak akses",
+    "There are no users in the waiting list": "Tiada pengguna dalam senarai menunggu",
+    "The user has been deleted": "Pengguna telah dipadam",
+    "User updated to moderator": "Pengguna dikemas kini kepada pentadbir",
+    "You already sent an invitation": "Anda sudah hantar jemputan"
 }

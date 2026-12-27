@@ -3820,6 +3820,8 @@
     "Top learners": "Aswan yachaqkuna",
     "This progress combines learning path progress and the learner's average exercise result": "Kay \u00f1awpaq yachay \u00f1an \u00f1awpaqwan yachaqpa promedio ruwayninwan tinkun",
     "Additional profile fields": "Yapay perfil kamachiykuna",
+    "Remind learners inactive since": "Recordatorio para los usuarios que han permanecido inactivos durante m\u00e1s de",
+    "%s days": "{0} p'unchaykuna",
     "Visible columns": "Rikuna qallariykuna",
     "Learning path completion": "Yachay \u00f1an tukuy",
     "Number of certificates": "Certificado yupay",
@@ -6452,5 +6454,12 @@
     "Restore default prompt": "\u00d1awpaq promptta kutichiy",
     "Errors": "Pantasqakuna",
     "Terms": "Simikuna",
-    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "AIwan glosario yuyaychasqakunata ruway, resultadota qhaway/allichay, chaymantataq kursu glosarioman importay."
+    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "AIwan glosario yuyaychasqakunata ruway, resultadota qhaway/allichay, chaymantataq kursu glosarioman importay.",
+    "Add as simple user": "Ruraq sarta qillqay",
+    "Add as moderator": "Kamachirqan kaspaq kuska",
+    "Deny access": "Mana ruraq sarta",
+    "There are no users in the waiting list": "Manam kaypi suyakuna kanchu",
+    "The user has been deleted": "Haykuqmasi ajllasqaqa pichasqañan",
+    "User updated to moderator": "Kamachiqman puñurisqa",
+    "You already sent an invitation": "Kallpachasqaku imayna invitación"
 }

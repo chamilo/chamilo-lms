@@ -3820,6 +3820,8 @@
     "Top learners": "Legjobb tanul\u00f3k",
     "This progress combines learning path progress and the learner's average exercise result": "Ez a halad\u00e1s a tanul\u00e1si \u00fatvonal el\u0151rehalad\u00e1s\u00e1t \u00e9s a tanul\u00f3 \u00e1tlagos gyakorlati eredm\u00e9ny\u00e9t kombin\u00e1lja",
     "Additional profile fields": "Tov\u00e1bbi profilmez\u0151k",
+    "Remind learners inactive since": "Eml\u00e9kzetesse azokat a felhaszn\u00e1l\u00f3kat, akik nem l\u00e9ptek be ennyi ideje",
+    "%s days": "{0} nap",
     "Visible columns": "L\u00e1that\u00f3 oszlopok",
     "Learning path completion": "Tanul\u00e1si \u00fatvonal teljes\u00edt\u00e9se",
     "Number of certificates": "Tan\u00fas\u00edtv\u00e1nyok sz\u00e1ma",
@@ -6452,5 +6454,12 @@
     "Restore default prompt": "Alap\u00e9rtelmezett prompt vissza\u00e1ll\u00edt\u00e1sa",
     "Errors": "Hib\u00e1k",
     "Terms": "Fogalmak",
-    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Sz\u00f3szedet-javaslatok gener\u00e1l\u00e1sa MI-vel, az eredm\u00e9ny \u00e1ttekint\u00e9se/szerkeszt\u00e9se, majd import\u00e1l\u00e1sa a kurzus sz\u00f3szedet\u00e9be."
+    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Sz\u00f3szedet-javaslatok gener\u00e1l\u00e1sa MI-vel, az eredm\u00e9ny \u00e1ttekint\u00e9se/szerkeszt\u00e9se, majd import\u00e1l\u00e1sa a kurzus sz\u00f3szedet\u00e9be.",
+    "Add as simple user": "Hozzáadás egyszerű felhasználóként",
+    "Add as moderator": "Hozzáadás moderátorként",
+    "Deny access": "Hozzáférés megtagadása",
+    "There are no users in the waiting list": "Nincsenek felhasználók a várólistán",
+    "The user has been deleted": "A felhasználó törölve lett",
+    "User updated to moderator": "Felhasználó frissítve moderátorrá",
+    "You already sent an invitation": "Már elküldtél egy meghívást"
 }

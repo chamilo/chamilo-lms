@@ -3820,6 +3820,8 @@
     "Top learners": "\uc0c1\uc704 \ud559\uc2b5\uc790",
     "This progress combines learning path progress and the learner's average exercise result": "\uc774 \uc9c4\ud589\ub960\uc740 \ud559\uc2b5 \uacbd\ub85c \uc9c4\ud589\ub960\uacfc \ud559\uc2b5\uc790\uc758 \ud3c9\uade0 \uc2dc\ud5d8 \uacb0\uacfc\ub97c \uacb0\ud569\ud55c \uac83\uc785\ub2c8\ub2e4",
     "Additional profile fields": "\ucd94\uac00 \ud504\ub85c\ud544 \ud544\ub4dc",
+    "Remind learners inactive since": "{0} \uc774\ud6c4 \ube44\ud65c\uc131 \ud559\uc2b5\uc790\uc5d0\uac8c \uc54c\ub9bc",
+    "%s days": "{0}\uc77c",
     "Visible columns": "\ud45c\uc2dc\ud560 \uc5f4",
     "Learning path completion": "\ud559\uc2b5 \uacbd\ub85c \uc644\ub8cc",
     "Number of certificates": "\uc778\uc99d\uc11c \uc218",
@@ -6452,5 +6454,12 @@
     "Restore default prompt": "\uae30\ubcf8 \ud504\ub86c\ud504\ud2b8 \ubcf5\uc6d0",
     "Errors": "\uc624\ub958",
     "Terms": "\uc6a9\uc5b4",
-    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "AI\ub85c \uc6a9\uc5b4\uc9d1 \uc81c\uc548\uc744 \uc0dd\uc131\ud558\uace0, \uacb0\uacfc\ub97c \uac80\ud1a0/\ud3b8\uc9d1\ud55c \ub4a4 \uacfc\uc815 \uc6a9\uc5b4\uc9d1\uc73c\ub85c \uac00\uc838\uc635\ub2c8\ub2e4."
+    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "AI\ub85c \uc6a9\uc5b4\uc9d1 \uc81c\uc548\uc744 \uc0dd\uc131\ud558\uace0, \uacb0\uacfc\ub97c \uac80\ud1a0/\ud3b8\uc9d1\ud55c \ub4a4 \uacfc\uc815 \uc6a9\uc5b4\uc9d1\uc73c\ub85c \uac00\uc838\uc635\ub2c8\ub2e4.",
+    "Add as simple user": "일반 사용자로 추가",
+    "Add as moderator": "관리자로 추가",
+    "Deny access": "접근 거부",
+    "There are no users in the waiting list": "대기 목록에 사용자가 없습니다",
+    "The user has been deleted": "사용자가 삭제되었습니다",
+    "User updated to moderator": "사용자가 관리자로 업데이트됨",
+    "You already sent an invitation": "이미 초대를 보냈습니다"
 }

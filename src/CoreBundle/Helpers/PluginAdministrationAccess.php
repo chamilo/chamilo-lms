@@ -17,7 +17,7 @@ final class PluginAdministrationAccess
 {
     public static function requireCurrentPortal(Request $request): AccessUrl
     {
-        $actor = api_get_current_user();
+        $actor = Container::$container->get(UserHelper::class)->getCurrent();
         $urls = Container::getAccessUrlRepository();
         $accessUrls = Container::getAccessUrlUtil();
         $url = $accessUrls->getCurrent();
@@ -25,9 +25,9 @@ final class PluginAdministrationAccess
         if (!$actor instanceof User || !$actor->isActive() || !$url instanceof AccessUrl || null === $url->getId()
             || !$urls->isUrlActiveForUser($url, $actor)
             || ($accessUrls->isMultiple() && $url->getUrl() !== $request->getSchemeAndHttpHost().'/')
-            || api_get_user_id() !== $actor->getId() || api_get_current_access_url_id() !== $url->getId()
-            || !api_is_platform_admin() || api_is_student_view_active()
-            || api_get_course_int_id() > 0 || api_get_session_id() > 0 || api_get_group_id() > 0
+            || !$accessUrls->isLegacyContextOf($actor, $url)
+            || !Container::$container->get(UserHelper::class)->isPlatformAdmin() || Container::$container->get(StudentViewHelper::class)->isActive()
+            || Container::$container->get(CidReqHelper::class)->hasContext()
         ) {
             throw new AccessDeniedHttpException();
         }
@@ -37,9 +37,9 @@ final class PluginAdministrationAccess
 
     public static function canManageLifecycle(): bool
     {
-        $actor = api_get_current_user();
+        $actor = Container::$container->get(UserHelper::class)->getCurrent();
 
-        return $actor instanceof User && api_is_platform_admin()
+        return $actor instanceof User && Container::$container->get(UserHelper::class)->isPlatformAdmin()
             && (!Container::getAccessUrlUtil()->isMultiple()
                 || ($actor->isSuperAdmin() && Container::getAccessUrlScopeHelper()->isUnrestricted($actor)));
     }

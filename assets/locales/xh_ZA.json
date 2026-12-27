@@ -3820,6 +3820,8 @@
     "Top learners": "Abafundi abaphambili",
     "This progress combines learning path progress and the learner's average exercise result": "Le nkqubela idibanisa inkqubela yendlela yokufunda kunye nesiphumo esiphakathi somthambo womfundi",
     "Additional profile fields": "Imimandla eyongezelelweyo yeprofayili",
+    "Remind learners inactive since": "Khumbuza abafundi abangasebenziyo ukusukela",
+    "%s days": "{0} iintsuku",
     "Visible columns": "Iikholam ezibonakalayo",
     "Learning path completion": "Ukugqitywa kwendlela yokufunda",
     "Number of certificates": "Inani lezatifiketi",
@@ -6452,5 +6454,12 @@
     "Restore default prompt": "Buyisela i-prompt yendalo",
     "Errors": "Iimpazamo",
     "Terms": "Amagama",
-    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Yenza iingcebiso zeglosari nge-AI, phonononga/hlela isiphumo, emva koko uyingenise kwiglosari yekhosi."
+    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Yenza iingcebiso zeglosari nge-AI, phonononga/hlela isiphumo, emva koko uyingenise kwiglosari yekhosi.",
+    "Add as simple user": "Yongeza njengomsebenzisi olula",
+    "Add as moderator": "Faka njengomlawuli",
+    "Deny access": "Gweba ukufikelela",
+    "There are no users in the waiting list": "Akukho basebenzisi kuluhlu lokulinda",
+    "The user has been deleted": "Umsebenzisi ususiwe",
+    "User updated to moderator": "Umsebenzisi uphuculwe waba ngumlawuli",
+    "You already sent an invitation": "Usele uyithumele isimenya"
 }

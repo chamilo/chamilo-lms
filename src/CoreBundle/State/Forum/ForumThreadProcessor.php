@@ -460,6 +460,8 @@ final class ForumThreadProcessor implements ProcessorInterface
         $data->setParent($targetForum);
         $this->moveThreadResourceNode($data, $targetForum);
         $this->updateForumCounters($sourceForum, $targetForum, $postCount);
+        // The last post of each forum is read from the database, so the move has to be stored first.
+        $this->entityManager->flush();
         $this->refreshForumLastPost($sourceForum);
         $this->refreshForumLastPost($targetForum);
 

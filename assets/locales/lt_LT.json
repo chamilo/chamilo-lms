@@ -3820,6 +3820,8 @@
     "Top learners": "Geriausi besimokantieji",
     "This progress combines learning path progress and the learner's average exercise result": "\u0160i pa\u017eanga apjungia mokymosi kelio pa\u017eang\u0105 ir besimokan\u010diojo vidutin\u012f pratim\u0173 rezultat\u0105",
     "Additional profile fields": "Papildomi profilio laukai",
+    "Remind learners inactive since": "Priminti besimokantiesiems neaktyviems nuo",
+    "%s days": "{0} dienos",
     "Visible columns": "Matomi stulpeliai",
     "Learning path completion": "Mokymosi kelio u\u017ebaigimas",
     "Number of certificates": "Sertifikat\u0173 skai\u010dius",
@@ -6452,5 +6454,12 @@
     "Restore default prompt": "Atkurti numatyt\u0105j\u012f raginim\u0105",
     "Errors": "Klaidos",
     "Terms": "Terminai",
-    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Generuokite \u017eodyno pasi\u016blymus su DI, per\u017ei\u016br\u0117kite/redaguokite rezultat\u0105, tada importuokite j\u012f \u012f kurso \u017eodyn\u0105."
+    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Generuokite \u017eodyno pasi\u016blymus su DI, per\u017ei\u016br\u0117kite/redaguokite rezultat\u0105, tada importuokite j\u012f \u012f kurso \u017eodyn\u0105.",
+    "Add as simple user": "Pridėti kaip paprastą vartotoją",
+    "Add as moderator": "Pridėti kaip moderatorių",
+    "Deny access": "Uždrausti prieigą",
+    "There are no users in the waiting list": "Laukiančiųjų sąraše nėra vartotojų",
+    "The user has been deleted": "Vartotojas ištrintas",
+    "User updated to moderator": "Vartotojas atnaujintas į moderatorių",
+    "You already sent an invitation": "Jūs jau išsiuntėte kvietimą"
 }

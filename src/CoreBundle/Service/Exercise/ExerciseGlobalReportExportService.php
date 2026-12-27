@@ -17,6 +17,7 @@ use Doctrine\DBAL\ParameterType;
 use Exercise;
 use ExerciseLib;
 use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -42,6 +43,8 @@ final readonly class ExerciseGlobalReportExportService
         private UserHelper $userHelper,
         private CourseRepository $courseRepository,
         private CourseUserListHelper $courseUserList,
+        #[Autowire('%kernel.project_dir%')]
+        private string $projectDir,
     ) {}
 
     public function exportCsv(Request $request): StreamedResponse
@@ -354,9 +357,7 @@ SQL;
 
     private function requireLegacyExerciseClasses(): void
     {
-        $legacyBase = \function_exists('api_get_path') && \defined('SYS_CODE_PATH')
-            ? rtrim((string) api_get_path(SYS_CODE_PATH), '/').'/'
-            : \dirname(__DIR__, 4).'/public/main/';
+        $legacyBase = $this->projectDir.'/public/main/';
 
         $files = [
             $legacyBase.'exercise/exercise.class.php',

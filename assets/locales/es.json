@@ -3760,6 +3760,8 @@
     "Top learners": "Mejores estudiantes",
     "This progress combines learning path progress and the learner's average exercise result": "Este progreso combina el avance en la ruta de aprendizaje y el promedio de resultados de ejercicios del estudiante",
     "Additional profile fields": "Campos de perfil adicionales",
+    "Remind learners inactive since": "Recordatorio para los usuarios que han permanecido inactivos durante m\u00e1s de",
+    "%s days": "{0} d\u00edas",
     "Visible columns": "Columnas visibles",
     "Learning path completion": "Finalizaci\u00f3n de la ruta de aprendizaje",
     "Number of certificates": "N\u00famero de certificados",
@@ -6450,5 +6452,12 @@
     "Restore default prompt": "Restaurar la instrucci\u00f3n predeterminada",
     "Errors": "Errores",
     "Terms": "T\u00e9rminos",
-    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Genere sugerencias de glosario con IA, revise/edite el resultado e imp\u00f3rtelo al glosario del curso."
+    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Genere sugerencias de glosario con IA, revise/edite el resultado e imp\u00f3rtelo al glosario del curso.",
+    "Add as simple user": "Agregar como usuario base",
+    "Add as moderator": "Agregar como moderador",
+    "Deny access": "Denegar la entrada",
+    "There are no users in the waiting list": "No hay usuarios en la lista de espera",
+    "The user has been deleted": "Los usuarios seleccionados han sido eliminados",
+    "User updated to moderator": "Usuario convertido en moderador",
+    "You already sent an invitation": "Ya le he enviado una invitación"
 }

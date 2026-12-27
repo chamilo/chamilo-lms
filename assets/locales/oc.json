@@ -3820,6 +3820,8 @@
     "Top learners": "Melhors estudiants",
     "This progress combines learning path progress and the learner's average exercise result": "Aqueste progr\u00e8s combina lo progr\u00e8s dins lo camin d\u2019aprendissatge e la mejana dels resultats dels exercicis de l\u2019estudiant",
     "Additional profile fields": "Camps de perfil suplementaris",
+    "Remind learners inactive since": "Recordar los aprenents inactius dempu\u00e8i",
+    "%s days": "{0} jorns",
     "Visible columns": "Colomnas visiblas",
     "Learning path completion": "Acabament del camin d\u2019aprendissatge",
     "Number of certificates": "Nombre de certificats",
@@ -6452,5 +6454,12 @@
     "Restore default prompt": "Restablir l'incitacion per defaut",
     "Errors": "Errors",
     "Terms": "T\u00e8rmes",
-    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Generar de suggestions de glossari amb l'IA, revisar/editar lo resultat, pu\u00e8i l'importar dins lo glossari del cors."
+    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Generar de suggestions de glossari amb l'IA, revisar/editar lo resultat, pu\u00e8i l'importar dins lo glossari del cors.",
+    "Add as simple user": "Apondre coma utilizaire simple",
+    "Add as moderator": "Apondre coma moderator",
+    "Deny access": "Refusar l'access",
+    "There are no users in the waiting list": "Cap d'utilizaire dins la lista d'atenta",
+    "The user has been deleted": "L'utilizaire es estat suprimit",
+    "User updated to moderator": "Utilizaire mesmatz en moderator",
+    "You already sent an invitation": "Avètz ja enviat una invitacion"
 }

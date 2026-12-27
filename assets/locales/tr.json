@@ -3820,6 +3820,8 @@
     "Top learners": "En iyi \u00f6\u011frenciler",
     "This progress combines learning path progress and the learner's average exercise result": "Bu ilerleme, \u00f6\u011frenme yolu ilerlemesi ile \u00f6\u011frencinin ortalama al\u0131\u015ft\u0131rma sonucunu birle\u015ftirir",
     "Additional profile fields": "Ek profil alanlar\u0131",
+    "Remind learners inactive since": "\u015eu zamandan beri inaktif \u00f6\u011frencileri hat\u0131rlat",
+    "%s days": "{0} g\u00fcn",
     "Visible columns": "G\u00f6r\u00fcn\u00fcr s\u00fctunlar",
     "Learning path completion": "\u00d6\u011frenme yolu tamamlama",
     "Number of certificates": "Sertifika say\u0131s\u0131",
@@ -6452,5 +6454,12 @@
     "Restore default prompt": "Varsay\u0131lan istemi geri y\u00fckle",
     "Errors": "Hatalar",
     "Terms": "Terimler",
-    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Yapay zek\u00e2 ile s\u00f6zl\u00fck \u00f6nerileri olu\u015fturun, sonucu g\u00f6zden ge\u00e7irip/d\u00fczenleyin, ard\u0131ndan ders s\u00f6zl\u00fc\u011f\u00fcne aktar\u0131n."
+    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Yapay zek\u00e2 ile s\u00f6zl\u00fck \u00f6nerileri olu\u015fturun, sonucu g\u00f6zden ge\u00e7irip/d\u00fczenleyin, ard\u0131ndan ders s\u00f6zl\u00fc\u011f\u00fcne aktar\u0131n.",
+    "Add as simple user": "Basit kullanıcı olarak ekle",
+    "Add as moderator": "Moderatör olarak ekle",
+    "Deny access": "Erişimi reddet",
+    "There are no users in the waiting list": "Bekleme listesinde kullanıcı yok",
+    "The user has been deleted": "Kullanıcı silindi",
+    "User updated to moderator": "Kullanıcı moderatör olarak güncellendi",
+    "You already sent an invitation": "Zaten bir davet gönderdiniz"
 }

@@ -316,7 +316,7 @@
               <tr class="h-28 border-b border-gray-25 bg-gray-15">
                 <template v-if="filteredDates.length === 0 && selectedFilter === 'today'">
                   <th
-                    class="bg-warning-light py-6 text-center font-normal"
+                    class="py-6 text-center font-normal"
                     colspan="100"
                   >
                     <div class="flex items-center justify-center gap-4">

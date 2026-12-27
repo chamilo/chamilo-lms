@@ -16,7 +16,9 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
 use Chamilo\CoreBundle\Entity\SystemTemplate;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\CreateUploadedFileHelper;
+use Chamilo\CoreBundle\Helpers\DateTimeHelper;
 use Chamilo\CoreBundle\Helpers\PluginHelper;
 use Chamilo\CoreBundle\Repository\GradebookCertificateRepository;
 use Chamilo\CoreBundle\Repository\SystemTemplateRepository;
@@ -63,6 +65,7 @@ final readonly class GradebookCertificateGenerator
         private LoggerInterface $logger,
         #[Autowire('%kernel.project_dir%')]
         private string $projectDir,
+        private AccessUrlHelper $accessUrlHelper,
     ) {}
 
     public function usesCustomCertificate(Course $course): bool
@@ -594,7 +597,7 @@ final readonly class GradebookCertificateGenerator
         $teacher = $this->resolveTeacher($category, $course, $session);
         $scoreText = rtrim(rtrim(number_format($score, 2, '.', ''), '0'), '.');
         $escapedViewUrl = htmlspecialchars($viewUrl, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-        $absoluteViewUrl = '' !== $viewUrl ? rtrim((string) api_get_path(WEB_PATH), '/').$viewUrl : '';
+        $absoluteViewUrl = '' !== $viewUrl ? rtrim($this->accessUrlHelper->getRequestBaseUrl(), '/').$viewUrl : '';
 
         $replacements = [
             '((user_firstname))' => $this->escape((string) $user->getFirstname()),
@@ -608,7 +611,7 @@ final readonly class GradebookCertificateGenerator
             '((date_certificate))' => $this->escape(self::formatIssueDate($issuedAt, $course->getCourseLanguage(), true)),
             '((date_certificate_no_time))' => $this->escape(self::formatIssueDate($issuedAt, $course->getCourseLanguage(), false)),
             '((expiry_date))' => null !== $expiryDate
-                ? $this->escape(api_format_date($expiryDate->format('Y-m-d'), DATE_FORMAT_LONG, $course->getCourseLanguage()))
+                ? $this->escape(DateTimeHelper::format($expiryDate->format('Y-m-d'), IntlDateFormatter::FULL, IntlDateFormatter::NONE, $course->getCourseLanguage()))
                 : $this->escape($this->translator->trans('Never expires')),
             '((course_code))' => $this->escape((string) $course->getCode()),
             '((course_title))' => $this->escape((string) $course->getTitle()),

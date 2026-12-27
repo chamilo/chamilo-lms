@@ -3820,6 +3820,8 @@
     "Top learners": "Nx\u00ebn\u00ebsit m\u00eb t\u00eb mir\u00eb",
     "This progress combines learning path progress and the learner's average exercise result": "Ky progres kombinon progresin e rrug\u00ebs s\u00eb t\u00eb m\u00ebsuarit dhe rezultatin mesatar t\u00eb ushtrimeve t\u00eb nx\u00ebn\u00ebsit",
     "Additional profile fields": "Fusha shtes\u00eb t\u00eb profilit",
+    "Remind learners inactive since": "Kujto nx\u00ebn\u00ebsit joaktiv\u00eb q\u00eb nga",
+    "%s days": "{0} dit\u00eb",
     "Visible columns": "Kolonat e dukshme",
     "Learning path completion": "P\u00ebrfundimi i rrug\u00ebs s\u00eb t\u00eb m\u00ebsuarit",
     "Number of certificates": "Numri i certifikatave",
@@ -6452,5 +6454,12 @@
     "Restore default prompt": "Rivendos k\u00ebrkes\u00ebn e paracaktuar",
     "Errors": "Gabime",
     "Terms": "Terma",
-    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Gjeneroni sugjerime fjalori me AI, rishikoni/redaktoni rezultatin, pastaj importojeni n\u00eb fjalorin e kursit."
+    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Gjeneroni sugjerime fjalori me AI, rishikoni/redaktoni rezultatin, pastaj importojeni n\u00eb fjalorin e kursit.",
+    "Add as simple user": "Shto si përdorues të thjeshtë",
+    "Add as moderator": "Shto si moderator",
+    "Deny access": "Moho aksesin",
+    "There are no users in the waiting list": "Nuk ka përdorues në listën e pritjes",
+    "The user has been deleted": "Përdoruesi është fshirë",
+    "User updated to moderator": "Përdoruesi u përditësua në moderator",
+    "You already sent an invitation": "Ju keni dërguar tashmë një ftesë"
 }

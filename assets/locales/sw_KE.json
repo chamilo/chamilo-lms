@@ -3820,6 +3820,8 @@
     "Top learners": "Wanafunzi bora",
     "This progress combines learning path progress and the learner's average exercise result": "Maendeleo haya yanachanganya maendeleo ya njia ya kujifunza na wastani wa matokeo ya mazoezi ya mwanafunzi",
     "Additional profile fields": "Viwanja vya wasifu vya ziada",
+    "Remind learners inactive since": "Kumbusha wanafunzi wasio na shughuli tangu",
+    "%s days": "{0} siku",
     "Visible columns": "Safu zinazoonekana",
     "Learning path completion": "Kukamilisha njia ya kujifunza",
     "Number of certificates": "Idadi ya vyeti",
@@ -6452,5 +6454,12 @@
     "Restore default prompt": "Rejesha kidokezo cha chaguo-msingi",
     "Errors": "Makosa",
     "Terms": "Maneno",
-    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Tengeneza mapendekezo ya glossari kwa AI, kagua/hariri matokeo, kisha uyaingize kwenye glossari ya kozi."
+    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Tengeneza mapendekezo ya glossari kwa AI, kagua/hariri matokeo, kisha uyaingize kwenye glossari ya kozi.",
+    "Add as simple user": "Ongeza kama mtumiaji rahisi",
+    "Add as moderator": "Ongeza kama msimamizi",
+    "Deny access": "Kataa ufikiaji",
+    "There are no users in the waiting list": "Hakuna watumiaji katika orodha ya kusubiri",
+    "The user has been deleted": "Mtumiaji amefutwa",
+    "User updated to moderator": "Mtumiaji amebadilishwa kuwa msimamizi",
+    "You already sent an invitation": "Umetuma mwaliko tayari"
 }

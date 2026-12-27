@@ -965,7 +965,7 @@ function isQuestionTypeDisabled(questionType) {
 
 function questionTypeCardClass(questionType) {
   return [
-    "group inline-flex h-20 w-20 items-center justify-center rounded-md border-2 border-transparent text-center transition hover:bg-primary-light focus:outline-none focus:ring-2 focus:ring-primary-border",
+    "group inline-flex h-20 w-20 items-center justify-center rounded-md border-2 border-transparent text-center transition hover:bg-support-1 focus:outline-none focus:ring-2 focus:ring-primary-border",
     isQuestionTypeDisabled(questionType) ? "pointer-events-none opacity-50" : "",
   ]
 }

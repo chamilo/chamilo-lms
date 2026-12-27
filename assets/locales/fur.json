@@ -3820,6 +3820,8 @@
     "Top learners": "Migl\u00f4rs students",
     "This progress combines learning path progress and the learner's average exercise result": "Chest avanzament al cumbine l'avanzament dal percors di aprendiment e la medie dai risult\u00e2ts dal student tai esercizis",
     "Additional profile fields": "Camps adizion\u00e2ls dal prof\u00eel",
+    "Remind learners inactive since": "Ricorde ai aprandants inacj\u00e2ts de",
+    "%s days": "{0} d\u00ees",
     "Visible columns": "Colonis visibilis",
     "Learning path completion": "Completament dal percors di aprendiment",
     "Number of certificates": "Numar di certific\u00e2ts",
@@ -6452,5 +6454,12 @@
     "Restore default prompt": "Ripristine il prompt predefin\u00eet",
     "Errors": "Er\u00f4rs",
     "Terms": "Tiermins",
-    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Gjenere sugjeriments di glossari cun AI, revise/modifiche il risult\u00e2t, po importe lu tal glossari dal cors."
+    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Gjenere sugjeriments di glossari cun AI, revise/modifiche il risult\u00e2t, po importe lu tal glossari dal cors.",
+    "Add as simple user": "Zont come utent simpi",
+    "Add as moderator": "Zovâ come moderadôr",
+    "Deny access": "Nieghe acess",
+    "There are no users in the waiting list": "Nò i è nissun utent te liste di atese",
+    "The user has been deleted": "L'utent al è stât eliminât",
+    "User updated to moderator": "Utent agiornant a moderadôr",
+    "You already sent an invitation": "Ti â invià già un invit"
 }

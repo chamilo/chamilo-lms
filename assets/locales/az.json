@@ -3820,6 +3820,8 @@
     "Top learners": "\u018fn yax\u015f\u0131 \u00f6yr\u0259n\u0259nl\u0259r",
     "This progress combines learning path progress and the learner's average exercise result": "Bu ir\u0259lil\u0259yi\u015f t\u0259lim yolu \u00fczr\u0259 ir\u0259lil\u0259yi\u015fi v\u0259 \u00f6yr\u0259n\u0259nin orta test n\u0259tic\u0259sini birl\u0259\u015fdirir",
     "Additional profile fields": "\u018flav\u0259 profil sah\u0259l\u0259ri",
+    "Remind learners inactive since": "Bu tarixd\u0259n qeyri-aktiv olan t\u0259hsilalanlara xat\u0131rlat",
+    "%s days": "{0} g\u00fcn",
     "Visible columns": "G\u00f6r\u00fcn\u0259n s\u00fctunlar",
     "Learning path completion": "T\u0259lim yolunun tamamlanmas\u0131",
     "Number of certificates": "Sertifikatlar\u0131n say\u0131",
@@ -6452,5 +6454,12 @@
     "Restore default prompt": "Defolt sor\u011funu b\u0259rpa et",
     "Errors": "X\u0259talar",
     "Terms": "Terminl\u0259r",
-    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "AI il\u0259 l\u00fc\u011f\u0259t t\u0259klifl\u0259ri yarad\u0131n, n\u0259tic\u0259ni yoxlay\u0131n/redakt\u0259 edin, sonra kurs l\u00fc\u011f\u0259tin\u0259 idxal edin."
+    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "AI il\u0259 l\u00fc\u011f\u0259t t\u0259klifl\u0259ri yarad\u0131n, n\u0259tic\u0259ni yoxlay\u0131n/redakt\u0259 edin, sonra kurs l\u00fc\u011f\u0259tin\u0259 idxal edin.",
+    "Add as simple user": "Adi istifadəçi kimi əlavə et",
+    "Add as moderator": "Moderator kimi əlavə et",
+    "Deny access": "Girişi rədd et",
+    "There are no users in the waiting list": "Gözləmə siyahısında istifadəçi yoxdur",
+    "The user has been deleted": "İstifadəçi silindi",
+    "User updated to moderator": "İstifadəçinin rolu moderatora dəyişdirildi",
+    "You already sent an invitation": "Artıq dəvət göndərmisiniz"
 }

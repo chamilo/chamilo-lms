@@ -3820,6 +3820,8 @@
     "Top learners": "\u5b66\u4e60\u8005\u6392\u540d",
     "This progress combines learning path progress and the learner's average exercise result": "\u6b64\u8fdb\u5ea6\u7ed3\u5408\u5b66\u4e60\u8def\u5f84\u8fdb\u5ea6\u548c\u5b66\u4e60\u8005\u7684\u5e73\u5747\u7ec3\u4e60\u6210\u7ee9",
     "Additional profile fields": "\u9644\u52a0\u4e2a\u4eba\u8d44\u6599\u5b57\u6bb5",
+    "Remind learners inactive since": "\u63d0\u9192\u5b66\u5458\u4e0d\u6d3b\u8dc3\u72b6\u6001\u8d85\u8fc7",
+    "%s days": "{0} \u5929",
     "Visible columns": "\u53ef\u89c1\u5217",
     "Learning path completion": "\u5b66\u4e60\u8def\u5f84\u5b8c\u6210\u60c5\u51b5",
     "Number of certificates": "\u8bc1\u4e66\u6570\u91cf",
@@ -6452,5 +6454,12 @@
     "Restore default prompt": "\u6062\u590d\u9ed8\u8ba4\u63d0\u793a\u8bcd",
     "Errors": "\u9519\u8bef",
     "Terms": "\u672f\u8bed",
-    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "\u4f7f\u7528 AI \u751f\u6210\u672f\u8bed\u8868\u5efa\u8bae\uff0c\u5ba1\u6838/\u7f16\u8f91\u7ed3\u679c\uff0c\u7136\u540e\u5bfc\u5165\u5230\u8bfe\u7a0b\u672f\u8bed\u8868\u3002"
+    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "\u4f7f\u7528 AI \u751f\u6210\u672f\u8bed\u8868\u5efa\u8bae\uff0c\u5ba1\u6838/\u7f16\u8f91\u7ed3\u679c\uff0c\u7136\u540e\u5bfc\u5165\u5230\u8bfe\u7a0b\u672f\u8bed\u8868\u3002",
+    "Add as simple user": "添加为普通用户",
+    "Add as moderator": "添加为版主",
+    "Deny access": "拒绝访问",
+    "There are no users in the waiting list": "等待列表中没有用户",
+    "The user has been deleted": "用户已删除",
+    "User updated to moderator": "用户已更新为版主",
+    "You already sent an invitation": "您已经发送过邀请"
 }

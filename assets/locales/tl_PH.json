@@ -3820,6 +3820,8 @@
     "Top learners": "Nangungunang mga mag-aaral",
     "This progress combines learning path progress and the learner's average exercise result": "Pinagsasama ng pag-unlad na ito ang pag-unlad sa learning path at ang average na resulta ng ehersisyo ng mag-aaral",
     "Additional profile fields": "Karagdagang mga field ng profile",
+    "Remind learners inactive since": "Paalalahanan ang mga mag-aaral na di-aktibo mula",
+    "%s days": "{0} araw",
     "Visible columns": "Mga nakikitang column",
     "Learning path completion": "Pagkumpleto ng learning path",
     "Number of certificates": "Bilang ng mga sertipiko",
@@ -6452,5 +6454,12 @@
     "Restore default prompt": "Ibalik ang default na prompt",
     "Errors": "Mga error",
     "Terms": "Mga termino",
-    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Bumuo ng mga mungkahi sa glossary gamit ang AI, suriin/i-edit ang resulta, pagkatapos ay i-import ito sa glossary ng kurso."
+    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Bumuo ng mga mungkahi sa glossary gamit ang AI, suriin/i-edit ang resulta, pagkatapos ay i-import ito sa glossary ng kurso.",
+    "Add as simple user": "Idagdag bilang simpleng gumagamit",
+    "Add as moderator": "Idagdag bilang moderator",
+    "Deny access": "Tanggihan ang access",
+    "There are no users in the waiting list": "Walang mga gumagamit sa listahan ng naghihintay",
+    "The user has been deleted": "Natanggal na ang user",
+    "User updated to moderator": "Gumagamit na na-update sa moderator",
+    "You already sent an invitation": "Naipadala mo na ang isang paanyaya"
 }

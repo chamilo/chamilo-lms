@@ -3820,6 +3820,8 @@
     "Top learners": "Najbolji polaznici",
     "This progress combines learning path progress and the learner's average exercise result": "Ovaj napredak kombinuje napredak u putanji u\u010denja i prose\u010dan rezultat ve\u017ebe polaznika",
     "Additional profile fields": "Dodatna polja profila",
+    "Remind learners inactive since": "Podseti studente neaktivne od",
+    "%s days": "{0} dana",
     "Visible columns": "Vidljive kolone",
     "Learning path completion": "Zavr\u0161etak putanje u\u010denja",
     "Number of certificates": "Broj sertifikata",
@@ -6452,5 +6454,12 @@
     "Restore default prompt": "Vrati podrazumevani prompt",
     "Errors": "Gre\u0161ke",
     "Terms": "Termini",
-    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Generi\u0161ite predloge za re\u010dnik pomo\u0107u ve\u0161ta\u010dke inteligencije, pregledajte/uredite rezultat, zatim ga uvezite u re\u010dnik kursa."
+    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Generi\u0161ite predloge za re\u010dnik pomo\u0107u ve\u0161ta\u010dke inteligencije, pregledajte/uredite rezultat, zatim ga uvezite u re\u010dnik kursa.",
+    "Add as simple user": "Dodaj kao običnog korisnika",
+    "Add as moderator": "Dodaj kao moderatora",
+    "Deny access": "Odbij pristup",
+    "There are no users in the waiting list": "Nema korisnika na listi čekanja",
+    "The user has been deleted": "Korisnik je obrisan",
+    "User updated to moderator": "Korisnik je ažuriran na moderatora",
+    "You already sent an invitation": "Već ste poslali pozivnicu"
 }

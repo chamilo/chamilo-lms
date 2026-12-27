@@ -3820,6 +3820,8 @@
     "Top learners": "Najlepsi kursanci",
     "This progress combines learning path progress and the learner's average exercise result": "Ten post\u0119p \u0142\u0105czy post\u0119p \u015bcie\u017cki nauczania i \u015bredni wynik \u0107wicze\u0144 kursanta",
     "Additional profile fields": "Dodatkowe pola profilu",
+    "Remind learners inactive since": "Przypomnij u\u017cytkownikom nieaktywnym od",
+    "%s days": "{0} dni",
     "Visible columns": "Widoczne kolumny",
     "Learning path completion": "Uko\u0144czenie \u015bcie\u017cki nauczania",
     "Number of certificates": "Liczba certyfikat\u00f3w",
@@ -6452,5 +6454,12 @@
     "Restore default prompt": "Przywr\u00f3\u0107 domy\u015blny monity",
     "Errors": "B\u0142\u0119dy",
     "Terms": "Has\u0142a",
-    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Generuj propozycje hase\u0142 do s\u0142ownika za pomoc\u0105 AI, przejrzyj/edytuj wynik, a nast\u0119pnie zaimportuj go do s\u0142ownika kursu."
+    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Generuj propozycje hase\u0142 do s\u0142ownika za pomoc\u0105 AI, przejrzyj/edytuj wynik, a nast\u0119pnie zaimportuj go do s\u0142ownika kursu.",
+    "Add as simple user": "Dodaj jako zwykłego użytkownika",
+    "Add as moderator": "Dodaj jako moderatora",
+    "Deny access": "Odmowa dostępu",
+    "There are no users in the waiting list": "Brak użytkowników na liście oczekujących",
+    "The user has been deleted": "Użytkownik został usunięty",
+    "User updated to moderator": "Użytkownik mianowany moderatorem",
+    "You already sent an invitation": "Już wysłałeś zaproszenie"
 }

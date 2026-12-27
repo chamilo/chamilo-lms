@@ -103,6 +103,12 @@
         @click="joinGroup"
       />
     </div>
+    <p
+      v-else-if="groupInfo.role === 4"
+      class="mt-4"
+    >
+      {{ t("You already sent an invitation") }}
+    </p>
   </div>
 </template>
 

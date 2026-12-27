@@ -278,7 +278,7 @@ function loadGraph() {
 
     if (startDate > endDate) {
         $('#messages').html(
-            '<div class=\"rounded-xl border border-danger-border bg-danger-light px-4 py-3 text-sm text-gray-90\">Start date must be before end date</div>'
+            '<div class=\"alert alert-danger\">Start date must be before end date</div>'
         );
         return false;
     }
@@ -328,7 +328,7 @@ function loadGraph() {
         },
         error: function() {
             $('#messages').html(
-                '<div class=\"rounded-xl border border-danger-border bg-danger-light px-4 py-3 text-sm text-gray-90\">An error occurred</div>'
+                '<div class=\"alert alert-danger\">An error occurred</div>'
             );
             $('#graph').empty();
             $('#export-link-container').empty();
@@ -360,7 +360,7 @@ $(function() {
     });
 
     if (!$('#messages').children().length) {
-        setInfoMessage('#messages', '".$emptyInstruction."', 'border-info-border bg-info-light text-gray-90');
+        setInfoMessage('#messages', '".$emptyInstruction."', 'border-info bg-info text-white');
     }
 
     loadGraph();

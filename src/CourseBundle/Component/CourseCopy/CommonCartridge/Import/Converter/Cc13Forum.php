@@ -81,8 +81,8 @@ class Cc13Forum extends Cc13Entities
         }
 
         $em = Container::getEntityManager();
-        $course = api_get_course_entity(api_get_course_int_id());
-        $session = api_get_session_entity(api_get_session_id());
+        $course = Container::getCidReqHelper()->getDoctrineCourseEntity();
+        $session = Container::getCidReqHelper()->getDoctrineSessionEntity();
         $catRepo = Container::getForumCategoryRepository();
         $forumRepo = Container::getForumRepository();
 
@@ -148,7 +148,7 @@ class Cc13Forum extends Cc13Entities
                 $courseEntity->getResourceNode(),
                 $courseEntity,
                 $sessionEntity,
-                api_get_group_entity(0)
+                Container::getCidReqHelper()->getDoctrineGroupEntity()
             );
         }
 

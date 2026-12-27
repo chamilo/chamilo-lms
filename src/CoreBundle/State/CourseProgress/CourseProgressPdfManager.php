@@ -26,6 +26,7 @@ use Mpdf\MpdfException;
 use Mpdf\Output\Destination;
 use RuntimeException;
 use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
@@ -47,6 +48,8 @@ final readonly class CourseProgressPdfManager
         private SettingsManager $settingsManager,
         private TranslatorInterface $translator,
         private CourseProgressHelper $courseProgressHelper,
+        #[Autowire('%kernel.cache_dir%')]
+        private string $cacheDir,
     ) {}
 
     public function export(Request $request, ?int $thematicId = null): Response
@@ -73,7 +76,7 @@ final readonly class CourseProgressPdfManager
             $mpdf = new SafeMpdf([
                 'format' => 'A4',
                 'orientation' => $orientation,
-                'tempDir' => api_get_path(SYS_ARCHIVE_PATH).'mpdf/',
+                'tempDir' => $this->cacheDir.'/mpdf/',
             ], SafeMpdfHttpClient::container());
             $mpdf->SetTitle($title);
             $mpdf->WriteHTML($html);

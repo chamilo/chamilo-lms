@@ -3820,6 +3820,8 @@
     "Top learners": "Parimad \u00f5ppijad",
     "This progress combines learning path progress and the learner's average exercise result": "See edenemine \u00fchendab \u00f5pitee edenemise ja \u00f5ppija keskmise harjutustulemuse",
     "Additional profile fields": "Lisaprofiiliv\u00e4ljad",
+    "Remind learners inactive since": "Meenuta \u00f5ppijaid, kes on olnud passiivsed alates",
+    "%s days": "{0} p\u00e4eva",
     "Visible columns": "N\u00e4htavad veerud",
     "Learning path completion": "\u00d5pitee l\u00f5petamine",
     "Number of certificates": "Sertifikaatide arv",
@@ -6452,5 +6454,12 @@
     "Restore default prompt": "Taasta vaikimisi prompt",
     "Errors": "Vead",
     "Terms": "Terminid",
-    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Looge tehisintellektiga s\u00f5nastiku soovitusi, vaadake/muutke tulemust ja importige see seej\u00e4rel kursuse s\u00f5nastikku."
+    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Looge tehisintellektiga s\u00f5nastiku soovitusi, vaadake/muutke tulemust ja importige see seej\u00e4rel kursuse s\u00f5nastikku.",
+    "Add as simple user": "Lisa tavakasutajana",
+    "Add as moderator": "Lisa moderaatoriks",
+    "Deny access": "Keela ligipääs",
+    "There are no users in the waiting list": "Ootenimekirjas pole kasutajaid",
+    "The user has been deleted": "Kasutaja on kustutatud",
+    "User updated to moderator": "Kasutaja muudetud moderaatoriks",
+    "You already sent an invitation": "Oled juba kutse saatnud"
 }

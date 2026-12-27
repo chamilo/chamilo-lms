@@ -3820,6 +3820,8 @@
     "Top learners": "Millors estudiants",
     "This progress combines learning path progress and the learner's average exercise result": "Aquest progr\u00e9s combina el progr\u00e9s del cam\u00ed d'aprenentatge i la mitjana de resultats d'exercicis de l'estudiant",
     "Additional profile fields": "Camps de perfil addicionals",
+    "Remind learners inactive since": "Recordatori per als usuaris que han rom\u00e0s inactius durant m\u00e9s de",
+    "%s days": "{0} dies",
     "Visible columns": "Columnes visibles",
     "Learning path completion": "Compleci\u00f3 del cam\u00ed d'aprenentatge",
     "Number of certificates": "Nombre de certificats",
@@ -6452,5 +6454,12 @@
     "Restore default prompt": "Restaurar l'indicaci\u00f3 predeterminada",
     "Errors": "Errors",
     "Terms": "Termes",
-    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Genereu suggeriments de glossari amb IA, reviseu/editeu el resultat i despr\u00e9s importeu-lo al glossari del curs."
+    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Genereu suggeriments de glossari amb IA, reviseu/editeu el resultat i despr\u00e9s importeu-lo al glossari del curs.",
+    "Add as simple user": "Afegeix com a usuari simple",
+    "Add as moderator": "Afegeix com moderador",
+    "Deny access": "Denega l'entrada",
+    "There are no users in the waiting list": "No hi ha usuaris a la llista d'espera",
+    "The user has been deleted": "L'usuari ha estat esborrat",
+    "User updated to moderator": "L'usuari ha estat convertit a moderador",
+    "You already sent an invitation": "Ja li heu enviat una invitació"
 }

@@ -3820,6 +3820,8 @@
     "Top learners": "Foghlaimeoir\u00ed barr",
     "This progress combines learning path progress and the learner's average exercise result": "Comhcheangla\u00edonn an dul chun cinn seo dul chun cinn an chos\u00e1in foghlama agus me\u00e1nthoradh cleachtaidh an fhoghlaimeora",
     "Additional profile fields": "R\u00e9ims\u00ed pr\u00f3if\u00edle breise",
+    "Remind learners inactive since": "Meabhraigh na foghlama\u00ed neamhghn\u00edomhach \u00f3 shin",
+    "%s days": "{0} l\u00e1",
     "Visible columns": "Col\u00fain infheicthe",
     "Learning path completion": "Cr\u00edochn\u00fa an chos\u00e1in foghlama",
     "Number of certificates": "L\u00edon na dteastas",
@@ -6452,5 +6454,12 @@
     "Restore default prompt": "Athch\u00f3irigh an leid r\u00e9amhshocraithe",
     "Errors": "Earr\u00e1id\u00ed",
     "Terms": "T\u00e9arma\u00ed",
-    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Gin molta\u00ed gluais le AI, athbhreithnigh/cuir an toradh in eagar, ansin allmhairigh \u00e9 isteach i ngluais an ch\u00farsa."
+    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Gin molta\u00ed gluais le AI, athbhreithnigh/cuir an toradh in eagar, ansin allmhairigh \u00e9 isteach i ngluais an ch\u00farsa.",
+    "Add as simple user": "Cuir leis mar úsáideoir simplí",
+    "Add as moderator": "Cuir mar mhodhnóir",
+    "Deny access": "Diúltaigh rochtain",
+    "There are no users in the waiting list": "Níl aon úsáideoirí ar an liosta feithimh",
+    "The user has been deleted": "Scriosadh an túsáideoir",
+    "User updated to moderator": "Úsáideoir nuashonraithe go modhnóir",
+    "You already sent an invitation": "Sheol tú cuireadh cheana féin"
 }

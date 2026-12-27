@@ -3820,6 +3820,8 @@
     "Top learners": "Toppelever",
     "This progress combines learning path progress and the learner's average exercise result": "Detta framsteg kombinerar inl\u00e4rningsv\u00e4gsframsteg och elevens genomsnittliga \u00f6vningsresultat",
     "Additional profile fields": "Ytterligare profilf\u00e4lt",
+    "Remind learners inactive since": "P\u00e5minn inaktiva elever sedan",
+    "%s days": "{0} dagar",
     "Visible columns": "Synliga kolumner",
     "Learning path completion": "Inl\u00e4rningsv\u00e4gsavslutning",
     "Number of certificates": "Antal certifikat",
@@ -6452,5 +6454,12 @@
     "Restore default prompt": "\u00c5terst\u00e4ll standardprompt",
     "Errors": "Fel",
     "Terms": "Termer",
-    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Generera ordlistsf\u00f6rslag med AI, granska/redigera resultatet och importera det sedan till kursens ordlista."
+    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Generera ordlistsf\u00f6rslag med AI, granska/redigera resultatet och importera det sedan till kursens ordlista.",
+    "Add as simple user": "Lägg till som enkel användare",
+    "Add as moderator": "Lägg till som moderator",
+    "Deny access": "Neka åtkomst",
+    "There are no users in the waiting list": "Det finns inga användare på väntelistan",
+    "The user has been deleted": "Användaren är raderad",
+    "User updated to moderator": "Användare uppdaterad till moderator",
+    "You already sent an invitation": "Du har redan skickat en inbjudan"
 }

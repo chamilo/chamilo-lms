@@ -3820,6 +3820,8 @@
     "Top learners": "Topstuderende",
     "This progress combines learning path progress and the learner's average exercise result": "Denne fremgang kombinerer l\u00e6ringsstiens fremgang og den studerendes gennemsnitlige \u00f8velsesresultat",
     "Additional profile fields": "Yderligere profilfelter",
+    "Remind learners inactive since": "P\u00e5mind inaktive brugere siden",
+    "%s days": "{0} dage",
     "Visible columns": "Synlige kolonner",
     "Learning path completion": "Fuldf\u00f8relse af l\u00e6ringssti",
     "Number of certificates": "Antal certifikater",
@@ -6452,5 +6454,12 @@
     "Restore default prompt": "Gendan standardprompt",
     "Errors": "Fejl",
     "Terms": "Termer",
-    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Generer glossarforslag med AI, gennemg\u00e5/rediger resultatet, og importer det derefter til kursusglossaret."
+    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Generer glossarforslag med AI, gennemg\u00e5/rediger resultatet, og importer det derefter til kursusglossaret.",
+    "Add as simple user": "Tilføj som simpel bruger",
+    "Add as moderator": "Tilføj som moderator",
+    "Deny access": "Nægt adgang",
+    "There are no users in the waiting list": "Der er ingen brugere på ventelisten",
+    "The user has been deleted": "Brugeren er slettet",
+    "User updated to moderator": "Bruger opdateret til moderator",
+    "You already sent an invitation": "Du har allerede sendt en invitation"
 }

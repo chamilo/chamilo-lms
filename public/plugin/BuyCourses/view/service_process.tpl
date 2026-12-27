@@ -314,8 +314,8 @@
         const secondaryButtonClasses = 'inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary-border focus:ring-offset-2';
         const alertBaseClasses = 'rounded-2xl border px-4 py-3 text-sm';
         const alertInfoClasses = 'border-info-border bg-support-2 text-gray-90';
-        const alertErrorClasses = 'border-danger-border bg-danger-light text-gray-90';
-        const alertSuccessClasses = 'border-success-border bg-success-light text-gray-90';
+        const alertErrorClasses = 'border-danger bg-danger text-white';
+        const alertSuccessClasses = 'border-success bg-success text-white';
 
         $('.buycourses-generated-form form').each(function () {
             const $form = $(this);

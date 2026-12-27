@@ -32,6 +32,7 @@ use Mcp\Exception\ToolCallException;
 use Mcp\Server\RequestContext;
 use RuntimeException;
 use Security;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Throwable;
 
@@ -55,6 +56,8 @@ final readonly class ManageCourseLearningPathTool
         private LearningPathItemPrerequisiteService $prerequisiteService,
         private IsAllowedToEditHelper $isAllowedToEditHelper,
         private LearningPathIllustrationService $illustrationService,
+        #[Autowire('%kernel.project_dir%')]
+        private string $projectDir,
     ) {}
 
     /**
@@ -1118,9 +1121,9 @@ final readonly class ManageCourseLearningPathTool
             $previousItemId = (int) $lastItem->getIid();
         }
 
-        require_once api_get_path(SYS_CODE_PATH).'lp/learnpath.class.php';
+        require_once $this->projectDir.'/public/main/lp/learnpath.class.php';
 
-        require_once api_get_path(SYS_CODE_PATH).'exercise/exercise.class.php';
+        require_once $this->projectDir.'/public/main/exercise/exercise.class.php';
         $courseInfo = api_get_course_info($course->getCode());
         if (!\is_array($courseInfo) || [] === $courseInfo) {
             throw new RuntimeException('The legacy course context could not be resolved.');

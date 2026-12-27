@@ -3820,6 +3820,8 @@
     "Top learners": "Najlep\u0161\u00ed \u0161tudenti",
     "This progress combines learning path progress and the learner's average exercise result": "Tento pokrok kombinuje pokrok v u\u010debnej ceste a priemern\u00fd v\u00fdsledok cvi\u010den\u00ed \u0161tudenta",
     "Additional profile fields": "\u010eal\u0161ie polia profilu",
+    "Remind learners inactive since": "Upozorni\u0165 pou\u017e\u00edvate\u013eov neakt\u00edvnych od",
+    "%s days": "{0} dn\u00ed",
     "Visible columns": "Vidite\u013en\u00e9 st\u013apce",
     "Learning path completion": "Dokon\u010denie u\u010debnej cesty",
     "Number of certificates": "Po\u010det certifik\u00e1tov",
@@ -6452,5 +6454,12 @@
     "Restore default prompt": "Obnovi\u0165 predvolen\u00fd prompt",
     "Errors": "Chyby",
     "Terms": "Term\u00edny",
-    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Vygenerujte n\u00e1vrhy glos\u00e1ra pomocou AI, skontrolujte/upravte v\u00fdsledok a potom ho importujte do glos\u00e1ra kurzu."
+    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Vygenerujte n\u00e1vrhy glos\u00e1ra pomocou AI, skontrolujte/upravte v\u00fdsledok a potom ho importujte do glos\u00e1ra kurzu.",
+    "Add as simple user": "Pridať ako obyčajný používateľ",
+    "Add as moderator": "Pridať ako moderátor",
+    "Deny access": "Prístup odmietnutý",
+    "There are no users in the waiting list": "Žiadni používatelia v poradovníku",
+    "The user has been deleted": "Používateľ bol zmazaný",
+    "User updated to moderator": "Používateľ aktualizovaný na moderátora",
+    "You already sent an invitation": "Už ste poslali pozvánku"
 }

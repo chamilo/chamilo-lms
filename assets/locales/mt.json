@@ -3820,6 +3820,8 @@
     "Top learners": "L-aqwa studenti",
     "This progress combines learning path progress and the learner's average exercise result": "Dan il-progress jg\u0127aqqad il-progress tal-mog\u0127dija tat-tag\u0127lim u r-ri\u017cultat medju tal-e\u017cer\u010bizzji tal-istudent",
     "Additional profile fields": "Oqsma addizzjonali tal-profil",
+    "Remind learners inactive since": "Fakkar lill-istudenti inattivi minn",
+    "%s days": "{0} \u0121ranet",
     "Visible columns": "Kolumni vi\u017cibbli",
     "Learning path completion": "Tlestija tal-mog\u0127dija tat-tag\u0127lim",
     "Number of certificates": "Numru ta' \u010bertifikati",
@@ -6452,5 +6454,12 @@
     "Restore default prompt": "Irrestawra l-prompt default",
     "Errors": "\u017bbalji",
     "Terms": "Termini",
-    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "I\u0121\u0121enera su\u0121\u0121erimenti g\u0127all-glossarju bl-AI, irrevedi/editja r-ri\u017cultat, imbag\u0127ad importah fil-glossarju tal-kors."
+    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "I\u0121\u0121enera su\u0121\u0121erimenti g\u0127all-glossarju bl-AI, irrevedi/editja r-ri\u017cultat, imbag\u0127ad importah fil-glossarju tal-kors.",
+    "Add as simple user": "Żid bħala utent sempliċi",
+    "Add as moderator": "Żid bħala moderatur",
+    "Deny access": "Ċaħħad l-aċċess",
+    "There are no users in the waiting list": "M'hemm l-ebda utent fil-lista ta' stennija",
+    "The user has been deleted": "L-utent ġie mħassar",
+    "User updated to moderator": "L-utent ġie aġġornat għal moderatur",
+    "You already sent an invitation": "Diġà bgħatt stedina"
 }

@@ -7,13 +7,7 @@ use Chamilo\CoreBundle\Enums\ActionIcon;
 $cidReset = true;
 require_once __DIR__.'/../inc/global.inc.php';
 
-$session_id = isset($_GET['session_id']) ? (int) $_GET['session_id'] : null;
 $this_section = 'session_my_space';
-$is_allowedToTrack = Tracking::isAllowToTrack($session_id);
-
-if (!$is_allowedToTrack) {
-    api_not_allowed(true);
-}
 
 $export_to_xls = false;
 if (isset($_GET['export'])) {
@@ -41,8 +35,8 @@ if ($viewIsAdmin) {
 // We keep POST to avoid breaking existing links, but preserve the "view" query.
 $form = new FormValidator('search_simple', 'POST', $formAction, '', null, false);
 
-// Get session list
-$session_list = SessionManager::get_sessions_list([], ['title']);
+// Get session list: only sessions the current user is allowed to manage/track.
+$session_list = SessionManager::getSessionsForAdmin(api_get_user_id());
 $my_session_list = [];
 foreach ($session_list as $sesion_item) {
     $my_session_list[$sesion_item['id']] = $sesion_item['title'];
@@ -66,6 +60,12 @@ if (empty($session_id) && !empty($my_session_list)) {
 }
 
 $form->setDefaults(['session_id' => $session_id]);
+
+// The requested session must be one this user is actually allowed to track, whether it came
+// from the (already scoped) dropdown above or was tampered with directly in the request.
+if (!Tracking::isAllowToTrack($session_id)) {
+    api_not_allowed(true);
+}
 
 $course_list = SessionManager::get_course_list_by_session_id($session_id);
 $users = SessionManager::get_users_by_session($session_id);

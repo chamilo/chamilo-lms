@@ -40,6 +40,7 @@ use Symfony\Component\Validator\Constraints as Assert;
         new Post(
             security: "is_granted('ROLE_USER')",
             securityPostDenormalize: "is_granted('CREATE', object)",
+            denormalizationContext: ['groups' => ['course_rel_user:write']],
             processor: CourseRelUserStateProcessor::class
         ),
         new GetCollection(
@@ -104,6 +105,7 @@ class CourseRelUser implements Stringable
         'course:read',
         'user:read',
         'course_rel_user:read',
+        'course_rel_user:write',
         'course_catalogue:read',
     ])]
     #[MaxDepth(1)]
@@ -111,17 +113,17 @@ class CourseRelUser implements Stringable
     #[ORM\JoinColumn(name: 'user_id', referencedColumnName: 'id', onDelete: 'CASCADE')]
     protected User $user;
 
-    #[Groups(['course_rel_user:read'])]
+    #[Groups(['course_rel_user:read', 'course_rel_user:write'])]
     #[MaxDepth(1)]
     #[ORM\ManyToOne(targetEntity: Course::class, cascade: ['persist'], inversedBy: 'users')]
     #[ORM\JoinColumn(name: 'c_id', referencedColumnName: 'id', onDelete: 'CASCADE')]
     protected Course $course;
 
-    #[Groups(['course:read', 'user:read'])]
+    #[Groups(['course:read', 'user:read', 'course_rel_user:write'])]
     #[ORM\Column(name: 'relation_type', type: 'integer')]
     protected int $relationType;
 
-    #[Groups(['course_rel_user:read'])]
+    #[Groups(['course_rel_user:read', 'course_rel_user:write'])]
     #[ORM\Column(name: 'status', type: 'integer')]
     protected int $status;
 

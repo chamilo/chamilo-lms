@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CourseBundle\Api;
 
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
@@ -329,6 +330,56 @@ final class CBlogSecurityTest extends AbstractApiTest
 
         // Voter denies VIEW because attacker has no matching ResourceLink.
         $this->assertResponseStatusCodeSame(403);
+    }
+
+    public function testGetBlogCollectionHidesDraftBlogFromStudent(): void
+    {
+        $ctx = $this->bootstrapBlogScenario('draft_student');
+
+        $draftBlog = (new CBlog())
+            ->setTitle('Draft Blog draft_student')
+            ->setParent($ctx['course'])
+            ->setCreator($ctx['teacher'])
+            ->addCourseLink($ctx['course'], null, null, ResourceLink::VISIBILITY_DRAFT)
+        ;
+        $this->getEntityManager()->persist($draftBlog);
+        $this->getEntityManager()->flush();
+
+        $token = $this->getUserTokenFromUser($ctx['student']);
+
+        $response = $this->createClientWithCredentials($token)->request(
+            'GET',
+            '/api/c_blogs?cid='.$ctx['course']->getId(),
+        );
+
+        $this->assertResponseStatusCodeSame(200);
+        $content = $response->getContent(false);
+        $this->assertStringContainsString('Victim Blog draft_student', $content);
+        $this->assertStringNotContainsString('Draft Blog draft_student', $content);
+    }
+
+    public function testGetBlogCollectionShowsDraftBlogToTeacher(): void
+    {
+        $ctx = $this->bootstrapBlogScenario('draft_teacher');
+
+        $draftBlog = (new CBlog())
+            ->setTitle('Draft Blog draft_teacher')
+            ->setParent($ctx['course'])
+            ->setCreator($ctx['teacher'])
+            ->addCourseLink($ctx['course'], null, null, ResourceLink::VISIBILITY_DRAFT)
+        ;
+        $this->getEntityManager()->persist($draftBlog);
+        $this->getEntityManager()->flush();
+
+        $token = $this->getUserTokenFromUser($ctx['teacher']);
+
+        $response = $this->createClientWithCredentials($token)->request(
+            'GET',
+            '/api/c_blogs?cid='.$ctx['course']->getId(),
+        );
+
+        $this->assertResponseStatusCodeSame(200);
+        $this->assertStringContainsString('Draft Blog draft_teacher', $response->getContent(false));
     }
 
     // -------------------------------------------------------------------------

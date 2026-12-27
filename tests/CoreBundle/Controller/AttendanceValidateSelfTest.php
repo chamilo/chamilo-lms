@@ -118,6 +118,48 @@ class AttendanceValidateSelfTest extends WebTestCase
         $this->assertNull($this->findSheet($student, $calendar));
     }
 
+    public function testBlockedDateCannotBeSelfValidated(): void
+    {
+        [$client, $student, $own] = $this->setUpCourses();
+        $calendar = $this->createCalendar($own['course'], $own['teacher'], blocked: true);
+
+        $this->validateSelf($client, $student, $own['course'], true, [$calendar]);
+
+        $this->assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
+        $this->assertNull($this->findSheet($student, $calendar));
+    }
+
+    /**
+     * Once the teacher has recorded attendance for a date (doneAttendance), self-validation must
+     * not be able to rewrite what the teacher already logged.
+     */
+    public function testDateAlreadyRecordedByTheTeacherCannotBeOverwritten(): void
+    {
+        [$client, $student, $own] = $this->setUpCourses();
+        $calendar = $this->createCalendar($own['course'], $own['teacher'], doneAttendance: true);
+
+        $em = $this->getEntityManager();
+        $sheet = (new CAttendanceSheet())->setUser($student)->setAttendanceCalendar($calendar)->setPresence(0);
+        $em->persist($sheet);
+        $em->flush();
+
+        $this->validateSelf($client, $student, $own['course'], true, [$calendar], 1);
+
+        $this->assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
+        $this->assertSame(0, $this->findSheet($student, $calendar)?->getPresence());
+    }
+
+    public function testFutureDateCannotBeSelfValidated(): void
+    {
+        [$client, $student, $own] = $this->setUpCourses();
+        $calendar = $this->createCalendar($own['course'], $own['teacher'], dateTime: (new DateTime())->modify('+1 year'));
+
+        $this->validateSelf($client, $student, $own['course'], true, [$calendar]);
+
+        $this->assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
+        $this->assertNull($this->findSheet($student, $calendar));
+    }
+
     /**
      * @return array{0: KernelBrowser, 1: User, 2: array{course: Course, teacher: User}, 3: array{course: Course, teacher: User}}
      */
@@ -175,6 +217,9 @@ class AttendanceValidateSelfTest extends WebTestCase
         User $teacher,
         ?Session $session = null,
         int $visibility = ResourceLink::VISIBILITY_PUBLISHED,
+        bool $blocked = false,
+        bool $doneAttendance = false,
+        ?DateTime $dateTime = null,
     ): CAttendanceCalendar {
         $em = $this->getEntityManager();
 
@@ -190,9 +235,9 @@ class AttendanceValidateSelfTest extends WebTestCase
 
         $calendar = (new CAttendanceCalendar())
             ->setAttendance($attendance)
-            ->setDateTime(new DateTime())
-            ->setDoneAttendance(false)
-            ->setBlocked(false)
+            ->setDateTime($dateTime ?? new DateTime())
+            ->setDoneAttendance($doneAttendance)
+            ->setBlocked($blocked)
         ;
         $em->persist($calendar);
         $em->flush();

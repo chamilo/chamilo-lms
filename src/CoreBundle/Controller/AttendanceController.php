@@ -713,6 +713,22 @@ class AttendanceController extends AbstractController
                 return $this->json(['error' => 'Attendance date not available in this course'], 403);
             }
 
+            // Same rule as signSelf(): a blocked date is not up to the student to fill in.
+            if ($calendar->getBlocked()) {
+                throw $this->createAccessDeniedException('This attendance date is blocked');
+            }
+
+            // Once the teacher has recorded attendance for this date, self-validation must not
+            // overwrite it -- a student could otherwise rewrite an absence the teacher logged.
+            if ($calendar->getDoneAttendance()) {
+                throw $this->createAccessDeniedException('This attendance date was already recorded by the teacher');
+            }
+
+            // A student cannot attest presence for a class that has not happened yet.
+            if ($calendar->getDateTime() > new DateTime()) {
+                throw $this->createAccessDeniedException('This attendance date is in the future');
+            }
+
             $presenceByCalendar[] = [$calendar, $presence];
         }
 

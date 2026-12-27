@@ -10180,22 +10180,25 @@ class Exercise
         }
         $expectedQuizId = (int) $lpItem['path'];
 
+        // Only the last finished attempt of this very item counts: an attempt of another test, course or
+        // item, or an older one of the same item, must not be replayed to change the result.
         $qb = $em->createQueryBuilder()
             ->select(
+                't.exeId AS exe_id',
                 'IDENTITY(t.quiz) AS exe_exo_id',
                 't.score AS score',
                 't.maxScore AS max_score',
                 't.exeDuration AS exe_duration'
             )
             ->from(TrackEExercise::class, 't')
-            ->where('t.exeId = :exeId')
-            ->andWhere('IDENTITY(t.user) = :userId')
+            ->where('IDENTITY(t.user) = :userId')
             ->andWhere('IDENTITY(t.course) = :courseId')
             ->andWhere('IDENTITY(t.quiz) = :quizId')
             ->andWhere('t.origLpId = :lpId')
             ->andWhere('t.origLpItemId = :lpItemId')
             ->andWhere('t.status <> :incomplete')
-            ->setParameter('exeId', $safe_exe_id)
+            ->orderBy('t.exeId', 'DESC')
+            ->setMaxResults(1)
             ->setParameter('userId', $userId)
             ->setParameter('courseId', (int) $course_id)
             ->setParameter('quizId', $expectedQuizId)
@@ -10212,13 +10215,23 @@ class Exercise
 
         $row_dates = $qb->getQuery()->getArrayResult()[0] ?? null;
 
-        if (empty($row_dates)) {
+        if (empty($row_dates) || $safe_exe_id !== (int) $row_dates['exe_id']) {
             return false;
         }
 
         $duration = (int) $row_dates['exe_duration'];
         $score = (float) $row_dates['score'];
         $max_score = (float) $row_dates['max_score'];
+
+        // The test may have changed since it was added to the learning path, and the reports read this value.
+        $em->createQueryBuilder()
+            ->update(CLpItem::class, 'lpi')
+            ->set('lpi.maxScore', ':maxScore')
+            ->where('lpi.iid = :itemId')
+            ->setParameter('maxScore', $max_score)
+            ->setParameter('itemId', $safe_item_id)
+            ->getQuery()
+            ->execute();
 
         $lp_item_view_id = $em->createQueryBuilder()
             ->select('liv.iid')

@@ -931,6 +931,7 @@ class PortfolioController
         if (!api_is_allowed_to_edit() && !$this->itemBelongToOwner($item)) {
             api_not_allowed(true);
         }
+        $this->blockItemNotVisible($item);
 
         $form = new FormValidator('edit_portfolio', 'post', $this->baseUrl."action=edit_item&id={$item->getId()}");
 
@@ -1690,7 +1691,7 @@ class PortfolioController
         if ($currentUserId !== $this->owner->getId()) {
             $items = array_values(array_filter(
                 $items,
-                fn (Portfolio $item) => $this->canCurrentUserAccessCourseItem($item)
+                fn (Portfolio $item): bool => $this->canCurrentUserViewItem($item)
             ));
         }
 
@@ -1756,7 +1757,10 @@ class PortfolioController
 
         $queryBuilder->orderBy('node.createdAt', 'DESC');
 
-        return $queryBuilder->getQuery()->getResult();
+        return array_values(array_filter(
+            $queryBuilder->getQuery()->getResult(),
+            fn (PortfolioComment $comment): bool => $this->canCurrentUserViewItem($comment->getItem())
+        ));
     }
 
     /**
@@ -1770,37 +1774,11 @@ class PortfolioController
     {
         global $interbreadcrumb;
 
-        /** @var ResourceLinkRepository $resourceLinkRepo */
-        $resourceLinkRepo = Database::getManager()->getRepository(ResourceLink::class);
+        $this->blockItemNotVisible($item);
 
         $courseLink = $item->getFirstResourceLinkFromCourseSession($this->course, $this->session);
         $itemCourse = $courseLink?->getCourse();
         $itemSession = $courseLink?->getSession();
-
-        if (!$this->itemBelongToOwner($item)) {
-            if (!$this->course && !$this->canCurrentUserAccessCourseItem($item)) {
-                api_not_allowed(true);
-            }
-
-            if ($this->advancedSharingEnabled) {
-                $userLink = $resourceLinkRepo->findLinkForResourceInContext(
-                    $item,
-                    $this->course,
-                    $this->session,
-                    null,
-                    null,
-                    $this->owner
-                );
-
-                if (Portfolio::VISIBILITY_PER_USER === $item->getVisibility() && !$userLink) {
-                    api_not_allowed(true);
-                }
-            } elseif (Portfolio::VISIBILITY_HIDDEN === $item->getVisibility()
-                || (Portfolio::VISIBILITY_HIDDEN_EXCEPT_TEACHER === $item->getVisibility() && !api_is_allowed_to_edit())
-            ) {
-                api_not_allowed(true);
-            }
-        }
 
         Container::getEventDispatcher()->dispatch(
             new PortfolioItemViewedEvent(['portfolio' => $item]),
@@ -2506,6 +2484,7 @@ class PortfolioController
     public function teacherCopyItem(Portfolio $originItem): void
     {
         api_protect_teacher_script();
+        $this->blockItemNotVisible($originItem);
 
         $actionParams = http_build_query(['action' => 'teacher_copy', 'copy' => 'item', 'id' => $originItem->getId()]);
 
@@ -2593,6 +2572,9 @@ class PortfolioController
      */
     public function teacherCopyComment(PortfolioComment $originComment): void
     {
+        api_protect_teacher_script();
+        $this->blockItemNotVisible($originComment->getItem());
+
         $actionParams = http_build_query(
             [
                 'action' => 'teacher_copy',
@@ -2687,6 +2669,7 @@ class PortfolioController
         if ($comment->getItem()->getId() !== $item->getId()) {
             api_not_allowed(true);
         }
+        $this->blockItemNotVisible($item);
 
         $comment->setIsImportant(
             !$comment->isImportant()
@@ -3663,6 +3646,8 @@ class PortfolioController
     {
         global $interbreadcrumb;
 
+        $this->blockItemNotVisible($item);
+
         $em = Database::getManager();
 
         $formAction = $this->baseUrl.http_build_query(['action' => 'qualify', 'item' => $item->getId()]);
@@ -3730,6 +3715,8 @@ class PortfolioController
     public function qualifyComment(PortfolioComment $comment): void
     {
         global $interbreadcrumb;
+
+        $this->blockItemNotVisible($comment->getItem());
 
         $em = Database::getManager();
 
@@ -4564,61 +4551,88 @@ class PortfolioController
         fclose($stream);
     }
 
-    private function canCurrentUserAccessCourseItem(Portfolio $item): bool
+    private function blockItemNotVisible(Portfolio $item): void
     {
-        if (api_is_platform_admin()) {
-            return true;
+        if (!$this->canCurrentUserViewItem($item)) {
+            api_not_allowed(true);
         }
+    }
 
+    private function canCurrentUserViewItem(Portfolio $item): bool
+    {
         $currentUser = api_get_user_entity();
         if (!$currentUser) {
             return false;
         }
 
-        $courseLinks = [];
-        foreach ($item->getResourceNode()->getResourceLinks() as $link) {
-            if ($link->getCourse()) {
-                $courseLinks[] = $link;
-            }
-        }
-
-        if (empty($courseLinks)) {
+        if ($item->getCreator()?->getId() === $currentUser->getId()) {
             return true;
         }
 
-        foreach ($courseLinks as $link) {
-            $linkCourse = $link->getCourse();
-            if (!$linkCourse) {
-                continue;
-            }
-
-            $linkSession = $link->getSession();
-            if ($linkCourse->hasUserAsTeacher($currentUser)) {
-                return true;
-            }
-
-            if ($linkSession) {
-                if ($linkSession->hasUserAsGeneralCoach($currentUser)
-                    || $linkSession->hasCourseCoachInCourse($currentUser, $linkCourse)
-                    || $linkSession->hasUserInCourse($currentUser, $linkCourse)
-                ) {
-                    return true;
-                }
-                continue;
-            }
-
-            if ($linkCourse->isHidden() || $linkCourse->isClosed()) {
-                continue;
-            }
-
-            if ($linkCourse->isPublic()
-                || \Chamilo\CoreBundle\Entity\Course::OPEN_PLATFORM === $linkCourse->getVisibility()
-                || $linkCourse->hasSubscriptionByUser($currentUser)
-            ) {
-                return true;
-            }
+        if (!$this->course) {
+            return Portfolio::VISIBILITY_VISIBLE === $item->getVisibility()
+                && $this->canViewItemOutsideCourse($item, $currentUser);
         }
 
-        return false;
+        if (!api_is_platform_admin() && !$this->itemBelongsToCurrentCourse($item)) {
+            return false;
+        }
+
+        return match ($item->getVisibility()) {
+            Portfolio::VISIBILITY_VISIBLE => true,
+            Portfolio::VISIBILITY_HIDDEN_EXCEPT_TEACHER => (bool) api_is_allowed_to_edit(),
+            Portfolio::VISIBILITY_PER_USER => $this->advancedSharingEnabled
+                && null !== $this->em->getRepository(ResourceLink::class)->findLinkForResourceInContext(
+                    $item,
+                    $this->course,
+                    $this->session,
+                    null,
+                    null,
+                    $currentUser
+                ),
+            default => false,
+        };
+    }
+
+    private function itemBelongsToCurrentCourse(Portfolio $item): bool
+    {
+        $showBaseItemsInSession = 'true' === api_get_setting('platform.portfolio_show_base_course_post_in_sessions');
+
+        return $item->getResourceNode()->getResourceLinks()->exists(
+            fn (int|string $key, ResourceLink $link): bool => null === $link->getDeletedAt()
+                && $link->getCourse()?->getId() === $this->course->getId()
+                && ($link->getSession()?->getId() === $this->session?->getId()
+                    || ($showBaseItemsInSession && null === $link->getSession()))
+        );
+    }
+
+    /**
+     * "Visible" means visible to the members of the course when the item belongs to one, and to everyone when it does not.
+     */
+    private function canViewItemOutsideCourse(Portfolio $item, User $currentUser): bool
+    {
+        $courseLinks = $item->getResourceNode()->getResourceLinks()->filter(
+            static fn (ResourceLink $link): bool => null !== $link->getCourse()
+        );
+
+        return $courseLinks->isEmpty()
+            || api_is_platform_admin()
+            || $courseLinks->exists(
+                static function (int|string $key, ResourceLink $link) use ($currentUser): bool {
+                    if (null !== $link->getDeletedAt()) {
+                        return false;
+                    }
+
+                    $course = $link->getCourse();
+                    $session = $link->getSession();
+                    if ($session) {
+                        return $session->hasUserInCourse($currentUser, $course)
+                            || $session->hasCourseCoachInCourse($currentUser, $course)
+                            || $session->hasUserAsGeneralCoach($currentUser);
+                    }
+
+                    return $course->hasSubscriptionByUser($currentUser) || $course->hasUserAsTeacher($currentUser);
+                }
+            );
     }
 }

@@ -6,7 +6,10 @@
     <h2 class="login-section__title">{{ t("Sign in") }}</h2>
 
     <form
-      v-if="[null, 'ldap'].includes(platformConfigStore.forcedLoginMethod)"
+      v-if="
+        'ldap' === platformConfigStore.forcedLoginMethod ||
+        ([null, 'platform'].includes(platformConfigStore.forcedLoginMethod) && platformConfigStore.localLoginOffered)
+      "
       class="login-section__form"
       @submit.prevent="onSubmitLoginForm"
     >

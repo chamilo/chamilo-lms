@@ -12,7 +12,7 @@ export const usePlatformConfig = defineStore("platformConfig", () => {
   const allOauth2Providers = ref([])
   const allLdapAuth = ref(null)
   const serverForcedLoginMethod = ref(null)
-  // The method (an OAuth2 provider name or "ldap") of each login route declared in authentication.yaml
+  // The method (an OAuth2 provider name, "ldap" or "platform") of each login route declared in authentication.yaml
   const loginRoutes = ref({})
   // The login route of the current page, set by the router; null on every other page
   const activeLoginRoute = ref(null)
@@ -32,6 +32,8 @@ export const usePlatformConfig = defineStore("platformConfig", () => {
     (allOauth2Providers.value || []).filter((provider) => isLoginMethodOffered(provider.name)),
   )
   const ldapAuth = computed(() => (isLoginMethodOffered("ldap") ? allLdapAuth.value : null))
+  // "platform" is the local login form (username and password of a Chamilo account)
+  const localLoginOffered = computed(() => isLoginMethodOffered("platform"))
   // On a login route, its method is the only one: the existing forced-method behaviour does the rest
   const forcedLoginMethod = computed(() => activeLoginMethod.value ?? serverForcedLoginMethod.value)
 
@@ -92,6 +94,7 @@ export const usePlatformConfig = defineStore("platformConfig", () => {
     visualTheme,
     oauth2Providers,
     ldapAuth,
+    localLoginOffered,
     forcedLoginMethod,
     loginRoutes,
     setActiveLoginRoute,

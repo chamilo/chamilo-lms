@@ -14,7 +14,7 @@ const platformConfig = usePlatformConfig()
     class="external-logins"
   >
     <BaseDivider
-      v-if="!platformConfig.forcedLoginMethod"
+      v-if="!platformConfig.forcedLoginMethod && platformConfig.localLoginOffered"
       :title="t('Or')"
       align="center"
       class="external-logins__divider"

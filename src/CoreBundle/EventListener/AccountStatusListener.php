@@ -14,8 +14,9 @@ use Symfony\Component\Security\Http\Authenticator\Passport\Credentials\PasswordC
 use Symfony\Component\Security\Http\Event\CheckPassportEvent;
 
 /**
- * An account that is inactive or expired must not get a JWT, nor use one it already has.
- * The web login does this check itself, in SecurityController::loginJson().
+ * An account that is inactive or expired must not get a JWT, nor use one it already has, nor log in
+ * through an identity provider. The logins with a password on the website (platform and LDAP) do this
+ * check themselves, in SecurityController::loginJson(), with their own messages.
  */
 final class AccountStatusListener
 {
@@ -31,6 +32,13 @@ final class AccountStatusListener
     public function onJwtPassport(CheckPassportEvent $event): void
     {
         if ($event->getAuthenticator() instanceof JWTAuthenticator) {
+            $this->assertAccountUsable($event);
+        }
+    }
+
+    public function onMainPassport(CheckPassportEvent $event): void
+    {
+        if (!$event->getPassport()->hasBadge(PasswordCredentials::class)) {
             $this->assertAccountUsable($event);
         }
     }

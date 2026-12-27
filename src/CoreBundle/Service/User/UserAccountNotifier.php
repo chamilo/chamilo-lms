@@ -9,15 +9,16 @@ namespace Chamilo\CoreBundle\Service\User;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\MailHelper;
+use Chamilo\CoreBundle\Helpers\MessageHelper;
 use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Repository\LanguageRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
+use Chamilo\CoreBundle\Service\Message\OutgoingMessage;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Doctrine\ORM\EntityManagerInterface;
 use ExtraField;
 use ExtraFieldValue;
 use MailTemplateManager;
-use MessageManager;
 use Security;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -31,6 +32,7 @@ use Twig\Environment;
 final class UserAccountNotifier
 {
     private const string TEMPLATES = '@ChamiloCore/Mailer/Legacy/';
+    private const string APPROVAL_TEMPLATE = 'new_user_mail_to_admin_approval.html.twig';
     private const string DEFAULT_ADMIN_LOCALE = 'en_US';
 
     public function __construct(
@@ -46,6 +48,7 @@ final class UserAccountNotifier
         // Each administrator is written to in his language.
         #[Autowire(service: 'translator')]
         private readonly LocaleAwareInterface&TranslatorInterface $translator,
+        private readonly MessageHelper $messageHelper,
     ) {}
 
     /**
@@ -85,27 +88,23 @@ final class UserAccountNotifier
             $variables + ['show_password' => false]
         );
         if ($this->isEnabled('registration.send_inscription_msg_to_inbox')) {
-            MessageManager::send_message_simple(
-                $user->getId(),
+            $this->messageHelper->send(new OutgoingMessage(
+                (int) $user->getId(),
                 $subject,
                 $message,
                 $this->userRepository->getAdministratorIds(true)[0] ?? 1,
-                false,
-                false,
-                false,
-                [],
-                false
-            );
+                byEmail: false
+            ));
         }
 
         $recipients = $this->settingsManager->getDecodedSetting('profile.send_notification_when_user_added');
         foreach (\is_array($recipients) ? (array) ($recipients['admins'] ?? []) : [] as $adminId) {
-            MessageManager::send_message_simple(
-                $adminId,
+            $this->messageHelper->send(new OutgoingMessage(
+                (int) $adminId,
                 $this->translator->trans('The user has been added').': '.$this->nameConventionHelper->getCompleteName($user),
                 $message,
-                $user->getId()
-            );
+                (int) $user->getId()
+            ));
         }
     }
 
@@ -132,12 +131,12 @@ final class UserAccountNotifier
                     'form' => $this->describe($user, $extraFields),
                     'user_language' => $this->getLanguageName($user),
                 ]);
-                MessageManager::send_message_simple(
+                $this->messageHelper->send(new OutgoingMessage(
                     $adminId,
                     $this->translator->trans('The user has been added'),
                     $content,
-                    $user->getId()
-                );
+                    (int) $user->getId()
+                ));
             } finally {
                 $this->translator->setLocale($currentLocale);
             }
@@ -162,6 +161,50 @@ final class UserAccountNotifier
         $subject = '['.$platform.'] '.\sprintf($this->translator->trans('Your registration on %s'), $platform);
 
         $this->send($user, $subject, $body, $senderId);
+    }
+
+    /**
+     * Asks the administrators, or only the general one, to approve the account of somebody who has registered.
+     */
+    public function askApproval(User $user): void
+    {
+        $userId = (int) $user->getId();
+        $extra = [];
+        foreach ((new ExtraFieldValue('user'))->getAllValuesByItem($userId) ?: [] as $value) {
+            $extra[$value['variable']] = $value['value'];
+        }
+        $variables = [
+            'user' => $user,
+            'is_western_name_order' => api_is_western_name_order(),
+            'is_teacher' => COURSEMANAGER === $user->getStatus(),
+            'manageUrl' => api_get_path(WEB_PATH).'admin/user-edit/'.$userId,
+            'extra' => $extra,
+        ];
+        // See render(): the templates of the administrators are rendered in a sandbox.
+        $content = MailTemplateManager::renderSandboxedTemplate(
+            (string) (new MailTemplateManager())->getTemplateByType(self::APPROVAL_TEMPLATE),
+            $variables
+        );
+        if ('' === $content) {
+            $content = $this->twig->render(self::TEMPLATES.self::APPROVAL_TEMPLATE, $variables);
+        }
+        $subject = '['.$this->translator->trans('Approval for new account').'] '.$user->getUsername();
+
+        if (!$this->isEnabled('admin.send_inscription_notification_to_general_admin_only')) {
+            $this->messageHelper->sendToAdministrators($subject, $content, $userId);
+
+            return;
+        }
+
+        $this->mailHelper->send(
+            trim(
+                $this->settingsManager->getSetting('admin.administrator_name', true)
+                .' '.$this->settingsManager->getSetting('admin.administrator_surname', true)
+            ),
+            (string) $this->settingsManager->getSetting('admin.administrator_email', true),
+            $subject,
+            $content
+        );
     }
 
     /**

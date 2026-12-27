@@ -279,7 +279,7 @@ class Notification extends Model
                 $userInfo = api_get_user_info($user_id);
 
                 $recipientLanguage = !empty($userInfo['locale']) ? $userInfo['locale'] : null;
-                $content = $this->formatContent($messageId, $content, $senderInfo, $recipientLanguage, $baseUrl);
+                $formattedContent = $this->formatContent($messageId, $content, $senderInfo, $recipientLanguage, $baseUrl);
                 $titleToNotification = $this->formatTitle($title, $senderInfo, $forceTitleWhenSendingEmail, $recipientLanguage);
 
                 // Extra field was deleted or removed? Use the default status.
@@ -326,7 +326,7 @@ class Notification extends Model
                                 $userInfo['complete_name'],
                                 $userInfo['mail'],
                                 Security::filter_terms($titleToNotification),
-                                Security::filter_terms($content),
+                                Security::filter_terms($formattedContent),
                                 $this->adminName,
                                 $this->adminEmail,
                                 $extraHeaders,
@@ -347,7 +347,7 @@ class Notification extends Model
                     'dest_user_id' => $user_id,
                     'dest_mail' => $userInfo['email'],
                     'title' => $title,
-                    'content' => $content,
+                    'content' => $formattedContent,
                     'send_freq' => $userSetting,
                 ];
 

@@ -26,7 +26,6 @@ use DateTime;
 use DateTimeZone;
 use Doctrine\ORM\EntityManagerInterface;
 use ExtraFieldValue;
-use MessageManager;
 use Psr\Log\LoggerInterface;
 use Security;
 use Symfony\Bundle\SecurityBundle\Security as SymfonySecurity;
@@ -389,7 +388,7 @@ class RegistrationService
 
         $mode = (string) $this->settingsManager->getSetting('allow_registration', true);
         if ('approval' === $mode) {
-            MessageManager::sendNotificationOfNewRegisteredUserApproval($user);
+            $this->userAccountNotifier->askApproval($user);
             $this->userWriter->setActive($userId, User::INACTIVE);
             $this->redirects->clearContext();
 

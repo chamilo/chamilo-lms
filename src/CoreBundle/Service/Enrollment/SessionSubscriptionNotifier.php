@@ -10,12 +10,13 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\MailHelper;
+use Chamilo\CoreBundle\Helpers\MessageHelper;
 use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
+use Chamilo\CoreBundle\Service\Message\OutgoingMessage;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use MailTemplateManager;
-use MessageManager;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Template;
 use Twig\Environment;
@@ -33,6 +34,7 @@ final class SessionSubscriptionNotifier
         private readonly SettingsManager $settingsManager,
         private readonly TranslatorInterface $translator,
         private readonly Environment $twig,
+        private readonly MessageHelper $messageHelper,
     ) {}
 
     /**
@@ -115,8 +117,8 @@ final class SessionSubscriptionNotifier
      */
     public function notifyCourseSubscription(User $user, Course $course, Session $session): void
     {
-        MessageManager::send_message_simple(
-            $user->getId(),
+        $this->messageHelper->send(new OutgoingMessage(
+            (int) $user->getId(),
             \sprintf(
                 $this->translator->trans('You have been enrolled in the course %s for the session %s'),
                 $course->getTitle(),
@@ -128,11 +130,9 @@ final class SessionSubscriptionNotifier
                 $course->getTitle(),
                 $session->getTitle()
             ),
-            $this->userHelper->getCurrentId(),
-            false,
-            true,
-            false
-        );
+            (int) $this->userHelper->getCurrentId(),
+            isDirect: true
+        ));
     }
 
     private function sendMailAndMessage(User $recipient, string $recipientName, string $subject, string $content): void
@@ -140,15 +140,14 @@ final class SessionSubscriptionNotifier
         $this->mailHelper->send($recipientName, $recipient->getEmail(), $subject, $content, '', '');
 
         // Without a second e-mail.
-        MessageManager::send_message_simple(
-            $recipient->getId(),
+        $this->messageHelper->send(new OutgoingMessage(
+            (int) $recipient->getId(),
             $subject,
             $content,
-            $this->userHelper->getCurrentId(),
-            false,
-            true,
-            sendEmailNotification: false
-        );
+            (int) $this->userHelper->getCurrentId(),
+            isDirect: true,
+            byEmail: false
+        ));
     }
 
     /**

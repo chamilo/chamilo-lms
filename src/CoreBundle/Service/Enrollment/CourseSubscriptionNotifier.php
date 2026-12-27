@@ -10,12 +10,13 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\MailHelper;
+use Chamilo\CoreBundle\Helpers\MessageHelper;
 use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
+use Chamilo\CoreBundle\Service\Message\OutgoingMessage;
 use Chamilo\CoreBundle\Settings\CourseSettingPolicyManager;
 use Chamilo\CourseBundle\Entity\CCourseSetting;
 use Doctrine\ORM\EntityManagerInterface;
-use MessageManager;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
@@ -33,6 +34,7 @@ final class CourseSubscriptionNotifier
         private readonly NameConventionHelper $nameConventionHelper,
         private readonly UserHelper $userHelper,
         private readonly TranslatorInterface $translator,
+        private readonly MessageHelper $messageHelper,
     ) {}
 
     public function notify(User $user, Course $course): void
@@ -49,18 +51,17 @@ final class CourseSubscriptionNotifier
 
     private function notifyUser(User $user, Course $course): void
     {
-        MessageManager::send_message_simple(
-            $user->getId(),
+        $this->messageHelper->send(new OutgoingMessage(
+            (int) $user->getId(),
             $this->translator->trans('You have been enrolled in the course').' '.$course->getTitle(),
             \sprintf(
                 $this->translator->trans('Hello %s, you have been enrolled in the course %s.'),
                 $this->nameConventionHelper->getCompleteName($user, true),
                 $course->getTitle()
             ),
-            $this->userHelper->getCurrentId(),
-            false,
-            true
-        );
+            (int) $this->userHelper->getCurrentId(),
+            isDirect: true
+        ));
     }
 
     /**

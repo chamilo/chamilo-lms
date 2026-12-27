@@ -43,8 +43,23 @@ final readonly class UserPasswordGuardProcessor implements ProcessorInterface
 
     private function guardPasswordChange(User $data): void
     {
-        $newPassword = $data->getPlainPassword();
-        if (null === $newPassword || '' === $newPassword || null === $data->getId()) {
+        // Read the transient value once, so that the plain text does not linger on the entity.
+        $currentPassword = $data->getCurrentPassword();
+        $data->setCurrentPassword(null);
+
+        if (null === $data->getId()) {
+            return;
+        }
+
+        // Detect the change from the hash: setPlainPassword() blanks it even for an empty string.
+        $originalHash = (string) ($this->em->getUnitOfWork()->getOriginalEntityData($data)['password'] ?? '');
+        if ($originalHash === (string) $data->getPassword()) {
+            return;
+        }
+
+        if ('' === (string) $data->getPlainPassword() && '' === (string) $data->getPassword()) {
+            $data->setPassword($originalHash);
+
             return;
         }
 
@@ -53,14 +68,10 @@ final readonly class UserPasswordGuardProcessor implements ProcessorInterface
             return;
         }
 
-        // setPlainPassword() already cleared $data's own hash to force Doctrine's dirty
-        // tracking. Validate against a throwaway clone carrying the persisted (pre-request)
-        // hash instead of mutating the managed entity back and forth.
-        $originalHash = (string) ($this->em->getUnitOfWork()->getOriginalEntityData($data)['password'] ?? '');
+        // Validate against a throwaway clone carrying the persisted hash instead of mutating the managed entity.
         $shadow = clone $data;
         $shadow->setPassword($originalHash);
 
-        $currentPassword = $data->getCurrentPassword();
         $isValid = null !== $currentPassword && '' !== $currentPassword
             && $this->userRepository->isPasswordValid($shadow, $currentPassword);
 

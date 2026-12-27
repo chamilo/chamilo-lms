@@ -13,10 +13,13 @@ use Chamilo\CoreBundle\Security\PasswordPolicyValidator;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use DateTime;
 use Event;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
+use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
+use Symfony\Component\RateLimiter\RateLimiterFactory;
 
 /**
  * Dedicated admin/self password-reset endpoint (PATCH /api/users/{id}/password), replacing
@@ -42,6 +45,8 @@ final readonly class UpdateUserPasswordAction
         private PasswordPolicyValidator $passwordPolicyValidator,
         private SettingsManager $settingsManager,
         private UserHelper $userHelper,
+        private RateLimiterFactory $userPasswordChangeLimiter,
+        private LoggerInterface $logger,
     ) {}
 
     public function __invoke(User $user, Request $request): User
@@ -58,16 +63,28 @@ final readonly class UpdateUserPasswordAction
 
         $currentUser = $this->userHelper->getCurrent();
         if (null !== $currentUser && (int) $currentUser->getId() === (int) $user->getId()) {
+            $limiter = $this->userPasswordChangeLimiter->create('user-'.(string) $user->getId());
+            if ($limiter->consume(0)->getRemainingTokens() <= 0) {
+                $this->logger->warning('Self-service password change blocked by rate limit.', ['user_id' => $user->getId()]);
+
+                throw new TooManyRequestsHttpException(null, 'Too many attempts. Please try again later.');
+            }
+
             $currentPassword = $payload['currentPassword'] ?? null;
             if (!\is_string($currentPassword) || '' === $currentPassword
                 || !$this->userRepository->isPasswordValid($user, $currentPassword)
             ) {
+                $limiter->consume(1);
+                $this->logger->warning('Self-service password change rejected: current password incorrect.', ['user_id' => $user->getId()]);
+
                 throw new BadRequestHttpException('The current password is missing or incorrect.');
             }
 
             if ($this->userRepository->isPasswordValid($user, $password)) {
                 throw new BadRequestHttpException('The new password must be different from the current one.');
             }
+
+            $limiter->reset();
         }
 
         $forceChange = (bool) ($payload['forcePasswordChangeAtNextLogin'] ?? false);

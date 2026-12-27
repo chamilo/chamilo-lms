@@ -279,6 +279,36 @@ class GradebookCategory
     }
 
     /**
+     * The attached document, only when it is a valid template: read this one to use its content or its title.
+     */
+    public function getCertificateTemplate(): ?CDocument
+    {
+        return null !== $this->document && $this->acceptsCertificateTemplate($this->document) ? $this->document : null;
+    }
+
+    /**
+     * A template belongs to the course of the category, or to its session, and not to one group.
+     *
+     * The file type is not part of the rule: the templates migrated from 1.11 keep the type "file".
+     */
+    public function acceptsCertificateTemplate(CDocument $document): bool
+    {
+        foreach ($document->getResourceNode()?->getResourceLinks() ?? [] as $link) {
+            if ($link->getCourse()?->getId() !== $this->course->getId() || null !== $link->getGroup()) {
+                continue;
+            }
+
+            // A session may use the template of the course, but the course never uses the one of a session.
+            $linkSession = $link->getSession();
+            if (null === $linkSession || $linkSession->getId() === $this->session?->getId()) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * Get locked.
      *
      * @return int

@@ -139,7 +139,7 @@ class GradebookCategory
     #[ORM\Column(name: 'generate_certificates', type: 'boolean', nullable: false)]
     protected bool $generateCertificates;
 
-    #[Groups(['gradebookCategory:read', 'gradebookCategory:write'])]
+    #[Groups(['gradebookCategory:read'])]
     #[ORM\Column(name: 'certificate_validity_period', type: 'integer', nullable: true)]
     protected ?int $certificateValidityPeriod = null;
 

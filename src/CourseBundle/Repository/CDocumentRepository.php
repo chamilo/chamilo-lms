@@ -20,6 +20,7 @@ use Chamilo\CourseBundle\Entity\CGroup;
 use Chamilo\CourseBundle\Entity\CLp;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Query\Expr\Join;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 use RuntimeException;
@@ -45,6 +46,31 @@ final class CDocumentRepository extends ResourceRepository
         }
 
         return null;
+    }
+
+    /**
+     * The document itself and, for a folder, everything below it (see ResourceListener::preRemove()).
+     *
+     * @return array<int, int>
+     */
+    public function findIidsDeletedWith(int $iid): array
+    {
+        $iids = [];
+        $level = [$iid];
+        while ([] !== $level) {
+            $iids = [...$iids, ...$level];
+            $level = $this->createQueryBuilder('child')
+                ->select('child.iid')
+                ->innerJoin('child.resourceNode', 'node')
+                ->innerJoin(CDocument::class, 'folder', Join::WITH, 'folder.resourceNode = node.parent')
+                ->where('folder.iid IN (:folders)')
+                ->setParameter('folders', $level)
+                ->getQuery()
+                ->getSingleColumnResult()
+            ;
+        }
+
+        return $iids;
     }
 
     public function getFolderSize(ResourceNode $resourceNode, Course $course, ?Session $session = null): int

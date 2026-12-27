@@ -2,6 +2,7 @@
 
 /* For licensing terms, see /license.txt */
 
+use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Enums\ObjectIcon;
 use Chamilo\CoreBundle\Enums\StateIcon;
@@ -37,14 +38,22 @@ if (empty($courseInfo) || empty($lp_id)) {
 $courseId = $courseInfo['real_id'];
 $userInfo = api_get_user_info($user_id);
 $name = $userInfo['complete_name'];
-$isBoss = UserManager::userIsBossOfStudent(api_get_user_id(), $user_id);
+$actorId = api_get_user_id();
+$actorUser = api_get_user_entity();
+$courseEntity = api_get_course_entity($courseId);
+$isBoss = UserManager::userIsBossOfStudent($actorId, $user_id);
 
-if (!$isBoss &&
-    !api_is_platform_admin(true) &&
-    !api_is_drh() &&
-    !api_is_course_tutor() &&
-    !CourseManager::isCourseTeacher(api_get_user_id(), $courseInfo['real_id']) &&
-    !Tracking::is_allowed_to_coach_student(api_get_user_id(), $user_id)
+// api_is_drh() is a platform-wide HRM flag and api_is_platform_admin(true) also passes for ANY session admin,
+// neither scoped to $courseEntity -- the course THIS request names via its own "course" GET parameter, which
+// can differ from the ambient course context. api_is_course_tutor() has the same problem: it reflects the
+// CURRENT course context's tutor flag, not specifically $courseEntity. MySpace::isCourseManagedByUser()
+// already resolves teacher/tutor/coach/HRM/session-admin against the SPECIFIC course, replacing all three
+// role-wide checks with one that is actually scoped to the course this request names.
+if (!$isBoss
+    && !api_is_platform_admin()
+    && !CourseManager::isCourseTeacher($actorId, $courseInfo['real_id'])
+    && !Tracking::is_allowed_to_coach_student($actorId, $user_id)
+    && !($actorUser instanceof User && null !== $courseEntity && MySpace::isCourseManagedByUser($courseEntity, $actorUser))
 ) {
     api_not_allowed('learnpath' !== api_get_origin());
 }

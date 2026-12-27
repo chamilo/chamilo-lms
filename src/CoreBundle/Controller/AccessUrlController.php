@@ -13,6 +13,7 @@ use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
 use Chamilo\CoreBundle\Helpers\AuthenticationConfigHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
+use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Exception;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -51,6 +52,7 @@ class AccessUrlController extends AbstractController
         private readonly AccessUrlScopeHelper $accessUrlScope,
         private readonly AccessUrlHelper $accessUrlHelper,
         private readonly UserHelper $userHelper,
+        private readonly AccessUrlRepository $accessUrlRepository,
     ) {}
 
     private function currentUser(): User
@@ -67,7 +69,9 @@ class AccessUrlController extends AbstractController
      * A ROLE_GLOBAL_ADMIN may manage the access URL's auth sources anywhere in the URL(s) they
      * manage (AccessUrlScopeHelper, unrestricted or subtree). A plain ROLE_ADMIN never reaches
      * that helper's unrestricted/subtree logic here -- it is confined to the access URL currently
-     * serving the request.
+     * serving the request, AND must actually be registered and active on it: the "current" URL
+     * is resolved from the client-controlled Host header, so matching the target against it
+     * alone does not prove the actor belongs there at all.
      */
     private function assertAccessUrlInAuthSourcesScope(User $actor, AccessUrl $accessUrl): void
     {
@@ -81,7 +85,9 @@ class AccessUrlController extends AbstractController
             return;
         }
 
-        if ($targetUrlId !== $this->accessUrlHelper->getCurrentId()) {
+        if ($targetUrlId !== $this->accessUrlHelper->getCurrentId()
+            || !$this->accessUrlRepository->isUrlActiveForUser($accessUrl, $actor)
+        ) {
             throw $this->createAccessDeniedException();
         }
     }

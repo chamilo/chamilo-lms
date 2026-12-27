@@ -25,6 +25,13 @@ if (null === $work) {
 $parentId = $work->getPublicationParent()->getIid();
 protectWork(api_get_course_info(), $parentId, user_is_author($id));
 
+// protectWork() above only checks the PARENT folder: the submission itself must also belong to the
+// current course (or its session), the same check edit.php already makes, or a coach of another
+// session (or of the base course) could open, correct and grade a submission that isn't theirs.
+if (!workBelongsToCourse($id, api_get_course_int_id(), api_get_session_id())) {
+    api_not_allowed(true);
+}
+
 $action = $_REQUEST['action'] ?? null;
 $page = $_REQUEST['page'] ?? null;
 

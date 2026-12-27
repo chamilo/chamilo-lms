@@ -253,6 +253,7 @@ class CidReqListener
                 ChamiloSession::erase('session_name');
                 ChamiloSession::erase('sid');
                 ChamiloSession::erase('session');
+                $request->attributes->set(CidReqHelper::SESSION_ID_ATTRIBUTE, 0);
             } else {
                 $session = $this->entityManager->find(Session::class, $sessionId);
                 if (null !== $session) {
@@ -274,6 +275,7 @@ class CidReqListener
                     $sessionHandler->set('session_name', $session->getTitle());
                     $sessionHandler->set('sid', $session->getId());
                     $sessionHandler->set('session', $session);
+                    $request->attributes->set(CidReqHelper::SESSION_ID_ATTRIBUTE, (int) $session->getId());
                     ChamiloSession::write('sid', $session->getId());
 
                     $twig->addGlobal('session', $session);
@@ -289,6 +291,7 @@ class CidReqListener
                 $sessionHandler->remove('gid');
                 $sessionHandler->remove('group');
                 ChamiloSession::erase('gid');
+                $request->attributes->set(CidReqHelper::GROUP_ID_ATTRIBUTE, 0);
             } else {
                 $group = $this->entityManager->getRepository(CGroup::class)->find($groupId);
 
@@ -312,6 +315,7 @@ class CidReqListener
 
                 $sessionHandler->set('group', $group);
                 $sessionHandler->set('gid', $groupId);
+                $request->attributes->set(CidReqHelper::GROUP_ID_ATTRIBUTE, (int) $groupId);
                 ChamiloSession::write('gid', $groupId);
             }
 

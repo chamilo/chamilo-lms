@@ -52,7 +52,7 @@ $tpl->assign('group_form', '');
 $tpl->assign('schedule_meeting_form', '');
 $tpl->assign('meetings', []);
 
-$action = isset($_REQUEST['action']) ? (string) $_REQUEST['action'] : '';
+$action = isset($_POST['action']) ? (string) $_POST['action'] : '';
 
 $isManager = $plugin->userIsCourseConferenceManager();
 if ($isManager) {
@@ -77,9 +77,14 @@ if ($isManager) {
 
     switch ($action) {
         case 'delete':
-            $meetingId = isset($_REQUEST['meetingId']) ? (int) $_REQUEST['meetingId'] : 0;
+            $meetingId = isset($_POST['meetingId']) ? (int) $_POST['meetingId'] : 0;
             $meeting = $meetingId > 0 ? $plugin->getMeetingRepository()->findOneBy(['meetingId' => $meetingId]) : null;
-            if ($meeting && $meeting->isCourseMeeting()) {
+            // The manager of this course has no right on the meetings of another course, session or group.
+            if ($meeting
+                && $meeting->isCourseMeeting()
+                && $plugin->meetingMatchesCurrentCourseContext($meeting)
+                && Security::check_token('post')
+            ) {
                 $plugin->deleteMeeting($meeting, api_get_self().'?'.api_get_cidreq());
             }
             break;
@@ -119,5 +124,6 @@ try {
 }
 
 $tpl->assign('is_manager', $isManager);
+$tpl->assign('sec_token', Security::get_existing_token());
 $tpl->assign('content', $tpl->fetch('Zoom/view/start.tpl'));
 $tpl->display_one_col_template();

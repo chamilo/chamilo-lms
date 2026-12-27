@@ -572,25 +572,15 @@
                   params.ai_provider = aiDefaultProvider;
                 }
 
-                // Primary: POST
                 postForm(params)
                   .then(response => {
-                    if (!response || !response.status) throw new Error('Write failed (POST)');
+                    if (!response || !response.status) throw new Error('Write failed');
                     textarea.value = '';
                     const preview = document.getElementById('html-preview');
                     if (preview) { preview.classList.add('hidden'); preview.innerHTML = ''; }
                     return this.track({ force: true });
                   })
-                  .catch(() => {
-                    // Fallback: GET
-                    return getJSON(params).then(response => {
-                      if (!response || !response.status) throw new Error('Write failed (GET)');
-                      textarea.value = '';
-                      const preview = document.getElementById('html-preview');
-                      if (preview) { preview.classList.add('hidden'); preview.innerHTML = ''; }
-                      return this.track({ force: true });
-                    });
-                  })
+                  .catch(() => {})
                   .finally(() => { if (btn) btn.disabled = false; });
               },
 
@@ -620,7 +610,7 @@
                   params.ai_provider = aiDefaultProvider;
                 }
 
-                getJSON(params)
+                postForm(params)
                   .then(response => {
                     if (!response || !response.status) return;
                     this.setHistory(response.data);

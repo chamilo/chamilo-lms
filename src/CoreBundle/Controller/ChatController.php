@@ -170,6 +170,13 @@ final class ChatController extends AbstractController
         $action = (string) $request->get('action', 'track');
         $json = ['status' => false];
 
+        // CsrfProtectionListener only checks state-changing HTTP methods, so a state-changing
+        // action accepted over GET has no CSRF protection at all.
+        $stateChangingActions = ['chat_logout', 'reset', 'write'];
+        if (\in_array($action, $stateChangingActions, true) && !$request->isMethod('POST')) {
+            return new JsonResponse(['status' => false, 'error' => 'method_not_allowed'], 405);
+        }
+
         // Read friend once (used by both legacy and AI paths)
         $friend = (int) $request->get('friend', 0);
 
@@ -245,6 +252,13 @@ final class ChatController extends AbstractController
                         ];
 
                         break;
+                    }
+
+                    // The general course chat log (friend = 0) is shared by every member, so
+                    // erasing it must stay a teacher/coach action, not something any student can
+                    // do to everyone else's conversation.
+                    if (0 === $friend && !$this->userHelper->isTeacherOfCurrentCourse()) {
+                        return new JsonResponse(['status' => false, 'error' => 'forbidden'], 403);
                     }
 
                     $json = ['status' => true, 'data' => $chat->readMessages(true, $friend)];

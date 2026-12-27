@@ -20,6 +20,9 @@ use Symfony\Component\HttpFoundation\Session\SessionInterface;
  */
 class CidReqHelper
 {
+    public const SESSION_ID_ATTRIBUTE = '_chamilo_session_id';
+    public const GROUP_ID_ATTRIBUTE = '_chamilo_group_id';
+
     public function __construct(
         private readonly RequestStack $requestStack,
         private readonly EntityManagerInterface $em,
@@ -39,6 +42,12 @@ class CidReqHelper
 
     public function getSessionId(): ?int
     {
+        // Prefer the id that CidReqListener authorized for this request: the PHP session is not locked.
+        $request = $this->getRequest();
+        if (null !== $request && $request->attributes->has(self::SESSION_ID_ATTRIBUTE)) {
+            return $request->attributes->getInt(self::SESSION_ID_ATTRIBUTE) ?: null;
+        }
+
         $session = $this->getSessionHandler();
 
         return $session?->get('sid');
@@ -67,6 +76,12 @@ class CidReqHelper
 
     public function getGroupId(): ?int
     {
+        // Prefer the id that CidReqListener authorized for this request: the PHP session is not locked.
+        $request = $this->getRequest();
+        if (null !== $request && $request->attributes->has(self::GROUP_ID_ATTRIBUTE)) {
+            return $request->attributes->getInt(self::GROUP_ID_ATTRIBUTE) ?: null;
+        }
+
         $session = $this->getSessionHandler();
 
         return $session?->get('gid');

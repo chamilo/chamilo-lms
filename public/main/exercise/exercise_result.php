@@ -299,6 +299,7 @@ if ('embeddable' === $origin && !$isLtiEmbeddable) {
 // attempt that is already finished must replay the stored result, never save/rescore it again.
 $saveResults = !empty($exercise_stat_info)
     && 'incomplete' === $exercise_stat_info['status']
+    && (int) $exercise_stat_info['exe_user_id'] === (int) api_get_user_id()
     && $objExercise->isAttemptOfRequest($exercise_stat_info);
 $feedbackType = $objExercise->getFeedbackType();
 
@@ -353,20 +354,23 @@ if (!empty($learnpath_id) && $saveResults) {
     Exercise::saveExerciseInLp($learnpath_item_id, $exeId);
 }
 
-ExerciseLib::sendNotification(
-    api_get_user_id(),
-    $objExercise,
-    $exercise_stat_info,
-    $courseInfo,
-    $attempt_count++,
-    $stats,
-    $statsTeacher
-);
+// Notification and event only when this request finalizes the attempt, not when its result is revisited.
+if ($saveResults) {
+    ExerciseLib::sendNotification(
+        api_get_user_id(),
+        $objExercise,
+        $exercise_stat_info,
+        $courseInfo,
+        $attempt_count++,
+        $stats,
+        $statsTeacher
+    );
 
-Container::getEventDispatcher()->dispatch(
-    new ExerciseEndedEvent(['exe_id' => $exeId]),
-    Events::EXERCISE_ENDED
-);
+    Container::getEventDispatcher()->dispatch(
+        new ExerciseEndedEvent(['exe_id' => $exeId]),
+        Events::EXERCISE_ENDED
+    );
+}
 
 $courseCodeForLtiScore = $courseInfo['code'] ?? api_get_course_id();
 
@@ -442,8 +446,10 @@ if (!in_array($origin, ['learnpath', 'embeddable', 'mobileapp'])) {
     // Record the results in the learning path, using the SCORM interface (API)
     $pageBottom .= "<script>window.parent.API.void_save_asset('$total_score', '$maxScore', 0, 'completed');</script>";
 
-    $courseId = isset($_REQUEST['cid']) ? (int) $_REQUEST['cid'] : api_get_course_int_id();
-    Exercise::saveExerciseInLp($learnpath_item_id, $exeId, $courseId);
+    if ($saveResults) {
+        $courseId = isset($_REQUEST['cid']) ? (int) $_REQUEST['cid'] : api_get_course_int_id();
+        Exercise::saveExerciseInLp($learnpath_item_id, $exeId, $courseId);
+    }
 
     // $pageBottom .= '<script type="text/javascript">'.$href.'</script>';
 

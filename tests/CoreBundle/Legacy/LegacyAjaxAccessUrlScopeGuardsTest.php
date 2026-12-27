@@ -81,13 +81,13 @@ final class LegacyAjaxAccessUrlScopeGuardsTest extends TestCase
         $case = strpos($source, "case 'add_student_to_boss':");
         $this->assertNotFalse($case);
 
-        $bossManaged = strpos($source, 'isUserManaged($currentUserEntity, $bossId)', $case);
-        $studentManaged = strpos($source, 'isUserManaged($currentUserEntity, $studentId)', $case);
+        $bossManaged = strpos($source, 'canEditUser($currentUserEntity, $bossEntity)', $case);
+        $studentManaged = strpos($source, 'canEditUser($currentUserEntity, $studentEntity)', $case);
         $write = strpos($source, 'UserManager::subscribeUserToBossList($studentId, [$bossId], true)', $case);
         $read = strpos($source, 'Statistics::getBossTable($bossId) : \'\'', $case);
 
-        $this->assertNotFalse($bossManaged, 'add_student_to_boss must check the boss is managed by the current admin');
-        $this->assertNotFalse($studentManaged, 'add_student_to_boss must check the student is managed by the current admin');
+        $this->assertNotFalse($bossManaged, 'add_student_to_boss must check the actor may edit the boss (canEditUser), not just "managed by id"');
+        $this->assertNotFalse($studentManaged, 'add_student_to_boss must check the actor may edit the student (canEditUser), not just "managed by id"');
         $this->assertNotFalse($write);
         $this->assertNotFalse($read, 'the boss table must only be echoed when the boss is in scope');
         $this->assertLessThan($write, $bossManaged);

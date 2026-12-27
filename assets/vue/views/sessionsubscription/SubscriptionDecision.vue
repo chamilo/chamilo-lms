@@ -43,7 +43,7 @@
       </template>
       <BaseTag
         v-else
-        :label="statusLabel(request.status)"
+        :label="statusLabel(request.status, { forBoss: true })"
         :type="statusType(request.status)"
       />
     </template>

@@ -49,7 +49,7 @@
     <Column :header="t('Status')">
       <template #body="{ data }">
         <BaseTag
-          :label="statusLabel(data.status)"
+          :label="statusLabel(data.status, { forBoss: 'approvals' === list })"
           :type="statusType(data.status)"
         />
         <div

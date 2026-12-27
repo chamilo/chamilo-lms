@@ -47541,6 +47541,9 @@ msgstr "There is no free seat: your request will wait until one is available."
 msgid "I accept these terms"
 msgstr "I accept these terms"
 
+msgid "Waiting for your approval"
+msgstr "Waiting for your approval"
+
 msgid "Waiting for your student boss"
 msgstr "Waiting for your student boss"
 

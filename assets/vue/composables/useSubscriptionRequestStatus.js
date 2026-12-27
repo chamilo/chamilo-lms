@@ -13,7 +13,9 @@ export function useSubscriptionRequestStatus() {
     [STATUS.CANCELLED]: { label: "Cancelled", type: "neutral" },
   }
 
-  const statusLabel = (status) => t(statuses[status]?.label ?? "Unknown")
+  // forBoss: the reader is the student boss who has to decide, not the learner who asked.
+  const statusLabel = (status, { forBoss = false } = {}) =>
+    t(forBoss && STATUS.PENDING_BOSS === status ? "Waiting for your approval" : (statuses[status]?.label ?? "Unknown"))
   const statusType = (status) => statuses[status]?.type ?? "neutral"
   const isPending = (status) => status === STATUS.PENDING_BOSS || status === STATUS.PENDING_ADMIN
   const requestError = (error) => error?.response?.data?.errors?.join(" ") || t("An error occurred")

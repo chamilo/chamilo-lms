@@ -65,6 +65,22 @@ final class SessionSubscriptionRequestControllerTest extends WebTestCase
         self::assertSame(0, $this->call($client, 'GET', self::BASE.'/requests/queue?sessionId='.$sessionId)['total']);
     }
 
+    public function testTheStudentBossRejectsWithAReason(): void
+    {
+        $client = self::createClient();
+        $this->setting('session_subscription_requests_enabled', 'true');
+        $sessionId = (int) $this->requestableSession(Session::SUBSCRIPTION_REQUEST_BOSS_AND_ADMIN)->getId();
+        [$student, $boss] = [$this->createUser('ssrc_refused'), $this->createUser('ssrc_refusing')];
+        $this->makeBoss($boss, $student);
+
+        $client->loginUser($student);
+        $id = (int) $this->call($client, 'POST', self::BASE.'/requests', ['sessionId' => $sessionId], 201)['id'];
+
+        $client->loginUser($boss);
+        $decision = $this->call($client, 'POST', self::BASE."/requests/$id/boss-decision", ['approve' => false, 'reason' => 'Too many credits']);
+        self::assertSame(SessionSubscriptionRequest::REJECTED_BOSS, $decision['status']);
+    }
+
     public function testSessionAdministratorQueueFollowsTheManageAllSessionsSetting(): void
     {
         $client = self::createClient();

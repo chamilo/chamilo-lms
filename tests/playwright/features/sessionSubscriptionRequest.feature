@@ -70,6 +70,7 @@ Feature: Session subscription requests
     And I am on "/session-subscription/approvals"
     And I wait very long for the page to be loaded
     Then I should see "E2E subscription request"
+    And I should see "Waiting for your approval"
     When I click the "button[name^='approve_']" element
     And I click the ".p-confirmdialog-accept-button" element
     Then I should not see "E2E subscription request"

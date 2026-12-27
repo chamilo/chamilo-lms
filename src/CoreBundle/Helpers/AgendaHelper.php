@@ -136,8 +136,12 @@ readonly class AgendaHelper
                 ? $session->hasUserAsGeneralCoach($user) || $session->hasCourseCoachInCourse($user, $course)
                 : $course->hasUserAsTeacher($user);
 
-            if ($isTeacher) {
+            if ($isTeacher && !$course->isHidden()) {
                 return true;
+            }
+
+            if (!$this->followsCourseEvents($user, $course, $session)) {
+                continue;
             }
 
             $isMember = $session instanceof Session
@@ -153,6 +157,29 @@ readonly class AgendaHelper
         }
 
         return false;
+    }
+
+    /**
+     * Whether a member of the course gets its events: nobody does in a hidden course, and only the teachers and
+     * the coaches of the session do in a Closed one. The administrators always do.
+     */
+    public function followsCourseEvents(User $user, Course $course, ?Session $session = null): bool
+    {
+        if ($this->security->isGranted('ROLE_ADMIN')) {
+            return true;
+        }
+
+        if ($course->isHidden()) {
+            return false;
+        }
+
+        if (Course::CLOSED !== $course->getVisibility()) {
+            return true;
+        }
+
+        return $session instanceof Session
+            ? $session->hasUserAsGeneralCoach($user) || $session->hasCourseCoachInCourse($user, $course)
+            : $course->hasUserAsTeacher($user);
     }
 
     /**

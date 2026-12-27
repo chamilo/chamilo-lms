@@ -53,6 +53,22 @@ final class CCalendarEventRecipientApiTest extends AbstractApiTest
         $this->assertSame(['CrEveryone'], $this->visibleTitles($ctx['other'], '', 'Cr'));
     }
 
+    /**
+     * Only the teachers and coaches enter a Closed course, so its events leave the agenda of the learners,
+     * except the ones sent to them personally.
+     */
+    public function testPersonalAgendaKeepsTheEventsOfAClosedCourseForItsTeachersOnly(): void
+    {
+        $ctx = $this->bootstrapScenario('closed');
+        $em = $this->getEntityManager();
+        $em->find(Course::class, $ctx['course']->getId())->setVisibility(Course::CLOSED);
+        $em->flush();
+
+        $this->assertSame([], $this->visibleTitles($ctx['other'], '', 'Cr'));
+        $this->assertSame(['CrToUser'], $this->visibleTitles($ctx['member'], '', 'Cr'));
+        $this->assertContains('CrEveryone', $this->visibleTitles($ctx['teacher'], '', 'Cr'));
+    }
+
     public function testGroupAgendaShowsTheEventSentToTheGroup(): void
     {
         $ctx = $this->bootstrapScenario('group');

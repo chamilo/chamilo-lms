@@ -24,6 +24,7 @@ use Chamilo\CoreBundle\Repository\Node\IllustrationRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Repository\TagRepository;
 use Chamilo\CoreBundle\Security\Authorization\LoginAsAuthorizationChecker;
+use Chamilo\CoreBundle\Security\PasswordPolicyValidator;
 use Chamilo\CoreBundle\Security\TwoFactor\TwoFactorCredentials;
 use Chamilo\CoreBundle\Security\TwoFactor\TwoFactorPolicy;
 use Chamilo\CoreBundle\Service\User\StudentBossAssigner;
@@ -103,6 +104,7 @@ final class UserEditController extends AbstractController
         private readonly NameConventionHelper $nameConventionHelper,
         private readonly TagRepository $tagRepository,
         private readonly LoginAsAuthorizationChecker $loginAsChecker,
+        private readonly PasswordPolicyValidator $passwordPolicy,
     ) {}
 
     #[Route('/admin/user-edit-data', name: 'admin_user_edit_data', methods: ['GET'])]
@@ -243,13 +245,13 @@ final class UserEditController extends AbstractController
         }
 
         $roles = array_values(array_unique(array_map(
-            'api_normalize_role_code',
+            UserRoleOptions::normalizeRole(...),
             array_filter((array) $payload->all('roles'), static fn (mixed $role): bool => \is_scalar($role) && '' !== (string) $role)
         )));
         if ([] === $roles || !$this->userRoleOptions->areAllowed($roles)) {
             return $this->json(['error' => $this->translator->trans('Error')], Response::HTTP_FORBIDDEN);
         }
-        $newStatus = api_status_from_roles($roles);
+        $newStatus = UserRoleOptions::getStatusFromRoles($roles);
 
         if (HRM === $newStatus && $this->courseMembershipHelper->isSubscribedToAnyCourse($userId)) {
             return $this->json([
@@ -294,14 +296,14 @@ final class UserEditController extends AbstractController
             if ('' === $password || '0' === $password) {
                 return $this->json(['error' => $this->translator->trans('The password is too short')], Response::HTTP_BAD_REQUEST);
             }
-            if ('true' === $this->settingsManager->getSetting('security.check_password', true) && !api_check_password($password)) {
+            if ('true' === $this->settingsManager->getSetting('security.check_password', true) && !$this->passwordPolicy->isValid($password)) {
                 return $this->json([
-                    'error' => $this->translator->trans('this password  is too simple. Use a pass like this').': '.api_generate_password(),
+                    'error' => $this->translator->trans('this password  is too simple. Use a pass like this').': '.$this->passwordPolicy->generate(),
                 ], Response::HTTP_BAD_REQUEST);
             }
         }
 
-        $currentRoles = array_map('api_normalize_role_code', $this->buildSelectedRoleOptionKeys($user));
+        $currentRoles = array_map(UserRoleOptions::normalizeRole(...), $this->buildSelectedRoleOptionKeys($user));
         $currentAuthSources = array_intersect(
             $user->getAuthSourcesAuthentications($this->accessUrlHelper->getCurrent()),
             $allowedAuthSources
@@ -452,7 +454,7 @@ final class UserEditController extends AbstractController
         }
 
         $newPassword = match ($resetPassword) {
-            1 => api_generate_password(),
+            1 => $this->passwordPolicy->generate(),
             2 => $password,
             default => null,
         };
@@ -559,7 +561,7 @@ final class UserEditController extends AbstractController
             return null;
         }
 
-        if (!api_global_admin_can_edit_admin($targetId, $currentId, true)) {
+        if (!$this->accessUrlScope->canManageAccount($currentUser, $target, true)) {
             return $this->json(['error' => 'Access denied.'], Response::HTTP_FORBIDDEN);
         }
 
@@ -700,11 +702,11 @@ final class UserEditController extends AbstractController
     {
         $optionKeyByCanon = [];
         foreach ($this->userRoleOptions->getOptions() as $optKey => $label) {
-            $optionKeyByCanon[api_normalize_role_code((string) $optKey)] = (string) $optKey;
+            $optionKeyByCanon[UserRoleOptions::normalizeRole((string) $optKey)] = (string) $optKey;
         }
 
         $selected = [];
-        foreach (array_map('api_normalize_role_code', $user->getRoles()) as $canon) {
+        foreach (array_map(UserRoleOptions::normalizeRole(...), $user->getRoles()) as $canon) {
             if (isset($optionKeyByCanon[$canon])) {
                 $selected[] = $optionKeyByCanon[$canon];
             }

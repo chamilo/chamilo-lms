@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Helpers;
 
 use BuyCoursesPlugin;
+use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use DateTimeImmutable;
 use DateTimeInterface;
@@ -1070,11 +1071,7 @@ final class BuyCoursesPurchaseReminderHelper
             return (bool) ($this->mailSender)($name, $email, $subject, $body);
         }
 
-        if (!\function_exists('api_mail_html')) {
-            return false;
-        }
-
-        return (bool) api_mail_html($name, $email, $subject, $body);
+        return Container::$container->get(MailHelper::class)->send($name, $email, $subject, $body);
     }
 
     private function uniqueCouponCode(): string

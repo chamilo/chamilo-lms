@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Controller\Admin;
 
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
 use Chamilo\CoreBundle\Helpers\UserAnonymizationHelper;
 use Chamilo\CoreBundle\Service\User\UserDeleter;
 use Chamilo\CoreBundle\Service\User\UserWriter;
@@ -34,6 +35,7 @@ class UserListActionController extends AbstractController
         private readonly UserWriter $userWriter,
         private readonly UserAnonymizationHelper $userAnonymization,
         private readonly TranslatorInterface $translator,
+        private readonly AccessUrlScopeHelper $accessUrlScope,
     ) {}
 
     #[Route('/admin/user-list-action', name: 'admin_user_list_action', methods: ['POST'])]
@@ -234,6 +236,9 @@ class UserListActionController extends AbstractController
      */
     private function canManageUser(int $targetId, int $currentUserId): bool
     {
-        return api_global_admin_can_edit_admin($targetId, $currentUserId);
+        $target = $this->em->find(User::class, $targetId);
+        $actor = $this->em->find(User::class, $currentUserId);
+
+        return null !== $target && null !== $actor && $this->accessUrlScope->canManageAccount($actor, $target);
     }
 }

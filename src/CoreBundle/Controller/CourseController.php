@@ -320,7 +320,7 @@ class CourseController extends ToolBaseController
         $sessionHandler->remove('oLP');
         $sessionHandler->remove('lpobject');
 
-        api_remove_in_gradebook();
+        $sessionHandler->remove('in_gradebook');
         Exercise::cleanSessionVariables();
 
         $shortcuts = [];
@@ -1152,7 +1152,6 @@ class CourseController extends ToolBaseController
         $metaInfo .= '<meta property="og:image" content="'.htmlspecialchars($image, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8').'" />';
 
         $htmlHeadXtra[] = $metaInfo;
-        $htmlHeadXtra[] = api_get_asset('readmore-js/readmore.js');
 
         return $this->render('@ChamiloCore/Course/about.html.twig', $params);
     }

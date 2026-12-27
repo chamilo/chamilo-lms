@@ -20,7 +20,7 @@ class Cc13ExportConvert
      */
     public static function export($objCourse)
     {
-        $permDirs = api_get_permissions_for_new_directories();
+        $permDirs = CourseArchiver::getDirectoryPermissions();
         $backupDirectory = CourseArchiver::getBackupDir();
 
         // Create a temp directory

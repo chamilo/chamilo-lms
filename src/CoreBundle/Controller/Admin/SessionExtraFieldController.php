@@ -18,6 +18,7 @@ use Chamilo\CoreBundle\Entity\Tag;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\FormatHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Service\UserExtraFieldFormService;
@@ -480,7 +481,7 @@ final class SessionExtraFieldController extends AbstractController
         } else {
             foreach (explode(';', $input) as $item) {
                 $name = $label($item);
-                $value = trim(api_replace_dangerous_char($name));
+                $value = trim(FormatHelper::toSafeName($name));
                 if ('' === $value) {
                     throw new InvalidArgumentException('Invalid selection.');
                 }

@@ -9,6 +9,7 @@ namespace Chamilo\CoreBundle\Controller\Admin;
 use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Entity\ExtraFieldValues;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AdminPageQueryHelper;
 use Chamilo\CoreBundle\Helpers\DateTimeHelper;
@@ -18,11 +19,13 @@ use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Security\Authorization\Voter\GdprAdministrationVoter;
 use Chamilo\CoreBundle\Service\User\UserDeleter;
+use Chamilo\CoreBundle\Service\User\UserRoleOptions;
 use Chamilo\CoreBundle\Service\User\UserWriter;
 use DateTimeImmutable;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
@@ -50,6 +53,9 @@ final class GdprRequestController extends AbstractController
         private readonly UserDeleter $userDeleter,
         private readonly UserWriter $userWriter,
         private readonly NameConventionHelper $nameConventionHelper,
+        private readonly UserRoleOptions $userRoleOptions,
+        #[Autowire('%deny_delete_users%')]
+        private readonly bool $denyDeleteUsers,
     ) {}
 
     #[Route('', name: 'list', methods: ['GET'], priority: 10)]
@@ -92,7 +98,7 @@ final class GdprRequestController extends AbstractController
         $direction = 'asc' === $request->query->getString('direction') ? 'ASC' : 'DESC';
         $total = AdminPageQueryHelper::countDataPrivacyRequests($this->em, $criteria, $fields);
         $rows = AdminPageQueryHelper::getDataPrivacyRequests($this->em, $criteria, $fields, $westernNameOrder, $sort, $direction, ($page - 1) * $size, $size);
-        $labels = api_get_status_langvars();
+        $labels = $this->userRoleOptions->getStatusNames();
         $items = [];
         $users = [];
         foreach ($this->users->findBy(['id' => array_values(array_unique(array_map('intval', array_column($rows, 0))))]) as $user) {
@@ -125,7 +131,7 @@ final class GdprRequestController extends AbstractController
                 'requestType' => (int) $row[12] === $fields[0] ? 'consent' : 'account',
                 'avatarUrl' => $this->users->getUserPicture($id, UserRepository::USER_IMAGE_SIZE_SMALL),
                 'canManage' => $canManage,
-                'canDelete' => $canManage && !api_get_env_variable('DENY_DELETE_USERS', false),
+                'canDelete' => $canManage && !$this->denyDeleteUsers,
             ];
         }
         $profileOptions = [['value' => '', 'label' => $this->translator->trans('All')]];
@@ -166,7 +172,7 @@ final class GdprRequestController extends AbstractController
         $actor = $this->getUser();
         if (!$actor instanceof User || (int) api_get_user_id() !== $actor->getId()
             || !$this->userHelper->isPlatformAdmin() || api_is_student_view_active()
-            || !api_global_admin_can_edit_admin($userId)
+            || !Container::getAccessUrlScopeHelper()->canManageAccount($actor, $user)
             || ($this->accessUrls->isMultiple() && api_get_current_access_url_id() !== $this->portalId())) {
             throw $this->createAccessDeniedException();
         }

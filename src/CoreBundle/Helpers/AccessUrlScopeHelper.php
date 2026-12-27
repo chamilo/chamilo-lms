@@ -182,7 +182,7 @@ final class AccessUrlScopeHelper
      *   because the URLs happen to share a tree.
      *
      * Regardless of URL scope, another ROLE_GLOBAL_ADMIN may only be acted on by an
-     * unrestricted ROLE_GLOBAL_ADMIN (same rule as api_global_admin_can_edit_admin()).
+     * unrestricted ROLE_GLOBAL_ADMIN (same rule as canManageAccount()).
      */
     public function canEditUser(User $actor, User $target): bool
     {
@@ -239,5 +239,26 @@ final class AccessUrlScopeHelper
     public function getDescendantUrlIds(int $urlId): array
     {
         return $this->accessUrlRepository->findSubtreeIds($urlId);
+    }
+
+    /**
+     * Whether the roles of the actor let them manage the account of another user, wherever that user is: use
+     * canEditUser() too for the URLs. A global administrator is left to the unrestricted global administrators.
+     *
+     * @param bool $allowSessionAdmin let the session administrators manage the accounts that are not administrators
+     */
+    public function canManageAccount(User $actor, User $target, bool $allowSessionAdmin = false): bool
+    {
+        if ($actor->isSuperAdmin()) {
+            return !$target->isSuperAdmin()
+                || (int) $actor->getId() === (int) $target->getId()
+                || $this->isUnrestricted($actor);
+        }
+
+        if ($actor->isAdmin()) {
+            return !$target->isSuperAdmin();
+        }
+
+        return $allowSessionAdmin && $actor->isSessionAdmin() && !$target->isAdmin() && !$target->isSuperAdmin();
     }
 }

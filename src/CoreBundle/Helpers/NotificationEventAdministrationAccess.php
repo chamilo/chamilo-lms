@@ -18,8 +18,8 @@ final class NotificationEventAdministrationAccess
     public static function canManage(): bool
     {
         $actor = api_get_current_user();
-        if (!$actor instanceof User || !$actor->isActive() || !api_is_platform_admin() || api_is_student_view_active()
-            || (api_is_session_admin() && 'true' === Container::getSettingsManager()->getSetting('limit_session_admin_role', true))) {
+        if (!$actor instanceof User || !$actor->isActive() || !Container::$container->get(UserHelper::class)->isPlatformAdmin() || api_is_student_view_active()
+            || (Container::$container->get(UserHelper::class)->hasRole('ROLE_SESSION_MANAGER') && 'true' === Container::getSettingsManager()->getSetting('limit_session_admin_role', true))) {
             return false;
         }
 

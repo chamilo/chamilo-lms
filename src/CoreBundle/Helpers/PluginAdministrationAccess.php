@@ -26,7 +26,7 @@ final class PluginAdministrationAccess
             || !$urls->isUrlActiveForUser($url, $actor)
             || ($accessUrls->isMultiple() && $url->getUrl() !== $request->getSchemeAndHttpHost().'/')
             || api_get_user_id() !== $actor->getId() || api_get_current_access_url_id() !== $url->getId()
-            || !api_is_platform_admin() || api_is_student_view_active()
+            || !Container::$container->get(UserHelper::class)->isPlatformAdmin() || api_is_student_view_active()
             || Container::$container->get(CidReqHelper::class)->hasContext()
         ) {
             throw new AccessDeniedHttpException();
@@ -39,7 +39,7 @@ final class PluginAdministrationAccess
     {
         $actor = api_get_current_user();
 
-        return $actor instanceof User && api_is_platform_admin()
+        return $actor instanceof User && Container::$container->get(UserHelper::class)->isPlatformAdmin()
             && (!Container::getAccessUrlUtil()->isMultiple()
                 || ($actor->isSuperAdmin() && Container::getAccessUrlScopeHelper()->isUnrestricted($actor)));
     }

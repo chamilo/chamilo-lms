@@ -224,11 +224,11 @@ class ChamiloHelper
      */
     public static function getLanguageVar(string $text, string $prefix = ''): string
     {
-        $text = api_replace_dangerous_char($text);
+        $text = FormatHelper::toSafeName($text);
         $text = str_replace(['-', ' ', '.'], '_', $text);
         $text = preg_replace('/_+/', '_', $text);
         // $text = str_replace('_', '', $text);
-        $text = api_underscore_to_camel_case($text);
+        $text = preg_replace_callback('/_([a-z])/', static fn (array $match): string => strtoupper($match[1]), ucfirst($text));
 
         return $prefix.$text;
     }

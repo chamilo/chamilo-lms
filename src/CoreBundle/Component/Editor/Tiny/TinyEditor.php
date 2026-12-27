@@ -46,7 +46,7 @@ class TinyEditor extends Editor
 
         if ('' === $value || '<html><head><title></title></head><body></body></html>' === $value) {
             // Load default CSS only when the editor is empty to provide a visual baseline
-            $style = api_get_bootstrap_and_font_awesome();
+            $style = '<link href="'.$this->getBaseUrl().'build/css/bootstrap.css" rel="stylesheet" type="text/css" />'."\n";
             $style .= Container::getThemeHelper()->getThemeAssetLinkTag('document.css');
         }
 

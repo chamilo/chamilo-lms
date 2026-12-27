@@ -27,6 +27,7 @@ use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Repository\SessionRelCourseRelUserRepository;
 use Chamilo\CoreBundle\Repository\TrackELoginRepository;
 use Chamilo\CoreBundle\Service\Admin\UserExportFile;
+use Chamilo\CoreBundle\Service\User\UserRoleOptions;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Event;
@@ -69,6 +70,7 @@ final class UserInformationController extends AbstractController
         private readonly SessionLabelHelper $sessionLabelHelper,
         private readonly TrackELoginRepository $trackELoginRepository,
         private readonly CourseTimeSpentHelper $courseTimeSpentHelper,
+        private readonly UserRoleOptions $userRoleOptions,
     ) {}
 
     #[Route('/admin/user-information-data/{id}', name: 'admin_user_information_data', requirements: ['id' => '\d+'], methods: ['GET'], priority: 10)]
@@ -76,8 +78,9 @@ final class UserInformationController extends AbstractController
     {
         [$user, $url] = $this->scope($id, $request);
 
+        $actor = $this->getUser();
         $loginAsUrl = null;
-        if ($this->canManageAccount($user) && $user->isActive() && api_can_login_as($id)) {
+        if ($actor instanceof User && $this->canManageAccount($user) && $user->isActive() && Container::getLoginAsAuthorizationChecker()->canLoginAs($actor, $user)) {
             $loginAsUrl = '/admin/user-list-login-as?'.http_build_query([
                 'user_id' => $id,
                 'sec_token' => $this->csrfTokens->getToken('login_as')->getValue(),
@@ -310,7 +313,7 @@ final class UserInformationController extends AbstractController
         return $actor instanceof User
             && !\in_array($user->getStatus(), [User::ANONYMOUS, User::ROLE_FALLBACK], true)
             && User::SOFT_DELETED !== $user->getActive()
-            && api_global_admin_can_edit_admin((int) $user->getId())
+            && Container::getAccessUrlScopeHelper()->canManageAccount($actor, $user)
             && (1 === $user->getPortals()->count() || ($actor->isSuperAdmin() && Container::getAccessUrlScopeHelper()->isUnrestricted($actor)));
     }
 
@@ -429,14 +432,14 @@ final class UserInformationController extends AbstractController
         if ('true' === $this->settingsManager->getSetting('certificate.transcript_enabled', true)) {
             $actions[] = ['label' => 'Transcript', 'icon' => 'certificate-selected', 'url' => '/transcript?userId='.$id];
         }
-        $canEdit = api_global_admin_can_edit_admin($id);
+        $actor = $this->getUser();
+        $canEdit = $actor instanceof User && Container::getAccessUrlScopeHelper()->canManageAccount($actor, $user);
         if (!$canEdit) {
             $actions = array_values(array_filter($actions, static fn (array $action): bool => 'Add Human Resources Manager to user' !== $action['label']));
         }
         if ($canManageAccount && SkillModel::isAllowed($id, false)) {
             $actions[] = ['label' => 'Add skill', 'icon' => 'shield-star', 'url' => '/main/skills/assign.php?user='.$id];
         }
-        $actor = $this->getUser();
         $portals = [];
         if ($this->accessUrls->isMultiple()) {
             $portals = [$url->getUrl()];
@@ -457,7 +460,7 @@ final class UserInformationController extends AbstractController
             ['label' => 'E-mail', 'value' => $user->getEmail()],
             ['label' => 'Phone', 'value' => (string) $user->getPhone()],
             ['label' => 'Course code', 'value' => (string) $user->getOfficialCode()],
-            ['label' => 'Status', 'value' => api_get_status_langvars()[$user->getStatus()] ?? $this->translator->trans('Learner')],
+            ['label' => 'Status', 'value' => $this->userRoleOptions->getStatusNames()[$user->getStatus()] ?? $this->translator->trans('Learner')],
         ];
         if ('' !== $creatorName) {
             $information[] = ['label' => 'Created by', 'value' => $creatorName];

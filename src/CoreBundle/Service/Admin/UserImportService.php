@@ -26,6 +26,7 @@ use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Repository\SessionRepository;
 use Chamilo\CoreBundle\Repository\TagRepository;
+use Chamilo\CoreBundle\Security\PasswordPolicyValidator;
 use Chamilo\CoreBundle\Service\Enrollment\CourseSubscriptionWriter;
 use Chamilo\CoreBundle\Service\Enrollment\SessionSubscriptionWriter;
 use Chamilo\CoreBundle\Service\Enrollment\UserCreationEnrollmentService;
@@ -81,6 +82,7 @@ final readonly class UserImportService
         private TagRepository $tagRepository,
         private CidReqHelper $cidReqHelper,
         private LanguageRepository $languageRepository,
+        private PasswordPolicyValidator $passwordPolicy,
     ) {}
 
     /**
@@ -220,8 +222,8 @@ final readonly class UserImportService
             if (!\in_array(UserAuthSource::PLATFORM, $auth, true)) {
                 $password = 'PLACEHOLDER';
             } elseif ('' === $password || !$this->enabled('security.admins_can_set_users_pass')) {
-                $password = api_generate_password();
-            } elseif ('0' === $password || \strlen($password) > 4096 || ($this->enabled('security.check_password') && !api_check_password($password))) {
+                $password = $this->passwordPolicy->generate();
+            } elseif ('0' === $password || \strlen($password) > 4096 || ($this->enabled('security.check_password') && !$this->passwordPolicy->isValid($password))) {
                 throw new UserImportValidationException('The password is too short');
             }
             $active = trim($row['Active'] ?? '1');

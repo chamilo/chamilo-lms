@@ -20,6 +20,7 @@ use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\LanguageRepository;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\SysAnnouncementRepository;
+use Chamilo\CoreBundle\Service\User\UserRoleOptions;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use DateTime;
 use DateTimeZone;
@@ -55,6 +56,7 @@ final class SystemAnnouncementAdministrationController extends AbstractControlle
         private readonly UserHelper $userHelper,
         private readonly CidReqHelper $cidReqHelper,
         private readonly LanguageRepository $languageRepository,
+        private readonly UserRoleOptions $userRoleOptions,
     ) {}
 
     #[Route('', name: 'admin_system_announcement_list', methods: ['GET'], priority: 10)]
@@ -113,7 +115,7 @@ final class SystemAnnouncementAdministrationController extends AbstractControlle
             }
             unset($option);
         }
-        $selectedRoles = array_values(array_unique(array_map('api_normalize_role_code', $announcement?->getRoles() ?? [])));
+        $selectedRoles = array_values(array_unique(array_map(UserRoleOptions::normalizeRole(...), $announcement?->getRoles() ?? [])));
         foreach ($selectedRoles as $role) {
             $roles[$role] ??= $role;
         }
@@ -174,7 +176,7 @@ final class SystemAnnouncementAdministrationController extends AbstractControlle
             return $this->reply(['error' => 'Invalid data'], 422);
         }
         $allowedRoles = $this->roles();
-        $existingRoles = $id ? array_map('api_normalize_role_code', $announcement->getRoles()) : [];
+        $existingRoles = $id ? array_map(UserRoleOptions::normalizeRole(...), $announcement->getRoles()) : [];
         foreach ($roles as $role) {
             if (!\is_string($role) || (!isset($allowedRoles[$role]) && !\in_array($role, $existingRoles, true))) {
                 return $this->reply(['error' => 'Invalid data'], 422);
@@ -305,8 +307,8 @@ final class SystemAnnouncementAdministrationController extends AbstractControlle
     private function roles(): array
     {
         $roles = ['ROLE_ANONYMOUS' => $this->translator->trans('Anonymous')];
-        foreach (api_get_roles() as $key => $label) {
-            $roles[api_normalize_role_code((string) $key)] = $label;
+        foreach ($this->userRoleOptions->getRoleNames() as $key => $label) {
+            $roles[UserRoleOptions::normalizeRole((string) $key)] = $label;
         }
 
         return $roles;

@@ -806,10 +806,10 @@ final class SessionOverviewController extends AbstractController
             }
             $user = $this->em->find(User::class, $userId);
             $actor = $this->getUser();
-            if (!$user instanceof User || !$this->canManageCourseUser($user, $url)
+            if (!$user instanceof User || !$actor instanceof User || !$this->canManageCourseUser($user, $url)
                 || \in_array($user->getStatus(), [User::ANONYMOUS, User::ROLE_FALLBACK], true)
                 || User::SOFT_DELETED === $user->getActive()
-                || !api_global_admin_can_edit_admin($userId)
+                || !Container::getAccessUrlScopeHelper()->canManageAccount($actor, $user)
                 || ($this->userHelper->hasRole('ROLE_STUDENT_BOSS') && !$this->userRepository->isUserBossOfStudent($userId, $this->userHelper->getCurrentId()))
                 || (1 !== $user->getPortals()->count() && !($actor instanceof User && $actor->isSuperAdmin() && Container::getAccessUrlScopeHelper()->isUnrestricted($actor)))
                 || !\in_array(Session::STUDENT, $this->sessionCourseUserRepository->getUserStatuses($id, $courseId, $userId), true)

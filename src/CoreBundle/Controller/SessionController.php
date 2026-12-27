@@ -78,7 +78,6 @@ class SessionController extends AbstractController
         EntityManagerInterface $em
     ): Response {
         $requestSession = $request->getSession();
-        $htmlHeadXtra[] = api_get_asset('readmore-js/readmore.js');
 
         $sessionId = $session->getId();
         $courses = [];

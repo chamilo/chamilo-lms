@@ -19,6 +19,7 @@ use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Helpers\UsernameHelper;
 use Chamilo\CoreBundle\Repository\Node\IllustrationRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
+use Chamilo\CoreBundle\Security\PasswordPolicyValidator;
 use Chamilo\CoreBundle\Service\Enrollment\UserCreationEnrollmentService;
 use Chamilo\CoreBundle\Service\User\NewUser;
 use Chamilo\CoreBundle\Service\User\UserRefusedException;
@@ -79,6 +80,7 @@ final class UserAddController extends AbstractController
         private readonly UserRoleOptions $userRoleOptions,
         private readonly CidReqHelper $cidReqHelper,
         private readonly NameConventionHelper $nameConventionHelper,
+        private readonly PasswordPolicyValidator $passwordPolicy,
     ) {}
 
     #[Route('/admin/user-add-data', name: 'admin_user_add_data', methods: ['GET'])]
@@ -162,13 +164,13 @@ final class UserAddController extends AbstractController
         }
 
         $roles = array_values(array_unique(array_map(
-            'api_normalize_role_code',
+            UserRoleOptions::normalizeRole(...),
             array_filter((array) $payload->all('roles'), static fn (mixed $role): bool => \is_scalar($role) && '' !== (string) $role)
         )));
         if ([] === $roles || !$this->userRoleOptions->areAllowed($roles)) {
             return $this->json(['error' => $this->translator->trans('Error')], Response::HTTP_FORBIDDEN);
         }
-        $status = api_status_from_roles($roles);
+        $status = UserRoleOptions::getStatusFromRoles($roles);
 
         $allowedAuthSources = array_map('strval', array_keys($this->authSourceMap()));
         $submittedAuthSources = array_values(array_intersect(
@@ -189,13 +191,13 @@ final class UserAddController extends AbstractController
             if ('' === $password || '0' === $password) {
                 return $this->json(['error' => $this->translator->trans('The password is too short')], Response::HTTP_BAD_REQUEST);
             }
-            if ('true' === $this->settingsManager->getSetting('security.check_password', true) && !api_check_password($password)) {
+            if ('true' === $this->settingsManager->getSetting('security.check_password', true) && !$this->passwordPolicy->isValid($password)) {
                 return $this->json([
-                    'error' => $this->translator->trans('this password  is too simple. Use a pass like this').': '.api_generate_password(),
+                    'error' => $this->translator->trans('this password  is too simple. Use a pass like this').': '.$this->passwordPolicy->generate(),
                 ], Response::HTTP_BAD_REQUEST);
             }
         } else {
-            $password = api_generate_password();
+            $password = $this->passwordPolicy->generate();
         }
 
         // Mirrors the legacy page's unconditional server-side override: when

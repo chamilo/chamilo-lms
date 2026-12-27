@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\CourseBundle\Component\CourseCopy\Moodle\Activities;
 
+use Chamilo\CourseBundle\Component\CourseCopy\CourseArchiver;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\ResourceFile;
 use Chamilo\CoreBundle\Entity\ResourceNode;
@@ -52,7 +53,7 @@ class CourseMetaExport
     public function export(string $exportDir, bool $includeCourseSettings = false): void
     {
         $base = rtrim($exportDir, '/').'/chamilo/course';
-        if (!is_dir($base) && !@mkdir($base, api_get_permissions_for_new_directories(), true) && !is_dir($base)) {
+        if (!is_dir($base) && !@mkdir($base, CourseArchiver::getDirectoryPermissions(), true) && !is_dir($base)) {
             @error_log('[CourseMetaExport] ERROR cannot create '.$base);
 
             return;

@@ -8,6 +8,7 @@ namespace Chamilo\CoreBundle\Helpers;
 
 use Chamilo\CoreBundle\Entity\Session;
 use DateTimeInterface;
+use IntlDateFormatter;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
@@ -61,12 +62,11 @@ final class SessionLabelHelper
 
     private function getPeriod(?DateTimeInterface $start, ?DateTimeInterface $end, bool $showTime): string
     {
-        $format = $showTime ? DATE_TIME_FORMAT_LONG_24H : DATE_FORMAT_LONG_NO_DAY;
         [$from, $until] = array_map(
-            static function (?DateTimeInterface $date) use ($showTime, $format): string {
+            static function (?DateTimeInterface $date) use ($showTime): string {
                 $local = DateTimeHelper::localTime($date, null, null, true, $showTime);
 
-                return empty($local) ? '' : (string) api_format_date($local, $format);
+                return empty($local) ? '' : DateTimeHelper::format($local, IntlDateFormatter::FULL, IntlDateFormatter::SHORT);
             },
             [$start, $end]
         );

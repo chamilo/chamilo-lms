@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\CourseBundle\Component\CourseCopy\Moodle\Builder;
 
+use Chamilo\CourseBundle\Component\CourseCopy\CourseArchiver;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CourseBundle\Component\CourseCopy\Moodle\Activities\QuizExport;
 use Chamilo\CourseBundle\Component\CourseCopy\Resources\CalendarEvent;
@@ -65,7 +66,7 @@ class CourseExport
     {
         $courseDir = $exportDir.'/course';
         if (!is_dir($courseDir)) {
-            mkdir($courseDir, api_get_permissions_for_new_directories(), true);
+            mkdir($courseDir, CourseArchiver::getDirectoryPermissions(), true);
         }
 
         $this->createCourseXml($courseDir);

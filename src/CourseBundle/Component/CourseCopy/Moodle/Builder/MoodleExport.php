@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\CourseBundle\Component\CourseCopy\Moodle\Builder;
 
+use Chamilo\CourseBundle\Component\CourseCopy\CourseArchiver;
 use Chamilo\CoreBundle\Entity\ResourceFile;
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Framework\Container;
@@ -119,7 +120,7 @@ class MoodleExport
         $tempDir = Container::getCacheDir().$exportDir;
 
         if (!is_dir($tempDir)) {
-            if (!mkdir($tempDir, api_get_permissions_for_new_directories(), true)) {
+            if (!mkdir($tempDir, CourseArchiver::getDirectoryPermissions(), true)) {
                 @error_log('[MoodleExport::export] ERROR cannot create tempDir='.$tempDir);
 
                 throw new Exception(Container::getTranslator()->trans('Unable to create the folder.'));
@@ -1818,7 +1819,7 @@ class MoodleExport
         $hashById = $this->buildExportedDocumentHashMap($exportDir);
 
         $indexDir = rtrim($exportDir, '/').'/chamilo/document';
-        if (!is_dir($indexDir) && !@mkdir($indexDir, api_get_permissions_for_new_directories(), true) && !is_dir($indexDir)) {
+        if (!is_dir($indexDir) && !@mkdir($indexDir, CourseArchiver::getDirectoryPermissions(), true) && !is_dir($indexDir)) {
             @error_log('[MoodleExport::exportDocumentIndex] ERROR cannot create '.$indexDir);
 
             return;

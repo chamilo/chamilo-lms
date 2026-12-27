@@ -1399,13 +1399,9 @@ final class SearchController extends AbstractController
             return $lang;
         }
 
-        if (\function_exists('api_get_language_isocode')) {
-            $iso = LanguageHelper::getRequestLocale();
-            $iso = trim($iso);
-
-            if ('' !== $iso) {
-                return $iso;
-            }
+        $iso = trim(LanguageHelper::getRequestLocale());
+        if ('' !== $iso) {
+            return $iso;
         }
 
         $locale = trim((string) $request->getLocale());

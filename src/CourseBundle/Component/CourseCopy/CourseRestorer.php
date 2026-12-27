@@ -7713,7 +7713,7 @@ class CourseRestorer
                 $wiki->setScore(isset($src->score) ? (int) $src->score : 0);
                 $wiki->setLinksto((string) ($src->linksto ?? ''));
                 $wiki->setTag((string) ($src->tag ?? ''));
-                $wiki->setUserIp((string) ($src->user_ip ?? api_get_real_ip()));
+                $wiki->setUserIp((string) ($src->user_ip ?? Container::getRequest()?->getClientIp() ?? '127.0.0.1'));
 
                 if (method_exists($wiki, 'setParent')) {
                     $wiki->setParent($courseEntity);
@@ -9571,7 +9571,7 @@ class CourseRestorer
         $target = rtrim($srcRoot, '/').'/'.$targetRel;
         $targetDir = \dirname($target);
 
-        if (!is_dir($targetDir) && !@mkdir($targetDir, api_get_permissions_for_new_directories(), true) && !is_dir($targetDir)) {
+        if (!is_dir($targetDir) && !@mkdir($targetDir, CourseArchiver::getDirectoryPermissions(), true) && !is_dir($targetDir)) {
             $DBG('html.rewrite.zip.mkdir_failed', [
                 'rel' => $targetRel,
                 'targetDir' => $targetDir,
@@ -9596,7 +9596,7 @@ class CourseRestorer
             $aliasDir = \dirname($aliasTarget);
 
             if (!is_dir($aliasDir)) {
-                @mkdir($aliasDir, api_get_permissions_for_new_directories(), true);
+                @mkdir($aliasDir, CourseArchiver::getDirectoryPermissions(), true);
             }
 
             if (!is_file($aliasTarget)) {

@@ -17,6 +17,7 @@ use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AuthenticationConfigHelper;
 use Chamilo\CoreBundle\Helpers\LanguageHelper;
 use Chamilo\CoreBundle\Helpers\NotificationEventAdministrationAccess;
+use Chamilo\CoreBundle\Helpers\PluginHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Installer\InstallerGate;
 use Chamilo\CoreBundle\Installer\MigrationHistoryRecorder;
@@ -44,6 +45,8 @@ use Symfony\Contracts\Cache\ItemInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Throwable;
 
+use const FILTER_VALIDATE_BOOL;
+
 #[IsGranted(new Expression('is_granted("ROLE_ADMIN") or is_granted("ROLE_SESSION_MANAGER")'))]
 #[Route('/admin/index', name: 'admin_index_blocks')]
 class IndexBlocksController extends BaseController
@@ -70,6 +73,7 @@ class IndexBlocksController extends BaseController
         private readonly UserHelper $userHelper,
         #[Autowire('%kernel.project_dir%')]
         private readonly string $projectDir,
+        private readonly PluginHelper $pluginHelper,
     ) {
         $this->isLdapActive = $authConfigHelper->getLdapConfig()['enabled'];
     }
@@ -600,7 +604,7 @@ class IndexBlocksController extends BaseController
             ];
         }
 
-        if ('true' === api_get_plugin_setting('dictionary', 'enable_plugin_dictionary')) {
+        if (filter_var($this->pluginHelper->getPluginSetting('dictionary', 'enable_plugin_dictionary'), FILTER_VALIDATE_BOOL)) {
             $items[] = [
                 'class' => 'item-dictionary',
                 'url' => $this->accessUrlHelper->getRequestBaseUrl().'plugin/Dictionary/terms.php',
@@ -630,7 +634,7 @@ class IndexBlocksController extends BaseController
             ];
         }
 
-        $allowJustification = 'true' === api_get_plugin_setting('justification', 'tool_enable');
+        $allowJustification = $this->pluginHelper->isPluginEnabled('justification');
 
         if ($allowJustification) {
             $items[] = [
@@ -1114,7 +1118,7 @@ class IndexBlocksController extends BaseController
 
         // Multi-URL diagnostics link to global-administrator-only pages.
         if ($this->isGlobalAdmin) {
-            if (api_is_admin_in_all_active_urls()) {
+            if ($this->isInEveryActiveUrl()) {
                 $items[] = [
                     'class' => 'item-health-check-admin-urls text-success',
                     'route' => ['name' => 'AccessUrlManage'],
@@ -1291,5 +1295,17 @@ class IndexBlocksController extends BaseController
                 'label' => $this->translator->trans('Room availability finder'),
             ],
         ];
+    }
+
+    private function isInEveryActiveUrl(): bool
+    {
+        $user = $this->userHelper->getCurrent();
+        foreach ($this->accessUrlRepository->findBy(['active' => 1]) as $url) {
+            if (null === $user || !$this->accessUrlRepository->isUrlActiveForUser($url, $user)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 }

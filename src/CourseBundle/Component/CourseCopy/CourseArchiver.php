@@ -92,6 +92,16 @@ class CourseArchiver
     }
 
     /**
+     * Permissions for the directories that the copies and the backups create.
+     */
+    public static function getDirectoryPermissions(): int
+    {
+        $permissions = trim((string) Container::getSettingsManager()->getSetting('document.permissions_for_new_directories', true));
+
+        return (int) octdec('' !== $permissions && '0' !== $permissions ? $permissions : '0777');
+    }
+
+    /**
      * @return string
      */
     public static function getBackupDir()
@@ -104,7 +114,7 @@ class CourseArchiver
      */
     public static function createBackupDir()
     {
-        $perms = api_get_permissions_for_new_directories();
+        $perms = self::getDirectoryPermissions();
         $dir = self::getBackupDir();
         $fs = new Filesystem();
         $fs->mkdir($dir, $perms);
@@ -151,7 +161,7 @@ class CourseArchiver
         self::cleanBackupDir();
         self::createBackupDir();
 
-        $perm_dirs = api_get_permissions_for_new_directories();
+        $perm_dirs = self::getDirectoryPermissions();
         $backupDirectory = self::getBackupDir();
 
         // Create a temp directory

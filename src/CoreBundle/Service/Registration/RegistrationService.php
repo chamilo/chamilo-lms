@@ -11,6 +11,7 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\ChamiloHelper;
+use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
 use Chamilo\CoreBundle\Helpers\LanguageHelper;
 use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
@@ -18,6 +19,7 @@ use Chamilo\CoreBundle\Helpers\UsernameHelper;
 use Chamilo\CoreBundle\Repository\LanguageRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Security\LoginCaptchaManager;
+use Chamilo\CoreBundle\Security\PasswordPolicyValidator;
 use Chamilo\CoreBundle\Service\CourseInvitation\CourseInvitationRegistrationGate;
 use Chamilo\CoreBundle\Service\User\NewUser;
 use Chamilo\CoreBundle\Service\User\UserAccountNotifier;
@@ -82,6 +84,8 @@ class RegistrationService
         private readonly UserAccountNotifier $userAccountNotifier,
         private readonly AccessUrlHelper $accessUrlHelper,
         private readonly LanguageRepository $languageRepository,
+        private readonly PasswordPolicyValidator $passwordPolicy,
+        private readonly IsAllowedToEditHelper $isAllowedToEdit,
     ) {}
 
     /**
@@ -233,10 +237,10 @@ class RegistrationService
             $errors['pass1'] = $this->tooLong(self::PASSWORD_MAX_LENGTH);
         } elseif ($password !== $confirmation) {
             $errors['pass2'] = $this->translator->trans('You have typed two different passwords');
-        } elseif ($rules->checkPassword && !api_check_password($password)) {
-            $errors['pass1'] = $this->translator->trans('this password  is too simple. Use a pass like this').': '.api_generate_password();
-        } elseif ($rules->strengthChecker && !api_check_password($password)) {
-            $errors['pass1'] = $this->translator->trans('Password too easy to guess').': '.api_generate_password();
+        } elseif ($rules->checkPassword && !$this->passwordPolicy->isValid($password)) {
+            $errors['pass1'] = $this->translator->trans('this password  is too simple. Use a pass like this').': '.$this->passwordPolicy->generate();
+        } elseif ($rules->strengthChecker && !$this->passwordPolicy->isValid($password)) {
+            $errors['pass1'] = $this->translator->trans('Password too easy to guess').': '.$this->passwordPolicy->generate();
         }
         if ('' === $confirmation && !isset($errors['pass2'])) {
             $errors['pass2'] = $required;
@@ -576,7 +580,7 @@ class RegistrationService
         }
 
         if (COURSEMANAGER === $status) {
-            if (api_is_allowed_to_create_course()) {
+            if ($this->isAllowedToEdit->canCreateCourse()) {
                 $after['message'] = $t('You can now create your course');
             }
             $createLabel = 'true' === $this->settingsManager->getSetting('course_validation', true) ? 'Create a course request' : 'Create a course';

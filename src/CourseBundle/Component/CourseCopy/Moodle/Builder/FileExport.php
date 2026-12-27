@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\CourseBundle\Component\CourseCopy\Moodle\Builder;
 
+use Chamilo\CourseBundle\Component\CourseCopy\CourseArchiver;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CourseBundle\Component\CourseCopy\Moodle\Activities\ActivityExport;
 use Chamilo\CourseBundle\Component\CourseCopy\Moodle\Activities\CourseMetaExport;
@@ -57,7 +58,7 @@ class FileExport
     {
         $filesDir = $exportDir.'/files';
         if (!is_dir($filesDir)) {
-            mkdir($filesDir, api_get_permissions_for_new_directories(), true);
+            mkdir($filesDir, CourseArchiver::getDirectoryPermissions(), true);
         }
 
         $this->createPlaceholderFile($filesDir);
@@ -273,7 +274,7 @@ class FileExport
 
         $exportSubDir = rtrim($filesDir, '/').'/'.$subDir;
         if (!is_dir($exportSubDir)) {
-            mkdir($exportSubDir, api_get_permissions_for_new_directories(), true);
+            mkdir($exportSubDir, CourseArchiver::getDirectoryPermissions(), true);
         }
 
         $destinationFile = $exportSubDir.'/'.$contenthash;

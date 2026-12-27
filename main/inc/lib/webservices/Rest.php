@@ -228,6 +228,12 @@ class Rest extends WebService
             throw new Exception(get_lang('InvalidApiKey'));
         }
 
+        $error = UserManager::getClosedAccountError((int) UserManager::get_user_id_from_username($username));
+
+        if ('' !== $error) {
+            throw new Exception(get_lang('account_expired' === $error ? 'AccountExpired' : 'AccountInactive'));
+        }
+
         return new self($username, $apiKey);
     }
 

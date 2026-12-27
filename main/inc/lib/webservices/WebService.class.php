@@ -82,7 +82,7 @@ class WebService
     }
 
     /**
-     * Check whether the username and password are valid.
+     * Check whether the username and password are valid and the account is open.
      *
      * @param string $username
      * @param string $password
@@ -108,7 +108,7 @@ class WebService
             $password,
             $user->getSalt(),
             $user->getId()
-        );
+        ) && '' === UserManager::getClosedAccountError($user->getId());
     }
 
     /**

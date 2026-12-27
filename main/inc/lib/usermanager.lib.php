@@ -196,6 +196,27 @@ class UserManager
     }
 
     /**
+     * Why the account cannot be used: its login error code, or an empty string if the account is open.
+     */
+    public static function getClosedAccountError(int $userId): string
+    {
+        $sql = "SELECT active, expiration_date
+                FROM ".Database::get_main_table(TABLE_MAIN_USER)."
+                WHERE id = $userId";
+        $account = Database::fetch_assoc(Database::query($sql));
+
+        if (empty($account) || 1 !== (int) $account['active']) {
+            return 'account_inactive';
+        }
+
+        if (!empty($account['expiration_date']) && $account['expiration_date'] <= date('Y-m-d H:i:s')) {
+            return 'account_expired';
+        }
+
+        return '';
+    }
+
+    /**
      * Encrypt the password using the current encoder.
      *
      * @param string $raw The clear password

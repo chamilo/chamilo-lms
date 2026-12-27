@@ -488,8 +488,7 @@ final class CareerManagementController extends AbstractController
 
             // The legacy copy is synchronous and uses the current legacy user and portal.
             // Reject inconsistent contexts before creating anything.
-            if ([] !== $graph['sessions'] && ((int) api_get_user_id() !== (int) $actor->getId()
-                || api_get_current_access_url_id() !== $portalId
+            if ([] !== $graph['sessions'] && (!$this->accessUrls->isLegacyContextOf($actor, $this->accessUrls->getCurrent())
                 || Database::getManager()->getConnection() !== $this->em->getConnection())) {
                 return $this->reply(['error' => 'Access denied.'], 403);
             }

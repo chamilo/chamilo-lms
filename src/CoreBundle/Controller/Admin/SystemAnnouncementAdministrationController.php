@@ -16,6 +16,7 @@ use Chamilo\CoreBundle\Entity\Usergroup;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\DateTimeHelper;
+use Chamilo\CoreBundle\Helpers\StudentViewHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\LanguageRepository;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
@@ -57,6 +58,7 @@ final class SystemAnnouncementAdministrationController extends AbstractControlle
         private readonly CidReqHelper $cidReqHelper,
         private readonly LanguageRepository $languageRepository,
         private readonly UserRoleOptions $userRoleOptions,
+        private readonly StudentViewHelper $studentView,
     ) {}
 
     #[Route('', name: 'admin_system_announcement_list', methods: ['GET'], priority: 10)]
@@ -275,8 +277,8 @@ final class SystemAnnouncementAdministrationController extends AbstractControlle
         $portal = $multi ? $this->urls->findOneBy(['url' => $request->getSchemeAndHttpHost().'/']) : $this->accessUrls->getCurrent();
         if (!$actor instanceof User || !$actor->isActive() || !$portal instanceof AccessUrl || !$portal->getId()
             || 1 !== $portal->getActive() || $portal->isLoginOnly() || !$this->urls->isUrlActiveForUser($portal, $actor)
-            || api_get_user_id() !== $actor->getId() || api_get_current_access_url_id() !== $portal->getId()
-            || !$this->userHelper->isPlatformAdmin(true) || api_is_student_view_active()
+            || !$this->accessUrls->isLegacyContextOf($actor, $portal)
+            || !$this->userHelper->isPlatformAdmin(true) || $this->studentView->isActive()
             || $this->cidReqHelper->hasContext()) {
             throw $this->createAccessDeniedException();
         }

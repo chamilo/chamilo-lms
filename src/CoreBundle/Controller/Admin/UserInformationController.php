@@ -286,7 +286,7 @@ final class UserInformationController extends AbstractController
             || !$url instanceof AccessUrl || null === $url->getId()
             || !$this->urls->isUrlActiveForUser($url, $actor)
             || ($this->urls->count([]) > 1 && $url->getUrl() !== $request->getSchemeAndHttpHost().'/')
-            || api_get_user_id() !== $actor->getId() || api_get_current_access_url_id() !== $url->getId()
+            || !$this->accessUrls->isLegacyContextOf($actor, $url)
             || ($this->userHelper->hasRole('ROLE_STUDENT_BOSS') && !$this->userRepository->isUserBossOfStudent($id, (int) $actor->getId()))
         ) {
             throw $this->createAccessDeniedException();

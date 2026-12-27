@@ -216,7 +216,7 @@ final class CourseEnrollmentController extends AbstractController
         if (!$actor instanceof User || !$actor->isActive() || null === $url || 1 !== $url->getActive() || null === $url->getId()
             || !$this->urls->isUrlActiveForUser($url, $actor)
             || ($this->urls->count([]) > 1 && $url->getUrl() !== $request->getSchemeAndHttpHost().'/')
-            || api_get_user_id() !== $actor->getId() || api_get_current_access_url_id() !== $url->getId()) {
+            || !$this->accessUrls->isLegacyContextOf($actor, $url)) {
             throw $this->createAccessDeniedException();
         }
 

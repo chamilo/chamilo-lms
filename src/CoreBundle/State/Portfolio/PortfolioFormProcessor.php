@@ -280,9 +280,7 @@ final readonly class PortfolioFormProcessor implements ProcessorInterface
             $path = '/resources/portfolio/'.(int) $course->getResourceNode()?->getId()
                 .'/item/'.(int) $item->getId().'?cid='.(int) $course->getId()
                 .($session instanceof Session ? '&sid='.(int) $session->getId() : '');
-            $url = \function_exists('api_get_path') && \defined('WEB_PATH')
-                ? rtrim($this->accessUrlHelper->getCurrentBaseUrl(), '/').$path
-                : $path;
+            $url = rtrim($this->accessUrlHelper->getCurrentBaseUrl(), '/').$path;
             $subject = \sprintf('[Portfolio] New post in course %s', $courseTitle);
             $content = \sprintf(
                 'There is a new post by %s in the portfolio of course %s. <a href="%s">Open it</a>.',

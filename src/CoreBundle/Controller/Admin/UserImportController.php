@@ -219,13 +219,13 @@ final class UserImportController extends AbstractController
     {
         $actor = $this->getUser();
         $url = $this->accessUrlHelper->getCurrent();
-        if (!$actor instanceof User || !$actor->isActive() || !$url instanceof AccessUrl || null === $url->getId() || 1 !== $url->getActive() || $url->isLoginOnly() || !$this->urls->isUrlActiveForUser($url, $actor) || $actor->getId() !== (int) api_get_user_id()) {
+        if (!$actor instanceof User || !$actor->isActive() || !$url instanceof AccessUrl || null === $url->getId() || 1 !== $url->getActive() || $url->isLoginOnly() || !$this->urls->isUrlActiveForUser($url, $actor) || !$this->accessUrlHelper->isLegacyContextOf($actor, $url)) {
             throw $this->createAccessDeniedException();
         }
         if (!$this->isGranted('ROLE_ADMIN') && $this->import->enabled('session.limit_session_admin_role')) {
             throw $this->createAccessDeniedException();
         }
-        if ($this->accessUrlHelper->isMultiple() && ($url->getUrl() !== $request->getSchemeAndHttpHost().'/' || $url->getId() !== (int) api_get_current_access_url_id())) {
+        if ($this->accessUrlHelper->isMultiple() && $url->getUrl() !== $request->getSchemeAndHttpHost().'/') {
             throw $this->createAccessDeniedException();
         }
 

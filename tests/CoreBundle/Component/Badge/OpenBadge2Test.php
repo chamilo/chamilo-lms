@@ -42,6 +42,7 @@ final class OpenBadge2Test extends TestCase
         $container->set(SettingsManager::class, $settingsManager);
         $accessUrlHelper = $this->createStub(AccessUrlHelper::class);
         $accessUrlHelper->method('getRequestBaseUrl')->willReturn('https://example.org/');
+        $accessUrlHelper->method('getCurrentId')->willReturn(1);
         $container->set(AccessUrlHelper::class, $accessUrlHelper);
         LegacyContainer::setContainer($container);
     }

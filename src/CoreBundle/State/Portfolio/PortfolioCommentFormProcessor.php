@@ -240,7 +240,7 @@ final readonly class PortfolioCommentFormProcessor implements ProcessorInterface
     private function notifyPortfolioComment(PortfolioComment $comment): void
     {
         try {
-            if (!class_exists(PortfolioNotifier::class) && \function_exists('api_get_path') && \defined('SYS_CODE_PATH')) {
+            if (!class_exists(PortfolioNotifier::class)) {
                 $path = $this->projectDir.'/public/main/inc/lib/PortfolioNotifier.php';
                 if (is_file($path)) {
                     require_once $path;

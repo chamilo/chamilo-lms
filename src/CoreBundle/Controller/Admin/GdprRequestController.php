@@ -14,6 +14,7 @@ use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AdminPageQueryHelper;
 use Chamilo\CoreBundle\Helpers\DateTimeHelper;
 use Chamilo\CoreBundle\Helpers\NameConventionHelper;
+use Chamilo\CoreBundle\Helpers\StudentViewHelper;
 use Chamilo\CoreBundle\Helpers\UserAnonymizationHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
@@ -56,6 +57,7 @@ final class GdprRequestController extends AbstractController
         private readonly UserRoleOptions $userRoleOptions,
         #[Autowire('%deny_delete_users%')]
         private readonly bool $denyDeleteUsers,
+        private readonly StudentViewHelper $studentView,
     ) {}
 
     #[Route('', name: 'list', methods: ['GET'], priority: 10)]
@@ -170,10 +172,10 @@ final class GdprRequestController extends AbstractController
         }
         $userId = (int) $user->getId();
         $actor = $this->getUser();
-        if (!$actor instanceof User || (int) api_get_user_id() !== $actor->getId()
-            || !$this->userHelper->isPlatformAdmin() || api_is_student_view_active()
-            || !Container::getAccessUrlScopeHelper()->canManageAccount($actor, $user)
-            || ($this->accessUrls->isMultiple() && api_get_current_access_url_id() !== $this->portalId())) {
+        $portal = $this->accessUrls->getCurrent();
+        if (!$actor instanceof User || null === $portal || !$this->accessUrls->isLegacyContextOf($actor, $portal)
+            || !$this->userHelper->isPlatformAdmin() || $this->studentView->isActive()
+            || !Container::getAccessUrlScopeHelper()->canManageAccount($actor, $user)) {
             throw $this->createAccessDeniedException();
         }
 

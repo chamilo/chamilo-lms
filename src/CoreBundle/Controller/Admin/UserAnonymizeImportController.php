@@ -206,14 +206,14 @@ final class UserAnonymizeImportController extends AbstractController
     {
         $actor = $this->getUser();
         $url = $this->accessUrlHelper->getCurrent();
-        if (!$actor instanceof User || !$actor->isActive() || !$url instanceof AccessUrl || null === $url->getId() || 1 !== $url->getActive() || $url->isLoginOnly() || !$this->urls->isUrlActiveForUser($url, $actor) || $actor->getId() !== (int) api_get_user_id()) {
+        if (!$actor instanceof User || !$actor->isActive() || !$url instanceof AccessUrl || null === $url->getId() || 1 !== $url->getActive() || $url->isLoginOnly() || !$this->urls->isUrlActiveForUser($url, $actor) || !$this->accessUrlHelper->isLegacyContextOf($actor, $url)) {
             throw $this->createAccessDeniedException();
         }
         // Anonymization requires the same delegation as individual anonymization.
         if (!$this->isGranted('ROLE_ADMIN') && 'true' !== $this->settings->getSetting('session.allow_delete_user_for_session_admin')) {
             throw $this->createAccessDeniedException();
         }
-        if ($this->accessUrlHelper->isMultiple() && ($url->getUrl() !== $request->getSchemeAndHttpHost().'/' || $url->getId() !== (int) api_get_current_access_url_id())) {
+        if ($this->accessUrlHelper->isMultiple() && $url->getUrl() !== $request->getSchemeAndHttpHost().'/') {
             throw $this->createAccessDeniedException();
         }
         if (0 !== (int) $this->cidReqHelper->getSessionId()) {

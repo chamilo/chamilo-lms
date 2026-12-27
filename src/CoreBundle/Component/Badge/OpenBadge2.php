@@ -24,7 +24,7 @@ final class OpenBadge2
 
     public static function assertCurrentSite(Skill $skill): void
     {
-        if ($skill->getAccessUrlId() !== (int) api_get_current_access_url_id()) {
+        if ($skill->getAccessUrlId() !== Container::getAccessUrlUtil()->getCurrentId()) {
             throw new RuntimeException('The badge does not belong to this site.');
         }
     }

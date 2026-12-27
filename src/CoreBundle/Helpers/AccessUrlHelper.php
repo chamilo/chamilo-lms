@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Helpers;
 
 use Chamilo\CoreBundle\Entity\AccessUrl;
+use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Pdp\Rules;
@@ -93,6 +94,22 @@ readonly class AccessUrlHelper
     public function getCurrentId(): int
     {
         return $this->getCurrent()?->getId() ?? 1;
+    }
+
+    /**
+     * Whether the legacy code would work for this user and this URL too.
+     *
+     * The pages that still call legacy writers check it first: those take the user from the session, where
+     * LegacyListener leaves him, and not from the security token.
+     */
+    public function isLegacyContextOf(User $user, AccessUrl $url): bool
+    {
+        $request = $this->requestStack->getCurrentRequest();
+        $legacyUser = true === $request?->hasSession() ? $request->getSession()->get('_user') : null;
+
+        return null !== $user->getId()
+            && $user->getId() === (int) ($legacyUser['id'] ?? 0)
+            && $url->getId() === $this->getCurrentId();
     }
 
     /**

@@ -10,10 +10,13 @@ use Chamilo\CoreBundle\Component\Editor\Editor;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\SystemTemplate;
 use Chamilo\CoreBundle\Entity\Templates;
+use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
 use Chamilo\CoreBundle\Helpers\LanguageHelper;
+use Chamilo\CoreBundle\Helpers\UserHelper;
 
 use const JSON_UNESCAPED_SLASHES;
 
@@ -206,7 +209,7 @@ class TinyEditor extends Editor
     {
         $templates = $this->getEmptyTemplate();
 
-        if (api_is_allowed_to_edit(false, true)) {
+        if (Container::$container->get(IsAllowedToEditHelper::class)->check(coach: true)) {
             $platformTemplates = $this->getPlatformTemplates();
             $templates = array_merge($templates, $platformTemplates);
         }
@@ -357,7 +360,7 @@ class TinyEditor extends Editor
      */
     private function getLegacyManagerBaseUrl(bool $onlyPersonalfiles): ?string
     {
-        $user = api_get_user_entity();
+        $user = Container::$container->get(UserHelper::class)->getCurrent();
         $course = Container::$container->get(CidReqHelper::class)->getDoctrineCourseEntity();
 
         // Prefer Documents manager when in a course (unless explicitly forced to personal files)
@@ -458,12 +461,12 @@ class TinyEditor extends Editor
     private function getPersonalTemplates($userId = 0)
     {
         if (empty($userId)) {
-            $userId = api_get_user_id();
+            $userId = Container::$container->get(UserHelper::class)->getCurrentId();
         }
 
         $entityManager = Container::getEntityManager();
         $templatesRepo = $entityManager->getRepository(Templates::class);
-        $user = api_get_user_entity($userId);
+        $user = $entityManager->find(User::class, (int) $userId);
         $course = $entityManager->find(Course::class, (int) Container::$container->get(CidReqHelper::class)->getCourseId());
 
         if (!$user || !$course) {
@@ -499,7 +502,7 @@ class TinyEditor extends Editor
 
         $this->addTemplateLanguageCandidates($candidates, LanguageHelper::getRequestLocale());
 
-        $user = api_get_user_entity();
+        $user = Container::$container->get(UserHelper::class)->getCurrent();
 
         if ($user && method_exists($user, 'getLocale')) {
             $this->addTemplateLanguageCandidates($candidates, $user->getLocale());

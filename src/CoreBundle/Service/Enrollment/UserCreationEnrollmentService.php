@@ -52,7 +52,7 @@ final readonly class UserCreationEnrollmentService
 
         // AccessUrlHelper has a main-portal fallback; that is not sufficient to
         // authorize enrollment on an unknown host in a multi-URL installation.
-        if ($this->accessUrlHelper->isMultiple() && (rtrim($url->getUrl(), '/') !== $request->getSchemeAndHttpHost() || $url->getId() !== api_get_current_access_url_id())) {
+        if ($this->accessUrlHelper->isMultiple() && rtrim($url->getUrl(), '/') !== $request->getSchemeAndHttpHost()) {
             return null;
         }
 

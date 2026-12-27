@@ -10,6 +10,7 @@ use Chamilo\CoreBundle\Component\Editor\Toolbar;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
 use Chamilo\CoreBundle\Helpers\LanguageHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 
@@ -28,7 +29,7 @@ class Basic extends Toolbar
         $config = [],
         $prefix = null
     ) {
-        $isAllowedToEdit = api_is_allowed_to_edit();
+        $isAllowedToEdit = Container::$container->get(IsAllowedToEditHelper::class)->check();
         $isPlatformAdmin = Container::$container->get(UserHelper::class)->isPlatformAdmin();
 
         // Build the candidate list based on platform settings (we will filter by availability later)

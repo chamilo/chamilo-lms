@@ -15,6 +15,7 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\StudentViewHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Service\Admin\ResourceSequenceGraph;
@@ -44,6 +45,7 @@ final class ResourceSequenceController extends AbstractController
         private readonly AccessUrlRepository $urls,
         private readonly UserHelper $userHelper,
         private readonly CidReqHelper $cidReqHelper,
+        private readonly StudentViewHelper $studentView,
     ) {}
 
     #[Route('', name: 'list', methods: ['GET'], priority: 10)]
@@ -299,8 +301,8 @@ final class ResourceSequenceController extends AbstractController
         if (!$actor instanceof User || !$actor->isActive() || !$url instanceof AccessUrl || null === $url->getId()
             || !$this->urls->isUrlActiveForUser($url, $actor)
             || ($this->urls->count([]) > 1 && $url->getUrl() !== $request->getSchemeAndHttpHost().'/')
-            || api_get_user_id() !== $actor->getId() || api_get_current_access_url_id() !== $url->getId()
-            || !$this->userHelper->isGlobalAdmin() || api_is_student_view_active()
+            || !$this->accessUrls->isLegacyContextOf($actor, $url)
+            || !$this->userHelper->isGlobalAdmin() || $this->studentView->isActive()
             || $this->cidReqHelper->hasContext()) {
             throw $this->createAccessDeniedException();
         }

@@ -21,9 +21,11 @@ use Chamilo\CoreBundle\Entity\Room;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\Session as SessionEntity;
 use Chamilo\CoreBundle\Entity\Tool;
+use Chamilo\CoreBundle\Entity\User as UserEntity;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\ChamiloHelper;
 use Chamilo\CoreBundle\Helpers\ResourceUploadDirectory;
+use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\AssetRepository;
 use Chamilo\CoreBundle\Repository\CourseRelUserRepository;
 use Chamilo\CoreBundle\Repository\ResourceLinkRepository;
@@ -357,7 +359,7 @@ class CourseRestorer
         $this->destination_course_entity = $destination;
 
         // Resolve teacher for forum/thread/post ownership
-        $this->first_teacher_id = api_get_user_id();
+        $this->first_teacher_id = $this->currentUserId();
         $this->first_teacher_id = Container::$container->get(CourseRelUserRepository::class)
             ->getTeacherIds($this->destination_course_id)[0] ?? $this->first_teacher_id
         ;
@@ -2218,7 +2220,7 @@ class CourseRestorer
         $session = $this->sessionOrCurrent((int) $sessionId);
 
         // Fallback poster user (consistent with your current approach)
-        $user = api_get_user_entity($this->first_teacher_id);
+        $user = $this->userOrCurrent((int) $this->first_teacher_id);
 
         /** @var CForum|null $forum */
         $forum = $forumRepo->find($dstForumId);
@@ -2352,7 +2354,7 @@ class CourseRestorer
         $session = $this->sessionOrCurrent((int) $sessionId);
 
         // Fallback poster user (consistent with current approach)
-        $user = api_get_user_entity($this->first_teacher_id);
+        $user = $this->userOrCurrent((int) $this->first_teacher_id);
 
         $thread = $threadRepo->find($dstThreadId);
         $forum = $forumRepo->find($dstForumId);
@@ -3310,8 +3312,8 @@ class CourseRestorer
             }
         }
 
-        $userId = (int) ($this->first_teacher_id ?: api_get_user_id());
-        $user = api_get_user_entity($userId);
+        $userId = (int) ($this->first_teacher_id ?: $this->currentUserId());
+        $user = $this->userOrCurrent($userId);
         if (null === $user) {
             $this->dlog('restore_course_illustration: creator user missing', ['user_id' => $userId]);
 
@@ -7495,7 +7497,7 @@ class CourseRestorer
                 $version = (int) ($src->version ?? 1);
 
                 $groupId = 0;
-                $userId = (int) ($src->user_id ?? $src->userId ?? api_get_user_id());
+                $userId = (int) ($src->user_id ?? $src->userId ?? $this->currentUserId());
 
                 $srcPageId = (int) ($src->page_id ?? $src->pageId ?? 0);
                 if ($srcPageId <= 0) {
@@ -7719,7 +7721,7 @@ class CourseRestorer
                     $wiki->setParent($courseEntity);
                 }
                 if (method_exists($wiki, 'setCreator')) {
-                    $wiki->setCreator(api_get_user_entity());
+                    $wiki->setCreator($this->userOrCurrent());
                 }
 
                 $groupEntity = null;
@@ -7825,7 +7827,7 @@ class CourseRestorer
                         $discussion = new CWikiDiscuss();
                         $discussion->setCId($cid);
                         $discussion->setPublicationId($destPageId);
-                        $discussion->setUsercId((int) ($discussionData['user_id'] ?? api_get_user_id()));
+                        $discussion->setUsercId((int) ($discussionData['user_id'] ?? $this->currentUserId()));
                         $discussion->setComment((string) ($discussionData['comment'] ?? ''));
                         $discussion->setPScore((string) ($discussionData['score'] ?? '-'));
 
@@ -8035,7 +8037,7 @@ class CourseRestorer
                     ;
 
                     $a->setParent($courseEntity);
-                    $a->setCreator(api_get_user_entity());
+                    $a->setCreator($this->userOrCurrent());
                     $a->addCourseLink($courseEntity, $sessionEntity);
 
                     $repo->create($a);
@@ -8249,7 +8251,7 @@ class CourseRestorer
                     ;
 
                     $thematic->setParent($courseEntity);
-                    $thematic->setCreator(api_get_user_entity());
+                    $thematic->setCreator($this->userOrCurrent());
                     $thematic->addCourseLink($courseEntity, $sessionEntity);
 
                     $repo->create($thematic);
@@ -8696,9 +8698,9 @@ class CourseRestorer
 
                 $creatorId = (int) ($p['user_id'] ?? 0);
                 if ($creatorId <= 0) {
-                    $creatorId = (int) api_get_user_id();
+                    $creatorId = $this->currentUserId();
                 }
-                $creatorRef = $em->getReference(\Chamilo\CoreBundle\Entity\User::class, $creatorId);
+                $creatorRef = $em->getReference(UserEntity::class, $creatorId);
 
                 // Strict exists check: session-only must NOT match base (session NULL).
                 $existing = $findExistingStrict($title);
@@ -10136,8 +10138,8 @@ class CourseRestorer
         /** @var SessionEntity|null $sessionEntity */
         $sessionEntity = $sessionId ? Container::getSessionRepository()->find($sessionId) : null;
 
-        /** @var User $currentUser */
-        $currentUser = api_get_user_entity();
+        /** @var UserEntity $currentUser */
+        $currentUser = $this->userOrCurrent();
 
         $catRepo = $em->getRepository(GradebookCategory::class);
 
@@ -10893,6 +10895,19 @@ class CourseRestorer
      * Unlike resetDoctrineIfClosed(), leaves an open entity manager as it is: clearing it would detach
      * the entities the next restore steps still use (the destination course, for instance).
      */
+    private function currentUserId(): int
+    {
+        return Container::$container->get(UserHelper::class)->getCurrentId();
+    }
+
+    /**
+     * Read again each time: the entity manager is cleared or reopened between two tools.
+     */
+    private function userOrCurrent(int $userId = 0): ?UserEntity
+    {
+        return Container::getUserRepository()->find($userId ?: $this->currentUserId());
+    }
+
     private function currentCourse(): ?CourseEntity
     {
         return Container::getCidReqHelper()->getDoctrineCourseEntity();

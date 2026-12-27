@@ -15,6 +15,7 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\DateTimeHelper;
+use Chamilo\CoreBundle\Helpers\StudentViewHelper;
 use Chamilo\CoreBundle\Helpers\SystemTemplatePortalContext;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\SystemTemplateRepository;
@@ -52,6 +53,7 @@ final class TemplateAdministrationController extends AbstractController
         private readonly string $projectDir,
         private readonly CidReqHelper $cidReqHelper,
         private readonly AccessUrlHelper $accessUrlHelper,
+        private readonly StudentViewHelper $studentView,
     ) {}
 
     #[Route('', name: 'admin_template_administration_list', methods: ['GET'], priority: 10)]
@@ -260,7 +262,7 @@ final class TemplateAdministrationController extends AbstractController
     private function scope(): AccessUrl
     {
         $actor = $this->getUser();
-        if (!$actor instanceof User || !$actor->isActive() || !$this->userHelper->isPlatformAdmin() || api_is_student_view_active()
+        if (!$actor instanceof User || !$actor->isActive() || !$this->userHelper->isPlatformAdmin() || $this->studentView->isActive()
             || ($this->userHelper->hasRole('ROLE_SESSION_MANAGER') && 'true' === $this->settingsManager->getSetting('limit_session_admin_role', true))
             || $this->cidReqHelper->hasContext()) {
             throw $this->createAccessDeniedException();

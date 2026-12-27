@@ -9,6 +9,7 @@ namespace Chamilo\CoreBundle\Repository\Node;
 use Chamilo\CoreBundle\Entity\AccessUrl;
 use Chamilo\CoreBundle\Entity\Admin;
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Entity\ExtraFieldValues;
 use Chamilo\CoreBundle\Entity\Message;
@@ -34,6 +35,7 @@ use Datetime;
 use Doctrine\Common\Collections\Criteria;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Query\Expr\Join;
+use Doctrine\ORM\Query\Expr\Orx;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 use Exception;
@@ -810,30 +812,91 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
     }
 
     /**
-     * Whether $currentUserId may have $receiverId as a message recipient, mirroring who GET /api/users (the message
-     * composer's autocomplete) exposes: teachers, session managers and admins reach every active user, the
-     * platform setting opens it to everyone, and otherwise only a user related to the sender.
+     * Users related to the current user, for an authorization check: a user_rel_user row that is still a pending request (USER_RELATION_TYPE_FRIEND_REQUEST /
+     * HRM_REQUEST) does not count. Counting it would let a user send themselves a friend/HRM request and message the target
+     * immediately, before the target ever confirmed it -- defeating the point of the relationship
+     * gate. The course/session teacher-coach clauses are unaffected: they were never relation rows.
+     */
+    public function getConfirmedRelatedUsersCondition(QueryBuilder $qb, string $alias, int $currentUserId): Orx
+    {
+        $qb
+            ->setParameter('currentUser', $currentUserId)
+            ->setParameter('nonConfirmedRel', [
+                UserRelUser::USER_RELATION_TYPE_DELETED,
+                UserRelUser::USER_RELATION_TYPE_FRIEND_REQUEST,
+                UserRelUser::USER_RELATION_TYPE_HRM_REQUEST,
+            ])
+            ->setParameter('teacherStatus', CourseRelUser::TEACHER)
+            ->setParameter('courseCoachStatus', Session::COURSE_COACH)
+        ;
+
+        return $qb->expr()->orX(
+            // The user themselves.
+            "$alias = :currentUser",
+            // Confirmed relationships the current user initiated.
+            $qb->expr()->exists(
+                'SELECT 1 FROM '.UserRelUser::class." uru1
+                 WHERE uru1.user = :currentUser
+                   AND uru1.friend = $alias
+                   AND uru1.relationType NOT IN (:nonConfirmedRel)"
+            ),
+            // Confirmed relationships where the current user is the target.
+            $qb->expr()->exists(
+                'SELECT 1 FROM '.UserRelUser::class." uru2
+                 WHERE uru2.friend = :currentUser
+                   AND uru2.user = $alias
+                   AND uru2.relationType NOT IN (:nonConfirmedRel)"
+            ),
+            // Students of courses where the current user is a teacher.
+            $qb->expr()->exists(
+                'SELECT 1 FROM '.CourseRelUser::class.' cru_t
+                 WHERE cru_t.user = :currentUser
+                   AND cru_t.status = :teacherStatus
+                   AND EXISTS (
+                       SELECT 1 FROM '.CourseRelUser::class." cru_s
+                       WHERE cru_s.user = $alias
+                         AND cru_s.course = cru_t.course
+                   )"
+            ),
+            // Students of session-courses where the current user is a course coach.
+            $qb->expr()->exists(
+                'SELECT 1 FROM '.SessionRelCourseRelUser::class.' srcru_c
+                 WHERE srcru_c.user = :currentUser
+                   AND srcru_c.status = :courseCoachStatus
+                   AND EXISTS (
+                       SELECT 1 FROM '.SessionRelCourseRelUser::class." srcru_s
+                       WHERE srcru_s.user = $alias
+                         AND srcru_s.session = srcru_c.session
+                         AND srcru_s.course = srcru_c.course
+                   )"
+            ),
+        );
+    }
+
+    /**
+     * Whether $currentUserId may have $receiverId as a message recipient, mirroring who
+     * UserCollectionStateProvider already exposes as a selectable user on GET /api/users (the
+     * API message composer's own recipient autocomplete): allow_send_message_to_all_platform_users
+     * opens it to every active user, and otherwise only a user getConfirmedRelatedUsersCondition()
+     * allows (a CONFIRMED relation -- never a pending friend/HRM request the sender could create
+     * on the spot -- or a student of a course/session the sender teaches or coaches).
+     *
+     * $isPrivileged (ROLE_ADMIN / ROLE_TEACHER / ROLE_SESSION_MANAGER, decided by the caller --
+     * this repository has no Security service of its own) skips ONLY that relationship
+     * requirement, never the access-URL scope below: addAccessUrlQueryBuilder() applies to every
+     * caller, privileged or not, exactly like canSendMessageTo() -- a portal admin/teacher must
+     * not reach a user who only exists on another portal.
      */
     public function isReachableAsMessageRecipient(int $currentUserId, int $receiverId, bool $isPrivileged): bool
     {
-        if ($isPrivileged) {
-            return true;
-        }
+        $accessUrlId = $this->accessUrlHelper->isMultiple() ? (int) $this->accessUrlHelper->getCurrent()?->getId() : 1;
 
         $qb = $this->createQueryBuilder('u');
         $this->addActiveAndNotAnonUserQueryBuilder($qb);
+        $this->addAccessUrlQueryBuilder($accessUrlId, $qb);
 
-        if ('true' !== $this->settingsManager->getSetting('allow_send_message_to_all_platform_users', true)) {
-            $related = 'SELECT 1 FROM '.UserRelUser::class.' %1$s WHERE %1$s.%2$s = :senderId AND %1$s.%3$s = u
-                AND %1$s.relationType <> :deletedRel';
-            $qb
-                ->andWhere($qb->expr()->orX(
-                    $qb->expr()->exists(\sprintf($related, 'uru1', 'user', 'friend')),
-                    $qb->expr()->exists(\sprintf($related, 'uru2', 'friend', 'user'))
-                ))
-                ->setParameter('senderId', $currentUserId, Types::INTEGER)
-                ->setParameter('deletedRel', UserRelUser::USER_RELATION_TYPE_DELETED, Types::INTEGER)
-            ;
+        if (!$isPrivileged && 'true' !== $this->settingsManager->getSetting('allow_send_message_to_all_platform_users', true)) {
+            $qb->andWhere($this->getConfirmedRelatedUsersCondition($qb, 'u', $currentUserId));
         }
 
         $qb

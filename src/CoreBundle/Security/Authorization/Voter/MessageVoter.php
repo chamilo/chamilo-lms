@@ -62,39 +62,21 @@ class MessageVoter extends Voter
             return false;
         }
 
-        // Admins have access to everything.
-        if ($this->security->isGranted('ROLE_ADMIN')) {
+        /** @var Message $message */
+        $message = $subject;
+        $isAdmin = $this->security->isGranted('ROLE_ADMIN');
+
+        // CREATE is voted on its own: an admin still stays within the receivers' access URL.
+        if (self::CREATE === $attribute) {
+            return $this->voteOnCreate($message, $user, $isAdmin);
+        }
+
+        // Admins have access to everything else.
+        if ($isAdmin) {
             return true;
         }
 
-        /** @var Message $message */
-        $message = $subject;
-
         switch ($attribute) {
-            case self::CREATE:
-                if ($message->getSender() !== $user) {
-                    return false;
-                }
-
-                // A message addressed to a social group (msgType GROUP, or a group set directly)
-                // is only allowed from a member of that group; Put/Patch re-check this on the
-                // final state via securityPostDenormalize, so moving an existing message into a
-                // group the sender does not belong to is blocked the same way.
-                $group = $message->getGroup();
-                if (
-                    (Message::MESSAGE_TYPE_GROUP === $message->getMsgType() || null !== $group)
-                    && (!$group instanceof Usergroup || !$this->usergroupRepository->isGroupMember((int) $group->getId(), $user))
-                ) {
-                    return false;
-                }
-
-                if (null !== $group) {
-                    // Group membership, checked above, is the authorization for a group message.
-                    return true;
-                }
-
-                return $this->receiversAreReachable($message, $user);
-
             case self::EDIT:
                 if ($message->getSender() === $user) {
                     return true;
@@ -128,10 +110,47 @@ class MessageVoter extends Voter
     }
 
     /**
-     * CREATE above only confirms the sender is the current user (and, for a group message, that
-     * they belong to the group) -- it never checked the TO/CC receivers themselves, so a direct
-     * POST/PUT/PATCH could message any platform user regardless of who the recipient autocomplete
-     * actually offers (the same gap legacy-ajax-02 closed for message.ajax.php's send_message).
+     * $isAdmin preserves the pre-existing behaviour of letting an admin author a message as any
+     * sender and into any group unchecked (unrelated to the gaps fixed here); it does NOT extend
+     * to the receivers below, which are always access-URL-scoped regardless of who is sending.
+     */
+    private function voteOnCreate(Message $message, UserInterface $user, bool $isAdmin): bool
+    {
+        if (!$isAdmin && $message->getSender() !== $user) {
+            return false;
+        }
+
+        // A message addressed to a social group (msgType GROUP, or a group set directly) must
+        // have both set, consistently -- one without the other is a forged combination, not a
+        // real group message. Put/Patch re-check this on the final state via
+        // securityPostDenormalize, so moving an existing message into/out of a group is blocked
+        // the same way.
+        $group = $message->getGroup();
+        $isGroupMessage = Message::MESSAGE_TYPE_GROUP === $message->getMsgType() || null !== $group;
+
+        if ($isGroupMessage) {
+            if (Message::MESSAGE_TYPE_GROUP !== $message->getMsgType() || !$group instanceof Usergroup) {
+                return false;
+            }
+
+            if (!$isAdmin && !$this->usergroupRepository->isGroupMember((int) $group->getId(), $user)) {
+                return false;
+            }
+
+            // Sender membership in the group is not enough: a group message can still list
+            // explicit TO/CC receivers who were never checked, so every one of them must also be
+            // a member of that same group.
+            return $this->receiversAreGroupMembers($message, $group);
+        }
+
+        return $this->receiversAreReachable($message, $user, $isAdmin);
+    }
+
+    /**
+     * CREATE only confirms the sender is the current user -- it never checked the TO/CC receivers
+     * themselves, so a direct POST/PUT/PATCH could message any platform user regardless of who the
+     * recipient autocomplete actually offers (the same gap legacy-ajax-02 closed for
+     * message.ajax.php's send_message).
      *
      * A receiver is reachable when UserRepository::isReachableAsMessageRecipient() allows it (the
      * same rule UserCollectionStateProvider already applies to GET /api/users, i.e. whoever the
@@ -139,18 +158,19 @@ class MessageVoter extends Voter
      * sender a message -- replying to, or continuing a conversation with, someone who contacted
      * first must keep working even if the relationship/setting that first allowed it has since
      * changed.
+     *
+     * Every receiver other than the sender is checked, whatever its receiverType: a client-forged
+     * type outside TO/CC (the only ones a client may legitimately set) is rejected rather than
+     * silently skipped, so it cannot be used to evade the check above.
      */
-    private function receiversAreReachable(Message $message, User $sender): bool
+    private function receiversAreReachable(Message $message, UserInterface $sender, bool $isAdmin): bool
     {
         $senderId = (int) $sender->getId();
-        $isPrivileged = $this->security->isGranted('ROLE_TEACHER')
+        $isPrivileged = $isAdmin
+            || $this->security->isGranted('ROLE_TEACHER')
             || $this->security->isGranted('ROLE_SESSION_MANAGER');
 
         foreach ($message->getReceivers() as $messageRelUser) {
-            if (!\in_array($messageRelUser->getReceiverType(), [MessageRelUser::TYPE_TO, MessageRelUser::TYPE_CC], true)) {
-                continue;
-            }
-
             $receiver = $messageRelUser->getReceiver();
             if (!$receiver instanceof User) {
                 continue;
@@ -159,6 +179,10 @@ class MessageVoter extends Voter
             $receiverId = (int) $receiver->getId();
             if ($receiverId === $senderId) {
                 continue;
+            }
+
+            if (!\in_array($messageRelUser->getReceiverType(), [MessageRelUser::TYPE_TO, MessageRelUser::TYPE_CC], true)) {
+                return false;
             }
 
             if ($this->userRepository->isReachableAsMessageRecipient($senderId, $receiverId, $isPrivileged)) {
@@ -170,6 +194,40 @@ class MessageVoter extends Voter
             }
 
             return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * Companion to receiversAreReachable() for a group message: every explicit TO/CC receiver
+     * must also belong to the group the message is addressed to, closing the gap where a sender
+     * could attach a group they belong to (passing the sender-side check) while also listing
+     * arbitrary unrelated receivers never validated against anything.
+     */
+    private function receiversAreGroupMembers(Message $message, Usergroup $group): bool
+    {
+        $sender = $message->getSender();
+        $senderId = $sender instanceof User ? (int) $sender->getId() : 0;
+        $groupId = (int) $group->getId();
+
+        foreach ($message->getReceivers() as $messageRelUser) {
+            $receiver = $messageRelUser->getReceiver();
+            if (!$receiver instanceof User) {
+                continue;
+            }
+
+            if ((int) $receiver->getId() === $senderId) {
+                continue;
+            }
+
+            if (!\in_array($messageRelUser->getReceiverType(), [MessageRelUser::TYPE_TO, MessageRelUser::TYPE_CC], true)) {
+                return false;
+            }
+
+            if (!$this->usergroupRepository->isGroupMember($groupId, $receiver)) {
+                return false;
+            }
         }
 
         return true;

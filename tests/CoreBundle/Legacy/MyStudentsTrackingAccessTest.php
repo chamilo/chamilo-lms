@@ -14,6 +14,7 @@ use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 use ChamiloSession;
 use Database;
+use MySpace;
 use SessionManager;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session as HttpSession;
@@ -31,11 +32,21 @@ use UserManager;
  *
  * The fix: the page-access gate now requires, for every non-global-admin role, an actual relationship to the
  * requested student -- UserManager::isTeacherOfStudent()/Tracking::is_allowed_to_coach_student() (unchanged),
- * a boss relation via UserManager::getStudentBossList() (student boss), a follow relation via
- * UserManager::is_user_followed_by_drh() (HRM), or a managed-session/student-session overlap via
- * SessionManager::getSessionsForAdmin() intersected with session_rel_user/session_rel_course_rel_user (session
- * admin) -- and runs before the action switch. add_work_time/remove_work_time also now require a
- * Security::check_token('get') matching the token the page's own "Add/Remove time" links carry.
+ * a boss relation via UserManager::getStudentBossList() (student boss), or, for HRM/session admin, a relationship
+ * that also covers the SPECIFIC course (cid) or session (sid) this request names, via
+ * MySpace::isCourseManagedByUser() (named course), SessionManager::getSessionsForAdmin()/getSessionFollowedByDrh()
+ * (named session), falling back to the broader "manages/follows some course or session of this student" only when
+ * no course/session is named at all -- and runs before the action switch.
+ *
+ * Follow-up: a first version of this fix left two gaps a review caught: (1) $canEditWorkingTime still bypassed
+ * unconditionally for ANY session admin/HRM/student boss via the old $hasWideTrackingScope, regardless of whether
+ * they managed the course actually being edited; (2) the session-admin/HRM branches above proved the actor
+ * manages/follows SOME course or session of the student, never that it was the SPECIFIC one named by cid/sid --
+ * so a session admin managing session A could still reach session B's data of the same student by changing sid,
+ * or export session B's report via export_to_pdf/export_one_session_row's separate session_to_export parameter.
+ * Both are fixed here: $canEditWorkingTime now requires MySpace::isCourseManagedByUser() for HRM/session admin
+ * (student boss gets no bypass at all: there is no course-management concept for that role), and a new
+ * $isAuthorizedForSession() closure re-checks session_to_export the same way the main gate checks sid.
  *
  * This test exercises the exact functions/expressions the page's gate composes, with real relationship data,
  * rather than executing the whole procedural page (impractical: it renders a full HTML report). A separate
@@ -187,6 +198,63 @@ final class MyStudentsTrackingAccessTest extends AbstractApiTest
     }
 
     /**
+     * Follow-up: a session admin managing session A must not reach a DIFFERENT session B's course of the same
+     * student just by changing cid -- MySpace::isCourseManagedByUser() (what the page's gate now calls for a
+     * named course) must say so only for the course actually inside the managed session.
+     */
+    public function testSessionAdminCourseSpecificCheckDeniesAnUnmanagedSessionsCourse(): void
+    {
+        $sessionAdmin = $this->createUser('ms03_sa_course_none', '', '', 'ROLE_SESSION_MANAGER');
+        $managedSession = $this->createSession('ms03 managed session course-check a');
+        $managedSession->addSessionAdmin($sessionAdmin);
+        $managedCourse = $this->createCourse('ms03 managed course a');
+        $managedSession->addCourse($managedCourse);
+
+        $otherSession = $this->createSession('ms03 other session course-check b');
+        $otherCourse = $this->createCourse('ms03 other course b');
+        $otherSession->addCourse($otherCourse);
+        $student = $this->createUser('ms03_student_g');
+        $managedSession->addUserInSession(SessionEntity::STUDENT, $student);
+        $managedSession->addUserInCourse(SessionEntity::STUDENT, $student, $managedCourse);
+        $otherSession->addUserInSession(SessionEntity::STUDENT, $student);
+        $otherSession->addUserInCourse(SessionEntity::STUDENT, $student, $otherCourse);
+        $this->getEntityManager()->persist($managedSession);
+        $this->getEntityManager()->persist($otherSession);
+        $this->getEntityManager()->flush();
+
+        self::assertTrue(MySpace::isCourseManagedByUser($managedCourse, $sessionAdmin));
+        self::assertFalse(
+            MySpace::isCourseManagedByUser($otherCourse, $sessionAdmin),
+            'the student being enrolled in both sessions must not leak the unmanaged one\'s course'
+        );
+    }
+
+    /**
+     * Follow-up: the same gap, but for a session named directly (no course): a session admin managing session A
+     * must not match a session_to_export/sid naming session B of the same student.
+     */
+    public function testSessionAdminSessionSpecificCheckDeniesAnUnmanagedSession(): void
+    {
+        $sessionAdmin = $this->createUser('ms03_sa_session_none', '', '', 'ROLE_SESSION_MANAGER');
+        $managedSession = $this->createSession('ms03 managed session-check a');
+        $managedSession->addSessionAdmin($sessionAdmin);
+        $otherSession = $this->createSession('ms03 other session-check b');
+        $this->getEntityManager()->persist($managedSession);
+        $this->getEntityManager()->persist($otherSession);
+        $this->getEntityManager()->flush();
+
+        $this->loginAs($sessionAdmin);
+        $managedSessionIds = array_column(SessionManager::getSessionsForAdmin($sessionAdmin->getId()), 'id');
+
+        self::assertContains((int) $managedSession->getId(), $managedSessionIds);
+        self::assertNotContains(
+            (int) $otherSession->getId(),
+            $managedSessionIds,
+            'session_to_export must be checked against the SPECIFIC session named, not just any managed session'
+        );
+    }
+
+    /**
      * Pins, by source, that the per-student ownership gate runs before the action switch (closing the ordering
      * bug) and that add_work_time/remove_work_time now require the page's own CSRF token.
      */
@@ -206,15 +274,42 @@ final class MyStudentsTrackingAccessTest extends AbstractApiTest
             'an HRM must be checked against their actual followed learners'
         );
         self::assertStringContainsString(
-            'array_intersect($managedSessionIds, $studentSessionIds)',
+            'MySpace::isCourseManagedByUser($course, $actorUser)',
             $source,
-            'a session admin must be checked against a real managed-session/student-session overlap'
+            'HRM/session admin must be checked against the SPECIFIC named course, not just any of their courses'
+        );
+        self::assertStringContainsString(
+            'in_array($sessionId, array_column(SessionManager::getSessionsForAdmin($actorId), \'id\'), true)',
+            $source,
+            'a session admin must be checked against the SPECIFIC named session'
         );
         self::assertStringContainsString(
             'if (empty($studentId) || (!$isGlobalAdmin && !$tracksThisStudent)) {',
             $source
         );
         self::assertStringContainsString("if (!\$canEditWorkingTime || !Security::check_token('get')) {", $source);
+        self::assertStringContainsString(
+            '$isAuthorizedForSession = static function (int $id)',
+            $source,
+            'export_to_pdf/export_one_session_row\'s session_to_export must be re-checked, it is a separate '
+            .'parameter from the ambient sid the main gate already validated'
+        );
+        self::assertSame(
+            2,
+            substr_count($source, 'if (!$isAuthorizedForSession($sessionToExport)) {'),
+            'both export actions that take session_to_export must call the check'
+        );
+        self::assertStringContainsString(
+            '|| ((api_is_drh() || api_is_session_admin())',
+            $source,
+            '$canEditWorkingTime must scope HRM/session admin to the course they actually manage, not bypass '
+            .'unconditionally for the role'
+        );
+        self::assertStringNotContainsString(
+            'hasWideTrackingScope',
+            $source,
+            'the old unconditional bypass must be gone, including from $canEditWorkingTime'
+        );
 
         $gatePos = strpos($source, 'if (empty($studentId) || (!$isGlobalAdmin && !$tracksThisStudent)) {');
         $switchPos = strpos($source, 'switch ($action) {');

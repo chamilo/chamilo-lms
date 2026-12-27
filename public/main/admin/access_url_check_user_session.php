@@ -15,7 +15,7 @@ require_once __DIR__.'/../inc/global.inc.php';
 // setting the section (for the tabs)
 $this_section = SECTION_PLATFORM_ADMIN;
 
-api_protect_admin_script(true);
+api_protect_global_admin_script();
 
 $tool_name = get_lang('Session overview');
 $interbreadcrumb[] = ['url' => 'index.php', 'name' => get_lang('Administration')];

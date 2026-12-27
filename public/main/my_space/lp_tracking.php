@@ -111,11 +111,13 @@ switch ($action) {
             api_not_allowed();
         }
 
-        // The page-level gate above authorized the actor for $user_id/$courseId/$lp_id/$session_id, but
-        // $itemViewId is an ID taken straight from the request -- without this, an authorized actor could still
-        // pull another student's (or another course's/learning path's/session's) attempt data by supplying an
-        // unrelated extend_attempt_id.
-        if (!learnpath::itemViewBelongsTo($itemView, $user_id, (int) $courseId, $lp_id, $session_id)) {
+        // The page-level gate above authorized the actor for $user_id/$courseId/$lp_id against the REQUEST's own
+        // $session_id, but $itemViewId is an ID taken straight from the request -- without this, an authorized
+        // actor could still pull another student's (or another course's/learning path's) attempt data, or the
+        // SAME student's attempt data in a DIFFERENT session the actor does not actually manage, by supplying an
+        // unrelated extend_attempt_id. itemViewBelongsTo() re-authorizes $actorId against the item view's OWN
+        // (real) session, never the request's claimed one.
+        if (!learnpath::itemViewBelongsTo($itemView, $actorId, $user_id, (int) $courseId, $lp_id)) {
             api_not_allowed();
         }
 

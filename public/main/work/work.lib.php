@@ -5938,7 +5938,10 @@ function protectWork($courseInfo, $workId, bool $isOwnSubmission = false)
         api_not_allowed(true);
     }
 
-    if (!workIsPublishedInCourseSession((int) $workId, (int) $courseInfo['real_id'], (int) $sessionId)) {
+    // The coaches of the session read the hidden assignments too, even when they may not edit them.
+    if (!($sessionId > 0 && api_is_coach($sessionId, (int) $courseInfo['real_id'], false))
+        && !workIsPublishedInCourseSession((int) $workId, (int) $courseInfo['real_id'], (int) $sessionId)
+    ) {
         api_not_allowed(true);
     }
 
@@ -5983,7 +5986,10 @@ function workIsPublishedInCourseSession(int $workId, int $courseId, int $session
     $sessionLinks = [];
     $baseLinks = [];
     foreach ($node->getResourceLinks() as $link) {
-        if (null !== $link->getUser() || $link->getCourse()?->getId() !== $courseId) {
+        if (null !== $link->getUser()
+            || null !== $link->getDeletedAt()
+            || $link->getCourse()?->getId() !== $courseId
+        ) {
             continue;
         }
         $linkSessionId = (int) $link->getSession()?->getId();

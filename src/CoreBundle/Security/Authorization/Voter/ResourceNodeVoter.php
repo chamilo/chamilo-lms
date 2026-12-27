@@ -267,23 +267,14 @@ class ResourceNodeVoter extends Voter
 
         $resourceTypeTitle = $resourceNode->getResourceType()->getTitle();
 
-        // A shared group assignment keeps one course/session ResourceLink and is
-        // exposed to a learner only while they are inside one of the groups that
-        // belongs to the assignment's selected group category. Without this guard,
-        // the generic assignment rule below would allow any subscribed
-        // course learner to open the assignment directly by its resource id.
         if (self::VIEW === $attribute && 'assignments' === $resourceTypeTitle && $user instanceof User) {
             $publication = $this->entityManager
                 ->getRepository(CAssignment::class)
                 ->findOneBy(['resourceNode' => $resourceNode])
             ;
 
-            if (
-                $publication instanceof CAssignment
-                && 'folder' === $publication->getFiletype()
-                && 0 !== $publication->getGroupCategoryWorkId()
-            ) {
-                return $this->canViewSharedGroupAssignment($publication, $user);
+            if ($publication instanceof CAssignment && 'folder' === $publication->getFiletype()) {
+                return $this->canViewAssignment($publication, $resourceNode, $user);
             }
         }
 
@@ -313,11 +304,6 @@ class ResourceNodeVoter extends Voter
                 $submission = $this->findStudentSubmission($resourceNode, $resourceTypeTitle);
                 if (null !== $submission) {
                     return $this->canViewOthersSubmission($submission, $user);
-                }
-
-                if ($this->isAssignmentFolder($resourceNode, $resourceTypeTitle)) {
-                    return $this->resourceAccessResolver->teachesResourceCourse($resourceNode, $user)
-                        || $this->belongsToResourceCourseAndGroup($resourceNode, $user, true);
                 }
 
                 return $this->resourceAccessResolver->teachesResourceCourse($resourceNode, $user)
@@ -1036,6 +1022,37 @@ class ResourceNodeVoter extends Voter
         return $this->groupToolAccess->isCoachInSession($user, $course, $session);
     }
 
+    /**
+     * A hidden assignment is only for the teachers of its course and the coaches of the session of the request.
+     */
+    private function canViewAssignment(CAssignment $assignment, ResourceNode $resourceNode, User $user): bool
+    {
+        if ($this->resourceAccessResolver->teachesResourceCourse($resourceNode, $user)) {
+            return true;
+        }
+
+        $isPublished = false;
+        foreach ($resourceNode->getResourceLinks() as $link) {
+            if ($this->isCoachOfLinkInRequestSession($link, $user)) {
+                return true;
+            }
+
+            $isPublished = $isPublished || $link->isPublished();
+        }
+
+        if (!$isPublished) {
+            return false;
+        }
+
+        // A shared group assignment keeps one course/session link without a group, and is exposed to a learner only
+        // inside one of the groups of its category. The rule below would open it to every learner of the course.
+        if (0 !== $assignment->getGroupCategoryWorkId()) {
+            return $this->canViewSharedGroupAssignment($assignment, $user);
+        }
+
+        return $this->belongsToResourceCourseAndGroup($resourceNode, $user, true);
+    }
+
     private function belongsToResourceCourseAndGroup(ResourceNode $resourceNode, User $user, bool $publishedOnly = false): bool
     {
         foreach ($resourceNode->getResourceLinks() as $link) {
@@ -1081,23 +1098,6 @@ class ResourceNodeVoter extends Voter
         }
 
         return false;
-    }
-
-    /**
-     * An assignment (folder), as opposed to a learner submission, a correction or a comment.
-     */
-    private function isAssignmentFolder(ResourceNode $resourceNode, string $resourceTypeTitle): bool
-    {
-        if ('assignments' !== $resourceTypeTitle) {
-            return false;
-        }
-
-        $publication = $this->entityManager
-            ->getRepository(CAssignment::class)
-            ->findOneBy(['resourceNode' => $resourceNode])
-        ;
-
-        return $publication instanceof CAssignment && 'folder' === $publication->getFiletype();
     }
 
     private function canViewOwnAssignmentRelatedResource(ResourceNode $resourceNode, TokenInterface $token): bool

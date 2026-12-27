@@ -194,6 +194,25 @@ final class IsAllowedToEditHelperTest extends TestCase
         );
     }
 
+    public function testTheRoleInTheCurrentCourseSaysNothingAboutAnotherCourse(): void
+    {
+        // A calendar event may be sent to several courses at once: each one is checked by itself.
+        $roles = ['ROLE_CURRENT_COURSE_TEACHER', 'ROLE_CURRENT_COURSE_SESSION_TEACHER'];
+
+        self::assertFalse($this->build(roles: $roles, currentCourseId: 2)->check(coach: true, course: $this->course()));
+        self::assertTrue(
+            $this->build(roles: $roles, currentCourseId: 2)->check(coach: true, course: $this->course(hasUserAsTeacher: true))
+        );
+    }
+
+    public function testTheCoachRoleInTheCurrentSessionSaysNothingAboutAnotherSession(): void
+    {
+        self::assertFalse(
+            $this->build(roles: ['ROLE_CURRENT_COURSE_SESSION_TEACHER'])
+                ->check(coach: true, course: $this->course(), session: $this->session())
+        );
+    }
+
     public function testLockedCourseContentDeniesEveryoneButAdmins(): void
     {
         // session_courses_read_only_mode plus the per-course extra field is how an
@@ -233,6 +252,7 @@ final class IsAllowedToEditHelperTest extends TestCase
         array $settings = [],
         bool $courseLocked = false,
         bool $withUser = true,
+        int $currentCourseId = 1,
     ): IsAllowedToEditHelper {
         $user ??= $withUser ? $this->createStub(User::class) : null;
 
@@ -262,11 +282,16 @@ final class IsAllowedToEditHelperTest extends TestCase
             $courseLocked ? $this->lockValue() : null
         );
 
+        $currentCourse = $this->createStub(Course::class);
+        $currentCourse->method('getId')->willReturn($currentCourseId);
+        $cidReqHelper = $this->createStub(CidReqHelper::class);
+        $cidReqHelper->method('getDoctrineCourseEntity')->willReturn($currentCourse);
+
         return new IsAllowedToEditHelper(
             $settingsManager,
             $security,
             new RequestStack(),
-            $this->createStub(CidReqHelper::class),
+            $cidReqHelper,
             // Readonly, so it cannot be doubled; the real one falls back to
             // Session::setAccessVisibilityByUser(), which the session double answers.
             new SessionVisibilityHelper(

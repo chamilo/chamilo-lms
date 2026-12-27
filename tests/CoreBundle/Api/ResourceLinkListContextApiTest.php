@@ -9,13 +9,18 @@ namespace Chamilo\Tests\CoreBundle\Api;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\PersonalFile;
 use Chamilo\CoreBundle\Entity\ResourceLink;
+use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
+use Chamilo\CourseBundle\Entity\CAssignment;
+use Chamilo\CourseBundle\Entity\CAttendance;
 use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Entity\CLinkCategory;
 use Chamilo\CourseBundle\Repository\CDocumentRepository;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
+use Closure;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * The resource links sent in a request body decide where a resource becomes visible, so they
@@ -300,6 +305,148 @@ final class ResourceLinkListContextApiTest extends AbstractApiTest
 
         $this->assertSame(1, $this->countCourseLinks(CLinkCategory::class, $ctx['course']));
         $this->assertSame(0, $this->countCourseLinks(CLinkCategory::class, $ctx['foreignCourse']));
+    }
+
+    /**
+     * @param class-string                                                  $class
+     * @param Closure(int, int, int): array<int|string, array<string, int>> $links
+     */
+    #[DataProvider('linksOutsideTheContext')]
+    public function testTeacherCannotPublishOutsideTheCurrentContext(string $uri, string $class, Closure $links): void
+    {
+        [$teacher, $course, $foreignCourse] = $this->createTeacherOfOneCourse('out');
+        $session = $this->createSession('RLLC session');
+
+        $this->postCourseContent($uri, $teacher, $course, [
+            'resourceLinkList' => $links((int) $course->getId(), (int) $foreignCourse->getId(), (int) $session->getId()),
+        ]);
+
+        // A list with one entry is bound to the current course, any other list is refused.
+        $this->assertSame(0, $this->countCourseLinks($class, $foreignCourse));
+        $this->assertSame(0, $this->countSessionLinks($class, $session));
+    }
+
+    /**
+     * Assignments and attendance sheets are created straight from the request body.
+     *
+     * @return iterable<string, array{string, class-string, Closure(int, int, int): array<int|string, array<string, int>>}>
+     */
+    public static function linksOutsideTheContext(): iterable
+    {
+        $lists = [
+            'another course and an empty entry' => static fn (int $own, int $foreign, int $session): array => [
+                ['cid' => $foreign, 'visibility' => 2], ['visibility' => 2],
+            ],
+            'one entry with another key' => static fn (int $own, int $foreign, int $session): array => [
+                'a' => ['cid' => $foreign, 'visibility' => 2],
+            ],
+            'one entry with a user' => static fn (int $own, int $foreign, int $session): array => [
+                ['cid' => $foreign, 'uid' => 1, 'visibility' => 2],
+            ],
+            'a session that is not the current one' => static fn (int $own, int $foreign, int $session): array => [
+                ['cid' => $own, 'visibility' => 2], ['cid' => $own, 'sid' => $session, 'visibility' => 2],
+            ],
+            'a session without a course' => static fn (int $own, int $foreign, int $session): array => [
+                ['cid' => $own, 'visibility' => 2], ['sid' => $session, 'visibility' => 2],
+            ],
+            'an unknown group' => static fn (int $own, int $foreign, int $session): array => [
+                ['cid' => $own, 'visibility' => 2], ['cid' => $own, 'gid' => 2147483000, 'visibility' => 2],
+            ],
+        ];
+
+        foreach (['/api/c_assignments' => CAssignment::class, '/api/attendances' => CAttendance::class] as $uri => $class) {
+            foreach ($lists as $name => $list) {
+                yield "$uri: $name" => [$uri, $class, $list];
+            }
+        }
+    }
+
+    public function testTeacherCreatesCourseContentInTheirOwnCourseOnly(): void
+    {
+        [$teacher, $course, $foreignCourse] = $this->createTeacherOfOneCourse('own');
+
+        foreach (['/api/c_assignments' => CAssignment::class, '/api/attendances' => CAttendance::class] as $uri => $class) {
+            $this->postCourseContent($uri, $teacher, $course, ['resourceLinkList' => [['visibility' => 2]]]);
+            $this->assertResponseStatusCodeSame(201);
+            $this->assertSame(1, $this->countCourseLinks($class, $course));
+
+            $this->postCourseContent($uri, $teacher, $course, [
+                'resourceLinkList' => [['visibility' => 2]],
+                'parentResourceNodeId' => (int) $foreignCourse->getResourceNode()->getId(),
+                'parentResourceNode' => (int) $foreignCourse->getResourceNode()->getId(),
+            ]);
+            $this->assertResponseStatusCodeSame(403, 'The parent folder belongs to another course.');
+        }
+    }
+
+    /**
+     * The voter of the calendar checks each link, so a teacher may send one event to several of their courses.
+     */
+    public function testTeacherSendsOneEventToTheirCoursesOnly(): void
+    {
+        [$teacher, $course, $foreignCourse] = $this->createTeacherOfOneCourse('event');
+        $secondCourse = $this->createCourse('RLLC event second');
+        $secondCourse->addUserAsTeacher($this->getUser($teacher->getUsername()));
+        self::getContainer()->get(CourseRepository::class)->update($secondCourse);
+
+        foreach ([[$secondCourse, 201], [$foreignCourse, 403]] as [$other, $status]) {
+            $this->postCourseContent('/api/c_calendar_events', $teacher, $course, [
+                'content' => 'Content',
+                'startDate' => '2040-06-30T11:00',
+                'endDate' => '2040-06-30T15:00',
+                'collective' => false,
+                'resourceLinkList' => [
+                    ['cid' => (int) $course->getId(), 'visibility' => 2],
+                    ['cid' => (int) $other->getId(), 'visibility' => 2],
+                ],
+            ]);
+            $this->assertResponseStatusCodeSame($status);
+        }
+    }
+
+    /**
+     * @return array{User, Course, Course}
+     */
+    private function createTeacherOfOneCourse(string $suffix): array
+    {
+        $courseRepo = self::getContainer()->get(CourseRepository::class);
+        $teacher = $this->createUser('rllc_teacher_'.$suffix);
+        $course = $this->createCourse('RLLC own '.$suffix);
+        $course->addUserAsTeacher($teacher);
+        $courseRepo->update($course);
+
+        return [$teacher, $course, $this->createCourse('RLLC foreign '.$suffix)];
+    }
+
+    /**
+     * @param array<string, mixed> $payload
+     */
+    private function postCourseContent(string $uri, User $teacher, Course $course, array $payload): void
+    {
+        $nodeId = (int) $course->getResourceNode()->getId();
+
+        $this->createClientWithCredentials($this->getUserTokenFromUser($teacher))->request(
+            'POST',
+            $uri.'?cid='.$course->getId(),
+            ['json' => $payload + ['title' => 'RLLC content', 'parentResourceNodeId' => $nodeId, 'parentResourceNode' => $nodeId]],
+        );
+    }
+
+    /**
+     * @param class-string $resourceClass
+     */
+    private function countSessionLinks(string $resourceClass, Session $session): int
+    {
+        return (int) $this->getEntityManager()->createQueryBuilder()
+            ->select('COUNT(l.id)')
+            ->from($resourceClass, 'r')
+            ->innerJoin('r.resourceNode', 'n')
+            ->innerJoin('n.resourceLinks', 'l')
+            ->where('l.session = :session')
+            ->setParameter('session', (int) $session->getId())
+            ->getQuery()
+            ->getSingleScalarResult()
+        ;
     }
 
     /**

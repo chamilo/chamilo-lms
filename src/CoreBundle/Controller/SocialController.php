@@ -15,6 +15,7 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\Usergroup;
 use Chamilo\CoreBundle\Entity\UserRelUser;
 use Chamilo\CoreBundle\Helpers\DateTimeHelper;
+use Chamilo\CoreBundle\Helpers\MessageHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\ExtraFieldOptionsRepository;
 use Chamilo\CoreBundle\Repository\ExtraFieldRepository;
@@ -32,6 +33,7 @@ use Chamilo\CoreBundle\Security\Authorization\Voter\GdprAdministrationVoter;
 use Chamilo\CoreBundle\Security\Authorization\Voter\UsergroupVoter;
 use Chamilo\CoreBundle\Security\CourseToolAccess\CourseToolAccessPolicy;
 use Chamilo\CoreBundle\Serializer\UserToJsonNormalizer;
+use Chamilo\CoreBundle\Service\Message\OutgoingMessage;
 use Chamilo\CoreBundle\Service\Social\SocialMapService;
 use Chamilo\CoreBundle\Service\User\PrivacyRequestFields;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -41,7 +43,6 @@ use DateTimeInterface;
 use Doctrine\ORM\EntityManagerInterface;
 use Exception;
 use ExtraFieldValue;
-use MessageManager;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -86,6 +87,7 @@ class SocialController extends AbstractController
         private readonly DateTimeHelper $dateTimeHelper,
         private readonly ExtraFieldValuesRepository $extraFieldValuesRepository,
         private readonly PrivacyRequestFields $privacyRequestFields,
+        private readonly MessageHelper $messageHelper,
     ) {}
 
     #[Route('/map/config', name: 'chamilo_core_social_map_config', methods: ['GET'])]
@@ -360,12 +362,7 @@ class SocialController extends AbstractController
                 $this->dateTimeHelper->localTimeYmdHis(null, null, 'UTC')
             );
 
-            MessageManager::send_message_simple(
-                $bossId,
-                $subjectEmail,
-                $contentEmail,
-                $targetUserId
-            );
+            $this->messageHelper->send(new OutgoingMessage($bossId, $subjectEmail, $contentEmail, (int) $targetUserId));
         }
 
         return $this->json([
@@ -515,7 +512,7 @@ class SocialController extends AbstractController
 
             $mailer->send($email);
         } else {
-            MessageManager::sendMessageToAllAdminUsers($user->getId(), $emailSubject, $emailContent);
+            $this->messageHelper->sendToAdministrators($emailSubject, $emailContent, (int) $user->getId());
         }
 
         return $this->json([
@@ -1096,20 +1093,7 @@ class SocialController extends AbstractController
             $parentId = $request->request->get('parentId', 0);
             $editMessageId = $request->request->get('messageId', 0);
 
-            $structuredFiles = [];
-            if ($request->files->has('files')) {
-                $files = $request->files->get('files');
-                foreach ($files as $file) {
-                    $structuredFiles[] = [
-                        'name' => $file->getClientOriginalName(),
-                        'full_path' => $file->getRealPath(),
-                        'type' => $file->getMimeType(),
-                        'tmp_name' => $file->getPathname(),
-                        'error' => $file->getError(),
-                        'size' => $file->getSize(),
-                    ];
-                }
-            }
+            $files = array_filter($request->files->all('files'));
         } else {
             $data = json_decode($request->getContent(), true);
             $groupId = $data['groupId'] ?? null;
@@ -1179,23 +1163,17 @@ class SocialController extends AbstractController
                     // no break
                 case 'edit_message_group':
                 case 'add_message_group':
-                    $res = MessageManager::send_message(
-                        $userId,
-                        $title,
-                        $content,
-                        $structuredFiles,
-                        [],
-                        $groupId,
-                        $parentId,
-                        $editMessageId,
-                        0,
-                        $userId,
-                        false,
-                        0,
-                        false,
-                        false,
-                        Message::MESSAGE_TYPE_GROUP
-                    );
+                    $this->messageHelper->send(new OutgoingMessage(
+                        (int) $userId,
+                        (string) $title,
+                        (string) $content,
+                        (int) $userId,
+                        files: $files,
+                        type: Message::MESSAGE_TYPE_GROUP,
+                        groupId: (int) $groupId,
+                        parentId: (int) $parentId,
+                        editedId: (int) $editMessageId
+                    ));
 
                     break;
 
@@ -1278,11 +1256,11 @@ class SocialController extends AbstractController
                             $receiverLocale
                         ).'</a>';
 
-                    $result = MessageManager::send_message(
-                        $friendUser->getId(),
-                        $subject,
-                        $content
-                    );
+                    $this->messageHelper->send(new OutgoingMessage(
+                        (int) $friendUser->getId(),
+                        (string) $subject,
+                        (string) $content
+                    ));
 
                     break;
 
@@ -1333,11 +1311,11 @@ class SocialController extends AbstractController
                             ).'</a>';
                     }
 
-                    $result = MessageManager::send_message(
-                        $friendUser->getId(),
-                        $subject,
-                        $content
-                    );
+                    $this->messageHelper->send(new OutgoingMessage(
+                        (int) $friendUser->getId(),
+                        (string) $subject,
+                        (string) $content
+                    ));
 
                     break;
 

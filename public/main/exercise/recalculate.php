@@ -26,17 +26,22 @@ $exeId = (int) $_REQUEST['id'];
 if (!ExerciseLib::attemptBelongsToCourse(
     $exeId,
     null,
-    api_is_platform_admin() ? null : api_get_session_id()
+    api_is_platform_admin() ? null : ExerciseLib::getSessionIdOfListedAttempts()
 )) {
     exit;
 }
 
-/** @var TrackEExercise $trackedExercise */
+/** @var TrackEExercise|null $trackedExercise */
 $trackedExercise = ExerciseLib::recalculateResult(
     $_REQUEST['id'],
     $_REQUEST['user'],
     $_REQUEST['exercise']
 );
+
+// The attempt has no question list, or it is not of this learner and test.
+if (null === $trackedExercise) {
+    exit;
+}
 
 $totalScore = $trackedExercise->getScore();
 $totalWeight = $trackedExercise->getMaxScore();

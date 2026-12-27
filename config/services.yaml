@@ -102,6 +102,16 @@ services:
             - '@.inner'
             - '@security.helper'
 
+    Chamilo\CoreBundle\Serializer\CourseSerializerContextBuilder:
+        decorates: api_platform.serializer.context_builder
+        arguments:
+            - '@.inner'
+            - '@security.helper'
+
+    Chamilo\CoreBundle\State\CourseCreationPolicyProcessor:
+      bind:
+        $persistProcessor: '@api_platform.doctrine.orm.state.persist_processor'
+
     Chamilo\CoreBundle\State\CStudentPublicationPostStateProcessor:
         bind:
             $persistProcessor: '@api_platform.doctrine.orm.state.persist_processor'

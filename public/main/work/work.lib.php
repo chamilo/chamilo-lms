@@ -5819,12 +5819,100 @@ function getWorkCreatedByUser($userId, $courseId, $sessionId)
 }
 
 /**
+ * Tells whether the user may use an assignment as far as its group is concerned: one of its links in the course
+ * has no group, or has a group whose assignment tool is open to the user. The gid of the request does not count.
+ * An assignment shared by groups has no group in its links: it is open to the users of the groups it applies to.
+ * The coaches of the session and the HR managers of the course or session read the assignments of every group.
+ */
+function workGroupIsOpenToUser(int $workId, int $courseId, int $sessionId, int $userId): bool
+{
+    $work = Container::getAssignmentRepository()->find($workId);
+    $links = $work?->getResourceNode()?->getResourceLinks() ?? [];
+    $readsAllGroups = ($sessionId > 0 && (
+        api_is_coach($sessionId, $courseId, false, $userId)
+        || (api_is_drh() && SessionManager::isUserSubscribedAsHRM($sessionId, $userId))
+    ))
+        || CourseManager::isUserSubscribedInCourseAsDrh($userId, api_get_course_info_by_id($courseId));
+    foreach ($links as $link) {
+        $linkSessionId = (int) $link->getSession()?->getId();
+        if ($link->getCourse()?->getId() !== $courseId || (0 !== $linkSessionId && $linkSessionId !== $sessionId)) {
+            continue;
+        }
+
+        if ($readsAllGroups) {
+            return true;
+        }
+
+        $group = $link->getGroup();
+        $isOpen = null === $group
+            ? workSharedByGroupsIsOpenToUser($work, $courseId, $sessionId, $userId)
+            : GroupManager::userHasAccess($userId, $group, GroupManager::GROUP_TOOL_WORK);
+        if ($isOpen) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+/**
+ * Tells whether the user takes part, as a member or as a tutor, in one of the groups an assignment is shared by.
+ * An assignment that is not shared by groups is open to everybody. Same rule as ResourceNodeVoter.
+ */
+function workSharedByGroupsIsOpenToUser(CAssignment $work, int $courseId, int $sessionId, int $userId): bool
+{
+    $groupCategoryId = $work->getGroupCategoryWorkId();
+    if (0 === $groupCategoryId) {
+        return true;
+    }
+
+    $course = api_get_course_entity($courseId);
+    $session = $sessionId > 0 ? api_get_session_entity($sessionId) : null;
+    $resolver = Container::getAssignmentGroupCategoryResolver();
+    $groups = Container::getGroupRepository()->getResourcesByCourse($course, $session)->getQuery()->getResult();
+    foreach ($groups as $group) {
+        if (GroupManager::isUserInGroup($userId, $group)
+            && $resolver->assignmentAppliesToGroup($groupCategoryId, $group, $course, $session)
+            && GroupManager::userHasAccess($userId, $group, GroupManager::GROUP_TOOL_WORK)
+        ) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+/**
+ * Sends a coach who opens a course outside of any session to a session where this user coaches it, as 1.11.x does.
+ */
+function redirectCoachToSession(int $courseId, int $userId): void
+{
+    $request = Container::getRequest();
+    if (!$request->isMethod('GET')) {
+        return;
+    }
+
+    foreach (SessionManager::searchCourseInSessionsFromUser($userId, $courseId) as $row) {
+        $sessionId = (int) $row['session_id'];
+        if (api_is_coach($sessionId, $courseId, false, $userId)
+            && SESSION_INVISIBLE !== api_get_session_visibility($sessionId, $courseId)
+        ) {
+            $query = array_merge($request->query->all(), ['cid' => $courseId, 'sid' => $sessionId]);
+            header('Location: '.api_get_self().'?'.http_build_query($query));
+            exit;
+        }
+    }
+}
+
+/**
  * @param array $courseInfo
  * @param int   $workId
+ * @param bool  $isOwnSubmission The page only shows a submission of the current user, who keeps reading it after
+ *                               leaving the group
  *
  * @return bool
  */
-function protectWork($courseInfo, $workId)
+function protectWork($courseInfo, $workId, bool $isOwnSubmission = false)
 {
     $userId = api_get_user_id();
     $groupId = api_get_group_id();
@@ -5857,6 +5945,15 @@ function protectWork($courseInfo, $workId)
 
     $isAllow = allowOnlySubscribedUser($userId, $workId, $courseInfo['real_id']);
     if (empty($isAllow)) {
+        api_not_allowed(true);
+    }
+    if ($isOwnSubmission) {
+        return true;
+    }
+    if (!workGroupIsOpenToUser((int) $workId, (int) $courseInfo['real_id'], $sessionId, $userId)) {
+        if (empty($sessionId)) {
+            redirectCoachToSession((int) $courseInfo['real_id'], $userId);
+        }
         api_not_allowed(true);
     }
     if (!empty($groupId)) {

@@ -17,6 +17,7 @@ use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Helpers\RowLock;
 use Chamilo\CoreBundle\Helpers\SessionAccessHelper;
+use Chamilo\CoreBundle\Helpers\SessionLabelHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
@@ -27,7 +28,6 @@ use Doctrine\ORM\EntityManagerInterface;
 use Event;
 use ExtraFieldValue;
 use LegalManager;
-use SessionManager;
 use SkillModel;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -62,6 +62,7 @@ final class UserInformationController extends AbstractController
         private readonly UserRepository $userRepository,
         private readonly SessionAccessHelper $sessionAccessHelper,
         private readonly SessionRelCourseRelUserRepository $sessionCourseUserRepository,
+        private readonly SessionLabelHelper $sessionLabelHelper,
     ) {}
 
     #[Route('/admin/user-information-data/{id}', name: 'admin_user_information_data', requirements: ['id' => '\d+'], methods: ['GET'], priority: 10)]
@@ -366,7 +367,7 @@ final class UserInformationController extends AbstractController
             $sessions[] = [
                 'id' => $sid,
                 'title' => $session->getTitle(),
-                'dates' => strip_tags((string) (SessionManager::parseSessionDates($session)['access'] ?? '')),
+                'dates' => strip_tags($this->sessionLabelHelper->getDates($session)['access']),
                 'certificateUrl' => '/main/my_space/session.php?'.http_build_query(['action' => 'export_to_pdf', 'type' => 'achievement', 'session_to_export' => $sid, 'student' => $id]),
                 'courses' => $sessionCourses,
             ];

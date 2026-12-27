@@ -160,6 +160,22 @@ class SessionControllerTest extends AbstractApiTest
      * Neither about page may break on the fields visible to others: the ones of the coaches of the session, and the
      * video of the course. The pages are public and their values unescaped, so no markup of theirs may get through.
      */
+    public function testAboutLetsTheStudentsOfASessionWithoutDurationEnter(): void
+    {
+        $session = $this->createSession('session without duration');
+        $course = $this->createCourse('course without duration');
+        $student = $this->createUser('session_about_student');
+        $session->addCourse($course);
+        $session->addUserInSession(Session::STUDENT, $student);
+        $this->getEntityManager()->persist($session);
+        $this->getEntityManager()->flush();
+        $client = $this->createClientWithCredentials($this->getUserTokenFromUser($student));
+
+        $html = $client->request('GET', '/sessions/'.$session->getId().'/about')->getContent();
+        $this->assertStringContainsString('/course/'.$course->getId().'/home?sid='.$session->getId(), $html);
+        $this->assertStringNotContainsString('Your session time is expired.', $html);
+    }
+
     public function testAboutShowsTheVisibleExtraFields(): void
     {
         $session = $this->createSession('session extra fields');

@@ -18,6 +18,7 @@ use Chamilo\CoreBundle\Helpers\DateTimeHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\ExtraFieldOptionsRepository;
 use Chamilo\CoreBundle\Repository\ExtraFieldRepository;
+use Chamilo\CoreBundle\Repository\ExtraFieldValuesRepository;
 use Chamilo\CoreBundle\Repository\LanguageRepository;
 use Chamilo\CoreBundle\Repository\LegalRepository;
 use Chamilo\CoreBundle\Repository\MessageRepository;
@@ -32,6 +33,7 @@ use Chamilo\CoreBundle\Security\Authorization\Voter\UsergroupVoter;
 use Chamilo\CoreBundle\Security\CourseToolAccess\CourseToolAccessPolicy;
 use Chamilo\CoreBundle\Serializer\UserToJsonNormalizer;
 use Chamilo\CoreBundle\Service\Social\SocialMapService;
+use Chamilo\CoreBundle\Service\User\PrivacyRequestFields;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Repository\CForumThreadRepository;
 use DateTime;
@@ -52,7 +54,6 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use UserManager;
 
 use const ENT_QUOTES;
 use const ENT_SUBSTITUTE;
@@ -83,6 +84,8 @@ class SocialController extends AbstractController
     public function __construct(
         private readonly UserHelper $userHelper,
         private readonly DateTimeHelper $dateTimeHelper,
+        private readonly ExtraFieldValuesRepository $extraFieldValuesRepository,
+        private readonly PrivacyRequestFields $privacyRequestFields,
     ) {}
 
     #[Route('/map/config', name: 'chamilo_core_social_map_config', methods: ['GET'])]
@@ -344,7 +347,7 @@ class SocialController extends AbstractController
         $version = (int) $resolved['version'];
 
         $legalAcceptType = $version.':'.$languageId.':'.time();
-        UserManager::update_extra_field_value($targetUserId, 'legal_accept', $legalAcceptType);
+        $this->extraFieldValuesRepository->saveValue(ExtraField::USER_FIELD_TYPE, 'legal_accept', (int) $targetUserId, $legalAcceptType);
 
         foreach ($userRepo->getStudentBossIds((int) $targetUserId) as $bossId) {
             $subjectEmail = \sprintf(
@@ -469,8 +472,7 @@ class SocialController extends AbstractController
         $safeLink = htmlspecialchars($link, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 
         if ('delete_account' === $requestType) {
-            $fieldToUpdate = 'request_for_delete_account';
-            $justificationFieldToUpdate = 'request_for_delete_account_justification';
+            $fieldToUpdate = PrivacyRequestFields::DELETE_ACCOUNT;
             $emailSubject = $translator->trans('Request for account removal');
             $emailContent = \sprintf(
                 $translator->trans('User %s asked for the deletion of his/her account, explaining that "%s". You can process the request here: %s'),
@@ -479,8 +481,7 @@ class SocialController extends AbstractController
                 '<a href="'.$safeLink.'">'.$safeLink.'</a>'
             );
         } elseif ('delete_legal' === $requestType) {
-            $fieldToUpdate = 'request_for_legal_agreement_consent_removal';
-            $justificationFieldToUpdate = 'request_for_legal_agreement_consent_removal_justification';
+            $fieldToUpdate = PrivacyRequestFields::DELETE_LEGAL;
             $emailSubject = $translator->trans('Request for consent withdrawal on legal terms');
             $emailContent = \sprintf(
                 $translator->trans('User %s asked for the removal of his/her consent to our legal terms, explaining that "%s". You can process the request here: %s'),
@@ -492,9 +493,15 @@ class SocialController extends AbstractController
             return $this->json(['success' => false, 'message' => 'Invalid action type'], Response::HTTP_BAD_REQUEST);
         }
 
-        UserManager::createDataPrivacyExtraFields();
-        UserManager::update_extra_field_value($targetUserId, $fieldToUpdate, '1');
-        UserManager::update_extra_field_value($targetUserId, $justificationFieldToUpdate, $explanation);
+        // Creates the fields when they are missing.
+        $this->privacyRequestFields->getIds();
+        $this->extraFieldValuesRepository->saveValue(ExtraField::USER_FIELD_TYPE, $fieldToUpdate, (int) $targetUserId, '1');
+        $this->extraFieldValuesRepository->saveValue(
+            ExtraField::USER_FIELD_TYPE,
+            $fieldToUpdate.PrivacyRequestFields::JUSTIFICATION_SUFFIX,
+            (int) $targetUserId,
+            $explanation
+        );
 
         $emailOfficer = (string) $settingsManager->getSetting('profile.data_protection_officer_email');
 

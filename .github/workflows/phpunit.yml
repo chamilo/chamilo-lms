@@ -1,6 +1,22 @@
 name: PHPUnit 🐛
 
-on: [push, pull_request]
+# Branches with a pull request are tested by the pull request: also running on
+# their pushes would test the same commit twice. For a branch without one, start
+# the workflow by hand.
+#
+# Changes to the instructions for coding agents only are not tested: no test reads
+# these files. A workflow is skipped only when all the changed files are listed.
+on:
+  push:
+    branches: [ master, '[0-9]+.*' ]
+    paths-ignore:
+      - 'AGENTS.md'
+      - '.claude/**'
+  pull_request:
+    paths-ignore:
+      - 'AGENTS.md'
+      - '.claude/**'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -46,8 +62,9 @@ jobs:
                     - 3306:3306
                 # Without a health check the job starts before the server
                 # accepts connections.
+                # MySQL images ship mysqladmin, recent MariaDB ones healthcheck.sh instead.
                 options: >-
-                    --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+                    --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot || healthcheck.sh --connect --innodb_initialized"
                     --health-interval=10s
                     --health-timeout=5s
                     --health-retries=10

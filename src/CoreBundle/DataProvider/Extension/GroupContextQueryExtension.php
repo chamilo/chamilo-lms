@@ -14,6 +14,7 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\ResourceRestrictToGroupContextInterface;
 use Chamilo\CoreBundle\Entity\Session;
+use Chamilo\CoreBundle\Helpers\StudentViewHelper;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentGroupCategoryResolver;
 use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\CourseBundle\Entity\CCalendarEvent;
@@ -29,6 +30,7 @@ final readonly class GroupContextQueryExtension implements QueryCollectionExtens
         private RequestStack $requestStack,
         private Security $security,
         private AssignmentGroupCategoryResolver $assignmentGroupCategoryResolver,
+        private StudentViewHelper $studentViewHelper,
     ) {}
 
     public function applyToCollection(
@@ -170,6 +172,10 @@ final readonly class GroupContextQueryExtension implements QueryCollectionExtens
 
     private function canManageCourseContext(): bool
     {
+        if ($this->studentViewHelper->isActive()) {
+            return false;
+        }
+
         $roles = $this->security->getUser()?->getRoles() ?? [];
 
         return $this->security->isGranted('ROLE_ADMIN')

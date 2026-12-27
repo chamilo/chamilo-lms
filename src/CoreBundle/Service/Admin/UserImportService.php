@@ -22,6 +22,7 @@ use Chamilo\CoreBundle\Helpers\UsernameHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Repository\SessionRepository;
+use Chamilo\CoreBundle\Repository\TagRepository;
 use Chamilo\CoreBundle\Service\Enrollment\CourseSubscriptionWriter;
 use Chamilo\CoreBundle\Service\Enrollment\SessionSubscriptionWriter;
 use Chamilo\CoreBundle\Service\Enrollment\UserCreationEnrollmentService;
@@ -42,7 +43,6 @@ use SensitiveParameter;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Throwable;
 use UserGroupModel;
-use UserManager;
 
 use const FILTER_VALIDATE_EMAIL;
 
@@ -75,6 +75,7 @@ final readonly class UserImportService
         private CourseSubscriptionWriter $courseSubscriptions,
         private UserWriter $userWriter,
         private UserRoleOptions $userRoleOptions,
+        private TagRepository $tagRepository,
     ) {}
 
     /**
@@ -279,7 +280,7 @@ final readonly class UserImportService
                 $value = UserExtraFieldFormService::sanitizePlainText($row[$variable]);
                 if (ExtraField::FIELD_TYPE_TAG === $field->getValueType()) {
                     foreach (array_filter(array_map('trim', explode(',', $value))) as $tag) {
-                        if (mb_strlen($tag) > 255 || !UserManager::add_tag($tag, $id, (int) $field->getId())) {
+                        if (mb_strlen($tag) > 255 || !$this->tagRepository->addToUser($tag, $id, (int) $field->getId())) {
                             $warnings[] = $this->translator->trans('One or more fields contain invalid values.').': '.$variable;
                         }
                     }

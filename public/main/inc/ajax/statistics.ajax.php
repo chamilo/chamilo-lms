@@ -4,7 +4,7 @@
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\ChamiloHelper;
-use League\Flysystem\FilesystemOperator;
+use Chamilo\CoreBundle\Helpers\DiskUsageHelper;
 
 /**
  * Responses to AJAX calls.
@@ -1415,31 +1415,13 @@ switch ($action) {
         // Close the session as we don't need it any further
         session_write_close();
         $accessUrlId = api_get_current_access_url_id();
-        if (api_is_windows_os()) {
-            $message = get_lang('The space used on disk cannot be measured properly on Windows-based systems.');
+        $size = round(Container::$container->get(DiskUsageHelper::class)->getUsedBytes() / 1024 ** 3, 1);
+        $url = api_get_access_url($accessUrlId)['url'];
+        if (!empty($_configuration[$accessUrlId]['hosting_limit_disk_space'])) {
+            $limit = round($_configuration[$accessUrlId]['hosting_limit_disk_space'] / (1024), 1);
+            $message = sprintf(get_lang('Total space used by portal %s is %sGB (limit is set to %sGB)'), $url, $size, $limit);
         } else {
-            // @TODO Scanning the var folder should be done through oneup_flysystem
-            /** @var FilesystemOperator $assetFS */
-            //$assetFS = Container::$container->get('oneup_flysystem.asset_filesystem');
-            /** @var FilesystemOperator $resourceFS */
-            //$resourceFS = Container::$container->get('oneup_flysystem.resource_filesystem');
-            /** @var FilesystemOperator $themesFS */
-            //$themesFS = Container::$container->get('oneup_flysystem.themes_filesystem');
-            //$pluginsFS = Container::getPluginsFileSystem();
-
-            $dir = api_get_path(SYMFONY_SYS_PATH).'var/';
-            $du = exec('du -s '.$dir, $err);
-            list($size, $none) = explode("\t", $du);
-            $size = round((int) $size / (1024*1024), 1);
-            unset($none);
-            $limit = '';
-            $url = api_get_access_url($accessUrlId)['url'];
-            if (!empty($_configuration[$accessUrlId]['hosting_limit_disk_space'])) {
-                $limit = round($_configuration[$accessUrlId]['hosting_limit_disk_space'] / (1024), 1);
-                $message = sprintf(get_lang('Total space used by portal %s is %sGB (limit is set to %sGB)'), $url, $size, $limit);
-            } else {
-                $message = sprintf(get_lang('Total space used by %s is %sGB'), $url, $size);
-            }
+            $message = sprintf(get_lang('Total space used by %s is %sGB'), $url, $size);
         }
         echo Display::tag('H5', $message, ['style' => 'margin-bottom: 25px;']);
         break;

@@ -244,6 +244,31 @@ php bin/phpunit --filter testMethodName             # Run a single test method
 
 Tests use PHPUnit 12.5 with DAMA DoctrineTestBundle for transaction isolation. The test environment is configured via `.env.test` with `APP_ENV=test`.
 
+#### Testing with a remote storage (S3)
+
+Any change to the way files are stored or read must also be tested with an S3 storage. The tests use the local storage by default, and it hides some bugs: for example, the streams of S3 files cannot go back to their start, and the files are not in `var/upload/`.
+
+Use [SeaweedFS](https://github.com/seaweedfs/seaweedfs), a maintained open source server compatible with S3 (MinIO is no longer maintained). This starts a temporary one, with its bucket:
+```bash
+docker run -d --rm --name chamilo-s3 -p 127.0.0.1:8333:8333 \
+    -e AWS_ACCESS_KEY_ID=testkey -e AWS_SECRET_ACCESS_KEY=testsecret -e S3_BUCKET=resources \
+    chrislusf/seaweedfs:4.58 mini -dir=/data
+```
+
+Then switch the resource files of the test environment to S3, run the tests related to your change, and switch back:
+```bash
+sed -i 's/adapter: resource_adapter/adapter: resource_awss3_adapter/' config/packages/test/oneup_flysystem.yaml
+
+AWS_S3_STORAGE_VERSION=latest AWS_S3_STORAGE_REGION=us-east-1 \
+AWS_S3_STORAGE_ACCESS_KEY=testkey AWS_S3_STORAGE_ACCESS_SECRET=testsecret \
+AWS_S3_STORAGE_ENDPOINT=http://127.0.0.1:8333 AWS_S3_USE_PATH_STYLE=true \
+AWS_S3_STORAGE_RESOURCE_BUCKET=resources AWS_S3_STORAGE_RESOURCE_PREFIX= \
+php bin/phpunit tests/CourseBundle/Api/CDocumentApiTest.php
+
+git restore config/packages/test/oneup_flysystem.yaml
+docker stop chamilo-s3
+```
+
 ### JavaScript Linting
 ```bash
 npx eslint assets/          # Lint JS/Vue files

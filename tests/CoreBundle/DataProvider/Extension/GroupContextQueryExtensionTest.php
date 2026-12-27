@@ -8,6 +8,8 @@ namespace Chamilo\Tests\CoreBundle\DataProvider\Extension;
 
 use ApiPlatform\Doctrine\Orm\Util\QueryNameGenerator;
 use Chamilo\CoreBundle\DataProvider\Extension\GroupContextQueryExtension;
+use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\StudentViewHelper;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentGroupCategoryResolver;
 use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\CourseBundle\Entity\CDocument;
@@ -70,9 +72,22 @@ final class GroupContextQueryExtensionTest extends KernelTestCase
     }
 
     /**
+     * The assignments shared by groups are managed from outside the groups. A teacher who browses as a
+     * student gets what a student gets there: none of them.
+     */
+    public function testATeacherOnlySeesTheAssignmentsSharedByGroupsOutsideTheStudentView(): void
+    {
+        $condition = '.groupCategoryWorkId = 0';
+
+        self::assertStringNotContainsString($condition, $this->scopedQuery(CAssignment::class, 0, true)->getDQL());
+        self::assertStringContainsString($condition, $this->scopedQuery(CAssignment::class, 0, true, true)->getDQL());
+        self::assertStringContainsString($condition, $this->scopedQuery(CAssignment::class, 0)->getDQL());
+    }
+
+    /**
      * @param class-string $class
      */
-    private function scopedQuery(string $class, int $gid): QueryBuilder
+    private function scopedQuery(string $class, int $gid, bool $isTeacher = false, bool $isStudentView = false): QueryBuilder
     {
         self::bootKernel();
         $container = self::getContainer();
@@ -80,10 +95,20 @@ final class GroupContextQueryExtensionTest extends KernelTestCase
         $requests = new RequestStack();
         $requests->push(Request::create('/api/resource', 'GET', ['gid' => $gid]));
 
+        $user = new User();
+        if ($isTeacher) {
+            $user->addTemporaryRole('ROLE_CURRENT_COURSE_TEACHER');
+        }
+        $security = $this->createStub(Security::class);
+        $security->method('getUser')->willReturn($user);
+        $studentView = $this->createStub(StudentViewHelper::class);
+        $studentView->method('isActive')->willReturn($isStudentView);
+
         $extension = new GroupContextQueryExtension(
             $requests,
-            $this->createStub(Security::class),
+            $security,
             $container->get(AssignmentGroupCategoryResolver::class),
+            $studentView,
         );
 
         /** @var EntityManagerInterface $entityManager */

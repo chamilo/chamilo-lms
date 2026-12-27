@@ -25,6 +25,7 @@ use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\ChamiloHelper;
 use Chamilo\CoreBundle\Helpers\ResourceUploadDirectory;
 use Chamilo\CoreBundle\Repository\AssetRepository;
+use Chamilo\CoreBundle\Repository\CourseRelUserRepository;
 use Chamilo\CoreBundle\Repository\ResourceLinkRepository;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
 use Chamilo\CoreBundle\Tool\User;
@@ -77,7 +78,6 @@ use Chamilo\CourseBundle\Repository\CLinkCategoryRepository;
 use Chamilo\CourseBundle\Repository\CLinkRepository;
 use Chamilo\CourseBundle\Repository\CWikiCategoryRepository;
 use Chamilo\CourseBundle\Repository\CWikiRepository;
-use CourseManager;
 use DateTime;
 use DateTimeImmutable;
 use DateTimeInterface;
@@ -147,6 +147,12 @@ class CourseRestorer
     public bool $set_tools_invisible_by_default;
 
     public array $skip_content;
+
+    /**
+     * True when the content comes from a course of this platform and not from a backup: its files are not searched
+     * in the backups that an unfinished import can have left.
+     */
+    public bool $isCopy = false;
 
     // Track if documents were already restored during this restore run.
     private bool $documentsRestored = false;
@@ -235,6 +241,11 @@ class CourseRestorer
     private bool $scormImportDisabled = false;
 
     /**
+     * The content comes from a course of this platform, not from a backup file.
+     */
+    private bool $directCopy = false;
+
+    /**
      * @param Course $course
      */
     public function __construct($course)
@@ -271,6 +282,23 @@ class CourseRestorer
     {
         $this->file_option = $option;
         $this->dlog('File option set', ['file_option' => $this->file_option]);
+    }
+
+    /**
+     * Tell that the content was just built from a course of this platform, so files are read from the source
+     * resources and never from a backup.
+     *
+     * Security: never call this for an imported backup. Its ids are not trusted, and could point to the attachments of
+     * any course.
+     */
+    public function setDirectCopy(bool $directCopy = true): void
+    {
+        $this->directCopy = $directCopy;
+    }
+
+    private function isDirectCopy(): bool
+    {
+        return $this->directCopy || $this->isCopy;
     }
 
     /**
@@ -329,14 +357,9 @@ class CourseRestorer
 
         // Resolve teacher for forum/thread/post ownership
         $this->first_teacher_id = api_get_user_id();
-        $teacher_list = CourseManager::get_teacher_list_from_course_code($course_info['code']);
-        if (!empty($teacher_list)) {
-            foreach ($teacher_list as $t) {
-                $this->first_teacher_id = (int) $t['user_id'];
-
-                break;
-            }
-        }
+        $this->first_teacher_id = Container::$container->get(CourseRelUserRepository::class)
+            ->getTeacherIds($this->destination_course_id)[0] ?? $this->first_teacher_id
+        ;
 
         if (empty($this->course)) {
             $this->dlog('No source course found');
@@ -723,6 +746,10 @@ class CourseRestorer
 
         // Resolve the import root deterministically:
         $resolveImportRoot = function (): string {
+            if ($this->isCopy) {
+                return '';
+            }
+
             $metaRoot = (string) ($this->course->resources['__meta']['archiver_root'] ?? '');
             if ('' !== $metaRoot && is_dir($metaRoot) && (is_file($metaRoot.'/course_info.dat') || is_dir($metaRoot.'/document'))) {
                 $this->dlog('resolveImportRoot: using meta.archiver_root', ['dir' => $metaRoot]);
@@ -796,7 +823,8 @@ class CourseRestorer
             return '';
         };
 
-        $backupRoot = $resolveImportRoot();
+        // A direct copy must not use the files of a backup left on the server by an unfinished import
+        $backupRoot = $this->isDirectCopy() ? '' : $resolveImportRoot();
         $copyMode = '' === $backupRoot;
         $srcRoot = $copyMode ? null : ($backupRoot.'/');
 
@@ -1299,7 +1327,7 @@ class CourseRestorer
                     return null;
                 }
 
-                return $this->resourceFileAbsPathFromDocument($srcDoc) ?: null;
+                return $docRepo->getAbsolutePathForDocument($srcDoc);
             }
 
             // Defense in depth against path traversal: $item->path comes from the
@@ -3490,7 +3518,17 @@ class CourseRestorer
                         $destId = (int) $existing->getIid();
                         $this->course->resources[$bagKey][$oldId] ??= new stdClass();
                         $this->course->resources[$bagKey][$oldId]->destination_id = $destId;
-                        $this->restoreEventAttachments($raw, $existing, $originPath, $attachRepo, $em);
+                        if ($this->isDirectCopy()) {
+                            $this->copyAttachments(
+                                $em->find(CCalendarEvent::class, (int) $oldId),
+                                $existing,
+                                $course,
+                                $session,
+                                $em
+                            );
+                        } else {
+                            $this->restoreEventAttachments($raw, $existing, $originPath, $attachRepo, $em);
+                        }
 
                         continue 2;
 
@@ -3510,7 +3548,17 @@ class CourseRestorer
 
                         $this->course->resources[$bagKey][$oldId] ??= new stdClass();
                         $this->course->resources[$bagKey][$oldId]->destination_id = (int) $existing->getIid();
-                        $this->restoreEventAttachments($raw, $existing, $originPath, $attachRepo, $em);
+                        if ($this->isDirectCopy()) {
+                            $this->copyAttachments(
+                                $em->find(CCalendarEvent::class, (int) $oldId),
+                                $existing,
+                                $course,
+                                $session,
+                                $em
+                            );
+                        } else {
+                            $this->restoreEventAttachments($raw, $existing, $originPath, $attachRepo, $em);
+                        }
 
                         continue 2;
 
@@ -3552,13 +3600,105 @@ class CourseRestorer
                 'title' => $title,
             ]);
 
-            $this->restoreEventAttachments($raw, $entity, $originPath, $attachRepo, $em);
+            if ($this->isDirectCopy()) {
+                $this->copyAttachments(
+                    $em->find(CCalendarEvent::class, (int) $oldId),
+                    $entity,
+                    $course,
+                    $session,
+                    $em
+                );
+            } else {
+                $this->restoreEventAttachments($raw, $entity, $originPath, $attachRepo, $em);
+            }
         }
 
         $this->dlog('restore_events: end', [
             'bucket' => $bagKey,
             'count' => $count,
         ]);
+    }
+
+    /**
+     * Copy the attachments of an announcement or event of this platform to its copy. Files are read through the storage
+     * layer, so they can be in a remote storage.
+     *
+     * @return int Number of attachments copied
+     */
+    private function copyAttachments(
+        CAnnouncement|CCalendarEvent|null $source,
+        CAnnouncement|CCalendarEvent $copy,
+        CourseEntity $course,
+        ?SessionEntity $session,
+        EntityManagerInterface $em
+    ): int {
+        if (null === $source || $source === $copy) {
+            return 0;
+        }
+
+        $existing = [];
+        foreach ($copy->getAttachments() as $attachment) {
+            $existing[$attachment->getFilename()] = true;
+        }
+
+        $nodeRepo = Container::getResourceNodeRepository();
+        $copied = 0;
+
+        foreach ($source->getAttachments() as $sourceAttachment) {
+            $filename = $sourceAttachment->getFilename();
+            if (isset($existing[$filename])) {
+                continue;
+            }
+
+            $node = $sourceAttachment->getResourceNode();
+            $file = $node?->getFirstResourceFile();
+            $path = tempnam(sys_get_temp_dir(), 'attachment');
+
+            try {
+                if (null === $file || false === $path) {
+                    throw new RuntimeException('The attachment has no file.');
+                }
+                $stream = $nodeRepo->getResourceNodeFileStream($node, $file);
+                if (!\is_resource($stream) || false === file_put_contents($path, $stream)) {
+                    throw new RuntimeException('The file could not be read.');
+                }
+                fclose($stream);
+
+                if ($sourceAttachment instanceof CAnnouncementAttachment) {
+                    $attachment = (new CAnnouncementAttachment())
+                        ->setPath(uniqid('announce_', true))
+                        ->setSize((int) filesize($path))
+                        ->setAnnouncement($copy)
+                    ;
+                    $attachRepo = Container::getAnnouncementAttachmentRepository();
+                } else {
+                    $attachment = (new CCalendarEventAttachment())->setEvent($copy);
+                    $attachRepo = Container::getCalendarEventAttachmentRepository();
+                }
+
+                $attachment
+                    ->setFilename($filename)
+                    ->setComment((string) $sourceAttachment->getComment())
+                    ->setParent($copy)
+                    ->addCourseLink($course, $session)
+                ;
+                $copy->addAttachment($attachment);
+
+                $em->persist($attachment);
+                $em->flush();
+                $attachRepo->addFileFromPath($attachment, $filename, $path);
+                $copied++;
+            } catch (RuntimeException $e) {
+                // Do not lose the rest of the copy for one missing file
+                error_log('COURSE_COPY: attachment '.$sourceAttachment->getIid().' not copied: '.$e->getMessage());
+            } finally {
+                if (false !== $path && is_file($path)) {
+                    unlink($path);
+                }
+            }
+        }
+
+        return $copied;
     }
 
     /**
@@ -3609,14 +3749,7 @@ class CourseRestorer
             $em->persist($attachment);
             $em->flush();
 
-            if (method_exists($attachRepo, 'addFileFromLocalPath')) {
-                $attachRepo->addFileFromLocalPath($attachment, $resolvedSrc);
-            } else {
-                $dstDir = api_get_path(SYS_COURSE_PATH).$this->course->destination_path.'/upload/calendar/';
-                @mkdir($dstDir, 0775, true);
-                $newName = uniqid('calendar_', true);
-                @copy($resolvedSrc, $dstDir.$newName);
-            }
+            $attachRepo->addFileFromPath($attachment, $filename, $resolvedSrc);
 
             $this->dlog('restore_events: attachment created', [
                 'event_id' => (int) $entity->getIid(),
@@ -4206,6 +4339,7 @@ class CourseRestorer
 
                     // Still ensure attachment rows exist (metadata only).
                     $attachmentsCreated += $this->restoreAnnouncementAttachments(
+                        $oldId,
                         $a,
                         $existing,
                         $courseEntity,
@@ -4298,6 +4432,7 @@ class CourseRestorer
             ]);
 
             $attachmentsCreated += $this->restoreAnnouncementAttachments(
+                $oldId,
                 $a,
                 $entity,
                 $courseEntity,
@@ -4328,6 +4463,7 @@ class CourseRestorer
      * @param mixed $groupEntity
      */
     private function restoreAnnouncementAttachments(
+        int $sourceId,
         object $payload,
         CAnnouncement $announcement,
         CourseEntity $courseEntity,
@@ -4336,6 +4472,16 @@ class CourseRestorer
         string $originPath,
         EntityManagerInterface $em
     ): int {
+        if ($this->isDirectCopy()) {
+            return $this->copyAttachments(
+                $em->find(CAnnouncement::class, $sourceId),
+                $announcement,
+                $courseEntity,
+                $sessionEntity,
+                $em
+            );
+        }
+
         $created = 0;
         $attachments = [];
 
@@ -4465,7 +4611,7 @@ class CourseRestorer
             $em->persist($attachment);
             $em->flush();
 
-            $attachRepo->addFileFromLocalPath($attachment, $sourceFile);
+            $attachRepo->addFileFromPath($attachment, $f, $sourceFile);
 
             $announcement->addAttachment($attachment);
             $existingByFilename[$f] = true;
@@ -8781,10 +8927,14 @@ class CourseRestorer
     public function restore_assets(): void
     {
         if ($this->course->has_resources(RESOURCE_ASSET)) {
-            $resources = $this->course->resources;
+            // Arrays describe attachments, which are restored with their announcement or event
+            $assets = array_filter($this->course->resources[RESOURCE_ASSET], 'is_object');
+            if ([] === $assets) {
+                return;
+            }
             $path = api_get_path(SYS_COURSE_PATH).$this->course->destination_path.'/';
 
-            foreach ($resources[RESOURCE_ASSET] as $asset) {
+            foreach ($assets as $asset) {
                 // Security: the asset path comes from the backup, so a tampered archive
                 // controls it. Confine the destination to the sub-trees the exporter fills
                 // and neutralize an executable extension, to prevent an arbitrary file

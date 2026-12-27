@@ -17,6 +17,7 @@ use Chamilo\CoreBundle\Entity\GradebookCertificate;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\DiskUsageHelper;
 use Chamilo\CoreBundle\Helpers\SettingsManagerHelper;
 use Chamilo\CoreBundle\Repository\LanguageRepository;
 use Chamilo\CoreBundle\Service\Reporting\ReportSqlDialect;
@@ -38,7 +39,6 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Throwable;
 
 use const PHP_INT_MAX;
-use const PHP_OS_FAMILY;
 
 final readonly class AdminStatisticsUserSystemQueryService
 {
@@ -82,6 +82,7 @@ final readonly class AdminStatisticsUserSystemQueryService
         private Security $security,
         private TranslatorInterface $translator,
         private SessionTimeLimit $sessionTimeLimit,
+        private DiskUsageHelper $diskUsageHelper,
     ) {}
 
     public function supports(string $report): bool
@@ -1232,21 +1233,7 @@ final readonly class AdminStatisticsUserSystemQueryService
         if (1 !== $this->getCurrentAccessUrlId()) {
             throw new NotFoundHttpException('Disk usage is available only on the main access URL.');
         }
-        if ('Windows' === PHP_OS_FAMILY) {
-            return ['message' => $this->trans('The space used on disk cannot be measured properly on Windows-based systems.')];
-        }
-
-        $path = \dirname(__DIR__, 4).'/var/';
-        $output = [];
-        $status = 0;
-        exec('du -s '.escapeshellarg($path), $output, $status);
-        $sizeGb = 0.0;
-        if (0 === $status && isset($output[0])) {
-            $parts = preg_split('/\s+/', trim((string) $output[0]));
-            if (\is_array($parts) && isset($parts[0])) {
-                $sizeGb = round(((int) $parts[0]) / (1024 * 1024), 1);
-            }
-        }
+        $sizeGb = round($this->diskUsageHelper->getUsedBytes() / 1024 ** 3, 1);
 
         $currentUrl = $this->accessUrlHelper->getCurrent();
         $url = null !== $currentUrl ? $currentUrl->getUrl() : '';

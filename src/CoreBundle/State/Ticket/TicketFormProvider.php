@@ -14,14 +14,13 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\SessionRelCourse;
-use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
-use Chamilo\CoreBundle\Entity\SessionRelUser;
 use Chamilo\CoreBundle\Entity\TicketCategory;
 use Chamilo\CoreBundle\Entity\TicketPriority;
 use Chamilo\CoreBundle\Entity\TicketProject;
 use Chamilo\CoreBundle\Entity\TicketStatus;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\TicketSelectionHelper;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
@@ -43,6 +42,7 @@ final readonly class TicketFormProvider implements ProviderInterface
         private SettingsManager $settingsManager,
         private AccessUrlHelper $accessUrlHelper,
         private TranslatorInterface $translator,
+        private TicketSelectionHelper $ticketSelection,
     ) {}
 
     /**
@@ -297,44 +297,12 @@ final readonly class TicketFormProvider implements ProviderInterface
             return $this->normalizeSessionRows($rows);
         }
 
-        $rows = $this->entityManager
-            ->createQueryBuilder()
-            ->select([
-                'DISTINCT sessionEntity.id AS id',
-                'sessionEntity.title AS label',
-            ])
-            ->from(SessionRelUser::class, 'sessionRelUser')
-            ->innerJoin('sessionRelUser.session', 'sessionEntity')
-            ->innerJoin('sessionEntity.urls', 'urlRel')
-            ->andWhere('IDENTITY(sessionRelUser.user) = :userId')
-            ->andWhere('IDENTITY(urlRel.url) = :accessUrlId')
-            ->andWhere('sessionRelUser.movedTo IS NULL')
-            ->setParameter('userId', $userId, Types::INTEGER)
-            ->setParameter('accessUrlId', $accessUrlId, Types::INTEGER)
-            ->orderBy('sessionEntity.title', 'ASC')
-            ->getQuery()
-            ->getArrayResult()
-        ;
+        $rows = [];
+        foreach ($this->ticketSelection->getSessions($userId, $accessUrlId) as $id => $title) {
+            $rows[] = ['id' => $id, 'label' => $title];
+        }
 
-        $courseSessionRows = $this->entityManager
-            ->createQueryBuilder()
-            ->select([
-                'DISTINCT sessionEntity.id AS id',
-                'sessionEntity.title AS label',
-            ])
-            ->from(SessionRelCourseRelUser::class, 'sessionRelCourseRelUser')
-            ->innerJoin('sessionRelCourseRelUser.session', 'sessionEntity')
-            ->innerJoin('sessionEntity.urls', 'urlRel')
-            ->andWhere('IDENTITY(sessionRelCourseRelUser.user) = :userId')
-            ->andWhere('IDENTITY(urlRel.url) = :accessUrlId')
-            ->setParameter('userId', $userId, Types::INTEGER)
-            ->setParameter('accessUrlId', $accessUrlId, Types::INTEGER)
-            ->orderBy('sessionEntity.title', 'ASC')
-            ->getQuery()
-            ->getArrayResult()
-        ;
-
-        return $this->normalizeSessionRows([...$rows, ...$courseSessionRows]);
+        return $this->normalizeSessionRows($rows);
     }
 
     /**

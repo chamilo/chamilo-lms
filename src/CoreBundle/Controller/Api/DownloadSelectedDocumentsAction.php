@@ -270,7 +270,7 @@ class DownloadSelectedDocumentsAction
         }
 
         $fileName = $currentPath.$resourceFile->getOriginalName();
-        $stream = $this->resourceNodeRepository->getResourceNodeFileStream($node, $resourceFile);
+        $stream = $this->resourceNodeRepository->getResourceNodeFileSeekableStream($node, $resourceFile);
 
         if (!\is_resource($stream)) {
             return;

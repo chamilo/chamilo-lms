@@ -19,6 +19,7 @@ use Chamilo\CoreBundle\Helpers\UsernameHelper;
 use Chamilo\CoreBundle\Repository\CourseRelUserRepository;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
+use Chamilo\CoreBundle\Security\Authorization\LoginAsAuthorizationChecker;
 use Chamilo\CoreBundle\Security\TemporaryPasswordPolicy;
 use Chamilo\CoreBundle\Service\User\UserChanges;
 use Chamilo\CoreBundle\Service\User\UserRefusedException;
@@ -63,6 +64,7 @@ final readonly class UserUpdateImportService
         private CourseMembershipHelper $courseMembershipHelper,
         private UserWriter $userWriter,
         private UserRoleOptions $userRoleOptions,
+        private LoginAsAuthorizationChecker $loginAsChecker,
     ) {}
 
     public function enabled(string $setting): bool
@@ -239,6 +241,13 @@ final readonly class UserUpdateImportService
                         throw new UserImportValidationException('The password is too short');
                     }
                 }
+            }
+            // The same rule as the user form: these fields give access to the account.
+            if ($actor->getId() !== $targetId
+                && ($auth !== $previousAuth || null !== $password || $email !== $user->getEmail() || $status !== $user->getStatus())
+                && !$this->loginAsChecker->canLoginAs($actor, $user)
+            ) {
+                throw new UserImportValidationException('Access denied.');
             }
             if ($forcePassword && !\in_array(UserAuthSource::PLATFORM, $auth, true)) {
                 throw new UserImportValidationException('Authentication source unavailable.');

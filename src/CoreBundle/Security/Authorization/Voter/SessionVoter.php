@@ -100,6 +100,9 @@ class SessionVoter extends Voter
                     $userIsStudent = $session->hasUserInCourse($user, $currentCourse, Session::STUDENT);
                 }
 
+                // An HR manager who follows the session reads it as a learner does.
+                $userIsStudent = $userIsStudent || $session->hasUserAsHrManager($user);
+
                 $visibilityForUser = $this->sessionVisibilityHelper->getSessionVisibility($session, $user);
 
                 if ($userIsStudent && Session::LIST_ONLY == $visibilityForUser) {

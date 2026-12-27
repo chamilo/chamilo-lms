@@ -40,8 +40,10 @@ if (empty($group_id)) {
 if (isset($_REQUEST['action']) && 'delete' == $_REQUEST['action']) {
     $group_role = $usergroup->get_user_group_role(api_get_user_id(), $group_id);
 
-    if (api_is_platform_admin() ||
-        in_array($group_role, [GROUP_USER_PERMISSION_ADMIN, GROUP_USER_PERMISSION_MODERATOR])
+    // A plain, state-changing GET: require the same CSRF token as the other group management actions.
+    if (Security::check_token('get')
+        && (api_is_platform_admin()
+        || in_array($group_role, [GROUP_USER_PERMISSION_ADMIN, GROUP_USER_PERMISSION_MODERATOR]))
     ) {
         $usergroup->delete_topic($group_id, $topic_id);
         Display::addFlash(Display::return_message(get_lang('Deleted')));

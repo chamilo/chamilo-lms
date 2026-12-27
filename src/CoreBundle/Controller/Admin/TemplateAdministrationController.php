@@ -23,6 +23,7 @@ use Event;
 use MailTemplateManager;
 use Security;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Finder\Finder;
 use Symfony\Component\HttpFoundation\Exception\JsonException;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -45,6 +46,8 @@ final class TemplateAdministrationController extends AbstractController
         private readonly SettingsManager $settingsManager,
         private readonly TranslatorInterface $translator,
         private readonly UserHelper $userHelper,
+        #[Autowire('%kernel.project_dir%')]
+        private readonly string $projectDir,
     ) {}
 
     #[Route('', name: 'admin_template_administration_list', methods: ['GET'], priority: 10)]
@@ -277,7 +280,7 @@ final class TemplateAdministrationController extends AbstractController
     private function mailTypes(): array
     {
         $types = [];
-        foreach ((new Finder())->files()->in(api_get_path(SYS_CODE_PATH).'template/default/mail')->sortByName() as $file) {
+        foreach ((new Finder())->files()->in($this->projectDir.'/public/main/template/default/mail')->sortByName() as $file) {
             $types[] = $file->getFilename();
         }
 

@@ -16,6 +16,8 @@ use ApiPlatform\Metadata\Post;
 use ApiPlatform\Metadata\Put;
 use Chamilo\CoreBundle\Component\Badge\OpenBadge2;
 use Chamilo\CoreBundle\Entity\Listener\SkillRelUserListener;
+use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Traits\UserTrait;
 use DateTime;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -259,7 +261,7 @@ class SkillRelUser
      */
     public function getIssueUrl(): string
     {
-        return api_get_path(WEB_PATH).\sprintf('badge/%s', $this->id);
+        return Container::$container->get(AccessUrlHelper::class)->getRequestBaseUrl().\sprintf('badge/%s', $this->id);
     }
 
     /**
@@ -267,7 +269,7 @@ class SkillRelUser
      */
     public function getIssueUrlAll(): string
     {
-        return api_get_path(WEB_PATH).\sprintf('skill/%s/user/%s', $this->skill->getId(), $this->user->getId());
+        return Container::$container->get(AccessUrlHelper::class)->getRequestBaseUrl().\sprintf('skill/%s/user/%s', $this->skill->getId(), $this->user->getId());
     }
 
     public function getId(): ?int

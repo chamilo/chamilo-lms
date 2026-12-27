@@ -36,6 +36,7 @@ use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xls;
 use RuntimeException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -63,6 +64,8 @@ class AttendanceController extends AbstractController
         private readonly TranslatorInterface $translator,
         private readonly SettingsManager $settingsManager,
         private readonly CourseFromRequestHelper $courseFromRequest,
+        #[Autowire('%kernel.cache_dir%')]
+        private readonly string $cacheDir,
     ) {}
 
     #[Route('/full-data', name: 'chamilo_core_attendance_get_full_data', methods: ['GET'])]
@@ -354,7 +357,7 @@ class AttendanceController extends AbstractController
         try {
             $mpdf = new SafeMpdf([
                 'orientation' => 'L',
-                'tempDir' => api_get_path(SYS_ARCHIVE_PATH).'mpdf/',
+                'tempDir' => $this->cacheDir.'/mpdf/',
             ], SafeMpdfHttpClient::container());
             $mpdf->WriteHTML($html);
 

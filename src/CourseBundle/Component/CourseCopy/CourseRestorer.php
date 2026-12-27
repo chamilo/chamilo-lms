@@ -10963,7 +10963,7 @@ class CourseRestorer
         } catch (Throwable $e) {
         }
 
-        return rtrim(api_get_path(SYS_ARCHIVE_PATH), '/').'/course_backups';
+        return rtrim(Container::getCacheDir(), '/').'/course_backups';
     }
 
     /**

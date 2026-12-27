@@ -11,6 +11,7 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\SystemTemplate;
 use Chamilo\CoreBundle\Entity\Templates;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 
 use const JSON_UNESCAPED_SLASHES;
 
@@ -167,12 +168,12 @@ class TinyEditor extends Editor
             return '';
         }
         $templateList = [];
-        $cssTheme = api_get_path(WEB_CSS_PATH).'themes/'.api_get_visual_theme().'/';
+        $cssTheme = $this->getBaseUrl().'build/css/themes/'.api_get_visual_theme().'/';
         $search = ['{CSS_THEME}', '{IMG_DIR}', '{REL_PATH}', '{COURSE_DIR}', '{CSS}'];
         $replace = [
             $cssTheme,
-            api_get_path(REL_CODE_PATH).'img/',
-            api_get_path(REL_PATH),
+            '/main/img/',
+            '',
             '',
         ];
 
@@ -363,12 +364,12 @@ class TinyEditor extends Editor
 
             // Example produced URL:
             // /resources/document/{node}/manager?cid=...&sid=...&gid=...
-            return api_get_path(WEB_PATH).'resources/document/'.$resourceNodeId.'/manager?'.api_get_cidreq();
+            return $this->getBaseUrl().'resources/document/'.$resourceNodeId.'/manager?'.api_get_cidreq();
         }
 
         if (null !== $user) {
             $resourceNodeId = $user->getResourceNode()->getId();
-            $url = api_get_path(WEB_PATH).'resources/filemanager/personal_list/'.$resourceNodeId.'?loadNode=1';
+            $url = $this->getBaseUrl().'resources/filemanager/personal_list/'.$resourceNodeId.'?loadNode=1';
 
             // If a course exists and caller forced personal manager, keep cidreq available for context (safe no-op if ignored)
             if (null !== $course) {
@@ -390,7 +391,7 @@ class TinyEditor extends Editor
             [
                 'title' => $this->translator->trans('Blank template'),
                 'description' => null,
-                'image' => api_get_path(WEB_PUBLIC_PATH).'img/template_thumb/empty.gif',
+                'image' => $this->getBaseUrl().'img/template_thumb/empty.gif',
                 'html' => '
                 <!DOCTYPE html>
                 <html>
@@ -418,13 +419,13 @@ class TinyEditor extends Editor
         && method_exists($systemTemplateRepository, 'findForLanguageFilter')
             ? $systemTemplateRepository->findForLanguageFilter($this->getTemplateLanguageCandidates())
             : $systemTemplateRepository->findVisible();
-        $cssTheme = api_get_path(WEB_CSS_PATH).'themes/'.api_get_visual_theme().'/';
+        $cssTheme = $this->getBaseUrl().'build/css/themes/'.api_get_visual_theme().'/';
         $search = ['{CSS_THEME}', '{IMG_DIR}', '{REL_PATH}', '{COURSE_DIR}', '{CSS}'];
         $replace = [
             $cssTheme,
-            api_get_path(REL_PATH).'public/img/',
-            api_get_path(REL_PATH),
-            api_get_path(REL_PATH).'public/img/document/',
+            'public/img/',
+            '',
+            'public/img/document/',
             '',
         ];
 
@@ -432,7 +433,7 @@ class TinyEditor extends Editor
 
         foreach ($systemTemplates as $template) {
             $image = $systemTemplateRepository->getImageUrl($template)
-                ?? api_get_path(WEB_PUBLIC_PATH).'img/template_thumb/empty.gif';
+                ?? $this->getBaseUrl().'img/template_thumb/empty.gif';
             $templateContent = $template->getContent();
             $content = str_replace($search, $replace, $templateContent);
 
@@ -476,7 +477,7 @@ class TinyEditor extends Editor
             $templateItem = [];
             $templateItem['title'] = $template->getTitle();
             $templateItem['description'] = $template->getDescription();
-            $templateItem['image'] = api_get_path(WEB_PUBLIC_PATH).'img/template_thumb/noimage.gif';
+            $templateItem['image'] = $this->getBaseUrl().'img/template_thumb/noimage.gif';
 
             $image = $template->getImage();
             if (!empty($image)) {
@@ -540,5 +541,10 @@ class TinyEditor extends Editor
                 }
             }
         }
+    }
+
+    private function getBaseUrl(): string
+    {
+        return Container::$container->get(AccessUrlHelper::class)->getRequestBaseUrl();
     }
 }

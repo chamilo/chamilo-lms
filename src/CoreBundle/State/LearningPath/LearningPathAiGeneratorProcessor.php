@@ -22,6 +22,7 @@ use Chamilo\CourseBundle\Settings\SettingsCourseManager;
 use Doctrine\ORM\EntityManagerInterface;
 use LpAiHelper;
 use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
@@ -44,6 +45,8 @@ final readonly class LearningPathAiGeneratorProcessor implements ProcessorInterf
         private AiDisclosureHelper $aiDisclosureHelper,
         private CidReqHelper $cidReqHelper,
         private LearningPathNarrationService $narrationService,
+        #[Autowire('%kernel.project_dir%')]
+        private string $projectDir,
     ) {}
 
     /**
@@ -89,7 +92,7 @@ final readonly class LearningPathAiGeneratorProcessor implements ProcessorInterf
         );
 
         try {
-            require_once api_get_path(SYS_CODE_PATH).'lp/LpAiHelper.php';
+            require_once $this->projectDir.'/public/main/lp/LpAiHelper.php';
 
             $helper = new LpAiHelper();
             $result = $helper->createLearningPathFromAI(

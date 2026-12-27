@@ -16,6 +16,7 @@ use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use RuntimeException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -34,6 +35,8 @@ final class CourseUserExportController extends AbstractController
     public function __construct(
         private readonly CourseUserManager $courseUserManager,
         private readonly TranslatorInterface $translator,
+        #[Autowire('%kernel.cache_dir%')]
+        private readonly string $cacheDir,
     ) {}
 
     #[Route(
@@ -291,7 +294,7 @@ final class CourseUserExportController extends AbstractController
         $mpdf = new SafeMpdf([
             'format' => 'A4',
             'orientation' => 'L',
-            'tempDir' => api_get_path(SYS_ARCHIVE_PATH).'mpdf/',
+            'tempDir' => $this->cacheDir.'/mpdf/',
         ], SafeMpdfHttpClient::container());
         $mpdf->SetTitle($this->translator->trans('Users'));
         $mpdf->WriteHTML($html);

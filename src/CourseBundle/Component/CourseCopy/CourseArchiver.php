@@ -7,6 +7,8 @@ declare(strict_types=1);
 namespace Chamilo\CourseBundle\Component\CourseCopy;
 
 use __PHP_Incomplete_Class;
+use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\DateTimeHelper;
 use Chamilo\CourseBundle\Component\CourseCopy\Resources\Asset;
 use Chamilo\CourseBundle\Component\CourseCopy\Resources\Document;
@@ -94,7 +96,7 @@ class CourseArchiver
      */
     public static function getBackupDir()
     {
-        return api_get_path(SYS_ARCHIVE_PATH).'course_backups/';
+        return Container::getCacheDir().'course_backups/';
     }
 
     /**
@@ -200,7 +202,7 @@ class CourseArchiver
 
         // Copy all documents to the temp-dir
         if (isset($course->resources[RESOURCE_DOCUMENT]) && \is_array($course->resources[RESOURCE_DOCUMENT])) {
-            $webEditorCss = api_get_path(WEB_CSS_PATH).'editor.css';
+            $webEditorCss = Container::$container->get(AccessUrlHelper::class)->getRequestBaseUrl().'build/css/editor.css';
 
             /** @var Document $document */
             foreach ($course->resources[RESOURCE_DOCUMENT] as $document) {
@@ -612,6 +614,7 @@ class CourseArchiver
 
         $zip = new ZipArchive();
         $opened = false;
+
         try {
             if (realpath(\dirname($temporaryPath)) !== realpath(\dirname($zipFilePath))) {
                 throw new RuntimeException('Temporary backup archive is outside the backup directory.');

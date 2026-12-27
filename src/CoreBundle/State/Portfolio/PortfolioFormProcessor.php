@@ -16,6 +16,7 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Event\Events;
 use Chamilo\CoreBundle\Event\PortfolioItemAddedEvent;
 use Chamilo\CoreBundle\Event\PortfolioItemEditedEvent;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\MessageHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
@@ -58,6 +59,7 @@ final readonly class PortfolioFormProcessor implements ProcessorInterface
         private CourseRelUserRepository $courseUserRepository,
         private SessionRelCourseRelUserRepository $sessionCourseUserRepository,
         private readonly MessageHelper $messageHelper,
+        private AccessUrlHelper $accessUrlHelper,
     ) {}
 
     /**
@@ -278,7 +280,7 @@ final readonly class PortfolioFormProcessor implements ProcessorInterface
                 .'/item/'.(int) $item->getId().'?cid='.(int) $course->getId()
                 .($session instanceof Session ? '&sid='.(int) $session->getId() : '');
             $url = \function_exists('api_get_path') && \defined('WEB_PATH')
-                ? rtrim((string) api_get_path(WEB_PATH), '/').$path
+                ? rtrim($this->accessUrlHelper->getCurrentBaseUrl(), '/').$path
                 : $path;
             $subject = \sprintf('[Portfolio] New post in course %s', $courseTitle);
             $content = \sprintf(

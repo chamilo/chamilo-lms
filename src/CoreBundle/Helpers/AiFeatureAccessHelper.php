@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Helpers;
 
 use BuyCoursesPlugin;
+use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Throwable;
 
@@ -136,7 +137,7 @@ final readonly class AiFeatureAccessHelper
     {
         try {
             if (!class_exists(BuyCoursesPlugin::class, false)) {
-                $pluginPath = api_get_path(SYS_PLUGIN_PATH).'BuyCourses/src/buy_course_plugin.class.php';
+                $pluginPath = Container::getProjectDir().'public/plugin/BuyCourses/src/buy_course_plugin.class.php';
                 if (!is_file($pluginPath)) {
                     return false;
                 }

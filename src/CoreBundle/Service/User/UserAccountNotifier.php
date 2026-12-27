@@ -61,7 +61,7 @@ final class UserAccountNotifier
         $url = $this->getPlatformUrl();
         $searchLink = $url;
         if ($this->isEnabled('session.allow_search_diagnostic')) {
-            $searchUrl = api_get_path(WEB_CODE_PATH).'search/search.php';
+            $searchUrl = $this->accessUrlHelper->getCurrentBaseUrl().'main/search/search.php';
             $searchLink = $this->link($searchUrl);
         }
         $variables = [
@@ -116,7 +116,7 @@ final class UserAccountNotifier
     public function notifyAdministrators(User $user, array $extraFields = []): void
     {
         $name = $this->nameConventionHelper->getCompleteName($user);
-        $link = $this->link(api_get_path(WEB_PATH).'admin/user-information/'.$user->getId());
+        $link = $this->link($this->accessUrlHelper->getCurrentBaseUrl().'admin/user-information/'.$user->getId());
         $currentLocale = $this->translator->getLocale();
 
         foreach ($this->userRepository->getAdministratorIds(true) as $adminId) {
@@ -177,7 +177,7 @@ final class UserAccountNotifier
             'user' => $user,
             'is_western_name_order' => api_is_western_name_order(),
             'is_teacher' => COURSEMANAGER === $user->getStatus(),
-            'manageUrl' => api_get_path(WEB_PATH).'admin/user-edit/'.$userId,
+            'manageUrl' => $this->accessUrlHelper->getCurrentBaseUrl().'admin/user-edit/'.$userId,
             'extra' => $extra,
         ];
         // See render(): the templates of the administrators are rendered in a sandbox.
@@ -217,7 +217,7 @@ final class UserAccountNotifier
         $this->entityManager->flush();
 
         $session = $this->requestStack->getSession();
-        $url = api_get_path(WEB_CODE_PATH).'auth/user_mail_confirmation.php?'.http_build_query(array_filter([
+        $url = $this->accessUrlHelper->getCurrentBaseUrl().'main/auth/user_mail_confirmation.php?'.http_build_query(array_filter([
             'token' => $token,
             'c' => $session->get('course_redirect'),
             's' => $session->get('session_redirect'),
@@ -279,9 +279,7 @@ final class UserAccountNotifier
 
     private function getPlatformUrl(): string
     {
-        $url = $this->accessUrlHelper->isMultiple() ? $this->accessUrlHelper->getCurrent()?->getUrl() : null;
-
-        return $url ?? api_get_path(WEB_PATH);
+        return $this->accessUrlHelper->getCurrentBaseUrl();
     }
 
     private function link(string $url): string

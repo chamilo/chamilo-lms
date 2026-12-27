@@ -7,6 +7,8 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Component\Editor\Tiny\Toolbar;
 
 use Chamilo\CoreBundle\Component\Editor\Toolbar;
+use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 
 class Basic extends Toolbar
 {
@@ -82,12 +84,12 @@ class Basic extends Toolbar
         $externalCandidates = [
             // Place your custom TinyMCE plugins here if you ship them under /public/libs/editor/tinymce_plugins/<name>/plugin.js
             // 'glossary' => api_get_path(WEB_PUBLIC_PATH) . 'libs/editor/tinymce_plugins/glossary/plugin.js',
-            'mapping' => api_get_path(WEB_PUBLIC_PATH).'libs/editor/tinymce_plugins/mapping/plugin.js?v=1559_3',
+            'mapping' => $this->getBaseUrl().'libs/editor/tinymce_plugins/mapping/plugin.js?v=1559_3',
             // 'toolbarswitch' => api_get_path(WEB_PUBLIC_PATH) . 'libs/editor/tinymce_plugins/toolbarswitch/plugin.js',
             // 'ckeditor_wiris' => api_get_path(WEB_PUBLIC_PATH) . 'libs/editor/tinymce_plugins/ckeditor_wiris/plugin.js',
             // 'ckeditor_vimeo_embed' => api_get_path(WEB_PUBLIC_PATH) . 'libs/editor/tinymce_plugins/ckeditor_vimeo_embed/plugin.js',
             // 'scayt' => api_get_path(WEB_PUBLIC_PATH) . 'libs/editor/tinymce_plugins/scayt/plugin.js',
-            'translatehtml' => api_get_path(WEB_PUBLIC_PATH).'libs/editor/tinymce_plugins/translatehtml/plugin.js?v=translatehtml_i18n_20261125_1',
+            'translatehtml' => $this->getBaseUrl().'libs/editor/tinymce_plugins/translatehtml/plugin.js?v=translatehtml_i18n_20261125_1',
         ];
 
         // Filter candidates by availability (core or external). Build external_plugins map as needed.
@@ -157,7 +159,7 @@ class Basic extends Toolbar
         $config = array_merge($config, $languageConfig);
 
         if (\in_array('translatehtml', $this->plugins, true)) {
-            $config['translatehtml_ai_endpoint'] = api_get_path(WEB_PATH).'api/wysiwyg_translation';
+            $config['translatehtml_ai_endpoint'] = $this->getBaseUrl().'api/wysiwyg_translation';
             $config['translatehtml_context'] = [
                 'courseId' => (int) api_get_course_int_id(),
                 'sessionId' => (int) api_get_session_id(),
@@ -208,8 +210,8 @@ class Basic extends Toolbar
      */
     private function getLanguageConfig(string $iso): array
     {
-        $url = api_get_path(WEB_PATH);
-        $sysUrl = api_get_path(SYS_PATH);
+        $url = $this->getBaseUrl();
+        $sysUrl = Container::getProjectDir().'public/';
         $langsDir = $sysUrl.'libs/editor/langs/';
         $defaultLang = 'en';
         $defaultLangFile = "libs/editor/langs/{$defaultLang}.js";
@@ -274,8 +276,8 @@ class Basic extends Toolbar
         $available = [];
         $externalMap = [];
 
-        $sysPublic = rtrim(api_get_path(SYS_PUBLIC_PATH), '/').'/';
-        $webPublic = rtrim(api_get_path(WEB_PUBLIC_PATH), '/').'/';
+        $sysPublic = rtrim(Container::getProjectDir().'public/', '/').'/';
+        $webPublic = rtrim($this->getBaseUrl(), '/').'/';
 
         foreach (array_unique($names) as $name) {
             $corePath = $sysPublic.'libs/editor/plugins/'.$name.'/plugin.min.js';
@@ -312,5 +314,10 @@ class Basic extends Toolbar
         }
 
         return [$available, $externalMap];
+    }
+
+    private function getBaseUrl(): string
+    {
+        return Container::$container->get(AccessUrlHelper::class)->getRequestBaseUrl();
     }
 }

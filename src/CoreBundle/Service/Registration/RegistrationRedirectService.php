@@ -103,7 +103,7 @@ class RegistrationRedirectService
                 return $this->buildDirectLinkRedirectUrl($courseId, $exerciseId);
             }
 
-            return api_get_path(WEB_PATH).'course/'.$courseId.'/about';
+            return $this->accessUrlHelper->getRequestBaseUrl().'course/'.$courseId.'/about';
         }
 
         // A link followed while anonymous, then a login: honour it once.
@@ -158,7 +158,7 @@ class RegistrationRedirectService
             if (Session::read('SessionIsPremium') && $premiumSessionId > 0) {
                 Session::erase('SessionIsPremium');
                 Session::erase('sessionId');
-                $url = api_get_path(WEB_PLUGIN_PATH).'BuyCourses/src/process.php?i='.$premiumSessionId.'&t=2';
+                $url = $this->accessUrlHelper->getRequestBaseUrl().'plugin/BuyCourses/src/process.php?i='.$premiumSessionId.'&t=2';
             }
         }
 
@@ -182,12 +182,12 @@ class RegistrationRedirectService
         }
         Session::erase('buy_course_redirect');
 
-        return api_get_path(WEB_PATH).ltrim((string) $redirect, '/');
+        return $this->accessUrlHelper->getRequestBaseUrl().ltrim((string) $redirect, '/');
     }
 
     public function buildDirectLinkRedirectUrl(int $courseId, int $exerciseId = 0): string
     {
-        $courseHomeUrl = api_get_path(WEB_PATH).'course/'.$courseId.'/home?sid=0';
+        $courseHomeUrl = $this->accessUrlHelper->getRequestBaseUrl().'course/'.$courseId.'/home?sid=0';
 
         if ($exerciseId <= 0) {
             return $courseHomeUrl;
@@ -199,7 +199,7 @@ class RegistrationRedirectService
             return $courseHomeUrl;
         }
 
-        return api_get_path(WEB_CODE_PATH).'exercise/overview.php?'.http_build_query([
+        return $this->accessUrlHelper->getRequestBaseUrl().'main/exercise/overview.php?'.http_build_query([
             'cid' => $courseId,
             'sid' => 0,
             'gid' => 0,
@@ -234,7 +234,7 @@ class RegistrationRedirectService
             return $this->buildDirectLinkRedirectUrl($courseId, $exerciseId);
         }
 
-        return api_get_path(WEB_PATH).'course/'.$courseId.'/about';
+        return $this->accessUrlHelper->getRequestBaseUrl().'course/'.$courseId.'/about';
     }
 
     private function subscribeCurrentUser(int $courseId): void
@@ -271,10 +271,10 @@ class RegistrationRedirectService
 
         $onlyOneCourse = Session::read('only_one_course_session_redirect');
         if (!empty($onlyOneCourse)) {
-            return api_get_path(WEB_PATH).'courses/'.rawurlencode((string) $onlyOneCourse).'/index.php?id_session='.$sessionId;
+            return $this->accessUrlHelper->getRequestBaseUrl().'courses/'.rawurlencode((string) $onlyOneCourse).'/index.php?id_session='.$sessionId;
         }
 
-        return api_get_path(WEB_CODE_PATH).'session/index.php?session_id='.$sessionId;
+        return $this->accessUrlHelper->getRequestBaseUrl().'main/session/index.php?session_id='.$sessionId;
     }
 
     /**
@@ -330,6 +330,6 @@ class RegistrationRedirectService
             return null;
         }
 
-        return api_get_path(WEB_CODE_PATH).'exercise/overview.php?exerciseId='.$exerciseId.'&cid='.(int) $courseInfo['real_id'];
+        return $this->accessUrlHelper->getRequestBaseUrl().'main/exercise/overview.php?exerciseId='.$exerciseId.'&cid='.(int) $courseInfo['real_id'];
     }
 }

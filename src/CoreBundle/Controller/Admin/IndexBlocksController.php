@@ -67,6 +67,8 @@ class IndexBlocksController extends BaseController
         #[Autowire(service: 'chamilo.admin_index_blocks')]
         private readonly CacheInterface $adminIndexBlocksCache,
         private readonly UserHelper $userHelper,
+        #[Autowire('%kernel.project_dir%')]
+        private readonly string $projectDir,
     ) {
         $this->isLdapActive = $authConfigHelper->getLdapConfig()['enabled'];
     }
@@ -570,7 +572,7 @@ class IndexBlocksController extends BaseController
         if (api_get_configuration_value('chamilo_cms')) {
             $items[] = [
                 'class' => 'item-cms',
-                'url' => api_get_path(WEB_PATH).'web/app_dev.php/administration/dashboard',
+                'url' => $this->accessUrlHelper->getRequestBaseUrl().'web/app_dev.php/administration/dashboard',
                 'label' => $this->translator->trans('CMS'),
             ];
         }
@@ -600,7 +602,7 @@ class IndexBlocksController extends BaseController
         if ('true' === api_get_plugin_setting('dictionary', 'enable_plugin_dictionary')) {
             $items[] = [
                 'class' => 'item-dictionary',
-                'url' => api_get_path(WEB_PLUGIN_PATH).'Dictionary/terms.php',
+                'url' => $this->accessUrlHelper->getRequestBaseUrl().'plugin/Dictionary/terms.php',
                 'label' => $this->translator->trans('Dictionary'),
             ];
         }
@@ -632,7 +634,7 @@ class IndexBlocksController extends BaseController
         if ($allowJustification) {
             $items[] = [
                 'class' => 'item-justification-list',
-                'url' => api_get_path(WEB_PLUGIN_PATH).'Justification/list.php',
+                'url' => $this->accessUrlHelper->getRequestBaseUrl().'plugin/Justification/list.php',
                 'label' => $this->translator->trans('Justification'),
             ];
         }
@@ -735,7 +737,7 @@ class IndexBlocksController extends BaseController
             'label' => $this->translator->trans('System update'),
         ];
 
-        if (is_dir(api_get_path(SYS_TEST_PATH).'datafiller/')) {
+        if (is_dir($this->projectDir.'/tests/datafiller/')) {
             $items[] = [
                 'class' => 'item-data-filler',
                 'url' => '/main/admin/filler.php',
@@ -743,7 +745,7 @@ class IndexBlocksController extends BaseController
             ];
         }
 
-        if (is_dir(api_get_path(SYS_TEST_PATH))) {
+        if (is_dir($this->projectDir.'/tests/')) {
             $items[] = [
                 'class' => 'item-email-tester',
                 'url' => '/admin/email_tester',

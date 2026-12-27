@@ -66,6 +66,7 @@ class SessionController extends AbstractController
         private readonly SessionRepository $sessionRepository,
         private readonly SessionLabelHelper $sessionLabelHelper,
         private readonly SessionDurationHelper $sessionDurationHelper,
+        private readonly AccessUrlHelper $accessUrlHelper,
     ) {}
 
     #[Route(path: '/{session}/about', name: 'chamilo_core_session_about')]
@@ -273,7 +274,7 @@ class SessionController extends AbstractController
             // 'sequences' => $sessionRequirements,
             'is_premium' => $sessionIsPremium,
             'show_tutor' => 'true' === $this->settingsManager->getSetting('show_session_coach', true),
-            'page_url' => api_get_path(WEB_PATH).\sprintf('sessions/%s/about/', $session->getId()),
+            'page_url' => $this->accessUrlHelper->getRequestBaseUrl().\sprintf('sessions/%s/about/', $session->getId()),
             'session_date' => $sessionDates,
             'is_subscribed' => $this->sessionRepository->isStudentInSession(
                 $session->getId(),

@@ -16,6 +16,7 @@ use Chamilo\CoreBundle\Repository\PluginRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Event;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Exception\JsonException;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -34,6 +35,8 @@ class PluginsController extends AbstractController
         private readonly EntityManagerInterface $em,
         private readonly PluginAdministrationCatalogHelper $catalog,
         private readonly UserHelper $userHelper,
+        #[Autowire('%kernel.project_dir%')]
+        private readonly string $projectDir,
     ) {}
 
     #[Route('/plugins/', name: 'chamilo_core_plugins_index', methods: ['GET'])]
@@ -126,7 +129,7 @@ class PluginsController extends AbstractController
             $originalRegions = \is_array($change) ? ($change['originalRegions'] ?? null) : null;
 
             if (!\is_string($name) || isset($updates[$name]) || !AppPlugin::isValidPluginName($name)
-                || !is_file(api_get_path(SYS_PLUGIN_PATH).$name.'/plugin.php') || $this->catalog->hasNoRegions($name)
+                || !is_file($this->projectDir.'/public/plugin/'.$name.'/plugin.php') || $this->catalog->hasNoRegions($name)
                 || !$this->isRegionList($regions) || !$this->isRegionList($originalRegions)
             ) {
                 return $this->reply(['error' => 'Invalid data'], 422);
@@ -222,7 +225,7 @@ class PluginsController extends AbstractController
     private function openUrl(string $name): ?string
     {
         foreach (['admin.php', 'configure.php'] as $file) {
-            if (is_file(api_get_path(SYS_PLUGIN_PATH).$name.'/'.$file)) {
+            if (is_file($this->projectDir.'/public/plugin/'.$name.'/'.$file)) {
                 return '/plugin/'.rawurlencode($name).'/'.$file;
             }
         }

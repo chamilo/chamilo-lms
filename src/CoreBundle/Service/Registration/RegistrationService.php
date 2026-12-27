@@ -9,6 +9,7 @@ namespace Chamilo\CoreBundle\Service\Registration;
 use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\ChamiloHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Helpers\UsernameHelper;
@@ -75,6 +76,7 @@ class RegistrationService
         private readonly UsernameHelper $usernameHelper,
         private readonly UserWriter $userWriter,
         private readonly UserAccountNotifier $userAccountNotifier,
+        private readonly AccessUrlHelper $accessUrlHelper,
     ) {}
 
     /**
@@ -564,7 +566,7 @@ class RegistrationService
         ];
 
         if ('' !== $email && 'true' === $this->settingsManager->getSetting('session.allow_search_diagnostic', true)) {
-            $after['diagnosticUrl'] = api_get_path(WEB_PATH).'main/search/search.php';
+            $after['diagnosticUrl'] = $this->accessUrlHelper->getRequestBaseUrl().'main/search/search.php';
             $after['diagnosticText'] = $t('Welcome, please go to diagnostic at %s.');
         }
 

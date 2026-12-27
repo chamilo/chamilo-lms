@@ -65,6 +65,7 @@ final class BuyCoursesPurchaseReminderHelper
     public function __construct(
         private readonly Connection $connection,
         private readonly SettingsManager $settingsManager,
+        private readonly AccessUrlHelper $accessUrlHelper,
     ) {}
 
     public function setMailSender(?callable $mailSender): void
@@ -497,9 +498,7 @@ final class BuyCoursesPurchaseReminderHelper
             $params['c'] = $couponId;
         }
 
-        $base = \function_exists('api_get_path')
-            ? api_get_path(WEB_PLUGIN_PATH).'BuyCourses/src/purchase_reminder_link.php'
-            : '/plugin/BuyCourses/src/purchase_reminder_link.php';
+        $base = $this->accessUrlHelper->getCurrentBaseUrl().'plugin/BuyCourses/src/purchase_reminder_link.php';
 
         return $base.'?'.http_build_query($params);
     }
@@ -553,9 +552,7 @@ final class BuyCoursesPurchaseReminderHelper
             ? 'service_process_confirm.php'
             : 'process_confirm.php';
 
-        $base = \function_exists('api_get_path')
-            ? api_get_path(WEB_PLUGIN_PATH).'BuyCourses/src/'.$redirect
-            : '/plugin/BuyCourses/src/'.$redirect;
+        $base = $this->accessUrlHelper->getRequestBaseUrl().'plugin/BuyCourses/src/'.$redirect;
 
         return [
             'ok' => true,

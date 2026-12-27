@@ -16,6 +16,7 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
 use Chamilo\CoreBundle\Entity\SystemTemplate;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\CreateUploadedFileHelper;
 use Chamilo\CoreBundle\Helpers\PluginHelper;
 use Chamilo\CoreBundle\Repository\GradebookCertificateRepository;
@@ -63,6 +64,7 @@ final readonly class GradebookCertificateGenerator
         private LoggerInterface $logger,
         #[Autowire('%kernel.project_dir%')]
         private string $projectDir,
+        private AccessUrlHelper $accessUrlHelper,
     ) {}
 
     public function usesCustomCertificate(Course $course): bool
@@ -594,7 +596,7 @@ final readonly class GradebookCertificateGenerator
         $teacher = $this->resolveTeacher($category, $course, $session);
         $scoreText = rtrim(rtrim(number_format($score, 2, '.', ''), '0'), '.');
         $escapedViewUrl = htmlspecialchars($viewUrl, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-        $absoluteViewUrl = '' !== $viewUrl ? rtrim((string) api_get_path(WEB_PATH), '/').$viewUrl : '';
+        $absoluteViewUrl = '' !== $viewUrl ? rtrim($this->accessUrlHelper->getRequestBaseUrl(), '/').$viewUrl : '';
 
         $replacements = [
             '((user_firstname))' => $this->escape((string) $user->getFirstname()),

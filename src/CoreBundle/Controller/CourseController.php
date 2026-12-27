@@ -115,6 +115,7 @@ class CourseController extends ToolBaseController
         private readonly NameConventionHelper $nameConventionHelper,
         private readonly CourseMembershipHelper $courseMembershipHelper,
         private readonly CourseSubscriptionWriter $courseSubscriptions,
+        private readonly AccessUrlHelper $accessUrlHelper,
     ) {}
 
     /**
@@ -1008,7 +1009,7 @@ class CourseController extends ToolBaseController
 
         $courseValues = new ExtraFieldValue('course');
 
-        $urlCourse = api_get_path(WEB_PATH).\sprintf('course/%s/about', $courseId);
+        $urlCourse = $this->accessUrlHelper->getRequestBaseUrl().\sprintf('course/%s/about', $courseId);
         $courseTeachers = $course->getTeachersSubscriptions();
         $teachersData = [];
 
@@ -2302,7 +2303,7 @@ class CourseController extends ToolBaseController
             'gid' => (int) $this->cidReqHelper->getGroupId(),
         ]);
 
-        return rtrim(api_get_path(WEB_PATH), '/').$path.'?'.$query;
+        return rtrim($this->accessUrlHelper->getRequestBaseUrl(), '/').$path.'?'.$query;
     }
 
     private function isExerciseToolEntry(string $toolName, string $toolTitle, string $link): bool

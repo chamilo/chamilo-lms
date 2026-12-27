@@ -15,6 +15,7 @@ use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\Session as SessionEntity;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\ResourceUploadDirectory;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
 use Chamilo\CourseBundle\Component\CourseCopy\Resources\Attendance;
@@ -351,7 +352,7 @@ class CourseBuilder
         }
 
         if (preg_match('~^[a-z][a-z0-9+.-]*:~i', $url)) {
-            $base = rtrim(api_get_path(WEB_PATH), '/').'/';
+            $base = rtrim(Container::$container->get(AccessUrlHelper::class)->getRequestBaseUrl(), '/').'/';
             if (!str_starts_with($url, $base)) {
                 return null;
             }
@@ -365,7 +366,7 @@ class CourseBuilder
 
         // Installations below a URL prefix generate root-relative resource links with that prefix.
         if (str_starts_with($path, '/') && !str_starts_with($path, '/r/document/') && !str_starts_with($path, '/document/')) {
-            $basePath = rtrim((string) parse_url(api_get_path(WEB_PATH), PHP_URL_PATH), '/');
+            $basePath = rtrim((string) parse_url(Container::$container->get(AccessUrlHelper::class)->getRequestBaseUrl(), PHP_URL_PATH), '/');
             if ('' !== $basePath && str_starts_with($path, $basePath.'/')) {
                 $path = substr($path, \strlen($basePath));
             }

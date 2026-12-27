@@ -302,7 +302,7 @@ final class PluginAdministrationCatalogHelper
 
     private function getPluginPath(string $pluginName): string
     {
-        return api_get_path(SYS_PLUGIN_PATH).$pluginName.'/';
+        return $this->pluginDirectory.'/'.$pluginName.'/';
     }
 
     private function hasReadme(string $pluginName): bool

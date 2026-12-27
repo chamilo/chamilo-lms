@@ -8,6 +8,7 @@ namespace Chamilo\CoreBundle\Service\User;
 
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UserRelUser;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\MessageHelper;
 use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
@@ -27,6 +28,7 @@ final class StudentBossAssigner
         private readonly NameConventionHelper $nameConventionHelper,
         private readonly TranslatorInterface $translator,
         private readonly MessageHelper $messageHelper,
+        private readonly AccessUrlHelper $accessUrlHelper,
     ) {}
 
     /**
@@ -101,7 +103,7 @@ final class StudentBossAssigner
         $locale = $boss->getLocale();
         $name = $this->nameConventionHelper->getCompleteName($student);
         // Absolute: the message is also sent by e-mail.
-        $url = api_get_path(WEB_PATH).'reporting/learners/'.$student->getId();
+        $url = $this->accessUrlHelper->getCurrentBaseUrl().'reporting/learners/'.$student->getId();
 
         $this->messageHelper->send(new OutgoingMessage(
             (int) $boss->getId(),

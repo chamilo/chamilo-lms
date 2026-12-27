@@ -151,6 +151,7 @@ if (in_array($action, [
         'get_exercise_progress',
         'get_session_access_overview',
         'get_survey_overview',
+        'get_exercise_grade',
     ], true)
     && !api_is_platform_admin()
 ) {
@@ -195,6 +196,7 @@ function reportScopeIsConsistent(string $action, $sessionId, $courseId, $surveyI
         'get_exercise_progress',
         'get_session_access_overview',
         'get_survey_overview',
+        'get_exercise_grade',
     ];
     if (!in_array($action, $reportActions, true)) {
         return true;

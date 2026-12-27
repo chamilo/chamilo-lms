@@ -362,6 +362,17 @@ class MessageManager
                 }
                 $messageId = $editMessageId;
             } else {
+                // A new group message: the sender must actually belong to that group (is_group_member()
+                // also lets a platform admin through), and a reply must stay inside its own group's
+                // thread -- otherwise any logged-in user could post into (or attach a reply under) a
+                // group id taken straight from the request, closed groups included.
+                if (!empty($group_id)
+                    && (!(new UserGroupModel())->is_group_member($group_id, $user_sender_id)
+                        || (null !== $parent && $group_id !== (int) $parent->getGroup()?->getId()))
+                ) {
+                    return false;
+                }
+
                 $group = Container::getUsergroupRepository()->find($group_id);
 
                 $message = (new Message())

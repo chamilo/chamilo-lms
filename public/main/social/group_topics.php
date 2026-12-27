@@ -56,9 +56,14 @@ $content = null;
 $social_right_content = '';
 
 if (isset($_POST['action'])) {
+    // Authorization is always about the group validated above ($group_id, from the GET id, already
+    // checked for a closed group's membership): a posted group_id is never trusted for this, and
+    // posting (reply, add or edit) always requires membership, not only the add_message_group action.
+    if (!$is_member) {
+        api_not_allowed(true);
+    }
     $title = isset($_POST['title']) ? $_POST['title'] : null;
     $content = $_POST['content'];
-    $group_id = intval($_POST['group_id']);
     $parent_id = intval($_POST['parent_id']);
 
     if ('reply_message_group' === $_POST['action']) {
@@ -79,9 +84,6 @@ if (isset($_POST['action'])) {
             $topic_id
         );
     } else {
-        if ('add_message_group' === $_POST['action'] && !$is_member) {
-            api_not_allowed(true);
-        }
         $res = MessageManager::send_message(
             api_get_user_id(),
             $title,

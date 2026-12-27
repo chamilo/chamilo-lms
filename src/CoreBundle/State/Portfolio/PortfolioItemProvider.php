@@ -171,7 +171,9 @@ final readonly class PortfolioItemProvider implements ProviderInterface
         $result->canQualifyComments = $canManageCourse
             && $course instanceof Course
             && 1 === $this->getCourseSettingInt('qualify_portfolio_comment', $course);
-        $result->canComment = !$session instanceof Session || Session::READ_ONLY !== $session->getVisibility();
+        $result->canComment = (!$session instanceof Session || Session::READ_ONLY !== $session->getVisibility())
+            && (!$course instanceof Course
+                || $this->canWritePortfolioCourse($this->security, $currentUser, $course, $session));
         $result->commentTemplates = $this->loadCommentTemplates($currentUser);
         $result->recipientOptions = $course instanceof Course ? $this->loadCourseUsers($course, $session) : [];
         $result->item = [

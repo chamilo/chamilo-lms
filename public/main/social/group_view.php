@@ -6,6 +6,7 @@
  * @author Julio Montoya <gugli100@gmail.com>
  */
 
+use Chamilo\CoreBundle\Entity\Usergroup;
 use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Enums\ObjectIcon;
 
@@ -134,7 +135,10 @@ if (0 != $group_id) {
     if (isset($_GET['action']) && 'join' === $_GET['action']) {
         // we add a user only if is a open group
         $user_join = intval($_GET['u']);
-        if (api_get_user_id() == $user_join && !empty($group_id)) {
+        // A class is an administrative object: membership is assigned by an admin/moderator,
+        // never by self-service join (matches the Symfony group-action route).
+        $isClassGroup = isset($groupInfo['group_type']) && Usergroup::NORMAL_CLASS === (int) $groupInfo['group_type'];
+        if (api_get_user_id() == $user_join && !empty($group_id) && !$isClassGroup) {
             if (GROUP_PERMISSION_OPEN == $groupInfo['visibility']) {
                 $usergroup->add_user_to_group($user_join, $group_id);
                 Display::addFlash(

@@ -356,6 +356,21 @@ class UsergroupRepository extends ResourceRepository
             'user' => $user,
         ]);
 
+        // A self-service join must never touch an existing active membership (e.g. re-clicking
+        // "join" while already a reader/moderator/admin/HRM would otherwise reset the role).
+        $activeRelationTypes = [
+            Usergroup::GROUP_USER_PERMISSION_ADMIN,
+            Usergroup::GROUP_USER_PERMISSION_READER,
+            Usergroup::GROUP_USER_PERMISSION_MODERATOR,
+            Usergroup::GROUP_USER_PERMISSION_HRM,
+        ];
+        if ($selfRequested
+            && null !== $existingRelation
+            && \in_array($existingRelation->getRelationType(), $activeRelationTypes, true)
+        ) {
+            return;
+        }
+
         if (Usergroup::GROUP_PERMISSION_CLOSED === (int) $group->getVisibility()) {
             $alreadyInvitedByModerator = null !== $existingRelation
                 && Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION === $existingRelation->getRelationType();

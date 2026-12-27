@@ -62,8 +62,13 @@ switch ($action) {
         echo json_encode(['labels' => $labels, 'data' => $data]);
         exit;
     case 'add_student_to_boss':
-        $studentId = isset($_GET['student_id']) ? (int) $_GET['student_id'] : 0;
-        $bossId = isset($_GET['boss_id']) ? (int) $_GET['boss_id'] : 0;
+        if ('POST' !== ($_SERVER['REQUEST_METHOD'] ?? '')) {
+            http_response_code(405);
+            exit;
+        }
+
+        $studentId = isset($_REQUEST['student_id']) ? (int) $_REQUEST['student_id'] : 0;
+        $bossId = isset($_REQUEST['boss_id']) ? (int) $_REQUEST['boss_id'] : 0;
 
         if ($studentId && $bossId) {
             UserManager::subscribeUserToBossList($studentId, [$bossId], true);

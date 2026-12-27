@@ -16,18 +16,23 @@ $action = isset($_REQUEST['a']) ? $_REQUEST['a'] : null;
 
 switch ($action) {
     case 'update_changeable_setting':
+        if ('POST' !== ($_SERVER['REQUEST_METHOD'] ?? '')) {
+            http_response_code(405);
+            exit;
+        }
+
         $url_id = api_get_current_access_url_id();
         $platformAdmin = api_is_platform_admin();
         // Close the session as we don't need it any further
         session_write_close();
 
         if ($platformAdmin && 1 == $url_id) {
-            if (isset($_GET['id']) && !empty($_GET['id'])) {
-                $params = ['variable = ? ' => [$_GET['id']]];
+            if (isset($_REQUEST['id']) && !empty($_REQUEST['id'])) {
+                $params = ['variable = ? ' => [$_REQUEST['id']]];
                 $data = api_get_settings_params($params);
                 if (!empty($data)) {
                     foreach ($data as $item) {
-                        $params = ['id' => $item['id'], 'access_url_changeable' => $_GET['changeable']];
+                        $params = ['id' => $item['id'], 'access_url_changeable' => $_REQUEST['changeable']];
                         api_set_setting_simple($params);
                     }
                 }

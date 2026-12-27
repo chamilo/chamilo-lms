@@ -50,10 +50,21 @@ final class WorkAccessControlPagesTest extends AbstractApiTest
         $this->assertFalse(workBelongsToCourse($id, $courseId, 0));
     }
 
-    public function testViewPageChecksTheSubmissionItself(): void
+    public function testViewAndEditPagesNeedTheExactCourseAndSessionOfTheSubmission(): void
     {
-        $source = (string) file_get_contents(__DIR__.'/../../../public/main/work/view.php');
+        $dir = __DIR__.'/../../../public/main/work/';
 
-        $this->assertStringContainsString('workBelongsToCourse($id, api_get_course_int_id(), api_get_session_id())', $source);
+        $this->assertStringContainsString(
+            'workIsInCourseSession($id, api_get_course_int_id(), api_get_session_id())',
+            (string) file_get_contents($dir.'view.php')
+        );
+        $this->assertStringContainsString(
+            'workIsInCourseSession($item_id, $course_id, $session_id)',
+            (string) file_get_contents($dir.'edit.php')
+        );
+        $this->assertStringContainsString(
+            'workItemIsInFolder($item_id, $work_id)',
+            (string) file_get_contents($dir.'edit.php')
+        );
     }
 }

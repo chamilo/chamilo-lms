@@ -1120,52 +1120,6 @@ switch ($action) {
             exit;
         }
 
-        // Chunk upload "send" phase
-        if (isset($_REQUEST['chunkAction']) && 'send' === $_REQUEST['chunkAction']) {
-            if (!empty($_FILES)) {
-                $tempDirectory = api_get_path(SYS_ARCHIVE_PATH);
-                $files = $_FILES['files'];
-                $fileList = [];
-                foreach ($files as $name => $array) {
-                    foreach ($array as $i => $data) {
-                        $fileList[$i][$name] = $data;
-                    }
-                }
-                foreach ($fileList as $file) {
-                    if (empty($file['tmp_name']) || !is_uploaded_file($file['tmp_name'])) {
-                        continue;
-                    }
-                    $safeBaseName = basename((string) ($file['name'] ?? 'file.bin'));
-                    $tmpFile = 'exa_'.$currentUserId.'_'.$questionId.'_'.disable_dangerous_file(api_replace_dangerous_char($safeBaseName));
-                    $chunkPath = $tempDirectory.$tmpFile;
-                    if (!Security::check_abs_path($chunkPath, $tempDirectory)) {
-                        http_response_code(400);
-                        echo json_encode(['files' => [], 'errorStatus' => 1, 'error' => 'Invalid file path']);
-                        exit;
-                    }
-
-                    $courseQuota = (int) DocumentManager::get_course_quota();
-                    $maxUploadSize = min($courseQuota > 0 ? $courseQuota : 50 * 1024 * 1024, 100 * 1024 * 1024);
-                    $existingSize = is_file($chunkPath) ? (int) filesize($chunkPath) : 0;
-                    $chunkSize = (int) filesize($file['tmp_name']);
-                    if ($existingSize + $chunkSize > $maxUploadSize) {
-                        @unlink($chunkPath);
-                        http_response_code(413);
-                        echo json_encode(['files' => [], 'errorStatus' => 1, 'error' => 'File exceeds maximum allowed size']);
-                        exit;
-                    }
-
-                    $stream = fopen($file['tmp_name'], 'rb');
-                    if (false !== $stream) {
-                        file_put_contents($chunkPath, $stream, FILE_APPEND | LOCK_EX);
-                        fclose($stream);
-                    }
-                }
-            }
-            echo json_encode(['files' => $_FILES, 'errorStatus' => 0]);
-            exit;
-        }
-
         if (!empty($_FILES)) {
             $files = $_FILES['files'];
             $fileList = [];
@@ -1198,16 +1152,6 @@ switch ($action) {
                 );
                 $tmpPath = $file['tmp_name'];
 
-                if (isset($_REQUEST['chunkAction']) && 'done' === $_REQUEST['chunkAction']) {
-                    $tempDirectory = api_get_path(SYS_ARCHIVE_PATH);
-                    $safeBaseName = basename((string) ($file['name'] ?? $originalName));
-                    $chunkName = 'exa_'.$currentUserId.'_'.$questionId.'_'.disable_dangerous_file(api_replace_dangerous_char($safeBaseName));
-                    $tmpPath = $tempDirectory.$chunkName;
-                    if (!Security::check_abs_path($tmpPath, $tempDirectory) || !is_file($tmpPath)) {
-                        continue;
-                    }
-                }
-
                 $uploadedFile = new UploadedFile(
                     $tmpPath,
                     $originalName,
@@ -1229,10 +1173,6 @@ switch ($action) {
                 $em->persist($resourceFile);
 
                 $em->flush();
-
-                if (isset($_REQUEST['chunkAction']) && 'done' === $_REQUEST['chunkAction']) {
-                    @unlink($tmpPath);
-                }
 
                 $key     = 'upload_answer_assets_'.$questionId;
                 $current = (array) ChamiloSession::read($key);

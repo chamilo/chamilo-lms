@@ -217,7 +217,7 @@ class User implements UserInterface, EquatableInterface, ResourceInterface, Reso
         'user_export',
         'user:read',
         'user:read:public',
-        'user:write',
+        'user:admin:write',
         'course:read',
         'course_rel_user:read',
         'resource_node:read',
@@ -273,7 +273,7 @@ class User implements UserInterface, EquatableInterface, ResourceInterface, Reso
     #[Groups(['user:read', 'user:write', 'user_json:read'])]
     #[ORM\Column(name: 'locale', type: 'string', length: 10)]
     protected string $locale;
-    #[Groups(['user:write'])]
+    #[Groups(['user:admin:write'])]
     protected ?string $plainPassword = null;
     #[ORM\Column(name: 'password', type: 'string', length: 255)]
     protected string $password = '';
@@ -300,7 +300,7 @@ class User implements UserInterface, EquatableInterface, ResourceInterface, Reso
     protected ?DateTime $credentialsExpireAt;
     #[ORM\Column(name: 'date_of_birth', type: 'datetime', nullable: true)]
     protected ?DateTime $dateOfBirth = null;
-    #[Groups(['user:read', 'user:write'])]
+    #[Groups(['user:read', 'user:admin:write'])]
     #[ORM\Column(name: 'expires_at', type: 'datetime', nullable: true)]
     protected ?DateTime $expiresAt;
     #[Groups(['user:read', 'user:write'])]
@@ -750,7 +750,7 @@ class User implements UserInterface, EquatableInterface, ResourceInterface, Reso
     protected ?string $mfaBackupCodes = null;
     #[ORM\Column(name: 'mfa_last_used', type: 'datetime', nullable: true)]
     protected ?DateTimeInterface $mfaLastUsed = null;
-    #[Groups(['user:read', 'user:write'])]
+    #[Groups(['user:read', 'user:admin:write'])]
     #[ORM\Column(name: 'password_updated_at', type: 'datetime', nullable: true)]
     protected ?DateTimeInterface $passwordUpdatedAt = null;
 

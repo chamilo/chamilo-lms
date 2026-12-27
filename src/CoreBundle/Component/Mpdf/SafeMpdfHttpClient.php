@@ -22,7 +22,7 @@ use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
  * clients have no private-IP filtering, so a student embedding
  * `<img src="http://169.254.169.254/...">` in a portfolio item and exporting to
  * PDF triggers a server-side request to an internal host. Passing
- * `new Mpdf($config, SafeMpdfHttpClient::container())` routes every remote asset
+ * `new SafeMpdf($config, SafeMpdfHttpClient::container())` routes every remote asset
  * fetch through SafeHttpClientHelper, which refuses loopback/private/reserved
  * targets, validates each redirect hop and speaks only http(s). Public images
  * keep loading unchanged.
@@ -30,14 +30,11 @@ use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
 final class SafeMpdfHttpClient implements ClientInterface
 {
     /**
-     * Ready-to-use mPDF container: SSRF-safe HTTP client and confined local asset loader.
+     * Container for SafeMpdf, which adds the confined loader of local files.
      */
     public static function container(): SimpleContainer
     {
-        return new SimpleContainer([
-            'httpClient' => new self(),
-            'localContentLoader' => new SafeMpdfLocalContentLoader(),
-        ]);
+        return new SimpleContainer(['httpClient' => new self()]);
     }
 
     public function sendRequest(RequestInterface $request): Response
@@ -45,7 +42,11 @@ final class SafeMpdfHttpClient implements ClientInterface
         $response = new Response();
 
         try {
-            $remote = SafeHttpClientHelper::create()->request('GET', (string) $request->getUri());
+            // The export waits for each image, so a server that does not answer must not hold it.
+            $remote = SafeHttpClientHelper::create()->request('GET', (string) $request->getUri(), [
+                'timeout' => 5,
+                'max_duration' => 20,
+            ]);
             $statusCode = $remote->getStatusCode();
             // false: read the body regardless of HTTP status (AssetFetcher checks 2xx itself).
             $content = $remote->getContent(false);

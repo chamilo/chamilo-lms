@@ -7,6 +7,7 @@ use Chamilo\CoreBundle\Enums\ObjectIcon;
 use Chamilo\CoreBundle\Enums\StateIcon;
 use Chamilo\CoreBundle\Enums\ToolIcon;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
 use Chamilo\CourseBundle\Entity\CQuizCategory;
 use ChamiloSession as Session;
 
@@ -866,6 +867,15 @@ switch ($action) {
 
         if (!empty($whereCondition)) {
             $whereCondition = " AND $whereCondition";
+        }
+
+        // An HR manager who does not teach this course or session only reads the attempts of the users he follows,
+        // whatever the other filters say.
+        if (api_is_drh()
+            && !Container::$container->get(IsAllowedToEditHelper::class)->check(tutor: true, coach: true, sessionCoach: true)
+        ) {
+            $followedUserIds = array_map('intval', array_keys(UserManager::get_users_followed_by_drh(api_get_user_id(), 0, true)));
+            $whereCondition .= ' AND te.exe_user_id IN ('.implode(',', $followedUserIds ?: [0]).')';
         }
 
         $count = ExerciseLib::get_count_exam_results(

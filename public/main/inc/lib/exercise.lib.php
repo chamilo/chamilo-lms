@@ -6757,6 +6757,11 @@ EOT;
             return;
         }
 
+        // A test locked by a closed gradebook evaluation keeps its attempts, whichever page asks.
+        if (api_resource_is_locked_by_gradebook((int) $trackExerciseInfo['exe_exo_id'], LINK_EXERCISE)) {
+            return;
+        }
+
         $tblTrackExercises = Database::get_main_table(TABLE_STATISTIC_TRACK_E_EXERCISES);
         $tblTrackAttempt = Database::get_main_table(TABLE_STATISTIC_TRACK_E_ATTEMPT);
 

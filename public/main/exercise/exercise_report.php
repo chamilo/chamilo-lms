@@ -8,6 +8,7 @@ use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Event\Events;
 use Chamilo\CoreBundle\Event\ExerciseReportActionEvent;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
 use Chamilo\CourseBundle\Entity\CLp;
 
 /**
@@ -54,6 +55,11 @@ $is_allowedToEdit = api_is_allowed_to_edit(null, true) ||
     api_is_student_boss() ||
     api_is_session_admin();
 $is_tutor = api_is_allowed_to_edit(true);
+// $is_allowedToEdit also covers platform-wide roles (HRM, student boss, session admin) that have no
+// teaching relationship to THIS course: they may read the list below (kept as-is), but writes
+// (deleting/closing attempts, bulk-cleaning results, regrading through "comments=update") must
+// require an actual course/session teacher or coach, never the bare role.
+$canManageAttempts = Container::$container->get(IsAllowedToEditHelper::class)->check(tutor: true, coach: true, sessionCoach: true);
 
 $TBL_TRACK_EXERCISES = Database::get_main_table(TABLE_STATISTIC_TRACK_E_EXERCISES);
 $TBL_TRACK_ATTEMPT = Database::get_main_table(TABLE_STATISTIC_TRACK_E_ATTEMPT);
@@ -122,7 +128,7 @@ if (!empty($_GET['path'])) {
 
 switch ($action) {
     case 'delete_multiple':
-        if (!$exerciseTokenIsValid) {
+        if (!$exerciseTokenIsValid || !$canManageAttempts || $locked) {
             api_not_allowed(true);
         }
         $exeIds = explode(',', $idMultiple);
@@ -160,7 +166,7 @@ switch ($action) {
         exit;
     case 'send_email':
         $attemptId = (int) $_GET['attemptId'];
-        if (!$exerciseTokenIsValid || !ExerciseLib::attemptBelongsToCourse($attemptId, (int) $course_id)) {
+        if (!$exerciseTokenIsValid || !$canManageAttempts || !ExerciseLib::attemptBelongsToCourse($attemptId, (int) $course_id)) {
             api_not_allowed(true);
         }
         ExerciseLib::sendExerciseResultByEmail($attemptId);
@@ -168,7 +174,7 @@ switch ($action) {
         header('Location: '.api_get_self().'?'.api_get_cidreq().'&exerciseId='.$exercise_id);
         exit;
     case 'send_all_emails':
-        if (!$exerciseTokenIsValid) {
+        if (!$exerciseTokenIsValid || !$canManageAttempts) {
             api_not_allowed(true);
         }
         $sessionId = api_get_session_id();
@@ -244,9 +250,14 @@ $objExerciseTmp = new Exercise();
 $exerciseExists = $objExerciseTmp->read($exercise_id);
 
 //Send student email @todo move this code in a class, library
+// Regrading (marks/comments) is a write: it must require an actual course/session teacher or coach,
+// never the bare platform-wide role ($is_allowedToEdit also matches HRM/student boss/session admin
+// with no teaching relationship to this course). $allowCoachFeedbackExercises is a platform setting,
+// not a role, so it must still be paired with an actual coach check.
 if (isset($_REQUEST['comments']) &&
     'update' === $_REQUEST['comments'] &&
-    ($is_allowedToEdit || $is_tutor || $allowCoachFeedbackExercises)
+    ($canManageAttempts || ($allowCoachFeedbackExercises && api_is_coach($sessionId, $course_id))) &&
+    false == $locked
 ) {
     // Filtered by post-condition
     $id = (int) $_GET['exeid'];
@@ -586,10 +597,11 @@ if ($is_allowedToEdit && 'learnpath' != $origin) {
     '</a>';
 }
 
-// Deleting an attempt
-if (($is_allowedToEdit || $is_tutor || api_is_coach()) &&
-    isset($_GET['delete']) && 'delete' === $_GET['delete'] &&
-    !empty($_GET['did']) && false == $locked
+// Deleting an attempt (write: requires an actual course/session teacher or coach, never the bare
+// platform-wide role api_is_allowed_to_edit()'s HRM/student boss/session admin branches match).
+if ($canManageAttempts
+    && isset($_GET['delete']) && 'delete' === $_GET['delete']
+    && !empty($_GET['did']) && false == $locked
 ) {
     $exe_id = (int) $_GET['did'];
     if (!$exerciseTokenIsValid) {
@@ -628,9 +640,9 @@ if ($is_allowedToEdit || $is_tutor) {
     }
 }
 
-if (($is_allowedToEdit || $is_tutor || api_is_coach()) &&
-    isset($_GET['a']) && 'close' === $_GET['a'] &&
-    !empty($_GET['id']) && false == $locked
+if ($canManageAttempts
+    && isset($_GET['a']) && 'close' === $_GET['a']
+    && !empty($_GET['id']) && false == $locked
 ) {
     // Close the user attempt otherwise left pending
     $exe_id = (int) $_GET['id'];
@@ -648,8 +660,8 @@ if (($is_allowedToEdit || $is_tutor || api_is_coach()) &&
 Display::display_header($nameTools);
 
 // Clean all results for this test before the selected date
-if (($is_allowedToEdit || $is_tutor || api_is_coach()) &&
-    isset($_GET['delete_before_date']) && false == $locked
+if ($canManageAttempts
+    && isset($_GET['delete_before_date']) && false == $locked
 ) {
     // ask for the date
     $check = Security::check_token('get');
@@ -948,7 +960,7 @@ $gridJs = Display::grid_js(
         <?php
         echo $gridJs;
 
-        if ($is_allowedToEdit || $is_tutor) {
+        if ($canManageAttempts || $is_tutor) {
             ?>
             $("#results").jqGrid('navGrid', '#results_pager',
                 {edit:false,add:false,del:true},

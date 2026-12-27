@@ -16,7 +16,6 @@ use Chamilo\Tests\ChamiloTestTrait;
 use ChamiloSession;
 use CourseManager;
 use Database;
-use MySpace;
 use SessionManager;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session as HttpSession;
@@ -66,6 +65,22 @@ use UserManager;
  * $drh_can_access_all_courses (the overview-list filter) was also scoped down to admin/student-boss only, for
  * the same reason as $canEditWorkingTime: HRM/session admin must go through the existing per-course/per-session
  * filtering below it instead of seeing every course of the student unconditionally.
+ *
+ * Follow-up round 4: round 3's consolidated rule itself had five narrower gaps: (1) $studentIsInCourse(), when a
+ * session was named, accepted ANY base-course enrollment regardless of session (is_user_subscribed_in_course()
+ * checks the session-less course_user table first, unconditionally) instead of the exact (session, course,
+ * user) row; (2) the no-session HRM course check used MySpace::isCourseManagedByUser(), which also matches
+ * through a session relation -- too broad when no session was named to check that relation against; (3)
+ * $actorManagesSession() accepted a course-coach relation (scoped to ONE course within a session) as proof of a
+ * session-WIDE role; (4) the overview-list's own $courses lookup used isset() against a plain (not
+ * course-id-keyed) list, silently testing an array INDEX instead of a course id; (5) $drh_can_access_all_courses
+ * used the bare, platform-wide api_is_student_boss() role check instead of verifying boss-of-THIS-student.
+ * Fixed by: requiring an exact SessionManager::getCourseSubscriptionsOfUser() row for (1); replacing the broad
+ * course check with CourseManager::isUserSubscribedInCourseAsHrm() (a direct course relation only) for (2);
+ * rebuilding $actorManagesSession() from Session::hasUserInSession()/hasUserAsHrManager() (general coach,
+ * session admin, HRM only) for (3); keying/casting the course-id lists and using in_array(..., true) for (4);
+ * and computing $isBossOfStudent once (api_is_student_boss() AND an actual boss relation to THIS studentId) and
+ * reusing it everywhere a boss bypass is granted for (5).
  *
  * This test exercises the exact functions/expressions the page's gate composes, with real relationship data,
  * rather than executing the whole procedural page (impractical: it renders a full HTML report). A separate
@@ -218,8 +233,9 @@ final class MyStudentsTrackingAccessTest extends AbstractApiTest
 
     /**
      * Follow-up: a session admin managing session A must not reach a DIFFERENT session B's course of the same
-     * student just by changing cid -- MySpace::isCourseManagedByUser() (what the page's gate now calls for a
-     * named course) must say so only for the course actually inside the managed session.
+     * student just by changing cid -- Session::hasUserInSession() (what $actorManagesSession() now calls for a
+     * named session) must say so only for the session actually managed, and Session::hasCourse() (what
+     * $courseBelongsToSession() calls) must say so only for the course actually inside it.
      */
     public function testSessionAdminCourseSpecificCheckDeniesAnUnmanagedSessionsCourse(): void
     {
@@ -241,9 +257,10 @@ final class MyStudentsTrackingAccessTest extends AbstractApiTest
         $this->getEntityManager()->persist($otherSession);
         $this->getEntityManager()->flush();
 
-        self::assertTrue(MySpace::isCourseManagedByUser($managedCourse, $sessionAdmin));
+        self::assertTrue($managedSession->hasUserInSession($sessionAdmin, SessionEntity::SESSION_ADMIN));
+        self::assertTrue($managedSession->hasCourse($managedCourse));
         self::assertFalse(
-            MySpace::isCourseManagedByUser($otherCourse, $sessionAdmin),
+            $otherSession->hasUserInSession($sessionAdmin, SessionEntity::SESSION_ADMIN),
             'the student being enrolled in both sessions must not leak the unmanaged one\'s course'
         );
     }
@@ -325,14 +342,32 @@ final class MyStudentsTrackingAccessTest extends AbstractApiTest
         $this->loginAs($sessionAdmin);
 
         self::assertTrue(
-            MySpace::isCourseManagedByUser($sharedCourse, $sessionAdmin),
-            'sanity check: the course is reachable through the session the admin DOES manage'
+            $managedSession->hasUserInSession($sessionAdmin, SessionEntity::SESSION_ADMIN),
+            'sanity check: the admin manages session A, which the shared course also belongs to'
         );
-        $managedSessionIds = array_column(SessionManager::getSessionsForAdmin($sessionAdmin->getId()), 'id');
-        self::assertNotContains(
-            (int) $unmanagedSession->getId(),
-            $managedSessionIds,
+        self::assertFalse(
+            $unmanagedSession->hasUserInSession($sessionAdmin, SessionEntity::SESSION_ADMIN),
             'the admin must not manage session B: a shared course must not bridge access into it'
+        );
+    }
+
+    /**
+     * Round 4, claim 5's exact scenario: a student boss who holds the role platform-wide, but is NOT boss of
+     * THIS SPECIFIC student, must be denied the "all courses" overview bypass -- api_is_student_boss() alone
+     * (what $drh_can_access_all_courses used to check) says nothing about a relationship to this student.
+     */
+    public function testStudentBossNotOfThisStudentIsDeniedAllCoursesAccess(): void
+    {
+        $boss = $this->createUser('ms03_boss_unrelated', '', '', 'ROLE_STUDENT_BOSS');
+        $unrelatedStudent = $this->createUser('ms03_student_h');
+
+        $bossIds = array_column(UserManager::getStudentBossList($unrelatedStudent->getId()), 'boss_id');
+
+        self::assertNotContains(
+            $boss->getId(),
+            $bossIds,
+            'holding the student-boss role platform-wide must not, on its own, grant "all courses" access to '
+            .'an arbitrary student -- a real boss relation to THIS student is required'
         );
     }
 
@@ -356,14 +391,32 @@ final class MyStudentsTrackingAccessTest extends AbstractApiTest
             'an HRM must be checked against their actual followed learners'
         );
         self::assertStringContainsString(
-            'MySpace::isCourseManagedByUser($targetCourse, $actorUser)',
+            'CourseManager::isUserSubscribedInCourseAsHrm($actorId, [\'real_id\' => $targetCourse->getId()])',
             $source,
-            'HRM/session admin must be checked against the SPECIFIC named course, not just any of their courses'
+            'with no session named, only a DIRECT course relation must count for HRM -- not a relation that only '
+            .'comes from managing some other session containing the course'
         );
         self::assertStringContainsString(
-            'in_array($targetSessionId, array_column(SessionManager::getSessionsForAdmin($actorId), \'id\'), true)',
+            '$targetSession->hasUserInSession($actorUser, SessionEntity::SESSION_ADMIN)',
             $source,
             'a session admin must be checked against the SPECIFIC named session'
+        );
+        self::assertStringContainsString(
+            '$targetSession->hasUserAsHrManager($actorUser)',
+            $source,
+            'an HRM must be checked against the SPECIFIC named session, as a session-wide role'
+        );
+
+        $actorManagesSessionStart = strpos($source, '$actorManagesSession = static function');
+        $actorManagesSessionEnd = strpos($source, '};', (int) $actorManagesSessionStart);
+        self::assertIsInt($actorManagesSessionStart);
+        self::assertIsInt($actorManagesSessionEnd);
+        self::assertStringNotContainsString(
+            'get_sessions_coached_by_user',
+            substr($source, $actorManagesSessionStart, $actorManagesSessionEnd - $actorManagesSessionStart),
+            '$actorManagesSession() must not accept a course-coach relation (scoped to one course within a '
+            .'session) as proof of a session-WIDE role -- it is authorized per course instead, through '
+            .'$actorManagesCourse()\'s own coach check'
         );
         self::assertStringContainsString(
             '$courseBelongsToSession = static function (Course $targetCourse, int $targetSessionId)',
@@ -375,6 +428,14 @@ final class MyStudentsTrackingAccessTest extends AbstractApiTest
             '$studentIsInCourse = static function (Course $targetCourse, int $targetSessionId, int $targetStudentId)',
             $source,
             'managing a course must never be enough on its own: the student must actually be enrolled in it'
+        );
+        self::assertStringContainsString(
+            '$targetSessionId === (int) $subscription[\'session_id\']'."\n"
+            .'            && $targetCourse->getId() === (int) $subscription[\'c_id\']',
+            $source,
+            'when a session is named, the student must be checked against the EXACT (session, course, user) '
+            .'row, not just "subscribed to this course somewhere" (which a base-course enrollment, unrelated '
+            .'to the named session, would otherwise satisfy)'
         );
         self::assertStringContainsString(
             'if (empty($studentId) || (!$isGlobalAdmin && !$tracksThisStudent)) {',
@@ -417,10 +478,28 @@ final class MyStudentsTrackingAccessTest extends AbstractApiTest
             'same as above, for the coach-of-student check'
         );
         self::assertStringContainsString(
-            'drh_can_access_all_courses = $isGlobalAdmin || api_is_student_boss();',
+            'drh_can_access_all_courses = $isGlobalAdmin || $isBossOfStudent;',
             $source,
             'HRM/session admin must go through the per-course/per-session filtering below instead of seeing '
-            .'every course of the student unconditionally'
+            .'every course of the student unconditionally, and a student boss must be checked against the '
+            .'SPECIFIC student (not the bare, platform-wide api_is_student_boss() role check)'
+        );
+        self::assertStringContainsString(
+            '$isBossOfStudent = api_is_student_boss()'."\n"
+            .'    && in_array($actorId, array_column(UserManager::getStudentBossList($studentId), \'boss_id\'), true);',
+            $source,
+            '$isBossOfStudent must verify the actor is boss of THIS SPECIFIC student, not just hold the role'
+        );
+        self::assertStringContainsString(
+            '$tracksThisStudent ='."\n".'        $isBossOfStudent',
+            $source,
+            '$isBossOfStudent must also be reused by the main gate, not recomputed'
+        );
+        self::assertStringContainsString(
+            'in_array($courseIdOfUser, $courses, true)',
+            $source,
+            'the course-id lookup must use in_array() against a course-id list, not isset() against a list that '
+            .'is not keyed by course id (which would test an array INDEX instead)'
         );
 
         $gatePos = strpos($source, 'if (empty($studentId) || (!$isGlobalAdmin && !$tracksThisStudent)) {');

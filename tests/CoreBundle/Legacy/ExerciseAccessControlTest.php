@@ -293,7 +293,7 @@ final class ExerciseAccessControlTest extends KernelTestCase
         $source = (string) file_get_contents(__DIR__.'/../../../public/main/exercise/exercise_result.php');
 
         $this->assertMatchesRegularExpression(
-            '/\$saveResults = !empty\(\$exercise_stat_info\)\s+&& \'incomplete\' === \$exercise_stat_info\[\'status\'\]\s+&& \$objExercise->isAttemptOfRequest\(\$exercise_stat_info\);/',
+            '/\$saveResults = !empty\(\$exercise_stat_info\)\s+&& \'incomplete\' === \$exercise_stat_info\[\'status\'\]\s+&& \(int\) \$exercise_stat_info\[\'exe_user_id\'\] === \(int\) api_get_user_id\(\)\s+&& \$objExercise->isAttemptOfRequest\(\$exercise_stat_info\);/',
             $source
         );
     }

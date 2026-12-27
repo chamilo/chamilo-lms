@@ -307,4 +307,14 @@ final class ExerciseAccessControlTest extends KernelTestCase
             );
         }
     }
+
+    public function testWritingAttemptsNeedsATeacherOrCoachOfTheCourse(): void
+    {
+        $report = (string) file_get_contents(__DIR__.'/../../../public/main/exercise/exercise_report.php');
+        $this->assertStringContainsString('check(tutor: true, coach: true, sessionCoach: true)', $report);
+        $this->assertStringContainsString('!$exerciseTokenIsValid || !$canManageAttempts || $locked', $report);
+
+        $ajax = (string) file_get_contents(__DIR__.'/../../../public/main/inc/ajax/model.ajax.php');
+        $this->assertStringContainsString("' AND te.exe_user_id IN ('.implode(',', \$followedUserIds ?: [0]).')'", $ajax);
+    }
 }

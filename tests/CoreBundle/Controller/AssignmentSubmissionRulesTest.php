@@ -73,6 +73,82 @@ class AssignmentSubmissionRulesTest extends WebTestCase
         $this->assertNotNull($this->findSubmission($submission->getIid()), 'The submission must not have been deleted.');
     }
 
+    /**
+     * A third sibling path to the same gap: DELETE /api/resource_nodes/{id}, the generic
+     * ResourceNode operation, never went through CAssignmentDeleteProcessor at all --
+     * ResourceNodeVoter's own creator shortcut granted the submission's student creator DELETE
+     * on the node directly, with none of the submission rules applied.
+     */
+    public function testStudentCannotDeleteOwnSubmissionNodeViaGenericResourceNodeRouteByDefault(): void
+    {
+        $client = static::createClient();
+        $ctx = $this->bootstrap('del_node_default');
+        $submission = $this->createSubmission($ctx);
+        $nodeId = $submission->getResourceNode()->getId();
+
+        $client->loginUser($ctx['student']);
+        $client->request(
+            'DELETE',
+            '/api/resource_nodes/'.$nodeId.'?cid='.$ctx['course']->getId(),
+            [],
+            [],
+            ['HTTP_SEC_FETCH_SITE' => 'same-origin']
+        );
+
+        $this->assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
+        $this->assertNotNull($this->findSubmission($submission->getIid()), 'The submission must not have been deleted.');
+    }
+
+    /**
+     * Regression: the ResourceNodeVoter gate must not over-block -- a student whose course
+     * setting allows self-deletion of an unreviewed submission still gets through, same as the
+     * other two routes.
+     */
+    public function testStudentCanDeleteOwnSubmissionNodeViaGenericResourceNodeRouteWhenAllowed(): void
+    {
+        $client = static::createClient();
+        $ctx = $this->bootstrap('del_node_allowed');
+        $this->allowStudentsToDeleteOwnPublication($ctx['course']);
+        $submission = $this->createSubmission($ctx);
+        $nodeId = $submission->getResourceNode()->getId();
+
+        $client->loginUser($ctx['student']);
+        $client->request(
+            'DELETE',
+            '/api/resource_nodes/'.$nodeId.'?cid='.$ctx['course']->getId(),
+            [],
+            [],
+            ['HTTP_SEC_FETCH_SITE' => 'same-origin']
+        );
+
+        $this->assertResponseStatusCodeSame(Response::HTTP_NO_CONTENT);
+        $this->assertNull($this->findSubmission($submission->getIid()));
+    }
+
+    /**
+     * Regression: the teacher is not the submission's creator and the new gate only applies to a
+     * non-teacher, so this must keep working through the generic route too.
+     */
+    public function testTeacherCanDeleteAStudentSubmissionNodeViaGenericResourceNodeRoute(): void
+    {
+        $client = static::createClient();
+        $ctx = $this->bootstrap('del_node_teacher');
+        $submission = $this->createSubmission($ctx);
+        $nodeId = $submission->getResourceNode()->getId();
+
+        $client->loginUser($ctx['teacher']);
+        $client->request(
+            'DELETE',
+            '/api/resource_nodes/'.$nodeId.'?cid='.$ctx['course']->getId(),
+            [],
+            [],
+            ['HTTP_SEC_FETCH_SITE' => 'same-origin']
+        );
+
+        $this->assertResponseStatusCodeSame(Response::HTTP_NO_CONTENT);
+        $this->assertNull($this->findSubmission($submission->getIid()));
+    }
+
     public function testStudentCannotEditOwnSubmissionByDefault(): void
     {
         $client = static::createClient();

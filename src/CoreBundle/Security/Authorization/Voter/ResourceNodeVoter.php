@@ -26,6 +26,7 @@ use Chamilo\CoreBundle\Security\CourseStudentAccessChecker;
 use Chamilo\CoreBundle\Security\CourseToolAccess\CourseToolAccessPolicy;
 use Chamilo\CoreBundle\Security\ResourceAccessResolver;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentGroupCategoryResolver;
+use Chamilo\CoreBundle\Service\Assignment\MobileAssignmentSubmissionAccess;
 use Chamilo\CoreBundle\Service\Forum\ForumGroupAccess;
 use Chamilo\CoreBundle\Service\Forum\ForumPostVisibility;
 use Chamilo\CoreBundle\Service\Forum\ForumReplyVisibility;
@@ -94,6 +95,7 @@ class ResourceNodeVoter extends Voter
         private readonly LearningPathAccessChecker $learningPathAccessChecker,
         private readonly CourseGroupToolAccessHelper $groupToolAccess,
         private readonly CidReqHelper $cidReqHelper,
+        private readonly MobileAssignmentSubmissionAccess $mobileAssignmentSubmissionAccess,
     ) {}
 
     public static function getReaderMask(): int
@@ -255,6 +257,42 @@ class ResourceNodeVoter extends Voter
         }
 
         $user = $token->getUser();
+
+        // A submission's own creator (the student) is also its ResourceNode's creator, so the
+        // shortcut below would otherwise let them EDIT/DELETE it directly through the generic
+        // ResourceNode operations, bypassing every student-only rule
+        // MobileAssignmentSubmissionAccess::capabilities() enforces (course setting, already
+        // reviewed, locked session) -- the same rule CAssignmentDeleteProcessor applies on the
+        // CAssignment entity's own Delete operation. Must run before the creator shortcut, and
+        // only for an actual submission file: a student is never the creator of the assignment
+        // folder itself.
+        if (\in_array($attribute, [self::EDIT, self::DELETE], true)
+            && 'assignments' === $resourceTypeName
+            && $user instanceof User
+        ) {
+            $submission = $this->entityManager->getRepository(CAssignment::class)->findOneBy(['resourceNode' => $resourceNode]);
+
+            if ($submission instanceof CAssignment
+                && 'file' === $submission->getFiletype()
+                && !$this->resourceAccessResolver->teachesResourceCourse($resourceNode, $user)
+            ) {
+                $resourceLink = $submission->getFirstResourceLink();
+                $course = $resourceLink?->getCourse();
+                if (null === $course) {
+                    return false;
+                }
+
+                $capabilities = $this->mobileAssignmentSubmissionAccess->capabilities(
+                    $submission,
+                    $user,
+                    $course,
+                    $resourceLink->getSession(),
+                );
+
+                return self::DELETE === $attribute ? $capabilities['canDelete'] : $capabilities['canEdit'];
+            }
+        }
+
         // Check if I'm the owner.
         $creator = $resourceNode->getCreator();
 

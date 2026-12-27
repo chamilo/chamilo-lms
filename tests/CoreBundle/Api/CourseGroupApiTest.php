@@ -369,7 +369,8 @@ final class CourseGroupApiTest extends AbstractApiTest
     public function testGroupsAreExportedAndImportedAsCsv(): void
     {
         $f = $this->groupCourse('csv');
-        $this->fetch($f, $f['teacher'], 'list');
+        // The import puts the groups in a category, and refuses a course that has none.
+        $this->assertSame(201, $this->post($f, $f['teacher'], 'categories/form', ['title' => 'Groups'])['status']);
         $this->createGroup($f, 'Exported', 0);
 
         $csv = $this->download($f, $f['teacher'], 'csv');
@@ -381,13 +382,13 @@ final class CourseGroupApiTest extends AbstractApiTest
         $this->assertStringStartsWith('%PDF', $pdf['content']);
 
         $this->assertSame(400, $this->import($f, $f['teacher'], null)['status']);
-        // The exported file, with the group under another name. Only a comma separated file is read.
+        // The exported file, with the group under another name. The columns are separated by commas.
         $rows = str_replace('Exported', 'Imported', $csv['content']);
         $this->assertSame(403, $this->import($f, $f['alice'], $rows)['status']);
         $result = $this->import($f, $f['teacher'], $rows);
 
         $this->assertSame(201, $result['status'], json_encode($result['data']));
-        $this->assertSame(['Imported'], array_column($result['data']['result']['added']['group'], 'group'));
+        $this->assertSame(['Imported'], $result['data']['result']['added']['group']);
         $titles = array_column($this->listed($this->fetch($f, $f['teacher'], 'list')), 'title');
         $this->assertContains('Imported', $titles);
         $this->assertContains('Exported', $titles);

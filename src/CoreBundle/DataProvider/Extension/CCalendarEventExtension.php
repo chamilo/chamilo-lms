@@ -217,7 +217,9 @@ final class CCalendarEventExtension implements QueryCollectionExtensionInterface
         $courseIdList = [];
 
         foreach ($courseSubscriptions as $courseSubscription) {
-            $courseIdList[] = $courseSubscription->getCourse()->getId();
+            if ($this->agendaHelper->followsCourseEvents($user, $courseSubscription->getCourse())) {
+                $courseIdList[] = $courseSubscription->getCourse()->getId();
+            }
         }
 
         if ($courseIdList) {
@@ -250,7 +252,9 @@ final class CCalendarEventExtension implements QueryCollectionExtensionInterface
 
             foreach ($sessions as $session) {
                 foreach ($session->getCourses() as $sessionRelCourse) {
-                    $courseIdList[] = $sessionRelCourse->getCourse()->getId();
+                    if ($this->agendaHelper->followsCourseEvents($user, $sessionRelCourse->getCourse(), $session)) {
+                        $courseIdList[] = $sessionRelCourse->getCourse()->getId();
+                    }
                 }
 
                 $sessionIdList[] = $session->getId();
@@ -260,7 +264,9 @@ final class CCalendarEventExtension implements QueryCollectionExtensionInterface
 
             foreach ($sessions as $session) {
                 foreach ($session->getSessionRelCourseByUser($user) as $sessionRelCourse) {
-                    $courseIdList[] = $sessionRelCourse->getCourse()->getId();
+                    if ($this->agendaHelper->followsCourseEvents($user, $sessionRelCourse->getCourse(), $session)) {
+                        $courseIdList[] = $sessionRelCourse->getCourse()->getId();
+                    }
                 }
 
                 $sessionIdList[] = $session->getId();

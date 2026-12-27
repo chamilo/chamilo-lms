@@ -341,7 +341,7 @@ final readonly class AnnouncementFormProvider implements ProviderInterface
 
         $form->title = \sprintf($this->translate('Inactivity on %s'), $siteName);
         if ($never) {
-            $form->content = $this->translate('YourAccountIsActiveYouCanLoginAndCheckYourCourses');
+            $form->content = $this->translate('Your account is active, you can login and check your courses now.');
 
             return;
         }

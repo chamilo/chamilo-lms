@@ -165,7 +165,7 @@
 
               <div
                 v-if="form.sendByEmail && !form.emailAlreadySent"
-                class="space-y-3 ps-6"
+                class="mb-4 space-y-3 ps-6 empty:hidden"
               >
                 <BaseCheckbox
                   v-if="form.sendToSessionsAvailable"
@@ -186,7 +186,7 @@
 
               <div
                 v-if="form.scheduleAvailable && form.sendByEmail && !form.emailAlreadySent"
-                class="ps-6"
+                class="mb-4 ps-6"
               >
                 <BaseCheckbox
                   id="announcement_schedule_by_date"

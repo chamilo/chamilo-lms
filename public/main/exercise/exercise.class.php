@@ -7556,6 +7556,34 @@ class Exercise
     }
 
     /**
+     * Whether answers may still be saved in an attempt: it is running, and it is an attempt of this test
+     * in the course and session of the request.
+     *
+     * @param array $attempt as given by get_stat_track_exercise_info_by_exe_id()
+     */
+    public function canSaveAnswersInAttempt(array $attempt): bool
+    {
+        return 'incomplete' === $attempt['status']
+            && (int) $attempt['exe_exo_id'] === (int) $this->getId()
+            && (int) $attempt['c_id'] === (int) api_get_course_int_id()
+            && (int) $attempt['session_id'] === (int) api_get_session_id()
+            && !$this->isAttemptTimeOver($attempt);
+    }
+
+    /**
+     * The page sends the last answers some seconds after its clock stops, so they get the same margin as in
+     * ExerciseLib::exercise_time_control_is_valid(). The teacher may have removed the limit since then.
+     *
+     * @param array $attempt as given by get_stat_track_exercise_info_by_exe_id()
+     */
+    public function isAttemptTimeOver(array $attempt): bool
+    {
+        return !empty($this->expired_time)
+            && !empty($attempt['expired_time_control'])
+            && time() > api_strtotime($attempt['expired_time_control'], 'UTC') + 30;
+    }
+
+    /**
      * @param int $exeId
      *
      * @return bool

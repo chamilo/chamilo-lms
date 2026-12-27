@@ -6,15 +6,19 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Controller\Api;
 
+use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Repository\SessionRepository;
 use Chamilo\CoreBundle\Security\Authorization\Voter\CourseVoter;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CDropboxFile;
 use Chamilo\CourseBundle\Entity\CDropboxPerson;
 use Chamilo\CourseBundle\Entity\CDropboxPost;
 use Chamilo\CourseBundle\Repository\CDropboxFileRepository;
+use Chamilo\CourseBundle\Repository\CGroupRepository;
 use DateTime;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -36,7 +40,9 @@ final class CreateDropboxFileAction
         SessionRepository $sessionRepo,
         EntityManagerInterface $em,
         UserHelper $userHelper,
-        Security $security
+        Security $security,
+        SettingsManager $settingsManager,
+        CGroupRepository $groupRepo
     ): JsonResponse {
         $cid = (int) $request->query->get('cid', 0);
         $sid = (int) $request->query->get('sid', 0);
@@ -89,6 +95,8 @@ final class CreateDropboxFileAction
 
         /** @var string[] $tokens */
         $tokens = (array) ($request->request->all('recipients') ?? []);
+
+        $this->assertValidRecipients($tokens, $course, $cid, $sid, (int) $user->getId(), $security, $settingsManager, $groupRepo, $em);
 
         // Ensure filename uniqueness
         $original = $file->getClientOriginalName() ?: 'upload.bin';
@@ -199,6 +207,87 @@ final class CreateDropboxFileAction
             'visibility' => ResourceLink::VISIBILITY_PUBLISHED,
             'cid' => $cid, 'sid' => $sid ?: null, 'gid' => $gid ?: null,
         ]];
+    }
+
+    /**
+     * Refuses recipients the sender is not allowed to send to: a user or group with no
+     * relation to the current course/session, or a user-to-user delivery the platform
+     * settings disable. Only USER/GROUP tokens (and the no-op "self") are delivered, so only
+     * they are checked.
+     */
+    private function assertValidRecipients(
+        array $tokens,
+        Course $course,
+        int $cid,
+        int $sid,
+        int $uploaderId,
+        Security $security,
+        SettingsManager $settingsManager,
+        CGroupRepository $groupRepo,
+        EntityManagerInterface $em
+    ): void {
+        $groupTokens = [];
+        $userIds = [];
+        foreach ($tokens as $t) {
+            $t = (string) $t;
+            if ('self' === strtolower($t)) {
+                continue;
+            }
+            if (preg_match('/^GROUP:(\d+)$/i', $t, $m)) {
+                $groupTokens[] = (int) $m[1];
+            } elseif (preg_match('/^(?:USER:|user_)(\d+)$/i', $t, $m)) {
+                $userIds[] = (int) $m[1];
+            }
+        }
+
+        if ([] !== $groupTokens) {
+            if ('true' !== $settingsManager->getSetting('dropbox.dropbox_allow_group', true)) {
+                throw new AccessDeniedHttpException('Dropbox deliveries to a group are not allowed.');
+            }
+            foreach ($groupTokens as $groupId) {
+                $isInCourse = $groupRepo->findAllByCourse($course)
+                    ->andWhere('resource.iid = :groupId')
+                    ->setParameter('groupId', $groupId)
+                    ->getQuery()
+                    ->getResult()
+                ;
+                if ([] === $isInCourse) {
+                    throw new AccessDeniedHttpException('Invalid recipient group.');
+                }
+            }
+        }
+
+        if ([] === $userIds) {
+            return;
+        }
+
+        $conn = $em->getConnection();
+        $roster = $conn->fetchAllKeyValue(
+            'SELECT user_id, status FROM course_rel_user WHERE c_id = :cid',
+            ['cid' => $cid]
+        );
+        if ($sid > 0) {
+            $roster += $conn->fetchAllKeyValue(
+                'SELECT user_id, status FROM session_rel_course_rel_user WHERE c_id = :cid AND session_id = :sid',
+                ['cid' => $cid, 'sid' => $sid]
+            );
+        }
+
+        $senderIsTeacher = $security->isGranted(CourseVoter::EDIT, $course);
+        $allowStudentToStudent = 'true' === $settingsManager->getSetting('dropbox.dropbox_allow_student_to_student', true);
+
+        foreach (array_unique($userIds) as $uid) {
+            if ($uid === $uploaderId) {
+                continue;
+            }
+            if (!\array_key_exists($uid, $roster)) {
+                throw new AccessDeniedHttpException('Invalid recipient.');
+            }
+            $recipientIsStudent = CourseRelUser::STUDENT === (int) $roster[$uid];
+            if (!$senderIsTeacher && $recipientIsStudent && !$allowStudentToStudent) {
+                throw new AccessDeniedHttpException('Student-to-student dropbox deliveries are not allowed.');
+            }
+        }
     }
 
     /**

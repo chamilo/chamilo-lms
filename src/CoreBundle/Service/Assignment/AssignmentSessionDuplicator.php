@@ -53,7 +53,7 @@ final readonly class AssignmentSessionDuplicator
 
         $actor = $this->security->getUser();
         if ($actor instanceof User) {
-            if ($this->security->isGranted('ROLE_ADMIN') && $this->accessUrlScope->isCourseManaged($actor, (int) $course->getId())) {
+            if ($this->security->isGranted('ROLE_GLOBAL_ADMIN') && $this->accessUrlScope->isCourseManaged($actor, (int) $course->getId())) {
                 return;
             }
 

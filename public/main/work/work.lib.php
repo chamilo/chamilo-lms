@@ -6703,6 +6703,37 @@ function protectWork($courseInfo, $workId, bool $isOwnSubmission = false)
 }
 
 /**
+ * Tells whether a work (folder or submission) is linked to the given course, and session when given.
+ * Content of the base course is visible inside a session; session content is not base course content.
+ */
+function workBelongsToCourse(int $workId, int $courseId, ?int $sessionId = null): bool
+{
+    if ($workId <= 0 || $courseId <= 0) {
+        return false;
+    }
+
+    $sessionId = (int) $sessionId;
+    $sessionCondition = $sessionId > 0
+        ? 'AND (link.session_id IS NULL OR link.session_id = :sid)'
+        : 'AND (link.session_id IS NULL OR link.session_id = 0)';
+    $params = ['wid' => $workId, 'cid' => $courseId];
+    if ($sessionId > 0) {
+        $params['sid'] = $sessionId;
+    }
+
+    $found = Database::getManager()->getConnection()->fetchOne(
+        'SELECT w.iid
+         FROM c_student_publication w
+         INNER JOIN resource_link link ON link.resource_node_id = w.resource_node_id
+         WHERE w.iid = :wid AND link.c_id = :cid '.$sessionCondition.'
+         LIMIT 1',
+        $params
+    );
+
+    return false !== $found;
+}
+
+/**
  * Tells whether the assignment is published (not hidden) in the given course and session context. Inside a session
  * the session's own links decide when there are some, otherwise the base course links do.
  */

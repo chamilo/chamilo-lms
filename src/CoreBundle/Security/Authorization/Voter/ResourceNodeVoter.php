@@ -568,9 +568,14 @@ class ResourceNodeVoter extends Voter
         }
 
         if (!empty($sessionId)) {
+            // A base-course link (no session) is shared by every session, so matching it here only
+            // means the coach may read it like their own students do; editing it belongs to a
+            // teacher of the base course, not to a coach who merely opened it from a session.
+            $linkBelongsToSession = $link->getSession() instanceof Session && $link->getSession()->getId() === $sessionId;
+
             if ($this->hasContextRole(self::ROLE_CURRENT_COURSE_SESSION_TEACHER)) {
                 $resourceRight = (new ResourceRight())
-                    ->setMask($editorMask)
+                    ->setMask($linkBelongsToSession ? $editorMask : $readerMask)
                     ->setRole(self::ROLE_CURRENT_COURSE_SESSION_TEACHER)
                 ;
                 $rights[] = $resourceRight;

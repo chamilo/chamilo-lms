@@ -31,6 +31,7 @@
         <InputText
           id="login"
           v-model="login"
+          :invalid="'credentials' === rejectedInput"
           :placeholder="t('Username')"
           type="text"
           variant="filled"
@@ -43,6 +44,7 @@
         <Password
           v-model="password"
           :feedback="false"
+          :invalid="'credentials' === rejectedInput"
           :placeholder="t('Password')"
           input-id="password"
           toggle-mask
@@ -70,9 +72,11 @@
         </div>
         <InputText
           v-model="captcha.code"
+          :invalid="'captcha' === rejectedInput"
           :placeholder="t('Enter captcha code')"
           type="text"
           variant="filled"
+          @input="rejectedInput = null"
         />
         <button
           class="mt-2 text-body-2 text-primary hover:underline"
@@ -96,6 +100,7 @@
         <InputText
           id="login-authentication-code"
           v-model="totp"
+          :invalid="'totp' === rejectedInput"
           :placeholder="t('Authentication code or recovery code')"
           autocomplete="one-time-code"
           maxlength="19"
@@ -161,7 +166,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from "vue"
+import { computed, onMounted, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
 import Button from "primevue/button"
 import InputText from "primevue/inputtext"
@@ -237,6 +242,7 @@ const {
   submitLogin,
   isLoading,
   requires2FA,
+  rejectedInput,
   captcha,
   refreshCaptcha,
   loadCaptchaStatus,
@@ -249,6 +255,11 @@ const password = ref("")
 const focusedField = ref(null)
 const totp = ref("")
 const remember = ref(false)
+
+// The composable empties the captcha code after a failure, so that field clears its mark on input.
+watch([login, password, totp], () => {
+  rejectedInput.value = null
+})
 
 function setFocusedField(field) {
   focusedField.value = field

@@ -12,7 +12,7 @@
                     {% endif %}
                 </p>
 
-                <div class="mt-4 rounded-xl border-s-4 border-warning bg-warning-light p-4 text-gray-90">
+                <div class="alert alert-warning mb-0 mt-4">
                     <strong>{{ 'Important'|trans }}</strong><br>
                     {{ 'The contents of this course can be sent to an AI provider that might be external to your organization. Make sure you have authorization to share this content. This operation can also represent a considerable cost if used on large courses.'|trans }}
                 </div>
@@ -39,7 +39,7 @@
             {% endif %}
 
             {% if error %}
-                <div class="mb-6 rounded-xl border-s-4 border-danger bg-danger-light p-4 text-gray-90">
+                <div class="alert alert-danger">
                     {{ error|trans }}
                 </div>
             {% endif %}
@@ -56,7 +56,7 @@
 
                         <a
                                 href="{{ previous_analysis_message.url }}"
-                                class="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border border-primary px-5 py-2.5 font-bold text-primary hover:bg-primary-light"
+                                class="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border border-primary px-5 py-2.5 font-bold text-primary hover:bg-support-1"
                         >
                             <span class="mdi mdi-email-open-outline text-lg leading-none" aria-hidden="true"></span>
                             <span>{{ 'View previous analysis'|trans }}</span>
@@ -176,7 +176,7 @@
                         {{ 'Standalone exercises included'|trans }}: {{ payload.standaloneExercises|length }}
                     </p>
                     {% if include_standalone_documents and payload.limits.maxStandaloneDocuments is defined and payload.standaloneDocuments|length >= payload.limits.maxStandaloneDocuments %}
-                        <p class="mt-3 rounded-lg border-s-4 border-warning bg-warning-light p-3 text-sm text-gray-90" role="status">{{ 'The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included.'|trans({'%limit%': payload.limits.maxStandaloneDocuments}) }}</p>
+                        <p class="alert alert-warning mb-0 mt-3" role="status">{{ 'The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included.'|trans({'%limit%': payload.limits.maxStandaloneDocuments}) }}</p>
                     {% endif %}
                 </section>
 

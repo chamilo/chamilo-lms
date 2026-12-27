@@ -84,7 +84,7 @@ if (!function_exists('h5pimport_render_empty_state')) {
     {
         return '
             <div class="rounded-2xl border border-gray-25 bg-white p-10 text-center shadow-sm">
-                <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-warning-light text-warning">
+                <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-warning text-gray-90">
                     <span class="text-xl font-bold">!</span>
                 </div>
                 <p class="mt-4 text-body-1 font-medium text-gray-90">

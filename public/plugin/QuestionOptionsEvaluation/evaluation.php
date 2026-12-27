@@ -91,15 +91,15 @@ if (!empty($courseRequest)) {
 echo '<div id="qoe-root" class="ch space-y-4 p-1 text-gray-90">';
 
 if ('' !== $successMessage) {
-    echo '<div class="rounded-xl border border-success bg-success-light px-4 py-3 text-sm text-gray-90">';
-    echo '<div class="font-semibold text-gray-90">'.$escape(get_lang('Saved')).'</div>';
+    echo '<div class="alert alert-success mb-0">';
+    echo '<div class="font-semibold">'.$escape(get_lang('Saved')).'</div>';
     echo '<div class="mt-1">'.$escape($successMessage).'</div>';
     echo '</div>';
 }
 
 if ('' !== $errorMessage) {
-    echo '<div class="rounded-xl border border-danger bg-danger-light px-4 py-3 text-sm text-gray-90">';
-    echo '<div class="font-semibold text-gray-90">'.$escape(get_lang('Error')).'</div>';
+    echo '<div class="alert alert-danger mb-0">';
+    echo '<div class="font-semibold">'.$escape(get_lang('Error')).'</div>';
     echo '<div class="mt-1">'.$escape($errorMessage).'</div>';
     echo '</div>';
 }
@@ -117,7 +117,7 @@ echo '<input type="hidden" name="exercise" value="'.$exerciseId.'">';
 echo '<input type="hidden" name="qoe_save" value="1">';
 echo '<input type="hidden" name="sec_token" value="'.$escape($securityToken).'">';
 
-echo '<div class="rounded-xl border border-warning bg-warning-light px-4 py-3 text-sm leading-6 text-gray-90">';
+echo '<div class="alert alert-warning mb-0">';
 echo $escape($plugin->get_lang('QuizQuestionsScoreRulesTitleConfirm'));
 echo '</div>';
 
@@ -128,7 +128,7 @@ foreach ($formulaOptions as $formulaValue => $formulaLabel) {
     $formulaValue = (int) $formulaValue;
     $checked = $formulaValue === (int) $selectedFormula ? ' checked="checked"' : '';
     $selectedClasses = $checked
-        ? 'border-primary bg-primary-light shadow-sm'
+        ? 'border-primary bg-support-1 shadow-sm'
         : 'border-gray-25 bg-white hover:border-primary hover:bg-support-2';
 
     echo '<label class="flex cursor-pointer items-start gap-3 rounded-xl border '.$selectedClasses.' p-4 transition">';

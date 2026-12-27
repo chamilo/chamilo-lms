@@ -137,7 +137,7 @@
 
             {% if badge.allow_comment %}
                 <hr class="my-4">
-                <div class="border border-info-border rounded-lg bg-info-light p-4">
+                <div class="border border-primary-border rounded-lg bg-support-1 p-4">
                     <div class="font-bold text-primary">
                         <i class="mdi mdi-check-circle"></i> {{ 'Change acquired level'|trans }}
                     </div>
@@ -147,7 +147,7 @@
                 </div>
 
                 <hr class="my-4">
-                <div class="border border-info-border rounded-lg bg-info-light p-4">
+                <div class="border border-primary-border rounded-lg bg-support-1 p-4">
                     <div class="font-bold text-primary flex justify-between items-center">
                         <span>
                             <i class="mdi mdi-comment-quote"></i> {{ '%s comments'|trans|format(badge.issue_info.comments|length) }}

@@ -615,9 +615,20 @@ error. Use only the theme colours:
 - Theme colours: `primary`, `secondary`, `tertiary`, `success`, `info`, `warning`, `danger`
   (`error` is the same colour), and the grays of the config: `gray-5`, `10`, `15`, `20`, `25`, `30`,
   `50` and `90` (there is no `gray-40`, `60`, `70` or `80`).
-- Tints: each theme colour except `tertiary` has only two, `X-light` (background) and `X-border` (border), e.g.
-  `bg-danger-light border-danger-border`. Text on a tint is `text-gray-90`, never the colour itself
-  (it does not reach 4.5:1 contrast on its tint).
+- Neutral tint (selected item, hover, circle behind an icon, counter, own answer, content block):
+  `bg-support-1`, with `border-primary` when it is selected or `border-primary-border` when it is not.
+  Alternate rows: `bg-support-2`. Hover of an action in the secondary colour: `bg-support-6`.
+- There is no `X-light` background. Its cases use a solid colour on white instead:
+  - A field with an error: border and text in `danger`. Only the large filled fields of the public
+    pages (`.filled-fields`: login, contact) also have a pale background, `bg-danger-field`. Do not
+    use that colour for anything else.
+  - A correct, partial or wrong answer: `bg-white` with `border-success`, `border-warning` or
+    `border-danger`, plus an icon or a text that says it.
+  - A comparison of texts: `underline decoration-success` (added), `line-through decoration-danger`
+    (deleted). The matched word in a search result: `bg-warning text-gray-90`.
+  - The hover of a delete action: `hover:bg-support-1`, like any other action.
+- `X-border` (every theme colour except `tertiary`) is the soft border. Text on
+  `support-1` or `support-2` is `text-gray-90` or the colour of its action.
 - No opacity modifiers (`bg-danger/10`): a variant must have a name in the palette.
 - A veil behind a dialog or a panel is `bg-overlay`.
 - Secondary text (help, metadata, counters) is `text-gray-90` in a smaller size (`text-caption`):
@@ -635,6 +646,8 @@ modifiers. It is a manual command on purpose; do not wire it into CI.
   shadow; its buttons are `tertiary-alternative` then `tertiary`).
 - A status or a short label in a list → `BaseTag`, always in the solid theme colour (PrimeVue `Tag`;
   `Badge` is a counter on another element). On `warning` the text is `gray-90` (Figma "Alerts").
+- In Twig, legacy PHP and plugins → `alert alert-{info|success|warning|danger}` for a notice and
+  `badge badge--{info|success|warning|error|primary|secondary}` for a status: same solid colours.
 - Never build them as a `<div>`/`<span>` with colour classes. A helper that picks the colour returns
   a `type` (`success`, `info`, `warning`, `danger`, `neutral`…), never a class name. See the
   `use-base-components` skill for their props.

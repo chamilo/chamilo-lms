@@ -459,12 +459,12 @@
     @apply bg-white text-black;
 
     &:not(:disabled) {
-      @apply hover:bg-primary-light hover:text-primary;
+      @apply hover:bg-support-1 hover:text-primary;
     }
   }
 
   &--on {
-    @apply bg-primary-light text-primary;
+    @apply bg-support-1 text-primary;
 
     &:not(:disabled) {
       @apply hover:bg-primary-border hover:text-primary;

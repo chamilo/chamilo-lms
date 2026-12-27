@@ -211,7 +211,7 @@
           v-for="version in item.versions"
           :key="version.id"
           class="rounded-xl border p-4"
-          :class="version.isCurrent ? 'border-primary bg-info-light' : 'border-gray-25'"
+          :class="version.isCurrent ? 'border-primary bg-support-1' : 'border-gray-25'"
         >
           <div class="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
             <div class="min-w-0 flex-1">

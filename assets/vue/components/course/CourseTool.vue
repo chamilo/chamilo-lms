@@ -134,9 +134,9 @@ const cardCustomClass = computed(() => {
     return "bg-primary-bgdisabled hover:bg-gray-25 border-primary-borderdisabled shadow-none "
   }
   if (isSorting.value) {
-    return "border-2 border-dashed border-primary hover:bg-primary-light "
+    return "border-2 border-dashed border-primary hover:bg-support-1 "
   }
-  return "hover:bg-primary-light "
+  return "hover:bg-support-1 "
 })
 const iconCustomClass = computed(() => {
   if (!isVisible.value) {

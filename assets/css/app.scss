@@ -72,7 +72,7 @@
     }
 
     tbody tr:hover {
-      background-color: rgb(var(--color-info-base) / 0.1);
+      @apply bg-support-1;
     }
 
     .checkbox label {
@@ -106,28 +106,21 @@
     @apply p-3.5 mb-5 border border-transparent rounded;
   }
 
+  // Same solid colours as BaseMessage (_messages.scss).
   .alert-warning {
-    background-color: rgb(var(--color-warning-base) / 0.1);
-    color: theme("colors.gray.90");
-    border-color: rgb(var(--color-warning-base) / 0.3);
+    @apply bg-warning text-gray-90;
   }
 
   .alert-danger {
-    background-color: rgb(var(--color-danger-base) / 0.1);
-    color: theme("colors.gray.90");
-    border-color: rgb(var(--color-danger-base) / 0.3);
+    @apply bg-danger text-white;
   }
 
   .alert-info {
-    background-color: rgb(var(--color-info-base) / 0.1);
-    color: theme("colors.gray.90");
-    border-color: rgb(var(--color-info-base) / 0.3);
+    @apply bg-info text-white;
   }
 
   .alert-success {
-    background-color: rgb(var(--color-success-base) / 0.1);
-    color: theme("colors.gray.90");
-    border-color: rgb(var(--color-success-base) / 0.3);
+    @apply bg-success text-white;
   }
 
 
@@ -887,7 +880,7 @@ img.course-tool__icon {
 .mdi-inline{vertical-align:-0.15em; margin-inline-end:.35rem;}
 .wiki-pills{@apply flex; flex-wrap:wrap; gap:8px; margin:8px 0 16px}
 .wiki-pills .pill{display:inline-flex; gap:6px;padding:6px 10px; @apply bg-white items-center; border:1px solid theme("colors.gray.25");border-radius:999px; text-decoration:none; font-weight:600;}
-.wiki-pills .pill.active{ background:rgb(var(--color-info-base) / 0.1); border-color:rgb(var(--color-info-base) / 0.3); }
+.wiki-pills .pill.active{ @apply bg-support-1 border-primary; }
 .wiki-discuss{
   .wd-wrap{ margin:0 auto; padding:12px 14px; }
   .wd-header{ @apply flex; align-items:baseline; justify-content:space-between; gap:16px; margin-bottom:12px; padding:8px 10px; border:1px solid theme("colors.gray.25"); border-radius:4px; background:linear-gradient(theme("colors.gray.10"), theme("colors.gray.20")); }

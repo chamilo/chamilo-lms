@@ -39,7 +39,7 @@
     {% endif %}
 
     {% if error %}
-        <div class="rounded-lg border border-danger-border bg-danger-light p-4 text-gray-90">
+        <div class="alert alert-danger">
             {{ 'Search error'|trans }}
         </div>
     {% elseif query is empty %}
@@ -76,7 +76,7 @@
         </div>
 
         {% if not show_unlinked %}
-            <div class="rounded-lg border border-info-border bg-info-light p-3 text-sm text-gray-90">
+            <div class="alert alert-info">
                 {{ 'Results you cannot access are hidden by configuration.'|trans }}
             </div>
         {% endif %}
@@ -145,7 +145,7 @@
 
                                     <div class="mt-2 flex flex-wrap items-center gap-2 text-sm text-gray-90">
                                         {% if not isAccessible %}
-                                            <span class="rounded-full bg-danger-light px-2 py-1 text-gray-90">{{ 'Restricted'|trans }}</span>
+                                            <span class="badge badge--error">{{ 'Restricted'|trans }}</span>
                                         {% endif %}
 
                                         {% if courseTitle %}

@@ -126,7 +126,7 @@ if (!empty($_GET['path'])) {
 
 switch ($action) {
     case 'delete_multiple':
-        if (!$exerciseTokenIsValid || !$canManageAttempts) {
+        if (!$exerciseTokenIsValid || !$canManageAttempts || $locked) {
             api_not_allowed(true);
         }
         $exeIds = explode(',', (string) $idMultiple);
@@ -248,9 +248,10 @@ $exerciseExists = $objExerciseTmp->read($exercise_id);
 // never the bare platform-wide role ($is_allowedToEdit also matches HRM/student boss/session admin
 // with no teaching relationship to this course). $allowCoachFeedbackExercises is a platform setting,
 // not a role, so it must still be paired with an actual coach check.
-if (isset($_REQUEST['comments']) &&
-    'update' === $_REQUEST['comments'] &&
-    ($canManageAttempts || ($allowCoachFeedbackExercises && api_is_coach($sessionId, $course_id)))
+if (isset($_REQUEST['comments'])
+    && 'update' === $_REQUEST['comments']
+    && ($canManageAttempts || ($allowCoachFeedbackExercises && api_is_coach($sessionId, $course_id)))
+    && false == $locked
 ) {
     // Filtered by post-condition
     $id = (int) $_GET['exeid'];

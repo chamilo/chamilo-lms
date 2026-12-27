@@ -6406,7 +6406,9 @@ EOT;
      * Log the exe_id deleted with the exe_user_id related.
      *
      * The attempt must belong to the given course (the current course by default): callers take the id from the
-     * request, so without this check a teacher of one course could delete the results of another.
+     * request, so without this check a teacher of one course could delete the results of another. The exercise
+     * must also not be locked by a closed gradebook evaluation: every caller took the id from the request too, so
+     * this is the one place that guarantee holds regardless of which page calls it.
      *
      * @param int      $exeId
      * @param int|null $courseId Course the attempt must belong to, current course when null
@@ -6423,6 +6425,10 @@ EOT;
         }
 
         if (empty($courseId) || (int) $trackExerciseInfo['c_id'] !== $courseId) {
+            return;
+        }
+
+        if (api_resource_is_locked_by_gradebook((int) $trackExerciseInfo['exe_exo_id'], LINK_EXERCISE)) {
             return;
         }
 

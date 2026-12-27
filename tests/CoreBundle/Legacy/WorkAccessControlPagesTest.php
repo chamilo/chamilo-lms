@@ -58,7 +58,7 @@ final class WorkAccessControlPagesTest extends KernelTestCase
         parent::tearDown();
     }
 
-    private function publishedWork(int $courseId, ?int $parent = null, int $accepted = 1, int $active = 1): int
+    private function publishedWork(int $courseId, ?int $parent = null, int $accepted = 1, int $active = 1, ?int $sessionId = null): int
     {
         $admin = $this->getUser('admin')->getId();
         $this->conn->insert('c_assignment', [
@@ -92,7 +92,7 @@ final class WorkAccessControlPagesTest extends KernelTestCase
         $this->conn->insert('resource_link', [
             'resource_node_id' => $nodeId,
             'c_id' => $courseId,
-            'session_id' => null,
+            'session_id' => $sessionId,
             'visibility' => 2,
             'display_order' => 0,
             'resource_type_group' => 0,
@@ -101,6 +101,20 @@ final class WorkAccessControlPagesTest extends KernelTestCase
         ]);
 
         return $workId;
+    }
+
+    private function session(): int
+    {
+        $this->conn->insert('session', [
+            'title' => 'wp_session_'.(++$this->seq).'_'.uniqid(),
+            'nbr_courses' => 0,
+            'nbr_users' => 0,
+            'nbr_classes' => 0,
+            'visibility' => 1,
+            'status' => 0,
+        ]);
+
+        return (int) $this->conn->lastInsertId();
     }
 
     private function accepted(int $workId): int
@@ -177,6 +191,35 @@ final class WorkAccessControlPagesTest extends KernelTestCase
 
         $this->expectException(NotAllowedException::class);
         protectWork($courseInfo, $theirs);
+    }
+
+    public function testProtectWorkPassingOnTheFolderDoesNotClearASubmissionOfAnotherSession(): void
+    {
+        // legacy-tools-03: view.php only ran protectWork() on the PARENT folder, never workBelongsToCourse()
+        // on the submission ($id) itself. A folder shared at base-course level passes protectWork() in any
+        // session, but a submission posted under session A must still be refused to someone in session B
+        // (or the base course) -- exactly the gap view.php now closes with its own workBelongsToCourse($id, ...)
+        // check, mirroring edit.php's existing one on $item_id.
+        $admin = $this->getUser('admin');
+        self::getContainer()->get('security.token_storage')->setToken(new UsernamePasswordToken($admin, 'main', $admin->getRoles()));
+        ChamiloSession::write('_user', ['id' => $admin->getId()]);
+        ChamiloSession::write('_real_cid', 1);
+        $courseInfo = ['real_id' => 1];
+        $sessionA = $this->session();
+        $sessionB = $this->session();
+        $folder = $this->publishedWork(1);
+        $submission = $this->publishedWork(1, $folder, 1, 1, $sessionA);
+
+        $this->assertTrue(protectWork($courseInfo, $folder), 'the shared base-course folder passes on its own');
+        $this->assertFalse(
+            workBelongsToCourse($submission, 1, $sessionB),
+            'a submission of session A must not belong to the course when checked from session B'
+        );
+        $this->assertFalse(
+            workBelongsToCourse($submission, 1, 0),
+            'nor from the base course'
+        );
+        $this->assertTrue(workBelongsToCourse($submission, 1, $sessionA), 'only its own session may see it');
     }
 
     public function testGetFileContentsRefusesASubmissionOfAnotherCourseEvenToAnAdministrator(): void

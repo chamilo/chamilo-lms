@@ -1140,20 +1140,23 @@ class SocialController extends AbstractController
             switch ($action) {
                 case 'accept':
                     $userRole = $usergroupRepository->getUserGroupRole($groupId, $userId);
-                    if (\in_array(
-                        $userRole,
-                        [
-                            Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION_SENT_BY_USER,
-                            Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION,
-                        ]
-                    )) {
+                    // Only a moderator-sent invitation (PENDING_INVITATION) may be self-accepted.
+                    // A user's own pending join request (PENDING_INVITATION_SENT_BY_USER) on a
+                    // closed group must be approved by a moderator, never by the requester.
+                    if (Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION === $userRole) {
                         $usergroupRepository->updateUserRole($userId, $groupId, Usergroup::GROUP_USER_PERMISSION_READER);
                     }
 
                     break;
 
                 case 'join':
-                    $usergroupRepository->addUserToGroup($userId, $groupId);
+                    // Classes are an administrative object: membership is assigned by an
+                    // admin/moderator (see UsergroupAddUsersController), never by self-service join.
+                    if (Usergroup::NORMAL_CLASS === $group->getGroupType()) {
+                        return $this->json(['error' => 'Invalid action'], Response::HTTP_FORBIDDEN);
+                    }
+
+                    $usergroupRepository->addUserToGroup($userId, $groupId, selfRequested: true);
 
                     break;
 

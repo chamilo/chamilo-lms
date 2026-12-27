@@ -338,8 +338,12 @@ class UsergroupRepository extends ResourceRepository
         return $results;
     }
 
-    public function addUserToGroup(int $userId, int $groupId, int $relationType = Usergroup::GROUP_USER_PERMISSION_READER): void
-    {
+    public function addUserToGroup(
+        int $userId,
+        int $groupId,
+        int $relationType = Usergroup::GROUP_USER_PERMISSION_READER,
+        bool $selfRequested = false
+    ): void {
         $group = $this->find($groupId);
         $user = $this->getEntityManager()->getRepository(User::class)->find($userId);
 
@@ -347,14 +351,23 @@ class UsergroupRepository extends ResourceRepository
             throw new Exception('Group or User not found');
         }
 
-        if (Usergroup::GROUP_PERMISSION_CLOSED === (int) $group->getVisibility()) {
-            $relationType = Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION;
-        }
-
         $existingRelation = $this->getEntityManager()->getRepository(UsergroupRelUser::class)->findOneBy([
             'usergroup' => $group,
             'user' => $user,
         ]);
+
+        if (Usergroup::GROUP_PERMISSION_CLOSED === (int) $group->getVisibility()) {
+            $alreadyInvitedByModerator = null !== $existingRelation
+                && Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION === $existingRelation->getRelationType();
+
+            // A self-service join request never grants the "invited by a moderator" state,
+            // which the 'accept' action promotes to full membership without further checks.
+            // It only ever creates a request awaiting moderator approval, unless a moderator
+            // invitation is already pending for this user.
+            $relationType = $alreadyInvitedByModerator || !$selfRequested
+                ? Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION
+                : Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION_SENT_BY_USER;
+        }
 
         if (!$existingRelation) {
             $existingRelation = new UsergroupRelUser();

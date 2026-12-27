@@ -294,13 +294,26 @@ if ('embeddable' === $origin && !$isLtiEmbeddable) {
     );
 }
 
-// An attempt can only still be scored while it is the one currently in progress ('incomplete')
-// and matches the exercise/course/session currently held in session: revisiting this page for an
-// attempt that is already finished must replay the stored result, never save/rescore it again.
-$saveResults = !empty($exercise_stat_info)
-    && 'incomplete' === $exercise_stat_info['status']
-    && (int) $exercise_stat_info['exe_user_id'] === (int) api_get_user_id()
-    && $objExercise->isAttemptOfRequest($exercise_stat_info);
+// An attempt is only scored while it is in progress, belongs to the current user and matches the exercise, course and
+// session of the request: revisiting this page, or a teacher viewing it, must not save it again. The row is locked and
+// checked again under the lock, so that a concurrent save of the same attempt cannot race this one.
+$canSaveResults = static fn (array $attempt): bool => !empty($attempt)
+    && 'incomplete' === $attempt['status']
+    && (int) $attempt['exe_user_id'] === (int) api_get_user_id()
+    && $objExercise->isAttemptOfRequest($attempt);
+$saveResults = !empty($exercise_stat_info) && $canSaveResults($exercise_stat_info);
+$resultLockConnection = null;
+if ($saveResults) {
+    $resultLockConnection = Container::getEntityManager()->getConnection();
+    $resultLockConnection->beginTransaction();
+    $resultLockConnection->fetchOne('SELECT exe_id FROM track_e_exercises WHERE exe_id = ? FOR UPDATE', [(int) $exeId]);
+    $lockedAttempt = $objExercise->get_stat_track_exercise_info_by_exe_id($exeId);
+    $saveResults = !empty($lockedAttempt) && $canSaveResults($lockedAttempt);
+    if (!$saveResults) {
+        $resultLockConnection->rollBack();
+        $resultLockConnection = null;
+    }
+}
 $feedbackType = $objExercise->getFeedbackType();
 
 ob_start();
@@ -315,6 +328,10 @@ $stats = ExerciseLib::displayQuestionListByAttempt(
 );
 $pageContent .= ob_get_contents();
 ob_end_clean();
+
+if (null !== $resultLockConnection) {
+    $resultLockConnection->commit();
+}
 
 if (is_array($stats)) {
     if (isset($stats['total_score'])) {

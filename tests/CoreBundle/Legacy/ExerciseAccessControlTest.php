@@ -392,9 +392,19 @@ final class ExerciseAccessControlTest extends KernelTestCase
     {
         $source = (string) file_get_contents(__DIR__.'/../../../public/main/exercise/exercise_result.php');
 
-        $this->assertMatchesRegularExpression(
-            '/\$saveResults = !empty\(\$exercise_stat_info\)\s+&& \'incomplete\' === \$exercise_stat_info\[\'status\'\]\s+&& \(int\) \$exercise_stat_info\[\'exe_user_id\'\] === \(int\) api_get_user_id\(\)\s+&& \$objExercise->isAttemptOfRequest\(\$exercise_stat_info\);/',
-            $source
-        );
+        $this->assertStringContainsString("'incomplete' === \$attempt['status']", $source);
+        $this->assertStringContainsString("(int) \$attempt['exe_user_id'] === (int) api_get_user_id()", $source);
+        $this->assertStringContainsString('$objExercise->isAttemptOfRequest($attempt)', $source);
+    }
+
+    public function testAnAttemptIsSavedUnderARowLock(): void
+    {
+        foreach (['inc/ajax/exercise.ajax.php', 'exercise/exercise_result.php', 'exercise/exercise_submit_modal.php'] as $page) {
+            $this->assertStringContainsString(
+                'SELECT exe_id FROM track_e_exercises WHERE exe_id = ? FOR UPDATE',
+                (string) file_get_contents(__DIR__.'/../../../public/main/'.$page),
+                $page
+            );
+        }
     }
 }

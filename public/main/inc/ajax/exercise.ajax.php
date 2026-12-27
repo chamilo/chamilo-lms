@@ -24,7 +24,9 @@ $course_id = api_get_course_int_id();
 $session_id = isset($_REQUEST['session_id']) ? (int) $_REQUEST['session_id'] : api_get_session_id();
 $course_code = isset($_REQUEST['cidReq']) ? $_REQUEST['cidReq'] : api_get_course_id();
 $currentUserId = api_get_user_id();
-$exeId = isset($_REQUEST['exe_id']) ? $_REQUEST['exe_id'] : 0;
+// Cast once, here: every later use (including the row lock taken before saving an attempt) must resolve to the
+// same id.
+$exeId = isset($_REQUEST['exe_id']) ? (int) $_REQUEST['exe_id'] : 0;
 
 switch ($action) {
     case 'get_exercise_by_course':
@@ -594,6 +596,24 @@ switch ($action) {
             exit;
         }
 
+        // Lock the attempt row until the whole save is done: otherwise two concurrent requests could both pass the
+        // check above and rewrite the answers of an attempt that one of them already closed. Every exit before the
+        // commit rolls the writes back.
+        $lockConnection = Container::getEntityManager()->getConnection();
+        $lockConnection->beginTransaction();
+        if (false === $lockConnection->fetchOne('SELECT exe_id FROM track_e_exercises WHERE exe_id = ? FOR UPDATE', [$exeId])) {
+            $lockConnection->rollBack();
+            echo json_encode(['error' => true]);
+            exit;
+        }
+        // Read again now that the row is locked: everything below must come from this read.
+        $exercise_stat_info = $objExercise->get_stat_track_exercise_info_by_exe_id($exeId);
+        if (!$objExercise->canSaveAnswersInAttempt($exercise_stat_info)) {
+            $lockConnection->rollBack();
+            echo json_encode(['error' => true, 'closed' => true]);
+            exit;
+        }
+
         // The PHP session holds the questions of the attempt opened last, which may be another one.
         if (!empty($exercise_stat_info['data_tracking'])) {
             $question_list = array_map('intval', explode(',', $exercise_stat_info['data_tracking']));
@@ -943,6 +963,9 @@ switch ($action) {
         }
         $questionsCount = count(explode(',', $exercise_stat_info['data_tracking']));
         $savedAnswersCount = $objExercise->countUserAnswersSavedInExercise($exeId);
+
+        // Everything saved: release the row lock.
+        $lockConnection->commit();
 
         if ($savedAnswersCount !== $questionsCount) {
             $savedQuestionsMessage = Display::span(

@@ -160,5 +160,5 @@ services:
             - name: kernel.event_listener
               event: Symfony\Component\Security\Http\Event\CheckPassportEvent
               dispatcher: security.event_dispatcher.main
-              method: onJwtPassport
+              method: onMainPassport
               priority: -10

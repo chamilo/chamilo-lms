@@ -13,6 +13,8 @@ use Chamilo\CoreBundle\Entity\SessionCategory;
 use Chamilo\CoreBundle\Entity\SessionRelCourse;
 use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
 use Chamilo\CoreBundle\Entity\SessionRelUser;
+use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\SessionManagerApiScope;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentSessionDuplicator;
@@ -20,6 +22,7 @@ use Chamilo\CoreBundle\Service\Gradebook\SessionGradebookCopier;
 use DateTime;
 use Doctrine\ORM\EntityManagerInterface;
 use RuntimeException;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
@@ -32,6 +35,8 @@ class CreateSessionWithUsersAndCoursesAction
         private CourseRepository $courseRepo,
         private AssignmentSessionDuplicator $assignmentDuplicator,
         private SessionGradebookCopier $gradebookCopier,
+        private SessionManagerApiScope $sessionManagerApiScope,
+        private Security $security,
     ) {}
 
     public function __invoke(CreateSessionWithUsersAndCoursesInput $data): Session
@@ -93,10 +98,20 @@ class CreateSessionWithUsersAndCoursesAction
 
         $this->em->persist($session);
 
+        // A session manager (unlike an admin) may only enroll courses and users of their own
+        // access URL, so that one portal cannot pull another portal's courses/users into a
+        // session it creates.
+        $actor = $this->security->getUser();
+        $restrictToCurrentUrl = $actor instanceof User && !$this->security->isGranted('ROLE_ADMIN');
+
         $relCourses = [];
         $courses = [];
         $copiedGradebooks = [];
         foreach ($data->getCourseIds() as $courseId) {
+            if ($restrictToCurrentUrl && !$this->sessionManagerApiScope->isCourseOnCurrentUrl($actor, $courseId)) {
+                continue;
+            }
+
             $course = $this->courseRepo->find($courseId);
             if (!$course) {
                 continue;
@@ -118,6 +133,10 @@ class CreateSessionWithUsersAndCoursesAction
         }
 
         foreach ($data->getStudentIds() as $userId) {
+            if ($restrictToCurrentUrl && !$this->sessionManagerApiScope->isUserOnCurrentUrl($actor, $userId)) {
+                continue;
+            }
+
             $user = $this->userRepo->find($userId);
             if (!$user) {
                 continue;
@@ -155,6 +174,10 @@ class CreateSessionWithUsersAndCoursesAction
         }
 
         foreach ($data->getTutorIds() as $userId) {
+            if ($restrictToCurrentUrl && !$this->sessionManagerApiScope->isUserOnCurrentUrl($actor, $userId)) {
+                continue;
+            }
+
             $user = $this->userRepo->find($userId);
             if (!$user) {
                 continue;

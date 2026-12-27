@@ -3701,6 +3701,22 @@ class learnpath
     }
 
     /**
+     * True when the item view's own (user, course, learning path) is exactly the one given -- required before
+     * trusting any attempt data resolved from an item-view id taken straight from the request (e.g.
+     * extend_attempt_id in my_space/lp_tracking.php), so an actor already authorized for that user/course/lp
+     * cannot pull another student's (or another course's/learning path's) attempt data by supplying an unrelated
+     * item-view id.
+     */
+    public static function itemViewBelongsTo(CLpItemView $itemView, int $userId, int $courseId, int $lpId): bool
+    {
+        $view = $itemView->getView();
+
+        return $userId === (int) $view->getUser()->getId()
+            && $courseId === (int) $view->getCourse()->getId()
+            && $lpId === (int) $view->getLp()->getIid();
+    }
+
+    /**
      * Publishes a learnpath category.
      * This basically means show or hide the learnpath category to normal users.
      *

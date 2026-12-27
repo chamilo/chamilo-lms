@@ -8,18 +8,25 @@ namespace Chamilo\Tests\CoreBundle\Legacy;
 
 use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\Session as SessionEntity;
+use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UserRelUser;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Repository\Node\CourseRepository;
+use Chamilo\CourseBundle\Entity\CLp;
+use Chamilo\CourseBundle\Entity\CLpItemView;
+use Chamilo\CourseBundle\Entity\CLpView;
+use Chamilo\CourseBundle\Repository\CLpRepository;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 use ChamiloSession;
 use CourseManager;
 use Database;
-use MySpace;
+use learnpath;
 use SessionManager;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session as HttpSession;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
+use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use UserManager;
 
 /**
@@ -35,8 +42,35 @@ use UserManager;
  * reflects the AMBIENT current-course-context tutor flag, not the course this request actually names (a
  * separate "course" GET parameter, independent of cid) -- so a tutor of course A could view learning-path
  * detail of course B just by changing "course". Fixed by replacing api_is_drh()/api_is_course_tutor()/
- * api_is_platform_admin(true) (session-admin bypass) with MySpace::isCourseManagedByUser($courseEntity, ...),
- * which resolves teacher/tutor/coach/HRM/session-admin against the SPECIFIC course this request names.
+ * api_is_platform_admin(true) (session-admin bypass) with learnpath::mayViewStatsOfUser() (same pattern
+ * lp_stats.php's own gate already uses), scoped against the SPECIFIC course/session this request names.
+ *
+ * Follow-up round (reviewer, after the first fix landed): three narrower gaps.
+ *
+ * 1. HIGH -- lp_tracking.php's export_stats case authorized the actor for $user_id/$courseId/$lp_id at the
+ * page-level gate, but then loaded an arbitrary CLpItemView straight from the request's extend_attempt_id, with
+ * no check that THIS SPECIFIC item-view record actually belongs to that authorized user/course/lp. An authorized
+ * actor could still pull another student's (or another course's/learning path's) attempt data by supplying an
+ * unrelated id. Fixed by learnpath::itemViewBelongsTo(), a new static helper (mirroring the existing
+ * lpItemBelongsToLp()) that compares the loaded CLpItemView's own user/course/lp against the ones the gate
+ * already authorized, called right after the item view is loaded and before any of its data is used.
+ *
+ * 2. The page-level gate itself was also strengthened in the same round: MySpace::isCourseManagedByUser() was
+ * replaced with learnpath::mayViewStatsOfUser($actorId, $user_id, $courseId, $session_id), which -- unlike the
+ * checks it replaces -- requires $user_id to actually be a learner of $courseId before any
+ * teacher/coach/boss/HRM relationship can satisfy it, plus a session-admin branch mirroring lp_stats.php's own
+ * gate (SessionManager::canManageSessionId() + learnpath::userIsLearnerOfCourse(), both scoped to the named
+ * session).
+ *
+ * 3. MEDIUM -- survey_report.php's session-admin branch proved the actor manages SOME session the target user
+ * is in, but then called SurveyManager::surveyReport($userInfo) unscoped, returning invitations across ALL the
+ * user's sessions, not just the overlapping (authorized) ones. Fixed by computing the overlapping session ids
+ * (restricted to the user's STUDENT subscriptions specifically, via
+ * SessionManager::getCourseSubscriptionsOfUser($userId, Session::STUDENT) -- not any subscription type, since
+ * the target user could also be a coach/teacher of a course in a session the admin manages, which must not count
+ * as "a managed student" there) and passing them to a new optional 3rd parameter of surveyReport(), which skips
+ * any invitation whose session is not in that list (and, since a base-course invitation has no session, skips
+ * those too for a session admin, who has no course-level relation of their own).
  *
  * These tests exercise the exact functions the pages' gates compose, with real relationship data, plus
  * source-pinning assertions confirming the broad role checks were actually replaced (both pages render a full
@@ -65,7 +99,17 @@ final class SurveyReportAndLpTrackingAccessTest extends AbstractApiTest
     protected function tearDown(): void
     {
         ChamiloSession::erase('_user');
+        self::getContainer()->get('security.token_storage')->setToken(null);
         parent::tearDown();
+    }
+
+    private function loginAs(User $user): User
+    {
+        $token = new UsernamePasswordToken($user, 'main', $user->getRoles());
+        self::getContainer()->get('security.token_storage')->setToken($token);
+        ChamiloSession::write('_user', ['id' => $user->getId()]);
+
+        return $user;
     }
 
     /**
@@ -181,20 +225,36 @@ final class SurveyReportAndLpTrackingAccessTest extends AbstractApiTest
     }
 
     /**
-     * lp_tracking.php: MySpace::isCourseManagedByUser() -- what the fixed gate now calls -- correctly denies a
-     * session admin for a course outside any session they manage, matching the fix's intent (course tutor was
-     * ambient/mis-scoped and api_is_drh()/api_is_platform_admin(true) had no course relationship check at all).
+     * lp_tracking.php: a session admin not managing the named session, and with no other relationship to the
+     * student, must be denied -- matching the fix's intent (course tutor was ambient/mis-scoped and
+     * api_is_drh()/api_is_platform_admin(true) had no course relationship check at all).
      */
     public function testLpTrackingSessionAdminWithNoManagedSessionIsDeniedForCourse(): void
     {
         $sessionAdmin = $this->createUser('ms05_lp_sa_none', '', '', 'ROLE_SESSION_MANAGER');
-        $unrelatedCourse = $this->createCourse('ms05 lp course unrelated');
+        $student = $this->createUser('ms05_lp_student_none');
+        $session = $this->createSession('ms05 lp session unmanaged');
+        $course = $this->createCourse('ms05 lp course unrelated');
+        $session->addCourse($course);
+        $session->addUserInSession(SessionEntity::STUDENT, $student);
+        $session->addUserInCourse(SessionEntity::STUDENT, $student, $course);
+        $this->getEntityManager()->persist($session);
+        $this->getEntityManager()->flush();
 
-        self::assertFalse(MySpace::isCourseManagedByUser($unrelatedCourse, $sessionAdmin));
+        $this->loginAs($sessionAdmin);
+
+        self::assertFalse(
+            learnpath::mayViewStatsOfUser($sessionAdmin->getId(), $student->getId(), $course->getId(), $session->getId())
+        );
+        self::assertFalse(
+            SessionManager::canManageSessionId((int) $session->getId()),
+            'sanity check: this admin must not manage this session'
+        );
     }
 
     /**
-     * Positive path: a session admin managing a session containing the course must be allowed.
+     * Positive path: a session admin managing the named session, for a student who is actually a learner of the
+     * course in it, must be allowed -- the same pattern lp_stats.php's own gate already uses.
      */
     public function testLpTrackingSessionAdminManagingTheCourseIsAllowed(): void
     {
@@ -203,10 +263,18 @@ final class SurveyReportAndLpTrackingAccessTest extends AbstractApiTest
         $session->addSessionAdmin($sessionAdmin);
         $course = $this->createCourse('ms05 lp course managed');
         $session->addCourse($course);
+        $student = $this->createUser('ms05_lp_student_managed');
+        $session->addUserInSession(SessionEntity::STUDENT, $student);
+        $session->addUserInCourse(SessionEntity::STUDENT, $student, $course);
         $this->getEntityManager()->persist($session);
         $this->getEntityManager()->flush();
 
-        self::assertTrue(MySpace::isCourseManagedByUser($course, $sessionAdmin));
+        $this->loginAs($sessionAdmin);
+
+        self::assertTrue(SessionManager::canManageSessionId((int) $session->getId()));
+        self::assertTrue(
+            learnpath::userIsLearnerOfCourse($student->getId(), $course->getId(), (int) $session->getId())
+        );
     }
 
     /**
@@ -248,14 +316,131 @@ final class SurveyReportAndLpTrackingAccessTest extends AbstractApiTest
             $source,
             'api_is_course_tutor() reflects the AMBIENT course context, not the course this request names'
         );
+        self::assertStringNotContainsString(
+            'MySpace::isCourseManagedByUser',
+            $source,
+            'too broad for this gate -- replaced with learnpath::mayViewStatsOfUser(), which requires the '
+            .'student to actually be a learner of the course before any relationship can satisfy it'
+        );
         self::assertStringContainsString(
-            '$courseEntity = api_get_course_entity($courseId);',
+            'learnpath::mayViewStatsOfUser($actorId, $user_id, $courseId, $session_id)',
             $source
         );
         self::assertStringContainsString(
-            'MySpace::isCourseManagedByUser($courseEntity, $actorUser)',
+            'SessionManager::canManageSessionId($session_id)',
             $source,
-            'the course-specific replacement for the three role-wide checks removed above'
+            'the session-admin branch, mirroring lp_stats.php\'s own gate'
+        );
+    }
+
+    /**
+     * Round 2 (reviewer), finding 1 (HIGH): the item-view binding check. An authorized actor (already cleared
+     * for $user_id/$courseId/$lp_id by the page-level gate) must still be denied a DIFFERENT student's, or a
+     * different course's/learning path's, item-view record -- learnpath::itemViewBelongsTo() is what the
+     * export_stats case now calls right after loading the item view, before any of its data is used.
+     */
+    public function testLpTrackingItemViewBindingDeniesAMismatchedStudentOrCourse(): void
+    {
+        $container = self::getContainer();
+        $courseRepo = $container->get(CourseRepository::class);
+
+        $teacher = $this->createUser('ms05_lp_item_teacher');
+        $course = $this->createCourse('ms05 lp item course');
+        $otherCourse = $this->createCourse('ms05 lp item other course');
+        $course->addUserAsTeacher($teacher);
+        $courseRepo->update($course);
+
+        $student = $this->createUser('ms05_lp_item_student');
+        $otherStudent = $this->createUser('ms05_lp_item_other_student');
+
+        $lp = (new CLp())
+            ->setTitle('ms05 lp item lp')
+            ->setParent($course)
+            ->setCreator($teacher)
+            ->setLpType(CLp::LP_TYPE)
+            ->setPreventReinit(false)
+            ->setMaxAttempts(0)
+        ;
+        $container->get(CLpRepository::class)->createLp($lp);
+
+        // The item-view graph is intentionally built WITHOUT persisting it: itemViewBelongsTo() only reads
+        // getUser()/getCourse()/getLp(), so an in-memory CLpView/CLpItemView wired to real, persisted
+        // user/course/lp entities is enough to exercise the exact comparison the fix relies on.
+        $view = (new CLpView())->setUser($student)->setCourse($course)->setLp($lp);
+        $itemView = (new CLpItemView())->setView($view);
+
+        $lpId = (int) $lp->getIid();
+
+        self::assertTrue(
+            learnpath::itemViewBelongsTo($itemView, $student->getId(), $course->getId(), $lpId),
+            'sanity check: the item view does belong to its own student/course/lp'
+        );
+        self::assertFalse(
+            learnpath::itemViewBelongsTo($itemView, $otherStudent->getId(), $course->getId(), $lpId),
+            'a DIFFERENT student\'s item view must not be accepted even for the authorized course/lp'
+        );
+        self::assertFalse(
+            learnpath::itemViewBelongsTo($itemView, $student->getId(), $otherCourse->getId(), $lpId),
+            'the SAME student\'s item view in a DIFFERENT course must not be accepted'
+        );
+    }
+
+    /**
+     * Round 2 (reviewer), finding 3 (MEDIUM): a session admin's survey report must be scoped to the overlapping
+     * (authorized) sessions only, restricted to the target's STUDENT subscriptions -- the target could also be
+     * a coach/teacher of a course in a session the admin manages, which must not count as "a managed student".
+     */
+    public function testSurveyReportSessionAdminStudentSubscriptionsExcludeACoachRelation(): void
+    {
+        $sessionAdmin = $this->createUser('ms05_sa_coach_mismatch', '', '', 'ROLE_SESSION_MANAGER');
+        $session = $this->createSession('ms05 survey session coach mismatch');
+        $session->addSessionAdmin($sessionAdmin);
+        $course = $this->createCourse('ms05 survey course coach mismatch');
+        $session->addCourse($course);
+
+        // The target is a COURSE COACH of this session's course, never a student of it.
+        $targetUser = $this->createUser('ms05_survey_target_coach');
+        $session->addUserInCourse(SessionEntity::COURSE_COACH, $targetUser, $course);
+        $this->getEntityManager()->persist($session);
+        $this->getEntityManager()->flush();
+
+        $studentSubscriptions = SessionManager::getCourseSubscriptionsOfUser($targetUser->getId(), SessionEntity::STUDENT);
+        $anySubscriptions = SessionManager::getCourseSubscriptionsOfUser($targetUser->getId());
+
+        self::assertSame(
+            [],
+            $studentSubscriptions,
+            'a course-coach relation must not be reported when restricted to STUDENT subscriptions'
+        );
+        self::assertNotSame(
+            [],
+            $anySubscriptions,
+            'sanity check: the unrestricted lookup (used elsewhere, e.g. myStudents.php) does see this relation'
+        );
+    }
+
+    /**
+     * Pins, by source, that survey_report.php restricts the overlap computation to STUDENT subscriptions and
+     * passes it through to SurveyManager::surveyReport(), instead of calling it unscoped.
+     */
+    public function testSurveyReportSourcePinsTheSessionScopedReport(): void
+    {
+        $source = (string) file_get_contents(__DIR__.'/../../../public/main/my_space/survey_report.php');
+        self::assertNotSame('', $source, 'survey_report.php is missing');
+
+        self::assertStringContainsString(
+            'SessionManager::getCourseSubscriptionsOfUser($userId, Session::STUDENT)',
+            $source,
+            'the overlap computation must be restricted to STUDENT subscriptions specifically'
+        );
+        self::assertStringContainsString(
+            'SurveyManager::surveyReport($userInfo, 0, $sessionAdminAllowedSessionIds)',
+            $source
+        );
+        self::assertStringContainsString(
+            'SurveyManager::surveyReport($userInfo, 1, $sessionAdminAllowedSessionIds)',
+            $source,
+            'both calls must pass the session-admin scoping through, not just the first one'
         );
     }
 }

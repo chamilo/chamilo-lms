@@ -6,8 +6,13 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle\Controller;
 
+use Chamilo\CoreBundle\Entity\AccessUrl;
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Entity\UserAuthSource;
+use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
+use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\Tests\ChamiloTestTrait;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -32,6 +37,48 @@ class CatalogueAutoSubscribeCourseTest extends WebTestCase
         /** @var CourseRepository $repo */
         $repo = self::getContainer()->get(CourseRepository::class);
         $repo->update($course);
+    }
+
+    private function createChildUrl(): AccessUrl
+    {
+        /** @var AccessUrlRepository $urlRepo */
+        $urlRepo = self::getContainer()->get(AccessUrlRepository::class);
+
+        $child = (new AccessUrl())
+            ->setUrl('https://cat-auto-sub-child-'.uniqid().'.example.org/')
+            ->setActive(1)
+            ->setCreator($this->getAdmin())
+            ->setSuperior($this->getAccessUrl())
+        ;
+        $urlRepo->create($child);
+
+        return $child;
+    }
+
+    private function createUserOnUrl(string $username, AccessUrl $url, string $role = ''): User
+    {
+        /** @var UserRepository $repo */
+        $repo = self::getContainer()->get(UserRepository::class);
+
+        $user = $repo->createUser()
+            ->setLastname($username)
+            ->setFirstname($username)
+            ->setUsername($username)
+            ->setStatus(1)
+            ->setPlainPassword($username)
+            ->setEmail($username.'@example.com')
+            ->setCreator($this->getAdmin())
+            ->setCurrentUrl($url)
+            ->addAuthSourceByAuthentication(UserAuthSource::PLATFORM, $url)
+        ;
+
+        if ('' !== $role) {
+            $user->addRole($role);
+        }
+
+        $repo->updateUser($user);
+
+        return $user;
     }
 
     public function testClosedCourseCannotBeAutoSubscribed(): void
@@ -167,6 +214,68 @@ class CatalogueAutoSubscribeCourseTest extends WebTestCase
         );
 
         $this->assertResponseStatusCodeSame(403);
+    }
+
+    /**
+     * A ROLE_GLOBAL_ADMIN is not automatically unrestricted: AccessUrlScopeHelper only treats one
+     * registered in the topmost URL of a tree that way. One registered on a child URL manages
+     * only that subtree, same as every other Multi URLs action, and must not reach a course that
+     * belongs to an unrelated branch.
+     */
+    public function testSubtreeGlobalAdminCannotAutoSubscribeIntoACourseOutsideItsSubtree(): void
+    {
+        $client = static::createClient();
+        $this->enableAutoSession();
+        $child = $this->createChildUrl();
+        $foreignUrl = $this->createChildUrl();
+        $subtreeAdmin = $this->createUserOnUrl('cat_subtree_admin_'.uniqid(), $child, 'ROLE_GLOBAL_ADMIN');
+
+        $course = (new Course())
+            ->setTitle('Cat foreign subtree '.uniqid())
+            ->addAccessUrl($foreignUrl)
+            ->setCreator($this->getAdmin())
+            ->setVisibility(Course::OPEN_PLATFORM)
+        ;
+        self::getContainer()->get(CourseRepository::class)->create($course);
+
+        $client->loginUser($subtreeAdmin);
+        $client->request(
+            'POST',
+            '/catalogue/auto-subscribe-course/'.$course->getId(),
+            [],
+            [],
+            ['HTTP_SEC_FETCH_SITE' => 'same-origin']
+        );
+
+        $this->assertResponseStatusCodeSame(404);
+    }
+
+    /**
+     * The access-URL gate must not be satisfied merely because the course belongs to the Host-
+     * resolved "current" URL: the actor must actually be registered there too. A plain admin
+     * registered only on a child URL, with the request's Host resolving to root (the test
+     * client's default), must still be refused for a course that belongs to root.
+     */
+    public function testPlainAdminNotRegisteredOnTheResolvedUrlCannotAutoSubscribe(): void
+    {
+        $client = static::createClient();
+        $this->enableAutoSession();
+        $child = $this->createChildUrl();
+        // Not registered on the default/root URL at all -- only on $child.
+        $plainAdmin = $this->createUserOnUrl('cat_plain_admin_unreg_'.uniqid(), $child, 'ROLE_ADMIN');
+        // Belongs to root, the Host-resolved "current" URL for this request.
+        $course = $this->createCourse('Cat root course '.uniqid());
+
+        $client->loginUser($plainAdmin);
+        $client->request(
+            'POST',
+            '/catalogue/auto-subscribe-course/'.$course->getId(),
+            [],
+            [],
+            ['HTTP_SEC_FETCH_SITE' => 'same-origin']
+        );
+
+        $this->assertResponseStatusCodeSame(404);
     }
 
     /**

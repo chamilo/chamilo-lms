@@ -6,6 +6,8 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle\Controller\Api;
 
+use Chamilo\CoreBundle\Controller\Api\CreateSessionWithUsersAndCoursesAction;
+use Chamilo\CoreBundle\Dto\CreateSessionWithUsersAndCoursesInput;
 use Chamilo\CoreBundle\Entity\AccessUrl;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Session;
@@ -18,6 +20,11 @@ use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Session\Session as HttpSession;
+use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
+use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
+use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 
 /**
  * POST /api/advanced/create-session-with-courses-and-users accepted any course or user id a
@@ -122,7 +129,103 @@ final class CreateSessionWithUsersAndCoursesUrlScopingTest extends AbstractApiTe
         self::assertContains($course->getId(), $courseIds);
     }
 
-    private function createUserOnUrl(AccessUrl $accessUrl, string $username): User
+    public function testUrlScopedAdminCannotEnrollCoursesOrUsersOutsideItsSubtree(): void
+    {
+        $suffix = substr(str_replace('.', '', uniqid('', true)), -12);
+
+        /** @var AccessUrlRepository $urlRepo */
+        $urlRepo = self::getContainer()->get(AccessUrlRepository::class);
+
+        $syntheticRoot = (new AccessUrl())
+            ->setUrl('https://sesc-root-'.$suffix.'.example.org/')
+            ->setActive(1)
+            ->setCreator($this->getAdmin())
+        ;
+        $urlRepo->create($syntheticRoot);
+
+        $childUrl = (new AccessUrl())
+            ->setUrl('https://sesc-child-'.$suffix.'.example.org/')
+            ->setActive(1)
+            ->setCreator($this->getAdmin())
+            ->setSuperior($syntheticRoot)
+        ;
+        $urlRepo->create($childUrl);
+
+        $scopedAdmin = $this->createUserOnUrl($childUrl, 'sesc_scoped_admin_'.$suffix, 'ROLE_ADMIN');
+        $ownCourse = (new Course())
+            ->setTitle('Subtree course '.$suffix)
+            ->addAccessUrl($childUrl)
+            ->setCreator($this->getAdmin())
+            ->setVisibility(Course::OPEN_PLATFORM)
+        ;
+        self::getContainer()->get(CourseRepository::class)->create($ownCourse);
+        $ownStudent = $this->createUserOnUrl($childUrl, 'sesc_scoped_stu_'.$suffix);
+
+        $foreignUrl = (new AccessUrl())
+            ->setUrl('https://sesc-foreign-'.$suffix.'.example.org/')
+            ->setActive(1)
+            ->setCreator($this->getAdmin())
+        ;
+        $urlRepo->create($foreignUrl);
+
+        $foreignCourse = (new Course())
+            ->setTitle('Foreign admin-scope course '.$suffix)
+            ->addAccessUrl($foreignUrl)
+            ->setCreator($this->getAdmin())
+            ->setVisibility(Course::OPEN_PLATFORM)
+        ;
+        self::getContainer()->get(CourseRepository::class)->create($foreignCourse);
+        $foreignUser = $this->createUserOnUrl($foreignUrl, 'sesc_scoped_fu_'.$suffix);
+
+        // The real HTTP path (CheckPassportEvent's UserAuthSourceListener/UserAccessUrlListener)
+        // authenticates against whichever access URL the request's Host header resolves to, which
+        // the test client cannot point at this throwaway childUrl domain. AccessUrlScopeHelper's
+        // scoping itself does not depend on the current request's URL at all (only on which
+        // access URLs the actor is registered in), so invoke the already-authorized action
+        // directly, with the actor's token set the same way a real authenticated request would
+        // have it, instead of going through the HTTP/JWT layer.
+        self::getContainer()->get(TokenStorageInterface::class)->setToken(
+            new UsernamePasswordToken($scopedAdmin, 'main', $scopedAdmin->getRoles())
+        );
+
+        // SessionListener::prePersist() reads the access URL to attach to the new session from
+        // the current request's PHP session ('access_url_id'), not from the actor: push one.
+        $httpSession = new HttpSession(new MockArraySessionStorage());
+        $httpSession->set('access_url_id', $childUrl->getId());
+        $request = Request::create('/');
+        $request->setSession($httpSession);
+        self::getContainer()->get('request_stack')->push($request);
+
+        $input = new CreateSessionWithUsersAndCoursesInput();
+        $input->setTitle('Admin-scoped session '.$suffix);
+        $input->setCourseIds([(int) $ownCourse->getId(), (int) $foreignCourse->getId()]);
+        $input->setStudentIds([(int) $ownStudent->getId(), (int) $foreignUser->getId()]);
+        $input->setTutorIds([]);
+
+        /** @var CreateSessionWithUsersAndCoursesAction $action */
+        $action = self::getContainer()->get(CreateSessionWithUsersAndCoursesAction::class);
+        $session = $action($input);
+        $sessionId = $session->getId();
+
+        $em = $this->getEntityManager();
+        $em->clear();
+
+        $courseIds = array_map(
+            static fn (SessionRelCourse $relCourse): int => (int) $relCourse->getCourse()->getId(),
+            $em->getRepository(SessionRelCourse::class)->findBy(['session' => $sessionId])
+        );
+        self::assertContains($ownCourse->getId(), $courseIds);
+        self::assertNotContains($foreignCourse->getId(), $courseIds);
+
+        $studentIds = array_map(
+            static fn (SessionRelUser $relUser): int => (int) $relUser->getUser()->getId(),
+            $em->getRepository(SessionRelUser::class)->findBy(['session' => $sessionId, 'relationType' => Session::STUDENT])
+        );
+        self::assertContains($ownStudent->getId(), $studentIds);
+        self::assertNotContains($foreignUser->getId(), $studentIds);
+    }
+
+    private function createUserOnUrl(AccessUrl $accessUrl, string $username, string $role = ''): User
     {
         /** @var UserRepository $repo */
         $repo = self::getContainer()->get(UserRepository::class);
@@ -138,6 +241,9 @@ final class CreateSessionWithUsersAndCoursesUrlScopingTest extends AbstractApiTe
             ->setCurrentUrl($accessUrl)
             ->addAuthSourceByAuthentication(UserAuthSource::PLATFORM, $accessUrl)
         ;
+        if ('' !== $role) {
+            $user->addRole($role);
+        }
         $repo->updateUser($user);
 
         return $user;

@@ -921,7 +921,7 @@ class StudentPublicationController extends AbstractController
         }
 
         // Only editors should request the prompt (same rule as grading).
-        $this->denyAccessUnlessGranted('EDIT', $submission->getResourceNode());
+        $this->assertCanGradeWithAi($submission);
 
         if (!$aiFeatureAccessHelper->isFeatureEnabledForCourse(
             'task_grader',
@@ -949,7 +949,7 @@ class StudentPublicationController extends AbstractController
             return new JsonResponse(['success' => false, 'message' => 'Submission not found.'], 404);
         }
 
-        $this->denyAccessUnlessGranted('EDIT', $submission->getResourceNode());
+        $this->assertCanGradeWithAi($submission);
 
         if (!$aiFeatureAccessHelper->isFeatureEnabledForCourse(
             'task_grader',
@@ -1043,7 +1043,7 @@ class StudentPublicationController extends AbstractController
             return new JsonResponse(['success' => false, 'message' => 'Submission not found.'], 404);
         }
 
-        $this->denyAccessUnlessGranted('EDIT', $submission->getResourceNode());
+        $this->assertCanGradeWithAi($submission);
 
         if (!$aiFeatureAccessHelper->isFeatureEnabledForCourse(
             'task_grader',
@@ -1107,6 +1107,19 @@ class StudentPublicationController extends AbstractController
     /**
      * Sanitize filenames.
      */
+    /**
+     * The AI task grader is a teacher-only tool: ResourceNodeVoter also grants EDIT on a submission
+     * to the learner who created it, so grading requires EDIT on the parent assignment instead.
+     */
+    private function assertCanGradeWithAi(CStudentPublication $submission): void
+    {
+        $parent = $submission->getPublicationParent();
+        if (!$parent instanceof CStudentPublication) {
+            throw $this->createNotFoundException('Assignment submission not found.');
+        }
+        $this->denyAccessUnlessGranted('EDIT', $parent->getResourceNode());
+    }
+
     private function cleanFilename(string $name): string
     {
         $name = str_replace([':', '\\', '/', '*', '?', '"', '<', '>', '|'], '_', $name);

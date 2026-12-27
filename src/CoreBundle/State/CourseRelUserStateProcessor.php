@@ -21,8 +21,10 @@ use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
  * - Forces a safe status — only admins and teachers of the target course may assign a status other
  *   than STUDENT (e.g., enrol someone as a teacher); any other user, typically self-enrolling from
  *   the course catalogue, is always persisted as a student regardless of the status in the body;
- * - Forces a safe relation type for the same non-privileged callers, so self-enrolling cannot claim
- *   an HR-manager (or other non-default) relation to the course;
+ * - Forces a safe relation type for every caller who is not a platform admin, so neither a
+ *   self-enrolling user nor a teacher subscribing someone else can claim an HR-manager (or other
+ *   non-default) relation type — which would otherwise also dodge the user-limit check below, since
+ *   HR-manager relations do not count towards it;
  * - Enforces the course's user-limit setting for every caller who is not a platform admin
  *   (including a teacher subscribing someone else), matching CourseSubscriptionWriter::subscribe().
  *
@@ -53,9 +55,12 @@ final class CourseRelUserStateProcessor implements ProcessorInterface
 
             if (!$isPrivileged) {
                 $data->setStatus(CourseRelUser::STUDENT);
-                $data->setRelationType(0);
             } elseif (!\in_array($data->getStatus(), [CourseRelUser::STUDENT, CourseRelUser::TEACHER], true)) {
                 $data->setStatus(CourseRelUser::STUDENT);
+            }
+
+            if (!$isAdmin) {
+                $data->setRelationType(0);
             }
 
             // Only a platform admin may push a course over its configured user limit — a teacher

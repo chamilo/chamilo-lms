@@ -40,9 +40,7 @@
 #   "extra-duration" (a hyphen, not the underscore the original scenario's
 #   "extra_duration" assumed) — AdvancedCourseFilters.vue's default TEXT/
 #   DURATION branch is `:id="`extra-${f.variable}`"`, confirmed live.
-# - "Manage extra fields for courses", the "i.mdi-plus-box" add icon, every
-#   course_field_* form field id, and "course_field_submit" are all
-#   unchanged from the original (extra_fields.php is still legacy PHP).
+# - Course extra fields are managed on the Vue page /admin/course-extra-fields.
 # - Real CI failure investigated and reproduced live: the 3 search-by-filter
 #   scenarios below each navigate to "/catalogue/courses" and then almost
 #   immediately press "Advanced search"/fill/apply. A plain "wait for the
@@ -164,33 +162,21 @@ Feature: Course catalogue and extra fields
     And I should not see "grammartest"
 
   Scenario: Add an extra field "Duration" for courses
-    Given I am on "/admin"
-    And I wait for the page to be loaded
-    And I follow "Manage extra fields for courses"
-    And I wait for the page to be loaded
-    Then I click the "i.mdi-plus-box" element
-    And I wait for the page to be loaded
-    When I fill in "course_field_display_text" with "Duration"
-    And I fill in "course_field_variable" with "duration"
-    And I click the "input#visible_to_self_yes" element
-    And I click the "input#visible_to_others_yes" element
-    And I click the "input#changeable_no" element
-    And I click the "input#filter_yes" element
-    And I press "course_field_submit"
-    And I wait for the page to be loaded
-    Then I should see "duration"
+    When I configure the following course extra fields:
+      | action | variable | name     | type | visibleToSelf | visibleToOthers | changeable | filter |
+      | add    | duration | Duration | Text | yes           | yes             | no         | yes    |
 
   Scenario: Update course extra field value
     Given I am on "/admin/course-list?keyword=grammartest"
     And I wait for the page to be loaded
     Then I click the "[title='Edit']" icon in the row for "grammartest"
-    And I wait for the page to be loaded
+    And I wait for the element "#extra_duration" to appear
     And I save current URL with name "grammartest_edit"
     When I fill in "extra_duration" with "22:22:22"
-    And I press "update_course_submit"
-    And I wait for the page to be loaded
+    And I press "Save"
+    And I wait for the page content to settle
     Then I visit URL saved with name "grammartest_edit"
-    And I wait for the page to be loaded
+    And I wait for the element "#extra_duration" to appear
     Then the field "extra_duration" should have value "22:22:22"
 
   Scenario: Update catalogue settings to include extra field in search form
@@ -255,8 +241,4 @@ Feature: Course catalogue and extra fields
     And I wait for the page to be loaded
     Then I should not see "grammartest"
 
-    Given I am on "/main/admin/extra_fields.php?type=course"
-    And I wait for the page to be loaded
-    Then I click the "a[href*='action=delete']" icon in the row for "Duration"
-    And I wait for the page to be loaded
-    Then I should not see "duration"
+    When I delete the course extra field "duration"

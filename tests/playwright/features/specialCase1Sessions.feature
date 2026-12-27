@@ -651,28 +651,24 @@ Feature: Special case 1 — course/session creation
     And I wait for the page to be loaded
     Then I should not see an error
 
-    And I click the "i.mdi-pencil" element
+    And I click the ":is(a[href*='session_edit.php?page=resume_session.php'], a[href*='/admin/session-edit?id_session='])" element
     And I wait for the page to be loaded
-    And I click the "button.select2-selection__choice__remove" element
-    And I select "teacher1" from the ajax select "coach_username"
-    And I press "Edit this session"
-    And I wait for the page to be loaded
+    And I replace the session tutors with "teacher1"
+    And I save the session
     Then I should not see an error
 
-    And I click the "i.mdi-pencil" element
+    And I click the ":is(a[href*='session_edit.php?page=resume_session.php'], a[href*='/admin/session-edit?id_session='])" element
     And I wait for the page to be loaded
-    And I press "Advanced settings"
-    And I select "In progress" from "status"
-    And I select "vie-quotidienne" from "extra_domaine"
-    And I select "theme1" from the ajax select "extra_theme_fr"
-    And I select "theme1" from the ajax select "extra_theme_de"
-    And I select the first option from "extra_ecouter"
-    And I select the first option from "extra_lire"
-    And I select the first option from "extra_participer_a_une_conversation"
-    And I select the first option from "extra_s_exprimer_oralement_en_continu"
-    And I select the first option from "extra_ecrire"
-    And I press "Edit this session"
-    And I wait for the page to be loaded
+    And I select the dropdown option containing "In progress" in "status"
+    And I press the multiselect option "vie-quotidienne" in "extra_domaine"
+    And I add the tag "theme1" in "extra_theme_fr"
+    And I add the tag "theme1" in "extra_theme_de"
+    And I select the first multiselect option in "extra_ecouter"
+    And I select the first multiselect option in "extra_lire"
+    And I select the first multiselect option in "extra_participer_a_une_conversation"
+    And I select the first multiselect option in "extra_s_exprimer_oralement_en_continu"
+    And I select the first multiselect option in "extra_ecrire"
+    And I save the session
     Then I should not see an error
 
   Scenario: Create future session "Session in the future" and include course
@@ -699,28 +695,24 @@ Feature: Special case 1 — course/session creation
     And I wait for the page to be loaded
     Then I should not see an error
 
-    And I click the "i.mdi-pencil" element
+    And I click the ":is(a[href*='session_edit.php?page=resume_session.php'], a[href*='/admin/session-edit?id_session='])" element
     And I wait for the page to be loaded
-    And I click the "button.select2-selection__choice__remove" element
-    And I select "teacher1" from the ajax select "coach_username"
-    And I press "Edit this session"
-    And I wait for the page to be loaded
+    And I replace the session tutors with "teacher1"
+    And I save the session
     Then I should not see an error
 
-    And I click the "i.mdi-pencil" element
+    And I click the ":is(a[href*='session_edit.php?page=resume_session.php'], a[href*='/admin/session-edit?id_session='])" element
     And I wait for the page to be loaded
-    And I press "Advanced settings"
-    And I select "Planned" from "status"
-    And I select "vie-quotidienne" from "extra_domaine"
-    And I select "theme1" from the ajax select "extra_theme_fr"
-    And I select "theme1" from the ajax select "extra_theme_de"
-    And I select the first option from "extra_ecouter"
-    And I select the first option from "extra_lire"
-    And I select the first option from "extra_participer_a_une_conversation"
-    And I select the first option from "extra_s_exprimer_oralement_en_continu"
-    And I select the first option from "extra_ecrire"
-    And I press "Edit this session"
-    And I wait for the page to be loaded
+    And I select the dropdown option containing "Planned" in "status"
+    And I press the multiselect option "vie-quotidienne" in "extra_domaine"
+    And I add the tag "theme1" in "extra_theme_fr"
+    And I add the tag "theme1" in "extra_theme_de"
+    And I select the first multiselect option in "extra_ecouter"
+    And I select the first multiselect option in "extra_lire"
+    And I select the first multiselect option in "extra_participer_a_une_conversation"
+    And I select the first multiselect option in "extra_s_exprimer_oralement_en_continu"
+    And I select the first multiselect option in "extra_ecrire"
+    And I save the session
     Then I should not see an error
 
   Scenario: Create past session "Past session" and include course
@@ -747,28 +739,24 @@ Feature: Special case 1 — course/session creation
     And I wait for the page to be loaded
     Then I should not see an error
 
-    And I click the "i.mdi-pencil" element
+    And I click the ":is(a[href*='session_edit.php?page=resume_session.php'], a[href*='/admin/session-edit?id_session='])" element
     And I wait for the page to be loaded
-    And I click the "button.select2-selection__choice__remove" element
-    And I select "teacher1" from the ajax select "coach_username"
-    And I press "Edit this session"
-    And I wait for the page to be loaded
+    And I replace the session tutors with "teacher1"
+    And I save the session
     Then I should not see an error
 
-    And I click the "i.mdi-pencil" element
+    And I click the ":is(a[href*='session_edit.php?page=resume_session.php'], a[href*='/admin/session-edit?id_session='])" element
     And I wait for the page to be loaded
-    And I press "Advanced settings"
-    And I select "Finished" from "status"
-    And I select "vie-quotidienne" from "extra_domaine"
-    And I select "theme2" from the ajax select "extra_theme_fr"
-    And I select "theme2" from the ajax select "extra_theme_de"
-    And I select the first option from "extra_ecouter"
-    And I select the first option from "extra_lire"
-    And I select the first option from "extra_participer_a_une_conversation"
-    And I select the first option from "extra_s_exprimer_oralement_en_continu"
-    And I select the first option from "extra_ecrire"
-    And I press "Edit this session"
-    And I wait for the page to be loaded
+    And I select the dropdown option containing "Finished" in "status"
+    And I press the multiselect option "vie-quotidienne" in "extra_domaine"
+    And I add the tag "theme2" in "extra_theme_fr"
+    And I add the tag "theme2" in "extra_theme_de"
+    And I select the first multiselect option in "extra_ecouter"
+    And I select the first multiselect option in "extra_lire"
+    And I select the first multiselect option in "extra_participer_a_une_conversation"
+    And I select the first multiselect option in "extra_s_exprimer_oralement_en_continu"
+    And I select the first multiselect option in "extra_ecrire"
+    And I save the session
     Then I should not see an error
 
   Scenario: Create future English session "Session in the future en" and include course
@@ -795,28 +783,24 @@ Feature: Special case 1 — course/session creation
     And I wait for the page to be loaded
     Then I should not see an error
 
-    And I click the "i.mdi-pencil" element
+    And I click the ":is(a[href*='session_edit.php?page=resume_session.php'], a[href*='/admin/session-edit?id_session='])" element
     And I wait for the page to be loaded
-    And I click the "button.select2-selection__choice__remove" element
-    And I select "teacher1" from the ajax select "coach_username"
-    And I press "Edit this session"
-    And I wait for the page to be loaded
+    And I replace the session tutors with "teacher1"
+    And I save the session
     Then I should not see an error
 
-    And I click the "i.mdi-pencil" element
+    And I click the ":is(a[href*='session_edit.php?page=resume_session.php'], a[href*='/admin/session-edit?id_session='])" element
     And I wait for the page to be loaded
-    And I press "Advanced settings"
-    And I select "Planned" from "status"
-    And I select "vie-quotidienne" from "extra_domaine"
-    And I select "theme1" from the ajax select "extra_theme_fr"
-    And I select "theme1" from the ajax select "extra_theme_de"
-    And I select the first option from "extra_ecouter"
-    And I select the first option from "extra_lire"
-    And I select the first option from "extra_participer_a_une_conversation"
-    And I select the first option from "extra_s_exprimer_oralement_en_continu"
-    And I select the first option from "extra_ecrire"
-    And I press "Edit this session"
-    And I wait for the page to be loaded
+    And I select the dropdown option containing "Planned" in "status"
+    And I press the multiselect option "vie-quotidienne" in "extra_domaine"
+    And I add the tag "theme1" in "extra_theme_fr"
+    And I add the tag "theme1" in "extra_theme_de"
+    And I select the first multiselect option in "extra_ecouter"
+    And I select the first multiselect option in "extra_lire"
+    And I select the first multiselect option in "extra_participer_a_une_conversation"
+    And I select the first multiselect option in "extra_s_exprimer_oralement_en_continu"
+    And I select the first multiselect option in "extra_ecrire"
+    And I save the session
     Then I should not see an error
 
   # Full cleanup — see header comment's SELF-CONTAINMENT note. Sessions

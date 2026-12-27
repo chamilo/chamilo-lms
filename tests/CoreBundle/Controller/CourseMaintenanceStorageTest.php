@@ -250,7 +250,7 @@ final class CourseMaintenanceStorageTest extends WebTestCase
         $contents = [];
         $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($target, FilesystemIterator::SKIP_DOTS));
         foreach ($files as $file) {
-            $contents[] = file_get_contents($file->getPathname());
+            $contents[] = (string) file_get_contents($file->getPathname());
         }
 
         return $contents;

@@ -1434,6 +1434,13 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
             ->leftJoin(Tag::class, 'ut', Join::ON, 'uv.tag = ut')
         ;
 
+        // With several access URLs, a social search must never disclose the users of another one.
+        if ($this->accessUrlHelper->isMultiple()) {
+            $qb->andWhere('urlRelUser.url = :currentUrl')
+                ->setParameter('currentUrl', $this->accessUrlHelper->getCurrentId(), Types::INTEGER)
+            ;
+        }
+
         if (0 !== $fieldId) {
             $qb->andWhere('ut.field = :fieldId')
                 ->setParameter('fieldId', $fieldId)

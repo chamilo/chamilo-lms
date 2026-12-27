@@ -15,6 +15,7 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\Usergroup;
 use Chamilo\CoreBundle\Entity\UserRelUser;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
 use Chamilo\CoreBundle\Helpers\DateTimeHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\ExtraFieldOptionsRepository;
@@ -109,14 +110,19 @@ class SocialController extends AbstractController
         User $currentUser,
         SettingsManager $settingsManager,
         UserToJsonNormalizer $userToJsonNormalizer,
-        UserRepository $userRepo
+        UserRepository $userRepo,
+        AccessUrlScopeHelper $accessUrlScope
     ): JsonResponse {
         if ($userId !== $currentUser->getId()) {
-            // A plain ROLE_ADMIN is not enough: this must be scoped exactly like the other GDPR
-            // actions in this controller (handlePrivacyRequest), which never let an admin of one
-            // access URL dump the personal data of a user of another, or of another admin.
+            // A plain ROLE_ADMIN is not enough: an admin of one access URL must not dump the
+            // personal data of a user of another one. Same access-URL scope as UserVoter::EDIT
+            // (AccessUrlScopeHelper::canEditUser()), which this endpoint otherwise mirrors.
+            if (!$this->isGranted('ROLE_ADMIN')) {
+                throw $this->createAccessDeniedException();
+            }
+
             $targetUser = $userRepo->find($userId);
-            if (!$targetUser || !$this->isGranted(GdprAdministrationVoter::MANAGE_USER, $targetUser)) {
+            if (!$targetUser || !$accessUrlScope->canEditUser($currentUser, $targetUser)) {
                 throw $this->createAccessDeniedException();
             }
         }

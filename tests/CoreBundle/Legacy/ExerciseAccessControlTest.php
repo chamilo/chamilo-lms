@@ -10,6 +10,7 @@ use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\Tests\ChamiloTestTrait;
 use Database;
 use Doctrine\DBAL\Connection;
+use Event;
 use ExerciseLib;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
@@ -387,29 +388,74 @@ final class ExerciseAccessControlTest extends KernelTestCase
      */
     public function testAttemptCanBeSavedRequiresIncompleteStatus(): void
     {
-        $finished = ['status' => '', 'exe_exo_id' => 10, 'c_id' => 1, 'session_id' => 0, 'data_tracking' => '5,6'];
-        $inProgress = ['status' => 'incomplete', 'exe_exo_id' => 10, 'c_id' => 1, 'session_id' => 0, 'data_tracking' => '5,6'];
+        $finished = ['status' => '', 'exe_exo_id' => 10, 'c_id' => 1, 'session_id' => 0, 'exe_user_id' => 7, 'data_tracking' => '5,6'];
+        $inProgress = ['status' => 'incomplete', 'exe_exo_id' => 10, 'c_id' => 1, 'session_id' => 0, 'exe_user_id' => 7, 'data_tracking' => '5,6'];
 
-        $this->assertFalse(ExerciseLib::attemptCanBeSaved($finished, 10, 1, 0), 'an already-submitted attempt must never be rewritten');
-        $this->assertTrue(ExerciseLib::attemptCanBeSaved($inProgress, 10, 1, 0));
-        $this->assertFalse(ExerciseLib::attemptCanBeSaved([], 10, 1, 0), 'an unknown attempt is rejected');
+        $this->assertFalse(ExerciseLib::attemptCanBeSaved($finished, 10, 1, 0, 7), 'an already-submitted attempt must never be rewritten');
+        $this->assertTrue(ExerciseLib::attemptCanBeSaved($inProgress, 10, 1, 0, 7));
+        $this->assertFalse(ExerciseLib::attemptCanBeSaved([], 10, 1, 0, 7), 'an unknown attempt is rejected');
+    }
+
+    /**
+     * legacy-tools-01 follow-up: the owner check must live inside attemptCanBeSaved() itself (not left to each
+     * caller to remember), since exercise_result.php is also reached by a teacher legitimately viewing a
+     * student's attempt -- that view must never be able to re-save/rescore someone else's attempt.
+     */
+    public function testAttemptCanBeSavedRequiresMatchingUser(): void
+    {
+        $attempt = ['status' => 'incomplete', 'exe_exo_id' => 10, 'c_id' => 1, 'session_id' => 0, 'exe_user_id' => 7, 'data_tracking' => '5,6'];
+
+        $this->assertTrue(ExerciseLib::attemptCanBeSaved($attempt, 10, 1, 0, 7));
+        $this->assertFalse(ExerciseLib::attemptCanBeSaved($attempt, 10, 1, 0, 8), 'a teacher viewing another user\'s attempt must not be able to resave it');
     }
 
     public function testAttemptCanBeSavedRequiresMatchingExerciseCourseAndSession(): void
     {
-        $attempt = ['status' => 'incomplete', 'exe_exo_id' => 10, 'c_id' => 1, 'session_id' => 2, 'data_tracking' => '5,6'];
+        $attempt = ['status' => 'incomplete', 'exe_exo_id' => 10, 'c_id' => 1, 'session_id' => 2, 'exe_user_id' => 7, 'data_tracking' => '5,6'];
 
-        $this->assertTrue(ExerciseLib::attemptCanBeSaved($attempt, 10, 1, 2));
-        $this->assertFalse(ExerciseLib::attemptCanBeSaved($attempt, 99, 1, 2), 'a different exercise held in session must not reach it');
-        $this->assertFalse(ExerciseLib::attemptCanBeSaved($attempt, 10, 2, 2), 'a different course must not reach it');
-        $this->assertFalse(ExerciseLib::attemptCanBeSaved($attempt, 10, 1, 3), 'a different session must not reach it');
+        $this->assertTrue(ExerciseLib::attemptCanBeSaved($attempt, 10, 1, 2, 7));
+        $this->assertFalse(ExerciseLib::attemptCanBeSaved($attempt, 99, 1, 2, 7), 'a different exercise held in session must not reach it');
+        $this->assertFalse(ExerciseLib::attemptCanBeSaved($attempt, 10, 2, 2, 7), 'a different course must not reach it');
+        $this->assertFalse(ExerciseLib::attemptCanBeSaved($attempt, 10, 1, 3, 7), 'a different session must not reach it');
     }
 
     public function testAttemptCanBeSavedRequiresQuestionsWithinDataTracking(): void
     {
-        $attempt = ['status' => 'incomplete', 'exe_exo_id' => 10, 'c_id' => 1, 'session_id' => 0, 'data_tracking' => '5,6'];
+        $attempt = ['status' => 'incomplete', 'exe_exo_id' => 10, 'c_id' => 1, 'session_id' => 0, 'exe_user_id' => 7, 'data_tracking' => '5,6'];
 
-        $this->assertTrue(ExerciseLib::attemptCanBeSaved($attempt, 10, 1, 0, [5, 6]));
-        $this->assertFalse(ExerciseLib::attemptCanBeSaved($attempt, 10, 1, 0, [5, 999]), 'a question id foreign to the attempt must be rejected');
+        $this->assertTrue(ExerciseLib::attemptCanBeSaved($attempt, 10, 1, 0, 7, [5, 6]));
+        $this->assertFalse(ExerciseLib::attemptCanBeSaved($attempt, 10, 1, 0, 7, [5, 999]), 'a question id foreign to the attempt must be rejected');
+    }
+
+    /**
+     * legacy-tools-01 follow-up: Event::updateEventExercise() must only write while the row is still
+     * 'incomplete' AT THE MOMENT OF THE UPDATE, not merely when the caller last read it -- this is what
+     * stops a concurrent request from re-opening/rescoring an attempt that another request just finalized.
+     */
+    public function testUpdateEventExerciseRefusesToReopenAFinishedAttempt(): void
+    {
+        $exe = $this->attempt(1);
+        $this->conn->update('track_e_exercises', ['status' => ''], ['exe_id' => $exe]);
+
+        $this->assertFalse(
+            Event::updateEventExercise($exe, 10, 9.0, 10, 0, 0, 0, 0, 0, [], 'incomplete'),
+            'a finished attempt must not be silently reopened by a late concurrent save'
+        );
+
+        $row = $this->conn->fetchAssociative('SELECT status, score FROM track_e_exercises WHERE exe_id = ?', [$exe]);
+        $this->assertSame('', (string) $row['status'], 'status must stay finished');
+        $this->assertEquals(0, $row['score'], 'score must not be overwritten');
+    }
+
+    public function testUpdateEventExerciseWritesWhileStillIncomplete(): void
+    {
+        $exe = $this->attempt(1);
+        $this->conn->update('track_e_exercises', ['status' => 'incomplete'], ['exe_id' => $exe]);
+
+        $this->assertTrue(Event::updateEventExercise($exe, 10, 9.0, 10, 0, 0, 0, 0, 0, [], 'incomplete'));
+
+        $row = $this->conn->fetchAssociative('SELECT status, score FROM track_e_exercises WHERE exe_id = ?', [$exe]);
+        $this->assertSame('incomplete', $row['status']);
+        $this->assertEquals(9.0, $row['score']);
     }
 }

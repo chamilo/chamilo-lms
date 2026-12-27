@@ -428,15 +428,14 @@ if (chExerciseHasAnswer($choiceValue) || chExerciseHasAnswer($hotSpot)) {
 // an already-finished attempt must never be rescored through this flow.
 if (EXERCISE_FEEDBACK_TYPE_POPUP === $feedbackType) {
     $exerciseStatInfo = $objExercise->get_stat_track_exercise_info_by_exe_id($exeId);
-    $attemptIsSavable = !empty($exerciseStatInfo)
-        && (int) ($exerciseStatInfo['exe_user_id'] ?? 0) === api_get_user_id()
-        && ExerciseLib::attemptCanBeSaved(
-            $exerciseStatInfo,
-            (int) $objExercise->getId(),
-            (int) api_get_course_int_id(),
-            (int) api_get_session_id(),
-            [$questionId]
-        );
+    $attemptIsSavable = ExerciseLib::attemptCanBeSaved(
+        $exerciseStatInfo,
+        (int) $objExercise->getId(),
+        (int) api_get_course_int_id(),
+        (int) api_get_session_id(),
+        api_get_user_id(),
+        [$questionId]
+    );
 
     if (!$attemptIsSavable) {
         exit;

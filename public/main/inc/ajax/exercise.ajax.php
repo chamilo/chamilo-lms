@@ -490,6 +490,7 @@ switch ($action) {
             (int) $objExercise->getId(),
             (int) $course_id,
             (int) api_get_session_id(),
+            (int) $currentUserId,
             $question_list
         )) {
             echo json_encode(['error' => true]);
@@ -801,7 +802,10 @@ switch ($action) {
             }
 
             Session::write('duration_time', [$key => $now]);
-            Event::updateEventExercise(
+            // updateEventExercise() only writes while the row is still 'incomplete' at that exact
+            // moment: false means a concurrent request already finalized it (e.g. the result page),
+            // so this save must stop instead of keeping on scoring a now-closed attempt.
+            if (!Event::updateEventExercise(
                 $exeId,
                 $objExercise->getId(),
                 $total_score,
@@ -814,7 +818,13 @@ switch ($action) {
                 $question_list,
                 'incomplete',
                 $remind_list
-            );
+            )) {
+                echo json_encode(['error' => true]);
+                if ($debug) {
+                    error_log("User $currentUserId cannot save attempt #$exeId: attempt was finalized concurrently");
+                }
+                exit;
+            }
 
             if ('true' === api_get_setting('exercise.allow_time_per_question')) {
                 $questionStart = Session::read('question_start', []);

@@ -294,14 +294,16 @@ if ('embeddable' === $origin && !$isLtiEmbeddable) {
     );
 }
 
-// An attempt can only still be scored while it is the one currently in progress ('incomplete')
-// and matches the exercise/course/session currently held in session: revisiting this page for an
-// attempt that is already finished must replay the stored result, never save/rescore it again.
+// An attempt can only still be scored while it is the one currently in progress ('incomplete'),
+// belongs to the current user, and matches the exercise/course/session currently held in session:
+// revisiting this page for an attempt that is already finished (or that is someone else's, which a
+// teacher may legitimately be viewing) must replay the stored result, never save/rescore it again.
 $saveResults = !empty($exercise_stat_info) && ExerciseLib::attemptCanBeSaved(
     $exercise_stat_info,
     (int) $objExercise->getId(),
     (int) api_get_course_int_id(),
-    (int) api_get_session_id()
+    (int) api_get_session_id(),
+    $currentUserId
 );
 $feedbackType = $objExercise->getFeedbackType();
 
@@ -356,20 +358,25 @@ if (!empty($learnpath_id) && $saveResults) {
     Exercise::saveExerciseInLp($learnpath_item_id, $exeId);
 }
 
-ExerciseLib::sendNotification(
-    api_get_user_id(),
-    $objExercise,
-    $exercise_stat_info,
-    $courseInfo,
-    $attempt_count++,
-    $stats,
-    $statsTeacher
-);
+// These "exam finished" side effects (notification email, event dispatch) must only fire once, on
+// the save that actually finalizes/updates the attempt -- never on a plain revisit of an attempt
+// that is no longer modifiable (already finished, or someone else's being viewed by a teacher).
+if ($saveResults) {
+    ExerciseLib::sendNotification(
+        api_get_user_id(),
+        $objExercise,
+        $exercise_stat_info,
+        $courseInfo,
+        $attempt_count++,
+        $stats,
+        $statsTeacher
+    );
 
-Container::getEventDispatcher()->dispatch(
-    new ExerciseEndedEvent(['exe_id' => $exeId]),
-    Events::EXERCISE_ENDED
-);
+    Container::getEventDispatcher()->dispatch(
+        new ExerciseEndedEvent(['exe_id' => $exeId]),
+        Events::EXERCISE_ENDED
+    );
+}
 
 $courseCodeForLtiScore = $courseInfo['code'] ?? api_get_course_id();
 
@@ -445,8 +452,13 @@ if (!in_array($origin, ['learnpath', 'embeddable', 'mobileapp'])) {
     // Record the results in the learning path, using the SCORM interface (API)
     $pageBottom .= "<script>window.parent.API.void_save_asset('$total_score', '$maxScore', 0, 'completed');</script>";
 
-    $courseId = isset($_REQUEST['cid']) ? (int) $_REQUEST['cid'] : api_get_course_int_id();
-    Exercise::saveExerciseInLp($learnpath_item_id, $exeId, $courseId);
+    if ($saveResults) {
+        // Duplicate of the save above for the learnpath-embedded origin: must obey the same gate,
+        // or an attempt that was just rejected as no longer modifiable would still get its (unchanged)
+        // score re-written into the learning path item view.
+        $courseId = isset($_REQUEST['cid']) ? (int) $_REQUEST['cid'] : api_get_course_int_id();
+        Exercise::saveExerciseInLp($learnpath_item_id, $exeId, $courseId);
+    }
 
     // $pageBottom .= '<script type="text/javascript">'.$href.'</script>';
 

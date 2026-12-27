@@ -6650,8 +6650,10 @@ EOT;
     /**
      * Tells whether a student's own in-progress attempt (track_e_exercises row) may still be written
      * through the student-facing save flow (save_exercise_by_now, exercise_result.php,
-     * exercise_submit_modal.php). Once an attempt is no longer 'incomplete', or does not match the
-     * exercise/course/session currently held in session, it must never be re-scored.
+     * exercise_submit_modal.php). Once an attempt is no longer 'incomplete', does not belong to the
+     * given user, or does not match the exercise/course/session currently held in session, it must
+     * never be re-scored. The owner check lives here (not at each call site) so a future caller
+     * cannot forget it.
      *
      * @param array<string, mixed> $exerciseStatInfo     the row from get_stat_track_exercise_info_by_exe_id()
      * @param int[]                $submittedQuestionIds question ids about to be saved; when given, each one
@@ -6662,9 +6664,14 @@ EOT;
         int $exerciseId,
         int $courseId,
         int $sessionId,
+        int $userId,
         array $submittedQuestionIds = []
     ): bool {
         if (empty($exerciseStatInfo)) {
+            return false;
+        }
+
+        if ((int) ($exerciseStatInfo['exe_user_id'] ?? 0) !== $userId) {
             return false;
         }
 

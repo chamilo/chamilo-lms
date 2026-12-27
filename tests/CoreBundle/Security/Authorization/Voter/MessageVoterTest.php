@@ -6,9 +6,13 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle\Security\Authorization\Voter;
 
+use Chamilo\CoreBundle\Entity\AccessUrl;
 use Chamilo\CoreBundle\Entity\Message;
+use Chamilo\CoreBundle\Entity\MessageRelUser;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Entity\Usergroup;
 use Chamilo\CoreBundle\Repository\MessageRepository;
+use Chamilo\CoreBundle\Repository\Node\UsergroupRepository;
 use Chamilo\CoreBundle\Security\Authorization\Voter\MessageVoter;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\Tests\ChamiloTestTrait;
@@ -143,12 +147,150 @@ final class MessageVoterTest extends WebTestCase
         self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote($token, $message, [MessageVoter::CREATE]));
     }
 
-    private function relate(User $user, User $friend): void
+    /**
+     * A friend request row (relation_type 10) is created by the sender themselves and is not yet
+     * confirmed by its target -- unlike relate()'s FRIEND type (3), used above. Reusing
+     * getRelatedUsersCondition() unchanged for message authorization would let a user grant
+     * themselves messaging rights on the spot by sending a request nobody accepted.
+     */
+    public function testCreateDeniesAnUnconfirmedFriendRequestTheSenderJustSent(): void
+    {
+        $client = self::createClient();
+        self::getContainer()->get(SettingsManager::class)
+            ->updateSetting('message.allow_send_message_to_all_platform_users', 'false')
+        ;
+        $sender = $this->createUser('msgvoter_pending_sender');
+        $target = $this->createUser('msgvoter_pending_target');
+        $this->relate($sender, $target, 10);
+
+        $client->loginUser($sender);
+        $voter = self::getContainer()->get(MessageVoter::class);
+        $token = self::getContainer()->get(TokenStorageInterface::class)->getToken();
+
+        $message = (new Message())->setSender($sender)->setContent('hi')->setTitle('hi')->addReceiverTo($target);
+        self::assertSame(
+            VoterInterface::ACCESS_DENIED,
+            $voter->vote($token, $message, [MessageVoter::CREATE]),
+            'A friend request the sender just created, not yet confirmed by the target, must not unlock messaging.'
+        );
+    }
+
+    /**
+     * Only TO/CC are receiver types a client may legitimately set. A row of any other type must be
+     * rejected outright, not silently skipped -- skipping would make the whole message pass with
+     * zero receivers actually checked. allow_send_message_to_all_platform_users is enabled here
+     * precisely so the only thing standing between PASS and FAIL is the receiverType check itself.
+     */
+    public function testCreateDeniesAReceiverWithAnUnexpectedReceiverType(): void
+    {
+        $client = self::createClient();
+        self::getContainer()->get(SettingsManager::class)
+            ->updateSetting('message.allow_send_message_to_all_platform_users', 'true')
+        ;
+        $sender = $this->createUser('msgvoter_forged_type_sender');
+        $target = $this->createUser('msgvoter_forged_type_target');
+
+        $client->loginUser($sender);
+        $voter = self::getContainer()->get(MessageVoter::class);
+        $token = self::getContainer()->get(TokenStorageInterface::class)->getToken();
+
+        $message = (new Message())->setSender($sender)->setContent('hi')->setTitle('hi');
+        $message->addReceiver((new MessageRelUser())->setReceiver($target)->setReceiverType(MessageRelUser::TYPE_WALL));
+
+        self::assertSame(
+            VoterInterface::ACCESS_DENIED,
+            $voter->vote($token, $message, [MessageVoter::CREATE]),
+            'A receiver row whose type is neither TO nor CC must be rejected, not silently skipped.'
+        );
+    }
+
+    /**
+     * Group membership alone used to be treated as sufficient authorization for the whole
+     * message: a sender could attach a group they belong to and also list an explicit receiver
+     * who is not a member of that group at all, and that receiver was never checked.
+     */
+    public function testCreateDeniesAGroupMessageThatAlsoListsAReceiverOutsideTheGroup(): void
+    {
+        $client = self::createClient();
+        $sender = $this->createUser('msgvoter_group_sender');
+        $groupMember = $this->createUser('msgvoter_group_member');
+        $outsider = $this->createUser('msgvoter_group_outsider');
+
+        $group = $this->createUserGroup('msgvoter group');
+        $usergroupRepository = self::getContainer()->get(UsergroupRepository::class);
+        $usergroupRepository->addUserToGroup((int) $sender->getId(), (int) $group->getId(), Usergroup::GROUP_USER_PERMISSION_READER);
+        $usergroupRepository->addUserToGroup((int) $groupMember->getId(), (int) $group->getId(), Usergroup::GROUP_USER_PERMISSION_READER);
+
+        $client->loginUser($sender);
+        $voter = self::getContainer()->get(MessageVoter::class);
+        $token = self::getContainer()->get(TokenStorageInterface::class)->getToken();
+
+        $onlyMember = (new Message())
+            ->setSender($sender)->setContent('hi')->setTitle('hi')
+            ->setGroup($group)->setMsgType(Message::MESSAGE_TYPE_GROUP)
+            ->addReceiverTo($groupMember)
+        ;
+        self::assertSame(
+            VoterInterface::ACCESS_GRANTED,
+            $voter->vote($token, $onlyMember, [MessageVoter::CREATE]),
+            'A group message to a fellow member of the same group must still be allowed.'
+        );
+
+        $withOutsider = (new Message())
+            ->setSender($sender)->setContent('hi')->setTitle('hi')
+            ->setGroup($group)->setMsgType(Message::MESSAGE_TYPE_GROUP)
+            ->addReceiverTo($groupMember)
+            ->addReceiverTo($outsider)
+        ;
+        self::assertSame(
+            VoterInterface::ACCESS_DENIED,
+            $voter->vote($token, $withOutsider, [MessageVoter::CREATE]),
+            'Attaching a group the sender belongs to must not smuggle in a receiver outside that group.'
+        );
+    }
+
+    /**
+     * The blanket "admins have access to everything" shortcut must not extend to the receivers of
+     * a CREATE: an admin still must not reach a user who only exists on another access URL/portal,
+     * the same tenant-isolation rule canSendMessageTo() already enforces for the legacy AJAX path.
+     */
+    public function testCreateKeepsAnAdminWithinTheCurrentAccessUrlEvenThoughSenderAndGroupChecksAreSkipped(): void
+    {
+        $client = self::createClient();
+        $admin = $this->getAdmin();
+        $client->loginUser($admin);
+
+        $em = $this->getEntityManager();
+        $otherUrl = (new AccessUrl())->setUrl('https://msgvoter-other-portal.example.com/')->setActive(1);
+        $em->persist($otherUrl);
+        $em->flush();
+
+        $userOnOtherUrl = $this->createUser('msgvoter_other_portal_user');
+        self::getContainer()->get(Connection::class)->executeStatement(
+            'UPDATE access_url_rel_user SET access_url_id = ? WHERE user_id = ?',
+            [$otherUrl->getId(), $userOnOtherUrl->getId()]
+        );
+        self::getContainer()->get(SettingsManager::class)
+            ->updateSetting('message.allow_send_message_to_all_platform_users', 'true')
+        ;
+
+        $voter = self::getContainer()->get(MessageVoter::class);
+        $token = self::getContainer()->get(TokenStorageInterface::class)->getToken();
+
+        $message = (new Message())->setSender($admin)->setContent('hi')->setTitle('hi')->addReceiverTo($userOnOtherUrl);
+        self::assertSame(
+            VoterInterface::ACCESS_DENIED,
+            $voter->vote($token, $message, [MessageVoter::CREATE]),
+            'An admin of one portal must not reach a user who only exists on another portal through the API either.'
+        );
+    }
+
+    private function relate(User $user, User $friend, int $relationType = 3): void
     {
         self::getContainer()->get(Connection::class)->executeStatement(
             'INSERT INTO user_rel_user (user_id, friend_user_id, relation_type, created_at, updated_at)
              VALUES (?, ?, ?, ?, ?)',
-            [$user->getId(), $friend->getId(), 3, '2026-01-01 00:00:00', '2026-01-01 00:00:00']
+            [$user->getId(), $friend->getId(), $relationType, '2026-01-01 00:00:00', '2026-01-01 00:00:00']
         );
     }
 }

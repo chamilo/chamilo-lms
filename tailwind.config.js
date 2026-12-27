@@ -57,7 +57,7 @@ module.exports = {
         50: "#a2a6b0",
         90: "#333333",
       },
-      // Variants of primary (1 to 4) and secondary (5 and 6). The fallback serves the themes whose
+      // Variants of primary (1 to 4) and secondary (5 to 8). The fallback serves the themes whose
       // colors.css does not declare them: saving a theme in the administration rewrites that file.
       support: {
         1: "var(--color-support-1, rgb(var(--color-primary-base) / 0.08))",
@@ -66,6 +66,8 @@ module.exports = {
         4: "var(--color-support-4, color-mix(in srgb, rgb(var(--color-primary-base)) 70%, black))",
         5: "var(--color-support-5, color-mix(in srgb, rgb(var(--color-secondary-base)) 88%, black))",
         6: "var(--color-support-6, color-mix(in srgb, rgb(var(--color-secondary-base)) 3%, white))",
+        7: "var(--color-support-7, rgb(var(--color-secondary-base) / 0.5))",
+        8: "var(--color-support-8, rgb(var(--color-secondary-base) / 0.08))",
       },
       success: {
         DEFAULT: colorWithOpacity("--color-success-base"),

@@ -29,4 +29,6 @@
   --color-support-4: color-mix(in srgb, rgb(var(--color-primary-base)) 70%, black);
   --color-support-5: color-mix(in srgb, rgb(var(--color-secondary-base)) 88%, black);
   --color-support-6: color-mix(in srgb, rgb(var(--color-secondary-base)) 3%, white);
+  --color-support-7: rgb(var(--color-secondary-base) / 0.5);
+  --color-support-8: rgb(var(--color-secondary-base) / 0.08);
 }

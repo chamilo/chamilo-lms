@@ -9,6 +9,7 @@ namespace Chamilo\CoreBundle\Security\Authorization;
 use Chamilo\CoreBundle\Entity\AccessUrlRelUser;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Symfony\Component\Security\Core\Role\RoleHierarchyInterface;
@@ -24,8 +25,10 @@ use const STUDENT;
  *
  * Policy mirrors the historical Chamilo rules:
  *  1. Self-impersonation is forbidden.
- *  2. Target is a platform admin -> only a global platform admin may impersonate.
- *  3. Impersonator is a platform admin (non-global) -> may impersonate any non-admin.
+ *  2. Target is a platform admin -> only a platform admin may impersonate, and only a global
+ *     one when the target is a global platform admin.
+ *  3. Impersonator is a platform admin -> may impersonate any other user. With several access
+ *     URLs, only the users they may edit, see AccessUrlScopeHelper::canEditUser().
  *  4. Impersonator is a session administrator (ROLE_SESSION_MANAGER) -> may impersonate
  *     only users with status STUDENT, plus COURSEMANAGER when the setting
  *     session.allow_session_admin_login_as_teacher is enabled, and only when the target is
@@ -44,6 +47,7 @@ final class LoginAsAuthorizationChecker
         private readonly UserRepository $userRepository,
         private readonly RoleHierarchyInterface $roleHierarchy,
         private readonly AccessUrlHelper $accessUrlHelper,
+        private readonly AccessUrlScopeHelper $accessUrlScope,
     ) {}
 
     /**
@@ -56,14 +60,14 @@ final class LoginAsAuthorizationChecker
             return false;
         }
 
-        // Rule 2: target is a platform admin -> require global-admin-edits-admin policy.
-        if ($this->isPlatformAdmin($target)) {
-            return $this->globalAdminCanEditAdmin($impersonator, $target);
+        // Rules 2 and 3: the impersonator is a platform admin.
+        if ($this->isPlatformAdmin($impersonator)) {
+            return $this->canAdminLoginAs($impersonator, $target);
         }
 
-        // Rule 3: impersonator is a platform admin -> may impersonate any non-admin target.
-        if ($this->isPlatformAdmin($impersonator)) {
-            return true;
+        // Rule 2: nobody else may impersonate a platform admin.
+        if ($this->isPlatformAdmin($target)) {
+            return false;
         }
 
         // Rule 4: session administrator path.
@@ -89,40 +93,18 @@ final class LoginAsAuthorizationChecker
     }
 
     /**
-     * Replicates api_is_global_platform_admin(): a platform admin who is also a global
-     * (super) admin. Resolved directly from the already-loaded User entity instead of the
-     * legacy api_is_global_platform_admin() helper, which reloads the user through the
-     * legacy Container. That Container is only wired by LegacyListener (kernel.request,
-     * priority 7), but the Symfony firewall fires switch_user earlier (priority 8) — so
-     * during a "login as" attempt the legacy Container is still null and the legacy helper
-     * would fatal with "Call to a member function get() on null".
+     * To log in as a user gives everything that the account can do, so an admin may only do it with the accounts
+     * they may edit. In particular, a global admin of a child access URL must not become a global admin of the
+     * main one. With a single access URL there is no scope, and an admin may not even be registered on it.
      */
-    private function isGlobalPlatformAdmin(User $user): bool
+    private function canAdminLoginAs(User $impersonator, User $target): bool
     {
-        if (!$this->isPlatformAdmin($user)) {
-            return false;
+        if (!$this->accessUrlHelper->isMultiple()) {
+            return $impersonator->isSuperAdmin() || !$target->isSuperAdmin();
         }
 
-        return $user->isSuperAdmin();
-    }
-
-    /**
-     * Replicates api_global_admin_can_edit_admin():
-     *  - global admins can edit anyone (including other global admins),
-     *  - regular platform admins can edit any admin except global admins,
-     *  - non-admins cannot edit admins.
-     */
-    private function globalAdminCanEditAdmin(User $impersonator, User $target): bool
-    {
-        if ($this->isGlobalPlatformAdmin($impersonator)) {
-            return true;
-        }
-
-        if (!$this->isPlatformAdmin($impersonator)) {
-            return false;
-        }
-
-        return !$this->isGlobalPlatformAdmin($target);
+        return $this->accessUrlScope->canManageAccount($impersonator, $target)
+            && $this->accessUrlScope->canEditUser($impersonator, $target);
     }
 
     /**

@@ -11,6 +11,7 @@ use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Security\Authorization\Voter\CourseVoter;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -29,6 +30,7 @@ final readonly class MobileAssignmentSubmissionAccess
         private SettingsManager $settingsManager,
         private Security $security,
         private UserHelper $userHelper,
+        private IsAllowedToEditHelper $isAllowedToEditHelper,
     ) {}
 
     /**
@@ -185,6 +187,29 @@ final readonly class MobileAssignmentSubmissionAccess
         }
     }
 
+    /**
+     * Applies the rules of assertCanEdit() to the author of the submission. Who may edit the course content is
+     * not concerned: the access to the resource already answered for them.
+     */
+    public function assertLearnerCanEdit(CAssignment $submission, ?Course $course, ?Session $session): void
+    {
+        $user = $this->userHelper->getCurrent();
+        if ($course instanceof Course && $user instanceof User && $this->isOwnWork($submission, $user, $course, $session)) {
+            $this->assertCanEdit($submission, $user, $course, $session);
+        }
+    }
+
+    /**
+     * Same as assertLearnerCanEdit(), with the rules of assertCanDelete().
+     */
+    public function assertLearnerCanDelete(CAssignment $submission, ?Course $course, ?Session $session): void
+    {
+        $user = $this->userHelper->getCurrent();
+        if ($course instanceof Course && $user instanceof User && $this->isOwnWork($submission, $user, $course, $session)) {
+            $this->assertCanDelete($submission, $user, $course, $session);
+        }
+    }
+
     public function hasExactCourseSessionLink(CAssignment $publication, Course $course, ?Session $session): bool
     {
         foreach ($publication->getResourceNode()?->getResourceLinks() ?? [] as $link) {
@@ -197,6 +222,13 @@ final readonly class MobileAssignmentSubmissionAccess
         }
 
         return false;
+    }
+
+    private function isOwnWork(CAssignment $submission, User $user, Course $course, ?Session $session): bool
+    {
+        return 'file' === $submission->getFiletype()
+            && $submission->getUser()->getId() === $user->getId()
+            && !$this->isAllowedToEditHelper->check(coach: true, course: $course, session: $session);
     }
 
     private function findVisibleAssignment(

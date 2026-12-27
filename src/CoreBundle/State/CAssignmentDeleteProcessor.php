@@ -49,6 +49,11 @@ final class CAssignmentDeleteProcessor implements ProcessorInterface
         $node = $data->hasResourceNode() ? $data->getResourceNode() : null;
         $resourceLink = $data->getFirstResourceLink();
         $course = $resourceLink->getCourse();
+        $this->submissionAccess->assertLearnerCanDelete(
+            $data,
+            $contextCourse ?? $course,
+            null !== $contextCourse ? $this->cidReqHelper->getDoctrineSessionEntity() : $resourceLink->getSession(),
+        );
         $publicationId = (int) ($data->getIid() ?? 0);
 
         $this->em->beginTransaction();

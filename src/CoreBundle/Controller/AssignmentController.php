@@ -610,7 +610,8 @@ class AssignmentController extends AbstractController
         int $id,
         EntityManagerInterface $em,
         CAssignmentRepository $repo,
-        ResourceHelper $trackHelper
+        ResourceHelper $trackHelper,
+        MobileAssignmentSubmissionAccess $submissionAccess,
     ): JsonResponse {
         $submission = $repo->find($id);
 
@@ -620,7 +621,11 @@ class AssignmentController extends AbstractController
 
         $this->assertSubmissionContext($submission);
         $this->denyAccessUnlessGranted('DELETE', $submission->getResourceNode());
-        $this->assertLearnerCanChangeSubmission($submission, true);
+        $submissionAccess->assertLearnerCanDelete(
+            $submission,
+            $this->cidReqHelper->getDoctrineCourseEntity(),
+            $this->cidReqHelper->getDoctrineSessionEntity(),
+        );
 
         $resourceNode = $submission->getResourceNode();
         if ($resourceNode) {
@@ -639,7 +644,8 @@ class AssignmentController extends AbstractController
         Request $request,
         EntityManagerInterface $em,
         CAssignmentRepository $repo,
-        MessageHelper $messageHelper
+        MessageHelper $messageHelper,
+        MobileAssignmentSubmissionAccess $submissionAccess,
     ): JsonResponse {
         $submission = $repo->find($id);
 
@@ -649,7 +655,11 @@ class AssignmentController extends AbstractController
 
         $this->assertSubmissionContext($submission);
         $this->denyAccessUnlessGranted('EDIT', $submission->getResourceNode());
-        $this->assertLearnerCanChangeSubmission($submission, false);
+        $submissionAccess->assertLearnerCanEdit(
+            $submission,
+            $this->cidReqHelper->getDoctrineCourseEntity(),
+            $this->cidReqHelper->getDoctrineSessionEntity(),
+        );
 
         $data = json_decode($request->getContent(), true);
         $title = $data['title'] ?? null;
@@ -684,33 +694,6 @@ class AssignmentController extends AbstractController
         }
 
         return new JsonResponse(['success' => true]);
-    }
-
-    /**
-     * Learners may only change their own submission while the course allows it and it was not reviewed.
-     */
-    private function assertLearnerCanChangeSubmission(CStudentPublication $submission, bool $delete): void
-    {
-        $user = $this->getUser();
-        if (api_is_allowed_to_edit(false, true)
-            || !$user instanceof User
-            || $submission->getUser()->getId() !== $user->getId()
-        ) {
-            return;
-        }
-
-        $blocked = 1 !== (int) api_get_course_setting('student_delete_own_publication')
-            || $submission->getQualificatorId() > 0;
-
-        if (!$delete) {
-            $blocked = $blocked
-                || 'true' === api_get_setting('work.block_student_publication_edition')
-                || !api_is_allowed_to_session_edit(false, true);
-        }
-
-        if ($blocked) {
-            throw $this->createAccessDeniedException();
-        }
     }
 
     #[Route('/submissions/{id}/move', name: 'chamilo_core_assignment_student_submission_move', methods: ['PATCH'])]

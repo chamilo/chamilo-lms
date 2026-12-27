@@ -7,8 +7,10 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Controller\Api;
 
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
+use Chamilo\CoreBundle\Repository\SessionRepository;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CGroup;
 use Chamilo\CourseBundle\Repository\CGroupRepository;
@@ -46,11 +48,15 @@ final class CreateDropboxFileActionRecipientValidationTest extends AbstractApiTe
         return ['course' => $course, 'student' => $student, 'classmate' => $classmate, 'outsider' => $outsider];
     }
 
-    private function upload(Course $course, User $sender, array $recipients): int
+    private function upload(Course $course, User $sender, array $recipients, ?Session $session = null): int
     {
+        $url = '/api/c_dropbox_files/upload?cid='.$course->getId();
+        if (null !== $session) {
+            $url .= '&sid='.$session->getId();
+        }
         $response = $this->createClientWithCredentials($this->getUserTokenFromUser($sender))->request(
             'POST',
-            '/api/c_dropbox_files/upload?cid='.$course->getId(),
+            $url,
             [
                 'headers' => ['Content-Type' => 'multipart/form-data'],
                 'extra' => [
@@ -130,6 +136,52 @@ final class CreateDropboxFileActionRecipientValidationTest extends AbstractApiTe
 
         try {
             $status = $this->upload($ctx['course'], $ctx['student'], ['user_'.$ctx['classmate']->getId()]);
+
+            $this->assertSame(403, $status);
+        } finally {
+            $settingsManager->updateSetting('dropbox.dropbox_allow_student_to_student', 'true');
+        }
+    }
+
+    /**
+     * course_rel_user and session_rel_course_rel_user use different status constants for the
+     * same role (CourseRelUser::STUDENT = 5, Session::STUDENT = 0). A recipient known only
+     * through the session table must still be recognized as a student.
+     */
+    public function testStudentToStudentDeliveryIsRejectedForASessionOnlyRecipient(): void
+    {
+        $ctx = $this->bootstrapScenario('s2ssession');
+        $session = $this->createSession('DBXVal session');
+        $session->addCourse($ctx['course']);
+        self::getContainer()->get(SessionRepository::class)->update($session);
+
+        $sessionMate = $this->createUser('dbx_session_mate');
+
+        // Inserted directly: this reproduces a recipient known to the controller's own roster
+        // query (course_rel_user and session_rel_course_rel_user, read via raw SQL) without going
+        // through SessionSubscriptionWriter's enrolment side effects (notifications, legacy course
+        // tool bootstrap), which are irrelevant to the status-constant mismatch under test.
+        $this->getEntityManager()->getConnection()->insert('session_rel_course_rel_user', [
+            'user_id' => $sessionMate->getId(),
+            'c_id' => $ctx['course']->getId(),
+            'session_id' => $session->getId(),
+            'status' => Session::STUDENT,
+            'visibility' => 1,
+            'legal_agreement' => 0,
+            'progress' => 0,
+        ]);
+
+        /** @var SettingsManager $settingsManager */
+        $settingsManager = self::getContainer()->get(SettingsManager::class);
+        $settingsManager->updateSetting('dropbox.dropbox_allow_student_to_student', 'false');
+
+        try {
+            $status = $this->upload(
+                $ctx['course'],
+                $ctx['student'],
+                ['user_'.$sessionMate->getId()],
+                $session,
+            );
 
             $this->assertSame(403, $status);
         } finally {

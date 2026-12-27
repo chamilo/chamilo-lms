@@ -262,15 +262,25 @@ final class CreateDropboxFileAction
         }
 
         $conn = $em->getConnection();
-        $roster = $conn->fetchAllKeyValue(
+        // course_rel_user and session_rel_course_rel_user use different status constants for the
+        // same role (CourseRelUser::STUDENT = 5, Session::STUDENT = 0): the roster below normalizes
+        // each row to a plain "is this recipient a student" boolean per its own source table,
+        // instead of merging raw status ints, which would silently misclassify every session
+        // member taken from the second table.
+        $roster = [];
+        foreach ($conn->fetchAllKeyValue(
             'SELECT user_id, status FROM course_rel_user WHERE c_id = :cid',
             ['cid' => $cid]
-        );
+        ) as $uid => $status) {
+            $roster[$uid] = CourseRelUser::STUDENT === (int) $status;
+        }
         if ($sid > 0) {
-            $roster += $conn->fetchAllKeyValue(
+            foreach ($conn->fetchAllKeyValue(
                 'SELECT user_id, status FROM session_rel_course_rel_user WHERE c_id = :cid AND session_id = :sid',
                 ['cid' => $cid, 'sid' => $sid]
-            );
+            ) as $uid => $status) {
+                $roster[$uid] ??= Session::STUDENT === (int) $status;
+            }
         }
 
         $senderIsTeacher = $security->isGranted(CourseVoter::EDIT, $course);
@@ -283,7 +293,7 @@ final class CreateDropboxFileAction
             if (!\array_key_exists($uid, $roster)) {
                 throw new AccessDeniedHttpException('Invalid recipient.');
             }
-            $recipientIsStudent = CourseRelUser::STUDENT === (int) $roster[$uid];
+            $recipientIsStudent = $roster[$uid];
             if (!$senderIsTeacher && $recipientIsStudent && !$allowStudentToStudent) {
                 throw new AccessDeniedHttpException('Student-to-student dropbox deliveries are not allowed.');
             }

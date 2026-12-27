@@ -76,7 +76,7 @@ final class MessageHelperTest extends KernelTestCase
         self::assertSame('Hello there', $message->getTitle());
         self::assertSame($this->getUser('admin')->getId(), $message->getSender()->getId());
         self::assertSame(
-            [$recipient->getId() => MessageRelUser::TYPE_TO, $this->getUser('admin')->getId() => MessageRelUser::TYPE_SENDER],
+            [(int) $recipient->getId() => MessageRelUser::TYPE_TO, (int) $this->getUser('admin')->getId() => MessageRelUser::TYPE_SENDER],
             $this->getBoxes($id)
         );
 
@@ -282,7 +282,7 @@ final class MessageHelperTest extends KernelTestCase
     {
         $boxes = [];
         foreach ($this->getEntityManager()->getRepository(MessageRelUser::class)->findBy(['message' => $messageId], ['id' => 'ASC']) as $relation) {
-            $boxes[$relation->getReceiver()->getId()] = $relation->getReceiverType();
+            $boxes[(int) $relation->getReceiver()->getId()] = $relation->getReceiverType();
         }
 
         return $boxes;

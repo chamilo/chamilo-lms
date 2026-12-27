@@ -176,7 +176,7 @@ class MessageManager
      * @param bool   $checkCurrentAudioId
      * @param bool   $forceTitleWhenSendingEmail force the use of $title as subject instead of "You have a new message"
      *
-     * @return bool
+     * @return false|int id of the message, false when it is not sent
      */
     public static function send_message(
         $receiverUserId,
@@ -285,7 +285,7 @@ class MessageManager
      * @param bool   $uploadFiles        Do not upload files using the MessageManager class
      * @param array  $attachmentList
      *
-     * @return bool
+     * @return false|int id of the message, false when it is not sent
      */
     public static function send_message_simple(
         $receiverUserId,

@@ -81,6 +81,10 @@ framework:
             policy: 'sliding_window'
             limit: 5
             interval: '15 minutes'
+        user_password_change:
+            policy: 'sliding_window'
+            limit: 5
+            interval: '15 minutes'
         # Public registration (/register-submit), keyed on the client IP. "attempt" counts every POST, valid or not
         # (it bounds guessing and validation probing); "success" counts accounts actually created, which is what
         # a bot wave looks like. Raise "success" for a campus where many people register behind one NAT address.

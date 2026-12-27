@@ -491,6 +491,27 @@ final class UserGroupCharacterizationTest extends KernelTestCase
         $this->assertFalse($this->model->is_group_member($other->getId(), $reader->getId()));
     }
 
+    // legacy-tools-05: group_members.php/group_waiting_list.php only checked the CALLER's role
+    // (moderator/admin), never the TARGET's -- a moderator could demote or remove a group admin.
+    // groupRoleRank() is the ranking those pages now compare against before acting on another user.
+    public function testGroupRoleRankOrdersAdminAboveModeratorAboveEverythingElse(): void
+    {
+        $this->assertGreaterThan(
+            UserGroupModel::groupRoleRank(GROUP_USER_PERMISSION_MODERATOR),
+            UserGroupModel::groupRoleRank(GROUP_USER_PERMISSION_ADMIN)
+        );
+        $this->assertGreaterThan(
+            UserGroupModel::groupRoleRank(GROUP_USER_PERMISSION_READER),
+            UserGroupModel::groupRoleRank(GROUP_USER_PERMISSION_MODERATOR)
+        );
+        // Pending invitations and any other relation type rank as low as a plain reader: a target with
+        // no real relation yet must never be treated as outranking the caller.
+        $this->assertSame(
+            UserGroupModel::groupRoleRank(GROUP_USER_PERMISSION_READER),
+            UserGroupModel::groupRoleRank(GROUP_USER_PERMISSION_PENDING_INVITATION)
+        );
+    }
+
     public function testCanInviteToGroupIsLimitedToGroupAdminsAndModerators(): void
     {
         $group = $this->group('ug_social', Usergroup::SOCIAL_CLASS);

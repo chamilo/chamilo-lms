@@ -2247,6 +2247,23 @@ class UserGroupModel extends Model
     }
 
     /**
+     * Ranks a group relation type from lowest to highest privilege (the GROUP_USER_PERMISSION_*
+     * constants' own numeric values are not in rank order, e.g. ADMIN is 1 and MODERATOR is 5).
+     * Used to refuse an action on a user whose role outranks the caller's, e.g. a moderator must
+     * never be able to demote or remove a group admin via group_members.php/group_waiting_list.php.
+     *
+     * @param int $relationType one of the GROUP_USER_PERMISSION_* constants
+     */
+    public static function groupRoleRank(int $relationType): int
+    {
+        return match ($relationType) {
+            GROUP_USER_PERMISSION_ADMIN => 2,
+            GROUP_USER_PERMISSION_MODERATOR => 1,
+            default => 0,
+        };
+    }
+
+    /**
      * Whether the user may invite other users into the group: platform admins,
      * group admins and group moderators (a plain member or a stranger may not).
      *

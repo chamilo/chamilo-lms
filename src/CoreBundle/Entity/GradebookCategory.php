@@ -35,7 +35,8 @@ use Symfony\Component\Validator\Constraints as Assert;
         // Checked against the category's own course and session, not the request-context ones.
         new Put(security: "is_granted('EDIT', object)"),
         new Patch(security: "is_granted('EDIT', object)"),
-        new Delete(security: "is_granted('DELETE', object)"),
+        // The root category holds the whole gradebook: as in the category actions, nobody deletes it.
+        new Delete(security: "is_granted('DELETE', object) and null !== object.getParent()"),
     ],
     normalizationContext: [
         'groups' => ['gradebookCategory:read'],

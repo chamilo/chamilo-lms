@@ -16,8 +16,10 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UsergroupRelUser;
 use Chamilo\CoreBundle\Entity\UserRelCourseVote;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
 use Chamilo\CoreBundle\Helpers\CourseCatalogueHelper;
 use Chamilo\CoreBundle\Helpers\CourseHelper;
+use Chamilo\CoreBundle\Helpers\SessionManagerApiScope;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\ExtraFieldRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
@@ -49,6 +51,8 @@ class CatalogueController extends AbstractController
         private readonly UserRelCourseVoteRepository $courseVoteRepository,
         private readonly CourseHelper $courseHelper,
         private readonly CourseCatalogueHelper $courseCatalogueHelper,
+        private readonly AccessUrlScopeHelper $accessUrlScopeHelper,
+        private readonly SessionManagerApiScope $sessionManagerApiScope,
     ) {}
 
     #[IsGranted('ROLE_USER')]
@@ -388,15 +392,23 @@ class CatalogueController extends AbstractController
             return $this->json(['error' => 'Course or user not found'], 400);
         }
 
-        // A subtree admin (ROLE_ADMIN without ROLE_GLOBAL_ADMIN) must stay confined to their own
-        // access URL for this too, same as every other Multi URLs action; only an unrestricted
-        // global admin manages every URL. Checked before the privileged exemption below, so it
-        // cannot be skipped by it.
-        if ($this->accessUrlHelper->isMultiple()
-            && !$this->isGranted('ROLE_GLOBAL_ADMIN')
-            && !$this->belongsToCurrentAccessUrl($course)
-        ) {
-            return $this->json(['error' => 'Course or user not found'], 404);
+        // Scoped the same way the rest of the Multi URLs feature is: a ROLE_GLOBAL_ADMIN manages
+        // whatever AccessUrlScopeHelper says they manage (unrestricted only when registered in
+        // the topmost URL of a tree, their own subtree otherwise) -- it is not automatically
+        // unrestricted just by holding the role. Everyone else (including a plain ROLE_ADMIN) is
+        // confined to their own access URL, and must actually be registered there themselves:
+        // isCourseOnCurrentUrl() checks both, unlike a plain "course belongs to the Host-resolved
+        // URL" comparison, which says nothing about the actor. Checked before the privileged
+        // exemption below, so it cannot be skipped by it.
+        if ($this->accessUrlHelper->isMultiple()) {
+            $courseId = (int) $course->getId();
+            $isUrlAllowed = $this->isGranted('ROLE_GLOBAL_ADMIN')
+                ? $this->accessUrlScopeHelper->isCourseManaged($user, $courseId)
+                : $this->sessionManagerApiScope->isCourseOnCurrentUrl($user, $courseId);
+
+            if (!$isUrlAllowed) {
+                return $this->json(['error' => 'Course or user not found'], 404);
+            }
         }
 
         // Matches CourseRelUserVoter::canCreate(): only ROLE_ADMIN gets a full bypass of the
@@ -494,21 +506,5 @@ class CatalogueController extends AbstractController
         }
 
         return $this->courseCatalogueHelper->isCourseInPublicCatalogue($course);
-    }
-
-    private function belongsToCurrentAccessUrl(Course $course): bool
-    {
-        $accessUrl = $this->accessUrlHelper->getCurrent();
-        if (null === $accessUrl) {
-            return false;
-        }
-
-        foreach ($course->getUrls() as $relation) {
-            if ($relation->getUrl()?->getId() === $accessUrl->getId()) {
-                return true;
-            }
-        }
-
-        return false;
     }
 }

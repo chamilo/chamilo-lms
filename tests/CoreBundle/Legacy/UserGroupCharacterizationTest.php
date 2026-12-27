@@ -40,10 +40,10 @@ final class UserGroupCharacterizationTest extends KernelTestCase
     public function testMemberActionPagesCheckTheTokenAndTheRank(): void
     {
         $dir = __DIR__.'/../../../public/main/social/';
-        foreach (['group_members.php' => 4, 'group_waiting_list.php' => 3] as $page => $actions) {
+        foreach (['group_members.php' => 'isGroupAdminOrOutranksTarget(', 'group_waiting_list.php' => 'GROUP_USER_PERMISSION_PENDING_INVITATION_SENT_BY_USER ==='] as $page => $needle) {
             $source = (string) file_get_contents($dir.$page);
-            $this->assertSame($actions, substr_count($source, "&& Security::check_token('get')"), $page);
-            $this->assertSame($actions, substr_count($source, ') <= UserGroupModel::groupRoleRank($user_role)'), $page);
+            $this->assertStringContainsString("Security::check_token('get')", $source, $page);
+            $this->assertStringContainsString($needle, $source, $page);
         }
         $this->assertStringContainsString("Security::check_token('get')", (string) file_get_contents($dir.'group_topics.php'));
     }

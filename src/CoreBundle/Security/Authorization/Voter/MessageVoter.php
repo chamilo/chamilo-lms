@@ -136,6 +136,12 @@ class MessageVoter extends Voter
                 return false;
             }
 
+            // A group from another portal is never reachable, admin or not: there is no
+            // platform-wide bypass for this, unlike the sender/receiver checks below.
+            if (!$this->usergroupRepository->isGroupInCurrentAccessUrl((int) $group->getId())) {
+                return false;
+            }
+
             if (!$isAdmin && !$this->usergroupRepository->isGroupMember((int) $group->getId(), $user)) {
                 return false;
             }
@@ -204,9 +210,13 @@ class MessageVoter extends Voter
 
     /**
      * Companion to receiversAreReachable() for a group message: every explicit TO/CC receiver
-     * must also belong to the group the message is addressed to, closing the gap where a sender
-     * could attach a group they belong to (passing the sender-side check) while also listing
-     * arbitrary unrelated receivers never validated against anything.
+     * must also genuinely belong to the group the message is addressed to (isActualGroupMember(),
+     * not isGroupMember() -- the latter's super-admin bypass is meant for the acting sender, not
+     * for judging whether a THIRD PARTY receiver is a real member), closing the gap where a
+     * sender could attach a group they belong to (passing the sender-side check) while also
+     * listing arbitrary unrelated receivers never validated against anything. Each receiver must
+     * also still pass isReachableAsMessageRecipient(..., true): group membership does not waive
+     * the receiver's own active-user/access-URL scoping, only the relationship requirement.
      */
     private function receiversAreGroupMembers(Message $message, Usergroup $group): bool
     {
@@ -220,7 +230,8 @@ class MessageVoter extends Voter
                 continue;
             }
 
-            if ((int) $receiver->getId() === $senderId) {
+            $receiverId = (int) $receiver->getId();
+            if ($receiverId === $senderId) {
                 continue;
             }
 
@@ -228,7 +239,11 @@ class MessageVoter extends Voter
                 return false;
             }
 
-            if (!$this->usergroupRepository->isGroupMember($groupId, $receiver)) {
+            if (!$this->usergroupRepository->isActualGroupMember($groupId, $receiverId)) {
+                return false;
+            }
+
+            if (!$this->userRepository->isReachableAsMessageRecipient($senderId, $receiverId, true)) {
                 return false;
             }
         }

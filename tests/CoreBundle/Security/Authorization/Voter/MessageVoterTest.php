@@ -250,6 +250,119 @@ final class MessageVoterTest extends WebTestCase
     }
 
     /**
+     * Genuine group membership does not waive a receiver's own access-URL scoping: a group
+     * message must still fail isReachableAsMessageRecipient(..., true) for a member who only
+     * exists on another portal.
+     */
+    public function testCreateDeniesAGroupReceiverWhoOnlyExistsOnAnotherAccessUrl(): void
+    {
+        $client = self::createClient();
+        $sender = $this->createUser('msgvoter_group_url_sender');
+        $client->loginUser($sender);
+        $groupMember = $this->createUser('msgvoter_group_url_member');
+
+        $group = $this->createUserGroup('msgvoter group url');
+        $usergroupRepository = self::getContainer()->get(UsergroupRepository::class);
+        $usergroupRepository->addUserToGroup((int) $sender->getId(), (int) $group->getId(), Usergroup::GROUP_USER_PERMISSION_READER);
+        $usergroupRepository->addUserToGroup((int) $groupMember->getId(), (int) $group->getId(), Usergroup::GROUP_USER_PERMISSION_READER);
+
+        $em = $this->getEntityManager();
+        $otherUrl = (new AccessUrl())->setUrl('https://msgvoter-group-other-portal.example.com/')->setActive(1);
+        $em->persist($otherUrl);
+        $em->flush();
+        self::getContainer()->get(Connection::class)->executeStatement(
+            'UPDATE access_url_rel_user SET access_url_id = ? WHERE user_id = ?',
+            [$otherUrl->getId(), $groupMember->getId()]
+        );
+
+        $voter = self::getContainer()->get(MessageVoter::class);
+        $token = self::getContainer()->get(TokenStorageInterface::class)->getToken();
+
+        $message = (new Message())
+            ->setSender($sender)->setContent('hi')->setTitle('hi')
+            ->setGroup($group)->setMsgType(Message::MESSAGE_TYPE_GROUP)
+            ->addReceiverTo($groupMember)
+        ;
+        self::assertSame(
+            VoterInterface::ACCESS_DENIED,
+            $voter->vote($token, $message, [MessageVoter::CREATE]),
+            'A genuine group member who only exists on another portal must still be denied.'
+        );
+    }
+
+    /**
+     * The group itself must belong to the current access URL: a group moved to another portal
+     * must not be usable to message through even by its own (unchanged) member rows.
+     */
+    public function testCreateDeniesAGroupMessageWhenTheGroupItselfIsOnAnotherAccessUrl(): void
+    {
+        $client = self::createClient();
+        $sender = $this->createUser('msgvoter_group_wrongurl_sender');
+        $client->loginUser($sender);
+        $groupMember = $this->createUser('msgvoter_group_wrongurl_member');
+
+        $group = $this->createUserGroup('msgvoter group wrong url');
+        $usergroupRepository = self::getContainer()->get(UsergroupRepository::class);
+        $usergroupRepository->addUserToGroup((int) $sender->getId(), (int) $group->getId(), Usergroup::GROUP_USER_PERMISSION_READER);
+        $usergroupRepository->addUserToGroup((int) $groupMember->getId(), (int) $group->getId(), Usergroup::GROUP_USER_PERMISSION_READER);
+
+        $em = $this->getEntityManager();
+        $otherUrl = (new AccessUrl())->setUrl('https://msgvoter-group-moved-portal.example.com/')->setActive(1);
+        $em->persist($otherUrl);
+        $em->flush();
+        self::getContainer()->get(Connection::class)->executeStatement(
+            'UPDATE access_url_rel_usergroup SET access_url_id = ? WHERE usergroup_id = ?',
+            [$otherUrl->getId(), $group->getId()]
+        );
+
+        $voter = self::getContainer()->get(MessageVoter::class);
+        $token = self::getContainer()->get(TokenStorageInterface::class)->getToken();
+
+        $message = (new Message())
+            ->setSender($sender)->setContent('hi')->setTitle('hi')
+            ->setGroup($group)->setMsgType(Message::MESSAGE_TYPE_GROUP)
+            ->addReceiverTo($groupMember)
+        ;
+        self::assertSame(
+            VoterInterface::ACCESS_DENIED,
+            $voter->vote($token, $message, [MessageVoter::CREATE]),
+            'A group that was moved off the current access URL must not be usable to message through.'
+        );
+    }
+
+    /**
+     * isGroupMember()'s super-admin bypass is meant for the acting sender, not for judging
+     * whether a RECEIVER is a genuine member -- a receiver who is a global admin but was never
+     * added to the group must still be denied.
+     */
+    public function testCreateDeniesAGroupReceiverWhoIsNotAnActualMemberEvenIfGlobalAdmin(): void
+    {
+        $client = self::createClient();
+        $sender = $this->createUser('msgvoter_group_strict_sender');
+        $globalAdminNotMember = $this->createUser('msgvoter_group_strict_global_admin', '', '', 'ROLE_GLOBAL_ADMIN');
+
+        $group = $this->createUserGroup('msgvoter group strict');
+        $usergroupRepository = self::getContainer()->get(UsergroupRepository::class);
+        $usergroupRepository->addUserToGroup((int) $sender->getId(), (int) $group->getId(), Usergroup::GROUP_USER_PERMISSION_READER);
+        // $globalAdminNotMember is deliberately never added to the group.
+
+        $client->loginUser($sender);
+        $voter = self::getContainer()->get(MessageVoter::class);
+        $token = self::getContainer()->get(TokenStorageInterface::class)->getToken();
+
+        $message = (new Message())
+            ->setSender($sender)->setContent('hi')->setTitle('hi')
+            ->setGroup($group)->setMsgType(Message::MESSAGE_TYPE_GROUP)
+            ->addReceiverTo($globalAdminNotMember)
+        ;
+        self::assertSame(
+            VoterInterface::ACCESS_DENIED,
+            $voter->vote($token, $message, [MessageVoter::CREATE]),
+            "isGroupMember()'s super-admin bypass must not leak into judging whether a RECEIVER is a genuine member."
+        );
+    }
+
+    /**
      * The blanket "admins have access to everything" shortcut must not extend to the receivers of
      * a CREATE: an admin still must not reach a user who only exists on another access URL/portal,
      * the same tenant-isolation rule canSendMessageTo() already enforces for the legacy AJAX path.

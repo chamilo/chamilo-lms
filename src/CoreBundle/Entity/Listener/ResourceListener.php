@@ -25,6 +25,8 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\ResourceHelper;
 use Chamilo\CoreBundle\Tool\ToolChain;
 use Chamilo\CoreBundle\Traits\AccessUrlListenerTrait;
+use Chamilo\CourseBundle\Entity\CAssignment;
+use Chamilo\CourseBundle\Entity\CAttendance;
 use Chamilo\CourseBundle\Entity\CCalendarEvent;
 use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Entity\CGroup;
@@ -40,6 +42,7 @@ use InvalidArgumentException;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Security\Core\Exception\UserNotFoundException;
 
@@ -189,6 +192,7 @@ class ResourceListener
             $nodeRepo = $em->getRepository(ResourceNode::class);
             $parent = $nodeRepo->find($resource->getParentResourceNode());
             if (null !== $parent) {
+                $this->assertParentNodeBelongsToRequestCourse($resource, $parent);
                 $parentNode = $parent;
             }
         }
@@ -219,6 +223,7 @@ class ResourceListener
                     $nodeRepo = $em->getRepository(ResourceNode::class);
                     $parent = $nodeRepo->find($resourceNodeIdFromRequest);
                     if (null !== $parent) {
+                        $this->assertParentNodeBelongsToRequestCourse($resource, $parent);
                         $parentNode = $parent;
                     }
                 }
@@ -383,23 +388,33 @@ class ResourceListener
      * are an explicit multi-context write and are left untouched, as are
      * user/usergroup-scoped links (e.g. personal files) and any non-API or
      * out-of-course-context persist (course copy, fixtures, CLI commands).
+     *
+     * CAssignment and CAttendance have no legitimate multi-course/multi-session use case
+     * (unlike CCalendarEvent, which a teacher may send to several courses at once), so for
+     * those two the context always wins, however many entries the body sent: otherwise a
+     * second, attacker-chosen entry let a teacher plant an assignment or attendance sheet
+     * in any other course (api-coursebundle-02).
      */
     public function normalizeSingleLinkContextFromSession(AbstractResource $resource): void
     {
         $links = $resource->getResourceLinkArray();
+        $forceSingleContext = $resource instanceof CAssignment || $resource instanceof CAttendance;
 
         // Multiple entries are an explicit multi-context request: honor as-is.
-        if (1 !== \count($links)) {
+        if (!$forceSingleContext && 1 !== \count($links)) {
             return;
         }
 
-        $entry = $links[0];
+        $entry = $links[0] ?? [];
         if (!\is_array($entry)) {
-            return;
+            if (!$forceSingleContext) {
+                return;
+            }
+            $entry = [];
         }
 
         // User/usergroup-scoped links (e.g. personal files) are not course links.
-        if (!empty($entry['uid']) || !empty($entry['ugid'])) {
+        if (!$forceSingleContext && (!empty($entry['uid']) || !empty($entry['ugid']))) {
             return;
         }
 
@@ -443,6 +458,44 @@ class ResourceListener
             : ResourceLink::VISIBILITY_PUBLISHED;
 
         $resource->setResourceLinkArray([$context]);
+    }
+
+    /**
+     * CDocument/CLink/CGlossary nodes are created from a dedicated controller that already
+     * calls BaseResourceFileAction::assertParentNodeIsInCurrentCourse() before the body reaches
+     * the processor. CAssignment (via its own parentResourceNode in assignment:write) and
+     * CAttendance (via the unchecked parentResourceNodeId fallback below, which its own frontend
+     * relies on) are the two AbstractResource types that reach a parent node without going
+     * through such a controller, so without this a teacher could nest a new assignment's or
+     * attendance sheet's node under another course's tree while its resource link stayed bound to
+     * their own course, corrupting that course's path and quota (api-coursebundle-02).
+     */
+    private function assertParentNodeBelongsToRequestCourse(AbstractResource $resource, ResourceNode $parentNode): void
+    {
+        if (!$resource instanceof CAssignment && !$resource instanceof CAttendance) {
+            return;
+        }
+
+        $request = $this->request->getMainRequest();
+        if (null === $request || !$request->hasSession() || !str_starts_with($request->getPathInfo(), '/api/')) {
+            return;
+        }
+
+        $course = $request->getSession()->get('course');
+        if (!$course instanceof Course) {
+            return;
+        }
+
+        $courseNode = $course->getResourceNode();
+        if (null === $courseNode || (int) $parentNode->getId() === (int) $courseNode->getId()) {
+            return;
+        }
+
+        // Materialized paths end each segment with "-<id>/", so the prefix cannot match a
+        // different course by accident.
+        if (!str_starts_with((string) $parentNode->getPath(), (string) $courseNode->getPath())) {
+            throw new AccessDeniedHttpException('The parent resource node does not belong to the current course.');
+        }
     }
 
     private function applyResourceLanguageFromRequest(AbstractResource $resource, LifecycleEventArgs $eventArgs): void

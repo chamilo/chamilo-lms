@@ -422,6 +422,18 @@ if (chExerciseHasAnswer($choiceValue) || chExerciseHasAnswer($hotSpot)) {
     Session::write('exerciseResult', $exerciseResult);
 }
 
+// This page saves the answer of a test with pop-up feedback, under the same conditions as save_exercise_by_now.
+if (EXERCISE_FEEDBACK_TYPE_POPUP === $feedbackType) {
+    $attempt = $objExercise->get_stat_track_exercise_info_by_exe_id($exeId);
+    if (empty($attempt)
+        || (int) $attempt['exe_user_id'] !== (int) api_get_user_id()
+        || !api_is_allowed_to_session_edit()
+        || !$objExercise->canSaveAnswersInAttempt($attempt)
+    ) {
+        api_not_allowed();
+    }
+}
+
 // Capture HTML output from manage_answer; we only use it for some types.
 ob_start();
 $result = $objExercise->manage_answer(

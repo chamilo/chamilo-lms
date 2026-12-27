@@ -51,17 +51,17 @@ $admins = $usergroup->get_users_by_group(
 );
 $show_message = '';
 
-// Same guard as group_members.php: a valid CSRF token (these are plain, state-changing GETs), and the
-// target's current role must never outrank the caller's -- the listed users are PENDING invitations,
-// but u comes straight from the request, so nothing otherwise stops a moderator from passing an
-// admin's id here to demote or remove them.
+// A valid CSRF token (these are plain, state-changing GETs), and the target's row must still be
+// exactly a pending request: the list below only ever shows PENDING_INVITATION_SENT_BY_USER rows, but
+// u comes straight from the request, so without this check a moderator could pass an admin's id here
+// to demote (accept, which resets the target to plain reader) or remove them (deny).
 if (isset($_GET['action']) && 'accept' === $_GET['action']) {
     // we add a user only if is a open group
     $user_join = intval($_GET['u']);
     //if i'm a moderator
     if ($usergroup->isGroupModerator($group_id)
         && Security::check_token('get')
-        && UserGroupModel::groupRoleRank($usergroup->get_user_group_role($user_join, $group_id)) <= UserGroupModel::groupRoleRank($user_role)
+        && GROUP_USER_PERMISSION_PENDING_INVITATION_SENT_BY_USER === $usergroup->get_user_group_role($user_join, $group_id)
     ) {
         // The Vue page does not read the legacy reader role (0) as a member.
         $usergroup->update_user_role($user_join, $group_id, Usergroup::GROUP_USER_PERMISSION_READER);
@@ -75,7 +75,7 @@ if (isset($_GET['action']) && 'deny' === $_GET['action']) {
     //if i'm a moderator
     if ($usergroup->isGroupModerator($group_id)
         && Security::check_token('get')
-        && UserGroupModel::groupRoleRank($usergroup->get_user_group_role($user_join, $group_id)) <= UserGroupModel::groupRoleRank($user_role)
+        && GROUP_USER_PERMISSION_PENDING_INVITATION_SENT_BY_USER === $usergroup->get_user_group_role($user_join, $group_id)
     ) {
         $usergroup->delete_user_rel_group($user_join, $group_id);
         Display::addFlash(Display::return_message(get_lang('The user has been deleted')));
@@ -88,7 +88,7 @@ if (isset($_GET['action']) && 'set_moderator' === $_GET['action']) {
     //if i'm the admin
     if ($usergroup->is_group_admin($group_id)
         && Security::check_token('get')
-        && UserGroupModel::groupRoleRank($usergroup->get_user_group_role($user_moderator, $group_id)) <= UserGroupModel::groupRoleRank($user_role)
+        && GROUP_USER_PERMISSION_PENDING_INVITATION_SENT_BY_USER === $usergroup->get_user_group_role($user_moderator, $group_id)
     ) {
         $usergroup->update_user_role($user_moderator, $group_id, GROUP_USER_PERMISSION_MODERATOR);
         Display::addFlash(Display::return_message(get_lang('User updated to moderator')));

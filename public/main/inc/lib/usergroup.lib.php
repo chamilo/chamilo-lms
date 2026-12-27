@@ -2209,6 +2209,27 @@ class UserGroupModel extends Model
     }
 
     /**
+     * Whether $callerId (0 for the current user) may act on a group member whose relation type is $targetRole: a
+     * group admin may act on anyone; anyone else must be a moderator, and the target must rank strictly lower.
+     *
+     * @param int $targetRole one of the GROUP_USER_PERMISSION_* constants, the target's current role
+     * @param int $callerId   0 for the current user
+     */
+    public function isGroupAdminOrOutranksTarget(int $groupId, int $targetRole, int $callerId = 0): bool
+    {
+        if ($this->is_group_admin($groupId, $callerId)) {
+            return true;
+        }
+        if (!$this->isGroupModerator($groupId, $callerId)) {
+            return false;
+        }
+        $callerId = empty($callerId) ? api_get_user_id() : $callerId;
+        $callerRole = $this->get_user_group_role($callerId, $groupId);
+
+        return self::groupRoleRank($targetRole) < self::groupRoleRank((int) $callerRole);
+    }
+
+    /**
      * @param int $group_id
      * @param int $user_id
      *

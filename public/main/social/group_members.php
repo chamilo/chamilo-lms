@@ -46,17 +46,23 @@ $interbreadcrumb[] = ['url' => 'groups.php', 'name' => get_lang('Groups')];
 $interbreadcrumb[] = ['url' => 'group_view.php?id='.$group_id, 'name' => $group_info['name']];
 $interbreadcrumb[] = ['url' => '#', 'name' => get_lang('Members list')];
 
-// Every action below changes another user's membership/role: it must (1) carry a valid CSRF token
-// (these were plain, state-changing GETs), and (2) never target a user whose current role outranks
-// the caller's -- a moderator must not be able to demote or remove a group admin, e.g. via
-// action=add (which resets the target to plain reader) or action=delete (which removes them).
+// Every action below changes another user's membership/role: it must carry a valid CSRF token (these
+// were plain, state-changing GETs). Beyond that:
+// - add confirms a PENDING invitation into real membership: the target's row must still be exactly
+//   that, or a moderator could use it to reset an already-settled peer (even another moderator) back
+//   to plain reader outside the intended invite workflow.
+// - delete removes an established member at any rank, so it instead relies on
+//   isGroupAdminOrOutranksTarget(): an admin may remove anyone, but a moderator may only remove a
+//   strictly lower-ranked member, never a peer moderator or an admin.
+// - set_moderator/delete_moderator already require the caller to be a group admin, who may act on
+//   anyone (including another admin), so no further target check is needed there.
 if (isset($_GET['action']) && 'add' === $_GET['action']) {
     // we add a user only if is a open group
     $user_join = intval($_GET['u']);
     //if i'm a moderator
     if ($userGroup->isGroupModerator($group_id)
         && Security::check_token('get')
-        && UserGroupModel::groupRoleRank($userGroup->get_user_group_role($user_join, $group_id)) <= UserGroupModel::groupRoleRank($user_role)
+        && GROUP_USER_PERMISSION_PENDING_INVITATION === $userGroup->get_user_group_role($user_join, $group_id)
     ) {
         $userGroup->update_user_role($user_join, $group_id);
         Display::addFlash(Display::return_message(get_lang('The user has been added')));
@@ -67,9 +73,8 @@ if (isset($_GET['action']) && 'delete' === $_GET['action']) {
     // we add a user only if is a open group
     $user_join = intval($_GET['u']);
     //if i'm a moderator
-    if ($userGroup->isGroupModerator($group_id)
-        && Security::check_token('get')
-        && UserGroupModel::groupRoleRank($userGroup->get_user_group_role($user_join, $group_id)) <= UserGroupModel::groupRoleRank($user_role)
+    if (Security::check_token('get')
+        && $userGroup->isGroupAdminOrOutranksTarget($group_id, $userGroup->get_user_group_role($user_join, $group_id))
     ) {
         $userGroup->delete_user_rel_group($user_join, $group_id);
         Display::addFlash(Display::return_message(get_lang('The user has been deleted')));
@@ -82,7 +87,6 @@ if (isset($_GET['action']) && 'set_moderator' === $_GET['action']) {
     //if i'm the admin
     if ($userGroup->is_group_admin($group_id)
         && Security::check_token('get')
-        && UserGroupModel::groupRoleRank($userGroup->get_user_group_role($user_moderator, $group_id)) <= UserGroupModel::groupRoleRank($user_role)
     ) {
         $userGroup->update_user_role(
             $user_moderator,
@@ -99,7 +103,6 @@ if (isset($_GET['action']) && 'delete_moderator' === $_GET['action']) {
     //only group admins can do that
     if ($userGroup->is_group_admin($group_id)
         && Security::check_token('get')
-        && UserGroupModel::groupRoleRank($userGroup->get_user_group_role($user_moderator, $group_id)) <= UserGroupModel::groupRoleRank($user_role)
     ) {
         $userGroup->update_user_role(
             $user_moderator,

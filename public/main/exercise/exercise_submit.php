@@ -312,42 +312,6 @@ if ($learnpath_id > 0 || $learnpath_item_id > 0 || $learnpath_item_view_id > 0) 
         Session::erase('lp_item_view_id');
     }
 }
-// Enforce visibility and availability window before creating an attempt or populating session state.
-if (!$is_allowedToEdit) {
-    $earlyVisible = $objExercise->is_visible(
-        $learnpath_id,
-        $learnpath_item_id,
-        $learnpath_item_view_id
-    );
-    $earlyTimeBlocked = false;
-    $nowTs = time();
-    if (!empty($objExercise->start_time)) {
-        $startTs = api_strtotime($objExercise->start_time, 'UTC');
-        if ($startTs > 0 && $nowTs < $startTs) {
-            $earlyTimeBlocked = true;
-        }
-    }
-    if ('POST' !== $_SERVER['REQUEST_METHOD'] && !empty($objExercise->end_time)) {
-        $endTs = api_strtotime($objExercise->end_time, 'UTC');
-        if ($endTs > 0 && $nowTs > $endTs) {
-            $earlyTimeBlocked = true;
-        }
-    }
-    if (empty($earlyVisible['value']) || $earlyTimeBlocked) {
-        Exercise::cleanSessionVariables();
-        $msg = !empty($earlyVisible['message'])
-            ? $earlyVisible['message']
-            : Display::return_message(get_lang('Test not found or not visible'), 'warning', false);
-        if (!in_array($origin, ['learnpath', 'embeddable'])) {
-            Display::display_header();
-        }
-        echo $msg;
-        if (!in_array($origin, ['learnpath', 'embeddable'])) {
-            Display::display_footer();
-        }
-        exit;
-    }
-}
 
 
 $plugin = Positioning::create();
@@ -591,6 +555,23 @@ if (ONE_PER_PAGE == $objExercise->type) {
 
 $clock_expired_time = null;
 if (empty($exercise_stat_info)) {
+    // Only a test that the learner may see now starts an attempt. A running one goes on, so that it can end
+    // and get its result after the closing date.
+    $visibility = $objExercise->is_visible($learnpath_id, $learnpath_item_id, $learnpath_item_view_id);
+    if (empty($visibility['value']) || !api_is_allowed_to_session_edit()) {
+        Exercise::cleanSessionVariables();
+        if (in_array($origin, ['learnpath', 'embeddable'], true)) {
+            ob_start();
+            Display::$legacyTemplate = $embeddedLegacyTemplate;
+        } else {
+            Display::display_header(get_lang('Tests'));
+        }
+        echo $visibility['message'] ?? '';
+        Display::display_footer();
+
+        exit;
+    }
+
     $disable = ('true' === api_get_setting('exercise.exercises_disable_new_attempts'));
     if ($disable) {
         api_not_allowed(true);

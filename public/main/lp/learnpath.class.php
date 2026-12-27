@@ -3701,19 +3701,30 @@ class learnpath
     }
 
     /**
-     * True when the item view's own (user, course, learning path) is exactly the one given -- required before
-     * trusting any attempt data resolved from an item-view id taken straight from the request (e.g.
+     * True when the item view's own (user, course, learning path, session) is exactly the one given -- required
+     * before trusting any attempt data resolved from an item-view id taken straight from the request (e.g.
      * extend_attempt_id in my_space/lp_tracking.php), so an actor already authorized for that user/course/lp
      * cannot pull another student's (or another course's/learning path's) attempt data by supplying an unrelated
      * item-view id.
+     *
+     * $sessionId <= 0 means the caller's own gate named no specific session for this request (e.g.
+     * mayViewStatsOfUser()/userIsLearnerOfCourse() do not restrict by session in that case either -- a course
+     * teacher's rights are course-wide there), so no session restriction applies here either. Once a session IS
+     * named, it must match exactly: an actor authorized for session A must never reach session B's attempt data
+     * of the same user/course/lp just because the item-view id happens to belong to session B.
      */
-    public static function itemViewBelongsTo(CLpItemView $itemView, int $userId, int $courseId, int $lpId): bool
+    public static function itemViewBelongsTo(CLpItemView $itemView, int $userId, int $courseId, int $lpId, int $sessionId = 0): bool
     {
         $view = $itemView->getView();
 
-        return $userId === (int) $view->getUser()->getId()
-            && $courseId === (int) $view->getCourse()->getId()
-            && $lpId === (int) $view->getLp()->getIid();
+        if ($userId !== (int) $view->getUser()->getId()
+            || $courseId !== (int) $view->getCourse()->getId()
+            || $lpId !== (int) $view->getLp()->getIid()
+        ) {
+            return false;
+        }
+
+        return $sessionId <= 0 || $sessionId === (int) ($view->getSession()?->getId() ?? 0);
     }
 
     /**

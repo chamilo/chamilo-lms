@@ -15,6 +15,7 @@ use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Entity\CLpItemView;
 use Chamilo\CourseBundle\Entity\CLpView;
+use Chamilo\CourseBundle\Entity\CSurvey;
 use Chamilo\CourseBundle\Repository\CLpRepository;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
@@ -23,6 +24,7 @@ use CourseManager;
 use Database;
 use learnpath;
 use SessionManager;
+use SurveyUtil;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session as HttpSession;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
@@ -386,6 +388,61 @@ final class SurveyReportAndLpTrackingAccessTest extends AbstractApiTest
     }
 
     /**
+     * Round 3 (reviewer), finding 1 (MEDIUM): itemViewBelongsTo() compared user/course/lp but never the SESSION,
+     * so an actor authorized for session A (the one named in the request) could still reach the same
+     * user/course/lp's attempt data in a DIFFERENT session B just by supplying an item-view id that belongs to
+     * B. Fixed by adding a $sessionId parameter: once the caller names a specific session (> 0), the item
+     * view's own session must match it exactly; $sessionId <= 0 (no session named) keeps the old, unscoped
+     * behaviour, matching mayViewStatsOfUser()/userIsLearnerOfCourse()'s own "0 = course-wide" convention.
+     */
+    public function testLpTrackingItemViewBindingDeniesAMismatchedSession(): void
+    {
+        $container = self::getContainer();
+        $courseRepo = $container->get(CourseRepository::class);
+
+        $teacher = $this->createUser('ms05_lp_item_session_teacher');
+        $course = $this->createCourse('ms05 lp item session course');
+        $course->addUserAsTeacher($teacher);
+        $courseRepo->update($course);
+
+        $student = $this->createUser('ms05_lp_item_session_student');
+
+        $sessionA = $this->createSession('ms05 lp item session A');
+        $sessionB = $this->createSession('ms05 lp item session B');
+        $this->getEntityManager()->persist($sessionA);
+        $this->getEntityManager()->persist($sessionB);
+        $this->getEntityManager()->flush();
+
+        $lp = (new CLp())
+            ->setTitle('ms05 lp item session lp')
+            ->setParent($course)
+            ->setCreator($teacher)
+            ->setLpType(CLp::LP_TYPE)
+            ->setPreventReinit(false)
+            ->setMaxAttempts(0)
+        ;
+        $container->get(CLpRepository::class)->createLp($lp);
+        $lpId = (int) $lp->getIid();
+
+        // Same user/course/lp, but the item view belongs to session B.
+        $view = (new CLpView())->setUser($student)->setCourse($course)->setLp($lp)->setSession($sessionB);
+        $itemView = (new CLpItemView())->setView($view);
+
+        self::assertTrue(
+            learnpath::itemViewBelongsTo($itemView, $student->getId(), $course->getId(), $lpId, (int) $sessionB->getId()),
+            'authorized for session B, the item view of session B must be accepted'
+        );
+        self::assertFalse(
+            learnpath::itemViewBelongsTo($itemView, $student->getId(), $course->getId(), $lpId, (int) $sessionA->getId()),
+            'authorized only for session A, session B\'s item view must be denied even for the same user/course/lp'
+        );
+        self::assertTrue(
+            learnpath::itemViewBelongsTo($itemView, $student->getId(), $course->getId(), $lpId),
+            'no session named (course-wide request) keeps the old, unscoped behaviour'
+        );
+    }
+
+    /**
      * Round 2 (reviewer), finding 3 (MEDIUM): a session admin's survey report must be scoped to the overlapping
      * (authorized) sessions only, restricted to the target's STUDENT subscriptions -- the target could also be
      * a coach/teacher of a course in a session the admin manages, which must not count as "a managed student".
@@ -441,6 +498,111 @@ final class SurveyReportAndLpTrackingAccessTest extends AbstractApiTest
             'SurveyManager::surveyReport($userInfo, 1, $sessionAdminAllowedSessionIds)',
             $source,
             'both calls must pass the session-admin scoping through, not just the first one'
+        );
+    }
+
+    /**
+     * Round 3 (reviewer), finding 2 (MEDIUM): surveyReport()'s $allowedSessionIds only decided which INVITATION
+     * row to list -- the per-user answer table itself, built by SurveyUtil::displayCompleteReport(), still
+     * queried every answer the user ever gave to that survey, with no session filter at all. The same base
+     * survey answered by the same user in both a managed and an unmanaged session would render both sessions'
+     * answers in the "managed" report. Fixed by a new optional $sessionId parameter on displayCompleteReport(),
+     * applied as a condition on the answer query; surveyReport() now passes the invitation's own session id
+     * through whenever it is scoping the surrounding report by $allowedSessionIds.
+     */
+    public function testSurveyCompleteReportSessionScopingExcludesAnUnmanagedSessionsAnswer(): void
+    {
+        $conn = $this->getEntityManager()->getConnection();
+        $student = $this->createUser('ms05_survey_session_scope_student');
+
+        $managedSessionId = 900001;
+        $otherSessionId = 900002;
+
+        $conn->insert('c_survey', [
+            'code' => 'ms05_survey_session_scope',
+            'title' => 'ms05 survey session scope',
+            'lang' => 'english',
+            'avail_from' => '2026-01-01 00:00:00',
+            'avail_till' => '2026-12-31 00:00:00',
+            'is_shared' => '0',
+            'template' => 'template',
+            'creation_date' => '2026-01-01 00:00:00',
+            'invited' => 0,
+            'answered' => 0,
+            'invite_mail' => '',
+            'reminder_mail' => '',
+            'mail_subject' => '',
+            'anonymous' => '0',
+            'shuffle' => 0,
+            'one_question_per_page' => 0,
+            'survey_version' => '',
+            'survey_type' => 0,
+            'show_form_profile' => 0,
+            'form_fields' => '',
+        ]);
+        $surveyId = (int) $conn->lastInsertId();
+
+        $conn->insert('c_survey_question', [
+            'survey_id' => $surveyId,
+            'survey_question' => 'ms05 open question',
+            'survey_question_comment' => '',
+            'type' => 'open',
+            'display' => 'vertical',
+            'sort' => 1,
+            'shared_question_id' => 0,
+            'max_value' => 0,
+            'survey_group_pri' => 0,
+            'survey_group_sec1' => 0,
+            'survey_group_sec2' => 0,
+            'is_required' => 0,
+        ]);
+        $questionId = (int) $conn->lastInsertId();
+
+        // Same user, same survey/question, answered once in each session -- the free-text answer (stored in
+        // option_id for an "open" question) is what display_complete_report_row() prints verbatim, so it
+        // doubles here as a marker distinguishing the two sessions' rows.
+        $conn->insert('c_survey_answer', [
+            'survey_id' => $surveyId,
+            'question_id' => $questionId,
+            'option_id' => 'ms05-managed-session-answer',
+            'value' => 0,
+            'user' => (string) $student->getId(),
+            'session_id' => $managedSessionId,
+            'c_lp_item_id' => 0,
+        ]);
+        $conn->insert('c_survey_answer', [
+            'survey_id' => $surveyId,
+            'question_id' => $questionId,
+            'option_id' => 'ms05-other-session-answer',
+            'value' => 0,
+            'user' => (string) $student->getId(),
+            'session_id' => $otherSessionId,
+            'c_lp_item_id' => 0,
+        ]);
+
+        $this->getEntityManager()->clear();
+
+        /** @var CSurvey $survey */
+        $survey = $this->getEntityManager()->find(CSurvey::class, $surveyId);
+
+        $scopedToManaged = SurveyUtil::displayCompleteReport($survey, 0, false, false, false, 0, $managedSessionId);
+        self::assertStringContainsString(
+            'ms05-managed-session-answer',
+            $scopedToManaged,
+            'the managed session\'s own answer must still be shown'
+        );
+        self::assertStringNotContainsString(
+            'ms05-other-session-answer',
+            $scopedToManaged,
+            'an unmanaged session\'s answer must not leak into a session-scoped report'
+        );
+
+        $scopedToOther = SurveyUtil::displayCompleteReport($survey, 0, false, false, false, 0, $otherSessionId);
+        self::assertStringContainsString('ms05-other-session-answer', $scopedToOther);
+        self::assertStringNotContainsString(
+            'ms05-managed-session-answer',
+            $scopedToOther,
+            'the filter must work the other way round too, not just happen to suppress one fixed side'
         );
     }
 }

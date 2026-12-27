@@ -104,10 +104,15 @@ class SurveyUtil
     /**
      * This functions displays the complete reporting.
      *
-     * @param int  $userId
-     * @param bool $addActionBar
-     * @param bool $addFilters
-     * @param bool $addExtraFields
+     * @param int      $userId
+     * @param bool     $addActionBar
+     * @param bool     $addFilters
+     * @param bool     $addExtraFields
+     * @param int|null $sessionId      when given, only answers recorded in this session (0 = base course, no
+     *                                 session) are returned -- required whenever the caller has already scoped
+     *                                 the surrounding report to one specific session (e.g. a session admin), so
+     *                                 this per-user answer table does not itself leak answers the user gave in a
+     *                                 different session the caller does not manage
      *
      * @return string
      */
@@ -117,7 +122,8 @@ class SurveyUtil
                 $addActionBar = true,
                 $addFilters = true,
                 $addExtraFields = true,
-                $lpItemId = 0
+                $lpItemId = 0,
+                ?int $sessionId = null
     ) {
         $em = Container::getEntityManager();
 
@@ -332,6 +338,14 @@ class SurveyUtil
         }
         if (true === api_get_configuration_value('show_surveys_base_in_sessions')) {
             self::addSessionCondition($answerQb, 'a.sessionId', api_get_session_id());
+        }
+        if (null !== $sessionId) {
+            if (empty($sessionId)) {
+                $answerQb->andWhere('(a.sessionId = :callerSessionId OR a.sessionId IS NULL)');
+            } else {
+                $answerQb->andWhere('a.sessionId = :callerSessionId');
+            }
+            $answerQb->setParameter('callerSessionId', $sessionId);
         }
         if (!empty($lpItemId)) {
             $answerQb->andWhere('a.lpItemId = :lpItem')->setParameter('lpItem', (int) $lpItemId);

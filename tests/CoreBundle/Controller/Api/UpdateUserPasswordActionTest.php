@@ -295,6 +295,27 @@ class UpdateUserPasswordActionTest extends WebTestCase
         self::assertTrue($repo->isPasswordValid($repo->find($admin->getId()), 'Original-Pass-1!'));
     }
 
+    public function testAdminCannotBlankTheirOwnPasswordViaGenericPatchWithAnEmptyPlainPassword(): void
+    {
+        // setPlainPassword() blanks the managed entity's hash to force Doctrine's dirty tracking,
+        // even when called with an empty string. Sending an explicit "" must still be rejected
+        // (not silently ignored), or the blanked hash would otherwise reach the database.
+        $client = static::createClient();
+        $root = $this->getAccessUrl();
+        $admin = $this->createUserOnUrl('update_pwd_genself_empty_'.uniqid(), $root, 'ROLE_GLOBAL_ADMIN');
+
+        $client->loginUser($admin);
+        $this->patchJson($client, '/api/users/'.$admin->getId(), ['plainPassword' => '']);
+
+        $this->assertResponseStatusCodeSame(400);
+
+        static::getContainer()->get(EntityManagerInterface::class)->clear();
+
+        /** @var UserRepository $repo */
+        $repo = static::getContainer()->get(UserRepository::class);
+        self::assertTrue($repo->isPasswordValid($repo->find($admin->getId()), 'Original-Pass-1!'));
+    }
+
     public function testAdminCannotChangeTheirOwnPasswordViaGenericPatchWithTheWrongCurrentPassword(): void
     {
         $client = static::createClient();

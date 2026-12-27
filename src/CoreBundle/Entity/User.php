@@ -1666,6 +1666,7 @@ class User implements UserInterface, EquatableInterface, ResourceInterface, Reso
     public function eraseCredentials(): void
     {
         $this->plainPassword = null;
+        $this->currentPassword = null;
     }
 
     /**

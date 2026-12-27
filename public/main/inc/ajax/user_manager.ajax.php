@@ -207,6 +207,12 @@ switch ($action) {
         echo json_encode($result);
         break;
     case 'generate_api_key':
+        // Mutates the current user's own API key: the real caller (profile.php) already
+        // sends this as POST, so requiring it here closes the GET-CSRF path without a token.
+        if ('POST' !== ($_SERVER['REQUEST_METHOD'] ?? '')) {
+            http_response_code(405);
+            exit;
+        }
         if (api_is_anonymous()) {
             echo '';
         } else {

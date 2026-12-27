@@ -86,6 +86,11 @@ switch ($action) {
         echo json_encode(['labels' => $labels, 'data' => $data]);
         exit;
     case 'add_student_to_boss':
+        if ('POST' !== ($_SERVER['REQUEST_METHOD'] ?? '')) {
+            http_response_code(405);
+            exit;
+        }
+
         $studentId = isset($_GET['student_id']) ? (int) $_GET['student_id'] : 0;
         $bossId = isset($_GET['boss_id']) ? (int) $_GET['boss_id'] : 0;
 

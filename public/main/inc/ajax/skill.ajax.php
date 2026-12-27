@@ -40,6 +40,9 @@ switch ($action) {
         break;
     case 'delete_skill':
         if (api_is_platform_admin() || api_is_hrm()) {
+            if (false === Security::check_token('get')) {
+                exit;
+            }
             // Close the session as we don't need it any further
             session_write_close();
             echo $skill->delete($_REQUEST['skill_id']);

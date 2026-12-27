@@ -157,6 +157,35 @@ if ($isDiagnosisLoadSearch) {
     api_protect_admin_script(true);
 }
 
+// The session reports take the session id from the request, and api_protect_admin_script(true) lets every
+// session admin in: a session admin only gets the sessions he manages, and no unscoped (empty id) report unless
+// he may manage all of them.
+if (in_array($action, [
+        'get_session_lp_progress',
+        'get_session_progress',
+        'get_exercise_progress',
+        'get_session_access_overview',
+        'get_survey_overview',
+        'get_exercise_grade',
+    ], true)
+    && !api_is_platform_admin()
+) {
+    $reportSessionId = (int) ($_GET['session_id'] ?? 0);
+    $manageAll = 'true' === api_get_setting('session.allow_session_admins_to_manage_all_sessions');
+    if (empty($reportSessionId) ? !$manageAll : !SessionManager::canManageSessionId($reportSessionId)) {
+        api_not_allowed(true);
+    }
+}
+
+// Whatever the role, the course of the exercise grade report must be one of the session.
+if ('get_exercise_grade' === $action
+    && (int) ($_GET['session_id'] ?? 0) > 0
+    && (int) ($_GET['course_id'] ?? 0) > 0
+    && !SessionManager::relation_session_course_exist((int) $_GET['session_id'], (int) $_GET['course_id'])
+) {
+    api_not_allowed(true);
+}
+
 $toRemove = ['extra_access_start_date', 'extra_access_end_date'];
 
 // Search features

@@ -51,6 +51,19 @@ final class SessionAccessControlTest extends AbstractApiTest
 
     // ---------------------------------------------------------------- helpers
 
+    public function testSessionReportsAreLimitedToManagedSessions(): void
+    {
+        $ajax = (string) file_get_contents(__DIR__.'/../../../public/main/inc/ajax/model.ajax.php');
+        foreach (['get_session_lp_progress', 'get_session_progress', 'get_exercise_progress', 'get_session_access_overview', 'get_survey_overview', 'get_exercise_grade'] as $report) {
+            $this->assertMatchesRegularExpression(
+                "/\\\$action, \\[[^\\]]*'".$report."'[^\\]]*\\], true\\)\\s*&& !api_is_platform_admin\\(\\)/",
+                $ajax,
+                $report
+            );
+        }
+        $this->assertStringContainsString('SessionManager::canManageSessionId($reportSessionId)', $ajax);
+    }
+
     private function conn(): Connection
     {
         return $this->getEntityManager()->getConnection();

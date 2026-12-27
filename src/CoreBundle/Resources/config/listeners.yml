@@ -166,6 +166,12 @@ services:
             - name: kernel.event_listener
               event: Symfony\Component\Security\Http\Event\CheckPassportEvent
 
+    # Refuses a disabled, soft-deleted or expired account on every firewall (no dispatcher:
+    # bubbles to all of them, see AccountStatusAuthenticationListener's own docblock).
+    Chamilo\CoreBundle\EventListener\AccountStatusAuthenticationListener:
+        tags:
+            - { name: kernel.event_listener, event: Symfony\Component\Security\Http\Event\CheckPassportEvent, method: checkAccountStatus }
+
     Chamilo\CoreBundle\EventListener\ApiPasswordLoginMfaListener:
         tags:
             - name: kernel.event_listener

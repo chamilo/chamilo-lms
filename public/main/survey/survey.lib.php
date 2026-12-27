@@ -2075,7 +2075,9 @@ class SurveyManager
                         $userId,
                         false,
                         false,
-                        false
+                        false,
+                        0,
+                        null !== $allowedSessionIds ? $sessionId : null
                     );
                     $table->setCellContents(++$row, 0, $answers);
                     $table->setCellContents(++$row, 1, '');

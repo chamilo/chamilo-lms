@@ -15,11 +15,15 @@ use Chamilo\CoreBundle\Entity\SessionCategory;
 use Chamilo\CoreBundle\Entity\SessionRelCourse;
 use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
 use Chamilo\CoreBundle\Entity\SessionRelUser;
+use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use DateTime;
 use Doctrine\ORM\EntityManagerInterface;
 use RuntimeException;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
@@ -29,7 +33,10 @@ class CreateSessionWithUsersAndCoursesAction
         private EntityManagerInterface $em,
         private ValidatorInterface $validator,
         private UserRepository $userRepo,
-        private CourseRepository $courseRepo
+        private CourseRepository $courseRepo,
+        private AccessUrlScopeHelper $accessUrlScopeHelper,
+        private AccessUrlHelper $accessUrlHelper,
+        private Security $security,
     ) {}
 
     public function __invoke(CreateSessionWithUsersAndCoursesInput $data): Session
@@ -75,9 +82,23 @@ class CreateSessionWithUsersAndCoursesAction
 
         $this->em->persist($session);
 
+        // A session manager (unlike an admin) may only enroll courses and users of their own
+        // access URL, so that one portal cannot pull another portal's courses/users into a
+        // session it creates.
+        $actor = $this->security->getUser();
+        $restrictToCurrentUrl = $actor instanceof User && !$this->security->isGranted('ROLE_ADMIN');
+
         $relCourses = [];
         $courses = [];
         foreach ($data->getCourseIds() as $courseId) {
+            if ($actor instanceof User && !$this->isCourseAllowedForActor($actor, (int) $courseId, $isAdmin)) {
+                continue;
+            }
+
+            if ($restrictToCurrentUrl && !$this->sessionManagerApiScope->isCourseOnCurrentUrl($actor, $courseId)) {
+                continue;
+            }
+
             $course = $this->courseRepo->find($courseId);
             if (!$course) {
                 continue;
@@ -99,6 +120,14 @@ class CreateSessionWithUsersAndCoursesAction
         }
 
         foreach ($data->getStudentIds() as $userId) {
+            if ($actor instanceof User && !$this->isUserAllowedForActor($actor, (int) $userId, $isAdmin)) {
+                continue;
+            }
+
+            if ($restrictToCurrentUrl && !$this->sessionManagerApiScope->isUserOnCurrentUrl($actor, $userId)) {
+                continue;
+            }
+
             $user = $this->userRepo->find($userId);
             if (!$user) {
                 continue;
@@ -136,6 +165,14 @@ class CreateSessionWithUsersAndCoursesAction
         }
 
         foreach ($data->getTutorIds() as $userId) {
+            if ($actor instanceof User && !$this->isUserAllowedForActor($actor, (int) $userId, $isAdmin)) {
+                continue;
+            }
+
+            if ($restrictToCurrentUrl && !$this->sessionManagerApiScope->isUserOnCurrentUrl($actor, $userId)) {
+                continue;
+            }
+
             $user = $this->userRepo->find($userId);
             if (!$user) {
                 continue;
@@ -195,5 +232,29 @@ class CreateSessionWithUsersAndCoursesAction
                 $this->em->persist($newEvaluation);
             }
         }
+    }
+
+    private function isCourseAllowedForActor(User $actor, int $courseId, bool $isAdmin): bool
+    {
+        if ($isAdmin) {
+            return $this->accessUrlScopeHelper->isCourseManaged($actor, $courseId);
+        }
+
+        return false !== $this->em->getConnection()->fetchOne(
+            'SELECT 1 FROM access_url_rel_course WHERE access_url_id = :urlId AND c_id = :courseId LIMIT 1',
+            ['urlId' => (int) $this->accessUrlHelper->getCurrent()?->getId(), 'courseId' => $courseId]
+        );
+    }
+
+    private function isUserAllowedForActor(User $actor, int $userId, bool $isAdmin): bool
+    {
+        if ($isAdmin) {
+            return $this->accessUrlScopeHelper->isUserManaged($actor, $userId);
+        }
+
+        return false !== $this->em->getConnection()->fetchOne(
+            'SELECT 1 FROM access_url_rel_user WHERE access_url_id = :urlId AND user_id = :userId LIMIT 1',
+            ['urlId' => (int) $this->accessUrlHelper->getCurrent()?->getId(), 'userId' => $userId]
+        );
     }
 }

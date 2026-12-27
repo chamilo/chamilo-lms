@@ -26,6 +26,8 @@ use Symfony\Contracts\Translation\LocaleAwareInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Environment;
 
+use const ENT_QUOTES;
+
 /**
  * E-mails and messages about the accounts: login data, confirmation of the e-mail address...
  */
@@ -205,6 +207,31 @@ final class UserAccountNotifier
             $subject,
             $content
         );
+    }
+
+    /**
+     * Tells a user, in his language, that an administrator has enabled his account.
+     */
+    public function notifyApproval(User $user): void
+    {
+        $locale = $user->getLocale() ?: null;
+        $t = fn (string $id): string => $this->translator->trans($id, [], null, $locale);
+        $setting = fn (string $name): string => (string) $this->settingsManager->getSetting($name, true);
+        $platform = $setting('platform.site_name');
+
+        $body = $t('Dear').' '.NameConventionHelper::cleanPersonName($user->getFirstname().' '.$user->getLastname()).",\n\n"
+            .\sprintf($t('Your account on %s has just been approved by one of our administrators.'), $platform)."\n"
+            .\sprintf($t('You can now login at %s using the login and the password you have provided.'), $this->getPlatformUrl())."\n\n"
+            .$t('Have fun,')."\n\n"
+            .NameConventionHelper::formatName($setting('admin.administrator_name'), $setting('admin.administrator_surname'))."\n"
+            .$t('Administrator').' '.$platform."\nT. ".$setting('admin.administrator_phone')."\n"
+            .$t('E-mail').' : '.$setting('admin.administrator_email');
+
+        $this->messageHelper->send(new OutgoingMessage(
+            (int) $user->getId(),
+            '['.$platform.'] '.\sprintf($t('Your registration on %s'), $platform),
+            nl2br(htmlspecialchars($body, ENT_QUOTES))
+        ));
     }
 
     /**

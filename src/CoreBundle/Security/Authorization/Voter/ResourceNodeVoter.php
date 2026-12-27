@@ -185,6 +185,17 @@ class ResourceNodeVoter extends Voter
                 break;
         }
 
+        // A learner is the creator of the node of their own submission: apply the submission rules before the
+        // creator shortcut, so the generic ResourceNode operations cannot bypass them.
+        $currentUser = $token->getUser();
+        if (\in_array($attribute, [self::EDIT, self::DELETE], true)
+            && 'student_publications' === $resourceTypeName
+            && $currentUser instanceof User
+            && !$this->mayChangeSubmission($attribute, $resourceNode, $currentUser)
+        ) {
+            return false;
+        }
+
         $user = $token->getUser();
         // Check if I'm the owner.
         $creator = $resourceNode->getCreator();
@@ -518,6 +529,42 @@ class ResourceNodeVoter extends Voter
      * Checks if the current request is viewing a document file that is embedded
      * inside a visible system announcement, delegating the heavy logic to PageHelper.
      */
+    /**
+     * Whether the submission rules let this user change a submission file. Teachers of its course are not bound by
+     * them; neither are assignment folders.
+     */
+    private function mayChangeSubmission(string $attribute, ResourceNode $resourceNode, User $user): bool
+    {
+        $submission = $this->entityManager->getRepository(CStudentPublication::class)->findOneBy(['resourceNode' => $resourceNode]);
+        if (!$submission instanceof CStudentPublication
+            || 'file' !== $submission->getFiletype()
+            || $submission->getUser()->getId() !== $user->getId()
+        ) {
+            return true;
+        }
+
+        $course = $submission->getFirstResourceLink()?->getCourse();
+        if (null === $course) {
+            return false;
+        }
+
+        if ($course->hasUserAsTeacher($user)
+            || $this->security->isGranted(self::ROLE_CURRENT_COURSE_SESSION_TEACHER)
+        ) {
+            return true;
+        }
+
+        if (1 !== (int) api_get_course_setting('student_delete_own_publication', $course)
+            || $submission->getQualificatorId() > 0
+            || null !== $submission->getDateOfQualification()
+        ) {
+            return false;
+        }
+
+        return self::DELETE === $attribute
+            || 'true' !== $this->settingsManager->getSetting('work.block_student_publication_edition');
+    }
+
     /**
      * Reading a course node needs VIEW on the course; changing or adding to it needs EDIT.
      * A course node without its course is admin-only.

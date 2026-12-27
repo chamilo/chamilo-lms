@@ -17,6 +17,8 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session as HttpSession;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
+use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
+use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 
 /**
  * Who a user may write to when the social network is on and messages to every platform user are not
@@ -113,6 +115,81 @@ final class UserRepositoryMessageRecipientsTest extends KernelTestCase
         $this->relate($sender, $bob, 3);
 
         $this->assertSame([$alice->getId()], $this->recipientIds($sender, 'alice'));
+    }
+
+    /**
+     * message.ajax.php's send_message action trusted the request's user_id with no relationship
+     * check at all, so any logged-in user could be CSRF'd (or simply call the endpoint directly)
+     * into messaging an arbitrary recipient even though the composer only ever offers friends
+     * (refs legacy-ajax-02). canSendMessageTo() is the server-side re-check added for that caller;
+     * it must agree with findUsersToSendMessage() on who is reachable.
+     */
+    public function testCanSendMessageToDeniesAStrangerButAllowsAConfirmedFriend(): void
+    {
+        $repo = self::getContainer()->get(UserRepository::class);
+        $sender = $this->createUser('cansend_sender');
+        $friend = $this->createUser('cansend_friend');
+        $stranger = $this->createUser('cansend_stranger');
+        $this->relate($sender, $friend, 3);
+        $this->relate($friend, $sender, 3);
+
+        self::assertTrue($repo->canSendMessageTo((int) $sender->getId(), (int) $friend->getId()));
+        self::assertFalse($repo->canSendMessageTo((int) $sender->getId(), (int) $stranger->getId()));
+    }
+
+    public function testCanSendMessageToNeverAllowsMessagingOneself(): void
+    {
+        $repo = self::getContainer()->get(UserRepository::class);
+        $sender = $this->createUser('cansend_self');
+
+        self::assertFalse($repo->canSendMessageTo((int) $sender->getId(), (int) $sender->getId()));
+    }
+
+    public function testCanSendMessageToAllowsAnyoneOnceSendingToAllPlatformUsersIsEnabled(): void
+    {
+        $repo = self::getContainer()->get(UserRepository::class);
+        self::getContainer()->get(SettingsManager::class)
+            ->updateSetting('message.allow_send_message_to_all_platform_users', 'true')
+        ;
+        $sender = $this->createUser('cansend_open_sender');
+        $stranger = $this->createUser('cansend_open_stranger');
+
+        self::assertTrue($repo->canSendMessageTo((int) $sender->getId(), (int) $stranger->getId()));
+    }
+
+    public function testCanSendMessageToAlwaysAllowsAPlatformAdminRegardlessOfRelation(): void
+    {
+        $repo = self::getContainer()->get(UserRepository::class);
+        $admin = $this->getAdmin();
+        $stranger = $this->createUser('cansend_admin_stranger');
+        // isPlatformAdmin() reads the authenticated token, so the admin must actually be logged in
+        // (message.ajax.php always calls canSendMessageTo() for api_get_user_id(), the current user).
+        self::getContainer()->get(TokenStorageInterface::class)->setToken(
+            new UsernamePasswordToken($admin, 'main', $admin->getRoles())
+        );
+
+        self::assertTrue($repo->canSendMessageTo((int) $admin->getId(), (int) $stranger->getId()));
+    }
+
+    public function testMessageAjaxSendMessageSourceReChecksTheRecipientServerSide(): void
+    {
+        $source = (string) file_get_contents(__DIR__.'/../../../../public/main/inc/ajax/message.ajax.php');
+        $start = strpos($source, "case 'send_message':");
+        self::assertNotFalse($start, 'send_message case is missing from message.ajax.php');
+        $end = strpos($source, 'break;', $start);
+        self::assertNotFalse($end);
+        $caseBody = substr($source, $start, $end - $start);
+
+        self::assertStringContainsString(
+            "'POST' !== (\$_SERVER['REQUEST_METHOD']",
+            $caseBody,
+            'send_message must stay POST-only so CsrfProtectionListener covers it.'
+        );
+        self::assertStringContainsString(
+            '->canSendMessageTo(',
+            $caseBody,
+            'send_message must re-check the recipient server-side instead of trusting the request.'
+        );
     }
 
     private function relate(User $user, User $friend, int $relationType): void

@@ -1142,6 +1142,50 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
     }
 
     /**
+     * Whether $currentUserId is allowed to send a message to $receiverId, applying the same
+     * platform/relationship rules findUsersToSendMessage() uses to build the recipient picker
+     * (allow_message_tool, allow_social_tool, allow_send_message_to_all_platform_users, and the
+     * friends-only fallback). Used to re-check the recipient server-side when the request names
+     * one directly, instead of trusting that it only came from that picker.
+     */
+    public function canSendMessageTo(int $currentUserId, int $receiverId): bool
+    {
+        if ($currentUserId === $receiverId) {
+            return false;
+        }
+
+        if ('true' !== $this->settingsManager->getSetting('allow_message_tool', true)) {
+            return false;
+        }
+
+        if ($this->userHelper->isPlatformAdmin()) {
+            return true;
+        }
+
+        $allowSendMessageToAllUsers = $this->settingsManager->getSetting('allow_send_message_to_all_platform_users', true);
+        $accessUrlId = $this->accessUrlHelper->isMultiple() ? $this->accessUrlHelper->getCurrentId() : 1;
+
+        $qb = $this->createQueryBuilder('u');
+        $this->addActiveAndNotAnonUserQueryBuilder($qb);
+        $this->addAccessUrlQueryBuilder($accessUrlId, $qb);
+
+        if ('true' === $this->settingsManager->getSetting('allow_social_tool', true)) {
+            if ('true' !== $allowSendMessageToAllUsers) {
+                $this->addOnlyMyFriendsQueryBuilder($currentUserId, $qb);
+            }
+        } elseif ('true' !== $allowSendMessageToAllUsers) {
+            return false;
+        }
+
+        $qb
+            ->andWhere('u.id = :receiverId')
+            ->setParameter('receiverId', $receiverId, Types::INTEGER)
+        ;
+
+        return null !== $qb->getQuery()->getOneOrNullResult();
+    }
+
+    /**
      * Get the list of HRM who have assigned this user.
      *
      * @return User[]

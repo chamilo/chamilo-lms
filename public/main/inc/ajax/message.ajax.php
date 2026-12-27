@@ -57,6 +57,13 @@ switch ($action) {
             exit;
         }
 
+        $receiverId = isset($_REQUEST['user_id']) ? (int) $_REQUEST['user_id'] : 0;
+
+        if (empty($receiverId) || !Container::getUserRepository()->canSendMessageTo(api_get_user_id(), $receiverId)) {
+            echo Display::return_message(get_lang('There was an error while trying to send the message.'), 'error');
+            exit;
+        }
+
         $courseId = isset($_REQUEST['course_id']) ? (int) $_REQUEST['course_id'] : 0;
         $sessionId = isset($_REQUEST['session_id']) ? (int) $_REQUEST['session_id'] : 0;
 
@@ -80,7 +87,7 @@ switch ($action) {
             }
         }
 
-        $result = MessageManager::send_message($_REQUEST['user_id'], $subject, $messageContent);
+        $result = MessageManager::send_message($receiverId, $subject, $messageContent);
         if ($result) {
             echo Display::return_message(get_lang('Your message has been sent.'), 'confirmation');
         } else {

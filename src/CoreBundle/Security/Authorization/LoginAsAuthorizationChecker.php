@@ -9,6 +9,7 @@ namespace Chamilo\CoreBundle\Security\Authorization;
 use Chamilo\CoreBundle\Entity\AccessUrlRelUser;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Symfony\Component\Security\Core\Role\RoleHierarchyInterface;
@@ -25,7 +26,9 @@ use const STUDENT;
  * Policy mirrors the historical Chamilo rules:
  *  1. Self-impersonation is forbidden.
  *  2. Target is a platform admin -> only a global platform admin may impersonate.
- *  3. Impersonator is a platform admin (non-global) -> may impersonate any non-admin.
+ *  3. Impersonator is a platform admin (non-global) -> may impersonate any non-admin
+ *     target that AccessUrlScopeHelper::canEditUser() also lets them edit (same access-URL
+ *     scoping as every other admin-facing endpoint; see history-authz-01).
  *  4. Impersonator is a session administrator (ROLE_SESSION_MANAGER) -> may impersonate
  *     only users with status STUDENT, plus COURSEMANAGER when the setting
  *     session.allow_session_admin_login_as_teacher is enabled, and only when the target is
@@ -44,6 +47,7 @@ final class LoginAsAuthorizationChecker
         private readonly UserRepository $userRepository,
         private readonly RoleHierarchyInterface $roleHierarchy,
         private readonly AccessUrlHelper $accessUrlHelper,
+        private readonly AccessUrlScopeHelper $accessUrlScopeHelper,
     ) {}
 
     /**
@@ -61,9 +65,10 @@ final class LoginAsAuthorizationChecker
             return $this->globalAdminCanEditAdmin($impersonator, $target);
         }
 
-        // Rule 3: impersonator is a platform admin -> may impersonate any non-admin target.
+        // Rule 3: impersonator is a platform admin -> may impersonate any non-admin target
+        // within their own access-URL scope.
         if ($this->isPlatformAdmin($impersonator)) {
-            return true;
+            return $this->accessUrlScopeHelper->canEditUser($impersonator, $target);
         }
 
         // Rule 4: session administrator path.

@@ -56,6 +56,50 @@ class LoginAsAuthorizationCheckerTest extends AbstractApiTest
         $this->assertFalse($this->decide($impersonator, $target));
     }
 
+    /**
+     * A non-global admin registered on a non-root URL may still impersonate a student who
+     * shares that same URL.
+     */
+    public function testPlainAdminCanImpersonateStudentOnOwnUrl(): void
+    {
+        $impersonator = $this->createUser('login_as_plain_admin_3', '', '', 'ROLE_ADMIN');
+        $childUrl = $this->moveToOtherUrl($impersonator);
+
+        $target = $this->createUser('login_as_own_url_student', '', '', 'ROLE_STUDENT');
+        $this->moveToOtherUrl($target, $childUrl);
+
+        $this->assertTrue($this->decide($impersonator, $target));
+    }
+
+    /**
+     * A non-global admin is confined to the access URL(s) they share with the target, exactly
+     * like AccessUrlScopeHelper::canEditUser() for editing; without it, any admin of one portal
+     * could impersonate a student who exists only on another one (history-authz-01).
+     */
+    public function testPlainAdminCannotImpersonateStudentOfAnotherUrl(): void
+    {
+        $impersonator = $this->createUser('login_as_plain_admin_4', '', '', 'ROLE_ADMIN');
+        $this->moveToOtherUrl($impersonator);
+
+        $target = $this->createUser('login_as_foreign_url_student', '', '', 'ROLE_STUDENT');
+        $this->moveToOtherUrl($target);
+
+        $this->assertFalse($this->decide($impersonator, $target));
+    }
+
+    /**
+     * A ROLE_GLOBAL_ADMIN registered at the topmost URL of a tree is unrestricted and keeps
+     * impersonating across every URL, same as AccessUrlScopeHelper::canEditUser().
+     */
+    public function testUnrestrictedGlobalAdminCanImpersonateStudentOfAnotherUrl(): void
+    {
+        $impersonator = $this->createUser('login_as_global_admin_2', '', '', 'ROLE_GLOBAL_ADMIN');
+        $target = $this->createUser('login_as_global_admin_target_student', '', '', 'ROLE_STUDENT');
+        $this->moveToOtherUrl($target);
+
+        $this->assertTrue($this->decide($impersonator, $target));
+    }
+
     // --- Session administrator paths ---------------------------------------------------
 
     public function testSessionAdminCanImpersonateLearnersOnlyByDefault(): void
@@ -100,20 +144,7 @@ class LoginAsAuthorizationCheckerTest extends AbstractApiTest
         $sessionAdmin = $this->createUser('login_as_sa_4', '', '', 'ROLE_SESSION_MANAGER');
         $learner = $this->createUserWithStatus('login_as_sa_here', STUDENT, 'ROLE_STUDENT');
         $foreigner = $this->createUserWithStatus('login_as_sa_elsewhere', STUDENT, 'ROLE_STUDENT');
-
-        $em = $this->getEntityManager();
-        $otherUrl = (new AccessUrl())
-            ->setUrl('https://other-portal.example.com/')
-            ->setDescription('')
-            ->setActive(1)
-            ->setCreator($this->getUser('admin'))
-            ->setParent($this->getAccessUrl())
-        ;
-        $em->persist($otherUrl);
-        foreach ($foreigner->getPortals() as $portal) {
-            $portal->setUrl($otherUrl);
-        }
-        $em->flush();
+        $this->moveToOtherUrl($foreigner);
 
         $this->assertTrue($this->decide($sessionAdmin, $learner));
         $this->assertFalse($this->decide($sessionAdmin, $foreigner));
@@ -219,6 +250,33 @@ class LoginAsAuthorizationCheckerTest extends AbstractApiTest
         $this->getEntityManager()->flush();
 
         return $user;
+    }
+
+    /**
+     * Reassigns $user from the current (default, root) access URL to $url, or to a freshly
+     * created child URL when none is given, so a user moved without that same $url shares no
+     * access URL with $user anymore. Returns the URL, so a second user can be moved to the
+     * same one.
+     */
+    private function moveToOtherUrl(User $user, ?AccessUrl $url = null): AccessUrl
+    {
+        $em = $this->getEntityManager();
+        if (null === $url) {
+            $url = (new AccessUrl())
+                ->setUrl('https://other-portal.example.com/')
+                ->setDescription('')
+                ->setActive(1)
+                ->setCreator($this->getUser('admin'))
+                ->setParent($this->getAccessUrl())
+            ;
+            $em->persist($url);
+        }
+        foreach ($user->getPortals() as $portal) {
+            $portal->setUrl($url);
+        }
+        $em->flush();
+
+        return $url;
     }
 
     private function linkRrhh(User $student, User $drh): void

@@ -46,8 +46,6 @@ module.exports = {
       },
       tertiary: {
         DEFAULT: colorWithOpacity("--color-tertiary-base"),
-        light: colorTint("--color-tertiary-base", 0.1),
-        border: colorTint("--color-tertiary-base", 0.3),
         gradient: colorWithOpacity("--color-tertiary-gradient"),
         "button-text": colorWithOpacity("--color-tertiary-button-text"),
       },

@@ -340,7 +340,7 @@ msgid "Sincerely"
 msgstr "პატივისცემით"
 
 msgid "Formula sample: sqrt( [x] / [y] ) * ( e ^ ( ln(pi) ) )"
-msgstr "ფორმულის ნიმუში: sqrt( [x] / [y] ) * ( e ^ ( ln(pi) ) )"
+msgstr "ფორმულის ნიმუში: sqrt( [x] \/ [y] ) * ( e ^ ( ln(pi) ) )"
 
 msgid "Variable ranges"
 msgstr "ცვლადის დიაპაზონები"
@@ -1263,6 +1263,9 @@ msgstr "ვარჯიშის დამთავრების ღილა�
 msgid "Hide question title"
 msgstr "კითხვის სათაურის დამალვა"
 
+msgid "Hide question type"
+msgstr "კითხვის ტიპის დამალვა"
+
 msgid "Question selection type"
 msgstr "კითხვის შერჩევის ტიპი"
 
@@ -1382,6 +1385,9 @@ msgstr "თვის ხედი"
 
 msgid "Weekly"
 msgstr "კვირეული"
+
+msgid "At once"
+msgstr "ერთდროულად"
 
 msgid "Daily"
 msgstr "ყოველდღიური"
@@ -3674,6 +3680,9 @@ msgstr "zip-ის გაშპროტება"
 
 msgid "Export as SCORM"
 msgstr "ექსპორტი SCORM-ად"
+
+msgid "Export as SCORM (offline)"
+msgstr "ექსპორტი SCORM-ად (ოფლაინ)"
 
 msgid "All day"
 msgstr "მთელი დღე"
@@ -6386,6 +6395,9 @@ msgstr "სპეციალური სრული სარეზერვ�
 
 msgid "Special let me select items"
 msgstr "სპეციალური ჩამოვარჩიო ელემენტები"
+
+msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
+msgstr "ექსპორტში შედის დოკუმენტები, რომლებიც მონახაზებია (გამოუქვეყნებელი): მათი ფაილის სახელი მთავრდება (#)-ით გაფართოებამდე."
 
 msgid "Allow coaches to edit inside course sessions"
 msgstr "ტრენერებს ნებართვის მიცემა კურსის სესიებში რედაქტირების"
@@ -14376,6 +14388,9 @@ msgstr "თქვენს სერვერს უნდა უზრუნვ
 msgid "PHP version"
 msgstr "PHP ვერსია"
 
+msgid "PHP server API (how PHP is run by the web server)"
+msgstr "PHP სერვერის API (როგორ მუშაობს PHP ვებ-სერვერთან)"
+
 msgid "Support"
 msgstr "მხარდაჭერა"
 
@@ -20591,6 +20606,9 @@ msgstr "შეამოწმეთ თქვენი ელფოსტა დ
 
 msgid "Link expired, please try again."
 msgstr "ბმული ვადაგასულია, გთხოვთ სცადოთ ხელახლა."
+
+msgid "This link has expired. Please use the link in the most recent notification email."
+msgstr "ეს ბმული ვადაგასულია. გთხოვთ, გამოიყენოთ ბმული უახლესი შეტყობინების ელფოსტიდან."
 
 msgid "Instructions for the password change procedure"
 msgstr "პაროლის შეცვლის პროცედურის ინსტრუქციები"
@@ -30117,6 +30135,12 @@ msgstr "შეტანის შეტყობინება მომხმ�
 msgid "Course sent to"
 msgstr "კურსი გაგზავნილია"
 
+msgid "Resend invitation"
+msgstr "მოწვევის ხელახლა გაგზავნა"
+
+msgid "Invitation resent to"
+msgstr "მოწვევა ხელახლა გაიგზავნა მიმღებთან:"
+
 msgid "An error occurred while sending the course."
 msgstr "შეცდომა მოხდა კურსის გაგზავნისას."
 
@@ -32960,6 +32984,12 @@ msgstr "ამ მოწვევის მიღებით, თქვენ �
 
 msgid "Showing %d of approximately %d result(s) for %s."
 msgstr "აჩვენებს %d დაახლოებით %d შედეგისგან %s-ისთვის."
+
+msgid "%d/%d items match your search."
+msgstr "%d\/%d ელემენტი შეესაბამება თქვენს ძიებას."
+
+msgid "Showing %d of %d result(s) for %s."
+msgstr "ნაჩვენებია %d %d შედეგიდან %s-ისთვის."
 
 msgid "Showing %d accessible result(s) for %s."
 msgstr "აჩვენებს %d ხელმისაწვდომ შედეგს %s-ისთვის."
@@ -38352,6 +38382,9 @@ msgstr "აირჩიეთ კითხვის ტიპი კითხვ
 msgid "Click to preview"
 msgstr "დააჭირეთ გადახედვისთვის"
 
+msgid "Thresholds need to be set for the question validation to work."
+msgstr "კითხვის ვალიდაციის მუშაობისთვის საჭიროა ზღვრების დაყენება."
+
 msgid "Hide preview"
 msgstr "გადახედვის დამალვა"
 
@@ -41547,8 +41580,29 @@ msgstr "მომხმარებლის დამატებითი ვ�
 msgid "JSON configuration for search prefilter fields."
 msgstr "JSON კონფიგურაცია ძიების წინასწარი ფილტრის ველებისთვის."
 
-msgid "This records the migrations your database already carries, and leaves the newer ones pending so the update can execute them. Your data is not modified."
-msgstr "ეს აღრიცხავს მიგრაციებს, რომლებიც თქვენს მონაცემთა ბაზას უკვე აქვს, და ტოვებს უფრო ახლებს მოლოდინში, რათა განახლებამ შეასრულოს ისინი. თქვენი მონაცემები არ იცვლება."
+msgid "Fill in the migration history"
+msgstr "მიგრაციის ისტორიის შევსება"
+
+msgid "Fill in the history"
+msgstr "ისტორიის შევსება"
+
+msgid "Doctrine, which runs the updates of Chamilo, needs a record in the version table for every migration applied to the database. Chamilo 2.0 and 3.0.0 created the database without these records, so the next update would try to apply every migration again over your current database."
+msgstr "Doctrine-ს, რომელიც ასრულებს Chamilo-ს განახლებებს, სჭირდება ჩანაწერი version ცხრილში ყოველი მიგრაციისთვის, რომელიც მონაცემთა ბაზაზეა გამოყენებული. Chamilo 2.0-მა და 3.0.0-მა მონაცემთა ბაზა შექმნეს ამ ჩანაწერების გარეშე, ამიტომ შემდეგი განახლება შეეცდებოდა ყველა მიგრაციის ხელახლა გამოყენებას თქვენს მიმდინარე მონაცემთა ბაზაზე."
+
+msgid "Your database structure already includes the changes of %s migrations."
+msgstr "თქვენი მონაცემთა ბაზის სტრუქტურა უკვე მოიცავს %s მიგრაციის ცვლილებებს."
+
+msgid "The changes of %s newer migrations are not applied yet."
+msgstr "%s უფრო ახალი მიგრაციის ცვლილებები ჯერ არ არის გამოყენებული."
+
+msgid "This action adds the %s missing records to the version table. These migrations are not executed again, and your data is not modified."
+msgstr "ეს მოქმედება ამატებს %s გამოტოვებულ ჩანაწერს version ცხრილში. ეს მიგრაციები ხელახლა არ სრულდება და თქვენი მონაცემები არ იცვლება."
+
+msgid "After this action, the update applies only the %s pending migrations."
+msgstr "ამ მოქმედების შემდეგ განახლება გამოიყენებს მხოლოდ %s მოლოდინში მყოფ მიგრაციას."
+
+msgid "After this action, your platform is up to date, and future updates work normally."
+msgstr "ამ მოქმედების შემდეგ თქვენი პლატფორმა განახლებულია და მომავალი განახლებები ნორმალურად მუშაობს."
 
 msgid "%s migrations recorded. Your platform can now be updated normally."
 msgstr "%s მიგრაცია ჩაიწერა. თქვენი პლატფორმა ახლა შეიძლება განახლდეს ჩვეულებრივად."
@@ -41556,11 +41610,23 @@ msgstr "%s მიგრაცია ჩაიწერა. თქვენი �
 msgid "%s migrations recorded, and %s are still pending. Run the update to execute them."
 msgstr "%s მიგრაცია აღირიცხა და %s კვლავ მოლოდინშია. გაუშვით განახლება მათ შესასრულებლად."
 
-msgid "No migration history: click to fix (or updates might break)"
-msgstr "მიგრაციის ისტორია არ არის: დააწკაპუნეთ გამოსასწორებლად (წინააღმდეგ შემთხვევაში განახლებები შეიძლება გაფუჭდეს)"
+msgid "Migration history is empty: fill in the missing records"
+msgstr "მიგრაციის ისტორია ცარიელია: შეავსეთ გამოტოვებული ჩანაწერები"
+
+msgid "Migration history is inconsistent: %s. Review it before you run the update"
+msgstr "მიგრაციის ისტორია არათანმიმდევრულია: %s. გადახედეთ მას განახლების გაშვებამდე"
+
+msgid "%s migrations older than the last executed one are not recorded"
+msgstr "%s მიგრაცია, რომელიც უფრო ძველია ბოლო შესრულებულზე, არ არის ჩაწერილი"
+
+msgid "%s records match no migration of this version"
+msgstr "%s ჩანაწერი არ შეესაბამება ამ ვერსიის არცერთ მიგრაციას"
 
 msgid "Migration history is recorded"
 msgstr "მიგრაციის ისტორია ჩაწერილია"
+
+msgid "%s migrations pending: execute them from the command line"
+msgstr "%s მიგრაცია მოლოდინშია: შეასრულეთ ისინი ბრძანების სტრიქონიდან"
 
 msgid "%s is present in the project root: delete it to close the upgrade endpoints"
 msgstr "%s არის პროექტის ძირში: წაშალეთ ის განახლების ბოლო წერტილების დასახურად"
@@ -43176,6 +43242,1464 @@ msgstr "კურსი"
 
 msgid "You have been enrolled in %s"
 msgstr "თქვენ ჩაირიცხეთ %s-ში"
+
+msgid "Delete CMS pages"
+msgstr "CMS გვერდების წაშლა"
+
+msgid "The following page will be deleted:"
+msgstr "შემდეგი გვერდი წაიშლება:"
+
+msgid "Pages in different languages are not automatically linked. Select only related pages."
+msgstr "სხვადასხვა ენაზე გვერდები ავტომატურად არ არის დაკავშირებული. აირჩიეთ მხოლოდ დაკავშირებული გვერდები."
+
+msgid "Select additional pages from other languages"
+msgstr "აირჩიეთ დამატებითი გვერდები სხვა ენებიდან"
+
+msgid "No other language pages were found in this category."
+msgstr "ამ კატეგორიაში სხვა ენის გვერდები ვერ მოიძებნა."
+
+msgid "Other language pages could not be loaded. You can still delete only the current page."
+msgstr "სხვა ენის გვერდების ჩატვირთვა ვერ მოხერხდა. მაინც შეგიძლიათ მხოლოდ მიმდინარე გვერდის წაშლა."
+
+msgid "Selected pages to delete:"
+msgstr "წასაშლელად შერჩეული გვერდები:"
+
+msgid "Delete selected pages"
+msgstr "შერჩეული გვერდების წაშლა"
+
+msgid "The following pages will be deleted:"
+msgstr "შემდეგი გვერდები წაიშლება:"
+
+msgid "A maximum of 100 pages can be deleted at once."
+msgstr "ერთდროულად მაქსიმუმ 100 გვერდის წაშლაა შესაძლებელი."
+
+msgid "Chart color palette"
+msgstr "დიაგრამის ფერთა პალიტრა"
+
+msgid "Upload a .color file to customize chart colors in the current visual theme."
+msgstr "ატვირთეთ .color ფაილი მიმდინარე ვიზუალურ თემაში დიაგრამის ფერების მორგებისთვის."
+
+msgid "One color per line: R,G,B,Alpha (RGB 0-255, Alpha 0-100; maximum 256 colors)."
+msgstr "ერთი ფერი თითო სტრიქონზე: R,G,B,Alpha (RGB 0-255, Alpha 0-100; მაქსიმუმ 256 ფერი)."
+
+msgid "Custom chart palette"
+msgstr "მორგებული დიაგრამის პალიტრა"
+
+msgid "Default chart palette"
+msgstr "ნაგულისხმევი დიაგრამის პალიტრა"
+
+msgid "Upload chart palette"
+msgstr "დიაგრამის პალიტრის ატვირთვა"
+
+msgid "Restore default palette"
+msgstr "ნაგულისხმევი პალიტრის აღდგენა"
+
+msgid "Remove chart palette"
+msgstr "დიაგრამის პალიტრის წაშლა"
+
+msgid "Restore the default chart palette for this theme?"
+msgstr "აღვადგინოთ ნაგულისხმევი დიაგრამის პალიტრა ამ თემისთვის?"
+
+msgid "Chart palette uploaded"
+msgstr "დიაგრამის პალიტრა ატვირთულია"
+
+msgid "Default chart palette restored"
+msgstr "ნაგულისხმევი დიაგრამის პალიტრა აღდგენილია"
+
+msgid "Select a .color file smaller than 16 KB."
+msgstr "აირჩიეთ .color ფაილი 16 კბ-ზე ნაკლები ზომით."
+
+msgid "The active visual theme has no assets directory. Install its theme files or select another theme to upload a chart palette."
+msgstr "აქტიურ ვიზუალურ თემას არ აქვს assets დირექტორია. დააინსტალირეთ მისი თემის ფაილები ან აირჩიეთ სხვა თემა დიაგრამის პალიტრის ასატვირთად."
+
+msgid "Selecting a color theme only previews its colors. Click 'Select as current theme' to activate it."
+msgstr "ფერთა თემის არჩევა მხოლოდ მის ფერებს აჩვენებს. გასააქტიურებლად დააწკაპუნეთ „არჩევა მიმდინარე თემად“."
+
+msgid "Chart palettes and logos belong to the active visual theme, not the previewed color theme."
+msgstr "დიაგრამის პალიტრები და ლოგოები ეკუთვნის აქტიურ ვიზუალურ თემას და არა წინასწარ ნანახ ფერთა თემას."
+
+msgid "Color theme (preview)"
+msgstr "ფერთა თემა (წინასწარი ნახვა)"
+
+msgid "The themes storage is not writable. Check its file permissions before saving."
+msgstr "თემების საცავი ჩაწერადი არ არის. შენახვამდე შეამოწმეთ ფაილის უფლებები."
+
+msgid "The recording will be saved with the correction."
+msgstr "ჩანაწერი შეინახება შესწორებასთან ერთად."
+
+msgid "Create linked exercise"
+msgstr "დაკავშირებული სავარჯიშოს შექმნა"
+
+msgid "Questions will be shared between both exercises. Editing a shared question affects both exercises. Continue?"
+msgstr "კითხვები გაზიარებული იქნება ორივე სავარჯიშოს შორის. გაზიარებული კითხვის რედაქტირება გავლენას ახდენს ორივე სავარჯიშოზე. გაგრძელება?"
+
+msgid "Linked exercise created"
+msgstr "დაკავშირებული სავარჯიშო შეიქმნა"
+
+msgid "My Files: total storage quota per user (MB)"
+msgstr "ჩემი ფაილები: საერთო საცავის კვოტა თითო მომხმარებელზე (მბ)"
+
+msgid "Maximum total size in MB of personal files owned by each user. 0 means unlimited. This does not affect course quotas or BuyCourses benefits."
+msgstr "თითოეული მომხმარებლის პირადი ფაილების მაქსიმალური საერთო ზომა მბ-ში. 0 ნიშნავს შეუზღუდავს. ეს არ მოქმედებს კურსის კვოტებზე ან BuyCourses-ის სარგებელზე."
+
+msgid "Dropbox: total storage quota per user (MB)"
+msgstr "Dropbox: საერთო საცავის კვოტა თითო მომხმარებელზე (მბ)"
+
+msgid "Maximum combined size of files uploaded by one user across courses. 0 means unlimited. Recipients do not incur a second charge."
+msgstr "ერთი მომხმარებლის მიერ კურსებში ატვირთული ფაილების მაქსიმალური კომბინირებული ზომა. 0 ნიშნავს შეუზღუდავს. მიმღებებს მეორე დატვირთვა არ ეკისრებათ."
+
+msgid "Dropbox: total storage quota per course (MB)"
+msgstr "Dropbox: საერთო საცავის კვოტა თითო კურსზე (მბ)"
+
+msgid "Maximum combined size of Dropbox files for one course, including sessions. 0 means unlimited. Separate from the Documents course quota."
+msgstr "ერთი კურსის Dropbox ფაილების მაქსიმალური კომბინირებული ზომა, სესიების ჩათვლით. 0 ნიშნავს შეუზღუდავს. განცალკევებულია Documents კურსის კვოტისგან."
+
+msgid "Dropbox storage quotas are enabled. Please upload files from the new Dropbox interface."
+msgstr "Dropbox-ის საცავის კვოტები ჩართულია. გთხოვთ, ფაილები ატვირთოთ ახალი Dropbox ინტერფეისიდან."
+
+msgid "Your Dropbox storage quota has been reached. Delete some sent files or contact an administrator to increase the limit."
+msgstr "თქვენი Dropbox-ის საცავის კვოტა ამოწურულია. წაშალეთ ზოგიერთი გაგზავნილი ფაილი ან დაუკავშირდით ადმინისტრატორს ლიმიტის გასაზრდელად."
+
+msgid "The Dropbox storage quota for this course has been reached. Delete some sent files or contact a teacher or administrator."
+msgstr "ამ კურსის Dropbox-ის საცავის კვოტა ამოწურულია. წაშალეთ ზოგიერთი გაგზავნილი ფაილი ან დაუკავშირდით მასწავლებელს ან ადმინისტრატორს."
+
+msgid "This file exceeds the maximum size allowed for Dropbox. Choose a smaller file."
+msgstr "ეს ფაილი აღემატება Dropbox-ისთვის დაშვებულ მაქსიმალურ ზომას. აირჩიეთ უფრო პატარა ფაილი."
+
+msgid "Show maximum score per question during the test"
+msgstr "ტესტის დროს თითო კითხვაზე მაქსიმალური ქულის ჩვენება"
+
+msgid "Expired certificates"
+msgstr "ვადაგასული სერტიფიკატები"
+
+msgid "Disable account"
+msgstr "ანგარიშის გამორთვა"
+
+msgid "Disable selected accounts"
+msgstr "არჩეული ანგარიშების გამორთვა"
+
+msgid "Are you sure you want to disable the selected accounts?"
+msgstr "დარწმუნებული ხართ, რომ გსურთ არჩეული ანგარიშების გამორთვა?"
+
+msgid "Disabled users cannot sign in until an administrator reactivates their account."
+msgstr "გამორთულ მომხმარებლებს შესვლა არ შეუძლიათ, სანამ ადმინისტრატორი არ გაააქტიურებს მათ ანგარიშს."
+
+msgid "SVG only (maximum 256 KB)"
+msgstr "მხოლოდ SVG (მაქსიმუმ 256 კბ)"
+
+msgid "The web updater must temporarily write to the whole Chamilo installation at %s to replace application code. Grant the web server write access only for the update, then restore restricted ownership and permissions. Do not use chmod 777."
+msgstr "ვებ-განახლებამ დროებით უნდაიწეროს მთელ Chamilo ინსტალაციაზე %s-ზე აპლიკაციის კოდის ჩასანაცვლებლად. მიანიჭეთ ვებ-სერვერს ჩაწერის უფლება მხოლოდ განახლებისთვის, შემდეგ აღადგინეთ შეზღუდული მფლობელობა და უფლებები. არ გამოიყენოთ chmod 777."
+
+msgid "Example Linux command (review before running): %s"
+msgstr "Linux-ის მაგალითი ბრძანება (გადახედეთ გაშვებამდე): %s"
+
+msgid "Composer dependencies have changed or vendor/autoload.php is missing. The web updater deliberately preserves vendor/ and cannot finish this update without matching PHP dependencies. Deploy them separately as the deployment owner; do not run Composer as the web server user."
+msgstr "Composer-ის დამოკიდებულებები შეიცვალა ან vendor/autoload.php აკლია. ვებ-განახლება განზრახ ინახავს vendor/-ს და ვერ დაასრულებს ამ განახლებას შესაბამისი PHP დამოკიდებულებების გარეშე. განათავსეთ ისინი ცალკე განლაგების მფლობელის სახით; არ გაუშვათ Composer ვებ-სერვერის მომხმარებლის სახით."
+
+msgid "The staged update does not contain compiled frontend entrypoints. Use a release package with public/build assets; Yarn is not required on a correctly packaged production server."
+msgstr "მომზადებულ განახლებას არ აქვს კომპილირებული frontend შესვლის წერტილები. გამოიყენეთ გამოშვების პაკეტი public/build აქტივებით; Yarn არ არის საჭირო სწორად შეფუთულ საწარმოო სერვერზე."
+
+msgid "The update package requires additional deployment steps before the installation can be considered complete. Review the warnings and install a complete release package."
+msgstr "განახლების პაკეტს სჭირდება დამატებითი განლაგების ნაბიჯები, სანამ ინსტალაცია დასრულებულად ჩაითვლება. გადახედეთ გაფრთხილებებს და დააინსტალირეთ სრული გამოშვების პაკეტი."
+
+msgid "The PHP CLI used by the web updater is missing the mbstring extension (mb_ord, mb_strlen or mb_detect_encoding). Install or enable mbstring for the CLI PHP version, check php --ini and php -m, then retry cache:clear."
+msgstr "ვებ-განახლების მიერ გამოყენებულ PHP CLI-ს აკლია mbstring გაფართოება (mb_ord, mb_strlen ან mb_detect_encoding). დააინსტალირეთ ან ჩართეთ mbstring CLI PHP ვერსიისთვის, შეამოწმეთ php --ini და php -m, შემდეგ ხელახლა სცადეთ cache:clear."
+
+msgid "Temporary update permissions"
+msgstr "დროებითი განახლების უფლებები"
+
+msgid "The web server must temporarily write to the Chamilo code to apply this update. Review the actual installation path and account before running commands. Never use chmod 777."
+msgstr "ვებ-სერვერმა დროებით უნდაიწეროს Chamilo-ს კოდზე ამ განახლების გამოსაყენებლად. გადახედეთ რეალურ ინსტალაციის გზას და ანგარიშს ბრძანებების გაშვებამდე. არასოდეს გამოიყენოთ chmod 777."
+
+msgid "Restore permissions after the update"
+msgstr "უფლებების აღდგენა განახლების შემდეგ"
+
+msgid "These commands use the original root and var directory owners captured at the first apply-plan check. They are examples only: do not run recursive ownership changes on installations with mixed file ownership. Restore ACLs and file modes separately if necessary."
+msgstr "ეს ბრძანებები იყენებს ორიგინალ root და var დირექტორიების მფლობელებს, რომლებიც დაფიქსირდა პირველი apply-plan შემოწმებისას. ისინი მხოლოდ მაგალითებია: არ გაუშვათ რეკურსიული მფლობელობის ცვლილებები შერეული ფაილის მფლობელობის მქონე ინსტალაციებზე. საჭიროების შემთხვევაში ACL-ები და ფაილის რეჟიმები ცალკე აღადგინეთ."
+
+msgid "The original ownership snapshot could not be saved. Record ownership manually before changing permissions."
+msgstr "ორიგინალი მფლობელობის სნეპშოტის შენახვა ვერ მოხერხდა. ჩაიწერეთ მფლობელობა ხელით უფლებების შეცვლამდე."
+
+msgid "Only use these example commands if the installation originally had uniform ownership. Restore any mixed ownership or ACLs from your own backup."
+msgstr "გამოიყენეთ ეს მაგალითი ბრძანებები მხოლოდ იმ შემთხვევაში, თუ ინსტალაციას თავდაპირველად ერთგვაროვანი მფლობელობა ჰქონდა. აღადგინეთ ნებისმიერი შერეული მფლობელობა ან ACL თქვენი საკუთარი სარეზერვო ასლიდან."
+
+msgid "Database migrations can modify the database. Select them only after confirming backups and permissions."
+msgstr "მონაცემთა ბაზის მიგრაციებმა შეიძლება შეცვალონ მონაცემთა ბაზა. აირჩიეთ ისინი მხოლოდ სარეზერვო ასლებისა და უფლებების დადასტურების შემდეგ."
+
+msgid "These commands can modify the cache or the database. Confirm backups before continuing."
+msgstr "ამ ბრძანებებმა შეიძლება შეცვალონ ქეში ან მონაცემთა ბაზა. დაადასტურეთ სარეზერვო ასლები გაგრძელებამდე."
+
+msgid "I understand that database migrations can modify the database."
+msgstr "მე მესმის, რომ მონაცემთა ბაზის მიგრაციებმა შეიძლება შეცვალონ მონაცემთა ბაზა."
+
+msgid "Post-apply actions are blocked because the release package readiness checks failed. Resolve those errors and review post-apply checks again."
+msgstr "გამოყენების შემდგომი მოქმედებები დაბლოკილია, რადგან გამოშვების პაკეტის მზადყოფნის შემოწმებები ჩავარდა. მოაგვარეთ ეს შეცდომები და ხელახლა გადახედეთ გამოყენების შემდგომ შემოწმებებს."
+
+msgid "The import finished, but some content could not be restored: %s"
+msgstr "იმპორტი დასრულდა, მაგრამ ზოგიერთი შიგთავსის აღდგენა ვერ მოხერხდა: %s"
+
+msgid "SCORM learning paths were not imported. To import them, enable SCORM import within course import in the learning path settings."
+msgstr "SCORM სასწავლო ბილიკები არ იმპორტირებულა. მათი იმპორტისთვის ჩართეთ SCORM იმპორტი კურსის იმპორტში სასწავლო ბილიკის პარამეტრებში."
+
+msgid "Number of users by language"
+msgstr "მომხმარებლების რაოდენობა ენების მიხედვით"
+
+msgid "All languages"
+msgstr "ყველა ენა"
+
+msgid "Select a ZIP file smaller than 10 MB."
+msgstr "აირჩიეთ ZIP ფაილი 10 მბ-ზე ნაკლები."
+
+msgid "Color theme imported"
+msgstr "ფერის თემა იმპორტირებულია"
+
+msgid "Theme renamed"
+msgstr "თემა გადარქმეულია"
+
+msgid "Delete color theme"
+msgstr "ფერის თემის წაშლა"
+
+msgid "Delete this theme permanently? This is only possible when it is not in use."
+msgstr "წაშალოთ ეს თემა სამუდამოდ? ეს შესაძლებელია მხოლოდ მაშინ, როცა ის არ გამოიყენება."
+
+msgid "Theme deleted"
+msgstr "თემა წაშლილია"
+
+msgid "Import color theme ZIP"
+msgstr "ფერის თემის ZIP-ის იმპორტი"
+
+msgid "New theme name"
+msgstr "ახალი თემის სახელი"
+
+msgid "Import theme ZIP"
+msgstr "თემის ZIP-ის იმპორტი"
+
+msgid "Export theme ZIP"
+msgstr "თემის ZIP-ის ექსპორტი"
+
+msgid "Rename theme"
+msgstr "თემის გადარქმევა"
+
+msgid "Delete theme"
+msgstr "თემის წაშლა"
+
+msgid "Certificates whose validity period has ended."
+msgstr "სერტიფიკატები, რომელთა მოქმედების ვადა ამოიწურა."
+
+msgid "External ID"
+msgstr "გარე ID"
+
+msgid "Generate TXT"
+msgstr "TXT-ის გენერაცია"
+
+msgid "Generate XLSX"
+msgstr "XLSX-ის გენერაცია"
+
+msgid "Allow inviting non-friends to social groups"
+msgstr "არამეგობრების მოწვევის ნებართვა სოციალურ ჯგუფებში"
+
+msgid "By default (off), the admin or moderator of a social group can only invite their own friends to it. Enable this to let them invite any user of the platform."
+msgstr "ნაგულისხმევად (გამორთული), სოციალური ჯგუფის ადმინისტრატორს ან მოდერატორს შეუძლია მხოლოდ საკუთარი მეგობრების მოწვევა. ჩართეთ ეს, რათა მათ შეძლონ პლატფორმის ნებისმიერი მომხმარებლის მოწვევა."
+
+msgid "Some of the selected users cannot be invited and were skipped"
+msgstr "შერჩეული მომხმარებლებიდან ზოგიერთის მოწვევა შეუძლებელია და ისინი გამოტოვებულია"
+
+msgid "Your first message in this thread must contain at least %d words (currently %d)."
+msgstr "ამ თემაში თქვენი პირველი შეტყობინება უნდა უნდააჩნდეს მინიმუმ %d სიტყვა (ამჟამად %d)."
+
+msgid "Your next messages in this thread must contain at least %d words (currently %d)."
+msgstr "ამ თემაში თქვენი შემდეგი შეტყობინებები უნდა გააჩნდეს მინიმუმ %d სიტყვა (ამჟამად %d)."
+
+msgid "Share of the thread's posts"
+msgstr "თემის პოსტების წილი"
+
+msgid "AI course analyzer is disabled for this course."
+msgstr "AI კურსის ანალიზატორი ამ კურსისთვის გამორთულია."
+
+msgid "AI-assisted skills mapping"
+msgstr "AI-დახმარებით უნარების რუკირება"
+
+msgid "Add selected skills to referential and Gradebook"
+msgstr "შერჩეული უნარების დამატება რეფერენციალსა და Gradebook-ში"
+
+msgid "Analyzing course, please wait…"
+msgstr "კურსის ანალიზი, გთხოვთ დაელოდოთ…"
+
+msgid "Back to AI course analyzer"
+msgstr "დაბრუნება AI კურსის ანალიზატორზე"
+
+msgid "Course content and existing skills may be sent to an external AI provider. Only continue if sharing is authorized."
+msgstr "კურსის შინაარსი და არსებული უნარები შეიძლება გაიგზავნოს გარე AI პროვაიდერთან. გააგრძელეთ მხოლოდ იმ შემთხვევაში, თუ გაზიარება ავტორიზებულია."
+
+msgid "Criteria"
+msgstr "კრიტერიუმები"
+
+msgid "Existing skill"
+msgstr "არსებული უნარი"
+
+msgid "Match course content with existing skills or propose new skills for administrator approval."
+msgstr "შეადარეთ კურსის შინაარსი არსებულ უნარებს ან შემოგვთავაზეთ ახალი უნარები ადმინისტრატორის დასამტკიცებლად."
+
+msgid "New skill"
+msgstr "ახალი უნარი"
+
+msgid "Only a platform administrator can create new skills."
+msgstr "ახალი უნარების შექმნა მხოლოდ პლატფორმის ადმინისტრატორს შეუძლია."
+
+msgid "Parent skill"
+msgstr "მშობელი უნარი"
+
+msgid "Review all suggestions before adding skills. AI suggestions never change the referential automatically."
+msgstr "გადახედეთ ყველა შემოთავაზებას უნარების დამატებამდე. AI-ის შემოთავაზებები რეფერენციალს ავტომატურად არასოდეს ცვლის."
+
+msgid "Review suggested skills"
+msgstr "შემოთავაზებული უნარების გადახედვა"
+
+msgid "Suggest skills for this course"
+msgstr "უნარების შემოთავაზება ამ კურსისთვის"
+
+msgid "The selected session is used for analysis. Approved skills are attached to the main course Gradebook."
+msgstr "ანალიზისთვის გამოიყენება შერჩეული სესია. დამტკიცებული უნარები მიებმება მთავარი კურსის Gradebook-ს."
+
+msgid "You can review suggestions, but you do not have permission to assign skills to Gradebook."
+msgstr "შეგიძლიათ გადახედოთ შემოთავაზებებს, მაგრამ არ გაქვთ უფლება უნარების მინიჭებისა Gradebook-ზე."
+
+msgid "Invalid JSON syntax"
+msgstr "არასწორი JSON სინტაქსი"
+
+msgid "Conversations"
+msgstr "საუბრები"
+
+msgid "Published and archived trees are read-only. To make changes, duplicate the tree, edit the new draft, and publish it. Publishing a new tree automatically archives the previously published tree for the same portal."
+msgstr "გამოქვეყნებული და დაარქივებული ხეები მხოლოდ წასაკითხია. ცვლილებებისთვის დააკოპირეთ ხე, შეცვალეთ ახალი მონახაზი და გამოაქვეყნეთ. ახალი ხის გამოქვეყნება ავტომატურად დააარქივებს იმავე პორტალისთვის ადრე გამოქვეყნებულ ხეს."
+
+msgid "Use View conversations on any tree to review its conversation logs, even when the count is zero."
+msgstr "ნებისმიერ ხეზე გამოიყენეთ „საუბრების ნახვა“, რათა გადახედოთ მის საუბრების ჟურნალებს, თუნდაც რაოდენობა ნული იყოს."
+
+msgid "Download an example file, edit its questions and options, then import it. The examples work without an existing ticket project; add ticket escalation after importing if needed."
+msgstr "ჩამოტვირთეთ მაგალითის ფაილი, შეცვალეთ კითხვები და ვარიანტები, შემდეგ იმპორტირეთ. მაგალითები მუშაობს არსებული ტიკეტის პროექტის გარეშე; საჭიროების შემთხვევაში იმპორტის შემდეგ დაამატეთ ტიკეტის ესკალაცია."
+
+msgid "Download JSON example"
+msgstr "JSON მაგალითის ჩამოტვირთვა"
+
+msgid "Download CSV example"
+msgstr "CSV მაგალითის ჩამოტვირთვა"
+
+msgid "Page backgrounds"
+msgstr "გვერდის ფონები"
+
+msgid "Images shown at the bottom of some pages, repeated horizontally. Upload a PNG, JPEG or WebP image (2 MB maximum) to replace one, or hide it."
+msgstr "სურათები, რომლებიც ზოგიერთი გვერდის ქვედა ნაწილში ჩანს, ჰორიზონტალურად გამეორებით. ატვირთეთ PNG, JPEG ან WebP სურათი (მაქსიმუმ 2 მბ) ერთ-ერთის ჩასანაცვლებლად ან დასამალად."
+
+msgid "Uploaded image"
+msgstr "ატვირთული სურათი"
+
+msgid "Image of the theme"
+msgstr "თემის სურათი"
+
+msgid "Restore the image of the theme"
+msgstr "თემის სურათის აღდგენა"
+
+msgid "Select a PNG, JPEG or WebP image smaller than 2 MB."
+msgstr "აირჩიეთ PNG, JPEG ან WebP სურათი 2 მბ-ზე ნაკლები."
+
+msgid "Delete the uploaded image and restore the image of the theme?"
+msgstr "წავშალოთ ატვირთული სურათი და აღვადგინოთ თემის სურათი?"
+
+msgid "Theme image restored"
+msgstr "თემის სურათი აღდგენილია"
+
+msgid "Login page (visitors who are not signed in)"
+msgstr "შესვლის გვერდი (ვიზიტორები, რომლებიც არ არიან შესული)"
+
+msgid "Interface of signed-in users"
+msgstr "შესული მომხმარებლების ინტერფეისი"
+
+msgid "Too many results. Please refine your search."
+msgstr "ძალიან ბევრი შედეგი. გთხოვთ დააზუსტოთ ძიება."
+
+msgid "Password fortress: visual preview"
+msgstr "პაროლის ციხე-სიმაგრე: ვიზუალური გადახედვა"
+
+msgid "Try an example password to explore the visual indicator. Do not enter a real password here."
+msgstr "სცადეთ მაგალითის პაროლი ვიზუალური ინდიკატორის შესასწავლად. აქ ნამდვილი პაროლი არ შეიყვანოთ."
+
+msgid "Example password"
+msgstr "მაგალითის პაროლი"
+
+msgid "Show or hide example password"
+msgstr "მაგალითის პაროლის ჩვენება ან დამალვა"
+
+msgid "Illustration only. Passwords are not submitted or stored, and the existing security rules still apply."
+msgstr "მხოლოდ ილუსტრაცია. პაროლები არ იგზავნება და არ ინახება, ხოლო არსებული უსაფრთხოების წესები კვლავ მოქმედებს."
+
+msgid "Illustration only. The configured password policy is enforced by the existing form validation."
+msgstr "მხოლოდ ილუსტრაცია. კონფიგურირებული პაროლის პოლიტიკა აღსრულდება არსებული ფორმის ვალიდაციით."
+
+msgid "Unprotected"
+msgstr "დაუცველი"
+
+msgid "Fence"
+msgstr "ღობე"
+
+msgid "Palisade"
+msgstr "პალისადი"
+
+msgid "Stone walls"
+msgstr "ქვის კედლები"
+
+msgid "Castle"
+msgstr "ციხე-სიმაგრე"
+
+msgid "Fortified castle"
+msgstr "გამაგრებული ციხე-სიმაგრე"
+
+msgid "Visual guide only"
+msgstr "მხოლოდ ვიზუალური სახელმძღვანელო"
+
+msgid "Treasure stolen"
+msgstr "განძი მოპარულია"
+
+msgid "Attack blocked"
+msgstr "შეტევა დაბლოკილია"
+
+msgid "Automation"
+msgstr "ავტომატიზაცია"
+
+msgid "Configure actions to run when the course opens or closes."
+msgstr "დააკონფიგურირეთ მოქმედებები, რომლებიც შესრულდება კურსის გახსნის ან დახურვისას."
+
+msgid "Course opens now"
+msgstr "კურსი ახლა იხსნება"
+
+msgid "Course ends now"
+msgstr "კურსი ახლა მთავრდება"
+
+msgid "Add action"
+msgstr "მოქმედების დამატება"
+
+msgid "Configured actions"
+msgstr "კონფიგურირებული მოქმედებები"
+
+msgid "No actions configured"
+msgstr "მოქმედებები არ არის კონფიგურირებული"
+
+msgid "Make content visible"
+msgstr "შიგთავსის ხილვადობა"
+
+msgid "Make content invisible"
+msgstr "შიგთავსის დამალვა"
+
+msgid "Send survey invitation"
+msgstr "გამოკითხვის მოწვევის გაგზავნა"
+
+msgid "Send certificates to students"
+msgstr "სერტიფიკატების გაგზავნა სტუდენტებისთვის"
+
+msgid "Change course visibility"
+msgstr "კურსის ხილვადობის შეცვლა"
+
+msgid "Execute the configured course actions now? Completed actions will not run again."
+msgstr "შესრულდეს კონფიგურირებული კურსის მოქმედებები ახლა? დასრულებული მოქმედებები აღარ გაეშვება."
+
+msgid "Unable to load automation"
+msgstr "ავტომატიზაციის ჩატვირთვა შეუძლებელია"
+
+msgid "Automation action failed"
+msgstr "ავტომატიზაციის მოქმედება ვერ შესრულდა"
+
+msgid "pending"
+msgstr "მოლოდინში"
+
+msgid "running"
+msgstr "მიმდინარეობს"
+
+msgid "success"
+msgstr "წარმატება"
+
+msgid "This action is already configured."
+msgstr "ეს მოქმედება უკვე კონფიგურირებულია."
+
+msgid "Personality survey"
+msgstr "პიროვნების გამოკითხვა"
+
+msgid "Personality surveys use preference categories and do not generate grades."
+msgstr "პიროვნების გამოკითხვები იყენებს უპირატესობის კატეგორიებს და არ ქმნის ნიშნებს."
+
+msgid "Personality categories"
+msgstr "პიროვნების კატეგორიები"
+
+msgid "Define preference categories before adding personality questions. Each answer option must belong to a category."
+msgstr "განსაზღვრეთ უპირატესობის კატეგორიები პიროვნების კითხვების დამატებამდე. თითოეული პასუხის ვარიანტი უნდა ეკუთვნოდეს კატეგორიას."
+
+msgid "Personality category"
+msgstr "პიროვნების კატეგორია"
+
+msgid "Select a personality category for every answer option. The survey will display a preference profile, not a grade."
+msgstr "აირჩიეთ პიროვნების კატეგორია ყოველი პასუხის ვარიანტისთვის. გამოკითხვა აჩვენებს უპირატესობის პროფილს და არა ნიშანს."
+
+msgid "Every personality option must have a valid category."
+msgstr "ყოველ პიროვნების ვარიანტს უნდა ჰქონდეს მოქმედი კატეგორია."
+
+msgid "Could not add category"
+msgstr "კატეგორიის დამატება ვერ მოხერხდა"
+
+msgid "Category choice"
+msgstr "კატეგორიის არჩევანი"
+
+msgid "Most / least agreement"
+msgstr "ყველაზე მეტი / ყველაზე ნაკლები თანხმობა"
+
+msgid "Agreement scale"
+msgstr "თანხმობის სკალა"
+
+msgid "Preference ranking"
+msgstr "უპირატესობის რანჟირება"
+
+msgid "Survey type"
+msgstr "გამოკითხვის ტიპი"
+
+msgid "Preference scores are descriptive, not grades or a clinical assessment."
+msgstr "უპირატესობის ქულები აღწერითია და არ წარმოადგენს ნიშნებს ან კლინიკურ შეფასებას."
+
+msgid "Preference score"
+msgstr "უპირატესობის ქულა"
+
+msgid "Your personality profile"
+msgstr "თქვენი პიროვნების პროფილი"
+
+msgid "Personality profile — all learners"
+msgstr "პიროვნების პროფილი — ყველა მსმენელი"
+
+msgid "Most like me"
+msgstr "ყველაზე მეტად მსგავსი"
+
+msgid "Least like me"
+msgstr "ყველაზე ნაკლებად მსგავსი"
+
+msgid "Use the arrows to rank these options from most to least preferred."
+msgstr "ისრებით დაალაგეთ ეს ვარიანტები ყველაზე სასურველიდან ყველაზე ნაკლებად სასურველამდე."
+
+msgid "Select rating"
+msgstr "აირჩიეთ შეფასება"
+
+msgid "Download configuration for debugging"
+msgstr "კონფიგურაციის ჩამოტვირთვა გამართვისთვის"
+
+msgid "The download excludes confidential values. Review the file before sharing it."
+msgstr "ჩამოტვირთვა არ მოიცავს კონფიდენციალურ მნიშვნელობებს. გაზიარებამდე გადახედეთ ფაილს."
+
+msgid "The selected file is empty."
+msgstr "არჩეული ფაილი ცარიელია."
+
+msgid "ZIP uploads are unavailable on this server."
+msgstr "ZIP ატვირთვები ამ სერვერზე მიუწვდომელია."
+
+msgid "The selected ZIP file is invalid."
+msgstr "არჩეული ZIP ფაილი არასწორია."
+
+msgid "The selected ZIP file contains no non-empty files."
+msgstr "არჩეული ZIP ფაილი არ შეიცავს არაცარიელ ფაილებს."
+
+msgid "Teachers can use JavaScript in WYSIWYG editors"
+msgstr "მასწავლებლებს შეუძლიათ JavaScript-ის გამოყენება WYSIWYG რედაქტორებში"
+
+msgid "When disabled, apply the teacher HTMLPurifier profile to content that was explicitly marked as trusted teacher HTML. Scripts and unsafe HTML attributes are removed from those paths. This is a global setting for all access URLs."
+msgstr "გამორთვისას მასწავლებლის HTMLPurifier პროფილი გამოიყენება შიგთავსზე, რომელიც აშკარად მონიშნულია სანდო მასწავლებლის HTML-ად. სკრიპტები და არაუსაფრთხო HTML ატრიბუტები ამ გზებიდან იშლება. ეს გლობალური პარამეტრია ყველა წვდომის URL-ისთვის."
+
+msgid "Already attempted"
+msgstr "უკვე სცადა"
+
+msgid "Show learners the time spent in the course"
+msgstr "მოსწავლეებს აჩვენეთ კურსში გატარებული დრო"
+
+msgid "Time spent clock can be changed by course"
+msgstr "გატარებული დროის საათი შეიძლება შეიცვალოს კურსის მიხედვით"
+
+msgid "Display, on every page of a course including the learning paths, a clock showing learners the total time they have spent in the course, as counted by the course tracking. It keeps running while the learner is active and stops after the maximum inactivity time considered by the tracking."
+msgstr "კურსის ყოველ გვერდზე, მათ შორის სასწავლო ბილიკებზე, აჩვენეთ საათი, რომელიც მოსწავლეებს უჩვენებს კურსში გატარებულ საერთო დროს, როგორც ითვლის კურსის თვალყურის დევნება. ის მუშაობს, სანამ მოსწავლე აქტიურია, და ჩერდება თვალყურის დევნის მიერ გათვალისწინებული მაქსიმალური უმოქმედობის დროის შემდეგ."
+
+msgid "When enabled, teachers can choose in the course settings whether their course shows learners the time spent in the course, instead of following the platform setting."
+msgstr "ჩართვისას მასწავლებლებს შეუძლიათ კურსის პარამეტრებში აირჩიონ, აჩვენებს თუ არა მათი კურსი მოსწავლეებს კურსში გატარებულ დროს, პლატფორმის პარამეტრის ნაცვლად."
+
+msgid "Access conditions before a test"
+msgstr "წვდომის პირობები ტესტამდე"
+
+msgid "Lets teachers keep a test, such as a final exam, closed until the learner has spent a minimum time in the course and has filled in a required profile field."
+msgstr "საშუალებას აძლევს მასწავლებლებს ტესტი, მაგალითად საბოლოო გამოცდა, დახურული დატოვონ, სანამ მოსწავლე კურსში მინიმალურ დროს არ გაატარებს და საჭირო პროფილის ველს არ შეავსებს."
+
+msgid "You do not meet the conditions to start this test yet."
+msgstr "ჯერ არ აკმაყოფილებთ პირობებს ამ ტესტის დასაწყებად."
+
+msgid "Access conditions"
+msgstr "წვდომის პირობები"
+
+msgid "The learner can only start the test once these conditions are met. Teachers are not concerned."
+msgstr "მოსწავლეს შეუძლია ტესტის დაწყება მხოლოდ ამ პირობების შესრულების შემდეგ. მასწავლებლებს ეს არ ეხება."
+
+msgid "Time spent in the course, as the course reports count it. 0 sets no minimum."
+msgstr "კურსში გატარებული დრო, როგორც კურსის ანგარიშები ითვლიან. 0 ნიშნავს მინიმუმის გარეშე."
+
+msgid "Minimum time in the course before starting the test (in minutes)"
+msgstr "მინიმალური დრო კურსში ტესტის დაწყებამდე (წუთებში)"
+
+msgid "Profile field required before starting the test"
+msgstr "პროფილის ველი, რომელიც საჭიროა ტესტის დაწყებამდე"
+
+msgid "The learner can choose not to fill in this field"
+msgstr "მოსწავლეს შეუძლია ამ ველის შეუვსებლად დატოვება"
+
+msgid "Question asked to the learner, answered with Yes or No. No starts the test without the field."
+msgstr "მოსწავლისთვის დასმული კითხვა, პასუხით დიახ ან არა. არა იწყებს ტესტს ველის გარეშე."
+
+msgid "Question asked before filling in the field"
+msgstr "კითხვა, რომელიც იკითხება ველის შევსებამდე"
+
+msgid "You must spend {0} more in this course before starting this test."
+msgstr "ამ ტესტის დაწყებამდე ამ კურსში კიდევ {0} უნდაატარეთ."
+
+msgid "Time spent in the course: {0} of {1}"
+msgstr "კურსში გატარებული დრო: {0} / {1}"
+
+msgid "Your {0} is required to start this test."
+msgstr "ამ ტესტის დასაწყებად საჭიროა თქვენი {0}."
+
+msgid "Digits only"
+msgstr "მხოლოდ ციფრები"
+
+msgid "Please enter at least 3 digits."
+msgstr "გთხოვთ, შეიყვანოთ მინიმუმ 3 ციფრი."
+
+msgid "The value could not be saved."
+msgstr "მნიშვნელობის შენახვა ვერ მოხერხდა."
+
+msgid "{0} h {1} min"
+msgstr "{0} სთ {1} წთ"
+
+msgid "Access conditions in JSON"
+msgstr "წვდომის პირობები JSON-ში"
+
+msgid "The saved JSON is invalid. Edit it, or save the fields above to replace it."
+msgstr "შენახული JSON არასწორია. შეცვალეთ ან შეინახეთ ზემოთ მოცემული ველები მის ჩასანაცვლებლად."
+
+msgid "Edit the JSON"
+msgstr "JSON-ის რედაქტირება"
+
+msgid "The JSON of the access conditions must be a JSON object."
+msgstr "წვდომის პირობების JSON უნდა უნდაიაროს JSON ობიექტი."
+
+msgid "Enable the CAS sign-in button when the server and portal URL are correctly configured."
+msgstr "ჩართეთ CAS შესვლის ღილაკი, როცა სერვერი და პორტალის URL სწორადაა კონფიგურირებული."
+
+msgid "Use false to disable automatic creation, platform to use CAS attributes, or extldap to use the configured LDAP directory."
+msgstr "გამოიყენეთ false ავტომატური შექმნის გამოსართავად, platform — CAS ატრიბუტებისთვის, ან extldap — კონფიგურირებული LDAP დირექტორიისთვის."
+
+msgid "Select CAS1, CAS2 (default), or CAS3. TLS is always required. The legacy SAML 1.1 protocol is not supported."
+msgstr "აირჩიეთ CAS1, CAS2 (ნაგულისხმევი) ან CAS3. TLS ყოველთვის საჭიროა. ძველი SAML 1.1 პროტოკოლი არ არის მხარდაჭერილი."
+
+msgid "Update the first name, last name and email from the configured LDAP directory over verified LDAPS. Roles and passwords are never synchronized by CAS."
+msgstr "განაახლეთ სახელი, გვარი და ელფოსტა კონფიგურირებული LDAP დირექტორიიდან დადასტურებული LDAPS-ით. როლები და პაროლები CAS-ით არასოდეს სინქრონიზდება."
+
+msgid "User authentication method not allowed"
+msgstr "მომხმარებლის ავთენტიფიკაციის მეთოდი დაუშვებელია"
+
+msgid "Two-factor authentication is required for this account."
+msgstr "ამ ანგარიშისთვის საჭიროა ორფაქტორიანი ავთენტიფიკაცია."
+
+msgid "Migration completed with warnings"
+msgstr "მიგრაცია დასრულდა გაფრთხილებებით"
+
+msgid "Recoverable data issues recorded:"
+msgstr "დაფიქსირებული აღდგენადი მონაცემების პრობლემები:"
+
+msgid "Review affected content before use. The full report is available on the server at:"
+msgstr "გამოყენებამდე გადახედეთ დაზარალებულ შიგთავსს. სრული ანგარიში ხელმისაწვდომია სერვერზე მისამართზე:"
+
+msgid "Unable to summarize migration data issues. Ask the server administrator to check var/log/migration-data-issues."
+msgstr "მიგრაციის მონაცემების პრობლემების შეჯამება ვერ მოხერხდა. სთხოვეთ სერვერის ადმინისტრატორს შეამოწმოს var/log/migration-data-issues."
+
+msgid "Download the migration report (global administrator login required)"
+msgstr "მიგრაციის ანგარიშის ჩამოტვირთვა (საჭიროა გლობალური ადმინისტრატორის შესვლა)"
+
+msgid "Assign scores"
+msgstr "ქულების მინიჭება"
+
+msgid "Assign these scores to the selected questions?"
+msgstr "მივანიჭოთ ეს ქულები შერჩეულ კითხვებს?"
+
+msgid "Below-full-score attempts"
+msgstr "სრული ქულის ქვემოთ მცდელობები"
+
+msgid "Edit classification"
+msgstr "კლასიფიკაციის რედაქტირება"
+
+msgid "Full-score attempts"
+msgstr "სრული ქულის მცდელობები"
+
+msgid "Occurrences"
+msgstr "გამეორებები"
+
+msgid "Only unused single-answer questions owned by this context can receive bulk scores."
+msgstr "მასობრივი ქულები შეიძლება მიენიჭოს მხოლოდ ამ კონტექსტის მფლობელობაში არსებულ გამოუყენებელ ერთპასუხიან კითხვებს."
+
+msgid "Question classification updated"
+msgstr "კითხვის კლასიფიკაცია განახლდა"
+
+msgid "Question scores updated"
+msgstr "კითხვების ქულები განახლდა"
+
+msgid "Questions in test"
+msgstr "კითხვები ტესტში"
+
+msgid "Statistics count completed, graded attempts in this course and session, using the current maximum question score. Partial scores count as below full score."
+msgstr "სტატისტიკა ითვლის დასრულებულ, შეფასებულ მცდელობებს ამ კურსსა და სესიაში, კითხვის მიმდინარე მაქსიმალური ქულის გამოყენებით. ნაწილობრივი ქულები ითვლება სრული ქულის ქვემოთ."
+
+msgid "Antivirus scan report"
+msgstr "ანტივირუსული სკანირების ანგარიში"
+
+msgid "Enable antivirus upload scanning"
+msgstr "ატვირთვის ანტივირუსული სკანირების ჩართვა"
+
+msgid "Require a successful ClamAV scan for protected upload paths. Configure the daemon before enabling this setting. This setting is global for all access URLs."
+msgstr "დაცული ატვირთვის გზებისთვის მოითხოვეთ წარმატებული ClamAV სკანირება. ამ პარამეტრის ჩართვამდე დააკონფიგურირეთ დემონი. ეს პარამეტრი გლობალურია ყველა წვდომის URL-ისთვის."
+
+msgid "Infected"
+msgstr "ინფიცირებული"
+
+msgid "Scan error"
+msgstr "სკანირების შეცდომა"
+
+msgid "Threat"
+msgstr "საფრთხე"
+
+msgid "Size (bytes)"
+msgstr "ზომა (ბაიტი)"
+
+msgid "Export includes up to 10000 matching scans. Dates are in UTC."
+msgstr "ექსპორტი მოიცავს 10000-მდე შესაბამის სკანირებას. თარიღები UTC-შია."
+
+msgid "File upload rejected by antivirus."
+msgstr "ფაილის ატვირთვა უარყოფილია ანტივირუსის მიერ."
+
+msgid "File upload rejected: antivirus scan could not be completed."
+msgstr "ფაილის ატვირთვა უარყოფილია: ანტივირუსული სკანირება ვერ დასრულდა."
+
+msgid "File upload rejected: antivirus audit is unavailable."
+msgstr "ფაილის ატვირთვა უარყოფილია: ანტივირუსული აუდიტი მიუწვდომელია."
+
+msgid "Session ID"
+msgstr "სესიის ID"
+
+msgid "Each row represents a scan, not necessarily a separate upload."
+msgstr "თითოეული სტრიქონი წარმოადგენს სკანირებას და არა აუცილებლად ცალკე ატვირთვას."
+
+msgid "Total scans"
+msgstr "სკანირებების ჯამი"
+
+msgid "No threat detected"
+msgstr "საფრთხე არ აღმოჩნდა"
+
+msgid "HTTP upload"
+msgstr "HTTP ატვირთვა"
+
+msgid "Resource storage"
+msgstr "რესურსების საცავი"
+
+msgid "Asset storage"
+msgstr "აქტივების საცავი"
+
+msgid "ZIP entry"
+msgstr "ZIP ჩანაწერი"
+
+msgid "SCORM package"
+msgstr "SCORM პაკეტი"
+
+msgid "SCORM entry"
+msgstr "SCORM ჩანაწერი"
+
+msgid "((user_first_name)),<br /><br />You have obtained the certificate of the course ((course_title)).<br />You can view it here: ((certificate_link))"
+msgstr "((user_first_name)),<br /><br />თქვენ მიიღეთ კურსის ((course_title)) სერტიფიკატი.<br />შეგიძლიათ ნახოთ აქ: ((certificate_link))"
+
+msgid "Learners who reached the minimum certification score ({0}%) are highlighted in green."
+msgstr "მსმენელები, რომლებმაც მიაღწიეს სერტიფიკაციის მინიმალურ ქულას ({0}%), მონიშნულია მწვანედ."
+
+msgid "List by documents"
+msgstr "სია დოკუმენტების მიხედვით"
+
+msgid "List by users"
+msgstr "სია მომხმარებლების მიხედვით"
+
+msgid "%s Completed"
+msgstr "%s დასრულებულია"
+
+msgid "Received invitations"
+msgstr "მიღებული მოწვევები"
+
+msgid "Quick test: %s"
+msgstr "სწრაფი ტესტი: %s"
+
+msgid "Quick test: Document"
+msgstr "სწრაფი ტესტი: დოკუმენტი"
+
+msgid "Invitation history"
+msgstr "მოწვევების ისტორია"
+
+msgid "No invitation history found"
+msgstr "მოწვევების ისტორია ვერ მოიძებნა"
+
+msgid "Invitation history records messages accepted by Chamilo, not confirmed email delivery."
+msgstr "მოწვევების ისტორია აღრიცხავს Chamilo-ს მიერ მიღებულ შეტყობინებებს და არა ელფოსტის მიწოდების დადასტურებას."
+
+msgid "Additional email addresses"
+msgstr "დამატებითი ელფოსტის მისამართები"
+
+msgid "Enter up to 50 external email addresses separated by commas, semicolons or line breaks. Existing invitations are not resent unless requested."
+msgstr "შეიყვანეთ 50-მდე გარე ელფოსტის მისამართი, გამოყოფილი მძიმეებით, წერტილ-მძიმეებით ან ახალი სტრიქონებით. არსებული მოწვევები ხელახლა არ იგზავნება, თუ ეს არ არის მოთხოვნილი."
+
+msgid "Automatically invite newly enrolled learners"
+msgstr "ახლად ჩარიცხული მსმენელების ავტომატური მოწვევა"
+
+msgid "New enrollments are processed by the scheduled survey invitation command while the survey is open."
+msgstr "ახალი ჩარიცხვები მუშავდება დაგეგმილი გამოკითხვის მოწვევის ბრძანებით, სანამ გამოკითხვა ღიაა."
+
+msgid "Some external invitations could not be sent. Check the mail configuration and retry the failed recipients."
+msgstr "ზოგიერთი გარე მოწვევა ვერ გაიგზავნა. შეამოწმეთ ფოსტის კონფიგურაცია და ხელახლა სცადეთ წარუმატებელი მიმღებებისთვის."
+
+msgid "Subscription column in the learner sessions report"
+msgstr "გამოწერის სვეტი მსმენელის სესიების ანგარიშში"
+
+msgid "In the reporting page of a learner, add a column to the list of session courses to subscribe the learner to a course of the session or unsubscribe them from it, one course at a time or several at once."
+msgstr "მსმენელის ანგარიშგების გვერდზე დაამატეთ სვეტი სესიის კურსების სიაში, რათა მსმენელი ჩაწეროთ სესიის კურსზე ან ამოიღოთ მისგან, ერთი კურსით ან რამდენიმეთი ერთდროულად."
+
+msgid "Sessions progress summary in the learner report"
+msgstr "სესიების პროგრესის შეჯამება მოსწავლის ანგარიშში"
+
+msgid "In the reporting page of a learner, show the average progress in each session, the time spent during the last week with an exportable detail, and a summary of the time spent per week over the last 52 weeks."
+msgstr "მოსწავლის ანგარიშგების გვერდზე აჩვენეთ საშუალო პროგრესი თითოეულ სესიაში, ბოლო კვირაში დახარჯული დრო ექსპორტირებადი დეტალებით და ბოლო 52 კვირის განმავლობაში კვირაში დახარჯული დროის შეჯამება."
+
+msgid "Show the theoretical time of courses"
+msgstr "კურსების თეორიული დროის ჩვენება"
+
+msgid "Show the expected time to spend in each course next to the time actually spent, in the reporting page of a learner and in the session summary page. The expected time is read from the course extra field with the identifier 'theoretical_time', which has to be created first."
+msgstr "მოსწავლის ანგარიშგების გვერდზე და სესიის შეჯამების გვერდზე აჩვენეთ თითოეულ კურსში მოსალოდნელი დრო რეალურად დახარჯულ დროსთან ერთად. მოსალოდნელი დრო იკითხება კურსის დამატებითი ველიდან იდენტიფიკატორით 'theoretical_time', რომელიც ჯერ უნდა შეიქმნას."
+
+msgid "The original calculated variables are unavailable. Existing variations are preserved if the calculation is unchanged."
+msgstr "ორიგინალური გამოთვლილი ცვლადები მიუწვდომელია. არსებული ვარიაციები შენარჩუნებულია, თუ გამოთვლა უცვლელია."
+
+msgid "Theoretical time"
+msgstr "თეორიული დრო"
+
+msgid "Synthesis"
+msgstr "სინთეზი"
+
+msgid "Average progress in sessions"
+msgstr "საშუალო პროგრესი სესიებში"
+
+msgid "Time spent in courses last week"
+msgstr "კურსებში დახარჯული დრო ბოლო კვირაში"
+
+msgid "Session progress"
+msgstr "სესიის პროგრესი"
+
+msgid "Weekly time spent summary"
+msgstr "კვირეული დახარჯული დროის შეჯამება"
+
+msgid "Time report"
+msgstr "დროის ანგარიში"
+
+msgid "Starting access date"
+msgstr "წვდომის დაწყების თარიღი"
+
+msgid "Ending access date"
+msgstr "წვდომის დასრულების თარიღი"
+
+msgid "Email preview"
+msgstr "ელფოსტის გადახედვა"
+
+msgid "This preview uses your own recipient details. Remote images and links are disabled."
+msgstr "ეს გადახედვა იყენებს თქვენს საკუთარ მიმღების დეტალებს. დისტანციური სურათები და ბმულები გამორთულია."
+
+msgid "The email preview is unavailable."
+msgstr "ელფოსტის გადახედვა მიუწვდომელია."
+
+msgid "Complete all learning paths before notifying the teacher."
+msgstr "დაასრულეთ ყველა სასწავლო ბილიკი მასწავლებლის შეტყობინებამდე."
+
+msgid "No teacher is available to receive the notification."
+msgstr "შეტყობინების მისაღებად მასწავლებელი მიუწვდომელია."
+
+msgid "Enroll the new user as a learner (optional)."
+msgstr "ახალი მომხმარებლის ჩაწერა მოსწავლედ (არასავალდებულო)."
+
+msgid "The user was created, but some enrollments could not be completed. Check the course and session subscriptions."
+msgstr "მომხმარებელი შეიქმნა, მაგრამ ზოგიერთი ჩაწერა ვერ დასრულდა. შეამოწმეთ კურსისა და სესიის გამოწერები."
+
+msgid "Enrollment-relative announcement"
+msgstr "ჩაწერასთან დაკავშირებული განცხადება"
+
+msgid "Enrollment-relative announcements"
+msgstr "ჩაწერასთან დაკავშირებული განცხადებები"
+
+msgid "Add enrollment-relative announcement"
+msgstr "ჩაწერასთან დაკავშირებული განცხადების დამატება"
+
+msgid "Days after enrollment"
+msgstr "დღეები ჩაწერის შემდეგ"
+
+msgid "Messages are scheduled from each learner’s registration date. Dates before the announcement was created are skipped."
+msgstr "შეტყობინებები იგეგმება თითოეული მოსწავლის რეგისტრაციის თარიღიდან. განცხადების შექმნამდე თარიღები გამოტოვებულია."
+
+msgid "Enter a valid subject, message and number of days within the session duration."
+msgstr "შეიყვანეთ სწორი თემა, შეტყობინება და დღეების რაოდენობა სესიის ხანგრძლივობის ფარგლებში."
+
+msgid "Needs review"
+msgstr "საჭიროებს გადახედვას"
+
+msgid "Delete announcement and delivery history"
+msgstr "განცხადებისა და მიწოდების ისტორიის წაშლა"
+
+msgid "Based on learner enrollment"
+msgstr "მოსწავლის ჩაწერის საფუძველზე"
+
+msgid "Browser local time"
+msgstr "ბრაუზერის ადგილობრივი დრო"
+
+msgid "Fixed-date announcements processed"
+msgstr "ფიქსირებული თარიღის განცხადებები დამუშავებულია"
+
+msgid "Invalid dispatch date."
+msgstr "არასწორი გაგზავნის თარიღი."
+
+msgid "Reference date"
+msgstr "საცნობარო თარიღი"
+
+msgid "Remove attachment"
+msgstr "დანართის ამოშლა"
+
+msgid "Schedule type"
+msgstr "განრიგის ტიპი"
+
+msgid "Send pending announcements"
+msgstr "მოლოდინში მყოფი განცხადებების გაგზავნა"
+
+msgid "Send pending announcements for this session?"
+msgstr "გაიგზავნოს მოლოდინში მყოფი განცხადებები ამ სესიისთვის?"
+
+msgid "Some announcement deliveries need review."
+msgstr "ზოგიერთი განცხადების მიწოდება საჭიროებს გადახედვას."
+
+msgid "Allow multiple files per submission"
+msgstr "რამდენიმე ფაილის დაშვება თითო წარდგენაზე"
+
+msgid "Maximum number of submissions"
+msgstr "წარდგენების მაქსიმალური რაოდენობა"
+
+msgid "0 means unlimited. The platform single-submission setting takes precedence."
+msgstr "0 ნიშნავს შეუზღუდავს. პლატფორმის ერთჯერადი წარდგენის პარამეტრი უპირატესია."
+
+msgid "Submissions used: {0} of {1}"
+msgstr "გამოყენებული წარდგენები: {0} {1}-დან"
+
+msgid "You have reached the maximum number of submissions."
+msgstr "თქვენ მიაღწიეთ წარდგენების მაქსიმალურ რაოდენობას."
+
+msgid "Select up to 10 files. Multiple files will be submitted together as one ZIP archive."
+msgstr "აირჩიეთ 10-მდე ფაილი. რამდენიმე ფაილი ერთად გაიგზავნება ერთ ZIP არქივად."
+
+msgid "The file upload failed."
+msgstr "ფაილის ატვირთვა ვერ მოხერხდა."
+
+msgid "File type not allowed."
+msgstr "ფაილის ტიპი დაუშვებელია."
+
+msgid "Multiple files are not enabled for this assignment."
+msgstr "ამ დავალებისთვის რამდენიმე ფაილი ჩართული არ არის."
+
+msgid "Select between 2 and 10 files for one submission."
+msgstr "აირჩიეთ 2-დან 10-მდე ფაილი ერთი წარდგენისთვის."
+
+msgid "ZIP uploads are not allowed by the campus upload policy."
+msgstr "ZIP ატვირთვები დაუშვებელია კამპუსის ატვირთვის პოლიტიკით."
+
+msgid "The submission archive could not be created."
+msgstr "გაგზავნილი მასალის არქივის შექმნა ვერ მოხერხდა."
+
+msgid "Enable training follow-up emails"
+msgstr "ტრენინგის შემდგომი ელფოსტების ჩართვა"
+
+msgid "Enable recurring training reminders on this access URL. Configure the app:send-training-follow-ups command separately. Disabled by default."
+msgstr "განმეორებადი ტრენინგის შეხსენებების ჩართვა ამ წვდომის URL-ზე. ცალკე დააკონფიგურირეთ ბრძანება app:send-training-follow-ups. ნაგულისხმევად გამორთულია."
+
+msgid "Training follow-up interval (days)"
+msgstr "ტრენინგის შემდგომი ინტერვალი (დღეები)"
+
+msgid "Minimum number of days between reminders and before the first reminder after enrollment or access starts (1 to 365)."
+msgstr "მინიმალური დღეების რაოდენობა შეხსენებებს შორის და პირველ შეხსენებამდე ჩარიცხვის ან წვდომის დაწყების შემდეგ (1-დან 365-მდე)."
+
+msgid "Training follow-up recipients"
+msgstr "ტრენინგის შემდგომი მიმღებები"
+
+msgid "Remind learners with incomplete learning paths, without an issued certificate when configured, or matching either condition."
+msgstr "შეახსენეთ მსმენელებს დაუსრულებელი სასწავლო ბილიკებით, გაცემული სერტიფიკატის გარეშე (როცა კონფიგურირებულია), ან რომელიმე პირობის შესაბამისად."
+
+msgid "Training follow-up email subject"
+msgstr "ტრენინგის შემდგომი ელფოსტის თემა"
+
+msgid "Reusable plain-text email subject. Supports the same placeholders as the email body."
+msgstr "განმეორებით გამოსაყენებელი უბრალო ტექსტის ელფოსტის თემა. მხარს უჭერს იგივე ჩანაცვლებებს, რასაც ელფოსტის ტექსტი."
+
+msgid "Training follow-up email template"
+msgstr "ტრენინგის შემდგომი ელფოსტის შაბლონი"
+
+msgid "Reusable plain-text email body. Placeholders: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+msgstr "განმეორებით გამოსაყენებელი უბრალო ტექსტის ელფოსტის ტექსტი. ჩანაცვლებები: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+
+msgid "Certificate not issued"
+msgstr "სერტიფიკატი არ არის გაცემული"
+
+msgid "Either condition"
+msgstr "ნებისმიერი პირობა"
+
+msgid "Question and answer forum"
+msgstr "კითხვა-პასუხის ფორუმი"
+
+msgid "Learners must answer before viewing other replies. Replies unlock after 30 minutes."
+msgstr "მსმენელებმა უნდა უპასუხონ სხვა პასუხების ნახვამდე. პასუხები იხსნება 30 წუთის შემდეგ."
+
+msgid "Other replies unlock 30 minutes after your first answer."
+msgstr "სხვა პასუხები იხსნება თქვენი პირველი პასუხიდან 30 წუთის შემდეგ."
+
+msgid "Available at"
+msgstr "ხელმისაწვდომია"
+
+msgid "Answer the question first. Other replies unlock after 30 minutes."
+msgstr "ჯერ უპასუხეთ კითხვას. სხვა პასუხები იხსნება 30 წუთის შემდეგ."
+
+msgid "The question and answer editing window has ended."
+msgstr "კითხვა-პასუხის რედაქტირების ფანჯარა დასრულდა."
+
+msgid "Allow learners to edit their posts if they should be able to revise their answers during the first 30 minutes."
+msgstr "მიეცით მსმენელებს პოსტების რედაქტირების უფლება, თუ მათ უნდა შეეძლოთ პასუხების გადახედვა პირველი 30 წუთის განმავლობაში."
+
+msgid "Generate audio narration for each page"
+msgstr "აუდიო ნარაციის გენერირება თითოეული გვერდისთვის"
+
+msgid "Audio provider"
+msgstr "აუდიო პროვაიდერი"
+
+msgid "Audio narration supports up to five pages and 4096 characters per page. Text is sent to the selected audio provider."
+msgstr "აუდიო ნარაცია მხარს უჭერს მაქსიმუმ ხუთ გვერდს და 4096 სიმბოლოს თითო გვერდზე. ტექსტი იგზავნება არჩეულ აუდიო პროვაიდერთან."
+
+msgid "Select an audio provider and a maximum of five pages."
+msgstr "აირჩიეთ აუდიო პროვაიდერი და მაქსიმუმ ხუთი გვერდი."
+
+msgid "The learning path was saved, but audio narration is incomplete. Generated: {0}. Missing: {1}."
+msgstr "სასწავლო ბილიკი შენახულია, მაგრამ აუდიო ნარაცია არასრულია. გენერირებული: {0}. გამოტოვებული: {1}."
+
+msgid "AI-generated narration"
+msgstr "AI-ით გენერირებული ნარაცია"
+
+msgid "Select words"
+msgstr "სიტყვების მონიშვნა"
+
+msgid "Not marked"
+msgstr "არ არის მონიშნული"
+
+msgid "Word groups"
+msgstr "სიტყვების ჯგუფები"
+
+msgid "Text to classify"
+msgstr "კლასიფიცირებადი ტექსტი"
+
+msgid "Choose a group, then select words. Select a marked word again to clear it."
+msgstr "აირჩიეთ ჯგუფი, შემდეგ მონიშნეთ სიტყვები. მონიშნული სიტყვის ხელახლა არჩევა აშორებს მონიშვნას."
+
+msgid "Enter one group per line and a plain text passage. Changing either clears the word selections."
+msgstr "შეიყვანეთ თითო ჯგუფი თითო სტრიქონზე და უბრალო ტექსტის პასაჟი. რომელიმეს შეცვლა ასუფთავებს სიტყვების მონიშვნებს."
+
+msgid "Correctly marked words earn points. Incorrectly marked distractors deduct points, down to zero."
+msgstr "სწორად მონიშნული სიტყვები იძლევა ქულებს. არასწორად მონიშნული გამომცდელი სიტყვები აკლებს ქულებს, ნულამდე."
+
+msgid "Define between 1 and 8 word groups, enter 2 to 300 words and mark at least one word."
+msgstr "განსაზღვრეთ 1-დან 8-მდე სიტყვების ჯგუფი, შეიყვანეთ 2-დან 300-მდე სიტყვა და მონიშნეთ მინიმუმ ერთი სიტყვა."
+
+msgid "Identify and classify words in a text."
+msgstr "ტექსტში სიტყვების იდენტიფიცირება და კლასიფიკაცია."
+
+msgid "Edit this word selection question using the modern exercise editor."
+msgstr "ამ სიტყვების მონიშვნის კითხვის რედაქტირება თანამედროვე სავარჯიშოების რედაქტორით."
+
+msgid "Insert GeoGebra"
+msgstr "GeoGebra-ს ჩასმა"
+
+msgid "GeoGebra material URL"
+msgstr "GeoGebra მასალის URL"
+
+msgid "Enter a valid GeoGebra material URL."
+msgstr "შეიყვანეთ სწორი GeoGebra მასალის URL."
+
+msgid "Scratch example project"
+msgstr "Scratch-ის მაგალითის პროექტი"
+
+msgid "Scratch project"
+msgstr "Scratch პროექტი"
+
+msgid "Preview Scratch project"
+msgstr "Scratch პროექტის გადახედვა"
+
+msgid "Open in Scratch"
+msgstr "გახსნა Scratch-ში"
+
+msgid "For a Scratch assignment, add a public project link in Enrich question and ask learners to submit their own project URL."
+msgstr "Scratch დავალებისთვის დაამატეთ საჯარო პროექტის ბმული კითხვის გამდიდრებაში და სთხოვეთ მსმენელებს საკუთარი პროექტის URL-ის გაგზავნა."
+
+msgid "Share your project on Scratch and paste its public project URL as your answer."
+msgstr "გააზიარეთ თქვენი პროექტი Scratch-ზე და ჩასვით მისი საჯარო პროექტის URL პასუხად."
+
+msgid "Alternative formats"
+msgstr "ალტერნატიული ფორმატები"
+
+msgid "Upload another version of this media file. The original file will be kept."
+msgstr "ატვირთეთ ამ მედია ფაილის სხვა ვერსია. ორიგინალი ფაილი შენარჩუნდება."
+
+msgid "Format label"
+msgstr "ფორმატის ეტიკეტი"
+
+msgid "Upload format"
+msgstr "ფორმატის ატვირთვა"
+
+msgid "Remove the alternative formats before replacing the original file."
+msgstr "ორიგინალი ფაილის ჩანაცვლებამდე წაშალეთ ალტერნატიული ფორმატები."
+
+msgid "Require password change after administrator reset"
+msgstr "პაროლის შეცვლის მოთხოვნა ადმინისტრატორის მიერ გადაყენების შემდეგ"
+
+msgid "Temporary password validity (hours)"
+msgstr "დროებითი პაროლის მოქმედების ვადა (საათები)"
+
+msgid "Require a new password after an administrator creates or resets a local password in the user administration forms or CSV import."
+msgstr "ახალი პაროლის მოთხოვნა მას შემდეგ, რაც ადმინისტრატორი შექმნის ან გადააყენებს ლოკალურ პაროლს მომხმარებლის ადმინისტრირების ფორმებში ან CSV იმპორტით."
+
+msgid "A positive value enables temporary passwords for administrative local password creation and resets. Zero disables expiration; the separate renewal setting may still require a password change."
+msgstr "დადებითი მნიშვნელობა ჩართავს დროებით პაროლებს ადმინისტრაციული ლოკალური პაროლის შექმნისა და გადაყენებისთვის. ნული გამორთავს ვადის გასვლას; ცალკე განახლების პარამეტრმა მაინც შეიძლება მოითხოვოს პაროლის შეცვლა."
+
+msgid "This temporary password has expired. Contact an administrator or request a password reset."
+msgstr "ეს დროებითი პაროლი ამოიწურა. დაუკავშირდით ადმინისტრატორს ან მოითხოვეთ პაროლის გადაყენება."
+
+msgid "Password change required."
+msgstr "საჭიროა პაროლის შეცვლა."
+
+msgid "Choose a password different from your temporary password."
+msgstr "აირჩიეთ პაროლი, რომელიც განსხვავდება თქვენი დროებითი პაროლისგან."
+
+msgid "Change your temporary password before continuing."
+msgstr "განაგრძობამდე შეცვალეთ თქვენი დროებითი პაროლი."
+
+msgid "Require 2FA for these roles"
+msgstr "2FA-ის მოთხოვნა ამ როლებისთვის"
+
+msgid "JSON. Roles listed here must set up two-factor authentication before using the platform. Requires Enable 2FA. Leave empty to keep 2FA optional. Exempt service accounts explicitly."
+msgstr "JSON. აქ ჩამოთვლილმა როლებმა უნდაიარონ ორფაქტორიანი ავთენტიფიკაციის დაყენება პლატფორმის გამოყენებამდე. საჭიროა 2FA-ის ჩართვა. დატოვეთ ცარიელი, რომ 2FA დარჩეს არასავალდებულო. სერვისული ანგარიშები ცალსახად გაათავისუფლეთ."
+
+msgid "Invalid JSON for required 2FA roles."
+msgstr "არასწორი JSON სავალდებულო 2FA როლებისთვის."
+
+msgid "Required 2FA configuration must contain roles and only supported keys."
+msgstr "სავალდებულო 2FA კონფიგურაცია უნდაიცავს როლებს და მხოლოდ მხარდაჭერილ გასაღებებს."
+
+msgid "Invalid required 2FA roles or option types."
+msgstr "არასწორი სავალდებულო 2FA როლები ან პარამეტრების ტიპები."
+
+msgid "Invalid or duplicate required 2FA role."
+msgstr "არასწორი ან დუბლირებული სავალდებულო 2FA როლი."
+
+msgid "Invalid required 2FA exemption."
+msgstr "არასწორი სავალდებულო 2FA გამონაკლისი."
+
+msgid "Enable 2FA must be turned on to require it for roles."
+msgstr "როლებისთვის 2FA-ის მოსათხოვნად უნდაირთოს 2FA."
+
+msgid "Your role requires two-factor authentication."
+msgstr "თქვენი როლი მოითხოვს ორფაქტორიან ავთენტიფიკაციას."
+
+msgid "Regenerate recovery codes"
+msgstr "აღდგენის კოდების ხელახლა გენერირება"
+
+msgid "Too many authentication attempts. Try again later."
+msgstr "ავთენტიფიკაციის მცდელობების ზედმეტი რაოდენობა. სცადეთ მოგვიანებით."
+
+msgid "Two-factor authentication"
+msgstr "ორფაქტორიანი ავთენტიფიკაცია"
+
+msgid "Save these recovery codes in a safe place. Each code can be used only once."
+msgstr "შეინახეთ ეს აღდგენის კოდები უსაფრთხო ადგილას. თითოეული კოდი შეიძლება გამოყენებულ იქნას მხოლოდ ერთხელ."
+
+msgid "Your role requires two-factor authentication. Set it up to continue."
+msgstr "თქვენი როლი მოითხოვს ორფაქტორიან ავთენტიფიკაციას. განაგრძობამდე დააყენეთ იგი."
+
+msgid "QR code for your authenticator app"
+msgstr "QR კოდი თქვენი ავთენტიფიკატორის აპისთვის"
+
+msgid "Manual setup key"
+msgstr "ხელით დაყენების გასაღები"
+
+msgid "Set up two-factor authentication before"
+msgstr "დააყენეთ ორფაქტორიანი ავთენტიფიკაცია ადრე"
+
+msgid "Regenerating recovery codes invalidates all previous recovery codes."
+msgstr "აღდგენის კოდების ხელახლა გენერირება აუქმებს ყველა წინა აღდგენის კოდს."
+
+msgid "Enter an authentication code or a recovery code."
+msgstr "შეიყვანეთ ავთენტიფიკაციის კოდი ან აღდგენის კოდი."
+
+msgid "Authentication code"
+msgstr "ავთენტიფიკაციის კოდი"
+
+msgid "Remind me later"
+msgstr "შემახსენე მოგვიანებით"
+
+msgid "Reset 2FA"
+msgstr "2FA-ის გადაყენება"
+
+msgid "Two-factor authentication has been reset."
+msgstr "ორფაქტორიანი ავთენტიფიკაცია გადაყენებულია."
+
+msgid "Resetting two-factor authentication removes the current authenticator, recovery codes and remember-me tokens."
+msgstr "ორფაქტორიანი ავთენტიფიკაციის გადაყენება შლის მიმდინარე ავთენტიფიკატორს, აღდგენის კოდებს და „დამახსოვრების“ ტოკენებს."
+
+msgid "Require re-enrolment"
+msgstr "ხელახალი ჩაწერის მოთხოვნა"
+
+msgid "Authentication code or recovery code"
+msgstr "ავთენტიფიკაციის კოდი ან აღდგენის კოდი"
+
+msgid "Set up two-factor authentication"
+msgstr "ორფაქტორიანი ავთენტიფიკაციის დაყენება"
+
+msgid "Users matching the new role policy will be asked to set up two-factor authentication."
+msgstr "მომხმარებლებს, რომლებიც ემთხვევიან ახალი როლის პოლიტიკას, მოეთხოვებათ ორფაქტორიანი ავთენტიფიკაციის დაყენება."
+
+msgid "Course tool access rules"
+msgstr "კურსის ხელსაწყოებზე წვდომის წესები"
+
+msgid "Optional JSON rules for forum access by course ID and private administrator-managed user extra fields. Use dedicated tool_access_ fields. All conditions must match. Platform administrators are exempt. Leave empty to disable."
+msgstr "არასავალდებულო JSON წესები ფორუმზე წვდომისთვის კურსის ID-ით და ადმინისტრატორის მართული პირადი დამატებითი ველებით. გამოიყენეთ სპეციალური tool_access_ ველები. ყველა პირობა უნდა დაემთხვეს. პლატფორმის ადმინისტრატორები გათავისუფლებულნი არიან. დატოვეთ ცარიელი გამოსართავად."
+
+msgid "Invalid course tool access rules."
+msgstr "არასწორი კურსის ხელსაწყოებზე წვდომის წესები."
+
+msgid "Use an existing course and a private administrator-managed tool access field of the correct type."
+msgstr "გამოიყენეთ არსებული კურსი და ადმინისტრატორის მართული პირადი ხელსაწყოზე წვდომის ველი სწორი ტიპით."
+
+msgid "You are not allowed to access this course tool."
+msgstr "თქვენ არ გაქვთ ამ კურსის ხელსაწყოზე წვდომის უფლება."
+
+msgid "Allow learners to request aggregate study advice when explicitly enabled in their course."
+msgstr "მოსწავლეებს მიეცით საშუალება მოითხოვონ აგრეგირებული სასწავლო რჩევა, როცა ეს ცალსახად ჩართულია მათ კურსში."
+
+msgid "Allow learners to request their own Student Success analysis"
+msgstr "მოსწავლეებს მიეცით საშუალება მოითხოვონ საკუთარი Student Success ანალიზი"
+
+msgid "Allow teachers to read learner-requested analyses. Disabled by default for privacy."
+msgstr "მასწავლებლებს მიეცით საშუალება წაიკითხონ მოსწავლის მიერ მოთხოვნილი ანალიზები. კონფიდენციალობისთვის ნაგულისხმევად გამორთულია."
+
+msgid "Always"
+msgstr "ყოველთვის"
+
+msgid "Analyse my progress"
+msgstr "ჩემი პროგრესის ანალიზი"
+
+msgid "Analysis content is retained for %s days when scheduled cleanup is enabled."
+msgstr "ანალიზის შინაარსი ინახება %s დღის განმავლობაში, როცა დაგეგმილი გაწმენდა ჩართულია."
+
+msgid "Analysis content is retained until you delete it."
+msgstr "ანალიზის შინაარსი ინახება მანამ, სანამ თქვენ არ წაშლით მას."
+
+msgid "Automatic"
+msgstr "ავტომატური"
+
+msgid "Calendar day, week or month."
+msgstr "კალენდარული დღე, კვირა ან თვე."
+
+msgid "Completed analyses per learner and course context per quota period. Zero means unlimited."
+msgstr "დასრულებული ანალიზები მოსწავლესა და კურსის კონტექსტზე კვოტის პერიოდში. ნული ნიშნავს შეუზღუდავს."
+
+msgid "Daily usage for the current portal (UTC). Token totals may include conservative estimates for pending or unreported requests."
+msgstr "მიმდინარე პორტალის ყოველდღიური გამოყენება (UTC). ტოკენების ჯამები შეიძლება მოიცავდეს კონსერვატიულ შეფასებებს მოლოდინში მყოფი ან არამოხსენებული მოთხოვნებისთვის."
+
+msgid "Days to retain analysis content. Zero means keep until deleted."
+msgstr "დღეები ანალიზის შინაარსის შენახვისთვის. ნული ნიშნავს შენახვას წაშლამდე."
+
+msgid "Delete all my analyses"
+msgstr "ჩემი ყველა ანალიზის წაშლა"
+
+msgid "Enable learner self-service analysis"
+msgstr "მოსწავლის თვითმომსახურების ანალიზის ჩართვა"
+
+msgid "Enable the course analyser before learner self-service analysis."
+msgstr "ჩართეთ კურსის ანალიზატორი მოსწავლის თვითმომსახურების ანალიზამდე."
+
+msgid "Estimated requests"
+msgstr "სავარაუდო მოთხოვნები"
+
+msgid "Generated with AI. It may contain mistakes. If something seems wrong, talk to your teacher."
+msgstr "შექმნილია AI-ით. შეიძლება შეიცავდეს შეცდომებს. თუ რამე არასწორად გეჩვენებათ, ესაუბრეთ მასწავლებელს."
+
+msgid "High priority"
+msgstr "მაღალი პრიორიტეტი"
+
+msgid "I understand"
+msgstr "მესმის"
+
+msgid "Learner analysis age threshold"
+msgstr "მოსწავლის ანალიზის ასაკის ზღვარი"
+
+msgid "Learner analysis audience"
+msgstr "მოსწავლის ანალიზის აუდიტორია"
+
+msgid "Learner analysis cooldown minutes"
+msgstr "მოსწავლის ანალიზის დასვენების წუთები"
+
+msgid "Learner analysis monthly token budget"
+msgstr "მოსწავლის ანალიზის ყოველთვიური ტოკენების ბიუჯეტი"
+
+msgid "Learner analysis quota period"
+msgstr "მოსწავლის ანალიზის კვოტის პერიოდი"
+
+msgid "Learner analysis retention days"
+msgstr "მოსწავლის ანალიზის შენახვის დღეები"
+
+msgid "Learner analysis usage"
+msgstr "მოსწავლის ანალიზის გამოყენება"
+
+msgid "Learner-requested analyses"
+msgstr "მოსწავლის მოთხოვნილი ანალიზები"
+
+msgid "Looking at your results…"
+msgstr "თქვენი შედეგების განხილვა…"
+
+msgid "Low priority"
+msgstr "დაბალი პრიორიტეტი"
+
+msgid "Maximum learner analyses"
+msgstr "მოსწავლის ანალიზების მაქსიმუმი"
+
+msgid "Medium priority"
+msgstr "საშუალო პრიორიტეტი"
+
+msgid "Minimum elapsed minutes between completed analyses."
+msgstr "მინიმალური გასული წუთები დასრულებულ ანალიზებს შორის."
+
+msgid "My learning coach"
+msgstr "ჩემი სასწავლო მწვრთნელი"
+
+msgid "Optional per-portal token budget. Usage may be estimated. Zero means unlimited."
+msgstr "არასავალდებულო ტოკენების ბიუჯეტი პორტალზე. გამოყენება შეიძლება იყოს შეფასებითი. ნული ნიშნავს შეუზღუდავს."
+
+msgid "Personal analyses are not enabled in this course."
+msgstr "პერსონალური ანალიზები ამ კურსში არ არის ჩართული."
+
+msgid "Personal analyses are paused while you are taking a test."
+msgstr "პერსონალური ანალიზები შეჩერებულია ტესტის ჩაბარებისას."
+
+msgid "Please accept the current privacy notice first."
+msgstr "ჯერ მიიღეთ მიმდინარე კონფიდენციალურობის შეტყობინება."
+
+msgid "Prepare this course for learner analyses"
+msgstr "ამ კურსის მომზადება მოსწავლეთა ანალიზებისთვის"
+
+msgid "Privacy notice"
+msgstr "კონფიდენციალურობის შეტყობინება"
+
+msgid "Quota period ends: %s"
+msgstr "კვოტის პერიოდი მთავრდება: %s"
+
+msgid "Request personal study advice based on a sample of your learning activity."
+msgstr "მოითხოვეთ პირადი სასწავლო რჩევა თქვენი სასწავლო აქტივობის ნიმუშის საფუძველზე."
+
+msgid "Share learner analyses with teachers"
+msgstr "მოსწავლეთა ანალიზების გაზიარება მასწავლებლებთან"
+
+msgid "Study tips"
+msgstr "სასწავლო რჩევები"
+
+msgid "Summary"
+msgstr "შეჯამება"
+
+msgid "The AI service configured by your institution receives aggregate activity counts and learning path progress. It does not receive your name, email, files, answers or teacher instructions."
+msgstr "თქვენი დაწესებულების მიერ კონფიგურირებული AI სერვისი იღებს აქტივობის აგრეგირებულ რაოდენობებს და სასწავლო გზის პროგრესს. ის არ იღებს თქვენს სახელს, ელფოსტას, ფაილებს, პასუხებს ან მასწავლებლის ინსტრუქციებს."
+
+msgid "The analysis could not be completed. Please try again later."
+msgstr "ანალიზის დასრულება ვერ მოხერხდა. გთხოვთ, სცადოთ მოგვიანებით."
+
+msgid "The analysis is not available right now. Please try again later or ask your teacher."
+msgstr "ანალიზი ამჟამად მიუწვდომელია. გთხოვთ, სცადოთ მოგვიანებით ან ჰკითხოთ მასწავლებელს."
+
+msgid "This course is prepared for learner analyses."
+msgstr "ეს კურსი მომზადებულია მოსწავლეთა ანალიზებისთვის."
+
+msgid "Tokens"
+msgstr "ტოკენები"
+
+msgid "Too many results. Select a shorter date range."
+msgstr "ძალიან ბევრი შედეგი. აირჩიეთ უფრო მოკლე თარიღების დიაპაზონი."
+
+msgid "Topics to reinforce"
+msgstr "გასამყარებელი თემები"
+
+msgid "Try again from %s"
+msgstr "სცადეთ ხელახლა %s-დან"
+
+msgid "Unlimited analyses"
+msgstr "შეუზღუდავი ანალიზები"
+
+msgid "Use a young learner prompt automatically, always or never."
+msgstr "ახალგაზრდა მოსწავლის მოთხოვნის ავტომატური გამოყენება, ყოველთვის ან არასდროს."
+
+msgid "What you're doing well"
+msgstr "რას აკეთებთ კარგად"
+
+msgid "You can delete your analyses from the history below. Deleting a result does not reset your quota."
+msgstr "შეგიძლიათ წაშალოთ თქვენი ანალიზები ქვემოთ მოცემული ისტორიიდან. შედეგის წაშლა არ ახდენს კვოტის განულებას."
+
+msgid "You have used all your analyses for this period."
+msgstr "ამ პერიოდისთვის ყველა ანალიზი გამოიყენეთ."
+
+msgid "You just received an analysis. Try the suggested next steps before requesting another."
+msgstr "ახლახან მიიღეთ ანალიზი. სცადეთ შემოთავაზებული შემდეგი ნაბიჯები ახალი მოთხოვნის წინ."
+
+msgid "Young learner age threshold, between 1 and 18."
+msgstr "ახალგაზრდა მოსწავლის ასაკის ზღვარი, 1-დან 18-მდე."
+
+msgid "Your analyses are not shared with teachers through course reporting."
+msgstr "თქვენი ანალიზები მასწავლებლებს კურსის ანგარიშგებით არ უზიარდებათ."
+
+msgid "Your analysis is already being prepared…"
+msgstr "თქვენი ანალიზი უკვე მზადდება…"
+
+msgid "Your next steps"
+msgstr "თქვენი შემდეგი ნაბიჯები"
+
+msgid "Your teacher has not prepared this course for personal analyses yet."
+msgstr "თქვენმა მასწავლებელმა ეს კურსი პირადი ანალიზებისთვის ჯერ არ მოამზადა."
+
+msgid "Your teachers may see analyses created after you accept this notice."
+msgstr "თქვენმა მასწავლებლებმა შეიძლება დაინახონ ანალიზები, რომლებიც შეიქმნება ამ შეტყობინების მიღების შემდეგ."
+
+msgid "%s analyses remaining out of %s"
+msgstr "დარჩენილია %s ანალიზი %s-დან"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Deleting messages: %s of %s"
+msgstr "შეტყობინებების წაშლა: %s %s-დან"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s"
+msgstr "წაშლილი შეტყობინებები: %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s. Deletion not confirmed: %s. Refresh and try again."
+msgstr "წაშლილი შეტყობინებები: %s. წაშლა არ დადასტურდა: %s. განაახლეთ და სცადეთ ხელახლა."
 
 msgid "Too many registration attempts from your network. Please try again later."
 msgstr "თქვენი ქსელიდან რეგისტრაციის მცდელობები ძალიან ბევრია. გთხოვთ, სცადოთ მოგვიანებით."
@@ -44867,6 +46391,18 @@ msgstr "ბეჯი მზადაა შესანახად"
 msgid "Select an image (upload or Badge Studio) to enable saving."
 msgstr "შესანახად ჩართვისთვის აირჩიეთ სურათი (ატვირთვა ან Badge Studio)."
 
+msgid "Activities audit"
+msgstr "აქტივობების აუდიტი"
+
+msgid "Important activities"
+msgstr "მნიშვნელოვანი აქტივობები"
+
+msgid "Data type"
+msgstr "მონაცემთა ტიპი"
+
+msgid "Reports catalog"
+msgstr "ანგარიშების კატალოგი"
+
 #: assets/vue/views/admin/ActivitiesAudit.vue
 msgid "Resource"
 msgstr "რესურსი"
@@ -44887,6 +46423,18 @@ msgstr "დაცული მოვლენის მნიშვნელო�
 msgid "IP addresses are hidden; keyword search excludes event values."
 msgstr "IP მისამართები დამალულია; საკვანძო სიტყვით ძებნა გამორიცხავს მოვლენის მნიშვნელობებს."
 
+msgid "Login attempts"
+msgstr "შესვლის მცდელობები"
+
+msgid "Simple IDS"
+msgstr "მარტივი IDS"
+
+msgid "Detection type"
+msgstr "გამოვლენის ტიპი"
+
+msgid "All event types"
+msgstr "ყველა მოვლენის ტიპი"
+
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Latest 100 records"
 msgstr "ბოლო 100 ჩანაწერი"
@@ -44902,6 +46450,18 @@ msgstr "მოთხოვნის URL-ები, პარამეტრე�
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "IP addresses are hidden."
 msgstr "IP მისამართები დამალულია."
+
+msgid "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
+msgstr "IDS ამჟამად გამორთულია. ჩართეთ სკანირება .env ფაილში IDS_ENABLED=true-ის მ 설정ით."
+
+msgid "Events by day (last 7 days)"
+msgstr "მოვლენები დღის მიხედვით (ბოლო 7 დღე)"
+
+msgid "Events by type (last 30 days)"
+msgstr "მოვლენები ტიპის მიხედვით (ბოლო 30 დღე)"
+
+msgid "Top attacking IPs (last 30 days)"
+msgstr "საუკეთესო შემტევი IP მისამართები (ბოლო 30 დღე)"
 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Attempts by day (last 7 days)"
@@ -44931,6 +46491,9 @@ msgstr "უნიკალური IP-ები დღეში (ბოლო 3
 msgid "Failed attempts"
 msgstr "წარუმატებელი მცდელობები"
 
+msgid "Failed"
+msgstr "ჩავარდნილი"
+
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Unique IPs"
 msgstr "უნიკალური IP-ები"
@@ -44945,8 +46508,14 @@ msgstr "განვაანონიმოთ ეს ანგარიში?
 msgid "Delete this account? The account will be marked as deleted, not permanently erased."
 msgstr "წავშალოთ ეს ანგარიში? ანგარიში მოინიშნება წაშლილად, არა სამუდამოდ წაიშლება."
 
+msgid "Remove legal agreement"
+msgstr "ლეგალური შეთანხმების მოხსნა"
+
 msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
 msgstr "წავშალოთ იურიდიული შეთანხმება და მისი გაუქმების მოთხოვნა? ანგარიშის წაშლის სხვა მოთხოვნები შენარჩუნდება."
+
+msgid "Request type"
+msgstr "მოთხოვნის ტიპი"
 
 msgid "Requests for users shared with other portals are restricted to global administrators."
 msgstr "სხვა პორტალებთან გაზიარებული მომხმარებლების მოთხოვნები შეზღუდულია გლობალური ადმინისტრატორებისთვის."
@@ -44957,8 +46526,26 @@ msgstr "დავიწყების უფლება"
 msgid "The request could not be processed. It may have changed or the action may be restricted."
 msgstr "მოთხოვნის დამუშავება ვერ მოხერხდა. შესაძლოა შეიცვალა ან მოქმედება შეზღუდულია."
 
+msgid "User consent list"
+msgstr "მომხმარებელთა თანხმობის სია"
+
+msgid "%count% file(s) could not be read (permissions) and were skipped."
+msgstr "%count% ფაილი ვერ წაიკითხა (უფლებები) და გამოტოვებულია."
+
 msgid "A full scan can take several minutes."
 msgstr "სრული სკანირება შეიძლება რამდენიმე წუთი გაგრძელდეს."
+
+msgid "A previous scan (started at %date%) was interrupted before it finished — the process is no longer running. You can safely start a new one."
+msgstr "წინა სკანირება (დაიწყო %date%-ზე) შეწყდა მის დასრულებამდე — პროცესი აღარ მუშაობს. შეგიძლიათ უსაფრთხოდ დაიწყოთ ახალი."
+
+msgid "A scan is currently running (started at %date%). A full scan can take several minutes; this page can be safely reloaded to check progress."
+msgstr "სკანირება ამჟამად მიმდინარეობს (დაიწყო %date%-ზე). სრულ სკანირებას შეიძლება რამდენიმე წუთი დასჭირდეს; ამ გვერდის უსაფრთხოდ განახლება შესაძლებელია პროგრესის შესამოწმებლად."
+
+msgid "Alert history"
+msgstr "შეტყობინებების ისტორია"
+
+msgid "Alerting is currently paused for maintenance. It will automatically resume at %date%."
+msgstr "შეტყობინებები ამჟამად შეჩერებულია მოვლისთვის. ის ავტომატურად განახლდება %date%-ზე."
 
 msgid "Are you sure you want to reset the selected users passwords?"
 msgstr "დარწმუნებული ხართ, რომ გსურთ შერჩეული მომხმარებლების პაროლების გადაყენება?"
@@ -44972,17 +46559,71 @@ msgstr "შეამოწმეთ მიმდინარე ანგარ�
 msgid "Commonly used password detected"
 msgstr "აღმოჩენილია ხშირად გამოყენებული პაროლი"
 
+msgid "Currently processing"
+msgstr "ამჟამად მუშავდება"
+
+msgid "E-mail settings need to be configured"
+msgstr "ელფოსტის პარამეტრები უნდა იყოს კონფიგურირებული"
+
+msgid "Establish new baseline"
+msgstr "ახალი საბაზისო მონაცემების დადგენა"
+
+msgid "Every scan that found something, kept even after the drift is resolved or a new baseline is established — unlike the report above, a clean scan or a rebaseline never clears this."
+msgstr "ყველა სკანირება, რომელმაც რამე აღმოაჩინა, ინახება მაშინაც კი, როდესაც გადახრა გადაწყდება ან ახალი საბაზისო მონაცემები დადგინდება — განსხვავებით ზემოთ მოცემული ანგარიშისგან, სუფთა სკანირება ან ხელახალი საბაზისო მონაცემები არასოდეს ასუფთავებს ამას."
+
+msgid "File integrity"
+msgstr "ფაილების მთლიანობა"
+
+msgid "Files scanned"
+msgstr "სკანირებული ფაილები"
+
 msgid "Forced password reset"
 msgstr "იძულებითი პაროლის გადაყენება"
+
+msgid "Git remote changed"
+msgstr "Git-ის დისტანციური კავშირი შეიცვალა"
 
 msgid "Invalid user IDs."
 msgstr "არასწორი მომხმარებლის ID-ები."
 
+msgid "Last scan"
+msgstr "ბოლო სკანირება"
+
 msgid "Leave this field empty to scan all active users."
 msgstr "დატოვეთ ეს ველი ცარიელი ყველა აქტიური მომხმარებლის სკანირებისთვის."
 
+msgid "No alert has been recorded yet."
+msgstr "შეტყობინება ჯერ არ ჩაწერილა."
+
+msgid "No baseline existed yet: this scan established one. Changes will be reported starting from the next scan."
+msgstr "საბაზისო მონაცემები ჯერ არ არსებობდა: ამ სკანირებამ დაადგინა ისინი. ცვლილებები მოხსენდება მომდევნო სკანირებიდან."
+
 msgid "No baseline exists yet. The first scan will establish one."
 msgstr "საბაზისო ჯერ არ არსებობს. პირველი სკანირება დაადგენს მას."
+
+msgid "No changes detected since the baseline."
+msgstr "საბაზისო მონაცემებიდან ცვლილებები არ გამოვლინდა."
+
+msgid "No scan has run yet. Run one from here, or from the command line with app:file-integrity:scan."
+msgstr "სკანირება ჯერ არ ჩატარებულა. ჩაატარეთ აქედან ან ბრძანების სტრიქონიდან app:file-integrity:scan-ით."
+
+msgid "Password strength checker"
+msgstr "პაროლის სიმტკიცის შემოწმება"
+
+msgid "Password to confirm pausing alerts"
+msgstr "პაროლი შეტყობინებების შეჩერების დასადასტურებლად"
+
+msgid "Password to confirm the new baseline"
+msgstr "პაროლი ახალი საბაზისო მონაცემების დასადასტურებლად"
+
+msgid "Pause alerting for 1 hour (for maintenance)"
+msgstr "შეტყობინებების შეჩერება 1 საათით (მოვლისთვის)"
+
+msgid "Pause for 1 hour"
+msgstr "შეჩერება 1 საათით"
+
+msgid "Permissions changed"
+msgstr "უფლებები შეიცვალა"
 
 msgid "Request password change"
 msgstr "პაროლის შეცვლის მოთხოვნა"
@@ -44990,20 +46631,44 @@ msgstr "პაროლის შეცვლის მოთხოვნა"
 msgid "Run a new scan"
 msgstr "ახალი სკანირების გაშვება"
 
+msgid "Run a scan now"
+msgstr "სკანირების ჩატარება ახლა"
+
 msgid "Run password strength scan"
 msgstr "პაროლის სიძლიერის სკანირების გაშვება"
 
 msgid "Scanning passwords..."
 msgstr "პაროლების სკანირება..."
 
+msgid "Schedule the scan from a system crontab, for example"
+msgstr "სკანირების დაგეგმვა სისტემური კრონტაბიდან, მაგალითად"
+
 msgid "Some users were skipped or the operation failed."
 msgstr "ზოგი მომხმარებელი გამოტოვებულია ან ოპერაცია ვერ შესრულდა."
+
+msgid "Stop"
+msgstr "შეჩერება"
+
+msgid "The Git remote configuration (.git/config) has changed. Verify this was expected."
+msgstr "Git-ის დისტანციური კონფიგურაცია (.git/config) შეიცვალა. გადაამოწმეთ, რომ ეს მოსალოდნელი იყო."
+
+msgid "The scan stopped early because a subdirectory could not be read (check file permissions). Results below may be partial."
+msgstr "სკანირება ადრე შეწყდა, რადგან ქვედირექტორია ვერ წაიკითხა (შეამოწმეთ ფაილების უფლებები). ქვემოთ მოცემული შედეგები შეიძლება იყოს ნაწილობრივი."
+
+msgid "This entry was truncated at capture time; see the CEF log for the complete list."
+msgstr "ეს ჩანაწერი შეკვეცილია ჩაწერის დროს; სრული სიისთვის იხილეთ CEF ჟურნალი."
+
+msgid "This report compares the installed files (everything except var/ and .git/, though .git/config is still watched to catch a hijacked remote) against a trusted baseline, to detect unexpected additions, modifications or deletions."
+msgstr "ეს ანგარიში ადარებს დაყენებულ ფაილებს (ყველაფერი var/ და .git/ გარდა, თუმცა .git/config მაინც მონიტორინგდება დისტანციური შეჭრის აღმოსაჩენად) სანდო საბაზისო მონაცემებთან, მოულოდნელი დამატებების, ცვლილებების ან წაშლების გამოსავლენად."
 
 msgid "This report lists active users whose current password matches a list of commonly used passwords. The password itself is never displayed."
 msgstr "ეს ანგარიში ჩამოთვლის აქტიურ მომხმარებლებს, რომელთა მიმდინარე პაროლი ემთხვევა ხშირად გამოყენებული პაროლების სიას. თავად პაროლი არასოდეს ჩანს."
 
 msgid "This scan can take time because every active user password has to be checked against a list of commonly used passwords. Passwords are never displayed."
 msgstr "ეს სკანირება შეიძლება დიდხანს გაგრძელდეს, რადგან ყოველი აქტიური მომხმარებლის პაროლი უნდა შემოწმდეს ხშირად გამოყენებული პაროლების სიასთან. პაროლები არასოდეს ჩანს."
+
+msgid "This will trust every current file as correct, including any unreviewed change. Continue?"
+msgstr "ეს ყველა მიმდინარე ფაილს სწორად მიიჩნევს, მათ შორის ნებისმიერ გადაუმოწმებელ ცვლილებას. გავაგრძელოთ?"
 
 msgid "User IDs to scan"
 msgstr "სასკანირებელი მომხმარებლის ID-ები"
@@ -45017,8 +46682,17 @@ msgstr "ამჟამად ნაპოვნია მომხმარე�
 msgid "Verified users"
 msgstr "გადამოწმებული მომხმარებლები"
 
+msgid "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator."
+msgstr "შეგიძლიათ ნახოთ უახლესი ანგარიში ქვემოთ. სკანირების ჩატარება, შეტყობინებების შეჩერება ან ახალი საბაზისო მონაცემების დადგენა მოითხოვს გლობალურ ადმინისტრატორს."
+
+msgid "files"
+msgstr "ფაილები"
+
 msgid "Acronym"
 msgstr "აკრონიმი"
+
+msgid "The sum of all values must be 100"
+msgstr "ყველა მნიშვნელობის ჯამი უნდა იყოს 100"
 
 msgid "This grading model is in use."
 msgstr "ეს შეფასების მოდელი გამოყენებაშია."
@@ -45071,6 +46745,9 @@ msgstr "მოთხოვნის არასწორი პარამე�
 msgid "Multilingual HTML documents are not supported by AI editing."
 msgstr "მრავალენოვანი HTML დოკუმენტები AI რედაქტირებით არ არის მხარდაჭერილი."
 
+msgid "Next"
+msgstr "შემდეგი"
+
 msgid "No actionable recommendations or document changes found."
 msgstr "განსახორციელებელი რეკომენდაციები ან დოკუმენტის ცვლილებები ვერ მოიძებნა."
 
@@ -45091,6 +46768,9 @@ msgstr "განხილვის მოლოდინში"
 
 msgid "Preview available"
 msgstr "გადახედვა ხელმისაწვდომია"
+
+msgid "Previous"
+msgstr "წინა"
 
 msgid "Restore original version"
 msgstr "ორიგინალური ვერსიის აღდგენა"
@@ -45115,6 +46795,12 @@ msgstr "აირჩიეთ მინიმუმ ერთი რეკომ
 
 msgid "Selected recommendations"
 msgstr "არჩეული რეკომენდაციები"
+
+msgid "Session"
+msgstr "სესია"
+
+msgid "Status"
+msgstr "სტატუსი"
 
 msgid "The AI analysis could not be completed."
 msgstr "AI ანალიზის დასრულება ვერ მოხერხდა."
@@ -45173,6 +46859,9 @@ msgstr "ორიგინალი დოკუმენტი"
 msgid "Proposed document"
 msgstr "შემოთავაზებული დოკუმენტი"
 
+msgid "Open document"
+msgstr "დokumentის გახსნა"
+
 msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
 msgstr "ანალიზმა მიაღწია კონფიგურირებულ ლიმიტს %limit% დამოუკიდებელი დოკუმენტისთვის. სხვა დოკუმენტები შესაძლოა არ იყოს ჩართული."
 
@@ -45188,8 +46877,53 @@ msgstr "რეჟიმი: TXT (ტექსტის დამუშავე�
 msgid "Write your question for the AI..."
 msgstr "დაწერეთ თქვენი კითხვა AI-სთვის..."
 
+msgid "Navigation"
+msgstr "ნავიგაცია"
+
+msgid "Documents"
+msgstr "დოკუმენტები"
+
+msgid "AI analyzer"
+msgstr "AI ანალიზატორი"
+
+msgid "Course homepage"
+msgstr "კურსის მთავარი გვერდი"
+
+msgid "In progress"
+msgstr "მიმდინარე"
+
+msgid "Added"
+msgstr "დამატებულია"
+
+msgid "Removed"
+msgstr "წაშლილი"
+
 msgid "Mode: unsupported"
 msgstr "რეჟიმი: მხარდაუჭერელი"
+
+msgid "AI provider"
+msgstr "ხელოვნური ინტელექტის მიმწოდებელი"
+
+msgid "Prompt"
+msgstr "საწყისი მოთხოვნა"
+
+msgid "Answer"
+msgstr "პასუხი"
+
+msgid "Student linking requests"
+msgstr "მოსწავლის მიერთების მოთხოვნები"
+
+msgid "Linked to student"
+msgstr "მიერთებული მოსწავლესთან"
+
+msgid "Student linking request accepted"
+msgstr "მოსწავლის მიერთების მოთხოვნა მიღებულია"
+
+msgid "Student linking request rejected"
+msgstr "მოსწავლესთან კავშირის მოთხოვნა უარყოფილია"
+
+msgid "Student link removed"
+msgstr "მოსწავლესთან კავშირი მოცილდა"
 
 msgid "This student linking request is no longer available."
 msgstr "ამ სტუდენტის დაკავშირების მოთხოვნა აღარ არის ხელმისაწვდომი."
@@ -45197,26 +46931,167 @@ msgstr "ამ სტუდენტის დაკავშირების 
 msgid "This student is already linked to the Human Resources Manager."
 msgstr "ეს სტუდენტი უკვე დაკავშირებულია ადამიანური რესურსების მენეჯერთან."
 
+msgid "Request linking to student"
+msgstr "მოთხოვნა მიერთების მოსწავლესთან"
+
+msgid "Request linking with student"
+msgstr "მოსწავლესთან კავშირის მოთხოვნა"
+
+msgid "Link me to student"
+msgstr "დამიკავშირე მოსწავლესთან"
+
+msgid "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request."
+msgstr "გთხოვთ აირჩიოთ მოსწავლე, რომელთანაც კავშირის მოთხოვნას გსურთ, რათა ადმინისტრატორებმა შეძლონ თქვენი მოთხოვნის განხილვა და დამტკიცება. გაითვალისწინეთ, რომ უნდა იყოს დაცული ადმინისტრაციული პროცედურები, რათა ადმინისტრატორი კანონიერად მიიღოს თქვენი მოთხოვნა."
+
+msgid "Linking request added"
+msgstr "მიერთების მოთხოვნა დამატებულია"
+
 msgid "No new linking requests were needed."
 msgstr "ახალი დაკავშირების მოთხოვნები საჭირო არ იყო."
 
 msgid "Select no more than 100 students at a time."
 msgstr "ერთდროულად აირჩიეთ არაუმეტეს 100 სტუდენტი."
 
+msgid "Report role matrix"
+msgstr "როლების მატრიცის ანგარიში"
+
+msgid "Report permission categories"
+msgstr "ნებართვების კატეგორიების ანგარიში"
+
+msgid "Permission"
+msgstr "ნებართვა"
+
+msgid "Canonical URL"
+msgstr "კანონიკური URL"
+
+msgid "Legacy URL"
+msgstr "მემკვიდრეობითი URL"
+
+msgid "Permission category"
+msgstr "ნებართვის კატეგორია"
+
+msgid "Teachers time report"
+msgstr "მასწავლებლის დროის ანგარიში"
+
+msgid "Excel export"
+msgstr "ექსპორტი Excel-ში"
+
 msgid "Invalid date range."
 msgstr "თარიღების დიაპაზონი არასწორია."
+
+msgid "Time spent between %s and %s"
+msgstr "დრო, გატარებული %s-დან %s-მდე"
+
+msgid "Time report including all courses and sessions, by teacher"
+msgstr "დროის ანგარიში ყველა კურსისა და სესიის, მასწავლებლის მიხედვით"
+
+msgid "Time report for course %s"
+msgstr "დროის ანგარიში კურსისთვის %s"
+
+msgid "Time report for session %s"
+msgstr "დროის ანგარიში სესიისთვის %s"
+
+msgid "Time report for teacher %s"
+msgstr "დროის ანგარიში მასწავლებლისთვის %s"
+
+msgid "Tutor"
+msgstr "ტუტორი"
+
+msgid "Total time"
+msgstr "სულ დრო"
+
+msgid "Code"
+msgstr "კოდი"
+
+msgid "Tutor name"
+msgstr "ტუტორის სახელი"
+
+msgid "Time spent in portal"
+msgstr "პორტალში გატარებული დრო"
+
+msgid "First login in platform"
+msgstr "პირველი შესვლა პლატფორმაზე"
+
+msgid "Latest login in platform"
+msgstr "ბოლო შესვლა პლატფორმაზე"
 
 msgid "Number of students"
 msgstr "სტუდენტების რაოდენობა"
 
+msgid "Number of works"
+msgstr "სამუშაოების რაოდენობა"
+
+msgid "Last work"
+msgstr "ბოლო სამუშაო"
+
+msgid "h"
+msgstr "სთ"
+
+msgid "Access denied"
+msgstr "წვდომა უარყოფილია"
+
+msgid "Add"
+msgstr "დამატება"
+
+msgid "An error occurred. Please try again."
+msgstr "მოხდა შეცდომა. გთხოვთ, სცადოთ ხელახლა."
+
+msgid "Back"
+msgstr "უკან"
+
+msgid "Cancel"
+msgstr "გაუქმება"
+
+msgid "Category exists"
+msgstr "კატეგორია უკვე არსებობს"
+
 msgid "Check the gradebook and its dependencies."
 msgstr "შეამოწმეთ შეფასების წიგნი და მისი დამოკიდებულებები."
+
+msgid "Course"
+msgstr "კურსი"
+
+msgid "Course list"
+msgstr "კურსების სია"
+
+msgid "Depends on assessments"
+msgstr "შეფასებებზე დამოკიდებულია"
+
+msgid "Detail"
+msgstr "დეტალები"
+
+msgid "Edit"
+msgstr "რედაქტირება"
+
+msgid "Gradebooks"
+msgstr "შეფასებათა წიგნები"
+
+msgid "Loading"
+msgstr "ჩატვირთება"
 
 msgid "Mandatory courses"
 msgstr "სავალდებულო კურსები"
 
+msgid "Minimum number of assessments to validate"
+msgstr "ვალიდაციისთვის მინიმალური შეფასებების რაოდენობა"
+
+msgid "Name"
+msgstr "სახელი"
+
 msgid "Name or course code"
 msgstr "სახელი ან კურსის კოდი"
+
+msgid "No"
+msgstr "არა"
+
+msgid "No results found"
+msgstr "შედეგები ვერ მოიძებნა"
+
+msgid "Not found"
+msgstr "ნაპოვნი არ არის"
+
+msgid "Number of assessments to validate in dependencies"
+msgstr "დამოკიდებულებებში ვალიდაციისთვის შეფასებების რაოდენობა"
 
 msgid "Other courses"
 msgstr "სხვა კურსები"
@@ -45224,8 +47099,44 @@ msgstr "სხვა კურსები"
 msgid "Other courses passed"
 msgstr "სხვა ჩაბარებული კურსები"
 
+msgid "Passed"
+msgstr "ჩაბარებული"
+
+msgid "Reset"
+msgstr "გადატვირთვა"
+
+msgid "Save"
+msgstr "შენახვა"
+
+msgid "Search"
+msgstr "ძიება"
+
 msgid "The required number exceeds the selected dependencies."
 msgstr "საჭირო რაოდენობა აღემატება შერჩეულ დამოკიდებულებებს."
+
+msgid "This gradebook has no dependency"
+msgstr "ამ ნოუთბუქს არ აქვს დამოკიდებულება"
+
+msgid "Update successful"
+msgstr "განახლება წარმატებით შესრულდა"
+
+msgid "Users"
+msgstr "მომხმარებლები"
+
+msgid "Weight"
+msgstr "წონა"
+
+msgid "Yes"
+msgstr "დიახ"
+
+msgid "Special exports"
+msgstr "სპეციალური ექსპორტები"
+
+msgid "Special create full backup"
+msgstr "სპეციალური სრული სარეზერვო კოპიის შექმნა"
+
+msgid "Special let me select items"
+msgstr "სპეციალური ჩამოვარჩიო ელემენტები"
 
 msgid "This is a very heavy operation. Run it outside normal usage hours."
 msgstr "ეს ძალიან მძიმე ოპერაციაა. გაუშვით ჩვეულებრივი გამოყენების საათების გარეთ."
@@ -45238,6 +47149,9 @@ msgstr "სესიის არჩევა ასევე მოიცავ
 
 msgid "No documents to export."
 msgstr "ექსპორტისთვის დოკუმენტები არ არის."
+
+msgid "Create a backup"
+msgstr "სარეზერვო ასისთისის შექმნა"
 
 msgid "Partial score: some answers have not been reviewed yet."
 msgstr "ნაწილობრივი ქულა: ზოგიერთი პასუხი ჯერ არ არის განხილული."
@@ -45317,6 +47231,12 @@ msgstr "ამ სავარჯიშოს არ აქვს კითხ�
 msgid "This exercise is locked by gradebook."
 msgstr "ეს სავარჯიშო დაბლოკილია შეფასების წიგნით."
 
+msgid "Assign users to URLs from CSV"
+msgstr "მომხმარებლების მიკუთვნება URL-ებზე CSV-დან"
+
+msgid "Remove users from URLs with a CSV file"
+msgstr "მომხმარებლების მოცილება URL-ებიდან CSV ფაილით"
+
 msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
 msgstr "ატვირთეთ CSV ფაილი ორი სვეტით: მომხმარებლის სახელი და url. თითოეული url უნდა იწყებოდეს https://-ით და მთავრდებოდეს /-ით. არსებული დავალებები არ წაიშლება."
 
@@ -45358,3 +47278,91 @@ msgstr "ხაზი %s: მომხმარებელი '%s' ამოშ�
 
 msgid "Line %s: user '%s' successfully assigned to '%s'."
 msgstr "ხაზი %s: მომხმარებელი '%s' წარმატებით მიენიჭა '%s'-ს."
+
+msgid "Slack"
+msgstr "Slack"
+
+msgid "Slack channel"
+msgstr "Slack არხი"
+
+msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
+msgstr "არხის ID (მაგ. C0123456789) ამ კურსის შეტყობინებებისთვის. დატოვეთ ცარიელი პლატფორმის არხის გამოსაყენებლად. ჯერ მოიწვიეთ Slack აპლიკაცია არხში."
+
+msgid "this password  is too simple. Use a pass like this"
+msgstr "ეს პაროლი ძალიან მარტივია. გამოიყენეთ ასეთი პაროლი"
+
+msgid "This version will be restored. The current content stays in the history."
+msgstr "ეს ვერსია აღდგება. მიმდინარე შიგთავსი ისტორიაში დარჩება."
+
+msgid "The content has changed. Reload the page and try again."
+msgstr "შიგთავსი შეიცვალა. გადატვირთეთ გვერდი და სცადეთ ხელახლა."
+
+msgid "Only HTML documents keep versions, from their first change on."
+msgstr "ვერსიებს ინახავს მხოლოდ HTML დოკუმენტები, მათი პირველი ცვლილებიდან."
+
+msgid "Initial content"
+msgstr "საწყისი შიგთავსი"
+
+msgid "Resources with changes to their title or content. Only the text is kept: dates, settings and the work of the learners are not included."
+msgstr "რესურსები, რომლებშიც შეიცვალა სათაური ან შიგთავსი. ინახება მხოლოდ ტექსტი: თარიღები, პარამეტრები და მოსწავლეების სამუშაო არ შედის."
+
+msgid "Assign courses to URLs from CSV"
+msgstr "კურსების მინიჭება URL-ებზე CSV-დან"
+
+msgid "Remove courses from URLs with a CSV file"
+msgstr "კურსების ამოშლა URL-ებიდან CSV ფაილით"
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
+msgstr "ატვირთეთ CSV ფაილი ორი სვეტით: code და url. თითოეული url უნდაიწყოს https://-ით და დასრულდეს /-ით. არსებული მინიჭებები არ წაიშლება."
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Only existing assignments will be removed."
+msgstr "ატვირთეთ CSV ფაილი ორი სვეტით: code და url. თითოეული url გაიწყოს https://-ით და დასრულდეს /-ით. წაიშლება მხოლოდ არსებული მინიჭებები."
+
+msgid "Are you sure you want to remove courses from URLs in batch?"
+msgstr "დარწმუნებული ხართ, რომ გსურთ კურსების პარტიულად ამოშლა URL-ებიდან?"
+
+msgid "Back to course assignment page"
+msgstr "უკან კურსების მინიჭების გვერდზე"
+
+msgid "Remove courses"
+msgstr "კურსების ამოშლა"
+
+msgid "Line %s: missing course code or URL."
+msgstr "ხაზი %s: აკლია კურსის კოდი ან URL."
+
+msgid "Line %s: course '%s' not found."
+msgstr "ხაზი %s: კურსი '%s' ვერ მოიძებნა."
+
+msgid "Line %s: course '%s' is already assigned to '%s'."
+msgstr "ხაზი %s: კურსი '%s' უკვე მინიჭებულია '%s'-ზე."
+
+msgid "Line %s: course '%s' successfully assigned to '%s'."
+msgstr "ხაზი %s: კურსი '%s' წარმატებით მიენიჭა '%s'-ს."
+
+msgid "Line %s: course '%s' removed from '%s'."
+msgstr "ხაზი %s: კურსი '%s' ამოიშალა '%s'-დან."
+
+msgid "Line %s: no relation found between course and URL."
+msgstr "ხაზი %s: კურსსა და URL-ს შორის კავშირი ვერ მოიძებნა."
+
+msgid "Number of terms"
+msgstr "ტერმინების რაოდენობა"
+
+msgid "Result (edit before import)"
+msgstr "შედეგი (შეცვალეთ იმპორტამდე)"
+
+msgid "Detected terms: %s"
+msgstr "აღმოჩენილი ტერმინები: %s"
+
+msgid "Restore default prompt"
+msgstr "ნაგულისხმევი მოთხოვნის აღდგენა"
+
+msgid "Errors"
+msgstr "შეცდომები"
+
+msgid "Terms"
+msgstr "ტერმინები"
+
+msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
+msgstr "შექმენით ლექსიკონის შემოთავაზებები AI-ით, გადახედეთ/შეცვალეთ შედეგი, შემდეგ შემოიტანეთ კურსის ლექსიკონში."
+

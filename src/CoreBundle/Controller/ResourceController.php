@@ -400,7 +400,7 @@ class ResourceController extends AbstractResourceController implements CourseCon
                 $zip = new ZipStream($zipName, $options);
 
                 foreach ($files as [$node, $resourceFile]) {
-                    $stream = $resourceNodeRepository->getResourceNodeFileStream($node, $resourceFile);
+                    $stream = $resourceNodeRepository->getResourceNodeFileSeekableStream($node, $resourceFile);
                     $zip->addFileFromStream($resourceFile->getOriginalName(), $stream);
                 }
                 $zip->finish();

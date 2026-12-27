@@ -18,12 +18,12 @@ use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\CourseGroupMembershipHelper;
 use Chamilo\CoreBundle\Helpers\CourseHelper;
 use Chamilo\CoreBundle\Helpers\CourseUserLimitHelper;
+use Chamilo\CoreBundle\Helpers\CourseUserListHelper;
 use Chamilo\CoreBundle\Repository\ExtraFieldValuesRepository;
 use Chamilo\CoreBundle\Repository\Node\IllustrationRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Security\CourseStudentAccessChecker;
 use Chamilo\CoreBundle\Settings\SettingsManager;
-use CourseManager;
 use DateTimeInterface;
 use Doctrine\ORM\EntityManagerInterface;
 use ExtraField;
@@ -53,6 +53,7 @@ final readonly class CourseUserManager
         private TranslatorInterface $translator,
         private CourseUserLimitHelper $courseUserLimitHelper,
         private CourseGroupMembershipHelper $groupMembership,
+        private CourseUserListHelper $courseUserList,
     ) {}
 
     /**
@@ -280,20 +281,7 @@ final readonly class CourseUserManager
             ? (self::TYPE_TEACHER === $type ? Session::COURSE_COACH : Session::STUDENT)
             : $type;
         $active = $this->resolveActiveFilter($request);
-        $users = CourseManager::get_user_list_from_course_code(
-            $course->getCode(),
-            $session?->getId() ?? 0,
-            null,
-            null,
-            $status,
-            null,
-            false,
-            false,
-            [],
-            [],
-            [],
-            $active,
-        );
+        $users = $this->courseUserList->getRows($course, $session, $status, $active);
 
         $keyword = trim((string) $request->query->get('search', ''));
         $canManage = $this->canManage($course, $session);
@@ -533,23 +521,7 @@ final readonly class CourseUserManager
                 : $type;
         }
 
-        $rows = CourseManager::get_user_list_from_course_code(
-            $course->getCode(),
-            $session?->getId() ?? 0,
-            null,
-            null,
-            $status,
-        );
-        $result = [];
-
-        foreach ($rows as $key => $row) {
-            $userId = (int) ($row['user_id'] ?? $key);
-            if ($userId > 0) {
-                $result[$userId] = true;
-            }
-        }
-
-        return $result;
+        return array_fill_keys(array_keys($this->courseUserList->getRows($course, $session, $status)), true);
     }
 
     public function getCourseSettingAsInt(Course $course, string $name): int
@@ -620,7 +592,7 @@ final readonly class CourseUserManager
      * illustration URLs are each fetched in a single batched query for the whole page instead
      * of one query per user, which is what made this listing slow on large courses.
      *
-     * @param array<int, array<string, mixed>> $rows        Raw rows from CourseManager::get_user_list_from_course_code(), already filtered/sorted/paginated
+     * @param array<int, array<string, mixed>> $rows        Raw rows from CourseUserListHelper::getRows(), already filtered/sorted/paginated
      * @param array<int, array<string, mixed>> $extraFields
      *
      * @return array<int, array<string, mixed>>
@@ -841,7 +813,7 @@ final readonly class CourseUserManager
     }
 
     /**
-     * Sorts the raw (pre-hydration) rows returned by CourseManager::get_user_list_from_course_code(),
+     * Sorts the raw (pre-hydration) rows returned by CourseUserListHelper::getRows(),
      * so pagination can slice down to one page before the per-user enrichment queries run.
      *
      * @param array<int, array<string, mixed>> $rows
@@ -901,7 +873,7 @@ final readonly class CourseUserManager
     }
 
     /**
-     * @param array<string, mixed> $userData Raw row from CourseManager::get_user_list_from_course_code()
+     * @param array<string, mixed> $userData Raw row from CourseUserListHelper::getRows()
      */
     private function matchesKeywordInRow(array $userData, string $keyword): bool
     {

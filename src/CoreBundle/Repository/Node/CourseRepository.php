@@ -8,6 +8,7 @@ namespace Chamilo\CoreBundle\Repository\Node;
 
 use Chamilo\CoreBundle\Doctrine\Dbal\IdentityInsert;
 use Chamilo\CoreBundle\Entity\AccessUrl;
+use Chamilo\CoreBundle\Entity\AccessUrlRelCourse;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\Session;
@@ -627,6 +628,50 @@ class CourseRepository extends ResourceRepository
         }
 
         return $courses;
+    }
+
+    /**
+     * Every course of the platform, without the deleted ones.
+     *
+     * @return list<array{id: int, title: string}> by title
+     */
+    public function getTitles(): array
+    {
+        return $this->createQueryBuilder('c')
+            ->select('c.id', 'c.title')
+            ->where('c.deletedAt IS NULL')
+            ->orderBy('c.title')
+            ->addOrderBy('c.id')
+            ->getQuery()
+            ->getArrayResult()
+        ;
+    }
+
+    /**
+     * Courses whose visual code starts with the letters.
+     *
+     * @param int|null $accessUrlId null for the courses of every URL
+     *
+     * @return list<array{code: string, visual_code: string|null, title: string}> by visual code
+     */
+    public function getPickerRows(string $firstLetters, ?int $accessUrlId = null): array
+    {
+        $qb = $this->createQueryBuilder('c')
+            ->select('c.code', 'c.visualCode AS visual_code', 'c.title')
+            ->where('c.deletedAt IS NULL')
+            ->andWhere('c.visualCode LIKE :letters')
+            ->setParameter('letters', addcslashes($firstLetters, '%_\\').'%')
+            ->orderBy('c.visualCode')
+            ->addOrderBy('c.id')
+        ;
+        if (null !== $accessUrlId) {
+            $qb->innerJoin(AccessUrlRelCourse::class, 'rel', Join::WITH, 'rel.course = c')
+                ->andWhere('rel.url = :url')
+                ->setParameter('url', $accessUrlId)
+            ;
+        }
+
+        return $qb->getQuery()->getArrayResult();
     }
 
     /**

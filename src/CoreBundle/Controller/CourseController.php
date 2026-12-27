@@ -63,7 +63,6 @@ use Chamilo\CourseBundle\Repository\CToolRepository;
 use Chamilo\CourseBundle\Settings\SettingsCourseManager;
 use Chamilo\CourseBundle\Settings\SettingsFormFactory;
 use Chamilo\LtiBundle\Entity\ExternalTool;
-use CourseManager;
 use DateTimeInterface;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
@@ -1114,7 +1113,7 @@ class CourseController extends ToolBaseController
             $subscriptionUser = $this->courseMembershipHelper->isSubscribed((int) $user->getId(), $course);
         }
 
-        $allowSubscribe = CourseManager::canUserSubscribeToCourse($course->getCode());
+        $allowSubscribe = $this->courseSubscriptions->canCurrentUserSubscribe($course);
 
         $image = Container::getIllustrationRepository()->getIllustrationUrl($course, 'course_picture_medium');
 

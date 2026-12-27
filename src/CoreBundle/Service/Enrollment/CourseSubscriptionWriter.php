@@ -192,6 +192,32 @@ final class CourseSubscriptionWriter
     }
 
     /**
+     * Whether the current user, who is not in the course yet, can subscribe himself to it.
+     */
+    public function canCurrentUserSubscribe(Course $course): bool
+    {
+        $user = $this->userHelper->getCurrent();
+        if (null === $user || $this->userHelper->isAnonymous()
+            || !$course->getSubscribe() || \in_array($course->getVisibility(), [Course::CLOSED, Course::HIDDEN], true)
+        ) {
+            return false;
+        }
+
+        foreach ($this->entityManager->getRepository(CourseRelUser::class)->findBy(['user' => $user, 'course' => $course]) as $relation) {
+            if (self::RELATION_TYPE_HRM !== $relation->getRelationType()) {
+                return false;
+            }
+        }
+        if ($this->isFull((int) $course->getId())) {
+            return false;
+        }
+
+        return !$this->isSubscriptionInOwnSession()
+            || [] !== $user->getCurrentlyAccessibleSessions()
+            || [] === $user->getSessionsAsStudent();
+    }
+
+    /**
      * Unsubscribes the users from the course or, with a session, from the course of that session, and from the
      * session when it was the last course they had in it.
      *

@@ -6,10 +6,12 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Service\Exercise;
 
+use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\CourseUserListHelper;
 use Chamilo\CoreBundle\Helpers\CsvFormulaEscaper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
-use CourseManager;
+use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\ParameterType;
 use Exercise;
@@ -38,6 +40,8 @@ final readonly class ExerciseGlobalReportExportService
         private TranslatorInterface $translator,
         private CidReqHelper $cidReqHelper,
         private UserHelper $userHelper,
+        private CourseRepository $courseRepository,
+        private CourseUserListHelper $courseUserList,
     ) {}
 
     public function exportCsv(Request $request): StreamedResponse
@@ -55,7 +59,7 @@ final readonly class ExerciseGlobalReportExportService
             throw new NotFoundHttpException('The requested course could not be found.');
         }
 
-        $rows = $this->buildRows($courseId, (string) $course['code']);
+        $rows = $this->buildRows($courseId);
         $filename = $this->safeFilename('exercise_global_report_'.$course['code']).'.csv';
 
         $response = new StreamedResponse(static function () use ($rows): void {
@@ -121,9 +125,9 @@ final readonly class ExerciseGlobalReportExportService
     /**
      * @return array<int, array<int, string|int|float|null>>
      */
-    private function buildRows(int $courseId, string $courseCode): array
+    private function buildRows(int $courseId): array
     {
-        $students = $this->getStudents($courseCode);
+        $students = $this->getStudents($courseId);
         $categories = $this->getCategories($courseId);
         $exercises = $this->getExercises($courseId);
 
@@ -241,17 +245,13 @@ final readonly class ExerciseGlobalReportExportService
     }
 
     /**
-     * @return array<int, array<string, mixed>>
+     * @return array<int, array<string, mixed>> the students of the course, outside its sessions
      */
-    private function getStudents(string $courseCode): array
+    private function getStudents(int $courseId): array
     {
-        if (class_exists('CourseManager')) {
-            $students = CourseManager::get_student_list_from_course_code($courseCode);
+        $course = $this->courseRepository->find($courseId);
 
-            return \is_array($students) ? $students : [];
-        }
-
-        return [];
+        return null === $course ? [] : $this->courseUserList->getRows($course, null, CourseRelUser::STUDENT);
     }
 
     /**

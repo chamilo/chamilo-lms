@@ -343,7 +343,7 @@ msgid "Sincerely"
 msgstr "감사합니다"
 
 msgid "Formula sample: sqrt( [x] / [y] ) * ( e ^ ( ln(pi) ) )"
-msgstr "수식 예시: sqrt( [x] / [y] ) * ( e ^ ( ln(pi) ) )"
+msgstr "수식 예: sqrt( [x] \/ [y] ) * ( e ^ ( ln(pi) ) )"
 
 msgid "Variable ranges"
 msgstr "변수 범위"
@@ -1266,6 +1266,9 @@ msgstr "연습문제 종료 버튼"
 msgid "Hide question title"
 msgstr "질문 제목 숨기기"
 
+msgid "Hide question type"
+msgstr "질문 유형 숨기기"
+
 msgid "Question selection type"
 msgstr "질문 선택 유형"
 
@@ -1385,6 +1388,9 @@ msgstr "월별 보기"
 
 msgid "Weekly"
 msgstr "주별 보기"
+
+msgid "At once"
+msgstr "한 번에"
 
 msgid "Daily"
 msgstr "일별 보기"
@@ -3677,6 +3683,9 @@ msgstr "압축 해제"
 
 msgid "Export as SCORM"
 msgstr "간단히 내보내기"
+
+msgid "Export as SCORM (offline)"
+msgstr "SCORM으로 내보내기(오프라인)"
 
 msgid "All day"
 msgstr "종일"
@@ -6389,6 +6398,9 @@ msgstr "특수 전체 백업 생성"
 
 msgid "Special let me select items"
 msgstr "특수 항목 선택 허용"
+
+msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
+msgstr "초안(게시되지 않음) 문서도 내보내기에 포함됩니다. 파일 이름은 확장자 앞에 (#)로 끝납니다."
 
 msgid "Allow coaches to edit inside course sessions"
 msgstr "코스 세션 내에서 코치 편집 허용"
@@ -14379,6 +14391,9 @@ msgstr "서버는 Chamilo 모든 기능을 활성화하기 위해 다음 라이�
 msgid "PHP version"
 msgstr "PHP 버전"
 
+msgid "PHP server API (how PHP is run by the web server)"
+msgstr "PHP 서버 API(웹 서버가 PHP를 실행하는 방식)"
+
 msgid "Support"
 msgstr "지원"
 
@@ -20594,6 +20609,9 @@ msgstr "이메일을 확인하고 지침을 따르십시오."
 
 msgid "Link expired, please try again."
 msgstr "링크가 만료되었습니다. 다시 시도하십시오."
+
+msgid "This link has expired. Please use the link in the most recent notification email."
+msgstr "이 링크는 만료되었습니다. 가장 최근 알림 이메일의 링크를 사용해 주세요."
 
 msgid "Instructions for the password change procedure"
 msgstr "비밀번호 변경 절차 지침"
@@ -30121,6 +30139,12 @@ msgstr "이메일로 사용자에게 액세스 세부 정보 보내기"
 msgid "Course sent to"
 msgstr "코스가 보내짐: "
 
+msgid "Resend invitation"
+msgstr "초대 다시 보내기"
+
+msgid "Invitation resent to"
+msgstr "초대를 다시 보낸 대상"
+
 msgid "An error occurred while sending the course."
 msgstr "코스를 보내는 중 오류가 발생했습니다."
 
@@ -32964,6 +32988,12 @@ msgstr "이 초대를 수락하면 요청한 사용자와 연결되어 프로필
 
 msgid "Showing %d of approximately %d result(s) for %s."
 msgstr "%s에 대한 약 %d개 결과 중 %d개를 표시 중입니다."
+
+msgid "%d/%d items match your search."
+msgstr "%d\/%d개 항목이 검색과 일치합니다."
+
+msgid "Showing %d of %d result(s) for %s."
+msgstr "%s에 대해 %d개 중 %d개 결과 표시."
 
 msgid "Showing %d accessible result(s) for %s."
 msgstr "%s에 대한 %d개의 접근 가능한 결과를 표시 중입니다."
@@ -38356,6 +38386,9 @@ msgstr "문제를 생성하려면 문제 유형을 선택하세요."
 msgid "Click to preview"
 msgstr "미리보기 클릭"
 
+msgid "Thresholds need to be set for the question validation to work."
+msgstr "질문 검증이 작동하려면 임계값을 설정해야 합니다."
+
 msgid "Hide preview"
 msgstr "미리보기 숨기기"
 
@@ -41551,8 +41584,29 @@ msgstr "/admin-dashboard/register에서 세션을 검색하고 이름을 지정�
 msgid "JSON configuration for search prefilter fields."
 msgstr "검색 사전 필터 필드를 위한 JSON 구성입니다."
 
-msgid "This records the migrations your database already carries, and leaves the newer ones pending so the update can execute them. Your data is not modified."
-msgstr "이 작업은 데이터베이스에 이미 적용된 마이그레이션을 기록하고, 더 새로운 마이그레이션은 보류 상태로 남겨 업데이트 시 실행할 수 있게 합니다. 데이터는 수정되지 않습니다."
+msgid "Fill in the migration history"
+msgstr "마이그레이션 기록 채우기"
+
+msgid "Fill in the history"
+msgstr "기록 채우기"
+
+msgid "Doctrine, which runs the updates of Chamilo, needs a record in the version table for every migration applied to the database. Chamilo 2.0 and 3.0.0 created the database without these records, so the next update would try to apply every migration again over your current database."
+msgstr "Chamilo 업데이트를 실행하는 Doctrine은 데이터베이스에 적용된 모든 마이그레이션에 대해 version 테이블에 기록이 필요합니다. Chamilo 2.0 및 3.0.0은 이러한 기록 없이 데이터베이스를 생성했으므로, 다음 업데이트 시 현재 데이터베이스에 모든 마이그레이션을 다시 적용하려고 합니다."
+
+msgid "Your database structure already includes the changes of %s migrations."
+msgstr "데이터베이스 구조에는 이미 %s개 마이그레이션의 변경 사항이 포함되어 있습니다."
+
+msgid "The changes of %s newer migrations are not applied yet."
+msgstr "%s개의 더 새로운 마이그레이션 변경 사항은 아직 적용되지 않았습니다."
+
+msgid "This action adds the %s missing records to the version table. These migrations are not executed again, and your data is not modified."
+msgstr "이 작업은 version 테이블에 누락된 %s개 기록을 추가합니다. 이 마이그레이션은 다시 실행되지 않으며 데이터는 수정되지 않습니다."
+
+msgid "After this action, the update applies only the %s pending migrations."
+msgstr "이 작업 후 업데이트는 보류 중인 %s개 마이그레이션만 적용합니다."
+
+msgid "After this action, your platform is up to date, and future updates work normally."
+msgstr "이 작업 후 플랫폼이 최신 상태가 되며 이후 업데이트가 정상적으로 작동합니다."
 
 msgid "%s migrations recorded. Your platform can now be updated normally."
 msgstr "%s개의 마이그레이션이 기록되었습니다. 이제 플랫폼을 정상적으로 업데이트할 수 있습니다."
@@ -41560,11 +41614,23 @@ msgstr "%s개의 마이그레이션이 기록되었습니다. 이제 플랫폼�
 msgid "%s migrations recorded, and %s are still pending. Run the update to execute them."
 msgstr "%s개의 마이그레이션이 기록되었고, %s개는 아직 보류 중입니다. 업데이트를 실행하여 적용하세요."
 
-msgid "No migration history: click to fix (or updates might break)"
-msgstr "마이그레이션 이력 없음: 클릭하여 수정(그렇지 않으면 업데이트가 실패할 수 있음)"
+msgid "Migration history is empty: fill in the missing records"
+msgstr "마이그레이션 기록이 비어 있음: 누락된 기록 채우기"
+
+msgid "Migration history is inconsistent: %s. Review it before you run the update"
+msgstr "마이그레이션 기록이 일치하지 않음: %s. 업데이트를 실행하기 전에 검토하세요"
+
+msgid "%s migrations older than the last executed one are not recorded"
+msgstr "마지막으로 실행된 마이그레이션보다 오래된 %s개 마이그레이션이 기록되지 않음"
+
+msgid "%s records match no migration of this version"
+msgstr "%s개 기록이 이 버전의 어떤 마이그레이션과도 일치하지 않음"
 
 msgid "Migration history is recorded"
 msgstr "마이그레이션 이력이 기록되어 있습니다"
+
+msgid "%s migrations pending: execute them from the command line"
+msgstr "보류 중인 마이그레이션 %s개: 명령줄에서 실행하세요"
 
 msgid "%s is present in the project root: delete it to close the upgrade endpoints"
 msgstr "프로젝트 루트에 %s가 있습니다. 업그레이드 엔드포인트를 닫으려면 삭제하세요."
@@ -43181,6 +43247,1464 @@ msgstr "강좌"
 msgid "You have been enrolled in %s"
 msgstr "%s에 등록되었습니다"
 
+msgid "Delete CMS pages"
+msgstr "CMS 페이지 삭제"
+
+msgid "The following page will be deleted:"
+msgstr "다음 페이지가 삭제됩니다:"
+
+msgid "Pages in different languages are not automatically linked. Select only related pages."
+msgstr "다른 언어의 페이지는 자동으로 연결되지 않습니다. 관련된 페이지만 선택하세요."
+
+msgid "Select additional pages from other languages"
+msgstr "다른 언어의 추가 페이지 선택"
+
+msgid "No other language pages were found in this category."
+msgstr "이 카테고리에서 다른 언어 페이지를 찾지 못했습니다."
+
+msgid "Other language pages could not be loaded. You can still delete only the current page."
+msgstr "다른 언어 페이지를 불러올 수 없습니다. 현재 페이지만 삭제할 수 있습니다."
+
+msgid "Selected pages to delete:"
+msgstr "삭제할 선택된 페이지:"
+
+msgid "Delete selected pages"
+msgstr "선택한 페이지 삭제"
+
+msgid "The following pages will be deleted:"
+msgstr "다음 페이지가 삭제됩니다:"
+
+msgid "A maximum of 100 pages can be deleted at once."
+msgstr "한 번에 최대 100개 페이지를 삭제할 수 있습니다."
+
+msgid "Chart color palette"
+msgstr "차트 색상 팔레트"
+
+msgid "Upload a .color file to customize chart colors in the current visual theme."
+msgstr "현재 시각 테마의 차트 색상을 사용자 지정하려면 .color 파일을 업로드하세요."
+
+msgid "One color per line: R,G,B,Alpha (RGB 0-255, Alpha 0-100; maximum 256 colors)."
+msgstr "한 줄에 색상 하나: R,G,B,Alpha(RGB 0-255, Alpha 0-100, 최대 256색)."
+
+msgid "Custom chart palette"
+msgstr "사용자 지정 차트 팔레트"
+
+msgid "Default chart palette"
+msgstr "기본 차트 팔레트"
+
+msgid "Upload chart palette"
+msgstr "차트 팔레트 업로드"
+
+msgid "Restore default palette"
+msgstr "기본 팔레트 복원"
+
+msgid "Remove chart palette"
+msgstr "차트 팔레트 제거"
+
+msgid "Restore the default chart palette for this theme?"
+msgstr "이 테마의 기본 차트 팔레트를 복원하시겠습니까?"
+
+msgid "Chart palette uploaded"
+msgstr "차트 팔레트가 업로드됨"
+
+msgid "Default chart palette restored"
+msgstr "기본 차트 팔레트가 복원됨"
+
+msgid "Select a .color file smaller than 16 KB."
+msgstr "16KB보다 작은 .color 파일을 선택하세요."
+
+msgid "The active visual theme has no assets directory. Install its theme files or select another theme to upload a chart palette."
+msgstr "활성 시각 테마에 assets 디렉터리가 없습니다. 테마 파일을 설치하거나 다른 테마를 선택하여 차트 팔레트를 업로드하세요."
+
+msgid "Selecting a color theme only previews its colors. Click 'Select as current theme' to activate it."
+msgstr "색상 테마를 선택하면 색상만 미리 봅니다. 활성화하려면 '현재 테마로 선택'을 클릭하세요."
+
+msgid "Chart palettes and logos belong to the active visual theme, not the previewed color theme."
+msgstr "차트 팔레트와 로고는 미리 본 색상 테마가 아니라 활성 시각 테마에 속합니다."
+
+msgid "Color theme (preview)"
+msgstr "색상 테마(미리보기)"
+
+msgid "The themes storage is not writable. Check its file permissions before saving."
+msgstr "테마 저장소에 쓸 수 없습니다. 저장하기 전에 파일 권한을 확인하세요."
+
+msgid "The recording will be saved with the correction."
+msgstr "녹음은 첨삭과 함께 저장됩니다."
+
+msgid "Create linked exercise"
+msgstr "연결된 연습 만들기"
+
+msgid "Questions will be shared between both exercises. Editing a shared question affects both exercises. Continue?"
+msgstr "문항이 두 연습 간에 공유됩니다. 공유 문항을 편집하면 두 연습 모두에 영향을 줍니다. 계속하시겠습니까?"
+
+msgid "Linked exercise created"
+msgstr "연결된 연습이 생성됨"
+
+msgid "My Files: total storage quota per user (MB)"
+msgstr "내 파일: 사용자당 총 저장 할당량(MB)"
+
+msgid "Maximum total size in MB of personal files owned by each user. 0 means unlimited. This does not affect course quotas or BuyCourses benefits."
+msgstr "각 사용자가 소유한 개인 파일의 최대 총 크기(MB). 0은 무제한을 의미합니다. 과정 할당량이나 BuyCourses 혜택에는 영향을 주지 않습니다."
+
+msgid "Dropbox: total storage quota per user (MB)"
+msgstr "드롭박스: 사용자당 총 저장 할당량(MB)"
+
+msgid "Maximum combined size of files uploaded by one user across courses. 0 means unlimited. Recipients do not incur a second charge."
+msgstr "한 사용자가 여러 과정에 업로드한 파일의 합산 최대 크기. 0은 무제한을 의미합니다. 수신자에게는 이중으로 차감되지 않습니다."
+
+msgid "Dropbox: total storage quota per course (MB)"
+msgstr "드롭박스: 과정당 총 저장 할당량(MB)"
+
+msgid "Maximum combined size of Dropbox files for one course, including sessions. 0 means unlimited. Separate from the Documents course quota."
+msgstr "세션을 포함한 한 과정의 드롭박스 파일 합산 최대 크기. 0은 무제한을 의미합니다. 문서 과정 할당량과는 별개입니다."
+
+msgid "Dropbox storage quotas are enabled. Please upload files from the new Dropbox interface."
+msgstr "드롭박스 저장 할당량이 활성화되어 있습니다. 새 드롭박스 인터페이스에서 파일을 업로드하세요."
+
+msgid "Your Dropbox storage quota has been reached. Delete some sent files or contact an administrator to increase the limit."
+msgstr "드롭박스 저장 할당량에 도달했습니다. 보낸 파일을 일부 삭제하거나 관리자에게 한도 상향을 요청하세요."
+
+msgid "The Dropbox storage quota for this course has been reached. Delete some sent files or contact a teacher or administrator."
+msgstr "이 과정의 드롭박스 저장 할당량에 도달했습니다. 보낸 파일을 일부 삭제하거나 교사 또는 관리자에게 문의하세요."
+
+msgid "This file exceeds the maximum size allowed for Dropbox. Choose a smaller file."
+msgstr "이 파일은 드롭박스에 허용된 최대 크기를 초과합니다. 더 작은 파일을 선택하세요."
+
+msgid "Show maximum score per question during the test"
+msgstr "시험 중 문항별 최대 점수 표시"
+
+msgid "Expired certificates"
+msgstr "만료된 수료증"
+
+msgid "Disable account"
+msgstr "계정 비활성화"
+
+msgid "Disable selected accounts"
+msgstr "선택한 계정 비활성화"
+
+msgid "Are you sure you want to disable the selected accounts?"
+msgstr "선택한 계정을 비활성화하시겠습니까?"
+
+msgid "Disabled users cannot sign in until an administrator reactivates their account."
+msgstr "비활성화된 사용자는 관리자가 계정을 다시 활성화할 때까지 로그인할 수 없습니다."
+
+msgid "SVG only (maximum 256 KB)"
+msgstr "SVG만 가능(최대 256KB)"
+
+msgid "The web updater must temporarily write to the whole Chamilo installation at %s to replace application code. Grant the web server write access only for the update, then restore restricted ownership and permissions. Do not use chmod 777."
+msgstr "웹 업데이터는 애플리케이션 코드를 교체하기 위해 일시적으로 전체 Chamilo 설치 경로 %s에 써야 합니다. 업데이트 동안에만 웹 서버에 쓰기 권한을 부여한 뒤, 제한된 소유권과 권한을 복원하세요. chmod 777은 사용하지 마세요."
+
+msgid "Example Linux command (review before running): %s"
+msgstr "Linux 명령 예(실행 전 검토): %s"
+
+msgid "Composer dependencies have changed or vendor/autoload.php is missing. The web updater deliberately preserves vendor/ and cannot finish this update without matching PHP dependencies. Deploy them separately as the deployment owner; do not run Composer as the web server user."
+msgstr "Composer 의존성이 변경되었거나 vendor/autoload.php가 없습니다. 웹 업데이터는 의도적으로 vendor/를 유지하며, 일치하는 PHP 의존성 없이는 이 업데이트를 완료할 수 없습니다. 배포 소유자로서 별도로 배포하세요. 웹 서버 사용자로 Composer를 실행하지 마세요."
+
+msgid "The staged update does not contain compiled frontend entrypoints. Use a release package with public/build assets; Yarn is not required on a correctly packaged production server."
+msgstr "준비된 업데이트에 컴파일된 프론트엔드 진입점이 없습니다. public/build 자산이 포함된 릴리스 패키지를 사용하세요. 올바르게 패키징된 프로덕션 서버에서는 Yarn이 필요하지 않습니다."
+
+msgid "The update package requires additional deployment steps before the installation can be considered complete. Review the warnings and install a complete release package."
+msgstr "업데이트 패키지를 완료하려면 추가 배포 단계가 필요합니다. 경고를 검토하고 완전한 릴리스 패키지를 설치하세요."
+
+msgid "The PHP CLI used by the web updater is missing the mbstring extension (mb_ord, mb_strlen or mb_detect_encoding). Install or enable mbstring for the CLI PHP version, check php --ini and php -m, then retry cache:clear."
+msgstr "웹 업데이터가 사용하는 PHP CLI에 mbstring 확장(mb_ord, mb_strlen 또는 mb_detect_encoding)이 없습니다. CLI PHP 버전에 mbstring을 설치하거나 활성화하고, php --ini 및 php -m을 확인한 뒤 cache:clear를 다시 시도하세요."
+
+msgid "Temporary update permissions"
+msgstr "임시 업데이트 권한"
+
+msgid "The web server must temporarily write to the Chamilo code to apply this update. Review the actual installation path and account before running commands. Never use chmod 777."
+msgstr "이 업데이트를 적용하려면 웹 서버가 일시적으로 Chamilo 코드에 써야 합니다. 명령을 실행하기 전에 실제 설치 경로와 계정을 검토하세요. chmod 777은 절대 사용하지 마세요."
+
+msgid "Restore permissions after the update"
+msgstr "업데이트 후 권한 복원"
+
+msgid "These commands use the original root and var directory owners captured at the first apply-plan check. They are examples only: do not run recursive ownership changes on installations with mixed file ownership. Restore ACLs and file modes separately if necessary."
+msgstr "이 명령은 첫 apply-plan 확인 시 캡처한 원래 루트 및 var 디렉터리 소유자를 사용합니다. 예시일 뿐입니다. 파일 소유권이 혼합된 설치에서는 재귀적 소유권 변경을 실행하지 마세요. 필요하면 ACL과 파일 모드를 별도로 복원하세요."
+
+msgid "The original ownership snapshot could not be saved. Record ownership manually before changing permissions."
+msgstr "원래 소유권 스냅샷을 저장할 수 없습니다. 권한을 변경하기 전에 소유권을 수동으로 기록하세요."
+
+msgid "Only use these example commands if the installation originally had uniform ownership. Restore any mixed ownership or ACLs from your own backup."
+msgstr "설치가 원래 균일한 소유권을 가졌을 때만 이 예제 명령을 사용하세요. 혼합 소유권이나 ACL은 자체 백업에서 복원하세요."
+
+msgid "Database migrations can modify the database. Select them only after confirming backups and permissions."
+msgstr "데이터베이스 마이그레이션은 데이터베이스를 수정할 수 있습니다. 백업과 권한을 확인한 후에만 선택하세요."
+
+msgid "These commands can modify the cache or the database. Confirm backups before continuing."
+msgstr "이 명령은 캐시 또는 데이터베이스를 수정할 수 있습니다. 계속하기 전에 백업을 확인하세요."
+
+msgid "I understand that database migrations can modify the database."
+msgstr "데이터베이스 마이그레이션이 데이터베이스를 수정할 수 있음을 이해합니다."
+
+msgid "Post-apply actions are blocked because the release package readiness checks failed. Resolve those errors and review post-apply checks again."
+msgstr "릴리스 패키지 준비 상태 검사가 실패하여 적용 후 작업이 차단되었습니다. 해당 오류를 해결한 뒤 적용 후 검사를 다시 검토하세요."
+
+msgid "The import finished, but some content could not be restored: %s"
+msgstr "가져오기는 완료되었지만 일부 콘텐츠를 복원할 수 없습니다: %s"
+
+msgid "SCORM learning paths were not imported. To import them, enable SCORM import within course import in the learning path settings."
+msgstr "SCORM 학습 경로가 가져와지지 않았습니다. 가져오려면 학습 경로 설정의 과정 가져오기에서 SCORM 가져오기를 활성화하세요."
+
+msgid "Number of users by language"
+msgstr "언어별 사용자 수"
+
+msgid "All languages"
+msgstr "모든 언어"
+
+msgid "Select a ZIP file smaller than 10 MB."
+msgstr "10MB보다 작은 ZIP 파일을 선택하세요."
+
+msgid "Color theme imported"
+msgstr "색상 테마를 가져옴"
+
+msgid "Theme renamed"
+msgstr "테마 이름 변경됨"
+
+msgid "Delete color theme"
+msgstr "색상 테마 삭제"
+
+msgid "Delete this theme permanently? This is only possible when it is not in use."
+msgstr "이 테마를 영구적으로 삭제하시겠습니까? 사용 중이 아닐 때만 가능합니다."
+
+msgid "Theme deleted"
+msgstr "테마가 삭제됨"
+
+msgid "Import color theme ZIP"
+msgstr "색상 테마 ZIP 가져오기"
+
+msgid "New theme name"
+msgstr "새 테마 이름"
+
+msgid "Import theme ZIP"
+msgstr "테마 ZIP 가져오기"
+
+msgid "Export theme ZIP"
+msgstr "테마 ZIP 내보내기"
+
+msgid "Rename theme"
+msgstr "테마 이름 바꾸기"
+
+msgid "Delete theme"
+msgstr "테마 삭제"
+
+msgid "Certificates whose validity period has ended."
+msgstr "유효 기간이 종료된 수료증."
+
+msgid "External ID"
+msgstr "외부 ID"
+
+msgid "Generate TXT"
+msgstr "TXT 생성"
+
+msgid "Generate XLSX"
+msgstr "XLSX 생성"
+
+msgid "Allow inviting non-friends to social groups"
+msgstr "친구가 아닌 사용자를 소셜 그룹에 초대 허용"
+
+msgid "By default (off), the admin or moderator of a social group can only invite their own friends to it. Enable this to let them invite any user of the platform."
+msgstr "기본적으로(꺼짐) 소셜 그룹의 관리자 또는 중재자는 자신의 친구만 초대할 수 있습니다. 이 옵션을 켜면 플랫폼의 모든 사용자를 초대할 수 있습니다."
+
+msgid "Some of the selected users cannot be invited and were skipped"
+msgstr "선택한 사용자 중 일부를 초대할 수 없어 건너뛰었습니다"
+
+msgid "Your first message in this thread must contain at least %d words (currently %d)."
+msgstr "이 스레드의 첫 메시지는 최소 %d단어여야 합니다(현재 %d)."
+
+msgid "Your next messages in this thread must contain at least %d words (currently %d)."
+msgstr "이 스레드의 이후 메시지는 최소 %d단어여야 합니다(현재 %d)."
+
+msgid "Share of the thread's posts"
+msgstr "스레드 게시물 비율"
+
+msgid "AI course analyzer is disabled for this course."
+msgstr "이 과정에서는 AI 과정 분석기가 비활성화되어 있습니다."
+
+msgid "AI-assisted skills mapping"
+msgstr "AI 지원 역량 매핑"
+
+msgid "Add selected skills to referential and Gradebook"
+msgstr "선택한 역량을 참조 체계 및 성적부에 추가"
+
+msgid "Analyzing course, please wait…"
+msgstr "과정을 분석 중입니다. 잠시 기다려 주세요…"
+
+msgid "Back to AI course analyzer"
+msgstr "AI 과정 분석기로 돌아가기"
+
+msgid "Course content and existing skills may be sent to an external AI provider. Only continue if sharing is authorized."
+msgstr "과정 콘텐츠와 기존 역량이 외부 AI 제공업체로 전송될 수 있습니다. 공유가 승인된 경우에만 계속하세요."
+
+msgid "Criteria"
+msgstr "기준"
+
+msgid "Existing skill"
+msgstr "기존 역량"
+
+msgid "Match course content with existing skills or propose new skills for administrator approval."
+msgstr "과정 콘텐츠를 기존 역량과 매칭하거나 관리자 승인을 위한 새 역량을 제안합니다."
+
+msgid "New skill"
+msgstr "새 역량"
+
+msgid "Only a platform administrator can create new skills."
+msgstr "새 역량은 플랫폼 관리자만 만들 수 있습니다."
+
+msgid "Parent skill"
+msgstr "상위 역량"
+
+msgid "Review all suggestions before adding skills. AI suggestions never change the referential automatically."
+msgstr "역량을 추가하기 전에 모든 제안을 검토하세요. AI 제안은 참조 체계를 자동으로 변경하지 않습니다."
+
+msgid "Review suggested skills"
+msgstr "제안된 역량 검토"
+
+msgid "Suggest skills for this course"
+msgstr "이 과정에 대한 역량 제안"
+
+msgid "The selected session is used for analysis. Approved skills are attached to the main course Gradebook."
+msgstr "선택한 세션이 분석에 사용됩니다. 승인된 역량은 기본 과정 성적부에 연결됩니다."
+
+msgid "You can review suggestions, but you do not have permission to assign skills to Gradebook."
+msgstr "제안을 검토할 수 있지만 성적부에 역량을 할당할 권한이 없습니다."
+
+msgid "Invalid JSON syntax"
+msgstr "잘못된 JSON 구문"
+
+msgid "Conversations"
+msgstr "대화"
+
+msgid "Published and archived trees are read-only. To make changes, duplicate the tree, edit the new draft, and publish it. Publishing a new tree automatically archives the previously published tree for the same portal."
+msgstr "게시됨 및 보관된 트리는 읽기 전용입니다. 변경하려면 트리를 복제하고 새 초안을 편집한 뒤 게시하세요. 새 트리를 게시하면 동일 포털의 이전에 게시된 트리가 자동으로 보관됩니다."
+
+msgid "Use View conversations on any tree to review its conversation logs, even when the count is zero."
+msgstr "개수가 0이어도 모든 트리에서 대화 보기를 사용해 대화 로그를 확인할 수 있습니다."
+
+msgid "Download an example file, edit its questions and options, then import it. The examples work without an existing ticket project; add ticket escalation after importing if needed."
+msgstr "예제 파일을 다운로드하여 질문과 옵션을 편집한 뒤 가져오세요. 예제는 기존 티켓 프로젝트 없이도 동작합니다. 필요하면 가져온 후 티켓 에스컬레이션을 추가하세요."
+
+msgid "Download JSON example"
+msgstr "JSON 예제 다운로드"
+
+msgid "Download CSV example"
+msgstr "CSV 예제 다운로드"
+
+msgid "Page backgrounds"
+msgstr "페이지 배경"
+
+msgid "Images shown at the bottom of some pages, repeated horizontally. Upload a PNG, JPEG or WebP image (2 MB maximum) to replace one, or hide it."
+msgstr "일부 페이지 하단에 가로로 반복 표시되는 이미지입니다. PNG, JPEG 또는 WebP 이미지(최대 2MB)를 업로드하여 교체하거나 숨길 수 있습니다."
+
+msgid "Uploaded image"
+msgstr "업로드된 이미지"
+
+msgid "Image of the theme"
+msgstr "테마 이미지"
+
+msgid "Restore the image of the theme"
+msgstr "테마 이미지 복원"
+
+msgid "Select a PNG, JPEG or WebP image smaller than 2 MB."
+msgstr "2MB보다 작은 PNG, JPEG 또는 WebP 이미지를 선택하세요."
+
+msgid "Delete the uploaded image and restore the image of the theme?"
+msgstr "업로드된 이미지를 삭제하고 테마 이미지를 복원하시겠습니까?"
+
+msgid "Theme image restored"
+msgstr "테마 이미지가 복원되었습니다"
+
+msgid "Login page (visitors who are not signed in)"
+msgstr "로그인 페이지(로그인하지 않은 방문자)"
+
+msgid "Interface of signed-in users"
+msgstr "로그인한 사용자 인터페이스"
+
+msgid "Too many results. Please refine your search."
+msgstr "결과가 너무 많습니다. 검색을 더 구체적으로 해 주세요."
+
+msgid "Password fortress: visual preview"
+msgstr "비밀번호 요새: 시각적 미리보기"
+
+msgid "Try an example password to explore the visual indicator. Do not enter a real password here."
+msgstr "시각 표시기를 살펴보려면 예시 비밀번호를 입력해 보세요. 실제 비밀번호는 입력하지 마세요."
+
+msgid "Example password"
+msgstr "예시 비밀번호"
+
+msgid "Show or hide example password"
+msgstr "예시 비밀번호 표시 또는 숨기기"
+
+msgid "Illustration only. Passwords are not submitted or stored, and the existing security rules still apply."
+msgstr "설명용입니다. 비밀번호는 제출되거나 저장되지 않으며, 기존 보안 규칙은 그대로 적용됩니다."
+
+msgid "Illustration only. The configured password policy is enforced by the existing form validation."
+msgstr "설명용입니다. 구성된 비밀번호 정책은 기존 양식 검증으로 적용됩니다."
+
+msgid "Unprotected"
+msgstr "보호되지 않음"
+
+msgid "Fence"
+msgstr "울타리"
+
+msgid "Palisade"
+msgstr "목책"
+
+msgid "Stone walls"
+msgstr "돌벽"
+
+msgid "Castle"
+msgstr "성"
+
+msgid "Fortified castle"
+msgstr "요새화된 성"
+
+msgid "Visual guide only"
+msgstr "시각 안내 전용"
+
+msgid "Treasure stolen"
+msgstr "보물 도난"
+
+msgid "Attack blocked"
+msgstr "공격 차단됨"
+
+msgid "Automation"
+msgstr "자동화"
+
+msgid "Configure actions to run when the course opens or closes."
+msgstr "과정이 열리거나 닫힐 때 실행할 작업을 구성합니다."
+
+msgid "Course opens now"
+msgstr "과정이 지금 열림"
+
+msgid "Course ends now"
+msgstr "과정이 지금 종료됨"
+
+msgid "Add action"
+msgstr "작업 추가"
+
+msgid "Configured actions"
+msgstr "구성된 작업"
+
+msgid "No actions configured"
+msgstr "구성된 작업 없음"
+
+msgid "Make content visible"
+msgstr "콘텐츠 표시"
+
+msgid "Make content invisible"
+msgstr "콘텐츠 숨기기"
+
+msgid "Send survey invitation"
+msgstr "설문 초대 보내기"
+
+msgid "Send certificates to students"
+msgstr "학생에게 수료증 보내기"
+
+msgid "Change course visibility"
+msgstr "과정 공개 설정 변경"
+
+msgid "Execute the configured course actions now? Completed actions will not run again."
+msgstr "구성된 과정 작업을 지금 실행할까요? 완료된 작업은 다시 실행되지 않습니다."
+
+msgid "Unable to load automation"
+msgstr "자동화를 불러올 수 없음"
+
+msgid "Automation action failed"
+msgstr "자동화 작업 실패"
+
+msgid "pending"
+msgstr "대기 중"
+
+msgid "running"
+msgstr "실행 중"
+
+msgid "success"
+msgstr "성공"
+
+msgid "This action is already configured."
+msgstr "이 작업은 이미 구성되어 있습니다."
+
+msgid "Personality survey"
+msgstr "성격 설문"
+
+msgid "Personality surveys use preference categories and do not generate grades."
+msgstr "성격 설문은 선호도 범주를 사용하며 성적을 생성하지 않습니다."
+
+msgid "Personality categories"
+msgstr "성격 범주"
+
+msgid "Define preference categories before adding personality questions. Each answer option must belong to a category."
+msgstr "성격 질문을 추가하기 전에 선호도 범주를 정의하세요. 각 답변 옵션은 범주에 속해야 합니다."
+
+msgid "Personality category"
+msgstr "성격 범주"
+
+msgid "Select a personality category for every answer option. The survey will display a preference profile, not a grade."
+msgstr "모든 답변 옵션에 성격 범주를 선택하세요. 설문은 성적이 아닌 선호도 프로필을 표시합니다."
+
+msgid "Every personality option must have a valid category."
+msgstr "모든 성격 옵션에는 유효한 범주가 있어야 합니다."
+
+msgid "Could not add category"
+msgstr "범주를 추가할 수 없음"
+
+msgid "Category choice"
+msgstr "범주 선택"
+
+msgid "Most / least agreement"
+msgstr "가장 동의 / 가장 비동의"
+
+msgid "Agreement scale"
+msgstr "동의 척도"
+
+msgid "Preference ranking"
+msgstr "선호도 순위"
+
+msgid "Survey type"
+msgstr "설문 유형"
+
+msgid "Preference scores are descriptive, not grades or a clinical assessment."
+msgstr "선호도 점수는 설명용이며 성적이나 임상 평가가 아닙니다."
+
+msgid "Preference score"
+msgstr "선호도 점수"
+
+msgid "Your personality profile"
+msgstr "나의 성격 프로필"
+
+msgid "Personality profile — all learners"
+msgstr "성격 프로필 — 모든 학습자"
+
+msgid "Most like me"
+msgstr "나와 가장 비슷함"
+
+msgid "Least like me"
+msgstr "나와 가장 다름"
+
+msgid "Use the arrows to rank these options from most to least preferred."
+msgstr "화살표를 사용하여 이 옵션을 가장 선호하는 것부터 가장 덜 선호하는 것 순으로 순위를 매기세요."
+
+msgid "Select rating"
+msgstr "평점 선택"
+
+msgid "Download configuration for debugging"
+msgstr "디버깅용 구성 다운로드"
+
+msgid "The download excludes confidential values. Review the file before sharing it."
+msgstr "다운로드에는 기밀 값이 포함되지 않습니다. 공유하기 전에 파일을 검토하세요."
+
+msgid "The selected file is empty."
+msgstr "선택한 파일이 비어 있습니다."
+
+msgid "ZIP uploads are unavailable on this server."
+msgstr "이 서버에서는 ZIP 업로드를 사용할 수 없습니다."
+
+msgid "The selected ZIP file is invalid."
+msgstr "선택한 ZIP 파일이 유효하지 않습니다."
+
+msgid "The selected ZIP file contains no non-empty files."
+msgstr "선택한 ZIP 파일에 비어 있지 않은 파일이 없습니다."
+
+msgid "Teachers can use JavaScript in WYSIWYG editors"
+msgstr "교사가 WYSIWYG 편집기에서 JavaScript를 사용할 수 있음"
+
+msgid "When disabled, apply the teacher HTMLPurifier profile to content that was explicitly marked as trusted teacher HTML. Scripts and unsafe HTML attributes are removed from those paths. This is a global setting for all access URLs."
+msgstr "비활성화하면, 신뢰할 수 있는 교사 HTML로 명시적으로 표시된 콘텐츠에 교사 HTMLPurifier 프로필을 적용합니다. 해당 경로에서 스크립트와 안전하지 않은 HTML 속성이 제거됩니다. 이는 모든 액세스 URL에 대한 전역 설정입니다."
+
+msgid "Already attempted"
+msgstr "이미 시도함"
+
+msgid "Show learners the time spent in the course"
+msgstr "학습자에게 과정에 소요된 시간 표시"
+
+msgid "Time spent clock can be changed by course"
+msgstr "소요 시간 시계를 과정별로 변경할 수 있음"
+
+msgid "Display, on every page of a course including the learning paths, a clock showing learners the total time they have spent in the course, as counted by the course tracking. It keeps running while the learner is active and stops after the maximum inactivity time considered by the tracking."
+msgstr "학습 경로를 포함한 과정의 모든 페이지에, 과정 추적으로 집계된 학습자의 총 과정 소요 시간을 보여주는 시계를 표시합니다. 학습자가 활동 중일 때 계속 작동하며 추적이 고려하는 최대 비활성 시간 이후 멈춥니다."
+
+msgid "When enabled, teachers can choose in the course settings whether their course shows learners the time spent in the course, instead of following the platform setting."
+msgstr "활성화하면 교사가 플랫폼 설정을 따르는 대신 과정 설정에서 해당 과정이 학습자에게 과정 소요 시간을 표시할지 선택할 수 있습니다."
+
+msgid "Access conditions before a test"
+msgstr "시험 전 접근 조건"
+
+msgid "Lets teachers keep a test, such as a final exam, closed until the learner has spent a minimum time in the course and has filled in a required profile field."
+msgstr "교사가 기말고사와 같은 시험을, 학습자가 과정에서 최소 시간을 보내고 필수 프로필 필드를 작성할 때까지 닫아 둘 수 있게 합니다."
+
+msgid "You do not meet the conditions to start this test yet."
+msgstr "아직 이 시험을 시작할 조건을 충족하지 않습니다."
+
+msgid "Access conditions"
+msgstr "접근 조건"
+
+msgid "The learner can only start the test once these conditions are met. Teachers are not concerned."
+msgstr "학습자는 이 조건을 충족한 후에만 시험을 시작할 수 있습니다. 교사는 해당되지 않습니다."
+
+msgid "Time spent in the course, as the course reports count it. 0 sets no minimum."
+msgstr "과정 보고서가 집계하는 과정 소요 시간입니다. 0은 최소값을 설정하지 않습니다."
+
+msgid "Minimum time in the course before starting the test (in minutes)"
+msgstr "시험 시작 전 최소 과정 소요 시간(분)"
+
+msgid "Profile field required before starting the test"
+msgstr "시험 시작 전 필수 프로필 필드"
+
+msgid "The learner can choose not to fill in this field"
+msgstr "학습자가 이 필드를 작성하지 않도록 선택할 수 있음"
+
+msgid "Question asked to the learner, answered with Yes or No. No starts the test without the field."
+msgstr "학습자에게 예 또는 아니오로 답하는 질문입니다. 아니오는 필드 없이 시험을 시작합니다."
+
+msgid "Question asked before filling in the field"
+msgstr "필드 작성 전에 묻는 질문"
+
+msgid "You must spend {0} more in this course before starting this test."
+msgstr "이 시험을 시작하려면 이 과정에서 {0} 더 보내야 합니다."
+
+msgid "Time spent in the course: {0} of {1}"
+msgstr "과정 소요 시간: {0} / {1}"
+
+msgid "Your {0} is required to start this test."
+msgstr "이 시험을 시작하려면 {0}이(가) 필요합니다."
+
+msgid "Digits only"
+msgstr "숫자만"
+
+msgid "Please enter at least 3 digits."
+msgstr "최소 3자리 숫자를 입력하세요."
+
+msgid "The value could not be saved."
+msgstr "값을 저장할 수 없습니다."
+
+msgid "{0} h {1} min"
+msgstr "{0}시간 {1}분"
+
+msgid "Access conditions in JSON"
+msgstr "JSON 접근 조건"
+
+msgid "The saved JSON is invalid. Edit it, or save the fields above to replace it."
+msgstr "저장된 JSON이 유효하지 않습니다. 편집하거나 위의 필드를 저장하여 바꾸세요."
+
+msgid "Edit the JSON"
+msgstr "JSON 편집"
+
+msgid "The JSON of the access conditions must be a JSON object."
+msgstr "접근 조건 JSON은 JSON 객체여야 합니다."
+
+msgid "Enable the CAS sign-in button when the server and portal URL are correctly configured."
+msgstr "서버와 포털 URL이 올바르게 구성된 경우 CAS 로그인 버튼을 활성화합니다."
+
+msgid "Use false to disable automatic creation, platform to use CAS attributes, or extldap to use the configured LDAP directory."
+msgstr "자동 생성을 비활성화하려면 false, CAS 속성을 사용하려면 platform, 구성된 LDAP 디렉터리를 사용하려면 extldap를 사용하세요."
+
+msgid "Select CAS1, CAS2 (default), or CAS3. TLS is always required. The legacy SAML 1.1 protocol is not supported."
+msgstr "CAS1, CAS2(기본값) 또는 CAS3을 선택하세요. TLS는 항상 필요합니다. 레거시 SAML 1.1 프로토콜은 지원되지 않습니다."
+
+msgid "Update the first name, last name and email from the configured LDAP directory over verified LDAPS. Roles and passwords are never synchronized by CAS."
+msgstr "확인된 LDAPS를 통해 구성된 LDAP 디렉터리에서 이름, 성 및 이메일을 업데이트합니다. 역할과 비밀번호는 CAS로 동기화되지 않습니다."
+
+msgid "User authentication method not allowed"
+msgstr "허용되지 않는 사용자 인증 방법"
+
+msgid "Two-factor authentication is required for this account."
+msgstr "이 계정에는 2단계 인증이 필요합니다."
+
+msgid "Migration completed with warnings"
+msgstr "경고와 함께 마이그레이션 완료"
+
+msgid "Recoverable data issues recorded:"
+msgstr "복구 가능한 데이터 문제 기록됨:"
+
+msgid "Review affected content before use. The full report is available on the server at:"
+msgstr "사용 전에 영향받는 콘텐츠를 검토하세요. 전체 보고서는 서버의 다음 위치에서 확인할 수 있습니다:"
+
+msgid "Unable to summarize migration data issues. Ask the server administrator to check var/log/migration-data-issues."
+msgstr "마이그레이션 데이터 문제를 요약할 수 없습니다. 서버 관리자에게 var/log/migration-data-issues를 확인하도록 요청하세요."
+
+msgid "Download the migration report (global administrator login required)"
+msgstr "마이그레이션 보고서 다운로드(전역 관리자 로그인 필요)"
+
+msgid "Assign scores"
+msgstr "점수 할당"
+
+msgid "Assign these scores to the selected questions?"
+msgstr "선택한 문항에 이 점수를 할당하시겠습니까?"
+
+msgid "Below-full-score attempts"
+msgstr "만점 미만 시도"
+
+msgid "Edit classification"
+msgstr "분류 편집"
+
+msgid "Full-score attempts"
+msgstr "만점 시도"
+
+msgid "Occurrences"
+msgstr "발생 횟수"
+
+msgid "Only unused single-answer questions owned by this context can receive bulk scores."
+msgstr "이 컨텍스트에 속한 미사용 단일 답변 문항만 일괄 점수를 받을 수 있습니다."
+
+msgid "Question classification updated"
+msgstr "문항 분류가 업데이트되었습니다"
+
+msgid "Question scores updated"
+msgstr "문항 점수가 업데이트되었습니다"
+
+msgid "Questions in test"
+msgstr "시험 내 문항"
+
+msgid "Statistics count completed, graded attempts in this course and session, using the current maximum question score. Partial scores count as below full score."
+msgstr "통계는 이 과정 및 세션에서 완료·채점된 시도를 현재 문항 최대 점수를 기준으로 집계합니다. 부분 점수는 만점 미만으로 계산됩니다."
+
+msgid "Antivirus scan report"
+msgstr "백신 검사 보고서"
+
+msgid "Enable antivirus upload scanning"
+msgstr "업로드 백신 검사 사용"
+
+msgid "Require a successful ClamAV scan for protected upload paths. Configure the daemon before enabling this setting. This setting is global for all access URLs."
+msgstr "보호된 업로드 경로에 대해 성공적인 ClamAV 검사를 요구합니다. 이 설정을 사용하기 전에 데몬을 구성하십시오. 이 설정은 모든 액세스 URL에 전역으로 적용됩니다."
+
+msgid "Infected"
+msgstr "감염됨"
+
+msgid "Scan error"
+msgstr "검사 오류"
+
+msgid "Threat"
+msgstr "위협"
+
+msgid "Size (bytes)"
+msgstr "크기(바이트)"
+
+msgid "Export includes up to 10000 matching scans. Dates are in UTC."
+msgstr "내보내기는 일치하는 검사 최대 10000건을 포함합니다. 날짜는 UTC입니다."
+
+msgid "File upload rejected by antivirus."
+msgstr "파일 업로드가 백신에 의해 거부되었습니다."
+
+msgid "File upload rejected: antivirus scan could not be completed."
+msgstr "파일 업로드 거부: 백신 검사를 완료할 수 없습니다."
+
+msgid "File upload rejected: antivirus audit is unavailable."
+msgstr "파일 업로드 거부: 백신 감사를 사용할 수 없습니다."
+
+msgid "Session ID"
+msgstr "세션 ID"
+
+msgid "Each row represents a scan, not necessarily a separate upload."
+msgstr "각 행은 검사를 나타내며, 반드시 별도의 업로드를 의미하지는 않습니다."
+
+msgid "Total scans"
+msgstr "총 검사 수"
+
+msgid "No threat detected"
+msgstr "위협 없음"
+
+msgid "HTTP upload"
+msgstr "HTTP 업로드"
+
+msgid "Resource storage"
+msgstr "리소스 저장소"
+
+msgid "Asset storage"
+msgstr "에셋 저장소"
+
+msgid "ZIP entry"
+msgstr "ZIP 항목"
+
+msgid "SCORM package"
+msgstr "SCORM 패키지"
+
+msgid "SCORM entry"
+msgstr "SCORM 항목"
+
+msgid "((user_first_name)),<br /><br />You have obtained the certificate of the course ((course_title)).<br />You can view it here: ((certificate_link))"
+msgstr "((user_first_name))님,<br /><br />((course_title)) 과정의 수료증을 받으셨습니다.<br />여기에서 확인할 수 있습니다: ((certificate_link))"
+
+msgid "Learners who reached the minimum certification score ({0}%) are highlighted in green."
+msgstr "최소 인증 점수({0}%)에 도달한 학습자는 녹색으로 강조 표시됩니다."
+
+msgid "List by documents"
+msgstr "문서별 목록"
+
+msgid "List by users"
+msgstr "사용자별 목록"
+
+msgid "%s Completed"
+msgstr "%s 완료"
+
+msgid "Received invitations"
+msgstr "받은 초대"
+
+msgid "Quick test: %s"
+msgstr "빠른 테스트: %s"
+
+msgid "Quick test: Document"
+msgstr "빠른 테스트: 문서"
+
+msgid "Invitation history"
+msgstr "초대 기록"
+
+msgid "No invitation history found"
+msgstr "초대 기록을 찾을 수 없습니다"
+
+msgid "Invitation history records messages accepted by Chamilo, not confirmed email delivery."
+msgstr "초대 기록은 Chamilo가 수락한 메시지를 기록하며, 이메일 전달 확인을 의미하지는 않습니다."
+
+msgid "Additional email addresses"
+msgstr "추가 이메일 주소"
+
+msgid "Enter up to 50 external email addresses separated by commas, semicolons or line breaks. Existing invitations are not resent unless requested."
+msgstr "쉼표, 세미콜론 또는 줄바꿈으로 구분하여 외부 이메일 주소를 최대 50개까지 입력하십시오. 요청하지 않으면 기존 초대는 다시 보내지 않습니다."
+
+msgid "Automatically invite newly enrolled learners"
+msgstr "새로 등록된 학습자 자동 초대"
+
+msgid "New enrollments are processed by the scheduled survey invitation command while the survey is open."
+msgstr "설문이 열려 있는 동안 예약된 설문 초대 명령이 신규 등록을 처리합니다."
+
+msgid "Some external invitations could not be sent. Check the mail configuration and retry the failed recipients."
+msgstr "일부 외부 초대를 보내지 못했습니다. 메일 구성을 확인하고 실패한 수신자에게 다시 시도하십시오."
+
+msgid "Subscription column in the learner sessions report"
+msgstr "학습자 세션 보고서의 구독 열"
+
+msgid "In the reporting page of a learner, add a column to the list of session courses to subscribe the learner to a course of the session or unsubscribe them from it, one course at a time or several at once."
+msgstr "학습자 보고서 페이지에서 세션 과정 목록에 열을 추가하여 학습자를 세션의 과정에 한 번에 하나씩 또는 여러 개씩 등록하거나 등록 해제합니다."
+
+msgid "Sessions progress summary in the learner report"
+msgstr "학습자 보고서의 세션 진도 요약"
+
+msgid "In the reporting page of a learner, show the average progress in each session, the time spent during the last week with an exportable detail, and a summary of the time spent per week over the last 52 weeks."
+msgstr "학습자 보고서 페이지에서 각 세션의 평균 진도, 지난주 소요 시간(내보내기 가능한 상세 포함), 최근 52주간의 주별 소요 시간 요약을 표시합니다."
+
+msgid "Show the theoretical time of courses"
+msgstr "과정의 이론 시간 표시"
+
+msgid "Show the expected time to spend in each course next to the time actually spent, in the reporting page of a learner and in the session summary page. The expected time is read from the course extra field with the identifier 'theoretical_time', which has to be created first."
+msgstr "학습자 보고서 페이지와 세션 요약 페이지에서 실제 소요 시간 옆에 각 과정의 예상 소요 시간을 표시합니다. 예상 시간은 먼저 생성해야 하는 식별자 'theoretical_time'의 과정 추가 필드에서 읽습니다."
+
+msgid "The original calculated variables are unavailable. Existing variations are preserved if the calculation is unchanged."
+msgstr "원래 계산된 변수를 사용할 수 없습니다. 계산이 변경되지 않은 경우 기존 변형은 유지됩니다."
+
+msgid "Theoretical time"
+msgstr "이론 시간"
+
+msgid "Synthesis"
+msgstr "종합"
+
+msgid "Average progress in sessions"
+msgstr "세션 평균 진도"
+
+msgid "Time spent in courses last week"
+msgstr "지난주 과정 소요 시간"
+
+msgid "Session progress"
+msgstr "세션 진도"
+
+msgid "Weekly time spent summary"
+msgstr "주별 소요 시간 요약"
+
+msgid "Time report"
+msgstr "시간 보고서"
+
+msgid "Starting access date"
+msgstr "시작 접속 날짜"
+
+msgid "Ending access date"
+msgstr "종료 접속 날짜"
+
+msgid "Email preview"
+msgstr "이메일 미리보기"
+
+msgid "This preview uses your own recipient details. Remote images and links are disabled."
+msgstr "이 미리보기는 본인의 수신자 정보를 사용합니다. 원격 이미지와 링크는 비활성화됩니다."
+
+msgid "The email preview is unavailable."
+msgstr "이메일 미리보기를 사용할 수 없습니다."
+
+msgid "Complete all learning paths before notifying the teacher."
+msgstr "교사에게 알리기 전에 모든 학습 경로를 완료하세요."
+
+msgid "No teacher is available to receive the notification."
+msgstr "알림을 받을 수 있는 교사가 없습니다."
+
+msgid "Enroll the new user as a learner (optional)."
+msgstr "새 사용자를 학습자로 등록합니다(선택 사항)."
+
+msgid "The user was created, but some enrollments could not be completed. Check the course and session subscriptions."
+msgstr "사용자는 생성되었지만 일부 등록을 완료할 수 없습니다. 과정 및 세션 구독을 확인하세요."
+
+msgid "Enrollment-relative announcement"
+msgstr "등록 기준 공지"
+
+msgid "Enrollment-relative announcements"
+msgstr "등록 기준 공지"
+
+msgid "Add enrollment-relative announcement"
+msgstr "등록 기준 공지 추가"
+
+msgid "Days after enrollment"
+msgstr "등록 후 일수"
+
+msgid "Messages are scheduled from each learner’s registration date. Dates before the announcement was created are skipped."
+msgstr "메시지는 각 학습자의 등록일부터 예약됩니다. 공지 생성 이전 날짜는 건너뜁니다."
+
+msgid "Enter a valid subject, message and number of days within the session duration."
+msgstr "세션 기간 내의 유효한 제목, 메시지 및 일수를 입력하세요."
+
+msgid "Needs review"
+msgstr "검토 필요"
+
+msgid "Delete announcement and delivery history"
+msgstr "공지 및 발송 기록 삭제"
+
+msgid "Based on learner enrollment"
+msgstr "학습자 등록 기준"
+
+msgid "Browser local time"
+msgstr "브라우저 로컬 시간"
+
+msgid "Fixed-date announcements processed"
+msgstr "고정 날짜 공지 처리됨"
+
+msgid "Invalid dispatch date."
+msgstr "잘못된 발송 날짜입니다."
+
+msgid "Reference date"
+msgstr "기준 날짜"
+
+msgid "Remove attachment"
+msgstr "첨부 파일 제거"
+
+msgid "Schedule type"
+msgstr "일정 유형"
+
+msgid "Send pending announcements"
+msgstr "대기 중인 공지 보내기"
+
+msgid "Send pending announcements for this session?"
+msgstr "이 세션의 대기 중인 공지를 보내시겠습니까?"
+
+msgid "Some announcement deliveries need review."
+msgstr "일부 공지 발송에 검토가 필요합니다."
+
+msgid "Allow multiple files per submission"
+msgstr "제출당 여러 파일 허용"
+
+msgid "Maximum number of submissions"
+msgstr "최대 제출 횟수"
+
+msgid "0 means unlimited. The platform single-submission setting takes precedence."
+msgstr "0은 무제한을 의미합니다. 플랫폼의 단일 제출 설정이 우선합니다."
+
+msgid "Submissions used: {0} of {1}"
+msgstr "사용한 제출: {0}/{1}"
+
+msgid "You have reached the maximum number of submissions."
+msgstr "최대 제출 횟수에 도달했습니다."
+
+msgid "Select up to 10 files. Multiple files will be submitted together as one ZIP archive."
+msgstr "최대 10개 파일을 선택하세요. 여러 파일은 하나의 ZIP 아카이브로 함께 제출됩니다."
+
+msgid "The file upload failed."
+msgstr "파일 업로드에 실패했습니다."
+
+msgid "File type not allowed."
+msgstr "허용되지 않는 파일 형식입니다."
+
+msgid "Multiple files are not enabled for this assignment."
+msgstr "이 과제에는 여러 파일이 활성화되어 있지 않습니다."
+
+msgid "Select between 2 and 10 files for one submission."
+msgstr "한 번의 제출에 2개에서 10개 사이의 파일을 선택하세요."
+
+msgid "ZIP uploads are not allowed by the campus upload policy."
+msgstr "캠퍼스 업로드 정책에 따라 ZIP 업로드는 허용되지 않습니다."
+
+msgid "The submission archive could not be created."
+msgstr "제출 아카이브를 만들 수 없습니다."
+
+msgid "Enable training follow-up emails"
+msgstr "교육 후속 이메일 사용"
+
+msgid "Enable recurring training reminders on this access URL. Configure the app:send-training-follow-ups command separately. Disabled by default."
+msgstr "이 액세스 URL에서 반복 교육 알림을 사용합니다. app:send-training-follow-ups 명령은 별도로 구성하세요. 기본적으로 사용 안 함."
+
+msgid "Training follow-up interval (days)"
+msgstr "교육 후속 간격(일)"
+
+msgid "Minimum number of days between reminders and before the first reminder after enrollment or access starts (1 to 365)."
+msgstr "알림 간 최소 일수 및 등록 또는 액세스 시작 후 첫 알림까지의 최소 일수(1~365)."
+
+msgid "Training follow-up recipients"
+msgstr "교육 후속 수신자"
+
+msgid "Remind learners with incomplete learning paths, without an issued certificate when configured, or matching either condition."
+msgstr "미완료 학습 경로가 있는 학습자, 설정된 경우 미발급 수료증이 있는 학습자, 또는 두 조건 중 하나에 해당하는 학습자에게 알림을 보냅니다."
+
+msgid "Training follow-up email subject"
+msgstr "교육 후속 이메일 제목"
+
+msgid "Reusable plain-text email subject. Supports the same placeholders as the email body."
+msgstr "재사용 가능한 일반 텍스트 이메일 제목. 이메일 본문과 동일한 자리 표시자를 지원합니다."
+
+msgid "Training follow-up email template"
+msgstr "교육 후속 이메일 템플릿"
+
+msgid "Reusable plain-text email body. Placeholders: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+msgstr "재사용 가능한 일반 텍스트 이메일 본문. 자리 표시자: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+
+msgid "Certificate not issued"
+msgstr "수료증 미발급"
+
+msgid "Either condition"
+msgstr "두 조건 중 하나"
+
+msgid "Question and answer forum"
+msgstr "질문과 답변 포럼"
+
+msgid "Learners must answer before viewing other replies. Replies unlock after 30 minutes."
+msgstr "학습자는 다른 답글을 보기 전에 먼저 답변해야 합니다. 답글은 30분 후에 잠금 해제됩니다."
+
+msgid "Other replies unlock 30 minutes after your first answer."
+msgstr "다른 답글은 첫 답변 후 30분이 지나면 잠금 해제됩니다."
+
+msgid "Available at"
+msgstr "이용 가능 시각"
+
+msgid "Answer the question first. Other replies unlock after 30 minutes."
+msgstr "먼저 질문에 답하세요. 다른 답글은 30분 후에 잠금 해제됩니다."
+
+msgid "The question and answer editing window has ended."
+msgstr "질문과 답변 편집 기간이 종료되었습니다."
+
+msgid "Allow learners to edit their posts if they should be able to revise their answers during the first 30 minutes."
+msgstr "학습자가 처음 30분 동안 답변을 수정할 수 있도록 게시물 편집을 허용합니다."
+
+msgid "Generate audio narration for each page"
+msgstr "각 페이지에 대한 오디오 내레이션 생성"
+
+msgid "Audio provider"
+msgstr "오디오 제공자"
+
+msgid "Audio narration supports up to five pages and 4096 characters per page. Text is sent to the selected audio provider."
+msgstr "오디오 내레이션은 최대 5페이지, 페이지당 4096자까지 지원합니다. 텍스트는 선택한 오디오 제공자로 전송됩니다."
+
+msgid "Select an audio provider and a maximum of five pages."
+msgstr "오디오 제공자를 선택하고 최대 5페이지를 지정하세요."
+
+msgid "The learning path was saved, but audio narration is incomplete. Generated: {0}. Missing: {1}."
+msgstr "학습 경로는 저장되었지만 오디오 내레이션이 완료되지 않았습니다. 생성됨: {0}. 누락: {1}."
+
+msgid "AI-generated narration"
+msgstr "AI 생성 내레이션"
+
+msgid "Select words"
+msgstr "단어 선택"
+
+msgid "Not marked"
+msgstr "표시 안 됨"
+
+msgid "Word groups"
+msgstr "단어 그룹"
+
+msgid "Text to classify"
+msgstr "분류할 텍스트"
+
+msgid "Choose a group, then select words. Select a marked word again to clear it."
+msgstr "그룹을 선택한 다음 단어를 선택하세요. 표시된 단어를 다시 선택하면 표시가 해제됩니다."
+
+msgid "Enter one group per line and a plain text passage. Changing either clears the word selections."
+msgstr "한 줄에 그룹 하나씩 입력하고 일반 텍스트 지문을 입력하세요. 둘 중 하나를 변경하면 단어 선택이 지워집니다."
+
+msgid "Correctly marked words earn points. Incorrectly marked distractors deduct points, down to zero."
+msgstr "올바르게 표시한 단어는 점수를 얻고, 잘못 표시한 방해 항목은 점수를 차감하며 최소 0점까지입니다."
+
+msgid "Define between 1 and 8 word groups, enter 2 to 300 words and mark at least one word."
+msgstr "1~8개의 단어 그룹을 정의하고, 2~300개의 단어를 입력한 뒤 최소 한 단어를 표시하세요."
+
+msgid "Identify and classify words in a text."
+msgstr "텍스트에서 단어를 식별하고 분류합니다."
+
+msgid "Edit this word selection question using the modern exercise editor."
+msgstr "최신 연습 편집기로 이 단어 선택 문항을 편집합니다."
+
+msgid "Insert GeoGebra"
+msgstr "GeoGebra 삽입"
+
+msgid "GeoGebra material URL"
+msgstr "GeoGebra 자료 URL"
+
+msgid "Enter a valid GeoGebra material URL."
+msgstr "유효한 GeoGebra 자료 URL을 입력하세요."
+
+msgid "Scratch example project"
+msgstr "Scratch 예제 프로젝트"
+
+msgid "Scratch project"
+msgstr "Scratch 프로젝트"
+
+msgid "Preview Scratch project"
+msgstr "Scratch 프로젝트 미리보기"
+
+msgid "Open in Scratch"
+msgstr "Scratch에서 열기"
+
+msgid "For a Scratch assignment, add a public project link in Enrich question and ask learners to submit their own project URL."
+msgstr "Scratch 과제에서는 문항 보강에 공개 프로젝트 링크를 추가하고 학습자에게 자신의 프로젝트 URL을 제출하도록 요청하세요."
+
+msgid "Share your project on Scratch and paste its public project URL as your answer."
+msgstr "Scratch에서 프로젝트를 공유한 뒤 공개 프로젝트 URL을 답으로 붙여넣으세요."
+
+msgid "Alternative formats"
+msgstr "대체 형식"
+
+msgid "Upload another version of this media file. The original file will be kept."
+msgstr "이 미디어 파일의 다른 버전을 업로드하세요. 원본 파일은 유지됩니다."
+
+msgid "Format label"
+msgstr "형식 라벨"
+
+msgid "Upload format"
+msgstr "형식 업로드"
+
+msgid "Remove the alternative formats before replacing the original file."
+msgstr "원본 파일을 교체하기 전에 대체 형식을 제거하세요."
+
+msgid "Require password change after administrator reset"
+msgstr "관리자 재설정 후 비밀번호 변경 필수"
+
+msgid "Temporary password validity (hours)"
+msgstr "임시 비밀번호 유효 기간(시간)"
+
+msgid "Require a new password after an administrator creates or resets a local password in the user administration forms or CSV import."
+msgstr "관리자가 사용자 관리 양식 또는 CSV 가져오기에서 로컬 비밀번호를 생성하거나 재설정한 후 새 비밀번호를 요구합니다."
+
+msgid "A positive value enables temporary passwords for administrative local password creation and resets. Zero disables expiration; the separate renewal setting may still require a password change."
+msgstr "양수 값은 관리자의 로컬 비밀번호 생성 및 재설정에 임시 비밀번호를 사용합니다. 0은 만료를 비활성화하며, 별도의 갱신 설정으로 여전히 비밀번호 변경을 요구할 수 있습니다."
+
+msgid "This temporary password has expired. Contact an administrator or request a password reset."
+msgstr "이 임시 비밀번호가 만료되었습니다. 관리자에게 문의하거나 비밀번호 재설정을 요청하세요."
+
+msgid "Password change required."
+msgstr "비밀번호 변경이 필요합니다."
+
+msgid "Choose a password different from your temporary password."
+msgstr "임시 비밀번호와 다른 비밀번호를 선택하세요."
+
+msgid "Change your temporary password before continuing."
+msgstr "계속하기 전에 임시 비밀번호를 변경하세요."
+
+msgid "Require 2FA for these roles"
+msgstr "다음 역할에 2FA 필수"
+
+msgid "JSON. Roles listed here must set up two-factor authentication before using the platform. Requires Enable 2FA. Leave empty to keep 2FA optional. Exempt service accounts explicitly."
+msgstr "JSON. 여기에 나열된 역할은 플랫폼 사용 전에 2단계 인증을 설정해야 합니다. 2FA 사용 설정이 필요합니다. 비워 두면 2FA는 선택 사항으로 유지됩니다. 서비스 계정은 명시적으로 제외하세요."
+
+msgid "Invalid JSON for required 2FA roles."
+msgstr "필수 2FA 역할에 대한 JSON이 올바르지 않습니다."
+
+msgid "Required 2FA configuration must contain roles and only supported keys."
+msgstr "필수 2FA 구성에는 역할이 포함되어야 하며 지원되는 키만 사용할 수 있습니다."
+
+msgid "Invalid required 2FA roles or option types."
+msgstr "필수 2FA 역할 또는 옵션 유형이 올바르지 않습니다."
+
+msgid "Invalid or duplicate required 2FA role."
+msgstr "필수 2FA 역할이 잘못되었거나 중복되었습니다."
+
+msgid "Invalid required 2FA exemption."
+msgstr "필수 2FA 면제가 올바르지 않습니다."
+
+msgid "Enable 2FA must be turned on to require it for roles."
+msgstr "역할에 2FA를 필수로 하려면 2FA 사용을 켜야 합니다."
+
+msgid "Your role requires two-factor authentication."
+msgstr "귀하의 역할에는 2단계 인증이 필요합니다."
+
+msgid "Regenerate recovery codes"
+msgstr "복구 코드 재생성"
+
+msgid "Too many authentication attempts. Try again later."
+msgstr "인증 시도가 너무 많습니다. 나중에 다시 시도하세요."
+
+msgid "Two-factor authentication"
+msgstr "2단계 인증"
+
+msgid "Save these recovery codes in a safe place. Each code can be used only once."
+msgstr "이 복구 코드를 안전한 곳에 저장하세요. 각 코드는 한 번만 사용할 수 있습니다."
+
+msgid "Your role requires two-factor authentication. Set it up to continue."
+msgstr "귀하의 역할에는 2단계 인증이 필요합니다. 계속하려면 설정하세요."
+
+msgid "QR code for your authenticator app"
+msgstr "인증 앱용 QR 코드"
+
+msgid "Manual setup key"
+msgstr "수동 설정 키"
+
+msgid "Set up two-factor authentication before"
+msgstr "다음 기한까지 2단계 인증 설정"
+
+msgid "Regenerating recovery codes invalidates all previous recovery codes."
+msgstr "복구 코드를 재생성하면 이전의 모든 복구 코드가 무효화됩니다."
+
+msgid "Enter an authentication code or a recovery code."
+msgstr "인증 코드 또는 복구 코드를 입력하세요."
+
+msgid "Authentication code"
+msgstr "인증 코드"
+
+msgid "Remind me later"
+msgstr "나중에 알림"
+
+msgid "Reset 2FA"
+msgstr "2FA 재설정"
+
+msgid "Two-factor authentication has been reset."
+msgstr "2단계 인증이 재설정되었습니다."
+
+msgid "Resetting two-factor authentication removes the current authenticator, recovery codes and remember-me tokens."
+msgstr "2단계 인증을 재설정하면 현재 인증기, 복구 코드 및 기억하기 토큰이 제거됩니다."
+
+msgid "Require re-enrolment"
+msgstr "재등록 필수"
+
+msgid "Authentication code or recovery code"
+msgstr "인증 코드 또는 복구 코드"
+
+msgid "Set up two-factor authentication"
+msgstr "2단계 인증 설정"
+
+msgid "Users matching the new role policy will be asked to set up two-factor authentication."
+msgstr "새 역할 정책에 해당하는 사용자에게 2단계 인증 설정을 요청합니다."
+
+msgid "Course tool access rules"
+msgstr "과정 도구 접근 규칙"
+
+msgid "Optional JSON rules for forum access by course ID and private administrator-managed user extra fields. Use dedicated tool_access_ fields. All conditions must match. Platform administrators are exempt. Leave empty to disable."
+msgstr "과정 ID 및 관리자가 관리하는 비공개 사용자 추가 필드별 포럼 접근을 위한 선택적 JSON 규칙입니다. 전용 tool_access_ 필드를 사용하세요. 모든 조건이 일치해야 합니다. 플랫폼 관리자는 면제됩니다. 비워 두면 비활성화됩니다."
+
+msgid "Invalid course tool access rules."
+msgstr "과정 도구 접근 규칙이 올바르지 않습니다."
+
+msgid "Use an existing course and a private administrator-managed tool access field of the correct type."
+msgstr "기존 과정과 올바른 유형의 관리자 관리 비공개 도구 접근 필드를 사용하세요."
+
+msgid "You are not allowed to access this course tool."
+msgstr "이 과정 도구에 접근할 수 없습니다."
+
+msgid "Allow learners to request aggregate study advice when explicitly enabled in their course."
+msgstr "과정에서 명시적으로 사용 설정된 경우 학습자가 종합 학습 조언을 요청할 수 있습니다."
+
+msgid "Allow learners to request their own Student Success analysis"
+msgstr "학습자가 자신의 학습 성공 분석을 요청할 수 있음"
+
+msgid "Allow teachers to read learner-requested analyses. Disabled by default for privacy."
+msgstr "교사가 학습자가 요청한 분석을 열람할 수 있습니다. 개인정보 보호를 위해 기본적으로 비활성화됩니다."
+
+msgid "Always"
+msgstr "항상"
+
+msgid "Analyse my progress"
+msgstr "내 진도 분석"
+
+msgid "Analysis content is retained for %s days when scheduled cleanup is enabled."
+msgstr "예약된 정리가 사용 설정된 경우 분석 내용은 %s일 동안 보관됩니다."
+
+msgid "Analysis content is retained until you delete it."
+msgstr "분석 내용은 삭제할 때까지 보관됩니다."
+
+msgid "Automatic"
+msgstr "자동"
+
+msgid "Calendar day, week or month."
+msgstr "달력 일, 주 또는 월."
+
+msgid "Completed analyses per learner and course context per quota period. Zero means unlimited."
+msgstr "할당 기간별 학습자 및 코스 컨텍스트당 완료된 분석. 0은 무제한을 의미합니다."
+
+msgid "Daily usage for the current portal (UTC). Token totals may include conservative estimates for pending or unreported requests."
+msgstr "현재 포털의 일일 사용량(UTC). 토큰 합계에는 대기 중이거나 미보고 요청에 대한 보수적 추정치가 포함될 수 있습니다."
+
+msgid "Days to retain analysis content. Zero means keep until deleted."
+msgstr "분석 콘텐츠 보관 일수. 0은 삭제할 때까지 유지를 의미합니다."
+
+msgid "Delete all my analyses"
+msgstr "내 분석 모두 삭제"
+
+msgid "Enable learner self-service analysis"
+msgstr "학습자 셀프서비스 분석 사용"
+
+msgid "Enable the course analyser before learner self-service analysis."
+msgstr "학습자 셀프서비스 분석 전에 코스 분석기를 사용 설정하세요."
+
+msgid "Estimated requests"
+msgstr "예상 요청 수"
+
+msgid "Generated with AI. It may contain mistakes. If something seems wrong, talk to your teacher."
+msgstr "AI로 생성되었습니다. 오류가 포함될 수 있습니다. 잘못된 내용이 있으면 선생님과 상담하세요."
+
+msgid "High priority"
+msgstr "높은 우선순위"
+
+msgid "I understand"
+msgstr "이해했습니다"
+
+msgid "Learner analysis age threshold"
+msgstr "학습자 분석 연령 임계값"
+
+msgid "Learner analysis audience"
+msgstr "학습자 분석 대상"
+
+msgid "Learner analysis cooldown minutes"
+msgstr "학습자 분석 대기 시간(분)"
+
+msgid "Learner analysis monthly token budget"
+msgstr "학습자 분석 월간 토큰 예산"
+
+msgid "Learner analysis quota period"
+msgstr "학습자 분석 할당 기간"
+
+msgid "Learner analysis retention days"
+msgstr "학습자 분석 보관 일수"
+
+msgid "Learner analysis usage"
+msgstr "학습자 분석 사용량"
+
+msgid "Learner-requested analyses"
+msgstr "학습자 요청 분석"
+
+msgid "Looking at your results…"
+msgstr "결과를 확인하는 중…"
+
+msgid "Low priority"
+msgstr "낮은 우선순위"
+
+msgid "Maximum learner analyses"
+msgstr "최대 학습자 분석 수"
+
+msgid "Medium priority"
+msgstr "보통 우선순위"
+
+msgid "Minimum elapsed minutes between completed analyses."
+msgstr "완료된 분석 사이의 최소 경과 시간(분)."
+
+msgid "My learning coach"
+msgstr "나의 학습 코치"
+
+msgid "Optional per-portal token budget. Usage may be estimated. Zero means unlimited."
+msgstr "선택적 포털별 토큰 예산. 사용량은 추정될 수 있습니다. 0은 무제한을 의미합니다."
+
+msgid "Personal analyses are not enabled in this course."
+msgstr "이 코스에서는 개인 분석이 사용 설정되어 있지 않습니다."
+
+msgid "Personal analyses are paused while you are taking a test."
+msgstr "시험을 치르는 동안 개인 분석이 일시 중지됩니다."
+
+msgid "Please accept the current privacy notice first."
+msgstr "먼저 현재 개인정보 고지를 수락해 주세요."
+
+msgid "Prepare this course for learner analyses"
+msgstr "학습자 분석을 위해 이 코스 준비"
+
+msgid "Privacy notice"
+msgstr "개인정보 고지"
+
+msgid "Quota period ends: %s"
+msgstr "할당 기간 종료: %s"
+
+msgid "Request personal study advice based on a sample of your learning activity."
+msgstr "학습 활동 샘플을 바탕으로 개인 학습 조언을 요청합니다."
+
+msgid "Share learner analyses with teachers"
+msgstr "학습자 분석을 교사와 공유"
+
+msgid "Study tips"
+msgstr "학습 팁"
+
+msgid "Summary"
+msgstr "요약"
+
+msgid "The AI service configured by your institution receives aggregate activity counts and learning path progress. It does not receive your name, email, files, answers or teacher instructions."
+msgstr "기관에서 구성한 AI 서비스는 집계된 활동 수와 학습 경로 진행 상황을 받습니다. 이름, 이메일, 파일, 답변 또는 교사 지침은 받지 않습니다."
+
+msgid "The analysis could not be completed. Please try again later."
+msgstr "분석을 완료할 수 없습니다. 나중에 다시 시도해 주세요."
+
+msgid "The analysis is not available right now. Please try again later or ask your teacher."
+msgstr "지금은 분석을 사용할 수 없습니다. 나중에 다시 시도하거나 선생님에게 문의하세요."
+
+msgid "This course is prepared for learner analyses."
+msgstr "이 코스는 학습자 분석을 위해 준비되었습니다."
+
+msgid "Tokens"
+msgstr "토큰"
+
+msgid "Too many results. Select a shorter date range."
+msgstr "결과가 너무 많습니다. 더 짧은 날짜 범위를 선택하세요."
+
+msgid "Topics to reinforce"
+msgstr "보강할 주제"
+
+msgid "Try again from %s"
+msgstr "%s부터 다시 시도"
+
+msgid "Unlimited analyses"
+msgstr "무제한 분석"
+
+msgid "Use a young learner prompt automatically, always or never."
+msgstr "어린 학습자용 프롬프트를 자동으로, 항상 또는 사용하지 않음."
+
+msgid "What you're doing well"
+msgstr "잘하고 있는 점"
+
+msgid "You can delete your analyses from the history below. Deleting a result does not reset your quota."
+msgstr "아래 기록에서 분석을 삭제할 수 있습니다. 결과를 삭제해도 할당량은 초기화되지 않습니다."
+
+msgid "You have used all your analyses for this period."
+msgstr "이 기간의 분석을 모두 사용했습니다."
+
+msgid "You just received an analysis. Try the suggested next steps before requesting another."
+msgstr "방금 분석을 받았습니다. 다른 분석을 요청하기 전에 제안된 다음 단계를 시도해 보세요."
+
+msgid "Young learner age threshold, between 1 and 18."
+msgstr "어린 학습자 연령 기준(1~18세)."
+
+msgid "Your analyses are not shared with teachers through course reporting."
+msgstr "분석 결과는 과정 보고를 통해 교사와 공유되지 않습니다."
+
+msgid "Your analysis is already being prepared…"
+msgstr "분석이 이미 준비 중입니다…"
+
+msgid "Your next steps"
+msgstr "다음 단계"
+
+msgid "Your teacher has not prepared this course for personal analyses yet."
+msgstr "담당 교사가 아직 이 과정을 개인 분석용으로 준비하지 않았습니다."
+
+msgid "Your teachers may see analyses created after you accept this notice."
+msgstr "이 안내를 수락한 이후에 생성된 분석은 교사가 볼 수 있습니다."
+
+msgid "%s analyses remaining out of %s"
+msgstr "%s개 분석 남음(전체 %s개 중)"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Deleting messages: %s of %s"
+msgstr "메시지 삭제 중: %s / %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s"
+msgstr "삭제된 메시지: %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s. Deletion not confirmed: %s. Refresh and try again."
+msgstr "삭제된 메시지: %s. 삭제가 확인되지 않음: %s. 새로고침 후 다시 시도하세요."
+
 msgid "Too many registration attempts from your network. Please try again later."
 msgstr "네트워크에서 등록 시도가 너무 많습니다. 나중에 다시 시도해 주세요."
 
@@ -44646,7 +46170,7 @@ msgid "Policy used in Report only mode. Use 'nonce-{nonce}' to test nonce-based 
 msgstr "Report only 모드에서 사용하는 정책입니다. nonce 기반 스크립트 보호를 테스트하려면 'nonce-{nonce}'를 사용하세요. 위반 사항은 브라우저 개발자 도구에서 확인하거나 구성된 보고 엔드포인트로 전송할 수 있습니다. 이 헤더를 생략하려면 비워 두세요."
 
 msgid "Report only"
-msgstr "Report only"
+msgstr "보고만"
 
 msgid "Enforce"
 msgstr "Enforce"
@@ -44871,6 +46395,18 @@ msgstr "배지 저장 준비 완료"
 msgid "Select an image (upload or Badge Studio) to enable saving."
 msgstr "저장을 활성화하려면 이미지(업로드 또는 Badge Studio)를 선택하세요."
 
+msgid "Activities audit"
+msgstr "활동 감사"
+
+msgid "Important activities"
+msgstr "중요 활동"
+
+msgid "Data type"
+msgstr "데이터 유형"
+
+msgid "Reports catalog"
+msgstr "보고서 카탈로그"
+
 #: assets/vue/views/admin/ActivitiesAudit.vue
 msgid "Resource"
 msgstr "리소스"
@@ -44891,6 +46427,18 @@ msgstr "보호된 이벤트 값은 생략됩니다. 키워드 검색에는 보�
 msgid "IP addresses are hidden; keyword search excludes event values."
 msgstr "IP 주소는 숨겨지며, 키워드 검색에서 이벤트 값은 제외됩니다."
 
+msgid "Login attempts"
+msgstr "로그인 시도"
+
+msgid "Simple IDS"
+msgstr "간단한 IDS"
+
+msgid "Detection type"
+msgstr "감지 유형"
+
+msgid "All event types"
+msgstr "모든 이벤트 유형"
+
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Latest 100 records"
 msgstr "최근 100개 기록"
@@ -44906,6 +46454,18 @@ msgstr "민감한 데이터를 보호하기 위해 요청 URL, 매개변수 및 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "IP addresses are hidden."
 msgstr "IP 주소는 숨겨집니다."
+
+msgid "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
+msgstr "IDS가 현재 비활성화되어 있습니다. .env에서 IDS_ENABLED=true로 설정하여 스캐닝을 활성화하세요."
+
+msgid "Events by day (last 7 days)"
+msgstr "일별 이벤트 (지난 7일)"
+
+msgid "Events by type (last 30 days)"
+msgstr "유형별 이벤트 (지난 30일)"
+
+msgid "Top attacking IPs (last 30 days)"
+msgstr "상위 공격 IP (지난 30일)"
 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Attempts by day (last 7 days)"
@@ -44935,6 +46495,9 @@ msgstr "일별 고유 IP(최근 30일)"
 msgid "Failed attempts"
 msgstr "실패 시도"
 
+msgid "Failed"
+msgstr "불합격"
+
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Unique IPs"
 msgstr "고유 IP"
@@ -44949,8 +46512,14 @@ msgstr "이 계정을 익명화하시겠습니까? 개인 데이터는 되돌릴
 msgid "Delete this account? The account will be marked as deleted, not permanently erased."
 msgstr "이 계정을 삭제하시겠습니까? 계정은 영구 삭제되지 않고 삭제됨으로 표시됩니다."
 
+msgid "Remove legal agreement"
+msgstr "법적 동의 제거"
+
 msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
 msgstr "법적 동의 및 철회 요청을 제거하시겠습니까? 다른 계정 삭제 요청은 유지됩니다."
+
+msgid "Request type"
+msgstr "요청 유형"
 
 msgid "Requests for users shared with other portals are restricted to global administrators."
 msgstr "다른 포털과 공유된 사용자에 대한 요청은 전역 관리자로 제한됩니다."
@@ -44961,8 +46530,26 @@ msgstr "잊힐 권리"
 msgid "The request could not be processed. It may have changed or the action may be restricted."
 msgstr "요청을 처리할 수 없습니다. 변경되었거나 작업이 제한되었을 수 있습니다."
 
+msgid "User consent list"
+msgstr "사용자 동의 목록"
+
+msgid "%count% file(s) could not be read (permissions) and were skipped."
+msgstr "%count%개 파일을 읽을 수 없어(권한 문제) 건너뛰었습니다."
+
 msgid "A full scan can take several minutes."
 msgstr "전체 스캔에는 몇 분이 걸릴 수 있습니다."
+
+msgid "A previous scan (started at %date%) was interrupted before it finished — the process is no longer running. You can safely start a new one."
+msgstr "이전 스캔(%date%에 시작됨)이 완료되기 전에 중단되었습니다. 프로세스가 더 이상 실행되지 않습니다. 새 스캔을 안전하게 시작할 수 있습니다."
+
+msgid "A scan is currently running (started at %date%). A full scan can take several minutes; this page can be safely reloaded to check progress."
+msgstr "현재 스캔이 실행 중입니다(%date%에 시작됨). 전체 스캔에는 몇 분이 걸릴 수 있습니다. 이 페이지를 안전하게 새로 고쳐 진행 상황을 확인할 수 있습니다."
+
+msgid "Alert history"
+msgstr "알림 기록"
+
+msgid "Alerting is currently paused for maintenance. It will automatically resume at %date%."
+msgstr "유지보수를 위해 알림이 현재 일시 중지되었습니다. %date%에 자동으로 재개됩니다."
 
 msgid "Are you sure you want to reset the selected users passwords?"
 msgstr "선택한 사용자의 비밀번호를 재설정하시겠습니까?"
@@ -44976,17 +46563,71 @@ msgstr "이 작업을 다시 시도하기 전에 현재 보고서를 확인하�
 msgid "Commonly used password detected"
 msgstr "흔히 사용되는 비밀번호 감지됨"
 
+msgid "Currently processing"
+msgstr "현재 처리 중"
+
+msgid "E-mail settings need to be configured"
+msgstr "이메일 설정을 구성해야 합니다"
+
+msgid "Establish new baseline"
+msgstr "새 기준선 설정"
+
+msgid "Every scan that found something, kept even after the drift is resolved or a new baseline is established — unlike the report above, a clean scan or a rebaseline never clears this."
+msgstr "무언가를 발견한 모든 스캔은, 드리프트가 해결되거나 새 기준선이 설정된 후에도 유지됩니다. 위의 보고서와 달리, 정상 스캔이나 재기준선 설정은 이 기록을 지우지 않습니다."
+
+msgid "File integrity"
+msgstr "파일 무결성"
+
+msgid "Files scanned"
+msgstr "스캔된 파일"
+
 msgid "Forced password reset"
 msgstr "강제 비밀번호 재설정"
+
+msgid "Git remote changed"
+msgstr "Git 원격 저장소 변경됨"
 
 msgid "Invalid user IDs."
 msgstr "잘못된 사용자 ID입니다."
 
+msgid "Last scan"
+msgstr "마지막 스캔"
+
 msgid "Leave this field empty to scan all active users."
 msgstr "모든 활성 사용자를 스캔하려면 이 필드를 비워 두세요."
 
+msgid "No alert has been recorded yet."
+msgstr "아직 기록된 알림이 없습니다."
+
+msgid "No baseline existed yet: this scan established one. Changes will be reported starting from the next scan."
+msgstr "기준선이 아직 존재하지 않았습니다. 이 스캔으로 기준선이 설정되었습니다. 다음 스캔부터 변경 사항이 보고됩니다."
+
 msgid "No baseline exists yet. The first scan will establish one."
 msgstr "아직 기준선이 없습니다. 첫 스캔으로 기준선이 설정됩니다."
+
+msgid "No changes detected since the baseline."
+msgstr "기준선 이후 변경 사항이 감지되지 않았습니다."
+
+msgid "No scan has run yet. Run one from here, or from the command line with app:file-integrity:scan."
+msgstr "아직 실행된 스캔이 없습니다. 여기에서 또는 명령줄에서 app:file-integrity:scan으로 실행하세요."
+
+msgid "Password strength checker"
+msgstr "비밀번호 강도 검사기"
+
+msgid "Password to confirm pausing alerts"
+msgstr "알림 일시 중지를 확인하는 비밀번호"
+
+msgid "Password to confirm the new baseline"
+msgstr "새 기준선을 확인하는 비밀번호"
+
+msgid "Pause alerting for 1 hour (for maintenance)"
+msgstr "유지보수를 위해 1시간 동안 알림 일시 중지"
+
+msgid "Pause for 1 hour"
+msgstr "1시간 동안 일시 중지"
+
+msgid "Permissions changed"
+msgstr "권한 변경됨"
 
 msgid "Request password change"
 msgstr "비밀번호 변경 요청"
@@ -44994,20 +46635,44 @@ msgstr "비밀번호 변경 요청"
 msgid "Run a new scan"
 msgstr "새 스캔 실행"
 
+msgid "Run a scan now"
+msgstr "지금 스캔 실행"
+
 msgid "Run password strength scan"
 msgstr "비밀번호 강도 스캔 실행"
 
 msgid "Scanning passwords..."
 msgstr "비밀번호 스캔 중..."
 
+msgid "Schedule the scan from a system crontab, for example"
+msgstr "예를 들어 시스템 crontab에서 스캔을 예약하세요"
+
 msgid "Some users were skipped or the operation failed."
 msgstr "일부 사용자가 건너뛰어졌거나 작업에 실패했습니다."
+
+msgid "Stop"
+msgstr "중지"
+
+msgid "The Git remote configuration (.git/config) has changed. Verify this was expected."
+msgstr "Git 원격 구성(.git/config)이 변경되었습니다. 의도된 변경인지 확인하세요."
+
+msgid "The scan stopped early because a subdirectory could not be read (check file permissions). Results below may be partial."
+msgstr "하위 디렉터리를 읽을 수 없어 스캔이 조기에 중지되었습니다(파일 권한 확인). 아래 결과는 일부일 수 있습니다."
+
+msgid "This entry was truncated at capture time; see the CEF log for the complete list."
+msgstr "이 항목은 캡처 시점에 잘렸습니다. 전체 목록은 CEF 로그를 참조하세요."
+
+msgid "This report compares the installed files (everything except var/ and .git/, though .git/config is still watched to catch a hijacked remote) against a trusted baseline, to detect unexpected additions, modifications or deletions."
+msgstr "이 보고서는 설치된 파일(var/ 및 .git/ 제외, .git/config는 원격 하이재킹 감지를 위해 계속 감시)을 신뢰할 수 있는 기준선과 비교하여 예상치 못한 추가, 수정 또는 삭제를 감지합니다."
 
 msgid "This report lists active users whose current password matches a list of commonly used passwords. The password itself is never displayed."
 msgstr "이 보고서는 현재 비밀번호가 자주 사용되는 비밀번호 목록과 일치하는 활성 사용자를 나열합니다. 비밀번호 자체는 표시되지 않습니다."
 
 msgid "This scan can take time because every active user password has to be checked against a list of commonly used passwords. Passwords are never displayed."
 msgstr "모든 활성 사용자 비밀번호를 자주 사용되는 비밀번호 목록과 대조해야 하므로 이 검사에는 시간이 걸릴 수 있습니다. 비밀번호는 표시되지 않습니다."
+
+msgid "This will trust every current file as correct, including any unreviewed change. Continue?"
+msgstr "검토되지 않은 변경 사항을 포함하여 현재 모든 파일을 올바른 것으로 신뢰합니다. 계속하시겠습니까?"
 
 msgid "User IDs to scan"
 msgstr "검사할 사용자 ID"
@@ -45021,8 +46686,17 @@ msgstr "지금까지 발견된 자주 사용되는 비밀번호 사용자"
 msgid "Verified users"
 msgstr "확인된 사용자"
 
+msgid "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator."
+msgstr "최신 보고서는 아래에서 확인할 수 있습니다. 스캔 실행, 알림 일시 중지 또는 새 기준선 설정은 전역 관리자만 수행할 수 있습니다."
+
+msgid "files"
+msgstr "파일"
+
 msgid "Acronym"
 msgstr "약어"
+
+msgid "The sum of all values must be 100"
+msgstr "모든 값의 합계는 100이어야 합니다"
 
 msgid "This grading model is in use."
 msgstr "이 채점 모델이 사용 중입니다."
@@ -45075,6 +46749,9 @@ msgstr "잘못된 요청 매개변수입니다."
 msgid "Multilingual HTML documents are not supported by AI editing."
 msgstr "다국어 HTML 문서는 AI 편집에서 지원되지 않습니다."
 
+msgid "Next"
+msgstr "다음"
+
 msgid "No actionable recommendations or document changes found."
 msgstr "실행 가능한 권장 사항 또는 문서 변경 사항을 찾을 수 없습니다."
 
@@ -45095,6 +46772,9 @@ msgstr "검토 대기 중"
 
 msgid "Preview available"
 msgstr "미리보기 사용 가능"
+
+msgid "Previous"
+msgstr "이전"
 
 msgid "Restore original version"
 msgstr "원본 버전 복원"
@@ -45119,6 +46799,12 @@ msgstr "권장 사항을 하나 이상 선택하세요."
 
 msgid "Selected recommendations"
 msgstr "선택한 권장 사항"
+
+msgid "Session"
+msgstr "세션"
+
+msgid "Status"
+msgstr "직위"
 
 msgid "The AI analysis could not be completed."
 msgstr "AI 분석을 완료할 수 없습니다."
@@ -45177,6 +46863,9 @@ msgstr "원본 문서"
 msgid "Proposed document"
 msgstr "제안된 문서"
 
+msgid "Open document"
+msgstr "문서 열기"
+
 msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
 msgstr "분석이 구성된 한도인 독립 문서 %limit%개에 도달했습니다. 다른 문서는 포함되지 않았을 수 있습니다."
 
@@ -45192,8 +46881,53 @@ msgstr "모드: TXT(텍스트 처리)"
 msgid "Write your question for the AI..."
 msgstr "AI에게 질문할 내용을 입력하세요..."
 
+msgid "Navigation"
+msgstr "탐색"
+
+msgid "Documents"
+msgstr "문서"
+
+msgid "AI analyzer"
+msgstr "AI 분석기"
+
+msgid "Course homepage"
+msgstr "강의 홈페이지"
+
+msgid "In progress"
+msgstr "진행 중"
+
+msgid "Added"
+msgstr "추가되었음"
+
+msgid "Removed"
+msgstr "삭제됨"
+
 msgid "Mode: unsupported"
 msgstr "모드: 지원되지 않음"
+
+msgid "AI provider"
+msgstr "AI 제공자"
+
+msgid "Prompt"
+msgstr "프롬프트"
+
+msgid "Answer"
+msgstr "해답"
+
+msgid "Student linking requests"
+msgstr "학생 연계 요청"
+
+msgid "Linked to student"
+msgstr "학생과 연계됨"
+
+msgid "Student linking request accepted"
+msgstr "학생 연계 요청 수락됨"
+
+msgid "Student linking request rejected"
+msgstr "학생 연결 요청 거부됨"
+
+msgid "Student link removed"
+msgstr "학생 링크 제거됨"
 
 msgid "This student linking request is no longer available."
 msgstr "이 학생 연결 요청은 더 이상 사용할 수 없습니다."
@@ -45201,26 +46935,167 @@ msgstr "이 학생 연결 요청은 더 이상 사용할 수 없습니다."
 msgid "This student is already linked to the Human Resources Manager."
 msgstr "이 학생은 이미 인사 관리자에게 연결되어 있습니다."
 
+msgid "Request linking to student"
+msgstr "학생과 연계 요청"
+
+msgid "Request linking with student"
+msgstr "학생과 연결 요청"
+
+msgid "Link me to student"
+msgstr "학생에게 링크 연결"
+
+msgid "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request."
+msgstr "관리자가 검토하고 승인할 수 있도록 연결을 요청할 학생을 선택하세요. 관리자가 요청을 법적으로 수락할 수 있도록 적절한 행정 절차를 먼저 따랐는지 유의하세요."
+
+msgid "Linking request added"
+msgstr "연계 요청이 추가되었습니다"
+
 msgid "No new linking requests were needed."
 msgstr "새로운 연결 요청이 필요하지 않았습니다."
 
 msgid "Select no more than 100 students at a time."
 msgstr "한 번에 학생을 100명 이하로 선택하세요."
 
+msgid "Report role matrix"
+msgstr "역할 매트릭스 보고서"
+
+msgid "Report permission categories"
+msgstr "권한 범주 보고서"
+
+msgid "Permission"
+msgstr "권한"
+
+msgid "Canonical URL"
+msgstr "정식 URL"
+
+msgid "Legacy URL"
+msgstr "레거시 URL"
+
+msgid "Permission category"
+msgstr "권한 범주"
+
+msgid "Teachers time report"
+msgstr "교사 시간 보고서"
+
+msgid "Excel export"
+msgstr "Excel 내보내기"
+
 msgid "Invalid date range."
 msgstr "유효하지 않은 날짜 범위입니다."
+
+msgid "Time spent between %s and %s"
+msgstr "%s부터 %s까지의 시간"
+
+msgid "Time report including all courses and sessions, by teacher"
+msgstr "모든 코스와 세션 포함 시간 보고서, 교사별"
+
+msgid "Time report for course %s"
+msgstr "코스 %s 시간 보고서"
+
+msgid "Time report for session %s"
+msgstr "세션 %s의 시간 보고서"
+
+msgid "Time report for teacher %s"
+msgstr "교사 %s의 시간 보고서"
+
+msgid "Tutor"
+msgstr "튜터"
+
+msgid "Total time"
+msgstr "총 시간"
+
+msgid "Code"
+msgstr "코드"
+
+msgid "Tutor name"
+msgstr "튜터 이름"
+
+msgid "Time spent in portal"
+msgstr "포털에서 보낸 시간"
+
+msgid "First login in platform"
+msgstr "플랫폼 내 첫 로그인"
+
+msgid "Latest login in platform"
+msgstr "플랫폼 내 최신 로그인"
 
 msgid "Number of students"
 msgstr "학생 수"
 
+msgid "Number of works"
+msgstr "작업 수"
+
+msgid "Last work"
+msgstr "마지막 작업"
+
+msgid "h"
+msgstr "h"
+
+msgid "Access denied"
+msgstr "접근 거부"
+
+msgid "Add"
+msgstr "추가"
+
+msgid "An error occurred. Please try again."
+msgstr "오류가 발생했습니다. 다시 시도해 주세요."
+
+msgid "Back"
+msgstr "뒤로"
+
+msgid "Cancel"
+msgstr "취소"
+
+msgid "Category exists"
+msgstr "카테고리 존재"
+
 msgid "Check the gradebook and its dependencies."
 msgstr "성적부와 종속 항목을 확인하세요."
+
+msgid "Course"
+msgstr "과정"
+
+msgid "Course list"
+msgstr "강의 목록"
+
+msgid "Depends on assessments"
+msgstr "평가에 의존"
+
+msgid "Detail"
+msgstr "세부사항"
+
+msgid "Edit"
+msgstr "수정"
+
+msgid "Gradebooks"
+msgstr "성적부"
+
+msgid "Loading"
+msgstr "로딩 중"
 
 msgid "Mandatory courses"
 msgstr "필수 강좌"
 
+msgid "Minimum number of assessments to validate"
+msgstr "유효성을 위해 필요한 최소 평가 수"
+
+msgid "Name"
+msgstr "이름"
+
 msgid "Name or course code"
 msgstr "이름 또는 강좌 코드"
+
+msgid "No"
+msgstr "아니오"
+
+msgid "No results found"
+msgstr "결과 없음"
+
+msgid "Not found"
+msgstr "찾을 수 없음"
+
+msgid "Number of assessments to validate in dependencies"
+msgstr "의존성에서 유효성을 위해 필요한 평가 수"
 
 msgid "Other courses"
 msgstr "기타 강좌"
@@ -45228,8 +47103,44 @@ msgstr "기타 강좌"
 msgid "Other courses passed"
 msgstr "이수한 기타 강좌"
 
+msgid "Passed"
+msgstr "합격"
+
+msgid "Reset"
+msgstr "초기화"
+
+msgid "Save"
+msgstr "저장"
+
+msgid "Search"
+msgstr "검색"
+
 msgid "The required number exceeds the selected dependencies."
 msgstr "필요한 수가 선택한 종속 항목을 초과합니다."
+
+msgid "This gradebook has no dependency"
+msgstr "이 성적부는 의존성이 없습니다"
+
+msgid "Update successful"
+msgstr "업데이트 성공"
+
+msgid "Users"
+msgstr "유저"
+
+msgid "Weight"
+msgstr "가중치"
+
+msgid "Yes"
+msgstr "예"
+
+msgid "Special exports"
+msgstr "특수 내보내기"
+
+msgid "Special create full backup"
+msgstr "특수 전체 백업 생성"
+
+msgid "Special let me select items"
+msgstr "특수 항목 선택 허용"
 
 msgid "This is a very heavy operation. Run it outside normal usage hours."
 msgstr "매우 무거운 작업입니다. 일반 사용 시간 외에 실행하세요."
@@ -45242,6 +47153,9 @@ msgstr "세션을 선택하면 기본 강좌 문서도 포함됩니다."
 
 msgid "No documents to export."
 msgstr "내보낼 문서가 없습니다."
+
+msgid "Create a backup"
+msgstr "백업 생성"
 
 msgid "Partial score: some answers have not been reviewed yet."
 msgstr "부분 점수: 아직 검토되지 않은 답변이 있습니다."
@@ -45321,6 +47235,12 @@ msgstr "이 연습 문제에는 수동으로 채점할 문항이 없습니다."
 msgid "This exercise is locked by gradebook."
 msgstr "이 연습 문제는 성적부에 의해 잠겨 있습니다."
 
+msgid "Assign users to URLs from CSV"
+msgstr "CSV에서 URL에 사용자 지정"
+
+msgid "Remove users from URLs with a CSV file"
+msgstr "CSV 파일로 URL에서 사용자 제거"
+
 msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
 msgstr "사용자 이름과 URL 두 열이 있는 CSV 파일을 업로드하세요. 각 URL은 https://로 시작하고 /로 끝나야 합니다. 기존 배정은 제거되지 않습니다."
 
@@ -45362,3 +47282,91 @@ msgstr "%s행: 사용자 '%s'이(가) '%s'에서 제거되었습니다."
 
 msgid "Line %s: user '%s' successfully assigned to '%s'."
 msgstr "%s행: 사용자 '%s'이(가) '%s'에 성공적으로 배정되었습니다."
+
+msgid "Slack"
+msgstr "Slack"
+
+msgid "Slack channel"
+msgstr "Slack 채널"
+
+msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
+msgstr "이 과정의 알림용 채널 ID(예: C0123456789). 비워 두면 플랫폼 채널을 사용합니다. 먼저 Slack 앱을 채널에 초대하세요."
+
+msgid "this password  is too simple. Use a pass like this"
+msgstr "패스워드가 너무 단순합니다. 이와 같은 패스워드를 사용하십시오."
+
+msgid "This version will be restored. The current content stays in the history."
+msgstr "이 버전이 복원됩니다. 현재 내용은 기록에 남습니다."
+
+msgid "The content has changed. Reload the page and try again."
+msgstr "내용이 변경되었습니다. 페이지를 다시 불러온 후 시도하세요."
+
+msgid "Only HTML documents keep versions, from their first change on."
+msgstr "HTML 문서만 첫 변경부터 버전을 유지합니다."
+
+msgid "Initial content"
+msgstr "초기 내용"
+
+msgid "Resources with changes to their title or content. Only the text is kept: dates, settings and the work of the learners are not included."
+msgstr "제목 또는 내용이 변경된 자료입니다. 텍스트만 보관되며 날짜, 설정, 학습자 활동은 포함되지 않습니다."
+
+msgid "Assign courses to URLs from CSV"
+msgstr "CSV로 과정에 URL 할당"
+
+msgid "Remove courses from URLs with a CSV file"
+msgstr "CSV 파일로 URL에서 과정 제거"
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
+msgstr "code와 url 두 열이 있는 CSV 파일을 업로드하세요. 각 url은 https://로 시작하고 /로 끝나야 합니다. 기존 할당은 제거되지 않습니다."
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Only existing assignments will be removed."
+msgstr "code와 url 두 열이 있는 CSV 파일을 업로드하세요. 각 url은 https://로 시작하고 /로 끝나야 합니다. 기존 할당만 제거됩니다."
+
+msgid "Are you sure you want to remove courses from URLs in batch?"
+msgstr "일괄로 URL에서 과정을 제거하시겠습니까?"
+
+msgid "Back to course assignment page"
+msgstr "과정 할당 페이지로 돌아가기"
+
+msgid "Remove courses"
+msgstr "과정 제거"
+
+msgid "Line %s: missing course code or URL."
+msgstr "%s행: 과정 코드 또는 URL이 없습니다."
+
+msgid "Line %s: course '%s' not found."
+msgstr "%s행: 과정 '%s'을(를) 찾을 수 없습니다."
+
+msgid "Line %s: course '%s' is already assigned to '%s'."
+msgstr "%s행: 과정 '%s'이(가) 이미 '%s'에 할당되어 있습니다."
+
+msgid "Line %s: course '%s' successfully assigned to '%s'."
+msgstr "%s행: 과정 '%s'이(가) '%s'에 성공적으로 할당되었습니다."
+
+msgid "Line %s: course '%s' removed from '%s'."
+msgstr "%s행: 과정 '%s'이(가) '%s'에서 제거되었습니다."
+
+msgid "Line %s: no relation found between course and URL."
+msgstr "%s행: 과정과 URL 간의 관계를 찾을 수 없습니다."
+
+msgid "Number of terms"
+msgstr "용어 수"
+
+msgid "Result (edit before import)"
+msgstr "결과(가져오기 전 편집)"
+
+msgid "Detected terms: %s"
+msgstr "감지된 용어: %s"
+
+msgid "Restore default prompt"
+msgstr "기본 프롬프트 복원"
+
+msgid "Errors"
+msgstr "오류"
+
+msgid "Terms"
+msgstr "용어"
+
+msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
+msgstr "AI로 용어집 제안을 생성하고, 결과를 검토/편집한 뒤 과정 용어집으로 가져옵니다."
+

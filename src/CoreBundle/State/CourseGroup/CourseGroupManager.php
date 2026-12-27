@@ -13,6 +13,7 @@ use Chamilo\CoreBundle\Enums\CourseGroupTool;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\CourseGroupMembershipHelper;
 use Chamilo\CoreBundle\Helpers\CourseGroupToolAccessHelper;
+use Chamilo\CoreBundle\Helpers\CourseUserListHelper;
 use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
 use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
@@ -26,7 +27,6 @@ use Chamilo\CourseBundle\Entity\CGroupRelUser;
 use Chamilo\CourseBundle\Repository\CForumRepository;
 use Chamilo\CourseBundle\Repository\CGroupCategoryRepository;
 use Chamilo\CourseBundle\Repository\CGroupRepository;
-use CourseManager;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use InvalidArgumentException;
@@ -60,6 +60,7 @@ final readonly class CourseGroupManager
         private CourseGroupMembershipHelper $groupMembership,
         private CourseGroupWriter $groupWriter,
         private CourseGroupExchange $groupExchange,
+        private CourseUserListHelper $courseUserList,
     ) {}
 
     /**
@@ -589,10 +590,7 @@ final readonly class CourseGroupManager
             ? array_map(static fn (array $item): int => (int) $item['user_id'], $this->getSubscribedUsers($group, $course))
             : array_map(static fn (array $item): int => (int) $item['user_id'], $this->getTutors($group)));
 
-        $users = CourseManager::get_user_list_from_course_code(
-            $course->getCode(),
-            $session?->getId() ?? 0,
-        );
+        $users = $this->courseUserList->getRows($course, $session);
         $options = [];
         $userGroupModel = new UserGroupModel();
         $orderByOfficialCode = $this->isEnabled(
@@ -608,13 +606,7 @@ final readonly class CourseGroupManager
             }
             $officialCode = trim((string) ($userData['official_code'] ?? ''));
             $username = trim((string) ($userData['username'] ?? ''));
-            $completeName = trim((string) ($userData['complete_name'] ?? ''));
-            if ('' === $completeName) {
-                $completeName = api_get_person_name(
-                    (string) ($userData['firstname'] ?? ''),
-                    (string) ($userData['lastname'] ?? ''),
-                );
-            }
+            $completeName = api_get_person_name((string) $userData['firstname'], (string) $userData['lastname']);
             if ('' === $completeName) {
                 $completeName = '' !== $username ? $username : (string) $userId;
             }

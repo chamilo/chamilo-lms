@@ -1263,6 +1263,9 @@ msgstr "ব্যায়াম শেষ বোতাম"
 msgid "Hide question title"
 msgstr "প্রশ্নের শিরোনাম লুকান"
 
+msgid "Hide question type"
+msgstr "প্রশ্নের ধরন লুকান"
+
 msgid "Question selection type"
 msgstr "প্রশ্ন নির্বাচনের ধরন"
 
@@ -1382,6 +1385,9 @@ msgstr "মাসিক দৃশ্য"
 
 msgid "Weekly"
 msgstr "সাপ্তাহিক"
+
+msgid "At once"
+msgstr "একসাথে"
 
 msgid "Daily"
 msgstr "দৈনিক"
@@ -3674,6 +3680,9 @@ msgstr "জিপ আনকম্প্রেস করুন"
 
 msgid "Export as SCORM"
 msgstr "SCORM হিসেবে রপ্তানি করুন"
+
+msgid "Export as SCORM (offline)"
+msgstr "SCORM হিসেবে রপ্তানি (অফলাইন)"
 
 msgid "All day"
 msgstr "সারাদিন"
@@ -6386,6 +6395,9 @@ msgstr "বিশেষ সম্পূর্ণ ব্যাকআপ তৈর
 
 msgid "Special let me select items"
 msgstr "বিশেষ আইটেম নির্বাচন করতে দিন"
+
+msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
+msgstr "খসড়া (প্রকাশিত নয়) নথি রপ্তানিতে অন্তর্ভুক্ত: তাদের ফাইল নাম এক্সটেনশনের আগে (#) দিয়ে শেষ হয়।"
 
 msgid "Allow coaches to edit inside course sessions"
 msgstr "কোর্স সেশনে কোচদের সম্পাদনা করতে অনুমতি দিন"
@@ -14376,6 +14388,9 @@ msgstr "আপনার সার্ভারকে Chamilo-এর সকল ব
 msgid "PHP version"
 msgstr "PHP সংস্করণ"
 
+msgid "PHP server API (how PHP is run by the web server)"
+msgstr "PHP সার্ভার API (ওয়েব সার্ভার কীভাবে PHP চালায়)"
+
 msgid "Support"
 msgstr "সমর্থন"
 
@@ -20591,6 +20606,9 @@ msgstr "আপনার ইমেইল চেক করুন এবং নি�
 
 msgid "Link expired, please try again."
 msgstr "লিঙ্কের মেয়াদ শেষ, আবার চেষ্টা করুন।"
+
+msgid "This link has expired. Please use the link in the most recent notification email."
+msgstr "এই লিঙ্কের মেয়াদ শেষ হয়ে গেছে। অনুগ্রহ করে সবচেয়ে সাম্প্রতিক বিজ্ঞপ্তি ইমেইলের লিঙ্ক ব্যবহার করুন।"
 
 msgid "Instructions for the password change procedure"
 msgstr "পাসওয়ার্ড পরিবর্তন প্রক্রিয়ার নির্দেশনা"
@@ -30117,6 +30135,12 @@ msgstr "ইমেইলের মাধ্যমে ব্যবহারকা�
 msgid "Course sent to"
 msgstr "কোর্স পাঠানো হয়েছে"
 
+msgid "Resend invitation"
+msgstr "আমন্ত্রণ পুনরায় পাঠান"
+
+msgid "Invitation resent to"
+msgstr "আমন্ত্রণ পুনরায় পাঠানো হয়েছে"
+
 msgid "An error occurred while sending the course."
 msgstr "কোর্স পাঠানোর সময় ত্রুটি ঘটেছে।"
 
@@ -32960,6 +32984,12 @@ msgstr "এই আমন্ত্রণ গ্রহণ করে আপনি �
 
 msgid "Showing %d of approximately %d result(s) for %s."
 msgstr "%s এর জন্য প্রায় %d টি ফলাফলের মধ্যে %d টি দেখানো হচ্ছে।"
+
+msgid "%d/%d items match your search."
+msgstr "%d/%d আইটেম আপনার অনুসন্ধানের সাথে মিলেছে।"
+
+msgid "Showing %d of %d result(s) for %s."
+msgstr "%s-এর জন্য %d-এর মধ্যে %d ফলাফল দেখানো হচ্ছে।"
 
 msgid "Showing %d accessible result(s) for %s."
 msgstr "%s এর জন্য %d টি অ্যাক্সেসযোগ্য ফলাফল দেখানো হচ্ছে।"
@@ -38352,6 +38382,9 @@ msgstr "একটি প্রশ্ন তৈরি করতে একটি �
 msgid "Click to preview"
 msgstr "প্রিভিউ দেখতে ক্লিক করুন"
 
+msgid "Thresholds need to be set for the question validation to work."
+msgstr "প্রশ্ন যাচাইকরণ কাজ করার জন্য থ্রেশহোল্ড নির্ধারণ করতে হবে।"
+
 msgid "Hide preview"
 msgstr "প্রিভিউ লুকান"
 
@@ -41547,8 +41580,29 @@ msgstr "/admin-dashboard/register থেকে সেশন অনুসন্�
 msgid "JSON configuration for search prefilter fields."
 msgstr "অনুসন্ধান প্রিফিল্টার ফিল্ডের জন্য JSON কনফিগারেশন।"
 
-msgid "This records the migrations your database already carries, and leaves the newer ones pending so the update can execute them. Your data is not modified."
-msgstr "এটি আপনার ডাটাবেসে ইতিমধ্যে থাকা মাইগ্রেশনগুলো রেকর্ড করে এবং নতুনগুলোকে মুলতুবি রাখে যাতে আপডেট সেগুলো সম্পাদন করতে পারে। আপনার ডেটা পরিবর্তন করা হয় না।"
+msgid "Fill in the migration history"
+msgstr "মাইগ্রেশন ইতিহাস পূরণ করুন"
+
+msgid "Fill in the history"
+msgstr "ইতিহাস পূরণ করুন"
+
+msgid "Doctrine, which runs the updates of Chamilo, needs a record in the version table for every migration applied to the database. Chamilo 2.0 and 3.0.0 created the database without these records, so the next update would try to apply every migration again over your current database."
+msgstr "Doctrine, যা Chamilo-এর আপডেট চালায়, ডাটাবেসে প্রয়োগ করা প্রতিটি মাইগ্রেশনের জন্য version টেবিলে একটি রেকর্ড প্রয়োজন। Chamilo 2.0 এবং 3.0.0 এই রেকর্ড ছাড়াই ডাটাবেস তৈরি করেছিল, তাই পরবর্তী আপডেট আপনার বর্তমান ডাটাবেসে প্রতিটি মাইগ্রেশন আবার প্রয়োগ করার চেষ্টা করবে।"
+
+msgid "Your database structure already includes the changes of %s migrations."
+msgstr "আপনার ডাটাবেস কাঠামোতে ইতিমধ্যে %s মাইগ্রেশনের পরিবর্তন অন্তর্ভুক্ত রয়েছে।"
+
+msgid "The changes of %s newer migrations are not applied yet."
+msgstr "%s নতুন মাইগ্রেশনের পরিবর্তন এখনও প্রয়োগ করা হয়নি।"
+
+msgid "This action adds the %s missing records to the version table. These migrations are not executed again, and your data is not modified."
+msgstr "এই কাজটি version টেবিলে %s অনুপস্থিত রেকর্ড যোগ করে। এই মাইগ্রেশনগুলো আবার চালানো হয় না এবং আপনার ডেটা পরিবর্তন করা হয় না।"
+
+msgid "After this action, the update applies only the %s pending migrations."
+msgstr "এই কাজের পর আপডেট শুধুমাত্র %s অপেক্ষমাণ মাইগ্রেশন প্রয়োগ করে।"
+
+msgid "After this action, your platform is up to date, and future updates work normally."
+msgstr "এই কাজের পর আপনার প্ল্যাটফর্ম আপ টু ডেট থাকে এবং ভবিষ্যতের আপডেট স্বাভাবিকভাবে কাজ করে।"
 
 msgid "%s migrations recorded. Your platform can now be updated normally."
 msgstr "%sটি মাইগ্রেশন রেকর্ড করা হয়েছে। আপনার প্ল্যাটফর্ম এখন স্বাভাবিকভাবে আপডেট করা যেতে পারে।"
@@ -41556,11 +41610,23 @@ msgstr "%sটি মাইগ্রেশন রেকর্ড করা হয
 msgid "%s migrations recorded, and %s are still pending. Run the update to execute them."
 msgstr "%sটি মাইগ্রেশন রেকর্ড করা হয়েছে, এবং %sটি এখনও মুলতুবি রয়েছে। সেগুলো সম্পাদন করতে আপডেট চালান।"
 
-msgid "No migration history: click to fix (or updates might break)"
-msgstr "মাইগ্রেশন ইতিহাস নেই: ঠিক করতে ক্লিক করুন (অথবা আপডেট ভেঙে যেতে পারে)"
+msgid "Migration history is empty: fill in the missing records"
+msgstr "মাইগ্রেশন ইতিহাস খালি: অনুপস্থিত রেকর্ড পূরণ করুন"
+
+msgid "Migration history is inconsistent: %s. Review it before you run the update"
+msgstr "মাইগ্রেশন ইতিহাস অসামঞ্জস্যপূর্ণ: %s। আপডেট চালানোর আগে পর্যালোচনা করুন"
+
+msgid "%s migrations older than the last executed one are not recorded"
+msgstr "সর্বশেষ সম্পাদিত মাইগ্রেশনের চেয়ে পুরোনো %s মাইগ্রেশন রেকর্ড করা হয়নি"
+
+msgid "%s records match no migration of this version"
+msgstr "%s রেকর্ড এই সংস্করণের কোনো মাইগ্রেশনের সাথে মিলে না"
 
 msgid "Migration history is recorded"
 msgstr "মাইগ্রেশন ইতিহাস রেকর্ড করা হয়েছে"
+
+msgid "%s migrations pending: execute them from the command line"
+msgstr "%s মাইগ্রেশন অপেক্ষমাণ: কমান্ড লাইন থেকে সেগুলো চালান"
 
 msgid "%s is present in the project root: delete it to close the upgrade endpoints"
 msgstr "প্রকল্পের রুটে %s রয়েছে: আপগ্রেড এন্ডপয়েন্ট বন্ধ করতে এটি মুছুন"
@@ -43176,6 +43242,1464 @@ msgstr "কোর্স"
 
 msgid "You have been enrolled in %s"
 msgstr "আপনাকে %s-এ নথিভুক্ত করা হয়েছে"
+
+msgid "Delete CMS pages"
+msgstr "CMS পৃষ্ঠা মুছুন"
+
+msgid "The following page will be deleted:"
+msgstr "নিম্নলিখিত পৃষ্ঠা মুছে ফেলা হবে:"
+
+msgid "Pages in different languages are not automatically linked. Select only related pages."
+msgstr "বিভিন্ন ভাষার পৃষ্ঠা স্বয়ংক্রিয়ভাবে সংযুক্ত হয় না। শুধুমাত্র সম্পর্কিত পৃষ্ঠা নির্বাচন করুন।"
+
+msgid "Select additional pages from other languages"
+msgstr "অন্যান্য ভাষা থেকে অতিরিক্ত পৃষ্ঠা নির্বাচন করুন"
+
+msgid "No other language pages were found in this category."
+msgstr "এই বিভাগে অন্য কোনো ভাষার পৃষ্ঠা পাওয়া যায়নি।"
+
+msgid "Other language pages could not be loaded. You can still delete only the current page."
+msgstr "অন্যান্য ভাষার পৃষ্ঠা লোড করা যায়নি। আপনি এখনও শুধুমাত্র বর্তমান পৃষ্ঠা মুছতে পারেন।"
+
+msgid "Selected pages to delete:"
+msgstr "মুছে ফেলার জন্য নির্বাচিত পৃষ্ঠা:"
+
+msgid "Delete selected pages"
+msgstr "নির্বাচিত পৃষ্ঠা মুছুন"
+
+msgid "The following pages will be deleted:"
+msgstr "নিম্নলিখিত পৃষ্ঠাগুলো মুছে ফেলা হবে:"
+
+msgid "A maximum of 100 pages can be deleted at once."
+msgstr "একসাথে সর্বোচ্চ ১০০টি পৃষ্ঠা মুছে ফেলা যায়।"
+
+msgid "Chart color palette"
+msgstr "চার্ট রঙের প্যালেট"
+
+msgid "Upload a .color file to customize chart colors in the current visual theme."
+msgstr "বর্তমান ভিজ্যুয়াল থিমে চার্টের রঙ কাস্টমাইজ করতে একটি .color ফাইল আপলোড করুন।"
+
+msgid "One color per line: R,G,B,Alpha (RGB 0-255, Alpha 0-100; maximum 256 colors)."
+msgstr "প্রতি লাইনে একটি রঙ: R,G,B,Alpha (RGB 0-255, Alpha 0-100; সর্বোচ্চ ২৫৬টি রঙ)।"
+
+msgid "Custom chart palette"
+msgstr "কাস্টম চার্ট প্যালেট"
+
+msgid "Default chart palette"
+msgstr "ডিফল্ট চার্ট প্যালেট"
+
+msgid "Upload chart palette"
+msgstr "চার্ট প্যালেট আপলোড করুন"
+
+msgid "Restore default palette"
+msgstr "ডিফল্ট প্যালেট পুনরুদ্ধার করুন"
+
+msgid "Remove chart palette"
+msgstr "চার্ট প্যালেট সরান"
+
+msgid "Restore the default chart palette for this theme?"
+msgstr "এই থিমের জন্য ডিফল্ট চার্ট প্যালেট পুনরুদ্ধার করবেন?"
+
+msgid "Chart palette uploaded"
+msgstr "চার্ট প্যালেট আপলোড হয়েছে"
+
+msgid "Default chart palette restored"
+msgstr "ডিফল্ট চার্ট প্যালেট পুনরুদ্ধার হয়েছে"
+
+msgid "Select a .color file smaller than 16 KB."
+msgstr "১৬ KB-এর ছোট একটি .color ফাইল নির্বাচন করুন।"
+
+msgid "The active visual theme has no assets directory. Install its theme files or select another theme to upload a chart palette."
+msgstr "সক্রিয় ভিজ্যুয়াল থিমের কোনো assets ডিরেক্টরি নেই। চার্ট প্যালেট আপলোড করতে এর থিম ফাইল ইনস্টল করুন অথবা অন্য থিম নির্বাচন করুন।"
+
+msgid "Selecting a color theme only previews its colors. Click 'Select as current theme' to activate it."
+msgstr "একটি রঙের থিম নির্বাচন করলে শুধুমাত্র তার রঙের পূর্বরূপ দেখা যায়। এটি সক্রিয় করতে 'বর্তমান থিম হিসেবে নির্বাচন করুন' ক্লিক করুন।"
+
+msgid "Chart palettes and logos belong to the active visual theme, not the previewed color theme."
+msgstr "চার্ট প্যালেট এবং লোগো সক্রিয় ভিজ্যুয়াল থিমের অন্তর্গত, পূর্বরূপ দেখা রঙের থিমের নয়।"
+
+msgid "Color theme (preview)"
+msgstr "রঙের থিম (পূর্বরূপ)"
+
+msgid "The themes storage is not writable. Check its file permissions before saving."
+msgstr "থিম সংরক্ষণাগার লেখার যোগ্য নয়। সংরক্ষণের আগে এর ফাইল অনুমতি পরীক্ষা করুন।"
+
+msgid "The recording will be saved with the correction."
+msgstr "রেকর্ডিং সংশোধনসহ সংরক্ষিত হবে।"
+
+msgid "Create linked exercise"
+msgstr "লিঙ্কযুক্ত অনুশীলনী তৈরি করুন"
+
+msgid "Questions will be shared between both exercises. Editing a shared question affects both exercises. Continue?"
+msgstr "উভয় অনুশীলনীর মধ্যে প্রশ্ন ভাগ করা হবে। একটি ভাগ করা প্রশ্ন সম্পাদনা করলে উভয় অনুশীলনীতে প্রভাব পড়বে। চালিয়ে যাবেন?"
+
+msgid "Linked exercise created"
+msgstr "লিঙ্কযুক্ত অনুশীলনী তৈরি হয়েছে"
+
+msgid "My Files: total storage quota per user (MB)"
+msgstr "আমার ফাইল: ব্যবহারকারী প্রতি মোট স্টোরেজ কোটা (MB)"
+
+msgid "Maximum total size in MB of personal files owned by each user. 0 means unlimited. This does not affect course quotas or BuyCourses benefits."
+msgstr "প্রতিটি ব্যবহারকারীর ব্যক্তিগত ফাইলের সর্বোচ্চ মোট আকার MB-এ। ০ মানে সীমাহীন। এটি কোর্স কোটা বা BuyCourses সুবিধাকে প্রভাবিত করে না।"
+
+msgid "Dropbox: total storage quota per user (MB)"
+msgstr "ড্রপবক্স: ব্যবহারকারী প্রতি মোট স্টোরেজ কোটা (MB)"
+
+msgid "Maximum combined size of files uploaded by one user across courses. 0 means unlimited. Recipients do not incur a second charge."
+msgstr "একজন ব্যবহারকারীর কোর্স জুড়ে আপলোড করা ফাইলের সর্বোচ্চ সম্মিলিত আকার। ০ মানে সীমাহীন। প্রাপকদের দ্বিতীয়বার চার্জ হয় না।"
+
+msgid "Dropbox: total storage quota per course (MB)"
+msgstr "ড্রপবক্স: কোর্স প্রতি মোট স্টোরেজ কোটা (MB)"
+
+msgid "Maximum combined size of Dropbox files for one course, including sessions. 0 means unlimited. Separate from the Documents course quota."
+msgstr "একটি কোর্সের জন্য ড্রপবক্স ফাইলের সর্বোচ্চ সম্মিলিত আকার, সেশনসহ। ০ মানে সীমাহীন। Documents কোর্স কোটা থেকে আলাদা।"
+
+msgid "Dropbox storage quotas are enabled. Please upload files from the new Dropbox interface."
+msgstr "ড্রপবক্স স্টোরেজ কোটা সক্রিয় আছে। নতুন ড্রপবক্স ইন্টারফেস থেকে ফাইল আপলোড করুন।"
+
+msgid "Your Dropbox storage quota has been reached. Delete some sent files or contact an administrator to increase the limit."
+msgstr "আপনার ড্রপবক্স স্টোরেজ কোটা পূর্ণ হয়েছে। কিছু পাঠানো ফাইল মুছুন অথবা সীমা বাড়াতে প্রশাসকের সাথে যোগাযোগ করুন।"
+
+msgid "The Dropbox storage quota for this course has been reached. Delete some sent files or contact a teacher or administrator."
+msgstr "এই কোর্সের ড্রপবক্স স্টোরেজ কোটা পূর্ণ হয়েছে। কিছু পাঠানো ফাইল মুছুন অথবা শিক্ষক বা প্রশাসকের সাথে যোগাযোগ করুন।"
+
+msgid "This file exceeds the maximum size allowed for Dropbox. Choose a smaller file."
+msgstr "এই ফাইলটি ড্রপবক্সের অনুমোদিত সর্বোচ্চ আকার অতিক্রম করেছে। ছোট একটি ফাইল বেছে নিন।"
+
+msgid "Show maximum score per question during the test"
+msgstr "পরীক্ষার সময় প্রতি প্রশ্নের সর্বোচ্চ স্কোর দেখান"
+
+msgid "Expired certificates"
+msgstr "মেয়াদোত্তীর্ণ সনদপত্র"
+
+msgid "Disable account"
+msgstr "অ্যাকাউন্ট নিষ্ক্রিয় করুন"
+
+msgid "Disable selected accounts"
+msgstr "নির্বাচিত অ্যাকাউন্টগুলো নিষ্ক্রিয় করুন"
+
+msgid "Are you sure you want to disable the selected accounts?"
+msgstr "আপনি কি নিশ্চিত যে নির্বাচিত অ্যাকাউন্টগুলো নিষ্ক্রিয় করতে চান?"
+
+msgid "Disabled users cannot sign in until an administrator reactivates their account."
+msgstr "নিষ্ক্রিয় ব্যবহারকারীরা প্রশাসক অ্যাকাউন্ট পুনরায় সক্রিয় না করা পর্যন্ত সাইন ইন করতে পারবেন না।"
+
+msgid "SVG only (maximum 256 KB)"
+msgstr "শুধুমাত্র SVG (সর্বোচ্চ ২৫৬ KB)"
+
+msgid "The web updater must temporarily write to the whole Chamilo installation at %s to replace application code. Grant the web server write access only for the update, then restore restricted ownership and permissions. Do not use chmod 777."
+msgstr "ওয়েব আপডেটারকে অ্যাপ্লিকেশন কোড প্রতিস্থাপনের জন্য %s-এ পুরো Chamilo ইনস্টলেশনে সাময়িকভাবে লিখতে হবে। শুধুমাত্র আপডেটের জন্য ওয়েব সার্ভারকে লেখার অনুমতি দিন, তারপর সীমিত মালিকানা ও অনুমতি পুনরুদ্ধার করুন। chmod 777 ব্যবহার করবেন না।"
+
+msgid "Example Linux command (review before running): %s"
+msgstr "উদাহরণ Linux কমান্ড (চালানোর আগে পর্যালোচনা করুন): %s"
+
+msgid "Composer dependencies have changed or vendor/autoload.php is missing. The web updater deliberately preserves vendor/ and cannot finish this update without matching PHP dependencies. Deploy them separately as the deployment owner; do not run Composer as the web server user."
+msgstr "Composer নির্ভরতা পরিবর্তিত হয়েছে অথবা vendor/autoload.php অনুপস্থিত। ওয়েব আপডেটার ইচ্ছাকৃতভাবে vendor/ সংরক্ষণ করে এবং মিলিত PHP নির্ভরতা ছাড়া এই আপডেট শেষ করতে পারে না। ডিপ্লয়মেন্ট মালিক হিসেবে সেগুলো আলাদাভাবে ডিপ্লয় করুন; ওয়েব সার্ভার ব্যবহারকারী হিসেবে Composer চালাবেন না।"
+
+msgid "The staged update does not contain compiled frontend entrypoints. Use a release package with public/build assets; Yarn is not required on a correctly packaged production server."
+msgstr "স্টেজ করা আপডেটে কম্পাইল করা ফ্রন্টএন্ড এন্ট্রিপয়েন্ট নেই। public/build অ্যাসেটসহ রিলিজ প্যাকেজ ব্যবহার করুন; সঠিকভাবে প্যাকেজ করা প্রোডাকশন সার্ভারে Yarn প্রয়োজন নেই।"
+
+msgid "The update package requires additional deployment steps before the installation can be considered complete. Review the warnings and install a complete release package."
+msgstr "আপডেট প্যাকেজের জন্য ইনস্টলেশন সম্পূর্ণ বিবেচিত হওয়ার আগে অতিরিক্ত ডিপ্লয়মেন্ট ধাপ প্রয়োজন। সতর্কতাগুলো পর্যালোচনা করুন এবং সম্পূর্ণ রিলিজ প্যাকেজ ইনস্টল করুন।"
+
+msgid "The PHP CLI used by the web updater is missing the mbstring extension (mb_ord, mb_strlen or mb_detect_encoding). Install or enable mbstring for the CLI PHP version, check php --ini and php -m, then retry cache:clear."
+msgstr "ওয়েব আপডেটার ব্যবহৃত PHP CLI-এ mbstring এক্সটেনশন (mb_ord, mb_strlen বা mb_detect_encoding) নেই। CLI PHP সংস্করণের জন্য mbstring ইনস্টল বা সক্রিয় করুন, php --ini ও php -m পরীক্ষা করুন, তারপর cache:clear পুনরায় চেষ্টা করুন।"
+
+msgid "Temporary update permissions"
+msgstr "সাময়িক আপডেট অনুমতি"
+
+msgid "The web server must temporarily write to the Chamilo code to apply this update. Review the actual installation path and account before running commands. Never use chmod 777."
+msgstr "এই আপডেট প্রয়োগ করতে ওয়েব সার্ভারকে সাময়িকভাবে Chamilo কোডে লিখতে হবে। কমান্ড চালানোর আগে প্রকৃত ইনস্টলেশন পথ ও অ্যাকাউন্ট পর্যালোচনা করুন। কখনো chmod 777 ব্যবহার করবেন না।"
+
+msgid "Restore permissions after the update"
+msgstr "আপডেটের পর অনুমতি পুনরুদ্ধার করুন"
+
+msgid "These commands use the original root and var directory owners captured at the first apply-plan check. They are examples only: do not run recursive ownership changes on installations with mixed file ownership. Restore ACLs and file modes separately if necessary."
+msgstr "এই কমান্ডগুলো প্রথম apply-plan পরীক্ষায় ধরা মূল root ও var ডিরেক্টরি মালিক ব্যবহার করে। এগুলো শুধু উদাহরণ: মিশ্র ফাইল মালিকানাযুক্ত ইনস্টলেশনে পুনরাবৃত্ত মালিকানা পরিবর্তন চালাবেন না। প্রয়োজনে ACL ও ফাইল মোড আলাদাভাবে পুনরুদ্ধার করুন।"
+
+msgid "The original ownership snapshot could not be saved. Record ownership manually before changing permissions."
+msgstr "মূল মালিকানার স্ন্যাপশট সংরক্ষণ করা যায়নি। অনুমতি পরিবর্তনের আগে মালিকানা ম্যানুয়ালি লিখে রাখুন।"
+
+msgid "Only use these example commands if the installation originally had uniform ownership. Restore any mixed ownership or ACLs from your own backup."
+msgstr "ইনস্টলেশনে মূলত একরূপ মালিকানা থাকলেই কেবল এই উদাহরণ কমান্ড ব্যবহার করুন। যেকোনো মিশ্র মালিকানা বা ACL আপনার নিজের ব্যাকআপ থেকে পুনরুদ্ধার করুন।"
+
+msgid "Database migrations can modify the database. Select them only after confirming backups and permissions."
+msgstr "ডাটাবেস মাইগ্রেশন ডাটাবেস পরিবর্তন করতে পারে। ব্যাকআপ ও অনুমতি নিশ্চিত করার পরেই সেগুলো নির্বাচন করুন।"
+
+msgid "These commands can modify the cache or the database. Confirm backups before continuing."
+msgstr "এই কমান্ডগুলো ক্যাশ বা ডাটাবেস পরিবর্তন করতে পারে। চালিয়ে যাওয়ার আগে ব্যাকআপ নিশ্চিত করুন।"
+
+msgid "I understand that database migrations can modify the database."
+msgstr "আমি বুঝি যে ডাটাবেস মাইগ্রেশন ডাটাবেস পরিবর্তন করতে পারে।"
+
+msgid "Post-apply actions are blocked because the release package readiness checks failed. Resolve those errors and review post-apply checks again."
+msgstr "রিলিজ প্যাকেজ প্রস্তুতি পরীক্ষা ব্যর্থ হওয়ায় পোস্ট-অ্যাপ্লাই অ্যাকশন অবরুদ্ধ। সেই ত্রুটিগুলো সমাধান করুন এবং পোস্ট-অ্যাপ্লাই পরীক্ষা আবার পর্যালোচনা করুন।"
+
+msgid "The import finished, but some content could not be restored: %s"
+msgstr "ইমপোর্ট শেষ হয়েছে, কিন্তু কিছু বিষয়বস্তু পুনরুদ্ধার করা যায়নি: %s"
+
+msgid "SCORM learning paths were not imported. To import them, enable SCORM import within course import in the learning path settings."
+msgstr "SCORM লার্নিং পাথ ইমপোর্ট হয়নি। সেগুলো ইমপোর্ট করতে লার্নিং পাথ সেটিংসে কোর্স ইমপোর্টের মধ্যে SCORM ইমপোর্ট সক্রিয় করুন।"
+
+msgid "Number of users by language"
+msgstr "ভাষা অনুযায়ী ব্যবহারকারীর সংখ্যা"
+
+msgid "All languages"
+msgstr "সব ভাষা"
+
+msgid "Select a ZIP file smaller than 10 MB."
+msgstr "১০ MB-এর ছোট একটি ZIP ফাইল নির্বাচন করুন।"
+
+msgid "Color theme imported"
+msgstr "রঙের থিম ইমপোর্ট হয়েছে"
+
+msgid "Theme renamed"
+msgstr "থিমের নাম পরিবর্তন হয়েছে"
+
+msgid "Delete color theme"
+msgstr "রঙের থিম মুছুন"
+
+msgid "Delete this theme permanently? This is only possible when it is not in use."
+msgstr "এই থিম স্থায়ীভাবে মুছবেন? এটি কেবল তখনই সম্ভব যখন এটি ব্যবহৃত হচ্ছে না।"
+
+msgid "Theme deleted"
+msgstr "থিম মুছে ফেলা হয়েছে"
+
+msgid "Import color theme ZIP"
+msgstr "রঙের থিম ZIP ইমপোর্ট করুন"
+
+msgid "New theme name"
+msgstr "নতুন থিমের নাম"
+
+msgid "Import theme ZIP"
+msgstr "থিম ZIP আমদানি"
+
+msgid "Export theme ZIP"
+msgstr "থিম ZIP রপ্তানি"
+
+msgid "Rename theme"
+msgstr "থিমের নাম পরিবর্তন"
+
+msgid "Delete theme"
+msgstr "থিম মুছুন"
+
+msgid "Certificates whose validity period has ended."
+msgstr "যেসব সনদের মেয়াদ শেষ হয়ে গেছে।"
+
+msgid "External ID"
+msgstr "বহিরাগত আইডি"
+
+msgid "Generate TXT"
+msgstr "TXT তৈরি করুন"
+
+msgid "Generate XLSX"
+msgstr "XLSX তৈরি করুন"
+
+msgid "Allow inviting non-friends to social groups"
+msgstr "সামাজিক গ্রুপে বন্ধু নয় এমনদের আমন্ত্রণের অনুমতি"
+
+msgid "By default (off), the admin or moderator of a social group can only invite their own friends to it. Enable this to let them invite any user of the platform."
+msgstr "ডিফল্টভাবে (বন্ধ), সামাজিক গ্রুপের অ্যাডমিন বা মডারেটর শুধু নিজের বন্ধুদের আমন্ত্রণ জানাতে পারেন। প্ল্যাটফর্মের যেকোনো ব্যবহারকারীকে আমন্ত্রণ জানাতে এটি সক্রিয় করুন।"
+
+msgid "Some of the selected users cannot be invited and were skipped"
+msgstr "নির্বাচিত কিছু ব্যবহারকারীকে আমন্ত্রণ জানানো যায়নি এবং তাদের বাদ দেওয়া হয়েছে"
+
+msgid "Your first message in this thread must contain at least %d words (currently %d)."
+msgstr "এই থ্রেডে আপনার প্রথম বার্তায় কমপক্ষে %dটি শব্দ থাকতে হবে (বর্তমানে %d)।"
+
+msgid "Your next messages in this thread must contain at least %d words (currently %d)."
+msgstr "এই থ্রেডে আপনার পরবর্তী বার্তাগুলোতে কমপক্ষে %dটি শব্দ থাকতে হবে (বর্তমানে %d)।"
+
+msgid "Share of the thread's posts"
+msgstr "থ্রেডের পোস্টের অংশ"
+
+msgid "AI course analyzer is disabled for this course."
+msgstr "এই কোর্সের জন্য AI কোর্স বিশ্লেষক নিষ্ক্রিয় আছে।"
+
+msgid "AI-assisted skills mapping"
+msgstr "AI-সহায়তায় দক্ষতা ম্যাপিং"
+
+msgid "Add selected skills to referential and Gradebook"
+msgstr "নির্বাচিত দক্ষতা রেফারেনশিয়াল ও গ্রেডবুকে যোগ করুন"
+
+msgid "Analyzing course, please wait…"
+msgstr "কোর্স বিশ্লেষণ করা হচ্ছে, অনুগ্রহ করে অপেক্ষা করুন…"
+
+msgid "Back to AI course analyzer"
+msgstr "AI কোর্স বিশ্লেষকে ফিরে যান"
+
+msgid "Course content and existing skills may be sent to an external AI provider. Only continue if sharing is authorized."
+msgstr "কোর্সের বিষয়বস্তু ও বিদ্যমান দক্ষতা বাহ্যিক AI প্রদানকারীর কাছে পাঠানো হতে পারে। শেয়ারিং অনুমোদিত হলেই এগিয়ে যান।"
+
+msgid "Criteria"
+msgstr "মানদণ্ড"
+
+msgid "Existing skill"
+msgstr "বিদ্যমান দক্ষতা"
+
+msgid "Match course content with existing skills or propose new skills for administrator approval."
+msgstr "কোর্সের বিষয়বস্তুর সাথে বিদ্যমান দক্ষতা মিলান অথবা প্রশাসকের অনুমোদনের জন্য নতুন দক্ষতা প্রস্তাব করুন।"
+
+msgid "New skill"
+msgstr "নতুন দক্ষতা"
+
+msgid "Only a platform administrator can create new skills."
+msgstr "শুধুমাত্র প্ল্যাটফর্ম প্রশাসক নতুন দক্ষতা তৈরি করতে পারেন।"
+
+msgid "Parent skill"
+msgstr "প্যারেন্ট দক্ষতা"
+
+msgid "Review all suggestions before adding skills. AI suggestions never change the referential automatically."
+msgstr "দক্ষতা যোগ করার আগে সব পরামর্শ পর্যালোচনা করুন। AI পরামর্শ কখনো স্বয়ংক্রিয়ভাবে রেফারেনশিয়াল পরিবর্তন করে না।"
+
+msgid "Review suggested skills"
+msgstr "প্রস্তাবিত দক্ষতা পর্যালোচনা"
+
+msgid "Suggest skills for this course"
+msgstr "এই কোর্সের জন্য দক্ষতা প্রস্তাব করুন"
+
+msgid "The selected session is used for analysis. Approved skills are attached to the main course Gradebook."
+msgstr "বিশ্লেষণের জন্য নির্বাচিত সেশন ব্যবহার করা হয়। অনুমোদিত দক্ষতা মূল কোর্স গ্রেডবুকের সাথে সংযুক্ত হয়।"
+
+msgid "You can review suggestions, but you do not have permission to assign skills to Gradebook."
+msgstr "আপনি পরামর্শ পর্যালোচনা করতে পারেন, কিন্তু গ্রেডবুকে দক্ষতা বরাদ্দ করার অনুমতি আপনার নেই।"
+
+msgid "Invalid JSON syntax"
+msgstr "অবৈধ JSON সিনট্যাক্স"
+
+msgid "Conversations"
+msgstr "কথোপকথন"
+
+msgid "Published and archived trees are read-only. To make changes, duplicate the tree, edit the new draft, and publish it. Publishing a new tree automatically archives the previously published tree for the same portal."
+msgstr "প্রকাশিত ও আর্কাইভ করা ট্রি শুধুমাত্র পাঠযোগ্য। পরিবর্তন করতে ট্রি ডুপ্লিকেট করুন, নতুন খসড়া সম্পাদনা করুন এবং প্রকাশ করুন। নতুন ট্রি প্রকাশ করলে একই পোর্টালের পূর্বে প্রকাশিত ট্রি স্বয়ংক্রিয়ভাবে আর্কাইভ হয়।"
+
+msgid "Use View conversations on any tree to review its conversation logs, even when the count is zero."
+msgstr "যেকোনো ট্রিতে কথোপকথন দেখুন ব্যবহার করে এর কথোপকথন লগ পর্যালোচনা করুন, সংখ্যা শূন্য হলেও।"
+
+msgid "Download an example file, edit its questions and options, then import it. The examples work without an existing ticket project; add ticket escalation after importing if needed."
+msgstr "একটি উদাহরণ ফাইল ডাউনলোড করুন, প্রশ্ন ও অপশন সম্পাদনা করুন, তারপর আমদানি করুন। উদাহরণগুলো বিদ্যমান টিকেট প্রকল্প ছাড়াই কাজ করে; প্রয়োজনে আমদানির পর টিকেট এসকেলেশন যোগ করুন।"
+
+msgid "Download JSON example"
+msgstr "JSON উদাহরণ ডাউনলোড"
+
+msgid "Download CSV example"
+msgstr "CSV উদাহরণ ডাউনলোড"
+
+msgid "Page backgrounds"
+msgstr "পৃষ্ঠার পটভূমি"
+
+msgid "Images shown at the bottom of some pages, repeated horizontally. Upload a PNG, JPEG or WebP image (2 MB maximum) to replace one, or hide it."
+msgstr "কিছু পৃষ্ঠার নিচে অনুভূমিকভাবে পুনরাবৃত্ত ছবি। একটি প্রতিস্থাপন বা লুকাতে PNG, JPEG বা WebP ছবি (সর্বোচ্চ ২ MB) আপলোড করুন।"
+
+msgid "Uploaded image"
+msgstr "আপলোড করা ছবি"
+
+msgid "Image of the theme"
+msgstr "থিমের ছবি"
+
+msgid "Restore the image of the theme"
+msgstr "থিমের ছবি পুনরুদ্ধার করুন"
+
+msgid "Select a PNG, JPEG or WebP image smaller than 2 MB."
+msgstr "২ MB-এর ছোট একটি PNG, JPEG বা WebP ছবি নির্বাচন করুন।"
+
+msgid "Delete the uploaded image and restore the image of the theme?"
+msgstr "আপলোড করা ছবি মুছে থিমের ছবি পুনরুদ্ধার করবেন?"
+
+msgid "Theme image restored"
+msgstr "থিমের ছবি পুনরুদ্ধার করা হয়েছে"
+
+msgid "Login page (visitors who are not signed in)"
+msgstr "লগইন পৃষ্ঠা (যারা সাইন ইন করেননি)"
+
+msgid "Interface of signed-in users"
+msgstr "সাইন-ইন করা ব্যবহারকারীদের ইন্টারফেস"
+
+msgid "Too many results. Please refine your search."
+msgstr "অতিরিক্ত ফলাফল। অনুগ্রহ করে অনুসন্ধান আরও নির্দিষ্ট করুন।"
+
+msgid "Password fortress: visual preview"
+msgstr "পাসওয়ার্ড ফোর্ট্রেস: ভিজ্যুয়াল প্রিভিউ"
+
+msgid "Try an example password to explore the visual indicator. Do not enter a real password here."
+msgstr "দৃশ্যমান সূচকটি অন্বেষণ করতে একটি উদাহরণ পাসওয়ার্ড চেষ্টা করুন। এখানে প্রকৃত পাসওয়ার্ড লিখবেন না।"
+
+msgid "Example password"
+msgstr "উদাহরণ পাসওয়ার্ড"
+
+msgid "Show or hide example password"
+msgstr "উদাহরণ পাসওয়ার্ড দেখান বা লুকান"
+
+msgid "Illustration only. Passwords are not submitted or stored, and the existing security rules still apply."
+msgstr "শুধুমাত্র চিত্রণ। পাসওয়ার্ড জমা বা সংরক্ষণ করা হয় না, এবং বিদ্যমান নিরাপত্তা নিয়ম এখনও প্রযোজ্য।"
+
+msgid "Illustration only. The configured password policy is enforced by the existing form validation."
+msgstr "শুধুমাত্র চিত্রণ। কনফিগার করা পাসওয়ার্ড নীতি বিদ্যমান ফর্ম যাচাইকরণ দ্বারা প্রয়োগ করা হয়।"
+
+msgid "Unprotected"
+msgstr "অরক্ষিত"
+
+msgid "Fence"
+msgstr "বেড়া"
+
+msgid "Palisade"
+msgstr "প্যালিসেড"
+
+msgid "Stone walls"
+msgstr "পাথরের দেয়াল"
+
+msgid "Castle"
+msgstr "দুর্গ"
+
+msgid "Fortified castle"
+msgstr "সুরক্ষিত দুর্গ"
+
+msgid "Visual guide only"
+msgstr "শুধুমাত্র দৃশ্যমান নির্দেশিকা"
+
+msgid "Treasure stolen"
+msgstr "ধন চুরি হয়েছে"
+
+msgid "Attack blocked"
+msgstr "আক্রমণ প্রতিরোধ করা হয়েছে"
+
+msgid "Automation"
+msgstr "স্বয়ংক্রিয়করণ"
+
+msgid "Configure actions to run when the course opens or closes."
+msgstr "কোর্স খোলা বা বন্ধ হলে চালানোর জন্য ক্রিয়া কনফিগার করুন।"
+
+msgid "Course opens now"
+msgstr "কোর্স এখন খুলছে"
+
+msgid "Course ends now"
+msgstr "কোর্স এখন শেষ হচ্ছে"
+
+msgid "Add action"
+msgstr "ক্রিয়া যোগ করুন"
+
+msgid "Configured actions"
+msgstr "কনফিগার করা ক্রিয়াসমূহ"
+
+msgid "No actions configured"
+msgstr "কোনো ক্রিয়া কনফিগার করা হয়নি"
+
+msgid "Make content visible"
+msgstr "বিষয়বস্তু দৃশ্যমান করুন"
+
+msgid "Make content invisible"
+msgstr "বিষয়বস্তু অদৃশ্য করুন"
+
+msgid "Send survey invitation"
+msgstr "জরিপ আমন্ত্রণ পাঠান"
+
+msgid "Send certificates to students"
+msgstr "শিক্ষার্থীদের সার্টিফিকেট পাঠান"
+
+msgid "Change course visibility"
+msgstr "কোর্সের দৃশ্যমানতা পরিবর্তন করুন"
+
+msgid "Execute the configured course actions now? Completed actions will not run again."
+msgstr "কনফিগার করা কোর্স ক্রিয়াসমূহ এখনই চালান? সম্পন্ন ক্রিয়াসমূহ আর চলবে না।"
+
+msgid "Unable to load automation"
+msgstr "স্বয়ংক্রিয়করণ লোড করা যায়নি"
+
+msgid "Automation action failed"
+msgstr "স্বয়ংক্রিয়করণ ক্রিয়া ব্যর্থ হয়েছে"
+
+msgid "pending"
+msgstr "মুলতুবি"
+
+msgid "running"
+msgstr "চলমান"
+
+msgid "success"
+msgstr "সফল"
+
+msgid "This action is already configured."
+msgstr "এই ক্রিয়া ইতিমধ্যে কনফিগার করা আছে।"
+
+msgid "Personality survey"
+msgstr "ব্যক্তিত্ব জরিপ"
+
+msgid "Personality surveys use preference categories and do not generate grades."
+msgstr "ব্যক্তিত্ব জরিপ পছন্দ বিভাগ ব্যবহার করে এবং গ্রেড তৈরি করে না।"
+
+msgid "Personality categories"
+msgstr "ব্যক্তিত্ব বিভাগসমূহ"
+
+msgid "Define preference categories before adding personality questions. Each answer option must belong to a category."
+msgstr "ব্যক্তিত্ব প্রশ্ন যোগ করার আগে পছন্দ বিভাগ নির্ধারণ করুন। প্রতিটি উত্তর বিকল্প একটি বিভাগের অন্তর্ভুক্ত হতে হবে।"
+
+msgid "Personality category"
+msgstr "ব্যক্তিত্ব বিভাগ"
+
+msgid "Select a personality category for every answer option. The survey will display a preference profile, not a grade."
+msgstr "প্রতিটি উত্তর বিকল্পের জন্য একটি ব্যক্তিত্ব বিভাগ নির্বাচন করুন। জরিপ একটি পছন্দ প্রোফাইল দেখাবে, গ্রেড নয়।"
+
+msgid "Every personality option must have a valid category."
+msgstr "প্রতিটি ব্যক্তিত্ব বিকল্পের একটি বৈধ বিভাগ থাকতে হবে।"
+
+msgid "Could not add category"
+msgstr "বিভাগ যোগ করা যায়নি"
+
+msgid "Category choice"
+msgstr "বিভাগ পছন্দ"
+
+msgid "Most / least agreement"
+msgstr "সর্বাধিক / সর্বনিম্ন সম্মতি"
+
+msgid "Agreement scale"
+msgstr "সম্মতি স্কেল"
+
+msgid "Preference ranking"
+msgstr "পছন্দ র‌্যাঙ্কিং"
+
+msgid "Survey type"
+msgstr "জরিপের ধরন"
+
+msgid "Preference scores are descriptive, not grades or a clinical assessment."
+msgstr "পছন্দ স্কোর বর্ণনামূলক, গ্রেড বা ক্লিনিক্যাল মূল্যায়ন নয়।"
+
+msgid "Preference score"
+msgstr "পছন্দ স্কোর"
+
+msgid "Your personality profile"
+msgstr "আপনার ব্যক্তিত্ব প্রোফাইল"
+
+msgid "Personality profile — all learners"
+msgstr "ব্যক্তিত্ব প্রোফাইল — সকল শিক্ষার্থী"
+
+msgid "Most like me"
+msgstr "আমার সবচেয়ে মতো"
+
+msgid "Least like me"
+msgstr "আমার সবচেয়ে কম মতো"
+
+msgid "Use the arrows to rank these options from most to least preferred."
+msgstr "তীরচিহ্ন ব্যবহার করে এই বিকল্পগুলো সবচেয়ে পছন্দ থেকে কম পছন্দ অনুসারে সাজান।"
+
+msgid "Select rating"
+msgstr "রেটিং নির্বাচন করুন"
+
+msgid "Download configuration for debugging"
+msgstr "ডিবাগিংয়ের জন্য কনফিগারেশন ডাউনলোড করুন"
+
+msgid "The download excludes confidential values. Review the file before sharing it."
+msgstr "ডাউনলোডে গোপনীয় মান অন্তর্ভুক্ত নয়। শেয়ার করার আগে ফাইলটি পর্যালোচনা করুন।"
+
+msgid "The selected file is empty."
+msgstr "নির্বাচিত ফাইলটি খালি।"
+
+msgid "ZIP uploads are unavailable on this server."
+msgstr "এই সার্ভারে ZIP আপলোড উপলব্ধ নয়।"
+
+msgid "The selected ZIP file is invalid."
+msgstr "নির্বাচিত ZIP ফাইলটি অবৈধ।"
+
+msgid "The selected ZIP file contains no non-empty files."
+msgstr "নির্বাচিত ZIP ফাইলে কোনো অ-খালি ফাইল নেই।"
+
+msgid "Teachers can use JavaScript in WYSIWYG editors"
+msgstr "শিক্ষকরা WYSIWYG এডিটরে JavaScript ব্যবহার করতে পারেন"
+
+msgid "When disabled, apply the teacher HTMLPurifier profile to content that was explicitly marked as trusted teacher HTML. Scripts and unsafe HTML attributes are removed from those paths. This is a global setting for all access URLs."
+msgstr "নিষ্ক্রিয় থাকলে, বিশ্বস্ত শিক্ষক HTML হিসেবে স্পষ্টভাবে চিহ্নিত বিষয়বস্তুতে শিক্ষক HTMLPurifier প্রোফাইল প্রয়োগ করুন। সেই পথগুলো থেকে স্ক্রিপ্ট ও অনিরাপদ HTML অ্যাট্রিবিউট সরানো হয়। এটি সব অ্যাক্সেস URL-এর জন্য একটি গ্লোবাল সেটিং।"
+
+msgid "Already attempted"
+msgstr "ইতিমধ্যে চেষ্টা করা হয়েছে"
+
+msgid "Show learners the time spent in the course"
+msgstr "শিক্ষার্থীদের কোর্সে ব্যয় করা সময় দেখান"
+
+msgid "Time spent clock can be changed by course"
+msgstr "সময় ব্যয়ের ঘড়ি কোর্স অনুযায়ী পরিবর্তন করা যায়"
+
+msgid "Display, on every page of a course including the learning paths, a clock showing learners the total time they have spent in the course, as counted by the course tracking. It keeps running while the learner is active and stops after the maximum inactivity time considered by the tracking."
+msgstr "লার্নিং পাথসহ কোর্সের প্রতিটি পৃষ্ঠায় একটি ঘড়ি দেখান যা শিক্ষার্থীদের কোর্স ট্র্যাকিং অনুযায়ী কোর্সে মোট ব্যয় করা সময় দেখায়। শিক্ষার্থী সক্রিয় থাকাকালীন এটি চলতে থাকে এবং ট্র্যাকিংয়ের সর্বোচ্চ নিষ্ক্রিয়তার সময়ের পর থেমে যায়।"
+
+msgid "When enabled, teachers can choose in the course settings whether their course shows learners the time spent in the course, instead of following the platform setting."
+msgstr "সক্রিয় থাকলে, শিক্ষকরা কোর্স সেটিংসে বেছে নিতে পারেন তাদের কোর্স শিক্ষার্থীদের কোর্সে ব্যয় করা সময় দেখাবে কিনা, প্ল্যাটফর্ম সেটিং অনুসরণ করার পরিবর্তে।"
+
+msgid "Access conditions before a test"
+msgstr "পরীক্ষার আগে অ্যাক্সেস শর্ত"
+
+msgid "Lets teachers keep a test, such as a final exam, closed until the learner has spent a minimum time in the course and has filled in a required profile field."
+msgstr "শিক্ষকদের একটি পরীক্ষা, যেমন চূড়ান্ত পরীক্ষা, বন্ধ রাখতে দেয় যতক্ষণ না শিক্ষার্থী কোর্সে ন্যূনতম সময় ব্যয় করে এবং প্রয়োজনীয় প্রোফাইল ক্ষেত্র পূরণ করে।"
+
+msgid "You do not meet the conditions to start this test yet."
+msgstr "আপনি এখনও এই পরীক্ষা শুরু করার শর্ত পূরণ করেননি।"
+
+msgid "Access conditions"
+msgstr "অ্যাক্সেস শর্ত"
+
+msgid "The learner can only start the test once these conditions are met. Teachers are not concerned."
+msgstr "এই শর্তগুলো পূরণ হলেই শিক্ষার্থী পরীক্ষা শুরু করতে পারবে। শিক্ষকদের জন্য প্রযোজ্য নয়।"
+
+msgid "Time spent in the course, as the course reports count it. 0 sets no minimum."
+msgstr "কোর্স রিপোর্ট যেভাবে গণনা করে সেভাবে কোর্সে ব্যয় করা সময়। ০ মানে কোনো ন্যূনতম নেই।"
+
+msgid "Minimum time in the course before starting the test (in minutes)"
+msgstr "পরীক্ষা শুরু করার আগে কোর্সে ন্যূনতম সময় (মিনিটে)"
+
+msgid "Profile field required before starting the test"
+msgstr "পরীক্ষা শুরু করার আগে প্রয়োজনীয় প্রোফাইল ক্ষেত্র"
+
+msgid "The learner can choose not to fill in this field"
+msgstr "শিক্ষার্থী এই ক্ষেত্রটি পূরণ না করার সিদ্ধান্ত নিতে পারে"
+
+msgid "Question asked to the learner, answered with Yes or No. No starts the test without the field."
+msgstr "শিক্ষার্থীকে জিজ্ঞাসা করা প্রশ্ন, হ্যাঁ বা না দিয়ে উত্তর। না হলে ক্ষেত্র ছাড়াই পরীক্ষা শুরু হয়।"
+
+msgid "Question asked before filling in the field"
+msgstr "ক্ষেত্র পূরণের আগে জিজ্ঞাসা করা প্রশ্ন"
+
+msgid "You must spend {0} more in this course before starting this test."
+msgstr "এই পরীক্ষা শুরু করার আগে আপনাকে এই কোর্সে আরও {0} ব্যয় করতে হবে।"
+
+msgid "Time spent in the course: {0} of {1}"
+msgstr "কোর্সে ব্যয় করা সময়: {0} এর {1}"
+
+msgid "Your {0} is required to start this test."
+msgstr "এই পরীক্ষা শুরু করতে আপনার {0} প্রয়োজন।"
+
+msgid "Digits only"
+msgstr "শুধুমাত্র সংখ্যা"
+
+msgid "Please enter at least 3 digits."
+msgstr "অনুগ্রহ করে কমপক্ষে ৩টি সংখ্যা লিখুন।"
+
+msgid "The value could not be saved."
+msgstr "মান সংরক্ষণ করা যায়নি।"
+
+msgid "{0} h {1} min"
+msgstr "{0} ঘ {1} মি"
+
+msgid "Access conditions in JSON"
+msgstr "JSON-এ অ্যাক্সেস শর্ত"
+
+msgid "The saved JSON is invalid. Edit it, or save the fields above to replace it."
+msgstr "সংরক্ষিত JSON অবৈধ। এটি সম্পাদনা করুন, অথবা প্রতিস্থাপনের জন্য উপরের ক্ষেত্রগুলো সংরক্ষণ করুন।"
+
+msgid "Edit the JSON"
+msgstr "JSON সম্পাদনা করুন"
+
+msgid "The JSON of the access conditions must be a JSON object."
+msgstr "অ্যাক্সেস শর্তের JSON অবশ্যই একটি JSON অবজেক্ট হতে হবে।"
+
+msgid "Enable the CAS sign-in button when the server and portal URL are correctly configured."
+msgstr "সার্ভার ও পোর্টাল URL সঠিকভাবে কনফিগার করা থাকলে CAS সাইন-ইন বোতাম সক্রিয় করুন।"
+
+msgid "Use false to disable automatic creation, platform to use CAS attributes, or extldap to use the configured LDAP directory."
+msgstr "স্বয়ংক্রিয় তৈরি নিষ্ক্রিয় করতে false, CAS অ্যাট্রিবিউট ব্যবহার করতে platform, অথবা কনফিগার করা LDAP ডিরেক্টরি ব্যবহার করতে extldap ব্যবহার করুন।"
+
+msgid "Select CAS1, CAS2 (default), or CAS3. TLS is always required. The legacy SAML 1.1 protocol is not supported."
+msgstr "CAS1, CAS2 (ডিফল্ট), অথবা CAS3 নির্বাচন করুন। TLS সর্বদা প্রয়োজন। লিগ্যাসি SAML 1.1 প্রোটোকল সমর্থিত নয়।"
+
+msgid "Update the first name, last name and email from the configured LDAP directory over verified LDAPS. Roles and passwords are never synchronized by CAS."
+msgstr "যাচাইকৃত LDAPS-এর মাধ্যমে কনফিগার করা LDAP ডিরেক্টরি থেকে প্রথম নাম, শেষ নাম ও ইমেইল আপডেট করুন। CAS কখনোই ভূমিকা ও পাসওয়ার্ড সিঙ্ক্রোনাইজ করে না।"
+
+msgid "User authentication method not allowed"
+msgstr "ব্যবহারকারী প্রমাণীকরণ পদ্ধতি অনুমোদিত নয়"
+
+msgid "Two-factor authentication is required for this account."
+msgstr "এই অ্যাকাউন্টের জন্য দুই-ফ্যাক্টর প্রমাণীকরণ প্রয়োজন।"
+
+msgid "Migration completed with warnings"
+msgstr "সতর্কতাসহ মাইগ্রেশন সম্পন্ন"
+
+msgid "Recoverable data issues recorded:"
+msgstr "পুনরুদ্ধারযোগ্য ডেটা সমস্যা রেকর্ড করা হয়েছে:"
+
+msgid "Review affected content before use. The full report is available on the server at:"
+msgstr "ব্যবহারের আগে প্রভাবিত বিষয়বস্তু পর্যালোচনা করুন। সম্পূর্ণ রিপোর্ট সার্ভারে এখানে উপলব্ধ:"
+
+msgid "Unable to summarize migration data issues. Ask the server administrator to check var/log/migration-data-issues."
+msgstr "মাইগ্রেশন ডেটা সমস্যা সারাংশ করা যায়নি। সার্ভার প্রশাসককে var/log/migration-data-issues পরীক্ষা করতে বলুন।"
+
+msgid "Download the migration report (global administrator login required)"
+msgstr "মাইগ্রেশন রিপোর্ট ডাউনলোড করুন (গ্লোবাল প্রশাসক লগইন প্রয়োজন)"
+
+msgid "Assign scores"
+msgstr "স্কোর নির্ধারণ করুন"
+
+msgid "Assign these scores to the selected questions?"
+msgstr "নির্বাচিত প্রশ্নগুলোতে এই স্কোরগুলো নির্ধারণ করবেন?"
+
+msgid "Below-full-score attempts"
+msgstr "পূর্ণ স্কোরের নিচের প্রচেষ্টা"
+
+msgid "Edit classification"
+msgstr "শ্রেণিবিন্যাস সম্পাদনা"
+
+msgid "Full-score attempts"
+msgstr "পূর্ণ-স্কোর প্রচেষ্টা"
+
+msgid "Occurrences"
+msgstr "ঘটনাসংখ্যা"
+
+msgid "Only unused single-answer questions owned by this context can receive bulk scores."
+msgstr "শুধুমাত্র এই প্রসঙ্গের মালিকানাধীন অব্যবহৃত একক-উত্তর প্রশ্নগুলো bulk স্কোর পেতে পারে।"
+
+msgid "Question classification updated"
+msgstr "প্রশ্নের শ্রেণিবিন্যাস হালনাগাদ হয়েছে"
+
+msgid "Question scores updated"
+msgstr "প্রশ্নের স্কোর হালনাগাদ হয়েছে"
+
+msgid "Questions in test"
+msgstr "পরীক্ষার প্রশ্নসমূহ"
+
+msgid "Statistics count completed, graded attempts in this course and session, using the current maximum question score. Partial scores count as below full score."
+msgstr "পরিসংখ্যান এই কোর্স ও সেশনে সম্পন্ন, মূল্যায়িত প্রচেষ্টা গণনা করে, বর্তমান সর্বোচ্চ প্রশ্ন স্কোর ব্যবহার করে। আংশিক স্কোর পূর্ণ স্কোরের নিচে গণ্য হয়।"
+
+msgid "Antivirus scan report"
+msgstr "অ্যান্টিভাইরাস স্ক্যান রিপোর্ট"
+
+msgid "Enable antivirus upload scanning"
+msgstr "অ্যান্টিভাইরাস আপলোড স্ক্যানিং সক্রিয় করুন"
+
+msgid "Require a successful ClamAV scan for protected upload paths. Configure the daemon before enabling this setting. This setting is global for all access URLs."
+msgstr "সুরক্ষিত আপলোড পথের জন্য সফল ClamAV স্ক্যান প্রয়োজন। এই সেটিং সক্রিয় করার আগে ডেমন কনফিগার করুন। এই সেটিং সব অ্যাক্সেস URL-এর জন্য গ্লোবাল।"
+
+msgid "Infected"
+msgstr "সংক্রমিত"
+
+msgid "Scan error"
+msgstr "স্ক্যান ত্রুটি"
+
+msgid "Threat"
+msgstr "হুমকি"
+
+msgid "Size (bytes)"
+msgstr "আকার (বাইট)"
+
+msgid "Export includes up to 10000 matching scans. Dates are in UTC."
+msgstr "এক্সপোর্টে সর্বোচ্চ ১০০০০ মিল স্ক্যান অন্তর্ভুক্ত। তারিখ UTC-তে।"
+
+msgid "File upload rejected by antivirus."
+msgstr "অ্যান্টিভাইরাস দ্বারা ফাইল আপলোড প্রত্যাখ্যাত।"
+
+msgid "File upload rejected: antivirus scan could not be completed."
+msgstr "ফাইল আপলোড প্রত্যাখ্যাত: অ্যান্টিভাইরাস স্ক্যান সম্পন্ন করা যায়নি।"
+
+msgid "File upload rejected: antivirus audit is unavailable."
+msgstr "ফাইল আপলোড প্রত্যাখ্যাত: অ্যান্টিভাইরাস অডিট অনুপলব্ধ।"
+
+msgid "Session ID"
+msgstr "সেশন আইডি"
+
+msgid "Each row represents a scan, not necessarily a separate upload."
+msgstr "প্রতিটি সারি একটি স্ক্যান উপস্থাপন করে, অগত্যা আলাদা আপলোড নয়।"
+
+msgid "Total scans"
+msgstr "মোট স্ক্যান"
+
+msgid "No threat detected"
+msgstr "কোনো হুমকি সনাক্ত হয়নি"
+
+msgid "HTTP upload"
+msgstr "HTTP আপলোড"
+
+msgid "Resource storage"
+msgstr "রিসোর্স স্টোরেজ"
+
+msgid "Asset storage"
+msgstr "অ্যাসেট স্টোরেজ"
+
+msgid "ZIP entry"
+msgstr "ZIP এন্ট্রি"
+
+msgid "SCORM package"
+msgstr "SCORM প্যাকেজ"
+
+msgid "SCORM entry"
+msgstr "SCORM এন্ট্রি"
+
+msgid "((user_first_name)),<br /><br />You have obtained the certificate of the course ((course_title)).<br />You can view it here: ((certificate_link))"
+msgstr "((user_first_name)),<br /><br />আপনি ((course_title)) কোর্সের সার্টিফিকেট অর্জন করেছেন।<br />এখানে দেখতে পারেন: ((certificate_link))"
+
+msgid "Learners who reached the minimum certification score ({0}%) are highlighted in green."
+msgstr "যে শিক্ষার্থীরা ন্যূনতম সার্টিফিকেশন স্কোর ({0}%) পৌঁছেছেন তারা সবুজ রঙে হাইলাইট করা হয়েছে।"
+
+msgid "List by documents"
+msgstr "নথি অনুসারে তালিকা"
+
+msgid "List by users"
+msgstr "ব্যবহারকারী অনুসারে তালিকা"
+
+msgid "%s Completed"
+msgstr "%s সম্পন্ন"
+
+msgid "Received invitations"
+msgstr "প্রাপ্ত আমন্ত্রণ"
+
+msgid "Quick test: %s"
+msgstr "দ্রুত পরীক্ষা: %s"
+
+msgid "Quick test: Document"
+msgstr "দ্রুত পরীক্ষা: নথি"
+
+msgid "Invitation history"
+msgstr "আমন্ত্রণ ইতিহাস"
+
+msgid "No invitation history found"
+msgstr "কোনো আমন্ত্রণ ইতিহাস পাওয়া যায়নি"
+
+msgid "Invitation history records messages accepted by Chamilo, not confirmed email delivery."
+msgstr "আমন্ত্রণ ইতিহাস Chamilo-এ গৃহীত বার্তা রেকর্ড করে, নিশ্চিত ইমেইল ডেলিভারি নয়।"
+
+msgid "Additional email addresses"
+msgstr "অতিরিক্ত ইমেইল ঠিকানা"
+
+msgid "Enter up to 50 external email addresses separated by commas, semicolons or line breaks. Existing invitations are not resent unless requested."
+msgstr "কমা, সেমিকোলন বা লাইন ব্রেক দিয়ে পৃথক করে সর্বোচ্চ ৫০টি বহিরাগত ইমেইল ঠিকানা লিখুন। অনুরোধ না করলে বিদ্যমান আমন্ত্রণ পুনরায় পাঠানো হয় না।"
+
+msgid "Automatically invite newly enrolled learners"
+msgstr "নতুনভাবে নথিভুক্ত শিক্ষার্থীদের স্বয়ংক্রিয়ভাবে আমন্ত্রণ জানান"
+
+msgid "New enrollments are processed by the scheduled survey invitation command while the survey is open."
+msgstr "সার্ভে খোলা থাকাকালীন নির্ধারিত সার্ভে আমন্ত্রণ কমান্ড নতুন নথিভুক্তি প্রক্রিয়া করে।"
+
+msgid "Some external invitations could not be sent. Check the mail configuration and retry the failed recipients."
+msgstr "কিছু বহিরাগত আমন্ত্রণ পাঠানো যায়নি। মেইল কনফিগারেশন পরীক্ষা করুন এবং ব্যর্থ প্রাপকদের আবার চেষ্টা করুন।"
+
+msgid "Subscription column in the learner sessions report"
+msgstr "শিক্ষার্থী সেশন রিপোর্টে সাবস্ক্রিপশন কলাম"
+
+msgid "In the reporting page of a learner, add a column to the list of session courses to subscribe the learner to a course of the session or unsubscribe them from it, one course at a time or several at once."
+msgstr "শিক্ষার্থীর রিপোর্টিং পৃষ্ঠায়, সেশনের কোর্স তালিকায় একটি কলাম যোগ করুন যাতে শিক্ষার্থীকে সেশনের কোনো কোর্সে সাবস্ক্রাইব বা আনসাবস্ক্রাইব করা যায়, একবারে একটি বা একাধিক কোর্স।"
+
+msgid "Sessions progress summary in the learner report"
+msgstr "শিক্ষার্থীর প্রতিবেদনে সেশনের অগ্রগতির সারাংশ"
+
+msgid "In the reporting page of a learner, show the average progress in each session, the time spent during the last week with an exportable detail, and a summary of the time spent per week over the last 52 weeks."
+msgstr "শিক্ষার্থীর রিপোর্টিং পৃষ্ঠায় প্রতিটি সেশনের গড় অগ্রগতি, গত সপ্তাহে ব্যয়িত সময় (রপ্তানিযোগ্য বিস্তারিতসহ) এবং গত ৫২ সপ্তাহে সাপ্তাহিক ব্যয়িত সময়ের সারাংশ দেখান।"
+
+msgid "Show the theoretical time of courses"
+msgstr "কোর্সের তাত্ত্বিক সময় দেখান"
+
+msgid "Show the expected time to spend in each course next to the time actually spent, in the reporting page of a learner and in the session summary page. The expected time is read from the course extra field with the identifier 'theoretical_time', which has to be created first."
+msgstr "শিক্ষার্থীর রিপোর্টিং পৃষ্ঠা এবং সেশন সারাংশ পৃষ্ঠায় প্রতিটি কোর্সে প্রকৃত ব্যয়িত সময়ের পাশে প্রত্যাশিত সময় দেখান। প্রত্যাশিত সময় কোর্সের অতিরিক্ত ক্ষেত্র ‘theoretical_time’ থেকে পড়া হয়, যা আগে তৈরি করতে হবে।"
+
+msgid "The original calculated variables are unavailable. Existing variations are preserved if the calculation is unchanged."
+msgstr "মূল গণনাকৃত চলকগুলি অনুপলব্ধ। গণনা অপরিবর্তিত থাকলে বিদ্যমান ভিন্নতাগুলি সংরক্ষিত থাকে।"
+
+msgid "Theoretical time"
+msgstr "তাত্ত্বিক সময়"
+
+msgid "Synthesis"
+msgstr "সংশ্লেষণ"
+
+msgid "Average progress in sessions"
+msgstr "সেশনে গড় অগ্রগতি"
+
+msgid "Time spent in courses last week"
+msgstr "গত সপ্তাহে কোর্সে ব্যয়িত সময়"
+
+msgid "Session progress"
+msgstr "সেশনের অগ্রগতি"
+
+msgid "Weekly time spent summary"
+msgstr "সাপ্তাহিক ব্যয়িত সময়ের সারাংশ"
+
+msgid "Time report"
+msgstr "সময়ের প্রতিবেদন"
+
+msgid "Starting access date"
+msgstr "শুরুর অ্যাক্সেস তারিখ"
+
+msgid "Ending access date"
+msgstr "শেষ অ্যাক্সেস তারিখ"
+
+msgid "Email preview"
+msgstr "ইমেইল পূর্বরূপ"
+
+msgid "This preview uses your own recipient details. Remote images and links are disabled."
+msgstr "এই পূর্বরূপ আপনার নিজের প্রাপকের বিবরণ ব্যবহার করে। দূরবর্তী ছবি ও লিঙ্ক নিষ্ক্রিয়।"
+
+msgid "The email preview is unavailable."
+msgstr "ইমেইল পূর্বরূপ অনুপলব্ধ।"
+
+msgid "Complete all learning paths before notifying the teacher."
+msgstr "শিক্ষককে অবহিত করার আগে সব লার্নিং পাথ সম্পূর্ণ করুন।"
+
+msgid "No teacher is available to receive the notification."
+msgstr "বিজ্ঞপ্তি গ্রহণের জন্য কোনো শিক্ষক উপলব্ধ নেই।"
+
+msgid "Enroll the new user as a learner (optional)."
+msgstr "নতুন ব্যবহারকারীকে শিক্ষার্থী হিসেবে নিবন্ধন করুন (ঐচ্ছিক)।"
+
+msgid "The user was created, but some enrollments could not be completed. Check the course and session subscriptions."
+msgstr "ব্যবহারকারী তৈরি হয়েছে, কিন্তু কিছু নিবন্ধন সম্পূর্ণ করা যায়নি। কোর্স ও সেশন সাবস্ক্রিপশন পরীক্ষা করুন।"
+
+msgid "Enrollment-relative announcement"
+msgstr "নিবন্ধন-সম্পর্কিত ঘোষণা"
+
+msgid "Enrollment-relative announcements"
+msgstr "নিবন্ধন-সম্পর্কিত ঘোষণাসমূহ"
+
+msgid "Add enrollment-relative announcement"
+msgstr "নিবন্ধন-সম্পর্কিত ঘোষণা যোগ করুন"
+
+msgid "Days after enrollment"
+msgstr "নিবন্ধনের পরের দিনসমূহ"
+
+msgid "Messages are scheduled from each learner’s registration date. Dates before the announcement was created are skipped."
+msgstr "প্রতিটি শিক্ষার্থীর নিবন্ধন তারিখ থেকে বার্তা নির্ধারিত হয়। ঘোষণা তৈরির আগের তারিখগুলি এড়িয়ে যাওয়া হয়।"
+
+msgid "Enter a valid subject, message and number of days within the session duration."
+msgstr "সেশনের সময়সীমার মধ্যে বৈধ বিষয়, বার্তা এবং দিনের সংখ্যা লিখুন।"
+
+msgid "Needs review"
+msgstr "পর্যালোচনা প্রয়োজন"
+
+msgid "Delete announcement and delivery history"
+msgstr "ঘোষণা ও ডেলিভারি ইতিহাস মুছুন"
+
+msgid "Based on learner enrollment"
+msgstr "শিক্ষার্থীর নিবন্ধনের ভিত্তিতে"
+
+msgid "Browser local time"
+msgstr "ব্রাউজারের স্থানীয় সময়"
+
+msgid "Fixed-date announcements processed"
+msgstr "নির্দিষ্ট-তারিখের ঘোষণা প্রক্রিয়াকৃত"
+
+msgid "Invalid dispatch date."
+msgstr "অবৈধ প্রেরণ তারিখ।"
+
+msgid "Reference date"
+msgstr "রেফারেন্স তারিখ"
+
+msgid "Remove attachment"
+msgstr "সংযুক্তি সরান"
+
+msgid "Schedule type"
+msgstr "সময়সূচি ধরন"
+
+msgid "Send pending announcements"
+msgstr "মুলতুবি ঘোষণা পাঠান"
+
+msgid "Send pending announcements for this session?"
+msgstr "এই সেশনের জন্য মুলতুবি ঘোষণা পাঠাবেন?"
+
+msgid "Some announcement deliveries need review."
+msgstr "কিছু ঘোষণা ডেলিভারির পর্যালোচনা প্রয়োজন।"
+
+msgid "Allow multiple files per submission"
+msgstr "প্রতি জমায় একাধিক ফাইল অনুমোদন করুন"
+
+msgid "Maximum number of submissions"
+msgstr "জমার সর্বোচ্চ সংখ্যা"
+
+msgid "0 means unlimited. The platform single-submission setting takes precedence."
+msgstr "০ মানে সীমাহীন। প্ল্যাটফর্মের একক-জমা সেটিং অগ্রাধিকার পায়।"
+
+msgid "Submissions used: {0} of {1}"
+msgstr "ব্যবহৃত জমা: {0} এর {1}"
+
+msgid "You have reached the maximum number of submissions."
+msgstr "আপনি জমার সর্বোচ্চ সংখ্যায় পৌঁছেছেন।"
+
+msgid "Select up to 10 files. Multiple files will be submitted together as one ZIP archive."
+msgstr "সর্বোচ্চ ১০টি ফাইল নির্বাচন করুন। একাধিক ফাইল একসাথে একটি ZIP আর্কাইভ হিসেবে জমা হবে।"
+
+msgid "The file upload failed."
+msgstr "ফাইল আপলোড ব্যর্থ হয়েছে।"
+
+msgid "File type not allowed."
+msgstr "ফাইলের ধরন অনুমোদিত নয়।"
+
+msgid "Multiple files are not enabled for this assignment."
+msgstr "এই অ্যাসাইনমেন্টের জন্য একাধিক ফাইল সক্রিয় নয়।"
+
+msgid "Select between 2 and 10 files for one submission."
+msgstr "এক জমার জন্য ২ থেকে ১০টি ফাইল নির্বাচন করুন।"
+
+msgid "ZIP uploads are not allowed by the campus upload policy."
+msgstr "ক্যাম্পাস আপলোড নীতি অনুযায়ী ZIP আপলোড অনুমোদিত নয়।"
+
+msgid "The submission archive could not be created."
+msgstr "জমা দেওয়ার আর্কাইভ তৈরি করা যায়নি।"
+
+msgid "Enable training follow-up emails"
+msgstr "প্রশিক্ষণ ফলো-আপ ইমেইল সক্রিয় করুন"
+
+msgid "Enable recurring training reminders on this access URL. Configure the app:send-training-follow-ups command separately. Disabled by default."
+msgstr "এই অ্যাক্সেস URL-এ পুনরাবৃত্ত প্রশিক্ষণ রিমাইন্ডার সক্রিয় করুন। app:send-training-follow-ups কমান্ড আলাদাভাবে কনফিগার করুন। ডিফল্টভাবে নিষ্ক্রিয়।"
+
+msgid "Training follow-up interval (days)"
+msgstr "প্রশিক্ষণ ফলো-আপ ব্যবধান (দিন)"
+
+msgid "Minimum number of days between reminders and before the first reminder after enrollment or access starts (1 to 365)."
+msgstr "রিমাইন্ডারগুলোর মধ্যে এবং নথিভুক্তি বা অ্যাক্সেস শুরুর পর প্রথম রিমাইন্ডারের আগে ন্যূনতম দিনের সংখ্যা (১ থেকে ৩৬৫)।"
+
+msgid "Training follow-up recipients"
+msgstr "প্রশিক্ষণ ফলো-আপ প্রাপক"
+
+msgid "Remind learners with incomplete learning paths, without an issued certificate when configured, or matching either condition."
+msgstr "অসম্পূর্ণ লার্নিং পাথযুক্ত শিক্ষার্থীদের, কনফিগার করা থাকলে ইস্যু না করা সার্টিফিকেটযুক্তদের, অথবা যেকোনো শর্ত মিললে তাদের মনে করিয়ে দিন।"
+
+msgid "Training follow-up email subject"
+msgstr "প্রশিক্ষণ ফলো-আপ ইমেইল বিষয়"
+
+msgid "Reusable plain-text email subject. Supports the same placeholders as the email body."
+msgstr "পুনর্ব্যবহারযোগ্য সাধারণ-পাঠ্য ইমেইল বিষয়। ইমেইল বডির মতো একই প্লেসহোল্ডার সমর্থন করে।"
+
+msgid "Training follow-up email template"
+msgstr "প্রশিক্ষণ ফলো-আপ ইমেইল টেমপ্লেট"
+
+msgid "Reusable plain-text email body. Placeholders: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+msgstr "পুনর্ব্যবহারযোগ্য সাধারণ-পাঠ্য ইমেইল বডি। প্লেসহোল্ডার: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))।"
+
+msgid "Certificate not issued"
+msgstr "সার্টিফিকেট ইস্যু হয়নি"
+
+msgid "Either condition"
+msgstr "যেকোনো শর্ত"
+
+msgid "Question and answer forum"
+msgstr "প্রশ্ন ও উত্তর ফোরাম"
+
+msgid "Learners must answer before viewing other replies. Replies unlock after 30 minutes."
+msgstr "অন্যান্য উত্তর দেখার আগে শিক্ষার্থীদের উত্তর দিতে হবে। ৩০ মিনিট পর উত্তরগুলো আনলক হয়।"
+
+msgid "Other replies unlock 30 minutes after your first answer."
+msgstr "আপনার প্রথম উত্তরের ৩০ মিনিট পর অন্যান্য উত্তর আনলক হয়।"
+
+msgid "Available at"
+msgstr "উপলব্ধ"
+
+msgid "Answer the question first. Other replies unlock after 30 minutes."
+msgstr "প্রথমে প্রশ্নের উত্তর দিন। ৩০ মিনিট পর অন্যান্য উত্তর আনলক হয়।"
+
+msgid "The question and answer editing window has ended."
+msgstr "প্রশ্ন ও উত্তর সম্পাদনার সময়সীমা শেষ হয়েছে।"
+
+msgid "Allow learners to edit their posts if they should be able to revise their answers during the first 30 minutes."
+msgstr "প্রথম ৩০ মিনিটের মধ্যে উত্তর সংশোধন করতে পারলে শিক্ষার্থীদের তাদের পোস্ট সম্পাদনার অনুমতি দিন।"
+
+msgid "Generate audio narration for each page"
+msgstr "প্রতিটি পৃষ্ঠার জন্য অডিও ন্যারেশন তৈরি করুন"
+
+msgid "Audio provider"
+msgstr "অডিও প্রদানকারী"
+
+msgid "Audio narration supports up to five pages and 4096 characters per page. Text is sent to the selected audio provider."
+msgstr "অডিও ন্যারেশন সর্বোচ্চ পাঁচটি পৃষ্ঠা এবং প্রতি পৃষ্ঠায় ৪০৯৬ অক্ষর সমর্থন করে। পাঠ্য নির্বাচিত অডিও প্রদানকারীকে পাঠানো হয়।"
+
+msgid "Select an audio provider and a maximum of five pages."
+msgstr "একটি অডিও প্রদানকারী এবং সর্বোচ্চ পাঁচটি পৃষ্ঠা নির্বাচন করুন।"
+
+msgid "The learning path was saved, but audio narration is incomplete. Generated: {0}. Missing: {1}."
+msgstr "লার্নিং পাথ সংরক্ষিত হয়েছে, কিন্তু অডিও ন্যারেশন অসম্পূর্ণ। তৈরি হয়েছে: {0}। অনুপস্থিত: {1}।"
+
+msgid "AI-generated narration"
+msgstr "এআই-উৎপাদিত ন্যারেশন"
+
+msgid "Select words"
+msgstr "শব্দ নির্বাচন করুন"
+
+msgid "Not marked"
+msgstr "চিহ্নিত নয়"
+
+msgid "Word groups"
+msgstr "শব্দ গোষ্ঠী"
+
+msgid "Text to classify"
+msgstr "শ্রেণীবদ্ধ করার পাঠ্য"
+
+msgid "Choose a group, then select words. Select a marked word again to clear it."
+msgstr "একটি গোষ্ঠী বেছে নিন, তারপর শব্দ নির্বাচন করুন। চিহ্নিত শব্দ আবার নির্বাচন করে মুছে ফেলুন।"
+
+msgid "Enter one group per line and a plain text passage. Changing either clears the word selections."
+msgstr "প্রতি লাইনে একটি গোষ্ঠী এবং একটি সাধারণ পাঠ্য অংশ লিখুন। যেকোনোটি পরিবর্তন করলে শব্দ নির্বাচন মুছে যায়।"
+
+msgid "Correctly marked words earn points. Incorrectly marked distractors deduct points, down to zero."
+msgstr "সঠিকভাবে চিহ্নিত শব্দে পয়েন্ট পাওয়া যায়। ভুলভাবে চিহ্নিত বিভ্রান্তিকর শব্দে পয়েন্ট কাটা হয়, শূন্য পর্যন্ত।"
+
+msgid "Define between 1 and 8 word groups, enter 2 to 300 words and mark at least one word."
+msgstr "১ থেকে ৮টি শব্দ গোষ্ঠী নির্ধারণ করুন, ২ থেকে ৩০০টি শব্দ লিখুন এবং অন্তত একটি শব্দ চিহ্নিত করুন।"
+
+msgid "Identify and classify words in a text."
+msgstr "পাঠ্যে শব্দ চিহ্নিত ও শ্রেণীবদ্ধ করুন।"
+
+msgid "Edit this word selection question using the modern exercise editor."
+msgstr "আধুনিক অনুশীলন সম্পাদক দিয়ে এই শব্দ নির্বাচন প্রশ্ন সম্পাদনা করুন।"
+
+msgid "Insert GeoGebra"
+msgstr "GeoGebra সন্নিবেশ করুন"
+
+msgid "GeoGebra material URL"
+msgstr "GeoGebra ম্যাটেরিয়াল URL"
+
+msgid "Enter a valid GeoGebra material URL."
+msgstr "একটি বৈধ GeoGebra ম্যাটেরিয়াল URL লিখুন।"
+
+msgid "Scratch example project"
+msgstr "Scratch উদাহরণ প্রকল্প"
+
+msgid "Scratch project"
+msgstr "Scratch প্রকল্প"
+
+msgid "Preview Scratch project"
+msgstr "Scratch প্রকল্পের পূর্বরূপ"
+
+msgid "Open in Scratch"
+msgstr "Scratch-এ খুলুন"
+
+msgid "For a Scratch assignment, add a public project link in Enrich question and ask learners to submit their own project URL."
+msgstr "Scratch অ্যাসাইনমেন্টের জন্য Enrich প্রশ্নে একটি পাবলিক প্রকল্প লিঙ্ক যোগ করুন এবং শিক্ষার্থীদের নিজের প্রকল্প URL জমা দিতে বলুন।"
+
+msgid "Share your project on Scratch and paste its public project URL as your answer."
+msgstr "Scratch-এ আপনার প্রকল্প শেয়ার করুন এবং উত্তর হিসেবে এর পাবলিক প্রকল্প URL পেস্ট করুন।"
+
+msgid "Alternative formats"
+msgstr "বিকল্প ফরম্যাট"
+
+msgid "Upload another version of this media file. The original file will be kept."
+msgstr "এই মিডিয়া ফাইলের আরেকটি সংস্করণ আপলোড করুন। মূল ফাইল রাখা হবে।"
+
+msgid "Format label"
+msgstr "ফরম্যাট লেবেল"
+
+msgid "Upload format"
+msgstr "ফরম্যাট আপলোড"
+
+msgid "Remove the alternative formats before replacing the original file."
+msgstr "মূল ফাইল প্রতিস্থাপনের আগে বিকল্প ফরম্যাটগুলো সরান।"
+
+msgid "Require password change after administrator reset"
+msgstr "প্রশাসক রিসেটের পর পাসওয়ার্ড পরিবর্তন বাধ্যতামূলক"
+
+msgid "Temporary password validity (hours)"
+msgstr "অস্থায়ী পাসওয়ার্ডের মেয়াদ (ঘণ্টা)"
+
+msgid "Require a new password after an administrator creates or resets a local password in the user administration forms or CSV import."
+msgstr "ব্যবহারকারী প্রশাসন ফর্ম বা CSV আমদানিতে প্রশাসক স্থানীয় পাসওয়ার্ড তৈরি বা রিসেট করলে নতুন পাসওয়ার্ড বাধ্যতামূলক।"
+
+msgid "A positive value enables temporary passwords for administrative local password creation and resets. Zero disables expiration; the separate renewal setting may still require a password change."
+msgstr "ধনাত্মক মান প্রশাসনিক স্থানীয় পাসওয়ার্ড তৈরি ও রিসেটের জন্য অস্থায়ী পাসওয়ার্ড সক্রিয় করে। শূন্য মেয়াদোত্তীর্ণ নিষ্ক্রিয় করে; পৃথক নবায়ন সেটিং তবুও পাসওয়ার্ড পরিবর্তন চাইতে পারে।"
+
+msgid "This temporary password has expired. Contact an administrator or request a password reset."
+msgstr "এই অস্থায়ী পাসওয়ার্ডের মেয়াদ শেষ হয়েছে। প্রশাসকের সাথে যোগাযোগ করুন বা পাসওয়ার্ড রিসেট অনুরোধ করুন।"
+
+msgid "Password change required."
+msgstr "পাসওয়ার্ড পরিবর্তন প্রয়োজন।"
+
+msgid "Choose a password different from your temporary password."
+msgstr "আপনার অস্থায়ী পাসওয়ার্ড থেকে ভিন্ন একটি পাসওয়ার্ড বেছে নিন।"
+
+msgid "Change your temporary password before continuing."
+msgstr "চালিয়ে যাওয়ার আগে আপনার অস্থায়ী পাসওয়ার্ড পরিবর্তন করুন।"
+
+msgid "Require 2FA for these roles"
+msgstr "এই ভূমিকাগুলোর জন্য ২এফএ বাধ্যতামূলক"
+
+msgid "JSON. Roles listed here must set up two-factor authentication before using the platform. Requires Enable 2FA. Leave empty to keep 2FA optional. Exempt service accounts explicitly."
+msgstr "JSON। এখানে তালিকাভুক্ত ভূমিকাগুলোকে প্ল্যাটফর্ম ব্যবহারের আগে দ্বি-ধাপ প্রমাণীকরণ সেটআপ করতে হবে। Enable 2FA প্রয়োজন। ২এফএ ঐচ্ছিক রাখতে খালি রাখুন। সার্ভিস অ্যাকাউন্ট স্পষ্টভাবে অব্যাহতি দিন।"
+
+msgid "Invalid JSON for required 2FA roles."
+msgstr "বাধ্যতামূলক ২এফএ ভূমিকার জন্য অবৈধ JSON।"
+
+msgid "Required 2FA configuration must contain roles and only supported keys."
+msgstr "বাধ্যতামূলক ২এফএ কনফিগারেশনে ভূমিকা এবং শুধুমাত্র সমর্থিত কী থাকতে হবে।"
+
+msgid "Invalid required 2FA roles or option types."
+msgstr "বাধ্যতামূলক ২এফএ ভূমিকা বা অপশন টাইপ অবৈধ।"
+
+msgid "Invalid or duplicate required 2FA role."
+msgstr "বাধ্যতামূলক ২এফএ ভূমিকা অবৈধ বা ডুপ্লিকেট।"
+
+msgid "Invalid required 2FA exemption."
+msgstr "বাধ্যতামূলক ২এফএ অব্যাহতি অবৈধ।"
+
+msgid "Enable 2FA must be turned on to require it for roles."
+msgstr "ভূমিকার জন্য বাধ্যতামূলক করতে Enable 2FA চালু থাকতে হবে।"
+
+msgid "Your role requires two-factor authentication."
+msgstr "আপনার ভূমিকার জন্য দ্বি-ধাপ প্রমাণীকরণ প্রয়োজন।"
+
+msgid "Regenerate recovery codes"
+msgstr "রিকভারি কোড পুনরায় তৈরি করুন"
+
+msgid "Too many authentication attempts. Try again later."
+msgstr "অনেক বেশি প্রমাণীকরণ প্রচেষ্টা। পরে আবার চেষ্টা করুন।"
+
+msgid "Two-factor authentication"
+msgstr "দ্বি-ধাপ প্রমাণীকরণ"
+
+msgid "Save these recovery codes in a safe place. Each code can be used only once."
+msgstr "এই রিকভারি কোডগুলো নিরাপদ স্থানে সংরক্ষণ করুন। প্রতিটি কোড শুধু একবার ব্যবহার করা যাবে।"
+
+msgid "Your role requires two-factor authentication. Set it up to continue."
+msgstr "আপনার ভূমিকার জন্য দ্বি-ধাপ প্রমাণীকরণ প্রয়োজন। চালিয়ে যেতে এটি সেটআপ করুন।"
+
+msgid "QR code for your authenticator app"
+msgstr "আপনার অথেন্টিকেটর অ্যাপের জন্য QR কোড"
+
+msgid "Manual setup key"
+msgstr "ম্যানুয়াল সেটআপ কী"
+
+msgid "Set up two-factor authentication before"
+msgstr "এর আগে দ্বি-ধাপ প্রমাণীকরণ সেটআপ করুন"
+
+msgid "Regenerating recovery codes invalidates all previous recovery codes."
+msgstr "রিকভারি কোড পুনরায় তৈরি করলে পূর্বের সব রিকভারি কোড অবৈধ হয়ে যায়।"
+
+msgid "Enter an authentication code or a recovery code."
+msgstr "একটি প্রমাণীকরণ কোড বা রিকভারি কোড লিখুন।"
+
+msgid "Authentication code"
+msgstr "প্রমাণীকরণ কোড"
+
+msgid "Remind me later"
+msgstr "পরে মনে করিয়ে দিন"
+
+msgid "Reset 2FA"
+msgstr "২এফএ রিসেট করুন"
+
+msgid "Two-factor authentication has been reset."
+msgstr "দ্বি-ধাপ প্রমাণীকরণ রিসেট করা হয়েছে।"
+
+msgid "Resetting two-factor authentication removes the current authenticator, recovery codes and remember-me tokens."
+msgstr "দ্বি-ধাপ প্রমাণীকরণ রিসেট করলে বর্তমান অথেন্টিকেটর, রিকভারি কোড এবং remember-me টোকেন মুছে যায়।"
+
+msgid "Require re-enrolment"
+msgstr "পুনরায় নিবন্ধন বাধ্যতামূলক"
+
+msgid "Authentication code or recovery code"
+msgstr "প্রমাণীকরণ কোড বা রিকভারি কোড"
+
+msgid "Set up two-factor authentication"
+msgstr "দ্বি-ধাপ প্রমাণীকরণ সেটআপ করুন"
+
+msgid "Users matching the new role policy will be asked to set up two-factor authentication."
+msgstr "নতুন ভূমিকা নীতির সাথে মিলে যাওয়া ব্যবহারকারীদের দ্বি-ধাপ প্রমাণীকরণ সেটআপ করতে বলা হবে।"
+
+msgid "Course tool access rules"
+msgstr "কোর্স টুল অ্যাক্সেস নিয়ম"
+
+msgid "Optional JSON rules for forum access by course ID and private administrator-managed user extra fields. Use dedicated tool_access_ fields. All conditions must match. Platform administrators are exempt. Leave empty to disable."
+msgstr "কোর্স ID এবং ব্যক্তিগত প্রশাসক-নিয়ন্ত্রিত ব্যবহারকারী অতিরিক্ত ক্ষেত্র অনুযায়ী ফোরাম অ্যাক্সেসের ঐচ্ছিক JSON নিয়ম। dedicated tool_access_ ক্ষেত্র ব্যবহার করুন। সব শর্ত মিলতে হবে। প্ল্যাটফর্ম প্রশাসক অব্যাহতিপ্রাপ্ত। নিষ্ক্রিয় করতে খালি রাখুন।"
+
+msgid "Invalid course tool access rules."
+msgstr "কোর্স টুল অ্যাক্সেস নিয়ম অবৈধ।"
+
+msgid "Use an existing course and a private administrator-managed tool access field of the correct type."
+msgstr "বিদ্যমান কোর্স এবং সঠিক ধরনের ব্যক্তিগত প্রশাসক-নিয়ন্ত্রিত টুল অ্যাক্সেস ক্ষেত্র ব্যবহার করুন।"
+
+msgid "You are not allowed to access this course tool."
+msgstr "আপনি এই কোর্স টুলে প্রবেশের অনুমতিপ্রাপ্ত নন।"
+
+msgid "Allow learners to request aggregate study advice when explicitly enabled in their course."
+msgstr "কোর্সে স্পষ্টভাবে সক্রিয় থাকলে শিক্ষার্থীদের সমষ্টিগত অধ্যয়ন পরামর্শ অনুরোধের অনুমতি দিন।"
+
+msgid "Allow learners to request their own Student Success analysis"
+msgstr "শিক্ষার্থীদের নিজস্ব Student Success বিশ্লেষণ অনুরোধের অনুমতি দিন"
+
+msgid "Allow teachers to read learner-requested analyses. Disabled by default for privacy."
+msgstr "শিক্ষকদের শিক্ষার্থী-অনুরোধিত বিশ্লেষণ পড়ার অনুমতি দিন। গোপনীয়তার জন্য ডিফল্টে নিষ্ক্রিয়।"
+
+msgid "Always"
+msgstr "সর্বদা"
+
+msgid "Analyse my progress"
+msgstr "আমার অগ্রগতি বিশ্লেষণ করুন"
+
+msgid "Analysis content is retained for %s days when scheduled cleanup is enabled."
+msgstr "নির্ধারিত পরিষ্কারকরণ সক্রিয় থাকলে বিশ্লেষণ বিষয়বস্তু %s দিন সংরক্ষিত থাকে।"
+
+msgid "Analysis content is retained until you delete it."
+msgstr "আপনি মুছে না ফেলা পর্যন্ত বিশ্লেষণ বিষয়বস্তু সংরক্ষিত থাকে।"
+
+msgid "Automatic"
+msgstr "স্বয়ংক্রিয়"
+
+msgid "Calendar day, week or month."
+msgstr "ক্যালেন্ডার দিন, সপ্তাহ বা মাস।"
+
+msgid "Completed analyses per learner and course context per quota period. Zero means unlimited."
+msgstr "কোটা সময়কাল অনুযায়ী শিক্ষার্থী ও কোর্স প্রসঙ্গে সম্পন্ন বিশ্লেষণ। শূন্য মানে সীমাহীন।"
+
+msgid "Daily usage for the current portal (UTC). Token totals may include conservative estimates for pending or unreported requests."
+msgstr "বর্তমান পোর্টালের দৈনিক ব্যবহার (UTC)। টোকেন মোটের মধ্যে মুলতুবি বা অপ্রতিবেদিত অনুরোধের রক্ষণশীল অনুমান অন্তর্ভুক্ত থাকতে পারে।"
+
+msgid "Days to retain analysis content. Zero means keep until deleted."
+msgstr "বিশ্লেষণ বিষয়বস্তু রাখার দিনসংখ্যা। শূন্য মানে মুছে ফেলা পর্যন্ত রাখা।"
+
+msgid "Delete all my analyses"
+msgstr "আমার সব বিশ্লেষণ মুছুন"
+
+msgid "Enable learner self-service analysis"
+msgstr "শিক্ষার্থীর স্ব-সেবা বিশ্লেষণ সক্রিয় করুন"
+
+msgid "Enable the course analyser before learner self-service analysis."
+msgstr "শিক্ষার্থীর স্ব-সেবা বিশ্লেষণের আগে কোর্স বিশ্লেষক সক্রিয় করুন।"
+
+msgid "Estimated requests"
+msgstr "আনুমানিক অনুরোধ"
+
+msgid "Generated with AI. It may contain mistakes. If something seems wrong, talk to your teacher."
+msgstr "এআই দিয়ে তৈরি। এতে ভুল থাকতে পারে। কিছু ভুল মনে হলে শিক্ষকের সাথে কথা বলুন।"
+
+msgid "High priority"
+msgstr "উচ্চ অগ্রাধিকার"
+
+msgid "I understand"
+msgstr "আমি বুঝেছি"
+
+msgid "Learner analysis age threshold"
+msgstr "শিক্ষার্থী বিশ্লেষণের বয়স সীমা"
+
+msgid "Learner analysis audience"
+msgstr "শিক্ষার্থী বিশ্লেষণের দর্শক"
+
+msgid "Learner analysis cooldown minutes"
+msgstr "শিক্ষার্থী বিশ্লেষণের কুলডাউন মিনিট"
+
+msgid "Learner analysis monthly token budget"
+msgstr "শিক্ষার্থী বিশ্লেষণের মাসিক টোকেন বাজেট"
+
+msgid "Learner analysis quota period"
+msgstr "শিক্ষার্থী বিশ্লেষণের কোটা সময়কাল"
+
+msgid "Learner analysis retention days"
+msgstr "শিক্ষার্থী বিশ্লেষণ সংরক্ষণের দিন"
+
+msgid "Learner analysis usage"
+msgstr "শিক্ষার্থী বিশ্লেষণ ব্যবহার"
+
+msgid "Learner-requested analyses"
+msgstr "শিক্ষার্থী-অনুরোধকৃত বিশ্লেষণ"
+
+msgid "Looking at your results…"
+msgstr "আপনার ফলাফল দেখা হচ্ছে…"
+
+msgid "Low priority"
+msgstr "নিম্ন অগ্রাধিকার"
+
+msgid "Maximum learner analyses"
+msgstr "সর্বোচ্চ শিক্ষার্থী বিশ্লেষণ"
+
+msgid "Medium priority"
+msgstr "মধ্যম অগ্রাধিকার"
+
+msgid "Minimum elapsed minutes between completed analyses."
+msgstr "সম্পন্ন বিশ্লেষণের মধ্যে ন্যূনতম অতিবাহিত মিনিট।"
+
+msgid "My learning coach"
+msgstr "আমার লার্নিং কোচ"
+
+msgid "Optional per-portal token budget. Usage may be estimated. Zero means unlimited."
+msgstr "ঐচ্ছিক পোর্টালভিত্তিক টোকেন বাজেট। ব্যবহার আনুমানিক হতে পারে। শূন্য মানে সীমাহীন।"
+
+msgid "Personal analyses are not enabled in this course."
+msgstr "এই কোর্সে ব্যক্তিগত বিশ্লেষণ সক্রিয় নেই।"
+
+msgid "Personal analyses are paused while you are taking a test."
+msgstr "আপনি পরীক্ষা দিচ্ছেন বলে ব্যক্তিগত বিশ্লেষণ স্থগিত আছে।"
+
+msgid "Please accept the current privacy notice first."
+msgstr "প্রথমে বর্তমান গোপনীয়তা নোটিশ গ্রহণ করুন।"
+
+msgid "Prepare this course for learner analyses"
+msgstr "শিক্ষার্থী বিশ্লেষণের জন্য এই কোর্স প্রস্তুত করুন"
+
+msgid "Privacy notice"
+msgstr "গোপনীয়তা নোটিশ"
+
+msgid "Quota period ends: %s"
+msgstr "কোটা সময়কাল শেষ: %s"
+
+msgid "Request personal study advice based on a sample of your learning activity."
+msgstr "আপনার শেখার কার্যকলাপের নমুনা ভিত্তিতে ব্যক্তিগত অধ্যয়ন পরামর্শ অনুরোধ করুন।"
+
+msgid "Share learner analyses with teachers"
+msgstr "শিক্ষার্থী বিশ্লেষণ শিক্ষকদের সাথে শেয়ার করুন"
+
+msgid "Study tips"
+msgstr "অধ্যয়ন টিপস"
+
+msgid "Summary"
+msgstr "সারাংশ"
+
+msgid "The AI service configured by your institution receives aggregate activity counts and learning path progress. It does not receive your name, email, files, answers or teacher instructions."
+msgstr "আপনার প্রতিষ্ঠান কনফিগার করা এআই সেবা সমষ্টিগত কার্যকলাপ গণনা ও লার্নিং পাথ অগ্রগতি পায়। এটি আপনার নাম, ইমেইল, ফাইল, উত্তর বা শিক্ষকের নির্দেশনা পায় না।"
+
+msgid "The analysis could not be completed. Please try again later."
+msgstr "বিশ্লেষণ সম্পন্ন করা যায়নি। পরে আবার চেষ্টা করুন।"
+
+msgid "The analysis is not available right now. Please try again later or ask your teacher."
+msgstr "বিশ্লেষণ এখন উপলব্ধ নয়। পরে আবার চেষ্টা করুন বা শিক্ষককে জিজ্ঞাসা করুন।"
+
+msgid "This course is prepared for learner analyses."
+msgstr "এই কোর্স শিক্ষার্থী বিশ্লেষণের জন্য প্রস্তুত।"
+
+msgid "Tokens"
+msgstr "টোকেন"
+
+msgid "Too many results. Select a shorter date range."
+msgstr "অতিরিক্ত ফলাফল। ছোট তারিখ পরিসর নির্বাচন করুন।"
+
+msgid "Topics to reinforce"
+msgstr "শক্তিশালী করার বিষয়সমূহ"
+
+msgid "Try again from %s"
+msgstr "%s থেকে আবার চেষ্টা করুন"
+
+msgid "Unlimited analyses"
+msgstr "সীমাহীন বিশ্লেষণ"
+
+msgid "Use a young learner prompt automatically, always or never."
+msgstr "তরুণ শিক্ষার্থী প্রম্পট স্বয়ংক্রিয়ভাবে, সর্বদা বা কখনোই ব্যবহার করবেন না।"
+
+msgid "What you're doing well"
+msgstr "আপনি যা ভালো করছেন"
+
+msgid "You can delete your analyses from the history below. Deleting a result does not reset your quota."
+msgstr "নিচের ইতিহাস থেকে আপনার বিশ্লেষণ মুছতে পারেন। ফলাফল মুছলে কোটা রিসেট হয় না।"
+
+msgid "You have used all your analyses for this period."
+msgstr "এই সময়কালের জন্য আপনার সব বিশ্লেষণ ব্যবহার করেছেন।"
+
+msgid "You just received an analysis. Try the suggested next steps before requesting another."
+msgstr "আপনি এইমাত্র একটি বিশ্লেষণ পেয়েছেন। আরেকটি অনুরোধের আগে প্রস্তাবিত পরবর্তী ধাপগুলো চেষ্টা করুন।"
+
+msgid "Young learner age threshold, between 1 and 18."
+msgstr "তরুণ শিক্ষার্থীর বয়স সীমা, ১ থেকে ১৮ এর মধ্যে।"
+
+msgid "Your analyses are not shared with teachers through course reporting."
+msgstr "আপনার বিশ্লেষণগুলো কোর্স রিপোর্টিংয়ের মাধ্যমে শিক্ষকদের সাথে শেয়ার করা হয় না।"
+
+msgid "Your analysis is already being prepared…"
+msgstr "আপনার বিশ্লেষণ ইতিমধ্যে প্রস্তুত করা হচ্ছে…"
+
+msgid "Your next steps"
+msgstr "আপনার পরবর্তী পদক্ষেপ"
+
+msgid "Your teacher has not prepared this course for personal analyses yet."
+msgstr "আপনার শিক্ষক এখনও এই কোর্সটি ব্যক্তিগত বিশ্লেষণের জন্য প্রস্তুত করেননি।"
+
+msgid "Your teachers may see analyses created after you accept this notice."
+msgstr "আপনি এই নোটিশ গ্রহণ করার পর তৈরি হওয়া বিশ্লেষণগুলো আপনার শিক্ষকরা দেখতে পারেন।"
+
+msgid "%s analyses remaining out of %s"
+msgstr "%s-এর মধ্যে %sটি বিশ্লেষণ বাকি"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Deleting messages: %s of %s"
+msgstr "বার্তা মুছে ফেলা হচ্ছে: %s-এর %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s"
+msgstr "মুছে ফেলা বার্তা: %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s. Deletion not confirmed: %s. Refresh and try again."
+msgstr "মুছে ফেলা বার্তা: %s। মুছে ফেলা নিশ্চিত হয়নি: %s। রিফ্রেশ করে আবার চেষ্টা করুন।"
 
 msgid "Too many registration attempts from your network. Please try again later."
 msgstr "আপনার নেটওয়ার্ক থেকে অনেক বেশি নিবন্ধন প্রচেষ্টা হয়েছে। অনুগ্রহ করে পরে আবার চেষ্টা করুন।"
@@ -44867,6 +46391,18 @@ msgstr "ব্যাজ সংরক্ষণের জন্য প্রস্
 msgid "Select an image (upload or Badge Studio) to enable saving."
 msgstr "সংরক্ষণ সক্রিয় করতে একটি চিত্র নির্বাচন করুন (আপলোড বা Badge Studio)।"
 
+msgid "Activities audit"
+msgstr "কার্যক্রম অডিট"
+
+msgid "Important activities"
+msgstr "গুরুত্বপূর্ণ কার্যক্রম"
+
+msgid "Data type"
+msgstr "ডেটা প্রকার"
+
+msgid "Reports catalog"
+msgstr "প্রতিবেদন ক্যাটালগ"
+
 #: assets/vue/views/admin/ActivitiesAudit.vue
 msgid "Resource"
 msgstr "রিসোর্স"
@@ -44887,6 +46423,18 @@ msgstr "সুরক্ষিত ইভেন্ট মান বাদ দে�
 msgid "IP addresses are hidden; keyword search excludes event values."
 msgstr "আইপি ঠিকানা লুকানো; কীওয়ার্ড অনুসন্ধান ইভেন্ট মান বাদ দেয়।"
 
+msgid "Login attempts"
+msgstr "লগইন প্রচেষ্টা"
+
+msgid "Simple IDS"
+msgstr "সরল IDS"
+
+msgid "Detection type"
+msgstr "শনাক্তকরণের ধরন"
+
+msgid "All event types"
+msgstr "সকল ইভেন্টের ধরন"
+
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Latest 100 records"
 msgstr "সর্বশেষ ১০০ রেকর্ড"
@@ -44902,6 +46450,18 @@ msgstr "সংবেদনশীল তথ্য সুরক্ষার জন
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "IP addresses are hidden."
 msgstr "আইপি ঠিকানা লুকানো।"
+
+msgid "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
+msgstr "IDS বর্তমানে নিষ্ক্রিয়। আপনার .env-এ IDS_ENABLED=true সেট করে স্ক্যানিং সক্রিয় করুন।"
+
+msgid "Events by day (last 7 days)"
+msgstr "দিন অনুযায়ী ইভেন্ট (সর্বশেষ ৭ দিন)"
+
+msgid "Events by type (last 30 days)"
+msgstr "ধরন অনুযায়ী ইভেন্ট (সর্বশেষ ৩০ দিন)"
+
+msgid "Top attacking IPs (last 30 days)"
+msgstr "শীর্ষ আক্রমণকারী আইপি (সর্বশেষ ৩০ দিন)"
 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Attempts by day (last 7 days)"
@@ -44931,6 +46491,9 @@ msgstr "প্রতিদিন অনন্য আইপি (গতত ৩০ 
 msgid "Failed attempts"
 msgstr "ব্যর্থ প্রচেষ্টা"
 
+msgid "Failed"
+msgstr "ফেল"
+
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Unique IPs"
 msgstr "অনন্য আইপি"
@@ -44945,8 +46508,14 @@ msgstr "এই অ্যাকাউন্ট বেনামী করবেন
 msgid "Delete this account? The account will be marked as deleted, not permanently erased."
 msgstr "এই অ্যাকাউন্ট মুছবেন? অ্যাকাউন্ট স্থায়ীভাবে মুছে ফেলা হবে না, মুছে ফেলা হিসেবে চিহ্নিত হবে।"
 
+msgid "Remove legal agreement"
+msgstr "আইনি চুক্তি সরান"
+
 msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
 msgstr "আইনি চুক্তি এবং এর প্রত্যাহার অনুরোধ সরান? অন্যান্য অ্যাকাউন্ট অপসারণ অনুরোধ রাখা হবে।"
+
+msgid "Request type"
+msgstr "অনুরোধের ধরন"
 
 msgid "Requests for users shared with other portals are restricted to global administrators."
 msgstr "অন্যান্য পোর্টালের সাথে ভাগ করা ব্যবহারকারীদের অনুরোধ শুধুমাত্র গ্লোবাল প্রশাসকদের জন্য সীমাবদ্ধ।"
@@ -44957,8 +46526,26 @@ msgstr "ভুলে যাওয়ার অধিকার"
 msgid "The request could not be processed. It may have changed or the action may be restricted."
 msgstr "অনুরোধ প্রক্রিয়া করা যায়নি। এটি পরিবর্তিত হতে পারে বা কার্যক্রম সীমাবদ্ধ হতে পারে।"
 
+msgid "User consent list"
+msgstr "ব্যবহারকারীর সম্মতি তালিকা"
+
+msgid "%count% file(s) could not be read (permissions) and were skipped."
+msgstr "%count% ফাইল(গুলো) পড়া যায়নি (অনুমতি) এবং এড়িয়ে যাওয়া হয়েছে।"
+
 msgid "A full scan can take several minutes."
 msgstr "সম্পূর্ণ স্ক্যানে কয়েক মিনিট সময় লাগতে পারে।"
+
+msgid "A previous scan (started at %date%) was interrupted before it finished — the process is no longer running. You can safely start a new one."
+msgstr "একটি পূর্ববর্তী স্ক্যান (%date% এ শুরু হয়েছে) সম্পন্ন হওয়ার আগেই বাধাগ্রস্ত হয়েছে — প্রক্রিয়াটি আর চলছে না। আপনি নিরাপদে একটি নতুন স্ক্যান শুরু করতে পারেন।"
+
+msgid "A scan is currently running (started at %date%). A full scan can take several minutes; this page can be safely reloaded to check progress."
+msgstr "একটি স্ক্যান বর্তমানে চলছে (%date% এ শুরু হয়েছে)। একটি সম্পূর্ণ স্ক্যানে কয়েক মিনিট সময় লাগতে পারে; অগ্রগতি পরীক্ষা করতে এই পৃষ্ঠাটি নিরাপদে রিলোড করা যাবে।"
+
+msgid "Alert history"
+msgstr "সতর্কতার ইতিহাস"
+
+msgid "Alerting is currently paused for maintenance. It will automatically resume at %date%."
+msgstr "রক্ষণাবেক্ষণের জন্য অ্যালার্টিং বর্তমানে বিরতি দেওয়া আছে। এটি স্বয়ংক্রিয়ভাবে %date% এ পুনরায় শুরু হবে।"
 
 msgid "Are you sure you want to reset the selected users passwords?"
 msgstr "আপনি কি নিশ্চিত যে নির্বাচিত ব্যবহারকারীদের পাসওয়ার্ড রিসেট করতে চান?"
@@ -44972,17 +46559,71 @@ msgstr "এই অপারেশন পুনরায় চেষ্টা �
 msgid "Commonly used password detected"
 msgstr "সাধারণত ব্যবহৃত পাসওয়ার্ড সনাক্ত হয়েছে"
 
+msgid "Currently processing"
+msgstr "বর্তমানে প্রক্রিয়াকরণ চলছে"
+
+msgid "E-mail settings need to be configured"
+msgstr "ইমেইল সেটিংস কনফিগার করতে হবে"
+
+msgid "Establish new baseline"
+msgstr "নতুন বেসলাইন প্রতিষ্ঠা করুন"
+
+msgid "Every scan that found something, kept even after the drift is resolved or a new baseline is established — unlike the report above, a clean scan or a rebaseline never clears this."
+msgstr "প্রতিটি স্ক্যান যেখানে কিছু পাওয়া গিয়েছে, তা ড্রিফট সমাধান হওয়ার পরেও বা নতুন বেসলাইন তৈরি হওয়ার পরেও রাখা হয় — উপরের রিপোর্টের বিপরীতে, একটি পরিষ্কার স্ক্যান বা রিবেসলাইন এটি কখনো মুছে ফেলে না।"
+
+msgid "File integrity"
+msgstr "ফাইল ইন্টেগ্রিটি"
+
+msgid "Files scanned"
+msgstr "স্ক্যান করা ফাইল"
+
 msgid "Forced password reset"
 msgstr "বাধ্যতামূলক পাসওয়ার্ড রিসেট"
+
+msgid "Git remote changed"
+msgstr "Git রিমোট পরিবর্তিত হয়েছে"
 
 msgid "Invalid user IDs."
 msgstr "অবৈধ ব্যবহারকারী আইডি।"
 
+msgid "Last scan"
+msgstr "সর্বশেষ স্ক্যান"
+
 msgid "Leave this field empty to scan all active users."
 msgstr "সব সক্রিয় ব্যবহারকারী স্ক্যান করতে এই ক্ষেত্র খালি রাখুন।"
 
+msgid "No alert has been recorded yet."
+msgstr "এখনো কোনো সতর্কতা রেকর্ড করা হয়নি।"
+
+msgid "No baseline existed yet: this scan established one. Changes will be reported starting from the next scan."
+msgstr "এখনো কোনো বেসলাইন ছিল না: এই স্ক্যান একটি প্রতিষ্ঠা করেছে। পরবর্তী স্ক্যান থেকে পরিবর্তন রিপোর্ট করা হবে।"
+
 msgid "No baseline exists yet. The first scan will establish one."
 msgstr "এখনও কোনো বেসলাইন নেই। প্রথম স্ক্যান একটি প্রতিষ্ঠা করবে।"
+
+msgid "No changes detected since the baseline."
+msgstr "বেসলাইনের পর থেকে কোনো পরিবর্তন সনাক্ত করা হয়নি।"
+
+msgid "No scan has run yet. Run one from here, or from the command line with app:file-integrity:scan."
+msgstr "এখনো কোনো স্ক্যান চালানো হয়নি। এখান থেকে বা কমান্ড লাইন থেকে app:file-integrity:scan দিয়ে একটি চালান।"
+
+msgid "Password strength checker"
+msgstr "পাসওয়ার্ড শক্তি চেকার"
+
+msgid "Password to confirm pausing alerts"
+msgstr "অ্যালার্ট বিরতি নিশ্চিত করার পাসওয়ার্ড"
+
+msgid "Password to confirm the new baseline"
+msgstr "নতুন বেসলাইন নিশ্চিত করার পাসওয়ার্ড"
+
+msgid "Pause alerting for 1 hour (for maintenance)"
+msgstr "১ ঘণ্টার জন্য অ্যালার্টিং বিরতি দিন (রক্ষণাবেক্ষণের জন্য)"
+
+msgid "Pause for 1 hour"
+msgstr "১ ঘণ্টার জন্য বিরতি দিন"
+
+msgid "Permissions changed"
+msgstr "অনুমতি পরিবর্তিত হয়েছে"
 
 msgid "Request password change"
 msgstr "পাসওয়ার্ড পরিবর্তনের অনুরোধ"
@@ -44990,20 +46631,44 @@ msgstr "পাসওয়ার্ড পরিবর্তনের অনু�
 msgid "Run a new scan"
 msgstr "নতুন স্ক্যান চালান"
 
+msgid "Run a scan now"
+msgstr "এখন একটি স্ক্যান চালান"
+
 msgid "Run password strength scan"
 msgstr "পাসওয়ার্ড শক্তি স্ক্যান চালান"
 
 msgid "Scanning passwords..."
 msgstr "পাসওয়ার্ড স্ক্যান করা হচ্ছে..."
 
+msgid "Schedule the scan from a system crontab, for example"
+msgstr "উদাহরণস্বরূপ একটি সিস্টেম ক্রনট্যাব থেকে স্ক্যান শিডিউল করুন"
+
 msgid "Some users were skipped or the operation failed."
 msgstr "কিছু ব্যবহারকারী বাদ দেওয়া হয়েছে অথবা অপারেশন ব্যর্থ হয়েছে।"
+
+msgid "Stop"
+msgstr "বন্ধ"
+
+msgid "The Git remote configuration (.git/config) has changed. Verify this was expected."
+msgstr "Git রিমোট কনফিগারেশন (.git/config) পরিবর্তিত হয়েছে। এটি প্রত্যাশিত ছিল কিনা যাচাই করুন।"
+
+msgid "The scan stopped early because a subdirectory could not be read (check file permissions). Results below may be partial."
+msgstr "স্ক্যান তাড়াতাড়ি বন্ধ হয়েছে কারণ একটি সাবডিরেক্টরি পড়া যায়নি (ফাইল অনুমতি চেক করুন)। নিচের ফলাফল আংশিক হতে পারে।"
+
+msgid "This entry was truncated at capture time; see the CEF log for the complete list."
+msgstr "এই এন্ট্রিটি ক্যাপচারের সময় কাটা হয়েছে; সম্পূর্ণ তালিকার জন্য CEF লগ দেখুন।"
+
+msgid "This report compares the installed files (everything except var/ and .git/, though .git/config is still watched to catch a hijacked remote) against a trusted baseline, to detect unexpected additions, modifications or deletions."
+msgstr "এই রিপোর্ট ইনস্টল করা ফাইলগুলোকে (var/ এবং .git/ বাদে, যদিও .git/config এখনো হাইজ্যাকড রিমোট ধরতে দেখা হয়) একটি বিশ্বস্ত বেসলাইনের সাথে তুলনা করে অপ্রত্যাশিত সংযোজন, পরিবর্তন বা মুছে ফেলা সনাক্ত করে।"
 
 msgid "This report lists active users whose current password matches a list of commonly used passwords. The password itself is never displayed."
 msgstr "এই রিপোর্টে সক্রিয় ব্যবহারকারীদের তালিকা করা হয়েছে যাদের বর্তমান পাসওয়ার্ড সাধারণত ব্যবহৃত পাসওয়ার্ডের তালিকার সাথে মিলে যায়। পাসওয়ার্ড নিজে কখনো প্রদর্শিত হয় না।"
 
 msgid "This scan can take time because every active user password has to be checked against a list of commonly used passwords. Passwords are never displayed."
 msgstr "এই স্ক্যানে সময় লাগতে পারে কারণ প্রতিটি সক্রিয় ব্যবহারকারীর পাসওয়ার্ড সাধারণত ব্যবহৃত পাসওয়ার্ডের তালিকার সাথে পরীক্ষা করতে হয়। পাসওয়ার্ড কখনো প্রদর্শিত হয় না।"
+
+msgid "This will trust every current file as correct, including any unreviewed change. Continue?"
+msgstr "এটি প্রতিটি বর্তমান ফাইলকে সঠিক হিসেবে বিশ্বাস করবে, যেকোনো অপর্যালোচিত পরিবর্তনসহ। চালিয়ে যাবেন?"
 
 msgid "User IDs to scan"
 msgstr "স্ক্যান করার জন্য ব্যবহারকারী আইডি"
@@ -45017,8 +46682,17 @@ msgstr "এখন পর্যন্ত সাধারণত ব্যবহৃ
 msgid "Verified users"
 msgstr "যাচাইকৃত ব্যবহারকারী"
 
+msgid "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator."
+msgstr "আপনি নিচে সর্বশেষ রিপোর্ট পর্যালোচনা করতে পারেন। স্ক্যান চালানো, অ্যালার্ট বিরতি দেওয়া বা নতুন বেসলাইন প্রতিষ্ঠা করতে গ্লোবাল অ্যাডমিনিস্ট্রেটর প্রয়োজন।"
+
+msgid "files"
+msgstr "ফাইলসমূহ"
+
 msgid "Acronym"
 msgstr "আদ্যক্ষর"
+
+msgid "The sum of all values must be 100"
+msgstr "সকল মানের যোগফল ১০০ হতে হবে"
 
 msgid "This grading model is in use."
 msgstr "এই গ্রেডিং মডেলটি ব্যবহৃত হচ্ছে।"
@@ -45071,6 +46745,9 @@ msgstr "অবৈধ অনুরোধ প্যারামিটার।"
 msgid "Multilingual HTML documents are not supported by AI editing."
 msgstr "বহুভাষিক HTML নথি এআই সম্পাদনায় সমর্থিত নয়।"
 
+msgid "Next"
+msgstr "পরবর্তী"
+
 msgid "No actionable recommendations or document changes found."
 msgstr "কোনো কার্যকর সুপারিশ বা নথির পরিবর্তন পাওয়া যায়নি।"
 
@@ -45091,6 +46768,9 @@ msgstr "পর্যালোচনা মুলতুবি"
 
 msgid "Preview available"
 msgstr "প্রিভিউ উপলব্ধ"
+
+msgid "Previous"
+msgstr "পূর্ববর্তী"
 
 msgid "Restore original version"
 msgstr "মূল সংস্করণ পুনরুদ্ধার করুন"
@@ -45115,6 +46795,12 @@ msgstr "কমপক্ষে একটি সুপারিশ নির্ব
 
 msgid "Selected recommendations"
 msgstr "নির্বাচিত সুপারিশ"
+
+msgid "Session"
+msgstr "সেশন"
+
+msgid "Status"
+msgstr "স্থিতি"
 
 msgid "The AI analysis could not be completed."
 msgstr "এআই বিশ্লেষণ সম্পন্ন করা যায়নি।"
@@ -45173,6 +46859,9 @@ msgstr "মূল নথি"
 msgid "Proposed document"
 msgstr "প্রস্তাবিত নথি"
 
+msgid "Open document"
+msgstr "ডকুমেন্ট খুলুন"
+
 msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
 msgstr "বিশ্লেষণ %limit% স্বতন্ত্র নথির কনফিগার করা সীমায় পৌঁছেছে। অন্যান্য নথি অন্তর্ভুক্ত নাও হতে পারে।"
 
@@ -45188,8 +46877,53 @@ msgstr "মোড: TXT (পাঠ্য প্রক্রিয়াকরণ)
 msgid "Write your question for the AI..."
 msgstr "AI-এর জন্য আপনার প্রশ্ন লিখুন..."
 
+msgid "Navigation"
+msgstr "নেভিগেশন"
+
+msgid "Documents"
+msgstr "ডকুমেন্টস"
+
+msgid "AI analyzer"
+msgstr "AI বিশ্লেষক"
+
+msgid "Course homepage"
+msgstr "কোর্সের হোমপেজ"
+
+msgid "In progress"
+msgstr "চলমান"
+
+msgid "Added"
+msgstr "যোগ করা হয়েছে"
+
+msgid "Removed"
+msgstr "অপসারিত"
+
 msgid "Mode: unsupported"
 msgstr "মোড: অসমর্থিত"
+
+msgid "AI provider"
+msgstr "AI প্রোভাইডার"
+
+msgid "Prompt"
+msgstr "প্রম্পট"
+
+msgid "Answer"
+msgstr "উত্তর"
+
+msgid "Student linking requests"
+msgstr "ছাত্র লিঙ্কিং অনুরোধ"
+
+msgid "Linked to student"
+msgstr "ছাত্রের সাথে লিঙ্কড"
+
+msgid "Student linking request accepted"
+msgstr "ছাত্র লিঙ্কিং অনুরোধ গৃহীত"
+
+msgid "Student linking request rejected"
+msgstr "ছাত্র লিঙ্ক অনুরোধ প্রত্যাখ্যাত"
+
+msgid "Student link removed"
+msgstr "ছাত্র লিঙ্ক সরানো হয়েছে"
 
 msgid "This student linking request is no longer available."
 msgstr "এই শিক্ষার্থী লিঙ্কিং অনুরোধ আর উপলব্ধ নেই।"
@@ -45197,26 +46931,167 @@ msgstr "এই শিক্ষার্থী লিঙ্কিং অনুর
 msgid "This student is already linked to the Human Resources Manager."
 msgstr "এই শিক্ষার্থী ইতিমধ্যে মানব সম্পদ ব্যবস্থাপকের সাথে লিঙ্ক করা আছে।"
 
+msgid "Request linking to student"
+msgstr "ছাত্রের সাথে লিঙ্কিং অনুরোধ করুন"
+
+msgid "Request linking with student"
+msgstr "ছাত্রের সাথে লিঙ্ক অনুরোধ করুন"
+
+msgid "Link me to student"
+msgstr "আমাকে ছাত্রের সাথে লিঙ্ক করুন"
+
+msgid "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request."
+msgstr "দয়া করে লিঙ্কের জন্য অনুরোধ করতে চান এমন ছাত্রকে নির্বাচন করুন, যাতে প্রশাসকরা আপনার অনুরোধ পর্যালোচনা এবং অনুমোদন করতে পারেন। দয়া করে লক্ষ্য করুন যে প্রশাসক আপনার অনুরোধ আইনত গ্রহণ করতে পারেন তা নিশ্চিত করার জন্য প্রথমে সঠিক প্রশাসনিক পদ্ধতি অনুসরণ করা উচিত ছিল।"
+
+msgid "Linking request added"
+msgstr "লিঙ্কিং অনুরোধ যোগ করা হয়েছে"
+
 msgid "No new linking requests were needed."
 msgstr "কোনো নতুন লিঙ্কিং অনুরোধের প্রয়োজন ছিল না।"
 
 msgid "Select no more than 100 students at a time."
 msgstr "একবারে ১০০ জনের বেশি শিক্ষার্থী নির্বাচন করবেন না।"
 
+msgid "Report role matrix"
+msgstr "রিপোর্ট রোল ম্যাট্রিক্স"
+
+msgid "Report permission categories"
+msgstr "রিপোর্ট অনুমতি বিভাগ"
+
+msgid "Permission"
+msgstr "অনুমতি"
+
+msgid "Canonical URL"
+msgstr "ক্যানোনিক্যাল URL"
+
+msgid "Legacy URL"
+msgstr "লেগ্যাসি URL"
+
+msgid "Permission category"
+msgstr "অনুমতি বিভাগ"
+
+msgid "Teachers time report"
+msgstr "শিক্ষকের সময় রিপোর্ট"
+
+msgid "Excel export"
+msgstr "এক্সেল এক্সপোর্ট"
+
 msgid "Invalid date range."
 msgstr "অবৈধ তারিখ পরিসর।"
+
+msgid "Time spent between %s and %s"
+msgstr "%s এবং %s এর মধ্যে কাটানো সময়"
+
+msgid "Time report including all courses and sessions, by teacher"
+msgstr "সকল কোর্স এবং সেশন সহ শিক্ষক অনুসারে সময় রিপোর্ট"
+
+msgid "Time report for course %s"
+msgstr "কোর্স %s-এর জন্য সময় রিপোর্ট"
+
+msgid "Time report for session %s"
+msgstr "সেশন %s-এর জন্য সময় রিপোর্ট"
+
+msgid "Time report for teacher %s"
+msgstr "শিক্ষক %s এর জন্য সময় রিপোর্ট"
+
+msgid "Tutor"
+msgstr "টিউটর"
+
+msgid "Total time"
+msgstr "মোট সময়"
+
+msgid "Code"
+msgstr "কোড"
+
+msgid "Tutor name"
+msgstr "টিউটরের নাম"
+
+msgid "Time spent in portal"
+msgstr "পোর্টালে ব্যয়িত সময়"
+
+msgid "First login in platform"
+msgstr "প্ল্যাটফর্মে প্রথম লগইন"
+
+msgid "Latest login in platform"
+msgstr "প্ল্যাটফর্মে সর্বশেষ লগইন"
 
 msgid "Number of students"
 msgstr "শিক্ষার্থীর সংখ্যা"
 
+msgid "Number of works"
+msgstr "কাজের সংখ্যা"
+
+msgid "Last work"
+msgstr "শেষ কাজ"
+
+msgid "h"
+msgstr "ঘ"
+
+msgid "Access denied"
+msgstr "অ্যাক্সেস অস্বীকৃত"
+
+msgid "Add"
+msgstr "যোগ করুন"
+
+msgid "An error occurred. Please try again."
+msgstr "একটি ত্রুটি ঘটেছে। আবার চেষ্টা করুন।"
+
+msgid "Back"
+msgstr "পেছনে"
+
+msgid "Cancel"
+msgstr "বাতিল"
+
+msgid "Category exists"
+msgstr "ক্যাটাগরি বিদ্যমান"
+
 msgid "Check the gradebook and its dependencies."
 msgstr "গ্রেডবুক এবং এর নির্ভরশীলতা পরীক্ষা করুন।"
+
+msgid "Course"
+msgstr "কোর্স"
+
+msgid "Course list"
+msgstr "কোর্স তালিকা"
+
+msgid "Depends on assessments"
+msgstr "মূল্যায়নের উপর নির্ভর করে"
+
+msgid "Detail"
+msgstr "বিস্তারিত"
+
+msgid "Edit"
+msgstr "সম্পাদনা"
+
+msgid "Gradebooks"
+msgstr "গ্রেডবুক"
+
+msgid "Loading"
+msgstr "লোড হচ্ছে"
 
 msgid "Mandatory courses"
 msgstr "বাধ্যতামূলক কোর্স"
 
+msgid "Minimum number of assessments to validate"
+msgstr "বৈধতা প্রদানের জন্য ন্যূনতম মূল্যায়ন সংখ্যা"
+
+msgid "Name"
+msgstr "নাম"
+
 msgid "Name or course code"
 msgstr "নাম বা কোর্স কোড"
+
+msgid "No"
+msgstr "না"
+
+msgid "No results found"
+msgstr "কোনো ফলাফল পাওয়া যায়নি"
+
+msgid "Not found"
+msgstr "পাওয়া যায়নি"
+
+msgid "Number of assessments to validate in dependencies"
+msgstr "নির্ভরতায় বৈধতা প্রদানের জন্য মূল্যায়ন সংখ্যা"
 
 msgid "Other courses"
 msgstr "অন্যান্য কোর্স"
@@ -45224,8 +47099,44 @@ msgstr "অন্যান্য কোর্স"
 msgid "Other courses passed"
 msgstr "পাস করা অন্যান্য কোর্স"
 
+msgid "Passed"
+msgstr "পাস"
+
+msgid "Reset"
+msgstr "রিসেট"
+
+msgid "Save"
+msgstr "সংরক্ষণ"
+
+msgid "Search"
+msgstr "অনুসন্ধান"
+
 msgid "The required number exceeds the selected dependencies."
 msgstr "প্রয়োজনীয় সংখ্যা নির্বাচিত নির্ভরশীলতা অতিক্রম করেছে।"
+
+msgid "This gradebook has no dependency"
+msgstr "এই গ্রেডবুকের কোনো নির্ভরতা নেই"
+
+msgid "Update successful"
+msgstr "আপডেট সফল"
+
+msgid "Users"
+msgstr "ব্যবহারকারী"
+
+msgid "Weight"
+msgstr "ওজন"
+
+msgid "Yes"
+msgstr "হ্যাঁ"
+
+msgid "Special exports"
+msgstr "বিশেষ এক্সপোর্ট"
+
+msgid "Special create full backup"
+msgstr "বিশেষ সম্পূর্ণ ব্যাকআপ তৈরি করুন"
+
+msgid "Special let me select items"
+msgstr "বিশেষ আইটেম নির্বাচন করতে দিন"
 
 msgid "This is a very heavy operation. Run it outside normal usage hours."
 msgstr "এটি একটি খুব ভারী অপারেশন। স্বাভাবিক ব্যবহারের সময়ের বাইরে চালান।"
@@ -45238,6 +47149,9 @@ msgstr "একটি সেশন নির্বাচন করলে বে�
 
 msgid "No documents to export."
 msgstr "রপ্তানি করার মতো কোনো নথি নেই।"
+
+msgid "Create a backup"
+msgstr "ব্যাকআপ তৈরি করুন"
 
 msgid "Partial score: some answers have not been reviewed yet."
 msgstr "আংশিক স্কোর: কিছু উত্তর এখনও পর্যালোচনা করা হয়নি।"
@@ -45317,6 +47231,12 @@ msgstr "এই অনুশীলনে ম্যানুয়ালি গ্
 msgid "This exercise is locked by gradebook."
 msgstr "এই অনুশীলন গ্রেডবুক দ্বারা লক করা আছে।"
 
+msgid "Assign users to URLs from CSV"
+msgstr "CSV থেকে URL-এ ব্যবহারকারীদের নিয়োগ করুন"
+
+msgid "Remove users from URLs with a CSV file"
+msgstr "CSV ফাইলের মাধ্যমে URL থেকে ব্যবহারকারীদের সরান"
+
 msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
 msgstr "দুই কলামসহ একটি CSV ফাইল আপলোড করুন: username এবং url। প্রতিটি url অবশ্যই https:// দিয়ে শুরু এবং / দিয়ে শেষ হতে হবে। বিদ্যমান অ্যাসাইনমেন্ট সরানো হবে না।"
 
@@ -45358,3 +47278,91 @@ msgstr "লাইন %s: ব্যবহারকারী '%s' '%s' থেক�
 
 msgid "Line %s: user '%s' successfully assigned to '%s'."
 msgstr "লাইন %s: ব্যবহারকারী '%s' সফলভাবে '%s'-এ অ্যাসাইন করা হয়েছে।"
+
+msgid "Slack"
+msgstr "Slack"
+
+msgid "Slack channel"
+msgstr "Slack চ্যানেল"
+
+msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
+msgstr "এই কোর্সের বিজ্ঞপ্তির জন্য চ্যানেল ID (যেমন C0123456789)। প্ল্যাটফর্ম চ্যানেল ব্যবহার করতে খালি রাখুন। আগে চ্যানেলে Slack অ্যাপ আমন্ত্রণ জানান।"
+
+msgid "this password  is too simple. Use a pass like this"
+msgstr "এই পাসওয়ার্ডটি খুবই সহজ। এরকম একটি পাসওয়ার্ড ব্যবহার করুন"
+
+msgid "This version will be restored. The current content stays in the history."
+msgstr "এই সংস্করণটি পুনরুদ্ধার করা হবে। বর্তমান বিষয়বস্তু ইতিহাসে থাকবে।"
+
+msgid "The content has changed. Reload the page and try again."
+msgstr "বিষয়বস্তু পরিবর্তিত হয়েছে। পৃষ্ঠাটি পুনরায় লোড করে আবার চেষ্টা করুন।"
+
+msgid "Only HTML documents keep versions, from their first change on."
+msgstr "শুধুমাত্র HTML নথিগুলো তাদের প্রথম পরিবর্তন থেকে সংস্করণ রাখে।"
+
+msgid "Initial content"
+msgstr "প্রাথমিক বিষয়বস্তু"
+
+msgid "Resources with changes to their title or content. Only the text is kept: dates, settings and the work of the learners are not included."
+msgstr "শিরোনাম বা বিষয়বস্তুতে পরিবর্তনসহ রিসোর্স। শুধুমাত্র লেখা রাখা হয়: তারিখ, সেটিংস এবং শিক্ষার্থীদের কাজ অন্তর্ভুক্ত নয়।"
+
+msgid "Assign courses to URLs from CSV"
+msgstr "CSV থেকে URL-এ কোর্স বরাদ্দ করুন"
+
+msgid "Remove courses from URLs with a CSV file"
+msgstr "CSV ফাইল দিয়ে URL থেকে কোর্স সরান"
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
+msgstr "দুই কলামসহ একটি CSV ফাইল আপলোড করুন: code এবং url। প্রতিটি url অবশ্যই https:// দিয়ে শুরু এবং / দিয়ে শেষ হতে হবে। বিদ্যমান বরাদ্দ সরানো হবে না।"
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Only existing assignments will be removed."
+msgstr "দুই কলামসহ একটি CSV ফাইল আপলোড করুন: code এবং url। প্রতিটি url অবশ্যই https:// দিয়ে শুরু এবং / দিয়ে শেষ হতে হবে। শুধুমাত্র বিদ্যমান বরাদ্দ সরানো হবে।"
+
+msgid "Are you sure you want to remove courses from URLs in batch?"
+msgstr "আপনি কি নিশ্চিত যে ব্যাচে URL থেকে কোর্স সরাতে চান?"
+
+msgid "Back to course assignment page"
+msgstr "কোর্স বরাদ্দ পৃষ্ঠায় ফিরে যান"
+
+msgid "Remove courses"
+msgstr "কোর্স সরান"
+
+msgid "Line %s: missing course code or URL."
+msgstr "লাইন %s: কোর্স কোড বা URL অনুপস্থিত।"
+
+msgid "Line %s: course '%s' not found."
+msgstr "লাইন %s: কোর্স '%s' পাওয়া যায়নি।"
+
+msgid "Line %s: course '%s' is already assigned to '%s'."
+msgstr "লাইন %s: কোর্স '%s' ইতিমধ্যে '%s'-এ বরাদ্দ করা আছে।"
+
+msgid "Line %s: course '%s' successfully assigned to '%s'."
+msgstr "লাইন %s: কোর্স '%s' সফলভাবে '%s'-এ বরাদ্দ করা হয়েছে।"
+
+msgid "Line %s: course '%s' removed from '%s'."
+msgstr "লাইন %s: কোর্স '%s' '%s' থেকে সরানো হয়েছে।"
+
+msgid "Line %s: no relation found between course and URL."
+msgstr "লাইন %s: কোর্স ও URL-এর মধ্যে কোনো সম্পর্ক পাওয়া যায়নি।"
+
+msgid "Number of terms"
+msgstr "টার্মের সংখ্যা"
+
+msgid "Result (edit before import)"
+msgstr "ফলাফল (আমদানির আগে সম্পাদনা করুন)"
+
+msgid "Detected terms: %s"
+msgstr "সনাক্তকৃত টার্ম: %s"
+
+msgid "Restore default prompt"
+msgstr "ডিফল্ট প্রম্পট পুনরুদ্ধার করুন"
+
+msgid "Errors"
+msgstr "ত্রুটি"
+
+msgid "Terms"
+msgstr "টার্ম"
+
+msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
+msgstr "AI দিয়ে গ্লসারি সাজেশন তৈরি করুন, ফলাফল পর্যালোচনা/সম্পাদনা করুন, তারপর কোর্স গ্লসারিতে আমদানি করুন।"
+

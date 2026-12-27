@@ -1269,6 +1269,9 @@ msgstr "Кнопка завершения теста"
 msgid "Hide question title"
 msgstr "Скрыть заголовок вопроса"
 
+msgid "Hide question type"
+msgstr "Скрыть тип вопроса"
+
 msgid "Question selection type"
 msgstr "Тип выбора вопроса"
 
@@ -1388,6 +1391,9 @@ msgstr "Просмотр за месяц"
 
 msgid "Weekly"
 msgstr "Просмотр за неделю"
+
+msgid "At once"
+msgstr "Сразу"
 
 msgid "Daily"
 msgstr "Просмотр за день"
@@ -3680,6 +3686,9 @@ msgstr "Разархивировать zip"
 
 msgid "Export as SCORM"
 msgstr "Экспортировать как SCORM"
+
+msgid "Export as SCORM (offline)"
+msgstr "Экспорт в SCORM (офлайн)"
 
 msgid "All day"
 msgstr "Весь день"
@@ -6392,6 +6401,9 @@ msgstr "Специальное создание полного резервно�
 
 msgid "Special let me select items"
 msgstr "Специальное выбор элементов"
+
+msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
+msgstr "В экспорт включены черновики документов (не опубликованные): имя файла заканчивается на (#) перед расширением."
 
 msgid "Allow coaches to edit inside course sessions"
 msgstr "Разрешить тренерам редактировать внутри сессий курсов"
@@ -14382,6 +14394,9 @@ msgstr "Библиотеки и функциональные возможнос�
 msgid "PHP version"
 msgstr "PHP версия"
 
+msgid "PHP server API (how PHP is run by the web server)"
+msgstr "API PHP-сервера (как PHP запускается веб-сервером)"
+
 msgid "Support"
 msgstr "поддержка"
 
@@ -20597,6 +20612,9 @@ msgstr "Проверьте вашу электронную почту и сле�
 
 msgid "Link expired, please try again."
 msgstr "Ссылка истекла, попробуйте снова."
+
+msgid "This link has expired. Please use the link in the most recent notification email."
+msgstr "Срок действия этой ссылки истёк. Используйте ссылку из самого последнего уведомления по электронной почте."
 
 msgid "Instructions for the password change procedure"
 msgstr "Инструкции по процедуре смены пароля"
@@ -30124,6 +30142,12 @@ msgstr "Отправить данные доступа пользователю 
 msgid "Course sent to"
 msgstr "Курс отправлен"
 
+msgid "Resend invitation"
+msgstr "Отправить приглашение повторно"
+
+msgid "Invitation resent to"
+msgstr "Приглашение повторно отправлено"
+
 msgid "An error occurred while sending the course."
 msgstr "Произошла ошибка при отправке курса."
 
@@ -32967,6 +32991,12 @@ msgstr "Принимая это приглашение, вы свяжетесь 
 
 msgid "Showing %d of approximately %d result(s) for %s."
 msgstr "Показаны %d из примерно %d результата(ов) для %s."
+
+msgid "%d/%d items match your search."
+msgstr "%d/%d элементов соответствуют вашему поиску."
+
+msgid "Showing %d of %d result(s) for %s."
+msgstr "Показано %d из %d результат(ов) для %s."
 
 msgid "Showing %d accessible result(s) for %s."
 msgstr "Показаны %d доступных результата(ов) для %s."
@@ -38359,6 +38389,9 @@ msgstr "Выберите тип вопроса, чтобы создать воп
 msgid "Click to preview"
 msgstr "Нажмите для предварительного просмотра"
 
+msgid "Thresholds need to be set for the question validation to work."
+msgstr "Для работы проверки вопроса необходимо задать пороговые значения."
+
 msgid "Hide preview"
 msgstr "Скрыть предварительный просмотр"
 
@@ -41554,8 +41587,29 @@ msgstr "Ключ дополнительного поля пользовател�
 msgid "JSON configuration for search prefilter fields."
 msgstr "JSON-конфигурация полей предварительного фильтра поиска."
 
-msgid "This records the migrations your database already carries, and leaves the newer ones pending so the update can execute them. Your data is not modified."
-msgstr "Это фиксирует миграции, которые уже есть в вашей базе данных, и оставляет более новые в ожидании, чтобы обновление могло их выполнить. Ваши данные не изменяются."
+msgid "Fill in the migration history"
+msgstr "Заполнить историю миграций"
+
+msgid "Fill in the history"
+msgstr "Заполнить историю"
+
+msgid "Doctrine, which runs the updates of Chamilo, needs a record in the version table for every migration applied to the database. Chamilo 2.0 and 3.0.0 created the database without these records, so the next update would try to apply every migration again over your current database."
+msgstr "Doctrine, выполняющая обновления Chamilo, требует запись в таблице version для каждой миграции, применённой к базе данных. Chamilo 2.0 и 3.0.0 создавали базу данных без этих записей, поэтому следующее обновление попыталось бы применить все миграции заново к вашей текущей базе данных."
+
+msgid "Your database structure already includes the changes of %s migrations."
+msgstr "Структура вашей базы данных уже включает изменения %s миграций."
+
+msgid "The changes of %s newer migrations are not applied yet."
+msgstr "Изменения %s более новых миграций ещё не применены."
+
+msgid "This action adds the %s missing records to the version table. These migrations are not executed again, and your data is not modified."
+msgstr "Это действие добавляет %s отсутствующих записей в таблицу version. Эти миграции не выполняются повторно, и ваши данные не изменяются."
+
+msgid "After this action, the update applies only the %s pending migrations."
+msgstr "После этого действия обновление применит только %s ожидающих миграций."
+
+msgid "After this action, your platform is up to date, and future updates work normally."
+msgstr "После этого действия ваша платформа будет актуальной, и будущие обновления будут работать в обычном режиме."
 
 msgid "%s migrations recorded. Your platform can now be updated normally."
 msgstr "Записано миграций: %s. Теперь платформу можно обновлять обычным способом."
@@ -41563,11 +41617,23 @@ msgstr "Записано миграций: %s. Теперь платформу �
 msgid "%s migrations recorded, and %s are still pending. Run the update to execute them."
 msgstr "Зафиксировано миграций: %s, ещё ожидают выполнения: %s. Запустите обновление, чтобы выполнить их."
 
-msgid "No migration history: click to fix (or updates might break)"
-msgstr "Нет истории миграций: нажмите, чтобы исправить (иначе обновления могут сломаться)"
+msgid "Migration history is empty: fill in the missing records"
+msgstr "История миграций пуста: заполните отсутствующие записи"
+
+msgid "Migration history is inconsistent: %s. Review it before you run the update"
+msgstr "История миграций несогласована: %s. Проверьте её перед запуском обновления"
+
+msgid "%s migrations older than the last executed one are not recorded"
+msgstr "%s миграций старше последней выполненной не записаны"
+
+msgid "%s records match no migration of this version"
+msgstr "%s записей не соответствуют ни одной миграции этой версии"
 
 msgid "Migration history is recorded"
 msgstr "История миграций записана"
+
+msgid "%s migrations pending: execute them from the command line"
+msgstr "%s миграций ожидают выполнения: выполните их из командной строки"
 
 msgid "%s is present in the project root: delete it to close the upgrade endpoints"
 msgstr "%s присутствует в корне проекта: удалите его, чтобы закрыть конечные точки обновления"
@@ -43183,6 +43249,1464 @@ msgstr "курс"
 
 msgid "You have been enrolled in %s"
 msgstr "Вы зачислены в %s"
+
+msgid "Delete CMS pages"
+msgstr "Удалить страницы CMS"
+
+msgid "The following page will be deleted:"
+msgstr "Будет удалена следующая страница:"
+
+msgid "Pages in different languages are not automatically linked. Select only related pages."
+msgstr "Страницы на разных языках не связываются автоматически. Выбирайте только связанные страницы."
+
+msgid "Select additional pages from other languages"
+msgstr "Выберите дополнительные страницы на других языках"
+
+msgid "No other language pages were found in this category."
+msgstr "В этой категории не найдены страницы на других языках."
+
+msgid "Other language pages could not be loaded. You can still delete only the current page."
+msgstr "Не удалось загрузить страницы на других языках. Вы всё равно можете удалить только текущую страницу."
+
+msgid "Selected pages to delete:"
+msgstr "Выбранные страницы для удаления:"
+
+msgid "Delete selected pages"
+msgstr "Удалить выбранные страницы"
+
+msgid "The following pages will be deleted:"
+msgstr "Будут удалены следующие страницы:"
+
+msgid "A maximum of 100 pages can be deleted at once."
+msgstr "За один раз можно удалить не более 100 страниц."
+
+msgid "Chart color palette"
+msgstr "Цветовая палитра диаграмм"
+
+msgid "Upload a .color file to customize chart colors in the current visual theme."
+msgstr "Загрузите файл .color, чтобы настроить цвета диаграмм в текущей визуальной теме."
+
+msgid "One color per line: R,G,B,Alpha (RGB 0-255, Alpha 0-100; maximum 256 colors)."
+msgstr "Один цвет в строке: R,G,B,Alpha (RGB 0–255, Alpha 0–100; максимум 256 цветов)."
+
+msgid "Custom chart palette"
+msgstr "Пользовательская палитра диаграмм"
+
+msgid "Default chart palette"
+msgstr "Палитра диаграмм по умолчанию"
+
+msgid "Upload chart palette"
+msgstr "Загрузить палитру диаграмм"
+
+msgid "Restore default palette"
+msgstr "Восстановить палитру по умолчанию"
+
+msgid "Remove chart palette"
+msgstr "Удалить палитру диаграмм"
+
+msgid "Restore the default chart palette for this theme?"
+msgstr "Восстановить палитру диаграмм по умолчанию для этой темы?"
+
+msgid "Chart palette uploaded"
+msgstr "Палитра диаграмм загружена"
+
+msgid "Default chart palette restored"
+msgstr "Палитра диаграмм по умолчанию восстановлена"
+
+msgid "Select a .color file smaller than 16 KB."
+msgstr "Выберите файл .color размером менее 16 КБ."
+
+msgid "The active visual theme has no assets directory. Install its theme files or select another theme to upload a chart palette."
+msgstr "У активной визуальной темы нет каталога assets. Установите файлы темы или выберите другую тему, чтобы загрузить палитру диаграмм."
+
+msgid "Selecting a color theme only previews its colors. Click 'Select as current theme' to activate it."
+msgstr "Выбор цветовой темы только показывает её цвета. Нажмите «Выбрать как текущую тему», чтобы активировать её."
+
+msgid "Chart palettes and logos belong to the active visual theme, not the previewed color theme."
+msgstr "Палитры диаграмм и логотипы относятся к активной визуальной теме, а не к просматриваемой цветовой теме."
+
+msgid "Color theme (preview)"
+msgstr "Цветовая тема (предпросмотр)"
+
+msgid "The themes storage is not writable. Check its file permissions before saving."
+msgstr "Хранилище тем недоступно для записи. Перед сохранением проверьте права доступа к файлам."
+
+msgid "The recording will be saved with the correction."
+msgstr "Запись будет сохранена вместе с исправлением."
+
+msgid "Create linked exercise"
+msgstr "Создать связанное упражнение"
+
+msgid "Questions will be shared between both exercises. Editing a shared question affects both exercises. Continue?"
+msgstr "Вопросы будут общими для обоих упражнений. Изменение общего вопроса затронет оба упражнения. Продолжить?"
+
+msgid "Linked exercise created"
+msgstr "Связанное упражнение создано"
+
+msgid "My Files: total storage quota per user (MB)"
+msgstr "Мои файлы: общая квота хранилища на пользователя (МБ)"
+
+msgid "Maximum total size in MB of personal files owned by each user. 0 means unlimited. This does not affect course quotas or BuyCourses benefits."
+msgstr "Максимальный суммарный размер личных файлов каждого пользователя в МБ. 0 означает без ограничений. Не влияет на квоты курсов и преимущества BuyCourses."
+
+msgid "Dropbox: total storage quota per user (MB)"
+msgstr "Dropbox: общая квота хранилища на пользователя (МБ)"
+
+msgid "Maximum combined size of files uploaded by one user across courses. 0 means unlimited. Recipients do not incur a second charge."
+msgstr "Максимальный суммарный размер файлов, загруженных одним пользователем по всем курсам. 0 означает без ограничений. Получателям повторная квота не начисляется."
+
+msgid "Dropbox: total storage quota per course (MB)"
+msgstr "Dropbox: общая квота хранилища на курс (МБ)"
+
+msgid "Maximum combined size of Dropbox files for one course, including sessions. 0 means unlimited. Separate from the Documents course quota."
+msgstr "Максимальный суммарный размер файлов Dropbox для одного курса, включая сессии. 0 означает без ограничений. Отдельно от квоты документов курса."
+
+msgid "Dropbox storage quotas are enabled. Please upload files from the new Dropbox interface."
+msgstr "Квоты хранилища Dropbox включены. Загружайте файлы через новый интерфейс Dropbox."
+
+msgid "Your Dropbox storage quota has been reached. Delete some sent files or contact an administrator to increase the limit."
+msgstr "Квота хранилища Dropbox исчерпана. Удалите часть отправленных файлов или обратитесь к администратору для увеличения лимита."
+
+msgid "The Dropbox storage quota for this course has been reached. Delete some sent files or contact a teacher or administrator."
+msgstr "Квота хранилища Dropbox для этого курса исчерпана. Удалите часть отправленных файлов или обратитесь к преподавателю или администратору."
+
+msgid "This file exceeds the maximum size allowed for Dropbox. Choose a smaller file."
+msgstr "Этот файл превышает максимальный допустимый размер для Dropbox. Выберите файл меньшего размера."
+
+msgid "Show maximum score per question during the test"
+msgstr "Показывать максимальный балл за вопрос во время теста"
+
+msgid "Expired certificates"
+msgstr "Истёкшие сертификаты"
+
+msgid "Disable account"
+msgstr "Отключить учётную запись"
+
+msgid "Disable selected accounts"
+msgstr "Отключить выбранные учётные записи"
+
+msgid "Are you sure you want to disable the selected accounts?"
+msgstr "Вы уверены, что хотите отключить выбранные учётные записи?"
+
+msgid "Disabled users cannot sign in until an administrator reactivates their account."
+msgstr "Отключённые пользователи не могут войти в систему, пока администратор не активирует их учётную запись снова."
+
+msgid "SVG only (maximum 256 KB)"
+msgstr "Только SVG (максимум 256 КБ)"
+
+msgid "The web updater must temporarily write to the whole Chamilo installation at %s to replace application code. Grant the web server write access only for the update, then restore restricted ownership and permissions. Do not use chmod 777."
+msgstr "Веб-обновление должно временно записывать данные во всю установку Chamilo по пути %s, чтобы заменить код приложения. Предоставьте веб-серверу доступ на запись только на время обновления, затем восстановите ограниченные владельца и права. Не используйте chmod 777."
+
+msgid "Example Linux command (review before running): %s"
+msgstr "Пример команды Linux (проверьте перед выполнением): %s"
+
+msgid "Composer dependencies have changed or vendor/autoload.php is missing. The web updater deliberately preserves vendor/ and cannot finish this update without matching PHP dependencies. Deploy them separately as the deployment owner; do not run Composer as the web server user."
+msgstr "Зависимости Composer изменились или отсутствует vendor/autoload.php. Веб-обновление намеренно сохраняет vendor/ и не может завершить это обновление без соответствующих PHP-зависимостей. Разверните их отдельно от имени владельца развёртывания; не запускайте Composer от имени пользователя веб-сервера."
+
+msgid "The staged update does not contain compiled frontend entrypoints. Use a release package with public/build assets; Yarn is not required on a correctly packaged production server."
+msgstr "Подготовленное обновление не содержит скомпилированных точек входа фронтенда. Используйте пакет релиза с ресурсами public/build; Yarn не требуется на корректно упакованном производственном сервере."
+
+msgid "The update package requires additional deployment steps before the installation can be considered complete. Review the warnings and install a complete release package."
+msgstr "Пакет обновления требует дополнительных шагов развёртывания, прежде чем установку можно считать завершённой. Просмотрите предупреждения и установите полный пакет релиза."
+
+msgid "The PHP CLI used by the web updater is missing the mbstring extension (mb_ord, mb_strlen or mb_detect_encoding). Install or enable mbstring for the CLI PHP version, check php --ini and php -m, then retry cache:clear."
+msgstr "В PHP CLI, используемом веб-обновлением, отсутствует расширение mbstring (mb_ord, mb_strlen или mb_detect_encoding). Установите или включите mbstring для версии PHP CLI, проверьте php --ini и php -m, затем повторите cache:clear."
+
+msgid "Temporary update permissions"
+msgstr "Временные права для обновления"
+
+msgid "The web server must temporarily write to the Chamilo code to apply this update. Review the actual installation path and account before running commands. Never use chmod 777."
+msgstr "Веб-сервер должен временно записывать в код Chamilo, чтобы применить это обновление. Перед выполнением команд проверьте фактический путь установки и учётную запись. Никогда не используйте chmod 777."
+
+msgid "Restore permissions after the update"
+msgstr "Восстановить права после обновления"
+
+msgid "These commands use the original root and var directory owners captured at the first apply-plan check. They are examples only: do not run recursive ownership changes on installations with mixed file ownership. Restore ACLs and file modes separately if necessary."
+msgstr "Эти команды используют исходных владельцев корневого каталога и каталога var, зафиксированных при первой проверке apply-plan. Это только примеры: не выполняйте рекурсивную смену владельца на установках со смешанным владением файлами. При необходимости отдельно восстановите ACL и режимы файлов."
+
+msgid "The original ownership snapshot could not be saved. Record ownership manually before changing permissions."
+msgstr "Не удалось сохранить снимок исходного владения. Зафиксируйте владение вручную перед изменением прав."
+
+msgid "Only use these example commands if the installation originally had uniform ownership. Restore any mixed ownership or ACLs from your own backup."
+msgstr "Используйте эти примеры команд только если изначально владение в установке было единообразным. Любое смешанное владение или ACL восстановите из собственной резервной копии."
+
+msgid "Database migrations can modify the database. Select them only after confirming backups and permissions."
+msgstr "Миграции базы данных могут изменять базу данных. Выбирайте их только после подтверждения резервных копий и прав доступа."
+
+msgid "These commands can modify the cache or the database. Confirm backups before continuing."
+msgstr "Эти команды могут изменять кэш или базу данных. Перед продолжением подтвердите наличие резервных копий."
+
+msgid "I understand that database migrations can modify the database."
+msgstr "Я понимаю, что миграции базы данных могут изменять базу данных."
+
+msgid "Post-apply actions are blocked because the release package readiness checks failed. Resolve those errors and review post-apply checks again."
+msgstr "Действия после применения заблокированы, так как проверки готовности пакета релиза не пройдены. Устраните эти ошибки и снова просмотрите проверки после применения."
+
+msgid "The import finished, but some content could not be restored: %s"
+msgstr "Импорт завершён, но часть содержимого не удалось восстановить: %s"
+
+msgid "SCORM learning paths were not imported. To import them, enable SCORM import within course import in the learning path settings."
+msgstr "Учебные траектории SCORM не были импортированы. Чтобы импортировать их, включите импорт SCORM при импорте курса в настройках учебной траектории."
+
+msgid "Number of users by language"
+msgstr "Число пользователей по языкам"
+
+msgid "All languages"
+msgstr "Все языки"
+
+msgid "Select a ZIP file smaller than 10 MB."
+msgstr "Выберите ZIP-файл размером менее 10 МБ."
+
+msgid "Color theme imported"
+msgstr "Цветовая тема импортирована"
+
+msgid "Theme renamed"
+msgstr "Тема переименована"
+
+msgid "Delete color theme"
+msgstr "Удалить цветовую тему"
+
+msgid "Delete this theme permanently? This is only possible when it is not in use."
+msgstr "Удалить эту тему безвозвратно? Это возможно только если она не используется."
+
+msgid "Theme deleted"
+msgstr "Тема удалена"
+
+msgid "Import color theme ZIP"
+msgstr "Импорт ZIP цветовой темы"
+
+msgid "New theme name"
+msgstr "Новое имя темы"
+
+msgid "Import theme ZIP"
+msgstr "Импорт темы (ZIP)"
+
+msgid "Export theme ZIP"
+msgstr "Экспорт темы (ZIP)"
+
+msgid "Rename theme"
+msgstr "Переименовать тему"
+
+msgid "Delete theme"
+msgstr "Удалить тему"
+
+msgid "Certificates whose validity period has ended."
+msgstr "Сертификаты, срок действия которых истёк."
+
+msgid "External ID"
+msgstr "Внешний ID"
+
+msgid "Generate TXT"
+msgstr "Сформировать TXT"
+
+msgid "Generate XLSX"
+msgstr "Сформировать XLSX"
+
+msgid "Allow inviting non-friends to social groups"
+msgstr "Разрешить приглашать в социальные группы пользователей, не являющихся друзьями"
+
+msgid "By default (off), the admin or moderator of a social group can only invite their own friends to it. Enable this to let them invite any user of the platform."
+msgstr "По умолчанию (выкл.) администратор или модератор социальной группы может приглашать в неё только своих друзей. Включите этот параметр, чтобы разрешить приглашать любого пользователя платформы."
+
+msgid "Some of the selected users cannot be invited and were skipped"
+msgstr "Некоторых выбранных пользователей нельзя пригласить — они были пропущены"
+
+msgid "Your first message in this thread must contain at least %d words (currently %d)."
+msgstr "Ваше первое сообщение в этой ветке должно содержать не менее %d слов (сейчас %d)."
+
+msgid "Your next messages in this thread must contain at least %d words (currently %d)."
+msgstr "Ваши следующие сообщения в этой ветке должны содержать не менее %d слов (сейчас %d)."
+
+msgid "Share of the thread's posts"
+msgstr "Доля сообщений в ветке"
+
+msgid "AI course analyzer is disabled for this course."
+msgstr "ИИ-анализатор курса отключён для этого курса."
+
+msgid "AI-assisted skills mapping"
+msgstr "Сопоставление навыков с помощью ИИ"
+
+msgid "Add selected skills to referential and Gradebook"
+msgstr "Добавить выбранные навыки в справочник и журнал оценок"
+
+msgid "Analyzing course, please wait…"
+msgstr "Анализ курса, пожалуйста, подождите…"
+
+msgid "Back to AI course analyzer"
+msgstr "Назад к ИИ-анализатору курса"
+
+msgid "Course content and existing skills may be sent to an external AI provider. Only continue if sharing is authorized."
+msgstr "Содержимое курса и существующие навыки могут быть отправлены внешнему поставщику ИИ. Продолжайте только при наличии разрешения на передачу данных."
+
+msgid "Criteria"
+msgstr "Критерии"
+
+msgid "Existing skill"
+msgstr "Существующий навык"
+
+msgid "Match course content with existing skills or propose new skills for administrator approval."
+msgstr "Сопоставьте содержимое курса с существующими навыками или предложите новые навыки для утверждения администратором."
+
+msgid "New skill"
+msgstr "Новый навык"
+
+msgid "Only a platform administrator can create new skills."
+msgstr "Создавать новые навыки может только администратор платформы."
+
+msgid "Parent skill"
+msgstr "Родительский навык"
+
+msgid "Review all suggestions before adding skills. AI suggestions never change the referential automatically."
+msgstr "Проверьте все предложения перед добавлением навыков. Предложения ИИ никогда не изменяют справочник автоматически."
+
+msgid "Review suggested skills"
+msgstr "Проверить предложенные навыки"
+
+msgid "Suggest skills for this course"
+msgstr "Предложить навыки для этого курса"
+
+msgid "The selected session is used for analysis. Approved skills are attached to the main course Gradebook."
+msgstr "Для анализа используется выбранная сессия. Утверждённые навыки привязываются к журналу оценок основного курса."
+
+msgid "You can review suggestions, but you do not have permission to assign skills to Gradebook."
+msgstr "Вы можете просматривать предложения, но у вас нет прав назначать навыки в журнал оценок."
+
+msgid "Invalid JSON syntax"
+msgstr "Неверный синтаксис JSON"
+
+msgid "Conversations"
+msgstr "Диалоги"
+
+msgid "Published and archived trees are read-only. To make changes, duplicate the tree, edit the new draft, and publish it. Publishing a new tree automatically archives the previously published tree for the same portal."
+msgstr "Опубликованные и архивные деревья доступны только для чтения. Чтобы внести изменения, продублируйте дерево, отредактируйте новый черновик и опубликуйте его. Публикация нового дерева автоматически архивирует ранее опубликованное дерево для того же портала."
+
+msgid "Use View conversations on any tree to review its conversation logs, even when the count is zero."
+msgstr "Используйте «Просмотр диалогов» для любого дерева, чтобы просмотреть журналы диалогов, даже если их количество равно нулю."
+
+msgid "Download an example file, edit its questions and options, then import it. The examples work without an existing ticket project; add ticket escalation after importing if needed."
+msgstr "Скачайте пример файла, отредактируйте вопросы и варианты ответов, затем импортируйте его. Примеры работают без существующего проекта заявок; при необходимости добавьте эскалацию заявок после импорта."
+
+msgid "Download JSON example"
+msgstr "Скачать пример JSON"
+
+msgid "Download CSV example"
+msgstr "Скачать пример CSV"
+
+msgid "Page backgrounds"
+msgstr "Фоны страниц"
+
+msgid "Images shown at the bottom of some pages, repeated horizontally. Upload a PNG, JPEG or WebP image (2 MB maximum) to replace one, or hide it."
+msgstr "Изображения в нижней части некоторых страниц, повторяющиеся по горизонтали. Загрузите изображение PNG, JPEG или WebP (максимум 2 МБ), чтобы заменить одно из них, или скрыть его."
+
+msgid "Uploaded image"
+msgstr "Загруженное изображение"
+
+msgid "Image of the theme"
+msgstr "Изображение темы"
+
+msgid "Restore the image of the theme"
+msgstr "Восстановить изображение темы"
+
+msgid "Select a PNG, JPEG or WebP image smaller than 2 MB."
+msgstr "Выберите изображение PNG, JPEG или WebP размером менее 2 МБ."
+
+msgid "Delete the uploaded image and restore the image of the theme?"
+msgstr "Удалить загруженное изображение и восстановить изображение темы?"
+
+msgid "Theme image restored"
+msgstr "Изображение темы восстановлено"
+
+msgid "Login page (visitors who are not signed in)"
+msgstr "Страница входа (посетители, не вошедшие в систему)"
+
+msgid "Interface of signed-in users"
+msgstr "Интерфейс вошедших пользователей"
+
+msgid "Too many results. Please refine your search."
+msgstr "Слишком много результатов. Уточните поиск."
+
+msgid "Password fortress: visual preview"
+msgstr "Крепость пароля: визуальный предварительный просмотр"
+
+msgid "Try an example password to explore the visual indicator. Do not enter a real password here."
+msgstr "Попробуйте пример пароля, чтобы изучить визуальный индикатор. Не вводите здесь настоящий пароль."
+
+msgid "Example password"
+msgstr "Пример пароля"
+
+msgid "Show or hide example password"
+msgstr "Показать или скрыть пример пароля"
+
+msgid "Illustration only. Passwords are not submitted or stored, and the existing security rules still apply."
+msgstr "Только для иллюстрации. Пароли не отправляются и не сохраняются; действующие правила безопасности по-прежнему применяются."
+
+msgid "Illustration only. The configured password policy is enforced by the existing form validation."
+msgstr "Только для иллюстрации. Настроенная политика паролей обеспечивается существующей проверкой формы."
+
+msgid "Unprotected"
+msgstr "Без защиты"
+
+msgid "Fence"
+msgstr "Изгородь"
+
+msgid "Palisade"
+msgstr "Частокол"
+
+msgid "Stone walls"
+msgstr "Каменные стены"
+
+msgid "Castle"
+msgstr "Замок"
+
+msgid "Fortified castle"
+msgstr "Укреплённый замок"
+
+msgid "Visual guide only"
+msgstr "Только визуальная подсказка"
+
+msgid "Treasure stolen"
+msgstr "Сокровище украдено"
+
+msgid "Attack blocked"
+msgstr "Атака отражена"
+
+msgid "Automation"
+msgstr "Автоматизация"
+
+msgid "Configure actions to run when the course opens or closes."
+msgstr "Настройте действия, выполняемые при открытии или закрытии курса."
+
+msgid "Course opens now"
+msgstr "Курс открывается сейчас"
+
+msgid "Course ends now"
+msgstr "Курс завершается сейчас"
+
+msgid "Add action"
+msgstr "Добавить действие"
+
+msgid "Configured actions"
+msgstr "Настроенные действия"
+
+msgid "No actions configured"
+msgstr "Действия не настроены"
+
+msgid "Make content visible"
+msgstr "Сделать содержимое видимым"
+
+msgid "Make content invisible"
+msgstr "Сделать содержимое невидимым"
+
+msgid "Send survey invitation"
+msgstr "Отправить приглашение на опрос"
+
+msgid "Send certificates to students"
+msgstr "Отправить сертификаты студентам"
+
+msgid "Change course visibility"
+msgstr "Изменить видимость курса"
+
+msgid "Execute the configured course actions now? Completed actions will not run again."
+msgstr "Выполнить настроенные действия курса сейчас? Завершённые действия повторно не выполнятся."
+
+msgid "Unable to load automation"
+msgstr "Не удалось загрузить автоматизацию"
+
+msgid "Automation action failed"
+msgstr "Ошибка действия автоматизации"
+
+msgid "pending"
+msgstr "ожидание"
+
+msgid "running"
+msgstr "выполняется"
+
+msgid "success"
+msgstr "успех"
+
+msgid "This action is already configured."
+msgstr "Это действие уже настроено."
+
+msgid "Personality survey"
+msgstr "Опрос личности"
+
+msgid "Personality surveys use preference categories and do not generate grades."
+msgstr "Опросы личности используют категории предпочтений и не выставляют оценки."
+
+msgid "Personality categories"
+msgstr "Категории личности"
+
+msgid "Define preference categories before adding personality questions. Each answer option must belong to a category."
+msgstr "Определите категории предпочтений перед добавлением вопросов о личности. Каждый вариант ответа должен относиться к категории."
+
+msgid "Personality category"
+msgstr "Категория личности"
+
+msgid "Select a personality category for every answer option. The survey will display a preference profile, not a grade."
+msgstr "Выберите категорию личности для каждого варианта ответа. Опрос покажет профиль предпочтений, а не оценку."
+
+msgid "Every personality option must have a valid category."
+msgstr "У каждого варианта личности должна быть допустимая категория."
+
+msgid "Could not add category"
+msgstr "Не удалось добавить категорию"
+
+msgid "Category choice"
+msgstr "Выбор категории"
+
+msgid "Most / least agreement"
+msgstr "Наибольшее / наименьшее согласие"
+
+msgid "Agreement scale"
+msgstr "Шкала согласия"
+
+msgid "Preference ranking"
+msgstr "Ранжирование предпочтений"
+
+msgid "Survey type"
+msgstr "Тип опроса"
+
+msgid "Preference scores are descriptive, not grades or a clinical assessment."
+msgstr "Баллы предпочтений носят описательный характер и не являются оценками или клинической диагностикой."
+
+msgid "Preference score"
+msgstr "Балл предпочтений"
+
+msgid "Your personality profile"
+msgstr "Ваш профиль личности"
+
+msgid "Personality profile — all learners"
+msgstr "Профиль личности — все обучающиеся"
+
+msgid "Most like me"
+msgstr "Больше всего похоже на меня"
+
+msgid "Least like me"
+msgstr "Меньше всего похоже на меня"
+
+msgid "Use the arrows to rank these options from most to least preferred."
+msgstr "Используйте стрелки, чтобы упорядочить эти варианты от наиболее предпочтительного к наименее."
+
+msgid "Select rating"
+msgstr "Выберите оценку"
+
+msgid "Download configuration for debugging"
+msgstr "Скачать конфигурацию для отладки"
+
+msgid "The download excludes confidential values. Review the file before sharing it."
+msgstr "В загрузке отсутствуют конфиденциальные значения. Проверьте файл перед тем, как им делиться."
+
+msgid "The selected file is empty."
+msgstr "Выбранный файл пуст."
+
+msgid "ZIP uploads are unavailable on this server."
+msgstr "Загрузка ZIP недоступна на этом сервере."
+
+msgid "The selected ZIP file is invalid."
+msgstr "Выбранный ZIP-файл недействителен."
+
+msgid "The selected ZIP file contains no non-empty files."
+msgstr "Выбранный ZIP-файл не содержит непустых файлов."
+
+msgid "Teachers can use JavaScript in WYSIWYG editors"
+msgstr "Преподаватели могут использовать JavaScript в редакторах WYSIWYG"
+
+msgid "When disabled, apply the teacher HTMLPurifier profile to content that was explicitly marked as trusted teacher HTML. Scripts and unsafe HTML attributes are removed from those paths. This is a global setting for all access URLs."
+msgstr "При отключении применяйте профиль HTMLPurifier преподавателя к содержимому, явно помеченному как доверенный HTML преподавателя. Скрипты и небезопасные HTML-атрибуты удаляются на этих путях. Это глобальная настройка для всех URL доступа."
+
+msgid "Already attempted"
+msgstr "Уже предпринята попытка"
+
+msgid "Show learners the time spent in the course"
+msgstr "Показывать учащимся время, проведённое в курсе"
+
+msgid "Time spent clock can be changed by course"
+msgstr "Часы затраченного времени можно менять по курсу"
+
+msgid "Display, on every page of a course including the learning paths, a clock showing learners the total time they have spent in the course, as counted by the course tracking. It keeps running while the learner is active and stops after the maximum inactivity time considered by the tracking."
+msgstr "Отображать на каждой странице курса, включая учебные пути, часы, показывающие учащимся общее время, проведённое в курсе, по данным отслеживания курса. Они продолжают идти, пока учащийся активен, и останавливаются после максимального времени бездействия, учитываемого отслеживанием."
+
+msgid "When enabled, teachers can choose in the course settings whether their course shows learners the time spent in the course, instead of following the platform setting."
+msgstr "При включении преподаватели могут в настройках курса выбрать, показывать ли их курс учащимся время, проведённое в курсе, вместо следования настройке платформы."
+
+msgid "Access conditions before a test"
+msgstr "Условия доступа перед тестом"
+
+msgid "Lets teachers keep a test, such as a final exam, closed until the learner has spent a minimum time in the course and has filled in a required profile field."
+msgstr "Позволяет преподавателям держать тест, например итоговый экзамен, закрытым, пока учащийся не проведёт минимальное время в курсе и не заполнит обязательное поле профиля."
+
+msgid "You do not meet the conditions to start this test yet."
+msgstr "Вы ещё не выполняете условия для начала этого теста."
+
+msgid "Access conditions"
+msgstr "Условия доступа"
+
+msgid "The learner can only start the test once these conditions are met. Teachers are not concerned."
+msgstr "Учащийся может начать тест только после выполнения этих условий. На преподавателей это не распространяется."
+
+msgid "Time spent in the course, as the course reports count it. 0 sets no minimum."
+msgstr "Время, проведённое в курсе, как его считают отчёты курса. 0 означает отсутствие минимума."
+
+msgid "Minimum time in the course before starting the test (in minutes)"
+msgstr "Минимальное время в курсе перед началом теста (в минутах)"
+
+msgid "Profile field required before starting the test"
+msgstr "Поле профиля, обязательное перед началом теста"
+
+msgid "The learner can choose not to fill in this field"
+msgstr "Учащийся может не заполнять это поле"
+
+msgid "Question asked to the learner, answered with Yes or No. No starts the test without the field."
+msgstr "Вопрос учащемуся с ответом «Да» или «Нет». «Нет» запускает тест без поля."
+
+msgid "Question asked before filling in the field"
+msgstr "Вопрос перед заполнением поля"
+
+msgid "You must spend {0} more in this course before starting this test."
+msgstr "Вам нужно провести в этом курсе ещё {0}, прежде чем начать этот тест."
+
+msgid "Time spent in the course: {0} of {1}"
+msgstr "Время в курсе: {0} из {1}"
+
+msgid "Your {0} is required to start this test."
+msgstr "Ваше {0} необходимо для начала этого теста."
+
+msgid "Digits only"
+msgstr "Только цифры"
+
+msgid "Please enter at least 3 digits."
+msgstr "Введите не менее 3 цифр."
+
+msgid "The value could not be saved."
+msgstr "Не удалось сохранить значение."
+
+msgid "{0} h {1} min"
+msgstr "{0} ч {1} мин"
+
+msgid "Access conditions in JSON"
+msgstr "Условия доступа в JSON"
+
+msgid "The saved JSON is invalid. Edit it, or save the fields above to replace it."
+msgstr "Сохранённый JSON недействителен. Отредактируйте его или сохраните поля выше, чтобы заменить его."
+
+msgid "Edit the JSON"
+msgstr "Редактировать JSON"
+
+msgid "The JSON of the access conditions must be a JSON object."
+msgstr "JSON условий доступа должен быть объектом JSON."
+
+msgid "Enable the CAS sign-in button when the server and portal URL are correctly configured."
+msgstr "Включить кнопку входа через CAS, когда сервер и URL портала настроены правильно."
+
+msgid "Use false to disable automatic creation, platform to use CAS attributes, or extldap to use the configured LDAP directory."
+msgstr "Используйте false, чтобы отключить автоматическое создание, platform — для атрибутов CAS, или extldap — для настроенного каталога LDAP."
+
+msgid "Select CAS1, CAS2 (default), or CAS3. TLS is always required. The legacy SAML 1.1 protocol is not supported."
+msgstr "Выберите CAS1, CAS2 (по умолчанию) или CAS3. TLS всегда обязателен. Устаревший протокол SAML 1.1 не поддерживается."
+
+msgid "Update the first name, last name and email from the configured LDAP directory over verified LDAPS. Roles and passwords are never synchronized by CAS."
+msgstr "Обновлять имя, фамилию и адрес электронной почты из настроенного каталога LDAP по проверенному LDAPS. Роли и пароли никогда не синхронизируются через CAS."
+
+msgid "User authentication method not allowed"
+msgstr "Метод аутентификации пользователя не разрешён"
+
+msgid "Two-factor authentication is required for this account."
+msgstr "Для этой учётной записи требуется двухфакторная аутентификация."
+
+msgid "Migration completed with warnings"
+msgstr "Миграция завершена с предупреждениями"
+
+msgid "Recoverable data issues recorded:"
+msgstr "Зафиксированы устранимые проблемы с данными:"
+
+msgid "Review affected content before use. The full report is available on the server at:"
+msgstr "Проверьте затронутое содержимое перед использованием. Полный отчёт доступен на сервере по адресу:"
+
+msgid "Unable to summarize migration data issues. Ask the server administrator to check var/log/migration-data-issues."
+msgstr "Не удалось обобщить проблемы с данными миграции. Попросите администратора сервера проверить var/log/migration-data-issues."
+
+msgid "Download the migration report (global administrator login required)"
+msgstr "Скачать отчёт о миграции (требуется вход глобального администратора)"
+
+msgid "Assign scores"
+msgstr "Назначить баллы"
+
+msgid "Assign these scores to the selected questions?"
+msgstr "Назначить эти баллы выбранным вопросам?"
+
+msgid "Below-full-score attempts"
+msgstr "Попытки с неполным баллом"
+
+msgid "Edit classification"
+msgstr "Редактировать классификацию"
+
+msgid "Full-score attempts"
+msgstr "Попытки с полным баллом"
+
+msgid "Occurrences"
+msgstr "Вхождения"
+
+msgid "Only unused single-answer questions owned by this context can receive bulk scores."
+msgstr "Массовые баллы можно назначить только неиспользованным вопросам с одним ответом, принадлежащим этому контексту."
+
+msgid "Question classification updated"
+msgstr "Классификация вопроса обновлена"
+
+msgid "Question scores updated"
+msgstr "Баллы вопросов обновлены"
+
+msgid "Questions in test"
+msgstr "Вопросы в тесте"
+
+msgid "Statistics count completed, graded attempts in this course and session, using the current maximum question score. Partial scores count as below full score."
+msgstr "Статистика учитывает завершённые оценённые попытки в этом курсе и сессии с текущим максимальным баллом за вопрос. Частичные баллы считаются ниже полного."
+
+msgid "Antivirus scan report"
+msgstr "Отчёт антивирусного сканирования"
+
+msgid "Enable antivirus upload scanning"
+msgstr "Включить антивирусное сканирование загрузок"
+
+msgid "Require a successful ClamAV scan for protected upload paths. Configure the daemon before enabling this setting. This setting is global for all access URLs."
+msgstr "Требовать успешное сканирование ClamAV для защищённых путей загрузки. Настройте демон перед включением. Параметр глобален для всех URL доступа."
+
+msgid "Infected"
+msgstr "Заражён"
+
+msgid "Scan error"
+msgstr "Ошибка сканирования"
+
+msgid "Threat"
+msgstr "Угроза"
+
+msgid "Size (bytes)"
+msgstr "Размер (байты)"
+
+msgid "Export includes up to 10000 matching scans. Dates are in UTC."
+msgstr "Экспорт включает до 10000 подходящих сканирований. Даты указаны в UTC."
+
+msgid "File upload rejected by antivirus."
+msgstr "Загрузка файла отклонена антивирусом."
+
+msgid "File upload rejected: antivirus scan could not be completed."
+msgstr "Загрузка файла отклонена: не удалось завершить антивирусное сканирование."
+
+msgid "File upload rejected: antivirus audit is unavailable."
+msgstr "Загрузка файла отклонена: аудит антивируса недоступен."
+
+msgid "Session ID"
+msgstr "ID сессии"
+
+msgid "Each row represents a scan, not necessarily a separate upload."
+msgstr "Каждая строка соответствует сканированию, а не обязательно отдельной загрузке."
+
+msgid "Total scans"
+msgstr "Всего сканирований"
+
+msgid "No threat detected"
+msgstr "Угроз не обнаружено"
+
+msgid "HTTP upload"
+msgstr "HTTP-загрузка"
+
+msgid "Resource storage"
+msgstr "Хранилище ресурсов"
+
+msgid "Asset storage"
+msgstr "Хранилище активов"
+
+msgid "ZIP entry"
+msgstr "Запись ZIP"
+
+msgid "SCORM package"
+msgstr "Пакет SCORM"
+
+msgid "SCORM entry"
+msgstr "Запись SCORM"
+
+msgid "((user_first_name)),<br /><br />You have obtained the certificate of the course ((course_title)).<br />You can view it here: ((certificate_link))"
+msgstr "((user_first_name)),<br /><br />Вы получили сертификат курса ((course_title)).<br />Вы можете просмотреть его здесь: ((certificate_link))"
+
+msgid "Learners who reached the minimum certification score ({0}%) are highlighted in green."
+msgstr "Обучающиеся, набравшие минимальный балл для сертификации ({0}%), выделены зелёным."
+
+msgid "List by documents"
+msgstr "Список по документам"
+
+msgid "List by users"
+msgstr "Список по пользователям"
+
+msgid "%s Completed"
+msgstr "%s завершено"
+
+msgid "Received invitations"
+msgstr "Полученные приглашения"
+
+msgid "Quick test: %s"
+msgstr "Быстрый тест: %s"
+
+msgid "Quick test: Document"
+msgstr "Быстрый тест: документ"
+
+msgid "Invitation history"
+msgstr "История приглашений"
+
+msgid "No invitation history found"
+msgstr "История приглашений не найдена"
+
+msgid "Invitation history records messages accepted by Chamilo, not confirmed email delivery."
+msgstr "История приглашений фиксирует сообщения, принятые Chamilo, а не подтверждённую доставку электронной почты."
+
+msgid "Additional email addresses"
+msgstr "Дополнительные адреса электронной почты"
+
+msgid "Enter up to 50 external email addresses separated by commas, semicolons or line breaks. Existing invitations are not resent unless requested."
+msgstr "Введите до 50 внешних адресов электронной почты через запятую, точку с запятой или с новой строки. Существующие приглашения не отправляются повторно, если это не запрошено."
+
+msgid "Automatically invite newly enrolled learners"
+msgstr "Автоматически приглашать вновь зачисленных обучающихся"
+
+msgid "New enrollments are processed by the scheduled survey invitation command while the survey is open."
+msgstr "Новые зачисления обрабатываются запланированной командой приглашений на опрос, пока опрос открыт."
+
+msgid "Some external invitations could not be sent. Check the mail configuration and retry the failed recipients."
+msgstr "Некоторые внешние приглашения не удалось отправить. Проверьте настройки почты и повторите отправку неудачным получателям."
+
+msgid "Subscription column in the learner sessions report"
+msgstr "Столбец подписки в отчёте по сессиям обучающегося"
+
+msgid "In the reporting page of a learner, add a column to the list of session courses to subscribe the learner to a course of the session or unsubscribe them from it, one course at a time or several at once."
+msgstr "На странице отчётов обучающегося добавить столбец в список курсов сессии для подписки обучающегося на курс сессии или отписки от него — по одному курсу или сразу по нескольким."
+
+msgid "Sessions progress summary in the learner report"
+msgstr "Сводка прогресса по сессиям в отчёте учащегося"
+
+msgid "In the reporting page of a learner, show the average progress in each session, the time spent during the last week with an exportable detail, and a summary of the time spent per week over the last 52 weeks."
+msgstr "На странице отчётов учащегося показывать средний прогресс по каждой сессии, время, затраченное за последнюю неделю, с возможностью экспорта подробностей, а также сводку времени по неделям за последние 52 недели."
+
+msgid "Show the theoretical time of courses"
+msgstr "Показывать теоретическое время курсов"
+
+msgid "Show the expected time to spend in each course next to the time actually spent, in the reporting page of a learner and in the session summary page. The expected time is read from the course extra field with the identifier 'theoretical_time', which has to be created first."
+msgstr "Показывать ожидаемое время на каждый курс рядом с фактически затраченным на странице отчётов учащегося и на странице сводки сессии. Ожидаемое время берётся из дополнительного поля курса с идентификатором «theoretical_time», которое необходимо сначала создать."
+
+msgid "The original calculated variables are unavailable. Existing variations are preserved if the calculation is unchanged."
+msgstr "Исходные рассчитанные переменные недоступны. Существующие варианты сохраняются, если расчёт не изменился."
+
+msgid "Theoretical time"
+msgstr "Теоретическое время"
+
+msgid "Synthesis"
+msgstr "Сводка"
+
+msgid "Average progress in sessions"
+msgstr "Средний прогресс по сессиям"
+
+msgid "Time spent in courses last week"
+msgstr "Время в курсах за последнюю неделю"
+
+msgid "Session progress"
+msgstr "Прогресс по сессии"
+
+msgid "Weekly time spent summary"
+msgstr "Сводка времени по неделям"
+
+msgid "Time report"
+msgstr "Отчёт по времени"
+
+msgid "Starting access date"
+msgstr "Дата начала доступа"
+
+msgid "Ending access date"
+msgstr "Дата окончания доступа"
+
+msgid "Email preview"
+msgstr "Предпросмотр письма"
+
+msgid "This preview uses your own recipient details. Remote images and links are disabled."
+msgstr "В этом предпросмотре используются ваши данные получателя. Удалённые изображения и ссылки отключены."
+
+msgid "The email preview is unavailable."
+msgstr "Предпросмотр письма недоступен."
+
+msgid "Complete all learning paths before notifying the teacher."
+msgstr "Завершите все учебные траектории перед уведомлением преподавателя."
+
+msgid "No teacher is available to receive the notification."
+msgstr "Нет доступного преподавателя для получения уведомления."
+
+msgid "Enroll the new user as a learner (optional)."
+msgstr "Зачислить нового пользователя как учащегося (необязательно)."
+
+msgid "The user was created, but some enrollments could not be completed. Check the course and session subscriptions."
+msgstr "Пользователь создан, но некоторые зачисления не удалось выполнить. Проверьте подписки на курсы и сессии."
+
+msgid "Enrollment-relative announcement"
+msgstr "Объявление относительно зачисления"
+
+msgid "Enrollment-relative announcements"
+msgstr "Объявления относительно зачисления"
+
+msgid "Add enrollment-relative announcement"
+msgstr "Добавить объявление относительно зачисления"
+
+msgid "Days after enrollment"
+msgstr "Дней после зачисления"
+
+msgid "Messages are scheduled from each learner’s registration date. Dates before the announcement was created are skipped."
+msgstr "Сообщения планируются от даты регистрации каждого учащегося. Даты до создания объявления пропускаются."
+
+msgid "Enter a valid subject, message and number of days within the session duration."
+msgstr "Введите корректные тему, сообщение и число дней в пределах длительности сессии."
+
+msgid "Needs review"
+msgstr "Требует проверки"
+
+msgid "Delete announcement and delivery history"
+msgstr "Удалить объявление и историю доставки"
+
+msgid "Based on learner enrollment"
+msgstr "На основе зачисления учащегося"
+
+msgid "Browser local time"
+msgstr "Местное время браузера"
+
+msgid "Fixed-date announcements processed"
+msgstr "Обработаны объявления с фиксированной датой"
+
+msgid "Invalid dispatch date."
+msgstr "Недопустимая дата отправки."
+
+msgid "Reference date"
+msgstr "Опорная дата"
+
+msgid "Remove attachment"
+msgstr "Удалить вложение"
+
+msgid "Schedule type"
+msgstr "Тип расписания"
+
+msgid "Send pending announcements"
+msgstr "Отправить ожидающие объявления"
+
+msgid "Send pending announcements for this session?"
+msgstr "Отправить ожидающие объявления для этой сессии?"
+
+msgid "Some announcement deliveries need review."
+msgstr "Некоторые доставки объявлений требуют проверки."
+
+msgid "Allow multiple files per submission"
+msgstr "Разрешить несколько файлов в одной сдаче"
+
+msgid "Maximum number of submissions"
+msgstr "Максимальное число сдач"
+
+msgid "0 means unlimited. The platform single-submission setting takes precedence."
+msgstr "0 означает без ограничений. Настройка платформы «одна сдача» имеет приоритет."
+
+msgid "Submissions used: {0} of {1}"
+msgstr "Использовано сдач: {0} из {1}"
+
+msgid "You have reached the maximum number of submissions."
+msgstr "Вы достигли максимального числа сдач."
+
+msgid "Select up to 10 files. Multiple files will be submitted together as one ZIP archive."
+msgstr "Выберите до 10 файлов. Несколько файлов будут сданы вместе в одном ZIP-архиве."
+
+msgid "The file upload failed."
+msgstr "Не удалось загрузить файл."
+
+msgid "File type not allowed."
+msgstr "Тип файла не разрешён."
+
+msgid "Multiple files are not enabled for this assignment."
+msgstr "Для этого задания несколько файлов не включены."
+
+msgid "Select between 2 and 10 files for one submission."
+msgstr "Выберите от 2 до 10 файлов для одной сдачи."
+
+msgid "ZIP uploads are not allowed by the campus upload policy."
+msgstr "Загрузка ZIP не разрешена политикой загрузки кампуса."
+
+msgid "The submission archive could not be created."
+msgstr "Не удалось создать архив отправленных работ."
+
+msgid "Enable training follow-up emails"
+msgstr "Включить письма о сопровождении обучения"
+
+msgid "Enable recurring training reminders on this access URL. Configure the app:send-training-follow-ups command separately. Disabled by default."
+msgstr "Включить регулярные напоминания об обучении для этого URL доступа. Команду app:send-training-follow-ups настройте отдельно. По умолчанию отключено."
+
+msgid "Training follow-up interval (days)"
+msgstr "Интервал сопровождения обучения (дни)"
+
+msgid "Minimum number of days between reminders and before the first reminder after enrollment or access starts (1 to 365)."
+msgstr "Минимальное число дней между напоминаниями и до первого напоминания после записи или начала доступа (от 1 до 365)."
+
+msgid "Training follow-up recipients"
+msgstr "Получатели сопровождения обучения"
+
+msgid "Remind learners with incomplete learning paths, without an issued certificate when configured, or matching either condition."
+msgstr "Напоминать учащимся с незавершёнными учебными траекториями, без выданного сертификата (если настроено) или при любом из этих условий."
+
+msgid "Training follow-up email subject"
+msgstr "Тема письма о сопровождении обучения"
+
+msgid "Reusable plain-text email subject. Supports the same placeholders as the email body."
+msgstr "Многоразовый текстовый заголовок письма. Поддерживает те же плейсхолдеры, что и текст письма."
+
+msgid "Training follow-up email template"
+msgstr "Шаблон письма о сопровождении обучения"
+
+msgid "Reusable plain-text email body. Placeholders: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+msgstr "Многоразовый текстовый шаблон письма. Плейсхолдеры: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+
+msgid "Certificate not issued"
+msgstr "Сертификат не выдан"
+
+msgid "Either condition"
+msgstr "Любое из условий"
+
+msgid "Question and answer forum"
+msgstr "Форум «вопрос — ответ»"
+
+msgid "Learners must answer before viewing other replies. Replies unlock after 30 minutes."
+msgstr "Учащиеся должны ответить, прежде чем видеть другие ответы. Ответы открываются через 30 минут."
+
+msgid "Other replies unlock 30 minutes after your first answer."
+msgstr "Другие ответы откроются через 30 минут после вашего первого ответа."
+
+msgid "Available at"
+msgstr "Доступно с"
+
+msgid "Answer the question first. Other replies unlock after 30 minutes."
+msgstr "Сначала ответьте на вопрос. Другие ответы откроются через 30 минут."
+
+msgid "The question and answer editing window has ended."
+msgstr "Окно редактирования «вопрос — ответ» завершено."
+
+msgid "Allow learners to edit their posts if they should be able to revise their answers during the first 30 minutes."
+msgstr "Разрешить учащимся редактировать свои сообщения, если им нужно исправлять ответы в первые 30 минут."
+
+msgid "Generate audio narration for each page"
+msgstr "Создать аудиоозвучку для каждой страницы"
+
+msgid "Audio provider"
+msgstr "Поставщик аудио"
+
+msgid "Audio narration supports up to five pages and 4096 characters per page. Text is sent to the selected audio provider."
+msgstr "Аудиоозвучка поддерживает до пяти страниц и 4096 символов на страницу. Текст отправляется выбранному поставщику аудио."
+
+msgid "Select an audio provider and a maximum of five pages."
+msgstr "Выберите поставщика аудио и не более пяти страниц."
+
+msgid "The learning path was saved, but audio narration is incomplete. Generated: {0}. Missing: {1}."
+msgstr "Учебная траектория сохранена, но аудиоозвучка неполная. Создано: {0}. Отсутствует: {1}."
+
+msgid "AI-generated narration"
+msgstr "Озвучка, созданная ИИ"
+
+msgid "Select words"
+msgstr "Выбрать слова"
+
+msgid "Not marked"
+msgstr "Не отмечено"
+
+msgid "Word groups"
+msgstr "Группы слов"
+
+msgid "Text to classify"
+msgstr "Текст для классификации"
+
+msgid "Choose a group, then select words. Select a marked word again to clear it."
+msgstr "Выберите группу, затем отметьте слова. Повторный выбор отмеченного слова снимает отметку."
+
+msgid "Enter one group per line and a plain text passage. Changing either clears the word selections."
+msgstr "Введите по одной группе на строку и обычный текст. Изменение любого из полей сбрасывает выбор слов."
+
+msgid "Correctly marked words earn points. Incorrectly marked distractors deduct points, down to zero."
+msgstr "Правильно отмеченные слова дают баллы. Неверно отмеченные отвлекающие элементы снижают баллы, но не ниже нуля."
+
+msgid "Define between 1 and 8 word groups, enter 2 to 300 words and mark at least one word."
+msgstr "Задайте от 1 до 8 групп слов, введите от 2 до 300 слов и отметьте хотя бы одно слово."
+
+msgid "Identify and classify words in a text."
+msgstr "Определите и классифицируйте слова в тексте."
+
+msgid "Edit this word selection question using the modern exercise editor."
+msgstr "Измените этот вопрос с выбором слов в современном редакторе упражнений."
+
+msgid "Insert GeoGebra"
+msgstr "Вставить GeoGebra"
+
+msgid "GeoGebra material URL"
+msgstr "URL материала GeoGebra"
+
+msgid "Enter a valid GeoGebra material URL."
+msgstr "Введите действительный URL материала GeoGebra."
+
+msgid "Scratch example project"
+msgstr "Пример проекта Scratch"
+
+msgid "Scratch project"
+msgstr "Проект Scratch"
+
+msgid "Preview Scratch project"
+msgstr "Предпросмотр проекта Scratch"
+
+msgid "Open in Scratch"
+msgstr "Открыть в Scratch"
+
+msgid "For a Scratch assignment, add a public project link in Enrich question and ask learners to submit their own project URL."
+msgstr "Для задания Scratch добавьте публичную ссылку на проект в «Обогатить вопрос» и попросите учащихся отправить URL своего проекта."
+
+msgid "Share your project on Scratch and paste its public project URL as your answer."
+msgstr "Опубликуйте проект в Scratch и вставьте публичный URL проекта в качестве ответа."
+
+msgid "Alternative formats"
+msgstr "Альтернативные форматы"
+
+msgid "Upload another version of this media file. The original file will be kept."
+msgstr "Загрузите другую версию этого медиафайла. Исходный файл будет сохранён."
+
+msgid "Format label"
+msgstr "Метка формата"
+
+msgid "Upload format"
+msgstr "Загрузить формат"
+
+msgid "Remove the alternative formats before replacing the original file."
+msgstr "Удалите альтернативные форматы перед заменой исходного файла."
+
+msgid "Require password change after administrator reset"
+msgstr "Требовать смену пароля после сброса администратором"
+
+msgid "Temporary password validity (hours)"
+msgstr "Срок действия временного пароля (часы)"
+
+msgid "Require a new password after an administrator creates or resets a local password in the user administration forms or CSV import."
+msgstr "Требовать новый пароль после того, как администратор создаёт или сбрасывает локальный пароль в формах управления пользователями или при импорте CSV."
+
+msgid "A positive value enables temporary passwords for administrative local password creation and resets. Zero disables expiration; the separate renewal setting may still require a password change."
+msgstr "Положительное значение включает временные пароли при создании и сбросе локальных паролей администратором. Ноль отключает истечение срока; отдельная настройка обновления по-прежнему может требовать смену пароля."
+
+msgid "This temporary password has expired. Contact an administrator or request a password reset."
+msgstr "Срок действия этого временного пароля истёк. Обратитесь к администратору или запросите сброс пароля."
+
+msgid "Password change required."
+msgstr "Требуется смена пароля."
+
+msgid "Choose a password different from your temporary password."
+msgstr "Выберите пароль, отличный от временного."
+
+msgid "Change your temporary password before continuing."
+msgstr "Смените временный пароль, прежде чем продолжить."
+
+msgid "Require 2FA for these roles"
+msgstr "Требовать 2FA для этих ролей"
+
+msgid "JSON. Roles listed here must set up two-factor authentication before using the platform. Requires Enable 2FA. Leave empty to keep 2FA optional. Exempt service accounts explicitly."
+msgstr "JSON. Указанные здесь роли должны настроить двухфакторную аутентификацию перед использованием платформы. Требуется включённая 2FA. Оставьте пустым, чтобы 2FA оставалась необязательной. Служебные учётные записи явно исключите."
+
+msgid "Invalid JSON for required 2FA roles."
+msgstr "Некорректный JSON для ролей с обязательной 2FA."
+
+msgid "Required 2FA configuration must contain roles and only supported keys."
+msgstr "Конфигурация обязательной 2FA должна содержать роли и только поддерживаемые ключи."
+
+msgid "Invalid required 2FA roles or option types."
+msgstr "Некорректные роли обязательной 2FA или типы параметров."
+
+msgid "Invalid or duplicate required 2FA role."
+msgstr "Некорректная или повторяющаяся роль обязательной 2FA."
+
+msgid "Invalid required 2FA exemption."
+msgstr "Некорректное исключение для обязательной 2FA."
+
+msgid "Enable 2FA must be turned on to require it for roles."
+msgstr "Чтобы требовать 2FA для ролей, необходимо включить 2FA."
+
+msgid "Your role requires two-factor authentication."
+msgstr "Ваша роль требует двухфакторную аутентификацию."
+
+msgid "Regenerate recovery codes"
+msgstr "Сгенерировать коды восстановления заново"
+
+msgid "Too many authentication attempts. Try again later."
+msgstr "Слишком много попыток аутентификации. Попробуйте позже."
+
+msgid "Two-factor authentication"
+msgstr "Двухфакторная аутентификация"
+
+msgid "Save these recovery codes in a safe place. Each code can be used only once."
+msgstr "Сохраните эти коды восстановления в надёжном месте. Каждый код можно использовать только один раз."
+
+msgid "Your role requires two-factor authentication. Set it up to continue."
+msgstr "Ваша роль требует двухфакторную аутентификацию. Настройте её, чтобы продолжить."
+
+msgid "QR code for your authenticator app"
+msgstr "QR-код для приложения-аутентификатора"
+
+msgid "Manual setup key"
+msgstr "Ключ для ручной настройки"
+
+msgid "Set up two-factor authentication before"
+msgstr "Настройте двухфакторную аутентификацию до"
+
+msgid "Regenerating recovery codes invalidates all previous recovery codes."
+msgstr "Повторная генерация кодов восстановления делает недействительными все предыдущие коды восстановления."
+
+msgid "Enter an authentication code or a recovery code."
+msgstr "Введите код аутентификации или код восстановления."
+
+msgid "Authentication code"
+msgstr "Код аутентификации"
+
+msgid "Remind me later"
+msgstr "Напомнить позже"
+
+msgid "Reset 2FA"
+msgstr "Сбросить 2FA"
+
+msgid "Two-factor authentication has been reset."
+msgstr "Двухфакторная аутентификация сброшена."
+
+msgid "Resetting two-factor authentication removes the current authenticator, recovery codes and remember-me tokens."
+msgstr "Сброс двухфакторной аутентификации удаляет текущий аутентификатор, коды восстановления и токены «запомнить меня»."
+
+msgid "Require re-enrolment"
+msgstr "Требовать повторную настройку"
+
+msgid "Authentication code or recovery code"
+msgstr "Код аутентификации или код восстановления"
+
+msgid "Set up two-factor authentication"
+msgstr "Настроить двухфакторную аутентификацию"
+
+msgid "Users matching the new role policy will be asked to set up two-factor authentication."
+msgstr "Пользователям, подпадающим под новую политику ролей, будет предложено настроить двухфакторную аутентификацию."
+
+msgid "Course tool access rules"
+msgstr "Правила доступа к инструментам курса"
+
+msgid "Optional JSON rules for forum access by course ID and private administrator-managed user extra fields. Use dedicated tool_access_ fields. All conditions must match. Platform administrators are exempt. Leave empty to disable."
+msgstr "Необязательные JSON-правила доступа к форуму по ID курса и закрытым дополнительным полям пользователя, управляемым администратором. Используйте выделенные поля tool_access_. Все условия должны совпадать. Администраторы платформы исключены. Оставьте пустым, чтобы отключить."
+
+msgid "Invalid course tool access rules."
+msgstr "Некорректные правила доступа к инструментам курса."
+
+msgid "Use an existing course and a private administrator-managed tool access field of the correct type."
+msgstr "Используйте существующий курс и закрытое поле доступа к инструменту нужного типа, управляемое администратором."
+
+msgid "You are not allowed to access this course tool."
+msgstr "Вам не разрешён доступ к этому инструменту курса."
+
+msgid "Allow learners to request aggregate study advice when explicitly enabled in their course."
+msgstr "Разрешить учащимся запрашивать сводные учебные рекомендации, если это явно включено в их курсе."
+
+msgid "Allow learners to request their own Student Success analysis"
+msgstr "Разрешить учащимся запрашивать собственный анализ успеваемости"
+
+msgid "Allow teachers to read learner-requested analyses. Disabled by default for privacy."
+msgstr "Разрешить преподавателям просматривать анализы по запросу учащихся. По умолчанию отключено из соображений конфиденциальности."
+
+msgid "Always"
+msgstr "Всегда"
+
+msgid "Analyse my progress"
+msgstr "Проанализировать мой прогресс"
+
+msgid "Analysis content is retained for %s days when scheduled cleanup is enabled."
+msgstr "Содержимое анализа хранится %s дн., если вклющена плановая очистка."
+
+msgid "Analysis content is retained until you delete it."
+msgstr "Содержимое анализа хранится, пока вы его не удалите."
+
+msgid "Automatic"
+msgstr "Автоматически"
+
+msgid "Calendar day, week or month."
+msgstr "Календарный день, неделя или месяц."
+
+msgid "Completed analyses per learner and course context per quota period. Zero means unlimited."
+msgstr "Завершённые анализы на учащегося и контекст курса за период квоты. Ноль означает без ограничений."
+
+msgid "Daily usage for the current portal (UTC). Token totals may include conservative estimates for pending or unreported requests."
+msgstr "Ежедневное использование текущего портала (UTC). Итоги по токенам могут включать консервативные оценки для ожидающих или непереданных запросов."
+
+msgid "Days to retain analysis content. Zero means keep until deleted."
+msgstr "Дни хранения содержимого анализов. Ноль означает хранить до удаления."
+
+msgid "Delete all my analyses"
+msgstr "Удалить все мои анализы"
+
+msgid "Enable learner self-service analysis"
+msgstr "Включить самостоятельный анализ для учащихся"
+
+msgid "Enable the course analyser before learner self-service analysis."
+msgstr "Включите анализатор курса перед самостоятельным анализом учащихся."
+
+msgid "Estimated requests"
+msgstr "Оценочное число запросов"
+
+msgid "Generated with AI. It may contain mistakes. If something seems wrong, talk to your teacher."
+msgstr "Сгенерировано ИИ. Могут быть ошибки. Если что-то кажется неверным, обратитесь к преподавателю."
+
+msgid "High priority"
+msgstr "Высокий приоритет"
+
+msgid "I understand"
+msgstr "Я понимаю"
+
+msgid "Learner analysis age threshold"
+msgstr "Порог возраста для анализа учащегося"
+
+msgid "Learner analysis audience"
+msgstr "Аудитория анализа учащегося"
+
+msgid "Learner analysis cooldown minutes"
+msgstr "Минуты паузы между анализами учащегося"
+
+msgid "Learner analysis monthly token budget"
+msgstr "Месячный бюджет токенов на анализ учащегося"
+
+msgid "Learner analysis quota period"
+msgstr "Период квоты анализа учащегося"
+
+msgid "Learner analysis retention days"
+msgstr "Дни хранения анализов учащегося"
+
+msgid "Learner analysis usage"
+msgstr "Использование анализа учащегося"
+
+msgid "Learner-requested analyses"
+msgstr "Анализы по запросу учащегося"
+
+msgid "Looking at your results…"
+msgstr "Просматриваем ваши результаты…"
+
+msgid "Low priority"
+msgstr "Низкий приоритет"
+
+msgid "Maximum learner analyses"
+msgstr "Максимум анализов учащегося"
+
+msgid "Medium priority"
+msgstr "Средний приоритет"
+
+msgid "Minimum elapsed minutes between completed analyses."
+msgstr "Минимальный интервал в минутах между завершёнными анализами."
+
+msgid "My learning coach"
+msgstr "Мой учебный наставник"
+
+msgid "Optional per-portal token budget. Usage may be estimated. Zero means unlimited."
+msgstr "Необязательный бюджет токенов на портал. Использование может оцениваться. Ноль означает без ограничений."
+
+msgid "Personal analyses are not enabled in this course."
+msgstr "Персональные анализы в этом курсе не включены."
+
+msgid "Personal analyses are paused while you are taking a test."
+msgstr "Персональные анализы приостановлены, пока вы проходите тест."
+
+msgid "Please accept the current privacy notice first."
+msgstr "Сначала примите текущее уведомление о конфиденциальности."
+
+msgid "Prepare this course for learner analyses"
+msgstr "Подготовить этот курс для анализов учащихся"
+
+msgid "Privacy notice"
+msgstr "Уведомление о конфиденциальности"
+
+msgid "Quota period ends: %s"
+msgstr "Период квоты заканчивается: %s"
+
+msgid "Request personal study advice based on a sample of your learning activity."
+msgstr "Запросить персональные советы по учёбе на основе выборки вашей учебной активности."
+
+msgid "Share learner analyses with teachers"
+msgstr "Делиться анализами учащихся с преподавателями"
+
+msgid "Study tips"
+msgstr "Советы по учёбе"
+
+msgid "Summary"
+msgstr "Сводка"
+
+msgid "The AI service configured by your institution receives aggregate activity counts and learning path progress. It does not receive your name, email, files, answers or teacher instructions."
+msgstr "Сервис ИИ, настроенный вашим учреждением, получает агрегированные счётчики активности и прогресс по учебным траекториям. Он не получает ваше имя, e-mail, файлы, ответы или инструкции преподавателя."
+
+msgid "The analysis could not be completed. Please try again later."
+msgstr "Не удалось завершить анализ. Попробуйте позже."
+
+msgid "The analysis is not available right now. Please try again later or ask your teacher."
+msgstr "Анализ сейчас недоступен. Попробуйте позже или обратитесь к преподавателю."
+
+msgid "This course is prepared for learner analyses."
+msgstr "Этот курс подготовлен для анализов учащихся."
+
+msgid "Tokens"
+msgstr "Токены"
+
+msgid "Too many results. Select a shorter date range."
+msgstr "Слишком много результатов. Выберите более короткий диапазон дат."
+
+msgid "Topics to reinforce"
+msgstr "Темы для закрепления"
+
+msgid "Try again from %s"
+msgstr "Повторите попытку с %s"
+
+msgid "Unlimited analyses"
+msgstr "Неограниченные анализы"
+
+msgid "Use a young learner prompt automatically, always or never."
+msgstr "Использовать подсказку для младших учащихся автоматически, всегда или никогда."
+
+msgid "What you're doing well"
+msgstr "Что у вас получается хорошо"
+
+msgid "You can delete your analyses from the history below. Deleting a result does not reset your quota."
+msgstr "Вы можете удалить свои анализы из истории ниже. Удаление результата не сбрасывает квоту."
+
+msgid "You have used all your analyses for this period."
+msgstr "Вы использовали все анализы за этот период."
+
+msgid "You just received an analysis. Try the suggested next steps before requesting another."
+msgstr "Вы только что получили анализ. Выполните предложенные следующие шаги, прежде чем запрашивать ещё один."
+
+msgid "Young learner age threshold, between 1 and 18."
+msgstr "Порог возраста младшего учащегося, от 1 до 18."
+
+msgid "Your analyses are not shared with teachers through course reporting."
+msgstr "Ваши анализы не передаются преподавателям через отчёты курса."
+
+msgid "Your analysis is already being prepared…"
+msgstr "Ваш анализ уже готовится…"
+
+msgid "Your next steps"
+msgstr "Ваши следующие шаги"
+
+msgid "Your teacher has not prepared this course for personal analyses yet."
+msgstr "Преподаватель ещё не подготовил этот курс для персональных анализов."
+
+msgid "Your teachers may see analyses created after you accept this notice."
+msgstr "Преподаватели могут видеть анализы, созданные после того, как вы примете это уведомление."
+
+msgid "%s analyses remaining out of %s"
+msgstr "Осталось анализов: %s из %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Deleting messages: %s of %s"
+msgstr "Удаление сообщений: %s из %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s"
+msgstr "Удалено сообщений: %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s. Deletion not confirmed: %s. Refresh and try again."
+msgstr "Удалено сообщений: %s. Удаление не подтверждено: %s. Обновите страницу и попробуйте снова."
 
 msgid "Too many registration attempts from your network. Please try again later."
 msgstr "Слишком много попыток регистрации из вашей сети. Пожалуйста, повторите попытку позже."
@@ -44874,6 +46398,18 @@ msgstr "Значок готов к сохранению"
 msgid "Select an image (upload or Badge Studio) to enable saving."
 msgstr "Выберите изображение (загрузка или Badge Studio), чтобы включить сохранение."
 
+msgid "Activities audit"
+msgstr "Аудит действий"
+
+msgid "Important activities"
+msgstr "Важные активности"
+
+msgid "Data type"
+msgstr "Тип данных"
+
+msgid "Reports catalog"
+msgstr "Каталог отчётов"
+
 #: assets/vue/views/admin/ActivitiesAudit.vue
 msgid "Resource"
 msgstr "Ресурс"
@@ -44894,6 +46430,18 @@ msgstr "Защищённые значения событий опущены. П�
 msgid "IP addresses are hidden; keyword search excludes event values."
 msgstr "IP-адреса скрыты; поиск по ключевым словам исключает значения событий."
 
+msgid "Login attempts"
+msgstr "Попытки входа"
+
+msgid "Simple IDS"
+msgstr "Простая IDS"
+
+msgid "Detection type"
+msgstr "Тип обнаружения"
+
+msgid "All event types"
+msgstr "Все типы событий"
+
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Latest 100 records"
 msgstr "Последние 100 записей"
@@ -44909,6 +46457,18 @@ msgstr "URL запросов, параметры и полезные данны�
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "IP addresses are hidden."
 msgstr "IP-адреса скрыты."
+
+msgid "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
+msgstr "IDS в настоящее время отключена. Установите IDS_ENABLED=true в вашем .env для активации сканирования."
+
+msgid "Events by day (last 7 days)"
+msgstr "События по дням (последние 7 дней)"
+
+msgid "Events by type (last 30 days)"
+msgstr "События по типам (последние 30 дней)"
+
+msgid "Top attacking IPs (last 30 days)"
+msgstr "Топ атакующих IP (последние 30 дней)"
 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Attempts by day (last 7 days)"
@@ -44938,6 +46498,9 @@ msgstr "Уникальные IP в день (последние 30 дней)"
 msgid "Failed attempts"
 msgstr "Неудачные попытки"
 
+msgid "Failed"
+msgstr "Незачет"
+
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Unique IPs"
 msgstr "Уникальные IP"
@@ -44952,8 +46515,14 @@ msgstr "Анонимизировать эту учётную запись? Пе�
 msgid "Delete this account? The account will be marked as deleted, not permanently erased."
 msgstr "Удалить эту учётную запись? Учётная запись будет помечена как удалённая, а не стёрта окончательно."
 
+msgid "Remove legal agreement"
+msgstr "Удалить юридическое соглашение"
+
 msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
 msgstr "Удалить правовое соглашение и запрос на его отзыв? Другие запросы на удаление учётной записи будут сохранены."
+
+msgid "Request type"
+msgstr "Тип запроса"
 
 msgid "Requests for users shared with other portals are restricted to global administrators."
 msgstr "Запросы для пользователей, общих с другими порталами, доступны только глобальным администраторам."
@@ -44964,8 +46533,26 @@ msgstr "Право на забвение"
 msgid "The request could not be processed. It may have changed or the action may be restricted."
 msgstr "Запрос не удалось обработать. Возможно, он изменился или действие ограничено."
 
+msgid "User consent list"
+msgstr "Список согласий пользователей"
+
+msgid "%count% file(s) could not be read (permissions) and were skipped."
+msgstr "%count% файл(ов) не удалось прочитать (права доступа) и они были пропущены."
+
 msgid "A full scan can take several minutes."
 msgstr "Полное сканирование может занять несколько минут."
+
+msgid "A previous scan (started at %date%) was interrupted before it finished — the process is no longer running. You can safely start a new one."
+msgstr "Предыдущее сканирование (начатое %date%) было прервано до завершения — процесс больше не выполняется. Вы можете безопасно запустить новое."
+
+msgid "A scan is currently running (started at %date%). A full scan can take several minutes; this page can be safely reloaded to check progress."
+msgstr "Сканирование выполняется (начато %date%). Полное сканирование может занять несколько минут; эту страницу можно безопасно перезагрузить для проверки прогресса."
+
+msgid "Alert history"
+msgstr "История оповещений"
+
+msgid "Alerting is currently paused for maintenance. It will automatically resume at %date%."
+msgstr "Оповещения в настоящее время приостановлены для обслуживания. Они автоматически возобновятся %date%."
 
 msgid "Are you sure you want to reset the selected users passwords?"
 msgstr "Вы уверены, что хотите сбросить пароли выбранных пользователей?"
@@ -44979,17 +46566,71 @@ msgstr "Проверьте текущий отчёт перед повторно
 msgid "Commonly used password detected"
 msgstr "Обнаружен часто используемый пароль"
 
+msgid "Currently processing"
+msgstr "Текущая обработка"
+
+msgid "E-mail settings need to be configured"
+msgstr "Необходимо настроить параметры email"
+
+msgid "Establish new baseline"
+msgstr "Установить новую базовую линию"
+
+msgid "Every scan that found something, kept even after the drift is resolved or a new baseline is established — unlike the report above, a clean scan or a rebaseline never clears this."
+msgstr "Каждое сканирование, обнаружившее что-либо, сохраняется даже после устранения отклонения или установки новой базовой линии — в отличие от отчёта выше, чистое сканирование или повторная установка базовой линии никогда не очищает эту историю."
+
+msgid "File integrity"
+msgstr "Целостность файлов"
+
+msgid "Files scanned"
+msgstr "Просканировано файлов"
+
 msgid "Forced password reset"
 msgstr "Принудительный сброс пароля"
+
+msgid "Git remote changed"
+msgstr "Удалённый репозиторий Git изменён"
 
 msgid "Invalid user IDs."
 msgstr "Недопустимые идентификаторы пользователей."
 
+msgid "Last scan"
+msgstr "Последнее сканирование"
+
 msgid "Leave this field empty to scan all active users."
 msgstr "Оставьте это поле пустым, чтобы просканировать всех активных пользователей."
 
+msgid "No alert has been recorded yet."
+msgstr "Оповещений ещё не записано."
+
+msgid "No baseline existed yet: this scan established one. Changes will be reported starting from the next scan."
+msgstr "Базовая линия ещё не существовала: это сканирование установило её. Изменения будут сообщаться начиная со следующего сканирования."
+
 msgid "No baseline exists yet. The first scan will establish one."
 msgstr "Базовая линия ещё не создана. Первое сканирование её установит."
+
+msgid "No changes detected since the baseline."
+msgstr "Изменений с момента установки базовой линии не обнаружено."
+
+msgid "No scan has run yet. Run one from here, or from the command line with app:file-integrity:scan."
+msgstr "Сканирование ещё не выполнялось. Запустите его отсюда или из командной строки с помощью app:file-integrity:scan."
+
+msgid "Password strength checker"
+msgstr "Проверка силы пароля"
+
+msgid "Password to confirm pausing alerts"
+msgstr "Пароль для подтверждения приостановки оповещений"
+
+msgid "Password to confirm the new baseline"
+msgstr "Пароль для подтверждения новой базовой линии"
+
+msgid "Pause alerting for 1 hour (for maintenance)"
+msgstr "Приостановить оповещения на 1 час (для обслуживания)"
+
+msgid "Pause for 1 hour"
+msgstr "Приостановить на 1 час"
+
+msgid "Permissions changed"
+msgstr "Разрешения изменены"
 
 msgid "Request password change"
 msgstr "Запросить смену пароля"
@@ -44997,20 +46638,44 @@ msgstr "Запросить смену пароля"
 msgid "Run a new scan"
 msgstr "Запустить новое сканирование"
 
+msgid "Run a scan now"
+msgstr "Запустить сканирование сейчас"
+
 msgid "Run password strength scan"
 msgstr "Запустить проверку надёжности паролей"
 
 msgid "Scanning passwords..."
 msgstr "Сканирование паролей..."
 
+msgid "Schedule the scan from a system crontab, for example"
+msgstr "Запланировать сканирование из системного crontab, например"
+
 msgid "Some users were skipped or the operation failed."
 msgstr "Некоторые пользователи были пропущены или операция не выполнена."
+
+msgid "Stop"
+msgstr "Стоп"
+
+msgid "The Git remote configuration (.git/config) has changed. Verify this was expected."
+msgstr "Конфигурация удалённого репозитория Git (.git\/config) изменилась. Убедитесь, что это было ожидаемо."
+
+msgid "The scan stopped early because a subdirectory could not be read (check file permissions). Results below may be partial."
+msgstr "Сканирование завершилось досрочно, так как не удалось прочитать подкаталог (проверьте права доступа к файлам). Результаты ниже могут быть неполными."
+
+msgid "This entry was truncated at capture time; see the CEF log for the complete list."
+msgstr "Эта запись была усечена во время захвата; полный список см. в журнале CEF."
+
+msgid "This report compares the installed files (everything except var/ and .git/, though .git/config is still watched to catch a hijacked remote) against a trusted baseline, to detect unexpected additions, modifications or deletions."
+msgstr "Этот отчёт сравнивает установленные файлы (всё, кроме var\/ и .git\/, хотя .git\/config всё ещё отслеживается для обнаружения захвата удалённого репозитория) с доверенной базовой линией, чтобы выявить неожиданные добавления, изменения или удаления."
 
 msgid "This report lists active users whose current password matches a list of commonly used passwords. The password itself is never displayed."
 msgstr "В этом отчёте перечислены активные пользователи, чей текущий пароль совпадает со списком часто используемых паролей. Сам пароль никогда не отображается."
 
 msgid "This scan can take time because every active user password has to be checked against a list of commonly used passwords. Passwords are never displayed."
 msgstr "Это сканирование может занять время, поскольку пароль каждого активного пользователя нужно проверить по списку часто используемых паролей. Пароли никогда не отображаются."
+
+msgid "This will trust every current file as correct, including any unreviewed change. Continue?"
+msgstr "Это доверит каждому текущему файлу как корректному, включая любые непроверенные изменения. Продолжить?"
 
 msgid "User IDs to scan"
 msgstr "Идентификаторы пользователей для сканирования"
@@ -45024,8 +46689,17 @@ msgstr "Найдено пользователей с часто использу
 msgid "Verified users"
 msgstr "Проверенные пользователи"
 
+msgid "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator."
+msgstr "Вы можете просмотреть последний отчёт ниже. Запуск сканирования, приостановка оповещений или установка новой базовой линии требует прав глобального администратора."
+
+msgid "files"
+msgstr "файлы"
+
 msgid "Acronym"
 msgstr "Аббревиатура"
+
+msgid "The sum of all values must be 100"
+msgstr "Сумма всех значений должна быть 100"
 
 msgid "This grading model is in use."
 msgstr "Эта модель оценивания используется."
@@ -45078,6 +46752,9 @@ msgstr "Недопустимые параметры запроса."
 msgid "Multilingual HTML documents are not supported by AI editing."
 msgstr "Многоязычные HTML-документы не поддерживаются редактированием с помощью ИИ."
 
+msgid "Next"
+msgstr "Следующий"
+
 msgid "No actionable recommendations or document changes found."
 msgstr "Практические рекомендации или изменения документа не найдены."
 
@@ -45098,6 +46775,9 @@ msgstr "Ожидает проверки"
 
 msgid "Preview available"
 msgstr "Предварительный просмотр доступен"
+
+msgid "Previous"
+msgstr "Предыдущий"
 
 msgid "Restore original version"
 msgstr "Восстановить исходную версию"
@@ -45122,6 +46802,12 @@ msgstr "Выберите хотя бы одну рекомендацию."
 
 msgid "Selected recommendations"
 msgstr "Выбранные рекомендации"
+
+msgid "Session"
+msgstr "Сессия"
+
+msgid "Status"
+msgstr "Статус"
 
 msgid "The AI analysis could not be completed."
 msgstr "Анализ ИИ не удалось завершить."
@@ -45180,6 +46866,9 @@ msgstr "Исходный документ"
 msgid "Proposed document"
 msgstr "Предложенный документ"
 
+msgid "Open document"
+msgstr "Открыть документ"
+
 msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
 msgstr "Анализ достиг настроенного лимита в %limit% отдельных документов. Другие документы могли не быть включены."
 
@@ -45195,8 +46884,53 @@ msgstr "Режим: TXT (обработка текста)"
 msgid "Write your question for the AI..."
 msgstr "Напишите свой вопрос для ИИ..."
 
+msgid "Navigation"
+msgstr "Навигация"
+
+msgid "Documents"
+msgstr "Документы"
+
+msgid "AI analyzer"
+msgstr "AI-анализатор"
+
+msgid "Course homepage"
+msgstr "Главная страница курса"
+
+msgid "In progress"
+msgstr "В процессе"
+
+msgid "Added"
+msgstr "Добавлено"
+
+msgid "Removed"
+msgstr "Удалено"
+
 msgid "Mode: unsupported"
 msgstr "Режим: не поддерживается"
+
+msgid "AI provider"
+msgstr "Поставщик ИИ"
+
+msgid "Prompt"
+msgstr "Запрос"
+
+msgid "Answer"
+msgstr "Ответ"
+
+msgid "Student linking requests"
+msgstr "Запросы на привязку студентов"
+
+msgid "Linked to student"
+msgstr "Привязан к студенту"
+
+msgid "Student linking request accepted"
+msgstr "Запрос на привязку студента принят"
+
+msgid "Student linking request rejected"
+msgstr "Запрос связи со студентом отклонен"
+
+msgid "Student link removed"
+msgstr "Связь со студентом удалена"
 
 msgid "This student linking request is no longer available."
 msgstr "Этот запрос на привязку студента больше недоступен."
@@ -45204,26 +46938,167 @@ msgstr "Этот запрос на привязку студента больш�
 msgid "This student is already linked to the Human Resources Manager."
 msgstr "Этот студент уже привязан к менеджеру по персоналу."
 
+msgid "Request linking to student"
+msgstr "Запросить привязку к студенту"
+
+msgid "Request linking with student"
+msgstr "Запросить связь со студентом"
+
+msgid "Link me to student"
+msgstr "Связать меня со студентом"
+
+msgid "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request."
+msgstr "Выберите студента, к которому вы хотите запросить связь, чтобы администраторы могли рассмотреть и одобрить ваш запрос. Обратите внимание, что сначала должны быть соблюдены надлежащие административные процедуры, чтобы администратор мог законно принять ваш запрос."
+
+msgid "Linking request added"
+msgstr "Запрос на привязку добавлен"
+
 msgid "No new linking requests were needed."
 msgstr "Новые запросы на привязку не потребовались."
 
 msgid "Select no more than 100 students at a time."
 msgstr "Выбирайте не более 100 студентов за раз."
 
+msgid "Report role matrix"
+msgstr "Матрица ролей отчётов"
+
+msgid "Report permission categories"
+msgstr "Категории прав доступа к отчётам"
+
+msgid "Permission"
+msgstr "Право доступа"
+
+msgid "Canonical URL"
+msgstr "Канонический URL"
+
+msgid "Legacy URL"
+msgstr "Устаревший URL"
+
+msgid "Permission category"
+msgstr "Категория прав доступа"
+
+msgid "Teachers time report"
+msgstr "Отчет по времени преподавателей"
+
+msgid "Excel export"
+msgstr "Экспорт в Excel"
+
 msgid "Invalid date range."
 msgstr "Недопустимый диапазон дат."
+
+msgid "Time spent between %s and %s"
+msgstr "Время, потраченное между %s и %s"
+
+msgid "Time report including all courses and sessions, by teacher"
+msgstr "Отчет по времени по всем курсам и сессиям, по преподавателям"
+
+msgid "Time report for course %s"
+msgstr "Отчет по времени для курса %s"
+
+msgid "Time report for session %s"
+msgstr "Отчет по времени для сессии %s"
+
+msgid "Time report for teacher %s"
+msgstr "Отчет по времени для преподавателя %s"
+
+msgid "Tutor"
+msgstr "Тьютор"
+
+msgid "Total time"
+msgstr "Общее время"
+
+msgid "Code"
+msgstr "Код курса"
+
+msgid "Tutor name"
+msgstr "Имя тьютора"
+
+msgid "Time spent in portal"
+msgstr "Время, проведенное на платформе"
+
+msgid "First login in platform"
+msgstr "Первый вход на платформу"
+
+msgid "Latest login in platform"
+msgstr "Последний вход на платформу"
 
 msgid "Number of students"
 msgstr "Количество студентов"
 
+msgid "Number of works"
+msgstr "Количество работ"
+
+msgid "Last work"
+msgstr "Последняя работа"
+
+msgid "h"
+msgstr "ч"
+
+msgid "Access denied"
+msgstr "Доступ запрещен"
+
+msgid "Add"
+msgstr "Добавить"
+
+msgid "An error occurred. Please try again."
+msgstr "Произошла ошибка. Пожалуйста, попробуйте снова."
+
+msgid "Back"
+msgstr "Назад"
+
+msgid "Cancel"
+msgstr "Отменить"
+
+msgid "Category exists"
+msgstr "Категория существует"
+
 msgid "Check the gradebook and its dependencies."
 msgstr "Проверьте журнал оценок и его зависимости."
+
+msgid "Course"
+msgstr "Курс"
+
+msgid "Course list"
+msgstr "Список курсов"
+
+msgid "Depends on assessments"
+msgstr "Зависит от оценок"
+
+msgid "Detail"
+msgstr "Подробно"
+
+msgid "Edit"
+msgstr "Редактировать"
+
+msgid "Gradebooks"
+msgstr "Журналы оценок"
+
+msgid "Loading"
+msgstr "Загрузка"
 
 msgid "Mandatory courses"
 msgstr "Обязательные курсы"
 
+msgid "Minimum number of assessments to validate"
+msgstr "Минимальное количество оценок для валидации"
+
+msgid "Name"
+msgstr "Имя"
+
 msgid "Name or course code"
 msgstr "Название или код курса"
+
+msgid "No"
+msgstr "Нет"
+
+msgid "No results found"
+msgstr "Результатов нет"
+
+msgid "Not found"
+msgstr "Не найдено"
+
+msgid "Number of assessments to validate in dependencies"
+msgstr "Количество оценок для валидации в зависимостях"
 
 msgid "Other courses"
 msgstr "Другие курсы"
@@ -45231,8 +47106,44 @@ msgstr "Другие курсы"
 msgid "Other courses passed"
 msgstr "Другие пройденные курсы"
 
+msgid "Passed"
+msgstr "Зачет"
+
+msgid "Reset"
+msgstr "Сброс"
+
+msgid "Save"
+msgstr "Сохранить"
+
+msgid "Search"
+msgstr "Поиск"
+
 msgid "The required number exceeds the selected dependencies."
 msgstr "Требуемое количество превышает выбранные зависимости."
+
+msgid "This gradebook has no dependency"
+msgstr "У этого журнала оценок нет зависимостей"
+
+msgid "Update successful"
+msgstr "Обновление успешно"
+
+msgid "Users"
+msgstr "Пользователи"
+
+msgid "Weight"
+msgstr "Удельный вес"
+
+msgid "Yes"
+msgstr "да"
+
+msgid "Special exports"
+msgstr "Специальные экспорты"
+
+msgid "Special create full backup"
+msgstr "Специальное создание полного резервного копирования"
+
+msgid "Special let me select items"
+msgstr "Специальное выбор элементов"
 
 msgid "This is a very heavy operation. Run it outside normal usage hours."
 msgstr "Это очень ресурсоёмкая операция. Выполняйте её вне часов обычной нагрузки."
@@ -45245,6 +47156,9 @@ msgstr "Выбор сессии также включает документы �
 
 msgid "No documents to export."
 msgstr "Нет документов для экспорта."
+
+msgid "Create a backup"
+msgstr "создать резервную копию (архив)"
 
 msgid "Partial score: some answers have not been reviewed yet."
 msgstr "Частичная оценка: некоторые ответы ещё не проверены."
@@ -45324,6 +47238,12 @@ msgstr "В этом упражнении нет вопросов для ручн
 msgid "This exercise is locked by gradebook."
 msgstr "Это упражнение заблокировано журналом оценок."
 
+msgid "Assign users to URLs from CSV"
+msgstr "Назначить пользователей URL из CSV"
+
+msgid "Remove users from URLs with a CSV file"
+msgstr "Удалить пользователей из URL с помощью CSV-файла"
+
 msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
 msgstr "Загрузите CSV-файл с двумя столбцами: username и url. Каждый url должен начинаться с https:// и заканчиваться /. Существующие назначения не будут удалены."
 
@@ -45365,3 +47285,91 @@ msgstr "Строка %s: пользователь «%s» удалён из «%s�
 
 msgid "Line %s: user '%s' successfully assigned to '%s'."
 msgstr "Строка %s: пользователь «%s» успешно назначен на «%s»."
+
+msgid "Slack"
+msgstr "Slack"
+
+msgid "Slack channel"
+msgstr "Канал Slack"
+
+msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
+msgstr "ID канала (например, C0123456789) для уведомлений этого курса. Оставьте пустым, чтобы использовать канал платформы. Сначала пригласите приложение Slack в канал."
+
+msgid "this password  is too simple. Use a pass like this"
+msgstr "этот пароль слишком простой. Используйте, например, такой пароль как"
+
+msgid "This version will be restored. The current content stays in the history."
+msgstr "Эта версия будет восстановлена. Текущее содержимое останется в истории."
+
+msgid "The content has changed. Reload the page and try again."
+msgstr "Содержимое изменилось. Перезагрузите страницу и попробуйте снова."
+
+msgid "Only HTML documents keep versions, from their first change on."
+msgstr "Версии сохраняются только для HTML-документов, начиная с первого изменения."
+
+msgid "Initial content"
+msgstr "Исходное содержимое"
+
+msgid "Resources with changes to their title or content. Only the text is kept: dates, settings and the work of the learners are not included."
+msgstr "Ресурсы с изменениями названия или содержимого. Сохраняется только текст: даты, настройки и работы обучающихся не включаются."
+
+msgid "Assign courses to URLs from CSV"
+msgstr "Назначить курсы URL из CSV"
+
+msgid "Remove courses from URLs with a CSV file"
+msgstr "Удалить курсы из URL с помощью CSV-файла"
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
+msgstr "Загрузите CSV-файл с двумя столбцами: code и url. Каждый url должен начинаться с https:// и заканчиваться /. Существующие назначения не будут удалены."
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Only existing assignments will be removed."
+msgstr "Загрузите CSV-файл с двумя столбцами: code и url. Каждый url должен начинаться с https:// и заканчиваться /. Будут удалены только существующие назначения."
+
+msgid "Are you sure you want to remove courses from URLs in batch?"
+msgstr "Вы уверены, что хотите пакетно удалить курсы из URL?"
+
+msgid "Back to course assignment page"
+msgstr "Назад к странице назначения курсов"
+
+msgid "Remove courses"
+msgstr "Удалить курсы"
+
+msgid "Line %s: missing course code or URL."
+msgstr "Строка %s: отсутствует код курса или URL."
+
+msgid "Line %s: course '%s' not found."
+msgstr "Строка %s: курс «%s» не найден."
+
+msgid "Line %s: course '%s' is already assigned to '%s'."
+msgstr "Строка %s: курс «%s» уже назначен на «%s»."
+
+msgid "Line %s: course '%s' successfully assigned to '%s'."
+msgstr "Строка %s: курс «%s» успешно назначен на «%s»."
+
+msgid "Line %s: course '%s' removed from '%s'."
+msgstr "Строка %s: курс «%s» удалён из «%s»."
+
+msgid "Line %s: no relation found between course and URL."
+msgstr "Строка %s: связь между курсом и URL не найдена."
+
+msgid "Number of terms"
+msgstr "Количество терминов"
+
+msgid "Result (edit before import)"
+msgstr "Результат (отредактируйте перед импортом)"
+
+msgid "Detected terms: %s"
+msgstr "Обнаружено терминов: %s"
+
+msgid "Restore default prompt"
+msgstr "Восстановить запрос по умолчанию"
+
+msgid "Errors"
+msgstr "Ошибки"
+
+msgid "Terms"
+msgstr "Термины"
+
+msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
+msgstr "Сгенерируйте предложения для глоссария с помощью ИИ, проверьте/отредактируйте результат, затем импортируйте его в глоссарий курса."
+

@@ -1267,6 +1267,9 @@ msgstr "Butoni i mbarimit të ushtrimit"
 msgid "Hide question title"
 msgstr "Fsheh titullin e pyetjes"
 
+msgid "Hide question type"
+msgstr "Fshih llojin e pyetjes"
+
 msgid "Question selection type"
 msgstr "Lloji i zgjedhjes së pyetjes"
 
@@ -1386,6 +1389,9 @@ msgstr "Pamje mujore"
 
 msgid "Weekly"
 msgstr "Java"
+
+msgid "At once"
+msgstr "Menjëherë"
 
 msgid "Daily"
 msgstr "Ditore"
@@ -3678,6 +3684,9 @@ msgstr "Dekompreso zip"
 
 msgid "Export as SCORM"
 msgstr "Eksporto si SCORM"
+
+msgid "Export as SCORM (offline)"
+msgstr "Eksporto si SCORM (offline)"
 
 msgid "All day"
 msgstr "Gjithë ditën"
@@ -6390,6 +6399,9 @@ msgstr "Krijo kopjeruajtje të plotë speciale"
 
 msgid "Special let me select items"
 msgstr "Më lejoni të zgjedh artikujt"
+
+msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
+msgstr "Dokumentet që janë draft (të papublikuara) përfshihen në eksport: emri i skedarit të tyre mbaron me (#) para prapashtesës."
 
 msgid "Allow coaches to edit inside course sessions"
 msgstr "Lejo trajnerët të ndryshojnë brenda sesioneve të kurseve"
@@ -14380,6 +14392,9 @@ msgstr "Serveri juaj duhet të ofrojë bibliotekat e mëposhtme për të mundës
 msgid "PHP version"
 msgstr "Versioni i PHP-së"
 
+msgid "PHP server API (how PHP is run by the web server)"
+msgstr "API e serverit PHP (si ekzekutohet PHP nga serveri i uebit)"
+
 msgid "Support"
 msgstr "Mbështetje"
 
@@ -20595,6 +20610,9 @@ msgstr "Kontrolloni email-in tuaj dhe ndiqni udhëzimet."
 
 msgid "Link expired, please try again."
 msgstr "Lidhja ka skaduar, ju lutemi provoni përsëri."
+
+msgid "This link has expired. Please use the link in the most recent notification email."
+msgstr "Ky lidhje ka skaduar. Ju lutemi përdorni lidhjen në emailin më të fundit të njoftimit."
 
 msgid "Instructions for the password change procedure"
 msgstr "Udhëzime për procedurën e ndryshimit të fjalëkalimit"
@@ -30121,6 +30139,12 @@ msgstr "Dërgo detajet e aksesit te përdoruesi me email"
 msgid "Course sent to"
 msgstr "Kursi u dërgua te"
 
+msgid "Resend invitation"
+msgstr "Ridërgo ftesën"
+
+msgid "Invitation resent to"
+msgstr "Ftesa u ridërgua te"
+
 msgid "An error occurred while sending the course."
 msgstr "Ndodhi një gabim gjatë dërgimit të kursit."
 
@@ -32964,6 +32988,12 @@ msgstr "Duke pranuar këtë ftesë, do të lidheni me përdoruesin që kërkon n
 
 msgid "Showing %d of approximately %d result(s) for %s."
 msgstr "Duke shfaqur %d nga rreth %d rezultat(e) për %s."
+
+msgid "%d/%d items match your search."
+msgstr "%d/%d artikuj përputhen me kërkimin tuaj."
+
+msgid "Showing %d of %d result(s) for %s."
+msgstr "Duke shfaqur %d nga %d rezultat(e) për %s."
 
 msgid "Showing %d accessible result(s) for %s."
 msgstr "Duke shfaqur %d rezultat(e) të aksesueshëm për %s."
@@ -38356,6 +38386,9 @@ msgstr "Zgjidhni një lloj pyetjeje për të krijuar një pyetje."
 msgid "Click to preview"
 msgstr "Klikoni për të parë paraprakisht"
 
+msgid "Thresholds need to be set for the question validation to work."
+msgstr "Duhet të vendosen pragjet që validimi i pyetjes të funksionojë."
+
 msgid "Hide preview"
 msgstr "Fshih parapamjen"
 
@@ -41551,8 +41584,29 @@ msgstr "Çelësi i fushës shtesë të përdoruesit për kërkim dhe emërtim t�
 msgid "JSON configuration for search prefilter fields."
 msgstr "Konfigurimi JSON për fushat e parafiltrimit të kërkimit."
 
-msgid "This records the migrations your database already carries, and leaves the newer ones pending so the update can execute them. Your data is not modified."
-msgstr "Kjo regjistron migrimet që baza juaj e të dhënave tashmë i ka dhe i lë të rejat në pritje, që përditësimi t’i ekzekutojë. Të dhënat tuaja nuk ndryshohen."
+msgid "Fill in the migration history"
+msgstr "Plotëso historikun e migrimit"
+
+msgid "Fill in the history"
+msgstr "Plotëso historikun"
+
+msgid "Doctrine, which runs the updates of Chamilo, needs a record in the version table for every migration applied to the database. Chamilo 2.0 and 3.0.0 created the database without these records, so the next update would try to apply every migration again over your current database."
+msgstr "Doctrine, që ekzekuton përditësimet e Chamilo, ka nevojë për një regjistrim në tabelën e versioneve për çdo migrim të aplikuar në bazën e të dhënave. Chamilo 2.0 dhe 3.0.0 krijuan bazën e të dhënave pa këto regjistrime, kështu që përditësimi i radhës do të përpiqej të aplikonte përsëri çdo migrim mbi bazën tuaj aktuale."
+
+msgid "Your database structure already includes the changes of %s migrations."
+msgstr "Struktura e bazës suaj të të dhënave tashmë përfshin ndryshimet e %s migrimeve."
+
+msgid "The changes of %s newer migrations are not applied yet."
+msgstr "Ndryshimet e %s migrimeve më të reja nuk janë aplikuar ende."
+
+msgid "This action adds the %s missing records to the version table. These migrations are not executed again, and your data is not modified."
+msgstr "Ky veprim shton %s regjistrimet që mungojnë në tabelën e versioneve. Këto migrime nuk ekzekutohen përsëri dhe të dhënat tuaja nuk ndryshohen."
+
+msgid "After this action, the update applies only the %s pending migrations."
+msgstr "Pas këtij veprimi, përditësimi aplikon vetëm %s migrimet në pritje."
+
+msgid "After this action, your platform is up to date, and future updates work normally."
+msgstr "Pas këtij veprimi, platforma juaj është e përditësuar dhe përditësimet e ardhshme funksionojnë normalisht."
 
 msgid "%s migrations recorded. Your platform can now be updated normally."
 msgstr "%s migrime të regjistruara. Platforma juaj tani mund të përditësohet normalisht."
@@ -41560,11 +41614,23 @@ msgstr "%s migrime të regjistruara. Platforma juaj tani mund të përditësohet
 msgid "%s migrations recorded, and %s are still pending. Run the update to execute them."
 msgstr "%s migrime të regjistruara dhe %s janë ende në pritje. Ekzekutoni përditësimin për t’i kryer ato."
 
-msgid "No migration history: click to fix (or updates might break)"
-msgstr "Nuk ka historik migrimesh: klikoni për ta rregulluar (ose përditësimet mund të prishen)"
+msgid "Migration history is empty: fill in the missing records"
+msgstr "Historiku i migrimit është bosh: plotësoni regjistrimet që mungojnë"
+
+msgid "Migration history is inconsistent: %s. Review it before you run the update"
+msgstr "Historiku i migrimit është i papërputhshëm: %s. Rishikojeni para se të ekzekutoni përditësimin"
+
+msgid "%s migrations older than the last executed one are not recorded"
+msgstr "%s migrime më të vjetra se e fundit e ekzekutuar nuk janë regjistruar"
+
+msgid "%s records match no migration of this version"
+msgstr "%s regjistrime nuk përputhen me asnjë migrim të këtij versioni"
 
 msgid "Migration history is recorded"
 msgstr "Historiku i migrimeve është regjistruar"
+
+msgid "%s migrations pending: execute them from the command line"
+msgstr "%s migrime në pritje: ekzekutojini nga rreshti i komandës"
 
 msgid "%s is present in the project root: delete it to close the upgrade endpoints"
 msgstr "%s është i pranishëm në rrënjën e projektit: fshijeni për të mbyllur endpointet e përditësimit"
@@ -43180,6 +43246,1464 @@ msgstr "kurs"
 
 msgid "You have been enrolled in %s"
 msgstr "Jeni regjistruar në %s"
+
+msgid "Delete CMS pages"
+msgstr "Fshi faqet CMS"
+
+msgid "The following page will be deleted:"
+msgstr "Faqja e mëposhtme do të fshihet:"
+
+msgid "Pages in different languages are not automatically linked. Select only related pages."
+msgstr "Faqet në gjuhë të ndryshme nuk lidhen automatikisht. Zgjidhni vetëm faqet e lidhura."
+
+msgid "Select additional pages from other languages"
+msgstr "Zgjidhni faqe shtesë nga gjuhë të tjera"
+
+msgid "No other language pages were found in this category."
+msgstr "Nuk u gjetën faqe në gjuhë të tjera në këtë kategori."
+
+msgid "Other language pages could not be loaded. You can still delete only the current page."
+msgstr "Faqet në gjuhë të tjera nuk mund të ngarkoheshin. Mund të fshini ende vetëm faqen aktuale."
+
+msgid "Selected pages to delete:"
+msgstr "Faqet e zgjedhura për fshirje:"
+
+msgid "Delete selected pages"
+msgstr "Fshi faqet e zgjedhura"
+
+msgid "The following pages will be deleted:"
+msgstr "Faqet e mëposhtme do të fshihen:"
+
+msgid "A maximum of 100 pages can be deleted at once."
+msgstr "Mund të fshihen maksimumi 100 faqe njëherësh."
+
+msgid "Chart color palette"
+msgstr "Paleta e ngjyrave të grafikëve"
+
+msgid "Upload a .color file to customize chart colors in the current visual theme."
+msgstr "Ngarkoni një skedar .color për të personalizuar ngjyrat e grafikëve në temën aktuale vizuale."
+
+msgid "One color per line: R,G,B,Alpha (RGB 0-255, Alpha 0-100; maximum 256 colors)."
+msgstr "Një ngjyrë për rresht: R,G,B,Alpha (RGB 0-255, Alpha 0-100; maksimumi 256 ngjyra)."
+
+msgid "Custom chart palette"
+msgstr "Paletë e personalizuar e grafikëve"
+
+msgid "Default chart palette"
+msgstr "Paleta e paracaktuar e grafikëve"
+
+msgid "Upload chart palette"
+msgstr "Ngarko paletën e grafikëve"
+
+msgid "Restore default palette"
+msgstr "Rikthe paletën e paracaktuar"
+
+msgid "Remove chart palette"
+msgstr "Hiq paletën e grafikëve"
+
+msgid "Restore the default chart palette for this theme?"
+msgstr "Të rikthehet paleta e paracaktuar e grafikëve për këtë temë?"
+
+msgid "Chart palette uploaded"
+msgstr "Paleta e grafikëve u ngarkua"
+
+msgid "Default chart palette restored"
+msgstr "Paleta e paracaktuar e grafikëve u rikthye"
+
+msgid "Select a .color file smaller than 16 KB."
+msgstr "Zgjidhni një skedar .color më të vogël se 16 KB."
+
+msgid "The active visual theme has no assets directory. Install its theme files or select another theme to upload a chart palette."
+msgstr "Tema aktive vizuale nuk ka drejtori assets. Instaloni skedarët e temës ose zgjidhni një temë tjetër për të ngarkuar një paletë grafikësh."
+
+msgid "Selecting a color theme only previews its colors. Click 'Select as current theme' to activate it."
+msgstr "Zgjedhja e një teme ngjyrash vetëm parashikon ngjyrat e saj. Klikoni 'Zgjidh si temë aktuale' për ta aktivizuar."
+
+msgid "Chart palettes and logos belong to the active visual theme, not the previewed color theme."
+msgstr "Paletat e grafikëve dhe logot i përkasin temës aktive vizuale, jo temës së ngjyrave të parashikuara."
+
+msgid "Color theme (preview)"
+msgstr "Tema e ngjyrave (parashikim)"
+
+msgid "The themes storage is not writable. Check its file permissions before saving."
+msgstr "Magazinimi i temave nuk është i shkrueshëm. Kontrolloni lejet e skedarëve para ruajtjes."
+
+msgid "The recording will be saved with the correction."
+msgstr "Regjistrimi do të ruhet me korrigjimin."
+
+msgid "Create linked exercise"
+msgstr "Krijo ushtrim të lidhur"
+
+msgid "Questions will be shared between both exercises. Editing a shared question affects both exercises. Continue?"
+msgstr "Pyetjet do të ndahen midis të dy ushtrimeve. Redaktimi i një pyetjeje të ndarë ndikon në të dy ushtrimet. Vazhdoni?"
+
+msgid "Linked exercise created"
+msgstr "Ushtrimi i lidhur u krijua"
+
+msgid "My Files: total storage quota per user (MB)"
+msgstr "Skedarët e mi: kuota totale e magazinimit për përdorues (MB)"
+
+msgid "Maximum total size in MB of personal files owned by each user. 0 means unlimited. This does not affect course quotas or BuyCourses benefits."
+msgstr "Madhësia maksimale totale në MB e skedarëve personalë të secilit përdorues. 0 do të thotë e pakufizuar. Kjo nuk ndikon në kuotat e kursit ose përfitimet e BuyCourses."
+
+msgid "Dropbox: total storage quota per user (MB)"
+msgstr "Dropbox: kuota totale e magazinimit për përdorues (MB)"
+
+msgid "Maximum combined size of files uploaded by one user across courses. 0 means unlimited. Recipients do not incur a second charge."
+msgstr "Madhësia maksimale e kombinuar e skedarëve të ngarkuar nga një përdorues në kurse. 0 do të thotë e pakufizuar. Marrësit nuk ngarkohen dy herë."
+
+msgid "Dropbox: total storage quota per course (MB)"
+msgstr "Dropbox: kuota totale e magazinimit për kurs (MB)"
+
+msgid "Maximum combined size of Dropbox files for one course, including sessions. 0 means unlimited. Separate from the Documents course quota."
+msgstr "Madhësia maksimale e kombinuar e skedarëve Dropbox për një kurs, duke përfshirë sesionet. 0 do të thotë e pakufizuar. E ndarë nga kuota e Dokumenteve të kursit."
+
+msgid "Dropbox storage quotas are enabled. Please upload files from the new Dropbox interface."
+msgstr "Kuotat e magazinimit Dropbox janë të aktivizuara. Ju lutemi ngarkoni skedarët nga ndërfaqja e re e Dropbox."
+
+msgid "Your Dropbox storage quota has been reached. Delete some sent files or contact an administrator to increase the limit."
+msgstr "Kuota juaj e magazinimit Dropbox është arritur. Fshini disa skedarë të dërguar ose kontaktoni një administrator për të rritur kufirin."
+
+msgid "The Dropbox storage quota for this course has been reached. Delete some sent files or contact a teacher or administrator."
+msgstr "Kuota e magazinimit Dropbox për këtë kurs është arritur. Fshini disa skedarë të dërguar ose kontaktoni një mësues ose administrator."
+
+msgid "This file exceeds the maximum size allowed for Dropbox. Choose a smaller file."
+msgstr "Ky skedar tejkalon madhësinë maksimale të lejuar për Dropbox. Zgjidhni një skedar më të vogël."
+
+msgid "Show maximum score per question during the test"
+msgstr "Shfaq rezultatin maksimal për pyetje gjatë testit"
+
+msgid "Expired certificates"
+msgstr "Certifikata të skaduara"
+
+msgid "Disable account"
+msgstr "Çaktivizo llogarinë"
+
+msgid "Disable selected accounts"
+msgstr "Çaktivizo llogaritë e zgjedhura"
+
+msgid "Are you sure you want to disable the selected accounts?"
+msgstr "Jeni i sigurt që dëshironi të çaktivizoni llogaritë e zgjedhura?"
+
+msgid "Disabled users cannot sign in until an administrator reactivates their account."
+msgstr "Përdoruesit e çaktivizuar nuk mund të hyjnë derisa një administrator të riaktivizojë llogarinë e tyre."
+
+msgid "SVG only (maximum 256 KB)"
+msgstr "Vetëm SVG (maksimumi 256 KB)"
+
+msgid "The web updater must temporarily write to the whole Chamilo installation at %s to replace application code. Grant the web server write access only for the update, then restore restricted ownership and permissions. Do not use chmod 777."
+msgstr "Përditësuesi i uebit duhet përkohësisht të shkruajë në të gjithë instalimin e Chamilo te %s për të zëvendësuar kodin e aplikacionit. Jepini serverit të uebit akses shkrimi vetëm për përditësimin, pastaj rivendosni pronësinë dhe lejet e kufizuara. Mos përdorni chmod 777."
+
+msgid "Example Linux command (review before running): %s"
+msgstr "Shembull komande Linux (rishikoni para ekzekutimit): %s"
+
+msgid "Composer dependencies have changed or vendor/autoload.php is missing. The web updater deliberately preserves vendor/ and cannot finish this update without matching PHP dependencies. Deploy them separately as the deployment owner; do not run Composer as the web server user."
+msgstr "Varësitë e Composer kanë ndryshuar ose mungon vendor/autoload.php. Përditësuesi i uebit ruajtësisht ruan vendor/ dhe nuk mund ta përfundojë këtë përditësim pa varësitë e përputhshme PHP. Vendosini ato veçmas si pronari i vendosjes; mos ekzekutoni Composer si përdoruesi i serverit të uebit."
+
+msgid "The staged update does not contain compiled frontend entrypoints. Use a release package with public/build assets; Yarn is not required on a correctly packaged production server."
+msgstr "Përditësimi i përgatitur nuk përmban pikat e hyrjes së frontend-it të kompiluara. Përdorni një paketë lëshimi me asetet public/build; Yarn nuk kërkohet në një server prodhimi të paketuar saktë."
+
+msgid "The update package requires additional deployment steps before the installation can be considered complete. Review the warnings and install a complete release package."
+msgstr "Paketa e përditësimit kërkon hapa shtesë vendosjeje para se instalimi të konsiderohet i plotë. Rishikoni paralajmërimet dhe instaloni një paketë lëshimi të plotë."
+
+msgid "The PHP CLI used by the web updater is missing the mbstring extension (mb_ord, mb_strlen or mb_detect_encoding). Install or enable mbstring for the CLI PHP version, check php --ini and php -m, then retry cache:clear."
+msgstr "PHP CLI i përdorur nga përditësuesi i uebit i mungon shtesa mbstring (mb_ord, mb_strlen ose mb_detect_encoding). Instaloni ose aktivizoni mbstring për versionin CLI të PHP, kontrolloni php --ini dhe php -m, pastaj riprovoni cache:clear."
+
+msgid "Temporary update permissions"
+msgstr "Leje të përkohshme përditësimi"
+
+msgid "The web server must temporarily write to the Chamilo code to apply this update. Review the actual installation path and account before running commands. Never use chmod 777."
+msgstr "Serveri i uebit duhet përkohësisht të shkruajë në kodin e Chamilo për të aplikuar këtë përditësim. Rishikoni shtegun aktual të instalimit dhe llogarinë para se të ekzekutoni komandat. Mos përdorni kurrë chmod 777."
+
+msgid "Restore permissions after the update"
+msgstr "Rivendosni lejet pas përditësimit"
+
+msgid "These commands use the original root and var directory owners captured at the first apply-plan check. They are examples only: do not run recursive ownership changes on installations with mixed file ownership. Restore ACLs and file modes separately if necessary."
+msgstr "Këto komanda përdorin pronarët origjinalë të drejtorive root dhe var të kapur në kontrollin e parë apply-plan. Janë vetëm shembuj: mos ekzekutoni ndryshime rekursive pronësie në instalime me pronësi të përzier skedarësh. Rivendosni ACL-të dhe mënyrat e skedarëve veçmas nëse është e nevojshme."
+
+msgid "The original ownership snapshot could not be saved. Record ownership manually before changing permissions."
+msgstr "Pamja e pronësisë origjinale nuk mund të ruhej. Regjistroni pronësinë manualisht para se të ndryshoni lejet."
+
+msgid "Only use these example commands if the installation originally had uniform ownership. Restore any mixed ownership or ACLs from your own backup."
+msgstr "Përdorni këto komanda shembull vetëm nëse instalimi fillimisht kishte pronësi uniforme. Rivendosni çdo pronësi të përzier ose ACL nga kopja juaj rezervë."
+
+msgid "Database migrations can modify the database. Select them only after confirming backups and permissions."
+msgstr "Migrimet e bazës së të dhënave mund të ndryshojnë bazën e të dhënave. Zgjidhini ato vetëm pasi të keni konfirmuar kopjet rezervë dhe lejet."
+
+msgid "These commands can modify the cache or the database. Confirm backups before continuing."
+msgstr "Këto komanda mund të ndryshojnë cache-in ose bazën e të dhënave. Konfirmoni kopjet rezervë para se të vazhdoni."
+
+msgid "I understand that database migrations can modify the database."
+msgstr "Kuptoj se migrimet e bazës së të dhënave mund të ndryshojnë bazën e të dhënave."
+
+msgid "Post-apply actions are blocked because the release package readiness checks failed. Resolve those errors and review post-apply checks again."
+msgstr "Veprimet pas aplikimit janë bllokuar sepse kontrollet e gatishmërisë së paketës së lëshimit dështuan. Zgjidhni ato gabime dhe rishikoni përsëri kontrollet pas aplikimit."
+
+msgid "The import finished, but some content could not be restored: %s"
+msgstr "Importi përfundoi, por disa përmbajtje nuk mund të rivendoseshin: %s"
+
+msgid "SCORM learning paths were not imported. To import them, enable SCORM import within course import in the learning path settings."
+msgstr "Shtigjet e të nxënit SCORM nuk u importuan. Për t’i importuar, aktivizoni importin SCORM brenda importit të kursit në cilësimet e shtegut të të nxënit."
+
+msgid "Number of users by language"
+msgstr "Numri i përdoruesve sipas gjuhës"
+
+msgid "All languages"
+msgstr "Të gjitha gjuhët"
+
+msgid "Select a ZIP file smaller than 10 MB."
+msgstr "Zgjidhni një skedar ZIP më të vogël se 10 MB."
+
+msgid "Color theme imported"
+msgstr "Tema e ngjyrave u importua"
+
+msgid "Theme renamed"
+msgstr "Tema u riemërtua"
+
+msgid "Delete color theme"
+msgstr "Fshi temën e ngjyrave"
+
+msgid "Delete this theme permanently? This is only possible when it is not in use."
+msgstr "Ta fshini përgjithmonë këtë temë? Kjo është e mundur vetëm kur ajo nuk është në përdorim."
+
+msgid "Theme deleted"
+msgstr "Tema u fshi"
+
+msgid "Import color theme ZIP"
+msgstr "Importo ZIP të temës së ngjyrave"
+
+msgid "New theme name"
+msgstr "Emri i ri i temës"
+
+msgid "Import theme ZIP"
+msgstr "Importo temën ZIP"
+
+msgid "Export theme ZIP"
+msgstr "Eksporto temën ZIP"
+
+msgid "Rename theme"
+msgstr "Riemërto temën"
+
+msgid "Delete theme"
+msgstr "Fshi temën"
+
+msgid "Certificates whose validity period has ended."
+msgstr "Certifikata të cilave u ka mbaruar periudha e vlefshmërisë."
+
+msgid "External ID"
+msgstr "ID e jashtme"
+
+msgid "Generate TXT"
+msgstr "Gjenero TXT"
+
+msgid "Generate XLSX"
+msgstr "Gjenero XLSX"
+
+msgid "Allow inviting non-friends to social groups"
+msgstr "Lejo ftesën e jo-miqve në grupet sociale"
+
+msgid "By default (off), the admin or moderator of a social group can only invite their own friends to it. Enable this to let them invite any user of the platform."
+msgstr "Si parazgjedhje (joaktive), administratori ose moderatori i një grupi social mund të ftojë vetëm miqtë e vet. Aktivizojeni këtë për t’i lejuar të ftojnë çdo përdorues të platformës."
+
+msgid "Some of the selected users cannot be invited and were skipped"
+msgstr "Disa nga përdoruesit e përzgjedhur nuk mund të ftohen dhe u anashkaluan"
+
+msgid "Your first message in this thread must contain at least %d words (currently %d)."
+msgstr "Mesazhi juaj i parë në këtë temë duhet të përmbajë të paktën %d fjalë (aktualisht %d)."
+
+msgid "Your next messages in this thread must contain at least %d words (currently %d)."
+msgstr "Mesazhet tuaja të ardhshme në këtë temë duhet të përmbajnë të paktën %d fjalë (aktualisht %d)."
+
+msgid "Share of the thread's posts"
+msgstr "Pjesa e postimeve të temës"
+
+msgid "AI course analyzer is disabled for this course."
+msgstr "Analizuesi AI i kursit është i çaktivizuar për këtë kurs."
+
+msgid "AI-assisted skills mapping"
+msgstr "Hartëzimi i aftësive me ndihmën e AI"
+
+msgid "Add selected skills to referential and Gradebook"
+msgstr "Shto aftësitë e përzgjedhura te referenciali dhe Gradebook"
+
+msgid "Analyzing course, please wait…"
+msgstr "Po analizohet kursi, ju lutemi prisni…"
+
+msgid "Back to AI course analyzer"
+msgstr "Kthehu te analizuesi AI i kursit"
+
+msgid "Course content and existing skills may be sent to an external AI provider. Only continue if sharing is authorized."
+msgstr "Përmbajtja e kursit dhe aftësitë ekzistuese mund të dërgohen te një ofrues i jashtëm AI. Vazhdoni vetëm nëse ndarja është e autorizuar."
+
+msgid "Criteria"
+msgstr "Kriteret"
+
+msgid "Existing skill"
+msgstr "Aftësi ekzistuese"
+
+msgid "Match course content with existing skills or propose new skills for administrator approval."
+msgstr "Përputhni përmbajtjen e kursit me aftësitë ekzistuese ose propozoni aftësi të reja për miratim nga administratori."
+
+msgid "New skill"
+msgstr "Aftësi e re"
+
+msgid "Only a platform administrator can create new skills."
+msgstr "Vetëm një administrator i platformës mund të krijojë aftësi të reja."
+
+msgid "Parent skill"
+msgstr "Aftësia prind"
+
+msgid "Review all suggestions before adding skills. AI suggestions never change the referential automatically."
+msgstr "Rishikoni të gjitha sugjerimet para se të shtoni aftësi. Sugjerimet e AI nuk e ndryshojnë kurrë automatikisht referencialin."
+
+msgid "Review suggested skills"
+msgstr "Rishiko aftësitë e sugjeruara"
+
+msgid "Suggest skills for this course"
+msgstr "Sugjero aftësi për këtë kurs"
+
+msgid "The selected session is used for analysis. Approved skills are attached to the main course Gradebook."
+msgstr "Sesioni i përzgjedhur përdoret për analizë. Aftësitë e miratuara bashkëngjiten te Gradebook i kursit kryesor."
+
+msgid "You can review suggestions, but you do not have permission to assign skills to Gradebook."
+msgstr "Mund t’i rishikoni sugjerimet, por nuk keni leje për t’u caktuar aftësi Gradebook-ut."
+
+msgid "Invalid JSON syntax"
+msgstr "Sintaksë JSON e pavlefshme"
+
+msgid "Conversations"
+msgstr "Bisedat"
+
+msgid "Published and archived trees are read-only. To make changes, duplicate the tree, edit the new draft, and publish it. Publishing a new tree automatically archives the previously published tree for the same portal."
+msgstr "Pemët e publikuara dhe të arkivuara janë vetëm për lexim. Për të bërë ndryshime, dyfishoni pemën, redaktoni draftin e ri dhe publikojeni. Publikimi i një peme të re arkivon automatikisht pemën e publikuar më parë për të njëjtin portal."
+
+msgid "Use View conversations on any tree to review its conversation logs, even when the count is zero."
+msgstr "Përdorni Shiko bisedat në çdo pemë për të rishikuar regjistrat e bisedave, edhe kur numri është zero."
+
+msgid "Download an example file, edit its questions and options, then import it. The examples work without an existing ticket project; add ticket escalation after importing if needed."
+msgstr "Shkarkoni një skedar shembull, redaktoni pyetjet dhe opsionet e tij, pastaj importojeni. Shembujt funksionojnë pa një projekt ekzistues biletash; shtoni eskalimin e biletave pas importit nëse nevojitet."
+
+msgid "Download JSON example"
+msgstr "Shkarko shembullin JSON"
+
+msgid "Download CSV example"
+msgstr "Shkarko shembullin CSV"
+
+msgid "Page backgrounds"
+msgstr "Sfondet e faqeve"
+
+msgid "Images shown at the bottom of some pages, repeated horizontally. Upload a PNG, JPEG or WebP image (2 MB maximum) to replace one, or hide it."
+msgstr "Imazhe që shfaqen në fund të disa faqeve, të përsëritura horizontalisht. Ngarkoni një imazh PNG, JPEG ose WebP (maksimumi 2 MB) për të zëvendësuar njërin, ose fshiheni."
+
+msgid "Uploaded image"
+msgstr "Imazhi i ngarkuar"
+
+msgid "Image of the theme"
+msgstr "Imazhi i temës"
+
+msgid "Restore the image of the theme"
+msgstr "Rikthe imazhin e temës"
+
+msgid "Select a PNG, JPEG or WebP image smaller than 2 MB."
+msgstr "Përzgjidhni një imazh PNG, JPEG ose WebP më të vogël se 2 MB."
+
+msgid "Delete the uploaded image and restore the image of the theme?"
+msgstr "Të fshihet imazhi i ngarkuar dhe të rikthehet imazhi i temës?"
+
+msgid "Theme image restored"
+msgstr "Imazhi i temës u rikthye"
+
+msgid "Login page (visitors who are not signed in)"
+msgstr "Faqja e hyrjes (vizitorët që nuk janë të identifikuar)"
+
+msgid "Interface of signed-in users"
+msgstr "Ndërfaqja e përdoruesve të identifikuar"
+
+msgid "Too many results. Please refine your search."
+msgstr "Shumë rezultate. Ju lutemi përmirësoni kërkimin."
+
+msgid "Password fortress: visual preview"
+msgstr "Kështjella e fjalëkalimit: pamje paraprake vizuale"
+
+msgid "Try an example password to explore the visual indicator. Do not enter a real password here."
+msgstr "Provoni një fjalëkalim shembull për të eksploruar treguesin vizual. Mos vendosni një fjalëkalim të vërtetë këtu."
+
+msgid "Example password"
+msgstr "Fjalëkalim shembull"
+
+msgid "Show or hide example password"
+msgstr "Shfaq ose fshih fjalëkalimin shembull"
+
+msgid "Illustration only. Passwords are not submitted or stored, and the existing security rules still apply."
+msgstr "Vetëm ilustrim. Fjalëkalimet nuk dërgohen dhe nuk ruhen, dhe rregullat ekzistuese të sigurisë vazhdojnë të zbatohen."
+
+msgid "Illustration only. The configured password policy is enforced by the existing form validation."
+msgstr "Vetëm ilustrim. Politika e konfiguruar e fjalëkalimit zbatohet nga validimi ekzistues i formularit."
+
+msgid "Unprotected"
+msgstr "I pambrojtur"
+
+msgid "Fence"
+msgstr "Gardh"
+
+msgid "Palisade"
+msgstr "Palizadë"
+
+msgid "Stone walls"
+msgstr "Mure guri"
+
+msgid "Castle"
+msgstr "Kështjellë"
+
+msgid "Fortified castle"
+msgstr "Kështjellë e fortifikuar"
+
+msgid "Visual guide only"
+msgstr "Vetëm udhëzues vizual"
+
+msgid "Treasure stolen"
+msgstr "Thesari u vodh"
+
+msgid "Attack blocked"
+msgstr "Sulmi u bllokua"
+
+msgid "Automation"
+msgstr "Automatizim"
+
+msgid "Configure actions to run when the course opens or closes."
+msgstr "Konfiguroni veprimet që të ekzekutohen kur kursi hapet ose mbyllet."
+
+msgid "Course opens now"
+msgstr "Kursi hapet tani"
+
+msgid "Course ends now"
+msgstr "Kursi mbaron tani"
+
+msgid "Add action"
+msgstr "Shto veprim"
+
+msgid "Configured actions"
+msgstr "Veprimet e konfiguruara"
+
+msgid "No actions configured"
+msgstr "Nuk ka veprime të konfiguruara"
+
+msgid "Make content visible"
+msgstr "Bëj përmbajtjen të dukshme"
+
+msgid "Make content invisible"
+msgstr "Bëj përmbajtjen të padukshme"
+
+msgid "Send survey invitation"
+msgstr "Dërgo ftesë për anketë"
+
+msgid "Send certificates to students"
+msgstr "Dërgo certifikata studentëve"
+
+msgid "Change course visibility"
+msgstr "Ndrysho dukshmërinë e kursit"
+
+msgid "Execute the configured course actions now? Completed actions will not run again."
+msgstr "Të ekzekutohen tani veprimet e konfiguruara të kursit? Veprimet e përfunduara nuk do të ekzekutohen përsëri."
+
+msgid "Unable to load automation"
+msgstr "Nuk mund të ngarkohet automatizimi"
+
+msgid "Automation action failed"
+msgstr "Veprimi i automatizimit dështoi"
+
+msgid "pending"
+msgstr "në pritje"
+
+msgid "running"
+msgstr "në ekzekutim"
+
+msgid "success"
+msgstr "sukses"
+
+msgid "This action is already configured."
+msgstr "Ky veprim është tashmë i konfiguruar."
+
+msgid "Personality survey"
+msgstr "Anketë personaliteti"
+
+msgid "Personality surveys use preference categories and do not generate grades."
+msgstr "Anketat e personalitetit përdorin kategori preferencash dhe nuk gjenerojnë nota."
+
+msgid "Personality categories"
+msgstr "Kategoritë e personalitetit"
+
+msgid "Define preference categories before adding personality questions. Each answer option must belong to a category."
+msgstr "Përcaktoni kategoritë e preferencave para se të shtoni pyetje personaliteti. Çdo opsion përgjigjeje duhet t’i përkasë një kategorie."
+
+msgid "Personality category"
+msgstr "Kategori personaliteti"
+
+msgid "Select a personality category for every answer option. The survey will display a preference profile, not a grade."
+msgstr "Zgjidhni një kategori personaliteti për çdo opsion përgjigjeje. Anketa do të shfaqë një profil preferencash, jo një notë."
+
+msgid "Every personality option must have a valid category."
+msgstr "Çdo opsion personaliteti duhet të ketë një kategori të vlefshme."
+
+msgid "Could not add category"
+msgstr "Nuk u shtua kategoria"
+
+msgid "Category choice"
+msgstr "Zgjedhje kategorie"
+
+msgid "Most / least agreement"
+msgstr "Më shumë / më pak dakordësi"
+
+msgid "Agreement scale"
+msgstr "Shkalla e dakordësisë"
+
+msgid "Preference ranking"
+msgstr "Renditje preferencash"
+
+msgid "Survey type"
+msgstr "Lloji i anketës"
+
+msgid "Preference scores are descriptive, not grades or a clinical assessment."
+msgstr "Rezultatet e preferencave janë përshkruese, jo nota apo vlerësim klinik."
+
+msgid "Preference score"
+msgstr "Rezultati i preferencës"
+
+msgid "Your personality profile"
+msgstr "Profili juaj i personalitetit"
+
+msgid "Personality profile — all learners"
+msgstr "Profili i personalitetit — të gjithë nxënësit"
+
+msgid "Most like me"
+msgstr "Më së shumti si unë"
+
+msgid "Least like me"
+msgstr "Më së paku si unë"
+
+msgid "Use the arrows to rank these options from most to least preferred."
+msgstr "Përdorni shigjetat për t’i renditur këto opsione nga më i preferuari te më pak i preferuari."
+
+msgid "Select rating"
+msgstr "Zgjidhni vlerësimin"
+
+msgid "Download configuration for debugging"
+msgstr "Shkarkoni konfigurimin për diagnostikim"
+
+msgid "The download excludes confidential values. Review the file before sharing it."
+msgstr "Shkarkimi përjashton vlerat konfidenciale. Rishikoni skedarin para se ta ndani."
+
+msgid "The selected file is empty."
+msgstr "Skedari i zgjedhur është bosh."
+
+msgid "ZIP uploads are unavailable on this server."
+msgstr "Ngarkimet ZIP nuk janë të disponueshme në këtë server."
+
+msgid "The selected ZIP file is invalid."
+msgstr "Skedari ZIP i zgjedhur është i pavlefshëm."
+
+msgid "The selected ZIP file contains no non-empty files."
+msgstr "Skedari ZIP i zgjedhur nuk përmban skedarë jo bosh."
+
+msgid "Teachers can use JavaScript in WYSIWYG editors"
+msgstr "Mësuesit mund të përdorin JavaScript në redaktorët WYSIWYG"
+
+msgid "When disabled, apply the teacher HTMLPurifier profile to content that was explicitly marked as trusted teacher HTML. Scripts and unsafe HTML attributes are removed from those paths. This is a global setting for all access URLs."
+msgstr "Kur çaktivizohet, zbatohet profili HTMLPurifier i mësuesit për përmbajtjen e shënuar shprehimisht si HTML e besuar e mësuesit. Skriptet dhe atributet e pasigurta HTML hiqen nga ato rrugë. Ky është një cilësim global për të gjitha URL-të e aksesit."
+
+msgid "Already attempted"
+msgstr "Tashmë e provuar"
+
+msgid "Show learners the time spent in the course"
+msgstr "Tregoju nxënësve kohën e kaluar në kurs"
+
+msgid "Time spent clock can be changed by course"
+msgstr "Ora e kohës së kaluar mund të ndryshohet sipas kursit"
+
+msgid "Display, on every page of a course including the learning paths, a clock showing learners the total time they have spent in the course, as counted by the course tracking. It keeps running while the learner is active and stops after the maximum inactivity time considered by the tracking."
+msgstr "Shfaq, në çdo faqe të një kursi duke përfshirë shtigjet e të nxënit, një orë që u tregon nxënësve kohën totale që kanë kaluar në kurs, siç numërohet nga gjurmimi i kursit. Vazhdon të punojë ndërsa nxënësi është aktiv dhe ndalet pas kohës maksimale të pasivitetit të konsideruar nga gjurmimi."
+
+msgid "When enabled, teachers can choose in the course settings whether their course shows learners the time spent in the course, instead of following the platform setting."
+msgstr "Kur aktivizohet, mësuesit mund të zgjedhin në cilësimet e kursit nëse kursi i tyre u tregon nxënësve kohën e kaluar në kurs, në vend që të ndjekë cilësimin e platformës."
+
+msgid "Access conditions before a test"
+msgstr "Kushte aksesi para një testi"
+
+msgid "Lets teachers keep a test, such as a final exam, closed until the learner has spent a minimum time in the course and has filled in a required profile field."
+msgstr "Lejon mësuesit të mbajnë një test, si një provim përfundimtar, të mbyllur derisa nxënësi të ketë kaluar një kohë minimale në kurs dhe të ketë plotësuar një fushë të detyrueshme të profilit."
+
+msgid "You do not meet the conditions to start this test yet."
+msgstr "Nuk i plotësoni ende kushtet për të filluar këtë test."
+
+msgid "Access conditions"
+msgstr "Kushte aksesi"
+
+msgid "The learner can only start the test once these conditions are met. Teachers are not concerned."
+msgstr "Nxënësi mund të fillojë testin vetëm pasi të plotësohen këto kushte. Mësuesit nuk preken."
+
+msgid "Time spent in the course, as the course reports count it. 0 sets no minimum."
+msgstr "Koha e kaluar në kurs, siç e numërojnë raportet e kursit. 0 nuk vendos minimum."
+
+msgid "Minimum time in the course before starting the test (in minutes)"
+msgstr "Koha minimale në kurs para fillimit të testit (në minuta)"
+
+msgid "Profile field required before starting the test"
+msgstr "Fusha e profilit e kërkuar para fillimit të testit"
+
+msgid "The learner can choose not to fill in this field"
+msgstr "Nxënësi mund të zgjedhë të mos e plotësojë këtë fushë"
+
+msgid "Question asked to the learner, answered with Yes or No. No starts the test without the field."
+msgstr "Pyetje e bërë nxënësit, e përgjigjur me Po ose Jo. Jo e fillon testin pa fushën."
+
+msgid "Question asked before filling in the field"
+msgstr "Pyetje e bërë para plotësimit të fushës"
+
+msgid "You must spend {0} more in this course before starting this test."
+msgstr "Duhet të kaloni edhe {0} në këtë kurs para se të filloni këtë test."
+
+msgid "Time spent in the course: {0} of {1}"
+msgstr "Koha e kaluar në kurs: {0} nga {1}"
+
+msgid "Your {0} is required to start this test."
+msgstr "{0} juaj kërkohet për të filluar këtë test."
+
+msgid "Digits only"
+msgstr "Vetëm shifra"
+
+msgid "Please enter at least 3 digits."
+msgstr "Ju lutemi shkruani të paktën 3 shifra."
+
+msgid "The value could not be saved."
+msgstr "Vlera nuk mund të ruhej."
+
+msgid "{0} h {1} min"
+msgstr "{0} o {1} min"
+
+msgid "Access conditions in JSON"
+msgstr "Kushtet e aksesit në JSON"
+
+msgid "The saved JSON is invalid. Edit it, or save the fields above to replace it."
+msgstr "JSON i ruajtur është i pavlefshëm. Redaktojeni, ose ruani fushat më sipër për ta zëvendësuar."
+
+msgid "Edit the JSON"
+msgstr "Redaktoni JSON-in"
+
+msgid "The JSON of the access conditions must be a JSON object."
+msgstr "JSON i kushteve të aksesit duhet të jetë një objekt JSON."
+
+msgid "Enable the CAS sign-in button when the server and portal URL are correctly configured."
+msgstr "Aktivizoni butonin e hyrjes CAS kur serveri dhe URL e portalit janë konfiguruar saktë."
+
+msgid "Use false to disable automatic creation, platform to use CAS attributes, or extldap to use the configured LDAP directory."
+msgstr "Përdorni false për të çaktivizuar krijimin automatik, platform për të përdorur atributet CAS, ose extldap për të përdorur drejtorinë LDAP të konfiguruar."
+
+msgid "Select CAS1, CAS2 (default), or CAS3. TLS is always required. The legacy SAML 1.1 protocol is not supported."
+msgstr "Zgjidhni CAS1, CAS2 (parazgjedhje), ose CAS3. TLS kërkohet gjithmonë. Protokolli i vjetër SAML 1.1 nuk mbështetet."
+
+msgid "Update the first name, last name and email from the configured LDAP directory over verified LDAPS. Roles and passwords are never synchronized by CAS."
+msgstr "Përditësoni emrin, mbiemrin dhe emailin nga drejtoria LDAP e konfiguruar përmes LDAPS të verifikuar. Rolet dhe fjalëkalimet nuk sinkronizohen kurrë nga CAS."
+
+msgid "User authentication method not allowed"
+msgstr "Metoda e autentifikimit të përdoruesit nuk lejohet"
+
+msgid "Two-factor authentication is required for this account."
+msgstr "Autentifikimi me dy faktorë kërkohet për këtë llogari."
+
+msgid "Migration completed with warnings"
+msgstr "Migrimi përfundoi me paralajmërime"
+
+msgid "Recoverable data issues recorded:"
+msgstr "Probleme të rikuperueshme të të dhënave të regjistruara:"
+
+msgid "Review affected content before use. The full report is available on the server at:"
+msgstr "Rishikoni përmbajtjen e prekur para përdorimit. Raporti i plotë është i disponueshëm në server te:"
+
+msgid "Unable to summarize migration data issues. Ask the server administrator to check var/log/migration-data-issues."
+msgstr "Nuk mund të përmblidhen problemet e të dhënave të migrimit. Kërkojini administratorit të serverit të kontrollojë var/log/migration-data-issues."
+
+msgid "Download the migration report (global administrator login required)"
+msgstr "Shkarkoni raportin e migrimit (kërkohet hyrja e administratorit global)"
+
+msgid "Assign scores"
+msgstr "Cakto pikët"
+
+msgid "Assign these scores to the selected questions?"
+msgstr "T’u caktohen këto pikë pyetjeve të zgjedhura?"
+
+msgid "Below-full-score attempts"
+msgstr "Përpjekje me pikë nën maksimum"
+
+msgid "Edit classification"
+msgstr "Ndrysho klasifikimin"
+
+msgid "Full-score attempts"
+msgstr "Përpjekje me pikë të plota"
+
+msgid "Occurrences"
+msgstr "Ndodhje"
+
+msgid "Only unused single-answer questions owned by this context can receive bulk scores."
+msgstr "Vetëm pyetjet e papërdorura me një përgjigje të vetme që i përkasin këtij konteksti mund të marrin pikë në masë."
+
+msgid "Question classification updated"
+msgstr "Klasifikimi i pyetjes u përditësua"
+
+msgid "Question scores updated"
+msgstr "Pikët e pyetjeve u përditësuan"
+
+msgid "Questions in test"
+msgstr "Pyetjet në test"
+
+msgid "Statistics count completed, graded attempts in this course and session, using the current maximum question score. Partial scores count as below full score."
+msgstr "Statistikat numërojnë përpjekjet e përfunduara dhe të vlerësuara në këtë kurs dhe sesion, duke përdorur pikën maksimale aktuale të pyetjes. Pikët e pjesshme llogariten si nën pikën e plotë."
+
+msgid "Antivirus scan report"
+msgstr "Raporti i skanimit antivirus"
+
+msgid "Enable antivirus upload scanning"
+msgstr "Aktivizo skanimin antivirus të ngarkimeve"
+
+msgid "Require a successful ClamAV scan for protected upload paths. Configure the daemon before enabling this setting. This setting is global for all access URLs."
+msgstr "Kërko një skanim të suksesshëm ClamAV për shtigjet e mbrojtura të ngarkimit. Konfiguro demonin para se ta aktivizosh këtë cilësim. Ky cilësim është global për të gjitha URL-të e aksesit."
+
+msgid "Infected"
+msgstr "I infektuar"
+
+msgid "Scan error"
+msgstr "Gabim skanimi"
+
+msgid "Threat"
+msgstr "Kërcënim"
+
+msgid "Size (bytes)"
+msgstr "Madhësia (bajte)"
+
+msgid "Export includes up to 10000 matching scans. Dates are in UTC."
+msgstr "Eksporti përfshin deri në 10000 skanime përputhëse. Datat janë në UTC."
+
+msgid "File upload rejected by antivirus."
+msgstr "Ngarkimi i skedarit u refuzua nga antivirusi."
+
+msgid "File upload rejected: antivirus scan could not be completed."
+msgstr "Ngarkimi i skedarit u refuzua: skanimi antivirus nuk mund të përfundonte."
+
+msgid "File upload rejected: antivirus audit is unavailable."
+msgstr "Ngarkimi i skedarit u refuzua: auditimi antivirus nuk është i disponueshëm."
+
+msgid "Session ID"
+msgstr "ID e sesionit"
+
+msgid "Each row represents a scan, not necessarily a separate upload."
+msgstr "Çdo rresht përfaqëson një skanim, jo domosdoshmërisht një ngarkim të veçantë."
+
+msgid "Total scans"
+msgstr "Skanime gjithsej"
+
+msgid "No threat detected"
+msgstr "Nuk u zbulua kërcënim"
+
+msgid "HTTP upload"
+msgstr "Ngarkim HTTP"
+
+msgid "Resource storage"
+msgstr "Ruajtja e burimeve"
+
+msgid "Asset storage"
+msgstr "Ruajtja e aseteve"
+
+msgid "ZIP entry"
+msgstr "Hyrje ZIP"
+
+msgid "SCORM package"
+msgstr "Paketa SCORM"
+
+msgid "SCORM entry"
+msgstr "Hyrje SCORM"
+
+msgid "((user_first_name)),<br /><br />You have obtained the certificate of the course ((course_title)).<br />You can view it here: ((certificate_link))"
+msgstr "((user_first_name)),<br /><br />Keni marrë certifikatën e kursit ((course_title)).<br />Mund ta shikoni këtu: ((certificate_link))"
+
+msgid "Learners who reached the minimum certification score ({0}%) are highlighted in green."
+msgstr "Nxënësit që kanë arritur pikën minimale të certifikimit ({0}%) theksohen me të gjelbër."
+
+msgid "List by documents"
+msgstr "Listë sipas dokumenteve"
+
+msgid "List by users"
+msgstr "Listë sipas përdoruesve"
+
+msgid "%s Completed"
+msgstr "%s e përfunduar"
+
+msgid "Received invitations"
+msgstr "Ftesat e marra"
+
+msgid "Quick test: %s"
+msgstr "Test i shpejtë: %s"
+
+msgid "Quick test: Document"
+msgstr "Test i shpejtë: Dokument"
+
+msgid "Invitation history"
+msgstr "Historiku i ftesave"
+
+msgid "No invitation history found"
+msgstr "Nuk u gjet historik ftesash"
+
+msgid "Invitation history records messages accepted by Chamilo, not confirmed email delivery."
+msgstr "Historiku i ftesave regjistron mesazhet e pranuara nga Chamilo, jo dorëzimin e konfirmuar të emailit."
+
+msgid "Additional email addresses"
+msgstr "Adresa email shtesë"
+
+msgid "Enter up to 50 external email addresses separated by commas, semicolons or line breaks. Existing invitations are not resent unless requested."
+msgstr "Vendosni deri në 50 adresa email të jashtme të ndara me presje, pikëpresje ose ndërprerje rreshti. Ftesat ekzistuese nuk ridërgohen përveçse nëse kërkohet."
+
+msgid "Automatically invite newly enrolled learners"
+msgstr "Fto automatikisht nxënësit e sapo regjistruar"
+
+msgid "New enrollments are processed by the scheduled survey invitation command while the survey is open."
+msgstr "Regjistrimet e reja përpunohen nga komanda e planifikuar e ftesave të anketës sa kohë që anketa është e hapur."
+
+msgid "Some external invitations could not be sent. Check the mail configuration and retry the failed recipients."
+msgstr "Disa ftesa të jashtme nuk mund të dërgoheshin. Kontrolloni konfigurimin e postës dhe riprovoni marrësit e dështuar."
+
+msgid "Subscription column in the learner sessions report"
+msgstr "Kolona e abonimit në raportin e sesioneve të nxënësit"
+
+msgid "In the reporting page of a learner, add a column to the list of session courses to subscribe the learner to a course of the session or unsubscribe them from it, one course at a time or several at once."
+msgstr "Në faqen e raportimit të një nxënësi, shto një kolonë në listën e kurseve të sesionit për ta abonuar nxënësin në një kurs të sesionit ose për ta çabonuar prej tij, një kurs në të njëjtën kohë ose disa njëherësh."
+
+msgid "Sessions progress summary in the learner report"
+msgstr "Përmbledhja e progresit të sesioneve në raportin e nxënësit"
+
+msgid "In the reporting page of a learner, show the average progress in each session, the time spent during the last week with an exportable detail, and a summary of the time spent per week over the last 52 weeks."
+msgstr "Në faqen e raportimit të një nxënësi, shfaq progresin mesatar në çdo sesion, kohën e shpenzuar gjatë javës së fundit me një detaj të eksportueshëm, dhe një përmbledhje të kohës së shpenzuar për javë gjatë 52 javëve të fundit."
+
+msgid "Show the theoretical time of courses"
+msgstr "Shfaq kohën teorike të kurseve"
+
+msgid "Show the expected time to spend in each course next to the time actually spent, in the reporting page of a learner and in the session summary page. The expected time is read from the course extra field with the identifier 'theoretical_time', which has to be created first."
+msgstr "Shfaq kohën e pritur për t’u shpenzuar në çdo kurs pranë kohës së shpenzuar realisht, në faqen e raportimit të një nxënësi dhe në faqen e përmbledhjes së sesionit. Koha e pritur lexohet nga fusha shtesë e kursit me identifikuesin 'theoretical_time', e cila duhet të krijohet më parë."
+
+msgid "The original calculated variables are unavailable. Existing variations are preserved if the calculation is unchanged."
+msgstr "Ndryshorët origjinale të llogaritura nuk janë të disponueshme. Variacionet ekzistuese ruhen nëse llogaritja nuk ndryshon."
+
+msgid "Theoretical time"
+msgstr "Koha teorike"
+
+msgid "Synthesis"
+msgstr "Sintezë"
+
+msgid "Average progress in sessions"
+msgstr "Progresi mesatar në sesione"
+
+msgid "Time spent in courses last week"
+msgstr "Koha e shpenzuar në kurse javën e fundit"
+
+msgid "Session progress"
+msgstr "Progresi i sesionit"
+
+msgid "Weekly time spent summary"
+msgstr "Përmbledhja javore e kohës së shpenzuar"
+
+msgid "Time report"
+msgstr "Raporti i kohës"
+
+msgid "Starting access date"
+msgstr "Data e fillimit të hyrjes"
+
+msgid "Ending access date"
+msgstr "Data e mbarimit të hyrjes"
+
+msgid "Email preview"
+msgstr "Parapamja e emailit"
+
+msgid "This preview uses your own recipient details. Remote images and links are disabled."
+msgstr "Kjo parapamje përdor detajet tuaja të marrësit. Imazhet dhe lidhjet e largëta janë çaktivizuar."
+
+msgid "The email preview is unavailable."
+msgstr "Parapamja e emailit nuk është e disponueshme."
+
+msgid "Complete all learning paths before notifying the teacher."
+msgstr "Përfundoni të gjitha shtigjet e të nxënit para se të njoftoni mësuesin."
+
+msgid "No teacher is available to receive the notification."
+msgstr "Nuk ka asnjë mësues të disponueshëm për të marrë njoftimin."
+
+msgid "Enroll the new user as a learner (optional)."
+msgstr "Regjistroni përdoruesin e ri si nxënës (opsionale)."
+
+msgid "The user was created, but some enrollments could not be completed. Check the course and session subscriptions."
+msgstr "Përdoruesi u krijua, por disa regjistrime nuk mund të përfundonin. Kontrolloni abonimet e kursit dhe të sesionit."
+
+msgid "Enrollment-relative announcement"
+msgstr "Njoftim relativ ndaj regjistrimit"
+
+msgid "Enrollment-relative announcements"
+msgstr "Njoftime relative ndaj regjistrimit"
+
+msgid "Add enrollment-relative announcement"
+msgstr "Shto njoftim relativ ndaj regjistrimit"
+
+msgid "Days after enrollment"
+msgstr "Ditë pas regjistrimit"
+
+msgid "Messages are scheduled from each learner’s registration date. Dates before the announcement was created are skipped."
+msgstr "Mesazhet planifikohen nga data e regjistrimit të çdo nxënësi. Datat para krijimit të njoftimit anashkalohen."
+
+msgid "Enter a valid subject, message and number of days within the session duration."
+msgstr "Vendosni një subjekt, mesazh dhe numër ditësh të vlefshëm brenda kohëzgjatjes së sesionit."
+
+msgid "Needs review"
+msgstr "Kërkon rishikim"
+
+msgid "Delete announcement and delivery history"
+msgstr "Fshi njoftimin dhe historikun e dërgimit"
+
+msgid "Based on learner enrollment"
+msgstr "Bazuar në regjistrimin e nxënësit"
+
+msgid "Browser local time"
+msgstr "Koha lokale e shfletuesit"
+
+msgid "Fixed-date announcements processed"
+msgstr "Njoftimet me datë fikse u përpunuan"
+
+msgid "Invalid dispatch date."
+msgstr "Datë e pavlefshme dërgimi."
+
+msgid "Reference date"
+msgstr "Data e referencës"
+
+msgid "Remove attachment"
+msgstr "Hiq bashkëngjitjen"
+
+msgid "Schedule type"
+msgstr "Lloji i planifikimit"
+
+msgid "Send pending announcements"
+msgstr "Dërgo njoftimet në pritje"
+
+msgid "Send pending announcements for this session?"
+msgstr "Të dërgohen njoftimet në pritje për këtë sesion?"
+
+msgid "Some announcement deliveries need review."
+msgstr "Disa dërgesa njoftimesh kërkojnë rishikim."
+
+msgid "Allow multiple files per submission"
+msgstr "Lejo skedarë të shumtë për çdo dorëzim"
+
+msgid "Maximum number of submissions"
+msgstr "Numri maksimal i dorëzimeve"
+
+msgid "0 means unlimited. The platform single-submission setting takes precedence."
+msgstr "0 do të thotë i pakufizuar. Cilësimi i platformës për një dorëzim të vetëm ka përparësi."
+
+msgid "Submissions used: {0} of {1}"
+msgstr "Dorëzime të përdorura: {0} nga {1}"
+
+msgid "You have reached the maximum number of submissions."
+msgstr "Keni arritur numrin maksimal të dorëzimeve."
+
+msgid "Select up to 10 files. Multiple files will be submitted together as one ZIP archive."
+msgstr "Zgjidhni deri në 10 skedarë. Skedarët e shumtë do të dorëzohen së bashku si një arkiv ZIP."
+
+msgid "The file upload failed."
+msgstr "Ngarkimi i skedarit dështoi."
+
+msgid "File type not allowed."
+msgstr "Lloji i skedarit nuk lejohet."
+
+msgid "Multiple files are not enabled for this assignment."
+msgstr "Skedarët e shumtë nuk janë të aktivizuar për këtë detyrë."
+
+msgid "Select between 2 and 10 files for one submission."
+msgstr "Zgjidhni midis 2 dhe 10 skedarëve për një dorëzim."
+
+msgid "ZIP uploads are not allowed by the campus upload policy."
+msgstr "Ngarkimet ZIP nuk lejohen nga politika e ngarkimit e kampusit."
+
+msgid "The submission archive could not be created."
+msgstr "Arkivi i dorëzimit nuk mund të krijohej."
+
+msgid "Enable training follow-up emails"
+msgstr "Aktivizo email-et e ndjekjes së trajnimit"
+
+msgid "Enable recurring training reminders on this access URL. Configure the app:send-training-follow-ups command separately. Disabled by default."
+msgstr "Aktivizo rikujtimet periodike të trajnimit në këtë URL aksesimi. Konfiguro veçmas komandën app:send-training-follow-ups. Çaktivizuar si parazgjedhje."
+
+msgid "Training follow-up interval (days)"
+msgstr "Intervali i ndjekjes së trajnimit (ditë)"
+
+msgid "Minimum number of days between reminders and before the first reminder after enrollment or access starts (1 to 365)."
+msgstr "Numri minimal i ditëve midis rikujtimeve dhe para rikujtimit të parë pas regjistrimit ose fillimit të aksesit (1 deri në 365)."
+
+msgid "Training follow-up recipients"
+msgstr "Marrësit e ndjekjes së trajnimit"
+
+msgid "Remind learners with incomplete learning paths, without an issued certificate when configured, or matching either condition."
+msgstr "Kujto nxënësit me shtigje mësimore të papërfunduara, pa certifikatë të lëshuar kur është konfiguruar, ose që plotësojnë njërën nga kushtet."
+
+msgid "Training follow-up email subject"
+msgstr "Subjekti i email-it të ndjekjes së trajnimit"
+
+msgid "Reusable plain-text email subject. Supports the same placeholders as the email body."
+msgstr "Subjekt email-i i ripërdorshëm në tekst të thjeshtë. Mbështet të njëjtat vendmbajtëse si trupi i email-it."
+
+msgid "Training follow-up email template"
+msgstr "Shablloni i email-it të ndjekjes së trajnimit"
+
+msgid "Reusable plain-text email body. Placeholders: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+msgstr "Trup email-i i ripërdorshëm në tekst të thjeshtë. Vendmbajtëse: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+
+msgid "Certificate not issued"
+msgstr "Certifikata nuk është lëshuar"
+
+msgid "Either condition"
+msgstr "Njëri nga kushtet"
+
+msgid "Question and answer forum"
+msgstr "Forumi pyetje dhe përgjigje"
+
+msgid "Learners must answer before viewing other replies. Replies unlock after 30 minutes."
+msgstr "Nxënësit duhet të përgjigjen para se të shohin përgjigjet e tjera. Përgjigjet zhbllokohen pas 30 minutash."
+
+msgid "Other replies unlock 30 minutes after your first answer."
+msgstr "Përgjigjet e tjera zhbllokohen 30 minuta pas përgjigjes suaj të parë."
+
+msgid "Available at"
+msgstr "Në dispozicion në"
+
+msgid "Answer the question first. Other replies unlock after 30 minutes."
+msgstr "Përgjigjuni fillimisht pyetjes. Përgjigjet e tjera zhbllokohen pas 30 minutash."
+
+msgid "The question and answer editing window has ended."
+msgstr "Dritarja e redaktimit të pyetjes dhe përgjigjes ka përfunduar."
+
+msgid "Allow learners to edit their posts if they should be able to revise their answers during the first 30 minutes."
+msgstr "Lejo nxënësit të redaktojnë postimet e tyre nëse duhet të mund të rishikojnë përgjigjet gjatë 30 minutave të para."
+
+msgid "Generate audio narration for each page"
+msgstr "Gjenero narracion audio për çdo faqe"
+
+msgid "Audio provider"
+msgstr "Ofruesi i audios"
+
+msgid "Audio narration supports up to five pages and 4096 characters per page. Text is sent to the selected audio provider."
+msgstr "Narracioni audio mbështet deri në pesë faqe dhe 4096 karaktere për faqe. Teksti dërgohet te ofruesi i zgjedhur i audios."
+
+msgid "Select an audio provider and a maximum of five pages."
+msgstr "Zgjidhni një ofrues audio dhe maksimumi pesë faqe."
+
+msgid "The learning path was saved, but audio narration is incomplete. Generated: {0}. Missing: {1}."
+msgstr "Shtegu mësimor u ruajt, por narracioni audio është i paplotë. Të gjeneruara: {0}. Mungojnë: {1}."
+
+msgid "AI-generated narration"
+msgstr "Narracion i gjeneruar me AI"
+
+msgid "Select words"
+msgstr "Zgjidh fjalët"
+
+msgid "Not marked"
+msgstr "E pashënuar"
+
+msgid "Word groups"
+msgstr "Grupet e fjalëve"
+
+msgid "Text to classify"
+msgstr "Teksti për t’u klasifikuar"
+
+msgid "Choose a group, then select words. Select a marked word again to clear it."
+msgstr "Zgjidhni një grup, pastaj zgjidhni fjalët. Zgjidhni përsëri një fjalë të shënuar për ta hequr."
+
+msgid "Enter one group per line and a plain text passage. Changing either clears the word selections."
+msgstr "Vendosni një grup për rresht dhe një pasazh teksti të thjeshtë. Ndryshimi i secilit pastron zgjedhjet e fjalëve."
+
+msgid "Correctly marked words earn points. Incorrectly marked distractors deduct points, down to zero."
+msgstr "Fjalët e shënuara saktë fitojnë pikë. Distraktorët e shënuar gabim zbritin pikë, deri në zero."
+
+msgid "Define between 1 and 8 word groups, enter 2 to 300 words and mark at least one word."
+msgstr "Përcaktoni nga 1 deri në 8 grupe fjalësh, vendosni 2 deri në 300 fjalë dhe shënoni të paktën një fjalë."
+
+msgid "Identify and classify words in a text."
+msgstr "Identifikoni dhe klasifikoni fjalët në një tekst."
+
+msgid "Edit this word selection question using the modern exercise editor."
+msgstr "Redaktoni këtë pyetje të zgjedhjes së fjalëve duke përdorur redaktorin modern të ushtrimeve."
+
+msgid "Insert GeoGebra"
+msgstr "Fut GeoGebra"
+
+msgid "GeoGebra material URL"
+msgstr "URL e materialit GeoGebra"
+
+msgid "Enter a valid GeoGebra material URL."
+msgstr "Vendosni një URL të vlefshme materiali GeoGebra."
+
+msgid "Scratch example project"
+msgstr "Projekt shembull Scratch"
+
+msgid "Scratch project"
+msgstr "Projekti Scratch"
+
+msgid "Preview Scratch project"
+msgstr "Parashiko projektin Scratch"
+
+msgid "Open in Scratch"
+msgstr "Hap në Scratch"
+
+msgid "For a Scratch assignment, add a public project link in Enrich question and ask learners to submit their own project URL."
+msgstr "Për një detyrë Scratch, shtoni një lidhje publike projekti te Pasuro pyetjen dhe kërkojuni nxënësve të dorëzojnë URL-në e projektit të tyre."
+
+msgid "Share your project on Scratch and paste its public project URL as your answer."
+msgstr "Ndani projektin tuaj në Scratch dhe ngjisni URL-në publike të projektit si përgjigje."
+
+msgid "Alternative formats"
+msgstr "Formate alternative"
+
+msgid "Upload another version of this media file. The original file will be kept."
+msgstr "Ngarkoni një version tjetër të këtij skedari media. Skedari origjinal do të ruhet."
+
+msgid "Format label"
+msgstr "Etiketa e formatit"
+
+msgid "Upload format"
+msgstr "Ngarko formatin"
+
+msgid "Remove the alternative formats before replacing the original file."
+msgstr "Hiqni formatet alternative para se të zëvendësoni skedarin origjinal."
+
+msgid "Require password change after administrator reset"
+msgstr "Kërko ndryshim fjalëkalimi pas rivendosjes nga administratori"
+
+msgid "Temporary password validity (hours)"
+msgstr "Vlefshmëria e fjalëkalimit të përkohshëm (orë)"
+
+msgid "Require a new password after an administrator creates or resets a local password in the user administration forms or CSV import."
+msgstr "Kërko një fjalëkalim të ri pasi administratori krijon ose rivendos një fjalëkalim lokal në format e administrimit të përdoruesve ose importin CSV."
+
+msgid "A positive value enables temporary passwords for administrative local password creation and resets. Zero disables expiration; the separate renewal setting may still require a password change."
+msgstr "Një vlerë pozitive aktivizon fjalëkalimet e përkohshme për krijimin dhe rivendosjen e fjalëkalimeve lokale nga administratori. Zero çaktivizon skadimin; cilësimi i veçantë i rinovimit mund të kërkojë ende ndryshim fjalëkalimi."
+
+msgid "This temporary password has expired. Contact an administrator or request a password reset."
+msgstr "Ky fjalëkalim i përkohshëm ka skaduar. Kontaktoni një administrator ose kërkoni rivendosje fjalëkalimi."
+
+msgid "Password change required."
+msgstr "Kërkohet ndryshim fjalëkalimi."
+
+msgid "Choose a password different from your temporary password."
+msgstr "Zgjidhni një fjalëkalim të ndryshëm nga fjalëkalimi juaj i përkohshëm."
+
+msgid "Change your temporary password before continuing."
+msgstr "Ndryshoni fjalëkalimin tuaj të përkohshëm para se të vazhdoni."
+
+msgid "Require 2FA for these roles"
+msgstr "Kërko 2FA për këto role"
+
+msgid "JSON. Roles listed here must set up two-factor authentication before using the platform. Requires Enable 2FA. Leave empty to keep 2FA optional. Exempt service accounts explicitly."
+msgstr "JSON. Rolet e listuara këtu duhet të konfigurojnë autentifikimin me dy faktorë para përdorimit të platformës. Kërkon Aktivizo 2FA. Lëreni bosh që 2FA të mbetet opsionale. Përjashtoni llogaritë e shërbimit në mënyrë eksplicite."
+
+msgid "Invalid JSON for required 2FA roles."
+msgstr "JSON i pavlefshëm për rolet e kërkuara të 2FA."
+
+msgid "Required 2FA configuration must contain roles and only supported keys."
+msgstr "Konfigurimi i kërkuar i 2FA duhet të përmbajë role dhe vetëm çelësa të mbështetur."
+
+msgid "Invalid required 2FA roles or option types."
+msgstr "Role ose lloje opsionesh të pavlefshme për 2FA të kërkuar."
+
+msgid "Invalid or duplicate required 2FA role."
+msgstr "Rol i pavlefshëm ose i dyfishtë për 2FA të kërkuar."
+
+msgid "Invalid required 2FA exemption."
+msgstr "Përjashtim i pavlefshëm për 2FA të kërkuar."
+
+msgid "Enable 2FA must be turned on to require it for roles."
+msgstr "Aktivizo 2FA duhet të jetë e ndezur për ta kërkuar për role."
+
+msgid "Your role requires two-factor authentication."
+msgstr "Roli juaj kërkon autentifikim me dy faktorë."
+
+msgid "Regenerate recovery codes"
+msgstr "Rigjenero kodet e rikuperimit"
+
+msgid "Too many authentication attempts. Try again later."
+msgstr "Shumë tentativa autentifikimi. Provoni përsëri më vonë."
+
+msgid "Two-factor authentication"
+msgstr "Autentifikimi me dy faktorë"
+
+msgid "Save these recovery codes in a safe place. Each code can be used only once."
+msgstr "Ruani këto kode rikuperimi në një vend të sigurt. Secili kod mund të përdoret vetëm një herë."
+
+msgid "Your role requires two-factor authentication. Set it up to continue."
+msgstr "Roli juaj kërkon autentifikim me dy faktorë. Konfiguroni atë për të vazhduar."
+
+msgid "QR code for your authenticator app"
+msgstr "Kodi QR për aplikacionin tuaj autentifikues"
+
+msgid "Manual setup key"
+msgstr "Çelësi i konfigurimit manual"
+
+msgid "Set up two-factor authentication before"
+msgstr "Konfiguroni autentifikimin me dy faktorë para"
+
+msgid "Regenerating recovery codes invalidates all previous recovery codes."
+msgstr "Rigjenerimi i kodeve të rikuperimit i bën të pavlefshme të gjitha kodet e mëparshme të rikuperimit."
+
+msgid "Enter an authentication code or a recovery code."
+msgstr "Futni një kod autentifikimi ose një kod rikuperimi."
+
+msgid "Authentication code"
+msgstr "Kodi i autentifikimit"
+
+msgid "Remind me later"
+msgstr "Më kujto më vonë"
+
+msgid "Reset 2FA"
+msgstr "Rivendos 2FA"
+
+msgid "Two-factor authentication has been reset."
+msgstr "Autentifikimi me dy faktorë është rivendosur."
+
+msgid "Resetting two-factor authentication removes the current authenticator, recovery codes and remember-me tokens."
+msgstr "Rivendosja e autentifikimit me dy faktorë heq autentifikuesin aktual, kodet e rikuperimit dhe token-et e kujtimit."
+
+msgid "Require re-enrolment"
+msgstr "Kërko ri-regjistrim"
+
+msgid "Authentication code or recovery code"
+msgstr "Kodi i autentifikimit ose kodi i rikuperimit"
+
+msgid "Set up two-factor authentication"
+msgstr "Konfiguroni autentifikimin me dy faktorë"
+
+msgid "Users matching the new role policy will be asked to set up two-factor authentication."
+msgstr "Përdoruesve që përputhen me politikën e re të roleve do t’u kërkohet të konfigurojnë autentifikimin me dy faktorë."
+
+msgid "Course tool access rules"
+msgstr "Rregullat e aksesit të mjeteve të kursit"
+
+msgid "Optional JSON rules for forum access by course ID and private administrator-managed user extra fields. Use dedicated tool_access_ fields. All conditions must match. Platform administrators are exempt. Leave empty to disable."
+msgstr "Rregulla opsionale JSON për aksesin në forum sipas ID-së së kursit dhe fushave shtesë private të përdoruesit të menaxhuara nga administratori. Përdorni fusha të dedikuara tool_access_. Të gjitha kushtet duhet të përputhen. Administratorët e platformës përjashtohen. Lëreni bosh për ta çaktivizuar."
+
+msgid "Invalid course tool access rules."
+msgstr "Rregulla të pavlefshme të aksesit të mjeteve të kursit."
+
+msgid "Use an existing course and a private administrator-managed tool access field of the correct type."
+msgstr "Përdorni një kurs ekzistues dhe një fushë private të aksesit të mjetit të menaxhuar nga administratori të llojit të saktë."
+
+msgid "You are not allowed to access this course tool."
+msgstr "Nuk ju lejohet të aksesoni këtë mjet kursi."
+
+msgid "Allow learners to request aggregate study advice when explicitly enabled in their course."
+msgstr "Lejo studentët të kërkojnë këshilla agregate studimi kur aktivizohet në mënyrë eksplicite në kursin e tyre."
+
+msgid "Allow learners to request their own Student Success analysis"
+msgstr "Lejo studentët të kërkojnë analizën e tyre të Suksesit të Studentit"
+
+msgid "Allow teachers to read learner-requested analyses. Disabled by default for privacy."
+msgstr "Lejo mësuesit të lexojnë analizat e kërkuara nga studentët. Çaktivizuar si parazgjedhje për privatësi."
+
+msgid "Always"
+msgstr "Gjithmonë"
+
+msgid "Analyse my progress"
+msgstr "Analizo progresin tim"
+
+msgid "Analysis content is retained for %s days when scheduled cleanup is enabled."
+msgstr "Përmbajtja e analizës ruhet për %s ditë kur pastrimi i planifikuar është i aktivizuar."
+
+msgid "Analysis content is retained until you delete it."
+msgstr "Përmbajtja e analizës ruhet derisa ta fshini."
+
+msgid "Automatic"
+msgstr "Automatike"
+
+msgid "Calendar day, week or month."
+msgstr "Ditë kalendarike, javë ose muaj."
+
+msgid "Completed analyses per learner and course context per quota period. Zero means unlimited."
+msgstr "Analiza të përfunduara për nxënës dhe kontekst kursi për periudhë kuote. Zero do të thotë e pakufizuar."
+
+msgid "Daily usage for the current portal (UTC). Token totals may include conservative estimates for pending or unreported requests."
+msgstr "Përdorimi ditor për portalin aktual (UTC). Totalet e tokenëve mund të përfshijnë vlerësime konservative për kërkesa në pritje ose të paraportuara."
+
+msgid "Days to retain analysis content. Zero means keep until deleted."
+msgstr "Ditë për të ruajtur përmbajtjen e analizës. Zero do të thotë mbaj derisa të fshihet."
+
+msgid "Delete all my analyses"
+msgstr "Fshi të gjitha analizat e mia"
+
+msgid "Enable learner self-service analysis"
+msgstr "Aktivizo analizën e vetëshërbimit të nxënësit"
+
+msgid "Enable the course analyser before learner self-service analysis."
+msgstr "Aktivizo analizuesin e kursit para analizës së vetëshërbimit të nxënësit."
+
+msgid "Estimated requests"
+msgstr "Kërkesa të vlerësuara"
+
+msgid "Generated with AI. It may contain mistakes. If something seems wrong, talk to your teacher."
+msgstr "Gjeneruar me AI. Mund të përmbajë gabime. Nëse diçka duket e gabuar, flisni me mësuesin tuaj."
+
+msgid "High priority"
+msgstr "Prioritet i lartë"
+
+msgid "I understand"
+msgstr "E kuptoj"
+
+msgid "Learner analysis age threshold"
+msgstr "Pragu i moshës së analizës së nxënësit"
+
+msgid "Learner analysis audience"
+msgstr "Audienca e analizës së nxënësit"
+
+msgid "Learner analysis cooldown minutes"
+msgstr "Minutat e ftohjes së analizës së nxënësit"
+
+msgid "Learner analysis monthly token budget"
+msgstr "Buxheti mujor i tokenëve për analizën e nxënësit"
+
+msgid "Learner analysis quota period"
+msgstr "Periudha e kuotës së analizës së nxënësit"
+
+msgid "Learner analysis retention days"
+msgstr "Ditët e ruajtjes së analizës së nxënësit"
+
+msgid "Learner analysis usage"
+msgstr "Përdorimi i analizës së nxënësit"
+
+msgid "Learner-requested analyses"
+msgstr "Analiza të kërkuara nga nxënësi"
+
+msgid "Looking at your results…"
+msgstr "Duke shikuar rezultatet tuaja…"
+
+msgid "Low priority"
+msgstr "Prioritet i ulët"
+
+msgid "Maximum learner analyses"
+msgstr "Analizat maksimale të nxënësit"
+
+msgid "Medium priority"
+msgstr "Prioritet i mesëm"
+
+msgid "Minimum elapsed minutes between completed analyses."
+msgstr "Minutat minimale të kaluara midis analizave të përfunduara."
+
+msgid "My learning coach"
+msgstr "Trajneri im i të nxënit"
+
+msgid "Optional per-portal token budget. Usage may be estimated. Zero means unlimited."
+msgstr "Buxhet opsional tokenësh për portal. Përdorimi mund të vlerësohet. Zero do të thotë e pakufizuar."
+
+msgid "Personal analyses are not enabled in this course."
+msgstr "Analizat personale nuk janë të aktivizuara në këtë kurs."
+
+msgid "Personal analyses are paused while you are taking a test."
+msgstr "Analizat personale janë pezulluar ndërsa jeni duke dhënë një test."
+
+msgid "Please accept the current privacy notice first."
+msgstr "Ju lutemi pranoni fillimisht njoftimin aktual të privatësisë."
+
+msgid "Prepare this course for learner analyses"
+msgstr "Përgatit këtë kurs për analizat e nxënësve"
+
+msgid "Privacy notice"
+msgstr "Njoftim privatësie"
+
+msgid "Quota period ends: %s"
+msgstr "Periudha e kuotës mbaron: %s"
+
+msgid "Request personal study advice based on a sample of your learning activity."
+msgstr "Kërkoni këshilla personale studimi bazuar në një mostër të aktivitetit tuaj të të nxënit."
+
+msgid "Share learner analyses with teachers"
+msgstr "Ndaj analizat e nxënësve me mësuesit"
+
+msgid "Study tips"
+msgstr "Këshilla studimi"
+
+msgid "Summary"
+msgstr "Përmbledhje"
+
+msgid "The AI service configured by your institution receives aggregate activity counts and learning path progress. It does not receive your name, email, files, answers or teacher instructions."
+msgstr "Shërbimi AI i konfiguruar nga institucioni juaj merr numërime agregate aktiviteti dhe progresin e shtegut të të nxënit. Nuk merr emrin tuaj, emailin, skedarët, përgjigjet ose udhëzimet e mësuesit."
+
+msgid "The analysis could not be completed. Please try again later."
+msgstr "Analiza nuk mund të përfundohej. Ju lutemi provoni përsëri më vonë."
+
+msgid "The analysis is not available right now. Please try again later or ask your teacher."
+msgstr "Analiza nuk është e disponueshme tani. Ju lutemi provoni përsëri më vonë ose pyesni mësuesin tuaj."
+
+msgid "This course is prepared for learner analyses."
+msgstr "Ky kurs është i përgatitur për analizat e nxënësve."
+
+msgid "Tokens"
+msgstr "Tokenë"
+
+msgid "Too many results. Select a shorter date range."
+msgstr "Shumë rezultate. Zgjidhni një interval datash më të shkurtër."
+
+msgid "Topics to reinforce"
+msgstr "Tema për t’u përforcuar"
+
+msgid "Try again from %s"
+msgstr "Provoni përsëri nga %s"
+
+msgid "Unlimited analyses"
+msgstr "Analiza të pakufizuara"
+
+msgid "Use a young learner prompt automatically, always or never."
+msgstr "Përdor automatikisht një prompt për nxënës të rinj, gjithmonë ose kurrë."
+
+msgid "What you're doing well"
+msgstr "Çfarë po bëni mirë"
+
+msgid "You can delete your analyses from the history below. Deleting a result does not reset your quota."
+msgstr "Mund t’i fshini analizat tuaja nga historia më poshtë. Fshirja e një rezultati nuk rivendos kuotën tuaj."
+
+msgid "You have used all your analyses for this period."
+msgstr "Keni përdorur të gjitha analizat tuaja për këtë periudhë."
+
+msgid "You just received an analysis. Try the suggested next steps before requesting another."
+msgstr "Sapo keni marrë një analizë. Provoni hapat e ardhshëm të sugjeruar para se të kërkoni një tjetër."
+
+msgid "Young learner age threshold, between 1 and 18."
+msgstr "Pragu i moshës së nxënësit të ri, midis 1 dhe 18."
+
+msgid "Your analyses are not shared with teachers through course reporting."
+msgstr "Analizat tuaja nuk ndahen me mësuesit përmes raportimit të kursit."
+
+msgid "Your analysis is already being prepared…"
+msgstr "Analiza juaj po përgatitet tashmë…"
+
+msgid "Your next steps"
+msgstr "Hapat tuaj të ardhshëm"
+
+msgid "Your teacher has not prepared this course for personal analyses yet."
+msgstr "Mësuesi juaj nuk e ka përgatitur ende këtë kurs për analiza personale."
+
+msgid "Your teachers may see analyses created after you accept this notice."
+msgstr "Mësuesit tuaj mund të shohin analizat e krijuara pasi të pranoni këtë njoftim."
+
+msgid "%s analyses remaining out of %s"
+msgstr "%s analiza të mbetura nga %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Deleting messages: %s of %s"
+msgstr "Po fshihen mesazhet: %s nga %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s"
+msgstr "Mesazhe të fshira: %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s. Deletion not confirmed: %s. Refresh and try again."
+msgstr "Mesazhe të fshira: %s. Fshirja nuk u konfirmua: %s. Rifreskoni dhe provoni përsëri."
 
 msgid "Too many registration attempts from your network. Please try again later."
 msgstr "Shumë përpjekje regjistrimi nga rrjeti juaj. Ju lutemi provoni përsëri më vonë."
@@ -44871,6 +46395,18 @@ msgstr "Badge gati për t’u ruajtur"
 msgid "Select an image (upload or Badge Studio) to enable saving."
 msgstr "Zgjidhni një imazh (ngarkim ose Badge Studio) për të aktivizuar ruajtjen."
 
+msgid "Activities audit"
+msgstr "Auditimi i aktiviteteve"
+
+msgid "Important activities"
+msgstr "Aktivitete të rëndësishme"
+
+msgid "Data type"
+msgstr "Lloji i të dhënave"
+
+msgid "Reports catalog"
+msgstr "Katalogu i raporteve"
+
 #: assets/vue/views/admin/ActivitiesAudit.vue
 msgid "Resource"
 msgstr "Burim"
@@ -44891,6 +46427,18 @@ msgstr "Vlerat e mbrojtura të ngjarjeve janë hequr. Kërkimi me fjalë kyçe n
 msgid "IP addresses are hidden; keyword search excludes event values."
 msgstr "Adresat IP janë të fshehura; kërkimi me fjalë kyçe përjashton vlerat e ngjarjeve."
 
+msgid "Login attempts"
+msgstr "Përpjekje hyrjeje"
+
+msgid "Simple IDS"
+msgstr "IDS e thjeshtë"
+
+msgid "Detection type"
+msgstr "Lloji i zbulimit"
+
+msgid "All event types"
+msgstr "Të gjitha llojet e ngjarjeve"
+
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Latest 100 records"
 msgstr "100 regjistrimet e fundit"
@@ -44906,6 +46454,18 @@ msgstr "URL-të e kërkesave, parametrat dhe ngarkesat janë hequr për të mbro
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "IP addresses are hidden."
 msgstr "Adresat IP janë të fshehura."
+
+msgid "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
+msgstr "IDS është aktualisht i çaktivizuar. Vendosni IDS_ENABLED=true në .env tuaj për të aktivizuar skanimin."
+
+msgid "Events by day (last 7 days)"
+msgstr "Ngjarje sipas ditës (7 ditët e fundit)"
+
+msgid "Events by type (last 30 days)"
+msgstr "Ngjarje sipas llojit (30 ditët e fundit)"
+
+msgid "Top attacking IPs (last 30 days)"
+msgstr "IP-të kryesore sulmuese (30 ditët e fundit)"
 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Attempts by day (last 7 days)"
@@ -44935,6 +46495,9 @@ msgstr "IP unike për ditë (30 ditët e fundit)"
 msgid "Failed attempts"
 msgstr "Tentativa të dështuara"
 
+msgid "Failed"
+msgstr "Dështon"
+
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Unique IPs"
 msgstr "IP unike"
@@ -44949,8 +46512,14 @@ msgstr "Të anonimizohet kjo llogari? Të dhënat personale do të ndryshohen n�
 msgid "Delete this account? The account will be marked as deleted, not permanently erased."
 msgstr "Të fshihet kjo llogari? Llogaria do të shënohet si e fshirë, jo e fshirë përgjithmonë."
 
+msgid "Remove legal agreement"
+msgstr "Hiq marrëveshjen ligjore"
+
 msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
 msgstr "Të hiqet marrëveshja ligjore dhe kërkesa e saj për tërheqje? Kërkesat e tjera për heqje llogarie do të ruhen."
+
+msgid "Request type"
+msgstr "Lloji i kërkesës"
 
 msgid "Requests for users shared with other portals are restricted to global administrators."
 msgstr "Kërkesat për përdorues të ndarë me porta të tjera janë të kufizuara për administratorët globalë."
@@ -44961,8 +46530,26 @@ msgstr "E drejta për t’u harruar"
 msgid "The request could not be processed. It may have changed or the action may be restricted."
 msgstr "Kërkesa nuk mund të përpunohej. Mund të ketë ndryshuar ose veprimi mund të jetë i kufizuar."
 
+msgid "User consent list"
+msgstr "Lista e pëlqimeve të përdoruesve"
+
+msgid "%count% file(s) could not be read (permissions) and were skipped."
+msgstr "%count% skedar(ë) nuk mund të lexoheshin (leje) dhe u anashkaluan."
+
 msgid "A full scan can take several minutes."
 msgstr "Një skanim i plotë mund të zgjasë disa minuta."
+
+msgid "A previous scan (started at %date%) was interrupted before it finished — the process is no longer running. You can safely start a new one."
+msgstr "Një skanim i mëparshëm (filloi më %date%) u ndërpre para se të përfundonte — procesi nuk është më në ekzekutim. Mund të filloni me siguri një të ri."
+
+msgid "A scan is currently running (started at %date%). A full scan can take several minutes; this page can be safely reloaded to check progress."
+msgstr "Një skanim është aktualisht në proces (filloi më %date%). Një skanim i plotë mund të zgjasë disa minuta; kjo faqe mund të ringarkohet me siguri për të kontrolluar përparimin."
+
+msgid "Alert history"
+msgstr "Historia e njoftimeve"
+
+msgid "Alerting is currently paused for maintenance. It will automatically resume at %date%."
+msgstr "Njoftimet janë ndalur përkohësisht për mirëmbajtje. Ato do të rifillojnë automatikisht më %date%."
 
 msgid "Are you sure you want to reset the selected users passwords?"
 msgstr "Jeni i sigurt që dëshironi të rivendosni fjalëkalimet e përdoruesve të zgjedhur?"
@@ -44976,17 +46563,71 @@ msgstr "Kontrolloni raportin aktual para se ta riprovoni këtë operacion."
 msgid "Commonly used password detected"
 msgstr "U zbulua fjalëkalim i përdorur zakonisht"
 
+msgid "Currently processing"
+msgstr "Aktualisht në proces"
+
+msgid "E-mail settings need to be configured"
+msgstr "Cilësimet e email-it duhet të konfiguroni"
+
+msgid "Establish new baseline"
+msgstr "Vendos bazë të re"
+
+msgid "Every scan that found something, kept even after the drift is resolved or a new baseline is established — unlike the report above, a clean scan or a rebaseline never clears this."
+msgstr "Çdo skanim që gjeti diçka, ruhet edhe pasi devijimi të jetë zgjidhur ose një bazë e re të jetë vendosur — ndryshe nga raporti më sipër, një skanim i pastër ose një rivendosje bazë nuk e pastron kurrë këtë."
+
+msgid "File integrity"
+msgstr "Integriteti i skedarëve"
+
+msgid "Files scanned"
+msgstr "Skedarë të skanuar"
+
 msgid "Forced password reset"
 msgstr "Rivendosje e detyruar e fjalëkalimit"
+
+msgid "Git remote changed"
+msgstr "Remote-i Git u ndryshua"
 
 msgid "Invalid user IDs."
 msgstr "ID përdoruesish të pavlefshme."
 
+msgid "Last scan"
+msgstr "Skanimi i fundit"
+
 msgid "Leave this field empty to scan all active users."
 msgstr "Lëreni këtë fushë bosh për të skanuar të gjithë përdoruesit aktivë."
 
+msgid "No alert has been recorded yet."
+msgstr "Asnjë njoftim nuk është regjistruar ende."
+
+msgid "No baseline existed yet: this scan established one. Changes will be reported starting from the next scan."
+msgstr "Nuk ekzistonte ende asnjë bazë: ky skanim vendosi një. Ndryshimet do të raportohen duke filluar nga skanimi tjetër."
+
 msgid "No baseline exists yet. The first scan will establish one."
 msgstr "Nuk ekziston ende asnjë bazë referuese. Skanimi i parë do të krijojë një."
+
+msgid "No changes detected since the baseline."
+msgstr "Nuk u zbuluan ndryshime që nga baza."
+
+msgid "No scan has run yet. Run one from here, or from the command line with app:file-integrity:scan."
+msgstr "Asnjë skanim nuk është kryer ende. Kryeni një nga këtu, ose nga rreshti i komandës me app:file-integrity:scan."
+
+msgid "Password strength checker"
+msgstr "Kontrollues forcë fjalëkalimi"
+
+msgid "Password to confirm pausing alerts"
+msgstr "Fjalëkalimi për të konfirmuar ndalimin e njoftimeve"
+
+msgid "Password to confirm the new baseline"
+msgstr "Fjalëkalimi për të konfirmuar bazën e re"
+
+msgid "Pause alerting for 1 hour (for maintenance)"
+msgstr "Ndalo njoftimet për 1 orë (për mirëmbajtje)"
+
+msgid "Pause for 1 hour"
+msgstr "Ndalo për 1 orë"
+
+msgid "Permissions changed"
+msgstr "Lejet u ndryshuan"
 
 msgid "Request password change"
 msgstr "Kërko ndryshim fjalëkalimi"
@@ -44994,20 +46635,44 @@ msgstr "Kërko ndryshim fjalëkalimi"
 msgid "Run a new scan"
 msgstr "Nis një skanim të ri"
 
+msgid "Run a scan now"
+msgstr "Kryej një skanim tani"
+
 msgid "Run password strength scan"
 msgstr "Nis skanimin e fuqisë së fjalëkalimit"
 
 msgid "Scanning passwords..."
 msgstr "Po skanohen fjalëkalimet..."
 
+msgid "Schedule the scan from a system crontab, for example"
+msgstr "Planifikoni skanimin nga një crontab i sistemit, për shembull"
+
 msgid "Some users were skipped or the operation failed."
 msgstr "Disa përdorues u anashkaluan ose operacioni dështoi."
+
+msgid "Stop"
+msgstr "Ndalo"
+
+msgid "The Git remote configuration (.git/config) has changed. Verify this was expected."
+msgstr "Konfigurimi i remote-it Git (.git/config) është ndryshuar. Verifikoni nëse kjo ishte e pritur."
+
+msgid "The scan stopped early because a subdirectory could not be read (check file permissions). Results below may be partial."
+msgstr "Skanimi u ndal herët sepse një nën-direktori nuk mund të lexohej (kontrolloni lejet e skedarëve). Rezultatet më poshtë mund të jenë të pjesshme."
+
+msgid "This entry was truncated at capture time; see the CEF log for the complete list."
+msgstr "Kjo hyrje u shkurtesua në kohën e kapjes; shihni regjistrin CEF për listën e plotë."
+
+msgid "This report compares the installed files (everything except var/ and .git/, though .git/config is still watched to catch a hijacked remote) against a trusted baseline, to detect unexpected additions, modifications or deletions."
+msgstr "Ky raport krahason skedarët e instaluar (gjithçka përveç var/ dhe .git/, megjithëse .git/config ende mbikëqyret për të kapur një remote të rrëmbyer) me një bazë të besueshme, për të zbuluar shtesa, modifikime ose fshirje të papritura."
 
 msgid "This report lists active users whose current password matches a list of commonly used passwords. The password itself is never displayed."
 msgstr "Ky raport liston përdoruesit aktivë fjalëkalimi aktual i të cilëve përputhet me një listë fjalëkalimesh të përdorura zakonisht. Vetë fjalëkalimi nuk shfaqet kurrë."
 
 msgid "This scan can take time because every active user password has to be checked against a list of commonly used passwords. Passwords are never displayed."
 msgstr "Ky skanim mund të kërkojë kohë sepse çdo fjalëkalim i përdoruesit aktiv duhet të kontrollohet ndaj një liste fjalëkalimesh të përdorura zakonisht. Fjalëkalimet nuk shfaqen kurrë."
+
+msgid "This will trust every current file as correct, including any unreviewed change. Continue?"
+msgstr "Kjo do të besojë çdo skedar aktual si të saktë, duke përfshirë çdo ndryshim të parecensuar. Të vazhdohet?"
 
 msgid "User IDs to scan"
 msgstr "ID-të e përdoruesve për skanim"
@@ -45021,8 +46686,17 @@ msgstr "Përdorues me fjalëkalime të përdorura zakonisht të gjetur deri tani
 msgid "Verified users"
 msgstr "Përdorues të verifikuar"
 
+msgid "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator."
+msgstr "Mund të shikoni raportin e fundit më poshtë. Për të kryer një skanim, për të ndaluar përkohësisht njoftimet ose për të vendosur një bazë të re kërkohet një administrator global."
+
+msgid "files"
+msgstr "skedarë"
+
 msgid "Acronym"
 msgstr "Akronim"
+
+msgid "The sum of all values must be 100"
+msgstr "Shuma e të gjithë vlerave duhet të jetë 100"
 
 msgid "This grading model is in use."
 msgstr "Ky model vlerësimi është në përdorim."
@@ -45075,6 +46749,9 @@ msgstr "Parametra të pavlefshëm të kërkesës."
 msgid "Multilingual HTML documents are not supported by AI editing."
 msgstr "Dokumentet HTML shumëgjuhëshe nuk mbështeten nga redaktimi me AI."
 
+msgid "Next"
+msgstr "E radhës"
+
 msgid "No actionable recommendations or document changes found."
 msgstr "Nuk u gjetën rekomandime të zbatueshme ose ndryshime të dokumentit."
 
@@ -45095,6 +46772,9 @@ msgstr "Në pritje të shqyrtimit"
 
 msgid "Preview available"
 msgstr "Pamja paraprake e disponueshme"
+
+msgid "Previous"
+msgstr "E mëparshmja"
 
 msgid "Restore original version"
 msgstr "Rivendos versionin origjinal"
@@ -45119,6 +46799,12 @@ msgstr "Zgjidhni të paktën një rekomandim."
 
 msgid "Selected recommendations"
 msgstr "Rekomandimet e zgjedhura"
+
+msgid "Session"
+msgstr "Sesion"
+
+msgid "Status"
+msgstr "Statusi"
 
 msgid "The AI analysis could not be completed."
 msgstr "Analiza e AI nuk mund të përfundonte."
@@ -45177,6 +46863,9 @@ msgstr "Dokumenti origjinal"
 msgid "Proposed document"
 msgstr "Dokumenti i propozuar"
 
+msgid "Open document"
+msgstr "Hap dokumentin"
+
 msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
 msgstr "Analiza arriti kufirin e konfiguruar prej %limit% dokumentesh të pavarura. Dokumente të tjera mund të mos jenë përfshirë."
 
@@ -45192,8 +46881,53 @@ msgstr "Mënyra: TXT (përpunim teksti)"
 msgid "Write your question for the AI..."
 msgstr "Shkruani pyetjen tuaj për AI..."
 
+msgid "Navigation"
+msgstr "Navigim"
+
+msgid "Documents"
+msgstr "Dokumente"
+
+msgid "AI analyzer"
+msgstr "Analizuesi AI"
+
+msgid "Course homepage"
+msgstr "Faqja kryesore e kursit"
+
+msgid "In progress"
+msgstr "Në vazhdim"
+
+msgid "Added"
+msgstr "I shtuar"
+
+msgid "Removed"
+msgstr "Hequr"
+
 msgid "Mode: unsupported"
 msgstr "Mënyra: e pambështetur"
+
+msgid "AI provider"
+msgstr "Ofruesi i AI"
+
+msgid "Prompt"
+msgstr "Prompt"
+
+msgid "Answer"
+msgstr "Përgjigje"
+
+msgid "Student linking requests"
+msgstr "Kërkesa për lidhje studentësh"
+
+msgid "Linked to student"
+msgstr "I lidhur me studentin"
+
+msgid "Student linking request accepted"
+msgstr "Kërkesa për lidhje studenti e pranuar"
+
+msgid "Student linking request rejected"
+msgstr "Kërkesa për lidhje me studentin refuzuar"
+
+msgid "Student link removed"
+msgstr "Lidhja e studentit hequr"
 
 msgid "This student linking request is no longer available."
 msgstr "Kjo kërkesë lidhjeje e studentit nuk është më e disponueshme."
@@ -45201,26 +46935,167 @@ msgstr "Kjo kërkesë lidhjeje e studentit nuk është më e disponueshme."
 msgid "This student is already linked to the Human Resources Manager."
 msgstr "Ky student është tashmë i lidhur me Menaxherin e Burimeve Njerëzore."
 
+msgid "Request linking to student"
+msgstr "Kërko lidhje me studentin"
+
+msgid "Request linking with student"
+msgstr "Kërko lidhje me studentin"
+
+msgid "Link me to student"
+msgstr "Më lidh me studentin"
+
+msgid "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request."
+msgstr "Ju lutemi zgjidhni studentin për të cilin dëshironi të kërkoni një lidhje, që administratorët të mund të rishikojnë dhe miratojnë kërkesën tuaj. Vini re se procedurat administrative të duhura duhet të jenë ndjekur së pari për të siguruar që admini të mund ta pranojë ligjërisht kërkesën tuaj."
+
+msgid "Linking request added"
+msgstr "Kërkesa për lidhje e shtuar"
+
 msgid "No new linking requests were needed."
 msgstr "Nuk u deshën kërkesa të reja lidhjeje."
 
 msgid "Select no more than 100 students at a time."
 msgstr "Zgjidhni jo më shumë se 100 studentë njëherësh."
 
+msgid "Report role matrix"
+msgstr "Matrica e roleve të raporteve"
+
+msgid "Report permission categories"
+msgstr "Kategoritë e lejeve të raporteve"
+
+msgid "Permission"
+msgstr "Leja"
+
+msgid "Canonical URL"
+msgstr "URL kanonike"
+
+msgid "Legacy URL"
+msgstr "URL e trashëguar"
+
+msgid "Permission category"
+msgstr "Kategoria e lejeve"
+
+msgid "Teachers time report"
+msgstr "Raporti kohor i mësuesve"
+
+msgid "Excel export"
+msgstr "Eksport Excel"
+
 msgid "Invalid date range."
 msgstr "Interval datash i pavlefshëm."
+
+msgid "Time spent between %s and %s"
+msgstr "Koha e shpenzuar midis %s dhe %s"
+
+msgid "Time report including all courses and sessions, by teacher"
+msgstr "Raport kohor duke përfshirë të gjitha kurset dhe seancat, sipas mësuesit"
+
+msgid "Time report for course %s"
+msgstr "Raport kohor për kursin %s"
+
+msgid "Time report for session %s"
+msgstr "Raport kohor për sesionin %s"
+
+msgid "Time report for teacher %s"
+msgstr "Raport kohor për mësuesin %s"
+
+msgid "Tutor"
+msgstr "Tutor"
+
+msgid "Total time"
+msgstr "Koha totale"
+
+msgid "Code"
+msgstr "Kod"
+
+msgid "Tutor name"
+msgstr "Emri i tutorëve"
+
+msgid "Time spent in portal"
+msgstr "Kohë e shpenzuar në portal"
+
+msgid "First login in platform"
+msgstr "Hyrja e parë në platformë"
+
+msgid "Latest login in platform"
+msgstr "Hyrja më e fundit në platformë"
 
 msgid "Number of students"
 msgstr "Numri i studentëve"
 
+msgid "Number of works"
+msgstr "Numri i punimeve"
+
+msgid "Last work"
+msgstr "Punimi i fundit"
+
+msgid "h"
+msgstr "o"
+
+msgid "Access denied"
+msgstr "Akses i mohuar"
+
+msgid "Add"
+msgstr "Shto"
+
+msgid "An error occurred. Please try again."
+msgstr "Ndodhi një gabim. Ju lutemi riprovoni."
+
+msgid "Back"
+msgstr "Mbrapa"
+
+msgid "Cancel"
+msgstr "Anulo"
+
+msgid "Category exists"
+msgstr "Kategoria ekziston"
+
 msgid "Check the gradebook and its dependencies."
 msgstr "Kontrolloni librin e notave dhe varësitë e tij."
+
+msgid "Course"
+msgstr "Kursi"
+
+msgid "Course list"
+msgstr "Lista e kurseve"
+
+msgid "Depends on assessments"
+msgstr "Varët nga vlerësimet"
+
+msgid "Detail"
+msgstr "Detaj"
+
+msgid "Edit"
+msgstr "Ndrysho"
+
+msgid "Gradebooks"
+msgstr "Regjistrat e notave"
+
+msgid "Loading"
+msgstr "Duke ngarkuar"
 
 msgid "Mandatory courses"
 msgstr "Kurse të detyrueshme"
 
+msgid "Minimum number of assessments to validate"
+msgstr "Numri minimal i vlerësimeve për të validuar"
+
+msgid "Name"
+msgstr "Emër"
+
 msgid "Name or course code"
 msgstr "Emri ose kodi i kursit"
+
+msgid "No"
+msgstr "Jo"
+
+msgid "No results found"
+msgstr "Asnjë rezultat i gjetur"
+
+msgid "Not found"
+msgstr "E gjetur"
+
+msgid "Number of assessments to validate in dependencies"
+msgstr "Numri i vlerësimeve për të validuar në varësi"
 
 msgid "Other courses"
 msgstr "Kurse të tjera"
@@ -45228,8 +47103,44 @@ msgstr "Kurse të tjera"
 msgid "Other courses passed"
 msgstr "Kurse të tjera të kaluara"
 
+msgid "Passed"
+msgstr "Kalon"
+
+msgid "Reset"
+msgstr "Rivendos"
+
+msgid "Save"
+msgstr "Ruaj"
+
+msgid "Search"
+msgstr "Kërko"
+
 msgid "The required number exceeds the selected dependencies."
 msgstr "Numri i kërkuar tejkalon varësitë e zgjedhura."
+
+msgid "This gradebook has no dependency"
+msgstr "Ky libër notash nuk ka varësi"
+
+msgid "Update successful"
+msgstr "Përditësimi i suksesshëm"
+
+msgid "Users"
+msgstr "Përdorues"
+
+msgid "Weight"
+msgstr "Pesha"
+
+msgid "Yes"
+msgstr "Po"
+
+msgid "Special exports"
+msgstr "Eksporte speciale"
+
+msgid "Special create full backup"
+msgstr "Krijo kopjeruajtje të plotë speciale"
+
+msgid "Special let me select items"
+msgstr "Më lejoni të zgjedh artikujt"
 
 msgid "This is a very heavy operation. Run it outside normal usage hours."
 msgstr "Kjo është një operacion shumë i rëndë. Ekzekutojeni jashtë orëve normale të përdorimit."
@@ -45242,6 +47153,9 @@ msgstr "Zgjedhja e një sesioni përfshin gjithashtu dokumentet e kursit bazë."
 
 msgid "No documents to export."
 msgstr "Nuk ka dokumente për të eksportuar."
+
+msgid "Create a backup"
+msgstr "Krijo kopjerim"
 
 msgid "Partial score: some answers have not been reviewed yet."
 msgstr "Rezultat i pjesshëm: disa përgjigje nuk janë rishikuar ende."
@@ -45321,6 +47235,12 @@ msgstr "Ky ushtrim nuk ka pyetje për t'u vlerësuar manualisht."
 msgid "This exercise is locked by gradebook."
 msgstr "Ky ushtrim është i bllokuar nga libri i notave."
 
+msgid "Assign users to URLs from CSV"
+msgstr "Caktoni përdoruesit te URL-të nga CSV"
+
+msgid "Remove users from URLs with a CSV file"
+msgstr "Hiqni përdoruesit nga URL-të me një skedar CSV"
+
 msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
 msgstr "Ngarkoni një skedar CSV me dy kolona: username dhe url. Çdo url duhet të fillojë me https:// dhe të mbarojë me /. Caktimet ekzistuese nuk do të hiqen."
 
@@ -45362,3 +47282,91 @@ msgstr "Rreshti %s: përdoruesi '%s' u hoq nga '%s'."
 
 msgid "Line %s: user '%s' successfully assigned to '%s'."
 msgstr "Rreshti %s: përdoruesi '%s' u caktua me sukses te '%s'."
+
+msgid "Slack"
+msgstr "Slack"
+
+msgid "Slack channel"
+msgstr "Kanali Slack"
+
+msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
+msgstr "ID e kanalit (p.sh. C0123456789) për njoftimet e këtij kursi. Lëreni bosh për të përdorur kanalin e platformës. Ftoni fillimisht aplikacionin Slack në kanal."
+
+msgid "this password  is too simple. Use a pass like this"
+msgstr "kjo fjalëkalim është shumë e thjeshtë. Përdorni një fjalëkalim si ky"
+
+msgid "This version will be restored. The current content stays in the history."
+msgstr "Kjo version do të rivendoset. Përmbajtja aktuale mbetet në historik."
+
+msgid "The content has changed. Reload the page and try again."
+msgstr "Përmbajtja ka ndryshuar. Ringarkoni faqen dhe provoni përsëri."
+
+msgid "Only HTML documents keep versions, from their first change on."
+msgstr "Vetëm dokumentet HTML ruajnë versione, që nga ndryshimi i tyre i parë."
+
+msgid "Initial content"
+msgstr "Përmbajtja fillestare"
+
+msgid "Resources with changes to their title or content. Only the text is kept: dates, settings and the work of the learners are not included."
+msgstr "Burime me ndryshime në titull ose përmbajtje. Ruhet vetëm teksti: datat, cilësimet dhe puna e nxënësve nuk përfshihen."
+
+msgid "Assign courses to URLs from CSV"
+msgstr "Caktoni kurse te URL-të nga CSV"
+
+msgid "Remove courses from URLs with a CSV file"
+msgstr "Hiqni kurset nga URL-të me një skedar CSV"
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
+msgstr "Ngarkoni një skedar CSV me dy kolona: code dhe url. Çdo url duhet të fillojë me https:// dhe të mbarojë me /. Caktimet ekzistuese nuk do të hiqen."
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Only existing assignments will be removed."
+msgstr "Ngarkoni një skedar CSV me dy kolona: code dhe url. Çdo url duhet të fillojë me https:// dhe të mbarojë me /. Vetëm caktimet ekzistuese do të hiqen."
+
+msgid "Are you sure you want to remove courses from URLs in batch?"
+msgstr "Jeni i sigurt që dëshironi të hiqni kurset nga URL-të në masë?"
+
+msgid "Back to course assignment page"
+msgstr "Kthehu te faqja e caktimit të kurseve"
+
+msgid "Remove courses"
+msgstr "Hiq kurset"
+
+msgid "Line %s: missing course code or URL."
+msgstr "Rreshti %s: mungon kodi i kursit ose URL."
+
+msgid "Line %s: course '%s' not found."
+msgstr "Rreshti %s: kursi '%s' nuk u gjet."
+
+msgid "Line %s: course '%s' is already assigned to '%s'."
+msgstr "Rreshti %s: kursi '%s' është tashmë i caktuar te '%s'."
+
+msgid "Line %s: course '%s' successfully assigned to '%s'."
+msgstr "Rreshti %s: kursi '%s' u caktua me sukses te '%s'."
+
+msgid "Line %s: course '%s' removed from '%s'."
+msgstr "Rreshti %s: kursi '%s' u hoq nga '%s'."
+
+msgid "Line %s: no relation found between course and URL."
+msgstr "Rreshti %s: nuk u gjet lidhje midis kursit dhe URL-së."
+
+msgid "Number of terms"
+msgstr "Numri i termave"
+
+msgid "Result (edit before import)"
+msgstr "Rezultati (redaktoni para importit)"
+
+msgid "Detected terms: %s"
+msgstr "Terma të zbuluar: %s"
+
+msgid "Restore default prompt"
+msgstr "Rivendos kërkesën e paracaktuar"
+
+msgid "Errors"
+msgstr "Gabime"
+
+msgid "Terms"
+msgstr "Terma"
+
+msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
+msgstr "Gjeneroni sugjerime fjalori me AI, rishikoni/redaktoni rezultatin, pastaj importojeni në fjalorin e kursit."
+

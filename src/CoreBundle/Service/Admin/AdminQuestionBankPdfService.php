@@ -6,7 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Service\Admin;
 
-use Mpdf\Mpdf;
+use Chamilo\CoreBundle\Component\Mpdf\SafeMpdf;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\ResponseHeaderBag;
@@ -23,7 +23,7 @@ final readonly class AdminQuestionBankPdfService
     public function export(Request $request): Response
     {
         $data = $this->manager->getData($request, true);
-        $pdf = new Mpdf([
+        $pdf = new SafeMpdf([
             'format' => 'A4',
             'mode' => 'utf-8',
             'tempDir' => sys_get_temp_dir(),

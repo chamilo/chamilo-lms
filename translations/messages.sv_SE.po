@@ -345,7 +345,7 @@ msgid "Sincerely"
 msgstr "Med vänliga hälsningar,"
 
 msgid "Formula sample: sqrt( [x] / [y] ) * ( e ^ ( ln(pi) ) )"
-msgstr "Formelprov: sqrt( [x] / [y] ) * ( e ^ ( ln(pi) ) )"
+msgstr "Formelexempel: sqrt( [x] / [y] ) * ( e ^ ( ln(pi) ) )"
 
 msgid "Variable ranges"
 msgstr "Variabelintervall"
@@ -1268,6 +1268,9 @@ msgstr "Övningsslutknapp"
 msgid "Hide question title"
 msgstr "Dölj frågetitel"
 
+msgid "Hide question type"
+msgstr "Dölj frågetyp"
+
 msgid "Question selection type"
 msgstr "Frågväljar-typ"
 
@@ -1387,6 +1390,9 @@ msgstr "Månadsöversikt"
 
 msgid "Weekly"
 msgstr "Veckoöversikt"
+
+msgid "At once"
+msgstr "På en gång"
 
 msgid "Daily"
 msgstr "Dagöversikt"
@@ -3679,6 +3685,9 @@ msgstr "dekomprimera zippad (.ZIP) fil på servern"
 
 msgid "Export as SCORM"
 msgstr "Exportera kort"
+
+msgid "Export as SCORM (offline)"
+msgstr "Exportera som SCORM (offline)"
 
 msgid "All day"
 msgstr "Hela dagen"
@@ -6391,6 +6400,9 @@ msgstr "Special skapa fullständig säkerhetskopia"
 
 msgid "Special let me select items"
 msgstr "Special låt mig välja objekt"
+
+msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
+msgstr "Dokument som är utkast (inte publicerade) ingår i exporten: deras filnamn slutar med (#) före filändelsen."
 
 msgid "Allow coaches to edit inside course sessions"
 msgstr "Tillåt coacher att redigera inuti kursessioner"
@@ -14381,6 +14393,9 @@ msgstr "Program och funktioner som servern måste hantera för att Chamilo ska k
 msgid "PHP version"
 msgstr "PHP-version"
 
+msgid "PHP server API (how PHP is run by the web server)"
+msgstr "PHP-server-API (hur PHP körs av webbservern)"
+
 msgid "Support"
 msgstr "Support"
 
@@ -20596,6 +20611,9 @@ msgstr "Kontrollera din e-post och följ instruktionerna."
 
 msgid "Link expired, please try again."
 msgstr "Länken har gått ut, försök igen."
+
+msgid "This link has expired. Please use the link in the most recent notification email."
+msgstr "Denna länk har gått ut. Använd länken i det senaste aviseringsmejl."
 
 msgid "Instructions for the password change procedure"
 msgstr "Instruktioner för lösenordsändringsprocessen"
@@ -30123,6 +30141,12 @@ msgstr "Skicka åtkomstuppgifter till användare via e-post"
 msgid "Course sent to"
 msgstr "Kurs skickad till"
 
+msgid "Resend invitation"
+msgstr "Skicka inbjudan igen"
+
+msgid "Invitation resent to"
+msgstr "Inbjudan skickad igen till"
+
 msgid "An error occurred while sending the course."
 msgstr "Ett fel uppstod vid sändning av kursen."
 
@@ -32966,6 +32990,12 @@ msgstr "Genom att acceptera denna inbjudan kommer du att kopplas till den begär
 
 msgid "Showing %d of approximately %d result(s) for %s."
 msgstr "Visar %d av cirka %d resultat för %s."
+
+msgid "%d/%d items match your search."
+msgstr "%d/%d objekt matchar din sökning."
+
+msgid "Showing %d of %d result(s) for %s."
+msgstr "Visar %d av %d resultat för %s."
 
 msgid "Showing %d accessible result(s) for %s."
 msgstr "Visar %d tillgängliga resultat för %s."
@@ -38358,6 +38388,9 @@ msgstr "Välj en frågetyp för att skapa en fråga."
 msgid "Click to preview"
 msgstr "Klicka för att förhandsgranska"
 
+msgid "Thresholds need to be set for the question validation to work."
+msgstr "Tröskelvärden måste anges för att frågevalideringen ska fungera."
+
 msgid "Hide preview"
 msgstr "Dölj förhandsgranskning"
 
@@ -41553,8 +41586,29 @@ msgstr "Nyckel för extra användarfält som används vid sökning och namngivni
 msgid "JSON configuration for search prefilter fields."
 msgstr "JSON-konfiguration för sökförfilterfält."
 
-msgid "This records the migrations your database already carries, and leaves the newer ones pending so the update can execute them. Your data is not modified."
-msgstr "Detta registrerar de migreringar som din databas redan har och lämnar de nyare väntande så att uppdateringen kan köra dem. Dina data ändras inte."
+msgid "Fill in the migration history"
+msgstr "Fyll i migrationshistoriken"
+
+msgid "Fill in the history"
+msgstr "Fyll i historiken"
+
+msgid "Doctrine, which runs the updates of Chamilo, needs a record in the version table for every migration applied to the database. Chamilo 2.0 and 3.0.0 created the database without these records, so the next update would try to apply every migration again over your current database."
+msgstr "Doctrine, som kör uppdateringarna av Chamilo, behöver en post i versionstabellen för varje migration som tillämpats på databasen. Chamilo 2.0 och 3.0.0 skapade databasen utan dessa poster, så nästa uppdatering skulle försöka tillämpa varje migration igen på din nuvarande databas."
+
+msgid "Your database structure already includes the changes of %s migrations."
+msgstr "Din databasstruktur innehåller redan ändringarna från %s migrationer."
+
+msgid "The changes of %s newer migrations are not applied yet."
+msgstr "Ändringarna från %s nyare migrationer har ännu inte tillämpats."
+
+msgid "This action adds the %s missing records to the version table. These migrations are not executed again, and your data is not modified."
+msgstr "Denna åtgärd lägger till de %s saknade posterna i versionstabellen. Dessa migrationer körs inte igen, och dina data ändras inte."
+
+msgid "After this action, the update applies only the %s pending migrations."
+msgstr "Efter denna åtgärd tillämpas endast de %s väntande migrationerna vid uppdateringen."
+
+msgid "After this action, your platform is up to date, and future updates work normally."
+msgstr "Efter denna åtgärd är din plattform uppdaterad, och framtida uppdateringar fungerar normalt."
 
 msgid "%s migrations recorded. Your platform can now be updated normally."
 msgstr "%s migreringar registrerade. Din plattform kan nu uppdateras som vanligt."
@@ -41562,11 +41616,23 @@ msgstr "%s migreringar registrerade. Din plattform kan nu uppdateras som vanligt
 msgid "%s migrations recorded, and %s are still pending. Run the update to execute them."
 msgstr "%s migreringar registrerade, och %s är fortfarande väntande. Kör uppdateringen för att utföra dem."
 
-msgid "No migration history: click to fix (or updates might break)"
-msgstr "Ingen migreringshistorik: klicka för att åtgärda (annars kan uppdateringar sluta fungera)"
+msgid "Migration history is empty: fill in the missing records"
+msgstr "Migrationshistoriken är tom: fyll i de saknade posterna"
+
+msgid "Migration history is inconsistent: %s. Review it before you run the update"
+msgstr "Migrationshistoriken är inkonsekvent: %s. Granska den innan du kör uppdateringen"
+
+msgid "%s migrations older than the last executed one are not recorded"
+msgstr "%s migrationer äldre än den senast körda är inte registrerade"
+
+msgid "%s records match no migration of this version"
+msgstr "%s poster matchar ingen migration i denna version"
 
 msgid "Migration history is recorded"
 msgstr "Migreringshistorik är registrerad"
+
+msgid "%s migrations pending: execute them from the command line"
+msgstr "%s migrationer väntar: kör dem från kommandoraden"
 
 msgid "%s is present in the project root: delete it to close the upgrade endpoints"
 msgstr "%s finns i projektets rot: ta bort den för att stänga uppgraderingsändpunkterna"
@@ -43182,6 +43248,1464 @@ msgstr "kurs"
 
 msgid "You have been enrolled in %s"
 msgstr "Du har blivit inskriven i %s"
+
+msgid "Delete CMS pages"
+msgstr "Ta bort CMS-sidor"
+
+msgid "The following page will be deleted:"
+msgstr "Följande sida kommer att tas bort:"
+
+msgid "Pages in different languages are not automatically linked. Select only related pages."
+msgstr "Sidor på olika språk länkas inte automatiskt. Välj endast relaterade sidor."
+
+msgid "Select additional pages from other languages"
+msgstr "Välj ytterligare sidor från andra språk"
+
+msgid "No other language pages were found in this category."
+msgstr "Inga sidor på andra språk hittades i denna kategori."
+
+msgid "Other language pages could not be loaded. You can still delete only the current page."
+msgstr "Sidor på andra språk kunde inte läsas in. Du kan fortfarande ta bort endast den aktuella sidan."
+
+msgid "Selected pages to delete:"
+msgstr "Valda sidor att ta bort:"
+
+msgid "Delete selected pages"
+msgstr "Ta bort valda sidor"
+
+msgid "The following pages will be deleted:"
+msgstr "Följande sidor kommer att tas bort:"
+
+msgid "A maximum of 100 pages can be deleted at once."
+msgstr "Högst 100 sidor kan tas bort samtidigt."
+
+msgid "Chart color palette"
+msgstr "Färgpalett för diagram"
+
+msgid "Upload a .color file to customize chart colors in the current visual theme."
+msgstr "Ladda upp en .color-fil för att anpassa diagramfärger i det aktuella visuella temat."
+
+msgid "One color per line: R,G,B,Alpha (RGB 0-255, Alpha 0-100; maximum 256 colors)."
+msgstr "En färg per rad: R,G,B,Alpha (RGB 0–255, Alpha 0–100; högst 256 färger)."
+
+msgid "Custom chart palette"
+msgstr "Anpassad diagrampalett"
+
+msgid "Default chart palette"
+msgstr "Standarddiagrampalett"
+
+msgid "Upload chart palette"
+msgstr "Ladda upp diagrampalett"
+
+msgid "Restore default palette"
+msgstr "Återställ standardpalett"
+
+msgid "Remove chart palette"
+msgstr "Ta bort diagrampalett"
+
+msgid "Restore the default chart palette for this theme?"
+msgstr "Återställ standarddiagrampaletten för detta tema?"
+
+msgid "Chart palette uploaded"
+msgstr "Diagrampalett uppladdad"
+
+msgid "Default chart palette restored"
+msgstr "Standarddiagrampalett återställd"
+
+msgid "Select a .color file smaller than 16 KB."
+msgstr "Välj en .color-fil som är mindre än 16 KB."
+
+msgid "The active visual theme has no assets directory. Install its theme files or select another theme to upload a chart palette."
+msgstr "Det aktiva visuella temat har ingen assets-katalog. Installera temats filer eller välj ett annat tema för att ladda upp en diagrampalett."
+
+msgid "Selecting a color theme only previews its colors. Click 'Select as current theme' to activate it."
+msgstr "Att välja ett färgtema förhandsvisar endast dess färger. Klicka på ”Välj som aktuellt tema” för att aktivera det."
+
+msgid "Chart palettes and logos belong to the active visual theme, not the previewed color theme."
+msgstr "Diagrampaletter och logotyper hör till det aktiva visuella temat, inte till det förhandsvisade färgtemat."
+
+msgid "Color theme (preview)"
+msgstr "Färgtema (förhandsvisning)"
+
+msgid "The themes storage is not writable. Check its file permissions before saving."
+msgstr "Temalagringen är inte skrivbar. Kontrollera filrättigheterna innan du sparar."
+
+msgid "The recording will be saved with the correction."
+msgstr "Inspelningen sparas tillsammans med rättelsen."
+
+msgid "Create linked exercise"
+msgstr "Skapa länkad övning"
+
+msgid "Questions will be shared between both exercises. Editing a shared question affects both exercises. Continue?"
+msgstr "Frågorna delas mellan båda övningarna. Att redigera en delad fråga påverkar båda övningarna. Fortsätta?"
+
+msgid "Linked exercise created"
+msgstr "Länkad övning skapad"
+
+msgid "My Files: total storage quota per user (MB)"
+msgstr "Mina filer: total lagringskvot per användare (MB)"
+
+msgid "Maximum total size in MB of personal files owned by each user. 0 means unlimited. This does not affect course quotas or BuyCourses benefits."
+msgstr "Maximal totalstorlek i MB för personliga filer som ägs av varje användare. 0 betyder obegränsat. Detta påverkar inte kurskvoter eller BuyCourses-förmåner."
+
+msgid "Dropbox: total storage quota per user (MB)"
+msgstr "Dropbox: total lagringskvot per användare (MB)"
+
+msgid "Maximum combined size of files uploaded by one user across courses. 0 means unlimited. Recipients do not incur a second charge."
+msgstr "Maximal sammanlagd storlek för filer som en användare laddar upp i kurser. 0 betyder obegränsat. Mottagare debiteras inte en andra gång."
+
+msgid "Dropbox: total storage quota per course (MB)"
+msgstr "Dropbox: total lagringskvot per kurs (MB)"
+
+msgid "Maximum combined size of Dropbox files for one course, including sessions. 0 means unlimited. Separate from the Documents course quota."
+msgstr "Maximal sammanlagd storlek för Dropbox-filer i en kurs, inklusive sessioner. 0 betyder obegränsat. Separat från Dokument-kurskvoten."
+
+msgid "Dropbox storage quotas are enabled. Please upload files from the new Dropbox interface."
+msgstr "Dropbox-lagringskvoter är aktiverade. Ladda upp filer från det nya Dropbox-gränssnittet."
+
+msgid "Your Dropbox storage quota has been reached. Delete some sent files or contact an administrator to increase the limit."
+msgstr "Din Dropbox-lagringskvot har nåtts. Ta bort några skickade filer eller kontakta en administratör för att höja gränsen."
+
+msgid "The Dropbox storage quota for this course has been reached. Delete some sent files or contact a teacher or administrator."
+msgstr "Dropbox-lagringskvoten för den här kursen har nåtts. Ta bort några skickade filer eller kontakta en lärare eller administratör."
+
+msgid "This file exceeds the maximum size allowed for Dropbox. Choose a smaller file."
+msgstr "Den här filen överskrider den maximala tillåtna storleken för Dropbox. Välj en mindre fil."
+
+msgid "Show maximum score per question during the test"
+msgstr "Visa maxpoäng per fråga under testet"
+
+msgid "Expired certificates"
+msgstr "Utgångna certifikat"
+
+msgid "Disable account"
+msgstr "Inaktivera konto"
+
+msgid "Disable selected accounts"
+msgstr "Inaktivera valda konton"
+
+msgid "Are you sure you want to disable the selected accounts?"
+msgstr "Är du säker på att du vill inaktivera de valda kontona?"
+
+msgid "Disabled users cannot sign in until an administrator reactivates their account."
+msgstr "Inaktiverade användare kan inte logga in förrän en administratör återaktiverar deras konto."
+
+msgid "SVG only (maximum 256 KB)"
+msgstr "Endast SVG (högst 256 KB)"
+
+msgid "The web updater must temporarily write to the whole Chamilo installation at %s to replace application code. Grant the web server write access only for the update, then restore restricted ownership and permissions. Do not use chmod 777."
+msgstr "Webbuppdateraren måste tillfälligt kunna skriva till hela Chamilo-installationen på %s för att ersätta programkoden. Ge webbservern skrivbehörighet endast under uppdateringen och återställ sedan begränsat ägarskap och behörigheter. Använd inte chmod 777."
+
+msgid "Example Linux command (review before running): %s"
+msgstr "Exempel på Linux-kommando (granska innan du kör): %s"
+
+msgid "Composer dependencies have changed or vendor/autoload.php is missing. The web updater deliberately preserves vendor/ and cannot finish this update without matching PHP dependencies. Deploy them separately as the deployment owner; do not run Composer as the web server user."
+msgstr "Composer-beroenden har ändrats eller vendor/autoload.php saknas. Webbuppdateraren bevarar avsiktligt vendor/ och kan inte slutföra den här uppdateringen utan matchande PHP-beroenden. Distribuera dem separat som distributionsägare; kör inte Composer som webbserveranvändare."
+
+msgid "The staged update does not contain compiled frontend entrypoints. Use a release package with public/build assets; Yarn is not required on a correctly packaged production server."
+msgstr "Den förberedda uppdateringen innehåller inte kompilerade frontend-ingångspunkter. Använd ett releasepaket med public/build-resurser; Yarn krävs inte på en korrekt paketerad produktionsserver."
+
+msgid "The update package requires additional deployment steps before the installation can be considered complete. Review the warnings and install a complete release package."
+msgstr "Uppdateringspaketet kräver ytterligare distributionssteg innan installationen kan anses komplett. Granska varningarna och installera ett komplett releasepaket."
+
+msgid "The PHP CLI used by the web updater is missing the mbstring extension (mb_ord, mb_strlen or mb_detect_encoding). Install or enable mbstring for the CLI PHP version, check php --ini and php -m, then retry cache:clear."
+msgstr "PHP CLI som används av webbuppdateraren saknar mbstring-tillägget (mb_ord, mb_strlen eller mb_detect_encoding). Installera eller aktivera mbstring för CLI-PHP-versionen, kontrollera php --ini och php -m, och försök sedan cache:clear igen."
+
+msgid "Temporary update permissions"
+msgstr "Tillfälliga uppdateringsbehörigheter"
+
+msgid "The web server must temporarily write to the Chamilo code to apply this update. Review the actual installation path and account before running commands. Never use chmod 777."
+msgstr "Webbservern måste tillfälligt kunna skriva till Chamilo-koden för att tillämpa den här uppdateringen. Granska den faktiska installationssökvägen och kontot innan du kör kommandon. Använd aldrig chmod 777."
+
+msgid "Restore permissions after the update"
+msgstr "Återställ behörigheter efter uppdateringen"
+
+msgid "These commands use the original root and var directory owners captured at the first apply-plan check. They are examples only: do not run recursive ownership changes on installations with mixed file ownership. Restore ACLs and file modes separately if necessary."
+msgstr "Dessa kommandon använder de ursprungliga ägarna för root- och var-katalogerna som sparades vid den första apply-plan-kontrollen. De är endast exempel: kör inte rekursiva ägarskapsändringar på installationer med blandat filägarskap. Återställ ACL:er och filrättigheter separat vid behov."
+
+msgid "The original ownership snapshot could not be saved. Record ownership manually before changing permissions."
+msgstr "Den ursprungliga ägarskapssnapshoten kunde inte sparas. Notera ägarskapet manuellt innan du ändrar behörigheter."
+
+msgid "Only use these example commands if the installation originally had uniform ownership. Restore any mixed ownership or ACLs from your own backup."
+msgstr "Använd endast dessa exempelkommandon om installationen ursprungligen hade enhetligt ägarskap. Återställ eventuellt blandat ägarskap eller ACL:er från din egen säkerhetskopia."
+
+msgid "Database migrations can modify the database. Select them only after confirming backups and permissions."
+msgstr "Databasmigreringar kan ändra databasen. Välj dem först efter att du bekräftat säkerhetskopior och behörigheter."
+
+msgid "These commands can modify the cache or the database. Confirm backups before continuing."
+msgstr "Dessa kommandon kan ändra cachen eller databasen. Bekräfta säkerhetskopior innan du fortsätter."
+
+msgid "I understand that database migrations can modify the database."
+msgstr "Jag förstår att databasmigreringar kan ändra databasen."
+
+msgid "Post-apply actions are blocked because the release package readiness checks failed. Resolve those errors and review post-apply checks again."
+msgstr "Åtgärder efter tillämpning är blockerade eftersom readiness-kontrollerna för releasepaketet misslyckades. Åtgärda felen och granska kontrollerna efter tillämpning igen."
+
+msgid "The import finished, but some content could not be restored: %s"
+msgstr "Importen är klar, men en del innehåll kunde inte återställas: %s"
+
+msgid "SCORM learning paths were not imported. To import them, enable SCORM import within course import in the learning path settings."
+msgstr "SCORM-lärvägar importerades inte. För att importera dem, aktivera SCORM-import vid kursimport i lärvägsinställningarna."
+
+msgid "Number of users by language"
+msgstr "Antal användare per språk"
+
+msgid "All languages"
+msgstr "Alla språk"
+
+msgid "Select a ZIP file smaller than 10 MB."
+msgstr "Välj en ZIP-fil som är mindre än 10 MB."
+
+msgid "Color theme imported"
+msgstr "Färgtema importerat"
+
+msgid "Theme renamed"
+msgstr "Tema omdöpt"
+
+msgid "Delete color theme"
+msgstr "Ta bort färgtema"
+
+msgid "Delete this theme permanently? This is only possible when it is not in use."
+msgstr "Ta bort det här temat permanent? Det är endast möjligt när det inte används."
+
+msgid "Theme deleted"
+msgstr "Tema borttaget"
+
+msgid "Import color theme ZIP"
+msgstr "Importera färgtema-ZIP"
+
+msgid "New theme name"
+msgstr "Nytt temanamn"
+
+msgid "Import theme ZIP"
+msgstr "Importera tema-ZIP"
+
+msgid "Export theme ZIP"
+msgstr "Exportera tema-ZIP"
+
+msgid "Rename theme"
+msgstr "Byt namn på tema"
+
+msgid "Delete theme"
+msgstr "Ta bort tema"
+
+msgid "Certificates whose validity period has ended."
+msgstr "Certifikat vars giltighetsperiod har gått ut."
+
+msgid "External ID"
+msgstr "Externt ID"
+
+msgid "Generate TXT"
+msgstr "Generera TXT"
+
+msgid "Generate XLSX"
+msgstr "Generera XLSX"
+
+msgid "Allow inviting non-friends to social groups"
+msgstr "Tillåt inbjudan av icke-vänner till sociala grupper"
+
+msgid "By default (off), the admin or moderator of a social group can only invite their own friends to it. Enable this to let them invite any user of the platform."
+msgstr "Som standard (av) kan administratören eller moderatorn för en social grupp endast bjuda in sina egna vänner. Aktivera detta för att låta dem bjuda in vilken användare som helst på plattformen."
+
+msgid "Some of the selected users cannot be invited and were skipped"
+msgstr "Några av de valda användarna kan inte bjudas in och hoppades över"
+
+msgid "Your first message in this thread must contain at least %d words (currently %d)."
+msgstr "Ditt första meddelande i den här tråden måste innehålla minst %d ord (för närvarande %d)."
+
+msgid "Your next messages in this thread must contain at least %d words (currently %d)."
+msgstr "Dina nästa meddelanden i den här tråden måste innehålla minst %d ord (för närvarande %d)."
+
+msgid "Share of the thread's posts"
+msgstr "Andel av trådens inlägg"
+
+msgid "AI course analyzer is disabled for this course."
+msgstr "AI-kursanalysatorn är inaktiverad för den här kursen."
+
+msgid "AI-assisted skills mapping"
+msgstr "AI-assisterad kompetensmappning"
+
+msgid "Add selected skills to referential and Gradebook"
+msgstr "Lägg till valda kompetenser i referens och betygsbok"
+
+msgid "Analyzing course, please wait…"
+msgstr "Analyserar kurs, vänta…"
+
+msgid "Back to AI course analyzer"
+msgstr "Tillbaka till AI-kursanalysator"
+
+msgid "Course content and existing skills may be sent to an external AI provider. Only continue if sharing is authorized."
+msgstr "Kursinnehåll och befintliga kompetenser kan skickas till en extern AI-leverantör. Fortsätt endast om delning är tillåten."
+
+msgid "Criteria"
+msgstr "Kriterier"
+
+msgid "Existing skill"
+msgstr "Befintlig kompetens"
+
+msgid "Match course content with existing skills or propose new skills for administrator approval."
+msgstr "Matcha kursinnehåll med befintliga kompetenser eller föreslå nya kompetenser för administratörsgodkännande."
+
+msgid "New skill"
+msgstr "Ny kompetens"
+
+msgid "Only a platform administrator can create new skills."
+msgstr "Endast en plattformsadministratör kan skapa nya kompetenser."
+
+msgid "Parent skill"
+msgstr "Överordnad kompetens"
+
+msgid "Review all suggestions before adding skills. AI suggestions never change the referential automatically."
+msgstr "Granska alla förslag innan du lägger till kompetenser. AI-förslag ändrar aldrig referensen automatiskt."
+
+msgid "Review suggested skills"
+msgstr "Granska föreslagna kompetenser"
+
+msgid "Suggest skills for this course"
+msgstr "Föreslå kompetenser för den här kursen"
+
+msgid "The selected session is used for analysis. Approved skills are attached to the main course Gradebook."
+msgstr "Den valda sessionen används för analys. Godkända kompetenser kopplas till kursens huvudbetygsbok."
+
+msgid "You can review suggestions, but you do not have permission to assign skills to Gradebook."
+msgstr "Du kan granska förslag, men du har inte behörighet att tilldela kompetenser till betygsboken."
+
+msgid "Invalid JSON syntax"
+msgstr "Ogiltig JSON-syntax"
+
+msgid "Conversations"
+msgstr "Konversationer"
+
+msgid "Published and archived trees are read-only. To make changes, duplicate the tree, edit the new draft, and publish it. Publishing a new tree automatically archives the previously published tree for the same portal."
+msgstr "Publicerade och arkiverade träd är skrivskyddade. För att göra ändringar, duplicera trädet, redigera det nya utkastet och publicera det. När ett nytt träd publiceras arkiveras automatiskt det tidigare publicerade trädet för samma portal."
+
+msgid "Use View conversations on any tree to review its conversation logs, even when the count is zero."
+msgstr "Använd Visa konversationer på vilket träd som helst för att granska dess konversationsloggar, även när antalet är noll."
+
+msgid "Download an example file, edit its questions and options, then import it. The examples work without an existing ticket project; add ticket escalation after importing if needed."
+msgstr "Ladda ner en exempelfil, redigera frågor och alternativ och importera den sedan. Exemplen fungerar utan ett befintligt ärendeprojekt; lägg till ärendeeskalering efter import om det behövs."
+
+msgid "Download JSON example"
+msgstr "Ladda ner JSON-exempel"
+
+msgid "Download CSV example"
+msgstr "Ladda ner CSV-exempel"
+
+msgid "Page backgrounds"
+msgstr "Sidbakgrunder"
+
+msgid "Images shown at the bottom of some pages, repeated horizontally. Upload a PNG, JPEG or WebP image (2 MB maximum) to replace one, or hide it."
+msgstr "Bilder som visas längst ner på vissa sidor, upprepade horisontellt. Ladda upp en PNG-, JPEG- eller WebP-bild (högst 2 MB) för att ersätta en, eller dölj den."
+
+msgid "Uploaded image"
+msgstr "Uppladdad bild"
+
+msgid "Image of the theme"
+msgstr "Temats bild"
+
+msgid "Restore the image of the theme"
+msgstr "Återställ temats bild"
+
+msgid "Select a PNG, JPEG or WebP image smaller than 2 MB."
+msgstr "Välj en PNG-, JPEG- eller WebP-bild som är mindre än 2 MB."
+
+msgid "Delete the uploaded image and restore the image of the theme?"
+msgstr "Ta bort den uppladdade bilden och återställ temats bild?"
+
+msgid "Theme image restored"
+msgstr "Temabild återställd"
+
+msgid "Login page (visitors who are not signed in)"
+msgstr "Inloggningssida (besökare som inte är inloggade)"
+
+msgid "Interface of signed-in users"
+msgstr "Gränssnitt för inloggade användare"
+
+msgid "Too many results. Please refine your search."
+msgstr "För många resultat. Förfina din sökning."
+
+msgid "Password fortress: visual preview"
+msgstr "Lösenordsfästning: visuell förhandsvisning"
+
+msgid "Try an example password to explore the visual indicator. Do not enter a real password here."
+msgstr "Prova ett exempellösenord för att utforska den visuella indikatorn. Ange inte ett riktigt lösenord här."
+
+msgid "Example password"
+msgstr "Exempellösenord"
+
+msgid "Show or hide example password"
+msgstr "Visa eller dölj exempellösenord"
+
+msgid "Illustration only. Passwords are not submitted or stored, and the existing security rules still apply."
+msgstr "Endast illustration. Lösenord skickas eller lagras inte, och de befintliga säkerhetsreglerna gäller fortfarande."
+
+msgid "Illustration only. The configured password policy is enforced by the existing form validation."
+msgstr "Endast illustration. Den konfigurerade lösenordspolicyn tillämpas av den befintliga formulärvalideringen."
+
+msgid "Unprotected"
+msgstr "Oskyddad"
+
+msgid "Fence"
+msgstr "Stängsel"
+
+msgid "Palisade"
+msgstr "Palisad"
+
+msgid "Stone walls"
+msgstr "Stenmurar"
+
+msgid "Castle"
+msgstr "Slott"
+
+msgid "Fortified castle"
+msgstr "Befäst slott"
+
+msgid "Visual guide only"
+msgstr "Endast visuell guide"
+
+msgid "Treasure stolen"
+msgstr "Skatt stulen"
+
+msgid "Attack blocked"
+msgstr "Attack blockerad"
+
+msgid "Automation"
+msgstr "Automatisering"
+
+msgid "Configure actions to run when the course opens or closes."
+msgstr "Konfigurera åtgärder som ska köras när kursen öppnas eller stängs."
+
+msgid "Course opens now"
+msgstr "Kursen öppnas nu"
+
+msgid "Course ends now"
+msgstr "Kursen avslutas nu"
+
+msgid "Add action"
+msgstr "Lägg till åtgärd"
+
+msgid "Configured actions"
+msgstr "Konfigurerade åtgärder"
+
+msgid "No actions configured"
+msgstr "Inga åtgärder konfigurerade"
+
+msgid "Make content visible"
+msgstr "Gör innehåll synligt"
+
+msgid "Make content invisible"
+msgstr "Gör innehåll osynligt"
+
+msgid "Send survey invitation"
+msgstr "Skicka inbjudan till enkät"
+
+msgid "Send certificates to students"
+msgstr "Skicka intyg till studenter"
+
+msgid "Change course visibility"
+msgstr "Ändra kursens synlighet"
+
+msgid "Execute the configured course actions now? Completed actions will not run again."
+msgstr "Vill du köra de konfigurerade kursåtgärderna nu? Slutförda åtgärder körs inte igen."
+
+msgid "Unable to load automation"
+msgstr "Kunde inte läsa in automatisering"
+
+msgid "Automation action failed"
+msgstr "Automatiseringsåtgärd misslyckades"
+
+msgid "pending"
+msgstr "väntande"
+
+msgid "running"
+msgstr "körs"
+
+msgid "success"
+msgstr "lyckades"
+
+msgid "This action is already configured."
+msgstr "Denna åtgärd är redan konfigurerad."
+
+msgid "Personality survey"
+msgstr "Personlighetsenkät"
+
+msgid "Personality surveys use preference categories and do not generate grades."
+msgstr "Personlighetsenkäter använder preferenskategorier och genererar inte betyg."
+
+msgid "Personality categories"
+msgstr "Personlighetskategorier"
+
+msgid "Define preference categories before adding personality questions. Each answer option must belong to a category."
+msgstr "Definiera preferenskategorier innan du lägger till personlighetsfrågor. Varje svarsalternativ måste tillhöra en kategori."
+
+msgid "Personality category"
+msgstr "Personlighetskategori"
+
+msgid "Select a personality category for every answer option. The survey will display a preference profile, not a grade."
+msgstr "Välj en personlighetskategori för varje svarsalternativ. Enkäten visar en preferensprofil, inte ett betyg."
+
+msgid "Every personality option must have a valid category."
+msgstr "Varje personlighetsalternativ måste ha en giltig kategori."
+
+msgid "Could not add category"
+msgstr "Kunde inte lägga till kategori"
+
+msgid "Category choice"
+msgstr "Kategorival"
+
+msgid "Most / least agreement"
+msgstr "Mest / minst överenskommelse"
+
+msgid "Agreement scale"
+msgstr "Överenskommelseskala"
+
+msgid "Preference ranking"
+msgstr "Preferensrankning"
+
+msgid "Survey type"
+msgstr "Enkättyp"
+
+msgid "Preference scores are descriptive, not grades or a clinical assessment."
+msgstr "Preferenspoäng är beskrivande, inte betyg eller en klinisk bedömning."
+
+msgid "Preference score"
+msgstr "Preferenspoäng"
+
+msgid "Your personality profile"
+msgstr "Din personlighetsprofil"
+
+msgid "Personality profile — all learners"
+msgstr "Personlighetsprofil — alla deltagare"
+
+msgid "Most like me"
+msgstr "Mest som jag"
+
+msgid "Least like me"
+msgstr "Minst som jag"
+
+msgid "Use the arrows to rank these options from most to least preferred."
+msgstr "Använd pilarna för att rangordna dessa alternativ från mest till minst föredraget."
+
+msgid "Select rating"
+msgstr "Välj betyg"
+
+msgid "Download configuration for debugging"
+msgstr "Ladda ner konfiguration för felsökning"
+
+msgid "The download excludes confidential values. Review the file before sharing it."
+msgstr "Nedladdningen exkluderar konfidentiella värden. Granska filen innan du delar den."
+
+msgid "The selected file is empty."
+msgstr "Den valda filen är tom."
+
+msgid "ZIP uploads are unavailable on this server."
+msgstr "ZIP-uppladdningar är inte tillgängliga på den här servern."
+
+msgid "The selected ZIP file is invalid."
+msgstr "Den valda ZIP-filen är ogiltig."
+
+msgid "The selected ZIP file contains no non-empty files."
+msgstr "Den valda ZIP-filen innehåller inga icke-tomma filer."
+
+msgid "Teachers can use JavaScript in WYSIWYG editors"
+msgstr "Lärare kan använda JavaScript i WYSIWYG-redigerare"
+
+msgid "When disabled, apply the teacher HTMLPurifier profile to content that was explicitly marked as trusted teacher HTML. Scripts and unsafe HTML attributes are removed from those paths. This is a global setting for all access URLs."
+msgstr "När det är inaktiverat tillämpas lärarens HTMLPurifier-profil på innehåll som uttryckligen markerats som betrodd lärar-HTML. Skript och osäkra HTML-attribut tas bort från dessa sökvägar. Detta är en global inställning för alla åtkomst-URL:er."
+
+msgid "Already attempted"
+msgstr "Redan försökt"
+
+msgid "Show learners the time spent in the course"
+msgstr "Visa elever den tid som spenderats i kursen"
+
+msgid "Time spent clock can be changed by course"
+msgstr "Klockan för tid spenderad kan ändras per kurs"
+
+msgid "Display, on every page of a course including the learning paths, a clock showing learners the total time they have spent in the course, as counted by the course tracking. It keeps running while the learner is active and stops after the maximum inactivity time considered by the tracking."
+msgstr "Visa, på varje sida i en kurs inklusive lärstigar, en klocka som visar elever den totala tid de har spenderat i kursen, enligt kursens spårning. Den fortsätter att gå medan eleven är aktiv och stannar efter den maximala inaktivitetstid som spårningen beaktar."
+
+msgid "When enabled, teachers can choose in the course settings whether their course shows learners the time spent in the course, instead of following the platform setting."
+msgstr "När det är aktiverat kan lärare i kursinställningarna välja om deras kurs ska visa elever den tid som spenderats i kursen, i stället för att följa plattformsinställningen."
+
+msgid "Access conditions before a test"
+msgstr "Åtkomstvillkor före ett test"
+
+msgid "Lets teachers keep a test, such as a final exam, closed until the learner has spent a minimum time in the course and has filled in a required profile field."
+msgstr "Låter lärare hålla ett test, till exempel en slutexamination, stängt tills eleven har spenderat en minimitid i kursen och fyllt i ett obligatoriskt profilfält."
+
+msgid "You do not meet the conditions to start this test yet."
+msgstr "Du uppfyller ännu inte villkoren för att starta det här testet."
+
+msgid "Access conditions"
+msgstr "Åtkomstvillkor"
+
+msgid "The learner can only start the test once these conditions are met. Teachers are not concerned."
+msgstr "Eleven kan bara starta testet när dessa villkor är uppfyllda. Lärare berörs inte."
+
+msgid "Time spent in the course, as the course reports count it. 0 sets no minimum."
+msgstr "Tid spenderad i kursen, enligt hur kursrapporterna räknar den. 0 anger ingen minimitid."
+
+msgid "Minimum time in the course before starting the test (in minutes)"
+msgstr "Minsta tid i kursen innan testet startas (i minuter)"
+
+msgid "Profile field required before starting the test"
+msgstr "Profilfält som krävs innan testet startas"
+
+msgid "The learner can choose not to fill in this field"
+msgstr "Eleven kan välja att inte fylla i det här fältet"
+
+msgid "Question asked to the learner, answered with Yes or No. No starts the test without the field."
+msgstr "Fråga som ställs till eleven, besvarad med Ja eller Nej. Nej startar testet utan fältet."
+
+msgid "Question asked before filling in the field"
+msgstr "Fråga som ställs innan fältet fylls i"
+
+msgid "You must spend {0} more in this course before starting this test."
+msgstr "Du måste spendera {0} mer i den här kursen innan du startar det här testet."
+
+msgid "Time spent in the course: {0} of {1}"
+msgstr "Tid spenderad i kursen: {0} av {1}"
+
+msgid "Your {0} is required to start this test."
+msgstr "Din {0} krävs för att starta det här testet."
+
+msgid "Digits only"
+msgstr "Endast siffror"
+
+msgid "Please enter at least 3 digits."
+msgstr "Ange minst 3 siffror."
+
+msgid "The value could not be saved."
+msgstr "Värdet kunde inte sparas."
+
+msgid "{0} h {1} min"
+msgstr "{0} h {1} min"
+
+msgid "Access conditions in JSON"
+msgstr "Åtkomstvillkor i JSON"
+
+msgid "The saved JSON is invalid. Edit it, or save the fields above to replace it."
+msgstr "Den sparade JSON-filen är ogiltig. Redigera den, eller spara fälten ovan för att ersätta den."
+
+msgid "Edit the JSON"
+msgstr "Redigera JSON"
+
+msgid "The JSON of the access conditions must be a JSON object."
+msgstr "JSON för åtkomstvillkoren måste vara ett JSON-objekt."
+
+msgid "Enable the CAS sign-in button when the server and portal URL are correctly configured."
+msgstr "Aktivera CAS-inloggningsknappen när servern och portal-URL:en är korrekt konfigurerade."
+
+msgid "Use false to disable automatic creation, platform to use CAS attributes, or extldap to use the configured LDAP directory."
+msgstr "Använd false för att inaktivera automatisk skapande, platform för att använda CAS-attribut, eller extldap för att använda den konfigurerade LDAP-katalogen."
+
+msgid "Select CAS1, CAS2 (default), or CAS3. TLS is always required. The legacy SAML 1.1 protocol is not supported."
+msgstr "Välj CAS1, CAS2 (standard) eller CAS3. TLS krävs alltid. Det äldre SAML 1.1-protokollet stöds inte."
+
+msgid "Update the first name, last name and email from the configured LDAP directory over verified LDAPS. Roles and passwords are never synchronized by CAS."
+msgstr "Uppdatera förnamn, efternamn och e-post från den konfigurerade LDAP-katalogen via verifierad LDAPS. Roller och lösenord synkroniseras aldrig via CAS."
+
+msgid "User authentication method not allowed"
+msgstr "Användarautentiseringsmetod inte tillåten"
+
+msgid "Two-factor authentication is required for this account."
+msgstr "Tvåfaktorsautentisering krävs för det här kontot."
+
+msgid "Migration completed with warnings"
+msgstr "Migrering slutförd med varningar"
+
+msgid "Recoverable data issues recorded:"
+msgstr "Återställbara dataproblem registrerade:"
+
+msgid "Review affected content before use. The full report is available on the server at:"
+msgstr "Granska berört innehåll innan användning. Den fullständiga rapporten finns på servern under:"
+
+msgid "Unable to summarize migration data issues. Ask the server administrator to check var/log/migration-data-issues."
+msgstr "Kunde inte sammanfatta dataproblem vid migrering. Be serveradministratören att kontrollera var/log/migration-data-issues."
+
+msgid "Download the migration report (global administrator login required)"
+msgstr "Ladda ner migreringsrapporten (inloggning som global administratör krävs)"
+
+msgid "Assign scores"
+msgstr "Tilldela poäng"
+
+msgid "Assign these scores to the selected questions?"
+msgstr "Tilldela dessa poäng till de valda frågorna?"
+
+msgid "Below-full-score attempts"
+msgstr "Försök under full poäng"
+
+msgid "Edit classification"
+msgstr "Redigera klassificering"
+
+msgid "Full-score attempts"
+msgstr "Försök med full poäng"
+
+msgid "Occurrences"
+msgstr "Förekomster"
+
+msgid "Only unused single-answer questions owned by this context can receive bulk scores."
+msgstr "Endast oanvända frågor med ett svar som tillhör detta sammanhang kan få masspoäng."
+
+msgid "Question classification updated"
+msgstr "Frågeklassificering uppdaterad"
+
+msgid "Question scores updated"
+msgstr "Frågepoäng uppdaterade"
+
+msgid "Questions in test"
+msgstr "Frågor i test"
+
+msgid "Statistics count completed, graded attempts in this course and session, using the current maximum question score. Partial scores count as below full score."
+msgstr "Statistiken räknar slutförda, bedömda försök i denna kurs och session, med aktuell maximal frågepoäng. Delpoäng räknas som under full poäng."
+
+msgid "Antivirus scan report"
+msgstr "Antivirusskanningsrapport"
+
+msgid "Enable antivirus upload scanning"
+msgstr "Aktivera antivirusskanning vid uppladdning"
+
+msgid "Require a successful ClamAV scan for protected upload paths. Configure the daemon before enabling this setting. This setting is global for all access URLs."
+msgstr "Kräv en lyckad ClamAV-skanning för skyddade uppladdningsvägar. Konfigurera demonen innan du aktiverar denna inställning. Inställningen är global för alla åtkomst-URL:er."
+
+msgid "Infected"
+msgstr "Infekterad"
+
+msgid "Scan error"
+msgstr "Skanningsfel"
+
+msgid "Threat"
+msgstr "Hot"
+
+msgid "Size (bytes)"
+msgstr "Storlek (byte)"
+
+msgid "Export includes up to 10000 matching scans. Dates are in UTC."
+msgstr "Exporten omfattar upp till 10000 matchande skanningar. Datum anges i UTC."
+
+msgid "File upload rejected by antivirus."
+msgstr "Filuppladdning avvisad av antivirus."
+
+msgid "File upload rejected: antivirus scan could not be completed."
+msgstr "Filuppladdning avvisad: antivirusskanningen kunde inte slutföras."
+
+msgid "File upload rejected: antivirus audit is unavailable."
+msgstr "Filuppladdning avvisad: antivirusgranskning är inte tillgänglig."
+
+msgid "Session ID"
+msgstr "Sessions-ID"
+
+msgid "Each row represents a scan, not necessarily a separate upload."
+msgstr "Varje rad representerar en skanning, inte nödvändigtvis en separat uppladdning."
+
+msgid "Total scans"
+msgstr "Totalt antal skanningar"
+
+msgid "No threat detected"
+msgstr "Inget hot upptäckt"
+
+msgid "HTTP upload"
+msgstr "HTTP-uppladdning"
+
+msgid "Resource storage"
+msgstr "Resurslagring"
+
+msgid "Asset storage"
+msgstr "Tillgångslagring"
+
+msgid "ZIP entry"
+msgstr "ZIP-post"
+
+msgid "SCORM package"
+msgstr "SCORM-paket"
+
+msgid "SCORM entry"
+msgstr "SCORM-post"
+
+msgid "((user_first_name)),<br /><br />You have obtained the certificate of the course ((course_title)).<br />You can view it here: ((certificate_link))"
+msgstr "((user_first_name)),<br /><br />Du har erhållit certifikatet för kursen ((course_title)).<br />Du kan visa det här: ((certificate_link))"
+
+msgid "Learners who reached the minimum certification score ({0}%) are highlighted in green."
+msgstr "Deltagare som nått minimipoängen för certifiering ({0} %) markeras i grönt."
+
+msgid "List by documents"
+msgstr "Lista efter dokument"
+
+msgid "List by users"
+msgstr "Lista efter användare"
+
+msgid "%s Completed"
+msgstr "%s slutförd"
+
+msgid "Received invitations"
+msgstr "Mottagna inbjudningar"
+
+msgid "Quick test: %s"
+msgstr "Snabbtest: %s"
+
+msgid "Quick test: Document"
+msgstr "Snabbtest: Dokument"
+
+msgid "Invitation history"
+msgstr "Inbjudningshistorik"
+
+msgid "No invitation history found"
+msgstr "Ingen inbjudningshistorik hittades"
+
+msgid "Invitation history records messages accepted by Chamilo, not confirmed email delivery."
+msgstr "Inbjudningshistoriken registrerar meddelanden som godkänts av Chamilo, inte bekräftad e-postleverans."
+
+msgid "Additional email addresses"
+msgstr "Ytterligare e-postadresser"
+
+msgid "Enter up to 50 external email addresses separated by commas, semicolons or line breaks. Existing invitations are not resent unless requested."
+msgstr "Ange upp till 50 externa e-postadresser åtskilda av kommatecken, semikolon eller radbrytningar. Befintliga inbjudningar skickas inte om om det inte begärs."
+
+msgid "Automatically invite newly enrolled learners"
+msgstr "Bjud automatiskt in nyligen inskrivna deltagare"
+
+msgid "New enrollments are processed by the scheduled survey invitation command while the survey is open."
+msgstr "Nya inskrivningar behandlas av det schemalagda kommandot för enkätsinbjudningar medan enkäten är öppen."
+
+msgid "Some external invitations could not be sent. Check the mail configuration and retry the failed recipients."
+msgstr "Vissa externa inbjudningar kunde inte skickas. Kontrollera e-postkonfigurationen och försök igen med de misslyckade mottagarna."
+
+msgid "Subscription column in the learner sessions report"
+msgstr "Prenumerationskolumn i rapporten över deltagarsessioner"
+
+msgid "In the reporting page of a learner, add a column to the list of session courses to subscribe the learner to a course of the session or unsubscribe them from it, one course at a time or several at once."
+msgstr "På en deltagares rapportsida, lägg till en kolumn i listan över sessionskurser för att anmäla deltagaren till en kurs i sessionen eller avanmäla dem från den, en kurs i taget eller flera samtidigt."
+
+msgid "Sessions progress summary in the learner report"
+msgstr "Sammanfattning av sessionsframsteg i elevrapporten"
+
+msgid "In the reporting page of a learner, show the average progress in each session, the time spent during the last week with an exportable detail, and a summary of the time spent per week over the last 52 weeks."
+msgstr "På en elevs rapportsida, visa genomsnittligt framsteg i varje session, tid som lagts under den senaste veckan med exporterbar detalj, och en sammanfattning av tid per vecka under de senaste 52 veckorna."
+
+msgid "Show the theoretical time of courses"
+msgstr "Visa kursernas teoretiska tid"
+
+msgid "Show the expected time to spend in each course next to the time actually spent, in the reporting page of a learner and in the session summary page. The expected time is read from the course extra field with the identifier 'theoretical_time', which has to be created first."
+msgstr "Visa den förväntade tiden att lägga i varje kurs bredvid den faktiskt lagda tiden, på elevens rapportsida och på sessionssammanfattningssidan. Den förväntade tiden hämtas från kursens extrafält med identifieraren 'theoretical_time', som måste skapas först."
+
+msgid "The original calculated variables are unavailable. Existing variations are preserved if the calculation is unchanged."
+msgstr "De ursprungliga beräknade variablerna är otillgängliga. Befintliga variationer bevaras om beräkningen är oförändrad."
+
+msgid "Theoretical time"
+msgstr "Teoretisk tid"
+
+msgid "Synthesis"
+msgstr "Syntes"
+
+msgid "Average progress in sessions"
+msgstr "Genomsnittligt framsteg i sessioner"
+
+msgid "Time spent in courses last week"
+msgstr "Tid lagd i kurser senaste veckan"
+
+msgid "Session progress"
+msgstr "Sessionsframsteg"
+
+msgid "Weekly time spent summary"
+msgstr "Sammanfattning av veckovis tid"
+
+msgid "Time report"
+msgstr "Tidsrapport"
+
+msgid "Starting access date"
+msgstr "Startdatum för åtkomst"
+
+msgid "Ending access date"
+msgstr "Slutdatum för åtkomst"
+
+msgid "Email preview"
+msgstr "E-postförhandsvisning"
+
+msgid "This preview uses your own recipient details. Remote images and links are disabled."
+msgstr "Denna förhandsvisning använder dina egna mottagaruppgifter. Fjärrbilder och länkar är inaktiverade."
+
+msgid "The email preview is unavailable."
+msgstr "E-postförhandsvisningen är otillgänglig."
+
+msgid "Complete all learning paths before notifying the teacher."
+msgstr "Slutför alla lärstigar innan du meddelar läraren."
+
+msgid "No teacher is available to receive the notification."
+msgstr "Ingen lärare är tillgänglig för att ta emot meddelandet."
+
+msgid "Enroll the new user as a learner (optional)."
+msgstr "Registrera den nya användaren som elev (valfritt)."
+
+msgid "The user was created, but some enrollments could not be completed. Check the course and session subscriptions."
+msgstr "Användaren skapades, men vissa registreringar kunde inte slutföras. Kontrollera kurs- och sessionsprenumerationerna."
+
+msgid "Enrollment-relative announcement"
+msgstr "Registreringsrelaterat meddelande"
+
+msgid "Enrollment-relative announcements"
+msgstr "Registreringsrelaterade meddelanden"
+
+msgid "Add enrollment-relative announcement"
+msgstr "Lägg till registreringsrelaterat meddelande"
+
+msgid "Days after enrollment"
+msgstr "Dagar efter registrering"
+
+msgid "Messages are scheduled from each learner’s registration date. Dates before the announcement was created are skipped."
+msgstr "Meddelanden schemaläggs från varje elevs registreringsdatum. Datum före meddelandets skapande hoppas över."
+
+msgid "Enter a valid subject, message and number of days within the session duration."
+msgstr "Ange ett giltigt ämne, meddelande och antal dagar inom sessionens längd."
+
+msgid "Needs review"
+msgstr "Behöver granskning"
+
+msgid "Delete announcement and delivery history"
+msgstr "Ta bort meddelande och leveranshistorik"
+
+msgid "Based on learner enrollment"
+msgstr "Baserat på elevregistrering"
+
+msgid "Browser local time"
+msgstr "Webbläsarens lokala tid"
+
+msgid "Fixed-date announcements processed"
+msgstr "Meddelanden med fast datum bearbetade"
+
+msgid "Invalid dispatch date."
+msgstr "Ogiltigt utskicksdatum."
+
+msgid "Reference date"
+msgstr "Referensdatum"
+
+msgid "Remove attachment"
+msgstr "Ta bort bilaga"
+
+msgid "Schedule type"
+msgstr "Schematyp"
+
+msgid "Send pending announcements"
+msgstr "Skicka väntande meddelanden"
+
+msgid "Send pending announcements for this session?"
+msgstr "Skicka väntande meddelanden för denna session?"
+
+msgid "Some announcement deliveries need review."
+msgstr "Vissa meddelandeleveranser behöver granskning."
+
+msgid "Allow multiple files per submission"
+msgstr "Tillåt flera filer per inlämning"
+
+msgid "Maximum number of submissions"
+msgstr "Maximalt antal inlämningar"
+
+msgid "0 means unlimited. The platform single-submission setting takes precedence."
+msgstr "0 betyder obegränsat. Plattformens inställning för enstaka inlämning har företräde."
+
+msgid "Submissions used: {0} of {1}"
+msgstr "Använda inlämningar: {0} av {1}"
+
+msgid "You have reached the maximum number of submissions."
+msgstr "Du har nått maximalt antal inlämningar."
+
+msgid "Select up to 10 files. Multiple files will be submitted together as one ZIP archive."
+msgstr "Välj upp till 10 filer. Flera filer skickas tillsammans som ett ZIP-arkiv."
+
+msgid "The file upload failed."
+msgstr "Filuppladdningen misslyckades."
+
+msgid "File type not allowed."
+msgstr "Filtyp inte tillåten."
+
+msgid "Multiple files are not enabled for this assignment."
+msgstr "Flera filer är inte aktiverade för denna uppgift."
+
+msgid "Select between 2 and 10 files for one submission."
+msgstr "Välj mellan 2 och 10 filer för en inlämning."
+
+msgid "ZIP uploads are not allowed by the campus upload policy."
+msgstr "ZIP-uppladdningar tillåts inte enligt campusets uppladdningspolicy."
+
+msgid "The submission archive could not be created."
+msgstr "Inlämningsarkivet kunde inte skapas."
+
+msgid "Enable training follow-up emails"
+msgstr "Aktivera uppföljningsmejl för utbildning"
+
+msgid "Enable recurring training reminders on this access URL. Configure the app:send-training-follow-ups command separately. Disabled by default."
+msgstr "Aktivera återkommande utbildningspåminnelser på denna åtkomst-URL. Konfigurera kommandot app:send-training-follow-ups separat. Inaktiverat som standard."
+
+msgid "Training follow-up interval (days)"
+msgstr "Intervall för utbildningsuppföljning (dagar)"
+
+msgid "Minimum number of days between reminders and before the first reminder after enrollment or access starts (1 to 365)."
+msgstr "Minsta antal dagar mellan påminnelser och före den första påminnelsen efter inskrivning eller när åtkomst börjar (1 till 365)."
+
+msgid "Training follow-up recipients"
+msgstr "Mottagare av utbildningsuppföljning"
+
+msgid "Remind learners with incomplete learning paths, without an issued certificate when configured, or matching either condition."
+msgstr "Påminn deltagare med ofullständiga lärstigar, utan utfärdat certifikat när det är konfigurerat, eller som matchar något av villkoren."
+
+msgid "Training follow-up email subject"
+msgstr "Ämnesrad för uppföljningsmejl om utbildning"
+
+msgid "Reusable plain-text email subject. Supports the same placeholders as the email body."
+msgstr "Återanvändbar ämnesrad i oformaterad text. Stöder samma platshållare som mejlets brödtext."
+
+msgid "Training follow-up email template"
+msgstr "Mall för uppföljningsmejl om utbildning"
+
+msgid "Reusable plain-text email body. Placeholders: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+msgstr "Återanvändbar mejlbrödtext i oformaterad text. Platshållare: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+
+msgid "Certificate not issued"
+msgstr "Certifikat inte utfärdat"
+
+msgid "Either condition"
+msgstr "Något av villkoren"
+
+msgid "Question and answer forum"
+msgstr "Fråga-och-svar-forum"
+
+msgid "Learners must answer before viewing other replies. Replies unlock after 30 minutes."
+msgstr "Deltagare måste svara innan de kan se andras svar. Svar låses upp efter 30 minuter."
+
+msgid "Other replies unlock 30 minutes after your first answer."
+msgstr "Andra svar låses upp 30 minuter efter ditt första svar."
+
+msgid "Available at"
+msgstr "Tillgängligt kl."
+
+msgid "Answer the question first. Other replies unlock after 30 minutes."
+msgstr "Svara på frågan först. Andra svar låses upp efter 30 minuter."
+
+msgid "The question and answer editing window has ended."
+msgstr "Redigeringsfönstret för fråga och svar har avslutats."
+
+msgid "Allow learners to edit their posts if they should be able to revise their answers during the first 30 minutes."
+msgstr "Tillåt deltagare att redigera sina inlägg om de ska kunna revidera sina svar under de första 30 minuterna."
+
+msgid "Generate audio narration for each page"
+msgstr "Generera ljudberättelse för varje sida"
+
+msgid "Audio provider"
+msgstr "Ljudleverantör"
+
+msgid "Audio narration supports up to five pages and 4096 characters per page. Text is sent to the selected audio provider."
+msgstr "Ljudberättelse stöder upp till fem sidor och 4096 tecken per sida. Text skickas till den valda ljudleverantören."
+
+msgid "Select an audio provider and a maximum of five pages."
+msgstr "Välj en ljudleverantör och högst fem sidor."
+
+msgid "The learning path was saved, but audio narration is incomplete. Generated: {0}. Missing: {1}."
+msgstr "Lärstigen sparades, men ljudberättelsen är ofullständig. Genererat: {0}. Saknas: {1}."
+
+msgid "AI-generated narration"
+msgstr "AI-genererad berättelse"
+
+msgid "Select words"
+msgstr "Markera ord"
+
+msgid "Not marked"
+msgstr "Inte markerat"
+
+msgid "Word groups"
+msgstr "Ordgrupper"
+
+msgid "Text to classify"
+msgstr "Text att klassificera"
+
+msgid "Choose a group, then select words. Select a marked word again to clear it."
+msgstr "Välj en grupp och markera sedan ord. Markera ett markerat ord igen för att rensa det."
+
+msgid "Enter one group per line and a plain text passage. Changing either clears the word selections."
+msgstr "Ange en grupp per rad och en oformaterad textpassage. Om något av dem ändras rensas ordmarkeringarna."
+
+msgid "Correctly marked words earn points. Incorrectly marked distractors deduct points, down to zero."
+msgstr "Korrekt markerade ord ger poäng. Felaktigt markerade distraktorer drar av poäng, ner till noll."
+
+msgid "Define between 1 and 8 word groups, enter 2 to 300 words and mark at least one word."
+msgstr "Definiera mellan 1 och 8 ordgrupper, ange 2 till 300 ord och markera minst ett ord."
+
+msgid "Identify and classify words in a text."
+msgstr "Identifiera och klassificera ord i en text."
+
+msgid "Edit this word selection question using the modern exercise editor."
+msgstr "Redigera denna ordmarkeringsfråga med den moderna övningsredigeraren."
+
+msgid "Insert GeoGebra"
+msgstr "Infoga GeoGebra"
+
+msgid "GeoGebra material URL"
+msgstr "URL till GeoGebra-material"
+
+msgid "Enter a valid GeoGebra material URL."
+msgstr "Ange en giltig URL till GeoGebra-material."
+
+msgid "Scratch example project"
+msgstr "Scratch-exempelprojekt"
+
+msgid "Scratch project"
+msgstr "Scratch-projekt"
+
+msgid "Preview Scratch project"
+msgstr "Förhandsgranska Scratch-projekt"
+
+msgid "Open in Scratch"
+msgstr "Öppna i Scratch"
+
+msgid "For a Scratch assignment, add a public project link in Enrich question and ask learners to submit their own project URL."
+msgstr "För en Scratch-uppgift, lägg till en offentlig projektlänk under Berika fråga och be deltagarna skicka in URL:en till sitt eget projekt."
+
+msgid "Share your project on Scratch and paste its public project URL as your answer."
+msgstr "Dela ditt projekt på Scratch och klistra in dess offentliga projekt-URL som ditt svar."
+
+msgid "Alternative formats"
+msgstr "Alternativa format"
+
+msgid "Upload another version of this media file. The original file will be kept."
+msgstr "Ladda upp en annan version av den här mediefilen. Originalfilen behålls."
+
+msgid "Format label"
+msgstr "Formatetikett"
+
+msgid "Upload format"
+msgstr "Ladda upp format"
+
+msgid "Remove the alternative formats before replacing the original file."
+msgstr "Ta bort de alternativa formaten innan originalfilen ersätts."
+
+msgid "Require password change after administrator reset"
+msgstr "Kräv lösenordsbyte efter administratörsåterställning"
+
+msgid "Temporary password validity (hours)"
+msgstr "Tillfällig lösenords giltighetstid (timmar)"
+
+msgid "Require a new password after an administrator creates or resets a local password in the user administration forms or CSV import."
+msgstr "Kräv ett nytt lösenord efter att en administratör skapat eller återställt ett lokalt lösenord i användaradministrationsformulären eller via CSV-import."
+
+msgid "A positive value enables temporary passwords for administrative local password creation and resets. Zero disables expiration; the separate renewal setting may still require a password change."
+msgstr "Ett positivt värde aktiverar tillfälliga lösenord vid administrativ skapande och återställning av lokala lösenord. Noll inaktiverar utgång; den separata förnyelseinställningen kan fortfarande kräva lösenordsbyte."
+
+msgid "This temporary password has expired. Contact an administrator or request a password reset."
+msgstr "Detta tillfälliga lösenord har gått ut. Kontakta en administratör eller begär en lösenordsåterställning."
+
+msgid "Password change required."
+msgstr "Lösenordsbyte krävs."
+
+msgid "Choose a password different from your temporary password."
+msgstr "Välj ett lösenord som skiljer sig från ditt tillfälliga lösenord."
+
+msgid "Change your temporary password before continuing."
+msgstr "Byt ditt tillfälliga lösenord innan du fortsätter."
+
+msgid "Require 2FA for these roles"
+msgstr "Kräv 2FA för dessa roller"
+
+msgid "JSON. Roles listed here must set up two-factor authentication before using the platform. Requires Enable 2FA. Leave empty to keep 2FA optional. Exempt service accounts explicitly."
+msgstr "JSON. Roller som anges här måste konfigurera tvåfaktorsautentisering innan plattformen används. Kräver Aktivera 2FA. Lämna tomt för att behålla 2FA som valfritt. Undanta tjänstekonton uttryckligen."
+
+msgid "Invalid JSON for required 2FA roles."
+msgstr "Ogiltig JSON för obligatoriska 2FA-roller."
+
+msgid "Required 2FA configuration must contain roles and only supported keys."
+msgstr "Obligatorisk 2FA-konfiguration måste innehålla roller och endast stödda nycklar."
+
+msgid "Invalid required 2FA roles or option types."
+msgstr "Ogiltiga obligatoriska 2FA-roller eller alternativtyper."
+
+msgid "Invalid or duplicate required 2FA role."
+msgstr "Ogiltig eller dubblett av obligatorisk 2FA-roll."
+
+msgid "Invalid required 2FA exemption."
+msgstr "Ogiltig obligatorisk 2FA-undantag."
+
+msgid "Enable 2FA must be turned on to require it for roles."
+msgstr "Aktivera 2FA måste vara påslaget för att kräva det för roller."
+
+msgid "Your role requires two-factor authentication."
+msgstr "Din roll kräver tvåfaktorsautentisering."
+
+msgid "Regenerate recovery codes"
+msgstr "Generera återställningskoder på nytt"
+
+msgid "Too many authentication attempts. Try again later."
+msgstr "För många autentiseringsförsök. Försök igen senare."
+
+msgid "Two-factor authentication"
+msgstr "Tvåfaktorsautentisering"
+
+msgid "Save these recovery codes in a safe place. Each code can be used only once."
+msgstr "Spara dessa återställningskoder på en säker plats. Varje kod kan endast användas en gång."
+
+msgid "Your role requires two-factor authentication. Set it up to continue."
+msgstr "Din roll kräver tvåfaktorsautentisering. Konfigurera den för att fortsätta."
+
+msgid "QR code for your authenticator app"
+msgstr "QR-kod för din autentiseringsapp"
+
+msgid "Manual setup key"
+msgstr "Manuell installationsnyckel"
+
+msgid "Set up two-factor authentication before"
+msgstr "Konfigurera tvåfaktorsautentisering före"
+
+msgid "Regenerating recovery codes invalidates all previous recovery codes."
+msgstr "Att generera återställningskoder på nytt ogiltigförklarar alla tidigare återställningskoder."
+
+msgid "Enter an authentication code or a recovery code."
+msgstr "Ange en autentiseringskod eller en återställningskod."
+
+msgid "Authentication code"
+msgstr "Autentiseringskod"
+
+msgid "Remind me later"
+msgstr "Påminn mig senare"
+
+msgid "Reset 2FA"
+msgstr "Återställ 2FA"
+
+msgid "Two-factor authentication has been reset."
+msgstr "Tvåfaktorsautentisering har återställts."
+
+msgid "Resetting two-factor authentication removes the current authenticator, recovery codes and remember-me tokens."
+msgstr "Att återställa tvåfaktorsautentisering tar bort den aktuella autentiseraren, återställningskoderna och kom-ihåg-mig-token."
+
+msgid "Require re-enrolment"
+msgstr "Kräv omregistrering"
+
+msgid "Authentication code or recovery code"
+msgstr "Autentiseringskod eller återställningskod"
+
+msgid "Set up two-factor authentication"
+msgstr "Konfigurera tvåfaktorsautentisering"
+
+msgid "Users matching the new role policy will be asked to set up two-factor authentication."
+msgstr "Användare som matchar den nya rollpolicyn kommer att uppmanas att konfigurera tvåfaktorsautentisering."
+
+msgid "Course tool access rules"
+msgstr "Åtkomstregler för kursverktyg"
+
+msgid "Optional JSON rules for forum access by course ID and private administrator-managed user extra fields. Use dedicated tool_access_ fields. All conditions must match. Platform administrators are exempt. Leave empty to disable."
+msgstr "Valfria JSON-regler för forumåtkomst per kurs-ID och privata administratörshanterade extra användarfält. Använd dedikerade tool_access_-fält. Alla villkor måste matcha. Plattformsadministratörer är undantagna. Lämna tomt för att inaktivera."
+
+msgid "Invalid course tool access rules."
+msgstr "Ogiltiga åtkomstregler för kursverktyg."
+
+msgid "Use an existing course and a private administrator-managed tool access field of the correct type."
+msgstr "Använd en befintlig kurs och ett privat administratörshanterat verktygsåtkomstfält av rätt typ."
+
+msgid "You are not allowed to access this course tool."
+msgstr "Du har inte behörighet att komma åt detta kursverktyg."
+
+msgid "Allow learners to request aggregate study advice when explicitly enabled in their course."
+msgstr "Tillåt studenter att begära aggregerad studievägledning när det uttryckligen aktiverats i deras kurs."
+
+msgid "Allow learners to request their own Student Success analysis"
+msgstr "Tillåt studenter att begära sin egen Student Success-analys"
+
+msgid "Allow teachers to read learner-requested analyses. Disabled by default for privacy."
+msgstr "Tillåt lärare att läsa studentbegärda analyser. Inaktiverat som standard av integritetsskäl."
+
+msgid "Always"
+msgstr "Alltid"
+
+msgid "Analyse my progress"
+msgstr "Analysera min progression"
+
+msgid "Analysis content is retained for %s days when scheduled cleanup is enabled."
+msgstr "Analysinnehåll sparas i %s dagar när schemalagd rensning är aktiverad."
+
+msgid "Analysis content is retained until you delete it."
+msgstr "Analysinnehåll sparas tills du tar bort det."
+
+msgid "Automatic"
+msgstr "Automatisk"
+
+msgid "Calendar day, week or month."
+msgstr "Kalenderdag, vecka eller månad."
+
+msgid "Completed analyses per learner and course context per quota period. Zero means unlimited."
+msgstr "Slutförda analyser per elev och kurskontext per kvotperiod. Noll betyder obegränsat."
+
+msgid "Daily usage for the current portal (UTC). Token totals may include conservative estimates for pending or unreported requests."
+msgstr "Daglig användning för aktuell portal (UTC). Tokentotaler kan inkludera konservativa uppskattningar för väntande eller orapporterade förfrågningar."
+
+msgid "Days to retain analysis content. Zero means keep until deleted."
+msgstr "Dagar att behålla analysinnehåll. Noll betyder behåll tills det raderas."
+
+msgid "Delete all my analyses"
+msgstr "Radera alla mina analyser"
+
+msgid "Enable learner self-service analysis"
+msgstr "Aktivera elevens självserviceanalys"
+
+msgid "Enable the course analyser before learner self-service analysis."
+msgstr "Aktivera kursanalysatorn innan elevens självserviceanalys."
+
+msgid "Estimated requests"
+msgstr "Uppskattade förfrågningar"
+
+msgid "Generated with AI. It may contain mistakes. If something seems wrong, talk to your teacher."
+msgstr "Genererad med AI. Den kan innehålla fel. Om något verkar fel, prata med din lärare."
+
+msgid "High priority"
+msgstr "Hög prioritet"
+
+msgid "I understand"
+msgstr "Jag förstår"
+
+msgid "Learner analysis age threshold"
+msgstr "Ålderströskel för elevanalys"
+
+msgid "Learner analysis audience"
+msgstr "Målgrupp för elevanalys"
+
+msgid "Learner analysis cooldown minutes"
+msgstr "Nedkylningsminuter för elevanalys"
+
+msgid "Learner analysis monthly token budget"
+msgstr "Månatlig tokenbudget för elevanalys"
+
+msgid "Learner analysis quota period"
+msgstr "Kvotperiod för elevanalys"
+
+msgid "Learner analysis retention days"
+msgstr "Bevarandedagar för elevanalys"
+
+msgid "Learner analysis usage"
+msgstr "Användning av elevanalys"
+
+msgid "Learner-requested analyses"
+msgstr "Elevbegärda analyser"
+
+msgid "Looking at your results…"
+msgstr "Granskar dina resultat…"
+
+msgid "Low priority"
+msgstr "Låg prioritet"
+
+msgid "Maximum learner analyses"
+msgstr "Maximalt antal elevanalyser"
+
+msgid "Medium priority"
+msgstr "Medelprioritet"
+
+msgid "Minimum elapsed minutes between completed analyses."
+msgstr "Minsta antal minuter mellan slutförda analyser."
+
+msgid "My learning coach"
+msgstr "Min lärcoach"
+
+msgid "Optional per-portal token budget. Usage may be estimated. Zero means unlimited."
+msgstr "Valfri tokenbudget per portal. Användning kan vara uppskattad. Noll betyder obegränsat."
+
+msgid "Personal analyses are not enabled in this course."
+msgstr "Personliga analyser är inte aktiverade i den här kursen."
+
+msgid "Personal analyses are paused while you are taking a test."
+msgstr "Personliga analyser är pausade medan du gör ett test."
+
+msgid "Please accept the current privacy notice first."
+msgstr "Acceptera först det aktuella integritetsmeddelandet."
+
+msgid "Prepare this course for learner analyses"
+msgstr "Förbered den här kursen för elevanalyser"
+
+msgid "Privacy notice"
+msgstr "Integritetsmeddelande"
+
+msgid "Quota period ends: %s"
+msgstr "Kvotperioden slutar: %s"
+
+msgid "Request personal study advice based on a sample of your learning activity."
+msgstr "Begär personliga studieråd baserat på ett urval av din läraktivitet."
+
+msgid "Share learner analyses with teachers"
+msgstr "Dela elevanalyser med lärare"
+
+msgid "Study tips"
+msgstr "Studietips"
+
+msgid "Summary"
+msgstr "Sammanfattning"
+
+msgid "The AI service configured by your institution receives aggregate activity counts and learning path progress. It does not receive your name, email, files, answers or teacher instructions."
+msgstr "AI-tjänsten som konfigurerats av din institution tar emot aggregerade aktivitetsantal och framsteg i lärvägar. Den tar inte emot ditt namn, e-post, filer, svar eller lärarinstruktioner."
+
+msgid "The analysis could not be completed. Please try again later."
+msgstr "Analysen kunde inte slutföras. Försök igen senare."
+
+msgid "The analysis is not available right now. Please try again later or ask your teacher."
+msgstr "Analysen är inte tillgänglig just nu. Försök igen senare eller fråga din lärare."
+
+msgid "This course is prepared for learner analyses."
+msgstr "Den här kursen är förberedd för elevanalyser."
+
+msgid "Tokens"
+msgstr "Tokens"
+
+msgid "Too many results. Select a shorter date range."
+msgstr "För många resultat. Välj ett kortare datumintervall."
+
+msgid "Topics to reinforce"
+msgstr "Ämnen att förstärka"
+
+msgid "Try again from %s"
+msgstr "Försök igen från %s"
+
+msgid "Unlimited analyses"
+msgstr "Obegränsade analyser"
+
+msgid "Use a young learner prompt automatically, always or never."
+msgstr "Använd en prompt för yngre elever automatiskt, alltid eller aldrig."
+
+msgid "What you're doing well"
+msgstr "Vad du gör bra"
+
+msgid "You can delete your analyses from the history below. Deleting a result does not reset your quota."
+msgstr "Du kan radera dina analyser från historiken nedan. Att radera ett resultat återställer inte din kvot."
+
+msgid "You have used all your analyses for this period."
+msgstr "Du har använt alla dina analyser för den här perioden."
+
+msgid "You just received an analysis. Try the suggested next steps before requesting another."
+msgstr "Du har just fått en analys. Prova de föreslagna nästa stegen innan du begär en ny."
+
+msgid "Young learner age threshold, between 1 and 18."
+msgstr "Ålderströskel för yngre elev, mellan 1 och 18."
+
+msgid "Your analyses are not shared with teachers through course reporting."
+msgstr "Dina analyser delas inte med lärare via kursrapportering."
+
+msgid "Your analysis is already being prepared…"
+msgstr "Din analys förbereds redan…"
+
+msgid "Your next steps"
+msgstr "Dina nästa steg"
+
+msgid "Your teacher has not prepared this course for personal analyses yet."
+msgstr "Din lärare har ännu inte förberett den här kursen för personliga analyser."
+
+msgid "Your teachers may see analyses created after you accept this notice."
+msgstr "Dina lärare kan se analyser som skapas efter att du har godkänt det här meddelandet."
+
+msgid "%s analyses remaining out of %s"
+msgstr "%s analyser kvar av %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Deleting messages: %s of %s"
+msgstr "Tar bort meddelanden: %s av %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s"
+msgstr "Meddelanden borttagna: %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s. Deletion not confirmed: %s. Refresh and try again."
+msgstr "Meddelanden borttagna: %s. Borttagning ej bekräftad: %s. Uppdatera och försök igen."
 
 msgid "Too many registration attempts from your network. Please try again later."
 msgstr "För många registreringsförsök från ditt nätverk. Försök igen senare."
@@ -44873,6 +46397,18 @@ msgstr "Badge redo att sparas"
 msgid "Select an image (upload or Badge Studio) to enable saving."
 msgstr "Välj en bild (uppladdning eller Badge Studio) för att aktivera sparande."
 
+msgid "Activities audit"
+msgstr "Aktivitetsgranskning"
+
+msgid "Important activities"
+msgstr "Viktiga aktiviteter"
+
+msgid "Data type"
+msgstr "Datatyp"
+
+msgid "Reports catalog"
+msgstr "Rapportkatalog"
+
 #: assets/vue/views/admin/ActivitiesAudit.vue
 msgid "Resource"
 msgstr "Resurs"
@@ -44893,6 +46429,18 @@ msgstr "Skyddade händelsevärden utelämnas. Sökning med nyckelord inkluderar 
 msgid "IP addresses are hidden; keyword search excludes event values."
 msgstr "IP-adresser döljs; sökning med nyckelord undantar händelsevärden."
 
+msgid "Login attempts"
+msgstr "Inloggningsförsök"
+
+msgid "Simple IDS"
+msgstr "Enkel IDS"
+
+msgid "Detection type"
+msgstr "Upptäcktstyp"
+
+msgid "All event types"
+msgstr "Alla händelsetyper"
+
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Latest 100 records"
 msgstr "Senaste 100 posterna"
@@ -44908,6 +46456,18 @@ msgstr "Begärans-URL:er, parametrar och nyttolaster utelämnas för att skydda 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "IP addresses are hidden."
 msgstr "IP-adresser döljs."
+
+msgid "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
+msgstr "IDS är för närvarande inaktiverad. Sätt IDS_ENABLED=true i din .env för att aktivera skanning."
+
+msgid "Events by day (last 7 days)"
+msgstr "Händelser per dag (senaste 7 dagarna)"
+
+msgid "Events by type (last 30 days)"
+msgstr "Händelser per typ (senaste 30 dagarna)"
+
+msgid "Top attacking IPs (last 30 days)"
+msgstr "Topp angripande IP-adresser (senaste 30 dagarna)"
 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Attempts by day (last 7 days)"
@@ -44937,6 +46497,9 @@ msgstr "Unika IP-adresser per dag (senaste 30 dagarna)"
 msgid "Failed attempts"
 msgstr "Misslyckade försök"
 
+msgid "Failed"
+msgstr "Ej godkänd"
+
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Unique IPs"
 msgstr "Unika IP-adresser"
@@ -44951,8 +46514,14 @@ msgstr "Anonymisera det här kontot? Personuppgifter ändras oåterkalleligt."
 msgid "Delete this account? The account will be marked as deleted, not permanently erased."
 msgstr "Ta bort det här kontot? Kontot markeras som borttaget, inte permanent raderat."
 
+msgid "Remove legal agreement"
+msgstr "Ta bort juridiskt avtal"
+
 msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
 msgstr "Ta bort det juridiska avtalet och dess återkallelsebegäran? Andra begäranden om borttagning av konto behålls."
+
+msgid "Request type"
+msgstr "Förfråganstyp"
 
 msgid "Requests for users shared with other portals are restricted to global administrators."
 msgstr "Begäranden för användare som delas med andra portaler är begränsade till globala administratörer."
@@ -44963,8 +46532,26 @@ msgstr "Rätt att bli glömd"
 msgid "The request could not be processed. It may have changed or the action may be restricted."
 msgstr "Begäran kunde inte behandlas. Den kan ha ändrats eller åtgärden kan vara begränsad."
 
+msgid "User consent list"
+msgstr "Användarsamtyckeslista"
+
+msgid "%count% file(s) could not be read (permissions) and were skipped."
+msgstr "%count% fil(er) kunde inte läsas (rättigheter) och hoppades över."
+
 msgid "A full scan can take several minutes."
 msgstr "En fullständig skanning kan ta flera minuter."
+
+msgid "A previous scan (started at %date%) was interrupted before it finished — the process is no longer running. You can safely start a new one."
+msgstr "En tidigare genomsökning (startad %date%) avbröts innan den slutfördes – processen körs inte längre. Du kan säkert starta en ny."
+
+msgid "A scan is currently running (started at %date%). A full scan can take several minutes; this page can be safely reloaded to check progress."
+msgstr "En genomsökning pågår för närvarande (startad %date%). En fullständig genomsökning kan ta flera minuter; denna sida kan laddas om för att kontrollera framsteg."
+
+msgid "Alert history"
+msgstr "Alerthistorik"
+
+msgid "Alerting is currently paused for maintenance. It will automatically resume at %date%."
+msgstr "Varningar är för närvarande pausade för underhåll. De återupptas automatiskt den %date%."
 
 msgid "Are you sure you want to reset the selected users passwords?"
 msgstr "Är du säker på att du vill återställa lösenorden för de valda användarna?"
@@ -44978,17 +46565,71 @@ msgstr "Kontrollera den aktuella rapporten innan du försöker igen med den här
 msgid "Commonly used password detected"
 msgstr "Vanligt använt lösenord upptäckt"
 
+msgid "Currently processing"
+msgstr "Bearbetar för närvarande"
+
+msgid "E-mail settings need to be configured"
+msgstr "E-postinställningar behöver konfigureras"
+
+msgid "Establish new baseline"
+msgstr "Upprätta ny baslinje"
+
+msgid "Every scan that found something, kept even after the drift is resolved or a new baseline is established — unlike the report above, a clean scan or a rebaseline never clears this."
+msgstr "Varje genomsökning som hittade något sparas även efter att avvikelsen är löst eller en ny baslinje har upprättats – till skillnad från rapporten ovan rensas aldrig en ren genomsökning eller en ny baslinje."
+
+msgid "File integrity"
+msgstr "Filintegritet"
+
+msgid "Files scanned"
+msgstr "Skannade filer"
+
 msgid "Forced password reset"
 msgstr "Tvingad lösenordsåterställning"
+
+msgid "Git remote changed"
+msgstr "Git-fjärr ändrad"
 
 msgid "Invalid user IDs."
 msgstr "Ogiltiga användar-ID:n."
 
+msgid "Last scan"
+msgstr "Senaste skanning"
+
 msgid "Leave this field empty to scan all active users."
 msgstr "Lämna det här fältet tomt för att skanna alla aktiva användare."
 
+msgid "No alert has been recorded yet."
+msgstr "Ingen varning har registrerats ännu."
+
+msgid "No baseline existed yet: this scan established one. Changes will be reported starting from the next scan."
+msgstr "Ingen baseline fanns ännu: denna skanning skapade en. Ändringar kommer att rapporteras från nästa skanning."
+
 msgid "No baseline exists yet. The first scan will establish one."
 msgstr "Ingen baslinje finns ännu. Den första skanningen skapar en."
+
+msgid "No changes detected since the baseline."
+msgstr "Inga ändringar upptäckta sedan baslinjen."
+
+msgid "No scan has run yet. Run one from here, or from the command line with app:file-integrity:scan."
+msgstr "Ingen skanning har körts ännu. Kör en härifrån eller från kommandoraden med app:file-integrity:scan."
+
+msgid "Password strength checker"
+msgstr "Lösenordsstyrkekontroll"
+
+msgid "Password to confirm pausing alerts"
+msgstr "Lösenord för att bekräfta paus av aviseringar"
+
+msgid "Password to confirm the new baseline"
+msgstr "Lösenord för att bekräfta ny baslinje"
+
+msgid "Pause alerting for 1 hour (for maintenance)"
+msgstr "Pausa aviseringar i 1 timme (för underhåll)"
+
+msgid "Pause for 1 hour"
+msgstr "Pausa i 1 timme"
+
+msgid "Permissions changed"
+msgstr "Behörigheter ändrade"
 
 msgid "Request password change"
 msgstr "Begär lösenordsbyte"
@@ -44996,20 +46637,44 @@ msgstr "Begär lösenordsbyte"
 msgid "Run a new scan"
 msgstr "Kör en ny skanning"
 
+msgid "Run a scan now"
+msgstr "Kör en genomsökning nu"
+
 msgid "Run password strength scan"
 msgstr "Kör skanning av lösenordsstyrka"
 
 msgid "Scanning passwords..."
 msgstr "Skannar lösenord..."
 
+msgid "Schedule the scan from a system crontab, for example"
+msgstr "Schemalägg genomsökningen från en system-crontab, till exempel"
+
 msgid "Some users were skipped or the operation failed."
 msgstr "Vissa användare hoppades över eller så misslyckades åtgärden."
+
+msgid "Stop"
+msgstr "Stopp"
+
+msgid "The Git remote configuration (.git/config) has changed. Verify this was expected."
+msgstr "Git-fjärrkonfigurationen (.git/config) har ändrats. Kontrollera att detta var förväntat."
+
+msgid "The scan stopped early because a subdirectory could not be read (check file permissions). Results below may be partial."
+msgstr "Skanningen avbröts tidigt eftersom en underkatalog inte kunde läsas (kontrollera filrättigheter). Resultaten nedan kan vara ofullständiga."
+
+msgid "This entry was truncated at capture time; see the CEF log for the complete list."
+msgstr "Denna post trunkerades vid inspelningstillfället; se CEF-loggen för den fullständiga listan."
+
+msgid "This report compares the installed files (everything except var/ and .git/, though .git/config is still watched to catch a hijacked remote) against a trusted baseline, to detect unexpected additions, modifications or deletions."
+msgstr "Denna rapport jämför de installerade filerna (allt utom var/ och .git/, även om .git/config fortfarande övervakas för att upptäcka en kapad fjärranslutning) mot en betrodd baseline, för att upptäcka oväntade tillägg, ändringar eller borttagningar."
 
 msgid "This report lists active users whose current password matches a list of commonly used passwords. The password itself is never displayed."
 msgstr "Denna rapport listar aktiva användare vars nuvarande lösenord matchar en lista över vanligt använda lösenord. Lösenordet i sig visas aldrig."
 
 msgid "This scan can take time because every active user password has to be checked against a list of commonly used passwords. Passwords are never displayed."
 msgstr "Denna skanning kan ta tid eftersom varje aktivt användarlösenord måste kontrolleras mot en lista över vanligt använda lösenord. Lösenord visas aldrig."
+
+msgid "This will trust every current file as correct, including any unreviewed change. Continue?"
+msgstr "Detta kommer att lita på varje aktuell fil som korrekt, inklusive eventuella ogranskade ändringar. Fortsätta?"
 
 msgid "User IDs to scan"
 msgstr "Användar-ID:n att skanna"
@@ -45023,8 +46688,17 @@ msgstr "Användare med vanligt använda lösenord hittade hittills"
 msgid "Verified users"
 msgstr "Verifierade användare"
 
+msgid "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator."
+msgstr "Du kan granska den senaste rapporten nedan. Att köra en skanning, pausa varningar eller skapa en ny baseline kräver en global administratör."
+
+msgid "files"
+msgstr "filer"
+
 msgid "Acronym"
 msgstr "Akronym"
+
+msgid "The sum of all values must be 100"
+msgstr "Summan av alla värden måste vara 100"
 
 msgid "This grading model is in use."
 msgstr "Denna betygsmodell används."
@@ -45077,6 +46751,9 @@ msgstr "Ogiltiga begärandeparametrar."
 msgid "Multilingual HTML documents are not supported by AI editing."
 msgstr "Flerspråkiga HTML-dokument stöds inte av AI-redigering."
 
+msgid "Next"
+msgstr "Nästa"
+
 msgid "No actionable recommendations or document changes found."
 msgstr "Inga åtgärdsbara rekommendationer eller dokumentändringar hittades."
 
@@ -45097,6 +46774,9 @@ msgstr "Väntar på granskning"
 
 msgid "Preview available"
 msgstr "Förhandsgranskning tillgänglig"
+
+msgid "Previous"
+msgstr "Föregående"
 
 msgid "Restore original version"
 msgstr "Återställ ursprunglig version"
@@ -45121,6 +46801,12 @@ msgstr "Välj minst en rekommendation."
 
 msgid "Selected recommendations"
 msgstr "Valda rekommendationer"
+
+msgid "Session"
+msgstr "Period"
+
+msgid "Status"
+msgstr "Status"
 
 msgid "The AI analysis could not be completed."
 msgstr "AI-analysen kunde inte slutföras."
@@ -45179,6 +46865,9 @@ msgstr "Originaldokument"
 msgid "Proposed document"
 msgstr "Föreslaget dokument"
 
+msgid "Open document"
+msgstr "Öppna dokument"
+
 msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
 msgstr "Analysen nådde den konfigurerade gränsen på %limit% fristående dokument. Andra dokument kanske inte har inkluderats."
 
@@ -45194,8 +46883,53 @@ msgstr "Läge: TXT (textbearbetning)"
 msgid "Write your question for the AI..."
 msgstr "Skriv din fråga till AI:n..."
 
+msgid "Navigation"
+msgstr "Navigering"
+
+msgid "Documents"
+msgstr "Dokument"
+
+msgid "AI analyzer"
+msgstr "AI-analysator"
+
+msgid "Course homepage"
+msgstr "Kursens startsida"
+
+msgid "In progress"
+msgstr "Pågående"
+
+msgid "Added"
+msgstr "Tillagd"
+
+msgid "Removed"
+msgstr "Borttagen"
+
 msgid "Mode: unsupported"
 msgstr "Läge: stöds inte"
+
+msgid "AI provider"
+msgstr "AI-leverantör"
+
+msgid "Prompt"
+msgstr "Prompt"
+
+msgid "Answer"
+msgstr "Svar"
+
+msgid "Student linking requests"
+msgstr "Studentlänkningsförfrågningar"
+
+msgid "Linked to student"
+msgstr "Länkad till student"
+
+msgid "Student linking request accepted"
+msgstr "Studentlänkningsförfrågan accepterad"
+
+msgid "Student linking request rejected"
+msgstr "Begäran om studentlänkning avvisad"
+
+msgid "Student link removed"
+msgstr "Studentlänk borttagen"
 
 msgid "This student linking request is no longer available."
 msgstr "Denna begäran om studentkoppling är inte längre tillgänglig."
@@ -45203,26 +46937,167 @@ msgstr "Denna begäran om studentkoppling är inte längre tillgänglig."
 msgid "This student is already linked to the Human Resources Manager."
 msgstr "Denna student är redan kopplad till HR-chefen."
 
+msgid "Request linking to student"
+msgstr "Begär länkning till student"
+
+msgid "Request linking with student"
+msgstr "Begär länkning med student"
+
+msgid "Link me to student"
+msgstr "Länka mig till student"
+
+msgid "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request."
+msgstr "Välj studenten du vill begära en länk till, så att administratörerna kan granska och godkänna din begäran. Notera att korrekta administrativa procedurer bör ha följts först för att säkerställa att admin kan acceptera din begäran lagligt."
+
+msgid "Linking request added"
+msgstr "Länkningsförfrågan tillagd"
+
 msgid "No new linking requests were needed."
 msgstr "Inga nya kopplingsbegäranden behövdes."
 
 msgid "Select no more than 100 students at a time."
 msgstr "Välj högst 100 studenter åt gången."
 
+msgid "Report role matrix"
+msgstr "Rapport över rollmatris"
+
+msgid "Report permission categories"
+msgstr "Rapport över behörighetskategorier"
+
+msgid "Permission"
+msgstr "Behörighet"
+
+msgid "Canonical URL"
+msgstr "Kanonisk URL"
+
+msgid "Legacy URL"
+msgstr "Äldre URL"
+
+msgid "Permission category"
+msgstr "Behörighetskategori"
+
+msgid "Teachers time report"
+msgstr "Lärarens tidsrapport"
+
+msgid "Excel export"
+msgstr "Excel-export"
+
 msgid "Invalid date range."
 msgstr "Ogiltigt datumintervall."
+
+msgid "Time spent between %s and %s"
+msgstr "Tid spenderad mellan %s och %s"
+
+msgid "Time report including all courses and sessions, by teacher"
+msgstr "Tidsrapport inklusive alla kurser och sessioner, per lärare"
+
+msgid "Time report for course %s"
+msgstr "Tidsrapport för kurs %s"
+
+msgid "Time report for session %s"
+msgstr "Tidsrapport för session %s"
+
+msgid "Time report for teacher %s"
+msgstr "Tidsrapport för lärare %s"
+
+msgid "Tutor"
+msgstr "Handledare"
+
+msgid "Total time"
+msgstr "Total tid"
+
+msgid "Code"
+msgstr "Kurskod"
+
+msgid "Tutor name"
+msgstr "Handledarens namn"
+
+msgid "Time spent in portal"
+msgstr "Tid spenderad i portalen"
+
+msgid "First login in platform"
+msgstr "Första inloggning på plattformen"
+
+msgid "Latest login in platform"
+msgstr "Senaste inloggning på plattformen"
 
 msgid "Number of students"
 msgstr "Antal studenter"
 
+msgid "Number of works"
+msgstr "Antal arbeten"
+
+msgid "Last work"
+msgstr "Senaste arbete"
+
+msgid "h"
+msgstr "t"
+
+msgid "Access denied"
+msgstr "Åtkomst nekad"
+
+msgid "Add"
+msgstr "Lägg till"
+
+msgid "An error occurred. Please try again."
+msgstr "Ett fel uppstod. Försök igen."
+
+msgid "Back"
+msgstr "Tillbaka"
+
+msgid "Cancel"
+msgstr "Avbryt"
+
+msgid "Category exists"
+msgstr "Kategori finns"
+
 msgid "Check the gradebook and its dependencies."
 msgstr "Kontrollera betygsboken och dess beroenden."
+
+msgid "Course"
+msgstr "Kurs"
+
+msgid "Course list"
+msgstr "Kurslista"
+
+msgid "Depends on assessments"
+msgstr "Beror på bedömningar"
+
+msgid "Detail"
+msgstr "Detalj"
+
+msgid "Edit"
+msgstr "Ändra"
+
+msgid "Gradebooks"
+msgstr "Betygsböcker"
+
+msgid "Loading"
+msgstr "Laddar"
 
 msgid "Mandatory courses"
 msgstr "Obligatoriska kurser"
 
+msgid "Minimum number of assessments to validate"
+msgstr "Minsta antal bedömningar för validering"
+
+msgid "Name"
+msgstr "Namn"
+
 msgid "Name or course code"
 msgstr "Namn eller kurskod"
+
+msgid "No"
+msgstr "Nej"
+
+msgid "No results found"
+msgstr "Inga resultat"
+
+msgid "Not found"
+msgstr "Inte hittad"
+
+msgid "Number of assessments to validate in dependencies"
+msgstr "Antal bedömningar att validera i beroenden"
 
 msgid "Other courses"
 msgstr "Övriga kurser"
@@ -45230,8 +47105,44 @@ msgstr "Övriga kurser"
 msgid "Other courses passed"
 msgstr "Övriga godkända kurser"
 
+msgid "Passed"
+msgstr "Avklarad"
+
+msgid "Reset"
+msgstr "Återställ"
+
+msgid "Save"
+msgstr "Spara"
+
+msgid "Search"
+msgstr "Sökning"
+
 msgid "The required number exceeds the selected dependencies."
 msgstr "Det krävs fler än de valda beroendena."
+
+msgid "This gradebook has no dependency"
+msgstr "Denna betygsbok har inga beroenden"
+
+msgid "Update successful"
+msgstr "Uppdatering lyckades"
+
+msgid "Users"
+msgstr "Användare"
+
+msgid "Weight"
+msgstr "Vikt"
+
+msgid "Yes"
+msgstr "ja"
+
+msgid "Special exports"
+msgstr "Specialexporter"
+
+msgid "Special create full backup"
+msgstr "Special skapa fullständig säkerhetskopia"
+
+msgid "Special let me select items"
+msgstr "Special låt mig välja objekt"
 
 msgid "This is a very heavy operation. Run it outside normal usage hours."
 msgstr "Detta är en mycket tung operation. Kör den utanför normala användningstider."
@@ -45244,6 +47155,9 @@ msgstr "Om du väljer en session inkluderas även baskursens dokument."
 
 msgid "No documents to export."
 msgstr "Inga dokument att exportera."
+
+msgid "Create a backup"
+msgstr "skapa en säkerhetskopia"
 
 msgid "Partial score: some answers have not been reviewed yet."
 msgstr "Delpoäng: vissa svar har ännu inte granskats."
@@ -45323,6 +47237,12 @@ msgstr "Denna övning har ingen fråga att betygsätta manuellt."
 msgid "This exercise is locked by gradebook."
 msgstr "Denna övning är låst av betygsboken."
 
+msgid "Assign users to URLs from CSV"
+msgstr "Tilldela användare till URL:er från CSV"
+
+msgid "Remove users from URLs with a CSV file"
+msgstr "Ta bort användare från URL:er med en CSV-fil"
+
 msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
 msgstr "Ladda upp en CSV-fil med två kolumner: användarnamn och url. Varje url måste börja med https:// och sluta med /. Befintliga tilldelningar tas inte bort."
 
@@ -45364,3 +47284,91 @@ msgstr "Rad %s: användare '%s' borttagen från '%s'."
 
 msgid "Line %s: user '%s' successfully assigned to '%s'."
 msgstr "Rad %s: användare '%s' tilldelades framgångsrikt till '%s'."
+
+msgid "Slack"
+msgstr "Slack"
+
+msgid "Slack channel"
+msgstr "Slack-kanal"
+
+msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
+msgstr "Kanal-ID (t.ex. C0123456789) för den här kursens aviseringar. Lämna tomt för att använda plattformskanalen. Bjud in Slack-appen till kanalen först."
+
+msgid "this password  is too simple. Use a pass like this"
+msgstr "detta l�senord �r f�r enkelt. Anv�nd ett som liknar detta:"
+
+msgid "This version will be restored. The current content stays in the history."
+msgstr "Den här versionen kommer att återställas. Det aktuella innehållet finns kvar i historiken."
+
+msgid "The content has changed. Reload the page and try again."
+msgstr "Innehållet har ändrats. Ladda om sidan och försök igen."
+
+msgid "Only HTML documents keep versions, from their first change on."
+msgstr "Endast HTML-dokument sparar versioner, från och med deras första ändring."
+
+msgid "Initial content"
+msgstr "Ursprungligt innehåll"
+
+msgid "Resources with changes to their title or content. Only the text is kept: dates, settings and the work of the learners are not included."
+msgstr "Resurser med ändringar i titel eller innehåll. Endast texten sparas: datum, inställningar och elevernas arbete ingår inte."
+
+msgid "Assign courses to URLs from CSV"
+msgstr "Tilldela kurser till URL:er från CSV"
+
+msgid "Remove courses from URLs with a CSV file"
+msgstr "Ta bort kurser från URL:er med en CSV-fil"
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
+msgstr "Ladda upp en CSV-fil med två kolumner: code och url. Varje url måste börja med https:// och sluta med /. Befintliga tilldelningar tas inte bort."
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Only existing assignments will be removed."
+msgstr "Ladda upp en CSV-fil med två kolumner: code och url. Varje url måste börja med https:// och sluta med /. Endast befintliga tilldelningar tas bort."
+
+msgid "Are you sure you want to remove courses from URLs in batch?"
+msgstr "Är du säker på att du vill ta bort kurser från URL:er i batch?"
+
+msgid "Back to course assignment page"
+msgstr "Tillbaka till sidan för kurstilldelning"
+
+msgid "Remove courses"
+msgstr "Ta bort kurser"
+
+msgid "Line %s: missing course code or URL."
+msgstr "Rad %s: saknad kurskod eller URL."
+
+msgid "Line %s: course '%s' not found."
+msgstr "Rad %s: kursen '%s' hittades inte."
+
+msgid "Line %s: course '%s' is already assigned to '%s'."
+msgstr "Rad %s: kursen '%s' är redan tilldelad till '%s'."
+
+msgid "Line %s: course '%s' successfully assigned to '%s'."
+msgstr "Rad %s: kursen '%s' har tilldelats till '%s'."
+
+msgid "Line %s: course '%s' removed from '%s'."
+msgstr "Rad %s: kursen '%s' har tagits bort från '%s'."
+
+msgid "Line %s: no relation found between course and URL."
+msgstr "Rad %s: ingen relation hittades mellan kurs och URL."
+
+msgid "Number of terms"
+msgstr "Antal termer"
+
+msgid "Result (edit before import)"
+msgstr "Resultat (redigera före import)"
+
+msgid "Detected terms: %s"
+msgstr "Upptäckta termer: %s"
+
+msgid "Restore default prompt"
+msgstr "Återställ standardprompt"
+
+msgid "Errors"
+msgstr "Fel"
+
+msgid "Terms"
+msgstr "Termer"
+
+msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
+msgstr "Generera ordlistsförslag med AI, granska/redigera resultatet och importera det sedan till kursens ordlista."
+

@@ -7,6 +7,8 @@ declare(strict_types=1);
 use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Enums\ObjectIcon;
 use Chamilo\CoreBundle\Enums\StateIcon;
+use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\DiskUsageHelper;
 
 /**
  * Generates diagnostic information about the system.
@@ -403,26 +405,9 @@ class Diagnoser
         $access_url_id = api_get_current_access_url_id();
 
         if (1 === $access_url_id) {
-            $size = '-';
-            $message2 = '';
-
-            if (api_is_windows_os()) {
-                $message2 .= get_lang('The space used on disk cannot be measured properly on Windows-based systems.');
-            } else {
-                $dir = api_get_path(SYS_PATH);
-                $du = exec('du -sh '.escapeshellarg($dir), $err);
-                if (str_contains($du, "\t")) {
-                    list($size, $none) = explode("\t", $du, 2);
-                    unset($none);
-                }
-
-                $limit = get_hosting_limit($access_url_id, 'disk_space');
-                if (null === $limit) {
-                    $limit = 0;
-                }
-
-                $message2 .= sprintf(get_lang('Total space used by portal %s limit is %s MB'), $size, (string) $limit);
-            }
+            $size = round(Container::$container->get(DiskUsageHelper::class)->getUsedBytes() / 1024 ** 2).' MB';
+            $limit = get_hosting_limit($access_url_id, 'disk_space') ?? 0;
+            $message2 = sprintf(get_lang('Total space used by portal %s limit is %s MB'), $size, (string) $limit);
 
             $array[] = $this->build_setting(
                 self::STATUS_OK,

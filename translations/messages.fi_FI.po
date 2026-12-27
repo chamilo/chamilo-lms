@@ -343,7 +343,7 @@ msgid "Sincerely"
 msgstr "Ystävällisin terveisin,"
 
 msgid "Formula sample: sqrt( [x] / [y] ) * ( e ^ ( ln(pi) ) )"
-msgstr "Kaavaesimerkki: sqrt( [x] \/ [y] ) * ( e ^ ( ln(pi) ) )"
+msgstr "Kaavan esimerkki: sqrt( [x] \/ [y] ) * ( e ^ ( ln(pi) ) )"
 
 msgid "Variable ranges"
 msgstr "Muuttujien alueet"
@@ -1268,6 +1268,9 @@ msgstr "Harjoituksen lopetusnappi"
 msgid "Hide question title"
 msgstr "Piilota kysymyksen otsikko"
 
+msgid "Hide question type"
+msgstr "Piilota kysymystyyppi"
+
 msgid "Question selection type"
 msgstr "Kysymysten valintatyyppi"
 
@@ -1387,6 +1390,9 @@ msgstr "Kuukausinäkymä"
 
 msgid "Weekly"
 msgstr "Viikkonäkymä"
+
+msgid "At once"
+msgstr "Kerralla"
 
 msgid "Daily"
 msgstr "Päivänäkymä"
@@ -3679,6 +3685,9 @@ msgstr "Pura zip"
 
 msgid "Export as SCORM"
 msgstr "Vie SCORM-muotoon"
+
+msgid "Export as SCORM (offline)"
+msgstr "Vie SCORM-muotoon (offline)"
 
 msgid "All day"
 msgstr "Koko päivä"
@@ -6391,6 +6400,9 @@ msgstr "Erityinen täysi varmuuskopiointi"
 
 msgid "Special let me select items"
 msgstr "Erityinen anna minun valita kohteet"
+
+msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
+msgstr "Luonnoksina olevat (julkaisemattomat) asiakirjat sisältyvät vientiin: niiden tiedostonimi päättyy (#) ennen tiedostopäätettä."
 
 msgid "Allow coaches to edit inside course sessions"
 msgstr "Salli ohjaajilla muokkaus kurssien sisällä istunnoissa"
@@ -14381,6 +14393,9 @@ msgstr "Palvelimesi täytyy tarjota seuraavat kirjastot Chamilon kaikkien ominai
 msgid "PHP version"
 msgstr "PHP-versio"
 
+msgid "PHP server API (how PHP is run by the web server)"
+msgstr "PHP-palvelimen API (miten PHP ajetaan verkkopalvelimella)"
+
 msgid "Support"
 msgstr "Tuki"
 
@@ -20596,6 +20611,9 @@ msgstr "Tarkista sähköpostisi ja noudata ohjeita."
 
 msgid "Link expired, please try again."
 msgstr "Linkki on vanhentunut, yritä uudelleen."
+
+msgid "This link has expired. Please use the link in the most recent notification email."
+msgstr "Tämä linkki on vanhentunut. Käytä uusimmassa ilmoitussähköpostissa olevaa linkkiä."
 
 msgid "Instructions for the password change procedure"
 msgstr "Ohjeet salasanamuutokselle"
@@ -30123,6 +30141,12 @@ msgstr "Lähetä pääsytiedot käyttäjälle sähköpostilla"
 msgid "Course sent to"
 msgstr "Kurssi lähetetty kohteeseen"
 
+msgid "Resend invitation"
+msgstr "Lähetä kutsu uudelleen"
+
+msgid "Invitation resent to"
+msgstr "Kutsu lähetetty uudelleen vastaanottajalle"
+
 msgid "An error occurred while sending the course."
 msgstr "Virhe kurssin lähettämisessä."
 
@@ -32966,6 +32990,12 @@ msgstr "Hyväksymällä tämän kutsun liityt pyytävään käyttäjään siten,
 
 msgid "Showing %d of approximately %d result(s) for %s."
 msgstr "Näytetään %d noin %d tuloksesta %s kohteelle."
+
+msgid "%d/%d items match your search."
+msgstr "%d\/%d kohdetta vastaa hakuasi."
+
+msgid "Showing %d of %d result(s) for %s."
+msgstr "Näytetään %d / %d tulosta haulle %s."
 
 msgid "Showing %d accessible result(s) for %s."
 msgstr "Näytetään %d saatavilla olevaa tulosta kohteelle %s."
@@ -38358,6 +38388,9 @@ msgstr "Valitse kysymystyyppi luodaksesi kysymyksen."
 msgid "Click to preview"
 msgstr "Klikkaa esikatsellaksesi"
 
+msgid "Thresholds need to be set for the question validation to work."
+msgstr "Kynnysarvot on asetettava, jotta kysymyksen validointi toimii."
+
 msgid "Hide preview"
 msgstr "Piilota esikatselu"
 
@@ -41553,8 +41586,29 @@ msgstr "Käyttäjän lisäkentän avain, jota käytetään istuntojen hakemiseen
 msgid "JSON configuration for search prefilter fields."
 msgstr "JSON-määritys haun esisuodatinkentille."
 
-msgid "This records the migrations your database already carries, and leaves the newer ones pending so the update can execute them. Your data is not modified."
-msgstr "Tämä kirjaa tietokannassasi jo olevat migraatiot ja jättää uudemmat odottamaan, jotta päivitys voi suorittaa ne. Tietojasi ei muuteta."
+msgid "Fill in the migration history"
+msgstr "Täydennä migraatiohistoria"
+
+msgid "Fill in the history"
+msgstr "Täydennä historia"
+
+msgid "Doctrine, which runs the updates of Chamilo, needs a record in the version table for every migration applied to the database. Chamilo 2.0 and 3.0.0 created the database without these records, so the next update would try to apply every migration again over your current database."
+msgstr "Doctrine, joka suorittaa Chamilo-päivitykset, tarvitsee version-tauluun merkinnän jokaisesta tietokantaan sovelletusta migraatiosta. Chamilo 2.0 ja 3.0.0 loivat tietokannan ilman näitä merkintöjä, joten seuraava päivitys yrittäisi soveltaa kaikki migraatiot uudelleen nykyiseen tietokantaasi."
+
+msgid "Your database structure already includes the changes of %s migrations."
+msgstr "Tietokantasi rakenne sisältää jo %s migraation muutokset."
+
+msgid "The changes of %s newer migrations are not applied yet."
+msgstr "%s uudemman migraation muutoksia ei ole vielä sovellettu."
+
+msgid "This action adds the %s missing records to the version table. These migrations are not executed again, and your data is not modified."
+msgstr "Tämä toiminto lisää %s puuttuvaa merkintää version-tauluun. Näitä migraatioita ei suoriteta uudelleen, eikä tietojasi muuteta."
+
+msgid "After this action, the update applies only the %s pending migrations."
+msgstr "Tämän toiminnon jälkeen päivitys soveltaa vain %s odottavaa migraatiota."
+
+msgid "After this action, your platform is up to date, and future updates work normally."
+msgstr "Tämän toiminnon jälkeen alustasi on ajan tasalla, ja tulevat päivitykset toimivat normaalisti."
 
 msgid "%s migrations recorded. Your platform can now be updated normally."
 msgstr "%s migraatiota tallennettu. Alustasi voidaan nyt päivittää normaalisti."
@@ -41562,11 +41616,23 @@ msgstr "%s migraatiota tallennettu. Alustasi voidaan nyt päivittää normaalist
 msgid "%s migrations recorded, and %s are still pending. Run the update to execute them."
 msgstr "%s migraatiota kirjattu, ja %s on vielä odottamassa. Suorita päivitys niiden suorittamiseksi."
 
-msgid "No migration history: click to fix (or updates might break)"
-msgstr "Ei migraatiohistoriaa: napsauta korjataksesi (tai päivitykset saattavat rikkoutua)"
+msgid "Migration history is empty: fill in the missing records"
+msgstr "Migraatiohistoria on tyhjä: täydennä puuttuvat merkinnät"
+
+msgid "Migration history is inconsistent: %s. Review it before you run the update"
+msgstr "Migraatiohistoria on epäjohdonmukainen: %s. Tarkista se ennen päivityksen suorittamista"
+
+msgid "%s migrations older than the last executed one are not recorded"
+msgstr "%s viimeksi suoritettua vanhempaa migraatiota ei ole kirjattu"
+
+msgid "%s records match no migration of this version"
+msgstr "%s merkintää ei vastaa tämän version migraatiota"
 
 msgid "Migration history is recorded"
 msgstr "Migraatiohistoria on tallennettu"
+
+msgid "%s migrations pending: execute them from the command line"
+msgstr "%s migraatiota odottaa: suorita ne komentoriviltä"
 
 msgid "%s is present in the project root: delete it to close the upgrade endpoints"
 msgstr "%s on projektin juuressa: poista se sulkeaksesi päivityspäätepisteet"
@@ -43183,6 +43249,1464 @@ msgstr "kurssi"
 msgid "You have been enrolled in %s"
 msgstr "Sinut on ilmoitettu kohteeseen %s"
 
+msgid "Delete CMS pages"
+msgstr "Poista CMS-sivut"
+
+msgid "The following page will be deleted:"
+msgstr "Seuraava sivu poistetaan:"
+
+msgid "Pages in different languages are not automatically linked. Select only related pages."
+msgstr "Eri kielillä olevia sivuja ei linkitetä automaattisesti. Valitse vain toisiinsa liittyvät sivut."
+
+msgid "Select additional pages from other languages"
+msgstr "Valitse lisäsivuja muista kielistä"
+
+msgid "No other language pages were found in this category."
+msgstr "Tästä kategoriasta ei löytynyt muiden kielten sivuja."
+
+msgid "Other language pages could not be loaded. You can still delete only the current page."
+msgstr "Muiden kielten sivuja ei voitu ladata. Voit silti poistaa vain nykyisen sivun."
+
+msgid "Selected pages to delete:"
+msgstr "Valitut poistettavat sivut:"
+
+msgid "Delete selected pages"
+msgstr "Poista valitut sivut"
+
+msgid "The following pages will be deleted:"
+msgstr "Seuraavat sivut poistetaan:"
+
+msgid "A maximum of 100 pages can be deleted at once."
+msgstr "Kerralla voidaan poistaa enintään 100 sivua."
+
+msgid "Chart color palette"
+msgstr "Kaavion väripaletti"
+
+msgid "Upload a .color file to customize chart colors in the current visual theme."
+msgstr "Lataa .color-tiedosto mukauttaaksesi kaavioiden värejä nykyisessä visuaalisessa teemassa."
+
+msgid "One color per line: R,G,B,Alpha (RGB 0-255, Alpha 0-100; maximum 256 colors)."
+msgstr "Yksi väri per rivi: R,G,B,Alpha (RGB 0–255, Alpha 0–100; enintään 256 väriä)."
+
+msgid "Custom chart palette"
+msgstr "Mukautettu kaaviopaletti"
+
+msgid "Default chart palette"
+msgstr "Oletuskaaviopaletti"
+
+msgid "Upload chart palette"
+msgstr "Lataa kaaviopaletti"
+
+msgid "Restore default palette"
+msgstr "Palauta oletuspaletti"
+
+msgid "Remove chart palette"
+msgstr "Poista kaaviopaletti"
+
+msgid "Restore the default chart palette for this theme?"
+msgstr "Palautetaanko tämän teeman oletuskaaviopaletti?"
+
+msgid "Chart palette uploaded"
+msgstr "Kaaviopaletti ladattu"
+
+msgid "Default chart palette restored"
+msgstr "Oletuskaaviopaletti palautettu"
+
+msgid "Select a .color file smaller than 16 KB."
+msgstr "Valitse alle 16 kt:n .color-tiedosto."
+
+msgid "The active visual theme has no assets directory. Install its theme files or select another theme to upload a chart palette."
+msgstr "Aktiivisella visuaalisella teemalla ei ole assets-hakemistoa. Asenna sen teematiedostot tai valitse toinen teema kaaviopaletin lataamista varten."
+
+msgid "Selecting a color theme only previews its colors. Click 'Select as current theme' to activate it."
+msgstr "Väriteeman valinta esikatseloi vain sen värejä. Napsauta \"Valitse nykyiseksi teemaksi\" aktivoidaksesi sen."
+
+msgid "Chart palettes and logos belong to the active visual theme, not the previewed color theme."
+msgstr "Kaaviopaletit ja logot kuuluvat aktiiviseen visuaaliseen teemaan, eivät esikatseltuun väriteemaan."
+
+msgid "Color theme (preview)"
+msgstr "Väriteema (esikatselu)"
+
+msgid "The themes storage is not writable. Check its file permissions before saving."
+msgstr "Teemojen tallennustila ei ole kirjoitettavissa. Tarkista tiedostooikeudet ennen tallennusta."
+
+msgid "The recording will be saved with the correction."
+msgstr "Tallenne tallennetaan korjauksen kanssa."
+
+msgid "Create linked exercise"
+msgstr "Luo linkitetty harjoitus"
+
+msgid "Questions will be shared between both exercises. Editing a shared question affects both exercises. Continue?"
+msgstr "Kysymykset jaetaan molempien harjoitusten kesken. Jaetun kysymyksen muokkaaminen vaikuttaa molempiin harjoituksiin. Jatketaanko?"
+
+msgid "Linked exercise created"
+msgstr "Linkitetty harjoitus luotu"
+
+msgid "My Files: total storage quota per user (MB)"
+msgstr "Omat tiedostot: käyttäjäkohtainen tallennuskiintiö yhteensä (Mt)"
+
+msgid "Maximum total size in MB of personal files owned by each user. 0 means unlimited. This does not affect course quotas or BuyCourses benefits."
+msgstr "Kunkin käyttäjän omistamien henkilökohtaisten tiedostojen enimmäiskoko megatavuina. 0 tarkoittaa rajoittamatonta. Tämä ei vaikuta kurssikiintiöihin eikä BuyCourses-etuihin."
+
+msgid "Dropbox: total storage quota per user (MB)"
+msgstr "Dropbox: käyttäjäkohtainen tallennuskiintiö yhteensä (Mt)"
+
+msgid "Maximum combined size of files uploaded by one user across courses. 0 means unlimited. Recipients do not incur a second charge."
+msgstr "Yhden käyttäjän kursseille lataamien tiedostojen yhteenlaskettu enimmäiskoko. 0 tarkoittaa rajoittamatonta. Vastaanottajilta ei veloiteta toista kertaa."
+
+msgid "Dropbox: total storage quota per course (MB)"
+msgstr "Dropbox: kurssikohtainen tallennuskiintiö yhteensä (Mt)"
+
+msgid "Maximum combined size of Dropbox files for one course, including sessions. 0 means unlimited. Separate from the Documents course quota."
+msgstr "Yhden kurssin Dropbox-tiedostojen yhteenlaskettu enimmäiskoko, mukaan lukien istunnot. 0 tarkoittaa rajoittamatonta. Eillään Documents-kurssikiintiöstä."
+
+msgid "Dropbox storage quotas are enabled. Please upload files from the new Dropbox interface."
+msgstr "Dropbox-tallennuskiintiöt on otettu käyttöön. Lataa tiedostot uudesta Dropbox-käyttöliittymästä."
+
+msgid "Your Dropbox storage quota has been reached. Delete some sent files or contact an administrator to increase the limit."
+msgstr "Dropbox-tallennuskiintiösi on täynnä. Poista joitakin lähetettyjä tiedostoja tai ota yhteyttä ylläpitäjään rajan nostamiseksi."
+
+msgid "The Dropbox storage quota for this course has been reached. Delete some sent files or contact a teacher or administrator."
+msgstr "Tämän kurssin Dropbox-tallennuskiintiö on täynnä. Poista joitakin lähetettyjä tiedostoja tai ota yhteyttä opettajaan tai ylläpitäjään."
+
+msgid "This file exceeds the maximum size allowed for Dropbox. Choose a smaller file."
+msgstr "Tämä tiedosto ylittää Dropboxille sallitun enimmäiskoon. Valitse pienempi tiedosto."
+
+msgid "Show maximum score per question during the test"
+msgstr "Näytä kysymyksen enimmäispisteet kokeen aikana"
+
+msgid "Expired certificates"
+msgstr "Vanhentuneet todistukset"
+
+msgid "Disable account"
+msgstr "Poista tili käytöstä"
+
+msgid "Disable selected accounts"
+msgstr "Poista valitut tilit käytöstä"
+
+msgid "Are you sure you want to disable the selected accounts?"
+msgstr "Haluatko varmasti poistaa valitut tilit käytöstä?"
+
+msgid "Disabled users cannot sign in until an administrator reactivates their account."
+msgstr "Käytöstä poistetut käyttäjät eivät voi kirjautua sisään, ennen kuin ylläpitäjä aktivoi tilin uudelleen."
+
+msgid "SVG only (maximum 256 KB)"
+msgstr "Vain SVG (enintään 256 kt)"
+
+msgid "The web updater must temporarily write to the whole Chamilo installation at %s to replace application code. Grant the web server write access only for the update, then restore restricted ownership and permissions. Do not use chmod 777."
+msgstr "Verkkopäivitystyökalun on tilapäisesti voitava kirjoittaa koko Chamilo-asennukseen polussa %s sovelluskoodin korvaamiseksi. Anna verkkopalvelimelle kirjoitusoikeus vain päivityksen ajaksi ja palauta sitten rajoitetut omistajuudet ja oikeudet. Älä käytä chmod 777 -komentoa."
+
+msgid "Example Linux command (review before running): %s"
+msgstr "Esimerkki Linux-komennosta (tarkista ennen suorittamista): %s"
+
+msgid "Composer dependencies have changed or vendor/autoload.php is missing. The web updater deliberately preserves vendor/ and cannot finish this update without matching PHP dependencies. Deploy them separately as the deployment owner; do not run Composer as the web server user."
+msgstr "Composer-riippuvuudet ovat muuttuneet tai vendor/autoload.php puuttuu. Verkkopäivitystyökalu säilyttää tarkoituksella vendor/-kansion eikä voi viimeistellä tätä päivitystä ilman vastaavia PHP-riippuvuuksia. Ota ne käyttöön erikseen käyttöönoton omistajana; älä aja Composeria verkkopalvelimen käyttäjänä."
+
+msgid "The staged update does not contain compiled frontend entrypoints. Use a release package with public/build assets; Yarn is not required on a correctly packaged production server."
+msgstr "Valmisteltu päivitys ei sisällä käännettyjä frontend-sisääntulopisteitä. Käytä julkaisupakettia, jossa on public/build-resurssit; Yarnia ei tarvita oikein pakatulla tuotantopalvelimella."
+
+msgid "The update package requires additional deployment steps before the installation can be considered complete. Review the warnings and install a complete release package."
+msgstr "Päivityspaketti edellyttää lisäkäyttöönottovaiheita, ennen kuin asennusta voidaan pitää valmiina. Tarkista varoitukset ja asenna täydellinen julkaisupaketti."
+
+msgid "The PHP CLI used by the web updater is missing the mbstring extension (mb_ord, mb_strlen or mb_detect_encoding). Install or enable mbstring for the CLI PHP version, check php --ini and php -m, then retry cache:clear."
+msgstr "Verkkopäivitystyökalun käyttämästä PHP CLI:stä puuttuu mbstring-laajennus (mb_ord, mb_strlen tai mb_detect_encoding). Asenna tai ota mbstring käyttöön CLI PHP -versiossa, tarkista php --ini ja php -m ja yritä sitten cache:clear uudelleen."
+
+msgid "Temporary update permissions"
+msgstr "Tilapäiset päivitysoikeudet"
+
+msgid "The web server must temporarily write to the Chamilo code to apply this update. Review the actual installation path and account before running commands. Never use chmod 777."
+msgstr "Verkkopalvelimen on tilapäisesti voitava kirjoittaa Chamilo-koodiin tämän päivityksen soveltamiseksi. Tarkista todellinen asennuspolku ja tili ennen komentojen suorittamista. Älä koskaan käytä chmod 777 -komentoa."
+
+msgid "Restore permissions after the update"
+msgstr "Palauta oikeudet päivityksen jälkeen"
+
+msgid "These commands use the original root and var directory owners captured at the first apply-plan check. They are examples only: do not run recursive ownership changes on installations with mixed file ownership. Restore ACLs and file modes separately if necessary."
+msgstr "Nämä komennot käyttävät alkuperäisiä root- ja var-hakemistojen omistajia, jotka tallennettiin ensimmäisessä apply-plan-tarkistuksessa. Ne ovat vain esimerkkejä: älä suorita rekursiivisia omistajuuden muutoksia asennuksissa, joissa on sekoitettu tiedosto-omistajuus. Palauta ACL:t ja tiedostotilat erikseen tarvittaessa."
+
+msgid "The original ownership snapshot could not be saved. Record ownership manually before changing permissions."
+msgstr "Alkuperäistä omistajuustilannetta ei voitu tallentaa. Kirjaa omistajuus manuaalisesti ennen oikeuksien muuttamista."
+
+msgid "Only use these example commands if the installation originally had uniform ownership. Restore any mixed ownership or ACLs from your own backup."
+msgstr "Käytä näitä esimerkkikomentoja vain, jos asennuksella oli alun perin yhtenäinen omistajuus. Palauta sekoitettu omistajuus tai ACL:t omasta varmuuskopiostasi."
+
+msgid "Database migrations can modify the database. Select them only after confirming backups and permissions."
+msgstr "Tietokantamigraatiot voivat muuttaa tietokantaa. Valitse ne vasta varmistettuasi varmuuskopiot ja oikeudet."
+
+msgid "These commands can modify the cache or the database. Confirm backups before continuing."
+msgstr "Nämä komennot voivat muuttaa välimuistia tai tietokantaa. Vahvista varmuuskopiot ennen jatkamista."
+
+msgid "I understand that database migrations can modify the database."
+msgstr "Ymmärrän, että tietokantamigraatiot voivat muuttaa tietokantaa."
+
+msgid "Post-apply actions are blocked because the release package readiness checks failed. Resolve those errors and review post-apply checks again."
+msgstr "Soveltamisen jälkeiset toiminnot on estetty, koska julkaisupaketin valmiustarkistukset epäonnistuivat. Korjaa nämä virheet ja tarkista soveltamisen jälkeiset tarkistukset uudelleen."
+
+msgid "The import finished, but some content could not be restored: %s"
+msgstr "Tuonti valmistui, mutta osaa sisällöstä ei voitu palauttaa: %s"
+
+msgid "SCORM learning paths were not imported. To import them, enable SCORM import within course import in the learning path settings."
+msgstr "SCORM-oppimispolkuja ei tuotu. Tuodaksesi ne ota SCORM-tuonti käyttöön kurssin tuonnissa oppimispolun asetuksissa."
+
+msgid "Number of users by language"
+msgstr "Käyttäjien määrä kielen mukaan"
+
+msgid "All languages"
+msgstr "Kaikki kielet"
+
+msgid "Select a ZIP file smaller than 10 MB."
+msgstr "Valitse alle 10 Mt:n ZIP-tiedosto."
+
+msgid "Color theme imported"
+msgstr "Väriteema tuotu"
+
+msgid "Theme renamed"
+msgstr "Teema nimetty uudelleen"
+
+msgid "Delete color theme"
+msgstr "Poista väriteema"
+
+msgid "Delete this theme permanently? This is only possible when it is not in use."
+msgstr "Poistetaanko tämä teema pysyvästi? Tämä on mahdollista vain, kun se ei ole käytössä."
+
+msgid "Theme deleted"
+msgstr "Teema poistettu"
+
+msgid "Import color theme ZIP"
+msgstr "Tuo väriteema ZIP"
+
+msgid "New theme name"
+msgstr "Uuden teeman nimi"
+
+msgid "Import theme ZIP"
+msgstr "Tuo teema-ZIP"
+
+msgid "Export theme ZIP"
+msgstr "Vie teema-ZIP"
+
+msgid "Rename theme"
+msgstr "Nimeä teema uudelleen"
+
+msgid "Delete theme"
+msgstr "Poista teema"
+
+msgid "Certificates whose validity period has ended."
+msgstr "Todistukset, joiden voimassaoloaika on päättynyt."
+
+msgid "External ID"
+msgstr "Ulkoinen tunnus"
+
+msgid "Generate TXT"
+msgstr "Luo TXT"
+
+msgid "Generate XLSX"
+msgstr "Luo XLSX"
+
+msgid "Allow inviting non-friends to social groups"
+msgstr "Salli muiden kuin ystävien kutsuminen sosiaalisiin ryhmiin"
+
+msgid "By default (off), the admin or moderator of a social group can only invite their own friends to it. Enable this to let them invite any user of the platform."
+msgstr "Oletuksena (pois päältä) sosiaalisen ryhmän ylläpitäjä tai moderaattori voi kutsua siihen vain omia ystäviään. Ota tämä käyttöön, jotta he voivat kutsua minkä tahansa alustan käyttäjän."
+
+msgid "Some of the selected users cannot be invited and were skipped"
+msgstr "Joitakin valituista käyttäjistä ei voitu kutsua, ja heidät ohitettiin"
+
+msgid "Your first message in this thread must contain at least %d words (currently %d)."
+msgstr "Ensimmäisen viestisi tässä ketjussa on sisällettävä vähintään %d sanaa (nyt %d)."
+
+msgid "Your next messages in this thread must contain at least %d words (currently %d)."
+msgstr "Seuraavien viestiesi tässä ketjussa on sisällettävä vähintään %d sanaa (nyt %d)."
+
+msgid "Share of the thread's posts"
+msgstr "Osuus ketjun viesteistä"
+
+msgid "AI course analyzer is disabled for this course."
+msgstr "Tekoälykurssianalyysi on poistettu käytöstä tällä kurssilla."
+
+msgid "AI-assisted skills mapping"
+msgstr "Tekoälyavusteinen taitojen kartoitus"
+
+msgid "Add selected skills to referential and Gradebook"
+msgstr "Lisää valitut taidot referenssiin ja arviointikirjaan"
+
+msgid "Analyzing course, please wait…"
+msgstr "Analysoidaan kurssia, odota…"
+
+msgid "Back to AI course analyzer"
+msgstr "Takaisin tekoälykurssianalyysiin"
+
+msgid "Course content and existing skills may be sent to an external AI provider. Only continue if sharing is authorized."
+msgstr "Kurssin sisältö ja olemassa olevat taidot voidaan lähettää ulkoiselle tekoälypalvelulle. Jatka vain, jos jakaminen on sallittua."
+
+msgid "Criteria"
+msgstr "Kriteerit"
+
+msgid "Existing skill"
+msgstr "Olemassa oleva taito"
+
+msgid "Match course content with existing skills or propose new skills for administrator approval."
+msgstr "Sovita kurssin sisältö olemassa oleviin taitoihin tai ehdota uusia taitoja ylläpitäjän hyväksyttäväksi."
+
+msgid "New skill"
+msgstr "Uusi taito"
+
+msgid "Only a platform administrator can create new skills."
+msgstr "Vain alustan ylläpitäjä voi luoda uusia taitoja."
+
+msgid "Parent skill"
+msgstr "Ylätason taito"
+
+msgid "Review all suggestions before adding skills. AI suggestions never change the referential automatically."
+msgstr "Tarkista kaikki ehdotukset ennen taitojen lisäämistä. Tekoälyehdotukset eivät koskaan muuta referenssiä automaattisesti."
+
+msgid "Review suggested skills"
+msgstr "Tarkista ehdotetut taidot"
+
+msgid "Suggest skills for this course"
+msgstr "Ehdota taitoja tälle kurssille"
+
+msgid "The selected session is used for analysis. Approved skills are attached to the main course Gradebook."
+msgstr "Valittua istuntoa käytetään analyysiin. Hyväksytyt taidot liitetään pääkurssin arviointikirjaan."
+
+msgid "You can review suggestions, but you do not have permission to assign skills to Gradebook."
+msgstr "Voit tarkistaa ehdotuksia, mutta sinulla ei ole lupaa liittää taitoja arviointikirjaan."
+
+msgid "Invalid JSON syntax"
+msgstr "Virheellinen JSON-syntaksi"
+
+msgid "Conversations"
+msgstr "Keskustelut"
+
+msgid "Published and archived trees are read-only. To make changes, duplicate the tree, edit the new draft, and publish it. Publishing a new tree automatically archives the previously published tree for the same portal."
+msgstr "Julkaistut ja arkistoidut puut ovat vain luku -tilassa. Muutosten tekemiseksi monista puu, muokkaa uutta luonnosta ja julkaise se. Uuden puun julkaiseminen arkistoi automaattisesti aiemmin julkaistun puun samalle portaalille."
+
+msgid "Use View conversations on any tree to review its conversation logs, even when the count is zero."
+msgstr "Käytä Näytä keskustelut -toimintoa millä tahansa puulla tarkastellaksesi sen keskustelulokeja, vaikka määrä olisi nolla."
+
+msgid "Download an example file, edit its questions and options, then import it. The examples work without an existing ticket project; add ticket escalation after importing if needed."
+msgstr "Lataa esimerkkTiedosto, muokkaa sen kysymyksiä ja vaihtoehtoja ja tuo se sitten. Esimerkit toimivat ilman olemassa olevaa tikettiprojektia; lisää tikettien eskalointi tuonnin jälkeen tarvittaessa."
+
+msgid "Download JSON example"
+msgstr "Lataa JSON-esimerkki"
+
+msgid "Download CSV example"
+msgstr "Lataa CSV-esimerkki"
+
+msgid "Page backgrounds"
+msgstr "Sivun taustat"
+
+msgid "Images shown at the bottom of some pages, repeated horizontally. Upload a PNG, JPEG or WebP image (2 MB maximum) to replace one, or hide it."
+msgstr "Kuvat, jotka näytetään joidenkin sivujen alareunassa ja toistetaan vaakasuunnassa. Lataa PNG-, JPEG- tai WebP-kuva (enintään 2 Mt) korvataksesi yhden tai piilottaaksesi sen."
+
+msgid "Uploaded image"
+msgstr "Ladattu kuva"
+
+msgid "Image of the theme"
+msgstr "Teeman kuva"
+
+msgid "Restore the image of the theme"
+msgstr "Palauta teeman kuva"
+
+msgid "Select a PNG, JPEG or WebP image smaller than 2 MB."
+msgstr "Valitse PNG-, JPEG- tai WebP-kuva, joka on alle 2 Mt."
+
+msgid "Delete the uploaded image and restore the image of the theme?"
+msgstr "Poistetaanko ladattu kuva ja palautetaanko teeman kuva?"
+
+msgid "Theme image restored"
+msgstr "Teeman kuva palautettu"
+
+msgid "Login page (visitors who are not signed in)"
+msgstr "Kirjautumissivu (vierailijat, jotka eivät ole kirjautuneet sisään)"
+
+msgid "Interface of signed-in users"
+msgstr "Kirjautuneiden käyttäjien käyttöliittymä"
+
+msgid "Too many results. Please refine your search."
+msgstr "Liian monta tulosta. Tarkenna hakua."
+
+msgid "Password fortress: visual preview"
+msgstr "Salasanan linnoitus: visuaalinen esikatselu"
+
+msgid "Try an example password to explore the visual indicator. Do not enter a real password here."
+msgstr "Kokeile esimerkkisalasanalla visuaalista indikaattoria. Älä syötä tähän oikeaa salasanaa."
+
+msgid "Example password"
+msgstr "Esimerkkisalasana"
+
+msgid "Show or hide example password"
+msgstr "Näytä tai piilota esimerkkisalasanan"
+
+msgid "Illustration only. Passwords are not submitted or stored, and the existing security rules still apply."
+msgstr "Vain havainnollistus. Salasanoja ei lähetetä eikä tallenneta, ja nykyiset turvasäännöt ovat yhä voimassa."
+
+msgid "Illustration only. The configured password policy is enforced by the existing form validation."
+msgstr "Vain havainnollistus. Määritetty salasanakäytäntö valvotaan nykyisellä lomakevalidoinnilla."
+
+msgid "Unprotected"
+msgstr "Suojaamaton"
+
+msgid "Fence"
+msgstr "Aita"
+
+msgid "Palisade"
+msgstr "Paaluaita"
+
+msgid "Stone walls"
+msgstr "Kivimuurit"
+
+msgid "Castle"
+msgstr "Linna"
+
+msgid "Fortified castle"
+msgstr "Linnoitettu linna"
+
+msgid "Visual guide only"
+msgstr "Vain visuaalinen opas"
+
+msgid "Treasure stolen"
+msgstr "Aarre varastettu"
+
+msgid "Attack blocked"
+msgstr "Hyökkäys torjuttu"
+
+msgid "Automation"
+msgstr "Automaatio"
+
+msgid "Configure actions to run when the course opens or closes."
+msgstr "Määritä toiminnot, jotka suoritetaan kurssin avautuessa tai sulkeutuessa."
+
+msgid "Course opens now"
+msgstr "Kurssi avautuu nyt"
+
+msgid "Course ends now"
+msgstr "Kurssi päättyy nyt"
+
+msgid "Add action"
+msgstr "Lisää toiminto"
+
+msgid "Configured actions"
+msgstr "Määritetyt toiminnot"
+
+msgid "No actions configured"
+msgstr "Ei määritettyjä toimintoja"
+
+msgid "Make content visible"
+msgstr "Tee sisällöstä näkyvää"
+
+msgid "Make content invisible"
+msgstr "Tee sisällöstä näkymätöntä"
+
+msgid "Send survey invitation"
+msgstr "Lähetä kyselykutsu"
+
+msgid "Send certificates to students"
+msgstr "Lähetä todistukset opiskelijoille"
+
+msgid "Change course visibility"
+msgstr "Muuta kurssin näkyvyyttä"
+
+msgid "Execute the configured course actions now? Completed actions will not run again."
+msgstr "Suoritetaanko määritetyt kurssitoiminnot nyt? Valmiit toiminnot eivät käynnisty uudelleen."
+
+msgid "Unable to load automation"
+msgstr "Automaatiota ei voitu ladata"
+
+msgid "Automation action failed"
+msgstr "Automaatiotoiminto epäonnistui"
+
+msgid "pending"
+msgstr "odottaa"
+
+msgid "running"
+msgstr "käynnissä"
+
+msgid "success"
+msgstr "onnistui"
+
+msgid "This action is already configured."
+msgstr "Tämä toiminto on jo määritetty."
+
+msgid "Personality survey"
+msgstr "Persoonallisuuskysely"
+
+msgid "Personality surveys use preference categories and do not generate grades."
+msgstr "Persoonallisuuskyselyt käyttävät mieltymyskategorioita eivätkä tuota arvosanoja."
+
+msgid "Personality categories"
+msgstr "Persoonallisuuskategoriat"
+
+msgid "Define preference categories before adding personality questions. Each answer option must belong to a category."
+msgstr "Määritä mieltymyskategoriat ennen persoonallisuuskysymysten lisäämistä. Jokaisen vastausvaihtoehdon on kuuluttava johonkin kategoriaan."
+
+msgid "Personality category"
+msgstr "Persoonallisuuskategoria"
+
+msgid "Select a personality category for every answer option. The survey will display a preference profile, not a grade."
+msgstr "Valitse persoonallisuuskategoria jokaiselle vastausvaihtoehdolle. Kysely näyttää mieltymysprofiilin, ei arvosanaa."
+
+msgid "Every personality option must have a valid category."
+msgstr "Jokaisella persoonallisuusvaihtoehdolla on oltava kelvollinen kategoria."
+
+msgid "Could not add category"
+msgstr "Kategoriaa ei voitu lisätä"
+
+msgid "Category choice"
+msgstr "Kategoriavalinta"
+
+msgid "Most / least agreement"
+msgstr "Eniten / vähiten samaa mieltä"
+
+msgid "Agreement scale"
+msgstr "Samaa mieltä -asteikko"
+
+msgid "Preference ranking"
+msgstr "Mieltymysjärjestys"
+
+msgid "Survey type"
+msgstr "Kyselytyyppi"
+
+msgid "Preference scores are descriptive, not grades or a clinical assessment."
+msgstr "Mieltymyspisteet ovat kuvailevia, eivät arvosanoja tai kliinistä arviota."
+
+msgid "Preference score"
+msgstr "Mieltymyspisteet"
+
+msgid "Your personality profile"
+msgstr "Persoonallisuusprofiilisi"
+
+msgid "Personality profile — all learners"
+msgstr "Persoonallisuusprofiili — kaikki oppijat"
+
+msgid "Most like me"
+msgstr "Eniten minun kaltaiseni"
+
+msgid "Least like me"
+msgstr "Vähiten minun kaltaiseni"
+
+msgid "Use the arrows to rank these options from most to least preferred."
+msgstr "Järjestä nämä vaihtoehdot nuolilla eniten suositusta vähiten suosittuun."
+
+msgid "Select rating"
+msgstr "Valitse arviointi"
+
+msgid "Download configuration for debugging"
+msgstr "Lataa kokoonpano virheenkorjausta varten"
+
+msgid "The download excludes confidential values. Review the file before sharing it."
+msgstr "Lataus ei sisällä luottamuksellisia arvoja. Tarkista tiedosto ennen jakamista."
+
+msgid "The selected file is empty."
+msgstr "Valittu tiedosto on tyhjä."
+
+msgid "ZIP uploads are unavailable on this server."
+msgstr "ZIP-lataukset eivät ole käytettävissä tällä palvelimella."
+
+msgid "The selected ZIP file is invalid."
+msgstr "Valittu ZIP-tiedosto on virheellinen."
+
+msgid "The selected ZIP file contains no non-empty files."
+msgstr "Valittu ZIP-tiedosto ei sisällä yhtään ei-tyhjää tiedostoa."
+
+msgid "Teachers can use JavaScript in WYSIWYG editors"
+msgstr "Opettajat voivat käyttää JavaScriptiä WYSIWYG-muokkaimissa"
+
+msgid "When disabled, apply the teacher HTMLPurifier profile to content that was explicitly marked as trusted teacher HTML. Scripts and unsafe HTML attributes are removed from those paths. This is a global setting for all access URLs."
+msgstr "Kun asetus on pois käytöstä, sovelletaan opettajan HTMLPurifier-profiilia sisältöön, joka on merkitty nimenomaisesti luotetuksi opettajan HTML:ksi. Skriptit ja turvattomat HTML-attribuutit poistetaan näistä poluista. Tämä on globaali asetus kaikille käyttö-URL-osoitteille."
+
+msgid "Already attempted"
+msgstr "Jo yritetty"
+
+msgid "Show learners the time spent in the course"
+msgstr "Näytä oppijoille kurssilla vietetty aika"
+
+msgid "Time spent clock can be changed by course"
+msgstr "Vietetyn ajan kelloa voi muuttaa kurssikohtaisesti"
+
+msgid "Display, on every page of a course including the learning paths, a clock showing learners the total time they have spent in the course, as counted by the course tracking. It keeps running while the learner is active and stops after the maximum inactivity time considered by the tracking."
+msgstr "Näytä jokaisella kurssin sivulla, mukaan lukien oppimispolut, kello, joka näyttää oppijoille kurssilla vietetyn kokonaisajan kurssin seurannan mukaan. Se käy oppijan ollessa aktiivinen ja pysähtyy seurannan määrittämän enimmäistoimettomuusajan jälkeen."
+
+msgid "When enabled, teachers can choose in the course settings whether their course shows learners the time spent in the course, instead of following the platform setting."
+msgstr "Kun käytössä, opettajat voivat kurssiasetuksissa valita, näytetäänkö oppijoille kurssilla vietetty aika, sen sijaan että noudatettaisiin alustan asetusta."
+
+msgid "Access conditions before a test"
+msgstr "Pääsyehdot ennen testiä"
+
+msgid "Lets teachers keep a test, such as a final exam, closed until the learner has spent a minimum time in the course and has filled in a required profile field."
+msgstr "Antaa opettajien pitää testin, esimerkiksi loppukokeen, suljettuna, kunnes oppija on viettänyt kurssilla vähimmäisajan ja täyttänyt vaaditun profiilikentän."
+
+msgid "You do not meet the conditions to start this test yet."
+msgstr "Et vielä täytä ehtoja tämän testin aloittamiseen."
+
+msgid "Access conditions"
+msgstr "Pääsyehdot"
+
+msgid "The learner can only start the test once these conditions are met. Teachers are not concerned."
+msgstr "Oppija voi aloittaa testin vasta, kun nämä ehdot täyttyvät. Opettajia tämä ei koske."
+
+msgid "Time spent in the course, as the course reports count it. 0 sets no minimum."
+msgstr "Kurssilla vietetty aika kurssiraporttien mukaan. 0 tarkoittaa, ettei vähimmäisaikaa ole."
+
+msgid "Minimum time in the course before starting the test (in minutes)"
+msgstr "Vähimmäisaika kurssilla ennen testin aloittamista (minuutteina)"
+
+msgid "Profile field required before starting the test"
+msgstr "Ennen testin aloittamista vaadittu profiilikenttä"
+
+msgid "The learner can choose not to fill in this field"
+msgstr "Oppija voi jättää tämän kentän täyttämättä"
+
+msgid "Question asked to the learner, answered with Yes or No. No starts the test without the field."
+msgstr "Oppijalle esitetty kysymys, johon vastataan Kyllä tai Ei. Ei aloittaa testin ilman kenttää."
+
+msgid "Question asked before filling in the field"
+msgstr "Ennen kentän täyttämistä esitetty kysymys"
+
+msgid "You must spend {0} more in this course before starting this test."
+msgstr "Sinun on vietettävä vielä {0} tällä kurssilla ennen tämän testin aloittamista."
+
+msgid "Time spent in the course: {0} of {1}"
+msgstr "Kurssilla vietetty aika: {0} / {1}"
+
+msgid "Your {0} is required to start this test."
+msgstr "{0} vaaditaan tämän testin aloittamiseen."
+
+msgid "Digits only"
+msgstr "Vain numerot"
+
+msgid "Please enter at least 3 digits."
+msgstr "Anna vähintään 3 numeroa."
+
+msgid "The value could not be saved."
+msgstr "Arvoa ei voitu tallentaa."
+
+msgid "{0} h {1} min"
+msgstr "{0} t {1} min"
+
+msgid "Access conditions in JSON"
+msgstr "Pääsyehdot JSON-muodossa"
+
+msgid "The saved JSON is invalid. Edit it, or save the fields above to replace it."
+msgstr "Tallennettu JSON on virheellinen. Muokkaa sitä tai tallenna yllä olevat kentät korvataksesi sen."
+
+msgid "Edit the JSON"
+msgstr "Muokkaa JSON-tiedostoa"
+
+msgid "The JSON of the access conditions must be a JSON object."
+msgstr "Pääsyehtojen JSON:n on oltava JSON-objekti."
+
+msgid "Enable the CAS sign-in button when the server and portal URL are correctly configured."
+msgstr "Ota CAS-kirjautumispainike käyttöön, kun palvelin ja portaalin URL on määritetty oikein."
+
+msgid "Use false to disable automatic creation, platform to use CAS attributes, or extldap to use the configured LDAP directory."
+msgstr "Käytä false poistaaksesi automaattisen luonnin, platform käyttääksesi CAS-attribuutteja tai extldap käyttääksesi määritettyä LDAP-hakemistoa."
+
+msgid "Select CAS1, CAS2 (default), or CAS3. TLS is always required. The legacy SAML 1.1 protocol is not supported."
+msgstr "Valitse CAS1, CAS2 (oletus) tai CAS3. TLS vaaditaan aina. Vanhaa SAML 1.1 -protokollaa ei tueta."
+
+msgid "Update the first name, last name and email from the configured LDAP directory over verified LDAPS. Roles and passwords are never synchronized by CAS."
+msgstr "Päivitä etunimi, sukunimi ja sähköposti määritetystä LDAP-hakemistosta varmennetun LDAPS:n kautta. Roolit ja salasanat eivät koskaan synkronoidu CAS:n kautta."
+
+msgid "User authentication method not allowed"
+msgstr "Käyttäjän todennusmenetelmä ei ole sallittu"
+
+msgid "Two-factor authentication is required for this account."
+msgstr "Tälle tilille vaaditaan kaksivaiheinen todennus."
+
+msgid "Migration completed with warnings"
+msgstr "Siirto valmis varoituksin"
+
+msgid "Recoverable data issues recorded:"
+msgstr "Kirjatut korjattavissa olevat dataongelmat:"
+
+msgid "Review affected content before use. The full report is available on the server at:"
+msgstr "Tarkista vaikutettu sisältö ennen käyttöä. Koko raportti on saatavilla palvelimella osoitteessa:"
+
+msgid "Unable to summarize migration data issues. Ask the server administrator to check var/log/migration-data-issues."
+msgstr "Siirron dataongelmia ei voitu tiivistää. Pyydä palvelimen ylläpitäjää tarkistamaan var/log/migration-data-issues."
+
+msgid "Download the migration report (global administrator login required)"
+msgstr "Lataa siirtoraportti (vaatii globaalin ylläpitäjän kirjautumisen)"
+
+msgid "Assign scores"
+msgstr "Määritä pisteet"
+
+msgid "Assign these scores to the selected questions?"
+msgstr "Määritetäänkö nämä pisteet valituille kysymyksille?"
+
+msgid "Below-full-score attempts"
+msgstr "Alle täyden pistemäärän yritykset"
+
+msgid "Edit classification"
+msgstr "Muokkaa luokittelua"
+
+msgid "Full-score attempts"
+msgstr "Täyden pistemäärän yritykset"
+
+msgid "Occurrences"
+msgstr "Esiintymät"
+
+msgid "Only unused single-answer questions owned by this context can receive bulk scores."
+msgstr "Vain tämän kontekstin omistamat käyttämättömät yhden vastauksen kysymykset voivat saada joukkopisteitä."
+
+msgid "Question classification updated"
+msgstr "Kysymyksen luokittelu päivitetty"
+
+msgid "Question scores updated"
+msgstr "Kysymysten pisteet päivitetty"
+
+msgid "Questions in test"
+msgstr "Kysymykset testissä"
+
+msgid "Statistics count completed, graded attempts in this course and session, using the current maximum question score. Partial scores count as below full score."
+msgstr "Tilastot laskevat suoritetut, arvioidut yritykset tällä kurssilla ja istunnossa käyttäen kysymyksen nykyistä enimmäispistemäärää. Osittaiset pisteet lasketaan alle täyden pistemäärän."
+
+msgid "Antivirus scan report"
+msgstr "Virustarkistusraportti"
+
+msgid "Enable antivirus upload scanning"
+msgstr "Ota käyttöön virustarkistus latauksille"
+
+msgid "Require a successful ClamAV scan for protected upload paths. Configure the daemon before enabling this setting. This setting is global for all access URLs."
+msgstr "Vaadi onnistunut ClamAV-tarkistus suojatuille latauspoluille. Määritä daemon ennen tämän asetuksen käyttöönottoa. Asetus on globaali kaikille käyttö-URL-osoitteille."
+
+msgid "Infected"
+msgstr "Saastunut"
+
+msgid "Scan error"
+msgstr "Tarkistusvirhe"
+
+msgid "Threat"
+msgstr "Uhka"
+
+msgid "Size (bytes)"
+msgstr "Koko (tavua)"
+
+msgid "Export includes up to 10000 matching scans. Dates are in UTC."
+msgstr "Vienti sisältää enintään 10000 vastaavaa tarkistusta. Päivämäärät ovat UTC-ajassa."
+
+msgid "File upload rejected by antivirus."
+msgstr "Tiedoston lataus hylätty virustorjunnan toimesta."
+
+msgid "File upload rejected: antivirus scan could not be completed."
+msgstr "Tiedoston lataus hylätty: virustarkistusta ei voitu suorittaa."
+
+msgid "File upload rejected: antivirus audit is unavailable."
+msgstr "Tiedoston lataus hylätty: virustarkistuksen auditointi ei ole käytettävissä."
+
+msgid "Session ID"
+msgstr "Istunnon tunnus"
+
+msgid "Each row represents a scan, not necessarily a separate upload."
+msgstr "Kukin rivi edustaa tarkistusta, ei välttämättä erillistä latausta."
+
+msgid "Total scans"
+msgstr "Tarkistuksia yhteensä"
+
+msgid "No threat detected"
+msgstr "Uhkaa ei havaittu"
+
+msgid "HTTP upload"
+msgstr "HTTP-lataus"
+
+msgid "Resource storage"
+msgstr "Resurssivarasto"
+
+msgid "Asset storage"
+msgstr "Asset-varasto"
+
+msgid "ZIP entry"
+msgstr "ZIP-merkintä"
+
+msgid "SCORM package"
+msgstr "SCORM-paketti"
+
+msgid "SCORM entry"
+msgstr "SCORM-merkintä"
+
+msgid "((user_first_name)),<br /><br />You have obtained the certificate of the course ((course_title)).<br />You can view it here: ((certificate_link))"
+msgstr "((user_first_name)),<br /><br />Olet saanut kurssin ((course_title)) todistuksen.<br />Voit tarkastella sitä täällä: ((certificate_link))"
+
+msgid "Learners who reached the minimum certification score ({0}%) are highlighted in green."
+msgstr "Oppijat, jotka saavuttivat vähimmäistodistuspisteet ({0} %), on korostettu vihreällä."
+
+msgid "List by documents"
+msgstr "Luettelo asiakirjoittain"
+
+msgid "List by users"
+msgstr "Luettelo käyttäjittäin"
+
+msgid "%s Completed"
+msgstr "%s suoritettu"
+
+msgid "Received invitations"
+msgstr "Vastaanotetut kutsut"
+
+msgid "Quick test: %s"
+msgstr "Pikatesti: %s"
+
+msgid "Quick test: Document"
+msgstr "Pikatesti: Asiakirja"
+
+msgid "Invitation history"
+msgstr "Kutsuhistoria"
+
+msgid "No invitation history found"
+msgstr "Kutsuhistoriaa ei löytynyt"
+
+msgid "Invitation history records messages accepted by Chamilo, not confirmed email delivery."
+msgstr "Kutsuhistoria tallentaa Chamilon hyväksymät viestit, ei vahvistettua sähköpostin toimitusta."
+
+msgid "Additional email addresses"
+msgstr "Lisäsähköpostiosoitteet"
+
+msgid "Enter up to 50 external email addresses separated by commas, semicolons or line breaks. Existing invitations are not resent unless requested."
+msgstr "Syötä enintään 50 ulkoista sähköpostiosoitetta pilkuilla, puolipisteillä tai rivinvaihdoilla erotettuina. Olemassa olevia kutsuja ei lähetetä uudelleen, ellei sitä pyydetä."
+
+msgid "Automatically invite newly enrolled learners"
+msgstr "Kutsu automaattisesti vastailmoittautuneet oppijat"
+
+msgid "New enrollments are processed by the scheduled survey invitation command while the survey is open."
+msgstr "Uudet ilmoittautumiset käsitellään ajoitetulla kyselykutsukomennolla, kun kysely on auki."
+
+msgid "Some external invitations could not be sent. Check the mail configuration and retry the failed recipients."
+msgstr "Joitakin ulkoisia kutsuja ei voitu lähettää. Tarkista sähköpostiasetukset ja yritä epäonnistuneita vastaanottajia uudelleen."
+
+msgid "Subscription column in the learner sessions report"
+msgstr "Ilmoittautumissarake oppijan istuntoraportissa"
+
+msgid "In the reporting page of a learner, add a column to the list of session courses to subscribe the learner to a course of the session or unsubscribe them from it, one course at a time or several at once."
+msgstr "Oppijan raportointisivulla lisää sarake istuntokurssien luetteloon, jotta oppija voidaan ilmoittaa istunnon kurssille tai poistaa ilmoittautuminen siltä, yksi kurssi kerrallaan tai useita kerralla."
+
+msgid "Sessions progress summary in the learner report"
+msgstr "Istuntojen edistymisen yhteenveto oppijan raportissa"
+
+msgid "In the reporting page of a learner, show the average progress in each session, the time spent during the last week with an exportable detail, and a summary of the time spent per week over the last 52 weeks."
+msgstr "Oppijan raportointisivulla näytetään kunkin istunnon keskimääräinen edistyminen, viime viikolla käytetty aika vientikelpoisella erittelyllä sekä yhteenveto viikoittain käytetystä ajasta viimeisten 52 viikon ajalta."
+
+msgid "Show the theoretical time of courses"
+msgstr "Näytä kurssien teoreettinen aika"
+
+msgid "Show the expected time to spend in each course next to the time actually spent, in the reporting page of a learner and in the session summary page. The expected time is read from the course extra field with the identifier 'theoretical_time', which has to be created first."
+msgstr "Näytä kunkin kurssin odotettu aika käytetyn ajan rinnalla oppijan raportointisivulla ja istunnon yhteenvetosivulla. Odotettu aika luetaan kurssin lisäkentästä tunnisteella 'theoretical_time', joka on luotava ensin."
+
+msgid "The original calculated variables are unavailable. Existing variations are preserved if the calculation is unchanged."
+msgstr "Alkuperäiset lasketut muuttujat eivät ole saatavilla. Olemassa olevat variaatiot säilytetään, jos laskenta on muuttumaton."
+
+msgid "Theoretical time"
+msgstr "Teoreettinen aika"
+
+msgid "Synthesis"
+msgstr "Synteesi"
+
+msgid "Average progress in sessions"
+msgstr "Keskimääräinen edistyminen istunnoissa"
+
+msgid "Time spent in courses last week"
+msgstr "Kursseissa käytetty aika viime viikolla"
+
+msgid "Session progress"
+msgstr "Istunnon edistyminen"
+
+msgid "Weekly time spent summary"
+msgstr "Viikoittaisen ajan käytön yhteenveto"
+
+msgid "Time report"
+msgstr "Aikaraportti"
+
+msgid "Starting access date"
+msgstr "Käytön alkamispäivä"
+
+msgid "Ending access date"
+msgstr "Käytön päättymispäivä"
+
+msgid "Email preview"
+msgstr "Sähköpostin esikatselu"
+
+msgid "This preview uses your own recipient details. Remote images and links are disabled."
+msgstr "Tämä esikatselu käyttää omia vastaanottajatietojasi. Ulkoiset kuvat ja linkit on poistettu käytöstä."
+
+msgid "The email preview is unavailable."
+msgstr "Sähköpostin esikatselu ei ole saatavilla."
+
+msgid "Complete all learning paths before notifying the teacher."
+msgstr "Suorita kaikki oppimispolut ennen opettajan ilmoittamista."
+
+msgid "No teacher is available to receive the notification."
+msgstr "Ilmoituksen vastaanottavaa opettajaa ei ole saatavilla."
+
+msgid "Enroll the new user as a learner (optional)."
+msgstr "Ilmoita uusi käyttäjä oppijaksi (valinnainen)."
+
+msgid "The user was created, but some enrollments could not be completed. Check the course and session subscriptions."
+msgstr "Käyttäjä luotiin, mutta joitakin ilmoittautumisia ei voitu suorittaa. Tarkista kurssi- ja istuntoilmoittautumiset."
+
+msgid "Enrollment-relative announcement"
+msgstr "Ilmoittautumiseen sidottu ilmoitus"
+
+msgid "Enrollment-relative announcements"
+msgstr "Ilmoittautumiseen sidotut ilmoitukset"
+
+msgid "Add enrollment-relative announcement"
+msgstr "Lisää ilmoittautumiseen sidottu ilmoitus"
+
+msgid "Days after enrollment"
+msgstr "Päiviä ilmoittautumisen jälkeen"
+
+msgid "Messages are scheduled from each learner’s registration date. Dates before the announcement was created are skipped."
+msgstr "Viestit ajoitetaan kunkin oppijan rekisteröitymispäivästä. Ilmoituksen luontia edeltävät päivämäärät ohitetaan."
+
+msgid "Enter a valid subject, message and number of days within the session duration."
+msgstr "Anna kelvollinen aihe, viesti ja päivien määrä istunnon keston sisällä."
+
+msgid "Needs review"
+msgstr "Vaatii tarkistuksen"
+
+msgid "Delete announcement and delivery history"
+msgstr "Poista ilmoitus ja toimitushistoria"
+
+msgid "Based on learner enrollment"
+msgstr "Oppijan ilmoittautumisen perusteella"
+
+msgid "Browser local time"
+msgstr "Selaimen paikallinen aika"
+
+msgid "Fixed-date announcements processed"
+msgstr "Kiinteän päivämäärän ilmoitukset käsitelty"
+
+msgid "Invalid dispatch date."
+msgstr "Virheellinen lähetyspäivä."
+
+msgid "Reference date"
+msgstr "Viitepäivämäärä"
+
+msgid "Remove attachment"
+msgstr "Poista liite"
+
+msgid "Schedule type"
+msgstr "Ajoitustyyppi"
+
+msgid "Send pending announcements"
+msgstr "Lähetä odottavat ilmoitukset"
+
+msgid "Send pending announcements for this session?"
+msgstr "Lähetetäänkö odottavat ilmoitukset tälle istunnolle?"
+
+msgid "Some announcement deliveries need review."
+msgstr "Jotkin ilmoitusten toimitukset vaativat tarkistuksen."
+
+msgid "Allow multiple files per submission"
+msgstr "Salli useita tiedostoja per palautus"
+
+msgid "Maximum number of submissions"
+msgstr "Palautusten enimmäismäärä"
+
+msgid "0 means unlimited. The platform single-submission setting takes precedence."
+msgstr "0 tarkoittaa rajoittamatonta. Alustan yhden palautuksen asetus on ensisijainen."
+
+msgid "Submissions used: {0} of {1}"
+msgstr "Käytetyt palautukset: {0} / {1}"
+
+msgid "You have reached the maximum number of submissions."
+msgstr "Olet saavuttanut palautusten enimmäismäärän."
+
+msgid "Select up to 10 files. Multiple files will be submitted together as one ZIP archive."
+msgstr "Valitse enintään 10 tiedostoa. Useat tiedostot palautetaan yhdessä yhtenä ZIP-arkistona."
+
+msgid "The file upload failed."
+msgstr "Tiedoston lataus epäonnistui."
+
+msgid "File type not allowed."
+msgstr "Tiedostotyyppi ei ole sallittu."
+
+msgid "Multiple files are not enabled for this assignment."
+msgstr "Useita tiedostoja ei ole otettu käyttöön tälle tehtävälle."
+
+msgid "Select between 2 and 10 files for one submission."
+msgstr "Valitse 2–10 tiedostoa yhtä palautusta varten."
+
+msgid "ZIP uploads are not allowed by the campus upload policy."
+msgstr "ZIP-latauksia ei sallita kampuksen latauskäytännön mukaan."
+
+msgid "The submission archive could not be created."
+msgstr "Lähetysarkistoa ei voitu luoda."
+
+msgid "Enable training follow-up emails"
+msgstr "Ota käyttöön koulutuksen seurantasähköpostit"
+
+msgid "Enable recurring training reminders on this access URL. Configure the app:send-training-follow-ups command separately. Disabled by default."
+msgstr "Ota käyttöön toistuvat koulutuksen muistutukset tällä käyttö-URL:lla. Määritä komento app:send-training-follow-ups erikseen. Oletuksena pois käytöstä."
+
+msgid "Training follow-up interval (days)"
+msgstr "Koulutuksen seurannan väli (päivää)"
+
+msgid "Minimum number of days between reminders and before the first reminder after enrollment or access starts (1 to 365)."
+msgstr "Vähimmäispäivien määrä muistutusten välillä sekä ennen ensimmäistä muistutusta ilmoittautumisen tai käytön alkamisen jälkeen (1–365)."
+
+msgid "Training follow-up recipients"
+msgstr "Koulutuksen seurannan vastaanottajat"
+
+msgid "Remind learners with incomplete learning paths, without an issued certificate when configured, or matching either condition."
+msgstr "Muistuta oppijoita, joilla on keskeneräisiä oppimispolkuja, joille ei ole myönnetty todistusta kun se on määritetty, tai jotka täyttävät jommankumman ehdon."
+
+msgid "Training follow-up email subject"
+msgstr "Koulutuksen seurantasähköpostin aihe"
+
+msgid "Reusable plain-text email subject. Supports the same placeholders as the email body."
+msgstr "Uudelleenkäytettävä pelkkätekstinen sähköpostin aihe. Tukee samoja paikkamerkkejä kuin sähköpostin runko."
+
+msgid "Training follow-up email template"
+msgstr "Koulutuksen seurantasähköpostin malli"
+
+msgid "Reusable plain-text email body. Placeholders: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+msgstr "Uudelleenkäytettävä pelkkätekstinen sähköpostin runko. Paikkamerkit: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+
+msgid "Certificate not issued"
+msgstr "Todistusta ei myönnetty"
+
+msgid "Either condition"
+msgstr "Jompikumpi ehto"
+
+msgid "Question and answer forum"
+msgstr "Kysymys- ja vastausfoorumi"
+
+msgid "Learners must answer before viewing other replies. Replies unlock after 30 minutes."
+msgstr "Oppijoiden on vastattava ennen muiden vastausten katselua. Vastaukset avautuvat 30 minuutin kuluttua."
+
+msgid "Other replies unlock 30 minutes after your first answer."
+msgstr "Muut vastaukset avautuvat 30 minuuttia ensimmäisen vastauksesi jälkeen."
+
+msgid "Available at"
+msgstr "Saatavilla"
+
+msgid "Answer the question first. Other replies unlock after 30 minutes."
+msgstr "Vastaa ensin kysymykseen. Muut vastaukset avautuvat 30 minuutin kuluttua."
+
+msgid "The question and answer editing window has ended."
+msgstr "Kysymyksen ja vastauksen muokkausikkuna on päättynyt."
+
+msgid "Allow learners to edit their posts if they should be able to revise their answers during the first 30 minutes."
+msgstr "Salli oppijoiden muokata viestejään, jos heidän tulee voida tarkistaa vastauksiaan ensimmäisten 30 minuutin aikana."
+
+msgid "Generate audio narration for each page"
+msgstr "Luo äänikerronta jokaiselle sivulle"
+
+msgid "Audio provider"
+msgstr "Äänipalveluntarjoaja"
+
+msgid "Audio narration supports up to five pages and 4096 characters per page. Text is sent to the selected audio provider."
+msgstr "Äänikerronta tukee enintään viittä sivua ja 4096 merkkiä sivua kohden. Teksti lähetetään valitulle äänipalveluntarjoajalle."
+
+msgid "Select an audio provider and a maximum of five pages."
+msgstr "Valitse äänipalveluntarjoaja ja enintään viisi sivua."
+
+msgid "The learning path was saved, but audio narration is incomplete. Generated: {0}. Missing: {1}."
+msgstr "Oppimispolku tallennettiin, mutta äänikerronta on keskeneräinen. Luotu: {0}. Puuttuu: {1}."
+
+msgid "AI-generated narration"
+msgstr "Tekoälyn tuottama kerronta"
+
+msgid "Select words"
+msgstr "Valitse sanat"
+
+msgid "Not marked"
+msgstr "Ei merkitty"
+
+msgid "Word groups"
+msgstr "Sanaryhmät"
+
+msgid "Text to classify"
+msgstr "Luokiteltava teksti"
+
+msgid "Choose a group, then select words. Select a marked word again to clear it."
+msgstr "Valitse ryhmä ja merkitse sitten sanoja. Valitse merkitty sana uudelleen poistaaksesi merkinnän."
+
+msgid "Enter one group per line and a plain text passage. Changing either clears the word selections."
+msgstr "Anna yksi ryhmä riviä kohden ja pelkkätekstinen kappale. Kumman tahansa muuttaminen tyhjentää sanavalinnat."
+
+msgid "Correctly marked words earn points. Incorrectly marked distractors deduct points, down to zero."
+msgstr "Oikein merkityt sanat tuottavat pisteitä. Väärin merkityt harhauttajat vähentävät pisteitä nollaan asti."
+
+msgid "Define between 1 and 8 word groups, enter 2 to 300 words and mark at least one word."
+msgstr "Määritä 1–8 sanaryhmää, anna 2–300 sanaa ja merkitse vähintään yksi sana."
+
+msgid "Identify and classify words in a text."
+msgstr "Tunnista ja luokittele sanoja tekstissä."
+
+msgid "Edit this word selection question using the modern exercise editor."
+msgstr "Muokkaa tätä sanavalintakysymystä modernilla tehtäväeditorilla."
+
+msgid "Insert GeoGebra"
+msgstr "Lisää GeoGebra"
+
+msgid "GeoGebra material URL"
+msgstr "GeoGebra-materiaalin URL"
+
+msgid "Enter a valid GeoGebra material URL."
+msgstr "Anna kelvollinen GeoGebra-materiaalin URL."
+
+msgid "Scratch example project"
+msgstr "Scratch-esimerkkiprojekti"
+
+msgid "Scratch project"
+msgstr "Scratch-projekti"
+
+msgid "Preview Scratch project"
+msgstr "Esikatsele Scratch-projektia"
+
+msgid "Open in Scratch"
+msgstr "Avaa Scratchissa"
+
+msgid "For a Scratch assignment, add a public project link in Enrich question and ask learners to submit their own project URL."
+msgstr "Scratch-tehtävää varten lisää julkinen projektilinkki kohtaan Rikasta kysymys ja pyydä oppijoita lähettämään oman projektinsa URL."
+
+msgid "Share your project on Scratch and paste its public project URL as your answer."
+msgstr "Jaa projektisi Scratchissa ja liitä sen julkinen projekti-URL vastaukseksi."
+
+msgid "Alternative formats"
+msgstr "Vaihtoehtoiset muodot"
+
+msgid "Upload another version of this media file. The original file will be kept."
+msgstr "Lataa toinen versio tästä mediatiedostosta. Alkuperäinen tiedosto säilytetään."
+
+msgid "Format label"
+msgstr "Muodon nimiö"
+
+msgid "Upload format"
+msgstr "Lataa muoto"
+
+msgid "Remove the alternative formats before replacing the original file."
+msgstr "Poista vaihtoehtoiset muodot ennen alkuperäisen tiedoston korvaamista."
+
+msgid "Require password change after administrator reset"
+msgstr "Vaadi salasanan vaihto ylläpitäjän nollauksen jälkeen"
+
+msgid "Temporary password validity (hours)"
+msgstr "Väliaikaisen salasanan voimassaolo (tuntia)"
+
+msgid "Require a new password after an administrator creates or resets a local password in the user administration forms or CSV import."
+msgstr "Vaadi uusi salasana, kun ylläpitäjä luo tai nollaa paikallisen salasanan käyttäjähallinnan lomakkeissa tai CSV-tuonnissa."
+
+msgid "A positive value enables temporary passwords for administrative local password creation and resets. Zero disables expiration; the separate renewal setting may still require a password change."
+msgstr "Positiivinen arvo ottaa käyttöön väliaikaiset salasanat ylläpidollisessa paikallisen salasanan luonnissa ja nollauksessa. Nolla poistaa vanhenemisen käytöstä; erillinen uusimisasetus voi silti vaatia salasanan vaihtoa."
+
+msgid "This temporary password has expired. Contact an administrator or request a password reset."
+msgstr "Tämä väliaikainen salasana on vanhentunut. Ota yhteyttä ylläpitäjään tai pyydä salasanan nollausta."
+
+msgid "Password change required."
+msgstr "Salasanan vaihto vaaditaan."
+
+msgid "Choose a password different from your temporary password."
+msgstr "Valitse salasana, joka eroaa väliaikaisesta salasanastasi."
+
+msgid "Change your temporary password before continuing."
+msgstr "Vaihda väliaikainen salasanasi ennen jatkamista."
+
+msgid "Require 2FA for these roles"
+msgstr "Vaadi 2FA näille rooleille"
+
+msgid "JSON. Roles listed here must set up two-factor authentication before using the platform. Requires Enable 2FA. Leave empty to keep 2FA optional. Exempt service accounts explicitly."
+msgstr "JSON. Tässä lueteltujen roolien on määritettävä kaksivaiheinen todennus ennen alustan käyttöä. Edellyttää asetusta Ota 2FA käyttöön. Jätä tyhjäksi, jos 2FA pysyy valinnaisena. Vapauta palvelutilit erikseen."
+
+msgid "Invalid JSON for required 2FA roles."
+msgstr "Virheellinen JSON vaadituille 2FA-rooleille."
+
+msgid "Required 2FA configuration must contain roles and only supported keys."
+msgstr "Vaaditun 2FA-määrityksen on sisällettävä roolit ja vain tuetut avaimet."
+
+msgid "Invalid required 2FA roles or option types."
+msgstr "Virheelliset vaaditut 2FA-roolit tai asetus­tyypit."
+
+msgid "Invalid or duplicate required 2FA role."
+msgstr "Virheellinen tai päällekkäinen vaadittu 2FA-rooli."
+
+msgid "Invalid required 2FA exemption."
+msgstr "Virheellinen vaadittu 2FA-vapautus."
+
+msgid "Enable 2FA must be turned on to require it for roles."
+msgstr "Ota 2FA käyttöön -asetuksen on oltava päällä, jotta sitä voidaan vaatia rooleilta."
+
+msgid "Your role requires two-factor authentication."
+msgstr "Roolisi edellyttää kaksivaiheista todennusta."
+
+msgid "Regenerate recovery codes"
+msgstr "Luo palautuskoodit uudelleen"
+
+msgid "Too many authentication attempts. Try again later."
+msgstr "Liian monta todennusyritystä. Yritä myöhemmin uudelleen."
+
+msgid "Two-factor authentication"
+msgstr "Kaksivaiheinen todennus"
+
+msgid "Save these recovery codes in a safe place. Each code can be used only once."
+msgstr "Tallenna nämä palautuskoodit turvalliseen paikkaan. Jokaista koodia voi käyttää vain kerran."
+
+msgid "Your role requires two-factor authentication. Set it up to continue."
+msgstr "Roolisi edellyttää kaksivaiheista todennusta. Määritä se jatkaaksesi."
+
+msgid "QR code for your authenticator app"
+msgstr "QR-koodi todennussovelluksellesi"
+
+msgid "Manual setup key"
+msgstr "Manuaalinen asetusavain"
+
+msgid "Set up two-factor authentication before"
+msgstr "Määritä kaksivaiheinen todennus ennen"
+
+msgid "Regenerating recovery codes invalidates all previous recovery codes."
+msgstr "Palautuskoodien uudelleenluonti mitätöi kaikki aiemmat palautuskoodit."
+
+msgid "Enter an authentication code or a recovery code."
+msgstr "Anna todennuskoodi tai palautuskoodi."
+
+msgid "Authentication code"
+msgstr "Todennuskoodi"
+
+msgid "Remind me later"
+msgstr "Muistuta myöhemmin"
+
+msgid "Reset 2FA"
+msgstr "Nollaa 2FA"
+
+msgid "Two-factor authentication has been reset."
+msgstr "Kaksivaiheinen todennus on nollattu."
+
+msgid "Resetting two-factor authentication removes the current authenticator, recovery codes and remember-me tokens."
+msgstr "Kaksivaiheisen todennuksen nollaus poistaa nykyisen todennussovelluksen, palautuskoodit ja muista minut -tunnukset."
+
+msgid "Require re-enrolment"
+msgstr "Vaadi uudelleenrekisteröityminen"
+
+msgid "Authentication code or recovery code"
+msgstr "Todennuskoodi tai palautuskoodi"
+
+msgid "Set up two-factor authentication"
+msgstr "Määritä kaksivaiheinen todennus"
+
+msgid "Users matching the new role policy will be asked to set up two-factor authentication."
+msgstr "Uuden roolipolitiikan mukaisilta käyttäjiltä pyydetään kaksivaiheisen todennuksen määritystä."
+
+msgid "Course tool access rules"
+msgstr "Kurssityökalujen käyttöoikeussäännöt"
+
+msgid "Optional JSON rules for forum access by course ID and private administrator-managed user extra fields. Use dedicated tool_access_ fields. All conditions must match. Platform administrators are exempt. Leave empty to disable."
+msgstr "Valinnaiset JSON-säännöt foorumin käyttöön kurssitunnuksen ja yksityisten, ylläpitäjän hallitsemien käyttäjän lisäkenttien mukaan. Käytä erillisiä tool_access_-kenttiä. Kaikkien ehtojen on täytyttävä. Alustan ylläpitäjät on vapautettu. Jätä tyhjäksi poistaaksesi käytöstä."
+
+msgid "Invalid course tool access rules."
+msgstr "Virheelliset kurssityökalujen käyttöoikeussäännöt."
+
+msgid "Use an existing course and a private administrator-managed tool access field of the correct type."
+msgstr "Käytä olemassa olevaa kurssia ja yksityistä, ylläpitäjän hallitsemaa työkalun käyttöoikeuskenttää, jonka tyyppi on oikea."
+
+msgid "You are not allowed to access this course tool."
+msgstr "Sinulla ei ole oikeutta käyttää tätä kurssityökalua."
+
+msgid "Allow learners to request aggregate study advice when explicitly enabled in their course."
+msgstr "Salli oppijoiden pyytää koottua opiskeluneuvontaa, kun se on nimenomaisesti otettu käyttöön heidän kurssissaan."
+
+msgid "Allow learners to request their own Student Success analysis"
+msgstr "Salli oppijoiden pyytää omaa opiskelijamenestyksen analyysiaan"
+
+msgid "Allow teachers to read learner-requested analyses. Disabled by default for privacy."
+msgstr "Salli opettajien lukea oppijoiden pyytämiä analyyseja. Oletuksena pois päältä yksityisyyden vuoksi."
+
+msgid "Always"
+msgstr "Aina"
+
+msgid "Analyse my progress"
+msgstr "Analysoi edistymiseni"
+
+msgid "Analysis content is retained for %s days when scheduled cleanup is enabled."
+msgstr "Analyysisisältö säilytetään %s päivää, kun ajastettu siivous on käytössä."
+
+msgid "Analysis content is retained until you delete it."
+msgstr "Analyysisisältö säilytetään, kunnes poistat sen."
+
+msgid "Automatic"
+msgstr "Automaattinen"
+
+msgid "Calendar day, week or month."
+msgstr "Kalenteripäivä, -viikko tai -kuukausi."
+
+msgid "Completed analyses per learner and course context per quota period. Zero means unlimited."
+msgstr "Suoritetut analyysit oppijaa ja kurssikontekstia kohden kiintiöjaksoa kohden. Nolla tarkoittaa rajoittamatonta."
+
+msgid "Daily usage for the current portal (UTC). Token totals may include conservative estimates for pending or unreported requests."
+msgstr "Nykyisen portaalin päivittäinen käyttö (UTC). Token-summat voivat sisältää varovaisia arvioita odottavista tai ilmoittamattomista pyynnöistä."
+
+msgid "Days to retain analysis content. Zero means keep until deleted."
+msgstr "Päivät analyysisisällön säilyttämiseen. Nolla tarkoittaa säilytystä, kunnes poistetaan."
+
+msgid "Delete all my analyses"
+msgstr "Poista kaikki analyysini"
+
+msgid "Enable learner self-service analysis"
+msgstr "Ota käyttöön oppijan itsepalveluanalyysi"
+
+msgid "Enable the course analyser before learner self-service analysis."
+msgstr "Ota kurssianalysaattori käyttöön ennen oppijan itsepalveluanalyysiä."
+
+msgid "Estimated requests"
+msgstr "Arvioidut pyynnöt"
+
+msgid "Generated with AI. It may contain mistakes. If something seems wrong, talk to your teacher."
+msgstr "Luotu tekoälyllä. Se voi sisältää virheitä. Jos jokin vaikuttaa väärältä, keskustele opettajasi kanssa."
+
+msgid "High priority"
+msgstr "Korkea prioriteetti"
+
+msgid "I understand"
+msgstr "Ymmärrän"
+
+msgid "Learner analysis age threshold"
+msgstr "Oppija-analyysin ikäkynnys"
+
+msgid "Learner analysis audience"
+msgstr "Oppija-analyysin kohdeyleisö"
+
+msgid "Learner analysis cooldown minutes"
+msgstr "Oppija-analyysin jäähdytysminuutit"
+
+msgid "Learner analysis monthly token budget"
+msgstr "Oppija-analyysin kuukausittainen token-budjetti"
+
+msgid "Learner analysis quota period"
+msgstr "Oppija-analyysin kiintiöjakso"
+
+msgid "Learner analysis retention days"
+msgstr "Oppija-analyysin säilytyspäivät"
+
+msgid "Learner analysis usage"
+msgstr "Oppija-analyysin käyttö"
+
+msgid "Learner-requested analyses"
+msgstr "Oppijan pyytämät analyysit"
+
+msgid "Looking at your results…"
+msgstr "Tarkastellaan tuloksiasi…"
+
+msgid "Low priority"
+msgstr "Matala prioriteetti"
+
+msgid "Maximum learner analyses"
+msgstr "Oppija-analyysien enimmäismäärä"
+
+msgid "Medium priority"
+msgstr "Keskitasoinen prioriteetti"
+
+msgid "Minimum elapsed minutes between completed analyses."
+msgstr "Vähimmäisaika minuutteina suoritettujen analyysien välillä."
+
+msgid "My learning coach"
+msgstr "Oma oppimisvalmentajani"
+
+msgid "Optional per-portal token budget. Usage may be estimated. Zero means unlimited."
+msgstr "Valinnainen portaalin token-budjetti. Käyttö voi olla arvioitua. Nolla tarkoittaa rajoittamatonta."
+
+msgid "Personal analyses are not enabled in this course."
+msgstr "Henkilökohtaiset analyysit eivät ole käytössä tällä kurssilla."
+
+msgid "Personal analyses are paused while you are taking a test."
+msgstr "Henkilökohtaiset analyysit on keskeytetty kokeen aikana."
+
+msgid "Please accept the current privacy notice first."
+msgstr "Hyväksy ensin nykyinen tietosuojailmoitus."
+
+msgid "Prepare this course for learner analyses"
+msgstr "Valmistele tämä kurssi oppija-analyysejä varten"
+
+msgid "Privacy notice"
+msgstr "Tietosuojailmoitus"
+
+msgid "Quota period ends: %s"
+msgstr "Kiintiöjakso päättyy: %s"
+
+msgid "Request personal study advice based on a sample of your learning activity."
+msgstr "Pyydä henkilökohtaista opiskeluneuvontaa oppimistoimintasi otoksen perusteella."
+
+msgid "Share learner analyses with teachers"
+msgstr "Jaa oppija-analyysit opettajien kanssa"
+
+msgid "Study tips"
+msgstr "Opiskeluvinkit"
+
+msgid "Summary"
+msgstr "Yhteenveto"
+
+msgid "The AI service configured by your institution receives aggregate activity counts and learning path progress. It does not receive your name, email, files, answers or teacher instructions."
+msgstr "Oppilaitoksesi määrittämä tekoälypalvelu vastaanottaa koottuja aktiviteettilukuja ja oppimispolun edistymistä. Se ei vastaanota nimeäsi, sähköpostiasi, tiedostoja, vastauksia tai opettajan ohjeita."
+
+msgid "The analysis could not be completed. Please try again later."
+msgstr "Analyysiä ei voitu suorittaa. Yritä myöhemmin uudelleen."
+
+msgid "The analysis is not available right now. Please try again later or ask your teacher."
+msgstr "Analyysi ei ole juuri nyt saatavilla. Yritä myöhemmin uudelleen tai kysy opettajaltasi."
+
+msgid "This course is prepared for learner analyses."
+msgstr "Tämä kurssi on valmisteltu oppija-analyysejä varten."
+
+msgid "Tokens"
+msgstr "Tokenit"
+
+msgid "Too many results. Select a shorter date range."
+msgstr "Liian monta tulosta. Valitse lyhyempi aikaväli."
+
+msgid "Topics to reinforce"
+msgstr "Vahvistettavat aiheet"
+
+msgid "Try again from %s"
+msgstr "Yritä uudelleen alkaen %s"
+
+msgid "Unlimited analyses"
+msgstr "Rajoittamattomat analyysit"
+
+msgid "Use a young learner prompt automatically, always or never."
+msgstr "Käytä nuoren oppijan kehotetta automaattisesti, aina tai ei koskaan."
+
+msgid "What you're doing well"
+msgstr "Missä onnistut hyvin"
+
+msgid "You can delete your analyses from the history below. Deleting a result does not reset your quota."
+msgstr "Voit poistaa analyysisi alla olevasta historiasta. Tuloksen poistaminen ei nollaa kiintiötäsi."
+
+msgid "You have used all your analyses for this period."
+msgstr "Olet käyttänyt kaikki analyysisi tältä jaksolta."
+
+msgid "You just received an analysis. Try the suggested next steps before requesting another."
+msgstr "Sait juuri analyysin. Kokeile ehdotettuja seuraavia askeleita ennen uuden pyytämistä."
+
+msgid "Young learner age threshold, between 1 and 18."
+msgstr "Nuoren oppijan ikäkynnys, välillä 1 ja 18."
+
+msgid "Your analyses are not shared with teachers through course reporting."
+msgstr "Analyysejasi ei jaeta opettajille kurssiraportoinnin kautta."
+
+msgid "Your analysis is already being prepared…"
+msgstr "Analyysiasi valmistellaan jo…"
+
+msgid "Your next steps"
+msgstr "Seuraavat askeleesi"
+
+msgid "Your teacher has not prepared this course for personal analyses yet."
+msgstr "Opettajasi ei ole vielä valmistellut tätä kurssia henkilökohtaisia analyyseja varten."
+
+msgid "Your teachers may see analyses created after you accept this notice."
+msgstr "Opettajasi voivat nähdä analyysit, jotka luodaan sen jälkeen, kun hyväksyt tämän ilmoituksen."
+
+msgid "%s analyses remaining out of %s"
+msgstr "%s analyysia jäljellä %s:sta"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Deleting messages: %s of %s"
+msgstr "Viestejä poistetaan: %s / %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s"
+msgstr "Poistetut viestit: %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s. Deletion not confirmed: %s. Refresh and try again."
+msgstr "Poistetut viestit: %s. Poistoa ei vahvistettu: %s. Päivitä sivu ja yritä uudelleen."
+
 msgid "Too many registration attempts from your network. Please try again later."
 msgstr "Liian monta rekisteröintiyritystä verkostostasi. Yritä myöhemmin uudelleen."
 
@@ -44648,7 +46172,7 @@ msgid "Policy used in Report only mode. Use 'nonce-{nonce}' to test nonce-based 
 msgstr "Käytäntö Report only -tilassa. Käytä 'nonce-{nonce}' testataksesi nonce-pohjaista skriptisuojausta. Rikkomuksia voi tarkastella selaimen kehittäjätyökaluissa tai lähettää määritettyyn raportointipisteeseen. Jätä tyhjäksi jättääksesi tämän otsikon pois."
 
 msgid "Report only"
-msgstr "Report only"
+msgstr "Vain raportti"
 
 msgid "Enforce"
 msgstr "Enforce"
@@ -44873,6 +46397,18 @@ msgstr "Merkki valmis tallennettavaksi"
 msgid "Select an image (upload or Badge Studio) to enable saving."
 msgstr "Valitse kuva (lataus tai Badge Studio), jotta tallennus on mahdollista."
 
+msgid "Activities audit"
+msgstr "Toimintojen auditointi"
+
+msgid "Important activities"
+msgstr "Tärkeät tapahtumat"
+
+msgid "Data type"
+msgstr "Tiedon tyyppi"
+
+msgid "Reports catalog"
+msgstr "Raporttien luettelo"
+
 #: assets/vue/views/admin/ActivitiesAudit.vue
 msgid "Resource"
 msgstr "Resurssi"
@@ -44893,6 +46429,18 @@ msgstr "Suojatut tapahtuma-arvot on jätetty pois. Avainsanahaku ei sisällä su
 msgid "IP addresses are hidden; keyword search excludes event values."
 msgstr "IP-osoitteet on piilotettu; avainsanahaku ei sisällä tapahtuma-arvoja."
 
+msgid "Login attempts"
+msgstr "Kirjautumisyritykset"
+
+msgid "Simple IDS"
+msgstr "Yksinkertainen IDS"
+
+msgid "Detection type"
+msgstr "Tunnistus tyyppi"
+
+msgid "All event types"
+msgstr "Kaikki tapahtumatyypit"
+
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Latest 100 records"
 msgstr "Viimeisimmät 100 tietuetta"
@@ -44908,6 +46456,18 @@ msgstr "Pyyntöjen URL-osoitteet, parametrit ja hyötykuormat on jätetty pois a
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "IP addresses are hidden."
 msgstr "IP-osoitteet on piilotettu."
+
+msgid "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
+msgstr "IDS on tällä hetkellä pois käytöstä. Aseta IDS_ENABLED=true .env-tiedostoon skannauksen aktivoimiseksi."
+
+msgid "Events by day (last 7 days)"
+msgstr "Tapahtumat päivittäin (viimeiset 7 päivää)"
+
+msgid "Events by type (last 30 days)"
+msgstr "Tapahtumat tyypin mukaan (viimeiset 30 päivää)"
+
+msgid "Top attacking IPs (last 30 days)"
+msgstr "Huippukäyttäjä-IP:t (viimeiset 30 päivää)"
 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Attempts by day (last 7 days)"
@@ -44937,6 +46497,9 @@ msgstr "Yksilölliset IP-osoitteet päivittäin (viimeiset 30 päivää)"
 msgid "Failed attempts"
 msgstr "Epäonnistuneet yritykset"
 
+msgid "Failed"
+msgstr "Hylätty"
+
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Unique IPs"
 msgstr "Yksilölliset IP-osoitteet"
@@ -44951,8 +46514,14 @@ msgstr "Anonymisoidaanko tämä tili? Henkilötiedot muutetaan peruuttamattomast
 msgid "Delete this account? The account will be marked as deleted, not permanently erased."
 msgstr "Poistetaanko tämä tili? Tili merkitään poistetuksi, ei pysyvästi tuhota."
 
+msgid "Remove legal agreement"
+msgstr "Poista lakisopimus"
+
 msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
 msgstr "Poistetaanko oikeudellinen sopimus ja sen peruutuspyyntö? Muut tilin poistopyynnöt säilytetään."
+
+msgid "Request type"
+msgstr "Pyynnön tyyppi"
 
 msgid "Requests for users shared with other portals are restricted to global administrators."
 msgstr "Muille portaaleille jaettujen käyttäjien pyynnöt on rajoitettu globaaleille ylläpitäjille."
@@ -44963,8 +46532,26 @@ msgstr "Oikeus tulla unohdetuksi"
 msgid "The request could not be processed. It may have changed or the action may be restricted."
 msgstr "Pyyntöä ei voitu käsitellä. Se on saattanut muuttua tai toiminto voi olla rajoitettu."
 
+msgid "User consent list"
+msgstr "Käyttäjien suostumusluettelo"
+
+msgid "%count% file(s) could not be read (permissions) and were skipped."
+msgstr "%count% tiedosto(a) ei voitu lukea (käyttöoikeudet) ja ne ohitettiin."
+
 msgid "A full scan can take several minutes."
 msgstr "Täysi skannaus voi kestää useita minuutteja."
+
+msgid "A previous scan (started at %date%) was interrupted before it finished — the process is no longer running. You can safely start a new one."
+msgstr "Aiempi skannaus (käynnistetty %date%) keskeytyi ennen valmistumista — prosessi ei ole enää käynnissä. Voit turvallisesti aloittaa uuden."
+
+msgid "A scan is currently running (started at %date%). A full scan can take several minutes; this page can be safely reloaded to check progress."
+msgstr "Skannaus on parhaillaan käynnissä (käynnistetty %date%). Koko skannaus voi kestää useita minuutteja; tämä sivu voidaan turvallisesti päivittää edistymisen tarkistamiseksi."
+
+msgid "Alert history"
+msgstr "Hälytyshistoria"
+
+msgid "Alerting is currently paused for maintenance. It will automatically resume at %date%."
+msgstr "Hälytykset on tällä hetkellä keskeytetty huoltoa varten. Ne jatkuvat automaattisesti %date%."
 
 msgid "Are you sure you want to reset the selected users passwords?"
 msgstr "Haluatko varmasti nollata valittujen käyttäjien salasanat?"
@@ -44978,17 +46565,71 @@ msgstr "Tarkista nykyinen raportti ennen tämän toiminnon uudelleenyritystä."
 msgid "Commonly used password detected"
 msgstr "Yleisesti käytetty salasana havaittu"
 
+msgid "Currently processing"
+msgstr "Käsitellään parhaillaan"
+
+msgid "E-mail settings need to be configured"
+msgstr "Sähköpostiasetukset täytyy määrittää"
+
+msgid "Establish new baseline"
+msgstr "Luo uusi vertailupohja"
+
+msgid "Every scan that found something, kept even after the drift is resolved or a new baseline is established — unlike the report above, a clean scan or a rebaseline never clears this."
+msgstr "Jokainen skannaus, joka löysi jotain, säilytetään myös poikkeaman ratkaisemisen tai uuden perustason asettamisen jälkeen — toisin kuin yllä oleva raportti, puhdas skannaus tai uudelleenperustason asettaminen ei koskaan tyhjennä tätä."
+
+msgid "File integrity"
+msgstr "Tiedostojen eheys"
+
+msgid "Files scanned"
+msgstr "Skannatut tiedostot"
+
 msgid "Forced password reset"
 msgstr "Pakotettu salasanan nollaus"
+
+msgid "Git remote changed"
+msgstr "Git-etäyhteys muuttunut"
 
 msgid "Invalid user IDs."
 msgstr "Virheelliset käyttäjätunnukset."
 
+msgid "Last scan"
+msgstr "Viimeisin skannaus"
+
 msgid "Leave this field empty to scan all active users."
 msgstr "Jätä tämä kenttä tyhjäksi skannataksesi kaikki aktiiviset käyttäjät."
 
+msgid "No alert has been recorded yet."
+msgstr "Hälytyksiä ei ole vielä tallennettu."
+
+msgid "No baseline existed yet: this scan established one. Changes will be reported starting from the next scan."
+msgstr "Vertailupohjaa ei ollut vielä olemassa: tämä skannaus loi sen. Muutoksista ilmoitetaan seuraavasta skannauksesta alkaen."
+
 msgid "No baseline exists yet. The first scan will establish one."
 msgstr "Perustasoa ei ole vielä olemassa. Ensimmäinen skannaus luo sen."
+
+msgid "No changes detected since the baseline."
+msgstr "Muutoksia ei havaittu vertailupohjan jälkeen."
+
+msgid "No scan has run yet. Run one from here, or from the command line with app:file-integrity:scan."
+msgstr "Skannausta ei ole vielä suoritettu. Suorita skannaus tästä tai komentoriviltä komennolla app:file-integrity:scan."
+
+msgid "Password strength checker"
+msgstr "Salasanan vahvuuden tarkistin"
+
+msgid "Password to confirm pausing alerts"
+msgstr "Salasana hälytysten keskeyttämisen vahvistamiseksi"
+
+msgid "Password to confirm the new baseline"
+msgstr "Salasana uuden vertailupohjan vahvistamiseksi"
+
+msgid "Pause alerting for 1 hour (for maintenance)"
+msgstr "Keskeytä hälytykset 1 tunniksi (huoltoa varten)"
+
+msgid "Pause for 1 hour"
+msgstr "Keskeytä 1 tunniksi"
+
+msgid "Permissions changed"
+msgstr "Käyttöoikeudet muutettu"
 
 msgid "Request password change"
 msgstr "Pyydä salasanan vaihtoa"
@@ -44996,20 +46637,44 @@ msgstr "Pyydä salasanan vaihtoa"
 msgid "Run a new scan"
 msgstr "Suorita uusi skannaus"
 
+msgid "Run a scan now"
+msgstr "Suorita skannaus nyt"
+
 msgid "Run password strength scan"
 msgstr "Suorita salasanan vahvuusskannaus"
 
 msgid "Scanning passwords..."
 msgstr "Skannataan salasanoja..."
 
+msgid "Schedule the scan from a system crontab, for example"
+msgstr "Ajoita skannaus järjestelmän crontabista, esimerkiksi"
+
 msgid "Some users were skipped or the operation failed."
 msgstr "Joitakin käyttäjiä ohitettiin tai toiminto epäonnistui."
+
+msgid "Stop"
+msgstr "Lopeta"
+
+msgid "The Git remote configuration (.git/config) has changed. Verify this was expected."
+msgstr "Git-etäasetukset (.git\/config) ovat muuttuneet. Varmista, että muutos oli odotettu."
+
+msgid "The scan stopped early because a subdirectory could not be read (check file permissions). Results below may be partial."
+msgstr "Skannaus keskeytyi, koska alihakemistoa ei voitu lukea (tarkista tiedostojen käyttöoikeudet). Alla olevat tulokset voivat olla osittaisia."
+
+msgid "This entry was truncated at capture time; see the CEF log for the complete list."
+msgstr "Tämä merkintä katkaistiin tallennushetkellä; katso täydellinen luettelo CEF-lokista."
+
+msgid "This report compares the installed files (everything except var/ and .git/, though .git/config is still watched to catch a hijacked remote) against a trusted baseline, to detect unexpected additions, modifications or deletions."
+msgstr "Tämä raportti vertaa asennettuja tiedostoja (kaikki paitsi var\/ ja .git\/, vaikka .git\/configia seurataan edelleen kaapatun etäyhteyden havaitsemiseksi) luotettuun vertailupohjaan odottamattomien lisäysten, muutosten tai poistojen havaitsemiseksi."
 
 msgid "This report lists active users whose current password matches a list of commonly used passwords. The password itself is never displayed."
 msgstr "Tämä raportti listaa aktiiviset käyttäjät, joiden nykyinen salasana vastaa yleisesti käytettyjen salasanojen listaa. Salasanaa itseään ei koskaan näytetä."
 
 msgid "This scan can take time because every active user password has to be checked against a list of commonly used passwords. Passwords are never displayed."
 msgstr "Tämä skannaus voi kestää, koska jokaisen aktiivisen käyttäjän salasana on tarkistettava yleisesti käytettyjen salasanojen listaa vasten. Salasanoja ei koskaan näytetä."
+
+msgid "This will trust every current file as correct, including any unreviewed change. Continue?"
+msgstr "Tämä luottaa kaikkiin nykyisiin tiedostoihin oikeina, myös tarkistamattomiin muutoksiin. Jatketaanko?"
 
 msgid "User IDs to scan"
 msgstr "Skannattavat käyttäjätunnukset"
@@ -45023,8 +46688,17 @@ msgstr "Käyttäjiä, joilla on yleisesti käytettyjä salasanoja, löytynyt tä
 msgid "Verified users"
 msgstr "Tarkistetut käyttäjät"
 
+msgid "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator."
+msgstr "Voit tarkastella uusinta raporttia alla. Skannauksen suorittaminen, hälytysten keskeyttäminen tai uuden vertailupohjan luominen edellyttää pääkäyttäjän oikeuksia."
+
+msgid "files"
+msgstr "tiedostot"
+
 msgid "Acronym"
 msgstr "Lyhenne"
+
+msgid "The sum of all values must be 100"
+msgstr "Kaikkien arvojen summan tulee olla 100"
 
 msgid "This grading model is in use."
 msgstr "Tämä arviointimalli on käytössä."
@@ -45077,6 +46751,9 @@ msgstr "Virheelliset pyynnön parametrit."
 msgid "Multilingual HTML documents are not supported by AI editing."
 msgstr "Monikielisiä HTML-asiakirjoja ei tueta tekoälymuokkauksessa."
 
+msgid "Next"
+msgstr "Seuraava"
+
 msgid "No actionable recommendations or document changes found."
 msgstr "Toimenpidekelpoisia suosituksia tai asiakirjamuutoksia ei löytynyt."
 
@@ -45097,6 +46774,9 @@ msgstr "Odottaa tarkistusta"
 
 msgid "Preview available"
 msgstr "Esikatselu saatavilla"
+
+msgid "Previous"
+msgstr "Edellinen"
 
 msgid "Restore original version"
 msgstr "Palauta alkuperäinen versio"
@@ -45121,6 +46801,12 @@ msgstr "Valitse vähintään yksi suositus."
 
 msgid "Selected recommendations"
 msgstr "Valitut suositukset"
+
+msgid "Session"
+msgstr "Sessio"
+
+msgid "Status"
+msgstr "Tila"
 
 msgid "The AI analysis could not be completed."
 msgstr "Tekoälyanalyysiä ei voitu suorittaa loppuun."
@@ -45179,6 +46865,9 @@ msgstr "Alkuperäinen asiakirja"
 msgid "Proposed document"
 msgstr "Ehdotettu asiakirja"
 
+msgid "Open document"
+msgstr "Avaa asiakirja"
+
 msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
 msgstr "Analyysi saavutti määritetyn rajan %limit% erilliselle asiakirjalle. Muita asiakirjoja ei ehkä ole sisällytetty."
 
@@ -45194,8 +46883,53 @@ msgstr "Tila: TXT (tekstin käsittely)"
 msgid "Write your question for the AI..."
 msgstr "Kirjoita kysymyksesi tekoälylle..."
 
+msgid "Navigation"
+msgstr "Navigointi"
+
+msgid "Documents"
+msgstr "Dokumentit"
+
+msgid "AI analyzer"
+msgstr "Tekoälyanalysaattori"
+
+msgid "Course homepage"
+msgstr "Kurssin etusivu"
+
+msgid "In progress"
+msgstr "Meneillään"
+
+msgid "Added"
+msgstr "Lisätty"
+
+msgid "Removed"
+msgstr "Poistettu"
+
 msgid "Mode: unsupported"
 msgstr "Tila: ei tuettu"
+
+msgid "AI provider"
+msgstr "Tekoälytarjoaja"
+
+msgid "Prompt"
+msgstr "Kehote"
+
+msgid "Answer"
+msgstr "Vastaus"
+
+msgid "Student linking requests"
+msgstr "Opiskelijoiden linkityspyynnöt"
+
+msgid "Linked to student"
+msgstr "Linkitetty opiskelijaan"
+
+msgid "Student linking request accepted"
+msgstr "Opiskelijan linkityspyyntö hyväksytty"
+
+msgid "Student linking request rejected"
+msgstr "Opiskelijan linkityspyyntö hylätty"
+
+msgid "Student link removed"
+msgstr "Opiskelijan linkki poistettu"
 
 msgid "This student linking request is no longer available."
 msgstr "Tämä opiskelijan linkityspyyntö ei ole enää saatavilla."
@@ -45203,26 +46937,167 @@ msgstr "Tämä opiskelijan linkityspyyntö ei ole enää saatavilla."
 msgid "This student is already linked to the Human Resources Manager."
 msgstr "Tämä opiskelija on jo linkitetty henkilöstöjohtajaan."
 
+msgid "Request linking to student"
+msgstr "Pyydä linkitystä opiskelijaan"
+
+msgid "Request linking with student"
+msgstr "Pyydä linkitystä opiskelijaan"
+
+msgid "Link me to student"
+msgstr "Linkitä minut opiskelijaan"
+
+msgid "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request."
+msgstr "Valitse opiskelija, johon haluat pyytää linkin, jotta ylläpitäjät voivat tarkistaa ja hyväksyä pyyntösi. Huomaa, että asianmukaiset hallinnolliset menettelyt on noudatettava ensin varmistaaksesi, että ylläpitäjä voi laillisesti hyväksyä pyyntösi."
+
+msgid "Linking request added"
+msgstr "Linkityspyyntö lisätty"
+
 msgid "No new linking requests were needed."
 msgstr "Uusia linkityspyyntöjä ei tarvittu."
 
 msgid "Select no more than 100 students at a time."
 msgstr "Valitse enintään 100 opiskelijaa kerrallaan."
 
+msgid "Report role matrix"
+msgstr "Raportoi roolien matriisi"
+
+msgid "Report permission categories"
+msgstr "Raportoi käyttöoikeusluokat"
+
+msgid "Permission"
+msgstr "Käyttöoikeus"
+
+msgid "Canonical URL"
+msgstr "Kanoninen URL"
+
+msgid "Legacy URL"
+msgstr "Vanha URL"
+
+msgid "Permission category"
+msgstr "Käyttöoikeusluokka"
+
+msgid "Teachers time report"
+msgstr "Opettajien aikaraportti"
+
+msgid "Excel export"
+msgstr "Excel vienti"
+
 msgid "Invalid date range."
 msgstr "Virheellinen aikaväli."
+
+msgid "Time spent between %s and %s"
+msgstr "Aika välillä %s ja %s"
+
+msgid "Time report including all courses and sessions, by teacher"
+msgstr "Aikaraportti kaikista kursseista ja istunnoista opettajan mukaan"
+
+msgid "Time report for course %s"
+msgstr "Aikaraportti kurssille %s"
+
+msgid "Time report for session %s"
+msgstr "Aikaraportti istunnolle %s"
+
+msgid "Time report for teacher %s"
+msgstr "Aikaraportti opettajalle %s"
+
+msgid "Tutor"
+msgstr "Tuutori"
+
+msgid "Total time"
+msgstr "Kokonaisaika"
+
+msgid "Code"
+msgstr "Kurssikoodi"
+
+msgid "Tutor name"
+msgstr "Tuutorin nimi"
+
+msgid "Time spent in portal"
+msgstr "Aika portaalissa"
+
+msgid "First login in platform"
+msgstr "Ensimmäinen alustalle kirjautuminen"
+
+msgid "Latest login in platform"
+msgstr "Viimeisin alustalle kirjautuminen"
 
 msgid "Number of students"
 msgstr "Opiskelijoiden määrä"
 
+msgid "Number of works"
+msgstr "Tehtävien määrä"
+
+msgid "Last work"
+msgstr "Viimeinen työ"
+
+msgid "h"
+msgstr "h"
+
+msgid "Access denied"
+msgstr "Pääsy evätty"
+
+msgid "Add"
+msgstr "Lisää"
+
+msgid "An error occurred. Please try again."
+msgstr "Tapahtui virhe. Yritä uudelleen."
+
+msgid "Back"
+msgstr "Takaisin"
+
+msgid "Cancel"
+msgstr "Peruuta"
+
+msgid "Category exists"
+msgstr "Luokka on olemassa"
+
 msgid "Check the gradebook and its dependencies."
 msgstr "Tarkista arvosanakirja ja sen riippuvuudet."
+
+msgid "Course"
+msgstr "Kurssi"
+
+msgid "Course list"
+msgstr "Kurssilista"
+
+msgid "Depends on assessments"
+msgstr "Riippuu arvioinneista"
+
+msgid "Detail"
+msgstr "Yksityiskohdat"
+
+msgid "Edit"
+msgstr "Muokkaa"
+
+msgid "Gradebooks"
+msgstr "Arvosanat"
+
+msgid "Loading"
+msgstr "Ladataan"
 
 msgid "Mandatory courses"
 msgstr "Pakolliset kurssit"
 
+msgid "Minimum number of assessments to validate"
+msgstr "Vähimmäismäärä arviointeja vahvistukseen"
+
+msgid "Name"
+msgstr "Nimi"
+
 msgid "Name or course code"
 msgstr "Nimi tai kurssikoodi"
+
+msgid "No"
+msgstr "Ei"
+
+msgid "No results found"
+msgstr "Ei hakutuloksia"
+
+msgid "Not found"
+msgstr "Ei löytynyt"
+
+msgid "Number of assessments to validate in dependencies"
+msgstr "Arviointien määrä vahvistettavaksi riippuvuuksissa"
 
 msgid "Other courses"
 msgstr "Muut kurssit"
@@ -45230,8 +47105,44 @@ msgstr "Muut kurssit"
 msgid "Other courses passed"
 msgstr "Muut suoritetut kurssit"
 
+msgid "Passed"
+msgstr "Suoritettu hyväksytysti"
+
+msgid "Reset"
+msgstr "Nollaa"
+
+msgid "Save"
+msgstr "Tallenna"
+
+msgid "Search"
+msgstr "Haku"
+
 msgid "The required number exceeds the selected dependencies."
 msgstr "Vaadittu määrä ylittää valitut riippuvuudet."
+
+msgid "This gradebook has no dependency"
+msgstr "Tällä arvosanaluvulla ei ole riippuvuuksia"
+
+msgid "Update successful"
+msgstr "Päivitys onnistui"
+
+msgid "Users"
+msgstr "Käyttäjät"
+
+msgid "Weight"
+msgstr "Paino"
+
+msgid "Yes"
+msgstr "kyllä"
+
+msgid "Special exports"
+msgstr "Erityiset viennit"
+
+msgid "Special create full backup"
+msgstr "Erityinen täysi varmuuskopiointi"
+
+msgid "Special let me select items"
+msgstr "Erityinen anna minun valita kohteet"
 
 msgid "This is a very heavy operation. Run it outside normal usage hours."
 msgstr "Tämä on erittäin raskas toimenpide. Suorita se normaalien käyttöaikojen ulkopuolella."
@@ -45244,6 +47155,9 @@ msgstr "Istunnon valinta sisällyttää myös peruskurssin asiakirjat."
 
 msgid "No documents to export."
 msgstr "Ei vietäviä asiakirjoja."
+
+msgid "Create a backup"
+msgstr "Tee varmistus"
 
 msgid "Partial score: some answers have not been reviewed yet."
 msgstr "Osittainen pistemäärä: joitakin vastauksia ei ole vielä tarkistettu."
@@ -45323,6 +47237,12 @@ msgstr "Tässä tehtävässä ei ole manuaalisesti arvioitavia kysymyksiä."
 msgid "This exercise is locked by gradebook."
 msgstr "Tämä tehtävä on lukittu arvosanakirjan toimesta."
 
+msgid "Assign users to URLs from CSV"
+msgstr "Määritä käyttäjät URL-osoitteisiin CSV-tiedostosta"
+
+msgid "Remove users from URLs with a CSV file"
+msgstr "Poista käyttäjät URL-osoitteista CSV-tiedostolla"
+
 msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
 msgstr "Lataa CSV-tiedosto, jossa on kaksi saraketta: käyttäjänimi ja url. Jokaisen url-osoitteen on alettava https:// ja päätyttävä /. Olemassa olevia määrityksiä ei poisteta."
 
@@ -45364,3 +47284,91 @@ msgstr "Rivi %s: käyttäjä '%s' poistettu osoitteesta '%s'."
 
 msgid "Line %s: user '%s' successfully assigned to '%s'."
 msgstr "Rivi %s: käyttäjä '%s' määritetty onnistuneesti osoitteeseen '%s'."
+
+msgid "Slack"
+msgstr "Slack"
+
+msgid "Slack channel"
+msgstr "Slack-kanava"
+
+msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
+msgstr "Kanavan tunnus (esim. C0123456789) tämän kurssin ilmoituksille. Jätä tyhjäksi käyttääksesi alustan kanavaa. Kutsu Slack-sovellus kanavalle ensin."
+
+msgid "this password  is too simple. Use a pass like this"
+msgstr "tämä salasana on liian yksinkertainen. Käytä salasanaa kuten"
+
+msgid "This version will be restored. The current content stays in the history."
+msgstr "Tämä versio palautetaan. Nykyinen sisältö säilyy historiassa."
+
+msgid "The content has changed. Reload the page and try again."
+msgstr "Sisältö on muuttunut. Lataa sivu uudelleen ja yritä uudelleen."
+
+msgid "Only HTML documents keep versions, from their first change on."
+msgstr "Vain HTML-asiakirjat säilyttävät versioita ensimmäisestä muutoksestaan alkaen."
+
+msgid "Initial content"
+msgstr "Alkuperäinen sisältö"
+
+msgid "Resources with changes to their title or content. Only the text is kept: dates, settings and the work of the learners are not included."
+msgstr "Resurssit, joiden otsikkoa tai sisältöä on muutettu. Vain teksti säilytetään: päivämäärät, asetukset ja oppijoiden työt eivät sisälly."
+
+msgid "Assign courses to URLs from CSV"
+msgstr "Määritä kursseja URL-osoitteisiin CSV:stä"
+
+msgid "Remove courses from URLs with a CSV file"
+msgstr "Poista kursseja URL-osoitteista CSV-tiedostolla"
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
+msgstr "Lataa CSV-tiedosto, jossa on kaksi saraketta: code ja url. Jokaisen url-osoitteen on alettava https:// ja päätyttävä /. Olemassa olevia määrityksiä ei poisteta."
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Only existing assignments will be removed."
+msgstr "Lataa CSV-tiedosto, jossa on kaksi saraketta: code ja url. Jokaisen url-osoitteen on alettava https:// ja päätyttävä /. Vain olemassa olevat määritykset poistetaan."
+
+msgid "Are you sure you want to remove courses from URLs in batch?"
+msgstr "Haluatko varmasti poistaa kursseja URL-osoitteista eräajona?"
+
+msgid "Back to course assignment page"
+msgstr "Takaisin kurssimäärityssivulle"
+
+msgid "Remove courses"
+msgstr "Poista kurssit"
+
+msgid "Line %s: missing course code or URL."
+msgstr "Rivi %s: kurssikoodi tai URL puuttuu."
+
+msgid "Line %s: course '%s' not found."
+msgstr "Rivi %s: kurssia '%s' ei löytynyt."
+
+msgid "Line %s: course '%s' is already assigned to '%s'."
+msgstr "Rivi %s: kurssi '%s' on jo määritetty osoitteeseen '%s'."
+
+msgid "Line %s: course '%s' successfully assigned to '%s'."
+msgstr "Rivi %s: kurssi '%s' määritettiin onnistuneesti osoitteeseen '%s'."
+
+msgid "Line %s: course '%s' removed from '%s'."
+msgstr "Rivi %s: kurssi '%s' poistettiin osoitteesta '%s'."
+
+msgid "Line %s: no relation found between course and URL."
+msgstr "Rivi %s: kurssin ja URL-osoitteen välillä ei löytynyt suhdetta."
+
+msgid "Number of terms"
+msgstr "Termien määrä"
+
+msgid "Result (edit before import)"
+msgstr "Tulos (muokkaa ennen tuontia)"
+
+msgid "Detected terms: %s"
+msgstr "Havaitut termit: %s"
+
+msgid "Restore default prompt"
+msgstr "Palauta oletuskehote"
+
+msgid "Errors"
+msgstr "Virheet"
+
+msgid "Terms"
+msgstr "Termit"
+
+msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
+msgstr "Luo sanastiehdotuksia tekoälyllä, tarkista/muokkaa tulos ja tuo se sitten kurssin sanastoon."
+

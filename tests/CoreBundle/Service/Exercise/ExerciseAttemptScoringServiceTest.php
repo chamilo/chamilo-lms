@@ -127,4 +127,33 @@ final class ExerciseAttemptScoringServiceTest extends TestCase
 
         yield 'combination still needs every word' => ['Lima,Paris', '1', 27, ['Paris', 'Rome'], ['1', '0'], 0.0];
     }
+
+    /**
+     * A new correction reads the answer that the previous one saved.
+     */
+    #[DataProvider('savedAnswersProvider')]
+    public function testANewCorrectionGivesTheSameScore(string $typed, string $correct): void
+    {
+        $question = (new CQuizQuestion())->setType(3)->setPonderation(1.0);
+        $answer = (new CQuizAnswer())->setAnswer(\sprintf('A [%s].::1:200:0@', $correct));
+        $row = (new TrackEAttempt())->setAnswer(\sprintf('A [%s][%s][0].::1:200:0@', $correct, $typed));
+        $score = new ReflectionMethod(ExerciseAttemptScoringService::class, 'scoreFillBlanks');
+
+        self::assertSame(1.0, $score->invoke($this->service, new CQuiz(), $question, [$answer], [$row]));
+        $saved = $row->getAnswer();
+        self::assertSame(1.0, $score->invoke($this->service, new CQuiz(), $question, [$answer], [$row]));
+        self::assertSame($saved, $row->getAnswer());
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function savedAnswersProvider(): iterable
+    {
+        yield 'apostrophe' => ['l&#039;eau', "l'eau"];
+
+        yield 'percentage' => ['50%', '50%'];
+
+        yield 'function call' => ['f(x)', 'f(x)'];
+    }
 }

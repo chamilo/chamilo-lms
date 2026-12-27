@@ -148,15 +148,27 @@ final class OracleMiddleware implements Middleware
                      */
                     public function lastInsertId($name = null)
                     {
-                        if (null !== $name || null === $this->lastInsertTable) {
-                            return parent::lastInsertId($name);
+                        if (null !== $name) {
+                            return $this->currentValueOf((string) $name);
+                        }
+
+                        if (null === $this->lastInsertTable) {
+                            return parent::lastInsertId();
                         }
 
                         try {
-                            return parent::lastInsertId(OracleMiddleware::sequenceOf($this->lastInsertTable));
+                            return $this->currentValueOf(OracleMiddleware::sequenceOf($this->lastInsertTable));
                         } catch (DriverException) {
                             return '0';
                         }
+                    }
+
+                    /**
+                     * The query of the OCI8 driver: DBAL deprecates lastInsertId() with the name of a sequence.
+                     */
+                    private function currentValueOf(string $sequence): int
+                    {
+                        return (int) parent::query('SELECT '.$sequence.'.CURRVAL FROM DUAL')->fetchOne();
                     }
 
                     private function rememberInsert(string $sql): void

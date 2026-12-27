@@ -10,16 +10,16 @@ use Chamilo\CoreBundle\Entity\AccessUrlRelCourse;
 use Chamilo\CoreBundle\Entity\AccessUrlRelUser;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
-use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AdminPageQueryHelper;
 use Chamilo\CoreBundle\Helpers\CourseUserLimitHelper;
+use Chamilo\CoreBundle\Helpers\UserExtraFieldFilterHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
+use Chamilo\CoreBundle\Repository\Node\CourseRepository;
+use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Service\Enrollment\CourseSubscriptionWriter;
 use Chamilo\CoreBundle\Settings\SettingsManager;
-use CourseManager;
-use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
@@ -33,7 +33,6 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Throwable;
-use UserManager;
 
 #[IsGranted('ROLE_ADMIN')]
 final class CourseEnrollmentController extends AbstractController
@@ -47,6 +46,9 @@ final class CourseEnrollmentController extends AbstractController
         private readonly TranslatorInterface $translator,
         private readonly CourseUserLimitHelper $courseUserLimitHelper,
         private readonly CourseSubscriptionWriter $courseSubscriptions,
+        private readonly UserRepository $userRepository,
+        private readonly CourseRepository $courseRepository,
+        private readonly UserExtraFieldFilterHelper $userExtraFieldFilter,
     ) {}
 
     #[Route('/admin/course-enrollment-data', name: 'admin_course_enrollment_data', methods: ['GET'], priority: 10)]
@@ -60,48 +62,25 @@ final class CourseEnrollmentController extends AbstractController
         }
         $fields = [];
         $filters = [];
-        foreach (UserManager::get_extra_fields() as $field) {
-            if (1 !== (int) $field[8] || !\in_array((int) $field[2], [ExtraField::FIELD_TYPE_SELECT, ExtraField::FIELD_TYPE_TAG], true)) {
-                continue;
-            }
-            $key = 'field_'.$field[1];
-            $options = [];
-            if (ExtraField::FIELD_TYPE_TAG === (int) $field[2]) {
-                // Unlike the legacy tag option list, do not expose tags used only by another portal.
-                $tags = $this->em->getConnection()->createQueryBuilder()
-                    ->select('DISTINCT t.tag')->from('tag', 't')
-                    ->innerJoin('t', 'extra_field_rel_tag', 'ut', 'ut.tag_id = t.id AND ut.field_id = t.field_id')
-                    ->innerJoin('ut', 'user', 'u', 'u.id = ut.item_id')
-                    ->innerJoin('u', 'access_url_rel_user', 'up', 'up.user_id = u.id')
-                    ->where('t.field_id = :field AND up.access_url_id = :portal AND u.active <> :deleted AND u.status NOT IN (:systemStatuses)')
-                    ->setParameter('field', (int) $field[0])->setParameter('portal', $portalId)
-                    ->setParameter('deleted', User::SOFT_DELETED)->setParameter('systemStatuses', [User::ANONYMOUS, User::ROLE_FALLBACK], ArrayParameterType::INTEGER)
-                    ->orderBy('t.tag')->executeQuery()->fetchAllAssociative()
-                ;
-                foreach ($tags as $tag) {
-                    $options[] = ['value' => (string) $tag['tag'], 'label' => (string) $tag['tag']];
-                }
-            } else {
-                foreach ($field[9] as $option) {
-                    $options[] = ['value' => (string) $option[1], 'label' => (string) $option[2]];
-                }
-            }
+        foreach ($this->userExtraFieldFilter->getFields() as $field) {
+            $key = 'field_'.$field['variable'];
+            $options = $this->userExtraFieldFilter->getOptions($field, $portalId);
             $value = $request->query->getString($key, '0');
             if ('0' !== $value && !\in_array($value, array_column($options, 'value'), true)) {
                 throw new BadRequestHttpException('Invalid profile filter.');
             }
             $filters[$key] = $value;
-            $fields[] = ['key' => $key, 'label' => (string) $field[3], 'options' => $options];
+            $fields[] = ['key' => $key, 'label' => $field['label'], 'options' => $options];
         }
         $official = 'true' === $this->settingsManager->getSetting('display.order_user_list_by_official_code', true);
-        $users = UserManager::getSubscribePickerUsers($userLetter, UserManager::getPickerExtraFieldUserIds($filters), [], $official, $portalId);
+        $users = $this->userRepository->getPickerRows($userLetter, $this->userExtraFieldFilter->getUserIds($filters), $official, $portalId);
         $systemIds = $this->em->createQueryBuilder()->select('u.id')->from(User::class, 'u')
             ->where('u.status IN (:statuses)')->setParameter('statuses', [User::ANONYMOUS, User::ROLE_FALLBACK])
             ->getQuery()->getSingleColumnResult()
         ;
         $systemIds = array_fill_keys(array_map('intval', $systemIds), true);
         $users = array_values(array_filter($users, static fn (array $row): bool => !isset($systemIds[(int) $row['user_id']])));
-        $courses = CourseManager::getSubscribePickerCourses($courseLetter, [], $portalId);
+        $courses = $this->courseRepository->getPickerRows($courseLetter, $portalId);
 
         return $this->response([
             'userLetter' => $userLetter,

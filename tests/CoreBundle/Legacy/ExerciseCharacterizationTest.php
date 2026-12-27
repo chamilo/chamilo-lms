@@ -185,6 +185,26 @@ final class ExerciseCharacterizationTest extends KernelTestCase
         return (int) $this->conn->lastInsertId();
     }
 
+    private function openLp(int $lpId, int $viewId): object
+    {
+        return new class($lpId, $viewId) {
+            public function __construct(
+                private int $lpId,
+                private int $viewId
+            ) {}
+
+            public function get_id(): int
+            {
+                return $this->lpId;
+            }
+
+            public function get_view_id(): int
+            {
+                return $this->viewId;
+            }
+        };
+    }
+
     private function seedAttempt(int $exeId, int $userId, int $questionId, string $answer, int $position = 1): void
     {
         $this->conn->insert('track_e_attempt', [
@@ -1083,18 +1103,9 @@ final class ExerciseCharacterizationTest extends KernelTestCase
         $latest = $itemView(0);
         $exe = $this->seedExe([
             'exe_user_id' => $user->getId(), 'c_id' => $course->getId(), 'exe_exo_id' => $quizId,
-            'score' => 8, 'max_score' => 10, 'exe_duration' => 77,
+            'score' => 8, 'max_score' => 10, 'exe_duration' => 77, 'orig_lp_id' => $lpId, 'orig_lp_item_id' => $itemId,
         ]);
-        $lp = new class($viewId) {
-            public function __construct(
-                private int $viewId
-            ) {}
-
-            public function get_view_id(): int
-            {
-                return $this->viewId;
-            }
-        };
+        $lp = $this->openLp($lpId, $viewId);
 
         // No lp object in session, or empty ids: nothing happens.
         $this->assertFalse(Exercise::saveExerciseInLp($itemId, $exe));
@@ -1123,21 +1134,52 @@ final class ExerciseCharacterizationTest extends KernelTestCase
         $viewId = (int) $this->conn->lastInsertId();
         $this->conn->insert('c_lp_item_view', ['lp_item_id' => $itemId, 'lp_view_id' => $viewId, 'view_count' => 1, 'start_time' => 0, 'total_time' => 0, 'score' => 0]);
         $itemViewId = (int) $this->conn->lastInsertId();
-        $exe = $this->seedExe(['exe_user_id' => $user->getId(), 'c_id' => $course->getId(), 'exe_exo_id' => $quizId, 'score' => 5, 'max_score' => 10]);
-        ChamiloSession::write('oLP', new class($viewId) {
-            public function __construct(
-                private int $viewId
-            ) {}
-
-            public function get_view_id(): int
-            {
-                return $this->viewId;
-            }
-        });
+        $exe = $this->seedExe([
+            'exe_user_id' => $user->getId(), 'c_id' => $course->getId(), 'exe_exo_id' => $quizId,
+            'score' => 5, 'max_score' => 10, 'orig_lp_id' => $lpId, 'orig_lp_item_id' => $itemId,
+        ]);
+        ChamiloSession::write('oLP', $this->openLp($lpId, $viewId));
 
         Exercise::saveExerciseInLp($itemId, $exe, (int) $course->getId());
 
         $this->assertSame('failed', $this->conn->fetchOne('SELECT status FROM c_lp_item_view WHERE iid = ?', [$itemViewId]));
+    }
+
+    public function testSaveExerciseInLpRefusesAnAttemptThatIsNotTheLastOneOfTheItem(): void
+    {
+        [$user, $course] = $this->ctx();
+        $courseId = (int) $course->getId();
+        $quizId = $this->makeQuiz();
+        [$lpId, $itemId] = $this->lpWithQuiz($quizId, $courseId);
+        $this->conn->update('c_lp_item', ['max_score' => 10], ['iid' => $itemId]);
+        $this->conn->insert('c_lp_view', ['user_id' => $user->getId(), 'lp_id' => $lpId, 'c_id' => $courseId, 'view_count' => 1, 'last_item' => 0]);
+        $viewId = (int) $this->conn->lastInsertId();
+        $this->conn->insert('c_lp_item_view', ['lp_item_id' => $itemId, 'lp_view_id' => $viewId, 'view_count' => 1, 'start_time' => 0, 'total_time' => 0, 'score' => 0]);
+        $itemViewId = (int) $this->conn->lastInsertId();
+        ChamiloSession::write('oLP', $this->openLp($lpId, $viewId));
+
+        $own = [
+            'exe_user_id' => $user->getId(), 'c_id' => $courseId, 'exe_exo_id' => $quizId,
+            'score' => 99, 'max_score' => 100, 'orig_lp_id' => $lpId, 'orig_lp_item_id' => $itemId,
+        ];
+        $refused = [
+            'other test' => $this->seedExe(['exe_exo_id' => $this->makeQuiz()] + $own),
+            'outside the learning path' => $this->seedExe(['orig_lp_id' => 0, 'orig_lp_item_id' => 0] + $own),
+            'other item' => $this->seedExe(['orig_lp_item_id' => $itemId + 1000] + $own),
+            'older attempt' => $this->seedExe($own),
+        ];
+        $last = $this->seedExe(['score' => 3, 'max_score' => 12] + $own);
+        $refused['running attempt'] = $this->seedExe(['status' => 'incomplete'] + $own);
+
+        foreach ($refused as $case => $exe) {
+            $this->assertFalse(Exercise::saveExerciseInLp($itemId, $exe, $courseId), $case);
+        }
+        $this->assertEquals(0.0, (float) $this->conn->fetchOne('SELECT score FROM c_lp_item_view WHERE iid = ?', [$itemViewId]));
+        $this->assertEquals(10.0, (float) $this->conn->fetchOne('SELECT max_score FROM c_lp_item WHERE iid = ?', [$itemId]));
+
+        Exercise::saveExerciseInLp($itemId, $last, $courseId);
+        $this->assertEquals(3.0, (float) $this->conn->fetchOne('SELECT score FROM c_lp_item_view WHERE iid = ?', [$itemViewId]));
+        $this->assertEquals(12.0, (float) $this->conn->fetchOne('SELECT max_score FROM c_lp_item WHERE iid = ?', [$itemId]), 'the test changed since it was added');
     }
 
     // ---------------------------------------------------------------- delete

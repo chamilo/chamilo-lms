@@ -11,10 +11,16 @@ use ApiPlatform\Metadata\Post;
 use ApiPlatform\State\ProcessorInterface;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Helpers\CourseCatalogueHelper;
+use Chamilo\CoreBundle\Helpers\CourseHelper;
+use Chamilo\CoreBundle\Helpers\UserHelper;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
+use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 
 /**
+ * Guards course subscriptions on writing: only admins and teachers of the target course may choose the status
+ * and relation type, and self-enrolment is bound by the course user limit.
+ *
  * @implements ProcessorInterface<CourseRelUser, CourseRelUser|void>
  */
 final class CourseRelUserStateProcessor implements ProcessorInterface
@@ -23,6 +29,8 @@ final class CourseRelUserStateProcessor implements ProcessorInterface
         private readonly ProcessorInterface $persistProcessor,
         private readonly CourseCatalogueHelper $courseCatalogueHelper,
         private readonly Security $security,
+        private readonly UserHelper $userHelper,
+        private readonly CourseHelper $courseHelper,
     ) {}
 
     public function process($data, Operation $operation, array $uriVariables = [], array $context = []): ?CourseRelUser
@@ -37,6 +45,21 @@ final class CourseRelUserStateProcessor implements ProcessorInterface
             && !$this->courseCatalogueHelper->isCourseInPublicCatalogue($data->getCourse())
         ) {
             throw new AccessDeniedHttpException('Course is not available in the public catalogue.');
+        }
+
+        $currentUser = $this->userHelper->getCurrent();
+        $isPrivileged = $this->security->isGranted('ROLE_ADMIN')
+            || (null !== $currentUser && $data->getCourse()->hasUserAsTeacher($currentUser));
+
+        if (!$isPrivileged) {
+            $data->setStatus(CourseRelUser::STUDENT);
+            $data->setRelationType(0);
+
+            if (!$this->courseHelper->getCourseSubscriptionLimitInfo($data->getCourse())['canSubscribe']) {
+                throw new ConflictHttpException('The course user limit has been reached.');
+            }
+        } elseif (!\in_array($data->getStatus(), [CourseRelUser::STUDENT, CourseRelUser::TEACHER], true)) {
+            $data->setStatus(CourseRelUser::STUDENT);
         }
 
         return $this->persistProcessor->process($data, $operation, $uriVariables, $context);

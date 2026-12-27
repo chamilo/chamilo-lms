@@ -101,7 +101,7 @@ final readonly class CourseSessionManager
 
         return $session->hasUserAsSessionAdmin($user)
             || $session->hasUserAsGeneralCoach($user)
-            || $session->hasCourseCoachInCourse($user);
+            || $session->hasCoachInCourseList($user);
     }
 
     public function canManageUserCourses(Session $session): bool

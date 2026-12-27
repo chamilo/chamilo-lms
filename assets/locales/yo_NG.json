@@ -6454,5 +6454,12 @@
     "Restore default prompt": "M\u00fa \u00ect\u1ecd\u0301nis\u1ecd\u0301n\u00e0 \u00e0\u00eck\u1ecd\u0301k\u1ecd\u0301 pad\u00e0",
     "Errors": "\u00c0w\u1ecdn \u00e0\u1e63\u00ec\u1e63e",
     "Terms": "\u00c0w\u1ecdn \u1ecd\u0300r\u1ecd\u0300",
-    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "\u1e62\u1eb9\u0300d\u00e1 \u00e0w\u1ecdn \u00e0b\u00e1 \u00e0k\u00f3j\u1ecd \u1ecd\u0300r\u1ecd\u0300 p\u1eb9\u0300l\u00fa AI, \u1e63\u00e0y\u1eb9\u0300w\u00f2/\u1e63\u00e0t\u00fan\u1e63e \u00e8s\u00ec, l\u1eb9\u0301y\u00ecn n\u00e1\u00e0 gb\u00e9 e w\u1ecdl\u00e9 s\u00edn\u00fa \u00e0k\u00f3j\u1ecd \u1ecd\u0300r\u1ecd\u0300 k\u1ecd\u0301\u1ecd\u0300s\u00ec."
+    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "\u1e62\u1eb9\u0300d\u00e1 \u00e0w\u1ecdn \u00e0b\u00e1 \u00e0k\u00f3j\u1ecd \u1ecd\u0300r\u1ecd\u0300 p\u1eb9\u0300l\u00fa AI, \u1e63\u00e0y\u1eb9\u0300w\u00f2/\u1e63\u00e0t\u00fan\u1e63e \u00e8s\u00ec, l\u1eb9\u0301y\u00ecn n\u00e1\u00e0 gb\u00e9 e w\u1ecdl\u00e9 s\u00edn\u00fa \u00e0k\u00f3j\u1ecd \u1ecd\u0300r\u1ecd\u0300 k\u1ecd\u0301\u1ecd\u0300s\u00ec.",
+    "Add as simple user": "Fi kun bi olòpàlò pàápàá",
+    "Add as moderator": "Fi ṣe olùdíwò",
+    "Deny access": "Kọ ìwọlé",
+    "There are no users in the waiting list": "Kò sí olùpẹ̀yìndà lórí àkòkò ìdúró",
+    "The user has been deleted": "Olùpẹ̀yìn ti parẹ́",
+    "User updated to moderator": "Olùpẹ̀yìndà ti di olùdíwò",
+    "You already sent an invitation": "O ti fi ìpè ránṣẹ́ tẹ́lẹ̀"
 }

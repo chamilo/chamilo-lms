@@ -6454,5 +6454,12 @@
     "Restore default prompt": "Rivendos k\u00ebrkes\u00ebn e paracaktuar",
     "Errors": "Gabime",
     "Terms": "Terma",
-    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Gjeneroni sugjerime fjalori me AI, rishikoni/redaktoni rezultatin, pastaj importojeni n\u00eb fjalorin e kursit."
+    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Gjeneroni sugjerime fjalori me AI, rishikoni/redaktoni rezultatin, pastaj importojeni n\u00eb fjalorin e kursit.",
+    "Add as simple user": "Shto si përdorues të thjeshtë",
+    "Add as moderator": "Shto si moderator",
+    "Deny access": "Moho aksesin",
+    "There are no users in the waiting list": "Nuk ka përdorues në listën e pritjes",
+    "The user has been deleted": "Përdoruesi është fshirë",
+    "User updated to moderator": "Përdoruesi u përditësua në moderator",
+    "You already sent an invitation": "Ju keni dërguar tashmë një ftesë"
 }

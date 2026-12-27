@@ -6454,5 +6454,12 @@
     "Restore default prompt": "Restaurar el prompt predetermin\u00e1u",
     "Errors": "Errores",
     "Terms": "T\u00e9rminos",
-    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Xenera suxerencies de glosariu con IA, revisa/edita'l result\u00e1u y dempu\u00e9s imp\u00f3rtalu nel glosariu del cursu."
+    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Xenera suxerencies de glosariu con IA, revisa/edita'l result\u00e1u y dempu\u00e9s imp\u00f3rtalu nel glosariu del cursu.",
+    "Add as simple user": "Amestar como un usuariu normal",
+    "Add as moderator": "Amestar como moderador",
+    "Deny access": "Torgar la entrada",
+    "There are no users in the waiting list": "Nun hai usuarios nel llistáu d'espera",
+    "The user has been deleted": "Los usuarios seleicionaos esborrárense",
+    "User updated to moderator": "Usuariu cambiáu a moderador",
+    "You already sent an invitation": "Usté yá unvió una invitación"
 }

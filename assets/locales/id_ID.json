@@ -6454,5 +6454,12 @@
     "Restore default prompt": "Pulihkan prompt bawaan",
     "Errors": "Kesalahan",
     "Terms": "Istilah",
-    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Buat saran glosarium dengan AI, tinjau/edit hasilnya, lalu impor ke glosarium kursus."
+    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Buat saran glosarium dengan AI, tinjau/edit hasilnya, lalu impor ke glosarium kursus.",
+    "Add as simple user": "Tambahkan sebagai pengguna biasa",
+    "Add as moderator": "Tambah sebagai moderator",
+    "Deny access": "Tolak akses",
+    "There are no users in the waiting list": "Tidak ada pengguna dalam daftar tunggu",
+    "The user has been deleted": "User tersebut telah dihapus",
+    "User updated to moderator": "Pengguna diperbarui menjadi moderator",
+    "You already sent an invitation": "Anda sudah mengirim undangan"
 }

@@ -17,6 +17,7 @@ use Chamilo\CoreBundle\Entity\UserRelUser;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Repository\ResourceRepository;
 use Doctrine\DBAL\Types\Types;
+use Doctrine\ORM\Query\Expr\Join;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 use Exception;
@@ -347,7 +348,10 @@ class UsergroupRepository extends ResourceRepository
             throw new Exception('Group or User not found');
         }
 
-        if (Usergroup::GROUP_PERMISSION_CLOSED === (int) $group->getVisibility()) {
+        // Adding a plain member to a closed group only invites them.
+        if (Usergroup::GROUP_USER_PERMISSION_READER === $relationType
+            && Usergroup::GROUP_PERMISSION_CLOSED === (int) $group->getVisibility()
+        ) {
             $relationType = Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION;
         }
 
@@ -454,6 +458,30 @@ class UsergroupRepository extends ResourceRepository
         ;
 
         return $qb->getQuery()->getResult();
+    }
+
+    /**
+     * The users who asked to join a group and wait for a moderator.
+     *
+     * @return User[]
+     */
+    public function getUsersWaitingToJoin(int $groupId): array
+    {
+        return $this->getEntityManager()->createQueryBuilder()
+            ->select('u')
+            ->from(User::class, 'u')
+            ->innerJoin(UsergroupRelUser::class, 'rel', Join::WITH, 'rel.user = u')
+            ->where('rel.usergroup = :groupId')
+            ->andWhere('rel.relationType = :relationType')
+            ->andWhere('u.active <> :softDeleted')
+            ->setParameter('groupId', $groupId)
+            ->setParameter('relationType', Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION_SENT_BY_USER)
+            ->setParameter('softDeleted', User::SOFT_DELETED)
+            ->orderBy('u.lastname', 'ASC')
+            ->addOrderBy('u.firstname', 'ASC')
+            ->getQuery()
+            ->getResult()
+        ;
     }
 
     public function searchGroupsByTags(string $tag, int $from = 0, int $number_of_items = 10, bool $getCount = false)

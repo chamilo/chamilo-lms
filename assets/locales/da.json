@@ -6454,5 +6454,12 @@
     "Restore default prompt": "Gendan standardprompt",
     "Errors": "Fejl",
     "Terms": "Termer",
-    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Generer glossarforslag med AI, gennemg\u00e5/rediger resultatet, og importer det derefter til kursusglossaret."
+    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Generer glossarforslag med AI, gennemg\u00e5/rediger resultatet, og importer det derefter til kursusglossaret.",
+    "Add as simple user": "Tilføj som simpel bruger",
+    "Add as moderator": "Tilføj som moderator",
+    "Deny access": "Nægt adgang",
+    "There are no users in the waiting list": "Der er ingen brugere på ventelisten",
+    "The user has been deleted": "Brugeren er slettet",
+    "User updated to moderator": "Bruger opdateret til moderator",
+    "You already sent an invitation": "Du har allerede sendt en invitation"
 }

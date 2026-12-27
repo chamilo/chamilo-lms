@@ -4846,5 +4846,11 @@
     "Ticket details": "\u0f66\u0fb3\u0f7c\u0f56\u0f0b\u0f5a\u0f53\u0f0b\u0f42\u0fb1\u0f72\u0f0b\u0f42\u0fb3\u0f7a\u0f44\u0f0b\u0f42\u0f5e\u0f72",
     "Create new group(s)": "\u0f5a\u0f7c\u0f42\u0f66\u0f0b\u0f66\u0fa1\u0f7a\u0f0b\u0f42\u0f66\u0f62\u0f0b\u0f54\u0f0b\u0f42\u0f66\u0f62\u0f0b\u0f56\u0f5f\u0f7c\u0f0b\u0f56\u0fb1\u0f7a\u0f51\u0f0d",
     "Groups overview": "\u0f66\u0fa1\u0f7a\u0f0b\u0f5a\u0f53\u0f0b\u0f42\u0fb1\u0f72\u0f0b\u0f66\u0f90\u0f7c\u0f62\u0f0b\u0f56\u0f5e\u0f42",
-    "Changes": "\u0f56\u0f62\u0f97\u0f7a\u0f51\u0f0b\u0f56\u0fb1\u0f58\u0f66"
+    "Changes": "\u0f56\u0f62\u0f97\u0f7a\u0f51\u0f0b\u0f56\u0fb1\u0f58\u0f66",
+    "Add as simple user": "མི་ཤེས་པ་སྦྱར།",
+    "Add as moderator": "ལྷ་ཁང་པ་ལ་འབྲུ་",
+    "Deny access": "འཛུལ་སྤྱོད་སྤྲོད་པ་མི་འདོད།",
+    "There are no users in the waiting list": "དགོངས་གྲགས་ཀྱི་རིམ་པ་ལ་མི་མང་མེད།",
+    "User updated to moderator": "མི་མང་ལྷ་ཁང་པ་ལ་སྒྲིག་བྱས།",
+    "You already sent an invitation": "ཁྱེད་རང་འབུལ་འབྱིན་འབུལ་འབྱིན་གྱི་ཡོད།"
 }

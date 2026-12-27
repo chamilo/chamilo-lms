@@ -6483,3 +6483,21 @@ Then("the course export endpoints should deny access", async ({ page }) => {
     expect(response.headers()["content-disposition"]).toBeUndefined()
   }
 })
+
+When("I open the social group I just created", async ({ page }) => {
+  await gotoReliably(page, `/resources/usergroups/show/${lastCreatedGroupId}`)
+})
+
+When("I open the waiting list of the social group I just created", async ({ page }) => {
+  await gotoReliably(page, `/resources/usergroups/show/${lastCreatedGroupId}/waiting-list`)
+})
+
+// Social groups have no delete button of their own: call the administration's route, from the page so that the
+// session and its origin apply.
+Then("I delete the social group I just created", async ({ page }) => {
+  const status = await page.evaluate(
+    async (id) => (await fetch(`/admin/usergroups-data/${id}`, { method: "DELETE" })).status,
+    lastCreatedGroupId,
+  )
+  expect(status).toBe(200)
+})

@@ -6454,5 +6454,12 @@
     "Restore default prompt": "Restarigi defa\u016dltan prompton",
     "Errors": "Eraroj",
     "Terms": "Terminoj",
-    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Generu glosarajn sugestojn per AI, reviziu/redaktu la rezulton, tiam importu \u011din en la kursan glosaron."
+    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Generu glosarajn sugestojn per AI, reviziu/redaktu la rezulton, tiam importu \u011din en la kursan glosaron.",
+    "Add as simple user": "Aldoni kiel simplan uzanton",
+    "Add as moderator": "Aldoni kiel moderanton",
+    "Deny access": "Refuzi aliron",
+    "There are no users in the waiting list": "Neniu uzanto en la atendlisto",
+    "The user has been deleted": "La uzulo estas forigita",
+    "User updated to moderator": "Uzanto ĝisdatigita al moderanto",
+    "You already sent an invitation": "Vi jam sendis inviton"
 }

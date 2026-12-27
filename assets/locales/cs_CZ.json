@@ -6454,5 +6454,12 @@
     "Restore default prompt": "Obnovit v\u00fdchoz\u00ed prompt",
     "Errors": "Chyby",
     "Terms": "Pojmy",
-    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Vygenerujte n\u00e1vrhy glos\u00e1\u0159e pomoc\u00ed AI, zkontrolujte/upravte v\u00fdsledek a pot\u00e9 jej importujte do glos\u00e1\u0159e kurzu."
+    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Vygenerujte n\u00e1vrhy glos\u00e1\u0159e pomoc\u00ed AI, zkontrolujte/upravte v\u00fdsledek a pot\u00e9 jej importujte do glos\u00e1\u0159e kurzu.",
+    "Add as simple user": "Přidat jako jednoduchého uživatele",
+    "Add as moderator": "Přidat jako moderátora",
+    "Deny access": "Odepřít přístup",
+    "There are no users in the waiting list": "V seznamu čekajících nejsou žádní uživatelé",
+    "The user has been deleted": "Uživatel byl smazán",
+    "User updated to moderator": "Uživatel aktualizován na moderátora",
+    "You already sent an invitation": "Už jste pozvání odeslali"
 }

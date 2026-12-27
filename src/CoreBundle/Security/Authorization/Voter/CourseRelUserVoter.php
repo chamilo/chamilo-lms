@@ -6,10 +6,10 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Security\Authorization\Voter;
 
+use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\CourseCatalogueHelper;
-use Chamilo\CoreBundle\Security\SessionAdminCourseScope;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\AccessDecisionManagerInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Vote;
@@ -26,7 +26,6 @@ class CourseRelUserVoter extends Voter
     public function __construct(
         private readonly AccessDecisionManagerInterface $accessDecisionManager,
         private readonly CourseCatalogueHelper $courseCatalogueHelper,
-        private readonly SessionAdminCourseScope $sessionAdminScope,
     ) {}
 
     protected function supports(string $attribute, $subject): bool
@@ -67,16 +66,23 @@ class CourseRelUserVoter extends Voter
 
     private function canView(TokenInterface $token, CourseRelUser $subject, User $user): bool
     {
-        if ($this->accessDecisionManager->decide($token, ['ROLE_ADMIN'])) {
+        // Same scope as the collection: the user's own subscriptions, and the ones of the courses that they are
+        // subscribed to and can enter. The course voter also confines the admins to their own access URL.
+        if ($subject->getUser() === $user) {
             return true;
         }
 
-        // Same scope as the collection: subscriptions of a course the user is subscribed to.
-        if ($subject->getUser() === $user || $subject->getCourse()->hasSubscriptionByUser($user)) {
+        $course = $subject->getCourse();
+        $isMember = Course::CLOSED === $course->getVisibility()
+            ? $course->hasUserAsTeacher($user)
+            : $course->hasSubscriptionByUser($user);
+        if (($isMember || $this->accessDecisionManager->decide($token, ['ROLE_ADMIN']))
+            && $this->accessDecisionManager->decide($token, [CourseVoter::VIEW], $course)
+        ) {
             return true;
         }
 
         // Session admins keep the subscriptions of the courses of the sessions they manage.
-        return $this->sessionAdminScope->canManageCourse($user, $subject->getCourse());
+        return $this->accessDecisionManager->decide($token, [SessionManagerApiReadVoter::VIEW], $course);
     }
 }

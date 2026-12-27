@@ -6,11 +6,14 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle\Api;
 
+use Chamilo\CoreBundle\Entity\AccessUrl;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Repository\CourseRelUserRepository;
+use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 use Doctrine\ORM\EntityManagerInterface;
@@ -31,6 +34,49 @@ class CourseRelUserTest extends AbstractApiTest
     private function getCourseIri(Course $course): string
     {
         return '/api/courses/'.$course->getId();
+    }
+
+    private function subscription(Course $course, User $user): CourseRelUser
+    {
+        $subscription = $this->getEntityManager()->getRepository(CourseRelUser::class)
+            ->findOneBy(['course' => $course->getId(), 'user' => $user->getId()])
+        ;
+        self::assertInstanceOf(CourseRelUser::class, $subscription);
+
+        return $subscription;
+    }
+
+    private function assertSubscriptionStatus(int $expected, User $user, CourseRelUser $subscription, string $message = ''): void
+    {
+        $status = $this->createClientWithCredentials($this->getUserTokenFromUser($user))
+            ->request('GET', '/api/course_rel_users/'.$subscription->getId())
+            ->getStatusCode()
+        ;
+        self::assertSame($expected, $status, $message);
+    }
+
+    /**
+     * The users of the course that the collection returns without the course filter.
+     *
+     * @return list<int>
+     */
+    private function listedUsers(User $user, int $courseId): array
+    {
+        $data = $this->createClientWithCredentials($this->getUserTokenFromUser($user))
+            ->request('GET', '/api/course_rel_users?itemsPerPage=1000')
+            ->toArray()
+        ;
+        $em = $this->getEntityManager();
+        $em->clear();
+        $ids = [];
+        foreach ($data['hydra:member'] as $member) {
+            $subscription = $em->find(CourseRelUser::class, (int) basename((string) $member['@id']));
+            if ($courseId === $subscription?->getCourse()->getId()) {
+                $ids[] = (int) $subscription->getUser()->getId();
+            }
+        }
+
+        return $ids;
     }
 
     // -------------------------------------------------------------------------
@@ -136,17 +182,129 @@ class CourseRelUserTest extends AbstractApiTest
             ->setRelationType(0)
         ;
         $em->persist($subscription);
+        $course->addUserAsTeacher($teacher);
         $em->flush();
 
-        $tokenTeacher = $this->getUserTokenFromUser($teacher);
-
-        // Teachers may view any subscription, not only their own.
-        $this->createClientWithCredentials($tokenTeacher)->request(
-            'GET',
-            '/api/course_rel_users/'.$subscription->getId(),
+        $this->assertSubscriptionStatus(200, $teacher, $subscription);
+        $this->assertSubscriptionStatus(
+            403,
+            $this->createUser('teacher_of_nothing', '', '', 'ROLE_TEACHER'),
+            $subscription,
+            'the teacher role alone does not open the courses of others'
         );
+    }
 
-        $this->assertResponseIsSuccessful();
+    /**
+     * Leaving the course filter out must not show what the course voter refuses with it.
+     */
+    public function testALearnerReadsNoOtherSubscriptionOfACourseTheyCannotEnter(): void
+    {
+        $course = $this->createCourse('Closed subscriptions');
+        $course->setVisibility(Course::REGISTERED);
+        $learner = $this->createUser('cru_closed_learner');
+        $other = $this->createUser('cru_closed_other');
+        $teacher = $this->createUser('cru_closed_teacher', '', '', 'ROLE_TEACHER');
+        $course->addUserAsStudent($learner);
+        $course->addUserAsStudent($other);
+        $course->addUserAsTeacher($teacher);
+        $this->getEntityManager()->flush();
+        $courseId = (int) $course->getId();
+        $own = $this->subscription($course, $learner);
+        $foreign = $this->subscription($course, $other);
+
+        $this->assertCount(3, $this->listedUsers($learner, $courseId));
+        $this->assertSubscriptionStatus(200, $learner, $foreign);
+
+        foreach ([Course::CLOSED, Course::HIDDEN] as $visibility) {
+            $em = $this->getEntityManager();
+            $em->find(Course::class, $courseId)->setVisibility($visibility);
+            $em->flush();
+
+            $this->assertSame([$learner->getId()], $this->listedUsers($learner, $courseId));
+            $this->assertSubscriptionStatus(200, $learner, $own);
+            $this->assertSubscriptionStatus(403, $learner, $foreign);
+            $this->assertCount(Course::CLOSED === $visibility ? 3 : 1, $this->listedUsers($teacher, $courseId));
+            $this->assertSubscriptionStatus(Course::CLOSED === $visibility ? 200 : 403, $teacher, $foreign);
+        }
+    }
+
+    public function testASuspendedLearnerDoesNotReadTheOtherSubscriptions(): void
+    {
+        $course = $this->createCourse('Suspended subscriptions');
+        $learner = $this->createUser('cru_suspended_learner');
+        $other = $this->createUser('cru_suspended_other');
+        $course->addUserAsStudent($learner);
+        $course->addUserAsStudent($other);
+        $this->getEntityManager()->flush();
+        $foreign = $this->subscription($course, $other);
+        self::getContainer()->get(SettingsManager::class)->updateSetting('workflows.teacher_defined_student_access_to_course', 'true');
+        $this->assertSubscriptionStatus(200, $learner, $foreign);
+
+        $this->subscription($course, $learner)->setVisibility(0);
+        $this->getEntityManager()->flush();
+
+        $this->assertSubscriptionStatus(403, $learner, $foreign);
+    }
+
+    public function testASessionAdminReadsTheSubscriptionsOfTheirSessionsOnly(): void
+    {
+        self::getContainer()->get(SettingsManager::class)->updateSetting('session.allow_session_admins_to_manage_all_sessions', 'false');
+        $manager = $this->createUser('cru_session_admin', '', '', 'ROLE_SESSION_MANAGER');
+        $learner = $this->createUser('cru_session_admin_learner');
+        $managed = $this->createCourse('Managed subscriptions');
+        $unmanaged = $this->createCourse('Unmanaged subscriptions');
+        foreach ([$managed, $unmanaged] as $course) {
+            $course->setVisibility(Course::REGISTERED);
+            $course->addUserAsStudent($learner);
+        }
+        $session = $this->createSession('Managed subscriptions session');
+        $session->addCourse($managed);
+        $session->addSessionAdmin($manager);
+        $this->createSession('Unmanaged subscriptions session')->addCourse($unmanaged);
+        $this->getEntityManager()->flush();
+
+        $this->assertSame([$learner->getId()], $this->listedUsers($manager, (int) $managed->getId()));
+        $this->assertSame([], $this->listedUsers($manager, (int) $unmanaged->getId()));
+        $this->assertSubscriptionStatus(200, $manager, $this->subscription($managed, $learner));
+        $this->assertSubscriptionStatus(403, $manager, $this->subscription($unmanaged, $learner));
+
+        // The filter takes the IRI of the course too, which the interface sends.
+        $client = $this->createClientWithCredentials($this->getUserTokenFromUser($manager));
+        foreach (['', '/api/courses/'] as $prefix) {
+            $client->request('GET', '/api/course_rel_users?course='.$prefix.$managed->getId());
+            $this->assertResponseIsSuccessful();
+            $client->request('GET', '/api/course_rel_users?course='.$prefix.$unmanaged->getId());
+            $this->assertResponseStatusCodeSame(403);
+        }
+    }
+
+    public function testSubscriptionsOfAnotherAccessUrlStayThere(): void
+    {
+        $suffix = bin2hex(random_bytes(4));
+        $otherUrl = (new AccessUrl())
+            ->setUrl('https://cru-'.$suffix.'.example.org/')
+            ->setActive(1)
+            ->setCreator($this->getAdmin())
+            ->setSuperior($this->getAccessUrl())
+        ;
+        self::getContainer()->get(AccessUrlRepository::class)->create($otherUrl);
+        $course = (new Course())
+            ->setTitle('Subscriptions of another url '.$suffix)
+            ->addAccessUrl($otherUrl)
+            ->setCreator($this->getAdmin())
+            ->setVisibility(Course::OPEN_PLATFORM)
+        ;
+        self::getContainer()->get(CourseRepository::class)->create($course);
+        $learner = $this->createUser('cru_url_learner_'.$suffix);
+        $other = $this->createUser('cru_url_other_'.$suffix);
+        $course->addUserAsStudent($learner);
+        $course->addUserAsStudent($other);
+        $this->getEntityManager()->flush();
+        $foreign = $this->subscription($course, $other);
+
+        $this->assertSame([], $this->listedUsers($learner, (int) $course->getId()));
+        $this->assertSubscriptionStatus(403, $learner, $foreign);
+        $this->assertSubscriptionStatus(403, $this->createAdminUser('url_'.$suffix), $foreign);
     }
 
     // -------------------------------------------------------------------------

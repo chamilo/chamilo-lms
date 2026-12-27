@@ -16,6 +16,7 @@ use Chamilo\CoreBundle\Entity\GradebookCertificate;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Enums\CertificateExpiryNotificationType;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Repository\GradebookCertificateRepository;
 use Chamilo\CoreBundle\Service\Gradebook\GradebookCertificateExpiryMailer;
 use Chamilo\CoreBundle\Service\Gradebook\GradebookCertificateExpiryNotifier;
@@ -69,6 +70,7 @@ final readonly class GradebookCertificateActionProcessor implements ProcessorInt
         private CsrfTokenManagerInterface $csrfTokenManager,
         private TranslatorInterface $translator,
         private LoggerInterface $logger,
+        private AccessUrlHelper $accessUrlHelper,
     ) {}
 
     /**
@@ -446,7 +448,7 @@ final readonly class GradebookCertificateActionProcessor implements ProcessorInt
 
             $summary = $this->certificateGenerator->normalizeCertificate($certificate, false);
             $viewUrl = (string) ($summary['viewUrl'] ?? '');
-            $certificateUrl = '' !== $viewUrl ? rtrim((string) api_get_path(WEB_PATH), '/').$viewUrl : '';
+            $certificateUrl = '' !== $viewUrl ? rtrim($this->accessUrlHelper->getCurrentBaseUrl(), '/').$viewUrl : '';
 
             // A teacher explicitly selected these certificates from the expirations page, where
             // "last reminder sent" is already visible — honor that choice rather than silently

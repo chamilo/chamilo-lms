@@ -25,6 +25,7 @@ use Chamilo\CoreBundle\Entity\Usergroup;
 use Chamilo\CoreBundle\Entity\UsergroupRelUser;
 use Chamilo\CoreBundle\Entity\UserRelTag;
 use Chamilo\CoreBundle\Entity\UserRelUser;
+use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\QueryCacheHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
@@ -1795,12 +1796,12 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
             ];
         }
 
-        $me = api_get_user_info();
-        if (!empty($me['id'])) {
+        $me = Container::$container->get(UserHelper::class)->getCurrent();
+        if (null !== $me) {
             return [
-                'id' => (string) $me['id'],
-                'username' => (string) ($me['username'] ?? ''),
-                'email' => (string) ($me['email'] ?? ''),
+                'id' => (string) $me->getId(),
+                'username' => $me->getUsername(),
+                'email' => (string) $me->getEmail(),
             ];
         }
 

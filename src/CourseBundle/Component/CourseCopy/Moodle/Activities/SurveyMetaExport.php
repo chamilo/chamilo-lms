@@ -6,6 +6,8 @@ declare(strict_types=1);
 
 namespace Chamilo\CourseBundle\Component\CourseCopy\Moodle\Activities;
 
+use Chamilo\CourseBundle\Component\CourseCopy\CourseArchiver;
+
 /**
  * Preserve Chamilo survey data losslessly alongside Moodle feedback.xml.
  *
@@ -80,7 +82,7 @@ class SurveyMetaExport extends ActivityExport
 
     private function ensureDir(string $dir): void
     {
-        if (!is_dir($dir) && !@mkdir($dir, api_get_permissions_for_new_directories(), true) && !is_dir($dir)) {
+        if (!is_dir($dir) && !@mkdir($dir, CourseArchiver::getDirectoryPermissions(), true) && !is_dir($dir)) {
             @error_log('[SurveyMetaExport] ERROR mkdir failed: '.$dir);
         }
     }

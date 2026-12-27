@@ -220,9 +220,9 @@ class SearchCourseWidget
         };
 
         $class = match ($visibility) {
-            COURSE_VISIBILITY_OPEN_WORLD => 'bg-success-light text-gray-90',
-            COURSE_VISIBILITY_OPEN_PLATFORM => 'bg-info-light text-gray-90',
-            COURSE_VISIBILITY_REGISTERED => 'bg-secondary-light text-gray-90',
+            COURSE_VISIBILITY_OPEN_WORLD => 'bg-success text-white',
+            COURSE_VISIBILITY_OPEN_PLATFORM => 'bg-info text-white',
+            COURSE_VISIBILITY_REGISTERED => 'bg-secondary text-white',
             default => 'bg-gray-15 text-gray-90',
         };
 
@@ -238,7 +238,7 @@ class SearchCourseWidget
         $courseUrl = api_get_path(WEB_PATH).'course/'.$courseId.'/home?sid=0';
 
         $viewLink = '
-            <a href="'.self::escape($courseUrl).'" class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-info-border bg-white text-primary hover:bg-primary-light" title="'.self::escape(get_lang('View')).'">
+            <a href="'.self::escape($courseUrl).'" class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-info-border bg-white text-primary hover:bg-support-1" title="'.self::escape(get_lang('View')).'">
                 <span class="mdi mdi-eye ch-tool-icon" aria-hidden="true"></span>
                 <span class="sr-only">'.self::escape(get_lang('View')).'</span>
             </a>';
@@ -248,7 +248,7 @@ class SearchCourseWidget
         }
 
         if (isset($userCourses[$courseCode])) {
-            return '<div class="flex justify-end gap-2">'.$viewLink.'<span class="inline-flex items-center rounded-full bg-success-light px-3 py-1 text-xs font-semibold text-gray-90">'.self::escape(self::getPluginLang('Already subscribed')).'</span></div>';
+            return '<div class="flex justify-end gap-2">'.$viewLink.'<span class="badge badge--success">'.self::escape(self::getPluginLang('Already subscribed')).'</span></div>';
         }
 
         if (SUBSCRIBE_ALLOWED !== (int) ($course['subscribe'] ?? 0)) {
@@ -264,7 +264,7 @@ class SearchCourseWidget
                 <input type="hidden" name="'.RegisterCourseWidget::PARAM_SUBSCRIBE.'" value="'.self::escape($courseCode).'">
                 <input type="hidden" name="search_course" value="1">
                 <input type="hidden" name="search_term" value="'.self::escape(self::post('search_term')).'">
-                <button type="submit" class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-success-border bg-white text-success hover:bg-success-light" title="'.self::escape(get_lang('Subscribe')).'">
+                <button type="submit" class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-success-border bg-white text-success hover:bg-gray-15" title="'.self::escape(get_lang('Subscribe')).'">
                     <span class="mdi mdi-account-plus ch-tool-icon" aria-hidden="true"></span>
                     <span class="sr-only">'.self::escape(get_lang('Subscribe')).'</span>
                 </button>

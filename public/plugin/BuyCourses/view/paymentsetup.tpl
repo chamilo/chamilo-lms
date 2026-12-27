@@ -456,7 +456,7 @@
                 </div>
 
                 {% if btcpay_connection_test_result %}
-                    <div class="rounded-xl border p-3 {{ btcpay_connection_test_result.type == 'success' ? 'border-success-border bg-success-light text-gray-90' : 'border-danger-border bg-danger-light text-gray-90' }}">
+                    <div class="alert mb-0 {{ btcpay_connection_test_result.type == 'success' ? 'alert-success' : 'alert-danger' }}">
                         <div class="font-semibold">
                             {{ btcpay_connection_test_result.message|e }}
                         </div>
@@ -472,10 +472,10 @@
 
             <div class="space-y-3">
                 <div class="flex flex-wrap gap-2 text-xs">
-                    <span class="rounded-full border px-3 py-1 font-semibold {{ btcpay_api_key_saved ? 'border-success-border bg-success-light text-gray-90' : 'border-gray-25 bg-gray-15 text-gray-90' }}">
+                    <span class="rounded-full border px-3 py-1 font-semibold {{ btcpay_api_key_saved ? 'border-success bg-success text-white' : 'border-gray-25 bg-gray-15 text-gray-90' }}">
                         {{ (btcpay_api_key_saved ? 'BtcPayApiKeySaved' : 'BtcPayApiKeyNotSaved')|get_plugin_lang('BuyCoursesPlugin') }}
                     </span>
-                    <span class="rounded-full border px-3 py-1 font-semibold {{ btcpay_webhook_secret_saved ? 'border-success-border bg-success-light text-gray-90' : 'border-gray-25 bg-gray-15 text-gray-90' }}">
+                    <span class="rounded-full border px-3 py-1 font-semibold {{ btcpay_webhook_secret_saved ? 'border-success bg-success text-white' : 'border-gray-25 bg-gray-15 text-gray-90' }}">
                         {{ (btcpay_webhook_secret_saved ? 'BtcPayWebhookSecretSaved' : 'BtcPayWebhookSecretNotSaved')|get_plugin_lang('BuyCoursesPlugin') }}
                     </span>
                 </div>

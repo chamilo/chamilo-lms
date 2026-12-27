@@ -23,7 +23,6 @@ use Throwable;
 
 use const JSON_UNESCAPED_SLASHES;
 use const JSON_UNESCAPED_UNICODE;
-use const WEB_PATH;
 
 final class CourseStudentInfoHelper
 {
@@ -53,6 +52,7 @@ final class CourseStudentInfoHelper
         private readonly SettingsManager $settingsManager,
         private readonly TrackingStatsHelper $trackingStatsHelper,
         private readonly CourseTimeSpentHelper $courseTimeSpentHelper,
+        private readonly AccessUrlHelper $accessUrlHelper,
         bool $showDebug = false
     ) {
         // Single flag: enable debug logs either explicitly or when Symfony kernel is in debug mode.
@@ -583,7 +583,7 @@ final class CourseStudentInfoHelper
      */
     private function buildLegacyToolUrl(string $toolKey, int $courseId, int $sessionId): ?string
     {
-        $base = \function_exists('api_get_path') ? (string) api_get_path(WEB_PATH) : '/';
+        $base = $this->accessUrlHelper->getRequestBaseUrl();
 
         $qs = http_build_query([
             'cid' => $courseId,

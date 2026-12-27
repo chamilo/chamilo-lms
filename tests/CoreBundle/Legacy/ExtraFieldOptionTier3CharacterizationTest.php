@@ -180,6 +180,34 @@ class ExtraFieldOptionTier3CharacterizationTest extends AbstractApiTest
         );
     }
 
+    public function testSaveOptionsStoresTheCleanedValueAndKeepsTheTextAsLabel(): void
+    {
+        // The value used to be written under a key that is not a column: every option was saved with a null
+        // value and an empty label, so a tag could never be found again.
+        $field = $this->field(self::USER, 'savetag', 'Tags');
+        $handler = new ExtraFieldOption('user');
+
+        $id = $handler->saveOptions(['field_id' => $field, 'option_value' => 'Sales team']);
+
+        $this->assertGreaterThan(0, (int) $id);
+        $row = $this->conn()->fetchAssociative('SELECT option_value, display_text, option_order FROM extra_field_options WHERE id = ?', [$id]);
+        $this->assertSame(api_replace_dangerous_char('Sales team'), $row['option_value']);
+        $this->assertSame('Sales team', $row['display_text']);
+        $this->assertSame(1, (int) $row['option_order']);
+    }
+
+    public function testSaveOptionsReusesTheExistingOptionOfTheSameValue(): void
+    {
+        $field = $this->field(self::USER, 'reusetag', 'Tags');
+        $handler = new ExtraFieldOption('user');
+
+        $first = $handler->saveOptions(['field_id' => $field, 'option_value' => 'Sales team']);
+        $second = $handler->saveOptions(['field_id' => $field, 'option_value' => 'Sales team']);
+
+        $this->assertSame((int) $first, (int) $second, 'The second user with this tag must get the same option, not false.');
+        $this->assertSame(1, $this->optionCount($field));
+    }
+
     public function testMaxOrderIsTheHighestOptionOrderPlusOneOrOneWithoutOptions(): void
     {
         $field = $this->field(self::USER, 'ord', 'Ord');

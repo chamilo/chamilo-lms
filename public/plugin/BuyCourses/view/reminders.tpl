@@ -27,7 +27,7 @@
             </div>
         </div>
         {% if feature_enabled and cron_is_stale %}
-            <div class="mt-6 rounded-2xl border border-warning-border bg-warning-light p-4 text-sm leading-6 text-gray-90" role="alert">
+            <div class="alert alert-warning mb-0 mt-6" role="alert">
                 {{ 'PurchaseRemindersCronMissing'|get_plugin_lang('BuyCoursesPlugin')|format(cron_command) }}
             </div>
         {% endif %}

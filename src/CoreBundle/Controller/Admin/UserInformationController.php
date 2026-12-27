@@ -15,6 +15,8 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\CourseTimeSpentHelper;
+use Chamilo\CoreBundle\Helpers\DateTimeHelper;
+use Chamilo\CoreBundle\Helpers\FormatHelper;
 use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Helpers\RowLock;
 use Chamilo\CoreBundle\Helpers\SessionAccessHelper;
@@ -25,10 +27,12 @@ use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Repository\SessionRelCourseRelUserRepository;
 use Chamilo\CoreBundle\Repository\TrackELoginRepository;
 use Chamilo\CoreBundle\Service\Admin\UserExportFile;
+use Chamilo\CoreBundle\Service\User\UserRoleOptions;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Event;
 use ExtraFieldValue;
+use IntlDateFormatter;
 use LegalManager;
 use SkillModel;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -66,6 +70,7 @@ final class UserInformationController extends AbstractController
         private readonly SessionLabelHelper $sessionLabelHelper,
         private readonly TrackELoginRepository $trackELoginRepository,
         private readonly CourseTimeSpentHelper $courseTimeSpentHelper,
+        private readonly UserRoleOptions $userRoleOptions,
     ) {}
 
     #[Route('/admin/user-information-data/{id}', name: 'admin_user_information_data', requirements: ['id' => '\d+'], methods: ['GET'], priority: 10)]
@@ -73,8 +78,9 @@ final class UserInformationController extends AbstractController
     {
         [$user, $url] = $this->scope($id, $request);
 
+        $actor = $this->getUser();
         $loginAsUrl = null;
-        if ($this->canManageAccount($user) && $user->isActive() && api_can_login_as($id)) {
+        if ($actor instanceof User && $this->canManageAccount($user) && $user->isActive() && Container::getLoginAsAuthorizationChecker()->canLoginAs($actor, $user)) {
             $loginAsUrl = '/admin/user-list-login-as?'.http_build_query([
                 'user_id' => $id,
                 'sec_token' => $this->csrfTokens->getToken('login_as')->getValue(),
@@ -256,8 +262,8 @@ final class UserInformationController extends AbstractController
                     $connection->delete($table, ['c_id' => $courseId, 'user_id' => $userId]);
                 }
             }
-            Event::addEvent(LOG_UNSUBSCRIBE_USER_FROM_COURSE, LOG_COURSE_CODE, $course->getCode(), api_get_utc_datetime(), $actorId, $courseId);
-            Event::addEvent(LOG_UNSUBSCRIBE_USER_FROM_COURSE, LOG_USER_OBJECT, ['id' => $userId], api_get_utc_datetime(), $actorId, $courseId);
+            Event::addEvent(LOG_UNSUBSCRIBE_USER_FROM_COURSE, LOG_COURSE_CODE, $course->getCode(), DateTimeHelper::nowUtc(), $actorId, $courseId);
+            Event::addEvent(LOG_UNSUBSCRIBE_USER_FROM_COURSE, LOG_USER_OBJECT, ['id' => $userId], DateTimeHelper::nowUtc(), $actorId, $courseId);
 
             return $this->json(['success' => true], 200, ['Cache-Control' => 'private, no-store']);
         });
@@ -280,7 +286,7 @@ final class UserInformationController extends AbstractController
             || !$url instanceof AccessUrl || null === $url->getId()
             || !$this->urls->isUrlActiveForUser($url, $actor)
             || ($this->urls->count([]) > 1 && $url->getUrl() !== $request->getSchemeAndHttpHost().'/')
-            || api_get_user_id() !== $actor->getId() || api_get_current_access_url_id() !== $url->getId()
+            || !$this->accessUrls->isLegacyContextOf($actor, $url)
             || ($this->userHelper->hasRole('ROLE_STUDENT_BOSS') && !$this->userRepository->isUserBossOfStudent($id, (int) $actor->getId()))
         ) {
             throw $this->createAccessDeniedException();
@@ -307,7 +313,7 @@ final class UserInformationController extends AbstractController
         return $actor instanceof User
             && !\in_array($user->getStatus(), [User::ANONYMOUS, User::ROLE_FALLBACK], true)
             && User::SOFT_DELETED !== $user->getActive()
-            && api_global_admin_can_edit_admin((int) $user->getId())
+            && Container::getAccessUrlScopeHelper()->canManageAccount($actor, $user)
             && (1 === $user->getPortals()->count() || ($actor->isSuperAdmin() && Container::getAccessUrlScopeHelper()->isUnrestricted($actor)));
     }
 
@@ -416,7 +422,7 @@ final class UserInformationController extends AbstractController
             $value = (new ExtraFieldValue('user'))->get_values_by_handler_and_field_variable($id, 'legal_accept');
             $legalAccepted = !empty($value['value']);
             $parts = explode(':', (string) ($value['value'] ?? ''), 3);
-            $legal = !empty($parts[2]) ? api_get_local_time($parts[2]) : '';
+            $legal = !empty($parts[2]) ? DateTimeHelper::localTimeYmdHis($parts[2]) : '';
         }
         $actions = [
             ['label' => 'CSV export', 'icon' => 'export', 'url' => '/admin/user-information-export/'.$id],
@@ -426,14 +432,14 @@ final class UserInformationController extends AbstractController
         if ('true' === $this->settingsManager->getSetting('certificate.transcript_enabled', true)) {
             $actions[] = ['label' => 'Transcript', 'icon' => 'certificate-selected', 'url' => '/transcript?userId='.$id];
         }
-        $canEdit = api_global_admin_can_edit_admin($id);
+        $actor = $this->getUser();
+        $canEdit = $actor instanceof User && Container::getAccessUrlScopeHelper()->canManageAccount($actor, $user);
         if (!$canEdit) {
             $actions = array_values(array_filter($actions, static fn (array $action): bool => 'Add Human Resources Manager to user' !== $action['label']));
         }
         if ($canManageAccount && SkillModel::isAllowed($id, false)) {
             $actions[] = ['label' => 'Add skill', 'icon' => 'shield-star', 'url' => '/main/skills/assign.php?user='.$id];
         }
-        $actor = $this->getUser();
         $portals = [];
         if ($this->accessUrls->isMultiple()) {
             $portals = [$url->getUrl()];
@@ -454,13 +460,13 @@ final class UserInformationController extends AbstractController
             ['label' => 'E-mail', 'value' => $user->getEmail()],
             ['label' => 'Phone', 'value' => (string) $user->getPhone()],
             ['label' => 'Course code', 'value' => (string) $user->getOfficialCode()],
-            ['label' => 'Status', 'value' => api_get_status_langvars()[$user->getStatus()] ?? $this->translator->trans('Learner')],
+            ['label' => 'Status', 'value' => $this->userRoleOptions->getStatusNames()[$user->getStatus()] ?? $this->translator->trans('Learner')],
         ];
         if ('' !== $creatorName) {
             $information[] = ['label' => 'Created by', 'value' => $creatorName];
         }
         if (null !== $user->getCreatedAt()) {
-            $information[] = ['label' => 'Creation date', 'value' => api_get_local_time($user->getCreatedAt()->format('Y-m-d H:i:s'))];
+            $information[] = ['label' => 'Creation date', 'value' => DateTimeHelper::localTimeYmdHis($user->getCreatedAt()->format('Y-m-d H:i:s'))];
         }
 
         return [
@@ -490,7 +496,7 @@ final class UserInformationController extends AbstractController
 
     private function formatLoginDate(?string $date): string
     {
-        return null === $date ? '' : (string) api_convert_and_format_date($date, DATE_FORMAT_SHORT);
+        return DateTimeHelper::formatLocal($date, IntlDateFormatter::LONG, IntlDateFormatter::NONE);
     }
 
     private function courseRow(User $user, Course $course, ?Session $session, string $status): array
@@ -505,7 +511,7 @@ final class UserInformationController extends AbstractController
             'code' => $course->getCode(),
             'title' => $course->getTitle(),
             'status' => '' === $status ? '' : $this->translator->trans($status),
-            'time' => api_time_to_hms($this->courseTimeSpentHelper->getRecordedSeconds($userId, $id, $sid)),
+            'time' => FormatHelper::formatDuration($this->courseTimeSpentHelper->getRecordedSeconds($userId, $id, $sid)),
             'posts' => (int) (null === $session
                 ? Container::getForumPostRepository()->countUserForumPosts($user, $course)
                 : Container::getForumPostRepository()->countUserForumPosts($user, $course, $session)),

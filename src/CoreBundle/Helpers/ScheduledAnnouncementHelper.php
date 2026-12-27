@@ -364,7 +364,7 @@ class ScheduledAnnouncementHelper
     private function getUserProgress(int $userId, $courseInfo, Session $session): string
     {
         if (!empty($courseInfo) && $session) {
-            $progress = $this->trackingStatsHelper->getUserVisibleLpProgress($userId, api_get_course_entity($courseInfo['real_id']), $session);
+            $progress = $this->trackingStatsHelper->getUserVisibleLpProgress($userId, $this->em->find(Course::class, $courseInfo['real_id']), $session);
 
             return ($progress ?? 0).'%';
         }

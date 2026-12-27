@@ -24,7 +24,7 @@
       <button
         v-if="showTourButton"
         type="button"
-        class="item-button group text-support-5 hover:text-secondary-hover disabled:cursor-wait disabled:opacity-60"
+        class="item-button group text-secondary hover:text-secondary-hover disabled:cursor-wait disabled:opacity-60"
         :aria-label="t('Tour')"
         :title="t('Tour')"
         :disabled="tourBusy"

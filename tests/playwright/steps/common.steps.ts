@@ -4442,6 +4442,16 @@ Then("the field {string} should contain {string}", async ({ page }, field: strin
   await expect(await resolveField(page, field)).toHaveValue(new RegExp(escaped))
 })
 
+// Not ported — new, for actionUserLogin.feature: PrimeVue sets aria-invalid with the error style.
+Then(/^the field "([^"]*)" should( not)? be marked as invalid$/, async ({ page }, field: string, negated?: string) => {
+  const input = await resolveField(page, field)
+  if (negated) {
+    await expect(input).not.toHaveAttribute("aria-invalid", "true")
+  } else {
+    await expect(input).toHaveAttribute("aria-invalid", "true")
+  }
+})
+
 // Not ported — new, for toolExerciseAccessConditions.feature: a field frozen while another
 // one is edited. Covers both disabled and read-only fields.
 Then(/^the field "([^"]*)" should( not)? be editable$/, async ({ page }, field: string, negated?: string) => {

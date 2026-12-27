@@ -34,7 +34,7 @@ class CalendarEvent extends Resource
     public $end_date;
 
     /**
-     * Whether the event lasts the whole day.
+     * Whether the event lasts all day.
      */
     public $all_day;
 

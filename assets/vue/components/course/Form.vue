@@ -541,7 +541,7 @@ function getCourseOptionClasses(option) {
   }
 
   return isSelected
-    ? "border-primary bg-primary-light shadow-md"
+    ? "border-primary bg-support-1 shadow-md"
     : "border-gray-25 bg-white hover:border-primary hover:shadow-md"
 }
 

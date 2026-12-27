@@ -39,13 +39,13 @@
                 <h2 class="text-xl font-semibold text-gray-90">
                     {{ 'Terms' | get_plugin_lang('DictionaryPlugin') }}
                 </h2>
-                <span class="rounded-full bg-info-light px-3 py-1 text-sm font-semibold text-gray-90">
+                <span class="rounded-full bg-support-1 px-3 py-1 text-sm font-semibold text-gray-90">
                     {{ terms|length }}
                 </span>
             </div>
 
             {% if terms is empty %}
-                <div class="rounded-lg border border-info-border bg-info-light p-3 text-sm text-gray-90">
+                <div class="alert alert-info mb-0">
                     {{ 'NoTermsAvailable' | get_plugin_lang('DictionaryPlugin') }}
                 </div>
             {% else %}

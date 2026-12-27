@@ -17,9 +17,9 @@ final class NotificationEventAdministrationAccess
 {
     public static function canManage(): bool
     {
-        $actor = api_get_current_user();
-        if (!$actor instanceof User || !$actor->isActive() || !api_is_platform_admin() || api_is_student_view_active()
-            || (api_is_session_admin() && 'true' === Container::getSettingsManager()->getSetting('limit_session_admin_role', true))) {
+        $actor = Container::$container->get(UserHelper::class)->getCurrent();
+        if (!$actor instanceof User || !$actor->isActive() || !Container::$container->get(UserHelper::class)->isPlatformAdmin() || Container::$container->get(StudentViewHelper::class)->isActive()
+            || (Container::$container->get(UserHelper::class)->hasRole('ROLE_SESSION_MANAGER') && 'true' === Container::getSettingsManager()->getSetting('limit_session_admin_role', true))) {
             return false;
         }
 
@@ -29,7 +29,7 @@ final class NotificationEventAdministrationAccess
 
     public static function requireAccess(Request $request): void
     {
-        $actor = api_get_current_user();
+        $actor = Container::$container->get(UserHelper::class)->getCurrent();
         $urls = Container::getAccessUrlRepository();
         // Do not use the legacy fallback to the first portal for an unknown host.
         $url = $urls->count([]) > 1
@@ -37,7 +37,7 @@ final class NotificationEventAdministrationAccess
             : Container::getAccessUrlUtil()->getFirstAccessUrl();
         if (!self::canManage() || !$actor instanceof User || !$url instanceof AccessUrl
             || 1 !== $url->getActive() || $url->isLoginOnly() || !$urls->isUrlActiveForUser($url, $actor)
-            || api_get_course_int_id() > 0 || api_get_session_id() > 0 || api_get_group_id() > 0) {
+            || Container::$container->get(CidReqHelper::class)->hasContext()) {
             throw new AccessDeniedHttpException();
         }
     }

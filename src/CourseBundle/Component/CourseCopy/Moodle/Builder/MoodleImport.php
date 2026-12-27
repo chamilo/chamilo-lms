@@ -907,17 +907,14 @@ class MoodleImport
         $course->resources['__meta'] = $meta;
 
         // 14) Optional course basic info
-        $ci = \function_exists('api_get_course_info') ? (api_get_course_info() ?: []) : [];
         if (property_exists($course, 'code')) {
-            $course->code = (string) ($ci['code'] ?? '');
+            $course->code = (string) Container::getCidReqHelper()->getDoctrineCourseEntity()?->getCode();
         }
         if (property_exists($course, 'type')) {
             $course->type = 'partial';
         }
         if (property_exists($course, 'encoding')) {
-            $course->encoding = \function_exists('api_get_system_encoding')
-                ? api_get_system_encoding()
-                : 'UTF-8';
+            $course->encoding = 'UTF-8';
         }
 
         if ($this->debug) {
@@ -1971,9 +1968,11 @@ class MoodleImport
 
         /** @var CDocumentRepository $docRepo */
         $docRepo = Container::getDocumentRepository();
-        $courseEntity = api_get_course_entity($courseRealId);
-        $sessionEntity = api_get_session_entity((int) $sessionId);
-        $groupEntity = api_get_group_entity(0);
+        $courseEntity = Container::getCourseRepository()->find($courseRealId);
+        $sessionEntity = (int) $sessionId > 0
+            ? Container::getSessionRepository()->find((int) $sessionId)
+            : Container::getCidReqHelper()->getDoctrineSessionEntity();
+        $groupEntity = Container::getCidReqHelper()->getDoctrineGroupEntity();
 
         if (!$courseEntity) {
             throw new RuntimeException('Destination course entity not found (real_id='.$courseRealId.')');
@@ -1998,8 +1997,8 @@ class MoodleImport
             return ['documents' => 0, 'folders' => 0];
         }
 
-        $courseInfo = api_get_course_info();
-        $courseDir = (string) ($courseInfo['directory'] ?? $courseInfo['code'] ?? '');
+        $courseInfo = ['real_id' => $courseEntity->getId(), 'code' => $courseEntity->getCode()];
+        $courseDir = $courseEntity->getCode();
 
         $DBG = function (string $msg, array $ctx = []): void {
             error_log('[MOODLE_IMPORT:RESTORE_DOCS] '.$msg.(empty($ctx) ? '' : ' '.json_encode($ctx, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)));
@@ -2027,7 +2026,7 @@ class MoodleImport
         };
 
         // Ensure folder chain and return destination parent iid
-        $ensureFolder = function (string $relPath) use ($docRepo, $courseEntity, $courseInfo, $sessionId, $DBG) {
+        $ensureFolder = function (string $relPath) use ($docRepo, $courseEntity, $courseInfo, $sessionEntity, $groupEntity, $sessionId, $DBG) {
             $normalized = $this->normalizeImportedDocumentRelativePath($relPath);
             $rel = '' === $normalized ? '/' : '/'.$normalized;
             if ('/' === $rel || '' === $rel) {
@@ -2050,8 +2049,8 @@ class MoodleImport
                     $title,
                     $parent->getResourceNode(),
                     $courseEntity,
-                    api_get_session_entity((int) $sessionId),
-                    api_get_group_entity(0)
+                    $sessionEntity,
+                    $groupEntity
                 );
 
                 if ($existing) {
@@ -2061,7 +2060,7 @@ class MoodleImport
                 }
 
                 $entity = DocumentManager::addDocument(
-                    ['real_id' => (int) $courseInfo['real_id'], 'code' => (string) $courseInfo['code']],
+                    ['real_id' => $courseInfo['real_id'], 'code' => $courseInfo['code']],
                     $accum,
                     'folder',
                     0,
@@ -2161,7 +2160,7 @@ class MoodleImport
                     $DBG('folder:reuse', ['title' => $title, 'iid' => $iid]);
                 } else {
                     $entity = DocumentManager::addDocument(
-                        ['real_id' => (int) $courseInfo['real_id'], 'code' => (string) $courseInfo['code']],
+                        ['real_id' => $courseInfo['real_id'], 'code' => $courseInfo['code']],
                         $accum,
                         'folder',
                         0,
@@ -2338,7 +2337,7 @@ class MoodleImport
 
             try {
                 $entity = DocumentManager::addDocument(
-                    ['real_id' => (int) $courseInfo['real_id'], 'code' => (string) $courseInfo['code']],
+                    ['real_id' => $courseInfo['real_id'], 'code' => $courseInfo['code']],
                     $rel,
                     'file',
                     (int) (@filesize($srcPath) ?: 0),
@@ -2471,7 +2470,7 @@ class MoodleImport
 
             try {
                 $entity = DocumentManager::addDocument(
-                    ['real_id' => (int) $courseInfo['real_id'], 'code' => (string) $courseInfo['code']],
+                    ['real_id' => $courseInfo['real_id'], 'code' => $courseInfo['code']],
                     $rel,
                     'file',
                     (int) ($e->size ?? 0),
@@ -3607,16 +3606,7 @@ class MoodleImport
             $restorer->setCourse($legacy);
         }
 
-        $destCode = '';
-        $courseEntity = \function_exists('api_get_course_entity') ? api_get_course_entity($courseRealId) : null;
-        if ($courseEntity && \method_exists($courseEntity, 'getCode')) {
-            $destCode = (string) $courseEntity->getCode();
-        } else {
-            $ci = \function_exists('api_get_course_info_by_id') ? api_get_course_info_by_id($courseRealId) : null;
-            if (\is_array($ci) && !empty($ci['code'])) {
-                $destCode = (string) $ci['code'];
-            }
-        }
+        $destCode = (string) Container::getCourseRepository()->find($courseRealId)?->getCode();
 
         if (\method_exists($restorer, 'restore')) {
             $restorer->restore($destCode, $sessionId, false, false);

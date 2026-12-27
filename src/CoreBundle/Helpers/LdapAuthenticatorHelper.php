@@ -25,6 +25,7 @@ readonly class LdapAuthenticatorHelper
         private RequestStack $requestStack,
         private Ldap $ldap,
         AuthenticationConfigHelper $authConfigHelper,
+        private NameConventionHelper $nameConventionHelper,
     ) {
         $this->ldapConfig = $authConfigHelper->getLdapConfig();
     }
@@ -238,7 +239,7 @@ readonly class LdapAuthenticatorHelper
 
     public function getAllUsers(int $from, int $numberOfItems, int $column, string $direction, array $params): array
     {
-        $isWesternNameOrder = api_is_western_name_order();
+        $isWesternNameOrder = $this->nameConventionHelper->isFirstNameFirst();
         $ldapUsers = $this->queryAllUsers();
         $userIdentifier = $this->ldapConfig['uid_key'];
         $dataCorrespondence = $this->ldapConfig['data_correspondence'];

@@ -118,8 +118,9 @@ class QuizExport extends ActivityExport
             }
 
             $courseCode = (string) ($this->course->info['code'] ?? ($this->course->code ?? ''));
-            $courseInfo = api_get_course_info($courseCode);
-            $courseRealId = (int) ($courseInfo['real_id'] ?? 0);
+            $courseEntity = Container::getCourseRepository()->findOneByCode($courseCode);
+            $courseRealId = (int) $courseEntity?->getId();
+            $courseInfo = null === $courseEntity ? [] : ['real_id' => $courseRealId, 'code' => $courseEntity->getCode()];
 
             $contextid = $this->buildQuestionBankContextId($courseRealId);
 

@@ -6455,5 +6455,12 @@
     "Errors": "Ralat",
     "Terms": "Istilah",
     "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Jana cadangan glosari dengan AI, semak/edit hasilnya, kemudian import ke glosari kursus.",
-    "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest.": "Pengeditan terhad kepada pengguna berdaftar. Sila pastikan anda melanggan kursus ini terlebih dahulu dari katalog kursus. Anda kini menggunakannya sebagai tetamu."
+    "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest.": "Pengeditan terhad kepada pengguna berdaftar. Sila pastikan anda melanggan kursus ini terlebih dahulu dari katalog kursus. Anda kini menggunakannya sebagai tetamu.",
+    "Add as simple user": "Tambah sebagai pengguna biasa",
+    "Add as moderator": "Tambah sebagai pentadbir",
+    "Deny access": "Tolak akses",
+    "There are no users in the waiting list": "Tiada pengguna dalam senarai menunggu",
+    "The user has been deleted": "Pengguna telah dipadam",
+    "User updated to moderator": "Pengguna dikemas kini kepada pentadbir",
+    "You already sent an invitation": "Anda sudah hantar jemputan"
 }

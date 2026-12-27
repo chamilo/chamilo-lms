@@ -620,14 +620,16 @@ function toggleActive(data) {
     message,
     async accept() {
       try {
-        const res = await baseService.getRaw("/main/inc/ajax/user_manager.ajax.php", {
-          params: { a: "active_user", user_id: data.id, status: newStatus },
-          responseType: "text",
-        })
-        const text = String(res.data ?? "")
-        data.active = text.trim() === "1" ? 1 : 0
+        const formData = new URLSearchParams()
+        formData.set("action", "set_active")
+        formData.set("user_id", String(data.id))
+        formData.set("active", String(newStatus))
+
+        const response = await baseService.post("/admin/user-list-action", formData)
+        data.active = response.active
       } catch (e) {
         console.error(e)
+        showErrorNotification(e)
       }
     },
   })

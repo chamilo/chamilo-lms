@@ -27,7 +27,7 @@
             <div class="flex-shrink-0">
               <!-- Avatar: initials -->
               <div
-                class="flex h-8 w-8 items-center justify-center rounded-full bg-primary-light text-caption font-semibold uppercase text-gray-90"
+                class="flex h-8 w-8 items-center justify-center rounded-full bg-support-1 text-caption font-semibold uppercase text-gray-90"
               >
                 {{ initials(item.authorName) }}
               </div>

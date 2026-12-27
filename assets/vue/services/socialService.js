@@ -200,6 +200,25 @@ async function readExportError(error) {
   return new Error(data?.message || error.message || "The export could not be completed.")
 }
 
+/**
+ * Fetches the users waiting to join a group.
+ * @param {number|string} groupId
+ * @returns {Promise<{users: Array, canAddModerators: boolean}>}
+ */
+async function getGroupWaitingList(groupId) {
+  return baseService.get(`${API_URL}/group/${groupId}/waiting-list`)
+}
+
+/**
+ * Answers a request to join a group.
+ * @param {number|string} groupId
+ * @param {number} userId
+ * @param {"accept"|"set_moderator"|"deny"} action
+ */
+async function answerGroupJoinRequest(groupId, userId, action) {
+  return baseService.post(`${API_URL}/group/${groupId}/waiting-list`, { userId, action })
+}
+
 export default {
   async fetchPersonalDataExportOptions() {
     return await baseService.get(`${API_URL}/personal-data/export-options`)
@@ -428,6 +447,8 @@ export default {
   getInviteFriends,
   addUsersToGroup,
   getInvitedUsers,
+  getGroupWaitingList,
+  answerGroupJoinRequest,
   getGroupDiscussionMessages,
   getMapConfig,
   getMapMarkers,

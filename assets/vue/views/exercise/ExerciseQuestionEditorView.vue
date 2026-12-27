@@ -712,7 +712,7 @@
                 <tr
                   v-for="(item, index) in form.hotspotItems"
                   :key="item.localId"
-                  :class="index === currentHotspotIndex ? 'bg-primary-light' : ''"
+                  :class="index === currentHotspotIndex ? 'bg-support-1' : ''"
                 >
                   <td class="border border-gray-20 px-2 py-2 align-top">{{ index + 1 }}</td>
                   <td class="border border-gray-20 px-2 py-2 align-top">
@@ -967,7 +967,7 @@
               <tr
                 v-for="(range, index) in form.calculatedRanges"
                 :key="`calculated-range-${range.token}-${index}`"
-                :class="index % 2 === 0 ? 'bg-white' : 'bg-info-light'"
+                :class="index % 2 === 0 ? 'bg-white' : 'bg-support-2'"
               >
                 <td class="border-e border-t border-gray-20 px-3 py-3">
                   <code class="rounded bg-gray-15 px-2 py-1 text-gray-90">{{ range.token }}</code>
@@ -1034,7 +1034,7 @@
         </div>
 
         <a
-          class="inline-flex w-fit items-center rounded-lg border border-info-border bg-support-1 px-3 py-2 text-sm font-medium text-support-4 hover:bg-primary-light"
+          class="inline-flex w-fit items-center rounded-lg border border-info-border bg-support-1 px-3 py-2 text-sm font-medium text-support-4 hover:bg-support-2"
           href="/main/exercise/evalmathnotation.php"
           rel="noopener noreferrer"
           target="_blank"
@@ -1167,7 +1167,7 @@
               <tr
                 v-for="(blank, index) in form.fillBlankItems"
                 :key="`blank-${index}`"
-                :class="index % 2 === 0 ? 'bg-white' : 'bg-info-light'"
+                :class="index % 2 === 0 ? 'bg-white' : 'bg-support-2'"
               >
                 <td class="border-e border-t border-gray-20 px-3 py-3 font-semibold text-gray-90">
                   {{ index + 1 }}
@@ -1440,7 +1440,7 @@
               <tr
                 v-for="(pair, index) in form.matchingPairs"
                 :key="pair.localId"
-                :class="index % 2 === 0 ? 'bg-white' : 'bg-info-light'"
+                :class="index % 2 === 0 ? 'bg-white' : 'bg-support-2'"
               >
                 <td class="border-e border-t border-gray-20 px-3 py-3 align-middle font-semibold text-gray-90">
                   {{ index + 1 }}
@@ -1509,7 +1509,7 @@
               <tr
                 v-for="(option, index) in form.matchingOptions"
                 :key="option.localId"
-                :class="index % 2 === 0 ? 'bg-white' : 'bg-info-light'"
+                :class="index % 2 === 0 ? 'bg-white' : 'bg-support-2'"
               >
                 <td class="border-e border-t border-gray-20 px-3 py-3 align-middle font-semibold text-gray-90">
                   {{ getMatchingOptionLabel(index + 1) }}
@@ -1616,7 +1616,7 @@
               <tr
                 v-for="(item, index) in form.draggableItems"
                 :key="item.localId"
-                :class="index % 2 === 0 ? 'bg-white' : 'bg-info-light'"
+                :class="index % 2 === 0 ? 'bg-white' : 'bg-support-2'"
               >
                 <td class="border-e border-t border-gray-20 px-3 py-3 align-middle font-semibold text-gray-90">
                   {{ index + 1 }}
@@ -1943,7 +1943,7 @@
               <tr
                 v-for="(answer, index) in form.answers"
                 :key="answer.localId"
-                :class="index % 2 === 0 ? 'bg-white' : 'bg-info-light'"
+                :class="index % 2 === 0 ? 'bg-white' : 'bg-support-2'"
               >
                 <td class="border-e border-t border-gray-20 px-3 py-4 align-middle font-semibold text-gray-90">
                   {{ index + 1 }}

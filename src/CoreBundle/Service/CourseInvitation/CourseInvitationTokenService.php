@@ -230,9 +230,9 @@ final readonly class CourseInvitationTokenService
         // Existing accounts go through a login-and-subscribe endpoint; unknown
         // emails still open the registration form with the same token hash.
         if ($invitation->isForExistingUser()) {
-            return api_get_path(WEB_PATH).'course-invitation/accept?invitation='.rawurlencode($hash);
+            return $this->accessUrlHelper->getCurrentBaseUrl().'course-invitation/accept?invitation='.rawurlencode($hash);
         }
 
-        return api_get_path(WEB_PATH).'register?invitation='.rawurlencode($hash);
+        return $this->accessUrlHelper->getCurrentBaseUrl().'register?invitation='.rawurlencode($hash);
     }
 }

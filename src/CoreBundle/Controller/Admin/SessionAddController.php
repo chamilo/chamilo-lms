@@ -12,6 +12,8 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\SessionCategory;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\DateTimeHelper;
 use Chamilo\CoreBundle\Helpers\SessionAccessHelper;
 use Chamilo\CoreBundle\Helpers\SessionLabelHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
@@ -60,6 +62,7 @@ final class SessionAddController extends AbstractController
         private readonly SessionAccessHelper $sessionAccessHelper,
         private readonly SessionLabelHelper $sessionLabelHelper,
         private readonly SessionWriter $sessionWriter,
+        private readonly CidReqHelper $cidReqHelper,
     ) {}
 
     #[Route('/admin/session-add-data', name: 'admin_session_add_data', methods: ['GET'], priority: 10)]
@@ -74,7 +77,7 @@ final class SessionAddController extends AbstractController
         foreach ($this->sessionLabelHelper->getStatuses() as $value => $label) {
             $statuses[] = ['value' => $value, 'label' => $label];
         }
-        $localNow = str_replace(' ', 'T', substr((string) api_get_local_time(), 0, 16));
+        $localNow = str_replace(' ', 'T', substr(DateTimeHelper::localTimeYmdHis(), 0, 16));
 
         return $this->response([
             'categories' => $categories,
@@ -202,7 +205,7 @@ final class SessionAddController extends AbstractController
     public function create(Request $request): JsonResponse
     {
         [$actor, $url] = $this->scope($request);
-        if (0 !== api_get_session_id()) {
+        if (0 !== (int) $this->cidReqHelper->getSessionId()) {
             return $this->response(['error' => 'Leave the course session before creating a session.'], 409);
         }
 
@@ -335,7 +338,7 @@ final class SessionAddController extends AbstractController
         if (!$actor instanceof User || !$actor->isActive() || !$url instanceof AccessUrl || null === $url->getId()
             || !$this->urls->isUrlActiveForUser($url, $actor)
             || ($this->urls->count([]) > 1 && $url->getUrl() !== $request->getSchemeAndHttpHost().'/')
-            || api_get_user_id() !== $actor->getId() || api_get_current_access_url_id() !== $url->getId()
+            || !$this->accessUrls->isLegacyContextOf($actor, $url)
             || !$this->sessionAccessHelper->canManageSessions()
             || ($this->userHelper->hasRole('ROLE_SESSION_MANAGER') && $this->enabled('limit_session_admin_role'))
         ) {
@@ -385,7 +388,7 @@ final class SessionAddController extends AbstractController
 
     private function localDate(?DateTimeInterface $date): string
     {
-        return null === $date ? '' : str_replace(' ', 'T', substr((string) api_get_local_time($date), 0, 16));
+        return null === $date ? '' : str_replace(' ', 'T', substr(DateTimeHelper::localTimeYmdHis($date), 0, 16));
     }
 
     /**

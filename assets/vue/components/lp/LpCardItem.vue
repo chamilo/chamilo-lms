@@ -623,7 +623,7 @@ const progressTextClass = computed(() =>
                 <div class="my-2 border-t border-gray-25"></div>
                 <button
                   :disabled="!manageableInContext"
-                  class="w-full whitespace-nowrap rounded px-3 py-2 text-start font-semibold text-danger hover:bg-danger-light disabled:opacity-50"
+                  class="w-full whitespace-nowrap rounded px-3 py-2 text-start font-semibold text-danger hover:bg-support-1 disabled:opacity-50"
                   type="button"
                   @click="onDelete"
                 >
@@ -876,7 +876,7 @@ const progressTextClass = computed(() =>
                 <div class="my-2 border-t border-gray-25"></div>
                 <button
                   :disabled="!manageableInContext"
-                  class="w-full whitespace-nowrap rounded px-3 py-2 text-start font-semibold text-danger hover:bg-danger-light disabled:opacity-50"
+                  class="w-full whitespace-nowrap rounded px-3 py-2 text-start font-semibold text-danger hover:bg-support-1 disabled:opacity-50"
                   type="button"
                   @click="onDelete"
                 >

@@ -36,8 +36,15 @@ class AccessUrlController extends AbstractController
      */
     private function assertAccessUrlInAuthSourcesScope(AccessUrl $accessUrl): void
     {
-        if (!$this->isGranted('ROLE_GLOBAL_ADMIN')
-            && $accessUrl->getId() !== $this->accessUrlHelper->getCurrent()?->getId()
+        if ($this->isGranted('ROLE_GLOBAL_ADMIN')) {
+            return;
+        }
+
+        // The current URL comes from the request host: the admin must also be registered on it.
+        $actor = $this->getUser();
+        if ($accessUrl->getId() !== $this->accessUrlHelper->getCurrent()?->getId()
+            || !$actor instanceof User
+            || !$accessUrl->hasUser($actor)
         ) {
             throw $this->createAccessDeniedException();
         }

@@ -5,7 +5,7 @@
       :class="cardCustomClass"
       :to="resolvedToolTo"
       :url="resolvedToolUrl"
-      class="course-tool__link hover:primary-gradient"
+      class="course-tool__link"
     >
       <svg
         class="course-tool__shadow"
@@ -134,9 +134,9 @@ const cardCustomClass = computed(() => {
     return "bg-primary-bgdisabled hover:bg-gray-25 border-primary-borderdisabled shadow-none "
   }
   if (isSorting.value) {
-    return "border-2 border-dashed border-primary hover:bg-support-1 "
+    return "border-2 border-dashed border-primary "
   }
-  return "hover:bg-support-1 "
+  return ""
 })
 const iconCustomClass = computed(() => {
   if (!isVisible.value) {

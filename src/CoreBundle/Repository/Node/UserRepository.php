@@ -25,6 +25,8 @@ use Chamilo\CoreBundle\Entity\UserRelTag;
 use Chamilo\CoreBundle\Entity\UserRelUser;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\QueryCacheHelper;
+use Chamilo\CoreBundle\Helpers\UserHelper;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CoreBundle\Repository\ResourceRepository;
 use Chamilo\CourseBundle\Entity\CGroupRelUser;
 use Chamilo\CourseBundle\Entity\CStudentPublication;
@@ -64,6 +66,8 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
         private readonly TranslatorInterface $translator,
         private readonly QueryCacheHelper $queryCacheHelper,
         private readonly AccessUrlHelper $accessUrlHelper,
+        private readonly SettingsManager $settingsManager,
+        private readonly UserHelper $userHelper,
         private readonly ?LoggerInterface $logger = null,
     ) {
         parent::__construct($registry, User::class);
@@ -1001,6 +1005,50 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
         }
 
         return $qb->getQuery()->getResult();
+    }
+
+    /**
+     * Whether $currentUserId is allowed to send a message to $receiverId, applying the same
+     * platform/relationship rules findUsersToSendMessage() uses to build the recipient picker
+     * (allow_message_tool, allow_social_tool, allow_send_message_to_all_platform_users, and the
+     * friends-only fallback). Used to re-check the recipient server-side when the request names
+     * one directly, instead of trusting that it only came from that picker.
+     */
+    public function canSendMessageTo(int $currentUserId, int $receiverId): bool
+    {
+        if ($currentUserId === $receiverId) {
+            return false;
+        }
+
+        if ('true' !== $this->settingsManager->getSetting('allow_message_tool', true)) {
+            return false;
+        }
+
+        if ($this->userHelper->isPlatformAdmin()) {
+            return true;
+        }
+
+        $allowSendMessageToAllUsers = $this->settingsManager->getSetting('allow_send_message_to_all_platform_users', true);
+        $accessUrlId = $this->accessUrlHelper->isMultiple() ? $this->accessUrlHelper->getCurrentId() : 1;
+
+        $qb = $this->createQueryBuilder('u');
+        $this->addActiveAndNotAnonUserQueryBuilder($qb);
+        $this->addAccessUrlQueryBuilder($accessUrlId, $qb);
+
+        if ('true' === $this->settingsManager->getSetting('allow_social_tool', true)) {
+            if ('true' !== $allowSendMessageToAllUsers) {
+                $this->addOnlyMyFriendsQueryBuilder($currentUserId, $qb);
+            }
+        } elseif ('true' !== $allowSendMessageToAllUsers) {
+            return false;
+        }
+
+        $qb
+            ->andWhere('u.id = :receiverId')
+            ->setParameter('receiverId', $receiverId, Types::INTEGER)
+        ;
+
+        return null !== $qb->getQuery()->getOneOrNullResult();
     }
 
     /**

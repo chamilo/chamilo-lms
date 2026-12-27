@@ -74,6 +74,7 @@ final class ExerciseLibExamResultsGridTest extends KernelTestCase
      * @param list<array{0: string, 1: string, 2: string}> $rules        [field, operator, value]
      * @param array{0: string, 1: string, 2: string}|null  $search       the single search rule
      * @param int                                          $userId       the filter_by_user parameter
+     * @param int[]                                        $userIdIn     an HRM's own followed learners: scopes the whole grid
      * @param int                                          $toolbarGroup the group_id_in_toolbar parameter
      * @param bool                                         $finishedOnly the report: only the attempts with an empty status
      * @param string                                       $after        the report: only the attempts after this date
@@ -83,6 +84,7 @@ final class ExerciseLibExamResultsGridTest extends KernelTestCase
         string $groupOperator = 'AND',
         ?array $search = null,
         int $userId = 0,
+        array $userIdIn = [],
         int $toolbarGroup = 0,
         bool $finishedOnly = false,
         string $after = ''
@@ -94,6 +96,9 @@ final class ExerciseLibExamResultsGridTest extends KernelTestCase
         ];
         if ($userId > 0) {
             $conditions['user_id'] = $userId;
+        }
+        if ([] !== $userIdIn) {
+            $conditions['user_id_in'] = $userIdIn;
         }
         if ($toolbarGroup > 0) {
             $conditions['group_id'] = $toolbarGroup;
@@ -410,6 +415,21 @@ final class ExerciseLibExamResultsGridTest extends KernelTestCase
         self::assertSame([$t['exe'][2]], $this->ids($t['quiz'], $this->conditions([['score', 'ge', '3']], userId: $t['user'][2])));
         self::assertSame([], $this->ids($t['quiz'], $this->conditions([['score', 'ge', '6']], userId: $t['user'][2])));
         self::assertSame(1, $this->total($t['quiz'], $this->conditions(userId: $t['user'][2])));
+    }
+
+    public function testUserIdInScopesTheGridToAFixedSetOfLearners(): void
+    {
+        // legacy-tools-02: an HRM with no teaching relationship to the course must only ever read
+        // their own followed learners' attempts; model.ajax.php enforces this by setting user_id_in,
+        // never by trusting an arbitrary filter_by_user. This proves the library side of that scoping.
+        $t = $this->trio();
+        [$a, $b, $c] = $t['exe'];
+        [$ua, $ub] = $t['user'];
+
+        self::assertSame([$a, $b], $this->ids($t['quiz'], $this->conditions(userIdIn: [$ua, $ub])), 'only the two followed learners, never the third');
+        self::assertSame(2, $this->total($t['quiz'], $this->conditions(userIdIn: [$ua, $ub])));
+        self::assertSame([], $this->ids($t['quiz'], $this->conditions(userIdIn: [999999])), 'a learner the HRM does not follow is never leaked through');
+        self::assertSame([$b], $this->ids($t['quiz'], $this->conditions([['score', 'ge', '5']], userIdIn: [$ua, $ub])), 'combines with a grid filter like any other condition');
     }
 
     // ---------------------------------------------------------------- sort and paging

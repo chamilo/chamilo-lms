@@ -2155,7 +2155,7 @@ HOTSPOT;
      * @param string $direction
      * @param int    $exercise_id
      * @param array  $extra_where_conditions structured conditions (filters, group_operator, search_filter, user_id,
-     *                                       group_id, finished_only, exe_date_after), never an SQL fragment
+     *                                       user_id_in, group_id, finished_only, exe_date_after), never an SQL fragment
      * @param bool   $get_count
      * @param int    $courseId
      * @param bool   $showSessionField
@@ -3021,6 +3021,13 @@ HOTSPOT;
 
         if (!empty($conditions['user_id'])) {
             $qb->andWhere('te.exe_user_id = :filterUser')->setParameter('filterUser', (int) $conditions['user_id']);
+        }
+        if (!empty($conditions['user_id_in'])) {
+            // Scopes the whole grid to a fixed set of learners (e.g. an HRM's own followed users),
+            // regardless of any other filter: never an SQL fragment, always a bound array of ids.
+            $qb->andWhere('te.exe_user_id IN (:filterUserIds)')
+                ->setParameter('filterUserIds', array_map('intval', (array) $conditions['user_id_in']), ArrayParameterType::INTEGER)
+            ;
         }
         if (!empty($conditions['group_id'])) {
             $qb->andWhere('g.iid = :toolbarGroup')->setParameter('toolbarGroup', (int) $conditions['group_id']);

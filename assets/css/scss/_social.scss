@@ -1140,7 +1140,7 @@
   /* Legacy .tabs list variant */
   .tabs li.active {
     border-top-color: var(--ui-primary) !important;
-    background-color: theme("colors.gray.10"); /* keep strip readable */
+    background-color: theme("colors.gray.10") !important; /* over the .active rule: keep strip readable */
     color: var(--ui-primary) !important;
   }
 

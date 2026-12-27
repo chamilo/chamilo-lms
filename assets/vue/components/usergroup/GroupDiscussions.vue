@@ -6,11 +6,11 @@
         class="create-thread-btn absolute end-0"
         icon="add-topic"
         type="success"
-        @click="showCreateThreadDialog = true"
+        @click="openCreateThreadDialog"
       />
     </div>
     <div
-      v-for="(discussion, index) in discussions"
+      v-for="discussion in discussions"
       :key="discussion.id"
     >
       <div
@@ -47,29 +47,30 @@
   <Dialog
     v-model:visible="showCreateThreadDialog"
     closable
-    header="Create Thread"
+    :header="t('Create thread')"
     modal
   >
     <form @submit.prevent="handleSubmit">
       <BaseInputText
         id="title"
         v-model="title"
-        :isInvalid="titleError"
-        label="Title"
+        :is-invalid="titleError"
+        :label="t('Title')"
       />
       <BaseTinyEditor
         v-model="message"
         editor-id="messageEditor"
-        title="Message"
+        :title="t('Message')"
       />
       <BaseFileUploadMultiple
         v-model="files"
         accept="image/png, image/jpeg"
-        label="Add files"
+        :label="t('Add files')"
       />
       <BaseButton
         class="mt-8"
         icon="save"
+        :is-loading="isSending"
         :label="t('Send message')"
         type="button"
         @click="handleSubmit"
@@ -86,6 +87,7 @@ import usergroupService from "../../services/usergroupService"
 import { useI18n } from "vue-i18n"
 import { useFormatDate } from "../../composables/formatDate"
 import { useSocialInfo } from "../../composables/useSocialInfo"
+import { useNotification } from "../../composables/notification"
 import BaseButton from "../basecomponents/BaseButton.vue"
 import BaseInputText from "../basecomponents/BaseInputText.vue"
 import BaseFileUploadMultiple from "../basecomponents/BaseFileUploadMultiple.vue"
@@ -96,7 +98,8 @@ const discussions = ref([])
 const groupId = ref(route.params.group_id)
 const { t } = useI18n()
 const { relativeDatetime } = useFormatDate()
-const { user, groupInfo, isGroup, loadGroup, isLoading } = useSocialInfo()
+const { user } = useSocialInfo()
+const { showSuccessNotification, showErrorNotification } = useNotification()
 const router = useRouter()
 
 function selectDiscussion(discussion) {
@@ -115,10 +118,22 @@ const state = reactive({
   message: "",
   files: [],
   titleError: false,
+  isSending: false,
 })
-const { showCreateThreadDialog, title, message, files, titleError } = toRefs(state)
+const { showCreateThreadDialog, title, message, files, titleError, isSending } = toRefs(state)
+
+function openCreateThreadDialog() {
+  title.value = ""
+  message.value = ""
+  files.value = []
+  titleError.value = false
+  showCreateThreadDialog.value = true
+}
 
 async function handleSubmit() {
+  if (isSending.value) {
+    return
+  }
   if (title.value.trim() === "") {
     titleError.value = true
     return
@@ -135,25 +150,30 @@ async function handleSubmit() {
     formData.append("files[]", filesArray[i])
   }
 
+  isSending.value = true
   try {
     await socialService.groupAction(formData)
+    showCreateThreadDialog.value = false
+    showSuccessNotification(t("Message Sent"))
+    await loadDiscussions()
   } catch (error) {
-    console.error("Error when making request", error)
+    showErrorNotification(error)
+  } finally {
+    isSending.value = false
   }
 }
 
-onMounted(async () => {
+async function loadDiscussions() {
   if (groupId.value) {
     try {
       const { items } = await usergroupService.getMessages(groupId.value)
-      discussions.value = items.map((discussion) => ({
-        ...discussion,
-        repliesCount: discussion.receiversTo.length + discussion.receiversCc.length,
-      }))
+      discussions.value = items
     } catch (error) {
       console.error("Error fetching discussions:", error)
       discussions.value = []
     }
   }
-})
+}
+
+onMounted(loadDiscussions)
 </script>

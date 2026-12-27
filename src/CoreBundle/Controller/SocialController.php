@@ -1083,7 +1083,8 @@ class SocialController extends AbstractController
         User $currentUser,
         UsergroupRepository $usergroupRepository,
         EntityManagerInterface $em,
-        MessageRepository $messageRepository
+        MessageRepository $messageRepository,
+        TranslatorInterface $translator
     ): JsonResponse {
         if (str_starts_with((string) $request->headers->get('Content-Type'), 'multipart/form-data')) {
             $groupId = $request->request->get('groupId');
@@ -1163,7 +1164,7 @@ class SocialController extends AbstractController
                     // no break
                 case 'edit_message_group':
                 case 'add_message_group':
-                    $this->messageHelper->send(new OutgoingMessage(
+                    $messageId = $this->messageHelper->send(new OutgoingMessage(
                         (int) $userId,
                         (string) $title,
                         (string) $content,
@@ -1174,6 +1175,9 @@ class SocialController extends AbstractController
                         parentId: (int) $parentId,
                         editedId: (int) $editMessageId
                     ));
+                    if (0 === $messageId) {
+                        return $this->json(['error' => $translator->trans('An error occurred')], Response::HTTP_UNPROCESSABLE_ENTITY);
+                    }
 
                     break;
 

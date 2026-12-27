@@ -367,56 +367,71 @@ final class SurveyReportAndLpTrackingAccessTest extends AbstractApiTest
 
         // The item-view graph is intentionally built WITHOUT persisting it: itemViewBelongsTo() only reads
         // getUser()/getCourse()/getLp(), so an in-memory CLpView/CLpItemView wired to real, persisted
-        // user/course/lp entities is enough to exercise the exact comparison the fix relies on.
+        // user/course/lp entities is enough to exercise the exact comparison the fix relies on. $teacher is
+        // used as the actor throughout: it is the course teacher, so it is unconditionally authorized once the
+        // identity (user/course/lp) actually matches -- these assertions are about the identity check, not
+        // about which roles are authorized (covered by the dedicated session tests below).
         $view = (new CLpView())->setUser($student)->setCourse($course)->setLp($lp);
         $itemView = (new CLpItemView())->setView($view);
 
         $lpId = (int) $lp->getIid();
 
         self::assertTrue(
-            learnpath::itemViewBelongsTo($itemView, $student->getId(), $course->getId(), $lpId),
-            'sanity check: the item view does belong to its own student/course/lp'
+            learnpath::itemViewBelongsTo($itemView, $teacher->getId(), $student->getId(), $course->getId(), $lpId),
+            'sanity check: the item view does belong to its own student/course/lp, and its teacher may view it'
         );
         self::assertFalse(
-            learnpath::itemViewBelongsTo($itemView, $otherStudent->getId(), $course->getId(), $lpId),
+            learnpath::itemViewBelongsTo($itemView, $teacher->getId(), $otherStudent->getId(), $course->getId(), $lpId),
             'a DIFFERENT student\'s item view must not be accepted even for the authorized course/lp'
         );
         self::assertFalse(
-            learnpath::itemViewBelongsTo($itemView, $student->getId(), $otherCourse->getId(), $lpId),
+            learnpath::itemViewBelongsTo($itemView, $teacher->getId(), $student->getId(), $otherCourse->getId(), $lpId),
             'the SAME student\'s item view in a DIFFERENT course must not be accepted'
         );
     }
 
     /**
-     * Round 3 (reviewer), finding 1 (MEDIUM): itemViewBelongsTo() compared user/course/lp but never the SESSION,
-     * so an actor authorized for session A (the one named in the request) could still reach the same
-     * user/course/lp's attempt data in a DIFFERENT session B just by supplying an item-view id that belongs to
-     * B. Fixed by adding a $sessionId parameter: once the caller names a specific session (> 0), the item
-     * view's own session must match it exactly; $sessionId <= 0 (no session named) keeps the old, unscoped
-     * behaviour, matching mayViewStatsOfUser()/userIsLearnerOfCourse()'s own "0 = course-wide" convention.
+     * Round 4 (reviewer), fail-open bug in round 3's own fix: itemViewBelongsTo() treated a caller-supplied
+     * $sessionId <= 0 as "unrestricted", trusting the REQUEST's claimed/ambient session instead of the item
+     * view's own real one. But the page-level gate can legitimately pass with session_id = 0 for an actor who
+     * merely coaches SOME session of the student (mayViewStatsOfUser()'s own "0 = any session" convention) --
+     * that does not mean every session's attempt data is authorized. Fixed by dropping the caller-supplied
+     * session entirely: itemViewBelongsTo() now takes $actorId and derives the item view's REAL session itself,
+     * re-authorizing against that one. A coach of session A must still be denied a DIFFERENT session B's item
+     * view of the very same user/course/lp, even though the SAME coach is legitimately allowed session A's.
      */
-    public function testLpTrackingItemViewBindingDeniesAMismatchedSession(): void
+    public function testLpTrackingItemViewBindingDeniesACoachOfADifferentSessionThanTheRealOne(): void
     {
         $container = self::getContainer();
         $courseRepo = $container->get(CourseRepository::class);
 
-        $teacher = $this->createUser('ms05_lp_item_session_teacher');
-        $course = $this->createCourse('ms05 lp item session course');
-        $course->addUserAsTeacher($teacher);
+        $creator = $this->createUser('ms05_lp_item_coach_creator');
+        $course = $this->createCourse('ms05 lp item coach course');
         $courseRepo->update($course);
 
-        $student = $this->createUser('ms05_lp_item_session_student');
+        $coach = $this->createUser('ms05_lp_item_coach');
+        $student = $this->createUser('ms05_lp_item_coach_student');
 
-        $sessionA = $this->createSession('ms05 lp item session A');
-        $sessionB = $this->createSession('ms05 lp item session B');
+        $sessionA = $this->createSession('ms05 lp item coach session A');
+        $sessionA->addCourse($course);
+        $sessionA->addUserInCourse(SessionEntity::COURSE_COACH, $coach, $course);
+        $sessionA->addUserInSession(SessionEntity::STUDENT, $student);
+        $sessionA->addUserInCourse(SessionEntity::STUDENT, $student, $course);
+
+        $sessionB = $this->createSession('ms05 lp item coach session B');
+        $sessionB->addCourse($course);
+        $sessionB->addUserInSession(SessionEntity::STUDENT, $student);
+        $sessionB->addUserInCourse(SessionEntity::STUDENT, $student, $course);
+        // $coach has NO relationship at all to session B.
+
         $this->getEntityManager()->persist($sessionA);
         $this->getEntityManager()->persist($sessionB);
         $this->getEntityManager()->flush();
 
         $lp = (new CLp())
-            ->setTitle('ms05 lp item session lp')
+            ->setTitle('ms05 lp item coach lp')
             ->setParent($course)
-            ->setCreator($teacher)
+            ->setCreator($creator)
             ->setLpType(CLp::LP_TYPE)
             ->setPreventReinit(false)
             ->setMaxAttempts(0)
@@ -424,21 +439,67 @@ final class SurveyReportAndLpTrackingAccessTest extends AbstractApiTest
         $container->get(CLpRepository::class)->createLp($lp);
         $lpId = (int) $lp->getIid();
 
-        // Same user/course/lp, but the item view belongs to session B.
-        $view = (new CLpView())->setUser($student)->setCourse($course)->setLp($lp)->setSession($sessionB);
-        $itemView = (new CLpItemView())->setView($view);
+        $viewInSessionA = (new CLpView())->setUser($student)->setCourse($course)->setLp($lp)->setSession($sessionA);
+        $itemViewInSessionA = (new CLpItemView())->setView($viewInSessionA);
+
+        $viewInSessionB = (new CLpView())->setUser($student)->setCourse($course)->setLp($lp)->setSession($sessionB);
+        $itemViewInSessionB = (new CLpItemView())->setView($viewInSessionB);
 
         self::assertTrue(
-            learnpath::itemViewBelongsTo($itemView, $student->getId(), $course->getId(), $lpId, (int) $sessionB->getId()),
-            'authorized for session B, the item view of session B must be accepted'
+            learnpath::itemViewBelongsTo($itemViewInSessionA, $coach->getId(), $student->getId(), $course->getId(), $lpId),
+            'the coach does manage session A, so its own item view must be allowed'
         );
         self::assertFalse(
-            learnpath::itemViewBelongsTo($itemView, $student->getId(), $course->getId(), $lpId, (int) $sessionA->getId()),
-            'authorized only for session A, session B\'s item view must be denied even for the same user/course/lp'
+            learnpath::itemViewBelongsTo($itemViewInSessionB, $coach->getId(), $student->getId(), $course->getId(), $lpId),
+            'the coach does NOT manage session B -- its item view must be denied even though the same coach '
+            .'legitimately manages session A of the very same student/course/lp (this is what "sending '
+            .'id_session=0" used to bypass before this fix)'
         );
-        self::assertTrue(
-            learnpath::itemViewBelongsTo($itemView, $student->getId(), $course->getId(), $lpId),
-            'no session named (course-wide request) keeps the old, unscoped behaviour'
+    }
+
+    /**
+     * Round 4 (reviewer): a non-session (base-course) item view must never be reachable through a
+     * session-scoped relationship alone -- a session coach has no business viewing base-course data just
+     * because they coach some session of the same student/course.
+     */
+    public function testLpTrackingItemViewBindingDeniesACoachForANonSessionItemView(): void
+    {
+        $container = self::getContainer();
+        $courseRepo = $container->get(CourseRepository::class);
+
+        $creator = $this->createUser('ms05_lp_item_coach_base_creator');
+        $course = $this->createCourse('ms05 lp item coach base course');
+        $courseRepo->update($course);
+
+        $coach = $this->createUser('ms05_lp_item_coach_base');
+        $student = $this->createUser('ms05_lp_item_coach_base_student');
+
+        $session = $this->createSession('ms05 lp item coach base session');
+        $session->addCourse($course);
+        $session->addUserInCourse(SessionEntity::COURSE_COACH, $coach, $course);
+        $session->addUserInSession(SessionEntity::STUDENT, $student);
+        $session->addUserInCourse(SessionEntity::STUDENT, $student, $course);
+        $this->getEntityManager()->persist($session);
+        $this->getEntityManager()->flush();
+
+        $lp = (new CLp())
+            ->setTitle('ms05 lp item coach base lp')
+            ->setParent($course)
+            ->setCreator($creator)
+            ->setLpType(CLp::LP_TYPE)
+            ->setPreventReinit(false)
+            ->setMaxAttempts(0)
+        ;
+        $container->get(CLpRepository::class)->createLp($lp);
+        $lpId = (int) $lp->getIid();
+
+        // No ->setSession(): a base-course item view.
+        $view = (new CLpView())->setUser($student)->setCourse($course)->setLp($lp);
+        $itemView = (new CLpItemView())->setView($view);
+
+        self::assertFalse(
+            learnpath::itemViewBelongsTo($itemView, $coach->getId(), $student->getId(), $course->getId(), $lpId),
+            'coaching a session must not grant access to a non-session (base-course) item view'
         );
     }
 

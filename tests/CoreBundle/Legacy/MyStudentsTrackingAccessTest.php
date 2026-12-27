@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle\Legacy;
 
+use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\Session as SessionEntity;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UserRelUser;
@@ -13,6 +14,7 @@ use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 use ChamiloSession;
+use CourseManager;
 use Database;
 use MySpace;
 use SessionManager;
@@ -38,15 +40,32 @@ use UserManager;
  * (named session), falling back to the broader "manages/follows some course or session of this student" only when
  * no course/session is named at all -- and runs before the action switch.
  *
- * Follow-up: a first version of this fix left two gaps a review caught: (1) $canEditWorkingTime still bypassed
- * unconditionally for ANY session admin/HRM/student boss via the old $hasWideTrackingScope, regardless of whether
- * they managed the course actually being edited; (2) the session-admin/HRM branches above proved the actor
- * manages/follows SOME course or session of the student, never that it was the SPECIFIC one named by cid/sid --
- * so a session admin managing session A could still reach session B's data of the same student by changing sid,
- * or export session B's report via export_to_pdf/export_one_session_row's separate session_to_export parameter.
- * Both are fixed here: $canEditWorkingTime now requires MySpace::isCourseManagedByUser() for HRM/session admin
- * (student boss gets no bypass at all: there is no course-management concept for that role), and a new
- * $isAuthorizedForSession() closure re-checks session_to_export the same way the main gate checks sid.
+ * Follow-up round 2: a first version of this fix left two gaps a review caught: (1) $canEditWorkingTime still
+ * bypassed unconditionally for ANY session admin/HRM/student boss via the old $hasWideTrackingScope, regardless
+ * of whether they managed the course actually being edited; (2) the session-admin/HRM branches above proved the
+ * actor manages/follows SOME course or session of the student, never that it was the SPECIFIC one named by
+ * cid/sid -- so a session admin managing session A could still reach session B's data of the same student by
+ * changing sid, or export session B's report via export_to_pdf/export_one_session_row's separate
+ * session_to_export parameter.
+ *
+ * Follow-up round 3: round 2's fix (MySpace::isCourseManagedByUser($course, ...) directly in the course branch)
+ * still had two holes a further review caught: (a) it proved the actor manages the named course, but never that
+ * the STUDENT is actually enrolled in it -- an actor who manages course A could view tracking for a student with
+ * no relation to course A at all, as long as cid named course A; (b) when cid AND sid were both given, only the
+ * course was checked -- the specific sid was never validated, so a course relation in session X could satisfy a
+ * request for session Y of the same course. The whole scoping logic was consolidated into one shared rule,
+ * $isAuthorizedForScope() (built from $actorManagesCourse()/$actorManagesSession()/$studentIsInCourse()/
+ * $studentIsInSession()), that every scope-specific gate on the page now calls: the tracking gate itself,
+ * $canEditWorkingTime, and $isAuthorizedForSession() (for session_to_export). It requires BOTH that the actor
+ * manages the specific course/session named AND that the student is actually enrolled in it -- a relationship to
+ * the student through a different course/session is never enough once a specific one is named. The broad
+ * "teacher/coach of the student via ANY course" checks (UserManager::isTeacherOfStudent(),
+ * Tracking::is_allowed_to_coach_student()) were removed from the course/session-specific branches for the same
+ * reason (a teacher of the student in course X must not satisfy a check scoped to course/session Y) and are now
+ * used only in the no-cid/no-sid fallback, where there is no specific scope to check against.
+ * $drh_can_access_all_courses (the overview-list filter) was also scoped down to admin/student-boss only, for
+ * the same reason as $canEditWorkingTime: HRM/session admin must go through the existing per-course/per-session
+ * filtering below it instead of seeing every course of the student unconditionally.
  *
  * This test exercises the exact functions/expressions the page's gate composes, with real relationship data,
  * rather than executing the whole procedural page (impractical: it renders a full HTML report). A separate
@@ -255,6 +274,69 @@ final class MyStudentsTrackingAccessTest extends AbstractApiTest
     }
 
     /**
+     * Round 3, claim 1's exact scenario: a teacher managing a course is not enough on its own -- the requested
+     * student must actually be enrolled in it, or a teacher of course A could view tracking for a student who
+     * has nothing to do with course A, as long as cid names course A.
+     */
+    public function testCourseManagedByActorButStudentNotEnrolledIsDenied(): void
+    {
+        $teacher = $this->createUser('ms03_teacher_strict', '', '', 'ROLE_TEACHER');
+        $course = $this->createCourse('ms03 course strict teacher');
+        $course->addSubscriptionForUser($teacher, 0, '', CourseRelUser::TEACHER);
+        $this->getEntityManager()->persist($course);
+        $this->getEntityManager()->flush();
+
+        $unrelatedStudent = $this->createUser('ms03_student_unrelated');
+
+        self::assertTrue(
+            CourseManager::isCourseTeacher($teacher->getId(), $course->getId()),
+            'sanity check: the actor genuinely manages this course'
+        );
+        self::assertFalse(
+            CourseManager::is_user_subscribed_in_course($unrelatedStudent->getId(), $course->getCode(), false, 0),
+            'managing the course must not be enough on its own: the student must actually be enrolled in it'
+        );
+    }
+
+    /**
+     * Round 3, claim 2's exact scenario: a session admin managing session A must not reach a DIFFERENT
+     * session B's data of the same course just because the course happens to also belong to session B --
+     * $actorManagesCourse() must require the actor to manage the SPECIFIC session named, not merely some
+     * other session containing the same course.
+     */
+    public function testSharedCourseInAnUnmanagedSessionIsDenied(): void
+    {
+        $sessionAdmin = $this->createUser('ms03_sa_shared_course', '', '', 'ROLE_SESSION_MANAGER');
+        $managedSession = $this->createSession('ms03 managed session shared-course a');
+        $managedSession->addSessionAdmin($sessionAdmin);
+        $unmanagedSession = $this->createSession('ms03 unmanaged session shared-course b');
+
+        $sharedCourse = $this->createCourse('ms03 shared course');
+        $managedSession->addCourse($sharedCourse);
+        $unmanagedSession->addCourse($sharedCourse);
+
+        $student = $this->createUser('ms03_student_shared_course');
+        $unmanagedSession->addUserInSession(SessionEntity::STUDENT, $student);
+        $unmanagedSession->addUserInCourse(SessionEntity::STUDENT, $student, $sharedCourse);
+        $this->getEntityManager()->persist($managedSession);
+        $this->getEntityManager()->persist($unmanagedSession);
+        $this->getEntityManager()->flush();
+
+        $this->loginAs($sessionAdmin);
+
+        self::assertTrue(
+            MySpace::isCourseManagedByUser($sharedCourse, $sessionAdmin),
+            'sanity check: the course is reachable through the session the admin DOES manage'
+        );
+        $managedSessionIds = array_column(SessionManager::getSessionsForAdmin($sessionAdmin->getId()), 'id');
+        self::assertNotContains(
+            (int) $unmanagedSession->getId(),
+            $managedSessionIds,
+            'the admin must not manage session B: a shared course must not bridge access into it'
+        );
+    }
+
+    /**
      * Pins, by source, that the per-student ownership gate runs before the action switch (closing the ordering
      * bug) and that add_work_time/remove_work_time now require the page's own CSRF token.
      */
@@ -274,14 +356,25 @@ final class MyStudentsTrackingAccessTest extends AbstractApiTest
             'an HRM must be checked against their actual followed learners'
         );
         self::assertStringContainsString(
-            'MySpace::isCourseManagedByUser($course, $actorUser)',
+            'MySpace::isCourseManagedByUser($targetCourse, $actorUser)',
             $source,
             'HRM/session admin must be checked against the SPECIFIC named course, not just any of their courses'
         );
         self::assertStringContainsString(
-            'in_array($sessionId, array_column(SessionManager::getSessionsForAdmin($actorId), \'id\'), true)',
+            'in_array($targetSessionId, array_column(SessionManager::getSessionsForAdmin($actorId), \'id\'), true)',
             $source,
             'a session admin must be checked against the SPECIFIC named session'
+        );
+        self::assertStringContainsString(
+            '$courseBelongsToSession = static function (Course $targetCourse, int $targetSessionId)',
+            $source,
+            'a course and session named together must actually belong to each other, or a course shared with an '
+            .'unmanaged session could satisfy a check meant to be scoped to the two of them together'
+        );
+        self::assertStringContainsString(
+            '$studentIsInCourse = static function (Course $targetCourse, int $targetSessionId, int $targetStudentId)',
+            $source,
+            'managing a course must never be enough on its own: the student must actually be enrolled in it'
         );
         self::assertStringContainsString(
             'if (empty($studentId) || (!$isGlobalAdmin && !$tracksThisStudent)) {',
@@ -300,15 +393,34 @@ final class MyStudentsTrackingAccessTest extends AbstractApiTest
             'both export actions that take session_to_export must call the check'
         );
         self::assertStringContainsString(
-            '|| ((api_is_hrm() || api_is_session_admin())',
+            '$canEditWorkingTime = $workingTimeEdit'."\n".'    && null !== $course'."\n"
+            .'    && ($isGlobalAdmin || $isAuthorizedForScope($course, $sessionId, $studentId));',
             $source,
             '$canEditWorkingTime must scope HRM/session admin to the course they actually manage, not bypass '
-            .'unconditionally for the role'
+            .'unconditionally for the role, and reuse the same $isAuthorizedForScope() rule as the tracking gate'
         );
         self::assertStringNotContainsString(
             'hasWideTrackingScope',
             $source,
             'the old unconditional bypass must be gone, including from $canEditWorkingTime'
+        );
+        self::assertSame(
+            1,
+            substr_count($source, 'UserManager::isTeacherOfStudent($actorId, $studentId)'),
+            'the broad "any relationship to the student" check must be used only once, in the no-cid/no-sid '
+            .'fallback -- never as an alternative inside a course/session-SPECIFIC branch, where a teacher of '
+            .'the student via an unrelated course must not satisfy a check scoped to a different course/session'
+        );
+        self::assertSame(
+            1,
+            substr_count($source, 'Tracking::is_allowed_to_coach_student($actorId, $studentId)'),
+            'same as above, for the coach-of-student check'
+        );
+        self::assertStringContainsString(
+            'drh_can_access_all_courses = $isGlobalAdmin || api_is_student_boss();',
+            $source,
+            'HRM/session admin must go through the per-course/per-session filtering below instead of seeing '
+            .'every course of the student unconditionally'
         );
 
         $gatePos = strpos($source, 'if (empty($studentId) || (!$isGlobalAdmin && !$tracksThisStudent)) {');

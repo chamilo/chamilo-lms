@@ -26,6 +26,7 @@ use Chamilo\CoreBundle\Entity\Listener\UserListener;
 use Chamilo\CoreBundle\Filter\PartialSearchOrFilter;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\State\UserCollectionStateProvider;
+use Chamilo\CoreBundle\State\UserPasswordGuardProcessor;
 use Chamilo\CoreBundle\Traits\UserCreatorTrait;
 use Chamilo\CourseBundle\Entity\CGroupRelTutor;
 use Chamilo\CourseBundle\Entity\CGroupRelUser;
@@ -59,7 +60,7 @@ use UserManager;
             ),
             security: "is_granted('VIEW', object)",
         ),
-        new Put(security: "is_granted('EDIT', object)"),
+        new Put(security: "is_granted('EDIT', object)", processor: UserPasswordGuardProcessor::class),
         new Delete(security: "is_granted('DELETE', object)"),
         new GetCollection(
             security: "is_granted('ROLE_USER')",
@@ -270,6 +271,13 @@ class User implements UserInterface, EquatableInterface, ResourceInterface, Reso
 
     #[Groups(['user:admin:write'])]
     protected ?string $plainPassword = null;
+
+    /**
+     * Not persisted: carries the caller's current password through PUT /api/users/{id} so
+     * UserPasswordGuardProcessor can require it when they change their own password.
+     */
+    #[Groups(['user:admin:write'])]
+    protected ?string $currentPassword = null;
 
     #[ORM\Column(name: 'password', type: 'string', length: 255)]
     protected string $password = '';
@@ -1318,6 +1326,18 @@ class User implements UserInterface, EquatableInterface, ResourceInterface, Reso
         // forces the object to look "dirty" to Doctrine. Avoids
         // Doctrine *not* saving this entity, if only plainPassword changes
         $this->password = '';
+
+        return $this;
+    }
+
+    public function getCurrentPassword(): ?string
+    {
+        return $this->currentPassword;
+    }
+
+    public function setCurrentPassword(?string $currentPassword): self
+    {
+        $this->currentPassword = $currentPassword;
 
         return $this;
     }

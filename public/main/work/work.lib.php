@@ -6725,12 +6725,30 @@ function workBelongsToCourse(int $workId, int $courseId, ?int $sessionId = null)
         'SELECT w.iid
          FROM c_student_publication w
          INNER JOIN resource_link link ON link.resource_node_id = w.resource_node_id
-         WHERE w.iid = :wid AND link.c_id = :cid '.$sessionCondition.'
+         WHERE w.iid = :wid AND link.c_id = :cid AND link.deleted_at IS NULL '.$sessionCondition.'
          LIMIT 1',
         $params
     );
 
     return false !== $found;
+}
+
+/**
+ * Tells whether the submission $itemId is a direct child of the folder $folderId (the folder an edit/view page
+ * says it was opened from).
+ */
+function workItemIsInFolder(int $itemId, int $folderId): bool
+{
+    if ($itemId <= 0 || $folderId <= 0) {
+        return false;
+    }
+
+    $parent = Database::getManager()->getConnection()->fetchOne(
+        'SELECT parent_id FROM c_student_publication WHERE iid = ?',
+        [$itemId]
+    );
+
+    return false !== $parent && null !== $parent && (int) $parent === $folderId;
 }
 
 /**

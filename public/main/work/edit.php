@@ -40,6 +40,16 @@ if (empty($parent_data)) {
     api_not_allowed(true);
 }
 
+// Both ids come from the request, whatever the role of the user: the folder may be shared at base-course
+// level, but the submission being edited must match the current course and session exactly, and must be one
+// of that folder.
+if (!workBelongsToCourse($work_id, $course_id, $session_id)
+    || !workIsInCourseSession($item_id, $course_id, $session_id)
+    || !workItemIsInFolder($item_id, $work_id)
+) {
+    api_not_allowed(true);
+}
+
 if (empty($session_id)) {
     $is_course_member = CourseManager::is_user_subscribed_in_course($user_id, $course_code);
 } else {

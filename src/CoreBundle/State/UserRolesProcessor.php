@@ -11,6 +11,7 @@ use ApiPlatform\State\ProcessorInterface;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
+use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
@@ -25,6 +26,11 @@ use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
  *
  * Also guards the account status (active): only an admin may block or unblock an account,
  * never their own, and only to ACTIVE or INACTIVE.
+ *
+ * Also guards a password change made through this generic endpoint (plainPassword, writable
+ * here only by an admin, via user:admin:write): when the admin is changing their OWN password,
+ * the request must also carry a valid currentPassword, matching UpdateUserPasswordAction's rule
+ * for its dedicated /password endpoint. An admin changing someone else's password is unaffected.
  *
  * Access-URL scoping of *who* may edit a given user at all (including their password) is
  * enforced upstream by UserVoter::EDIT (AccessUrlScopeHelper::canEditUser()) before this
@@ -41,6 +47,7 @@ final readonly class UserRolesProcessor implements ProcessorInterface
         private UserHelper $userHelper,
         private AccessUrlScopeHelper $accessUrlScope,
         private AuthorizationCheckerInterface $authorizationChecker,
+        private UserRepository $userRepository,
     ) {}
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): mixed
@@ -84,6 +91,7 @@ final readonly class UserRolesProcessor implements ProcessorInterface
         }
 
         $this->guardActiveChange($data);
+        $this->guardPasswordChange($data);
 
         return $this->persistProcessor->process($data, $operation, $uriVariables, $context);
     }
@@ -114,6 +122,40 @@ final readonly class UserRolesProcessor implements ProcessorInterface
         $actor = $this->userHelper->getCurrent();
         if (null !== $actor && (int) $actor->getId() === (int) $data->getId()) {
             throw new AccessDeniedHttpException('You cannot change the status of your own account.');
+        }
+    }
+
+    /**
+     * plainPassword is only writable through user:admin:write, so this only ever runs for an
+     * admin. When they are changing their OWN password (object === currentUser, same rule as
+     * UpdateUserPasswordAction), the generic PUT/PATCH must not bypass the current-password
+     * requirement that the dedicated /password endpoint enforces for that same case.
+     */
+    private function guardPasswordChange(User $data): void
+    {
+        $newPassword = $data->getPlainPassword();
+        if (null === $newPassword || '' === $newPassword || null === $data->getId()) {
+            return;
+        }
+
+        $actor = $this->userHelper->getCurrent();
+        if (null === $actor || (int) $actor->getId() !== (int) $data->getId()) {
+            return;
+        }
+
+        // setPlainPassword() already cleared $data's own hash to force Doctrine's dirty
+        // tracking. Validate against a throwaway clone carrying the persisted (pre-request)
+        // hash instead of mutating the managed entity back and forth.
+        $originalHash = (string) ($this->em->getUnitOfWork()->getOriginalEntityData($data)['password'] ?? '');
+        $shadow = clone $data;
+        $shadow->setPassword($originalHash);
+
+        $currentPassword = $data->getCurrentPassword();
+        $isValid = null !== $currentPassword && '' !== $currentPassword
+            && $this->userRepository->isPasswordValid($shadow, $currentPassword);
+
+        if (!$isValid) {
+            throw new BadRequestHttpException('The current password is missing or incorrect.');
         }
     }
 }

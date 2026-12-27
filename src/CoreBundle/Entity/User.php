@@ -282,6 +282,14 @@ class User implements UserInterface, EquatableInterface, ResourceInterface, Reso
     protected string $locale;
     #[Groups(['user:admin:write'])]
     protected ?string $plainPassword = null;
+
+    /**
+     * Not persisted: carries the caller's current password through PUT/PATCH /api/users/{id} so
+     * UserRolesProcessor can require it when the caller is changing their own plainPassword. See
+     * UpdateUserPasswordAction for the same rule on the dedicated /password endpoint.
+     */
+    #[Groups(['user:admin:write'])]
+    protected ?string $currentPassword = null;
     #[ORM\Column(name: 'password', type: 'string', length: 255)]
     protected string $password = '';
     #[ORM\Column(name: 'username_canonical', type: 'string', length: 255)]
@@ -1345,6 +1353,18 @@ class User implements UserInterface, EquatableInterface, ResourceInterface, Reso
         // forces the object to look "dirty" to Doctrine. Avoids
         // Doctrine *not* saving this entity, if only plainPassword changes
         $this->password = '';
+
+        return $this;
+    }
+
+    public function getCurrentPassword(): ?string
+    {
+        return $this->currentPassword;
+    }
+
+    public function setCurrentPassword(?string $currentPassword): self
+    {
+        $this->currentPassword = $currentPassword;
 
         return $this;
     }

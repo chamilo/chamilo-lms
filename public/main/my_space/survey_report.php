@@ -12,7 +12,8 @@ $this_section = SECTION_TRACKING;
 $csv_content = [];
 $nameTools = get_lang('Reporting');
 
-$allowToTrack = api_is_platform_admin(true, true);
+$isGlobalAdmin = api_is_platform_admin();
+$allowToTrack = $isGlobalAdmin || api_is_session_admin() || api_is_hrm();
 if (!$allowToTrack) {
     api_not_allowed(true);
 }
@@ -39,10 +40,23 @@ $form->addSelectAjax(
 );
 $form->addButtonSearch(get_lang('Search'));
 
+// A session admin or HRM user may only report on a user they actually manage/follow -- the platform-wide
+// role check above (api_is_session_admin()/api_is_hrm()) says nothing about this SPECIFIC user_id, so without
+// this, either role could read any user's survey answers just by picking them in the selector.
 $userInfo = [];
 if ($form->validate()) {
     $userId = (int) $form->exportValue('user_id');
     if (!empty($userId)) {
+        $actorId = api_get_user_id();
+        $isAuthorizedForUser = $isGlobalAdmin
+            || (api_is_hrm() && UserManager::is_user_followed_by_hrm($userId, $actorId))
+            || (api_is_session_admin() && [] !== array_intersect(
+                array_column(SessionManager::getSessionsForAdmin($actorId), 'id'),
+                array_column(SessionManager::getCourseSubscriptionsOfUser($userId), 'session_id')
+            ));
+        if (!$isAuthorizedForUser) {
+            api_not_allowed(true);
+        }
         $userInfo = api_get_user_info($userId);
     }
 }

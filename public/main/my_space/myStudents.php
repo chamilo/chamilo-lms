@@ -55,30 +55,38 @@ $allowToQualify = api_is_allowed_to_edit(null, true) ||
     api_is_student_boss();
 
 // Access to a student's tracking is granted on two levels:
-// 1) Wide scope: platform/session admins, HR managers (DRH) and student bosses
-//    may view any student's tracking data.
-// 2) Teachers, coaches and course tutors may only view a student they have a
-//    real relationship with: a shared course (as teacher), a shared session (as
-//    coach), or a course they tutor where the student is enrolled. This closes
-//    the hole where any teacher could read any student's data regardless of
-//    enrollment.
-$hasWideTrackingScope =
-    api_is_platform_admin(true, true) ||
-    api_is_session_admin() ||
-    api_is_hrm() ||
-    api_is_student_boss();
+// 1) Global admin: may view any student's tracking data unconditionally.
+// 2) Every other role -- teachers, coaches, course tutors, session admins, HR
+//    managers (DRH) and student bosses -- may only view a student they have an
+//    actual relationship with: a shared course (as teacher), a shared session
+//    (as coach, or as the session admin managing it), a course they tutor
+//    where the student is enrolled, a student they are the boss of, or a
+//    student followed by them as HRM. This closes the hole where a session
+//    admin, HRM user or student boss could read any student's data just by
+//    changing the student GET parameter.
+$isGlobalAdmin = api_is_platform_admin();
 
 $tracksThisStudent = false;
-if (!$hasWideTrackingScope && !empty($studentId)) {
+if (!$isGlobalAdmin && !empty($studentId)) {
+    $actorId = api_get_user_id();
     $tracksThisStudent =
-        UserManager::isTeacherOfStudent(api_get_user_id(), $studentId)
-        || Tracking::is_allowed_to_coach_student(api_get_user_id(), $studentId);
+        UserManager::isTeacherOfStudent($actorId, $studentId)
+        || Tracking::is_allowed_to_coach_student($actorId, $studentId)
+        || (api_is_student_boss()
+            && in_array($actorId, array_column(UserManager::getStudentBossList($studentId), 'boss_id'), true))
+        || (api_is_hrm() && UserManager::is_user_followed_by_hrm($studentId, $actorId));
+
+    if (!$tracksThisStudent && api_is_session_admin()) {
+        $managedSessionIds = array_column(SessionManager::getSessionsForAdmin($actorId), 'id');
+        $studentSessionIds = array_column(SessionManager::getCourseSubscriptionsOfUser($studentId), 'session_id');
+        $tracksThisStudent = [] !== array_intersect($managedSessionIds, $studentSessionIds);
+    }
 
     // A course tutor keeps access, but only to students enrolled in the course
     // they tutor (not to any student, as the previous check allowed).
     if (!$tracksThisStudent && null !== $course) {
         $isCourseTutor = 1 === (int) CourseManager::get_tutor_in_course_status(
-            api_get_user_id(),
+            $actorId,
             $course->getId()
         );
         $studentInCourse = CourseManager::is_user_subscribed_in_course(
@@ -91,9 +99,17 @@ if (!$hasWideTrackingScope && !empty($studentId)) {
     }
 }
 
-if (empty($studentId) || (!$hasWideTrackingScope && !$tracksThisStudent)) {
+if (empty($studentId) || (!$isGlobalAdmin && !$tracksThisStudent)) {
     api_not_allowed(true);
 }
+
+// Kept for the working-time edit check below ($canEditWorkingTime), which already re-verifies
+// a real relationship to the specific course being edited for every non-admin role.
+$hasWideTrackingScope =
+    api_is_platform_admin(true, true)
+    || api_is_session_admin()
+    || api_is_hrm()
+    || api_is_student_boss();
 
 $user = api_get_user_entity($studentId);
 if (null === $user) {
@@ -230,7 +246,7 @@ $canEditWorkingTime = $workingTimeEdit
 
 switch ($action) {
     case 'add_work_time':
-        if (!$canEditWorkingTime) {
+        if (!$canEditWorkingTime || !Security::check_token('get')) {
             api_not_allowed(true);
         }
         $workingTime = $_GET['time'] ?? '';
@@ -241,7 +257,7 @@ switch ($action) {
         header('Location: '.$currentUrl);
         exit;
     case 'remove_work_time':
-        if (!$canEditWorkingTime) {
+        if (!$canEditWorkingTime || !Security::check_token('get')) {
             api_not_allowed(true);
         }
         $workingTime = $_GET['time'] ?? '';
@@ -2308,11 +2324,13 @@ if (empty($details)) {
                         echo '&nbsp;'.Display::url(
                                 get_lang('Add time'),
                                 $currentUrl.'&action=add_work_time&time='.$time.'&work_id='.$work->getIid()
+                                .'&sec_token='.$token
                             );
 
                         echo '&nbsp;'.Display::url(
                                 get_lang('Remove time'),
                                 $currentUrl.'&action=remove_work_time&time='.$time.'&work_id='.$work->getIid()
+                                .'&sec_token='.$token
                             );
                     }
                     echo '</td>';

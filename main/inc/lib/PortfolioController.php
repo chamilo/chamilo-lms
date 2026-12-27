@@ -723,6 +723,7 @@ class PortfolioController
         if (!api_is_allowed_to_edit() && !$this->itemBelongToOwner($item)) {
             api_not_allowed(true);
         }
+        $this->blockItemNotVisible($item);
 
         $itemCourse = $item->getCourse();
         $itemSession = $item->getSession();
@@ -1139,33 +1140,7 @@ class PortfolioController
     {
         global $interbreadcrumb;
 
-        if (!$this->itemBelongToOwner($item)) {
-            if (!$this->course && !$this->canCurrentUserAccessCourseItem($item)) {
-                api_not_allowed(true);
-            }
-
-            if ($this->advancedSharingEnabled) {
-                $courseInfo = api_get_course_info_by_id($this->course->getId());
-                $sessionId = $this->session ? $this->session->getId() : 0;
-
-                $itemPropertyVisiblity = api_get_item_visibility(
-                    $courseInfo,
-                    TOOL_PORTFOLIO,
-                    $item->getId(),
-                    $sessionId,
-                    $this->owner->getId(),
-                    'visible'
-                );
-
-                if ($item->getVisibility() === Portfolio::VISIBILITY_PER_USER && 1 !== $itemPropertyVisiblity) {
-                    api_not_allowed(true);
-                }
-            } elseif ($item->getVisibility() === Portfolio::VISIBILITY_HIDDEN
-                || ($item->getVisibility() === Portfolio::VISIBILITY_HIDDEN_EXCEPT_TEACHER && !api_is_allowed_to_edit())
-            ) {
-                api_not_allowed(true);
-            }
-        }
+        $this->blockItemNotVisible($item);
 
         HookPortfolioItemViewed::create()
             ->setEventData(['portfolio' => $item])
@@ -1207,6 +1182,12 @@ class PortfolioController
                 ->setParameter('cip_tool', TOOL_PORTFOLIO_COMMENT)
                 ->setParameter('current_user', $this->owner->getId())
                 ->setParameter('course', $item->getCourse())
+            ;
+        } elseif (true === api_get_configuration_value('portfolio_advanced_sharing')) {
+            $commentsQueryBuilder
+                ->andWhere('comment.visibility = :visible OR comment.author = :current_user')
+                ->setParameter('visible', PortfolioComment::VISIBILITY_VISIBLE)
+                ->setParameter('current_user', $this->owner->getId())
             ;
         }
 
@@ -1521,6 +1502,7 @@ class PortfolioController
     public function copyItem(Portfolio $originItem)
     {
         $this->blockIsNotAllowed();
+        $this->blockItemNotVisible($originItem);
 
         $currentTime = api_get_utc_datetime(null, false, true);
 
@@ -1556,6 +1538,8 @@ class PortfolioController
      */
     public function copyComment(PortfolioComment $originComment)
     {
+        $this->blockCommentNotVisible($originComment);
+
         $currentTime = api_get_utc_datetime(null, false, true);
 
         $portfolio = new Portfolio();
@@ -1592,6 +1576,7 @@ class PortfolioController
     public function teacherCopyItem(Portfolio $originItem)
     {
         api_protect_teacher_script();
+        $this->blockItemNotVisible($originItem);
 
         $actionParams = http_build_query(['action' => 'teacher_copy', 'copy' => 'item', 'id' => $originItem->getId()]);
 
@@ -1678,6 +1663,9 @@ class PortfolioController
      */
     public function teacherCopyComment(PortfolioComment $originComment)
     {
+        api_protect_teacher_script();
+        $this->blockCommentNotVisible($originComment);
+
         $actionParams = http_build_query(
             [
                 'action' => 'teacher_copy',
@@ -1771,6 +1759,7 @@ class PortfolioController
         if ($comment->getItem()->getId() !== $item->getId()) {
             api_not_allowed(true);
         }
+        $this->blockItemNotVisible($item);
 
         $comment->setIsImportant(
             !$comment->isImportant()
@@ -2511,6 +2500,8 @@ class PortfolioController
     {
         global $interbreadcrumb;
 
+        $this->blockItemNotVisible($item);
+
         $em = Database::getManager();
 
         $formAction = $this->baseUrl.http_build_query(['action' => 'qualify', 'item' => $item->getId()]);
@@ -2577,6 +2568,8 @@ class PortfolioController
     public function qualifyComment(PortfolioComment $comment)
     {
         global $interbreadcrumb;
+
+        $this->blockItemNotVisible($comment->getItem());
 
         $em = Database::getManager();
 
@@ -2669,10 +2662,12 @@ class PortfolioController
 
         if (PortfolioAttachment::TYPE_ITEM === $attachment->getOriginType()) {
             $item = $em->find(Portfolio::class, $attachment->getOrigin());
+            $this->blockItemNotVisible($item);
 
             $originOwnerId = $item->getUser()->getId();
         } elseif (PortfolioAttachment::TYPE_COMMENT === $attachment->getOriginType()) {
             $comment = $em->find(PortfolioComment::class, $attachment->getOrigin());
+            $this->blockCommentNotVisible($comment);
 
             $originOwnerId = $comment->getAuthor()->getId();
         } else {
@@ -3994,7 +3989,7 @@ class PortfolioController
                 $items = array_values(array_filter(
                     $items,
                     function (Portfolio $item) {
-                        return $this->canCurrentUserAccessCourseItem($item);
+                        return $this->canCurrentUserViewItem($item);
                     }
                 ));
             }
@@ -4532,7 +4527,14 @@ class PortfolioController
 
         $queryBuilder->orderBy('c.date', 'DESC');
 
-        return $queryBuilder->getQuery()->getResult();
+        return array_values(
+            array_filter(
+                $queryBuilder->getQuery()->getResult(),
+                function (PortfolioComment $comment) {
+                    return $this->canCurrentUserViewItem($comment->getItem());
+                }
+            )
+        );
     }
 
     private function getLabelForCommentDate(PortfolioComment $comment): string
@@ -4563,45 +4565,108 @@ class PortfolioController
         return $dateLabel;
     }
 
-    private function canCurrentUserAccessCourseItem(Portfolio $item)
+    private function blockItemNotVisible(Portfolio $item)
     {
-        if (api_is_platform_admin()) {
-            return true;
+        if (!$this->canCurrentUserViewItem($item)) {
+            api_not_allowed(true);
         }
+    }
 
-        $itemCourse = $item->getCourse();
-        if (null === $itemCourse) {
-            return true;
-        }
-
+    private function blockCommentNotVisible(PortfolioComment $comment)
+    {
         $currentUserId = api_get_user_id();
-        if (!$currentUserId) {
+
+        if ($comment->getAuthor()->getId() === $currentUserId) {
+            return;
+        }
+
+        $this->blockItemNotVisible($comment->getItem());
+
+        if (true === api_get_configuration_value('portfolio_advanced_sharing')
+            && PortfolioComment::VISIBILITY_PER_USER === $comment->getVisibility()
+            && !$this->isSharedWithUser(TOOL_PORTFOLIO_COMMENT, $comment->getId(), $currentUserId)
+        ) {
+            api_not_allowed(true);
+        }
+    }
+
+    private function canCurrentUserViewItem(Portfolio $item): bool
+    {
+        $currentUserId = api_get_user_id();
+
+        if ($item->getUser()->getId() === $currentUserId) {
+            return true;
+        }
+
+        if (!$this->course) {
+            return Portfolio::VISIBILITY_VISIBLE === $item->getVisibility()
+                && $this->canViewItemOutsideCourse($item, $currentUserId);
+        }
+
+        if (!api_is_platform_admin() && !$this->itemBelongsToCurrentCourse($item)) {
             return false;
         }
 
-        $courseCode = $itemCourse->getCode();
+        switch ($item->getVisibility()) {
+            case Portfolio::VISIBILITY_VISIBLE:
+                return true;
+            case Portfolio::VISIBILITY_HIDDEN_EXCEPT_TEACHER:
+                return (bool) api_is_allowed_to_edit();
+            case Portfolio::VISIBILITY_PER_USER:
+                return $this->isSharedWithUser(TOOL_PORTFOLIO, $item->getId(), $currentUserId);
+        }
+
+        return false;
+    }
+
+    private function isSharedWithUser(string $tool, int $postId, int $userId): bool
+    {
+        return $this->advancedSharingEnabled
+            && 1 === (int) api_get_item_visibility(
+                api_get_course_info_by_id($this->course->getId()),
+                $tool,
+                $postId,
+                $this->session ? $this->session->getId() : 0,
+                $userId,
+                'visible'
+            );
+    }
+
+    private function itemBelongsToCurrentCourse(Portfolio $item): bool
+    {
         $itemSession = $item->getSession();
-        if (null !== $itemSession) {
-            $sessionId = (int) $itemSession->getId();
-            $courseInfo = api_get_course_info($courseCode);
-            if (empty($courseInfo)) {
-                return false;
-            }
 
-            return CourseManager::is_user_subscribed_in_course($currentUserId, $courseCode, true, $sessionId)
-                || SessionManager::isUserSubscribedAsStudent($sessionId, $currentUserId)
-                || api_is_coach($sessionId, (int) $itemCourse->getId());
+        if (!$item->getCourse() || $item->getCourse()->getId() !== $this->course->getId()) {
+            return false;
         }
 
-        $visibility = (int) $itemCourse->getVisibility();
-        if (COURSE_VISIBILITY_HIDDEN === $visibility || COURSE_VISIBILITY_CLOSED === $visibility) {
-            return CourseManager::is_course_teacher($currentUserId, $courseCode);
+        if (!$itemSession) {
+            return !$this->session
+                || true === api_get_configuration_value('portfolio_show_base_course_post_in_sessions');
         }
 
-        if (COURSE_VISIBILITY_OPEN_WORLD === $visibility || COURSE_VISIBILITY_OPEN_PLATFORM === $visibility) {
+        return $this->session && $itemSession->getId() === $this->session->getId();
+    }
+
+    /**
+     * "Visible" means visible to the members of the course when the item belongs to one,
+     * and to everyone when it does not.
+     */
+    private function canViewItemOutsideCourse(Portfolio $item, int $userId): bool
+    {
+        $course = $item->getCourse();
+
+        if (!$course || api_is_platform_admin()) {
             return true;
         }
 
-        return CourseManager::is_user_subscribed_in_course($currentUserId, $courseCode);
+        $session = $item->getSession();
+
+        if (!$session) {
+            return CourseManager::is_user_subscribed_in_course($userId, $course->getCode());
+        }
+
+        return false !== SessionManager::get_user_status_in_course_session($userId, $course->getId(), $session->getId())
+            || api_is_coach($session->getId(), $course->getId(), false);
     }
 }

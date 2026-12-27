@@ -1633,6 +1633,17 @@ class DocumentManager
     }
 
     /**
+     * Whether the path is the one of a deleted document, or of the content of a deleted folder.
+     * Only a platform admin can still read them.
+     *
+     * @see DocumentManager::delete_document()
+     */
+    public static function isDeletedPath(string $path): bool
+    {
+        return 1 === preg_match('#_DELETED_\d+(/|$)#', $path);
+    }
+
+    /**
      * Return true if the documentpath have visibility=1 as
      * item_property (you should use the is_visible_by_id).
      *
@@ -1667,6 +1678,10 @@ class DocumentManager
         $hasAccess = api_is_allowed_in_course() || api_is_platform_admin() || $drhAccessContent || $sessionAdminAccessContent;
 
         if (false === $hasAccess) {
+            return false;
+        }
+
+        if (self::isDeletedPath($doc_path) && !api_is_platform_admin()) {
             return false;
         }
 
@@ -1884,6 +1899,11 @@ class DocumentManager
                 if (isset($item_info['visibility'])) {
                     if ($admins_can_see_everything && api_is_platform_admin()) {
                         return true;
+                    }
+
+                    // The visibility chosen in the session does not bring back a document deleted in the course.
+                    if (2 == $item_info['visibility']) {
+                        return false;
                     }
                 }
 

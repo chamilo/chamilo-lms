@@ -377,6 +377,10 @@ if ($action && Security::check_token('get')) {
             if (empty($document_data)) {
                 api_not_allowed();
             }
+            // Only an admin can still read a deleted document
+            if (DocumentManager::isDeletedPath($document_data['path']) && !api_is_platform_admin()) {
+                api_not_allowed(true);
+            }
             // Launch event
             Event::event_download($document_data['url']);
 

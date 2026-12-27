@@ -113,7 +113,9 @@ if (Security::check_abs_path($sys_course_path.$doc_url, $sys_course_path.'/')) {
         $is_visible = DocumentManager::is_visible($doc_url_thumbs, $_course, api_get_session_id());
     }
 
-    if (!api_is_allowed_to_edit() && !$is_visible) {
+    $canSeeHidden = api_is_allowed_to_edit() && (!DocumentManager::isDeletedPath($doc_url) || api_is_platform_admin());
+
+    if (!$canSeeHidden && !$is_visible) {
         echo Display::return_message(get_lang('ProtectedDocument'), 'error'); //api_not_allowed backbutton won't work.
         exit; // You shouldn't be here anyway.
     }

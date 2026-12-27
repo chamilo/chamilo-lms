@@ -13,6 +13,7 @@ use Chamilo\CourseBundle\Entity\CCourseSetting;
 use Chamilo\CourseBundle\Entity\CStudentPublication;
 use Chamilo\CourseBundle\Repository\CStudentPublicationRepository;
 use Chamilo\Tests\ChamiloTestTrait;
+use DateTime;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -38,6 +39,31 @@ class AssignmentSubmissionRulesTest extends WebTestCase
         $client->request(
             'DELETE',
             '/assignments/submissions/'.$submission->getIid().'?cid='.$ctx['course']->getId(),
+            [],
+            [],
+            ['HTTP_SEC_FETCH_SITE' => 'same-origin']
+        );
+
+        $this->assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
+        $this->assertNotNull($this->findSubmission($submission->getIid()), 'The submission must not have been deleted.');
+    }
+
+    /**
+     * CAssignmentDeleteProcessor (the API Platform route's own Delete operation, a sibling to
+     * the legacy deleteSubmission() route covered above) only checked DELETE on the resource
+     * node, the same gap: a student is the submission's creator, so ResourceNodeVoter grants it
+     * regardless of MobileAssignmentSubmissionAccess::capabilities().
+     */
+    public function testStudentCannotDeleteOwnSubmissionViaApiPlatformByDefault(): void
+    {
+        $client = static::createClient();
+        $ctx = $this->bootstrap('del_api_default');
+        $submission = $this->createSubmission($ctx);
+
+        $client->loginUser($ctx['student']);
+        $client->request(
+            'DELETE',
+            '/api/c_assignments/'.$submission->getIid().'?cid='.$ctx['course']->getId(),
             [],
             [],
             ['HTTP_SEC_FETCH_SITE' => 'same-origin']
@@ -87,6 +113,35 @@ class AssignmentSubmissionRulesTest extends WebTestCase
 
         $this->assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
         $this->assertNotNull($this->findSubmission($submission->getIid()), 'A graded submission must not be deletable by its student.');
+    }
+
+    /**
+     * AssignmentController::uploadCorrectionsPackage() records a qualification date and an
+     * uploaded correction but, before this fix, never set qualificatorId -- the only field
+     * capabilities() checked to detect a reviewed submission. A submission corrected that way
+     * must stay locked exactly like one graded through the normal qualification flow.
+     */
+    public function testStudentCannotDeleteASubmissionReviewedOnlyThroughACorrectionUpload(): void
+    {
+        $client = static::createClient();
+        $ctx = $this->bootstrap('del_correction_reviewed');
+        $this->allowStudentsToDeleteOwnPublication($ctx['course']);
+        $submission = $this->createSubmission($ctx);
+        // No qualificatorId set, matching what uploadCorrectionsPackage() wrote before this fix.
+        $submission->setDateOfQualification(new DateTime());
+        $this->getEntityManager()->flush();
+
+        $client->loginUser($ctx['student']);
+        $client->request(
+            'DELETE',
+            '/assignments/submissions/'.$submission->getIid().'?cid='.$ctx['course']->getId(),
+            [],
+            [],
+            ['HTTP_SEC_FETCH_SITE' => 'same-origin']
+        );
+
+        $this->assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
+        $this->assertNotNull($this->findSubmission($submission->getIid()), 'A corrected submission must not be deletable by its student.');
     }
 
     public function testStudentCanDeleteOwnUnreviewedSubmissionWhenCourseSettingAllowsIt(): void

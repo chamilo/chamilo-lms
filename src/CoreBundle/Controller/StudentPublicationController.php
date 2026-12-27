@@ -264,7 +264,8 @@ class StudentPublicationController extends AbstractController
         }
 
         $blocked = 1 !== (int) api_get_course_setting('student_delete_own_publication')
-            || $submission->getQualificatorId() > 0;
+            || $submission->getQualificatorId() > 0
+            || null !== $submission->getDateOfQualification();
 
         if (!$delete) {
             $blocked = $blocked
@@ -580,6 +581,8 @@ class StudentPublicationController extends AbstractController
                     $submission->setQualification(0);
                     $submission->setDateOfQualification(new DateTime());
                     $submission->setAccepted(true);
+                    // Marks the submission as reviewed, so its student can no longer change it.
+                    $submission->setQualificatorId((int) $this->getUser()?->getId());
                     $em->persist($submission);
 
                     $uploaded++;

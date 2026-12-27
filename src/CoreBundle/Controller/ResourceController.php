@@ -788,8 +788,11 @@ class ResourceController extends AbstractResourceController implements CourseCon
 
         // Defense-in-depth: social post and blog attachments must never render HTML inline (XSS mitigation).
         // This covers files uploaded before the MIME-type allowlist was introduced.
+        // Keyed on the node's own resource type, not the `{type}` URL segment: the segment is
+        // chosen by the client, so requesting the same node UUID through a different route must
+        // not drop the protection.
         $isSocialAttachment = \in_array(
-            (string) $request->attributes->get('type'),
+            $resourceNode->getResourceType()?->getTitle(),
             ['social_post_attachments', 'blog'],
             true
         );
@@ -807,12 +810,17 @@ class ResourceController extends AbstractResourceController implements CourseCon
             true
         );
 
+        // Same for files exchanged through the Dropbox tool: any course member can upload one,
+        // keyed on the node type, not the `{type}` URL segment, so requesting it through a
+        // different route cannot drop the protection.
+        $isDropboxFile = 'dropbox' === $resourceNode->getResourceType()?->getTitle();
+
         // Such files are always delivered as a neutral download, so the browser can never
         // execute them in the Chamilo origin, whatever the requested mode is.
         // XML counts too (an XHTML document runs script), except SVG, which is sanitized below.
         $isPersonalFile = $resourceNodeRepo->isPersonalFileNode($resourceNode);
 
-        $forceSocialHtmlDownload = ($isSocialAttachment || $isAttemptFile || $isMessageAttachment || $isAssignmentFile || $isPersonalFile)
+        $forceSocialHtmlDownload = ($isSocialAttachment || $isAttemptFile || $isMessageAttachment || $isAssignmentFile || $isDropboxFile || $isPersonalFile)
             && (str_contains($mimeType, 'html')
                 || (str_contains($mimeType, 'xml') && !str_contains($mimeType, 'svg')));
         if ($forceSocialHtmlDownload) {

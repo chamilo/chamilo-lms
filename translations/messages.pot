@@ -47360,3 +47360,6 @@ msgstr ""
 
 msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 msgstr ""
+
+msgid "Show this session folded by default in the classic course list."
+msgstr ""

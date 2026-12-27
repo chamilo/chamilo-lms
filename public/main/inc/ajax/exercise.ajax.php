@@ -25,7 +25,9 @@ $course_id = api_get_course_int_id();
 $session_id = isset($_REQUEST['session_id']) ? (int) $_REQUEST['session_id'] : api_get_session_id();
 $course_code = isset($_REQUEST['cidReq']) ? $_REQUEST['cidReq'] : api_get_course_id();
 $currentUserId = api_get_user_id();
-$exeId = isset($_REQUEST['exe_id']) ? $_REQUEST['exe_id'] : 0;
+// Cast once, here: every later use (including the row lock taken before saving an attempt) must
+// resolve to the exact same id as this first read, never a different type coercion of it.
+$exeId = isset($_REQUEST['exe_id']) ? (int) $_REQUEST['exe_id'] : 0;
 
 switch ($action) {
     case 'get_exercise_by_course':
@@ -509,7 +511,19 @@ switch ($action) {
         // made, instead of leaving the attempt half-rewritten.
         $lockConnection = Container::getEntityManager()->getConnection();
         $lockConnection->beginTransaction();
-        $lockConnection->executeQuery('SELECT exe_id FROM track_e_exercises WHERE exe_id = ? FOR UPDATE', [$exeId]);
+        // $exeId was already cast to int where first read (line 28), so this lock and the ORM re-fetch
+        // just below are guaranteed to resolve to the same row. Fail closed immediately if the row is
+        // gone (e.g. deleted by a concurrent request that won its own race), rather than relying only
+        // on attemptCanBeSaved() further down to notice an empty re-fetch.
+        $lockedId = $lockConnection->fetchOne('SELECT exe_id FROM track_e_exercises WHERE exe_id = ? FOR UPDATE', [$exeId]);
+        if (false === $lockedId) {
+            $lockConnection->rollBack();
+            echo json_encode(['error' => true]);
+            if ($debug) {
+                error_log("User $currentUserId cannot save attempt #$exeId: attempt no longer exists");
+            }
+            exit;
+        }
         // Re-fetch the full row now that it is locked: everything computed below (score, LP ids,
         // duration, data_tracking...) must come from this fresh read, never from the unlocked one
         // above, which a concurrent request could have changed in the meantime.

@@ -13,11 +13,27 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Repository\SessionRepository;
+use Chamilo\CoreBundle\Settings\SettingsManager;
+use Chamilo\CourseBundle\Entity\CAnnouncement;
+use Chamilo\CourseBundle\Entity\CAnnouncementAttachment;
 use Chamilo\CourseBundle\Entity\CAssignment;
+use Chamilo\CourseBundle\Entity\CAssignmentRelUser;
+use Chamilo\CourseBundle\Entity\CCalendarEvent;
+use Chamilo\CourseBundle\Entity\CCalendarEventAttachment;
+use Chamilo\CourseBundle\Entity\CChatConversation;
 use Chamilo\CourseBundle\Entity\CDocument;
+use Chamilo\CourseBundle\Entity\CForum;
+use Chamilo\CourseBundle\Entity\CForumCategory;
+use Chamilo\CourseBundle\Entity\CForumPost;
+use Chamilo\CourseBundle\Entity\CForumThread;
 use Chamilo\CourseBundle\Entity\CGroup;
 use Chamilo\CourseBundle\Entity\CGroupRelUser;
+use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Entity\CNotebook;
+use Chamilo\CourseBundle\Entity\CQuizQuestion;
+use Chamilo\CourseBundle\Entity\CSurvey;
+use Chamilo\CourseBundle\Entity\CWiki;
+use Chamilo\CourseBundle\Repository\CAnnouncementAttachmentRepository;
 use Chamilo\CourseBundle\Repository\CDocumentRepository;
 use Chamilo\CourseBundle\Repository\CGroupRepository;
 use Chamilo\Tests\AbstractApiTest;
@@ -83,6 +99,74 @@ final class ResourceNodeListAccessApiTest extends AbstractApiTest
     }
 
     /**
+     * Some links are published to the whole course although the tool shows the item to a few of its members only.
+     */
+    public function testALearnerDoesNotListWhatTheToolKeepsFromThem(): void
+    {
+        $s = $this->scenario(Course::REGISTERED);
+        $this->createRestrictedItems($s['prefix'], $s['course'], $s['users']['other teacher'], $s['users']['learner']);
+
+        $teacherOnly = ['announcement file', 'event file', 'hidden thread', 'learning path', 'question', 'survey', 'wiki'];
+
+        self::assertSame(
+            ['assignment', 'open assignment', 'open forum', 'open thread', 'private announcement', 'published', 'submission'],
+            $this->listedNodes($s['users']['learner'], $s['prefix'])
+        );
+        self::assertSame(
+            ['notebook', 'open assignment', 'open forum', 'open thread', 'published'],
+            $this->listedNodes($s['users']['classmate'], $s['prefix'])
+        );
+        self::assertSame(['published'], $this->listedFiles($s['users']['classmate'], $s['prefix']));
+
+        // The creator of an item always lists it, so read it as another teacher of the course.
+        $listed = $this->listedNodes($s['author'], $s['prefix']);
+        self::assertSame($teacherOnly, array_values(array_intersect($listed, $teacherOnly)));
+        self::assertNotContains('private chat', $listed);
+        // Deleting a document keeps its node, its file and its link.
+        self::assertNotContains('deleted document', $listed);
+        self::assertNotContains('deleted document', $this->listedNodes($s['users']['other teacher'], $s['prefix']));
+    }
+
+    #[DataProvider('closedSessions')]
+    public function testAClosedSessionIsNotListed(string $start, string $end, int $visibility, array $learner, array $coach): void
+    {
+        $s = $this->scenario(Course::REGISTERED);
+        $s['session']->setAccessStartDate(new DateTime($start))->setAccessEndDate(new DateTime($end))
+            ->setCoachAccessEndDate(new DateTime($end))->setVisibility($visibility)
+        ;
+        $this->getEntityManager()->flush();
+
+        self::assertSame($learner, $this->listedNodes($s['users']['session learner'], $s['prefix']));
+        self::assertSame($coach, $this->listedNodes($s['users']['session coach'], $s['prefix']));
+        self::assertSame($coach, $this->listedNodes($s['users']['general coach'], $s['prefix']));
+    }
+
+    public static function closedSessions(): iterable
+    {
+        $learner = ['published', 'session', 'session submission'];
+        $coach = ['published', 'session', 'session draft', 'session submission'];
+
+        // Their own submission stays theirs, and the coaches prepare a session before it starts.
+        yield 'not started' => ['+1 day', '+2 days', Session::INVISIBLE, ['session submission'], $coach];
+
+        yield 'ended and invisible' => ['-2 days', '-1 day', Session::INVISIBLE, ['session submission'], []];
+
+        yield 'ended and still readable' => ['-2 days', '-1 day', Session::READ_ONLY, $learner, $coach];
+    }
+
+    public function testASuspendedLearnerDoesNotListTheCourseAsAVisitor(): void
+    {
+        $s = $this->scenario(Course::OPEN_WORLD);
+        self::getContainer()->get(SettingsManager::class)->updateSetting('workflows.teacher_defined_student_access_to_course', 'true');
+        $s['course']->getSubscriptionByUser($s['users']['learner'])->setVisibility(0);
+        $this->getEntityManager()->flush();
+
+        self::assertSame(['submission'], $this->listedNodes($s['users']['learner'], $s['prefix']));
+        self::assertSame(['notebook', 'published'], $this->listedNodes($s['users']['classmate'], $s['prefix']));
+        self::assertSame(['published'], $this->listedNodes($s['users']['outsider'], $s['prefix']));
+    }
+
+    /**
      * @return array<int, string>
      */
     private function listedNodes(User $user, string $prefix): array
@@ -116,7 +200,7 @@ final class ResourceNodeListAccessApiTest extends AbstractApiTest
     }
 
     /**
-     * @return array{prefix: string, users: array<string, User>}
+     * @return array{prefix: string, course: Course, session: Session, author: User, users: array<string, User>}
      */
     private function scenario(int $visibility, string $password = ''): array
     {
@@ -183,7 +267,85 @@ final class ResourceNodeListAccessApiTest extends AbstractApiTest
         }
         $em->flush();
 
-        return ['prefix' => $prefix, 'users' => $users];
+        return ['prefix' => $prefix, 'course' => $course, 'session' => $session, 'author' => $author, 'users' => $users];
+    }
+
+    private function createRestrictedItems(string $prefix, Course $course, User $creator, User $recipient): void
+    {
+        $em = $this->getEntityManager();
+        $add = static function (AbstractResource $resource, ?AbstractResource $parent = null) use ($em, $course, $creator): void {
+            $resource->setParent($parent ?? $course)->setCreator($creator);
+            $em->persist($resource->addCourseLink($course));
+        };
+        $announcement = fn (string $title): CAnnouncement => (new CAnnouncement())
+            ->setTitle($prefix.'_'.$title)->setContent('')->setParent($course)->setCreator($creator)->addUserLink($recipient, $course)
+        ;
+
+        $private = $announcement('private announcement');
+        $hidden = $announcement('hidden announcement');
+        $em->persist($private);
+        $em->persist($hidden);
+        $file = (new CAnnouncementAttachment())->setFilename($prefix.'_announcement file')
+            ->setPath(uniqid('announce_', true))->setSize(7)->setAnnouncement($private)
+        ;
+        $add($file, $private);
+
+        $event = (new CCalendarEvent())->setTitle($prefix.'_draft event')->setContent('')
+            ->setStartDate(new DateTime())->setEndDate(new DateTime('+1 hour'))->setParent($course)->setCreator($creator)
+            ->addCourseLink($course, null, null, ResourceLink::VISIBILITY_DRAFT)
+        ;
+        $em->persist($event);
+        $add((new CCalendarEventAttachment())->setFilename($prefix.'_event file')->setComment('')->setEvent($event), $event);
+
+        $add((new CQuizQuestion())->setQuestion($prefix.'_question')->setPonderation(1)->setPosition(1)->setType(1)->setLevel(1));
+        $add((new CChatConversation())->setTitle($prefix.'_private chat'));
+        $add(
+            (new CSurvey())->setCode($prefix.'_survey')->setTitle($prefix.'_survey')->setLang('en_US')->setSurveythanks('')
+                ->setAnonymous('0')->setVisibleResults(0)->setIsShared('0')->setTemplate('template')->setSurveyType(0)->setSurveyVersion('')
+        );
+        $add((new CLp())->setTitle($prefix.'_learning path')->setLpType(CLp::LP_TYPE)->setSubscribeUsers(1));
+
+        $assignment = (new CAssignment())->setTitle($prefix.'_assignment')->setFiletype('folder')->setUser($creator);
+        $add($assignment);
+        $em->persist((new CAssignmentRelUser())->setPublication($assignment)->setUser($recipient));
+        $add((new CAssignment())->setTitle($prefix.'_open assignment')->setFiletype('folder')->setUser($creator));
+
+        $category = (new CForumCategory())->setTitle('Category '.$prefix)->setCatComment('');
+        $add($category);
+        foreach (['open', 'hidden'] as $state) {
+            $forum = (new CForum())->setTitle($prefix.'_'.$state.' forum')->setForumCategory($category)->setParent($course)->setCreator($creator)
+                ->addCourseLink($course, null, null, 'open' === $state ? ResourceLink::VISIBILITY_PUBLISHED : ResourceLink::VISIBILITY_DRAFT)
+            ;
+            $em->persist($forum);
+            $thread = (new CForumThread())->setTitle($prefix.'_'.$state.' thread')->setThreadDate(new DateTime())->setForum($forum)->setUser($creator);
+            $add($thread);
+            $add(
+                (new CForumPost())->setTitle('Post')->setPostText('')->setThread($thread)->setForum($forum)->setUser($creator)
+                    ->setPostDate(new DateTime())->setVisible(true)->setStatus(CForumPost::STATUS_VALIDATED),
+                $thread
+            );
+        }
+
+        $add(
+            (new CWiki())->setCId((int) $course->getId())->setPageId(0)->setReflink('wiki')->setTitle($prefix.'_wiki')->setContent('')
+                ->setUserId((int) $creator->getId())->setGroupId(0)->setSessionId(0)->setDtime(new DateTime())->setAddlock(1)->setEditlock(0)
+                ->setVisibility(0)->setAddlockDisc(1)->setVisibilityDisc(1)->setRatinglockDisc(1)->setAssignment(0)->setComment('')
+                ->setProgress('0')->setScore(0)->setVersion(1)->setIsEditing(0)->setTimeEdit(null)->setHits(0)->setLinksto('')->setTag('')->setUserIp('')
+        );
+
+        $deleted = $this->document($prefix.'_deleted document', $creator);
+        $add($deleted);
+        $em->flush();
+        $em->remove($deleted);
+
+        foreach ($hidden->getResourceNode()->getResourceLinks() as $link) {
+            $link->setVisibility(ResourceLink::VISIBILITY_DRAFT);
+        }
+        $em->flush();
+        self::getContainer()->get(CAnnouncementAttachmentRepository::class)
+            ->addFileFromString($file, $file->getFilename(), 'text/plain', 'content')
+        ;
+        $em->flush();
     }
 
     private function document(string $title, User $creator): CDocument

@@ -52,7 +52,7 @@ $tpl->assign('group_form', '');
 $tpl->assign('schedule_meeting_form', '');
 $tpl->assign('meetings', []);
 
-$action = isset($_REQUEST['action']) ? (string) $_REQUEST['action'] : '';
+$action = isset($_POST['action']) ? (string) $_POST['action'] : '';
 
 $isManager = $plugin->userIsCourseConferenceManager();
 if ($isManager) {
@@ -77,32 +77,18 @@ if ($isManager) {
 
     switch ($action) {
         case 'delete':
-            $meetingId = isset($_REQUEST['meetingId']) ? (int) $_REQUEST['meetingId'] : 0;
+            $meetingId = isset($_POST['meetingId']) ? (int) $_POST['meetingId'] : 0;
             $meeting = $meetingId > 0 ? $plugin->getMeetingRepository()->findOneBy(['meetingId' => $meetingId]) : null;
-
-            $meetingSessionId = ($meeting && $meeting->getSession()) ? $meeting->getSession()->getId() : 0;
-            $meetingGroupId = ($meeting && $meeting->getGroup()) ? $meeting->getGroup()->getIid() : 0;
-            $currentSessionId = $session ? $session->getId() : 0;
-            $currentGroupId = $group ? $group->getIid() : 0;
-
-            // The meeting must belong to the course/session/group actually being browsed (not
-            // just "some course"), and the request must carry this page's own CSRF token: this
-            // was a state-changing plain GET link that deleted ANY course's meeting, checking
-            // only that it was a course meeting at all.
+            // The manager of this course has no right on the meetings of another course, session or group.
             if ($meeting
                 && $meeting->isCourseMeeting()
-                && $meeting->getCourse()->getId() === $course->getId()
-                && $meetingSessionId === $currentSessionId
-                && $meetingGroupId === $currentGroupId
-                && Security::check_token('get')
+                && $plugin->meetingMatchesCurrentCourseContext($meeting)
+                && Security::check_token('post')
             ) {
                 $plugin->deleteMeeting($meeting, api_get_self().'?'.api_get_cidreq());
             }
             break;
     }
-
-    // A fresh token for the delete links generated below (the one checked above, if any, is spent).
-    $tpl->assign('delete_token', Security::get_token());
 
     $user = api_get_user_entity(api_get_user_id());
 
@@ -138,5 +124,6 @@ try {
 }
 
 $tpl->assign('is_manager', $isManager);
+$tpl->assign('sec_token', Security::get_existing_token());
 $tpl->assign('content', $tpl->fetch('Zoom/view/start.tpl'));
 $tpl->display_one_col_template();

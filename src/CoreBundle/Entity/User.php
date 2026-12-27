@@ -205,7 +205,7 @@ class User implements UserInterface, EquatableInterface, ResourceInterface, Reso
         'user_export',
         'user:read',
         'user:read:public',
-        'user:write',
+        'user:admin:write',
         'course:read',
         'course_rel_user:read',
         'resource_node:read',
@@ -268,7 +268,7 @@ class User implements UserInterface, EquatableInterface, ResourceInterface, Reso
     #[ORM\Column(name: 'locale', type: 'string', length: 10)]
     protected string $locale;
 
-    #[Groups(['user:write'])]
+    #[Groups(['user:admin:write'])]
     protected ?string $plainPassword = null;
 
     #[ORM\Column(name: 'password', type: 'string', length: 255)]
@@ -293,7 +293,7 @@ class User implements UserInterface, EquatableInterface, ResourceInterface, Reso
     #[ORM\Column(name: 'locked', type: 'boolean')]
     protected bool $locked;
 
-    #[Groups(['user:read', 'user:write'])]
+    #[Groups(['user:read', 'user:admin:write'])]
     #[ORM\Column(name: 'expired', type: 'boolean')]
     protected bool $expired;
 
@@ -306,7 +306,7 @@ class User implements UserInterface, EquatableInterface, ResourceInterface, Reso
     #[ORM\Column(name: 'date_of_birth', type: 'datetime', nullable: true)]
     protected ?DateTime $dateOfBirth = null;
 
-    #[Groups(['user:read', 'user:write'])]
+    #[Groups(['user:read', 'user:admin:write'])]
     #[ORM\Column(name: 'expires_at', type: 'datetime', nullable: true)]
     protected ?DateTime $expiresAt;
 
@@ -801,7 +801,7 @@ class User implements UserInterface, EquatableInterface, ResourceInterface, Reso
     #[ORM\OneToMany(mappedBy: 'user', targetEntity: UserAuthSource::class, cascade: ['persist'], orphanRemoval: true)]
     private Collection $authSources;
 
-    #[Groups(['user:read', 'user:write'])]
+    #[Groups(['user:read', 'user:admin:write'])]
     #[ORM\Column(name: 'password_updated_at', type: 'datetime', nullable: true)]
     protected ?DateTimeInterface $passwordUpdatedAt = null;
 

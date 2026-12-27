@@ -123,14 +123,13 @@ class Cc1p3Convert extends CcBase
 
         // Ensure /document/commoncartridge exists (Chamilo 2 resource tree)
         if (!empty($forumValues) || !empty($quizValues) || !empty($documentValues) || !empty($linkValues)) {
-            $courseInfo = api_get_course_info();
-            $courseEntity = api_get_course_entity($courseInfo['real_id']);
-            $sessionEnt = api_get_session_entity((int) api_get_session_id());
-            $groupEnt = api_get_group_entity(0);
+            $courseEntity = Container::getCidReqHelper()->getDoctrineCourseEntity();
+            $sessionEnt = Container::getCidReqHelper()->getDoctrineSessionEntity();
+            $groupEnt = Container::getCidReqHelper()->getDoctrineGroupEntity();
 
             $docRepo = Container::getDocumentRepository();
 
-            $ensureFolder = function (string $relPath) use ($docRepo, $courseEntity, $courseInfo, $sessionEnt, $groupEnt): int {
+            $ensureFolder = function (string $relPath) use ($docRepo, $courseEntity, $sessionEnt, $groupEnt): int {
                 $rel = '/'.ltrim($relPath, '/');
                 if ('/' === $rel || '' === $rel) {
                     return 0;
@@ -160,7 +159,7 @@ class Cc1p3Convert extends CcBase
                     }
 
                     $entity = DocumentManager::addDocument(
-                        ['real_id' => $courseInfo['real_id'], 'code' => $courseInfo['code']],
+                        ['real_id' => $courseEntity->getId(), 'code' => $courseEntity->getCode()],
                         $accum,
                         'folder',
                         0,

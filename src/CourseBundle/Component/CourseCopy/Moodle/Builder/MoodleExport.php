@@ -127,14 +127,14 @@ class MoodleExport
             @error_log('[MoodleExport::export] Created tempDir='.$tempDir);
         }
 
-        $courseInfo = api_get_course_info($courseId);
-        if (!$courseInfo) {
+        $courseEntity = Container::getCourseRepository()->findOneByCode($courseId);
+        if (null === $courseEntity) {
             @error_log('[MoodleExport::export] ERROR CourseNotFound id='.$courseId);
 
             throw new Exception(Container::getTranslator()->trans('Course not found'));
         }
 
-        $backupCourseId = (int) ($courseInfo['real_id'] ?? 0);
+        $backupCourseId = (int) $courseEntity->getId();
         $backupCourseContextId = $this->buildBackupCourseContextId($backupCourseId);
         self::setBackupCourseContext($backupCourseId, $backupCourseContextId);
 
@@ -674,13 +674,13 @@ class MoodleExport
      */
     private function createMoodleBackupXml(string $destinationDir, int $version, array $activities, array $sections): void
     {
-        $courseInfo = api_get_course_info((string) ($this->course->code ?? ''));
+        $courseEntity = Container::getCourseRepository()->findOneByCode((string) ($this->course->code ?? ''));
         $backupId = md5(bin2hex(random_bytes(16)));
         $siteHash = md5(bin2hex(random_bytes(16)));
         $wwwRoot = Container::$container->get(AccessUrlHelper::class)->getRequestBaseUrl();
 
-        $courseStartDate = !empty($courseInfo['creation_date'])
-            ? strtotime((string) $courseInfo['creation_date'])
+        $courseStartDate = null !== $courseEntity
+            ? strtotime($courseEntity->getCreationDate()->format('Y-m-d H:i:s'))
             : time();
 
         $courseEndDate = $courseStartDate + (365 * 24 * 60 * 60);
@@ -744,7 +744,7 @@ class MoodleExport
         $xmlContent .= '<moodle_backup>'.PHP_EOL;
         $xmlContent .= '  <information>'.PHP_EOL;
 
-        $xmlContent .= '    <name>backup-'.htmlspecialchars((string) ($courseInfo['code'] ?? 'course')).'.mbz</name>'.PHP_EOL;
+        $xmlContent .= '    <name>backup-'.htmlspecialchars($courseEntity?->getCode() ?? 'course').'.mbz</name>'.PHP_EOL;
         $xmlContent .= '    <moodle_version>'.(3 === $version ? '2021051718' : '2022041900').'</moodle_version>'.PHP_EOL;
         $xmlContent .= '    <moodle_release>'.(3 === $version ? '3.11.18 (Build: 20231211)' : '4.x version here').'</moodle_release>'.PHP_EOL;
         $xmlContent .= '    <backup_version>'.(3 === $version ? '2021051700' : '2022041900').'</backup_version>'.PHP_EOL;
@@ -755,10 +755,10 @@ class MoodleExport
         $xmlContent .= '    <include_file_references_to_external_content>0</include_file_references_to_external_content>'.PHP_EOL;
         $xmlContent .= '    <original_wwwroot>'.$wwwRoot.'</original_wwwroot>'.PHP_EOL;
         $xmlContent .= '    <original_site_identifier_hash>'.$siteHash.'</original_site_identifier_hash>'.PHP_EOL;
-        $xmlContent .= '    <original_course_id>'.htmlspecialchars((string) ($courseInfo['real_id'] ?? 0)).'</original_course_id>'.PHP_EOL;
+        $xmlContent .= '    <original_course_id>'.htmlspecialchars((string) ($courseEntity?->getId() ?? 0)).'</original_course_id>'.PHP_EOL;
         $xmlContent .= '    <original_course_format>'.Container::getTranslator()->trans('Topics').'</original_course_format>'.PHP_EOL;
-        $xmlContent .= '    <original_course_fullname>'.htmlspecialchars((string) ($courseInfo['title'] ?? '')).'</original_course_fullname>'.PHP_EOL;
-        $xmlContent .= '    <original_course_shortname>'.htmlspecialchars((string) ($courseInfo['code'] ?? '')).'</original_course_shortname>'.PHP_EOL;
+        $xmlContent .= '    <original_course_fullname>'.htmlspecialchars((string) $courseEntity?->getTitle()).'</original_course_fullname>'.PHP_EOL;
+        $xmlContent .= '    <original_course_shortname>'.htmlspecialchars((string) $courseEntity?->getCode()).'</original_course_shortname>'.PHP_EOL;
         $xmlContent .= '    <original_course_startdate>'.$courseStartDate.'</original_course_startdate>'.PHP_EOL;
         $xmlContent .= '    <original_course_enddate>'.$courseEndDate.'</original_course_enddate>'.PHP_EOL;
         $xmlContent .= '    <original_course_contextid>'.self::getBackupCourseContextId().'</original_course_contextid>'.PHP_EOL;
@@ -812,8 +812,8 @@ class MoodleExport
         }
 
         $xmlContent .= '      <course>'.PHP_EOL;
-        $xmlContent .= '        <courseid>'.($courseInfo['real_id'] ?? 0).'</courseid>'.PHP_EOL;
-        $xmlContent .= '        <title>'.htmlspecialchars((string) ($courseInfo['title'] ?? '')).'</title>'.PHP_EOL;
+        $xmlContent .= '        <courseid>'.($courseEntity?->getId() ?? 0).'</courseid>'.PHP_EOL;
+        $xmlContent .= '        <title>'.htmlspecialchars((string) $courseEntity?->getTitle()).'</title>'.PHP_EOL;
         $xmlContent .= '        <directory>course</directory>'.PHP_EOL;
         $xmlContent .= '      </course>'.PHP_EOL;
 

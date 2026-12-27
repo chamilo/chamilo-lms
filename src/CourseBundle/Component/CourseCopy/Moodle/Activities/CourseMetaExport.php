@@ -179,12 +179,12 @@ class CourseMetaExport
     {
         $tools = [];
         $courseId = (int) ($this->course->info['real_id'] ?? 0);
-        if ($courseId <= 0 || !\function_exists('api_get_course_entity')) {
+        if ($courseId <= 0) {
             return ['tools' => $tools];
         }
 
         try {
-            $courseEntity = api_get_course_entity($courseId);
+            $courseEntity = Container::getCourseRepository()->find($courseId);
             if (!$courseEntity instanceof Course) {
                 return ['tools' => $tools];
             }
@@ -299,7 +299,7 @@ class CourseMetaExport
         }
 
         try {
-            $courseEntity = api_get_course_entity($courseId);
+            $courseEntity = Container::getCourseRepository()->find($courseId);
             if (!$courseEntity instanceof Course || null === $courseEntity->getResourceNode()) {
                 return null;
             }

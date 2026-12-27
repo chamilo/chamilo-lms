@@ -260,21 +260,14 @@ class CourseBuilder
 
         // Resolve current course entity if not provided.
         if (!$course instanceof CourseEntity) {
-            $courseInfo = api_get_course_info();
-            $courseCode = (string) ($courseInfo['code'] ?? '');
-            if ('' === $courseCode) {
+            $context = Container::getCidReqHelper();
+            $course = $context->getDoctrineCourseEntity();
+            if (!$course instanceof CourseEntity) {
                 return;
             }
 
-            /** @var CourseEntity|null $resolved */
-            $resolved = $this->em->getRepository(CourseEntity::class)->findOneBy(['code' => $courseCode]);
-            if (!$resolved instanceof CourseEntity) {
-                return;
-            }
-
-            $course = $resolved;
-            if (null === $session && api_get_session_id() > 0) {
-                $session = $this->em->getRepository(SessionEntity::class)->find(api_get_session_id());
+            if (null === $session && (int) $context->getSessionId() > 0) {
+                $session = $context->getDoctrineSessionEntity();
                 if (!$session instanceof SessionEntity) {
                     return;
                 }

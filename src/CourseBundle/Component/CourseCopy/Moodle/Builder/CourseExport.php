@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\CourseBundle\Component\CourseCopy\Moodle\Builder;
 
+use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CourseBundle\Component\CourseCopy\Moodle\Activities\QuizExport;
 use Chamilo\CourseBundle\Component\CourseCopy\Resources\CalendarEvent;
 use Exception;
@@ -42,11 +43,17 @@ class CourseExport
     public function __construct(object $course, ?array $activities = [])
     {
         $this->course = $course;
-        $this->courseInfo = (array) (api_get_course_info($course->code) ?? []);
-
-        if (empty($this->courseInfo)) {
+        $entity = Container::getCourseRepository()->findOneByCode((string) $course->code);
+        if (null === $entity) {
             throw new Exception('Course not found.');
         }
+
+        $this->courseInfo = [
+            'real_id' => (int) $entity->getId(),
+            'code' => $entity->getCode(),
+            'title' => $entity->getTitle(),
+            'language' => $entity->getCourseLanguage(),
+        ];
 
         $this->activities = $activities ?? [];
     }

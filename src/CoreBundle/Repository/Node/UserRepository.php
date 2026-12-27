@@ -784,11 +784,6 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
             return false;
         }
 
-        $currentUser = $this->userHelper->getCurrent();
-        if (null !== $currentUser && ($currentUser->isAdmin() || $currentUser->isSuperAdmin())) {
-            return true;
-        }
-
         $allowSendMessageToAllUsers = $this->settingsManager->getSetting('allow_send_message_to_all_platform_users', true);
         $accessUrlId = $this->accessUrlHelper->isMultiple() ? (int) $this->accessUrlHelper->getCurrent()?->getId() : 1;
 
@@ -797,11 +792,48 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
         $this->addAccessUrlQueryBuilder($accessUrlId, $qb);
 
         if ('true' === $this->settingsManager->getSetting('allow_social_tool', true)) {
-            if ('true' !== $allowSendMessageToAllUsers) {
+            $currentUser = $this->userHelper->getCurrent();
+            $isPlatformAdmin = null !== $currentUser && ($currentUser->isAdmin() || $currentUser->isSuperAdmin());
+            if ('true' !== $allowSendMessageToAllUsers && !$isPlatformAdmin) {
                 $this->addOnlyMyFriendsQueryBuilder($currentUserId, $qb);
             }
         } elseif ('true' !== $allowSendMessageToAllUsers) {
             return false;
+        }
+
+        $qb
+            ->andWhere('u.id = :receiverId')
+            ->setParameter('receiverId', $receiverId, Types::INTEGER)
+        ;
+
+        return null !== $qb->getQuery()->getOneOrNullResult();
+    }
+
+    /**
+     * Whether $currentUserId may have $receiverId as a message recipient, mirroring who GET /api/users (the message
+     * composer's autocomplete) exposes: teachers, session managers and admins reach every active user, the
+     * platform setting opens it to everyone, and otherwise only a user related to the sender.
+     */
+    public function isReachableAsMessageRecipient(int $currentUserId, int $receiverId, bool $isPrivileged): bool
+    {
+        if ($isPrivileged) {
+            return true;
+        }
+
+        $qb = $this->createQueryBuilder('u');
+        $this->addActiveAndNotAnonUserQueryBuilder($qb);
+
+        if ('true' !== $this->settingsManager->getSetting('allow_send_message_to_all_platform_users', true)) {
+            $related = 'SELECT 1 FROM '.UserRelUser::class.' %1$s WHERE %1$s.%2$s = :senderId AND %1$s.%3$s = u
+                AND %1$s.relationType <> :deletedRel';
+            $qb
+                ->andWhere($qb->expr()->orX(
+                    $qb->expr()->exists(\sprintf($related, 'uru1', 'user', 'friend')),
+                    $qb->expr()->exists(\sprintf($related, 'uru2', 'friend', 'user'))
+                ))
+                ->setParameter('senderId', $currentUserId, Types::INTEGER)
+                ->setParameter('deletedRel', UserRelUser::USER_RELATION_TYPE_DELETED, Types::INTEGER)
+            ;
         }
 
         $qb

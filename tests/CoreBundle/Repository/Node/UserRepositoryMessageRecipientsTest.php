@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle\Repository\Node;
 
+use Chamilo\CoreBundle\Entity\AccessUrl;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
@@ -169,6 +170,44 @@ final class UserRepositoryMessageRecipientsTest extends KernelTestCase
         );
 
         self::assertTrue($repo->canSendMessageTo((int) $admin->getId(), (int) $stranger->getId()));
+    }
+
+    /**
+     * findUsersToSendMessage() applies addAccessUrlQueryBuilder() unconditionally, for every
+     * caller including a platform admin: in multi-URL mode, the current portal is still a hard
+     * boundary. canSendMessageTo() used to skip this filter entirely for an admin (an early
+     * return before the access-URL scoped query was even built), which would have let a portal
+     * admin message a user who only exists on a different portal.
+     */
+    public function testCanSendMessageToStaysWithinTheCurrentAccessUrlEvenForAPlatformAdmin(): void
+    {
+        $repo = self::getContainer()->get(UserRepository::class);
+        $admin = $this->getAdmin();
+        self::getContainer()->get(TokenStorageInterface::class)->setToken(
+            new UsernamePasswordToken($admin, 'main', $admin->getRoles())
+        );
+
+        $em = $this->getEntityManager();
+        $otherUrl = (new AccessUrl())->setUrl('https://cansend-other-portal.example.com/')->setActive(1);
+        $em->persist($otherUrl);
+        $em->flush();
+
+        // createUser() registers on the default portal; move the user to the other one, like a
+        // real user who only ever registered on that other portal.
+        $userOnOtherUrl = $this->createUser('cansend_other_portal_user');
+        self::getContainer()->get(Connection::class)->executeStatement(
+            'UPDATE access_url_rel_user SET access_url_id = ? WHERE user_id = ?',
+            [$otherUrl->getId(), $userOnOtherUrl->getId()]
+        );
+        // Even wide open (sendToAll), the portal boundary must still apply.
+        self::getContainer()->get(SettingsManager::class)
+            ->updateSetting('message.allow_send_message_to_all_platform_users', 'true')
+        ;
+
+        self::assertFalse(
+            $repo->canSendMessageTo((int) $admin->getId(), (int) $userOnOtherUrl->getId()),
+            'An admin of one portal must not reach a user who only exists on another portal.'
+        );
     }
 
     public function testMessageAjaxSendMessageSourceReChecksTheRecipientServerSide(): void

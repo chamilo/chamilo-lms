@@ -27,6 +27,7 @@ class MessageRepositoryTest extends AbstractApiTest
     public function testCreateMessage(): void
     {
         $this->setPlatformSenderAddress();
+        $this->allowMessagingAnyPlatformUser();
 
         $this->createUser('from');
         $senderUserIri = $this->findIriBy(User::class, ['username' => 'from']);
@@ -512,6 +513,8 @@ class MessageRepositoryTest extends AbstractApiTest
 
     public function testDeleteMessageWithApi(): void
     {
+        $this->allowMessagingAnyPlatformUser();
+
         /** @var MessageRepository $messageRepo */
         $messageRepo = self::getContainer()->get(MessageRepository::class);
 
@@ -637,6 +640,20 @@ class MessageRepositoryTest extends AbstractApiTest
             "UPDATE settings SET selected_value = :address WHERE variable = 'mailer_from_email'",
             ['address' => 'noreply@example.com']
         );
+    }
+
+    /**
+     * MessageVoter::CREATE now re-checks the TO/CC receivers (fixing the receiver-scoping gap
+     * legacy-ajax-02's security review also found on this API route): the freshly created,
+     * otherwise-unrelated users these tests send between is exactly the case that gap used to
+     * leave open, so tests whose point is the message/attachment/notification mechanics -- not
+     * authorization -- opt into the platform-wide setting instead of fabricating a relation.
+     */
+    private function allowMessagingAnyPlatformUser(): void
+    {
+        self::getContainer()->get(SettingsManager::class)
+            ->updateSetting('message.allow_send_message_to_all_platform_users', 'true')
+        ;
     }
 
     /**

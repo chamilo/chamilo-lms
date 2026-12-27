@@ -25,7 +25,16 @@
     </Column>
     <Column :header="t('Session')">
       <template #body="{ data }">
-        <div class="font-semibold">{{ data.session.title }}</div>
+        <div class="font-semibold">
+          <router-link
+            v-if="'queue' === list"
+            :to="{ name: 'SessionSubscriptionQueue', query: { sessionId: data.session.id } }"
+            class="text-primary hover:underline"
+          >
+            {{ data.session.title }}
+          </router-link>
+          <template v-else>{{ data.session.title }}</template>
+        </div>
         <div class="text-caption text-gray-90">
           <span v-if="data.session.startDate">{{ abbreviatedDate(data.session.startDate) }}</span>
           <span v-if="null !== data.session.teachingHours">

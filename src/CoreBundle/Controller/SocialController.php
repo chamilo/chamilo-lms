@@ -15,7 +15,6 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\Usergroup;
 use Chamilo\CoreBundle\Entity\UserRelUser;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
-use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
 use Chamilo\CoreBundle\Helpers\DateTimeHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\ExtraFieldOptionsRepository;
@@ -110,19 +109,15 @@ class SocialController extends AbstractController
         User $currentUser,
         SettingsManager $settingsManager,
         UserToJsonNormalizer $userToJsonNormalizer,
-        UserRepository $userRepo,
-        AccessUrlScopeHelper $accessUrlScope
+        UserRepository $userRepo
     ): JsonResponse {
         if ($userId !== $currentUser->getId()) {
-            // A plain ROLE_ADMIN is not enough: an admin of one access URL must not dump the
-            // personal data of a user of another one. Same access-URL scope as UserVoter::EDIT
-            // (AccessUrlScopeHelper::canEditUser()), which this endpoint otherwise mirrors.
-            if (!$this->isGranted('ROLE_ADMIN')) {
-                throw $this->createAccessDeniedException();
-            }
-
+            // Same rule as handlePrivacyRequest(): GdprAdministrationVoter::MANAGE_USER also
+            // refuses an admin target, a soft-deleted user, and (unless the actor is truly
+            // unrestricted) a user registered on more than one access URL -- not just the
+            // access-URL membership AccessUrlScopeHelper::canEditUser() alone would check.
             $targetUser = $userRepo->find($userId);
-            if (!$targetUser || !$accessUrlScope->canEditUser($currentUser, $targetUser)) {
+            if (!$targetUser || !$this->isGranted(GdprAdministrationVoter::MANAGE_USER, $targetUser)) {
                 throw $this->createAccessDeniedException();
             }
         }
@@ -346,6 +341,12 @@ class SocialController extends AbstractController
             if (!$user) {
                 return $this->json(['error' => 'User not found'], Response::HTTP_NOT_FOUND);
             }
+
+            // Same rule as handlePrivacyRequest(): an admin must not accept legal terms on
+            // behalf of a user of another access URL, an admin account, or a soft-deleted one.
+            if (!$this->isGranted(GdprAdministrationVoter::MANAGE_USER, $user)) {
+                return $this->json(['error' => 'Access denied.'], Response::HTTP_FORBIDDEN);
+            }
         }
 
         $isoCode = $user->getLocale();
@@ -394,7 +395,8 @@ class SocialController extends AbstractController
         #[CurrentUser]
         User $currentUser,
         Request $request,
-        TranslatorInterface $translator
+        TranslatorInterface $translator,
+        UserRepository $userRepo
     ): JsonResponse {
         $data = json_decode($request->getContent(), true);
         if (!\is_array($data)) {
@@ -412,6 +414,13 @@ class SocialController extends AbstractController
             $targetUserId = $requestedUserId > 0 ? $requestedUserId : 0;
             if (0 === $targetUserId) {
                 return $this->json(['error' => 'Missing or invalid userId'], Response::HTTP_BAD_REQUEST);
+            }
+
+            $targetUser = $userRepo->find($targetUserId);
+            // Same rule as handlePrivacyRequest(): an admin must not revoke the legal consent of
+            // a user of another access URL, an admin account, or a soft-deleted one.
+            if (!$targetUser || !$this->isGranted(GdprAdministrationVoter::MANAGE_USER, $targetUser)) {
+                return $this->json(['error' => 'Access denied.'], Response::HTTP_FORBIDDEN);
             }
         }
 

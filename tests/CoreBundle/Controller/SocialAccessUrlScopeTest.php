@@ -13,6 +13,7 @@ use Chamilo\CoreBundle\Entity\UserAuthSource;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Repository\SessionRepository;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\Tests\ChamiloTestTrait;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
@@ -74,10 +75,13 @@ final class SocialAccessUrlScopeTest extends WebTestCase
 
     public function testPersonalDataReturns403ForAnAdminWhenTheUserIsOnAnotherAccessUrl(): void
     {
-        // A plain ROLE_ADMIN registered on the root access URL is unrestricted
-        // (AccessUrlScopeHelper::isUnrestricted()), so the admin here must be registered on a
-        // non-root URL instead, to actually exercise the per-URL scoping this finding is about.
+        // GdprAdministrationVoter::MANAGE_USER resolves "current" via AccessUrlHelper::getCurrent(),
+        // which always returns the root URL under the CLI SAPI PHPUnit runs under (see
+        // SocialGroupJoinSecurityTest for the same limitation). An admin registered only on a
+        // non-root URL is therefore never "active for the current URL" under test, which is
+        // enough to exercise the voter's access-URL scoping without simulating a Host switch.
         $client = self::createClient();
+        self::getContainer()->get(SettingsManager::class)->updateSetting('privacy.disable_gdpr', 'false');
         $child = $this->createChildUrl();
         $otherUrlUser = $this->createUserOnUrl('sapd_other_'.uniqid(), $this->getAccessUrl());
         $admin = $this->createUserOnUrl('sapd_admin_'.uniqid(), $child, 'ROLE_ADMIN');
@@ -90,15 +94,62 @@ final class SocialAccessUrlScopeTest extends WebTestCase
 
     public function testPersonalDataStillWorksForAnAdminOfTheSameAccessUrl(): void
     {
+        // Both actor and target must be on the root URL here, since "current" always resolves
+        // to it under test (see the comment above).
         $client = self::createClient();
-        $child = $this->createChildUrl();
-        $target = $this->createUserOnUrl('sapd_same_'.uniqid(), $child);
-        $admin = $this->createUserOnUrl('sapd_admin2_'.uniqid(), $child, 'ROLE_ADMIN');
+        self::getContainer()->get(SettingsManager::class)->updateSetting('privacy.disable_gdpr', 'false');
+        $root = $this->getAccessUrl();
+        $target = $this->createUserOnUrl('sapd_same_'.uniqid(), $root);
+        $admin = $this->createUserOnUrl('sapd_admin2_'.uniqid(), $root, 'ROLE_ADMIN');
 
         $client->loginUser($admin);
         $client->request('GET', '/social-network/personal-data/'.$target->getId());
 
         $this->assertResponseIsSuccessful();
+    }
+
+    public function testSendLegalTermReturns403ForAnAdminWhenTheUserIsOnAnotherAccessUrl(): void
+    {
+        $client = self::createClient();
+        $settings = self::getContainer()->get(SettingsManager::class);
+        $settings->updateSetting('privacy.disable_gdpr', 'false');
+        $settings->updateSetting('registration.allow_terms_conditions', 'true');
+        $child = $this->createChildUrl();
+        $otherUrlUser = $this->createUserOnUrl('saslt_other_'.uniqid(), $this->getAccessUrl());
+        $admin = $this->createUserOnUrl('saslt_admin_'.uniqid(), $child, 'ROLE_ADMIN');
+
+        $client->loginUser($admin);
+        $client->request(
+            'POST',
+            '/social-network/send-legal-term',
+            [],
+            [],
+            ['CONTENT_TYPE' => 'application/json'],
+            json_encode(['userId' => $otherUrlUser->getId()], JSON_THROW_ON_ERROR)
+        );
+
+        $this->assertResponseStatusCodeSame(403);
+    }
+
+    public function testDeleteLegalReturns403ForAnAdminWhenTheUserIsOnAnotherAccessUrl(): void
+    {
+        $client = self::createClient();
+        self::getContainer()->get(SettingsManager::class)->updateSetting('privacy.disable_gdpr', 'false');
+        $child = $this->createChildUrl();
+        $otherUrlUser = $this->createUserOnUrl('sadl_other_'.uniqid(), $this->getAccessUrl());
+        $admin = $this->createUserOnUrl('sadl_admin_'.uniqid(), $child, 'ROLE_ADMIN');
+
+        $client->loginUser($admin);
+        $client->request(
+            'POST',
+            '/social-network/delete-legal',
+            [],
+            [],
+            ['CONTENT_TYPE' => 'application/json'],
+            json_encode(['userId' => $otherUrlUser->getId()], JSON_THROW_ON_ERROR)
+        );
+
+        $this->assertResponseStatusCodeSame(403);
     }
 
     public function testSessionAboutReturns404ForASessionOfAnotherAccessUrl(): void

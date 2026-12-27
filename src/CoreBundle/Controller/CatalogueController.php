@@ -386,8 +386,8 @@ class CatalogueController extends AbstractController
             return $this->json(['error' => 'Course or user not found'], 400);
         }
 
-        $isPrivileged = $this->isGranted('ROLE_ADMIN') || $this->isGranted('ROLE_SESSION_ADMIN');
-        if (!$course->getAllowSelfSignup() && !$isPrivileged) {
+        $isPrivileged = $this->isGranted('ROLE_ADMIN') || $this->isGranted('ROLE_SESSION_MANAGER');
+        if (!$isPrivileged && !$this->isEligibleForAutoSubscribe($course)) {
             return $this->json(['error' => 'Self sign up not allowed for this course'], 403);
         }
 
@@ -451,5 +451,49 @@ class CatalogueController extends AbstractController
             'sessionId' => $session?->getId(),
             'limitInfo' => $this->courseHelper->getCourseSubscriptionLimitInfo($course, 1),
         ]);
+    }
+
+    /**
+     * Whether a non-privileged caller may auto-subscribe themselves to $course. getAllowSelfSignup()
+     * alone only excludes REGISTERED visibility: a closed course, a course with self-subscription
+     * disabled or one protected by a registration code (which this endpoint has no field to submit)
+     * all passed it. Mirrors the eligibility a normal subscription already applies in
+     * CourseSubscriptionWriter::subscribeCurrentUser()/canCurrentUserSubscribe().
+     */
+    private function isEligibleForAutoSubscribe(Course $course): bool
+    {
+        if (!$course->getAllowSelfSignup() || !$course->getSubscribe()) {
+            return false;
+        }
+
+        if (\in_array($course->getVisibility(), [Course::CLOSED, Course::HIDDEN], true)) {
+            return false;
+        }
+
+        if (null !== $course->getRegistrationCode() && '' !== $course->getRegistrationCode()) {
+            return false;
+        }
+
+        if ($this->accessUrlHelper->isMultiple() && !$this->belongsToCurrentAccessUrl($course)) {
+            return false;
+        }
+
+        return true;
+    }
+
+    private function belongsToCurrentAccessUrl(Course $course): bool
+    {
+        $accessUrl = $this->accessUrlHelper->getCurrent();
+        if (null === $accessUrl) {
+            return false;
+        }
+
+        foreach ($course->getUrls() as $relation) {
+            if ($relation->getUrl()?->getId() === $accessUrl->getId()) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

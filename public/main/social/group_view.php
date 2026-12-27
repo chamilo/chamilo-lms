@@ -9,6 +9,7 @@
 use Chamilo\CoreBundle\Entity\Usergroup;
 use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Enums\ObjectIcon;
+use Chamilo\CoreBundle\Framework\Container;
 
 $cidReset = true;
 require_once __DIR__.'/../inc/global.inc.php';
@@ -113,6 +114,12 @@ $role = 0;
 
 $usergroup = new UserGroupModel();
 if (0 != $group_id) {
+    // Same portal scope as the Symfony group-action route: a group of another access URL does
+    // not exist here, whatever its visibility or group_type.
+    if (null === Container::getUsergroupRepository()->findGroupById($group_id)) {
+        api_not_allowed();
+    }
+
     $groupInfo = $usergroup->get($group_id);
     $groupInfo['title'] = Security::remove_XSS($groupInfo['title']);
     $groupInfo['description'] = Security::remove_XSS($groupInfo['description']);

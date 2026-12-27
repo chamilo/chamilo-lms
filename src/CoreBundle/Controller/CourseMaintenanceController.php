@@ -12,6 +12,7 @@ use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\CourseHelper;
+use Chamilo\CoreBundle\Helpers\FormatHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
@@ -873,7 +874,7 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
             $exporter = new MoodleExport($course, $selectionMode);
             $exporter->setAdminUserData($adminId, $adminLogin, $adminEmail);
 
-            $courseCode = api_replace_dangerous_char((string) ($course->code ?? ''));
+            $courseCode = FormatHelper::toSafeName((string) ($course->code ?? ''));
             $exportPrefix = '' !== $courseCode ? $courseCode : 'course_export';
             $exportDir = $exportPrefix.'_'.date('Ymd_His');
             $versionNum = ('3' === $moodleVersion) ? 3 : 4;

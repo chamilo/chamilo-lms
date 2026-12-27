@@ -8,10 +8,12 @@ namespace Chamilo\CoreBundle\Helpers;
 
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Settings\SettingsManager;
+use DateTime;
 use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
 use Exception;
+use IntlDateFormatter;
 use Symfony\Bundle\SecurityBundle\Security;
 use Throwable;
 
@@ -112,6 +114,36 @@ final class DateTimeHelper
         }
     }
 
+    /**
+     * The current date and time in UTC, as the database stores it.
+     */
+    public static function nowUtc(): string
+    {
+        return gmdate('Y-m-d H:i:s');
+    }
+
+    /**
+     * The date and time in UTC of the one that a user has written in his time zone. A number is a timestamp.
+     *
+     * @return DateTime|null null without a date, or with a wrong one
+     */
+    public static function localToUtc(int|string|null $time): ?DateTime
+    {
+        if (empty($time) || '0000-00-00 00:00:00' === $time) {
+            return null;
+        }
+        $utc = new DateTimeZone('UTC');
+        if (is_numeric($time)) {
+            return new DateTime(gmdate('Y-m-d H:i:s', (int) $time), $utc);
+        }
+
+        try {
+            return (new DateTime($time, new DateTimeZone(self::resolveTimezone())))->setTimezone($utc);
+        } catch (Exception) {
+            return null;
+        }
+    }
+
     public static function nowLocalDateTime(?string $timezone = null): DateTimeImmutable
     {
         $tz = $timezone ?: self::resolveTimezone();
@@ -125,6 +157,31 @@ final class DateTimeHelper
         ?string $fromTimezone = null
     ): string {
         return self::localTime($time, $toTimezone, $fromTimezone, false, true, false, 'Y-m-d H:i:s') ?? '';
+    }
+
+    /**
+     * Writes a date in words, in a language. The date is written as it comes: use formatLocal() for a UTC date.
+     *
+     * @param int         $dateType an IntlDateFormatter constant
+     * @param int         $timeType an IntlDateFormatter constant
+     * @param string|null $locale   the one of the request by default
+     */
+    public static function format(string $date, int $dateType, int $timeType, ?string $locale = null): string
+    {
+        $utc = new DateTimeZone('UTC');
+        $formatter = new IntlDateFormatter($locale ?? LanguageHelper::getRequestLocale(), $dateType, $timeType, $utc);
+
+        return (string) $formatter->format(new DateTimeImmutable($date, $utc));
+    }
+
+    /**
+     * Writes a UTC date in words, in the time zone of the user; '' without a valid date.
+     */
+    public static function formatLocal(mixed $utcDate, int $dateType, int $timeType): string
+    {
+        $local = self::localTime($utcDate, null, null, true, true, false, 'Y-m-d H:i:s');
+
+        return empty($local) ? '' : self::format($local, $dateType, $timeType);
     }
 
     private static function normalizeToDateTime(

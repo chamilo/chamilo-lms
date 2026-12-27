@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Service\Registration;
 
 use Chamilo\CoreBundle\Entity\ExtraField as ExtraFieldEntity;
+use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use ExtraField;
 use Security;
@@ -54,6 +55,7 @@ class RegistrationRulesProvider
     public function __construct(
         private readonly SettingsManager $settingsManager,
         private readonly TranslatorInterface $translator,
+        private readonly NameConventionHelper $nameConventionHelper,
     ) {}
 
     /**
@@ -98,7 +100,7 @@ class RegistrationRulesProvider
             loginIsEmail: $loginIsEmail,
             emailRequired: $emailRequired,
             firstnameRequired: 'false' !== $this->settingsManager->getSetting('registration.firstname_required', true),
-            westernNameOrder: (bool) api_is_western_name_order(),
+            westernNameOrder: $this->nameConventionHelper->isFirstNameFirst(),
             phoneVisible: \in_array('phone', $allowedFields, true),
             phoneRequired: isset($requiredProfileFields['phone']),
             languageVisible: \in_array('language', $allowedFields, true),

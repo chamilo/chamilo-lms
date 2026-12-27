@@ -12,6 +12,8 @@ use Chamilo\CoreBundle\Entity\ExtraFieldRelTag;
 use Chamilo\CoreBundle\Entity\Portfolio;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
 use Chamilo\CoreBundle\Repository\ResourceRepository;
 use Doctrine\ORM\Query\Expr\Join;
 use Doctrine\Persistence\ManagerRegistry;
@@ -147,7 +149,7 @@ class PortfolioRepository extends ResourceRepository
         } else {
             $visibilityCriteria = [Portfolio::VISIBILITY_VISIBLE];
 
-            if (api_is_allowed_to_edit()) {
+            if (Container::$container->get(IsAllowedToEditHelper::class)->check()) {
                 $visibilityCriteria[] = Portfolio::VISIBILITY_HIDDEN_EXCEPT_TEACHER;
             }
 

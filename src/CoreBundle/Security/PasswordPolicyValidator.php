@@ -53,4 +53,74 @@ final readonly class PasswordPolicyValidator
 
         return $errors;
     }
+
+    public function isValid(string $password): bool
+    {
+        return [] === $this->validate($password);
+    }
+
+    /**
+     * A random password that satisfies the policy, of 16 characters at least.
+     */
+    public function generate(): string
+    {
+        $requirements = Security::getPasswordRequirements()['min'];
+
+        $lowercaseCharacters = 'abcdefghijkmnopqrstuvwxyz';
+        $uppercaseCharacters = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+        $digitCharacters = '23456789';
+        $specialCharacters = '!@#$%&*-_?';
+        $allCharacters = $lowercaseCharacters.$uppercaseCharacters.$digitCharacters.$specialCharacters;
+
+        $characters = [];
+
+        $this->addRequiredCharacters(
+            $characters,
+            $lowercaseCharacters,
+            max(1, (int) $requirements['lowercase'])
+        );
+        $this->addRequiredCharacters(
+            $characters,
+            $uppercaseCharacters,
+            max(1, (int) $requirements['uppercase'])
+        );
+        $this->addRequiredCharacters(
+            $characters,
+            $digitCharacters,
+            max(1, (int) $requirements['numeric'])
+        );
+        $this->addRequiredCharacters(
+            $characters,
+            $specialCharacters,
+            max(1, (int) $requirements['specials'])
+        );
+
+        $minimumLength = max(16, (int) $requirements['length'], \count($characters));
+
+        while (\count($characters) < $minimumLength) {
+            $characters[] = $this->pickRandomCharacter($allCharacters);
+        }
+
+        for ($i = \count($characters) - 1; $i > 0; $i--) {
+            $j = random_int(0, $i);
+            [$characters[$i], $characters[$j]] = [$characters[$j], $characters[$i]];
+        }
+
+        return implode('', $characters);
+    }
+
+    /**
+     * @param string[] $characters
+     */
+    private function addRequiredCharacters(array &$characters, string $source, int $amount): void
+    {
+        for ($i = 0; $i < $amount; $i++) {
+            $characters[] = $this->pickRandomCharacter($source);
+        }
+    }
+
+    private function pickRandomCharacter(string $characters): string
+    {
+        return $characters[random_int(0, \strlen($characters) - 1)];
+    }
 }

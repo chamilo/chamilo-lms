@@ -13,6 +13,7 @@ use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AdminPageQueryHelper;
+use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\CourseUserLimitHelper;
 use Chamilo\CoreBundle\Helpers\UserExtraFieldFilterHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
@@ -49,6 +50,7 @@ final class CourseEnrollmentController extends AbstractController
         private readonly UserRepository $userRepository,
         private readonly CourseRepository $courseRepository,
         private readonly UserExtraFieldFilterHelper $userExtraFieldFilter,
+        private readonly CidReqHelper $cidReqHelper,
     ) {}
 
     #[Route('/admin/course-enrollment-data', name: 'admin_course_enrollment_data', methods: ['GET'], priority: 10)]
@@ -101,7 +103,7 @@ final class CourseEnrollmentController extends AbstractController
     public function enroll(Request $request): JsonResponse
     {
         $portalId = $this->scope($request);
-        if (0 !== api_get_session_id()) {
+        if (0 !== (int) $this->cidReqHelper->getSessionId()) {
             return $this->response(['error' => 'Leave the course session before enrolling users.'], 409);
         }
         $ids = json_decode($request->request->getString('userIds', '[]'));
@@ -214,7 +216,7 @@ final class CourseEnrollmentController extends AbstractController
         if (!$actor instanceof User || !$actor->isActive() || null === $url || 1 !== $url->getActive() || null === $url->getId()
             || !$this->urls->isUrlActiveForUser($url, $actor)
             || ($this->urls->count([]) > 1 && $url->getUrl() !== $request->getSchemeAndHttpHost().'/')
-            || api_get_user_id() !== $actor->getId() || api_get_current_access_url_id() !== $url->getId()) {
+            || !$this->accessUrls->isLegacyContextOf($actor, $url)) {
             throw $this->createAccessDeniedException();
         }
 

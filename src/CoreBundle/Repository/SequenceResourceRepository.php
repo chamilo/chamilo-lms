@@ -87,7 +87,7 @@ class SequenceResourceRepository extends ServiceEntityRepository
     {
         return \sprintf(
             '<a href="%ssession/resume_session.php?id_session=%d">%s</a>',
-            api_get_path(WEB_CODE_PATH),
+            $this->accessUrlHelper->getRequestBaseUrl().'main/',
             $sessionId,
             htmlspecialchars($title, ENT_QUOTES, 'UTF-8', false)
         );

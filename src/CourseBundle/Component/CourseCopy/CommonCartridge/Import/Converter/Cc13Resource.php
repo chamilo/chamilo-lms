@@ -46,8 +46,8 @@ class Cc13Resource extends Cc13Entities
         }
 
         $em = Container::getEntityManager();
-        $course = api_get_course_entity(api_get_course_int_id());
-        $session = api_get_session_entity((int) api_get_session_id());
+        $course = Container::getCidReqHelper()->getDoctrineCourseEntity();
+        $session = Container::getCidReqHelper()->getDoctrineSessionEntity();
 
         foreach ($links as $link) {
             $title = trim(htmlspecialchars_decode((string) ($link[1] ?? ''), ENT_QUOTES)) ?: (string) ($link[4] ?? '');
@@ -98,16 +98,15 @@ class Cc13Resource extends Cc13Entities
     {
         $packageRoot = rtrim($packageRoot, DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR;
 
-        $courseInfo = api_get_course_info();
-        $courseEntity = api_get_course_entity($courseInfo['real_id']);
-        $sessionEnt = api_get_session_entity((int) api_get_session_id());
+        $courseEntity = Container::getCidReqHelper()->getDoctrineCourseEntity();
+        $sessionEnt = Container::getCidReqHelper()->getDoctrineSessionEntity();
         $sessionId = (int) ($sessionEnt ? $sessionEnt->getId() : 0);
-        $group = api_get_group_entity(0);
+        $group = Container::getCidReqHelper()->getDoctrineGroupEntity();
 
         $docRepo = Container::getDocumentRepository();
 
         // Ensure nested folder chain under Documents and return parent iid.
-        $ensureFolder = function (string $relPath) use ($docRepo, $courseEntity, $courseInfo, $sessionEnt, $group, $sessionId): int {
+        $ensureFolder = function (string $relPath) use ($docRepo, $courseEntity, $sessionEnt, $group, $sessionId): int {
             $rel = '/'.ltrim($relPath, '/');
             if ('/' === $rel || '' === $rel) {
                 return 0;
@@ -137,7 +136,7 @@ class Cc13Resource extends Cc13Entities
                 }
 
                 $entity = DocumentManager::addDocument(
-                    ['real_id' => $courseInfo['real_id'], 'code' => $courseInfo['code']],
+                    ['real_id' => $courseEntity->getId(), 'code' => $courseEntity->getCode()],
                     $accum,
                     'folder',
                     0,
@@ -228,7 +227,7 @@ class Cc13Resource extends Cc13Entities
 
                 try {
                     DocumentManager::addDocument(
-                        ['real_id' => $courseInfo['real_id'], 'code' => $courseInfo['code']],
+                        ['real_id' => $courseEntity->getId(), 'code' => $courseEntity->getCode()],
                         $destPath.'/'.$finalTitle,
                         'file',
                         (int) @filesize($src),
@@ -257,7 +256,7 @@ class Cc13Resource extends Cc13Entities
 
                 try {
                     DocumentManager::addDocument(
-                        ['real_id' => $courseInfo['real_id'], 'code' => $courseInfo['code']],
+                        ['real_id' => $courseEntity->getId(), 'code' => $courseEntity->getCode()],
                         $destPath.'/'.$finalTitle,
                         'file',
                         (int) \strlen($content),

@@ -12,6 +12,7 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\CourseUserLimitHelper;
 use Chamilo\CoreBundle\Service\Enrollment\CourseSubscriptionWriter;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -32,6 +33,7 @@ final readonly class CourseUserImportService
         private SettingsManager $settingsManager,
         private CourseUserLimitHelper $courseUserLimitHelper,
         private CourseSubscriptionWriter $courseSubscriptions,
+        private CidReqHelper $cidReqHelper,
     ) {}
 
     /**
@@ -248,7 +250,7 @@ final readonly class CourseUserImportService
             ->where('c.id = :id AND c.code = :code AND cp.url = :portal AND c.deletedAt IS NULL')
             ->setParameter('id', $row['courseId'])->setParameter('code', $row['course'])->setParameter('portal', $portal)->getQuery()->getSingleScalarResult()
         ;
-        if (!(int) $user || !(int) $course || 0 !== api_get_session_id()) {
+        if (!(int) $user || !(int) $course || 0 !== (int) $this->cidReqHelper->getSessionId()) {
             throw new InvalidArgumentException('Invalid user or course selection.');
         }
     }

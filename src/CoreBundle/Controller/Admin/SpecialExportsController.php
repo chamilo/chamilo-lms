@@ -10,6 +10,7 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
+use Chamilo\CoreBundle\Helpers\RuntimeLimitsHelper;
 use Chamilo\CoreBundle\Helpers\SpecialDocumentExportHelper;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Repository\SessionRepository;
@@ -90,7 +91,7 @@ final class SpecialExportsController extends AbstractController
         }
 
         $impersonating = (bool) ChamiloSession::read('login_as');
-        api_set_more_memory_and_time_limits();
+        RuntimeLimitsHelper::raiseFor(1800, '256M');
         if ($request->hasSession() && $request->getSession()->isStarted()) {
             $request->getSession()->save();
         }

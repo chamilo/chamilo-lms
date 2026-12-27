@@ -14,6 +14,7 @@ use Chamilo\CoreBundle\Entity\SessionRelCourse;
 use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\SessionRepository;
 use Doctrine\DBAL\Types\Types;
@@ -39,6 +40,7 @@ final readonly class UserCreationEnrollmentService
         private SessionRepository $sessionRepository,
         private SessionSubscriptionWriter $sessionSubscriptions,
         private CourseSubscriptionWriter $courseSubscriptions,
+        private CidReqHelper $cidReqHelper,
     ) {}
 
     public function resolveUrl(User $actor, Request $request): ?AccessUrl
@@ -50,7 +52,7 @@ final readonly class UserCreationEnrollmentService
 
         // AccessUrlHelper has a main-portal fallback; that is not sufficient to
         // authorize enrollment on an unknown host in a multi-URL installation.
-        if ($this->accessUrlHelper->isMultiple() && (rtrim($url->getUrl(), '/') !== $request->getSchemeAndHttpHost() || $url->getId() !== api_get_current_access_url_id())) {
+        if ($this->accessUrlHelper->isMultiple() && rtrim($url->getUrl(), '/') !== $request->getSchemeAndHttpHost()) {
             return null;
         }
 
@@ -177,7 +179,7 @@ final readonly class UserCreationEnrollmentService
                 }
 
                 if ('course' === $target['type']) {
-                    if (0 !== api_get_session_id()) {
+                    if (0 !== (int) $this->cidReqHelper->getSessionId()) {
                         throw new RuntimeException('Unexpected session context for direct enrollment.');
                     }
                     // A user-created listener may have already enrolled the new learner.

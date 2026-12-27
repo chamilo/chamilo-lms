@@ -71,12 +71,19 @@ switch ($action) {
         $studentId = isset($_REQUEST['student_id']) ? (int) $_REQUEST['student_id'] : 0;
         $bossId = isset($_REQUEST['boss_id']) ? (int) $_REQUEST['boss_id'] : 0;
 
-        // Keep both ends of the relationship within the URLs this admin actually manages: neither
-        // id was otherwise checked against the admin's own access-URL scope.
+        // This is a genuine edit of the student's own account (their boss list is replaced), and a
+        // grant of access to the boss: both must pass the same canEditUser() rule UserVoter::EDIT
+        // already applies elsewhere, not just "some URL I manage" by id -- isUserManaged() alone
+        // would miss, for instance, that only an unrestricted admin may act on another
+        // ROLE_GLOBAL_ADMIN. Missing/invalid ids resolve to no entity and so fail closed.
         $currentUserEntity = api_get_user_entity(api_get_user_id());
         $accessUrlScopeHelper = Container::$container->get(AccessUrlScopeHelper::class);
-        $bossIsManaged = $currentUserEntity && $accessUrlScopeHelper->isUserManaged($currentUserEntity, $bossId);
-        $studentIsManaged = $currentUserEntity && $accessUrlScopeHelper->isUserManaged($currentUserEntity, $studentId);
+        $studentEntity = $studentId ? api_get_user_entity($studentId) : null;
+        $bossEntity = $bossId ? api_get_user_entity($bossId) : null;
+        $studentIsManaged = $currentUserEntity && $studentEntity
+            && $accessUrlScopeHelper->canEditUser($currentUserEntity, $studentEntity);
+        $bossIsManaged = $currentUserEntity && $bossEntity
+            && $accessUrlScopeHelper->canEditUser($currentUserEntity, $bossEntity);
 
         if ($studentId && $bossId && $studentIsManaged && $bossIsManaged) {
             UserManager::subscribeUserToBossList($studentId, [$bossId], true);

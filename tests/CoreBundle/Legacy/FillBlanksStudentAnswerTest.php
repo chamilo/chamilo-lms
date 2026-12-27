@@ -136,8 +136,8 @@ final class FillBlanksStudentAnswerTest extends KernelTestCase
 
     private function save(string $answer, int $separator): string
     {
-        $start = FillBlanks::getStartSeparator($separator);
-        $end = FillBlanks::getEndSeparator($separator);
+        $start = FillBlanks::getStartSeparator((string) $separator);
+        $end = FillBlanks::getEndSeparator((string) $separator);
         $info = FillBlanks::getAnswerInfo(
             '<p>One '.$start.'Paris'.$end.' two '.$start.'Lima'.$end.' end</p>::1,1:200,200:'.$separator.'@'
         );

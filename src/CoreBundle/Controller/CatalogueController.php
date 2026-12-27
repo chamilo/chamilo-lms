@@ -15,6 +15,7 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UserRelCourseVote;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\CourseCatalogueHelper;
 use Chamilo\CoreBundle\Helpers\CourseHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\ExtraFieldRepository;
@@ -47,6 +48,7 @@ class CatalogueController extends AbstractController
         private readonly SessionRepository $sessionRepository,
         private readonly UserRelCourseVoteRepository $courseVoteRepository,
         private readonly CourseHelper $courseHelper,
+        private readonly CourseCatalogueHelper $courseCatalogueHelper,
     ) {}
 
     #[IsGranted('ROLE_USER')]
@@ -387,7 +389,21 @@ class CatalogueController extends AbstractController
             return $this->json(['error' => 'Course or user not found'], 400);
         }
 
-        $isPrivileged = $this->isGranted('ROLE_ADMIN') || $this->isGranted('ROLE_SESSION_MANAGER');
+        // A subtree admin (ROLE_ADMIN without ROLE_GLOBAL_ADMIN) must stay confined to their own
+        // access URL for this too, same as every other Multi URLs action; only an unrestricted
+        // global admin manages every URL. Checked before the privileged exemption below, so it
+        // cannot be skipped by it.
+        if ($this->accessUrlHelper->isMultiple()
+            && !$this->isGranted('ROLE_GLOBAL_ADMIN')
+            && !$this->belongsToCurrentAccessUrl($course)
+        ) {
+            return $this->json(['error' => 'Course or user not found'], 404);
+        }
+
+        // Matches CourseRelUserVoter::canCreate(): only ROLE_ADMIN gets a full bypass of the
+        // self-subscription rules below. ROLE_SESSION_MANAGER has no such exemption there, and
+        // this endpoint has no course-scoped teacher case to mirror either.
+        $isPrivileged = $this->isGranted('ROLE_ADMIN');
         if (!$isPrivileged && !$this->isEligibleForAutoSubscribe($course)) {
             return $this->json(['error' => 'Self sign up not allowed for this course'], 403);
         }
@@ -459,7 +475,10 @@ class CatalogueController extends AbstractController
      * alone only excludes REGISTERED visibility: a closed course, a course with self-subscription
      * disabled or one protected by a registration code (which this endpoint has no field to submit)
      * all passed it. Mirrors the eligibility a normal subscription already applies in
-     * CourseSubscriptionWriter::subscribeCurrentUser()/canCurrentUserSubscribe().
+     * CourseSubscriptionWriter::subscribeCurrentUser()/canCurrentUserSubscribe(), and
+     * CourseRelUserVoter::canCreate()'s own self-subscription branch: isCourseInPublicCatalogue()
+     * additionally excludes a course hidden from the catalogue, one restricted to another
+     * category, or one on the admin's avoided-courses list, none of which the checks above cover.
      */
     private function isEligibleForAutoSubscribe(Course $course): bool
     {
@@ -475,11 +494,7 @@ class CatalogueController extends AbstractController
             return false;
         }
 
-        if ($this->accessUrlHelper->isMultiple() && !$this->belongsToCurrentAccessUrl($course)) {
-            return false;
-        }
-
-        return true;
+        return $this->courseCatalogueHelper->isCourseInPublicCatalogue($course);
     }
 
     private function belongsToCurrentAccessUrl(Course $course): bool

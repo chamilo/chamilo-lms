@@ -114,6 +114,12 @@ $role = 0;
 
 $usergroup = new UserGroupModel();
 if (0 != $group_id) {
+    // Same portal scope as the Symfony group-action route: a group of another access URL does
+    // not exist here, whatever its visibility or group_type.
+    if (null === Container::getUsergroupRepository()->findGroupById($group_id)) {
+        api_not_allowed();
+    }
+
     $groupInfo = $usergroup->get($group_id);
     // Same rules as the Vue page: only the groups of the current portal, and a class only for its members.
     if (null === Container::getUsergroupRepository()->findGroupById($group_id)

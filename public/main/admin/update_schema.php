@@ -6,7 +6,7 @@ $cidReset = true;
 require_once __DIR__.'/../inc/global.inc.php';
 
 // Access restrictions
-api_protect_admin_script(true);
+api_protect_global_admin_script();
 
 $em = Database::getManager();
 $connection = Database::getManager()->getConnection();

@@ -429,4 +429,19 @@ final class W6AdminPagesQueriesTest extends KernelTestCase
         $this->assertStringContainsString("Security::check_token('get')", $page);
         $this->assertStringContainsString('&sec_token=', $page);
     }
+
+    /**
+     * legacy-admin-06/07: api_protect_admin_script(true) also admits SESSION admins. update_schema.php lets a
+     * platform-wide-destructive DDL run (including DROP COLUMN on any table), and access_url_check_user_session.php
+     * lets a session admin attach any user of any other URL to their own URL. Both must require a global admin.
+     */
+    public function testSchemaUpdateAndUrlUserAssignmentRequireAGlobalAdmin(): void
+    {
+        $root = \dirname(__DIR__, 3).'/public/main/';
+        foreach (['admin/update_schema.php', 'admin/access_url_check_user_session.php'] as $file) {
+            $source = (string) file_get_contents($root.$file);
+            $this->assertStringContainsString('api_protect_global_admin_script();', $source, $file);
+            $this->assertStringNotContainsString('api_protect_admin_script(true)', $source, $file);
+        }
+    }
 }

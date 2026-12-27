@@ -6648,6 +6648,53 @@ EOT;
     }
 
     /**
+     * Tells whether a student's own in-progress attempt (track_e_exercises row) may still be written
+     * through the student-facing save flow (save_exercise_by_now, exercise_result.php,
+     * exercise_submit_modal.php). Once an attempt is no longer 'incomplete', or does not match the
+     * exercise/course/session currently held in session, it must never be re-scored.
+     *
+     * @param array<string, mixed> $exerciseStatInfo     the row from get_stat_track_exercise_info_by_exe_id()
+     * @param int[]                $submittedQuestionIds question ids about to be saved; when given, each one
+     *                                                    must belong to the attempt's own data_tracking
+     */
+    public static function attemptCanBeSaved(
+        array $exerciseStatInfo,
+        int $exerciseId,
+        int $courseId,
+        int $sessionId,
+        array $submittedQuestionIds = []
+    ): bool {
+        if (empty($exerciseStatInfo)) {
+            return false;
+        }
+
+        if ('incomplete' !== (string) ($exerciseStatInfo['status'] ?? '')) {
+            return false;
+        }
+
+        if ((int) ($exerciseStatInfo['exe_exo_id'] ?? 0) !== $exerciseId
+            || (int) ($exerciseStatInfo['c_id'] ?? 0) !== $courseId
+            || (int) ($exerciseStatInfo['session_id'] ?? 0) !== $sessionId
+        ) {
+            return false;
+        }
+
+        if (!empty($submittedQuestionIds)) {
+            $allowedQuestionIds = array_map(
+                'intval',
+                array_filter(explode(',', (string) ($exerciseStatInfo['data_tracking'] ?? '')))
+            );
+            foreach (array_map('intval', $submittedQuestionIds) as $questionId) {
+                if (!in_array($questionId, $allowedQuestionIds, true)) {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
+    /**
      * Stores the total score of an attempt (track_e_exercises) after a manual correction.
      */
     public static function updateAttemptScore(int $exeId, float $score): void

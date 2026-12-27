@@ -294,7 +294,15 @@ if ('embeddable' === $origin && !$isLtiEmbeddable) {
     );
 }
 
-$saveResults = true;
+// An attempt can only still be scored while it is the one currently in progress ('incomplete')
+// and matches the exercise/course/session currently held in session: revisiting this page for an
+// attempt that is already finished must replay the stored result, never save/rescore it again.
+$saveResults = !empty($exercise_stat_info) && ExerciseLib::attemptCanBeSaved(
+    $exercise_stat_info,
+    (int) $objExercise->getId(),
+    (int) api_get_course_int_id(),
+    (int) api_get_session_id()
+);
 $feedbackType = $objExercise->getFeedbackType();
 
 ob_start();

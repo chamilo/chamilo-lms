@@ -379,4 +379,37 @@ final class ExerciseAccessControlTest extends KernelTestCase
         $this->assertSame([], $rows, 'the payload is a literal that matches nothing, not extra SQL');
         $this->assertSame('te.exe_idOR1', Database::escapeField('te.exe_id OR 1; --'));
     }
+
+    /**
+     * legacy-tools-01: save_exercise_by_now / exercise_result.php / exercise_submit_modal.php used to accept new
+     * choices for an exe_id as soon as it belonged to the current user, with no check that it was still open. A
+     * finished attempt (status no longer 'incomplete') must never be rewritten.
+     */
+    public function testAttemptCanBeSavedRequiresIncompleteStatus(): void
+    {
+        $finished = ['status' => '', 'exe_exo_id' => 10, 'c_id' => 1, 'session_id' => 0, 'data_tracking' => '5,6'];
+        $inProgress = ['status' => 'incomplete', 'exe_exo_id' => 10, 'c_id' => 1, 'session_id' => 0, 'data_tracking' => '5,6'];
+
+        $this->assertFalse(ExerciseLib::attemptCanBeSaved($finished, 10, 1, 0), 'an already-submitted attempt must never be rewritten');
+        $this->assertTrue(ExerciseLib::attemptCanBeSaved($inProgress, 10, 1, 0));
+        $this->assertFalse(ExerciseLib::attemptCanBeSaved([], 10, 1, 0), 'an unknown attempt is rejected');
+    }
+
+    public function testAttemptCanBeSavedRequiresMatchingExerciseCourseAndSession(): void
+    {
+        $attempt = ['status' => 'incomplete', 'exe_exo_id' => 10, 'c_id' => 1, 'session_id' => 2, 'data_tracking' => '5,6'];
+
+        $this->assertTrue(ExerciseLib::attemptCanBeSaved($attempt, 10, 1, 2));
+        $this->assertFalse(ExerciseLib::attemptCanBeSaved($attempt, 99, 1, 2), 'a different exercise held in session must not reach it');
+        $this->assertFalse(ExerciseLib::attemptCanBeSaved($attempt, 10, 2, 2), 'a different course must not reach it');
+        $this->assertFalse(ExerciseLib::attemptCanBeSaved($attempt, 10, 1, 3), 'a different session must not reach it');
+    }
+
+    public function testAttemptCanBeSavedRequiresQuestionsWithinDataTracking(): void
+    {
+        $attempt = ['status' => 'incomplete', 'exe_exo_id' => 10, 'c_id' => 1, 'session_id' => 0, 'data_tracking' => '5,6'];
+
+        $this->assertTrue(ExerciseLib::attemptCanBeSaved($attempt, 10, 1, 0, [5, 6]));
+        $this->assertFalse(ExerciseLib::attemptCanBeSaved($attempt, 10, 1, 0, [5, 999]), 'a question id foreign to the attempt must be rejected');
+    }
 }

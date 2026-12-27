@@ -482,6 +482,23 @@ switch ($action) {
             exit;
         }
 
+        // The attempt must still be open (not already finished), and must match the exercise/course/
+        // session currently held in session and its own question set: an already-submitted attempt
+        // must never be rewritten by posting new choices for the same exe_id.
+        if (!ExerciseLib::attemptCanBeSaved(
+            $exercise_stat_info,
+            (int) $objExercise->getId(),
+            (int) $course_id,
+            (int) api_get_session_id(),
+            $question_list
+        )) {
+            echo json_encode(['error' => true]);
+            if ($debug) {
+                error_log("User $currentUserId cannot save attempt #$exeId: attempt is no longer modifiable");
+            }
+            exit;
+        }
+
         $exercise_id = $exercise_stat_info['exe_exo_id'];
         $attemptList = [];
 

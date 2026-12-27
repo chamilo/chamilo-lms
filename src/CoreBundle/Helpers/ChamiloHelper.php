@@ -122,20 +122,13 @@ class ChamiloHelper
                 $headerLogo .= ' - '.Display::url($institution, $institutionUrl);
             }
 
-            $courseInfo = api_get_course_info();
-            if (isset($courseInfo['extLink']) && !empty($courseInfo['extLink']['name'])) {
+            $course = Container::$container->get(CidReqHelper::class)->getDoctrineCourseEntity();
+            $department = (string) $course?->getDepartmentName();
+            if ('' !== $department) {
+                $departmentUrl = (string) $course->getDepartmentUrl();
                 $headerLogo .= '<span class="extLinkSeparator"> - </span>';
-
-                if (!empty($courseInfo['extLink']['url'])) {
-                    $headerLogo .= Display::url(
-                        $courseInfo['extLink']['name'],
-                        $courseInfo['extLink']['url'],
-                        [
-                            'class' => 'extLink',
-                        ]
-                    );
-                } elseif (!empty($courseInfo['extLink']['url'])) {
-                    $headerLogo .= $courseInfo['extLink']['url'];
+                if ('' !== $departmentUrl) {
+                    $headerLogo .= Display::url($department, $departmentUrl, ['class' => 'extLink']);
                 }
             }
 

@@ -2280,7 +2280,7 @@ class CourseController extends ToolBaseController
     {
         $course = $this->getCourse();
         if (!$course instanceof Course) {
-            $course = api_get_course_entity();
+            $course = $this->cidReqHelper->getDoctrineCourseEntity();
         }
 
         if (!$course instanceof Course || null === $course->getResourceNode()) {

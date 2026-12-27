@@ -18,6 +18,7 @@ use Chamilo\CoreBundle\Event\CourseUserSubscriptionCheckEvent;
 use Chamilo\CoreBundle\Event\Events;
 use Chamilo\CoreBundle\Event\SessionResubscriptionEvent;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\CourseCodeHelper;
 use Chamilo\CoreBundle\Helpers\CourseUserLimitHelper;
 use Chamilo\CoreBundle\Helpers\DateTimeHelper;
@@ -84,6 +85,7 @@ final class SessionExchangeController extends AbstractController
         private readonly CourseUserLimitHelper $courseUserLimitHelper,
         private readonly SessionRepository $sessionRepository,
         private readonly SessionWriter $sessionWriter,
+        private readonly CidReqHelper $cidReqHelper,
     ) {}
 
     #[Route('/admin/session-export-data', name: 'admin_session_export_data', methods: ['GET'], priority: 10)]
@@ -181,7 +183,7 @@ final class SessionExchangeController extends AbstractController
     public function importFile(Request $request): JsonResponse
     {
         [$actor, $url] = $this->scope($request, true);
-        if (0 !== api_get_session_id()) {
+        if (0 !== (int) $this->cidReqHelper->getSessionId()) {
             return $this->response(['error' => 'Leave the course session before creating a session.'], 409);
         }
         $file = $request->files->get('import_file');

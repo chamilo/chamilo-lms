@@ -4891,19 +4891,6 @@ class AiController extends AbstractController
         // 4) course_code from payload -> resolve to real_id
         $courseCode = trim((string) ($data['course_code'] ?? ''));
         if ('' !== $courseCode) {
-            // Prefer legacy helper if available in this runtime.
-            try {
-                if (\function_exists('api_get_course_info')) {
-                    $info = api_get_course_info($courseCode);
-                    if (\is_array($info) && !empty($info['real_id'])) {
-                        return (int) $info['real_id'];
-                    }
-                }
-            } catch (Throwable) {
-                // Ignore.
-            }
-
-            // Fallback to Doctrine lookup (best-effort).
             try {
                 $course = $this->em->getRepository(Course::class)->findOneBy(['code' => $courseCode]);
                 if ($course instanceof Course && (int) $course->getId() > 0) {
@@ -4919,15 +4906,6 @@ class AiController extends AbstractController
             $cid = (int) $this->cidReqHelper->getCourseId();
             if ($cid > 0) {
                 return $cid;
-            }
-        } catch (Throwable) {
-            // Ignore.
-        }
-
-        try {
-            $info = api_get_course_info();
-            if (\is_array($info) && !empty($info['real_id'])) {
-                return (int) $info['real_id'];
             }
         } catch (Throwable) {
             // Ignore.

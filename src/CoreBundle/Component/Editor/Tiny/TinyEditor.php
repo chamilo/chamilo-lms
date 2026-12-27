@@ -12,6 +12,7 @@ use Chamilo\CoreBundle\Entity\SystemTemplate;
 use Chamilo\CoreBundle\Entity\Templates;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\CidReqHelper;
 
 use const JSON_UNESCAPED_SLASHES;
 
@@ -356,7 +357,7 @@ class TinyEditor extends Editor
     private function getLegacyManagerBaseUrl(bool $onlyPersonalfiles): ?string
     {
         $user = api_get_user_entity();
-        $course = api_get_course_entity();
+        $course = Container::$container->get(CidReqHelper::class)->getDoctrineCourseEntity();
 
         // Prefer Documents manager when in a course (unless explicitly forced to personal files)
         if (!$onlyPersonalfiles && null !== $course) {
@@ -462,7 +463,7 @@ class TinyEditor extends Editor
         $entityManager = Container::getEntityManager();
         $templatesRepo = $entityManager->getRepository(Templates::class);
         $user = api_get_user_entity($userId);
-        $course = $entityManager->find(Course::class, api_get_course_int_id());
+        $course = $entityManager->find(Course::class, (int) Container::$container->get(CidReqHelper::class)->getCourseId());
 
         if (!$user || !$course) {
             return [];

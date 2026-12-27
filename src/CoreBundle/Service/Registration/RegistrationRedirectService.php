@@ -109,14 +109,13 @@ class RegistrationRedirectService
         // A link followed while anonymous, then a login: honour it once.
         $courseId = (int) Session::read('course_redirect');
         if ($courseId > 0 && $this->isOpenCourse($courseId)) {
-            $courseInfo = api_get_course_info_by_id($courseId);
             $this->subscribe((int) $this->userHelper->getCurrentId(), $courseId);
 
             $course = $this->em->find(Course::class, $courseId);
 
-            if (!empty($courseInfo) && null !== $course && $this->courseMembershipHelper->isSubscribed($this->userHelper->getCurrentId(), $course)) {
-                $url = $this->exerciseOverviewUrl($courseInfo, (int) Session::read('exercise_redirect'))
-                    ?? $courseInfo['course_public_url'];
+            if (null !== $course && $this->courseMembershipHelper->isSubscribed($this->userHelper->getCurrentId(), $course)) {
+                $url = $this->exerciseOverviewUrl($courseId, (int) Session::read('exercise_redirect'))
+                    ?? '/course/'.$courseId.'/home';
                 $this->clearContext();
 
                 return $url;
@@ -134,7 +133,7 @@ class RegistrationRedirectService
         $sessionId = (int) Session::read('session_redirect');
         // Checked again here: the value lives in the session between the link and the submission.
         if ($sessionId > 0 && !Session::read('SessionIsPremium') && $this->isPubliclyListedSession($sessionId)) {
-            if (!empty(api_get_session_info($sessionId))) {
+            if (null !== $this->sessionRepository->find($sessionId)) {
                 $this->sessionSubscriptions->subscribeStudents($sessionId, [$userId], SessionEntity::READ_ONLY);
             }
         }
@@ -193,9 +192,7 @@ class RegistrationRedirectService
             return $courseHomeUrl;
         }
 
-        $courseInfo = api_get_course_info_by_id($courseId);
-        $courseCode = $courseInfo['code'] ?? $courseInfo['course_code'] ?? $courseInfo['directory'] ?? '';
-        if (empty($courseCode)) {
+        if (null === $this->em->find(Course::class, $courseId)) {
             return $courseHomeUrl;
         }
 
@@ -262,7 +259,7 @@ class RegistrationRedirectService
     private function sessionUrl(int $userId): ?string
     {
         $sessionId = (int) Session::read('session_redirect');
-        if ($sessionId <= 0 || empty(api_get_session_info($sessionId))) {
+        if ($sessionId <= 0 || null === $this->sessionRepository->find($sessionId)) {
             return null;
         }
         if (!$this->sessionRepository->isStudentInSession($sessionId, $userId)) {
@@ -307,29 +304,24 @@ class RegistrationRedirectService
 
     private function isOpenCourse(int $courseId): bool
     {
-        $courseInfo = api_get_course_info_by_id($courseId);
-
         return \in_array(
-            (int) ($courseInfo['visibility'] ?? -1),
+            $this->em->find(Course::class, $courseId)?->getVisibility(),
             [COURSE_VISIBILITY_OPEN_PLATFORM, COURSE_VISIBILITY_OPEN_WORLD],
             true
         );
     }
 
-    /**
-     * @param array<string, mixed> $courseInfo
-     */
-    private function exerciseOverviewUrl(array $courseInfo, int $exerciseId): ?string
+    private function exerciseOverviewUrl(int $courseId, int $exerciseId): ?string
     {
         if ($exerciseId <= 0) {
             return null;
         }
 
-        $exercise = new Exercise((int) $courseInfo['real_id']);
+        $exercise = new Exercise($courseId);
         if (!$exercise->read($exerciseId)) {
             return null;
         }
 
-        return $this->accessUrlHelper->getRequestBaseUrl().'main/exercise/overview.php?exerciseId='.$exerciseId.'&cid='.(int) $courseInfo['real_id'];
+        return $this->accessUrlHelper->getRequestBaseUrl().'main/exercise/overview.php?exerciseId='.$exerciseId.'&cid='.$courseId;
     }
 }

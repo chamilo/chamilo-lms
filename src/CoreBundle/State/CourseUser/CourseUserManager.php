@@ -24,6 +24,7 @@ use Chamilo\CoreBundle\Repository\Node\IllustrationRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Security\CourseStudentAccessChecker;
 use Chamilo\CoreBundle\Settings\SettingsManager;
+use Chamilo\CourseBundle\Settings\SettingsCourseManager;
 use DateTimeInterface;
 use Doctrine\ORM\EntityManagerInterface;
 use ExtraField;
@@ -54,6 +55,7 @@ final readonly class CourseUserManager
         private CourseUserLimitHelper $courseUserLimitHelper,
         private CourseGroupMembershipHelper $groupMembership,
         private CourseUserListHelper $courseUserList,
+        private SettingsCourseManager $courseSettings,
     ) {}
 
     /**
@@ -526,7 +528,7 @@ final readonly class CourseUserManager
 
     public function getCourseSettingAsInt(Course $course, string $name): int
     {
-        return (int) api_get_course_setting($name, api_get_course_info($course->getCode()));
+        return (int) ($this->courseSettings->getSettingOfCourse((int) $course->getId(), $name) ?? -1);
     }
 
     public function buildLegacyUrl(string $path, Course $course, ?Session $session, array $extra = []): string

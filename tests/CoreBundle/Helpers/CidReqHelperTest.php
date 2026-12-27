@@ -44,6 +44,25 @@ final class CidReqHelperTest extends TestCase
         $this->assertNull($this->helper($this->request())->getCourseId());
     }
 
+    public function testAnyOfCourseSessionAndGroupIsAContext(): void
+    {
+        $this->assertFalse($this->helper($this->request())->hasContext());
+
+        foreach (['cid', 'sid', 'gid'] as $key) {
+            $request = $this->request();
+            $request->getSession()->set($key, 3);
+            $this->assertTrue($this->helper($request)->hasContext(), $key);
+        }
+    }
+
+    public function testARequestWithoutASessionHasNoContext(): void
+    {
+        $helper = $this->helper(Request::create('/'));
+
+        $this->assertNull($helper->getSessionId());
+        $this->assertFalse($helper->hasContext());
+    }
+
     private function request(): Request
     {
         $request = Request::create('/api/exercise/runtime/1/recycle-bin?cid=35');

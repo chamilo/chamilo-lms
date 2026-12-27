@@ -13,6 +13,7 @@ use Chamilo\CoreBundle\Entity\SessionCategory;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\Usergroup;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\DateTimeHelper;
 use Chamilo\CoreBundle\Helpers\SessionAccessHelper;
 use Chamilo\CoreBundle\Helpers\SessionLabelHelper;
@@ -68,6 +69,7 @@ final class SessionEditController extends AbstractController
         private readonly SessionLabelHelper $sessionLabelHelper,
         private readonly AssetRepository $assetRepository,
         private readonly SessionWriter $sessionWriter,
+        private readonly CidReqHelper $cidReqHelper,
     ) {}
 
     #[Route('/admin/session-edit-data/{id}', name: 'admin_session_edit_data', requirements: ['id' => '\d+'], methods: ['GET'], priority: 10)]
@@ -162,7 +164,7 @@ final class SessionEditController extends AbstractController
     public function save(int $id, Request $request): JsonResponse
     {
         [$actor, $url] = $this->scope($request);
-        if (0 !== api_get_session_id()) {
+        if (0 !== (int) $this->cidReqHelper->getSessionId()) {
             return $this->response(['error' => 'Invalid selection.'], 409);
         }
 
@@ -306,7 +308,7 @@ final class SessionEditController extends AbstractController
     public function catalogueSave(int $id, Request $request): JsonResponse
     {
         [, $url] = $this->scope($request);
-        if (0 !== api_get_session_id()) {
+        if (0 !== (int) $this->cidReqHelper->getSessionId()) {
             return $this->response(['error' => 'Invalid selection.'], 409);
         }
 

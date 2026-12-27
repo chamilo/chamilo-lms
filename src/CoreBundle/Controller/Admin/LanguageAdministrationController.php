@@ -14,6 +14,7 @@ use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\SettingsCurrent;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\SettingsManagerHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\LanguageRepository;
@@ -57,6 +58,7 @@ final class LanguageAdministrationController extends AbstractController
         private readonly LoggerInterface $logger,
         private readonly UserHelper $userHelper,
         private readonly UserWriter $userWriter,
+        private readonly CidReqHelper $cidReqHelper,
     ) {}
 
     #[Route('', name: 'list', methods: ['GET'], priority: 10)]
@@ -348,7 +350,7 @@ final class LanguageAdministrationController extends AbstractController
             || api_get_user_id() !== $actor->getId() || api_get_current_access_url_id() !== $url->getId()
             || !$this->userHelper->isPlatformAdmin() || api_is_student_view_active()
             || ($this->userHelper->hasRole('ROLE_SESSION_MANAGER') && 'true' === $this->settings->getSetting('limit_session_admin_role', true))
-            || api_get_course_int_id() > 0 || api_get_session_id() > 0 || api_get_group_id() > 0) {
+            || $this->cidReqHelper->hasContext()) {
             throw $this->createAccessDeniedException();
         }
 

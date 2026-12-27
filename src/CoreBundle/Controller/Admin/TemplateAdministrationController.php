@@ -12,6 +12,7 @@ use Chamilo\CoreBundle\Entity\MailTemplate;
 use Chamilo\CoreBundle\Entity\SystemTemplate;
 use Chamilo\CoreBundle\Entity\SystemTemplatePortal;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\DateTimeHelper;
 use Chamilo\CoreBundle\Helpers\SystemTemplatePortalContext;
 use Chamilo\CoreBundle\Helpers\UserHelper;
@@ -48,6 +49,7 @@ final class TemplateAdministrationController extends AbstractController
         private readonly UserHelper $userHelper,
         #[Autowire('%kernel.project_dir%')]
         private readonly string $projectDir,
+        private readonly CidReqHelper $cidReqHelper,
     ) {}
 
     #[Route('', name: 'admin_template_administration_list', methods: ['GET'], priority: 10)]
@@ -256,7 +258,7 @@ final class TemplateAdministrationController extends AbstractController
         $actor = $this->getUser();
         if (!$actor instanceof User || !$actor->isActive() || !$this->userHelper->isPlatformAdmin() || api_is_student_view_active()
             || ($this->userHelper->hasRole('ROLE_SESSION_MANAGER') && 'true' === $this->settingsManager->getSetting('limit_session_admin_role', true))
-            || api_get_course_int_id() > 0 || api_get_session_id() > 0 || api_get_group_id() > 0) {
+            || $this->cidReqHelper->hasContext()) {
             throw $this->createAccessDeniedException();
         }
 

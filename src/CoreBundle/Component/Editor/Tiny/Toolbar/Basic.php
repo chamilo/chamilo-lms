@@ -9,6 +9,7 @@ namespace Chamilo\CoreBundle\Component\Editor\Tiny\Toolbar;
 use Chamilo\CoreBundle\Component\Editor\Toolbar;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\CidReqHelper;
 
 class Basic extends Toolbar
 {
@@ -161,9 +162,9 @@ class Basic extends Toolbar
         if (\in_array('translatehtml', $this->plugins, true)) {
             $config['translatehtml_ai_endpoint'] = $this->getBaseUrl().'api/wysiwyg_translation';
             $config['translatehtml_context'] = [
-                'courseId' => (int) api_get_course_int_id(),
-                'sessionId' => (int) api_get_session_id(),
-                'groupId' => (int) api_get_group_id(),
+                'courseId' => (int) Container::$container->get(CidReqHelper::class)->getCourseId(),
+                'sessionId' => (int) Container::$container->get(CidReqHelper::class)->getSessionId(),
+                'groupId' => (int) Container::$container->get(CidReqHelper::class)->getGroupId(),
             ];
         }
 

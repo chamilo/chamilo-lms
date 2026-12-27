@@ -92,11 +92,7 @@ final readonly class AiFeatureAccessHelper
             return false;
         }
 
-        return 'true' === (string) api_get_course_setting(
-            $feature,
-            ['real_id' => $courseId],
-            true
-        );
+        return 'true' === Container::getCourseSettingsManager()->getSettingOfCourse($courseId, $feature);
     }
 
     public function isFeatureEnabledAtPlatform(string $feature): bool

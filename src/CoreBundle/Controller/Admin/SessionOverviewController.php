@@ -132,7 +132,7 @@ final class SessionOverviewController extends AbstractController
                 'coaches' => $coaches,
                 'nbrUsers' => $this->sessionCourseUserRepository->countUsersInUrl($id, $courseId, (int) $url->getId()),
                 'theoreticalTime' => $this->formatMinutes($minutes),
-                'homeUrl' => api_get_course_url($courseId, $id),
+                'homeUrl' => '/course/'.$courseId.'/home?sid='.$id.'&gid=0',
                 'skillsUrl' => $allowSkills ? '/admin/session-course-skills?'.$courseQuery : null,
                 'addUsersUrl' => '/admin/session-course-enroll?'.$courseQuery,
                 'usersUrl' => '/admin/session-course-users?'.$courseQuery,
@@ -247,7 +247,7 @@ final class SessionOverviewController extends AbstractController
                 'title' => $row['title'],
                 'nbrUsers' => (int) $row['nbrUsers'],
                 'room' => (int) $row['roomPortal'] === $url->getId() && $row['roomTitle'] ? trim(($row['branchTitle'] ? $row['branchTitle'].' — ' : '').$row['roomTitle']) : '',
-                'homeUrl' => api_get_course_url($courseId, $id),
+                'homeUrl' => '/course/'.$courseId.'/home?sid='.$id.'&gid=0',
                 'usersUrl' => '/admin/session-course-users?'.http_build_query(['id_session' => $id, 'course_id' => $courseId, 'from' => 'course-list']),
             ];
         }
@@ -293,7 +293,7 @@ final class SessionOverviewController extends AbstractController
         return $this->response([
             'sessionTitle' => $session->getTitle(),
             'courseTitle' => $relation->getCourse()->getTitle(),
-            'homeUrl' => api_get_course_url($courseId, $id),
+            'homeUrl' => '/course/'.$courseId.'/home?sid='.$id.'&gid=0',
             'rooms' => $rooms,
             'tutors' => array_values($options),
             'roomId' => $settings['foreignRoom'] ? 0 : $settings['roomId'],
@@ -548,7 +548,7 @@ final class SessionOverviewController extends AbstractController
         $base = [
             'sessionTitle' => $session->getTitle(),
             'courseTitle' => $relation->getCourse()->getTitle(),
-            'homeUrl' => api_get_course_url($courseId, $id),
+            'homeUrl' => '/course/'.$courseId.'/home?sid='.$id.'&gid=0',
             'readOnly' => 1 !== $session->getUrls()->count() || !$this->allCoursesInPortal($id, $url),
         ];
         $offset = max(0, min(500000, $request->query->getInt('offset', 0)));

@@ -28,6 +28,7 @@ use Chamilo\CoreBundle\Repository\SessionRelCourseRelUserRepository;
 use Chamilo\CoreBundle\Security\Upload\UploadFilenamePolicy;
 use Chamilo\CoreBundle\Service\Message\OutgoingMessage;
 use Chamilo\CoreBundle\Settings\SettingsManager;
+use Chamilo\CourseBundle\Settings\SettingsCourseManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
@@ -60,6 +61,7 @@ final readonly class PortfolioFormProcessor implements ProcessorInterface
         private SessionRelCourseRelUserRepository $sessionCourseUserRepository,
         private readonly MessageHelper $messageHelper,
         private AccessUrlHelper $accessUrlHelper,
+        private SettingsCourseManager $courseSettings,
     ) {}
 
     /**
@@ -261,8 +263,7 @@ final readonly class PortfolioFormProcessor implements ProcessorInterface
         ?Session $session,
     ): void {
         if (!$course instanceof Course
-            || !\function_exists('api_get_course_setting')
-            || 1 !== (int) api_get_course_setting('email_alert_teachers_new_post', api_get_course_info($course->getCode()))
+            || 1 !== (int) $this->courseSettings->getSettingOfCourse((int) $course->getId(), 'email_alert_teachers_new_post')
         ) {
             return;
         }

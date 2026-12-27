@@ -37,7 +37,7 @@ final class NotificationEventAdministrationAccess
             : Container::getAccessUrlUtil()->getFirstAccessUrl();
         if (!self::canManage() || !$actor instanceof User || !$url instanceof AccessUrl
             || 1 !== $url->getActive() || $url->isLoginOnly() || !$urls->isUrlActiveForUser($url, $actor)
-            || api_get_course_int_id() > 0 || api_get_session_id() > 0 || api_get_group_id() > 0) {
+            || Container::$container->get(CidReqHelper::class)->hasContext()) {
             throw new AccessDeniedHttpException();
         }
     }

@@ -27,7 +27,7 @@ final class PluginAdministrationAccess
             || ($accessUrls->isMultiple() && $url->getUrl() !== $request->getSchemeAndHttpHost().'/')
             || api_get_user_id() !== $actor->getId() || api_get_current_access_url_id() !== $url->getId()
             || !api_is_platform_admin() || api_is_student_view_active()
-            || api_get_course_int_id() > 0 || api_get_session_id() > 0 || api_get_group_id() > 0
+            || Container::$container->get(CidReqHelper::class)->hasContext()
         ) {
             throw new AccessDeniedHttpException();
         }

@@ -8,6 +8,7 @@ namespace Chamilo\CoreBundle\Controller\Admin;
 
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Service\Admin\CourseUserImportFile;
 use Chamilo\CoreBundle\Service\Admin\CourseUserImportService;
@@ -39,6 +40,7 @@ final class CourseUserImportController extends AbstractController
         private readonly LoggerInterface $logger,
         #[Autowire('%kernel.secret%')]
         private readonly string $secret,
+        private readonly CidReqHelper $cidReqHelper,
     ) {}
 
     #[Route('/admin/course-user-import-data', name: 'admin_course_user_import_data', methods: ['POST'], priority: 10)]
@@ -52,7 +54,7 @@ final class CourseUserImportController extends AbstractController
             || api_get_user_id() !== $actor->getId() || api_get_current_access_url_id() !== $url->getId()) {
             throw $this->createAccessDeniedException();
         }
-        if (0 !== api_get_session_id()) {
+        if (0 !== (int) $this->cidReqHelper->getSessionId()) {
             return $this->response(['error' => 'Leave the course session before enrolling users.'], 409);
         }
         $file = $request->files->get('import_file');

@@ -218,7 +218,7 @@ final readonly class CourseSessionManager
                 'id' => (int) $course->getId(),
                 'title' => $course->getTitle(),
                 'code' => $course->getVisualCode(),
-                'url' => api_get_course_url((int) $course->getId(), (int) $session->getId()),
+                'url' => '/course/'.$course->getId().'/home?sid='.$session->getId().'&gid=0',
                 'coaches' => $coachNames,
                 'nbrUsers' => $sessionRelCourse->getNbrUsers(),
             ];

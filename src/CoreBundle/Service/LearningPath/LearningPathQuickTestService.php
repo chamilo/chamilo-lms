@@ -12,6 +12,7 @@ use Chamilo\CoreBundle\Entity\AiRequests;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AiFeatureAccessHelper;
+use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Repository\CDocumentRepository;
 use Doctrine\DBAL\Types\Types;
@@ -44,6 +45,7 @@ final readonly class LearningPathQuickTestService
         private TranslatorInterface $translator,
         #[Autowire('%kernel.project_dir%')]
         private string $projectDir,
+        private CidReqHelper $cidReqHelper,
     ) {}
 
     public function isAvailable(Course $course): bool
@@ -68,7 +70,7 @@ final readonly class LearningPathQuickTestService
         }
 
         $courseId = (int) $course->getId();
-        if ((int) api_get_course_int_id() !== $courseId) {
+        if ((int) $this->cidReqHelper->getCourseId() !== $courseId) {
             throw new BadRequestHttpException('The active course context does not match the learning path.');
         }
 

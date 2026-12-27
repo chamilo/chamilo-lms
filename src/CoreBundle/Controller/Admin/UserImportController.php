@@ -10,6 +10,7 @@ use Chamilo\CoreBundle\Entity\AccessUrl;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AuthenticationConfigHelper;
+use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Service\Admin\UserImportFile;
@@ -45,6 +46,7 @@ final class UserImportController extends AbstractController
         private readonly AuthenticationConfigHelper $auth,
         private readonly SettingsManager $settings,
         private readonly TranslatorInterface $translator,
+        private readonly CidReqHelper $cidReqHelper,
     ) {}
 
     #[Route('/admin/user-import-data', name: 'admin_user_import_data', methods: ['GET'], priority: 10)]
@@ -140,7 +142,7 @@ final class UserImportController extends AbstractController
         if ($job['cursor'] !== $request->request->getInt('cursor', -1) || [] === $job['pending']) {
             return $this->response(['job' => $this->summary($job)]);
         }
-        if (0 !== api_get_session_id()) {
+        if (0 !== (int) $this->cidReqHelper->getSessionId()) {
             throw new BadRequestHttpException('Unexpected course session context.');
         }
         $admin = $this->isGranted('ROLE_ADMIN');

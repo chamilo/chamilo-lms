@@ -14,6 +14,7 @@ use Chamilo\CoreBundle\Entity\SysAnnouncement;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\Usergroup;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\DateTimeHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
@@ -51,6 +52,7 @@ final class SystemAnnouncementAdministrationController extends AbstractControlle
         private readonly SettingsManager $settingsManager,
         private readonly TranslatorInterface $translator,
         private readonly UserHelper $userHelper,
+        private readonly CidReqHelper $cidReqHelper,
     ) {}
 
     #[Route('', name: 'admin_system_announcement_list', methods: ['GET'], priority: 10)]
@@ -271,7 +273,7 @@ final class SystemAnnouncementAdministrationController extends AbstractControlle
             || 1 !== $portal->getActive() || $portal->isLoginOnly() || !$this->urls->isUrlActiveForUser($portal, $actor)
             || api_get_user_id() !== $actor->getId() || api_get_current_access_url_id() !== $portal->getId()
             || !$this->userHelper->isPlatformAdmin(true) || api_is_student_view_active()
-            || api_get_course_int_id() > 0 || api_get_session_id() > 0 || api_get_group_id() > 0) {
+            || $this->cidReqHelper->hasContext()) {
             throw $this->createAccessDeniedException();
         }
 

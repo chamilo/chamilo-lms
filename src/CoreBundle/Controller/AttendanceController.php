@@ -27,6 +27,7 @@ use Chamilo\CourseBundle\Entity\CGroup;
 use Chamilo\CourseBundle\Repository\CAttendanceCalendarRepository;
 use Chamilo\CourseBundle\Repository\CAttendanceRepository;
 use Chamilo\CourseBundle\Repository\CAttendanceSheetRepository;
+use Chamilo\CourseBundle\Settings\SettingsCourseManager;
 use DateTime;
 use Doctrine\ORM\EntityManagerInterface;
 use Endroid\QrCode\Builder\Builder;
@@ -66,6 +67,7 @@ class AttendanceController extends AbstractController
         private readonly CourseFromRequestHelper $courseFromRequest,
         #[Autowire('%kernel.cache_dir%')]
         private readonly string $cacheDir,
+        private readonly SettingsCourseManager $courseSettings,
     ) {}
 
     #[Route('/full-data', name: 'chamilo_core_attendance_get_full_data', methods: ['GET'])]
@@ -739,7 +741,7 @@ class AttendanceController extends AbstractController
             throw $this->createNotFoundException('Course not found');
         }
 
-        $setting = api_get_course_setting('student_validate_own_attendance', $course);
+        $setting = $this->courseSettings->getSettingOfCourse((int) $course->getId(), 'student_validate_own_attendance');
         if ('1' !== (string) $setting) {
             throw $this->createAccessDeniedException('This feature is not enabled for this course');
         }

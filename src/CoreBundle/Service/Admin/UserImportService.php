@@ -16,6 +16,7 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UserAuthSource;
 use Chamilo\CoreBundle\Entity\Usergroup;
 use Chamilo\CoreBundle\Helpers\AuthenticationConfigHelper;
+use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\CourseUserLimitHelper;
 use Chamilo\CoreBundle\Helpers\DateTimeHelper;
 use Chamilo\CoreBundle\Helpers\LoginOnlyUrlAccessHelper;
@@ -77,6 +78,7 @@ final readonly class UserImportService
         private UserWriter $userWriter,
         private UserRoleOptions $userRoleOptions,
         private TagRepository $tagRepository,
+        private CidReqHelper $cidReqHelper,
     ) {}
 
     /**
@@ -391,7 +393,7 @@ final readonly class UserImportService
         $warnings = [];
         foreach ($this->parts($row['Courses'] ?? '') as $code) {
             $course = $this->em->getRepository(Course::class)->findOneBy(['code' => $code, 'deletedAt' => null]);
-            if (!$admin || !$course instanceof Course || null === $this->enrollment->validateSelection($url, [(int) $course->getId()], []) || 0 !== api_get_session_id()) {
+            if (!$admin || !$course instanceof Course || null === $this->enrollment->validateSelection($url, [(int) $course->getId()], []) || 0 !== (int) $this->cidReqHelper->getSessionId()) {
                 $warnings[] = $this->translator->trans('Subscription not allowed').': '.mb_substr($code, 0, 100);
 
                 continue;
@@ -435,7 +437,7 @@ final readonly class UserImportService
 
     private function classAllowed(Usergroup $class, AccessUrl $url, ?int $userId): bool
     {
-        if (Usergroup::NORMAL_CLASS !== $class->getGroupType() || 0 !== api_get_session_id()) {
+        if (Usergroup::NORMAL_CLASS !== $class->getGroupType() || 0 !== (int) $this->cidReqHelper->getSessionId()) {
             return false;
         }
         $allowed = false;

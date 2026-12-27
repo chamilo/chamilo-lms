@@ -11,6 +11,7 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UserAuthSource;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AuthenticationConfigHelper;
+use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\DateTimeHelper;
 use Chamilo\CoreBundle\Helpers\LoginOnlyUrlAccessHelper;
 use Chamilo\CoreBundle\Helpers\UsernameHelper;
@@ -74,6 +75,7 @@ final class UserAddController extends AbstractController
         private readonly UsernameHelper $usernameHelper,
         private readonly UserWriter $userWriter,
         private readonly UserRoleOptions $userRoleOptions,
+        private readonly CidReqHelper $cidReqHelper,
     ) {}
 
     #[Route('/admin/user-add-data', name: 'admin_user_add_data', methods: ['GET'])]
@@ -243,7 +245,7 @@ final class UserAddController extends AbstractController
             }
 
             // Never allow an unrelated course context to redirect a direct enrollment.
-            if ([] !== $courseIds && 0 !== api_get_session_id()) {
+            if ([] !== $courseIds && 0 !== (int) $this->cidReqHelper->getSessionId()) {
                 return $this->json(['error' => $this->translator->trans('Subscription not allowed')], Response::HTTP_BAD_REQUEST);
             }
 

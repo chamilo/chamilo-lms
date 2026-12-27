@@ -9,6 +9,7 @@ namespace Chamilo\CoreBundle\Controller;
 use ApiPlatform\Api\IriConverterInterface;
 use Chamilo\CoreBundle\Entity\AccessUrl;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AuthenticationConfigHelper;
 use Doctrine\ORM\EntityManagerInterface;
 use Exception;
@@ -26,7 +27,31 @@ class AccessUrlController extends AbstractController
     public function __construct(
         private readonly TranslatorInterface $translator,
         private readonly EntityManagerInterface $em,
+        private readonly AccessUrlHelper $accessUrlHelper,
     ) {}
+
+    /**
+     * Changing the auth sources of a user can lock them out, or add an identity provider the caller controls: an
+     * admin is confined to the access URL serving the request, a global admin manages all of them.
+     */
+    private function assertAccessUrlInAuthSourcesScope(AccessUrl $accessUrl): void
+    {
+        if (!$this->isGranted('ROLE_GLOBAL_ADMIN')
+            && $accessUrl->getId() !== $this->accessUrlHelper->getCurrent()?->getId()
+        ) {
+            throw $this->createAccessDeniedException();
+        }
+    }
+
+    /**
+     * The target user must belong to the requested access URL and be editable by the caller.
+     */
+    private function assertUserInAuthSourcesScope(User $target, AccessUrl $accessUrl): void
+    {
+        if (!$accessUrl->hasUser($target) || !$this->isGranted('EDIT', $target)) {
+            throw $this->createAccessDeniedException();
+        }
+    }
 
     #[IsGranted('ROLE_ADMIN')]
     #[Route('/users/import', name: 'chamilo_core_access_url_users_import', methods: ['GET', 'POST'])]
@@ -197,6 +222,8 @@ class AccessUrlController extends AbstractController
             throw $this->createNotFoundException('Access URL not found');
         }
 
+        $this->assertAccessUrlInAuthSourcesScope($accessUrl);
+
         $authSources = $authConfigHelper->getAuthSourceAuthentications($accessUrl);
 
         return new JsonResponse($authSources);
@@ -226,12 +253,16 @@ class AccessUrlController extends AbstractController
             throw $this->createNotFoundException('Access URL not found');
         }
 
+        $this->assertAccessUrlInAuthSourcesScope($accessUrl);
+
         $authSources = $authConfigHelper->getAuthSourceAuthentications($accessUrl);
 
         if (!\in_array($data['auth_source'], $authSources)) {
             throw new Exception('User authentication method not allowed');
         }
 
+        // Authorize every target user before writing anything.
+        $users = [];
         foreach ($data['users'] as $userIri) {
             try {
                 /** @var User $user */
@@ -240,6 +271,11 @@ class AccessUrlController extends AbstractController
                 continue;
             }
 
+            $this->assertUserInAuthSourcesScope($user, $accessUrl);
+            $users[] = $user;
+        }
+
+        foreach ($users as $user) {
             $user->addAuthSourceByAuthentication($data['auth_source'], $accessUrl);
         }
 

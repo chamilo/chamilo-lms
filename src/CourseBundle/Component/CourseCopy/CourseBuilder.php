@@ -191,7 +191,7 @@ class CourseBuilder
         $this->course = new Course();
         $this->course->code = $_course['code'];
         $this->course->type = $type;
-        $this->course->encoding = api_get_system_encoding();
+        $this->course->encoding = 'UTF-8';
         $this->course->info = $_course;
 
         /** @var EntityManagerInterface $em */

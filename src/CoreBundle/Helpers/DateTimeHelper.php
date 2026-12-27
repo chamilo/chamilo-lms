@@ -13,6 +13,7 @@ use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
 use Exception;
+use IntlDateFormatter;
 use Symfony\Bundle\SecurityBundle\Security;
 use Throwable;
 
@@ -156,6 +157,31 @@ final class DateTimeHelper
         ?string $fromTimezone = null
     ): string {
         return self::localTime($time, $toTimezone, $fromTimezone, false, true, false, 'Y-m-d H:i:s') ?? '';
+    }
+
+    /**
+     * Writes a date in words, in a language. The date is written as it comes: use formatLocal() for a UTC date.
+     *
+     * @param int         $dateType an IntlDateFormatter constant
+     * @param int         $timeType an IntlDateFormatter constant
+     * @param string|null $locale   the one of the request by default
+     */
+    public static function format(string $date, int $dateType, int $timeType, ?string $locale = null): string
+    {
+        $utc = new DateTimeZone('UTC');
+        $formatter = new IntlDateFormatter($locale ?? LanguageHelper::getRequestLocale(), $dateType, $timeType, $utc);
+
+        return (string) $formatter->format(new DateTimeImmutable($date, $utc));
+    }
+
+    /**
+     * Writes a UTC date in words, in the time zone of the user; '' without a valid date.
+     */
+    public static function formatLocal(mixed $utcDate, int $dateType, int $timeType): string
+    {
+        $local = self::localTime($utcDate, null, null, true, true, false, 'Y-m-d H:i:s');
+
+        return empty($local) ? '' : self::format($local, $dateType, $timeType);
     }
 
     private static function normalizeToDateTime(

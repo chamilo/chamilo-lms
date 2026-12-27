@@ -11,8 +11,11 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\ChamiloHelper;
+use Chamilo\CoreBundle\Helpers\LanguageHelper;
+use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Helpers\UsernameHelper;
+use Chamilo\CoreBundle\Repository\LanguageRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Security\LoginCaptchaManager;
 use Chamilo\CoreBundle\Service\CourseInvitation\CourseInvitationRegistrationGate;
@@ -35,6 +38,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Throwable;
 
 use const COURSEMANAGER;
+use const FILTER_VALIDATE_EMAIL;
 use const STUDENT;
 
 /**
@@ -77,6 +81,7 @@ class RegistrationService
         private readonly UserWriter $userWriter,
         private readonly UserAccountNotifier $userAccountNotifier,
         private readonly AccessUrlHelper $accessUrlHelper,
+        private readonly LanguageRepository $languageRepository,
     ) {}
 
     /**
@@ -196,9 +201,9 @@ class RegistrationService
         } elseif ('' !== $email) {
             if (mb_strlen($email) > self::EMAIL_MAX_LENGTH) {
                 $errors['email'] = $this->tooLong(self::EMAIL_MAX_LENGTH);
-            } elseif (!api_valid_email($email)) {
+            } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
                 $errors['email'] = $this->translator->trans('The email address is not complete or contains some invalid characters');
-            } elseif (api_email_reached_registration_limit($email)) {
+            } elseif ($this->isEmailLimitReached($email)) {
                 $errors['email'] = $this->translator->trans('This e-mail address has already been used by the maximum number of allowed accounts. Please use another.');
             }
         }
@@ -331,7 +336,7 @@ class RegistrationService
         $email = $this->resolveEmail($request, $invitation);
         $username = $rules->loginIsEmail ? $email : trim((string) $payload->get('username', ''));
         // Make *sure* the login isn't too long.
-        $username = api_substr($username, 0, User::USERNAME_MAX_LENGTH);
+        $username = substr($username, 0, User::USERNAME_MAX_LENGTH);
 
         // CWE-915: a visitor is a learner, or a teacher only when the platform allows it; any other value is
         // downgraded, whatever the client sent.
@@ -344,7 +349,7 @@ class RegistrationService
             ? UserExtraFieldFormService::sanitizePlainText((string) $payload->get('officialCode', ''))
             : '';
         if ('' === $officialCode && '' !== $username) {
-            $officialCode = api_strtoupper($username);
+            $officialCode = strtoupper($username);
         }
 
         $phone = $rules->phoneVisible ? UserExtraFieldFormService::sanitizePlainText((string) $payload->get('phone', '')) : null;
@@ -444,11 +449,11 @@ class RegistrationService
 
     private function resolveLanguage(string $submitted, RegistrationRules $rules): string
     {
-        if ($rules->languageVisible && '' !== $submitted && \array_key_exists($submitted, api_get_languages())) {
+        if ($rules->languageVisible && '' !== $submitted && \array_key_exists($submitted, $this->languageRepository->getAllAvailableToArray())) {
             return $submitted;
         }
 
-        return api_get_language_isocode();
+        return LanguageHelper::getRequestLocale();
     }
 
     /**
@@ -555,7 +560,7 @@ class RegistrationService
         $t = fn (string $id): string => $this->translator->trans($id, [], null, $locale);
 
         $after = [
-            'greeting' => $t('Dear').' '.api_get_person_name($user->getFirstname(), $user->getLastname()).',',
+            'greeting' => $t('Dear').' '.NameConventionHelper::formatName($user->getFirstname(), $user->getLastname()).',',
             'settingsRegistered' => $t('Your personal settings have been registered'),
             'emailSent' => '' !== $email ? $t('An e-mail has been sent to remind you of your login and password') : null,
             'diagnosticText' => null,
@@ -659,5 +664,15 @@ class RegistrationService
         $date = DateTime::createFromFormat('!Y-m-d', substr($value, 0, 10), new DateTimeZone('UTC'));
 
         return false === $date ? null : $date;
+    }
+
+    /**
+     * Whether the e-mail address already has the maximum of accounts the platform allows, 0 for no maximum.
+     */
+    private function isEmailLimitReached(string $email): bool
+    {
+        $limit = (int) $this->settingsManager->getSetting('platform.hosting_limit_identical_email', true);
+
+        return $limit > 0 && $this->userRepository->countUsersByEmail($email) >= $limit;
     }
 }

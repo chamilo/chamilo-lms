@@ -16,6 +16,7 @@ use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\CourseTimeSpentHelper;
 use Chamilo\CoreBundle\Helpers\DateTimeHelper;
+use Chamilo\CoreBundle\Helpers\FormatHelper;
 use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Helpers\RowLock;
 use Chamilo\CoreBundle\Helpers\SessionAccessHelper;
@@ -30,6 +31,7 @@ use Chamilo\CoreBundle\Settings\SettingsManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Event;
 use ExtraFieldValue;
+use IntlDateFormatter;
 use LegalManager;
 use SkillModel;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -491,7 +493,7 @@ final class UserInformationController extends AbstractController
 
     private function formatLoginDate(?string $date): string
     {
-        return null === $date ? '' : (string) api_convert_and_format_date($date, DATE_FORMAT_SHORT);
+        return DateTimeHelper::formatLocal($date, IntlDateFormatter::LONG, IntlDateFormatter::NONE);
     }
 
     private function courseRow(User $user, Course $course, ?Session $session, string $status): array
@@ -506,7 +508,7 @@ final class UserInformationController extends AbstractController
             'code' => $course->getCode(),
             'title' => $course->getTitle(),
             'status' => '' === $status ? '' : $this->translator->trans($status),
-            'time' => api_time_to_hms($this->courseTimeSpentHelper->getRecordedSeconds($userId, $id, $sid)),
+            'time' => FormatHelper::formatDuration($this->courseTimeSpentHelper->getRecordedSeconds($userId, $id, $sid)),
             'posts' => (int) (null === $session
                 ? Container::getForumPostRepository()->countUserForumPosts($user, $course)
                 : Container::getForumPostRepository()->countUserForumPosts($user, $course, $session)),

@@ -12,6 +12,7 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AdminPageQueryHelper;
 use Chamilo\CoreBundle\Helpers\DateTimeHelper;
+use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Helpers\UserAnonymizationHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
@@ -48,6 +49,7 @@ final class GdprRequestController extends AbstractController
         private readonly UserHelper $userHelper,
         private readonly UserDeleter $userDeleter,
         private readonly UserWriter $userWriter,
+        private readonly NameConventionHelper $nameConventionHelper,
     ) {}
 
     #[Route('', name: 'list', methods: ['GET'], priority: 10)]
@@ -82,7 +84,7 @@ final class GdprRequestController extends AbstractController
         }
         $page = min(1000000, max(1, $request->query->getInt('page', 1)));
         $size = min(100, max(1, $request->query->getInt('size', 20)));
-        $westernNameOrder = api_is_western_name_order();
+        $westernNameOrder = $this->nameConventionHelper->isFirstNameFirst();
         $sort = self::SORT[$request->query->getString('sort', 'requested')] ?? 11;
         if (!$westernNameOrder && \in_array($sort, [3, 4], true)) {
             $sort = 7 - $sort;

@@ -18,6 +18,7 @@ use Chamilo\CoreBundle\Helpers\CourseMembershipHelper;
 use Chamilo\CoreBundle\Helpers\DateTimeHelper;
 use Chamilo\CoreBundle\Helpers\UsernameHelper;
 use Chamilo\CoreBundle\Repository\CourseRelUserRepository;
+use Chamilo\CoreBundle\Repository\LanguageRepository;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Security\Authorization\LoginAsAuthorizationChecker;
@@ -66,6 +67,7 @@ final readonly class UserUpdateImportService
         private UserWriter $userWriter,
         private UserRoleOptions $userRoleOptions,
         private LoginAsAuthorizationChecker $loginAsChecker,
+        private LanguageRepository $languageRepository,
     ) {}
 
     public function enabled(string $setting): bool
@@ -407,7 +409,7 @@ final readonly class UserUpdateImportService
     private function locale(string $value): string
     {
         $value = trim($value);
-        if (isset(api_get_languages()[$value])) {
+        if (isset($this->languageRepository->getAllAvailableToArray()[$value])) {
             return $value;
         }
         $language = $this->em->getRepository(Language::class)->findOneBy(['englishName' => $value, 'available' => true]);

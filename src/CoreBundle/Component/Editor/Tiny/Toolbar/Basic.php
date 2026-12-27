@@ -10,6 +10,7 @@ use Chamilo\CoreBundle\Component\Editor\Toolbar;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\LanguageHelper;
 
 class Basic extends Toolbar
 {
@@ -151,7 +152,7 @@ class Basic extends Toolbar
         $config['file_picker_callback'] = '[browser]';
 
         // Language
-        $iso = api_get_language_isocode();
+        $iso = LanguageHelper::getRequestLocale();
         $languageConfig = $this->getLanguageConfig($iso);
         // Refresh only the catalogs updated for the translatehtml UI.
         if (\in_array($languageConfig['language'], ['es', 'es_419', 'es_ES', 'es_MX', 'fr_FR'], true)) {

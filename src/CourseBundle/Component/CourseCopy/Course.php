@@ -41,7 +41,7 @@ class Course
         $this->code = '';
         $this->path = '';
         $this->backup_path = '';
-        $this->encoding = api_get_system_encoding();
+        $this->encoding = 'UTF-8';
         $this->type = '';
 
         // Keep $info and $meta in sync (alias)
@@ -354,7 +354,7 @@ class Course
         }
 
         // Update current encoding after conversion
-        $this->encoding = api_get_system_encoding();
+        $this->encoding = 'UTF-8';
     }
 
     /**

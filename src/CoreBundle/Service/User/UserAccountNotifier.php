@@ -175,7 +175,7 @@ final class UserAccountNotifier
         }
         $variables = [
             'user' => $user,
-            'is_western_name_order' => api_is_western_name_order(),
+            'is_western_name_order' => $this->nameConventionHelper->isFirstNameFirst(),
             'is_teacher' => COURSEMANAGER === $user->getStatus(),
             'manageUrl' => $this->accessUrlHelper->getCurrentBaseUrl().'admin/user-edit/'.$userId,
             'extra' => $extra,
@@ -212,7 +212,7 @@ final class UserAccountNotifier
      */
     public function askConfirmation(User $user): void
     {
-        $token = api_generate_secure_token();
+        $token = bin2hex(random_bytes(32));
         $user->setConfirmationToken($token);
         $this->entityManager->flush();
 

@@ -155,7 +155,7 @@ class CourseArchiver
         $backupDirectory = self::getBackupDir();
 
         // Create a temp directory
-        $backup_dir = $backupDirectory.'CourseArchiver_'.api_get_unique_id().'/';
+        $backup_dir = $backupDirectory.'CourseArchiver_'.bin2hex(random_bytes(16)).'/';
 
         // All course-information will be stored in course_info.dat
         $course_info_file = $backup_dir.'course_info.dat';

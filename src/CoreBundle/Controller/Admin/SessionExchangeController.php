@@ -25,6 +25,7 @@ use Chamilo\CoreBundle\Helpers\DateTimeHelper;
 use Chamilo\CoreBundle\Helpers\SessionAccessHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Helpers\UsernameHelper;
+use Chamilo\CoreBundle\Repository\LanguageRepository;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
@@ -86,6 +87,7 @@ final class SessionExchangeController extends AbstractController
         private readonly SessionRepository $sessionRepository,
         private readonly SessionWriter $sessionWriter,
         private readonly CidReqHelper $cidReqHelper,
+        private readonly LanguageRepository $languageRepository,
     ) {}
 
     #[Route('/admin/session-export-data', name: 'admin_session_export_data', methods: ['GET'], priority: 10)]
@@ -548,7 +550,7 @@ final class SessionExchangeController extends AbstractController
                 $checkUser($teacher, true);
             }
             $language = $definition['CourseLanguage'] ?? '';
-            if ('' !== $language && !api_get_language_id($language)) {
+            if ('' !== $language && null === $this->languageRepository->findByIsoCodeOrEnglishName($language)) {
                 throw new InvalidArgumentException('Invalid course language.');
             }
             $declaredCourses[$code] = true;

@@ -15,6 +15,7 @@ use Chamilo\CoreBundle\Event\AdminBlockDisplayedEvent;
 use Chamilo\CoreBundle\Event\Events;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AuthenticationConfigHelper;
+use Chamilo\CoreBundle\Helpers\LanguageHelper;
 use Chamilo\CoreBundle\Helpers\NotificationEventAdministrationAccess;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Installer\InstallerGate;
@@ -869,7 +870,7 @@ class IndexBlocksController extends BaseController
 
     private function getItemsChamilo(): array
     {
-        $languageInterface = api_get_language_isocode();
+        $languageInterface = LanguageHelper::getRequestLocale();
 
         $items = [];
         $items[] = [

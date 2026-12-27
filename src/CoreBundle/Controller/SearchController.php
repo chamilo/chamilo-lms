@@ -16,6 +16,7 @@ use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Exception\NotAllowedException;
+use Chamilo\CoreBundle\Helpers\LanguageHelper;
 use Chamilo\CoreBundle\Repository\Node\IllustrationRepository;
 use Chamilo\CoreBundle\Search\Xapian\XapianIndexService;
 use Chamilo\CoreBundle\Search\Xapian\XapianPortalInventory;
@@ -1399,7 +1400,7 @@ final class SearchController extends AbstractController
         }
 
         if (\function_exists('api_get_language_isocode')) {
-            $iso = (string) api_get_language_isocode();
+            $iso = LanguageHelper::getRequestLocale();
             $iso = trim($iso);
 
             if ('' !== $iso) {

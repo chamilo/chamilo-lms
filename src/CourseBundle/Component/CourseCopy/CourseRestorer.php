@@ -370,15 +370,8 @@ class CourseRestorer
 
         // Encoding detection/normalization
         if (empty($this->course->encoding)) {
-            $sample_text = $this->course->get_sample_text()."\n";
-            $lines = explode("\n", $sample_text);
-            foreach ($lines as $k => $line) {
-                if (api_is_valid_ascii($line)) {
-                    unset($lines[$k]);
-                }
-            }
-            $sample_text = implode("\n", $lines);
-            $this->course->encoding = api_detect_encoding($sample_text, $course_info['language']);
+            $sample_text = $this->course->get_sample_text();
+            $this->course->encoding = mb_check_encoding($sample_text, 'UTF-8') ? 'UTF-8' : (string) mb_detect_encoding($sample_text);
         }
         $this->course->to_system_encoding();
         $this->dlog('Encoding resolved', ['encoding' => $this->course->encoding ?? '']);

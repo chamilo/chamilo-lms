@@ -14,6 +14,7 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\RuntimeLimitsHelper;
 use Chamilo\CoreBundle\Helpers\SessionAccessHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
@@ -111,7 +112,7 @@ final class SessionCourseCopyAdminController extends AbstractCourseMaintenanceCo
         }
 
         try {
-            api_set_more_memory_and_time_limits();
+            RuntimeLimitsHelper::raiseFor(1800, '256M');
             $builder = $this->buildSource($origin, $source, $payload['onlySession']);
             $course = $builder->course;
 
@@ -161,7 +162,7 @@ final class SessionCourseCopyAdminController extends AbstractCourseMaintenanceCo
             $this->em->refresh($source);
             $this->em->refresh($target);
             [$origin, $source, $destination, $target] = $this->pair($payload, $url);
-            api_set_more_memory_and_time_limits();
+            RuntimeLimitsHelper::raiseFor(1800, '256M');
             $builder = $this->buildSource($origin, $source, $payload['onlySession']);
             $course = $builder->course;
             if ('select_items' === $payload['mode']) {

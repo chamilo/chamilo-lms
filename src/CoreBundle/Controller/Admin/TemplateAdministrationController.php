@@ -215,7 +215,7 @@ final class TemplateAdministrationController extends AbstractController
         }
         if (null !== $file) {
             if (!$file instanceof UploadedFile || !$file->isValid() || $file->getSize() > 10 * 1024 * 1024
-                || !\in_array(strtolower($file->getClientOriginalExtension()), api_get_supported_image_extensions(false), true)
+                || !\in_array(strtolower($file->getClientOriginalExtension()), ['jpg', 'jpeg', 'jpe', 'jfif', 'jif', 'png', 'gif', 'webp'], true)
                 || !\in_array($file->getMimeType(), ['image/jpeg', 'image/png', 'image/gif', 'image/webp'], true)) {
                 return $this->reply(['error' => 'Invalid format'], 422);
             }

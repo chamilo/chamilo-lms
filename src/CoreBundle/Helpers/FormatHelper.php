@@ -54,4 +54,14 @@ final class FormatHelper
 
         return $rtlCompat ? '<bdi>'.$formatted.'</bdi>' : $formatted;
     }
+
+    /**
+     * Seconds as "hours:minutes:seconds", such as "01:02:03".
+     */
+    public static function formatDuration(int $seconds): string
+    {
+        $seconds = max(0, $seconds);
+
+        return \sprintf('%02d:%02d:%02d', intdiv($seconds, 3600), intdiv($seconds % 3600, 60), $seconds % 60);
+    }
 }

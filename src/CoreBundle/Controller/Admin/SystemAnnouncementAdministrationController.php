@@ -17,6 +17,7 @@ use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\DateTimeHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
+use Chamilo\CoreBundle\Repository\LanguageRepository;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\SysAnnouncementRepository;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -53,6 +54,7 @@ final class SystemAnnouncementAdministrationController extends AbstractControlle
         private readonly TranslatorInterface $translator,
         private readonly UserHelper $userHelper,
         private readonly CidReqHelper $cidReqHelper,
+        private readonly LanguageRepository $languageRepository,
     ) {}
 
     #[Route('', name: 'admin_system_announcement_list', methods: ['GET'], priority: 10)]
@@ -60,7 +62,7 @@ final class SystemAnnouncementAdministrationController extends AbstractControlle
     {
         $portal = $this->scope($request);
         $roles = $this->roles();
-        $languages = api_get_languages_with_platform_default();
+        $languages = $this->languageRepository->getAllAvailableToArray(true, true);
         $items = [];
         foreach ($this->announcements->findBy(['url' => $portal], ['dateStart' => 'DESC', 'id' => 'DESC']) as $announcement) {
             $items[] = [
@@ -83,7 +85,7 @@ final class SystemAnnouncementAdministrationController extends AbstractControlle
         $portal = $this->scope($request);
         $announcement = $id ? $this->find($id, $portal) : null;
         $roles = $this->roles();
-        $languages = ['' => $this->translator->trans('All')] + api_get_languages_with_platform_default();
+        $languages = ['' => $this->translator->trans('All')] + $this->languageRepository->getAllAvailableToArray(true, true);
         $language = $announcement?->getLang() ?? '';
         if (!isset($languages[$language])) {
             $languages[$language] = $language;
@@ -167,7 +169,7 @@ final class SystemAnnouncementAdministrationController extends AbstractControlle
         if (!$start || !$end || $end <= $start) {
             return $this->reply(['error' => 'Invalid date range'], 422);
         }
-        $languages = api_get_languages_with_platform_default();
+        $languages = $this->languageRepository->getAllAvailableToArray(true, true);
         if ('' !== $language && !isset($languages[$language]) && (!$id || $language !== $announcement->getLang())) {
             return $this->reply(['error' => 'Invalid data'], 422);
         }

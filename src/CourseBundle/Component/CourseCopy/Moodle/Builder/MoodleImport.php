@@ -914,9 +914,7 @@ class MoodleImport
             $course->type = 'partial';
         }
         if (property_exists($course, 'encoding')) {
-            $course->encoding = \function_exists('api_get_system_encoding')
-                ? api_get_system_encoding()
-                : 'UTF-8';
+            $course->encoding = 'UTF-8';
         }
 
         if ($this->debug) {

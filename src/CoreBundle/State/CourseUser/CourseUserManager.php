@@ -19,6 +19,7 @@ use Chamilo\CoreBundle\Helpers\CourseGroupMembershipHelper;
 use Chamilo\CoreBundle\Helpers\CourseHelper;
 use Chamilo\CoreBundle\Helpers\CourseUserLimitHelper;
 use Chamilo\CoreBundle\Helpers\CourseUserListHelper;
+use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Repository\ExtraFieldValuesRepository;
 use Chamilo\CoreBundle\Repository\Node\IllustrationRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
@@ -56,6 +57,7 @@ final readonly class CourseUserManager
         private CourseGroupMembershipHelper $groupMembership,
         private CourseUserListHelper $courseUserList,
         private SettingsCourseManager $courseSettings,
+        private NameConventionHelper $nameConventionHelper,
     ) {}
 
     /**
@@ -363,7 +365,7 @@ final readonly class CourseUserManager
             'hiddenFields' => $this->getHiddenFields(),
             'showEmail' => $canManage
                 && $this->isEnabled($this->settingsManager->getSetting('show_email_addresses', true)),
-            'westernNameOrder' => api_is_western_name_order(),
+            'westernNameOrder' => $this->nameConventionHelper->isFirstNameFirst(),
             'showLegalAgreement' => $canManage && 1 === (int) $course->getActivateLegal(),
             'warning' => $limitState['warning'],
             'showUpgradeCta' => $limitState['showUpgradeCta'],
@@ -473,7 +475,7 @@ final readonly class CourseUserManager
             'canSubscribe' => $this->canSubscribe($course, $session)
                 && (self::TYPE_TEACHER === $type || !$limitState['reached']),
             'showEmail' => $showEmail,
-            'westernNameOrder' => api_is_western_name_order(),
+            'westernNameOrder' => $this->nameConventionHelper->isFirstNameFirst(),
             'extraFields' => $this->getProfilingFields(),
             'warning' => $limitState['warning'],
             'showUpgradeCta' => $limitState['showUpgradeCta'],

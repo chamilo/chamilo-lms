@@ -32,6 +32,7 @@ use Chamilo\CoreBundle\Service\User\UserRefusedException;
 use Chamilo\CoreBundle\Service\User\UserRoleOptions;
 use Chamilo\CoreBundle\Service\User\UserWriter;
 use Chamilo\CoreBundle\Settings\SettingsManager;
+use DateTimeZone;
 use Doctrine\ORM\EntityManagerInterface;
 use ExtraField;
 use ExtraFieldValue;
@@ -144,7 +145,7 @@ final class UserEditController extends AbstractController
         $studentBossIds = $this->userRepository->getStudentBossIds($userId);
 
         return $this->json([
-            'westernNameOrder' => api_is_western_name_order(),
+            'westernNameOrder' => $this->nameConventionHelper->isFirstNameFirst(),
             'loginIsEmail' => $loginIsEmail,
             'emailRequired' => $this->isEmailRequired(),
             'firstnameRequired' => 'false' !== $this->settingsManager->getSetting('registration.firstname_required', true),
@@ -746,14 +747,11 @@ final class UserEditController extends AbstractController
             if (ExtraFieldEntity::FIELD_TYPE_TIMEZONE === $valueType) {
                 // FIELD_TYPE_TIMEZONE has no rows in extra_field_option at all --
                 // the legacy page populates its <select> straight from PHP's own
-                // DateTimeZone::listIdentifiers() (via api_get_timezones()), not
+                // DateTimeZone::listIdentifiers(), not
                 // from stored options, so the normal loop below would otherwise
                 // always leave it with zero choices.
                 $options = [];
-                foreach (array_keys(api_get_timezones()) as $timezone) {
-                    if ('' === $timezone) {
-                        continue;
-                    }
+                foreach (DateTimeZone::listIdentifiers() as $timezone) {
                     $options[] = ['value' => $timezone, 'label' => $timezone];
                 }
             } elseif (\in_array($valueType, $hierarchicalTypes, true)) {

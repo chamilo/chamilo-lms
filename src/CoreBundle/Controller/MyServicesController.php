@@ -8,6 +8,7 @@ use BuyCoursesPlugin;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\DateTimeHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
+use IntlDateFormatter;
 use Psr\Log\LoggerInterface;
 use Security;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -135,7 +136,7 @@ class MyServicesController extends AbstractController
             }
 
             $formattedRenewalDate = '' !== $plannedRenewalDate
-                ? api_format_date(DateTimeHelper::localTimeYmdHis($plannedRenewalDate), DATE_TIME_FORMAT_LONG_24H)
+                ? DateTimeHelper::formatLocal($plannedRenewalDate, IntlDateFormatter::FULL, IntlDateFormatter::SHORT)
                 : '—';
 
             return [

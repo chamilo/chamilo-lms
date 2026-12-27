@@ -238,7 +238,7 @@ class ChamiloHelper
      */
     public static function getEditorBlockStylePath(): string
     {
-        $visualTheme = api_get_visual_theme();
+        $visualTheme = Container::getThemeHelper()->getVisualTheme();
 
         $cssFile = Container::getProjectDir().'public/build/css/'.\sprintf('themes/%s/editor_content.css', $visualTheme);
 
@@ -1217,8 +1217,8 @@ class ChamiloHelper
 
     private static function getLastConditionForCurrentOrDefaultLanguage(): ?array
     {
-        $languageIso = api_get_language_isocode();
-        $languageId = api_get_language_id($languageIso);
+        $languages = Container::getLanguageRepository();
+        $languageId = $languages->findByIsoCodeOrEnglishName(LanguageHelper::getRequestLocale())?->getId();
 
         $term = LegalManager::get_last_condition($languageId);
         if ($term) {
@@ -1234,8 +1234,8 @@ class ChamiloHelper
             return null;
         }
 
-        $defaultLangId = api_get_language_id($defaultIso);
-        if ($defaultLangId <= 0 || $defaultLangId === $languageId) {
+        $defaultLangId = $languages->findByIsoCodeOrEnglishName($defaultIso)?->getId();
+        if (null === $defaultLangId || $defaultLangId === $languageId) {
             return null;
         }
 

@@ -27,6 +27,8 @@ use TestCategory;
 
 use function count;
 
+use const FILTER_VALIDATE_BOOL;
+
 /**
  * @template-implements ProviderInterface<CategorizedExerciseResult>
  */
@@ -359,7 +361,7 @@ class CategorizedExerciseResultStateProvider implements ProviderInterface
         }
 
         // The exercise configuration stores the flag as 'on', as TestCategory reads it.
-        if (api_is_flag_enabled($exercise->getPageConfigurationAttribute('hide_category_table'))) {
+        if (filter_var($exercise->getPageConfigurationAttribute('hide_category_table'), FILTER_VALIDATE_BOOL)) {
             return [];
         }
 

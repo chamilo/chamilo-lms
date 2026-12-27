@@ -29,6 +29,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Throwable;
 
+use const FILTER_VALIDATE_BOOL;
 use const JSON_THROW_ON_ERROR;
 
 #[IsGranted(new Expression('is_granted("ROLE_ADMIN") or is_granted("ROLE_SESSION_MANAGER")'))]
@@ -54,7 +55,7 @@ final class UserImportController extends AbstractController
     {
         [$actor, $url, $key] = $this->scope($request);
         $options = $this->settings->getDecodedSetting('profile.user_import_settings');
-        $sendMail = \is_array($options) && \is_array($options['options'] ?? null) && api_is_flag_enabled($options['options']['send_mail_default_option'] ?? false);
+        $sendMail = \is_array($options) && \is_array($options['options'] ?? null) && filter_var($options['options']['send_mail_default_option'] ?? false, FILTER_VALIDATE_BOOL);
         $job = $this->load($request, $key, $actor, $url);
 
         return $this->response([

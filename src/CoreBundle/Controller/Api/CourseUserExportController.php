@@ -9,6 +9,7 @@ namespace Chamilo\CoreBundle\Controller\Api;
 use Chamilo\CoreBundle\Component\Mpdf\SafeMpdf;
 use Chamilo\CoreBundle\Component\Mpdf\SafeMpdfHttpClient;
 use Chamilo\CoreBundle\Helpers\CsvFormulaEscaper;
+use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Helpers\SpreadsheetFormulaEscaper;
 use Chamilo\CoreBundle\State\CourseUser\CourseUserManager;
 use Mpdf\Output\Destination;
@@ -37,6 +38,7 @@ final class CourseUserExportController extends AbstractController
         private readonly TranslatorInterface $translator,
         #[Autowire('%kernel.cache_dir%')]
         private readonly string $cacheDir,
+        private readonly NameConventionHelper $nameConventionHelper,
     ) {}
 
     #[Route(
@@ -105,7 +107,7 @@ final class CourseUserExportController extends AbstractController
     {
         $showEmail = !empty($data['showEmail']);
         $extraFields = \is_array($data['extraFields'] ?? null) ? $data['extraFields'] : [];
-        $sortByFirstName = api_sort_by_first_name();
+        $sortByFirstName = $this->nameConventionHelper->isSortedByFirstName();
         $headers = ['ID'];
         if ($sortByFirstName) {
             $headers[] = $this->translator->trans('First name');

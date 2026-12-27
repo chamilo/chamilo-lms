@@ -17,6 +17,7 @@ use Chamilo\CoreBundle\Helpers\AuthenticationConfigHelper;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\CourseUserLimitHelper;
 use Chamilo\CoreBundle\Helpers\LdapAuthenticatorHelper;
+use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
@@ -60,6 +61,7 @@ final class LdapImportController extends AbstractController
         private readonly CourseUserLimitHelper $courseUserLimitHelper,
         private readonly CourseSubscriptionWriter $courseSubscriptions,
         private readonly CidReqHelper $cidReqHelper,
+        private readonly NameConventionHelper $nameConventionHelper,
     ) {}
 
     #[Route('', name: 'options', methods: ['GET'], priority: 10)]
@@ -70,7 +72,7 @@ final class LdapImportController extends AbstractController
         return $this->reply([
             'enabled' => (bool) $this->authentication->getLdapConfig($portal)['enabled'],
             'available' => \extension_loaded('ldap'),
-            'westernNameOrder' => api_is_western_name_order(),
+            'westernNameOrder' => $this->nameConventionHelper->isFirstNameFirst(),
         ]);
     }
 

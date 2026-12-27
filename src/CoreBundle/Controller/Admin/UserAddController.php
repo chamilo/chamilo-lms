@@ -13,7 +13,9 @@ use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AuthenticationConfigHelper;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\DateTimeHelper;
+use Chamilo\CoreBundle\Helpers\LanguageHelper;
 use Chamilo\CoreBundle\Helpers\LoginOnlyUrlAccessHelper;
+use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Helpers\UsernameHelper;
 use Chamilo\CoreBundle\Repository\Node\IllustrationRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
@@ -76,6 +78,7 @@ final class UserAddController extends AbstractController
         private readonly UserWriter $userWriter,
         private readonly UserRoleOptions $userRoleOptions,
         private readonly CidReqHelper $cidReqHelper,
+        private readonly NameConventionHelper $nameConventionHelper,
     ) {}
 
     #[Route('/admin/user-add-data', name: 'admin_user_add_data', methods: ['GET'])]
@@ -93,14 +96,14 @@ final class UserAddController extends AbstractController
             : $this->enrollmentService->getOptions($enrollmentUrl);
 
         return $this->json([
-            'westernNameOrder' => api_is_western_name_order(),
+            'westernNameOrder' => $this->nameConventionHelper->isFirstNameFirst(),
             'loginIsEmail' => 'true' === $this->settingsManager->getSetting('login_is_email', true),
             'emailRequired' => $this->isEmailRequired(),
             'firstnameRequired' => 'false' !== $this->settingsManager->getSetting('registration.firstname_required', true),
             'hideNeverExpireOption' => 'true' === $this->settingsManager->getSetting('registration.user_hide_never_expire_option', true) && !$this->isGranted('ROLE_ADMIN'),
             'adminsCanSetUsersPass' => 'true' === $this->settingsManager->getSetting('security.admins_can_set_users_pass', true),
             'defaultExpirationDate' => DateTimeHelper::localTimeYmdHis('+'.$days.' day'),
-            'defaultLocale' => api_get_language_isocode(),
+            'defaultLocale' => LanguageHelper::getRequestLocale(),
             'redirectToAddAnotherAfterCreate' => $isSessionAdmin && 'true' === $this->settingsManager->getSetting('session.limit_session_admin_list_users', true),
             'authSources' => $this->buildAuthSources(),
             'roleOptions' => $this->buildRoleOptions(),
@@ -212,7 +215,7 @@ final class UserAddController extends AbstractController
 
         $officialCode = UserExtraFieldFormService::sanitizePlainText((string) $payload->get('officialCode', ''));
         $phone = UserExtraFieldFormService::sanitizePlainText((string) $payload->get('phone', ''));
-        $locale = (string) $payload->get('locale', api_get_language_isocode());
+        $locale = (string) $payload->get('locale', LanguageHelper::getRequestLocale());
         // Allowlist, tighter than the legacy page: only a real "active"/"inactive" toggle
         // is a legitimate value at creation time — never SOFT_DELETED or an arbitrary int.
         $active = User::ACTIVE === (int) $payload->get('active', User::ACTIVE) ? User::ACTIVE : User::INACTIVE;

@@ -13,6 +13,7 @@ use Chamilo\CoreBundle\Entity\Templates;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\LanguageHelper;
 
 use const JSON_UNESCAPED_SLASHES;
 
@@ -169,7 +170,7 @@ class TinyEditor extends Editor
             return '';
         }
         $templateList = [];
-        $cssTheme = $this->getBaseUrl().'build/css/themes/'.api_get_visual_theme().'/';
+        $cssTheme = $this->getBaseUrl().'build/css/themes/'.Container::getThemeHelper()->getVisualTheme().'/';
         $search = ['{CSS_THEME}', '{IMG_DIR}', '{REL_PATH}', '{COURSE_DIR}', '{CSS}'];
         $replace = [
             $cssTheme,
@@ -397,9 +398,9 @@ class TinyEditor extends Editor
                 <!DOCTYPE html>
                 <html>
                     <head>
-                        <meta charset="'.api_get_system_encoding().'" />
+                        <meta charset="UTF-8" />
                     </head>
-                    <body dir="'.api_get_text_direction().'">
+                    <body dir="'.Container::$container->get(LanguageHelper::class)->getTextDirection().'">
                         <p><br/></p>
                     </body>
                 </html>
@@ -420,7 +421,7 @@ class TinyEditor extends Editor
         && method_exists($systemTemplateRepository, 'findForLanguageFilter')
             ? $systemTemplateRepository->findForLanguageFilter($this->getTemplateLanguageCandidates())
             : $systemTemplateRepository->findVisible();
-        $cssTheme = $this->getBaseUrl().'build/css/themes/'.api_get_visual_theme().'/';
+        $cssTheme = $this->getBaseUrl().'build/css/themes/'.Container::getThemeHelper()->getVisualTheme().'/';
         $search = ['{CSS_THEME}', '{IMG_DIR}', '{REL_PATH}', '{COURSE_DIR}', '{CSS}'];
         $replace = [
             $cssTheme,
@@ -496,13 +497,7 @@ class TinyEditor extends Editor
     {
         $candidates = [];
 
-        if (\function_exists('api_get_language_isocode')) {
-            $this->addTemplateLanguageCandidates($candidates, api_get_language_isocode());
-        }
-
-        if (\function_exists('api_get_interface_language')) {
-            $this->addTemplateLanguageCandidates($candidates, api_get_interface_language());
-        }
+        $this->addTemplateLanguageCandidates($candidates, LanguageHelper::getRequestLocale());
 
         $user = api_get_user_entity();
 
@@ -529,18 +524,6 @@ class TinyEditor extends Editor
 
         if (2 === \strlen($shortLocale)) {
             $candidates[] = $shortLocale;
-        }
-
-        if (\function_exists('api_get_language_from_iso')) {
-            $languageInfo = api_get_language_from_iso($locale);
-
-            if (\is_array($languageInfo)) {
-                foreach (['english_name', 'englishName', 'original_name', 'name', 'isocode', 'iso_code'] as $key) {
-                    if (!empty($languageInfo[$key])) {
-                        $candidates[] = (string) $languageInfo[$key];
-                    }
-                }
-            }
         }
     }
 

@@ -582,7 +582,7 @@ final class SessionOverviewController extends AbstractController
             return $this->response($base + ['items' => $items, 'total' => $total, 'assigned' => array_values($assigned), 'revision' => $this->revision(array_keys($assigned))]);
         }
         if ('users' === $kind) {
-            $sort = $request->query->getString('sort') ?: (api_sort_by_first_name() ? 'firstname' : 'lastname');
+            $sort = $request->query->getString('sort') ?: ($this->nameConventionHelper->isSortedByFirstName() ? 'firstname' : 'lastname');
             $sort = \in_array($sort, ['firstname', 'lastname', 'username', 'status'], true) ? $sort : 'lastname';
             $qb = $this->em->createQueryBuilder()->select('COUNT(DISTINCT u.id)')->from(SessionRelCourseRelUser::class, 'r')
                 ->innerJoin('r.user', 'u')->innerJoin('u.portals', 'p')
@@ -600,7 +600,7 @@ final class SessionOverviewController extends AbstractController
             }
             unset($item);
 
-            return $this->response($base + ['items' => $items, 'total' => $total, 'firstNameFirst' => (bool) api_is_western_name_order(), 'defaultSort' => api_sort_by_first_name() ? 'firstname' : 'lastname']);
+            return $this->response($base + ['items' => $items, 'total' => $total, 'firstNameFirst' => $this->nameConventionHelper->isFirstNameFirst(), 'defaultSort' => $this->nameConventionHelper->isSortedByFirstName() ? 'firstname' : 'lastname']);
         }
         $current = $this->sessionCourseUserRepository->getUserIds($id, $courseId, Session::STUDENT);
         $assigned = [];

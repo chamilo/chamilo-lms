@@ -673,7 +673,7 @@ final readonly class CourseSessionManager
             }
 
             if ('' !== $firstLetter) {
-                $nameProperty = api_sort_by_first_name() ? 'user.firstname' : 'user.lastname';
+                $nameProperty = $this->nameConventionHelper->isSortedByFirstName() ? 'user.firstname' : 'user.lastname';
                 $queryBuilder
                     ->andWhere('LOWER('.$nameProperty.') LIKE :firstLetter')
                     ->setParameter('firstLetter', mb_strtolower($firstLetter).'%', Types::STRING)
@@ -737,7 +737,7 @@ final readonly class CourseSessionManager
             'username' => 'user.username',
             'officialCode' => 'user.officialCode',
         ];
-        $property = $sortMap[$sort] ?? (api_sort_by_first_name() ? 'user.firstname' : 'user.lastname');
+        $property = $sortMap[$sort] ?? ($this->nameConventionHelper->isSortedByFirstName() ? 'user.firstname' : 'user.lastname');
 
         $queryBuilder->orderBy($property, $direction);
         if ('user.firstname' === $property) {

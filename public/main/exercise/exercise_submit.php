@@ -1929,6 +1929,8 @@ echo '<script>
                     if (return_value.ok) {
                         $("#save_for_now_"+question_id).html(\''.
     Display::getMdiIcon(ActionIcon::SAVE_FORM, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Saved.')).'\');
+                    } else if (return_value.expired) {
+                        redirectExerciseToResult();
                     } else if (return_value.error) {
                         $("#save_for_now_"+question_id).html(\''.
     Display::getMdiIcon('alert-circle', 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Error')).'\');
@@ -2054,6 +2056,8 @@ echo '<script>
                         } else {
                             $("#save_all_response").html(\''.Display::getMdiIcon(StateIcon::COMPLETE, 'ch-tool-icon').'\');
                         }
+                    } else if (return_value.expired) {
+                        redirectExerciseToResult();
                     } else {
                         $("#save_all_response").html(\''.Display::getMdiIcon(StateIcon::INCOMPLETE, 'ch-tool-icon').'\');
                     }

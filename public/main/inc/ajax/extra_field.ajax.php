@@ -134,7 +134,9 @@ switch ($action) {
         echo json_encode($options);
         break;
     case 'order':
-        $variable = isset($_REQUEST['field_variable']) ? $_REQUEST['field_variable'] : '';
+        api_block_anonymous_users();
+
+        $variable = isset($_REQUEST['field_variable']) ? htmlspecialchars((string) $_REQUEST['field_variable'], \ENT_QUOTES, 'UTF-8') : '';
         $save = isset($_REQUEST['save']) ? $_REQUEST['save'] : '';
         $values = isset($_REQUEST['values']) ? json_decode($_REQUEST['values']) : '';
         $userId = api_get_user_id();
@@ -154,6 +156,11 @@ switch ($action) {
         $extraFieldSavedSearch = $em->getRepository(ExtraFieldSavedSearch::class)->findOneBy($search);
 
         if ($save) {
+            if ('POST' !== ($_SERVER['REQUEST_METHOD'] ?? '')) {
+                http_response_code(405);
+                exit;
+            }
+
             $extraField = new ExtraFieldSavedSearch('session');
             if ($extraFieldSavedSearch) {
                 $extraFieldSavedSearch->setValue($values);
@@ -163,8 +170,11 @@ switch ($action) {
         }
 
         if ($extraFieldInfo) {
-            /** @var ExtraFieldSavedSearch $extraFieldSavedSearch */
+            /** @var ExtraFieldSavedSearch|null $extraFieldSavedSearch */
             $extraFieldSavedSearch = $em->getRepository(ExtraFieldSavedSearch::class)->findOneBy($search);
+            if (!$extraFieldSavedSearch) {
+                break;
+            }
             $values = $extraFieldSavedSearch->getValue();
             $url = api_get_self().'?a=order&save=1&field_variable='.$variable;
 
@@ -202,7 +212,7 @@ switch ($action) {
             $html .= '<ul id="sortable">';
             foreach ($values as $value) {
                 $html .= '<li class="ui-state-default">';
-                $html .= $value;
+                $html .= htmlspecialchars((string) $value, \ENT_QUOTES, 'UTF-8');
                 $html .= '</li>';
             }
             $html .= '</ul>';

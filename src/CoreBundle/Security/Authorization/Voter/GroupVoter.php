@@ -95,16 +95,15 @@ class GroupVoter extends Voter
             return false;
         }
 
+        $session = $this->cidReqHelper->getDoctrineSessionEntity();
+        $isCoach = $session instanceof Session
+            && $session->hasCourse($course)
+            && $user instanceof User
+            && ($session->hasUserAsGeneralCoach($user) || $session->hasCourseCoachInCourse($user, $course));
+
         // The coaches of the course in the current session use every group tool, as the teachers do.
-        if (self::VIEW === $attribute || null !== self::toolFromAttribute($attribute)) {
-            $session = $this->cidReqHelper->getDoctrineSessionEntity();
-            if ($session instanceof Session
-                && $session->hasCourse($course)
-                && $user instanceof User
-                && ($session->hasUserAsGeneralCoach($user) || $session->hasCourseCoachInCourse($user, $course))
-            ) {
-                return true;
-            }
+        if ($isCoach && (self::VIEW === $attribute || null !== self::toolFromAttribute($attribute))) {
+            return true;
         }
 
         if (Course::REGISTERED === $course->getVisibility()) {
@@ -115,6 +114,11 @@ class GroupVoter extends Voter
 
         if ($course->hasUserAsTeacher($user)) {
             return true;
+        }
+
+        // The coaches of the session are the only other users of a Closed course.
+        if (Course::CLOSED === $course->getVisibility() && !$isCoach) {
+            return false;
         }
 
         // Legacy

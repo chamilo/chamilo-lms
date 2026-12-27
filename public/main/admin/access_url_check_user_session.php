@@ -5,8 +5,10 @@
  * @author Bart Mollet, Julio Montoya lot of fixes
  */
 
+use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Enums\StateIcon;
+use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\AdminPageQueryHelper;
 
 $cidReset = true;
@@ -33,6 +35,20 @@ switch ($action) {
             api_not_allowed(true);
         }
         $user_id = (int) $_REQUEST['user_id'];
+
+        // A global admin scoped to a subtree may only act on a URL/user they actually manage,
+        // and the user must actually belong to a session of this URL (what the listing below
+        // shows) -- not an arbitrary account pulled in from another tenant's URL.
+        $scopeHelper = Container::getAccessUrlScopeHelper();
+        $currentUser = api_get_user_entity();
+        $isAuthorized = $currentUser instanceof User
+            && $scopeHelper->isUserManaged($currentUser, $user_id)
+            && $scopeHelper->isUrlManaged($currentUser, $url_id)
+            && AdminPageQueryHelper::userHasSessionInAccessUrl(Database::getManager(), $user_id, $url_id);
+        if (!$isAuthorized) {
+            api_not_allowed(true);
+        }
+
         $result = UrlManager::add_user_to_url($user_id, $url_id);
         $user_info = api_get_user_info($user_id);
         if ($result) {

@@ -225,6 +225,26 @@ final class W6AdminPagesQueriesTest extends KernelTestCase
         $this->assertSame(['user_id', 'lastname', 'firstname', 'username', 'access_url_id'], array_keys($problems[0]));
     }
 
+    /**
+     * legacy-admin-07: add_user_to_url must only accept a user who actually belongs to a session of the
+     * current access URL -- not an arbitrary account pulled in from another tenant's URL.
+     */
+    public function testUserHasSessionInAccessUrlIsScopedToSessionsOfThatUrl(): void
+    {
+        $session = $this->sessionWith('w6_hasurl');
+        $sid = (int) $session->getId();
+        $inSession = $this->person('w6_hu_in', 'In', 'Aaa');
+        $outsider = $this->person('w6_hu_out', 'Out', 'Bbb');
+        $this->conn()->executeStatement(
+            'INSERT INTO session_rel_user (session_id, user_id, relation_type, duration, registered_at) VALUES (?, ?, 0, 0, NOW())',
+            [$sid, $inSession->getId()]
+        );
+
+        $this->assertTrue(AdminPageQueryHelper::userHasSessionInAccessUrl($this->em(), (int) $inSession->getId(), $this->urlId()));
+        $this->assertFalse(AdminPageQueryHelper::userHasSessionInAccessUrl($this->em(), (int) $outsider->getId(), $this->urlId()));
+        $this->assertFalse(AdminPageQueryHelper::userHasSessionInAccessUrl($this->em(), (int) $inSession->getId(), $this->urlId() + 99999));
+    }
+
     public function testExportScopesAndColumns(): void
     {
         $course = $this->createCourse('w6_export');
@@ -443,5 +463,24 @@ final class W6AdminPagesQueriesTest extends KernelTestCase
             $this->assertStringContainsString('api_protect_global_admin_script();', $source, $file);
             $this->assertStringNotContainsString('api_protect_admin_script(true)', $source, $file);
         }
+    }
+
+    /**
+     * legacy-admin-06/07 follow-up: a ROLE_GLOBAL_ADMIN can still be scoped to a URL subtree (not truly
+     * unrestricted, see AccessUrlScopeHelper), so the global-admin gate alone is not enough for a platform-wide
+     * DDL script or a cross-URL user assignment. Both pages must also check the actor's URL scope, and
+     * access_url_check_user_session.php must confirm the target user actually belongs to a session of this URL.
+     */
+    public function testSchemaUpdateAndUrlUserAssignmentAlsoCheckTheActorsUrlScope(): void
+    {
+        $root = \dirname(__DIR__, 3).'/public/main/';
+
+        $schemaUpdate = (string) file_get_contents($root.'admin/update_schema.php');
+        $this->assertStringContainsString('getAccessUrlScopeHelper()->isUnrestricted($currentUser)', $schemaUpdate);
+
+        $urlSession = (string) file_get_contents($root.'admin/access_url_check_user_session.php');
+        $this->assertStringContainsString('isUserManaged($currentUser, $user_id)', $urlSession);
+        $this->assertStringContainsString('isUrlManaged($currentUser, $url_id)', $urlSession);
+        $this->assertStringContainsString('AdminPageQueryHelper::userHasSessionInAccessUrl(', $urlSession);
     }
 }

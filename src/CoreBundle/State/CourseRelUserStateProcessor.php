@@ -12,7 +12,7 @@ use ApiPlatform\State\ProcessorInterface;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Helpers\CourseUserLimitHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
-use Symfony\Bundle\SecurityBundle\Security;
+use Chamilo\CoreBundle\Service\Enrollment\CourseSubscriptionWriter;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 
 /**
@@ -23,8 +23,8 @@ use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
  *   the course catalogue, is always persisted as a student regardless of the status in the body;
  * - Forces a safe relation type for the same non-privileged callers, so self-enrolling cannot claim
  *   an HR-manager (or other non-default) relation to the course;
- * - Enforces the course's user-limit setting for non-privileged callers, matching the legacy
- *   catalogue self-subscription path.
+ * - Enforces the course's user-limit setting for every caller who is not a platform admin
+ *   (including a teacher subscribing someone else), matching CourseSubscriptionWriter::subscribe().
  *
  * @implements ProcessorInterface<CourseRelUser, CourseRelUser|void>
  */
@@ -32,9 +32,9 @@ final class CourseRelUserStateProcessor implements ProcessorInterface
 {
     public function __construct(
         private readonly ProcessorInterface $persistProcessor,
-        private readonly Security $security,
         private readonly UserHelper $userHelper,
         private readonly CourseUserLimitHelper $courseUserLimitHelper,
+        private readonly CourseSubscriptionWriter $courseSubscriptionWriter,
     ) {}
 
     public function process($data, Operation $operation, array $uriVariables = [], array $context = []): ?CourseRelUser
@@ -47,19 +47,27 @@ final class CourseRelUserStateProcessor implements ProcessorInterface
             }
 
             $currentUser = $this->userHelper->getCurrent();
-            $isPrivileged = $this->security->isGranted('ROLE_ADMIN')
+            $isAdmin = $this->userHelper->isPlatformAdmin();
+            $isPrivileged = $isAdmin
                 || (null !== $currentUser && $data->getCourse()->hasUserAsTeacher($currentUser));
 
             if (!$isPrivileged) {
                 $data->setStatus(CourseRelUser::STUDENT);
                 $data->setRelationType(0);
+            } elseif (!\in_array($data->getStatus(), [CourseRelUser::STUDENT, CourseRelUser::TEACHER], true)) {
+                $data->setStatus(CourseRelUser::STUDENT);
+            }
 
+            // Only a platform admin may push a course over its configured user limit — a teacher
+            // subscribing someone else is checked too, matching CourseSubscriptionWriter::subscribe().
+            if (!$isAdmin && CourseRelUser::STUDENT === $data->getStatus()) {
                 $courseId = (int) $data->getCourse()->getId();
                 if ($this->courseUserLimitHelper->wouldExceed($courseId, [(int) $data->getUser()->getId()])) {
                     throw new ConflictHttpException($this->courseUserLimitHelper->getExceededMessage($courseId));
                 }
-            } elseif (!\in_array($data->getStatus(), [CourseRelUser::STUDENT, CourseRelUser::TEACHER], true)) {
-                $data->setStatus(CourseRelUser::STUDENT);
+                if ($this->courseSubscriptionWriter->isFull($courseId)) {
+                    throw new ConflictHttpException('The maximum number of student has already been reached, it is not possible to subscribe more student.');
+                }
             }
         }
 

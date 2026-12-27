@@ -351,7 +351,7 @@ final class CourseSubscriptionWriter
     /**
      * Whether the course has as many students as its extra field "max_subscribed_students" allows.
      */
-    private function isFull(int $courseId): bool
+    public function isFull(int $courseId): bool
     {
         $maxStudents = $this->extraFieldValuesRepository
             ->getValueByVariableAndItem('max_subscribed_students', $courseId, ExtraField::COURSE_FIELD_TYPE)

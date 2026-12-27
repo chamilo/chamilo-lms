@@ -12,6 +12,7 @@ use Chamilo\CoreBundle\Entity\GradebookCategory;
 use Chamilo\CoreBundle\Entity\GradebookCertificate;
 use Chamilo\CoreBundle\Entity\GradebookEvaluation;
 use Chamilo\CoreBundle\Entity\ResourceLink;
+use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
 use Chamilo\CoreBundle\Entity\SystemTemplate;
@@ -557,33 +558,12 @@ final readonly class GradebookCertificateGenerator
         bool $logFailure = true,
     ): ?string {
         $resourceNode = $document->getResourceNode();
-        if (null === $resourceNode || 'certificate' !== $document->getFiletype()) {
+        if (null === $resourceNode) {
             return null;
         }
 
-        $categoryCourse = $category->getCourse();
-        if (null !== $categoryCourse) {
-            $categoryCourseId = (int) $categoryCourse->getId();
-            $categorySessionId = $category->getSession()?->getId();
-            $inCategoryContext = false;
-            foreach ($resourceNode->getResourceLinks() as $link) {
-                if ((int) $link->getCourse()?->getId() !== $categoryCourseId) {
-                    continue;
-                }
-                $linkSessionId = $link->getSession()?->getId();
-                if (null === $categorySessionId) {
-                    if (null === $linkSessionId) {
-                        $inCategoryContext = true;
-                        break;
-                    }
-                } elseif (null === $linkSessionId || $linkSessionId === $categorySessionId) {
-                    $inCategoryContext = true;
-                    break;
-                }
-            }
-            if (!$inCategoryContext) {
-                return null;
-            }
+        if (!$this->isTemplateInCategoryContext($category, $resourceNode)) {
+            return null;
         }
 
         $editableHtml = trim((string) ($resourceNode->getContent() ?? ''));
@@ -606,6 +586,32 @@ final readonly class GradebookCertificateGenerator
 
             return null;
         }
+    }
+
+    /**
+     * A template must belong to the course of the category. The file type is not checked: the
+     * templates migrated from 1.11 keep the type "file".
+     */
+    private function isTemplateInCategoryContext(GradebookCategory $category, ResourceNode $resourceNode): bool
+    {
+        $courseId = $category->getCourse()?->getId();
+        if (null === $courseId) {
+            return true;
+        }
+
+        $sessionId = $category->getSession()?->getId();
+        foreach ($resourceNode->getResourceLinks() as $link) {
+            if ($link->getCourse()?->getId() !== $courseId) {
+                continue;
+            }
+
+            $linkSessionId = $link->getSession()?->getId();
+            if (null === $linkSessionId || $linkSessionId === $sessionId) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function renderTemplate(

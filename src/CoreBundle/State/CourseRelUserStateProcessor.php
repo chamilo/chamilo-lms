@@ -63,9 +63,14 @@ final class CourseRelUserStateProcessor implements ProcessorInterface
 
         if (!$isPrivileged) {
             $data->setStatus(CourseRelUser::STUDENT);
-            $data->setRelationType(0);
         } elseif (!\in_array($data->getStatus(), [CourseRelUser::STUDENT, CourseRelUser::TEACHER], true)) {
             $data->setStatus(CourseRelUser::STUDENT);
+        }
+
+        // Nobody but a platform admin may claim an HR-manager (or other) relation, which would also
+        // escape the user limits below.
+        if (!$isAdmin) {
+            $data->setRelationType(0);
         }
 
         // Only a platform admin may push a course over its configured limits.

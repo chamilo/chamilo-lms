@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Controller\Api;
 
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Security\PasswordPolicyValidator;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -26,7 +27,12 @@ use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
  *
  * Access-URL scoping of *who* may reach this action for a given target user is enforced
  * upstream by UserVoter::EDIT (this operation's security expression), so it is not
- * duplicated here.
+ * duplicated here. UserVoter::EDIT grants a user access to their own account
+ * unconditionally, so when the caller IS the target user, this action additionally
+ * requires their current password (a transiently-hijacked session, e.g. via a stolen
+ * token or an XSS payload, must not be able to lock the real owner out by setting a new
+ * password without ever knowing the old one) — an admin changing someone else's
+ * password is not asked for it.
  */
 #[AsController]
 final readonly class UpdateUserPasswordAction
@@ -35,6 +41,7 @@ final readonly class UpdateUserPasswordAction
         private UserRepository $userRepository,
         private PasswordPolicyValidator $passwordPolicyValidator,
         private SettingsManager $settingsManager,
+        private UserHelper $userHelper,
     ) {}
 
     public function __invoke(User $user, Request $request): User
@@ -47,6 +54,20 @@ final readonly class UpdateUserPasswordAction
         $password = $payload['password'] ?? null;
         if (!\is_string($password) || '' === $password) {
             throw new BadRequestHttpException('Missing "password".');
+        }
+
+        $currentUser = $this->userHelper->getCurrent();
+        if (null !== $currentUser && (int) $currentUser->getId() === (int) $user->getId()) {
+            $currentPassword = $payload['currentPassword'] ?? null;
+            if (!\is_string($currentPassword) || '' === $currentPassword
+                || !$this->userRepository->isPasswordValid($user, $currentPassword)
+            ) {
+                throw new BadRequestHttpException('The current password is missing or incorrect.');
+            }
+
+            if ($this->userRepository->isPasswordValid($user, $password)) {
+                throw new BadRequestHttpException('The new password must be different from the current one.');
+            }
         }
 
         $forceChange = (bool) ($payload['forcePasswordChangeAtNextLogin'] ?? false);

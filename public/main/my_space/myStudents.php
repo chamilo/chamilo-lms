@@ -916,10 +916,16 @@ $courses = array_map(
     'intval',
     array_column(CourseManager::get_course_list_of_user_as_course_admin($actorId), 'id')
 );
+// Keyed by session id, each value the plain int[] of course ids the actor is SPECIFICALLY
+// authorized for within that session -- never "the actor manages some course in this session, so
+// every course of it is fair game". The two branches below merge into the same session's list
+// (array_unique+array_merge, never an overwrite): a session admin/HRM who is ALSO listed as
+// coach of one course of a session they manage must keep the broader session-admin visibility
+// they are separately entitled to, not lose it to the narrower coach branch running after.
 $courses_in_session_by_coach = [];
 $sessions_coached_by_user = Tracking::get_sessions_coached_by_user($actorId);
 
-// DRH or session admin
+// DRH or session admin: every course of each session they manage.
 if (api_is_session_admin() || api_is_drh()) {
     $courses = array_map('intval', array_column(CourseManager::get_courses_followed_by_drh($actorId), 'real_id'));
     $session_by_session_admin = api_is_drh()
@@ -928,20 +934,34 @@ if (api_is_session_admin() || api_is_drh()) {
 
     if (!empty($session_by_session_admin)) {
         foreach ($session_by_session_admin as $session_coached_by_user) {
-            $courses_followed_by_coach = Tracking::get_courses_list_from_session(
-                $session_coached_by_user['id']
+            $sid = (int) $session_coached_by_user['id'];
+            $courseIdsOfSession = array_map(
+                static fn (array $row): int => (int) $row['c_id'],
+                Tracking::get_courses_list_from_session($sid)
             );
-            $courses_in_session_by_coach[$session_coached_by_user['id']] = $courses_followed_by_coach;
+            $courses_in_session_by_coach[$sid] = array_values(array_unique(
+                array_merge($courses_in_session_by_coach[$sid] ?? [], $courseIdsOfSession)
+            ));
         }
     }
 }
 
-// Teacher or admin
+// Teacher or admin: only the SPECIFIC course(s) the actor coaches within each session --
+// get_courses_followed_by_coach() returns course CODES, normalized here to course ids so they
+// compare correctly against $row['c_id'] below.
 if (!empty($sessions_coached_by_user)) {
     foreach ($sessions_coached_by_user as $session_coached_by_user) {
         $sid = (int) $session_coached_by_user['id'];
-        $courses_followed_by_coach = Tracking::get_courses_followed_by_coach($actorId, $sid);
-        $courses_in_session_by_coach[$sid] = $courses_followed_by_coach;
+        $courseIdsFollowedByCoach = [];
+        foreach (Tracking::get_courses_followed_by_coach($actorId, $sid) as $courseCode) {
+            $courseInfo = api_get_course_info($courseCode);
+            if (!empty($courseInfo['real_id'])) {
+                $courseIdsFollowedByCoach[] = (int) $courseInfo['real_id'];
+            }
+        }
+        $courses_in_session_by_coach[$sid] = array_values(array_unique(
+            array_merge($courses_in_session_by_coach[$sid] ?? [], $courseIdsFollowedByCoach)
+        ));
     }
 }
 
@@ -966,15 +986,14 @@ $rs = Database::query($sql);
 $tmp_sessions = [];
 while ($row = Database::fetch_assoc($rs)) {
     $tmp_sessions[] = $row['session_id'];
-    if ($drh_can_access_all_courses) {
-        if (in_array($row['session_id'], $tmp_sessions)) {
+    if (in_array($row['session_id'], $tmp_sessions)) {
+        // $drh_can_access_all_courses aside, the actor must be authorized for THIS SPECIFIC
+        // course of the session, not merely for some other course of the same session (the
+        // previous isset() check here only proved the latter).
+        $isAuthorizedForThisCourseOfTheSession = $drh_can_access_all_courses
+            || in_array((int) $row['c_id'], $courses_in_session_by_coach[$row['session_id']] ?? [], true);
+        if ($isAuthorizedForThisCourseOfTheSession) {
             $courses_in_session[$row['session_id']][] = $row['c_id'];
-        }
-    } else {
-        if (isset($courses_in_session_by_coach[$row['session_id']])) {
-            if (in_array($row['session_id'], $tmp_sessions)) {
-                $courses_in_session[$row['session_id']][] = $row['c_id'];
-            }
         }
     }
 }

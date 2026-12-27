@@ -624,6 +624,27 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
     }
 
     /**
+     * Whether $bossId is a student boss of $studentId through the UserRelUser BOSS relation.
+     */
+    public function isUserBossOfStudent(int $studentId, int $bossId): bool
+    {
+        $count = (int) $this->getEntityManager()->createQueryBuilder()
+            ->select('COUNT(uru.id)')
+            ->from(UserRelUser::class, 'uru')
+            ->where('uru.user = :student')
+            ->andWhere('uru.friend = :boss')
+            ->andWhere('uru.relationType = :relationType')
+            ->setParameter('student', $studentId)
+            ->setParameter('boss', $bossId)
+            ->setParameter('relationType', UserRelUser::USER_RELATION_TYPE_BOSS)
+            ->getQuery()
+            ->getSingleScalarResult()
+        ;
+
+        return $count > 0;
+    }
+
+    /**
      * Whether $targetUserId is followed by the HR manager $drhId through the UserRelUser
      * RRHH relation. Native replacement for UserManager::is_user_followed_by_drh().
      */

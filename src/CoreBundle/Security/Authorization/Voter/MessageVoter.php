@@ -8,6 +8,8 @@ namespace Chamilo\CoreBundle\Security\Authorization\Voter;
 
 use Chamilo\CoreBundle\Entity\Message;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Entity\Usergroup;
+use Chamilo\CoreBundle\Repository\Node\UsergroupRepository;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Voter;
@@ -24,7 +26,8 @@ class MessageVoter extends Voter
     public const DELETE = 'DELETE';
 
     public function __construct(
-        private readonly Security $security
+        private readonly Security $security,
+        private readonly UsergroupRepository $usergroupRepository,
     ) {}
 
     protected function supports(string $attribute, $subject): bool
@@ -64,6 +67,24 @@ class MessageVoter extends Voter
 
         switch ($attribute) {
             case self::CREATE:
+                if ($message->getSender() !== $user) {
+                    return false;
+                }
+
+                // A message addressed to a social group (msgType GROUP, or a group set directly)
+                // is only allowed from a member of that group; Put/Patch re-check this on the
+                // final state via securityPostDenormalize, so moving an existing message into a
+                // group the sender does not belong to is blocked the same way.
+                $group = $message->getGroup();
+                if (
+                    (Message::MESSAGE_TYPE_GROUP === $message->getMsgType() || null !== $group)
+                    && (!$group instanceof Usergroup || !$this->usergroupRepository->isGroupMember((int) $group->getId(), $user))
+                ) {
+                    return false;
+                }
+
+                return true;
+
             case self::EDIT:
                 if ($message->getSender() === $user) {
                     return true;

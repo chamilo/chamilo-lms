@@ -25,7 +25,17 @@ switch ($action) {
                 'firstname' => $query,
                 'lastname' => $query,
             ];
-            $users = UserManager::getUserListLike($conditions, [], false, 'OR');
+            // An HRM (not a platform admin) must only search within the users they actually
+            // follow, not every platform user.
+            $onlyThisUserList = [];
+            if (!api_is_platform_admin()) {
+                $onlyThisUserList = UserManager::get_users_followed_by_hrm(api_get_user_id(), 0, false, true);
+                if (empty($onlyThisUserList)) {
+                    echo json_encode([]);
+                    break;
+                }
+            }
+            $users = UserManager::getUserListLike($conditions, [], false, 'OR', $onlyThisUserList);
             $result = [];
             if (!empty($users)) {
                 foreach ($users as $user) {

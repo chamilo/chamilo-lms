@@ -724,6 +724,10 @@ async function loadForm() {
       attachmentsEnabled: Boolean(response.attachmentsEnabled),
       attachments: Array.isArray(response.attachments) ? response.attachments : [],
     }
+    if (form.value.recipients.length === 0) {
+      // Reminder of a course without inactive learners.
+      formWarningMessage.value = t("No learners found")
+    }
     attachmentFiles.value = []
     fileComment.value = ""
     showAdvancedSettings.value = Boolean(
@@ -866,9 +870,12 @@ async function previewAnnouncement() {
 
   formWarningMessage.value = ""
 
-  if (selectedClassId.value && form.value.recipients.length === 0) {
+  if (form.value.recipients.length === 0) {
+    formSubmitted.value = true
     resetPreview()
-    showErrorNotification(t("No available options"))
+    showErrorNotification(
+      selectedClassId.value ? t("No available options") : `${t("Recipients")}: ${t("Required field")}`,
+    )
 
     return
   }

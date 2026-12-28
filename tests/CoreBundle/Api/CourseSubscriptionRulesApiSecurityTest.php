@@ -18,8 +18,8 @@ use Chamilo\Tests\ChamiloTestTrait;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Who may enrol users from the Users tool: a class action inside a session reaches the whole session, so it follows the
- * rules of the enrolment it performs.
+ * Who may enrol users from the Users tool: a class action inside a session reaches the whole session, and an e-mail
+ * invitation enrols its recipient, so both follow the rules of the enrolment they perform.
  */
 class CourseSubscriptionRulesApiSecurityTest extends AbstractApiTest
 {
@@ -43,6 +43,30 @@ class CourseSubscriptionRulesApiSecurityTest extends AbstractApiTest
 
         $this->postClassAction($generalCoach, 'add', $course, $session, $class);
         $this->assertResponseStatusCodeSame(Response::HTTP_CREATED);
+    }
+
+    public function testTeacherCannotHandleInvitationsWhenTeachersMayNotSubscribeUsers(): void
+    {
+        [$course, , , , $teacher] = $this->createClassFixture('inv');
+        $token = $this->getUserTokenFromUser($teacher);
+        $query = ['query' => ['cid' => $course->getId()]];
+
+        $this->setSubscriptionByTeachers('true');
+        $this->createClientWithCredentials($token)->request('GET', '/api/course-invitations', $query);
+        $this->assertResponseStatusCodeSame(Response::HTTP_OK);
+
+        $this->setSubscriptionByTeachers('false');
+        $this->createClientWithCredentials($token)->request('GET', '/api/course-invitations', $query);
+        $this->assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
+
+        $this->createClientWithCredentials($token)->request('POST', '/api/course-invitation', $query + [
+            'json' => ['email' => 'invitee@example.com'],
+        ]);
+        $this->assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
+
+        $admin = $this->createUser('rules_admin_'.bin2hex(random_bytes(3)), '', '', 'ROLE_ADMIN');
+        $this->createClientWithCredentials($this->getUserTokenFromUser($admin))->request('GET', '/api/course-invitations', $query);
+        $this->assertResponseStatusCodeSame(Response::HTTP_OK);
     }
 
     /**

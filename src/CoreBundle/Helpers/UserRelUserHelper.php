@@ -44,6 +44,11 @@ final class UserRelUserHelper
 
     public function canEdit(UserRelUser $relation, User $user): bool
     {
+        // HR-manager, boss and their request variants are managed by administrators only.
+        if (!$relation->isEditableSocialType()) {
+            return false;
+        }
+
         if ($relation->getUser() === $user) {
             return true;
         }
@@ -54,7 +59,7 @@ final class UserRelUserHelper
 
     public function canDelete(UserRelUser $relation, User $user): bool
     {
-        return $this->isParty($relation, $user);
+        return $this->isParty($relation, $user) && $relation->isEditableSocialType();
     }
 
     public function canCreate(UserRelUser $relation, User $user): bool

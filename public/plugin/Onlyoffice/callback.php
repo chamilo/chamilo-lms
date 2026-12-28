@@ -70,6 +70,7 @@ $sessionId = (int) getHashValue($hashData, 'sessionId', 0);
 // change the file the hash was issued for.
 $docPath = (string) getHashValue($hashData, 'docPath', '');
 $canEdit = (bool) getHashValue($hashData, 'canEdit', false);
+$exeId = (int) getHashValue($hashData, 'exeId', 0);
 
 $courseInfo = [];
 $courseCode = '';
@@ -198,9 +199,17 @@ function track(): array
     global $docPath;
     global $sessionId;
     global $canEdit;
+    global $exeId;
 
     if (!$canEdit) {
         onlyofficeLog('ERROR', 'Hash was not issued for editing');
+
+        return ['error' => 1];
+    }
+
+    // The attempt may have been submitted or have expired since the hash was issued.
+    if ($exeId > 0 && !OnlyofficeTools::exerciseAttemptIsStillEditable($exeId)) {
+        onlyofficeLog('ERROR', 'Exercise attempt is no longer editable', ['exeId' => $exeId]);
 
         return ['error' => 1];
     }

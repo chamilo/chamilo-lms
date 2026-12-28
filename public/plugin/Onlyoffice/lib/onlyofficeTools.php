@@ -14,6 +14,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+
+use Chamilo\CoreBundle\Entity\TrackEExercise;
+
 class OnlyofficeTools
 {
     /**
@@ -297,6 +300,42 @@ class OnlyofficeTools
         }
 
         return api_is_allowed_to_edit(true, true);
+    }
+
+    /**
+     * Whether an exercise attempt's OnlyOffice answer file may still be EDITED: the attempt must
+     * still be 'incomplete' (not yet submitted/graded) and, for a timed exercise, still within
+     * its own time window. Shared by editor.php (whether to issue an edit-capable session) and
+     * callback.php (re-checked before actually saving) - neither trusts the caller-supplied
+     * readOnly GET parameter, nor the hash's own canEdit claim alone, for this decision: an
+     * attempt that was still open when the hash was issued can be graded, or simply time out,
+     * before the save request actually arrives.
+     */
+    public static function exerciseAttemptIsStillEditable(int $exeId): bool
+    {
+        if ($exeId <= 0) {
+            return false;
+        }
+
+        try {
+            $attempt = Database::getManager()->find(TrackEExercise::class, $exeId);
+            if (null === $attempt) {
+                return false;
+            }
+
+            if ('incomplete' !== $attempt->getStatus()) {
+                return false;
+            }
+
+            $expiredTimeControl = $attempt->getExpiredTimeControl();
+            if (null !== $expiredTimeControl && $expiredTimeControl < new DateTime()) {
+                return false;
+            }
+
+            return true;
+        } catch (Throwable $exception) {
+            return false;
+        }
     }
 
     /**

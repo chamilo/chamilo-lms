@@ -3,6 +3,7 @@
 /* For licensing terms, see /license.txt */
 
 use Chamilo\CoreBundle\Controller\ErrorController;
+use Chamilo\CoreBundle\EventListener\CidReqListener;
 use Chamilo\CoreBundle\EventListener\ExceptionListener;
 use Chamilo\CoreBundle\Exception\NotAllowedException;
 use Chamilo\CoreBundle\Framework\Container;
@@ -131,6 +132,13 @@ if ($isCli) {
         }
 
         $response->send();
+        exit;
+    }
+
+    // A direct legacy script must not continue after a listener refused the course context.
+    if ($response->headers->has(CidReqListener::BLOCKED_HEADER)) {
+        $response->send();
+
         exit;
     }
 

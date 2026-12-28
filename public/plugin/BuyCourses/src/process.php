@@ -170,12 +170,16 @@ if ($form->validate()) {
     if ($saleId) {
         $_SESSION['bc_sale_id'] = $saleId;
 
-        if (null !== $submittedCouponId && $submittedCouponId > 0) {
-            $couponSaleId = $plugin->registerCouponSale($saleId, $submittedCouponId);
+        // The coupon actually applied (its usage slot already claimed inside registerSale(), in the
+        // same transaction as the sale): a submitted coupon is not necessarily the one applied, if its
+        // usage limit was reached by a concurrent sale in the meantime.
+        $appliedCouponId = $plugin->getLastAppliedCouponId();
+
+        if (null !== $appliedCouponId) {
+            $couponSaleId = $plugin->registerCouponSale($saleId, $appliedCouponId);
 
             if (false !== $couponSaleId) {
-                $plugin->updateCouponDelivered($submittedCouponId);
-                $_SESSION['bc_coupon_id'] = $submittedCouponId;
+                $_SESSION['bc_coupon_id'] = $appliedCouponId;
                 Session::erase($couponSessionKey);
             }
         }

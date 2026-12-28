@@ -33,4 +33,17 @@ final class BuyCoursesCouponsSubscriptionsCharacterizationTest extends TestCase
         $this->assertStringContainsString("->andWhere('times_applied = 0 OR delivered < times_applied')", $source);
         $this->assertStringContainsString('self::isCouponExhausted($coupon)', $source);
     }
+
+    public function testTheCouponSlotIsClaimedBeforeTheDiscountIsGranted(): void
+    {
+        $source = (string) file_get_contents(self::SRC.'buy_course_plugin.class.php');
+
+        $this->assertSame(3, substr_count($source, '$coupon = $this->claimCouponForSale($coupon);'));
+
+        foreach (['process.php', 'service_process.php', 'subscription_process.php'] as $page) {
+            $script = (string) file_get_contents(self::SRC.$page);
+            $this->assertStringContainsString('$plugin->getLastAppliedCouponId()', $script, $page);
+            $this->assertStringNotContainsString('updateCouponDelivered(', $script, $page);
+        }
+    }
 }

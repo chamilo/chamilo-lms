@@ -106,6 +106,13 @@ final class LegacyPageGuardsTripwireTest extends TestCase
         $this->assertGreaterThanOrEqual(2, substr_count($source, 'htmlspecialchars($get_params, ENT_QUOTES)'));
     }
 
+    public function testTheMoodleMigrationPageIsForPlatformAdminsOnly(): void
+    {
+        $source = (string) file_get_contents(__DIR__.'/../../../public/plugin/MigrationMoodle/admin.php');
+        // With an argument, api_protect_admin_script() also admits session admins or HR managers.
+        $this->assertMatchesRegularExpression('/^api_protect_admin_script\(\);/m', $source);
+    }
+
     public function testTheCompilatioUploadScriptStaysDisabled(): void
     {
         $source = (string) file_get_contents(__DIR__.'/../../../public/main/plagiarism/compilatio/upload.php');

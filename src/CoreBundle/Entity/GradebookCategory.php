@@ -30,8 +30,10 @@ use Symfony\Component\Validator\Constraints as Assert;
         new Get(security: "is_granted('VIEW', object)"),
         new GetCollection(security: "is_granted('ROLE_USER')"),
         new Post(security: "is_granted('ROLE_TEACHER')"),
-        new Put(security: "is_granted('ROLE_TEACHER')"),
-        new Delete(security: "is_granted('ROLE_TEACHER')"),
+        // Checked against the category's own course and session, not the request-context ones.
+        new Put(security: "is_granted('EDIT', object)"),
+        // The root category holds the whole gradebook, so nobody deletes it.
+        new Delete(security: "is_granted('DELETE', object) and null !== object.getParent()"),
     ],
     normalizationContext: [
         'groups' => ['gradebookCategory:read'],
@@ -140,7 +142,7 @@ class GradebookCategory
     #[ORM\Column(name: 'generate_certificates', type: 'boolean', nullable: false)]
     protected bool $generateCertificates;
 
-    #[Groups(['gradebookCategory:read', 'gradebookCategory:write'])]
+    #[Groups(['gradebookCategory:read'])]
     #[ORM\Column(name: 'certificate_validity_period', type: 'integer', nullable: true)]
     protected ?int $certificateValidityPeriod = null;
 

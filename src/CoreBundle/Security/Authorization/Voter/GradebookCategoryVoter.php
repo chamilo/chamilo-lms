@@ -18,11 +18,13 @@ use Symfony\Component\Security\Core\Authorization\Voter\Voter;
  * the category itself belongs to, not on the ones carried by the request.
  * Keep in sync with GradebookCategoryExtension.
  *
- * @extends Voter<'VIEW', GradebookCategory>
+ * @extends Voter<'VIEW'|'EDIT'|'DELETE', GradebookCategory>
  */
 class GradebookCategoryVoter extends Voter
 {
     public const VIEW = 'VIEW';
+    public const EDIT = 'EDIT';
+    public const DELETE = 'DELETE';
 
     public function __construct(
         private readonly Security $security,
@@ -30,7 +32,8 @@ class GradebookCategoryVoter extends Voter
 
     protected function supports(string $attribute, $subject): bool
     {
-        return self::VIEW === $attribute && $subject instanceof GradebookCategory;
+        return $subject instanceof GradebookCategory
+            && \in_array($attribute, [self::VIEW, self::EDIT, self::DELETE], true);
     }
 
     protected function voteOnAttribute(string $attribute, $subject, TokenInterface $token): bool
@@ -47,6 +50,12 @@ class GradebookCategoryVoter extends Voter
 
         /** @var GradebookCategory $category */
         $category = $subject;
+
+        // Only the admins, granted above, change a locked category or what it contains.
+        if (self::VIEW !== $attribute && 1 === (int) $category->getLocked()) {
+            return false;
+        }
+
         $course = $category->getCourse();
 
         if ($course->hasUserAsTeacher($user)) {
@@ -54,6 +63,12 @@ class GradebookCategoryVoter extends Voter
         }
 
         $session = $category->getSession();
+
+        // Coach of the session the category belongs to.
+        if (self::VIEW !== $attribute) {
+            return null !== $session
+                && ($session->hasUserAsGeneralCoach($user) || $session->hasCourseCoachInCourse($user, $course));
+        }
 
         // A Closed course stays open to the members of its sessions only.
         if (null === $session) {

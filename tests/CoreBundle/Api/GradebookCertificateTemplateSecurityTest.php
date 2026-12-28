@@ -22,7 +22,7 @@ use DocumentManager;
 
 /**
  * The certificate template of a gradebook reaches every learner of the course, so it must be a document
- * of that course.
+ * of that course. The operations on a category follow the rules of the category itself.
  */
 final class GradebookCertificateTemplateSecurityTest extends AbstractApiTest
 {
@@ -121,6 +121,29 @@ final class GradebookCertificateTemplateSecurityTest extends AbstractApiTest
         return $category;
     }
 
+    private function lockCategory(int $id): void
+    {
+        $this->freshCategory($id)->setLocked(1);
+        $this->getEntityManager()->flush();
+    }
+
+    private function client(User $user): Client
+    {
+        return $this->createClientWithCredentials($this->getUserTokenFromUser($user));
+    }
+
+    /**
+     * @param array<string, mixed> $json
+     */
+    private function request(Client $client, string $method, Course $course, int $categoryId, array $json = []): void
+    {
+        $client->request(
+            $method,
+            '/api/gradebook_categories/'.$categoryId.'?cid='.$course->getId(),
+            'DELETE' === $method ? [] : ['headers' => ['Content-Type' => 'application/ld+json'], 'json' => $json],
+        );
+    }
+
     /**
      * Some certificates are made by the legacy code, which finds the template by itself.
      */
@@ -137,6 +160,23 @@ final class GradebookCertificateTemplateSecurityTest extends AbstractApiTest
         // The migration from 1.11 keeps the type "file" of a certificate template: the course must still use it.
         $this->categoryWithDocument($ctx['rootId'], $ownId = $this->storeTemplate($ctx['course'], 'file', 'own'));
         $this->assertSame($ownId, DocumentManager::get_default_certificate_id($courseId, -1));
+    }
+
+    /**
+     * Deleting the root category removes the whole gradebook, scores included.
+     */
+    public function testTheRootCategoryCannotBeDeleted(): void
+    {
+        $ctx = $this->bootstrap('root');
+        $client = $this->client($ctx['teacher']);
+
+        $this->request($client, 'DELETE', $ctx['course'], $ctx['rootId']);
+        $this->assertResponseStatusCodeSame(403);
+        $this->assertNotNull($this->freshCategory($ctx['rootId']));
+
+        $this->request($client, 'DELETE', $ctx['course'], $ctx['childId']);
+        $this->assertResponseStatusCodeSame(204);
+        $this->assertNull($this->freshCategory($ctx['childId']));
     }
 
     /**
@@ -185,5 +225,57 @@ final class GradebookCertificateTemplateSecurityTest extends AbstractApiTest
 
         $this->assertResponseStatusCodeSame(405);
         $this->assertNull($this->freshCategory($ctx['rootId'])->getDocument());
+    }
+
+    /**
+     * The teacher role is global: it says nothing about the course of the category.
+     */
+    public function testATeacherOfAnotherCourseCannotChangeOrDeleteACategory(): void
+    {
+        $ctx = $this->bootstrap('other');
+        $client = $this->client($ctx['otherTeacher']);
+
+        $this->request($client, 'PUT', $ctx['otherCourse'], $ctx['childId'], ['certificateValidityPeriod' => 30]);
+        $this->assertResponseStatusCodeSame(403);
+        $this->request($client, 'DELETE', $ctx['otherCourse'], $ctx['childId']);
+        $this->assertResponseStatusCodeSame(403);
+
+        $this->assertNull($this->freshCategory($ctx['childId'])?->getCertificateValidityPeriod());
+        $this->assertNotNull($this->freshCategory($ctx['childId']));
+    }
+
+    /**
+     * A locked gradebook is final for its teacher.
+     */
+    public function testOnlyAnAdministratorDeletesALockedCategory(): void
+    {
+        $ctx = $this->bootstrap('locked');
+        $this->lockCategory($ctx['childId']);
+
+        $this->request($this->client($ctx['teacher']), 'DELETE', $ctx['course'], $ctx['childId']);
+        $this->assertResponseStatusCodeSame(403);
+        $this->assertNotNull($this->freshCategory($ctx['childId']));
+
+        $admin = $this->createUser('gb_tpl_admin_locked', '', '', 'ROLE_ADMIN');
+        $this->request($this->client($admin), 'DELETE', $ctx['course'], $ctx['childId']);
+        $this->assertResponseStatusCodeSame(204);
+    }
+
+    /**
+     * The validity period belongs to the category form, which checks the platform settings.
+     */
+    public function testTheGenericUpdateDoesNotChangeTheTemplateOrTheValidityPeriod(): void
+    {
+        $ctx = $this->bootstrap('generic');
+        $documentId = $this->storeTemplate($ctx['otherCourse'], 'certificate', 'private');
+
+        $this->request($this->client($ctx['teacher']), 'PUT', $ctx['course'], $ctx['childId'], [
+            'document' => '/api/documents/'.$documentId,
+            'certificateValidityPeriod' => 30,
+        ]);
+
+        $category = $this->freshCategory($ctx['childId']);
+        $this->assertNull($category->getDocument());
+        $this->assertNull($category->getCertificateValidityPeriod());
     }
 }

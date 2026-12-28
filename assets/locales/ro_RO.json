@@ -6696,5 +6696,8 @@
     "Square": "P\u0103trat",
     "Polygon": "Poligon",
     "Session requirements": "Cerin\u021be sesiune",
-    "Sessions that depend on this session": "Sesiuni care depind de aceast\u0103 sesiune"
+    "Sessions that depend on this session": "Sesiuni care depind de aceast\u0103 sesiune",
+    "Delete from group": "Abandonati grupul",
+    "Remove moderator": "Abandonati ca moderator",
+    "User updated to reader": "Uzuar modificat in miembru bazic"
 }

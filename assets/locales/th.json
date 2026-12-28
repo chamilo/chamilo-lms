@@ -6696,5 +6696,8 @@
     "Square": "สี่เหลี่ยม",
     "Polygon": "หลายเหลี่ยม",
     "Session requirements": "ข้อกำหนดเซสชัน",
-    "Sessions that depend on this session": "เซสชันที่พึ่งพาเซสชันนี้"
+    "Sessions that depend on this session": "เซสชันที่พึ่งพาเซสชันนี้",
+    "Delete from group": "ลบจากกลุ่ม",
+    "Remove moderator": "ลบผู้ดูแล",
+    "User updated to reader": "อัปเดตผู้ใช้เป็นผู้อ่าน"
 }

@@ -6696,5 +6696,8 @@
     "Square": "Квадрат",
     "Polygon": "Полигон",
     "Session requirements": "Изисквания за сесия",
-    "Sessions that depend on this session": "Сесии, които зависят от тази сесия"
+    "Sessions that depend on this session": "Сесии, които зависят от тази сесия",
+    "Delete from group": "Изтрий от групата",
+    "Remove moderator": "Премахни модератор",
+    "User updated to reader": "Потребителят е актуализиран до четящ"
 }

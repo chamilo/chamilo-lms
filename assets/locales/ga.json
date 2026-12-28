@@ -6696,5 +6696,8 @@
     "Square": "Cearnóg",
     "Polygon": "Polagán",
     "Session requirements": "Ceanglais seisiún",
-    "Sessions that depend on this session": "Seisiúin a bhfuil spleáchas orthu ar an seisiún seo"
+    "Sessions that depend on this session": "Seisiúin a bhfuil spleáchas orthu ar an seisiún seo",
+    "Delete from group": "Scrios ón ngrúpa",
+    "Remove moderator": "Bain modhnóir",
+    "User updated to reader": "Úsáideoir nuashonraithe go léitheoir"
 }

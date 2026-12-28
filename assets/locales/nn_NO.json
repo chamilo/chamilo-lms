@@ -6696,5 +6696,8 @@
     "Square": "Fyrkant",
     "Polygon": "Poligon",
     "Session requirements": "Sesjonskrav",
-    "Sessions that depend on this session": "Samlingar som avheng av denne samlinga"
+    "Sessions that depend on this session": "Samlingar som avheng av denne samlinga",
+    "Delete from group": "Slett frå gruppa",
+    "Remove moderator": "Fjern moderator",
+    "User updated to reader": "Brukar oppdatert til lesar"
 }

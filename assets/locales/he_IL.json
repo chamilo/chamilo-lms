@@ -6696,5 +6696,8 @@
     "Square": "ריבוע",
     "Polygon": "מצולע",
     "Session requirements": "דרישות הפעלה",
-    "Sessions that depend on this session": "המפגשים התלויים במפגש זה"
+    "Sessions that depend on this session": "המפגשים התלויים במפגש זה",
+    "Delete from group": "מחק מהקבוצה",
+    "Remove moderator": "הסר מנחה",
+    "User updated to reader": "המשתמש עודכן לקורא"
 }

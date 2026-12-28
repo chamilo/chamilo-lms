@@ -908,6 +908,16 @@ class UserManager
 
         $repository->deleteUser($user, $destroy);
 
+        if (!$destroy) {
+            Event::addEvent(
+                LOG_USER_PREDELETE,
+                LOG_USER_ID,
+                $user_id,
+                api_get_utc_datetime(),
+                api_get_user_id()
+            );
+        }
+
         if ($destroy) {
             Event::addEvent(
                 LOG_USER_DELETE,

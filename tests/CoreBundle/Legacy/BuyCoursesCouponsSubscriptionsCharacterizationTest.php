@@ -432,6 +432,30 @@ final class BuyCoursesCouponsSubscriptionsCharacterizationTest extends BuyCourse
         $this->assertEqualsWithDelta(30, $days, 0.01);
     }
 
+    public function testRegisterSubscriptionSaleChargesTheRowMatchingTheRequestedDuration(): void
+    {
+        // Fixed: the subscription row was looked up by product_id/product_type alone, ignoring
+        // duration - so a buyer could be charged the cheapest tier's price while $duration (taken from
+        // the request) granted a different, longer tier's subscription length. The lookup now matches
+        // product_id, product_type AND duration together, exactly like getSubscription() already does.
+        $this->plugin->addNewSubscription($this->subscription([
+            ['duration' => 30, 'price' => 10],
+            ['duration' => 365, 'price' => 100],
+        ]));
+
+        // A duration that isn't one of the priced tiers: no row matches, the sale is refused rather than
+        // falling back to some other tier's price.
+        $this->assertFalse($this->plugin->registerSubscriptionSale(1, 1, BuyCoursesPlugin::PAYMENT_TYPE_TRANSFER, 999));
+        $this->assertSame(0, (int) $this->conn->fetchOne('SELECT COUNT(*) FROM plugin_buycourses_subscription_rel_sale'));
+
+        // Requesting the 365-day tier charges THAT tier's own price (100), never the 30-day tier's (10).
+        $saleId = (int) $this->plugin->registerSubscriptionSale(1, 1, BuyCoursesPlugin::PAYMENT_TYPE_TRANSFER, 365);
+        $sale = $this->plugin->getSubscriptionSale($saleId);
+        $this->assertEquals(100, (float) $sale['price']);
+        $days = (strtotime($sale['subscription_end'].' UTC') - time()) / 86400;
+        $this->assertEqualsWithDelta(365, $days, 0.01);
+    }
+
     public function testRegisterSubscriptionSaleClaimsTheCouponSlotAsPartOfTheSaleNotAfterwards(): void
     {
         // Fixed: the usage slot used to be claimed (updateCouponDelivered()) by the CALLER, after

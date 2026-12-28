@@ -40,7 +40,7 @@ final class LegacyPageGuardsTripwireTest extends TestCase
             'public/main/admin/languages.php' => 1,
             'public/main/attendance/index.php' => 2,
             'public/main/dropbox/index.php' => 1,
-            'public/main/exercise/admin.php' => 11,
+            'public/main/exercise/admin.php' => 13,
             'public/main/exercise/exercise.php' => 9,
             'public/main/exercise/exercise_admin.php' => 3,
             'public/main/exercise/exercise_history.php' => 2,

@@ -11,7 +11,7 @@ use Doctrine\DBAL\Schema\Schema;
 
 /**
  * Later V200 migrations load sessions through the ORM, whose mapping includes the columns of the
- * subscription requests, which V310\Version20261224120000 only adds later.
+ * subscription requests, which V310\Version20261228090000 only adds later.
  * Same definitions and guards, so that the later migration then leaves them as they are.
  */
 final class Version20201212114906 extends AbstractMigrationChamilo

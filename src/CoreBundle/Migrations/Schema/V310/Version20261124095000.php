@@ -12,7 +12,7 @@ use Doctrine\DBAL\Schema\Schema;
 /**
  * Version20261124100000 loads and saves forum posts through the ORM, which may load their session with
  * the current mapping. A platform past V200 never runs V200\Version20201212114906.
- * V310\Version20261224120000 adds these columns for real.
+ * V310\Version20261228090000 adds these columns for real.
  */
 final class Version20261124095000 extends AbstractMigrationChamilo
 {

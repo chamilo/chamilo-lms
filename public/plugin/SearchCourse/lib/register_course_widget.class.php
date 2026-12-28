@@ -71,6 +71,12 @@ class RegisterCourseWidget
             return false;
         }
 
+        // A posted code can name any course: only accept one that the search offers.
+        $course = api_get_course_info($course_code);
+        if (empty($course) || !(new SearchCourseWidget())->isCourseOffered((int) $course['real_id'])) {
+            return false;
+        }
+
         $registration_code = self::post(self::PARAM_PASSCODE);
 
         if ($this->subscribe_user($course_code, $registration_code)) {

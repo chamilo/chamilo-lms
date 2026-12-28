@@ -156,6 +156,21 @@ final class BuyCoursesSalesCharacterizationTest extends BuyCoursesCharacterizati
         $this->assertSame('0.00', $sale['discount_amount']);
     }
 
+    public function testRegisterSaleEnforcesCouponUsageLimitNotJustThePreviewPage(): void
+    {
+        // Fixed: registerSale() looked the coupon up with checkUsageLimit defaulting to false, so a single-use
+        // coupon already fully delivered (the GET preview page refuses it, but that check never reached here) still
+        // discounted every subsequent sale.
+        $c = $this->makeCoupon('BC_MAXED', 2, 30, timesApplied: 1);
+        $this->conn->insert('plugin_buycourses_coupon_rel_item', ['coupon_id' => $c, 'product_type' => 1, 'product_id' => 1]);
+        $this->assertTrue($this->plugin->updateCouponDelivered($c), 'first delivery reaches the cap of 1');
+
+        $sale = $this->saleRow((int) $this->plugin->registerSale($this->item, BuyCoursesPlugin::PAYMENT_TYPE_TRANSFER, $c));
+
+        $this->assertSame('100.00', $sale['price'], 'an exhausted coupon must not discount a new sale');
+        $this->assertSame('0.00', $sale['discount_amount']);
+    }
+
     public function testReferenceLookupAndUpdate(): void
     {
         $saleId = (int) $this->plugin->registerSale($this->item, BuyCoursesPlugin::PAYMENT_TYPE_TRANSFER);

@@ -4814,7 +4814,9 @@ class BuyCoursesPlugin extends Plugin
         $coupon = null;
 
         if (null != $couponId) {
-            $coupon = $this->getCoupon($couponId, $item['product_type'], $item['product_id']);
+            // The usage limit (delivered < times_applied) must also be enforced here, not only
+            // on the GET preview page: this is the lookup that actually grants the discount.
+            $coupon = $this->getCoupon($couponId, $item['product_type'], $item['product_id'], true);
         }
 
         $couponDiscount = 0;
@@ -9465,7 +9467,9 @@ class BuyCoursesPlugin extends Plugin
 
         $coupon = null;
         if (null !== $couponId) {
-            $coupon = $this->getCouponService($couponId, $serviceId);
+            // The usage limit (delivered < times_applied) must also be enforced here, not only
+            // on the GET preview page: this is the lookup that actually grants the discount.
+            $coupon = $this->getCouponService($couponId, $serviceId, true);
         }
 
         $basePrice = max(0.0, (float) ($service['price'] ?? 0));
@@ -10044,23 +10048,29 @@ class BuyCoursesPlugin extends Plugin
     }
 
     /**
-     * Update coupons delivered.
+     * Atomically increments the coupon's "delivered" counter, refusing to go past its usage
+     * limit (times_applied, 0 = unlimited). The check-then-increment happens in a single
+     * conditional UPDATE so two near-simultaneous purchases of the same single-use coupon
+     * cannot both succeed: whichever request's UPDATE commits first wins the last slot, and
+     * the other one's WHERE clause no longer matches.
      *
-     * @param int $couponId The coupon ID
-     *
-     * @return bool
+     * @return bool Whether the counter was actually incremented (false if the coupon had
+     *              already reached its usage limit by the time this ran)
      */
-    public function updateCouponDelivered(int $couponId)
+    public function updateCouponDelivered(int $couponId): bool
     {
         $couponTable = Database::get_main_table(self::TABLE_COUPON);
 
-        Container::getEntityManager()->getConnection()->createQueryBuilder()
+        $affected = Container::getEntityManager()->getConnection()->createQueryBuilder()
             ->update($couponTable)
             ->set('delivered', 'delivered + 1')
             ->where('id = :couponId')
+            ->andWhere('times_applied = 0 OR delivered < times_applied')
             ->setParameter('couponId', $couponId)
             ->executeStatement()
         ;
+
+        return $affected > 0;
     }
 
     /**
@@ -10412,7 +10422,9 @@ class BuyCoursesPlugin extends Plugin
         $coupon = null;
 
         if (null != $couponId) {
-            $coupon = $this->getCoupon($couponId, $item['product_type'], $item['product_id']);
+            // The usage limit (delivered < times_applied) must also be enforced here, not only
+            // on the GET preview page: this is the lookup that actually grants the discount.
+            $coupon = $this->getCoupon($couponId, $item['product_type'], $item['product_id'], true);
         }
 
         $couponDiscount = 0;

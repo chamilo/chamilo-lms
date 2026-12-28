@@ -243,6 +243,24 @@ final class BuyCoursesCouponsSubscriptionsCharacterizationTest extends BuyCourse
         $this->assertNotEmpty($this->plugin->getCouponByCode('BC_UNL', 1, 1), '0 means unlimited');
     }
 
+    public function testUpdateCouponDeliveredIsAnAtomicConditionalIncrement(): void
+    {
+        // Fixed: the increment was unconditional, so two near-simultaneous purchases of the same single-use coupon
+        // could both succeed (delivered going past times_applied). The UPDATE's own WHERE clause now refuses to
+        // move "delivered" past the cap, and reports whether it actually incremented.
+        $id = $this->makeCoupon('BC_ATOMIC', 1, 5, timesApplied: 1);
+
+        $this->assertTrue($this->plugin->updateCouponDelivered($id), 'first delivery is within the cap of 1');
+        $this->assertFalse($this->plugin->updateCouponDelivered($id), 'second delivery is refused: the cap is reached');
+        $this->assertFalse($this->plugin->updateCouponDelivered($id), 'a third attempt is refused too');
+        $this->assertSame(1, (int) $this->conn->fetchOne('SELECT delivered FROM plugin_buycourses_coupon WHERE id = ?', [$id]), 'delivered never exceeds times_applied');
+
+        $unlimited = $this->makeCoupon('BC_ATOMIC_UNL', 1, 5, timesApplied: 0);
+        $this->assertTrue($this->plugin->updateCouponDelivered($unlimited));
+        $this->assertTrue($this->plugin->updateCouponDelivered($unlimited), '0 means unlimited: never refused');
+        $this->assertSame(2, (int) $this->conn->fetchOne('SELECT delivered FROM plugin_buycourses_coupon WHERE id = ?', [$unlimited]));
+    }
+
     public function testServiceCouponUsageLimitIsEnforcedOnRedemption(): void
     {
         $this->conn->insert('plugin_buycourses_services', $this->serviceRow('bc_service'));

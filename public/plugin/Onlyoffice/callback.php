@@ -71,7 +71,6 @@ $groupId = (int) getHashValue($hashData, 'groupId', 0);
 $sessionId = (int) getHashValue($hashData, 'sessionId', 0);
 $isExercisePreview = 1 === (int) getHashValue($hashData, 'exercisePreview', 0);
 $isReadOnly = 1 === (int) getHashValue($hashData, 'readOnly', 0);
-$exeId = (int) getHashValue($hashData, 'exeId', 0);
 
 // Only the signed value is trusted: a query parameter would let the caller
 // replace the document the hash was issued for.
@@ -217,7 +216,6 @@ function track(): array
     global $isReadOnly;
     global $courseId;
     global $canEdit;
-    global $exeId;
 
     if ($isExercisePreview || $isReadOnly) {
         onlyofficeLog('INFO', 'Ignored write callback for read-only OnlyOffice editor', [
@@ -236,10 +234,21 @@ function track(): array
     }
 
     // The hash's own canEdit claim only reflects the attempt's state when editor.php issued it -
-    // it may since have been graded, or its own time window may have expired. Re-checked here,
-    // at save time, since the hash is what ultimately authorizes the save.
-    if ($exeId > 0 && !OnlyofficeTools::exerciseAttemptIsStillEditable($exeId)) {
-        onlyofficeLog('ERROR', 'Exercise attempt is no longer editable', ['exeId' => $exeId]);
+    // it may since have been graded, reach its own time limit, or have its session turn read
+    // only, before this save request arrives. Re-resolved from resourceNodeId against the
+    // database here, never from a hash claim: a claim can be omitted to skip the check, a
+    // database lookup cannot. Returns null (no check applies) for a resourceNodeId that is not a
+    // student attempt file at all (a regular document, or a question's own template file).
+    $ownedAttempt = OnlyofficeTools::findAttemptOwningResourceNode($resourceNodeId);
+    if (null !== $ownedAttempt
+        && !OnlyofficeTools::exerciseAttemptIsStillEditable(
+            (int) $ownedAttempt->getTrackEExercise()->getExeId(),
+            (int) $ownedAttempt->getQuestionId()
+        )
+    ) {
+        onlyofficeLog('ERROR', 'Exercise attempt is no longer editable', [
+            'resourceNodeId' => $resourceNodeId,
+        ]);
 
         return ['error' => 1];
     }

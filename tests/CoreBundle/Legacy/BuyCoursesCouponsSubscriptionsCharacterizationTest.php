@@ -23,4 +23,12 @@ final class BuyCoursesCouponsSubscriptionsCharacterizationTest extends TestCase
             $this->assertStringContainsString('Session::read($couponSessionKey)', $source, $page);
         }
     }
+
+    public function testASubscriptionIsSoldAtThePriceOfItsOwnDuration(): void
+    {
+        $source = (string) file_get_contents(self::SRC.'buy_course_plugin.class.php');
+
+        $this->assertStringContainsString('$item = $this->getDataSubscription($productType, $productId, $duration);', $source);
+        $this->assertStringContainsString("strtotime('+'.((int) \$item['duration']).' days')", $source);
+    }
 }

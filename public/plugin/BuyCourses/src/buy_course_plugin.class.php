@@ -4228,7 +4228,8 @@ class BuyCoursesPlugin extends Plugin
         }
 
         $entityManager = Database::getManager();
-        $item = $this->getSubscriptionItem($productId, $productType);
+        // Price and duration are bound per tier: the row must match the requested duration too.
+        $item = $this->getDataSubscription($productType, $productId, $duration);
 
         if (empty($item)) {
             return false;
@@ -4293,7 +4294,7 @@ class BuyCoursesPlugin extends Plugin
             $price = $priceWithoutTax + $taxAmount;
         }
 
-        $subscriptionEnd = date('Y-m-d H:i:s', strtotime('+'.$duration.' days'));
+        $subscriptionEnd = date('Y-m-d H:i:s', strtotime('+'.((int) $item['duration']).' days'));
 
         $values = [
             'reference' => $this->generateReference(

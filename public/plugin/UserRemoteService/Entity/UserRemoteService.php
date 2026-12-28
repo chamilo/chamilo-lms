@@ -173,9 +173,16 @@ class UserRemoteService
      * malicious service could forge a signature valid for every OTHER configured service too - the
      * salt is the one secret Chamilo itself must keep, so a service is only ever given this derived
      * key, which only verifies THIS service's own hashes.
+     *
+     * @throws Exception when the salt is not configured - an empty salt would derive a fixed,
+     *                   guessable key, which is unsafe to display or sign with
      */
     public function getVerificationKey(string $salt): string
     {
+        if ('' === $salt) {
+            throw new Exception('Hash generation failed');
+        }
+
         return hash_hmac('sha256', 'user-remote-service|'.($this->getId() ?? 0), $salt);
     }
 

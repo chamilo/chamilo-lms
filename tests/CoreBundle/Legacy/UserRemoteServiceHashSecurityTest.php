@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Legacy;
 
 use Chamilo\PluginBundle\UserRemoteService\UserRemoteService;
+use Exception;
 use PHPUnit\Framework\TestCase;
 
 use const JSON_UNESCAPED_SLASHES;
@@ -34,10 +35,18 @@ use const PHP_URL_QUERY;
  *    b) each service verifies only with its OWN derived key, so one compromised service's key
  *       cannot be used to forge or verify a different service's hash, even though both keys are
  *       derived from the same shared salt.
+ *    A further round fixed: an empty/unconfigured salt would otherwise derive a fixed, guessable
+ *    key (getVerificationKey() now throws, matching signedHash()'s existing guard, and the admin
+ *    table shows a "configure the salt first" message instead of calling it); and the 45 non-
+ *    English lang files were removed of their now-stale salt_help text describing the old
+ *    scheme, falling back to the up-to-date en_US.php text instead (Plugin::get_lang() already
+ *    loads en_US.php as the base and only overrides keys the current language's file defines).
  */
 final class UserRemoteServiceHashSecurityTest extends TestCase
 {
     private const ADMIN_FILE = __DIR__.'/../../../public/plugin/UserRemoteService/admin.php';
+    private const PLUGIN_FILE = __DIR__.'/../../../public/plugin/UserRemoteService/src/user_remote_service_plugin.class.php';
+    private const LANG_DIR = __DIR__.'/../../../public/plugin/UserRemoteService/lang';
 
     protected function setUp(): void
     {
@@ -69,6 +78,55 @@ final class UserRemoteServiceHashSecurityTest extends TestCase
             $otherService->getVerificationKey('shared-salt'),
             'Two different services sharing the same salt must still get two different derived keys.'
         );
+    }
+
+    public function testGetVerificationKeyRejectsAnEmptyUnconfiguredSalt(): void
+    {
+        $service = (new UserRemoteService())->setId(1);
+
+        $this->expectException(Exception::class);
+
+        $service->getVerificationKey('');
+    }
+
+    public function testAdminTableChecksIsConfiguredBeforeDisplayingAVerificationKey(): void
+    {
+        $source = (string) file_get_contents(self::PLUGIN_FILE);
+
+        $this->assertMatchesRegularExpression(
+            '/\$this->isConfigured\(\)\s*\?\s*\$service->getVerificationKey/s',
+            $source,
+            'The admin table must only call getVerificationKey() when isConfigured() is true, '
+            .'never attempt it (and risk the now-thrown exception) while the salt is unconfigured.'
+        );
+    }
+
+    public function testOnlyEnglishLangFileStillDescribesTheVerificationFormula(): void
+    {
+        $englishSource = (string) file_get_contents(self::LANG_DIR.'/en_US.php');
+        $this->assertStringContainsString('salt_help', $englishSource);
+        $this->assertStringContainsString(
+            'ROTATE',
+            strtoupper($englishSource),
+            'The English help text must tell admins upgrading from the old scheme to rotate the salt.'
+        );
+
+        // Every OTHER language file must have had its now-stale salt_help text (describing the
+        // old password_verify($salt.$userId, $hash) scheme) removed, not left out of date -
+        // Plugin::get_lang() loads en_US.php as the base first and only overrides keys the
+        // current language's own file defines, so removing the key here correctly falls back to
+        // the up-to-date English text instead of translating it 45 times.
+        $staleFiles = [];
+        foreach (glob(self::LANG_DIR.'/*.php') as $file) {
+            if (str_ends_with($file, '/en_US.php')) {
+                continue;
+            }
+            if (str_contains((string) file_get_contents($file), 'salt_help')) {
+                $staleFiles[] = basename($file);
+            }
+        }
+
+        $this->assertSame([], $staleFiles, 'These lang files still define a stale salt_help: '.implode(', ', $staleFiles));
     }
 
     public function testHashOnlyVerifiesWithItsOwnServicesDerivedKeyNotAnotherServicesKey(): void

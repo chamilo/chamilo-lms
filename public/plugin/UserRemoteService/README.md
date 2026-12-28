@@ -17,3 +17,8 @@ hash_equals(hash_hmac('sha256', json_encode([(int) $uid, $username, $serviceId, 
 ```
 
 where `$serviceId` is the remote service's own numeric id. Only a platform administrator may manage services.
+
+## Upgrading from an older version
+
+Older versions signed with the salt directly, so configured remote services know it. Rotate the Salt setting after
+upgrading, then give each service its new "Verification key".

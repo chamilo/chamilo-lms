@@ -224,6 +224,14 @@ class UserRemoteServicePlugin extends Plugin
     }
 
     /**
+     * Whether the salt is set: without it, no key may be derived, shown or used.
+     */
+    public function isConfigured(): bool
+    {
+        return '' !== trim((string) $this->salt());
+    }
+
+    /**
      * Generates the service HTML table.
      *
      * @return string
@@ -249,7 +257,9 @@ class UserRemoteServicePlugin extends Plugin
                     $service->getTitle(),
                     $service->getURL(),
                     $service->getAccessURL($this->get_name()),
-                    $service->getVerificationKey((string) $this->salt()),
+                    $this->isConfigured()
+                        ? $service->getVerificationKey((string) $this->salt())
+                        : $this->get_lang('ConfigureSaltFirst'),
                 ]);
             }
             $html = $table->toHtml();

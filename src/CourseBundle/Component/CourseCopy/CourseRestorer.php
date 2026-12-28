@@ -10195,6 +10195,18 @@ class CourseRestorer
             return 0;
         }
 
+        // 0) In a Moodle backup the keys are only positions: a small source id can be the position of another one.
+        if (!$this->isDirectCopy()) {
+            foreach ($bucket as $key => $res) {
+                if (\is_object($res) && (int) $key !== $legacyId
+                    && $legacyId === (int) ($res->obj->source_id ?? $res->source_id ?? 0)
+                    && (int) ($res->destination_id ?? 0) > 0
+                ) {
+                    return (int) $res->destination_id;
+                }
+            }
+        }
+
         // 1) Direct key match
         if (isset($bucket[$legacyId])) {
             $res = $bucket[$legacyId];

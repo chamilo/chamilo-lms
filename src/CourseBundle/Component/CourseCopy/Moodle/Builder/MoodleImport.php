@@ -153,6 +153,7 @@ class MoodleImport
 
         // 5) Settings that Moodle does not have (only in the backups of Chamilo)
         $activitySettings = $this->readActivitySettings($workDir);
+        $documentsWithFile = $this->readDocumentsWithFile($workDir);
 
         // 6) Ensure document working dirs
         $this->ensureDir($workDir.'/document');
@@ -282,9 +283,19 @@ class MoodleImport
                         break;
                     }
 
+                    // A backup of Chamilo also has the document itself: a second one as a page is not needed.
+                    if (isset($documentsWithFile[(int) $this->extractActivitySourceMeta($moduleXml)['source_id']])
+                        && (!isset($lpMap[$sectionId]) || is_dir(rtrim($workDir, '/').'/chamilo/learnpath'))
+                    ) {
+                        break;
+                    }
+
                     $data = $this->readHtmlModule($moduleXml, $modName);
                     $docId = $this->nextId($resources['document']);
                     $slug  = $data['slug'] ?: ('page_'.$docId);
+                    if (is_file($workDir.'/document/moodle_pages/'.$slug.'.html')) {
+                        $slug .= '-'.$docId;
+                    }
                     $rel   = 'document/moodle_pages/'.$slug.'.html';
                     $abs   = $workDir.'/'.$rel;
 
@@ -1062,9 +1073,11 @@ class MoodleImport
 
         $name = (string) ($xp->query('//name')->item(0)?->nodeValue ?? ucfirst($type));
 
-        $content = (string) ($xp->query('//intro')->item(0)?->nodeValue
-            ?? $xp->query('//content')->item(0)?->nodeValue
-            ?? '');
+        // The intro of a page is only its summary, and it is usually empty.
+        $content = (string) $xp->query('//content')->item(0)?->nodeValue;
+        if ('' === trim($content)) {
+            $content = (string) $xp->query('//intro')->item(0)?->nodeValue;
+        }
 
         // NEW: normalize @@PLUGINFILE@@ placeholders so local files resolve
         $content = $this->normalizePluginfileContent($content);
@@ -1130,6 +1143,25 @@ class MoodleImport
         }
 
         return $settings;
+    }
+
+    /**
+     * @return array<int, true> ids in the source course of the documents that have their file in the backup
+     */
+    private function readDocumentsWithFile(string $workDir): array
+    {
+        $file = rtrim($workDir, '/').'/chamilo/document/index.json';
+        $rows = is_file($file) ? ($this->readJsonFile($file)['documents'] ?? null) : null;
+
+        $ids = [];
+        foreach (\is_array($rows) ? $rows : [] as $row) {
+            $hash = \is_array($row) && \is_string($row['contenthash'] ?? null) ? $row['contenthash'] : '';
+            if ((int) ($row['source_id'] ?? 0) > 0 && '' !== $hash && is_file($this->contentHashPath($workDir, $hash))) {
+                $ids[(int) $row['source_id']] = true;
+            }
+        }
+
+        return $ids;
     }
 
     /**
@@ -4475,6 +4507,7 @@ class MoodleImport
         $qqCompatKey = 'quiz_question';
 
         $imported = 0;
+        $importedIds = [];
 
         $dh = @opendir($base);
         if (!$dh) {
@@ -4522,10 +4555,16 @@ class MoodleImport
             }
 
             $title = (string) ($quizArr['title'] ?? $quizArr['name'] ?? 'Quiz');
-            $qidLocal = $this->findExistingQuizIdByTitle($resources, $title, [$quizKey, $quizCompatKey]);
+            // Two tests of a course can have the same title: do not take the one of a previous turn.
+            $pending = [
+                $quizKey => array_diff_key((array) $resources[$quizKey], $importedIds),
+                $quizCompatKey => array_diff_key((array) $resources[$quizCompatKey], $importedIds),
+            ];
+            $qidLocal = $this->findExistingQuizIdByTitle($pending, $title, [$quizKey, $quizCompatKey]);
             if (!$qidLocal) {
                 $qidLocal = $this->nextId($resources[$quizKey] ?? []);
             }
+            $importedIds[$qidLocal] = true;
 
             $srcIds = array_map('intval', (array) ($quizArr['question_ids'] ?? []));
             $srcOrder = array_map('intval', (array) ($quizArr['question_orders'] ?? []));
@@ -4937,7 +4976,7 @@ class MoodleImport
 
             $docId = $this->nextId($resources['document']);
             $payload = [
-                'file_type' => 'file',
+                'file_type' => \in_array($row['filetype'] ?? null, ['html', 'video', 'certificate'], true) ? $row['filetype'] : 'file',
                 'path' => $legacyPath,
                 'title' => '' !== $title ? $title : basename($relative),
                 'comment' => $comment,

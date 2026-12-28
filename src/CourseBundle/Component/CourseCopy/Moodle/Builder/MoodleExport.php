@@ -1007,7 +1007,7 @@ class MoodleExport
                                 if ('' === $title) {
                                     $title = (string) ($document['title'] ?? '');
                                 }
-                            } elseif (\in_array($fileType, ['file', 'video'], true)) {
+                            } elseif (\in_array($fileType, ['file', 'html', 'video'], true)) {
                                 $moduleName = 'resource';
                                 $instanceId = $documentId;
                                 if ('' === $title) {
@@ -1908,6 +1908,9 @@ class MoodleExport
                 }
 
                 $entry['contenthash'] = $contentHash;
+                if (\in_array($fileType, ['html', 'video', 'certificate'], true)) {
+                    $entry['filetype'] = $fileType;
+                }
             }
 
             $entries[] = $entry;

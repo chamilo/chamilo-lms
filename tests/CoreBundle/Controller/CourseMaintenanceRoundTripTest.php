@@ -30,6 +30,9 @@ use Chamilo\CourseBundle\Entity\CLink;
 use Chamilo\CourseBundle\Entity\CLinkCategory;
 use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Entity\CLpItem;
+use Chamilo\CourseBundle\Entity\CQuiz;
+use Chamilo\CourseBundle\Entity\CQuizQuestion;
+use Chamilo\CourseBundle\Entity\CQuizRelQuestion;
 use Chamilo\CourseBundle\Entity\CSurvey;
 use Chamilo\CourseBundle\Entity\CSurveyQuestion;
 use Chamilo\CourseBundle\Entity\CSurveyQuestionOption;
@@ -278,6 +281,29 @@ class CourseMaintenanceRoundTripTest extends WebTestCase
         $this->assertSame('a map', self::getContainer()->get(CCalendarEventAttachmentRepository::class)->getResourceFileContent($attachments[0]));
     }
 
+    #[DataProvider('waysToMoveACourse')]
+    public function testPagesCertificatesAndTestsWithTheSameTitleAreAllThere(bool $isBackup): void
+    {
+        foreach ([['1. A page of the AI', 'a.html', 'html'], ['A page', 'b.html', 'file'], ['Certificate', 'c.html', 'certificate']] as [$title, $file, $type]) {
+            $page = $this->addDocument($title, null, ResourceLink::VISIBILITY_PUBLISHED)->setFiletype($type);
+            self::getContainer()->get(CDocumentRepository::class)->addFileFromString($page, $file, 'text/html', '<html><body><p>'.$title.'</p></body></html>', true);
+        }
+        foreach ([1, 3] as $attempts) {
+            $quiz = $this->inTheSource((new CQuiz())->setTitle('Exam')->setMaxAttempt($attempts));
+            $question = (new CQuizQuestion())->setQuestion('Question '.$attempts)->setType(UNIQUE_ANSWER)->setPonderation(1)->setPosition(1)->setLevel(1)->setMandatory(0);
+            $this->inTheSource($question);
+            $this->getEntityManager()->persist((new CQuizRelQuestion())->setQuiz($quiz)->setQuestion($question)->setQuestionOrder(1));
+        }
+        $this->getEntityManager()->flush();
+        $expected = $this->pagesAndTestsOf($this->source);
+        $this->assertCount(4, $expected['documents']);
+        $this->assertCount(2, $expected['tests']);
+
+        $this->moveTheCourse($isBackup);
+
+        $this->assertSame($expected, $this->pagesAndTestsOf($this->target));
+    }
+
     /**
      * @return iterable<string, array{0: bool}>
      */
@@ -461,6 +487,21 @@ class CourseMaintenanceRoundTripTest extends WebTestCase
         ];
 
         return array_map(static fn (string $sql): array => $db->fetchAllAssociative($sql, [$course->getId()]), $queries);
+    }
+
+    /**
+     * @return array{documents: list<array{0: string, 1: string, 2: string}>, tests: list<array<string, mixed>>}
+     */
+    private function pagesAndTestsOf(Course $course): array
+    {
+        $documents = self::getContainer()->get(CDocumentRepository::class);
+        $db = $this->getEntityManager()->getConnection();
+        $rows = $db->fetchAllAssociative("SELECT d.iid, d.title, d.filetype FROM c_document d INNER JOIN resource_link l ON l.resource_node_id = d.resource_node_id WHERE l.c_id = ? AND l.deleted_at IS NULL AND d.filetype <> 'folder' ORDER BY d.title", [$course->getId()]);
+
+        return [
+            'documents' => array_map(static fn (array $row): array => [$row['title'], $row['filetype'], $documents->getResourceFileContent($documents->find((int) $row['iid']))], $rows),
+            'tests' => $db->fetchAllAssociative('SELECT q.title, q.max_attempt, u.question FROM c_quiz q INNER JOIN resource_link l ON l.resource_node_id = q.resource_node_id INNER JOIN c_quiz_rel_question r ON r.quiz_id = q.iid INNER JOIN c_quiz_question u ON u.iid = r.question_id WHERE l.c_id = ? ORDER BY q.max_attempt', [$course->getId()]),
+        ];
     }
 
     private function addDocument(string $title, ?string $content, int $visibility, ?CDocument $folder = null, string $filetype = 'file'): CDocument

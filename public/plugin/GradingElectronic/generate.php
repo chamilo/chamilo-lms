@@ -12,19 +12,11 @@ use Doctrine\Common\Collections\Criteria;
 
 require_once '../../main/inc/global.inc.php';
 
-$allowed = api_is_teacher() || api_is_platform_admin() || api_is_course_tutor();
-
 $gradingElectronic = GradingElectronicPlugin::create();
 
 try {
-    if (!$allowed) {
+    if (!$gradingElectronic->isAllowed()) {
         throw new Exception(get_lang('You are not allowed to see this page. Either your connection has expired or you are trying to access a page for which you do not have the sufficient privileges.'));
-    }
-
-    $toolIsEnabled = 'true' === $gradingElectronic->get('tool_enable');
-
-    if (!$toolIsEnabled) {
-        throw new Exception($gradingElectronic->get_lang('PluginDisabled'));
     }
 
     $form = $gradingElectronic->getForm();

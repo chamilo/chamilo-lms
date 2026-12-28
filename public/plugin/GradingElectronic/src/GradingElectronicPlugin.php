@@ -96,19 +96,12 @@ class GradingElectronicPlugin extends Plugin
      */
     public function isAllowed()
     {
-        $allowed = api_is_teacher() || api_is_platform_admin() || api_is_course_tutor();
-
-        if (!$allowed) {
+        if ('true' !== $this->get('tool_enable')) {
             return false;
         }
 
-        $toolIsEnabled = 'true' === $this->get('tool_enable');
-
-        if (!$toolIsEnabled) {
-            return false;
-        }
-
-        return true;
+        // A global teacher or tutor status says nothing about the current course: only the course-scoped right counts.
+        return api_is_platform_admin() || api_is_allowed_to_edit(null, true);
     }
 
     /**

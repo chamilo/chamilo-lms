@@ -13,6 +13,7 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CourseBundle\Entity\CBlogComment;
 use Chamilo\CourseBundle\Entity\CBlogPost;
 use Chamilo\CourseBundle\Entity\CBlogTask;
+use Security as LegacySecurity;
 use Symfony\Bundle\SecurityBundle\Security;
 
 /**
@@ -48,6 +49,11 @@ final readonly class CBlogAssignAuthorProcessor implements ProcessorInterface
             if ($data instanceof CBlogComment && null === $data->getBlog() && $data->getPost()) {
                 $data->setBlog($data->getPost()->getBlog());
             }
+        }
+
+        // The content is rendered as HTML: never trust it as pre-sanitized.
+        if ($isCreate && $data instanceof CBlogPost) {
+            $data->setFullText((string) LegacySecurity::remove_XSS($data->getFullText(), STUDENT));
         }
 
         return $this->persistProcessor->process($data, $operation, $uriVariables, $context);

@@ -5217,7 +5217,10 @@ EOT;
         }
 
         if ($objExercise->getResultAccess()) {
-            if ($objExercise->hasResultsAccess($exercise_stat_info) === false) {
+            $hasResultsAccess = $objExercise->hasResultsAccess($exercise_stat_info);
+            // The limit hides the results of a finished attempt: it must not prevent an open one from being closed.
+            $isClosingAttempt = $save_user_result && 'incomplete' === ($exercise_stat_info['status'] ?? '');
+            if (!$hasResultsAccess && !$isClosingAttempt) {
                 echo Display::return_message(
                     sprintf(get_lang('YouPassedTheLimitOfXMinutesToSeeTheResults'), $objExercise->getResultsAccess())
                 );
@@ -5225,7 +5228,7 @@ EOT;
                 return false;
             }
 
-            if (!empty($objExercise->getResultAccess())) {
+            if ($hasResultsAccess) {
                 $url = api_get_path(WEB_CODE_PATH).'exercise/overview.php?'.api_get_cidreq().'&exerciseId='.$objExercise->iid;
                 echo $objExercise->returnTimeLeftDiv();
                 echo $objExercise->showSimpleTimeControl(

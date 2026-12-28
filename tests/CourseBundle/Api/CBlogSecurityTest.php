@@ -503,6 +503,59 @@ final class CBlogSecurityTest extends AbstractApiTest
         $this->assertResponseStatusCodeSame(201);
     }
 
+    /**
+     * Regression test for xss-01: fullText used to be stored verbatim, and the SPA's list excerpt
+     * rendered it via a detached element's innerHTML, firing a stored payload's onerror handler.
+     */
+    public function testPostBlogPostSanitizesFullTextAgainstStoredXss(): void
+    {
+        $ctx = $this->bootstrapBlogScenario('post_xss');
+        $token = $this->getUserTokenFromUser($ctx['teacher']);
+
+        $response = $this->createClientWithCredentials($token)->request(
+            'POST',
+            '/api/c_blog_posts?cid='.$ctx['course']->getId(),
+            [
+                'headers' => ['Content-Type' => 'multipart/form-data'],
+                'extra' => ['parameters' => [
+                    'title' => 'xss post',
+                    'fullText' => '<img src=x onerror=alert(1)>',
+                    'blog' => '/api/c_blogs/'.$ctx['blog']->getIid(),
+                ]],
+            ]
+        );
+
+        $this->assertResponseStatusCodeSame(201);
+        $data = json_decode($response->getContent(false), true);
+
+        $em = $this->getEntityManager();
+        $em->clear();
+        $post = $em->getRepository(CBlogPost::class)->find((int) $data['id']);
+        $this->assertStringNotContainsString('onerror', (string) $post?->getFullText());
+    }
+
+    public function testPatchBlogPostSanitizesFullTextAgainstStoredXss(): void
+    {
+        $ctx = $this->bootstrapBlogScenario('patch_xss');
+        $token = $this->getUserTokenFromUser($ctx['teacher']);
+
+        $this->createClientWithCredentials($token)->request(
+            'PATCH',
+            '/api/c_blog_posts/'.$ctx['post']->getIid().'?cid='.$ctx['course']->getId(),
+            [
+                'headers' => ['Content-Type' => 'application/merge-patch+json'],
+                'json' => ['fullText' => '<img src=x onerror=alert(1)>'],
+            ]
+        );
+
+        $this->assertResponseStatusCodeSame(200);
+
+        $em = $this->getEntityManager();
+        $em->clear();
+        $post = $em->getRepository(CBlogPost::class)->find($ctx['post']->getIid());
+        $this->assertStringNotContainsString('onerror', (string) $post?->getFullText());
+    }
+
     // -------------------------------------------------------------------------
     // POST /api/c_blog_rel_users
     // -------------------------------------------------------------------------

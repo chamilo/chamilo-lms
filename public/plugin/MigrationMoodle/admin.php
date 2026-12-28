@@ -13,7 +13,8 @@ $outputBuffering = false;
 
 require_once __DIR__.'/../../main/inc/global.inc.php';
 
-api_protect_admin_script(true);
+// Platform admins only: the tasks import users, courses and sessions on the whole platform.
+api_protect_admin_script();
 
 $action = isset($_GET['action']) ? $_GET['action'] : '';
 

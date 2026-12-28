@@ -6,13 +6,17 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Controller\Api;
 
+use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Helpers\AiDisclosureHelper;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\CourseHelper;
 use Chamilo\CoreBundle\Helpers\ResourceHelper;
 use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Repository\CDocumentRepository;
 use Doctrine\ORM\EntityManager;
+use RuntimeException;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 
 final class UpdateDocumentFileAction extends BaseResourceFileAction
 {
@@ -27,6 +31,7 @@ final class UpdateDocumentFileAction extends BaseResourceFileAction
         CDocumentRepository $repo,
         EntityManager $em,
         CidReqHelper $cidReqHelper,
+        CourseHelper $courseHelper,
     ): CDocument {
         $this->handleUpdateRequest(
             $document,
@@ -34,6 +39,7 @@ final class UpdateDocumentFileAction extends BaseResourceFileAction
             $request,
             $em,
             fn (array $links) => $this->assertResourceLinksInCurrentContext($links, $cidReqHelper),
+            assertContentFits: fn (ResourceNode $node, int $newBytes) => $this->assertCourseQuota($courseHelper, $node, $newBytes),
         );
 
         $raw = $request->request->get('ai_assisted_raw', null);
@@ -52,6 +58,33 @@ final class UpdateDocumentFileAction extends BaseResourceFileAction
         }
 
         return $document;
+    }
+
+    /**
+     * The file is overwritten in place, so only its growth counts, in every course that publishes it.
+     */
+    private function assertCourseQuota(CourseHelper $courseHelper, ResourceNode $node, int $newBytes): void
+    {
+        $deltaBytes = $newBytes - (int) $node->getFirstResourceFile()?->getSize();
+        if ($deltaBytes <= 0) {
+            return;
+        }
+
+        $courses = [];
+        foreach ($node->getResourceLinks() as $link) {
+            $course = $link->getCourse();
+            if (null !== $course) {
+                $courses[(int) $course->getId()] = $course;
+            }
+        }
+
+        foreach ($courses as $courseId => $course) {
+            try {
+                $courseHelper->assertCanStoreDocumentBytes($course, $deltaBytes);
+            } catch (RuntimeException) {
+                throw new BadRequestHttpException(\sprintf('Not enough space in course #%d.', $courseId));
+            }
+        }
     }
 
     private function normalizeBoolean(mixed $value): bool

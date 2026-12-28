@@ -762,6 +762,7 @@ class BaseResourceFileAction
         EntityManager $em,
         callable $assertNewLinksAllowed,
         bool $keepParentInTree = true,
+        ?callable $assertContentFits = null,
     ): AbstractResource {
         $contentData = $request->getContent();
         $resourceLinkList = [];
@@ -803,6 +804,10 @@ class BaseResourceFileAction
         $hasFile = $resourceNode->hasResourceFile();
 
         if ($hasFile && !empty($content)) {
+            if (null !== $assertContentFits) {
+                $assertContentFits($resourceNode, \strlen($content));
+            }
+
             $resourceNode->setContent($content);
             foreach ($resourceNode->getResourceFiles() as $resourceFile) {
                 $resourceFile->setSize(\strlen($content));

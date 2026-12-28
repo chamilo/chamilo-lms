@@ -1,6 +1,8 @@
 <?php
 /* For licensing terms, see /license.txt */
 
+use Doctrine\DBAL\Query\QueryBuilder;
+
 class SearchCourseWidget
 {
     public const MAX_RESULTS = 50;
@@ -90,10 +92,8 @@ class SearchCourseWidget
 
     public function renderSearchForm(): string
     {
-        global $stok;
-
         $searchTerm = self::escape(self::post('search_term'));
-        $token = self::escape((string) $stok);
+        $token = self::escape(Security::get_existing_token());
 
         return '
             <section class="rounded-2xl border border-gray-20 bg-white p-4 shadow-sm">
@@ -229,8 +229,6 @@ class SearchCourseWidget
 
     public function renderActions(array $course, array $userCourses): string
     {
-        global $stok;
-
         $courseCode = (string) ($course['code'] ?? '');
         $courseId = (int) ($course['id'] ?? 0);
         $courseUrl = api_get_path(WEB_PATH).'course/'.$courseId.'/home?sid=0';
@@ -253,7 +251,7 @@ class SearchCourseWidget
             return '<div class="flex justify-end gap-2">'.$viewLink.'<span class="inline-flex items-center rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-700">'.self::escape(self::getPluginLang('Subscribing not allowed')).'</span></div>';
         }
 
-        $token = self::escape((string) $stok);
+        $token = self::escape(Security::get_existing_token());
 
         $subscribeForm = '
             <form method="post" action="'.self::escape(self::getSearchPageUrl()).'" class="inline-flex">
@@ -277,36 +275,17 @@ class SearchCourseWidget
             return [];
         }
 
-        $searchTerm = Database::escape_string($searchTerm);
-        $courseTable = Database::get_main_table(TABLE_MAIN_COURSE);
-        $whereVisibility = $this->getVisibilityWhereClause();
-
-        $sql = "
-            SELECT
-                id,
-                code,
-                visual_code,
-                title,
-                tutor_name,
-                subscribe,
-                unsubscribe,
-                registration_code,
-                visibility
-            FROM $courseTable
-            WHERE ($whereVisibility)
-              AND (
-                    code LIKE '%$searchTerm%'
-                 OR visual_code LIKE '%$searchTerm%'
-                 OR title LIKE '%$searchTerm%'
-                 OR tutor_name LIKE '%$searchTerm%'
-              )
-            ORDER BY title ASC, visual_code ASC
-            LIMIT ".self::MAX_RESULTS;
+        $qb = $this->createOfferedCoursesQuery();
+        $qb->select('id', 'code', 'visual_code', 'title', 'tutor_name', 'subscribe', 'unsubscribe', 'registration_code', 'visibility')
+            ->andWhere('(code LIKE :term OR visual_code LIKE :term OR title LIKE :term OR tutor_name LIKE :term)')
+            ->orderBy('title', 'ASC')
+            ->addOrderBy('visual_code', 'ASC')
+            ->setMaxResults(self::MAX_RESULTS)
+            ->setParameter('term', '%'.$searchTerm.'%');
 
         $result = [];
-        $resultSet = Database::query($sql);
 
-        while ($row = Database::fetch_assoc($resultSet)) {
+        foreach ($qb->executeQuery()->fetchAllAssociative() as $row) {
             $code = (string) $row['code'];
             $result[$code] = [
                 'id' => (int) $row['id'],
@@ -322,6 +301,19 @@ class SearchCourseWidget
         }
 
         return $result;
+    }
+
+    /**
+     * Whether the course is one that the search offers to the current user on this access URL.
+     */
+    public function isCourseOffered(int $courseId): bool
+    {
+        $qb = $this->createOfferedCoursesQuery();
+        $qb->select('id')
+            ->andWhere('id = :course_id')
+            ->setParameter('course_id', $courseId);
+
+        return false !== $qb->executeQuery()->fetchOne();
     }
 
     public function retrieveUserCourses(?int $userId = null): array
@@ -377,11 +369,30 @@ class SearchCourseWidget
         return $result;
     }
 
-    private function getVisibilityWhereClause(): string
+    private function createOfferedCoursesQuery(): QueryBuilder
+    {
+        $qb = Database::getConnection()->createQueryBuilder();
+        $urlCourses = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_COURSE);
+        $qb->from(Database::get_main_table(TABLE_MAIN_COURSE))
+            ->where('('.$this->getVisibilityExpression($qb).')')
+            ->andWhere('deleted_at IS NULL')
+            ->andWhere('id IN (SELECT c_id FROM '.$urlCourses.' WHERE access_url_id = :url_id)')
+            ->setParameter('url_id', api_get_current_access_url_id())
+        ;
+
+        return $qb;
+    }
+
+    private function getVisibilityExpression(QueryBuilder $qb): string
     {
         if (api_is_anonymous()) {
             return 'visibility = '.COURSE_VISIBILITY_OPEN_WORLD;
         }
+
+        $qb->setParameter('open_platform', COURSE_VISIBILITY_OPEN_PLATFORM)
+            ->setParameter('registered', COURSE_VISIBILITY_REGISTERED)
+            ->setParameter('subscribe_allowed', SUBSCRIBE_ALLOWED)
+        ;
 
         return implode(
             ' OR ',

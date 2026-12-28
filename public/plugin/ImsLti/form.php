@@ -9,6 +9,10 @@ require_once __DIR__.'/OAuth1.php';
 api_protect_course_script();
 api_block_anonymous_users(false);
 
+if (!ImsLtiPlugin::create()->isEnabled()) {
+    api_not_allowed(true);
+}
+
 $em = Database::getManager();
 
 /** @var ExternalTool|null $tool */
@@ -135,7 +139,7 @@ $imsLtiPlugin->removeUrlParamsFromLaunchParams($tool, $params);
     <title>title</title>
 </head>
 <body>
-<form action="<?php echo $tool->getLaunchUrl(); ?>" name="ltiLaunchForm" method="post"
+<form action="<?php echo htmlspecialchars((string) $tool->getLaunchUrl(), \ENT_QUOTES); ?>" name="ltiLaunchForm" method="post"
       encType="application/x-www-form-urlencoded">
     <?php foreach ($params as $key => $value) { ?>
         <input type="hidden" name="<?php echo $key; ?>" value="<?php echo htmlspecialchars($value); ?>">

@@ -15,6 +15,10 @@ $em = Database::getManager();
 $course = api_get_course_entity(api_get_course_int_id());
 
 try {
+    if (!ImsLtiPlugin::create()->isEnabled()) {
+        throw new Exception(get_lang('NotAllowed'));
+    }
+
     if (empty($jwt)) {
         throw new Exception('Token is missing');
     }

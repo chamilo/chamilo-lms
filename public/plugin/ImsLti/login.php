@@ -9,6 +9,10 @@ require_once __DIR__.'/../../main/inc/global.inc.php';
 
 api_block_anonymous_users();
 
+if (!ImsLtiPlugin::create()->isEnabled()) {
+    api_not_allowed(true);
+}
+
 $em = Container::getEntityManager();
 
 /** @var ExternalTool|null $tool */

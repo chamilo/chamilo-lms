@@ -60,6 +60,15 @@ if ($form->validate()) {
         return empty($value) ? '' : trim((string) $value);
     };
 
+    foreach (['jwks_url', 'launch_url', 'login_url', 'redirect_url'] as $urlField) {
+        $url = $normalizeOptionalValue($formValues[$urlField] ?? '');
+        if ('' !== $url && !ImsLtiPlugin::isHttpUrl($url)) {
+            Display::addFlash(Display::return_message(get_lang('Insert a valid URL'), 'error'));
+            header('Location: '.api_get_path(WEB_PLUGIN_PATH).'ImsLti/admin.php');
+            exit;
+        }
+    }
+
     $tool
         ->setTitle($formValues['name'])
         ->setDescription(

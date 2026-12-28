@@ -8,6 +8,8 @@ namespace Chamilo\Tests\CoreBundle\Legacy;
 
 use BuyCoursesPlugin;
 
+use const PREG_OFFSET_CAPTURE;
+
 /**
  * Characterization of the course/session sale flow of BuyCoursesPlugin: registration with tax and coupons,
  * status transitions, sale listings, invoices (fixtures prefix bc_).
@@ -213,6 +215,39 @@ final class BuyCoursesSalesCharacterizationTest extends BuyCoursesCharacterizati
 
         $this->assertTrue($this->plugin->completeSale($saleId), 'second call is a no-op');
         $this->assertSame($before + 1, (int) $this->conn->fetchOne('SELECT COUNT(*) FROM course_rel_user WHERE user_id = 2 AND c_id = 1'));
+    }
+
+    public function testOnlyTheCallThatCompletesASaleReportsItAsNewlyCompleted(): void
+    {
+        $saleId = $this->makeSale(['user_id' => 2, 'product_id' => 1]);
+
+        $this->assertTrue($this->plugin->completeSale($saleId, $first));
+        $this->assertTrue($first);
+
+        $this->assertTrue($this->plugin->completeSale($saleId, $replayed));
+        $this->assertFalse($replayed, 'a replayed notification must not pay the beneficiaries again');
+
+        $this->plugin->cancelSale($saleId);
+        $this->assertSame(1, (int) $this->saleRow($saleId)['status'], 'a completed sale cannot be cancelled');
+    }
+
+    public function testEveryCallerRegistersPayoutsOnlyForANewlyCompletedSale(): void
+    {
+        $files = glob(api_get_path(SYS_PLUGIN_PATH).'BuyCourses/src/*.php') ?: [];
+        $calls = 0;
+        foreach ($files as $file) {
+            $source = (string) file_get_contents($file);
+            preg_match_all('/^[ \t]*\$plugin->store(Subscription)?Payouts\(/m', $source, $matches, PREG_OFFSET_CAPTURE);
+            foreach ($matches[0] as [, $offset]) {
+                ++$calls;
+                $this->assertStringContainsString(
+                    'if ($newlyCompleted) {',
+                    substr($source, max(0, $offset - 120), 120),
+                    basename($file)
+                );
+            }
+        }
+        $this->assertGreaterThanOrEqual(8, $calls);
     }
 
     public function testCompleteSaleOfUnknownCourseStaysPending(): void

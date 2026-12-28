@@ -139,13 +139,15 @@ if ($form->validate()) {
 
     switch ($paymentStatus) {
         case 'Completed':
-            $saleIsCompleted = $plugin->completeSubscriptionSale((int) $sale['id']);
+            $saleIsCompleted = $plugin->completeSubscriptionSale((int) $sale['id'], $newlyCompleted);
 
             if ($saleIsCompleted) {
                 Display::addFlash(
                     $plugin->getSubscriptionSuccessMessage($sale)
                 );
-                $plugin->storeSubscriptionPayouts((int) $sale['id']);
+                if ($newlyCompleted) {
+                    $plugin->storeSubscriptionPayouts((int) $sale['id']);
+                }
             } else {
                 Display::addFlash(
                     Display::return_message($plugin->get_lang('ErrorContactPlatformAdmin'), 'error')

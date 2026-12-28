@@ -101,6 +101,47 @@ final class SocialNetworkApiTest extends AbstractApiTest
         $this->assertSame(200, $this->upload($group, $png, $owner));
     }
 
+    public function testAFriendJoinsAGroupOnlyAfterAcceptingTheInvitation(): void
+    {
+        $this->setting('group.allow_invite_non_friends_to_social_groups', 'false');
+        $owner = $this->createUser('so_host');
+        $repository = self::getContainer()->get(UsergroupRepository::class);
+        foreach (['so_guest1' => Usergroup::GROUP_PERMISSION_OPEN, 'so_guest2' => Usergroup::GROUP_PERMISSION_CLOSED] as $username => $visibility) {
+            $guest = $this->createUser($username);
+            $this->befriend($owner, $guest);
+            $group = $this->group('so_house'.$visibility, $owner);
+            $this->getEntityManager()->find(Usergroup::class, $group)->setVisibility((string) $visibility);
+            $this->getEntityManager()->flush();
+            $add = self::BASE.'/add-users-to-group/'.$group;
+
+            $this->assertSame(200, $this->post($add, ['userIds' => [$guest->getId()]], $owner)['status']);
+            $this->assertSame(Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION, $repository->getUserGroupRole($group, $guest->getId()));
+            $invited = $this->get(self::BASE.'/group/'.$group.'/invited-users', $owner)['data']['invitedUsers'];
+            $this->assertSame([$guest->getFullName()], array_column($invited, 'name'));
+            $this->assertNotEmpty($invited[0]['avatar']);
+            $this->assertNotContains($guest->getId(), $this->getMemberIds($group, $owner), 'Not a member yet.');
+            $title = $this->getEntityManager()->getConnection()->fetchOne(
+                'SELECT m.title FROM message m INNER JOIN message_rel_user r ON r.message_id = m.id WHERE r.user_id = ? ORDER BY m.id DESC',
+                [$guest->getId()]
+            );
+            $this->assertStringEndsWith('so_house'.$visibility, (string) $title, 'The guest is told.');
+
+            $pending = $this->get(self::BASE.'/invitations/'.$guest->getId(), $guest)['data']['pendingGroupInvitations'];
+            $this->assertSame([[$group, true]], array_map(static fn (array $item): array => [$item['id'], $item['canAccept']], $pending));
+            $this->assertSame(200, $this->group_action($guest, $group, 'accept')['status']);
+            $this->assertContains($guest->getId(), $this->getMemberIds($group, $owner));
+
+            $repository->updateUserRole($guest->getId(), $group, Usergroup::GROUP_USER_PERMISSION_MODERATOR);
+            $this->post($add, ['userIds' => [$guest->getId()]], $owner);
+            $this->assertSame(Usergroup::GROUP_USER_PERMISSION_MODERATOR, $repository->getUserGroupRole($group, $guest->getId()), 'A member keeps his role.');
+            $this->assertContains($guest->getId(), $this->getMemberIds($group, $owner), 'The moderators are listed.');
+
+            $repository->updateUserRole($guest->getId(), $group, Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION_SENT_BY_USER);
+            $this->post($add, ['userIds' => [$guest->getId()]], $owner);
+            $this->assertSame(Usergroup::GROUP_USER_PERMISSION_READER, $repository->getUserGroupRole($group, $guest->getId()), 'He had asked to join.');
+        }
+    }
+
     public function testFriendshipIsAskedAcceptedAndDenied(): void
     {
         $anna = $this->createUser('so_anna');
@@ -282,6 +323,14 @@ final class SocialNetworkApiTest extends AbstractApiTest
         $repository->addUserToGroup((int) $owner->getId(), (int) $group->getId(), Usergroup::GROUP_USER_PERMISSION_ADMIN);
 
         return (int) $group->getId();
+    }
+
+    /**
+     * @return array<int, int>
+     */
+    private function getMemberIds(int $group, User $user): array
+    {
+        return array_column($this->get('/api/usergroups/'.$group.'/members', $user)['data']['hydra:member'], 'id');
     }
 
     private function befriend(User $a, User $b): void

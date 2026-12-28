@@ -2063,7 +2063,9 @@ const usesPagedNavigation = computed(() => {
   return true === settings.value.oneQuestionPerPage
 })
 
-const hasRuntimeQuestions = computed(() => questions.value.length > 0)
+// The server keeps the questions back until there is an open attempt
+const areQuestionsHidden = ref(false)
+const hasRuntimeQuestions = computed(() => areQuestionsHidden.value || questions.value.length > 0)
 
 const showLegacyRuntimeFallback = computed(() => {
   return (
@@ -3092,6 +3094,7 @@ async function loadRuntime() {
     description.value = response.description || ""
     settings.value = response.settings || {}
     questions.value = Array.isArray(response.questions) ? response.questions : []
+    areQuestionsHidden.value = true === response.questionsHidden
     legacyUrls.value = response.legacyUrls || {}
     questionCount.value = Number(response.questionCount || questions.value.length)
     totalScore.value = Number(response.totalScore || 0)
@@ -3145,11 +3148,23 @@ async function startAttempt() {
   try {
     const response = await exerciseService.startExerciseAttempt({ exerciseId }, getContextParams(), exerciseId)
     if (response.success) {
-      if (response.attemptId && !response.usesLegacyRuntime && questions.value.some(isCalculatedQuestion)) {
+      if (
+        response.attemptId &&
+        !response.usesLegacyRuntime &&
+        (areQuestionsHidden.value || questions.value.some(isCalculatedQuestion))
+      ) {
         const runtime = await exerciseService.getExerciseRuntime(
           { ...getContextParams(), attemptId: response.attemptId },
           exerciseId,
         )
+        if (areQuestionsHidden.value) {
+          settings.value = runtime.settings || {}
+          questions.value = Array.isArray(runtime.questions) ? runtime.questions : []
+          questionCount.value = Number(runtime.questionCount || questions.value.length)
+          totalScore.value = Number(runtime.totalScore || 0)
+          areQuestionsHidden.value = false
+          scheduleRuntimeHtmlEnhancement()
+        }
         const calculatedById = new Map(
           (runtime.questions || []).filter(isCalculatedQuestion).map((question) => [question.id, question.calculated]),
         )

@@ -40,15 +40,32 @@ final class ExerciseRuntimeAnswerKeyApiSecurityTest extends AbstractApiTest
     {
         $context = $this->createOrderingExercise('learner');
 
+        $token = $this->getUserTokenFromUser($context['student']);
+        $url = $this->runtimeUrl($context['course'], $context['quiz']);
+
+        // Without an attempt the learner gets the description of the test, not its questions
+        $before = $this->createClientWithCredentials($token)->request('GET', $url)->toArray();
+        $this->assertSame([], $before['questions']);
+        $this->assertSame([], $before['settings']['runtimePages']);
+        $this->assertTrue($before['questionsHidden']);
+        $this->assertTrue($before['canStartAttempt']);
+
+        $attempt = $this->createClientWithCredentials($token)->request(
+            'POST',
+            '/api/exercise/runtime/'.$context['quiz']->getIid().'/attempt?cid='.$context['course']->getId().'&sid=0',
+            ['json' => ['exerciseId' => (int) $context['quiz']->getIid()]],
+        )->toArray();
+
         $response = $this
-            ->createClientWithCredentials($this->getUserTokenFromUser($context['student']))
-            ->request('GET', $this->runtimeUrl($context['course'], $context['quiz']))
+            ->createClientWithCredentials($token)
+            ->request('GET', $url.'&attemptId='.$attempt['attemptId'])
         ;
 
         $this->assertResponseStatusCodeSame(Response::HTTP_OK);
 
         $payload = $response->toArray();
         $this->assertFalse($payload['canManage']);
+        $this->assertFalse($payload['questionsHidden']);
 
         $items = $payload['questions'][0]['draggable']['items'];
         $this->assertCount(3, $items);

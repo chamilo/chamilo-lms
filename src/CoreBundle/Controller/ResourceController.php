@@ -714,6 +714,9 @@ class ResourceController extends AbstractResourceController implements CourseCon
                     );
                     $response->headers->set('Content-Disposition', $disposition);
                     $response->headers->set('Content-Type', 'text/html; charset=UTF-8');
+                    if (!$this->isTrustedMarkup($resourceNode)) {
+                        $response->headers->set('Content-Security-Policy', 'sandbox');
+                    }
 
                     // Translate HTML: show only spans matching the user language.
                     if ('true' === $this->getSettingsManager()->getSetting('editor.translate_html')) {
@@ -854,6 +857,9 @@ class ResourceController extends AbstractResourceController implements CourseCon
         if ($forceHtmlDownload) {
             $response->headers->set('X-Content-Type-Options', 'nosniff');
         }
+        if ((str_contains($mimeType, 'html') || str_contains($mimeType, 'xml')) && !$this->isTrustedMarkup($resourceNode)) {
+            $response->headers->set('Content-Security-Policy', 'sandbox');
+        }
         $response->headers->set('Content-Length', (string) $length);
         $response->headers->set('Accept-Ranges', 'bytes');
         $response->headers->set('Content-Range', "bytes $start-$end/$fileSize");
@@ -862,6 +868,51 @@ class ResourceController extends AbstractResourceController implements CourseCon
         );
 
         return $response;
+    }
+
+    /**
+     * Markup may run scripts in the platform origin only when its author may edit the course it
+     * belongs to; anything else is shown in a sandbox. The members of a group can rewrite the files
+     * of their group, so the author of those says nothing about their content.
+     */
+    private function isTrustedMarkup(ResourceNode $resourceNode): bool
+    {
+        foreach ($resourceNode->getResourceLinks() as $link) {
+            if (null !== $link->getGroup()) {
+                return false;
+            }
+        }
+
+        if (!$resourceNode->hasCreator()) {
+            return false;
+        }
+
+        $creator = $resourceNode->getCreator();
+        if ($creator->isAdmin() || $creator->isSuperAdmin()) {
+            return true;
+        }
+
+        foreach ($resourceNode->getResourceLinks() as $link) {
+            $course = $link->getCourse();
+            if (null === $course) {
+                continue;
+            }
+
+            $session = $link->getSession();
+            if (null === $session) {
+                if ($course->hasUserAsTeacher($creator)) {
+                    return true;
+                }
+
+                continue;
+            }
+
+            if ($session->hasUserAsGeneralCoach($creator) || $session->hasCourseCoachInCourse($creator, $course)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function injectGlossaryJs(

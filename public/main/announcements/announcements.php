@@ -805,7 +805,9 @@ switch ($action) {
 
     $form->addHidden('sec_token', $token);
 
-        if (empty($sessionId)) {
+        // Learners allowed to publish announcements only reach the recipients of the list.
+        $canWidenRecipients = api_is_allowed_to_edit(false, true);
+        if ($canWidenRecipients && empty($sessionId)) {
             $form->addCheckBox(
                 'send_to_users_in_session',
                 null,
@@ -815,7 +817,7 @@ switch ($action) {
 
         $config = api_get_setting('announcement.announcements_hide_send_to_hrm_users');
 
-        if (false === $config) {
+        if ($canWidenRecipients && false === $config) {
             $form->addCheckBox(
                 'send_to_hrm_users',
                 null,
@@ -896,7 +898,7 @@ switch ($action) {
         if ($form->validate()) {
             $data = $form->getSubmitValues();
             $data['users'] = $data['users'] ?? [];
-            $sendToUsersInSession = isset($data['send_to_users_in_session']);
+            $sendToUsersInSession = $canWidenRecipients && isset($data['send_to_users_in_session']);
             $sendMeCopy = isset($data['send_me_a_copy_by_email']);
 
             $notificationCount = $data['notification_count'] ?? [];
@@ -923,7 +925,7 @@ switch ($action) {
                         api_get_session_id(),
                         $announcement,
                         $sendToUsersInSession,
-                        isset($data['send_to_hrm_users'])
+                        $canWidenRecipients && isset($data['send_to_hrm_users'])
                     );
                 }
 

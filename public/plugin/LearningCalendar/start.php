@@ -30,7 +30,7 @@ switch ($action) {
                 'title' => $values['title'],
                 'total_hours' => $values['total_hours'],
                 'minutes_per_day' => $values['minutes_per_day'],
-                'description' => $values['description'],
+                'description' => Security::remove_XSS((string) $values['description']),
                 'author_id' => api_get_user_id(),
             ];
             Database::insert('learning_calendar', $params);
@@ -60,7 +60,7 @@ switch ($action) {
                 'title' => $values['title'],
                 'total_hours' => $values['total_hours'],
                 'minutes_per_day' => $values['minutes_per_day'],
-                'description' => $values['description'],
+                'description' => Security::remove_XSS((string) $values['description']),
             ];
             Database::update('learning_calendar', $params, ['id = ?' => $calendarId]);
             Display::addFlash(Display::return_message(get_lang('Update successful')));

@@ -314,6 +314,59 @@ class CourseMaintenanceRoundTripTest extends WebTestCase
         yield 'backup' => [true];
     }
 
+    #[DataProvider('answersAboutTheDates')]
+    public function testTheDatesOfTheSourceAreCopiedOnlyWhenAsked(?bool $resetDates): void
+    {
+        $em = $this->getEntityManager();
+        $start = new DateTime('2020-03-04 10:20:00');
+        $end = new DateTime('2020-04-05 11:30:00');
+
+        $this->inTheSource((new CQuiz())->setTitle('Exam')->setStartTime($start)->setEndTime($end));
+        $this->inTheSource((new CSurvey())->setTitle('Opinion')->setCode('OPINION')->setLang('en')->setInviteMail('')->setReminderMail('')->setAvailFrom($start)->setAvailTill($end));
+        $forum = $this->inTheSource((new CForum())->setTitle('Debate')->setForumComment('')->setStartTime($start)->setEndTime($end));
+        $this->inTheSource((new CForumThread())->setTitle('Topic')->setForum($forum)->setUser($this->teacher)->setThreadCloseDate($end)->setThreadDate($start), $forum);
+        $lp = (new CLp())->setLpType(CLp::LP_TYPE)->setTitle('Lesson')->setParent($this->source)->addCourseLink($this->source)->setPublishedOn($start)->setExpiredOn($end);
+        self::getContainer()->get(CLpRepository::class)->createLp($lp);
+        $this->inTheSource((new CCalendarEvent())->setTitle('Trip')->setContent('')->setStartDate($start)->setEndDate($end));
+        $reminder = $this->inTheSource((new CCalendarEvent())->setTitle('Handing over of task Essay')->setContent('')->setStartDate($end)->setEndDate($end));
+        $work = $this->inTheSource((new CAssignment())->setTitle('Essay')->setDescription('')->setFiletype('folder')->setUser($this->teacher));
+        $settings = (new CAssignmentSettings())->setPublication($work)->setExpiresOn($start)->setEndsOn($end)->setEventCalendarId((int) $reminder->getIid());
+        $em->persist($settings);
+        $work->setAssignment($settings);
+        $em->flush();
+        $source = $this->datesOf($this->source);
+
+        $answer = null === $resetDates ? [] : ['resetDates' => $resetDates];
+        $this->json('POST', $this->target, '/copy/execute', ['sourceCourseId' => $this->source->getCode(), 'copyOption' => 'full_copy'] + $answer);
+
+        $copy = $this->datesOf($this->target);
+        $this->assertSame($source, $this->datesOf($this->source), 'The source course does not change.');
+        if (true !== $resetDates) {
+            $this->assertSame($source, $copy);
+
+            return;
+        }
+
+        $this->assertNotNull($copy['lesson from']);
+        $this->assertGreaterThan('2026', $copy['lesson from'], 'The lesson is published now.');
+        unset($copy['lesson from']);
+        $this->assertSame(['Trip 2020-03-04 10:20:00'], $copy['events']);
+        unset($copy['events']);
+        $this->assertSame([], array_filter($copy));
+    }
+
+    /**
+     * @return iterable<string, array{0: bool|null}>
+     */
+    public static function answersAboutTheDates(): iterable
+    {
+        yield 'reset' => [true];
+
+        yield 'keep' => [false];
+
+        yield 'nothing said' => [null];
+    }
+
     public function testAMoodleBackupGoesOutAndComesBack(): void
     {
         $tree = json_encode($this->json('GET', $this->source, '/moodle/export/resources?tools[]=documents'), JSON_THROW_ON_ERROR);
@@ -501,6 +554,27 @@ class CourseMaintenanceRoundTripTest extends WebTestCase
         return [
             'documents' => array_map(static fn (array $row): array => [$row['title'], $row['filetype'], $documents->getResourceFileContent($documents->find((int) $row['iid']))], $rows),
             'tests' => $db->fetchAllAssociative('SELECT q.title, q.max_attempt, u.question FROM c_quiz q INNER JOIN resource_link l ON l.resource_node_id = q.resource_node_id INNER JOIN c_quiz_rel_question r ON r.quiz_id = q.iid INNER JOIN c_quiz_question u ON u.iid = r.question_id WHERE l.c_id = ? ORDER BY q.max_attempt', [$course->getId()]),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function datesOf(Course $course): array
+    {
+        $db = $this->getEntityManager()->getConnection();
+        $get = static fn (string $table, string $field, string $join = ''): mixed => $db->fetchOne("SELECT $field FROM $table x $join INNER JOIN resource_link l ON l.resource_node_id = x.resource_node_id WHERE l.c_id = ? AND l.deleted_at IS NULL ORDER BY x.iid DESC LIMIT 1", [$course->getId()]);
+        $settings = 'INNER JOIN c_assignment_settings s ON s.publication_id = x.iid';
+
+        return [
+            'exam from' => $get('c_quiz', 'x.start_time'), 'exam until' => $get('c_quiz', 'x.end_time'),
+            'survey from' => $get('c_survey', 'x.avail_from'), 'survey until' => $get('c_survey', 'x.avail_till'),
+            'forum from' => $get('c_forum_forum', 'x.start_time'), 'forum until' => $get('c_forum_forum', 'x.end_time'),
+            'topic until' => $get('c_forum_thread', 'x.thread_close_date'),
+            'lesson from' => $get('c_lp', 'x.published_on'), 'lesson until' => $get('c_lp', 'x.expired_on'),
+            'task until' => $get('c_assignment', 's.expires_on', $settings), 'task end' => $get('c_assignment', 's.ends_on', $settings),
+            'task reminder' => $get('c_assignment', 'v.title', $settings.' LEFT JOIN c_calendar_event v ON v.iid = s.add_to_calendar'),
+            'events' => $db->fetchFirstColumn("SELECT CONCAT(x.title, ' ', x.start_date) FROM c_calendar_event x INNER JOIN resource_link l ON l.resource_node_id = x.resource_node_id WHERE l.c_id = ? AND l.deleted_at IS NULL ORDER BY x.title", [$course->getId()]),
         ];
     }
 

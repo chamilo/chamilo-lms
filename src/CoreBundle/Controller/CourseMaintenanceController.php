@@ -483,6 +483,9 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
             }
 
             $restorer->setDirectCopy();
+            if (true === ($payload['resetDates'] ?? false)) {
+                $restorer->resetDates();
+            }
             $restorer->restore();
 
             $redirectUrl = \sprintf('/course/%d/home', (int) $cidReqHelper->getCourseEntity()?->getId());

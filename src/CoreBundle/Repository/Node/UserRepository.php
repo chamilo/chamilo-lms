@@ -802,6 +802,26 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
     }
 
     /**
+     * The active student bosses of a user.
+     *
+     * @return User[]
+     */
+    public function getStudentBosses(User $user): array
+    {
+        return $this->createQueryBuilder('boss')
+            ->innerJoin(UserRelUser::class, 'uru', Join::WITH, 'uru.friend = boss')
+            ->where('uru.user = :student')
+            ->andWhere('uru.relationType = :relationType')
+            ->andWhere('boss.active = :active')
+            ->setParameter('student', (int) $user->getId())
+            ->setParameter('relationType', UserRelUser::USER_RELATION_TYPE_BOSS)
+            ->setParameter('active', User::ACTIVE)
+            ->getQuery()
+            ->getResult()
+        ;
+    }
+
+    /**
      * Ids of the student bosses of a user, in the order they were assigned.
      *
      * @return list<int>

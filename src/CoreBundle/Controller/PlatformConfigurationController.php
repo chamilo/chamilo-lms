@@ -190,6 +190,7 @@ class PlatformConfigurationController extends AbstractController
                 'platform.registered',
                 'platform.donotlistcampus',
                 'workflows.load_term_conditions_section',
+                'workflows.session_subscription_requests_enabled',
                 'platform.cookie_warning',
                 'display.show_tabs',
                 'catalog.show_courses_sessions',

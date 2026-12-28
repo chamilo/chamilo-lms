@@ -47954,3 +47954,234 @@ msgstr ""
 
 msgid "This type of question cannot be exported, or it has no right answer."
 msgstr ""
+
+msgid "Enable session subscription requests"
+msgstr "Enable session subscription requests"
+
+msgid "Learners request their subscription to sessions that require it, and their student boss and/or an administrator approve it. Each session chooses its own mode."
+msgstr "Learners request their subscription to sessions that require it, and their student boss and/or an administrator approve it. Each session chooses its own mode."
+
+msgid "Requests of learners without a student boss"
+msgstr "Requests of learners without a student boss"
+
+msgid "What happens when a session requires the approval of a student boss and the learner has none."
+msgstr "What happens when a session requires the approval of a student boss and the learner has none."
+
+msgid "Maximum sessions per year"
+msgstr "Maximum sessions per year"
+
+msgid "Sessions a learner can take in a year, pending requests included. 0 means no limit."
+msgstr "Sessions a learner can take in a year, pending requests included. 0 means no limit."
+
+msgid "Maximum teaching hours per year"
+msgstr "Maximum teaching hours per year"
+
+msgid "Teaching hours a learner can take in a year, pending requests included. 0 means no limit."
+msgstr "Teaching hours a learner can take in a year, pending requests included. 0 means no limit."
+
+msgid "Maximum cost per year"
+msgstr "Maximum cost per year"
+
+msgid "Total cost of the sessions a learner can take in a year, pending requests included. 0 means no limit."
+msgstr "Total cost of the sessions a learner can take in a year, pending requests included. 0 means no limit."
+
+msgid "First day of the year for yearly limits"
+msgstr "First day of the year for yearly limits"
+
+msgid "Month and day (MM-DD) on which the yearly limits start again."
+msgstr "Month and day (MM-DD) on which the yearly limits start again."
+
+msgid "Require the induction session"
+msgstr "Require the induction session"
+
+msgid "A learner can only request a session after completing the induction session it names."
+msgstr "A learner can only request a session after completing the induction session it names."
+
+msgid "Validity of the approval link sent by email, in days"
+msgstr "Validity of the approval link sent by email, in days"
+
+msgid "A student boss can decide on a request from the link in the email during this number of days."
+msgstr "A student boss can decide on a request from the link in the email during this number of days."
+
+msgid "Default terms for subscription requests"
+msgstr "Default terms for subscription requests"
+
+msgid "Text learners accept when requesting a session that has no terms of its own. Leave empty to ask for no acceptance."
+msgstr "Text learners accept when requesting a session that has no terms of its own. Leave empty to ask for no acceptance."
+
+msgid "Send the request to the administrators"
+msgstr "Send the request to the administrators"
+
+msgid "Refuse the request"
+msgstr "Refuse the request"
+
+msgid "This session cannot be requested."
+msgstr "This session cannot be requested."
+
+msgid "This session is over."
+msgstr "This session is over."
+
+msgid "You have to accept the terms first."
+msgstr "You have to accept the terms first."
+
+msgid "You are already subscribed to this session."
+msgstr "You are already subscribed to this session."
+
+msgid "You already have a pending request for this session."
+msgstr "You already have a pending request for this session."
+
+msgid "This request cannot be cancelled."
+msgstr "This request cannot be cancelled."
+
+msgid "You cannot decide on this request."
+msgstr "You cannot decide on this request."
+
+msgid "There is no free seat in this session."
+msgstr "There is no free seat in this session."
+
+msgid "The user could not be subscribed to the session."
+msgstr "The user could not be subscribed to the session."
+
+msgid "You have no student boss to approve your request."
+msgstr "You have no student boss to approve your request."
+
+msgid "You cannot take more than %s sessions per year."
+msgstr "You cannot take more than %s sessions per year."
+
+msgid "You cannot take more than %s teaching hours per year."
+msgstr "You cannot take more than %s teaching hours per year."
+
+msgid "The cost of your sessions cannot be more than %s per year."
+msgstr "The cost of your sessions cannot be more than %s per year."
+
+msgid "You have to complete the session \"%s\" first."
+msgstr "You have to complete the session \"%s\" first."
+
+msgid "No request: learners are subscribed as usual"
+msgstr "No request: learners are subscribed as usual"
+
+msgid "Request approved by an administrator"
+msgstr "Request approved by an administrator"
+
+msgid "Request approved by the student boss, then by an administrator"
+msgstr "Request approved by the student boss, then by an administrator"
+
+msgid "Subscription requests"
+msgstr "Subscription requests"
+
+msgid "Subscription request"
+msgstr "Subscription request"
+
+msgid "Seats"
+msgstr "Seats"
+
+msgid "Teaching hours"
+msgstr "Teaching hours"
+
+msgid "Induction session"
+msgstr "Induction session"
+
+msgid "Terms the learner has to accept"
+msgstr "Terms the learner has to accept"
+
+msgid "Requests to approve"
+msgstr "Requests to approve"
+
+msgid "Session subscription requests"
+msgstr "Session subscription requests"
+
+msgid "My session requests"
+msgstr "My session requests"
+
+msgid "Requested on"
+msgstr "Requested on"
+
+msgid "Approve"
+msgstr "Approve"
+
+msgid "Send request"
+msgstr "Send request"
+
+msgid "There is no free seat: your request will wait until one is available."
+msgstr "There is no free seat: your request will wait until one is available."
+
+msgid "I accept these terms"
+msgstr "I accept these terms"
+
+msgid "Waiting for an administrator"
+msgstr "Waiting for an administrator"
+
+msgid "Rejected by the student boss"
+msgstr "Rejected by the student boss"
+
+msgid "Rejected by an administrator"
+msgstr "Rejected by an administrator"
+
+msgid "Session requests"
+msgstr "Session requests"
+
+msgid "Your session subscription request was received"
+msgstr "Your session subscription request was received"
+
+msgid "Your session subscription request was approved"
+msgstr "Your session subscription request was approved"
+
+msgid "Your session subscription request was rejected"
+msgstr "Your session subscription request was rejected"
+
+msgid "Session subscription requests are waiting for your decision"
+msgstr "Session subscription requests are waiting for your decision"
+
+msgid "A session subscription request needs your approval"
+msgstr "A session subscription request needs your approval"
+
+msgid "A session subscription request is waiting for confirmation"
+msgstr "A session subscription request is waiting for confirmation"
+
+msgid "One of your learners asks to be subscribed to a session."
+msgstr "One of your learners asks to be subscribed to a session."
+
+msgid "Approve or reject this request"
+msgstr "Approve or reject this request"
+
+msgid "A session subscription request is waiting for confirmation."
+msgstr "A session subscription request is waiting for confirmation."
+
+msgid "Open the queue"
+msgstr "Open the queue"
+
+msgid "Your request was approved: you are now subscribed to the session."
+msgstr "Your request was approved: you are now subscribed to the session."
+
+msgid "See my requests"
+msgstr "See my requests"
+
+msgid "These session subscription requests are waiting for your decision."
+msgstr "These session subscription requests are waiting for your decision."
+
+msgid "See all pending requests"
+msgstr "See all pending requests"
+
+msgid "Your request was received. You will be told when it is decided on."
+msgstr "Your request was received. You will be told when it is decided on."
+
+msgid "Your request was rejected."
+msgstr "Your request was rejected."
+
+msgid "Session subscription request"
+msgstr "Session subscription request"
+
+msgid "This link is not valid or has expired."
+msgstr "This link is not valid or has expired."
+
+msgid "Waiting for superior"
+msgstr ""
+
+msgid "Seats occupation"
+msgstr ""
+
+msgid "View session details"
+msgstr ""
+
+msgid "View queue for this session"
+msgstr ""

@@ -6484,6 +6484,16 @@ Then("the course export endpoints should deny access", async ({ page }) => {
   }
 })
 
+// For the signed links of notification messages, which must work without a session: the href is read
+// from the open message, then the cookies are dropped before following it. The path is kept and the
+// host is not, since the message is written with the portal's configured URL.
+When(/^(?:|I )log out and open the link "([^"]*)" shown on the page$/, async ({ page }, fragment: string) => {
+  const href = await page.locator(`a[href*="${fragment}"]`).first().getAttribute("href")
+  const url = new URL(href as string, page.url())
+  await page.context().clearCookies()
+  await page.goto(`${url.pathname}${url.search}`)
+})
+
 When("I open the social group I just created", async ({ page }) => {
   await gotoReliably(page, `/resources/usergroups/show/${lastCreatedGroupId}`)
 })

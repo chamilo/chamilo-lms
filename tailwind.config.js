@@ -91,7 +91,6 @@ module.exports = {
       },
       warning: {
         DEFAULT: colorWithOpacity("--color-warning-base"),
-        border: colorTint("--color-warning-base", 0.3),
         hover: colorShade("--color-warning-base", 88),
         "button-text": colorWithOpacity("--color-warning-button-text"),
       },

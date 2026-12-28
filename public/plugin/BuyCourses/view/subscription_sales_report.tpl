@@ -221,7 +221,7 @@
                                         {{ 'SaleStatusCanceled'|get_plugin_lang('BuyCoursesPlugin') }}
                                     </span>
                         {% elseif sale.status == sale_status_pending %}
-                        <span class="inline-flex items-center rounded-full bg-warning px-3 py-1 text-xs font-semibold text-white">
+                        <span class="inline-flex items-center rounded-full bg-warning px-3 py-1 text-xs font-semibold text-gray-90">
                                         {{ 'SaleStatusPending'|get_plugin_lang('BuyCoursesPlugin') }}
                                     </span>
                         {% elseif sale.status == sale_status_completed %}

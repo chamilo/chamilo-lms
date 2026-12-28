@@ -224,7 +224,7 @@
                                         {{ sale.status_label }}
                                     </span>
                                 {% elseif sale.status == sale_status_pending %}
-                                    <span class="inline-flex items-center rounded-full bg-warning px-3 py-1 text-xs font-semibold text-white">
+                                    <span class="inline-flex items-center rounded-full bg-warning px-3 py-1 text-xs font-semibold text-gray-90">
                                         {{ sale.status_label }}
                                     </span>
                                 {% elseif sale.status == sale_status_completed %}

@@ -2394,19 +2394,19 @@ function hasPartialManualScore(question) {
 
 function questionCardClass(question) {
   if (question.pendingCorrection) {
-    return "border-warning-border"
+    return "border-warning"
   }
 
   if (question.isCorrect === true) {
-    return "border-success-border"
+    return "border-success"
   }
 
   if (hasPartialManualScore(question)) {
-    return "border-warning-border"
+    return "border-warning"
   }
 
   if (question.isCorrect === false) {
-    return "border-danger-border"
+    return "border-danger"
   }
 
   return "border-gray-20"

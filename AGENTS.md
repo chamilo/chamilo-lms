@@ -639,7 +639,7 @@ error. Use only the theme colours:
   palette calculates from the base colour; for `primary` and `secondary` it is `support-4` and
   `support-5`. `primary-gradient` is only the end of a gradient that starts in `primary`; no other
   colour has a `gradient`.
-- `X-border` (every theme colour except `tertiary`) is the soft border. Text on
+- `X-border` (every theme colour except `tertiary` and `warning`) is the soft border. Text on
   `support-1` or `support-2` is `text-gray-90` or the colour of its action.
 - No opacity modifiers (`bg-danger/10`): a variant must have a name in the palette.
 - A veil behind a dialog or a panel is `bg-overlay`.

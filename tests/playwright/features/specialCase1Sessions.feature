@@ -546,35 +546,16 @@ Feature: Special case 1 — course/session creation
     # UI and passes in CI, so its field ids are reused verbatim here rather than
     # re-derived: gradebook-evaluation-title / -weight / -max-score.
     #
-    # Pressed by its ENGLISH label even in this French course: the button's title is one of the
-    # strings the app does not translate (the sibling "Add a category" one is "Ajouter une
-    # catégorie"). The old `span.mdi-certificate` click is ambiguous: the certificate link in
-    # the same page renders the same icon, and the CI run never opened the dialog.
-    And I press "Add classroom activity"
+    # This course renders in French, so both buttons are pressed by their French label. The old `span.mdi-certificate`
+    # click is ambiguous: the certificate link on the same page renders the same icon.
+    And I press "Nouvelle évaluation présentielle"
     And I wait for the page content to settle
     And I fill in the following:
       | gradebook-evaluation-title     | Course validation |
       | gradebook-evaluation-weight    | 100               |
       | gradebook-evaluation-max-score | 1                 |
-    # ENGLISH label on purpose, even though this whole course renders in French.
-    # "Add classroom activity" is one of the strings this app does NOT actually
-    # translate — verified live by dumping the dialog inside "Testing course fr"
-    # itself: the sibling toolbar button next to it reads
-    # title="Ajouter une catégorie" (translated) while this one stays
-    # title="Add classroom activity", and the dialog's own submit button's text
-    # is likewise "Add classroom activity" while its Cancel reads "Annuler".
-    # translations/messages.fr_FR.po DOES carry a msgstr for it ("Nouvelle
-    # évaluation présentielle") — using that fails, which is exactly the trap:
-    # the .po file is not evidence of what the page renders. Same class of
-    # already-documented i18n gap as the question-type titles noted in this
-    # file's header.
-    #
-    # Unambiguous despite the toolbar button sharing the label: verified live
-    # that getByRole("button", { name: "Add classroom activity", exact: true })
-    # matches exactly ONE element, and the form is a real PrimeVue dialog
-    # (.p-dialog / role=dialog, count 1), so pressButton's dialog-scoped tier
-    # resolves it inside that dialog anyway.
-    And I press "Add classroom activity"
+    # The dialog's submit button has the same label as the toolbar button: pressing is scoped to the open dialog.
+    And I press "Nouvelle évaluation présentielle"
     And I wait for the page content to settle
     Then I should see "Course validation"
 

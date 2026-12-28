@@ -56,18 +56,23 @@ name: Playwright tests 🎭
 # their pushes would test the same commit twice. For a branch without one, start
 # the workflow by hand.
 #
-# Changes to the instructions for coding agents only are not tested: no test reads
-# these files. A workflow is skipped only when all the changed files are listed.
+# Changes to the documentation or to the instructions for coding agents only are not
+# tested: no test reads these files. A workflow is skipped only when all the changed
+# files are listed. Same definition of documentation as in .github/labeler-files.yml.
 on:
     push:
         branches: [ master, '[0-9]+.*' ]
         paths-ignore:
-            - 'AGENTS.md'
+            - '**/*.md'
+            - 'public/documentation/**'
             - '.claude/**'
             - '.agents/**'
     pull_request:
+        # 'closed' only cancels the runs of the pull request, see 'concurrency' below
+        types: [ opened, synchronize, reopened, closed ]
         paths-ignore:
-            - 'AGENTS.md'
+            - '**/*.md'
+            - 'public/documentation/**'
             - '.claude/**'
             - '.agents/**'
     workflow_dispatch:
@@ -75,9 +80,12 @@ on:
 # Cancel a still-running job when a newer commit lands on the same branch.
 # On master, a run that has started always finishes, but only the newest waiting run
 # is kept: GitHub cancels the older ones, so some commits there get no result.
+# When a pull request is merged or closed, its 'closed' event starts a run in the same group, which cancels the others.
+# The jobs of that run are skipped, so it needs no runner. The group uses the number of the pull request because two
+# forks can use the same branch name, and the event name because the ref of a merged pull request can be master.
 concurrency:
-    group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
-    cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
+    group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+    cancel-in-progress: ${{ github.event_name == 'pull_request' || github.ref != 'refs/heads/master' }}
 
 # TIME LIMITS (2026-12-22). A stuck step otherwise holds a runner for GitHub's 6h, and the free plan gives the whole
 # organisation 20 of them. Setup normally takes ~10 min (21 at most in 188 runs). Tests take 1 to 3h, but up to 4.5h when
@@ -86,6 +94,7 @@ concurrency:
 jobs:
     build:
         name: PHP ${{ matrix.php-versions }} Test (${{ matrix.partition }}) on ${{ matrix.operating-system }}
+        if: github.event.action != 'closed'
         runs-on: ${{ matrix.operating-system }}
 
         strategy:
@@ -212,6 +221,7 @@ jobs:
     # between them) — see this file's own top-of-file comment for why.
     specialcases:
         name: PHP ${{ matrix.php-versions }} SpecialCases on ${{ matrix.operating-system }}
+        if: github.event.action != 'closed'
         runs-on: ${{ matrix.operating-system }}
 
         strategy:

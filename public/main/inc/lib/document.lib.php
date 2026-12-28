@@ -1137,7 +1137,7 @@ class DocumentManager
             $sql_session = '';
         }
 
-        $sql = 'SELECT document_id FROM '.$tbl_category.'
+        $sql = 'SELECT id, document_id FROM '.$tbl_category.'
                 WHERE c_id ="'.$courseId.'" '.$sql_session;
 
         $rs = Database::query($sql);
@@ -1146,8 +1146,18 @@ class DocumentManager
             return null;
         }
         $row = Database::fetch_array($rs);
+        if (empty($row['document_id'])) {
+            return null;
+        }
 
-        return $row['document_id'];
+        // The id comes from the query and not from the category, which may be older than attach_gradebook_certificate().
+        $category = Container::getGradeBookCategoryRepository()->find($row['id']);
+        $document = Container::getDocumentRepository()->find($row['document_id']);
+        if (null === $category || null === $document || !$category->acceptsCertificateTemplate($document)) {
+            return null;
+        }
+
+        return (int) $document->getIid();
     }
 
     /**

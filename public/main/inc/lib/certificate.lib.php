@@ -380,7 +380,7 @@ class Certificate extends Model
             $categoryHasDefaultTemplate = false;
             $documentIdForLog = null;
             try {
-                $doc = $category->getDocument();
+                $doc = $category->getCertificateTemplate();
                 if ($doc !== null) {
                     $categoryHasDefaultTemplate = true;
                     try {

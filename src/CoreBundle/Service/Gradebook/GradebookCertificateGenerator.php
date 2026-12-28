@@ -229,6 +229,7 @@ final readonly class GradebookCertificateGenerator
     {
         $document = $category->getDocument();
         $attachedDocumentId = $document instanceof CDocument ? (int) $document->getIid() : null;
+        $document = $category->getCertificateTemplate();
 
         if ($document instanceof CDocument && null !== $this->getDocumentTemplateHtml($category, $document, false)) {
             return [
@@ -321,7 +322,7 @@ final readonly class GradebookCertificateGenerator
 
     private function getTemplateHtml(GradebookCategory $category): string
     {
-        $document = $category->getDocument();
+        $document = $category->getCertificateTemplate();
         if ($document instanceof CDocument) {
             $documentHtml = $this->getDocumentTemplateHtml($category, $document);
             if (null !== $documentHtml) {
@@ -374,33 +375,8 @@ final readonly class GradebookCertificateGenerator
         bool $logFailure = true,
     ): ?string {
         $resourceNode = $document->getResourceNode();
-        if (null === $resourceNode || 'certificate' !== $document->getFiletype()) {
+        if (null === $resourceNode) {
             return null;
-        }
-
-        $categoryCourse = $category->getCourse();
-        if (null !== $categoryCourse) {
-            $categoryCourseId = (int) $categoryCourse->getId();
-            $categorySessionId = $category->getSession()?->getId();
-            $inCategoryContext = false;
-            foreach ($resourceNode->getResourceLinks() as $link) {
-                if ((int) $link->getCourse()?->getId() !== $categoryCourseId) {
-                    continue;
-                }
-                $linkSessionId = $link->getSession()?->getId();
-                if (null === $categorySessionId) {
-                    if (null === $linkSessionId) {
-                        $inCategoryContext = true;
-                        break;
-                    }
-                } elseif (null === $linkSessionId || $linkSessionId === $categorySessionId) {
-                    $inCategoryContext = true;
-                    break;
-                }
-            }
-            if (!$inCategoryContext) {
-                return null;
-            }
         }
 
         $editableHtml = trim((string) ($resourceNode->getContent() ?? ''));

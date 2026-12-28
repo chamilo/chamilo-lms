@@ -89,7 +89,7 @@
         </div>
     </section>
 
-    <section class="p-message p-message-card">
+    <section class="p-message p-message-info p-message-card">
         <div class="p-message-content flex-col sm:flex-row">
             <div class="p-message-text">
                 <p class="p-message-title">{{ 'GatewayAvailability'|get_plugin_lang('BuyCoursesPlugin') }}</p>

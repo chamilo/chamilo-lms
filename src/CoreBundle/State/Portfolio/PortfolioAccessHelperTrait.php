@@ -203,6 +203,17 @@ trait PortfolioAccessHelperTrait
         return !$item->isDuplicatedInSession($session);
     }
 
+    private function isPersonalPortfolioItem(Portfolio $item): bool
+    {
+        foreach ($item->getResourceNode()->getResourceLinks() as $link) {
+            if ($link instanceof ResourceLink && ($link->getCourse() instanceof Course || $link->getSession() instanceof Session)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     private function canViewPortfolioItem(
         Portfolio $item,
         User $currentUser,
@@ -223,8 +234,10 @@ trait PortfolioAccessHelperTrait
             return true;
         }
 
+        // "Visible" means visible to the members of its course: without that course in the request,
+        // only a personal item is shared.
         if (!$course instanceof Course) {
-            return Portfolio::VISIBILITY_VISIBLE === $item->getVisibility();
+            return Portfolio::VISIBILITY_VISIBLE === $item->getVisibility() && $this->isPersonalPortfolioItem($item);
         }
 
         return match ($item->getVisibility()) {

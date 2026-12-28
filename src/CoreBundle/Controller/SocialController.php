@@ -1271,6 +1271,10 @@ class SocialController extends AbstractController
                     break;
 
                 case 'join':
+                    if (Usergroup::SOCIAL_CLASS !== $group->getGroupType()) {
+                        return $this->json(['error' => 'Not allowed'], Response::HTTP_FORBIDDEN);
+                    }
+
                     $role = $usergroupRepository->getUserGroupRole((int) $groupId, $userId);
                     if (\in_array($role, [
                         Usergroup::GROUP_USER_PERMISSION_ADMIN,

@@ -228,7 +228,12 @@ function processPage($row, $optionsProjectCheck, $courseSysPage, $iPR, $renderM,
             $fileName = basename($optfiledata);
         }
 
-        if ($pluginFs->fileExists($srcFsPath)) {
+        // The link is stored page content: only take files of the image cache the user may use.
+        $imgCacheRoot = 'CStudio/editor/img_cache/';
+        $isAllowedSource = str_starts_with($srcFsPath, $imgCacheRoot)
+            && oel_can_use_img_cache_file($idPageG, substr($srcFsPath, strlen($imgCacheRoot)));
+
+        if ($isAllowedSource && $pluginFs->fileExists($srcFsPath)) {
             $destFimg = $courseSysPage.'/img_cache/'.$fileName;
             $stream = $pluginFs->readStream($srcFsPath);
             $fileSystem->writeStream($destFimg, $stream);

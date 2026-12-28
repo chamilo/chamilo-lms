@@ -287,7 +287,7 @@ class UserRemoteServicePlugin extends Plugin
 </div>',
             $this->getService(
                 $this->getActiveServiceId()
-            )->getCustomUserURL($userInfo['username'], $userInfo['id'], $this->salt())
+            )->getCustomUserURL($userInfo['username'], (int) $userInfo['id'], $this->salt())
         );
     }
 
@@ -304,6 +304,6 @@ class UserRemoteServicePlugin extends Plugin
 
         return $this->getService(
                 $this->getActiveServiceId()
-            )->getCustomUserRedirectURL($userInfo['id'], $this->salt());
+            )->getCustomUserRedirectURL((int) $userInfo['id'], $userInfo['username'], $this->salt());
     }
 }

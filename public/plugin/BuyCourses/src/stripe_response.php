@@ -239,9 +239,11 @@ $completeCourseOrSessionSale = static function (mixed $checkoutSession) use ($pl
         return false;
     }
 
-    $saleIsCompleted = $plugin->completeSale((int) $sale['id']);
+    $saleIsCompleted = $plugin->completeSale((int) $sale['id'], $newlyCompleted);
     if ($saleIsCompleted) {
-        $plugin->storePayouts((int) $sale['id']);
+        if ($newlyCompleted) {
+            $plugin->storePayouts((int) $sale['id']);
+        }
 
         $paymentIntentId = trim((string) ($checkoutSession->payment_intent ?? ''));
         if ('' !== $paymentIntentId) {

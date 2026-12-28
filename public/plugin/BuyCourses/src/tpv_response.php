@@ -63,8 +63,8 @@ if ($signature === $signatureReceived) {
     }
 
     if ('0000' == $response) {
-        $saleIsCompleted = $plugin->completeSale($sale['id']);
-        if ($saleIsCompleted) {
+        $plugin->completeSale($sale['id'], $newlyCompleted);
+        if ($newlyCompleted) {
             $plugin->storePayouts($sale['id']);
 
             $authorisationCode = trim((string) $tpv->getParameter('Ds_AuthorisationCode'));

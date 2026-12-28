@@ -317,28 +317,15 @@ function removeQuotesPdf($string)
 
 function isFileDirectUpload($fileSrc)
 {
-    $fileSrc = strtolower($fileSrc);
-    $v = false;
-    if (fileIndexOf($fileSrc, '.jpg')
-      || fileIndexOf($fileSrc, '.jpeg')
-      || fileIndexOf($fileSrc, '.gif')
-      || fileIndexOf($fileSrc, '.svg')
-      || fileIndexOf($fileSrc, '.png')
-      || fileIndexOf($fileSrc, '.pdf')
-      || fileIndexOf($fileSrc, '.mp4')
-      || fileIndexOf($fileSrc, '.mp3')
-      || fileIndexOf($fileSrc, '.odt')
-      || fileIndexOf($fileSrc, '.ods')
-      || fileIndexOf($fileSrc, '.odp')
-      || fileIndexOf($fileSrc, '.otp')
-      || fileIndexOf($fileSrc, '.xlsx')
-      || fileIndexOf($fileSrc, '.docx')
-      || fileIndexOf($fileSrc, '.pptx')
-    ) {
-        $v = true;
-    }
+    // Match the ACTUAL extension, not a substring anywhere in the name: fileIndexOf() used to
+    // accept e.g. "evil.svg.php" because it contains ".svg", even though its real extension
+    // (.php) is not in this allowlist at all.
+    $ext = strtolower(pathinfo((string) $fileSrc, \PATHINFO_EXTENSION));
 
-    return $v;
+    return in_array($ext, [
+        'jpg', 'jpeg', 'gif', 'svg', 'png', 'pdf', 'mp4', 'mp3',
+        'odt', 'ods', 'odp', 'otp', 'xlsx', 'docx', 'pptx',
+    ], true);
 }
 
 function findNextId($CollPages, $ida)

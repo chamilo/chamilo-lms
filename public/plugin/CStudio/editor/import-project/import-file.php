@@ -1,6 +1,7 @@
 <?php
 
 use Chamilo\CoreBundle\Framework\Container;
+use enshrined\svgSanitize\Sanitizer as SvgSanitizer;
 
 require_once __DIR__.'/../../0_dal/dal.global_lib.php';
 ob_start();
@@ -179,9 +180,14 @@ if (!oel_can_edit_page_project($idPage)) {
         $finalPathW = '';
         $namFileF = '';
         if (isset($_GET['namesrc'])) {
-            $namFile = $_GET['namesrc'];
+            // basename() strips any path component the client might add; the session check
+            // below only trusts this exact stored name if big-upload.php itself recorded the
+            // CURRENT user as its uploader, so a different user cannot use it as a source just
+            // by guessing or observing its filename.
+            $namFile = basename((string) $_GET['namesrc']);
+            $fileIsOwnedByCurrentUser = ($_SESSION['cstudio_uploaded_zip_owner'][$namFile] ?? null) === $VDB->w_api_get_user_id();
 
-            if (isFileDirectUpload($namFile)) {
+            if ($fileIsOwnedByCurrentUser && isFileDirectUpload($namFile)) {
                 $pluginFileSystem = Container::getPluginsFileSystem();
                 if ($pluginFileSystem->fileExists(api_get_folder_imporfiles().$namFile)) {
                     $localFolder = get_local_folder($idPage);
@@ -196,10 +202,26 @@ if (!oel_can_edit_page_project($idPage)) {
                     if (!$pluginFileSystem->fileExists("$filePathNg/$namFile")) {
                         $namFileNeo = get_clean_idstring(filter_filename($namFile));
 
-                        $stream = $pluginFileSystem->readStream(api_get_folder_imporfiles().$namFile);
-                        $pluginFileSystem->writeStream("$filePathNg/$namFileNeo", $stream);
+                        $ext = strtolower(pathinfo($namFileNeo, \PATHINFO_EXTENSION));
+                        if ('svg' === $ext) {
+                            // Defense in depth: big-upload.php already sanitizes an SVG at
+                            // upload time, but this copies it into the location img-cache.php
+                            // actually serves, so it is sanitized again here regardless of how
+                            // it got into api_get_folder_imporfiles().
+                            $sanitized = (new SvgSanitizer())->sanitize(
+                                (string) $pluginFileSystem->read(api_get_folder_imporfiles().$namFile)
+                            );
+                            $wrote = false !== $sanitized && '' !== trim($sanitized);
+                            if ($wrote) {
+                                $pluginFileSystem->write("$filePathNg/$namFileNeo", $sanitized);
+                            }
+                        } else {
+                            $stream = $pluginFileSystem->readStream(api_get_folder_imporfiles().$namFile);
+                            $pluginFileSystem->writeStream("$filePathNg/$namFileNeo", $stream);
+                            $wrote = true;
+                        }
 
-                        if ($pluginFileSystem->fileExists("$filePathNg/$namFileNeo")) {
+                        if ($wrote && $pluginFileSystem->fileExists("$filePathNg/$namFileNeo")) {
                             // echo "File is OK";
                             $namFileF = $VDB->w_get_path(WEB_PLUGIN_PATH).'CStudio/img-cache.php?path='.rawurlencode($localFolder.'/'.$namFileNeo);
                         } else {

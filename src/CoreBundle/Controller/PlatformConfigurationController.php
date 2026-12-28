@@ -165,6 +165,7 @@ class PlatformConfigurationController extends AbstractController
         $configuration['settings']['platform.timepicker_increment'] = (int) $settingsManager->getSetting('platform.timepicker_increment', true);
         $configuration['settings']['course.course_student_info'] = $this->decodeSetting($settingsManager->getSetting('course.course_student_info', true));
         $configuration['settings']['course.display_coursecode_in_courselist'] = $settingsManager->getSetting('course.display_coursecode_in_courselist', true);
+        $configuration['settings']['course.display_teacher_in_courselist'] = $settingsManager->getSetting('course.display_teacher_in_courselist', true);
         $configuration['settings']['course.course_images_in_courses_list'] = $settingsManager->getSetting('course.course_images_in_courses_list', true);
         $configuration['settings']['course.enable_unsubscribe_button_on_my_course_page'] = $settingsManager->getSetting('course.enable_unsubscribe_button_on_my_course_page', true);
         $configuration['settings']['platform.institution_address'] = $settingsManager->getSetting('platform.institution_address', true);

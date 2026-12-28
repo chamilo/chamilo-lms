@@ -432,6 +432,29 @@ final class BuyCoursesCouponsSubscriptionsCharacterizationTest extends BuyCourse
         $this->assertEqualsWithDelta(30, $days, 0.01);
     }
 
+    public function testRegisterSubscriptionSaleClaimsTheCouponSlotAsPartOfTheSaleNotAfterwards(): void
+    {
+        // Fixed: the usage slot used to be claimed (updateCouponDelivered()) by the CALLER, after
+        // registerSubscriptionSale() had already returned a sale discounted at the coupon's price - so
+        // two near-simultaneous sales could both get the discount before either claimed the slot. The
+        // claim now happens inside registerSubscriptionSale() itself, atomically, before the insert.
+        $this->plugin->addNewSubscription($this->subscription([['duration' => 30, 'price' => 80]]));
+        $coupon = $this->makeCoupon('BC_SUBRACE', 1, 25, timesApplied: 1);
+        $this->conn->insert('plugin_buycourses_coupon_rel_item', ['coupon_id' => $coupon, 'product_type' => 1, 'product_id' => 1]);
+
+        $firstSaleId = (int) $this->plugin->registerSubscriptionSale(1, 1, BuyCoursesPlugin::PAYMENT_TYPE_TRANSFER, 30, $coupon);
+        $firstSale = $this->plugin->getSubscriptionSale($firstSaleId);
+        $this->assertEquals(60, (float) $firstSale['price'], 'the first sale claims the only slot and gets the discount');
+        $this->assertSame($coupon, $this->plugin->getLastAppliedCouponId(), 'registerSubscriptionSale() reports which coupon it actually applied');
+
+        $secondSaleId = (int) $this->plugin->registerSubscriptionSale(1, 1, BuyCoursesPlugin::PAYMENT_TYPE_TRANSFER, 30, $coupon);
+        $secondSale = $this->plugin->getSubscriptionSale($secondSaleId);
+        $this->assertEquals(80, (float) $secondSale['price'], 'the slot is already claimed: the second sale gets no discount');
+        $this->assertNull($this->plugin->getLastAppliedCouponId(), 'no coupon was actually applied to the second sale');
+
+        $this->assertSame(1, (int) $this->conn->fetchOne('SELECT delivered FROM plugin_buycourses_coupon WHERE id = ?', [$coupon]), 'delivered is incremented exactly once, not twice');
+    }
+
     public function testRegisterSubscriptionSaleCapsTheDiscountAtThePrice(): void
     {
         $this->plugin->addNewSubscription($this->subscription([['duration' => 30, 'price' => 80]]));

@@ -483,12 +483,16 @@ if ('confirm_order' === $checkoutAction) {
         $_SESSION['bc_service_sale_id'] = $serviceSaleId;
         $serviceSaleWasReused = $plugin->wasLastServiceSaleReused();
 
-        if (!$serviceSaleWasReused && null !== $couponId) {
-            $couponSaleId = $plugin->registerCouponServiceSale($serviceSaleId, $couponId);
+        // The coupon actually applied (its usage slot already claimed inside registerServiceSale(),
+        // in the same transaction as the sale): a submitted coupon is not necessarily the one applied,
+        // if its usage limit was reached by a concurrent sale in the meantime.
+        $appliedCouponId = $plugin->getLastAppliedCouponId();
+
+        if (!$serviceSaleWasReused && null !== $appliedCouponId) {
+            $couponSaleId = $plugin->registerCouponServiceSale($serviceSaleId, $appliedCouponId);
 
             if (false !== $couponSaleId) {
-                $plugin->updateCouponDelivered($couponId);
-                $_SESSION['bc_coupon_id'] = $couponId;
+                $_SESSION['bc_coupon_id'] = $appliedCouponId;
                 Session::erase($couponSessionKey);
             }
         }

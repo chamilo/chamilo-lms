@@ -171,6 +171,26 @@ final class BuyCoursesSalesCharacterizationTest extends BuyCoursesCharacterizati
         $this->assertSame('0.00', $sale['discount_amount']);
     }
 
+    public function testRegisterSaleClaimsTheCouponSlotAsPartOfTheSaleNotAfterwards(): void
+    {
+        // Fixed: the usage slot used to be claimed (updateCouponDelivered()) by the CALLER, after
+        // registerSale() had already returned a sale discounted at the coupon's price - so two
+        // near-simultaneous sales could both get the discount before either claimed the slot. The
+        // claim now happens inside registerSale() itself, atomically, before the discount is granted.
+        $c = $this->makeCoupon('BC_RACE', 2, 30, timesApplied: 1);
+        $this->conn->insert('plugin_buycourses_coupon_rel_item', ['coupon_id' => $c, 'product_type' => 1, 'product_id' => 1]);
+
+        $firstSale = $this->saleRow((int) $this->plugin->registerSale($this->item, BuyCoursesPlugin::PAYMENT_TYPE_TRANSFER, $c));
+        $this->assertSame('70.00', $firstSale['price'], 'the first sale claims the only slot and gets the discount');
+        $this->assertSame($c, $this->plugin->getLastAppliedCouponId(), 'registerSale() reports which coupon it actually applied');
+
+        $secondSale = $this->saleRow((int) $this->plugin->registerSale($this->item, BuyCoursesPlugin::PAYMENT_TYPE_TRANSFER, $c));
+        $this->assertSame('100.00', $secondSale['price'], 'the slot is already claimed: the second sale gets no discount');
+        $this->assertNull($this->plugin->getLastAppliedCouponId(), 'no coupon was actually applied to the second sale');
+
+        $this->assertSame(1, (int) $this->conn->fetchOne('SELECT delivered FROM plugin_buycourses_coupon WHERE id = ?', [$c]), 'delivered is incremented exactly once, not twice');
+    }
+
     public function testReferenceLookupAndUpdate(): void
     {
         $saleId = (int) $this->plugin->registerSale($this->item, BuyCoursesPlugin::PAYMENT_TYPE_TRANSFER);

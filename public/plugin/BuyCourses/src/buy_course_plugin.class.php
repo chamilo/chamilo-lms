@@ -59,6 +59,12 @@ class BuyCoursesPlugin extends Plugin
     private string $lastServiceSaleError = '';
     private bool $lastServiceSaleWasReused = false;
     private bool $stripeInvoiceReadPermissionDenied = false;
+    /**
+     * The coupon id actually applied (its usage slot claimed) by the last registerSale(),
+     * registerServiceSale() or registerSubscriptionSale() call, or null if none was applied
+     * (no coupon was submitted, or its usage limit was reached by a concurrent sale).
+     */
+    private ?int $lastAppliedCouponId = null;
 
     private ?string $translationLanguageOverride = null;
 
@@ -4819,59 +4825,86 @@ class BuyCoursesPlugin extends Plugin
             $coupon = $this->getCoupon($couponId, $item['product_type'], $item['product_id'], true);
         }
 
-        $couponDiscount = 0;
-        $priceWithoutDiscount = 0;
-        if (null != $coupon) {
-            if (self::COUPON_DISCOUNT_TYPE_AMOUNT == $coupon['discount_type']) {
-                $couponDiscount = $coupon['discount_amount'];
-            } elseif (self::COUPON_DISCOUNT_TYPE_PERCENTAGE == $coupon['discount_type']) {
-                $couponDiscount = ($item['price'] * $coupon['discount_amount']) / 100;
-            }
-            $couponDiscount = min($couponDiscount, (float) $item['price']);
-            $priceWithoutDiscount = $item['price'];
-        }
-        $item['price'] -= $couponDiscount;
-        $globalParameters = $this->getGlobalParameters();
-
+        $this->lastAppliedCouponId = null;
         $normalizedVatBuyerData = $this->normalizeVatBuyerData($vatBuyerData);
-        $vat = $this->resolveSaleVat(
-            (float) $item['price'],
-            null === $item['tax_perc'] ? null : (int) $item['tax_perc'],
-            $this->getTaxCategoryForProductType((int) $item['product_type']),
-            $normalizedVatBuyerData,
-            $globalParameters
-        );
+        $globalParameters = $this->getGlobalParameters();
+        $connection = Database::getConnection();
+        $connection->beginTransaction();
 
-        $values = array_merge([
-            'reference' => $this->generateReference(
-                api_get_user_id(),
-                $item['product_type'],
-                $item['product_id']
-            ),
-            'currency_id' => $item['currency_id'],
-            'date' => api_get_utc_datetime(),
-            'user_id' => api_get_user_id(),
-            'product_type' => $item['product_type'],
-            'product_name' => $productName,
-            'product_id' => $item['product_id'],
-            'price' => $vat['price'],
-            'price_without_tax' => $vat['price_without_tax'],
-            'tax_perc' => $vat['tax_perc'],
-            'tax_amount' => $vat['tax_amount'],
-            'status' => self::SALE_STATUS_PENDING,
-            'payment_type' => $paymentType,
-            'price_without_discount' => $priceWithoutDiscount,
-            'discount_amount' => $couponDiscount,
-            'invoice' => 0,
-        ], $this->buildSaleVatColumns($normalizedVatBuyerData, $vat));
+        try {
+            // Claiming the coupon's usage slot (if any) must happen in the same transaction as, and
+            // before, the sale it discounts: otherwise two near-simultaneous sales could both read the
+            // coupon as still available and both get the discount before either claims the slot.
+            $coupon = $this->claimCouponForSale($coupon);
 
-        $saleId = Database::insert(self::TABLE_SALE, $values);
+            if (null != $coupon) {
+                $this->lastAppliedCouponId = (int) $coupon['id'];
+            }
+
+            $couponDiscount = 0;
+            $priceWithoutDiscount = 0;
+            if (null != $coupon) {
+                if (self::COUPON_DISCOUNT_TYPE_AMOUNT == $coupon['discount_type']) {
+                    $couponDiscount = $coupon['discount_amount'];
+                } elseif (self::COUPON_DISCOUNT_TYPE_PERCENTAGE == $coupon['discount_type']) {
+                    $couponDiscount = ($item['price'] * $coupon['discount_amount']) / 100;
+                }
+                $couponDiscount = min($couponDiscount, (float) $item['price']);
+                $priceWithoutDiscount = $item['price'];
+            }
+            $item['price'] -= $couponDiscount;
+
+            $vat = $this->resolveSaleVat(
+                (float) $item['price'],
+                null === $item['tax_perc'] ? null : (int) $item['tax_perc'],
+                $this->getTaxCategoryForProductType((int) $item['product_type']),
+                $normalizedVatBuyerData,
+                $globalParameters
+            );
+
+            $values = array_merge([
+                'reference' => $this->generateReference(
+                    api_get_user_id(),
+                    $item['product_type'],
+                    $item['product_id']
+                ),
+                'currency_id' => $item['currency_id'],
+                'date' => api_get_utc_datetime(),
+                'user_id' => api_get_user_id(),
+                'product_type' => $item['product_type'],
+                'product_name' => $productName,
+                'product_id' => $item['product_id'],
+                'price' => $vat['price'],
+                'price_without_tax' => $vat['price_without_tax'],
+                'tax_perc' => $vat['tax_perc'],
+                'tax_amount' => $vat['tax_amount'],
+                'status' => self::SALE_STATUS_PENDING,
+                'payment_type' => $paymentType,
+                'price_without_discount' => $priceWithoutDiscount,
+                'discount_amount' => $couponDiscount,
+                'invoice' => 0,
+            ], $this->buildSaleVatColumns($normalizedVatBuyerData, $vat));
+
+            $saleId = Database::insert(self::TABLE_SALE, $values);
+
+            if ($saleId) {
+                $connection->commit();
+            } else {
+                $connection->rollBack();
+                $this->lastAppliedCouponId = null;
+            }
+        } catch (Throwable $exception) {
+            $connection->rollBack();
+            $this->lastAppliedCouponId = null;
+
+            throw $exception;
+        }
 
         if ($saleId) {
             $this->saveVatBuyerDataInUserExtraFields(api_get_user_id(), $normalizedVatBuyerData);
         }
 
-        return $saleId;
+        return $saleId ?: null;
     }
 
     /**
@@ -7224,6 +7257,17 @@ class BuyCoursesPlugin extends Plugin
     }
 
     /**
+     * The coupon id actually applied by the last registerSale(), registerServiceSale() or
+     * registerSubscriptionSale() call. Callers must use this (not the coupon id they submitted) to
+     * decide whether to record a coupon-sale association: a submitted coupon is not necessarily the
+     * one applied, if its usage limit was reached by a concurrent sale in the meantime.
+     */
+    public function getLastAppliedCouponId(): ?int
+    {
+        return $this->lastAppliedCouponId;
+    }
+
+    /**
      * List services sales.
      *
      * @param int    $buyerId    buyer id
@@ -9416,6 +9460,7 @@ class BuyCoursesPlugin extends Plugin
     {
         $this->lastServiceSaleError = '';
         $this->lastServiceSaleWasReused = false;
+        $this->lastAppliedCouponId = null;
 
         if (!in_array(
             $paymentType,
@@ -9578,35 +9623,71 @@ class BuyCoursesPlugin extends Plugin
             $dateEnd = (string) $upgradeOffer['source_date_end'];
         }
 
-        $values = array_merge([
-            'service_id' => $serviceId,
-            'reference' => $this->generateReference(
-                $userId,
-                $service['applies_to'],
-                $infoSelect
-            ),
-            'currency_id' => $currency['id'],
-            'price' => $firstChargeVat['price'],
-            'price_without_tax' => $firstChargeVat['price_without_tax'],
-            'tax_perc' => $firstChargeVat['tax_perc'],
-            'tax_amount' => $firstChargeVat['tax_amount'],
-            'node_type' => $nodeType,
-            'node_id' => $nodeId,
-            'buyer_id' => $userId,
-            'buy_date' => $now,
-            'date_start' => $now,
-            'date_end' => $dateEnd,
-            'status' => self::SERVICE_STATUS_PENDING,
-            'payment_type' => $paymentType,
-            'price_without_discount' => $priceWithoutDiscount,
-            'discount_amount' => $couponDiscount,
-            'upgrade_from_sale_id' => $upgradeFromSaleId,
-            'upgrade_credit_amount' => $upgradeCreditAmount > 0 ? $upgradeCreditAmount : null,
-            'recurring_amount' => !empty($service['renewable']) ? $recurringVat['price'] : null,
-            'invoice' => 0,
-        ], $this->buildSaleVatColumns($normalizedVatBuyerData, $firstChargeVat));
+        $connection = Database::getConnection();
+        $connection->beginTransaction();
 
-        $serviceSaleId = Database::insert(self::TABLE_SERVICES_SALE, $values);
+        try {
+            if (!empty($coupon)) {
+                // Claiming the coupon's usage slot must happen in the same transaction as, and right
+                // before, the sale insert: otherwise two near-simultaneous sales could both read the
+                // coupon as still available and both get the discount before either claims the slot.
+                $coupon = $this->claimCouponForSale($coupon);
+
+                if (null === $coupon) {
+                    // Lost the race for a single-use coupon between the earlier fetch and now. The
+                    // price above already has its discount baked in, so the safer choice is to refuse
+                    // this attempt (matching an invalid coupon) rather than silently re-price the sale.
+                    $connection->rollBack();
+                    $this->lastServiceSaleError = $this->get_lang('CouponNotValid');
+
+                    return false;
+                }
+
+                $this->lastAppliedCouponId = (int) $coupon['id'];
+            }
+
+            $values = array_merge([
+                'service_id' => $serviceId,
+                'reference' => $this->generateReference(
+                    $userId,
+                    $service['applies_to'],
+                    $infoSelect
+                ),
+                'currency_id' => $currency['id'],
+                'price' => $firstChargeVat['price'],
+                'price_without_tax' => $firstChargeVat['price_without_tax'],
+                'tax_perc' => $firstChargeVat['tax_perc'],
+                'tax_amount' => $firstChargeVat['tax_amount'],
+                'node_type' => $nodeType,
+                'node_id' => $nodeId,
+                'buyer_id' => $userId,
+                'buy_date' => $now,
+                'date_start' => $now,
+                'date_end' => $dateEnd,
+                'status' => self::SERVICE_STATUS_PENDING,
+                'payment_type' => $paymentType,
+                'price_without_discount' => $priceWithoutDiscount,
+                'discount_amount' => $couponDiscount,
+                'upgrade_from_sale_id' => $upgradeFromSaleId,
+                'upgrade_credit_amount' => $upgradeCreditAmount > 0 ? $upgradeCreditAmount : null,
+                'recurring_amount' => !empty($service['renewable']) ? $recurringVat['price'] : null,
+                'invoice' => 0,
+            ], $this->buildSaleVatColumns($normalizedVatBuyerData, $firstChargeVat));
+
+            $serviceSaleId = Database::insert(self::TABLE_SERVICES_SALE, $values);
+
+            if ($serviceSaleId) {
+                $connection->commit();
+            } else {
+                $connection->rollBack();
+                $this->lastAppliedCouponId = null;
+            }
+        } catch (Throwable $exception) {
+            $connection->rollBack();
+            $this->lastAppliedCouponId = null;
+
+            throw $exception;
+        }
 
         if ($serviceSaleId) {
             $this->saveVatBuyerDataInUserExtraFields($userId, $normalizedVatBuyerData);
@@ -10074,6 +10155,29 @@ class BuyCoursesPlugin extends Plugin
     }
 
     /**
+     * Claims this coupon's usage slot as part of registering a sale, right before the discount it
+     * grants is computed. Must run inside the same transaction as the sale insert: if the slot is
+     * claimed but the sale itself then fails to insert, the whole transaction is rolled back so the
+     * slot is not left consumed by a sale that was never actually created.
+     *
+     * @param array<string, mixed>|null $coupon
+     *
+     * @return array<string, mixed>|null The coupon if its slot was claimed (or it needed none), or
+     *                                    null if its usage limit was reached by a concurrent sale
+     */
+    private function claimCouponForSale(?array $coupon): ?array
+    {
+        // getCoupon()/getCouponService() return [] (not null) when nothing matches: both mean "no
+        // coupon to claim" and must be treated alike, or an empty-array result would be mistaken for
+        // a real coupon whose id (0, missing from the array) can never be claimed.
+        if (empty($coupon)) {
+            return null;
+        }
+
+        return $this->updateCouponDelivered((int) $coupon['id']) ? $coupon : null;
+    }
+
+    /**
      * Get coupon info.
      *
      * @param int $couponId The coupon ID
@@ -10427,61 +10531,88 @@ class BuyCoursesPlugin extends Plugin
             $coupon = $this->getCoupon($couponId, $item['product_type'], $item['product_id'], true);
         }
 
-        $couponDiscount = 0;
-        $priceWithoutDiscount = 0;
-        if (null != $coupon) {
-            if (self::COUPON_DISCOUNT_TYPE_AMOUNT == $coupon['discount_type']) {
-                $couponDiscount = $coupon['discount_amount'];
-            } elseif (self::COUPON_DISCOUNT_TYPE_PERCENTAGE == $coupon['discount_type']) {
-                $couponDiscount = ($item['price'] * $coupon['discount_amount']) / 100;
-            }
-            $couponDiscount = min($couponDiscount, (float) $item['price']);
-            $priceWithoutDiscount = $item['price'];
-        }
-        $item['price'] -= $couponDiscount;
-        $globalParameters = $this->getGlobalParameters();
-
+        $this->lastAppliedCouponId = null;
         $normalizedVatBuyerData = $this->normalizeVatBuyerData($vatBuyerData);
-        $vat = $this->resolveSaleVat(
-            (float) $item['price'],
-            null === $item['tax_perc'] ? null : (int) $item['tax_perc'],
-            $this->getTaxCategoryForProductType((int) $item['product_type']),
-            $normalizedVatBuyerData,
-            $globalParameters
-        );
+        $globalParameters = $this->getGlobalParameters();
+        $connection = Database::getConnection();
+        $connection->beginTransaction();
 
-        // UTC like the sale date (api_get_utc_datetime): never depends on the PHP/server timezone.
-        $subscriptionEnd = (new DateTimeImmutable('now', new DateTimeZone('UTC')))
-            ->modify('+'.$duration.' days')
-            ->format('Y-m-d H:i:s')
-        ;
+        try {
+            // Claiming the coupon's usage slot (if any) must happen in the same transaction as, and
+            // before, the sale it discounts: otherwise two near-simultaneous sales could both read the
+            // coupon as still available and both get the discount before either claims the slot.
+            $coupon = $this->claimCouponForSale($coupon);
 
-        $values = array_merge([
-            'reference' => $this->generateReference(
-                api_get_user_id(),
-                $item['product_type'],
-                $item['product_id']
-            ),
-            'currency_id' => $item['currency_id'],
-            'date' => api_get_utc_datetime(),
-            'user_id' => api_get_user_id(),
-            'product_type' => $item['product_type'],
-            'product_name' => $productName,
-            'product_id' => $item['product_id'],
-            'price' => $vat['price'],
-            'price_without_tax' => $vat['price_without_tax'],
-            'tax_perc' => $vat['tax_perc'],
-            'tax_amount' => $vat['tax_amount'],
-            'status' => self::SALE_STATUS_PENDING,
-            'payment_type' => $paymentType,
-            'price_without_discount' => $priceWithoutDiscount,
-            'discount_amount' => $couponDiscount,
-            'invoice' => 0,
-            'subscription_end' => $subscriptionEnd,
-            'expired' => 0,
-        ], $this->buildSaleVatColumns($normalizedVatBuyerData, $vat));
+            if (null != $coupon) {
+                $this->lastAppliedCouponId = (int) $coupon['id'];
+            }
 
-        $subscriptionSaleId = Database::insert(self::TABLE_SUBSCRIPTION_SALE, $values);
+            $couponDiscount = 0;
+            $priceWithoutDiscount = 0;
+            if (null != $coupon) {
+                if (self::COUPON_DISCOUNT_TYPE_AMOUNT == $coupon['discount_type']) {
+                    $couponDiscount = $coupon['discount_amount'];
+                } elseif (self::COUPON_DISCOUNT_TYPE_PERCENTAGE == $coupon['discount_type']) {
+                    $couponDiscount = ($item['price'] * $coupon['discount_amount']) / 100;
+                }
+                $couponDiscount = min($couponDiscount, (float) $item['price']);
+                $priceWithoutDiscount = $item['price'];
+            }
+            $item['price'] -= $couponDiscount;
+
+            $vat = $this->resolveSaleVat(
+                (float) $item['price'],
+                null === $item['tax_perc'] ? null : (int) $item['tax_perc'],
+                $this->getTaxCategoryForProductType((int) $item['product_type']),
+                $normalizedVatBuyerData,
+                $globalParameters
+            );
+
+            // UTC like the sale date (api_get_utc_datetime): never depends on the PHP/server timezone.
+            $subscriptionEnd = (new DateTimeImmutable('now', new DateTimeZone('UTC')))
+                ->modify('+'.$duration.' days')
+                ->format('Y-m-d H:i:s')
+            ;
+
+            $values = array_merge([
+                'reference' => $this->generateReference(
+                    api_get_user_id(),
+                    $item['product_type'],
+                    $item['product_id']
+                ),
+                'currency_id' => $item['currency_id'],
+                'date' => api_get_utc_datetime(),
+                'user_id' => api_get_user_id(),
+                'product_type' => $item['product_type'],
+                'product_name' => $productName,
+                'product_id' => $item['product_id'],
+                'price' => $vat['price'],
+                'price_without_tax' => $vat['price_without_tax'],
+                'tax_perc' => $vat['tax_perc'],
+                'tax_amount' => $vat['tax_amount'],
+                'status' => self::SALE_STATUS_PENDING,
+                'payment_type' => $paymentType,
+                'price_without_discount' => $priceWithoutDiscount,
+                'discount_amount' => $couponDiscount,
+                'invoice' => 0,
+                'subscription_end' => $subscriptionEnd,
+                'expired' => 0,
+            ], $this->buildSaleVatColumns($normalizedVatBuyerData, $vat));
+
+            $subscriptionSaleId = Database::insert(self::TABLE_SUBSCRIPTION_SALE, $values);
+
+            if ($subscriptionSaleId) {
+                $connection->commit();
+            } else {
+                $connection->rollBack();
+                $this->lastAppliedCouponId = null;
+            }
+        } catch (Throwable $exception) {
+            $connection->rollBack();
+            $this->lastAppliedCouponId = null;
+
+            throw $exception;
+        }
 
         if ($subscriptionSaleId) {
             $this->saveVatBuyerDataInUserExtraFields(api_get_user_id(), $normalizedVatBuyerData);

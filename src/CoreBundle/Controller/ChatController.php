@@ -9,6 +9,7 @@ namespace Chamilo\CoreBundle\Controller;
 use Chamilo\CoreBundle\AiProvider\AiProviderFactory;
 use Chamilo\CoreBundle\AiProvider\AiTutorChatService;
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\UserRelUser;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\LanguageHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
@@ -29,6 +30,7 @@ use DateTimeZone;
 use Doctrine\Persistence\ManagerRegistry;
 use Event;
 use Security;
+use SocialManager;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -428,7 +430,7 @@ final class ChatController extends AbstractController
         }
 
         if (!empty($presenceIds)) {
-            $data['presence'] = $this->buildPresenceMap($presenceIds);
+            $data['presence'] = $this->buildPresenceMap((int) $me, $presenceIds);
         }
 
         if ($includeContacts) {
@@ -1007,7 +1009,7 @@ final class ChatController extends AbstractController
         $raw = (string) $req->request->get('ids', '');
         $ids = $this->parseIdsFromRaw($raw);
 
-        $map = $this->buildPresenceMap($ids);
+        $map = $this->buildPresenceMap((int) $me, $ids);
 
         return new JsonResponse(['presence' => $map]);
     }
@@ -1270,7 +1272,7 @@ final class ChatController extends AbstractController
      *
      * @param int[] $ids
      */
-    private function buildPresenceMap(array $ids): array
+    private function buildPresenceMap(int $me, array $ids): array
     {
         $map = [];
         $visibleIds = array_flip(whoIsOnlineFilterUserIds(array_filter($ids, static fn ($id): bool => (int) $id > 0)));
@@ -1289,7 +1291,7 @@ final class ChatController extends AbstractController
                 continue;
             }
 
-            if (!isset($visibleIds[$id])) {
+            if (!isset($visibleIds[$id]) || ($id !== $me && !$this->canSeePresenceOf($me, $id))) {
                 $map[$id] = 0;
 
                 continue;
@@ -1322,6 +1324,18 @@ final class ChatController extends AbstractController
         }
 
         return $map;
+    }
+
+    /**
+     * Same rule as for sending a message.
+     */
+    private function canSeePresenceOf(int $me, int $userId): bool
+    {
+        return \in_array(
+            SocialManager::get_relation_between_contacts($me, $userId),
+            [UserRelUser::USER_RELATION_TYPE_FRIEND, UserRelUser::USER_RELATION_TYPE_GOODFRIEND],
+            true
+        );
     }
 
     /**

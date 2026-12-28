@@ -49,14 +49,14 @@ use Symfony\Component\Validator\Constraints as Assert;
             controller: LikeSocialPostController::class,
             normalizationContext: ['groups' => ['social_post_feedback']],
             denormalizationContext: ['groups' => []],
-            security: "is_granted('ROLE_USER')"
+            security: "is_granted('VIEW', object)"
         ),
         new Post(
             uriTemplate: '/social_posts/{id}/dislike',
             controller: DislikeSocialPostController::class,
             normalizationContext: ['groups' => ['social_post_feedback']],
             denormalizationContext: ['groups' => []],
-            security: "is_granted('ROLE_USER')"
+            security: "is_granted('VIEW', object)"
         ),
         new Get(
             uriTemplate: '/social_posts/{id}/attachments',

@@ -47276,6 +47276,9 @@ msgstr "Mstari %s: mtumiaji '%s' hajapatikana."
 msgid "Line %s: user '%s' removed from '%s'."
 msgstr "Mstari %s: mtumiaji '%s' ameondolewa kutoka '%s'."
 
+msgid "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest."
+msgstr "Uhariri umepunguzwa kwa watumiaji waliosajiliwa. Tafadhali hakikisha umejiandikisha rasmi kwenye kozi hii kwanza kutoka katalogi ya kozi. Unaitumia kwa sasa kama mgeni."
+
 msgid "Line %s: user '%s' successfully assigned to '%s'."
 msgstr "Mstari %s: mtumiaji '%s' amepewa kwa mafanikio '%s'."
 
@@ -47366,5 +47369,3 @@ msgstr "Maneno"
 msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 msgstr "Tengeneza mapendekezo ya glossari kwa AI, kagua/hariri matokeo, kisha uyaingize kwenye glossari ya kozi."
 
-msgid "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest."
-msgstr "Uhariri umepunguzwa kwa watumiaji waliosajiliwa. Tafadhali hakikisha umejiandikisha rasmi kwenye kozi hii kwanza kutoka katalogi ya kozi. Unaitumia kwa sasa kama mgeni."

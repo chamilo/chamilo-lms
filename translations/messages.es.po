@@ -49084,5 +49084,269 @@ msgstr "Bloque de imagen"
 msgid "Button Block"
 msgstr "Bloque de botón"
 
+msgid "Not imported"
+msgstr "No importado"
+
+msgid "The file is missing from the package or is damaged."
+msgstr "El archivo falta en el paquete o está dañado."
+
+msgid "The web address is not valid."
+msgstr "La dirección web no es válida."
+
+msgid "It has no questions that can be imported."
+msgstr "No tiene preguntas que se puedan importar."
+
+msgid "This type of question cannot be imported, or it has no right answer."
+msgstr "Este tipo de pregunta no se puede importar, o no tiene respuesta correcta."
+
+msgid "This type of content cannot be imported."
+msgstr "Este tipo de contenido no se puede importar."
+
+msgid "Nothing was imported."
+msgstr "No se importó nada."
+
+msgid "Documents, links, forums and tests are exported. Forum threads and some types of questions are not exported."
+msgstr "Se exportan los documentos, los enlaces, los foros y los ejercicios. Los temas de los foros y algunos tipos de preguntas no se exportan."
+
+msgid "Not exported"
+msgstr "No exportado"
+
+msgid "It has no questions that can be exported."
+msgstr "No tiene preguntas que se puedan exportar."
+
+msgid "This type of question cannot be exported, or it has no right answer."
+msgstr "Este tipo de pregunta no se puede exportar, o no tiene respuesta correcta."
+
+msgid "Enable session subscription requests"
+msgstr "Activar las solicitudes de inscripción a sesiones"
+
+msgid "Learners request their subscription to sessions that require it, and their student boss and/or an administrator approve it. Each session chooses its own mode."
+msgstr "Los estudiantes solicitan su inscripción a las sesiones que lo requieren, y su superior y/o un administrador la aprueban. Cada sesión elige su propio modo."
+
+msgid "Requests of learners without a student boss"
+msgstr "Solicitudes de estudiantes sin superior"
+
+msgid "What happens when a session requires the approval of a student boss and the learner has none."
+msgstr "Qué ocurre cuando una sesión requiere la aprobación de un superior y el estudiante no tiene ninguno."
+
+msgid "Maximum sessions per year"
+msgstr "Número máximo de sesiones por año"
+
+msgid "Sessions a learner can take in a year, pending requests included. 0 means no limit."
+msgstr "Sesiones que un estudiante puede cursar en un año, incluidas las solicitudes pendientes. 0 significa sin límite."
+
+msgid "Maximum teaching hours per year"
+msgstr "Número máximo de horas lectivas por año"
+
+msgid "Teaching hours a learner can take in a year, pending requests included. 0 means no limit."
+msgstr "Horas lectivas que un estudiante puede cursar en un año, incluidas las solicitudes pendientes. 0 significa sin límite."
+
+msgid "Maximum cost per year"
+msgstr "Costo máximo por año"
+
+msgid "Total cost of the sessions a learner can take in a year, pending requests included. 0 means no limit."
+msgstr "Costo total de las sesiones que un estudiante puede cursar en un año, incluidas las solicitudes pendientes. 0 significa sin límite."
+
+msgid "First day of the year for yearly limits"
+msgstr "Primer día del año para los límites anuales"
+
+msgid "Month and day (MM-DD) on which the yearly limits start again."
+msgstr "Mes y día (MM-DD) en que vuelven a empezar los límites anuales."
+
+msgid "Require the induction session"
+msgstr "Exigir la sesión de inducción"
+
+msgid "A learner can only request a session after completing the induction session it names."
+msgstr "Un estudiante solo puede solicitar una sesión después de completar la sesión de inducción que esta indica."
+
+msgid "Validity of the approval link sent by email, in days"
+msgstr "Validez del enlace de aprobación enviado por correo, en días"
+
+msgid "A student boss can decide on a request from the link in the email during this number of days."
+msgstr "Un superior puede decidir sobre una solicitud desde el enlace del correo durante este número de días."
+
+msgid "Default terms for subscription requests"
+msgstr "Condiciones por defecto de las solicitudes de inscripción"
+
+msgid "Text learners accept when requesting a session that has no terms of its own. Leave empty to ask for no acceptance."
+msgstr "Texto que los estudiantes aceptan al solicitar una sesión que no tiene condiciones propias. Déjelo vacío para no pedir ninguna aceptación."
+
+msgid "Send the request to the administrators"
+msgstr "Enviar la solicitud a los administradores"
+
+msgid "Refuse the request"
+msgstr "Rechazar la solicitud"
+
+msgid "This session cannot be requested."
+msgstr "Esta sesión no se puede solicitar."
+
+msgid "This session is over."
+msgstr "Esta sesión ha terminado."
+
+msgid "You have to accept the terms first."
+msgstr "Primero debe aceptar las condiciones."
+
+msgid "You are already subscribed to this session."
+msgstr "Ya está inscrito en esta sesión."
+
+msgid "You already have a pending request for this session."
+msgstr "Ya tiene una solicitud pendiente para esta sesión."
+
+msgid "This request cannot be cancelled."
+msgstr "Esta solicitud no se puede cancelar."
+
+msgid "You cannot decide on this request."
+msgstr "No puede decidir sobre esta solicitud."
+
+msgid "There is no free seat in this session."
+msgstr "No quedan plazas libres en esta sesión."
+
+msgid "The user could not be subscribed to the session."
+msgstr "No se pudo inscribir al usuario en la sesión."
+
+msgid "You have no student boss to approve your request."
+msgstr "No tiene ningún superior que apruebe su solicitud."
+
+msgid "You cannot take more than %s sessions per year."
+msgstr "No puede cursar más de %s sesiones por año."
+
+msgid "You cannot take more than %s teaching hours per year."
+msgstr "No puede cursar más de %s horas lectivas por año."
+
+msgid "The cost of your sessions cannot be more than %s per year."
+msgstr "El costo de sus sesiones no puede superar %s por año."
+
+msgid "You have to complete the session \"%s\" first."
+msgstr "Primero debe completar la sesión \"%s\"."
+
+msgid "No request: learners are subscribed as usual"
+msgstr "Sin solicitud: los estudiantes se inscriben como de costumbre"
+
+msgid "Request approved by an administrator"
+msgstr "Solicitud aprobada por un administrador"
+
+msgid "Request approved by the student boss, then by an administrator"
+msgstr "Solicitud aprobada por el superior y luego por un administrador"
+
+msgid "Subscription requests"
+msgstr "Solicitudes de inscripción"
+
+msgid "Subscription request"
+msgstr "Solicitud de inscripción"
+
+msgid "Seats"
+msgstr "Plazas"
+
+msgid "Teaching hours"
+msgstr "Horas lectivas"
+
+msgid "Induction session"
+msgstr "Sesión de inducción"
+
+msgid "Terms the learner has to accept"
+msgstr "Condiciones que el estudiante debe aceptar"
+
+msgid "Requests to approve"
+msgstr "Solicitudes por aprobar"
+
+msgid "Session subscription requests"
+msgstr "Solicitudes de inscripción a sesiones"
+
+msgid "My session requests"
+msgstr "Mis solicitudes de sesiones"
+
+msgid "Requested on"
+msgstr "Solicitado el"
+
 msgid "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest."
 msgstr "La edición está limitada a los usuarios registrados. Por favor, asegúrate de suscribirte oficialmente a este curso primero desde el catálogo de cursos. Lo estás usando actualmente como invitado."
+
+msgid "Approve"
+msgstr "Aprobar"
+
+msgid "Send request"
+msgstr "Enviar solicitud"
+
+msgid "There is no free seat: your request will wait until one is available."
+msgstr "No hay plazas libres: su solicitud esperará hasta que quede una disponible."
+
+msgid "I accept these terms"
+msgstr "Acepto estas condiciones"
+
+msgid "Waiting for an administrator"
+msgstr "En espera de un administrador"
+
+msgid "Rejected by the student boss"
+msgstr "Rechazada por el superior"
+
+msgid "Rejected by an administrator"
+msgstr "Rechazada por un administrador"
+
+msgid "Session requests"
+msgstr "Solicitudes de sesiones"
+
+msgid "Your session subscription request was received"
+msgstr "Se recibió su solicitud de inscripción a una sesión"
+
+msgid "Your session subscription request was approved"
+msgstr "Su solicitud de inscripción a una sesión fue aprobada"
+
+msgid "Your session subscription request was rejected"
+msgstr "Su solicitud de inscripción a una sesión fue rechazada"
+
+msgid "Session subscription requests are waiting for your decision"
+msgstr "Hay solicitudes de inscripción a sesiones en espera de su decisión"
+
+msgid "A session subscription request needs your approval"
+msgstr "Una solicitud de inscripción a una sesión necesita su aprobación"
+
+msgid "A session subscription request is waiting for confirmation"
+msgstr "Una solicitud de inscripción a una sesión espera confirmación"
+
+msgid "One of your learners asks to be subscribed to a session."
+msgstr "Uno de sus estudiantes pide ser inscrito en una sesión."
+
+msgid "Approve or reject this request"
+msgstr "Aprobar o rechazar esta solicitud"
+
+msgid "A session subscription request is waiting for confirmation."
+msgstr "Una solicitud de inscripción a una sesión espera confirmación."
+
+msgid "Open the queue"
+msgstr "Abrir la cola de solicitudes"
+
+msgid "Your request was approved: you are now subscribed to the session."
+msgstr "Su solicitud fue aprobada: ya está inscrito en la sesión."
+
+msgid "See my requests"
+msgstr "Ver mis solicitudes"
+
+msgid "These session subscription requests are waiting for your decision."
+msgstr "Estas solicitudes de inscripción a sesiones esperan su decisión."
+
+msgid "See all pending requests"
+msgstr "Ver todas las solicitudes pendientes"
+
+msgid "Your request was received. You will be told when it is decided on."
+msgstr "Se recibió su solicitud. Se le informará cuando se decida."
+
+msgid "Your request was rejected."
+msgstr "Su solicitud fue rechazada."
+
+msgid "Session subscription request"
+msgstr "Solicitud de inscripción a una sesión"
+
+msgid "This link is not valid or has expired."
+msgstr "Este enlace no es válido o ha caducado."
+
+msgid "Waiting for superior"
+msgstr "En espera del superior"
+
+msgid "Seats occupation"
+msgstr "Ocupación de plazas"
+
+msgid "View session details"
+msgstr "Ver los detalles de la sesión"
+
+msgid "View queue for this session"
+msgstr "Ver la cola de esta sesión"

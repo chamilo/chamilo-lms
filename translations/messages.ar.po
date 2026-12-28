@@ -47294,6 +47294,9 @@ msgstr "السطر %s: المستخدم '%s' غير موجود."
 msgid "Line %s: user '%s' removed from '%s'."
 msgstr "السطر %s: أُزيل المستخدم '%s' من '%s'."
 
+msgid "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest."
+msgstr "التحرير مقصور على المستخدمين المسجلين. يرجى التأكد من الاشتراك رسميًا في هذه الدورة أولاً من كتالوج الدورات. أنت تستخدمها حاليًا كضيف."
+
 msgid "Line %s: user '%s' successfully assigned to '%s'."
 msgstr "السطر %s: تم تعيين المستخدم '%s' بنجاح إلى '%s'."
 
@@ -47384,5 +47387,3 @@ msgstr "مصطلحات"
 msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 msgstr "أنشئ اقتراحات مسرد بمساعدة الذكاء الاصطناعي، راجع/عدّل النتيجة، ثم استوردها إلى مسرد المقرر."
 
-msgid "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest."
-msgstr "التحرير مقصور على المستخدمين المسجلين. يرجى التأكد من الاشتراك رسميًا في هذه الدورة أولاً من كتالوج الدورات. أنت تستخدمها حاليًا كضيف."

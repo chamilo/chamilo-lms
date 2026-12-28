@@ -47280,6 +47280,9 @@ msgstr "Sətir %s: '%s' istifadəçisi tapılmadı."
 msgid "Line %s: user '%s' removed from '%s'."
 msgstr "Sətir %s: '%s' istifadəçisi '%s'-dən silindi."
 
+msgid "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest."
+msgstr "Redaktə yalnız qeydiyyatdan keçmiş istifadəçilər üçün məhduddur. Zəhmət olmasa, əvvəlcə kurslar kataloqundan bu kursa rəsmi olaraq abunə olun. Hazırda siz onu qonaq kimi istifadə edirsiniz."
+
 msgid "Line %s: user '%s' successfully assigned to '%s'."
 msgstr "Sətir %s: '%s' istifadəçisi uğurla '%s'-ə təyin edildi."
 
@@ -47370,5 +47373,3 @@ msgstr "Terminlər"
 msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 msgstr "AI ilə lüğət təklifləri yaradın, nəticəni yoxlayın/redaktə edin, sonra kurs lüğətinə idxal edin."
 
-msgid "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest."
-msgstr "Redaktə yalnız qeydiyyatdan keçmiş istifadəçilər üçün məhduddur. Zəhmət olmasa, əvvəlcə kurslar kataloqundan bu kursa rəsmi olaraq abunə olun. Hazırda siz onu qonaq kimi istifadə edirsiniz."

@@ -27,7 +27,7 @@ Then("I can open a session membership import form and return to the session over
   await page.locator(`a[href*="/admin/session-user-import?id_session=${candidate.id}"]`).first().click()
   await expect(page).toHaveURL(/\/admin\/session-user-import\?/)
   await expect(page.getByText(candidate.title, { exact: true }).first()).toBeVisible()
-  await expect(page.getByRole("button", { name: "Choose file", exact: true })).toBeVisible()
+  await expect(page.getByRole("button", { name: /Choose file$/ })).toBeVisible()
   await expect(page.locator('input[name="import_file"]')).toBeAttached()
   await expect(page.locator('button[type="submit"]')).toBeDisabled()
   await page.locator('input[name="import_file"]').setInputFiles({
@@ -42,7 +42,7 @@ Then("I can open a session membership import form and return to the session over
 })
 
 Then("I can inspect the HRM CSV import form", async ({ page }) => {
-  await expect(page.getByRole("button", { name: "Choose file", exact: true })).toBeVisible()
+  await expect(page.getByRole("button", { name: /Choose file$/ })).toBeVisible()
   await expect(page.locator('input[name="import_file"]')).toBeAttached()
   await expect(page.getByText("Username,SessionName", { exact: false }).first()).toBeVisible()
   await expect(page.locator('button[type="submit"]')).toBeDisabled()

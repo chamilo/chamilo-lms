@@ -47295,6 +47295,9 @@ msgstr "Γραμμή %s: ο χρήστης '%s' δεν βρέθηκε."
 msgid "Line %s: user '%s' removed from '%s'."
 msgstr "Γραμμή %s: ο χρήστης '%s' αφαιρέθηκε από το '%s'."
 
+msgid "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest."
+msgstr "Η επεξεργασία περιορίζεται σε εγγεγραμμένους χρήστες. Παρακαλούμε βεβαιωθείτε ότι έχετε εγγραφεί επίσημα σε αυτό το μάθημα πρώτα από τον κατάλογο μαθημάτων. Το χρησιμοποιείτε αυτήν τη στιγμή ως επισκέπτης."
+
 msgid "Line %s: user '%s' successfully assigned to '%s'."
 msgstr "Γραμμή %s: ο χρήστης '%s' ανατέθηκε επιτυχώς στο '%s'."
 
@@ -47385,5 +47388,3 @@ msgstr "Όροι"
 msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 msgstr "Δημιουργήστε προτάσεις γλωσσαρίου με AI, ελέγξτε/επεξεργαστείτε το αποτέλεσμα και στη συνέχεια εισαγάγετέ το στο γλωσσάριο του μαθήματος."
 
-msgid "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest."
-msgstr "Η επεξεργασία περιορίζεται σε εγγεγραμμένους χρήστες. Παρακαλούμε βεβαιωθείτε ότι έχετε εγγραφεί επίσημα σε αυτό το μάθημα πρώτα από τον κατάλογο μαθημάτων. Το χρησιμοποιείτε αυτήν τη στιγμή ως επισκέπτης."

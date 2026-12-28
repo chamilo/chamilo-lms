@@ -367,7 +367,7 @@ class FileExport
     private function processDocument(array $filesData, object $document): array
     {
         $fileType = strtolower((string) ($document->file_type ?? $document->filetype ?? ''));
-        if (!\in_array($fileType, ['file', 'video'], true)) {
+        if (!\in_array($fileType, ['file', 'html', 'video', 'certificate'], true)) {
             return $filesData;
         }
 

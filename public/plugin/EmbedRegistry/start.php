@@ -64,7 +64,7 @@ function embed_registry_escape(string $value): string
 function embed_registry_action_icon(string $url, string $icon, string $label, string $variant = 'primary', array $attributes = []): string
 {
     $variantClasses = [
-        'primary' => 'border-info-border text-primary hover:bg-support-1',
+        'primary' => 'border-info text-primary hover:bg-support-1',
         'secondary' => 'border-secondary-border text-secondary hover:bg-support-6',
         'danger' => 'border-danger-border text-danger hover:bg-support-1',
     ];

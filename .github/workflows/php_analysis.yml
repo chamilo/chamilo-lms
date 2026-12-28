@@ -4,18 +4,21 @@ name: PHP static analysis ✨
 # their pushes would test the same commit twice. For a branch without one, start
 # the workflow by hand.
 #
-# Changes to the instructions for coding agents only are not tested: no test reads
-# these files. A workflow is skipped only when all the changed files are listed.
+# Changes to the documentation or to the instructions for coding agents only are not
+# tested: no test reads these files. A workflow is skipped only when all the changed
+# files are listed. Same definition of documentation as in .github/labeler-files.yml.
 on:
   push:
     branches: [ master, '[0-9]+.*' ]
     paths-ignore:
-      - 'AGENTS.md'
+      - '**/*.md'
+      - 'public/documentation/**'
       - '.claude/**'
       - '.agents/**'
   pull_request:
     paths-ignore:
-      - 'AGENTS.md'
+      - '**/*.md'
+      - 'public/documentation/**'
       - '.claude/**'
       - '.agents/**'
   workflow_dispatch:

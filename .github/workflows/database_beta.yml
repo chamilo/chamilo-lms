@@ -31,6 +31,12 @@ name: Database beta (SQL Server, Oracle) 🗄️
 on:
     push:
         branches: [ master ]
+        # As in the other workflows: no test reads these files
+        paths-ignore:
+            - '**/*.md'
+            - 'public/documentation/**'
+            - '.claude/**'
+            - '.agents/**'
     pull_request:
         paths:
             - '.github/workflows/database_beta.yml'

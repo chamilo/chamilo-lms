@@ -49548,3 +49548,279 @@ msgstr "L'exportation n'a pas pu être effectuée."
 
 msgid "Value is required"
 msgstr "La valeur est obligatoire"
+
+msgid "Post detail"
+msgstr "Détail de la publication"
+
+msgid "Exercises"
+msgstr "Exercices"
+
+msgid "Import exercises QTI2"
+msgstr "Importer des exercices QTI2"
+
+msgid "Exercise overview"
+msgstr "Aperçu de l'exercice"
+
+msgid "Edit exercise"
+msgstr "Modifier l'exercice"
+
+msgid "Exercise player"
+msgstr "Passer l'exercice"
+
+msgid "Exercise result"
+msgstr "Résultat de l'exercice"
+
+msgid "Session report"
+msgstr "Rapport de la session"
+
+msgid "Message report"
+msgstr "Rapport des messages"
+
+msgid "Sheet list"
+msgstr "Feuille de présence"
+
+msgid "Add calendar"
+msgstr "Ajouter une date"
+
+msgid "Tablet view"
+msgstr "Vue tablette"
+
+msgid "Course invitations"
+msgstr "Invitations au cours"
+
+msgid "Confidential reporting"
+msgstr "Signalements confidentiels"
+
+msgid "Sent files"
+msgstr "Fichiers envoyés"
+
+msgid "Edit folder"
+msgstr "Modifier le dossier"
+
+msgid "Advanced access"
+msgstr "Accès avancé"
+
+msgid "Wiki reports"
+msgstr "Rapports du wiki"
+
+msgid "Left logo"
+msgstr "Logo gauche"
+
+msgid "Center logo"
+msgstr "Logo central"
+
+msgid "Right logo"
+msgstr "Logo droit"
+
+msgid "Seal"
+msgstr "Sceau"
+
+msgid "Signature 1"
+msgstr "Signature 1"
+
+msgid "Signature 2"
+msgstr "Signature 2"
+
+msgid "Signature 3"
+msgstr "Signature 3"
+
+msgid "Signature 4"
+msgstr "Signature 4"
+
+msgid "Score - Only best attempts"
+msgstr "Score - Uniquement les meilleures tentatives"
+
+msgid "Login captcha"
+msgstr "Captcha de connexion"
+
+msgid "Invalid suggested score from AI."
+msgstr "Le score suggéré par l'IA n'est pas valide."
+
+msgid "No deadline"
+msgstr "Sans date limite"
+
+msgid "Responsive"
+msgstr "Adaptative"
+
+msgid "Open chat"
+msgstr "Ouvrir le chat"
+
+msgid "Chat dock"
+msgstr "Panneau de chat"
+
+msgid "You must be logged in to subscribe to a course."
+msgstr "Vous devez être connecté pour vous inscrire à un cours."
+
+msgid "You have successfully subscribed to this course."
+msgstr "Vous êtes maintenant inscrit à ce cours."
+
+msgid "Graph"
+msgstr "Graphique"
+
+msgid "Certificate available"
+msgstr "Certificat disponible"
+
+msgid "Notifications panel"
+msgstr "Panneau de notifications"
+
+msgid "Course tool shortcuts"
+msgstr "Raccourcis vers les outils du cours"
+
+msgid "Only letters (a-z) and numbers (0-9) are allowed."
+msgstr "Seules les lettres (a-z) et les chiffres (0-9) sont autorisés."
+
+msgid "Graph Dependency Tree"
+msgstr "Graphique de l'arbre des dépendances"
+
+msgid "Generated preview"
+msgstr "Aperçu généré"
+
+msgid "Custom Image"
+msgstr "Image personnalisée"
+
+msgid "Session info"
+msgstr "Informations sur la session"
+
+msgid "Wall is still loading. Please try again."
+msgstr "Le mur est encore en cours de chargement. Veuillez réessayer."
+
+msgid "There was an error creating the post"
+msgstr "Une erreur s'est produite lors de la création de la publication"
+
+msgid "Preference bar chart"
+msgstr "Graphique en barres des préférences"
+
+msgid "Preference radar chart"
+msgstr "Graphique radar des préférences"
+
+msgid "Author avatar"
+msgstr "Avatar de l'auteur"
+
+msgid "Item picture"
+msgstr "Image de l'élément"
+
+msgid "Missing third party context."
+msgstr "Le contexte du tiers est manquant."
+
+msgid "No valid terms detected. Ensure each term is followed by its definition."
+msgstr "Aucun terme valide détecté. Assurez-vous que chaque terme est suivi de sa définition."
+
+msgid "Glossary terms imported."
+msgstr "Termes du glossaire importés."
+
+msgid "No terms were imported."
+msgstr "Aucun terme n'a été importé."
+
+msgid "Upload a Hot Potatoes ZIP or standalone HTML export. Include linked media files in a ZIP."
+msgstr "Envoyez un ZIP Hot Potatoes ou une exportation HTML autonome. Incluez les fichiers multimédias liés dans un ZIP."
+
+msgid "HTML activities"
+msgstr "Activités HTML"
+
+msgid "Linked learning path items"
+msgstr "Éléments liés dans des parcours"
+
+msgid "Activity attempts and teacher-assessed scores (latest 100). Scores are not automatically sent to Gradebook."
+msgstr "Tentatives de l'activité et scores attribués par l'enseignant (les 100 dernières). Les scores ne sont pas envoyés automatiquement au cahier de notes."
+
+msgid "Reviewed by user #%s"
+msgstr "Évalué par l'utilisateur n° %s"
+
+msgid "The reviewed score must be a whole number from 0 to 100."
+msgstr "Le score attribué doit être un nombre entier de 0 à 100."
+
+msgid "Remove this archive from the current course? This cannot be undone from this screen."
+msgstr "Retirer cette archive du cours actuel ? Cette action ne peut pas être annulée depuis cet écran."
+
+msgid "Hot Potatoes activity"
+msgstr "Activité Hot Potatoes"
+
+msgid "You must add at least one recipient."
+msgstr "Vous devez ajouter au moins un destinataire."
+
+msgid "Are you sure you want to delete it?"
+msgstr "Êtes-vous sûr de vouloir le supprimer ?"
+
+msgid "Copy JSON"
+msgstr "Copier le JSON"
+
+msgid "Certificate not accessible."
+msgstr "Certificat non accessible."
+
+msgid "Click"
+msgstr "Clic"
+
+msgid "Explore a branch or open the selected skill."
+msgstr "Explorez une branche ou ouvrez la compétence sélectionnée."
+
+msgid "Center"
+msgstr "Centre"
+
+msgid "Use the center of the wheel to return to the parent branch."
+msgstr "Utilisez le centre de la roue pour revenir à la branche parente."
+
+msgid "Open the skill search from anywhere in the explorer."
+msgstr "Ouvrez la recherche de compétences depuis n'importe quel endroit de l'explorateur."
+
+msgid "Move the pointer across the wheel to inspect depth and hierarchy."
+msgstr "Déplacez le pointeur sur la roue pour examiner la profondeur et la hiérarchie."
+
+msgid "User avatar"
+msgstr "Avatar de l'utilisateur"
+
+msgid "No user selected."
+msgstr "Aucun utilisateur sélectionné."
+
+msgid "Invitation sent successfully."
+msgstr "Invitation envoyée avec succès."
+
+msgid "An error occurred while sending the invitation."
+msgstr "Une erreur s'est produite lors de l'envoi de l'invitation."
+
+msgid "Failed to send message."
+msgstr "Impossible d'envoyer le message."
+
+msgid "An error occurred while sending the message."
+msgstr "Une erreur s'est produite lors de l'envoi du message."
+
+msgid "Social wall filters"
+msgstr "Filtres du mur social"
+
+msgid "Error fetching personal data."
+msgstr "Erreur lors de la récupération des données personnelles."
+
+msgid "User ID is not available."
+msgstr "L'ID de l'utilisateur n'est pas disponible."
+
+msgid "Explanation is required."
+msgstr "L'explication est obligatoire."
+
+msgid "Error submitting privacy request."
+msgstr "Erreur lors de l'envoi de la demande de confidentialité."
+
+msgid "Error accepting the term."
+msgstr "Erreur lors de l'acceptation des conditions."
+
+msgid "Error updating user data."
+msgstr "Erreur lors de la mise à jour des données de l'utilisateur."
+
+msgid "Search term ..."
+msgstr "Terme de recherche..."
+
+msgid "Late < 15 min"
+msgstr "Retard < 15 min"
+
+msgid "Late > 15 min"
+msgstr "Retard > 15 min"
+
+msgid "Absent, justified"
+msgstr "Absent, justifié"
+
+msgid "Text Block"
+msgstr "Bloc de texte"
+
+msgid "Image Block"
+msgstr "Bloc d'image"
+
+msgid "Button Block"
+msgstr "Bloc de bouton"

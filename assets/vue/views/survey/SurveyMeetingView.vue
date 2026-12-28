@@ -72,7 +72,7 @@
           :is-invalid="formSubmitted && !form.title.trim()"
           :label="t('Title')"
           :required="true"
-          error-text="Required field"
+          :error-text="t('Required field')"
           name="survey_title"
         />
 

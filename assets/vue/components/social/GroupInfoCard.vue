@@ -111,8 +111,8 @@ const selectedFile = ref(null)
 const defaultGroupImage = "/img/icons/64/group_na.png"
 
 const permissionsOptions = [
-  { label: "Open", value: 1 },
-  { label: "Closed", value: 2 },
+  { label: t("Open"), value: 1 },
+  { label: t("Closed"), value: 2 },
 ]
 
 const editGroupForm = ref({

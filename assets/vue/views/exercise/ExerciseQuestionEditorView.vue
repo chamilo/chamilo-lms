@@ -2792,19 +2792,19 @@ const draggablePositionSelectOptions = computed(() =>
 )
 
 const matchingOrientationOptions = [
-  { label: "Horizontal", value: "h" },
-  { label: "Vertical", value: "v" },
+  { label: t("Horizontal"), value: "h" },
+  { label: t("Vertical"), value: "v" },
 ]
 
 const hotspotTypeOptions = [
-  { label: "Square", value: "square" },
-  { label: "Ellipse", value: "circle" },
-  { label: "Polygon", value: "poly" },
+  { label: t("Square"), value: "square" },
+  { label: t("Ellipse"), value: "circle" },
+  { label: t("Polygon"), value: "poly" },
 ]
 
 const hotspotDelineationTypeOptions = [
-  { label: "Delineation", value: "delineation" },
-  { label: "Area to avoid", value: "oar" },
+  { label: t("Delineation"), value: "delineation" },
+  { label: t("Area to avoid"), value: "oar" },
 ]
 
 const currentHotspotTypeOptions = computed(() =>

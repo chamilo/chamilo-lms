@@ -47717,3 +47717,279 @@ msgstr "The export could not be completed."
 
 msgid "Value is required"
 msgstr "Value is required"
+
+msgid "Post detail"
+msgstr "Post detail"
+
+msgid "Exercises"
+msgstr "Exercises"
+
+msgid "Import exercises QTI2"
+msgstr "Import exercises QTI2"
+
+msgid "Exercise overview"
+msgstr "Exercise overview"
+
+msgid "Edit exercise"
+msgstr "Edit exercise"
+
+msgid "Exercise player"
+msgstr "Exercise player"
+
+msgid "Exercise result"
+msgstr "Exercise result"
+
+msgid "Session report"
+msgstr "Session report"
+
+msgid "Message report"
+msgstr "Message report"
+
+msgid "Sheet list"
+msgstr "Sheet list"
+
+msgid "Add calendar"
+msgstr "Add calendar"
+
+msgid "Tablet view"
+msgstr "Tablet view"
+
+msgid "Course invitations"
+msgstr "Course invitations"
+
+msgid "Confidential reporting"
+msgstr "Confidential reporting"
+
+msgid "Sent files"
+msgstr "Sent files"
+
+msgid "Edit folder"
+msgstr "Edit folder"
+
+msgid "Advanced access"
+msgstr "Advanced access"
+
+msgid "Wiki reports"
+msgstr "Wiki reports"
+
+msgid "Left logo"
+msgstr "Left logo"
+
+msgid "Center logo"
+msgstr "Center logo"
+
+msgid "Right logo"
+msgstr "Right logo"
+
+msgid "Seal"
+msgstr "Seal"
+
+msgid "Signature 1"
+msgstr "Signature 1"
+
+msgid "Signature 2"
+msgstr "Signature 2"
+
+msgid "Signature 3"
+msgstr "Signature 3"
+
+msgid "Signature 4"
+msgstr "Signature 4"
+
+msgid "Score - Only best attempts"
+msgstr "Score - Only best attempts"
+
+msgid "Login captcha"
+msgstr "Login captcha"
+
+msgid "Invalid suggested score from AI."
+msgstr "Invalid suggested score from AI."
+
+msgid "No deadline"
+msgstr "No deadline"
+
+msgid "Responsive"
+msgstr "Responsive"
+
+msgid "Open chat"
+msgstr "Open chat"
+
+msgid "Chat dock"
+msgstr "Chat dock"
+
+msgid "You must be logged in to subscribe to a course."
+msgstr "You must be logged in to subscribe to a course."
+
+msgid "You have successfully subscribed to this course."
+msgstr "You have successfully subscribed to this course."
+
+msgid "Graph"
+msgstr "Graph"
+
+msgid "Certificate available"
+msgstr "Certificate available"
+
+msgid "Notifications panel"
+msgstr "Notifications panel"
+
+msgid "Course tool shortcuts"
+msgstr "Course tool shortcuts"
+
+msgid "Only letters (a-z) and numbers (0-9) are allowed."
+msgstr "Only letters (a-z) and numbers (0-9) are allowed."
+
+msgid "Graph Dependency Tree"
+msgstr "Graph Dependency Tree"
+
+msgid "Generated preview"
+msgstr "Generated preview"
+
+msgid "Custom Image"
+msgstr "Custom Image"
+
+msgid "Session info"
+msgstr "Session info"
+
+msgid "Wall is still loading. Please try again."
+msgstr "Wall is still loading. Please try again."
+
+msgid "There was an error creating the post"
+msgstr "There was an error creating the post"
+
+msgid "Preference bar chart"
+msgstr "Preference bar chart"
+
+msgid "Preference radar chart"
+msgstr "Preference radar chart"
+
+msgid "Author avatar"
+msgstr "Author avatar"
+
+msgid "Item picture"
+msgstr "Item picture"
+
+msgid "Missing third party context."
+msgstr "Missing third party context."
+
+msgid "No valid terms detected. Ensure each term is followed by its definition."
+msgstr "No valid terms detected. Ensure each term is followed by its definition."
+
+msgid "Glossary terms imported."
+msgstr "Glossary terms imported."
+
+msgid "No terms were imported."
+msgstr "No terms were imported."
+
+msgid "Upload a Hot Potatoes ZIP or standalone HTML export. Include linked media files in a ZIP."
+msgstr "Upload a Hot Potatoes ZIP or standalone HTML export. Include linked media files in a ZIP."
+
+msgid "HTML activities"
+msgstr "HTML activities"
+
+msgid "Linked learning path items"
+msgstr "Linked learning path items"
+
+msgid "Activity attempts and teacher-assessed scores (latest 100). Scores are not automatically sent to Gradebook."
+msgstr "Activity attempts and teacher-assessed scores (latest 100). Scores are not automatically sent to Gradebook."
+
+msgid "Reviewed by user #%s"
+msgstr "Reviewed by user #%s"
+
+msgid "The reviewed score must be a whole number from 0 to 100."
+msgstr "The reviewed score must be a whole number from 0 to 100."
+
+msgid "Remove this archive from the current course? This cannot be undone from this screen."
+msgstr "Remove this archive from the current course? This cannot be undone from this screen."
+
+msgid "Hot Potatoes activity"
+msgstr "Hot Potatoes activity"
+
+msgid "You must add at least one recipient."
+msgstr "You must add at least one recipient."
+
+msgid "Are you sure you want to delete it?"
+msgstr "Are you sure you want to delete it?"
+
+msgid "Copy JSON"
+msgstr "Copy JSON"
+
+msgid "Certificate not accessible."
+msgstr "Certificate not accessible."
+
+msgid "Click"
+msgstr "Click"
+
+msgid "Explore a branch or open the selected skill."
+msgstr "Explore a branch or open the selected skill."
+
+msgid "Center"
+msgstr "Center"
+
+msgid "Use the center of the wheel to return to the parent branch."
+msgstr "Use the center of the wheel to return to the parent branch."
+
+msgid "Open the skill search from anywhere in the explorer."
+msgstr "Open the skill search from anywhere in the explorer."
+
+msgid "Move the pointer across the wheel to inspect depth and hierarchy."
+msgstr "Move the pointer across the wheel to inspect depth and hierarchy."
+
+msgid "User avatar"
+msgstr "User avatar"
+
+msgid "No user selected."
+msgstr "No user selected."
+
+msgid "Invitation sent successfully."
+msgstr "Invitation sent successfully."
+
+msgid "An error occurred while sending the invitation."
+msgstr "An error occurred while sending the invitation."
+
+msgid "Failed to send message."
+msgstr "Failed to send message."
+
+msgid "An error occurred while sending the message."
+msgstr "An error occurred while sending the message."
+
+msgid "Social wall filters"
+msgstr "Social wall filters"
+
+msgid "Error fetching personal data."
+msgstr "Error fetching personal data."
+
+msgid "User ID is not available."
+msgstr "User ID is not available."
+
+msgid "Explanation is required."
+msgstr "Explanation is required."
+
+msgid "Error submitting privacy request."
+msgstr "Error submitting privacy request."
+
+msgid "Error accepting the term."
+msgstr "Error accepting the term."
+
+msgid "Error updating user data."
+msgstr "Error updating user data."
+
+msgid "Search term ..."
+msgstr "Search term ..."
+
+msgid "Late < 15 min"
+msgstr "Late < 15 min"
+
+msgid "Late > 15 min"
+msgstr "Late > 15 min"
+
+msgid "Absent, justified"
+msgstr "Absent, justified"
+
+msgid "Text Block"
+msgstr "Text Block"
+
+msgid "Image Block"
+msgstr "Image Block"
+
+msgid "Button Block"
+msgstr "Button Block"

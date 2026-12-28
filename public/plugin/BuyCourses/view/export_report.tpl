@@ -177,7 +177,7 @@
                                     {% if sale.status == -1 %}
                                         <span class="inline-flex items-center rounded-full bg-danger px-3 py-1 text-xs font-semibold text-white">{{ sale.status_label|e }}</span>
                                     {% elseif sale.status == 0 %}
-                                        <span class="inline-flex items-center rounded-full bg-warning px-3 py-1 text-xs font-semibold text-white">{{ sale.status_label|e }}</span>
+                                        <span class="inline-flex items-center rounded-full bg-warning px-3 py-1 text-xs font-semibold text-gray-90">{{ sale.status_label|e }}</span>
                                     {% elseif sale.status == 1 %}
                                         <span class="inline-flex items-center rounded-full bg-success px-3 py-1 text-xs font-semibold text-white">{{ sale.status_label|e }}</span>
                                     {% else %}

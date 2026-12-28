@@ -47341,6 +47341,12 @@ msgstr "Kendu ikastaroak"
 msgid "Line %s: missing course code or URL."
 msgstr "%s. lerroa: ikastaroaren kodea edo URLa falta da."
 
+msgid "Display users' online status"
+msgstr "Erakutsi erabiltzaileen konexio-egoera"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "Nork ikus dezakeen linean dauden erabiltzaileen zerrenda. «Ez» aukerarekin, erabiltzaileek lagunen eta txateko kontaktuen konexio-egoera soilik ikusten dute."
+
 msgid "Line %s: course '%s' not found."
 msgstr "%s. lerroa: '%s' ikastaroa ez da aurkitu."
 
@@ -47377,8 +47383,3 @@ msgstr "Terminoak"
 msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 msgstr "Sortu glosategiko iradokizunak AArekin, berrikusi/editatu emaitza, eta gero inportatu ikastaroaren glosategira."
 
-msgid "Display users' online status"
-msgstr "Erakutsi erabiltzaileen konexio-egoera"
-
-msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
-msgstr "Nork ikus dezakeen linean dauden erabiltzaileen zerrenda. «Ez» aukerarekin, erabiltzaileek lagunen eta txateko kontaktuen konexio-egoera soilik ikusten dute."

@@ -321,7 +321,7 @@
                         icon="copy"
                         only-icon
                         size="small"
-                        type="warning"
+                        type="secondary-text"
                         @click="duplicateQuestion(question)"
                       />
                       <BaseButton
@@ -330,7 +330,7 @@
                         icon="delete"
                         only-icon
                         size="small"
-                        type="danger"
+                        type="danger-text"
                         @click="confirmDeleteQuestion(question)"
                       />
                     </div>

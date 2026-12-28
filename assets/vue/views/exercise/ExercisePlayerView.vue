@@ -1476,7 +1476,7 @@
 
           <div
             v-if="showReviewLaterOption(question) && (!isReadingQuestion(question) || isReadingComplete(question))"
-            class="mt-4 rounded-lg border border-info-border bg-support-1 p-3 text-sm text-support-4"
+            class="mt-4 rounded-lg border border-info bg-support-1 p-3 text-sm text-support-4"
           >
             <BaseCheckbox
               :id="`exercise-review-later-${question.id}`"
@@ -1568,7 +1568,7 @@
 
         <div
           v-if="requiresSavedAnswerConfirmation"
-          class="rounded-xl border border-info-border bg-support-1 p-4 text-sm text-support-4"
+          class="rounded-xl border border-info bg-support-1 p-4 text-sm text-support-4"
         >
           <BaseCheckbox
             id="exercise-confirm-saved-answers"

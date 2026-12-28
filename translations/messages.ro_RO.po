@@ -47350,6 +47350,12 @@ msgstr "Eliminare cursuri"
 msgid "Line %s: missing course code or URL."
 msgstr "Linia %s: lipsește codul cursului sau URL-ul."
 
+msgid "Display users' online status"
+msgstr "Afișează starea online a utilizatorilor"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "Cine poate vedea lista utilizatorilor online. Cu opțiunea „Nu”, utilizatorii văd doar starea online a prietenilor și a contactelor lor de chat."
+
 msgid "Line %s: course '%s' not found."
 msgstr "Linia %s: cursul '%s' nu a fost găsit."
 
@@ -47386,8 +47392,3 @@ msgstr "Termeni"
 msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 msgstr "Generați sugestii de glosar cu IA, revizuiți/editați rezultatul, apoi importați-l în glosarul cursului."
 
-msgid "Display users' online status"
-msgstr "Afișează starea online a utilizatorilor"
-
-msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
-msgstr "Cine poate vedea lista utilizatorilor online. Cu opțiunea „Nu”, utilizatorii văd doar starea online a prietenilor și a contactelor lor de chat."

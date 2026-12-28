@@ -47379,6 +47379,12 @@ msgstr "ລຶບຫຼັກສູດ"
 msgid "Line %s: missing course code or URL."
 msgstr "ແຖວ %s: ຂາດລະຫັດຫຼັກສູດ ຫຼື URL."
 
+msgid "Display users' online status"
+msgstr ""
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr ""
+
 msgid "Line %s: course '%s' not found."
 msgstr "ແຖວ %s: ບໍ່ພົບຫຼັກສູດ '%s'."
 
@@ -47415,8 +47421,3 @@ msgstr "ຄຳສັບ"
 msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 msgstr "ສ້າງຄຳແນະນຳຄຳສັບດ້ວຍ AI, ກວດສອບ/ແກ້ໄຂຜົນ, ແລ້ວນຳເຂົ້າໃສ່ຄຳສັບຂອງຫຼັກສູດ."
 
-msgid "Display users' online status"
-msgstr ""
-
-msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
-msgstr ""

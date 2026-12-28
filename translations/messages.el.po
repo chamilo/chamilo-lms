@@ -47349,6 +47349,12 @@ msgstr "Αφαίρεση μαθημάτων"
 msgid "Line %s: missing course code or URL."
 msgstr "Γραμμή %s: λείπει ο κωδικός μαθήματος ή το URL."
 
+msgid "Display users' online status"
+msgstr "Εμφάνιση της κατάστασης σύνδεσης των χρηστών"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "Ποιος μπορεί να δει τη λίστα των συνδεδεμένων χρηστών. Με την επιλογή «Όχι», οι χρήστες βλέπουν μόνο την κατάσταση σύνδεσης των φίλων και των επαφών συνομιλίας τους."
+
 msgid "Line %s: course '%s' not found."
 msgstr "Γραμμή %s: το μάθημα '%s' δεν βρέθηκε."
 
@@ -47385,8 +47391,3 @@ msgstr "Όροι"
 msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 msgstr "Δημιουργήστε προτάσεις γλωσσαρίου με AI, ελέγξτε/επεξεργαστείτε το αποτέλεσμα και στη συνέχεια εισαγάγετέ το στο γλωσσάριο του μαθήματος."
 
-msgid "Display users' online status"
-msgstr "Εμφάνιση της κατάστασης σύνδεσης των χρηστών"
-
-msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
-msgstr "Ποιος μπορεί να δει τη λίστα των συνδεδεμένων χρηστών. Με την επιλογή «Όχι», οι χρήστες βλέπουν μόνο την κατάσταση σύνδεσης των φίλων και των επαφών συνομιλίας τους."

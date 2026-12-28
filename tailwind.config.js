@@ -85,13 +85,11 @@ module.exports = {
       },
       info: {
         DEFAULT: colorWithOpacity("--color-info-base"),
-        border: colorTint("--color-info-base", 0.3),
         hover: colorShade("--color-info-base", 88),
         "button-text": colorWithOpacity("--color-info-button-text"),
       },
       warning: {
         DEFAULT: colorWithOpacity("--color-warning-base"),
-        border: colorTint("--color-warning-base", 0.3),
         hover: colorShade("--color-warning-base", 88),
         "button-text": colorWithOpacity("--color-warning-button-text"),
       },

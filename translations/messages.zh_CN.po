@@ -47336,6 +47336,12 @@ msgstr "移除课程"
 msgid "Line %s: missing course code or URL."
 msgstr "第 %s 行：缺少课程代码或 URL。"
 
+msgid "Display users' online status"
+msgstr "显示用户在线状态"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "谁可以查看在线用户列表。选择“否”时，用户只能看到其好友和聊天联系人的在线状态。"
+
 msgid "Line %s: course '%s' not found."
 msgstr "第 %s 行：未找到课程“%s”。"
 
@@ -47372,8 +47378,3 @@ msgstr "术语"
 msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 msgstr "使用 AI 生成术语表建议，审核/编辑结果，然后导入到课程术语表。"
 
-msgid "Display users' online status"
-msgstr "显示用户在线状态"
-
-msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
-msgstr "谁可以查看在线用户列表。选择“否”时，用户只能看到其好友和聊天联系人的在线状态。"

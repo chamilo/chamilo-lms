@@ -6696,5 +6696,8 @@
     "Square": "Mraba",
     "Polygon": "Poligoni",
     "Session requirements": "Mahitaji ya kikao",
-    "Sessions that depend on this session": "Vikaovitokavyitegemezeavikao hivi"
+    "Sessions that depend on this session": "Vikaovitokavyitegemezeavikao hivi",
+    "Delete from group": "Futa kutoka kwenye kikundi",
+    "Remove moderator": "Ondoa msimamizi",
+    "User updated to reader": "Mtumiaji amebadilishwa kuwa msomaji"
 }

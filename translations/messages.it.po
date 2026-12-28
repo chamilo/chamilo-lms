@@ -47350,6 +47350,12 @@ msgstr "Rimuovi corsi"
 msgid "Line %s: missing course code or URL."
 msgstr "Riga %s: codice corso o URL mancante."
 
+msgid "Display users' online status"
+msgstr "Mostra lo stato online degli utenti"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "Chi può vedere l'elenco degli utenti online. Con «No», gli utenti vedono solo lo stato online dei propri amici e dei contatti della chat."
+
 msgid "Line %s: course '%s' not found."
 msgstr "Riga %s: corso '%s' non trovato."
 
@@ -47386,8 +47392,3 @@ msgstr "Termini"
 msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 msgstr "Genera suggerimenti per il glossario con l'IA, rivedi/modifica il risultato, quindi importalo nel glossario del corso."
 
-msgid "Display users' online status"
-msgstr "Mostra lo stato online degli utenti"
-
-msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
-msgstr "Chi può vedere l'elenco degli utenti online. Con «No», gli utenti vedono solo lo stato online dei propri amici e dei contatti della chat."

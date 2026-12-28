@@ -47335,6 +47335,12 @@ msgstr "Fjern kurs"
 msgid "Line %s: missing course code or URL."
 msgstr "Linje %s: manglende kurskode eller URL."
 
+msgid "Display users' online status"
+msgstr "Vis brukernes onlinestatus"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "Hvem som kan se listen over påloggede brukere. Med «Nei» ser brukerne bare onlinestatusen til vennene og chat-kontaktene sine."
+
 msgid "Line %s: course '%s' not found."
 msgstr "Linje %s: kurset '%s' ble ikke funnet."
 
@@ -47371,8 +47377,3 @@ msgstr "Termer"
 msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 msgstr "Generer ordlisteforslag med KI, gjennomgå/rediger resultatet, og importer det deretter til kursordlisten."
 
-msgid "Display users' online status"
-msgstr "Vis brukernes onlinestatus"
-
-msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
-msgstr "Hvem som kan se listen over påloggede brukere. Med «Nei» ser brukerne bare onlinestatusen til vennene og chat-kontaktene sine."

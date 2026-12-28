@@ -47330,6 +47330,12 @@ msgstr "Gjave cors"
 msgid "Line %s: missing course code or URL."
 msgstr "Rie %s: al mancje il codiç dal cors o la URL."
 
+msgid "Display users' online status"
+msgstr ""
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr ""
+
 msgid "Line %s: course '%s' not found."
 msgstr "Rie %s: cors '%s' no cjatât."
 
@@ -47366,8 +47372,3 @@ msgstr "Tiermins"
 msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 msgstr "Gjenere sugjeriments di glossari cun AI, revise/modifiche il risultât, po importe lu tal glossari dal cors."
 
-msgid "Display users' online status"
-msgstr ""
-
-msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
-msgstr ""

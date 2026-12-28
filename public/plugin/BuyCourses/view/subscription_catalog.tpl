@@ -180,7 +180,7 @@
                             {{ 'TheUserIsAlreadyRegisteredInTheCourse'|get_plugin_lang('BuyCoursesPlugin') }}
                         </div>
                         {% elseif course.enrolled == 'TMP' %}
-                        <div class="rounded-2xl border border-info-border bg-support-2 px-4 py-3 text-sm text-gray-90">
+                        <div class="alert alert-info mb-0">
                             {{ 'WaitingToReceiveThePayment'|get_plugin_lang('BuyCoursesPlugin') }}
                         </div>
                         {% else %}
@@ -291,7 +291,7 @@
                             {{ 'TheUserIsAlreadyRegisteredInTheSession'|get_plugin_lang('BuyCoursesPlugin') }}
                         </div>
                         {% elseif session.enrolled == 'TMP' %}
-                        <div class="rounded-2xl border border-info-border bg-support-2 px-4 py-3 text-sm text-gray-90">
+                        <div class="alert alert-info mb-0">
                             {{ 'WaitingToReceiveThePayment'|get_plugin_lang('BuyCoursesPlugin') }}
                         </div>
                         {% else %}

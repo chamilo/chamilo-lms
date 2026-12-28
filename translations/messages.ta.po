@@ -47334,6 +47334,12 @@ msgstr "பாடநெறிகளை அகற்று"
 msgid "Line %s: missing course code or URL."
 msgstr "வரி %s: பாடநெறி குறியீடு அல்லது URL இல்லை."
 
+msgid "Display users' online status"
+msgstr "பயனர்களின் ஆன்லைன் நிலையைக் காட்டு"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "ஆன்லைனில் உள்ள பயனர்களின் பட்டியலை யார் பார்க்கலாம். \"இல்லை\" எனில், பயனர்கள் தங்கள் நண்பர்கள் மற்றும் அரட்டைத் தொடர்புகளின் ஆன்லைன் நிலையை மட்டுமே காண்பார்கள்."
+
 msgid "Line %s: course '%s' not found."
 msgstr "வரி %s: பாடநெறி '%s' கிடைக்கவில்லை."
 
@@ -47370,8 +47376,3 @@ msgstr "சொற்கள்"
 msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 msgstr "AI மூலம் சொற்களஞ்சிய பரிந்துரைகளை உருவாக்கி, முடிவை மதிப்பாய்வு/திருத்தி, பின்னர் பாடநெறி சொற்களஞ்சியத்தில் இறக்குமதி செய்யவும்."
 
-msgid "Display users' online status"
-msgstr "பயனர்களின் ஆன்லைன் நிலையைக் காட்டு"
-
-msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
-msgstr "ஆன்லைனில் உள்ள பயனர்களின் பட்டியலை யார் பார்க்கலாம். \"இல்லை\" எனில், பயனர்கள் தங்கள் நண்பர்கள் மற்றும் அரட்டைத் தொடர்புகளின் ஆன்லைன் நிலையை மட்டுமே காண்பார்கள்."

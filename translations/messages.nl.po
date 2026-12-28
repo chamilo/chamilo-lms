@@ -49414,6 +49414,12 @@ msgstr "Cursussen verwijderen"
 msgid "Line %s: missing course code or URL."
 msgstr "Regel %s: ontbrekende cursuscode of URL."
 
+msgid "Display users' online status"
+msgstr "Online-status van gebruikers weergeven"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "Wie de lijst van online gebruikers kan zien. Bij „Nee” zien gebruikers alleen de online-status van hun vrienden en chatcontacten."
+
 msgid "Line %s: course '%s' not found."
 msgstr "Regel %s: cursus '%s' niet gevonden."
 
@@ -49450,8 +49456,3 @@ msgstr "Termen"
 msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 msgstr "Genereer woordenlijstvoorstellen met AI, controleer/bewerk het resultaat en importeer het daarna in de cursuswoordenlijst."
 
-msgid "Display users' online status"
-msgstr "Online-status van gebruikers weergeven"
-
-msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
-msgstr "Wie de lijst van online gebruikers kan zien. Bij „Nee” zien gebruikers alleen de online-status van hun vrienden en chatcontacten."

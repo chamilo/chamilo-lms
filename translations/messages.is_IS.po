@@ -47335,6 +47335,12 @@ msgstr "Fjarlægja námskeið"
 msgid "Line %s: missing course code or URL."
 msgstr "Lína %s: vantar námskeiðskóða eða vefslóð."
 
+msgid "Display users' online status"
+msgstr "Sýna nettengingarstöðu notenda"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "Hverjir geta séð lista yfir notendur á netinu. Með „Nei“ sjá notendur aðeins nettengingarstöðu vina sinna og spjallsambanda."
+
 msgid "Line %s: course '%s' not found."
 msgstr "Lína %s: námskeið '%s' fannst ekki."
 
@@ -47371,8 +47377,3 @@ msgstr "Hugtök"
 msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 msgstr "Búðu til tillögur að orðasafni með gervigreind, yfirfarðu/breyttu niðurstöðunni og flyttu hana síðan inn í orðasafn námskeiðsins."
 
-msgid "Display users' online status"
-msgstr "Sýna nettengingarstöðu notenda"
-
-msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
-msgstr "Hverjir geta séð lista yfir notendur á netinu. Með „Nei“ sjá notendur aðeins nettengingarstöðu vina sinna og spjallsambanda."

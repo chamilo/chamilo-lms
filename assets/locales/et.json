@@ -6696,5 +6696,8 @@
     "Square": "Ruut",
     "Polygon": "Hulknurk",
     "Session requirements": "Sessiooni nõuded",
-    "Sessions that depend on this session": "Selle seansist sõltuvad seansid"
+    "Sessions that depend on this session": "Selle seansist sõltuvad seansid",
+    "Delete from group": "Eemalda grupist",
+    "Remove moderator": "Eemalda moderaator",
+    "User updated to reader": "Kasutaja muudetud lugejaks"
 }

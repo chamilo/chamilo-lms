@@ -48914,6 +48914,12 @@ msgstr "Zeile %s: Kurs '%s' ist bereits '%s' zugewiesen."
 msgid "Line %s: course '%s' successfully assigned to '%s'."
 msgstr "Zeile %s: Kurs '%s' erfolgreich '%s' zugewiesen."
 
+msgid "Display users' online status"
+msgstr "Online-Status der Nutzer anzeigen"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "Wer die Liste der Online-Nutzer sehen kann. Bei „Nein“ sehen Nutzer nur den Online-Status ihrer Freunde und Chat-Kontakte."
+
 msgid "Line %s: course '%s' removed from '%s'."
 msgstr "Zeile %s: Kurs '%s' aus '%s' entfernt."
 
@@ -48941,8 +48947,11 @@ msgstr "Begriffe"
 msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 msgstr "Glossarvorschläge mit KI generieren, das Ergebnis prüfen/bearbeiten und anschließend in das Kursglossar importieren."
 
-msgid "Display users' online status"
-msgstr "Online-Status der Nutzer anzeigen"
+msgid "Highlighted in the gradebook"
+msgstr "Markierung im Notenbuch"
 
-msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
-msgstr "Wer die Liste der Online-Nutzer sehen kann. Bei „Nein“ sehen Nutzer nur den Online-Status ihrer Freunde und Chat-Kontakte."
+msgid "Yellow"
+msgstr "Gelb"
+
+msgid "Green"
+msgstr "Grün"

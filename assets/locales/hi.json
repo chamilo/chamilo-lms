@@ -6696,5 +6696,8 @@
     "Square": "वर्ग",
     "Polygon": "बहुभुज",
     "Session requirements": "सत्र आवश्यकताएँ",
-    "Sessions that depend on this session": "इस सत्र पर निर्भर सत्र"
+    "Sessions that depend on this session": "इस सत्र पर निर्भर सत्र",
+    "Delete from group": "समूह से हटाएँ",
+    "Remove moderator": "मॉडरेटर हटाएँ",
+    "User updated to reader": "उपयोगकर्ता को पाठक में अपडेट किया गया"
 }

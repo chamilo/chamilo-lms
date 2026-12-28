@@ -47349,6 +47349,12 @@ msgstr "Odstrániť kurzy"
 msgid "Line %s: missing course code or URL."
 msgstr "Riadok %s: chýba kód kurzu alebo URL."
 
+msgid "Display users' online status"
+msgstr "Zobrazovať online stav používateľov"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "Kto môže vidieť zoznam online používateľov. Pri voľbe „Nie“ vidia používatelia iba online stav svojich priateľov a kontaktov v chate."
+
 msgid "Line %s: course '%s' not found."
 msgstr "Riadok %s: kurz '%s' sa nenašiel."
 
@@ -47385,8 +47391,3 @@ msgstr "Termíny"
 msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 msgstr "Vygenerujte návrhy glosára pomocou AI, skontrolujte/upravte výsledok a potom ho importujte do glosára kurzu."
 
-msgid "Display users' online status"
-msgstr "Zobrazovať online stav používateľov"
-
-msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
-msgstr "Kto môže vidieť zoznam online používateľov. Pri voľbe „Nie“ vidia používatelia iba online stav svojich priateľov a kontaktov v chate."

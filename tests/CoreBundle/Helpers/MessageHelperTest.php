@@ -151,6 +151,47 @@ final class MessageHelperTest extends KernelTestCase
         self::assertCount(1, array_unique(array_map(strlen(...), $bodies)), 'The heading is not repeated.');
     }
 
+    public function testTheEmailOfAGroupSaysWhoWrote(): void
+    {
+        $group = $this->createGroupOf('msg_author', 'msg_member');
+        $author = $this->getUser('msg_author');
+        $author->setFirstname('Jane')->setLastname('Writer');
+        $this->getEntityManager()->flush();
+        $this->logInAs($author);
+        $this->helper->send($this->post($group, 'Text', $author));
+
+        self::assertCount(1, $this->getEmails(), 'The author does not receive his own post.');
+        $email = $this->getEmails()[0];
+        self::assertStringEndsWith('in group Senders - Jane Writer', (string) $email->getSubject());
+        self::assertStringContainsString('/social?uid='.$author->getId().'"  >Jane Writer</a>', (string) $email->getHtmlBody());
+    }
+
+    public function testOnlyTheMembersOfTheGroupReceiveItsPosts(): void
+    {
+        $relationTypes = [
+            'msg_invited' => Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION,
+            'msg_requester' => Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION_SENT_BY_USER,
+            'msg_admin' => Usergroup::GROUP_USER_PERMISSION_ADMIN,
+            'msg_moderator' => Usergroup::GROUP_USER_PERMISSION_MODERATOR,
+            'msg_reader' => Usergroup::GROUP_USER_PERMISSION_READER,
+            'msg_legacy_reader' => 0,
+        ];
+        $group = $this->createGroupOf(...array_keys($relationTypes));
+        $relations = $this->getEntityManager()->getRepository(UsergroupRelUser::class);
+        foreach ($relationTypes as $username => $relationType) {
+            $relations->findOneBy(['usergroup' => $group, 'user' => $this->getUser($username)])->setRelationType($relationType);
+        }
+        $this->getEntityManager()->flush();
+        $this->helper->send($this->post($group, 'Text'));
+
+        $recipients = array_map(static fn (Email $email): string => $email->getTo()[0]->getAddress(), $this->getEmails());
+        $members = array_map(
+            fn (string $username): string => (string) $this->getUser($username)->getEmail(),
+            ['msg_admin', 'msg_moderator', 'msg_reader', 'msg_legacy_reader']
+        );
+        self::assertEqualsCanonicalizing($members, $recipients);
+    }
+
     public function testAPostIsChangedOnlyByItsAuthorAModeratorOrAnAdministrator(): void
     {
         $group = $this->createGroupOf('msg_author', 'msg_other');

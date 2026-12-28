@@ -47334,6 +47334,12 @@ msgstr "Hapus kursus"
 msgid "Line %s: missing course code or URL."
 msgstr "Baris %s: kode kursus atau URL hilang."
 
+msgid "Display users' online status"
+msgstr "Tampilkan status online pengguna"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "Siapa yang dapat melihat daftar pengguna online. Dengan \"Tidak\", pengguna hanya melihat status online teman dan kontak obrolan mereka."
+
 msgid "Line %s: course '%s' not found."
 msgstr "Baris %s: kursus '%s' tidak ditemukan."
 
@@ -47370,8 +47376,3 @@ msgstr "Istilah"
 msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 msgstr "Buat saran glosarium dengan AI, tinjau/edit hasilnya, lalu impor ke glosarium kursus."
 
-msgid "Display users' online status"
-msgstr "Tampilkan status online pengguna"
-
-msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
-msgstr "Siapa yang dapat melihat daftar pengguna online. Dengan \"Tidak\", pengguna hanya melihat status online teman dan kontak obrolan mereka."

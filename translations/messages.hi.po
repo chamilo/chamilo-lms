@@ -47330,6 +47330,12 @@ msgstr "पाठ्यक्रम हटाएँ"
 msgid "Line %s: missing course code or URL."
 msgstr "पंक्ति %s: पाठ्यक्रम कोड या URL अनुपलब्ध।"
 
+msgid "Display users' online status"
+msgstr "उपयोगकर्ताओं की ऑनलाइन स्थिति दिखाएँ"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "ऑनलाइन उपयोगकर्ताओं की सूची कौन देख सकता है। \"नहीं\" चुनने पर उपयोगकर्ता केवल अपने मित्रों और चैट संपर्कों की ऑनलाइन स्थिति देखते हैं।"
+
 msgid "Line %s: course '%s' not found."
 msgstr "पंक्ति %s: पाठ्यक्रम '%s' नहीं मिला।"
 
@@ -47366,8 +47372,3 @@ msgstr "पद"
 msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 msgstr "AI से शब्दावली सुझाव उत्पन्न करें, परिणाम की समीक्षा/संपादन करें, फिर उसे पाठ्यक्रम शब्दावली में आयात करें।"
 
-msgid "Display users' online status"
-msgstr "उपयोगकर्ताओं की ऑनलाइन स्थिति दिखाएँ"
-
-msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
-msgstr "ऑनलाइन उपयोगकर्ताओं की सूची कौन देख सकता है। \"नहीं\" चुनने पर उपयोगकर्ता केवल अपने मित्रों और चैट संपर्कों की ऑनलाइन स्थिति देखते हैं।"

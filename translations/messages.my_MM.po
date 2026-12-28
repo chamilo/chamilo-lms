@@ -47334,6 +47334,12 @@ msgstr "သင်တန်းများ ဖယ်ရှားရန်"
 msgid "Line %s: missing course code or URL."
 msgstr "လိုင်း %s: သင်တန်းကုဒ် သို့မဟုတ် URL ပျောက်နေသည်။"
 
+msgid "Display users' online status"
+msgstr ""
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr ""
+
 msgid "Line %s: course '%s' not found."
 msgstr "လိုင်း %s: သင်တန်း '%s' ကို မတွေ့ပါ။"
 
@@ -47370,8 +47376,3 @@ msgstr "ဝေါဟာရများ"
 msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 msgstr "AI ဖြင့် ဝေါဟာရအဘိဓာန် အကြံပြုချက်များ ဖန်တီးပါ၊ ရလဒ်ကို စစ်ဆေး/တည်းဖြတ်ပြီးနောက် သင်တန်း ဝေါဟာရအဘိဓာန်သို့ တင်သွင်းပါ။"
 
-msgid "Display users' online status"
-msgstr ""
-
-msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
-msgstr ""

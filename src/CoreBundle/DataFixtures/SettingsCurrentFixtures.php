@@ -4315,6 +4315,51 @@ class SettingsCurrentFixtures extends Fixture implements FixtureGroupInterface
                     'title' => 'Extra user field used to search and name sessions',
                     'comment' => 'This setting defines the extra user field key (e.g., "company") that will be used to search for users and to define the name of the session when registering students from /admin-dashboard/register.',
                 ],
+                [
+                    'name' => 'session_subscription_requests_enabled',
+                    'title' => 'Enable session subscription requests',
+                    'comment' => 'Learners request their subscription to sessions that require it, and their student boss and/or an administrator approve it. Each session chooses its own mode.',
+                ],
+                [
+                    'name' => 'session_subscription_request_without_boss',
+                    'title' => 'Requests of learners without a student boss',
+                    'comment' => 'What happens when a session requires the approval of a student boss and the learner has none.',
+                ],
+                [
+                    'name' => 'session_subscription_request_max_sessions',
+                    'title' => 'Maximum sessions per year',
+                    'comment' => 'Sessions a learner can take in a year, pending requests included. 0 means no limit.',
+                ],
+                [
+                    'name' => 'session_subscription_request_max_hours',
+                    'title' => 'Maximum teaching hours per year',
+                    'comment' => 'Teaching hours a learner can take in a year, pending requests included. 0 means no limit.',
+                ],
+                [
+                    'name' => 'session_subscription_request_max_cost',
+                    'title' => 'Maximum cost per year',
+                    'comment' => 'Total cost of the sessions a learner can take in a year, pending requests included. 0 means no limit.',
+                ],
+                [
+                    'name' => 'session_subscription_request_year_start',
+                    'title' => 'First day of the year for yearly limits',
+                    'comment' => 'Month and day (MM-DD) on which the yearly limits start again.',
+                ],
+                [
+                    'name' => 'session_subscription_request_require_induction',
+                    'title' => 'Require the induction session',
+                    'comment' => 'A learner can only request a session after completing the induction session it names.',
+                ],
+                [
+                    'name' => 'session_subscription_request_link_days',
+                    'title' => 'Validity of the approval link sent by email, in days',
+                    'comment' => 'A student boss can decide on a request from the link in the email during this number of days.',
+                ],
+                [
+                    'name' => 'session_subscription_request_terms',
+                    'title' => 'Default terms for subscription requests',
+                    'comment' => 'Text learners accept when requesting a session that has no terms of its own. Leave empty to ask for no acceptance.',
+                ],
             ],
         ];
     }

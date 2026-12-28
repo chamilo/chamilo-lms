@@ -190,7 +190,7 @@ ob_start();
                 </div>
             <?php } else { ?>
                 <div class="p-6">
-                    <div class="rounded-2xl border border-warning-border bg-support-6 px-4 py-3 text-body-2 text-gray-90">
+                    <div class="alert alert-warning mb-0">
                         <?php echo htmlspecialchars($noExerciseLabel, ENT_QUOTES, 'UTF-8'); ?>
                     </div>
                 </div>

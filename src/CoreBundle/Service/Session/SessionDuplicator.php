@@ -101,7 +101,7 @@ final readonly class SessionDuplicator
             $extraFields[$name][$name] = $value['value'];
         }
 
-        return $this->sessionWriter->create(new NewSession(
+        $copy = $this->sessionWriter->create(new NewSession(
             $session->getTitle().' '.$this->translator->trans('Copy'),
             $startDate,
             $endDate,
@@ -118,6 +118,18 @@ final readonly class SessionDuplicator
             showDescription: (bool) $session->getShowDescription(),
             extraFields: $extraFields,
         ));
+
+        $copy
+            ->setSubscriptionRequestMode($session->getSubscriptionRequestMode())
+            ->setSeats($session->getSeats())
+            ->setTeachingHours($session->getTeachingHours())
+            ->setCost($session->getCost())
+            ->setSubscriptionTerms($session->getSubscriptionTerms())
+            ->setInductionSession($session->getInductionSession())
+        ;
+        $this->entityManager->flush();
+
+        return $copy;
     }
 
     public function copyHumanResourcesManagers(int $sessionId, int $copyId): void

@@ -6696,5 +6696,8 @@
     "Square": "正方形",
     "Polygon": "多邊形",
     "Session requirements": "工作坊需求",
-    "Sessions that depend on this session": "依賴此工作坊的工作坊"
+    "Sessions that depend on this session": "依賴此工作坊的工作坊",
+    "Delete from group": "從群組刪除",
+    "Remove moderator": "移除管理員",
+    "User updated to reader": "使用者已更新為讀者"
 }

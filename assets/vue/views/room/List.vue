@@ -51,20 +51,28 @@
       <Column :exportable="false">
         <template #body="slotProps">
           <div class="text-end space-x-2 rtl:space-x-reverse">
-            <Button
-              v-tooltip.top="t('Occupation')"
-              class="p-button-icon-only p-button-plain p-button-outlined p-button-sm"
-              icon="mdi mdi-calendar-clock"
+            <BaseButton
+              :label="t('Occupation')"
+              icon="calendar-clock"
+              only-icon
+              size="small"
+              type="primary-text"
               @click="goToOccupation(slotProps.data)"
             />
-            <Button
-              class="p-button-icon-only p-button-plain p-button-outlined p-button-sm"
-              icon="mdi mdi-pencil"
+            <BaseButton
+              :label="t('Edit')"
+              icon="pencil"
+              only-icon
+              size="small"
+              type="secondary-text"
               @click="goToEdit(slotProps.data)"
             />
-            <Button
-              class="p-button-icon-only p-button-danger p-button-outlined p-button-sm"
-              icon="mdi mdi-delete"
+            <BaseButton
+              :label="t('Delete')"
+              icon="delete"
+              only-icon
+              size="small"
+              type="danger-text"
               @click="confirmDelete(slotProps.data)"
             />
           </div>

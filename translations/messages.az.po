@@ -47334,6 +47334,12 @@ msgstr "Kursları sil"
 msgid "Line %s: missing course code or URL."
 msgstr "Sətir %s: kurs kodu və ya URL yoxdur."
 
+msgid "Display users' online status"
+msgstr "İstifadəçilərin onlayn statusunu göstər"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "Onlayn istifadəçilərin siyahısını kimlərin görə biləcəyi. «Xeyr» seçildikdə istifadəçilər yalnız dostlarının və çat kontaktlarının onlayn statusunu görür."
+
 msgid "Line %s: course '%s' not found."
 msgstr "Sətir %s: '%s' kursu tapılmadı."
 
@@ -47370,8 +47376,3 @@ msgstr "Terminlər"
 msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 msgstr "AI ilə lüğət təklifləri yaradın, nəticəni yoxlayın/redaktə edin, sonra kurs lüğətinə idxal edin."
 
-msgid "Display users' online status"
-msgstr "İstifadəçilərin onlayn statusunu göstər"
-
-msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
-msgstr "Onlayn istifadəçilərin siyahısını kimlərin görə biləcəyi. «Xeyr» seçildikdə istifadəçilər yalnız dostlarının və çat kontaktlarının onlayn statusunu görür."

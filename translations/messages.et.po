@@ -47335,6 +47335,12 @@ msgstr "Eemalda kursused"
 msgid "Line %s: missing course code or URL."
 msgstr "Rida %s: puudub kursuse kood või URL."
 
+msgid "Display users' online status"
+msgstr "Kuva kasutajate võrgusoleku olek"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "Kes näeb võrgus olevate kasutajate nimekirja. Valikuga „Ei“ näevad kasutajad ainult oma sõprade ja vestluskontaktide võrgusoleku olekut."
+
 msgid "Line %s: course '%s' not found."
 msgstr "Rida %s: kursust '%s' ei leitud."
 
@@ -47371,8 +47377,3 @@ msgstr "Terminid"
 msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 msgstr "Looge tehisintellektiga sõnastiku soovitusi, vaadake/muutke tulemust ja importige see seejärel kursuse sõnastikku."
 
-msgid "Display users' online status"
-msgstr "Kuva kasutajate võrgusoleku olek"
-
-msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
-msgstr "Kes näeb võrgus olevate kasutajate nimekirja. Valikuga „Ei“ näevad kasutajad ainult oma sõprade ja vestluskontaktide võrgusoleku olekut."

@@ -219,6 +219,16 @@ async function answerGroupJoinRequest(groupId, userId, action) {
   return baseService.post(`${API_URL}/group/${groupId}/waiting-list`, { userId, action })
 }
 
+/**
+ * Removes a member of a group, or changes his role.
+ * @param {number|string} groupId
+ * @param {number} userId
+ * @param {"remove"|"set_moderator"|"remove_moderator"} action
+ */
+async function changeGroupMember(groupId, userId, action) {
+  return baseService.post(`${API_URL}/group/${groupId}/members`, { userId, action })
+}
+
 export default {
   async fetchPersonalDataExportOptions() {
     return await baseService.get(`${API_URL}/personal-data/export-options`)
@@ -449,6 +459,7 @@ export default {
   getInvitedUsers,
   getGroupWaitingList,
   answerGroupJoinRequest,
+  changeGroupMember,
   getGroupDiscussionMessages,
   getMapConfig,
   getMapMarkers,

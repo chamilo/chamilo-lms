@@ -936,7 +936,7 @@
                         <BaseButton
                           :is-loading="maintenanceLoading"
                           :label="Number(data.active) === 1 ? t('Deactivate') : t('Enable')"
-                          :type="Number(data.active) === 1 ? 'danger' : 'success'"
+                          :type="Number(data.active) === 1 ? 'danger-text' : 'success-text'"
                           size="small"
                           @click="confirmDuplicateStatus(data)"
                         />

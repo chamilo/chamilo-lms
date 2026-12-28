@@ -47336,6 +47336,12 @@ msgstr "Премахване на курсове"
 msgid "Line %s: missing course code or URL."
 msgstr "Ред %s: липсва код на курса или URL."
 
+msgid "Display users' online status"
+msgstr "Показване на онлайн статуса на потребителите"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "Кой може да вижда списъка с потребителите онлайн. При „Не“ потребителите виждат само онлайн статуса на приятелите и контактите си в чата."
+
 msgid "Line %s: course '%s' not found."
 msgstr "Ред %s: курсът '%s' не е намерен."
 
@@ -47372,8 +47378,3 @@ msgstr "Термини"
 msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 msgstr "Генерирайте предложения за речник с ИИ, прегледайте/редактирайте резултата, след което го импортирайте в речника на курса."
 
-msgid "Display users' online status"
-msgstr "Показване на онлайн статуса на потребителите"
-
-msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
-msgstr "Кой може да вижда списъка с потребителите онлайн. При „Не“ потребителите виждат само онлайн статуса на приятелите и контактите си в чата."

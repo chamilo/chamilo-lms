@@ -47334,6 +47334,12 @@ msgstr "Հեռացնել դասընթացները"
 msgid "Line %s: missing course code or URL."
 msgstr "Տող %s. բացակայում է դասընթացի կոդը կամ URL-ը։"
 
+msgid "Display users' online status"
+msgstr "Ցուցադրել օգտատերերի առցանց կարգավիճակը"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "Ով կարող է տեսնել առցանց օգտատերերի ցանկը։ «Ոչ» ընտրելիս օգտատերերը տեսնում են միայն իրենց ընկերների և զրույցի կոնտակտների առցանց կարգավիճակը։"
+
 msgid "Line %s: course '%s' not found."
 msgstr "Տող %s. դասընթացը «%s» չի գտնվել։"
 
@@ -47370,8 +47376,3 @@ msgstr "Տերմիններ"
 msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 msgstr "Ստեղծեք բառարանի առաջարկներ AI-ով, վերանայեք/խմբագրեք արդյունքը, ապա ներմուծեք այն դասընթացի բառարան։"
 
-msgid "Display users' online status"
-msgstr "Ցուցադրել օգտատերերի առցանց կարգավիճակը"
-
-msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
-msgstr "Ով կարող է տեսնել առցանց օգտատերերի ցանկը։ «Ոչ» ընտրելիս օգտատերերը տեսնում են միայն իրենց ընկերների և զրույցի կոնտակտների առցանց կարգավիճակը։"

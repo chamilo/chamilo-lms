@@ -68,7 +68,7 @@ Feature: Administration block navigation and breadcrumbs
       | /main/admin/settings.php?category=Plugins | /admin/platform |
       | /main/admin/settings.php?category=Regions | /admin/platform |
       | /main/admin/settings.php?category=Templates | /admin/platform |
-      | /main/admin/specific_fields.php | /admin/platform |
+      | /main/admin/specific_fields.php | /admin/system |
       | /admin/system-templates/create | /admin/platform |
       | /admin/mail-templates/create | /admin/platform |
       | /main/admin/reports_catalog.php | /admin/analytics |

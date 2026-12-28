@@ -47337,6 +47337,12 @@ msgstr "Ukloni kurseve"
 msgid "Line %s: missing course code or URL."
 msgstr "Linija %s: nedostaje šifra kursa ili URL."
 
+msgid "Display users' online status"
+msgstr "Prikaži onlajn status korisnika"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "Ko može da vidi listu korisnika na mreži. Sa opcijom „Ne“ korisnici vide samo onlajn status svojih prijatelja i kontakata za ćaskanje."
+
 msgid "Line %s: course '%s' not found."
 msgstr "Linija %s: kurs '%s' nije pronađen."
 
@@ -47373,8 +47379,3 @@ msgstr "Termini"
 msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 msgstr "Generišite predloge za rečnik pomoću veštačke inteligencije, pregledajte/uredite rezultat, zatim ga uvezite u rečnik kursa."
 
-msgid "Display users' online status"
-msgstr "Prikaži onlajn status korisnika"
-
-msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
-msgstr "Ko može da vidi listu korisnika na mreži. Sa opcijom „Ne“ korisnici vide samo onlajn status svojih prijatelja i kontakata za ćaskanje."

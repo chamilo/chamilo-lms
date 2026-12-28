@@ -47400,6 +47400,12 @@ msgstr "コースを削除"
 msgid "Line %s: missing course code or URL."
 msgstr "行 %s: コースコードまたは URL がありません。"
 
+msgid "Display users' online status"
+msgstr "ユーザーのオンライン状態を表示"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "オンラインユーザーの一覧を誰が見られるかを設定します。「いいえ」の場合、ユーザーには友達とチャット連絡先のオンライン状態のみが表示されます。"
+
 msgid "Line %s: course '%s' not found."
 msgstr "行 %s: コース '%s' が見つかりません。"
 
@@ -47436,8 +47442,3 @@ msgstr "用語"
 msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 msgstr "AI で用語集の候補を生成し、結果を確認・編集してからコースの用語集にインポートします。"
 
-msgid "Display users' online status"
-msgstr "ユーザーのオンライン状態を表示"
-
-msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
-msgstr "オンラインユーザーの一覧を誰が見られるかを設定します。「いいえ」の場合、ユーザーには友達とチャット連絡先のオンライン状態のみが表示されます。"

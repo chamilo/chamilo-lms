@@ -6696,5 +6696,8 @@
     "Square": "مربع",
     "Polygon": "تختي",
     "Session requirements": "د غونډې اړتیاوې",
-    "Sessions that depend on this session": "غونډې چې د دې غونډې پورې تړلي دي"
+    "Sessions that depend on this session": "غونډې چې د دې غونډې پورې تړلي دي",
+    "Delete from group": "د ګروپ څخه حذف کړه",
+    "Remove moderator": "مدير لرې کړه",
+    "User updated to reader": "کاروونکي لوستونکي ته اپډېټ شو"
 }

@@ -12,6 +12,7 @@ use Chamilo\CoreBundle\Event\AbstractEvent;
 use Chamilo\CoreBundle\Event\Events;
 use Chamilo\CoreBundle\Event\UserDeletedEvent;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
 use Chamilo\CoreBundle\Helpers\UserMergeHelper;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use DateTime;
@@ -22,6 +23,7 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Throwable;
@@ -32,6 +34,7 @@ final readonly class AdminStatisticsMaintenanceActionService
         private EntityManagerInterface $entityManager,
         private UserRepository $userRepository,
         private AccessUrlHelper $accessUrlHelper,
+        private AccessUrlScopeHelper $accessUrlScope,
         private UserMergeHelper $userMergeHelper,
         private EventDispatcherInterface $eventDispatcher,
         private Security $security,
@@ -132,7 +135,7 @@ final readonly class AdminStatisticsMaintenanceActionService
      */
     private function setActiveStatus(array $ids, int $active, bool $logEvent = false): int
     {
-        $ids = $this->normalizeIds($ids);
+        $ids = $this->filterEditableUserIds($this->normalizeIds($ids));
         if ([] === $ids) {
             return 0;
         }
@@ -156,6 +159,34 @@ final readonly class AdminStatisticsMaintenanceActionService
         }
 
         return $affected;
+    }
+
+    /**
+     * Keep only the accounts the current administrator may edit (same rule as UserVoter), never their own.
+     * Enabling, disabling and deleting are global, so being listed in a report of the current URL is not enough.
+     *
+     * @param int[] $ids
+     *
+     * @return int[]
+     */
+    private function filterEditableUserIds(array $ids): array
+    {
+        $actor = $this->security->getUser();
+        if (!$actor instanceof User) {
+            throw new AccessDeniedHttpException('Only an authenticated administrator may change accounts.');
+        }
+
+        $ids = array_values(array_filter(
+            $ids,
+            fn (int $id): bool => (int) $actor->getId() !== $id
+                && ($target = $this->userRepository->find($id)) instanceof User
+                && $this->accessUrlScope->canEditUser($actor, $target)
+        ));
+        if ([] === $ids) {
+            throw new AccessDeniedHttpException('You are not allowed to change these accounts.');
+        }
+
+        return $ids;
     }
 
     /**
@@ -189,7 +220,7 @@ final readonly class AdminStatisticsMaintenanceActionService
         }
 
         $affected = 0;
-        foreach ($ids as $id) {
+        foreach ($this->filterEditableUserIds($ids) as $id) {
             if (!$this->canDeleteUser($id)) {
                 continue;
             }

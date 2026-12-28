@@ -3188,6 +3188,30 @@ class BuyCoursesPlugin extends Plugin
         $this->lastAppliedCouponId = null;
         $normalizedVatBuyerData = $this->normalizeVatBuyerData($vatBuyerData);
         $globalParameters = $this->getGlobalParameters();
+
+        $couponDiscount = 0;
+        $priceWithoutDiscount = 0;
+        if (null != $coupon) {
+            if (self::COUPON_DISCOUNT_TYPE_AMOUNT == $coupon['discount_type']) {
+                $couponDiscount = $coupon['discount_amount'];
+            } elseif (self::COUPON_DISCOUNT_TYPE_PERCENTAGE == $coupon['discount_type']) {
+                $couponDiscount = ($item['price'] * $coupon['discount_amount']) / 100;
+            }
+            $couponDiscount = min($couponDiscount, (float) $item['price']);
+            $priceWithoutDiscount = $item['price'];
+        }
+        $item['price'] -= $couponDiscount;
+
+        // VAT resolution can call out to VIES/GeoIP: done here, before the transaction opens, so a slow
+        // external service never holds a DB row lock.
+        $vat = $this->resolveSaleVat(
+            (float) $item['price'],
+            null === $item['tax_perc'] ? null : (int) $item['tax_perc'],
+            $this->getTaxCategoryForProductType((int) $item['product_type']),
+            $normalizedVatBuyerData,
+            $globalParameters
+        );
+
         $connection = Database::getConnection();
         $connection->beginTransaction();
 
@@ -3195,32 +3219,21 @@ class BuyCoursesPlugin extends Plugin
             // Claiming the coupon's usage slot (if any) must happen in the same transaction as, and
             // before, the sale it discounts: otherwise two near-simultaneous sales could both read the
             // coupon as still available and both get the discount before either claims the slot.
-            $coupon = $this->claimCouponForSale($coupon);
+            if (!empty($coupon)) {
+                $coupon = $this->claimCouponForSale($coupon);
 
-            if (null != $coupon) {
+                if (null === $coupon) {
+                    // Lost the race for a single-use coupon between the earlier fetch and now. The
+                    // price/VAT above already have the discount baked in, so the safer choice is to
+                    // refuse this attempt rather than silently re-price the sale without a second
+                    // (in-transaction) call to the external VAT/GeoIP services.
+                    $connection->rollBack();
+
+                    return null;
+                }
+
                 $this->lastAppliedCouponId = (int) $coupon['id'];
             }
-
-            $couponDiscount = 0;
-            $priceWithoutDiscount = 0;
-            if (null != $coupon) {
-                if (self::COUPON_DISCOUNT_TYPE_AMOUNT == $coupon['discount_type']) {
-                    $couponDiscount = $coupon['discount_amount'];
-                } elseif (self::COUPON_DISCOUNT_TYPE_PERCENTAGE == $coupon['discount_type']) {
-                    $couponDiscount = ($item['price'] * $coupon['discount_amount']) / 100;
-                }
-                $couponDiscount = min($couponDiscount, (float) $item['price']);
-                $priceWithoutDiscount = $item['price'];
-            }
-            $item['price'] -= $couponDiscount;
-
-            $vat = $this->resolveSaleVat(
-                (float) $item['price'],
-                null === $item['tax_perc'] ? null : (int) $item['tax_perc'],
-                $this->getTaxCategoryForProductType((int) $item['product_type']),
-                $normalizedVatBuyerData,
-                $globalParameters
-            );
 
             $values = array_merge([
                 'reference' => $this->generateReference(
@@ -8867,7 +8880,11 @@ class BuyCoursesPlugin extends Plugin
         }
 
         $entityManager = Database::getManager();
-        $item = $this->getSubscriptionItem($productId, $productType);
+        // Price and duration are tied together per subscription tier: looking the row up by
+        // product_id/product_type alone (ignoring duration) let a buyer pay a short tier's price while
+        // $duration (client-supplied) granted a different, longer tier's subscription length. The row
+        // must match all three, exactly like getSubscription()/getDataSubscription() already do.
+        $item = $this->getDataSubscription($productType, $productId, $duration);
 
         if (empty($item)) {
             return false;
@@ -8903,6 +8920,38 @@ class BuyCoursesPlugin extends Plugin
         $this->lastAppliedCouponId = null;
         $normalizedVatBuyerData = $this->normalizeVatBuyerData($vatBuyerData);
         $globalParameters = $this->getGlobalParameters();
+
+        $couponDiscount = 0;
+        $priceWithoutDiscount = 0;
+        if (null != $coupon) {
+            if (self::COUPON_DISCOUNT_TYPE_AMOUNT == $coupon['discount_type']) {
+                $couponDiscount = $coupon['discount_amount'];
+            } elseif (self::COUPON_DISCOUNT_TYPE_PERCENTAGE == $coupon['discount_type']) {
+                $couponDiscount = ($item['price'] * $coupon['discount_amount']) / 100;
+            }
+            $couponDiscount = min($couponDiscount, (float) $item['price']);
+            $priceWithoutDiscount = $item['price'];
+        }
+        $item['price'] -= $couponDiscount;
+
+        // VAT resolution can call out to VIES/GeoIP: done here, before the transaction opens, so a slow
+        // external service never holds a DB row lock.
+        $vat = $this->resolveSaleVat(
+            (float) $item['price'],
+            null === $item['tax_perc'] ? null : (int) $item['tax_perc'],
+            $this->getTaxCategoryForProductType((int) $item['product_type']),
+            $normalizedVatBuyerData,
+            $globalParameters
+        );
+
+        // UTC like the sale date (api_get_utc_datetime): never depends on the PHP/server timezone.
+        // The row's own duration, never the raw $duration parameter directly: it is only used
+        // above to select the row, and this keeps the two from ever being able to drift apart.
+        $subscriptionEnd = (new DateTimeImmutable('now', new DateTimeZone('UTC')))
+            ->modify('+'.((int) $item['duration']).' days')
+            ->format('Y-m-d H:i:s')
+        ;
+
         $connection = Database::getConnection();
         $connection->beginTransaction();
 
@@ -8910,38 +8959,21 @@ class BuyCoursesPlugin extends Plugin
             // Claiming the coupon's usage slot (if any) must happen in the same transaction as, and
             // before, the sale it discounts: otherwise two near-simultaneous sales could both read the
             // coupon as still available and both get the discount before either claims the slot.
-            $coupon = $this->claimCouponForSale($coupon);
+            if (!empty($coupon)) {
+                $coupon = $this->claimCouponForSale($coupon);
 
-            if (null != $coupon) {
+                if (null === $coupon) {
+                    // Lost the race for a single-use coupon between the earlier fetch and now. The
+                    // price/VAT above already have the discount baked in, so the safer choice is to
+                    // refuse this attempt rather than silently re-price the sale without a second
+                    // (in-transaction) call to the external VAT/GeoIP services.
+                    $connection->rollBack();
+
+                    return false;
+                }
+
                 $this->lastAppliedCouponId = (int) $coupon['id'];
             }
-
-            $couponDiscount = 0;
-            $priceWithoutDiscount = 0;
-            if (null != $coupon) {
-                if (self::COUPON_DISCOUNT_TYPE_AMOUNT == $coupon['discount_type']) {
-                    $couponDiscount = $coupon['discount_amount'];
-                } elseif (self::COUPON_DISCOUNT_TYPE_PERCENTAGE == $coupon['discount_type']) {
-                    $couponDiscount = ($item['price'] * $coupon['discount_amount']) / 100;
-                }
-                $couponDiscount = min($couponDiscount, (float) $item['price']);
-                $priceWithoutDiscount = $item['price'];
-            }
-            $item['price'] -= $couponDiscount;
-
-            $vat = $this->resolveSaleVat(
-                (float) $item['price'],
-                null === $item['tax_perc'] ? null : (int) $item['tax_perc'],
-                $this->getTaxCategoryForProductType((int) $item['product_type']),
-                $normalizedVatBuyerData,
-                $globalParameters
-            );
-
-            // UTC like the sale date (api_get_utc_datetime): never depends on the PHP/server timezone.
-            $subscriptionEnd = (new DateTimeImmutable('now', new DateTimeZone('UTC')))
-                ->modify('+'.$duration.' days')
-                ->format('Y-m-d H:i:s')
-            ;
 
             $values = array_merge([
                 'reference' => $this->generateReference(

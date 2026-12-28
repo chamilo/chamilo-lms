@@ -4,6 +4,7 @@
 declare(strict_types=1);
 
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\LtiBundle\Security\LtiProviderLaunchToken;
 use ChamiloSession as Session;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
@@ -101,15 +102,19 @@ if (empty($courseInfo) || empty($courseInfo['real_id'])) {
 }
 
 $resolvedUser = $provider->validateUser($launchData, $courseCode, $toolName);
-if (!$resolvedUser instanceof User) {
+if (!$resolvedUser instanceof User || !$resolvedUser->isActive()) {
     throw new RuntimeException('LTI user validation/login failed.');
 }
 
 $provider->logout($toolName);
+// New session id for the identity that the launch signs in.
+Container::getSession()->migrate(true);
 lti_provider_store_authenticated_user_in_session($resolvedUser, $courseInfo);
 
 $signingSecret = lti_provider_get_signing_secret();
 $tokenHelper = new LtiProviderLaunchToken($signingSecret);
+
+$accessUrlId = (int) Container::getAccessUrlUtil()->getCurrent()?->getId();
 
 $launchToken = $tokenHelper->createToken([
     'user_id' => (int) $resolvedUser->getId(),
@@ -118,6 +123,8 @@ $launchToken = $tokenHelper->createToken([
     'tool_name' => (string) $toolName,
     'tool_id' => (string) $toolId,
     'launch_id' => (string) $launchId,
+    'access_url_id' => $accessUrlId,
+    'client' => $tokenHelper->fingerprintClient((string) Container::getRequest()->getClientIp()),
     'exp' => time() + 600,
 ]);
 

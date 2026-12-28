@@ -66,7 +66,7 @@
           <img
             v-if="captcha.imageUrl"
             :src="captcha.imageUrl"
-            alt="Login captcha"
+            :alt="t('Login captcha')"
             class="block w-full max-w-[220px] rounded border border-gray-25 bg-white"
           />
         </div>

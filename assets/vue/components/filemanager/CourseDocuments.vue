@@ -43,7 +43,7 @@
       </div>
       <div class="breadcrumbs">
         <BaseButton
-          label="Root"
+          :label="$t('Root')"
           size="small"
           type="primary-text"
           @click="resetToRoot"

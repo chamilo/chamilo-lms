@@ -1615,7 +1615,8 @@ final readonly class SurveyReportingProvider implements ProviderInterface
     private function getCourseClasses(Course $course): array
     {
         $connection = $this->entityManager->getConnection();
-        $tables = $connection->createSchemaManager()->listTableNames();
+        // Oracle lists the names in upper case.
+        $tables = array_map('strtolower', $connection->createSchemaManager()->listTableNames());
         if (!\in_array('usergroup', $tables, true) || !\in_array('usergroup_rel_course', $tables, true) || !\in_array('usergroup_rel_user', $tables, true)) {
             return [];
         }

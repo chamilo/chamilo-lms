@@ -13,6 +13,7 @@ use Chamilo\CoreBundle\Service\User\ProfileNotificationPreferences;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use DateTimeZone;
 use PauseTraining;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
@@ -40,6 +41,8 @@ class ProfileType extends AbstractType
         private readonly LanguageRepository $languageRepository,
         private readonly SettingsManager $settingsManager,
         private readonly ProfileNotificationPreferences $notificationPreferences,
+        #[Autowire('%kernel.project_dir%')]
+        private readonly string $projectDir,
     ) {}
 
     public function buildForm(FormBuilderInterface $builder, array $options): void
@@ -550,11 +553,7 @@ class ProfileType extends AbstractType
             return true;
         }
 
-        if (!\function_exists('api_get_path') || !\defined('SYS_PLUGIN_PATH')) {
-            return false;
-        }
-
-        $pluginBasePath = rtrim((string) api_get_path(SYS_PLUGIN_PATH), '/\\');
+        $pluginBasePath = $this->projectDir.'/public/plugin';
         $candidateFiles = [
             $pluginBasePath.'/PauseTraining/PauseTraining.php',
             $pluginBasePath.'/pausetraining/PauseTraining.php',

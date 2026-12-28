@@ -15,9 +15,11 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\Usergroup;
 use Chamilo\CoreBundle\Entity\UserRelUser;
 use Chamilo\CoreBundle\Helpers\DateTimeHelper;
+use Chamilo\CoreBundle\Helpers\MessageHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\ExtraFieldOptionsRepository;
 use Chamilo\CoreBundle\Repository\ExtraFieldRepository;
+use Chamilo\CoreBundle\Repository\ExtraFieldValuesRepository;
 use Chamilo\CoreBundle\Repository\LanguageRepository;
 use Chamilo\CoreBundle\Repository\LegalRepository;
 use Chamilo\CoreBundle\Repository\MessageRepository;
@@ -31,15 +33,17 @@ use Chamilo\CoreBundle\Security\Authorization\Voter\GdprAdministrationVoter;
 use Chamilo\CoreBundle\Security\Authorization\Voter\UsergroupVoter;
 use Chamilo\CoreBundle\Security\CourseToolAccess\CourseToolAccessPolicy;
 use Chamilo\CoreBundle\Serializer\UserToJsonNormalizer;
+use Chamilo\CoreBundle\Service\Message\OutgoingMessage;
 use Chamilo\CoreBundle\Service\Social\SocialMapService;
+use Chamilo\CoreBundle\Service\User\PrivacyRequestFields;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Repository\CForumThreadRepository;
 use DateTime;
 use DateTimeInterface;
 use Doctrine\ORM\EntityManagerInterface;
+use Event;
 use Exception;
 use ExtraFieldValue;
-use MessageManager;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -52,10 +56,11 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use UserManager;
 
 use const ENT_QUOTES;
 use const ENT_SUBSTITUTE;
+use const LOG_GROUP_PORTAL_ID;
+use const LOG_GROUP_PORTAL_USER_UNSUBSCRIBED;
 
 #[IsGranted('ROLE_USER')]
 #[Route('/social-network')]
@@ -83,6 +88,9 @@ class SocialController extends AbstractController
     public function __construct(
         private readonly UserHelper $userHelper,
         private readonly DateTimeHelper $dateTimeHelper,
+        private readonly ExtraFieldValuesRepository $extraFieldValuesRepository,
+        private readonly PrivacyRequestFields $privacyRequestFields,
+        private readonly MessageHelper $messageHelper,
     ) {}
 
     #[Route('/map/config', name: 'chamilo_core_social_map_config', methods: ['GET'])]
@@ -344,7 +352,7 @@ class SocialController extends AbstractController
         $version = (int) $resolved['version'];
 
         $legalAcceptType = $version.':'.$languageId.':'.time();
-        UserManager::update_extra_field_value($targetUserId, 'legal_accept', $legalAcceptType);
+        $this->extraFieldValuesRepository->saveValue(ExtraField::USER_FIELD_TYPE, 'legal_accept', (int) $targetUserId, $legalAcceptType);
 
         foreach ($userRepo->getStudentBossIds((int) $targetUserId) as $bossId) {
             $subjectEmail = \sprintf(
@@ -357,12 +365,7 @@ class SocialController extends AbstractController
                 $this->dateTimeHelper->localTimeYmdHis(null, null, 'UTC')
             );
 
-            MessageManager::send_message_simple(
-                $bossId,
-                $subjectEmail,
-                $contentEmail,
-                $targetUserId
-            );
+            $this->messageHelper->send(new OutgoingMessage($bossId, $subjectEmail, $contentEmail, (int) $targetUserId));
         }
 
         return $this->json([
@@ -469,8 +472,7 @@ class SocialController extends AbstractController
         $safeLink = htmlspecialchars($link, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 
         if ('delete_account' === $requestType) {
-            $fieldToUpdate = 'request_for_delete_account';
-            $justificationFieldToUpdate = 'request_for_delete_account_justification';
+            $fieldToUpdate = PrivacyRequestFields::DELETE_ACCOUNT;
             $emailSubject = $translator->trans('Request for account removal');
             $emailContent = \sprintf(
                 $translator->trans('User %s asked for the deletion of his/her account, explaining that "%s". You can process the request here: %s'),
@@ -479,8 +481,7 @@ class SocialController extends AbstractController
                 '<a href="'.$safeLink.'">'.$safeLink.'</a>'
             );
         } elseif ('delete_legal' === $requestType) {
-            $fieldToUpdate = 'request_for_legal_agreement_consent_removal';
-            $justificationFieldToUpdate = 'request_for_legal_agreement_consent_removal_justification';
+            $fieldToUpdate = PrivacyRequestFields::DELETE_LEGAL;
             $emailSubject = $translator->trans('Request for consent withdrawal on legal terms');
             $emailContent = \sprintf(
                 $translator->trans('User %s asked for the removal of his/her consent to our legal terms, explaining that "%s". You can process the request here: %s'),
@@ -492,9 +493,15 @@ class SocialController extends AbstractController
             return $this->json(['success' => false, 'message' => 'Invalid action type'], Response::HTTP_BAD_REQUEST);
         }
 
-        UserManager::createDataPrivacyExtraFields();
-        UserManager::update_extra_field_value($targetUserId, $fieldToUpdate, '1');
-        UserManager::update_extra_field_value($targetUserId, $justificationFieldToUpdate, $explanation);
+        // Creates the fields when they are missing.
+        $this->privacyRequestFields->getIds();
+        $this->extraFieldValuesRepository->saveValue(ExtraField::USER_FIELD_TYPE, $fieldToUpdate, (int) $targetUserId, '1');
+        $this->extraFieldValuesRepository->saveValue(
+            ExtraField::USER_FIELD_TYPE,
+            $fieldToUpdate.PrivacyRequestFields::JUSTIFICATION_SUFFIX,
+            (int) $targetUserId,
+            $explanation
+        );
 
         $emailOfficer = (string) $settingsManager->getSetting('profile.data_protection_officer_email');
 
@@ -508,7 +515,7 @@ class SocialController extends AbstractController
 
             $mailer->send($email);
         } else {
-            MessageManager::sendMessageToAllAdminUsers($user->getId(), $emailSubject, $emailContent);
+            $this->messageHelper->sendToAdministrators($emailSubject, $emailContent, (int) $user->getId());
         }
 
         return $this->json([
@@ -670,6 +677,8 @@ class SocialController extends AbstractController
         int $groupId,
         UsergroupRepository $usergroupRepository,
         SettingsManager $settingsManager,
+        UserRepository $userRepository,
+        TranslatorInterface $translator,
         #[CurrentUser]
         User $currentUser
     ): JsonResponse {
@@ -701,13 +710,35 @@ class SocialController extends AbstractController
 
         try {
             foreach ($userIds as $userId) {
-                $usergroupRepository->addUserToGroup($userId, $groupId);
+                $role = $usergroupRepository->getUserGroupRole($groupId, $userId);
+                if (null === $role) {
+                    // They join when they accept.
+                    $usergroupRepository->addUserToGroup($userId, $groupId, Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION);
+                    $this->notifyGroupInvitation($group, $userRepository->find($userId), $translator);
+                } elseif (Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION_SENT_BY_USER === $role) {
+                    // They had already asked to join.
+                    $usergroupRepository->updateUserRole($userId, $groupId, Usergroup::GROUP_USER_PERMISSION_READER);
+                }
             }
 
-            return $this->json(['success' => true, 'message' => 'Users added to group successfully.']);
+            return $this->json(['success' => true, 'message' => 'Users invited to group successfully.']);
         } catch (Exception $e) {
             return $this->json(['success' => false, 'message' => 'An error occurred: '.$e->getMessage()], Response::HTTP_BAD_REQUEST);
         }
+    }
+
+    private function notifyGroupInvitation(Usergroup $group, User $guest, TranslatorInterface $translator): void
+    {
+        $locale = $guest->getLocale() ?: null;
+        $trans = static fn (string $text): string => $translator->trans($text, [], 'messages', $locale);
+
+        $this->messageHelper->send(new OutgoingMessage(
+            (int) $guest->getId(),
+            $trans('You are invited to group').' '.$group->getTitle(),
+            $trans('You are invited to access a group content').' '.htmlspecialchars($group->getTitle()).'<br />'
+                .$trans('To subscribe, click the link below').'<br />'
+                .'<a href="/resources/friends/invitations">'.$trans('Subscribe').'</a>'
+        ));
     }
 
     #[Route('/group/{groupId}/invited-users', name: 'chamilo_core_social_group_invited_users')]
@@ -720,17 +751,129 @@ class SocialController extends AbstractController
         // Only a moderator/admin of the group may see its pending invitations.
         $this->denyAccessUnlessGranted(UsergroupVoter::EDIT, $group);
 
-        $invitedUsers = $usergroupRepository->getInvitedUsersByGroup($groupId);
-
-        $invitedUsersList = array_map(function ($user) {
-            return [
-                'id' => $user['id'],
-                'name' => $user['username'],
-                // 'avatar' => $illustrationRepository->getIllustrationUrl($user),
-            ];
-        }, $invitedUsers);
+        $invitedUsersList = array_map(static fn (User $user): array => [
+            'id' => $user->getId(),
+            'name' => $user->getFullName(),
+            'avatar' => $illustrationRepository->getIllustrationUrl($user),
+        ], $usergroupRepository->getInvitedUsers($groupId));
 
         return $this->json(['invitedUsers' => $invitedUsersList]);
+    }
+
+    #[Route('/group/{groupId}/waiting-list', name: 'chamilo_core_social_group_waiting_list', requirements: ['groupId' => '\d+'], methods: ['GET'])]
+    public function groupWaitingList(
+        int $groupId,
+        UsergroupRepository $usergroupRepository,
+        IllustrationRepository $illustrationRepository,
+    ): JsonResponse {
+        $group = $this->getModeratedSocialGroup($groupId, $usergroupRepository);
+
+        $users = array_map(static fn (User $user): array => [
+            'id' => $user->getId(),
+            'fullName' => $user->getFullName(),
+            'username' => $user->getUsername(),
+            'avatar' => $illustrationRepository->getIllustrationUrl($user),
+        ], $usergroupRepository->getUsersWaitingToJoin((int) $group->getId()));
+
+        return $this->json([
+            'users' => $users,
+            'canAddModerators' => $this->canAddGroupModerators($groupId, $usergroupRepository),
+        ]);
+    }
+
+    #[Route('/group/{groupId}/waiting-list', name: 'chamilo_core_social_group_waiting_list_action', requirements: ['groupId' => '\d+'], methods: ['POST'])]
+    public function answerGroupJoinRequest(
+        int $groupId,
+        Request $request,
+        UsergroupRepository $usergroupRepository,
+    ): JsonResponse {
+        $this->getModeratedSocialGroup($groupId, $usergroupRepository);
+
+        $payload = $request->getPayload();
+        $userId = (int) $payload->get('userId');
+        $action = (string) $payload->get('action');
+
+        // Only a request still waiting can be answered: this never changes or removes a member.
+        if (Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION_SENT_BY_USER !== $usergroupRepository->getUserGroupRole($groupId, $userId)) {
+            return $this->json(['error' => 'This user is not waiting to join the group'], Response::HTTP_NOT_FOUND);
+        }
+
+        if ('deny' === $action) {
+            $usergroupRepository->removeUserFromGroup($userId, $groupId, false);
+
+            return $this->json(['success' => true]);
+        }
+
+        if ('accept' !== $action && 'set_moderator' !== $action) {
+            return $this->json(['error' => 'Unknown action'], Response::HTTP_BAD_REQUEST);
+        }
+
+        if ('set_moderator' === $action && !$this->canAddGroupModerators($groupId, $usergroupRepository)) {
+            throw $this->createAccessDeniedException();
+        }
+
+        $usergroupRepository->updateUserRole(
+            $userId,
+            $groupId,
+            'accept' === $action ? Usergroup::GROUP_USER_PERMISSION_READER : Usergroup::GROUP_USER_PERMISSION_MODERATOR
+        );
+
+        return $this->json(['success' => true]);
+    }
+
+    /**
+     * The moderators remove readers; only the administrator of the group adds and removes moderators. The administrator
+     * himself cannot be changed here, so that the group always has someone in charge.
+     */
+    #[Route('/group/{groupId}/members', name: 'chamilo_core_social_group_member_action', requirements: ['groupId' => '\d+'], methods: ['POST'])]
+    public function changeGroupMember(
+        int $groupId,
+        Request $request,
+        UsergroupRepository $usergroupRepository,
+        #[CurrentUser]
+        User $currentUser,
+    ): JsonResponse {
+        $this->getModeratedSocialGroup($groupId, $usergroupRepository);
+
+        $payload = $request->getPayload();
+        $userId = (int) $payload->get('userId');
+        $action = (string) $payload->get('action');
+
+        $expectedRoles = [
+            'remove' => Usergroup::GROUP_USER_PERMISSION_READER,
+            'set_moderator' => Usergroup::GROUP_USER_PERMISSION_READER,
+            'remove_moderator' => Usergroup::GROUP_USER_PERMISSION_MODERATOR,
+        ];
+        if (!isset($expectedRoles[$action])) {
+            return $this->json(['error' => 'Unknown action'], Response::HTTP_BAD_REQUEST);
+        }
+        if ('remove' !== $action && !$this->canAddGroupModerators($groupId, $usergroupRepository)) {
+            throw $this->createAccessDeniedException();
+        }
+        if ($expectedRoles[$action] !== $usergroupRepository->getUserGroupRole($groupId, $userId)) {
+            return $this->json(['error' => 'This action is not available for this member'], Response::HTTP_CONFLICT);
+        }
+
+        if ('remove' === $action) {
+            $usergroupRepository->removeUserFromGroup($userId, $groupId, false);
+            Event::addEvent(
+                LOG_GROUP_PORTAL_USER_UNSUBSCRIBED,
+                LOG_GROUP_PORTAL_ID,
+                'gid: '.$groupId.' - uid: '.$userId,
+                null,
+                $currentUser->getId()
+            );
+        } else {
+            $usergroupRepository->updateUserRole(
+                $userId,
+                $groupId,
+                'set_moderator' === $action
+                    ? Usergroup::GROUP_USER_PERMISSION_MODERATOR
+                    : Usergroup::GROUP_USER_PERMISSION_READER
+            );
+        }
+
+        return $this->json(['success' => true]);
     }
 
     #[Route('/user-profile/{userId}', name: 'chamilo_core_social_user_profile')]
@@ -917,7 +1060,7 @@ class SocialController extends AbstractController
                 'itemPicture' => $usergroupRepository->getUsergroupPicture($group->getId()),
                 'content' => $group->getDescription(),
                 'date' => $group->getCreatedAt()->format('Y-m-d H:i:s'),
-                'canAccept' => $isGroupVisible,
+                'canAccept' => true,
                 'canDeny' => true,
             ];
         }
@@ -1079,7 +1222,8 @@ class SocialController extends AbstractController
         User $currentUser,
         UsergroupRepository $usergroupRepository,
         EntityManagerInterface $em,
-        MessageRepository $messageRepository
+        MessageRepository $messageRepository,
+        TranslatorInterface $translator
     ): JsonResponse {
         if (str_starts_with((string) $request->headers->get('Content-Type'), 'multipart/form-data')) {
             $groupId = $request->request->get('groupId');
@@ -1089,20 +1233,7 @@ class SocialController extends AbstractController
             $parentId = $request->request->get('parentId', 0);
             $editMessageId = $request->request->get('messageId', 0);
 
-            $structuredFiles = [];
-            if ($request->files->has('files')) {
-                $files = $request->files->get('files');
-                foreach ($files as $file) {
-                    $structuredFiles[] = [
-                        'name' => $file->getClientOriginalName(),
-                        'full_path' => $file->getRealPath(),
-                        'type' => $file->getMimeType(),
-                        'tmp_name' => $file->getPathname(),
-                        'error' => $file->getError(),
-                        'size' => $file->getSize(),
-                    ];
-                }
-            }
+            $files = array_filter($request->files->all('files'));
         } else {
             $data = json_decode($request->getContent(), true);
             $groupId = $data['groupId'] ?? null;
@@ -1117,7 +1248,9 @@ class SocialController extends AbstractController
             return $this->json(['error' => 'Missing parameters'], Response::HTTP_BAD_REQUEST);
         }
 
-        $group = $usergroupRepository->find((int) $groupId);
+        // findGroupById() keeps the lookup inside the current portal.
+        /** @var Usergroup|null $group */
+        $group = $usergroupRepository->findGroupById((int) $groupId);
         if (null === $group) {
             return $this->json(['error' => 'Group not found'], Response::HTTP_NOT_FOUND);
         }
@@ -1132,26 +1265,46 @@ class SocialController extends AbstractController
         try {
             switch ($action) {
                 case 'accept':
-                    $userRole = $usergroupRepository->getUserGroupRole($groupId, $userId);
-                    if (\in_array(
-                        $userRole,
-                        [
-                            Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION_SENT_BY_USER,
-                            Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION,
-                        ]
-                    )) {
+                    // Only an invitation made by the group can be accepted: a request to join waits for a moderator.
+                    if (Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION === $usergroupRepository->getUserGroupRole((int) $groupId, $userId)) {
                         $usergroupRepository->updateUserRole($userId, $groupId, Usergroup::GROUP_USER_PERMISSION_READER);
                     }
 
                     break;
 
                 case 'join':
-                    $usergroupRepository->addUserToGroup($userId, $groupId);
+                    if (Usergroup::SOCIAL_CLASS !== $group->getGroupType()) {
+                        return $this->json(['error' => 'Not allowed'], Response::HTTP_FORBIDDEN);
+                    }
+
+                    $isOpen = Usergroup::GROUP_PERMISSION_OPEN === (int) $group->getVisibility();
+                    $newRole = match ($usergroupRepository->getUserGroupRole((int) $groupId, $userId)) {
+                        null => $isOpen
+                            ? Usergroup::GROUP_USER_PERMISSION_READER
+                            : Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION_SENT_BY_USER,
+                        // The group page also answers an invitation with "join", and the legacy pages store a reader as 0.
+                        0, Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION => Usergroup::GROUP_USER_PERMISSION_READER,
+                        // The group was closed when the user asked to join.
+                        Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION_SENT_BY_USER => $isOpen
+                            ? Usergroup::GROUP_USER_PERMISSION_READER
+                            : null,
+                        default => null,
+                    };
+
+                    if (null !== $newRole) {
+                        $usergroupRepository->updateUserRole($userId, $groupId, $newRole);
+                    }
 
                     break;
 
                 case 'deny':
-                    $usergroupRepository->removeUserFromGroup($userId, $groupId, false);
+                    // Declining skips the "members may leave" rule, so it only withdraws a pending invitation or request.
+                    if (\in_array($usergroupRepository->getUserGroupRole((int) $groupId, $userId), [
+                        Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION,
+                        Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION_SENT_BY_USER,
+                    ], true)) {
+                        $usergroupRepository->removeUserFromGroup($userId, $groupId, false);
+                    }
 
                     break;
 
@@ -1166,23 +1319,20 @@ class SocialController extends AbstractController
                     // no break
                 case 'edit_message_group':
                 case 'add_message_group':
-                    $res = MessageManager::send_message(
-                        $userId,
-                        $title,
-                        $content,
-                        $structuredFiles,
-                        [],
-                        $groupId,
-                        $parentId,
-                        $editMessageId,
-                        0,
-                        $userId,
-                        false,
-                        0,
-                        false,
-                        false,
-                        Message::MESSAGE_TYPE_GROUP
-                    );
+                    $messageId = $this->messageHelper->send(new OutgoingMessage(
+                        (int) $userId,
+                        (string) $title,
+                        (string) $content,
+                        (int) $userId,
+                        files: $files,
+                        type: Message::MESSAGE_TYPE_GROUP,
+                        groupId: (int) $groupId,
+                        parentId: (int) $parentId,
+                        editedId: (int) $editMessageId
+                    ));
+                    if (0 === $messageId) {
+                        return $this->json(['error' => $translator->trans('An error occurred')], Response::HTTP_UNPROCESSABLE_ENTITY);
+                    }
 
                     break;
 
@@ -1265,11 +1415,11 @@ class SocialController extends AbstractController
                             $receiverLocale
                         ).'</a>';
 
-                    $result = MessageManager::send_message(
-                        $friendUser->getId(),
-                        $subject,
-                        $content
-                    );
+                    $this->messageHelper->send(new OutgoingMessage(
+                        (int) $friendUser->getId(),
+                        (string) $subject,
+                        (string) $content
+                    ));
 
                     break;
 
@@ -1320,11 +1470,11 @@ class SocialController extends AbstractController
                             ).'</a>';
                     }
 
-                    $result = MessageManager::send_message(
-                        $friendUser->getId(),
-                        $subject,
-                        $content
-                    );
+                    $this->messageHelper->send(new OutgoingMessage(
+                        (int) $friendUser->getId(),
+                        (string) $subject,
+                        (string) $content
+                    ));
 
                     break;
 
@@ -1716,5 +1866,30 @@ class SocialController extends AbstractController
             'acceptDate' => null,
             'message' => '',
         ];
+    }
+
+    private function getModeratedSocialGroup(int $groupId, UsergroupRepository $usergroupRepository): Usergroup
+    {
+        // findGroupById() keeps the lookup inside the current portal.
+        /** @var null|Usergroup $group */
+        $group = $usergroupRepository->findGroupById($groupId);
+        if (null === $group || Usergroup::SOCIAL_CLASS !== $group->getGroupType()) {
+            throw $this->createNotFoundException('Group not found');
+        }
+
+        $this->denyAccessUnlessGranted(UsergroupVoter::EDIT, $group);
+
+        return $group;
+    }
+
+    /**
+     * As in 1.11.x, moderators are named by the group administrator, or a platform administrator.
+     */
+    private function canAddGroupModerators(int $groupId, UsergroupRepository $usergroupRepository): bool
+    {
+        $userId = (int) $this->userHelper->getCurrent()?->getId();
+
+        return $this->isGranted('ROLE_ADMIN')
+            || Usergroup::GROUP_USER_PERMISSION_ADMIN === $usergroupRepository->getUserGroupRole($groupId, $userId);
     }
 }

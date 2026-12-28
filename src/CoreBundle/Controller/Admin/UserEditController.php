@@ -15,11 +15,16 @@ use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
 use Chamilo\CoreBundle\Helpers\AuthenticationConfigHelper;
 use Chamilo\CoreBundle\Helpers\CourseMembershipHelper;
+use Chamilo\CoreBundle\Helpers\DateTimeHelper;
+use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Helpers\UsernameHelper;
 use Chamilo\CoreBundle\Repository\AssetRepository;
 use Chamilo\CoreBundle\Repository\CourseRelUserRepository;
 use Chamilo\CoreBundle\Repository\Node\IllustrationRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
+use Chamilo\CoreBundle\Repository\TagRepository;
+use Chamilo\CoreBundle\Security\Authorization\LoginAsAuthorizationChecker;
+use Chamilo\CoreBundle\Security\PasswordPolicyValidator;
 use Chamilo\CoreBundle\Security\TwoFactor\TwoFactorCredentials;
 use Chamilo\CoreBundle\Security\TwoFactor\TwoFactorPolicy;
 use Chamilo\CoreBundle\Service\User\StudentBossAssigner;
@@ -28,6 +33,7 @@ use Chamilo\CoreBundle\Service\User\UserRefusedException;
 use Chamilo\CoreBundle\Service\User\UserRoleOptions;
 use Chamilo\CoreBundle\Service\User\UserWriter;
 use Chamilo\CoreBundle\Settings\SettingsManager;
+use DateTimeZone;
 use Doctrine\ORM\EntityManagerInterface;
 use ExtraField;
 use ExtraFieldValue;
@@ -45,7 +51,6 @@ use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Throwable;
-use UserManager;
 
 use const ENT_HTML5;
 use const ENT_QUOTES;
@@ -96,6 +101,10 @@ final class UserEditController extends AbstractController
         private readonly StudentBossAssigner $studentBossAssigner,
         private readonly UserWriter $userWriter,
         private readonly UserRoleOptions $userRoleOptions,
+        private readonly NameConventionHelper $nameConventionHelper,
+        private readonly TagRepository $tagRepository,
+        private readonly LoginAsAuthorizationChecker $loginAsChecker,
+        private readonly PasswordPolicyValidator $passwordPolicy,
     ) {}
 
     #[Route('/admin/user-edit-data', name: 'admin_user_edit_data', methods: ['GET'])]
@@ -123,7 +132,7 @@ final class UserEditController extends AbstractController
         $defaultExpiration = null;
         if (!$hideFields && $hideNeverExpireOption && null === $expirationDate) {
             $days = (int) $this->settingsManager->getSetting('account_valid_duration', true);
-            $defaultExpiration = api_get_local_time('+'.$days.' day');
+            $defaultExpiration = DateTimeHelper::localTimeYmdHis('+'.$days.' day');
         }
 
         $creatorInfo = null;
@@ -138,7 +147,7 @@ final class UserEditController extends AbstractController
         $studentBossIds = $this->userRepository->getStudentBossIds($userId);
 
         return $this->json([
-            'westernNameOrder' => api_is_western_name_order(),
+            'westernNameOrder' => $this->nameConventionHelper->isFirstNameFirst(),
             'loginIsEmail' => $loginIsEmail,
             'emailRequired' => $this->isEmailRequired(),
             'firstnameRequired' => 'false' !== $this->settingsManager->getSetting('registration.firstname_required', true),
@@ -154,6 +163,7 @@ final class UserEditController extends AbstractController
             'emailTemplateTypes' => $this->buildEmailTemplateTypes(),
             'loginAsToken' => $this->csrfTokenManager->getToken('login_as')->getValue(),
             'canLoginAs' => $this->canLoginAs($currentUser, $user),
+            'canManageCredentials' => $this->canManageCredentials($currentUser, $user),
             'twoFactorResetUrl' => $this->canResetTwoFactor($currentUser, $user) ? $this->generateUrl('admin_user_two_factor_reset', ['id' => $userId]) : null,
             'user' => [
                 'id' => $user->getId(),
@@ -235,13 +245,13 @@ final class UserEditController extends AbstractController
         }
 
         $roles = array_values(array_unique(array_map(
-            'api_normalize_role_code',
+            UserRoleOptions::normalizeRole(...),
             array_filter((array) $payload->all('roles'), static fn (mixed $role): bool => \is_scalar($role) && '' !== (string) $role)
         )));
         if ([] === $roles || !$this->userRoleOptions->areAllowed($roles)) {
             return $this->json(['error' => $this->translator->trans('Error')], Response::HTTP_FORBIDDEN);
         }
-        $newStatus = api_status_from_roles($roles);
+        $newStatus = UserRoleOptions::getStatusFromRoles($roles);
 
         if (HRM === $newStatus && $this->courseMembershipHelper->isSubscribedToAnyCourse($userId)) {
             return $this->json([
@@ -286,11 +296,26 @@ final class UserEditController extends AbstractController
             if ('' === $password || '0' === $password) {
                 return $this->json(['error' => $this->translator->trans('The password is too short')], Response::HTTP_BAD_REQUEST);
             }
-            if ('true' === $this->settingsManager->getSetting('security.check_password', true) && !api_check_password($password)) {
+            if ('true' === $this->settingsManager->getSetting('security.check_password', true) && !$this->passwordPolicy->isValid($password)) {
                 return $this->json([
-                    'error' => $this->translator->trans('this password  is too simple. Use a pass like this').': '.api_generate_password(),
+                    'error' => $this->translator->trans('this password  is too simple. Use a pass like this').': '.$this->passwordPolicy->generate(),
                 ], Response::HTTP_BAD_REQUEST);
             }
+        }
+
+        $currentRoles = array_map(UserRoleOptions::normalizeRole(...), $this->buildSelectedRoleOptionKeys($user));
+        $currentAuthSources = array_intersect(
+            $user->getAuthSourcesAuthentications($this->accessUrlHelper->getCurrent()),
+            $allowedAuthSources
+        );
+        $changesCredentials = 0 !== $resetPassword
+            || [] !== array_diff($submittedAuthSources, $currentAuthSources)
+            || [] !== array_diff($currentAuthSources, $submittedAuthSources)
+            || $email !== trim((string) $user->getEmail())
+            || [] !== array_diff($roles, $currentRoles)
+            || [] !== array_diff($currentRoles, $roles);
+        if ($changesCredentials && !$this->canManageCredentials($currentUser, $user)) {
+            return $this->json(['error' => 'Access denied.'], Response::HTTP_FORBIDDEN);
         }
 
         // Mirrors the legacy page's unconditional server-side override: when
@@ -302,7 +327,7 @@ final class UserEditController extends AbstractController
             $expirationDate = (string) $payload->get('expirationDate', '');
             if ('' === $expirationDate) {
                 $days = (int) $this->settingsManager->getSetting('account_valid_duration', true);
-                $expirationDate = api_get_local_time('+'.$days.' day');
+                $expirationDate = DateTimeHelper::localTimeYmdHis('+'.$days.' day');
             }
         }
 
@@ -429,7 +454,7 @@ final class UserEditController extends AbstractController
         }
 
         $newPassword = match ($resetPassword) {
-            1 => api_generate_password(),
+            1 => $this->passwordPolicy->generate(),
             2 => $password,
             default => null,
         };
@@ -536,7 +561,7 @@ final class UserEditController extends AbstractController
             return null;
         }
 
-        if (!api_global_admin_can_edit_admin($targetId, $currentId, true)) {
+        if (!$this->accessUrlScope->canManageAccount($currentUser, $target, true)) {
             return $this->json(['error' => 'Access denied.'], Response::HTTP_FORBIDDEN);
         }
 
@@ -596,15 +621,18 @@ final class UserEditController extends AbstractController
 
     private function canLoginAs(User $currentUser, User $targetUser): bool
     {
-        if (User::ANONYMOUS === $targetUser->getStatus() || (int) $currentUser->getId() === (int) $targetUser->getId()) {
-            return false;
-        }
+        return User::ANONYMOUS !== $targetUser->getStatus() && $this->loginAsChecker->canLoginAs($currentUser, $targetUser);
+    }
 
-        if ($this->isGranted('ROLE_ADMIN')) {
-            return true;
-        }
-
-        return $this->isGranted('ROLE_SESSION_MANAGER') && STUDENT === $targetUser->getStatus();
+    /**
+     * The password, the authentication sources, the e-mail that receives a password reset and the roles that decide
+     * who may log in as the user all give access to the account: whoever may not log in as the user may not change
+     * them.
+     */
+    private function canManageCredentials(User $currentUser, User $targetUser): bool
+    {
+        return (int) $currentUser->getId() === (int) $targetUser->getId()
+            || $this->loginAsChecker->canLoginAs($currentUser, $targetUser);
     }
 
     /**
@@ -674,11 +702,11 @@ final class UserEditController extends AbstractController
     {
         $optionKeyByCanon = [];
         foreach ($this->userRoleOptions->getOptions() as $optKey => $label) {
-            $optionKeyByCanon[api_normalize_role_code((string) $optKey)] = (string) $optKey;
+            $optionKeyByCanon[UserRoleOptions::normalizeRole((string) $optKey)] = (string) $optKey;
         }
 
         $selected = [];
-        foreach (array_map('api_normalize_role_code', $user->getRoles()) as $canon) {
+        foreach (array_map(UserRoleOptions::normalizeRole(...), $user->getRoles()) as $canon) {
             if (isset($optionKeyByCanon[$canon])) {
                 $selected[] = $optionKeyByCanon[$canon];
             }
@@ -721,14 +749,11 @@ final class UserEditController extends AbstractController
             if (ExtraFieldEntity::FIELD_TYPE_TIMEZONE === $valueType) {
                 // FIELD_TYPE_TIMEZONE has no rows in extra_field_option at all --
                 // the legacy page populates its <select> straight from PHP's own
-                // DateTimeZone::listIdentifiers() (via api_get_timezones()), not
+                // DateTimeZone::listIdentifiers(), not
                 // from stored options, so the normal loop below would otherwise
                 // always leave it with zero choices.
                 $options = [];
-                foreach (array_keys(api_get_timezones()) as $timezone) {
-                    if ('' === $timezone) {
-                        continue;
-                    }
+                foreach (DateTimeZone::listIdentifiers() as $timezone) {
                     $options[] = ['value' => $timezone, 'label' => $timezone];
                 }
             } elseif (\in_array($valueType, $hierarchicalTypes, true)) {
@@ -951,10 +976,7 @@ final class UserEditController extends AbstractController
             // tags live in their own tag/user_rel_tag tables instead, exactly like the
             // legacy page's own get_handler_extra_data() special-cases this same type.
             if (ExtraFieldEntity::FIELD_TYPE_TAG === $valueType) {
-                $values[$variable] = array_values(array_map(
-                    static fn (array $tag): string => $tag['tag'],
-                    UserManager::get_user_tags($userId, (int) $field['id']) ?: []
-                ));
+                $values[$variable] = array_column($this->tagRepository->getRowsByUser($userId, (int) $field['id']), 'tag');
 
                 continue;
             }
@@ -1055,17 +1077,18 @@ final class UserEditController extends AbstractController
      */
     private function buildStudentBossOptions(): array
     {
-        $rows = UserManager::get_user_list(['status' => STUDENT_BOSS]);
-        $items = [];
-        foreach ($rows ?: [] as $row) {
-            $bossInfo = api_get_user_info((int) $row['user_id']);
-            if (!$bossInfo) {
-                continue;
-            }
-            $items[] = ['value' => (int) $bossInfo['user_id'], 'label' => $bossInfo['complete_name_with_username']];
-        }
+        $bosses = $this->userRepository->findByStatus(
+            STUDENT_BOSS,
+            $this->accessUrlHelper->isMultiple() ? $this->accessUrlHelper->getCurrentId() : null
+        );
 
-        return $items;
+        return array_map(
+            fn (User $boss): array => [
+                'value' => (int) $boss->getId(),
+                'label' => $this->nameConventionHelper->getCompleteName($boss, true),
+            ],
+            $bosses
+        );
     }
 
     /**

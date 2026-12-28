@@ -1,6 +1,6 @@
 <template>
   <div class="space-y-4">
-    <p class="text-body-2 text-gray-50">
+    <p class="text-body-2 text-gray-90">
       {{
         t(
           "Resources with changes to their title or content. Only the text is kept: dates, settings and the work of the learners are not included.",

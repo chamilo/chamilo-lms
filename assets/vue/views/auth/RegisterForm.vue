@@ -93,7 +93,7 @@
               class="flex cursor-pointer flex-col items-center gap-2 rounded-lg border-2 p-4 text-center font-semibold transition focus-within:ring-2 focus-within:ring-primary"
               :class="
                 form.status === role.value
-                  ? 'border-primary bg-info-light text-gray-90'
+                  ? 'border-primary bg-support-1 text-gray-90'
                   : 'border-gray-25 bg-white text-gray-90 hover:border-primary'
               "
             >

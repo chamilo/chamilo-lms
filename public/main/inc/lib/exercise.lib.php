@@ -1033,7 +1033,7 @@ class ExerciseLib
                         $studentAnswerList = [];
                         if (isset($user_choice[0]['answer'])) {
                             $arrayStudentAnswer = FillBlanks::getAnswerInfo(
-                                $user_choice[0]['answer'],
+                                FillBlanks::escapeBrokenOutStudentText($user_choice[0]['answer']),
                                 true
                             );
                             $studentAnswerList = $arrayStudentAnswer['student_answer'];
@@ -2984,6 +2984,10 @@ HOTSPOT;
                     return $orRule ? 'NOT '.$groupExists('') : 'g.iid IS NULL';
                 }
             }
+            if ('group_id' === $filter->field && 'ne' === $filter->operator && 'group_none' === $filter->value) {
+                // "Not in no group" is "in a group"; comparing the id with the word would make SQL Server refuse it.
+                return $orRule ? $groupExists('') : 'g.iid IS NOT NULL';
+            }
             if ($orRule && 'group_id' === $filter->field) {
                 $inner = GridFilterApplier::predicate($qb, $filter, ['group_id' => 'xg.iid'] + $columns, $parameter);
 
@@ -3022,7 +3026,8 @@ HOTSPOT;
             $qb->andWhere('g.iid = :toolbarGroup')->setParameter('toolbarGroup', (int) $conditions['group_id']);
         }
         if (!empty($conditions['finished_only'])) {
-            $qb->andWhere('te.status = :finishedStatus')->setParameter('finishedStatus', '');
+            // A literal: a bound '' is NULL on Oracle, which no comparison matches (the rewriter reads a literal one).
+            $qb->andWhere("te.status = ''");
         }
         if (!empty($conditions['exe_date_after'])) {
             $qb->andWhere('te.exe_date > :exeDateAfter')->setParameter('exeDateAfter', (string) $conditions['exe_date_after']);
@@ -3984,9 +3989,9 @@ EOT;
         ;
         self::restrictToSession($qb, $sessionId, 'IDENTITY(e.session)', 'e.session');
 
-        // The aggregates of the raw query came back as floats (NULL without any attempt).
+        // The aggregates of the raw query came back as floats (NULL without any attempt; Oracle gives that NULL as '').
         return array_map(
-            static fn ($value) => null === $value ? null : (float) $value,
+            static fn ($value) => (null === $value || '' === $value) ? null : (float) $value,
             $qb->getQuery()->getArrayResult()[0] ?? []
         );
     }
@@ -4286,7 +4291,10 @@ EOT;
         }
 
         if ($objExercise->getResultAccess()) {
-            if (false === $objExercise->hasResultsAccess($exercise_stat_info)) {
+            $hasResultsAccess = $objExercise->hasResultsAccess($exercise_stat_info);
+            // The limit hides the results of a finished attempt: it must not prevent an open one from being closed.
+            $isClosingAttempt = $save_user_result && 'incomplete' === ($exercise_stat_info['status'] ?? '');
+            if (!$hasResultsAccess && !$isClosingAttempt) {
                 echo Display::return_message(
                     sprintf(get_lang('You have passed the %s minutes limit to see the results.'), $objExercise->getResultsAccess())
                 );
@@ -4294,7 +4302,7 @@ EOT;
                 return false;
             }
 
-            if (!empty($objExercise->getResultAccess())) {
+            if ($hasResultsAccess) {
                 $url = api_get_path(WEB_CODE_PATH).'exercise/overview.php?'.api_get_cidreq().'&exerciseId='.$objExercise->id;
                 echo $objExercise->returnTimeLeftDiv();
                 echo $objExercise->showSimpleTimeControl(

@@ -17,7 +17,7 @@
       <div class="rounded-lg border border-gray-25 bg-gray-10 p-4">
         <div class="flex items-start gap-3">
           <span
-            class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-info-light text-primary"
+            class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-support-1 text-primary"
           >
             <i class="mdi mdi-robot text-xl" />
           </span>

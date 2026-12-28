@@ -63,7 +63,7 @@
             :label="t('Wiki html permissive filtering')"
             :options="yesNoOptions"
           />
-          <p class="text-sm text-gray-50 md:col-span-2">
+          <p class="text-sm text-gray-90 md:col-span-2">
             {{
               t(
                 "Less secure: wiki content from all users, including learners, is displayed with the permissive trusted-teacher HTML filtering, which can allow scripts. Enable only if every wiki editor is trusted.",

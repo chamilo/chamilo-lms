@@ -11,7 +11,9 @@ use DateTimeZone;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
+use Doctrine\DBAL\Platforms\OraclePlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
+use Doctrine\DBAL\Platforms\SQLServerPlatform;
 use Doctrine\DBAL\Query\QueryBuilder;
 use Exception;
 use ReflectionClass;
@@ -45,6 +47,9 @@ final readonly class ActivitiesAuditQuery
         $safeScalar = match (true) {
             $platform instanceof AbstractMySQLPlatform => 't.default_value REGEXP '.$scalarPattern,
             $platform instanceof PostgreSQLPlatform => 't.default_value ~ '.$scalarPattern,
+            $platform instanceof OraclePlatform => 'REGEXP_LIKE(t.default_value, '.$scalarPattern.')',
+            // No regular expressions on SQL Server: no character outside the set, and not empty.
+            $platform instanceof SQLServerPlatform => "t.default_value NOT LIKE '%[^a-zA-Z0-9_. ,;-]%' AND t.default_value <> ''",
             default => null,
         };
         $searchValues = !$hideIp && null !== $safeScalar;

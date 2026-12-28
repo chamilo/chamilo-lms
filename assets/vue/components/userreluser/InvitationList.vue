@@ -21,13 +21,17 @@
         >
           <img
             :src="invitation.itemPicture"
-            alt="Item picture"
+            :alt="t('Item picture')"
             class="w-16 h-16 rounded-full"
           />
           <div class="ms-4 flex-grow">
             <h4 class="text-lg font-semibold">
               <BaseAppLink
-                :url="'profile.php?u=' + invitation.itemId"
+                :to="
+                  isGroup
+                    ? { name: 'UserGroupShow', params: { group_id: invitation.itemId } }
+                    : { name: 'SocialWall', query: { uid: invitation.itemId } }
+                "
                 class="text-primary hover:underline"
               >
                 {{ invitation.itemName }}
@@ -75,6 +79,7 @@ const { t } = useI18n()
 const props = defineProps({
   invitations: Array,
   title: String,
+  isGroup: Boolean,
 })
 const emit = defineEmits(["accept", "deny"])
 

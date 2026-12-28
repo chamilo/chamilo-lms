@@ -200,7 +200,7 @@ switch ($action) {
         </script>';
         $student = api_get_user_info($userId);
         $form = new FormValidator('add_comment');
-        $form->addLabel(get_lang('User'), $student['complete_name']);
+        $form->addLabel(get_lang('User'), htmlspecialchars($student['complete_name'], ENT_QUOTES, 'UTF-8'));
         $form->addTextarea('comment', get_lang('Comment'), ['id' => 'comment']);
         $form->addHtml('<div class="result"></div>');
         $form->addButtonSave(get_lang('Save'));
@@ -277,7 +277,7 @@ if (0 == count($userList)) {
     echo '<tbody>';
 
     foreach ($userList as $index => $value) {
-        $userData = api_get_person_name($value['firstname'], $value['lastname']).' ('.$value['username'].')';
+        $userData = htmlspecialchars(api_get_person_name($value['firstname'], $value['lastname']), ENT_QUOTES, 'UTF-8').' ('.$value['username'].')';
 
         echo '<tr>';
         echo '<td>'.$userData.'</td>';

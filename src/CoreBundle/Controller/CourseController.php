@@ -30,6 +30,7 @@ use Chamilo\CoreBundle\Helpers\CourseMembershipHelper;
 use Chamilo\CoreBundle\Helpers\CourseStudentInfoHelper;
 use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Helpers\RoomAccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\SequenceGraphHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\AssetRepository;
 use Chamilo\CoreBundle\Repository\ExtraFieldValuesRepository;
@@ -63,7 +64,6 @@ use Chamilo\CourseBundle\Repository\CToolRepository;
 use Chamilo\CourseBundle\Settings\SettingsCourseManager;
 use Chamilo\CourseBundle\Settings\SettingsFormFactory;
 use Chamilo\LtiBundle\Entity\ExternalTool;
-use CourseManager;
 use DateTimeInterface;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
@@ -72,7 +72,6 @@ use Essence\Essence;
 use Event;
 use Exercise;
 use ExtraFieldValue;
-use Graphp\GraphViz\GraphViz;
 use IntlDateFormatter;
 use InvalidArgumentException;
 use RuntimeException;
@@ -116,6 +115,7 @@ class CourseController extends ToolBaseController
         private readonly NameConventionHelper $nameConventionHelper,
         private readonly CourseMembershipHelper $courseMembershipHelper,
         private readonly CourseSubscriptionWriter $courseSubscriptions,
+        private readonly AccessUrlHelper $accessUrlHelper,
     ) {}
 
     /**
@@ -320,7 +320,7 @@ class CourseController extends ToolBaseController
         $sessionHandler->remove('oLP');
         $sessionHandler->remove('lpobject');
 
-        api_remove_in_gradebook();
+        $sessionHandler->remove('in_gradebook');
         Exercise::cleanSessionVariables();
 
         $shortcuts = [];
@@ -803,7 +803,8 @@ class CourseController extends ToolBaseController
         SequenceResourceRepository $repo,
         Security $security,
         SettingsManager $settingsManager,
-        EntityManagerInterface $em
+        EntityManagerInterface $em,
+        SequenceGraphHelper $graphHelper
     ): JsonResponse {
         $sessionId = $request->query->getInt('sid');
         $useDependents = $request->query->getBoolean('dependents', false);
@@ -848,9 +849,7 @@ class CourseController extends ToolBaseController
         if ($sequenceResource && $sequenceResource->hasGraph()) {
             $graph = $sequenceResource->getSequence()->getUnSerializeGraph();
             if (null !== $graph) {
-                $graph->setAttribute('graphviz.node.fontname', 'arial');
-                $graphviz = new GraphViz();
-                $graphImage = $graphviz->createImageSrc($graph);
+                $graphImage = $graphHelper->renderImage($graph);
             }
         }
 
@@ -1009,7 +1008,7 @@ class CourseController extends ToolBaseController
 
         $courseValues = new ExtraFieldValue('course');
 
-        $urlCourse = api_get_path(WEB_PATH).\sprintf('course/%s/about', $courseId);
+        $urlCourse = $this->accessUrlHelper->getRequestBaseUrl().\sprintf('course/%s/about', $courseId);
         $courseTeachers = $course->getTeachersSubscriptions();
         $teachersData = [];
 
@@ -1114,7 +1113,7 @@ class CourseController extends ToolBaseController
             $subscriptionUser = $this->courseMembershipHelper->isSubscribed((int) $user->getId(), $course);
         }
 
-        $allowSubscribe = CourseManager::canUserSubscribeToCourse($course->getCode());
+        $allowSubscribe = $this->courseSubscriptions->canCurrentUserSubscribe($course);
 
         $image = Container::getIllustrationRepository()->getIllustrationUrl($course, 'course_picture_medium');
 
@@ -1152,7 +1151,6 @@ class CourseController extends ToolBaseController
         $metaInfo .= '<meta property="og:image" content="'.htmlspecialchars($image, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8').'" />';
 
         $htmlHeadXtra[] = $metaInfo;
-        $htmlHeadXtra[] = api_get_asset('readmore-js/readmore.js');
 
         return $this->render('@ChamiloCore/Course/about.html.twig', $params);
     }
@@ -2280,7 +2278,7 @@ class CourseController extends ToolBaseController
     {
         $course = $this->getCourse();
         if (!$course instanceof Course) {
-            $course = api_get_course_entity();
+            $course = $this->cidReqHelper->getDoctrineCourseEntity();
         }
 
         if (!$course instanceof Course || null === $course->getResourceNode()) {
@@ -2303,7 +2301,7 @@ class CourseController extends ToolBaseController
             'gid' => (int) $this->cidReqHelper->getGroupId(),
         ]);
 
-        return rtrim(api_get_path(WEB_PATH), '/').$path.'?'.$query;
+        return rtrim($this->accessUrlHelper->getRequestBaseUrl(), '/').$path.'?'.$query;
     }
 
     private function isExerciseToolEntry(string $toolName, string $toolTitle, string $link): bool

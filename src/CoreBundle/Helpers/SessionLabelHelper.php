@@ -7,6 +7,8 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Helpers;
 
 use Chamilo\CoreBundle\Entity\Session;
+use DateTimeInterface;
+use IntlDateFormatter;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
@@ -41,6 +43,39 @@ final class SessionLabelHelper
             Session::VISIBLE => $this->translator->trans('Visible'),
             Session::INVISIBLE => ucfirst($this->translator->trans('invisible')),
             default => '',
+        };
+    }
+
+    /**
+     * The dates of the session in words, in the time zone of the current user.
+     *
+     * @return array{access: string, display: string, coach: string}
+     */
+    public function getDates(Session $session, bool $showTime = false): array
+    {
+        return [
+            'access' => $this->getPeriod($session->getAccessStartDate(), $session->getAccessEndDate(), $showTime),
+            'display' => $this->getPeriod($session->getDisplayStartDate(), $session->getDisplayEndDate(), $showTime),
+            'coach' => $this->getPeriod($session->getCoachAccessStartDate(), $session->getCoachAccessEndDate(), $showTime),
+        ];
+    }
+
+    private function getPeriod(?DateTimeInterface $start, ?DateTimeInterface $end, bool $showTime): string
+    {
+        [$from, $until] = array_map(
+            static function (?DateTimeInterface $date) use ($showTime): string {
+                $local = DateTimeHelper::localTime($date, null, null, true, $showTime);
+
+                return empty($local) ? '' : DateTimeHelper::format($local, IntlDateFormatter::FULL, IntlDateFormatter::SHORT);
+            },
+            [$start, $end]
+        );
+
+        return match (true) {
+            '' !== $from && '' !== $until => \sprintf($this->translator->trans('From %s to %s'), $from, $until),
+            '' !== $from => $this->translator->trans('From').' '.$from,
+            '' !== $until => $this->translator->trans('Until').' '.$until,
+            default => $this->translator->trans('No time limits'),
         };
     }
 }

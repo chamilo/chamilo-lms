@@ -96,7 +96,7 @@ const pickedFile = ref(null) // Blob/File
 const pickedName = ref("")
 const renameTitle = ref(true) // ✅ default checked
 
-const folderOptions = ref([{ id: 0, title: "Root" }])
+const folderOptions = ref([{ id: 0, title: t("Root") }])
 const categoryId = ref(0)
 const initialCategoryId = ref(0)
 const saving = ref(false)

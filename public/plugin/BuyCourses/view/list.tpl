@@ -169,8 +169,8 @@
 
                     <td class="px-6 py-4 text-center">
                         {% if buy_data %}
-                        <span class="inline-flex items-center gap-2 rounded-full bg-success-light px-3 py-1 text-xs font-semibold text-gray-90">
-                                            <em class="mdi mdi-check"></em>
+                        <span class="badge badge--success">
+                                            <em class="mdi mdi-check me-1"></em>
                                             {{ 'Yes'|get_lang }}
                                         </span>
                         {% else %}
@@ -371,8 +371,8 @@
 
                     <td class="px-6 py-4 text-center">
                         {% if buy_data %}
-                        <span class="inline-flex items-center gap-2 rounded-full bg-success-light px-3 py-1 text-xs font-semibold text-gray-90">
-                                            <em class="mdi mdi-check"></em>
+                        <span class="badge badge--success">
+                                            <em class="mdi mdi-check me-1"></em>
                                             {{ 'Yes'|get_lang }}
                                         </span>
                         {% else %}
@@ -583,13 +583,13 @@
 
                     <td class="px-6 py-4 text-center">
                         {% if item.active is not defined or item.active == 1 %}
-                        <span class="inline-flex items-center gap-2 rounded-full bg-success-light px-3 py-1 text-xs font-semibold text-gray-90">
-                            <em class="mdi mdi-check"></em>
+                        <span class="badge badge--success">
+                            <em class="mdi mdi-check me-1"></em>
                             {{ 'Yes'|get_lang }}
                         </span>
                         {% else %}
-                        <span class="inline-flex items-center gap-2 rounded-full bg-warning-light px-3 py-1 text-xs font-semibold text-gray-90">
-                            <em class="mdi mdi-pause-circle-outline"></em>
+                        <span class="badge badge--warning">
+                            <em class="mdi mdi-pause-circle-outline me-1"></em>
                             {{ 'No'|get_lang }}
                         </span>
                         {% endif %}
@@ -597,8 +597,8 @@
 
                     <td class="px-6 py-4 text-center">
                         {% if item.visibility == 1 %}
-                        <span class="inline-flex items-center gap-2 rounded-full bg-success-light px-3 py-1 text-xs font-semibold text-gray-90">
-                                            <em class="mdi mdi-check"></em>
+                        <span class="badge badge--success">
+                                            <em class="mdi mdi-check me-1"></em>
                                             {{ 'Yes'|get_lang }}
                                         </span>
                         {% else %}

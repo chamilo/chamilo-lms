@@ -687,7 +687,7 @@ async function runAction(action, userId = null, extra = {}) {
       getContextParams(),
     )
     showSuccessNotification(
-      action === "generate_all" ? t("Certificates generated: {count}", { count: result.affected }) : t("Success"),
+      action === "generate_all" ? t("Certificates generated: {0}", [result.affected]) : t("Success"),
     )
     await loadCertificates()
 

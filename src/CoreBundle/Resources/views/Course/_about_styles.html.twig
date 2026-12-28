@@ -1,0 +1,366 @@
+{# Styles of the public pages of a course and of a session. #}
+<style>
+    .course-about-page {
+        width: 100%;
+        max-width: none;
+        margin: 0;
+        padding: 1.5rem clamp(1rem, 2vw, 2.5rem) 3rem;
+    }
+
+    .course-about-topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .course-about-back {
+        display: inline-flex;
+        align-items: center;
+        gap: .35rem;
+        color: #374151;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .course-about-back:hover,
+    .course-about-back:focus {
+        color: #111827;
+        text-decoration: underline;
+    }
+
+    .course-about-header {
+        margin-bottom: 1.25rem;
+    }
+
+    .course-about-title {
+        margin: 0;
+        font-size: 1.75rem;
+        font-weight: 700;
+        line-height: 1.25;
+    }
+
+    .course-about-teacher-summary {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .35rem;
+        margin: .5rem 0 0;
+        padding: 0;
+        color: #4b5563;
+        list-style: none;
+    }
+
+    .course-about-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 360px;
+        gap: 1.5rem;
+        align-items: start;
+    }
+
+    .course-about-main,
+    .course-about-sidebar {
+        min-width: 0;
+    }
+
+    .course-about-sidebar {
+        position: sticky;
+        top: 1rem;
+        display: grid;
+        gap: 1rem;
+    }
+
+    .course-about-card {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: .75rem;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, .08);
+        overflow: hidden;
+    }
+
+    .course-about-card-body {
+        padding: 1rem;
+    }
+
+    .course-about-hero-media {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: clamp(260px, 34vw, 460px);
+        background: #f3f4f6;
+        overflow: hidden;
+    }
+
+    .course-about-cover {
+        display: block;
+        width: auto;
+        height: auto;
+        max-width: 100%;
+        max-height: 520px;
+        object-fit: contain;
+        object-position: center;
+    }
+
+    .course-about-cover--vector,
+    .course-about-cover--wide {
+        width: 100%;
+        height: clamp(260px, 34vw, 460px);
+        max-height: none;
+        object-fit: contain;
+    }
+
+    .course-about-cover--small {
+        width: auto;
+        max-width: min(100%, 520px);
+        max-height: 320px;
+        margin: 2rem auto;
+    }
+
+    .course-about-video iframe,
+    .course-about-video object,
+    .course-about-video embed {
+        display: block;
+        width: 100%;
+        min-height: 320px;
+    }
+
+    .course-about-share {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .5rem;
+        align-items: center;
+    }
+
+    .course-about-share-label {
+        margin-inline-end: .25rem;
+        font-weight: 600;
+    }
+
+    .course-about-share-button {
+        display: inline-flex;
+        align-items: center;
+        gap: .35rem;
+        min-height: 2.25rem;
+        color: #111827 !important;
+        background: #fff !important;
+        border: 1px solid #d1d5db !important;
+        border-radius: .35rem;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .course-about-share-button:hover,
+    .course-about-share-button:focus {
+        color: #111827 !important;
+        background: #f9fafb !important;
+        text-decoration: none;
+    }
+
+    .course-about-share-button img {
+        width: 1em;
+        height: 1em;
+        vertical-align: middle;
+    }
+
+    .course-about-descriptions {
+        margin-top: 1.5rem;
+    }
+
+    .course-about-section-title {
+        margin: 0 0 1rem;
+        font-size: 1.35rem;
+        font-weight: 700;
+    }
+
+    .course-about-description-list {
+        display: grid;
+        gap: 1rem;
+    }
+
+    .course-about-description-item {
+        padding: 1.25rem 1.5rem;
+    }
+
+    .course-about-description-item-title {
+        margin: 0 0 .75rem;
+        font-size: 1.15rem;
+        font-weight: 700;
+    }
+
+    .course-about-empty {
+        padding: 1.25rem 1.5rem;
+        color: #6b7280;
+        font-style: italic;
+    }
+
+    .course-about-panel-title {
+        margin: 0 0 .85rem;
+        font-size: 1.1rem;
+        font-weight: 700;
+    }
+
+    .course-about-action {
+        display: block;
+        width: 100%;
+        text-align: center;
+    }
+
+    .course-about-teacher {
+        display: flex;
+        gap: .75rem;
+        align-items: flex-start;
+    }
+
+    .course-about-teacher + .course-about-teacher {
+        margin-top: 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid #eef2f7;
+    }
+
+    .course-about-avatar {
+        width: 48px;
+        height: 48px;
+        border-radius: 999px;
+        object-fit: cover;
+        flex: 0 0 auto;
+    }
+
+    .course-about-teacher-name {
+        margin: .2rem 0 .2rem;
+        font-weight: 700;
+    }
+
+    .course-about-teacher-extra {
+        margin: 0;
+        color: #4b5563;
+        font-size: .9rem;
+    }
+
+    .course-about-room-map {
+        width: 100%;
+        height: 240px;
+        border: 0;
+        border-radius: .5rem;
+    }
+
+    .course-about-floor-plan-image {
+        position: relative;
+        width: 100%;
+        overflow: hidden;
+        border: 1px solid #e5e7eb;
+        border-radius: .5rem;
+    }
+
+    .course-about-floor-plan-image img {
+        display: block;
+        width: 100%;
+        height: auto;
+    }
+
+    .course-about-floor-plan-image svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+    }
+
+    .course-about-room-name {
+        margin: .75rem 0 0;
+        color: #374151;
+        font-weight: 600;
+    }
+
+    .course-about-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .5rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .course-about-tag {
+        display: inline-flex;
+        align-items: center;
+        border-radius: 999px;
+        background: #eef2f7;
+        color: #374151;
+        padding: .25rem .65rem;
+        font-size: .9rem;
+    }
+
+    .rich-html-content {
+        color: #111827;
+        line-height: 1.55;
+    }
+
+    .rich-html-content > :first-child {
+        margin-top: 0;
+    }
+
+    .rich-html-content > :last-child {
+        margin-bottom: 0;
+    }
+
+    .rich-html-content img,
+    .rich-html-content iframe,
+    .rich-html-content table {
+        max-width: 100%;
+    }
+
+    .rich-html-content table {
+        margin: 1rem auto;
+    }
+
+    .course-about-hero-media--compact {
+        height: 240px;
+        min-height: 0;
+    }
+
+    .course-about-hero-media--compact .course-about-cover {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .course-about-description-item > summary {
+        cursor: pointer;
+        font-size: 1.15rem;
+        font-weight: 700;
+    }
+
+    .course-about-description-item[open] > summary {
+        margin-bottom: .75rem;
+    }
+
+    @media (max-width: 991px) {
+        .course-about-sidebar--first {
+            order: -1;
+        }
+
+        .course-about-topbar {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .course-about-layout {
+            grid-template-columns: 1fr;
+        }
+
+        .course-about-sidebar {
+            position: static;
+        }
+
+        .course-about-hero-media,
+        .course-about-cover--vector,
+        .course-about-cover--wide {
+            min-height: 220px;
+            height: 220px;
+        }
+
+        .course-about-cover--small {
+            max-height: 220px;
+        }
+    }
+</style>

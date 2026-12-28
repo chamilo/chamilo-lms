@@ -60,7 +60,7 @@ if ($tool->isActiveDeepLinking()) {
         $params['lis_result_sourcedid'] = json_encode(
             ['e' => $toolEval->getId(), 'u' => $user->getId(), 'l' => uniqid(), 'lt' => time()]
         );
-        $params['lis_outcome_service_url'] = api_get_path(WEB_PATH).'lti/os';
+        $params['lis_outcome_service_url'] = api_get_path(WEB_PLUGIN_PATH).'ImsLti/outcome_service.php';
         $params['lis_person_sourcedid'] = "$platformDomain:$toolUserId";
         $params['lis_course_section_sourcedid'] = ImsLti::getCourseSectionSourcedId($platformDomain, $course, $session);
     }

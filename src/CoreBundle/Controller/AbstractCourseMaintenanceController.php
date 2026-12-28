@@ -2069,6 +2069,7 @@ abstract class AbstractCourseMaintenanceController extends AbstractController
             'documents' => [],
             'links' => [],
             'forums' => [],
+            'quizzes' => [],
         ];
 
         // Documents: if a selected doc is a folder, include all docs under its path prefix
@@ -2130,12 +2131,13 @@ abstract class AbstractCourseMaintenanceController extends AbstractController
             }
         }
 
-        // Forums: keep as-is
-        $selectedForums = (array) ($sel['forums'] ?? []);
-        foreach (array_keys($selectedForums) as $idStr) {
-            $id = (int) $idStr;
-            if ($id > 0) {
-                $out['forums'][(string) $id] = true;
+        // Forums and tests: keep as-is
+        foreach (['forums', 'quizzes'] as $type) {
+            foreach (array_keys((array) ($sel[$type] ?? [])) as $idStr) {
+                $id = (int) $idStr;
+                if ($id > 0) {
+                    $out[$type][(string) $id] = true;
+                }
             }
         }
 
@@ -2178,6 +2180,11 @@ abstract class AbstractCourseMaintenanceController extends AbstractController
             if ($fKey) {
                 $out[$fKey] = $this->intersectBucketByIds((array) ($orig[$fKey] ?? []), $selected['forums']);
             }
+        }
+
+        // tests -> quiz bucket
+        if (!empty($selected['quizzes'])) {
+            $out['quiz'] = $this->intersectBucketByIds((array) ($orig['quiz'] ?? []), $selected['quizzes']);
         }
 
         $course->resources = array_filter($out);

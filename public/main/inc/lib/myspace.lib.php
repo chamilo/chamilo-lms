@@ -1,8 +1,12 @@
 <?php
 /* For licensing terms, see /license.txt */
 
+use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\Session as SessionEntity;
+use Chamilo\CoreBundle\Entity\SessionRelCourse;
 use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
+use Chamilo\CoreBundle\Entity\SessionRelUser;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\SessionConditionHelper;
@@ -12,12 +16,73 @@ use ChamiloSession as Session;
 use CpChart\Cache as pCache;
 use CpChart\Data as pData;
 use CpChart\Image as pImage;
+use Doctrine\Common\Collections\Criteria;
 
 /**
  * Class MySpace.
  */
 class MySpace
 {
+    /**
+     * Whether the user teaches or tutors the course, or coaches it in one of its sessions. An HR manager and a
+     * session administrator also reach the courses assigned to them, directly or through a session.
+     */
+    public static function isCourseManagedByUser(Course $course, User $user): bool
+    {
+        // The user can have several subscriptions, such as the one of the HR managers next to the one of the teachers.
+        $subscriptions = $course->getUsers()->matching(Criteria::create()->where(Criteria::expr()->eq('user', $user)));
+        foreach ($subscriptions as $subscription) {
+            if (CourseRelUser::TEACHER === $subscription->getStatus() || $subscription->isTutor()) {
+                return true;
+            }
+            if ($user->isHRM() && COURSE_RELATION_TYPE_HRM === $subscription->getRelationType()) {
+                return true;
+            }
+        }
+
+        foreach ($user->getSessionRelCourseRelUsers() as $sessionSubscription) {
+            if (SessionEntity::COURSE_COACH === $sessionSubscription->getStatus()
+                && $sessionSubscription->getCourse()->getId() === $course->getId()
+            ) {
+                return true;
+            }
+        }
+
+        foreach ($user->getSessionsAsGeneralCoach() as $session) {
+            if ($session->hasCourse($course)) {
+                return true;
+            }
+        }
+
+        $relationTypes = [];
+        if ($user->isHRM()) {
+            $relationTypes[] = SessionEntity::HRM;
+        }
+        if ($user->isSessionAdmin()) {
+            $relationTypes[] = SessionEntity::SESSION_ADMIN;
+        }
+        if ([] === $relationTypes) {
+            return false;
+        }
+
+        // One query: a session administrator can have hundreds of sessions.
+        $count = Container::getEntityManager()->createQueryBuilder()
+            ->select('COUNT(sru.id)')
+            ->from(SessionRelUser::class, 'sru')
+            ->innerJoin(SessionRelCourse::class, 'src', 'WITH', 'src.session = sru.session')
+            ->where('IDENTITY(sru.user) = :userId')
+            ->andWhere('IDENTITY(src.course) = :courseId')
+            ->andWhere('sru.relationType IN (:relationTypes)')
+            ->setParameter('userId', (int) $user->getId())
+            ->setParameter('courseId', (int) $course->getId())
+            ->setParameter('relationTypes', $relationTypes)
+            ->getQuery()
+            ->getSingleScalarResult()
+        ;
+
+        return (int) $count > 0;
+    }
+
     /**
      * Rows of the administrators table of my_space/admin.php. The values are stored as typed (they are not
      * escaped when saved), so every one of them is escaped here, in the text and in the mailto: link.
@@ -748,7 +813,7 @@ class MySpace
                 $item = [
                     'login' => $row['login_course_date'],
                     'logout' => $row['logout_course_date'],
-                    'duration' => $row['duration'],
+                    'duration' => (int) $row['duration'],
                 ];
                 if ($addUserIp && 'true' !== api_get_setting('tracking.hide_ip_address')) {
                     $item['user_ip'] = $row['user_ip'];

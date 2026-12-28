@@ -464,7 +464,7 @@ final class GradebookLinkedResourcesApiTest extends AbstractApiTest
 
         $fresh = $this->freshThread($thread);
         $this->assertEquals(0.0, $fresh->getThreadQualifyMax(), 'The thread is no longer graded.');
-        $this->assertSame('', $fresh->getThreadTitleQualify());
+        $this->assertSame('', (string) $fresh->getThreadTitleQualify(), 'NULL on Oracle, which has no empty string.');
     }
 
     public function testAResourceThatIsNotInTheCourseCannotBeLinked(): void

@@ -4540,7 +4540,10 @@ function api_set_setting_simple($params)
         $params['access_url'] = $url_id;
         Database::insert($table, $params);
     } else {
-        Database::update($table, $params, ['id = ? ' => [$params['id']]]);
+        // The id identifies the row: it is not a value to set (an identity column cannot be updated on SQL Server).
+        $id = $params['id'];
+        unset($params['id']);
+        Database::update($table, $params, ['id = ? ' => [$id]]);
     }
 }
 
@@ -6544,6 +6547,10 @@ function api_set_memory_limit($mem)
     }
 
     $memory_limit = ini_get('memory_limit');
+    // -1 is no memory limit at all, not a smaller value than any other: there is nothing to raise.
+    if (-1 === (int) $memory_limit) {
+        return false;
+    }
     if (api_get_bytes_memory_limit($mem) > api_get_bytes_memory_limit($memory_limit)) {
         ini_set('memory_limit', $mem);
 
@@ -7364,8 +7371,8 @@ function api_is_date_in_date_range($startDate, $endDate, $currentDate = null)
 /**
  * Eliminate the duplicates of a multidimensional array by sending the key.
  *
- * @param array $array multidimensional array
- * @param int   $key   key to find to compare
+ * @param array      $array multidimensional array
+ * @param int|string $key   key to find to compare
  *
  * @return array
  */

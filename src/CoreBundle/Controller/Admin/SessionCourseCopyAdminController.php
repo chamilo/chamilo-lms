@@ -13,8 +13,13 @@ use Chamilo\CoreBundle\Entity\GradebookCategory;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\RuntimeLimitsHelper;
+use Chamilo\CoreBundle\Helpers\SessionAccessHelper;
+use Chamilo\CoreBundle\Helpers\StudentViewHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
+use Chamilo\CoreBundle\Repository\SessionRepository;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Component\CourseCopy\Course as LegacyCourse;
 use Chamilo\CourseBundle\Component\CourseCopy\CourseBuilder;
@@ -24,7 +29,6 @@ use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\ORM\EntityManagerInterface;
 use InvalidArgumentException;
 use Psr\Log\LoggerInterface;
-use SessionManager;
 use SplObjectStorage;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -53,6 +57,10 @@ final class SessionCourseCopyAdminController extends AbstractCourseMaintenanceCo
         private readonly SettingsManager $settingsManager,
         private readonly TranslatorInterface $translator,
         private readonly UserHelper $userHelper,
+        private readonly SessionRepository $sessionRepository,
+        private readonly SessionAccessHelper $sessionAccessHelper,
+        private readonly CidReqHelper $cidReqHelper,
+        private readonly StudentViewHelper $studentView,
     ) {}
 
     #[Route('', name: 'options', methods: ['GET'], priority: 10)]
@@ -60,7 +68,7 @@ final class SessionCourseCopyAdminController extends AbstractCourseMaintenanceCo
     {
         $url = $this->scope($request);
         $sessions = [];
-        foreach (SessionManager::getSessionTitlesForSelect((int) $url->getId()) as $row) {
+        foreach ($this->sessionRepository->getTitlesByUrl((int) $url->getId()) as $row) {
             $session = $this->em->find(Session::class, (int) $row['id']);
             if (!$session instanceof Session || !$this->manageable($session, $url)) {
                 continue;
@@ -106,7 +114,7 @@ final class SessionCourseCopyAdminController extends AbstractCourseMaintenanceCo
         }
 
         try {
-            api_set_more_memory_and_time_limits();
+            RuntimeLimitsHelper::raiseFor(1800, '256M');
             $builder = $this->buildSource($origin, $source, $payload['onlySession']);
             $course = $builder->course;
 
@@ -156,7 +164,7 @@ final class SessionCourseCopyAdminController extends AbstractCourseMaintenanceCo
             $this->em->refresh($source);
             $this->em->refresh($target);
             [$origin, $source, $destination, $target] = $this->pair($payload, $url);
-            api_set_more_memory_and_time_limits();
+            RuntimeLimitsHelper::raiseFor(1800, '256M');
             $builder = $this->buildSource($origin, $source, $payload['onlySession']);
             $course = $builder->course;
             if ('select_items' === $payload['mode']) {
@@ -174,10 +182,12 @@ final class SessionCourseCopyAdminController extends AbstractCourseMaintenanceCo
                 return $this->reply(['error' => 'Confirm replacement of destination assessments before copying.'], 409);
             }
             $restorer = new CourseRestorer($course);
+            $restorer->isCopy = true;
             $restorer->set_file_option(FILE_RENAME);
             $restorer->setDebug(false);
             $writeStarted = true;
             // Do not enable respect_base_content: that option can create base-course links.
+            $restorer->setDirectCopy();
             $result = $restorer->restore($target->getCode(), (int) $destination->getId());
             $failedTools = $restorer->getFailedTools();
             if (false === $result || $failedTools || $restorer->isScormImportDisabled()) {
@@ -227,10 +237,10 @@ final class SessionCourseCopyAdminController extends AbstractCourseMaintenanceCo
         if (!$actor instanceof User || !$actor->isActive() || !$url instanceof AccessUrl || null === $url->getId()
             || !$this->urls->isUrlActiveForUser($url, $actor)
             || ($this->urls->count([]) > 1 && $url->getUrl() !== $request->getSchemeAndHttpHost().'/')
-            || api_get_user_id() !== $actor->getId() || api_get_current_access_url_id() !== $url->getId()
-            || !$this->userHelper->isPlatformAdmin() || api_is_student_view_active()
+            || !$this->accessUrls->isLegacyContextOf($actor, $url)
+            || !$this->userHelper->isPlatformAdmin() || $this->studentView->isActive()
             || ($this->userHelper->hasRole('ROLE_SESSION_MANAGER') && 'true' === $this->settingsManager->getSetting('limit_session_admin_role', true))
-            || api_get_course_int_id() > 0 || api_get_session_id() > 0 || api_get_group_id() > 0
+            || $this->cidReqHelper->hasContext()
         ) {
             throw $this->createAccessDeniedException();
         }
@@ -251,7 +261,7 @@ final class SessionCourseCopyAdminController extends AbstractCourseMaintenanceCo
 
     private function manageable(Session $session, AccessUrl $url): bool
     {
-        return $this->inPortal($session->getUrls(), $url) && SessionManager::canManageSessionId((int) $session->getId());
+        return $this->inPortal($session->getUrls(), $url) && $this->sessionAccessHelper->canManageId((int) $session->getId());
     }
 
     private function session(int $id, AccessUrl $url): Session

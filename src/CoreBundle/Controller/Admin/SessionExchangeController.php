@@ -18,11 +18,14 @@ use Chamilo\CoreBundle\Event\CourseUserSubscriptionCheckEvent;
 use Chamilo\CoreBundle\Event\Events;
 use Chamilo\CoreBundle\Event\SessionResubscriptionEvent;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\CourseCodeHelper;
 use Chamilo\CoreBundle\Helpers\CourseUserLimitHelper;
+use Chamilo\CoreBundle\Helpers\DateTimeHelper;
 use Chamilo\CoreBundle\Helpers\SessionAccessHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Helpers\UsernameHelper;
+use Chamilo\CoreBundle\Repository\LanguageRepository;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
@@ -83,6 +86,8 @@ final class SessionExchangeController extends AbstractController
         private readonly CourseUserLimitHelper $courseUserLimitHelper,
         private readonly SessionRepository $sessionRepository,
         private readonly SessionWriter $sessionWriter,
+        private readonly CidReqHelper $cidReqHelper,
+        private readonly LanguageRepository $languageRepository,
     ) {}
 
     #[Route('/admin/session-export-data', name: 'admin_session_export_data', methods: ['GET'], priority: 10)]
@@ -180,7 +185,7 @@ final class SessionExchangeController extends AbstractController
     public function importFile(Request $request): JsonResponse
     {
         [$actor, $url] = $this->scope($request, true);
-        if (0 !== api_get_session_id()) {
+        if (0 !== (int) $this->cidReqHelper->getSessionId()) {
             return $this->response(['error' => 'Leave the course session before creating a session.'], 409);
         }
         $file = $request->files->get('import_file');
@@ -355,7 +360,7 @@ final class SessionExchangeController extends AbstractController
         if (!$actor instanceof User || !$actor->isActive() || !$url instanceof AccessUrl || null === $url->getId()
             || !$this->urls->isUrlActiveForUser($url, $actor)
             || ($this->urls->count([]) > 1 && $url->getUrl() !== $request->getSchemeAndHttpHost().'/')
-            || api_get_user_id() !== $actor->getId() || api_get_current_access_url_id() !== $url->getId()
+            || !$this->accessUrls->isLegacyContextOf($actor, $url)
             || !$this->userHelper->isPlatformAdmin(true)
             || ($import && (!$this->sessionAccessHelper->canManageSessions() || ($this->userHelper->hasRole('ROLE_SESSION_MANAGER') && 'true' === $this->settingsManager->getSetting('limit_session_admin_role', true))))) {
             throw $this->createAccessDeniedException();
@@ -394,7 +399,7 @@ final class SessionExchangeController extends AbstractController
 
     private function date(?DateTimeInterface $date): string
     {
-        return null === $date ? '' : (string) api_get_local_time($date);
+        return null === $date ? '' : DateTimeHelper::localTimeYmdHis($date);
     }
 
     private function records(array $ids, AccessUrl $url): iterable
@@ -545,7 +550,7 @@ final class SessionExchangeController extends AbstractController
                 $checkUser($teacher, true);
             }
             $language = $definition['CourseLanguage'] ?? '';
-            if ('' !== $language && !api_get_language_id($language)) {
+            if ('' !== $language && null === $this->languageRepository->findByIsoCodeOrEnglishName($language)) {
                 throw new InvalidArgumentException('Invalid course language.');
             }
             $declaredCourses[$code] = true;
@@ -793,7 +798,7 @@ final class SessionExchangeController extends AbstractController
             'TutorStartDate' => 'getCoachAccessStartDate', 'TutorEndDate' => 'getCoachAccessEndDate',
         ] as $key => $getter) {
             $old = $session->{$getter}();
-            $dates[$key] = '' === $fields[$key] ? null : api_get_utc_datetime($fields[$key], true, true);
+            $dates[$key] = '' === $fields[$key] ? null : DateTimeHelper::localToUtc($fields[$key]);
             $changed[$key] = $old != $dates[$key];
         }
         $fixed = 0 === $duration;

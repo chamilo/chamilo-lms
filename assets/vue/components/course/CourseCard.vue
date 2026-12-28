@@ -13,7 +13,7 @@
           <BaseAppLink
             v-else
             :to="courseHomeTo"
-            aria-label="Open course"
+            :aria-label="t('Open course')"
           >
             <img
               :alt="courseTitle || 'Course illustration'"
@@ -76,7 +76,7 @@
 
               <div
                 v-if="showCourseDuration && courseDurationSeconds"
-                class="text-gray-50 font-normal text-caption"
+                class="text-gray-90 font-normal text-caption"
               >
                 ({{ (courseDurationSeconds / 60 / 60).toFixed(2) }} hours)
               </div>
@@ -205,10 +205,13 @@
             class="mt-2 h-px w-full bg-gray-10"
             aria-hidden="true"
           ></div>
-          <BaseAvatarList :users="teachers" />
+          <BaseAvatarList
+            v-if="showTeachers"
+            :users="teachers"
+          />
           <div
             v-if="languageLabel"
-            class="flex items-center gap-2 text-xs mt-4 font-semibold tracking-wide text-gray-50"
+            class="flex items-center gap-2 text-xs mt-4 font-semibold tracking-wide text-gray-90"
           >
             <BaseIcon icon="globe" />
             {{ languageLabel }}
@@ -236,7 +239,7 @@
       <div
         v-if="ui.showCertificate && ui.certificateAvailable"
         class="absolute start-3 top-3 inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-xs font-semibold text-primary shadow-sm"
-        aria-label="Certificate available"
+        :aria-label="t('Certificate available')"
       >
         <svg
           class="h-4 w-4"
@@ -274,7 +277,7 @@
         v-if="showNotifications"
         class="absolute end-3 top-14 z-[60] w-80 pointer-events-auto"
         role="dialog"
-        aria-label="Notifications panel"
+        :aria-label="t('Notifications panel')"
         @click.stop
       >
         <div class="rounded-lg bg-white shadow-lg overflow-hidden">
@@ -345,7 +348,7 @@
                         >({{ it.count }})</span
                       >
                     </span>
-                    <span class="text-xs text-gray-50">{{ t("Open") }}</span>
+                    <span class="text-xs text-gray-90">{{ t("Open") }}</span>
                   </a>
                   <button
                     v-else
@@ -361,13 +364,13 @@
                         >({{ it.count }})</span
                       >
                     </span>
-                    <span class="text-xs text-gray-50">{{ t("Open") }}</span>
+                    <span class="text-xs text-gray-90">{{ t("Open") }}</span>
                   </button>
                 </li>
               </ul>
               <div
                 v-if="notificationsMeta.lastAccess"
-                class="mt-3 text-[11px] text-gray-50"
+                class="mt-3 text-[11px] text-gray-90"
               >
                 {{ t("Last access") }}: {{ notificationsMeta.lastAccess }}
               </div>
@@ -693,6 +696,7 @@ watch(showNotifications, (open) => {
 const { getOriginalLanguageName, getLanguageName } = useLocale()
 
 const courseCode = computed(() => String(props.course?.visualCode || props.course?.code || "").trim())
+const showTeachers = computed(() => platformConfigStore.getSetting("course.display_teacher_in_courselist") !== "false")
 const courseTitle = computed(() => {
   const title = String(props.course?.title ?? "")
   const showCode = platformConfigStore.getSetting("course.display_coursecode_in_courselist") === "true"

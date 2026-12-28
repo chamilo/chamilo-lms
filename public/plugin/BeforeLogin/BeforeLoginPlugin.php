@@ -284,8 +284,8 @@ class BeforeLoginPlugin extends Plugin
     private function renderMessage(string $message, string $type): string
     {
         $classes = 'warning' === $type
-            ? 'mb-4 rounded-lg border border-warning-border bg-warning-light p-3 text-sm text-gray-90'
-            : 'mb-4 rounded-lg border border-info-border bg-info-light p-3 text-sm text-gray-90';
+            ? 'alert alert-warning'
+            : 'alert alert-info';
 
         return '<div class="'.$classes.'">'.$this->escape($message).'</div>';
     }

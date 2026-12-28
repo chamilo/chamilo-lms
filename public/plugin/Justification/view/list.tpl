@@ -2,7 +2,7 @@
     <div class="rounded-2xl border border-gray-25 bg-white p-6 shadow-sm">
         <div class="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
             <div class="flex items-start gap-4">
-                <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-light text-primary">
+                <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-support-1 text-primary">
                     <span class="mdi mdi-file-check-outline text-2xl"></span>
                 </div>
                 <div>
@@ -10,7 +10,7 @@
                     <p class="text-sm text-gray-90">{{ 'RequiredDocuments'|get_plugin_lang('Justification') }}</p>
                 </div>
             </div>
-            <span class="inline-flex w-fit rounded-full bg-primary-light px-3 py-1 text-sm font-medium text-gray-90">
+            <span class="inline-flex w-fit rounded-full bg-support-1 px-3 py-1 text-sm font-medium text-gray-90">
                 {{ list|length }} {{ 'Documents'|get_lang }}
             </span>
         </div>
@@ -43,7 +43,7 @@
                             <td class="px-4 py-3 text-gray-90">{{ item.validity_duration }}</td>
                             <td class="px-4 py-3 text-gray-90">
                                 {% if item.date_manual_on %}
-                                    <span class="inline-flex rounded-full bg-success-light px-2 py-1 text-xs font-medium text-gray-90">{{ 'Yes'|get_lang }}</span>
+                                    <span class="badge badge--success">{{ 'Yes'|get_lang }}</span>
                                 {% else %}
                                     <span class="inline-flex rounded-full bg-gray-15 px-2 py-1 text-xs font-medium text-gray-90">{{ 'No'|get_lang }}</span>
                                 {% endif %}
@@ -53,7 +53,7 @@
                                     <div class="flex justify-end gap-2">
                                         <a
                                             href="{{ url('index') }}plugin/Justification/edit.php?id={{ item.id }}"
-                                            class="inline-flex h-9 w-9 items-center justify-center rounded-full text-primary hover:bg-primary-light"
+                                            class="inline-flex h-9 w-9 items-center justify-center rounded-full text-primary hover:bg-support-1"
                                             title="{{ 'Edit'|get_lang }}"
                                             aria-label="{{ 'Edit'|get_lang }}"
                                         >
@@ -61,7 +61,7 @@
                                         </a>
                                         <a
                                             href="{{ url('index') }}plugin/Justification/list.php?a=delete&id={{ item.id }}&sec_token={{ token }}"
-                                            class="inline-flex h-9 w-9 items-center justify-center rounded-full text-danger hover:bg-danger-light"
+                                            class="inline-flex h-9 w-9 items-center justify-center rounded-full text-danger hover:bg-support-1"
                                             title="{{ 'Delete'|get_lang }}"
                                             aria-label="{{ 'Delete'|get_lang }}"
                                             onclick="return confirm('{{ 'Are you sure?'|get_lang|e('js') }}');"

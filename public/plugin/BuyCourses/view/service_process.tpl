@@ -152,7 +152,7 @@
             </article>
 
             {% if is_upgrade|default(false) and upgrade_offer %}
-                <article class="rounded-3xl border border-info-border bg-support-2 p-6 shadow-sm lg:p-8">
+                <article class="rounded-3xl border border-info bg-support-2 p-6 shadow-sm lg:p-8">
                     <div class="flex items-start gap-4">
                         <span class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary text-white">
                             <em class="mdi mdi-arrow-up-bold-circle-outline text-xl"></em>
@@ -312,10 +312,6 @@
         const inputClasses = 'block w-full rounded-xl border-gray-25 bg-white text-sm text-gray-90 shadow-sm placeholder:text-gray-50 focus:border-primary focus:ring-primary';
         const primaryButtonClasses = 'inline-flex w-full items-center justify-center gap-2 rounded-xl bg-success px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-success-border focus:ring-offset-2';
         const secondaryButtonClasses = 'inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary-border focus:ring-offset-2';
-        const alertBaseClasses = 'rounded-2xl border px-4 py-3 text-sm';
-        const alertInfoClasses = 'border-info-border bg-support-2 text-gray-90';
-        const alertErrorClasses = 'border-danger-border bg-danger-light text-gray-90';
-        const alertSuccessClasses = 'border-success-border bg-success-light text-gray-90';
 
         $('.buycourses-generated-form form').each(function () {
             const $form = $(this);
@@ -350,21 +346,6 @@
             $form.find('.radio, .checkbox').each(function () {
                 $(this).addClass('rounded-2xl border border-gray-25 bg-white px-4 py-3');
                 $(this).find('label').addClass('!mb-0 inline-flex items-center gap-3 text-sm font-medium text-gray-90');
-            });
-
-            $form.find('.alert').each(function () {
-                const $alert = $(this);
-                $alert.addClass(alertBaseClasses);
-
-                if ($alert.hasClass('alert-info')) {
-                    $alert.addClass(alertInfoClasses);
-                } else if ($alert.hasClass('alert-danger') || $alert.hasClass('alert-error')) {
-                    $alert.addClass(alertErrorClasses);
-                } else if ($alert.hasClass('alert-success')) {
-                    $alert.addClass(alertSuccessClasses);
-                } else {
-                    $alert.addClass(alertInfoClasses);
-                }
             });
         });
 

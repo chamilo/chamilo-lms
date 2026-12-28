@@ -89,25 +89,16 @@
         </div>
     </section>
 
-    <section class="rounded-2xl border border-info-border bg-support-2 px-4 py-4 text-sm text-gray-90 shadow-sm">
-        <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-            <div class="flex items-start gap-3">
-                <div class="mt-0.5 text-primary">
-                    <em class="mdi mdi-information-outline text-lg"></em>
-                </div>
-                <div class="space-y-1">
-                    <p class="font-semibold text-gray-90">
-                        {{ 'GatewayAvailability'|get_plugin_lang('BuyCoursesPlugin') }}
-                    </p>
-                    <p class="leading-6 text-gray-90">
-                        {{ 'PluginInstruction'|get_plugin_lang('BuyCoursesPlugin') }}
-                    </p>
-                </div>
+    <section class="p-message p-message-info p-message-card">
+        <div class="p-message-content flex-col sm:flex-row">
+            <div class="p-message-text">
+                <p class="p-message-title">{{ 'GatewayAvailability'|get_plugin_lang('BuyCoursesPlugin') }}</p>
+                <p>{{ 'PluginInstruction'|get_plugin_lang('BuyCoursesPlugin') }}</p>
             </div>
 
             <a
-                    href="{{ plugin_settings_url }}"
-                    class="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-primary-border bg-white px-4 py-2.5 text-sm font-semibold text-primary transition hover:border-primary-border focus:outline-none focus:ring-2 focus:ring-primary-border focus:ring-offset-2"
+                href="{{ plugin_settings_url }}"
+                class="btn btn--plain-outline shrink-0"
             >
                 <em class="mdi mdi-open-in-new"></em>
                 {{ 'OpenPluginSettings'|get_plugin_lang('BuyCoursesPlugin') }}
@@ -456,7 +447,7 @@
                 </div>
 
                 {% if btcpay_connection_test_result %}
-                    <div class="rounded-xl border p-3 {{ btcpay_connection_test_result.type == 'success' ? 'border-success-border bg-success-light text-gray-90' : 'border-danger-border bg-danger-light text-gray-90' }}">
+                    <div class="alert mb-0 {{ btcpay_connection_test_result.type == 'success' ? 'alert-success' : 'alert-danger' }}">
                         <div class="font-semibold">
                             {{ btcpay_connection_test_result.message|e }}
                         </div>
@@ -472,10 +463,10 @@
 
             <div class="space-y-3">
                 <div class="flex flex-wrap gap-2 text-xs">
-                    <span class="rounded-full border px-3 py-1 font-semibold {{ btcpay_api_key_saved ? 'border-success-border bg-success-light text-gray-90' : 'border-gray-25 bg-gray-15 text-gray-90' }}">
+                    <span class="rounded-full border px-3 py-1 font-semibold {{ btcpay_api_key_saved ? 'border-success bg-success text-white' : 'border-gray-25 bg-gray-15 text-gray-90' }}">
                         {{ (btcpay_api_key_saved ? 'BtcPayApiKeySaved' : 'BtcPayApiKeyNotSaved')|get_plugin_lang('BuyCoursesPlugin') }}
                     </span>
-                    <span class="rounded-full border px-3 py-1 font-semibold {{ btcpay_webhook_secret_saved ? 'border-success-border bg-success-light text-gray-90' : 'border-gray-25 bg-gray-15 text-gray-90' }}">
+                    <span class="rounded-full border px-3 py-1 font-semibold {{ btcpay_webhook_secret_saved ? 'border-success bg-success text-white' : 'border-gray-25 bg-gray-15 text-gray-90' }}">
                         {{ (btcpay_webhook_secret_saved ? 'BtcPayWebhookSecretSaved' : 'BtcPayWebhookSecretNotSaved')|get_plugin_lang('BuyCoursesPlugin') }}
                     </span>
                 </div>

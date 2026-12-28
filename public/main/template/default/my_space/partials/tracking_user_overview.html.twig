@@ -59,7 +59,7 @@
                                         <div class="grid gap-3 md:grid-cols-3">
                                             <div class="flex items-center justify-between gap-2 text-xs md:text-sm">
                                                 <div class="flex items-center gap-2">
-                                                <span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-info-light text-primary">
+                                                <span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-support-1 text-primary">
                                                     {{ 'alarm' | mdi_icon }}
                                                 </span>
                                                     <span class="text-gray-90">
@@ -73,7 +73,7 @@
 
                                             <div class="flex items-center justify-between gap-2 text-xs md:text-sm">
                                                 <div class="flex items-center gap-2">
-                                                <span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-success-light text-success">
+                                                <span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-support-1 text-primary">
                                                     <i class="mdi mdi-progress-check ch-tool-icon text-base" aria-hidden="true"></i>
                                                 </span>
                                                     <span class="text-gray-90">
@@ -87,7 +87,7 @@
 
                                             <div class="flex items-center justify-between gap-2 text-xs md:text-sm">
                                                 <div class="flex items-center gap-2">
-                                                <span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-info-light text-primary">
+                                                <span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-support-1 text-primary">
                                                     <i class="mdi mdi-star-outline ch-tool-icon text-base" aria-hidden="true"></i>
                                                 </span>
                                                     <span class="text-gray-90">
@@ -147,7 +147,7 @@
                                         <div class="grid gap-3 md:grid-cols-2">
                                             <div class="flex items-center justify-between gap-2 text-xs md:text-sm">
                                                 <div class="flex items-center gap-2">
-                                                <span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-info-light text-primary">
+                                                <span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-support-1 text-primary">
                                                     <i class="mdi mdi-chart-bar ch-tool-icon text-base" aria-hidden="true"></i>
                                                 </span>
                                                     <span class="text-gray-90">
@@ -176,7 +176,7 @@
                                     </div>
                                 {% endfor %}
                             {% else %}
-                                <div class="rounded-xl border border-warning-border bg-warning-light px-3 py-2 text-sm text-gray-90">
+                                <div class="alert alert-warning">
                                     {{ 'No course available'|trans }}
                                 </div>
                             {% endif %}

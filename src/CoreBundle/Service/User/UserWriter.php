@@ -15,6 +15,7 @@ use Chamilo\CoreBundle\Event\Events;
 use Chamilo\CoreBundle\Event\UserCreatedEvent;
 use Chamilo\CoreBundle\Event\UserUpdatedEvent;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\DateTimeHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\LanguageRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
@@ -96,8 +97,8 @@ final class UserWriter
             ->setLocale($this->resolveLocale($data->locale))
             ->setHrDeptId($data->hrDeptId)
             ->setActive($data->active)
-            ->setTimezone(api_get_timezone())
-            ->setExpirationDate(api_get_utc_datetime($data->expirationDate, true, true))
+            ->setTimezone(DateTimeHelper::resolveTimezone())
+            ->setExpirationDate(DateTimeHelper::localToUtc($data->expirationDate))
             ->setCurrentUrl($url)
         ;
         foreach ($authSources as $authSource) {
@@ -162,7 +163,7 @@ final class UserWriter
             ->setOfficialCode($changes->officialCode)
             ->setPhone($changes->phone)
             ->setAddress($changes->address)
-            ->setExpirationDate(api_get_utc_datetime($changes->expirationDate, true, true))
+            ->setExpirationDate(DateTimeHelper::localToUtc($changes->expirationDate))
             ->setActive($changes->active)
             ->setHrDeptId($changes->hrDeptId)
         ;

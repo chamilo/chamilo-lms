@@ -2,7 +2,7 @@
   <div :class="wrapperClass">
     <RouterLink
       :to="categoryRoute"
-      class="group flex items-start gap-3 rounded-xl border border-transparent px-3 py-3 transition hover:border-primary hover:bg-primary-light focus:outline-none focus:ring-2 focus:ring-primary-border"
+      class="group flex items-start gap-3 rounded-xl border border-transparent px-3 py-3 transition hover:border-primary hover:bg-support-1 focus:outline-none focus:ring-2 focus:ring-primary-border"
     >
       <span class="mdi mdi-folder-outline ch-tool-icon mt-0.5 shrink-0 text-xl group-hover:text-primary" />
 

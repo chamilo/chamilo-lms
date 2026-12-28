@@ -121,7 +121,7 @@ final class WikiPageRenderer
                 $exists = isset($existing[$reflink]);
                 $class = $exists
                     ? 'wiki-internal-link text-primary hover:underline'
-                    : 'wiki-internal-link text-red-500 hover:underline';
+                    : 'wiki-internal-link text-danger hover:underline';
 
                 return \sprintf(
                     '<a class="%s" data-wiki-exists="%s" data-wiki-reflink="%s" href="%s">%s</a>',

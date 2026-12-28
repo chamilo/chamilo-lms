@@ -44,7 +44,7 @@ final class AssignmentCommentVisibilityHelper
             }
 
             $course = $link->getCourse();
-            if (!$course instanceof Course) {
+            if (!$course instanceof Course || $course->isHidden()) {
                 continue;
             }
 

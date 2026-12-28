@@ -108,7 +108,7 @@
             @file-removed="selectedFile = null"
             @file-selected="selectFile"
           />
-          <p class="text-caption text-gray-50">
+          <p class="text-caption text-gray-90">
             {{ t(fileHelpText) }}
           </p>
         </div>

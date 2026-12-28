@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Helpers;
 
 use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Platforms\OraclePlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\DBAL\Platforms\SqlitePlatform;
 use Doctrine\DBAL\Platforms\SQLServerPlatform;
@@ -39,5 +40,20 @@ final class RowLock
         }
 
         return ' FOR UPDATE';
+    }
+
+    /**
+     * " LIMIT n" followed by the lock clause. Oracle (beta) refuses to lock a limited query, so a locked read is not
+     * limited there: the caller must accept more rows than the limit (it reads the first one, or checks the count).
+     *
+     * @param string $lock what forUpdate() returned, or an empty string for a read without lock
+     */
+    public static function limit(Connection $connection, int $rows, string $lock): string
+    {
+        if ('' !== $lock && $connection->getDatabasePlatform() instanceof OraclePlatform) {
+            return $lock;
+        }
+
+        return ' LIMIT '.$rows.$lock;
     }
 }

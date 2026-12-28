@@ -8,6 +8,7 @@ namespace Chamilo\CoreBundle\Controller;
 
 use Chamilo\CoreBundle\AiProvider\AiProviderFactory;
 use Chamilo\CoreBundle\AiProvider\AiTaskGraderService;
+use Chamilo\CoreBundle\Component\Mpdf\SafeMpdf;
 use Chamilo\CoreBundle\Component\Mpdf\SafeMpdfHttpClient;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
@@ -38,12 +39,12 @@ use Chamilo\CourseBundle\Repository\CAssignmentFollowRepository;
 use Chamilo\CourseBundle\Repository\CAssignmentRepository;
 use DateTime;
 use Doctrine\ORM\EntityManagerInterface;
-use Mpdf\Mpdf;
 use Mpdf\MpdfException;
 use Mpdf\Output\Destination;
 use RuntimeException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Finder\Finder;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -75,6 +76,8 @@ class AssignmentController extends AbstractController
         private readonly CAssignmentRepository $assignmentRepo,
         private readonly CidReqHelper $cidReqHelper,
         private readonly AssignmentGroupCategoryResolver $assignmentGroupCategoryResolver,
+        #[Autowire('%kernel.cache_dir%')]
+        private readonly string $cacheDir,
     ) {}
 
     #[Route('/student', name: 'chamilo_core_assignment_student_list', methods: ['GET'])]
@@ -976,8 +979,8 @@ class AssignmentController extends AbstractController
         ]);
 
         try {
-            $mpdf = new Mpdf([
-                'tempDir' => api_get_path(SYS_ARCHIVE_PATH).'mpdf/',
+            $mpdf = new SafeMpdf([
+                'tempDir' => $this->cacheDir.'/mpdf/',
             ], SafeMpdfHttpClient::container());
             $mpdf->WriteHTML($html);
 
@@ -1051,7 +1054,7 @@ class AssignmentController extends AbstractController
         $this->denyAccessUnlessGranted('EDIT', $assignment->getResourceNode());
 
         [$submissions] = $repo->findAllSubmissionsByAssignment($assignmentId, 1, 10000);
-        $zipPath = api_get_path(SYS_ARCHIVE_PATH).uniqid('assignment_', true).'.zip';
+        $zipPath = $this->cacheDir.'/'.uniqid('assignment_', true).'.zip';
         $zip = new ZipArchive();
 
         if (true !== $zip->open($zipPath, ZipArchive::CREATE)) {

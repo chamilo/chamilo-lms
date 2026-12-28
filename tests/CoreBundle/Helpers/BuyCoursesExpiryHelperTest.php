@@ -227,7 +227,7 @@ final class BuyCoursesExpiryHelperTest extends BuyCoursesCharacterizationTestCas
         );
         $this->sale($teacher, 910006, '2001-01-01 00:00:00');
 
-        $this->assertSame(1, $this->helper->processExpiredServiceBenefits());
+        $this->assertSame(1, (new BuyCoursesExpiryHelper($this->conn(), 1))->processExpiredServiceBenefits());
 
         $this->assertSame(0, $this->visibility(2), 'The limit of the current URL (1 course) is applied');
     }

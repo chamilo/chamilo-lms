@@ -14,6 +14,7 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\ForumParticipationSettingsHelper;
 use Chamilo\CoreBundle\Helpers\MessageHelper;
+use Chamilo\CoreBundle\Service\Forum\ForumGroupAccess;
 use Chamilo\CoreBundle\Service\Forum\ForumQuestionAnswer;
 use Chamilo\CourseBundle\Entity\CForum;
 use Chamilo\CourseBundle\Entity\CForumCategory;
@@ -265,6 +266,7 @@ trait ForumNotificationHelperTrait
         MessageHelper $messageHelper,
         CidReqHelper $cidReqHelper,
         ForumParticipationSettingsHelper $participationSettings,
+        ForumGroupAccess $forumGroupAccess,
     ): int {
         if (!$this->canSendForumNotification($course, $session, $forum, $thread, $post)) {
             return 0;
@@ -298,7 +300,7 @@ trait ForumNotificationHelperTrait
             }
         }
 
-        $recipientIds = $this->getForumNotificationRecipientIds($entityManager, $course, $session, $forum, $thread, $author);
+        $recipientIds = $this->getForumNotificationRecipientIds($entityManager, $course, $session, $forum, $thread, $author, $forumGroupAccess);
         if ([] === $recipientIds) {
             return 0;
         }
@@ -349,6 +351,7 @@ trait ForumNotificationHelperTrait
         CForum $forum,
         CForumThread $thread,
         User $author,
+        ForumGroupAccess $forumGroupAccess,
     ): array {
         $recipientIds = [];
         $repository = $entityManager->getRepository(CForumNotification::class);
@@ -374,6 +377,15 @@ trait ForumNotificationHelperTrait
         // course or from other sessions.
         if ($session instanceof Session && [] !== $recipientIds) {
             $recipientIds = array_values(array_intersect($recipientIds, $this->getSessionMemberIds($entityManager, $course, $session)));
+        }
+
+        // The whole course can be subscribed to a group forum, and a user can leave the group.
+        if ((int) $forum->getForumOfGroup() > 0 && [] !== $recipientIds) {
+            $recipients = array_filter(
+                $entityManager->getRepository(User::class)->findBy(['id' => $recipientIds]),
+                static fn (User $user): bool => $user->isAdmin() || $forumGroupAccess->canAccessForum($forum, $user),
+            );
+            $recipientIds = array_map(static fn (User $user): int => (int) $user->getId(), $recipients);
         }
 
         return array_values(array_filter(

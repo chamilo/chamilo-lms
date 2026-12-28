@@ -6,7 +6,7 @@
     <div class="message-avatar">
       <img
         :src="message.avatar"
-        alt="Avatar"
+        :alt="t('Avatar')"
         class="avatar"
       />
     </div>

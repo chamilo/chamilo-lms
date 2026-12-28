@@ -345,7 +345,7 @@ msgid "Sincerely"
 msgstr "Allin kuyaywan"
 
 msgid "Formula sample: sqrt( [x] / [y] ) * ( e ^ ( ln(pi) ) )"
-msgstr "Fórmula qhawarina: sqrt( [x] / [y] ) * ( e ^ ( ln(pi) ) )"
+msgstr "Fórmula qhawarina: sqrt( [x] \/ [y] ) * ( e ^ ( ln(pi) ) )"
 
 msgid "Variable ranges"
 msgstr "Sutikuna umu"
@@ -1268,6 +1268,9 @@ msgstr "Ejercicio kutipusqa puyñu"
 msgid "Hide question title"
 msgstr "Pusqusqa sutinta pachakuy"
 
+msgid "Hide question type"
+msgstr "Tapukuy laya pakay"
+
 msgid "Question selection type"
 msgstr "Pusqusqa ruray ruru"
 
@@ -1387,6 +1390,9 @@ msgstr "Killa qhawana"
 
 msgid "Weekly"
 msgstr "Qanchis p'uncha qhaway"
+
+msgid "At once"
+msgstr "Huk kutillapi"
 
 msgid "Daily"
 msgstr "P'unchay qhawana"
@@ -3679,6 +3685,9 @@ msgstr "Kichariy kiphuta (.zip) servidor nisqapi"
 
 msgid "Export as SCORM"
 msgstr "SCORM nisqaq apachinan"
+
+msgid "Export as SCORM (offline)"
+msgstr "SCORM hina apachiy (offline)"
 
 msgid "All day"
 msgstr "Tukuy p'unchay"
@@ -6391,6 +6400,9 @@ msgstr "Manaña kamachiy full backup"
 
 msgid "Special let me select items"
 msgstr "Manaña qispinaykuna riqsinay"
+
+msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
+msgstr "Borrador documentos (mana publicasqa) exportacionpi churasqa kanku: archivo sutin tukun (#)wan extensión ñawpaqpi."
 
 msgid "Allow coaches to edit inside course sessions"
 msgstr "Coacheskunaqa sesiones yachaykutakunapi ruwan"
@@ -14381,6 +14393,9 @@ msgstr "Bibliotecas y funcionalidades que el servidor debe proporcionar para pod
 msgid "PHP version"
 msgstr "Versión PHP"
 
+msgid "PHP server API (how PHP is run by the web server)"
+msgstr "PHP servidor API (imayna PHP web servidorwan llamkan)"
+
 msgid "Support"
 msgstr "disponible"
 
@@ -20596,6 +20611,9 @@ msgstr "Iimaylni qhaway hinam rurasqakunata ruray."
 
 msgid "Link expired, please try again."
 msgstr "Llinkichu qhipa kachkan, manaqchu qhaway."
+
+msgid "This link has expired. Please use the link in the most recent notification email."
+msgstr "Kay t'inkiña puchukarun. Ama hina kaspa, qhipa willakuy correo-pi kaq t'inkita llamk'achiy."
 
 msgid "Instructions for the password change procedure"
 msgstr "Paskuta cambianapaq rurasqakuna"
@@ -30123,6 +30141,12 @@ msgstr "Yachakuyninmanta willakuyta yachakuynaman emailwan kachay"
 msgid "Course sent to"
 msgstr "Kurs kachasqan"
 
+msgid "Resend invitation"
+msgstr "Invitaciónta musuqmanta apachiy"
+
+msgid "Invitation resent to"
+msgstr "Invitación musuqmanta apachisqa kayman"
+
 msgid "An error occurred while sending the course."
 msgstr "Kurs kachaspan pantasqa phawtay."
 
@@ -32966,6 +32990,12 @@ msgstr "Kay invitacionta chaskispaq, mañakusqan runawan yupaychallakunki, imayn
 
 msgid "Showing %d of approximately %d result(s) for %s."
 msgstr "%d %d rurasqakunamanta %s paqas."
+
+msgid "%d/%d items match your search."
+msgstr "%d\/%d imakuna maskasqaykiman tupachkan."
+
+msgid "Showing %d of %d result(s) for %s."
+msgstr "Rikuchikuchkan %d de %d resultado(kuna) %s-paq."
 
 msgid "Showing %d accessible result(s) for %s."
 msgstr "%d rurasqakuna %s paq."
@@ -38358,6 +38388,9 @@ msgstr "Tapukuy ruwanapaq tapukuy laya akllay."
 msgid "Click to preview"
 msgstr "Qhawariy qallariy"
 
+msgid "Thresholds need to be set for the question validation to work."
+msgstr "Umbrales churakunanku tiyan tapukuy validación allin llamkananpaq."
+
 msgid "Hide preview"
 msgstr "Qhawariyta pakay"
 
@@ -41553,8 +41586,29 @@ msgstr "Usuarioq extra campo llaven maskaypi hinaspa sessionkunata sutichanapaq 
 msgid "JSON configuration for search prefilter fields."
 msgstr "JSON configuración maskay prefiltro campokunapaq."
 
-msgid "This records the migrations your database already carries, and leaves the newer ones pending so the update can execute them. Your data is not modified."
-msgstr "Kayqa qillqan database-niyki ña apasqan migracioneskunata, musuqkunataq suyasqa saqin musuqyachiy chaykunata ruwananpaq. Willakuyniyki mana tikrasqachu."
+msgid "Fill in the migration history"
+msgstr "Migración willayta hunt'achiy"
+
+msgid "Fill in the history"
+msgstr "Willayta hunt'achiy"
+
+msgid "Doctrine, which runs the updates of Chamilo, needs a record in the version table for every migration applied to the database. Chamilo 2.0 and 3.0.0 created the database without these records, so the next update would try to apply every migration again over your current database."
+msgstr "Doctrine, Chamilo actualizaciones ruwaq, version tabla-pi sapa migración aplicasqapaq registro necesitachkan. Chamilo 2.0 hinaspa 3.0.0 base de datos taqa kay registros mana ruwaspa kamarqan, chayrayku qatiq actualización sapa migraciónta musuqmanta aplicayta munayman kunan base de datos-niykipi."
+
+msgid "Your database structure already includes the changes of %s migrations."
+msgstr "Base de datos estructura-ykiña %s migraciones cambioskunañataqmi kapun."
+
+msgid "The changes of %s newer migrations are not applied yet."
+msgstr "%s musuq migraciones cambioskuna manaraq aplicasqachu."
+
+msgid "This action adds the %s missing records to the version table. These migrations are not executed again, and your data is not modified."
+msgstr "Kay ruwayqa %s faltan registros version tabla-man yapachkan. Kay migraciones manaña musuqmanta ejecutasqachu, data-ykitaq mana modificasqachu."
+
+msgid "After this action, the update applies only the %s pending migrations."
+msgstr "Kay ruway qhipaman, actualización %s pending migracionesllata aplicachkan."
+
+msgid "After this action, your platform is up to date, and future updates work normally."
+msgstr "Kay ruway qhipaman, plataforma-yki actualizasqa kachkan, hamuq actualizacionestaq normalllamanta llamkanqaku."
 
 msgid "%s migrations recorded. Your platform can now be updated normally."
 msgstr "%s migraciónkuna qillqasqa. Plataformaykiqa kunan normalta musuqyachikunman."
@@ -41562,11 +41616,23 @@ msgstr "%s migraciónkuna qillqasqa. Plataformaykiqa kunan normalta musuqyachiku
 msgid "%s migrations recorded, and %s are still pending. Run the update to execute them."
 msgstr "%s migraciones qillqasqa, %s-taqraq suyasqa kachkan. Musuqyachiyta ruway chaykunata ruwananpaq."
 
-msgid "No migration history: click to fix (or updates might break)"
-msgstr "Mana migración historialchu: ñit'iy allichanapaq (mana chayqa musuqyachiqkuna p'akisqaman hamunman)"
+msgid "Migration history is empty: fill in the missing records"
+msgstr "Migración willay ch'usaqmi: faltan registros hunt'achiy"
+
+msgid "Migration history is inconsistent: %s. Review it before you run the update"
+msgstr "Migración willay mana allinchu: %s. Actualizaciónta ruwanaykikama qhawariy"
+
+msgid "%s migrations older than the last executed one are not recorded"
+msgstr "%s migraciones qhipa ejecutadasqa kamaña manaraq registrasqachu"
+
+msgid "%s records match no migration of this version"
+msgstr "%s registros mana ima kay versión migraciónwan tupanchu"
 
 msgid "Migration history is recorded"
 msgstr "Migración historialqa qillqasqañam"
+
+msgid "%s migrations pending: execute them from the command line"
+msgstr "%s migraciones pending: línea de comandosmanta ejecuta"
 
 msgid "%s is present in the project root: delete it to close the upgrade endpoints"
 msgstr "%s proyecto saphinpi kachkan: chayta qulluy musuqyachiy puntakunata wichq'anapaq"
@@ -42971,10 +43037,10 @@ msgid "Evidence could not be downloaded."
 msgstr "Rikuchiyqa mana uraykachisqa kayta atirqanchu."
 
 msgid "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Example fill the form activity : calculate the Body Mass Index</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Age</strong></td>            <td width=\"75%\" style=\"\">[25] years old</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Sex</strong></td>            <td style=\"\" text-align:=\"\">[M] (M or F)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Weight</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Height</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Body Mass Index</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =Weight/Size<sup>2</sup> (Cf.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> Wikipedia article</a>)</td>        </tr>    </tbody></table>"
-msgstr "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Formulario hunt'ay ruway qhawariy: Cuerpo masa índice yupay</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Wata</strong></td>            <td width=\"75%\" style=\"\">[25] watayuq</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Qhari/warmi</strong></td>            <td style=\"\" text-align:=\"\">[M] (M utaq F)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Llasaq kay</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Sayaq kay</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Cuerpo masa índice</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =Llasaq kay/Sayaq kay<sup>2</sup> (Cf.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> Wikipedia qillqa</a>)</td>        </tr>    </tbody></table>"
+msgstr "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Ejemplo formulario hunt'achiy ruway : Cuerpo Masa Índice yupay</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Edad</strong></td>            <td width=\"75%\" style=\"\">[25] watayuq</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Sexo</strong></td>            <td style=\"\" text-align:=\"\">[M] (M utaq F)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Peso</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Altura</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Cuerpo Masa Índice</strong></td>            <td style=\"vertical-align: top;\">[29] IMC =Peso\/Tamaño<sup>2</sup> (Cf.<a href=\"http:\/\/en.wikipedia.org\/wiki\/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> Wikipedia articulo</a>)</td>        </tr>    </tbody></table>"
 
 msgid "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Example fill the form activity : calculate the Body Mass Index</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Age</strong></td>            <td width=\"75%\" style=\"\">[25] years old</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Sex</strong></td>            <td style=\"\" text-align:=\"\">[M] (M or F)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Weight</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Height</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Body Mass Index</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =Weight/Size<sup>2</sup> (Cf.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> Wikipedia article</a>)</td>        </tr>    </tbody></table>"
-msgstr "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Formulario hunt'ay ruway qhawariy: Cuerpo masa índice yupay</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Wata</strong></td>            <td width=\"75%\" style=\"\">[25] watayuq</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Qhari/warmi</strong></td>            <td style=\"\" text-align:=\"\">[M] (M utaq F)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Llasaq kay</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Sayaq kay</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Cuerpo masa índice</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =Llasaq kay/Sayaq kay<sup>2</sup> (Cf.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> Wikipedia qillqa</a>)</td>        </tr>    </tbody></table>"
+msgstr "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Ejemplo formulario hunt'achiy ruway : Cuerpo Masa Índice yupay</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Edad</strong></td>            <td width=\"75%\" style=\"\">[25] watayuq</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Sexo</strong></td>            <td style=\"\" text-align:=\"\">[M] (M utaq F)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Peso</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Altura</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Cuerpo Masa Índice</strong></td>            <td style=\"vertical-align: top;\">[29] IMC =Peso\/Tamaño<sup>2</sup> (Cf.<a href=\"http:\/\/en.wikipedia.org\/wiki\/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> Wikipedia articulo</a>)</td>        </tr>    </tbody></table>"
 
 msgid "Hide IP address from reports"
 msgstr "IP direccionta willakuykunamanta pakay"
@@ -43182,6 +43248,1464 @@ msgstr "kursu"
 
 msgid "You have been enrolled in %s"
 msgstr "%s nisqaman qillqasqa kanki"
+
+msgid "Delete CMS pages"
+msgstr "CMS paginakunata qichuy"
+
+msgid "The following page will be deleted:"
+msgstr "Kay pagina qichusqa kanqa:"
+
+msgid "Pages in different languages are not automatically linked. Select only related pages."
+msgstr "Huk simikunapi paginakuna mana kikinmanta t'inkisqachu. Ayllu paginakunallata akllay."
+
+msgid "Select additional pages from other languages"
+msgstr "Huk simikunamanta yapasqa paginakunata akllay"
+
+msgid "No other language pages were found in this category."
+msgstr "Kay categoría-pi mana huk simi paginakuna tarikurqachu."
+
+msgid "Other language pages could not be loaded. You can still delete only the current page."
+msgstr "Huk simi paginakuna mana cargay atikurqachu. Kunallan paginallata qichuyta atikunki."
+
+msgid "Selected pages to delete:"
+msgstr "Qichunapaq akllasqa paginakuna:"
+
+msgid "Delete selected pages"
+msgstr "Akllasqa paginakunata qichuy"
+
+msgid "The following pages will be deleted:"
+msgstr "Kay paginakuna qichusqa kanqaku:"
+
+msgid "A maximum of 100 pages can be deleted at once."
+msgstr "Huk kutillapi aswan 100 paginakuna qichuy atikun."
+
+msgid "Chart color palette"
+msgstr "Gráfico color paleta"
+
+msgid "Upload a .color file to customize chart colors in the current visual theme."
+msgstr ".color archivo cargay kunan visual tema-pi gráfico colores personalizanapaq."
+
+msgid "One color per line: R,G,B,Alpha (RGB 0-255, Alpha 0-100; maximum 256 colors)."
+msgstr "Huk color sapa línea: R,G,B,Alpha (RGB 0-255, Alpha 0-100; aswan 256 colores)."
+
+msgid "Custom chart palette"
+msgstr "Personalizado gráfico paleta"
+
+msgid "Default chart palette"
+msgstr "Por defecto gráfico paleta"
+
+msgid "Upload chart palette"
+msgstr "Gráfico paleta cargay"
+
+msgid "Restore default palette"
+msgstr "Por defecto paletata kutichiy"
+
+msgid "Remove chart palette"
+msgstr "Gráfico paletata qichuy"
+
+msgid "Restore the default chart palette for this theme?"
+msgstr "Kay tema-paq por defecto gráfico paletata kutichiy?"
+
+msgid "Chart palette uploaded"
+msgstr "Gráfico paleta cargasqa"
+
+msgid "Default chart palette restored"
+msgstr "Por defecto gráfico paleta kutichisqa"
+
+msgid "Select a .color file smaller than 16 KB."
+msgstr "16 KB-manta aswan huch'uy .color archivo akllay."
+
+msgid "The active visual theme has no assets directory. Install its theme files or select another theme to upload a chart palette."
+msgstr "Activo visual tema mana assets directorioyuqchu. Tema archivosninta instalay utaq huk temata akllay gráfico paleta carganaykipaq."
+
+msgid "Selecting a color theme only previews its colors. Click 'Select as current theme' to activate it."
+msgstr "Huk llimp'i tema akllayqa llimp'inkunallata qhawachin. 'Kunan tema hina akllay' nisqapi ñit'iy activanaykipaq."
+
+msgid "Chart palettes and logos belong to the active visual theme, not the previewed color theme."
+msgstr "Gráfico paletakuna chaymanta logokunaqa activa visual temaman kapun, manan qhawasqa llimp'i temamanchu."
+
+msgid "Color theme (preview)"
+msgstr "Llimp'i tema (qhaway)"
+
+msgid "The themes storage is not writable. Check its file permissions before saving."
+msgstr "Temakunapa waqaychasqanqa manan qillqay atinachu. Waqaychay ñawpaqta archivo permisokunata cheqay."
+
+msgid "The recording will be saved with the correction."
+msgstr "Grabaciónqa allichaywan kuska waqaychasqa kanqa."
+
+msgid "Create linked exercise"
+msgstr "T'inkisqa ejercicio ruway"
+
+msgid "Questions will be shared between both exercises. Editing a shared question affects both exercises. Continue?"
+msgstr "Tapuykunaqa iskay ejerciciokunapi rakinakusqa kanqa. Rakinakusqa tapuyta allichayqa iskaynin ejerciciokunatapas tinkun. ¿Seguichiy?"
+
+msgid "Linked exercise created"
+msgstr "T'inkisqa ejercicio ruwasqa"
+
+msgid "My Files: total storage quota per user (MB)"
+msgstr "Ñuqap Archivoyniikuna: sapa usuarioq total almacenamiento cuota (MB)"
+
+msgid "Maximum total size in MB of personal files owned by each user. 0 means unlimited. This does not affect course quotas or BuyCourses benefits."
+msgstr "Sapa usuarioq personal archivoyninkunapa aswan hatun total size MB-pi. 0qa mana limitayuq. Kayqa manan curso cuotakunata nitaq BuyCourses beneficionkunatapas tinkunchu."
+
+msgid "Dropbox: total storage quota per user (MB)"
+msgstr "Dropbox: sapa usuarioq total almacenamiento cuota (MB)"
+
+msgid "Maximum combined size of files uploaded by one user across courses. 0 means unlimited. Recipients do not incur a second charge."
+msgstr "Huk usuarioq cursokunapi apachisqa archivokunapa aswan hatun kuska size. 0qa mana limitayuq. Chaskiqkunaqa manan iskay kutitaq cargachu chaskinku."
+
+msgid "Dropbox: total storage quota per course (MB)"
+msgstr "Dropbox: sapa cursoq total almacenamiento cuota (MB)"
+
+msgid "Maximum combined size of Dropbox files for one course, including sessions. 0 means unlimited. Separate from the Documents course quota."
+msgstr "Huk cursoq Dropbox archivokunapa aswan hatun kuska size, sessionkunapas. 0qa mana limitayuq. Documentos curso cuotamanta t'aqasqa."
+
+msgid "Dropbox storage quotas are enabled. Please upload files from the new Dropbox interface."
+msgstr "Dropbox almacenamiento cuotakunaqa activasqa kachkan. Musuq Dropbox interfacemanta archivokunata apachiy."
+
+msgid "Your Dropbox storage quota has been reached. Delete some sent files or contact an administrator to increase the limit."
+msgstr "Dropbox almacenamiento cuotayki chayasqa. Wakin apachisqa archivokunata pichay utaq administradorwan rimay limitata hatunyachinanpaq."
+
+msgid "The Dropbox storage quota for this course has been reached. Delete some sent files or contact a teacher or administrator."
+msgstr "Kay cursoq Dropbox almacenamiento cuota chayasqa. Wakin apachisqa archivokunata pichay utaq yachachiqwan utaq administradorwan rimay."
+
+msgid "This file exceeds the maximum size allowed for Dropbox. Choose a smaller file."
+msgstr "Kay archivoqa Dropboxpaq saqillasqa aswan hatun size-ta yallispa. Aswan huch'uy archivota akllay."
+
+msgid "Show maximum score per question during the test"
+msgstr "Pruebapi sapa tapuypa aswan hatun puntajeta rikuchiy"
+
+msgid "Expired certificates"
+msgstr "Pasanña certificados"
+
+msgid "Disable account"
+msgstr "Cuenta desactivay"
+
+msgid "Disable selected accounts"
+msgstr "Akllasqa cuentakunata desactivay"
+
+msgid "Are you sure you want to disable the selected accounts?"
+msgstr "¿Cheqapunichu akllasqa cuentakunata desactivayta munanki?"
+
+msgid "Disabled users cannot sign in until an administrator reactivates their account."
+msgstr "Desactivasqa usuariokunaqa manan yaykuyta atinkuchu administrador cuentañinkuta kutichimunankama."
+
+msgid "SVG only (maximum 256 KB)"
+msgstr "SVG solely (aswan hatun 256 KB)"
+
+msgid "The web updater must temporarily write to the whole Chamilo installation at %s to replace application code. Grant the web server write access only for the update, then restore restricted ownership and permissions. Do not use chmod 777."
+msgstr "Web updaterqa temporariamente llapan Chamilo instalaciónman %s qillqanan tiyan aplicación código rurananpaq. Web serverman qillqay acceso quy actualizayllapaq, chaymanta restringido ownership chaymanta permisokunata kutichiy. Ama chmod 777 llamk'achiychu."
+
+msgid "Example Linux command (review before running): %s"
+msgstr "Ejemplo Linux kamachiy (ejecutay ñawpaqta revisay): %s"
+
+msgid "Composer dependencies have changed or vendor/autoload.php is missing. The web updater deliberately preserves vendor/ and cannot finish this update without matching PHP dependencies. Deploy them separately as the deployment owner; do not run Composer as the web server user."
+msgstr "Composer dependenciakuna cambiakusqa utaq vendor/autoload.php faltan. Web updaterqa deliberadamente vendor/ waqaychan chaymanta manan kay actualizacionta tukuyta atinchu PHP dependenciakunawan tupaq. Deployment owner hina t'aqalla deployay; ama Composer web server usuario hina ejecutaichu."
+
+msgid "The staged update does not contain compiled frontend entrypoints. Use a release package with public/build assets; Yarn is not required on a correctly packaged production server."
+msgstr "Preparado updateqa manan compilado frontend entrypointkunayuqchu. public/build assetskunayuq release package llamk'achiy; Yarnqa manan necesitasqachu allin empaquetado producción serverpi."
+
+msgid "The update package requires additional deployment steps before the installation can be considered complete. Review the warnings and install a complete release package."
+msgstr "Update packageqa yapamanta deployment pasokunata necesitán instalación completa qawasqa kananpaq. Advertenciakunata revisay chaymanta completo release package instalay."
+
+msgid "The PHP CLI used by the web updater is missing the mbstring extension (mb_ord, mb_strlen or mb_detect_encoding). Install or enable mbstring for the CLI PHP version, check php --ini and php -m, then retry cache:clear."
+msgstr "Web updaterpa PHP CLI-nqa mbstring extensión faltan (mb_ord, mb_strlen utaq mb_detect_encoding). CLI PHP versiónpaq mbstring instalay utaq activay, php --ini chaymanta php -m cheqay, chaymanta cache:clear kutipay."
+
+msgid "Temporary update permissions"
+msgstr "Temporal actualización permisokuna"
+
+msgid "The web server must temporarily write to the Chamilo code to apply this update. Review the actual installation path and account before running commands. Never use chmod 777."
+msgstr "Web serverqa temporariamente Chamilo código qillqanan tiyan kay actualizacionta aplicananpaq. Cheqaq instalación ñanta chaymanta cuentata revisay kamachiykunata ejecutanaykipaq. Ama hayk'aqpas chmod 777 llamk'achiychu."
+
+msgid "Restore permissions after the update"
+msgstr "Actualización qhipa permisokunata kutichiy"
+
+msgid "These commands use the original root and var directory owners captured at the first apply-plan check. They are examples only: do not run recursive ownership changes on installations with mixed file ownership. Restore ACLs and file modes separately if necessary."
+msgstr "Kay kamachiykunaqa ñawpaq apply-plan cheqaypi hap'isqa original root chaymanta var directorio ownerkunata llamk'achinku. Ejemplollam: ama mixed file ownershipniyuq instalacionkunapi recursive ownership cambiokunata ejecutaichu. ACLkunata chaymanta file modes t'aqalla kutichiy necesitakuptin."
+
+msgid "The original ownership snapshot could not be saved. Record ownership manually before changing permissions."
+msgstr "Original ownership snapshotqa manan waqaychasqa kayta atirqanchu. Permisokunata cambianaykipaq ñawpaqta ownershipta manualmente qillqay."
+
+msgid "Only use these example commands if the installation originally had uniform ownership. Restore any mixed ownership or ACLs from your own backup."
+msgstr "Kay ejemplo kamachiykunata llamk'achiylla si instalaciónqa originally uniform ownershipniyuq karqa. Mixed ownership utaq ACLkunata kikin backupniykumanta kutichiy."
+
+msgid "Database migrations can modify the database. Select them only after confirming backups and permissions."
+msgstr "Database migracionkunaqa base de datosta modificar atinku. Backupkunata chaymanta permisokunata confirmanaykipaq qhipalla akllay."
+
+msgid "These commands can modify the cache or the database. Confirm backups before continuing."
+msgstr "Kay kamachiykunaqa cacheta utaq base de datosta modificar atinku. Seguir ñawpaqta backupkunata confirmay."
+
+msgid "I understand that database migrations can modify the database."
+msgstr "Hamutani database migracionkuna base de datosta modificar atisqanta."
+
+msgid "Post-apply actions are blocked because the release package readiness checks failed. Resolve those errors and review post-apply checks again."
+msgstr "Post-apply accionkunaqa hark'asqa kachkan release package readiness cheqaykuna fallasqarayku. Chay error-kunata allichay chaymanta post-apply cheqaykunata kutipay revisay."
+
+msgid "The import finished, but some content could not be restored: %s"
+msgstr "Importación tukusqa, ichaqa wakin contenidota manan kutichiyta atirqanchu: %s"
+
+msgid "SCORM learning paths were not imported. To import them, enable SCORM import within course import in the learning path settings."
+msgstr "SCORM yachay ñankunaqa manan importasqachu. Importanaykipaq, yachay ñan ajusteskunapi curso importación ukhupi SCORM importación activay."
+
+msgid "Number of users by language"
+msgstr "Simikunaman hina usuariokunapa yupaynin"
+
+msgid "All languages"
+msgstr "Llapan simikuna"
+
+msgid "Select a ZIP file smaller than 10 MB."
+msgstr "10 MB-manta aswan huch'uy ZIP archivota akllay."
+
+msgid "Color theme imported"
+msgstr "Llimp'i tema importasqa"
+
+msgid "Theme renamed"
+msgstr "Tema sutin cambiasqa"
+
+msgid "Delete color theme"
+msgstr "Llimp'i temata pichay"
+
+msgid "Delete this theme permanently? This is only possible when it is not in use."
+msgstr "¿Kay temata wiñaypaq pichayta munanki? Kayqa atikunlla manan llamk'achikuchkaptinlla."
+
+msgid "Theme deleted"
+msgstr "Tema qullusqa"
+
+msgid "Import color theme ZIP"
+msgstr "Color tema ZIP apaykachay"
+
+msgid "New theme name"
+msgstr "Musuq tema suti"
+
+msgid "Import theme ZIP"
+msgstr "Tema ZIP apaykachay"
+
+msgid "Export theme ZIP"
+msgstr "Tema ZIP hurquy"
+
+msgid "Rename theme"
+msgstr "Tema sutita tikray"
+
+msgid "Delete theme"
+msgstr "Tema qulluy"
+
+msgid "Certificates whose validity period has ended."
+msgstr "Certificados validity pacha tukusqaña."
+
+msgid "External ID"
+msgstr "Hawa ID"
+
+msgid "Generate TXT"
+msgstr "TXT ruway"
+
+msgid "Generate XLSX"
+msgstr "XLSX ruway"
+
+msgid "Allow inviting non-friends to social groups"
+msgstr "Mana amigokunata social grupokunaman invitayta saqiy"
+
+msgid "By default (off), the admin or moderator of a social group can only invite their own friends to it. Enable this to let them invite any user of the platform."
+msgstr "Por defecto (off), social grupo admin o moderatorqa amigonkunallata invitayta atin. Kayta habilitay huk platforma usuariota invitayta atinanpaq."
+
+msgid "Some of the selected users cannot be invited and were skipped"
+msgstr "Akllasqa usuariokunamanta wakinqa mana invitayta atikunchu chaymi saqisqa karqan"
+
+msgid "Your first message in this thread must contain at least %d words (currently %d)."
+msgstr "Kay threadpi ñawpaq willakuyniyki aswan pisi %d simikunayuq kanan (kunan %d)."
+
+msgid "Your next messages in this thread must contain at least %d words (currently %d)."
+msgstr "Kay threadpi qatiq willakuyniykikuna aswan pisi %d simikunayuq kanan (kunan %d)."
+
+msgid "Share of the thread's posts"
+msgstr "Thread posts rakiynin"
+
+msgid "AI course analyzer is disabled for this course."
+msgstr "AI curso analizador kay cursopaq deshabilitado kachkan."
+
+msgid "AI-assisted skills mapping"
+msgstr "AI-yanapasqa skills mapeo"
+
+msgid "Add selected skills to referential and Gradebook"
+msgstr "Akllasqa skillkunata referencialman hinaspa Gradebookman yapay"
+
+msgid "Analyzing course, please wait…"
+msgstr "Curso analizaspa, suyay…"
+
+msgid "Back to AI course analyzer"
+msgstr "AI curso analizadorman kutiy"
+
+msgid "Course content and existing skills may be sent to an external AI provider. Only continue if sharing is authorized."
+msgstr "Curso contenido hinaspa kachkaq skillkuna hawa AI proveedorman apachikunman. Compartir autorizasqa kaptillan qatiy."
+
+msgid "Criteria"
+msgstr "Criterios"
+
+msgid "Existing skill"
+msgstr "Kachkaq skill"
+
+msgid "Match course content with existing skills or propose new skills for administrator approval."
+msgstr "Curso contenidota kachkaq skillkunawan tupachiy utaq musuq skillkunata administrador aprobaciónpaq proposay."
+
+msgid "New skill"
+msgstr "Musuq skill"
+
+msgid "Only a platform administrator can create new skills."
+msgstr "Platforma administradorllaraq musuq skillkunata ruwayta atin."
+
+msgid "Parent skill"
+msgstr "Tayta skill"
+
+msgid "Review all suggestions before adding skills. AI suggestions never change the referential automatically."
+msgstr "Skillkunata yapayñakama llapan sugerenciakunata revisay. AI sugerenciakuna mana automatikamenteraq referencialta cambianchu."
+
+msgid "Review suggested skills"
+msgstr "Sugerisqa skillkunata revisay"
+
+msgid "Suggest skills for this course"
+msgstr "Kay cursopaq skillkunata sugeriy"
+
+msgid "The selected session is used for analysis. Approved skills are attached to the main course Gradebook."
+msgstr "Akllasqa sesión análisispaq llamk’achikun. Aprobadasqa skillkuna principal curso Gradebookman watachikun."
+
+msgid "You can review suggestions, but you do not have permission to assign skills to Gradebook."
+msgstr "Sugerenciakunata revisayta atiwaq, ichaqa mana Gradebookman skillkunata asignay permiso niyki."
+
+msgid "Invalid JSON syntax"
+msgstr "Mana allin JSON sintaxis"
+
+msgid "Conversations"
+msgstr "Rimanakuykuna"
+
+msgid "Published and archived trees are read-only. To make changes, duplicate the tree, edit the new draft, and publish it. Publishing a new tree automatically archives the previously published tree for the same portal."
+msgstr "Publicadasqa hinaspa archivadasqa treesqa leeyllapaq. Cambiokunata ruwanaykipaq, treeta duplicay, musuq draftta editay, hinaspa publicay. Musuq treeta publicayqa ñawpaq publicasqa treeta chay portalpaq automatikamenteraq archivan."
+
+msgid "Use View conversations on any tree to review its conversation logs, even when the count is zero."
+msgstr "Ima treepi View conversations llamk’achiy conversation logskunata revisananpaq, yupay cero kaptinpas."
+
+msgid "Download an example file, edit its questions and options, then import it. The examples work without an existing ticket project; add ticket escalation after importing if needed."
+msgstr "Ejemplo archivota hurquy, tapuykunata hinaspa opcionaleskunata editay, chaymanta importay. Ejemplokunaqa mana kachkaq ticket proyectowan llamk’an; necesitakuptin importay qhipaman ticket escalación yapay."
+
+msgid "Download JSON example"
+msgstr "JSON ejemplo hurquy"
+
+msgid "Download CSV example"
+msgstr "CSV ejemplo hurquy"
+
+msgid "Page backgrounds"
+msgstr "Página fondos"
+
+msgid "Images shown at the bottom of some pages, repeated horizontally. Upload a PNG, JPEG or WebP image (2 MB maximum) to replace one, or hide it."
+msgstr "Wakin páginas ukhu p’uytuñapi rikuchisqa imagenkuna, horizontalmente repetisqa. Hukta reemplazanaykipaq PNG, JPEG utaq WebP imagen (aswan 2 MB) cargay, utaq pakay."
+
+msgid "Uploaded image"
+msgstr "Cargasqa imagen"
+
+msgid "Image of the theme"
+msgstr "Temapa imagennin"
+
+msgid "Restore the image of the theme"
+msgstr "Temapa imagenninta restablecer"
+
+msgid "Select a PNG, JPEG or WebP image smaller than 2 MB."
+msgstr "2 MB-manta aswan huch’uy PNG, JPEG utaq WebP imagen akllay."
+
+msgid "Delete the uploaded image and restore the image of the theme?"
+msgstr "Cargasqa imagentata qulluy hinaspa temapa imagenninta restablecer?"
+
+msgid "Theme image restored"
+msgstr "Tema imagen restablecisqa"
+
+msgid "Login page (visitors who are not signed in)"
+msgstr "Login página (mana yaykusqa visitantekuna)"
+
+msgid "Interface of signed-in users"
+msgstr "Yaykusqa ruraqkunaq uyariynin"
+
+msgid "Too many results. Please refine your search."
+msgstr "Ancha askha resultadokuna. Ama hina kaspa, maskhayniykita allichay."
+
+msgid "Password fortress: visual preview"
+msgstr "Yaykuna rimay pukara: qhawaypaq qhawana"
+
+msgid "Try an example password to explore the visual indicator. Do not enter a real password here."
+msgstr "Huk qhawana yaykuna rimayta pruebay visual indicador yachanaykipaq. Ama cheqaq yaykuna rimayta kaypi qillqaychu."
+
+msgid "Example password"
+msgstr "Qhawana yaykuna rimay"
+
+msgid "Show or hide example password"
+msgstr "Qhawana yaykuna rimayta rikuchiy utaq pakay"
+
+msgid "Illustration only. Passwords are not submitted or stored, and the existing security rules still apply."
+msgstr "Qhawana hinalla. Yaykuna rimaykuna mana apachisqachu nitaq waqaychasqachu, chaymantapas kachkaq seguridad kamachikuykuna hinaraq valen."
+
+msgid "Illustration only. The configured password policy is enforced by the existing form validation."
+msgstr "Qhawana hinalla. Configurasqa yaykuna rimay políticaqa kachkaq formulario validaciónwanmi kamachikun."
+
+msgid "Unprotected"
+msgstr "Mana amachasqa"
+
+msgid "Fence"
+msgstr "Sirk'a"
+
+msgid "Palisade"
+msgstr "Palisada"
+
+msgid "Stone walls"
+msgstr "Rumi perqakuna"
+
+msgid "Castle"
+msgstr "Pukara"
+
+msgid "Fortified castle"
+msgstr "Amachasqa pukara"
+
+msgid "Visual guide only"
+msgstr "Qhawana guía hinalla"
+
+msgid "Treasure stolen"
+msgstr "Qhapaq kay suwasqa"
+
+msgid "Attack blocked"
+msgstr "Atake hark'asqa"
+
+msgid "Automation"
+msgstr "Automatización"
+
+msgid "Configure actions to run when the course opens or closes."
+msgstr "Curso kicharikuptin utaq wichqakuptin ruwanapaq acciones configuray."
+
+msgid "Course opens now"
+msgstr "Curso kunan kicharikun"
+
+msgid "Course ends now"
+msgstr "Curso kunan tukukun"
+
+msgid "Add action"
+msgstr "Acción yapay"
+
+msgid "Configured actions"
+msgstr "Configurasqa acciones"
+
+msgid "No actions configured"
+msgstr "Mana ima acciónpas configurasqachu"
+
+msgid "Make content visible"
+msgstr "Contenidota rikuchiy"
+
+msgid "Make content invisible"
+msgstr "Contenidota mana rikuchiy"
+
+msgid "Send survey invitation"
+msgstr "Encuesta invitaciónta apachiy"
+
+msgid "Send certificates to students"
+msgstr "Certificadokunata yachaqkunaman apachiy"
+
+msgid "Change course visibility"
+msgstr "Cursoq rikukuyninta cambiyay"
+
+msgid "Execute the configured course actions now? Completed actions will not run again."
+msgstr "¿Configurasqa curso accioneskunata kunan ejecutaqchu? Completasqa acciones mana huk kutitaqa ruwakunqachu."
+
+msgid "Unable to load automation"
+msgstr "Automatizaciónta mana cargayta atikunchu"
+
+msgid "Automation action failed"
+msgstr "Automatización acción mana allinchu karqan"
+
+msgid "pending"
+msgstr "suyasqa"
+
+msgid "running"
+msgstr "ruwakuchkan"
+
+msgid "success"
+msgstr "allin"
+
+msgid "This action is already configured."
+msgstr "Kay acciónqaña configurasqaña."
+
+msgid "Personality survey"
+msgstr "Personalidad encuesta"
+
+msgid "Personality surveys use preference categories and do not generate grades."
+msgstr "Personalidad encuestakuna preferencia categoríakunata llamk'achinku chaymanta mana notakunata ruwankuchu."
+
+msgid "Personality categories"
+msgstr "Personalidad categoríakuna"
+
+msgid "Define preference categories before adding personality questions. Each answer option must belong to a category."
+msgstr "Personalidad tapuykunata yapayñawpaq preferencia categoríakunata definíy. Sapa kutichiy opción huk categoríaman kapunanmi."
+
+msgid "Personality category"
+msgstr "Personalidad categoría"
+
+msgid "Select a personality category for every answer option. The survey will display a preference profile, not a grade."
+msgstr "Sapa kutichiy opciónpaq huk personalidad categoríata akllay. Encuestaqa preferencia perfilta rikuchinqa, mana notatachu."
+
+msgid "Every personality option must have a valid category."
+msgstr "Sapa personalidad opción allin categoríayuq kananmi."
+
+msgid "Could not add category"
+msgstr "Categoríata mana yapayta atikunchu"
+
+msgid "Category choice"
+msgstr "Categoría akllay"
+
+msgid "Most / least agreement"
+msgstr "Aswan / aswan pisi acuerdo"
+
+msgid "Agreement scale"
+msgstr "Acuerdo escala"
+
+msgid "Preference ranking"
+msgstr "Preferencia ordenay"
+
+msgid "Survey type"
+msgstr "Encuesta laya"
+
+msgid "Preference scores are descriptive, not grades or a clinical assessment."
+msgstr "Preferencia puntajekunaqa willakuqlla, mana notakuna nitaq clínico evaluaciónchu."
+
+msgid "Preference score"
+msgstr "Munay puntaje"
+
+msgid "Your personality profile"
+msgstr "Qampa personalidad perfilniyki"
+
+msgid "Personality profile — all learners"
+msgstr "Personalidad perfil — llapan yachaqkuna"
+
+msgid "Most like me"
+msgstr "Aswan noqaman rikchakuq"
+
+msgid "Least like me"
+msgstr "Aswan pisi noqaman rikchakuq"
+
+msgid "Use the arrows to rank these options from most to least preferred."
+msgstr "Flecha kunawan kay akllanakunata aswan munaymanta aswan pisi munayman churay."
+
+msgid "Select rating"
+msgstr "Puntajeta akllay"
+
+msgid "Download configuration for debugging"
+msgstr "Configuracionta urquy debuggingpaq"
+
+msgid "The download excludes confidential values. Review the file before sharing it."
+msgstr "Urquyqa mana confidenciayuq valorkunatachu apamun. Archivotawan qhaway rakiraykipaq."
+
+msgid "The selected file is empty."
+msgstr "Akllasqa archivoqa ch'usaqmi."
+
+msgid "ZIP uploads are unavailable on this server."
+msgstr "ZIP cargaykuna mana kay servidorpi kanchu."
+
+msgid "The selected ZIP file is invalid."
+msgstr "Akllasqa ZIP archivoqa mana allinchu."
+
+msgid "The selected ZIP file contains no non-empty files."
+msgstr "Akllasqa ZIP archivoqa mana ima mana ch'usaq archivotapas apamunchu."
+
+msgid "Teachers can use JavaScript in WYSIWYG editors"
+msgstr "Yachachiqkuna JavaScriptta WYSIWYG editorpi llamk'achiyta atinku"
+
+msgid "When disabled, apply the teacher HTMLPurifier profile to content that was explicitly marked as trusted teacher HTML. Scripts and unsafe HTML attributes are removed from those paths. This is a global setting for all access URLs."
+msgstr "Mana habilitado kaptin, yachachiq HTMLPurifier perfilta aplicay contenidoqman confiable yachachiq HTML nisqa. Scriptkuna hinaspa mana seguru HTML atributokuna chay ñankunamanta horqosqa. Kayqa llapan acceso URLkunapaq global configuraciónmi."
+
+msgid "Already attempted"
+msgstr "Ña intentasqaña"
+
+msgid "Show learners the time spent in the course"
+msgstr "Yachaqkunaman cursoypi pasasqa tiempota rikuchiy"
+
+msgid "Time spent clock can be changed by course"
+msgstr "Tiempo pasasqa relojta cursoqman hina tikrayta atikun"
+
+msgid "Display, on every page of a course including the learning paths, a clock showing learners the total time they have spent in the course, as counted by the course tracking. It keeps running while the learner is active and stops after the maximum inactivity time considered by the tracking."
+msgstr "Cursoq sapa p'anqanpi, yachay ñankunatapas, huk relojta rikuchiy yachaqkunaman cursoypi llapan pasasqa tiempota, curso seguimientoq yupasqan hina. Yachaq activo kachkaptin purichkan hinaspa seguimientoq qawasqan aswan hatun mana actividad tiempomanta qhepaman sayarichkan."
+
+msgid "When enabled, teachers can choose in the course settings whether their course shows learners the time spent in the course, instead of following the platform setting."
+msgstr "Habilitado kaptin, yachachiqkuna curso configuracionpi akllayta atinku cursoyninku yachaqkunaman cursoypi pasasqa tiempota rikuchinqachus, plataforma configuraciónta qatipaymanta aswan."
+
+msgid "Access conditions before a test"
+msgstr "Pruebaman ñawpaq acceso condicionkuna"
+
+msgid "Lets teachers keep a test, such as a final exam, closed until the learner has spent a minimum time in the course and has filled in a required profile field."
+msgstr "Yachachiqkuna huk pruebata, final examen hina, wisq'asqa hap'ichinku yachaq cursoypi aswan pisi tiempota pasasqankama hinaspa necesariyuq perfil campota hunt'asqankama."
+
+msgid "You do not meet the conditions to start this test yet."
+msgstr "Manaraq kay pruebata qallarinaykipaq condicionkunata hunt'ankichu."
+
+msgid "Access conditions"
+msgstr "Acceso condicionkuna"
+
+msgid "The learner can only start the test once these conditions are met. Teachers are not concerned."
+msgstr "Yachaqqa kay condicionkuna hunt'asqa kaptillanmi pruebata qallarinta atin. Yachachiqkunaqa mana chaypi kankuchu."
+
+msgid "Time spent in the course, as the course reports count it. 0 sets no minimum."
+msgstr "Cursoypi pasasqa tiempo, curso reporteskuna yupasqan hina. 0qa mana aswan pisi tiempota churan."
+
+msgid "Minimum time in the course before starting the test (in minutes)"
+msgstr "Pruebata qallarinanpaq cursoypi aswan pisi tiempo (minutopi)"
+
+msgid "Profile field required before starting the test"
+msgstr "Pruebata qallarinanpaq necesariyuq perfil campo"
+
+msgid "The learner can choose not to fill in this field"
+msgstr "Yachaqqa kay campota mana hunt'ayta akllayta atin"
+
+msgid "Question asked to the learner, answered with Yes or No. No starts the test without the field."
+msgstr "Yachaqman tapusqa tapuy, Arí utaq Mana nispa kutichisqa. Manaqa campota mana hunt'aspa pruebata qallarin."
+
+msgid "Question asked before filling in the field"
+msgstr "Campota hunt'anankama ñawpaq tapusqa tapuy"
+
+msgid "You must spend {0} more in this course before starting this test."
+msgstr "Kay pruebata qallarinanpaq kay cursoypi {0} aswan pasayta necesitasunki."
+
+msgid "Time spent in the course: {0} of {1}"
+msgstr "Cursoypi pasasqa tiempo: {0} de {1}"
+
+msgid "Your {0} is required to start this test."
+msgstr "Qampa {0} kay pruebata qallarinanpaq necesariyuqmi."
+
+msgid "Digits only"
+msgstr "Yupaykunalla"
+
+msgid "Please enter at least 3 digits."
+msgstr "Ama hina kaspa aswan pisi 3 yupayta qillqay."
+
+msgid "The value could not be saved."
+msgstr "Valorqa mana waqaychasqa kayta atirqanchu."
+
+msgid "{0} h {1} min"
+msgstr "{0} h {1} min"
+
+msgid "Access conditions in JSON"
+msgstr "Acceso condicionkuna JSON nisqapi"
+
+msgid "The saved JSON is invalid. Edit it, or save the fields above to replace it."
+msgstr "Waqaychasqa JSONqa mana allinchu. Allichay, utaq hawapi campokunata waqaychay chayta t'ikrananpaq."
+
+msgid "Edit the JSON"
+msgstr "JSONta allichay"
+
+msgid "The JSON of the access conditions must be a JSON object."
+msgstr "Acceso condicionkunapa JSONninqa huk JSON objeto kananmi."
+
+msgid "Enable the CAS sign-in button when the server and portal URL are correctly configured."
+msgstr "CAS yaykuy botonta habilitay servidor hinaspa portal URL allinta configurado kaptin."
+
+msgid "Use false to disable automatic creation, platform to use CAS attributes, or extldap to use the configured LDAP directory."
+msgstr "False nispa automatico ruwayta deshabilitay, platform nispa CAS atributokunata llamk'achiy, utaq extldap nispa configurado LDAP directorio ta llamk'achiy."
+
+msgid "Select CAS1, CAS2 (default), or CAS3. TLS is always required. The legacy SAML 1.1 protocol is not supported."
+msgstr "CAS1, CAS2 (default) utaq CAS3 akllay. TLS sapa kuti necesariyuqmi. Ñawpaq SAML 1.1 protocoloqa mana yanapasqachu."
+
+msgid "Update the first name, last name and email from the configured LDAP directory over verified LDAPS. Roles and passwords are never synchronized by CAS."
+msgstr "Ñawpaq suti, qhepa suti hinaspa emailta actualizay configurado LDAP directorio manta verificado LDAPS nisqawan. Roles hinaspa contraseñakunaqa mana hayk'aqpas CAS nisqawan sincronizasqachu."
+
+msgid "User authentication method not allowed"
+msgstr "Usuario autenticacion metodo mana saqillasqachu"
+
+msgid "Two-factor authentication is required for this account."
+msgstr "Iskay-factor autenticacion kay cuentapaq necesariyuqmi."
+
+msgid "Migration completed with warnings"
+msgstr "Migracion tukusqa advertenciakunawan"
+
+msgid "Recoverable data issues recorded:"
+msgstr "Recuperable data problemakuna qillqasqa:"
+
+msgid "Review affected content before use. The full report is available on the server at:"
+msgstr "Mana allin kaq conteniota qhawariy manaraq llamk'achkaspapas. Hunt'asqa informeqa servidorpi tarikun kaypi:"
+
+msgid "Unable to summarize migration data issues. Ask the server administrator to check var/log/migration-data-issues."
+msgstr "Migración datos sasachakuykunata mana resumenyta atinichu. Servidor administradorwan rimay var/log/migration-data-issues qhawanampaq."
+
+msgid "Download the migration report (global administrator login required)"
+msgstr "Migración informeta urquy (global administrador yaykuy necesitakun)"
+
+msgid "Assign scores"
+msgstr "Puntajekunata asignay"
+
+msgid "Assign these scores to the selected questions?"
+msgstr "Kay puntajekunata akllasqa tapuykunaman asignayta munankichu?"
+
+msgid "Below-full-score attempts"
+msgstr "Mana hunt'asqa puntaje intentokuna"
+
+msgid "Edit classification"
+msgstr "Clasificaciónta allichay"
+
+msgid "Full-score attempts"
+msgstr "Hunt'asqa puntaje intentokuna"
+
+msgid "Occurrences"
+msgstr "Happikuykuna"
+
+msgid "Only unused single-answer questions owned by this context can receive bulk scores."
+msgstr "Kay contextomanta kaq mana llamk'achisqa huk-kutilla kutichiy tapuykunallamanmi masiva puntajekuna churay atikun."
+
+msgid "Question classification updated"
+msgstr "Tapuy clasificación actualizasqa"
+
+msgid "Question scores updated"
+msgstr "Tapuy puntajekuna actualizasqa"
+
+msgid "Questions in test"
+msgstr "Pruebapi tapuykuna"
+
+msgid "Statistics count completed, graded attempts in this course and session, using the current maximum question score. Partial scores count as below full score."
+msgstr "Estadísticakuna kay curso hinaspa sesiónpi tukuychasqa, calificadas intentokunata yupanku, kunan máximo tapuy puntajewan. Parcial puntajekuna mana hunt'asqa puntaje hina yupakun."
+
+msgid "Antivirus scan report"
+msgstr "Antivirus qhawariy informe"
+
+msgid "Enable antivirus upload scanning"
+msgstr "Antivirus carga qhawariyta habilitar"
+
+msgid "Require a successful ClamAV scan for protected upload paths. Configure the daemon before enabling this setting. This setting is global for all access URLs."
+msgstr "Protegido carga ñankunapaq allin ClamAV qhawariyta mañakuy. Kay configuraciónta habilitar manaraq daemonta allichay. Kay configuraciónqa llapan acceso URLkunapaq globalmi."
+
+msgid "Infected"
+msgstr "Infectado"
+
+msgid "Scan error"
+msgstr "Qhawariy pantay"
+
+msgid "Threat"
+msgstr "Amenaza"
+
+msgid "Size (bytes)"
+msgstr "Sayaynin (bytes)"
+
+msgid "Export includes up to 10000 matching scans. Dates are in UTC."
+msgstr "Exportaciónqa 10000 kama tupaq qhawariykunatami apamun. P'unchawkuna UTCpi kanku."
+
+msgid "File upload rejected by antivirus."
+msgstr "Archivo cargaqa antiviruswan rechazasqa."
+
+msgid "File upload rejected: antivirus scan could not be completed."
+msgstr "Archivo cargaqa rechazasqa: antivirus qhawariy mana tukuychikuyta atirqanchu."
+
+msgid "File upload rejected: antivirus audit is unavailable."
+msgstr "Archivo cargaqa rechazasqa: antivirus auditoría mana disponiblenchu."
+
+msgid "Session ID"
+msgstr "Sesión ID"
+
+msgid "Each row represents a scan, not necessarily a separate upload."
+msgstr "Sapa fila huk qhawariytam representasqa, mana necesariamente huk carga sapallatachu."
+
+msgid "Total scans"
+msgstr "Llapan qhawariykuna"
+
+msgid "No threat detected"
+msgstr "Mana amenaza tarikunchu"
+
+msgid "HTTP upload"
+msgstr "HTTP carga"
+
+msgid "Resource storage"
+msgstr "Recurso almacén"
+
+msgid "Asset storage"
+msgstr "Asset almacén"
+
+msgid "ZIP entry"
+msgstr "ZIP yaykuy"
+
+msgid "SCORM package"
+msgstr "SCORM paquete"
+
+msgid "SCORM entry"
+msgstr "SCORM yaykuy"
+
+msgid "((user_first_name)),<br /><br />You have obtained the certificate of the course ((course_title)).<br />You can view it here: ((certificate_link))"
+msgstr "((user_first_name)),<br /><br />((course_title)) cursomanta certificadota tarirqanki.<br />Kaypi qhawayta atinki: ((certificate_link))"
+
+msgid "Learners who reached the minimum certification score ({0}%) are highlighted in green."
+msgstr "Mínimo certificación puntajeman ({0}%) chayasqa yachakuqkuna verdellapi resaltasqa kanku."
+
+msgid "List by documents"
+msgstr "Documentokunawan lista"
+
+msgid "List by users"
+msgstr "Usuariokunawan lista"
+
+msgid "%s Completed"
+msgstr "%s Tukuychasqa"
+
+msgid "Received invitations"
+msgstr "Chaskisqa invitaciones"
+
+msgid "Quick test: %s"
+msgstr "Utqaylla prueba: %s"
+
+msgid "Quick test: Document"
+msgstr "Utqaylla prueba: Documento"
+
+msgid "Invitation history"
+msgstr "Invitación historia"
+
+msgid "No invitation history found"
+msgstr "Mana invitación historia tarikunchu"
+
+msgid "Invitation history records messages accepted by Chamilo, not confirmed email delivery."
+msgstr "Invitación historiaqa Chamilo chaskisqa mensajekunata registran, mana confirmasqa correo entregatachu."
+
+msgid "Additional email addresses"
+msgstr "Yapay correo direcciones"
+
+msgid "Enter up to 50 external email addresses separated by commas, semicolons or line breaks. Existing invitations are not resent unless requested."
+msgstr "50 kama externo correo direccionesta qillqay comas, punto y comas utaq línea p'itiykunawan t'aqasqa. Kaq invitacionesqa mana kutichisqachu manaraq mañakusqa kaptin."
+
+msgid "Automatically invite newly enrolled learners"
+msgstr "Musuq enrollasqa yachakuqkunata kikinmanta invitay"
+
+msgid "New enrollments are processed by the scheduled survey invitation command while the survey is open."
+msgstr "Musuq enrollamientokunaqa programado encuesta invitación kamachiywan procesasqa kanku encuesta kichasqa kachkaptin."
+
+msgid "Some external invitations could not be sent. Check the mail configuration and retry the failed recipients."
+msgstr "Wakin hawa invitacionkuna mana apachikuyta atirqanchu. Correo configuraciónta cheqay hinaspa mana allin chaskiqkunata musuqmanta ruway."
+
+msgid "Subscription column in the learner sessions report"
+msgstr "Yachaq sessions willaypi qillqakuy columna"
+
+msgid "In the reporting page of a learner, add a column to the list of session courses to subscribe the learner to a course of the session or unsubscribe them from it, one course at a time or several at once."
+msgstr "Huk yachaqpa willay p’anqanpi, sesión yachaykunapa listaman huk columnata yapay, yachaqta sesiónpa yachayman qillqachinapaq utaq chaymanta hurqunapaq, huk yachayllata utaq achkata huk kutillapi."
+
+msgid "Sessions progress summary in the learner report"
+msgstr "Yachaq willaypi sessions ñawpaqman riy resumen"
+
+msgid "In the reporting page of a learner, show the average progress in each session, the time spent during the last week with an exportable detail, and a summary of the time spent per week over the last 52 weeks."
+msgstr "Huk yachaqpa willay p’anqanpi, sapa sesiónpi chawpi ñawpaqman riyta rikuchiy, qhipa semana pachapi usqasqa pachata exportable detallewan, hinaspa qhipa 52 semanakunapi sapa semanapaq usqasqa pacha resumen."
+
+msgid "Show the theoretical time of courses"
+msgstr "Yachaykunapa teórico pachata rikuchiy"
+
+msgid "Show the expected time to spend in each course next to the time actually spent, in the reporting page of a learner and in the session summary page. The expected time is read from the course extra field with the identifier 'theoretical_time', which has to be created first."
+msgstr "Yachaqpa willay p’anqanpi hinaspa sesión resumen p’anqanpi, sapa yachaypi suyasqa pachata rikuchiy chiqap usqasqa pachapa ladonpi. Suyasqa pacha yachaypa extra campo ‘theoretical_time’ identificadormanta ñawinchasqa, chayta ñawpaqta kamarinanku tiyan."
+
+msgid "The original calculated variables are unavailable. Existing variations are preserved if the calculation is unchanged."
+msgstr "Qallariy calculado variables mana tarikunchu. Kaqllaraq variaciones waqaychasqa kachkan si cálculo mana cambiasqachu."
+
+msgid "Theoretical time"
+msgstr "Teórico pacha"
+
+msgid "Synthesis"
+msgstr "Síntesis"
+
+msgid "Average progress in sessions"
+msgstr "Sessionspi chawpi ñawpaqman riy"
+
+msgid "Time spent in courses last week"
+msgstr "Qhipa semanapi yachaykunapi usqasqa pacha"
+
+msgid "Session progress"
+msgstr "Sesión ñawpaqman riy"
+
+msgid "Weekly time spent summary"
+msgstr "Semanal usqasqa pacha resumen"
+
+msgid "Time report"
+msgstr "Pacha willay"
+
+msgid "Starting access date"
+msgstr "Qallariy yaykuy p’unchaw"
+
+msgid "Ending access date"
+msgstr "Tukuy yaykuy p’unchaw"
+
+msgid "Email preview"
+msgstr "Correo ñawpaq qhaway"
+
+msgid "This preview uses your own recipient details. Remote images and links are disabled."
+msgstr "Kay ñawpaq qhawayqa kikiyki chaskiq willaykunata llamk’achin. Karu imágenezkuna hinaspa t’inkikuna hark’asqa kachkan."
+
+msgid "The email preview is unavailable."
+msgstr "Correo ñawpaq qhaway mana tarikunchu."
+
+msgid "Complete all learning paths before notifying the teacher."
+msgstr "Yachachiqman willanaykipaq ñawpaqta llapan yachay ñankunata hunt’ay."
+
+msgid "No teacher is available to receive the notification."
+msgstr "Mana yachachiq kanchu willayta chaskinanpaq."
+
+msgid "Enroll the new user as a learner (optional)."
+msgstr "Musuq usuario ta yachaq hina qillqachiy (munasqanman hina)."
+
+msgid "The user was created, but some enrollments could not be completed. Check the course and session subscriptions."
+msgstr "Usuario kamarisqa karqa, ichaqa wakin qillqakuqkuna mana hunt’akuyta atirqanchu. Yachay hinaspa sesión qillqakuyninkunata cheqay."
+
+msgid "Enrollment-relative announcement"
+msgstr "Qillqakuywan t’inkisqa willay"
+
+msgid "Enrollment-relative announcements"
+msgstr "Qillqakuywan t’inkisqa willaykuna"
+
+msgid "Add enrollment-relative announcement"
+msgstr "Qillqakuywan t’inkisqa willayta yapay"
+
+msgid "Days after enrollment"
+msgstr "Qillqakuymanta qhipa p’unchawkuna"
+
+msgid "Messages are scheduled from each learner’s registration date. Dates before the announcement was created are skipped."
+msgstr "Willaykuna sapa yachaqpa qillqakuy p’unchawninmanta programasqa kachkan. Willay kamarisqa p’unchawmanta ñawpaq p’unchawkuna saqisqa kachkan."
+
+msgid "Enter a valid subject, message and number of days within the session duration."
+msgstr "Allin asuntota, willayta hinaspa sesión unayninpi kaq p’unchawkuna yupayta qillqay."
+
+msgid "Needs review"
+msgstr "Qhawariyta necesitán"
+
+msgid "Delete announcement and delivery history"
+msgstr "Willayta hinaspa apachiy historialta pichay"
+
+msgid "Based on learner enrollment"
+msgstr "Yachaq qillqakuyninpi sayasqa"
+
+msgid "Browser local time"
+msgstr "Navegador local pacha"
+
+msgid "Fixed-date announcements processed"
+msgstr "Fijo p’unchaw willaykuna procesasqa"
+
+msgid "Invalid dispatch date."
+msgstr "Mana allin apachiy p’unchaw."
+
+msgid "Reference date"
+msgstr "Referencia p’unchaw"
+
+msgid "Remove attachment"
+msgstr "Adjunto ta hurquy"
+
+msgid "Schedule type"
+msgstr "Programación laya"
+
+msgid "Send pending announcements"
+msgstr "Suyasqa willaykunata apachiy"
+
+msgid "Send pending announcements for this session?"
+msgstr "Kay sesiónpaq suyasqa willaykunata apachiy?"
+
+msgid "Some announcement deliveries need review."
+msgstr "Wakin willay apachiykuna qhawariyta necesitanku."
+
+msgid "Allow multiple files per submission"
+msgstr "Sapa entregaqpaq achka archivo ta saqiy"
+
+msgid "Maximum number of submissions"
+msgstr "Máximo entregakuna yupay"
+
+msgid "0 means unlimited. The platform single-submission setting takes precedence."
+msgstr "0 mana limitayuq nin. Plataformapa huklla-entrega configuración ñawpaqpaq kachkan."
+
+msgid "Submissions used: {0} of {1}"
+msgstr "Usasqa entregakuna: {0} de {1}"
+
+msgid "You have reached the maximum number of submissions."
+msgstr "Máximo entregakuna yupayman chayarqanki."
+
+msgid "Select up to 10 files. Multiple files will be submitted together as one ZIP archive."
+msgstr "10 archivo kama akllay. Achka archivokuna huk ZIP archivo hina kuska entregasqa kanqa."
+
+msgid "The file upload failed."
+msgstr "Archivo cargay mana allinchu karqa."
+
+msgid "File type not allowed."
+msgstr "Archivo laya mana saqisqachu."
+
+msgid "Multiple files are not enabled for this assignment."
+msgstr "Kay taripaypaqqa askha willañiqikuna manam kachanchu."
+
+msgid "Select between 2 and 10 files for one submission."
+msgstr "Huk apachikuypaq 2manta 10kama willañiqikunata akllay."
+
+msgid "ZIP uploads are not allowed by the campus upload policy."
+msgstr "Campus apachiy kamachiykama ZIP apachiykuna manam saqillasqachu."
+
+msgid "The submission archive could not be created."
+msgstr "Apachikuypa willañiqi q'ipinta manam ruwayta atirqanchu."
+
+msgid "Enable training follow-up emails"
+msgstr "Yachachiy qatiq chaski willaykunata kachariy"
+
+msgid "Enable recurring training reminders on this access URL. Configure the app:send-training-follow-ups command separately. Disabled by default."
+msgstr "Kay yaykuy URLpi kutikuq yachachiy yuyarichiykunata kachariy. App:send-training-follow-ups kamachiyta huknirayta allichay. Qallariypi wañuchisqa."
+
+msgid "Training follow-up interval (days)"
+msgstr "Yachachiy qatiq pacha (p'unchawkuna)"
+
+msgid "Minimum number of days between reminders and before the first reminder after enrollment or access starts (1 to 365)."
+msgstr "Yuyarichiykuna chawpipi chaymanta ñawpaq yuyarichiy qillqakuy utaq yaykuy qallariymanta p'unchawkuna yupay (1manta 365kama)."
+
+msgid "Training follow-up recipients"
+msgstr "Yachachiy qatiq chaskiqkuna"
+
+msgid "Remind learners with incomplete learning paths, without an issued certificate when configured, or matching either condition."
+msgstr "Mana tukusqa yachay ñankunayuq yachaqkunata yuyarichiy, kamachisqa kaptin mana qusqa certficaduwan, utaq mayqin imayna kaqwanpas tupaqkunata."
+
+msgid "Training follow-up email subject"
+msgstr "Yachachiy qatiq chaski willaypa umallin"
+
+msgid "Reusable plain-text email subject. Supports the same placeholders as the email body."
+msgstr "Kutillaq llampu qillqa chaski willay umalli. Chaski willay cuerpopi kaq kikin marcadorkunata yanapan."
+
+msgid "Training follow-up email template"
+msgstr "Yachachiy qatiq chaski willay plantilla"
+
+msgid "Reusable plain-text email body. Placeholders: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+msgstr "Kutillaq llampu qillqa chaski willay cuerpo. Marcadorkuna: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+
+msgid "Certificate not issued"
+msgstr "Certficadu mana qusqa"
+
+msgid "Either condition"
+msgstr "Mayqin imayna kaqpas"
+
+msgid "Question and answer forum"
+msgstr "Tapuy chaymanta kutichiy rimanakuy"
+
+msgid "Learners must answer before viewing other replies. Replies unlock after 30 minutes."
+msgstr "Yachaqkuna huk kutichiykunata qhawanankupaq ñawpaqta kutichinanku tiyan. Kutichiykuna 30 minutumanta kichakun."
+
+msgid "Other replies unlock 30 minutes after your first answer."
+msgstr "Huk kutichiykuna ñawpaq kutichiyniykimanta 30 minutumanta kichakun."
+
+msgid "Available at"
+msgstr "Kaypi tarikun"
+
+msgid "Answer the question first. Other replies unlock after 30 minutes."
+msgstr "Ñawpaqta tapuyta kutichiy. Huk kutichiykuna 30 minutumanta kichakun."
+
+msgid "The question and answer editing window has ended."
+msgstr "Tapuy chaymanta kutichiy allichay pacha tukukurqanña."
+
+msgid "Allow learners to edit their posts if they should be able to revise their answers during the first 30 minutes."
+msgstr "Yachaqkunata willayninkuta allichayta saqillay, ñawpaq 30 minutukunapi kutichiyninkuta allichayta atinankupaq."
+
+msgid "Generate audio narration for each page"
+msgstr "Sapa p'anqapaq audio willakuyta paqarichiy"
+
+msgid "Audio provider"
+msgstr "Audio qunaq"
+
+msgid "Audio narration supports up to five pages and 4096 characters per page. Text is sent to the selected audio provider."
+msgstr "Audio willakuy pisqa p'anqakama chaymanta sapa p'anqapi 4096 sanampakama yanapan. Qillqa akllasqa audio qunaqman apachikun."
+
+msgid "Select an audio provider and a maximum of five pages."
+msgstr "Huk audio qunaqta chaymanta aswanpisqa p'anqakunata akllay."
+
+msgid "The learning path was saved, but audio narration is incomplete. Generated: {0}. Missing: {1}."
+msgstr "Yachay ñan waqaychasqa karqan, ichaqa audio willakuy mana tukusqachu. Paqarisqa: {0}. Faltasqa: {1}."
+
+msgid "AI-generated narration"
+msgstr "IA-wan paqarisqa willakuy"
+
+msgid "Select words"
+msgstr "Simikunata akllay"
+
+msgid "Not marked"
+msgstr "Mana señalasqa"
+
+msgid "Word groups"
+msgstr "Simi huñukuna"
+
+msgid "Text to classify"
+msgstr "Clasificananpaq qillqa"
+
+msgid "Choose a group, then select words. Select a marked word again to clear it."
+msgstr "Huk huñuta akllay, chaymanta simikunata akllay. Señalasqa simita huk kuti akllay chinkachinaykipaq."
+
+msgid "Enter one group per line and a plain text passage. Changing either clears the word selections."
+msgstr "Sapa siq'ipi huk huñuta chaymanta llampu qillqa pasajeta qillqay. Mayqintapas tikrayqa simi akllaykunata chinkachin."
+
+msgid "Correctly marked words earn points. Incorrectly marked distractors deduct points, down to zero."
+msgstr "Allin señalasqa simikuna puntukunata qun. Pantasqa señalasqa distractorkuna puntukunata qichun, chaykama zero."
+
+msgid "Define between 1 and 8 word groups, enter 2 to 300 words and mark at least one word."
+msgstr "1manta 8kama simi huñukunata churay, 2manta 300kama simikunata qillqay chaymanta aswan huk simita señaliy."
+
+msgid "Identify and classify words in a text."
+msgstr "Huk qillqapi simikunata riqsiriy chaymanta clasificay."
+
+msgid "Edit this word selection question using the modern exercise editor."
+msgstr "Kay simi akllay tapuyta musuq ejercicio allichaqwan allichay."
+
+msgid "Insert GeoGebra"
+msgstr "GeoGebra churay"
+
+msgid "GeoGebra material URL"
+msgstr "GeoGebra material URL"
+
+msgid "Enter a valid GeoGebra material URL."
+msgstr "Allin GeoGebra material URLta qillqay."
+
+msgid "Scratch example project"
+msgstr "Scratch ejemplo proyecto"
+
+msgid "Scratch project"
+msgstr "Scratch proyecto"
+
+msgid "Preview Scratch project"
+msgstr "Scratch proyectota qhaway"
+
+msgid "Open in Scratch"
+msgstr "Scratchpi kichay"
+
+msgid "For a Scratch assignment, add a public project link in Enrich question and ask learners to submit their own project URL."
+msgstr "Scratch taripaypaq, Enrich tapuypi llaqta proyecto t'inkita yapay chaymanta yachaqkunata paykunaq proyecto URLninkuta apachinankupaq mañay."
+
+msgid "Share your project on Scratch and paste its public project URL as your answer."
+msgstr "Proyectoykita Scratchpi rakiychay chaymanta llaqta proyecto URLnin kutichiykita hina k'askachiy."
+
+msgid "Alternative formats"
+msgstr "Hukniray formatokuna"
+
+msgid "Upload another version of this media file. The original file will be kept."
+msgstr "Kay media willañiqimanta huk versiónta apachiy. Ñawpaq willañiqi waqaychasqa kanqa."
+
+msgid "Format label"
+msgstr "Formato etiketam"
+
+msgid "Upload format"
+msgstr "Formatota apachiy"
+
+msgid "Remove the alternative formats before replacing the original file."
+msgstr "Ñawpaq kaq willañiqita hukllachanaykipaqqa, huk formatokunata qulluy."
+
+msgid "Require password change after administrator reset"
+msgstr "Administrador kutichiptin contraseña tikrayta mañay"
+
+msgid "Temporary password validity (hours)"
+msgstr "Temporal contraseña allin kaynin (horas)"
+
+msgid "Require a new password after an administrator creates or resets a local password in the user administration forms or CSV import."
+msgstr "Administrador huk local contraseñata ruwaqtin utaq kutichiqtin (usuario kamachiy formakunapi utaq CSV apachimuywan) musuq contraseñata mañay."
+
+msgid "A positive value enables temporary passwords for administrative local password creation and resets. Zero disables expiration; the separate renewal setting may still require a password change."
+msgstr "Allin yupayqa temporal contraseñakunata habilitanchu administrativo local contraseña ruwaypaq hinaspa kutichiykunapaq. Chusaqqa puchukayta deshabilitan; huk renovación configuraciónqa contraseña tikrayta raqlla mañayta atinraqmi."
+
+msgid "This temporary password has expired. Contact an administrator or request a password reset."
+msgstr "Kay temporal contraseñaqa puchukarunña. Huk administradorwan rimanakuy utaq contraseña kutichiyta mañakuy."
+
+msgid "Password change required."
+msgstr "Contraseña tikrayta mañasqa."
+
+msgid "Choose a password different from your temporary password."
+msgstr "Temporal contraseñaykimanta hukniray contraseñata akllay."
+
+msgid "Change your temporary password before continuing."
+msgstr "Qatiyniykipaqqa temporal contraseñaykita tikray."
+
+msgid "Require 2FA for these roles"
+msgstr "Kay rolkunapaq 2FA mañay"
+
+msgid "JSON. Roles listed here must set up two-factor authentication before using the platform. Requires Enable 2FA. Leave empty to keep 2FA optional. Exempt service accounts explicitly."
+msgstr "JSON. Kaypi listadosqa rolkunaqa iskay-factor autenticaciónta churayta atinanku plataforma usananpaq. Enable 2FA necesitakun. Chusaqta saqey 2FA opcional kananpaq. Servicio cuentakunata explícitamente liberay."
+
+msgid "Invalid JSON for required 2FA roles."
+msgstr "Mana allin JSON mañasqa 2FA rolkunapaq."
+
+msgid "Required 2FA configuration must contain roles and only supported keys."
+msgstr "Mañasqa 2FA configuraciónqa rolkunata hapinan hinaspa yanapasqa llavesllata."
+
+msgid "Invalid required 2FA roles or option types."
+msgstr "Mana allin mañasqa 2FA rolkuna utaq opción tipokuna."
+
+msgid "Invalid or duplicate required 2FA role."
+msgstr "Mana allin utaq iskay kaq mañasqa 2FA rol."
+
+msgid "Invalid required 2FA exemption."
+msgstr "Mana allin mañasqa 2FA liberación."
+
+msgid "Enable 2FA must be turned on to require it for roles."
+msgstr "Enable 2FA encendidota kanan rolkunapaq mañanapaq."
+
+msgid "Your role requires two-factor authentication."
+msgstr "Rolniyki iskay-factor autenticaciónta mañan."
+
+msgid "Regenerate recovery codes"
+msgstr "Recuperación codigokunata musuqmanta ruway"
+
+msgid "Too many authentication attempts. Try again later."
+msgstr "Ancha autenticación intentokuna. Qhipaman hukmanta pretay."
+
+msgid "Two-factor authentication"
+msgstr "Iskay-factor autenticación"
+
+msgid "Save these recovery codes in a safe place. Each code can be used only once."
+msgstr "Kay recuperación codigokunata allin sitiopi waqaychay. Sapa código huk kutillata usakuyta atin."
+
+msgid "Your role requires two-factor authentication. Set it up to continue."
+msgstr "Rolniyki iskay-factor autenticaciónta mañan. Qatiyniykipaq churay."
+
+msgid "QR code for your authenticator app"
+msgstr "QR código autenticador appniykipaq"
+
+msgid "Manual setup key"
+msgstr "Manual churay llave"
+
+msgid "Set up two-factor authentication before"
+msgstr "Iskay-factor autenticaciónta churay ñawpaqta"
+
+msgid "Regenerating recovery codes invalidates all previous recovery codes."
+msgstr "Recuperación codigokunata musuqmanta ruwayqa llapan ñawpaq recuperación codigokunata mana allinman tukuchin."
+
+msgid "Enter an authentication code or a recovery code."
+msgstr "Huk autenticación código utaq recuperación código qillqay."
+
+msgid "Authentication code"
+msgstr "Autenticación código"
+
+msgid "Remind me later"
+msgstr "Qhipaman yuyarichiway"
+
+msgid "Reset 2FA"
+msgstr "2FA kutichiy"
+
+msgid "Two-factor authentication has been reset."
+msgstr "Iskay-factor autenticación kutichisqa kachkan."
+
+msgid "Resetting two-factor authentication removes the current authenticator, recovery codes and remember-me tokens."
+msgstr "Iskay-factor autenticaciónta kutichiyqa kunan autenticadorta, recuperación codigokunata hinaspa yuyariway tokenkunata qullun."
+
+msgid "Require re-enrolment"
+msgstr "Musuqmanta qillqakuyta mañay"
+
+msgid "Authentication code or recovery code"
+msgstr "Autenticación código utaq recuperación código"
+
+msgid "Set up two-factor authentication"
+msgstr "Iskay-factor autenticaciónta churay"
+
+msgid "Users matching the new role policy will be asked to set up two-factor authentication."
+msgstr "Musuq rol políticaqwan tupaq usuariokunata iskay-factor autenticaciónta churanankupaq tapunqaku."
+
+msgid "Course tool access rules"
+msgstr "Curso herramienta yaykuy kamachiykuna"
+
+msgid "Optional JSON rules for forum access by course ID and private administrator-managed user extra fields. Use dedicated tool_access_ fields. All conditions must match. Platform administrators are exempt. Leave empty to disable."
+msgstr "Opcional JSON kamachiykuna foro yaykuypaq curso ID hinaspa privado administrador-kamachisqa usuario extra campokunawan. Dedicado tool_access_ campokunata usay. Llapan condicionesqa tupanan. Plataforma administradorkunaqa liberados kanku. Chusaqta saqey deshabilitanapaq."
+
+msgid "Invalid course tool access rules."
+msgstr "Mana allin curso herramienta yaykuy kamachiykuna."
+
+msgid "Use an existing course and a private administrator-managed tool access field of the correct type."
+msgstr "Huk kachkaq cursota hinaspa privado administrador-kamachisqa herramienta yaykuy campota allin tipomanta usay."
+
+msgid "You are not allowed to access this course tool."
+msgstr "Kay curso herramientaman yaykuyta mana saqisunkichu."
+
+msgid "Allow learners to request aggregate study advice when explicitly enabled in their course."
+msgstr "Yachaqkunata agregada estudio consejota mañakuyta saqiy cursopi explícitamente habilitado kaptin."
+
+msgid "Allow learners to request their own Student Success analysis"
+msgstr "Yachaqkunata kikin Student Success análisisninta mañakuyta saqiy"
+
+msgid "Allow teachers to read learner-requested analyses. Disabled by default for privacy."
+msgstr "Yachachiqkunata yachaq-mañasqa análisiskunata ñawinchayta saqiy. Privacidadrayku por defecto deshabilitado."
+
+msgid "Always"
+msgstr "Sapa kuti"
+
+msgid "Analyse my progress"
+msgstr "Progresoyta analizay"
+
+msgid "Analysis content is retained for %s days when scheduled cleanup is enabled."
+msgstr "Análisis contenidota %s p’unchawkuna waqaychanku programado limpieza habilitado kaptin."
+
+msgid "Analysis content is retained until you delete it."
+msgstr "Análisis contenidokunaqa qhipakun qam qulluchkanki kama."
+
+msgid "Automatic"
+msgstr "Kikinmanta"
+
+msgid "Calendar day, week or month."
+msgstr "Pacha punchaw, semana utaq killa."
+
+msgid "Completed analyses per learner and course context per quota period. Zero means unlimited."
+msgstr "Tukuchisqa análisis yachakuqman hinaspa curso contextoman cuota pachamanta. Ch'usaqqa mana sayayniyuq nin."
+
+msgid "Daily usage for the current portal (UTC). Token totals may include conservative estimates for pending or unreported requests."
+msgstr "Sapa punchaw llamk'ay kay portalpaq (UTC). Token yupaykunaqa estimados conservadores kanman pending utaq mana willasqa mañakuykunapaq."
+
+msgid "Days to retain analysis content. Zero means keep until deleted."
+msgstr "Punchawkuna análisis contenido waqaychanapaq. Ch'usaqqa qhipachiy qulluchkanki kama."
+
+msgid "Delete all my analyses"
+msgstr "Llapan análisisniykunata qulluy"
+
+msgid "Enable learner self-service analysis"
+msgstr "Yachakuq kikin-servicio análisis atichiy"
+
+msgid "Enable the course analyser before learner self-service analysis."
+msgstr "Curso analizadorta atichiy yachakuq kikin-servicio análisis ñawpaqta."
+
+msgid "Estimated requests"
+msgstr "Estimado mañakuykuna"
+
+msgid "Generated with AI. It may contain mistakes. If something seems wrong, talk to your teacher."
+msgstr "AIwan ruwasqa. Pantaykunayuq kanman. Ima mana allin rikukuptinqa, yachachiqniykiwan rimay."
+
+msgid "High priority"
+msgstr "Hatun prioridad"
+
+msgid "I understand"
+msgstr "Hamut'ani"
+
+msgid "Learner analysis age threshold"
+msgstr "Yachakuq análisis edad umbral"
+
+msgid "Learner analysis audience"
+msgstr "Yachakuq análisis uyariqkuna"
+
+msgid "Learner analysis cooldown minutes"
+msgstr "Yachakuq análisis cooldown minutokuna"
+
+msgid "Learner analysis monthly token budget"
+msgstr "Yachakuq análisis sapa killa token presupuesto"
+
+msgid "Learner analysis quota period"
+msgstr "Yachakuq análisis cuota pacha"
+
+msgid "Learner analysis retention days"
+msgstr "Yachakuq análisis waqaychay punchawkuna"
+
+msgid "Learner analysis usage"
+msgstr "Yachakuq análisis llamk'ay"
+
+msgid "Learner-requested analyses"
+msgstr "Yachakuq mañasqa análisiskuna"
+
+msgid "Looking at your results…"
+msgstr "Resultadosniykita qhawachkani…"
+
+msgid "Low priority"
+msgstr "Uchuy prioridad"
+
+msgid "Maximum learner analyses"
+msgstr "Aswan yachakuq análisiskuna"
+
+msgid "Medium priority"
+msgstr "Chawpi prioridad"
+
+msgid "Minimum elapsed minutes between completed analyses."
+msgstr "Aswan pisi pasasqa minutokuna tukuchisqa análisiskuna chawpipi."
+
+msgid "My learning coach"
+msgstr "Yachay coachniy"
+
+msgid "Optional per-portal token budget. Usage may be estimated. Zero means unlimited."
+msgstr "Opcional sapa-portal token presupuesto. Llamk'ay estimado kanman. Ch'usaqqa mana sayayniyuq nin."
+
+msgid "Personal analyses are not enabled in this course."
+msgstr "Sapa análisiskuna mana atichisqachu kay cursopi."
+
+msgid "Personal analyses are paused while you are taking a test."
+msgstr "Sapa análisiskuna sayachisqa kachkan pruebata ruwachkanki chaykama."
+
+msgid "Please accept the current privacy notice first."
+msgstr "Ama hina kaychu, ñawpaqta kunan privacidad willayta chaskiy."
+
+msgid "Prepare this course for learner analyses"
+msgstr "Kay cursota yachakuq análisiskunapaq allichay"
+
+msgid "Privacy notice"
+msgstr "Privacidad willay"
+
+msgid "Quota period ends: %s"
+msgstr "Cuota pacha tukun: %s"
+
+msgid "Request personal study advice based on a sample of your learning activity."
+msgstr "Sapa yachay yuyayta mañay yachay ruwayniykipa muestra hawanpi."
+
+msgid "Share learner analyses with teachers"
+msgstr "Yachakuq análisiskunata yachachiqkunawan rakiy"
+
+msgid "Study tips"
+msgstr "Yachay yuyaykuna"
+
+msgid "Summary"
+msgstr "Huch'uy willay"
+
+msgid "The AI service configured by your institution receives aggregate activity counts and learning path progress. It does not receive your name, email, files, answers or teacher instructions."
+msgstr "Institucionniyki churasqa AI servicioqa huñusqa ruway yupaykunata hinaspa yachay ñan progressota chaskin. Mana sutiykita, emailniykita, archivokunata, kutichiykunata utaq yachachiq kamachiykunata chaskinchu."
+
+msgid "The analysis could not be completed. Please try again later."
+msgstr "Análisisqa mana tukuchikuyta atirqanchu. Ama hina kaychu, qhipaman huk kuti ruway."
+
+msgid "The analysis is not available right now. Please try again later or ask your teacher."
+msgstr "Análisisqa mana kanchu kunan. Ama hina kaychu, qhipaman huk kuti ruway utaq yachachiqniykita tapuy."
+
+msgid "This course is prepared for learner analyses."
+msgstr "Kay cursoqa yachakuq análisiskunapaq allichasqa."
+
+msgid "Tokens"
+msgstr "Tokens"
+
+msgid "Too many results. Select a shorter date range."
+msgstr "Ancha resultados. Aswan pisi pacha rango akllay."
+
+msgid "Topics to reinforce"
+msgstr "Temakuna kallpachanapaq"
+
+msgid "Try again from %s"
+msgstr "Huk kuti ruway %s-manta"
+
+msgid "Unlimited analyses"
+msgstr "Mana sayayniyuq análisiskuna"
+
+msgid "Use a young learner prompt automatically, always or never."
+msgstr "Wayna yachakuq promptta kikinmanta, sapa kuti utaq mana hayk'aqpas llamk'achiy."
+
+msgid "What you're doing well"
+msgstr "Imata allinta ruwachkanki"
+
+msgid "You can delete your analyses from the history below. Deleting a result does not reset your quota."
+msgstr "Análisisniykunata qulluyta atinki uraypi historiamanta. Huk resultadota qulluspa mana cuotaqta kutichinchu."
+
+msgid "You have used all your analyses for this period."
+msgstr "Kay pachamanta llapan analizaykikunataña llamk'achirqanki."
+
+msgid "You just received an analysis. Try the suggested next steps before requesting another."
+msgstr "Huk analisisñam chaskirqanki. Hukta mañakunaykipaq ñawpaqta yuyaychasqa qatiqnin ruwaykunata ruway."
+
+msgid "Young learner age threshold, between 1 and 18."
+msgstr "Wayna yachakuqpa edadninpa sayaynin, 1manta 18kama."
+
+msgid "Your analyses are not shared with teachers through course reporting."
+msgstr "Analisiskunayki mana yachachiqkunaman kursu willakuywan rak'isqachu."
+
+msgid "Your analysis is already being prepared…"
+msgstr "Analisisniyki preparakuchkanñam…"
+
+msgid "Your next steps"
+msgstr "Qatiqnin ruwaykuna"
+
+msgid "Your teacher has not prepared this course for personal analyses yet."
+msgstr "Yachachiqniyki manaraq kay kursuta sapaq analisispaq prepararqanchu."
+
+msgid "Your teachers may see analyses created after you accept this notice."
+msgstr "Kay willakuyta chaskisqaykimanta qhipaman ruwasqa analisiskunata yachachiqniykikuna rikuyta atinqaku."
+
+msgid "%s analyses remaining out of %s"
+msgstr "%s analisisllaña puchun %smanta"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Deleting messages: %s of %s"
+msgstr "Willakuykuna qulluchkan: %s / %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s"
+msgstr "Willakuykuna qullusqa: %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s. Deletion not confirmed: %s. Refresh and try again."
+msgstr "Willakuykuna qullusqa: %s. Mana confimasqa qulluy: %s. Musuqmanta kargay hinaspa yapamanta ruway."
 
 msgid "Too many registration attempts from your network. Please try again later."
 msgstr "Ancha askha qillqakuy munasqayki redniykita. Ama hina kaspa, qhipaman yapamanta ruway."
@@ -44648,7 +46172,7 @@ msgid "Policy used in Report only mode. Use 'nonce-{nonce}' to test nonce-based 
 msgstr "Report only modopi llamk’achisqa politica. 'nonce-{nonce}'ta llamk’achiy nonce-based script proteccionta pruebanaykipaq. Pantaykuna navegador desarrollador herramientakunapi qhawakuyta atikun utaq churasqa reporte puntoman apachikun. Ch’usaqta saqiy kay header omisinaykipaq."
 
 msgid "Report only"
-msgstr "Report only"
+msgstr "Willakuylla"
 
 msgid "Enforce"
 msgstr "Enforce"
@@ -44873,6 +46397,18 @@ msgstr "Insignia waqaychaypaq listo"
 msgid "Select an image (upload or Badge Studio) to enable saving."
 msgstr "Waqaychayta atichinapaq huk imagen akllay (cargar utaq Badge Studio)."
 
+msgid "Activities audit"
+msgstr "Llamk'ay qhaway"
+
+msgid "Important activities"
+msgstr "Yachachkan rurakuna"
+
+msgid "Data type"
+msgstr "Willakuy yachay"
+
+msgid "Reports catalog"
+msgstr "Willay qhatu"
+
 #: assets/vue/views/admin/ActivitiesAudit.vue
 msgid "Resource"
 msgstr "Recurso"
@@ -44893,6 +46429,18 @@ msgstr "Protegido evento valores omitisqa. Palabra clave maskay mana protegido u
 msgid "IP addresses are hidden; keyword search excludes event values."
 msgstr "IP direcciones pakasqa; palabra clave maskay evento valoresmanta qarqun."
 
+msgid "Login attempts"
+msgstr "Yachakuy intentos"
+
+msgid "Simple IDS"
+msgstr "Sarta IDS"
+
+msgid "Detection type"
+msgstr "Willakuy khalli"
+
+msgid "All event types"
+msgstr "Tukuy willakuy khalli"
+
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Latest 100 records"
 msgstr "Qhipa 100 registrokuna"
@@ -44908,6 +46456,18 @@ msgstr "Solicitud URLkuna, parámetros chaymanta payloads omitisqa, sensitivo da
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "IP addresses are hidden."
 msgstr "IP direcciones pakasqa."
+
+msgid "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
+msgstr "IDS kunan kashpan mana llamkayuq. IDS_ENABLED=true ruraq .env-mi scan nisqapaq."
+
+msgid "Events by day (last 7 days)"
+msgstr "Willakuykuna p'unchaypi (ñawpaq 7 p'unchaykuna)"
+
+msgid "Events by type (last 30 days)"
+msgstr "Willakuykuna khallipi (ñawpaq 30 p'unchaykuna)"
+
+msgid "Top attacking IPs (last 30 days)"
+msgstr "Hatun hapiq IPkuna (ñawpaq 30 p'unchaykuna)"
 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Attempts by day (last 7 days)"
@@ -44937,6 +46497,9 @@ msgstr "Sapa p’unchaw sapaq IPkuna (qhipa 30 p’unchaw)"
 msgid "Failed attempts"
 msgstr "Mana allin intentokuna"
 
+msgid "Failed"
+msgstr "Utichiy"
+
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Unique IPs"
 msgstr "Sapaq IPkuna"
@@ -44951,8 +46514,14 @@ msgstr "¿Kay cuentata anonimizar? Personal data mana kutichiy atina cambiasqa k
 msgid "Delete this account? The account will be marked as deleted, not permanently erased."
 msgstr "¿Kay cuentata borrar? Cuenta borrasqa hina marcarqa, mana wiñaypaq chinkachisqa."
 
+msgid "Remove legal agreement"
+msgstr "Qhaway yachakuyta q'echay"
+
 msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
 msgstr "¿Legal acuerdo chaymanta retiro mañakuyta qichuy? Huk cuenta qichuy mañakuykuna waqaychasqa kanqa."
+
+msgid "Request type"
+msgstr "Mañay ruraq"
 
 msgid "Requests for users shared with other portals are restricted to global administrators."
 msgstr "Huk portaleswan rakinakuq usuariokunapaq mañakuykuna global administradorkunallapaq."
@@ -44963,14 +46532,32 @@ msgstr "Qunqasqa kay derecho"
 msgid "The request could not be processed. It may have changed or the action may be restricted."
 msgstr "Mañakuy mana procesay atikurqanchu. Cambiasqa kachkanman utaq acción restringisqa kachkanman."
 
+msgid "User consent list"
+msgstr "Ruwaq ari willay"
+
+msgid "%count% file(s) could not be read (permissions) and were skipped."
+msgstr "%count% willañiqi mana ñawirisqa karqan (kamachiyrayku) hinaspa saqesqa karqan."
+
 msgid "A full scan can take several minutes."
 msgstr "Hunt’asqa escaneo ashkha minutokunata apayta atin."
+
+msgid "A previous scan (started at %date%) was interrupted before it finished — the process is no longer running. You can safely start a new one."
+msgstr "Ñawpaq qhaway (%date% qallarisqa) mana tukusqa sayarqan — ruwayqa manaña ruwakushan. Musuqta qallariyta atinki."
+
+msgid "A scan is currently running (started at %date%). A full scan can take several minutes; this page can be safely reloaded to check progress."
+msgstr "Kunan qhaway ruwakushan (%date% qallarisqa). Hunt'asqa qhawayqa achka minutukunata qhellqan; kay p'anqata qhawachikuyta atinki ñawpaqta qhawanaykipaq."
+
+msgid "Alert history"
+msgstr "Willaypaq wiñay willay"
+
+msgid "Alerting is currently paused for maintenance. It will automatically resume at %date%."
+msgstr "Willayqa kunan allinchanapaq sayachisqa kashan. %date% p'unchawpi kikillanmanta qallarinqa."
 
 msgid "Are you sure you want to reset the selected users passwords?"
 msgstr "¿Cheqaqtachu akllasqa usuariokunapa contraseñankunata resetear munanki?"
 
 msgid "CEF log"
-msgstr "CEF log"
+msgstr "CEF registro"
 
 msgid "Check the current report before retrying this operation."
 msgstr "Kay operacionta hukmanta ruwanaykipaq ñawpaqta kunan willayta cheqaqchay."
@@ -44978,17 +46565,71 @@ msgstr "Kay operacionta hukmanta ruwanaykipaq ñawpaqta kunan willayta cheqaqcha
 msgid "Commonly used password detected"
 msgstr "Sapaqlla llamk’achisqa contraseña tarisqa"
 
+msgid "Currently processing"
+msgstr "Kunan ruwakushan"
+
+msgid "E-mail settings need to be configured"
+msgstr "Email kamachisqakuna kamachinan"
+
+msgid "Establish new baseline"
+msgstr "Musuq qallariyta ruway"
+
+msgid "Every scan that found something, kept even after the drift is resolved or a new baseline is established — unlike the report above, a clean scan or a rebaseline never clears this."
+msgstr "Sapa qhaway hukta tarisqa, hukchasqa allichasqa icha musuq qallariy ruwasqa kachkaptinpas qhawachikun — urapi willaymanta mana qhaway limpio icha musuq qallariy kayta chinkachinchu."
+
+msgid "File integrity"
+msgstr "Integridad de archivos"
+
+msgid "Files scanned"
+msgstr "Qhawasqa willañiqikuna"
+
 msgid "Forced password reset"
 msgstr "Forzasqa contraseña reset"
+
+msgid "Git remote changed"
+msgstr "Git remote hukchasqa"
 
 msgid "Invalid user IDs."
 msgstr "Mana allin usuario IDkuna."
 
+msgid "Last scan"
+msgstr "Qhipa qhaway"
+
 msgid "Leave this field empty to scan all active users."
 msgstr "Llapan activo usuariokunata escanearpaq kay campota ch’usaq saqiy."
 
+msgid "No alert has been recorded yet."
+msgstr "Manaraq willay qelqasqa kanchu."
+
+msgid "No baseline existed yet: this scan established one. Changes will be reported starting from the next scan."
+msgstr "Manaraq qallariy kanchu: kay qhawaymi hukta ruwarqan. Hukchasqakuna qhipa qhawaymanta willasqa kanqa."
+
 msgid "No baseline exists yet. The first scan will establish one."
 msgstr "Manaraq baseline kanchu. Ñawpaq escaneo hukta sayarichinqa."
+
+msgid "No changes detected since the baseline."
+msgstr "Qallariymanta pacha mana hukchasqa tarikunchu."
+
+msgid "No scan has run yet. Run one from here, or from the command line with app:file-integrity:scan."
+msgstr "Manaraq qhaway ruwakunchu. Kaymanta icha kamachina siq'iwan app:file-integrity:scan nisqawan ruway."
+
+msgid "Password strength checker"
+msgstr "Sutinchay hallp'aq yachakuy"
+
+msgid "Password to confirm pausing alerts"
+msgstr "Willayta sayachinapaq yaykuna rimay"
+
+msgid "Password to confirm the new baseline"
+msgstr "Musuq qallariyta ruwanapaq yaykuna rimay"
+
+msgid "Pause alerting for 1 hour (for maintenance)"
+msgstr "Willayta 1 hora sayachiy (allinchanapaq)"
+
+msgid "Pause for 1 hour"
+msgstr "1 hora sayachiy"
+
+msgid "Permissions changed"
+msgstr "Kamachiy hukchasqa"
 
 msgid "Request password change"
 msgstr "Contraseña cambio mañay"
@@ -44996,20 +46637,44 @@ msgstr "Contraseña cambio mañay"
 msgid "Run a new scan"
 msgstr "Musuq escaneo ruway"
 
+msgid "Run a scan now"
+msgstr "Kunan qhawayta ruway"
+
 msgid "Run password strength scan"
 msgstr "Contraseña fuerza escaneo ruway"
 
 msgid "Scanning passwords..."
 msgstr "Contraseñakunata escaneaspa..."
 
+msgid "Schedule the scan from a system crontab, for example"
+msgstr "Qhawayta sistema crontabmanta wakichiy, kay hina"
+
 msgid "Some users were skipped or the operation failed."
 msgstr "Wakin ruraqkunaqa saqisqa karqanku utaq ruwayqa manam allinchu karqan."
+
+msgid "Stop"
+msgstr "Kutichiy"
+
+msgid "The Git remote configuration (.git/config) has changed. Verify this was expected."
+msgstr "Git remote qallariy (.git/config) hukchasqa kashan. Kay munasqa kasqanta qhawariy."
+
+msgid "The scan stopped early because a subdirectory could not be read (check file permissions). Results below may be partial."
+msgstr "Qhawayqa ñawpaqta sayarqan, huk qhipa ñan mana ñawirisqa karqan (willañiqikunap kamachiyta qhaway). Urin willaykuna mana hunt'asqa kanman."
+
+msgid "This entry was truncated at capture time; see the CEF log for the complete list."
+msgstr "Kay willayqa qhawachikuy p'unchawpi q'ipisqa karqan; hunt'asqa willayta CEF qelqapi qhaway."
+
+msgid "This report compares the installed files (everything except var/ and .git/, though .git/config is still watched to catch a hijacked remote) against a trusted baseline, to detect unexpected additions, modifications or deletions."
+msgstr "Kay willayqa churakusqa willañiqikunata (var/ hinaspa .git/ nisqamanta wakinkunata, ichataq .git/config qhawasqa kashanmi qarqosqa remote qhawananpaq) yupaychasqa qallariyman qhawaspa, mana yuyasqa yapasqakunata, hukchasqakunata icha qullusqakunata tarinapaq."
 
 msgid "This report lists active users whose current password matches a list of commonly used passwords. The password itself is never displayed."
 msgstr "Kay willakuymi rikuchin kachkaq ruraqkunata, kunan yuyaynimninku aswan riqsisqa yuyayniykunawan tupasqanta. Yuyayniyqa manam hayk’aqpas rikuchikunchu."
 
 msgid "This scan can take time because every active user password has to be checked against a list of commonly used passwords. Passwords are never displayed."
 msgstr "Kay qhawayqa unayta apaykuyta atin, sapa kachkaq ruraqpa yuyaynin aswan riqsisqa yuyayniykunawan tupachina kasqanrayku. Yuyayniykunaqa manam hayk’aqpas rikuchikunkuchu."
+
+msgid "This will trust every current file as correct, including any unreviewed change. Continue?"
+msgstr "Kayqa kay pacha willañiqikunata hunt'asqa hina yupaychanqa, mana qhawasqa hukchasqakunatapas. ¿Qatiy?"
 
 msgid "User IDs to scan"
 msgstr "Qhawanapaq ruraq IDkuna"
@@ -45023,8 +46688,17 @@ msgstr "Kunan kama aswan riqsisqa yuyayniyuq ruraqkuna tarisqa"
 msgid "Verified users"
 msgstr "Chiqaqchasqa ruraqkuna"
 
+msgid "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator."
+msgstr "Qhipa willayta urapi qhawayta atinki. Huk qhawayta qallarinapaq, willayta sayachinapaq icha musuq qallariyta ruwanapaq, sapsi kamachiqmi kanan."
+
+msgid "files"
+msgstr "willañiqikuna"
+
 msgid "Acronym"
 msgstr "Sikllachasqa suti"
+
+msgid "The sum of all values must be 100"
+msgstr "Tukuy willakunapa suman 100qa kachkan"
 
 msgid "This grading model is in use."
 msgstr "Kay calificacion modeloqa llamk’achkallanmi."
@@ -45077,6 +46751,9 @@ msgstr "Mana allin mañakuy parametrokuna."
 msgid "Multilingual HTML documents are not supported by AI editing."
 msgstr "Achka simipi HTML qillqakunaqa manam IA allinchaywan yanapachikunchu."
 
+msgid "Next"
+msgstr "Hamuq"
+
 msgid "No actionable recommendations or document changes found."
 msgstr "Mana ruwanapaq yuyaychaykuna utaq qillqa tikraykuna tarikunchu."
 
@@ -45097,6 +46774,9 @@ msgstr "Qhawayta suyasqa"
 
 msgid "Preview available"
 msgstr "Ñawpaq qhaway kachkan"
+
+msgid "Previous"
+msgstr "Ñaupaq"
 
 msgid "Restore original version"
 msgstr "Qallariy versionta kutichiy"
@@ -45121,6 +46801,12 @@ msgstr "Juk yuyaychayta jina akllay."
 
 msgid "Selected recommendations"
 msgstr "Akllasqa yuyaychaykuna"
+
+msgid "Session"
+msgstr "Sesión nisqa"
+
+msgid "Status"
+msgstr "Imayna kay"
 
 msgid "The AI analysis could not be completed."
 msgstr "IA analisisqa manam tukuychikuyta atirqanchu."
@@ -45179,6 +46865,9 @@ msgstr "Qallariy documento"
 msgid "Proposed document"
 msgstr "Propuesto documento"
 
+msgid "Open document"
+msgstr "Willayta kichay"
+
 msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
 msgstr "Análisis chayarqan configurado límite %limit% sapa documentosman. Huk documentos mana churasqachu kanman."
 
@@ -45194,8 +46883,53 @@ msgstr "Modo: TXT (texto procesay)"
 msgid "Write your question for the AI..."
 msgstr "Tapukuyniykita AI-paq qillqay..."
 
+msgid "Navigation"
+msgstr "Wanp'una"
+
+msgid "Documents"
+msgstr "Qelqa khipukuna"
+
+msgid "AI analyzer"
+msgstr "IA qhawariq"
+
+msgid "Course homepage"
+msgstr "Yachayninan ruraq"
+
+msgid "In progress"
+msgstr "Ruraspa"
+
+msgid "Added"
+msgstr "Yapasqaña"
+
+msgid "Removed"
+msgstr "Qichusqa"
+
 msgid "Mode: unsupported"
 msgstr "Modo: mana yanapasqa"
+
+msgid "AI provider"
+msgstr "AI kamachiq"
+
+msgid "Prompt"
+msgstr "Willakuy"
+
+msgid "Answer"
+msgstr "Kutichi"
+
+msgid "Student linking requests"
+msgstr "Wawqi allichay yachakuykuna"
+
+msgid "Linked to student"
+msgstr "Wawqiman allichasqa"
+
+msgid "Student linking request accepted"
+msgstr "Wawqi allichay yachakuy qullqirirqa"
+
+msgid "Student linking request rejected"
+msgstr "Yachaysapaq willakuni rina q'echqasqa"
+
+msgid "Student link removed"
+msgstr "Yachaysapaq willakuy q'echqan"
 
 msgid "This student linking request is no longer available."
 msgstr "Kay yachaq t'inkiy mañakuy manañam disponiblenichu."
@@ -45203,26 +46937,167 @@ msgstr "Kay yachaq t'inkiy mañakuy manañam disponiblenichu."
 msgid "This student is already linked to the Human Resources Manager."
 msgstr "Kay yachaqña t'inkisqañam Recursos Humanos Kamachiqman."
 
+msgid "Request linking to student"
+msgstr "Wawqiman allichay yachakuy"
+
+msgid "Request linking with student"
+msgstr "Yachaysapaqwan willakuni rina"
+
+msgid "Link me to student"
+msgstr "Yachaysapaqman willakuni"
+
+msgid "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request."
+msgstr "Administradorkuna qhawachinakupaq yachaysapaqta willakuy rinaqniq suyay. Administradorkunaq yachanapaq saqillasqa procedimientoquna suyaychu."
+
+msgid "Linking request added"
+msgstr "Allichay yachakuy yarpasqa"
+
 msgid "No new linking requests were needed."
 msgstr "Mana musuq t'inkiy mañakuykuna necesitakurqanchu."
 
 msgid "Select no more than 100 students at a time."
 msgstr "Ama aswan 100 yachaqkunata akllaychu huk kutillapi."
 
+msgid "Report role matrix"
+msgstr "Rol matriz informe"
+
+msgid "Report permission categories"
+msgstr "Permiso categorías informe"
+
+msgid "Permission"
+msgstr "Permiso"
+
+msgid "Canonical URL"
+msgstr "URL canónica"
+
+msgid "Legacy URL"
+msgstr "URL legado"
+
+msgid "Permission category"
+msgstr "Permiso categoría"
+
+msgid "Teachers time report"
+msgstr "Yachachisqakunaq pacha riwukuna"
+
+msgid "Excel export"
+msgstr "Excel exportanay"
+
 msgid "Invalid date range."
 msgstr "Mana allin pacha rango."
+
+msgid "Time spent between %s and %s"
+msgstr "%swan %swan llank'akusqa pacha"
+
+msgid "Time report including all courses and sessions, by teacher"
+msgstr "Tukuy kurzukunaq sessionkunawan pacha riwichikuyna, yachachiqpaq"
+
+msgid "Time report for course %s"
+msgstr "%s kursunpa pacha riwichikuyna"
+
+msgid "Time report for session %s"
+msgstr "%s sessionpa pacha riwichikuyna"
+
+msgid "Time report for teacher %s"
+msgstr "%s yachachiqpa pacha riwichikuyna"
+
+msgid "Tutor"
+msgstr "Yachachiq"
+
+msgid "Total time"
+msgstr "Chay pacha"
+
+msgid "Code"
+msgstr "Yachachinaq chinpun"
+
+msgid "Tutor name"
+msgstr "Yachachiq sutin"
+
+msgid "Time spent in portal"
+msgstr "Hanp'arapi unay qepakuy"
+
+msgid "First login in platform"
+msgstr "Platapormapi qhapaq yakuq"
+
+msgid "Latest login in platform"
+msgstr "Platapormapi ñawpaq yakuq"
 
 msgid "Number of students"
 msgstr "Yachaqkuna yupay"
 
+msgid "Number of works"
+msgstr "Yatichisqakuna número"
+
+msgid "Last work"
+msgstr "Ñawpaq yatichisqa"
+
+msgid "h"
+msgstr "h"
+
+msgid "Access denied"
+msgstr "Ruraymanta mana saqillasqam"
+
+msgid "Add"
+msgstr "yapay"
+
+msgid "An error occurred. Please try again."
+msgstr "Kikin pukaq kawsayña kasqan. Ama llaqtay."
+
+msgid "Back"
+msgstr "Volver"
+
+msgid "Cancel"
+msgstr "Pichay"
+
+msgid "Category exists"
+msgstr "Katiqori kachkan"
+
 msgid "Check the gradebook and its dependencies."
 msgstr "Gradebookta hinallataq dependenciasninta cheqaqchay."
+
+msgid "Course"
+msgstr "Yachachina"
+
+msgid "Course list"
+msgstr "Kursi ruraynin"
+
+msgid "Depends on assessments"
+msgstr "Willachisqakunaq pisquykuna"
+
+msgid "Detail"
+msgstr "Detalles"
+
+msgid "Edit"
+msgstr "Ruwapay"
+
+msgid "Gradebooks"
+msgstr "Yachakuykunakuna"
+
+msgid "Loading"
+msgstr "Chinkachkan"
 
 msgid "Mandatory courses"
 msgstr "Obligatorio cursokuna"
 
+msgid "Minimum number of assessments to validate"
+msgstr "Willachisqakunaq pisquykuna"
+
+msgid "Name"
+msgstr "Suti"
+
 msgid "Name or course code"
 msgstr "Suti utaq curso código"
+
+msgid "No"
+msgstr "Mana"
+
+msgid "No results found"
+msgstr "Mana tarikunchu maskhasqakunaqa"
+
+msgid "Not found"
+msgstr "Mana tukuytachu"
+
+msgid "Number of assessments to validate in dependencies"
+msgstr "Willachisqakunaq pisquykuna"
 
 msgid "Other courses"
 msgstr "Huk cursokuna"
@@ -45230,8 +47105,44 @@ msgstr "Huk cursokuna"
 msgid "Other courses passed"
 msgstr "Huk cursokuna pasasqa"
 
+msgid "Passed"
+msgstr "Llallipasqa"
+
+msgid "Reset"
+msgstr "Makinakuy"
+
+msgid "Save"
+msgstr "Allchay"
+
+msgid "Search"
+msgstr "Maskhay"
+
 msgid "The required number exceeds the selected dependencies."
 msgstr "Necesitasqa yupay aswanmi akllasqa dependenciakunamanta."
+
+msgid "This gradebook has no dependency"
+msgstr "Kay yachay notakunaq qhatinkunam yoyk'achisqan"
+
+msgid "Update successful"
+msgstr "Kamarikuy allcha kerdikun"
+
+msgid "Users"
+msgstr "Haykuqmasikuna"
+
+msgid "Weight"
+msgstr "Peso"
+
+msgid "Yes"
+msgstr "arí"
+
+msgid "Special exports"
+msgstr "Manaña exportkuna"
+
+msgid "Special create full backup"
+msgstr "Manaña kamachiy full backup"
+
+msgid "Special let me select items"
+msgstr "Manaña qispinaykuna riqsinay"
 
 msgid "This is a very heavy operation. Run it outside normal usage hours."
 msgstr "Kayqa nishu llasaq operacionmi. Ruway normal uso horakunamanta hawapi."
@@ -45244,6 +47155,9 @@ msgstr "Sesión akllayqa base curso documentokunatapas churanmi."
 
 msgid "No documents to export."
 msgstr "Mana documentokuna exportanapaq."
+
+msgid "Create a backup"
+msgstr "Kamay kikinchay waqaychanapaq"
 
 msgid "Partial score: some answers have not been reviewed yet."
 msgstr "Parcial puntaje: wakin kutichiykuna manaraq revisasqachu."
@@ -45323,6 +47237,12 @@ msgstr "Kay ruwayqa manam ima tapuytapas makillawan calificananpaqchu kanchu."
 msgid "This exercise is locked by gradebook."
 msgstr "Kay ruwayqa gradebookwan wichq'asqam kachkan."
 
+msgid "Assign users to URLs from CSV"
+msgstr "Ruraqkuna URLkunaman CSV-manta kuyachiy"
+
+msgid "Remove users from URLs with a CSV file"
+msgstr "Ruraqkuna URLkunamanta CSV willakipawan qhallpikuy"
+
 msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
 msgstr "Iskay columnayuq CSV willañiqita apachiy: usuario suti hinaspa url. Sapa urlqa https:\/\/ nisqawan qallarinan hinaspa \/ nisqawan tukunan. Kaqlla asignacionkunaqa manam horqosqachu kanqa."
 
@@ -45364,3 +47284,91 @@ msgstr "Siqi %s: usuario '%s' '%s' manta horqosqa."
 
 msgid "Line %s: user '%s' successfully assigned to '%s'."
 msgstr "Siqi %s: usuario '%s' allinta '%s' man asignasqa."
+
+msgid "Slack"
+msgstr "Slack"
+
+msgid "Slack channel"
+msgstr "Slack canal"
+
+msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
+msgstr "Kay kursupa willakuyninkunapaq canal ID (ahina C0123456789). Plataformapa canalninta llamk'achinaykipaq ch'usaqta saqey. Ñawpaqta Slack aplicacionta canalman invitay."
+
+msgid "this password  is too simple. Use a pass like this"
+msgstr "kay qelqa pakaqa nishu atinalla. Kay hinata churay"
+
+msgid "This version will be restored. The current content stays in the history."
+msgstr "Kay versionqa kutichisqa kanqa. Kunan contenidqa historialpi qhipakunqa."
+
+msgid "The content has changed. Reload the page and try again."
+msgstr "Contenidoqa tikrasqañam. Paginata musuqmanta kargay hinaspa yapamanta ruway."
+
+msgid "Only HTML documents keep versions, from their first change on."
+msgstr "HTML documentokunalla versionkunata waqaychan, ñawpaq tikrayninkumantapacha."
+
+msgid "Initial content"
+msgstr "Qallariy contenido"
+
+msgid "Resources with changes to their title or content. Only the text is kept: dates, settings and the work of the learners are not included."
+msgstr "Sutimpi utaq contenidonpi tikrayniyuq recursokuna. Qillqallam waqaychasqa: p'unchawkuna, configuracionkuna nitaq yachakuqkunapa llamk'ayninkuna churasqachu."
+
+msgid "Assign courses to URLs from CSV"
+msgstr "Kursukunata URLkunaman CSV nisqawan asignay"
+
+msgid "Remove courses from URLs with a CSV file"
+msgstr "Kursukunata URLmanta CSV archivowan hurquy"
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
+msgstr "Iskay columnayuq CSV archivota apachiy: codigo hinaspa url. Sapa url https:// nisqawan qallarinan hinaspa / nisqawan tukunan. Kunanña kaq asignacionkuna mana hurqusqachu kanqa."
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Only existing assignments will be removed."
+msgstr "Iskay columnayuq CSV archivota apachiy: codigo hinaspa url. Sapa url https:// nisqawan qallarinan hinaspa / nisqawan tukunan. Kunanña kaq asignacionkunalla hurqusqa kanqa."
+
+msgid "Are you sure you want to remove courses from URLs in batch?"
+msgstr "¿Cheqaqtachu kursukunata URLmanta qutu-qutumanta hurquyta munanki?"
+
+msgid "Back to course assignment page"
+msgstr "Kursu asignacion paginaman kutiy"
+
+msgid "Remove courses"
+msgstr "Kursukunata hurquy"
+
+msgid "Line %s: missing course code or URL."
+msgstr "%s siqi: kursu codigo utaq URL faltan."
+
+msgid "Line %s: course '%s' not found."
+msgstr "%s siqi: '%s' kursu mana tarisqachu."
+
+msgid "Line %s: course '%s' is already assigned to '%s'."
+msgstr "%s siqi: '%s' kursuña '%s'man asignasqaña."
+
+msgid "Line %s: course '%s' successfully assigned to '%s'."
+msgstr "%s siqi: '%s' kursu allinta '%s'man asignasqa."
+
+msgid "Line %s: course '%s' removed from '%s'."
+msgstr "%s siqi: '%s' kursu '%s'manta hurqusqa."
+
+msgid "Line %s: no relation found between course and URL."
+msgstr "%s siqi: mana relacion tarisqachu kursuwan URLwan."
+
+msgid "Number of terms"
+msgstr "Simikunapa yupaynin"
+
+msgid "Result (edit before import)"
+msgstr "Resultado (importay ñawpaq editay)"
+
+msgid "Detected terms: %s"
+msgstr "Tarikusqa simikuna: %s"
+
+msgid "Restore default prompt"
+msgstr "Ñawpaq promptta kutichiy"
+
+msgid "Errors"
+msgstr "Pantasqakuna"
+
+msgid "Terms"
+msgstr "Simikuna"
+
+msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
+msgstr "AIwan glosario yuyaychasqakunata ruway, resultadota qhaway/allichay, chaymantataq kursu glosarioman importay."
+

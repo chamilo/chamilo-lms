@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Entity;
 
+use Chamilo\CoreBundle\Helpers\FormatHelper;
 use Chamilo\CoreBundle\Repository\Node\PortfolioRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -164,7 +165,7 @@ class Portfolio extends AbstractResource implements ExtraFieldItemInterface, Res
 
     public function getExcerpt(int $count = 380): string
     {
-        return api_get_short_text_from_html($this->content, $count);
+        return FormatHelper::excerpt($this->content, $count);
     }
 
     public function getScore(): ?float

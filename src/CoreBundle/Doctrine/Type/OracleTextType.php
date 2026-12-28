@@ -10,12 +10,13 @@ use Doctrine\DBAL\Platforms\AbstractPlatform;
 use Doctrine\DBAL\Types\TextType;
 
 /**
- * The "text" type for Oracle (beta) only: Oracle stores an empty string as NULL, and the entities declare plain
- * strings, so a NULL read back is the empty string the code wrote (PlatformAwareConnectionFactory registers it).
+ * The type of the text columns of the entities, for Oracle (beta) only: see OracleStringType.
  */
 final class OracleTextType extends TextType
 {
-    public function convertToPHPValue(mixed $value, AbstractPlatform $platform): ?string
+    public const NAME = 'oracle_text';
+
+    public function convertToPHPValue(mixed $value, AbstractPlatform $platform): mixed
     {
         return null === $value ? '' : parent::convertToPHPValue($value, $platform);
     }

@@ -6541,15 +6541,15 @@ class Exercise
         $ip = isset($trackExerciseInfo['user_ip']) ? $trackExerciseInfo['user_ip'] : null;
 
         if (!empty($user_data)) {
-            $userFullName = $user_data['complete_name'];
+            $userFullName = htmlspecialchars($user_data['complete_name'], ENT_QUOTES, 'UTF-8');
             if (api_is_teacher() || api_is_platform_admin(true, true)) {
                 $userFullName = '<a href="'.$user_data['profile_url'].'" title="'.get_lang('Go to learner details').'">'.
-                    $user_data['complete_name'].'</a>';
+                    $userFullName.'</a>';
             }
 
             $data = [
                 'name_url' => $userFullName,
-                'complete_name' => $user_data['complete_name'],
+                'complete_name' => htmlspecialchars($user_data['complete_name'], ENT_QUOTES, 'UTF-8'),
                 'username' => $user_data['username'],
                 'avatar' => $user_data['avatar_medium'],
                 'url' => $user_data['profile_url'],
@@ -10159,23 +10159,71 @@ class Exercise
         $userId = (int) api_get_user_id();
         $viewId = (int) $viewId;
 
+        $lpId = (int) $lp->get_id();
+        $sessionId = api_get_session_id();
         $em = Container::getEntityManager();
-        $row_dates = $em->createQueryBuilder()
+
+        $lpItem = $em->createQueryBuilder()
+            ->select('lpi.path')
+            ->from(CLpItem::class, 'lpi')
+            ->where('lpi.iid = :itemId')
+            ->andWhere('IDENTITY(lpi.lp) = :lpId')
+            ->andWhere('lpi.itemType = :itemType')
+            ->setParameter('itemId', $safe_item_id)
+            ->setParameter('lpId', $lpId)
+            ->setParameter('itemType', 'quiz')
+            ->getQuery()
+            ->getOneOrNullResult();
+
+        if (empty($lpItem)) {
+            return false;
+        }
+        $expectedQuizId = (int) $lpItem['path'];
+
+        // Only the newest finished attempt of this very item, in the current view of the learning path, counts:
+        // any other attempt must not be replayed to change the result. The newest one is the last started,
+        // because opening the result page of an attempt updates its end date.
+        $qb = $em->createQueryBuilder()
             ->select(
+                't.exeId AS exe_id',
                 'IDENTITY(t.quiz) AS exe_exo_id',
                 't.score AS score',
                 't.maxScore AS max_score',
                 't.exeDuration AS exe_duration'
             )
             ->from(TrackEExercise::class, 't')
-            ->where('t.exeId = :exeId')
-            ->andWhere('IDENTITY(t.user) = :userId')
-            ->setParameter('exeId', $safe_exe_id)
+            ->where('IDENTITY(t.user) = :userId')
+            ->andWhere('IDENTITY(t.course) = :courseId')
+            ->andWhere('IDENTITY(t.quiz) = :quizId')
+            ->andWhere('t.origLpId = :lpId')
+            ->andWhere('t.origLpItemId = :lpItemId')
+            ->andWhere(
+                't.origLpItemViewId IN (
+                    SELECT itemView.iid FROM '.CLpItemView::class.' itemView
+                    WHERE IDENTITY(itemView.item) = :lpItemId AND IDENTITY(itemView.view) = :viewId
+                )'
+            )
+            ->andWhere('t.status <> :incomplete')
+            ->orderBy('t.exeId', 'DESC')
+            ->setMaxResults(1)
             ->setParameter('userId', $userId)
-            ->getQuery()
-            ->getArrayResult()[0] ?? null;
+            ->setParameter('courseId', (int) $course_id)
+            ->setParameter('quizId', $expectedQuizId)
+            ->setParameter('lpId', $lpId)
+            ->setParameter('lpItemId', $safe_item_id)
+            ->setParameter('viewId', $viewId)
+            ->setParameter('incomplete', 'incomplete');
 
-        if (empty($row_dates)) {
+        if ($sessionId > 0) {
+            $qb->andWhere('IDENTITY(t.session) = :sessionId')
+                ->setParameter('sessionId', $sessionId);
+        } else {
+            $qb->andWhere('t.session IS NULL');
+        }
+
+        $row_dates = $qb->getQuery()->getArrayResult()[0] ?? null;
+
+        if (empty($row_dates) || $safe_exe_id !== (int) $row_dates['exe_id']) {
             return false;
         }
 
@@ -10183,6 +10231,7 @@ class Exercise
         $score = (float) $row_dates['score'];
         $max_score = (float) $row_dates['max_score'];
 
+        // The test may have changed since it was added to the learning path, and the reports read this value.
         $em->createQueryBuilder()
             ->update(CLpItem::class, 'lpi')
             ->set('lpi.maxScore', ':maxScore')

@@ -753,7 +753,7 @@ function applyAiScore() {
   const v = Number(aiSuggestedScore.value)
 
   if (!Number.isFinite(v)) {
-    notification.showErrorNotification("Invalid suggested score from AI.")
+    notification.showErrorNotification(t("Invalid suggested score from AI."))
     return
   }
 

@@ -162,3 +162,7 @@ services:
               dispatcher: security.event_dispatcher.main
               method: onMainPassport
               priority: -10
+
+    Chamilo\CoreBundle\EventListener\ApiPasswordLoginTermsListener:
+        tags:
+            - { name: kernel.event_listener, event: Symfony\Component\Security\Http\Event\CheckPassportEvent, dispatcher: security.event_dispatcher.api, priority: -30 }

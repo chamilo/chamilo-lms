@@ -7,14 +7,25 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Controller;
 
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\TrackEAttempt;
+use Chamilo\CoreBundle\Entity\TrackEExercise;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CCourseSetting;
 use Chamilo\CourseBundle\Entity\CDocument;
+use Chamilo\CourseBundle\Entity\CLp;
+use Chamilo\CourseBundle\Entity\CLpItem;
+use Chamilo\CourseBundle\Entity\CQuiz;
+use Chamilo\CourseBundle\Entity\CQuizQuestion;
 use Chamilo\CourseBundle\Repository\CDocumentRepository;
+use Chamilo\CourseBundle\Repository\CLpRepository;
+use Chamilo\CourseBundle\Repository\CQuizQuestionRepository;
+use Chamilo\CourseBundle\Repository\CQuizRepository;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
+use DateTime;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 
@@ -38,6 +49,8 @@ final class AiControllerGenerationTest extends AbstractApiTest
         'image_generator',
         'video_generator',
         'content_analyser',
+        'course_analyser',
+        'open_answers_grader',
     ];
 
     /**
@@ -293,6 +306,110 @@ final class AiControllerGenerationTest extends AbstractApiTest
         $this->assertSame(400, $this->ai($teacher, 'POST', '/ai/generate_video', ['ai_provider' => 'grok'] + $body)['status']);
     }
 
+    public function testAnOpenAnswerIsGraded(): void
+    {
+        [$course, $teacher] = $this->aiCourse('grade');
+        [$exeId, $questionId] = $this->openAnswer($course, 'ai_grade_learner', 'Venus, because of its clouds.');
+        $body = ['exeId' => $exeId, 'questionId' => $questionId, 'courseId' => $course->getId()];
+        $this->replies = ["7.5\nGood, but explain the greenhouse effect."];
+
+        $result = $this->grade($teacher, $body);
+
+        $this->assertSame(200, $result['status'], $result['raw']);
+        $this->assertSame(8.0, (float) $result['data']['score'], 'Decimal scores are off by default.');
+        $this->assertStringContainsString('greenhouse', $result['data']['feedback']);
+        $this->assertStringContainsString('because of its clouds', $this->sent[0]['body']);
+
+        $this->replies = ['No score line here'];
+        $this->assertSame('No score line here', $this->grade($teacher, $body)['data']['feedback']);
+        foreach (['Incorrect API key' => 401, 'Rate limit reached' => 429, 'You exceeded your quota' => 402] as $error => $status) {
+            $this->routes['/chat/completions'] = [400, json_encode(['error' => ['message' => $error]], JSON_THROW_ON_ERROR)];
+            $this->assertSame($status, $this->grade($teacher, $body)['status'], $error);
+        }
+        $this->assertSame(400, $this->grade($teacher, ['exeId' => 0] + $body)['status']);
+        $this->assertSame(404, $this->grade($teacher, ['questionId' => 999999999] + $body)['status']);
+    }
+
+    public function testALearnerIsHelpedWithALearningPathPage(): void
+    {
+        [$course, $teacher] = $this->aiCourse('helper');
+        $cid = (int) $course->getId();
+        $item = $this->learningPathItem($course, $teacher);
+        $student = $this->createUser('ai_helper_student');
+        $em = $this->getEntityManager();
+        $em->find(Course::class, $cid)->addUserAsStudent($em->find(User::class, $student->getId()));
+        // A new course is open to every account: close it to see the outsider refused.
+        $em->find(Course::class, $cid)->setVisibility(Course::REGISTERED);
+        $em->flush();
+        $body = ['cid' => $cid, 'lp_item_id' => $item, 'method' => 'feynman', 'selected_text' => 'Venus is hot.'];
+        $this->replies = ['Picture an oven.'];
+
+        $result = $this->ai($student, 'POST', '/ai/lp_learning_helper?cid='.$cid, $body);
+
+        $this->assertSame(200, $result['status'], $result['raw']);
+        $this->assertSame('Picture an oven.', $result['data']['text']);
+        $this->assertStringContainsString('Venus is hot.', $this->sent[0]['body']);
+
+        $this->assertSame(400, $this->ai($student, 'POST', '/ai/lp_learning_helper?cid='.$cid, ['method' => 'guess'] + $body)['status']);
+        $this->assertSame(400, $this->ai($student, 'POST', '/ai/lp_learning_helper?cid='.$cid, ['selected_text' => ''] + $body)['status']);
+        $this->assertSame(404, $this->ai($student, 'POST', '/ai/lp_learning_helper?cid='.$cid, ['lp_item_id' => 999999999] + $body)['status']);
+        $outsider = $this->createUser('ai_helper_outsider');
+        $this->assertSame(403, $this->ai($outsider, 'POST', '/ai/lp_learning_helper?cid='.$cid, $body)['status']);
+    }
+
+    public function testACourseIsAnalysedFromItsPage(): void
+    {
+        [$course, $teacher] = $this->aiCourse('analyzer');
+        $this->document($course, $teacher, 'planets.txt', 'text/plain', 'Venus is the hottest planet.');
+        $url = '/ai/course/'.$course->getId().'/analyzer';
+        $this->replies = [json_encode(['summary' => 'A short course about planets.'], JSON_THROW_ON_ERROR)];
+
+        [$status, $page] = $this->page($teacher, $url);
+        $this->assertSame(200, $status);
+        $token = $this->field($page, '_token');
+
+        [$status, $page] = $this->page($teacher, $url, ['_token' => $token, 'prompt' => 'Is it complete?', 'provider' => 'openai']);
+        $this->assertSame(200, $status);
+        $this->assertStringNotContainsString('could not be completed', $page);
+        $this->assertStringContainsString('Is it complete?', $this->sent[0]['body']);
+
+        [, $page] = $this->page($teacher, $url, ['_token' => $token, 'prompt' => '']);
+        $this->assertStringContainsString('Please describe what kind of feedback you want.', $page);
+        [, $page] = $this->page($teacher, $url, ['_token' => 'wrong', 'prompt' => 'x', 'provider' => 'openai']);
+        $this->assertStringContainsString('Invalid security token', $page);
+        [, $other] = $this->aiCourse('analyzer_other');
+        $this->assertSame(403, $this->page($other, $url)[0]);
+    }
+
+    public function testSkillsAreSuggestedForACourseAndSaved(): void
+    {
+        self::getContainer()->get(SettingsManager::class)->updateSetting('skill.allow_skills_tool', 'true');
+        [$course, $teacher] = $this->aiCourse('skills');
+        $this->document($course, $teacher, 'planets.txt', 'text/plain', 'Venus is the hottest planet.');
+        $url = '/ai/course/'.$course->getId().'/skills';
+        $parent = (int) $this->getEntityManager()->getConnection()->fetchOne('SELECT id FROM skill ORDER BY id');
+        $suggestion = ['kind' => 'new', 'parentId' => $parent, 'title' => 'Compare planets', 'shortCode' => 'CP', 'reason' => 'Lesson'];
+        $this->replies = [json_encode(['suggestions' => [$suggestion]], JSON_THROW_ON_ERROR)];
+        $admin = $this->getAdmin();
+
+        $client = $this->browser($admin);
+        $page = $client->request('GET', $url)->html();
+        $token = $this->field($page, '_token');
+        $page = $client->request('POST', $url, ['_token' => $token, 'action' => 'suggest', 'provider' => 'openai'])->html();
+        $this->assertStringContainsString('Compare planets', $page);
+
+        $approve = ['_token' => $token, 'action' => 'approve', 'selected' => ['0']];
+        $page = $client->request('POST', $url, ['nonce' => 'wrong'] + $approve)->html();
+        $this->assertStringContainsString('Suggestions expired', $page);
+        $nonce = $this->field($client->request('GET', $url)->html(), 'nonce');
+        $page = $client->request('POST', $url, ['nonce' => $nonce] + $approve)->html();
+        $this->assertStringContainsString('Saved: 1 new skills', $page);
+        $this->assertSame(
+            1,
+            (int) $this->getEntityManager()->getConnection()->fetchOne("SELECT COUNT(*) FROM skill WHERE title = 'Compare planets'"),
+        );
+    }
+
     private function configureProvider(array $options): void
     {
         $types = [];
@@ -367,6 +484,142 @@ final class AiControllerGenerationTest extends AbstractApiTest
         $raw = $response->getContent(false);
 
         return ['status' => $response->getStatusCode(), 'data' => json_decode($raw, true), 'raw' => $raw];
+    }
+
+    /**
+     * @param array<string, int> $body
+     *
+     * @return array{status: int, data: mixed, raw: string}
+     */
+    private function grade(User $user, array $body): array
+    {
+        $client = $this->createClientWithCredentials($this->getUserTokenFromUser($user));
+        $client->getContainer()->set('http_client', new MockHttpClient($this->answer(...)));
+        $response = $client->request('POST', '/ai/open_answer_grade', [
+            'headers' => ['Content-Type' => 'multipart/form-data'],
+            'extra' => ['parameters' => $body],
+        ]);
+        $raw = $response->getContent(false);
+
+        return ['status' => $response->getStatusCode(), 'data' => json_decode($raw, true), 'raw' => $raw];
+    }
+
+    /**
+     * The HTML pages use the browser session, not a token.
+     */
+    private function browser(User $user): KernelBrowser
+    {
+        self::ensureKernelShutdown();
+        $client = self::createClient()->getKernelBrowser();
+        // What a browser sends with a form of the same site, which the CSRF listener requires.
+        $client->setServerParameter('HTTP_SEC_FETCH_SITE', 'same-origin');
+        $client->disableReboot();
+        $client->getContainer()->set('http_client', new MockHttpClient($this->answer(...)));
+        $client->loginUser($client->getContainer()->get('doctrine')->getRepository(User::class)->find($user->getId()));
+
+        return $client;
+    }
+
+    /**
+     * @param array<string, mixed>|null $post
+     *
+     * @return array{int, string}
+     */
+    private function page(User $user, string $url, ?array $post = null): array
+    {
+        $client = $this->browser($user);
+        if (null !== $post) {
+            // The token belongs to the session that rendered the form.
+            $post['_token'] = 'wrong' === $post['_token'] ? 'wrong' : $this->field($client->request('GET', $url)->html(), '_token');
+        }
+        $client->request(null === $post ? 'GET' : 'POST', $url, $post ?? []);
+
+        return [$client->getResponse()->getStatusCode(), (string) $client->getResponse()->getContent()];
+    }
+
+    private function field(string $page, string $name): string
+    {
+        $this->assertSame(1, preg_match('/name="'.$name.'" value="([^"]*)"/', $page, $match), 'No field '.$name);
+
+        return $match[1];
+    }
+
+    private function learningPathItem(Course $course, User $creator): int
+    {
+        $em = $this->getEntityManager();
+        $course = $em->find(Course::class, $course->getId());
+        $creator = $em->find(User::class, $creator->getId());
+        $lp = (new CLp())
+            ->setLpType(CLp::LP_TYPE)
+            ->setTitle('Planets')
+            ->setParent($course)
+            ->setCreator($creator)
+            ->addCourseLink($course)
+        ;
+        self::getContainer()->get(CLpRepository::class)->createLp($lp);
+        $root = $em->getRepository(CLpItem::class)->findOneBy(['lp' => $lp, 'path' => 'root']);
+        $item = (new CLpItem())
+            ->setLp($lp)
+            ->setTitle('Venus')
+            ->setItemType('document')
+            ->setPath('1')
+            ->setRef('1')
+            ->setParent($root)
+        ;
+        $em->persist($item);
+        $em->flush();
+
+        return (int) $item->getIid();
+    }
+
+    /**
+     * @return array{int, int}
+     */
+    private function openAnswer(Course $course, string $learnerName, string $answer): array
+    {
+        $learner = $this->createUser($learnerName);
+        $em = $this->getEntityManager();
+        $course = $em->find(Course::class, $course->getId());
+        $course->addUserAsStudent($learner);
+
+        $quiz = (new CQuiz())
+            ->setTitle('Planets quiz')
+            ->setCreator($this->getAdmin())
+            ->setParent($course)
+            ->addCourseLink($course)
+        ;
+        self::getContainer()->get(CQuizRepository::class)->create($quiz);
+        $question = (new CQuizQuestion())
+            ->setQuestion('Which planet is the hottest?')
+            ->setType(FREE_ANSWER)
+            ->setLevel(1)
+            ->setPosition(1)
+            ->setExtra('')
+            ->setPonderation(10.0)
+            ->setCreator($this->getAdmin())
+            ->setParent($course)
+            ->addCourseLink($course)
+        ;
+        self::getContainer()->get(CQuizQuestionRepository::class)->create($question);
+
+        $exercise = (new TrackEExercise())->setCourse($course)->setUser($learner)->setQuiz($quiz)->setMaxScore(10.0)->setUserIp('127.0.0.1');
+        $exercise->setOrigLpId(0)->setOrigLpItemId(0)->setOrigLpItemViewId(0);
+        $em->persist($exercise);
+        $em->flush();
+        $em->persist(
+            (new TrackEAttempt())
+                ->setTrackEExercise($exercise)
+                ->setUser($learner)
+                ->setQuestionId((int) $question->getIid())
+                ->setAnswer($answer)
+                ->setMarks(0)
+                ->setTeacherComment('')
+                ->setTms(new DateTime())
+                ->setPosition(1)
+        );
+        $em->flush();
+
+        return [(int) $exercise->getExeId(), (int) $question->getIid()];
     }
 
     private function answer(string $method, string $url, array $options): MockResponse

@@ -9,10 +9,12 @@ namespace Chamilo\CoreBundle\State\Exercise;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use Chamilo\CoreBundle\ApiResource\Exercise\ExerciseCategoryManagement;
+use Chamilo\CoreBundle\Entity\AbstractResource;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
+use Chamilo\CoreBundle\Helpers\SessionContentWriteHelper;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CQuizCategory;
 use Chamilo\CourseBundle\Entity\CQuizQuestionCategory;
@@ -42,6 +44,7 @@ final readonly class ExerciseCategoryManagementProcessor implements ProcessorInt
         private SettingsManager $settingsManager,
         private CQuizQuestionCategoryRepository $questionCategoryRepository,
         private IsAllowedToEditHelper $isAllowedToEditHelper,
+        private SessionContentWriteHelper $sessionContentWriteHelper,
     ) {}
 
     /**
@@ -159,6 +162,7 @@ final readonly class ExerciseCategoryManagementProcessor implements ProcessorInt
 
         if (ExerciseCategoryManagementProvider::TYPE_EXERCISE === $categoryType) {
             $category = $this->getExerciseCategory($categoryId, $course);
+            $this->assertCanModify($category, $course, $session);
             $this->assertExerciseCategoryTitleIsUnique($title, $course, $categoryId);
             $category
                 ->setTitle($title)
@@ -169,6 +173,7 @@ final readonly class ExerciseCategoryManagementProcessor implements ProcessorInt
         }
 
         $category = $this->getQuestionCategory($categoryId, $course, $session);
+        $this->assertCanModify($category, $course, $session);
         $category
             ->setTitle($title)
             ->setDescription($data->description)
@@ -187,6 +192,7 @@ final readonly class ExerciseCategoryManagementProcessor implements ProcessorInt
 
         if (ExerciseCategoryManagementProvider::TYPE_EXERCISE === $categoryType) {
             $category = $this->getExerciseCategory($categoryId, $course);
+            $this->assertCanModify($category, $course, $session);
             $this->entityManager->getConnection()->executeStatement(
                 'UPDATE c_quiz SET quiz_category_id = NULL WHERE quiz_category_id = :categoryId',
                 ['categoryId' => $categoryId],
@@ -198,6 +204,7 @@ final readonly class ExerciseCategoryManagementProcessor implements ProcessorInt
         }
 
         $category = $this->getQuestionCategory($categoryId, $course, $session);
+        $this->assertCanModify($category, $course, $session);
         $this->entityManager->getConnection()->executeStatement(
             'DELETE FROM c_quiz_question_rel_category WHERE category_id = :categoryId',
             ['categoryId' => $categoryId],
@@ -365,6 +372,13 @@ final readonly class ExerciseCategoryManagementProcessor implements ProcessorInt
         }
 
         return [trim((string) ($row[0] ?? '')), trim((string) ($row[1] ?? ''))];
+    }
+
+    private function assertCanModify(AbstractResource $category, Course $course, ?Session $session): void
+    {
+        if (!$this->sessionContentWriteHelper->canModify($category, $course, $session)) {
+            throw new AccessDeniedHttpException('This category belongs to the base course and cannot be changed from a session.');
+        }
     }
 
     private function getExerciseCategory(int $categoryId, Course $course): CQuizCategory

@@ -333,12 +333,12 @@ $formActionUrl = $tool->isActiveDeepLinking() ? $tool->getRedirectUrl() : $tool-
 <!DOCTYPE html>
 <html>
 <body>
-<form action="<?php echo Security::remove_XSS($formActionUrl); ?>" name="ltiLaunchForm" method="post">
+<form action="<?php echo htmlspecialchars((string) $formActionUrl, \ENT_QUOTES); ?>" name="ltiLaunchForm" method="post">
     <?php foreach ($params as $name => $value) { ?>
         <input
             type="hidden"
-            name="<?php echo Security::remove_XSS($name); ?>"
-            value="<?php echo Security::remove_XSS($value); ?>"
+            name="<?php echo htmlspecialchars((string) $name, \ENT_QUOTES); ?>"
+            value="<?php echo htmlspecialchars((string) $value, \ENT_QUOTES); ?>"
         >
     <?php } ?>
 </form>

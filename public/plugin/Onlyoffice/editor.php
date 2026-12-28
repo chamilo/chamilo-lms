@@ -129,6 +129,7 @@ onlyofficeEditorLog('DEBUG', 'Editor entry', [
 ]);
 
 if (!empty($resourceNodeId)) {
+    $isOwnStudentAttemptFile = false;
     if ($isExercisePreview || empty($exeId)) {
         $canOpenResourceNode = userCanManageExerciseQuestionResourceNodeForOnlyofficeEditor(
             $resourceNodeId,
@@ -143,6 +144,9 @@ if (!empty($resourceNodeId)) {
             (int) $questionId,
             $userId
         );
+        // The student's own attempt file: whether it may be edited is NOT the caller's call (see
+        // $canEdit below), only whether it may be opened at all.
+        $isOwnStudentAttemptFile = $canOpenResourceNode;
 
         if (!$canOpenResourceNode && !empty($isReadOnly)) {
             $canOpenResourceNode = userCanReviewExerciseResourceNodeForOnlyofficeEditor(
@@ -166,8 +170,14 @@ if (!empty($resourceNodeId)) {
         api_not_allowed(true);
     }
 
-    // Access was granted above; saving needs more than viewing (the reviewer and the preview are read-only).
-    $canEdit = empty($isReadOnly) && !$isExercisePreview;
+    // Access was granted above; saving needs more than viewing (the reviewer and the preview are
+    // read-only). For the student's OWN attempt file, editability is derived from the attempt's
+    // own state (still incomplete, still within its time window) - never from the caller-supplied
+    // readOnly GET parameter, which a student could simply omit to reopen and overwrite an
+    // already-graded answer file.
+    $canEdit = $isOwnStudentAttemptFile
+        ? OnlyofficeTools::exerciseAttemptIsStillEditable((int) $exeId)
+        : (empty($isReadOnly) && !$isExercisePreview);
 
     $resolvedC2 = resolveResourceNodeSourceFromC2ForEditor($resourceNodeId);
     if (null !== $resolvedC2) {
@@ -202,6 +212,11 @@ if (!empty($resourceNodeId)) {
         }
         if (!empty($isReadOnly)) {
             $trackPayload['readOnly'] = 1;
+        }
+        if ($isOwnStudentAttemptFile) {
+            // So callback.php can re-check, at save time, that the attempt is STILL editable -
+            // the hash's own canEdit claim only reflects the attempt's state when it was issued.
+            $trackPayload['exeId'] = (int) $exeId;
         }
 
         $downloadHash = $jwtManager->getHash($downloadPayload);

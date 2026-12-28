@@ -71,6 +71,7 @@ $groupId = (int) getHashValue($hashData, 'groupId', 0);
 $sessionId = (int) getHashValue($hashData, 'sessionId', 0);
 $isExercisePreview = 1 === (int) getHashValue($hashData, 'exercisePreview', 0);
 $isReadOnly = 1 === (int) getHashValue($hashData, 'readOnly', 0);
+$exeId = (int) getHashValue($hashData, 'exeId', 0);
 
 // Only the signed value is trusted: a query parameter would let the caller
 // replace the document the hash was issued for.
@@ -216,6 +217,7 @@ function track(): array
     global $isReadOnly;
     global $courseId;
     global $canEdit;
+    global $exeId;
 
     if ($isExercisePreview || $isReadOnly) {
         onlyofficeLog('INFO', 'Ignored write callback for read-only OnlyOffice editor', [
@@ -229,6 +231,15 @@ function track(): array
 
     if (!$canEdit) {
         onlyofficeLog('ERROR', 'Hash was not issued for editing');
+
+        return ['error' => 1];
+    }
+
+    // The hash's own canEdit claim only reflects the attempt's state when editor.php issued it -
+    // it may since have been graded, or its own time window may have expired. Re-checked here,
+    // at save time, since the hash is what ultimately authorizes the save.
+    if ($exeId > 0 && !OnlyofficeTools::exerciseAttemptIsStillEditable($exeId)) {
+        onlyofficeLog('ERROR', 'Exercise attempt is no longer editable', ['exeId' => $exeId]);
 
         return ['error' => 1];
     }

@@ -145,6 +145,24 @@ final class LostPasswordControllerTest extends WebTestCase
         self::assertArrayNotHasKey('exists', $response);
     }
 
+    public function testKnownAndUnknownIdentifiersAreNotToldApartByResponseTime(): void
+    {
+        self::bootKernel();
+        $user = $this->createUser('lost_password_timing_'.uniqid());
+        self::assertNotNull($user);
+        $client = $this->anonymousClient();
+        $this->getJson($client, '/lost-password-data');
+
+        foreach ([$user->getUsername(), 'does-not-exist-'.uniqid()] as $identifier) {
+            $startedAt = microtime(true);
+            $response = $this->submit($client, ['user' => $identifier]);
+
+            $this->assertResponseIsSuccessful();
+            self::assertTrue($response['success']);
+            self::assertGreaterThanOrEqual(1.5, microtime(true) - $startedAt);
+        }
+    }
+
     public function testLegacyLookupCanBeRestrictedToTheCurrentAccessUrl(): void
     {
         self::bootKernel();

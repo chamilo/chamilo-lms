@@ -2197,7 +2197,7 @@ HOTSPOT;
         $is_allowedToEdit =
             api_is_allowed_to_edit(null, true) ||
             api_is_allowed_to_edit(true) ||
-            api_is_hrm() ||
+            api_is_hrm_of_course() ||
             api_is_student_boss() ||
             api_is_session_admin();
         if (!$is_allowedToEdit) {

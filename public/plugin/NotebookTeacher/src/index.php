@@ -19,7 +19,7 @@ if (!$plugin->isEnabled(true)) {
     api_not_allowed(true, $plugin->get_lang('ToolDisabled'));
 }
 
-$allow = api_is_allowed_to_edit(false, true) || api_is_hrm();
+$allow = api_is_allowed_to_edit(false, true) || api_is_hrm_of_course();
 if (!$allow) {
     api_not_allowed(true);
 }

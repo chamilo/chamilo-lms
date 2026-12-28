@@ -2046,7 +2046,7 @@ function get_work_user_list(
         // Who may see which row is decided here, in the query, so that the count and the pages agree with
         // what the loop below shows: a learner only gets his own submissions, plus the accepted ones of the
         // others when the course shows the scores.
-        if (!$is_allowed_to_edit && !api_is_drh()) {
+        if (!$is_allowed_to_edit && !api_is_hrm_of_course()) {
             if (0 == (int) ($course_info['show_score'] ?? 1)) {
                 $qb->andWhere('(resource.user = :viewer OR resource.accepted = 1)');
             } else {
@@ -2177,7 +2177,7 @@ function get_work_user_list(
             $accepted = $assignment->getAccepted();
             if (($can_read && $accepted) ||
                 $is_author ||
-                ($is_allowed_to_edit || api_is_drh())
+                ($is_allowed_to_edit || api_is_hrm_of_course())
             ) {
                 // Firstname, lastname, username
                 $work['fullname'] = Display::div(

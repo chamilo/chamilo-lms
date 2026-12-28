@@ -51,11 +51,11 @@ $_course = api_get_course_info();
 //$documentPath = api_get_path(SYS_COURSE_PATH).$_course['path'].'/document';
 $origin = api_get_origin();
 $is_allowedToEdit = api_is_allowed_to_edit(null, true) ||
-    api_is_hrm() ||
+    api_is_hrm_of_course() ||
     api_is_student_boss() ||
     api_is_session_admin();
 $is_tutor = api_is_allowed_to_edit(true);
-// $is_allowedToEdit also covers platform-wide roles (HRM, student boss, session admin) that have no
+// $is_allowedToEdit also covers platform-wide roles (student boss, session admin) that have no
 // teaching relationship to THIS course: they may read the list below (kept as-is), but writes
 // (deleting/closing attempts, bulk-cleaning results, regrading through "comments=update") must
 // require an actual course/session teacher or coach, never the bare role.

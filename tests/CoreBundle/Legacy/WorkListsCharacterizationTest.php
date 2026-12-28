@@ -354,6 +354,11 @@ final class WorkListsCharacterizationTest extends KernelTestCase
         $this->setShowScore(1, 1);
         $drh = $this->learner();
         $drh->setRoles(['ROLE_HR']);
+        // Assigned to the course: the role alone opens nothing.
+        $this->conn->insert('course_rel_user', [
+            'user_id' => $drh->getId(), 'c_id' => 1, 'relation_type' => COURSE_RELATION_TYPE_RRHH, 'status' => 5,
+            'is_tutor' => 0, 'sort' => 0, 'user_course_cat' => 0, 'progress' => 0,
+        ]);
         $this->setContext($drh, $this->course(1));
         $folder = $this->folder();
         $this->submission($folder, $this->other(), ['title' => 'w2_theirs']);
@@ -363,6 +368,18 @@ final class WorkListsCharacterizationTest extends KernelTestCase
 
         $this->assertSame(['w2_theirs', 'w2_theirs_pending'], $this->titles($rows));
         $this->assertSame(2, (int) get_work_user_list(0, 50, null, null, $folder, '', null, true));
+    }
+
+    public function testUserListOfAHumanResourcesManagerNotAssignedToTheCourseHidesTheOthers(): void
+    {
+        $this->setShowScore(1, 1);
+        $drh = $this->learner();
+        $drh->setRoles(['ROLE_HR']);
+        $this->setContext($drh, $this->course(1));
+        $folder = $this->folder();
+        $this->submission($folder, $this->other(), ['title' => 'w2_theirs']);
+
+        $this->assertSame([], $this->titles(get_work_user_list(0, 50, null, null, $folder)));
     }
 
     public function testUserListIgnoresLinksOfAnotherSession(): void

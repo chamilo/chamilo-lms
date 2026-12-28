@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle\Legacy;
 
+use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -27,7 +28,7 @@ use Tracking;
  *
  * The fix removes that branch and, while at it, scopes the session-admin bypass (previously unconditional via
  * api_is_platform_admin(true, true)) to the allow_session_admins_to_manage_all_sessions setting, consistent with
- * SessionManager::getSessionsForAdmin()'s own admin-session-list scoping. The platform-admin, HRM, general-coach,
+ * SessionManager::getSessionsForAdmin()'s own admin-session-list scoping. The platform-admin, followed-session HRM, general-coach,
  * course-tutor and course-admin paths are preserved so legitimate roles are not locked out.
  */
 final class TrackingIsAllowToTrackTest extends AbstractApiTest
@@ -84,13 +85,18 @@ final class TrackingIsAllowToTrackTest extends AbstractApiTest
         self::assertTrue(Tracking::isAllowToTrack($session->getId()));
     }
 
-    public function testHrmIsAllowedRegardlessOfSessionRelationship(): void
+    public function testHrmIsAllowedOnlyInASessionSheFollows(): void
     {
         $session = $this->createSession('t02_hrm_sess');
+        $unrelated = $this->createSession('t02_hrm_unrelated_sess');
         $hrm = $this->createUser('t02_hrm', '', '', 'ROLE_HR');
+        $session->addUserInSession(Session::DRH, $hrm);
+        $this->getEntityManager()->persist($session);
+        $this->getEntityManager()->flush();
         $this->loginAs($hrm);
 
         self::assertTrue(Tracking::isAllowToTrack($session->getId()));
+        self::assertFalse(Tracking::isAllowToTrack($unrelated->getId()));
     }
 
     public function testGeneralCoachOfTheSessionIsAllowed(): void

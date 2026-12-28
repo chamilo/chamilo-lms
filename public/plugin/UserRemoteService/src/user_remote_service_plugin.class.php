@@ -278,7 +278,7 @@ class UserRemoteServicePlugin extends Plugin
 
         $userInfo = api_get_user_info();
 
-        return $service->getCustomUserRedirectURL($userInfo['id'], $this->salt());
+        return $service->getCustomUserRedirectURL($userInfo['id'], $userInfo['username'], $this->salt());
     }
 
     public function handleAdminPost()

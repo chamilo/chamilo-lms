@@ -47,11 +47,22 @@ if (isset($_GET['id'])) {
     $idPage = (int) $_GET['id'];
     echo "<script>console.log('idPage = ".$idPage."');</script>";
 
+    // Allowlist: changc/changquizz must name a .css file that actually exists in colors/ or
+    // quizztheme/ respectively. basename() strips any path component first; the value is only
+    // kept when a file with that exact name (plus the .css teachdoc-render.php/view-page.php
+    // append) is really there, closing both the path-traversal read and - since an unknown
+    // value is dropped instead of kept - the reflected-output risk at its source.
     if (isset($_GET['changc'])) {
-        $changColor = $_GET['changc'];
+        $candidate = basename((string) $_GET['changc']);
+        if (is_file(api_get_path(SYS_PLUGIN_PATH).'CStudio/editor/templates/colors/'.$candidate.'.css')) {
+            $changColor = $candidate;
+        }
     }
     if (isset($_GET['changquizz'])) {
-        $changQuizzColor = $_GET['changquizz'];
+        $candidate = basename((string) $_GET['changquizz']);
+        if (is_file(api_get_path(SYS_PLUGIN_PATH).'CStudio/editor/templates/quizztheme/'.$candidate.'.css')) {
+            $changQuizzColor = $candidate;
+        }
     }
     if (isset($_GET['loadh'])) {
         $loadh = basename((string) $_GET['loadh']);

@@ -174,8 +174,11 @@ function processPage($row, $optionsProjectCheck, $courseSysPage, $iPR, $renderM,
 
     $titlePage = $row['title'];
 
-    $colors = $row['colors'];
-    $quizztheme = $row['quizztheme'];
+    // basename() as defense in depth against a row stored before the write-time allowlist in
+    // editor/index.php existed (migrated/legacy data, or a direct DB edit): $colors/$quizztheme
+    // are concatenated into a filesystem path below.
+    $colors = basename((string) ($row['colors'] ?? ''));
+    $quizztheme = basename((string) ($row['quizztheme'] ?? ''));
 
     if ('' == $colors) {
         $colors = 'white-chami.css';

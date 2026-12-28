@@ -208,6 +208,13 @@ final class ExerciseImmediateFeedbackApiTest extends AbstractApiTest
         $this->assertFinishedWith(1.0, 1.0);
     }
 
+    public function testAnEmptyAnswerRevealsNothingInTheDirectMode(): void
+    {
+        $this->startAttempt(self::FEEDBACK_DIRECT, 1);
+
+        $this->assertSame([], $this->answer(0, [])['feedback']['entries']);
+    }
+
     public function testAnAnswerCorrectedByATeacherStaysEditable(): void
     {
         $this->startAttempt(self::FEEDBACK_POPUP, 1, type: self::TYPE_FREE);
@@ -219,16 +226,37 @@ final class ExerciseImmediateFeedbackApiTest extends AbstractApiTest
         $this->assertSame(['Second draft'], array_column($second['savedAnswer'], 'answer'));
     }
 
-    public function testTheDirectModeKeepsAcceptingANewAnswer(): void
+    public function testAnAnswerCannotBeReplacedOnceTheDirectModeShowedItsResult(): void
     {
-        // A scenario can send the learner back to the same question
         $this->startAttempt(self::FEEDBACK_DIRECT, 1);
 
-        $this->answer(0, ['choice' => $this->questions[0]['wrong']]);
+        $this->assertSame('incorrect', $this->answer(0, ['choice' => $this->questions[0]['wrong']])['feedback']['status']);
         $second = $this->answer(0, ['choice' => $this->questions[0]['right']]);
 
-        $this->assertFalse($second['answerLocked']);
-        $this->assertFinishedWith(1.0, 1.0);
+        $this->assertTrue($second['answerLocked']);
+        $this->assertSame('incorrect', $second['feedback']['status']);
+        $this->assertFinishedWith(0.0, 1.0);
+    }
+
+    public function testTheAdaptiveModeLocksAnAnswerToo(): void
+    {
+        $this->startAttempt(self::FEEDBACK_PROGRESSIVE_ADAPTIVE, 1);
+
+        $this->answer(0, ['choice' => $this->questions[0]['wrong']]);
+
+        $this->assertTrue($this->answer(0, ['choice' => $this->questions[0]['right']])['answerLocked']);
+        $this->assertFinishedWith(0.0, 1.0);
+    }
+
+    public function testAQuestionThatTheScenarioRepeatsCanBeAnsweredAgain(): void
+    {
+        // The scenario of the first question: repeat it until it is right, then jump to the third one
+        $this->startAttempt(self::FEEDBACK_DIRECT, 3, scenario: true);
+
+        $this->assertSame('repeat', $this->answer(0, ['choice' => $this->questions[0]['wrong']])['feedback']['afterAction']);
+        $this->assertFalse($this->answer(0, ['choice' => $this->questions[0]['right']])['answerLocked']);
+        // Once it is right, it is final
+        $this->assertTrue($this->answer(0, ['choice' => $this->questions[0]['wrong']])['answerLocked']);
     }
 
     private function startAttempt(int $feedbackType, int $count, int $type = self::TYPE_UNIQUE, bool $scenario = false): void

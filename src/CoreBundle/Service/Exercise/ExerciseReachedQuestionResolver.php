@@ -134,6 +134,46 @@ final readonly class ExerciseReachedQuestionResolver
     }
 
     /**
+     * Whether the scenario asks for a new answer to a question of a direct feedback test: its own outcome says
+     * "repeat", or the outcome of this or a later question sends the learner back to it or before it.
+     *
+     * @param array<int, int> $questionIds the questions of the attempt, in the order they are offered
+     */
+    public function isRepeatAllowed(CQuiz $quiz, TrackEExercise $attempt, array $questionIds, int $questionId): bool
+    {
+        if (self::FEEDBACK_TYPE_DIRECT !== (int) $quiz->getFeedbackType()) {
+            return false;
+        }
+
+        $indexes = array_flip($questionIds);
+        if (!isset($indexes[$questionId])) {
+            return false;
+        }
+
+        $attemptId = (int) $attempt->getExeId();
+        foreach ($this->getAnsweredQuestionIds($attemptId) as $sourceId) {
+            if (!isset($indexes[$sourceId]) || $indexes[$sourceId] < $indexes[$questionId]) {
+                continue;
+            }
+
+            $target = $this->getScenarioOutcome($quiz, $attemptId, $sourceId);
+            if ('repeat' === $target && $sourceId === $questionId) {
+                return true;
+            }
+
+            $targetId = ctype_digit($target) ? (int) $target : 0;
+            if (isset($indexes[$targetId])
+                && $indexes[$targetId] <= $indexes[$sourceId]
+                && $indexes[$targetId] <= $indexes[$questionId]
+            ) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * Destination category rules are stored as "threshold:category" pairs separated by "@@". 0 ends the test.
      */
     public function resolveDestinationCategory(int $exerciseId, int $categoryId, float $scoreInCategory): int

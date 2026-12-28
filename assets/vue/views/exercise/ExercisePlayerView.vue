@@ -3583,12 +3583,13 @@ function isRuntimeFeedbackMode() {
   return [1, 3, 4].includes(Number(settings.value.feedbackType || 0))
 }
 
-// In the pop-up mode an answer is final once its result was shown. The server enforces it, except for the questions
-// without an immediate result: the ones left empty and the ones that a teacher corrects.
+// An answer is final once its result was shown. The server enforces it, except for the questions without an immediate
+// result: the ones left empty and the ones that a teacher corrects. In the direct mode (1) the scenario can ask to
+// answer again, which only the server knows.
 function isAnswerLocked(question) {
   return (
     !canManage.value &&
-    Number(settings.value.feedbackType || 0) === 3 &&
+    [3, 4].includes(Number(settings.value.feedbackType || 0)) &&
     savedQuestionIds.value.has(Number(question.id)) &&
     !isOpenQuestion(question) &&
     !isAnnotationQuestion(question) &&

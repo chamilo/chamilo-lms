@@ -5,6 +5,7 @@
 use Chamilo\CoreBundle\Controller\ErrorController;
 use Chamilo\CoreBundle\EventListener\CidReqListener;
 use Chamilo\CoreBundle\EventListener\ExceptionListener;
+use Chamilo\CoreBundle\EventSubscriber\SecurityHeadersSubscriber;
 use Chamilo\CoreBundle\Exception\NotAllowedException;
 use Chamilo\CoreBundle\Framework\Container;
 use Symfony\Component\Dotenv\Dotenv;
@@ -146,6 +147,13 @@ if ($isCli) {
     Container::setContainer($container);
     Container::setRequest($request);
     Container::setLegacyServices($container);
+
+    // Legacy pages print their output directly, so they do not get the headers of a Symfony response.
+    if (!headers_sent()) {
+        foreach ($container->get(SecurityHeadersSubscriber::class)->getHeaders($request) as $name => $value) {
+            header($name.': '.$value);
+        }
+    }
 
     // Start session for legacy code just in case not already started by Symfony.
     if (!$request->hasSession()) {

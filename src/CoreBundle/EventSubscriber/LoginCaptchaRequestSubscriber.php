@@ -34,9 +34,12 @@ class LoginCaptchaRequestSubscriber implements EventSubscriberInterface
 
         $request = $event->getRequest();
 
+        // An API client cannot solve a captcha, but a blocked account is blocked on that path too.
+        $isApiLogin = '/api/authentication_token' === $request->getPathInfo();
+
         if (
             'POST' !== $request->getMethod()
-            || !\in_array($request->getPathInfo(), ['/login_json', '/login/ldap/check'], true)
+            || (!$isApiLogin && !\in_array($request->getPathInfo(), ['/login_json', '/login/ldap/check'], true))
         ) {
             return;
         }
@@ -67,6 +70,10 @@ class LoginCaptchaRequestSubscriber implements EventSubscriberInterface
                 'captchaBlockedSeconds' => $remaining,
             ], Response::HTTP_TOO_MANY_REQUESTS));
 
+            return;
+        }
+
+        if ($isApiLogin) {
             return;
         }
 

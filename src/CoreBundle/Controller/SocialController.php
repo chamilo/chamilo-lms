@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Controller;
 
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Entity\ExtraFieldOptions;
 use Chamilo\CoreBundle\Entity\Legal;
@@ -78,6 +79,7 @@ class SocialController extends AbstractController
     public function __construct(
         private readonly UserHelper $userHelper,
         private readonly DateTimeHelper $dateTimeHelper,
+        private readonly AccessUrlHelper $accessUrlHelper,
     ) {}
 
     #[Route('/personal-data/{userId}', name: 'chamilo_core_social_personal_data')]
@@ -469,8 +471,7 @@ class SocialController extends AbstractController
             }
         }
 
-        $baseUrl = $request->getSchemeAndHttpHost().$request->getBasePath();
-        $link = $baseUrl.'/main/admin/user_list_consent.php';
+        $link = $this->accessUrlHelper->getCurrentBaseUrl().'main/admin/user_list_consent.php';
 
         if ('delete_account' === $requestType) {
             $fieldToUpdate = 'request_for_delete_account';

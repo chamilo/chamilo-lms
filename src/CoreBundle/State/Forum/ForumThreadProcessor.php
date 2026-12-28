@@ -8,6 +8,7 @@ namespace Chamilo\CoreBundle\State\Forum;
 
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\Session;
@@ -69,6 +70,7 @@ final class ForumThreadProcessor implements ProcessorInterface
         private readonly MessageHelper $messageHelper,
         private readonly CidReqHelper $cidReqHelper,
         private readonly ForumGroupAccess $forumGroupAccess,
+        private readonly AccessUrlHelper $accessUrlHelper,
     ) {}
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): JsonResponse
@@ -188,7 +190,7 @@ final class ForumThreadProcessor implements ProcessorInterface
         }
 
         if ($visible) {
-            $this->sendForumSubscriptionNotifications($this->entityManager, $request, $course, $session, $forum, $thread, $post, $user, $this->messageHelper, $this->cidReqHelper, $this->forumGroupAccess);
+            $this->sendForumSubscriptionNotifications($this->entityManager, $this->accessUrlHelper, $course, $session, $forum, $thread, $post, $user, $this->messageHelper, $this->cidReqHelper, $this->forumGroupAccess);
         }
 
         $this->registerForumEventLog('new-thread', 'thread', (string) $thread->getIid());

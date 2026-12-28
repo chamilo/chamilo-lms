@@ -58,7 +58,8 @@ class SessionController extends AbstractController
     public function __construct(
         private readonly UserHelper $userHelper,
         private readonly TranslatorInterface $translator,
-        private readonly RequestStack $requestStack
+        private readonly RequestStack $requestStack,
+        private readonly AccessUrlHelper $accessUrlHelper,
     ) {}
 
     #[Route(path: '/{session}/about', name: 'chamilo_core_session_about')]
@@ -400,9 +401,7 @@ class SessionController extends AbstractController
             $sessionListHtml .= '<li>'.htmlspecialchars($s->getTitle()).'</li>';
         }
 
-        $request = $this->requestStack->getCurrentRequest();
-        $baseUrl = $request->getSchemeAndHttpHost().$request->getBasePath();
-        $sessionUrl = rtrim($baseUrl, '/').'/sessions';
+        $sessionUrl = $this->accessUrlHelper->getCurrentBaseUrl().'sessions';
 
         $subject = $this->translator->trans('You have been enrolled in a new course');
 

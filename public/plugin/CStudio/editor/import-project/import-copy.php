@@ -105,6 +105,15 @@ if ('copyimages' == $action || 'copydocuments' == $action || 'copyvideos' == $ac
                 break;
         }
 
+        if ('copyvideos' === $action) {
+            // The import's temp extraction folder (images, documents, videos and page content
+            // alike) is only needed while the three copy steps run: copyvideos is always the
+            // last of them, so once it completes there is nothing left to read from it.
+            $pluginFileSystem = Container::getPluginsFileSystem();
+            $pluginFileSystem->deleteDirectory(api_get_folder_importmp().$fold);
+            unset($_SESSION['cstudio_import_tmp_folders'][$fold]);
+        }
+
         echo json_encode(['status' => 'success', 'message' => $message, 'details' => $result]);
     } else {
         echo json_encode(['status' => 'error', 'message' => 'Missing parameters']);

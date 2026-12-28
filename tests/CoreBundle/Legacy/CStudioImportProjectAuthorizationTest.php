@@ -187,4 +187,59 @@ final class CStudioImportProjectAuthorizationTest extends PluginCharacterization
         $this->assertSame(2, $occurrences, "expected the session ownership check in both 'create' and 'create2'");
         $this->assertStringNotContainsString("rawurldecode(\$_GET['tmpFolderWork'])", $source);
     }
+
+    /**
+     * The extraction folder name must have an unpredictable component: idPage + a timestamp
+     * alone is guessable and can collide between two imports happening in the same second,
+     * which would let the ownership binding above record the wrong user (or get overwritten).
+     */
+    public function testTheExtractionFolderNameHasARandomComponent(): void
+    {
+        $source = (string) file_get_contents(
+            api_get_path(SYS_PLUGIN_PATH).'CStudio/editor/import-project/import.php'
+        );
+
+        $this->assertStringContainsString('bin2hex(random_bytes(', $source);
+        $this->assertStringNotContainsString(
+            "\$idPage.'-'.date('Y')",
+            $source,
+            'the old idPage+timestamp folder name must be gone, not just supplemented'
+        );
+    }
+
+    /**
+     * The uploaded zip is only trusted as an extraction source for the user big-upload.php
+     * recorded as having uploaded it, in both of its upload-completion code paths.
+     */
+    public function testTheUploadedZipOwnerIsRecordedOnBothUploadPaths(): void
+    {
+        $source = (string) file_get_contents(
+            api_get_path(SYS_PLUGIN_PATH).'CStudio/editor/import-project/inc/big-upload.php'
+        );
+
+        $occurrences = substr_count($source, "cstudio_uploaded_zip_owner'][");
+        $this->assertSame(2, $occurrences, 'expected one record site in finishUpload() and one in postUnsupported()');
+
+        $presentAction = (string) file_get_contents(
+            api_get_path(SYS_PLUGIN_PATH).'CStudio/editor/import-project/import.php'
+        );
+        $this->assertStringContainsString(
+            "cstudio_uploaded_zip_owner'][\$namFileZip] ?? null) === \$iduser",
+            $presentAction,
+            "'present' must check zip ownership before extracting"
+        );
+    }
+
+    /**
+     * The import's temp extraction folder is removed once the last of the three copy steps
+     * completes, instead of lingering as a guessable (even if session-bound) resource forever.
+     */
+    public function testTheTempFolderIsDeletedAfterTheLastCopyStep(): void
+    {
+        $source = (string) file_get_contents(
+            api_get_path(SYS_PLUGIN_PATH).'CStudio/editor/import-project/import-copy.php'
+        );
+
+        $this->assertStringContainsString('deleteDirectory(api_get_folder_importmp().$fold)', $source);
+    }
 }

@@ -77,6 +77,29 @@ final class CidReqListenerCourseLegalTest extends AbstractApiTest
         self::assertFalse($this->checkLegal($student, $course)['redirect']);
     }
 
+    public function testRoutesWithTheCourseIdInThePathNeedTheAgreementToo(): void
+    {
+        [$course, $student] = $this->bootstrap();
+        $routes = ['home.json?sid=0', 'getAutoLaunchExerciseId', 'getAutoLaunchLPId', 'next-course', 'welcome'];
+
+        foreach ($routes as $route) {
+            $this->requestCourseRoute($student, $course, $route);
+            $this->assertResponseStatusCodeSame('welcome' === $route ? 302 : 403, $route);
+        }
+
+        $this->getEntityManager()->getConnection()->insert('session_rel_course_rel_user_legal', [
+            'c_id' => $course->getId(),
+            'session_id' => 0,
+            'user_id' => $student->getId(),
+            'web_agreement' => '1',
+        ]);
+
+        foreach ($routes as $route) {
+            $this->requestCourseRoute($student, $course, $route);
+            $this->assertResponseStatusCodeSame(200, $route);
+        }
+    }
+
     public function testCourseTeacherIsNotAskedToAccept(): void
     {
         [$course, , $teacher] = $this->bootstrap();
@@ -118,6 +141,13 @@ final class CidReqListenerCourseLegalTest extends AbstractApiTest
         ]);
 
         return [$course, $student, $teacher];
+    }
+
+    private function requestCourseRoute(User $user, Course $course, string $route): void
+    {
+        $this->createClientWithCredentials($this->getUserTokenFromUser($user))
+            ->request('GET', '/course/'.$course->getId().'/'.$route)
+        ;
     }
 
     private function requestDocuments(User $user, Course $course): void

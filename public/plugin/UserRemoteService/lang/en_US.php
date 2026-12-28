@@ -10,7 +10,12 @@ $strings['salt_help'] =
 service in the table below. The longest, the best.
 <br/><strong>Never give this salt itself to a remote service</strong> - only give each one its own
 derived "Verification key" value, shown in the services table. Only Chamilo needs to know this
-salt; a service only needs to know its own derived key.';
+salt; a service only needs to know its own derived key.
+<br/><strong>Upgrading from an older version?</strong> Rotate this value now. Every service you
+had already configured was previously given this salt directly (the old scheme), so rotating it
+invalidates everything a remote service may have learned from it, and you will need to give each
+service its newly derived "Verification key" again.';
+$strings['ConfigureSaltFirst'] = 'Configure the salt above first to see this service\'s verification key.';
 $strings['VerificationKey'] = 'Verification key';
 $strings['VerificationKeyHelp'] =
 'Give this value to this service only - never the Salt setting itself. The remote service can

@@ -362,8 +362,18 @@ if ('create2' == $action) {
     $pluginFileSystem = Container::getPluginsFileSystem();
 
     $tmpFolderWork = rawurldecode($_GET['tmpFolderWork']);
-    $objectIdTop = $_GET['objectIdTop'];
+    $objectIdTop = (int) $_GET['objectIdTop'];
     $objectIdlpid = $_GET['objectIdlpid'];
+
+    // Authorization gate: objectIdTop names the project this action writes pages into. Without
+    // this check any teacher reaching create2 (e.g. by guessing/replaying the URL, skipping the
+    // 'create' step that minted it for their OWN new project) could inject pages into ANY other
+    // teacher's project.
+    if (!oel_can_edit_page_project($objectIdTop)) {
+        echo 'User rejected.';
+
+        exit;
+    }
 
     $userId = $VDB->w_api_get_user_id();
 

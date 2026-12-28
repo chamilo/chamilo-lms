@@ -79,6 +79,15 @@ if (isset($_GET['id'])) {
     exit;
 }
 
+// Authorization gate: id names the project the uploaded file is written into (see the 'present'
+// action below). Without this check any teacher could write into ANY other teacher's project by
+// supplying its page id.
+if (!oel_can_edit_page_project($idPage)) {
+    echo 'User rejected.';
+
+    exit;
+}
+
 ?>
 
   <script src="../jscss/jquery.js?v=<?php echo $version; ?>"></script>

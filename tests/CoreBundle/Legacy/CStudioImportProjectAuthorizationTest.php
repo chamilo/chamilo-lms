@@ -242,4 +242,38 @@ final class CStudioImportProjectAuthorizationTest extends PluginCharacterization
 
         $this->assertStringContainsString('deleteDirectory(api_get_folder_importmp().$fold)', $source);
     }
+
+    /**
+     * The file big-upload.php stores an upload under must itself be unguessable: ownership is
+     * recorded by stored name, so two different users uploading a file with the same original
+     * name must not collide on the same storage path (which would let one overwrite the other's
+     * ownership record).
+     */
+    public function testUploadedFilesAreStoredUnderARandomGeneratedName(): void
+    {
+        $source = (string) file_get_contents(
+            api_get_path(SYS_PLUGIN_PATH).'CStudio/editor/import-project/inc/big-upload.php'
+        );
+
+        $occurrences = substr_count($source, 'bin2hex(random_bytes(16))');
+        $this->assertSame(2, $occurrences, 'expected one generated name in finishUpload() and one in postUnsupported()');
+    }
+
+    /**
+     * The zip is extracted from an unpredictable temporary path (tempnam()), not a name derived
+     * from the uploaded file's own (user-controlled) filename, which a concurrent request could
+     * have raced or collided with.
+     */
+    public function testTheZipIsExtractedFromAnUnpredictableTemporaryPath(): void
+    {
+        $source = (string) file_get_contents(
+            api_get_path(SYS_PLUGIN_PATH).'CStudio/editor/import-project/import.php'
+        );
+
+        $this->assertStringContainsString('tempnam(Container::getCacheDir()', $source);
+        $this->assertStringNotContainsString(
+            "'/cstudio_import_'.basename(\$namFileZip)",
+            $source
+        );
+    }
 }

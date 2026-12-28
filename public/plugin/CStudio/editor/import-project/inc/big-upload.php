@@ -8,6 +8,7 @@ require_once __DIR__.'/../../../0_dal/dal.save.php';
 require_once __DIR__.'/../../../inc/csrf_token.php';
 
 use Chamilo\CoreBundle\Framework\Container;
+use enshrined\svgSanitize\Sanitizer as SvgSanitizer;
 
 class BigUpload
 {
@@ -224,27 +225,47 @@ class BigUpload
             ]);
         }
 
+        // Stored under a server-generated, unguessable name: the caller-supplied finalName is
+        // user-controlled, and two different users uploading a file with the same name would
+        // otherwise collide on the same storage path, letting one user's ownership record
+        // (below) silently overwrite the other's. The extension is kept so cstudio_upload_
+        // extension_allowed() and the SVG branch below can still tell what kind of file it is.
+        $extension = strtolower(pathinfo((string) $finalName, \PATHINFO_EXTENSION));
+        $storedName = bin2hex(random_bytes(16)).('' !== $extension ? '.'.$extension : '');
+
         if (file_exists($tempFilePath)) {
             $pluginFileSystem = Container::getPluginsFileSystem();
-            $fsDest = $this->mainDirectory.$finalName;
-            $stream = fopen($tempFilePath, 'rb');
-            $pluginFileSystem->writeStream($fsDest, $stream);
-            fclose($stream);
+            $fsDest = $this->mainDirectory.$storedName;
+
+            if ('svg' === $extension) {
+                // A script or event handler inside an SVG would run when the file is served inline.
+                $sanitized = (new SvgSanitizer())->sanitize((string) file_get_contents($tempFilePath));
+                if (false === $sanitized || '' === trim($sanitized)) {
+                    @unlink($tempFilePath);
+
+                    return json_encode(['errorStatus' => 1, 'errorText' => 'Invalid or unsafe SVG file.']);
+                }
+                $pluginFileSystem->write($fsDest, $sanitized);
+            } else {
+                $stream = fopen($tempFilePath, 'rb');
+                $pluginFileSystem->writeStream($fsDest, $stream);
+                fclose($stream);
+            }
             unlink($tempFilePath);
 
             if ($pluginFileSystem->fileExists($fsDest)) {
                 // Record who uploaded this file under this exact stored name: import.php's
                 // 'present' action (for a zip) checks this before extracting, so a different
                 // user cannot use it as a source just by guessing or observing its filename.
-                $_SESSION['cstudio_uploaded_zip_owner'][$finalName] = api_get_user_id();
+                $_SESSION['cstudio_uploaded_zip_owner'][$storedName] = api_get_user_id();
 
-                return json_encode(['errorStatus' => 0, 'errorText' => 'OK', 'finalName' => $finalName]);
+                return json_encode(['errorStatus' => 0, 'errorText' => 'OK', 'finalName' => $storedName]);
             }
         }
 
         return json_encode([
             'errorStatus' => 1,
-            'errorText' => 'Unable to move file after uploading: '.$this->mainDirectory.$finalName,
+            'errorText' => 'Unable to move file after uploading: '.$this->mainDirectory.$storedName,
         ]);
     }
 
@@ -272,15 +293,32 @@ class BigUpload
         }
 
         $pluginFileSystem = Container::getPluginsFileSystem();
-        $fsDest = $this->mainDirectory.$name;
-        $stream = fopen($tempName, 'rb');
-        $pluginFileSystem->writeStream($fsDest, $stream);
-        fclose($stream);
+
+        // Stored under a server-generated, unguessable name for the same reason as
+        // finishUpload(): the caller-supplied name is user-controlled, and two different users
+        // uploading a file with the same name would otherwise collide on the same storage path.
+        $extension = strtolower(pathinfo($name, \PATHINFO_EXTENSION));
+        $storedName = bin2hex(random_bytes(16)).('' !== $extension ? '.'.$extension : '');
+        $fsDest = $this->mainDirectory.$storedName;
+
+        if ('svg' === $extension) {
+            // Same sanitization as finishUpload(): this method is the fallback upload path for
+            // browsers that cannot do chunked uploads, so it must not skip it.
+            $sanitized = (new SvgSanitizer())->sanitize((string) file_get_contents($tempName));
+            if (false === $sanitized || '' === trim($sanitized)) {
+                return 'Invalid or unsafe SVG file.';
+            }
+            $pluginFileSystem->write($fsDest, $sanitized);
+        } else {
+            $stream = fopen($tempName, 'rb');
+            $pluginFileSystem->writeStream($fsDest, $stream);
+            fclose($stream);
+        }
 
         // Record who uploaded this file under this exact stored name: import.php's 'present'
         // action (for a zip) checks this before extracting, so a different user cannot use it
         // as a source just by guessing or observing its filename.
-        $_SESSION['cstudio_uploaded_zip_owner'][$name] = api_get_user_id();
+        $_SESSION['cstudio_uploaded_zip_owner'][$storedName] = api_get_user_id();
 
         return '<div></div>';
     }

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Chamilo\CoreBundle\Framework\Container;
+use enshrined\svgSanitize\Sanitizer as SvgSanitizer;
 use League\Flysystem\FilesystemException;
 
 require_once __DIR__.'/../../0_dal/dal.global_lib.php';
@@ -148,7 +149,22 @@ function recurseCopyFolderTmp(string $src, string $dst, string $action = 'copyim
         $dstFile = $dst.'/'.basename($item->path());
 
         try {
-            $pluginFileSystem->copy($item->path(), $dstFile);
+            if ('svg' === $ext) {
+                // An SVG arriving through a ZIP import is only checked for a safe extension and
+                // scanned by the antivirus (see cstudio_is_safe_zip_entry() in import.php), never
+                // sanitized: a <script> tag or an event handler inside it would execute whenever
+                // the file is later served inline (img-cache.php). Sanitize it here, the single
+                // place every copied-in image passes through on its way to its final destination.
+                $sanitized = (new SvgSanitizer())->sanitize((string) $pluginFileSystem->read($item->path()));
+                if (false === $sanitized || '' === trim($sanitized)) {
+                    $result['skipped']++;
+
+                    continue;
+                }
+                $pluginFileSystem->write($dstFile, $sanitized);
+            } else {
+                $pluginFileSystem->copy($item->path(), $dstFile);
+            }
             $result['copied']++;
         } catch (FilesystemException $e) {
             $result['errors'][] = 'Failed to copy: '.$item->path().' to '.$dstFile;

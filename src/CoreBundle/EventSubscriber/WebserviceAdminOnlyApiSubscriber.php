@@ -45,8 +45,8 @@ final class WebserviceAdminOnlyApiSubscriber implements EventSubscriberInterface
 
         $apiKey = trim((string) $request->headers->get('X-Chamilo-Api-Key', ''));
 
-        if ('' !== $apiKey) {
-            $this->verifyApiKeyForAuthenticatedUser($apiKey);
+        // The header authenticates nothing here: unless it holds the current user's own key, ignore it.
+        if ('' !== $apiKey && $this->isApiKeyOfAuthenticatedUser($apiKey)) {
             $request->attributes->set('_chamilo_webservice_api_key', true);
         }
 
@@ -75,16 +75,12 @@ final class WebserviceAdminOnlyApiSubscriber implements EventSubscriberInterface
         throw new AccessDeniedHttpException('Admin-only API access by API key is disabled.');
     }
 
-    private function verifyApiKeyForAuthenticatedUser(string $apiKey): void
+    private function isApiKeyOfAuthenticatedUser(string $apiKey): bool
     {
         $user = $this->security->getUser();
 
-        if (!$user instanceof User || null === $user->getId()) {
-            throw new AccessDeniedHttpException('A logged-in user token is required before API key verification.');
-        }
-
-        if (method_exists($user, 'isActive') && !$user->isActive()) {
-            throw new AccessDeniedHttpException('Inactive user.');
+        if (!$user instanceof User || null === $user->getId() || !$user->isActive()) {
+            return false;
         }
 
         $matchedUser = $this->entityManager
@@ -95,9 +91,7 @@ final class WebserviceAdminOnlyApiSubscriber implements EventSubscriberInterface
             ])
         ;
 
-        if (!$matchedUser instanceof User) {
-            throw new AccessDeniedHttpException('Invalid API key for the authenticated user.');
-        }
+        return $matchedUser instanceof User;
     }
 
     private function isAdminOnlyOperation(Operation $operation): bool

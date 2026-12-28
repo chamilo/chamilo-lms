@@ -47645,3 +47645,84 @@ msgstr ""
 
 msgid "Value is required"
 msgstr ""
+
+msgid "Post detail"
+msgstr ""
+
+msgid "Exercises"
+msgstr ""
+
+msgid "Import exercises QTI2"
+msgstr ""
+
+msgid "Exercise overview"
+msgstr ""
+
+msgid "Edit exercise"
+msgstr ""
+
+msgid "Exercise player"
+msgstr ""
+
+msgid "Exercise result"
+msgstr ""
+
+msgid "Session report"
+msgstr ""
+
+msgid "Message report"
+msgstr ""
+
+msgid "Sheet list"
+msgstr ""
+
+msgid "Add calendar"
+msgstr ""
+
+msgid "Tablet view"
+msgstr ""
+
+msgid "Course invitations"
+msgstr ""
+
+msgid "Confidential reporting"
+msgstr ""
+
+msgid "Sent files"
+msgstr ""
+
+msgid "Edit folder"
+msgstr ""
+
+msgid "Advanced access"
+msgstr ""
+
+msgid "Wiki reports"
+msgstr ""
+
+msgid "Left logo"
+msgstr ""
+
+msgid "Center logo"
+msgstr ""
+
+msgid "Right logo"
+msgstr ""
+
+msgid "Seal"
+msgstr ""
+
+msgid "Signature 1"
+msgstr ""
+
+msgid "Signature 2"
+msgstr ""
+
+msgid "Signature 3"
+msgstr ""
+
+msgid "Signature 4"
+msgstr ""
+
+msgid "Score - Only best attempts"
+msgstr ""

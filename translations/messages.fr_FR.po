@@ -49548,3 +49548,84 @@ msgstr "L'exportation n'a pas pu être effectuée."
 
 msgid "Value is required"
 msgstr "La valeur est obligatoire"
+
+msgid "Post detail"
+msgstr "Détail de la publication"
+
+msgid "Exercises"
+msgstr "Exercices"
+
+msgid "Import exercises QTI2"
+msgstr "Importer des exercices QTI2"
+
+msgid "Exercise overview"
+msgstr "Aperçu de l'exercice"
+
+msgid "Edit exercise"
+msgstr "Modifier l'exercice"
+
+msgid "Exercise player"
+msgstr "Passer l'exercice"
+
+msgid "Exercise result"
+msgstr "Résultat de l'exercice"
+
+msgid "Session report"
+msgstr "Rapport de la session"
+
+msgid "Message report"
+msgstr "Rapport des messages"
+
+msgid "Sheet list"
+msgstr "Feuille de présence"
+
+msgid "Add calendar"
+msgstr "Ajouter une date"
+
+msgid "Tablet view"
+msgstr "Vue tablette"
+
+msgid "Course invitations"
+msgstr "Invitations au cours"
+
+msgid "Confidential reporting"
+msgstr "Signalements confidentiels"
+
+msgid "Sent files"
+msgstr "Fichiers envoyés"
+
+msgid "Edit folder"
+msgstr "Modifier le dossier"
+
+msgid "Advanced access"
+msgstr "Accès avancé"
+
+msgid "Wiki reports"
+msgstr "Rapports du wiki"
+
+msgid "Left logo"
+msgstr "Logo gauche"
+
+msgid "Center logo"
+msgstr "Logo central"
+
+msgid "Right logo"
+msgstr "Logo droit"
+
+msgid "Seal"
+msgstr "Sceau"
+
+msgid "Signature 1"
+msgstr "Signature 1"
+
+msgid "Signature 2"
+msgstr "Signature 2"
+
+msgid "Signature 3"
+msgstr "Signature 3"
+
+msgid "Signature 4"
+msgstr "Signature 4"
+
+msgid "Score - Only best attempts"
+msgstr "Score - Uniquement les meilleures tentatives"

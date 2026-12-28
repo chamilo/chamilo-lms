@@ -47717,3 +47717,84 @@ msgstr "The export could not be completed."
 
 msgid "Value is required"
 msgstr "Value is required"
+
+msgid "Post detail"
+msgstr "Post detail"
+
+msgid "Exercises"
+msgstr "Exercises"
+
+msgid "Import exercises QTI2"
+msgstr "Import exercises QTI2"
+
+msgid "Exercise overview"
+msgstr "Exercise overview"
+
+msgid "Edit exercise"
+msgstr "Edit exercise"
+
+msgid "Exercise player"
+msgstr "Exercise player"
+
+msgid "Exercise result"
+msgstr "Exercise result"
+
+msgid "Session report"
+msgstr "Session report"
+
+msgid "Message report"
+msgstr "Message report"
+
+msgid "Sheet list"
+msgstr "Sheet list"
+
+msgid "Add calendar"
+msgstr "Add calendar"
+
+msgid "Tablet view"
+msgstr "Tablet view"
+
+msgid "Course invitations"
+msgstr "Course invitations"
+
+msgid "Confidential reporting"
+msgstr "Confidential reporting"
+
+msgid "Sent files"
+msgstr "Sent files"
+
+msgid "Edit folder"
+msgstr "Edit folder"
+
+msgid "Advanced access"
+msgstr "Advanced access"
+
+msgid "Wiki reports"
+msgstr "Wiki reports"
+
+msgid "Left logo"
+msgstr "Left logo"
+
+msgid "Center logo"
+msgstr "Center logo"
+
+msgid "Right logo"
+msgstr "Right logo"
+
+msgid "Seal"
+msgstr "Seal"
+
+msgid "Signature 1"
+msgstr "Signature 1"
+
+msgid "Signature 2"
+msgstr "Signature 2"
+
+msgid "Signature 3"
+msgstr "Signature 3"
+
+msgid "Signature 4"
+msgstr "Signature 4"
+
+msgid "Score - Only best attempts"
+msgstr "Score - Only best attempts"

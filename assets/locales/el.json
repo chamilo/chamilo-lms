@@ -6697,5 +6697,8 @@
     "Square": "Τετράγωνο",
     "Polygon": "Πολύγωνο",
     "Session requirements": "Απαιτήσεις συνεδρίας",
-    "Sessions that depend on this session": "Συνεδρίες που εξαρτώνται από αυτή τη συνεδρία"
+    "Sessions that depend on this session": "Συνεδρίες που εξαρτώνται από αυτή τη συνεδρία",
+    "Delete from group": "Διαγραφή από την ομάδα",
+    "Remove moderator": "Διαγραφή moderator",
+    "User updated to reader": "Ο χρήστης είναι πλέον αναγνώστης"
 }

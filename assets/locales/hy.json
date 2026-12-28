@@ -6697,5 +6697,8 @@
     "Square": "Քառակուսի",
     "Polygon": "Բազմակողմանի",
     "Session requirements": "Սեանսի պահանջները",
-    "Sessions that depend on this session": "Սեանսեր, որոնք կախված են այս սեանսից"
+    "Sessions that depend on this session": "Սեանսեր, որոնք կախված են այս սեանսից",
+    "Delete from group": "Ջնջել խմբից",
+    "Remove moderator": "Հեռացնել մոդերատորին",
+    "User updated to reader": "Օգտատերը թարմացվել է որպես ընթերցող"
 }

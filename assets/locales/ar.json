@@ -6697,5 +6697,8 @@
     "Square": "مربع",
     "Polygon": "مضلع",
     "Session requirements": "متطلبات الدورة",
-    "Sessions that depend on this session": "الجلسات التي تعتمد على هذه الجلسة"
+    "Sessions that depend on this session": "الجلسات التي تعتمد على هذه الجلسة",
+    "Delete from group": "حذف من المجموعة",
+    "Remove moderator": "ازالة مشرف",
+    "User updated to reader": "تم ترقية المستخدم الى قارئ"
 }

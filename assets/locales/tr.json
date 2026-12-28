@@ -6697,5 +6697,8 @@
     "Square": "Kare",
     "Polygon": "Çokgen",
     "Session requirements": "Oturum gereksinimleri",
-    "Sessions that depend on this session": "Bu oturuma bağımlı oturumlar"
+    "Sessions that depend on this session": "Bu oturuma bağımlı oturumlar",
+    "Delete from group": "Gruptan sil",
+    "Remove moderator": "Moderasyonu kaldır",
+    "User updated to reader": "Kullanıcı okuyucu olarak güncellendi"
 }

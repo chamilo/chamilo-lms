@@ -6697,5 +6697,8 @@
     "Square": "مربع",
     "Polygon": "چندضلعی",
     "Session requirements": "الزامات جلسه",
-    "Sessions that depend on this session": "جلساتی که به این جلسه وابسته هستند"
+    "Sessions that depend on this session": "جلساتی که به این جلسه وابسته هستند",
+    "Delete from group": "حذف کردن از گروه",
+    "Remove moderator": "حذف ناظم",
+    "User updated to reader": "نقش کابر به خواننده ارتقاء یافت"
 }

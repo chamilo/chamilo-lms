@@ -6697,5 +6697,8 @@
     "Square": "Kwadru",
     "Polygon": "Poligon",
     "Session requirements": "Rekwiżiti tas-sessjoni",
-    "Sessions that depend on this session": "Sessjonijiet li jiddependu fuq din is-sessjoni"
+    "Sessions that depend on this session": "Sessjonijiet li jiddependu fuq din is-sessjoni",
+    "Delete from group": "Ħassar mill-grupp",
+    "Remove moderator": "Neħħi moderatur",
+    "User updated to reader": "L-utent ġie aġġornat għal qarrej"
 }

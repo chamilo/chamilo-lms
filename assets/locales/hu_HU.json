@@ -6697,5 +6697,8 @@
     "Square": "Négyzet",
     "Polygon": "Sokszög",
     "Session requirements": "Foglalkozás követelmények",
-    "Sessions that depend on this session": "Ez a foglalkozástól függő foglalkozások"
+    "Sessions that depend on this session": "Ez a foglalkozástól függő foglalkozások",
+    "Delete from group": "Törlés a csoportból",
+    "Remove moderator": "Moderátor eltávolítása",
+    "User updated to reader": "Felhasználó frissítve olvasóra"
 }

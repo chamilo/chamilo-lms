@@ -6697,5 +6697,8 @@
     "Square": "Katy",
     "Polygon": "Poligon",
     "Session requirements": "Kërkesat e sesionit",
-    "Sessions that depend on this session": "Sesionet që varen nga ky sesion"
+    "Sessions that depend on this session": "Sesionet që varen nga ky sesion",
+    "Delete from group": "Fshije nga grupi",
+    "Remove moderator": "Hiq moderatori",
+    "User updated to reader": "Përdoruesi u përditësua në lexues"
 }

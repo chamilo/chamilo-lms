@@ -6888,5 +6888,8 @@
     "Square": "Carré/rectangle",
     "Polygon": "Polygône",
     "Session requirements": "Pré-requis pour la session",
-    "Sessions that depend on this session": "Sessions qui dépendent de cette session"
+    "Sessions that depend on this session": "Sessions qui dépendent de cette session",
+    "Delete from group": "Désinscrire du groupe",
+    "Remove moderator": "Supprimer modérateur",
+    "User updated to reader": "Utilisateur assigné comme lecteur"
 }

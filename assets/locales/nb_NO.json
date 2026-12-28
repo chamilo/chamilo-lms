@@ -6697,5 +6697,8 @@
     "Square": "Kvadrat",
     "Polygon": "Polygon",
     "Session requirements": "Øktkrav",
-    "Sessions that depend on this session": "Økter som er avhengige av denne økten"
+    "Sessions that depend on this session": "Økter som er avhengige av denne økten",
+    "Delete from group": "Fjern fra gruppe",
+    "Remove moderator": "Fjern moderator",
+    "User updated to reader": "Bruker oppdatert til leser"
 }

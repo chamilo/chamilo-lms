@@ -6697,5 +6697,8 @@
     "Square": "Kvadrāts",
     "Polygon": "Daudzstūris",
     "Session requirements": "Sesijas prasības",
-    "Sessions that depend on this session": "Sesijas, kas ir atkarīgas no šīs sesijas"
+    "Sessions that depend on this session": "Sesijas, kas ir atkarīgas no šīs sesijas",
+    "Delete from group": "Dzēst no grupas",
+    "Remove moderator": "Noņemt moderatoru",
+    "User updated to reader": "Lietotājs iecelts par lasītāju"
 }

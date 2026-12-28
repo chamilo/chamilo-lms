@@ -6697,5 +6697,8 @@
     "Square": "Kvadrat",
     "Polygon": "Poligon",
     "Session requirements": "Zahteve seje",
-    "Sessions that depend on this session": "Seje, ki so odvisne od te seje"
+    "Sessions that depend on this session": "Seje, ki so odvisne od te seje",
+    "Delete from group": "Odstrani iz skupine",
+    "Remove moderator": "Odstrani moderatorja",
+    "User updated to reader": "Uporabnik je postal bralec"
 }

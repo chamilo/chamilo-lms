@@ -6697,5 +6697,8 @@
     "Square": "Quadrat",
     "Polygon": "Polígon",
     "Session requirements": "Requeriments per la sessió",
-    "Sessions that depend on this session": "Sessions que depenen d'aquesta sessió"
+    "Sessions that depend on this session": "Sessions que depenen d'aquesta sessió",
+    "Delete from group": "Dóna de baixa al grup",
+    "Remove moderator": "Dóna de baixa com a moderador",
+    "User updated to reader": "Usuari convertit a lector"
 }

@@ -6697,5 +6697,8 @@
     "Square": "Cuadrau",
     "Polygon": "Polígonu",
     "Session requirements": "Requirimientus de la sesión",
-    "Sessions that depend on this session": "Sesiones que dependen d'esta sesión"
+    "Sessions that depend on this session": "Sesiones que dependen d'esta sesión",
+    "Delete from group": "Esborrar del grupu",
+    "Remove moderator": "Esborrar moderador",
+    "User updated to reader": "Usuariu cambiáu a llector"
 }

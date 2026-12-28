@@ -6697,5 +6697,8 @@
     "Square": "Štvorec",
     "Polygon": "Polygón",
     "Session requirements": "Požiadavky sedenia",
-    "Sessions that depend on this session": "Relácie, ktoré závisia od tejto relácie"
+    "Sessions that depend on this session": "Relácie, ktoré závisia od tejto relácie",
+    "Delete from group": "Odstrániť zo skupiny",
+    "Remove moderator": "Odstrániť moderátora",
+    "User updated to reader": "Používateľ aktualizovaný na čitateľa"
 }

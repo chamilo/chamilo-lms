@@ -6697,5 +6697,8 @@
     "Square": "বর্গক্ষেত্র",
     "Polygon": "বহুভুজ",
     "Session requirements": "সেশনের প্রয়োজনীয়তা",
-    "Sessions that depend on this session": "এই সেশনের উপর নির্ভরশীল সেশনসমূহ"
+    "Sessions that depend on this session": "এই সেশনের উপর নির্ভরশীল সেশনসমূহ",
+    "Delete from group": "গ্রুপ থেকে মুছুন",
+    "Remove moderator": "মডারেটর অপসারণ করুন",
+    "User updated to reader": "ব্যবহারকারীকে পাঠক হিসেবে আপডেট করা হয়েছে"
 }

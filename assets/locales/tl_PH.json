@@ -6697,5 +6697,8 @@
     "Square": "Parisukat",
     "Polygon": "Poligono",
     "Session requirements": "Mga kinakailangan ng sesyon",
-    "Sessions that depend on this session": "Sessions na umaasa sa session na ito"
+    "Sessions that depend on this session": "Sessions na umaasa sa session na ito",
+    "Delete from group": "Burahin mula sa grupo",
+    "Remove moderator": "Alisin ang moderator",
+    "User updated to reader": "Gumagamit na na-update sa mambabasa"
 }

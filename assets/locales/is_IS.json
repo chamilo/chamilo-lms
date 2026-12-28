@@ -6697,5 +6697,8 @@
     "Square": "Ferningur",
     "Polygon": "Marghyrningur",
     "Session requirements": "Kröfur lotu",
-    "Sessions that depend on this session": "Lotur sem eru háðar þessari lotu"
+    "Sessions that depend on this session": "Lotur sem eru háðar þessari lotu",
+    "Delete from group": "Fjarlægja úr hóp",
+    "Remove moderator": "Fjarlægja umsjónarmann",
+    "User updated to reader": "Notandi uppfærður í lesanda"
 }

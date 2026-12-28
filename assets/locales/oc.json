@@ -6697,5 +6697,8 @@
     "Square": "Quadrat",
     "Polygon": "Poligon",
     "Session requirements": "Exigenças de la session",
-    "Sessions that depend on this session": "Sessions que dependisson d'aquesta session"
+    "Sessions that depend on this session": "Sessions que dependisson d'aquesta session",
+    "Delete from group": "Suprimir del grup",
+    "Remove moderator": "Suprimir lo moderator",
+    "User updated to reader": "Utilizaire mesmatz en lector"
 }

@@ -6697,5 +6697,8 @@
     "Square": "Kvadrat",
     "Polygon": "Poligon",
     "Session requirements": "Zahtjevi sesije",
-    "Sessions that depend on this session": "Sesije koje ovise o ovoj sesiji"
+    "Sessions that depend on this session": "Sesije koje ovise o ovoj sesiji",
+    "Delete from group": "Obriši iz grupe",
+    "Remove moderator": "Ukloni moderatora",
+    "User updated to reader": "Korisnik ažuriran na čitaoca"
 }

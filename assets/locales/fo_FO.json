@@ -6697,5 +6697,8 @@
     "Square": "Ferm",
     "Polygon": "Fjeldeild",
     "Session requirements": "Samtøkukrav",
-    "Sessions that depend on this session": "Tessiónir, sum avhenga av hesi tessiónini"
+    "Sessions that depend on this session": "Tessiónir, sum avhenga av hesi tessiónini",
+    "Delete from group": "Strika úr bólkinum",
+    "Remove moderator": "Tak stjórnara burtur",
+    "User updated to reader": "Brúkari dagførdur til lesari"
 }

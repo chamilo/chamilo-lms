@@ -5029,5 +5029,8 @@
     "Last month": "ཟླ་བ་སྔོན་མ",
     "Votes": "མིང་འཛིན་ཚོ",
     "Add a personal message": "རང་སྒེར་གྱི་འཕྲིན་ཐུང་ཞིག་ཁ་སྣོན་བྱོས།",
-    "Session requirements": "སློབ་ཚན་རྒྱུན་ལྡན་རྟེན་བརྩོན་"
+    "Session requirements": "སློབ་ཚན་རྒྱུན་ལྡན་རྟེན་བརྩོན་",
+    "Delete from group": "ཚོགས་སྒྲིག་ནས་འབུད",
+    "Remove moderator": "ལྷ་ཁང་པ་སུབ་པ་",
+    "User updated to reader": "མི་མང་ལྟ་བའི་མི་ལ་སྒྲིག་བྱས།"
 }

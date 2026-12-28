@@ -6697,5 +6697,8 @@
     "Square": "Quadrado",
     "Polygon": "Polígono",
     "Session requirements": "Requisitos de sessão",
-    "Sessions that depend on this session": "Sessões que dependem desta sessão"
+    "Sessions that depend on this session": "Sessões que dependem desta sessão",
+    "Delete from group": "Excluir do grupo",
+    "Remove moderator": "Remover moderator",
+    "User updated to reader": "Usuário atualizado para leitor"
 }

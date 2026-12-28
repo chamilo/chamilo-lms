@@ -6697,5 +6697,8 @@
     "Square": "Segi empat sama",
     "Polygon": "Poligon",
     "Session requirements": "Keperluan sesi",
-    "Sessions that depend on this session": "Sesi yang bergantung kepada sesi ini"
+    "Sessions that depend on this session": "Sesi yang bergantung kepada sesi ini",
+    "Delete from group": "Padam dari kumpulan",
+    "Remove moderator": "Alih keluar pentadbir",
+    "User updated to reader": "Pengguna dikemas kini kepada pembaca"
 }

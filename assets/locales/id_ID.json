@@ -6697,5 +6697,8 @@
     "Square": "Persegi panjang",
     "Polygon": "Poligon",
     "Session requirements": "Persyaratan sesi",
-    "Sessions that depend on this session": "Sesi yang bergantung pada sesi ini"
+    "Sessions that depend on this session": "Sesi yang bergantung pada sesi ini",
+    "Delete from group": "Hapus dari grup",
+    "Remove moderator": "Hapus moderator",
+    "User updated to reader": "Pengguna diperbarui menjadi pembaca"
 }

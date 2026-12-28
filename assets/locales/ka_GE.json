@@ -6697,5 +6697,8 @@
     "Square": "კვადრატი",
     "Polygon": "მრავალკუთხედი",
     "Session requirements": "სესიის საჭიროებები",
-    "Sessions that depend on this session": "სესიები რომლებიც ამ სესიაზეა დამოკიდებული"
+    "Sessions that depend on this session": "სესიები რომლებიც ამ სესიაზეა დამოკიდებული",
+    "Delete from group": "წაშლა ჯგუფიდან",
+    "Remove moderator": "მოდერატორის ამოღება",
+    "User updated to reader": "მომხმარებელი მკითხველად განახლდა"
 }

@@ -6697,5 +6697,8 @@
     "Square": "ສີ່ຫຼ່ຽມ",
     "Polygon": "ຫຼາຍຫຼ່ຽມ",
     "Session requirements": "ຂໍ້ກຳນົດຂອງພາກຮຽນ",
-    "Sessions that depend on this session": "ພາກຮຽນທີ່ເພິ່ງພາກັບພາກຮຽນນີ້"
+    "Sessions that depend on this session": "ພາກຮຽນທີ່ເພິ່ງພາກັບພາກຮຽນນີ້",
+    "Delete from group": "ລຶບອອກຈາກກຸ່ມ",
+    "Remove moderator": "ລຶບຜູ້ດູແລກະດານສົນທະນາ",
+    "User updated to reader": "ອັບເດດຜູ້ໃຊ້ເປັນຜູ້ອ່ານແລ້ວ"
 }

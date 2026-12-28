@@ -6697,5 +6697,8 @@
     "Square": "Càtì",
     "Polygon": "Polygonu",
     "Session requirements": "Awọn ibeere igba",
-    "Sessions that depend on this session": "Awọn akoko ti o gbẹkẹle lori igba yii"
+    "Sessions that depend on this session": "Awọn akoko ti o gbẹkẹle lori igba yii",
+    "Delete from group": "Pa á kúrò lọ́dọ ẹgbẹ́",
+    "Remove moderator": "Yọ olùdíwò kúrò",
+    "User updated to reader": "Olùpẹ̀yìndà ti di òǹkàwé"
 }

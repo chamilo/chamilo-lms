@@ -6697,5 +6697,8 @@
     "Square": "Neliö",
     "Polygon": "Monikulmio",
     "Session requirements": "Istunnon vaatimukset",
-    "Sessions that depend on this session": "Istunnot, jotka riippuvat tästä istunnosta"
+    "Sessions that depend on this session": "Istunnot, jotka riippuvat tästä istunnosta",
+    "Delete from group": "Poista ryhmästä",
+    "Remove moderator": "Poista moderaattori",
+    "User updated to reader": "Käyttäjä päivitetty lukijaksi"
 }

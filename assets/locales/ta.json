@@ -6697,5 +6697,8 @@
     "Square": "சதுரம்",
     "Polygon": "முக்கோணம்",
     "Session requirements": "அமர்வு தேவைகள்",
-    "Sessions that depend on this session": "இந்த அமர்வை சார்ந்திருக்கும் அமர்வுகள்"
+    "Sessions that depend on this session": "இந்த அமர்வை சார்ந்திருக்கும் அமர்வுகள்",
+    "Delete from group": "குழுவிலிருந்து நீக்கு",
+    "Remove moderator": "நடுவரை அகற்று",
+    "User updated to reader": "பயனர் வாசகராக புதுப்பிக்கப்பட்டார்"
 }

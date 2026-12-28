@@ -6697,5 +6697,8 @@
     "Square": "正方形",
     "Polygon": "多边形",
     "Session requirements": "课程要求",
-    "Sessions that depend on this session": "依赖此会话的会话"
+    "Sessions that depend on this session": "依赖此会话的会话",
+    "Delete from group": "从群组删除",
+    "Remove moderator": "移除版主",
+    "User updated to reader": "用户已更新为读者"
 }

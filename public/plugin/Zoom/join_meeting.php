@@ -7,45 +7,6 @@ use Chamilo\PluginBundle\Zoom\Meeting;
 require_once __DIR__.'/config.php';
 
 
-if (!function_exists('zoom_plugin_restore_course_context')) {
-    /**
-     * Forces cid/sid/gid to the meeting's OWN course/session/group, overwriting whatever the
-     * caller supplied. A meeting must always be authorized against the course it actually belongs
-     * to, never against a course context the caller chose (e.g. a course the caller does control),
-     * or any check made afterwards (subscription, manager) would run against the wrong course.
-     */
-    function zoom_plugin_restore_course_context(Meeting $meeting): string
-    {
-        $course = $meeting->getCourse();
-        if (null === $course) {
-            return '';
-        }
-
-        $_GET['cid'] = $course->getId();
-        $_REQUEST['cid'] = $course->getId();
-
-        $session = $meeting->getSession();
-        $sessionId = null !== $session ? (int) $session->getId() : 0;
-        $_GET['sid'] = $sessionId;
-        $_REQUEST['sid'] = $sessionId;
-
-        $group = $meeting->getGroup();
-        $groupId = 0;
-        if (null !== $group) {
-            if (method_exists($group, 'getIid')) {
-                $groupId = (int) $group->getIid();
-            } elseif (method_exists($group, 'getId')) {
-                $groupId = (int) $group->getId();
-            }
-        }
-        $_GET['gid'] = $groupId;
-        $_REQUEST['gid'] = $groupId;
-
-        return api_get_cidreq();
-    }
-}
-
-
 api_block_anonymous_users();
 
 $course_plugin = 'zoom'; // needed in order to load the plugin lang variables
@@ -65,18 +26,21 @@ if (null === $meeting) {
 
 $urlExtra = '';
 if ($meeting->isCourseMeeting()) {
-    $originalCid = $_GET['cid'] ?? null;
-    $originalSid = $_GET['sid'] ?? null;
-    $originalGid = $_GET['gid'] ?? null;
+    // Built from the MEETING's own course/session/group - never from api_get_cidreq(), which
+    // only reflects whatever course the current request happens to be browsing.
+    $urlExtra = $plugin->getMeetingContextQuery($meeting);
 
-    // The caller's own cid/sid/gid are never trusted: zoom_plugin_restore_course_context() always
-    // overwrites them with the meeting's own course/session/group before any authorization check.
-    $urlExtra = zoom_plugin_restore_course_context($meeting);
-    $contextChanged = (string) $originalCid !== (string) $_GET['cid']
-        || (string) $originalSid !== (string) $_GET['sid']
-        || (string) $originalGid !== (string) $_GET['gid'];
-
-    if ($contextChanged && '' !== $urlExtra && !headers_sent()) {
+    // The ambient context (cid/sid/gid, resolved once by the legacy global.inc.php bootstrap
+    // from the ORIGINAL request, before this page's own code ever runs) is never trusted for
+    // authorization - userIsConferenceManager()/getStartOrJoinMeetingURL() check the meeting's
+    // own course/session explicitly below, regardless of it. But api_protect_course_script()
+    // and this page's breadcrumbs do rely on the ambient context, so a mismatch is refused here:
+    // either redirected to the meeting's own course (so the next request resolves it correctly),
+    // or denied outright if a redirect is not possible.
+    if (!$plugin->ambientContextMatchesMeeting($meeting)) {
+        if (headers_sent() || '' === $urlExtra) {
+            api_not_allowed(true);
+        }
         header('Location: '.api_get_path(WEB_PLUGIN_PATH).'Zoom/join_meeting.php?meetingId='.$meeting->getMeetingId().'&'.$urlExtra);
         exit;
     }

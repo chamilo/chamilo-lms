@@ -7,12 +7,17 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Controller;
 
 use Chamilo\CoreBundle\Entity\AccessUrl;
+use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\Tests\ChamiloTestTrait;
+use DateTime;
 use Login;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Session\Session;
+use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 
 use const JSON_THROW_ON_ERROR;
 
@@ -186,6 +191,29 @@ final class LostPasswordControllerTest extends WebTestCase
 
         self::assertFalse(Login::get_user_accounts_by_username($username, (int) $mainUrl->getId()));
         self::assertIsArray(Login::get_user_accounts_by_username($username, (int) $otherUrl->getId()));
+    }
+
+    public function testAPasswordSentByMailMustBeChangedAtTheNextLogin(): void
+    {
+        self::bootKernel();
+        Container::setContainer(self::getContainer());
+        Container::setLegacyServices(self::getContainer());
+        $user = $this->createUser('lost_password_mailed_'.uniqid());
+        self::assertNotNull($user);
+        $token = bin2hex(random_bytes(32));
+        $user->setConfirmationToken($token);
+        $user->setPasswordRequestedAt(new DateTime());
+        $this->getEntityManager()->flush();
+        $request = Request::create('/main/auth/lostPassword.php');
+        $request->setSession(new Session(new MockArraySessionStorage()));
+        self::getContainer()->get('request_stack')->push($request);
+
+        Login::reset_password('wrong-token', $user->getId(), true);
+        self::assertFalse($user->mustChangePassword());
+
+        Login::reset_password($token, $user->getId(), true);
+        self::assertTrue($user->mustChangePassword());
+        self::assertNull($user->getPasswordTemporaryExpiresAt());
     }
 
     private function setting(string $name, array|string $value): void

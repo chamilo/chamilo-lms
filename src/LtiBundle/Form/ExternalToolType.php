@@ -20,6 +20,7 @@ use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormEvent;
 use Symfony\Component\Form\FormEvents;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Validator\Constraints\Url;
 
 class ExternalToolType extends AbstractType
 {
@@ -148,14 +149,20 @@ class ExternalToolType extends AbstractType
                 ->add(
                     'jwksUrl',
                     UrlType::class,
-                    $this->textFieldOptions(
-                        'Jwks URL',
-                        false,
-                        null,
-                        [
-                            'data-lti-version-section' => self::VERSION_1P3,
-                            'data-lti-key-type-section' => self::KEY_TYPE_JWK,
-                        ]
+                    array_merge(
+                        $this->textFieldOptions(
+                            'Jwks URL',
+                            false,
+                            null,
+                            [
+                                'data-lti-version-section' => self::VERSION_1P3,
+                                'data-lti-key-type-section' => self::KEY_TYPE_JWK,
+                            ]
+                        ),
+                        // The URL is fetched server-side (ImsLtiPlugin::getToolPublicKey()); the fetch
+                        // itself is SSRF-safe (SafeHttpClientHelper), but reject anything other than
+                        // http(s) here too, so a bad value is never persisted in the first place.
+                        ['constraints' => [new Url()]]
                     )
                 )
                 ->add(

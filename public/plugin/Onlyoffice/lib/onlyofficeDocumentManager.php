@@ -213,8 +213,9 @@ class OnlyofficeDocumentManager extends DocumentManager
         int $sessionId,
         int $courseId,
         int $groupId,
-        string $templatePath = ''): array
-    {
+        string $templatePath = '',
+        ?OnlyofficeAppsettings $appSettings = null
+    ): array {
         $courseInfo = api_get_course_info_by_id($courseId);
         $courseCode = $courseInfo['code'];
         $groupInfo = GroupManager::get_group_properties($groupId);
@@ -228,7 +229,19 @@ class OnlyofficeDocumentManager extends DocumentManager
         $fileName = preg_replace($patterns, $replacements, $basename).$fileNameSuffix.'.'.$fileExt;
 
         if (empty($templatePath)) {
-            $templatePath = TemplateManager::getEmptyTemplate($fileExt);
+            // Local, bundled template, never a caller-supplied URL.
+            $content = @file_get_contents(TemplateManager::getEmptyTemplate($fileExt));
+        } else {
+            // A caller-supplied URL: only fetched from the document server origin, without following redirects.
+            if (null === $appSettings) {
+                return ['error' => 'impossibleCreateFile'];
+            }
+
+            $content = OnlyofficeTools::fetchRemoteBinary($templatePath, $appSettings);
+        }
+
+        if (false === $content || null === $content) {
+            return ['error' => 'impossibleCreateFile'];
         }
 
         $folderPath = '';
@@ -257,7 +270,6 @@ class OnlyofficeDocumentManager extends DocumentManager
         }
 
         if ($fp = @fopen($filePath, 'w')) {
-            $content = file_get_contents($templatePath);
             fputs($fp, $content);
             fclose($fp);
 

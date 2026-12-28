@@ -49,7 +49,7 @@ if ('' === $title || mb_strlen($title) > 255) {
     sendOnlyofficeSaveAsResponse(['error' => 'Invalid title'], 400);
 }
 
-if ('' === $templateUrl || !isAllowedOnlyofficeSaveAsUrl($templateUrl, $appSettings)) {
+if ('' === $templateUrl || !OnlyofficeTools::isAllowedDownloadUrl($templateUrl, $appSettings)) {
     sendOnlyofficeSaveAsResponse(['error' => 'Invalid template URL'], 400);
 }
 
@@ -111,7 +111,8 @@ $result = OnlyofficeDocumentManager::createFile(
     $sessionId,
     $courseId,
     $groupId,
-    $templateUrl
+    $templateUrl,
+    $appSettings
 );
 
 if (isset($result['error'])) {
@@ -150,40 +151,4 @@ function sendOnlyofficeSaveAsResponse(array $payload, int $statusCode = 200): vo
     echo json_encode($payload);
 
     exit;
-}
-
-/**
- * Validate the save-as template URL.
- */
-function isAllowedOnlyofficeSaveAsUrl(string $url, OnlyofficeAppsettings $appSettings): bool
-{
-    $parts = parse_url($url);
-    if (!is_array($parts)) {
-        return false;
-    }
-
-    $scheme = strtolower((string) ($parts['scheme'] ?? ''));
-    $host = strtolower((string) ($parts['host'] ?? ''));
-
-    if (!in_array($scheme, ['http', 'https'], true) || '' === $host) {
-        return false;
-    }
-
-    $allowedHosts = [];
-
-    foreach ([
-        $appSettings->getDocumentServerUrl(),
-        method_exists($appSettings, 'getDocumentServerInternalUrl') ? $appSettings->getDocumentServerInternalUrl() : '',
-    ] as $allowedUrl) {
-        $allowedParts = is_string($allowedUrl) ? parse_url($allowedUrl) : false;
-        $allowedHost = is_array($allowedParts) ? strtolower((string) ($allowedParts['host'] ?? '')) : '';
-
-        if ('' !== $allowedHost) {
-            $allowedHosts[] = $allowedHost;
-        }
-    }
-
-    $allowedHosts = array_values(array_unique($allowedHosts));
-
-    return !empty($allowedHosts) && in_array($host, $allowedHosts, true);
 }

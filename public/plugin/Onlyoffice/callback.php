@@ -283,13 +283,13 @@ function track(): array
     }
 
     // The document server is the only legitimate source of a new revision.
-    if (!OnlyofficeTools::isAllowedDocumentServerUrl($downloadUrl, $appSettings)) {
+    if (!OnlyofficeTools::isAllowedDownloadUrl($downloadUrl, $appSettings)) {
         onlyofficeLog('ERROR', 'Callback download URL not allowed', ['downloadUrl' => $downloadUrl]);
 
         return ['error' => 1];
     }
 
-    $newContent = fetchRemoteBinary($downloadUrl);
+    $newContent = OnlyofficeTools::fetchRemoteBinary($downloadUrl, $appSettings);
     if (null === $newContent) {
         onlyofficeLog('ERROR', 'Failed to fetch updated document', [
             'downloadUrl' => $downloadUrl,
@@ -814,54 +814,6 @@ function extractCallbackDownloadUrl(array $data, mixed $payload): string
     }
 
     return '';
-}
-
-/**
- * Fetch remote binary data.
- */
-function fetchRemoteBinary(string $url): ?string
-{
-    if (function_exists('curl_init')) {
-        $ch = curl_init($url);
-
-        if (false !== $ch) {
-            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-            curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
-            curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 20);
-            curl_setopt($ch, CURLOPT_TIMEOUT, 120);
-            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-            curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
-
-            $content = curl_exec($ch);
-            $httpCode = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
-            $error = curl_error($ch);
-
-            curl_close($ch);
-
-            if (false !== $content && $httpCode >= 200 && $httpCode < 300) {
-                return (string) $content;
-            }
-
-            onlyofficeLog('WARNING', 'cURL download failed', [
-                'url' => $url,
-                'httpCode' => $httpCode,
-                'error' => $error,
-            ]);
-        }
-    }
-
-    $scheme = strtolower((string) parse_url($url, PHP_URL_SCHEME));
-    if (!in_array($scheme, ['http', 'https'], true)) {
-        return null;
-    }
-
-    $content = @file_get_contents($url);
-
-    if (false === $content) {
-        return null;
-    }
-
-    return $content;
 }
 
 /**

@@ -413,6 +413,113 @@ class OnlyofficeTools
     }
 
     /**
+     * Reduce a URL to scheme://host[:port], or '' when it is not an http(s) URL.
+     */
+    public static function extractUrlOrigin(string $url): string
+    {
+        $parts = parse_url($url);
+
+        if (!is_array($parts) || empty($parts['scheme']) || empty($parts['host'])) {
+            return '';
+        }
+
+        $scheme = strtolower((string) $parts['scheme']);
+
+        if (!in_array($scheme, ['http', 'https'], true)) {
+            return '';
+        }
+
+        $origin = $scheme.'://'.strtolower((string) $parts['host']);
+
+        if (!empty($parts['port'])) {
+            $origin .= ':'.(int) $parts['port'];
+        }
+
+        return $origin;
+    }
+
+    /**
+     * Origins allowed as a remote fetch target: the configured document server only, compared
+     * as a full origin (scheme+host+port) - a different port or scheme on the same host is a
+     * DIFFERENT origin and must not be trusted.
+     *
+     * The document server legitimately lives on a private network in most installations, so the
+     * control is an origin allowlist rather than a private-range block.
+     */
+    public static function isAllowedDownloadUrl(string $url, $appSettings): bool
+    {
+        $origin = self::extractUrlOrigin($url);
+
+        if ('' === $origin) {
+            return false;
+        }
+
+        $allowed = [];
+
+        foreach ([
+            $appSettings->getDocumentServerUrl(),
+            method_exists($appSettings, 'getDocumentServerInternalUrl') ? $appSettings->getDocumentServerInternalUrl() : '',
+        ] as $serverUrl) {
+            $serverOrigin = self::extractUrlOrigin((string) $serverUrl);
+
+            if ('' !== $serverOrigin) {
+                $allowed[] = $serverOrigin;
+            }
+        }
+
+        return in_array($origin, $allowed, true);
+    }
+
+    /**
+     * Fetch remote binary data from an allowed document-server origin only, never following
+     * redirects (a redirect could point somewhere outside the allowlist).
+     */
+    public static function fetchRemoteBinary(string $url, $appSettings): ?string
+    {
+        if (!self::isAllowedDownloadUrl($url, $appSettings)) {
+            error_log('[Onlyoffice] Rejected download URL outside the document server origin: '.self::extractUrlOrigin($url));
+
+            return null;
+        }
+
+        if (function_exists('curl_init')) {
+            $ch = curl_init($url);
+
+            if (false !== $ch) {
+                curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+                curl_setopt($ch, CURLOPT_FOLLOWLOCATION, false);
+                curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 20);
+                curl_setopt($ch, CURLOPT_TIMEOUT, 120);
+                curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+                curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
+
+                $content = curl_exec($ch);
+                $httpCode = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+                $error = curl_error($ch);
+
+                curl_close($ch);
+
+                if (false !== $content && $httpCode >= 200 && $httpCode < 300) {
+                    return (string) $content;
+                }
+
+                error_log('[Onlyoffice] cURL download failed: httpCode='.$httpCode.' error='.$error);
+            }
+        }
+
+        $context = stream_context_create([
+            'http' => [
+                'follow_location' => 0,
+                'timeout' => 120,
+            ],
+        ]);
+
+        $content = @file_get_contents($url, false, $context);
+
+        return false !== $content ? $content : null;
+    }
+
+    /**
      * Check that a file uses a format handled by ONLYOFFICE, so that the plugin
      * never creates or overwrites, for instance, a PHP script.
      */
@@ -433,52 +540,5 @@ class OnlyofficeTools
         }
 
         return false;
-    }
-
-    /**
-     * Check that a URL received in a callback body points to the configured
-     * document server.
-     *
-     * The document server is the only legitimate source of a new revision, and
-     * restricting the scheme also prevents the content from being read through a
-     * PHP stream wrapper (data://, file://, php://...).
-     */
-    public static function isAllowedDocumentServerUrl($url, OnlyofficeAppsettings $appSettings): bool
-    {
-        if (!is_string($url) || '' === $url) {
-            return false;
-        }
-
-        $scheme = strtolower((string) parse_url($url, PHP_URL_SCHEME));
-        if (!in_array($scheme, ['http', 'https'], true)) {
-            return false;
-        }
-
-        $host = strtolower((string) parse_url($url, PHP_URL_HOST));
-        if ('' === $host) {
-            return false;
-        }
-
-        $allowedHosts = [];
-        $serverUrls = [
-            $appSettings->getDocumentServerUrl(),
-            $appSettings->getDocumentServerInternalUrl(),
-            $appSettings->getStorageUrl(),
-        ];
-
-        foreach ($serverUrls as $serverUrl) {
-            $serverHost = strtolower((string) parse_url((string) $serverUrl, PHP_URL_HOST));
-            if ('' !== $serverHost) {
-                $allowedHosts[] = $serverHost;
-            }
-        }
-
-        // The document server may be configured with a relative address: there is
-        // then no host to compare with and only the scheme can be enforced.
-        if (empty($allowedHosts)) {
-            return true;
-        }
-
-        return in_array($host, $allowedHosts, true);
     }
 }

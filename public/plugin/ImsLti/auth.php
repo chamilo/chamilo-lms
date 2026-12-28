@@ -12,6 +12,10 @@ require_once __DIR__.'/../../main/inc/global.inc.php';
 
 api_block_anonymous_users(false);
 
+if (!ImsLtiPlugin::create()->isEnabled()) {
+    api_not_allowed(true);
+}
+
 $scope = empty($_REQUEST['scope']) ? '' : trim($_REQUEST['scope']);
 $responseType = empty($_REQUEST['response_type']) ? '' : trim($_REQUEST['response_type']);
 $responseMode = empty($_REQUEST['response_mode']) ? '' : trim($_REQUEST['response_mode']);

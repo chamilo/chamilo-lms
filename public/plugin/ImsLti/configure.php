@@ -78,19 +78,21 @@ switch ($action) {
         if ($form->validate()) {
             $formValues = $form->getSubmitValues();
 
-            if (!empty($formValues['jwks_url']) && !ImsLtiPlugin::isSafeJwksUrlScheme($formValues['jwks_url'])) {
-                Display::addFlash(
-                    Display::return_message(get_lang('Insert a valid URL'), 'error')
-                );
+            foreach (['jwks_url', 'launch_url', 'login_url', 'redirect_url'] as $urlField) {
+                if (!empty($formValues[$urlField]) && !ImsLtiPlugin::isHttpUrl($formValues[$urlField])) {
+                    Display::addFlash(
+                        Display::return_message(get_lang('Insert a valid URL'), 'error')
+                    );
 
-                $session = Container::getSession();
+                    $session = Container::getSession();
 
-                if ($session && method_exists($session, 'save')) {
-                    $session->save();
+                    if ($session && method_exists($session, 'save')) {
+                        $session->save();
+                    }
+
+                    header('Location: '.api_get_self().'?'.api_get_cidreq());
+                    exit;
                 }
-
-                header('Location: '.api_get_self().'?'.api_get_cidreq());
-                exit;
             }
 
             $tool = new ExternalTool();
@@ -249,19 +251,21 @@ switch ($action) {
         if ($form->validate()) {
             $formValues = $form->getSubmitValues();
 
-            if (!empty($formValues['jwks_url']) && !ImsLtiPlugin::isSafeJwksUrlScheme($formValues['jwks_url'])) {
-                Display::addFlash(
-                    Display::return_message(get_lang('Insert a valid URL'), 'error')
-                );
+            foreach (['jwks_url', 'launch_url', 'login_url', 'redirect_url'] as $urlField) {
+                if (!empty($formValues[$urlField]) && !ImsLtiPlugin::isHttpUrl($formValues[$urlField])) {
+                    Display::addFlash(
+                        Display::return_message(get_lang('Insert a valid URL'), 'error')
+                    );
 
-                $session = Container::getSession();
+                    $session = Container::getSession();
 
-                if ($session && method_exists($session, 'save')) {
-                    $session->save();
+                    if ($session && method_exists($session, 'save')) {
+                        $session->save();
+                    }
+
+                    header('Location: '.api_get_self().'?'.api_get_cidreq());
+                    exit;
                 }
-
-                header('Location: '.api_get_self().'?'.api_get_cidreq());
-                exit;
             }
 
             $tool

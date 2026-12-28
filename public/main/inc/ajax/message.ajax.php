@@ -3,6 +3,7 @@
 /* For licensing terms, see /license.txt */
 
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\SocialContactLimitHelper;
 
 $_dont_save_user_course_access = true;
 
@@ -64,6 +65,12 @@ switch ($action) {
             exit;
         }
 
+        if (!Container::$container->get(SocialContactLimitHelper::class)->consume(api_get_user_entity())) {
+            http_response_code(429);
+            echo Display::return_message(get_lang('Too many invitations or messages sent. Please try again later.'), 'error');
+            exit;
+        }
+
         $courseId = isset($_REQUEST['course_id']) ? (int) $_REQUEST['course_id'] : 0;
         $sessionId = isset($_REQUEST['session_id']) ? (int) $_REQUEST['session_id'] : 0;
 
@@ -102,6 +109,13 @@ switch ($action) {
 
         if ('POST' !== ($_SERVER['REQUEST_METHOD'] ?? '')) {
             http_response_code(405);
+            exit;
+        }
+
+        $sender = api_get_user_entity();
+        if ($sender && !Container::$container->get(SocialContactLimitHelper::class)->consume($sender)) {
+            http_response_code(429);
+            echo 0;
             exit;
         }
 

@@ -77,14 +77,16 @@ $requestedQuestionIds = [
     $_REQUEST['clone_question'] ?? 0,
 ];
 if ($exerciseId > 0
-    && !ExerciseLib::exerciseBelongsToCourse($exerciseId, api_get_course_int_id(), $sessionId)
+    && (!ExerciseLib::exerciseBelongsToCourse($exerciseId, api_get_course_int_id(), $sessionId)
+        || !ExerciseLib::canModifyInCurrentSession('c_quiz', $exerciseId))
 ) {
     Exercise::cleanSessionVariables();
     api_not_allowed(true);
 }
 foreach ($requestedQuestionIds as $requestedQuestionId) {
     if (!empty($requestedQuestionId)
-        && !ExerciseLib::questionBelongsToCourse((int) $requestedQuestionId, api_get_course_int_id(), $sessionId)
+        && (!ExerciseLib::questionBelongsToCourse((int) $requestedQuestionId, api_get_course_int_id(), $sessionId)
+            || !ExerciseLib::canModifyInCurrentSession('c_quiz_question', (int) $requestedQuestionId))
     ) {
         api_not_allowed(true);
     }

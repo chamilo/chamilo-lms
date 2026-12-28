@@ -9,12 +9,14 @@ namespace Chamilo\CoreBundle\State\Exercise;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use Chamilo\CoreBundle\ApiResource\Exercise\ExerciseQuestionEditor;
+use Chamilo\CoreBundle\Entity\AbstractResource;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\ResourceFile;
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
+use Chamilo\CoreBundle\Helpers\SessionContentWriteHelper;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CLpItem;
 use Chamilo\CourseBundle\Entity\CQuiz;
@@ -91,6 +93,7 @@ final readonly class ExerciseQuestionEditorProcessor implements ProcessorInterfa
         private Security $security,
         private SettingsManager $settingsManager,
         private IsAllowedToEditHelper $isAllowedToEditHelper,
+        private SessionContentWriteHelper $sessionContentWriteHelper,
     ) {}
 
     /**
@@ -122,6 +125,9 @@ final readonly class ExerciseQuestionEditorProcessor implements ProcessorInterfa
             ? ($this->quizRepository->findInCourseContext($exerciseId, $course, $session)
                 ?? throw new NotFoundHttpException('The requested exercise was not found.'))
             : null;
+        if ($quiz instanceof CQuiz) {
+            $this->assertCanModify($quiz, $course, $session);
+        }
         if ($quiz instanceof CQuiz && $this->isExerciseReadOnlyFromLearningPath((int) $quiz->getIid())) {
             throw new AccessDeniedHttpException('This exercise is read-only because it is included in a learning path.');
         }
@@ -301,6 +307,7 @@ final readonly class ExerciseQuestionEditorProcessor implements ProcessorInterfa
     private function updateGlobalQuestion(int $questionId, ExerciseQuestionEditor $data, Course $course, ?Session $session): CQuizQuestion
     {
         $question = $this->getQuestionFromCurrentContext($questionId, $course, $session);
+        $this->assertCanModify($question, $course, $session);
         $this->applyQuestionFields(null, $question, $data, (int) $question->getPosition());
         $this->replaceAnswers($question, $data);
         $this->updateQuestionCategory($question, $data, $course, $session);
@@ -312,6 +319,7 @@ final readonly class ExerciseQuestionEditorProcessor implements ProcessorInterfa
     private function updateQuestion(CQuiz $quiz, int $questionId, ExerciseQuestionEditor $data, Course $course, ?Session $session): CQuizQuestion
     {
         $question = $this->getQuestionFromExercise($quiz, $questionId);
+        $this->assertCanModify($question, $course, $session);
         $this->applyQuestionFields($quiz, $question, $data, (int) $question->getPosition());
         $this->addOnlyofficeTemplateOnSave($quiz, $question, $data, $course);
         $this->replaceAnswers($question, $data);
@@ -323,6 +331,15 @@ final readonly class ExerciseQuestionEditorProcessor implements ProcessorInterfa
         $this->entityManager->persist($question);
 
         return $question;
+    }
+
+    private function assertCanModify(AbstractResource $resource, Course $course, ?Session $session): void
+    {
+        // The question manager role maintains the global question bank, whatever the context
+        if (!$this->sessionContentWriteHelper->canModify($resource, $course, $session)
+            && !$this->security->isGranted('ROLE_QUESTION_MANAGER')) {
+            throw new AccessDeniedHttpException('This content belongs to the base course and cannot be changed from a session.');
+        }
     }
 
     private function applyQuestionFields(?CQuiz $quiz, CQuizQuestion $question, ExerciseQuestionEditor $data, int $position): void

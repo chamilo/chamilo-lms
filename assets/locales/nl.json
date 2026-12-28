@@ -6696,5 +6696,8 @@
     "Square": "Vierkant",
     "Polygon": "Veelhoek",
     "Session requirements": "Sessievereisten",
-    "Sessions that depend on this session": "Sessies die afhankelijk zijn van deze sessie"
+    "Sessions that depend on this session": "Sessies die afhankelijk zijn van deze sessie",
+    "Delete from group": "Verwijderen uit groep",
+    "Remove moderator": "Leider verwijderen",
+    "User updated to reader": "Gebruiker gewijzigd naar lezer"
 }

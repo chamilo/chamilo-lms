@@ -6696,5 +6696,8 @@
     "Square": "Kvadratas",
     "Polygon": "Daugiakampis",
     "Session requirements": "Sesijos reikalavimai",
-    "Sessions that depend on this session": "Seansai, priklausantys nuo šio seanso"
+    "Sessions that depend on this session": "Seansai, priklausantys nuo šio seanso",
+    "Delete from group": "Ištrinti iš grupės",
+    "Remove moderator": "Pašalinti moderatorių",
+    "User updated to reader": "Vartotojas atnaujintas į skaitytoją"
 }

@@ -316,7 +316,8 @@ class UsergroupRepository extends ResourceRepository
         $relationTypes = [
             Usergroup::GROUP_USER_PERMISSION_ADMIN,
             Usergroup::GROUP_USER_PERMISSION_READER,
-            Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION,
+            Usergroup::GROUP_USER_PERMISSION_MODERATOR,
+            Usergroup::GROUP_USER_PERMISSION_HRM,
         ];
 
         if ($includeNormalClass) {
@@ -445,12 +446,15 @@ class UsergroupRepository extends ResourceRepository
         return $qb->getQuery()->getResult();
     }
 
+    /**
+     * @return User[]
+     */
     public function getInvitedUsers(int $groupId): array
     {
-        $qb = $this->createQueryBuilder('g')
-            ->innerJoin('g.users', 'rel')
-            ->innerJoin('rel.user', 'u')
-            ->where('g.id = :groupId')
+        $qb = $this->getEntityManager()->createQueryBuilder()
+            ->from(User::class, 'u')
+            ->innerJoin(UsergroupRelUser::class, 'rel', Join::WITH, 'rel.user = u')
+            ->where('rel.usergroup = :groupId')
             ->andWhere('rel.relationType = :relationType')
             ->setParameter('groupId', $groupId)
             ->setParameter('relationType', Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION)

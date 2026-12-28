@@ -30,7 +30,7 @@
                   <div class="ms-4 flex-grow text-center">
                     <h4 class="m-0">
                       <BaseAppLink
-                        :url="'profile.php?u=' + invitation.itemId"
+                        :to="{ name: 'UserGroupShow', params: { group_id: invitation.itemId } }"
                         class="text-primary hover:underline"
                       >
                         {{ invitation.itemName }}

@@ -6696,5 +6696,8 @@
     "Square": "Kvadrat",
     "Polygon": "Çoxbucaqlı",
     "Session requirements": "Sessiya tələbləri",
-    "Sessions that depend on this session": "Bu sessiyadan asılı olan sessiyalar"
+    "Sessions that depend on this session": "Bu sessiyadan asılı olan sessiyalar",
+    "Delete from group": "Qrupdan sil",
+    "Remove moderator": "Moderatoru çıxar",
+    "User updated to reader": "İstifadəçinin rolu oxucuya dəyişdirildi"
 }

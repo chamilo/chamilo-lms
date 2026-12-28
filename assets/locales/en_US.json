@@ -6899,5 +6899,8 @@
     "Square": "Square",
     "Polygon": "Polygon",
     "Session requirements": "Session requirements",
-    "Sessions that depend on this session": "Sessions that depend on this session"
+    "Sessions that depend on this session": "Sessions that depend on this session",
+    "Delete from group": "Delete from group",
+    "Remove moderator": "Remove moderator",
+    "User updated to reader": "User updated to reader"
 }

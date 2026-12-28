@@ -10870,26 +10870,44 @@ class Exercise
         }
         $expectedQuizId = (int) $rowItem['path'];
 
-        $sql = "SELECT start_date, exe_date, exe_result, exe_weighting, exe_exo_id, exe_duration
-                FROM $TBL_TRACK_EXERCICES
-                WHERE exe_id = $safe_exe_id
-                    AND exe_user_id = $userId
+        // Only the newest finished attempt of this very item, in the current view of the learning path, counts:
+        // any other attempt must not be replayed to change the result. The newest one is the last started,
+        // because opening the result page of an attempt updates its end date.
+        // Old attempts may hold the id column of the item view, which differs from iid in old rows.
+        $sql = "SELECT exe_id, start_date, exe_date, exe_result, exe_weighting, exe_exo_id, exe_duration
+                FROM $TBL_TRACK_EXERCICES te
+                WHERE exe_user_id = $userId
                     AND c_id = $course_id
                     AND session_id = $sessionId
                     AND exe_exo_id = $expectedQuizId
                     AND orig_lp_id = $lpId
                     AND orig_lp_item_id = $safe_item_id
-                    AND status <> 'incomplete'";
+                    AND EXISTS (
+                        SELECT 1 FROM $TBL_LP_ITEM_VIEW iv
+                        WHERE iv.c_id = $course_id
+                            AND iv.lp_item_id = $safe_item_id
+                            AND iv.lp_view_id = $viewId
+                            AND (iv.iid = te.orig_lp_item_view_id OR iv.id = te.orig_lp_item_view_id)
+                    )
+                    AND status <> 'incomplete'
+                ORDER BY exe_id DESC
+                LIMIT 1";
         $res = Database::query($sql);
         $row_dates = Database::fetch_array($res);
 
-        if (empty($row_dates)) {
+        if (empty($row_dates) || $safe_exe_id !== (int) $row_dates['exe_id']) {
             return false;
         }
 
         $duration = (int) $row_dates['exe_duration'];
         $score = (float) $row_dates['exe_result'];
         $max_score = (float) $row_dates['exe_weighting'];
+
+        // The test may have changed since it was added to the learning path, and the reports read this value.
+        $sql = "UPDATE $TBL_LP_ITEM SET
+                    max_score = '$max_score'
+                WHERE iid = $safe_item_id";
+        Database::query($sql);
 
         $sql = "SELECT iid FROM $TBL_LP_ITEM_VIEW
                 WHERE

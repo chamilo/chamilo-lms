@@ -328,6 +328,45 @@ class CourseRestorer
     }
 
     /**
+     * Copy the resources without the dates from and until which they are available: they were for the learners of the
+     * source course. The calendar keeps its dates, except the reminder of an assignment that no longer has a deadline.
+     */
+    public function resetDates(): void
+    {
+        $dates = [
+            RESOURCE_QUIZ => ['start_time', 'end_time'],
+            RESOURCE_WORK => ['expires_on', 'ends_on'],
+            RESOURCE_LEARNPATH => ['published_on', 'expired_on'],
+            RESOURCE_FORUM => ['start_time', 'end_time'],
+            RESOURCE_FORUMTOPIC => ['thread_close_date'],
+            RESOURCE_SURVEY => ['avail_from', 'avail_till'],
+        ];
+
+        foreach ($dates as $type => $fields) {
+            foreach ((array) ($this->course->resources[$type] ?? []) as $resource) {
+                if (!\is_object($resource)) {
+                    continue;
+                }
+                foreach ($fields as $field) {
+                    if (isset($resource->{$field})) {
+                        $resource->{$field} = null;
+                    }
+                    if (isset($resource->obj->{$field})) {
+                        $resource->obj->{$field} = null;
+                    }
+                    if (isset($resource->params[$field])) {
+                        $resource->params[$field] = null;
+                    }
+                }
+                if (RESOURCE_WORK === $type && !empty($resource->params['add_to_calendar'])) {
+                    $resource->params['add_to_calendar'] = false;
+                    unset($this->course->resources[RESOURCE_EVENT][$resource->params['event_calendar_id'] ?? 0]);
+                }
+            }
+        }
+    }
+
+    /**
      * @param array $array
      */
     public function set_tool_copy_settings($array): void
@@ -8970,7 +9009,12 @@ class CourseRestorer
                     $em->flush();
 
                     $ensureSessionOnlyLink($pub);
-                    if ($addToCalendar) {
+                    $copiedEventId = (int) ($this->course->resources[RESOURCE_EVENT][$p['event_calendar_id'] ?? 0]->destination_id ?? 0);
+                    if ($addToCalendar && $copiedEventId > 0) {
+                        // The reminder was already copied with the calendar.
+                        $assignment->setEventCalendarId($copiedEventId);
+                        $em->flush();
+                    } elseif ($addToCalendar) {
                         try {
                             $link = $pub->getFirstResourceLink();
                             if ($link) {

@@ -1454,6 +1454,7 @@ class CourseBuilder
                 $params['ends_on'] = $endsOn instanceof DateTimeInterface ? $endsOn->format('Y-m-d H:i:s') : null;
 
                 $params['add_to_calendar'] = ((int) ($assignment->getEventCalendarId() ?? 0)) > 0;
+                $params['event_calendar_id'] = (int) ($assignment->getEventCalendarId() ?? 0);
             } else {
                 $params['enable_qualification'] = false;
                 $params['expires_on'] = null;

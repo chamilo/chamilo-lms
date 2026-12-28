@@ -921,7 +921,7 @@ function api_protect_course_script($print_headers = false, $allow_session_admins
         return false;
     }
 
-    if (api_is_drh()) {
+    if (api_is_hrm_of_course((int) $course_info['real_id'])) {
         return true;
     }
 
@@ -3259,6 +3259,36 @@ function api_is_session_admin(?User $user = null)
  * Checks whether the current user is a human resources manager.
  *
  * @return bool True if current user is a human resources manager
+ */
+function api_is_hrm(): bool
+{
+    return api_user_has_role('ROLE_HR');
+}
+
+/**
+ * Whether the current user is a human resources manager assigned to this course or, inside a session, to that session.
+ * The role alone (api_is_hrm()) gives no right on a course. Both default to the current context.
+ */
+function api_is_hrm_of_course(?int $courseId = null, ?int $sessionId = null): bool
+{
+    if (!api_is_hrm()) {
+        return false;
+    }
+
+    $courseId ??= (int) api_get_course_int_id();
+    $sessionId ??= (int) api_get_session_id();
+
+    if ($sessionId > 0) {
+        return SessionManager::isUserSubscribedAsHRM($sessionId, api_get_user_id())
+            && (0 === $courseId || SessionManager::relation_session_course_exist($sessionId, $courseId));
+    }
+
+    return $courseId > 0
+        && (bool) CourseManager::isUserSubscribedInCourseAsDrh(api_get_user_id(), ['real_id' => $courseId]);
+}
+
+/**
+ * Whether the current user has the human resources manager role.
  */
 function api_is_drh()
 {

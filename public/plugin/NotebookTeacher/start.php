@@ -9,7 +9,7 @@ $plugin = NotebookTeacherPlugin::create();
 $enable = 'true' == $plugin->get('enable_plugin_notebookteacher');
 
 if ($enable) {
-    if (api_is_teacher() || api_is_drh()) {
+    if (api_is_teacher() || api_is_hrm_of_course()) {
         $url = 'src/index.php?'.api_get_cidreq();
         header('Location: '.$url);
         exit;

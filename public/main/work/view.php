@@ -88,7 +88,7 @@ if (($isDrhOfCourse || $allowEdition || $isDrhOfSession || user_is_author($id)) 
         1 == $work->getAccepted()
     )
 ) {
-    if ((api_is_allowed_to_edit() || api_is_coach()) || api_is_drh()) {
+    if ((api_is_allowed_to_edit() || api_is_coach()) || api_is_hrm_of_course()) {
         $url_dir = api_get_path(WEB_CODE_PATH).'work/work_list_all.php?id='.$folderData['iid'].'&'.api_get_cidreq();
     } else {
         $url_dir = api_get_path(WEB_CODE_PATH).'work/work_list.php?id='.$folderData['iid'].'&'.api_get_cidreq();

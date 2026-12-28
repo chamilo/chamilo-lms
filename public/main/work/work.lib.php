@@ -2230,7 +2230,7 @@ function get_work_user_list(
             $accepted = $studentPublication->getAccepted();
             if (($can_read && $accepted) ||
                 $is_author ||
-                ($is_allowed_to_edit || api_is_drh())
+                ($is_allowed_to_edit || api_is_hrm_of_course())
             ) {
                 // Firstname, lastname, username
                 $work['fullname'] = Display::div(
@@ -2737,7 +2737,7 @@ function getAllWork(
 
         if (($can_read && '1' == $work['accepted']) ||
             ($is_author && in_array($work['accepted'], ['1', '0'])) ||
-            ($is_allowed_to_edit || api_is_drh())
+            ($is_allowed_to_edit || api_is_hrm_of_course())
         ) {
             // Firstname, lastname, username
             $work['fullname'] = Display::div(

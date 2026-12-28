@@ -11,6 +11,7 @@ use Chamilo\CoreBundle\Dto\CreateUserOnAccessUrlInput;
 use Chamilo\CoreBundle\Entity\AccessUrl;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UserAuthSource;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\MessageHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\ExtraFieldRepository;
@@ -41,6 +42,7 @@ readonly class CreateUserOnAccessUrlAction
         private SettingsManager $settingsManager,
         private UserRepository $userRepository,
         private Security $security,
+        private AccessUrlHelper $accessUrlHelper,
     ) {}
 
     public function __invoke(AccessUrl $url, CreateUserOnAccessUrlInput $data): User
@@ -102,9 +104,10 @@ readonly class CreateUserOnAccessUrlAction
         $this->em->flush();
 
         if ($data->getSendEmail()) {
-            $request = $this->requestStack->getCurrentRequest();
-            $baseUrl = $request->getSchemeAndHttpHost().$request->getBasePath();
-            $sessionUrl = rtrim($baseUrl, '/').'/sessions';
+            // The link goes by e-mail: it comes from the access URL, not from the client's Host header.
+            $sessionUrl = $url->getUrl();
+            $sessionUrl = AccessUrl::DEFAULT_ACCESS_URL === $sessionUrl ? $this->accessUrlHelper->getCurrentBaseUrl() : rtrim($sessionUrl, '/').'/';
+            $sessionUrl .= 'sessions';
             $platformName = $this->settingsManager->getSetting('platform.site_name', true);
             $password = $data->getPassword();
 

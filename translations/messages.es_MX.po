@@ -47372,3 +47372,576 @@ msgstr "Términos"
 msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 msgstr "Genera sugerencias de glosario con IA, revisa/edita el resultado y luego impórtalo al glosario del curso."
 
+
+msgid "Private (teachers only)"
+msgstr "Privado (solo profesores)"
+
+msgid "The learner will not see this comment and will not be notified."
+msgstr "El estudiante no verá este comentario ni recibirá ningún aviso."
+
+msgid "Only the teachers of this course can see this comment"
+msgstr "Solo los profesores de este curso pueden ver este comentario"
+
+msgid "Submissions"
+msgstr "Entregas"
+
+msgid "Are you sure you want to unsubscribe from this course?"
+msgstr "¿Está seguro de que desea anular su inscripción en este curso?"
+
+msgid "You have been unsubscribed from the course"
+msgstr "Se ha anulado su inscripción en el curso"
+
+msgid "Unable to unsubscribe from this course"
+msgstr "No se pudo anular la inscripción en este curso"
+
+msgid "Course request details"
+msgstr "Detalles de la solicitud de curso"
+
+msgid "Open to platform"
+msgstr "Abierto a la plataforma"
+
+msgid "Insert graph"
+msgstr "Insertar gráfico"
+
+msgid "Function"
+msgstr "Función"
+
+msgid "Portal registration enabled"
+msgstr "Registro del portal activado"
+
+msgid "Above the tools"
+msgstr "Encima de las herramientas"
+
+msgid "Below the tools"
+msgstr "Debajo de las herramientas"
+
+msgid "Left of the tools"
+msgstr "A la izquierda de las herramientas"
+
+msgid "Right of the tools"
+msgstr "A la derecha de las herramientas"
+
+msgid "Portal registration"
+msgstr "Registro del portal"
+
+msgid "Register your portal with Chamilo to share installation information and aggregated statistics. Registration is independent of update checks."
+msgstr "Registre su portal en Chamilo para compartir información de la instalación y estadísticas agregadas. El registro es independiente de la comprobación de actualizaciones."
+
+msgid "Register portal"
+msgstr "Registrar portal"
+
+msgid "Automatic update notices can be enabled independently under Administration settings."
+msgstr "Los avisos automáticos de actualización se pueden activar por separado en la configuración de administración."
+
+msgid "Administration settings"
+msgstr "Configuración de administración"
+
+msgid "This records the migrations your database already carries, and leaves the newer ones pending so the update can execute them. Your data is not modified."
+msgstr "Esto registra las migraciones que su base de datos ya contiene y deja pendientes las más recientes para que la actualización pueda ejecutarlas. Sus datos no se modifican."
+
+msgid "Course lifecycle"
+msgstr "Ciclo de vida de los cursos"
+
+msgid "Review the courses linked to expired BuyCourses subscriptions before taking action."
+msgstr "Revise los cursos vinculados a suscripciones vencidas de BuyCourses antes de tomar medidas."
+
+msgid "Back to services"
+msgstr "Volver a los servicios"
+
+msgid "Lifecycle simulation"
+msgstr "Simulación del ciclo de vida"
+
+msgid "Simulation shows planned actions without changing course or subscription data."
+msgstr "La simulación muestra las acciones previstas sin modificar los datos de los cursos ni de las suscripciones."
+
+msgid "Run simulation"
+msgstr "Ejecutar simulación"
+
+msgid "Command output"
+msgstr "Salida del comando"
+
+msgid "Tracked hidden subscription courses"
+msgstr "Cursos de suscripción ocultos en seguimiento"
+
+msgid "Only courses marked for deletion are eligible; other courses remain untouched."
+msgstr "Solo se pueden eliminar los cursos marcados para su eliminación; los demás no se modifican."
+
+msgid "Blocked"
+msgstr "Bloqueado"
+
+msgid "No hidden subscription courses to review."
+msgstr "No hay cursos de suscripción ocultos que revisar."
+
+msgid "Sale ID"
+msgstr "ID de venta"
+
+msgid "Hidden since (UTC)"
+msgstr "Oculto desde (UTC)"
+
+msgid "Due (UTC)"
+msgstr "Vencimiento (UTC)"
+
+msgid "Manual execution"
+msgstr "Ejecución manual"
+
+msgid "Permanent course deletion cannot be undone. Only one eligible course can be deleted per execution."
+msgstr "La eliminación permanente de un curso no se puede deshacer. Solo se puede eliminar un curso apto por ejecución."
+
+msgid "There are currently no eligible courses to delete."
+msgstr "Actualmente no hay cursos aptos para eliminar."
+
+msgid "Type DELETE EXPIRED COURSES to proceed"
+msgstr "Escriba DELETE EXPIRED COURSES para continuar"
+
+msgid "Delete eligible course"
+msgstr "Eliminar curso apto"
+
+msgid "Scheduled deletion requires the explicit --delete-expired command option."
+msgstr "La eliminación programada requiere la opción explícita --delete-expired del comando."
+
+msgid "Unable to process the request."
+msgstr "No se pudo procesar la solicitud."
+
+msgid "Unable to load course lifecycle data."
+msgstr "No se pudieron cargar los datos del ciclo de vida de los cursos."
+
+msgid "Simulation completed without changing data."
+msgstr "Simulación terminada sin modificar datos."
+
+msgid "Unable to run the simulation."
+msgstr "No se pudo ejecutar la simulación."
+
+msgid "This permanently deletes an eligible course. Do you want to continue?"
+msgstr "Esto elimina de forma permanente un curso apto. ¿Desea continuar?"
+
+msgid "Lifecycle execution completed. Review the command output."
+msgstr "Ejecución del ciclo de vida terminada. Revise la salida del comando."
+
+msgid "Unable to execute the lifecycle."
+msgstr "No se pudo ejecutar el ciclo de vida."
+
+msgid "Include teacher-only comments"
+msgstr "Incluir los comentarios solo para profesores"
+
+msgid "Introduction position"
+msgstr "Posición de la introducción"
+
+msgid "Unable to load the course allowance. Course creation remains subject to server validation."
+msgstr "No se pudo cargar el cupo de cursos. La creación del curso sigue sujeta a la validación del servidor."
+
+msgid "Course creation allowance"
+msgstr "Cupo de creación de cursos"
+
+msgid "Your current course creation allowance."
+msgstr "Su cupo actual de creación de cursos."
+
+msgid "Your course request has been submitted for approval."
+msgstr "Su solicitud de curso se ha enviado para su aprobación."
+
+msgid "Subscription date"
+msgstr "Fecha de inscripción"
+
+msgid "Mode: HTML (text processing)"
+msgstr "Modo: HTML (procesamiento de texto)"
+
+msgid "Tip: keep the requested format (term line, definition next line, blank line between items) for best imports."
+msgstr "Consejo: mantenga el formato solicitado (línea del término, definición en la línea siguiente, línea en blanco entre elementos) para importar mejor."
+
+msgid "Certificates generated: %s"
+msgstr "Certificados generados: %s"
+
+msgid "Make private"
+msgstr "Hacer privado"
+
+msgid "Make public"
+msgstr "Hacer público"
+
+msgid "Anyone with the link will be able to open this certificate without logging in. It may also appear in the public certificate search. Continue?"
+msgstr "Cualquier persona que tenga el enlace podrá abrir este certificado sin iniciar sesión. También puede aparecer en la búsqueda pública de certificados. ¿Desea continuar?"
+
+msgid "Make this certificate private? Its public link will stop working."
+msgstr "¿Hacer privado este certificado? Su enlace público dejará de funcionar."
+
+msgid "The certificate is now public"
+msgstr "El certificado ahora es público"
+
+msgid "The certificate is now private"
+msgstr "El certificado ahora es privado"
+
+msgid "Link copied"
+msgstr "Enlace copiado"
+
+msgid "Import Hot Potatoes"
+msgstr "Importar Hot Potatoes"
+
+msgid "Activity"
+msgstr "Actividad"
+
+msgid "Unable to load activities"
+msgstr "No se pudieron cargar las actividades"
+
+msgid "Imported successfully"
+msgstr "Importado correctamente"
+
+msgid "Import failed"
+msgstr "Error al importar"
+
+msgid "Unable to update the activity"
+msgstr "No se pudo actualizar la actividad"
+
+msgid "Students will no longer be able to open this activity."
+msgstr "Los estudiantes ya no podrán abrir esta actividad."
+
+msgid "Students will be able to open this activity."
+msgstr "Los estudiantes podrán abrir esta actividad."
+
+msgid "Unable to delete the activity"
+msgstr "No se pudo eliminar la actividad"
+
+msgid "Mark as completed"
+msgstr "Marcar como completado"
+
+msgid "No score"
+msgstr "Sin puntuación"
+
+msgid "Activity not found"
+msgstr "Actividad no encontrada"
+
+msgid "Are you sure you want to restore the learner's progress?"
+msgstr "¿Está seguro de que desea restaurar el progreso del estudiante?"
+
+msgid "Learning path tracking restored"
+msgstr "Seguimiento de la lección restaurado"
+
+msgid "No deleted results"
+msgstr "No hay resultados eliminados"
+
+msgid "Download or send your personal data"
+msgstr "Descargar o enviar sus datos personales"
+
+msgid "You can download a JSON-LD or XML copy of the personal data we keep about you, or send it to another service. For your security, you will be asked to type your current password."
+msgstr "Puede descargar una copia en JSON-LD o XML de los datos personales que conservamos sobre usted, o enviarla a otro servicio. Por su seguridad, se le pedirá que escriba su contraseña actual."
+
+msgid "Download as JSON-LD"
+msgstr "Descargar en JSON-LD"
+
+msgid "Download as XML"
+msgstr "Descargar en XML"
+
+msgid "Send to a URL"
+msgstr "Enviar a una URL"
+
+msgid "For your security, please type your current password to continue."
+msgstr "Por su seguridad, escriba su contraseña actual para continuar."
+
+msgid "Destination HTTPS URL"
+msgstr "URL HTTPS de destino"
+
+msgid "The address must use HTTPS. Private and internal addresses are not allowed."
+msgstr "La dirección debe usar HTTPS. No se permiten direcciones privadas ni internas."
+
+msgid "Please wait..."
+msgstr "Espere, por favor..."
+
+msgid "Send your personal data to a URL"
+msgstr "Enviar sus datos personales a una URL"
+
+msgid "Download your personal data as XML"
+msgstr "Descargar sus datos personales en XML"
+
+msgid "Download your personal data as JSON-LD"
+msgstr "Descargar sus datos personales en JSON-LD"
+
+msgid "Please type your current password."
+msgstr "Escriba su contraseña actual."
+
+msgid "Please enter an HTTPS URL."
+msgstr "Introduzca una URL HTTPS."
+
+msgid "Your personal data was sent to the destination URL."
+msgstr "Sus datos personales se enviaron a la URL de destino."
+
+msgid "Your personal data file has been downloaded."
+msgstr "Se ha descargado el archivo con sus datos personales."
+
+msgid "The export could not be completed."
+msgstr "No se pudo completar la exportación."
+
+msgid "Value is required"
+msgstr "El valor es obligatorio"
+
+msgid "Post detail"
+msgstr "Detalle de la publicación"
+
+msgid "Exercises"
+msgstr "Ejercicios"
+
+msgid "Import exercises QTI2"
+msgstr "Importar ejercicios de QTI2"
+
+msgid "Exercise overview"
+msgstr "Resumen del ejercicio"
+
+msgid "Edit exercise"
+msgstr "Editar ejercicio"
+
+msgid "Exercise player"
+msgstr "Realizar el ejercicio"
+
+msgid "Exercise result"
+msgstr "Resultado del ejercicio"
+
+msgid "Session report"
+msgstr "Informe de la sesión"
+
+msgid "Message report"
+msgstr "Informe de mensajes"
+
+msgid "Sheet list"
+msgstr "Hoja de asistencia"
+
+msgid "Add calendar"
+msgstr "Añadir fecha"
+
+msgid "Tablet view"
+msgstr "Vista para tableta"
+
+msgid "Course invitations"
+msgstr "Invitaciones al curso"
+
+msgid "Confidential reporting"
+msgstr "Informes confidenciales"
+
+msgid "Sent files"
+msgstr "Archivos enviados"
+
+msgid "Edit folder"
+msgstr "Editar carpeta"
+
+msgid "Advanced access"
+msgstr "Acceso avanzado"
+
+msgid "Wiki reports"
+msgstr "Informes de Wiki"
+
+msgid "Left logo"
+msgstr "Logo izquierdo"
+
+msgid "Center logo"
+msgstr "Logo central"
+
+msgid "Right logo"
+msgstr "Logo derecho"
+
+msgid "Seal"
+msgstr "Sello"
+
+msgid "Signature 1"
+msgstr "Firma 1"
+
+msgid "Signature 2"
+msgstr "Firma 2"
+
+msgid "Signature 3"
+msgstr "Firma 3"
+
+msgid "Signature 4"
+msgstr "Firma 4"
+
+msgid "Score - Only best attempts"
+msgstr "Puntuación - Solo los mejores intentos"
+
+msgid "Login captcha"
+msgstr "Captcha de inicio de sesión"
+
+msgid "Invalid suggested score from AI."
+msgstr "La puntuación sugerida por la IA no es válida."
+
+msgid "No deadline"
+msgstr "Sin fecha límite"
+
+msgid "Responsive"
+msgstr "Adaptable"
+
+msgid "Open chat"
+msgstr "Abrir chat"
+
+msgid "Chat dock"
+msgstr "Panel de chat"
+
+msgid "You must be logged in to subscribe to a course."
+msgstr "Debe iniciar sesión para inscribirse en un curso."
+
+msgid "You have successfully subscribed to this course."
+msgstr "Se ha inscrito correctamente en este curso."
+
+msgid "Graph"
+msgstr "Gráfico"
+
+msgid "Certificate available"
+msgstr "Certificado disponible"
+
+msgid "Notifications panel"
+msgstr "Panel de notificaciones"
+
+msgid "Course tool shortcuts"
+msgstr "Accesos directos a las herramientas del curso"
+
+msgid "Only letters (a-z) and numbers (0-9) are allowed."
+msgstr "Solo se permiten letras (a-z) y números (0-9)."
+
+msgid "Graph Dependency Tree"
+msgstr "Gráfico del árbol de dependencias"
+
+msgid "Generated preview"
+msgstr "Vista previa generada"
+
+msgid "Custom Image"
+msgstr "Imagen personalizada"
+
+msgid "Session info"
+msgstr "Información de la sesión"
+
+msgid "Wall is still loading. Please try again."
+msgstr "El muro aún se está cargando. Inténtelo de nuevo."
+
+msgid "There was an error creating the post"
+msgstr "Se produjo un error al crear la publicación"
+
+msgid "Preference bar chart"
+msgstr "Gráfico de barras de preferencias"
+
+msgid "Preference radar chart"
+msgstr "Gráfico de radar de preferencias"
+
+msgid "Author avatar"
+msgstr "Avatar del autor"
+
+msgid "Item picture"
+msgstr "Imagen del elemento"
+
+msgid "Missing third party context."
+msgstr "Falta el contexto del tercero."
+
+msgid "No valid terms detected. Ensure each term is followed by its definition."
+msgstr "No se detectaron términos válidos. Asegúrese de que cada término vaya seguido de su definición."
+
+msgid "Glossary terms imported."
+msgstr "Términos del glosario importados."
+
+msgid "No terms were imported."
+msgstr "No se importó ningún término."
+
+msgid "Upload a Hot Potatoes ZIP or standalone HTML export. Include linked media files in a ZIP."
+msgstr "Suba un ZIP de Hot Potatoes o una exportación HTML independiente. Incluya en un ZIP los archivos multimedia vinculados."
+
+msgid "HTML activities"
+msgstr "Actividades HTML"
+
+msgid "Linked learning path items"
+msgstr "Elementos vinculados en lecciones"
+
+msgid "Activity attempts and teacher-assessed scores (latest 100). Scores are not automatically sent to Gradebook."
+msgstr "Intentos de la actividad y puntuaciones asignadas por el profesor (los 100 últimos). Las puntuaciones no se envían automáticamente a Evaluaciones."
+
+msgid "Reviewed by user #%s"
+msgstr "Revisado por el usuario n.º %s"
+
+msgid "The reviewed score must be a whole number from 0 to 100."
+msgstr "La puntuación revisada debe ser un número entero de 0 a 100."
+
+msgid "Remove this archive from the current course? This cannot be undone from this screen."
+msgstr "¿Quitar este archivo del curso actual? Esta acción no se puede deshacer desde esta pantalla."
+
+msgid "Hot Potatoes activity"
+msgstr "Actividad de Hot Potatoes"
+
+msgid "You must add at least one recipient."
+msgstr "Debe añadir al menos un destinatario."
+
+msgid "Are you sure you want to delete it?"
+msgstr "¿Está seguro de que desea eliminarlo?"
+
+msgid "Copy JSON"
+msgstr "Copiar JSON"
+
+msgid "Certificate not accessible."
+msgstr "Certificado no accesible."
+
+msgid "Click"
+msgstr "Clic"
+
+msgid "Explore a branch or open the selected skill."
+msgstr "Explore una rama o abra la competencia seleccionada."
+
+msgid "Center"
+msgstr "Centro"
+
+msgid "Use the center of the wheel to return to the parent branch."
+msgstr "Use el centro de la rueda para volver a la rama superior."
+
+msgid "Open the skill search from anywhere in the explorer."
+msgstr "Abra la búsqueda de competencias desde cualquier parte del explorador."
+
+msgid "Move the pointer across the wheel to inspect depth and hierarchy."
+msgstr "Mueva el puntero sobre la rueda para ver la profundidad y la jerarquía."
+
+msgid "User avatar"
+msgstr "Avatar del usuario"
+
+msgid "No user selected."
+msgstr "No hay ningún usuario seleccionado."
+
+msgid "Invitation sent successfully."
+msgstr "Invitación enviada correctamente."
+
+msgid "An error occurred while sending the invitation."
+msgstr "Se produjo un error al enviar la invitación."
+
+msgid "Failed to send message."
+msgstr "No se pudo enviar el mensaje."
+
+msgid "An error occurred while sending the message."
+msgstr "Se produjo un error al enviar el mensaje."
+
+msgid "Social wall filters"
+msgstr "Filtros del muro social"
+
+msgid "Error fetching personal data."
+msgstr "Error al obtener los datos personales."
+
+msgid "User ID is not available."
+msgstr "El ID de usuario no está disponible."
+
+msgid "Explanation is required."
+msgstr "La explicación es obligatoria."
+
+msgid "Error submitting privacy request."
+msgstr "Error al enviar la solicitud de privacidad."
+
+msgid "Error accepting the term."
+msgstr "Error al aceptar las condiciones."
+
+msgid "Error updating user data."
+msgstr "Error al actualizar los datos del usuario."
+
+msgid "Search term ..."
+msgstr "Término de búsqueda..."
+
+msgid "Late < 15 min"
+msgstr "Retraso < 15 min"
+
+msgid "Late > 15 min"
+msgstr "Retraso > 15 min"
+
+msgid "Absent, justified"
+msgstr "Ausente, justificado"
+
+msgid "Text Block"
+msgstr "Bloque de texto"
+
+msgid "Image Block"
+msgstr "Bloque de imagen"
+
+msgid "Button Block"
+msgstr "Bloque de botón"

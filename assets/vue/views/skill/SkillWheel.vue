@@ -275,8 +275,8 @@ onBeforeUnmount(() => {
         @click="toggleFocusMode"
       />
       <BaseButton
-        aria-label="Help"
-        title="Help"
+        :aria-label="t('Help')"
+        :title="t('Help')"
         icon="information"
         only-icon
         size="small"
@@ -302,8 +302,8 @@ onBeforeUnmount(() => {
           </h3>
         </div>
         <BaseButton
-          aria-label="Close"
-          title="Close"
+          :aria-label="t('Close')"
+          :title="t('Close')"
           icon="close"
           only-icon
           size="small"
@@ -518,26 +518,26 @@ onBeforeUnmount(() => {
 
   <Dialog
     v-model:visible="showHelp"
-    header="Help"
+    :header="t('Help')"
     modal
     class="w-full max-w-lg"
   >
     <div class="flex flex-col gap-3 text-body-2 text-gray-90">
       <div class="rounded-xl border border-gray-25 bg-gray-10 p-3">
-        <div class="font-semibold text-gray-90">Click</div>
-        <div>Explore a branch or open the selected skill.</div>
+        <div class="font-semibold text-gray-90">{{ t("Click") }}</div>
+        <div>{{ t("Explore a branch or open the selected skill.") }}</div>
       </div>
       <div class="rounded-xl border border-gray-25 bg-gray-10 p-3">
-        <div class="font-semibold text-gray-90">Center</div>
-        <div>Use the center of the wheel to return to the parent branch.</div>
+        <div class="font-semibold text-gray-90">{{ t("Center") }}</div>
+        <div>{{ t("Use the center of the wheel to return to the parent branch.") }}</div>
       </div>
       <div class="rounded-xl border border-gray-25 bg-gray-10 p-3">
         <div class="font-semibold text-gray-90">Ctrl + K / Cmd + K /</div>
-        <div>Open the skill search from anywhere in the explorer.</div>
+        <div>{{ t("Open the skill search from anywhere in the explorer.") }}</div>
       </div>
       <div class="rounded-xl border border-gray-25 bg-gray-10 p-3">
         <div class="font-semibold text-gray-90">3D</div>
-        <div>Move the pointer across the wheel to inspect depth and hierarchy.</div>
+        <div>{{ t("Move the pointer across the wheel to inspect depth and hierarchy.") }}</div>
       </div>
 
       <div class="border-t border-gray-25 pt-4">

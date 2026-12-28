@@ -67,7 +67,7 @@
         :key="activityUrl"
         :src="activityUrl"
         @load="startAttempt"
-        title="Hot Potatoes activity"
+        :title="t('Hot Potatoes activity')"
         sandbox="allow-scripts"
         referrerpolicy="no-referrer"
         class="w-full rounded-lg border border-gray-25 bg-white"

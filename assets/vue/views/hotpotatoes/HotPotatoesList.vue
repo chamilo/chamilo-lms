@@ -21,7 +21,7 @@
         size="3"
       />
       <p class="text-body-2 text-gray-90">
-        Upload a Hot Potatoes ZIP or standalone HTML export. Include linked media files in a ZIP.
+        {{ t("Upload a Hot Potatoes ZIP or standalone HTML export. Include linked media files in a ZIP.") }}
       </p>
       <BaseFileUpload
         id="hotpotatoes-package"
@@ -72,12 +72,12 @@
       >
         <div>
           <p class="font-semibold">{{ activity.title }}</p>
-          <p class="text-caption text-gray-90">{{ activity.entrypoints.length }} HTML activities</p>
+          <p class="text-caption text-gray-90">{{ t("HTML activities") }}: {{ activity.entrypoints.length }}</p>
           <p
             v-if="canManage && activity.lpItemCount > 0"
             class="text-caption text-gray-90"
           >
-            {{ activity.lpItemCount }} linked learning path items
+            {{ t("Linked learning path items") }}: {{ activity.lpItemCount }}
           </p>
         </div>
         <div class="flex items-center gap-2">
@@ -140,7 +140,11 @@
           class="w-full overflow-x-auto rounded border border-gray-25 p-3"
         >
           <p class="mb-2 text-body-2 text-gray-90">
-            Activity attempts and teacher-assessed scores (latest 100). Scores are not automatically sent to Gradebook.
+            {{
+              t(
+                "Activity attempts and teacher-assessed scores (latest 100). Scores are not automatically sent to Gradebook.",
+              )
+            }}
           </p>
           <p
             v-if="attemptsLoading"
@@ -218,7 +222,7 @@
                     v-if="attempt.reviewedByUserId"
                     class="text-caption text-gray-90"
                   >
-                    Reviewed by user #{{ attempt.reviewedByUserId }}
+                    {{ t("Reviewed by user #{0}", [attempt.reviewedByUserId]) }}
                   </div>
                 </td>
               </tr>
@@ -346,7 +350,7 @@ async function reviewAttempt(activity, attempt) {
 
   const score = reviewDrafts.value[attempt.id]
   if (!Number.isInteger(score) || score < 0 || score > 100) {
-    showErrorNotification("The reviewed score must be a whole number from 0 to 100.")
+    showErrorNotification(t("The reviewed score must be a whole number from 0 to 100."))
     return
   }
 
@@ -440,7 +444,7 @@ function confirmDelete(activity) {
 
   requireConfirmation({
     title: t("Delete"),
-    message: "Remove this archive from the current course? This cannot be undone from this screen.",
+    message: t("Remove this archive from the current course? This cannot be undone from this screen."),
     accept: () => deleteArchive(activity),
   })
 }

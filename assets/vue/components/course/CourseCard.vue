@@ -13,7 +13,7 @@
           <BaseAppLink
             v-else
             :to="courseHomeTo"
-            aria-label="Open course"
+            :aria-label="t('Open course')"
           >
             <img
               :alt="courseTitle || 'Course illustration'"
@@ -236,7 +236,7 @@
       <div
         v-if="ui.showCertificate && ui.certificateAvailable"
         class="absolute start-3 top-3 inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-xs font-semibold text-primary shadow-sm"
-        aria-label="Certificate available"
+        :aria-label="t('Certificate available')"
       >
         <svg
           class="h-4 w-4"
@@ -274,7 +274,7 @@
         v-if="showNotifications"
         class="absolute end-3 top-14 z-[60] w-80 pointer-events-auto"
         role="dialog"
-        aria-label="Notifications panel"
+        :aria-label="t('Notifications panel')"
         @click.stop
       >
         <div class="rounded-lg bg-white shadow-lg overflow-hidden">

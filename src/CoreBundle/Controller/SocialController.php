@@ -737,6 +737,67 @@ class SocialController extends AbstractController
         return $this->json(['invitedUsers' => $invitedUsersList]);
     }
 
+    #[Route('/group/{groupId}/waiting-list', name: 'chamilo_core_social_group_waiting_list', requirements: ['groupId' => '\d+'], methods: ['GET'])]
+    public function groupWaitingList(
+        int $groupId,
+        UsergroupRepository $usergroupRepository,
+        IllustrationRepository $illustrationRepository,
+    ): JsonResponse {
+        $group = $this->getModeratedSocialGroup($groupId, $usergroupRepository);
+
+        $users = array_map(static fn (User $user): array => [
+            'id' => $user->getId(),
+            'fullName' => $user->getFullName(),
+            'username' => $user->getUsername(),
+            'avatar' => $illustrationRepository->getIllustrationUrl($user),
+        ], $usergroupRepository->getUsersWaitingToJoin((int) $group->getId()));
+
+        return $this->json([
+            'users' => $users,
+            'canAddModerators' => $this->canAddGroupModerators($groupId, $usergroupRepository),
+        ]);
+    }
+
+    #[Route('/group/{groupId}/waiting-list', name: 'chamilo_core_social_group_waiting_list_action', requirements: ['groupId' => '\d+'], methods: ['POST'])]
+    public function answerGroupJoinRequest(
+        int $groupId,
+        Request $request,
+        UsergroupRepository $usergroupRepository,
+    ): JsonResponse {
+        $this->getModeratedSocialGroup($groupId, $usergroupRepository);
+
+        $payload = $request->getPayload();
+        $userId = (int) $payload->get('userId');
+        $action = (string) $payload->get('action');
+
+        // Only a request still waiting can be answered: this never changes or removes a member.
+        if (Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION_SENT_BY_USER !== $usergroupRepository->getUserGroupRole($groupId, $userId)) {
+            return $this->json(['error' => 'This user is not waiting to join the group'], Response::HTTP_NOT_FOUND);
+        }
+
+        if ('deny' === $action) {
+            $usergroupRepository->removeUserFromGroup($userId, $groupId, false);
+
+            return $this->json(['success' => true]);
+        }
+
+        if ('accept' !== $action && 'set_moderator' !== $action) {
+            return $this->json(['error' => 'Unknown action'], Response::HTTP_BAD_REQUEST);
+        }
+
+        if ('set_moderator' === $action && !$this->canAddGroupModerators($groupId, $usergroupRepository)) {
+            throw $this->createAccessDeniedException();
+        }
+
+        $usergroupRepository->updateUserRole(
+            $userId,
+            $groupId,
+            'accept' === $action ? Usergroup::GROUP_USER_PERMISSION_READER : Usergroup::GROUP_USER_PERMISSION_MODERATOR
+        );
+
+        return $this->json(['success' => true]);
+    }
+
     #[Route('/user-profile/{userId}', name: 'chamilo_core_social_user_profile')]
     public function getUserProfile(
         int $userId,
@@ -1124,21 +1185,37 @@ class SocialController extends AbstractController
         try {
             switch ($action) {
                 case 'accept':
-                    $userRole = $usergroupRepository->getUserGroupRole($groupId, $userId);
-                    if (\in_array(
-                        $userRole,
-                        [
-                            Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION_SENT_BY_USER,
-                            Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION,
-                        ]
-                    )) {
+                    // Only an invitation made by the group can be accepted: a request to join waits for a moderator.
+                    if (Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION === $usergroupRepository->getUserGroupRole((int) $groupId, $userId)) {
                         $usergroupRepository->updateUserRole($userId, $groupId, Usergroup::GROUP_USER_PERMISSION_READER);
                     }
 
                     break;
 
                 case 'join':
-                    $usergroupRepository->addUserToGroup($userId, $groupId);
+                    $role = $usergroupRepository->getUserGroupRole((int) $groupId, $userId);
+                    if (\in_array($role, [
+                        Usergroup::GROUP_USER_PERMISSION_ADMIN,
+                        Usergroup::GROUP_USER_PERMISSION_MODERATOR,
+                        Usergroup::GROUP_USER_PERMISSION_READER,
+                        Usergroup::GROUP_USER_PERMISSION_HRM,
+                    ], true)) {
+                        break;
+                    }
+
+                    if (Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION === $role) {
+                        $usergroupRepository->updateUserRole($userId, $groupId, Usergroup::GROUP_USER_PERMISSION_READER);
+
+                        break;
+                    }
+
+                    $usergroupRepository->addUserToGroup(
+                        $userId,
+                        (int) $groupId,
+                        Usergroup::GROUP_PERMISSION_CLOSED === (int) $group->getVisibility()
+                            ? Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION_SENT_BY_USER
+                            : Usergroup::GROUP_USER_PERMISSION_READER
+                    );
 
                     break;
 
@@ -1711,5 +1788,30 @@ class SocialController extends AbstractController
             'acceptDate' => null,
             'message' => '',
         ];
+    }
+
+    private function getModeratedSocialGroup(int $groupId, UsergroupRepository $usergroupRepository): Usergroup
+    {
+        // findGroupById() keeps the lookup inside the current portal.
+        /** @var null|Usergroup $group */
+        $group = $usergroupRepository->findGroupById($groupId);
+        if (null === $group || Usergroup::SOCIAL_CLASS !== $group->getGroupType()) {
+            throw $this->createNotFoundException('Group not found');
+        }
+
+        $this->denyAccessUnlessGranted(UsergroupVoter::EDIT, $group);
+
+        return $group;
+    }
+
+    /**
+     * As in 1.11.x, moderators are named by the group administrator, or a platform administrator.
+     */
+    private function canAddGroupModerators(int $groupId, UsergroupRepository $usergroupRepository): bool
+    {
+        $userId = (int) $this->userHelper->getCurrent()?->getId();
+
+        return $this->isGranted('ROLE_ADMIN')
+            || Usergroup::GROUP_USER_PERMISSION_ADMIN === $usergroupRepository->getUserGroupRole($groupId, $userId);
     }
 }

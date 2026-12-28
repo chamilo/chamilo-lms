@@ -550,7 +550,7 @@ async function fetchPersonalData() {
     personalData.data = await socialService.fetchPersonalData(userId)
   } catch (error) {
     console.error("Error fetching personal data:", error)
-    showErrorNotification("Error fetching personal data.")
+    showErrorNotification(t("Error fetching personal data."))
   }
 }
 
@@ -587,14 +587,14 @@ async function submitPrivacyRequest(requestType) {
   const userId = securityStore.user?.id
   if (!userId) {
     console.warn("User ID is not available yet (submitPrivacyRequest).")
-    showErrorNotification("User ID is not available.")
+    showErrorNotification(t("User ID is not available."))
     return
   }
 
   const explanation = requestType === "delete_account" ? deleteAccountExplanation.value : deleteTermExplanation.value
 
   if (explanation.trim() === "") {
-    showErrorNotification("Explanation is required.")
+    showErrorNotification(t("Explanation is required."))
     return
   }
 
@@ -643,7 +643,7 @@ async function submitPrivacyRequest(requestType) {
     }
   } catch (error) {
     console.error("Error submitting privacy request:", error)
-    showErrorNotification("Error submitting privacy request.")
+    showErrorNotification(t("Error submitting privacy request."))
   } finally {
     if (requestType === "delete_legal") {
       isSubmittingDeleteLegalRequest.value = false
@@ -659,7 +659,7 @@ async function submitAcceptTerm() {
   const userId = securityStore.user?.id
   if (!userId) {
     console.warn("User ID is not available yet (submitAcceptTerm).")
-    showErrorNotification("User ID is not available.")
+    showErrorNotification(t("User ID is not available."))
     return
   }
 
@@ -680,7 +680,7 @@ async function submitAcceptTerm() {
     }
   } catch (error) {
     console.error("Error accepting the term:", error)
-    showErrorNotification("Error accepting the term.")
+    showErrorNotification(t("Error accepting the term."))
   } finally {
     isSubmittingAcceptTerms.value = false
   }
@@ -712,7 +712,7 @@ async function updateUserData() {
     await Promise.all([fetchPersonalData(), fetchTermsAndConditions(), fetchLegalStatus(), fetchExportOptions()])
   } catch (error) {
     console.error("Error updating user data:", error)
-    showErrorNotification("Error updating user data.")
+    showErrorNotification(t("Error updating user data."))
   }
 }
 

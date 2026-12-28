@@ -31,7 +31,7 @@
             <img
               v-if="discussion.sender.illustrationUrl"
               :src="discussion.sender.illustrationUrl"
-              alt="Author avatar"
+              :alt="t('Author avatar')"
             />
             <i
               v-else

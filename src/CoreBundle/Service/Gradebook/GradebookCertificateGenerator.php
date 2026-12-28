@@ -238,6 +238,7 @@ final readonly class GradebookCertificateGenerator
     {
         $document = $category->getDocument();
         $attachedDocumentId = $document instanceof CDocument ? (int) $document->getIid() : null;
+        $document = $category->getCertificateTemplate();
 
         if ($document instanceof CDocument && null !== $this->getDocumentTemplateHtml($category, $document, false)) {
             return [
@@ -286,8 +287,8 @@ final readonly class GradebookCertificateGenerator
      * No-op, returning the existing document, when one is already attached — matching the
      * legacy function's own guard (get_default_certificate_id() short-circuit).
      *
-     * With $source (the base course's certificate, when a session copies its gradebook), the
-     * copy takes that document's content instead of the platform template, as the legacy
+     * With $source (the base course's category, when a session copies its gradebook), the
+     * copy takes the content of its certificate instead of the platform template, as the legacy
      * function did with $fromBaseCourse.
      */
     public function createDefaultCertificateDocument(
@@ -295,14 +296,15 @@ final readonly class GradebookCertificateGenerator
         Course $course,
         ?Session $session,
         User $creator,
-        ?CDocument $source = null,
+        ?GradebookCategory $source = null,
     ): CDocument {
-        $existing = $category->getDocument();
+        $existing = $category->getCertificateTemplate();
         if ($existing instanceof CDocument) {
             return $existing;
         }
 
-        $html = $source instanceof CDocument ? $this->documentRepository->getResourceFileContent($source) : '';
+        $sourceDocument = $source?->getCertificateTemplate();
+        $html = null !== $sourceDocument ? $this->documentRepository->getResourceFileContent($sourceDocument) : '';
         if ('' === trim($html)) {
             $html = $this->getDefaultTemplateHtml();
         }
@@ -504,7 +506,7 @@ final readonly class GradebookCertificateGenerator
 
     private function getTemplateHtml(GradebookCategory $category): string
     {
-        $document = $category->getDocument();
+        $document = $category->getCertificateTemplate();
         if ($document instanceof CDocument) {
             $documentHtml = $this->getDocumentTemplateHtml($category, $document);
             if (null !== $documentHtml) {

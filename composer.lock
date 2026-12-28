@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "f65080549ec81a24bf2ba5716e5ef82a",
+    "content-hash": "a5356c74e97f2c58bad31a79fe6e72a3",
     "packages": [
         {
             "name": "a2lix/auto-form-bundle",

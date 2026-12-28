@@ -24,6 +24,7 @@ final class OnlyofficeSaveAsUrlAllowlistTest extends AbstractApiTest
 {
     private const SAVEAS_FILE = __DIR__.'/../../../public/plugin/Onlyoffice/ajax/saveas.php';
     private const DOCUMENT_MANAGER_FILE = __DIR__.'/../../../public/plugin/Onlyoffice/lib/onlyofficeDocumentManager.php';
+    private const TOOLS_FILE = __DIR__.'/../../../public/plugin/Onlyoffice/lib/onlyofficeTools.php';
 
     public function testSameHostDifferentPortIsRejected(): void
     {
@@ -73,6 +74,37 @@ final class OnlyofficeSaveAsUrlAllowlistTest extends AbstractApiTest
         $source = (string) file_get_contents(self::DOCUMENT_MANAGER_FILE);
 
         $this->assertStringContainsString('OnlyofficeTools::fetchRemoteBinary($templatePath, $appSettings)', $source);
+    }
+
+    /**
+     * fetchRemoteBinary() used to disable TLS certificate verification unconditionally
+     * (CURLOPT_SSL_VERIFYPEER/VERIFYHOST = false), on both the cURL and the stream-context
+     * fallback path, for every call - meaning a machine-in-the-middle between Chamilo and the
+     * document server could intercept/tamper with the connection undetected even over "https".
+     * Verification is now ON by default; only an explicit, deliberate setting can disable it.
+     */
+    public function testTlsVerificationIsOnByDefaultOnBothTheCurlAndStreamPaths(): void
+    {
+        $source = (string) file_get_contents(self::TOOLS_FILE);
+
+        $this->assertStringNotContainsString('CURLOPT_SSL_VERIFYPEER, false', $source);
+        $this->assertStringNotContainsString('CURLOPT_SSL_VERIFYHOST, false', $source);
+        $this->assertStringContainsString('CURLOPT_SSL_VERIFYPEER, $verifyPeer', $source);
+        $this->assertStringContainsString("'verify_peer' => \$verifyPeer", $source);
+        $this->assertStringContainsString("'verify_peer_name' => \$verifyPeer", $source);
+    }
+
+    public function testTlsVerificationCanOnlyBeDisabledByAnExplicitDeliberateSetting(): void
+    {
+        $source = (string) file_get_contents(self::TOOLS_FILE);
+
+        $this->assertStringContainsString('function sslVerificationIsExplicitlyDisabled(', $source);
+        $this->assertStringContainsString("getSetting('onlyoffice_skip_ssl_verification')", $source);
+        // Absent/falsy must mean "verification stays on" - confirmed by the early "method_exists"
+        // false-returning guard, not a bare truthy cast of whatever getSetting() happens to return.
+        $this->assertStringContainsString('if (!method_exists($appSettings, \'getSetting\')) {
+            return false;
+        }', $source);
     }
 
     private function fakeAppSettings(string $documentServerUrl, string $documentServerInternalUrl): object

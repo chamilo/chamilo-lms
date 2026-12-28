@@ -364,7 +364,8 @@ class OnlyofficeTools
                 $visibility = Container::$container->get(SessionVisibilityHelper::class)
                     ->getSessionVisibility($session, $attempt->getUser())
                 ;
-                if (Session::READ_ONLY === $visibility) {
+                // Allowlist: an unexpected visibility state fails closed.
+                if (!in_array($visibility, [Session::AVAILABLE, Session::VISIBLE], true)) {
                     return false;
                 }
             }
@@ -482,6 +483,9 @@ class OnlyofficeTools
             return null;
         }
 
+        $verifyPeer = !self::sslVerificationIsExplicitlyDisabled($appSettings);
+        $caBundle = $verifyPeer ? self::configuredCaBundle($appSettings) : null;
+
         if (function_exists('curl_init')) {
             $ch = curl_init($url);
 
@@ -490,8 +494,11 @@ class OnlyofficeTools
                 curl_setopt($ch, CURLOPT_FOLLOWLOCATION, false);
                 curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 20);
                 curl_setopt($ch, CURLOPT_TIMEOUT, 120);
-                curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-                curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
+                curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, $verifyPeer);
+                curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, $verifyPeer ? 2 : 0);
+                if (null !== $caBundle) {
+                    curl_setopt($ch, CURLOPT_CAINFO, $caBundle);
+                }
 
                 $content = curl_exec($ch);
                 $httpCode = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
@@ -507,16 +514,50 @@ class OnlyofficeTools
             }
         }
 
+        $sslContext = [
+            'verify_peer' => $verifyPeer,
+            'verify_peer_name' => $verifyPeer,
+        ];
+        if (null !== $caBundle) {
+            $sslContext['cafile'] = $caBundle;
+        }
+
         $context = stream_context_create([
             'http' => [
                 'follow_location' => 0,
                 'timeout' => 120,
             ],
+            'ssl' => $sslContext,
         ]);
 
         $content = @file_get_contents($url, false, $context);
 
         return false !== $content ? $content : null;
+    }
+
+    /**
+     * An explicit, deliberate opt-out only - absent or falsy means verification stays ON.
+     */
+    private static function sslVerificationIsExplicitlyDisabled($appSettings): bool
+    {
+        if (!method_exists($appSettings, 'getSetting')) {
+            return false;
+        }
+
+        $value = $appSettings->getSetting('onlyoffice_skip_ssl_verification');
+
+        return in_array($value, ['1', 1, 'true', true, 'yes', 'on'], true);
+    }
+
+    private static function configuredCaBundle($appSettings): ?string
+    {
+        if (!method_exists($appSettings, 'getSetting')) {
+            return null;
+        }
+
+        $path = $appSettings->getSetting('onlyoffice_document_server_ca_bundle');
+
+        return (is_string($path) && '' !== $path && is_readable($path)) ? $path : null;
     }
 
     /**

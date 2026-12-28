@@ -98,6 +98,38 @@ final class CStudioProjectCacheAccessTest extends PluginCharacterizationTestCase
         );
     }
 
+    public function testAssetsAreCopiedFromOwnOrEditableProjectsOnly(): void
+    {
+        $courseA = $this->createCourse('cstudio_copy_course_a');
+        $courseB = $this->createCourse('cstudio_copy_course_b');
+        $teacherB = $this->teacherOf($courseB, 'cstudio_copy_teacher_b');
+        $this->project('teachcs-a', $courseA);
+        $pageB = $this->project('teachcs-b', $courseB);
+
+        $this->loginAs($teacherB);
+
+        $this->assertTrue(oel_can_use_img_cache_file($pageB, 'teachcs-b/photo.png'));
+        $this->assertFalse(oel_can_use_img_cache_file($pageB, 'teachcs-a/photo.png'));
+        $this->assertFalse(oel_can_use_img_cache_file($pageB, './teachcs-a/photo.png'));
+        $this->assertFalse(oel_can_use_img_cache_file($pageB, 'teachcs-b/../teachcs-a/photo.png'));
+        $this->assertFalse(oel_can_use_img_cache_file($pageB, 'teachcs-b\..\teachcs-a\photo.png'));
+        $this->assertFalse(oel_can_use_img_cache_file($pageB, 'photo.png'));
+        $this->assertFalse(oel_can_use_img_cache_file(0, '/photo.png'));
+    }
+
+    public function testEveryCopyFromTheImageCacheChecksItsSourceFolder(): void
+    {
+        $ajax = api_get_path(SYS_PLUGIN_PATH).'CStudio/ajax/';
+
+        foreach (['ajax.upltorender.php', 'teachdoc-render.php', 'inc/teachdoc-render-prepare.php'] as $file) {
+            $this->assertStringContainsString(
+                'oel_can_use_img_cache_file(',
+                (string) file_get_contents($ajax.$file),
+                $file
+            );
+        }
+    }
+
     private function teacherOf(Course $course, string $username): int
     {
         $teacher = $this->createUser($username);

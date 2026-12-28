@@ -6945,5 +6945,8 @@
     "Rejected by an administrator": "Rejected by an administrator",
     "Session requests": "Session requests",
     "Session subscription request": "Session subscription request",
-    "This link is not valid or has expired.": "This link is not valid or has expired."
+    "This link is not valid or has expired.": "This link is not valid or has expired.",
+    "Highlighted in the gradebook": "Highlighted in the gradebook",
+    "Yellow": "Yellow",
+    "Green": "Green"
 }

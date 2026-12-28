@@ -6931,5 +6931,8 @@
     "Waiting for superior": "En attente du supérieur",
     "Seats occupation": "Occupation des places",
     "View session details": "Voir les détails de la session",
-    "View queue for this session": "Voir la file d'attente de cette session"
+    "View queue for this session": "Voir la file d'attente de cette session",
+    "Highlighted in the gradebook": "Surlignage dans le carnet de notes",
+    "Yellow": "Jaune",
+    "Green": "Vert"
 }

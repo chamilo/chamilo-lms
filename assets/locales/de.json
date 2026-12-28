@@ -6699,5 +6699,8 @@
     "Sessions that depend on this session": "Sessions, die von dieser Session abhängen",
     "Delete from group": "Aus Gruppe entfernen",
     "Remove moderator": "Moderator entfernen",
-    "User updated to reader": "Benutzer zum Leser gemacht"
+    "User updated to reader": "Benutzer zum Leser gemacht",
+    "Highlighted in the gradebook": "Markierung im Notenbuch",
+    "Yellow": "Gelb",
+    "Green": "Grün"
 }

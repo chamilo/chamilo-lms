@@ -48185,3 +48185,12 @@ msgstr ""
 
 msgid "View queue for this session"
 msgstr ""
+
+msgid "Highlighted in the gradebook"
+msgstr ""
+
+msgid "Yellow"
+msgstr ""
+
+msgid "Green"
+msgstr ""

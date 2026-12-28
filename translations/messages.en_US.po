@@ -48257,3 +48257,12 @@ msgstr "View session details"
 
 msgid "View queue for this session"
 msgstr "View queue for this session"
+
+msgid "Highlighted in the gradebook"
+msgstr "Highlighted in the gradebook"
+
+msgid "Yellow"
+msgstr "Yellow"
+
+msgid "Green"
+msgstr "Green"

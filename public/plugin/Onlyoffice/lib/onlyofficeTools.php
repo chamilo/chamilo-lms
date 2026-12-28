@@ -19,13 +19,21 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\TrackEAttempt;
 use Chamilo\CoreBundle\Entity\TrackEExercise;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\ExerciseLearnpathVisibilityHelper;
 use Chamilo\CoreBundle\Helpers\SessionVisibilityHelper;
 use Chamilo\CourseBundle\Entity\CQuiz;
 use Chamilo\CourseBundle\Entity\CQuizQuestion;
 use Chamilo\CourseBundle\Entity\CQuizQuestionCategory;
+use Chamilo\CourseBundle\Repository\CQuizRepository;
 
 class OnlyofficeTools
 {
+    /**
+     * The resource-link visibility value meaning "published" - matches
+     * ExerciseRuntimeAnswerProcessor::VISIBILITY_PUBLISHED.
+     */
+    private const VISIBILITY_PUBLISHED = 2;
+
     /**
      * Return button-link to onlyoffice editor for file.
      */
@@ -347,30 +355,63 @@ class OnlyofficeTools
                 return false;
             }
 
-            $quiz = $attempt->getQuiz();
-            if (null === $quiz) {
+            $quizId = (int) ($attempt->getQuiz()?->getIid() ?? 0);
+            if ($quizId <= 0) {
                 return false;
             }
 
-            if (null !== $quiz->getStartTime() && $quiz->getStartTime() > $now) {
-                return false;
-            }
-
-            if (null !== $quiz->getEndTime() && $quiz->getEndTime() < $now) {
-                return false;
-            }
-
+            $course = $attempt->getCourse();
             $session = $attempt->getSession();
-            if (null !== $session) {
-                $visibility = Container::$container->get(SessionVisibilityHelper::class)
-                    ->getSessionVisibility($session, $attempt->getUser())
+
+            // A teacher of the course may always edit their own attempt (e.g. a self-test),
+            // regardless of the student-facing publication/visibility window below - mirrors
+            // ExerciseRuntimeAnswerProcessor's own $canManage bypass for the same reason.
+            $isTeacher = CourseManager::isCourseTeacher((int) $attempt->getUser()->getId(), (int) $course->getId());
+
+            if (!$isTeacher) {
+                $quizRepository = Database::getManager()->getRepository(CQuiz::class);
+                $context = $quizRepository instanceof CQuizRepository
+                    ? $quizRepository->findInCourseContextWithVisibility($quizId, $course, $session)
+                    : null;
+
+                if (null === $context) {
+                    return false;
+                }
+
+                /** @var CQuiz $quiz */
+                $quiz = $context['quiz'];
+                $visible = self::VISIBILITY_PUBLISHED === (int) $context['visibility']
+                    || Container::$container->get(ExerciseLearnpathVisibilityHelper::class)
+                        ->isVisibleThroughLearnpath($quiz, $course, $session)
                 ;
-                if (Session::READ_ONLY === $visibility) {
+
+                if (!$visible) {
+                    return false;
+                }
+
+                if (null !== $quiz->getStartTime() && $quiz->getStartTime() > $now) {
+                    return false;
+                }
+
+                if (null !== $quiz->getEndTime() && $quiz->getEndTime() < $now) {
                     return false;
                 }
             }
 
-            if ($questionId > 0 && !self::questionStillAcceptsAnswer($attempt, $quiz, $questionId)) {
+            if (null !== $session) {
+                $visibility = Container::$container->get(SessionVisibilityHelper::class)
+                    ->getSessionVisibility($session, $attempt->getUser())
+                ;
+                // Allowlist, not a denylist: only a session confirmed AVAILABLE or VISIBLE stays
+                // editable, so an unexpected or future visibility state fails closed by default
+                // instead of needing to be added to a growing list of denied states.
+                if (!in_array($visibility, [Session::AVAILABLE, Session::VISIBLE], true)) {
+                    return false;
+                }
+            }
+
+            $quiz ??= $attempt->getQuiz();
+            if ($questionId > 0 && null !== $quiz && !self::questionStillAcceptsAnswer($attempt, $quiz, $questionId)) {
                 return false;
             }
 
@@ -387,6 +428,10 @@ class OnlyofficeTools
      * Returns null for a resource node that is not a student attempt file at all (a regular
      * document, or an exercise question's own template file), which legitimately has no
      * editability gate to apply here.
+     *
+     * Deliberately does NOT catch a database failure here: that would look identical to "this is
+     * not an attempt file, skip the check" to the caller, silently failing OPEN instead of closed.
+     * The caller must catch and treat a failure as a denial.
      */
     public static function findAttemptOwningResourceNode(int $resourceNodeId): ?TrackEAttempt
     {
@@ -394,22 +439,18 @@ class OnlyofficeTools
             return null;
         }
 
-        try {
-            $attempt = Database::getManager()->createQueryBuilder()
-                ->select('attempt')
-                ->from(TrackEAttempt::class, 'attempt')
-                ->innerJoin('attempt.attemptFiles', 'attemptFile')
-                ->andWhere('IDENTITY(attemptFile.resourceNode) = :resourceNodeId')
-                ->setParameter('resourceNodeId', $resourceNodeId)
-                ->setMaxResults(1)
-                ->getQuery()
-                ->getOneOrNullResult()
-            ;
+        $attempt = Database::getManager()->createQueryBuilder()
+            ->select('attempt')
+            ->from(TrackEAttempt::class, 'attempt')
+            ->innerJoin('attempt.attemptFiles', 'attemptFile')
+            ->andWhere('IDENTITY(attemptFile.resourceNode) = :resourceNodeId')
+            ->setParameter('resourceNodeId', $resourceNodeId)
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getOneOrNullResult()
+        ;
 
-            return $attempt instanceof TrackEAttempt ? $attempt : null;
-        } catch (Throwable $exception) {
-            return null;
-        }
+        return $attempt instanceof TrackEAttempt ? $attempt : null;
     }
 
     /**
@@ -521,7 +562,11 @@ class OnlyofficeTools
 
     /**
      * Fetch remote binary data from an allowed document-server origin only, never following
-     * redirects (a redirect could point somewhere outside the allowlist).
+     * redirects (a redirect could point somewhere outside the allowlist), and with TLS
+     * certificate verification ON by default - never silently disabled platform-wide. An admin
+     * whose document server uses a private CA can point 'onlyoffice_document_server_ca_bundle' at
+     * its bundle; only an explicit, deliberate 'onlyoffice_skip_ssl_verification' setting (off by
+     * default) disables verification entirely, for a self-signed server with no CA to configure.
      */
     public static function fetchRemoteBinary(string $url, $appSettings): ?string
     {
@@ -531,6 +576,9 @@ class OnlyofficeTools
             return null;
         }
 
+        $verifyPeer = !self::sslVerificationIsExplicitlyDisabled($appSettings);
+        $caBundle = $verifyPeer ? self::configuredCaBundle($appSettings) : null;
+
         if (function_exists('curl_init')) {
             $ch = curl_init($url);
 
@@ -539,8 +587,11 @@ class OnlyofficeTools
                 curl_setopt($ch, CURLOPT_FOLLOWLOCATION, false);
                 curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 20);
                 curl_setopt($ch, CURLOPT_TIMEOUT, 120);
-                curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-                curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
+                curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, $verifyPeer);
+                curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, $verifyPeer ? 2 : 0);
+                if (null !== $caBundle) {
+                    curl_setopt($ch, CURLOPT_CAINFO, $caBundle);
+                }
 
                 $content = curl_exec($ch);
                 $httpCode = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
@@ -556,16 +607,50 @@ class OnlyofficeTools
             }
         }
 
+        $sslContext = [
+            'verify_peer' => $verifyPeer,
+            'verify_peer_name' => $verifyPeer,
+        ];
+        if (null !== $caBundle) {
+            $sslContext['cafile'] = $caBundle;
+        }
+
         $context = stream_context_create([
             'http' => [
                 'follow_location' => 0,
                 'timeout' => 120,
             ],
+            'ssl' => $sslContext,
         ]);
 
         $content = @file_get_contents($url, false, $context);
 
         return false !== $content ? $content : null;
+    }
+
+    /**
+     * An explicit, deliberate opt-out only - absent or falsy means verification stays ON.
+     */
+    private static function sslVerificationIsExplicitlyDisabled($appSettings): bool
+    {
+        if (!method_exists($appSettings, 'getSetting')) {
+            return false;
+        }
+
+        $value = $appSettings->getSetting('onlyoffice_skip_ssl_verification');
+
+        return in_array($value, ['1', 1, 'true', true, 'yes', 'on'], true);
+    }
+
+    private static function configuredCaBundle($appSettings): ?string
+    {
+        if (!method_exists($appSettings, 'getSetting')) {
+            return null;
+        }
+
+        $path = $appSettings->getSetting('onlyoffice_document_server_ca_bundle');
+
+        return (is_string($path) && '' !== $path && is_readable($path)) ? $path : null;
     }
 
     /**

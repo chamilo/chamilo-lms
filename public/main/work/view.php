@@ -198,7 +198,7 @@ if (!$canViewWork) {
     api_not_allowed(true);
 }
 
-if ((api_is_allowed_to_edit() || api_is_coach()) || api_is_drh()) {
+if ((api_is_allowed_to_edit() || api_is_coach()) || api_is_hrm_of_course()) {
     $urlDir = api_get_path(WEB_CODE_PATH).'work/work_list_all.php?id='.$folderData['iid'].'&'.api_get_cidreq();
 } else {
     $urlDir = api_get_path(WEB_CODE_PATH).'work/work_list.php?id='.$folderData['iid'].'&'.api_get_cidreq();

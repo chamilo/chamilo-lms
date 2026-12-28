@@ -7134,7 +7134,9 @@ class Tracking
 
         return
             api_is_platform_admin() ||
-            api_is_drh() ||
+            // Without a course nor a session, the calling page narrows the data to what the HR manager follows.
+            (api_is_hrm() && ((0 === $sessionId && 0 === (int) api_get_course_int_id())
+                || api_is_hrm_of_course(null, $sessionId))) ||
             (api_is_session_admin() && self::isSessionAdminAllowedForSession($session, $actor)) ||
             (null !== $session && $session->hasUserAsGeneralCoach($actor)) ||
             api_is_course_tutor() ||

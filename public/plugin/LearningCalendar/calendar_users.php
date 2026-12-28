@@ -36,7 +36,8 @@ if ('POST' === $_SERVER['REQUEST_METHOD']) {
             $identifier = isset($_POST['user_identifier']) ? trim((string) $_POST['user_identifier']) : '';
             $user = $plugin->findUserForCalendarAssignment($identifier);
 
-            if (empty($user)) {
+            // Same answer for an unknown and for an out of reach user, so that ids cannot be probed.
+            if (empty($user) || !$plugin->canAssignUser((int) $user['id'])) {
                 Display::addFlash(Display::return_message($plugin->get_lang('UserNotFound'), 'warning'));
                 header('Location: '.api_get_self().'?id='.$calendarId);
                 exit;

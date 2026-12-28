@@ -6,7 +6,12 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle\Legacy;
 
+use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Exception\NotAllowedException;
+use Chamilo\CourseBundle\Entity\CLp;
+use Chamilo\CourseBundle\Repository\CLpItemRepository;
+use Chamilo\CourseBundle\Repository\CLpRepository;
 use LearningCalendarPlugin;
 use Security;
 
@@ -400,6 +405,74 @@ final class LearningCalendarPluginCharacterizationTest extends PluginCharacteriz
         $this->assertSame([], $this->plugin->findUserForCalendarAssignment("x' OR '1'='1"));
         // PINNED QUIRK: an all-digit identifier is always an id, never a username.
         $this->assertSame([], $this->plugin->findUserForCalendarAssignment('987654321'));
+    }
+
+    // ---------------------------------------------------------------- assignment and lp item scope
+
+    private function enrol(int $userId, int $courseId, int $status): void
+    {
+        $this->conn->executeStatement(
+            'INSERT INTO course_rel_user (c_id, user_id, status, relation_type, sort, user_course_cat, is_tutor, progress)
+             VALUES (?, ?, ?, 0, 0, 0, 0, 0)',
+            [$courseId, $userId, $status]
+        );
+    }
+
+    public function testATeacherOnlyAssignsTheUsersOfTheirCoursesAndNeverTakesOverAnotherCalendar(): void
+    {
+        $teacher = $this->rawUser('lc_s_teacher', ['ROLE_TEACHER'], 1);
+        $learner = $this->rawUser('lc_s_learner');
+        $taken = $this->rawUser('lc_s_taken');
+        $stranger = $this->rawUser('lc_s_stranger');
+        $this->enrol($teacher, 1, 1);
+        $this->enrol($learner, 1, 5);
+        $this->enrol($taken, 1, 5);
+        $this->enrol($stranger, 2, 5);
+        $this->assign($this->calendar('scope_other_author', 1), $taken);
+        $this->assign($this->calendar('scope_own', $teacher), $learner);
+
+        $this->loginAs($teacher);
+        $this->assertTrue($this->plugin->canAssignUser($learner));
+        $this->assertTrue($this->plugin->canAssignUser($teacher));
+        $this->assertFalse($this->plugin->canAssignUser($stranger));
+        $this->assertFalse($this->plugin->canAssignUser($taken));
+        $this->assertFalse($this->plugin->canAssignUser(1));
+
+        $this->loginAs($learner);
+        $this->assertFalse($this->plugin->canAssignUser($learner));
+
+        $this->loginAs(1);
+        $this->assertTrue($this->plugin->canAssignUser($stranger));
+        $this->assertTrue($this->plugin->canAssignUser($taken));
+    }
+
+    public function testOnlyATeacherOfTheCourseOfALearningPathChangesItsItems(): void
+    {
+        $owner = $this->rawUser('lc_lp_owner', ['ROLE_TEACHER'], 1);
+        $foreign = $this->rawUser('lc_lp_foreign', ['ROLE_TEACHER'], 1);
+        $this->enrol($owner, 1, 1);
+        $this->enrol($foreign, 2, 1);
+
+        $container = self::getContainer();
+        $em = $container->get('doctrine')->getManager();
+        $course = $em->find(Course::class, 1);
+        $lp = (new CLp())
+            ->setTitle('lc_scope_lp')
+            ->setParent($course)
+            ->setCreator($em->find(User::class, 1))
+            ->setLpType(CLp::LP_TYPE)
+            ->addCourseLink($course)
+        ;
+        $container->get(CLpRepository::class)->createLp($lp);
+        $itemId = (int) $container->get(CLpItemRepository::class)->getRootItem((int) $lp->getIid())->getIid();
+
+        $this->loginAs($owner);
+        $this->assertTrue($this->plugin->canEditLpItem($itemId));
+        $this->assertFalse($this->plugin->canEditLpItem(987654321));
+        $this->loginAs($foreign);
+        $this->assertFalse($this->plugin->canEditLpItem($itemId));
+        $this->loginAs(1);
+        $this->assertTrue($this->plugin->canEditLpItem($itemId));
     }
 
     // ---------------------------------------------------------------- user events

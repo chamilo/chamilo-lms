@@ -100,6 +100,9 @@ switch ($action) {
         }
         $itemId = isset($_REQUEST['lp_item_id']) ? (int) $_REQUEST['lp_item_id'] : 0;
         $lpId = isset($_REQUEST['lp_id']) ? (int) $_REQUEST['lp_id'] : 0;
+        if (!$plugin->canEditLpItem($itemId)) {
+            api_not_allowed(true);
+        }
         $plugin->toggleVisibility($itemId);
         Display::addFlash(Display::return_message(get_lang('Update successful')));
         $url = api_get_path(WEB_CODE_PATH).

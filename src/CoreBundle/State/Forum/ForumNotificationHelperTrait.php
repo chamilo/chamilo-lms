@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\State\Forum;
 
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
 use Chamilo\CoreBundle\Entity\User;
@@ -339,6 +340,14 @@ trait ForumNotificationHelperTrait
         $authorId = (int) $author->getId();
         $recipientIds = array_values(array_unique(array_map('intval', $recipientIds)));
 
+        // A subscription outlives the enrolment. An open course is read by anyone, so it is left out.
+        if (!$session instanceof Session && !$course->isPublic() && Course::OPEN_PLATFORM !== $course->getVisibility() && [] !== $recipientIds) {
+            $recipientIds = array_values(array_intersect(
+                $recipientIds,
+                $this->getCourseMemberIds($entityManager, $course, $recipientIds),
+            ));
+        }
+
         // The whole course can be subscribed to a group forum, and a user can leave the group.
         if ((int) $forum->getForumOfGroup() > 0 && [] !== $recipientIds) {
             $recipients = array_filter(
@@ -352,6 +361,31 @@ trait ForumNotificationHelperTrait
             $recipientIds,
             static fn (int $recipientId): bool => $recipientId > 0 && $recipientId !== $authorId,
         ));
+    }
+
+    /**
+     * @param int[] $userIds
+     *
+     * @return int[] the given users who are enrolled in the course, and the administrators
+     */
+    private function getCourseMemberIds(EntityManagerInterface $entityManager, Course $course, array $userIds): array
+    {
+        $memberIds = $entityManager->createQueryBuilder()
+            ->select('IDENTITY(rel.user) AS userId')
+            ->from(CourseRelUser::class, 'rel')
+            ->andWhere('rel.course = :course')
+            ->setParameter('course', (int) $course->getId())
+            ->getQuery()
+            ->getSingleColumnResult()
+        ;
+
+        foreach ($entityManager->getRepository(User::class)->findBy(['id' => $userIds]) as $user) {
+            if ($user->isAdmin()) {
+                $memberIds[] = $user->getId();
+            }
+        }
+
+        return array_map('intval', $memberIds);
     }
 
     private function buildForumNotificationContent(

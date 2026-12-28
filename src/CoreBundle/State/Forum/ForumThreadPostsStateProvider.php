@@ -709,6 +709,10 @@ final class ForumThreadPostsStateProvider implements ProviderInterface
             return false;
         }
 
+        if (!$this->isForumOpenForParticipation($forum)) {
+            return false;
+        }
+
         $category = $forum->getForumCategory();
 
         return 1 === (int) ($forum->getAllowEdit() ?? 0)

@@ -233,6 +233,11 @@ class BigUpload
             unlink($tempFilePath);
 
             if ($pluginFileSystem->fileExists($fsDest)) {
+                // Record who uploaded this file under this exact stored name: import.php's
+                // 'present' action (for a zip) checks this before extracting, so a different
+                // user cannot use it as a source just by guessing or observing its filename.
+                $_SESSION['cstudio_uploaded_zip_owner'][$finalName] = api_get_user_id();
+
                 return json_encode(['errorStatus' => 0, 'errorText' => 'OK', 'finalName' => $finalName]);
             }
         }
@@ -271,6 +276,11 @@ class BigUpload
         $stream = fopen($tempName, 'rb');
         $pluginFileSystem->writeStream($fsDest, $stream);
         fclose($stream);
+
+        // Record who uploaded this file under this exact stored name: import.php's 'present'
+        // action (for a zip) checks this before extracting, so a different user cannot use it
+        // as a source just by guessing or observing its filename.
+        $_SESSION['cstudio_uploaded_zip_owner'][$name] = api_get_user_id();
 
         return '<div></div>';
     }

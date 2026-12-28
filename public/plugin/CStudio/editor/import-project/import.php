@@ -162,14 +162,26 @@ if (isset($_GET['id'])) {
 
       <?php
 
-            $tmpFolderW = $idPage.'-'.date('Y').'-'.date('d').'-'.date('H').'-'.date('i').'-'.date('s');
+            // A random suffix, not just idPage + a timestamp: the folder name doubles as a
+        // session-bound capability (see cstudio_import_tmp_folders below), so it must not be
+        // guessable or liable to collide with another import happening at the same second.
+        $tmpFolderW = $idPage.'-'.bin2hex(random_bytes(16));
         $finalPathW = '';
 
         if (isset($_GET['namesrc'])) {
             $namFileZip = $_GET['namesrc'];
             $pluginFileSystem = Container::getPluginsFileSystem();
 
-            if ($pluginFileSystem->fileExists(api_get_folder_imporfiles().$namFileZip)) {
+            // Only the user who uploaded this exact archive (recorded by big-upload.php's
+            // finishUpload()/postUnsupported() at upload time) may extract it: otherwise one
+            // teacher could extract another teacher's uploaded-but-not-yet-imported archive by
+            // guessing or observing its stored filename.
+            $zipIsOwnedByCurrentUser = ($_SESSION['cstudio_uploaded_zip_owner'][$namFileZip] ?? null) === $iduser;
+
+            if ($zipIsOwnedByCurrentUser
+                && $pluginFileSystem->fileExists(api_get_folder_imporfiles().$namFileZip)
+                && !$pluginFileSystem->directoryExists(api_get_folder_importmp().$tmpFolderW)
+            ) {
                 if (class_exists('ZipArchive')) {
                     $zip = new ZipArchive();
                     $tmpZipPath = Container::getCacheDir().'/cstudio_import_'.basename($namFileZip);
@@ -204,6 +216,12 @@ if (isset($_GET['id'])) {
 
                         if ($pluginFileSystem->directoryExists($fsBasePath)) {
                             $finalPathW = $fsBasePath;
+
+                            // The raw uploaded archive is only needed to extract it: once
+                            // extraction has happened, remove it so it doesn't linger as
+                            // separate leftover state alongside the extracted folder.
+                            $pluginFileSystem->delete(api_get_folder_imporfiles().$namFileZip);
+                            unset($_SESSION['cstudio_uploaded_zip_owner'][$namFileZip]);
                         }
                     }
                 }

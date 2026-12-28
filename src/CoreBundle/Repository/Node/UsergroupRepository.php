@@ -456,6 +456,31 @@ class UsergroupRepository extends ResourceRepository
     }
 
     /**
+     * Ids of the classes and social groups the user belongs to, without the pending invitations and requests.
+     *
+     * @return int[]
+     */
+    public function getMemberGroupIds(int $userId): array
+    {
+        $ids = $this->getEntityManager()->createQueryBuilder()
+            ->select('IDENTITY(gu.usergroup)')
+            ->from(UsergroupRelUser::class, 'gu')
+            ->where('gu.user = :userId')
+            ->andWhere('gu.relationType NOT IN (:notMemberTypes)')
+            ->setParameter('userId', $userId)
+            ->setParameter('notMemberTypes', [
+                Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION,
+                Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION_SENT_BY_USER,
+                Usergroup::GROUP_USER_PERMISSION_ANONYMOUS,
+            ])
+            ->getQuery()
+            ->getSingleColumnResult()
+        ;
+
+        return array_map('intval', $ids);
+    }
+
+    /**
      * Ids of the confirmed friends (friends and good friends) of a user: not pending requests,
      * deleted relations, HR managers or bosses.
      *

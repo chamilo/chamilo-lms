@@ -69,7 +69,7 @@ $params = [
 <html>
 <body>
 <form
-    action="<?php echo Security::remove_XSS($tool->getLoginUrl()); ?>"
+    action="<?php echo htmlspecialchars((string) $tool->getLoginUrl(), \ENT_QUOTES); ?>"
     method="post"
     name="lti_1p3_login"
     id="lti_1p3_login"
@@ -78,8 +78,8 @@ $params = [
     <?php foreach ($params as $name => $value) { ?>
         <input
             type="hidden"
-            name="<?php echo Security::remove_XSS($name); ?>"
-            value="<?php echo Security::remove_XSS($value); ?>"
+            name="<?php echo htmlspecialchars((string) $name, \ENT_QUOTES); ?>"
+            value="<?php echo htmlspecialchars((string) $value, \ENT_QUOTES); ?>"
         >
     <?php } ?>
 </form>

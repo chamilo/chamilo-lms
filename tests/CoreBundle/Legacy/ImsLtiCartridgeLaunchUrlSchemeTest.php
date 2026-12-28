@@ -75,6 +75,8 @@ final class ImsLtiCartridgeLaunchUrlSchemeTest extends KernelTestCase
         yield 'file' => ['file:///etc/passwd'];
 
         yield 'no scheme' => ['not-a-url'];
+
+        yield 'html breakout despite http scheme' => ['http://evil.example.com/"><script>alert(1)</script>'];
     }
 
     public function testEmptyContentIsRejected(): void

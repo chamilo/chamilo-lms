@@ -71,10 +71,14 @@ class ExternalToolType extends AbstractType
                 ->add(
                     'launchUrl',
                     UrlType::class,
-                    $this->textFieldOptions(
-                        'Launch URL',
-                        false,
-                        'For LTI 1.3, Launch URL can be completed later after registering Chamilo in the external provider. For LTI 1.0 / 1.1, Launch URL is still required.'
+                    array_merge(
+                        $this->textFieldOptions(
+                            'Launch URL',
+                            false,
+                            'For LTI 1.3, Launch URL can be completed later after registering Chamilo in the external provider. For LTI 1.0 / 1.1, Launch URL is still required.'
+                        ),
+                        // Echoed back into a <form action> at launch time (form.php): only http(s).
+                        ['constraints' => [new Url()]]
                     )
                 )
                 ->add(
@@ -194,25 +198,33 @@ class ExternalToolType extends AbstractType
                 ->add(
                     'loginUrl',
                     UrlType::class,
-                    $this->textFieldOptions(
-                        'Login URL',
-                        false,
-                        null,
-                        [
-                            'data-lti-version-section' => self::VERSION_1P3,
-                        ]
+                    array_merge(
+                        $this->textFieldOptions(
+                            'Login URL',
+                            false,
+                            null,
+                            [
+                                'data-lti-version-section' => self::VERSION_1P3,
+                            ]
+                        ),
+                        // Echoed back into a <form action> at launch time (login.php): only http(s).
+                        ['constraints' => [new Url()]]
                     )
                 )
                 ->add(
                     'redirectUrl',
                     UrlType::class,
-                    $this->textFieldOptions(
-                        'Redirect URL',
-                        false,
-                        null,
-                        [
-                            'data-lti-version-section' => self::VERSION_1P3,
-                        ]
+                    array_merge(
+                        $this->textFieldOptions(
+                            'Redirect URL',
+                            false,
+                            null,
+                            [
+                                'data-lti-version-section' => self::VERSION_1P3,
+                            ]
+                        ),
+                        // Used as a <form action> at auth time (auth.php): only http(s).
+                        ['constraints' => [new Url()]]
                     )
                 )
                 ->add(

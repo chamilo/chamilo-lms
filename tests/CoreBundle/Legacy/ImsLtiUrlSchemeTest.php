@@ -15,14 +15,14 @@ use Symfony\Component\HttpFoundation\Session\Session as HttpSession;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 
 /**
- * getToolPublicKey() fetches a teacher-set JWKS URL server-side. The fetch itself is already
- * SSRF-safe (SafeHttpClientHelper), but the save-time validation used to be plain
- * FILTER_VALIDATE_URL-equivalent syntax checking, which happily accepts "file:///etc/passwd" or
- * any other scheme - ImsLtiPlugin::isSafeJwksUrlScheme() is the guard configure.php now runs
- * before persisting the value, so a bad scheme is rejected with feedback instead of silently
- * stored (and always failing the later fetch).
+ * jwks_url is fetched server-side (ImsLtiPlugin::getToolPublicKey()); the fetch itself is already
+ * SSRF-safe (SafeHttpClientHelper). launch_url, login_url and redirect_url are never fetched
+ * server-side, but are echoed back into a <form action> at launch time (form.php, login.php,
+ * auth.php). All four used to be validated only as FILTER_VALIDATE_URL-equivalent syntax, which
+ * happily accepts "file:///etc/passwd" or any other scheme. ImsLtiPlugin::isHttpUrl() is the guard
+ * configure.php now runs on all four fields, in both the add and edit branches, before persisting.
  */
-final class ImsLtiJwksUrlSchemeTest extends KernelTestCase
+final class ImsLtiUrlSchemeTest extends KernelTestCase
 {
     protected function setUp(): void
     {
@@ -43,7 +43,7 @@ final class ImsLtiJwksUrlSchemeTest extends KernelTestCase
     #[DataProvider('provideSafeUrls')]
     public function testHttpAndHttpsUrlsAreAccepted(string $url): void
     {
-        $this->assertTrue(ImsLtiPlugin::isSafeJwksUrlScheme($url));
+        $this->assertTrue(ImsLtiPlugin::isHttpUrl($url));
     }
 
     public static function provideSafeUrls(): iterable
@@ -56,7 +56,7 @@ final class ImsLtiJwksUrlSchemeTest extends KernelTestCase
     #[DataProvider('provideUnsafeUrls')]
     public function testOtherSchemesAreRejected(string $url): void
     {
-        $this->assertFalse(ImsLtiPlugin::isSafeJwksUrlScheme($url));
+        $this->assertFalse(ImsLtiPlugin::isHttpUrl($url));
     }
 
     public static function provideUnsafeUrls(): iterable
@@ -66,6 +66,8 @@ final class ImsLtiJwksUrlSchemeTest extends KernelTestCase
         yield 'ftp' => ['ftp://internal.example.com/jwks.json'];
 
         yield 'gopher' => ['gopher://127.0.0.1:6379/_FLUSHALL'];
+
+        yield 'javascript' => ['javascript:alert(1)'];
 
         yield 'no scheme at all' => ['not-a-url'];
 

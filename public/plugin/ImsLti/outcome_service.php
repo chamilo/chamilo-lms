@@ -8,6 +8,12 @@ require_once __DIR__.'/OAuth1.php';
 
 header('Content-Type: application/xml');
 
+if (!ImsLtiPlugin::create()->isEnabled()) {
+    http_response_code(403);
+
+    exit;
+}
+
 $url = api_get_path(WEB_PATH).'lti/os';
 
 $em = Database::getManager();

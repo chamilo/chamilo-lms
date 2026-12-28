@@ -233,6 +233,26 @@ function oel_can_edit_page_project($idPage): bool
 }
 
 /**
+ * Whether the current user may edit the project whose files are stored under this local folder. The caches name the
+ * folder of a project in lower case.
+ */
+function oel_can_edit_project_folder(string $localFolder): bool
+{
+    if ('' === $localFolder) {
+        return false;
+    }
+
+    $VDB = new VirtualDatabase();
+    $idProject = (int) $VDB->fetchValue(
+        'SELECT id FROM plugin_oel_tools_teachdoc WHERE LOWER(local_folder) = :folder AND id_parent = 0',
+        'id',
+        ['folder' => strtolower($localFolder)]
+    );
+
+    return oel_can_edit_page_project($idProject);
+}
+
+/**
  * Whether the current user may VIEW (not necessarily edit) the project whose cached assets are
  * stored under this local folder - any member of a course or session the project's learning
  * path is linked into (student or teacher), not only its teachers/coaches. Used by img-cache.php

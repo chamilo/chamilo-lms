@@ -48266,3 +48266,6 @@ msgstr "Yellow"
 
 msgid "Green"
 msgstr "Green"
+
+msgid "Graphviz for sequence diagrams"
+msgstr "Graphviz for sequence diagrams"

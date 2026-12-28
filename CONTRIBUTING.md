@@ -463,6 +463,14 @@ To set `CHAMILO_PHP` for Claude Code only, add it to
 To disable the hook on your machine, add `"disableAllHooks": true` to the same
 file. This also disables all your other Claude Code hooks.
 
+### AI-assisted contributions
+
+We *love* AI and welcome contributions assisted by AI (as should be evident through the fact that we include an AGENTS.md at the root with many hints at how an agent can help you contribute to Chamilo).
+
+AI-assisted contributions are generally better structured and ensure a better respect of our coding conventions, which are difficult to get used to otherwise.
+
+However, we do not accept contributions openly promoting or referring to one specific AI model or company. In our view, this is free advertisement of commercial products (commit messages linking to a specific website or model, considering commit messages stay published forever) and a Free Software project is no place for this.
+
 ## Big changes from 1.x (for developers)
 
 This is a list of structural changes to help developers/maintainers of Chamilo 1.11 find their way in Chamilo 2. It is *not* a features list (refer to `public/documentation/changelog.html` for that).

@@ -984,6 +984,7 @@ class CourseBuilder
                     'audio' => (string) ($it->getAudio() ?? ''),
                     'duration' => method_exists($it, 'getDuration') ? $it->getDuration() : null,
                     'export_allowed' => method_exists($it, 'isExportAllowed') ? (bool) $it->isExportAllowed() : null,
+                    'max_time_allowed' => $it->getMaxTimeAllowed(),
                 ];
             }
 
@@ -1273,6 +1274,7 @@ class CourseBuilder
                 'type' => method_exists($e, 'getType') ? (string) $e->getType() : 'manual',
                 'visible' => method_exists($e, 'getVisible') ? (int) $e->getVisible() : 1,
                 'locked' => method_exists($e, 'getLocked') ? (int) $e->getLocked() : 0,
+                'min_score' => $e->getMinScore(),
             ];
         }
 
@@ -1284,6 +1286,9 @@ class CourseBuilder
                 'weight' => method_exists($l, 'getWeight') ? (float) $l->getWeight() : 0.0,
                 'visible' => method_exists($l, 'getVisible') ? (int) $l->getVisible() : 1,
                 'locked' => method_exists($l, 'getLocked') ? (int) $l->getLocked() : 0,
+                'min_score' => $l->getMinScore(),
+                'points_one' => $l->getPointsOne(),
+                'points_many' => $l->getPointsMany(),
             ];
         }
 
@@ -1295,6 +1300,13 @@ class CourseBuilder
             'weight' => method_exists($cat, 'getWeight') ? (float) $cat->getWeight() : 0.0,
             'visible' => method_exists($cat, 'getVisible') ? (bool) $cat->getVisible() : true,
             'locked' => method_exists($cat, 'getLocked') ? (int) $cat->getLocked() : 0,
+            'certif_min_score' => $cat->getCertifMinScore(),
+            'generate_certificates' => (bool) $cat->getGenerateCertificates(),
+            'certificate_validity_period' => $cat->getCertificateValidityPeriod(),
+            'certificate_document_id' => $cat->getCertificateTemplate()?->getIid(),
+            'is_requirement' => (bool) $cat->getIsRequirement(),
+            'default_lowest_eval_exclude' => $cat->getDefaultLowestEvalExclude(),
+            'calculation_mode' => $cat->getCalculationMode()->value,
             'evaluations' => $evaluations,
             'links' => $links,
         ];
@@ -2423,6 +2435,10 @@ class CourseBuilder
             $qid = (int) $q->getIid();
             $sid = (int) $q->getSurvey()->getIid();
 
+            // The answer that shows this question, by its place: the options have no identifier in a backup.
+            $parentOptions = $q->getParent()?->getOptions()->getValues() ?? [];
+            $parentOptionPosition = array_search($q->getParentOption(), $parentOptions, true);
+
             $answers = [];
             foreach ($q->getOptions() as $opt) {
                 /** @var CSurveyQuestionOption $opt */
@@ -2443,6 +2459,9 @@ class CourseBuilder
                 'shared_question_id' => $q->getSharedQuestionId(),
                 'max_value' => $q->getMaxValue(),
                 'is_required' => (bool) $q->isMandatory(),
+                'source_question_id' => $qid,
+                'parent_question_id' => $q->getParent()?->getIid(),
+                'parent_option_position' => false === $parentOptionPosition ? null : $parentOptionPosition,
                 'answers' => $answers,
             ];
 

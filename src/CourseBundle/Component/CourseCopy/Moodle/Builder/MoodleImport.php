@@ -3868,6 +3868,14 @@ class MoodleImport
                 ],
             ];
 
+            // Only what the backup says: the older ones do not have all of it.
+            $settings = [
+                'theme', 'prerequisite', 'hide_toc_frame', 'seriousgame_mode', 'max_attempts', 'subscribe_users',
+                'subscribe_user_by_date', 'display_not_allowed_lp', 'accumulate_scorm_time', 'accumulate_work_time',
+                'next_lp_id', 'duration', 'auto_forward_video',
+            ];
+            $payload += array_intersect_key($lpRaw, array_flip($settings));
+
             $resources['learnpath'][$lid] = $this->mkLegacyItem('learnpath', $lid, $payload, ['items', 'linked_resources']);
 
             $rawItems = $this->normalizeFinalItemDisplayOrder((array) ($itemsJson['items'] ?? []));
@@ -3933,6 +3941,9 @@ class MoodleImport
                     'parameters' => (string) ($it['parameters'] ?? ''),
                     'launch_data' => (string) ($it['launch_data'] ?? ''),
                     'audio' => (string) ($it['audio'] ?? ''),
+                    'duration' => isset($it['duration']) ? (int) $it['duration'] : null,
+                    'export_allowed' => isset($it['export_allowed']) ? (bool) $it['export_allowed'] : null,
+                    'max_time_allowed' => isset($it['max_time_allowed']) ? (string) $it['max_time_allowed'] : null,
                     '_src' => [
                         'ref' => $srcRef,
                         'path' => $srcPath,

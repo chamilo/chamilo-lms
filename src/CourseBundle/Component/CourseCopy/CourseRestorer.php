@@ -22,6 +22,7 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\Session as SessionEntity;
 use Chamilo\CoreBundle\Entity\Tool;
 use Chamilo\CoreBundle\Entity\User as UserEntity;
+use Chamilo\CoreBundle\Enums\GradebookCalculationMode;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\ChamiloHelper;
 use Chamilo\CoreBundle\Helpers\ResourceUploadDirectory;
@@ -78,6 +79,7 @@ use Chamilo\CourseBundle\Repository\CGlossaryCategoryRepository;
 use Chamilo\CourseBundle\Repository\CGlossaryRepository;
 use Chamilo\CourseBundle\Repository\CLinkCategoryRepository;
 use Chamilo\CourseBundle\Repository\CLinkRepository;
+use Chamilo\CourseBundle\Repository\CLpRepository;
 use Chamilo\CourseBundle\Repository\CWikiCategoryRepository;
 use Chamilo\CourseBundle\Repository\CWikiRepository;
 use DateTime;
@@ -163,6 +165,13 @@ class CourseRestorer
      * @var array<string, string>|null UUID of a source document => address of its copy
      */
     private ?array $copiedDocumentUrls = null;
+
+    /**
+     * The questions of the survey being restored, by the identifier they had.
+     *
+     * @var array<int, array{question: CSurveyQuestion, options: list<CSurveyQuestionOption>, parent: int, position: ?int}>
+     */
+    private array $restoredSurveyQuestions = [];
 
     /**
      * @var array<int, int>
@@ -1391,7 +1400,7 @@ class CourseRestorer
             // Chamilo ZIP exports use 'document' for regular files, while the
             // resource model uses DOCUMENT ('file') or 'html'. Accept both formats.
             $fileType = 'document' === $item->file_type ? DOCUMENT : $item->file_type;
-            if (!\in_array($fileType, [DOCUMENT, 'html'], true)) {
+            if (!\in_array($fileType, [DOCUMENT, 'html', 'video', 'certificate'], true)) {
                 return;
             }
 
@@ -5498,13 +5507,33 @@ class CourseRestorer
                     }
                 }
 
+                $this->restoredSurveyQuestions = [];
                 foreach ($questionIds as $legacyQid) {
                     $this->restore_survey_question((int) $legacyQid, $newId, $sid);
                 }
+                $this->linkConditionalSurveyQuestions($em);
             } catch (Throwable $e) {
                 error_log('COURSE_DEBUG: restore_surveys: failed: '.$e->getMessage());
             }
         }
+    }
+
+    /**
+     * A question that only shows after an answer of another one, once all of them exist.
+     */
+    private function linkConditionalSurveyQuestions(EntityManagerInterface $em): void
+    {
+        foreach ($this->restoredSurveyQuestions as $restored) {
+            $parent = $this->restoredSurveyQuestions[$restored['parent']] ?? null;
+            if (null === $parent) {
+                continue;
+            }
+            $restored['question']->setParent($parent['question']);
+            if (null !== $restored['position']) {
+                $restored['question']->setParentOption($parent['options'][(int) $restored['position']] ?? null);
+            }
+        }
+        $em->flush();
     }
 
     /**
@@ -5585,6 +5614,7 @@ class CourseRestorer
 
             // Options (value NOT NULL: default to 0 if missing)
             $answers = \is_array($q->answers ?? null) ? $q->answers : [];
+            $options = [];
             foreach ($answers as $idx => $answer) {
                 $optText = $rewrite($answer['option_text'] ?? '', ':survey.opt');
                 $value = isset($answer['value']) && null !== $answer['value'] ? (int) $answer['value'] : 0;
@@ -5600,8 +5630,16 @@ class CourseRestorer
                 ;
 
                 $em->persist($opt);
+                $options[] = $opt;
             }
             $em->flush();
+
+            $this->restoredSurveyQuestions[(int) ($q->source_question_id ?? $id)] = [
+                'question' => $question,
+                'options' => $options,
+                'parent' => (int) ($q->parent_question_id ?? 0),
+                'position' => $q->parent_option_position ?? null,
+            ];
 
             $this->course->resources[RESOURCE_SURVEYQUESTION][$id]->destination_id = (int) $question->getIid();
 
@@ -6624,6 +6662,7 @@ class CourseRestorer
             if (method_exists($lp, 'setUseMaxScore') && isset($lpWrap->use_max_score)) {
                 $lp->setUseMaxScore((int) $lpWrap->use_max_score);
             }
+            $this->restoreLearningPathSettings($lp, $lpWrap);
 
             // Optional: set category if categories were restored and repo exists
             if ($lpCatRepo && method_exists($lp, 'setCategory')) {
@@ -6762,6 +6801,15 @@ class CourseRestorer
                     if (isset($it['audio']) && method_exists($item, 'setAudio')) {
                         $item->setAudio((string) $it['audio']);
                     }
+                    if (isset($it['duration'])) {
+                        $item->setDuration((int) $it['duration']);
+                    }
+                    if (isset($it['export_allowed'])) {
+                        $item->setExportAllowed((bool) $it['export_allowed']);
+                    }
+                    if (isset($it['max_time_allowed'])) {
+                        $item->setMaxTimeAllowed((string) $it['max_time_allowed']);
+                    }
 
                     $lpItemRepo->create($item);
                     $parents[$lvl + 1] = $item;
@@ -6888,6 +6936,15 @@ class CourseRestorer
                         if (isset($it['audio']) && method_exists($item, 'setAudio')) {
                             $item->setAudio((string) $it['audio']);
                         }
+                        if (isset($it['duration'])) {
+                            $item->setDuration((int) $it['duration']);
+                        }
+                        if (isset($it['export_allowed'])) {
+                            $item->setExportAllowed((bool) $it['export_allowed']);
+                        }
+                        if (isset($it['max_time_allowed'])) {
+                            $item->setMaxTimeAllowed((string) $it['max_time_allowed']);
+                        }
 
                         $lpItemRepo->create($item);
 
@@ -6933,6 +6990,91 @@ class CourseRestorer
                 'title' => $title,
             ]);
         }
+
+        $this->remapLearningPathReferences($lpBag, $lpRepo, $em);
+    }
+
+    /**
+     * The settings of a learning path that its content does not need. A backup of another version may not have them.
+     */
+    private function restoreLearningPathSettings(CLp $lp, object $source): void
+    {
+        if (isset($source->theme)) {
+            $lp->setTheme((string) $source->theme);
+        }
+        if (isset($source->hide_toc_frame)) {
+            $lp->setHideTocFrame((bool) $source->hide_toc_frame);
+        }
+        if (isset($source->seriousgame_mode)) {
+            $lp->setSeriousgameMode((bool) $source->seriousgame_mode);
+        }
+        if (isset($source->max_attempts)) {
+            $lp->setMaxAttempts((int) $source->max_attempts);
+        }
+        if (isset($source->subscribe_users)) {
+            $lp->setSubscribeUsers((int) $source->subscribe_users);
+        }
+        if (isset($source->subscribe_user_by_date)) {
+            $lp->setSubscribeUserByDate((bool) $source->subscribe_user_by_date);
+        }
+        if (isset($source->display_not_allowed_lp)) {
+            $lp->setDisplayNotAllowedLp((bool) $source->display_not_allowed_lp);
+        }
+        if (isset($source->accumulate_scorm_time)) {
+            $lp->setAccumulateScormTime((int) $source->accumulate_scorm_time);
+        }
+        if (isset($source->accumulate_work_time)) {
+            $lp->setAccumulateWorkTime((int) $source->accumulate_work_time);
+        }
+        if (isset($source->duration)) {
+            $lp->setDuration((int) $source->duration);
+        }
+        if (isset($source->auto_forward_video)) {
+            $lp->setAutoForwardVideo((bool) $source->auto_forward_video);
+        }
+
+        try {
+            if (!empty($source->published_on)) {
+                $lp->setPublishedOn(new DateTime((string) $source->published_on));
+            }
+            if (!empty($source->expired_on)) {
+                $lp->setExpiredOn(new DateTime((string) $source->expired_on));
+            }
+        } catch (Throwable $e) {
+            $this->dlog('LP: date not restored', ['error' => $e->getMessage()]);
+        }
+    }
+
+    /**
+     * The learning path required before another one, and the one that follows it, once all of them exist.
+     *
+     * @param array<int|string, object> $lpBag
+     */
+    private function remapLearningPathReferences(array $lpBag, CLpRepository $lpRepo, EntityManagerInterface $em): void
+    {
+        $destinations = [];
+        foreach ($lpBag as $key => $source) {
+            $destination = (int) ($this->course->resources[RESOURCE_LEARNPATH][$key]->destination_id ?? 0);
+            if ($destination > 0) {
+                $destinations[(int) ($source->source_id ?? $key)] = $destination;
+            }
+        }
+
+        foreach ($lpBag as $key => $source) {
+            $required = $destinations[(int) ($source->prerequisite ?? 0)] ?? 0;
+            $next = $destinations[(int) ($source->next_lp_id ?? 0)] ?? 0;
+            $lp = $required > 0 || $next > 0 ? $lpRepo->find($destinations[(int) ($source->source_id ?? $key)] ?? 0) : null;
+            if (!$lp instanceof CLp) {
+                continue;
+            }
+            if ($required > 0) {
+                $lp->setPrerequisite($required);
+            }
+            if ($next > 0) {
+                $lp->setNextLpId($next);
+            }
+        }
+        $em->flush();
     }
 
     /**
@@ -10243,6 +10385,18 @@ class CourseRestorer
                 ;
 
                 // Optional fields
+                if (isset($c['certif_min_score'])) {
+                    $new->setCertifMinScore((int) $c['certif_min_score']);
+                }
+                $calculationMode = GradebookCalculationMode::tryFrom((string) ($c['calculation_mode'] ?? ''));
+                if (null !== $calculationMode) {
+                    $new->setCalculationMode($calculationMode);
+                }
+                $templateId = $this->gb_resolveDestinationId(RESOURCE_DOCUMENT, (int) ($c['certificate_document_id'] ?? 0));
+                $template = $templateId > 0 ? Container::getDocumentRepository()->find($templateId) : null;
+                if ($template instanceof CDocument && $new->acceptsCertificateTemplate($template)) {
+                    $new->setDocument($template);
+                }
                 if (isset($c['generate_certificates'])) {
                     $new->setGenerateCertificates((bool) $c['generate_certificates']);
                 }
@@ -10434,6 +10588,12 @@ class CourseRestorer
                     }
                     if (isset($l['min_score'])) {
                         $link->setMinScore((float) $l['min_score']);
+                    }
+                    if (isset($l['points_one'])) {
+                        $link->setPointsOne((string) $l['points_one']);
+                    }
+                    if (isset($l['points_many'])) {
+                        $link->setPointsMany((string) $l['points_many']);
                     }
 
                     $em->persist($link);

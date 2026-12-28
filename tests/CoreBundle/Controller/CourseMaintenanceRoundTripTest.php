@@ -7,8 +7,11 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Controller;
 
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\GradebookCategory;
+use Chamilo\CoreBundle\Entity\GradebookEvaluation;
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Enums\GradebookCalculationMode;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CourseBundle\Entity\CAnnouncement;
@@ -16,8 +19,15 @@ use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Entity\CForum;
 use Chamilo\CourseBundle\Entity\CForumCategory;
 use Chamilo\CourseBundle\Entity\CLp;
+use Chamilo\CourseBundle\Entity\CLpItem;
+use Chamilo\CourseBundle\Entity\CSurvey;
+use Chamilo\CourseBundle\Entity\CSurveyQuestion;
+use Chamilo\CourseBundle\Entity\CSurveyQuestionOption;
 use Chamilo\CourseBundle\Repository\CDocumentRepository;
+use Chamilo\CourseBundle\Repository\CLpRepository;
 use Chamilo\Tests\ChamiloTestTrait;
+use DateTime;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -153,6 +163,67 @@ class CourseMaintenanceRoundTripTest extends WebTestCase
         }
     }
 
+    #[DataProvider('waysToMoveACourse')]
+    public function testTheSettingsOfACourseGoWithIt(bool $isBackup): void
+    {
+        $em = $this->getEntityManager();
+        $template = $this->addDocument('My certificate', '<html><body>((user_firstname))</body></html>', ResourceLink::VISIBILITY_PUBLISHED, null, 'certificate');
+        $this->addDocument('clip.mp4', 'a video', ResourceLink::VISIBILITY_PUBLISHED, null, 'video');
+
+        $gradebook = (new GradebookCategory())->setTitle('Course')->setCourse($this->source)->setUser($this->teacher)->setWeight(100)->setVisible(true)
+            ->setGenerateCertificates(true)->setCertifMinScore(70)->setCertificateValidityPeriod(12)->setIsRequirement(true)
+            ->setCalculationMode(GradebookCalculationMode::POINTS_SUM)->setDocument($template)
+        ;
+        $em->persist($gradebook);
+        $em->persist((new GradebookEvaluation())->setTitle('Oral')->setCourse($this->source)->setCategory($gradebook)->setWeight(30)->setMax(20)->setVisible(1)->setType('evaluation')->setLocked(0)->setMinScore(5));
+
+        $first = (new CLp())->setLpType(CLp::LP_TYPE)->setTitle('First')->setMaxAttempts(4)->setSubscribeUsers(1)->setAccumulateWorkTime(60)->setHideTocFrame(true)
+            ->setAutoForwardVideo(true)->setDuration(25)->setPublishedOn(new DateTime('2027-03-04 10:20:00'))->setExpiredOn(new DateTime('2027-04-05 11:30:00'))
+            ->setParent($this->source)->addCourseLink($this->source)
+        ;
+        $lps = self::getContainer()->get(CLpRepository::class);
+        $lps->createLp($first);
+        $second = (new CLp())->setLpType(CLp::LP_TYPE)->setTitle('Second')->setPrerequisite((int) $first->getIid())->setParent($this->source)->addCourseLink($this->source);
+        $lps->createLp($second);
+        $first->setNextLpId((int) $second->getIid());
+        $chapter = (new CLpItem())->setLp($first)->setTitle('Chapter')->setItemType('dir')->setDisplayOrder(1)->setDuration(8)->setExportAllowed(true)->setParent($em->getRepository(CLpItem::class)->findOneBy(['lp' => $first, 'path' => 'root']));
+        $em->persist($chapter);
+        $first->getItems()->add($chapter);
+
+        $survey = (new CSurvey())->setCode('S1')->setTitle('Survey')->setLang('en')->setParent($this->source)->addCourseLink($this->source);
+        $em->persist($survey);
+        $parent = $parentOption = null;
+        foreach (['Do you work?', 'Where?'] as $index => $text) {
+            $question = (new CSurveyQuestion())->setSurvey($survey)->setSurveyQuestion($text)->setSurveyQuestionComment('')->setType('yesno')->setDisplay('vertical')->setSort($index + 1)->setSharedQuestionId(0)->setMaxValue(0)
+                ->setParent($parent)->setParentOption($parentOption)
+            ;
+            $em->persist($question);
+            $survey->getQuestions()->add($question);
+            foreach (['No', 'Yes'] as $sort => $answer) {
+                $option = (new CSurveyQuestionOption())->setSurvey($survey)->setQuestion($question)->setOptionText($answer)->setSort($sort + 1)->setValue($sort);
+                $em->persist($option);
+                $question->getOptions()->add($option);
+                $parentOption = $option;
+            }
+            $parent = $question;
+        }
+        $em->flush();
+
+        $this->moveTheCourse($isBackup);
+
+        $this->assertSame($this->settingsOf($this->source, !$isBackup), $this->settingsOf($this->target, !$isBackup));
+    }
+
+    /**
+     * @return iterable<string, array{0: bool}>
+     */
+    public static function waysToMoveACourse(): iterable
+    {
+        yield 'copy' => [false];
+
+        yield 'backup' => [true];
+    }
+
     public function testAMoodleBackupGoesOutAndComesBack(): void
     {
         $tree = json_encode($this->json('GET', $this->source, '/moodle/export/resources?tools[]=documents'), JSON_THROW_ON_ERROR);
@@ -253,11 +324,49 @@ class CourseMaintenanceRoundTripTest extends WebTestCase
         $this->assertNotNull($this->getEntityManager()->getConnection()->fetchOne('SELECT deleted_at FROM course WHERE id = ?', [$id]));
     }
 
-    private function addDocument(string $title, ?string $content, int $visibility, ?CDocument $folder = null): CDocument
+    private function moveTheCourse(bool $isBackup): void
+    {
+        if (!$isBackup) {
+            $this->send('POST', $this->target, '/copy/execute', ['sourceCourseId' => $this->source->getCode(), 'copyOption' => 'full_copy']);
+            $this->assertResponseIsSuccessful();
+
+            return;
+        }
+
+        $this->send('POST', $this->source, '/moodle/export/execute', ['moodleVersion' => '4', 'scope' => 'full']);
+        $response = $this->client->getResponse();
+        $this->assertInstanceOf(BinaryFileResponse::class, $response);
+        $backup = sys_get_temp_dir().'/cm_trip_'.bin2hex(random_bytes(4)).'.mbz';
+        copy($response->getFile()->getPathname(), $backup);
+        $id = $this->upload($this->target, '/import/upload', $backup, 'course.mbz')['backupId'];
+        $this->json('POST', $this->target, '/import/'.$id.'/restore', ['importOption' => 'full_backup', 'sameFileNameOption' => 2]);
+    }
+
+    /**
+     * @return array<string, list<array<string, mixed>>>
+     */
+    private function settingsOf(Course $course, bool $withTemplate): array
+    {
+        $db = $this->getEntityManager()->getConnection();
+        $in = static fn (string $table): string => " INNER JOIN resource_link l ON l.resource_node_id = $table.resource_node_id WHERE l.c_id = ? AND l.deleted_at IS NULL";
+        $queries = [
+            'videos' => 'SELECT d.title FROM c_document d'.$in('d')." AND d.title = 'clip.mp4'",
+            'gradebook' => 'SELECT g.generate_certificates, g.certif_min_score, g.certificate_validity_period, g.is_requirement, g.calculation_mode'
+                .($withTemplate ? ', d.title AS template, d.filetype' : '').' FROM gradebook_category g LEFT JOIN c_document d ON d.iid = g.document_id WHERE g.c_id = ? AND g.session_id IS NULL',
+            'evaluations' => 'SELECT title, min_score FROM gradebook_evaluation WHERE c_id = ?',
+            'learning paths' => 'SELECT p.title, p.max_attempts, p.subscribe_users, p.accumulate_work_time, p.hide_toc_frame, p.auto_forward_video, p.duration, p.expired_on, p.published_on, r.title AS required, n.title AS next FROM c_lp p LEFT JOIN c_lp r ON r.iid = p.prerequisite LEFT JOIN c_lp n ON n.iid = p.next_lp_id'.$in('p').' ORDER BY p.title',
+            'items' => 'SELECT i.title, i.duration, i.export_allowed FROM c_lp_item i INNER JOIN c_lp p ON p.iid = i.lp_id'.$in('p')." AND i.item_type = 'dir'",
+            'survey' => 'SELECT q.survey_question, p.survey_question AS parent, o.option_text AS answer FROM c_survey_question q INNER JOIN c_survey s ON s.iid = q.survey_id LEFT JOIN c_survey_question p ON p.iid = q.parent_id LEFT JOIN c_survey_question_option o ON o.iid = q.parent_option_id'.$in('s').' ORDER BY q.sort',
+        ];
+
+        return array_map(static fn (string $sql): array => $db->fetchAllAssociative($sql, [$course->getId()]), $queries);
+    }
+
+    private function addDocument(string $title, ?string $content, int $visibility, ?CDocument $folder = null, string $filetype = 'file'): CDocument
     {
         $documents = self::getContainer()->get(CDocumentRepository::class);
         $document = (new CDocument())
-            ->setFiletype(null === $content ? 'folder' : 'file')
+            ->setFiletype(null === $content ? 'folder' : $filetype)
             ->setTitle($title)
             ->setParent($folder ?? $this->source)
             ->setCreator($this->teacher)

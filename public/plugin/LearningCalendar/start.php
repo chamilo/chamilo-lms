@@ -90,7 +90,10 @@ switch ($action) {
     case 'toggle_visibility':
         $itemId = isset($_REQUEST['lp_item_id']) ? $_REQUEST['lp_item_id'] : 0;
         $lpId = isset($_REQUEST['lp_id']) ? $_REQUEST['lp_id'] : 0;
-        $plugin->toggleVisibility($itemId);
+        if (!$plugin->canEditLpItem((int) $itemId)) {
+            api_not_allowed(true);
+        }
+        $plugin->toggleVisibility((int) $itemId);
         Display::addFlash(Display::return_message(get_lang('Update successful')));
         $url = api_get_path(WEB_CODE_PATH).
             'lp/lp_controller.php?action=add_item&type=step&lp_id='.$lpId.'&'.api_get_cidreq();

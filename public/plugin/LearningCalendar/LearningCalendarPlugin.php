@@ -2,7 +2,10 @@
 
 /* For license terms, see /license.txt */
 
+use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Enums\ActionIcon;
+use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CourseBundle\Entity\CLpItem;
 
 /**
  * Class LearningCalendarPlugin.
@@ -495,6 +498,115 @@ class LearningCalendarPlugin extends Plugin
         }
 
         return '';
+    }
+
+    /**
+     * Whether the current user may put a user in a calendar. A teacher only reaches the learners of
+     * the courses and sessions that they teach on the current access URL, and cannot take a user
+     * away from the calendar of another author.
+     */
+    public function canAssignUser(int $userId): bool
+    {
+        if (api_is_platform_admin()) {
+            return true;
+        }
+
+        $currentUserId = api_get_user_id();
+        if (empty($currentUserId) || empty($userId) || !api_is_teacher()) {
+            return false;
+        }
+
+        $assignment = $this->getUserCalendar($userId);
+        if (!empty($assignment)) {
+            $calendar = $this->getCalendar($assignment['calendar_id']);
+            if (!empty($calendar) && (int) $calendar['author_id'] !== $currentUserId) {
+                return false;
+            }
+        }
+
+        if ($userId === $currentUserId) {
+            return true;
+        }
+
+        $courseUser = Database::get_main_table(TABLE_MAIN_COURSE_USER);
+        $courseUrl = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_COURSE);
+        $sessionCourseUser = Database::get_main_table(TABLE_MAIN_SESSION_COURSE_USER);
+        $sessionUser = Database::get_main_table(TABLE_MAIN_SESSION_USER);
+        $sessionUrl = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_SESSION);
+
+        $sql = "SELECT 1 FROM $courseUser t
+                INNER JOIN $courseUser u ON u.c_id = t.c_id
+                INNER JOIN $courseUrl url ON url.c_id = t.c_id AND url.access_url_id = :url
+                WHERE t.user_id = :teacher AND t.status = :teacherStatus AND t.relation_type <> :hrm
+                    AND u.user_id = :user AND u.status = :learner AND u.relation_type <> :hrm
+                UNION
+                SELECT 1 FROM $sessionCourseUser t
+                INNER JOIN $sessionCourseUser u ON u.session_id = t.session_id AND u.c_id = t.c_id
+                INNER JOIN $sessionUrl url ON url.session_id = t.session_id AND url.access_url_id = :url
+                WHERE t.user_id = :teacher AND t.status = :courseCoach
+                    AND u.user_id = :user AND u.status = :student
+                UNION
+                SELECT 1 FROM $sessionUser t
+                INNER JOIN $sessionCourseUser u ON u.session_id = t.session_id
+                INNER JOIN $sessionUrl url ON url.session_id = t.session_id AND url.access_url_id = :url
+                WHERE t.user_id = :teacher AND t.relation_type = :generalCoach
+                    AND u.user_id = :user AND u.status = :student";
+
+        return false !== Database::getManager()->getConnection()->fetchOne($sql, [
+            'url' => api_get_current_access_url_id(),
+            'teacher' => $currentUserId,
+            'user' => $userId,
+            'teacherStatus' => COURSEMANAGER,
+            'hrm' => COURSE_RELATION_TYPE_RRHH,
+            'learner' => STUDENT,
+            'courseCoach' => Session::COURSE_COACH,
+            'generalCoach' => Session::GENERAL_COACH,
+            'student' => Session::STUDENT,
+        ]);
+    }
+
+    /**
+     * Whether the current user may change a learning path item: platform admin, teacher of a course
+     * that holds its learning path, or coach of the session that holds it.
+     */
+    public function canEditLpItem(int $itemId): bool
+    {
+        $item = Container::getEntityManager()->find(CLpItem::class, $itemId);
+        if (null === $item) {
+            return false;
+        }
+
+        if (api_is_platform_admin()) {
+            return true;
+        }
+
+        $userId = api_get_user_id();
+        $resourceNode = $item->getLp()->getResourceNode();
+        if (empty($userId) || null === $resourceNode) {
+            return false;
+        }
+
+        $connection = Database::getManager()->getConnection();
+        foreach ($resourceNode->getResourceLinks() as $link) {
+            $course = $link->getCourse();
+            if (null === $course) {
+                continue;
+            }
+
+            $isTeacher = false !== $connection->fetchOne(
+                'SELECT 1 FROM '.Database::get_main_table(TABLE_MAIN_COURSE_USER).'
+                WHERE user_id = ? AND c_id = ? AND status = ? AND relation_type <> ?',
+                [$userId, $course->getId(), COURSEMANAGER, COURSE_RELATION_TYPE_RRHH]
+            );
+            $session = $link->getSession();
+            if ($isTeacher
+                || (null !== $session && api_is_coach((int) $session->getId(), (int) $course->getId(), false))
+            ) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

@@ -223,6 +223,32 @@ trait AnnouncementAccessHelperTrait
         return false;
     }
 
+    /**
+     * Reaching the users of all the sessions of the course, or their HR managers, goes beyond the context of the
+     * announcement. Learners allowed to post announcements cannot, and neither can anybody from a group.
+     */
+    private function canSendBeyondAnnouncementContext(
+        Security $security,
+        Course $course,
+        ?Session $session,
+        ?CGroup $group,
+    ): bool {
+        if ($group instanceof CGroup) {
+            return false;
+        }
+
+        if ($security->isGranted('ROLE_ADMIN') || $security->isGranted('ROLE_CURRENT_COURSE_TEACHER')) {
+            return true;
+        }
+
+        $user = $security->getUser();
+        if ($user instanceof User && $course->hasUserAsTeacher($user)) {
+            return true;
+        }
+
+        return $session instanceof Session && $security->isGranted('ROLE_CURRENT_COURSE_SESSION_TEACHER');
+    }
+
     private function canDeleteAllAnnouncements(
         Security $security,
         SettingsManager $settingsManager,

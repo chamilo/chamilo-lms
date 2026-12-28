@@ -2651,7 +2651,7 @@ if ($allow && (api_is_drh() || api_is_platform_admin())) {
         $followedUserId = $userFollowed['user_id'];
         $url = api_get_path(WEB_CODE_PATH).'tracking/messages.php?from_user='.$studentId.'&to_user='.$followedUserId;
         $link = Display::url(
-            $userFollowed['complete_name'],
+            htmlspecialchars((string) $userFollowed['complete_name'], ENT_QUOTES, 'UTF-8'),
             $url
         );
         $table->setCellContents($row, $column, $link);

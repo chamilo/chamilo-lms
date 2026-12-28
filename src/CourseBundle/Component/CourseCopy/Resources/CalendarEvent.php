@@ -39,6 +39,11 @@ class CalendarEvent extends Resource
     public $all_day;
 
     /**
+     * The color in the calendar.
+     */
+    public ?string $color = null;
+
+    /**
      * The attachment path.
      */
     public $attachment_path;

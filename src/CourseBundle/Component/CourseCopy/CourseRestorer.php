@@ -35,6 +35,7 @@ use Chamilo\CoreBundle\Tool\User;
 use Chamilo\CourseBundle\Entity\CAnnouncement;
 use Chamilo\CourseBundle\Entity\CAnnouncementAttachment;
 use Chamilo\CourseBundle\Entity\CAssignment;
+use Chamilo\CourseBundle\Entity\CAssignmentRelDocument;
 use Chamilo\CourseBundle\Entity\CAssignmentSettings;
 use Chamilo\CourseBundle\Entity\CAttendance;
 use Chamilo\CourseBundle\Entity\CAttendanceCalendar;
@@ -2128,8 +2129,8 @@ class CourseRestorer
                     $existingForum->setForumOfGroup('0');
                     $existingForum->setForumGroupPublicPrivate('public');
                     $existingForum->setModerated((bool) ($p['moderated'] ?? false));
-                    $existingForum->setStartTime($this->toUtcDateTime($p['start_time'] ?? null));
-                    $existingForum->setEndTime($this->toUtcDateTime($p['end_time'] ?? null));
+                    $existingForum->setStartTime($this->toUtcDateTimeOrNull($p['start_time'] ?? null));
+                    $existingForum->setEndTime($this->toUtcDateTimeOrNull($p['end_time'] ?? null));
 
                     $em->flush();
 
@@ -2172,8 +2173,9 @@ class CourseRestorer
             $forum->setForumOfGroup('0');
             $forum->setForumGroupPublicPrivate('public');
             $forum->setModerated((bool) ($p['moderated'] ?? false));
-            $forum->setStartTime($this->toUtcDateTime($p['start_time'] ?? null));
-            $forum->setEndTime($this->toUtcDateTime($p['end_time'] ?? null));
+            $forum->setLocked((int) ($p['locked'] ?? 0));
+            $forum->setStartTime($this->toUtcDateTimeOrNull($p['start_time'] ?? null));
+            $forum->setEndTime($this->toUtcDateTimeOrNull($p['end_time'] ?? null));
             $forum->setParent($dstCategory);
 
             $forum->addCourseLink($courseEntity, $sessionEntity);
@@ -2258,9 +2260,15 @@ class CourseRestorer
             ->setThreadQualifyMax((float) ($p['thread_qualify_max'] ?? 0))
             ->setThreadWeight((float) ($p['thread_weight'] ?? 0))
             ->setThreadPeerQualify((bool) ($p['thread_peer_qualify'] ?? false))
+            ->setLocked((int) ($p['locked'] ?? 0))
             ->setParent($forum)
             ->addCourseLink($course, $session)
         ;
+
+        $closeDate = $this->toUtcDateTimeOrNull($p['thread_close_date'] ?? null);
+        if (null !== $closeDate) {
+            $thread->setThreadCloseDate($closeDate);
+        }
 
         $threadRepo->create($thread);
         $em->flush();
@@ -3589,6 +3597,9 @@ class CourseRestorer
 
             $entity->setStartDate($start);
             $entity->setEndDate($end);
+            if (!empty($raw->color)) {
+                $entity->setColor((string) $raw->color);
+            }
 
             $em->persist($entity);
             $em->flush();
@@ -3759,6 +3770,14 @@ class CourseRestorer
                 'filename' => $filename,
             ]);
         };
+
+        foreach ((array) ($raw->attachments ?? []) as $attachment) {
+            $persistAttachmentFromFile(
+                rtrim((string) ($this->course->backup_path ?? ''), '/').'/'.$attachment['path'],
+                $attachment['filename'],
+                $attachment['comment']
+            );
+        }
 
         // modern backup fields on object
         if (!empty($raw->attachment_path)) {
@@ -8524,6 +8543,11 @@ class CourseRestorer
         }
     }
 
+    private function toUtcDateTimeOrNull(mixed $value): ?DateTime
+    {
+        return empty($value) ? null : $this->toUtcDateTime($value);
+    }
+
     /**
      * Normalize any value (string|DateTimeInterface|timestamp|null) into a UTC DateTime.
      *
@@ -8916,7 +8940,11 @@ class CourseRestorer
                         ->setGroupCategoryWorkId($groupCategoryWorkId)
                         ->setPostGroupId($postGroupId)
                         ->setUser($creatorRef)
+                        ->setDuration(isset($p['duration']) ? (int) $p['duration'] : null)
                     ;
+                    if (isset($p['view_properties'])) {
+                        $pub->setViewProperties((bool) $p['view_properties']);
+                    }
 
                     $pub->setParent($courseEntity);
                     $pub->addCourseLink($courseEntity, $sessionEntity);
@@ -8933,6 +8961,12 @@ class CourseRestorer
                     ;
 
                     $em->persist($assignment);
+                    foreach ((array) ($p['documents'] ?? []) as $documentId) {
+                        $document = $em->find(CDocument::class, $this->gb_resolveDestinationId(RESOURCE_DOCUMENT, (int) $documentId));
+                        if (null !== $document) {
+                            $em->persist((new CAssignmentRelDocument())->setPublication($pub)->setDocument($document));
+                        }
+                    }
                     $em->flush();
 
                     $ensureSessionOnlyLink($pub);

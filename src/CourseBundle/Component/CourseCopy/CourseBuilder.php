@@ -28,6 +28,7 @@ use Chamilo\CourseBundle\Component\CourseCopy\Resources\Thematic;
 use Chamilo\CourseBundle\Entity\CAnnouncement;
 use Chamilo\CourseBundle\Entity\CAnnouncementAttachment;
 use Chamilo\CourseBundle\Entity\CAssignment;
+use Chamilo\CourseBundle\Entity\CAssignmentRelDocument;
 use Chamilo\CourseBundle\Entity\CAssignmentSettings;
 use Chamilo\CourseBundle\Entity\CAttendance;
 use Chamilo\CourseBundle\Entity\CAttendanceCalendar;
@@ -1424,6 +1425,12 @@ class CourseBuilder
                 'student_delete_own_publication' => (bool) ($pub->getStudentDeleteOwnPublication() ?? false),
 
                 'extensions' => (string) ($pub->getExtensions() ?? ''),
+                'view_properties' => $pub->getViewProperties(),
+                'duration' => $pub->getDuration(),
+                'documents' => array_map(
+                    static fn (CAssignmentRelDocument $relation): int => (int) $relation->getDocument()->getIid(),
+                    $this->em->getRepository(CAssignmentRelDocument::class)->findBy(['publication' => $pub], ['iid' => 'ASC'])
+                ),
                 'group_category_work_id' => 0,
                 'post_group_id' => 0,
             ];
@@ -2144,6 +2151,7 @@ class CourseBuilder
                 $firstComment,
                 $allDay
             );
+            $export->color = $ev->getColor();
 
             $this->course->add_resource($export);
         }
@@ -3173,6 +3181,7 @@ class CourseBuilder
                 'forum_of_group' => '0',
                 'forum_group_public_private' => 'public',
                 'moderated' => (int) ($f->isModerated() ? 1 : 0),
+                'locked' => $f->getLocked(),
                 'start_time' => $this->fmtDate($f->getStartTime()),
                 'end_time' => $this->fmtDate($f->getEndTime()),
             ];
@@ -3239,6 +3248,8 @@ class CourseBuilder
                 'thread_qualify_max' => (float) $t->getThreadQualifyMax(),
                 'thread_weight' => (float) $t->getThreadWeight(),
                 'thread_peer_qualify' => (int) ($t->isThreadPeerQualify() ? 1 : 0),
+                'locked' => $t->getLocked(),
+                'thread_close_date' => $this->fmtDate($t->getThreadCloseDate()),
             ];
 
             $legacyCourse->resources[RESOURCE_FORUMTOPIC][$id] =

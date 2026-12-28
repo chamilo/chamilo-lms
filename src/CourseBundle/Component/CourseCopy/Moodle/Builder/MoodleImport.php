@@ -13,6 +13,7 @@ use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\ChamiloHelper;
 use Chamilo\CourseBundle\Component\CourseCopy\BackupArchive;
 use Chamilo\CourseBundle\Component\CourseCopy\Course;
+use Chamilo\CourseBundle\Component\CourseCopy\Moodle\Activities\CourseMetaExport;
 use Chamilo\CourseBundle\Entity\CCourseDescription;
 use Chamilo\CourseBundle\Entity\CForum;
 use Chamilo\CourseBundle\Entity\CForumCategory;
@@ -150,16 +151,8 @@ class MoodleImport
             'course_settings'     => [],
         ];
 
-        // 5) Ensure a default Forum Category (fallback)
-        $defaultForumCatId = 1;
-        $resources['Forum_Category'][$defaultForumCatId] = $this->mkLegacyItem('Forum_Category', $defaultForumCatId, [
-            'id'          => $defaultForumCatId,
-            'cat_title'   => 'General',
-            'cat_comment' => '',
-            'title'       => 'General',
-            'description' => '',
-        ]);
-        if ($this->debug) { error_log("MBZ[$rid] forum.default_category id={$defaultForumCatId}"); }
+        // 5) Settings that Moodle does not have (only in the backups of Chamilo)
+        $activitySettings = $this->readActivitySettings($workDir);
 
         // 6) Ensure document working dirs
         $this->ensureDir($workDir.'/document');
@@ -253,13 +246,14 @@ class MoodleImport
                         $title
                     );
                     $descId = $this->nextId($resources['course_descriptions']);
-                    $resources['course_descriptions'][$descId] = $this->mkLegacyItem('course_descriptions', $descId, [
+                    $sourceDescId = (int) $this->extractActivitySourceMeta($moduleXml)['source_id'];
+                    $resources['course_descriptions'][$descId] = $this->mkLegacyItem('course_descriptions', $descId, array_merge([
                         'title'            => $title,
                         'content'          => $html,
                         'description_type' => CCourseDescription::TYPE_CUSTOM,
                         'progress'         => 0,
                         'source_id'        => $descId,
-                    ]);
+                    ], $activitySettings['course_description'][$sourceDescId] ?? []));
                     if ($this->debug) { error_log("MBZ[$rid] label -> course_descriptions id={$descId} title=".json_encode($title)); }
                     break;
                 }
@@ -393,26 +387,29 @@ class MoodleImport
                         $resources['Forum_Category'][$catId] = $this->mkLegacyItem('Forum_Category', $catId, [
                             'id'          => $catId,
                             'cat_title'   => ('' !== $catTitle ? $catTitle : ('Category '.$catId)),
-                            'cat_comment' => '',
+                            'cat_comment' => (string) ($activitySettings['Forum_Category'][$catId]['cat_comment'] ?? ''),
                             'title'       => ('' !== $catTitle ? $catTitle : ('Category '.$catId)),
                             'description' => '',
                         ]);
                         if ($this->debug) { error_log("MBZ[$rid] forum -> created Forum_Category id={$catId} title=".json_encode($catTitle)); }
                     }
-                    $dstCatId = $catId > 0 ? $catId : $defaultForumCatId;
+                    // Without a category, the restorer uses the general one.
+                    $dstCatId = max(0, $catId);
+                    $sourceForumId = (int) $this->extractActivitySourceMeta($moduleXml)['source_id'];
 
                     $fid = $this->nextId($resources['forum']);
-                    $resources['forum'][$fid] = $this->mkLegacyItem('forum', $fid, [
+                    $resources['forum'][$fid] = $this->mkLegacyItem('forum', $fid, array_merge([
                         'id'             => $fid,
                         'forum_title'    => (string) ($f['name'] ?? 'Forum'),
                         'forum_comment'  => (string) ($f['description'] ?? ''),
                         'forum_category' => $dstCatId,
                         'default_view'   => 'flat',
-                    ]);
+                        'source_id'      => $sourceForumId > 0 ? $sourceForumId : $fid,
+                    ], $activitySettings['forum'][$sourceForumId] ?? []));
 
                     $forumContent = $this->readForumDiscussions($moduleXml, $fid);
                     foreach ($forumContent['threads'] as $threadId => $threadPayload) {
-                        $resources['thread'][$threadId] = $this->mkLegacyItem('thread', (int) $threadId, $threadPayload);
+                        $resources['thread'][$threadId] = $this->mkLegacyItem('thread', (int) $threadId, array_merge($threadPayload, $activitySettings['thread'][$threadId] ?? []));
                     }
                     foreach ($forumContent['posts'] as $postId => $postPayload) {
                         $resources['post'][$postId] = $this->mkLegacyItem('post', (int) $postId, $postPayload);
@@ -452,7 +449,7 @@ class MoodleImport
                         $resources['Link_Category'][$catId] = $this->mkLegacyItem('Link_Category', $catId, [
                             'id'          => $catId,
                             'title'       => ('' !== $catTitle ? $catTitle : ('Category '.$catId)),
-                            'description' => '',
+                            'description' => (string) ($activitySettings['Link_Category'][$catId]['description'] ?? ''),
                         ]);
                         if ($this->debug) { error_log("MBZ[$rid] url -> created Link_Category id={$catId} title=".json_encode($catTitle)); }
                     }
@@ -468,9 +465,9 @@ class MoodleImport
                         'source_activity_id' => (int) ($u['source_activity_id'] ?? 0),
                         'source_moduleid' => (int) ($u['source_moduleid'] ?? 0),
                         'title' => $linkTitle,
-                        'description' => '',
+                        'description' => (string) ($activitySettings['link'][$sourceLinkId]['description'] ?? $u['description'] ?? ''),
                         'url' => $urlVal,
-                        'target' => '',
+                        'target' => (string) ($activitySettings['link'][$sourceLinkId]['target'] ?? ''),
                         'category_id' => $catId,
                         'on_homepage' => false,
                     ]);
@@ -616,6 +613,7 @@ class MoodleImport
                     if (!empty($w)) {
                         $wid = $this->nextId($resources['works']);
                         $resources['works'][$wid] = $this->mkLegacyItem('works', $wid, $w);
+                        $resources['works'][$wid]->params = $activitySettings['work'][$w['source_id']] ?? [];
                         if ($this->debug) { error_log("MBZ[$rid] assign -> works id={$wid}"); }
                         if ($sectionId > 0 && isset($lpMap[$sectionId])) {
                             $lpMap[$sectionId]['items'][] = [
@@ -739,6 +737,8 @@ class MoodleImport
                 error_log("MBZ[$rid] after.documentMeta counts ".json_encode($counts, JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES));
             }
         }
+
+        $this->linkAssignmentDocuments($resources);
 
         // 8.1) Import quizzes from meta when present (skipping XML ensured above)
         if ($hasQuizMeta) {
@@ -870,7 +870,8 @@ class MoodleImport
         $events = $this->readCourseEvents($workDir);
         foreach ($events as $e) {
             $eid = $this->nextId($resources['events']);
-            $resources['events'][$eid] = $this->mkLegacyItem('events', $eid, $e);
+            $e = array_merge($e, $activitySettings['calendar_event'][$e['source_id']] ?? []);
+            $resources['events'][$eid] = $this->mkLegacyItem('events', $eid, $e, ['attachments']);
         }
         if ($this->debug) { error_log("MBZ[$rid] events.added count=".count($events)); }
 
@@ -1095,11 +1096,82 @@ class MoodleImport
 
         return [
             'name' => ('' !== $name ? $name : 'Forum'),
-            'description' => $description,
+            'description' => $this->withoutChamiloComments($description),
             'type' => ('' !== $type ? $type : 'general'),
             'category_id' => $catId,
             'category_title' => $catTitle,
         ];
+    }
+
+    /**
+     * Settings written by CourseMetaExport, by type of resource and id in the source course.
+     *
+     * @return array<string, array<int, array<string, mixed>>>
+     */
+    private function readActivitySettings(string $workDir): array
+    {
+        $file = rtrim($workDir, '/').'/chamilo/course/activities.json';
+        $rows = is_file($file) ? ($this->readJsonFile($file)['activities'] ?? null) : null;
+
+        $settings = [];
+        foreach (CourseMetaExport::ACTIVITY_SETTINGS as $type => $names) {
+            foreach (\is_array($rows[$type] ?? null) ? $rows[$type] : [] as $id => $values) {
+                if (!\is_array($values)) {
+                    continue;
+                }
+                $values = array_intersect_key($values, array_flip($names));
+                $lists = array_filter([
+                    'documents' => array_filter((array) ($values['documents'] ?? []), 'is_string'),
+                    'attachments' => $this->readEventAttachments((array) ($values['attachments'] ?? [])),
+                ]);
+                unset($values['documents'], $values['attachments']);
+                $settings[$type][(int) $id] = array_filter($values, 'is_scalar') + $lists;
+            }
+        }
+
+        return $settings;
+    }
+
+    /**
+     * @return list<array{path: string, filename: string, comment: string}>
+     */
+    private function readEventAttachments(array $rows): array
+    {
+        $attachments = [];
+        foreach ($rows as $row) {
+            $path = \is_array($row) && \is_string($row['path'] ?? null) ? $row['path'] : '';
+            $filename = \is_array($row) && \is_string($row['filename'] ?? null) ? basename(str_replace('\\', '/', $row['filename'])) : '';
+            if ('' === $filename || !preg_match('#^chamilo/calendar_event/\d+$#D', $path)) {
+                continue;
+            }
+            $attachments[] = ['path' => $path, 'filename' => $filename, 'comment' => \is_string($row['comment'] ?? null) ? $row['comment'] : ''];
+        }
+
+        return $attachments;
+    }
+
+    /**
+     * The backup names the documents of an assignment by their uuid: change it for their place in this backup.
+     */
+    private function linkAssignmentDocuments(array $resources): void
+    {
+        $documents = [];
+        foreach ((array) ($resources['document'] ?? []) as $id => $document) {
+            $uuid = (string) ($document->resource_node_uuid ?? '');
+            if ('' !== $uuid) {
+                $documents[$uuid] = (int) $id;
+            }
+        }
+        foreach ((array) ($resources['works'] ?? []) as $work) {
+            if (isset($work->params['documents'])) {
+                $work->params['documents'] = array_values(array_intersect_key($documents, array_flip($work->params['documents'])));
+            }
+        }
+    }
+
+    private function withoutChamiloComments(string $html): string
+    {
+        return rtrim((string) preg_replace('/\s*<!--\s*CHAMILO2:.*?-->/su', '', $html));
     }
 
     /**
@@ -1220,6 +1292,8 @@ class MoodleImport
         return [
             'name' => $name,
             'url' => $url,
+            // The description of a link is shown as plain text
+            'description' => trim(html_entity_decode(strip_tags($intro), ENT_QUOTES)),
             'category_id' => $catId,
             'category_title' => $catTitle,
             'source_id' => (int) ($meta['source_id'] ?? 0),
@@ -3545,6 +3619,7 @@ class MoodleImport
             $visible   = (int) $visibleV ? 1 : 0;
 
             $out[] = [
+                'source_id'   => (int) $ev->getAttribute('id'),
                 'name'        => '' !== $name ? $name : 'Event',
                 'description' => $desc,
                 'timestart'   => $timestart,
@@ -4103,7 +4178,10 @@ class MoodleImport
         ];
 
         $indexSourceIds = static function (array &$target, int $bagId, $wrap): void {
-            $ids = [(int) $bagId];
+            // The items of a learning path say the id of the source course: it goes before
+            // the position in the backup, which can be the same number as another resource.
+            $isFree = !isset($target[$bagId]);
+            $ids = [];
             if (\is_object($wrap)) {
                 $ids[] = (int) ($wrap->source_id ?? 0);
                 $ids[] = (int) ($wrap->id ?? 0);
@@ -4123,9 +4201,12 @@ class MoodleImport
                 $ids[] = (int) ($wrap['iid'] ?? 0);
             }
             foreach ($ids as $sid) {
-                if ($sid > 0) {
+                if ($sid > 0 && $sid !== $bagId) {
                     $target[$sid] = $bagId;
                 }
+            }
+            if ($isFree) {
+                $target[$bagId] = $bagId;
             }
         };
 
@@ -4520,6 +4601,13 @@ class MoodleImport
                 'question_orders' => [],
                 'question_category_counts' => (array) ($quizArr['question_category_counts'] ?? []),
             ];
+            // Only what the backup says: the older ones do not have all of it.
+            $payload += array_intersect_key($quizArr, array_flip([
+                'hide_question_type', 'prevent_backwards', 'show_previous_button', 'notifications', 'autolaunch',
+                'hide_attempts_table', 'page_result_configuration', 'display_chart_degree_certainty',
+                'send_email_chart_degree_certainty', 'not_display_balance_percentage_categorie_question',
+                'display_chart_degree_certainty_category', 'gather_questions_categories', 'duration',
+            ]));
 
             $localIds = [];
             $localOrder = [];
@@ -5884,7 +5972,8 @@ class MoodleImport
 
             if ($versionsElement instanceof DOMElement) {
                 foreach ($versionsElement->getElementsByTagName('version') as $versionNode) {
-                    if (!$versionNode instanceof DOMElement) {
+                    // Each version has inside its number, in an element with the same name.
+                    if (!$versionNode instanceof DOMElement || $versionNode->parentNode !== $versionsElement) {
                         continue;
                     }
                     $hasVersions = true;
@@ -6140,7 +6229,7 @@ class MoodleImport
         $xp  = new \DOMXPath($doc);
 
         // files/file with these conditions
-        $q = sprintf("//files/file[component='mod_forum' and filearea='post' and itemid='%d']", $postId);
+        $q = sprintf("//files/file[component='mod_forum' and (filearea='attachment' or filearea='post') and itemid='%d']", $postId);
         $list = $xp->query($q);
 
         if ($list->length === 0) { return []; }
@@ -6157,8 +6246,8 @@ class MoodleImport
             $contenthash = (string) ($f->getElementsByTagName('contenthash')->item(0)?->nodeValue ?? '');
             $filesize    = (int)    ($f->getElementsByTagName('filesize')->item(0)?->nodeValue ?? 0);
 
-            // Moodle file path inside backup: files/aa/bb/<contenthash>
-            $src = $this->confineToWorkDir($exportRoot, rtrim($exportRoot, '/').'/files/'.substr($contenthash, 0, 2).'/'.substr($contenthash, 2, 2).'/'.$contenthash);
+            // Moodle file path inside backup: files/aa/<contenthash>
+            $src = $this->contentHashPath(rtrim($exportRoot, '/'), $contenthash);
             $dst = $destBase.'/'.$filename;
 
             if ('' !== $src && is_file($src)) {

@@ -71,12 +71,9 @@ class Imscc13Import
      * Validates the manifest and triggers the converter pipeline that creates
      * Chamilo resources (documents, links, forums, quizzes).
      *
-     * After the standard converter runs, a "best-effort" importer kicks in for
-     * types not (yet) handled by the converter:
-     *   - imswl_xmlv1p1 (Web Links)  -> Links tool
-     *   - imsdt_xmlv1p1 (Discussions)-> Forum + Thread + Post
+     * @return array{imported: array<string, int>, failures: list<array{type: string, title: string, reason: string}>}
      */
-    public function execute(string $extractedDir): void
+    public function execute(string $extractedDir): array
     {
         $manifest = Cc1p3Convert::getManifest($extractedDir);
         if (!$manifest || !is_file($manifest)) {
@@ -118,33 +115,15 @@ class Imscc13Import
 
         self::assertResourceFsWritable();
 
-        // Standard converter pipeline (keep existing behavior)
-        try {
-            $cc = new Cc1p3Convert($manifest);
-            if ($cc->isAuth()) {
-                // CC with basiclti/authorization not supported in this importer
-                throw new RuntimeException('Protected Common Cartridge is not supported.');
-            }
-            $cc->generateImportData();
-            $this->log('imscc13: converter pipeline executed', 'info');
-        } catch (Throwable $e) {
-            // We don't fail; we will try our best-effort importer below.
-            $this->log('imscc13: converter pipeline failed; falling back to built-in importer', 'warn', [
-                'error' => $e->getMessage(),
-            ]);
+        $cc = new Cc1p3Convert($manifest);
+        if ($cc->isAuth()) {
+            // CC with basiclti/authorization not supported in this importer
+            throw new RuntimeException('Protected Common Cartridge is not supported.');
         }
+        $result = $cc->generateImportData();
+        $this->log('imscc13: import finished', 'info', $result);
 
-        // --- Best-effort importer for WebLinks + Discussions (non-destructive) ---
-        try {
-            $added = $this->bestEffortImportLinksAndDiscussions($manifest, $extractedDir);
-            $this->log('imscc13: best-effort import finished', 'info', $added);
-            // If nothing was added, that's fine (converter may have handled it).
-        } catch (Throwable $e) {
-            $this->log('imscc13: best-effort importer failed', 'error', [
-                'error' => $e->getMessage(),
-            ]);
-            // Do not rethrow; execute() must remain resilient.
-        }
+        return $result;
     }
 
     /**

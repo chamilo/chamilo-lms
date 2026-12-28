@@ -6890,5 +6890,13 @@
     "Sessions that depend on this session": "Sessions qui dépendent de cette session",
     "Delete from group": "Désinscrire du groupe",
     "Remove moderator": "Supprimer modérateur",
-    "User updated to reader": "Utilisateur assigné comme lecteur"
+    "User updated to reader": "Utilisateur assigné comme lecteur",
+    "Not imported": "Non importé",
+    "The file is missing from the package or is damaged.": "Le fichier est absent du paquet ou endommagé.",
+    "The web address is not valid.": "L'adresse web n'est pas valide.",
+    "It has no questions that can be imported.": "Il ne contient aucune question pouvant être importée.",
+    "This type of question cannot be imported, or it has no right answer.": "Ce type de question ne peut pas être importé, ou n'a pas de bonne réponse.",
+    "This type of content cannot be imported.": "Ce type de contenu ne peut pas être importé.",
+    "Nothing was imported.": "Rien n'a été importé.",
+    "Documents, links and forums are exported. Tests are not exported.": "Les documents, les liens et les forums sont exportés. Les exercices ne sont pas exportés."
 }

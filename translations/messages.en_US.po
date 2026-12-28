@@ -47993,3 +47993,27 @@ msgstr "Image Block"
 
 msgid "Button Block"
 msgstr "Button Block"
+
+msgid "Not imported"
+msgstr "Not imported"
+
+msgid "The file is missing from the package or is damaged."
+msgstr "The file is missing from the package or is damaged."
+
+msgid "The web address is not valid."
+msgstr "The web address is not valid."
+
+msgid "It has no questions that can be imported."
+msgstr "It has no questions that can be imported."
+
+msgid "This type of question cannot be imported, or it has no right answer."
+msgstr "This type of question cannot be imported, or it has no right answer."
+
+msgid "This type of content cannot be imported."
+msgstr "This type of content cannot be imported."
+
+msgid "Nothing was imported."
+msgstr "Nothing was imported."
+
+msgid "Documents, links and forums are exported. Tests are not exported."
+msgstr "Documents, links and forums are exported. Tests are not exported."

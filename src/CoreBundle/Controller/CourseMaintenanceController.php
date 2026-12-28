@@ -918,7 +918,7 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
         return $this->json([
             'defaults' => ['scope' => 'full'],
             'supportedTypes' => Cc13Capabilities::exportableTypes(),
-            'message' => 'Common Cartridge 1.3: documents (webcontent) and links (HTML stub as webcontent). Forums not exported yet.',
+            'message' => 'Documents, links and forums are exported. Tests are not exported.',
         ]);
     }
 
@@ -1132,14 +1132,19 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
             }
 
             $importer = new Imscc13Import();
-            $importer->execute($extractDir);
 
-            Imscc13Import::rrmdir($extractDir);
-            @unlink($tmpZip);
+            try {
+                $result = $importer->execute($extractDir);
+            } finally {
+                Imscc13Import::rrmdir($extractDir);
+                @unlink($tmpZip);
+            }
 
             return $this->json([
                 'ok' => true,
                 'message' => 'CC 1.3 import completed successfully.',
+                'imported' => $result['imported'],
+                'failures' => $result['failures'],
             ]);
         } catch (Throwable $e) {
             return $this->jsonError('CC 1.3 import failed: '.$e->getMessage(), 500);

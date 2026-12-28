@@ -6902,5 +6902,13 @@
     "Sessions that depend on this session": "Sessions that depend on this session",
     "Delete from group": "Delete from group",
     "Remove moderator": "Remove moderator",
-    "User updated to reader": "User updated to reader"
+    "User updated to reader": "User updated to reader",
+    "Not imported": "Not imported",
+    "The file is missing from the package or is damaged.": "The file is missing from the package or is damaged.",
+    "The web address is not valid.": "The web address is not valid.",
+    "It has no questions that can be imported.": "It has no questions that can be imported.",
+    "This type of question cannot be imported, or it has no right answer.": "This type of question cannot be imported, or it has no right answer.",
+    "This type of content cannot be imported.": "This type of content cannot be imported.",
+    "Nothing was imported.": "Nothing was imported.",
+    "Documents, links and forums are exported. Tests are not exported.": "Documents, links and forums are exported. Tests are not exported."
 }

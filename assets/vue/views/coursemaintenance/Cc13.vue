@@ -174,7 +174,9 @@
                       <!-- grandchildren (if any) -->
                       <div
                         v-for="grand in kids(kids(cat)[0])"
-                        v-if="Array.isArray(kids(cat)) && kids(cat).some(n => Array.isArray(kids(n)) && kids(n).length)"
+                        v-if="
+                          Array.isArray(kids(cat)) && kids(cat).some((n) => Array.isArray(kids(n)) && kids(n).length)
+                        "
                         :key="`${group.type}:${cat.id}:${grand.id}`"
                         class="ms-10 flex items-center gap-2 px-2 py-0.5 text-caption text-gray-90"
                       >
@@ -210,11 +212,8 @@
             />
           </div>
 
-          <p
-            v-if="serverMessage"
-            class="mt-2 text-caption"
-          >
-            {{ serverMessage }}
+          <p class="mt-2 text-caption">
+            {{ t("Documents, links and forums are exported. Tests are not exported.") }}
           </p>
         </div>
 
@@ -265,6 +264,20 @@
     >
       {{ notice }}
     </BaseMessage>
+    <BaseMessage
+      v-if="failures.length"
+      :title="t('Not imported')"
+      type="warning"
+    >
+      <ul class="list-disc pl-5">
+        <li
+          v-for="(failure, index) in failures"
+          :key="index"
+        >
+          {{ describeFailure(failure) }}
+        </li>
+      </ul>
+    </BaseMessage>
     <MaintenanceLoader v-if="loadingExport || loadingImport" />
   </div>
 </template>
@@ -299,7 +312,7 @@ const loadingResources = ref(false)
 
 const error = ref("")
 const notice = ref("")
-const serverMessage = ref("")
+const failures = ref([])
 
 const tree = ref([])
 const warnings = ref([])
@@ -385,14 +398,7 @@ const selectedCount = computed(() => {
 })
 
 /** Load export options + tree. */
-async function loadOptionsAndTree() {
-  try {
-    const opts = await svc.cc13ExportOptions(node.value)
-    serverMessage.value = opts?.message || ""
-  } catch (_) {
-    /* ignore */
-  }
-
+async function loadTree() {
   try {
     loadingResources.value = true
     const res = await svc.cc13ExportResources(node.value)
@@ -437,8 +443,7 @@ async function doExport() {
 
     if (scope.value === "selected") {
       const resSel = buildCc13SelectionPayload()
-      const total =
-        Object.values(resSel).reduce((acc, obj) => acc + Object.keys(obj || {}).length, 0)
+      const total = Object.values(resSel).reduce((acc, obj) => acc + Object.keys(obj || {}).length, 0)
       if (total === 0) {
         throw new Error(t("Please select at least one exportable resource (document, web link, discussion,...)."))
       }
@@ -455,15 +460,58 @@ async function doExport() {
   }
 }
 
+/** "Documents: 2, Links: 1", without the parts that the package does not have */
+function describeImported(imported) {
+  return [
+    [t("Documents"), imported.documents],
+    [t("Links"), imported.links],
+    [t("Forums"), imported.forums],
+    [t("Tests"), imported.tests],
+    [t("Questions"), imported.questions],
+  ]
+    .filter(([, count]) => count > 0)
+    .map(([label, count]) => `${label}: ${count}`)
+    .join(", ")
+}
+
+/** What was not imported, and why */
+function describeFailure({ type, title, reason }) {
+  const label = {
+    document: t("Documents"),
+    link: t("Links"),
+    forum: t("Forums"),
+    test: t("Tests"),
+    question: t("Questions"),
+    question_bank: t("Questions"),
+  }[type]
+  const why =
+    {
+      file_missing: t("The file is missing from the package or is damaged."),
+      invalid_address: t("The web address is not valid."),
+      no_questions: t("It has no questions that can be imported."),
+      question_type: t("This type of question cannot be imported, or it has no right answer."),
+      unsupported: t("This type of content cannot be imported."),
+    }[reason] || t("Unexpected error")
+
+  return [label, title, why].filter(Boolean).join(" – ")
+}
+
 /** Execute import */
 async function doImport() {
   error.value = ""
   notice.value = ""
+  failures.value = []
   try {
     if (!file.value) throw new Error(t("Please choose a .imscc or .zip file."))
     loadingImport.value = true
     const res = await svc.cc13Import(node.value, file.value)
-    notice.value = res.message || t("Import finished")
+    failures.value = res.failures || []
+    const imported = describeImported(res.imported || {})
+    if (imported) {
+      notice.value = `${t("Import finished")}. ${imported}`
+    } else {
+      error.value = t("Nothing was imported.")
+    }
   } catch (e) {
     error.value = e?.response?.data?.error || e.message || t("Import failed.")
   } finally {
@@ -471,5 +519,5 @@ async function doImport() {
   }
 }
 
-onMounted(loadOptionsAndTree)
+onMounted(loadTree)
 </script>

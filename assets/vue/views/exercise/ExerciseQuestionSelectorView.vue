@@ -321,7 +321,7 @@
                         icon="copy"
                         only-icon
                         size="small"
-                        type="warning"
+                        type="secondary-text"
                         @click="duplicateQuestion(question)"
                       />
                       <BaseButton

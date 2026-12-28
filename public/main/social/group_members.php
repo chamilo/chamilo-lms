@@ -35,15 +35,8 @@ if (empty($group_id)) {
         api_get_user_id(),
         $group_id
     );
-    if (!in_array(
-        $user_role,
-        [
-            GROUP_USER_PERMISSION_ADMIN,
-            GROUP_USER_PERMISSION_MODERATOR,
-            GROUP_USER_PERMISSION_READER,
-        ]
-    )
-    ) {
+    // Role 0 means reader and also no relation at all: is_group_member() checks the relation.
+    if (!$userGroup->is_group_member($group_id)) {
         api_not_allowed(true);
     }
 }

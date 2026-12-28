@@ -6,6 +6,7 @@
  * @author Julio Montoya <gugli100@gmail.com>
  */
 
+use Chamilo\CoreBundle\Entity\Usergroup;
 use Chamilo\CoreBundle\Enums\ObjectIcon;
 use Chamilo\CoreBundle\Enums\ActionIcon;
 
@@ -55,7 +56,8 @@ if (isset($_GET['action']) && 'accept' === $_GET['action']) {
     $user_join = intval($_GET['u']);
     //if i'm a moderator
     if ($usergroup->isGroupModerator($group_id)) {
-        $usergroup->update_user_role($user_join, $group_id);
+        // The Vue page does not read the legacy reader role (0) as a member.
+        $usergroup->update_user_role($user_join, $group_id, Usergroup::GROUP_USER_PERMISSION_READER);
         Display::addFlash(Display::return_message(get_lang('The user has been added')));
     }
 }

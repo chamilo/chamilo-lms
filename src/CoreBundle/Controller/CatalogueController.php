@@ -12,11 +12,11 @@ use Chamilo\CoreBundle\Entity\CatalogueSessionRelAccessUrlRelUsergroup;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
-use Chamilo\CoreBundle\Entity\UsergroupRelUser;
 use Chamilo\CoreBundle\Entity\UserRelCourseVote;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\CourseHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
+use Chamilo\CoreBundle\Repository\Node\UsergroupRepository;
 use Chamilo\CoreBundle\Repository\SessionRepository;
 use Chamilo\CoreBundle\Repository\TrackECourseAccessRepository;
 use Chamilo\CoreBundle\Repository\UserRelCourseVoteRepository;
@@ -80,13 +80,12 @@ class CatalogueController extends AbstractController
     }
 
     #[Route('/sessions-list', name: 'chamilo_core_catalogue_sessions_list', methods: ['GET'])]
-    public function listSessions(): JsonResponse
+    public function listSessions(UsergroupRepository $usergroupRepository): JsonResponse
     {
         $user = $this->userHelper->getCurrent();
         $accessUrl = $this->accessUrlHelper->getCurrent();
 
         $relRepo = $this->em->getRepository(CatalogueSessionRelAccessUrlRelUsergroup::class);
-        $userGroupRepo = $this->em->getRepository(UsergroupRelUser::class);
         $voteRepo = $this->em->getRepository(UserRelCourseVote::class);
 
         $relations = $relRepo->findBy(['accessUrl' => $accessUrl]);
@@ -94,8 +93,7 @@ class CatalogueController extends AbstractController
         if (empty($relations)) {
             $sessions = $this->sessionRepository->findAll();
         } else {
-            $userGroups = $userGroupRepo->findBy(['user' => $user]);
-            $userGroupIds = array_map(fn ($ug) => $ug->getUsergroup()->getId(), $userGroups);
+            $userGroupIds = null === $user ? [] : $usergroupRepository->getMemberGroupIds((int) $user->getId());
 
             $visibleSessions = [];
 

@@ -844,7 +844,7 @@ class SocialController extends AbstractController
                 'itemPicture' => $usergroupRepository->getUsergroupPicture($group->getId()),
                 'content' => $group->getDescription(),
                 'date' => $group->getCreatedAt()->format('Y-m-d H:i:s'),
-                'canAccept' => $isGroupVisible,
+                'canAccept' => true,
                 'canDeny' => true,
             ];
         }
@@ -1010,7 +1010,7 @@ class SocialController extends AbstractController
             return $this->json(['error' => 'Missing parameters'], Response::HTTP_BAD_REQUEST);
         }
 
-        $group = $usergroupRepository->find((int) $groupId);
+        $group = $usergroupRepository->findGroupById((int) $groupId);
         if (null === $group) {
             return $this->json(['error' => 'Group not found'], Response::HTTP_NOT_FOUND);
         }
@@ -1025,7 +1025,7 @@ class SocialController extends AbstractController
         try {
             switch ($action) {
                 case 'accept':
-                    $userRole = $usergroupRepository->getUserGroupRole($groupId, $userId);
+                    $userRole = $usergroupRepository->getUserGroupRole((int) $groupId, $userId);
                     // Only an invitation sent by a group admin or moderator can be accepted by the user.
                     if (Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION === $userRole) {
                         $usergroupRepository->updateUserRole($userId, $groupId, Usergroup::GROUP_USER_PERMISSION_READER);
@@ -1038,14 +1038,22 @@ class SocialController extends AbstractController
                         return $this->json(['error' => 'Not allowed'], Response::HTTP_FORBIDDEN);
                     }
 
-                    if (null === $usergroupRepository->getUserGroupRole($groupId, $userId)) {
-                        $usergroupRepository->addUserToGroup(
-                            $userId,
-                            $groupId,
-                            Usergroup::GROUP_PERMISSION_CLOSED === (int) $group->getVisibility()
-                                ? Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION_SENT_BY_USER
-                                : Usergroup::GROUP_USER_PERMISSION_READER
-                        );
+                    $isOpen = Usergroup::GROUP_PERMISSION_OPEN === (int) $group->getVisibility();
+                    $newRole = match ($usergroupRepository->getUserGroupRole((int) $groupId, $userId)) {
+                        null => $isOpen
+                            ? Usergroup::GROUP_USER_PERMISSION_READER
+                            : Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION_SENT_BY_USER,
+                        // The legacy pages store a reader as 0. An invited user accepts the invitation.
+                        0, Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION => Usergroup::GROUP_USER_PERMISSION_READER,
+                        // A request to a closed group waits for a moderator.
+                        Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION_SENT_BY_USER => $isOpen
+                            ? Usergroup::GROUP_USER_PERMISSION_READER
+                            : null,
+                        default => null,
+                    };
+
+                    if (null !== $newRole) {
+                        $usergroupRepository->updateUserRole($userId, (int) $groupId, $newRole);
                     }
 
                     break;

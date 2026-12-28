@@ -31,7 +31,7 @@
       v-if="!groupInfo.isMember"
       class="text-center"
     >
-      <div v-if="![4, 3].includes(groupInfo.role)">
+      <div v-if="groupInfo.role !== 3">
         <BaseButton
           :label="t('Join group')"
           class="mt-4"
@@ -40,7 +40,7 @@
           @click="joinGroup"
         />
       </div>
-      <div v-else-if="groupInfo.role === 3">
+      <div v-else>
         <BaseButton
           :label="t('You have been invited to join this group')"
           class="mt-4"
@@ -103,6 +103,7 @@
         @click="joinGroup"
       />
     </div>
+    <p v-else>{{ t("You already sent an invitation") }}</p>
   </div>
 </template>
 

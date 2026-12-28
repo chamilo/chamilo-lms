@@ -183,12 +183,21 @@ class UsergroupRepository extends ResourceRepository
 
     public function findGroupById($id)
     {
-        return $this->createQueryBuilder('ug')
+        $qb = $this->createQueryBuilder('ug')
             ->where('ug.id = :id')
             ->setParameter('id', $id)
-            ->getQuery()
-            ->getOneOrNullResult()
         ;
+
+        if ($this->accessUrlHelper->isMultiple()) {
+            $accessUrl = $this->accessUrlHelper->getCurrent();
+
+            $qb->innerJoin('ug.urls', 'u')
+                ->andWhere('u.url = :urlId')
+                ->setParameter('urlId', $accessUrl->getId())
+            ;
+        }
+
+        return $qb->getQuery()->getOneOrNullResult();
     }
 
     public function searchGroups(string $searchTerm): array
@@ -443,6 +452,31 @@ class UsergroupRepository extends ResourceRepository
         $result = $qb->getQuery()->getOneOrNullResult();
 
         return $result ? $result['relationType'] : null;
+    }
+
+    /**
+     * Ids of the classes and social groups the user belongs to, without the pending invitations and requests.
+     *
+     * @return int[]
+     */
+    public function getMemberGroupIds(int $userId): array
+    {
+        $ids = $this->_em->createQueryBuilder()
+            ->select('IDENTITY(gu.usergroup)')
+            ->from(UsergroupRelUser::class, 'gu')
+            ->where('gu.user = :userId')
+            ->andWhere('gu.relationType NOT IN (:notMemberTypes)')
+            ->setParameter('userId', $userId)
+            ->setParameter('notMemberTypes', [
+                Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION,
+                Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION_SENT_BY_USER,
+                Usergroup::GROUP_USER_PERMISSION_ANONYMOUS,
+            ])
+            ->getQuery()
+            ->getSingleColumnResult()
+        ;
+
+        return array_map('intval', $ids);
     }
 
     public function isGroupModerator(int $groupId, int $userId): bool

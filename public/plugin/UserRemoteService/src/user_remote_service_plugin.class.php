@@ -681,8 +681,12 @@ class UserRemoteServicePlugin extends Plugin
             $html .= '<td class="px-4 py-3">'.$this->getServiceRolesCellHtml($service, $roleOptions).'</td>';
             $html .= '<td class="px-4 py-3"><code class="break-all rounded bg-gray-10 px-2 py-1 text-xs text-gray-90">'.$this->escape($redirectUrl).'</code></td>';
             $html .= '<td class="px-4 py-3">';
-            $html .= '<code class="break-all rounded bg-gray-10 px-2 py-1 text-xs text-gray-90">'.$this->escape($service->getVerificationKey($this->salt())).'</code>';
-            $html .= '<p class="mt-1 text-xs text-gray-90">'.$this->escape($this->get_lang('VerificationKeyHelp')).'</p>';
+            if ($this->isConfigured()) {
+                $html .= '<code class="break-all rounded bg-gray-10 px-2 py-1 text-xs text-gray-90">'.$this->escape($service->getVerificationKey($this->salt())).'</code>';
+                $html .= '<p class="mt-1 text-xs text-gray-90">'.$this->escape($this->get_lang('VerificationKeyHelp')).'</p>';
+            } else {
+                $html .= '<p class="text-xs text-gray-90">'.$this->escape($this->get_lang('ConfigureSaltFirst')).'</p>';
+            }
             $html .= '</td>';
             $html .= '<td class="px-4 py-3 text-end">';
             $html .= '<div class="inline-flex items-center gap-2">';

@@ -67,3 +67,12 @@ Security notes
 - The plugin only signs the current authenticated user and redirects/embeds the configured service.
 - Only a platform administrator (never a session administrator) may manage remote services, since
   a service is visible platform-wide, to every matching user including other platform admins.
+
+Upgrading from an older version
+--------------------------------
+
+Older versions signed with the salt directly (`password_verify($salt.$userId, $hash)`), so every
+already-configured remote service already knows the salt value. **Rotate the Salt setting after
+upgrading** - this invalidates whatever the old services learned, and you will then need to give
+each one its newly derived "Verification key" (shown per service in the administration page)
+again.

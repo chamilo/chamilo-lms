@@ -481,6 +481,10 @@ class ExternalToolType extends AbstractType
 
             if (!empty($cartridgeUrl)) {
                 $tool->setLaunchUrl($cartridgeUrl);
+            } else {
+                $form->get('launchUrl')->addError(
+                    new FormError('The cartridge could not be read, or its launch URL is not valid.')
+                );
             }
         }
     }

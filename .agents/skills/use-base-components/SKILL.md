@@ -21,7 +21,7 @@ allowed-tools:
   - Bash
 ---
 
-Review the Vue file(s) referenced in `$ARGUMENTS` (or the currently open file if no argument is given)
+Review the Vue file(s) that the user names (or the currently open file if they name none)
 and replace every native HTML form element with the appropriate `Base*` component from
 `assets/vue/components/basecomponents/`. Follow the mapping and rules below exactly.
 

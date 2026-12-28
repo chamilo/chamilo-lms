@@ -568,7 +568,7 @@ Legacy admin tools that assign many-to-many relations (users↔URLs, courses↔U
 
 ### Base components (forms, tables, buttons, dialogs)
 
-**Authoritative reference: the `use-base-components` skill** (`.claude/skills/use-base-components/SKILL.md`).
+**Authoritative reference: the `use-base-components` skill** (`.agents/skills/use-base-components/SKILL.md`).
 It auto-invokes whenever you create or edit a Vue interface and documents every `Base*`
 component's API, the native-element → `Base*` mapping, the label-translation rule, and which
 components are globally registered (so you don't import them). When building UI, follow it.
@@ -680,7 +680,7 @@ The `title` defaults to `t("Confirmation")` and `message` defaults to `t("Please
 
 ### Breadcrumbs
 
-**Authoritative reference: the `vue-breadcrumb` skill** (`.claude/skills/vue-breadcrumb/SKILL.md`).
+**Authoritative reference: the `vue-breadcrumb` skill** (`.agents/skills/vue-breadcrumb/SKILL.md`).
 It auto-invokes whenever you add a Vue route, and documents each declaration, the translation-key
 rule, the traps and how to test a trail.
 

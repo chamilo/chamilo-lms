@@ -8,7 +8,7 @@ description: >
   Playwright/Gherkin test suite for it in tests/playwright/features/. Use when
   the user describes a feature and asks for test coverage, wants to "add
   tests for X", asks to confirm a feature "keeps working", or runs
-  /add-feature-test. Companion to the Playwright section of CLAUDE.md.
+  /add-feature-test. Companion to the Playwright section of AGENTS.md.
 ---
 
 # Add Feature Test
@@ -75,7 +75,7 @@ the reference examples for this.
    constantly (name→title renames, dead pages, changed widgets, typo'd step
    phrases that never even matched in the original suite).
 3. If genuinely new (nothing in either place — e.g. a feature added since
-   then), design scenarios from CLAUDE.md's own mandatory
+   then), design scenarios from AGENTS.md's own mandatory
    rule (it applies here too): cover create/read/update/delete at
    minimum; run the full scenario set once per role if the page is reachable
    by more than one role; add an explicit access-denied scenario for
@@ -212,7 +212,7 @@ Other recurring traps to actively check for:
   minimum, once per accessible role, plus an access-denied check for
   restricted pages. Skip anything that isn't a real, likely user path.
 - If a Vue form field is missing a `name` attribute (breaks the id→name→label
-  cascade and violates this project's own CLAUDE.md convention), add the
+  cascade and violates this project's own AGENTS.md convention), add the
   attribute directly — a small, safe, real fix, not a workaround.
 
 ## Step 7 — Verify against the live instance

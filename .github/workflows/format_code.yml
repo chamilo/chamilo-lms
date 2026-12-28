@@ -12,10 +12,12 @@ on:
     paths-ignore:
       - 'AGENTS.md'
       - '.claude/**'
+      - '.agents/**'
   pull_request:
     paths-ignore:
       - 'AGENTS.md'
       - '.claude/**'
+      - '.agents/**'
   workflow_dispatch:
 
 permissions:

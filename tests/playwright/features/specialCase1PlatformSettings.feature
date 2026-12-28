@@ -696,7 +696,7 @@ Feature: Special admin settings flows (platform searches, extra fields, teardown
       | add | objectif_apprentissage | Objectif d'apprentissage | User tag |  | no | no | yes | yes |
       | add | methode_de_travaille | J’aime travailler | Radio buttons | plutot-seule;plutot-avec-dautres-apprenants | no | no | yes | yes |
       | add | accompagnement | Je souhaite etre accompagne(e) | Radio buttons | pas-du-tout;un-peu | no | no | yes | yes |
-      | add | termactivated | termactivated | Text |  | no | no | yes | yes |
+      | edit | termactivated | termactivated |  |  | no | no | yes | yes |
       | add | filiere_want_stage | Je veux faire le stage dans cette filiere | Radio buttons | yes;no | no | no | yes | yes |
       | add | platformuseconditions | PlatformUseConditions | Checkbox options | art-et-culture;enseignement-et-deducation;tourisme | yes | no | yes | yes |
       | add | diagnosis_completed | DiagnosisCompleted | Text |  | no | no | yes | no |
@@ -765,190 +765,22 @@ Feature: Special admin settings flows (platform searches, extra fields, teardown
   # creates) is itself already fully @skip'd, so no other file is currently
   # affected by this one being skipped too.
   Scenario: Add minimal session extra fields
-    # 1) Je commence mon apprentissage sur la plateforme le (Date)
-    Given I am on "/main/admin/extra_fields.php?type=session&action=add"
-    And I wait for the page to be loaded
-    And I fill in the following:
-      | session_field_display_text | Je commence mon apprentissage sur la plateforme le |
-      | session_field_variable     | access_start_date |
-    And I select "Date" from "field_type"
-    And I click the "#visible_to_self_no" element
-    And I click the "#visible_to_others_no" element
-    And I click the "#changeable_yes" element
-    And I click the "#filter_yes" element
-    And I press "session_field_submit"
-    And I wait for the page to be loaded
-
-    # 2) Je suis disponible jusqu'au (Date)
-    Given I am on "/main/admin/extra_fields.php?type=session&action=add"
-    And I wait for the page to be loaded
-    And I fill in the following:
-      | session_field_display_text | Je suis disponible jusqu'au |
-      | session_field_variable     | access_end_date |
-    And I select "Date" from "field_type"
-    And I click the "#visible_to_self_no" element
-    And I click the "#visible_to_others_no" element
-    And I click the "#changeable_yes" element
-    And I click the "#filter_yes" element
-    And I press "session_field_submit"
-    And I wait for the page to be loaded
-    Then I should not see an error
-
-    # 3) I want to register in a sector (Radio buttons)
-    Given I am on "/main/admin/extra_fields.php?type=session&action=add"
-    And I wait for the page to be loaded
-    And I fill in the following:
-      | session_field_display_text | Je souhaite m'inscrire dans une filière |
-      | session_field_variable     | filiere |
-    And I select "Radio buttons" from "field_type"
-    And I fill in the following:
-      | field_options | art-et-culture;enseignement-et-deducation;tourisme |
-    And I click the "#visible_to_self_yes" element
-    And I click the "#visible_to_others_no" element
-    And I click the "#changeable_yes" element
-    And I click the "#filter_yes" element
-    And I press "session_field_submit"
-    And I wait for the page to be loaded
-
-    # 4) Learning islands (Multiple selection drop-down)
-    Given I am on "/main/admin/extra_fields.php?type=session&action=add"
-    And I wait for the page to be loaded
-    And I fill in the following:
-      | session_field_display_text | Les îlots d'apprentissage sont conçus autour des trois grands domaines suivants. Numérote-les de 1 à 3 selon tes priorités et tes intérêts. |
-      | session_field_variable     | domaine |
-    And I select "Multiple selection drop-down" from "field_type"
-    And I fill in the following:
-      | field_options | vie-quotidienne;arrivee-sur-mon-poste-de-travail;competente-dans-mon-domaine-de-specialite |
-    And I click the "#visible_to_self_yes" element
-    And I click the "#visible_to_others_no" element
-    And I click the "#changeable_yes" element
-    And I click the "#filter_yes" element
-    And I press "session_field_submit"
-    And I wait for the page to be loaded
-
-    # 5) Temps de travail (Integer value)
-    Given I am on "/main/admin/extra_fields.php?type=session&action=add"
-    And I wait for the page to be loaded
-    And I fill in the following:
-      | session_field_display_text | Temps de travail |
-      | session_field_variable     | temps_de_travail |
-    And I select "Integer value" from "field_type"
-    And I click the "#visible_to_self_yes" element
-    And I click the "#visible_to_others_no" element
-    And I click the "#changeable_yes" element
-    And I click the "#filter_yes" element
-    And I press "session_field_submit"
-    And I wait for the page to be loaded
-
-    # 6) Choose 5 themes and objectives (User tag)
-    Given I am on "/main/admin/extra_fields.php?type=session&action=add"
-    And I wait for the page to be loaded
-    And I fill in the following:
-      | session_field_display_text | Choisis 5 thèmes et objectifs et numérote-les de 1 à 5. |
-      | session_field_variable     | theme_fr |
-    And I select "User tag" from "field_type"
-    And I click the "#visible_to_self_yes" element
-    And I click the "#visible_to_others_no" element
-    And I click the "#changeable_yes" element
-    And I click the "#filter_yes" element
-    And I press "session_field_submit"
-    And I wait for the page to be loaded
-
-    # 7) Ecouter (Multiple selection drop-down)
-    Given I am on "/main/admin/extra_fields.php?type=session&action=add"
-    And I wait for the page to be loaded
-    And I fill in the following:
-      | session_field_display_text | Ecouter |
-      | session_field_variable     | ecouter |
-    And I fill in the following:
-      | field_options | jePeuxComprendreDesMotsEtDesExpressionsElementairesSurMoiMemeEtMaFamilleSiParleLentementEtDistinctement;JePeuxComprendreLessentielDannoncesEtDeMessagesSimplesEtClairs |
-    And I select "Multiple selection drop-down" from "field_type"
-    And I click the "#visible_to_self_yes" element
-    And I click the "#visible_to_others_no" element
-    And I click the "#changeable_yes" element
-    And I click the "#filter_yes" element
-    And I press "session_field_submit"
-    And I wait for the page to be loaded
-    Then I should not see an error
-
-    # 8) Lire (Multiple selection drop-down)
-    Given I am on "/main/admin/extra_fields.php?type=session&action=add"
-    And I wait for the page to be loaded
-    And I fill in the following:
-      | session_field_display_text | Lire |
-      | session_field_variable     | lire |
-    And I fill in the following:
-      | field_options | JePeuxComprendreLessentielDannoncesEtDeMessagesSimplesEtClairs;JePeuxComprendreDesTextesCourtsTresSimplesEtTrouverUneInformationParticuliere |
-    And I select "Multiple selection drop-down" from "field_type"
-    And I click the "#visible_to_self_yes" element
-    And I click the "#visible_to_others_no" element
-    And I click the "#changeable_yes" element
-    And I click the "#filter_yes" element
-    And I press "session_field_submit"
-    And I wait for the page to be loaded
-
-    # 9) Participer a une conversation (Multiple selection drop-down)
-    Given I am on "/main/admin/extra_fields.php?type=session&action=add"
-    And I wait for the page to be loaded
-    And I fill in the following:
-      | session_field_display_text | Participer à une conversation |
-      | session_field_variable     | participer_a_une_conversation |
-    And I fill in the following:
-      | field_options | JePeuxPoserDesQuestionsSimplesEtYRepondreConditionQueMonInterlocuteurSoitDisposeRepeterOuReformulerLesPhrasesPlusLentement;JePeuxAvoirDesEchangesTresBrefsMemeSiEnGeneralJeNeComprendsPasAssezPourPoursuivreUneConversation |
-    And I select "Multiple selection drop-down" from "field_type"
-    And I click the "#visible_to_self_yes" element
-    And I click the "#visible_to_others_no" element
-    And I click the "#changeable_yes" element
-    And I click the "#filter_yes" element
-    And I press "session_field_submit"
-    And I wait for the page to be loaded
-
-    # 10) S'exprimer oralement en continu (Multiple selection drop-down)
-    Given I am on "/main/admin/extra_fields.php?type=session&action=add"
-    And I wait for the page to be loaded
-    And I fill in the following:
-      | session_field_display_text | S'exprimer oralement en continu |
-      | session_field_variable     | s_exprimer_oralement_en_continu |
-    And I fill in the following:
-      | field_options | JePeuxUtiliserDesExpressionsOuDesPhrasesSimplesPourDonnerDesRenseignementsSurMoiOuDecrireDesGensQueJeConnais;JePeuxUtiliserUneSerieDePhrasesOuDexpressionsPourDecrireSimplementMonEntourage |
-    And I select "Multiple selection drop-down" from "field_type"
-    And I click the "#visible_to_self_yes" element
-    And I click the "#visible_to_others_no" element
-    And I click the "#changeable_yes" element
-    And I click the "#filter_yes" element
-    And I press "session_field_submit"
-    And I wait for the page to be loaded
-
-    # 11) Ecrire (Multiple selection drop-down)
-    Given I am on "/main/admin/extra_fields.php?type=session&action=add"
-    And I wait for the page to be loaded
-    And I fill in the following:
-      | session_field_display_text | Ecrire |
-      | session_field_variable     | ecrire |
-    And I fill in the following:
-      | field_options | JePeuxEcrireUneCourteCartePostaleSimpleEtJePeuxRemplirUnQuestionnaireAvecMesDetailsPersonnelsNomAdresseNationalite;JePeuxEcrireUneLettrePersonnelleTresSimplePExDeRemerciements |
-    And I select "Multiple selection drop-down" from "field_type"
-    And I click the "#visible_to_self_yes" element
-    And I click the "#visible_to_others_no" element
-    And I click the "#changeable_yes" element
-    And I click the "#filter_yes" element
-    And I press "session_field_submit"
-    And I wait for the page to be loaded
-
-    # 12) Thema (User tag)
-    Given I am on "/main/admin/extra_fields.php?type=session&action=add"
-    And I wait for the page to be loaded
-    And I fill in the following:
-      | session_field_display_text | Thema |
-      | session_field_variable     | theme_de |
-    And I select "User tag" from "field_type"
-    And I click the "#visible_to_self_yes" element
-    And I click the "#visible_to_others_no" element
-    And I click the "#changeable_yes" element
-    And I click the "#filter_yes" element
-    And I press "session_field_submit"
-    And I wait for the page to be loaded
-    Then I should not see an error
+    # 1) start date, 2) availability, 3) sector, 4) learning islands, 5) work time, 6) themes,
+    # 7-11) language skills, 12) German themes
+    When I configure the following session extra fields:
+      | action | variable | name | type | options | visibleToSelf | visibleToOthers | changeable | filter |
+      | add | access_start_date | Je commence mon apprentissage sur la plateforme le | Date |  | no | no | yes | yes |
+      | add | access_end_date | Je suis disponible jusqu'au | Date |  | no | no | yes | yes |
+      | add | filiere | Je souhaite m'inscrire dans une filière | Radio buttons | art-et-culture;enseignement-et-deducation;tourisme | yes | no | yes | yes |
+      | add | domaine | Les îlots d'apprentissage sont conçus autour des trois grands domaines suivants. Numérote-les de 1 à 3 selon tes priorités et tes intérêts. | Multiple selection drop-down | vie-quotidienne;arrivee-sur-mon-poste-de-travail;competente-dans-mon-domaine-de-specialite | yes | no | yes | yes |
+      | add | temps_de_travail | Temps de travail | Integer value |  | yes | no | yes | yes |
+      | add | theme_fr | Choisis 5 thèmes et objectifs et numérote-les de 1 à 5. | User tag |  | yes | no | yes | yes |
+      | add | ecouter | Ecouter | Multiple selection drop-down | jePeuxComprendreDesMotsEtDesExpressionsElementairesSurMoiMemeEtMaFamilleSiParleLentementEtDistinctement;JePeuxComprendreLessentielDannoncesEtDeMessagesSimplesEtClairs | yes | no | yes | yes |
+      | add | lire | Lire | Multiple selection drop-down | JePeuxComprendreLessentielDannoncesEtDeMessagesSimplesEtClairs;JePeuxComprendreDesTextesCourtsTresSimplesEtTrouverUneInformationParticuliere | yes | no | yes | yes |
+      | add | participer_a_une_conversation | Participer à une conversation | Multiple selection drop-down | JePeuxPoserDesQuestionsSimplesEtYRepondreConditionQueMonInterlocuteurSoitDisposeRepeterOuReformulerLesPhrasesPlusLentement;JePeuxAvoirDesEchangesTresBrefsMemeSiEnGeneralJeNeComprendsPasAssezPourPoursuivreUneConversation | yes | no | yes | yes |
+      | add | s_exprimer_oralement_en_continu | S'exprimer oralement en continu | Multiple selection drop-down | JePeuxUtiliserDesExpressionsOuDesPhrasesSimplesPourDonnerDesRenseignementsSurMoiOuDecrireDesGensQueJeConnais;JePeuxUtiliserUneSerieDePhrasesOuDexpressionsPourDecrireSimplementMonEntourage | yes | no | yes | yes |
+      | add | ecrire | Ecrire | Multiple selection drop-down | JePeuxEcrireUneCourteCartePostaleSimpleEtJePeuxRemplirUnQuestionnaireAvecMesDetailsPersonnelsNomAdresseNationalite;JePeuxEcrireUneLettrePersonnelleTresSimplePExDeRemerciements | yes | no | yes | yes |
+      | add | theme_de | Thema | User tag |  | yes | no | yes | yes |
 
     Given I am on "/admin/settings/search_settings?keyword=required_extra_fields_in_inscription"
     And I wait for the page to be loaded
@@ -1137,28 +969,26 @@ Feature: Special admin settings flows (platform searches, extra fields, teardown
     And I press "Save settings"
     And I wait for the page to be loaded
 
-    Given I am on "main/skills/skill_create.php"
-    And I wait for the page to be loaded
-    And I fill in the following:
-      | title      | NewSkill |
-      | short_code | NS       |
-      | description| skill created by behat |
-      | criteria   | criteria |
-    And I press "submit"
-    And I wait for the page to be loaded
-    Then I should see "NewSkill"
+    And I am on "/admin/skill-definitions/create"
+    And I wait for the element "[name='shortCode']" to appear
+    When I fill in "title" with "NewSkill"
+    And I fill in "shortCode" with "NS"
+    And I fill in "description" with "skill created by behat"
+    And I fill in "criteria" with "criteria"
+    And I press "Save"
+    Then I wait for the element "[data-testid='skill-definition-list']" to appear
+    And I should see "NewSkill"
 
-    Given I am on "main/skills/skill_create.php"
-    And I wait for the page to be loaded
-    And I fill in the following:
-      | title      | SubSkill |
-      | short_code | SS       |
-      | description| subskill created by behat |
-      | criteria   | criteria |
-    And I select "NewSkill" from "parent_id"
-    And I press "submit"
-    And I wait for the page to be loaded
-    Then I should see "SubSkill"
+    And I remember the id of the skill "NewSkill"
+    And I am on "/admin/skill-definitions/create?parent=SKILL_ID" with the remembered skill id
+    And I wait for the element "[name='shortCode']" to appear
+    When I fill in "title" with "SubSkill"
+    And I fill in "shortCode" with "SS"
+    And I fill in "description" with "subskill created by behat"
+    And I fill in "criteria" with "criteria"
+    And I press "Save"
+    Then I wait for the element "[data-testid='skill-definition-list']" to appear
+    And I should see "SubSkill"
 
     # Assign parent skill and check subskill list appears for user.
     # NOTE: "SubSkill" itself can't be asserted via plain text — it only

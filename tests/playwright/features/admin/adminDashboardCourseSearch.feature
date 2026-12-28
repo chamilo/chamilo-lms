@@ -160,19 +160,19 @@ Feature: Admin dashboard course search
     And I wait for the page to be loaded
     And I follow "Adb Child ADBSRCH (ADBCHILD)"
     And I wait for the page to be loaded
-    Then I click the "i.mdi-delete" icon in the row for "Adb Grand ADBSRCH"
+    Then I click the "[title='Delete']" icon in the row for "Adb Grand ADBSRCH"
     And I press "Yes"
     And wait for the page to be loaded
     Given I am on "/admin/course-categories"
     And I wait for the page to be loaded
     And I follow "Adb Root ADBSRCH (ADBROOT)"
     And I wait for the page to be loaded
-    Then I click the "i.mdi-delete" icon in the row for "Adb Child ADBSRCH"
+    Then I click the "[title='Delete']" icon in the row for "Adb Child ADBSRCH"
     And I press "Yes"
     And wait for the page to be loaded
     Given I am on "/admin/course-categories"
     And I wait for the page to be loaded
-    Then I click the "i.mdi-delete" icon in the row for "Adb Root ADBSRCH"
+    Then I click the "[title='Delete']" icon in the row for "Adb Root ADBSRCH"
     And I press "Yes"
     And wait for the page to be loaded
     Then I should not see "Adb Root ADBSRCH"

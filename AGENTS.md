@@ -90,6 +90,10 @@ Any new feature, and any substantially modified feature, must be documented in E
 
 If the docs repository is not accessible locally, write the documentation locally instead, as a `.md` file formatted as if it were being added to the docs repository (i.e. as it would appear under `3.x/en/<guide>/...` on the `all` branch). Write it to a temporary directory outside this repository (e.g. the scratchpad) so it is never included in any commit — it must not be part of the code. As a final note once the feature is finished, tell the developer about the generated file's location and ask that it be uploaded manually on GitHub together with the PR (not committed as part of the code), so maintainers can merge it into the docs repository manually.
 
+### Rule 15 - No AI model self-advertisement
+
+Commit messages, pull requests, issues and comments on GitHub *cannot* include a signature promoting a particular AI model. We consider them to be the responsibility of the one *person* submitting them, and AI to be a tool in the hands of that person.
+
 ## Project Overview
 
 Chamilo LMS — an open-source e-learning platform built on **Symfony 7.4** (PHP 8.3/8.4/8.5) with a **Vue 3.5** frontend. Uses **API Platform 4.2** for REST/GraphQL APIs, **Doctrine ORM 3.3** for persistence, and **Webpack Encore 5** for asset compilation.
@@ -469,7 +473,11 @@ The pipeline is: `translations/messages.pot` → `translations/messages.en_US.po
 - `t()` from `useI18n()` and `$t()` in templates behave identically when `legacy: false` is set (which it is). If a key returns untranslated, it is missing from the locale files — not a code bug.
 - **Placeholders in `assets/locales/en_US.json` values must use `{0}`, `{1}`, etc.** (vue-i18n positional syntax) — never `%s` or `%d`. In the corresponding `.po`/`.pot` entries, use `%s` / `%d`; the generation command converts them to `{0}` / `{1}` automatically. Call site: `t("key", [value])` with an array, not `t("key", { count: value })` (named params).
 - **`chamilo:update_vue_translations` does NOT add new keys** — it only re-syncs whatever keys already exist in `assets/locales/en_US.json`, pulling each one's translation from the `.po` catalog for every other locale. Adding a brand-new key that's already an existing legacy string (e.g. reusing `FormValidator`'s own labels in a new Vue component) still requires manually adding it to `en_US.json` yourself first — only then does re-running the command populate the other ~70 locale files with the real (already-translated) value instead of leaving the key entirely absent there.
-- **Running the command re-serializes *every* locale file with `JSON_UNESCAPED_UNICODE`,** turning any previously `\uXXXX`-escaped accented character into a raw UTF-8 character across the *entire* file — same content, different bytes. If the files hadn't been regenerated in a while, this alone produces a multi-thousand-line diff across ~70 files that has nothing to do with the actual change. Don't ship that diff: capture just the new key(s)' translated values from the regenerated files, `git checkout --` the untouched locale files back to their original encoding, then hand-append only the new key/value lines (matching the pattern already used for the existing keys) so the diff stays scoped to what actually changed.
+- **To update only the translations that exist, prefer `tests/scripts/lang/sync_json_translations.php`.** The command rewrites every value of every language in the database, and a missing translation becomes the parent language's or English. The script needs no database or container, takes its values only from the `.po` files, and leaves a key without a translation as it is. It is a dry run without `--apply`, and `--lang=` limits it to one language:
+  ```bash
+  php tests/scripts/lang/sync_json_translations.php --lang=fr_FR --apply
+  ```
+- **Do not commit unrelated changes in `assets/locales/*.json`.** The command and the script both write accented characters as `\uXXXX`, like most lines of the committed files. But most of these files also hold some lines in raw UTF-8, and each file that is rewritten has those lines escaped too: same content, different bytes. Keep only the lines of your change in the diff, and write the lines that you add by hand with `\uXXXX`.
 
 ### Doctrine / DQL gotchas
 
@@ -564,7 +572,7 @@ Legacy admin tools that assign many-to-many relations (users↔URLs, courses↔U
 
 ### Base components (forms, tables, buttons, dialogs)
 
-**Authoritative reference: the `use-base-components` skill** (`.claude/skills/use-base-components/SKILL.md`).
+**Authoritative reference: the `use-base-components` skill** (`.agents/skills/use-base-components/SKILL.md`).
 It auto-invokes whenever you create or edit a Vue interface and documents every `Base*`
 component's API, the native-element → `Base*` mapping, the label-translation rule, and which
 components are globally registered (so you don't import them). When building UI, follow it.
@@ -676,7 +684,7 @@ The `title` defaults to `t("Confirmation")` and `message` defaults to `t("Please
 
 ### Breadcrumbs
 
-**Authoritative reference: the `vue-breadcrumb` skill** (`.claude/skills/vue-breadcrumb/SKILL.md`).
+**Authoritative reference: the `vue-breadcrumb` skill** (`.agents/skills/vue-breadcrumb/SKILL.md`).
 It auto-invokes whenever you add a Vue route, and documents each declaration, the translation-key
 rule, the traps and how to test a trail.
 

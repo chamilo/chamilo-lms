@@ -13,6 +13,7 @@ use Chamilo\CoreBundle\Enums\ObjectIcon;
 use Chamilo\CoreBundle\Enums\StateIcon;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\SafeHttpClientHelper;
+use Chamilo\CoreBundle\Service\PersonalDataExport\PhpDnsHostResolver;
 use Chamilo\CourseBundle\Entity\CForumPost;
 use Chamilo\CourseBundle\Entity\CForumThread;
 
@@ -496,25 +497,30 @@ class SocialManager extends UserManager
             return false;
         }
 
-        $host = $parsed['host'] ?? '';
+        // parse_url() keeps the brackets of an IPv6 literal
+        $host = trim($parsed['host'] ?? '', '[]');
         if (empty($host)) {
             return false;
         }
 
-        // Resolve hostname to IP
-        $ip = gethostbyname($host);
-        if ($ip === $host) {
+        // Resolve hostname to IPv4 and IPv6 addresses (gethostbyname() only knows IPv4)
+        $addresses = false !== filter_var($host, FILTER_VALIDATE_IP)
+            ? [$host]
+            : (new PhpDnsHostResolver())->resolve($host);
+        if (empty($addresses)) {
             // DNS resolution failed
             return false;
         }
 
         // Block private and reserved IP ranges
-        if (false === filter_var(
-                $ip,
-                FILTER_VALIDATE_IP,
-                FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE
-            )) {
-            return false;
+        foreach ($addresses as $ip) {
+            if (false === filter_var(
+                    $ip,
+                    FILTER_VALIDATE_IP,
+                    FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE
+                )) {
+                return false;
+            }
         }
 
         return true;

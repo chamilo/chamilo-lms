@@ -26,6 +26,7 @@ use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\CourseCatalogueHelper;
 use Chamilo\CoreBundle\Helpers\CourseHelper;
+use Chamilo\CoreBundle\Helpers\CourseLegalAgreementHelper;
 use Chamilo\CoreBundle\Helpers\CourseMembershipHelper;
 use Chamilo\CoreBundle\Helpers\CourseStudentInfoHelper;
 use Chamilo\CoreBundle\Helpers\NameConventionHelper;
@@ -137,6 +138,7 @@ class CourseController extends ToolBaseController
         ExtraFieldValuesRepository $extraFieldValuesRepository,
         SettingsManager $settingsManager,
         CourseAccessResolver $courseAccessResolver,
+        CourseLegalAgreementHelper $courseLegalAgreement,
     ): Response {
         $user = $this->userHelper->getCurrent();
         $course = $this->getCourse();
@@ -207,6 +209,13 @@ class CourseController extends ToolBaseController
                 }
             } else {
                 $request->getSession()->remove('term_and_condition');
+            }
+        }
+
+        if (null !== $course && null !== $user && !$responseData['redirect']) {
+            $agreementUrl = $courseLegalAgreement->getPendingAgreementUrl($user, $course, $sid);
+            if (null !== $agreementUrl) {
+                $responseData = ['redirect' => true, 'url' => $agreementUrl];
             }
         }
 

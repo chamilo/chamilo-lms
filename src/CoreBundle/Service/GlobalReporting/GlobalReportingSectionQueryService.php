@@ -4939,6 +4939,10 @@ final readonly class GlobalReportingSectionQueryService
     private function getExams(GlobalReportingContext $context, array $filters): array
     {
         $courseIds = $this->dashboardQueryService->getScopedCourseIds($context);
+        // Courses absent from this list are reported in full (the only case for administrators).
+        $scopedSessions = $context->isAdministrator
+            ? []
+            : array_filter($this->dashboardQueryService->getScopedCourseContexts($context), \is_array(...));
         $scoreThreshold = (int) $filters['score'];
         $meta = [
             'supportsKeyword' => false,
@@ -4998,6 +5002,9 @@ final readonly class GlobalReportingSectionQueryService
         foreach ($sessions as $session) {
             $courseId = (int) $session['courseId'];
             $sessionId = (int) $session['id'];
+            if (isset($scopedSessions[$courseId]) && !isset($scopedSessions[$courseId][$sessionId])) {
+                continue;
+            }
             $sessionsByCourse[$courseId][$sessionId] = (string) $session['title'];
             if (!isset($sessionOptions[$sessionId])) {
                 $sessionOptions[$sessionId] = [
@@ -5119,19 +5126,22 @@ final readonly class GlobalReportingSectionQueryService
             $courseId = (int) $quizRow['courseId'];
             $quizId = (int) $quizRow['quizId'];
             $resourceSessionId = (int) $quizRow['sessionId'];
-            $coursesWithTests[$courseId] = true;
             if ($resourceSessionId > 0) {
+                if (isset($scopedSessions[$courseId]) && !isset($scopedSessions[$courseId][$resourceSessionId])) {
+                    continue;
+                }
                 $sessionContexts = [
                     $resourceSessionId => $sessionsByCourse[$courseId][$resourceSessionId] ?? '',
                 ];
             } else {
-                $sessionContexts = [0 => ''];
+                $sessionContexts = isset($scopedSessions[$courseId]) ? [] : [0 => ''];
                 foreach ($sessionsByCourse[$courseId] ?? [] as $courseSessionId => $courseSessionTitle) {
                     $sessionContexts[$courseSessionId] = $courseSessionTitle;
                 }
             }
 
             foreach ($sessionContexts as $sessionId => $sessionTitle) {
+                $coursesWithTests[$courseId] = true;
                 $contextKey = $courseId.'-'.$quizId.'-'.$sessionId;
                 $contexts[$contextKey] = [
                     'id' => $contextKey,

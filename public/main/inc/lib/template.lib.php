@@ -1094,12 +1094,9 @@ class Template
                     $socialMeta .= '<meta property="twitter:title" content="'.$session->getTitle().' - '.$metaTitle.'" />'."\n";
                     $socialMeta .= '<meta property="og:url" content="'.api_get_path(WEB_PATH)."sessions/{$session->getId()}/about/".'" />'."\n";
 
-                    $sessionValues = new ExtraFieldValue('session');
-                    $sessionImage = $sessionValues->get_values_by_handler_and_field_variable($session->getId(), 'image')['value'];
-                    //$sessionImageSysPath = api_get_path(SYS_UPLOAD_PATH).$sessionImage;
-                    if (!empty($sessionImage)) {
-                        $asset = Container::getAssetRepository()->find($sessionImage);
-                        $sessionImagePath = Container::getAssetRepository()->getAssetUrl($asset);
+                    $picture = $session->getImage();
+                    if (null !== $picture) {
+                        $sessionImagePath = Container::getAssetRepository()->getAssetUrl($picture);
                         if (!empty($sessionImagePath)) {
                             $socialMeta .= '<meta property="og:image" content="'.$sessionImagePath.'" />'."\n";
                             $socialMeta .= '<meta property="twitter:image" content="'.$sessionImagePath.'" />'."\n";

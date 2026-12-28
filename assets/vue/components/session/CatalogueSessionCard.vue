@@ -423,14 +423,14 @@ function openSessionRequirementModal() {
       <p class="mb-4 font-semibold">{{ session.title }}</p>
       <BaseMessage
         v-if="session.requestState?.full"
-        severity="info"
+        type="info"
         class="mb-4"
       >
         {{ t("There is no free seat: your request will wait until one is available.") }}
       </BaseMessage>
       <BaseMessage
         v-if="requestErrorMessage"
-        severity="error"
+        type="danger"
         class="mb-4"
       >
         {{ requestErrorMessage }}

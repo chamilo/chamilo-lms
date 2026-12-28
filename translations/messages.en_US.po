@@ -48272,3 +48272,6 @@ msgstr "Green"
 
 msgid "Graphviz for sequence diagrams"
 msgstr "Graphviz for sequence diagrams"
+
+msgid "Show this session folded by default in the classic course list."
+msgstr "Show this session folded by default in the classic course list."

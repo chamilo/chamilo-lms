@@ -3650,19 +3650,14 @@ class SessionManager
                 true
             );
 
-            $extraFieldValue = new ExtraFieldValue('session');
             foreach ($rows as $row) {
                 if ($getOnlySessionId) {
                     $sessions[$row['id']] = $row;
                     continue;
                 }
 
-                $extraFieldImage = $extraFieldValue->get_values_by_handler_and_field_variable($row['id'], 'image');
-                $image = $imgPath;
-                if (!empty($extraFieldImage) && isset($extraFieldImage['url'])) {
-                    $image = $extraFieldImage['url'];
-                }
-                $row['image'] = $image;
+                $picture = api_get_session_entity((int) $row['id'])?->getImage();
+                $row['image'] = null === $picture ? $imgPath : Container::getAssetRepository()->getAssetUrl($picture);
                 if ('0000-00-00 00:00:00' === $row['display_start_date'] || '0000-00-00' === $row['display_start_date']) {
                     $row['display_start_date'] = null;
                 }

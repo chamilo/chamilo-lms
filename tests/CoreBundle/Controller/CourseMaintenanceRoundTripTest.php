@@ -6,14 +6,43 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle\Controller;
 
+use Chamilo\CoreBundle\Entity\AbstractResource;
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\GradebookCategory;
+use Chamilo\CoreBundle\Entity\GradebookEvaluation;
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Enums\GradebookCalculationMode;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
+use Chamilo\CourseBundle\Entity\CAnnouncement;
+use Chamilo\CourseBundle\Entity\CAnnouncementAttachment;
+use Chamilo\CourseBundle\Entity\CAssignment;
+use Chamilo\CourseBundle\Entity\CAssignmentRelDocument;
+use Chamilo\CourseBundle\Entity\CAssignmentSettings;
+use Chamilo\CourseBundle\Entity\CCalendarEvent;
+use Chamilo\CourseBundle\Entity\CCalendarEventAttachment;
 use Chamilo\CourseBundle\Entity\CDocument;
+use Chamilo\CourseBundle\Entity\CForum;
+use Chamilo\CourseBundle\Entity\CForumCategory;
+use Chamilo\CourseBundle\Entity\CForumThread;
+use Chamilo\CourseBundle\Entity\CLink;
+use Chamilo\CourseBundle\Entity\CLinkCategory;
+use Chamilo\CourseBundle\Entity\CLp;
+use Chamilo\CourseBundle\Entity\CLpItem;
+use Chamilo\CourseBundle\Entity\CQuiz;
+use Chamilo\CourseBundle\Entity\CQuizQuestion;
+use Chamilo\CourseBundle\Entity\CQuizRelQuestion;
+use Chamilo\CourseBundle\Entity\CSurvey;
+use Chamilo\CourseBundle\Entity\CSurveyQuestion;
+use Chamilo\CourseBundle\Entity\CSurveyQuestionOption;
+use Chamilo\CourseBundle\Repository\CAnnouncementAttachmentRepository;
+use Chamilo\CourseBundle\Repository\CCalendarEventAttachmentRepository;
 use Chamilo\CourseBundle\Repository\CDocumentRepository;
+use Chamilo\CourseBundle\Repository\CLpRepository;
 use Chamilo\Tests\ChamiloTestTrait;
+use DateTime;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -110,6 +139,234 @@ class CourseMaintenanceRoundTripTest extends WebTestCase
         $this->assertSame([self::TITLE], $this->titlesIn($this->source), 'The source keeps its own.');
     }
 
+    /**
+     * The students of the copy cannot open the files of the source course.
+     */
+    public function testTheTextsOfACopyUseTheCopiedDocuments(): void
+    {
+        $em = $this->getEntityManager();
+        $documents = self::getContainer()->get(CDocumentRepository::class);
+        $folder = $this->addDocument('My photos & más', null, ResourceLink::VISIBILITY_PUBLISHED);
+        $url = $documents->getResourceFileUrl($this->addDocument('my photo.png', 'png', ResourceLink::VISIBILITY_PUBLISHED, $folder));
+        $text = '<p>Look</p><img src="'.$url.'" alt="p" /><a href="https://example.org/document/a.png">out</a>';
+
+        $category = (new CForumCategory())->setTitle('Cat')->setParent($this->source)->addCourseLink($this->source);
+        $em->persist($category);
+        $em->persist((new CForum())->setTitle('Forum')->setForumComment($text)->setForumCategory($category)->setParent($category)->addCourseLink($this->source));
+        $em->persist((new CAnnouncement())->setTitle('News')->setContent($text)->setParent($this->source)->addCourseLink($this->source));
+        $em->persist((new CLp())->setLpType(CLp::LP_TYPE)->setTitle('Path')->setDescription($text)->setParent($this->source)->addCourseLink($this->source));
+        $em->flush();
+
+        $this->send('POST', $this->target, '/copy/execute', ['sourceCourseId' => $this->source->getCode(), 'copyOption' => 'full_copy']);
+        $this->assertResponseIsSuccessful();
+
+        $db = $em->getConnection();
+        $copy = $db->fetchOne("SELECT d.iid FROM c_document d INNER JOIN resource_link l ON l.resource_node_id = d.resource_node_id WHERE l.c_id = ? AND d.title = 'my photo.png'", [$this->target->getId()]);
+        $newUrl = $documents->getResourceFileUrl($documents->find((int) $copy));
+        $this->assertNotSame($url, $newUrl);
+        foreach (['c_forum_forum' => 'forum_comment', 'c_announcement' => 'content', 'c_lp' => 'description'] as $table => $column) {
+            $this->assertSame(
+                [str_replace($url, $newUrl, $text)],
+                $db->fetchFirstColumn("SELECT t.$column FROM $table t INNER JOIN resource_link l ON l.resource_node_id = t.resource_node_id WHERE l.c_id = ?", [$this->target->getId()]),
+                $table,
+            );
+            $this->assertSame(
+                [$text],
+                $db->fetchFirstColumn("SELECT t.$column FROM $table t INNER JOIN resource_link l ON l.resource_node_id = t.resource_node_id WHERE l.c_id = ?", [$this->source->getId()]),
+                'The source course does not change.',
+            );
+        }
+    }
+
+    #[DataProvider('waysToMoveACourse')]
+    public function testTheSettingsOfACourseGoWithIt(bool $isBackup): void
+    {
+        $em = $this->getEntityManager();
+        $template = $this->addDocument('My certificate', '<html><body>((user_firstname))</body></html>', ResourceLink::VISIBILITY_PUBLISHED, null, 'certificate');
+        $this->addDocument('clip.mp4', 'a video', ResourceLink::VISIBILITY_PUBLISHED, null, 'video');
+
+        $gradebook = (new GradebookCategory())->setTitle('Course')->setCourse($this->source)->setUser($this->teacher)->setWeight(100)->setVisible(true)
+            ->setGenerateCertificates(true)->setCertifMinScore(70)->setCertificateValidityPeriod(12)->setIsRequirement(true)
+            ->setCalculationMode(GradebookCalculationMode::POINTS_SUM)->setDocument($template)
+        ;
+        $em->persist($gradebook);
+        $em->persist((new GradebookEvaluation())->setTitle('Oral')->setCourse($this->source)->setCategory($gradebook)->setWeight(30)->setMax(20)->setVisible(1)->setType('evaluation')->setLocked(0)->setMinScore(5));
+
+        $first = (new CLp())->setLpType(CLp::LP_TYPE)->setTitle('First')->setMaxAttempts(4)->setSubscribeUsers(1)->setAccumulateWorkTime(60)->setHideTocFrame(true)
+            ->setAutoForwardVideo(true)->setDuration(25)->setPublishedOn(new DateTime('2027-03-04 10:20:00'))->setExpiredOn(new DateTime('2027-04-05 11:30:00'))
+            ->setParent($this->source)->addCourseLink($this->source)
+        ;
+        $lps = self::getContainer()->get(CLpRepository::class);
+        $lps->createLp($first);
+        $second = (new CLp())->setLpType(CLp::LP_TYPE)->setTitle('Second')->setPrerequisite((int) $first->getIid())->setParent($this->source)->addCourseLink($this->source);
+        $lps->createLp($second);
+        $first->setNextLpId((int) $second->getIid());
+        $chapter = (new CLpItem())->setLp($first)->setTitle('Chapter')->setItemType('dir')->setDisplayOrder(1)->setDuration(8)->setExportAllowed(true)->setParent($em->getRepository(CLpItem::class)->findOneBy(['lp' => $first, 'path' => 'root']));
+        $em->persist($chapter);
+        $first->getItems()->add($chapter);
+
+        $survey = (new CSurvey())->setCode('S1')->setTitle('Survey')->setLang('en')->setParent($this->source)->addCourseLink($this->source);
+        $em->persist($survey);
+        $parent = $parentOption = null;
+        foreach (['Do you work?', 'Where?'] as $index => $text) {
+            $question = (new CSurveyQuestion())->setSurvey($survey)->setSurveyQuestion($text)->setSurveyQuestionComment('')->setType('yesno')->setDisplay('vertical')->setSort($index + 1)->setSharedQuestionId(0)->setMaxValue(0)
+                ->setParent($parent)->setParentOption($parentOption)
+            ;
+            $em->persist($question);
+            $survey->getQuestions()->add($question);
+            foreach (['No', 'Yes'] as $sort => $answer) {
+                $option = (new CSurveyQuestionOption())->setSurvey($survey)->setQuestion($question)->setOptionText($answer)->setSort($sort + 1)->setValue($sort);
+                $em->persist($option);
+                $question->getOptions()->add($option);
+                $parentOption = $option;
+            }
+            $parent = $question;
+        }
+        $em->flush();
+
+        $this->moveTheCourse($isBackup);
+
+        $this->assertSame($this->settingsOf($this->source, !$isBackup), $this->settingsOf($this->target, !$isBackup));
+    }
+
+    #[DataProvider('waysToMoveACourse')]
+    public function testForumsAssignmentsLinksAndEventsAreTheSame(bool $isBackup): void
+    {
+        $em = $this->getEntityManager();
+        $guide = $this->addDocument('guide.txt', 'a guide', ResourceLink::VISIBILITY_PUBLISHED);
+        $start = new DateTime('2027-03-04 10:20:00');
+        $end = new DateTime('2027-04-05 11:30:00');
+
+        $category = $this->inTheSource((new CForumCategory())->setTitle('Debates')->setCatComment('<p>About</p>'));
+        $forum = $this->inTheSource((new CForum())->setTitle('Closed')->setForumComment('<p>Rules</p>')->setForumCategory($category)->setAllowAnonymous(1)->setAllowEdit(1)
+            ->setApprovalDirectPost('1')->setAllowAttachments(0)->setAllowNewThreads(0)->setDefaultView('nested')->setModerated(true)->setLocked(1)->setStartTime($start)->setEndTime($end), $category);
+        $this->inTheSource((new CForum())->setTitle('Open')->setForumComment('')->setForumCategory($category)->setAllowAnonymous(0)->setAllowEdit(0)
+            ->setApprovalDirectPost('0')->setAllowAttachments(1)->setAllowNewThreads(1)->setDefaultView('flat')->setModerated(false), $category);
+        $this->inTheSource((new CForumThread())->setTitle('Topic')->setForum($forum)->setUser($this->teacher)->setThreadSticky(true)->setLocked(1)->setThreadTitleQualify('Grade')
+            ->setThreadQualifyMax(20)->setThreadWeight(5)->setThreadPeerQualify(true)->setThreadCloseDate($end)->setThreadDate($start), $forum);
+
+        $links = $this->inTheSource((new CLinkCategory())->setTitle('Useful')->setDescription('More'));
+        $this->inTheSource((new CLink())->setTitle('Site')->setUrl('https://example.com/a')->setDescription('<p>Read it</p>')->setTarget('_blank')->setCategory($links));
+
+        $work = $this->inTheSource((new CAssignment())->setTitle('Essay')->setDescription('<p>Write</p>')->setFiletype('folder')->setUser($this->teacher)->setQualification(20)->setWeight(10)
+            ->setAllowTextAssignment(2)->setDefaultVisibility(true)->setStudentDeleteOwnPublication(true)->setExtensions('pdf')->setDuration(8));
+        $settings = (new CAssignmentSettings())->setPublication($work)->setEnableQualification(true)->setAllowMultipleFiles(true)->setMaxSubmissions(5)->setExpiresOn($start)->setEndsOn($end);
+        $em->persist($settings);
+        $work->setAssignment($settings);
+        $em->persist((new CAssignmentRelDocument())->setPublication($work)->setDocument($guide));
+
+        $event = $this->inTheSource((new CCalendarEvent())->setTitle('Trip')->setContent('<p>Bus</p>')->setStartDate($start)->setEndDate($end)->setAllDay(true)->setColor('#ff0000'));
+        $map = $this->inTheSource((new CCalendarEventAttachment())->setFilename('map.txt')->setComment('Where')->setEvent($event), $event);
+        self::getContainer()->get(CCalendarEventAttachmentRepository::class)->addFileFromString($map, 'map.txt', 'text/plain', 'a map');
+        $event->addAttachment($map);
+        $announcement = $this->inTheSource((new CAnnouncement())->setTitle('News')->setContent('<p>Hello</p>'));
+        $list = $this->inTheSource((new CAnnouncementAttachment())->setFilename('list.txt')->setPath('list')->setSize(6)->setComment('')->setAnnouncement($announcement), $announcement);
+        self::getContainer()->get(CAnnouncementAttachmentRepository::class)->addFileFromString($list, 'list.txt', 'text/plain', 'a list');
+        $announcement->addAttachment($list);
+
+        $lp = (new CLp())->setLpType(CLp::LP_TYPE)->setTitle('Lesson')->setParent($this->source)->addCourseLink($this->source);
+        self::getContainer()->get(CLpRepository::class)->createLp($lp);
+        $item = (new CLpItem())->setLp($lp)->setTitle('Discuss')->setItemType('forum')->setPath((string) $forum->getIid())->setDisplayOrder(1)->setParent($em->getRepository(CLpItem::class)->findOneBy(['lp' => $lp, 'path' => 'root']));
+        $em->persist($item);
+        $lp->getItems()->add($item);
+        $em->flush();
+
+        $expected = $this->activitiesOf($this->source);
+        $this->assertSame(['Closed'], array_column($expected['items'], 'forum'));
+
+        $this->moveTheCourse($isBackup);
+
+        $this->assertSame($expected, $this->activitiesOf($this->target));
+        $attachments = $this->getEntityManager()->getRepository(CCalendarEventAttachment::class)->findBy(['filename' => 'map.txt'], ['iid' => 'DESC']);
+        $this->assertSame('a map', self::getContainer()->get(CCalendarEventAttachmentRepository::class)->getResourceFileContent($attachments[0]));
+    }
+
+    #[DataProvider('waysToMoveACourse')]
+    public function testPagesCertificatesAndTestsWithTheSameTitleAreAllThere(bool $isBackup): void
+    {
+        foreach ([['1. A page of the AI', 'a.html', 'html'], ['A page', 'b.html', 'file'], ['Certificate', 'c.html', 'certificate']] as [$title, $file, $type]) {
+            $page = $this->addDocument($title, null, ResourceLink::VISIBILITY_PUBLISHED)->setFiletype($type);
+            self::getContainer()->get(CDocumentRepository::class)->addFileFromString($page, $file, 'text/html', '<html><body><p>'.$title.'</p></body></html>', true);
+        }
+        foreach ([1, 3] as $attempts) {
+            $quiz = $this->inTheSource((new CQuiz())->setTitle('Exam')->setMaxAttempt($attempts));
+            $question = (new CQuizQuestion())->setQuestion('Question '.$attempts)->setType(UNIQUE_ANSWER)->setPonderation(1)->setPosition(1)->setLevel(1)->setMandatory(0);
+            $this->inTheSource($question);
+            $this->getEntityManager()->persist((new CQuizRelQuestion())->setQuiz($quiz)->setQuestion($question)->setQuestionOrder(1));
+        }
+        $this->getEntityManager()->flush();
+        $expected = $this->pagesAndTestsOf($this->source);
+        $this->assertCount(4, $expected['documents']);
+        $this->assertCount(2, $expected['tests']);
+
+        $this->moveTheCourse($isBackup);
+
+        $this->assertSame($expected, $this->pagesAndTestsOf($this->target));
+    }
+
+    /**
+     * @return iterable<string, array{0: bool}>
+     */
+    public static function waysToMoveACourse(): iterable
+    {
+        yield 'copy' => [false];
+
+        yield 'backup' => [true];
+    }
+
+    #[DataProvider('answersAboutTheDates')]
+    public function testTheDatesOfTheSourceAreCopiedOnlyWhenAsked(?bool $resetDates): void
+    {
+        $em = $this->getEntityManager();
+        $start = new DateTime('2020-03-04 10:20:00');
+        $end = new DateTime('2020-04-05 11:30:00');
+
+        $this->inTheSource((new CQuiz())->setTitle('Exam')->setStartTime($start)->setEndTime($end));
+        $this->inTheSource((new CSurvey())->setTitle('Opinion')->setCode('OPINION')->setLang('en')->setInviteMail('')->setReminderMail('')->setAvailFrom($start)->setAvailTill($end));
+        $forum = $this->inTheSource((new CForum())->setTitle('Debate')->setForumComment('')->setStartTime($start)->setEndTime($end));
+        $this->inTheSource((new CForumThread())->setTitle('Topic')->setForum($forum)->setUser($this->teacher)->setThreadCloseDate($end)->setThreadDate($start), $forum);
+        $lp = (new CLp())->setLpType(CLp::LP_TYPE)->setTitle('Lesson')->setParent($this->source)->addCourseLink($this->source)->setPublishedOn($start)->setExpiredOn($end);
+        self::getContainer()->get(CLpRepository::class)->createLp($lp);
+        $this->inTheSource((new CCalendarEvent())->setTitle('Trip')->setContent('')->setStartDate($start)->setEndDate($end));
+        $reminder = $this->inTheSource((new CCalendarEvent())->setTitle('Handing over of task Essay')->setContent('')->setStartDate($end)->setEndDate($end));
+        $work = $this->inTheSource((new CAssignment())->setTitle('Essay')->setDescription('')->setFiletype('folder')->setUser($this->teacher));
+        $settings = (new CAssignmentSettings())->setPublication($work)->setExpiresOn($start)->setEndsOn($end)->setEventCalendarId((int) $reminder->getIid());
+        $em->persist($settings);
+        $work->setAssignment($settings);
+        $em->flush();
+        $source = $this->datesOf($this->source);
+
+        $answer = null === $resetDates ? [] : ['resetDates' => $resetDates];
+        $this->json('POST', $this->target, '/copy/execute', ['sourceCourseId' => $this->source->getCode(), 'copyOption' => 'full_copy'] + $answer);
+
+        $copy = $this->datesOf($this->target);
+        $this->assertSame($source, $this->datesOf($this->source), 'The source course does not change.');
+        if (true !== $resetDates) {
+            $this->assertSame($source, $copy);
+
+            return;
+        }
+
+        $this->assertNotNull($copy['lesson from']);
+        $this->assertGreaterThan('2026', $copy['lesson from'], 'The lesson is published now.');
+        unset($copy['lesson from']);
+        $this->assertSame(['Trip 2020-03-04 10:20:00'], $copy['events']);
+        unset($copy['events']);
+        $this->assertSame([], array_filter($copy));
+    }
+
+    /**
+     * @return iterable<string, array{0: bool|null}>
+     */
+    public static function answersAboutTheDates(): iterable
+    {
+        yield 'reset' => [true];
+
+        yield 'keep' => [false];
+
+        yield 'nothing said' => [null];
+    }
+
     public function testAMoodleBackupGoesOutAndComesBack(): void
     {
         $tree = json_encode($this->json('GET', $this->source, '/moodle/export/resources?tools[]=documents'), JSON_THROW_ON_ERROR);
@@ -135,6 +392,31 @@ class CourseMaintenanceRoundTripTest extends WebTestCase
         $restored = $this->json('POST', $this->target, '/import/'.$id.'/restore', ['importOption' => 'full_backup', 'sameFileNameOption' => 2]);
         $this->assertTrue($restored['ok']);
         $this->assertSame([self::TITLE], $this->titlesIn($this->target));
+    }
+
+    /**
+     * A name such as "report.pdf" was taken for the name of a host, and its document was lost without a word.
+     */
+    public function testAMoodleBackupBringsBackEveryDocument(): void
+    {
+        $folder = $this->addDocument('Unit 1', null, ResourceLink::VISIBILITY_PUBLISHED);
+        $this->addDocument('report.pdf', 'root report', ResourceLink::VISIBILITY_PUBLISHED);
+        $this->addDocument('my report.pdf', 'my report', ResourceLink::VISIBILITY_PUBLISHED);
+        $this->addDocument('hidden.pdf', 'not yet', ResourceLink::VISIBILITY_DRAFT);
+        $this->addDocument($this->source->getCode().'-guide.pdf', 'guide', ResourceLink::VISIBILITY_PUBLISHED);
+        $this->addDocument('report.pdf', 'report of the unit', ResourceLink::VISIBILITY_PUBLISHED, $folder);
+
+        $this->send('POST', $this->source, '/moodle/export/execute', ['moodleVersion' => '4', 'scope' => 'full']);
+        $this->assertResponseIsSuccessful();
+        $response = $this->client->getResponse();
+        $this->assertInstanceOf(BinaryFileResponse::class, $response);
+        $backup = sys_get_temp_dir().'/cm_trip_'.bin2hex(random_bytes(4)).'.mbz';
+        copy($response->getFile()->getPathname(), $backup);
+
+        $id = $this->upload($this->target, '/import/upload', $backup, 'course.mbz')['backupId'];
+        $this->json('POST', $this->target, '/import/'.$id.'/restore', ['importOption' => 'full_backup', 'sameFileNameOption' => 2]);
+
+        $this->assertSame($this->filesOf($this->source), $this->filesOf($this->target));
     }
 
     public function testACommonCartridgeIsExportedAndOnlyItsCourseDownloadsIt(): void
@@ -183,6 +465,154 @@ class CourseMaintenanceRoundTripTest extends WebTestCase
         $this->assertTrue($this->json('POST', $this->target, '/delete', ['confirm' => $this->target->getCode()])['ok']);
         // The row stays so that its id is never reused.
         $this->assertNotNull($this->getEntityManager()->getConnection()->fetchOne('SELECT deleted_at FROM course WHERE id = ?', [$id]));
+    }
+
+    private function moveTheCourse(bool $isBackup): void
+    {
+        if (!$isBackup) {
+            $this->send('POST', $this->target, '/copy/execute', ['sourceCourseId' => $this->source->getCode(), 'copyOption' => 'full_copy']);
+            $this->assertResponseIsSuccessful();
+
+            return;
+        }
+
+        $this->send('POST', $this->source, '/moodle/export/execute', ['moodleVersion' => '4', 'scope' => 'full']);
+        $response = $this->client->getResponse();
+        $this->assertInstanceOf(BinaryFileResponse::class, $response);
+        $backup = sys_get_temp_dir().'/cm_trip_'.bin2hex(random_bytes(4)).'.mbz';
+        copy($response->getFile()->getPathname(), $backup);
+        $id = $this->upload($this->target, '/import/upload', $backup, 'course.mbz')['backupId'];
+        $this->json('POST', $this->target, '/import/'.$id.'/restore', ['importOption' => 'full_backup', 'sameFileNameOption' => 2]);
+    }
+
+    /**
+     * @return array<string, list<array<string, mixed>>>
+     */
+    private function settingsOf(Course $course, bool $withTemplate): array
+    {
+        $db = $this->getEntityManager()->getConnection();
+        $in = static fn (string $table): string => " INNER JOIN resource_link l ON l.resource_node_id = $table.resource_node_id WHERE l.c_id = ? AND l.deleted_at IS NULL";
+        $queries = [
+            'videos' => 'SELECT d.title FROM c_document d'.$in('d')." AND d.title = 'clip.mp4'",
+            'gradebook' => 'SELECT g.generate_certificates, g.certif_min_score, g.certificate_validity_period, g.is_requirement, g.calculation_mode'
+                .($withTemplate ? ', d.title AS template, d.filetype' : '').' FROM gradebook_category g LEFT JOIN c_document d ON d.iid = g.document_id WHERE g.c_id = ? AND g.session_id IS NULL',
+            'evaluations' => 'SELECT title, min_score FROM gradebook_evaluation WHERE c_id = ?',
+            'learning paths' => 'SELECT p.title, p.max_attempts, p.subscribe_users, p.accumulate_work_time, p.hide_toc_frame, p.auto_forward_video, p.duration, p.expired_on, p.published_on, r.title AS required, n.title AS next FROM c_lp p LEFT JOIN c_lp r ON r.iid = p.prerequisite LEFT JOIN c_lp n ON n.iid = p.next_lp_id'.$in('p').' ORDER BY p.title',
+            'items' => 'SELECT i.title, i.duration, i.export_allowed FROM c_lp_item i INNER JOIN c_lp p ON p.iid = i.lp_id'.$in('p')." AND i.item_type = 'dir'",
+            'survey' => 'SELECT q.survey_question, p.survey_question AS parent, o.option_text AS answer FROM c_survey_question q INNER JOIN c_survey s ON s.iid = q.survey_id LEFT JOIN c_survey_question p ON p.iid = q.parent_id LEFT JOIN c_survey_question_option o ON o.iid = q.parent_option_id'.$in('s').' ORDER BY q.sort',
+        ];
+
+        return array_map(static fn (string $sql): array => $db->fetchAllAssociative($sql, [$course->getId()]), $queries);
+    }
+
+    /**
+     * @template T of AbstractResource
+     *
+     * @param T $resource
+     *
+     * @return T
+     */
+    private function inTheSource(AbstractResource $resource, ?AbstractResource $parent = null): AbstractResource
+    {
+        $resource->setParent($parent ?? $this->source)->setCreator($this->teacher)->addCourseLink($this->source);
+        $this->getEntityManager()->persist($resource);
+        $this->getEntityManager()->flush();
+
+        return $resource;
+    }
+
+    /**
+     * @return array<string, list<array<string, mixed>>>
+     */
+    private function activitiesOf(Course $course): array
+    {
+        $db = $this->getEntityManager()->getConnection();
+        $in = static fn (string $table): string => " INNER JOIN resource_link l ON l.resource_node_id = $table.resource_node_id WHERE l.c_id = ? AND l.deleted_at IS NULL";
+        $queries = [
+            'categories' => 'SELECT c.title, c.cat_comment FROM c_forum_category c'.$in('c').' ORDER BY c.title',
+            'forums' => 'SELECT f.title, f.forum_comment, f.allow_anonymous, f.allow_edit, f.approval_direct_post, f.allow_attachments, f.allow_new_threads, f.default_view, f.moderated, f.locked, f.start_time, f.end_time FROM c_forum_forum f'.$in('f').' ORDER BY f.title',
+            'threads' => 'SELECT t.title, t.thread_sticky, t.locked, t.thread_title_qualify, t.thread_qualify_max, t.thread_weight, t.thread_peer_qualify, t.thread_close_date FROM c_forum_thread t'.$in('t'),
+            'links' => 'SELECT k.title, k.description, k.target, c.title AS category, c.description AS about FROM c_link k LEFT JOIN c_link_category c ON c.iid = k.category_id'.$in('k'),
+            'assignments' => 'SELECT w.title, w.qualification, w.weight, w.allow_text_assignment, w.default_visibility, w.student_delete_own_publication, w.extensions, w.duration, s.expires_on, s.ends_on, s.enable_qualification, s.allow_multiple_files, s.max_submissions, d.title AS document FROM c_assignment w INNER JOIN c_assignment_settings s ON s.publication_id = w.iid LEFT JOIN c_assignment_rel_document r ON r.work_id = w.iid LEFT JOIN c_document d ON d.iid = r.document_id'.$in('w'),
+            'events' => 'SELECT e.title, e.all_day, e.color, a.filename, a.comment FROM c_calendar_event e LEFT JOIN c_calendar_event_attachment a ON a.agenda_id = e.iid'.$in('e'),
+            'announcements' => 'SELECT n.title, a.filename FROM c_announcement n LEFT JOIN c_announcement_attachment a ON a.announcement_id = n.iid'.$in('n'),
+            'items' => 'SELECT i.title, f.title AS forum FROM c_lp_item i INNER JOIN c_lp p ON p.iid = i.lp_id LEFT JOIN c_forum_forum f ON f.iid = i.path'.$in('p')." AND i.item_type = 'forum'",
+        ];
+
+        return array_map(static fn (string $sql): array => $db->fetchAllAssociative($sql, [$course->getId()]), $queries);
+    }
+
+    /**
+     * @return array{documents: list<array{0: string, 1: string, 2: string}>, tests: list<array<string, mixed>>}
+     */
+    private function pagesAndTestsOf(Course $course): array
+    {
+        $documents = self::getContainer()->get(CDocumentRepository::class);
+        $db = $this->getEntityManager()->getConnection();
+        $rows = $db->fetchAllAssociative("SELECT d.iid, d.title, d.filetype FROM c_document d INNER JOIN resource_link l ON l.resource_node_id = d.resource_node_id WHERE l.c_id = ? AND l.deleted_at IS NULL AND d.filetype <> 'folder' ORDER BY d.title", [$course->getId()]);
+
+        return [
+            'documents' => array_map(static fn (array $row): array => [$row['title'], $row['filetype'], $documents->getResourceFileContent($documents->find((int) $row['iid']))], $rows),
+            'tests' => $db->fetchAllAssociative('SELECT q.title, q.max_attempt, u.question FROM c_quiz q INNER JOIN resource_link l ON l.resource_node_id = q.resource_node_id INNER JOIN c_quiz_rel_question r ON r.quiz_id = q.iid INNER JOIN c_quiz_question u ON u.iid = r.question_id WHERE l.c_id = ? ORDER BY q.max_attempt', [$course->getId()]),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function datesOf(Course $course): array
+    {
+        $db = $this->getEntityManager()->getConnection();
+        $get = static fn (string $table, string $field, string $join = ''): mixed => $db->fetchOne("SELECT $field FROM $table x $join INNER JOIN resource_link l ON l.resource_node_id = x.resource_node_id WHERE l.c_id = ? AND l.deleted_at IS NULL ORDER BY x.iid DESC LIMIT 1", [$course->getId()]);
+        $settings = 'INNER JOIN c_assignment_settings s ON s.publication_id = x.iid';
+
+        return [
+            'exam from' => $get('c_quiz', 'x.start_time'), 'exam until' => $get('c_quiz', 'x.end_time'),
+            'survey from' => $get('c_survey', 'x.avail_from'), 'survey until' => $get('c_survey', 'x.avail_till'),
+            'forum from' => $get('c_forum_forum', 'x.start_time'), 'forum until' => $get('c_forum_forum', 'x.end_time'),
+            'topic until' => $get('c_forum_thread', 'x.thread_close_date'),
+            'lesson from' => $get('c_lp', 'x.published_on'), 'lesson until' => $get('c_lp', 'x.expired_on'),
+            'task until' => $get('c_assignment', 's.expires_on', $settings), 'task end' => $get('c_assignment', 's.ends_on', $settings),
+            'task reminder' => $get('c_assignment', 'v.title', $settings.' LEFT JOIN c_calendar_event v ON v.iid = s.add_to_calendar'),
+            'events' => $db->fetchFirstColumn("SELECT CONCAT(x.title, ' ', x.start_date) FROM c_calendar_event x INNER JOIN resource_link l ON l.resource_node_id = x.resource_node_id WHERE l.c_id = ? AND l.deleted_at IS NULL ORDER BY x.title", [$course->getId()]),
+        ];
+    }
+
+    private function addDocument(string $title, ?string $content, int $visibility, ?CDocument $folder = null, string $filetype = 'file'): CDocument
+    {
+        $documents = self::getContainer()->get(CDocumentRepository::class);
+        $document = (new CDocument())
+            ->setFiletype(null === $content ? 'folder' : $filetype)
+            ->setTitle($title)
+            ->setParent($folder ?? $this->source)
+            ->setCreator($this->teacher)
+            ->addCourseLink($this->source, null, null, $visibility)
+        ;
+        $documents->create($document);
+        if (null !== $content) {
+            $documents->addFileFromString($document, $title, 'text/plain', $content, true);
+        }
+
+        return $document;
+    }
+
+    /**
+     * @return list<array{0: string, 1: int, 2: string}> title, visibility and content
+     */
+    private function filesOf(Course $course): array
+    {
+        $documents = self::getContainer()->get(CDocumentRepository::class);
+        $rows = $this->getEntityManager()->getConnection()->fetchAllAssociative(
+            "SELECT d.iid, d.title, l.visibility FROM c_document d INNER JOIN resource_link l ON l.resource_node_id = d.resource_node_id WHERE l.c_id = ? AND l.deleted_at IS NULL AND d.filetype = 'file'",
+            [$course->getId()],
+        );
+        $files = array_map(
+            static fn (array $row): array => [(string) $row['title'], (int) $row['visibility'], $documents->getResourceFileContent($documents->find((int) $row['iid']))],
+            $rows,
+        );
+        sort($files);
+
+        return $files;
     }
 
     /**

@@ -729,8 +729,9 @@ import BaseTag from "../../components/basecomponents/BaseTag.vue"
 **Props:** `type` — `success`, `info`, `warning`, `danger` (`BaseTag` also takes `primary`,
 `secondary` and `neutral`). Both use the solid theme colour, with white text (`gray-90` on
 `warning`, as in Figma "Alerts"); `BaseTag` has no `variant`. `BaseMessage` also takes `variant="card"` (Figma "Alerts": white card with a
-shadow, a border of the colour of its `type` and no icon; buttons `tertiary-alternative` then `tertiary`) for a notice that holds a
-question, buttons or a field; `BaseMessage` also takes `title`, `BaseTag` takes
+shadow, a border of the colour of its `type` (gray without a `type`) and no icon; buttons `tertiary-alternative` then `tertiary`) for a notice that holds a
+question, buttons or a field. `type` is optional in `BaseMessage`: without it, a `filled` message uses the
+`info` colour, so always give `danger` to an error. `BaseMessage` also takes `title`, `BaseTag` takes
 `label` (required) and `icon`. Content of a message goes in the **default slot**. The theme text colour
 of a message applies only to its icon, title and description: a `pre`, a `table` or a `bg-white` panel
 inside it keeps `gray-90`, and a `text-*` class on any inner element overrides both.

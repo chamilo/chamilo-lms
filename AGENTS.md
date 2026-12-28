@@ -657,7 +657,7 @@ modifiers. It is a manual command on purpose; do not wire it into CI.
 
 - A notice inside a page (error, result, help box) → `BaseMessage` with the default `filled` variant
   (solid theme colour). A notice that also holds a question, buttons or a field → `variant="card"` (Figma "Alerts": white card with a
-  shadow and a border of the colour of its `type`; its buttons are `tertiary-alternative` then `tertiary`).
+  shadow and a border of the colour of its `type`, gray without one; its buttons are `tertiary-alternative` then `tertiary`).
 - A status or a short label in a list → `BaseTag`, always in the solid theme colour (PrimeVue `Tag`;
   `Badge` is a counter on another element). On `warning` the text is `gray-90` (Figma "Alerts").
 - In Twig, legacy PHP and plugins → `alert alert-{info|success|warning|danger}` for a notice and

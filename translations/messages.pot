@@ -48200,3 +48200,6 @@ msgstr ""
 
 msgid "Graphviz for sequence diagrams"
 msgstr ""
+
+msgid "Show this session folded by default in the classic course list."
+msgstr ""

@@ -151,6 +151,12 @@
       :name="inputId"
     />
     <small
+      v-if="field.helperText"
+      class="block text-caption text-gray-90"
+    >
+      {{ field.helperText }}
+    </small>
+    <small
       v-if="effectiveIsInvalid && effectiveErrorText"
       class="p-error block"
     >

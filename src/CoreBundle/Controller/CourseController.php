@@ -31,6 +31,7 @@ use Chamilo\CoreBundle\Helpers\CourseMembershipHelper;
 use Chamilo\CoreBundle\Helpers\CourseStudentInfoHelper;
 use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Helpers\RoomAccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\SequenceGraphHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\AssetRepository;
 use Chamilo\CoreBundle\Repository\ExtraFieldValuesRepository;
@@ -72,7 +73,6 @@ use Essence\Essence;
 use Event;
 use Exercise;
 use ExtraFieldValue;
-use Graphp\GraphViz\GraphViz;
 use IntlDateFormatter;
 use InvalidArgumentException;
 use RuntimeException;
@@ -813,7 +813,8 @@ class CourseController extends ToolBaseController
         Security $security,
         SettingsManager $settingsManager,
         EntityManagerInterface $em,
-        CourseLegalAgreementHelper $courseLegalAgreement
+        CourseLegalAgreementHelper $courseLegalAgreement,
+        SequenceGraphHelper $graphHelper
     ): JsonResponse {
         $sessionId = $request->query->getInt('sid');
         $useDependents = $request->query->getBoolean('dependents', false);
@@ -864,9 +865,7 @@ class CourseController extends ToolBaseController
         if ($sequenceResource && $sequenceResource->hasGraph()) {
             $graph = $sequenceResource->getSequence()->getUnSerializeGraph();
             if (null !== $graph) {
-                $graph->setAttribute('graphviz.node.fontname', 'arial');
-                $graphviz = new GraphViz();
-                $graphImage = $graphviz->createImageSrc($graph);
+                $graphImage = $graphHelper->renderImage($graph);
             }
         }
 

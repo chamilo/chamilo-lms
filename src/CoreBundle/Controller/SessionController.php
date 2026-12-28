@@ -21,6 +21,7 @@ use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\MessageHelper;
 use Chamilo\CoreBundle\Helpers\NameConventionHelper;
+use Chamilo\CoreBundle\Helpers\SequenceGraphHelper;
 use Chamilo\CoreBundle\Helpers\SessionDurationHelper;
 use Chamilo\CoreBundle\Helpers\SessionLabelHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
@@ -39,7 +40,6 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\EntityRepository;
 use Essence\Essence;
 use ExtraFieldValue;
-use Graphp\GraphViz\GraphViz;
 use Security as LegacySecurity;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -449,7 +449,8 @@ class SessionController extends AbstractController
         int $sessionId,
         Request $request,
         SequenceResourceRepository $repo,
-        Security $security
+        Security $security,
+        SequenceGraphHelper $graphHelper
     ): JsonResponse {
         $user = $security->getUser();
         if (!$user) {
@@ -503,9 +504,7 @@ class SessionController extends AbstractController
         if ($sequenceResource && $sequenceResource->hasGraph()) {
             $graph = $sequenceResource->getSequence()->getUnSerializeGraph();
             if (null !== $graph) {
-                $graph->setAttribute('graphviz.node.fontname', 'arial');
-                $graphviz = new GraphViz();
-                $graphImage = $graphviz->createImageSrc($graph);
+                $graphImage = $graphHelper->renderImage($graph);
             }
         }
 

@@ -8,9 +8,12 @@ Flow
 
 1. Enable the plugin from the plugin list.
 2. Configure the plugin settings:
-   - Salt: required to generate signed hashes.
+   - Salt: required to derive each service's own signed-hash verification key. Never given out
+     directly - see "Generated parameters" below.
    - Hide links from navigation menu: optional.
-3. Open the plugin administration page and create remote services with HTTP/HTTPS URLs.
+3. Open the plugin administration page and create remote services with HTTP/HTTPS URLs. Each
+   service's own "Verification key", derived from the salt and that service's id, is shown next
+   to it - give that value to the service, never the Salt setting itself.
 4. Authenticated users can open the service through:
    - iframe.php?serviceId=ID
    - redirect.php?serviceId=ID
@@ -35,12 +38,24 @@ Redirect URLs receive:
 The remote service can verify the hash with:
 
 ```php
-hash_equals(hash_hmac('sha256', $uid.'|'.$username.'|'.$serviceId.'|'.$expires, $salt), $hash) && time() <= $expires
+hash_equals(
+    hash_hmac(
+        'sha256',
+        json_encode([(int) $uid, $username, $serviceId, (int) $expires], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
+        $verificationKey
+    ),
+    $hash
+) && time() <= $expires
 ```
 
-where `$serviceId` is the remote service's own numeric id. The hash is bound to this one service
-(it cannot be replayed against a different configured service that shares the same salt) and
-expires after a short TTL (it cannot be replayed indefinitely after being captured once).
+where `$serviceId` is the remote service's own numeric id, and `$verificationKey` is the value
+shown for that service in the administration page - **never** the Salt setting itself: a service
+is only ever given its own derived key, so a malicious or compromised service cannot forge or
+verify a signature for a different configured service, even though every service's key is
+derived from the same salt. The JSON encoding keeps every field's boundary unambiguous (a naive
+delimiter-joined string would let a username containing the delimiter produce the same signed
+string for two different field combinations). The hash also expires after a short TTL (it cannot
+be replayed indefinitely after being captured once).
 
 Security notes
 --------------

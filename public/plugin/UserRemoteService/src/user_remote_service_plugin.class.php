@@ -388,6 +388,7 @@ class UserRemoteServicePlugin extends Plugin
         $html .= '<th class="px-4 py-3">'.$this->escape($this->get_lang('ServiceTitle')).'</th>';
         $html .= '<th class="px-4 py-3">'.$this->escape($this->get_lang('ServiceURL')).'</th>';
         $html .= '<th class="px-4 py-3">'.$this->escape($this->get_lang('RedirectAccessURL')).'</th>';
+        $html .= '<th class="px-4 py-3">'.$this->escape($this->get_lang('VerificationKey')).'</th>';
         $html .= '<th class="px-4 py-3 text-right">'.$this->escape($this->get_lang('Actions')).'</th>';
         $html .= '</tr>';
         $html .= '</thead>';
@@ -412,6 +413,10 @@ class UserRemoteServicePlugin extends Plugin
             }
             $html .= '</td>';
             $html .= '<td class="px-4 py-3"><code class="break-all rounded bg-gray-10 px-2 py-1 text-xs text-gray-70">'.$this->escape($redirectUrl).'</code></td>';
+            $html .= '<td class="px-4 py-3">';
+            $html .= '<code class="break-all rounded bg-gray-10 px-2 py-1 text-xs text-gray-90">'.$this->escape($service->getVerificationKey($this->salt())).'</code>';
+            $html .= '<p class="mt-1 text-xs text-gray-90">'.$this->escape($this->get_lang('VerificationKeyHelp')).'</p>';
+            $html .= '</td>';
             $html .= '<td class="px-4 py-3 text-right">';
             $html .= '<div class="inline-flex items-center gap-2">';
             $html .= '<a class="ch-tool-icon-button" href="'.$this->escape($iframeUrl).'" title="'.$this->escape($this->get_lang('OpenInIframe')).'">'.

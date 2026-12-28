@@ -263,6 +263,25 @@ function oel_can_edit_project_folder(string $localFolder): bool
 }
 
 /**
+ * Whether a file of the image cache ("folder/name") may be copied for the project of the page $idPage: it is in the
+ * folder of that project, or in the folder of another project the current user may edit.
+ */
+function oel_can_use_img_cache_file(int $idPage, string $imgCachePath): bool
+{
+    $segments = explode('/', str_replace('\\', '/', $imgCachePath));
+    if (count($segments) < 2 || [] !== array_intersect(['', '.', '..'], $segments)) {
+        return false;
+    }
+
+    $ownFolder = $idPage > 0 ? (string) get_local_folder($idPage) : '';
+    if ('' !== $ownFolder && 0 === strcasecmp($segments[0], $ownFolder)) {
+        return true;
+    }
+
+    return oel_can_edit_project_folder($segments[0]);
+}
+
+/**
  * Whether the current user may VIEW (not necessarily edit) the project whose cached assets are
  * stored under this local folder - any member of a course or session the project's learning
  * path is linked into (student or teacher), not only its teachers/coaches. Used by img-cache.php

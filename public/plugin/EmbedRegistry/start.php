@@ -64,9 +64,9 @@ function embed_registry_escape(string $value): string
 function embed_registry_action_icon(string $url, string $icon, string $label, string $variant = 'primary', array $attributes = []): string
 {
     $variantClasses = [
-        'primary' => 'border-info-border text-primary hover:bg-primary-light',
-        'secondary' => 'border-secondary-border text-secondary hover:bg-secondary-light',
-        'danger' => 'border-danger-border text-danger hover:bg-danger-light',
+        'primary' => 'border-info-border text-primary hover:bg-support-1',
+        'secondary' => 'border-secondary-border text-secondary hover:bg-support-6',
+        'danger' => 'border-danger-border text-danger hover:bg-support-1',
     ];
 
     $class = $variantClasses[$variant] ?? $variantClasses['primary'];
@@ -97,7 +97,7 @@ function embed_registry_get_status(Embed $embed): array
     if ($now < $startDate) {
         return [
             'label' => get_lang('NotYetAvailable'),
-            'class' => 'bg-info-light text-gray-90',
+            'class' => 'bg-info text-white',
         ];
     }
 
@@ -110,7 +110,7 @@ function embed_registry_get_status(Embed $embed): array
 
     return [
         'label' => get_lang('Available'),
-        'class' => 'bg-success-light text-gray-90',
+        'class' => 'bg-success text-white',
     ];
 }
 

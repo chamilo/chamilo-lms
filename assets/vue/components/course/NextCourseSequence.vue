@@ -65,7 +65,7 @@
     >
       <img
         :src="graphUrl"
-        alt="Graph Dependency Tree"
+        :alt="$t('Graph Dependency Tree')"
         class="mx-auto max-w-full rounded-md"
       />
     </div>

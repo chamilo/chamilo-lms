@@ -12,6 +12,7 @@ use Chamilo\CoreBundle\Entity\SessionRelCourse;
 use Chamilo\CoreBundle\Entity\SessionRelUser;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\DateTimeHelper;
 use Chamilo\CoreBundle\Repository\SessionRelCourseRelUserRepository;
 use Chamilo\CoreBundle\Repository\SessionRepository;
 use Chamilo\CoreBundle\Service\Enrollment\SessionSubscriptionWriter;
@@ -156,7 +157,7 @@ final readonly class SessionDuplicator
             $endDate = gmdate(self::DATE_FORMAT, strtotime($startDate.' UTC') + self::DEFAULT_LENGTH);
         }
 
-        return [(string) api_get_local_time($startDate), (string) api_get_local_time($endDate)];
+        return [DateTimeHelper::localTimeYmdHis($startDate), DateTimeHelper::localTimeYmdHis($endDate)];
     }
 
     /**

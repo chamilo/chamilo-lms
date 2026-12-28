@@ -103,6 +103,8 @@ export function useLogin({ inPlace = false } = {}) {
 
   const isLoading = ref(false)
   const requires2FA = ref(false)
+  // What the server refused with a 401: "credentials", "captcha", "totp" or null.
+  const rejectedInput = ref(null)
 
   const captcha = reactive({
     required: false,
@@ -123,6 +125,7 @@ export function useLogin({ inPlace = false } = {}) {
     isLoginLdap = false,
   }) {
     isLoading.value = true
+    rejectedInput.value = null
     if (!totp) {
       requires2FA.value = false
     }
@@ -266,6 +269,14 @@ export function useLogin({ inPlace = false } = {}) {
     } catch (error) {
       const errorMessage = error.response?.data?.error || "An error occurred during login."
       showErrorNotification(errorMessage)
+
+      if (401 === error.response?.status) {
+        if (error.response.data?.captchaRequired) {
+          rejectedInput.value = "captcha"
+        } else {
+          rejectedInput.value = totp ? "totp" : "credentials"
+        }
+      }
 
       return {
         success: false,
@@ -412,6 +423,7 @@ export function useLogin({ inPlace = false } = {}) {
   return {
     isLoading,
     requires2FA,
+    rejectedInput,
     performLogin,
     submitLogin,
     redirectNotAuthenticated,

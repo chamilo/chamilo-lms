@@ -20953,7 +20953,7 @@ msgid "Skill"
 msgstr "არგუმენტაცია"
 
 msgid "Argumentation"
-msgstr "მომხმარებელს %s უკვე მიუღწევია კომპეტენცია %s"
+msgstr "არგუმენტაცია"
 
 msgid "The user %s has already achieved the skill %s"
 msgstr "კომპეტენცია %s მინიჭებულია მომხმარებელს %s"

@@ -21,7 +21,7 @@
         >
           <img
             :src="invitation.itemPicture"
-            alt="Item picture"
+            :alt="t('Item picture')"
             class="w-16 h-16 rounded-full"
           />
           <div class="ms-4 flex-grow">

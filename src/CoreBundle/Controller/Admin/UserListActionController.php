@@ -7,9 +7,12 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Controller\Admin;
 
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
 use Chamilo\CoreBundle\Helpers\UserAnonymizationHelper;
+use Chamilo\CoreBundle\Service\User\UserAccountNotifier;
 use Chamilo\CoreBundle\Service\User\UserDeleter;
 use Chamilo\CoreBundle\Service\User\UserWriter;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
@@ -34,6 +37,9 @@ class UserListActionController extends AbstractController
         private readonly UserWriter $userWriter,
         private readonly UserAnonymizationHelper $userAnonymization,
         private readonly TranslatorInterface $translator,
+        private readonly AccessUrlScopeHelper $accessUrlScope,
+        private readonly SettingsManager $settingsManager,
+        private readonly UserAccountNotifier $accountNotifier,
     ) {}
 
     #[Route('/admin/user-list-action', name: 'admin_user_list_action', methods: ['POST'])]
@@ -46,7 +52,45 @@ class UserListActionController extends AbstractController
             return $this->handleBulkAction($request, $action);
         }
 
+        if ('set_active' === $action) {
+            return $this->setActive($request);
+        }
+
         return $this->handleSingleAction($request, $action);
+    }
+
+    /**
+     * Locks or unlocks an account. The session administrators may do it too when the platform lets them.
+     */
+    private function setActive(Request $request): JsonResponse
+    {
+        $actor = $this->getUser();
+        $user = $this->em->find(User::class, $request->request->getInt('user_id'));
+        $active = $request->request->getInt('active', -1);
+        if (!$actor instanceof User || null === $user || $actor->getId() === $user->getId()
+            || !\in_array($active, [User::ACTIVE, User::INACTIVE], true)
+            || !\in_array($user->getActive(), [User::ACTIVE, User::INACTIVE], true)
+        ) {
+            return $this->json(['error' => 'Invalid action.'], Response::HTTP_BAD_REQUEST);
+        }
+
+        $isAllowed = $this->isGranted('ROLE_ADMIN')
+            || 'true' === $this->settingsManager->getSetting('session.allow_disable_user_for_session_admin', true);
+        if (!$isAllowed || !$this->accessUrlScope->canManageAccount($actor, $user, true)) {
+            return $this->json(
+                ['error' => $this->translator->trans('Not allowed')],
+                Response::HTTP_FORBIDDEN
+            );
+        }
+
+        $wasActive = $user->isActive();
+        $this->userWriter->setActive((int) $user->getId(), $active);
+        $this->em->refresh($user);
+        if (!$wasActive && $user->isActive()) {
+            $this->accountNotifier->notifyApproval($user);
+        }
+
+        return $this->json(['success' => true, 'active' => $user->getActive()]);
     }
 
     private function handleBulkAction(Request $request, string $action): JsonResponse
@@ -234,6 +278,9 @@ class UserListActionController extends AbstractController
      */
     private function canManageUser(int $targetId, int $currentUserId): bool
     {
-        return api_global_admin_can_edit_admin($targetId, $currentUserId);
+        $target = $this->em->find(User::class, $targetId);
+        $actor = $this->em->find(User::class, $currentUserId);
+
+        return null !== $target && null !== $actor && $this->accessUrlScope->canManageAccount($actor, $target);
     }
 }

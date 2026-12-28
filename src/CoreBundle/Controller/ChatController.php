@@ -824,20 +824,8 @@ final class ChatController extends AbstractController
         // Legacy path (normal users)
         $chat = new Chat();
 
-        ob_start();
-        $ret = $chat->send((int) $me, $to, $message);
-        $echoed = ob_get_clean();
-
-        if ('' !== $echoed) {
-            $trim = trim($echoed);
-            if (ctype_digit($trim)) {
-                return new JsonResponse(['id' => (int) $trim]);
-            }
-
-            return JsonResponse::fromJsonString($echoed);
-        }
-
-        return new JsonResponse($ret ?? ['id' => 0]);
+        // Never let send() print the id itself: it then exits, and the client gets no JSON object.
+        return new JsonResponse(['id' => $chat->send((int) $me, $to, $message, false)]);
     }
 
     #[Route(

@@ -13,6 +13,10 @@ use Chamilo\CoreBundle\Entity\Course;
  */
 final class CourseUsersUrlHelper
 {
+    public function __construct(
+        private readonly AccessUrlHelper $accessUrlHelper,
+    ) {}
+
     /**
      * @param string                    $page  empty for the list of users, or the name of another page: "classes", "import"...
      * @param array<string, int|string> $query parameters to add
@@ -21,9 +25,9 @@ final class CourseUsersUrlHelper
     {
         $query = http_build_query(['cid' => $course->getId()] + ($sessionId > 0 ? ['sid' => $sessionId] : []) + $query);
         if ($course->hasResourceNode()) {
-            return api_get_path(WEB_PATH).'resources/course-users/'.$course->getResourceNode()->getId().'/'.$page.'?'.$query;
+            return $this->accessUrlHelper->getRequestBaseUrl().'resources/course-users/'.$course->getResourceNode()->getId().'/'.$page.'?'.$query;
         }
 
-        return api_get_path(WEB_PATH).'course/'.$course->getId().'/home?'.$query;
+        return $this->accessUrlHelper->getRequestBaseUrl().'course/'.$course->getId().'/home?'.$query;
     }
 }

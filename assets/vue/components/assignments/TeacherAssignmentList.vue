@@ -78,7 +78,7 @@
         <span v-else-if="slotProps.data.assignment?.expiresOn">
           {{ formatStored(slotProps.data.assignment.expiresOn) }}
         </span>
-        <span v-else>No deadline</span>
+        <span v-else>{{ t("No deadline") }}</span>
       </template>
     </Column>
 

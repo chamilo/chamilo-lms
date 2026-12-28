@@ -21,10 +21,10 @@ use Chamilo\CoreBundle\Entity\Tag;
 use Chamilo\CoreBundle\Entity\TrackELogin;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UserCareer;
-use Chamilo\CoreBundle\Entity\Usergroup;
 use Chamilo\CoreBundle\Entity\UsergroupRelUser;
 use Chamilo\CoreBundle\Entity\UserRelTag;
 use Chamilo\CoreBundle\Entity\UserRelUser;
+use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\QueryCacheHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
@@ -1294,30 +1294,35 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
     {
         $entityManager = $this->getEntityManager();
 
-        $subQueryBuilder = $entityManager->createQueryBuilder();
-        $subQuery = $subQueryBuilder
+        $friends = $entityManager->createQueryBuilder()
+            ->select('IDENTITY(relation.friend)')
+            ->from(UserRelUser::class, 'relation')
+            ->where('relation.user = :userId')
+            ->andWhere('relation.relationType IN (:friendTypes)')
+            ->getDQL()
+        ;
+
+        // Anyone already related to the group is left out: inviting them again would reset their role.
+        $inGroup = $entityManager->createQueryBuilder()
             ->select('IDENTITY(ugr.user)')
             ->from(UsergroupRelUser::class, 'ugr')
-            ->where('ugr.usergroup = :subGroupId')
-            ->andWhere('ugr.relationType IN (:subRelationTypes)')
+            ->where('ugr.usergroup = :groupId')
             ->getDQL()
         ;
 
         $queryBuilder = $entityManager->createQueryBuilder();
-        $query = $queryBuilder
+
+        return $queryBuilder
             ->select('u')
             ->from(User::class, 'u')
-            ->leftJoin('u.friendsWithMe', 'uruf')
-            ->leftJoin('u.friends', 'urut')
-            ->where('uruf.friend = :userId OR urut.user = :userId')
-            ->andWhere($queryBuilder->expr()->notIn('u.id', $subQuery))
+            ->where($queryBuilder->expr()->in('u.id', $friends))
+            ->andWhere($queryBuilder->expr()->notIn('u.id', $inGroup))
             ->setParameter('userId', $userId)
-            ->setParameter('subGroupId', $groupId)
-            ->setParameter('subRelationTypes', [Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION])
+            ->setParameter('groupId', $groupId)
+            ->setParameter('friendTypes', [UserRelUser::USER_RELATION_TYPE_FRIEND, UserRelUser::USER_RELATION_TYPE_GOODFRIEND])
             ->getQuery()
+            ->getResult()
         ;
-
-        return $query->getResult();
     }
 
     public function getExtraUserData(int $userId, bool $prefix = false, bool $allVisibility = true, bool $splitMultiple = false, ?int $fieldFilter = null): array
@@ -1795,12 +1800,12 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
             ];
         }
 
-        $me = api_get_user_info();
-        if (!empty($me['id'])) {
+        $me = Container::$container->get(UserHelper::class)->getCurrent();
+        if (null !== $me) {
             return [
-                'id' => (string) $me['id'],
-                'username' => (string) ($me['username'] ?? ''),
-                'email' => (string) ($me['email'] ?? ''),
+                'id' => (string) $me->getId(),
+                'username' => $me->getUsername(),
+                'email' => (string) $me->getEmail(),
             ];
         }
 

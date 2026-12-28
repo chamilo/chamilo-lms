@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\CourseBundle\Component\CourseCopy\CommonCartridge\Import\Converter;
 
 use Chamilo\CourseBundle\Component\CourseCopy\CommonCartridge\Import\Cc1p3Convert;
+use Chamilo\CourseBundle\Component\CourseCopy\CourseArchiver;
 
 use const DIRECTORY_SEPARATOR;
 use const PATHINFO_EXTENSION;
@@ -26,7 +27,7 @@ class Cc13Entities extends CcEntities
     protected function getAllFiles(): array
     {
         // Permissions helper returned by Chamilo can be an int or an array.
-        $permDirs = api_get_permissions_for_new_directories();
+        $permDirs = CourseArchiver::getDirectoryPermissions();
         $permMode = \is_int($permDirs)
             ? $permDirs
             : (\is_array($permDirs) && isset($permDirs['directory']) ? (int) $permDirs['directory'] : 0775);

@@ -124,7 +124,7 @@ if (GroupManager::is_self_registration_allowed($user_id, $groupEntity)) {
 if (GroupManager::is_self_unregistration_allowed($user_id, $groupEntity)) {
     $actionsHtml .= '<a href="'.Security::remove_XSS($unsubscribeUrl).'"
         onclick="javascript: if(!confirm(\''.$confirmationMessage.'\')) return false;"
-        class="inline-flex items-center gap-2 rounded-md border border-danger-border bg-white px-3 py-2 text-sm font-medium text-danger shadow-sm hover:bg-danger-light">';
+        class="inline-flex items-center gap-2 rounded-md border border-danger-border bg-white px-3 py-2 text-sm font-medium text-danger shadow-sm hover:bg-support-1">';
     $actionsHtml .= Display::getMdiIcon('account-remove', 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Unsubscribe me from this group.'));
     $actionsHtml .= '<span>'.get_lang('Unsubscribe me from this group.').'</span>';
     $actionsHtml .= '</a>';

@@ -689,7 +689,7 @@ onMounted(async () => {
 }
 
 :deep(.terms-accordion .p-accordion-tab-active .p-accordion-header-link) {
-  background: theme("colors.info.light");
+  background: theme("colors.support.1");
 }
 
 :deep(.terms-accordion .p-accordion-header-link:hover) {

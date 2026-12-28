@@ -13,8 +13,10 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\MessageHelper;
 use Chamilo\CoreBundle\Helpers\SurveyHelper;
 use Chamilo\CoreBundle\Service\Gradebook\GradebookLinkManager;
+use Chamilo\CoreBundle\Service\Message\OutgoingMessage;
 use Chamilo\CoreBundle\Service\Survey\SurveyPersonalityManager;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CoreBundle\State\Gradebook\GradebookLinkResourceResolver;
@@ -32,7 +34,6 @@ use DateTime;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use ExtraFieldValue;
-use MessageManager;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
@@ -57,6 +58,7 @@ final readonly class SurveyActionProcessor implements ProcessorInterface
         private SettingsManager $settingsManager,
         private SurveyHelper $surveyHelper,
         private TranslatorInterface $translator,
+        private readonly MessageHelper $messageHelper,
     ) {}
 
     /**
@@ -1009,10 +1011,6 @@ final readonly class SurveyActionProcessor implements ProcessorInterface
         ?Session $session,
         CGroup $group,
     ): bool {
-        if (!class_exists('MessageManager')) {
-            return false;
-        }
-
         $user = $invitation->getUser();
         $userId = $user->getId();
         if (null === $userId) {
@@ -1030,12 +1028,10 @@ final readonly class SurveyActionProcessor implements ProcessorInterface
         $body = $this->buildMessageBody($content, $link);
 
         try {
-            $messageId = MessageManager::send_message_simple((int) $userId, $subject, $body);
+            return 0 !== $this->messageHelper->send(new OutgoingMessage((int) $userId, $subject, $body));
         } catch (Throwable) {
             return false;
         }
-
-        return false !== $messageId && (int) $messageId > 0;
     }
 
     private function buildMessageBody(string $content, string $link): string

@@ -45,7 +45,15 @@ class CidReqHelper
     {
         $request = $this->getRequest();
 
-        return $request?->getSession();
+        return true === $request?->hasSession() ? $request->getSession() : null;
+    }
+
+    /**
+     * Whether the request works in a course, a session or a group.
+     */
+    public function hasContext(): bool
+    {
+        return (int) $this->getCourseId() > 0 || (int) $this->getSessionId() > 0 || (int) $this->getGroupId() > 0;
     }
 
     public function getSessionId(): ?int

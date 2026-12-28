@@ -8,6 +8,7 @@ namespace Chamilo\CoreBundle\Controller;
 
 use Chamilo\CoreBundle\Entity\AccessUrl;
 use Chamilo\CoreBundle\Entity\UserAuthSource;
+use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Security\LoginCaptchaManager;
@@ -156,10 +157,7 @@ final class LostPasswordController extends AbstractController
 
         if (
             $this->accessUrlHelper->isMultiple()
-            && (
-                rtrim($accessUrl->getUrl(), '/') !== $request->getSchemeAndHttpHost()
-                || $accessUrl->getId() !== api_get_current_access_url_id()
-            )
+            && rtrim($accessUrl->getUrl(), '/') !== $request->getSchemeAndHttpHost()
         ) {
             // AccessUrlHelper can fall back to the first portal for an unknown host.
             // Password recovery must not use that fallback for account lookup.
@@ -185,7 +183,7 @@ final class LostPasswordController extends AbstractController
         }
 
         if ('true' === $this->settingsManager->getSetting('user_reset_password', true)) {
-            $userEntity = api_get_user_entity((int) $user['id']);
+            $userEntity = Container::getUserRepository()->find((int) $user['id']);
             if (null !== $userEntity) {
                 // The Vue page owns the generic success message; avoid a later duplicate flash.
                 Login::sendResetEmail($userEntity, false);

@@ -141,6 +141,8 @@ final readonly class SurveyQuestionProcessor implements ProcessorInterface
             throw new BadRequestHttpException('Unsupported survey question operation.');
         }
 
+        // The renumbering reads the order from the database: a move or a deletion must be there first.
+        $this->entityManager->flush();
         $this->normalizeSortOrder($survey);
         $this->entityManager->flush();
 

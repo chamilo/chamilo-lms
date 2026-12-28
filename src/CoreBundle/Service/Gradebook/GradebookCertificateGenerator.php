@@ -16,7 +16,9 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
 use Chamilo\CoreBundle\Entity\SystemTemplate;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\CreateUploadedFileHelper;
+use Chamilo\CoreBundle\Helpers\DateTimeHelper;
 use Chamilo\CoreBundle\Helpers\PluginHelper;
 use Chamilo\CoreBundle\Repository\GradebookCertificateRepository;
 use Chamilo\CoreBundle\Repository\SystemTemplateRepository;
@@ -63,6 +65,7 @@ final readonly class GradebookCertificateGenerator
         private LoggerInterface $logger,
         #[Autowire('%kernel.project_dir%')]
         private string $projectDir,
+        private AccessUrlHelper $accessUrlHelper,
     ) {}
 
     public function usesCustomCertificate(Course $course): bool
@@ -235,6 +238,7 @@ final readonly class GradebookCertificateGenerator
     {
         $document = $category->getDocument();
         $attachedDocumentId = $document instanceof CDocument ? (int) $document->getIid() : null;
+        $document = $category->getCertificateTemplate();
 
         if ($document instanceof CDocument && null !== $this->getDocumentTemplateHtml($category, $document, false)) {
             return [
@@ -283,8 +287,8 @@ final readonly class GradebookCertificateGenerator
      * No-op, returning the existing document, when one is already attached — matching the
      * legacy function's own guard (get_default_certificate_id() short-circuit).
      *
-     * With $source (the base course's certificate, when a session copies its gradebook), the
-     * copy takes that document's content instead of the platform template, as the legacy
+     * With $source (the base course's category, when a session copies its gradebook), the
+     * copy takes the content of its certificate instead of the platform template, as the legacy
      * function did with $fromBaseCourse.
      */
     public function createDefaultCertificateDocument(
@@ -292,14 +296,15 @@ final readonly class GradebookCertificateGenerator
         Course $course,
         ?Session $session,
         User $creator,
-        ?CDocument $source = null,
+        ?GradebookCategory $source = null,
     ): CDocument {
-        $existing = $category->getDocument();
+        $existing = $category->getCertificateTemplate();
         if ($existing instanceof CDocument) {
             return $existing;
         }
 
-        $html = $source instanceof CDocument ? $this->documentRepository->getResourceFileContent($source) : '';
+        $sourceDocument = $source?->getCertificateTemplate();
+        $html = null !== $sourceDocument ? $this->documentRepository->getResourceFileContent($sourceDocument) : '';
         if ('' === trim($html)) {
             $html = $this->getDefaultTemplateHtml();
         }
@@ -501,7 +506,7 @@ final readonly class GradebookCertificateGenerator
 
     private function getTemplateHtml(GradebookCategory $category): string
     {
-        $document = $category->getDocument();
+        $document = $category->getCertificateTemplate();
         if ($document instanceof CDocument) {
             $documentHtml = $this->getDocumentTemplateHtml($category, $document);
             if (null !== $documentHtml) {
@@ -594,7 +599,7 @@ final readonly class GradebookCertificateGenerator
         $teacher = $this->resolveTeacher($category, $course, $session);
         $scoreText = rtrim(rtrim(number_format($score, 2, '.', ''), '0'), '.');
         $escapedViewUrl = htmlspecialchars($viewUrl, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-        $absoluteViewUrl = '' !== $viewUrl ? rtrim((string) api_get_path(WEB_PATH), '/').$viewUrl : '';
+        $absoluteViewUrl = '' !== $viewUrl ? rtrim($this->accessUrlHelper->getRequestBaseUrl(), '/').$viewUrl : '';
 
         $replacements = [
             '((user_firstname))' => $this->escape((string) $user->getFirstname()),
@@ -608,7 +613,7 @@ final readonly class GradebookCertificateGenerator
             '((date_certificate))' => $this->escape(self::formatIssueDate($issuedAt, $course->getCourseLanguage(), true)),
             '((date_certificate_no_time))' => $this->escape(self::formatIssueDate($issuedAt, $course->getCourseLanguage(), false)),
             '((expiry_date))' => null !== $expiryDate
-                ? $this->escape(api_format_date($expiryDate->format('Y-m-d'), DATE_FORMAT_LONG, $course->getCourseLanguage()))
+                ? $this->escape(DateTimeHelper::format($expiryDate->format('Y-m-d'), IntlDateFormatter::FULL, IntlDateFormatter::NONE, $course->getCourseLanguage()))
                 : $this->escape($this->translator->trans('Never expires')),
             '((course_code))' => $this->escape((string) $course->getCode()),
             '((course_title))' => $this->escape((string) $course->getTitle()),

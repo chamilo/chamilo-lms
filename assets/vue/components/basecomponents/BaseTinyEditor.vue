@@ -257,11 +257,11 @@ function buildImageClassList(baseList) {
   }
 
   if (!normalized.some((i) => String(i.value) === "")) {
-    normalized.unshift({ title: "None", value: "" })
+    normalized.unshift({ title: t("None"), value: "" })
   }
 
   if (!normalized.some((i) => String(i.value) === RESPONSIVE_IMAGE_CLASS)) {
-    normalized.push({ title: "Responsive", value: RESPONSIVE_IMAGE_CLASS })
+    normalized.push({ title: t("Responsive"), value: RESPONSIVE_IMAGE_CLASS })
   }
 
   return normalized

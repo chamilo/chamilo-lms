@@ -12,8 +12,10 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UserAuthSource;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AuthenticationConfigHelper;
+use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\LdapAuthenticatorHelper;
 use Chamilo\CoreBundle\Helpers\SessionAccessHelper;
+use Chamilo\CoreBundle\Helpers\StudentViewHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
@@ -50,6 +52,8 @@ final class SessionLdapImportController extends AbstractController
         private readonly SettingsManager $settingsManager,
         private readonly UserHelper $userHelper,
         private readonly SessionAccessHelper $sessionAccessHelper,
+        private readonly CidReqHelper $cidReqHelper,
+        private readonly StudentViewHelper $studentView,
     ) {}
 
     #[Route('', name: 'options', methods: ['GET'], priority: 10)]
@@ -291,10 +295,10 @@ final class SessionLdapImportController extends AbstractController
         if (!$actor instanceof User || !$actor->isActive() || !$url instanceof AccessUrl || null === $url->getId()
             || !$this->urls->isUrlActiveForUser($url, $actor)
             || ($this->urls->count([]) > 1 && $url->getUrl() !== $request->getSchemeAndHttpHost().'/')
-            || api_get_user_id() !== $actor->getId() || api_get_current_access_url_id() !== $url->getId()
-            || !$this->userHelper->isPlatformAdmin() || api_is_student_view_active()
+            || !$this->accessUrls->isLegacyContextOf($actor, $url)
+            || !$this->userHelper->isPlatformAdmin() || $this->studentView->isActive()
             || ($this->userHelper->hasRole('ROLE_SESSION_MANAGER') && 'true' === $this->settingsManager->getSetting('limit_session_admin_role', true))
-            || api_get_course_int_id() > 0 || api_get_session_id() > 0 || api_get_group_id() > 0
+            || $this->cidReqHelper->hasContext()
         ) {
             throw $this->createAccessDeniedException();
         }

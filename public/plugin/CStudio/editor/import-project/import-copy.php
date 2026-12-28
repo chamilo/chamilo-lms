@@ -49,11 +49,35 @@ if ($VDB->w_api_is_anonymous() || !$VDB->w_api_is_allowed_to_edit()) {
 }
 
 if ('copyimages' == $action || 'copydocuments' == $action || 'copyvideos' == $action) {
+    $idPage = isset($_GET['id']) ? (int) $_GET['id'] : 0;
     $tmpImgCache = isset($_GET['tmpImgCache']) ? $_GET['tmpImgCache'] : '';
     $oldFolder = isset($_GET['oldFolder']) ? $_GET['oldFolder'] : '';
-    $filePathNg = isset($_GET['filePathNg']) ? $_GET['filePathNg'] : '';
 
-    if ($tmpImgCache && $oldFolder && $filePathNg) {
+    // Authorization gate: id names the project these files are copied into. Without this check
+    // any teacher could copy files into ANY other teacher's project by supplying its page id.
+    if (!oel_can_edit_page_project($idPage)) {
+        echo json_encode(['status' => 'error', 'message' => 'User rejected.']);
+
+        exit;
+    }
+
+    // The destination is derived server-side from the validated project id instead of trusting
+    // the client-supplied filePathNg, which previously let the caller copy into ANY directory.
+    $objectIdTop = (int) get_top_page_id($idPage);
+    if (0 === $objectIdTop) {
+        $objectIdTop = $idPage;
+    }
+    $localFolder = get_local_folder($objectIdTop);
+    $filePathNg = "CStudio/editor/img_cache/$localFolder";
+
+    // The source is the current import's own temp extraction directory: constrain it to the
+    // designated import temp area so it cannot be used to read from anywhere else on disk.
+    $importTmpBase = api_get_folder_importmp();
+    $tmpImgCacheIsSafe = '' !== $tmpImgCache
+        && !str_contains($tmpImgCache, '..')
+        && str_starts_with($tmpImgCache, $importTmpBase);
+
+    if ($tmpImgCacheIsSafe && '' !== $oldFolder && '' !== $localFolder) {
         $sourceDir = $tmpImgCache.'/';
         $result = recurseCopyFolderTmp($sourceDir, $filePathNg, $action);
 

@@ -51,7 +51,8 @@ permissions:
     contents: read
 
 # Cancel a still-running job when a newer commit lands on the same branch.
-# Pushes to master are exempt, so every commit there keeps its own result.
+# On master, a run that has started always finishes, but only the newest waiting run
+# is kept: GitHub cancels the older ones, so some commits there get no result.
 concurrency:
     group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
     cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}

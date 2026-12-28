@@ -580,7 +580,10 @@ class TicketManager
                 }
             }
 
-            if (!empty($personalEmail)) {
+            // The platform does not mail what a user wrote to an address that is not theirs, only administrators can.
+            if (!empty($personalEmail)
+                && (api_is_platform_admin() || 0 === strcasecmp($personalEmail, (string) $currentUserInfo['email']))
+            ) {
                 api_mail_html(
                     get_lang('Virtual support'),
                     $personalEmail,

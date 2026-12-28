@@ -941,6 +941,8 @@ class UserManager
             $postData['actorId'] = $actorId;
         } else {
             $postData['user'] = $user;
+            $postData['userId'] = $deletedUserId;
+            $postData['actorId'] = $actorId;
         }
 
         $eventDispatcher->dispatch(

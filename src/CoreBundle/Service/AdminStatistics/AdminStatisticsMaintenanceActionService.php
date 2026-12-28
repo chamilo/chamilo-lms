@@ -238,9 +238,15 @@ final readonly class AdminStatisticsMaintenanceActionService
                 Events::USER_DELETED
             );
             $this->userRepository->deleteUser($user, false);
+            $actor = $this->security->getUser();
             $this->eventDispatcher->dispatch(
                 new UserDeletedEvent(
-                    ['deleteType' => UserDeletedEvent::DELETE_TYPE_SOFT, 'user' => $user],
+                    [
+                        'deleteType' => UserDeletedEvent::DELETE_TYPE_SOFT,
+                        'user' => $user,
+                        'userId' => $id,
+                        'actorId' => $actor instanceof User ? $actor->getId() : null,
+                    ],
                     AbstractEvent::TYPE_POST
                 ),
                 Events::USER_DELETED

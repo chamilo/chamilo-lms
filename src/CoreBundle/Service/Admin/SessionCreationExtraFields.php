@@ -21,6 +21,7 @@ use InvalidArgumentException;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Throwable;
 
 use const FILEINFO_MIME_TYPE;
@@ -37,6 +38,7 @@ final readonly class SessionCreationExtraFields
         private EntityManagerInterface $em,
         private AssetRepository $assets,
         private AntivirusGuard $antivirus,
+        private TranslatorInterface $translator,
     ) {}
 
     public function configuration(bool $admin, ?int $templateId = null): array
@@ -45,7 +47,7 @@ final readonly class SessionCreationExtraFields
         $metadata = [];
         $unsupported = false;
         foreach ($legacy->get_all([], 'option_order') as $field) {
-            if ('image' === $field['variable'] || (!$admin && empty($field['visible_to_self']))) {
+            if (!$admin && empty($field['visible_to_self'])) {
                 continue;
             }
             $type = (int) $field['value_type'];
@@ -93,6 +95,9 @@ final readonly class SessionCreationExtraFields
             $field = $this->validator->normalizeForEdit($field, $value);
             $field['readOnly'] = !$admin && empty($metadata[$variable]['changeable']);
             $field['id'] = (int) $metadata[$variable]['id'];
+            if ('' !== $field['helperText']) {
+                $field['helperText'] = $this->translator->trans($field['helperText']);
+            }
             if (self::isFile($field['valueType'])) {
                 $row = $fileRows[$field['id']][0] ?? null;
                 $asset = $row?->getAsset();
@@ -181,7 +186,7 @@ final readonly class SessionCreationExtraFields
     {
         foreach ($files as $fieldId => $file) {
             $field = $this->em->find(Field::class, $fieldId);
-            if (!$field instanceof Field || Field::SESSION_FIELD_TYPE !== $field->getItemType() || !self::isFile($field->getValueType()) || 'image' === $field->getVariable()) {
+            if (!$field instanceof Field || Field::SESSION_FIELD_TYPE !== $field->getItemType() || !self::isFile($field->getValueType())) {
                 throw new InvalidArgumentException('Invalid format');
             }
             $rows = $this->rows($sessionId, $fieldId);

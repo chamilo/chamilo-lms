@@ -87,6 +87,13 @@ foreach ([$modifyAnswers, $editQuestion, $modifyQuestion, $deleteQuestion, $clon
     }
 }
 
+// Removing and copying a question are plain GET links: they carry the 'exercise' token.
+if ((!empty($_GET['deleteQuestion']) || !empty($_REQUEST['clone_question']))
+    && !Security::check_token('request', null, 'exercise')
+) {
+    api_not_allowed(true);
+}
+
 if (empty($questionId)) {
     $questionId = Session::read('questionId');
 }

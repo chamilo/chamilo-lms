@@ -625,7 +625,8 @@ error. Use only the theme colours:
   `50` and `90` (there is no `gray-40`, `60`, `70` or `80`).
 - Neutral tint (selected item, hover, circle behind an icon, counter, own answer, content block):
   `bg-support-1`, with `border-primary` when it is selected or `border-primary-border` when it is not.
-  An informative block (own answer, AI suggestion, summary) uses `border-info` in both cases.
+  The answer of the learner uses `border-info`. An informative block with a button or a field
+  is a `BaseMessage` card (see "Notices and statuses").
   Alternate rows: `bg-support-2`. Hover of an action in the secondary colour: `bg-support-6`.
 - There is no `X-light` background. Its cases use a solid colour on white instead:
   - A field with an error: border and text in `danger`. Only the large filled fields of the public

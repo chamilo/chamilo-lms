@@ -8,6 +8,7 @@ namespace Chamilo\Tests\CoreBundle\Legacy;
 
 use Chamilo\CoreBundle\Exception\NotAllowedException;
 use LearningCalendarPlugin;
+use Security;
 
 /**
  * Characterization of public/plugin/LearningCalendar/LearningCalendarPlugin.php.
@@ -24,6 +25,13 @@ use LearningCalendarPlugin;
  *
  * The plugin tables are created before DAMA opens its transaction (see PluginCharacterizationTestCase).
  * Fixture tag: lc_.
+ *
+ * plugins-j-z-06: the description field was saved raw (start.php's add/edit actions) and rendered with
+ * Twig's |raw filter (view/calendar.tpl), with no server-side script-tag filtering in between - a stored
+ * XSS runnable in the browser of any platform admin who opens any teacher's calendar (getCalendarList()
+ * shows every teacher's calendar to an admin). Fixed by sanitizing with Security::remove_XSS() both when
+ * start.php saves the description and, in defense in depth, when calendar.php re-reads it for display -
+ * |raw stays in the template since the value reaching it is now always sanitized first.
  */
 final class LearningCalendarPluginCharacterizationTest extends PluginCharacterizationTestCase
 {
@@ -849,5 +857,46 @@ final class LearningCalendarPluginCharacterizationTest extends PluginCharacteriz
         $this->plugin->toggleVisibility($itemId);
         $this->assertSame(1, (int) $this->plugin->getItemVisibility($itemId)['field_value']);
         $this->assertSame([], $this->plugin->getItemVisibility(987002));
+    }
+
+    // ---------------------------------------------------------------- plugins-j-z-06: stored XSS
+
+    public function testRemoveXSSStripsAScriptTagFromACalendarDescription(): void
+    {
+        $sanitized = Security::remove_XSS('<p>Hello</p><script>alert(1)</script><b>world</b>');
+
+        $this->assertStringNotContainsString('<script', $sanitized);
+        $this->assertStringNotContainsString('alert(1)', $sanitized);
+        // Harmless formatting tags teachers actually use in a calendar description are kept.
+        $this->assertStringContainsString('<p>Hello</p>', $sanitized);
+        $this->assertStringContainsString('<b>world</b>', $sanitized);
+    }
+
+    public function testStartPhpSanitizesTheDescriptionOnBothAddAndEdit(): void
+    {
+        $source = (string) file_get_contents(__DIR__.'/../../../public/plugin/LearningCalendar/start.php');
+
+        $this->assertSame(
+            2,
+            substr_count($source, "'description' => Security::remove_XSS((string) \$values['description']),"),
+            'Both the add and the edit action must sanitize the submitted description before it is saved - '
+            .'saving it raw is what made the stored XSS possible.'
+        );
+    }
+
+    public function testCalendarPhpSanitizesTheDescriptionAgainBeforeHandingItToTheRawTemplateFilter(): void
+    {
+        $calendarPhp = (string) file_get_contents(__DIR__.'/../../../public/plugin/LearningCalendar/calendar.php');
+        $template = (string) file_get_contents(__DIR__.'/../../../public/plugin/LearningCalendar/view/calendar.tpl');
+
+        $this->assertMatchesRegularExpression(
+            "/assign\\('description', Security::remove_XSS\\(/",
+            $calendarPhp,
+            'calendar.php must sanitize the description again (defense in depth) before handing it to the '
+            .'template, since the template renders it with |raw.'
+        );
+        // The template is allowed to keep |raw only because the value reaching it is now always sanitized
+        // first on both the save path (start.php) and this re-read path (calendar.php).
+        $this->assertStringContainsString('{{ description|raw }}', $template);
     }
 }

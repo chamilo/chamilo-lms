@@ -31,6 +31,12 @@ if ($report === 'duplicated_users' && in_array($action, [
         Display::addFlash(Display::return_message(get_lang('Security breach avoid restart'), 'error'));
     } else {
         try {
+            foreach (['user_id', 'unify_user_id', 'keep_user_id', 'merge_user_id'] as $param) {
+                if (!empty($_GET[$param]) && !Statistics::canChangeAccount((int) $_GET[$param])) {
+                    api_not_allowed(true);
+                }
+            }
+
             switch ($action) {
                 case 'disable_duplicate_user':
                     $userId = isset($_GET['user_id']) ? (int) $_GET['user_id'] : 0;
@@ -77,7 +83,7 @@ if ($report === 'duplicated_users' && in_array($action, [
 
                             $mergeIds = array_values(array_filter(
                                 $groupIds,
-                                static fn (int $id): bool => $id !== $unifyUserId
+                                static fn (int $id): bool => $id !== $unifyUserId && Statistics::canChangeAccount($id)
                             ));
 
                             $mergedCount = $userMergeHelper->mergeUsersBatch($unifyUserId, $mergeIds, null, true);

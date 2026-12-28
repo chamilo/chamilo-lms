@@ -3189,6 +3189,17 @@ class Statistics
      * @throws \InvalidArgumentException
      * @throws \RuntimeException
      */
+    /**
+     * Whether the current administrator may change this account: the rule of the user edit screens,
+     * and never their own account.
+     */
+    public static function canChangeAccount(int $userId): bool
+    {
+        return $userId > 0
+            && $userId !== api_get_user_id()
+            && api_global_admin_can_edit_admin($userId);
+    }
+
     public static function updateUserActiveStatus(int $userId, int $active): bool
     {
         if ($userId <= 0) {

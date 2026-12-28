@@ -6686,5 +6686,15 @@
     "Number of individual assignments learner pages": "个人作业学习者页面数",
     "Number of tasks": "任务数",
     "Last 24 hours": "最近 24 小时",
-    "Last month": "上个月"
+    "Last month": "上个月",
+    "Votes": "投票数",
+    "Open self": "在本窗口打开",
+    "Open blank": "在新窗口打开",
+    "Open parent": "打开父窗口",
+    "Open top": "打开顶级窗口",
+    "Add a personal message": "添加个人消息",
+    "Square": "正方形",
+    "Polygon": "多边形",
+    "Session requirements": "课程要求",
+    "Sessions that depend on this session": "依赖此会话的会话"
 }

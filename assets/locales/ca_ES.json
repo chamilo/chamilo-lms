@@ -6686,5 +6686,15 @@
     "Number of individual assignments learner pages": "Nombre de pàgines de tasques individuals dels alumnes",
     "Number of tasks": "Nombre de tasques",
     "Last 24 hours": "Darreres 24 hores",
-    "Last month": "Darrer mes"
+    "Last month": "Darrer mes",
+    "Votes": "Vots",
+    "Open self": "La mateixa finestra",
+    "Open blank": "Una altra finestra",
+    "Open parent": "Finestra pare",
+    "Open top": "Part superior",
+    "Add a personal message": "Afegir un missatge personal",
+    "Square": "Quadrat",
+    "Polygon": "Polígon",
+    "Session requirements": "Requeriments per la sessió",
+    "Sessions that depend on this session": "Sessions que depenen d'aquesta sessió"
 }

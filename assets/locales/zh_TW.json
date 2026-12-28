@@ -6686,5 +6686,15 @@
     "Number of individual assignments learner pages": "個別作業學習者頁面數量",
     "Number of tasks": "任務數量",
     "Last 24 hours": "過去 24 小時",
-    "Last month": "上個月"
+    "Last month": "上個月",
+    "Votes": "票數",
+    "Open self": "開啟自身",
+    "Open blank": "開啟新視窗",
+    "Open parent": "開啟父框架",
+    "Open top": "開啟頂層框架",
+    "Add a personal message": "新增個人訊息",
+    "Square": "正方形",
+    "Polygon": "多邊形",
+    "Session requirements": "工作坊需求",
+    "Sessions that depend on this session": "依賴此工作坊的工作坊"
 }

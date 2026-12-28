@@ -6686,5 +6686,15 @@
     "Number of individual assignments learner pages": "Անհատական հանձնարարական աշակերտական էջերի թիվը",
     "Number of tasks": "Առաջադրանքների թիվը",
     "Last 24 hours": "Վերջին 24 ժամը",
-    "Last month": "Վերջին ամիս"
+    "Last month": "Վերջին ամիս",
+    "Votes": "Ձայներ",
+    "Open self": "Բացել ինքնուրույն",
+    "Open blank": "Բացել դատարկ",
+    "Open parent": "Բացել ծնող",
+    "Open top": "Բացել վերևում",
+    "Add a personal message": "Ավելացնել անձնական հաղորդագրություն",
+    "Square": "Քառակուսի",
+    "Polygon": "Բազմակողմանի",
+    "Session requirements": "Սեանսի պահանջները",
+    "Sessions that depend on this session": "Սեանսեր, որոնք կախված են այս սեանսից"
 }

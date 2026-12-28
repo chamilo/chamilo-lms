@@ -6686,5 +6686,15 @@
     "Number of individual assignments learner pages": "Numri i faqeve individuale të detyrave të mësimdhënësve",
     "Number of tasks": "Numri i detyrave",
     "Last 24 hours": "24 orët e fundit",
-    "Last month": "Muaji i kaluar"
+    "Last month": "Muaji i kaluar",
+    "Votes": "Vota",
+    "Open self": "Hap vetveten",
+    "Open blank": "Hap bosh",
+    "Open parent": "Hap prind",
+    "Open top": "Hap krye",
+    "Add a personal message": "Shto një mesazh personal",
+    "Square": "Katy",
+    "Polygon": "Poligon",
+    "Session requirements": "Kërkesat e sesionit",
+    "Sessions that depend on this session": "Sesionet që varen nga ky sesion"
 }

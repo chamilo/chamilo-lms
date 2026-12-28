@@ -6686,5 +6686,15 @@
     "Number of individual assignments learner pages": "Tələbələrin fərdi tapşırıq səhifələrinin sayı",
     "Number of tasks": "Tapşırıqların sayı",
     "Last 24 hours": "Son 24 saat",
-    "Last month": "Keçən ay"
+    "Last month": "Keçən ay",
+    "Votes": "Səslər",
+    "Open self": "Eyni çərçivədə aç",
+    "Open blank": "Yeni pəncərədə aç",
+    "Open parent": "Üst çərçivədə aç",
+    "Open top": "Ən üst çərçivədə aç",
+    "Add a personal message": "Şəxsi mesaj əlavə et",
+    "Square": "Kvadrat",
+    "Polygon": "Çoxbucaqlı",
+    "Session requirements": "Sessiya tələbləri",
+    "Sessions that depend on this session": "Bu sessiyadan asılı olan sessiyalar"
 }

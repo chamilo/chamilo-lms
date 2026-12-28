@@ -6686,5 +6686,15 @@
     "Number of individual assignments learner pages": "Αριθμός ατομικών σελίδων αναθέσεων μαθητή",
     "Number of tasks": "Αριθμός εργασιών",
     "Last 24 hours": "Τελευταίες 24 ώρες",
-    "Last month": "Προηγούμενος μήνας"
+    "Last month": "Προηγούμενος μήνας",
+    "Votes": "Ψήφοι",
+    "Open self": "Άνοιγμα στο ίδιο παράθυρο",
+    "Open blank": "Άνοιγμα σε νέο παράθυρο",
+    "Open parent": "Άνοιγμα γονέα",
+    "Open top": "Άνοιγμα κορυφής",
+    "Add a personal message": "Προσθήκη προσωπικού μηνύματος",
+    "Square": "Τετράγωνο",
+    "Polygon": "Πολύγωνο",
+    "Session requirements": "Απαιτήσεις συνεδρίας",
+    "Sessions that depend on this session": "Συνεδρίες που εξαρτώνται από αυτή τη συνεδρία"
 }

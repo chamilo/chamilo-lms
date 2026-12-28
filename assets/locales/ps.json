@@ -6686,5 +6686,15 @@
     "Number of individual assignments learner pages": "د انفرادي تکالیفو زده‌کوونکي پاڼو شمېر",
     "Number of tasks": "د دندو شمېر",
     "Last 24 hours": "وروستۍ ۲۴ ساعته",
-    "Last month": "تیر میاشت"
+    "Last month": "تیر میاشت",
+    "Votes": "رايې",
+    "Open self": "خپل پرانستل",
+    "Open blank": "تش پرانستل",
+    "Open parent": "والي پرانستل",
+    "Open top": "سطحي پرانستل",
+    "Add a personal message": "یو شخصي پیغام اضافه کړئ",
+    "Square": "مربع",
+    "Polygon": "تختي",
+    "Session requirements": "د غونډې اړتیاوې",
+    "Sessions that depend on this session": "غونډې چې د دې غونډې پورې تړلي دي"
 }

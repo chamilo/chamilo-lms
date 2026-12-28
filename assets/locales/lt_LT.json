@@ -6686,5 +6686,15 @@
     "Number of individual assignments learner pages": "Individualių mokinių užduočių puslapių skaičius",
     "Number of tasks": "Užduočių skaičius",
     "Last 24 hours": "Paskutinės 24 valandos",
-    "Last month": "Praėjęs mėnuo"
+    "Last month": "Praėjęs mėnuo",
+    "Votes": "Balsai",
+    "Open self": "Atverti save",
+    "Open blank": "Atverti tuščią",
+    "Open parent": "Atverti tėvinį",
+    "Open top": "Atverti viršutinį",
+    "Add a personal message": "Pridėti asmeninę žinutę",
+    "Square": "Kvadratas",
+    "Polygon": "Daugiakampis",
+    "Session requirements": "Sesijos reikalavimai",
+    "Sessions that depend on this session": "Seansai, priklausantys nuo šio seanso"
 }

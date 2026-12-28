@@ -6686,5 +6686,15 @@
     "Number of individual assignments learner pages": "Кількість індивідуальних сторінок завдань учня",
     "Number of tasks": "Кількість завдань",
     "Last 24 hours": "Останні 24 години",
-    "Last month": "Минулого місяця"
+    "Last month": "Минулого місяця",
+    "Votes": "Голосів",
+    "Open self": "Відкрити себе",
+    "Open blank": "Відкрити порожнє",
+    "Open parent": "Відкрити батьківське",
+    "Open top": "Відкрити верхнє",
+    "Add a personal message": "Додати особистий повідомлення",
+    "Square": "Квадрат",
+    "Polygon": "Полігон",
+    "Session requirements": "Вимоги сесії",
+    "Sessions that depend on this session": "Сесії, що залежать від цієї сесії"
 }

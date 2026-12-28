@@ -6686,5 +6686,15 @@
     "Number of individual assignments learner pages": "Yksilötehtävien oppilas-sivujen määrä",
     "Number of tasks": "Tehtävien määrä",
     "Last 24 hours": "Viimeiset 24 tuntia",
-    "Last month": "Viime kuu"
+    "Last month": "Viime kuu",
+    "Votes": "Äänet",
+    "Open self": "Avaa itse",
+    "Open blank": "Avaa tyhjä",
+    "Open parent": "Avaa vanhempi",
+    "Open top": "Avaa ylin",
+    "Add a personal message": "Lisää henkilökohtainen viesti",
+    "Square": "Neliö",
+    "Polygon": "Monikulmio",
+    "Session requirements": "Istunnon vaatimukset",
+    "Sessions that depend on this session": "Istunnot, jotka riippuvat tästä istunnosta"
 }

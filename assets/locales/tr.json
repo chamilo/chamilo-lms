@@ -6686,5 +6686,15 @@
     "Number of individual assignments learner pages": "Bireysel ödev öğrenci sayfası sayısı",
     "Number of tasks": "Görev sayısı",
     "Last 24 hours": "Son 24 saat",
-    "Last month": "Geçen ay"
+    "Last month": "Geçen ay",
+    "Votes": "Oylar",
+    "Open self": "Kendini aç",
+    "Open blank": "Boş pencerede aç",
+    "Open parent": "Üst pencerede aç",
+    "Open top": "En üstte aç",
+    "Add a personal message": "Kişisel mesaj ekle",
+    "Square": "Kare",
+    "Polygon": "Çokgen",
+    "Session requirements": "Oturum gereksinimleri",
+    "Sessions that depend on this session": "Bu oturuma bağımlı oturumlar"
 }

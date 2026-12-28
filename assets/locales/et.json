@@ -6686,5 +6686,15 @@
     "Number of individual assignments learner pages": "Üksikute õppijate ülesandelehekülgede arv",
     "Number of tasks": "Ülesannete arv",
     "Last 24 hours": "Viimased 24 tundi",
-    "Last month": "Eelmine kuu"
+    "Last month": "Eelmine kuu",
+    "Votes": "Hääled",
+    "Open self": "Ava ise",
+    "Open blank": "Ava tühi",
+    "Open parent": "Ava ülem",
+    "Open top": "Ava tipp",
+    "Add a personal message": "Lisa isiklik sõnum",
+    "Square": "Ruut",
+    "Polygon": "Hulknurk",
+    "Session requirements": "Sessiooni nõuded",
+    "Sessions that depend on this session": "Selle seansist sõltuvad seansid"
 }

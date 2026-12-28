@@ -6686,5 +6686,15 @@
     "Number of individual assignments learner pages": "တစ်ဦးချင်းတာဝန်ပေးထားသော သင်ယူသူစာမျက်နှာအရေအတွက်",
     "Number of tasks": "လုပ်ဆောင်ရမည့်တာဝန်အရေအတွက်",
     "Last 24 hours": "နောက်ဆုံး ၂၄ နာရီ",
-    "Last month": "ပြီးခဲ့သောလ"
+    "Last month": "ပြီးခဲ့သောလ",
+    "Votes": "မဲများ",
+    "Open self": "မိမိကိုယ်ကို ဖွင့်ပါ",
+    "Open blank": "ဗလာဖွင့်ပါ",
+    "Open parent": "မိဘကို ဖွင့်ပါ",
+    "Open top": "ထိပ်ကို ဖွင့်ပါ",
+    "Add a personal message": "ကိုယ်ပိုင်မက်ဆေ့ချ်တစ်ခုထည့်ပါ",
+    "Square": "စတုရန်း",
+    "Polygon": "ဗဟုဂံ",
+    "Session requirements": "အစည်းအဝေးလိုအပ်ချက်များ",
+    "Sessions that depend on this session": "ဤအစည်းအဝေးပေါ်မှီခိုသော အစည်းအဝေးများ"
 }

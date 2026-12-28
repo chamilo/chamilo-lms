@@ -5,7 +5,7 @@
     style="z-index: 10"
   >
     <div class="loader" role="status">
-      <span class="sr-only">Loading</span>
+      <span class="sr-only">{{ $t("Loading") }}</span>
     </div>
   </div>
 </template>

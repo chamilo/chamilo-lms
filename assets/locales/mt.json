@@ -6686,5 +6686,15 @@
     "Number of individual assignments learner pages": "Numru ta' paġni ta' kompiti individwali tal-istudenti",
     "Number of tasks": "Numru ta' kompiti",
     "Last 24 hours": "L-aħħar 24 siegħa",
-    "Last month": "Ix-xahar li għadda"
+    "Last month": "Ix-xahar li għadda",
+    "Votes": "Voti",
+    "Open self": "Iftaħ self",
+    "Open blank": "Iftaħ vojt",
+    "Open parent": "Iftaħ ġenitur",
+    "Open top": "Iftaħ fuq",
+    "Add a personal message": "Żid messaġġ personali",
+    "Square": "Kwadru",
+    "Polygon": "Poligon",
+    "Session requirements": "Rekwiżiti tas-sessjoni",
+    "Sessions that depend on this session": "Sessjonijiet li jiddependu fuq din is-sessjoni"
 }

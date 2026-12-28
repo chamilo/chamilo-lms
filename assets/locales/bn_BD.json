@@ -6686,5 +6686,15 @@
     "Number of individual assignments learner pages": "ব্যক্তিগত অ্যাসাইনমেন্ট শিক্ষার্থী পৃষ্ঠার সংখ্যা",
     "Number of tasks": "কাজের সংখ্যা",
     "Last 24 hours": "গত ২৪ ঘণ্টা",
-    "Last month": "গত মাস"
+    "Last month": "গত মাস",
+    "Votes": "ভোট",
+    "Open self": "স্ব-খোলা",
+    "Open blank": "খালি খোলা",
+    "Open parent": "পিতৃ খোলা",
+    "Open top": "শীর্ষ খোলা",
+    "Add a personal message": "ব্যক্তিগত বার্তা যোগ করুন",
+    "Square": "বর্গক্ষেত্র",
+    "Polygon": "বহুভুজ",
+    "Session requirements": "সেশনের প্রয়োজনীয়তা",
+    "Sessions that depend on this session": "এই সেশনের উপর নির্ভরশীল সেশনসমূহ"
 }

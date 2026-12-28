@@ -6686,5 +6686,15 @@
     "Number of individual assignments learner pages": "تعداد صفحات تکالیف فردی یادگیرنده",
     "Number of tasks": "تعداد وظایف",
     "Last 24 hours": "۲۴ ساعت گذشته",
-    "Last month": "ماه گذشته"
+    "Last month": "ماه گذشته",
+    "Votes": "رأی‌ها",
+    "Open self": "باز کردن خود",
+    "Open blank": "باز کردن خالی",
+    "Open parent": "باز کردن والد",
+    "Open top": "باز کردن بالا",
+    "Add a personal message": "اضافه کردن پیام شخصی",
+    "Square": "مربع",
+    "Polygon": "چندضلعي",
+    "Session requirements": "الزامات جلسه",
+    "Sessions that depend on this session": "جلساتی که به این جلسه وابسته هستند"
 }

@@ -47726,3 +47726,198 @@ msgstr ""
 
 msgid "Score - Only best attempts"
 msgstr ""
+
+msgid "Login captcha"
+msgstr ""
+
+msgid "Invalid suggested score from AI."
+msgstr ""
+
+msgid "No deadline"
+msgstr ""
+
+msgid "Responsive"
+msgstr ""
+
+msgid "Open chat"
+msgstr ""
+
+msgid "Chat dock"
+msgstr ""
+
+msgid "You must be logged in to subscribe to a course."
+msgstr ""
+
+msgid "You have successfully subscribed to this course."
+msgstr ""
+
+msgid "Graph"
+msgstr ""
+
+msgid "Certificate available"
+msgstr ""
+
+msgid "Notifications panel"
+msgstr ""
+
+msgid "Course tool shortcuts"
+msgstr ""
+
+msgid "Only letters (a-z) and numbers (0-9) are allowed."
+msgstr ""
+
+msgid "Graph Dependency Tree"
+msgstr ""
+
+msgid "Generated preview"
+msgstr ""
+
+msgid "Custom Image"
+msgstr ""
+
+msgid "Session info"
+msgstr ""
+
+msgid "Wall is still loading. Please try again."
+msgstr ""
+
+msgid "There was an error creating the post"
+msgstr ""
+
+msgid "Preference bar chart"
+msgstr ""
+
+msgid "Preference radar chart"
+msgstr ""
+
+msgid "Author avatar"
+msgstr ""
+
+msgid "Item picture"
+msgstr ""
+
+msgid "Missing third party context."
+msgstr ""
+
+msgid "No valid terms detected. Ensure each term is followed by its definition."
+msgstr ""
+
+msgid "Glossary terms imported."
+msgstr ""
+
+msgid "No terms were imported."
+msgstr ""
+
+msgid "Upload a Hot Potatoes ZIP or standalone HTML export. Include linked media files in a ZIP."
+msgstr ""
+
+msgid "HTML activities"
+msgstr ""
+
+msgid "Linked learning path items"
+msgstr ""
+
+msgid "Activity attempts and teacher-assessed scores (latest 100). Scores are not automatically sent to Gradebook."
+msgstr ""
+
+msgid "Reviewed by user #%s"
+msgstr ""
+
+msgid "The reviewed score must be a whole number from 0 to 100."
+msgstr ""
+
+msgid "Remove this archive from the current course? This cannot be undone from this screen."
+msgstr ""
+
+msgid "Hot Potatoes activity"
+msgstr ""
+
+msgid "You must add at least one recipient."
+msgstr ""
+
+msgid "Are you sure you want to delete it?"
+msgstr ""
+
+msgid "Copy JSON"
+msgstr ""
+
+msgid "Certificate not accessible."
+msgstr ""
+
+msgid "Click"
+msgstr ""
+
+msgid "Explore a branch or open the selected skill."
+msgstr ""
+
+msgid "Center"
+msgstr ""
+
+msgid "Use the center of the wheel to return to the parent branch."
+msgstr ""
+
+msgid "Open the skill search from anywhere in the explorer."
+msgstr ""
+
+msgid "Move the pointer across the wheel to inspect depth and hierarchy."
+msgstr ""
+
+msgid "User avatar"
+msgstr ""
+
+msgid "No user selected."
+msgstr ""
+
+msgid "Invitation sent successfully."
+msgstr ""
+
+msgid "An error occurred while sending the invitation."
+msgstr ""
+
+msgid "Failed to send message."
+msgstr ""
+
+msgid "An error occurred while sending the message."
+msgstr ""
+
+msgid "Social wall filters"
+msgstr ""
+
+msgid "Error fetching personal data."
+msgstr ""
+
+msgid "User ID is not available."
+msgstr ""
+
+msgid "Explanation is required."
+msgstr ""
+
+msgid "Error submitting privacy request."
+msgstr ""
+
+msgid "Error accepting the term."
+msgstr ""
+
+msgid "Error updating user data."
+msgstr ""
+
+msgid "Search term ..."
+msgstr ""
+
+msgid "Late < 15 min"
+msgstr ""
+
+msgid "Late > 15 min"
+msgstr ""
+
+msgid "Absent, justified"
+msgstr ""
+
+msgid "Text Block"
+msgstr ""
+
+msgid "Image Block"
+msgstr ""
+
+msgid "Button Block"
+msgstr ""

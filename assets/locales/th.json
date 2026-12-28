@@ -6686,5 +6686,15 @@
     "Number of individual assignments learner pages": "จำนวนหน้าภารกิจส่วนบุคคลของผู้เรียน",
     "Number of tasks": "จำนวนงาน",
     "Last 24 hours": "24 ชั่วโมงที่ผ่านมา",
-    "Last month": "เดือนที่แล้ว"
+    "Last month": "เดือนที่แล้ว",
+    "Votes": "โหวต",
+    "Open self": "เปิดตัวเอง",
+    "Open blank": "เปิดว่าง",
+    "Open parent": "เปิดผู้ปกครอง",
+    "Open top": "เปิดด้านบน",
+    "Add a personal message": "เพิ่มข้อความส่วนตัว",
+    "Square": "สี่เหลี่ยม",
+    "Polygon": "หลายเหลี่ยม",
+    "Session requirements": "ข้อกำหนดเซสชัน",
+    "Sessions that depend on this session": "เซสชันที่พึ่งพาเซสชันนี้"
 }

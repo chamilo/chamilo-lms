@@ -6686,5 +6686,15 @@
     "Number of individual assignments learner pages": "Fjöldi einstakra verkefnasíðna nemenda",
     "Number of tasks": "Fjöldi verkefna",
     "Last 24 hours": "Síðustu 24 klst.",
-    "Last month": "Síðasti mánuður"
+    "Last month": "Síðasti mánuður",
+    "Votes": "Atkvæði",
+    "Open self": "Opna sjálf",
+    "Open blank": "Opna autt",
+    "Open parent": "Opna foreldri",
+    "Open top": "Opna efst",
+    "Add a personal message": "Bæta við persónulegum skilaboðum",
+    "Square": "Ferningur",
+    "Polygon": "Marghyrningur",
+    "Session requirements": "Kröfur lotu",
+    "Sessions that depend on this session": "Lotur sem eru háðar þessari lotu"
 }

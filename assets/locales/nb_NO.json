@@ -6686,5 +6686,15 @@
     "Number of individual assignments learner pages": "Antall individuelle oppgavesider for elever",
     "Number of tasks": "Antall oppgaver",
     "Last 24 hours": "Siste 24 timer",
-    "Last month": "Forrige måned"
+    "Last month": "Forrige måned",
+    "Votes": "Stemmer",
+    "Open self": "Åpne selv",
+    "Open blank": "Åpne blank",
+    "Open parent": "Åpne forelder",
+    "Open top": "Åpne topp",
+    "Add a personal message": "Legg til en personlig melding",
+    "Square": "Kvadrat",
+    "Polygon": "Polygon",
+    "Session requirements": "Øktkrav",
+    "Sessions that depend on this session": "Økter som er avhengige av denne økten"
 }

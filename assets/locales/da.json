@@ -6686,5 +6686,15 @@
     "Number of individual assignments learner pages": "Antal individuelle opgave-lærersider",
     "Number of tasks": "Antal opgaver",
     "Last 24 hours": "Sidste 24 timer",
-    "Last month": "Sidste måned"
+    "Last month": "Sidste måned",
+    "Votes": "Stemmer",
+    "Open self": "Åbn selv",
+    "Open blank": "Åbn tomt",
+    "Open parent": "Åbn forælder",
+    "Open top": "Åbn top",
+    "Add a personal message": "Tilføj en personlig besked",
+    "Square": "Firkant",
+    "Polygon": "Polygon",
+    "Session requirements": "Sessionkrav",
+    "Sessions that depend on this session": "Sessioner, der afhænger af denne session"
 }

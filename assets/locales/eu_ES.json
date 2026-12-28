@@ -6686,5 +6686,15 @@
     "Number of individual assignments learner pages": "Banako lanak egiteko ikasleen orri kopurua",
     "Number of tasks": "Egin beharreko lan kopurua",
     "Last 24 hours": "Azken 24 orduak",
-    "Last month": "Joan den hilabetea"
+    "Last month": "Joan den hilabetea",
+    "Votes": "Botoak",
+    "Open self": "Ireki leiho berean",
+    "Open blank": "Ireki beste leiho batean",
+    "Open parent": "Ireki guraso leihoan",
+    "Open top": "Ireki goian",
+    "Add a personal message": "Gehitu mezu pertsonal bat",
+    "Square": "Karratua",
+    "Polygon": "Poligonoa",
+    "Session requirements": "Saio eskakizunak",
+    "Sessions that depend on this session": "Saio honetan mendeko saioak"
 }

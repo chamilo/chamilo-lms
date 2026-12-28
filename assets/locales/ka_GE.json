@@ -6686,5 +6686,15 @@
     "Number of individual assignments learner pages": "ინდივიდუალური დავალებების სწავლებულის გვერდების რაოდენობა",
     "Number of tasks": "დავალებების რაოდენობა",
     "Last 24 hours": "ბოლო 24 საათი",
-    "Last month": "გასული თვე"
+    "Last month": "გასული თვე",
+    "Votes": "ხმები",
+    "Open self": "გახსნა თავად",
+    "Open blank": "გახსნა ცარიელი",
+    "Open parent": "გახსნა მშობელი",
+    "Open top": "გახსნა ზედა",
+    "Add a personal message": "პირადი შეტყობინების დამატება",
+    "Square": "კვადრატი",
+    "Polygon": "მრავალკუთხედი",
+    "Session requirements": "სესიის საჭიროებები",
+    "Sessions that depend on this session": "სესიები რომლებიც ამ სესიაზეა დამოკიდებული"
 }

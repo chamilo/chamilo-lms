@@ -211,7 +211,7 @@
           :is-invalid="isCodeInvalid"
           :label="t('Course code')"
           :maxlength="40"
-          validation-message="Only letters (a-z) and numbers (0-9) are allowed."
+          :validation-message="t('Only letters (a-z) and numbers (0-9) are allowed.')"
         />
       </div>
 

@@ -6686,5 +6686,15 @@
     "Number of individual assignments learner pages": "Liczba stron z indywidualnymi zadaniami studenta",
     "Number of tasks": "Liczba zadań",
     "Last 24 hours": "Ostatnie 24 godziny",
-    "Last month": "Poprzedni miesiąc"
+    "Last month": "Poprzedni miesiąc",
+    "Votes": "Głosy",
+    "Open self": "Otwórz sam",
+    "Open blank": "Otwórz pusty",
+    "Open parent": "Otwórz źródło",
+    "Open top": "Otwórz najpopularniejsze",
+    "Add a personal message": "Dodaj wiadomość",
+    "Square": "Kwadrat",
+    "Polygon": "Wielokąt",
+    "Session requirements": "Wymagania sesji",
+    "Sessions that depend on this session": "Sesje zależne od tej sesji"
 }

@@ -6686,5 +6686,15 @@
     "Number of individual assignments learner pages": "व्यक्तिगत असाइनमेंट शिक्षार्थी पृष्ठों की संख्या",
     "Number of tasks": "कार्यों की संख्या",
     "Last 24 hours": "पिछले 24 घंटे",
-    "Last month": "पिछला महीना"
+    "Last month": "पिछला महीना",
+    "Votes": "मत",
+    "Open self": "स्वयं खोलें",
+    "Open blank": "रिक्त खोलें",
+    "Open parent": "मूल खोलें",
+    "Open top": "शीर्ष खोलें",
+    "Add a personal message": "व्यक्तिगत संदेश जोड़ें",
+    "Square": "वर्ग",
+    "Polygon": "बहुभुज",
+    "Session requirements": "सत्र आवश्यकताएँ",
+    "Sessions that depend on this session": "इस सत्र पर निर्भर सत्र"
 }

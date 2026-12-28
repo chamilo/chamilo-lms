@@ -6686,5 +6686,15 @@
     "Number of individual assignments learner pages": "Número de páxinas de tarefas individuais dos alumnos",
     "Number of tasks": "Número de tarefas",
     "Last 24 hours": "Últimas 24 horas",
-    "Last month": "Último mes"
+    "Last month": "Último mes",
+    "Votes": "Votos",
+    "Open self": "Abrir",
+    "Open blank": "Abrir nunha ventá nova",
+    "Open parent": "Abrir nunha ventá superior",
+    "Open top": "Abrir na ventá de arriba",
+    "Add a personal message": "Engadir unha mensaxe personal",
+    "Square": "Cadrado",
+    "Polygon": "Polígono",
+    "Session requirements": "Requisitos da sesión",
+    "Sessions that depend on this session": "Sesións que dependen desta sesión"
 }

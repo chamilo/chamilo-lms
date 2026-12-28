@@ -6686,5 +6686,15 @@
     "Number of individual assignments learner pages": "Antal individuella uppdrag för lärande sidor",
     "Number of tasks": "Antal uppgifter",
     "Last 24 hours": "Senaste 24 timmarna",
-    "Last month": "Förra månaden"
+    "Last month": "Förra månaden",
+    "Votes": "Röster",
+    "Open self": "Öppna själv",
+    "Open blank": "Öppna tomt",
+    "Open parent": "Öppna förälder",
+    "Open top": "Öppna topp",
+    "Add a personal message": "Lägg till personligt meddelande",
+    "Square": "Fyrkant",
+    "Polygon": "Polygon",
+    "Session requirements": "Sessionskrav",
+    "Sessions that depend on this session": "Sessioner som beror på denna session"
 }

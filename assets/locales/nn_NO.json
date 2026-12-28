@@ -6686,5 +6686,15 @@
     "Number of individual assignments learner pages": "Antal individuelle oppgåvelærlingssider",
     "Number of tasks": "Antal oppgåver",
     "Last 24 hours": "Siste 24 timar",
-    "Last month": "Føregåande månad"
+    "Last month": "Føregåande månad",
+    "Votes": "Stemmer",
+    "Open self": "Opne seg sjølv",
+    "Open blank": "Opne tomt",
+    "Open parent": "Opne forelder",
+    "Open top": "Opne topp",
+    "Add a personal message": "Legg til personleg melding",
+    "Square": "Fyrkant",
+    "Polygon": "Poligon",
+    "Session requirements": "Sesjonskrav",
+    "Sessions that depend on this session": "Samlingar som avheng av denne samlinga"
 }

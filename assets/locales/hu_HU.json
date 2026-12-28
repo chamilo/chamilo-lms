@@ -6686,5 +6686,15 @@
     "Number of individual assignments learner pages": "Egyéni feladatlapok száma",
     "Number of tasks": "Feladatok száma",
     "Last 24 hours": "Utolsó 24 óra",
-    "Last month": "Előző hónap"
+    "Last month": "Előző hónap",
+    "Votes": "Szavazatok",
+    "Open self": "Önálló megnyitás",
+    "Open blank": "Üresen megnyitás",
+    "Open parent": "Szülő megnyitása",
+    "Open top": "Legfelső megnyitása",
+    "Add a personal message": "Személyes üzenet hozzáadása",
+    "Square": "Négyzet",
+    "Polygon": "Sokszög",
+    "Session requirements": "Foglalkozás követelmények",
+    "Sessions that depend on this session": "Ez a foglalkozástól függő foglalkozások"
 }

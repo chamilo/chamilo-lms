@@ -6686,5 +6686,15 @@
     "Number of individual assignments learner pages": "Numero delle pagine degli incarichi individuali dello studente",
     "Number of tasks": "Numero dei compiti",
     "Last 24 hours": "Ultime 24 ore",
-    "Last month": "Mese scorso"
+    "Last month": "Mese scorso",
+    "Votes": "Voti",
+    "Open self": "Apri nella stessa finestra",
+    "Open blank": "Apri in una nuova pagina",
+    "Open parent": "Apri nel frame genitore",
+    "Open top": "Apri sostituendo l'attuale pagina",
+    "Add a personal message": "Aggiungi un messaggio personale",
+    "Square": "Quadrato / Rettangolo",
+    "Polygon": "Poligono",
+    "Session requirements": "Requisiti di sessione",
+    "Sessions that depend on this session": "Sessioni che dipendono da questa sessione"
 }

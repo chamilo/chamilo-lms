@@ -6686,5 +6686,15 @@
     "Number of individual assignments learner pages": "Št. strani, opredeljenih kot individualna naloga tečajnika",
     "Number of tasks": "Število opravil",
     "Last 24 hours": "Zadnjih 24 ur",
-    "Last month": "Zadnji mesec"
+    "Last month": "Zadnji mesec",
+    "Votes": "Glasov",
+    "Open self": "Odpri sebe",
+    "Open blank": "Odpri prazno",
+    "Open parent": "Odpri starša",
+    "Open top": "Odpri na vrhu (open top)",
+    "Add a personal message": "Dodaj osebno sporočilo",
+    "Square": "Kvadrat",
+    "Polygon": "Poligon",
+    "Session requirements": "Zahteve seje",
+    "Sessions that depend on this session": "Seje, ki so odvisne od te seje"
 }

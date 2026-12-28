@@ -6686,5 +6686,15 @@
     "Number of individual assignments learner pages": "Tirada shaqooyinka shaqsiyaadka bogagga barashada",
     "Number of tasks": "Tirada hawlaha",
     "Last 24 hours": "24 saac ee ugu dambeeyay",
-    "Last month": "Bishii hore"
+    "Last month": "Bishii hore",
+    "Votes": "Codeynta",
+    "Open self": "Furan iska",
+    "Open blank": "Furan maran",
+    "Open parent": "Furan waalidka",
+    "Open top": "Furan sare",
+    "Add a personal message": "Ku dar farriin shakhsi",
+    "Square": "Labajibbaaran",
+    "Polygon": "Poligoon",
+    "Session requirements": "Shuruudaha fadhiga",
+    "Sessions that depend on this session": "Kalfadhyada ku tiirsan kalfadhigan"
 }

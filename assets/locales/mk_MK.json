@@ -6686,5 +6686,15 @@
     "Number of individual assignments learner pages": "Број на индивидуални страници со задачи на ученикот",
     "Number of tasks": "Број на задачи",
     "Last 24 hours": "Последни 24 часа",
-    "Last month": "Минатиот месец"
+    "Last month": "Минатиот месец",
+    "Votes": "Гласања",
+    "Open self": "Отвори себе",
+    "Open blank": "Отвори празно",
+    "Open parent": "Отвори родител",
+    "Open top": "Отвори врв",
+    "Add a personal message": "Додај лична порака",
+    "Square": "Правокутник",
+    "Polygon": "Полigon",
+    "Session requirements": "Барања на сесија",
+    "Sessions that depend on this session": "Сесии кои зависат од оваа сесија"
 }

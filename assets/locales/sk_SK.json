@@ -6686,5 +6686,15 @@
     "Number of individual assignments learner pages": "Počet jednotlivých zadaní stránok študentov",
     "Number of tasks": "Počet úloh",
     "Last 24 hours": "Posledných 24 hodín",
-    "Last month": "Minulý mesiac"
+    "Last month": "Minulý mesiac",
+    "Votes": "Hlasov",
+    "Open self": "Otvoriť self",
+    "Open blank": "Otvoriť blank",
+    "Open parent": "Otvoriť parent",
+    "Open top": "Otvoriť top",
+    "Add a personal message": "Pridať osobnú správu",
+    "Square": "Štvorec",
+    "Polygon": "Polygón",
+    "Session requirements": "Požiadavky sedenia",
+    "Sessions that depend on this session": "Relácie, ktoré závisia od tejto relácie"
 }

@@ -6686,5 +6686,15 @@
     "Number of individual assignments learner pages": "Aantal individuele studenten opdrachtenpagina's",
     "Number of tasks": "Aantal taken",
     "Last 24 hours": "Laatste 24 uur",
-    "Last month": "Vorige maand"
+    "Last month": "Vorige maand",
+    "Votes": "Stemmen",
+    "Open self": "Open _self",
+    "Open blank": "Open _blank",
+    "Open parent": "Open _parent",
+    "Open top": "Open _top",
+    "Add a personal message": "Voeg een persoonlijk bericht toe",
+    "Square": "Vierkant",
+    "Polygon": "Veelhoek",
+    "Session requirements": "Sessievereisten",
+    "Sessions that depend on this session": "Sessies die afhankelijk zijn van deze sessie"
 }

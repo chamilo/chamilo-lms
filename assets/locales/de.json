@@ -6686,5 +6686,15 @@
     "Number of individual assignments learner pages": "Anzahl der Aufgabenseiten der Teilnehmer",
     "Number of tasks": "Anzahl der Aufgaben",
     "Last 24 hours": "Letzte 24 Stunden",
-    "Last month": "Letzten Monat"
+    "Last month": "Letzten Monat",
+    "Votes": "Stimmen",
+    "Open self": "Im eigenen Fenster öffnen (self)",
+    "Open blank": "Neues Fenster öffnen (blank)",
+    "Open parent": "Im Eltern-Fenster öffnen (parent)",
+    "Open top": "Im Hauptrahmen  Fenster öffnen (top)",
+    "Add a personal message": "Persönliche Nachricht hinzufügen",
+    "Square": "Viereck",
+    "Polygon": "Polygon",
+    "Session requirements": "Sitzungsanforderungen",
+    "Sessions that depend on this session": "Sessions, die von dieser Session abhängen"
 }

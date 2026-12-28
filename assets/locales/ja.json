@@ -6686,5 +6686,15 @@
     "Number of individual assignments learner pages": "個別課題学習者ページ数",
     "Number of tasks": "タスク数",
     "Last 24 hours": "過去24時間",
-    "Last month": "先月"
+    "Last month": "先月",
+    "Votes": "投票数",
+    "Open self": "self で開く",
+    "Open blank": "blank で開く",
+    "Open parent": "parent で開く",
+    "Open top": "top で開く",
+    "Add a personal message": "個人用のメッセージを追加",
+    "Square": "四角形",
+    "Polygon": "多角形",
+    "Session requirements": "セッション要件",
+    "Sessions that depend on this session": "このセッションに依存するセッション"
 }

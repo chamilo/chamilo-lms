@@ -6686,5 +6686,15 @@
     "Number of individual assignments learner pages": "ຈຳນວນໜ້າວຽກບ້ານສ່ວນບຸກຄົນຂອງຜູ້ຮຽນ",
     "Number of tasks": "ຈຳນວນໜ້າວຽກ",
     "Last 24 hours": "24 ຊົ່ວໂມງຜ່ານມາ",
-    "Last month": "ເດືອນທີ່ຜ່ານມາ"
+    "Last month": "ເດືອນທີ່ຜ່ານມາ",
+    "Votes": "ຄະແນນສຽງ",
+    "Open self": "ເປີດໃນໜ້າຕ່າງດຽວກັນ",
+    "Open blank": "ເປີດໃນໜ້າຕ່າງໃໝ່",
+    "Open parent": "ເປີດໃນໜ້າຕ່າງຫຼັກ",
+    "Open top": "ເປີດໃນໜ້າຕ່າງເທິງສຸດ",
+    "Add a personal message": "ເພີ່ມຂໍ້ຄວາມສ່ວນຕົວ",
+    "Square": "ສີ່ຫຼ່ຽມ",
+    "Polygon": "ຫຼາຍຫຼ່ຽມ",
+    "Session requirements": "ຂໍ້ກຳນົດຂອງພາກຮຽນ",
+    "Sessions that depend on this session": "ພາກຮຽນທີ່ເພິ່ງພາກັບພາກຮຽນນີ້"
 }

@@ -6686,5 +6686,15 @@
     "Number of individual assignments learner pages": "Jumlah halaman tugas individu pelajar",
     "Number of tasks": "Jumlah tugas",
     "Last 24 hours": "24 jam terakhir",
-    "Last month": "Bulan lalu"
+    "Last month": "Bulan lalu",
+    "Votes": "Vote",
+    "Open self": "Buka diri",
+    "Open blank": "Buka kosong",
+    "Open parent": "Buka induk",
+    "Open top": "Buka atas",
+    "Add a personal message": "Tambahkan pesan pribadi",
+    "Square": "Persegi panjang",
+    "Polygon": "Poligon",
+    "Session requirements": "Persyaratan sesi",
+    "Sessions that depend on this session": "Sesi yang bergantung pada sesi ini"
 }

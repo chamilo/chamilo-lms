@@ -6686,5 +6686,15 @@
     "Number of individual assignments learner pages": "தனிப்பட்ட பணி கற்றவர்கள் பக்கங்களின் எண்ணிக்கை",
     "Number of tasks": "பணிகளின் எண்ணிக்கை",
     "Last 24 hours": "கடந்த 24 மணி நேரம்",
-    "Last month": "கடந்த மாதம்"
+    "Last month": "கடந்த மாதம்",
+    "Votes": "வாக்குகள்",
+    "Open self": "சுயமாக திற",
+    "Open blank": "வெற்று திற",
+    "Open parent": "பெற்றோர் திற",
+    "Open top": "மேல் திற",
+    "Add a personal message": "தனிப்பட்ட செய்தியைச் சேர்க்கவும்",
+    "Square": "சதுரம்",
+    "Polygon": "முக்கோணம்",
+    "Session requirements": "அமர்வு தேவைகள்",
+    "Sessions that depend on this session": "இந்த அமர்வை சார்ந்திருக்கும் அமர்வுகள்"
 }

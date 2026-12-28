@@ -6686,5 +6686,15 @@
     "Number of individual assignments learner pages": "개별 과제 학습자 페이지 수",
     "Number of tasks": "과제 수",
     "Last 24 hours": "지난 24시간",
-    "Last month": "지난 달"
+    "Last month": "지난 달",
+    "Votes": "투표 수",
+    "Open self": "자기 창 열기",
+    "Open blank": "새 창 열기",
+    "Open parent": "상위 창 열기",
+    "Open top": "최상위 창 열기",
+    "Add a personal message": "개인 메시지 추가",
+    "Square": "사각형",
+    "Polygon": "다각형",
+    "Session requirements": "세션 요구 사항",
+    "Sessions that depend on this session": "이 세션에 종속된 세션"
 }

@@ -6686,5 +6686,15 @@
     "Number of individual assignments learner pages": "Bilang ng mga pahinang assignment ng indibidwal na mag-aaral",
     "Number of tasks": "Bilang ng mga gawain",
     "Last 24 hours": "Huling 24 oras",
-    "Last month": "Nakaraang buwan"
+    "Last month": "Nakaraang buwan",
+    "Votes": "Mga boto",
+    "Open self": "Buksan ang sarili",
+    "Open blank": "Magbukas ng blanko",
+    "Open parent": "Buksan ang pinagmulan",
+    "Open top": "Buksan ang itaas",
+    "Add a personal message": "Magdagdag ng personal na mensahe",
+    "Square": "Parisukat",
+    "Polygon": "Poligono",
+    "Session requirements": "Mga kinakailangan ng sesyon",
+    "Sessions that depend on this session": "Sessions na umaasa sa session na ito"
 }

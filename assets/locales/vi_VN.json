@@ -6686,5 +6686,15 @@
     "Number of individual assignments learner pages": "Số trang bài tập cá nhân của học viên",
     "Number of tasks": "Số nhiệm vụ",
     "Last 24 hours": "24 giờ qua",
-    "Last month": "Tháng trước"
+    "Last month": "Tháng trước",
+    "Votes": "Lượt bình chọn",
+    "Open self": "Mở tự thân",
+    "Open blank": "Mở trống",
+    "Open parent": "Mở cha",
+    "Open top": "Mở đỉnh",
+    "Add a personal message": "Thêm tin nhắn cá nhân",
+    "Square": "Hình vuông",
+    "Polygon": "Đa giác",
+    "Session requirements": "Yêu cầu buổi học",
+    "Sessions that depend on this session": "Các phiên phụ thuộc vào phiên này"
 }

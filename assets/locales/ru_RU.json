@@ -6686,5 +6686,15 @@
     "Number of individual assignments learner pages": "Количество индивидуальных страниц заданий обучающихся",
     "Number of tasks": "Количество заданий",
     "Last 24 hours": "Последние 24 часа",
-    "Last month": "Прошлый месяц"
+    "Last month": "Прошлый месяц",
+    "Votes": "Голоса",
+    "Open self": "Открыть самостоятельно",
+    "Open blank": "Открыть пустой",
+    "Open parent": "Открыть родительский",
+    "Open top": "Открыть верхний",
+    "Add a personal message": "Добавить личное сообщение",
+    "Square": "Квадрат",
+    "Polygon": "Полигон",
+    "Session requirements": "Требования сессии",
+    "Sessions that depend on this session": "Сессии, зависящие от этой сессии"
 }

@@ -16,6 +16,7 @@ use ExtraField;
 use ExtraFieldValue;
 use FormValidator;
 use HTML_Table;
+use Security;
 
 trait ReportingFilterTrait
 {
@@ -193,7 +194,7 @@ trait ReportingFilterTrait
                 'count_return' => $returnCount,
                 'motive' => Display::span($motive, ['class' => "text-$class"]),
                 'class' => $class,
-                'session_name' => $session ? $session->getName() : null,
+                'session_name' => $session?->getTitle(),
                 'course_title' => $course->getTitle(),
             ];
         }
@@ -251,14 +252,14 @@ trait ReportingFilterTrait
 
             $row = [];
 
-            $row[] = $result['username'];
-            $row[] = $result['firstname'];
-            $row[] = $result['lastname'];
+            $row[] = htmlspecialchars((string) $result['username'], ENT_QUOTES);
+            $row[] = htmlspecialchars((string) $result['firstname'], ENT_QUOTES);
+            $row[] = htmlspecialchars((string) $result['lastname'], ENT_QUOTES);
 
             if (!$courseId) {
-                $row[] = $result['session_name'];
-                $row[] = $result['course_title'];
-                $row[] = $result['quiz_title'];
+                $row[] = htmlspecialchars((string) $result['session_name'], ENT_QUOTES);
+                $row[] = htmlspecialchars((string) $result['course_title'], ENT_QUOTES);
+                $row[] = Security::remove_XSS($result['quiz_title']);
             }
 
             $row[] = api_get_local_time($result['start_date'], null, null, true, true, true);

@@ -100,4 +100,28 @@ final class StudentPublicationCorrectionsPackageTest extends AbstractApiTest
         $this->assertResponseIsSuccessful();
         $this->assertSame($before, $this->extractionDirectories());
     }
+
+    /**
+     * The extraction relies on ZipArchive to keep every entry inside its destination.
+     */
+    public function testEntryNamesCannotLeaveTheExtractionDirectory(): void
+    {
+        $ctx = $this->bootstrapAssignment('traversal');
+        $marker = 'corrections_marker_'.bin2hex(random_bytes(4)).'.txt';
+        $zipPath = tempnam(sys_get_temp_dir(), 'corrections_test_');
+        $zip = new ZipArchive();
+        $this->assertTrue(true === $zip->open($zipPath, ZipArchive::OVERWRITE));
+        $zip->addFromString('../'.$marker, 'x');
+        $zip->addFromString('folder/../../../'.$marker, 'x');
+        $zip->close();
+
+        $this->upload($ctx['teacher'], $ctx['assignment'], $zipPath);
+        @unlink($zipPath);
+
+        $this->assertResponseIsSuccessful();
+        $cacheDir = self::getContainer()->getParameter('kernel.cache_dir');
+        foreach ([$cacheDir, \dirname($cacheDir), \dirname($cacheDir, 2)] as $directory) {
+            $this->assertFileDoesNotExist($directory.'/'.$marker);
+        }
+    }
 }

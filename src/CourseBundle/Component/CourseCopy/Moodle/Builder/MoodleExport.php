@@ -6,11 +6,11 @@ declare(strict_types=1);
 
 namespace Chamilo\CourseBundle\Component\CourseCopy\Moodle\Builder;
 
-use Chamilo\CourseBundle\Component\CourseCopy\CourseArchiver;
 use Chamilo\CoreBundle\Entity\ResourceFile;
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CourseBundle\Component\CourseCopy\CourseArchiver;
 use Chamilo\CourseBundle\Component\CourseCopy\CourseBuilder;
 use Chamilo\CourseBundle\Component\CourseCopy\Moodle\Activities\ActivityExport;
 use Chamilo\CourseBundle\Component\CourseCopy\Moodle\Activities\AnnouncementsForumExport;
@@ -1843,7 +1843,7 @@ class MoodleExport
             $fileType = strtolower((string) ($doc->file_type ?? $doc->filetype ?? $wrap->file_type ?? $wrap->filetype ?? ''));
             $isFolder = 'folder' === $fileType || '/' === substr($rawPath, -1);
 
-            $relativePath = $this->normalizeDocumentIndexRelativePath($rawPath);
+            $relativePath = $this->normalizeDocumentIndexRelativePath($rawPath, $isFolder);
             if ('' === $relativePath) {
                 continue;
             }
@@ -2022,7 +2022,7 @@ class MoodleExport
         return trim((string) ($doc->path ?? ''));
     }
 
-    private function normalizeDocumentIndexRelativePath(string $rawPath): string
+    private function normalizeDocumentIndexRelativePath(string $rawPath, bool $isFolder): string
     {
         $path = trim(str_replace('\\', '/', $rawPath));
         $path = preg_replace('#/+#', '/', $path);
@@ -2045,15 +2045,19 @@ class MoodleExport
             array_shift($segments);
         }
 
+        // The last segment of a file is its name, never a prefix: "report.pdf" looks like a host,
+        // and "CODE-guide.pdf" like the folder of the course.
+        $minimum = $isFolder ? 1 : 2;
+
         if (
-            !empty($segments)
+            \count($segments) >= $minimum
             && preg_match('~^(localhost(?:-\d+)?|127(?:\.\d+){3}|[a-z0-9.-]+\.[a-z]{2,})$~i', (string) $segments[0])
         ) {
             array_shift($segments);
         }
 
         $courseCode = (string) ($this->course->code ?? '');
-        if ('' !== $courseCode && !empty($segments)) {
+        if ('' !== $courseCode && \count($segments) >= $minimum) {
             $first = (string) $segments[0];
             if (
                 0 === strcasecmp($first, $courseCode)

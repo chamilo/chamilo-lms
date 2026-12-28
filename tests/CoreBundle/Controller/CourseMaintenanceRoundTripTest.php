@@ -137,6 +137,31 @@ class CourseMaintenanceRoundTripTest extends WebTestCase
         $this->assertSame([self::TITLE], $this->titlesIn($this->target));
     }
 
+    /**
+     * A name such as "report.pdf" was taken for the name of a host, and its document was lost without a word.
+     */
+    public function testAMoodleBackupBringsBackEveryDocument(): void
+    {
+        $folder = $this->addDocument('Unit 1', null, ResourceLink::VISIBILITY_PUBLISHED);
+        $this->addDocument('report.pdf', 'root report', ResourceLink::VISIBILITY_PUBLISHED);
+        $this->addDocument('my report.pdf', 'my report', ResourceLink::VISIBILITY_PUBLISHED);
+        $this->addDocument('hidden.pdf', 'not yet', ResourceLink::VISIBILITY_DRAFT);
+        $this->addDocument($this->source->getCode().'-guide.pdf', 'guide', ResourceLink::VISIBILITY_PUBLISHED);
+        $this->addDocument('report.pdf', 'report of the unit', ResourceLink::VISIBILITY_PUBLISHED, $folder);
+
+        $this->send('POST', $this->source, '/moodle/export/execute', ['moodleVersion' => '4', 'scope' => 'full']);
+        $this->assertResponseIsSuccessful();
+        $response = $this->client->getResponse();
+        $this->assertInstanceOf(BinaryFileResponse::class, $response);
+        $backup = sys_get_temp_dir().'/cm_trip_'.bin2hex(random_bytes(4)).'.mbz';
+        copy($response->getFile()->getPathname(), $backup);
+
+        $id = $this->upload($this->target, '/import/upload', $backup, 'course.mbz')['backupId'];
+        $this->json('POST', $this->target, '/import/'.$id.'/restore', ['importOption' => 'full_backup', 'sameFileNameOption' => 2]);
+
+        $this->assertSame($this->filesOf($this->source), $this->filesOf($this->target));
+    }
+
     public function testACommonCartridgeIsExportedAndOnlyItsCourseDownloadsIt(): void
     {
         $listed = $this->json('GET', $this->source, '/cc13/export/resources');
@@ -183,6 +208,43 @@ class CourseMaintenanceRoundTripTest extends WebTestCase
         $this->assertTrue($this->json('POST', $this->target, '/delete', ['confirm' => $this->target->getCode()])['ok']);
         // The row stays so that its id is never reused.
         $this->assertNotNull($this->getEntityManager()->getConnection()->fetchOne('SELECT deleted_at FROM course WHERE id = ?', [$id]));
+    }
+
+    private function addDocument(string $title, ?string $content, int $visibility, ?CDocument $folder = null): CDocument
+    {
+        $documents = self::getContainer()->get(CDocumentRepository::class);
+        $document = (new CDocument())
+            ->setFiletype(null === $content ? 'folder' : 'file')
+            ->setTitle($title)
+            ->setParent($folder ?? $this->source)
+            ->setCreator($this->teacher)
+            ->addCourseLink($this->source, null, null, $visibility)
+        ;
+        $documents->create($document);
+        if (null !== $content) {
+            $documents->addFileFromString($document, $title, 'text/plain', $content, true);
+        }
+
+        return $document;
+    }
+
+    /**
+     * @return list<array{0: string, 1: int, 2: string}> title, visibility and content
+     */
+    private function filesOf(Course $course): array
+    {
+        $documents = self::getContainer()->get(CDocumentRepository::class);
+        $rows = $this->getEntityManager()->getConnection()->fetchAllAssociative(
+            "SELECT d.iid, d.title, l.visibility FROM c_document d INNER JOIN resource_link l ON l.resource_node_id = d.resource_node_id WHERE l.c_id = ? AND l.deleted_at IS NULL AND d.filetype = 'file'",
+            [$course->getId()],
+        );
+        $files = array_map(
+            static fn (array $row): array => [(string) $row['title'], (int) $row['visibility'], $documents->getResourceFileContent($documents->find((int) $row['iid']))],
+            $rows,
+        );
+        sort($files);
+
+        return $files;
     }
 
     /**

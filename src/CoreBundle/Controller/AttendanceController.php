@@ -47,6 +47,7 @@ use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
+use const ARRAY_FILTER_USE_KEY;
 use const ENT_QUOTES;
 
 #[IsGranted('ROLE_USER')]
@@ -66,7 +67,7 @@ class AttendanceController extends AbstractController
     ) {}
 
     #[Route('/full-data', name: 'chamilo_core_attendance_get_full_data', methods: ['GET'])]
-    public function getFullAttendanceData(Request $request): JsonResponse
+    public function getFullAttendanceData(Request $request, UserRepository $userRepository): JsonResponse
     {
         $attendanceId = (int) $request->query->get('attendanceId', '0');
 
@@ -79,9 +80,29 @@ class AttendanceController extends AbstractController
             throw $this->createNotFoundException('Attendance not found');
         }
         // The full sheet includes other learners' signatures. Learners use student-dates.
-        $this->denyAccessUnlessGranted('EDIT', $attendance->getResourceNode());
+        $this->denyUnlessMayReadRoster($attendance);
 
         $data = $this->attendanceCalendarRepository->findAttendanceWithData($attendanceId);
+
+        // A session coach reading a base course attendance gets the sheets of their own session only.
+        if (!$this->isGranted('EDIT', $attendance->getResourceNode())) {
+            $courseId = (int) $this->courseFromRequest->getCourseId($request);
+            $sessionId = $this->courseFromRequest->getSessionId($request);
+            $groupId = $this->courseFromRequest->getGroupId($request) ?: null;
+            $this->denyUnlessAttendanceInContext($attendance, $request, $courseId, $sessionId, $groupId);
+
+            $userIds = array_map(
+                static fn (User $user): int => (int) $user->getId(),
+                $userRepository->findUsersByContext($courseId, $sessionId, $groupId),
+            );
+            foreach (['attendanceData', 'commentData', 'signatureData'] as $field) {
+                $data[$field] = array_filter(
+                    $data[$field],
+                    static fn (string $key): bool => \in_array((int) strstr($key, '-', true), $userIds, true),
+                    ARRAY_FILTER_USE_KEY,
+                );
+            }
+        }
 
         return $this->json($data, 200);
     }
@@ -102,8 +123,8 @@ class AttendanceController extends AbstractController
         if (!$attendance) {
             throw $this->createNotFoundException('Attendance not found');
         }
-        // Roster + PII: teacher of the attendance's course only.
-        $this->denyAccessUnlessGranted('EDIT', $attendance->getResourceNode());
+        // Roster + PII: teachers of the attendance's course, or a coach for their own session.
+        $this->denyUnlessMayReadRoster($attendance);
         $this->denyUnlessAttendanceInContext($attendance, $request, $courseId, $sessionId, $groupId);
 
         $calendars = $attendance->getCalendars();
@@ -164,8 +185,7 @@ class AttendanceController extends AbstractController
         if (!$attendance) {
             throw $this->createNotFoundException('Attendance not found');
         }
-        // Teacher of the attendance's course only.
-        $this->denyAccessUnlessGranted('EDIT', $attendance->getResourceNode());
+        $this->denyUnlessMayReadRoster($attendance);
         $this->denyUnlessAttendanceInContext($attendance, $request, $courseId, $sessionId, $groupId);
 
         // Bind the requested roster to the same resource context. The resource voter above
@@ -383,8 +403,7 @@ class AttendanceController extends AbstractController
         if (!$attendance) {
             throw $this->createNotFoundException('Attendance not found');
         }
-        // Teacher of the attendance's course only.
-        $this->denyAccessUnlessGranted('EDIT', $attendance->getResourceNode());
+        $this->denyUnlessMayReadRoster($attendance);
         $this->denyUnlessAttendanceInContext($attendance, $request, $courseId, $sessionId, $groupId);
 
         $calendars = $attendance->getCalendars();
@@ -469,8 +488,7 @@ class AttendanceController extends AbstractController
         if (!$attendance) {
             throw $this->createNotFoundException('Attendance not found');
         }
-        // Teacher of the attendance's course only.
-        $this->denyAccessUnlessGranted('EDIT', $attendance->getResourceNode());
+        $this->denyUnlessMayReadRoster($attendance);
 
         $resourceNodeId = $attendance->getResourceNode()?->getParent()?->getId();
         if (!$resourceNodeId) {
@@ -888,7 +906,7 @@ class AttendanceController extends AbstractController
             throw $this->createNotFoundException('Calendar not found');
         }
         // Teacher-only: exposes every student's presence + signature for the date.
-        $this->denyAccessUnlessGranted('EDIT', $calendar->getAttendance()->getResourceNode());
+        $this->denyUnlessMayReadRoster($calendar->getAttendance());
         $this->denyUnlessAttendanceInContext($calendar->getAttendance(), $request, $cid, $sid, $gid);
 
         $users = $userRepository->findUsersByContext($cid, $sid, $gid);
@@ -968,6 +986,23 @@ class AttendanceController extends AbstractController
         ;
 
         $this->em->persist($log);
+    }
+
+    /**
+     * A teacher of the attendance may read its roster. A session coach has no EDIT right on a base course attendance,
+     * which is shared content, but still reads it for the learners of their own session: every caller then has to
+     * restrict the data to the current context.
+     */
+    private function denyUnlessMayReadRoster(CAttendance $attendance): void
+    {
+        $node = $attendance->getResourceNode();
+        if ($this->isGranted('EDIT', $node)) {
+            return;
+        }
+
+        if (!$this->isGranted('ROLE_CURRENT_COURSE_SESSION_TEACHER') || !$this->isGranted('VIEW', $node)) {
+            throw $this->createAccessDeniedException();
+        }
     }
 
     /**

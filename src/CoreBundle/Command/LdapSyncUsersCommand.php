@@ -17,6 +17,7 @@ use Chamilo\CoreBundle\Repository\ExtraFieldRepository;
 use Chamilo\CoreBundle\Repository\ExtraFieldValuesRepository;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
+use Chamilo\CoreBundle\Security\Authenticator\Ldap\LdapAuthenticator;
 use DateTime;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -423,7 +424,12 @@ class LdapSyncUsersCommand extends Command
 
                 case 'role':
                     if ($isNew || $synchUserRoleOnUpdate) {
-                        $user->setRoles([$value]);
+                        $role = LdapAuthenticator::resolveMappedRole($attrConfig, $entry);
+                        if (null !== $role) {
+                            $user->setRoles([$role]);
+                        } elseif ($isNew) {
+                            $user->setRoles(['ROLE_STUDENT']);
+                        }
                     }
 
                     break;

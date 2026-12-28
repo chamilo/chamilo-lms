@@ -657,12 +657,31 @@ class ImsLtiPlugin extends Plugin
      * are never fetched server-side, but are echoed back into a <form action> at launch time
      * (form.php, login.php, auth.php), so rejecting an unsafe scheme (file://, javascript:, ...) at
      * save time keeps that output from ever being asked to render one.
+     *
+     * Beyond the scheme, the URL must also be well-formed (FILTER_VALIDATE_URL, non-empty host)
+     * and contain none of the characters that would break out of an HTML attribute if it is ever
+     * echoed without being re-escaped at that point: quotes, angle brackets, whitespace and
+     * control characters are all rejected, even though some of them are technically legal in a
+     * URL. This matters most for a value extracted from cartridge XML (see
+     * ImsLtiCartridge::extractLaunchUrlFromCartridgeXml()), which is not otherwise trusted.
      */
     public static function isHttpUrl(string $url): bool
     {
         $scheme = parse_url($url, \PHP_URL_SCHEME);
+        if (!is_string($scheme) || !in_array(strtolower($scheme), ['http', 'https'], true)) {
+            return false;
+        }
 
-        return is_string($scheme) && in_array(strtolower($scheme), ['http', 'https'], true);
+        $host = parse_url($url, \PHP_URL_HOST);
+        if (!is_string($host) || '' === $host) {
+            return false;
+        }
+
+        if (1 === preg_match('/[\s"\'<>\x00-\x1f\x7f]/', $url)) {
+            return false;
+        }
+
+        return false !== filter_var($url, \FILTER_VALIDATE_URL);
     }
 
     /**

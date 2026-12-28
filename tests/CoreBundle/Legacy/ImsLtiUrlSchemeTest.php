@@ -21,6 +21,11 @@ use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
  * auth.php). All four used to be validated only as FILTER_VALIDATE_URL-equivalent syntax, which
  * happily accepts "file:///etc/passwd" or any other scheme. ImsLtiPlugin::isHttpUrl() is the guard
  * configure.php now runs on all four fields, in both the add and edit branches, before persisting.
+ *
+ * Beyond the scheme, isHttpUrl() also rejects a syntactically "valid" http(s) URL that carries
+ * characters which would break out of an HTML attribute if ever echoed without re-escaping
+ * (quotes, angle brackets, whitespace, control characters) - a value with one of those passes
+ * FILTER_VALIDATE_URL on its own, so it is checked separately.
  */
 final class ImsLtiUrlSchemeTest extends KernelTestCase
 {
@@ -72,5 +77,24 @@ final class ImsLtiUrlSchemeTest extends KernelTestCase
         yield 'no scheme at all' => ['not-a-url'];
 
         yield 'protocol-relative' => ['//internal.example.com/jwks.json'];
+    }
+
+    #[DataProvider('provideHtmlBreakoutUrls')]
+    public function testAnHttpUrlCarryingHtmlBreakoutCharactersIsRejected(string $url): void
+    {
+        $this->assertFalse(ImsLtiPlugin::isHttpUrl($url));
+    }
+
+    public static function provideHtmlBreakoutUrls(): iterable
+    {
+        yield 'double quote + tag' => ['http://evil.example.com/"><script>alert(1)</script>'];
+
+        yield 'single quote' => ["http://evil.example.com/'onmouseover='alert(1)"];
+
+        yield 'angle bracket' => ['http://evil.example.com/<svg onload=alert(1)>'];
+
+        yield 'raw space' => ['http://evil.example.com/ onmouseover=alert(1)'];
+
+        yield 'no host' => ['http:///path-only'];
     }
 }

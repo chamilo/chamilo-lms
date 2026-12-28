@@ -844,19 +844,19 @@ class CourseController extends ToolBaseController
             $sequenceResource = $repo->findRequirementForResource($courseId, SequenceResource::COURSE_TYPE);
         }
 
-        $graphImage = null;
+        $diagram = null;
 
         if ($sequenceResource && $sequenceResource->hasGraph()) {
             $graph = $sequenceResource->getSequence()->getUnSerializeGraph();
             if (null !== $graph) {
-                $graphImage = $graphHelper->renderImage($graph);
+                $diagram = $graphHelper->toDiagram($graph);
             }
         }
 
         return new JsonResponse([
             'sequenceList' => array_values($checked),
             'allowSubscription' => $isUnlocked,
-            'graph' => $graphImage,
+            'graph' => $diagram,
         ]);
     }
 

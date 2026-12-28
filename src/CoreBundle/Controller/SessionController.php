@@ -482,19 +482,19 @@ class SessionController extends AbstractController
             }
         }
 
-        $graphImage = null;
+        $diagram = null;
         $sequenceResource = $repo->findRequirementForResource($sessionId, SequenceResource::SESSION_TYPE);
         if ($sequenceResource && $sequenceResource->hasGraph()) {
             $graph = $sequenceResource->getSequence()->getUnSerializeGraph();
             if (null !== $graph) {
-                $graphImage = $graphHelper->renderImage($graph);
+                $diagram = $graphHelper->toDiagram($graph);
             }
         }
 
         return new JsonResponse([
             'requirements' => $requirements,
             'dependencies' => $dependencies,
-            'graph' => $graphImage,
+            'graph' => $diagram,
             'unlocked' => $isUnlocked,
         ]);
     }

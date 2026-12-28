@@ -238,7 +238,12 @@ class LdapAuthenticator extends AbstractAuthenticator implements InteractiveAuth
                 if ('active' === $key) {
                     $user->{$setter}((int) $value);
                 } elseif ('role' === $key) {
-                    $user->{$setter}([$value]);
+                    $role = self::resolveMappedRole($fieldKey, $ldapUser->getEntry());
+                    if (null !== $role) {
+                        $user->setRoles([$role]);
+                    } elseif ($isNew) {
+                        $user->setRoles($ldapUser->getRoles());
+                    }
                 } else {
                     $user->{$setter}($value);
                 }
@@ -264,6 +269,22 @@ class LdapAuthenticator extends AbstractAuthenticator implements InteractiveAuth
         $this->entityManager->flush();
 
         return $user;
+    }
+
+    /**
+     * A value read from the directory may only grant the learner or teacher role, because the owner of the
+     * entry may be able to edit it. A "=" value comes from the server configuration and is used as written.
+     * Null means that the entry gives no usable role.
+     */
+    public static function resolveMappedRole(string $mapping, Entry $entry): ?string
+    {
+        if (str_starts_with($mapping, '=')) {
+            return substr($mapping, 1);
+        }
+
+        $role = strtoupper(trim((string) (($entry->getAttribute($mapping) ?? [])[0] ?? '')));
+
+        return \in_array($role, ['ROLE_STUDENT', 'ROLE_TEACHER'], true) ? $role : null;
     }
 
     public function isInteractive(): bool

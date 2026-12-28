@@ -13,6 +13,7 @@ use Chamilo\CoreBundle\Helpers\AuthenticationConfigHelper;
 use Chamilo\CoreBundle\Helpers\UserAnonymizationHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
+use Chamilo\CoreBundle\Security\Authenticator\Ldap\LdapAuthenticator;
 use DateTime;
 use Doctrine\ORM\EntityManagerInterface;
 use Exception;
@@ -314,7 +315,12 @@ class LdapSyncUsersCommand extends Command
             if ('active' === $key) {
                 $user->{$setter}((int) $value);
             } elseif ('role' === $key) {
-                $user->{$setter}([$value]);
+                $role = LdapAuthenticator::resolveMappedRole($dataCorrespondence[$key], $entry);
+                if (null !== $role) {
+                    $user->setRoles([$role]);
+                } elseif (null === $user->getId()) {
+                    $user->setRoles(['ROLE_STUDENT']);
+                }
             } else {
                 $user->{$setter}($value);
             }

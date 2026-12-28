@@ -142,7 +142,7 @@ if (!empty($docPath)) {
     // only the course managers may overwrite it.
     // An attempt's answer file stays editable only while the attempt itself is (never on the caller's say-so).
     $canEdit = !empty($exeId)
-        ? OnlyofficeTools::exerciseAttemptIsStillEditable((int) $exeId)
+        ? OnlyofficeTools::exerciseAttemptIsStillEditable((int) $exeId, (int) $questionId)
         : api_is_allowed_to_edit(true, true);
     if (!$canEdit) {
         $isReadOnly = 1;
@@ -200,6 +200,7 @@ if (!empty($docPath)) {
     if ($exeId) {
         // Lets callback.php re-check, when saving, that the attempt is still editable.
         $trackPayload['exeId'] = (int) $exeId;
+        $trackPayload['questionId'] = (int) $questionId;
     }
 
     $downloadHash = $jwtManager->getHash($downloadPayload);
@@ -1272,7 +1273,7 @@ function shouldOpenOnlyofficeInReadOnlyMode(string $extension, ?int $isReadOnly,
     }
 
     if ($exeId) {
-        return !OnlyofficeTools::exerciseAttemptIsStillEditable($exeId);
+        return !OnlyofficeTools::exerciseAttemptIsStillEditable($exeId, (int) ($_GET['questionId'] ?? 0));
     }
 
     if (!empty($isReadOnly)) {

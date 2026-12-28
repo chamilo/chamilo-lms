@@ -71,6 +71,7 @@ $sessionId = (int) getHashValue($hashData, 'sessionId', 0);
 $docPath = (string) getHashValue($hashData, 'docPath', '');
 $canEdit = (bool) getHashValue($hashData, 'canEdit', false);
 $exeId = (int) getHashValue($hashData, 'exeId', 0);
+$questionId = (int) getHashValue($hashData, 'questionId', 0);
 
 $courseInfo = [];
 $courseCode = '';
@@ -200,6 +201,7 @@ function track(): array
     global $sessionId;
     global $canEdit;
     global $exeId;
+    global $questionId;
 
     if (!$canEdit) {
         onlyofficeLog('ERROR', 'Hash was not issued for editing');
@@ -208,7 +210,7 @@ function track(): array
     }
 
     // The attempt may have been submitted or have expired since the hash was issued.
-    if ($exeId > 0 && !OnlyofficeTools::exerciseAttemptIsStillEditable($exeId)) {
+    if ($exeId > 0 && !OnlyofficeTools::exerciseAttemptIsStillEditable($exeId, $questionId)) {
         onlyofficeLog('ERROR', 'Exercise attempt is no longer editable', ['exeId' => $exeId]);
 
         return ['error' => 1];

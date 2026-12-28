@@ -6,7 +6,7 @@
                 <p class="text-sm text-gray-90">{{ 'SearchUserJustificationsHelp'|get_plugin_lang('Justification') }}</p>
             </div>
             {% if user_info %}
-                <span class="inline-flex w-fit rounded-full bg-primary-light px-3 py-1 text-sm font-medium text-gray-90">
+                <span class="inline-flex w-fit rounded-full bg-support-1 px-3 py-1 text-sm font-medium text-gray-90">
                     {{ user_info.complete_name }}
                 </span>
             {% endif %}
@@ -28,7 +28,7 @@
                     </h3>
                     <p class="text-sm text-gray-90">{{ 'UserJustificationListHelp'|get_plugin_lang('Justification') }}</p>
                 </div>
-                <span class="inline-flex w-fit rounded-full bg-primary-light px-3 py-1 text-sm font-medium text-gray-90">
+                <span class="inline-flex w-fit rounded-full bg-support-1 px-3 py-1 text-sm font-medium text-gray-90">
                     {{ document_list|length }} {{ 'Documents'|get_lang }}
                 </span>
             </div>
@@ -58,7 +58,7 @@
                                     <div class="flex justify-end gap-2">
                                         <a
                                             href="{{ url('index') }}plugin/Justification/justification_by_user.php?a=edit&user_id={{ user_id }}&id={{ item.id }}"
-                                            class="inline-flex h-9 w-9 items-center justify-center rounded-full text-primary hover:bg-primary-light"
+                                            class="inline-flex h-9 w-9 items-center justify-center rounded-full text-primary hover:bg-support-1"
                                             title="{{ 'Edit'|get_lang }}"
                                             aria-label="{{ 'Edit'|get_lang }}"
                                         >
@@ -66,7 +66,7 @@
                                         </a>
                                         <a
                                             href="{{ url('index') }}plugin/Justification/justification_by_user.php?a=delete&user_id={{ user_id }}&id={{ item.id }}&sec_token={{ token }}"
-                                            class="inline-flex h-9 w-9 items-center justify-center rounded-full text-danger hover:bg-danger-light"
+                                            class="inline-flex h-9 w-9 items-center justify-center rounded-full text-danger hover:bg-support-1"
                                             title="{{ 'Delete'|get_lang }}"
                                             aria-label="{{ 'Delete'|get_lang }}"
                                             onclick="return confirm('{{ 'Are you sure?'|get_lang|e('js') }}');"

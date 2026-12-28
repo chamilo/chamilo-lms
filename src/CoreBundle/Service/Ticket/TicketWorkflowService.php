@@ -20,20 +20,22 @@ use Chamilo\CoreBundle\Entity\TicketProject;
 use Chamilo\CoreBundle\Entity\TicketStatus;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\MailHelper;
 use Chamilo\CoreBundle\Helpers\TicketProjectHelper;
+use Chamilo\CoreBundle\Helpers\TicketSelectionHelper;
 use Chamilo\CoreBundle\Repository\Node\TicketMessageAttachmentRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
+use Chamilo\CoreBundle\Repository\SessionRepository;
 use Chamilo\CoreBundle\Repository\TicketRelUserRepository;
 use Chamilo\CoreBundle\Security\Upload\UploadFilenamePolicy;
 use Chamilo\CoreBundle\Settings\SettingsManager;
-use CourseManager;
 use DateTime;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Event;
-use SessionManager;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
@@ -70,6 +72,10 @@ final readonly class TicketWorkflowService
         private UploadFilenamePolicy $uploadFilenamePolicy,
         private TranslatorInterface $translator,
         private UserRepository $userRepository,
+        private SessionRepository $sessionRepository,
+        private TicketSelectionHelper $ticketSelection,
+        private MailHelper $mailHelper,
+        private RequestStack $requestStack,
     ) {}
 
     public function assertCanCreate(): void
@@ -694,16 +700,10 @@ final readonly class TicketWorkflowService
         int $sessionId,
         bool $isAdmin,
     ): void {
+        $userId = (int) $user->getId();
+        $accessUrlId = (int) $this->getCurrentAccessUrl()->getId();
         if ($sessionId > 0) {
-            $sessionIds = [];
-            foreach (SessionManager::get_sessions_by_user((int) $user->getId()) as $sessionRow) {
-                $allowedSessionId = (int) ($sessionRow['session_id'] ?? $sessionRow['id'] ?? 0);
-                if ($allowedSessionId > 0) {
-                    $sessionIds[$allowedSessionId] = true;
-                }
-            }
-
-            if (!$isAdmin && !isset($sessionIds[$sessionId])) {
+            if (!$isAdmin && !isset($this->ticketSelection->getSessions($userId, $accessUrlId)[$sessionId])) {
                 throw new AccessDeniedHttpException('You are not allowed to use the selected session.');
             }
 
@@ -711,15 +711,7 @@ final readonly class TicketWorkflowService
                 return;
             }
 
-            $courseIds = [];
-            foreach (SessionManager::get_course_list_by_session_id($sessionId) as $courseRow) {
-                $allowedCourseId = (int) ($courseRow['real_id'] ?? $courseRow['course_id'] ?? $courseRow['id'] ?? 0);
-                if ($allowedCourseId > 0) {
-                    $courseIds[$allowedCourseId] = true;
-                }
-            }
-
-            if (!isset($courseIds[$courseId])) {
+            if (!$this->sessionRepository->hasCourse($sessionId, $courseId)) {
                 throw new BadRequestHttpException('The selected course does not belong to the selected session.');
             }
 
@@ -730,15 +722,7 @@ final readonly class TicketWorkflowService
             return;
         }
 
-        $courseIds = [];
-        foreach (CourseManager::get_courses_list_by_user_id((int) $user->getId(), true) as $courseRow) {
-            $allowedCourseId = (int) ($courseRow['real_id'] ?? $courseRow['course_id'] ?? $courseRow['id'] ?? 0);
-            if ($allowedCourseId > 0) {
-                $courseIds[$allowedCourseId] = true;
-            }
-        }
-
-        if (!isset($courseIds[$courseId])) {
+        if (!$this->ticketSelection->canUseCourse($userId, $courseId, $accessUrlId)) {
             throw new AccessDeniedHttpException('You are not allowed to use the selected course.');
         }
     }
@@ -766,7 +750,7 @@ final readonly class TicketWorkflowService
             ->setSubject($subject)
             ->setMessage($content)
             ->setStatus('NOL')
-            ->setIpAddress((string) api_get_real_ip())
+            ->setIpAddress($this->requestStack->getCurrentRequest()?->getClientIp() ?? '127.0.0.1')
             ->setInsertUserId((int) $user->getId())
             ->setInsertDateTime($date)
             ->setLastEditUserId((int) $user->getId())
@@ -903,7 +887,7 @@ final readonly class TicketWorkflowService
         }
 
         if ('' !== $personalEmail) {
-            api_mail_html(
+            $this->mailHelper->send(
                 $this->translator->trans('Virtual support'),
                 $personalEmail,
                 $this->translator->trans('The incident has been sent to the virtual support team again'),

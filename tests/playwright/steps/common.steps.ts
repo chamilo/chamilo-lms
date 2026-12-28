@@ -4445,6 +4445,16 @@ Then("the field {string} should contain {string}", async ({ page }, field: strin
   await expect(await resolveField(page, field)).toHaveValue(new RegExp(escaped))
 })
 
+// Not ported — new, for actionUserLogin.feature: PrimeVue sets aria-invalid with the error style.
+Then(/^the field "([^"]*)" should( not)? be marked as invalid$/, async ({ page }, field: string, negated?: string) => {
+  const input = await resolveField(page, field)
+  if (negated) {
+    await expect(input).not.toHaveAttribute("aria-invalid", "true")
+  } else {
+    await expect(input).toHaveAttribute("aria-invalid", "true")
+  }
+})
+
 // Not ported — new, for toolExerciseAccessConditions.feature: a field frozen while another
 // one is edited. Covers both disabled and read-only fields.
 Then(/^the field "([^"]*)" should( not)? be editable$/, async ({ page }, field: string, negated?: string) => {
@@ -6472,4 +6482,32 @@ Then("the course export endpoints should deny access", async ({ page }) => {
     expect([302, 303, 401, 403]).toContain(response.status())
     expect(response.headers()["content-disposition"]).toBeUndefined()
   }
+})
+
+// For the signed links of notification messages, which must work without a session: the href is read
+// from the open message, then the cookies are dropped before following it. The path is kept and the
+// host is not, since the message is written with the portal's configured URL.
+When(/^(?:|I )log out and open the link "([^"]*)" shown on the page$/, async ({ page }, fragment: string) => {
+  const href = await page.locator(`a[href*="${fragment}"]`).first().getAttribute("href")
+  const url = new URL(href as string, page.url())
+  await page.context().clearCookies()
+  await page.goto(`${url.pathname}${url.search}`)
+})
+
+When("I open the social group I just created", async ({ page }) => {
+  await gotoReliably(page, `/resources/usergroups/show/${lastCreatedGroupId}`)
+})
+
+When("I open the waiting list of the social group I just created", async ({ page }) => {
+  await gotoReliably(page, `/resources/usergroups/show/${lastCreatedGroupId}/waiting-list`)
+})
+
+// Social groups have no delete button of their own: call the administration's route, from the page so that the
+// session and its origin apply.
+Then("I delete the social group I just created", async ({ page }) => {
+  const status = await page.evaluate(
+    async (id) => (await fetch(`/admin/usergroups-data/${id}`, { method: "DELETE" })).status,
+    lastCreatedGroupId,
+  )
+  expect(status).toBe(200)
 })

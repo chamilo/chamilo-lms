@@ -1267,6 +1267,9 @@ msgstr "လေ့ကျင့်ခန်းအဆုံးခလုတ်"
 msgid "Hide question title"
 msgstr "မေးခွန်းခေါင်းစဉ်ကို ဖုံးကွယ်ပါ"
 
+msgid "Hide question type"
+msgstr "မေးခွန်းအမျိုးအစား ဖျောက်ရန်"
+
 msgid "Question selection type"
 msgstr "မေးခွန်းရွေးချယ်မှုအမျိုးအစား"
 
@@ -1386,6 +1389,9 @@ msgstr "လအလိုက်မြင်ကွင်း"
 
 msgid "Weekly"
 msgstr "အပတ်စဉ်"
+
+msgid "At once"
+msgstr "ချက်ချင်း"
 
 msgid "Daily"
 msgstr "နေ့စဉ်"
@@ -3678,6 +3684,9 @@ msgstr "ဇစ်ဖိုင်ကို ဖြည်ပါ"
 
 msgid "Export as SCORM"
 msgstr "SCORM အဖြစ် တင်ပို့ပါ"
+
+msgid "Export as SCORM (offline)"
+msgstr "SCORM အဖြစ် တင်ပို့ရန် (အော့ဖ်လိုင်း)"
 
 msgid "All day"
 msgstr "တစ်နေ့လုံး"
@@ -6390,6 +6399,9 @@ msgstr "အထူးဖန်တီးမှု အပြည့်အဝအရ�
 
 msgid "Special let me select items"
 msgstr "အထူးရွေးချယ်မှု ပစ္စည်းများကို ရွေးချယ်ခွင့်ပြုပါ"
+
+msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
+msgstr "မူကြမ်း (မထုတ်ဝေရသေးသော) စာရွက်စာတမ်းများသည် တင်ပို့မှုတွင် ပါဝင်သည်- ၎င်းတို့၏ ဖိုင်အမည်သည် တိုးချဲ့မှုမတိုင်မီ (#) ဖြင့် အဆုံးသတ်သည်။"
 
 msgid "Allow coaches to edit inside course sessions"
 msgstr "နည်းပြဆရာများအား သင်တန်းအစည်းအဝေးများအတွင်း တည်းဖြတ်ခွင့်ပြုပါ"
@@ -14380,6 +14392,9 @@ msgstr "သင့်ဆာဗာသည် Chamilo ၏ အင်္ဂါရပ�
 msgid "PHP version"
 msgstr "PHP ဗားရှင်း"
 
+msgid "PHP server API (how PHP is run by the web server)"
+msgstr "PHP ဆာဗာ API (ဝဘ်ဆာဗာက PHP ကို မည်သို့ လည်ပတ်စေသည်)"
+
 msgid "Support"
 msgstr "ထောက်ပံ့မှု"
 
@@ -20595,6 +20610,9 @@ msgstr "သင့်အီးမေးလ်ကို စစ်ဆေးပြ�
 
 msgid "Link expired, please try again."
 msgstr "လင့်ခ်သက်တမ်းကုန်သွားပါပြီ၊ ကျေးဇူးပြု၍ ထပ်မံကြိုးစားပါ။"
+
+msgid "This link has expired. Please use the link in the most recent notification email."
+msgstr "ဤလင့်ခ် သက်တမ်းကုန်သွားပါပြီ။ နောက်ဆုံး အကြောင်းကြားစာ အီးမေးလ်ရှိ လင့်ခ်ကို အသုံးပြုပါ။"
 
 msgid "Instructions for the password change procedure"
 msgstr "စကားဝှက်ပြောင်းလဲမှုလုပ်ထုံးလုပ်နည်းအတွက် ညွှန်ကြားချက်များ"
@@ -30121,6 +30139,12 @@ msgstr "ဝင်ရောက်မှုအသေးစိတ်အချက်
 msgid "Course sent to"
 msgstr "သင်တန်းကို သို့ ပေးပို့ပြီး"
 
+msgid "Resend invitation"
+msgstr "ဖိတ်ကြားချက် ပြန်ပို့ရန်"
+
+msgid "Invitation resent to"
+msgstr "ဖိတ်ကြားချက် ပြန်ပို့ပြီးသူ"
+
 msgid "An error occurred while sending the course."
 msgstr "သင်တန်းပေးပို့ရာတွင် အမှားတစ်ခု ဖြစ်ပေါ်ခဲ့သည်။"
 
@@ -32964,6 +32988,12 @@ msgstr "ဤဖိတ်ခေါ်မှုကိုလက်ခံခြင်
 
 msgid "Showing %d of approximately %d result(s) for %s."
 msgstr "%s အတွက် ခန့်မှန်း %d မှ %d ကို ပြထားသည်။"
+
+msgid "%d/%d items match your search."
+msgstr "သင့်ရှာဖွေမှုနှင့် ကိုက်ညီသော အရာ %d/%d ခု။"
+
+msgid "Showing %d of %d result(s) for %s."
+msgstr "%s အတွက် ရလဒ် %d ခုအနက် %d ခု ပြသနေသည်။"
 
 msgid "Showing %d accessible result(s) for %s."
 msgstr "%s အတွက် အသုံးပြုနိုင်သော %d ရလဒ်ကို ပြထားသည်။"
@@ -38356,6 +38386,9 @@ msgstr "မေးခွန်းတစ်ခုဖန်တီးရန် မ�
 msgid "Click to preview"
 msgstr "အစမ်းကြည့်ရန် နှိပ်ပါ"
 
+msgid "Thresholds need to be set for the question validation to work."
+msgstr "မေးခွန်း အတည်ပြုမှု အလုပ်လုပ်ရန် အဆင့်သတ်မှတ်ချက်များ သတ်မှတ်ရန် လိုအပ်သည်။"
+
 msgid "Hide preview"
 msgstr "အစမ်းကြည့်မှုကို ဖွက်ပါ"
 
@@ -41551,8 +41584,29 @@ msgstr "/admin-dashboard/register မှ ဆက်ရှင်များကိ
 msgid "JSON configuration for search prefilter fields."
 msgstr "ရှာဖွေမှု ကြိုတင်စစ်ထုတ်အကွက်များအတွက် JSON ဖွဲ့စည်းမှု။"
 
-msgid "This records the migrations your database already carries, and leaves the newer ones pending so the update can execute them. Your data is not modified."
-msgstr "ဤသည်မှာ သင့်ဒေတာဘေ့စ်တွင် ရှိပြီးသား မိုက်ဂရေးရှင်းများကို မှတ်တမ်းတင်ပြီး အသစ်များကို ဆိုင်းငံ့ထားကာ အပ်ဒိတ်က ၎င်းတို့ကို လုပ်ဆောင်နိုင်စေသည်။ သင့်ဒေတာကို ပြင်ဆင်မည်မဟုတ်ပါ။"
+msgid "Fill in the migration history"
+msgstr "ရွှေ့ပြောင်းမှု မှတ်တမ်း ဖြည့်သွင်းရန်"
+
+msgid "Fill in the history"
+msgstr "မှတ်တမ်း ဖြည့်သွင်းရန်"
+
+msgid "Doctrine, which runs the updates of Chamilo, needs a record in the version table for every migration applied to the database. Chamilo 2.0 and 3.0.0 created the database without these records, so the next update would try to apply every migration again over your current database."
+msgstr "Chamilo အပ်ဒိတ်များကို လည်ပတ်ပေးသော Doctrine သည် ဒေတာဘေ့စ်သို့ အသုံးပြုထားသော ရွှေ့ပြောင်းမှုတိုင်းအတွက် version ဇယားတွင် မှတ်တမ်းတစ်ခု လိုအပ်သည်။ Chamilo 2.0 နှင့် 3.0.0 သည် ဤမှတ်တမ်းများမပါဘဲ ဒေတာဘေ့စ်ကို ဖန်တီးခဲ့သောကြောင့် နောက်အပ်ဒိတ်သည် သင့်လက်ရှိ ဒေတာဘေ့စ်ပေါ်တွင် ရွှေ့ပြောင်းမှုအားလုံးကို ထပ်မံ အသုံးပြုရန် ကြိုးစားမည်။"
+
+msgid "Your database structure already includes the changes of %s migrations."
+msgstr "သင့်ဒေတာဘေ့စ် ဖွဲ့စည်းပုံတွင် ရွှေ့ပြောင်းမှု %s ခု၏ ပြောင်းလဲမှုများ ပါဝင်ပြီးဖြစ်သည်။"
+
+msgid "The changes of %s newer migrations are not applied yet."
+msgstr "ပိုမိုသစ်သော ရွှေ့ပြောင်းမှု %s ခု၏ ပြောင်းလဲမှုများကို မသုံးရသေးပါ။"
+
+msgid "This action adds the %s missing records to the version table. These migrations are not executed again, and your data is not modified."
+msgstr "ဤလုပ်ဆောင်ချက်သည် ပျောက်နေသော မှတ်တမ်း %s ခုကို version ဇယားသို့ ထည့်သည်။ ဤရွှေ့ပြောင်းမှုများကို ထပ်မံ မလုပ်ဆောင်ဘဲ သင့်ဒေတာကို မပြင်ဆင်ပါ။"
+
+msgid "After this action, the update applies only the %s pending migrations."
+msgstr "ဤလုပ်ဆောင်ချက်ပြီးနောက် အပ်ဒိတ်သည် ဆိုင်းငံ့နေသော ရွှေ့ပြောင်းမှု %s ခုကိုသာ အသုံးပြုသည်။"
+
+msgid "After this action, your platform is up to date, and future updates work normally."
+msgstr "ဤလုပ်ဆောင်ချက်ပြီးနောက် သင့်ပလက်ဖောင်းသည် နောက်ဆုံးအခြေအနေသို့ ရောက်ရှိပြီး အနာဂတ် အပ်ဒိတ်များ ပုံမှန် အလုပ်လုပ်သည်။"
 
 msgid "%s migrations recorded. Your platform can now be updated normally."
 msgstr "ရွှေ့ပြောင်းမှု %s ခု မှတ်တမ်းတင်ပြီး။ သင့်ပလက်ဖောင်းကို ယခု ပုံမှန် အပ်ဒိတ်လုပ်နိုင်ပါပြီ။"
@@ -41560,11 +41614,23 @@ msgstr "ရွှေ့ပြောင်းမှု %s ခု မှတ်တ�
 msgid "%s migrations recorded, and %s are still pending. Run the update to execute them."
 msgstr "%s မိုက်ဂရေးရှင်းများ မှတ်တမ်းတင်ပြီး %s ခု ဆိုင်းငံ့ထားဆဲဖြစ်သည်။ ၎င်းတို့ကို လုပ်ဆောင်ရန် အပ်ဒိတ်ကို ဖွင့်ပါ။"
 
-msgid "No migration history: click to fix (or updates might break)"
-msgstr "ရွှေ့ပြောင်းမှု သမိုင်းမရှိ: ပြင်ရန် နှိပ်ပါ (သို့မဟုတ် အပ်ဒိတ်များ ပျက်နိုင်သည်)"
+msgid "Migration history is empty: fill in the missing records"
+msgstr "ရွှေ့ပြောင်းမှု မှတ်တမ်း ဗလာဖြစ်နေသည်: ပျောက်နေသော မှတ်တမ်းများကို ဖြည့်ပါ"
+
+msgid "Migration history is inconsistent: %s. Review it before you run the update"
+msgstr "ရွှေ့ပြောင်းမှု မှတ်တမ်း မကိုက်ညီပါ: %s။ အပ်ဒိတ် မလုပ်မီ စစ်ဆေးပါ"
+
+msgid "%s migrations older than the last executed one are not recorded"
+msgstr "နောက်ဆုံး လုပ်ဆောင်ပြီးသော ရွှေ့ပြောင်းမှုထက် ဟောင်းသော ရွှေ့ပြောင်းမှု %s ခု မှတ်တမ်းတင်မထားပါ"
+
+msgid "%s records match no migration of this version"
+msgstr "ဤဗားရှင်း၏ ရွှေ့ပြောင်းမှုနှင့် မကိုက်ညီသော မှတ်တမ်း %s ခု"
 
 msgid "Migration history is recorded"
 msgstr "ရွှေ့ပြောင်းမှု သမိုင်း မှတ်တမ်းတင်ပြီး"
+
+msgid "%s migrations pending: execute them from the command line"
+msgstr "ဆိုင်းငံ့နေသော ရွှေ့ပြောင်းမှု %s ခု: command line မှ လုပ်ဆောင်ပါ"
 
 msgid "%s is present in the project root: delete it to close the upgrade endpoints"
 msgstr "ပရောဂျက် အမြစ်တွင် %s ရှိနေသည်: အဆင့်မြှင့် အဆုံးမှတ်များကို ပိတ်ရန် ၎င်းကို ဖျက်ပါ"
@@ -42969,10 +43035,10 @@ msgid "Evidence could not be downloaded."
 msgstr "အထောက်အထားကို ဒေါင်းလုဒ်လုပ်၍မရပါ။"
 
 msgid "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Example fill the form activity : calculate the Body Mass Index</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Age</strong></td>            <td width=\"75%\" style=\"\">[25] years old</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Sex</strong></td>            <td style=\"\" text-align:=\"\">[M] (M or F)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Weight</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Height</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Body Mass Index</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =Weight/Size<sup>2</sup> (Cf.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> Wikipedia article</a>)</td>        </tr>    </tbody></table>"
-msgstr "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>ပုံစံဖြည့် လှုပ်ရှားမှု ဥပမာ : ခန္ဓာကိုယ်ထုထည်ညွှန်းကိန်း တွက်ချက်ခြင်း</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>အသက်</strong></td>            <td width=\"75%\" style=\"\">[25] နှစ်</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>လိင်</strong></td>            <td style=\"\" text-align:=\"\">[M] (M သို့မဟုတ် F)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>အလေးချိန်</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>အရပ်</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>ခန္ဓာကိုယ်ထုထည်ညွှန်းကိန်း</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =အလေးချိန်/အရပ်<sup>2</sup> (Cf.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> Wikipedia ဆောင်းပါး</a>)</td>        </tr>    </tbody></table>"
+msgstr "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>ဖောင်ဖြည့် လုပ်ဆောင်ချက် နမူနာ : ကိုယ်အလေးချိန်ညွှန်းကိန်း (BMI) တွက်ရန်</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>အသက်</strong></td>            <td width=\"75%\" style=\"\">[25] နှစ်</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>ကျား/မ</strong></td>            <td style=\"\" text-align:=\"\">[M] (M သို့မဟုတ် F)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>အလေးချိန်</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>အရပ်</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>ကိုယ်အလေးချိန်ညွှန်းကိန်း</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =အလေးချိန်/အရပ်<sup>2</sup> (Cf.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> Wikipedia ဆောင်းပါး</a>)</td>        </tr>    </tbody></table>"
 
 msgid "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Example fill the form activity : calculate the Body Mass Index</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Age</strong></td>            <td width=\"75%\" style=\"\">[25] years old</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Sex</strong></td>            <td style=\"\" text-align:=\"\">[M] (M or F)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Weight</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Height</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Body Mass Index</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =Weight/Size<sup>2</sup> (Cf.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> Wikipedia article</a>)</td>        </tr>    </tbody></table>"
-msgstr "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>ပုံစံဖြည့် လှုပ်ရှားမှု ဥပမာ : ခန္ဓာကိုယ်ထုထည်ညွှန်းကိန်း တွက်ချက်ခြင်း</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>အသက်</strong></td>            <td width=\"75%\" style=\"\">[25] နှစ်</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>လိင်</strong></td>            <td style=\"\" text-align:=\"\">[M] (M သို့မဟုတ် F)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>အလေးချိန်</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>အရပ်</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>ခန္ဓာကိုယ်ထုထည်ညွှန်းကိန်း</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =အလေးချိန်/အရပ်<sup>2</sup> (Cf.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> Wikipedia ဆောင်းပါး</a>)</td>        </tr>    </tbody></table>"
+msgstr "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>ဖောင်ဖြည့် လုပ်ဆောင်ချက် နမူနာ : ကိုယ်အလေးချိန်ညွှန်းကိန်း (BMI) တွက်ရန်</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>အသက်</strong></td>            <td width=\"75%\" style=\"\">[25] နှစ်</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>ကျား/မ</strong></td>            <td style=\"\" text-align:=\"\">[M] (M သို့မဟုတ် F)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>အလေးချိန်</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>အရပ်</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>ကိုယ်အလေးချိန်ညွှန်းကိန်း</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =အလေးချိန်/အရပ်<sup>2</sup> (Cf.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> Wikipedia ဆောင်းပါး</a>)</td>        </tr>    </tbody></table>"
 
 msgid "Hide IP address from reports"
 msgstr "အစီရင်ခံစာများမှ IP လိပ်စာကို ဖုံးကွယ်ရန်"
@@ -43180,6 +43246,1464 @@ msgstr "သင်တန်း"
 
 msgid "You have been enrolled in %s"
 msgstr "သင့်အား %s တွင် စာရင်းသွင်းပြီးပါပြီ"
+
+msgid "Delete CMS pages"
+msgstr "CMS စာမျက်နှာများ ဖျက်ရန်"
+
+msgid "The following page will be deleted:"
+msgstr "အောက်ပါ စာမျက်နှာကို ဖျက်မည်:"
+
+msgid "Pages in different languages are not automatically linked. Select only related pages."
+msgstr "ဘာသာစကားအမျိုးမျိုးရှိ စာမျက်နှာများကို အလိုအလျောက် ချိတ်ဆက်မထားပါ။ ဆက်စပ်စာမျက်နှာများကိုသာ ရွေးချယ်ပါ။"
+
+msgid "Select additional pages from other languages"
+msgstr "အခြားဘာသာစကားမှ နောက်ထပ် စာမျက်နှာများ ရွေးချယ်ရန်"
+
+msgid "No other language pages were found in this category."
+msgstr "ဤအမျိုးအစားတွင် အခြားဘာသာစကား စာမျက်နှာများ မတွေ့ပါ။"
+
+msgid "Other language pages could not be loaded. You can still delete only the current page."
+msgstr "အခြားဘာသာစကား စာမျက်နှာများကို တင်မရပါ။ လက်ရှိစာမျက်နှာကိုသာ ဖျက်နိုင်သေးသည်။"
+
+msgid "Selected pages to delete:"
+msgstr "ဖျက်ရန် ရွေးထားသော စာမျက်နှာများ:"
+
+msgid "Delete selected pages"
+msgstr "ရွေးထားသော စာမျက်နှာများ ဖျက်ရန်"
+
+msgid "The following pages will be deleted:"
+msgstr "အောက်ပါ စာမျက်နှာများကို ဖျက်မည်:"
+
+msgid "A maximum of 100 pages can be deleted at once."
+msgstr "တစ်ကြိမ်တွင် စာမျက်နှာ အများဆုံး ၁၀၀ ခု ဖျက်နိုင်သည်။"
+
+msgid "Chart color palette"
+msgstr "ဇယားကွက် အရောင်အစုံ"
+
+msgid "Upload a .color file to customize chart colors in the current visual theme."
+msgstr "လက်ရှိ အမြင်အပြင်အဆင်တွင် ဇယားကွက် အရောင်များ စိတ်ကြိုက်ပြင်ရန် .color ဖိုင် တင်ရန်။"
+
+msgid "One color per line: R,G,B,Alpha (RGB 0-255, Alpha 0-100; maximum 256 colors)."
+msgstr "တစ်ကြောင်းလျှင် အရောင်တစ်ခု: R,G,B,Alpha (RGB 0-255, Alpha 0-100; အများဆုံး အရောင် ၂၅၆ ခု)။"
+
+msgid "Custom chart palette"
+msgstr "စိတ်ကြိုက် ဇယားကွက် အရောင်အစုံ"
+
+msgid "Default chart palette"
+msgstr "ပုံသေ ဇယားကွက် အရောင်အစုံ"
+
+msgid "Upload chart palette"
+msgstr "ဇယားကွက် အရောင်အစုံ တင်ရန်"
+
+msgid "Restore default palette"
+msgstr "ပုံသေ အရောင်အစုံ ပြန်ထားရန်"
+
+msgid "Remove chart palette"
+msgstr "ဇယားကွက် အရောင်အစုံ ဖယ်ရှားရန်"
+
+msgid "Restore the default chart palette for this theme?"
+msgstr "ဤအပြင်အဆင်အတွက် ပုံသေ ဇယားကွက် အရောင်အစုံ ပြန်ထားမလား?"
+
+msgid "Chart palette uploaded"
+msgstr "ဇယားကွက် အရောင်အစုံ တင်ပြီးပါပြီ"
+
+msgid "Default chart palette restored"
+msgstr "ပုံသေ ဇယားကွက် အရောင်အစုံ ပြန်ထားပြီးပါပြီ"
+
+msgid "Select a .color file smaller than 16 KB."
+msgstr "16 KB ထက်ငယ်သော .color ဖိုင် ရွေးပါ။"
+
+msgid "The active visual theme has no assets directory. Install its theme files or select another theme to upload a chart palette."
+msgstr "အသုံးပြုနေသော အမြင်အပြင်အဆင်တွင် assets ဖိုင်တွဲ မရှိပါ။ ဇယားကွက် အရောင်အစုံ တင်ရန် ၎င်း၏ အပြင်အဆင် ဖိုင်များ ထည့်သွင်းပါ သို့မဟုတ် အခြားအပြင်အဆင် ရွေးပါ။"
+
+msgid "Selecting a color theme only previews its colors. Click 'Select as current theme' to activate it."
+msgstr "အရောင်အပြင်အဆင်တစ်ခုကို ရွေးချယ်ခြင်းသည် ၎င်း၏အရောင်များကို ကြိုတင်ကြည့်ရှုရန်သာ ဖြစ်သည်။ ဖွင့်သုံးရန် 'လက်ရှိအပြင်အဆင်အဖြစ် ရွေးချယ်ရန်' ကို နှိပ်ပါ။"
+
+msgid "Chart palettes and logos belong to the active visual theme, not the previewed color theme."
+msgstr "ဇယားအရောင်အစုံနှင့် လိုဂိုများသည် ကြိုတင်ကြည့်ရှုနေသော အရောင်အပြင်အဆင်မဟုတ်ဘဲ လက်ရှိအသုံးပြုနေသော အမြင်အပြင်အဆင်နှင့် သက်ဆိုင်သည်။"
+
+msgid "Color theme (preview)"
+msgstr "အရောင်အပြင်အဆင် (ကြိုတင်ကြည့်ရှု)"
+
+msgid "The themes storage is not writable. Check its file permissions before saving."
+msgstr "အပြင်အဆင်များ သိမ်းဆည်းရာနေရာကို ရေးသား၍ မရပါ။ သိမ်းဆည်းမီ ဖိုင်ခွင့်ပြုချက်များကို စစ်ဆေးပါ။"
+
+msgid "The recording will be saved with the correction."
+msgstr "အသံဖမ်းယူမှုကို ပြင်ဆင်ချက်နှင့်အတူ သိမ်းဆည်းမည်။"
+
+msgid "Create linked exercise"
+msgstr "ချိတ်ဆက်ထားသော လေ့ကျင့်ခန်း ဖန်တီးရန်"
+
+msgid "Questions will be shared between both exercises. Editing a shared question affects both exercises. Continue?"
+msgstr "မေးခွန်းများကို လေ့ကျင့်ခန်းနှစ်ခုလုံးအကြား မျှဝေမည်။ မျှဝေထားသော မေးခွန်းကို တည်းဖြတ်ခြင်းသည် လေ့ကျင့်ခန်းနှစ်ခုလုံးကို ထိခိုက်သည်။ ဆက်လုပ်မလား။"
+
+msgid "Linked exercise created"
+msgstr "ချိတ်ဆက်ထားသော လေ့ကျင့်ခန်း ဖန်တီးပြီးပါပြီ"
+
+msgid "My Files: total storage quota per user (MB)"
+msgstr "ကျွန်ုပ်၏ဖိုင်များ- အသုံးပြုသူတစ်ဦးလျှင် စုစုပေါင်း သိုလှောင်ခွင့် (MB)"
+
+msgid "Maximum total size in MB of personal files owned by each user. 0 means unlimited. This does not affect course quotas or BuyCourses benefits."
+msgstr "အသုံးပြုသူတစ်ဦးစီပိုင်ဆိုင်သော ကိုယ်ပိုင်ဖိုင်များ၏ စုစုပေါင်းအများဆုံးအရွယ်အစား (MB)။ 0 သည် အကန့်အသတ်မရှိဟု ဆိုလိုသည်။ ဤသည် သင်တန်းခွင့်ကန့်သတ်ချက်များ သို့မဟုတ် BuyCourses အကျိုးခံစားခွင့်များကို မထိခိုက်ပါ။"
+
+msgid "Dropbox: total storage quota per user (MB)"
+msgstr "Dropbox- အသုံးပြုသူတစ်ဦးလျှင် စုစုပေါင်း သိုလှောင်ခွင့် (MB)"
+
+msgid "Maximum combined size of files uploaded by one user across courses. 0 means unlimited. Recipients do not incur a second charge."
+msgstr "သင်တန်းများတစ်လျှောက် အသုံးပြုသူတစ်ဦးတင်သွင်းသော ဖိုင်များ၏ ပေါင်းစပ်အများဆုံးအရွယ်အစား။ 0 သည် အကန့်အသတ်မရှိဟု ဆိုလိုသည်။ လက်ခံသူများသည် ဒုတိယအကြိမ် ကောက်ခံမှု မခံရပါ။"
+
+msgid "Dropbox: total storage quota per course (MB)"
+msgstr "Dropbox- သင်တန်းတစ်ခုလျှင် စုစုပေါင်း သိုလှောင်ခွင့် (MB)"
+
+msgid "Maximum combined size of Dropbox files for one course, including sessions. 0 means unlimited. Separate from the Documents course quota."
+msgstr "ဆက်ရှင်များအပါအဝင် သင်တန်းတစ်ခုအတွက် Dropbox ဖိုင်များ၏ ပေါင်းစပ်အများဆုံးအရွယ်အစား။ 0 သည် အကန့်အသတ်မရှိဟု ဆိုလိုသည်။ Documents သင်တန်းခွင့်ကန့်သတ်ချက်နှင့် သီးခြားဖြစ်သည်။"
+
+msgid "Dropbox storage quotas are enabled. Please upload files from the new Dropbox interface."
+msgstr "Dropbox သိုလှောင်ခွင့်ကန့်သတ်ချက်များကို ဖွင့်ထားသည်။ Dropbox မျက်နှာပြင်အသစ်မှ ဖိုင်များတင်သွင်းပါ။"
+
+msgid "Your Dropbox storage quota has been reached. Delete some sent files or contact an administrator to increase the limit."
+msgstr "သင့် Dropbox သိုလှောင်ခွင့်ကန့်သတ်ချက် ပြည့်သွားပါပြီ။ ပို့ပြီးသော ဖိုင်အချို့ကို ဖျက်ပါ သို့မဟုတ် ကန့်သတ်ချက် တိုးရန် စီမံခန့်ခွဲသူကို ဆက်သွယ်ပါ။"
+
+msgid "The Dropbox storage quota for this course has been reached. Delete some sent files or contact a teacher or administrator."
+msgstr "ဤသင်တန်းအတွက် Dropbox သိုလှောင်ခွင့်ကန့်သတ်ချက် ပြည့်သွားပါပြီ။ ပို့ပြီးသော ဖိုင်အချို့ကို ဖျက်ပါ သို့မဟုတ် ဆရာ သို့မဟုတ် စီမံခန့်ခွဲသူကို ဆက်သွယ်ပါ။"
+
+msgid "This file exceeds the maximum size allowed for Dropbox. Choose a smaller file."
+msgstr "ဤဖိုင်သည် Dropbox အတွက် ခွင့်ပြုထားသော အများဆုံးအရွယ်အစားကို ကျော်လွန်နေသည်။ ပိုသေးသော ဖိုင်ကို ရွေးချယ်ပါ။"
+
+msgid "Show maximum score per question during the test"
+msgstr "စာမေးပွဲအတွင်း မေးခွန်းတစ်ခုလျှင် အများဆုံးရမှတ် ပြသရန်"
+
+msgid "Expired certificates"
+msgstr "သက်တမ်းကုန်သွားသော လက်မှတ်များ"
+
+msgid "Disable account"
+msgstr "အကောင့် ပိတ်ရန်"
+
+msgid "Disable selected accounts"
+msgstr "ရွေးချယ်ထားသော အကောင့်များ ပိတ်ရန်"
+
+msgid "Are you sure you want to disable the selected accounts?"
+msgstr "ရွေးချယ်ထားသော အကောင့်များကို ပိတ်ရန် သေချာပါသလား။"
+
+msgid "Disabled users cannot sign in until an administrator reactivates their account."
+msgstr "ပိတ်ထားသော အသုံးပြုသူများသည် စီမံခန့်ခွဲသူက အကောင့်ကို ပြန်ဖွင့်သည်အထိ ဝင်ရောက်၍ မရပါ။"
+
+msgid "SVG only (maximum 256 KB)"
+msgstr "SVG သာလျှင် (အများဆုံး ၂၅၆ KB)"
+
+msgid "The web updater must temporarily write to the whole Chamilo installation at %s to replace application code. Grant the web server write access only for the update, then restore restricted ownership and permissions. Do not use chmod 777."
+msgstr "ဝဘ် အပ်ဒိတ်လုပ်သူသည် အပလီကေးရှင်းကုဒ်ကို အစားထိုးရန် %s ရှိ Chamilo တပ်ဆင်မှုတစ်ခုလုံးသို့ ယာယီရေးသားရမည်။ အပ်ဒိတ်အတွက်သာ ဝဘ်ဆာဗာကို ရေးခွင့်ပေးပြီးနောက် ကန့်သတ်ထားသော ပိုင်ဆိုင်မှုနှင့် ခွင့်ပြုချက်များကို ပြန်ထားပါ။ chmod 777 မသုံးပါနှင့်။"
+
+msgid "Example Linux command (review before running): %s"
+msgstr "Linux ညွှန်ကြားချက် ဥပမာ (မလုပ်မီ စစ်ဆေးပါ)- %s"
+
+msgid "Composer dependencies have changed or vendor/autoload.php is missing. The web updater deliberately preserves vendor/ and cannot finish this update without matching PHP dependencies. Deploy them separately as the deployment owner; do not run Composer as the web server user."
+msgstr "Composer မှီခိုမှုများ ပြောင်းလဲသွားသည် သို့မဟုတ် vendor/autoload.php ပျောက်နေသည်။ ဝဘ် အပ်ဒိတ်လုပ်သူသည် vendor/ ကို တမင်ထိန်းသိမ်းထားပြီး ကိုက်ညီသော PHP မှီခိုမှုများမရှိဘဲ ဤအပ်ဒိတ်ကို ပြီးမြောက်အောင် မလုပ်နိုင်ပါ။ ဖြန့်ကျက်ပိုင်ရှင်အဖြစ် သီးခြားဖြန့်ကျက်ပါ၊ ဝဘ်ဆာဗာ အသုံးပြုသူအဖြစ် Composer မရန့်ပါနှင့်။"
+
+msgid "The staged update does not contain compiled frontend entrypoints. Use a release package with public/build assets; Yarn is not required on a correctly packaged production server."
+msgstr "စီစဉ်ထားသော အပ်ဒိတ်တွင် စုစည်းပြီးသော frontend entrypoint များ မပါဝင်ပါ။ public/build ပိုင်ဆိုင်မှုများပါသော ထုတ်ဝေမှု ပက်ကေ့ချ်ကို သုံးပါ၊ မှန်ကန်စွာ ထုပ်ပိုးထားသော ထုတ်လုပ်ရေးဆာဗာတွင် Yarn မလိုအပ်ပါ။"
+
+msgid "The update package requires additional deployment steps before the installation can be considered complete. Review the warnings and install a complete release package."
+msgstr "အပ်ဒိတ် ပက်ကေ့ချ်သည် တပ်ဆင်မှု ပြီးမြောက်သည်ဟု ယူဆမီ ဖြန့်ကျက်အဆင့်များ ထပ်မံလိုအပ်သည်။ သတိပေးချက်များကို ပြန်လည်သုံးသပ်ပြီး ပြည့်စုံသော ထုတ်ဝေမှု ပက်ကေ့ချ်ကို တပ်ဆင်ပါ။"
+
+msgid "The PHP CLI used by the web updater is missing the mbstring extension (mb_ord, mb_strlen or mb_detect_encoding). Install or enable mbstring for the CLI PHP version, check php --ini and php -m, then retry cache:clear."
+msgstr "ဝဘ် အပ်ဒိတ်လုပ်သူသုံးသော PHP CLI တွင် mbstring တိုးချဲ့မှု (mb_ord, mb_strlen သို့မဟုတ် mb_detect_encoding) ပျောက်နေသည်။ CLI PHP ဗားရှင်းအတွက် mbstring ကို တပ်ဆင် သို့မဟုတ် ဖွင့်ပါ၊ php --ini နှင့် php -m ကို စစ်ဆေးပြီး cache:clear ကို ပြန်ကြိုးစားပါ။"
+
+msgid "Temporary update permissions"
+msgstr "ယာယီ အပ်ဒိတ် ခွင့်ပြုချက်များ"
+
+msgid "The web server must temporarily write to the Chamilo code to apply this update. Review the actual installation path and account before running commands. Never use chmod 777."
+msgstr "ဤအပ်ဒိတ်ကို အသုံးချရန် ဝဘ်ဆာဗာသည် Chamilo ကုဒ်သို့ ယာယီရေးသားရမည်။ ညွှန်ကြားချက်များ မလုပ်မီ အမှန်တကယ် တပ်ဆင်လမ်းကြောင်းနှင့် အကောင့်ကို ပြန်လည်သုံးသပ်ပါ။ chmod 777 ဘယ်တော့မှ မသုံးပါနှင့်။"
+
+msgid "Restore permissions after the update"
+msgstr "အပ်ဒိတ်ပြီးနောက် ခွင့်ပြုချက်များ ပြန်ထားရန်"
+
+msgid "These commands use the original root and var directory owners captured at the first apply-plan check. They are examples only: do not run recursive ownership changes on installations with mixed file ownership. Restore ACLs and file modes separately if necessary."
+msgstr "ဤညွှန်ကြားချက်များသည် ပထမ apply-plan စစ်ဆေးမှုတွင် ဖမ်းယူထားသော မူရင်း root နှင့် var လမ်းညွှန် ပိုင်ရှင်များကို သုံးသည်။ ဥပမာများသာ ဖြစ်သည်- ရောနှော ဖိုင်ပိုင်ဆိုင်မှုရှိသော တပ်ဆင်မှုများတွင် recursive ပိုင်ဆိုင်မှု ပြောင်းလဲမှု မလုပ်ပါနှင့်။ လိုအပ်ပါက ACL နှင့် ဖိုင်မုဒ်များကို သီးခြား ပြန်ထားပါ။"
+
+msgid "The original ownership snapshot could not be saved. Record ownership manually before changing permissions."
+msgstr "မူရင်း ပိုင်ဆိုင်မှု မှတ်တမ်းကို သိမ်း၍ မရခဲ့ပါ။ ခွင့်ပြုချက်များ မပြောင်းမီ ပိုင်ဆိုင်မှုကို ကိုယ်တိုင် မှတ်သားပါ။"
+
+msgid "Only use these example commands if the installation originally had uniform ownership. Restore any mixed ownership or ACLs from your own backup."
+msgstr "တပ်ဆင်မှုတွင် မူလက တူညီသော ပိုင်ဆိုင်မှု ရှိမှသာ ဤဥပမာ ညွှန်ကြားချက်များကို သုံးပါ။ ရောနှော ပိုင်ဆိုင်မှု သို့မဟုတ် ACL များကို သင့်ကိုယ်ပိုင် အရန်မှ ပြန်ထားပါ။"
+
+msgid "Database migrations can modify the database. Select them only after confirming backups and permissions."
+msgstr "ဒေတာဘေ့စ် ရွှေ့ပြောင်းမှုများသည် ဒေတာဘေ့စ်ကို ပြင်ဆင်နိုင်သည်။ အရန်နှင့် ခွင့်ပြုချက်များကို အတည်ပြုပြီးမှသာ ရွေးချယ်ပါ။"
+
+msgid "These commands can modify the cache or the database. Confirm backups before continuing."
+msgstr "ဤညွှန်ကြားချက်များသည် ကက်ရှ် သို့မဟုတ် ဒေတာဘေ့စ်ကို ပြင်ဆင်နိုင်သည်။ ဆက်မလုပ်မီ အရန်များကို အတည်ပြုပါ။"
+
+msgid "I understand that database migrations can modify the database."
+msgstr "ဒေတာဘေ့စ် ရွှေ့ပြောင်းမှုများသည် ဒေတာဘေ့စ်ကို ပြင်ဆင်နိုင်ကြောင်း နားလည်ပါသည်။"
+
+msgid "Post-apply actions are blocked because the release package readiness checks failed. Resolve those errors and review post-apply checks again."
+msgstr "ထုတ်ဝေမှု ပက်ကေ့ချ် အဆင်သင့် စစ်ဆေးမှုများ မအောင်မြင်သောကြောင့် post-apply လုပ်ဆောင်ချက်များကို ပိတ်ထားသည်။ ထိုအမှားများကို ဖြေရှင်းပြီး post-apply စစ်ဆေးမှုများကို ပြန်သုံးသပ်ပါ။"
+
+msgid "The import finished, but some content could not be restored: %s"
+msgstr "တင်သွင်းမှု ပြီးဆုံးသော်လည်း အကြောင်းအရာအချို့ ပြန်မရနိုင်ခဲ့ပါ- %s"
+
+msgid "SCORM learning paths were not imported. To import them, enable SCORM import within course import in the learning path settings."
+msgstr "SCORM သင်ယူလမ်းကြောင်းများကို တင်သွင်းမထားပါ။ ၎င်းတို့ကို တင်သွင်းရန် သင်ယူလမ်းကြောင်း ဆက်တင်များတွင် သင်တန်းတင်သွင်းမှုအတွင်း SCORM တင်သွင်းမှုကို ဖွင့်ပါ။"
+
+msgid "Number of users by language"
+msgstr "ဘာသာစကားအလိုက် အသုံးပြုသူအရေအတွက်"
+
+msgid "All languages"
+msgstr "ဘာသာစကားအားလုံး"
+
+msgid "Select a ZIP file smaller than 10 MB."
+msgstr "၁၀ MB ထက်သေးသော ZIP ဖိုင်ကို ရွေးချယ်ပါ။"
+
+msgid "Color theme imported"
+msgstr "အရောင်အပြင်အဆင် တင်သွင်းပြီးပါပြီ"
+
+msgid "Theme renamed"
+msgstr "အပြင်အဆင် အမည်ပြောင်းပြီးပါပြီ"
+
+msgid "Delete color theme"
+msgstr "အရောင်အပြင်အဆင် ဖျက်ရန်"
+
+msgid "Delete this theme permanently? This is only possible when it is not in use."
+msgstr "ဤအပြင်အဆင်ကို အပြီးဖျက်မလား။ အသုံးမပြုနေမှသာ ဖြစ်နိုင်သည်။"
+
+msgid "Theme deleted"
+msgstr "အပြင်အဆင် ဖျက်ပြီးပါပြီ"
+
+msgid "Import color theme ZIP"
+msgstr "အရောင်အပြင်အဆင် ZIP တင်သွင်းရန်"
+
+msgid "New theme name"
+msgstr "အပြင်အဆင်အမည်အသစ်"
+
+msgid "Import theme ZIP"
+msgstr "အပြင်အဆင် ZIP တင်သွင်းရန်"
+
+msgid "Export theme ZIP"
+msgstr "အပြင်အဆင် ZIP ထုတ်ယူရန်"
+
+msgid "Rename theme"
+msgstr "အပြင်အဆင် အမည်ပြောင်းရန်"
+
+msgid "Delete theme"
+msgstr "အပြင်အဆင် ဖျက်ရန်"
+
+msgid "Certificates whose validity period has ended."
+msgstr "သက်တမ်းကုန်ဆုံးသွားသော လက်မှတ်များ။"
+
+msgid "External ID"
+msgstr "ပြင်ပ ID"
+
+msgid "Generate TXT"
+msgstr "TXT ဖန်တီးရန်"
+
+msgid "Generate XLSX"
+msgstr "XLSX ဖန်တီးရန်"
+
+msgid "Allow inviting non-friends to social groups"
+msgstr "လူမှုရေးအုပ်စုများသို့ မိတ်ဆွေမဟုတ်သူများကို ဖိတ်ကြားခွင့်ပြုရန်"
+
+msgid "By default (off), the admin or moderator of a social group can only invite their own friends to it. Enable this to let them invite any user of the platform."
+msgstr "ပုံမှန်အားဖြင့် (ပိတ်ထား)၊ လူမှုရေးအုပ်စု၏ စီမံခန့်ခွဲသူ သို့မဟုတ် ကြီးကြပ်သူသည် မိမိ၏ မိတ်ဆွေများကိုသာ ဖိတ်ကြားနိုင်သည်။ ပလက်ဖောင်းရှိ မည်သည့်အသုံးပြုသူကိုမဆို ဖိတ်ကြားနိုင်ရန် ဤကို ဖွင့်ပါ။"
+
+msgid "Some of the selected users cannot be invited and were skipped"
+msgstr "ရွေးချယ်ထားသော အသုံးပြုသူအချို့ကို ဖိတ်ကြား၍မရသဖြင့် ကျော်သွားခဲ့သည်"
+
+msgid "Your first message in this thread must contain at least %d words (currently %d)."
+msgstr "ဤစာကြောင်းရှိ သင့်ပထမစာတွင် စကားလုံး အနည်းဆုံး %d လုံး ပါရမည် (လက်ရှိ %d)။"
+
+msgid "Your next messages in this thread must contain at least %d words (currently %d)."
+msgstr "ဤစာကြောင်းရှိ နောက်ထပ်စာများတွင် စကားလုံး အနည်းဆုံး %d လုံး ပါရမည် (လက်ရှိ %d)။"
+
+msgid "Share of the thread's posts"
+msgstr "စာကြောင်း၏ ပို့စ်များ မျှဝေမှု"
+
+msgid "AI course analyzer is disabled for this course."
+msgstr "ဤသင်တန်းအတွက် AI သင်တန်းခွဲခြမ်းစိတ်ဖြာမှု ပိတ်ထားသည်။"
+
+msgid "AI-assisted skills mapping"
+msgstr "AI အကူအညီဖြင့် ကျွမ်းကျင်မှု မြေပုံဆွဲခြင်း"
+
+msgid "Add selected skills to referential and Gradebook"
+msgstr "ရွေးချယ်ထားသော ကျွမ်းကျင်မှုများကို ကိုးကားချက်နှင့် Gradebook သို့ ထည့်ရန်"
+
+msgid "Analyzing course, please wait…"
+msgstr "သင်တန်းကို ခွဲခြမ်းစိတ်ဖြာနေသည်၊ ကျေးဇူးပြု၍ စောင့်ပါ…"
+
+msgid "Back to AI course analyzer"
+msgstr "AI သင်တန်းခွဲခြမ်းစိတ်ဖြာမှုသို့ ပြန်သွားရန်"
+
+msgid "Course content and existing skills may be sent to an external AI provider. Only continue if sharing is authorized."
+msgstr "သင်တန်းအကြောင်းအရာနှင့် ရှိပြီးသား ကျွမ်းကျင်မှုများကို ပြင်ပ AI ပံ့ပိုးသူထံ ပို့နိုင်သည်။ မျှဝေခွင့်ပြုထားမှသာ ဆက်လုပ်ပါ။"
+
+msgid "Criteria"
+msgstr "စံနှုန်းများ"
+
+msgid "Existing skill"
+msgstr "ရှိပြီးသား ကျွမ်းကျင်မှု"
+
+msgid "Match course content with existing skills or propose new skills for administrator approval."
+msgstr "သင်တန်းအကြောင်းအရာကို ရှိပြီးသား ကျွမ်းကျင်မှုများနှင့် ကိုက်ညီစေရန် သို့မဟုတ် စီမံခန့်ခွဲသူ အတည်ပြုရန် ကျွမ်းကျင်မှုအသစ်များ အဆိုပြုရန်။"
+
+msgid "New skill"
+msgstr "ကျွမ်းကျင်မှုအသစ်"
+
+msgid "Only a platform administrator can create new skills."
+msgstr "ပလက်ဖောင်း စီမံခန့်ခွဲသူသာ ကျွမ်းကျင်မှုအသစ်များ ဖန်တီးနိုင်သည်။"
+
+msgid "Parent skill"
+msgstr "မိဘ ကျွမ်းကျင်မှု"
+
+msgid "Review all suggestions before adding skills. AI suggestions never change the referential automatically."
+msgstr "ကျွမ်းကျင်မှုများ မထည့်မီ အကြံပြုချက်အားလုံးကို ပြန်လည်သုံးသပ်ပါ။ AI အကြံပြုချက်များသည် ကိုးကားချက်ကို အလိုအလျောက် ပြောင်းလဲမည် မဟုတ်ပါ။"
+
+msgid "Review suggested skills"
+msgstr "အကြံပြုထားသော ကျွမ်းကျင်မှုများကို ပြန်လည်သုံးသပ်ရန်"
+
+msgid "Suggest skills for this course"
+msgstr "ဤသင်တန်းအတွက် ကျွမ်းကျင်မှုများ အကြံပြုရန်"
+
+msgid "The selected session is used for analysis. Approved skills are attached to the main course Gradebook."
+msgstr "ရွေးချယ်ထားသော session ကို ခွဲခြမ်းစိတ်ဖြာရန် အသုံးပြုသည်။ အတည်ပြုထားသော ကျွမ်းကျင်မှုများကို အဓိက သင်တန်း Gradebook နှင့် ချိတ်ဆက်သည်။"
+
+msgid "You can review suggestions, but you do not have permission to assign skills to Gradebook."
+msgstr "အကြံပြုချက်များကို ပြန်လည်သုံးသပ်နိုင်သော်လည်း Gradebook သို့ ကျွမ်းကျင်မှုများ သတ်မှတ်ခွင့် မရှိပါ။"
+
+msgid "Invalid JSON syntax"
+msgstr "မမှန်ကန်သော JSON syntax"
+
+msgid "Conversations"
+msgstr "စကားဝိုင်းများ"
+
+msgid "Published and archived trees are read-only. To make changes, duplicate the tree, edit the new draft, and publish it. Publishing a new tree automatically archives the previously published tree for the same portal."
+msgstr "ထုတ်ဝေပြီးနှင့် သိမ်းဆည်းထားသော သစ်ပင်များသည် ဖတ်ရန်သာဖြစ်သည်။ ပြောင်းလဲရန် သစ်ပင်ကို မိတ္တူကူး၍ မူကြမ်းအသစ်ကို တည်းဖြတ်ပြီး ထုတ်ဝေပါ။ သစ်ပင်အသစ် ထုတ်ဝေခြင်းသည် တူညီသော portal အတွက် ယခင်ထုတ်ဝေထားသော သစ်ပင်ကို အလိုအလျောက် သိမ်းဆည်းသည်။"
+
+msgid "Use View conversations on any tree to review its conversation logs, even when the count is zero."
+msgstr "အရေအတွက် သုညဖြစ်နေလျှင်ပင် မည်သည့်သစ်ပင်မဆိုတွင် View conversations ကို အသုံးပြု၍ စကားဝိုင်းမှတ်တမ်းများကို ပြန်လည်သုံးသပ်ပါ။"
+
+msgid "Download an example file, edit its questions and options, then import it. The examples work without an existing ticket project; add ticket escalation after importing if needed."
+msgstr "ဥပမာဖိုင်ကို ဒေါင်းလုဒ်လုပ်၍ မေးခွန်းများနှင့် ရွေးချယ်မှုများကို တည်းဖြတ်ပြီး တင်သွင်းပါ။ ဥပမာများသည် ရှိပြီးသား ticket project မလိုအပ်ဘဲ အလုပ်လုပ်သည်၊ လိုအပ်ပါက တင်သွင်းပြီးနောက် ticket escalation ထည့်ပါ။"
+
+msgid "Download JSON example"
+msgstr "JSON ဥပမာ ဒေါင်းလုဒ်လုပ်ရန်"
+
+msgid "Download CSV example"
+msgstr "CSV ဥပမာ ဒေါင်းလုဒ်လုပ်ရန်"
+
+msgid "Page backgrounds"
+msgstr "စာမျက်နှာ နောက်ခံများ"
+
+msgid "Images shown at the bottom of some pages, repeated horizontally. Upload a PNG, JPEG or WebP image (2 MB maximum) to replace one, or hide it."
+msgstr "စာမျက်နှာအချို့၏ အောက်ခြေတွင် ပြသပြီး အလျားလိုက် ထပ်ခါတလဲလဲ ပြသသော ပုံများ။ တစ်ခုကို အစားထိုးရန် သို့မဟုတ် ဖျောက်ရန် PNG၊ JPEG သို့မဟုတ် WebP ပုံ (အများဆုံး 2 MB) တင်ပါ။"
+
+msgid "Uploaded image"
+msgstr "တင်ထားသော ပုံ"
+
+msgid "Image of the theme"
+msgstr "အပြင်အဆင်၏ ပုံ"
+
+msgid "Restore the image of the theme"
+msgstr "အပြင်အဆင်၏ ပုံကို ပြန်ထားရန်"
+
+msgid "Select a PNG, JPEG or WebP image smaller than 2 MB."
+msgstr "2 MB ထက်ငယ်သော PNG၊ JPEG သို့မဟုတ် WebP ပုံ ရွေးချယ်ပါ။"
+
+msgid "Delete the uploaded image and restore the image of the theme?"
+msgstr "တင်ထားသော ပုံကို ဖျက်ပြီး အပြင်အဆင်၏ ပုံကို ပြန်ထားမလား?"
+
+msgid "Theme image restored"
+msgstr "အပြင်အဆင်ပုံ ပြန်ထားပြီးပါပြီ"
+
+msgid "Login page (visitors who are not signed in)"
+msgstr "ဝင်ရောက်မှုစာမျက်နှာ (အကောင့်မဝင်ရသေးသော ဧည့်သည်များ)"
+
+msgid "Interface of signed-in users"
+msgstr "ဝင်ရောက်ထားသော အသုံးပြုသူများ၏ မျက်နှာပြင်"
+
+msgid "Too many results. Please refine your search."
+msgstr "ရလဒ်များ များလွန်းသည်။ ရှာဖွေမှုကို ပြန်လည် ချိန်ညှိပါ။"
+
+msgid "Password fortress: visual preview"
+msgstr "စကားဝှက် ခံတပ်: မြင်သာသော ကြိုတင်ကြည့်ရှုမှု"
+
+msgid "Try an example password to explore the visual indicator. Do not enter a real password here."
+msgstr "မြင်သာသော ညွှန်ပြချက်ကို စူးစမ်းရန် ဥပမာ စကားဝှက်တစ်ခု စမ်းကြည့်ပါ။ ဤနေရာတွင် အမှန်တကယ် စကားဝှက် မထည့်ပါနှင့်။"
+
+msgid "Example password"
+msgstr "ဥပမာ စကားဝှက်"
+
+msgid "Show or hide example password"
+msgstr "ဥပမာ စကားဝှက်ကို ပြရန် သို့မဟုတ် ဖုံးကွယ်ရန်"
+
+msgid "Illustration only. Passwords are not submitted or stored, and the existing security rules still apply."
+msgstr "သရုပ်ဖော်မှုသာ ဖြစ်သည်။ စကားဝှက်များကို တင်သွင်းခြင်း သို့မဟုတ် သိမ်းဆည်းခြင်း မရှိဘဲ ရှိပြီးသား လုံခြုံရေး စည်းမျဉ်းများ ဆက်လက် အကျုံးဝင်သည်။"
+
+msgid "Illustration only. The configured password policy is enforced by the existing form validation."
+msgstr "သရုပ်ဖော်မှုသာ ဖြစ်သည်။ ပြင်ဆင်ထားသော စကားဝှက် မူဝါဒကို ရှိပြီးသား ဖောင် အတည်ပြုခြင်းဖြင့် အတည်ပြုသည်။"
+
+msgid "Unprotected"
+msgstr "ကာကွယ်မှု မရှိ"
+
+msgid "Fence"
+msgstr "ခြံစည်းရိုး"
+
+msgid "Palisade"
+msgstr "တိုင်ခြံ"
+
+msgid "Stone walls"
+msgstr "ကျောက်နံရံများ"
+
+msgid "Castle"
+msgstr "ရဲတိုက်"
+
+msgid "Fortified castle"
+msgstr "ခိုင်ခံ့သော ရဲတိုက်"
+
+msgid "Visual guide only"
+msgstr "မြင်သာသော လမ်းညွှန်သာ"
+
+msgid "Treasure stolen"
+msgstr "ရတနာ ခိုးယူခံရသည်"
+
+msgid "Attack blocked"
+msgstr "တိုက်ခိုက်မှု ပိတ်ပင်ခံရသည်"
+
+msgid "Automation"
+msgstr "အလိုအလျောက် လုပ်ဆောင်မှု"
+
+msgid "Configure actions to run when the course opens or closes."
+msgstr "သင်တန်း ဖွင့်သောအခါ သို့မဟုတ် ပိတ်သောအခါ လုပ်ဆောင်ရန် လုပ်ဆောင်ချက်များကို ပြင်ဆင်ပါ။"
+
+msgid "Course opens now"
+msgstr "သင်တန်း ယခု ဖွင့်သည်"
+
+msgid "Course ends now"
+msgstr "သင်တန်း ယခု ပြီးဆုံးသည်"
+
+msgid "Add action"
+msgstr "လုပ်ဆောင်ချက် ထည့်ရန်"
+
+msgid "Configured actions"
+msgstr "ပြင်ဆင်ထားသော လုပ်ဆောင်ချက်များ"
+
+msgid "No actions configured"
+msgstr "လုပ်ဆောင်ချက် မပြင်ဆင်ရသေး"
+
+msgid "Make content visible"
+msgstr "အကြောင်းအရာကို မြင်သာအောင် ပြုလုပ်ရန်"
+
+msgid "Make content invisible"
+msgstr "အကြောင်းအရာကို မမြင်သာအောင် ပြုလုပ်ရန်"
+
+msgid "Send survey invitation"
+msgstr "စစ်တမ်း ဖိတ်ကြားချက် ပို့ရန်"
+
+msgid "Send certificates to students"
+msgstr "ကျောင်းသားများထံ လက်မှတ်များ ပို့ရန်"
+
+msgid "Change course visibility"
+msgstr "သင်တန်း မြင်သာမှု ပြောင်းရန်"
+
+msgid "Execute the configured course actions now? Completed actions will not run again."
+msgstr "ပြင်ဆင်ထားသော သင်တန်း လုပ်ဆောင်ချက်များကို ယခု လုပ်ဆောင်မလား။ ပြီးဆုံးပြီးသော လုပ်ဆောင်ချက်များ ထပ်မံ မလုပ်ဆောင်ပါ။"
+
+msgid "Unable to load automation"
+msgstr "အလိုအလျောက် လုပ်ဆောင်မှု တင်ရန် မအောင်မြင်ပါ"
+
+msgid "Automation action failed"
+msgstr "အလိုအလျောက် လုပ်ဆောင်ချက် မအောင်မြင်ပါ"
+
+msgid "pending"
+msgstr "ဆိုင်းငံ့နေသည်"
+
+msgid "running"
+msgstr "လုပ်ဆောင်နေသည်"
+
+msgid "success"
+msgstr "အောင်မြင်သည်"
+
+msgid "This action is already configured."
+msgstr "ဤလုပ်ဆောင်ချက်ကို ပြင်ဆင်ပြီးသား ဖြစ်သည်။"
+
+msgid "Personality survey"
+msgstr "ကိုယ်ရည်ကိုယ်သွေး စစ်တမ်း"
+
+msgid "Personality surveys use preference categories and do not generate grades."
+msgstr "ကိုယ်ရည်ကိုယ်သွေး စစ်တမ်းများသည် ဦးစားပေး အမျိုးအစားများကို အသုံးပြုပြီး အမှတ်များ မထုတ်ပေးပါ။"
+
+msgid "Personality categories"
+msgstr "ကိုယ်ရည်ကိုယ်သွေး အမျိုးအစားများ"
+
+msgid "Define preference categories before adding personality questions. Each answer option must belong to a category."
+msgstr "ကိုယ်ရည်ကိုယ်သွေး မေးခွန်းများ မထည့်မီ ဦးစားပေး အမျိုးအစားများကို သတ်မှတ်ပါ။ အဖြေ ရွေးချယ်မှု တစ်ခုစီသည် အမျိုးအစားတစ်ခုနှင့် သက်ဆိုင်ရမည်။"
+
+msgid "Personality category"
+msgstr "ကိုယ်ရည်ကိုယ်သွေး အမျိုးအစား"
+
+msgid "Select a personality category for every answer option. The survey will display a preference profile, not a grade."
+msgstr "အဖြေ ရွေးချယ်မှု တိုင်းအတွက် ကိုယ်ရည်ကိုယ်သွေး အမျိုးအစား ရွေးချယ်ပါ။ စစ်တမ်းသည် အမှတ် မဟုတ်ဘဲ ဦးစားပေး ပရိုဖိုင်ကို ပြသမည်။"
+
+msgid "Every personality option must have a valid category."
+msgstr "ကိုယ်ရည်ကိုယ်သွေး ရွေးချယ်မှု တိုင်းတွင် တရားဝင် အမျိုးအစား ရှိရမည်။"
+
+msgid "Could not add category"
+msgstr "အမျိုးအစား ထည့်ရန် မအောင်မြင်ပါ"
+
+msgid "Category choice"
+msgstr "အမျိုးအစား ရွေးချယ်မှု"
+
+msgid "Most / least agreement"
+msgstr "အများဆုံး / အနည်းဆုံး သဘောတူမှု"
+
+msgid "Agreement scale"
+msgstr "သဘောတူမှု စကေး"
+
+msgid "Preference ranking"
+msgstr "ဦးစားပေး အဆင့်သတ်မှတ်ခြင်း"
+
+msgid "Survey type"
+msgstr "စစ်တမ်း အမျိုးအစား"
+
+msgid "Preference scores are descriptive, not grades or a clinical assessment."
+msgstr "ဦးစားပေး အမှတ်များသည် ဖော်ပြချက်သာ ဖြစ်ပြီး အမှတ်များ သို့မဟုတ် ဆေးဘက်ဆိုင်ရာ အကဲဖြတ်မှု မဟုတ်ပါ။"
+
+msgid "Preference score"
+msgstr "ဦးစားပေးရမှတ်"
+
+msgid "Your personality profile"
+msgstr "သင့်ကိုယ်ရည်ကိုယ်သွေး ပရိုဖိုင်"
+
+msgid "Personality profile — all learners"
+msgstr "ကိုယ်ရည်ကိုယ်သွေး ပရိုဖိုင် — သင်ယူသူအားလုံး"
+
+msgid "Most like me"
+msgstr "ကျွန်ုပ်နှင့် အတူတူဆုံး"
+
+msgid "Least like me"
+msgstr "ကျွန်ုပ်နှင့် မတူဆုံး"
+
+msgid "Use the arrows to rank these options from most to least preferred."
+msgstr "ဤရွေးချယ်မှုများကို အကြိုက်ဆုံးမှ အနည်းဆုံးအထိ အဆင့်သတ်မှတ်ရန် မြှားများကို အသုံးပြုပါ။"
+
+msgid "Select rating"
+msgstr "အဆင့်သတ်မှတ်ချက် ရွေးချယ်ပါ"
+
+msgid "Download configuration for debugging"
+msgstr "အမှားရှာဖွေရန် ဖွဲ့စည်းမှုကို ဒေါင်းလုဒ်လုပ်ပါ"
+
+msgid "The download excludes confidential values. Review the file before sharing it."
+msgstr "ဒေါင်းလုဒ်တွင် လျှို့ဝှက်တန်ဖိုးများ မပါဝင်ပါ။ မျှဝေမီ ဖိုင်ကို ပြန်လည်စစ်ဆေးပါ။"
+
+msgid "The selected file is empty."
+msgstr "ရွေးချယ်ထားသော ဖိုင်သည် ဗလာဖြစ်နေသည်။"
+
+msgid "ZIP uploads are unavailable on this server."
+msgstr "ဤဆာဗာတွင် ZIP အပ်လုဒ်များ မရရှိနိုင်ပါ။"
+
+msgid "The selected ZIP file is invalid."
+msgstr "ရွေးချယ်ထားသော ZIP ဖိုင်သည် မမှန်ကန်ပါ။"
+
+msgid "The selected ZIP file contains no non-empty files."
+msgstr "ရွေးချယ်ထားသော ZIP ဖိုင်တွင် ဗလာမဟုတ်သော ဖိုင်များ မပါဝင်ပါ။"
+
+msgid "Teachers can use JavaScript in WYSIWYG editors"
+msgstr "ဆရာများသည် WYSIWYG တည်းဖြတ်ကိရိယာများတွင် JavaScript အသုံးပြုနိုင်သည်"
+
+msgid "When disabled, apply the teacher HTMLPurifier profile to content that was explicitly marked as trusted teacher HTML. Scripts and unsafe HTML attributes are removed from those paths. This is a global setting for all access URLs."
+msgstr "ပိတ်ထားသောအခါ၊ ယုံကြည်ရသော ဆရာ HTML အဖြစ် ရှင်းလင်းစွာ မှတ်သားထားသော အကြောင်းအရာများတွင် ဆရာ HTMLPurifier ပရိုဖိုင်ကို အသုံးပြုပါ။ ထိုလမ်းကြောင်းများမှ စခရစ်များနှင့် မလုံခြုံသော HTML attribute များကို ဖယ်ရှားသည်။ ဤသည်မှာ ဝင်ရောက်ခွင့် URL အားလုံးအတွက် ကမ္ဘာလုံးဆိုင်ရာ ဆက်တင်ဖြစ်သည်။"
+
+msgid "Already attempted"
+msgstr "ကြိုးစားပြီးသား"
+
+msgid "Show learners the time spent in the course"
+msgstr "သင်တန်းတွင် ကုန်ဆုံးသည့် အချိန်ကို သင်ယူသူများအား ပြသပါ"
+
+msgid "Time spent clock can be changed by course"
+msgstr "ကုန်ဆုံးအချိန် နာရီကို သင်တန်းအလိုက် ပြောင်းလဲနိုင်သည်"
+
+msgid "Display, on every page of a course including the learning paths, a clock showing learners the total time they have spent in the course, as counted by the course tracking. It keeps running while the learner is active and stops after the maximum inactivity time considered by the tracking."
+msgstr "သင်ယူလမ်းကြောင်းများ အပါအဝင် သင်တန်း၏ စာမျက်နှာတိုင်းတွင် သင်တန်းခြေရာခံမှုဖြင့် ရေတွက်ထားသော သင်တန်းတွင် ကုန်ဆုံးသည့် စုစုပေါင်းအချိန်ကို သင်ယူသူများအား ပြသသော နာရီတစ်ခုကို ပြသသည်။ သင်ယူသူ တက်ကြွနေစဉ် ဆက်လက်လည်ပတ်ပြီး ခြေရာခံမှုက ထည့်သွင်းစဉ်းစားသော အများဆုံး မလှုပ်ရှားချိန် ကျော်လွန်ပြီးနောက် ရပ်တန့်သည်။"
+
+msgid "When enabled, teachers can choose in the course settings whether their course shows learners the time spent in the course, instead of following the platform setting."
+msgstr "ဖွင့်ထားသောအခါ၊ ပလက်ဖောင်းဆက်တင်ကို လိုက်နာမည့်အစား ၎င်းတို့၏ သင်တန်းတွင် သင်ယူသူများအား ကုန်ဆုံးအချိန် ပြသမပြသကို ဆရာများက သင်တန်းဆက်တင်များတွင် ရွေးချယ်နိုင်သည်။"
+
+msgid "Access conditions before a test"
+msgstr "စာမေးပွဲမတိုင်မီ ဝင်ရောက်ခွင့် အခြေအနေများ"
+
+msgid "Lets teachers keep a test, such as a final exam, closed until the learner has spent a minimum time in the course and has filled in a required profile field."
+msgstr "သင်ယူသူသည် သင်တန်းတွင် အနည်းဆုံးအချိန် ကုန်ဆုံးပြီး လိုအပ်သော ပရိုဖိုင်အကွက် ဖြည့်သွင်းပြီးသည်အထိ နောက်ဆုံးစာမေးပွဲကဲ့သို့ စာမေးပွဲကို ပိတ်ထားနိုင်စေသည်။"
+
+msgid "You do not meet the conditions to start this test yet."
+msgstr "ဤစာမေးပွဲ စတင်ရန် အခြေအနေများကို သင် မပြည့်မီသေးပါ။"
+
+msgid "Access conditions"
+msgstr "ဝင်ရောက်ခွင့် အခြေအနေများ"
+
+msgid "The learner can only start the test once these conditions are met. Teachers are not concerned."
+msgstr "ဤအခြေအနေများ ပြည့်မီမှသာ သင်ယူသူသည် စာမေးပွဲ စတင်နိုင်သည်။ ဆရာများနှင့် မသက်ဆိုင်ပါ။"
+
+msgid "Time spent in the course, as the course reports count it. 0 sets no minimum."
+msgstr "သင်တန်းအစီရင်ခံစာများ ရေတွက်သည့်အတိုင်း သင်တန်းတွင် ကုန်ဆုံးသည့် အချိန်။ 0 သည် အနည်းဆုံး မသတ်မှတ်ပါ။"
+
+msgid "Minimum time in the course before starting the test (in minutes)"
+msgstr "စာမေးပွဲမစမီ သင်တန်းတွင် အနည်းဆုံးအချိန် (မိနစ်ဖြင့်)"
+
+msgid "Profile field required before starting the test"
+msgstr "စာမေးပွဲမစမီ လိုအပ်သော ပရိုဖိုင်အကွက်"
+
+msgid "The learner can choose not to fill in this field"
+msgstr "သင်ယူသူသည် ဤအကွက်ကို မဖြည့်ရန် ရွေးချယ်နိုင်သည်"
+
+msgid "Question asked to the learner, answered with Yes or No. No starts the test without the field."
+msgstr "သင်ယူသူအား မေးသော မေးခွန်း၊ ဟုတ်ကဲ့ သို့မဟုတ် မဟုတ်ပါ ဖြင့် ဖြေသည်။ မဟုတ်ပါ သည် အကွက်မပါဘဲ စာမေးပွဲ စတင်သည်။"
+
+msgid "Question asked before filling in the field"
+msgstr "အကွက်မဖြည့်မီ မေးသော မေးခွန်း"
+
+msgid "You must spend {0} more in this course before starting this test."
+msgstr "ဤစာမေးပွဲ မစမီ ဤသင်တန်းတွင် နောက်ထပ် {0} ကုန်ဆုံးရမည်။"
+
+msgid "Time spent in the course: {0} of {1}"
+msgstr "သင်တန်းတွင် ကုန်ဆုံးသည့် အချိန်: {1} အနက် {0}"
+
+msgid "Your {0} is required to start this test."
+msgstr "ဤစာမေးပွဲ စတင်ရန် သင့် {0} လိုအပ်သည်။"
+
+msgid "Digits only"
+msgstr "ဂဏန်းများသာ"
+
+msgid "Please enter at least 3 digits."
+msgstr "အနည်းဆုံး ဂဏန်း ၃ လုံး ထည့်သွင်းပါ။"
+
+msgid "The value could not be saved."
+msgstr "တန်ဖိုးကို သိမ်းဆည်း၍ မရခဲ့ပါ။"
+
+msgid "{0} h {1} min"
+msgstr "{0} နာရီ {1} မိနစ်"
+
+msgid "Access conditions in JSON"
+msgstr "JSON ဖြင့် ဝင်ရောက်ခွင့် အခြေအနေများ"
+
+msgid "The saved JSON is invalid. Edit it, or save the fields above to replace it."
+msgstr "သိမ်းဆည်းထားသော JSON သည် မမှန်ကန်ပါ။ ၎င်းကို တည်းဖြတ်ပါ၊ သို့မဟုတ် အထက်ရှိ အကွက်များကို သိမ်းဆည်း၍ အစားထိုးပါ။"
+
+msgid "Edit the JSON"
+msgstr "JSON ကို တည်းဖြတ်ပါ"
+
+msgid "The JSON of the access conditions must be a JSON object."
+msgstr "ဝင်ရောက်ခွင့် အခြေအနေများ၏ JSON သည် JSON object ဖြစ်ရမည်။"
+
+msgid "Enable the CAS sign-in button when the server and portal URL are correctly configured."
+msgstr "ဆာဗာနှင့် ပေါ်တယ် URL ကို မှန်ကန်စွာ ဖွဲ့စည်းထားသောအခါ CAS ဝင်ရောက်ခလုတ်ကို ဖွင့်ပါ။"
+
+msgid "Use false to disable automatic creation, platform to use CAS attributes, or extldap to use the configured LDAP directory."
+msgstr "အလိုအလျောက် ဖန်တီးမှု ပိတ်ရန် false၊ CAS attribute များ အသုံးပြုရန် platform၊ သို့မဟုတ် ဖွဲ့စည်းထားသော LDAP လမ်းညွှန် အသုံးပြုရန် extldap ကို အသုံးပြုပါ။"
+
+msgid "Select CAS1, CAS2 (default), or CAS3. TLS is always required. The legacy SAML 1.1 protocol is not supported."
+msgstr "CAS1၊ CAS2 (ပုံသေ) သို့မဟုတ် CAS3 ကို ရွေးချယ်ပါ။ TLS အမြဲလိုအပ်သည်။ အမွေအနှစ် SAML 1.1 ပရိုတိုကောကို မပံ့ပိုးပါ။"
+
+msgid "Update the first name, last name and email from the configured LDAP directory over verified LDAPS. Roles and passwords are never synchronized by CAS."
+msgstr "အတည်ပြုထားသော LDAPS မှတစ်ဆင့် ဖွဲ့စည်းထားသော LDAP လမ်းညွှန်မှ နာမည်အရင်၊ နာမည်နောက်ဆုံးနှင့် အီးမေးလ်ကို အပ်ဒိတ်လုပ်ပါ။ အခန်းကဏ္ဍနှင့် စကားဝှက်များကို CAS ဖြင့် ဘယ်တော့မှ စင့်ခ်မလုပ်ပါ။"
+
+msgid "User authentication method not allowed"
+msgstr "အသုံးပြုသူ အထောက်အထားစိစစ်နည်းကို ခွင့်မပြုပါ"
+
+msgid "Two-factor authentication is required for this account."
+msgstr "ဤအကောင့်အတွက် နှစ်ဆင့်အထောက်အထားစိစစ်မှု လိုအပ်သည်။"
+
+msgid "Migration completed with warnings"
+msgstr "သတိပေးချက်များနှင့်အတူ ရွှေ့ပြောင်းမှု ပြီးစီးခဲ့သည်"
+
+msgid "Recoverable data issues recorded:"
+msgstr "ပြန်လည်ရယူနိုင်သော ဒေတာ ပြဿနာများ မှတ်တမ်းတင်ထားသည်:"
+
+msgid "Review affected content before use. The full report is available on the server at:"
+msgstr "အသုံးမပြုမီ ထိခိုက်ခံရသော အကြောင်းအရာကို ပြန်လည်စစ်ဆေးပါ။ အပြည့်အစုံ အစီရင်ခံစာကို ဆာဗာပေါ်တွင် ဤနေရာ၌ ရရှိနိုင်သည်:"
+
+msgid "Unable to summarize migration data issues. Ask the server administrator to check var/log/migration-data-issues."
+msgstr "ရွှေ့ပြောင်းမှု ဒေတာ ပြဿနာများကို အကျဉ်းချုပ်၍ မရနိုင်ပါ။ ဆာဗာ စီမံခန့်ခွဲသူအား var/log/migration-data-issues ကို စစ်ဆေးရန် တောင်းဆိုပါ။"
+
+msgid "Download the migration report (global administrator login required)"
+msgstr "ရွှေ့ပြောင်းမှု အစီရင်ခံစာကို ဒေါင်းလုဒ်လုပ်ရန် (ကမ္ဘာလုံးဆိုင်ရာ စီမံခန့်ခွဲသူ အကောင့်ဝင်ရန် လိုအပ်သည်)"
+
+msgid "Assign scores"
+msgstr "ရမှတ်များ သတ်မှတ်ရန်"
+
+msgid "Assign these scores to the selected questions?"
+msgstr "ရွေးချယ်ထားသော မေးခွန်းများသို့ ဤရမှတ်များကို သတ်မှတ်မည်လား။"
+
+msgid "Below-full-score attempts"
+msgstr "အပြည့်မရသော ရမှတ် ကြိုးစားမှုများ"
+
+msgid "Edit classification"
+msgstr "အမျိုးအစားခွဲခြင်း ပြင်ဆင်ရန်"
+
+msgid "Full-score attempts"
+msgstr "အပြည့်ရမှတ် ကြိုးစားမှုများ"
+
+msgid "Occurrences"
+msgstr "ဖြစ်ပွားမှုများ"
+
+msgid "Only unused single-answer questions owned by this context can receive bulk scores."
+msgstr "ဤအကြောင်းအရာပိုင်ဆိုင်ပြီး မသုံးရသေးသော တစ်ခုတည်းအဖြေ မေးခွန်းများသာ အစုလိုက် ရမှတ်များ လက်ခံနိုင်သည်။"
+
+msgid "Question classification updated"
+msgstr "မေးခွန်း အမျိုးအစားခွဲခြင်း ပြင်ဆင်ပြီးပါပြီ"
+
+msgid "Question scores updated"
+msgstr "မေးခွန်း ရမှတ်များ ပြင်ဆင်ပြီးပါပြီ"
+
+msgid "Questions in test"
+msgstr "စာမေးပွဲရှိ မေးခွန်းများ"
+
+msgid "Statistics count completed, graded attempts in this course and session, using the current maximum question score. Partial scores count as below full score."
+msgstr "စာရင်းအင်းများသည် ဤသင်တန်းနှင့် ဆက်ရှင်တွင် ပြီးစီးပြီး အမှတ်ပေးထားသော ကြိုးစားမှုများကို လက်ရှိ အများဆုံး မေးခွန်းရမှတ်ဖြင့် ရေတွက်သည်။ တစ်စိတ်တစ်ပိုင်း ရမှတ်များကို အပြည့်မရသော ရမှတ်အဖြစ် ရေတွက်သည်။"
+
+msgid "Antivirus scan report"
+msgstr "ဗိုင်းရပ်စ်ကာကွယ်ရေး စကင် အစီရင်ခံစာ"
+
+msgid "Enable antivirus upload scanning"
+msgstr "ဗိုင်းရပ်စ်ကာကွယ်ရေး အပ်လုဒ် စကင်ဖတ်ခြင်း ဖွင့်ရန်"
+
+msgid "Require a successful ClamAV scan for protected upload paths. Configure the daemon before enabling this setting. This setting is global for all access URLs."
+msgstr "ကာကွယ်ထားသော အပ်လုဒ် လမ်းကြောင်းများအတွက် အောင်မြင်သော ClamAV စကင် လိုအပ်သည်။ ဤဆက်တင်ကို မဖွင့်မီ daemon ကို ပြင်ဆင်သတ်မှတ်ပါ။ ဤဆက်တင်သည် ဝင်ရောက်ခွင့် URL အားလုံးအတွက် ကမ္ဘာလုံးဆိုင်ရာ ဖြစ်သည်။"
+
+msgid "Infected"
+msgstr "ကူးစက်ခံရသည်"
+
+msgid "Scan error"
+msgstr "စကင် အမှား"
+
+msgid "Threat"
+msgstr "ခြိမ်းခြောက်မှု"
+
+msgid "Size (bytes)"
+msgstr "အရွယ်အစား (ဘိုက်)"
+
+msgid "Export includes up to 10000 matching scans. Dates are in UTC."
+msgstr "တင်ပို့မှုတွင် ကိုက်ညီသော စကင် ၁၀၀၀၀ အထိ ပါဝင်သည်။ ရက်စွဲများသည် UTC ဖြစ်သည်။"
+
+msgid "File upload rejected by antivirus."
+msgstr "ဖိုင်အပ်လုဒ်ကို ဗိုင်းရပ်စ်ကာကွယ်ရေးက ငြင်းပယ်လိုက်သည်။"
+
+msgid "File upload rejected: antivirus scan could not be completed."
+msgstr "ဖိုင်အပ်လုဒ် ငြင်းပယ်ခံရသည်- ဗိုင်းရပ်စ်ကာကွယ်ရေး စကင် ပြီးစီးအောင် မလုပ်နိုင်ပါ။"
+
+msgid "File upload rejected: antivirus audit is unavailable."
+msgstr "ဖိုင်အပ်လုဒ် ငြင်းပယ်ခံရသည်- ဗိုင်းရပ်စ်ကာကွယ်ရေး စစ်ဆေးမှတ်တမ်း မရရှိနိုင်ပါ။"
+
+msgid "Session ID"
+msgstr "ဆက်ရှင် ID"
+
+msgid "Each row represents a scan, not necessarily a separate upload."
+msgstr "အတန်းတစ်ခုစီသည် စကင်တစ်ခုကို ကိုယ်စားပြုပြီး သီးခြား အပ်လုဒ်တစ်ခု မဟုတ်နိုင်ပါ။"
+
+msgid "Total scans"
+msgstr "စုစုပေါင်း စကင်များ"
+
+msgid "No threat detected"
+msgstr "ခြိမ်းခြောက်မှု မတွေ့ရှိပါ"
+
+msgid "HTTP upload"
+msgstr "HTTP အပ်လုဒ်"
+
+msgid "Resource storage"
+msgstr "အရင်းအမြစ် သိုလှောင်မှု"
+
+msgid "Asset storage"
+msgstr "ပိုင်ဆိုင်မှု သိုလှောင်မှု"
+
+msgid "ZIP entry"
+msgstr "ZIP ဝင်ရောက်မှု"
+
+msgid "SCORM package"
+msgstr "SCORM ပက်ကေ့ချ်"
+
+msgid "SCORM entry"
+msgstr "SCORM ဝင်ရောက်မှု"
+
+msgid "((user_first_name)),<br /><br />You have obtained the certificate of the course ((course_title)).<br />You can view it here: ((certificate_link))"
+msgstr "((user_first_name)),<br /><br />သင်သည် သင်တန်း ((course_title)) ၏ လက်မှတ်ကို ရရှိပြီးဖြစ်သည်။<br />ဤနေရာတွင် ကြည့်ရှုနိုင်သည်- ((certificate_link))"
+
+msgid "Learners who reached the minimum certification score ({0}%) are highlighted in green."
+msgstr "အနည်းဆုံး လက်မှတ်ရမှတ် ({0}%) သို့ ရောက်ရှိသော သင်ယူသူများကို အစိမ်းရောင်ဖြင့် မီးမောင်းထိုးပြထားသည်။"
+
+msgid "List by documents"
+msgstr "စာရွက်စာတမ်းများအလိုက် စာရင်း"
+
+msgid "List by users"
+msgstr "အသုံးပြုသူများအလိုက် စာရင်း"
+
+msgid "%s Completed"
+msgstr "%s ပြီးစီးပြီ"
+
+msgid "Received invitations"
+msgstr "လက်ခံရရှိသော ဖိတ်ကြားချက်များ"
+
+msgid "Quick test: %s"
+msgstr "အမြန် စမ်းသပ်မှု- %s"
+
+msgid "Quick test: Document"
+msgstr "အမြန် စမ်းသပ်မှု- စာရွက်စာတမ်း"
+
+msgid "Invitation history"
+msgstr "ဖိတ်ကြားချက် မှတ်တမ်း"
+
+msgid "No invitation history found"
+msgstr "ဖိတ်ကြားချက် မှတ်တမ်း မတွေ့ရှိပါ"
+
+msgid "Invitation history records messages accepted by Chamilo, not confirmed email delivery."
+msgstr "ဖိတ်ကြားချက် မှတ်တမ်းသည် Chamilo က လက်ခံထားသော မက်ဆေ့ချ်များကို မှတ်တမ်းတင်ပြီး အီးမေးလ် ပေးပို့မှု အတည်ပြုချက် မဟုတ်ပါ။"
+
+msgid "Additional email addresses"
+msgstr "နောက်ထပ် အီးမေးလ် လိပ်စာများ"
+
+msgid "Enter up to 50 external email addresses separated by commas, semicolons or line breaks. Existing invitations are not resent unless requested."
+msgstr "ကော်မာ၊ ဆီမီကိုလွန် သို့မဟုတ် စာကြောင်းခွဲများဖြင့် ခွဲခြားထားသော ပြင်ပ အီးမေးလ် လိပ်စာ ၅၀ အထိ ထည့်သွင်းပါ။ တောင်းဆိုမှသာလျှင် ရှိပြီးသား ဖိတ်ကြားချက်များကို ပြန်ပို့မည် မဟုတ်ပါ။"
+
+msgid "Automatically invite newly enrolled learners"
+msgstr "အသစ် စာရင်းသွင်းသော သင်ယူသူများကို အလိုအလျောက် ဖိတ်ကြားရန်"
+
+msgid "New enrollments are processed by the scheduled survey invitation command while the survey is open."
+msgstr "စစ်တမ်း ဖွင့်ထားစဉ် အချိန်ဇယားဆွဲထားသော စစ်တမ်း ဖိတ်ကြားချက် အမိန့်ဖြင့် အသစ် စာရင်းသွင်းမှုများကို လုပ်ဆောင်သည်။"
+
+msgid "Some external invitations could not be sent. Check the mail configuration and retry the failed recipients."
+msgstr "ပြင်ပ ဖိတ်ကြားချက်အချို့ ပို့၍မရပါ။ မေးလ် ဖွဲ့စည်းမှုကို စစ်ဆေးပြီး မအောင်မြင်သော လက်ခံသူများကို ပြန်လည်ကြိုးစားပါ။"
+
+msgid "Subscription column in the learner sessions report"
+msgstr "သင်ယူသူ ဆက်ရှင် အစီရင်ခံစာရှိ စာရင်းသွင်းမှု ကော်လံ"
+
+msgid "In the reporting page of a learner, add a column to the list of session courses to subscribe the learner to a course of the session or unsubscribe them from it, one course at a time or several at once."
+msgstr "သင်ယူသူ၏ အစီရင်ခံစာ စာမျက်နှာတွင် ဆက်ရှင် သင်တန်းစာရင်းသို့ ကော်လံတစ်ခု ထည့်ပြီး သင်ယူသူကို ဆက်ရှင်၏ သင်တန်းတစ်ခုသို့ စာရင်းသွင်းရန် သို့မဟုတ် ဖြုတ်ရန်၊ တစ်ကြိမ်လျှင် တစ်သင်တန်း သို့မဟုတ် တစ်ပြိုင်နက် အများအပြား။"
+
+msgid "Sessions progress summary in the learner report"
+msgstr "သင်ယူသူ အစီရင်ခံစာရှိ ဆက်ရှင် တိုးတက်မှု အနှစ်ချုပ်"
+
+msgid "In the reporting page of a learner, show the average progress in each session, the time spent during the last week with an exportable detail, and a summary of the time spent per week over the last 52 weeks."
+msgstr "သင်ယူသူ၏ အစီရင်ခံစာ စာမျက်နှာတွင် ဆက်ရှင်တစ်ခုစီ၏ ပျမ်းမျှ တိုးတက်မှု၊ ပြီးခဲ့သော အပတ်အတွင်း ကုန်ဆုံးချိန်ကို တင်ပို့နိုင်သော အသေးစိတ်နှင့် ပြီးခဲ့သော ၅၂ ပတ်အတွင်း တစ်ပတ်ချင်း ကုန်ဆုံးချိန် အနှစ်ချုပ်ကို ပြသပါ။"
+
+msgid "Show the theoretical time of courses"
+msgstr "သင်တန်းများ၏ သီအိုရီအချိန်ကို ပြသရန်"
+
+msgid "Show the expected time to spend in each course next to the time actually spent, in the reporting page of a learner and in the session summary page. The expected time is read from the course extra field with the identifier 'theoretical_time', which has to be created first."
+msgstr "သင်ယူသူ၏ အစီရင်ခံစာ စာမျက်နှာနှင့် ဆက်ရှင် အနှစ်ချုပ် စာမျက်နှာတွင် သင်တန်းတစ်ခုစီ၌ မျှော်မှန်းကုန်ဆုံးချိန်ကို အမှန်တကယ် ကုန်ဆုံးချိန်ဘေးတွင် ပြသပါ။ မျှော်မှန်းချိန်ကို ဦးစွာ ဖန်တီးရမည့် 'theoretical_time' ခွဲခြားကိန်းပါ သင်တန်း အပိုအကွက်မှ ဖတ်ယူသည်။"
+
+msgid "The original calculated variables are unavailable. Existing variations are preserved if the calculation is unchanged."
+msgstr "မူလ တွက်ချက်ထားသော ကိန်းရှင်များ မရရှိနိုင်ပါ။ တွက်ချက်မှု မပြောင်းလဲပါက ရှိပြီးသား ပြောင်းလဲမှုများကို ထိန်းသိမ်းထားသည်။"
+
+msgid "Theoretical time"
+msgstr "သီအိုရီအချိန်"
+
+msgid "Synthesis"
+msgstr "ပေါင်းစပ်အနှစ်ချုပ်"
+
+msgid "Average progress in sessions"
+msgstr "ဆက်ရှင်များရှိ ပျမ်းမျှ တိုးတက်မှု"
+
+msgid "Time spent in courses last week"
+msgstr "ပြီးခဲ့သော အပတ် သင်တန်းများတွင် ကုန်ဆုံးချိန်"
+
+msgid "Session progress"
+msgstr "ဆက်ရှင် တိုးတက်မှု"
+
+msgid "Weekly time spent summary"
+msgstr "အပတ်စဉ် ကုန်ဆုံးချိန် အနှစ်ချုပ်"
+
+msgid "Time report"
+msgstr "အချိန် အစီရင်ခံစာ"
+
+msgid "Starting access date"
+msgstr "စတင် ဝင်ရောက်သည့် ရက်စွဲ"
+
+msgid "Ending access date"
+msgstr "ပြီးဆုံး ဝင်ရောက်သည့် ရက်စွဲ"
+
+msgid "Email preview"
+msgstr "အီးမေးလ် ကြိုတင်ကြည့်ရှုမှု"
+
+msgid "This preview uses your own recipient details. Remote images and links are disabled."
+msgstr "ဤကြိုတင်ကြည့်ရှုမှုသည် သင့်ကိုယ်ပိုင် လက်ခံသူ အသေးစိတ်ကို အသုံးပြုသည်။ အဝေးမှ ပုံများနှင့် လင့်ခ်များကို ပိတ်ထားသည်။"
+
+msgid "The email preview is unavailable."
+msgstr "အီးမေးလ် ကြိုတင်ကြည့်ရှုမှု မရရှိနိုင်ပါ။"
+
+msgid "Complete all learning paths before notifying the teacher."
+msgstr "ဆရာကို အကြောင်းကြားမီ သင်ယူလမ်းကြောင်းအားလုံး ပြီးမြောက်ပါ။"
+
+msgid "No teacher is available to receive the notification."
+msgstr "အကြောင်းကြားချက် လက်ခံမည့် ဆရာ မရှိပါ။"
+
+msgid "Enroll the new user as a learner (optional)."
+msgstr "အသုံးပြုသူအသစ်ကို သင်ယူသူအဖြစ် စာရင်းသွင်းပါ (ရွေးချယ်နိုင်သည်)။"
+
+msgid "The user was created, but some enrollments could not be completed. Check the course and session subscriptions."
+msgstr "အသုံးပြုသူကို ဖန်တီးပြီးသော်လည်း စာရင်းသွင်းမှုအချို့ မပြီးမြောက်နိုင်ပါ။ သင်တန်းနှင့် ဆက်ရှင် စာရင်းသွင်းမှုများကို စစ်ဆေးပါ။"
+
+msgid "Enrollment-relative announcement"
+msgstr "စာရင်းသွင်းမှုနှင့် ဆက်စပ်သော ကြေညာချက်"
+
+msgid "Enrollment-relative announcements"
+msgstr "စာရင်းသွင်းမှုနှင့် ဆက်စပ်သော ကြေညာချက်များ"
+
+msgid "Add enrollment-relative announcement"
+msgstr "စာရင်းသွင်းမှုနှင့် ဆက်စပ်သော ကြေညာချက် ထည့်ရန်"
+
+msgid "Days after enrollment"
+msgstr "စာရင်းသွင်းပြီးနောက် ရက်အရေအတွက်"
+
+msgid "Messages are scheduled from each learner’s registration date. Dates before the announcement was created are skipped."
+msgstr "မက်ဆေ့ချ်များကို သင်ယူသူတစ်ဦးစီ၏ မှတ်ပုံတင်ရက်မှ စီစဉ်သည်။ ကြေညာချက် ဖန်တီးမီ ရက်စွဲများကို ကျော်သွားသည်။"
+
+msgid "Enter a valid subject, message and number of days within the session duration."
+msgstr "ဆက်ရှင် ကာလအတွင်း တရားဝင် ခေါင်းစဉ်၊ မက်ဆေ့ချ်နှင့် ရက်အရေအတွက် ထည့်ပါ။"
+
+msgid "Needs review"
+msgstr "ပြန်လည်သုံးသပ်ရန် လိုအပ်သည်"
+
+msgid "Delete announcement and delivery history"
+msgstr "ကြေညာချက်နှင့် ပေးပို့မှတ်တမ်း ဖျက်ရန်"
+
+msgid "Based on learner enrollment"
+msgstr "သင်ယူသူ စာရင်းသွင်းမှုအပေါ် အခြေခံသည်"
+
+msgid "Browser local time"
+msgstr "ဘရောက်ဇာ ဒေသဆိုင်ရာ အချိန်"
+
+msgid "Fixed-date announcements processed"
+msgstr "သတ်မှတ်ရက် ကြေညာချက်များ လုပ်ဆောင်ပြီး"
+
+msgid "Invalid dispatch date."
+msgstr "မမှန်ကန်သော ပေးပို့ရက်စွဲ။"
+
+msgid "Reference date"
+msgstr "ကိုးကားရက်စွဲ"
+
+msgid "Remove attachment"
+msgstr "ပူးတွဲဖိုင် ဖယ်ရှားရန်"
+
+msgid "Schedule type"
+msgstr "အချိန်ဇယား အမျိုးအစား"
+
+msgid "Send pending announcements"
+msgstr "ဆိုင်းငံ့ ကြေညာချက်များ ပို့ရန်"
+
+msgid "Send pending announcements for this session?"
+msgstr "ဤဆက်ရှင်အတွက် ဆိုင်းငံ့ ကြေညာချက်များ ပို့မလား။"
+
+msgid "Some announcement deliveries need review."
+msgstr "ကြေညာချက် ပေးပို့မှုအချို့ ပြန်လည်သုံးသပ်ရန် လိုအပ်သည်။"
+
+msgid "Allow multiple files per submission"
+msgstr "တင်သွင်းမှုတစ်ခုလျှင် ဖိုင်အများအပြား ခွင့်ပြုရန်"
+
+msgid "Maximum number of submissions"
+msgstr "တင်သွင်းမှု အများဆုံး အရေအတွက်"
+
+msgid "0 means unlimited. The platform single-submission setting takes precedence."
+msgstr "၀ သည် အကန့်အသတ်မရှိဟု ဆိုသည်။ ပလက်ဖောင်း တစ်ကြိမ်တင်သွင်းမှု ဆက်တင်က ဦးစားပေးသည်။"
+
+msgid "Submissions used: {0} of {1}"
+msgstr "အသုံးပြုပြီး တင်သွင်းမှုများ: {0} / {1}"
+
+msgid "You have reached the maximum number of submissions."
+msgstr "တင်သွင်းမှု အများဆုံး အရေအတွက်သို့ ရောက်ရှိပြီးပါပြီ။"
+
+msgid "Select up to 10 files. Multiple files will be submitted together as one ZIP archive."
+msgstr "ဖိုင် ၁၀ ခုအထိ ရွေးချယ်ပါ။ ဖိုင်အများအပြားကို ZIP တစ်ခုအဖြစ် အတူတင်သွင်းမည်။"
+
+msgid "The file upload failed."
+msgstr "ဖိုင် အပ်လုဒ် မအောင်မြင်ပါ။"
+
+msgid "File type not allowed."
+msgstr "ဖိုင်အမျိုးအစား ခွင့်မပြုပါ။"
+
+msgid "Multiple files are not enabled for this assignment."
+msgstr "ဤအလုပ်အတွက် ဖိုင်အများအပြား တင်သွင်းခြင်းကို ဖွင့်မထားပါ။"
+
+msgid "Select between 2 and 10 files for one submission."
+msgstr "တစ်ကြိမ်တင်သွင်းရန် ဖိုင် ၂ ခုမှ ၁၀ ခုအထိ ရွေးချယ်ပါ။"
+
+msgid "ZIP uploads are not allowed by the campus upload policy."
+msgstr "ကျောင်းဝင်းတင်သွင်းမူဝါဒအရ ZIP ဖိုင်များ တင်သွင်းခြင်းကို ခွင့်မပြုပါ။"
+
+msgid "The submission archive could not be created."
+msgstr "တင်သွင်းမှု မော်ကွန်းကို ဖန်တီး၍ မရပါ။"
+
+msgid "Enable training follow-up emails"
+msgstr "သင်တန်းနောက်ဆက်တွဲ အီးမေးလ်များ ဖွင့်ရန်"
+
+msgid "Enable recurring training reminders on this access URL. Configure the app:send-training-follow-ups command separately. Disabled by default."
+msgstr "ဤ access URL တွင် ထပ်တလဲလဲ သင်တန်းသတိပေးချက်များ ဖွင့်ပါ။ app:send-training-follow-ups command ကို သီးခြား စီစဉ်ပါ။ မူလအားဖြင့် ပိတ်ထားသည်။"
+
+msgid "Training follow-up interval (days)"
+msgstr "သင်တန်းနောက်ဆက်တွဲ ကြားကာလ (ရက်)"
+
+msgid "Minimum number of days between reminders and before the first reminder after enrollment or access starts (1 to 365)."
+msgstr "သတိပေးချက်များအကြားနှင့် စာရင်းသွင်းခြင်း သို့မဟုတ် ဝင်ရောက်ခွင့် စတင်ပြီးနောက် ပထမဆုံး သတိပေးချက်မတိုင်မီ အနည်းဆုံး ရက်အရေအတွက် (၁ မှ ၃၆၅)။"
+
+msgid "Training follow-up recipients"
+msgstr "သင်တန်းနောက်ဆက်တွဲ လက်ခံသူများ"
+
+msgid "Remind learners with incomplete learning paths, without an issued certificate when configured, or matching either condition."
+msgstr "မပြီးစီးသေးသော သင်ယူလမ်းကြောင်းများရှိသော၊ စီစဉ်ထားသည့်အခါ ထုတ်ပေးမထားသော လက်မှတ်မရှိသော၊ သို့မဟုတ် အခြေအနေနှစ်ခုလုံးနှင့် ကိုက်ညီသော သင်ယူသူများကို သတိပေးပါ။"
+
+msgid "Training follow-up email subject"
+msgstr "သင်တန်းနောက်ဆက်တွဲ အီးမေးလ် ခေါင်းစဉ်"
+
+msgid "Reusable plain-text email subject. Supports the same placeholders as the email body."
+msgstr "ပြန်လည်အသုံးပြုနိုင်သော ရိုးရိုးစာသား အီးမေးလ် ခေါင်းစဉ်။ အီးမေးလ်စာကိုယ်နှင့် တူညီသော placeholder များကို ပံ့ပိုးသည်။"
+
+msgid "Training follow-up email template"
+msgstr "သင်တန်းနောက်ဆက်တွဲ အီးမေးလ် ပုံစံ"
+
+msgid "Reusable plain-text email body. Placeholders: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+msgstr "ပြန်လည်အသုံးပြုနိုင်သော ရိုးရိုးစာသား အီးမေးလ်စာကိုယ်။ Placeholders: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))။"
+
+msgid "Certificate not issued"
+msgstr "လက်မှတ် မထုတ်ပေးရသေး"
+
+msgid "Either condition"
+msgstr "အခြေအနေ တစ်ခုခု"
+
+msgid "Question and answer forum"
+msgstr "မေးခွန်းနှင့် အဖြေ ဖိုရမ်"
+
+msgid "Learners must answer before viewing other replies. Replies unlock after 30 minutes."
+msgstr "သင်ယူသူများသည် အခြားအကြောင်းပြန်ချက်များကို မကြည့်မီ ဖြေရမည်။ အကြောင်းပြန်ချက်များကို မိနစ် ၃၀ ကြာပြီးနောက် ဖွင့်ပေးသည်။"
+
+msgid "Other replies unlock 30 minutes after your first answer."
+msgstr "သင့်ပထမဆုံး အဖြေပြီးနောက် မိနစ် ၃၀ ကြာမှ အခြားအကြောင်းပြန်ချက်များ ဖွင့်မည်။"
+
+msgid "Available at"
+msgstr "ရရှိနိုင်ချိန်"
+
+msgid "Answer the question first. Other replies unlock after 30 minutes."
+msgstr "မေးခွန်းကို ဦးစွာ ဖြေပါ။ အခြားအကြောင်းပြန်ချက်များကို မိနစ် ၃၀ ကြာပြီးနောက် ဖွင့်ပေးသည်။"
+
+msgid "The question and answer editing window has ended."
+msgstr "မေးခွန်းနှင့် အဖြေ တည်းဖြတ်ချိန် ကုန်ဆုံးသွားပြီ။"
+
+msgid "Allow learners to edit their posts if they should be able to revise their answers during the first 30 minutes."
+msgstr "ပထမ မိနစ် ၃၀ အတွင်း အဖြေများကို ပြင်ဆင်နိုင်ရန် သင်ယူသူများအား ၎င်းတို့၏ ပို့စ်များကို တည်းဖြတ်ခွင့်ပေးပါ။"
+
+msgid "Generate audio narration for each page"
+msgstr "စာမျက်နှာတစ်ခုစီအတွက် အသံ ဇာတ်ကြောင်း ဖန်တီးရန်"
+
+msgid "Audio provider"
+msgstr "အသံ ပံ့ပိုးသူ"
+
+msgid "Audio narration supports up to five pages and 4096 characters per page. Text is sent to the selected audio provider."
+msgstr "အသံ ဇာတ်ကြောင်းသည် စာမျက်နှာ ၅ ခုအထိနှင့် စာမျက်နှာတစ်ခုလျှင် စာလုံး ၄၀၉၆ လုံးအထိ ပံ့ပိုးသည်။ စာသားကို ရွေးချယ်ထားသော အသံ ပံ့ပိုးသူထံ ပို့သည်။"
+
+msgid "Select an audio provider and a maximum of five pages."
+msgstr "အသံ ပံ့ပိုးသူတစ်ဦးနှင့် အများဆုံး စာမျက်နှာ ၅ ခု ရွေးချယ်ပါ။"
+
+msgid "The learning path was saved, but audio narration is incomplete. Generated: {0}. Missing: {1}."
+msgstr "သင်ယူလမ်းကြောင်းကို သိမ်းဆည်းပြီးသော်လည်း အသံ ဇာတ်ကြောင်း မပြည့်စုံပါ။ ဖန်တီးပြီး: {0}။ ပျောက်နေ: {1}။"
+
+msgid "AI-generated narration"
+msgstr "AI ဖြင့် ဖန်တီးထားသော ဇာတ်ကြောင်း"
+
+msgid "Select words"
+msgstr "စကားလုံးများ ရွေးချယ်ရန်"
+
+msgid "Not marked"
+msgstr "မမှတ်သားရသေး"
+
+msgid "Word groups"
+msgstr "စကားလုံး အုပ်စုများ"
+
+msgid "Text to classify"
+msgstr "ခွဲခြားရန် စာသား"
+
+msgid "Choose a group, then select words. Select a marked word again to clear it."
+msgstr "အုပ်စုတစ်ခု ရွေးပြီး စကားလုံးများ ရွေးချယ်ပါ။ မှတ်သားထားသော စကားလုံးကို ထပ်ရွေး၍ ဖယ်ရှားနိုင်သည်။"
+
+msgid "Enter one group per line and a plain text passage. Changing either clears the word selections."
+msgstr "တစ်ကြောင်းလျှင် အုပ်စုတစ်ခုနှင့် ရိုးရိုးစာသား အပိုဒ် ထည့်ပါ။ တစ်ခုခု ပြောင်းလျှင် စကားလုံး ရွေးချယ်မှုများ ရှင်းသွားမည်။"
+
+msgid "Correctly marked words earn points. Incorrectly marked distractors deduct points, down to zero."
+msgstr "မှန်ကန်စွာ မှတ်သားသော စကားလုံးများ အမှတ်ရရှိသည်။ မှားယွင်းစွာ မှတ်သားသော distractor များသည် အမှတ် လျှော့ချပြီး သုညအထိ ကျနိုင်သည်။"
+
+msgid "Define between 1 and 8 word groups, enter 2 to 300 words and mark at least one word."
+msgstr "စကားလုံး အုပ်စု ၁ မှ ၈ အုပ်စု သတ်မှတ်ပါ၊ စကားလုံး ၂ မှ ၃၀၀ ထည့်ပြီး အနည်းဆုံး စကားလုံး တစ်လုံး မှတ်သားပါ။"
+
+msgid "Identify and classify words in a text."
+msgstr "စာသားထဲရှိ စကားလုံးများကို ဖော်ထုတ်ပြီး ခွဲခြားပါ။"
+
+msgid "Edit this word selection question using the modern exercise editor."
+msgstr "ခေတ်မီ လေ့ကျင့်ခန်း တည်းဖြတ်ကိရိယာဖြင့် ဤစကားလုံးရွေးချယ် မေးခွန်းကို တည်းဖြတ်ပါ။"
+
+msgid "Insert GeoGebra"
+msgstr "GeoGebra ထည့်သွင်းရန်"
+
+msgid "GeoGebra material URL"
+msgstr "GeoGebra ပစ္စည်း URL"
+
+msgid "Enter a valid GeoGebra material URL."
+msgstr "မှန်ကန်သော GeoGebra ပစ္စည်း URL ထည့်ပါ။"
+
+msgid "Scratch example project"
+msgstr "Scratch နမူနာ ပရောဂျက်"
+
+msgid "Scratch project"
+msgstr "Scratch ပရောဂျက်"
+
+msgid "Preview Scratch project"
+msgstr "Scratch ပရောဂျက် ကြိုတင်ကြည့်ရန်"
+
+msgid "Open in Scratch"
+msgstr "Scratch တွင် ဖွင့်ရန်"
+
+msgid "For a Scratch assignment, add a public project link in Enrich question and ask learners to submit their own project URL."
+msgstr "Scratch အလုပ်အတွက် Enrich မေးခွန်းတွင် အများပြည်သူ ပရောဂျက် လင့်ခ် ထည့်ပြီး သင်ယူသူများအား ၎င်းတို့၏ ပရောဂျက် URL တင်သွင်းရန် တောင်းဆိုပါ။"
+
+msgid "Share your project on Scratch and paste its public project URL as your answer."
+msgstr "သင့်ပရောဂျက်ကို Scratch တွင် မျှဝေပြီး အများပြည်သူ ပရောဂျက် URL ကို အဖြေအဖြစ် ကူးထည့်ပါ။"
+
+msgid "Alternative formats"
+msgstr "အခြား ပုံစံများ"
+
+msgid "Upload another version of this media file. The original file will be kept."
+msgstr "ဤမီဒီယာဖိုင်၏ နောက်ထပ်ဗားရှင်း တင်သွင်းပါ။ မူရင်းဖိုင်ကို ထိန်းသိမ်းထားမည်။"
+
+msgid "Format label"
+msgstr "ပုံစံတံဆိပ်"
+
+msgid "Upload format"
+msgstr "ပုံစံတင်ရန်"
+
+msgid "Remove the alternative formats before replacing the original file."
+msgstr "မူရင်းဖိုင်ကို အစားထိုးမီ အခြားပုံစံများကို ဖယ်ရှားပါ။"
+
+msgid "Require password change after administrator reset"
+msgstr "စီမံခန့်ခွဲသူ ပြန်သတ်မှတ်ပြီးနောက် စကားဝှက်ပြောင်းရန် လိုအပ်သည်"
+
+msgid "Temporary password validity (hours)"
+msgstr "ယာယီစကားဝှက် သက်တမ်း (နာရီ)"
+
+msgid "Require a new password after an administrator creates or resets a local password in the user administration forms or CSV import."
+msgstr "အသုံးပြုသူ စီမံခန့်ခွဲမှု ဖောင်များ သို့မဟုတ် CSV တင်သွင်းမှုတွင် စီမံခန့်ခွဲသူက ဒေသခံစကားဝှက် ဖန်တီး သို့မဟုတ် ပြန်သတ်မှတ်ပြီးနောက် စကားဝှက်အသစ် လိုအပ်သည်။"
+
+msgid "A positive value enables temporary passwords for administrative local password creation and resets. Zero disables expiration; the separate renewal setting may still require a password change."
+msgstr "အပြုသဘောတန်ဖိုးသည် စီမံခန့်ခွဲရေး ဒေသခံစကားဝှက် ဖန်တီးမှုနှင့် ပြန်သတ်မှတ်မှုများအတွက် ယာယီစကားဝှက်များကို ဖွင့်ပေးသည်။ သုညသည် သက်တမ်းကုန်ဆုံးမှုကို ပိတ်သည်၊ သီးခြား ပြန်လည်သတ်မှတ်မှု ဆက်တင်က စကားဝှက်ပြောင်းရန် ရှိနေနိုင်သေးသည်။"
+
+msgid "This temporary password has expired. Contact an administrator or request a password reset."
+msgstr "ဤယာယီစကားဝှက် သက်တမ်းကုန်သွားပြီ။ စီမံခန့်ခွဲသူကို ဆက်သွယ်ပါ သို့မဟုတ် စကားဝှက် ပြန်သတ်မှတ်ရန် တောင်းဆိုပါ။"
+
+msgid "Password change required."
+msgstr "စကားဝှက်ပြောင်းရန် လိုအပ်သည်။"
+
+msgid "Choose a password different from your temporary password."
+msgstr "သင့်ယာယီစကားဝှက်နှင့် မတူသော စကားဝှက်ကို ရွေးချယ်ပါ။"
+
+msgid "Change your temporary password before continuing."
+msgstr "ဆက်လက်မလုပ်မီ သင့်ယာယီစကားဝှက်ကို ပြောင်းပါ။"
+
+msgid "Require 2FA for these roles"
+msgstr "ဤအခန်းကဏ္ဍများအတွက် 2FA လိုအပ်သည်"
+
+msgid "JSON. Roles listed here must set up two-factor authentication before using the platform. Requires Enable 2FA. Leave empty to keep 2FA optional. Exempt service accounts explicitly."
+msgstr "JSON။ ဤနေရာတွင် ဖော်ပြထားသော အခန်းကဏ္ဍများသည် ပလက်ဖောင်းကို အသုံးမပြုမီ နှစ်ဆင့်အထောက်အထားပြခြင်း သတ်မှတ်ရမည်။ Enable 2FA လိုအပ်သည်။ 2FA ကို ရွေးချယ်နိုင်အောင် ထားရန် ဗလာထားပါ။ ဝန်ဆောင်မှုအကောင့်များကို ရှင်းလင်းစွာ ကင်းလွတ်ခွင့်ပေးပါ။"
+
+msgid "Invalid JSON for required 2FA roles."
+msgstr "လိုအပ်သော 2FA အခန်းကဏ္ဍများအတွက် JSON မမှန်ကန်ပါ။"
+
+msgid "Required 2FA configuration must contain roles and only supported keys."
+msgstr "လိုအပ်သော 2FA ဖွဲ့စည်းမှုတွင် အခန်းကဏ္ဍများနှင့် ပံ့ပိုးထားသော သော့များသာ ပါဝင်ရမည်။"
+
+msgid "Invalid required 2FA roles or option types."
+msgstr "လိုအပ်သော 2FA အခန်းကဏ္ဍများ သို့မဟုတ် ရွေးချယ်မှု အမျိုးအစားများ မမှန်ကန်ပါ။"
+
+msgid "Invalid or duplicate required 2FA role."
+msgstr "လိုအပ်သော 2FA အခန်းကဏ္ဍ မမှန်ကန် သို့မဟုတ် ထပ်နေသည်။"
+
+msgid "Invalid required 2FA exemption."
+msgstr "လိုအပ်သော 2FA ကင်းလွတ်ခွင့် မမှန်ကန်ပါ။"
+
+msgid "Enable 2FA must be turned on to require it for roles."
+msgstr "အခန်းကဏ္ဍများအတွက် လိုအပ်ရန် Enable 2FA ကို ဖွင့်ထားရမည်။"
+
+msgid "Your role requires two-factor authentication."
+msgstr "သင့်အခန်းကဏ္ဍသည် နှစ်ဆင့်အထောက်အထားပြခြင်း လိုအပ်သည်။"
+
+msgid "Regenerate recovery codes"
+msgstr "ပြန်လည်ရယူရေးကုဒ်များ ပြန်ထုတ်ရန်"
+
+msgid "Too many authentication attempts. Try again later."
+msgstr "အထောက်အထားပြ ကြိုးပမ်းမှု များလွန်းသည်။ နောက်မှ ထပ်ကြိုးစားပါ။"
+
+msgid "Two-factor authentication"
+msgstr "နှစ်ဆင့်အထောက်အထားပြခြင်း"
+
+msgid "Save these recovery codes in a safe place. Each code can be used only once."
+msgstr "ဤပြန်လည်ရယူရေးကုဒ်များကို လုံခြုံသောနေရာတွင် သိမ်းဆည်းပါ။ ကုဒ်တစ်ခုစီကို တစ်ကြိမ်သာ အသုံးပြုနိုင်သည်။"
+
+msgid "Your role requires two-factor authentication. Set it up to continue."
+msgstr "သင့်အခန်းကဏ္ဍသည် နှစ်ဆင့်အထောက်အထားပြခြင်း လိုအပ်သည်။ ဆက်လက်ရန် သတ်မှတ်ပါ။"
+
+msgid "QR code for your authenticator app"
+msgstr "သင့်အထောက်အထားပြအက်ပ်အတွက် QR ကုဒ်"
+
+msgid "Manual setup key"
+msgstr "ကိုယ်တိုင်သတ်မှတ် သော့"
+
+msgid "Set up two-factor authentication before"
+msgstr "မတိုင်မီ နှစ်ဆင့်အထောက်အထားပြခြင်း သတ်မှတ်ပါ"
+
+msgid "Regenerating recovery codes invalidates all previous recovery codes."
+msgstr "ပြန်လည်ရယူရေးကုဒ်များ ပြန်ထုတ်ခြင်းသည် ယခင် ပြန်လည်ရယူရေးကုဒ်အားလုံးကို ပယ်ဖျက်သည်။"
+
+msgid "Enter an authentication code or a recovery code."
+msgstr "အထောက်အထားပြကုဒ် သို့မဟုတ် ပြန်လည်ရယူရေးကုဒ် ထည့်ပါ။"
+
+msgid "Authentication code"
+msgstr "အထောက်အထားပြကုဒ်"
+
+msgid "Remind me later"
+msgstr "နောက်မှ သတိပေးပါ"
+
+msgid "Reset 2FA"
+msgstr "2FA ပြန်သတ်မှတ်ရန်"
+
+msgid "Two-factor authentication has been reset."
+msgstr "နှစ်ဆင့်အထောက်အထားပြခြင်းကို ပြန်သတ်မှတ်ပြီးပါပြီ။"
+
+msgid "Resetting two-factor authentication removes the current authenticator, recovery codes and remember-me tokens."
+msgstr "နှစ်ဆင့်အထောက်အထားပြခြင်း ပြန်သတ်မှတ်ခြင်းသည် လက်ရှိ အထောက်အထားပြ၊ ပြန်လည်ရယူရေးကုဒ်များနှင့် မှတ်ထားရန် တိုကင်များကို ဖယ်ရှားသည်။"
+
+msgid "Require re-enrolment"
+msgstr "ပြန်လည်စာရင်းသွင်းရန် လိုအပ်သည်"
+
+msgid "Authentication code or recovery code"
+msgstr "အထောက်အထားပြကုဒ် သို့မဟုတ် ပြန်လည်ရယူရေးကုဒ်"
+
+msgid "Set up two-factor authentication"
+msgstr "နှစ်ဆင့်အထောက်အထားပြခြင်း သတ်မှတ်ရန်"
+
+msgid "Users matching the new role policy will be asked to set up two-factor authentication."
+msgstr "အခန်းကဏ္ဍ မူဝါဒအသစ်နှင့် ကိုက်ညီသော အသုံးပြုသူများကို နှစ်ဆင့်အထောက်အထားပြခြင်း သတ်မှတ်ရန် တောင်းဆိုမည်။"
+
+msgid "Course tool access rules"
+msgstr "သင်တန်းကိရိယာ ဝင်ရောက်ခွင့် စည်းမျဉ်းများ"
+
+msgid "Optional JSON rules for forum access by course ID and private administrator-managed user extra fields. Use dedicated tool_access_ fields. All conditions must match. Platform administrators are exempt. Leave empty to disable."
+msgstr "သင်တန်း ID နှင့် စီမံခန့်ခွဲသူ စီမံသော ကိုယ်ရေးအချက်အလက် အပိုကွက်များဖြင့် ဖိုရမ် ဝင်ရောက်ခွင့်အတွက် ရွေးချယ်နိုင်သော JSON စည်းမျဉ်းများ။ သီးသန့် tool_access_ ကွက်များကို အသုံးပြုပါ။ အခြေအနေအားလုံး ကိုက်ညီရမည်။ ပလက်ဖောင်း စီမံခန့်ခွဲသူများ ကင်းလွတ်သည်။ ပိတ်ရန် ဗလာထားပါ။"
+
+msgid "Invalid course tool access rules."
+msgstr "သင်တန်းကိရိယာ ဝင်ရောက်ခွင့် စည်းမျဉ်းများ မမှန်ကန်ပါ။"
+
+msgid "Use an existing course and a private administrator-managed tool access field of the correct type."
+msgstr "ရှိပြီးသား သင်တန်းနှင့် မှန်ကန်သော အမျိုးအစားရှိ စီမံခန့်ခွဲသူ စီမံသော ကိုယ်ရေးကိရိယာ ဝင်ရောက်ခွင့် ကွက်ကို အသုံးပြုပါ။"
+
+msgid "You are not allowed to access this course tool."
+msgstr "ဤသင်တန်းကိရိယာကို ဝင်ရောက်ခွင့် မရှိပါ။"
+
+msgid "Allow learners to request aggregate study advice when explicitly enabled in their course."
+msgstr "သင်တန်းတွင် ရှင်းလင်းစွာ ဖွင့်ထားသောအခါ သင်ယူသူများအား စုပေါင်း လေ့လာရေး အကြံပြုချက် တောင်းဆိုခွင့်ပေးသည်။"
+
+msgid "Allow learners to request their own Student Success analysis"
+msgstr "သင်ယူသူများအား ကိုယ်ပိုင် ကျောင်းသားအောင်မြင်မှု ခွဲခြမ်းစိတ်ဖြာမှု တောင်းဆိုခွင့်ပေးသည်"
+
+msgid "Allow teachers to read learner-requested analyses. Disabled by default for privacy."
+msgstr "ဆရာများအား သင်ယူသူ တောင်းဆိုသော ခွဲခြမ်းစိတ်ဖြာမှုများ ဖတ်ခွင့်ပေးသည်။ ကိုယ်ရေးလုံခြုံရေးအတွက် မူရင်းအတိုင်း ပိတ်ထားသည်။"
+
+msgid "Always"
+msgstr "အမြဲတမ်း"
+
+msgid "Analyse my progress"
+msgstr "ကျွန်ုပ်၏ တိုးတက်မှုကို ခွဲခြမ်းစိတ်ဖြာရန်"
+
+msgid "Analysis content is retained for %s days when scheduled cleanup is enabled."
+msgstr "အချိန်ဇယားအတိုင်း ရှင်းလင်းမှု ဖွင့်ထားသောအခါ ခွဲခြမ်းစိတ်ဖြာမှု အကြောင်းအရာကို %s ရက် ထိန်းသိမ်းထားသည်။"
+
+msgid "Analysis content is retained until you delete it."
+msgstr "ခွဲခြမ်းစိတ်ဖြာမှု အကြောင်းအရာကို သင်ဖျက်လိုက်သည်အထိ ထိန်းသိမ်းထားသည်။"
+
+msgid "Automatic"
+msgstr "အလိုအလျောက်"
+
+msgid "Calendar day, week or month."
+msgstr "ပြက္ခဒိန် နေ့၊ ပတ် သို့မဟုတ် လ။"
+
+msgid "Completed analyses per learner and course context per quota period. Zero means unlimited."
+msgstr "ခွဲတမ်းကာလအလိုက် သင်ယူသူနှင့် သင်တန်းအခြေအနေအလိုက် ပြီးစီးသော ခွဲခြမ်းစိတ်ဖြာမှုများ။ သုညသည် အကန့်အသတ်မရှိဟု ဆိုလိုသည်။"
+
+msgid "Daily usage for the current portal (UTC). Token totals may include conservative estimates for pending or unreported requests."
+msgstr "လက်ရှိ ပေါ်တယ်အတွက် နေ့စဉ် အသုံးပြုမှု (UTC)။ တိုကင်စုစုပေါင်းတွင် ဆိုင်းငံ့နေသော သို့မဟုတ် မတင်ပြရသေးသော တောင်းဆိုမှုများအတွက် ခန့်မှန်းချက်များ ပါဝင်နိုင်သည်။"
+
+msgid "Days to retain analysis content. Zero means keep until deleted."
+msgstr "ခွဲခြမ်းစိတ်ဖြာမှု အကြောင်းအရာကို ထိန်းသိမ်းမည့် ရက်အရေအတွက်။ သုညသည် ဖျက်သည်အထိ ထားရှိသည်ဟု ဆိုလိုသည်။"
+
+msgid "Delete all my analyses"
+msgstr "ကျွန်ုပ်၏ ခွဲခြမ်းစိတ်ဖြာမှုအားလုံးကို ဖျက်ရန်"
+
+msgid "Enable learner self-service analysis"
+msgstr "သင်ယူသူ ကိုယ်တိုင် ခွဲခြမ်းစိတ်ဖြာမှုကို ဖွင့်ရန်"
+
+msgid "Enable the course analyser before learner self-service analysis."
+msgstr "သင်ယူသူ ကိုယ်တိုင် ခွဲခြမ်းစိတ်ဖြာမှုမတိုင်မီ သင်တန်း ခွဲခြမ်းစိတ်ဖြာကိရိယာကို ဖွင့်ပါ။"
+
+msgid "Estimated requests"
+msgstr "ခန့်မှန်း တောင်းဆိုမှုများ"
+
+msgid "Generated with AI. It may contain mistakes. If something seems wrong, talk to your teacher."
+msgstr "AI ဖြင့် ဖန်တီးထားသည်။ အမှားများ ပါဝင်နိုင်သည်။ တစ်စုံတစ်ရာ မှားယွင်းနေသည်ဟု ထင်ပါက သင့်ဆရာနှင့် ဆွေးနွေးပါ။"
+
+msgid "High priority"
+msgstr "ဦးစားပေး မြင့်"
+
+msgid "I understand"
+msgstr "နားလည်ပါသည်"
+
+msgid "Learner analysis age threshold"
+msgstr "သင်ယူသူ ခွဲခြမ်းစိတ်ဖြာမှု အသက်အရွယ် သတ်မှတ်ချက်"
+
+msgid "Learner analysis audience"
+msgstr "သင်ယူသူ ခွဲခြမ်းစိတ်ဖြာမှု ပရိသတ်"
+
+msgid "Learner analysis cooldown minutes"
+msgstr "သင်ယူသူ ခွဲခြမ်းစိတ်ဖြာမှု စောင့်ဆိုင်းမိနစ်"
+
+msgid "Learner analysis monthly token budget"
+msgstr "သင်ယူသူ ခွဲခြမ်းစိတ်ဖြာမှု လစဉ် တိုကင် ဘတ်ဂျက်"
+
+msgid "Learner analysis quota period"
+msgstr "သင်ယူသူ ခွဲခြမ်းစိတ်ဖြာမှု ခွဲတမ်းကာလ"
+
+msgid "Learner analysis retention days"
+msgstr "သင်ယူသူ ခွဲခြမ်းစိတ်ဖြာမှု ထိန်းသိမ်းရက်များ"
+
+msgid "Learner analysis usage"
+msgstr "သင်ယူသူ ခွဲခြမ်းစိတ်ဖြာမှု အသုံးပြုမှု"
+
+msgid "Learner-requested analyses"
+msgstr "သင်ယူသူ တောင်းဆိုသော ခွဲခြမ်းစိတ်ဖြာမှုများ"
+
+msgid "Looking at your results…"
+msgstr "သင့်ရလဒ်များကို ကြည့်နေသည်…"
+
+msgid "Low priority"
+msgstr "ဦးစားပေး နိမ့်"
+
+msgid "Maximum learner analyses"
+msgstr "သင်ယူသူ ခွဲခြမ်းစိတ်ဖြာမှု အများဆုံး"
+
+msgid "Medium priority"
+msgstr "ဦးစားပေး အလယ်အလတ်"
+
+msgid "Minimum elapsed minutes between completed analyses."
+msgstr "ပြီးစီးသော ခွဲခြမ်းစိတ်ဖြာမှုများအကြား အနည်းဆုံး ကြာမြင့်မိနစ်။"
+
+msgid "My learning coach"
+msgstr "ကျွန်ုပ်၏ သင်ယူမှု နည်းပြ"
+
+msgid "Optional per-portal token budget. Usage may be estimated. Zero means unlimited."
+msgstr "ပေါ်တယ်အလိုက် ရွေးချယ်နိုင်သော တိုကင် ဘတ်ဂျက်။ အသုံးပြုမှုကို ခန့်မှန်းနိုင်သည်။ သုညသည် အကန့်အသတ်မရှိဟု ဆိုလိုသည်။"
+
+msgid "Personal analyses are not enabled in this course."
+msgstr "ဤသင်တန်းတွင် ကိုယ်ပိုင် ခွဲခြမ်းစိတ်ဖြာမှုများကို ဖွင့်မထားပါ။"
+
+msgid "Personal analyses are paused while you are taking a test."
+msgstr "စာမေးပွဲဖြေနေစဉ် ကိုယ်ပိုင် ခွဲခြမ်းစိတ်ဖြာမှုများကို ယာယီရပ်ဆိုင်းထားသည်။"
+
+msgid "Please accept the current privacy notice first."
+msgstr "လက်ရှိ ကိုယ်ရေးကိုယ်တာ အသိပေးချက်ကို ဦးစွာ လက်ခံပါ။"
+
+msgid "Prepare this course for learner analyses"
+msgstr "သင်ယူသူ ခွဲခြမ်းစိတ်ဖြာမှုများအတွက် ဤသင်တန်းကို ပြင်ဆင်ရန်"
+
+msgid "Privacy notice"
+msgstr "ကိုယ်ရေးကိုယ်တာ အသိပေးချက်"
+
+msgid "Quota period ends: %s"
+msgstr "ခွဲတမ်းကာလ ပြီးဆုံးချိန်: %s"
+
+msgid "Request personal study advice based on a sample of your learning activity."
+msgstr "သင့်သင်ယူမှု လုပ်ဆောင်ချက် နမူနာအပေါ် အခြေခံ၍ ကိုယ်ပိုင် လေ့လာမှု အကြံပြုချက် တောင်းဆိုရန်။"
+
+msgid "Share learner analyses with teachers"
+msgstr "သင်ယူသူ ခွဲခြမ်းစိတ်ဖြာမှုများကို ဆရာများနှင့် မျှဝေရန်"
+
+msgid "Study tips"
+msgstr "လေ့လာမှု အကြံပြုချက်များ"
+
+msgid "Summary"
+msgstr "အနှစ်ချုပ်"
+
+msgid "The AI service configured by your institution receives aggregate activity counts and learning path progress. It does not receive your name, email, files, answers or teacher instructions."
+msgstr "သင့်အဖွဲ့အစည်းက ပြင်ဆင်ထားသော AI ဝန်ဆောင်မှုသည် စုပေါင်း လုပ်ဆောင်ချက် အရေအတွက်များနှင့် သင်ယူမှုလမ်းကြောင်း တိုးတက်မှုကို လက်ခံရရှိသည်။ ၎င်းသည် သင့်အမည်၊ အီးမေးလ်၊ ဖိုင်များ၊ အဖြေများ သို့မဟုတ် ဆရာ ညွှန်ကြားချက်များကို မရရှိပါ။"
+
+msgid "The analysis could not be completed. Please try again later."
+msgstr "ခွဲခြမ်းစိတ်ဖြာမှုကို ပြီးစီးအောင် မလုပ်နိုင်ခဲ့ပါ။ နောက်မှ ထပ်မံကြိုးစားပါ။"
+
+msgid "The analysis is not available right now. Please try again later or ask your teacher."
+msgstr "ခွဲခြမ်းစိတ်ဖြာမှုကို ယခု မရရှိနိုင်ပါ။ နောက်မှ ထပ်မံကြိုးစားပါ သို့မဟုတ် သင့်ဆရာကို မေးပါ။"
+
+msgid "This course is prepared for learner analyses."
+msgstr "ဤသင်တန်းကို သင်ယူသူ ခွဲခြမ်းစိတ်ဖြာမှုများအတွက် ပြင်ဆင်ပြီးပါပြီ။"
+
+msgid "Tokens"
+msgstr "တိုကင်များ"
+
+msgid "Too many results. Select a shorter date range."
+msgstr "ရလဒ်များ များလွန်းသည်။ ရက်စွဲအပိုင်းအခြား ပိုတိုကို ရွေးချယ်ပါ။"
+
+msgid "Topics to reinforce"
+msgstr "အားဖြည့်ရမည့် ခေါင်းစဉ်များ"
+
+msgid "Try again from %s"
+msgstr "%s မှ ထပ်မံကြိုးစားပါ"
+
+msgid "Unlimited analyses"
+msgstr "အကန့်အသတ်မရှိ ခွဲခြမ်းစိတ်ဖြာမှုများ"
+
+msgid "Use a young learner prompt automatically, always or never."
+msgstr "ငယ်ရွယ်သော သင်ယူသူ prompt ကို အလိုအလျောက်၊ အမြဲ သို့မဟုတ် မည်သည့်အခါမျှ မသုံးပါနှင့်။"
+
+msgid "What you're doing well"
+msgstr "သင် ကောင်းမွန်စွာ လုပ်ဆောင်နေသည်များ"
+
+msgid "You can delete your analyses from the history below. Deleting a result does not reset your quota."
+msgstr "အောက်ပါ မှတ်တမ်းမှ သင့်ခွဲခြမ်းစိတ်ဖြာမှုများကို ဖျက်နိုင်သည်။ ရလဒ်တစ်ခု ဖျက်ခြင်းသည် သင့်ခွဲတမ်းကို ပြန်လည်သတ်မှတ်မည် မဟုတ်ပါ။"
+
+msgid "You have used all your analyses for this period."
+msgstr "ဤကာလအတွက် သင့်ခွဲခြမ်းစိတ်ဖြာမှုအားလုံးကို အသုံးပြုပြီးဖြစ်သည်။"
+
+msgid "You just received an analysis. Try the suggested next steps before requesting another."
+msgstr "သင် ခွဲခြမ်းစိတ်ဖြာမှုတစ်ခု လက်ခံရရှိလိုက်ပါပြီ။ နောက်တစ်ခု မတောင်းမီ အကြံပြုထားသော နောက်အဆင့်များကို စမ်းကြည့်ပါ။"
+
+msgid "Young learner age threshold, between 1 and 18."
+msgstr "ငယ်ရွယ်သော သင်ယူသူ အသက်အကန့်အသတ်၊ ၁ နှင့် ၁၈ ကြား။"
+
+msgid "Your analyses are not shared with teachers through course reporting."
+msgstr "သင့်ခွဲခြမ်းစိတ်ဖြာမှုများကို သင်တန်းအစီရင်ခံခြင်းမှတစ်ဆင့် ဆရာများနှင့် မျှဝေမထားပါ။"
+
+msgid "Your analysis is already being prepared…"
+msgstr "သင့်ခွဲခြမ်းစိတ်ဖြာမှုကို ပြင်ဆင်နေပြီးဖြစ်သည်…"
+
+msgid "Your next steps"
+msgstr "သင့်နောက်အဆင့်များ"
+
+msgid "Your teacher has not prepared this course for personal analyses yet."
+msgstr "သင့်ဆရာသည် ဤသင်တန်းကို ကိုယ်ရေးကိုယ်တာ ခွဲခြမ်းစိတ်ဖြာမှုများအတွက် မပြင်ဆင်ရသေးပါ။"
+
+msgid "Your teachers may see analyses created after you accept this notice."
+msgstr "ဤအသိပေးချက်ကို သင်လက်ခံပြီးနောက် ဖန်တီးသော ခွဲခြမ်းစိတ်ဖြာမှုများကို သင့်ဆရာများ မြင်နိုင်သည်။"
+
+msgid "%s analyses remaining out of %s"
+msgstr "%s မှ ကျန်ရှိသော ခွဲခြမ်းစိတ်ဖြာမှု %s ခု"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Deleting messages: %s of %s"
+msgstr "မက်ဆေ့ချ်များ ဖျက်နေသည်: %s မှ %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s"
+msgstr "ဖျက်လိုက်သော မက်ဆေ့ချ်များ: %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s. Deletion not confirmed: %s. Refresh and try again."
+msgstr "ဖျက်လိုက်သော မက်ဆေ့ချ်များ: %s။ ဖျက်ခြင်း မအတည်ပြုရ: %s။ ပြန်လည်စတင်ပြီး ထပ်ကြိုးစားပါ။"
 
 msgid "Too many registration attempts from your network. Please try again later."
 msgstr "သင့်ကွန်ရက်မှ မှတ်ပုံတင်ရန် ကြိုးပမ်းမှုများ အလွန်များနေပါသည်။ ကျေးဇူးပြု၍ နောက်မှ ထပ်မံကြိုးစားပါ။"
@@ -44646,7 +46170,7 @@ msgid "Policy used in Report only mode. Use 'nonce-{nonce}' to test nonce-based 
 msgstr "Report only မုဒ်တွင် အသုံးပြုသော မူဝါဒ။ nonce အခြေခံ စခရစ် ကာကွယ်မှုကို စမ်းသပ်ရန် 'nonce-{nonce}' ကို အသုံးပြုပါ။ ချိုးဖောက်မှုများကို ဘရောက်ဇာ ဖွံ့ဖြိုးရေး ကိရိယာများတွင် စစ်ဆေးနိုင် သို့မဟုတ် သတ်မှတ်ထားသော အစီရင်ခံ အဆုံးမှတ်သို့ ပို့နိုင်သည်။ ဤ ခေါင်းစီးကို မထည့်လိုလျှင် ဗလာထားပါ။"
 
 msgid "Report only"
-msgstr "Report only"
+msgstr "အစီရင်ခံစာသာ"
 
 msgid "Enforce"
 msgstr "Enforce"
@@ -44871,6 +46395,18 @@ msgstr "တံဆိပ်ကို သိမ်းဆည်းရန် အဆ�
 msgid "Select an image (upload or Badge Studio) to enable saving."
 msgstr "သိမ်းဆည်းခြင်းကို ဖွင့်ရန် ပုံတစ်ပုံ (အပ်လုဒ် သို့မဟုတ် Badge Studio) ကို ရွေးချယ်ပါ။"
 
+msgid "Activities audit"
+msgstr "လုပ်ဆောင်မှုများ စစ်ဆေးမှု"
+
+msgid "Important activities"
+msgstr "အရေးကြီးသောလှုပ်ရှားမှုများ"
+
+msgid "Data type"
+msgstr "ဒေတာအမျိုးအစား"
+
+msgid "Reports catalog"
+msgstr "အစီရင်ခံစာများ ကတ်တလောက်"
+
 #: assets/vue/views/admin/ActivitiesAudit.vue
 msgid "Resource"
 msgstr "အရင်းအမြစ်"
@@ -44891,6 +46427,18 @@ msgstr "ကာကွယ်ထားသော ဖြစ်ရပ်တန်ဖ�
 msgid "IP addresses are hidden; keyword search excludes event values."
 msgstr "IP လိပ်စာများကို ဖုံးကွယ်ထားသည်၊ သော့ချက်စာလုံး ရှာဖွေမှုတွင် ဖြစ်ရပ်တန်ဖိုးများ မပါဝင်ပါ။"
 
+msgid "Login attempts"
+msgstr "လော့ဂ်အင်ကြိုးစားမှုများ"
+
+msgid "Simple IDS"
+msgstr "ရိုးရှင်းသော IDS"
+
+msgid "Detection type"
+msgstr "ရှာဖွေတွေ့ရှိမှုအမျိုးအစား"
+
+msgid "All event types"
+msgstr "ဖြစ်ရပ်အမျိုးအစားအားလုံး"
+
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Latest 100 records"
 msgstr "နောက်ဆုံး မှတ်တမ်း ၁၀၀ ခု"
@@ -44906,6 +46454,18 @@ msgstr "အရေးကြီးဒေတာကို ကာကွယ်ရန�
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "IP addresses are hidden."
 msgstr "IP လိပ်စာများကို ဖုံးကွယ်ထားသည်။"
+
+msgid "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
+msgstr "IDS ကို လက်ရှိပိတ်ထားပါသည်။ စကင်ဖတ်ခြင်းကို ဖွင့်ရန် သင်၏ .env တွင် IDS_ENABLED=true ထားပါ။"
+
+msgid "Events by day (last 7 days)"
+msgstr "နေ့စဉ်ဖြစ်ရပ်များ (နောက်ဆုံး ၇ ရက်)"
+
+msgid "Events by type (last 30 days)"
+msgstr "အမျိုးအစားအလိုက်ဖြစ်ရပ်များ (နောက်ဆုံး ၃၀ ရက်)"
+
+msgid "Top attacking IPs (last 30 days)"
+msgstr "ထိပ်တန်းတိုက်ခိုက်နေသော IP များ (နောက်ဆုံး ၃၀ ရက်)"
 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Attempts by day (last 7 days)"
@@ -44935,6 +46495,9 @@ msgstr "နေ့အလိုက် ထူးခြားသော IP မျာ�
 msgid "Failed attempts"
 msgstr "မအောင်မြင်သော ကြိုးပမ်းမှုများ"
 
+msgid "Failed"
+msgstr "မအောင်မြင်ပါ"
+
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Unique IPs"
 msgstr "ထူးခြားသော IP များ"
@@ -44949,8 +46512,14 @@ msgstr "ဤအကောင့်ကို အမည်မဖော်ဘဲ ပ�
 msgid "Delete this account? The account will be marked as deleted, not permanently erased."
 msgstr "ဤအကောင့်ကို ဖျက်မလား။ အကောင့်ကို ဖျက်ပြီးအဖြစ် မှတ်သားမည်ဖြစ်ပြီး အပြီးတိုင် ဖျက်ပစ်မည် မဟုတ်ပါ။"
 
+msgid "Remove legal agreement"
+msgstr "တရားဝင်သဘောတူညီချက်ကို ဖယ်ရှားပါ"
+
 msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
 msgstr "ဥပဒေရေးရာ သဘောတူညီချက်နှင့် ၎င်း၏ ရုပ်သိမ်းတောင်းဆိုမှုကို ဖယ်ရှားမလား။ အခြားအကောင့်ဖယ်ရှားရေး တောင်းဆိုမှုများကို ထိန်းသိမ်းထားမည်။"
+
+msgid "Request type"
+msgstr "တောင်းဆိုမှုအမျိုးအစား"
 
 msgid "Requests for users shared with other portals are restricted to global administrators."
 msgstr "အခြားပေါ်တယ်များနှင့် မျှဝေထားသော အသုံးပြုသူများအတွက် တောင်းဆိုမှုများကို ကမ္ဘာလုံးဆိုင်ရာ စီမံခန့်ခွဲသူများသာ ကန့်သတ်ထားသည်။"
@@ -44961,8 +46530,26 @@ msgstr "မေ့ပျောက်ခံပိုင်ခွင့်"
 msgid "The request could not be processed. It may have changed or the action may be restricted."
 msgstr "တောင်းဆိုမှုကို ဆောင်ရွက်၍ မရပါ။ ၎င်း ပြောင်းလဲသွားခြင်း သို့မဟုတ် လုပ်ဆောင်ချက် ကန့်သတ်ထားခြင်း ဖြစ်နိုင်သည်။"
 
+msgid "User consent list"
+msgstr "အသုံးပြုသူ သဘောတူညီချက် စာရင်း"
+
+msgid "%count% file(s) could not be read (permissions) and were skipped."
+msgstr "%count% ဖိုင်(များ) ကို ဖတ်၍မရပါ (ခွင့်ပြုချက်များ) နှင့် ကျော်သွားပါသည်။"
+
 msgid "A full scan can take several minutes."
 msgstr "အပြည့်အဝ စကင်ဖတ်ခြင်းသည် မိနစ်အနည်းငယ် ကြာနိုင်သည်။"
+
+msgid "A previous scan (started at %date%) was interrupted before it finished — the process is no longer running. You can safely start a new one."
+msgstr "ယခင်စကင်ဖတ်မှုတစ်ခု (%date% တွင် စတင်ခဲ့သည်) ပြီးဆုံးမီ ရပ်တန့်သွားပါသည် — လုပ်ငန်းစဉ်သည် ဆက်လက်လုပ်ဆောင်နေခြင်း မရှိတော့ပါ။ သင်သည် အသစ်တစ်ခုကို ဘေးကင်းစွာ စတင်နိုင်ပါသည်။"
+
+msgid "A scan is currently running (started at %date%). A full scan can take several minutes; this page can be safely reloaded to check progress."
+msgstr "စကင်ဖတ်မှုတစ်ခု လက်ရှိတွင် လုပ်ဆောင်နေပါသည် (%date% တွင် စတင်ခဲ့သည်)။ အပြည့်အစုံ စကင်ဖတ်မှုတစ်ခုသည် မိနစ်အတော်ကြာ ကြာနိုင်ပါသည်။ ဤစာမျက်နှာကို တိုးတက်မှု စစ်ဆေးရန် ဘေးကင်းစွာ ပြန်လည်တင်နိုင်ပါသည်။"
+
+msgid "Alert history"
+msgstr "သတိပေးချက် မှတ်တမ်း"
+
+msgid "Alerting is currently paused for maintenance. It will automatically resume at %date%."
+msgstr "ပြုပြင်ထိန်းသိမ်းမှုအတွက် သတိပေးချက်များကို လက်ရှိတွင် ခေတ္တရပ်ဆိုင်းထားပါသည်။ ၎င်းသည် %date% တွင် အလိုအလျောက် ပြန်လည်စတင်ပါမည်။"
 
 msgid "Are you sure you want to reset the selected users passwords?"
 msgstr "ရွေးချယ်ထားသော အသုံးပြုသူများ၏ စကားဝှက်များကို ပြန်သတ်မှတ်ရန် သေချာပါသလား။"
@@ -44976,17 +46563,71 @@ msgstr "ဤလုပ်ဆောင်ချက်ကို ပြန်လည�
 msgid "Commonly used password detected"
 msgstr "အသုံးများသော စကားဝှက် တွေ့ရှိထားသည်"
 
+msgid "Currently processing"
+msgstr "လက်ရှိ လုပ်ဆောင်နေသည်"
+
+msgid "E-mail settings need to be configured"
+msgstr "အီးမေးလ် ဆက်တင်များကို ပြင်ဆင်ရန်လိုအပ်သည်"
+
+msgid "Establish new baseline"
+msgstr "အခြေခံအသစ် သတ်မှတ်ပါ"
+
+msgid "Every scan that found something, kept even after the drift is resolved or a new baseline is established — unlike the report above, a clean scan or a rebaseline never clears this."
+msgstr "တစ်စုံတစ်ရာ တွေ့ရှိခဲ့သော စကင်ဖတ်မှုတိုင်းကို ထိန်းသိမ်းထားပါသည်၊ ပင်ကိုယ်ပြောင်းလဲမှု ဖြေရှင်းပြီးနောက် သို့မဟုတ် အခြေခံအသစ် သတ်မှတ်ပြီးနောက်တွင်ပင် — အထက်ပါ အစီရင်ခံစာနှင့် မတူဘဲ၊ သန့်ရှင်းသော စကင်ဖတ်မှု သို့မဟုတ် အခြေခံပြန်လည်သတ်မှတ်မှုသည် ဤအရာကို ဘယ်သောအခါမှ ရှင်းလင်းမပေးပါ။"
+
+msgid "File integrity"
+msgstr "ဖိုင်များ မှန်ကန်မှု"
+
+msgid "Files scanned"
+msgstr "စကင်ဖတ်ခဲ့သော ဖိုင်များ"
+
 msgid "Forced password reset"
 msgstr "အတင်းအကျပ် စကားဝှက် ပြန်သတ်မှတ်ခြင်း"
+
+msgid "Git remote changed"
+msgstr "Git အဝေးထိန်း ပြောင်းလဲသွားပါပြီ"
 
 msgid "Invalid user IDs."
 msgstr "မမှန်ကန်သော အသုံးပြုသူ ID များ။"
 
+msgid "Last scan"
+msgstr "နောက်ဆုံး စကင်ဖတ်မှု"
+
 msgid "Leave this field empty to scan all active users."
 msgstr "တက်ကြွသော အသုံးပြုသူအားလုံးကို စကင်ဖတ်ရန် ဤအကွက်ကို ဗလာထားပါ။"
 
+msgid "No alert has been recorded yet."
+msgstr "သတိပေးချက် မှတ်တမ်းတင်ထားခြင်း မရှိသေးပါ။"
+
+msgid "No baseline existed yet: this scan established one. Changes will be reported starting from the next scan."
+msgstr "အခြေခံ မရှိသေးပါ။ ဤစကင်ဖတ်မှုက အခြေခံတစ်ခု သတ်မှတ်လိုက်ပါသည်။ ပြောင်းလဲမှုများကို နောက်ထပ်စကင်ဖတ်မှုမှ စတင်၍ အစီရင်ခံပါမည်။"
+
 msgid "No baseline exists yet. The first scan will establish one."
 msgstr "အခြေခံလိုင်း မရှိသေးပါ။ ပထမ စကင်ဖတ်ခြင်းက တစ်ခု တည်ဆောက်ပေးမည်။"
+
+msgid "No changes detected since the baseline."
+msgstr "အခြေခံမှ စ၍ ပြောင်းလဲမှုများ မတွေ့ရှိပါ။"
+
+msgid "No scan has run yet. Run one from here, or from the command line with app:file-integrity:scan."
+msgstr "စကင်ဖတ်မှု မလုပ်ဆောင်ရသေးပါ။ ဤနေရာမှ သို့မဟုတ် အမိန့်ပေးစာကြောင်း app:file-integrity:scan ဖြင့် တစ်ခု လုပ်ဆောင်ပါ။"
+
+msgid "Password strength checker"
+msgstr "စကားဝှက်အားသန်မှုစစ်ဆေးကိရိယာ"
+
+msgid "Password to confirm pausing alerts"
+msgstr "သတိပေးချက်များ ခေတ္တရပ်ဆိုင်းရန် စကားဝှက်"
+
+msgid "Password to confirm the new baseline"
+msgstr "အခြေခံအသစ်ကို အတည်ပြုရန် စကားဝှက်"
+
+msgid "Pause alerting for 1 hour (for maintenance)"
+msgstr "သတိပေးချက်များကို ၁ နာရီ ခေတ္တရပ်ဆိုင်းပါ (ပြုပြင်ထိန်းသိမ်းမှုအတွက်)"
+
+msgid "Pause for 1 hour"
+msgstr "၁ နာရီ ခေတ္တရပ်ဆိုင်းပါ"
+
+msgid "Permissions changed"
+msgstr "ခွင့်ပြုချက်များ ပြောင်းလဲသွားပါပြီ"
 
 msgid "Request password change"
 msgstr "စကားဝှက် ပြောင်းလဲရန် တောင်းဆိုရန်"
@@ -44994,20 +46635,44 @@ msgstr "စကားဝှက် ပြောင်းလဲရန် တော�
 msgid "Run a new scan"
 msgstr "စကင်အသစ် တစ်ခု လုပ်ဆောင်ရန်"
 
+msgid "Run a scan now"
+msgstr "ယခု စကင်ဖတ်မှု လုပ်ဆောင်ပါ"
+
 msgid "Run password strength scan"
 msgstr "စကားဝှက် ခိုင်မာမှု စကင် လုပ်ဆောင်ရန်"
 
 msgid "Scanning passwords..."
 msgstr "စကားဝှက်များကို စကင်ဖတ်နေသည်..."
 
+msgid "Schedule the scan from a system crontab, for example"
+msgstr "စနစ် crontab မှ စကင်ဖတ်မှုကို အချိန်ဇယားချပါ၊ ဥပမာ"
+
 msgid "Some users were skipped or the operation failed."
 msgstr "အသုံးပြုသူအချို့ကို ကျော်သွားခဲ့သည် သို့မဟုတ် လုပ်ဆောင်မှု မအောင်မြင်ပါ။"
+
+msgid "Stop"
+msgstr "ရပ်တန့်ပါ"
+
+msgid "The Git remote configuration (.git/config) has changed. Verify this was expected."
+msgstr "Git အဝေးထိန်း ပြင်ဆင်မှု (.git/config) ပြောင်းလဲသွားပါပြီ။ ဤအရာကို မျှော်မှန်းထားခြင်း ရှိမရှိ စစ်ဆေးပါ။"
+
+msgid "The scan stopped early because a subdirectory could not be read (check file permissions). Results below may be partial."
+msgstr "စကင်ဖတ်မှုကို စောစီးစွာ ရပ်တန့်လိုက်ပါသည်။ အကြောင်းမှာ လက်အောက်ခံ ဖိုင်တွဲတစ်ခုကို ဖတ်၍မရသောကြောင့် ဖြစ်သည် (ဖိုင်ခွင့်ပြုချက်များကို စစ်ဆေးပါ)။ အောက်ပါ ရလဒ်များမှာ တစ်စိတ်တစ်ပိုင်း ဖြစ်နိုင်ပါသည်။"
+
+msgid "This entry was truncated at capture time; see the CEF log for the complete list."
+msgstr "ဤအချက်အလက်ကို ဖမ်းယူချိန်တွင် ဖြတ်တောက်ထားပါသည်။ အပြည့်အစုံစာရင်းအတွက် CEF မှတ်တမ်းကို ကြည့်ပါ။"
+
+msgid "This report compares the installed files (everything except var/ and .git/, though .git/config is still watched to catch a hijacked remote) against a trusted baseline, to detect unexpected additions, modifications or deletions."
+msgstr "ဤအစီရင်ခံစာသည် တပ်ဆင်ထားသော ဖိုင်များ (var/ နှင့် .git/ မှလွဲ၍၊ သို့သော် .git/config ကို ဆက်လက်စောင့်ကြည့်သည်) ကို ယုံကြည်စိတ်ချရသော အခြေခံတစ်ခုနှင့် နှိုင်းယှဉ်ကာ မမျှော်လင့်ထားသော ထည့်သွင်းမှုများ၊ ပြင်ဆင်မှုများ သို့မဟုတ် ဖျက်ပစ်မှုများကို ရှာဖွေသည်။"
 
 msgid "This report lists active users whose current password matches a list of commonly used passwords. The password itself is never displayed."
 msgstr "ဤအစီရင်ခံစာသည် လက်ရှိစကားဝှက်သည် အသုံးများသော စကားဝှက်စာရင်းနှင့် ကိုက်ညီသော တက်ကြွအသုံးပြုသူများကို ဖော်ပြသည်။ စကားဝှက်ကိုယ်တိုင်ကို ဘယ်သောအခါမှ ပြသမည်မဟုတ်ပါ။"
 
 msgid "This scan can take time because every active user password has to be checked against a list of commonly used passwords. Passwords are never displayed."
 msgstr "တက်ကြွအသုံးပြုသူတိုင်း၏ စကားဝှက်ကို အသုံးများသော စကားဝှက်စာရင်းနှင့် စစ်ဆေးရသောကြောင့် ဤစကင်သည် အချိန်ယူနိုင်သည်။ စကားဝှက်များကို ဘယ်သောအခါမှ ပြသမည်မဟုတ်ပါ။"
+
+msgid "This will trust every current file as correct, including any unreviewed change. Continue?"
+msgstr "ဤအရာသည် လက်ရှိ ဖိုင်တိုင်းကို မှန်ကန်သည်ဟု ယုံကြည်စေမည်ဖြစ်ပြီး ပြန်လည်သုံးသပ်မထားသော ပြောင်းလဲမှုများလည်း ပါဝင်ပါသည်။ ဆက်လက်လုပ်ဆောင်မည်လား?"
 
 msgid "User IDs to scan"
 msgstr "စကင်လုပ်မည့် အသုံးပြုသူ ID များ"
@@ -45021,8 +46686,17 @@ msgstr "ယခုအထိ တွေ့ရှိသော အသုံးမျ�
 msgid "Verified users"
 msgstr "အတည်ပြုပြီးသော အသုံးပြုသူများ"
 
+msgid "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator."
+msgstr "နောက်ဆုံး အစီရင်ခံစာကို အောက်တွင် ပြန်လည်သုံးသပ်နိုင်ပါသည်။ စကင်ဖတ်မှုတစ်ခု လုပ်ဆောင်ခြင်း၊ သတိပေးချက်များ ခေတ္တရပ်ဆိုင်းခြင်း သို့မဟုတ် အခြေခံအသစ်တစ်ခု သတ်မှတ်ခြင်းအတွက် ကမ္ဘာလုံးဆိုင်ရာ စီမံခန့်ခွဲသူ လိုအပ်ပါသည်။"
+
+msgid "files"
+msgstr "ဖိုင်များ"
+
 msgid "Acronym"
 msgstr "အတိုကောက်"
+
+msgid "The sum of all values must be 100"
+msgstr "တန်ဖိုးအားလုံး၏ စုစုပေါင်းသည် ၁၀၀ ဖြစ်ရမည်"
 
 msgid "This grading model is in use."
 msgstr "ဤအမှတ်ပေးမော်ဒယ်ကို အသုံးပြုနေသည်။"
@@ -45075,6 +46749,9 @@ msgstr "မမှန်ကန်သော တောင်းဆိုမှု �
 msgid "Multilingual HTML documents are not supported by AI editing."
 msgstr "ဘာသာစကားမျိုးစုံ HTML စာရွက်စာတမ်းများကို AI တည်းဖြတ်ခြင်းက ပံ့ပိုးမထားပါ။"
 
+msgid "Next"
+msgstr "နောက်တစ်ခု"
+
 msgid "No actionable recommendations or document changes found."
 msgstr "လုပ်ဆောင်နိုင်သော အကြံပြုချက်များ သို့မဟုတ် စာရွက်စာတမ်း ပြောင်းလဲမှုများ မတွေ့ပါ။"
 
@@ -45095,6 +46772,9 @@ msgstr "ပြန်လည်သုံးသပ်ရန် စောင့်�
 
 msgid "Preview available"
 msgstr "ကြိုတင်ကြည့်ရှုမှု ရရှိနိုင်သည်"
+
+msgid "Previous"
+msgstr "ယခင်"
 
 msgid "Restore original version"
 msgstr "မူရင်းဗားရှင်း ပြန်လည်ထားရှိရန်"
@@ -45119,6 +46799,12 @@ msgstr "အကြံပြုချက် အနည်းဆုံး တစ်�
 
 msgid "Selected recommendations"
 msgstr "ရွေးချယ်ထားသော အကြံပြုချက်များ"
+
+msgid "Session"
+msgstr "အစည်းအဝေး"
+
+msgid "Status"
+msgstr "အခြေအနေ"
 
 msgid "The AI analysis could not be completed."
 msgstr "AI ခွဲခြမ်းစိတ်ဖြာမှုကို ပြီးစီးအောင် မလုပ်နိုင်ခဲ့ပါ။"
@@ -45177,6 +46863,9 @@ msgstr "မူရင်း စာရွက်စာတမ်း"
 msgid "Proposed document"
 msgstr "အဆိုပြုထားသော စာရွက်စာတမ်း"
 
+msgid "Open document"
+msgstr "စာရွက်စာတမ်းဖွင့်ပါ"
+
 msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
 msgstr "ခွဲခြမ်းစိတ်ဖြာမှုသည် သီးခြားစာရွက်စာတမ်း %limit% ခု၏ ပြင်ဆင်ထားသော ကန့်သတ်ချက်သို့ ရောက်ရှိပါပြီ။ အခြားစာရွက်စာတမ်းများ ပါဝင်မထားနိုင်ပါ။"
 
@@ -45192,8 +46881,53 @@ msgstr "မုဒ်: TXT (စာသား စီမံဆောင်ရွက�
 msgid "Write your question for the AI..."
 msgstr "AI အတွက် သင့်မေးခွန်းကို ရေးပါ..."
 
+msgid "Navigation"
+msgstr "သွားလာမှု"
+
+msgid "Documents"
+msgstr "စာရွက်စာတမ်းများ"
+
+msgid "AI analyzer"
+msgstr "AI ခွဲခြမ်းစိတ်ဖြာမှု"
+
+msgid "Course homepage"
+msgstr "သင်တန်းပင်မစာမျက်နှာ"
+
+msgid "In progress"
+msgstr "ဆောင်ရွက်နေသည်"
+
+msgid "Added"
+msgstr "ထည့်သွင်းပြီးဖြစ်သည်"
+
+msgid "Removed"
+msgstr "ဖယ်ရှားပြီး"
+
 msgid "Mode: unsupported"
 msgstr "မုဒ်: ပံ့ပိုးမထားပါ"
+
+msgid "AI provider"
+msgstr "ဉာဏ်ရည်ထုတ်လုပ်သူ"
+
+msgid "Prompt"
+msgstr "တိုင်းညှိမှု"
+
+msgid "Answer"
+msgstr "အဖြေ"
+
+msgid "Student linking requests"
+msgstr "သင်ယူသူချိတ်ဆက်မှု တောင်းဆိုမှုများ"
+
+msgid "Linked to student"
+msgstr "သင်ယူသူနှင့် ချိတ်ဆက်ထားသည်"
+
+msgid "Student linking request accepted"
+msgstr "သင်ယူသူချိတ်ဆက်မှု တောင်းဆိုမှုကို လက်ခံပြီးဖြစ်သည်"
+
+msgid "Student linking request rejected"
+msgstr "သင်ယူသူချိတ်ဆက်မှု တောင်းဆိုမှုကို ပယ်ချထားသည်"
+
+msgid "Student link removed"
+msgstr "သင်ယူသူလင့်ခ်ကို ဖယ်ရှားပြီးဖြစ်သည်"
 
 msgid "This student linking request is no longer available."
 msgstr "ဤကျောင်းသား ချိတ်ဆက်တောင်းဆိုမှုသည် ယခု မရရှိနိုင်တော့ပါ။"
@@ -45201,26 +46935,167 @@ msgstr "ဤကျောင်းသား ချိတ်ဆက်တောင�
 msgid "This student is already linked to the Human Resources Manager."
 msgstr "ဤကျောင်းသားသည် လူ့စွမ်းအားအရင်းအမြစ် မန်နေဂျာနှင့် ချိတ်ဆက်ပြီးသားဖြစ်သည်။"
 
+msgid "Request linking to student"
+msgstr "သင်ယူသူနှင့် ချိတ်ဆက်မှု တောင်းဆိုပါ"
+
+msgid "Request linking with student"
+msgstr "သင်ယူသူနှင့် ချိတ်ဆက်မှု တောင်းဆိုပါ"
+
+msgid "Link me to student"
+msgstr "ကျွန်ုပ်ကို သင်ယူသူနှင့် ချိတ်ဆက်ပါ"
+
+msgid "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request."
+msgstr "စီမံခန့်ခွဲသူများမှ သင့်တောင်းဆိုမှုကို သုံးသပ်ပြီး အတည်ပြုနိုင်ရန် သင်ချိတ်ဆက်လိုသော သင်ယူသူကို ရွေးချယ်ပါ။ စီမံခန့်ခွဲသူမှ သင့်တောင်းဆိုမှုကို တရားဝင်လက်ခံနိုင်ကြောင်း သေချာစေရန် သင့်လျော်သော စီမံခန့်ခွဲရေးလုပ်ထုံးလုပ်နည်းများကို ဦးစွာ လိုက်နာထားရမည်ကို သတိပြုပါ။"
+
+msgid "Linking request added"
+msgstr "ချိတ်ဆက်မှု တောင်းဆိုမှု ထည့်သွင်းပြီးဖြစ်သည်"
+
 msgid "No new linking requests were needed."
 msgstr "ချိတ်ဆက်တောင်းဆိုမှုအသစ်များ မလိုအပ်ပါ။"
 
 msgid "Select no more than 100 students at a time."
 msgstr "တစ်ကြိမ်လျှင် ကျောင်းသား ၁၀၀ ဦးထက် မပိုရွေးချယ်ပါနှင့်။"
 
+msgid "Report role matrix"
+msgstr "အခန်းကဏ္ဍ မက်ထရစ် အစီရင်ခံစာ"
+
+msgid "Report permission categories"
+msgstr "ခွင့်ပြုချက် အမျိုးအစားများ အစီရင်ခံစာ"
+
+msgid "Permission"
+msgstr "ခွင့်ပြုချက်"
+
+msgid "Canonical URL"
+msgstr "စံ URL"
+
+msgid "Legacy URL"
+msgstr "အမွေဆက်ခံ URL"
+
+msgid "Permission category"
+msgstr "ခွင့်ပြုချက် အမျိုးအစား"
+
+msgid "Teachers time report"
+msgstr "ဆရာများ၏ အချိန်အစီရင်ခံစာ"
+
+msgid "Excel export"
+msgstr "Excel ထုတ်ယူမှု"
+
 msgid "Invalid date range."
 msgstr "မမှန်ကန်သော ရက်စွဲအပိုင်းအခြား။"
+
+msgid "Time spent between %s and %s"
+msgstr "%s နှင့် %s အကြား အချိန်သုံးစွဲချိန်"
+
+msgid "Time report including all courses and sessions, by teacher"
+msgstr "ဆရာအလိုက် သင်တန်းများနှင့် အစည်းအဝေးများအားလုံးပါဝင်သော အချိန်အစီရင်ခံစာ"
+
+msgid "Time report for course %s"
+msgstr "%s သင်တန်းအတွက် အချိန်အစီရင်ခံစာ"
+
+msgid "Time report for session %s"
+msgstr "အစည်းအဝေး %s အတွက် အချိန်အစီရင်ခံစာ"
+
+msgid "Time report for teacher %s"
+msgstr "ဆရာ %s အတွက် အချိန်အစီရင်ခံစာ"
+
+msgid "Tutor"
+msgstr "နည်းပြ"
+
+msgid "Total time"
+msgstr "စုစုပေါင်းအချိန်"
+
+msgid "Code"
+msgstr "ကုဒ်"
+
+msgid "Tutor name"
+msgstr "နည်းပြအမည်"
+
+msgid "Time spent in portal"
+msgstr "ဝဘ်ပေါ်တယ်တွင် အချိန်ကုန်လွန်မှု"
+
+msgid "First login in platform"
+msgstr "ပလပ်ဖောင်းတွင် ပထမဆုံးဝင်ရောက်မှု"
+
+msgid "Latest login in platform"
+msgstr "ပလပ်ဖောင်းတွင် နောက်ဆုံးဝင်ရောက်မှု"
 
 msgid "Number of students"
 msgstr "ကျောင်းသားအရေအတွက်"
 
+msgid "Number of works"
+msgstr "လုပ်ငန်းအရေအတွက်"
+
+msgid "Last work"
+msgstr "နောက်ဆုံးလုပ်ငန်း"
+
+msgid "h"
+msgstr "နာရီ"
+
+msgid "Access denied"
+msgstr "ဝင်ရောက်ခွင့်ငြင်းပယ်ခံရသည်"
+
+msgid "Add"
+msgstr "ထည့်ပါ"
+
+msgid "An error occurred. Please try again."
+msgstr "အမှားတစ်ခု ဖြစ်ပေါ်ခဲ့သည်။ ထပ်မံကြိုးစားပါ။"
+
+msgid "Back"
+msgstr "ပြန်သွားပါ"
+
+msgid "Cancel"
+msgstr "ပယ်ဖျက်ပါ"
+
+msgid "Category exists"
+msgstr "အမျိုးအစားရှိပြီးဖြစ်သည်"
+
 msgid "Check the gradebook and its dependencies."
 msgstr "အမှတ်စာရင်းနှင့် ၎င်း၏ မှီခိုမှုများကို စစ်ဆေးပါ။"
+
+msgid "Course"
+msgstr "သင်တန်း"
+
+msgid "Course list"
+msgstr "သင်တန်းစာရင်း"
+
+msgid "Depends on assessments"
+msgstr "အကဲဖြတ်မှုများပေါ်တွင် မှီခိုသည်"
+
+msgid "Detail"
+msgstr "အသေးစိတ်"
+
+msgid "Edit"
+msgstr "တည်းဖြတ်ပါ"
+
+msgid "Gradebooks"
+msgstr "အဆင့်စာအုပ်များ"
+
+msgid "Loading"
+msgstr "ဖွင့်နေသည်"
 
 msgid "Mandatory courses"
 msgstr "မဖြစ်မနေ သင်တန်းများ"
 
+msgid "Minimum number of assessments to validate"
+msgstr "အတည်ပြုရန် အနည်းဆုံး အကဲဖြတ်မှုအရေအတွက်"
+
+msgid "Name"
+msgstr "အမည်"
+
 msgid "Name or course code"
 msgstr "အမည် သို့မဟုတ် သင်တန်းကုဒ်"
+
+msgid "No"
+msgstr "မဟုတ်ပါ"
+
+msgid "No results found"
+msgstr "ရလဒ်များ မတွေ့ပါ"
+
+msgid "Not found"
+msgstr "မတွေ့ပါ"
+
+msgid "Number of assessments to validate in dependencies"
+msgstr "မှီခိုမှုများတွင် အတည်ပြုရန် အကဲဖြတ်မှုအရေအတွက်"
 
 msgid "Other courses"
 msgstr "အခြား သင်တန်းများ"
@@ -45228,8 +47103,44 @@ msgstr "အခြား သင်တန်းများ"
 msgid "Other courses passed"
 msgstr "အောင်မြင်ပြီးသော အခြား သင်တန်းများ"
 
+msgid "Passed"
+msgstr "အောင်မြင်ပြီး"
+
+msgid "Reset"
+msgstr "ပြန်လည်သတ်မှတ်ပါ"
+
+msgid "Save"
+msgstr "သိမ်းဆည်းပါ"
+
+msgid "Search"
+msgstr "ရှာဖွေပါ"
+
 msgid "The required number exceeds the selected dependencies."
 msgstr "လိုအပ်သော အရေအတွက်သည် ရွေးချယ်ထားသော မှီခိုမှုများကို ကျော်လွန်နေသည်။"
+
+msgid "This gradebook has no dependency"
+msgstr "ဤအဆင့်စာအုပ်တွင် မှီခိုမှုမရှိပါ"
+
+msgid "Update successful"
+msgstr "အပ်ဒိတ်အောင်မြင်သည်"
+
+msgid "Users"
+msgstr "အသုံးပြုသူများ"
+
+msgid "Weight"
+msgstr "အလေးချိန်"
+
+msgid "Yes"
+msgstr "ဟုတ်ကဲ့"
+
+msgid "Special exports"
+msgstr "အထူးတင်ပို့မှုများ"
+
+msgid "Special create full backup"
+msgstr "အထူးဖန်တီးမှု အပြည့်အဝအရန်သိမ်းဆည်းမှု"
+
+msgid "Special let me select items"
+msgstr "အထူးရွေးချယ်မှု ပစ္စည်းများကို ရွေးချယ်ခွင့်ပြုပါ"
 
 msgid "This is a very heavy operation. Run it outside normal usage hours."
 msgstr "ဤသည်မှာ အလွန်လေးလံသော လုပ်ဆောင်ချက်ဖြစ်သည်။ ပုံမှန်အသုံးပြုချိန်ပြင်ပတွင် လုပ်ဆောင်ပါ။"
@@ -45242,6 +47153,9 @@ msgstr "ဆက်ရှင်တစ်ခု ရွေးချယ်ခြင�
 
 msgid "No documents to export."
 msgstr "တင်ပို့ရန် စာရွက်စာတမ်းများ မရှိပါ။"
+
+msgid "Create a backup"
+msgstr "အရန်သိမ်းဆည်းမှုဖန်တီးပါ"
 
 msgid "Partial score: some answers have not been reviewed yet."
 msgstr "တစ်စိတ်တစ်ပိုင်း အမှတ်- အချို့အဖြေများကို မသုံးသပ်ရသေးပါ။"
@@ -45321,6 +47235,12 @@ msgstr "ဤလေ့ကျင့်ခန်းတွင် လက်ဖြင�
 msgid "This exercise is locked by gradebook."
 msgstr "ဤလေ့ကျင့်ခန်းကို gradebook ဖြင့် သော့ခတ်ထားသည်။"
 
+msgid "Assign users to URLs from CSV"
+msgstr "CSV မှ URL များသို့ အသုံးပြုသူများကို သတ်မှတ်ပါ"
+
+msgid "Remove users from URLs with a CSV file"
+msgstr "CSV ဖိုင်ဖြင့် URL များမှ အသုံးပြုသူများကို ဖယ်ရှားပါ"
+
 msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
 msgstr "ကော်လံနှစ်ခုပါ CSV ဖိုင် တင်ပါ- username နှင့် url။ url တစ်ခုစီသည် https:// ဖြင့် စတင်ပြီး / ဖြင့် အဆုံးသတ်ရမည်။ ရှိပြီးသား တာဝန်ပေးမှုများကို ဖယ်ရှားမည် မဟုတ်ပါ။"
 
@@ -45362,3 +47282,91 @@ msgstr "လိုင်း %s- အသုံးပြုသူ '%s' ကို '%s
 
 msgid "Line %s: user '%s' successfully assigned to '%s'."
 msgstr "လိုင်း %s- အသုံးပြုသူ '%s' ကို '%s' သို့ အောင်မြင်စွာ တာဝန်ပေးပြီးပါပြီ။"
+
+msgid "Slack"
+msgstr "Slack"
+
+msgid "Slack channel"
+msgstr "Slack ချန်နယ်"
+
+msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
+msgstr "ဤသင်တန်း၏ အသိပေးချက်များအတွက် ချန်နယ် ID (ဥပမာ C0123456789)။ ပလက်ဖောင်း ချန်နယ်ကို အသုံးပြုရန် ဗလာထားပါ။ ချန်နယ်သို့ Slack အက်ပ်ကို ဦးစွာ ဖိတ်ကြားပါ။"
+
+msgid "this password  is too simple. Use a pass like this"
+msgstr "ဤစကားဝှက်သည် ရိုးလွန်းသည်။ ဤကဲ့သို့သော စကားဝှက်ကို အသုံးပြုပါ"
+
+msgid "This version will be restored. The current content stays in the history."
+msgstr "ဤဗားရှင်းကို ပြန်လည်ထားရှိမည်။ လက်ရှိအကြောင်းအရာသည် မှတ်တမ်းတွင် ကျန်ရှိနေမည်။"
+
+msgid "The content has changed. Reload the page and try again."
+msgstr "အကြောင်းအရာ ပြောင်းလဲသွားပြီ။ စာမျက်နှာကို ပြန်လည်ဖွင့်ပြီး ထပ်ကြိုးစားပါ။"
+
+msgid "Only HTML documents keep versions, from their first change on."
+msgstr "HTML စာရွက်စာတမ်းများသာ ဗားရှင်းများ ထိန်းသိမ်းသည်၊ ပထမဆုံး ပြောင်းလဲမှုမှ စတင်၍။"
+
+msgid "Initial content"
+msgstr "ကနဦး အကြောင်းအရာ"
+
+msgid "Resources with changes to their title or content. Only the text is kept: dates, settings and the work of the learners are not included."
+msgstr "ခေါင်းစဉ် သို့မဟုတ် အကြောင်းအရာ ပြောင်းလဲမှုရှိသော အရင်းအမြစ်များ။ စာသားသာ ထိန်းသိမ်းသည်: ရက်စွဲများ၊ ဆက်တင်များနှင့် သင်ယူသူများ၏ အလုပ်များ မပါဝင်ပါ။"
+
+msgid "Assign courses to URLs from CSV"
+msgstr "CSV မှ URL များသို့ သင်တန်းများ သတ်မှတ်ရန်"
+
+msgid "Remove courses from URLs with a CSV file"
+msgstr "CSV ဖိုင်ဖြင့် URL များမှ သင်တန်းများ ဖယ်ရှားရန်"
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
+msgstr "ကော်လံနှစ်ခုပါ CSV ဖိုင် တင်ပါ: code နှင့် url။ url တစ်ခုစီသည် https:// ဖြင့် စတင်ပြီး / ဖြင့် အဆုံးသတ်ရမည်။ ရှိပြီးသား သတ်မှတ်ချက်များကို ဖယ်ရှားမည် မဟုတ်ပါ။"
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Only existing assignments will be removed."
+msgstr "ကော်လံနှစ်ခုပါ CSV ဖိုင် တင်ပါ: code နှင့် url။ url တစ်ခုစီသည် https:// ဖြင့် စတင်ပြီး / ဖြင့် အဆုံးသတ်ရမည်။ ရှိပြီးသား သတ်မှတ်ချက်များကိုသာ ဖယ်ရှားမည်။"
+
+msgid "Are you sure you want to remove courses from URLs in batch?"
+msgstr "URL များမှ သင်တန်းများကို အစုလိုက် ဖယ်ရှားရန် သေချာပါသလား?"
+
+msgid "Back to course assignment page"
+msgstr "သင်တန်း သတ်မှတ်စာမျက်နှာသို့ ပြန်သွားရန်"
+
+msgid "Remove courses"
+msgstr "သင်တန်းများ ဖယ်ရှားရန်"
+
+msgid "Line %s: missing course code or URL."
+msgstr "လိုင်း %s: သင်တန်းကုဒ် သို့မဟုတ် URL ပျောက်နေသည်။"
+
+msgid "Line %s: course '%s' not found."
+msgstr "လိုင်း %s: သင်တန်း '%s' ကို မတွေ့ပါ။"
+
+msgid "Line %s: course '%s' is already assigned to '%s'."
+msgstr "လိုင်း %s: သင်တန်း '%s' ကို '%s' သို့ သတ်မှတ်ပြီးဖြစ်သည်။"
+
+msgid "Line %s: course '%s' successfully assigned to '%s'."
+msgstr "လိုင်း %s: သင်တန်း '%s' ကို '%s' သို့ အောင်မြင်စွာ သတ်မှတ်ပြီး။"
+
+msgid "Line %s: course '%s' removed from '%s'."
+msgstr "လိုင်း %s: သင်တန်း '%s' ကို '%s' မှ ဖယ်ရှားပြီး။"
+
+msgid "Line %s: no relation found between course and URL."
+msgstr "လိုင်း %s: သင်တန်းနှင့် URL အကြား ဆက်စပ်မှု မတွေ့ပါ။"
+
+msgid "Number of terms"
+msgstr "ဝေါဟာရ အရေအတွက်"
+
+msgid "Result (edit before import)"
+msgstr "ရလဒ် (တင်သွင်းမီ တည်းဖြတ်ပါ)"
+
+msgid "Detected terms: %s"
+msgstr "တွေ့ရှိသော ဝေါဟာရများ: %s"
+
+msgid "Restore default prompt"
+msgstr "ပုံသေ prompt ပြန်ထားရန်"
+
+msgid "Errors"
+msgstr "အမှားများ"
+
+msgid "Terms"
+msgstr "ဝေါဟာရများ"
+
+msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
+msgstr "AI ဖြင့် ဝေါဟာရအဘိဓာန် အကြံပြုချက်များ ဖန်တီးပါ၊ ရလဒ်ကို စစ်ဆေး/တည်းဖြတ်ပြီးနောက် သင်တန်း ဝေါဟာရအဘိဓာန်သို့ တင်သွင်းပါ။"
+

@@ -365,7 +365,7 @@ const confirmDelete = async () => {
 
 onMounted(async () => {
   if (!thirdPartyId.value) {
-    showErrorNotification("Missing third party context.")
+    showErrorNotification(t("Missing third party context."))
     router.push({ name: "ThirdPartyManager" })
     return
   }

@@ -31,6 +31,14 @@ $requestCourseId = api_get_course_int_id();
 if (!empty($work_id) && !workBelongsToCourse($work_id, $requestCourseId, $sessionId)) {
     api_not_allowed(true);
 }
+// The data of an assignment is read here with the same access as in work_list.php. The data of a submission is not:
+// view.php shows it.
+if (null !== $assignmentEntity && 'folder' !== $assignmentEntity->getFiletype()) {
+    $my_folder_data = [];
+}
+if (!empty($my_folder_data)) {
+    protectWork($courseInfo, $work_id);
+}
 // State-changing links (delete, visibility, move) carry this token; created here so that the grids loaded by
 // ajax afterwards only read it.
 workActionToken();

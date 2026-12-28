@@ -1,8 +1,16 @@
 <script setup>
 import { computed, onMounted, ref, watchEffect } from "vue"
+import { useI18n } from "vue-i18n"
 import Rating from "primevue/rating"
 import Button from "primevue/button"
 import Dialog from "primevue/dialog"
+import BaseButton from "../basecomponents/BaseButton.vue"
+import BaseCheckbox from "../basecomponents/BaseCheckbox.vue"
+import BaseDialogConfirmCancel from "../basecomponents/BaseDialogConfirmCancel.vue"
+import BaseMessage from "../basecomponents/BaseMessage.vue"
+import BaseTag from "../basecomponents/BaseTag.vue"
+import sessionSubscriptionService from "../../services/sessionSubscriptionService"
+import { useSubscriptionRequestStatus } from "../../composables/useSubscriptionRequestStatus"
 import { useSecurityStore } from "../../store/securityStore"
 import { usePlatformConfig } from "../../store/platformConfig"
 import { useLocale } from "../../composables/locale"
@@ -15,6 +23,7 @@ const props = defineProps({
   session: Object,
 })
 
+const { t } = useI18n()
 const showDescriptionDialog = ref(false)
 const showCourseDialog = ref(false)
 const showRequirementModal = ref(false)
@@ -124,7 +133,7 @@ const isSessionLocked = computed(() => {
   return !requirementStatusLoading.value && !sessionRequirementStatus.allowSubscription.value
 })
 
-const emit = defineEmits(["rate", "subscribed"])
+const emit = defineEmits(["rate", "requested", "subscribed"])
 const emitRating = (event) => {
   emit("rate", { value: event.value, session: props.session })
 }
@@ -168,6 +177,43 @@ const subscribeToSession = async () => {
   }
 }
 
+const { statusLabel, statusType, isPending, requestError } = useSubscriptionRequestStatus()
+const showRequestDialog = ref(false)
+const termsAccepted = ref(false)
+const requestErrorMessage = ref("")
+
+function openRequestDialog() {
+  termsAccepted.value = false
+  requestErrorMessage.value = ""
+  showRequestDialog.value = true
+}
+
+async function sendRequest() {
+  isLoading.value = true
+  requestErrorMessage.value = ""
+  try {
+    await sessionSubscriptionService.create(props.session.id, termsAccepted.value)
+    showRequestDialog.value = false
+    emit("requested")
+  } catch (error) {
+    requestErrorMessage.value = requestError(error)
+  } finally {
+    isLoading.value = false
+  }
+}
+
+async function cancelRequest() {
+  isLoading.value = true
+  try {
+    await sessionSubscriptionService.cancel(props.session.requestState.requestId)
+    emit("requested")
+  } catch (error) {
+    requestErrorMessage.value = requestError(error)
+  } finally {
+    isLoading.value = false
+  }
+}
+
 function openSessionRequirementModal() {
   showRequirementModal.value = true
 }
@@ -192,7 +238,7 @@ function openSessionRequirementModal() {
     />
     <Button
       v-if="allowDescription"
-      aria-label="Session info"
+      :aria-label="$t('Session info')"
       class="absolute top-2 start-2 z-20"
       icon="mdi mdi-information"
       size="small"
@@ -248,9 +294,9 @@ function openSessionRequirementModal() {
         @change="emitRating"
       />
       <div class="text-caption text-gray-90 mt-1">
-        {{ session.popularity || 0 }} Vote<span v-if="session.popularity !== 1">s</span>
+        {{ $t("Votes") }}: {{ session.popularity || 0 }}
         |
-        {{ session.nbVisits || 0 }} Visite<span v-if="session.nbVisits !== 1">s</span>
+        {{ $t("Visits") }}: {{ session.nbVisits || 0 }}
         <span v-if="session.userVote?.vote">
           |
           {{ $t("Your vote") }} [{{ session.userVote.vote }}]
@@ -289,6 +335,40 @@ function openSessionRequirementModal() {
           @click="openSessionRequirementModal"
         />
 
+        <div
+          v-else-if="session.requestState && !session.isSubscribed"
+          class="flex flex-col gap-2"
+        >
+          <template v-if="isPending(session.requestState.status)">
+            <BaseTag
+              :label="statusLabel(session.requestState.status)"
+              :type="statusType(session.requestState.status)"
+            />
+            <BaseButton
+              :label="t('Cancel request')"
+              icon="close"
+              type="tertiary-alternative"
+              :disabled="isLoading"
+              @click="cancelRequest"
+            />
+          </template>
+          <template v-else>
+            <BaseTag
+              v-if="session.requestState.status"
+              :label="statusLabel(session.requestState.status)"
+              :type="statusType(session.requestState.status)"
+            />
+            <BaseButton
+              :label="t('Request subscription')"
+              :name="`request_session_${session.id}`"
+              icon="send"
+              type="success"
+              :disabled="isLoading"
+              @click="openRequestDialog"
+            />
+          </template>
+        </div>
+
         <Button
           v-else-if="allowAutoSubscription && !session.isSubscribed"
           :disabled="isLoading"
@@ -323,6 +403,40 @@ function openSessionRequirementModal() {
         />
       </div>
     </div>
+
+    <BaseDialogConfirmCancel
+      v-model:is-visible="showRequestDialog"
+      :title="t('Request subscription')"
+      :confirm-label="t('Send request')"
+      confirm-type="success"
+      @confirm-clicked="sendRequest"
+      @cancel-clicked="showRequestDialog = false"
+    >
+      <p class="mb-4 font-semibold">{{ session.title }}</p>
+      <BaseMessage
+        v-if="session.requestState?.full"
+        severity="info"
+        class="mb-4"
+      >
+        {{ t("There is no free seat: your request will wait until one is available.") }}
+      </BaseMessage>
+      <BaseMessage
+        v-if="requestErrorMessage"
+        severity="error"
+        class="mb-4"
+      >
+        {{ requestErrorMessage }}
+      </BaseMessage>
+      <template v-if="session.requestState?.terms">
+        <p class="mb-4 whitespace-pre-line">{{ session.requestState.terms }}</p>
+        <BaseCheckbox
+          :id="`terms_${session.id}`"
+          v-model="termsAccepted"
+          name="terms_accepted"
+          :label="t('I accept these terms')"
+        />
+      </template>
+    </BaseDialogConfirmCancel>
 
     <Dialog
       v-model:visible="showCourseDialog"

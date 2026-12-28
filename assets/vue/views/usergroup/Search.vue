@@ -7,7 +7,7 @@
           v-model="searchTerm"
           :placeholder="t('Search')"
           class="search-term-input"
-          label="Search term ..."
+          :label="t('Search term ...')"
         />
         <BaseButton
           icon="mdi mdi-magnify"
@@ -32,7 +32,7 @@
             <img
               v-else
               :src="group.pictureUrl"
-              alt="Group"
+              :alt="t('Group')"
             />
           </div>
           <div class="group-details">

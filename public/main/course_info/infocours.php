@@ -398,7 +398,7 @@ $form->addFile(
     '',
     [
         'id' => 'picture',
-        'class' => 'picture-form block w-full cursor-pointer rounded-xl border border-gray-25 bg-white text-body-2 text-gray-90 file:me-4 file:border-0 file:bg-primary file:px-4 file:py-2 file:text-body-2 file:font-semibold file:text-white hover:file:bg-primary-gradient',
+        'class' => 'picture-form block w-full cursor-pointer rounded-xl border border-gray-25 bg-white text-body-2 text-gray-90 file:me-4 file:border-0 file:bg-primary file:px-4 file:py-2 file:text-body-2 file:font-semibold file:text-white hover:file:bg-primary-hover',
         'crop_image' => true,
         'accept' => $acceptedPictureTypes,
     ]
@@ -501,7 +501,7 @@ if ($canGenerateCoursePictureWithAi) {
                 <button
                     type="button"
                     id="course-picture-ai-generate"
-                    class="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-body-2 font-semibold text-white hover:bg-primary-gradient disabled:cursor-not-allowed disabled:opacity-60"
+                    class="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-body-2 font-semibold text-white hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
                 >
                     <span id="course-picture-ai-generate-icon" class="mdi mdi-robot"></span>
                     <span id="course-picture-ai-generate-label">'.get_lang('Generate').'</span>

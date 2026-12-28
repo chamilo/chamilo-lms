@@ -16,6 +16,7 @@ use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Exception\NotAllowedException;
+use Chamilo\CoreBundle\Helpers\LanguageHelper;
 use Chamilo\CoreBundle\Repository\Node\IllustrationRepository;
 use Chamilo\CoreBundle\Search\Xapian\XapianIndexService;
 use Chamilo\CoreBundle\Search\Xapian\XapianPortalInventory;
@@ -1036,7 +1037,7 @@ final class SearchController extends AbstractController
                 continue;
             }
             $pattern = '/('.preg_quote(htmlspecialchars($t, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'), '/').')/iu';
-            $escaped = preg_replace($pattern, '<mark class="rounded bg-warning-light text-gray-90">$1</mark>', $escaped) ?? $escaped;
+            $escaped = preg_replace($pattern, '<mark class="rounded bg-warning text-gray-90">$1</mark>', $escaped) ?? $escaped;
         }
 
         if ($start > 0) {
@@ -1367,7 +1368,7 @@ final class SearchController extends AbstractController
                 continue;
             }
             $pattern = '/('.preg_quote(htmlspecialchars($t, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'), '/').')/iu';
-            $escaped = preg_replace($pattern, '<mark class="rounded bg-warning-light text-gray-90">$1</mark>', $escaped) ?? $escaped;
+            $escaped = preg_replace($pattern, '<mark class="rounded bg-warning text-gray-90">$1</mark>', $escaped) ?? $escaped;
         }
 
         if ($start > 0) {
@@ -1398,13 +1399,9 @@ final class SearchController extends AbstractController
             return $lang;
         }
 
-        if (\function_exists('api_get_language_isocode')) {
-            $iso = (string) api_get_language_isocode();
-            $iso = trim($iso);
-
-            if ('' !== $iso) {
-                return $iso;
-            }
+        $iso = trim(LanguageHelper::getRequestLocale());
+        if ('' !== $iso) {
+            return $iso;
         }
 
         $locale = trim((string) $request->getLocale());

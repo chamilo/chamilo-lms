@@ -345,7 +345,7 @@ msgid "Sincerely"
 msgstr "ด้วยความเคารพ"
 
 msgid "Formula sample: sqrt( [x] / [y] ) * ( e ^ ( ln(pi) ) )"
-msgstr "ตัวอย่างสูตร: sqrt( [x] / [y] ) * ( e ^ ( ln(pi) ) )"
+msgstr "ตัวอย่างสูตร: sqrt( [x] \/ [y] ) * ( e ^ ( ln(pi) ) )"
 
 msgid "Variable ranges"
 msgstr "ช่วงตัวแปร"
@@ -1268,6 +1268,9 @@ msgstr "ปุ่มสิ้นสุดแบบฝึกหัด"
 msgid "Hide question title"
 msgstr "ซ่อนชื่อคำถาม"
 
+msgid "Hide question type"
+msgstr "ซ่อนประเภทคำถาม"
+
 msgid "Question selection type"
 msgstr "ประเภทการเลือกคำถาม"
 
@@ -1387,6 +1390,9 @@ msgstr "ดูกำหนดการทั้งเดือน"
 
 msgid "Weekly"
 msgstr "ดูกำหนดการรายสัปดาห์"
+
+msgid "At once"
+msgstr "ทันที"
 
 msgid "Daily"
 msgstr "ดูกำหนดการรายวัน"
@@ -3679,6 +3685,9 @@ msgstr "ขยายไฟล์บีบอัดบนเครื่องแ
 
 msgid "Export as SCORM"
 msgstr "ส่งออกไฟล์"
+
+msgid "Export as SCORM (offline)"
+msgstr "ส่งออกเป็น SCORM (ออฟไลน์)"
 
 msgid "All day"
 msgstr "ทั้งวัน"
@@ -6391,6 +6400,9 @@ msgstr "สร้างสำรองเต็มพิเศษ"
 
 msgid "Special let me select items"
 msgstr "ให้ฉันเลือกไอเท็มพิเศษ"
+
+msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
+msgstr "เอกสารที่เป็นฉบับร่าง (ยังไม่ได้เผยแพร่) จะรวมในการส่งออก: ชื่อไฟล์ลงท้ายด้วย (#) ก่อนนามสกุลไฟล์"
 
 msgid "Allow coaches to edit inside course sessions"
 msgstr "อนุญาตให้โค้ชแก้ไขในเซสชันคอร์ส"
@@ -14381,6 +14393,9 @@ msgstr "Libraries and features the server must provide to use Chamilo to its ful
 msgid "PHP version"
 msgstr "PHP เวอร์ชั่น"
 
+msgid "PHP server API (how PHP is run by the web server)"
+msgstr "PHP server API (วิธีที่เว็บเซิร์ฟเวอร์รัน PHP)"
+
 msgid "Support"
 msgstr "ʹѺʹع"
 
@@ -20596,6 +20611,9 @@ msgstr "ตรวจสอบอีเมลของคุณและทำต
 
 msgid "Link expired, please try again."
 msgstr "ลิงก์หมดอายุแล้ว กรุณาลองอีกครั้ง"
+
+msgid "This link has expired. Please use the link in the most recent notification email."
+msgstr "ลิงก์นี้หมดอายุแล้ว โปรดใช้ลิงก์ในอีเมลแจ้งเตือนล่าสุด"
 
 msgid "Instructions for the password change procedure"
 msgstr "คำแนะนำสำหรับขั้นตอนการเปลี่ยนรหัสผ่าน"
@@ -30123,6 +30141,12 @@ msgstr "ส่งข้อมูลการเข้าถึงให้ผู
 msgid "Course sent to"
 msgstr "คอร์สถูกส่งไปยัง"
 
+msgid "Resend invitation"
+msgstr "ส่งคำเชิญอีกครั้ง"
+
+msgid "Invitation resent to"
+msgstr "ส่งคำเชิญอีกครั้งถึง"
+
 msgid "An error occurred while sending the course."
 msgstr "เกิดข้อผิดพลาดขณะส่งคอร์ส"
 
@@ -32966,6 +32990,12 @@ msgstr "โดยการยอมรับคำเชิญนี้ คุ�
 
 msgid "Showing %d of approximately %d result(s) for %s."
 msgstr "แสดง %d จากประมาณ %d ผลลัพธ์สำหรับ %s"
+
+msgid "%d/%d items match your search."
+msgstr "%d\/%d รายการตรงกับการค้นหาของคุณ"
+
+msgid "Showing %d of %d result(s) for %s."
+msgstr "แสดง %d จาก %d ผลลัพธ์สำหรับ %s"
 
 msgid "Showing %d accessible result(s) for %s."
 msgstr "แสดง %d ผลลัพธ์ที่เข้าถึงได้สำหรับ %s"
@@ -38358,6 +38388,9 @@ msgstr "เลือกประเภทคำถามเพื่อสร้
 msgid "Click to preview"
 msgstr "คลิกเพื่อดูตัวอย่าง"
 
+msgid "Thresholds need to be set for the question validation to work."
+msgstr "ต้องตั้งค่าเกณฑ์เพื่อให้การตรวจสอบคำถามทำงานได้"
+
 msgid "Hide preview"
 msgstr "ซ่อนตัวอย่าง"
 
@@ -41553,8 +41586,29 @@ msgstr "คีย์ฟิลด์เพิ่มเติมของผู้
 msgid "JSON configuration for search prefilter fields."
 msgstr "การกำหนดค่า JSON สำหรับฟิลด์กรองล่วงหน้าในการค้นหา"
 
-msgid "This records the migrations your database already carries, and leaves the newer ones pending so the update can execute them. Your data is not modified."
-msgstr "ระบบจะบันทึกการย้ายข้อมูลที่ฐานข้อมูลของคุณมีอยู่แล้ว และปล่อยรายการที่ใหม่กว่าให้ค้างสถานะรอดำเนินการ เพื่อให้การอัปเดตสามารถดำเนินการได้ ข้อมูลของคุณจะไม่ถูกแก้ไข"
+msgid "Fill in the migration history"
+msgstr "กรอกประวัติการย้ายข้อมูล"
+
+msgid "Fill in the history"
+msgstr "กรอกประวัติ"
+
+msgid "Doctrine, which runs the updates of Chamilo, needs a record in the version table for every migration applied to the database. Chamilo 2.0 and 3.0.0 created the database without these records, so the next update would try to apply every migration again over your current database."
+msgstr "Doctrine ซึ่งรันการอัปเดตของ Chamilo ต้องการบันทึกในตาราง version สำหรับทุกการย้ายข้อมูลที่ใช้กับฐานข้อมูล Chamilo 2.0 และ 3.0.0 สร้างฐานข้อมูลโดยไม่มีบันทึกเหล่านี้ ดังนั้นการอัปเดตครั้งถัดไปจะพยายามใช้การย้ายข้อมูลทั้งหมดซ้ำกับฐานข้อมูลปัจจุบันของคุณ"
+
+msgid "Your database structure already includes the changes of %s migrations."
+msgstr "โครงสร้างฐานข้อมูลของคุณรวมการเปลี่ยนแปลงของการย้ายข้อมูล %s แล้ว"
+
+msgid "The changes of %s newer migrations are not applied yet."
+msgstr "การเปลี่ยนแปลงของการย้ายข้อมูลใหม่กว่า %s ยังไม่ได้ใช้"
+
+msgid "This action adds the %s missing records to the version table. These migrations are not executed again, and your data is not modified."
+msgstr "การดำเนินการนี้จะเพิ่มบันทึกที่ขาดหายไป %s ไปยังตาราง version การย้ายข้อมูลเหล่านี้จะไม่ถูกรันซ้ำ และข้อมูลของคุณจะไม่ถูกแก้ไข"
+
+msgid "After this action, the update applies only the %s pending migrations."
+msgstr "หลังการดำเนินการนี้ การอัปเดตจะใช้เฉพาะการย้ายข้อมูลที่รอดำเนินการ %s"
+
+msgid "After this action, your platform is up to date, and future updates work normally."
+msgstr "หลังการดำเนินการนี้ แพลตฟอร์มของคุณจะเป็นปัจจุบัน และการอัปเดตในอนาคตจะทำงานตามปกติ"
 
 msgid "%s migrations recorded. Your platform can now be updated normally."
 msgstr "บันทึกการโยกย้ายแล้ว %s รายการ แพลตฟอร์มของคุณสามารถอัปเดตได้ตามปกติแล้ว"
@@ -41562,11 +41616,23 @@ msgstr "บันทึกการโยกย้ายแล้ว %s รา�
 msgid "%s migrations recorded, and %s are still pending. Run the update to execute them."
 msgstr "บันทึกการย้ายข้อมูลแล้ว %s รายการ และยังคงรอดำเนินการ %s รายการ เรียกใช้การอัปเดตเพื่อดำเนินการ"
 
-msgid "No migration history: click to fix (or updates might break)"
-msgstr "ไม่มีประวัติการโยกย้าย: คลิกเพื่อแก้ไข (มิฉะนั้นการอัปเดตอาจเสียหาย)"
+msgid "Migration history is empty: fill in the missing records"
+msgstr "ประวัติการย้ายข้อมูลว่างเปล่า: กรอกบันทึกที่ขาดหายไป"
+
+msgid "Migration history is inconsistent: %s. Review it before you run the update"
+msgstr "ประวัติการย้ายข้อมูลไม่สอดคล้อง: %s ตรวจสอบก่อนรันการอัปเดต"
+
+msgid "%s migrations older than the last executed one are not recorded"
+msgstr "การย้ายข้อมูล %s ที่เก่ากว่าอันที่รันล่าสุดยังไม่ได้บันทึก"
+
+msgid "%s records match no migration of this version"
+msgstr "บันทึก %s ไม่ตรงกับการย้ายข้อมูลของเวอร์ชันนี้"
 
 msgid "Migration history is recorded"
 msgstr "บันทึกประวัติการโยกย้ายแล้ว"
+
+msgid "%s migrations pending: execute them from the command line"
+msgstr "การย้ายข้อมูลรอดำเนินการ %s: รันจากบรรทัดคำสั่ง"
 
 msgid "%s is present in the project root: delete it to close the upgrade endpoints"
 msgstr "พบ %s ที่รากโปรเจกต์: ลบออกเพื่อปิดจุดสิ้นสุดการอัปเกรด"
@@ -41873,7 +41939,7 @@ msgstr "ใช้ Etherpad เป็นตัวแก้ไขแบบร่�
 
 #: issue-2520
 msgid "Etherpad URL"
-msgstr "Etherpad URL"
+msgstr "URL ของ Etherpad"
 
 #: issue-2520
 msgid "Base URL of the Etherpad instance, including an optional reverse-proxy path. Example: https://campus.example.org/etherpad"
@@ -43182,6 +43248,1464 @@ msgstr "หลักสูตร"
 
 msgid "You have been enrolled in %s"
 msgstr "คุณได้ลงทะเบียนใน %s"
+
+msgid "Delete CMS pages"
+msgstr "ลบหน้า CMS"
+
+msgid "The following page will be deleted:"
+msgstr "หน้าต่อไปนี้จะถูกลบ:"
+
+msgid "Pages in different languages are not automatically linked. Select only related pages."
+msgstr "หน้าในภาษาต่างกันจะไม่เชื่อมโยงโดยอัตโนมัติ เลือกเฉพาะหน้าที่เกี่ยวข้อง"
+
+msgid "Select additional pages from other languages"
+msgstr "เลือกหน้าเพิ่มเติมจากภาษาอื่น"
+
+msgid "No other language pages were found in this category."
+msgstr "ไม่พบหน้าภาษาอื่นในหมวดนี้"
+
+msgid "Other language pages could not be loaded. You can still delete only the current page."
+msgstr "ไม่สามารถโหลดหน้าภาษาอื่นได้ คุณยังสามารถลบเฉพาะหน้าปัจจุบันได้"
+
+msgid "Selected pages to delete:"
+msgstr "หน้าที่เลือกเพื่อลบ:"
+
+msgid "Delete selected pages"
+msgstr "ลบหน้าที่เลือก"
+
+msgid "The following pages will be deleted:"
+msgstr "หน้าต่อไปนี้จะถูกลบ:"
+
+msgid "A maximum of 100 pages can be deleted at once."
+msgstr "สามารถลบได้สูงสุด 100 หน้าในครั้งเดียว"
+
+msgid "Chart color palette"
+msgstr "ชุดสีแผนภูมิ"
+
+msgid "Upload a .color file to customize chart colors in the current visual theme."
+msgstr "อัปโหลดไฟล์ .color เพื่อปรับแต่งสีแผนภูมิในธีมภาพปัจจุบัน"
+
+msgid "One color per line: R,G,B,Alpha (RGB 0-255, Alpha 0-100; maximum 256 colors)."
+msgstr "หนึ่งสีต่อบรรทัด: R,G,B,Alpha (RGB 0-255, Alpha 0-100; สูงสุด 256 สี)"
+
+msgid "Custom chart palette"
+msgstr "ชุดสีแผนภูมิแบบกำหนดเอง"
+
+msgid "Default chart palette"
+msgstr "ชุดสีแผนภูมิเริ่มต้น"
+
+msgid "Upload chart palette"
+msgstr "อัปโหลดชุดสีแผนภูมิ"
+
+msgid "Restore default palette"
+msgstr "คืนค่าชุดสีเริ่มต้น"
+
+msgid "Remove chart palette"
+msgstr "ลบชุดสีแผนภูมิ"
+
+msgid "Restore the default chart palette for this theme?"
+msgstr "คืนค่าชุดสีแผนภูมิเริ่มต้นสำหรับธีมนี้หรือไม่?"
+
+msgid "Chart palette uploaded"
+msgstr "อัปโหลดชุดสีแผนภูมิแล้ว"
+
+msgid "Default chart palette restored"
+msgstr "คืนค่าชุดสีแผนภูมิเริ่มต้นแล้ว"
+
+msgid "Select a .color file smaller than 16 KB."
+msgstr "เลือกไฟล์ .color ที่มีขนาดเล็กกว่า 16 KB"
+
+msgid "The active visual theme has no assets directory. Install its theme files or select another theme to upload a chart palette."
+msgstr "ธีมภาพที่ใช้งานไม่มีไดเรกทอรี assets ติดตั้งไฟล์ธีมหรือเลือกธีมอื่นเพื่ออัปโหลดชุดสีแผนภูมิ"
+
+msgid "Selecting a color theme only previews its colors. Click 'Select as current theme' to activate it."
+msgstr "การเลือกธีมสีเป็นการแสดงตัวอย่างสีเท่านั้น คลิก 'เลือกเป็นธีมปัจจุบัน' เพื่อเปิดใช้งาน"
+
+msgid "Chart palettes and logos belong to the active visual theme, not the previewed color theme."
+msgstr "ชุดสีแผนภูมิและโลโก้เป็นของธีมภาพที่ใช้งาน ไม่ใช่ธีมสีที่แสดงตัวอย่าง"
+
+msgid "Color theme (preview)"
+msgstr "ชุดสี (ตัวอย่าง)"
+
+msgid "The themes storage is not writable. Check its file permissions before saving."
+msgstr "ที่เก็บธีมไม่สามารถเขียนได้ ตรวจสอบสิทธิ์ไฟล์ก่อนบันทึก"
+
+msgid "The recording will be saved with the correction."
+msgstr "การบันทึกจะถูกบันทึกพร้อมกับการแก้ไข"
+
+msgid "Create linked exercise"
+msgstr "สร้างแบบฝึกหัดที่เชื่อมโยง"
+
+msgid "Questions will be shared between both exercises. Editing a shared question affects both exercises. Continue?"
+msgstr "คำถามจะถูกใช้ร่วมกันระหว่างแบบฝึกหัดทั้งสอง การแก้ไขคำถามที่ใช้ร่วมกันจะส่งผลต่อทั้งสองแบบฝึกหัด ดำเนินการต่อหรือไม่?"
+
+msgid "Linked exercise created"
+msgstr "สร้างแบบฝึกหัดที่เชื่อมโยงแล้ว"
+
+msgid "My Files: total storage quota per user (MB)"
+msgstr "ไฟล์ของฉัน: โควตาพื้นที่จัดเก็บรวมต่อผู้ใช้ (MB)"
+
+msgid "Maximum total size in MB of personal files owned by each user. 0 means unlimited. This does not affect course quotas or BuyCourses benefits."
+msgstr "ขนาดรวมสูงสุดเป็น MB ของไฟล์ส่วนตัวที่ผู้ใช้แต่ละคนเป็นเจ้าของ 0 หมายถึงไม่จำกัด ไม่ส่งผลต่อโควตาหลักสูตรหรือสิทธิประโยชน์ BuyCourses"
+
+msgid "Dropbox: total storage quota per user (MB)"
+msgstr "Dropbox: โควตาพื้นที่จัดเก็บรวมต่อผู้ใช้ (MB)"
+
+msgid "Maximum combined size of files uploaded by one user across courses. 0 means unlimited. Recipients do not incur a second charge."
+msgstr "ขนาดรวมสูงสุดของไฟล์ที่ผู้ใช้หนึ่งคนอัปโหลดในทุกหลักสูตร 0 หมายถึงไม่จำกัด ผู้รับไม่ถูกคิดโควตาซ้ำ"
+
+msgid "Dropbox: total storage quota per course (MB)"
+msgstr "Dropbox: โควตาพื้นที่จัดเก็บรวมต่อหลักสูตร (MB)"
+
+msgid "Maximum combined size of Dropbox files for one course, including sessions. 0 means unlimited. Separate from the Documents course quota."
+msgstr "ขนาดรวมสูงสุดของไฟล์ Dropbox สำหรับหนึ่งหลักสูตร รวมเซสชัน 0 หมายถึงไม่จำกัด แยกจากโควตาเอกสารของหลักสูตร"
+
+msgid "Dropbox storage quotas are enabled. Please upload files from the new Dropbox interface."
+msgstr "เปิดใช้โควตาพื้นที่จัดเก็บ Dropbox แล้ว โปรดอัปโหลดไฟล์จากอินเทอร์เฟซ Dropbox ใหม่"
+
+msgid "Your Dropbox storage quota has been reached. Delete some sent files or contact an administrator to increase the limit."
+msgstr "โควตาพื้นที่จัดเก็บ Dropbox ของคุณเต็มแล้ว ลบไฟล์ที่ส่งบางส่วน หรือติดต่อผู้ดูแลระบบเพื่อเพิ่มขีดจำกัด"
+
+msgid "The Dropbox storage quota for this course has been reached. Delete some sent files or contact a teacher or administrator."
+msgstr "โควตาพื้นที่จัดเก็บ Dropbox ของหลักสูตรนี้เต็มแล้ว ลบไฟล์ที่ส่งบางส่วน หรือติดต่อครูหรือผู้ดูแลระบบ"
+
+msgid "This file exceeds the maximum size allowed for Dropbox. Choose a smaller file."
+msgstr "ไฟล์นี้เกินขนาดสูงสุดที่อนุญาตสำหรับ Dropbox เลือกไฟล์ที่เล็กกว่า"
+
+msgid "Show maximum score per question during the test"
+msgstr "แสดงคะแนนสูงสุดต่อคำถามระหว่างทำแบบทดสอบ"
+
+msgid "Expired certificates"
+msgstr "ใบรับรองที่หมดอายุ"
+
+msgid "Disable account"
+msgstr "ปิดใช้งานบัญชี"
+
+msgid "Disable selected accounts"
+msgstr "ปิดใช้งานบัญชีที่เลือก"
+
+msgid "Are you sure you want to disable the selected accounts?"
+msgstr "คุณแน่ใจหรือไม่ว่าต้องการปิดใช้งานบัญชีที่เลือก?"
+
+msgid "Disabled users cannot sign in until an administrator reactivates their account."
+msgstr "ผู้ใช้ที่ถูกปิดใช้งานจะไม่สามารถเข้าสู่ระบบได้จนกว่าผู้ดูแลระบบจะเปิดใช้งานบัญชีอีกครั้ง"
+
+msgid "SVG only (maximum 256 KB)"
+msgstr "SVG เท่านั้น (สูงสุด 256 KB)"
+
+msgid "The web updater must temporarily write to the whole Chamilo installation at %s to replace application code. Grant the web server write access only for the update, then restore restricted ownership and permissions. Do not use chmod 777."
+msgstr "ตัวอัปเดตเว็บต้องเขียนชั่วคราวไปยังการติดตั้ง Chamilo ทั้งหมดที่ %s เพื่อแทนที่โค้ดแอปพลิเคชัน ให้สิทธิ์เขียนแก่เว็บเซิร์ฟเวอร์เฉพาะระหว่างอัปเดต จากนั้นคืนค่าความเป็นเจ้าของและสิทธิ์ที่จำกัด ห้ามใช้ chmod 777"
+
+msgid "Example Linux command (review before running): %s"
+msgstr "ตัวอย่างคำสั่ง Linux (ตรวจสอบก่อนรัน): %s"
+
+msgid "Composer dependencies have changed or vendor/autoload.php is missing. The web updater deliberately preserves vendor/ and cannot finish this update without matching PHP dependencies. Deploy them separately as the deployment owner; do not run Composer as the web server user."
+msgstr "การพึ่งพา Composer เปลี่ยนแปลง หรือ vendor/autoload.php หายไป ตัวอัปเดตเว็บจงใจรักษา vendor/ ไว้และไม่สามารถทำให้อัปเดตนี้เสร็จได้โดยไม่มีการพึ่งพา PHP ที่ตรงกัน ปรับใช้แยกต่างหากในฐานะเจ้าของการปรับใช้ ห้ามรัน Composer ในฐานะผู้ใช้เว็บเซิร์ฟเวอร์"
+
+msgid "The staged update does not contain compiled frontend entrypoints. Use a release package with public/build assets; Yarn is not required on a correctly packaged production server."
+msgstr "อัปเดตที่เตรียมไว้ไม่มี entrypoint ส่วนหน้าที่คอมไพล์แล้ว ใช้แพ็กเกจรีลีสที่มี assets ใน public/build ไม่จำเป็นต้องมี Yarn บนเซิร์ฟเวอร์ production ที่แพ็กเกจถูกต้อง"
+
+msgid "The update package requires additional deployment steps before the installation can be considered complete. Review the warnings and install a complete release package."
+msgstr "แพ็กเกจอัปเดตต้องการขั้นตอนการปรับใช้เพิ่มเติมก่อนถือว่าการติดตั้งเสร็จสมบูรณ์ ตรวจสอบคำเตือนและติดตั้งแพ็กเกจรีลีสที่สมบูรณ์"
+
+msgid "The PHP CLI used by the web updater is missing the mbstring extension (mb_ord, mb_strlen or mb_detect_encoding). Install or enable mbstring for the CLI PHP version, check php --ini and php -m, then retry cache:clear."
+msgstr "PHP CLI ที่ตัวอัปเดตเว็บใช้ขาดส่วนขยาย mbstring (mb_ord, mb_strlen หรือ mb_detect_encoding) ติดตั้งหรือเปิดใช้ mbstring สำหรับเวอร์ชัน PHP CLI ตรวจสอบ php --ini และ php -m แล้วลอง cache:clear อีกครั้ง"
+
+msgid "Temporary update permissions"
+msgstr "สิทธิ์ชั่วคราวสำหรับการอัปเดต"
+
+msgid "The web server must temporarily write to the Chamilo code to apply this update. Review the actual installation path and account before running commands. Never use chmod 777."
+msgstr "เว็บเซิร์ฟเวอร์ต้องเขียนชั่วคราวไปยังโค้ด Chamilo เพื่อใช้อัปเดตนี้ ตรวจสอบพาธการติดตั้งและบัญชีจริงก่อนรันคำสั่ง ห้ามใช้ chmod 777"
+
+msgid "Restore permissions after the update"
+msgstr "คืนค่าสิทธิ์หลังอัปเดต"
+
+msgid "These commands use the original root and var directory owners captured at the first apply-plan check. They are examples only: do not run recursive ownership changes on installations with mixed file ownership. Restore ACLs and file modes separately if necessary."
+msgstr "คำสั่งเหล่านี้ใช้เจ้าของไดเรกทอรี root และ var เดิมที่บันทึกไว้ในการตรวจสอบ apply-plan ครั้งแรก เป็นเพียงตัวอย่างเท่านั้น ห้ามเปลี่ยนความเป็นเจ้าของแบบ recursive บนการติดตั้งที่มีความเป็นเจ้าของไฟล์ผสม คืนค่า ACL และโหมดไฟล์แยกต่างหากหากจำเป็น"
+
+msgid "The original ownership snapshot could not be saved. Record ownership manually before changing permissions."
+msgstr "ไม่สามารถบันทึกสแนปช็อตความเป็นเจ้าของเดิมได้ บันทึกความเป็นเจ้าของด้วยตนเองก่อนเปลี่ยนสิทธิ์"
+
+msgid "Only use these example commands if the installation originally had uniform ownership. Restore any mixed ownership or ACLs from your own backup."
+msgstr "ใช้คำสั่งตัวอย่างเหล่านี้เฉพาะเมื่อการติดตั้งเดิมมีความเป็นเจ้าของสม่ำเสมอ คืนค่าความเป็นเจ้าของผสมหรือ ACL จากข้อมูลสำรองของคุณเอง"
+
+msgid "Database migrations can modify the database. Select them only after confirming backups and permissions."
+msgstr "การย้ายฐานข้อมูลสามารถแก้ไขฐานข้อมูลได้ เลือกเฉพาะหลังจากยืนยันการสำรองข้อมูลและสิทธิ์แล้ว"
+
+msgid "These commands can modify the cache or the database. Confirm backups before continuing."
+msgstr "คำสั่งเหล่านี้สามารถแก้ไขแคชหรือฐานข้อมูลได้ ยืนยันการสำรองข้อมูลก่อนดำเนินการต่อ"
+
+msgid "I understand that database migrations can modify the database."
+msgstr "ฉันเข้าใจว่าการย้ายฐานข้อมูลสามารถแก้ไขฐานข้อมูลได้"
+
+msgid "Post-apply actions are blocked because the release package readiness checks failed. Resolve those errors and review post-apply checks again."
+msgstr "การดำเนินการหลัง apply ถูกบล็อกเนื่องจากตรวจสอบความพร้อมของแพ็กเกจรีลีสไม่ผ่าน แก้ไขข้อผิดพลาดเหล่านั้นและตรวจสอบ post-apply อีกครั้ง"
+
+msgid "The import finished, but some content could not be restored: %s"
+msgstr "การนำเข้าเสร็จสิ้น แต่ไม่สามารถกู้คืนเนื้อหาบางส่วนได้: %s"
+
+msgid "SCORM learning paths were not imported. To import them, enable SCORM import within course import in the learning path settings."
+msgstr "ไม่ได้นำเข้าเส้นทางการเรียนรู้ SCORM หากต้องการนำเข้า ให้เปิดการนำเข้า SCORM ในการนำเข้าหลักสูตรในการตั้งค่าเส้นทางการเรียนรู้"
+
+msgid "Number of users by language"
+msgstr "จำนวนผู้ใช้ตามภาษา"
+
+msgid "All languages"
+msgstr "ทุกภาษา"
+
+msgid "Select a ZIP file smaller than 10 MB."
+msgstr "เลือกไฟล์ ZIP ที่มีขนาดเล็กกว่า 10 MB"
+
+msgid "Color theme imported"
+msgstr "นำเข้าชุดสีแล้ว"
+
+msgid "Theme renamed"
+msgstr "เปลี่ยนชื่อธีมแล้ว"
+
+msgid "Delete color theme"
+msgstr "ลบชุดสี"
+
+msgid "Delete this theme permanently? This is only possible when it is not in use."
+msgstr "ลบธีมนี้ถาวรหรือไม่? ทำได้เฉพาะเมื่อไม่ได้ใช้งาน"
+
+msgid "Theme deleted"
+msgstr "ลบธีมแล้ว"
+
+msgid "Import color theme ZIP"
+msgstr "นำเข้า ZIP ชุดสี"
+
+msgid "New theme name"
+msgstr "ชื่อธีมใหม่"
+
+msgid "Import theme ZIP"
+msgstr "นำเข้าธีม ZIP"
+
+msgid "Export theme ZIP"
+msgstr "ส่งออกธีม ZIP"
+
+msgid "Rename theme"
+msgstr "เปลี่ยนชื่อธีม"
+
+msgid "Delete theme"
+msgstr "ลบธีม"
+
+msgid "Certificates whose validity period has ended."
+msgstr "ใบรับรองที่หมดระยะเวลาความถูกต้องแล้ว"
+
+msgid "External ID"
+msgstr "รหัสภายนอก"
+
+msgid "Generate TXT"
+msgstr "สร้าง TXT"
+
+msgid "Generate XLSX"
+msgstr "สร้าง XLSX"
+
+msgid "Allow inviting non-friends to social groups"
+msgstr "อนุญาตให้เชิญผู้ที่ไม่ใช่เพื่อนเข้ากลุ่มโซเชียล"
+
+msgid "By default (off), the admin or moderator of a social group can only invite their own friends to it. Enable this to let them invite any user of the platform."
+msgstr "โดยค่าเริ่มต้น (ปิด) ผู้ดูแลระบบหรือผู้ดูแลกลุ่มโซเชียลสามารถเชิญได้เฉพาะเพื่อนของตนเองเท่านั้น เปิดใช้งานตัวเลือกนี้เพื่อให้เชิญผู้ใช้ใดก็ได้บนแพลตฟอร์ม"
+
+msgid "Some of the selected users cannot be invited and were skipped"
+msgstr "ผู้ใช้ที่เลือกบางรายไม่สามารถเชิญได้และถูกข้ามไป"
+
+msgid "Your first message in this thread must contain at least %d words (currently %d)."
+msgstr "ข้อความแรกของคุณในเธรดนี้ต้องมีอย่างน้อย %d คำ (ปัจจุบันมี %d)"
+
+msgid "Your next messages in this thread must contain at least %d words (currently %d)."
+msgstr "ข้อความถัดไปของคุณในเธรดนี้ต้องมีอย่างน้อย %d คำ (ปัจจุบันมี %d)"
+
+msgid "Share of the thread's posts"
+msgstr "สัดส่วนโพสต์ของเธรด"
+
+msgid "AI course analyzer is disabled for this course."
+msgstr "เครื่องมือวิเคราะห์หลักสูตรด้วย AI ถูกปิดใช้งานสำหรับหลักสูตรนี้"
+
+msgid "AI-assisted skills mapping"
+msgstr "การจับคู่ทักษะด้วยความช่วยเหลือของ AI"
+
+msgid "Add selected skills to referential and Gradebook"
+msgstr "เพิ่มทักษะที่เลือกไปยังกรอบอ้างอิงและสมุดคะแนน"
+
+msgid "Analyzing course, please wait…"
+msgstr "กำลังวิเคราะห์หลักสูตร กรุณารอสักครู่…"
+
+msgid "Back to AI course analyzer"
+msgstr "กลับไปยังเครื่องมือวิเคราะห์หลักสูตรด้วย AI"
+
+msgid "Course content and existing skills may be sent to an external AI provider. Only continue if sharing is authorized."
+msgstr "เนื้อหาหลักสูตรและทักษะที่มีอยู่อาจถูกส่งไปยังผู้ให้บริการ AI ภายนอก ดำเนินการต่อเฉพาะเมื่อได้รับอนุญาตให้แชร์ข้อมูล"
+
+msgid "Criteria"
+msgstr "เกณฑ์"
+
+msgid "Existing skill"
+msgstr "ทักษะที่มีอยู่"
+
+msgid "Match course content with existing skills or propose new skills for administrator approval."
+msgstr "จับคู่เนื้อหาหลักสูตรกับทักษะที่มีอยู่ หรือเสนอทักษะใหม่เพื่อให้ผู้ดูแลระบบอนุมัติ"
+
+msgid "New skill"
+msgstr "ทักษะใหม่"
+
+msgid "Only a platform administrator can create new skills."
+msgstr "มีเพียงผู้ดูแลแพลตฟอร์มเท่านั้นที่สามารถสร้างทักษะใหม่ได้"
+
+msgid "Parent skill"
+msgstr "ทักษะหลัก"
+
+msgid "Review all suggestions before adding skills. AI suggestions never change the referential automatically."
+msgstr "ตรวจสอบข้อเสนอแนะทั้งหมดก่อนเพิ่มทักษะ ข้อเสนอจาก AI จะไม่เปลี่ยนแปลงกรอบอ้างอิงโดยอัตโนมัติ"
+
+msgid "Review suggested skills"
+msgstr "ตรวจสอบทักษะที่แนะนำ"
+
+msgid "Suggest skills for this course"
+msgstr "แนะนำทักษะสำหรับหลักสูตรนี้"
+
+msgid "The selected session is used for analysis. Approved skills are attached to the main course Gradebook."
+msgstr "เซสชันที่เลือกใช้สำหรับการวิเคราะห์ ทักษะที่อนุมัติแล้วจะถูกแนบกับสมุดคะแนนของหลักสูตรหลัก"
+
+msgid "You can review suggestions, but you do not have permission to assign skills to Gradebook."
+msgstr "คุณสามารถตรวจสอบข้อเสนอแนะได้ แต่ไม่มีสิทธิ์กำหนดทักษะไปยังสมุดคะแนน"
+
+msgid "Invalid JSON syntax"
+msgstr "ไวยากรณ์ JSON ไม่ถูกต้อง"
+
+msgid "Conversations"
+msgstr "การสนทนา"
+
+msgid "Published and archived trees are read-only. To make changes, duplicate the tree, edit the new draft, and publish it. Publishing a new tree automatically archives the previously published tree for the same portal."
+msgstr "ต้นไม้ที่เผยแพร่และเก็บถาวรแล้วเป็นแบบอ่านอย่างเดียว หากต้องการแก้ไข ให้ทำซ้ำต้นไม้ แก้ไขฉบับร่างใหม่ แล้วเผยแพร่ การเผยแพร่ต้นไม้ใหม่จะเก็บถาวรต้นไม้ที่เผยแพร่ก่อนหน้าสำหรับพอร์ทัลเดียวกันโดยอัตโนมัติ"
+
+msgid "Use View conversations on any tree to review its conversation logs, even when the count is zero."
+msgstr "ใช้ดูการสนทนาบนต้นไม้ใดก็ได้เพื่อตรวจสอบบันทึกการสนทนา แม้จำนวนจะเป็นศูนย์"
+
+msgid "Download an example file, edit its questions and options, then import it. The examples work without an existing ticket project; add ticket escalation after importing if needed."
+msgstr "ดาวน์โหลดไฟล์ตัวอย่าง แก้ไขคำถามและตัวเลือก แล้วนำเข้า ไฟล์ตัวอย่างใช้งานได้โดยไม่ต้องมีโครงการตั๋วที่มีอยู่ เพิ่มการยกระดับตั๋วหลังนำเข้าหากจำเป็น"
+
+msgid "Download JSON example"
+msgstr "ดาวน์โหลดตัวอย่าง JSON"
+
+msgid "Download CSV example"
+msgstr "ดาวน์โหลดตัวอย่าง CSV"
+
+msgid "Page backgrounds"
+msgstr "พื้นหลังหน้า"
+
+msgid "Images shown at the bottom of some pages, repeated horizontally. Upload a PNG, JPEG or WebP image (2 MB maximum) to replace one, or hide it."
+msgstr "รูปภาพที่แสดงด้านล่างของบางหน้า ทำซ้ำในแนวนอน อัปโหลดรูป PNG, JPEG หรือ WebP (สูงสุด 2 MB) เพื่อแทนที่ หรือซ่อนรูป"
+
+msgid "Uploaded image"
+msgstr "รูปที่อัปโหลด"
+
+msgid "Image of the theme"
+msgstr "รูปภาพของธีม"
+
+msgid "Restore the image of the theme"
+msgstr "คืนค่ารูปภาพของธีม"
+
+msgid "Select a PNG, JPEG or WebP image smaller than 2 MB."
+msgstr "เลือกรูป PNG, JPEG หรือ WebP ที่มีขนาดเล็กกว่า 2 MB"
+
+msgid "Delete the uploaded image and restore the image of the theme?"
+msgstr "ลบรูปที่อัปโหลดและคืนค่ารูปภาพของธีมหรือไม่?"
+
+msgid "Theme image restored"
+msgstr "คืนค่ารูปภาพของธีมแล้ว"
+
+msgid "Login page (visitors who are not signed in)"
+msgstr "หน้าเข้าสู่ระบบ (ผู้เยี่ยมชมที่ยังไม่ได้ลงชื่อเข้าใช้)"
+
+msgid "Interface of signed-in users"
+msgstr "อินเทอร์เฟซของผู้ใช้ที่ลงชื่อเข้าใช้แล้ว"
+
+msgid "Too many results. Please refine your search."
+msgstr "ผลลัพธ์มากเกินไป กรุณาปรับการค้นหาให้แคบลง"
+
+msgid "Password fortress: visual preview"
+msgstr "ป้อมปราการรหัสผ่าน: ตัวอย่างภาพ"
+
+msgid "Try an example password to explore the visual indicator. Do not enter a real password here."
+msgstr "ลองใช้รหัสผ่านตัวอย่างเพื่อสำรวจตัวบ่งชี้ภาพ อย่าใส่รหัสผ่านจริงที่นี่"
+
+msgid "Example password"
+msgstr "รหัสผ่านตัวอย่าง"
+
+msgid "Show or hide example password"
+msgstr "แสดงหรือซ่อนรหัสผ่านตัวอย่าง"
+
+msgid "Illustration only. Passwords are not submitted or stored, and the existing security rules still apply."
+msgstr "เพื่อประกอบภาพเท่านั้น รหัสผ่านจะไม่ถูกส่งหรือจัดเก็บ และกฎความปลอดภัยที่มีอยู่ยังคงใช้บังคับ"
+
+msgid "Illustration only. The configured password policy is enforced by the existing form validation."
+msgstr "เพื่อประกอบภาพเท่านั้น นโยบายรหัสผ่านที่กำหนดไว้จะถูกบังคับใช้โดยการตรวจสอบฟอร์มที่มีอยู่"
+
+msgid "Unprotected"
+msgstr "ไม่มีการป้องกัน"
+
+msgid "Fence"
+msgstr "รั้ว"
+
+msgid "Palisade"
+msgstr "รั้วไม้"
+
+msgid "Stone walls"
+msgstr "กำแพงหิน"
+
+msgid "Castle"
+msgstr "ปราสาท"
+
+msgid "Fortified castle"
+msgstr "ปราสาทเสริมความแข็งแกร่ง"
+
+msgid "Visual guide only"
+msgstr "คู่มือภาพเท่านั้น"
+
+msgid "Treasure stolen"
+msgstr "สมบัติถูกขโมย"
+
+msgid "Attack blocked"
+msgstr "การโจมตีถูกสกัดกั้น"
+
+msgid "Automation"
+msgstr "ระบบอัตโนมัติ"
+
+msgid "Configure actions to run when the course opens or closes."
+msgstr "กำหนดการดำเนินการที่จะทำงานเมื่อหลักสูตรเปิดหรือปิด"
+
+msgid "Course opens now"
+msgstr "หลักสูตรเปิดตอนนี้"
+
+msgid "Course ends now"
+msgstr "หลักสูตรสิ้นสุดตอนนี้"
+
+msgid "Add action"
+msgstr "เพิ่มการดำเนินการ"
+
+msgid "Configured actions"
+msgstr "การดำเนินการที่กำหนดไว้"
+
+msgid "No actions configured"
+msgstr "ยังไม่มีการกำหนดการดำเนินการ"
+
+msgid "Make content visible"
+msgstr "ทำให้เนื้อหามองเห็นได้"
+
+msgid "Make content invisible"
+msgstr "ทำให้เนื้อหามองไม่เห็น"
+
+msgid "Send survey invitation"
+msgstr "ส่งคำเชิญทำแบบสำรวจ"
+
+msgid "Send certificates to students"
+msgstr "ส่งใบรับรองให้นักเรียน"
+
+msgid "Change course visibility"
+msgstr "เปลี่ยนการมองเห็นหลักสูตร"
+
+msgid "Execute the configured course actions now? Completed actions will not run again."
+msgstr "ดำเนินการตามการดำเนินการของหลักสูตรที่กำหนดไว้ตอนนี้หรือไม่ การดำเนินการที่เสร็จแล้วจะไม่ทำงานอีก"
+
+msgid "Unable to load automation"
+msgstr "ไม่สามารถโหลดระบบอัตโนมัติได้"
+
+msgid "Automation action failed"
+msgstr "การดำเนินการอัตโนมัติล้มเหลว"
+
+msgid "pending"
+msgstr "รอดำเนินการ"
+
+msgid "running"
+msgstr "กำลังทำงาน"
+
+msgid "success"
+msgstr "สำเร็จ"
+
+msgid "This action is already configured."
+msgstr "การดำเนินการนี้ถูกกำหนดไว้แล้ว"
+
+msgid "Personality survey"
+msgstr "แบบสำรวจบุคลิกภาพ"
+
+msgid "Personality surveys use preference categories and do not generate grades."
+msgstr "แบบสำรวจบุคลิกภาพใช้หมวดหมู่ความชอบและไม่สร้างเกรด"
+
+msgid "Personality categories"
+msgstr "หมวดหมู่บุคลิกภาพ"
+
+msgid "Define preference categories before adding personality questions. Each answer option must belong to a category."
+msgstr "กำหนดหมวดหมู่ความชอบก่อนเพิ่มคำถามบุคลิกภาพ ตัวเลือกคำตอบแต่ละข้อต้องอยู่ในหมวดหมู่"
+
+msgid "Personality category"
+msgstr "หมวดหมู่บุคลิกภาพ"
+
+msgid "Select a personality category for every answer option. The survey will display a preference profile, not a grade."
+msgstr "เลือกหมวดหมู่บุคลิกภาพสำหรับตัวเลือกคำตอบทุกข้อ แบบสำรวจจะแสดงโปรไฟล์ความชอบ ไม่ใช่เกรด"
+
+msgid "Every personality option must have a valid category."
+msgstr "ตัวเลือกบุคลิกภาพทุกข้อต้องมีหมวดหมู่ที่ถูกต้อง"
+
+msgid "Could not add category"
+msgstr "ไม่สามารถเพิ่มหมวดหมู่ได้"
+
+msgid "Category choice"
+msgstr "ตัวเลือกหมวดหมู่"
+
+msgid "Most / least agreement"
+msgstr "เห็นด้วยมากที่สุด / น้อยที่สุด"
+
+msgid "Agreement scale"
+msgstr "มาตราส่วนความเห็นด้วย"
+
+msgid "Preference ranking"
+msgstr "การจัดอันดับความชอบ"
+
+msgid "Survey type"
+msgstr "ประเภทแบบสำรวจ"
+
+msgid "Preference scores are descriptive, not grades or a clinical assessment."
+msgstr "คะแนนความชอบเป็นเชิงพรรณนา ไม่ใช่เกรดหรือการประเมินทางคลินิก"
+
+msgid "Preference score"
+msgstr "คะแนนความชอบ"
+
+msgid "Your personality profile"
+msgstr "โปรไฟล์บุคลิกภาพของคุณ"
+
+msgid "Personality profile — all learners"
+msgstr "โปรไฟล์บุคลิกภาพ — ผู้เรียนทั้งหมด"
+
+msgid "Most like me"
+msgstr "เหมือนฉันมากที่สุด"
+
+msgid "Least like me"
+msgstr "เหมือนฉันน้อยที่สุด"
+
+msgid "Use the arrows to rank these options from most to least preferred."
+msgstr "ใช้ลูกศรจัดอันดับตัวเลือกเหล่านี้จากที่ชอบมากที่สุดไปน้อยที่สุด"
+
+msgid "Select rating"
+msgstr "เลือกระดับคะแนน"
+
+msgid "Download configuration for debugging"
+msgstr "ดาวน์โหลดการกำหนดค่าเพื่อดีบัก"
+
+msgid "The download excludes confidential values. Review the file before sharing it."
+msgstr "ไฟล์ที่ดาวน์โหลดไม่รวมค่าที่เป็นความลับ โปรดตรวจสอบไฟล์ก่อนแชร์"
+
+msgid "The selected file is empty."
+msgstr "ไฟล์ที่เลือกว่างเปล่า"
+
+msgid "ZIP uploads are unavailable on this server."
+msgstr "ไม่สามารถอัปโหลด ZIP บนเซิร์ฟเวอร์นี้ได้"
+
+msgid "The selected ZIP file is invalid."
+msgstr "ไฟล์ ZIP ที่เลือกไม่ถูกต้อง"
+
+msgid "The selected ZIP file contains no non-empty files."
+msgstr "ไฟล์ ZIP ที่เลือกไม่มีไฟล์ที่มีเนื้อหา"
+
+msgid "Teachers can use JavaScript in WYSIWYG editors"
+msgstr "ครูสามารถใช้ JavaScript ในตัวแก้ไข WYSIWYG ได้"
+
+msgid "When disabled, apply the teacher HTMLPurifier profile to content that was explicitly marked as trusted teacher HTML. Scripts and unsafe HTML attributes are removed from those paths. This is a global setting for all access URLs."
+msgstr "เมื่อปิดใช้งาน ให้ใช้โปรไฟล์ HTMLPurifier ของครูกับเนื้อหาที่ทำเครื่องหมายไว้ชัดเจนว่าเป็น HTML ที่เชื่อถือได้ของครู สคริปต์และแอตทริบิวต์ HTML ที่ไม่ปลอดภัยจะถูกลบออกจากเส้นทางเหล่านั้น นี่เป็นการตั้งค่าส่วนกลางสำหรับ URL การเข้าถึงทั้งหมด"
+
+msgid "Already attempted"
+msgstr "พยายามแล้ว"
+
+msgid "Show learners the time spent in the course"
+msgstr "แสดงเวลาที่ใช้ในรายวิชาให้ผู้เรียนเห็น"
+
+msgid "Time spent clock can be changed by course"
+msgstr "นาฬิกาเวลาที่ใช้สามารถเปลี่ยนได้ตามรายวิชา"
+
+msgid "Display, on every page of a course including the learning paths, a clock showing learners the total time they have spent in the course, as counted by the course tracking. It keeps running while the learner is active and stops after the maximum inactivity time considered by the tracking."
+msgstr "แสดงนาฬิกาในทุกหน้าของรายวิชา รวมถึงเส้นทางการเรียนรู้ เพื่อให้ผู้เรียนเห็นเวลาทั้งหมดที่ใช้ในรายวิชาตามที่ระบบติดตามรายวิชาบันทึก นาฬิกาจะเดินต่อเมื่อผู้เรียนใช้งานอยู่ และหยุดหลังพ้นเวลาไม่ใช้งานสูงสุดที่ระบบติดตามกำหนด"
+
+msgid "When enabled, teachers can choose in the course settings whether their course shows learners the time spent in the course, instead of following the platform setting."
+msgstr "เมื่อเปิดใช้งาน ครูสามารถเลือกในการตั้งค่ารายวิชาได้ว่าจะแสดงเวลาที่ใช้ในรายวิชาให้ผู้เรียนเห็นหรือไม่ แทนที่จะตามการตั้งค่าของแพลตฟอร์ม"
+
+msgid "Access conditions before a test"
+msgstr "เงื่อนไขการเข้าถึงก่อนทำแบบทดสอบ"
+
+msgid "Lets teachers keep a test, such as a final exam, closed until the learner has spent a minimum time in the course and has filled in a required profile field."
+msgstr "ให้ครูสามารถปิดแบบทดสอบ เช่น ข้อสอบปลายภาค จนกว่าผู้เรียนจะใช้เวลาในรายวิชาอย่างน้อยตามที่กำหนด และกรอกฟิลด์โปรไฟล์ที่จำเป็นแล้ว"
+
+msgid "You do not meet the conditions to start this test yet."
+msgstr "คุณยังไม่ผ่านเงื่อนไขในการเริ่มแบบทดสอบนี้"
+
+msgid "Access conditions"
+msgstr "เงื่อนไขการเข้าถึง"
+
+msgid "The learner can only start the test once these conditions are met. Teachers are not concerned."
+msgstr "ผู้เรียนจะเริ่มแบบทดสอบได้เมื่อผ่านเงื่อนไขเหล่านี้เท่านั้น ครูไม่ได้รับผลกระทบ"
+
+msgid "Time spent in the course, as the course reports count it. 0 sets no minimum."
+msgstr "เวลาที่ใช้ในรายวิชาตามที่รายงานของรายวิชาบันทึก ค่า 0 หมายถึงไม่กำหนดขั้นต่ำ"
+
+msgid "Minimum time in the course before starting the test (in minutes)"
+msgstr "เวลาขั้นต่ำในรายวิชาก่อนเริ่มแบบทดสอบ (เป็นนาที)"
+
+msgid "Profile field required before starting the test"
+msgstr "ฟิลด์โปรไฟล์ที่ต้องกรอกก่อนเริ่มแบบทดสอบ"
+
+msgid "The learner can choose not to fill in this field"
+msgstr "ผู้เรียนสามารถเลือกไม่กรอกฟิลด์นี้ได้"
+
+msgid "Question asked to the learner, answered with Yes or No. No starts the test without the field."
+msgstr "คำถามที่ถามผู้เรียน ตอบด้วย ใช่ หรือ ไม่ใช่ การตอบ ไม่ใช่ จะเริ่มแบบทดสอบโดยไม่กรอกฟิลด์"
+
+msgid "Question asked before filling in the field"
+msgstr "คำถามที่ถามก่อนกรอกฟิลด์"
+
+msgid "You must spend {0} more in this course before starting this test."
+msgstr "คุณต้องใช้เวลาอีก {0} ในรายวิชานี้ก่อนเริ่มแบบทดสอบนี้"
+
+msgid "Time spent in the course: {0} of {1}"
+msgstr "เวลาที่ใช้ในรายวิชา: {0} จาก {1}"
+
+msgid "Your {0} is required to start this test."
+msgstr "ต้องมี {0} ของคุณเพื่อเริ่มแบบทดสอบนี้"
+
+msgid "Digits only"
+msgstr "ตัวเลขเท่านั้น"
+
+msgid "Please enter at least 3 digits."
+msgstr "กรุณาใส่ตัวเลขอย่างน้อย 3 หลัก"
+
+msgid "The value could not be saved."
+msgstr "ไม่สามารถบันทึกค่าได้"
+
+msgid "{0} h {1} min"
+msgstr "{0} ชม. {1} นาที"
+
+msgid "Access conditions in JSON"
+msgstr "เงื่อนไขการเข้าถึงในรูปแบบ JSON"
+
+msgid "The saved JSON is invalid. Edit it, or save the fields above to replace it."
+msgstr "JSON ที่บันทึกไว้ไม่ถูกต้อง แก้ไข หรือบันทึกฟิลด์ด้านบนเพื่อแทนที่"
+
+msgid "Edit the JSON"
+msgstr "แก้ไข JSON"
+
+msgid "The JSON of the access conditions must be a JSON object."
+msgstr "JSON ของเงื่อนไขการเข้าถึงต้องเป็นอ็อบเจ็กต์ JSON"
+
+msgid "Enable the CAS sign-in button when the server and portal URL are correctly configured."
+msgstr "เปิดปุ่มเข้าสู่ระบบ CAS เมื่อกำหนดค่าเซิร์ฟเวอร์และ URL พอร์ทัลถูกต้องแล้ว"
+
+msgid "Use false to disable automatic creation, platform to use CAS attributes, or extldap to use the configured LDAP directory."
+msgstr "ใช้ false เพื่อปิดการสร้างอัตโนมัติ, platform เพื่อใช้แอตทริบิวต์ CAS หรือ extldap เพื่อใช้ไดเรกทอรี LDAP ที่กำหนดค่าไว้"
+
+msgid "Select CAS1, CAS2 (default), or CAS3. TLS is always required. The legacy SAML 1.1 protocol is not supported."
+msgstr "เลือก CAS1, CAS2 (ค่าเริ่มต้น) หรือ CAS3 ต้องใช้ TLS เสมอ ไม่รองรับโปรโตคอล SAML 1.1 แบบเดิม"
+
+msgid "Update the first name, last name and email from the configured LDAP directory over verified LDAPS. Roles and passwords are never synchronized by CAS."
+msgstr "อัปเดตชื่อ นามสกุล และอีเมลจากไดเรกทอรี LDAP ที่กำหนดค่าไว้ผ่าน LDAPS ที่ตรวจสอบแล้ว บทบาทและรหัสผ่านจะไม่ถูกซิงค์โดย CAS"
+
+msgid "User authentication method not allowed"
+msgstr "ไม่อนุญาตวิธีการยืนยันตัวตนของผู้ใช้"
+
+msgid "Two-factor authentication is required for this account."
+msgstr "บัญชีนี้ต้องใช้การยืนยันตัวตนสองขั้นตอน"
+
+msgid "Migration completed with warnings"
+msgstr "การย้ายข้อมูลเสร็จสิ้นพร้อมคำเตือน"
+
+msgid "Recoverable data issues recorded:"
+msgstr "บันทึกปัญหาข้อมูลที่กู้คืนได้:"
+
+msgid "Review affected content before use. The full report is available on the server at:"
+msgstr "ตรวจสอบเนื้อหาที่ได้รับผลกระทบก่อนใช้งาน รายงานฉบับเต็มอยู่บนเซิร์ฟเวอร์ที่:"
+
+msgid "Unable to summarize migration data issues. Ask the server administrator to check var/log/migration-data-issues."
+msgstr "ไม่สามารถสรุปปัญหาข้อมูลจากการย้ายได้ ขอให้ผู้ดูแลเซิร์ฟเวอร์ตรวจสอบ var/log/migration-data-issues"
+
+msgid "Download the migration report (global administrator login required)"
+msgstr "ดาวน์โหลดรายงานการย้ายข้อมูล (ต้องเข้าสู่ระบบด้วยบัญชีผู้ดูแลระบบส่วนกลาง)"
+
+msgid "Assign scores"
+msgstr "กำหนดคะแนน"
+
+msgid "Assign these scores to the selected questions?"
+msgstr "กำหนดคะแนนเหล่านี้ให้กับคำถามที่เลือกหรือไม่?"
+
+msgid "Below-full-score attempts"
+msgstr "ครั้งที่ทำได้คะแนนไม่เต็ม"
+
+msgid "Edit classification"
+msgstr "แก้ไขการจัดประเภท"
+
+msgid "Full-score attempts"
+msgstr "ครั้งที่ทำได้คะแนนเต็ม"
+
+msgid "Occurrences"
+msgstr "จำนวนครั้งที่เกิดขึ้น"
+
+msgid "Only unused single-answer questions owned by this context can receive bulk scores."
+msgstr "เฉพาะคำถามแบบคำตอบเดียวที่ยังไม่ได้ใช้และเป็นของบริบทนี้เท่านั้นที่สามารถรับคะแนนแบบกลุ่มได้"
+
+msgid "Question classification updated"
+msgstr "อัปเดตการจัดประเภทคำถามแล้ว"
+
+msgid "Question scores updated"
+msgstr "อัปเดตคะแนนคำถามแล้ว"
+
+msgid "Questions in test"
+msgstr "คำถามในแบบทดสอบ"
+
+msgid "Statistics count completed, graded attempts in this course and session, using the current maximum question score. Partial scores count as below full score."
+msgstr "สถิติจะนับเฉพาะครั้งที่ทำเสร็จและให้คะแนนแล้วในรายวิชานี้และเซสชันนี้ โดยใช้คะแนนสูงสุดปัจจุบันของคำถาม คะแนนบางส่วนนับเป็นคะแนนไม่เต็ม"
+
+msgid "Antivirus scan report"
+msgstr "รายงานการสแกนแอนตี้ไวรัส"
+
+msgid "Enable antivirus upload scanning"
+msgstr "เปิดใช้การสแกนแอนตี้ไวรัสเมื่ออัปโหลด"
+
+msgid "Require a successful ClamAV scan for protected upload paths. Configure the daemon before enabling this setting. This setting is global for all access URLs."
+msgstr "ต้องสแกนด้วย ClamAV สำเร็จสำหรับเส้นทางการอัปโหลดที่ได้รับการป้องกัน กำหนดค่า daemon ก่อนเปิดใช้การตั้งค่านี้ การตั้งค่านี้ใช้ร่วมกันทั่วทั้งทุก URL การเข้าถึง"
+
+msgid "Infected"
+msgstr "ติดเชื้อ"
+
+msgid "Scan error"
+msgstr "ข้อผิดพลาดในการสแกน"
+
+msgid "Threat"
+msgstr "ภัยคุกคาม"
+
+msgid "Size (bytes)"
+msgstr "ขนาด (ไบต์)"
+
+msgid "Export includes up to 10000 matching scans. Dates are in UTC."
+msgstr "การส่งออกครอบคลุมการสแกนที่ตรงกันสูงสุด 10000 รายการ วันที่เป็นเวลา UTC"
+
+msgid "File upload rejected by antivirus."
+msgstr "การอัปโหลดไฟล์ถูกปฏิเสธโดยแอนตี้ไวรัส"
+
+msgid "File upload rejected: antivirus scan could not be completed."
+msgstr "การอัปโหลดไฟล์ถูกปฏิเสธ: ไม่สามารถสแกนแอนตี้ไวรัสให้เสร็จสิ้นได้"
+
+msgid "File upload rejected: antivirus audit is unavailable."
+msgstr "การอัปโหลดไฟล์ถูกปฏิเสธ: การตรวจสอบแอนตี้ไวรัสไม่พร้อมใช้งาน"
+
+msgid "Session ID"
+msgstr "รหัสเซสชัน"
+
+msgid "Each row represents a scan, not necessarily a separate upload."
+msgstr "แต่ละแถวแทนการสแกนหนึ่งครั้ง ไม่จำเป็นต้องเป็นการอัปโหลดแยกต่างหาก"
+
+msgid "Total scans"
+msgstr "จำนวนการสแกนทั้งหมด"
+
+msgid "No threat detected"
+msgstr "ไม่พบภัยคุกคาม"
+
+msgid "HTTP upload"
+msgstr "การอัปโหลด HTTP"
+
+msgid "Resource storage"
+msgstr "ที่เก็บทรัพยากร"
+
+msgid "Asset storage"
+msgstr "ที่เก็บแอสเซท"
+
+msgid "ZIP entry"
+msgstr "รายการใน ZIP"
+
+msgid "SCORM package"
+msgstr "แพ็กเกจ SCORM"
+
+msgid "SCORM entry"
+msgstr "รายการ SCORM"
+
+msgid "((user_first_name)),<br /><br />You have obtained the certificate of the course ((course_title)).<br />You can view it here: ((certificate_link))"
+msgstr "((user_first_name)),<br /><br />คุณได้รับใบรับรองของรายวิชา ((course_title)) แล้ว<br />คุณสามารถดูได้ที่นี่: ((certificate_link))"
+
+msgid "Learners who reached the minimum certification score ({0}%) are highlighted in green."
+msgstr "ผู้เรียนที่ถึงคะแนนขั้นต่ำสำหรับการรับรอง ({0}%) จะถูกไฮไลต์ด้วยสีเขียว"
+
+msgid "List by documents"
+msgstr "รายการตามเอกสาร"
+
+msgid "List by users"
+msgstr "รายการตามผู้ใช้"
+
+msgid "%s Completed"
+msgstr "%s เสร็จสิ้น"
+
+msgid "Received invitations"
+msgstr "คำเชิญที่ได้รับ"
+
+msgid "Quick test: %s"
+msgstr "แบบทดสอบด่วน: %s"
+
+msgid "Quick test: Document"
+msgstr "แบบทดสอบด่วน: เอกสาร"
+
+msgid "Invitation history"
+msgstr "ประวัติคำเชิญ"
+
+msgid "No invitation history found"
+msgstr "ไม่พบประวัติคำเชิญ"
+
+msgid "Invitation history records messages accepted by Chamilo, not confirmed email delivery."
+msgstr "ประวัติคำเชิญบันทึกข้อความที่ Chamilo ยอมรับแล้ว ไม่ใช่การยืนยันการส่งอีเมล"
+
+msgid "Additional email addresses"
+msgstr "ที่อยู่อีเมลเพิ่มเติม"
+
+msgid "Enter up to 50 external email addresses separated by commas, semicolons or line breaks. Existing invitations are not resent unless requested."
+msgstr "ป้อนที่อยู่อีเมลภายนอกได้สูงสุด 50 ที่อยู่ คั่นด้วยเครื่องหมายจุลภาค อัฒภาค หรือขึ้นบรรทัดใหม่ คำเชิญที่มีอยู่แล้วจะไม่ถูกส่งซ้ำ เว้นแต่จะร้องขอ"
+
+msgid "Automatically invite newly enrolled learners"
+msgstr "เชิญผู้เรียนที่ลงทะเบียนใหม่โดยอัตโนมัติ"
+
+msgid "New enrollments are processed by the scheduled survey invitation command while the survey is open."
+msgstr "การลงทะเบียนใหม่จะถูกประมวลผลโดยคำสั่งเชิญแบบสำรวจตามกำหนดเวลาในขณะที่แบบสำรวจยังเปิดอยู่"
+
+msgid "Some external invitations could not be sent. Check the mail configuration and retry the failed recipients."
+msgstr "ไม่สามารถส่งคำเชิญภายนอกบางรายการได้ ตรวจสอบการตั้งค่าอีเมลแล้วลองส่งใหม่ให้ผู้รับที่ล้มเหลว"
+
+msgid "Subscription column in the learner sessions report"
+msgstr "คอลัมน์การสมัครในรายงานเซสชันของผู้เรียน"
+
+msgid "In the reporting page of a learner, add a column to the list of session courses to subscribe the learner to a course of the session or unsubscribe them from it, one course at a time or several at once."
+msgstr "ในหน้ารายงานของผู้เรียน เพิ่มคอลัมน์ในรายการหลักสูตรของเซสชัน เพื่อลงทะเบียนผู้เรียนเข้าหลักสูตรของเซสชัน หรือยกเลิกการลงทะเบียน ทีละหลักสูตรหรือหลายหลักสูตรพร้อมกัน"
+
+msgid "Sessions progress summary in the learner report"
+msgstr "สรุปความก้าวหน้าของเซสชันในรายงานผู้เรียน"
+
+msgid "In the reporting page of a learner, show the average progress in each session, the time spent during the last week with an exportable detail, and a summary of the time spent per week over the last 52 weeks."
+msgstr "ในหน้ารายงานของผู้เรียน แสดงความก้าวหน้าเฉลี่ยในแต่ละเซสชัน เวลาที่ใช้ในช่วงสัปดาห์ที่ผ่านมาพร้อมรายละเอียดที่ส่งออกได้ และสรุปเวลาที่ใช้ต่อสัปดาห์ในช่วง 52 สัปดาห์ล่าสุด"
+
+msgid "Show the theoretical time of courses"
+msgstr "แสดงเวลาตามทฤษฎีของหลักสูตร"
+
+msgid "Show the expected time to spend in each course next to the time actually spent, in the reporting page of a learner and in the session summary page. The expected time is read from the course extra field with the identifier 'theoretical_time', which has to be created first."
+msgstr "แสดงเวลาที่คาดว่าจะใช้ในแต่ละหลักสูตรข้างเวลาที่ใช้จริง ในหน้ารายงานของผู้เรียนและในหน้าสรุปเซสชัน เวลาที่คาดหวังอ่านจากฟิลด์พิเศษของหลักสูตรที่มีตัวระบุ 'theoretical_time' ซึ่งต้องสร้างก่อน"
+
+msgid "The original calculated variables are unavailable. Existing variations are preserved if the calculation is unchanged."
+msgstr "ตัวแปรที่คำนวณเดิมไม่พร้อมใช้งาน ตัวแปรที่มีอยู่จะถูกเก็บไว้หากการคำนวณไม่เปลี่ยนแปลง"
+
+msgid "Theoretical time"
+msgstr "เวลาตามทฤษฎี"
+
+msgid "Synthesis"
+msgstr "สรุปภาพรวม"
+
+msgid "Average progress in sessions"
+msgstr "ความก้าวหน้าเฉลี่ยในเซสชัน"
+
+msgid "Time spent in courses last week"
+msgstr "เวลาที่ใช้ในหลักสูตรสัปดาห์ที่แล้ว"
+
+msgid "Session progress"
+msgstr "ความก้าวหน้าของเซสชัน"
+
+msgid "Weekly time spent summary"
+msgstr "สรุปเวลาที่ใช้รายสัปดาห์"
+
+msgid "Time report"
+msgstr "รายงานเวลา"
+
+msgid "Starting access date"
+msgstr "วันที่เริ่มเข้าถึง"
+
+msgid "Ending access date"
+msgstr "วันที่สิ้นสุดการเข้าถึง"
+
+msgid "Email preview"
+msgstr "ตัวอย่างอีเมล"
+
+msgid "This preview uses your own recipient details. Remote images and links are disabled."
+msgstr "ตัวอย่างนี้ใช้รายละเอียดผู้รับของคุณเอง รูปภาพและลิงก์ระยะไกลถูกปิดใช้งาน"
+
+msgid "The email preview is unavailable."
+msgstr "ตัวอย่างอีเมลไม่พร้อมใช้งาน"
+
+msgid "Complete all learning paths before notifying the teacher."
+msgstr "ทำเส้นทางการเรียนทั้งหมดให้เสร็จก่อนแจ้งครู"
+
+msgid "No teacher is available to receive the notification."
+msgstr "ไม่มีครูที่พร้อมรับการแจ้งเตือน"
+
+msgid "Enroll the new user as a learner (optional)."
+msgstr "ลงทะเบียนผู้ใช้ใหม่เป็นผู้เรียน (ไม่บังคับ)"
+
+msgid "The user was created, but some enrollments could not be completed. Check the course and session subscriptions."
+msgstr "สร้างผู้ใช้แล้ว แต่การลงทะเบียนบางรายการทำไม่สำเร็จ ตรวจสอบการสมัครหลักสูตรและเซสชัน"
+
+msgid "Enrollment-relative announcement"
+msgstr "ประกาศสัมพันธ์กับการลงทะเบียน"
+
+msgid "Enrollment-relative announcements"
+msgstr "ประกาศสัมพันธ์กับการลงทะเบียน"
+
+msgid "Add enrollment-relative announcement"
+msgstr "เพิ่มประกาศสัมพันธ์กับการลงทะเบียน"
+
+msgid "Days after enrollment"
+msgstr "จำนวนวันหลังลงทะเบียน"
+
+msgid "Messages are scheduled from each learner’s registration date. Dates before the announcement was created are skipped."
+msgstr "ข้อความถูกกำหนดเวลาจากวันที่ลงทะเบียนของผู้เรียนแต่ละคน วันที่ก่อนที่สร้างประกาศจะถูกข้าม"
+
+msgid "Enter a valid subject, message and number of days within the session duration."
+msgstr "กรอกหัวข้อ ข้อความ และจำนวนวันที่ถูกต้องภายในระยะเวลาของเซสชัน"
+
+msgid "Needs review"
+msgstr "ต้องตรวจสอบ"
+
+msgid "Delete announcement and delivery history"
+msgstr "ลบประกาศและประวัติการส่ง"
+
+msgid "Based on learner enrollment"
+msgstr "อิงตามการลงทะเบียนของผู้เรียน"
+
+msgid "Browser local time"
+msgstr "เวลาท้องถิ่นของเบราว์เซอร์"
+
+msgid "Fixed-date announcements processed"
+msgstr "ประมวลผลประกาศวันที่คงที่แล้ว"
+
+msgid "Invalid dispatch date."
+msgstr "วันที่ส่งไม่ถูกต้อง"
+
+msgid "Reference date"
+msgstr "วันที่อ้างอิง"
+
+msgid "Remove attachment"
+msgstr "ลบไฟล์แนบ"
+
+msgid "Schedule type"
+msgstr "ประเภทกำหนดเวลา"
+
+msgid "Send pending announcements"
+msgstr "ส่งประกาศที่ค้างอยู่"
+
+msgid "Send pending announcements for this session?"
+msgstr "ส่งประกาศที่ค้างอยู่สำหรับเซสชันนี้หรือไม่?"
+
+msgid "Some announcement deliveries need review."
+msgstr "การส่งประกาศบางรายการต้องตรวจสอบ"
+
+msgid "Allow multiple files per submission"
+msgstr "อนุญาตหลายไฟล์ต่อการส่งงาน"
+
+msgid "Maximum number of submissions"
+msgstr "จำนวนการส่งงานสูงสุด"
+
+msgid "0 means unlimited. The platform single-submission setting takes precedence."
+msgstr "0 หมายถึงไม่จำกัด การตั้งค่าการส่งครั้งเดียวของแพลตฟอร์มมีลำดับความสำคัญสูงกว่า"
+
+msgid "Submissions used: {0} of {1}"
+msgstr "การส่งงานที่ใช้แล้ว: {0} จาก {1}"
+
+msgid "You have reached the maximum number of submissions."
+msgstr "คุณส่งงานครบจำนวนสูงสุดแล้ว"
+
+msgid "Select up to 10 files. Multiple files will be submitted together as one ZIP archive."
+msgstr "เลือกได้สูงสุด 10 ไฟล์ หลายไฟล์จะถูกส่งรวมกันเป็นไฟล์ ZIP เดียว"
+
+msgid "The file upload failed."
+msgstr "อัปโหลดไฟล์ล้มเหลว"
+
+msgid "File type not allowed."
+msgstr "ไม่อนุญาตประเภทไฟล์นี้"
+
+msgid "Multiple files are not enabled for this assignment."
+msgstr "งานนี้ยังไม่ได้เปิดใช้หลายไฟล์"
+
+msgid "Select between 2 and 10 files for one submission."
+msgstr "เลือก 2 ถึง 10 ไฟล์สำหรับการส่งครั้งเดียว"
+
+msgid "ZIP uploads are not allowed by the campus upload policy."
+msgstr "ไม่อนุญาตให้อัปโหลดไฟล์ ZIP ตามนโยบายการอัปโหลดของวิทยาเขต"
+
+msgid "The submission archive could not be created."
+msgstr "ไม่สามารถสร้างไฟล์เก็บถาวรของการส่งงานได้"
+
+msgid "Enable training follow-up emails"
+msgstr "เปิดใช้งานอีเมลติดตามการอบรม"
+
+msgid "Enable recurring training reminders on this access URL. Configure the app:send-training-follow-ups command separately. Disabled by default."
+msgstr "เปิดใช้งานการแจ้งเตือนการอบรมแบบประจำบน URL การเข้าถึงนี้ กำหนดค่าคำสั่ง app:send-training-follow-ups แยกต่างหาก ปิดใช้งานโดยค่าเริ่มต้น"
+
+msgid "Training follow-up interval (days)"
+msgstr "ช่วงเวลาติดตามการอบรม (วัน)"
+
+msgid "Minimum number of days between reminders and before the first reminder after enrollment or access starts (1 to 365)."
+msgstr "จำนวนวันขั้นต่ำระหว่างการแจ้งเตือน และก่อนการแจ้งเตือนครั้งแรกหลังลงทะเบียนหรือเริ่มเข้าถึง (1 ถึง 365)"
+
+msgid "Training follow-up recipients"
+msgstr "ผู้รับการติดตามการอบรม"
+
+msgid "Remind learners with incomplete learning paths, without an issued certificate when configured, or matching either condition."
+msgstr "แจ้งเตือนผู้เรียนที่มีเส้นทางการเรียนรู้ไม่ครบ โดยไม่มีใบรับรองที่ออกให้เมื่อกำหนดค่าไว้ หรือตรงตามเงื่อนไขอย่างใดอย่างหนึ่ง"
+
+msgid "Training follow-up email subject"
+msgstr "หัวข้ออีเมลติดตามการอบรม"
+
+msgid "Reusable plain-text email subject. Supports the same placeholders as the email body."
+msgstr "หัวข้ออีเมลข้อความธรรมดาที่ใช้ซ้ำได้ รองรับตัวแทนที่เหมือนกับเนื้อหาอีเมล"
+
+msgid "Training follow-up email template"
+msgstr "แม่แบบอีเมลติดตามการอบรม"
+
+msgid "Reusable plain-text email body. Placeholders: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+msgstr "เนื้อหาอีเมลข้อความธรรมดาที่ใช้ซ้ำได้ ตัวแทน: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))"
+
+msgid "Certificate not issued"
+msgstr "ยังไม่ออกใบรับรอง"
+
+msgid "Either condition"
+msgstr "เงื่อนไขอย่างใดอย่างหนึ่ง"
+
+msgid "Question and answer forum"
+msgstr "ฟอรัมถาม-ตอบ"
+
+msgid "Learners must answer before viewing other replies. Replies unlock after 30 minutes."
+msgstr "ผู้เรียนต้องตอบก่อนจึงจะดูคำตอบอื่นได้ คำตอบจะปลดล็อกหลัง 30 นาที"
+
+msgid "Other replies unlock 30 minutes after your first answer."
+msgstr "คำตอบอื่นจะปลดล็อก 30 นาทีหลังคำตอบแรกของคุณ"
+
+msgid "Available at"
+msgstr "พร้อมใช้งานเมื่อ"
+
+msgid "Answer the question first. Other replies unlock after 30 minutes."
+msgstr "ตอบคำถามก่อน คำตอบอื่นจะปลดล็อกหลัง 30 นาที"
+
+msgid "The question and answer editing window has ended."
+msgstr "ช่วงเวลาแก้ไขถาม-ตอบสิ้นสุดแล้ว"
+
+msgid "Allow learners to edit their posts if they should be able to revise their answers during the first 30 minutes."
+msgstr "อนุญาตให้ผู้เรียนแก้ไขโพสต์ของตน หากควรแก้ไขคำตอบได้ในช่วง 30 นาทีแรก"
+
+msgid "Generate audio narration for each page"
+msgstr "สร้างเสียงบรรยายสำหรับแต่ละหน้า"
+
+msgid "Audio provider"
+msgstr "ผู้ให้บริการเสียง"
+
+msgid "Audio narration supports up to five pages and 4096 characters per page. Text is sent to the selected audio provider."
+msgstr "เสียงบรรยายรองรับสูงสุดห้าหน้า และ 4096 ตัวอักษรต่อหน้า ข้อความจะถูกส่งไปยังผู้ให้บริการเสียงที่เลือก"
+
+msgid "Select an audio provider and a maximum of five pages."
+msgstr "เลือกผู้ให้บริการเสียงและสูงสุดห้าหน้า"
+
+msgid "The learning path was saved, but audio narration is incomplete. Generated: {0}. Missing: {1}."
+msgstr "บันทึกเส้นทางการเรียนรู้แล้ว แต่เสียงบรรยายยังไม่ครบ สร้างแล้ว: {0} ขาดหาย: {1}"
+
+msgid "AI-generated narration"
+msgstr "เสียงบรรยายที่สร้างด้วย AI"
+
+msgid "Select words"
+msgstr "เลือกคำ"
+
+msgid "Not marked"
+msgstr "ยังไม่ทำเครื่องหมาย"
+
+msgid "Word groups"
+msgstr "กลุ่มคำ"
+
+msgid "Text to classify"
+msgstr "ข้อความที่จะจัดประเภท"
+
+msgid "Choose a group, then select words. Select a marked word again to clear it."
+msgstr "เลือกกลุ่ม จากนั้นเลือกคำ เลือกคำที่ทำเครื่องหมายแล้วอีกครั้งเพื่อล้าง"
+
+msgid "Enter one group per line and a plain text passage. Changing either clears the word selections."
+msgstr "ป้อนหนึ่งกลุ่มต่อบรรทัด และข้อความธรรมดา การเปลี่ยนอย่างใดอย่างหนึ่งจะล้างการเลือกคำ"
+
+msgid "Correctly marked words earn points. Incorrectly marked distractors deduct points, down to zero."
+msgstr "คำที่ทำเครื่องหมายถูกต้องได้คะแนน คำลวงที่ทำเครื่องหมายผิดหักคะแนน ต่ำสุดถึงศูนย์"
+
+msgid "Define between 1 and 8 word groups, enter 2 to 300 words and mark at least one word."
+msgstr "กำหนดกลุ่มคำ 1 ถึง 8 กลุ่ม ป้อน 2 ถึง 300 คำ และทำเครื่องหมายอย่างน้อยหนึ่งคำ"
+
+msgid "Identify and classify words in a text."
+msgstr "ระบุและจัดประเภทคำในข้อความ"
+
+msgid "Edit this word selection question using the modern exercise editor."
+msgstr "แก้ไขคำถามเลือกคำนี้ด้วยตัวแก้ไขแบบฝึกหัดสมัยใหม่"
+
+msgid "Insert GeoGebra"
+msgstr "แทรก GeoGebra"
+
+msgid "GeoGebra material URL"
+msgstr "URL วัสดุ GeoGebra"
+
+msgid "Enter a valid GeoGebra material URL."
+msgstr "ป้อน URL วัสดุ GeoGebra ที่ถูกต้อง"
+
+msgid "Scratch example project"
+msgstr "โปรเจกต์ตัวอย่าง Scratch"
+
+msgid "Scratch project"
+msgstr "โปรเจกต์ Scratch"
+
+msgid "Preview Scratch project"
+msgstr "ดูตัวอย่างโปรเจกต์ Scratch"
+
+msgid "Open in Scratch"
+msgstr "เปิดใน Scratch"
+
+msgid "For a Scratch assignment, add a public project link in Enrich question and ask learners to submit their own project URL."
+msgstr "สำหรับงาน Scratch ให้เพิ่มลิงก์โปรเจกต์สาธารณะใน Enrich question และให้ผู้เรียนส่ง URL โปรเจกต์ของตนเอง"
+
+msgid "Share your project on Scratch and paste its public project URL as your answer."
+msgstr "แชร์โปรเจกต์ของคุณบน Scratch แล้ววาง URL โปรเจกต์สาธารณะเป็นคำตอบ"
+
+msgid "Alternative formats"
+msgstr "รูปแบบทางเลือก"
+
+msgid "Upload another version of this media file. The original file will be kept."
+msgstr "อัปโหลดเวอร์ชันอื่นของไฟล์สื่อนี้ ไฟล์ต้นฉบับจะถูกเก็บไว้"
+
+msgid "Format label"
+msgstr "ป้ายรูปแบบ"
+
+msgid "Upload format"
+msgstr "อัปโหลดรูปแบบ"
+
+msgid "Remove the alternative formats before replacing the original file."
+msgstr "ลบรูปแบบทางเลือกก่อนแทนที่ไฟล์ต้นฉบับ"
+
+msgid "Require password change after administrator reset"
+msgstr "บังคับให้เปลี่ยนรหัสผ่านหลังผู้ดูแลระบบรีเซ็ต"
+
+msgid "Temporary password validity (hours)"
+msgstr "อายุรหัสผ่านชั่วคราว (ชั่วโมง)"
+
+msgid "Require a new password after an administrator creates or resets a local password in the user administration forms or CSV import."
+msgstr "บังคับให้ตั้งรหัสผ่านใหม่หลังจากผู้ดูแลระบบสร้างหรือรีเซ็ตรหัสผ่านภายในผ่านแบบฟอร์มจัดการผู้ใช้หรือการนำเข้า CSV"
+
+msgid "A positive value enables temporary passwords for administrative local password creation and resets. Zero disables expiration; the separate renewal setting may still require a password change."
+msgstr "ค่าบวกจะเปิดใช้รหัสผ่านชั่วคราวสำหรับการสร้างและรีเซ็ตรหัสผ่านภายในโดยผู้ดูแลระบบ ค่าศูนย์ปิดการหมดอายุ แต่นโยบายการต่ออายุแยกต่างหากอาจยังบังคับให้เปลี่ยนรหัสผ่าน"
+
+msgid "This temporary password has expired. Contact an administrator or request a password reset."
+msgstr "รหัสผ่านชั่วคราวนี้หมดอายุแล้ว ติดต่อผู้ดูแลระบบหรือขอรีเซ็ตรหัสผ่าน"
+
+msgid "Password change required."
+msgstr "ต้องเปลี่ยนรหัสผ่าน"
+
+msgid "Choose a password different from your temporary password."
+msgstr "เลือกรหัสผ่านที่แตกต่างจากรหัสผ่านชั่วคราวของคุณ"
+
+msgid "Change your temporary password before continuing."
+msgstr "เปลี่ยนรหัสผ่านชั่วคราวก่อนดำเนินการต่อ"
+
+msgid "Require 2FA for these roles"
+msgstr "บังคับใช้ 2FA สำหรับบทบาทเหล่านี้"
+
+msgid "JSON. Roles listed here must set up two-factor authentication before using the platform. Requires Enable 2FA. Leave empty to keep 2FA optional. Exempt service accounts explicitly."
+msgstr "JSON บทบาทที่ระบุที่นี่ต้องตั้งค่าการยืนยันตัวตนสองขั้นตอนก่อนใช้แพลตฟอร์ม ต้องเปิดใช้งาน Enable 2FA เว้นว่างไว้เพื่อให้ 2FA เป็นทางเลือก ยกเว้นบัญชีบริการอย่างชัดเจน"
+
+msgid "Invalid JSON for required 2FA roles."
+msgstr "JSON สำหรับบทบาทที่ต้องใช้ 2FA ไม่ถูกต้อง"
+
+msgid "Required 2FA configuration must contain roles and only supported keys."
+msgstr "การกำหนดค่า 2FA ที่บังคับต้องมีบทบาทและใช้เฉพาะคีย์ที่รองรับ"
+
+msgid "Invalid required 2FA roles or option types."
+msgstr "บทบาทหรือประเภทตัวเลือก 2FA ที่บังคับไม่ถูกต้อง"
+
+msgid "Invalid or duplicate required 2FA role."
+msgstr "บทบาท 2FA ที่บังคับไม่ถูกต้องหรือซ้ำกัน"
+
+msgid "Invalid required 2FA exemption."
+msgstr "การยกเว้น 2FA ที่บังคับไม่ถูกต้อง"
+
+msgid "Enable 2FA must be turned on to require it for roles."
+msgstr "ต้องเปิด Enable 2FA เพื่อบังคับใช้กับบทบาท"
+
+msgid "Your role requires two-factor authentication."
+msgstr "บทบาทของคุณต้องใช้การยืนยันตัวตนสองขั้นตอน"
+
+msgid "Regenerate recovery codes"
+msgstr "สร้างรหัสกู้คืนใหม่"
+
+msgid "Too many authentication attempts. Try again later."
+msgstr "พยายามยืนยันตัวตนมากเกินไป ลองอีกครั้งในภายหลัง"
+
+msgid "Two-factor authentication"
+msgstr "การยืนยันตัวตนสองขั้นตอน"
+
+msgid "Save these recovery codes in a safe place. Each code can be used only once."
+msgstr "บันทึกรหัสกู้คืนเหล่านี้ไว้ในที่ปลอดภัย แต่ละรหัสใช้ได้เพียงครั้งเดียว"
+
+msgid "Your role requires two-factor authentication. Set it up to continue."
+msgstr "บทบาทของคุณต้องใช้การยืนยันตัวตนสองขั้นตอน ตั้งค่าเพื่อดำเนินการต่อ"
+
+msgid "QR code for your authenticator app"
+msgstr "คิวอาร์โค้ดสำหรับแอปยืนยันตัวตนของคุณ"
+
+msgid "Manual setup key"
+msgstr "คีย์ตั้งค่าด้วยตนเอง"
+
+msgid "Set up two-factor authentication before"
+msgstr "ตั้งค่าการยืนยันตัวตนสองขั้นตอนก่อน"
+
+msgid "Regenerating recovery codes invalidates all previous recovery codes."
+msgstr "การสร้างรหัสกู้คืนใหม่จะทำให้รหัสกู้คืนก่อนหน้าทั้งหมดใช้ไม่ได้"
+
+msgid "Enter an authentication code or a recovery code."
+msgstr "ป้อนรหัสยืนยันตัวตนหรือรหัสกู้คืน"
+
+msgid "Authentication code"
+msgstr "รหัสยืนยันตัวตน"
+
+msgid "Remind me later"
+msgstr "เตือนฉันภายหลัง"
+
+msgid "Reset 2FA"
+msgstr "รีเซ็ต 2FA"
+
+msgid "Two-factor authentication has been reset."
+msgstr "รีเซ็ตการยืนยันตัวตนสองขั้นตอนแล้ว"
+
+msgid "Resetting two-factor authentication removes the current authenticator, recovery codes and remember-me tokens."
+msgstr "การรีเซ็ตการยืนยันตัวตนสองขั้นตอนจะลบตัวยืนยันปัจจุบัน รหัสกู้คืน และโทเค็นจดจำฉัน"
+
+msgid "Require re-enrolment"
+msgstr "บังคับลงทะเบียนใหม่"
+
+msgid "Authentication code or recovery code"
+msgstr "รหัสยืนยันตัวตนหรือรหัสกู้คืน"
+
+msgid "Set up two-factor authentication"
+msgstr "ตั้งค่าการยืนยันตัวตนสองขั้นตอน"
+
+msgid "Users matching the new role policy will be asked to set up two-factor authentication."
+msgstr "ผู้ใช้ที่ตรงกับนโยบายบทบาทใหม่จะถูกขอให้ตั้งค่าการยืนยันตัวตนสองขั้นตอน"
+
+msgid "Course tool access rules"
+msgstr "กฎการเข้าถึงเครื่องมือของรายวิชา"
+
+msgid "Optional JSON rules for forum access by course ID and private administrator-managed user extra fields. Use dedicated tool_access_ fields. All conditions must match. Platform administrators are exempt. Leave empty to disable."
+msgstr "กฎ JSON ทางเลือกสำหรับการเข้าถึงฟอรัมตามรหัสรายวิชาและฟิลด์พิเศษผู้ใช้แบบส่วนตัวที่ผู้ดูแลระบบจัดการ ใช้ฟิลด์ tool_access_ โดยเฉพาะ เงื่อนไขทั้งหมดต้องตรงกัน ผู้ดูแลแพลตฟอร์มได้รับการยกเว้น เว้นว่างเพื่อปิดใช้งาน"
+
+msgid "Invalid course tool access rules."
+msgstr "กฎการเข้าถึงเครื่องมือของรายวิชาไม่ถูกต้อง"
+
+msgid "Use an existing course and a private administrator-managed tool access field of the correct type."
+msgstr "ใช้รายวิชาที่มีอยู่และฟิลด์การเข้าถึงเครื่องมือแบบส่วนตัวที่ผู้ดูแลระบบจัดการซึ่งมีประเภทถูกต้อง"
+
+msgid "You are not allowed to access this course tool."
+msgstr "คุณไม่ได้รับอนุญาตให้เข้าถึงเครื่องมือรายวิชานี้"
+
+msgid "Allow learners to request aggregate study advice when explicitly enabled in their course."
+msgstr "อนุญาตให้ผู้เรียนขอคำแนะนำการเรียนแบบรวมเมื่อเปิดใช้งานอย่างชัดเจนในรายวิชาของตน"
+
+msgid "Allow learners to request their own Student Success analysis"
+msgstr "อนุญาตให้ผู้เรียนขอการวิเคราะห์ความสำเร็จของนักเรียนของตนเอง"
+
+msgid "Allow teachers to read learner-requested analyses. Disabled by default for privacy."
+msgstr "อนุญาตให้ครูอ่านการวิเคราะห์ที่ผู้เรียนขอ ปิดไว้ตามค่าเริ่มต้นเพื่อความเป็นส่วนตัว"
+
+msgid "Always"
+msgstr "เสมอ"
+
+msgid "Analyse my progress"
+msgstr "วิเคราะห์ความก้าวหน้าของฉัน"
+
+msgid "Analysis content is retained for %s days when scheduled cleanup is enabled."
+msgstr "เนื้อหาการวิเคราะห์จะถูกเก็บไว้ %s วันเมื่อเปิดการล้างข้อมูลตามกำหนด"
+
+msgid "Analysis content is retained until you delete it."
+msgstr "เนื้อหาการวิเคราะห์จะถูกเก็บไว้จนกว่าคุณจะลบ"
+
+msgid "Automatic"
+msgstr "อัตโนมัติ"
+
+msgid "Calendar day, week or month."
+msgstr "วัน ปฏิทิน สัปดาห์ หรือเดือน"
+
+msgid "Completed analyses per learner and course context per quota period. Zero means unlimited."
+msgstr "การวิเคราะห์ที่เสร็จสมบูรณ์ต่อผู้เรียนและบริบทหลักสูตรต่อช่วงโควตา ค่าศูนย์หมายถึงไม่จำกัด"
+
+msgid "Daily usage for the current portal (UTC). Token totals may include conservative estimates for pending or unreported requests."
+msgstr "การใช้งานรายวันของพอร์ทัลปัจจุบัน (UTC) ยอดโทเคนอาจรวมการประมาณอย่างระมัดระวังสำหรับคำขอที่รอดำเนินการหรือยังไม่ได้รายงาน"
+
+msgid "Days to retain analysis content. Zero means keep until deleted."
+msgstr "จำนวนวันที่เก็บเนื้อหาการวิเคราะห์ ค่าศูนย์หมายถึงเก็บไว้จนกว่าจะลบ"
+
+msgid "Delete all my analyses"
+msgstr "ลบการวิเคราะห์ทั้งหมดของฉัน"
+
+msgid "Enable learner self-service analysis"
+msgstr "เปิดใช้การวิเคราะห์แบบบริการตนเองของผู้เรียน"
+
+msgid "Enable the course analyser before learner self-service analysis."
+msgstr "เปิดใช้ตัววิเคราะห์หลักสูตรก่อนการวิเคราะห์แบบบริการตนเองของผู้เรียน"
+
+msgid "Estimated requests"
+msgstr "คำขอโดยประมาณ"
+
+msgid "Generated with AI. It may contain mistakes. If something seems wrong, talk to your teacher."
+msgstr "สร้างด้วย AI อาจมีข้อผิดพลาด หากมีสิ่งที่ดูไม่ถูกต้อง โปรดพูดคุยกับครูของคุณ"
+
+msgid "High priority"
+msgstr "ลำดับความสำคัญสูง"
+
+msgid "I understand"
+msgstr "ฉันเข้าใจแล้ว"
+
+msgid "Learner analysis age threshold"
+msgstr "เกณฑ์อายุสำหรับการวิเคราะห์ของผู้เรียน"
+
+msgid "Learner analysis audience"
+msgstr "กลุ่มเป้าหมายการวิเคราะห์ของผู้เรียน"
+
+msgid "Learner analysis cooldown minutes"
+msgstr "นาทีคูลดาวน์การวิเคราะห์ของผู้เรียน"
+
+msgid "Learner analysis monthly token budget"
+msgstr "งบประมาณโทเคนรายเดือนสำหรับการวิเคราะห์ของผู้เรียน"
+
+msgid "Learner analysis quota period"
+msgstr "ช่วงโควตาการวิเคราะห์ของผู้เรียน"
+
+msgid "Learner analysis retention days"
+msgstr "จำนวนวันที่เก็บการวิเคราะห์ของผู้เรียน"
+
+msgid "Learner analysis usage"
+msgstr "การใช้งานการวิเคราะห์ของผู้เรียน"
+
+msgid "Learner-requested analyses"
+msgstr "การวิเคราะห์ที่ผู้เรียนร้องขอ"
+
+msgid "Looking at your results…"
+msgstr "กำลังดูผลลัพธ์ของคุณ…"
+
+msgid "Low priority"
+msgstr "ลำดับความสำคัญต่ำ"
+
+msgid "Maximum learner analyses"
+msgstr "จำนวนการวิเคราะห์ของผู้เรียนสูงสุด"
+
+msgid "Medium priority"
+msgstr "ลำดับความสำคัญปานกลาง"
+
+msgid "Minimum elapsed minutes between completed analyses."
+msgstr "จำนวนนาทีขั้นต่ำที่ผ่านไประหว่างการวิเคราะห์ที่เสร็จสมบูรณ์"
+
+msgid "My learning coach"
+msgstr "โค้ชการเรียนรู้ของฉัน"
+
+msgid "Optional per-portal token budget. Usage may be estimated. Zero means unlimited."
+msgstr "งบประมาณโทเคนต่อพอร์ทัล (ไม่บังคับ) การใช้งานอาจเป็นการประมาณ ค่าศูนย์หมายถึงไม่จำกัด"
+
+msgid "Personal analyses are not enabled in this course."
+msgstr "การวิเคราะห์ส่วนบุคคลไม่ได้เปิดใช้ในหลักสูตรนี้"
+
+msgid "Personal analyses are paused while you are taking a test."
+msgstr "การวิเคราะห์ส่วนบุคคลถูกหยุดชั่วคราวขณะที่คุณกำลังทำแบบทดสอบ"
+
+msgid "Please accept the current privacy notice first."
+msgstr "โปรดยอมรับประกาศความเป็นส่วนตัวฉบับปัจจุบันก่อน"
+
+msgid "Prepare this course for learner analyses"
+msgstr "เตรียมหลักสูตรนี้สำหรับการวิเคราะห์ของผู้เรียน"
+
+msgid "Privacy notice"
+msgstr "ประกาศความเป็นส่วนตัว"
+
+msgid "Quota period ends: %s"
+msgstr "ช่วงโควตาสิ้นสุด: %s"
+
+msgid "Request personal study advice based on a sample of your learning activity."
+msgstr "ขอคำแนะนำการเรียนส่วนบุคคลจากตัวอย่างกิจกรรมการเรียนรู้ของคุณ"
+
+msgid "Share learner analyses with teachers"
+msgstr "แชร์การวิเคราะห์ของผู้เรียนกับครู"
+
+msgid "Study tips"
+msgstr "เคล็ดลับการเรียน"
+
+msgid "Summary"
+msgstr "สรุป"
+
+msgid "The AI service configured by your institution receives aggregate activity counts and learning path progress. It does not receive your name, email, files, answers or teacher instructions."
+msgstr "บริการ AI ที่สถาบันของคุณกำหนดค่าจะได้รับจำนวนกิจกรรมรวมและความคืบหน้าเส้นทางการเรียนรู้ โดยจะไม่ได้รับชื่อ อีเมล ไฟล์ คำตอบ หรือคำสั่งของครูของคุณ"
+
+msgid "The analysis could not be completed. Please try again later."
+msgstr "ไม่สามารถทำการวิเคราะห์ให้เสร็จได้ โปรดลองอีกครั้งในภายหลัง"
+
+msgid "The analysis is not available right now. Please try again later or ask your teacher."
+msgstr "การวิเคราะห์ไม่พร้อมใช้งานในขณะนี้ โปรดลองอีกครั้งในภายหลังหรือสอบถามครูของคุณ"
+
+msgid "This course is prepared for learner analyses."
+msgstr "หลักสูตรนี้พร้อมสำหรับการวิเคราะห์ของผู้เรียนแล้ว"
+
+msgid "Tokens"
+msgstr "โทเคน"
+
+msgid "Too many results. Select a shorter date range."
+msgstr "ผลลัพธ์มากเกินไป เลือกช่วงวันที่ที่สั้นกว่า"
+
+msgid "Topics to reinforce"
+msgstr "หัวข้อที่ควรเสริม"
+
+msgid "Try again from %s"
+msgstr "ลองอีกครั้งตั้งแต่ %s"
+
+msgid "Unlimited analyses"
+msgstr "การวิเคราะห์ไม่จำกัด"
+
+msgid "Use a young learner prompt automatically, always or never."
+msgstr "ใช้พรอมต์สำหรับผู้เรียนอายุน้อยโดยอัตโนมัติ เสมอ หรือไม่ใช้เลย"
+
+msgid "What you're doing well"
+msgstr "สิ่งที่คุณทำได้ดี"
+
+msgid "You can delete your analyses from the history below. Deleting a result does not reset your quota."
+msgstr "คุณสามารถลบการวิเคราะห์ของคุณจากประวัติด้านล่าง การลบผลลัพธ์จะไม่รีเซ็ตโควตาของคุณ"
+
+msgid "You have used all your analyses for this period."
+msgstr "คุณใช้การวิเคราะห์ครบตามโควตาสำหรับช่วงนี้แล้ว"
+
+msgid "You just received an analysis. Try the suggested next steps before requesting another."
+msgstr "คุณเพิ่งได้รับการวิเคราะห์ ลองทำตามขั้นตอนถัดไปที่แนะนำก่อนขออีกครั้ง"
+
+msgid "Young learner age threshold, between 1 and 18."
+msgstr "เกณฑ์อายุผู้เรียนเยาว์ อายุระหว่าง 1 ถึง 18 ปี"
+
+msgid "Your analyses are not shared with teachers through course reporting."
+msgstr "การวิเคราะห์ของคุณจะไม่ถูกแชร์กับครูผ่านรายงานของรายวิชา"
+
+msgid "Your analysis is already being prepared…"
+msgstr "กำลังเตรียมการวิเคราะห์ของคุณ…"
+
+msgid "Your next steps"
+msgstr "ขั้นตอนถัดไปของคุณ"
+
+msgid "Your teacher has not prepared this course for personal analyses yet."
+msgstr "ครูของคุณยังไม่ได้เตรียมรายวิชานี้สำหรับการวิเคราะห์ส่วนบุคคล"
+
+msgid "Your teachers may see analyses created after you accept this notice."
+msgstr "ครูของคุณอาจเห็นการวิเคราะห์ที่สร้างขึ้นหลังจากที่คุณยอมรับประกาศนี้"
+
+msgid "%s analyses remaining out of %s"
+msgstr "เหลือการวิเคราะห์ %s จาก %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Deleting messages: %s of %s"
+msgstr "กำลังลบข้อความ: %s จาก %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s"
+msgstr "ลบข้อความแล้ว: %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s. Deletion not confirmed: %s. Refresh and try again."
+msgstr "ลบข้อความแล้ว: %s การลบไม่ได้รับการยืนยัน: %s รีเฟรชแล้วลองอีกครั้ง"
 
 msgid "Too many registration attempts from your network. Please try again later."
 msgstr "มีการพยายามลงทะเบียนจากเครือข่ายของคุณมากเกินไป กรุณาลองใหม่ภายหลัง"
@@ -44648,7 +46172,7 @@ msgid "Policy used in Report only mode. Use 'nonce-{nonce}' to test nonce-based 
 msgstr "นโยบายในโหมด Report only ใช้ 'nonce-{nonce}' เพื่อทดสอบการป้องกันสคริปต์แบบ nonce สามารถตรวจการละเมิดในเครื่องมือนักพัฒนาเบราว์เซอร์หรือส่งไปยังปลายทางรายงานที่ตั้งไว้ เว้นว่างเพื่อไม่ส่งส่วนหัวนี้"
 
 msgid "Report only"
-msgstr "Report only"
+msgstr "รายงานเท่านั้น"
 
 msgid "Enforce"
 msgstr "Enforce"
@@ -44873,6 +46397,18 @@ msgstr "เหรียญตราพร้อมบันทึกแล้ว
 msgid "Select an image (upload or Badge Studio) to enable saving."
 msgstr "เลือกรูปภาพ (อัปโหลดหรือ Badge Studio) เพื่อเปิดใช้งานการบันทึก"
 
+msgid "Activities audit"
+msgstr "การตรวจสอบกิจกรรม"
+
+msgid "Important activities"
+msgstr "กิจกรรมสำคัญ"
+
+msgid "Data type"
+msgstr "ประเภทข้อมูล"
+
+msgid "Reports catalog"
+msgstr "แคตตาล็อกรายงาน"
+
 #: assets/vue/views/admin/ActivitiesAudit.vue
 msgid "Resource"
 msgstr "ทรัพยากร"
@@ -44893,6 +46429,18 @@ msgstr "ค่าเหตุการณ์ที่ได้รับการ
 msgid "IP addresses are hidden; keyword search excludes event values."
 msgstr "ที่อยู่ IP ถูกซ่อน การค้นหาด้วยคำสำคัญไม่รวมค่าเหตุการณ์"
 
+msgid "Login attempts"
+msgstr "จำนวนครั้งที่พยายามเข้าสู่ระบบ"
+
+msgid "Simple IDS"
+msgstr "IDS ง่าย"
+
+msgid "Detection type"
+msgstr "ประเภทการตรวจจับ"
+
+msgid "All event types"
+msgstr "ทุกรูปแบบเหตุการณ์"
+
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Latest 100 records"
 msgstr "บันทึกล่าสุด 100 รายการ"
@@ -44908,6 +46456,18 @@ msgstr "URL ของคำขอ พารามิเตอร์ และเ
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "IP addresses are hidden."
 msgstr "ที่อยู่ IP ถูกซ่อน"
+
+msgid "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
+msgstr "IDS ปัจจุบันถูกปิดใช้งาน ตั้งค่า IDS_ENABLED=true ในไฟล์ .env เพื่อเปิดใช้งานการสแกน"
+
+msgid "Events by day (last 7 days)"
+msgstr "เหตุการณ์ตามวัน (7 วันล่าสุด)"
+
+msgid "Events by type (last 30 days)"
+msgstr "เหตุการณ์ตามประเภท (30 วันล่าสุด)"
+
+msgid "Top attacking IPs (last 30 days)"
+msgstr "IP ที่โจมตีมากที่สุด (30 วันล่าสุด)"
 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Attempts by day (last 7 days)"
@@ -44937,6 +46497,9 @@ msgstr "IP ที่ไม่ซ้ำต่อวัน (30 วันล่า�
 msgid "Failed attempts"
 msgstr "ความพยายามที่ล้มเหลว"
 
+msgid "Failed"
+msgstr "ล้มเหลว:Failed"
+
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Unique IPs"
 msgstr "IP ที่ไม่ซ้ำ"
@@ -44951,8 +46514,14 @@ msgstr "ทำให้บัญชีนี้ไม่ระบุตัวต
 msgid "Delete this account? The account will be marked as deleted, not permanently erased."
 msgstr "ลบบัญชีนี้หรือไม่ บัญชีจะถูกทำเครื่องหมายว่าถูกลบ ไม่ใช่ลบถาวร"
 
+msgid "Remove legal agreement"
+msgstr "ลบข้อตกลงทางกฎหมาย"
+
 msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
 msgstr "ลบข้อตกลงทางกฎหมายและคำขอถอนของมันหรือไม่ คำขอลบบัญชีอื่นๆ จะยังคงอยู่"
+
+msgid "Request type"
+msgstr "ประเภทคำขอ"
 
 msgid "Requests for users shared with other portals are restricted to global administrators."
 msgstr "คำขอสำหรับผู้ใช้ที่แชร์กับพอร์ทัลอื่นถูกจำกัดเฉพาะผู้ดูแลระบบส่วนกลาง"
@@ -44963,8 +46532,26 @@ msgstr "สิทธิ์ที่จะถูกลืม"
 msgid "The request could not be processed. It may have changed or the action may be restricted."
 msgstr "ไม่สามารถประมวลผลคำขอได้ อาจมีการเปลี่ยนแปลงหรือการดำเนินการอาจถูกจำกัด"
 
+msgid "User consent list"
+msgstr "รายชื่อความยินยอมของผู้ใช้"
+
+msgid "%count% file(s) could not be read (permissions) and were skipped."
+msgstr "%count% ไฟล์ไม่สามารถอ่านได้ (สิทธิ์) และถูกข้าม"
+
 msgid "A full scan can take several minutes."
 msgstr "การสแกนเต็มรูปแบบอาจใช้เวลาหลายนาที"
+
+msgid "A previous scan (started at %date%) was interrupted before it finished — the process is no longer running. You can safely start a new one."
+msgstr "การสแกนก่อนหน้า (เริ่มเมื่อ %date%) ถูกขัดจังหวะก่อนเสร็จสิ้น — กระบวนการไม่ได้ทำงานอีกต่อไป คุณสามารถเริ่มการสแกนใหม่ได้อย่างปลอดภัย"
+
+msgid "A scan is currently running (started at %date%). A full scan can take several minutes; this page can be safely reloaded to check progress."
+msgstr "กำลังสแกนอยู่ (เริ่มเมื่อ %date%) การสแกนเต็มรูปแบบอาจใช้เวลาหลายนาที สามารถโหลดหน้านี้ใหม่เพื่อตรวจสอบความคืบหน้าได้อย่างปลอดภัย"
+
+msgid "Alert history"
+msgstr "ประวัติการแจ้งเตือน"
+
+msgid "Alerting is currently paused for maintenance. It will automatically resume at %date%."
+msgstr "การแจ้งเตือนถูกหยุดชั่วคราวเพื่อการบำรุงรักษาในขณะนี้ จะกลับมาทำงานโดยอัตโนมัติที่ %date%"
 
 msgid "Are you sure you want to reset the selected users passwords?"
 msgstr "คุณแน่ใจหรือไม่ว่าต้องการรีเซ็ตรหัสผ่านของผู้ใช้ที่เลือก"
@@ -44978,17 +46565,71 @@ msgstr "ตรวจสอบรายงานปัจจุบันก่อ
 msgid "Commonly used password detected"
 msgstr "ตรวจพบรหัสผ่านที่ใช้กันทั่วไป"
 
+msgid "Currently processing"
+msgstr "กำลังประมวลผล"
+
+msgid "E-mail settings need to be configured"
+msgstr "ต้องกำหนดการตั้งค่าอีเมล"
+
+msgid "Establish new baseline"
+msgstr "สร้าง baseline ใหม่"
+
+msgid "Every scan that found something, kept even after the drift is resolved or a new baseline is established — unlike the report above, a clean scan or a rebaseline never clears this."
+msgstr "ทุกการสแกนที่พบปัญหาจะถูกเก็บรักษาไว้ แม้ปัญหาจะได้รับการแก้ไขหรือมีการกำหนดฐานข้อมูลใหม่ — ต่างจากรายงานด้านบน การสแกนที่ไม่มีปัญหาหรือการกำหนดฐานข้อมูลใหม่จะไม่ล้างข้อมูลนี้"
+
+msgid "File integrity"
+msgstr "ความสมบูรณ์ของไฟล์"
+
+msgid "Files scanned"
+msgstr "ไฟล์ที่สแกน"
+
 msgid "Forced password reset"
 msgstr "บังคับรีเซ็ตรหัสผ่าน"
+
+msgid "Git remote changed"
+msgstr "รีโมท Git เปลี่ยนแปลง"
 
 msgid "Invalid user IDs."
 msgstr "รหัสผู้ใช้ไม่ถูกต้อง"
 
+msgid "Last scan"
+msgstr "สแกนล่าสุด"
+
 msgid "Leave this field empty to scan all active users."
 msgstr "ปล่อยช่องนี้ว่างไว้เพื่อสแกนผู้ใช้ที่ใช้งานอยู่ทั้งหมด"
 
+msgid "No alert has been recorded yet."
+msgstr "ยังไม่มีบันทึกการแจ้งเตือน"
+
+msgid "No baseline existed yet: this scan established one. Changes will be reported starting from the next scan."
+msgstr "ยังไม่มี baseline: การสแกนนี้ได้สร้าง baseline ขึ้นมา การเปลี่ยนแปลงจะถูกรายงานเริ่มจากการสแกนครั้งถัดไป"
+
 msgid "No baseline exists yet. The first scan will establish one."
 msgstr "ยังไม่มีเส้นฐาน การสแกนครั้งแรกจะสร้างขึ้น"
+
+msgid "No changes detected since the baseline."
+msgstr "ไม่พบการเปลี่ยนแปลงตั้งแต่ baseline"
+
+msgid "No scan has run yet. Run one from here, or from the command line with app:file-integrity:scan."
+msgstr "ยังไม่มีการสแกนใด ๆ เกิดขึ้น สแกนจากที่นี่ หรือจากบรรทัดคำสั่งด้วย app:file-integrity:scan"
+
+msgid "Password strength checker"
+msgstr "ตัวตรวจสอบความแข็งแกร่งรหัสผ่าน"
+
+msgid "Password to confirm pausing alerts"
+msgstr "รหัสผ่านเพื่อยืนยันการหยุดแจ้งเตือนชั่วคราว"
+
+msgid "Password to confirm the new baseline"
+msgstr "รหัสผ่านเพื่อยืนยันฐานข้อมูลใหม่"
+
+msgid "Pause alerting for 1 hour (for maintenance)"
+msgstr "หยุดการแจ้งเตือนเป็นเวลา 1 ชั่วโมง (เพื่อการบำรุงรักษา)"
+
+msgid "Pause for 1 hour"
+msgstr "หยุดเป็นเวลา 1 ชั่วโมง"
+
+msgid "Permissions changed"
+msgstr "สิทธิ์การเข้าถึงเปลี่ยนแปลง"
 
 msgid "Request password change"
 msgstr "ขอเปลี่ยนรหัสผ่าน"
@@ -44996,20 +46637,44 @@ msgstr "ขอเปลี่ยนรหัสผ่าน"
 msgid "Run a new scan"
 msgstr "เรียกใช้การสแกนใหม่"
 
+msgid "Run a scan now"
+msgstr "รันสแกนตอนนี้"
+
 msgid "Run password strength scan"
 msgstr "เรียกใช้การสแกนความแข็งแกร่งของรหัสผ่าน"
 
 msgid "Scanning passwords..."
 msgstr "กำลังสแกนรหัสผ่าน..."
 
+msgid "Schedule the scan from a system crontab, for example"
+msgstr "กำหนดการสแกนจาก crontab ของระบบ เช่น"
+
 msgid "Some users were skipped or the operation failed."
 msgstr "ผู้ใช้บางรายถูกข้ามหรือการดำเนินการล้มเหลว"
+
+msgid "Stop"
+msgstr "หยุด"
+
+msgid "The Git remote configuration (.git/config) has changed. Verify this was expected."
+msgstr "การกำหนดค่ารีโมท Git (.git/config) มีการเปลี่ยนแปลง โปรดตรวจสอบว่าคาดการณ์ไว้"
+
+msgid "The scan stopped early because a subdirectory could not be read (check file permissions). Results below may be partial."
+msgstr "การสแกนหยุดก่อนกำหนดเนื่องจากไม่สามารถอ่านไดเรกทอรีย่อยได้ (ตรวจสอบสิทธิ์ไฟล์) ผลลัพธ์ด้านล่างอาจไม่สมบูรณ์"
+
+msgid "This entry was truncated at capture time; see the CEF log for the complete list."
+msgstr "รายการนี้ถูกตัดทอนในขณะที่บันทึก ดูบันทึก CEF สำหรับรายการทั้งหมด"
+
+msgid "This report compares the installed files (everything except var/ and .git/, though .git/config is still watched to catch a hijacked remote) against a trusted baseline, to detect unexpected additions, modifications or deletions."
+msgstr "รายงานนี้เปรียบเทียบไฟล์ที่ติดตั้ง (ทุกอย่างยกเว้น var/ และ .git/ แม้ว่า .git/config จะยังถูกตรวจสอบเพื่อจับการไฮแจ็กรีโมท) กับ baseline ที่เชื่อถือได้ เพื่อตรวจจับการเพิ่ม การแก้ไข หรือการลบที่ไม่คาดคิด"
 
 msgid "This report lists active users whose current password matches a list of commonly used passwords. The password itself is never displayed."
 msgstr "รายงานนี้แสดงรายชื่อผู้ใช้ที่ใช้งานอยู่ซึ่งรหัสผ่านปัจจุบันตรงกับรายการรหัสผ่านที่ใช้กันทั่วไป รหัสผ่านจะไม่ถูกแสดง"
 
 msgid "This scan can take time because every active user password has to be checked against a list of commonly used passwords. Passwords are never displayed."
 msgstr "การสแกนนี้อาจใช้เวลานาน เนื่องจากต้องตรวจสอบรหัสผ่านของผู้ใช้ที่ใช้งานอยู่ทุกรายกับรายการรหัสผ่านที่ใช้กันทั่วไป รหัสผ่านจะไม่ถูกแสดง"
+
+msgid "This will trust every current file as correct, including any unreviewed change. Continue?"
+msgstr "การดำเนินการนี้จะเชื่อถือทุกไฟล์ปัจจุบันว่าถูกต้อง รวมถึงการเปลี่ยนแปลงที่ยังไม่ได้ตรวจสอบ ดำเนินการต่อ?"
 
 msgid "User IDs to scan"
 msgstr "รหัสผู้ใช้ที่จะสแกน"
@@ -45023,8 +46688,17 @@ msgstr "พบผู้ใช้ที่มีรหัสผ่านที่
 msgid "Verified users"
 msgstr "ผู้ใช้ที่ตรวจสอบแล้ว"
 
+msgid "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator."
+msgstr "คุณสามารถตรวจสอบรายงานล่าสุดด้านล่าง การรันสแกน การหยุดการแจ้งเตือนชั่วคราว หรือการสร้าง baseline ใหม่ต้องใช้ผู้ดูแลระบบระดับโลก"
+
+msgid "files"
+msgstr "ไฟล์"
+
 msgid "Acronym"
 msgstr "อักษรย่อ"
+
+msgid "The sum of all values must be 100"
+msgstr "ผลรวมของค่าทั้งหมดต้องเป็น 100"
 
 msgid "This grading model is in use."
 msgstr "โมเดลการให้คะแนนนี้กำลังถูกใช้งาน"
@@ -45077,6 +46751,9 @@ msgstr "พารามิเตอร์คำขอไม่ถูกต้อ
 msgid "Multilingual HTML documents are not supported by AI editing."
 msgstr "เอกสาร HTML หลายภาษาไม่รองรับการแก้ไขด้วย AI"
 
+msgid "Next"
+msgstr "ต่อไป:Next"
+
 msgid "No actionable recommendations or document changes found."
 msgstr "ไม่พบคำแนะนำที่นำไปปฏิบัติได้หรือการเปลี่ยนแปลงเอกสาร"
 
@@ -45097,6 +46774,9 @@ msgstr "รอการตรวจสอบ"
 
 msgid "Preview available"
 msgstr "มีตัวอย่างพร้อมใช้งาน"
+
+msgid "Previous"
+msgstr "ที่ผ่านมา:Previous"
 
 msgid "Restore original version"
 msgstr "กู้คืนเวอร์ชันต้นฉบับ"
@@ -45121,6 +46801,12 @@ msgstr "เลือกอย่างน้อยหนึ่งคำแนะ
 
 msgid "Selected recommendations"
 msgstr "คำแนะนำที่เลือก"
+
+msgid "Session"
+msgstr "เซสชัน"
+
+msgid "Status"
+msgstr "สถานะ:Status"
 
 msgid "The AI analysis could not be completed."
 msgstr "การวิเคราะห์ด้วย AI ไม่สามารถเสร็จสมบูรณ์ได้"
@@ -45179,6 +46865,9 @@ msgstr "เอกสารต้นฉบับ"
 msgid "Proposed document"
 msgstr "เอกสารที่เสนอ"
 
+msgid "Open document"
+msgstr "เปิดเอกสาร"
+
 msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
 msgstr "การวิเคราะห์ถึงขีดจำกัดที่กำหนดไว้ที่ %limit% เอกสารแบบแยก เอกสารอื่นอาจไม่ถูกรวม"
 
@@ -45194,8 +46883,53 @@ msgstr "โหมด: TXT (การประมวลผลข้อควา�
 msgid "Write your question for the AI..."
 msgstr "เขียนคำถามของคุณสำหรับ AI..."
 
+msgid "Navigation"
+msgstr "การนำทาง"
+
+msgid "Documents"
+msgstr "เอกสาร"
+
+msgid "AI analyzer"
+msgstr "ตัววิเคราะห์ AI"
+
+msgid "Course homepage"
+msgstr "หน้าหลักคอร์ส"
+
+msgid "In progress"
+msgstr "กำลังดำเนินการ"
+
+msgid "Added"
+msgstr "เพิ่มแล้ว"
+
+msgid "Removed"
+msgstr "นำออกแล้ว"
+
 msgid "Mode: unsupported"
 msgstr "โหมด: ไม่รองรับ"
+
+msgid "AI provider"
+msgstr "ผู้ให้บริการ AI"
+
+msgid "Prompt"
+msgstr "พรอมต์"
+
+msgid "Answer"
+msgstr "คำตอบ"
+
+msgid "Student linking requests"
+msgstr "คำขอเชื่อมโยงนักเรียน"
+
+msgid "Linked to student"
+msgstr "เชื่อมโยงกับนักเรียน"
+
+msgid "Student linking request accepted"
+msgstr "คำขอเชื่อมโยงนักเรียนได้รับการยอมรับ"
+
+msgid "Student linking request rejected"
+msgstr "คำขอลิงก์นักเรียนถูกปฏิเสธ"
+
+msgid "Student link removed"
+msgstr "ลิงก์นักเรียนถูกลบ"
 
 msgid "This student linking request is no longer available."
 msgstr "คำขอลิงก์นักเรียนนี้ไม่พร้อมใช้งานอีกต่อไป"
@@ -45203,26 +46937,167 @@ msgstr "คำขอลิงก์นักเรียนนี้ไม่พ
 msgid "This student is already linked to the Human Resources Manager."
 msgstr "นักเรียนคนนี้ถูกลิงก์กับผู้จัดการทรัพยากรบุคคลแล้ว"
 
+msgid "Request linking to student"
+msgstr "ขอเชื่อมโยงกับนักเรียน"
+
+msgid "Request linking with student"
+msgstr "ขอเชื่อมโยงกับนักเรียน"
+
+msgid "Link me to student"
+msgstr "ลิงก์ฉันกับนักเรียน"
+
+msgid "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request."
+msgstr "กรุณาเลือกนักเรียนที่คุณต้องการขอเชื่อมโยง เพื่อให้ผู้ดูแลระบบตรวจสอบและอนุมัติคำขอของคุณ โปรดทราบว่าควรปฏิบัติตามขั้นตอนการบริหารที่เหมาะสมก่อนเพื่อให้แน่ใจว่าผู้ดูแลระบบสามารถยอมรับคำขอของคุณได้อย่างถูกกฎหมาย"
+
+msgid "Linking request added"
+msgstr "เพิ่มคำขอเชื่อมโยง"
+
 msgid "No new linking requests were needed."
 msgstr "ไม่จำเป็นต้องมีคำขอลิงก์ใหม่"
 
 msgid "Select no more than 100 students at a time."
 msgstr "เลือกนักเรียนได้ไม่เกิน 100 คนต่อครั้ง"
 
+msgid "Report role matrix"
+msgstr "รายงานเมทริกซ์บทบาท"
+
+msgid "Report permission categories"
+msgstr "รายงานหมวดหมู่สิทธิ์"
+
+msgid "Permission"
+msgstr "สิทธิ์"
+
+msgid "Canonical URL"
+msgstr "URL มาตรฐาน"
+
+msgid "Legacy URL"
+msgstr "URL เดิม"
+
+msgid "Permission category"
+msgstr "หมวดหมู่สิทธิ์"
+
+msgid "Teachers time report"
+msgstr "รายงานเวลา教师"
+
+msgid "Excel export"
+msgstr "ส่งออก Excel"
+
 msgid "Invalid date range."
 msgstr "ช่วงวันที่ไม่ถูกต้อง"
+
+msgid "Time spent between %s and %s"
+msgstr "เวลาที่ใช้ระหว่าง %s ถึง %s"
+
+msgid "Time report including all courses and sessions, by teacher"
+msgstr "รายงานเวลารวมหลักสูตรและเซสชันทั้งหมด แยกตามครูผู้สอน"
+
+msgid "Time report for course %s"
+msgstr "รายงานเวลา หลักสูตร %s"
+
+msgid "Time report for session %s"
+msgstr "รายงานเวลาใช้งานสำหรับเซสชัน %s"
+
+msgid "Time report for teacher %s"
+msgstr "รายงานเวลาใช้งานสำหรับครู %s"
+
+msgid "Tutor"
+msgstr "ผู้สอน"
+
+msgid "Total time"
+msgstr "เวลารวม"
+
+msgid "Code"
+msgstr "รหัส"
+
+msgid "Tutor name"
+msgstr "ชื่อผู้สอน"
+
+msgid "Time spent in portal"
+msgstr "เวลาที่ใช้ในพอร์ทัล"
+
+msgid "First login in platform"
+msgstr "การเข้าสู่ระบบครั้งแรกในแพลตฟอร์ม"
+
+msgid "Latest login in platform"
+msgstr "การเข้าสู่ระบบล่าสุดในแพลตฟอร์ม"
 
 msgid "Number of students"
 msgstr "จำนวนนักเรียน"
 
+msgid "Number of works"
+msgstr "จำนวนงาน"
+
+msgid "Last work"
+msgstr "งานล่าสุด"
+
+msgid "h"
+msgstr ":"
+
+msgid "Access denied"
+msgstr "ปฏิเสธการเข้าถึง"
+
+msgid "Add"
+msgstr "เพิ่ม"
+
+msgid "An error occurred. Please try again."
+msgstr "เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง"
+
+msgid "Back"
+msgstr "ย้อนกลับ"
+
+msgid "Cancel"
+msgstr "ยกเลิก"
+
+msgid "Category exists"
+msgstr "หมวดหมู่มีอยู่แล้ว"
+
 msgid "Check the gradebook and its dependencies."
 msgstr "ตรวจสอบสมุดคะแนนและการพึ่งพาที่เกี่ยวข้อง"
+
+msgid "Course"
+msgstr "หลักสูตร"
+
+msgid "Course list"
+msgstr "รายการหลักสูตร"
+
+msgid "Depends on assessments"
+msgstr "ขึ้นอยู่กับการประเมิน"
+
+msgid "Detail"
+msgstr "รายละเอียด"
+
+msgid "Edit"
+msgstr "แก้ไข"
+
+msgid "Gradebooks"
+msgstr "สมุดเกรด"
+
+msgid "Loading"
+msgstr "กำลังโหลด"
 
 msgid "Mandatory courses"
 msgstr "หลักสูตรบังคับ"
 
+msgid "Minimum number of assessments to validate"
+msgstr "จำนวนการประเมินขั้นต่ำเพื่อยืนยัน"
+
+msgid "Name"
+msgstr "ชื่อเอกสาร"
+
 msgid "Name or course code"
 msgstr "ชื่อหรือรหัสหลักสูตร"
+
+msgid "No"
+msgstr "ไม่"
+
+msgid "No results found"
+msgstr "ไม่พบผลลัพธ์"
+
+msgid "Not found"
+msgstr "ไม่พบ"
+
+msgid "Number of assessments to validate in dependencies"
+msgstr "จำนวนการประเมินเพื่อยืนยันในความสัมพันธ์"
 
 msgid "Other courses"
 msgstr "หลักสูตรอื่น"
@@ -45230,8 +47105,44 @@ msgstr "หลักสูตรอื่น"
 msgid "Other courses passed"
 msgstr "หลักสูตรอื่นที่ผ่านแล้ว"
 
+msgid "Passed"
+msgstr "ผ่าน:Passed"
+
+msgid "Reset"
+msgstr "รีเซ็ต"
+
+msgid "Save"
+msgstr "บันทึกการสนทนา"
+
+msgid "Search"
+msgstr "ค้นหา"
+
 msgid "The required number exceeds the selected dependencies."
 msgstr "จำนวนที่ต้องการเกินการพึ่งพาที่เลือก"
+
+msgid "This gradebook has no dependency"
+msgstr "สมุดเกรดนี้ไม่มีขึ้นอยู่"
+
+msgid "Update successful"
+msgstr "อัปเดตสำเร็จ"
+
+msgid "Users"
+msgstr "ผู้ใช้ในระบบ"
+
+msgid "Weight"
+msgstr "น้ำหนัก"
+
+msgid "Yes"
+msgstr "ใช่"
+
+msgid "Special exports"
+msgstr "การส่งออกพิเศษ"
+
+msgid "Special create full backup"
+msgstr "สร้างสำรองเต็มพิเศษ"
+
+msgid "Special let me select items"
+msgstr "ให้ฉันเลือกไอเท็มพิเศษ"
 
 msgid "This is a very heavy operation. Run it outside normal usage hours."
 msgstr "นี่เป็นการดำเนินการที่หนักมาก โปรดรันนอกช่วงเวลาใช้งานปกติ"
@@ -45244,6 +47155,9 @@ msgstr "การเลือกเซสชันจะรวมเอกสา
 
 msgid "No documents to export."
 msgstr "ไม่มีเอกสารที่จะส่งออก"
+
+msgid "Create a backup"
+msgstr "ทำการสำรองข้อมูล"
 
 msgid "Partial score: some answers have not been reviewed yet."
 msgstr "คะแนนบางส่วน: คำตอบบางข้อยังไม่ได้ตรวจ"
@@ -45323,6 +47237,12 @@ msgstr "แบบฝึกหัดนี้ไม่มีคำถามที
 msgid "This exercise is locked by gradebook."
 msgstr "แบบฝึกหัดนี้ถูกล็อกโดยสมุดคะแนน"
 
+msgid "Assign users to URLs from CSV"
+msgstr "กำหนดผู้ใช้ให้ URL จาก CSV"
+
+msgid "Remove users from URLs with a CSV file"
+msgstr "ลบผู้ใช้จาก URL ด้วยไฟล์ CSV"
+
 msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
 msgstr "อัปโหลดไฟล์ CSV ที่มีสองคอลัมน์: username และ url แต่ละ url ต้องขึ้นต้นด้วย https:// และลงท้ายด้วย / การมอบหมายที่มีอยู่จะไม่ถูกลบ"
 
@@ -45364,3 +47284,91 @@ msgstr "บรรทัด %s: นำผู้ใช้ '%s' ออกจาก 
 
 msgid "Line %s: user '%s' successfully assigned to '%s'."
 msgstr "บรรทัด %s: มอบหมายผู้ใช้ '%s' ให้กับ '%s' สำเร็จแล้ว"
+
+msgid "Slack"
+msgstr "Slack"
+
+msgid "Slack channel"
+msgstr "ช่อง Slack"
+
+msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
+msgstr "รหัสช่อง (เช่น C0123456789) สำหรับการแจ้งเตือนของรายวิชานี้ เว้นว่างเพื่อใช้ช่องของแพลตฟอร์ม เชิญแอป Slack เข้าช่องก่อน"
+
+msgid "this password  is too simple. Use a pass like this"
+msgstr "���ʼ�ҹ�������Թ� �ͧ�������"
+
+msgid "This version will be restored. The current content stays in the history."
+msgstr "เวอร์ชันนี้จะถูกกู้คืน เนื้อหาปัจจุบันจะยังอยู่ในประวัติ"
+
+msgid "The content has changed. Reload the page and try again."
+msgstr "เนื้อหาเปลี่ยนแปลงแล้ว โหลดหน้าใหม่แล้วลองอีกครั้ง"
+
+msgid "Only HTML documents keep versions, from their first change on."
+msgstr "เฉพาะเอกสาร HTML เท่านั้นที่เก็บเวอร์ชัน ตั้งแต่การเปลี่ยนแปลงครั้งแรก"
+
+msgid "Initial content"
+msgstr "เนื้อหาเริ่มต้น"
+
+msgid "Resources with changes to their title or content. Only the text is kept: dates, settings and the work of the learners are not included."
+msgstr "ทรัพยากรที่มีการเปลี่ยนแปลงชื่อหรือเนื้อหา เก็บเฉพาะข้อความเท่านั้น: วันที่ การตั้งค่า และงานของผู้เรียนจะไม่รวมอยู่"
+
+msgid "Assign courses to URLs from CSV"
+msgstr "กำหนดรายวิชาให้กับ URL จาก CSV"
+
+msgid "Remove courses from URLs with a CSV file"
+msgstr "นำรายวิชาออกจาก URL ด้วยไฟล์ CSV"
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
+msgstr "อัปโหลดไฟล์ CSV สองคอลัมน์: code และ url แต่ละ url ต้องขึ้นต้นด้วย https:// และลงท้ายด้วย / การกำหนดที่มีอยู่จะไม่ถูกลบ"
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Only existing assignments will be removed."
+msgstr "อัปโหลดไฟล์ CSV สองคอลัมน์: code และ url แต่ละ url ต้องขึ้นต้นด้วย https:// และลงท้ายด้วย / จะลบเฉพาะการกำหนดที่มีอยู่เท่านั้น"
+
+msgid "Are you sure you want to remove courses from URLs in batch?"
+msgstr "คุณแน่ใจหรือไม่ว่าต้องการนำรายวิชาออกจาก URL เป็นชุด?"
+
+msgid "Back to course assignment page"
+msgstr "กลับไปหน้าการกำหนดรายวิชา"
+
+msgid "Remove courses"
+msgstr "นำรายวิชาออก"
+
+msgid "Line %s: missing course code or URL."
+msgstr "บรรทัด %s: ขาดรหัสรายวิชาหรือ URL"
+
+msgid "Line %s: course '%s' not found."
+msgstr "บรรทัด %s: ไม่พบรายวิชา '%s'"
+
+msgid "Line %s: course '%s' is already assigned to '%s'."
+msgstr "บรรทัด %s: รายวิชา '%s' ถูกกำหนดให้กับ '%s' แล้ว"
+
+msgid "Line %s: course '%s' successfully assigned to '%s'."
+msgstr "บรรทัด %s: กำหนดรายวิชา '%s' ให้กับ '%s' สำเร็จแล้ว"
+
+msgid "Line %s: course '%s' removed from '%s'."
+msgstr "บรรทัด %s: นำรายวิชา '%s' ออกจาก '%s' แล้ว"
+
+msgid "Line %s: no relation found between course and URL."
+msgstr "บรรทัด %s: ไม่พบความสัมพันธ์ระหว่างรายวิชากับ URL"
+
+msgid "Number of terms"
+msgstr "จำนวนคำศัพท์"
+
+msgid "Result (edit before import)"
+msgstr "ผลลัพธ์ (แก้ไขก่อนนำเข้า)"
+
+msgid "Detected terms: %s"
+msgstr "ตรวจพบคำศัพท์: %s"
+
+msgid "Restore default prompt"
+msgstr "คืนค่าพรอมต์เริ่มต้น"
+
+msgid "Errors"
+msgstr "ข้อผิดพลาด"
+
+msgid "Terms"
+msgstr "คำศัพท์"
+
+msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
+msgstr "สร้างคำแนะนำอภิธานศัพท์ด้วย AI ตรวจทาน/แก้ไขผลลัพธ์ จากนั้นนำเข้าสู่คำศัพท์ของรายวิชา"
+

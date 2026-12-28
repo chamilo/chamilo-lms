@@ -43,8 +43,7 @@
                                         class="block w-full max-w-full text-sm text-gray-90
                                            file:me-4 file:py-2 file:px-4
                                            file:rounded-lg file:border-0
-                                           file:bg-primary-light file:text-primary
-                                           hover:file:bg-primary-light
+                                           file:bg-support-1 file:text-primary
                                            border border-gray-30 rounded-lg px-3 py-2"
                                 />
                             </div>
@@ -388,7 +387,7 @@
                         <a
                                 id="btn-open-designer"
                                 href="https://badge.design"
-                                class="w-full inline-flex items-center justify-center gap-2 rounded-lg border border-primary px-4 py-2.5 text-sm font-semibold text-primary hover:bg-primary-light"
+                                class="w-full inline-flex items-center justify-center gap-2 rounded-lg border border-primary px-4 py-2.5 text-sm font-semibold text-primary hover:bg-support-1"
                                 target="_blank"
                                 rel="noopener noreferrer"
                         >{{ "Design a new badge"|trans }}</a>
@@ -454,18 +453,18 @@
 
       pill.classList.remove(
         "border-gray-25", "bg-gray-10", "text-gray-90",
-        "border-success-border", "bg-success-light", "text-gray-90",
-        "border-warning-border", "bg-warning-light", "text-gray-90"
+        "border-success", "bg-success", "text-white",
+        "border-warning", "bg-warning"
       );
 
       if (t === "success") {
-        pill.classList.add("border-success-border", "bg-success-light", "text-gray-90");
+        pill.classList.add("border-success", "bg-success", "text-white");
         pill.textContent = "✓";
         return;
       }
 
       if (t === "warning") {
-        pill.classList.add("border-warning-border", "bg-warning-light", "text-gray-90");
+        pill.classList.add("border-warning", "bg-warning", "text-gray-90");
         pill.textContent = "!";
         return;
       }

@@ -56,25 +56,32 @@ class NameConventionHelper
      */
     public function getCompleteName(User $user, bool $withUsername = false): string
     {
-        $locale = $this->requestStack->getCurrentRequest()?->getLocale() ?? 'en_US';
-        $name = self::cleanPersonName(str_replace(
-            ['%f', '%F', '%l', '%L', '%t', '%T'],
-            [
-                (string) $user->getFirstname(),
-                mb_strtoupper((string) $user->getFirstname()),
-                (string) $user->getLastname(),
-                mb_strtoupper((string) $user->getLastname()),
-                '',
-                '',
-            ],
-            self::getLanguageConvention($locale)['format']
-        ));
+        $name = self::formatName($user->getFirstname(), $user->getLastname(), $this->requestStack->getCurrentRequest()?->getLocale() ?? 'en_US');
 
         if ($withUsername && 'false' === $this->settingsManager->getSetting('profile.hide_username_with_complete_name', true)) {
             return $name.' ('.$user->getUsername().')';
         }
 
         return $name;
+    }
+
+    /**
+     * A first name and a last name in the order of a language, the one of the request by default.
+     */
+    public static function formatName(?string $firstName, ?string $lastName, ?string $isocode = null): string
+    {
+        return self::cleanPersonName(str_replace(
+            ['%f', '%F', '%l', '%L', '%t', '%T'],
+            [
+                (string) $firstName,
+                mb_strtoupper((string) $firstName),
+                (string) $lastName,
+                mb_strtoupper((string) $lastName),
+                '',
+                '',
+            ],
+            self::getLanguageConvention($isocode ?? LanguageHelper::getRequestLocale())['format']
+        ));
     }
 
     /**

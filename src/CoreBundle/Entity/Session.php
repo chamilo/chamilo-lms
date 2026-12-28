@@ -33,6 +33,7 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\Common\Collections\Criteria;
 use Doctrine\Common\Collections\ReadableCollection;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use LogicException;
 use Stringable;
@@ -229,6 +230,10 @@ class Session implements ResourceWithAccessUrlInterface, Stringable
     public const int STATUS_FINISHED = 3;
     public const int STATUS_CANCELLED = 4;
     public const int STATUS_UNKNOWN = 0;
+
+    public const int SUBSCRIPTION_REQUEST_OFF = 0;
+    public const int SUBSCRIPTION_REQUEST_ADMIN = 1;
+    public const int SUBSCRIPTION_REQUEST_BOSS_AND_ADMIN = 2;
 
     #[Groups([
         'session:basic',
@@ -489,6 +494,43 @@ class Session implements ResourceWithAccessUrlInterface, Stringable
     #[Groups(['session:basic', 'session:read', 'session:write'])]
     #[ORM\Column(name: 'validity_in_days', type: 'integer', nullable: true)]
     protected ?int $validityInDays = null;
+
+    /**
+     * Whether learners must request a subscription: off, decided by an administrator, or by their
+     * student boss first and then an administrator. Only read when subscription requests are enabled.
+     */
+    #[Groups(['session:basic', 'session:read'])]
+    #[ORM\Column(name: 'subscription_request_mode', type: Types::SMALLINT, options: ['default' => 0])]
+    protected int $subscriptionRequestMode = self::SUBSCRIPTION_REQUEST_OFF;
+
+    /**
+     * Seats of the session, shared by all its courses. Null means no limit.
+     */
+    #[Groups(['session:basic', 'session:read'])]
+    #[ORM\Column(name: 'seats', type: Types::INTEGER, nullable: true)]
+    protected ?int $seats = null;
+
+    #[Groups(['session:basic', 'session:read'])]
+    #[ORM\Column(name: 'teaching_hours', type: Types::INTEGER, nullable: true)]
+    protected ?int $teachingHours = null;
+
+    #[Groups(['session:basic', 'session:read'])]
+    #[ORM\Column(name: 'cost', type: Types::DECIMAL, precision: 10, scale: 2, nullable: true)]
+    protected ?string $cost = null;
+
+    /**
+     * Terms a learner accepts when requesting this session. Null means the platform's default text.
+     */
+    #[ORM\Column(name: 'subscription_terms', type: Types::TEXT, nullable: true)]
+    protected ?string $subscriptionTerms = null;
+
+    /**
+     * Session a learner must have completed before requesting this one.
+     */
+    #[ORM\ManyToOne(targetEntity: self::class)]
+    #[ORM\JoinColumn(name: 'induction_session_id', referencedColumnName: 'id', nullable: true, onDelete: 'SET NULL')]
+    protected ?Session $inductionSession = null;
+
     #[Groups(['session:basic'])]
     private ?string $imageUrl = null;
     #[Groups(['user_subscriptions:sessions', 'session:read', 'session:item:read'])]
@@ -815,6 +857,14 @@ class Session implements ResourceWithAccessUrlInterface, Stringable
         ;
 
         return $this->users->matching($criteria)->count() > 0;
+    }
+
+    /**
+     * Whether the user is an HR manager who follows this session.
+     */
+    public function hasUserAsHrManager(User $user): bool
+    {
+        return $user->isHRM() && $this->hasUserInSession($user, self::HRM);
     }
 
     public function addGeneralCoach(User $coach): self
@@ -1800,6 +1850,78 @@ class Session implements ResourceWithAccessUrlInterface, Stringable
     public function setNotifyBoss(bool $notifyBoss): self
     {
         $this->notifyBoss = $notifyBoss;
+
+        return $this;
+    }
+
+    public function getSubscriptionRequestMode(): int
+    {
+        return $this->subscriptionRequestMode;
+    }
+
+    public function setSubscriptionRequestMode(int $subscriptionRequestMode): self
+    {
+        $this->subscriptionRequestMode = $subscriptionRequestMode;
+
+        return $this;
+    }
+
+    public function getSeats(): ?int
+    {
+        return $this->seats;
+    }
+
+    public function setSeats(?int $seats): self
+    {
+        $this->seats = $seats;
+
+        return $this;
+    }
+
+    public function getTeachingHours(): ?int
+    {
+        return $this->teachingHours;
+    }
+
+    public function setTeachingHours(?int $teachingHours): self
+    {
+        $this->teachingHours = $teachingHours;
+
+        return $this;
+    }
+
+    public function getCost(): ?float
+    {
+        return null === $this->cost ? null : (float) $this->cost;
+    }
+
+    public function setCost(?float $cost): self
+    {
+        $this->cost = null === $cost ? null : number_format($cost, 2, '.', '');
+
+        return $this;
+    }
+
+    public function getSubscriptionTerms(): ?string
+    {
+        return $this->subscriptionTerms;
+    }
+
+    public function setSubscriptionTerms(?string $subscriptionTerms): self
+    {
+        $this->subscriptionTerms = $subscriptionTerms;
+
+        return $this;
+    }
+
+    public function getInductionSession(): ?self
+    {
+        return $this->inductionSession;
+    }
+
+    public function setInductionSession(?self $inductionSession): self
+    {
+        $this->inductionSession = $inductionSession;
 
         return $this;
     }

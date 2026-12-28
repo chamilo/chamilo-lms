@@ -131,7 +131,8 @@ const securityStore = useSecurityStore()
 const allowSocialMap = ref(false)
 
 const wallIdFromRoute = computed(() => {
-  const raw = route.query.id
+  // The wall takes its owner from uid; id is how the links were before.
+  const raw = route.query.uid ?? route.query.id
 
   if (!raw) {
     return null
@@ -212,7 +213,7 @@ function redirectToGeolocalization() {
 }
 
 function goToWall(userId) {
-  router.push({ path: "/social", query: { id: userId } })
+  router.push({ path: "/social", query: { uid: userId } })
 }
 
 function buildUserIri(userId) {

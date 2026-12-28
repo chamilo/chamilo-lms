@@ -15,6 +15,7 @@ use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\Session as SessionEntity;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\ResourceUploadDirectory;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
 use Chamilo\CourseBundle\Component\CourseCopy\Resources\Attendance;
@@ -190,7 +191,7 @@ class CourseBuilder
         $this->course = new Course();
         $this->course->code = $_course['code'];
         $this->course->type = $type;
-        $this->course->encoding = api_get_system_encoding();
+        $this->course->encoding = 'UTF-8';
         $this->course->info = $_course;
 
         /** @var EntityManagerInterface $em */
@@ -259,21 +260,14 @@ class CourseBuilder
 
         // Resolve current course entity if not provided.
         if (!$course instanceof CourseEntity) {
-            $courseInfo = api_get_course_info();
-            $courseCode = (string) ($courseInfo['code'] ?? '');
-            if ('' === $courseCode) {
+            $context = Container::getCidReqHelper();
+            $course = $context->getDoctrineCourseEntity();
+            if (!$course instanceof CourseEntity) {
                 return;
             }
 
-            /** @var CourseEntity|null $resolved */
-            $resolved = $this->em->getRepository(CourseEntity::class)->findOneBy(['code' => $courseCode]);
-            if (!$resolved instanceof CourseEntity) {
-                return;
-            }
-
-            $course = $resolved;
-            if (null === $session && api_get_session_id() > 0) {
-                $session = $this->em->getRepository(SessionEntity::class)->find(api_get_session_id());
+            if (null === $session && (int) $context->getSessionId() > 0) {
+                $session = $context->getDoctrineSessionEntity();
                 if (!$session instanceof SessionEntity) {
                     return;
                 }
@@ -351,7 +345,7 @@ class CourseBuilder
         }
 
         if (preg_match('~^[a-z][a-z0-9+.-]*:~i', $url)) {
-            $base = rtrim(api_get_path(WEB_PATH), '/').'/';
+            $base = rtrim(Container::$container->get(AccessUrlHelper::class)->getRequestBaseUrl(), '/').'/';
             if (!str_starts_with($url, $base)) {
                 return null;
             }
@@ -365,7 +359,7 @@ class CourseBuilder
 
         // Installations below a URL prefix generate root-relative resource links with that prefix.
         if (str_starts_with($path, '/') && !str_starts_with($path, '/r/document/') && !str_starts_with($path, '/document/')) {
-            $basePath = rtrim((string) parse_url(api_get_path(WEB_PATH), PHP_URL_PATH), '/');
+            $basePath = rtrim((string) parse_url(Container::$container->get(AccessUrlHelper::class)->getRequestBaseUrl(), PHP_URL_PATH), '/');
             if ('' !== $basePath && str_starts_with($path, $basePath.'/')) {
                 $path = substr($path, \strlen($basePath));
             }
@@ -2215,6 +2209,7 @@ class CourseBuilder
                 }
 
                 $attachmentsArr[] = [
+                    'iid' => (int) $att->getIid(),
                     'path' => $relPath,
                     'filename' => (string) $att->getFilename(),
                     'size' => (int) $att->getSize(),

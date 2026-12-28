@@ -159,7 +159,7 @@
 
     <form
       v-if="isCleanFormVisible"
-      class="flex flex-wrap items-end gap-3 rounded-xl border border-danger-border bg-danger-light p-4 shadow-sm"
+      class="flex flex-wrap items-end gap-3 rounded-xl border border-gray-20 bg-white p-4 shadow-sm"
       @submit.prevent="confirmCleanBeforeDate"
     >
       <BaseCalendar

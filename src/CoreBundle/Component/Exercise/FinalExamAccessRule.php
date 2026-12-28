@@ -10,12 +10,12 @@ use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Entity\ExtraFieldValues;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\CourseTimeSpentHelper;
 use Chamilo\CoreBundle\Repository\ExtraFieldValuesRepository;
 use Closure;
 use InvalidArgumentException;
 use JsonException;
 use RuntimeException;
-use Tracking;
 
 use const JSON_THROW_ON_ERROR;
 use const JSON_UNESCAPED_SLASHES;
@@ -74,7 +74,7 @@ final class FinalExamAccessRule
         $requiredMinutes = (int) $rule['minimum_minutes_before_exam'];
         $spentSeconds = null !== $spentSeconds
             ? $spentSeconds()
-            : (int) Tracking::get_time_spent_on_the_course($userId, $courseId, $sessionId);
+            : Container::$container->get(CourseTimeSpentHelper::class)->getRecordedSeconds($userId, $courseId, $sessionId);
         $spentMinutes = (int) floor(max(0, $spentSeconds) / 60);
         $timeRequirementMet = $spentMinutes >= $requiredMinutes;
 

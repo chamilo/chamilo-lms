@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Helpers;
 
 use BuyCoursesPlugin;
+use Chamilo\CoreBundle\Entity\AccessUrlRelCourse;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\CourseCategory;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
@@ -44,6 +45,7 @@ use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
 use Chamilo\CoreBundle\Repository\SequenceResourceRepository;
 use Chamilo\CoreBundle\Search\Xapian\XapianIndexService;
 use Chamilo\CoreBundle\Security\Authorization\Voter\CourseVoter;
+use Chamilo\CoreBundle\Service\AccessUrl\AccessUrlAssigner;
 use Chamilo\CoreBundle\Service\Course\CourseExampleCreator;
 use Chamilo\CoreBundle\Service\CourseGroup\CourseGroupWriter;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -70,7 +72,6 @@ use Symfony\Component\Mime\Email;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Throwable;
-use UrlManager;
 
 use const JSON_UNESCAPED_SLASHES;
 use const JSON_UNESCAPED_UNICODE;
@@ -108,6 +109,7 @@ class CourseHelper
         private readonly UserHelper $userHelper,
         private readonly CGroupCategoryRepository $groupCategoryRepository,
         private readonly CourseGroupWriter $courseGroupWriter,
+        private readonly AccessUrlAssigner $accessUrlAssigner,
     ) {}
 
     public function createCourse(array $params): ?Course
@@ -643,7 +645,9 @@ class CourseHelper
                 $cb = new CourseBuilder($complete ? 'complete' : '', $originCourse);
                 $course = $complete ? $cb->build() : $cb->build(0, $originCourse['code']);
                 $cr = new CourseRestorer($course);
+                $cr->isCopy = true;
                 $cr->set_file_option();
+                $cr->setDirectCopy();
                 $cr->restore($courseCode);
             } catch (Exception $e) {
                 error_log('Error during course template application: '.$e->getMessage());
@@ -1231,7 +1235,7 @@ class CourseHelper
             $parameters = [
                 'activeStatus' => 'active',
                 'completedStatus' => 1,
-                'now' => api_get_utc_datetime(),
+                'now' => DateTimeHelper::nowUtc(),
             ];
 
             foreach ($courseIds as $index => $courseId) {
@@ -1301,8 +1305,8 @@ class CourseHelper
         $count = 0;
         if ($this->accessUrlHelper->isMultiple()) {
             $urlId = $this->accessUrlHelper->getCurrent()->getId();
-            UrlManager::delete_url_rel_course($course->getId(), $urlId);
-            $count = UrlManager::getCountUrlRelCourse($course->getId());
+            $this->accessUrlAssigner->remove(AccessUrlRelCourse::class, [(int) $course->getId()], (int) $urlId);
+            $count = $this->accessUrlAssigner->countUrls(AccessUrlRelCourse::class, (int) $course->getId());
         }
 
         // In a multi-URL portal the course may still be linked to other URLs.
@@ -1438,7 +1442,7 @@ class CourseHelper
             LOG_COURSE_DELETE,
             LOG_COURSE_CODE,
             $courseCode,
-            api_get_utc_datetime(),
+            DateTimeHelper::nowUtc(),
             $this->userHelper->getCurrentId(),
             $courseId
         );

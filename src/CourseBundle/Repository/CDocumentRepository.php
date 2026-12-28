@@ -64,6 +64,31 @@ final class CDocumentRepository extends ResourceRepository
         return null;
     }
 
+    /**
+     * The document itself and, for a folder, everything below it (see ResourceListener::preRemove()).
+     *
+     * @return array<int, int>
+     */
+    public function findIidsDeletedWith(int $iid): array
+    {
+        $iids = [];
+        $level = [$iid];
+        while ([] !== $level) {
+            $iids = [...$iids, ...$level];
+            $level = $this->createQueryBuilder('child')
+                ->select('child.iid')
+                ->innerJoin('child.resourceNode', 'node')
+                ->innerJoin(CDocument::class, 'folder', Join::ON, 'folder.resourceNode = node.parent')
+                ->where('folder.iid IN (:folders)')
+                ->setParameter('folders', $level)
+                ->getQuery()
+                ->getSingleColumnResult()
+            ;
+        }
+
+        return $iids;
+    }
+
     public function updateStoredFileContent(CDocument $document, string $content, string $mimeType): bool
     {
         $resourceNode = $document->getResourceNode();
@@ -762,27 +787,10 @@ final class CDocumentRepository extends ResourceRepository
                     $fullPath = (string) $doc->getFullPath(); // e.g. "document/Folder/file.ext"
                     $relPath = preg_replace('#^document/+#', '', $fullPath) ?? $fullPath;
 
-                    $absPath = null;
-                    $size = 0;
-
-                    if ($rn) {
-                        $file = $rn->getFirstResourceFile();
-
-                        /** @var ResourceFile|null $file */
-                        if ($file) {
-                            $storedRel = (string) $rnRepo->getFilename($file);
-                            if ('' !== $storedRel) {
-                                $candidate = $resourceBase.$storedRel;
-                                if (is_readable($candidate)) {
-                                    $absPath = $candidate;
-                                    $size = (int) $file->getSize();
-                                    if ($size <= 0 && is_file($candidate)) {
-                                        $st = @stat($candidate);
-                                        $size = $st ? (int) $st['size'] : 0;
-                                    }
-                                }
-                            }
-                        }
+                    $absPath = $this->getAbsolutePathForDocument($doc);
+                    $size = (int) $rn?->getFirstResourceFile()?->getSize();
+                    if ($size <= 0 && null !== $absPath) {
+                        $size = (int) filesize($absPath);
                     }
 
                     $out[] = [
@@ -897,6 +905,9 @@ final class CDocumentRepository extends ResourceRepository
      */
     public function getAbsolutePathForDocument(CDocument $doc): ?string
     {
+        $file = $doc->getResourceNode()?->getFirstResourceFile();
+
+        return $file ? Container::getResourceNodeRepository()->getLocalPath($file) : null;
         $rn = $doc->getResourceNode();
         if (!$rn) {
             return null;

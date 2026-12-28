@@ -57,8 +57,8 @@ Display::display_header($nameTools);
             $reportTitle = $output[0]['title'] ?? get_lang('Report');
             ?>
 
-            <div class="mb-4 rounded-xl border border-info-border bg-info-light px-4 py-3">
-                <p class="font-medium text-gray-90"><?php echo htmlspecialchars($reportTitle); ?></p>
+            <div class="alert alert-info">
+                <p class="font-medium"><?php echo htmlspecialchars($reportTitle); ?></p>
             </div>
 
             <div class="overflow-hidden rounded-2xl border border-gray-25 bg-white shadow-sm">
@@ -75,16 +75,16 @@ Display::display_header($nameTools);
                     }
                     switch ($statusCode) {
                         case 'ok':
-                            $badge = 'bg-success-light text-gray-90 border-success-border';
+                            $badge = 'badge--success';
                             $dot   = 'bg-success';
                             break;
                         case 'error':
-                            $badge = 'bg-danger-light text-gray-90 border-danger-border';
+                            $badge = 'badge--error';
                             $dot   = 'bg-danger';
                             break;
                         case 'exists':
                         default:
-                            $badge = 'bg-warning-light text-gray-90 border-warning-border';
+                            $badge = 'badge--warning';
                             $dot   = 'bg-warning';
                             break;
                     }
@@ -94,7 +94,7 @@ Display::display_header($nameTools);
                             <span class="mt-1 inline-flex h-2.5 w-2.5 flex-none rounded-full <?php echo $dot; ?>"></span>
                             <span class="truncate font-medium text-gray-90"><?php echo htmlspecialchars($title); ?></span>
                         </div>
-                        <span class="ms-4 inline-flex items-center rounded-full border px-3 py-1 text-sm <?php echo $badge; ?>">
+                        <span class="badge ms-4 <?php echo $badge; ?>">
             <?php echo htmlspecialchars($statusText); ?>
         </span>
                     </div>
@@ -131,7 +131,7 @@ Display::display_header($nameTools);
                         ?>
                         <span class="font-medium text-gray-90"><?php echo get_lang('Fill users'); ?></span>
                     </div>
-                    <span class="rounded-md bg-primary-light px-2 py-1 text-xs font-medium text-gray-90">
+                    <span class="rounded-md bg-support-1 px-2 py-1 text-xs font-medium text-gray-90">
                     <?php echo get_lang('Proceed'); ?>
                     </span>
                 </a>
@@ -150,7 +150,7 @@ Display::display_header($nameTools);
                         ?>
                         <span class="font-medium text-gray-90"><?php echo get_lang('Fill courses'); ?></span>
                     </div>
-                    <span class="rounded-md bg-secondary-light px-2 py-1 text-xs font-medium text-gray-90">
+                    <span class="rounded-md bg-support-6 px-2 py-1 text-xs font-medium text-gray-90">
                     <?php echo get_lang('Proceed'); ?>
                     </span>
                 </a>

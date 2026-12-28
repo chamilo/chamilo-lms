@@ -35,7 +35,7 @@
         <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div class="flex items-center gap-4">
             <div
-              class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-primary-border bg-primary-light text-primary"
+              class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-primary-border bg-support-1 text-primary"
             >
               <BaseIcon icon="robot" />
             </div>

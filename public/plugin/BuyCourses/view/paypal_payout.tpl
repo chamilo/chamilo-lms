@@ -115,7 +115,7 @@
 
                 <tbody class="divide-y divide-gray-25 bg-white">
                     {% for payout in payout_list %}
-                        <tr class="transition {{ payout.has_paypal_account ? 'hover:bg-support-2' : 'bg-danger-light hover:bg-danger-light' }}">
+                        <tr class="transition hover:bg-support-2">
                             <td class="px-4 py-4 text-center">
                                 {% if payout.has_paypal_account %}
                                     <input

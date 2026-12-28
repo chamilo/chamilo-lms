@@ -55,8 +55,8 @@
     </section>
 
     {% if warning_message is not empty %}
-        <div class="flex items-start gap-3 rounded-2xl border border-warning-border bg-warning-light p-4 text-body-2 text-gray-90">
-            <span class="mdi mdi-alert ch-tool-icon text-warning" aria-hidden="true"></span>
+        <div class="alert alert-warning flex items-start gap-3">
+            <span class="mdi mdi-alert" aria-hidden="true"></span>
             <div>
                 {{ warning_message }}
             </div>

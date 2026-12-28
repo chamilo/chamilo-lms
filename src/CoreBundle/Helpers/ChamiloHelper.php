@@ -8,8 +8,11 @@ namespace Chamilo\CoreBundle\Helpers;
 
 use Chamilo\CoreBundle\Entity\AbstractResource;
 use Chamilo\CoreBundle\Entity\Asset;
+use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Repository\ExtraFieldValuesRepository;
 use Chamilo\CoreBundle\Repository\ResourceRepository;
+use Chamilo\CoreBundle\Service\Message\OutgoingMessage;
 use ChamiloSession as Session;
 use DateInterval;
 use DateTime;
@@ -21,10 +24,8 @@ use Exception;
 use ExtraFieldValue;
 use FormValidator;
 use LegalManager;
-use MessageManager;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Throwable;
-use UserManager;
 
 use const ENT_HTML5;
 use const ENT_QUOTES;
@@ -115,26 +116,19 @@ class ChamiloHelper
         $siteName = Container::getSettingsManager()->getSetting('siteName', true);
 
         if (null === $logoPath) {
-            $headerLogo = Display::url($siteName, api_get_path(WEB_PATH).'index.php');
+            $headerLogo = Display::url($siteName, self::getBaseUrl().'index.php');
 
             if (!empty($institutionUrl) && !empty($institution)) {
                 $headerLogo .= ' - '.Display::url($institution, $institutionUrl);
             }
 
-            $courseInfo = api_get_course_info();
-            if (isset($courseInfo['extLink']) && !empty($courseInfo['extLink']['name'])) {
+            $course = Container::$container->get(CidReqHelper::class)->getDoctrineCourseEntity();
+            $department = (string) $course?->getDepartmentName();
+            if ('' !== $department) {
+                $departmentUrl = (string) $course->getDepartmentUrl();
                 $headerLogo .= '<span class="extLinkSeparator"> - </span>';
-
-                if (!empty($courseInfo['extLink']['url'])) {
-                    $headerLogo .= Display::url(
-                        $courseInfo['extLink']['name'],
-                        $courseInfo['extLink']['url'],
-                        [
-                            'class' => 'extLink',
-                        ]
-                    );
-                } elseif (!empty($courseInfo['extLink']['url'])) {
-                    $headerLogo .= $courseInfo['extLink']['url'];
+                if ('' !== $departmentUrl) {
+                    $headerLogo .= Display::url($department, $departmentUrl, ['class' => 'extLink']);
                 }
             }
 
@@ -145,7 +139,7 @@ class ChamiloHelper
 
         $image = Display::img($logoPath, $institution, $imageAttributes);
 
-        return Display::url($image, api_get_path(WEB_PATH).'index.php');
+        return Display::url($image, self::getBaseUrl().'index.php');
     }
 
     /**
@@ -230,11 +224,11 @@ class ChamiloHelper
      */
     public static function getLanguageVar(string $text, string $prefix = ''): string
     {
-        $text = api_replace_dangerous_char($text);
+        $text = FormatHelper::toSafeName($text);
         $text = str_replace(['-', ' ', '.'], '_', $text);
         $text = preg_replace('/_+/', '_', $text);
         // $text = str_replace('_', '', $text);
-        $text = api_underscore_to_camel_case($text);
+        $text = preg_replace_callback('/_([a-z])/', static fn (array $match): string => strtoupper($match[1]), ucfirst($text));
 
         return $prefix.$text;
     }
@@ -244,15 +238,15 @@ class ChamiloHelper
      */
     public static function getEditorBlockStylePath(): string
     {
-        $visualTheme = api_get_visual_theme();
+        $visualTheme = Container::getThemeHelper()->getVisualTheme();
 
-        $cssFile = api_get_path(SYS_CSS_PATH).\sprintf('themes/%s/editor_content.css', $visualTheme);
+        $cssFile = Container::getProjectDir().'public/build/css/'.\sprintf('themes/%s/editor_content.css', $visualTheme);
 
         if (is_file($cssFile)) {
-            return api_get_path(WEB_CSS_PATH).\sprintf('themes/%s/editor_content.css', $visualTheme);
+            return self::getBaseUrl().'build/css/'.\sprintf('themes/%s/editor_content.css', $visualTheme);
         }
 
-        return api_get_path(WEB_CSS_PATH).'editor_content.css';
+        return self::getBaseUrl().'build/css/editor_content.css';
     }
 
     /**
@@ -277,7 +271,7 @@ class ChamiloHelper
 
         // Preserve the existing default palette for installations without an override.
         // Get the common colors from the palette used for pchart
-        $paletteFile = api_get_path(SYS_CODE_PATH).'palettes/pchart/default.color';
+        $paletteFile = Container::getProjectDir().'public/main/palettes/pchart/default.color';
         $palette = file($paletteFile);
         if ($decimalOpacity) {
             // Because the pchart palette has transparency as integer values
@@ -333,7 +327,7 @@ class ChamiloHelper
      */
     public static function getQuizMarkersRollsJS(): string
     {
-        $webCodePath = api_get_path(WEB_CODE_PATH);
+        $webCodePath = self::getBaseUrl().'main/';
         $cidReq = api_get_cidreq(true, true, 'embeddable');
         $colorPalette = self::getColorPalette(false, true);
 
@@ -408,7 +402,7 @@ class ChamiloHelper
      */
     public static function getTermsAndConditionsUrl(): string
     {
-        return api_get_path(WEB_PATH).'main/auth/tc.php';
+        return self::getBaseUrl().'main/auth/tc.php';
     }
 
     /**
@@ -416,7 +410,7 @@ class ChamiloHelper
      */
     public static function getRegistrationUrl(): string
     {
-        return api_get_path(WEB_PATH).'register';
+        return self::getBaseUrl().'register';
     }
 
     /**
@@ -614,7 +608,9 @@ class ChamiloHelper
         $toSave = (int) $version.':'.(int) $languageId.':'.$timestamp;
 
         // Save in extra-field
-        UserManager::update_extra_field_value($userId, 'legal_accept', $toSave);
+        Container::$container->get(ExtraFieldValuesRepository::class)
+            ->saveValue(ExtraField::USER_FIELD_TYPE, 'legal_accept', $userId, $toSave)
+        ;
 
         // Log event (UTC datetime for DB/log consistency)
         Event::addEvent(
@@ -642,7 +638,7 @@ class ChamiloHelper
             foreach ($bossIds as $bossId) {
                 $subject = \sprintf(Container::getTranslator()->trans('User %s signed the agreement.'), $current['complete_name']);
                 $content = \sprintf(Container::getTranslator()->trans('User %s signed the agreement the %s.'), $current['complete_name'], $dateStr);
-                MessageManager::send_message_simple($bossId, $subject, $content, $userId);
+                Container::$container->get(MessageHelper::class)->send(new OutgoingMessage($bossId, $subject, $content, (int) $userId));
             }
         }
     }
@@ -1221,8 +1217,8 @@ class ChamiloHelper
 
     private static function getLastConditionForCurrentOrDefaultLanguage(): ?array
     {
-        $languageIso = api_get_language_isocode();
-        $languageId = api_get_language_id($languageIso);
+        $languages = Container::getLanguageRepository();
+        $languageId = $languages->findByIsoCodeOrEnglishName(LanguageHelper::getRequestLocale())?->getId();
 
         $term = LegalManager::get_last_condition($languageId);
         if ($term) {
@@ -1238,8 +1234,8 @@ class ChamiloHelper
             return null;
         }
 
-        $defaultLangId = api_get_language_id($defaultIso);
-        if ($defaultLangId <= 0 || $defaultLangId === $languageId) {
+        $defaultLangId = $languages->findByIsoCodeOrEnglishName($defaultIso)?->getId();
+        if (null === $defaultLangId || $defaultLangId === $languageId) {
             return null;
         }
 
@@ -1267,23 +1263,23 @@ class ChamiloHelper
 
         // Only return to this platform.
         if ('' === $returnUrl || str_contains($returnUrl, '\\') || preg_match('/[\x00-\x1F\x7F]/', $returnUrl)) {
-            return api_get_path(WEB_PATH);
+            return self::getBaseUrl();
         }
 
         if (preg_match('/^https?:\/\//i', $returnUrl)) {
             $host = parse_url($returnUrl, PHP_URL_HOST);
-            $platformHost = parse_url(api_get_path(WEB_PATH), PHP_URL_HOST);
+            $platformHost = parse_url(self::getBaseUrl(), PHP_URL_HOST);
 
             return \is_string($host) && \is_string($platformHost) && 0 === strcasecmp($host, $platformHost)
                 ? $returnUrl
-                : api_get_path(WEB_PATH);
+                : self::getBaseUrl();
         }
 
         if (str_starts_with($returnUrl, '/')) {
-            return str_starts_with($returnUrl, '//') ? api_get_path(WEB_PATH) : $returnUrl;
+            return str_starts_with($returnUrl, '//') ? self::getBaseUrl() : $returnUrl;
         }
 
-        return api_get_path(WEB_PATH).ltrim($returnUrl, '/');
+        return self::getBaseUrl().ltrim($returnUrl, '/');
     }
 
     public static function hasRenderableTermsConditionsContent(): bool
@@ -1413,5 +1409,10 @@ class ChamiloHelper
         $extension = strtolower(pathinfo($path, PATHINFO_EXTENSION));
 
         return \in_array($extension, ['svg', 'png', 'jpg', 'jpeg', 'gif', 'webp'], true);
+    }
+
+    private static function getBaseUrl(): string
+    {
+        return Container::$container->get(AccessUrlHelper::class)->getRequestBaseUrl();
     }
 }

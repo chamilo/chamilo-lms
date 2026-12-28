@@ -24,6 +24,7 @@ use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\ExtraFieldValuesRepository;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
+use Chamilo\CoreBundle\Service\SessionSubscription\SubscriptionRequestSettings;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use DateInterval;
 use DateTime;
@@ -62,6 +63,7 @@ final class CourseSubscriptionWriter
         private readonly SettingsManager $settingsManager,
         private readonly TranslatorInterface $translator,
         private readonly EventDispatcherInterface $eventDispatcher,
+        private readonly SubscriptionRequestSettings $subscriptionRequestSettings,
     ) {}
 
     /**
@@ -112,6 +114,10 @@ final class CourseSubscriptionWriter
             $course->getTitle()
         ));
         if ($sessionId > 0) {
+            if ($this->needsSubscriptionRequest($userId, $sessionId)) {
+                return $this->refuse('Subscription not allowed');
+            }
+
             $denial = $this->sessionSubscriptions->subscribeStudentsToCourse([$userId], $courseId, $sessionId);
 
             return null === $denial ? $done : new CourseSubscriptionResult(false, $denial);
@@ -189,6 +195,32 @@ final class CourseSubscriptionWriter
         $denial = $this->sessionSubscriptions->subscribeStudentsToCourse([(int) $user->getId()], $courseId, (int) $session->getId());
 
         return new CourseSubscriptionResult(null === $denial, $denial ?? '');
+    }
+
+    /**
+     * Whether the current user, who is not in the course yet, can subscribe himself to it.
+     */
+    public function canCurrentUserSubscribe(Course $course): bool
+    {
+        $user = $this->userHelper->getCurrent();
+        if (null === $user || $this->userHelper->isAnonymous()
+            || !$course->getSubscribe() || \in_array($course->getVisibility(), [Course::CLOSED, Course::HIDDEN], true)
+        ) {
+            return false;
+        }
+
+        foreach ($this->entityManager->getRepository(CourseRelUser::class)->findBy(['user' => $user, 'course' => $course]) as $relation) {
+            if (self::RELATION_TYPE_HRM !== $relation->getRelationType()) {
+                return false;
+            }
+        }
+        if ($this->isFull((int) $course->getId())) {
+            return false;
+        }
+
+        return !$this->isSubscriptionInOwnSession()
+            || [] !== $user->getCurrentlyAccessibleSessions()
+            || [] === $user->getSessionsAsStudent();
     }
 
     /**
@@ -295,6 +327,23 @@ final class CourseSubscriptionWriter
     private function refuse(string $message): CourseSubscriptionResult
     {
         return new CourseSubscriptionResult(false, $this->translator->trans($message));
+    }
+
+    /**
+     * A learner cannot enter by themselves, through one of its courses, a session that has to be requested.
+     */
+    private function needsSubscriptionRequest(int $userId, int $sessionId): bool
+    {
+        if ($userId !== $this->userHelper->getCurrentId() || $this->userHelper->isPlatformAdmin()) {
+            return false;
+        }
+
+        $session = $this->entityManager->find(Session::class, $sessionId);
+        $user = $this->userRepository->find($userId);
+
+        return null !== $session && null !== $user
+            && $this->subscriptionRequestSettings->requiresRequest($session)
+            && !$session->hasUserInSession($user, Session::STUDENT);
     }
 
     private function isSubscribed(int $userId, int $courseId): bool

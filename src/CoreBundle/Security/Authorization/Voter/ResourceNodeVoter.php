@@ -9,6 +9,8 @@ namespace Chamilo\CoreBundle\Security\Authorization\Voter;
 use Chamilo\CoreBundle\Entity\AttemptFeedback;
 use Chamilo\CoreBundle\Entity\AttemptFile;
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\GradebookCertificate;
+use Chamilo\CoreBundle\Entity\PersonalFile;
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\ResourceRight;
@@ -26,6 +28,8 @@ use Chamilo\CoreBundle\Security\CourseStudentAccessChecker;
 use Chamilo\CoreBundle\Security\CourseToolAccess\CourseToolAccessPolicy;
 use Chamilo\CoreBundle\Security\ResourceAccessResolver;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentGroupCategoryResolver;
+use Chamilo\CoreBundle\Service\Forum\ForumGroupAccess;
+use Chamilo\CoreBundle\Service\Forum\ForumPostVisibility;
 use Chamilo\CoreBundle\Service\Forum\ForumReplyVisibility;
 use Chamilo\CoreBundle\Service\LearningPath\LearningPathAccessChecker;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -86,6 +90,8 @@ class ResourceNodeVoter extends Voter
         private readonly CourseStudentAccessChecker $studentAccessChecker,
         private readonly ResourceAccessResolver $resourceAccessResolver,
         private readonly ForumReplyVisibility $forumReplyVisibility,
+        private readonly ForumGroupAccess $forumGroupAccess,
+        private readonly ForumPostVisibility $forumPostVisibility,
         private readonly CourseToolAccessPolicy $toolAccessPolicy,
         private readonly LearningPathAccessChecker $learningPathAccessChecker,
         private readonly CourseGroupToolAccessHelper $groupToolAccess,
@@ -146,6 +152,14 @@ class ResourceNodeVoter extends Voter
             return false;
         }
 
+        if (!$isAdmin && !$this->forumGroupAccess->canAccessNode($resourceNode, $token->getUser() instanceof User ? $token->getUser() : null)) {
+            return false;
+        }
+
+        if (!$isAdmin && !$this->forumPostVisibility->canAccessNode($resourceNode, $token->getUser() instanceof User ? $token->getUser() : null)) {
+            return false;
+        }
+
         // Do not let the generic resource routes expose answers hidden by the forum setting.
         // Run before the public-file shortcuts, and keep every existing ACL check afterwards.
         if (\in_array($attribute, [self::VIEW, self::EXPORT], true)
@@ -175,6 +189,10 @@ class ResourceNodeVoter extends Voter
         // Checking admin role.
         if ($isAdmin) {
             return true;
+        }
+
+        if ('files' === $resourceTypeName && $this->isDeletedFile($resourceNode)) {
+            return false;
         }
 
         if ($token->getUser() instanceof User
@@ -829,6 +847,24 @@ class ResourceNodeVoter extends Voter
     }
 
     /**
+     * Deleting a document or a personal file keeps its node and its file, which then belong to no resource.
+     */
+    private function isDeletedFile(ResourceNode $resourceNode): bool
+    {
+        if (null === $resourceNode->getId() || !$resourceNode->hasResourceFile()) {
+            return false;
+        }
+
+        foreach ([CDocument::class, PersonalFile::class, GradebookCertificate::class] as $owner) {
+            if ($this->entityManager->getRepository($owner)->count(['resourceNode' => $resourceNode->getId()]) > 0) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
      * Avoid public-resource fallbacks bypassing a direct-course suspension.
      * A resource shared with another accessible course or a valid session stays available.
      */
@@ -848,6 +884,11 @@ class ResourceNodeVoter extends Voter
             $course = $link->getCourse();
             if (!$course instanceof Course) {
                 return false;
+            }
+
+            // Only the admins enter a hidden course.
+            if ($course->isHidden()) {
+                continue;
             }
 
             $foundCourseLink = true;

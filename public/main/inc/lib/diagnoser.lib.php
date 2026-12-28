@@ -7,6 +7,8 @@ declare(strict_types=1);
 use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Enums\ObjectIcon;
 use Chamilo\CoreBundle\Enums\StateIcon;
+use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\DiskUsageHelper;
 
 /**
  * Generates diagnostic information about the system.
@@ -152,7 +154,7 @@ class Diagnoser
     {
         // Blue info card
         return '
-<div class="mb-6 rounded-xl border border-info-border bg-info-light p-4 text-gray-90">
+<div class="alert alert-info">
   <div class="flex items-start gap-3">
     <i class="mdi mdi-information-outline text-xl leading-none"></i>
     <p class="text-sm">'.$text.'</p>
@@ -169,9 +171,9 @@ class Diagnoser
         $html = '<div class="mb-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">';
         foreach ($sections as $key => $meta) {
             $active = $key === $current;
-            $ring = $active ? 'ring-2 ring-primary bg-primary-light' : 'ring-1 ring-gray-25 hover:ring-gray-30';
+            $ring = $active ? 'ring-2 ring-primary bg-support-1' : 'ring-1 ring-gray-25 hover:ring-gray-30';
             $txt = $active ? 'text-primary' : 'text-gray-90 group-hover:text-gray-90';
-            $badge = $active ? '<span class="ms-auto rounded-full bg-primary-light px-2 py-0.5 text-xs font-medium text-gray-90">Active</span>' : '';
+            $badge = $active ? '<span class="badge badge--primary ms-auto">Active</span>' : '';
             $url = 'system_status.php?section='.$key;
 
             $html .= '
@@ -403,26 +405,9 @@ class Diagnoser
         $access_url_id = api_get_current_access_url_id();
 
         if (1 === $access_url_id) {
-            $size = '-';
-            $message2 = '';
-
-            if (api_is_windows_os()) {
-                $message2 .= get_lang('The space used on disk cannot be measured properly on Windows-based systems.');
-            } else {
-                $dir = api_get_path(SYS_PATH);
-                $du = exec('du -sh '.escapeshellarg($dir), $err);
-                if (str_contains($du, "\t")) {
-                    list($size, $none) = explode("\t", $du, 2);
-                    unset($none);
-                }
-
-                $limit = get_hosting_limit($access_url_id, 'disk_space');
-                if (null === $limit) {
-                    $limit = 0;
-                }
-
-                $message2 .= sprintf(get_lang('Total space used by portal %s limit is %s MB'), $size, (string) $limit);
-            }
+            $size = round(Container::$container->get(DiskUsageHelper::class)->getUsedBytes() / 1024 ** 2).' MB';
+            $limit = get_hosting_limit($access_url_id, 'disk_space') ?? 0;
+            $message2 = sprintf(get_lang('Total space used by portal %s limit is %s MB'), $size, (string) $limit);
 
             $array[] = $this->build_setting(
                 self::STATUS_OK,

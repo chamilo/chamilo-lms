@@ -8,6 +8,7 @@ namespace Chamilo\CoreBundle\Repository\Node;
 
 use Chamilo\CoreBundle\Doctrine\Dbal\IdentityInsert;
 use Chamilo\CoreBundle\Entity\AccessUrl;
+use Chamilo\CoreBundle\Entity\AccessUrlRelCourse;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\Session;
@@ -15,7 +16,9 @@ use Chamilo\CoreBundle\Entity\SessionRelCourse;
 use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
 use Chamilo\CoreBundle\Entity\SessionRelUser;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\ChamiloHelper;
+use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Repository\ResourceRepository;
 use Chamilo\CoreBundle\Repository\SessionRepository;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -630,6 +633,50 @@ class CourseRepository extends ResourceRepository
     }
 
     /**
+     * Every course of the platform, without the deleted ones.
+     *
+     * @return list<array{id: int, title: string}> by title
+     */
+    public function getTitles(): array
+    {
+        return $this->createQueryBuilder('c')
+            ->select('c.id', 'c.title')
+            ->where('c.deletedAt IS NULL')
+            ->orderBy('c.title')
+            ->addOrderBy('c.id')
+            ->getQuery()
+            ->getArrayResult()
+        ;
+    }
+
+    /**
+     * Courses whose visual code starts with the letters.
+     *
+     * @param int|null $accessUrlId null for the courses of every URL
+     *
+     * @return list<array{code: string, visual_code: string|null, title: string}> by visual code
+     */
+    public function getPickerRows(string $firstLetters, ?int $accessUrlId = null): array
+    {
+        $qb = $this->createQueryBuilder('c')
+            ->select('c.code', 'c.visualCode AS visual_code', 'c.title')
+            ->where('c.deletedAt IS NULL')
+            ->andWhere('c.visualCode LIKE :letters')
+            ->setParameter('letters', addcslashes($firstLetters, '%_\\').'%')
+            ->orderBy('c.visualCode')
+            ->addOrderBy('c.id')
+        ;
+        if (null !== $accessUrlId) {
+            $qb->innerJoin(AccessUrlRelCourse::class, 'rel', Join::WITH, 'rel.course = c')
+                ->andWhere('rel.url = :url')
+                ->setParameter('url', $accessUrlId)
+            ;
+        }
+
+        return $qb->getQuery()->getArrayResult();
+    }
+
+    /**
      * The users subscribed to the course (with this status, when given), selected by "id in the subscriptions" and
      * not by a DISTINCT join: a user subscribed twice shows once, and Oracle cannot take the DISTINCT of an entity
      * that has CLOB columns.
@@ -655,7 +702,7 @@ class CourseRepository extends ResourceRepository
             $queryBuilder->setParameter('status', $status);
         }
 
-        $queryBuilder->orderBy(api_is_western_name_order() ? 'user.firstname' : 'user.lastname', Criteria::ASC);
+        $queryBuilder->orderBy(Container::$container->get(NameConventionHelper::class)->isFirstNameFirst() ? 'user.firstname' : 'user.lastname', Criteria::ASC);
 
         return $queryBuilder;
     }

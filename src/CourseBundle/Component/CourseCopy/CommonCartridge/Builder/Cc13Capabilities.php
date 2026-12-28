@@ -13,8 +13,7 @@ final class Cc13Capabilities
      */
     public static function exportableTypes(): array
     {
-        // Keep forum for UI visibility; exporter will ignore it for now.
-        return ['document', 'link', 'forum'];
+        return ['document', 'link', 'forum', 'quiz'];
     }
 
     /**
@@ -37,6 +36,11 @@ final class Cc13Capabilities
 
                 continue;
             }
+            // Documents come as a folder tree: the export page lists them flat, under "items".
+            if ('document' === $type && isset($group['children'])) {
+                $group['items'] = self::files((array) $group['children']);
+                unset($group['children']);
+            }
             $out[] = $group;
         }
 
@@ -44,8 +48,27 @@ final class Cc13Capabilities
     }
 
     /**
+     * The files of a document tree, labelled with their path. Folders are not exported.
+     */
+    private static function files(array $nodes, string $path = ''): array
+    {
+        $files = [];
+        foreach ($nodes as $node) {
+            $label = $path.($node['label'] ?? '');
+            if (isset($node['children'])) {
+                array_push($files, ...self::files((array) $node['children'], $label));
+
+                continue;
+            }
+            $files[] = ['label' => $label] + $node;
+        }
+
+        return $files;
+    }
+
+    /**
      * Normalize the selection object coming from the UI.
-     * Returns: ['documents'=>[id=>true], 'links'=>[id=>true], 'forums'=>[id=>true], 'link_category'=>..., 'forum_category'=>...].
+     * Returns: ['documents'=>[id=>true], 'links'=>[id=>true], 'forums'=>[id=>true], 'quizzes'=>[id=>true], 'link_category'=>..., 'forum_category'=>...].
      *
      * @return array<string, array<string, bool>>
      */
@@ -55,6 +78,7 @@ final class Cc13Capabilities
             'documents' => [],
             'links' => [],
             'forums' => [],
+            'quizzes' => [],
             'link_category' => [],
             'forum_category' => [],
         ];
@@ -82,6 +106,12 @@ final class Cc13Capabilities
                 case 'forum':
                 case 'forums':
                     $norm['forums'] += array_fill_keys(array_map('strval', array_keys($ids)), true);
+
+                    break;
+
+                case 'quiz':
+                case 'quizzes':
+                    $norm['quizzes'] += array_fill_keys(array_map('strval', array_keys($ids)), true);
 
                     break;
 

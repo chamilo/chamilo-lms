@@ -84,7 +84,7 @@ if (empty($documents)) {
             <div class="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
                 <div class="space-y-2">
                     <div class="flex items-center gap-3">
-                        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-primary-light text-primary">
+                        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-support-1 text-primary">
                             <span class="mdi mdi-file-document-outline text-xl"></span>
                         </div>
                         <div>
@@ -94,14 +94,14 @@ if (empty($documents)) {
                     </div>
                     '.($documentComment ? '<p class="text-sm text-gray-90">'.$documentComment.'</p>' : '').'
                     '.($existing ? '
-                        <div class="inline-flex flex-wrap items-center gap-2 rounded-full bg-success-light px-3 py-1 text-sm text-gray-90">
+                        <div class="inline-flex flex-wrap items-center gap-2 rounded-full bg-success px-3 py-1 text-sm text-white">
                             <span class="mdi mdi-check-circle-outline"></span>
                             <span>'.$plugin->get_lang('Uploaded').'</span>
-                            <span class="text-gray-90">'.Security::remove_XSS($fileLabel).'</span>
-                            '.($validityDate ? '<span class="text-gray-90">'.$plugin->get_lang('ValidUntil').' '.Security::remove_XSS($validityDate).'</span>' : '').'
+                            <span>'.Security::remove_XSS($fileLabel).'</span>
+                            '.($validityDate ? '<span>'.$plugin->get_lang('ValidUntil').' '.Security::remove_XSS($validityDate).'</span>' : '').'
                         </div>
                     ' : '
-                        <div class="inline-flex items-center gap-2 rounded-full bg-warning-light px-3 py-1 text-sm text-gray-90">
+                        <div class="inline-flex items-center gap-2 rounded-full bg-warning px-3 py-1 text-sm text-gray-90">
                             <span class="mdi mdi-alert-circle-outline"></span>
                             <span>'.$plugin->get_lang('PendingUpload').'</span>
                         </div>

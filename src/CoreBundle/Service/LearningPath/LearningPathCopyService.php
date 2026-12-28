@@ -102,6 +102,7 @@ final readonly class LearningPathCopyService
         $sourceSnapshot->items = $items;
 
         $restorer = new CourseRestorer($snapshot);
+        $restorer->setDirectCopy();
         $restorer->tools_to_restore = [self::TOOL_KEY];
         $restorer->set_add_text_in_items(true);
         $restorer->set_tool_copy_settings([

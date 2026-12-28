@@ -45,6 +45,18 @@ class MessageHelper
 {
     private const int MAX_NOTIFIED_MEMBERS = 1000;
 
+    /**
+     * Those who are only invited, or who asked to join, do not read the group yet. 0 is how the readers of a class are
+     * stored.
+     */
+    private const array NOTIFIED_RELATION_TYPES = [
+        0,
+        Usergroup::GROUP_USER_PERMISSION_ADMIN,
+        Usergroup::GROUP_USER_PERMISSION_READER,
+        Usergroup::GROUP_USER_PERMISSION_MODERATOR,
+        Usergroup::GROUP_USER_PERMISSION_HRM,
+    ];
+
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly MessageRepository $messageRepository,
@@ -491,11 +503,17 @@ class MessageHelper
             $group = $usergroup->get($outgoing->groupId);
             $group['topic_id'] = $outgoing->topicId;
             $group['msg_id'] = $messageId;
-            $members = $usergroup->get_users_by_group($outgoing->groupId, false, [], 0, self::MAX_NOTIFIED_MEMBERS);
+            $members = $usergroup->get_users_by_group(
+                $outgoing->groupId,
+                false,
+                self::NOTIFIED_RELATION_TYPES,
+                0,
+                self::MAX_NOTIFIED_MEMBERS
+            );
             $notification->saveNotification(
                 $messageId,
                 Notification::NOTIFICATION_TYPE_GROUP,
-                array_column($members, 'id'),
+                array_diff(array_column($members, 'id'), [$senderId]),
                 \sprintf($this->translator->trans('There is a new message in group %s'), $group['title']),
                 $content,
                 ['group_info' => $group, 'user_info' => $senderInfo],

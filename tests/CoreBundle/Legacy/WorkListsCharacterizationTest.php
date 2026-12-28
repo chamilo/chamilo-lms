@@ -1109,4 +1109,42 @@ final class WorkListsCharacterizationTest extends KernelTestCase
         $this->assertSame(0, getTotalWorkScore([]));
         $this->assertEquals(7.5, getTotalWorkScore([['qualification_score' => 5], ['qualification_score' => 2.5]]));
     }
+
+    // ----------------------------------------------------------------- correction column XSS (legacy-biglibs-01)
+
+    /**
+     * Gives the submission a correction child resource (resource type 'assignments_corrections'), so
+     * get_work_user_list()'s "already uploaded" branch runs.
+     */
+    private function attachCorrectionNode(int $submissionNodeId): void
+    {
+        $typeId = (int) $this->conn->fetchOne("SELECT id FROM resource_type WHERE title = 'assignments_corrections'");
+        $now = '2020-01-02 00:00:00';
+        $this->conn->executeStatement(
+            'INSERT INTO resource_node (parent_id, resource_type_id, creator_id, title, slug, level, path, created_at, updated_at, public, uuid)
+             VALUES (?, ?, ?, ?, ?, 1, ?, ?, ?, 0, ?)',
+            [$submissionNodeId, $typeId, $this->admin()->getId(), 'w2_correction', 'w2-correction-'.(++$this->seq), 'w2-correction-'.$this->seq.'/', $now, $now, Uuid::v4()->toBinary()]
+        );
+    }
+
+    private function setNodeTitle(int $nodeId, string $title): void
+    {
+        $this->conn->update('resource_node', ['title' => $title], ['id' => $nodeId]);
+    }
+
+    public function testCorrectionColumnEscapesTheSubmissionNodeTitle(): void
+    {
+        $this->setContext($this->admin(), $this->course(1));
+        $folder = $this->folder();
+        $work = $this->submission($folder, $this->learner(), ['title' => 'w2_xss']);
+        $nodeId = (int) $this->field($work, 'resource_node_id');
+        $this->setNodeTitle($nodeId, '<img src=x onerror=alert(1)>.txt');
+        $this->attachCorrectionNode($nodeId);
+
+        $rows = array_column(get_work_user_list(0, 50, null, null, $folder), null, 'title_clean');
+        $correction = $rows['w2_xss']['correction'];
+
+        $this->assertStringNotContainsString('<img src=x onerror=alert(1)>', $correction, 'the raw payload must never reach the HTML the grid renders');
+        $this->assertStringContainsString('&lt;img src=x onerror=alert(1)&gt;.txt', $correction, 'the node title is still shown, HTML-escaped');
+    }
 }

@@ -1248,7 +1248,9 @@ class SocialController extends AbstractController
             return $this->json(['error' => 'Missing parameters'], Response::HTTP_BAD_REQUEST);
         }
 
-        $group = $usergroupRepository->find((int) $groupId);
+        // findGroupById() keeps the lookup inside the current portal.
+        /** @var Usergroup|null $group */
+        $group = $usergroupRepository->findGroupById((int) $groupId);
         if (null === $group) {
             return $this->json(['error' => 'Group not found'], Response::HTTP_NOT_FOUND);
         }
@@ -1275,29 +1277,23 @@ class SocialController extends AbstractController
                         return $this->json(['error' => 'Not allowed'], Response::HTTP_FORBIDDEN);
                     }
 
-                    $role = $usergroupRepository->getUserGroupRole((int) $groupId, $userId);
-                    if (\in_array($role, [
-                        Usergroup::GROUP_USER_PERMISSION_ADMIN,
-                        Usergroup::GROUP_USER_PERMISSION_MODERATOR,
-                        Usergroup::GROUP_USER_PERMISSION_READER,
-                        Usergroup::GROUP_USER_PERMISSION_HRM,
-                    ], true)) {
-                        break;
+                    $isOpen = Usergroup::GROUP_PERMISSION_OPEN === (int) $group->getVisibility();
+                    $newRole = match ($usergroupRepository->getUserGroupRole((int) $groupId, $userId)) {
+                        null => $isOpen
+                            ? Usergroup::GROUP_USER_PERMISSION_READER
+                            : Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION_SENT_BY_USER,
+                        // The group page also answers an invitation with "join", and the legacy pages store a reader as 0.
+                        0, Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION => Usergroup::GROUP_USER_PERMISSION_READER,
+                        // The group was closed when the user asked to join.
+                        Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION_SENT_BY_USER => $isOpen
+                            ? Usergroup::GROUP_USER_PERMISSION_READER
+                            : null,
+                        default => null,
+                    };
+
+                    if (null !== $newRole) {
+                        $usergroupRepository->updateUserRole($userId, $groupId, $newRole);
                     }
-
-                    if (Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION === $role) {
-                        $usergroupRepository->updateUserRole($userId, $groupId, Usergroup::GROUP_USER_PERMISSION_READER);
-
-                        break;
-                    }
-
-                    $usergroupRepository->addUserToGroup(
-                        $userId,
-                        (int) $groupId,
-                        Usergroup::GROUP_PERMISSION_CLOSED === (int) $group->getVisibility()
-                            ? Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION_SENT_BY_USER
-                            : Usergroup::GROUP_USER_PERMISSION_READER
-                    );
 
                     break;
 

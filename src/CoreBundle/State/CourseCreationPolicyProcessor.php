@@ -46,6 +46,10 @@ final readonly class CourseCreationPolicyProcessor implements ProcessorInterface
         }
 
         if ($operation instanceof Post && $data instanceof Course) {
+            // Like CourseHelper::createCourse(). Left NULL, it is read as 0, which lets learners
+            // read each other's assignment submissions.
+            $data->setShowScore(1);
+
             $currentUser = $this->userHelper->getCurrent();
             if (null !== $currentUser && !$data->hasUserAsTeacher($currentUser)) {
                 $data->addUserAsTeacher($currentUser);

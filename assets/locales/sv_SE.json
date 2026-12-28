@@ -6696,5 +6696,8 @@
     "Square": "Fyrkant",
     "Polygon": "Polygon",
     "Session requirements": "Sessionskrav",
-    "Sessions that depend on this session": "Sessioner som beror på denna session"
+    "Sessions that depend on this session": "Sessioner som beror på denna session",
+    "Delete from group": "Ta bort från grupp",
+    "Remove moderator": "Ta bort moderator",
+    "User updated to reader": "Användare uppdaterad till läsare"
 }

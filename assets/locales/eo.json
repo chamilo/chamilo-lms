@@ -6696,5 +6696,8 @@
     "Square": "Kvaro",
     "Polygon": "Poligono",
     "Session requirements": "Postulantecoj de sesio",
-    "Sessions that depend on this session": "Seancoj kiuj dependas de tiu seanco"
+    "Sessions that depend on this session": "Seancoj kiuj dependas de tiu seanco",
+    "Delete from group": "Forigi el grupo",
+    "Remove moderator": "Forigi moderanton",
+    "User updated to reader": "Uzanto ĝisdatigita al leganto"
 }

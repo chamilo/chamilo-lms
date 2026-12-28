@@ -6696,5 +6696,8 @@
     "Square": "四角形",
     "Polygon": "多角形",
     "Session requirements": "セッション要件",
-    "Sessions that depend on this session": "このセッションに依存するセッション"
+    "Sessions that depend on this session": "このセッションに依存するセッション",
+    "Delete from group": "グループから削除",
+    "Remove moderator": "モデレーターを削除",
+    "User updated to reader": "ユーザーが読者に更新されました"
 }

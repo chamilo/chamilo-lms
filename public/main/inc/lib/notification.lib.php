@@ -199,7 +199,7 @@ class Notification extends Model
                         null,
                         PERSON_NAME_EMAIL_ADDRESS
                     );
-                    $newTitle .= $senderName;
+                    $newTitle .= ' - '.$senderName;
                 }
                 break;
         }
@@ -383,10 +383,12 @@ class Notification extends Model
         $baseUrl = $baseUrl ?: api_get_path(WEB_PATH);
         $baseUrl = rtrim($baseUrl, '/');
 
-        if (!empty($senderInfo) && isset($senderInfo['complete_name'])) {
-            $senderInfoName = $senderInfo['complete_name'];
-            if ($showEmail && isset($senderInfo['complete_name_with_email_forced'])) {
-                $senderInfoName = $senderInfo['complete_name_with_email_forced'];
+        // In a group, the sender comes next to the information of the group.
+        $sender = $senderInfo['user_info'] ?? $senderInfo;
+        if (!empty($sender) && isset($sender['complete_name'])) {
+            $senderInfoName = $sender['complete_name'];
+            if ($showEmail && isset($sender['complete_name_with_email_forced'])) {
+                $senderInfoName = $sender['complete_name_with_email_forced'];
             }
         }
 
@@ -432,8 +434,8 @@ class Notification extends Model
                     $senderName = $senderInfo['group_info']['title'];
                     $newMessageText = sprintf(get_lang('You have received a new message in group %s', $recipientLanguage), $senderName);
                     $senderName = Display::url(
-                        $senderInfoName,
-                        $baseUrl . '/main/social/profile.php?' . $senderInfo['user_info']['user_id']
+                        htmlspecialchars($senderInfoName),
+                        $baseUrl . '/social?uid=' . $senderInfo['user_info']['user_id']
                     );
                     $newMessageText .= '<br />' . get_lang('User', $recipientLanguage) . ': ' . $senderName;
                 }

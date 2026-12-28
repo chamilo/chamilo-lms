@@ -1285,6 +1285,10 @@ class AiController extends AbstractController
             $cid = $this->resolveCourseIdFromRequest($request, $data);
             $sid = $this->resolveSessionIdFromRequest($request, $data);
 
+            if (!$this->mayGenerateForCourse($cid, $sid)) {
+                return $this->buildCourseAccessDeniedResponse();
+            }
+
             if (!$this->isAiFeatureEnabledForCourse('learning_path_generator', $cid)) {
                 return $this->buildAiFeatureDisabledResponse();
             }
@@ -1415,6 +1419,10 @@ class AiController extends AbstractController
             $aiProvider = $this->normalizeProviderNameFromPayload($data['ai_provider'] ?? null);
             $cid = (int) ($data['cid'] ?? 0);
             $sid = (int) ($data['sid'] ?? 0);
+
+            if (!$this->mayGenerateForCourse($cid, $sid)) {
+                return $this->buildCourseAccessDeniedResponse();
+            }
 
             if (!$this->isAiFeatureEnabledForCourse('exercise_generator', $cid)) {
                 return $this->buildAiFeatureDisabledResponse();
@@ -2057,6 +2065,10 @@ class AiController extends AbstractController
             $cid = (int) ($data['cid'] ?? 0);
             $sid = (int) ($data['sid'] ?? 0);
 
+            if (!$this->mayGenerateForCourse($cid, $sid)) {
+                return $this->buildCourseAccessDeniedResponse();
+            }
+
             if (!$this->isAiFeatureEnabledForCourse('image_generator', $cid)) {
                 return $this->buildAiFeatureDisabledResponse();
             }
@@ -2603,6 +2615,10 @@ class AiController extends AbstractController
             $cid = (int) ($data['cid'] ?? 0);
             $sid = (int) ($data['sid'] ?? 0);
 
+            if (!$this->mayGenerateForCourse($cid, $sid)) {
+                return $this->buildCourseAccessDeniedResponse();
+            }
+
             if (!$this->isAiFeatureEnabledForCourse('video_generator', $cid)) {
                 return $this->buildAiFeatureDisabledResponse();
             }
@@ -2861,6 +2877,10 @@ class AiController extends AbstractController
             }
 
             $cid = (int) $request->query->get('cid', '0');
+
+            if (!$this->mayGenerateForCourse($cid, (int) $request->query->get('sid', '0'))) {
+                return $this->buildCourseAccessDeniedResponse();
+            }
 
             if ($cid > 0 && !$this->isAiFeatureEnabledForCourse('video_generator', $cid)) {
                 return $this->buildAiFeatureDisabledResponse();
@@ -3967,6 +3987,35 @@ class AiController extends AbstractController
         return new JsonResponse([
             'success' => false,
             'text' => 'This AI feature is not enabled for this course.',
+        ], 403);
+    }
+
+    /**
+     * The course of these requests comes from their body, which the course context of the request
+     * does not cover: check the user against that course itself. Without a course, the feature check
+     * that follows refuses the request.
+     */
+    private function mayGenerateForCourse(int $courseId, int $sessionId): bool
+    {
+        $course = $courseId > 0 ? $this->em->getRepository(Course::class)->find($courseId) : null;
+        if (!$course instanceof Course || $this->isGranted(CourseVoter::EDIT, $course)) {
+            return true;
+        }
+
+        $user = $this->getUser();
+        $session = $sessionId > 0 ? $this->em->getRepository(Session::class)->find($sessionId) : null;
+
+        return $user instanceof User
+            && $session instanceof Session
+            && $session->hasCourse($course)
+            && ($session->hasUserAsGeneralCoach($user) || $session->hasCourseCoachInCourse($user, $course));
+    }
+
+    private function buildCourseAccessDeniedResponse(): JsonResponse
+    {
+        return new JsonResponse([
+            'success' => false,
+            'text' => 'Access denied.',
         ], 403);
     }
 

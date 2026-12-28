@@ -6696,5 +6696,8 @@
     "Square": "Kwadrat",
     "Polygon": "Wielokąt",
     "Session requirements": "Wymagania sesji",
-    "Sessions that depend on this session": "Sesje zależne od tej sesji"
+    "Sessions that depend on this session": "Sesje zależne od tej sesji",
+    "Delete from group": "Usuń z grupy",
+    "Remove moderator": "Usuń moderatora",
+    "User updated to reader": "Użytkownik mianowany czytelnikiem"
 }

@@ -6887,5 +6887,19 @@
     "Square": "Cuadrado",
     "Polygon": "Polígono",
     "Session requirements": "Requisitos de sesión",
-    "Sessions that depend on this session": "Sesiones que dependen de esta sesión"
+    "Sessions that depend on this session": "Sesiones que dependen de esta sesión",
+    "Delete from group": "Eliminar del grupo",
+    "Remove moderator": "Remover moderador",
+    "User updated to reader": "Usuario actualizado a lector",
+    "Not imported": "No importado",
+    "The file is missing from the package or is damaged.": "El archivo falta en el paquete o está dañado.",
+    "The web address is not valid.": "La dirección web no es válida.",
+    "It has no questions that can be imported.": "No tiene preguntas que se puedan importar.",
+    "This type of question cannot be imported, or it has no right answer.": "Este tipo de pregunta no se puede importar, o no tiene respuesta correcta.",
+    "This type of content cannot be imported.": "Este tipo de contenido no se puede importar.",
+    "Nothing was imported.": "No se importó nada.",
+    "Documents, links, forums and tests are exported. Forum threads and some types of questions are not exported.": "Se exportan los documentos, los enlaces, los foros y los ejercicios. Los temas de los foros y algunos tipos de preguntas no se exportan.",
+    "Not exported": "No exportado",
+    "It has no questions that can be exported.": "No tiene preguntas que se puedan exportar.",
+    "This type of question cannot be exported, or it has no right answer.": "Este tipo de pregunta no se puede exportar, o no tiene respuesta correcta."
 }

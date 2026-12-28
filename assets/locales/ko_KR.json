@@ -6696,5 +6696,8 @@
     "Square": "사각형",
     "Polygon": "다각형",
     "Session requirements": "세션 요구 사항",
-    "Sessions that depend on this session": "이 세션에 종속된 세션"
+    "Sessions that depend on this session": "이 세션에 종속된 세션",
+    "Delete from group": "그룹에서 삭제",
+    "Remove moderator": "관리자 제거",
+    "User updated to reader": "사용자가 독자로 업데이트됨"
 }

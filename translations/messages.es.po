@@ -629,7 +629,7 @@ msgid "Course categories available"
 msgstr "Categorías de cursos disponibles"
 
 msgid "The group now belongs to the selected URL."
-msgstr "El grupo ahora pertenece al grupo seleccionado"
+msgstr "El grupo ahora pertenece a la URL seleccionada."
 
 msgid "You need to select at least one group and one URL."
 msgstr "Tiene que seleccionar por lo mínimo un grupo y un sitio"

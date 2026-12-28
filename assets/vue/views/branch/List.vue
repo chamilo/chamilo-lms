@@ -27,14 +27,20 @@
       <Column :exportable="false">
         <template #body="slotProps">
           <div class="text-end space-x-2 rtl:space-x-reverse">
-            <Button
-              class="p-button-icon-only p-button-plain p-button-outlined p-button-sm"
-              icon="mdi mdi-pencil"
+            <BaseButton
+              :label="t('Edit')"
+              icon="pencil"
+              only-icon
+              size="small"
+              type="secondary-text"
               @click="goToEdit(slotProps.data)"
             />
-            <Button
-              class="p-button-icon-only p-button-danger p-button-outlined p-button-sm"
-              icon="mdi mdi-delete"
+            <BaseButton
+              :label="t('Delete')"
+              icon="delete"
+              only-icon
+              size="small"
+              type="danger-text"
               @click="confirmDelete(slotProps.data)"
             />
           </div>
@@ -78,6 +84,7 @@ import { inject, onMounted, ref } from "vue"
 import { useRouter } from "vue-router"
 import { useI18n } from "vue-i18n"
 import { useNotification } from "../../composables/notification"
+import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import branchService from "../../services/branchService"
 import baseService from "../../services/baseService"

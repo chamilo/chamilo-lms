@@ -330,7 +330,7 @@
                         icon="delete"
                         only-icon
                         size="small"
-                        type="danger"
+                        type="danger-text"
                         @click="confirmDeleteQuestion(question)"
                       />
                     </div>

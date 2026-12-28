@@ -557,7 +557,7 @@ onMounted(() => {
         :label="t('Check requirements')"
         class="w-full"
         icon="shield-check"
-        type="secondary"
+        type="primary"
         @click="showDependenciesModal = true"
       />
 

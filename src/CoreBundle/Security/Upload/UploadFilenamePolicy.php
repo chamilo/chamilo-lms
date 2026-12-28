@@ -179,6 +179,7 @@ final class UploadFilenamePolicy
             'h5p',
             'zip',
             'mbz',
+            'imscc',
         ];
 
         return array_values(array_unique(array_merge($extensions, $builtInSafeExtensions)));

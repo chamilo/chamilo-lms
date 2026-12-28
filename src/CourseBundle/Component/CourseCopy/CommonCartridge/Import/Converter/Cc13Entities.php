@@ -49,7 +49,7 @@ class Cc13Entities extends CcEntities
             return $html;
         }
 
-        return (string) preg_replace_callback(
+        return preg_replace_callback(
             '/\b(src|href)\s*=\s*(["\'])(.*?)\2/is',
             function (array $match) use ($fileUrls, $baseDir): string {
                 $value = str_ireplace('%24', '$', html_entity_decode(trim($match[3]), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
@@ -72,7 +72,7 @@ class Cc13Entities extends CcEntities
                 return $match[0];
             },
             $html
-        );
+        ) ?? $html;
     }
 
     public function getExternalXml($identifier)

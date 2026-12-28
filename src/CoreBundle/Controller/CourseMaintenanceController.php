@@ -918,7 +918,7 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
         return $this->json([
             'defaults' => ['scope' => 'full'],
             'supportedTypes' => Cc13Capabilities::exportableTypes(),
-            'message' => 'Common Cartridge 1.3: documents (webcontent) and links (HTML stub as webcontent). Forums not exported yet.',
+            'message' => 'Documents, links and forums are exported. Tests are not exported.',
         ]);
     }
 

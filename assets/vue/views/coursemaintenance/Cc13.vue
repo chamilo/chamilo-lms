@@ -212,11 +212,8 @@
             />
           </div>
 
-          <p
-            v-if="serverMessage"
-            class="mt-2 text-caption"
-          >
-            {{ serverMessage }}
+          <p class="mt-2 text-caption">
+            {{ t("Documents, links and forums are exported. Tests are not exported.") }}
           </p>
         </div>
 
@@ -315,7 +312,6 @@ const loadingResources = ref(false)
 
 const error = ref("")
 const notice = ref("")
-const serverMessage = ref("")
 const failures = ref([])
 
 const tree = ref([])
@@ -402,14 +398,7 @@ const selectedCount = computed(() => {
 })
 
 /** Load export options + tree. */
-async function loadOptionsAndTree() {
-  try {
-    const opts = await svc.cc13ExportOptions(node.value)
-    serverMessage.value = opts?.message || ""
-  } catch (_) {
-    /* ignore */
-  }
-
+async function loadTree() {
   try {
     loadingResources.value = true
     const res = await svc.cc13ExportResources(node.value)
@@ -530,5 +519,5 @@ async function doImport() {
   }
 }
 
-onMounted(loadOptionsAndTree)
+onMounted(loadTree)
 </script>

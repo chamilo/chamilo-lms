@@ -49845,3 +49845,6 @@ msgstr "Ce type de contenu ne peut pas être importé."
 
 msgid "Nothing was imported."
 msgstr "Rien n'a été importé."
+
+msgid "Documents, links and forums are exported. Tests are not exported."
+msgstr "Les documents, les liens et les forums sont exportés. Les exercices ne sont pas exportés."

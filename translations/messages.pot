@@ -47942,3 +47942,6 @@ msgstr ""
 
 msgid "Nothing was imported."
 msgstr ""
+
+msgid "Documents, links and forums are exported. Tests are not exported."
+msgstr ""

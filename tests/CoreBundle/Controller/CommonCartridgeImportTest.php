@@ -7,10 +7,15 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Controller;
 
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
 use Chamilo\CourseBundle\Entity\CDocument;
+use Chamilo\CourseBundle\Entity\CForum;
+use Chamilo\CourseBundle\Entity\CForumCategory;
+use Chamilo\CourseBundle\Entity\CLink;
+use Chamilo\CourseBundle\Repository\CDocumentRepository;
 use Chamilo\Tests\ChamiloTestTrait;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -32,6 +37,7 @@ class CommonCartridgeImportTest extends WebTestCase
 
     private KernelBrowser $client;
     private Course $course;
+    private User $teacher;
 
     protected function setUp(): void
     {
@@ -39,11 +45,11 @@ class CommonCartridgeImportTest extends WebTestCase
         $this->client->disableReboot();
         Container::setContainer(self::getContainer());
 
-        $teacher = $this->createUser('cc_import_teacher');
+        $this->teacher = $this->createUser('cc_import_teacher');
         $this->course = $this->createCourse('CC import');
-        $this->course->addUserAsTeacher($teacher);
+        $this->course->addUserAsTeacher($this->teacher);
         self::getContainer()->get(CourseRepository::class)->update($this->course);
-        $this->client->loginUser($teacher);
+        $this->client->loginUser($this->teacher);
     }
 
     public function testEveryPartOfThePackageComesIn(): void
@@ -136,6 +142,70 @@ class CommonCartridgeImportTest extends WebTestCase
         ], $result['failures']);
     }
 
+    public function testAnExportedCourseComesBackTheSame(): void
+    {
+        $em = $this->getEntityManager();
+        $documents = self::getContainer()->get(CDocumentRepository::class);
+        $add = function (string $title, string $file, string $type, string $content) use ($documents): string {
+            $document = (new CDocument())->setFiletype('file')->setTitle($title)->setParent($this->course)->addCourseLink($this->course);
+            $documents->create($document);
+            $documents->addFileFromString($document, $file, $type, $content);
+
+            return self::getContainer()->get(ResourceNodeRepository::class)->getResourceFileUrl($document->getResourceNode());
+        };
+        $photo = $add('My photo', 'photo 1.png', 'image/png', (string) base64_decode(self::PNG, true));
+        $add('Welcome & rules', 'Welcome & rules', 'text/html', '<p>Hello</p><img src="'.$photo.'?cid=1" alt="p" />');
+        $add('Same name', 'photo 1.png', 'image/png', (string) base64_decode(self::PNG, true));
+
+        $link = (new CLink())->setUrl('https://example.org/a?b=1&c=2')->setTitle('Tips & tricks / A')->setDescription('<p>Read <b>this</b></p>')->setTarget('_blank')->setParent($this->course)->addCourseLink($this->course);
+        $category = (new CForumCategory())->setTitle('Cat')->setCatComment('')->setParent($this->course)->addCourseLink($this->course);
+        $em->persist($link);
+        $em->persist($category);
+        foreach (['Q & A' => '<p>Ask <b>here</b></p><img src="'.$photo.'" alt="p" />', 'Empty' => ''] as $title => $text) {
+            $em->persist((new CForum())->setTitle($title)->setForumComment($text)->setForumCategory($category)->setParent($category)->addCourseLink($this->course));
+        }
+        $em->flush();
+
+        $node = $this->course->getResourceNode()->getId();
+        $query = 'cid='.$this->course->getId().'&sid=0&gid=0';
+        $this->client->request('POST', '/course_maintenance/'.$node.'/cc13/export/execute?'.$query, [], [], ['CONTENT_TYPE' => 'application/json', 'HTTP_SEC_FETCH_SITE' => 'same-origin'], '{"scope":"full"}');
+        $this->assertResponseIsSuccessful();
+        $name = json_decode((string) $this->client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR)['file'];
+        $path = sys_get_temp_dir().'/'.$name;
+
+        $zip = new ZipArchive();
+        $zip->open($path);
+        $names = array_map(static fn (int $index): string => (string) $zip->getNameIndex($index), range(0, $zip->numFiles - 1));
+        $this->assertContains('resources/Welcome & rules.html', $names);
+        $this->assertContains('resources/photo 1_1.png', $names);
+        $this->assertStringContainsString('src="../resources/photo%201.png"', (string) $zip->getFromName('resources/Welcome & rules.html'));
+        $this->assertSame([], array_filter($names, static fn (string $file): bool => str_starts_with($file, '_generated')));
+        $manifest = (string) $zip->getFromName('imsmanifest.xml');
+        $this->assertStringContainsString('<schemaversion>1.3.0</schemaversion>', $manifest);
+        $this->assertStringContainsString('type="imswl_xmlv1p3"', $manifest);
+        $this->assertStringContainsString('type="imsdt_xmlv1p3"', $manifest);
+        $zip->close();
+
+        $this->course = $this->createCourse('CC import again');
+        $this->course->addUserAsTeacher($this->teacher);
+        self::getContainer()->get(CourseRepository::class)->update($this->course);
+        $result = $this->send($path);
+
+        $this->assertSame(['documents' => 3, 'links' => 1, 'forums' => 2, 'tests' => 0, 'questions' => 0], $result['imported']);
+        $this->assertSame([], $result['failures']);
+        $this->assertSame(['My photo', 'Same name', 'Welcome & rules'], $this->column("SELECT title FROM (SELECT * FROM c_document WHERE filetype = 'file' ORDER BY title) t"));
+        $this->assertSame(['https://example.org/a?b=1&c=2'], $this->column('SELECT url FROM c_link t'));
+        $this->assertSame(['Tips & tricks / A'], $this->column('SELECT title FROM c_link t'));
+        $this->assertSame(['<p>Read <b>this</b></p>'], $this->column('SELECT description FROM c_link t'));
+        $this->assertSame(['Q & A', 'Empty'], $this->column('SELECT title FROM c_forum_forum t'));
+        $newPhoto = $em->getConnection()->fetchOne("SELECT d.iid FROM c_document d INNER JOIN resource_link l ON l.resource_node_id = d.resource_node_id WHERE l.c_id = ? AND d.title = 'My photo'", [$this->course->getId()]);
+        $newUrl = self::getContainer()->get(ResourceNodeRepository::class)->getResourceFileUrl($documents->find($newPhoto)->getResourceNode());
+        $this->assertNotSame($photo, $newUrl);
+        $comment = $this->column('SELECT forum_comment FROM c_forum_forum t')[0];
+        $this->assertStringContainsString('<p>Ask <b>here</b></p>', $comment);
+        $this->assertStringContainsString('src="'.$newUrl.'"', $comment);
+    }
+
     /**
      * @param array<string, array{0: string, 1: string, 2: ?string}> $resources
      *
@@ -209,6 +279,14 @@ class CommonCartridgeImportTest extends WebTestCase
         }
         $zip->close();
 
+        return $this->send($path);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function send(string $path): array
+    {
         $node = $this->course->getResourceNode()->getId();
         $this->client->request(
             'POST',

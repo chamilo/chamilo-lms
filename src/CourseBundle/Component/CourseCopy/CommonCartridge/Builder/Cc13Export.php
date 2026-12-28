@@ -22,6 +22,7 @@ use ReflectionClass;
 use RuntimeException;
 use SplFileInfo;
 use Symfony\Component\HttpKernel\KernelInterface;
+use Symfony\Component\Mime\MimeTypes;
 use Throwable;
 use ZipArchive;
 
@@ -38,8 +39,8 @@ use const PHP_EOL;
  * - Inputs: legacy Course bag from CourseBuilder.
  * - Exports:
  *   * Documents → webcontent files under "resources/...".
- *   * Web Links → IMS WebLink (imswl_xmlv1p1) under "weblinks/...".
- *   * Discussions → IMS Discussion Topic (imsdt_xmlv1p1) under "discussions/...".
+ *   * Web Links → IMS WebLink (imswl_xmlv1p3) under "weblinks/...".
+ *   * Forums → IMS Discussion Topic (imsdt_xmlv1p3) under "discussions/...".
  * - Manifest: <resources> + a hierarchical <organization> tree.
  */
 class Cc13Export
@@ -88,6 +89,13 @@ class Cc13Export
      * Path to debug log file (in system temp dir).
      */
     private string $logFile = '';
+
+    /**
+     * The documents in the package: resource node UUID => path.
+     *
+     * @var array<string, string>
+     */
+    private array $packagedDocuments = [];
 
     /**
      * CC 1.3 namespaces.
@@ -218,6 +226,9 @@ class Cc13Export
         $this->writeManifest($resourceEntries);
         $this->log('imsmanifest.xml written', ['resourceCount' => \count($resourceEntries)]);
 
+        // Its files are already in resources/
+        $this->rrmdir($this->workdir.'/_generated');
+
         // Zip → .imscc
         $filename = \sprintf('%s_cc13_%s.imscc', $this->courseCodeForLegacy, date('Ymd_His'));
         $this->packagePath = $this->normalizePath($this->workdir.'/../'.$filename);
@@ -252,9 +263,6 @@ class Cc13Export
         // Root <manifest>
         $manifest = $doc->createElementNS($imscc, 'manifest');
         $manifest->setAttribute('identifier', 'MANIFEST-'.bin2hex(random_bytes(6)));
-        // Helpful schema attributes (harmless if ignored)
-        $manifest->setAttribute('schema', 'IMS Common Cartridge');
-        $manifest->setAttribute('schemaversion', '1.3.0');
 
         // Namespace declarations
         foreach ($this->ns as $prefix => $uri) {
@@ -275,6 +283,8 @@ class Cc13Export
 
         // Optional LOM metadata (very small payload)
         $metadata = $doc->createElementNS($imscc, 'metadata');
+        $metadata->appendChild($doc->createElementNS($imscc, 'schema', 'IMS Common Cartridge'));
+        $metadata->appendChild($doc->createElementNS($imscc, 'schemaversion', '1.3.0'));
         $lom = $doc->createElementNS($this->ns['lomimscc'], 'lom');
         $general = $doc->createElementNS($this->ns['lomimscc'], 'general');
         $title = $doc->createElementNS($this->ns['lomimscc'], 'title');
@@ -296,7 +306,7 @@ class Cc13Export
         if ('' === $courseTitle) {
             $courseTitle = (string) ($this->courseCodeForLegacy ?: 'Course package');
         }
-        $titleStr->nodeValue = $courseTitle;
+        $titleStr->textContent = $courseTitle;
         $title->appendChild($titleStr);
         $general->appendChild($title);
 
@@ -314,13 +324,17 @@ class Cc13Export
         $orgs->setAttribute('default', $orgId);
         $org = $doc->createElementNS($imscc, 'organization');
         $org->setAttribute('identifier', $orgId);
-        $org->setAttribute('structure', 'hierarchical');
+        $org->setAttribute('structure', 'rooted-hierarchy');
+        // The format wants a single item at the top, without a title.
+        $rootItem = $doc->createElementNS($imscc, 'item');
+        $rootItem->setAttribute('identifier', 'ITEM-ROOT');
+        $org->appendChild($rootItem);
 
         // Build <item> tree based on 'path' (preferred) or href-derived path
         $folderNodeByPath = [];
-        $getOrCreateFolder = function (array $parts) use ($doc, $imscc, $org, &$folderNodeByPath): DOMElement {
+        $getOrCreateFolder = function (array $parts) use ($doc, $imscc, $rootItem, &$folderNodeByPath): DOMElement {
             $acc = '';
-            $parent = $org;
+            $parent = $rootItem;
             foreach ($parts as $seg) {
                 if ('' === $seg) {
                     continue;
@@ -330,7 +344,7 @@ class Cc13Export
                     $item = $doc->createElementNS($imscc, 'item');
                     $item->setAttribute('identifier', 'ITEM-'.substr(sha1($acc), 0, 12));
                     $titleEl = $doc->createElementNS($imscc, 'title');
-                    $titleEl->nodeValue = $seg;
+                    $titleEl->textContent = $seg;
                     $item->appendChild($titleEl);
                     $parent->appendChild($item);
                     $folderNodeByPath[$acc] = $item;
@@ -369,7 +383,7 @@ class Cc13Export
 
             $t = $doc->createElementNS($imscc, 'title');
             $title = (string) ($r['title'] ?? $fileName);
-            $t->nodeValue = '' !== $title ? $title : $fileName;
+            $t->textContent = '' !== $title ? $title : $fileName;
             $item->appendChild($t);
 
             $folderParent->appendChild($item);
@@ -384,7 +398,9 @@ class Cc13Export
             $res = $doc->createElementNS($imscc, 'resource');
             $res->setAttribute('identifier', $r['identifier']);
             $res->setAttribute('type', $r['type']);
-            $res->setAttribute('href', $r['href']);
+            if ('webcontent' === $r['type']) {
+                $res->setAttribute('href', $r['href']);
+            }
 
             $file = $doc->createElementNS($imscc, 'file');
             $file->setAttribute('href', $r['href']);
@@ -408,7 +424,7 @@ class Cc13Export
      * Collect documents from the legacy bag.
      * For files, resolve absolute filesystem path via multi-step strategy.
      *
-     * @return array<int,array{src:string, relZip:string, is_dir:bool, debug?:array}>
+     * @return array<int,array{src:string, relZip:string, is_dir:bool, title?:string, uuid?:string, debug?:array}>
      */
     private function collectDocuments(): array
     {
@@ -502,7 +518,9 @@ class Cc13Export
 
             $docs[] = [
                 'src' => $abs,
-                'relZip' => $relZip,
+                'relZip' => $relZip.$this->missingExtension($wrap, $relZip, $abs),
+                'title' => trim((string) ($entity->title ?? '')),
+                'uuid' => (string) ($entity->resource_node_uuid ?? ''),
                 'is_dir' => false,
                 'debug' => $attempts + ['resolved' => $abs, 'generated' => (bool) $generatedAbs],
             ];
@@ -572,9 +590,8 @@ class Cc13Export
 
     /**
      * Collect Discussion Topics from legacy bag (Chamilo-friendly).
-     * - Prefer explicit topic buckets: forum_topic | ForumTopic | thread | Thread
-     * - Pull body from the first post in post/forum_post if topic has no text
-     * - Fallback: if no topics, create one topic per forum using forum title/description.
+     * - One topic per forum, with its title and description, as the import makes one forum per topic.
+     * - Without forums: one per thread (forum_topic | ForumTopic | thread | Thread), with the text of its first post.
      *
      * @return array<int,array{title:string,body:string}>
      */
@@ -587,6 +604,21 @@ class Cc13Export
         $topicKey = $this->firstExistingKey($res, ['forum_topic', 'ForumTopic', 'thread', 'Thread']);
         $postKey = $this->firstExistingKey($res, ['forum_post', 'Forum_Post', 'post', 'Post']);
         $forumKey = $this->firstExistingKey($res, ['forum', 'Forum']);
+
+        if ($forumKey) {
+            foreach ($res[$forumKey] as $fWrap) {
+                if (!\is_object($fWrap)) {
+                    continue;
+                }
+                $f = $this->unwrap($fWrap);
+                $title = (string) ($f->forum_title ?? $f->title ?? 'Forum');
+                $desc = (string) ($f->forum_comment ?? $f->description ?? $f->comment ?? '');
+                $out[] = ['title' => $title, 'body' => $desc];
+            }
+            $this->log('Discussion Topics collected', ['count' => \count($out)], 'info');
+
+            return $out;
+        }
 
         // Map first post text by thread/topic id
         $firstPostByThread = [];
@@ -640,19 +672,6 @@ class Cc13Export
             }
         }
 
-        // Fallback: if no explicit topics, create one topic per forum
-        if (empty($out) && $forumKey && \is_array($res[$forumKey])) {
-            foreach ($res[$forumKey] as $fid => $fWrap) {
-                if (!\is_object($fWrap)) {
-                    continue;
-                }
-                $f = $this->unwrap($fWrap);
-                $title = (string) ($f->forum_title ?? $f->title ?? 'Forum');
-                $desc = (string) ($f->forum_comment ?? $f->description ?? $f->comment ?? '');
-                $out[] = ['title' => $title, 'body' => $desc];
-            }
-        }
-
         $this->log('Discussion Topics collected', ['count' => \count($out)], 'info');
 
         return $out;
@@ -661,16 +680,27 @@ class Cc13Export
     /**
      * Copy documents into workdir/resources and produce manifest resource list.
      *
-     * @param array<int,array{src:string, relZip:string, is_dir:bool, debug?:array}> $docs
+     * @param array<int,array{src:string, relZip:string, is_dir:bool, title?:string, uuid?:string, debug?:array}> $docs
      *
      * @return array<int,array{identifier:string, href:string, type:string, title?:string, path?:string}>
      */
     private function copyDocumentsIntoPackage(array $docs): array
     {
         $out = [];
+        $pages = [];
+        $used = [];
 
         foreach ($docs as $d) {
             $targetRel = $d['relZip'];
+            // Two documents of a folder can come from files with the same name.
+            if (!$d['is_dir']) {
+                $extension = pathinfo($targetRel, PATHINFO_EXTENSION);
+                $base = '' === $extension ? $targetRel : substr($targetRel, 0, -\strlen($extension) - 1);
+                for ($i = 1; isset($used[mb_strtolower($targetRel)]); ++$i) {
+                    $targetRel = $base.'_'.$i.('' === $extension ? '' : '.'.$extension);
+                }
+                $used[mb_strtolower($targetRel)] = true;
+            }
             $targetAbs = $this->workdir.'/'.$targetRel;
 
             if ($d['is_dir']) {
@@ -701,6 +731,13 @@ class Cc13Export
                 $this->log('Wrote missing placeholder', ['dst' => $targetAbs.'.missing.txt'], 'debug');
             }
 
+            if ('' !== ($d['uuid'] ?? '') && !str_ends_with($targetRel, '.missing.txt')) {
+                $this->packagedDocuments[strtolower($d['uuid'])] = $targetRel;
+            }
+            if (\in_array(strtolower(pathinfo($targetRel, PATHINFO_EXTENSION)), ['html', 'htm'], true)) {
+                $pages[] = $targetRel;
+            }
+
             // Derive a friendly title and a normalized relative "document" path for organization
             $relPathUnderResources = preg_replace('#^resources/#', '', $targetRel) ?? $targetRel;
             $relPathUnderResources = ltrim($relPathUnderResources, '/');
@@ -711,12 +748,56 @@ class Cc13Export
                 'identifier' => 'RES-'.bin2hex(random_bytes(5)),
                 'href' => $targetRel,
                 'type' => 'webcontent',
-                'title' => $friendlyTitle,
+                'title' => '' !== ($d['title'] ?? '') ? $d['title'] : $friendlyTitle,
                 'path' => $relPathUnderResources,
             ];
         }
 
+        // Now that every file has its place, the pages can point to them.
+        foreach ($pages as $page) {
+            $html = (string) file_get_contents($this->workdir.'/'.$page);
+            $pointed = $this->pointToPackage($html, str_repeat('../', substr_count($page, '/')));
+            if ($pointed !== $html) {
+                file_put_contents($this->workdir.'/'.$page, $pointed);
+            }
+        }
+
         return $out;
+    }
+
+    /**
+     * Changes the addresses that only this platform has by the path of the same document in the package.
+     */
+    private function pointToPackage(string $html, string $root): string
+    {
+        // The length has a limit because the images written inside a page can be very long.
+        return preg_replace_callback(
+            '~(?<=["\'(=])[^"\'\s<>()]{0,200}/r/document/files/([0-9a-f-]{36})/view(?:\?[^"\'\s<>()]*)?~i',
+            function (array $match) use ($root): string {
+                $path = $this->packagedDocuments[strtolower($match[1])] ?? null;
+
+                return null === $path ? $match[0] : $root.implode('/', array_map(rawurlencode(...), explode('/', $path)));
+            },
+            $html
+        ) ?? $html;
+    }
+
+    /**
+     * Without its extension, no other platform knows what a file is: the pages made in Chamilo have none.
+     */
+    private function missingExtension(object $wrap, string $path, string $file): string
+    {
+        if ('' !== pathinfo($path, PATHINFO_EXTENSION)) {
+            return '';
+        }
+        $document = is_numeric($wrap->source_id ?? null) ? $this->docRepo->find((int) $wrap->source_id) : null;
+        $mimeType = (string) $document?->getResourceNode()?->getFirstResourceFile()?->getMimeType();
+        // A page without <html> is often taken for a plain text.
+        $isPage = \in_array($mimeType, ['', 'text/html', 'text/plain'], true)
+            && 1 === preg_match('~<(?:!doctype|html|body|p|div|span|h[1-6]|ul|ol|table|img|a|br)\b[^<>]*>~i', (string) file_get_contents($file, false, null, 0, 65536));
+        $extension = $isPage || 'text/html' === $mimeType ? 'html' : (MimeTypes::getDefault()->getExtensions($mimeType)[0] ?? '');
+
+        return '' === $extension ? '' : '.'.$extension;
     }
 
     /**
@@ -727,8 +808,8 @@ class Cc13Export
     private function extractDocumentSegmentsFromPath(string $raw): array
     {
         $decoded = urldecode($raw);
-        // Remove optional leading slash and "document" root (case-insensitive)
-        $rel = preg_replace('~^/?document/?~i', '', ltrim($decoded, '/')) ?? '';
+        // Remove optional leading slash and "document" root (case-insensitive): the course bag writes it twice
+        $rel = preg_replace('~^(?:document(?:/|$)){1,2}~i', '', ltrim($decoded, '/')) ?? '';
         $rel = trim($rel, '/');
 
         if ('' === $rel) {
@@ -1128,15 +1209,15 @@ class Cc13Export
             $fn = $this->workdir.'/weblinks/'.$id.'.xml';
             $rel = 'weblinks/'.$id.'.xml';
 
-            // Build minimal IMS WebLink XML (v1p1 works across CC versions)
+            // Build minimal IMS WebLink XML
             $doc = new DOMDocument('1.0', 'UTF-8');
             $doc->formatOutput = true;
 
-            $ns = 'http://www.imsglobal.org/xsd/imswl_v1p1';
+            $ns = 'http://www.imsglobal.org/xsd/imsccv1p3/imswl_v1p3';
             $root = $doc->createElementNS($ns, 'wl:webLink');
 
             $t = $doc->createElementNS($ns, 'wl:title');
-            $t->nodeValue = $l['title'];
+            $t->textContent = $l['title'];
             $root->appendChild($t);
 
             $url = $doc->createElementNS($ns, 'wl:url');
@@ -1145,7 +1226,7 @@ class Cc13Export
 
             if ('' !== $l['description']) {
                 $d = $doc->createElementNS($ns, 'wl:description');
-                $d->nodeValue = $l['description'];
+                $d->textContent = $this->pointToPackage($l['description'], '$IMS-CC-FILEBASE$../');
                 $root->appendChild($d);
             }
 
@@ -1159,9 +1240,9 @@ class Cc13Export
             $out[] = [
                 'identifier' => 'RES-'.substr($id, 3),
                 'href' => $rel,
-                'type' => 'imswl_xmlv1p1',
+                'type' => 'imswl_xmlv1p3',
                 'title' => $l['title'],
-                'path' => 'Web Links/'.$l['title'].'.xml',
+                'path' => 'Web Links/'.$this->safeFileName($l['title']).'.xml',
             ];
         }
 
@@ -1183,22 +1264,22 @@ class Cc13Export
             $fn = $this->workdir.'/discussions/'.$id.'.xml';
             $rel = 'discussions/'.$id.'.xml';
 
-            // Build minimal IMS Discussion Topic XML (v1p1 for broad compatibility)
+            // Build minimal IMS Discussion Topic XML
             $doc = new DOMDocument('1.0', 'UTF-8');
             $doc->formatOutput = true;
 
-            $ns = 'http://www.imsglobal.org/xsd/imsdt_v1p1';
+            $ns = 'http://www.imsglobal.org/xsd/imsccv1p3/imsdt_v1p3';
             $root = $doc->createElementNS($ns, 'dt:topic');
 
             $title = $doc->createElementNS($ns, 'dt:title');
-            $title->nodeValue = '' !== $tpc['title'] ? $tpc['title'] : 'Discussion';
+            $title->textContent = '' !== $tpc['title'] ? $tpc['title'] : 'Discussion';
             $root->appendChild($title);
 
             $text = $doc->createElementNS($ns, 'dt:text');
             $text->setAttribute('texttype', 'text/html');
 
             // Put body inside CDATA to preserve HTML
-            $body = '' !== $tpc['body'] ? $tpc['body'] : '';
+            $body = $this->pointToPackage($tpc['body'], '$IMS-CC-FILEBASE$../');
             $cdata = $doc->createCDATASection($body);
             $text->appendChild($cdata);
 
@@ -1217,7 +1298,7 @@ class Cc13Export
             $out[] = [
                 'identifier' => 'RES-'.substr($id, 3),
                 'href' => $rel,
-                'type' => 'imsdt_xmlv1p1',
+                'type' => 'imsdt_xmlv1p3',
                 'title' => $tpc['title'],
                 'path' => 'Discussions/'.$safeTitle.'.xml',
             ];

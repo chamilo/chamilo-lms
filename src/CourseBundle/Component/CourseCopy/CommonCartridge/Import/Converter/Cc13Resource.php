@@ -92,7 +92,7 @@ class Cc13Resource extends Cc13Entities
             $entity = (new CLink())
                 ->setUrl($url)
                 ->setTitle($title)
-                ->setDescription('')
+                ->setDescription((string) Security::remove_XSS($this->linkPackageFiles((string) ($link[5] ?? ''), $this->fileUrls)))
                 ->setTarget('_blank')
                 ->setParent($course)
                 ->addCourseLink($course, $session)
@@ -335,7 +335,7 @@ class Cc13Resource extends Cc13Entities
     /**
      * Build normalized resource tuple for the importer pipeline.
      * Returns:
-     *  [0]=instance, [1]=title, [2]=type('file'|'html'), [3]=html (null: no such file), [4]=href, [5]=options, [6]=baseDir(html only).
+     *  [0]=instance, [1]=title, [2]=type('file'|'html'), [3]=html (null: no such file), [4]=href, [5]=description (links only), [6]=baseDir(html only).
      *
      * @param mixed $instance
      */
@@ -368,6 +368,7 @@ class Cc13Resource extends Cc13Entities
             }
         }
 
+        $options = '';
         // imswl_xmlv1p1 or imswl_xmlv1p3
         if (str_contains(strtolower((string) $instance['common_cartridge_type']), 'imswl')) {
             $external_resource = $instance['src'];
@@ -381,6 +382,7 @@ class Cc13Resource extends Cc13Entities
                     if ('' === (string) $instance['title']) {
                         $instance['title'] = trim((string) $x->evaluate('string(/*[local-name()="webLink"]/*[local-name()="title"])'));
                     }
+                    $options = (string) $x->evaluate('string(/*[local-name()="webLink"]/*[local-name()="description"])');
                     $href = $x->query('/*[local-name()="webLink"]/*[local-name()="url"]/@href');
                     if ($href->length > 0) {
                         $raw = trim((string) $href->item(0)->nodeValue);
@@ -407,7 +409,6 @@ class Cc13Resource extends Cc13Entities
         // Decide type: file vs html
         $type = 'file';
         $htmlContent = null;
-        $options = '';
 
         if (!empty($link) && (Cc1p3Convert::CC_TYPE_WEBCONTENT == $instance['common_cartridge_type'])) {
             $ext = strtolower(pathinfo($link, PATHINFO_EXTENSION) ?: '');

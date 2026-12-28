@@ -13,7 +13,6 @@ final class Cc13Capabilities
      */
     public static function exportableTypes(): array
     {
-        // Keep forum for UI visibility; exporter will ignore it for now.
         return ['document', 'link', 'forum'];
     }
 

@@ -6897,5 +6897,6 @@
     "It has no questions that can be imported.": "Il ne contient aucune question pouvant être importée.",
     "This type of question cannot be imported, or it has no right answer.": "Ce type de question ne peut pas être importé, ou n'a pas de bonne réponse.",
     "This type of content cannot be imported.": "Ce type de contenu ne peut pas être importé.",
-    "Nothing was imported.": "Rien n'a été importé."
+    "Nothing was imported.": "Rien n'a été importé.",
+    "Documents, links and forums are exported. Tests are not exported.": "Les documents, les liens et les forums sont exportés. Les exercices ne sont pas exportés."
 }

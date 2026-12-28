@@ -48014,3 +48014,6 @@ msgstr "This type of content cannot be imported."
 
 msgid "Nothing was imported."
 msgstr "Nothing was imported."
+
+msgid "Documents, links and forums are exported. Tests are not exported."
+msgstr "Documents, links and forums are exported. Tests are not exported."

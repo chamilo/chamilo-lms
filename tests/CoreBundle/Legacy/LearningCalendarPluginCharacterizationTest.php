@@ -59,4 +59,12 @@ final class LearningCalendarPluginCharacterizationTest extends KernelTestCase
         // first on both the save path (start.php) and this re-read path (calendar.php).
         $this->assertStringContainsString('{{ description|raw }}', $template);
     }
+
+    public function testAssigningUsersAndChangingLearningPathItemsAreScoped(): void
+    {
+        $dir = __DIR__.'/../../../public/plugin/LearningCalendar/';
+
+        $this->assertStringContainsString('$plugin->canAssignUser((int) $user[\'id\'])', (string) file_get_contents($dir.'calendar_users.php'));
+        $this->assertStringContainsString('$plugin->canEditLpItem($itemId)', (string) file_get_contents($dir.'start.php'));
+    }
 }

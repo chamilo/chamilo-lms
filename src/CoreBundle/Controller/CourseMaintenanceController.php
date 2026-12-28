@@ -409,7 +409,6 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
             'courses' => $courses,
             'defaults' => [
                 'copyOption' => 'full_copy',
-                'includeUsers' => false,
                 'resetDates' => true,
                 'sameFileNameOption' => 2,
             ],

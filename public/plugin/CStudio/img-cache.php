@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 require_once __DIR__.'/../../main/inc/global.inc.php';
 
+require_once __DIR__.'/0_dal/dal.save.php';
+
 use Chamilo\CoreBundle\Framework\Container;
+use enshrined\svgSanitize\Sanitizer as SvgSanitizer;
 
 if (api_is_anonymous()) {
     http_response_code(403);
@@ -28,6 +31,16 @@ foreach (explode('/', $requestedPath) as $segment) {
 
         exit;
     }
+}
+
+// Authorization gate: being logged in is not being related to THIS project - without this,
+// any authenticated user (a student in a different course, even the platform admin) could open
+// another project's cached assets just by guessing/observing its folder name.
+$localFolder = explode('/', $requestedPath)[0];
+if (!oel_can_view_page_project_by_folder($localFolder)) {
+    http_response_code(403);
+
+    exit;
 }
 
 $allowedExtensions = [
@@ -99,16 +112,32 @@ if (!in_array($detectedMime, $allowedMimes, true)) {
     exit;
 }
 
-$fileSize = $pluginFileSystem->fileSize($fsPath);
-
 header('Content-Type: '.$contentType);
-header('Content-Length: '.$fileSize);
 header('Cache-Control: private, max-age=3600');
 header('X-Content-Type-Options: nosniff');
 
 if ($forceDownload) {
     header('Content-Disposition: attachment; filename="'.basename($requestedPath).'"');
 }
+
+if ('svg' === $ext) {
+    // Defense in depth: an SVG is already sanitized at upload/copy time, but it is sanitized
+    // again here, and a strict CSP is sent, so a direct navigation to this URL cannot run a
+    // <script> even if something upstream missed it (keeping the response inline, not
+    // Content-Disposition: attachment, since these are rendered as <img> inside CStudio pages).
+    header("Content-Security-Policy: sandbox; default-src 'none'; style-src 'unsafe-inline'");
+    $svgContent = (string) $pluginFileSystem->read($fsPath);
+    $sanitized = (new SvgSanitizer())->sanitize($svgContent);
+    $output = (false !== $sanitized) ? $sanitized : '';
+    header('Content-Length: '.strlen($output));
+
+    echo $output;
+
+    exit;
+}
+
+$fileSize = $pluginFileSystem->fileSize($fsPath);
+header('Content-Length: '.$fileSize);
 
 $stream = $pluginFileSystem->readStream($fsPath);
 

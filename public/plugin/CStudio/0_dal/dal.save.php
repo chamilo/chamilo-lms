@@ -242,6 +242,88 @@ function oel_can_edit_page_project($idPage): bool
     return false;
 }
 
+/**
+ * Whether the current user may VIEW (not necessarily edit) the project whose cached assets are
+ * stored under this local folder - any member of a course or session the project's learning
+ * path is linked into (student or teacher), not only its teachers/coaches. Used by img-cache.php
+ * so it does not blindly serve a project's images to every logged-in user, including an admin
+ * who has no relation to that project at all.
+ */
+function oel_can_view_page_project_by_folder(string $localFolder): bool
+{
+    if ('' === $localFolder) {
+        return false;
+    }
+
+    if (api_is_platform_admin()) {
+        return true;
+    }
+
+    $userId = api_get_user_id();
+    if (0 === $userId) {
+        return false;
+    }
+
+    $VDB = new VirtualDatabase();
+    $idProject = (int) $VDB->fetchValue(
+        'SELECT id FROM plugin_oel_tools_teachdoc WHERE local_folder = :folder AND id_parent = 0',
+        'id',
+        ['folder' => $localFolder]
+    );
+    if (0 === $idProject) {
+        return false;
+    }
+
+    $idLp = (int) $VDB->fetchValue(
+        'SELECT lp_id FROM plugin_oel_tools_teachdoc WHERE id = :id',
+        'lp_id',
+        ['id' => $idProject]
+    );
+    if (0 === $idLp) {
+        return false;
+    }
+
+    $connection = Database::getManager()->getConnection();
+    $links = $connection->fetchAllAssociative(
+        'SELECT rl.c_id, rl.session_id FROM c_lp lp
+        INNER JOIN resource_link rl ON rl.resource_node_id = lp.resource_node_id
+        WHERE lp.iid = :lp AND rl.deleted_at IS NULL',
+        ['lp' => $idLp]
+    );
+
+    foreach ($links as $link) {
+        $courseId = (int) $link['c_id'];
+        $sessionId = (int) ($link['session_id'] ?? 0);
+
+        if (CourseManager::isCourseTeacher($userId, $courseId)) {
+            return true;
+        }
+
+        if ($sessionId > 0) {
+            if (api_is_coach($sessionId, $courseId, false, $userId)) {
+                return true;
+            }
+            $isSessionMember = $connection->fetchOne(
+                'SELECT 1 FROM session_rel_course_rel_user WHERE user_id = :u AND c_id = :c AND session_id = :s',
+                ['u' => $userId, 'c' => $courseId, 's' => $sessionId]
+            );
+            if (false !== $isSessionMember) {
+                return true;
+            }
+        } else {
+            $isCourseMember = $connection->fetchOne(
+                'SELECT 1 FROM course_rel_user WHERE user_id = :u AND c_id = :c',
+                ['u' => $userId, 'c' => $courseId]
+            );
+            if (false !== $isCourseMember) {
+                return true;
+            }
+        }
+    }
+
+    return false;
+}
+
 function get_top_page_by_lpid($idLudiLP)
 {
     $idLudiLP = (int) $idLudiLP;

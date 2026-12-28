@@ -59,24 +59,27 @@ if (empty($meetingId)) {
 }
 
 $plugin = ZoomPlugin::create();
+// Looked up only by Zoom's own meetingId, never by the local sequential id: the latter is
+// enumerable (1, 2, 3, ...) and would let anyone walk through every meeting on the platform.
 /** @var Meeting|null $meeting */
 $meeting = $plugin->getMeetingRepository()->findOneBy(['meetingId' => $meetingId]);
-if (null === $meeting) {
-    $meeting = $plugin->getMeetingRepository()->find($meetingId);
-}
 if (null === $meeting) {
     api_not_allowed(true, $plugin->get_lang('MeetingNotFound'));
 }
 
 $urlExtra = '';
 if ($meeting->isCourseMeeting()) {
-    $requestWasMissingCourseContext = empty($_GET['cid'])
-        || !\array_key_exists('sid', $_GET)
-        || !\array_key_exists('gid', $_GET)
-    ;
+    $originalCid = $_GET['cid'] ?? null;
+    $originalSid = $_GET['sid'] ?? null;
+    $originalGid = $_GET['gid'] ?? null;
 
+    // zoom_plugin_restore_course_context() refuses a cid/sid/gid that is not the meeting's own.
     $urlExtra = zoom_plugin_restore_course_context($meeting);
-    if ($requestWasMissingCourseContext && '' !== $urlExtra && !headers_sent()) {
+    $contextChanged = (string) $originalCid !== (string) $_GET['cid']
+        || (string) $originalSid !== (string) $_GET['sid']
+        || (string) $originalGid !== (string) $_GET['gid'];
+
+    if ($contextChanged && '' !== $urlExtra && !headers_sent()) {
         header('Location: '.api_get_path(WEB_PLUGIN_PATH).'Zoom/join_meeting.php?meetingId='.$meeting->getMeetingId().'&'.$urlExtra);
         exit;
     }

@@ -224,6 +224,13 @@ if (isset($_GET['id'])) {
             }
 
             if ($nbPages > 0) {
+                // Bind this freshly-extracted import to the user who just uploaded it: the
+                // 'create' and 'create2' actions below verify the fold value they receive
+                // against this before trusting it as a source to read from or copy out of,
+                // since the folder name itself (idPage + a timestamp) is otherwise guessable
+                // and not scoped to any particular user.
+                $_SESSION['cstudio_import_tmp_folders'][$tmpFolderW] = $iduser;
+
                 echo "<p style='color:green;' >$nbPages pages detected</p>";
 
                 echo '</br>';
@@ -259,6 +266,15 @@ if (isset($_GET['id'])) {
 
         $tmpFolderW = $_GET['fold'];
         $pluginFileSystem = Container::getPluginsFileSystem();
+
+        // Only the user whose own upload extracted this folder may read from it: otherwise an
+        // attacker could use another teacher's in-progress import as their own project's
+        // source content, since the folder name itself is guessable (idPage + a timestamp).
+        if (($_SESSION['cstudio_import_tmp_folders'][$tmpFolderW] ?? null) !== $iduser) {
+            echo 'User rejected.';
+
+            exit;
+        }
 
         if ($pluginFileSystem->directoryExists(api_get_folder_importmp().$tmpFolderW)) {
             $tmpImgCache = api_get_folder_importmp().$tmpFolderW.'/img_cache/';
@@ -347,7 +363,7 @@ if (isset($_GET['id'])) {
 
             echo '<script>';
             echo 'setTimeout(function(){';
-            echo "window.location = 'import.php?cid=".$cid.'&id='.$idPage.'&action=create2&objectIdTop='.$objectIdTop.'&fold='.$tmpFolderW.'&tmpFolderWork='.urlencode($tmpFolderWork).'&objectIdlpid='.$objectIdlpid.'&cotk='.$cotk."';";
+            echo "window.location = 'import.php?cid=".$cid.'&id='.$idPage.'&action=create2&objectIdTop='.$objectIdTop.'&fold='.$tmpFolderW.'&objectIdlpid='.$objectIdlpid.'&cotk='.$cotk."';";
             echo '},1500);';
             echo '</script>';
         }
@@ -357,12 +373,18 @@ if ('create2' == $action) {
     echo '<h2>Project creation sub pages</h2>';
 
     $tmpFolderW = $_GET['fold'];
-    $tmpImgCache = api_get_folder_importmp().$tmpFolderW.'/img_cache/';
-    $pluginFileSystem = Container::getPluginsFileSystem();
-
-    $tmpFolderWork = rawurldecode($_GET['tmpFolderWork']);
     $objectIdTop = (int) $_GET['objectIdTop'];
     $objectIdlpid = $_GET['objectIdlpid'];
+
+    // Only the user whose own upload extracted this folder may read from it as a page or image
+    // source below: otherwise an attacker could use another teacher's in-progress import as the
+    // source copied/inserted into their own (authorized) project, since the folder name itself
+    // is guessable (idPage + a timestamp) and not otherwise scoped to any particular user.
+    if (($_SESSION['cstudio_import_tmp_folders'][$tmpFolderW] ?? null) !== $iduser) {
+        echo 'User rejected.';
+
+        exit;
+    }
 
     // Authorization gate: objectIdTop names the project this action writes pages into. Without
     // this check any teacher reaching create2 (e.g. by guessing/replaying the URL, skipping the
@@ -373,6 +395,14 @@ if ('create2' == $action) {
 
         exit;
     }
+
+    $tmpImgCache = api_get_folder_importmp().$tmpFolderW.'/img_cache/';
+    $pluginFileSystem = Container::getPluginsFileSystem();
+
+    // Derived server-side from the now-validated fold value instead of trusting the
+    // client-supplied tmpFolderWork, which was otherwise redundant with fold anyway (fold plus
+    // the fixed /exportdata/ suffix the 'create' action always uses).
+    $tmpFolderWork = api_get_folder_importmp().$tmpFolderW.'/exportdata/';
 
     $userId = $VDB->w_api_get_user_id();
 
@@ -442,11 +472,14 @@ if ('create2' == $action) {
 
     echo '<script>';
     echo '$(document).ready(function() {';
-    echo '  var tmpImgCache = "'.addslashes($tmpImgCache).'";';
+    // fold and objectIdTop are the values this request already validated server-side (the
+    // import belongs to this user, the project belongs to this user): import-copy.php
+    // re-derives both the source and destination paths from them itself, rather than being
+    // sent a path to copy to/from directly.
+    echo '  var fold = "'.addslashes($tmpFolderW).'";';
     echo '  var oldFolder = "'.addslashes($oldFolder).'";';
-    echo '  var filePathNg = "'.addslashes($filePathNg).'";';
     echo '  var cotk = "'.addslashes($cotk).'";';
-    echo '  var idPage = "'.addslashes($idPage).'";';
+    echo '  var objectIdTop = "'.addslashes((string) $objectIdTop).'";';
     echo '  ';
     echo '  function copyImages() {';
     echo '    $.ajax({';
@@ -454,11 +487,10 @@ if ('create2' == $action) {
     echo '      type: "GET",';
     echo '      data: {';
     echo '        action: "copyimages",';
-    echo '        tmpImgCache: tmpImgCache,';
+    echo '        fold: fold,';
     echo '        oldFolder: oldFolder,';
-    echo '        filePathNg: filePathNg,';
     echo '        cotk: cotk,';
-    echo '        id: idPage';
+    echo '        id: objectIdTop';
     echo '      },';
     echo '      beforeSend: function() {';
     echo '        $("#copy-progress").html("Step 1/3: Copying images...");';
@@ -479,11 +511,10 @@ if ('create2' == $action) {
     echo '      type: "GET",';
     echo '      data: {';
     echo '        action: "copydocuments",';
-    echo '        tmpImgCache: tmpImgCache,';
+    echo '        fold: fold,';
     echo '        oldFolder: oldFolder,';
-    echo '        filePathNg: filePathNg,';
     echo '        cotk: cotk,';
-    echo '        id: idPage';
+    echo '        id: objectIdTop';
     echo '      },';
     echo '      beforeSend: function() {';
     echo '        $("#copy-progress").html("Step 2/3: Copying PDF and MP3 files...");';
@@ -504,11 +535,10 @@ if ('create2' == $action) {
     echo '      type: "GET",';
     echo '      data: {';
     echo '        action: "copyvideos",';
-    echo '        tmpImgCache: tmpImgCache,';
+    echo '        fold: fold,';
     echo '        oldFolder: oldFolder,';
-    echo '        filePathNg: filePathNg,';
     echo '        cotk: cotk,';
-    echo '        id: idPage';
+    echo '        id: objectIdTop';
     echo '      },';
     echo '      beforeSend: function() {';
     echo '        $("#copy-progress").html("Step 3/3: Copying MP4 videos...");';

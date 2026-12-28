@@ -156,4 +156,35 @@ final class CStudioImportProjectAuthorizationTest extends PluginCharacterization
             'a sub page must resolve to its TOP project for the ownership check, not grant access by having lp_id = 0 itself'
         );
     }
+
+    /**
+     * import-copy.php no longer trusts a client-supplied path (tmpImgCache) as the source
+     * directory to copy from: it derives it itself from a fold value checked against the
+     * session entry import.php's 'present' action records for the uploading user.
+     */
+    public function testImportCopyNoLongerReadsAClientSuppliedSourcePath(): void
+    {
+        $source = (string) file_get_contents(
+            api_get_path(SYS_PLUGIN_PATH).'CStudio/editor/import-project/import-copy.php'
+        );
+
+        $this->assertStringNotContainsString("_GET['tmpImgCache']", $source);
+        $this->assertStringContainsString('cstudio_import_tmp_folders', $source);
+    }
+
+    /**
+     * import.php's 'create' and 'create2' actions reject a fold value that was not recorded in
+     * the current user's own session by the 'present' action that extracted it, so one teacher
+     * cannot use another teacher's in-progress import as a source.
+     */
+    public function testImportChecksTheFoldSessionOwnershipBeforeReadingIt(): void
+    {
+        $source = (string) file_get_contents(
+            api_get_path(SYS_PLUGIN_PATH).'CStudio/editor/import-project/import.php'
+        );
+
+        $occurrences = substr_count($source, "cstudio_import_tmp_folders'][\$tmpFolderW] ?? null) !== \$iduser");
+        $this->assertSame(2, $occurrences, "expected the session ownership check in both 'create' and 'create2'");
+        $this->assertStringNotContainsString("rawurldecode(\$_GET['tmpFolderWork'])", $source);
+    }
 }

@@ -29,6 +29,7 @@ use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -62,6 +63,8 @@ final readonly class SurveyReportingProvider implements ProviderInterface
         private CSurveyRepository $surveyRepository,
         private Security $security,
         private SettingsManager $settingsManager,
+        #[Autowire('%kernel.secret%')]
+        private string $secret,
     ) {}
 
     /**
@@ -199,7 +202,7 @@ final readonly class SurveyReportingProvider implements ProviderInterface
         $answers = $this->getAnswers($survey, $session);
         $invitations = $this->getInvitations($survey, $course, $session);
         $users = $this->buildUsers($survey, $invitations, $answers);
-        $selectedUserKey = trim((string) $request->query->get('user', ''));
+        $selectedUserKey = $this->findRespondentKey(trim((string) $request->query->get('user', '')), $users);
 
         $response = new SurveyReporting();
         $response->surveyId = (int) $survey->getIid();
@@ -209,7 +212,7 @@ final readonly class SurveyReportingProvider implements ProviderInterface
         $response->settings = $this->getSettings();
         $response->counts = $this->buildCounts($survey, $invitations, $answers);
         $response->reportTypes = $this->getReportTypes();
-        $response->questionReports = $this->buildQuestionReports($questions, $optionsByQuestion, $answers);
+        $response->questionReports = $this->buildQuestionReports($questions, $optionsByQuestion, $answers, $users);
         $response->users = array_values($users);
         $response->selectedUser = $this->buildSelectedUser($selectedUserKey, $users);
         $response->userAnswers = $this->buildUserAnswers($selectedUserKey, $questions, $optionsByQuestion, $answers);
@@ -373,7 +376,42 @@ final readonly class SurveyReportingProvider implements ProviderInterface
             ;
         }
 
-        return $queryBuilder->getQuery()->getResult();
+        $invitations = $queryBuilder->getQuery()->getResult();
+
+        if ($this->isAnonymous($survey)) {
+            // The position in a list sorted by name would name the person behind "Anonymous N".
+            $position = fn (CSurveyInvitation $invitation): string => $this->getPublicUserKey($survey, (string) $invitation->getUser()?->getId());
+            usort($invitations, static fn (CSurveyInvitation $a, CSurveyInvitation $b): int => $position($a) <=> $position($b));
+        }
+
+        return $invitations;
+    }
+
+    /**
+     * The key of a respondent as sent to the client: for an anonymous survey, an opaque value which
+     * stays the same between requests but cannot be turned back into a user.
+     */
+    private function getPublicUserKey(CSurvey $survey, string $userKey): string
+    {
+        if (!$this->isAnonymous($survey)) {
+            return $userKey;
+        }
+
+        return 'anon_'.substr(hash_hmac('sha256', (int) $survey->getIid().'|'.$userKey, $this->secret), 0, 20);
+    }
+
+    /**
+     * @param array<int|string, array<string, mixed>> $users
+     */
+    private function findRespondentKey(string $publicKey, array $users): string
+    {
+        foreach ($users as $userKey => $user) {
+            if ($user['key'] === $publicKey) {
+                return (string) $userKey;
+            }
+        }
+
+        return '';
     }
 
     /**
@@ -392,7 +430,7 @@ final readonly class SurveyReportingProvider implements ProviderInterface
             $user = $invitation->getUser();
             $userKey = (string) $user->getId();
             $users[$userKey] = [
-                'key' => $userKey,
+                'key' => $this->getPublicUserKey($survey, $userKey),
                 'label' => $isAnonymous ? 'Anonymous '.$anonymousIndex : $user->getFullNameWithUsername(),
                 'answered' => 1 === (int) $invitation->getAnswered(),
                 'invitationDate' => $invitation->getInvitationDate()->format('Y-m-d H:i:s'),
@@ -408,7 +446,7 @@ final readonly class SurveyReportingProvider implements ProviderInterface
             }
 
             $users[$userKey] = [
-                'key' => $userKey,
+                'key' => $this->getPublicUserKey($survey, $userKey),
                 'label' => $isAnonymous ? 'Anonymous '.$anonymousIndex : $this->resolveUserLabel($userKey),
                 'answered' => true,
                 'invitationDate' => null,
@@ -493,10 +531,11 @@ final readonly class SurveyReportingProvider implements ProviderInterface
      * @param array<int, CSurveyQuestion>                   $questions
      * @param array<int, array<int, CSurveyQuestionOption>> $optionsByQuestion
      * @param array<int, CSurveyAnswer>                     $answers
+     * @param array<int|string, array<string, mixed>>       $users
      *
      * @return array<int, array<string, mixed>>
      */
-    private function buildQuestionReports(array $questions, array $optionsByQuestion, array $answers): array
+    private function buildQuestionReports(array $questions, array $optionsByQuestion, array $answers, array $users = []): array
     {
         $answersByQuestion = [];
         foreach ($answers as $answer) {
@@ -518,7 +557,7 @@ final readonly class SurveyReportingProvider implements ProviderInterface
                 'typeLabel' => $this->getQuestionTypeLabel($type),
                 'totalAnswers' => $this->countQuestionAnswerUsers($questionAnswers),
                 'options' => $this->buildOptionResults($question, $options, $questionAnswers),
-                'textAnswers' => $this->buildTextAnswers($question, $questionAnswers),
+                'textAnswers' => $this->buildTextAnswers($question, $questionAnswers, $users),
                 'scoreRows' => $this->buildScoreRows($question, $options, $questionAnswers),
             ];
         }
@@ -583,11 +622,12 @@ final readonly class SurveyReportingProvider implements ProviderInterface
     }
 
     /**
-     * @param array<int, CSurveyAnswer> $answers
+     * @param array<int, CSurveyAnswer>               $answers
+     * @param array<int|string, array<string, mixed>> $users
      *
      * @return array<int, array<string, mixed>>
      */
-    private function buildTextAnswers(CSurveyQuestion $question, array $answers): array
+    private function buildTextAnswers(CSurveyQuestion $question, array $answers, array $users): array
     {
         if (!\in_array($question->getType(), ['open', 'comment', 'multiplechoiceother'], true)) {
             return [];
@@ -606,7 +646,7 @@ final readonly class SurveyReportingProvider implements ProviderInterface
             }
 
             $items[] = [
-                'user' => (string) $answer->getUser(),
+                'user' => (string) ($users[(string) $answer->getUser()]['key'] ?? ''),
                 'text' => $text,
             ];
         }
@@ -746,8 +786,8 @@ final readonly class SurveyReportingProvider implements ProviderInterface
             }
 
             $rows[] = [
-                'userKey' => (string) $userKey,
-                'userLabel' => $user['label'] ?? (string) $userKey,
+                'userKey' => (string) $user['key'],
+                'userLabel' => (string) $user['label'],
                 'answers' => $rowAnswers,
             ];
         }
@@ -1049,8 +1089,8 @@ final readonly class SurveyReportingProvider implements ProviderInterface
             }
 
             $rows[] = [
-                'userKey' => (string) $userKey,
-                'userLabel' => $user['label'] ?? (string) $userKey,
+                'userKey' => (string) $user['key'],
+                'userLabel' => (string) $user['label'],
                 'values' => $values,
             ];
         }

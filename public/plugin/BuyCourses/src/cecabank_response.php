@@ -50,7 +50,7 @@ switch ($sale['product_type']) {
         break;
 }
 
-$saleIsCompleted = $plugin->completeSale($sale['id']);
-if ($saleIsCompleted) {
+$plugin->completeSale($sale['id'], $newlyCompleted);
+if ($newlyCompleted) {
     $plugin->storePayouts($sale['id']);
 }

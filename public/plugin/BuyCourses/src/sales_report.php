@@ -35,8 +35,10 @@ if ($orderId = $httpRequest->query->getInt('order')) {
 
     switch ((string) $httpRequest->query->get('action')) {
         case 'confirm':
-            $plugin->completeSale($sale['id']);
-            $plugin->storePayouts($sale['id']);
+            $plugin->completeSale($sale['id'], $newlyCompleted);
+            if ($newlyCompleted) {
+                $plugin->storePayouts($sale['id']);
+            }
 
             Display::addFlash(
                 $plugin->getSubscriptionSuccessMessage($sale)

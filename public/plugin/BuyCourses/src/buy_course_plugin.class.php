@@ -1939,9 +1939,21 @@ class BuyCoursesPlugin extends Plugin
     /**
      * Complete sale process. Update sale status to completed.
      *
+     * @param bool|null $newlyCompleted set to true only by the call that moved the sale to completed: replayed or
+     *                                  concurrent notifications must not repeat what follows a completion
+     *
      * @return bool
      */
-    public function completeSale(int $saleId)
+    public function completeSale(int $saleId, ?bool &$newlyCompleted = null)
+    {
+        $newlyCompleted = false;
+
+        return $this->withSaleLock('bc_sale_'.$saleId, function () use ($saleId, &$newlyCompleted): bool {
+            return $this->completePendingSale($saleId, $newlyCompleted);
+        });
+    }
+
+    private function completePendingSale(int $saleId, bool &$newlyCompleted): bool
     {
         $sale = $this->getSale($saleId);
 
@@ -1973,6 +1985,7 @@ class BuyCoursesPlugin extends Plugin
 
         if ($saleIsCompleted) {
             $this->updateSaleStatus($sale['id'], self::SALE_STATUS_COMPLETED);
+            $newlyCompleted = true;
             if ('true' === $this->get('invoicing_enable')) {
                 $this->setInvoice($sale['id']);
             }
@@ -1988,7 +2001,17 @@ class BuyCoursesPlugin extends Plugin
      */
     public function cancelSale(int $saleId): void
     {
-        $this->updateSaleStatus($saleId, self::SALE_STATUS_CANCELED);
+        $this->withSaleLock('bc_sale_'.$saleId, function () use ($saleId): bool {
+            $sale = $this->getSale($saleId);
+            // Only a pending sale can be cancelled: a completed (paid) one keeps its status.
+            if (empty($sale) || self::SALE_STATUS_PENDING !== (int) $sale['status']) {
+                return false;
+            }
+
+            $this->updateSaleStatus($saleId, self::SALE_STATUS_CANCELED);
+
+            return true;
+        });
     }
 
     /**
@@ -3443,6 +3466,13 @@ class BuyCoursesPlugin extends Plugin
      */
     public function completeServiceSale(int $serviceSaleId)
     {
+        return $this->withSaleLock('bc_service_sale_'.$serviceSaleId, function () use ($serviceSaleId): bool {
+            return $this->completeLockedServiceSale($serviceSaleId);
+        });
+    }
+
+    private function completeLockedServiceSale(int $serviceSaleId): bool
+    {
         $serviceSale = $this->getServiceSale($serviceSaleId);
         if (self::SERVICE_STATUS_COMPLETED == $serviceSale['status']) {
             return true;
@@ -4487,7 +4517,16 @@ class BuyCoursesPlugin extends Plugin
      *
      * @return bool
      */
-    public function completeSubscriptionSale(int $saleId)
+    public function completeSubscriptionSale(int $saleId, ?bool &$newlyCompleted = null)
+    {
+        $newlyCompleted = false;
+
+        return $this->withSaleLock('bc_subscription_sale_'.$saleId, function () use ($saleId, &$newlyCompleted): bool {
+            return $this->completePendingSubscriptionSale($saleId, $newlyCompleted);
+        });
+    }
+
+    private function completePendingSubscriptionSale(int $saleId, bool &$newlyCompleted): bool
     {
         $sale = $this->getSubscriptionSale($saleId);
 
@@ -4519,6 +4558,7 @@ class BuyCoursesPlugin extends Plugin
 
         if ($saleIsCompleted) {
             $this->updateSubscriptionSaleStatus($sale['id'], self::SALE_STATUS_COMPLETED);
+            $newlyCompleted = true;
             if ('true' === $this->get('invoicing_enable')) {
                 $this->setInvoice($sale['id']);
             }
@@ -4534,7 +4574,17 @@ class BuyCoursesPlugin extends Plugin
      */
     public function cancelSubscriptionSale(int $saleId): void
     {
-        $this->updateSubscriptionSaleStatus($saleId, self::SALE_STATUS_CANCELED);
+        $this->withSaleLock('bc_subscription_sale_'.$saleId, function () use ($saleId): bool {
+            $sale = $this->getSubscriptionSale($saleId);
+            // Only a pending sale can be cancelled, see cancelSale().
+            if (empty($sale) || self::SALE_STATUS_PENDING !== (int) $sale['status']) {
+                return false;
+            }
+
+            $this->updateSubscriptionSaleStatus($saleId, self::SALE_STATUS_CANCELED);
+
+            return true;
+        });
     }
 
     /**
@@ -5290,6 +5340,24 @@ class BuyCoursesPlugin extends Plugin
         }
 
         return 'NO';
+    }
+
+    /**
+     * Runs $callback while holding a named database lock, so two requests cannot process one sale at the same time.
+     * Returns false without running it when the lock cannot be taken.
+     */
+    private function withSaleLock(string $lockName, callable $callback): bool
+    {
+        $connection = Database::getManager()->getConnection();
+        if (1 !== (int) $connection->fetchOne('SELECT GET_LOCK(?, 10)', [$lockName])) {
+            return false;
+        }
+
+        try {
+            return $callback();
+        } finally {
+            $connection->fetchOne('SELECT RELEASE_LOCK(?)', [$lockName]);
+        }
     }
 
     /**

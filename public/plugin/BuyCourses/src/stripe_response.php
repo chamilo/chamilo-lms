@@ -63,9 +63,9 @@ switch ($event->type) {
                 break;
         }
 
-        $saleIsCompleted = $plugin->completeSale($sale['id']);
+        $plugin->completeSale($sale['id'], $newlyCompleted);
 
-        if ($saleIsCompleted) {
+        if ($newlyCompleted) {
             $plugin->storePayouts($sale['id']);
         }
 

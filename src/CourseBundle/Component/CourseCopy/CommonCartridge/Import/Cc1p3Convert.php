@@ -15,6 +15,7 @@ use DOMXPath;
 use FilesystemIterator;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
+use Throwable;
 
 use const DIRECTORY_SEPARATOR;
 
@@ -53,9 +54,16 @@ class Cc1p3Convert extends CcBase
         'lticp' => 'http://www.imsglobal.org/xsd/imslticp_v1p0',
     ];
 
+    /**
+     * @var list<array{type: string, title: string, reason: string}>
+     */
+    private array $unsupportedItems = [];
+
     public function __construct(string $path_to_manifest)
     {
         parent::__construct($path_to_manifest);
+        // Static: a second import in the same process must not see the first one.
+        self::$instances = [];
         // Point our "imscc" prefix to the actual root namespace (v1p3 or plain imscp v1p1).
         $this->normalizeImscpNamespace();
     }
@@ -99,9 +107,11 @@ class Cc1p3Convert extends CcBase
     }
 
     /**
-     * Scan the manifest and create Chamilo resources.
+     * Scan the manifest and create Chamilo resources. A part that fails does not stop the others.
+     *
+     * @return array{imported: array<string, int>, failures: list<array{type: string, title: string, reason: string}>}
      */
-    public function generateImportData(): void
+    public function generateImportData(): array
     {
         $xpath = static::newxPath(static::$manifest, static::$namespaces);
 
@@ -116,10 +126,21 @@ class Cc1p3Convert extends CcBase
         $quizConv = new Cc13Quiz();
 
         // Build data payloads from embedded XML resources
-        $documentValues = $resourcesConv->generateData('document');
-        $linkValues = $resourcesConv->generateData('link');
-        $forumValues = $forumsConv->generateData();
-        $quizValues = $quizConv->generateData();
+        $failures = [];
+        $read = static function (string $type, callable $reader) use (&$failures): array {
+            try {
+                return $reader();
+            } catch (Throwable $e) {
+                self::logAction('cc13: part not read: '.$type, ['error' => $e->getMessage()], false);
+                $failures[] = ['type' => $type, 'title' => '', 'reason' => 'error'];
+
+                return [];
+            }
+        };
+        $documentValues = $read('document', static fn (): array => $resourcesConv->generateData('document'));
+        $linkValues = $read('link', static fn (): array => $resourcesConv->generateData('link'));
+        $forumValues = $read('forum', static fn (): array => $forumsConv->generateData());
+        $quizValues = $read('test', static fn (): array => $quizConv->generateData());
 
         // Ensure /document/commoncartridge exists (Chamilo 2 resource tree)
         if (!empty($forumValues) || !empty($quizValues) || !empty($documentValues) || !empty($linkValues)) {
@@ -196,19 +217,36 @@ class Cc1p3Convert extends CcBase
             ]
         );
 
-        // Persist resources
-        if (!empty($forumValues)) {
-            $forumsConv->storeForums($forumValues);
+        // Documents go first: the texts of the others may use their files.
+        $imported = ['documents' => 0, 'links' => 0, 'forums' => 0, 'tests' => 0, 'questions' => 0];
+        $failures = array_merge($failures, $this->unsupportedItems);
+        $steps = [
+            'document' => function () use (&$imported, $resourcesConv, $documentValues): void {
+                $imported['documents'] = $resourcesConv->storeDocuments($documentValues, static::$pathToManifestFolder);
+            },
+            'link' => function () use (&$imported, $resourcesConv, $linkValues): void {
+                $imported['links'] = $resourcesConv->storeLinks($linkValues);
+            },
+            'forum' => function () use (&$imported, $forumsConv, $resourcesConv, $forumValues): void {
+                $imported['forums'] = $forumsConv->storeForums($forumValues, $resourcesConv->getFileUrls());
+            },
+            'test' => function () use (&$imported, $quizConv, $resourcesConv, $quizValues): void {
+                ['tests' => $imported['tests'], 'questions' => $imported['questions']] = $quizConv->storeQuizzes($quizValues, $resourcesConv->getFileUrls());
+            },
+        ];
+        foreach ($steps as $type => $step) {
+            try {
+                $step();
+            } catch (Throwable $e) {
+                self::logAction('cc13: part failed: '.$type, ['error' => $e->getMessage()], false);
+                $failures[] = ['type' => $type, 'title' => '', 'reason' => 'error'];
+            }
         }
-        if (!empty($quizValues)) {
-            $quizConv->storeQuizzes($quizValues);
-        }
-        if (!empty($documentValues)) {
-            $resourcesConv->storeDocuments($documentValues, static::$pathToManifestFolder);
-        }
-        if (!empty($linkValues)) {
-            $resourcesConv->storeLinks($linkValues);
-        }
+
+        return [
+            'imported' => $imported,
+            'failures' => array_merge($failures, $resourcesConv->getFailures(), $forumsConv->getFailures(), $quizConv->getFailures()),
+        ];
     }
 
     /**
@@ -260,6 +298,8 @@ class Cc1p3Convert extends CcBase
                 }
 
                 if (null === $bucket) {
+                    $this->unsupportedItems[] = ['type' => 'other', 'title' => $title, 'reason' => 'unsupported'];
+
                     continue;
                 }
 
@@ -273,19 +313,19 @@ class Cc1p3Convert extends CcBase
             }
         }
 
-        // 4) Detached resources (webcontent/associatedcontent with no item)
+        // 4) Resources that no item of the organization shows
         foreach ($resMap as $resId => $ri) {
             $bucket = $this->bucketForType($ri['type']);
 
-            if ('document' === $bucket && empty($itemTitles[$resId])) {
+            if (null !== $bucket && empty($itemTitles[$resId])) {
                 $title = '' !== $ri['src'] ? basename($ri['src']) : ($ri['href'] ?: $resId);
                 $payload = [
-                    'title' => $title,
+                    'title' => 'document' === $bucket ? $title : '',
                     'resource_identifier' => $resId,
                     'src' => $ri['src'],
                     'common_cartridge_type' => $ri['type'],
                 ];
-                $push('document', $payload);
+                $push($bucket, $payload);
             }
         }
 

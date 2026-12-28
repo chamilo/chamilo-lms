@@ -49824,3 +49824,24 @@ msgstr "Bloc d'image"
 
 msgid "Button Block"
 msgstr "Bloc de bouton"
+
+msgid "Not imported"
+msgstr "Non importé"
+
+msgid "The file is missing from the package or is damaged."
+msgstr "Le fichier est absent du paquet ou endommagé."
+
+msgid "The web address is not valid."
+msgstr "L'adresse web n'est pas valide."
+
+msgid "It has no questions that can be imported."
+msgstr "Il ne contient aucune question pouvant être importée."
+
+msgid "This type of question cannot be imported, or it has no right answer."
+msgstr "Ce type de question ne peut pas être importé, ou n'a pas de bonne réponse."
+
+msgid "This type of content cannot be imported."
+msgstr "Ce type de contenu ne peut pas être importé."
+
+msgid "Nothing was imported."
+msgstr "Rien n'a été importé."

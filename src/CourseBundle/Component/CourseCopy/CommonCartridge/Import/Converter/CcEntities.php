@@ -13,6 +13,7 @@ use DOMDocument;
 use const DIRECTORY_SEPARATOR;
 use const ENT_NOQUOTES;
 use const ENT_QUOTES;
+use const LIBXML_NONET;
 use const PHP_URL_SCHEME;
 
 class CcEntities
@@ -72,7 +73,7 @@ class CcEntities
 
         Cc1p3Convert::logAction('Load the XML resource file: '.$path_to_file);
 
-        if (!$resource->load($path_to_file)) {
+        if (!@$resource->load($path_to_file, LIBXML_NONET)) {
             // Keep non-fatal to continue best-effort import.
             Cc1p3Convert::logAction('Cannot load the XML resource file: '.$path_to_file, false);
         }
@@ -232,7 +233,7 @@ class CcEntities
 
         // Strip body/html wrapper if present.
         foreach (['body', 'html'] as $tagname) {
-            $regex = str_replace('##', $tagname, '/<##[^>]*>(.+)<\\/##>/is');
+            $regex = str_replace('##', $tagname, '/<##[^>]*>(.+)<\/##>/is');
             if (preg_match($regex, $result, $matches)) {
                 $result = $matches[1];
 

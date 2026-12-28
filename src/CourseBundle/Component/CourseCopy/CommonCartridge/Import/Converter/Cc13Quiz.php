@@ -6,13 +6,24 @@ declare(strict_types=1);
 
 namespace Chamilo\CourseBundle\Component\CourseCopy\CommonCartridge\Import\Converter;
 
-use Answer;
+use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\FormatHelper;
+use Chamilo\CoreBundle\Service\Exercise\QtiImportHtmlSanitizer;
 use Chamilo\CourseBundle\Component\CourseCopy\CommonCartridge\Import\Cc1p3Convert;
+use Chamilo\CourseBundle\Entity\CQuiz;
+use Chamilo\CourseBundle\Entity\CQuizAnswer;
+use Chamilo\CourseBundle\Entity\CQuizQuestion;
+use Chamilo\CourseBundle\Entity\CQuizRelQuestion;
 use DOMDocument;
+use DOMElement;
+use DOMNode;
 use DOMXPath;
-use Exercise;
-use Question;
-use Security;
+use FillBlanks;
+use Throwable;
+
+use const ENT_HTML5;
+use const ENT_NOQUOTES;
+use const ENT_QUOTES;
 
 /**
  * CC 1.3 Quiz importer (namespace-agnostic / no legacy constants).
@@ -40,185 +51,281 @@ class Cc13Quiz extends Cc13Entities
     }
 
     /**
-     * Creates a Chamilo quiz (Exercise) and inserts questions/answers.
+     * Creates a test with its questions and answers.
      *
-     * @param array $quiz
+     * @param array<string, mixed>  $quiz
+     * @param array<string, string> $fileUrls path inside the package => address of its document
+     *
+     * @return int how many questions were created
      */
-    public function storeQuiz($quiz): void
+    public function storeQuiz(array $quiz, array $fileUrls = []): int
     {
-        // Replace $IMS/1EdTech-CC-FILEBASE$ with course document path.
-        $token = '/\$(?:IMS|1EdTech)[-_]CC[-_]FILEBASE\$\.\.\//';
-        $courseInfo = api_get_course_info();
+        $title = $this->plainText((string) ($quiz['title'] ?? ''));
+        $title = '' !== $title ? $title : 'Quiz';
+        $baseDir = (string) ($quiz['base_dir'] ?? '');
+        $clean = fn (mixed $html): string => QtiImportHtmlSanitizer::sanitize($this->linkPackageFiles((string) $html, $fileUrls, $baseDir));
 
-        // Path in Documents where we place Common Cartridge files (matches storeDocuments()).
-        $replacementPath = '/courses/'.$courseInfo['directory'].'/document/commoncartridge/';
+        // Everything is read before anything is saved, so that a test is never left half made.
+        $questions = [];
+        foreach ($quiz['questions'] ?? [] as $data) {
+            $question = $this->prepareQuestion($data, $clean);
+            if (null === $question) {
+                $name = $this->plainText((string) ($data['name'] ?? ''));
+                $text = FormatHelper::excerpt((string) ($data['title'] ?? ''), 80);
+                $this->addFailure('question', $title.': '.('' !== $name ? $name : $text), 'question_type');
 
-        $exercise = new Exercise($courseInfo['real_id']);
-        $title = Exercise::format_title_variable($quiz['title']);
-        $exercise->updateTitle($title);
+                continue;
+            }
+            $questions[] = $question;
+        }
+        if ([] === $questions) {
+            $this->addFailure('test', $title, 'no_questions');
 
-        $description = preg_replace($token, $replacementPath, (string) $quiz['description']);
-        $exercise->updateDescription($description);
+            return 0;
+        }
 
-        $exercise->updateAttempts((int) ($quiz['max_attempts'] ?? 0));
-        $exercise->updateFeedbackType(0);
-        $exercise->setRandom(0);
+        $em = Container::getEntityManager();
+        $course = Container::getCidReqHelper()->getDoctrineCourseEntity();
+        $session = Container::getCidReqHelper()->getDoctrineSessionEntity();
 
-        // Respect shuffleanswers if provided; default to off.
-        $exercise->updateRandomAnswers(!empty($quiz['shuffleanswers']));
+        $test = (new CQuiz())
+            ->setTitle($title)
+            ->setDescription($clean($quiz['description'] ?? ''))
+            ->setType(CQuiz::ONE_PER_PAGE)
+            ->setRandom(0)
+            ->setRandomAnswers(!empty($quiz['shuffleanswers']))
+            ->setResultsDisabled(0)
+            ->setMaxAttempt(max(0, (int) ($quiz['max_attempts'] ?? 0)))
+            ->setFeedbackType(0)
+            ->setExpiredTime(max(0, (int) ($quiz['timelimit'] ?? 0)))
+            ->setPropagateNeg(0)
+            ->setSaveCorrectAnswers(0)
+            ->setReviewAnswers(0)
+            ->setRandomByCategory(0)
+            ->setDisplayCategoryName(0)
+            ->setPassPercentage(0)
+            ->setPreventBackwards(0)
+            ->setHideQuestionTitle(false)
+            ->setHideQuestionNumber(0)
+            ->setShowPreviousButton(true)
+            ->setNotifications('')
+            ->setAutoLaunch(false)
+            ->setHideAttemptsTable(false)
+            ->setPageResultConfiguration([])
+            ->setParent($course)
+            ->addCourseLink($course, $session)
+        ;
+        $em->persist($test);
 
-        $exercise->updateExpiredTime((int) ($quiz['timelimit'] ?? 0));
-        $exercise->updateType(1);
+        foreach ($questions as $index => $data) {
+            $position = $index + 1;
+            $question = (new CQuizQuestion())
+                ->setQuestion($data['title'])
+                ->setDescription($data['description'])
+                ->setFeedback($data['feedback'])
+                ->setExtra($data['extra'])
+                ->setType($data['type'])
+                ->setLevel(1)
+                ->setPosition($position)
+                ->setPonderation($data['weight'])
+                ->setMandatory(0)
+                ->setDuration(null)
+                ->setParentMediaId(null)
+                ->setParent($course)
+                ->addCourseLink($course, $session)
+            ;
+            $em->persist($question);
+            $em->persist((new CQuizRelQuestion())->setQuiz($test)->setQuestion($question)->setQuestionOrder($position));
 
-        // Persist the new Exercise.
-        $exercise->save();
-
-        if (!empty($quiz['questions'])) {
-            foreach ($quiz['questions'] as $question) {
-                $qtype = $question['type'];
-
-                // Map our internal string types to Chamilo constants.
-                $types = [
-                    'unique_answer' => UNIQUE_ANSWER,
-                    'multiple_answer' => MULTIPLE_ANSWER,
-                    'fib' => FILL_IN_BLANKS,
-                    'essay' => FREE_ANSWER,
-                ];
-                if (!isset($types[$qtype])) {
-                    // Unknown question type; skip gracefully. // Tipo desconocido: ignorar sin romper.
-                    continue;
-                }
-                $questionType = $types[$qtype];
-
-                $questionInstance = Question::getInstance($questionType);
-                if (empty($questionInstance)) {
-                    continue;
-                }
-
-                $questionInstance->updateTitle(substr(
-                    Security::remove_XSS(strip_tags_blacklist($question['title'], ['br', 'p'])),
-                    0,
-                    20
-                ));
-
-                $questionText = Security::remove_XSS(strip_tags_blacklist($question['title'], ['br', 'p']));
-                // Replace placeholder to real Chamilo path inside question text.
-                $questionText = preg_replace($token, $replacementPath, $questionText);
-                $questionInstance->updateDescription($questionText);
-
-                $questionInstance->updateLevel(1);
-                $questionInstance->updateCategory(0);
-
-                // Save normal question if NOT media
-                if (MEDIA_QUESTION != $questionInstance->type) {
-                    $questionInstance->save($exercise);
-                    $exercise->addToList($questionInstance->iid);
-                    $exercise->update_question_positions();
-                }
-
-                if ('unique_answer' === $qtype) {
-                    $objAnswer = new Answer($questionInstance->iid);
-                    $questionWeighting = 0.0;
-
-                    foreach ($question['answers'] as $slot => $answerValues) {
-                        $correct = !empty($answerValues['score']) ? (int) $answerValues['score'] : 0;
-                        $answer = Security::remove_XSS((string) preg_replace($token, $replacementPath, (string) ($answerValues['title'] ?? '')));
-                        $comment = Security::remove_XSS((string) preg_replace($token, $replacementPath, (string) ($answerValues['feedback'] ?? '')));
-                        $weighting = (float) ($answerValues['score'] ?? 0);
-                        $weighting = abs($weighting);
-                        if ($weighting > 0) {
-                            $questionWeighting += $weighting;
-                        }
-                        $goodAnswer = $correct ? true : false;
-
-                        $objAnswer->createAnswer(
-                            $answer,
-                            $goodAnswer,
-                            $comment,
-                            $weighting,
-                            $slot + 1,
-                            null,
-                            null,
-                            ''
-                        );
-                    }
-                    // Save answers and update question weighting.
-                    $objAnswer->save();
-                    $questionInstance->updateWeighting($questionWeighting);
-                    $questionInstance->save($exercise);
-                } else {
-                    // Multiple-answer, FIB, essay, etc.
-                    $objAnswer = new Answer($questionInstance->iid);
-                    $questionWeighting = 0.0;
-
-                    if (\is_array($question['answers'])) {
-                        foreach ($question['answers'] as $slot => $answerValues) {
-                            $answer = Security::remove_XSS((string) preg_replace($token, $replacementPath, (string) ($answerValues['title'] ?? '')));
-                            $comment = Security::remove_XSS((string) preg_replace($token, $replacementPath, (string) ($answerValues['feedback'] ?? '')));
-                            $weighting = (float) ($answerValues['score'] ?? 0);
-                            if ($weighting > 0) {
-                                $questionWeighting += $weighting;
-                            }
-                            $goodAnswer = ($weighting > 0);
-
-                            $objAnswer->createAnswer(
-                                $answer,
-                                $goodAnswer,
-                                $comment,
-                                $weighting,
-                                $slot + 1,
-                                null,
-                                null,
-                                ''
-                            );
-                        }
-                    } elseif ('essay' === $qtype) {
-                        $questionWeighting = (float) ($question['ponderation'] ?? 1);
-                    }
-
-                    $objAnswer->save();
-                    $questionInstance->updateWeighting($questionWeighting);
-                    $questionInstance->save($exercise);
-                }
+            foreach ($data['answers'] as $answerIndex => $answer) {
+                $em->persist(
+                    (new CQuizAnswer())
+                        ->setQuestion($question)
+                        ->setAnswer($answer['text'])
+                        ->setCorrect($answer['correct'] ? 1 : 0)
+                        ->setComment($answer['comment'])
+                        ->setPonderation($answer['weight'])
+                        ->setPosition($answerIndex + 1)
+                );
             }
         }
+        $em->flush();
+
+        return \count($questions);
     }
 
-    public function storeQuizzes($quizzes): void
+    /**
+     * @param array<int, array<string, mixed>> $quizzes
+     * @param array<string, string>            $fileUrls path inside the package => address of its document
+     *
+     * @return array{tests: int, questions: int} how many were created
+     */
+    public function storeQuizzes(array $quizzes, array $fileUrls = []): array
     {
-        if (!empty($quizzes)) {
-            foreach ($quizzes as $quiz) {
-                $this->storeQuiz($quiz);
+        $tests = 0;
+        $questions = 0;
+        foreach ($quizzes as $quiz) {
+            try {
+                $created = $this->storeQuiz($quiz, $fileUrls);
+            } catch (Throwable $e) {
+                Cc1p3Convert::logAction('CC import: test failed', ['error' => $e->getMessage()], false);
+                $this->addFailure('test', (string) ($quiz['title'] ?? ''), 'error');
+
+                continue;
             }
+            $tests += $created > 0 ? 1 : 0;
+            $questions += $created;
         }
+
+        return ['tests' => $tests, 'questions' => $questions];
     }
 
     public function getQuizData($instance)
     {
         $values = [];
         if (!empty($instance)) {
-            $questions = [];
-            if (!empty($instance['questions'])) {
-                foreach ($instance['questions'] as $question) {
-                    $questions[$question['id']] = [
-                        'title' => $question['title'],
-                        'type' => $question['qtype'],
-                        'ponderation' => $question['defaultgrade'],
-                        'answers' => $question['answers'],
-                    ];
-                }
-            }
             $values = [
                 'id' => $instance['id'],
                 'title' => $instance['title'],
                 'description' => $instance['description'],
                 'timelimit' => $instance['options']['timelimit'],
                 'max_attempts' => $instance['options']['max_attempts'],
-                'questions' => $questions,
+                'base_dir' => $instance['base_dir'],
+                'questions' => array_values($instance['questions']),
             ];
         }
 
         return $values;
+    }
+
+    /**
+     * A question of the package as Chamilo keeps it, or null when Chamilo cannot have it.
+     *
+     * @param array<string, mixed>    $data
+     * @param callable(mixed): string $clean
+     *
+     * @return array{type: int, title: string, description: string, feedback: string, extra: ?string, weight: float, answers: list<array{text: string, correct: bool, comment: string, weight: float}>}|null
+     */
+    private function prepareQuestion(array $data, callable $clean): ?array
+    {
+        $grade = (float) ($data['defaultgrade'] ?? 1);
+        $text = $clean($data['title'] ?? '');
+        $answers = \is_array($data['answers'] ?? null) ? array_values($data['answers']) : [];
+        $right = array_filter($answers, static fn (array $answer): bool => (float) $answer['score'] > 0);
+        $extra = null;
+        $prepared = [];
+
+        switch ($data['qtype'] ?? '') {
+            case 'unique_answer':
+            case 'multiple_answer':
+                if ([] === $right) {
+                    return null;
+                }
+                $type = 'unique_answer' === $data['qtype'] ? UNIQUE_ANSWER : MULTIPLE_ANSWER;
+                foreach ($answers as $answer) {
+                    $prepared[] = [
+                        'text' => $clean($answer['title']),
+                        'correct' => (float) $answer['score'] > 0,
+                        'comment' => $clean($answer['feedback'] ?? ''),
+                        'weight' => round((float) $answer['score'] * $grade, 6),
+                    ];
+                }
+
+                break;
+
+            case 'fib':
+                $words = [];
+                foreach ($right as $answer) {
+                    $word = trim(str_replace('|', ' ', (string) $answer['title']), " \t\n\r*");
+                    if ('' !== $word) {
+                        $words[] = $word;
+                    }
+                }
+                $blank = $this->buildBlank($text, array_values(array_unique($words)), $grade);
+                if (null === $blank) {
+                    return null;
+                }
+                $type = FILL_IN_BLANKS;
+                $extra = [] === array_filter($right, static fn (array $answer): bool => !empty($answer['case'])) ? 'case:false' : null;
+                $prepared[] = [
+                    'text' => $blank,
+                    'correct' => false,
+                    'comment' => $clean(implode(' ', array_filter(array_column($right, 'feedback')))),
+                    'weight' => $grade,
+                ];
+
+                break;
+
+            case 'essay':
+                $type = FREE_ANSWER;
+
+                break;
+
+            default:
+                return null;
+        }
+
+        $name = $this->plainText((string) ($data['name'] ?? ''));
+        $plain = $this->plainText($text);
+        $title = '' !== $name ? $name : trim(FormatHelper::excerpt($text, 100));
+        // The text of a fill in the blanks question goes with its blank.
+        $isTitleEnough = FILL_IN_BLANKS === $type
+            || ($plain === $title && strip_tags($text, ['p', 'br', 'span', 'div']) === $text);
+
+        return [
+            'type' => $type,
+            'title' => '' !== $title ? $title : 'Question',
+            'description' => $isTitleEnough ? '' : $text,
+            'feedback' => $clean($data['feedback'] ?? ''),
+            'extra' => $extra,
+            'weight' => $grade,
+            'answers' => $prepared,
+        ];
+    }
+
+    /**
+     * The text and its blank, as Chamilo keeps them: "text [word||other word]::score:size:separator@0".
+     *
+     * @param list<string> $words any of them is right
+     */
+    private function buildBlank(string $text, array $words, float $grade): ?string
+    {
+        if ([] === $words) {
+            return null;
+        }
+
+        // The marks around the blank must not be anywhere else.
+        $text = str_replace('::', ':', $text);
+        $used = $text.implode('', $words);
+        foreach (FillBlanks::getAllowedSeparator() as $number => [$start, $end]) {
+            if (str_contains($used, $start) || str_contains($used, $end)) {
+                continue;
+            }
+            $answer = $text.'<p>'.$start.implode('||', $words).$end.'</p>::'.$grade.':200:'.$number.'@0';
+
+            return QtiImportHtmlSanitizer::sanitizeFillBlanksAnswer($answer, $grade)[0];
+        }
+
+        return null;
+    }
+
+    private function plainText(string $html): string
+    {
+        return trim((string) preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags(str_replace('<', ' <', $html)), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+    }
+
+    /**
+     * What a <mattext> says, as HTML.
+     */
+    private function mattext(?DOMNode $textNode): string
+    {
+        $element = $textNode?->parentNode;
+        if (!$element instanceof DOMElement) {
+            return '';
+        }
+        $text = $element->textContent;
+
+        return 0 === strcasecmp('text/plain', $element->getAttribute('texttype')) ? htmlspecialchars($text, ENT_NOQUOTES, 'UTF-8') : $text;
     }
 
     /**
@@ -242,23 +349,37 @@ class Cc13Quiz extends Cc13Entities
             }
             foreach (Cc1p3Convert::$instances['instances'][$type] as $instance) {
                 $is_question_bank = ('quiz' === $type) ? 0 : 1;
+                if (1 === $is_question_bank) {
+                    $this->addFailure('question_bank', (string) $instance['title'], 'unsupported');
+
+                    continue;
+                }
 
                 // Path to assessment.xml
                 $assessmentFile = $this->getExternalXml($instance['resource_identifier']);
 
                 if (empty($assessmentFile)) {
+                    $this->addFailure('test', (string) $instance['title'], 'file_missing');
+
                     continue;
                 }
 
                 $assessmentPath = self::safeResolveInside(Cc1p3Convert::$pathToManifestFolder, (string) $assessmentFile);
                 if (null === $assessmentPath) {
+                    $this->addFailure('test', (string) $instance['title'], 'file_missing');
+
                     continue;
                 }
 
                 $assessment = $this->loadXmlResource($assessmentPath);
 
-                if (empty($assessment)) {
+                if (null === $assessment->documentElement) {
+                    $this->addFailure('test', (string) $instance['title'], 'file_missing');
+
                     continue;
+                }
+                if ('' === (string) $instance['title']) {
+                    $instance['title'] = trim((string) $this->xp($assessment)->evaluate('string(//*[local-name()="assessment"]/@title)'));
                 }
 
                 Cc1p3Convert::logAction(
@@ -282,7 +403,9 @@ class Cc13Quiz extends Cc13Entities
                     ]
                 );
 
-                if ($questionCount > 0) {
+                if (0 === $questionCount) {
+                    $this->addFailure('test', (string) $instance['title'], 'no_questions');
+                } else {
                     $lastInstanceId++;
 
                     $instances[$instance['resource_identifier']]['questions'] = $questions;
@@ -290,6 +413,7 @@ class Cc13Quiz extends Cc13Entities
                     $instances[$instance['resource_identifier']]['title'] = $instance['title'];
                     $instances[$instance['resource_identifier']]['description'] = $this->getQuizDescription($assessment);
                     $instances[$instance['resource_identifier']]['is_question_bank'] = $is_question_bank;
+                    $instances[$instance['resource_identifier']]['base_dir'] = trim(\dirname($assessmentFile), './');
                     $instances[$instance['resource_identifier']]['options']['timelimit'] = $this->getGlobalConfig($assessment, 'qmd_timelimit', 0);
                     $instances[$instance['resource_identifier']]['options']['max_attempts'] = $this->getGlobalConfig($assessment, 'cc_maxattempts', 0, $replaceValues);
                 }
@@ -336,7 +460,7 @@ class Cc13Quiz extends Cc13Entities
             .'/*[local-name()="rubric"]/*[local-name()="material"]/*[local-name()="mattext"]/text()'
         );
 
-        return $n && $n->length > 0 ? (string) $n->item(0)->nodeValue : '';
+        return $this->mattext($n ? $n->item(0) : null);
     }
 
     private function getQuestions($assessment, &$lastQuestionId, &$last_answer_id, $rootPath, $is_question_bank)
@@ -362,12 +486,9 @@ class Cc13Quiz extends Cc13Entities
                 .' | *[local-name()="presentation"]/*[local-name()="material"]/*[local-name()="mattext"])[1]/text()',
                 $item
             );
-            $questionTitle = $titleNode->item(0)?->nodeValue ?? '';
+            $questionTitle = $this->mattext($titleNode->item(0));
 
             $qTypeInfo = $this->getQuestionType($questionIdentifier, $assessment);
-            if (empty($qTypeInfo['qtype'])) {
-                continue;
-            }
 
             $lastQuestionId++;
             $questions[$questionIdentifier]['id'] = $lastQuestionId;
@@ -400,7 +521,7 @@ class Cc13Quiz extends Cc13Entities
         );
         $result = 1;
         if ($n && $n->length > 0) {
-            $resp = (int) $n->item(0)->nodeValue;
+            $resp = (float) $n->item(0)->nodeValue;
             if ($resp >= 0 && $resp <= 99) {
                 $result = $resp;
             }
@@ -440,7 +561,7 @@ class Cc13Quiz extends Cc13Entities
                 .'/*[local-name()="flow_mat"]/*[local-name()="material"]/*[local-name()="mattext"]/text()'
             );
             if ($texts && $texts->length > 0) {
-                $feedback .= $texts->item(0)->nodeValue.' ';
+                $feedback .= $this->mattext($texts->item(0)).' ';
             }
         }
 
@@ -480,7 +601,7 @@ class Cc13Quiz extends Cc13Entities
                 .'/*[local-name()="flow_mat"]/*[local-name()="material"]/*[local-name()="mattext"]/text()'
             );
             if ($texts && $texts->length > 0) {
-                $feedback .= $texts->item(0)->nodeValue.' ';
+                $feedback .= $this->mattext($texts->item(0)).' ';
             }
         }
 
@@ -527,7 +648,7 @@ class Cc13Quiz extends Cc13Entities
                     'title' => $answertitle,
                     'score' => 1,
                     'feedback' => '',
-                    'case' => 0,
+                    'case' => 'yes' === strtolower((string) $cnode->parentNode?->getAttribute('case')) ? 1 : 0,
                 ];
             }
         }
@@ -565,7 +686,7 @@ class Cc13Quiz extends Cc13Entities
                     .'/*[local-name()="flow_mat"]/*[local-name()="material"]/*[local-name()="mattext"]/text()'
                 );
                 if ($fbt && $fbt->length > 0) {
-                    $feedback .= $fbt->item(0)->nodeValue.' ';
+                    $feedback .= $this->mattext($fbt->item(0)).' ';
                 }
             }
             $feedback = trim($feedback);
@@ -647,7 +768,7 @@ class Cc13Quiz extends Cc13Entities
                         .'/*[local-name()="flow_mat"]/*[local-name()="material"]/*[local-name()="mattext"]/text()'
                     );
                     if ($fbt && $fbt->length > 0) {
-                        $feedback .= $fbt->item(0)->nodeValue.' ';
+                        $feedback .= $this->mattext($fbt->item(0)).' ';
                     }
                 }
 
@@ -713,7 +834,7 @@ class Cc13Quiz extends Cc13Entities
             $c = $xp->query(
                 '//*[local-name()="item" and @ident="'.$identifier.'"]'
                 .'/*[local-name()="resprocessing"]/*[local-name()="respcondition"][*[local-name()="setvar" and normalize-space(text())="100"]]'
-                .'/*[local-name()="conditionvar"]/*[local-name()="varequal"]/text()'
+                .'/*[local-name()="conditionvar"]//*[local-name()="varequal"][not(ancestor::*[local-name()="not"])]/text()'
             );
             $n = $c?->length ?? 0;
             if ($n > 0) {
@@ -727,7 +848,7 @@ class Cc13Quiz extends Cc13Entities
         foreach ($labels as $lab) {
             $lastAnswerId++;
             $aid = $lab->getAttribute('ident') ?? '';
-            $text = $xp->query('*[local-name()="material"]/*[local-name()="mattext"]/text()', $lab)->item(0)?->nodeValue ?? '';
+            $text = $this->mattext($xp->query('*[local-name()="material"]/*[local-name()="mattext"]/text()', $lab)->item(0));
 
             $feedback = $this->getFeedback($assessment, $aid, $identifier, $ccType);
             $score = $this->getScore($assessment, $aid, $identifier);

@@ -94,8 +94,8 @@ class Page
      * Never client-writable (not in page:write): PageCreationProcessor forces it to the caller's
      * current access URL on creation, and it cannot be changed afterward -- a client-supplied
      * value here would let an admin of one tenant plant content under another tenant's portal.
+     * No NotNull assertion: API Platform validates before the processor sets the value.
      */
-    #[Assert\NotNull]
     #[Groups(['page:read'])]
     #[ORM\ManyToOne(targetEntity: AccessUrl::class, cascade: ['persist'])]
     #[ORM\JoinColumn(name: 'access_url_id', referencedColumnName: 'id', onDelete: 'CASCADE')]
@@ -103,9 +103,8 @@ class Page
 
     /**
      * Never client-writable (not in page:write): PageCreationProcessor forces it to the current
-     * user on creation.
+     * user on creation. No NotNull assertion, as for $url.
      */
-    #[Assert\NotNull]
     #[Groups(['page:read'])]
     #[ORM\ManyToOne(targetEntity: User::class)]
     #[ORM\JoinColumn(name: 'creator_id', referencedColumnName: 'id', nullable: true, onDelete: 'CASCADE')]

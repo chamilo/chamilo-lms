@@ -26,6 +26,11 @@ class Course
     public string $backup_path = '';
     public string $backup_zip_path = '';
 
+    /**
+     * @var array<string, string> path inside a backup ("/document/...") => address that the text had
+     */
+    public array $documentAddresses = [];
+
     /** @var array<string,mixed> Legacy-friendly metadata bag (alias of $meta) */
     public array $info;
 

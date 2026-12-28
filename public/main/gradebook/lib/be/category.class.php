@@ -2087,13 +2087,8 @@ class Category implements GradebookItem
         $my_certificate = GradebookUtils::get_certificate_by_user_id($categoryId, $user_id);
 
         if (!empty($my_certificate)) {
-            $pathToCertificate = $category
-                ->getDocument()
-                ->getResourceNode()
-                ->getResourceFiles()
-                ->first()
-                ->getFile()
-                ->getPathname();
+            $resourceFile = $category->getCertificateTemplate()?->getResourceNode()?->getResourceFiles()->first() ?: null;
+            $pathToCertificate = $resourceFile?->getFile()?->getPathname() ?? '';
 
             $certificate_obj = new Certificate(
                 $my_certificate['id'],

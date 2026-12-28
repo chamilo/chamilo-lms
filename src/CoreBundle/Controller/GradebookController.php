@@ -62,7 +62,7 @@ class GradebookController extends AbstractController
 
     // Sets the default certificate for a gradebook category
     #[IsGranted('ROLE_TEACHER')]
-    #[Route('/set_default_certificate/{cid}/{certificateId}', name: 'chamilo_core_gradebook_set_default_certificate')]
+    #[Route('/set_default_certificate/{cid}/{certificateId}', name: 'chamilo_core_gradebook_set_default_certificate', methods: ['PATCH'])]
     public function setDefaultCertificate(int $cid, int $certificateId, EntityManagerInterface $entityManager): Response
     {
         $course = $entityManager->getRepository(Course::class)->find($cid);
@@ -83,6 +83,10 @@ class GradebookController extends AbstractController
         $certificate = $entityManager->getRepository(CDocument::class)->find($certificateId);
         if (!$certificate) {
             return new Response('Certificate not found', Response::HTTP_NOT_FOUND);
+        }
+
+        if (!$gradebookCategory->acceptsCertificateTemplate($certificate)) {
+            return new Response('Certificate not available in this course', Response::HTTP_FORBIDDEN);
         }
 
         // Set the certificate as default for the gradebook category
@@ -116,7 +120,7 @@ class GradebookController extends AbstractController
         }
 
         // Get the default certificate if it exists
-        $defaultCertificate = $gradebookCategory->getDocument();
+        $defaultCertificate = $gradebookCategory->getCertificateTemplate();
 
         if (!$defaultCertificate) {
             return new JsonResponse(['message' => 'No default certificate set', 'certificateId' => null], Response::HTTP_OK);

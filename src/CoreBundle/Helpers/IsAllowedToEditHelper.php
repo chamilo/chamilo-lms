@@ -97,12 +97,11 @@ readonly class IsAllowedToEditHelper
         $coachMayEdit = $isCoachAllowedToEdit
             && 'true' === $this->settingsManager->getSetting('session.allow_coach_to_edit_course_session', true);
 
-        $isCurrentSession = $isCurrentCourse && $session?->getId() === $currentSession?->getId();
-
         // The entity term covers a CLOSED course, where CourseAccessResolver grants no contextual
         // role at all even though CourseVoter still lets the subscribed teacher in.
+        // ROLE_CURRENT_COURSE_SESSION_TEACHER is deliberately absent: every coach holds it, whatever the session's
+        // read-only state or the coach setting, so only the coach terms above may speak for them.
         $isCourseAdmin = ($isCurrentCourse && $this->security->isGranted('ROLE_CURRENT_COURSE_TEACHER'))
-            || ($isCurrentSession && $this->security->isGranted('ROLE_CURRENT_COURSE_SESSION_TEACHER'))
             || ($course instanceof Course && !$course->isHidden() && $course->hasUserAsTeacher($user));
 
         if (!$isCourseAdmin && $tutor) {

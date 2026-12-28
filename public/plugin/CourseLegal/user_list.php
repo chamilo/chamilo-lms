@@ -71,7 +71,7 @@ if (!empty($userList)) {
             $pluginPath.'user_list.php?action=delete&user_id='.$user['user_id'].'&'.api_get_cidreq()
         );
 
-        $table->setCellContents($row, 0, $userName);
+        $table->setCellContents($row, 0, htmlspecialchars($userName, ENT_QUOTES));
         $table->setCellContents($row, 1, $webDate);
         $table->setCellContents($row, 2, $mailDate);
         $table->setCellContents($row, 3, $link.' '.$deleteLink);

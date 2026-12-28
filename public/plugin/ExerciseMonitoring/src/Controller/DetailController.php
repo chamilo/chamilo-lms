@@ -11,6 +11,7 @@ use Display;
 use Doctrine\ORM\EntityManager;
 use Exercise;
 use ExerciseMonitoringPlugin;
+use Security;
 use Symfony\Component\HttpFoundation\Request as HttpRequest;
 use Symfony\Component\HttpFoundation\Response as HttpResponse;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
@@ -78,7 +79,7 @@ class DetailController
             );
             $html .= '<div class="caption">';
             $html .= Display::tag('p', $date, ['class' => 'text-caption text-center']);
-            $html .= Display::tag('p', $log['log_level'], ['class' => 'text-caption text-center']);
+            $html .= Display::tag('p', Security::remove_XSS((string) ($log['log_level'] ?? '')), ['class' => 'text-caption text-center']);
             $html .= '</div>';
             $html .= '</div>';
         }

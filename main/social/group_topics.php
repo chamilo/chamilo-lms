@@ -61,7 +61,10 @@ $social_right_content = '';
 if (isset($_POST['action'])) {
     $title = isset($_POST['title']) ? $_POST['title'] : null;
     $content = $_POST['content'];
-    $group_id = intval($_POST['group_id']);
+    // The access above was checked against the requested group: refuse any other group id.
+    if (!isset($_POST['group_id']) || (int) $_POST['group_id'] !== $group_id) {
+        api_not_allowed(true);
+    }
     $parent_id = intval($_POST['parent_id']);
 
     if ($_POST['action'] == 'reply_message_group') {

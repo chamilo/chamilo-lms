@@ -821,10 +821,17 @@ class MessageManager
                     $group_info['topic_id'] = $topic_id;
                     $group_info['msg_id'] = $messageId;
 
+                    // Only the members (a reader can be stored as 0): not the users who are invited or who asked to join.
                     $user_list = $usergroup->get_users_by_group(
                         $group_id,
                         false,
-                        [],
+                        [
+                            0,
+                            GROUP_USER_PERMISSION_ADMIN,
+                            GROUP_USER_PERMISSION_READER,
+                            GROUP_USER_PERMISSION_MODERATOR,
+                            GROUP_USER_PERMISSION_HRM,
+                        ],
                         0,
                         1000
                     );

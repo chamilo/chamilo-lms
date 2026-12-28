@@ -904,6 +904,28 @@ class UserGroup extends Model
     }
 
     /**
+     * Whether the group belongs to the current portal.
+     *
+     * @param int $id
+     *
+     * @return bool
+     */
+    public function isInCurrentUrl($id)
+    {
+        if (!$this->getUseMultipleUrl()) {
+            return true;
+        }
+
+        $result = Database::select(
+            'usergroup_id',
+            $this->access_url_rel_usergroup,
+            ['where' => ['usergroup_id = ? AND access_url_id = ?' => [(int) $id, api_get_current_access_url_id()]]]
+        );
+
+        return !empty($result);
+    }
+
+    /**
      * Gets the usergroup id list by user id.
      *
      * @param int $userId user id

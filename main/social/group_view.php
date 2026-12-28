@@ -121,6 +121,17 @@ $usergroup = new UserGroup();
 
 if ($group_id != 0) {
     $groupInfo = $usergroup->get($group_id);
+    // Only the groups of the current portal, and a class only for its members.
+    if (empty($groupInfo)
+        || !$usergroup->isInCurrentUrl($group_id)
+        || (
+            UserGroup::SOCIAL_CLASS != $groupInfo['group_type']
+            && !api_is_platform_admin()
+            && !in_array($group_id, $usergroup->get_usergroup_by_user(api_get_user_id()))
+        )
+    ) {
+        api_not_allowed(true);
+    }
     $groupInfo['name'] = Security::remove_XSS($groupInfo['name']);
     $groupInfo['description'] = Security::remove_XSS($groupInfo['description']);
     $interbreadcrumb[] = ['url' => '#', 'name' => $groupInfo['name']];
@@ -142,7 +153,8 @@ if ($group_id != 0) {
     if (isset($_GET['action']) && $_GET['action'] == 'join') {
         // we add a user only if is a open group
         $user_join = intval($_GET['u']);
-        if (api_get_user_id() == $user_join && !empty($group_id)) {
+        // Administrators manage the members of a class.
+        if (api_get_user_id() == $user_join && !empty($group_id) && UserGroup::SOCIAL_CLASS == $groupInfo['group_type']) {
             if ($groupInfo['visibility'] == GROUP_PERMISSION_OPEN) {
                 $usergroup->add_user_to_group($user_join, $group_id);
                 Display::addFlash(

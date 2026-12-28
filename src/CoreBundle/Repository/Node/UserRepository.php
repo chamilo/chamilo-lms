@@ -1792,10 +1792,11 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
     /**
      * Returns the "package" {id, username, email} to autocomplete the export.
      * Try: role-based platform admin -> current user -> fallback "1/admin/admin@example.com".
+     * Only a platform admin gets the identity of a platform admin; anyone else gets their own.
      */
     public function getDefaultAdminForExport(): array
     {
-        $u = $this->findOnePlatformAdmin();
+        $u = api_is_platform_admin() ? $this->findOnePlatformAdmin() : null;
         if ($u instanceof User) {
             return [
                 'id' => (string) $u->getId(),
@@ -1804,7 +1805,7 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
             ];
         }
 
-        $me = api_get_user_info();
+        $me = api_get_user_info(api_get_user_id());
         if (!empty($me['id'])) {
             return [
                 'id' => (string) $me['id'],

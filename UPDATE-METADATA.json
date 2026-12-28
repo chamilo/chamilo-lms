@@ -1,6 +1,8 @@
 {
     "format": 1,
     "remove": [
+        "config/jwt-test/private-test.pem",
+        "config/jwt-test/public-test.pem",
         "public/main/course_copy/copy_course_session_selected.php",
         "public/main/course_info/maintenance_coach.php",
         "public/main/exercise/hotspot_savescore.inc.php",

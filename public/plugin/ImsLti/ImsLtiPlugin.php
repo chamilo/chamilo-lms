@@ -642,6 +642,19 @@ class ImsLtiPlugin extends Plugin
     }
 
     /**
+     * Only http(s) may be saved as a JWKS URL. The fetch itself (getToolPublicKey()) is already
+     * protected against SSRF by SafeHttpClientHelper (private/loopback/reserved ranges, redirects,
+     * scheme), but rejecting an unsafe scheme (file://, ftp://, ...) at save time gives the
+     * teacher immediate feedback instead of silently storing a value the fetch will always refuse.
+     */
+    public static function isSafeJwksUrlScheme(string $url): bool
+    {
+        $scheme = parse_url($url, \PHP_URL_SCHEME);
+
+        return is_string($scheme) && in_array(strtolower($scheme), ['http', 'https'], true);
+    }
+
+    /**
      * It gets the public key from jwks or rsa keys.
      *
      * @return mixed|string|null

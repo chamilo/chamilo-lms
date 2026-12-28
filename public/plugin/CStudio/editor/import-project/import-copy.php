@@ -50,7 +50,7 @@ if ($VDB->w_api_is_anonymous() || !$VDB->w_api_is_allowed_to_edit()) {
 
 if ('copyimages' == $action || 'copydocuments' == $action || 'copyvideos' == $action) {
     $idPage = isset($_GET['id']) ? (int) $_GET['id'] : 0;
-    $tmpImgCache = isset($_GET['tmpImgCache']) ? $_GET['tmpImgCache'] : '';
+    $fold = isset($_GET['fold']) ? (string) $_GET['fold'] : '';
     $oldFolder = isset($_GET['oldFolder']) ? $_GET['oldFolder'] : '';
 
     // Authorization gate: id names the project these files are copied into. Without this check
@@ -70,14 +70,16 @@ if ('copyimages' == $action || 'copydocuments' == $action || 'copyvideos' == $ac
     $localFolder = get_local_folder($objectIdTop);
     $filePathNg = "CStudio/editor/img_cache/$localFolder";
 
-    // The source is the current import's own temp extraction directory: constrain it to the
-    // designated import temp area so it cannot be used to read from anywhere else on disk.
-    $importTmpBase = api_get_folder_importmp();
-    $tmpImgCacheIsSafe = '' !== $tmpImgCache
-        && !str_contains($tmpImgCache, '..')
-        && str_starts_with($tmpImgCache, $importTmpBase);
+    // The source is the current import's own temp extraction directory. fold's own folder name
+    // (idPage + a timestamp, see import.php) is guessable, so it is not enough on its own: fold
+    // must also match the session entry import.php's 'present' action recorded for THIS user
+    // when it extracted that folder - otherwise one teacher could use another teacher's
+    // in-progress import as the source copied into their own (authorized) project.
+    $foldIsSafe = 1 === preg_match('/^[A-Za-z0-9_-]+$/', $fold)
+        && ($_SESSION['cstudio_import_tmp_folders'][$fold] ?? null) === $iduser;
+    $tmpImgCache = $foldIsSafe ? api_get_folder_importmp().$fold.'/img_cache/' : '';
 
-    if ($tmpImgCacheIsSafe && '' !== $oldFolder && '' !== $localFolder) {
+    if ($foldIsSafe && '' !== $oldFolder && '' !== $localFolder) {
         $sourceDir = $tmpImgCache.'/';
         $result = recurseCopyFolderTmp($sourceDir, $filePathNg, $action);
 

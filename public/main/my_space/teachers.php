@@ -194,11 +194,11 @@ function get_users($from, $limit, $column, $direction)
         $row = [];
 
         if ($is_western_name_order) {
-            $row[] = Display::url($student_data['firstname'], $urlDetails);
-            $row[] = Display::url($student_data['lastname'], $urlDetails);
+            $row[] = Display::url(htmlspecialchars((string) $student_data['firstname'], ENT_QUOTES, 'UTF-8'), $urlDetails);
+            $row[] = Display::url(htmlspecialchars((string) $student_data['lastname'], ENT_QUOTES, 'UTF-8'), $urlDetails);
         } else {
-            $row[] = $student_data['lastname'];
-            $row[] = $student_data['firstname'];
+            $row[] = htmlspecialchars((string) $student_data['lastname'], ENT_QUOTES, 'UTF-8');
+            $row[] = htmlspecialchars((string) $student_data['firstname'], ENT_QUOTES, 'UTF-8');
         }
 
         $string_date = Tracking::get_last_connection_date($student_id, true);

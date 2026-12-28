@@ -1,0 +1,13 @@
+# The production cost makes each password hash or check take about half a second,
+# and most of the functional tests create users and log in.
+security:
+    password_hashers:
+        Chamilo\CoreBundle\Entity\User:
+            algorithm: auto
+            cost: 4
+            # Not merged with the list of config/packages/security.yaml: keep both in sync
+            migrate_from:
+                - bcrypt
+                - legacy_md5
+                - legacy_sha1
+                - legacy_bcrypt

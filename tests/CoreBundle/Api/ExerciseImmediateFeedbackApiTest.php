@@ -11,7 +11,9 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CourseBundle\Entity\CQuiz;
 use Chamilo\CourseBundle\Entity\CQuizAnswer;
 use Chamilo\CourseBundle\Entity\CQuizQuestion;
+use Chamilo\CourseBundle\Entity\CQuizQuestionCategory;
 use Chamilo\CourseBundle\Entity\CQuizRelQuestion;
+use Chamilo\CourseBundle\Entity\CQuizRelQuestionCategory;
 use Chamilo\CourseBundle\Repository\CQuizQuestionRepository;
 use Chamilo\CourseBundle\Repository\CQuizRepository;
 use Chamilo\Tests\AbstractApiTest;
@@ -27,6 +29,7 @@ final class ExerciseImmediateFeedbackApiTest extends AbstractApiTest
 
     private const FEEDBACK_DIRECT = 1;
     private const FEEDBACK_POPUP = 3;
+    private const FEEDBACK_PROGRESSIVE_ADAPTIVE = 4;
     private const TYPE_UNIQUE = 1;
     private const TYPE_FREE = 5;
 
@@ -90,6 +93,80 @@ final class ExerciseImmediateFeedbackApiTest extends AbstractApiTest
             [$this->questions[0]['id'], $this->questions[2]['id'], $this->questions[3]['id']],
             $this->resultQuestionIds(),
         );
+    }
+
+    public function testAScenarioPathStoppedEarlyCountsTheRemainingQuestions(): void
+    {
+        $this->startAttempt(self::FEEDBACK_DIRECT, 4, scenario: true);
+
+        // Only the first answer is given: the scenario still has a next question, so nothing was skipped after it
+        $this->answer(0, ['choice' => $this->questions[0]['right']], 'next');
+
+        $this->assertFinishedWith(1.0, 3.0);
+    }
+
+    public function testAnAnswerGivenOutOfTheScenarioOrderDoesNotShrinkTheTest(): void
+    {
+        $this->startAttempt(self::FEEDBACK_DIRECT, 4, scenario: true);
+
+        $this->answer(3, ['choice' => $this->questions[3]['right']], 'finish');
+
+        $this->assertFinishedWith(1.0, 4.0);
+    }
+
+    public function testAnAdaptiveAttemptStoppedEarlyCountsTheRemainingQuestions(): void
+    {
+        $this->startAttempt(self::FEEDBACK_PROGRESSIVE_ADAPTIVE, 3);
+
+        $this->answer(0, ['choice' => $this->questions[0]['right']], 'next');
+
+        $this->assertFinishedWith(1.0, 3.0);
+    }
+
+    public function testAnAdaptiveAttemptFollowsItsCategoryDestinations(): void
+    {
+        $this->startAttempt(self::FEEDBACK_PROGRESSIVE_ADAPTIVE, 3);
+        $first = $this->addCategory(0, 'Level A');
+        $second = $this->addCategory(1, 'Level B');
+        $this->addCategory(2, 'Level C');
+        // Level A leads to level B, which ends the test: level C is never offered
+        $this->addDestination($first, '100:'.$second->getIid());
+
+        $this->answer(0, ['choice' => $this->questions[0]['right']], 'next');
+        $this->answer(1, ['choice' => $this->questions[1]['right']], 'finish');
+
+        $this->assertFinishedWith(2.0, 2.0);
+    }
+
+    private function addCategory(int $index, string $title): CQuizQuestionCategory
+    {
+        $em = $this->getEntityManager();
+        $course = $em->getRepository(Course::class)->find($this->course->getId());
+        $category = (new CQuizQuestionCategory())
+            ->setTitle($title)
+            ->setDescription('')
+            ->setCreator($this->getAdmin())
+            ->setParent($course)
+            ->addCourseLink($course)
+        ;
+        $em->getRepository(CQuizQuestionCategory::class)->create($category);
+        $em->getRepository(CQuizQuestion::class)->find($this->questions[$index]['id'])->addCategory($category);
+        $em->flush();
+
+        return $category;
+    }
+
+    private function addDestination(CQuizQuestionCategory $category, string $destinations): void
+    {
+        $em = $this->getEntityManager();
+        $em->persist(
+            (new CQuizRelQuestionCategory())
+                ->setQuiz($em->getRepository(CQuiz::class)->find($this->quiz->getIid()))
+                ->setCategory($em->getRepository(CQuizQuestionCategory::class)->find($category->getIid()))
+                ->setCountQuestions(-1)
+                ->setDestinations($destinations)
+        );
+        $em->flush();
     }
 
     public function testAnAnswerCannotBeReplacedOnceThePopupShowedItsResult(): void

@@ -29,6 +29,7 @@ use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
 use Chamilo\CoreBundle\Service\Exercise\ExerciseAttemptLogService;
 use Chamilo\CoreBundle\Service\Exercise\ExerciseAttemptScoringService;
 use Chamilo\CoreBundle\Service\Exercise\ExerciseCalculatedAnswerHelper;
+use Chamilo\CoreBundle\Service\Exercise\ExerciseReachedQuestionResolver;
 use Chamilo\CoreBundle\Service\Exercise\SelectWordsQuestion;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CQuiz;
@@ -107,6 +108,7 @@ final readonly class ExerciseRuntimeAnswerProcessor implements ProcessorInterfac
         private SessionVisibilityHelper $sessionVisibilityHelper,
         private ExerciseAttemptLogService $attemptLogService,
         private ExerciseAttemptScoringService $attemptScoringService,
+        private ExerciseReachedQuestionResolver $reachedQuestionResolver,
     ) {}
 
     /**
@@ -1756,7 +1758,7 @@ final readonly class ExerciseRuntimeAnswerProcessor implements ProcessorInterfac
 
         $categoryQuestionIds = $this->getQuestionIdsInCategory($quiz, $categoryId);
         $scoreInCategory = $this->calculateProgressiveCategoryPercentage($quiz, $attempt, $categoryQuestionIds, (int) $question->getIid(), $currentRows);
-        $destinationCategoryId = $this->resolveProgressiveDestinationCategory((int) ($quiz->getIid() ?? 0), $categoryId, $scoreInCategory);
+        $destinationCategoryId = $this->reachedQuestionResolver->resolveDestinationCategory((int) ($quiz->getIid() ?? 0), $categoryId, $scoreInCategory);
 
         if ($destinationCategoryId <= 0 || $this->hasAnsweredCategory($attempt, $quiz, $destinationCategoryId)) {
             return [
@@ -1902,49 +1904,6 @@ final readonly class ExerciseRuntimeAnswerProcessor implements ProcessorInterfac
         }
 
         return $normalized;
-    }
-
-    private function resolveProgressiveDestinationCategory(int $exerciseId, int $categoryId, float $scoreInCategory): int
-    {
-        $destinations = (string) $this->entityManager->getConnection()->fetchOne(
-            'SELECT destinations FROM c_quiz_rel_category WHERE exercise_id = :exerciseId AND category_id = :categoryId',
-            [
-                'exerciseId' => $exerciseId,
-                'categoryId' => $categoryId,
-            ],
-            [
-                'exerciseId' => Types::INTEGER,
-                'categoryId' => Types::INTEGER,
-            ]
-        );
-
-        if ('' === trim($destinations)) {
-            return 0;
-        }
-
-        $rules = [];
-        foreach (explode('@@', $destinations) as $rule) {
-            if (!str_contains($rule, ':')) {
-                continue;
-            }
-
-            [$threshold, $destination] = array_pad(explode(':', $rule, 2), 2, '0');
-            $rules[(int) $threshold] = max(0, (int) $destination);
-        }
-
-        if ([] === $rules) {
-            return 0;
-        }
-
-        ksort($rules);
-        foreach ($rules as $threshold => $destinationCategoryId) {
-            $matches = 100 === (int) $threshold ? $scoreInCategory <= $threshold : $scoreInCategory < $threshold;
-            if ($matches) {
-                return $destinationCategoryId;
-            }
-        }
-
-        return 0;
     }
 
     private function hasAnsweredCategory(TrackEExercise $attempt, CQuiz $quiz, int $categoryId): bool

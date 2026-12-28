@@ -49846,5 +49846,14 @@ msgstr "Ce type de contenu ne peut pas être importé."
 msgid "Nothing was imported."
 msgstr "Rien n'a été importé."
 
-msgid "Documents, links and forums are exported. Tests are not exported."
-msgstr "Les documents, les liens et les forums sont exportés. Les exercices ne sont pas exportés."
+msgid "Documents, links, forums and tests are exported. Forum threads and some types of questions are not exported."
+msgstr "Les documents, les liens, les forums et les exercices sont exportés. Les sujets des forums et certains types de questions ne sont pas exportés."
+
+msgid "Not exported"
+msgstr "Non exporté"
+
+msgid "It has no questions that can be exported."
+msgstr "Il ne contient aucune question pouvant être exportée."
+
+msgid "This type of question cannot be exported, or it has no right answer."
+msgstr "Ce type de question ne peut pas être exporté, ou n'a pas de bonne réponse."

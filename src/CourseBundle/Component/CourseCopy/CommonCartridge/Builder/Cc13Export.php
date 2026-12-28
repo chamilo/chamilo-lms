@@ -10,7 +10,12 @@ use Chamilo\CoreBundle\Entity\Course as CourseEntity;
 use Chamilo\CoreBundle\Entity\ResourceFile;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
+use Chamilo\CoreBundle\Service\Exercise\Qti2FillBlanksWriter;
 use Chamilo\CourseBundle\Entity\CDocument;
+use Chamilo\CourseBundle\Entity\CQuiz;
+use Chamilo\CourseBundle\Entity\CQuizAnswer;
+use Chamilo\CourseBundle\Entity\CQuizQuestion;
+use Chamilo\CourseBundle\Entity\CQuizRelQuestion;
 use Chamilo\CourseBundle\Repository\CDocumentRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use DOMDocument;
@@ -23,10 +28,14 @@ use RuntimeException;
 use SplFileInfo;
 use Symfony\Component\HttpKernel\KernelInterface;
 use Symfony\Component\Mime\MimeTypes;
+use Symfony\Component\Uid\Uuid;
 use Throwable;
 use ZipArchive;
 
 use const DIRECTORY_SEPARATOR;
+use const ENT_HTML5;
+use const ENT_NOQUOTES;
+use const ENT_QUOTES;
 use const JSON_PRETTY_PRINT;
 use const JSON_UNESCAPED_SLASHES;
 use const JSON_UNESCAPED_UNICODE;
@@ -41,6 +50,7 @@ use const PHP_EOL;
  *   * Documents → webcontent files under "resources/...".
  *   * Web Links → IMS WebLink (imswl_xmlv1p3) under "weblinks/...".
  *   * Forums → IMS Discussion Topic (imsdt_xmlv1p3) under "discussions/...".
+ *   * Tests → QTI 1.2 assessments under "quizzes/...", with the question types that the format has.
  * - Manifest: <resources> + a hierarchical <organization> tree.
  */
 class Cc13Export
@@ -96,6 +106,20 @@ class Cc13Export
      * @var array<string, string>
      */
     private array $packagedDocuments = [];
+
+    /**
+     * Files that were not chosen, but that a chosen page, link, forum or test uses.
+     *
+     * @var array<int,array{identifier:string, href:string, type:string, title:string, path:string}>
+     */
+    private array $linkedFiles = [];
+
+    /**
+     * What could not be exported. The page translates the reasons.
+     *
+     * @var list<array{type: string, title: string, reason: string}>
+     */
+    private array $failures = [];
 
     /**
      * CC 1.3 namespaces.
@@ -214,12 +238,14 @@ class Cc13Export
             $resourceEntries,
             $this->writeDiscussionTopicsIntoPackage($dtList)
         );
+        $this->mkdirp($this->workdir.'/quizzes');
+        $resourceEntries = array_merge($resourceEntries, $this->writeTestsIntoPackage(), $this->linkedFiles);
 
         // CHANGED: allow export as long as there is at least ONE resource of any supported type.
         if (empty($resourceEntries)) {
             $this->log('Nothing to export (no CC-compatible resources)', [], 'warn');
 
-            throw new RuntimeException('Nothing to export (no CC 1.3-compatible resources: documents, links or discussions).');
+            throw new RuntimeException('Nothing to export (no CC 1.3-compatible resources: documents, links, discussions or tests).');
         }
 
         // Write imsmanifest.xml
@@ -243,6 +269,14 @@ class Cc13Export
         $this->log('Export done', ['packagePath' => $this->packagePath]);
 
         return $this->packagePath;
+    }
+
+    /**
+     * @return list<array{type: string, title: string, reason: string}>
+     */
+    public function getFailures(): array
+    {
+        return $this->failures;
     }
 
     /**
@@ -774,12 +808,47 @@ class Cc13Export
         return preg_replace_callback(
             '~(?<=["\'(=])[^"\'\s<>()]{0,200}/r/document/files/([0-9a-f-]{36})/view(?:\?[^"\'\s<>()]*)?~i',
             function (array $match) use ($root): string {
-                $path = $this->packagedDocuments[strtolower($match[1])] ?? null;
+                $path = $this->packagedDocuments[strtolower($match[1])] ?? $this->addLinkedFile(strtolower($match[1]));
 
                 return null === $path ? $match[0] : $root.implode('/', array_map(rawurlencode(...), explode('/', $path)));
             },
             $html
         ) ?? $html;
+    }
+
+    /**
+     * Puts in the package a document of this course that was not chosen, and returns its path.
+     */
+    private function addLinkedFile(string $uuid): ?string
+    {
+        if (!Uuid::isValid($uuid) || !$this->courseEntity instanceof CourseEntity) {
+            return null;
+        }
+        $node = $this->rnRepo->findOneBy(['uuid' => Uuid::fromString($uuid)]);
+        $document = null === $node ? null : $this->docRepo->findOneBy(['resourceNode' => $node]);
+        if (!$document instanceof CDocument || null === $document->getFirstResourceLinkFromCourseSession($this->courseEntity)) {
+            return null;
+        }
+        $source = $this->resolveByDocumentEntityBestFile($document);
+        if (null === $source) {
+            return null;
+        }
+
+        $name = $this->safeFileName(basename((string) $node->getFirstResourceFile()?->getOriginalName()) ?: $document->getTitle());
+        $path = 'resources/linked/'.\count($this->linkedFiles).'_'.$name;
+        $this->mkdirp($this->workdir.'/resources/linked');
+        if (!copy($source, $this->workdir.'/'.$path)) {
+            return null;
+        }
+        $this->linkedFiles[] = [
+            'identifier' => 'RES-'.bin2hex(random_bytes(5)),
+            'href' => $path,
+            'type' => 'webcontent',
+            'title' => $document->getTitle(),
+            'path' => substr($path, \strlen('resources/')),
+        ];
+
+        return $this->packagedDocuments[$uuid] = $path;
     }
 
     /**
@@ -1305,6 +1374,249 @@ class Cc13Export
         }
 
         return $out;
+    }
+
+    /**
+     * Write the tests (QTI 1.2 assessments) and return resource entries.
+     *
+     * @return array<int,array{identifier:string, href:string, type:string, title:string, path:string}>
+     */
+    private function writeTestsIntoPackage(): array
+    {
+        $out = [];
+        foreach ((array) ($this->course->resources['quiz'] ?? []) as $id => $wrap) {
+            $test = $this->em->find(CQuiz::class, (int) ($wrap->source_id ?? $id));
+            if (!$test instanceof CQuiz) {
+                continue;
+            }
+
+            $title = $this->plainText($test->getTitle());
+            $doc = new DOMDocument('1.0', 'UTF-8');
+            $doc->formatOutput = true;
+            $root = $doc->createElementNS('http://www.imsglobal.org/xsd/ims_qtiasiv1p2', 'questestinterop');
+            $doc->appendChild($root);
+
+            $assessment = $this->addElement($root, 'assessment', ['ident' => 'QZ-'.$test->getIid(), 'title' => $title]);
+            $attempts = (int) $test->getMaxAttempt();
+            $fields = [
+                'cc_profile' => 'cc.exam.v0p1',
+                'qmd_assessmenttype' => 'Examination',
+                'qmd_scoretype' => 'Percentage',
+                'cc_maxattempts' => $attempts > 0 ? (string) $attempts : 'unlimited',
+            ];
+            if ((int) $test->getExpiredTime() > 0) {
+                $fields['qmd_timelimit'] = (string) (int) $test->getExpiredTime();
+            }
+            $this->addQtiMetadata($assessment, $fields);
+            if ('' !== trim((string) $test->getDescription())) {
+                $this->addMaterial($this->addElement($assessment, 'rubric'), (string) $test->getDescription());
+            }
+            $section = $this->addElement($assessment, 'section', ['ident' => 'root_section']);
+
+            /** @var CQuizRelQuestion[] $relations */
+            $relations = $this->em->getRepository(CQuizRelQuestion::class)->findBy(['quiz' => $test], ['questionOrder' => 'ASC']);
+            $count = 0;
+            foreach ($relations as $relation) {
+                $question = $relation->getQuestion();
+                if (PAGE_BREAK === (int) $question->getType()) {
+                    continue;
+                }
+                if ($this->addQuestion($section, $question)) {
+                    ++$count;
+                } else {
+                    $this->failures[] = ['type' => 'question', 'title' => $title.': '.$this->plainText($question->getQuestion()), 'reason' => 'question_type'];
+                }
+            }
+            if (0 === $count) {
+                $this->failures[] = ['type' => 'test', 'title' => $title, 'reason' => 'no_questions'];
+
+                continue;
+            }
+
+            $href = 'quizzes/QZ-'.$test->getIid().'.xml';
+            if (false === file_put_contents($this->workdir.'/'.$href, (string) $doc->saveXML())) {
+                $this->failures[] = ['type' => 'test', 'title' => $title, 'reason' => 'error'];
+
+                continue;
+            }
+            $out[] = [
+                'identifier' => 'RES-QZ-'.$test->getIid(),
+                'href' => $href,
+                'type' => 'imsqti_xmlv1p2/imscc_xmlv1p3/assessment',
+                'title' => $title,
+                'path' => 'Quizzes/'.$this->safeFileName($title).'.xml',
+            ];
+        }
+
+        return $out;
+    }
+
+    /**
+     * Adds a question to a section, or nothing when Common Cartridge cannot have it.
+     */
+    private function addQuestion(DOMElement $section, CQuizQuestion $question): bool
+    {
+        /** @var CQuizAnswer[] $answers */
+        $answers = $this->em->getRepository(CQuizAnswer::class)->findBy(['question' => $question], ['position' => 'ASC']);
+        $right = array_filter($answers, static fn (CQuizAnswer $answer): bool => 1 === (int) $answer->getCorrect());
+        $type = (int) $question->getType();
+        $blank = null;
+
+        switch ($type) {
+            case UNIQUE_ANSWER:
+                $profile = 'cc.multiple_choice.v0p1';
+                if (1 !== \count($right)) {
+                    return false;
+                }
+
+                break;
+
+            case MULTIPLE_ANSWER:
+                $profile = 'cc.multiple_response.v0p1';
+                if ([] === $right) {
+                    return false;
+                }
+
+                break;
+
+            case FILL_IN_BLANKS:
+                $profile = 'cc.fib.v0p1';
+                $blank = [] === $answers ? null : Qti2FillBlanksWriter::parse($answers[0]->getAnswer());
+                // The format has a single blank by question, without a list to choose from.
+                if (null === $blank || 1 !== \count($blank['blanks']) || 'menu' === $blank['blanks'][0]['type'] || [''] === $blank['blanks'][0]['options']) {
+                    return false;
+                }
+
+                break;
+
+            case FREE_ANSWER:
+                $profile = 'cc.essay.v0p1';
+
+                break;
+
+            default:
+                return false;
+        }
+
+        // Other platforms do not show the title of a question: its text starts with it.
+        $title = $this->plainText($question->getQuestion());
+        $hasHtmlTitle = strip_tags($question->getQuestion()) !== $question->getQuestion();
+        $text = ($hasHtmlTitle ? $question->getQuestion() : '<p>'.htmlspecialchars($title, ENT_NOQUOTES, 'UTF-8').'</p>').$question->getDescription();
+        if (null !== $blank) {
+            $text .= $blank['segments'][0].'_____'.$blank['segments'][1];
+        }
+
+        $id = 'QU-'.$question->getIid();
+        $item = $this->addElement($section, 'item', ['ident' => $id, 'title' => $title]);
+        $this->addQtiMetadata($this->addElement($item, 'itemmetadata'), [
+            'cc_profile' => $profile,
+            'cc_weighting' => (string) (float) $question->getPonderation(),
+        ]);
+        $presentation = $this->addElement($item, 'presentation');
+        $this->addMaterial($presentation, $text);
+
+        $hasChoices = \in_array($type, [UNIQUE_ANSWER, MULTIPLE_ANSWER], true);
+        $feedbacks = [];
+        if ($hasChoices) {
+            $response = $this->addElement($presentation, 'response_lid', ['ident' => 'response1', 'rcardinality' => UNIQUE_ANSWER === $type ? 'Single' : 'Multiple']);
+            $choices = $this->addElement($response, 'render_choice');
+            foreach ($answers as $answer) {
+                $this->addMaterial($this->addElement($choices, 'response_label', ['ident' => 'A'.$answer->getIid()]), $answer->getAnswer());
+                $feedbacks['A'.$answer->getIid()] = (string) $answer->getComment();
+            }
+        } else {
+            $response = $this->addElement($presentation, 'response_str', ['ident' => 'response1', 'rcardinality' => 'Single']);
+            $this->addElement($response, 'render_fib');
+            if (null !== $blank) {
+                $feedbacks[html_entity_decode($blank['blanks'][0]['options'][0], ENT_QUOTES | ENT_HTML5, 'UTF-8')] = (string) $answers[0]->getComment();
+            }
+        }
+        $feedbacks = array_filter($feedbacks, static fn (string $feedback): bool => '' !== trim($feedback));
+        $general = trim((string) $question->getFeedback());
+        if (FREE_ANSWER === $type && '' === $general) {
+            return true;
+        }
+
+        $processing = $this->addElement($item, 'resprocessing');
+        $this->addElement($this->addElement($processing, 'outcomes'), 'decvar', ['maxvalue' => '100', 'minvalue' => '0', 'varname' => 'SCORE', 'vartype' => 'Decimal']);
+        $texts = [];
+        if ('' !== $general) {
+            $condition = $this->addElement($processing, 'respcondition', ['continue' => 'Yes']);
+            $this->addElement($this->addElement($condition, 'conditionvar'), 'other');
+            $this->addElement($condition, 'displayfeedback', ['feedbacktype' => 'Response', 'linkrefid' => 'general_fb']);
+            $texts['general_fb'] = $general;
+        }
+        foreach ($feedbacks as $answer => $feedback) {
+            $reference = 'fb_'.\count($texts);
+            $condition = $this->addElement($processing, 'respcondition', ['continue' => 'Yes']);
+            $this->addElement($this->addElement($condition, 'conditionvar'), 'varequal', ['respident' => 'response1'], (string) $answer);
+            $this->addElement($condition, 'displayfeedback', ['feedbacktype' => 'Response', 'linkrefid' => $reference]);
+            $texts[$reference] = $feedback;
+        }
+
+        if (FREE_ANSWER !== $type) {
+            $condition = $this->addElement($processing, 'respcondition', ['continue' => 'No']);
+            $variables = $this->addElement($condition, 'conditionvar');
+            if (null !== $blank) {
+                $case = 'case:false' === $question->getExtra() ? 'No' : 'Yes';
+                foreach ($blank['blanks'][0]['options'] as $word) {
+                    $this->addElement($variables, 'varequal', ['respident' => 'response1', 'case' => $case], html_entity_decode($word, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+                }
+            } else {
+                $parent = UNIQUE_ANSWER === $type ? $variables : $this->addElement($variables, 'and');
+                foreach ($answers as $answer) {
+                    $isRight = 1 === (int) $answer->getCorrect();
+                    if ($isRight || MULTIPLE_ANSWER === $type) {
+                        $this->addElement($isRight ? $parent : $this->addElement($parent, 'not'), 'varequal', ['respident' => 'response1'], 'A'.$answer->getIid());
+                    }
+                }
+            }
+            $this->addElement($condition, 'setvar', ['action' => 'Set', 'varname' => 'SCORE'], '100');
+        }
+
+        foreach ($texts as $reference => $feedback) {
+            $this->addMaterial($this->addElement($this->addElement($item, 'itemfeedback', ['ident' => $reference]), 'flow_mat'), $feedback);
+        }
+
+        return true;
+    }
+
+    /**
+     * @param array<string, string> $attributes
+     */
+    private function addElement(DOMElement $parent, string $name, array $attributes = [], string $text = ''): DOMElement
+    {
+        $element = $parent->ownerDocument->createElementNS($parent->namespaceURI, $name);
+        foreach ($attributes as $attribute => $value) {
+            $element->setAttribute($attribute, $value);
+        }
+        $element->textContent = $text;
+        $parent->appendChild($element);
+
+        return $element;
+    }
+
+    private function addMaterial(DOMElement $parent, string $html): void
+    {
+        $this->addElement($this->addElement($parent, 'material'), 'mattext', ['texttype' => 'text/html'], $this->pointToPackage($html, '$IMS-CC-FILEBASE$../'));
+    }
+
+    /**
+     * @param array<string, string> $fields
+     */
+    private function addQtiMetadata(DOMElement $parent, array $fields): void
+    {
+        $metadata = $this->addElement($parent, 'qtimetadata');
+        foreach ($fields as $label => $entry) {
+            $field = $this->addElement($metadata, 'qtimetadatafield');
+            $this->addElement($field, 'fieldlabel', [], $label);
+            $this->addElement($field, 'fieldentry', [], $entry);
+        }
+    }
+
+    private function plainText(string $html): string
+    {
+        return trim((string) preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
     }
 
     /**

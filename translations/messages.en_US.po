@@ -48015,5 +48015,14 @@ msgstr "This type of content cannot be imported."
 msgid "Nothing was imported."
 msgstr "Nothing was imported."
 
-msgid "Documents, links and forums are exported. Tests are not exported."
-msgstr "Documents, links and forums are exported. Tests are not exported."
+msgid "Documents, links, forums and tests are exported. Forum threads and some types of questions are not exported."
+msgstr "Documents, links, forums and tests are exported. Forum threads and some types of questions are not exported."
+
+msgid "Not exported"
+msgstr "Not exported"
+
+msgid "It has no questions that can be exported."
+msgstr "It has no questions that can be exported."
+
+msgid "This type of question cannot be exported, or it has no right answer."
+msgstr "This type of question cannot be exported, or it has no right answer."

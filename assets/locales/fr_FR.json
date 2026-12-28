@@ -6898,5 +6898,8 @@
     "This type of question cannot be imported, or it has no right answer.": "Ce type de question ne peut pas être importé, ou n'a pas de bonne réponse.",
     "This type of content cannot be imported.": "Ce type de contenu ne peut pas être importé.",
     "Nothing was imported.": "Rien n'a été importé.",
-    "Documents, links and forums are exported. Tests are not exported.": "Les documents, les liens et les forums sont exportés. Les exercices ne sont pas exportés."
+    "Documents, links, forums and tests are exported. Forum threads and some types of questions are not exported.": "Les documents, les liens, les forums et les exercices sont exportés. Les sujets des forums et certains types de questions ne sont pas exportés.",
+    "Not exported": "Non exporté",
+    "It has no questions that can be exported.": "Il ne contient aucune question pouvant être exportée.",
+    "This type of question cannot be exported, or it has no right answer.": "Ce type de question ne peut pas être exporté, ou n'a pas de bonne réponse."
 }

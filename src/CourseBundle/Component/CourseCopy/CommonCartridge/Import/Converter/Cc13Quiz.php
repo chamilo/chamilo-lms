@@ -210,6 +210,12 @@ class Cc13Quiz extends Cc13Entities
     {
         $grade = (float) ($data['defaultgrade'] ?? 1);
         $text = $clean($data['title'] ?? '');
+        $name = $this->plainText((string) ($data['name'] ?? ''));
+        // Chamilo exports the title of a question at the start of its text too.
+        $heading = '<p>'.htmlspecialchars($name, ENT_NOQUOTES, 'UTF-8').'</p>';
+        if ('' !== $name && str_starts_with($text, $heading)) {
+            $text = trim(substr($text, \strlen($heading)));
+        }
         $answers = \is_array($data['answers'] ?? null) ? array_values($data['answers']) : [];
         $right = array_filter($answers, static fn (array $answer): bool => (float) $answer['score'] > 0);
         $extra = null;
@@ -265,7 +271,6 @@ class Cc13Quiz extends Cc13Entities
                 return null;
         }
 
-        $name = $this->plainText((string) ($data['name'] ?? ''));
         $plain = $this->plainText($text);
         $title = '' !== $name ? $name : trim(FormatHelper::excerpt($text, 100));
         // The text of a fill in the blanks question goes with its blank.
@@ -301,7 +306,10 @@ class Cc13Quiz extends Cc13Entities
             if (str_contains($used, $start) || str_contains($used, $end)) {
                 continue;
             }
-            $answer = $text.'<p>'.$start.implode('||', $words).$end.'</p>::'.$grade.':200:'.$number.'@0';
+            $blank = $start.implode('||', $words).$end;
+            // The text can have a line where the blank goes ("The capital is ____."), outside of its tags.
+            $parts = preg_split('/_{3,}(?![^<>]*>)/', $text) ?: [];
+            $answer = (2 === \count($parts) ? implode($blank, $parts) : $text.'<p>'.$blank.'</p>').'::'.$grade.':200:'.$number.'@0';
 
             return QtiImportHtmlSanitizer::sanitizeFillBlanksAnswer($answer, $grade)[0];
         }
@@ -522,7 +530,7 @@ class Cc13Quiz extends Cc13Entities
         $result = 1;
         if ($n && $n->length > 0) {
             $resp = (float) $n->item(0)->nodeValue;
-            if ($resp >= 0 && $resp <= 99) {
+            if ($resp >= 0) {
                 $result = $resp;
             }
         }
@@ -542,7 +550,8 @@ class Cc13Quiz extends Cc13Entities
         $feedbackIds = [];
         foreach ($respconditions as $rc) {
             $cont = strtolower((string) ($rc->getAttribute('continue') ?? ''));
-            if ('yes' === $cont) {
+            // With an answer in the condition, the text is the feedback of that answer.
+            if ('yes' === $cont && 0 === $xp->query('*[local-name()="conditionvar"]//*[starts-with(local-name(), "var")]', $rc)->length) {
                 $dfs = $xp->query('*[local-name()="displayfeedback"]', $rc);
                 foreach ($dfs as $df) {
                     $link = $df->getAttribute('linkrefid') ?? '';

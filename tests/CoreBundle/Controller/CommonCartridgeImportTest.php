@@ -15,6 +15,10 @@ use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Entity\CForum;
 use Chamilo\CourseBundle\Entity\CForumCategory;
 use Chamilo\CourseBundle\Entity\CLink;
+use Chamilo\CourseBundle\Entity\CQuiz;
+use Chamilo\CourseBundle\Entity\CQuizAnswer;
+use Chamilo\CourseBundle\Entity\CQuizQuestion;
+use Chamilo\CourseBundle\Entity\CQuizRelQuestion;
 use Chamilo\CourseBundle\Repository\CDocumentRepository;
 use Chamilo\Tests\ChamiloTestTrait;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -204,6 +208,121 @@ class CommonCartridgeImportTest extends WebTestCase
         $comment = $this->column('SELECT forum_comment FROM c_forum_forum t')[0];
         $this->assertStringContainsString('<p>Ask <b>here</b></p>', $comment);
         $this->assertStringContainsString('src="'.$newUrl.'"', $comment);
+    }
+
+    public function testTheTestsOfACourseComeBackTheSame(): void
+    {
+        $target = $this->createCourse('CC tests again');
+        $target->addUserAsTeacher($this->teacher);
+        self::getContainer()->get(CourseRepository::class)->update($target);
+        $capitals = $this->createTest('Capitals & more', '<p>Read <b>first</b></p>', 3, 20, [
+            [UNIQUE_ANSWER, 'Is 1 < 2 & true?', '<p>Think <i>well</i></p>', 'Well done', null, 200.0, [['<b>Yes</b>', 1, 'Of course', 200.0], ['No', 0, 'Look again', 0.0]]],
+            [MULTIPLE_ANSWER, 'Pick two', '', '', null, 3.0, [['Lima', 1, '', 1.5], ['Quito', 0, '', 0.0], ['Cusco', 1, '', 1.5]]],
+            [FREE_ANSWER, 'Describe it', '', 'Any text', null, 5.0, []],
+            [FILL_IN_BLANKS, 'Peru', '', '', 'case:false', 2.0, [['<p>The capital [is] {Lima||Ciudad de los Reyes}, yes</p>::2:200:1@0', 0, 'On the coast', 2.0]]],
+            [FILL_IN_BLANKS, 'Two blanks', '', '', null, 2.0, [['<p>[a] and [b]</p>::1,1:200,200:0@0', 0, '', 2.0]]],
+            [MATCHING, 'Match them', '', '', null, 1.0, []],
+        ]);
+        $this->createTest('Only drawings', '', 0, 0, [[HOT_SPOT, 'Where?', '', '', null, 1.0, []]]);
+        $documents = self::getContainer()->get(CDocumentRepository::class);
+        $photo = (new CDocument())->setFiletype('file')->setTitle('Photo')->setParent($this->course)->addCourseLink($this->course);
+        $documents->create($photo);
+        $documents->addFileFromString($photo, 'photo.png', 'image/png', (string) base64_decode(self::PNG, true));
+        $photoUrl = self::getContainer()->get(ResourceNodeRepository::class)->getResourceFileUrl($photo->getResourceNode());
+        $other = $this->createTest('Other', '', 0, 0, [[FREE_ANSWER, 'Say something', '<img src="'.$photoUrl.'" alt="p" />', '', null, 1.0, []]]);
+        $before = $this->testsOf($this->course);
+
+        $listed = $this->call('GET', '/cc13/export/resources');
+        $group = array_values(array_filter($listed['tree'], static fn (array $group): bool => 'quiz' === $group['type']))[0];
+        $this->assertEqualsCanonicalizing(['Capitals & more', 'Only drawings', 'Other'], array_column($group['items'], 'label'));
+        $this->assertSame([true, true, true], array_column($group['items'], 'selectable'));
+
+        $picked = $this->call('POST', '/cc13/export/execute', ['scope' => 'selected', 'resources' => ['quizzes' => [$other => true]]]);
+        $this->assertSame([], $picked['failures']);
+        $zip = new ZipArchive();
+        $zip->open(sys_get_temp_dir().'/'.$picked['file']);
+        $this->assertNotFalse($zip->locateName('quizzes/QZ-'.$other.'.xml'));
+        $this->assertFalse($zip->locateName('quizzes/QZ-'.$capitals.'.xml'));
+        $this->assertNotFalse($zip->locateName('resources/linked/0_photo.png'), 'The image of the test goes with it.');
+        $this->assertStringContainsString('$IMS-CC-FILEBASE$../resources/linked/0_photo.png', (string) $zip->getFromName('quizzes/QZ-'.$other.'.xml'));
+        $zip->close();
+        unlink(sys_get_temp_dir().'/'.$picked['file']);
+
+        $export = $this->call('POST', '/cc13/export/execute', ['scope' => 'full']);
+        $this->assertEqualsCanonicalizing([
+            ['type' => 'question', 'title' => 'Capitals & more: Two blanks', 'reason' => 'question_type'],
+            ['type' => 'question', 'title' => 'Capitals & more: Match them', 'reason' => 'question_type'],
+            ['type' => 'question', 'title' => 'Only drawings: Where?', 'reason' => 'question_type'],
+            ['type' => 'test', 'title' => 'Only drawings', 'reason' => 'no_questions'],
+        ], $export['failures']);
+
+        $this->course = $target;
+        $result = $this->send(sys_get_temp_dir().'/'.$export['file']);
+        $this->assertSame(['documents' => 1, 'links' => 0, 'forums' => 0, 'tests' => 2, 'questions' => 5], $result['imported']);
+        $this->assertSame([], $result['failures']);
+
+        unset($before['Only drawings'], $before['Capitals & more']['questions'][4], $before['Capitals & more']['questions'][5]);
+        $after = $this->testsOf($this->course);
+        $this->assertStringContainsString('/r/document/files/', $after['Other']['questions'][0]['description']);
+        $this->assertStringNotContainsString($photoUrl, $after['Other']['questions'][0]['description']);
+        unset($before['Other']['questions'][0]['description'], $after['Other']['questions'][0]['description']);
+        $this->assertEquals($before, $after);
+    }
+
+    /**
+     * @param list<array{0: int, 1: string, 2: string, 3: string, 4: ?string, 5: float, 6: list<array{0: string, 1: int, 2: string, 3: float}>}> $questions
+     */
+    private function createTest(string $title, string $description, int $attempts, int $minutes, array $questions): int
+    {
+        $em = $this->getEntityManager();
+        $test = (new CQuiz())->setTitle($title)->setDescription($description)->setMaxAttempt($attempts)->setExpiredTime($minutes)->setParent($this->course)->addCourseLink($this->course);
+        $em->persist($test);
+        foreach ($questions as $index => [$type, $name, $text, $feedback, $extra, $score, $answers]) {
+            $question = (new CQuizQuestion())->setQuestion($name)->setDescription($text)->setFeedback($feedback)->setExtra($extra)->setType($type)->setLevel(1)->setPosition($index + 1)->setPonderation($score)->setParent($this->course)->addCourseLink($this->course);
+            $em->persist($question);
+            $em->persist((new CQuizRelQuestion())->setQuiz($test)->setQuestion($question)->setQuestionOrder($index + 1));
+            foreach ($answers as $position => [$answer, $correct, $comment, $points]) {
+                $em->persist((new CQuizAnswer())->setQuestion($question)->setAnswer($answer)->setCorrect($correct)->setComment($comment)->setPonderation($points)->setPosition($position + 1));
+            }
+        }
+        $em->flush();
+
+        return (int) $test->getIid();
+    }
+
+    /**
+     * @return array<string, array<string, mixed>>
+     */
+    private function testsOf(Course $course): array
+    {
+        $db = $this->getEntityManager()->getConnection();
+        $tests = [];
+        foreach ($db->fetchAllAssociative('SELECT q.iid, q.title, q.description, q.max_attempt, q.expired_time FROM c_quiz q INNER JOIN resource_link l ON l.resource_node_id = q.resource_node_id WHERE l.c_id = ?', [$course->getId()]) as $test) {
+            $questions = [];
+            foreach ($db->fetchAllAssociative('SELECT q.iid, q.type, q.question, q.description, q.feedback, q.extra, q.ponderation FROM c_quiz_question q INNER JOIN c_quiz_rel_question r ON r.question_id = q.iid WHERE r.quiz_id = ? ORDER BY r.question_order', [$test['iid']]) as $question) {
+                $question['answers'] = $db->fetchAllAssociative('SELECT answer, correct, comment, ponderation, position FROM c_quiz_answer WHERE question_id = ? ORDER BY position', [$question['iid']]);
+                unset($question['iid']);
+                $questions[] = $question;
+            }
+            unset($test['iid']);
+            $tests[$test['title']] = $test + ['questions' => $questions];
+        }
+
+        return $tests;
+    }
+
+    /**
+     * @param array<string, mixed> $payload
+     *
+     * @return array<string, mixed>
+     */
+    private function call(string $method, string $path, array $payload = []): array
+    {
+        $this->client->request($method, '/course_maintenance/'.$this->course->getResourceNode()->getId().$path.'?cid='.$this->course->getId().'&sid=0&gid=0', [], [], ['CONTENT_TYPE' => 'application/json', 'HTTP_SEC_FETCH_SITE' => 'same-origin'], 'GET' === $method ? null : json_encode($payload, JSON_THROW_ON_ERROR));
+        $body = (string) $this->client->getResponse()->getContent();
+        $this->assertResponseIsSuccessful(substr($body, 0, 500));
+
+        return json_decode($body, true, 512, JSON_THROW_ON_ERROR);
     }
 
     /**

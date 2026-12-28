@@ -918,7 +918,7 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
         return $this->json([
             'defaults' => ['scope' => 'full'],
             'supportedTypes' => Cc13Capabilities::exportableTypes(),
-            'message' => 'Documents, links and forums are exported. Tests are not exported.',
+            'message' => 'Documents, links, forums and tests are exported. Forum threads and some types of questions are not exported.',
         ]);
     }
 
@@ -928,7 +928,7 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
         $this->setDebugFromRequest($req);
 
         $cb = new CourseBuilder();
-        $cb->set_tools_to_build(['documents', 'links', 'forums']);
+        $cb->set_tools_to_build(['documents', 'links', 'forums', 'quizzes']);
         $course = $cb->build(0, (string) $cidReqHelper->getCourseEntity()?->getCode());
 
         $treeAll = $this->buildResourceTreeForVue($course);
@@ -958,7 +958,7 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
             'tree' => $tree,
             'preview' => ['counts' => ['total' => $exportableCount]],
             'warnings' => (0 === $exportableCount)
-                ? ['This course has no CC 1.3 exportable resources (documents, links or forums).']
+                ? ['This course has no CC 1.3 exportable resources (documents, links, forums or tests).']
                 : [],
         ]);
     }
@@ -975,7 +975,7 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
 
         $normSel = Cc13Capabilities::filterSelection($selected);
 
-        $tools = ['documents', 'links', 'forums'];
+        $tools = ['documents', 'links', 'forums', 'quizzes'];
         $cb = new CourseBuilder();
         $courseCode = (string) $cidReqHelper->getCourseEntity()?->getCode();
 
@@ -1002,6 +1002,9 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
                 if (!empty($expanded['forums'])) {
                     $map['forums'] = array_map('intval', array_keys($expanded['forums']));
                 }
+                if (!empty($expanded['quizzes'])) {
+                    $map['quizzes'] = array_map('intval', array_keys($expanded['quizzes']));
+                }
 
                 if (empty($map)) {
                     return $this->jsonError('Please select at least one resource.', 400);
@@ -1021,12 +1024,13 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
                     'documents' => array_fill_keys(array_map('intval', array_keys($normSel['documents'] ?? [])), true),
                     'links' => array_fill_keys(array_map('intval', array_keys($normSel['links'] ?? [])), true),
                     'forums' => array_fill_keys(array_map('intval', array_keys($normSel['forums'] ?? [])), true),
+                    'quizzes' => array_fill_keys(array_map('intval', array_keys($normSel['quizzes'] ?? [])), true),
                 ];
 
                 $fullSnapshot = $courseFull ?: $course;
                 $expandedAll = $this->expandCc13SelectionFromCategories($fullSnapshot, $normSel);
 
-                foreach (['documents', 'links', 'forums'] as $k) {
+                foreach (['documents', 'links', 'forums', 'quizzes'] as $k) {
                     if (empty($expandedAll[$k])) {
                         continue;
                     }
@@ -1062,6 +1066,7 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
                 'file' => $fileName,
                 'downloadUrl' => $downloadUrl,
                 'message' => 'Export finished.'.$this->describeUnreadableFiles(),
+                'failures' => $exporter->getFailures(),
             ]);
         } catch (RuntimeException $e) {
             if (false !== stripos($e->getMessage(), 'Nothing to export')) {

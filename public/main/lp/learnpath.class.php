@@ -5484,6 +5484,12 @@ class learnpath
             $id = (int) $_REQUEST['document_id'];
             /** @var CDocument $document */
             $document = $repo->find($id);
+            // The learning path right does not extend to the documents it points to
+            if (null === $document
+                || !Container::getAuthorizationChecker()->isGranted('EDIT', $document->getResourceNode())
+            ) {
+                api_not_allowed(true);
+            }
             if ($document->getResourceNode()->hasEditableTextContent()) {
                 $repo->updateResourceFileContent($document, $_REQUEST['content_lp']);
             }

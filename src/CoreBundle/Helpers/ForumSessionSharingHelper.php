@@ -25,7 +25,11 @@ final readonly class ForumSessionSharingHelper
      */
     public function includesBaseCourse(?Session $session): bool
     {
-        return null !== $session
-            && 'true' === $this->settingsManager->getSetting('forum.share_forums_in_sessions', true);
+        return null !== $session && $this->isEnabled();
+    }
+
+    public function isEnabled(): bool
+    {
+        return 'true' === $this->settingsManager->getSetting('forum.share_forums_in_sessions', true);
     }
 }

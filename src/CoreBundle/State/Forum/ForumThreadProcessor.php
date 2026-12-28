@@ -133,6 +133,10 @@ final class ForumThreadProcessor implements ProcessorInterface
             $group,
             'The selected forum does not belong to this context.',
         );
+        $category = $forum->getForumCategory();
+        if (!$isTeacher && null !== $category && !$category->isVisible($course, $session)) {
+            throw new AccessDeniedHttpException('You are not allowed to access this forum category.');
+        }
         $user = $this->security->getUser();
 
         if (!$user instanceof User) {
@@ -148,7 +152,7 @@ final class ForumThreadProcessor implements ProcessorInterface
             ->setForum($forum)
             ->setUser($user)
             ->setThreadDate($now)
-            ->setThreadSticky($this->getBoolean($data, 'threadSticky'))
+            ->setThreadSticky($isTeacher && $this->getBoolean($data, 'threadSticky'))
             ->setThreadTitleQualify('')
             ->setThreadQualifyMax(0)
             ->setThreadWeight(0)
@@ -199,7 +203,7 @@ final class ForumThreadProcessor implements ProcessorInterface
         }
 
         if ($visible) {
-            $this->sendForumSubscriptionNotifications($this->entityManager, $this->accessUrlHelper, $course, $session, $forum, $thread, $post, $user, $this->messageHelper, $this->cidReqHelper, $this->participationSettings, $this->forumGroupAccess);
+            $this->sendForumSubscriptionNotifications($this->entityManager, $this->accessUrlHelper, $course, $session, $forum, $thread, $post, $user, $this->messageHelper, $this->cidReqHelper, $this->participationSettings, $this->forumGroupAccess, $this->forumSessionSharing);
             $this->eventDispatcher->dispatch(
                 new ForumPostPublishedEvent([
                     'post' => $post,

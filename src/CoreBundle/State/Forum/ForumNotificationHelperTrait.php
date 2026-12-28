@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\State\Forum;
 
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
 use Chamilo\CoreBundle\Entity\SessionRelUser;
@@ -14,6 +15,7 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\ForumParticipationSettingsHelper;
+use Chamilo\CoreBundle\Helpers\ForumSessionSharingHelper;
 use Chamilo\CoreBundle\Helpers\MessageHelper;
 use Chamilo\CoreBundle\Service\Forum\ForumGroupAccess;
 use Chamilo\CoreBundle\Service\Forum\ForumQuestionAnswer;
@@ -267,6 +269,7 @@ trait ForumNotificationHelperTrait
         CidReqHelper $cidReqHelper,
         ForumParticipationSettingsHelper $participationSettings,
         ForumGroupAccess $forumGroupAccess,
+        ForumSessionSharingHelper $forumSessionSharing,
     ): int {
         if (!$this->canSendForumNotification($course, $session, $forum, $thread, $post)) {
             return 0;
@@ -300,7 +303,7 @@ trait ForumNotificationHelperTrait
             }
         }
 
-        $recipientIds = $this->getForumNotificationRecipientIds($entityManager, $course, $session, $forum, $thread, $author, $forumGroupAccess);
+        $recipientIds = $this->getForumNotificationRecipientIds($entityManager, $course, $session, $forum, $thread, $author, $forumGroupAccess, $forumSessionSharing);
         if ([] === $recipientIds) {
             return 0;
         }
@@ -352,6 +355,7 @@ trait ForumNotificationHelperTrait
         CForumThread $thread,
         User $author,
         ForumGroupAccess $forumGroupAccess,
+        ForumSessionSharingHelper $forumSessionSharing,
     ): array {
         $recipientIds = [];
         $repository = $entityManager->getRepository(CForumNotification::class);
@@ -379,6 +383,14 @@ trait ForumNotificationHelperTrait
             $recipientIds = array_values(array_intersect($recipientIds, $this->getSessionMemberIds($entityManager, $course, $session)));
         }
 
+        // A subscription outlives the enrolment. An open course is read by anyone, so it is left out.
+        if (!$session instanceof Session && !$course->isPublic() && Course::OPEN_PLATFORM !== $course->getVisibility() && [] !== $recipientIds) {
+            $recipientIds = array_values(array_intersect(
+                $recipientIds,
+                $this->getCourseMemberIds($entityManager, $course, $forumSessionSharing->isEnabled(), $recipientIds),
+            ));
+        }
+
         // The whole course can be subscribed to a group forum, and a user can leave the group.
         if ((int) $forum->getForumOfGroup() > 0 && [] !== $recipientIds) {
             $recipients = array_filter(
@@ -392,6 +404,37 @@ trait ForumNotificationHelperTrait
             $recipientIds,
             static fn (int $recipientId): bool => $recipientId > 0 && $recipientId !== $authorId,
         ));
+    }
+
+    /**
+     * @param int[] $userIds
+     *
+     * @return int[] the given users who are enrolled in the course, or in one of its sessions when the base course
+     *               forums are shown there, and the administrators
+     */
+    private function getCourseMemberIds(EntityManagerInterface $entityManager, Course $course, bool $includeSessions, array $userIds): array
+    {
+        $memberIds = [];
+        foreach ($includeSessions ? [CourseRelUser::class, SessionRelCourseRelUser::class] : [CourseRelUser::class] as $class) {
+            $memberIds = array_merge(
+                $memberIds,
+                $entityManager->createQueryBuilder()
+                    ->select('IDENTITY(rel.user) AS userId')
+                    ->from($class, 'rel')
+                    ->andWhere('rel.course = :course')
+                    ->setParameter('course', (int) $course->getId())
+                    ->getQuery()
+                    ->getSingleColumnResult()
+            );
+        }
+
+        foreach ($entityManager->getRepository(User::class)->findBy(['id' => $userIds]) as $user) {
+            if ($user->isAdmin()) {
+                $memberIds[] = $user->getId();
+            }
+        }
+
+        return array_map('intval', $memberIds);
     }
 
     /**

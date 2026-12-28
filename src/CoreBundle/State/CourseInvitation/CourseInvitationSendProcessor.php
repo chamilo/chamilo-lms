@@ -17,6 +17,7 @@ use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Service\CourseInvitation\CourseInvitationMailer;
 use Chamilo\CoreBundle\Service\CourseInvitation\CourseInvitationSubscriptionService;
 use Chamilo\CoreBundle\Service\CourseInvitation\CourseInvitationTokenService;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
@@ -37,6 +38,7 @@ final readonly class CourseInvitationSendProcessor implements ProcessorInterface
         private CourseInvitationMailer $mailer,
         private CourseInvitationSubscriptionService $subscriptionService,
         private CidReqHelper $cidReqHelper,
+        private SettingsManager $settingsManager,
         private TranslatorInterface $translator,
     ) {}
 
@@ -54,7 +56,7 @@ final readonly class CourseInvitationSendProcessor implements ProcessorInterface
         $session = $this->cidReqHelper->getDoctrineSessionEntity();
         $this->assertSessionBelongsToCourse($session, $course);
 
-        if (!$this->canManageCourseInvitations($this->security, $course, $session)) {
+        if (!$this->canManageCourseInvitations($this->security, $this->settingsManager, $course, $session)) {
             throw new AccessDeniedHttpException('You are not allowed to send course invitations in this context.');
         }
 

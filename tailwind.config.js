@@ -85,7 +85,6 @@ module.exports = {
       },
       info: {
         DEFAULT: colorWithOpacity("--color-info-base"),
-        border: colorTint("--color-info-base", 0.3),
         hover: colorShade("--color-info-base", 88),
         "button-text": colorWithOpacity("--color-info-button-text"),
       },

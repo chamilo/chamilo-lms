@@ -252,29 +252,6 @@ function styleBuyCoursesFormHtml(string $html): string
         }
     }
 
-    $alerts = $xpath->query(
-        './/*[contains(concat(" ", normalize-space(@class), " "), " alert ")]',
-        $root
-    );
-    if ($alerts) {
-        foreach ($alerts as $alert) {
-            if (!$alert instanceof DOMElement) {
-                continue;
-            }
-
-            addTailwindClassesToElement($alert, [
-                'rounded-2xl',
-                'border',
-                'border-info-border',
-                'bg-support-2',
-                'px-4',
-                'py-3',
-                'text-sm',
-                'text-gray-90',
-            ]);
-        }
-    }
-
     $checkboxContainers = $xpath->query(
         './/*[contains(concat(" ", normalize-space(@class), " "), " checkbox ")]',
         $root

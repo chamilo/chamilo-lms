@@ -89,7 +89,7 @@
         </div>
     </section>
 
-    <section class="rounded-2xl border border-info-border bg-support-2 px-4 py-4 text-sm text-gray-90 shadow-sm">
+    <section class="rounded-2xl border border-info bg-support-2 px-4 py-4 text-sm text-gray-90 shadow-sm">
         <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div class="flex items-start gap-3">
                 <div class="mt-0.5 text-primary">

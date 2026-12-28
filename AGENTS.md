@@ -625,6 +625,7 @@ error. Use only the theme colours:
   `50` and `90` (there is no `gray-40`, `60`, `70` or `80`).
 - Neutral tint (selected item, hover, circle behind an icon, counter, own answer, content block):
   `bg-support-1`, with `border-primary` when it is selected or `border-primary-border` when it is not.
+  An informative block (own answer, AI suggestion, summary) uses `border-info` in both cases.
   Alternate rows: `bg-support-2`. Hover of an action in the secondary colour: `bg-support-6`.
 - There is no `X-light` background. Its cases use a solid colour on white instead:
   - A field with an error: border and text in `danger`. Only the large filled fields of the public
@@ -639,7 +640,7 @@ error. Use only the theme colours:
   palette calculates from the base colour; for `primary` and `secondary` it is `support-4` and
   `support-5`. `primary-gradient` is only the end of a gradient that starts in `primary`; no other
   colour has a `gradient`.
-- `X-border` (every theme colour except `tertiary` and `warning`) is the soft border. Text on
+- `X-border` (every theme colour except `tertiary`, `warning` and `info`) is the soft border. Text on
   `support-1` or `support-2` is `text-gray-90` or the colour of its action.
 - No opacity modifiers (`bg-danger/10`): a variant must have a name in the palette.
 - A veil behind a dialog or a panel is `bg-overlay`.

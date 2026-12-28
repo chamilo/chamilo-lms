@@ -995,7 +995,7 @@
                   </div>
                   <div
                     v-if="canUseAiCorrection(question) && aiCorrectionForms[question.id]"
-                    class="mb-3 rounded-lg border border-info-border bg-support-1 p-3"
+                    class="mb-3 rounded-lg border border-info bg-support-1 p-3"
                   >
                     <div class="mb-3 flex items-center gap-2 text-sm font-semibold text-support-4">
                       <BaseIcon
@@ -1245,7 +1245,7 @@
                   </div>
                   <div
                     v-if="canUseAiCorrection(question) && aiCorrectionForms[question.id]"
-                    class="mb-3 rounded-lg border border-info-border bg-support-1 p-3"
+                    class="mb-3 rounded-lg border border-info bg-support-1 p-3"
                   >
                     <div class="mb-3 flex items-center gap-2 text-sm font-semibold text-support-4">
                       <BaseIcon
@@ -1485,7 +1485,7 @@
                   </div>
                   <div
                     v-if="canUseAiCorrection(question) && aiCorrectionForms[question.id]"
-                    class="mb-3 rounded-lg border border-info-border bg-support-1 p-3"
+                    class="mb-3 rounded-lg border border-info bg-support-1 p-3"
                   >
                     <div class="mb-3 flex items-center gap-2 text-sm font-semibold text-support-4">
                       <BaseIcon
@@ -1719,7 +1719,7 @@
                   </div>
                   <div
                     v-if="canUseAiCorrection(question) && aiCorrectionForms[question.id]"
-                    class="mb-3 rounded-lg border border-info-border bg-support-1 p-3"
+                    class="mb-3 rounded-lg border border-info bg-support-1 p-3"
                   >
                     <div class="mb-3 flex items-center gap-2 text-sm font-semibold text-support-4">
                       <BaseIcon
@@ -2494,7 +2494,7 @@ function choiceClass(choice) {
   }
 
   if (choice.selected) {
-    return "border-info-border bg-support-1"
+    return "border-info bg-support-1"
   }
 
   return "border-gray-20 bg-white"
@@ -2523,7 +2523,7 @@ function trueFalseClass(choice) {
 
   if (choice.selectedOptionLabel) {
     // Without the expected answer, a selection is not necessarily wrong.
-    return choice.correctOptionLabel ? "border-danger bg-white" : "border-info-border bg-support-1"
+    return choice.correctOptionLabel ? "border-danger bg-white" : "border-info bg-support-1"
   }
 
   return "border-gray-20 bg-white"

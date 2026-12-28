@@ -49,7 +49,7 @@
                 {% if commissions_enable %}
                     <a
                         href="{{ payout_report_url }}"
-                        class="inline-flex items-center justify-center gap-2 rounded-xl bg-info px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-info-border focus:ring-offset-2"
+                        class="inline-flex items-center justify-center gap-2 rounded-xl bg-info px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-info focus:ring-offset-2"
                     >
                         <em class="mdi mdi-cash"></em>
                         {{ 'PayoutReport'|get_plugin_lang('BuyCoursesPlugin') }}

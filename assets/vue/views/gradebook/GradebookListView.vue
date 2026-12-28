@@ -216,7 +216,7 @@
 
         <div
           v-if="canViewAll"
-          class="rounded border border-info-border bg-support-1 px-4 py-4 text-support-4"
+          class="rounded border border-info bg-support-1 px-4 py-4 text-support-4"
           role="status"
         >
           <div class="flex flex-wrap items-center gap-1 text-sm">

@@ -16,6 +16,7 @@ use Chamilo\CoreBundle\Entity\Usergroup;
 use Chamilo\CoreBundle\Entity\UserRelUser;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\DateTimeHelper;
+use Chamilo\CoreBundle\Helpers\SocialContactLimitHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\ExtraFieldOptionsRepository;
 use Chamilo\CoreBundle\Repository\ExtraFieldRepository;
@@ -1271,7 +1272,8 @@ class SocialController extends AbstractController
         MessageRepository $messageRepository,
         EntityManagerInterface $em,
         TranslatorInterface $translator,
-        SettingsManager $settingsManager
+        SettingsManager $settingsManager,
+        SocialContactLimitHelper $contactLimit
     ): JsonResponse {
         $data = json_decode($request->getContent(), true);
 
@@ -1291,6 +1293,15 @@ class SocialController extends AbstractController
 
         if (null === $friendUser) {
             return $this->json(['error' => 'User not found']);
+        }
+
+        if (\in_array($action, ['send_friend_request_message', 'send_invitation', 'send_message'], true)
+            && !$contactLimit->consume($currentUser)
+        ) {
+            return $this->json(
+                ['error' => $translator->trans('Too many invitations or messages sent. Please try again later.')],
+                Response::HTTP_TOO_MANY_REQUESTS
+            );
         }
 
         try {
@@ -1371,6 +1382,8 @@ class SocialController extends AbstractController
                                 'messages',
                                 $receiverLocale
                             ).'</a>';
+                    } elseif (!$this->canSendSocialMessage($currentUser, $friendUser, $userRepository, $messageRepository)) {
+                        return $this->json(['error' => 'You cannot send a message to this user.'], Response::HTTP_FORBIDDEN);
                     }
 
                     $result = MessageManager::send_message(
@@ -1403,6 +1416,23 @@ class SocialController extends AbstractController
         } catch (Exception $e) {
             return $this->json(['error' => $e->getMessage()], Response::HTTP_INTERNAL_SERVER_ERROR);
         }
+    }
+
+    /**
+     * The same recipients MessageVoter accepts for a message created through the API.
+     */
+    private function canSendSocialMessage(
+        User $sender,
+        User $receiver,
+        UserRepository $userRepository,
+        MessageRepository $messageRepository
+    ): bool {
+        $isPrivileged = $this->isGranted('ROLE_ADMIN')
+            || $this->isGranted('ROLE_TEACHER')
+            || $this->isGranted('ROLE_SESSION_MANAGER');
+
+        return $userRepository->isReachableAsMessageRecipient((int) $sender->getId(), (int) $receiver->getId(), $isPrivileged)
+            || $messageRepository->usersHaveSharedMessages($sender, $receiver);
     }
 
     private function canSendFriendInvitation(

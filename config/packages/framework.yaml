@@ -96,6 +96,11 @@ framework:
             policy: 'sliding_window'
             limit: 10
             interval: '1 hour'
+        # Friend requests, invitations and social network messages, per sender (administrators are not limited).
+        social_contact:
+            policy: 'sliding_window'
+            limit: 60
+            interval: '1 hour'
 
     # For legacy code (ending in ".php"), also edit public/main/inc/global.inc.php according to the changes you make here
 

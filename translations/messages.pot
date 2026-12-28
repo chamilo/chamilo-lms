@@ -47360,3 +47360,6 @@ msgstr ""
 
 msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 msgstr ""
+
+msgid "Too many invitations or messages sent. Please try again later."
+msgstr ""

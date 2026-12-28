@@ -14,6 +14,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
+use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
 
 /**
  * Single source of truth for reading, writing and authorizing user relations.
@@ -31,6 +32,7 @@ final class UserRelUserHelper
         private readonly EntityManagerInterface $entityManager,
         private readonly SettingsManager $settingsManager,
         private readonly MessageRepository $messageRepository,
+        private readonly SocialContactLimitHelper $contactLimit,
     ) {}
 
     // ---- Access rules (used by UserRelUserVoter) ----
@@ -208,6 +210,10 @@ final class UserRelUserHelper
             || $this->messageRepository->existingInvitations($requester, $target)
         ) {
             throw new ConflictHttpException('A friendship or friend request already exists between these users.');
+        }
+
+        if (!$this->contactLimit->consume($requester)) {
+            throw new TooManyRequestsHttpException(null, 'Too many invitations or messages sent. Please try again later.');
         }
     }
 

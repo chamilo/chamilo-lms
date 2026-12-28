@@ -6910,5 +6910,8 @@
     "This type of question cannot be imported, or it has no right answer.": "This type of question cannot be imported, or it has no right answer.",
     "This type of content cannot be imported.": "This type of content cannot be imported.",
     "Nothing was imported.": "Nothing was imported.",
-    "Documents, links and forums are exported. Tests are not exported.": "Documents, links and forums are exported. Tests are not exported."
+    "Documents, links, forums and tests are exported. Forum threads and some types of questions are not exported.": "Documents, links, forums and tests are exported. Forum threads and some types of questions are not exported.",
+    "Not exported": "Not exported",
+    "It has no questions that can be exported.": "It has no questions that can be exported.",
+    "This type of question cannot be exported, or it has no right answer.": "This type of question cannot be exported, or it has no right answer."
 }

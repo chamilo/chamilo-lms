@@ -94,7 +94,8 @@ class CcEntities
                 $attribute_value = $element->getAttribute($attribute);
                 $protocol = parse_url($attribute_value, PHP_URL_SCHEME);
 
-                if (empty($protocol)) {
+                // An address of the platform itself ("/...") is not a file of the package.
+                if (empty($protocol) && !str_starts_with($attribute_value, '/')) {
                     // Remove $IMS-CC-FILEBASE$ or $1EdTech-CC-FILEBASE$ placeholder (regex).
                     $attribute_value = preg_replace('/\$(?:IMS|1EdTech)[-_]CC[-_]FILEBASE\$/', '', (string) $attribute_value);
                     // Normalize relative path based on provided $rootPath.

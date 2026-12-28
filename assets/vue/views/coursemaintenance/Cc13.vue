@@ -102,8 +102,8 @@
                   v-show="open[group.type]"
                   class="border-t border-gray-25 p-2"
                 >
-                  <!-- Documents -->
-                  <template v-if="group.type === 'document'">
+                  <!-- Documents and tests: flat lists -->
+                  <template v-if="['document', 'quiz'].includes(group.type)">
                     <div
                       v-for="item in group.items"
                       :key="`${group.type}:${item.id}`"
@@ -113,10 +113,10 @@
                         v-if="item.selectable"
                         :id="`res-${group.type}-${item.id}`"
                         :label="isFolder(item) ? `${item.label} (${t('Folder')})` : item.label"
-                        :model-value="isChecked('document', item.id)"
+                        :model-value="isChecked(group.type, item.id)"
                         :disabled="isFolder(item)"
                         name="resources"
-                        @update:model-value="toggleItem('document', item.id, $event, item)"
+                        @update:model-value="toggleItem(group.type, item.id, $event, item)"
                       />
 
                       <template v-else>
@@ -213,7 +213,11 @@
           </div>
 
           <p class="mt-2 text-caption">
-            {{ t("Documents, links and forums are exported. Tests are not exported.") }}
+            {{
+              t(
+                "Documents, links, forums and tests are exported. Forum threads and some types of questions are not exported.",
+              )
+            }}
           </p>
         </div>
 
@@ -266,7 +270,7 @@
     </BaseMessage>
     <BaseMessage
       v-if="failures.length"
-      :title="t('Not imported')"
+      :title="isExport ? t('Not exported') : t('Not imported')"
       type="warning"
     >
       <ul class="list-disc pl-5">
@@ -313,20 +317,22 @@ const loadingResources = ref(false)
 const error = ref("")
 const notice = ref("")
 const failures = ref([])
+const isExport = ref(false) // what the failures are about
 
 const tree = ref([])
 const warnings = ref([])
 const open = ref({})
 const selected = ref({})
 
-/** CC 1.3 UI gate: documents (webcontent), links (imswl), discussions (imsdt) */
-const CC13_ALLOWED_TYPES = ["document", "link", "forum"]
+/** CC 1.3 UI gate: documents (webcontent), links (imswl), discussions (imsdt), tests (imsqti) */
+const CC13_ALLOWED_TYPES = ["document", "link", "forum", "quiz"]
 
 /** Payload key mapping expected by backend CourseBuilder */
 const PAYLOAD_KEYS = {
   document: "documents",
   link: "links",
   forum: "forums",
+  quiz: "quizzes",
 }
 
 /** Expand/collapse a group */
@@ -437,6 +443,8 @@ function buildCc13SelectionPayload() {
 async function doExport() {
   error.value = ""
   notice.value = ""
+  failures.value = []
+  isExport.value = true
   try {
     loadingExport.value = true
     const payload = { scope: scope.value }
@@ -452,6 +460,7 @@ async function doExport() {
 
     const res = await svc.cc13ExportExecute(node.value, payload)
     if (res.downloadUrl) window.location.href = res.downloadUrl
+    failures.value = res.failures || []
     notice.value = res.message || t("Export finished.")
   } catch (e) {
     error.value = e?.response?.data?.error || e.message || t("Export failed.")
@@ -474,7 +483,7 @@ function describeImported(imported) {
     .join(", ")
 }
 
-/** What was not imported, and why */
+/** What was not imported or exported, and why */
 function describeFailure({ type, title, reason }) {
   const label = {
     document: t("Documents"),
@@ -488,8 +497,12 @@ function describeFailure({ type, title, reason }) {
     {
       file_missing: t("The file is missing from the package or is damaged."),
       invalid_address: t("The web address is not valid."),
-      no_questions: t("It has no questions that can be imported."),
-      question_type: t("This type of question cannot be imported, or it has no right answer."),
+      no_questions: isExport.value
+        ? t("It has no questions that can be exported.")
+        : t("It has no questions that can be imported."),
+      question_type: isExport.value
+        ? t("This type of question cannot be exported, or it has no right answer.")
+        : t("This type of question cannot be imported, or it has no right answer."),
       unsupported: t("This type of content cannot be imported."),
     }[reason] || t("Unexpected error")
 
@@ -501,6 +514,7 @@ async function doImport() {
   error.value = ""
   notice.value = ""
   failures.value = []
+  isExport.value = false
   try {
     if (!file.value) throw new Error(t("Please choose a .imscc or .zip file."))
     loadingImport.value = true

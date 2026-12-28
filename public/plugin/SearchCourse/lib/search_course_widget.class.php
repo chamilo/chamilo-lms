@@ -238,7 +238,7 @@ class SearchCourseWidget
         $courseUrl = api_get_path(WEB_PATH).'course/'.$courseId.'/home?sid=0';
 
         $viewLink = '
-            <a href="'.self::escape($courseUrl).'" class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-info-border bg-white text-primary hover:bg-support-1" title="'.self::escape(get_lang('View')).'">
+            <a href="'.self::escape($courseUrl).'" class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-info bg-white text-primary hover:bg-support-1" title="'.self::escape(get_lang('View')).'">
                 <span class="mdi mdi-eye ch-tool-icon" aria-hidden="true"></span>
                 <span class="sr-only">'.self::escape(get_lang('View')).'</span>
             </a>';

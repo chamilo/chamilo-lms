@@ -78,5 +78,6 @@ Feature: Gradebook Excel export
       | delete-course-code | GBXLS |
     And I check "delete-docs"
     And I click the "button.p-button-danger:has-text('Delete course')" element
+    And I press "Yes"
     And I wait for the page content to settle
     Then I should not see "GBXLS"

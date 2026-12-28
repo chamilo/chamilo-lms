@@ -25,7 +25,7 @@ const props = defineProps({
     validator: (value) => ["success", "info", "warning", "danger"].includes(value),
   },
   // "filled": solid theme colour, for notices inside a page;
-  // "card": white card with a shadow (Figma "Alerts"), for a notice that holds a question, buttons or a field.
+  // "card": white card with a border of the type colour and a shadow (Figma "Alerts"), for a notice that holds a question, buttons or a field.
   variant: {
     type: String,
     default: "filled",

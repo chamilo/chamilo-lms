@@ -48185,3 +48185,18 @@ msgstr ""
 
 msgid "View queue for this session"
 msgstr ""
+
+msgid "Highlighted in the gradebook"
+msgstr ""
+
+msgid "Yellow"
+msgstr ""
+
+msgid "Green"
+msgstr ""
+
+msgid "Graphviz for sequence diagrams"
+msgstr ""
+
+msgid "Show this session folded by default in the classic course list."
+msgstr ""

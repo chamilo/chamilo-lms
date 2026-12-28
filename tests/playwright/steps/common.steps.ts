@@ -2904,10 +2904,7 @@ When("I search the inbox for {string}", async ({ page }, text: string) => {
 // (SurveyInvitationsView.vue) are BaseCheckbox inputs named survey_user_<id>, labelled with the
 // user's name: the name is the only thing a scenario knows.
 When("I select the survey recipient {string}", async ({ page }, name: string) => {
-  const recipient = page
-    .locator("input[type='checkbox'][name^='survey_user_']")
-    .and(page.getByLabel(name))
-    .first()
+  const recipient = page.locator("input[type='checkbox'][name^='survey_user_']").and(page.getByLabel(name)).first()
   await expect(recipient).toBeAttached({ timeout: 60000 })
   await recipient.check()
 })
@@ -4570,8 +4567,11 @@ When(
     )
     await expect(trigger.locator("[data-pc-section='loadingicon']")).toHaveCount(0, { timeout: 30_000 })
     await trigger.scrollIntoViewIfNeeded()
-    await trigger.click()
+    // The overlay of a previous select stays in the DOM while it fades out, and two overlays
+    // break the strict locator below.
     const overlay = page.locator(".p-select-overlay")
+    await expect(overlay).toHaveCount(0)
+    await trigger.click()
     await overlay.waitFor({ state: "visible" })
     await overlay.getByRole("option").filter({ hasText: optionText }).first().click()
   },
@@ -6461,7 +6461,9 @@ Then("invalid course export requests should be rejected", async ({ page }) => {
   }
   const crossSite = await page.request.post("/admin/course-export-data", {
     form: { format: "csv", scope: "all", courseIds: "[]" },
-    headers: { "Sec-Fetch-Site": "cross-site", Origin: "https://other.example.org" },
+    // The request is rejected before authentication: only a JSON caller gets the 403 itself,
+    // a page request is redirected to the login form.
+    headers: { Accept: "application/json", "Sec-Fetch-Site": "cross-site", Origin: "https://other.example.org" },
     maxRedirects: 0,
   })
   expect(crossSite.status()).toBe(403)

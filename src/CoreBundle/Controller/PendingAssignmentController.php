@@ -16,6 +16,7 @@ use Chamilo\CoreBundle\Entity\SessionRelCourse;
 use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
 use Chamilo\CoreBundle\Entity\SessionRelUser;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\Gradebook\GradebookReportHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -69,6 +70,7 @@ final class PendingAssignmentController extends AbstractController
         private readonly AccessUrlHelper $accessUrlHelper,
         private readonly SettingsManager $settingsManager,
         private readonly CourseRepository $courseRepository,
+        private readonly GradebookReportHelper $gradebookReportHelper,
     ) {}
 
     #[IsGranted(new Expression("is_granted('ROLE_ADMIN') or is_granted('ROLE_TEACHER')"))]
@@ -83,6 +85,10 @@ final class PendingAssignmentController extends AbstractController
         $status = $request->query->getInt('status', self::STATUS_ALL);
         if (!\in_array($status, [self::STATUS_ALL, self::STATUS_NOT_REVIEWED, self::STATUS_REVIEWED], true)) {
             $status = self::STATUS_ALL;
+        }
+        $highlight = (string) $request->query->get('highlight', '');
+        if (!\in_array($highlight, [GradebookReportHelper::HIGHLIGHT_YELLOW, GradebookReportHelper::HIGHLIGHT_GREEN], true)) {
+            $highlight = '';
         }
         $pageSize = min(self::MAX_PAGE_SIZE, max(1, $request->query->getInt('itemsPerPage', self::DEFAULT_PAGE_SIZE)));
         $page = max(1, $request->query->getInt('page', 1));
@@ -100,6 +106,10 @@ final class PendingAssignmentController extends AbstractController
                 'totalItems' => 0,
                 'courseOptions' => [],
             ]);
+        }
+
+        if ('' !== $highlight) {
+            $this->restrictToHighlightedLearners($qb, $highlight);
         }
 
         $total = (int) (clone $qb)
@@ -186,6 +196,56 @@ final class PendingAssignmentController extends AbstractController
         }
 
         return $qb;
+    }
+
+    /**
+     * Keeps only the work of the learners that the list view of the gradebook of the course (and session)
+     * of the work highlights in $highlight. Applied to the query, so that the count and the pages follow it.
+     */
+    private function restrictToHighlightedLearners(QueryBuilder $qb, string $highlight): void
+    {
+        $authors = (clone $qb)
+            ->select('DISTINCT c.id AS courseId', 'IDENTITY(rl.session) AS sessionId', 'u.id AS userId')
+            ->getQuery()
+            ->getArrayResult()
+        ;
+
+        $userIdsByContext = [];
+        foreach ($authors as $author) {
+            $userIdsByContext[$author['courseId'].'-'.(int) $author['sessionId']][] = (int) $author['userId'];
+        }
+
+        $contexts = $qb->expr()->orX();
+        $index = 0;
+        foreach ($userIdsByContext as $context => $userIds) {
+            [$courseId, $sessionId] = array_map('intval', explode('-', (string) $context));
+            $course = $this->em->find(Course::class, $courseId);
+            $session = $sessionId > 0 ? $this->em->find(Session::class, $sessionId) : null;
+            if (!$course instanceof Course || ($sessionId > 0 && !$session instanceof Session)) {
+                continue;
+            }
+
+            $highlighted = $this->gradebookReportHelper->getHighlightedUserIds($highlight, $userIds, $course, $session);
+            if ([] === $highlighted) {
+                continue;
+            }
+
+            $sessionCondition = null === $session ? 'rl.session IS NULL' : 'rl.session = :hlSession'.$index;
+            $contexts->add('c.id = :hlCourse'.$index.' AND '.$sessionCondition.' AND u.id IN (:hlUsers'.$index.')');
+            $qb->setParameter('hlCourse'.$index, $courseId)->setParameter('hlUsers'.$index, $highlighted);
+            if (null !== $session) {
+                $qb->setParameter('hlSession'.$index, $sessionId);
+            }
+            ++$index;
+        }
+
+        if (0 === $index) {
+            $qb->andWhere('1 = 0');
+
+            return;
+        }
+
+        $qb->andWhere($contexts);
     }
 
     /**

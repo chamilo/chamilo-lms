@@ -118,7 +118,7 @@
         "position": "top"
       },
       {
-        "elementSelector": ".p-button.p-button-warning, .p-button .mdi-plus, .mdi-plus",
+        "elementSelector": ".app-topbar__items a[href$='/resources/courses/new']",
         "titleMessage": "tour_my_courses_create_course_title",
         "message": "tour_my_courses_create_course_content",
         "position": "left"

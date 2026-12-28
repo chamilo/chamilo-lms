@@ -8,6 +8,7 @@ namespace Chamilo\Tests\CoreBundle\Legacy;
 
 use Chamilo\CoreBundle\Framework\Container;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\Process\ExecutableFinder;
 
 /**
  * The requirements step of the web installer (public/main/install/install.lib.php).
@@ -41,6 +42,16 @@ final class InstallerRequirementsTest extends KernelTestCase
         foreach ($features as $title => $function) {
             $this->assertSame(\function_exists($function) ? 'success' : 'warning', $severities[$title] ?? null, $title);
         }
+    }
+
+    public function testGraphvizIsAnOptionalRequirement(): void
+    {
+        $GLOBALS['originalMemoryLimit'] = (string) \ini_get('memory_limit');
+
+        $statuses = array_column(display_requirements('new', false)['extensions'], 'status', 'title');
+
+        $found = null !== (new ExecutableFinder())->find('dot', null, ['/usr/bin', '/usr/local/bin']);
+        $this->assertSame($found ? 'success' : 'warning', $statuses['Graphviz for sequence diagrams']['severity'] ?? null);
     }
 
     public function testAMissingFeatureOfGdIsAWarning(): void

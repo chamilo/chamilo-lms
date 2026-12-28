@@ -21,7 +21,7 @@ allowed-tools:
   - Bash
 ---
 
-Review the Vue file(s) referenced in `$ARGUMENTS` (or the currently open file if no argument is given)
+Review the Vue file(s) that the user names (or the currently open file if they name none)
 and replace every native HTML form element with the appropriate `Base*` component from
 `assets/vue/components/basecomponents/`. Follow the mapping and rules below exactly.
 
@@ -729,7 +729,7 @@ import BaseTag from "../../components/basecomponents/BaseTag.vue"
 **Props:** `type` — `success`, `info`, `warning`, `danger` (`BaseTag` also takes `primary`,
 `secondary` and `neutral`). Both use the solid theme colour, with white text (`gray-90` on
 `warning`, as in Figma "Alerts"); `BaseTag` has no `variant`. `BaseMessage` also takes `variant="card"` (Figma "Alerts": white card with a
-shadow, no border nor icon; buttons `tertiary-alternative` then `tertiary`) for a notice that holds a
+shadow, a border of the colour of its `type` and no icon; buttons `tertiary-alternative` then `tertiary`) for a notice that holds a
 question, buttons or a field; `BaseMessage` also takes `title`, `BaseTag` takes
 `label` (required) and `icon`. Content of a message goes in the **default slot**. The theme text colour
 of a message applies only to its icon, title and description: a `pre`, a `table` or a `bg-white` panel

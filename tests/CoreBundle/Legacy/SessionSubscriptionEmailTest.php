@@ -19,6 +19,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session as HttpSession;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 use Symfony\Component\Mime\Email;
+use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 
 /**
  * Subscribing a user to a session sends one email and leaves one copy in the inbox. The copy used
@@ -40,6 +41,10 @@ final class SessionSubscriptionEmailTest extends AbstractApiTest
         $request = new Request();
         $request->setSession($httpSession);
         Container::setSession($httpSession);
+        // The sender of the inbox copy is the user of the security token, not of the legacy session.
+        self::getContainer()->get('security.token_storage')->setToken(
+            new UsernamePasswordToken($this->getAdmin(), 'main', $this->getAdmin()->getRoles())
+        );
         Container::$twig = self::getContainer()->get('twig');
         self::getContainer()->get('request_stack')->push($request);
         $settings = self::getContainer()->get(SettingsManager::class);

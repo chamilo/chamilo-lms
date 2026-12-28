@@ -50088,3 +50088,12 @@ msgstr "Voir les détails de la session"
 
 msgid "View queue for this session"
 msgstr "Voir la file d'attente de cette session"
+
+msgid "Highlighted in the gradebook"
+msgstr "Surlignage dans le carnet de notes"
+
+msgid "Yellow"
+msgstr "Jaune"
+
+msgid "Green"
+msgstr "Vert"

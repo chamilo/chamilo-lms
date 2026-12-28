@@ -327,11 +327,12 @@ function openSessionRequirementModal() {
           />
         </template>
 
-        <Button
+        <BaseButton
           v-else-if="isSessionLocked"
           :label="$t('Check requirements')"
-          class="w-full p-button-warning"
-          icon="mdi mdi-shield-check"
+          class="w-full"
+          icon="shield-check"
+          type="primary"
           @click="openSessionRequirementModal"
         />
 

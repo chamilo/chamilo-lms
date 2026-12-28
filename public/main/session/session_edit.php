@@ -264,10 +264,6 @@ $(function() {
             }
         }
 
-        if (isset($extraFields['extra_image']) && $isThisImageCropped) {
-            $extraFields['extra_image']['crop_parameters'] = $params['picture_crop_result'];
-        }
-
         $status = $params['status'] ?? 0;
         $notifyBoss = isset($params['notify_boss']) ? 1 : 0;
 

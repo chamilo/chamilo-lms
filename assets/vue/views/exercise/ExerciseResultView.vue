@@ -993,19 +993,16 @@
                     />
                     {{ t("Teacher correction") }}
                   </div>
-                  <div
+                  <BaseMessage
                     v-if="canUseAiCorrection(question) && aiCorrectionForms[question.id]"
-                    class="mb-3 rounded-lg border border-info-border bg-support-1 p-3"
+                    :title="t('AI suggestion')"
+                    aria-live="off"
+                    class="mb-3"
+                    role="group"
+                    type="info"
+                    variant="card"
                   >
-                    <div class="mb-3 flex items-center gap-2 text-sm font-semibold text-support-4">
-                      <BaseIcon
-                        icon="robot-outline"
-                        size="small"
-                      />
-                      {{ t("AI suggestion") }}
-                    </div>
-
-                    <div class="flex flex-wrap items-end gap-3">
+                    <div class="mt-3 flex flex-wrap items-end gap-3">
                       <BaseSelect
                         :id="`exercise-ai-provider-${question.id}`"
                         v-model="aiCorrectionForms[question.id].provider"
@@ -1025,7 +1022,7 @@
                         :is-loading="aiCorrectionForms[question.id].isGenerating"
                         :label="aiCorrectionForms[question.id].feedback ? t('Regenerate') : t('Generate')"
                         icon="lightning-bolt"
-                        type="secondary"
+                        type="tertiary-alternative"
                         @click="generateAiCorrection(question)"
                       />
 
@@ -1034,7 +1031,7 @@
                         :disabled="aiCorrectionForms[question.id].isGenerating"
                         :label="t('Apply suggestion')"
                         icon="arrow-down"
-                        type="primary"
+                        type="tertiary"
                         @click="applyAiCorrectionSuggestion(question)"
                       />
                     </div>
@@ -1056,7 +1053,7 @@
 
                     <div
                       v-if="aiCorrectionForms[question.id].feedback"
-                      class="mt-3 space-y-2"
+                      class="mt-3 space-y-4"
                     >
                       <BaseTag
                         v-if="aiCorrectionForms[question.id].score !== null"
@@ -1071,7 +1068,7 @@
                         rows="4"
                       />
                     </div>
-                  </div>
+                  </BaseMessage>
                   <div class="grid gap-3 md:grid-cols-[220px_1fr_auto] md:items-start">
                     <BaseInputNumber
                       v-model="correctionForms[question.id].marks"
@@ -1243,19 +1240,16 @@
                     />
                     {{ t("Teacher correction") }}
                   </div>
-                  <div
+                  <BaseMessage
                     v-if="canUseAiCorrection(question) && aiCorrectionForms[question.id]"
-                    class="mb-3 rounded-lg border border-info-border bg-support-1 p-3"
+                    :title="t('AI suggestion')"
+                    aria-live="off"
+                    class="mb-3"
+                    role="group"
+                    type="info"
+                    variant="card"
                   >
-                    <div class="mb-3 flex items-center gap-2 text-sm font-semibold text-support-4">
-                      <BaseIcon
-                        icon="robot-outline"
-                        size="small"
-                      />
-                      {{ t("AI suggestion") }}
-                    </div>
-
-                    <div class="flex flex-wrap items-end gap-3">
+                    <div class="mt-3 flex flex-wrap items-end gap-3">
                       <BaseSelect
                         :id="`exercise-ai-provider-${question.id}`"
                         v-model="aiCorrectionForms[question.id].provider"
@@ -1275,7 +1269,7 @@
                         :is-loading="aiCorrectionForms[question.id].isGenerating"
                         :label="aiCorrectionForms[question.id].feedback ? t('Regenerate') : t('Generate')"
                         icon="lightning-bolt"
-                        type="secondary"
+                        type="tertiary-alternative"
                         @click="generateAiCorrection(question)"
                       />
 
@@ -1284,7 +1278,7 @@
                         :disabled="aiCorrectionForms[question.id].isGenerating"
                         :label="t('Apply suggestion')"
                         icon="arrow-down"
-                        type="primary"
+                        type="tertiary"
                         @click="applyAiCorrectionSuggestion(question)"
                       />
                     </div>
@@ -1306,7 +1300,7 @@
 
                     <div
                       v-if="aiCorrectionForms[question.id].feedback"
-                      class="mt-3 space-y-2"
+                      class="mt-3 space-y-4"
                     >
                       <BaseTag
                         v-if="aiCorrectionForms[question.id].score !== null"
@@ -1321,7 +1315,7 @@
                         rows="4"
                       />
                     </div>
-                  </div>
+                  </BaseMessage>
                   <div class="grid gap-3 md:grid-cols-[220px_1fr_auto] md:items-start">
                     <BaseInputNumber
                       v-model="correctionForms[question.id].marks"
@@ -1483,19 +1477,16 @@
                     />
                     {{ t("Teacher correction") }}
                   </div>
-                  <div
+                  <BaseMessage
                     v-if="canUseAiCorrection(question) && aiCorrectionForms[question.id]"
-                    class="mb-3 rounded-lg border border-info-border bg-support-1 p-3"
+                    :title="t('AI suggestion')"
+                    aria-live="off"
+                    class="mb-3"
+                    role="group"
+                    type="info"
+                    variant="card"
                   >
-                    <div class="mb-3 flex items-center gap-2 text-sm font-semibold text-support-4">
-                      <BaseIcon
-                        icon="robot-outline"
-                        size="small"
-                      />
-                      {{ t("AI suggestion") }}
-                    </div>
-
-                    <div class="flex flex-wrap items-end gap-3">
+                    <div class="mt-3 flex flex-wrap items-end gap-3">
                       <BaseSelect
                         :id="`exercise-ai-provider-${question.id}`"
                         v-model="aiCorrectionForms[question.id].provider"
@@ -1515,7 +1506,7 @@
                         :is-loading="aiCorrectionForms[question.id].isGenerating"
                         :label="aiCorrectionForms[question.id].feedback ? t('Regenerate') : t('Generate')"
                         icon="lightning-bolt"
-                        type="secondary"
+                        type="tertiary-alternative"
                         @click="generateAiCorrection(question)"
                       />
 
@@ -1524,7 +1515,7 @@
                         :disabled="aiCorrectionForms[question.id].isGenerating"
                         :label="t('Apply suggestion')"
                         icon="arrow-down"
-                        type="primary"
+                        type="tertiary"
                         @click="applyAiCorrectionSuggestion(question)"
                       />
                     </div>
@@ -1546,7 +1537,7 @@
 
                     <div
                       v-if="aiCorrectionForms[question.id].feedback"
-                      class="mt-3 space-y-2"
+                      class="mt-3 space-y-4"
                     >
                       <BaseTag
                         v-if="aiCorrectionForms[question.id].score !== null"
@@ -1561,7 +1552,7 @@
                         rows="4"
                       />
                     </div>
-                  </div>
+                  </BaseMessage>
                   <div class="grid gap-3 md:grid-cols-[220px_1fr_auto] md:items-start">
                     <BaseInputNumber
                       v-model="correctionForms[question.id].marks"
@@ -1717,19 +1708,16 @@
                     />
                     {{ t("Teacher correction") }}
                   </div>
-                  <div
+                  <BaseMessage
                     v-if="canUseAiCorrection(question) && aiCorrectionForms[question.id]"
-                    class="mb-3 rounded-lg border border-info-border bg-support-1 p-3"
+                    :title="t('AI suggestion')"
+                    aria-live="off"
+                    class="mb-3"
+                    role="group"
+                    type="info"
+                    variant="card"
                   >
-                    <div class="mb-3 flex items-center gap-2 text-sm font-semibold text-support-4">
-                      <BaseIcon
-                        icon="robot-outline"
-                        size="small"
-                      />
-                      {{ t("AI suggestion") }}
-                    </div>
-
-                    <div class="flex flex-wrap items-end gap-3">
+                    <div class="mt-3 flex flex-wrap items-end gap-3">
                       <BaseSelect
                         :id="`exercise-ai-provider-${question.id}`"
                         v-model="aiCorrectionForms[question.id].provider"
@@ -1749,7 +1737,7 @@
                         :is-loading="aiCorrectionForms[question.id].isGenerating"
                         :label="aiCorrectionForms[question.id].feedback ? t('Regenerate') : t('Generate')"
                         icon="lightning-bolt"
-                        type="secondary"
+                        type="tertiary-alternative"
                         @click="generateAiCorrection(question)"
                       />
 
@@ -1758,7 +1746,7 @@
                         :disabled="aiCorrectionForms[question.id].isGenerating"
                         :label="t('Apply suggestion')"
                         icon="arrow-down"
-                        type="primary"
+                        type="tertiary"
                         @click="applyAiCorrectionSuggestion(question)"
                       />
                     </div>
@@ -1780,7 +1768,7 @@
 
                     <div
                       v-if="aiCorrectionForms[question.id].feedback"
-                      class="mt-3 space-y-2"
+                      class="mt-3 space-y-4"
                     >
                       <BaseTag
                         v-if="aiCorrectionForms[question.id].score !== null"
@@ -1795,7 +1783,7 @@
                         rows="4"
                       />
                     </div>
-                  </div>
+                  </BaseMessage>
                   <div class="grid gap-3 md:grid-cols-[220px_1fr_auto] md:items-start">
                     <BaseInputNumber
                       v-model="correctionForms[question.id].marks"
@@ -2394,19 +2382,19 @@ function hasPartialManualScore(question) {
 
 function questionCardClass(question) {
   if (question.pendingCorrection) {
-    return "border-warning-border"
+    return "border-warning"
   }
 
   if (question.isCorrect === true) {
-    return "border-success-border"
+    return "border-success"
   }
 
   if (hasPartialManualScore(question)) {
-    return "border-warning-border"
+    return "border-warning"
   }
 
   if (question.isCorrect === false) {
-    return "border-danger-border"
+    return "border-danger"
   }
 
   return "border-gray-20"
@@ -2494,7 +2482,7 @@ function choiceClass(choice) {
   }
 
   if (choice.selected) {
-    return "border-info-border bg-support-1"
+    return "border-info bg-support-1"
   }
 
   return "border-gray-20 bg-white"
@@ -2523,7 +2511,7 @@ function trueFalseClass(choice) {
 
   if (choice.selectedOptionLabel) {
     // Without the expected answer, a selection is not necessarily wrong.
-    return choice.correctOptionLabel ? "border-danger bg-white" : "border-info-border bg-support-1"
+    return choice.correctOptionLabel ? "border-danger bg-white" : "border-info bg-support-1"
   }
 
   return "border-gray-20 bg-white"

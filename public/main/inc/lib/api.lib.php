@@ -7371,8 +7371,8 @@ function api_is_date_in_date_range($startDate, $endDate, $currentDate = null)
 /**
  * Eliminate the duplicates of a multidimensional array by sending the key.
  *
- * @param array $array multidimensional array
- * @param int   $key   key to find to compare
+ * @param array      $array multidimensional array
+ * @param int|string $key   key to find to compare
  *
  * @return array
  */

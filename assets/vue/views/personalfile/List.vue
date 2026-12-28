@@ -196,11 +196,13 @@
                 @click="returnToEditor(slotProps.data)"
               />
 
-              <Button
+              <BaseButton
                 v-if="canDeleteEntry(slotProps.data)"
-                class="!rounded-xl !border-0 !bg-danger !px-3 !py-2 !text-danger-button-text hover:!bg-danger"
-                icon="mdi mdi-delete"
-                :aria-label="$t('Delete')"
+                :label="$t('Delete')"
+                icon="delete"
+                only-icon
+                size="small"
+                type="danger-text"
                 @click="confirmDeleteItem(slotProps.data)"
               />
             </div>
@@ -388,6 +390,7 @@ import { useFileManager } from "../../composables/useFileManager"
 import { useI18n } from "vue-i18n"
 import { useFormatDate } from "../../composables/formatDate"
 import prettyBytes from "pretty-bytes"
+import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import Upload from "../filemanager/Upload.vue"
 

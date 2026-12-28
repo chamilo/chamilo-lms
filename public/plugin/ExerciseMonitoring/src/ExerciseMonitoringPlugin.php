@@ -18,6 +18,7 @@ class ExerciseMonitoringPlugin extends Plugin
     public const SETTING_INSTRUCTIONS_ADULTS = 'instructions_adults';
     public const SETTING_INSTRUCTIONS_MINORS = 'instructions_minors';
     public const SETTING_SNAPSHOTS_LIFETIME = 'snapshots_lifetime';
+    public const SNAPSHOT_MIME_TYPES = ['image/jpeg', 'image/png'];
 
     public const FIELD_SELECTED = 'exercisemonitoring_selected';
 
@@ -174,5 +175,15 @@ class ExerciseMonitoringPlugin extends Plugin
         $diff = $birthdate->diff($now);
 
         return !$diff->invert && $diff->y >= $legalAge;
+    }
+
+    /**
+     * A snapshot comes from the webcam of the learner: its content, whatever its name, must be an image.
+     */
+    public static function getSnapshotMimeType(string $content): ?string
+    {
+        $mimeType = (new finfo(\FILEINFO_MIME_TYPE))->buffer($content);
+
+        return in_array($mimeType, self::SNAPSHOT_MIME_TYPES, true) ? $mimeType : null;
     }
 }

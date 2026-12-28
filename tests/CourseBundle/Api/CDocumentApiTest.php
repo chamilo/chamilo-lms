@@ -11,6 +11,7 @@ use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CourseBundle\Entity\CDocument;
+use Chamilo\CoreBundle\Repository\ResourceFileRepository;
 use Chamilo\CourseBundle\Repository\CDocumentRepository;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
@@ -639,5 +640,29 @@ final class CDocumentApiTest extends AbstractApiTest
         unlink($path);
 
         return $names;
+    }
+
+    public function testSavingDocumentContentRespectsTheCourseQuota(): void
+    {
+        $course = $this->createCourse('Quota on save');
+        $course->setDiskQuota(1);
+        $this->getEntityManager()->flush();
+        $this->createFileDocument($course, null, 'quota.txt');
+        $document = self::getContainer()->get(CDocumentRepository::class)->findOneBy(['title' => 'quota.txt']);
+        $resourceFileId = $document->getResourceNode()->getFirstResourceFile()->getId();
+        $url = '/api/documents/'.$document->getIid().'?cid='.$course->getId();
+        $token = $this->getUserToken([]);
+
+        $this->createClientWithCredentials($token)->request('PUT', $url, [
+            'json' => ['contentFile' => str_repeat('A', 1200000)],
+        ]);
+        $this->assertResponseStatusCodeSame(400);
+        $resourceFile = self::getContainer()->get(ResourceFileRepository::class)->find($resourceFileId);
+        self::assertSame(\strlen('content of quota.txt'), $resourceFile->getSize());
+
+        $this->createClientWithCredentials($token)->request('PUT', $url, [
+            'json' => ['contentFile' => 'a longer content that still fits'],
+        ]);
+        $this->assertResponseIsSuccessful();
     }
 }

@@ -441,6 +441,9 @@ if (isset($_POST['action']) && $_POST['action'] && isset($_POST['id']) && is_arr
                 }
                 break;
             case 'delete':
+                if (!SurveyManager::canModifyInContext((int) $surveyId)) {
+                    break;
+                }
                 // if the survey is shared => also delete the shared content
                 /*if (is_numeric($surveyData['survey_share'])) {
                     SurveyManager::delete_survey($surveyData['survey_share'], true);
@@ -465,6 +468,12 @@ if (isset($_POST['action']) && $_POST['action'] && isset($_POST['id']) && is_arr
 
     header('Location: '.$listUrl);
     exit;
+}
+
+if (in_array($action, ['multiplicate', 'remove_multiplicate', 'delete', 'empty'], true)) {
+    if (!SurveyManager::canModifyInContext((int) $surveyId)) {
+        api_not_allowed(true);
+    }
 }
 
 switch ($action) {

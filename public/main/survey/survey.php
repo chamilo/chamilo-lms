@@ -68,6 +68,10 @@ if (!empty($_GET['survey_id'])) {
     api_not_allowed(true);
 }
 
+if (!SurveyManager::canModifyInContext((int) $survey_id)) {
+    api_not_allowed(true);
+}
+
 $tool_name = strip_tags($survey_data['title'], '<span>');
 $is_survey_type_1 = 1 == $survey_data['survey_type'];
 

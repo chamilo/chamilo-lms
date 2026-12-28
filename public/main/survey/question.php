@@ -26,6 +26,10 @@ if (empty($surveyData)) {
     api_not_allowed(true);
 }
 
+if (!SurveyManager::canModifyInContext((int) $surveyId)) {
+    api_not_allowed(true);
+}
+
 $course_id = api_get_course_int_id();
 $urlname = api_substr(api_html_entity_decode($surveyData['title'], ENT_QUOTES), 0, 40);
 if (api_strlen(strip_tags($surveyData['title'])) > 40) {

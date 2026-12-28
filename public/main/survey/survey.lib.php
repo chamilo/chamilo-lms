@@ -23,6 +23,38 @@ use Chamilo\CourseBundle\Entity\CSurveyQuestionOption;
 class SurveyManager
 {
     /**
+     * Whether the survey can be changed or deleted from the current context. A session shows the surveys of
+     * the base course with show_surveys_base_in_sessions, but only the teachers of the base course may
+     * change them there: anybody else only changes the surveys of their session.
+     */
+    public static function canModifyInContext(int $surveyId): bool
+    {
+        $sessionId = api_get_session_id();
+        if (empty($sessionId)
+            || api_is_platform_admin()
+            || CourseManager::isCourseTeacher(api_get_user_id(), api_get_course_int_id())
+        ) {
+            return true;
+        }
+
+        $survey = Container::getSurveyRepository()->find($surveyId);
+        $isInSession = false;
+        foreach ($survey?->getResourceNode()?->getResourceLinks() ?? [] as $link) {
+            if (null !== $link->getDeletedAt() || (int) $link->getCourse()?->getId() !== api_get_course_int_id()) {
+                continue;
+            }
+
+            if (null === $link->getSession()) {
+                return false;
+            }
+
+            $isInSession = $isInSession || (int) $link->getSession()->getId() === $sessionId;
+        }
+
+        return $isInSession;
+    }
+
+    /**
      * @param $code
      *
      * @return string

@@ -37,6 +37,11 @@ if (!api_is_allowed_to_edit()) {
 $survey_id = isset($_GET['survey_id']) ? (int) $_GET['survey_id'] : null;
 $action = isset($_GET['action']) ? Security::remove_XSS($_GET['action']) : '';
 $survey_data = SurveyManager::get_survey($survey_id);
+if ('edit' === $action) {
+    if (!SurveyManager::canModifyInContext((int) $survey_id)) {
+        api_not_allowed(true);
+    }
+}
 
 // Additional information
 $course_id = api_get_course_id();

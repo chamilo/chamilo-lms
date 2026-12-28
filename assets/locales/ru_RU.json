@@ -6659,5 +6659,6 @@
     "Add priority": "Добавить приоритет",
     "Add project": "Добавить проект",
     "Generate API key": "Сгенерировать ключ API",
-    "Current password": "Текущий пароль"
+    "Current password": "Текущий пароль",
+    "Welcome to YOUR tickets section. Here, you'll be able to track the state of all the tickets you created in the main tickets section.": "Добро пожаловать в раздел ВАШИХ тикетов. Здесь вы сможете отслеживать состояние всех тикетов, созданных вами в основном разделе тикетов."
 }

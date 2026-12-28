@@ -6659,5 +6659,6 @@
     "Add priority": "เพิ่มลำดับความสำคัญ",
     "Add project": "เพิ่มโครงการ",
     "Generate API key": "สร้างคีย์ API",
-    "Current password": "รหัสผ่านปัจจุบัน"
+    "Current password": "รหัสผ่านปัจจุบัน",
+    "Welcome to YOUR tickets section. Here, you'll be able to track the state of all the tickets you created in the main tickets section.": "ยินดีต้อนรับสู่ส่วนตั๋วของคุณ ที่นี่คุณสามารถติดตามสถานะของตั๋วทั้งหมดที่คุณสร้างในส่วนตั๋วหลักได้"
 }

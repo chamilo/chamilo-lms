@@ -47420,3 +47420,300 @@ msgstr "Terms"
 
 msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 msgstr "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
+
+msgid "Private (teachers only)"
+msgstr "Private (teachers only)"
+
+msgid "The learner will not see this comment and will not be notified."
+msgstr "The learner will not see this comment and will not be notified."
+
+msgid "Only the teachers of this course can see this comment"
+msgstr "Only the teachers of this course can see this comment"
+
+msgid "Submissions"
+msgstr "Submissions"
+
+msgid "Are you sure you want to unsubscribe from this course?"
+msgstr "Are you sure you want to unsubscribe from this course?"
+
+msgid "You have been unsubscribed from the course"
+msgstr "You have been unsubscribed from the course"
+
+msgid "Unable to unsubscribe from this course"
+msgstr "Unable to unsubscribe from this course"
+
+msgid "Course request details"
+msgstr "Course request details"
+
+msgid "Open to platform"
+msgstr "Open to platform"
+
+msgid "Insert graph"
+msgstr "Insert graph"
+
+msgid "Function"
+msgstr "Function"
+
+msgid "Portal registration enabled"
+msgstr "Portal registration enabled"
+
+msgid "Above the tools"
+msgstr "Above the tools"
+
+msgid "Below the tools"
+msgstr "Below the tools"
+
+msgid "Left of the tools"
+msgstr "Left of the tools"
+
+msgid "Right of the tools"
+msgstr "Right of the tools"
+
+msgid "Portal registration"
+msgstr "Portal registration"
+
+msgid "Register your portal with Chamilo to share installation information and aggregated statistics. Registration is independent of update checks."
+msgstr "Register your portal with Chamilo to share installation information and aggregated statistics. Registration is independent of update checks."
+
+msgid "Register portal"
+msgstr "Register portal"
+
+msgid "Automatic update notices can be enabled independently under Administration settings."
+msgstr "Automatic update notices can be enabled independently under Administration settings."
+
+msgid "Administration settings"
+msgstr "Administration settings"
+
+msgid "This records the migrations your database already carries, and leaves the newer ones pending so the update can execute them. Your data is not modified."
+msgstr "This records the migrations your database already carries, and leaves the newer ones pending so the update can execute them. Your data is not modified."
+
+msgid "Course lifecycle"
+msgstr "Course lifecycle"
+
+msgid "Review the courses linked to expired BuyCourses subscriptions before taking action."
+msgstr "Review the courses linked to expired BuyCourses subscriptions before taking action."
+
+msgid "Back to services"
+msgstr "Back to services"
+
+msgid "Lifecycle simulation"
+msgstr "Lifecycle simulation"
+
+msgid "Simulation shows planned actions without changing course or subscription data."
+msgstr "Simulation shows planned actions without changing course or subscription data."
+
+msgid "Run simulation"
+msgstr "Run simulation"
+
+msgid "Command output"
+msgstr "Command output"
+
+msgid "Tracked hidden subscription courses"
+msgstr "Tracked hidden subscription courses"
+
+msgid "Only courses marked for deletion are eligible; other courses remain untouched."
+msgstr "Only courses marked for deletion are eligible; other courses remain untouched."
+
+msgid "Blocked"
+msgstr "Blocked"
+
+msgid "No hidden subscription courses to review."
+msgstr "No hidden subscription courses to review."
+
+msgid "Sale ID"
+msgstr "Sale ID"
+
+msgid "Hidden since (UTC)"
+msgstr "Hidden since (UTC)"
+
+msgid "Due (UTC)"
+msgstr "Due (UTC)"
+
+msgid "Manual execution"
+msgstr "Manual execution"
+
+msgid "Permanent course deletion cannot be undone. Only one eligible course can be deleted per execution."
+msgstr "Permanent course deletion cannot be undone. Only one eligible course can be deleted per execution."
+
+msgid "There are currently no eligible courses to delete."
+msgstr "There are currently no eligible courses to delete."
+
+msgid "Type DELETE EXPIRED COURSES to proceed"
+msgstr "Type DELETE EXPIRED COURSES to proceed"
+
+msgid "Delete eligible course"
+msgstr "Delete eligible course"
+
+msgid "Scheduled deletion requires the explicit --delete-expired command option."
+msgstr "Scheduled deletion requires the explicit --delete-expired command option."
+
+msgid "Unable to process the request."
+msgstr "Unable to process the request."
+
+msgid "Unable to load course lifecycle data."
+msgstr "Unable to load course lifecycle data."
+
+msgid "Simulation completed without changing data."
+msgstr "Simulation completed without changing data."
+
+msgid "Unable to run the simulation."
+msgstr "Unable to run the simulation."
+
+msgid "This permanently deletes an eligible course. Do you want to continue?"
+msgstr "This permanently deletes an eligible course. Do you want to continue?"
+
+msgid "Lifecycle execution completed. Review the command output."
+msgstr "Lifecycle execution completed. Review the command output."
+
+msgid "Unable to execute the lifecycle."
+msgstr "Unable to execute the lifecycle."
+
+msgid "Include teacher-only comments"
+msgstr "Include teacher-only comments"
+
+msgid "Introduction position"
+msgstr "Introduction position"
+
+msgid "Unable to load the course allowance. Course creation remains subject to server validation."
+msgstr "Unable to load the course allowance. Course creation remains subject to server validation."
+
+msgid "Course creation allowance"
+msgstr "Course creation allowance"
+
+msgid "Your current course creation allowance."
+msgstr "Your current course creation allowance."
+
+msgid "Your course request has been submitted for approval."
+msgstr "Your course request has been submitted for approval."
+
+msgid "Subscription date"
+msgstr "Subscription date"
+
+msgid "Mode: HTML (text processing)"
+msgstr "Mode: HTML (text processing)"
+
+msgid "Tip: keep the requested format (term line, definition next line, blank line between items) for best imports."
+msgstr "Tip: keep the requested format (term line, definition next line, blank line between items) for best imports."
+
+msgid "Certificates generated: %s"
+msgstr "Certificates generated: %s"
+
+msgid "Make private"
+msgstr "Make private"
+
+msgid "Make public"
+msgstr "Make public"
+
+msgid "Anyone with the link will be able to open this certificate without logging in. It may also appear in the public certificate search. Continue?"
+msgstr "Anyone with the link will be able to open this certificate without logging in. It may also appear in the public certificate search. Continue?"
+
+msgid "Make this certificate private? Its public link will stop working."
+msgstr "Make this certificate private? Its public link will stop working."
+
+msgid "The certificate is now public"
+msgstr "The certificate is now public"
+
+msgid "The certificate is now private"
+msgstr "The certificate is now private"
+
+msgid "Link copied"
+msgstr "Link copied"
+
+msgid "Import Hot Potatoes"
+msgstr "Import Hot Potatoes"
+
+msgid "Activity"
+msgstr "Activity"
+
+msgid "Unable to load activities"
+msgstr "Unable to load activities"
+
+msgid "Imported successfully"
+msgstr "Imported successfully"
+
+msgid "Import failed"
+msgstr "Import failed"
+
+msgid "Unable to update the activity"
+msgstr "Unable to update the activity"
+
+msgid "Students will no longer be able to open this activity."
+msgstr "Students will no longer be able to open this activity."
+
+msgid "Students will be able to open this activity."
+msgstr "Students will be able to open this activity."
+
+msgid "Unable to delete the activity"
+msgstr "Unable to delete the activity"
+
+msgid "Mark as completed"
+msgstr "Mark as completed"
+
+msgid "No score"
+msgstr "No score"
+
+msgid "Activity not found"
+msgstr "Activity not found"
+
+msgid "Are you sure you want to restore the learner's progress?"
+msgstr "Are you sure you want to restore the learner's progress?"
+
+msgid "Learning path tracking restored"
+msgstr "Learning path tracking restored"
+
+msgid "No deleted results"
+msgstr "No deleted results"
+
+msgid "Download or send your personal data"
+msgstr "Download or send your personal data"
+
+msgid "You can download a JSON-LD or XML copy of the personal data we keep about you, or send it to another service. For your security, you will be asked to type your current password."
+msgstr "You can download a JSON-LD or XML copy of the personal data we keep about you, or send it to another service. For your security, you will be asked to type your current password."
+
+msgid "Download as JSON-LD"
+msgstr "Download as JSON-LD"
+
+msgid "Download as XML"
+msgstr "Download as XML"
+
+msgid "Send to a URL"
+msgstr "Send to a URL"
+
+msgid "For your security, please type your current password to continue."
+msgstr "For your security, please type your current password to continue."
+
+msgid "Destination HTTPS URL"
+msgstr "Destination HTTPS URL"
+
+msgid "The address must use HTTPS. Private and internal addresses are not allowed."
+msgstr "The address must use HTTPS. Private and internal addresses are not allowed."
+
+msgid "Please wait..."
+msgstr "Please wait..."
+
+msgid "Send your personal data to a URL"
+msgstr "Send your personal data to a URL"
+
+msgid "Download your personal data as XML"
+msgstr "Download your personal data as XML"
+
+msgid "Download your personal data as JSON-LD"
+msgstr "Download your personal data as JSON-LD"
+
+msgid "Please type your current password."
+msgstr "Please type your current password."
+
+msgid "Please enter an HTTPS URL."
+msgstr "Please enter an HTTPS URL."
+
+msgid "Your personal data was sent to the destination URL."
+msgstr "Your personal data was sent to the destination URL."
+
+msgid "Your personal data file has been downloaded."
+msgstr "Your personal data file has been downloaded."
+
+msgid "The export could not be completed."
+msgstr "The export could not be completed."
+
+msgid "Value is required"
+msgstr "Value is required"

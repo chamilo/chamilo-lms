@@ -1130,14 +1130,19 @@ class ZoomPlugin extends Plugin
             return false;
         }
 
-        if (api_is_coach() || api_is_platform_admin()) {
+        if (api_is_platform_admin()) {
             return true;
         }
 
-        if ($meeting->isCourseMeeting() && api_get_course_id() && api_is_course_admin()) {
-            return true;
+        if ($meeting->isCourseMeeting()) {
+            // Callers reach this point only after the course context has been forced to the
+            // MEETING's own course/session (see zoom_plugin_restore_course_context()), so these
+            // checks are already scoped to the right course and never to one the caller chose.
+            return api_get_course_id() && (api_is_coach() || api_is_course_admin());
         }
 
+        // Personal/global (courseless) meeting: only its owner (or a platform admin, above) may
+        // manage it. A global meeting (no user, no course) has no owner, so only an admin can.
         return $meeting->isUserMeeting() && $meeting->getUser()->getId() == api_get_user_id();
     }
 

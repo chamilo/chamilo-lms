@@ -8,6 +8,12 @@ require_once __DIR__.'/config.php';
 
 
 if (!function_exists('zoom_plugin_restore_course_context')) {
+    /**
+     * Forces cid/sid/gid to the meeting's OWN course/session/group, overwriting whatever the
+     * caller supplied. A meeting must always be authorized against the course it actually belongs
+     * to, never against a course context the caller chose (e.g. a course the caller does control),
+     * or any check made afterwards (subscription, manager) would run against the wrong course.
+     */
     function zoom_plugin_restore_course_context(Meeting $meeting): string
     {
         $course = $meeting->getCourse();
@@ -15,32 +21,25 @@ if (!function_exists('zoom_plugin_restore_course_context')) {
             return '';
         }
 
-        if (!isset($_REQUEST['cid']) || empty($_REQUEST['cid'])) {
-            $_GET['cid'] = $course->getId();
-            $_REQUEST['cid'] = $course->getId();
-        }
+        $_GET['cid'] = $course->getId();
+        $_REQUEST['cid'] = $course->getId();
 
         $session = $meeting->getSession();
-        if (!isset($_REQUEST['sid']) || '' === (string) $_REQUEST['sid']) {
-            $sessionId = null !== $session ? (int) $session->getId() : 0;
-            $_GET['sid'] = $sessionId;
-            $_REQUEST['sid'] = $sessionId;
-        }
+        $sessionId = null !== $session ? (int) $session->getId() : 0;
+        $_GET['sid'] = $sessionId;
+        $_REQUEST['sid'] = $sessionId;
 
         $group = $meeting->getGroup();
-        if (!isset($_REQUEST['gid']) || '' === (string) $_REQUEST['gid']) {
-            $groupId = 0;
-            if (null !== $group) {
-                if (method_exists($group, 'getIid')) {
-                    $groupId = (int) $group->getIid();
-                } elseif (method_exists($group, 'getId')) {
-                    $groupId = (int) $group->getId();
-                }
+        $groupId = 0;
+        if (null !== $group) {
+            if (method_exists($group, 'getIid')) {
+                $groupId = (int) $group->getIid();
+            } elseif (method_exists($group, 'getId')) {
+                $groupId = (int) $group->getId();
             }
-
-            $_GET['gid'] = $groupId;
-            $_REQUEST['gid'] = $groupId;
         }
+        $_GET['gid'] = $groupId;
+        $_REQUEST['gid'] = $groupId;
 
         return api_get_cidreq();
     }
@@ -56,24 +55,28 @@ if (empty($meetingId)) {
 }
 
 $plugin = ZoomPlugin::create();
+// Looked up only by Zoom's own meetingId, never by the local sequential id: the latter is
+// enumerable (1, 2, 3, ...) and would let anyone walk through every meeting on the platform.
 /** @var Meeting|null $meeting */
 $meeting = $plugin->getMeetingRepository()->findOneBy(['meetingId' => $meetingId]);
-if (null === $meeting) {
-    $meeting = $plugin->getMeetingRepository()->find($meetingId);
-}
 if (null === $meeting) {
     api_not_allowed(true, $plugin->get_lang('MeetingNotFound'));
 }
 
 $urlExtra = '';
 if ($meeting->isCourseMeeting()) {
-    $requestWasMissingCourseContext = empty($_GET['cid'])
-        || !\array_key_exists('sid', $_GET)
-        || !\array_key_exists('gid', $_GET)
-    ;
+    $originalCid = $_GET['cid'] ?? null;
+    $originalSid = $_GET['sid'] ?? null;
+    $originalGid = $_GET['gid'] ?? null;
 
+    // The caller's own cid/sid/gid are never trusted: zoom_plugin_restore_course_context() always
+    // overwrites them with the meeting's own course/session/group before any authorization check.
     $urlExtra = zoom_plugin_restore_course_context($meeting);
-    if ($requestWasMissingCourseContext && '' !== $urlExtra && !headers_sent()) {
+    $contextChanged = (string) $originalCid !== (string) $_GET['cid']
+        || (string) $originalSid !== (string) $_GET['sid']
+        || (string) $originalGid !== (string) $_GET['gid'];
+
+    if ($contextChanged && '' !== $urlExtra && !headers_sent()) {
         header('Location: '.api_get_path(WEB_PLUGIN_PATH).'Zoom/join_meeting.php?meetingId='.$meeting->getMeetingId().'&'.$urlExtra);
         exit;
     }

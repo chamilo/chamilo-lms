@@ -8,6 +8,12 @@ require_once __DIR__.'/config.php';
 
 
 if (!function_exists('zoom_plugin_restore_course_context')) {
+    /**
+     * Forces cid/sid/gid to the meeting's OWN course/session/group, overwriting whatever the
+     * caller supplied. A meeting must always be authorized against the course it actually belongs
+     * to, never against a course context the caller chose (e.g. a course the caller does control),
+     * or any check made afterwards (subscription, manager) would run against the wrong course.
+     */
     function zoom_plugin_restore_course_context(Meeting $meeting): string
     {
         $course = $meeting->getCourse();
@@ -15,32 +21,25 @@ if (!function_exists('zoom_plugin_restore_course_context')) {
             return '';
         }
 
-        if (!isset($_REQUEST['cid']) || empty($_REQUEST['cid'])) {
-            $_GET['cid'] = $course->getId();
-            $_REQUEST['cid'] = $course->getId();
-        }
+        $_GET['cid'] = $course->getId();
+        $_REQUEST['cid'] = $course->getId();
 
         $session = $meeting->getSession();
-        if (!isset($_REQUEST['sid']) || '' === (string) $_REQUEST['sid']) {
-            $sessionId = null !== $session ? (int) $session->getId() : 0;
-            $_GET['sid'] = $sessionId;
-            $_REQUEST['sid'] = $sessionId;
-        }
+        $sessionId = null !== $session ? (int) $session->getId() : 0;
+        $_GET['sid'] = $sessionId;
+        $_REQUEST['sid'] = $sessionId;
 
         $group = $meeting->getGroup();
-        if (!isset($_REQUEST['gid']) || '' === (string) $_REQUEST['gid']) {
-            $groupId = 0;
-            if (null !== $group) {
-                if (method_exists($group, 'getIid')) {
-                    $groupId = (int) $group->getIid();
-                } elseif (method_exists($group, 'getId')) {
-                    $groupId = (int) $group->getId();
-                }
+        $groupId = 0;
+        if (null !== $group) {
+            if (method_exists($group, 'getIid')) {
+                $groupId = (int) $group->getIid();
+            } elseif (method_exists($group, 'getId')) {
+                $groupId = (int) $group->getId();
             }
-
-            $_GET['gid'] = $groupId;
-            $_REQUEST['gid'] = $groupId;
         }
+        $_GET['gid'] = $groupId;
+        $_REQUEST['gid'] = $groupId;
 
         return api_get_cidreq();
     }

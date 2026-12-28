@@ -79,11 +79,30 @@ if ($isManager) {
         case 'delete':
             $meetingId = isset($_REQUEST['meetingId']) ? (int) $_REQUEST['meetingId'] : 0;
             $meeting = $meetingId > 0 ? $plugin->getMeetingRepository()->findOneBy(['meetingId' => $meetingId]) : null;
-            if ($meeting && $meeting->isCourseMeeting()) {
+
+            $meetingSessionId = ($meeting && $meeting->getSession()) ? $meeting->getSession()->getId() : 0;
+            $meetingGroupId = ($meeting && $meeting->getGroup()) ? $meeting->getGroup()->getIid() : 0;
+            $currentSessionId = $session ? $session->getId() : 0;
+            $currentGroupId = $group ? $group->getIid() : 0;
+
+            // The meeting must belong to the course/session/group actually being browsed (not
+            // just "some course"), and the request must carry this page's own CSRF token: this
+            // was a state-changing plain GET link that deleted ANY course's meeting, checking
+            // only that it was a course meeting at all.
+            if ($meeting
+                && $meeting->isCourseMeeting()
+                && $meeting->getCourse()->getId() === $course->getId()
+                && $meetingSessionId === $currentSessionId
+                && $meetingGroupId === $currentGroupId
+                && Security::check_token('get')
+            ) {
                 $plugin->deleteMeeting($meeting, api_get_self().'?'.api_get_cidreq());
             }
             break;
     }
+
+    // A fresh token for the delete links generated below (the one checked above, if any, is spent).
+    $tpl->assign('delete_token', Security::get_token());
 
     $user = api_get_user_entity(api_get_user_id());
 

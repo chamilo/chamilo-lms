@@ -74,7 +74,7 @@
 
                                 <a
                                     class="inline-flex items-center justify-center rounded-lg bg-danger px-4 py-2 text-sm font-semibold text-white shadow-sm hover:opacity-90"
-                                    href="start.php?action=delete&meetingId={{ meeting.meetingId }}&{{ _p.web_cid_query }}"
+                                    href="start.php?action=delete&meetingId={{ meeting.meetingId }}&sec_token={{ delete_token|default('') }}&{{ _p.web_cid_query }}"
                                     onclick="javascript:if(!confirm('{{ 'AreYouSureToDelete' | get_lang }}')) return false;"
                                 >
                                     <span class="mdi mdi-delete ch-tool-icon me-1 text-white"></span>

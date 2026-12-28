@@ -4217,7 +4217,13 @@ class CourseBuilder
         }
 
         $rewrite = function (string $url): string {
-            return $this->normalizeWikiEmbeddedUrlForExport($url);
+            $exported = $this->normalizeWikiEmbeddedUrlForExport($url);
+            if ($exported !== $url && str_starts_with($exported, '/document/')) {
+                // A path only means something inside a backup: a copy goes back to what the text said.
+                $this->course->documentAddresses[$exported] ??= $url;
+            }
+
+            return $exported;
         };
 
         // src, href, poster, data

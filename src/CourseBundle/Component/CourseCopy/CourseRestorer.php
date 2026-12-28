@@ -160,6 +160,11 @@ class CourseRestorer
     private bool $documentsRestored = false;
 
     /**
+     * @var array<string, string>|null UUID of a source document => address of its copy
+     */
+    private ?array $copiedDocumentUrls = null;
+
+    /**
      * @var array<int, int>
      */
     private array $quizQuestionCategoryMap = [];
@@ -6581,7 +6586,7 @@ class CourseRestorer
                 $lp->setPath((string) $lpWrap->path);
             }
             if (method_exists($lp, 'setDescription')) {
-                $lp->setDescription($desc);
+                $lp->setDescription($this->rewriteHtmlForCourse($desc, (int) $session_id, '[lp.description]'));
             }
             if (method_exists($lp, 'setAutolaunch') && isset($lpWrap->autolaunch)) {
                 $lp->setAutolaunch((int) $lpWrap->autolaunch);
@@ -9020,7 +9025,8 @@ class CourseRestorer
         if ('' === $srcRoot || !is_dir($srcRoot)) {
             $DBG('html.rewrite.skip', ['reason' => 'No valid source root directory found']);
 
-            return $html;
+            // A copy has no files to look for: its documents are already in the course.
+            return $this->pointToCopiedDocuments($html);
         }
 
         // Make sure referenced assets exist physically under the extracted backup root.
@@ -9236,6 +9242,33 @@ class CourseRestorer
         }
 
         return $html;
+    }
+
+    /**
+     * Changes the addresses of the source documents by those of their copies.
+     */
+    private function pointToCopiedDocuments(string $html): string
+    {
+        $addresses = str_contains($html, '/document/') ? $this->course->documentAddresses ?? [] : [];
+        foreach ($addresses as $path => $address) {
+            $html = str_replace(
+                ['"'.$path.'"', "'".$path."'", '('.$path.')'],
+                ['"'.$address.'"', "'".$address."'", '('.$address.')'],
+                $html
+            );
+        }
+
+        if (!str_contains($html, '/r/document/files/')) {
+            return $html;
+        }
+
+        // The documents come first, and the map does not change after them.
+        $urls = $this->copiedDocumentUrls ?? $this->buildRestoredDocumentUuidUrlMap(Container::getDocumentRepository());
+        if ($this->documentsRestored) {
+            $this->copiedDocumentUrls = $urls;
+        }
+
+        return (string) ChamiloHelper::rewriteModernResourceUrlsWithMap($html, $urls)['html'];
     }
 
     /**

@@ -11,7 +11,11 @@ use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
+use Chamilo\CourseBundle\Entity\CAnnouncement;
 use Chamilo\CourseBundle\Entity\CDocument;
+use Chamilo\CourseBundle\Entity\CForum;
+use Chamilo\CourseBundle\Entity\CForumCategory;
+use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Repository\CDocumentRepository;
 use Chamilo\Tests\ChamiloTestTrait;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -108,6 +112,45 @@ class CourseMaintenanceRoundTripTest extends WebTestCase
         $this->assertTrue($this->json('POST', $this->target, '/recycle/execute', ['recycleOption' => 'full_recycle', 'confirm' => $this->target->getCode()])['ok']);
         $this->assertSame([], $this->titlesIn($this->target));
         $this->assertSame([self::TITLE], $this->titlesIn($this->source), 'The source keeps its own.');
+    }
+
+    /**
+     * The students of the copy cannot open the files of the source course.
+     */
+    public function testTheTextsOfACopyUseTheCopiedDocuments(): void
+    {
+        $em = $this->getEntityManager();
+        $documents = self::getContainer()->get(CDocumentRepository::class);
+        $folder = $this->addDocument('My photos & más', null, ResourceLink::VISIBILITY_PUBLISHED);
+        $url = $documents->getResourceFileUrl($this->addDocument('my photo.png', 'png', ResourceLink::VISIBILITY_PUBLISHED, $folder));
+        $text = '<p>Look</p><img src="'.$url.'" alt="p" /><a href="https://example.org/document/a.png">out</a>';
+
+        $category = (new CForumCategory())->setTitle('Cat')->setParent($this->source)->addCourseLink($this->source);
+        $em->persist($category);
+        $em->persist((new CForum())->setTitle('Forum')->setForumComment($text)->setForumCategory($category)->setParent($category)->addCourseLink($this->source));
+        $em->persist((new CAnnouncement())->setTitle('News')->setContent($text)->setParent($this->source)->addCourseLink($this->source));
+        $em->persist((new CLp())->setLpType(CLp::LP_TYPE)->setTitle('Path')->setDescription($text)->setParent($this->source)->addCourseLink($this->source));
+        $em->flush();
+
+        $this->send('POST', $this->target, '/copy/execute', ['sourceCourseId' => $this->source->getCode(), 'copyOption' => 'full_copy']);
+        $this->assertResponseIsSuccessful();
+
+        $db = $em->getConnection();
+        $copy = $db->fetchOne("SELECT d.iid FROM c_document d INNER JOIN resource_link l ON l.resource_node_id = d.resource_node_id WHERE l.c_id = ? AND d.title = 'my photo.png'", [$this->target->getId()]);
+        $newUrl = $documents->getResourceFileUrl($documents->find((int) $copy));
+        $this->assertNotSame($url, $newUrl);
+        foreach (['c_forum_forum' => 'forum_comment', 'c_announcement' => 'content', 'c_lp' => 'description'] as $table => $column) {
+            $this->assertSame(
+                [str_replace($url, $newUrl, $text)],
+                $db->fetchFirstColumn("SELECT t.$column FROM $table t INNER JOIN resource_link l ON l.resource_node_id = t.resource_node_id WHERE l.c_id = ?", [$this->target->getId()]),
+                $table,
+            );
+            $this->assertSame(
+                [$text],
+                $db->fetchFirstColumn("SELECT t.$column FROM $table t INNER JOIN resource_link l ON l.resource_node_id = t.resource_node_id WHERE l.c_id = ?", [$this->source->getId()]),
+                'The source course does not change.',
+            );
+        }
     }
 
     public function testAMoodleBackupGoesOutAndComesBack(): void

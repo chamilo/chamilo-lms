@@ -21,6 +21,7 @@ use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\MessageHelper;
 use Chamilo\CoreBundle\Helpers\NameConventionHelper;
+use Chamilo\CoreBundle\Helpers\SequenceGraphHelper;
 use Chamilo\CoreBundle\Helpers\SessionDurationHelper;
 use Chamilo\CoreBundle\Helpers\SessionLabelHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
@@ -38,7 +39,6 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\EntityRepository;
 use Essence\Essence;
 use ExtraFieldValue;
-use Graphp\GraphViz\GraphViz;
 use Security as LegacySecurity;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -66,6 +66,7 @@ class SessionController extends AbstractController
         private readonly SessionRepository $sessionRepository,
         private readonly SessionLabelHelper $sessionLabelHelper,
         private readonly SessionDurationHelper $sessionDurationHelper,
+        private readonly AccessUrlHelper $accessUrlHelper,
     ) {}
 
     #[Route(path: '/{session}/about', name: 'chamilo_core_session_about')]
@@ -77,7 +78,6 @@ class SessionController extends AbstractController
         EntityManagerInterface $em
     ): Response {
         $requestSession = $request->getSession();
-        $htmlHeadXtra[] = api_get_asset('readmore-js/readmore.js');
 
         $sessionId = $session->getId();
         $courses = [];
@@ -273,7 +273,7 @@ class SessionController extends AbstractController
             // 'sequences' => $sessionRequirements,
             'is_premium' => $sessionIsPremium,
             'show_tutor' => 'true' === $this->settingsManager->getSetting('show_session_coach', true),
-            'page_url' => api_get_path(WEB_PATH).\sprintf('sessions/%s/about/', $session->getId()),
+            'page_url' => $this->accessUrlHelper->getRequestBaseUrl().\sprintf('sessions/%s/about/', $session->getId()),
             'session_date' => $sessionDates,
             'is_subscribed' => $this->sessionRepository->isStudentInSession(
                 $session->getId(),
@@ -432,7 +432,8 @@ class SessionController extends AbstractController
         int $sessionId,
         Request $request,
         SequenceResourceRepository $repo,
-        Security $security
+        Security $security,
+        SequenceGraphHelper $graphHelper
     ): JsonResponse {
         $user = $security->getUser();
         if (!$user) {
@@ -486,9 +487,7 @@ class SessionController extends AbstractController
         if ($sequenceResource && $sequenceResource->hasGraph()) {
             $graph = $sequenceResource->getSequence()->getUnSerializeGraph();
             if (null !== $graph) {
-                $graph->setAttribute('graphviz.node.fontname', 'arial');
-                $graphviz = new GraphViz();
-                $graphImage = $graphviz->createImageSrc($graph);
+                $graphImage = $graphHelper->renderImage($graph);
             }
         }
 

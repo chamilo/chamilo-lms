@@ -15,14 +15,10 @@
 #   session-delete scenarios, plus "Edit session description setting"'s
 #   first step) is now a dead 2-line stub — moved to /admin/session-list
 #   (SessionList.vue). The Actions column icons there render as
-#   <span class="mdi mdi-delete">, not <i> (BaseButton, not raw
-#   Display::getMdiIcon() like legacy jqGrid pages) — used a tag-agnostic
-#   ".mdi-delete" selector for the two delete scenarios below. The pencil
-#   (Edit) icon on resume_session.php ITSELF, reached by following the
-#   session's own title link, is unaffected — that page is still plain
-#   legacy PHP using Display::getMdiIcon(), which does render a real <i>, so
-#   "Edit session description setting" only needed its first step's URL
-#   fixed, not its "i.mdi-pencil" selector. Also fixed the URL's own
+#   <span class="mdi mdi-delete">, not <i> (BaseButton), so the delete scenarios
+#   below use a tag-agnostic ".mdi-delete" selector. The session title opens the
+#   Vue overview, whose Edit button leads to the Vue edit form.
+#   Also fixed the URL's own
 #   "Temp+session" (lowercase s) to "Temp+Session" (matching the session's
 #   real title exactly) — /admin/session-list's keyword search does not
 #   case-insensitively match the way the old legacy session_list.php search
@@ -120,17 +116,11 @@ Feature: Session management tool
     And I wait for the page to be loaded
     When I follow "Temp Session"
     And I wait for the page to be loaded
-    And I click the "i.mdi-pencil" element
-    And I wait for the page to be loaded
-    # Unlike session_add.php's "advanced_params" (id/name-matched, see the
-    # scenario above), session_edit.php's toggle has no id/name attribute at
-    # all — only an accessible name (confirmed via a real accessibility
-    # snapshot: `button "Advanced settings"`) — so pressButton()'s id/name
-    # tiers never apply here; falls through to its text-based fallback tier
-    # instead, which needs the actual visible label, not the internal name.
-    And I press "Advanced settings"
-    And I check "Show description"
-    And I press "submit"
+    And I click the "a[href*='/admin/session-edit?id_session=']" element
+    # The edit form opens with its advanced settings shown.
+    And I wait for the element "#show_description" to appear
+    And I check "show_description"
+    And I save the session
     And I wait for the page to be loaded
     Then I should not see an error
     Then I should see "Temp Session"

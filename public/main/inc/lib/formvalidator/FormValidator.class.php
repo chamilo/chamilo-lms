@@ -244,7 +244,7 @@ EOT;
      * "range_start" and "range_end".
      *
      * @param string $name
-     * @param string $label
+     * @param string|array $label
      * @param bool   $required
      * @param array  $attributes
      */
@@ -844,7 +844,7 @@ EOT;
 
     /**
      * @param string $name
-     * @param string $label
+     * @param string|null $label
      * @param string $text
      * @param array $attributes
      *

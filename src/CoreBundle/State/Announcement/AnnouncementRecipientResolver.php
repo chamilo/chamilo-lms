@@ -165,6 +165,24 @@ final readonly class AnnouncementRecipientResolver
     }
 
     /**
+     * Selection of the users who can receive the announcements of the course. The others, such as those with an
+     * inactive account, are left out.
+     *
+     * @param int[] $userIds
+     *
+     * @return list<string>
+     */
+    public function getUserSelection(array $userIds, Course $course, ?Session $session, ?CGroup $group): array
+    {
+        $availableIds = array_keys($this->getAvailableUsers($course, $session, $group));
+
+        return array_map(
+            static fn (int $userId): string => 'USER:'.$userId,
+            array_values(array_intersect($userIds, $availableIds))
+        );
+    }
+
+    /**
      * @param array<int, string> $selection
      *
      * @return array<int, User>

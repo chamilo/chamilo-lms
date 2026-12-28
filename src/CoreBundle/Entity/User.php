@@ -27,6 +27,7 @@ use Chamilo\CoreBundle\Dto\CreateUserOnAccessUrlInput;
 use Chamilo\CoreBundle\Entity\Listener\UserListener;
 use Chamilo\CoreBundle\Filter\ExtraFieldFilter;
 use Chamilo\CoreBundle\Filter\PartialSearchOrFilter;
+use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\State\User\UserDeleteProcessor;
 use Chamilo\CoreBundle\State\UserCollectionStateProvider;
@@ -996,7 +997,7 @@ class User implements UserInterface, EquatableInterface, ResourceInterface, Reso
         }
         $classString = empty($classList) ? null : ' ['.implode(', ', $classList).']';
 
-        return api_get_person_name($this->getFirstname(), $this->getLastname()).$classString;
+        return NameConventionHelper::formatName($this->getFirstname(), $this->getLastname()).$classString;
     }
 
     public function getClasses(): Collection
@@ -1577,7 +1578,8 @@ class User implements UserInterface, EquatableInterface, ResourceInterface, Reso
             return false;
         }
 
-        return true;
+        // Closing an account ends its open sessions, as a new password does.
+        return !$user instanceof self || $this->active === $user->getActive();
     }
 
     public function getPassword(): ?string

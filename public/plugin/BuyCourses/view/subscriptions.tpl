@@ -173,8 +173,8 @@
 
                     <td class="px-6 py-4 text-center">
                         {% if buy_data %}
-                        <span class="inline-flex items-center gap-2 rounded-full bg-success-light px-3 py-1 text-xs font-semibold text-gray-90">
-                                            <em class="mdi mdi-check"></em>
+                        <span class="badge badge--success">
+                                            <em class="mdi mdi-check me-1"></em>
                                             {{ 'Yes'|get_lang }}
                                         </span>
                         {% else %}
@@ -199,7 +199,7 @@
                         {% if buy_data %}
                         <a
                                 href="{{ url('index') ~ 'plugin/BuyCourses/src/configure_subscription.php?' ~ {'id': item.id, 'type': product_type_course}|url_encode }}"
-                                class="inline-flex items-center justify-center gap-2 rounded-xl bg-info px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-info-border focus:ring-offset-2"
+                                class="inline-flex items-center justify-center gap-2 rounded-xl bg-info px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-info focus:ring-offset-2"
                         >
                             <em class="mdi mdi-wrench"></em>
                             {{ 'Configure'|get_lang }}
@@ -207,7 +207,7 @@
                         {% else %}
                         <a
                                 href="{{ url('index') ~ 'plugin/BuyCourses/src/subscription_add.php?' ~ {'id': item.id, 'type': product_type_course}|url_encode }}"
-                                class="inline-flex items-center justify-center gap-2 rounded-xl bg-info px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-info-border focus:ring-offset-2"
+                                class="inline-flex items-center justify-center gap-2 rounded-xl bg-info px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-info focus:ring-offset-2"
                         >
                             <em class="mdi mdi-wrench"></em>
                             {{ 'Configure'|get_lang }}
@@ -381,8 +381,8 @@
 
                     <td class="px-6 py-4 text-center">
                         {% if buy_data %}
-                        <span class="inline-flex items-center gap-2 rounded-full bg-success-light px-3 py-1 text-xs font-semibold text-gray-90">
-                                            <em class="mdi mdi-check"></em>
+                        <span class="badge badge--success">
+                                            <em class="mdi mdi-check me-1"></em>
                                             {{ 'Yes'|get_lang }}
                                         </span>
                         {% else %}
@@ -407,7 +407,7 @@
                         {% if buy_data %}
                         <a
                                 href="{{ url('index') ~ 'plugin/BuyCourses/src/configure_subscription.php?' ~ {'id': item.id, 'type': product_type_session}|url_encode }}"
-                                class="inline-flex items-center justify-center gap-2 rounded-xl bg-info px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-info-border focus:ring-offset-2"
+                                class="inline-flex items-center justify-center gap-2 rounded-xl bg-info px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-info focus:ring-offset-2"
                         >
                             <em class="mdi mdi-wrench"></em>
                             {{ 'Configure'|get_lang }}
@@ -415,7 +415,7 @@
                         {% else %}
                         <a
                                 href="{{ url('index') ~ 'plugin/BuyCourses/src/subscription_add.php?' ~ {'id': item.id, 'type': product_type_session}|url_encode }}"
-                                class="inline-flex items-center justify-center gap-2 rounded-xl bg-info px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-info-border focus:ring-offset-2"
+                                class="inline-flex items-center justify-center gap-2 rounded-xl bg-info px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-info focus:ring-offset-2"
                         >
                             <em class="mdi mdi-wrench"></em>
                             {{ 'Configure'|get_lang }}

@@ -55,6 +55,12 @@ class GradebookCategoryVoter extends Voter
 
         /** @var GradebookCategory $category */
         $category = $subject;
+
+        // Only the admins, granted above, change a locked category or what it contains.
+        if (self::VIEW !== $attribute && 1 === (int) $category->getLocked()) {
+            return false;
+        }
+
         $course = $category->getCourse();
 
         // Only the admins, granted above, enter a hidden course.

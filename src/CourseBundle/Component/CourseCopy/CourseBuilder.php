@@ -15,6 +15,7 @@ use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\Session as SessionEntity;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\ResourceUploadDirectory;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
 use Chamilo\CourseBundle\Component\CourseCopy\Resources\Attendance;
@@ -27,6 +28,7 @@ use Chamilo\CourseBundle\Component\CourseCopy\Resources\Thematic;
 use Chamilo\CourseBundle\Entity\CAnnouncement;
 use Chamilo\CourseBundle\Entity\CAnnouncementAttachment;
 use Chamilo\CourseBundle\Entity\CAssignment;
+use Chamilo\CourseBundle\Entity\CAssignmentRelDocument;
 use Chamilo\CourseBundle\Entity\CAssignmentSettings;
 use Chamilo\CourseBundle\Entity\CAttendance;
 use Chamilo\CourseBundle\Entity\CAttendanceCalendar;
@@ -190,7 +192,7 @@ class CourseBuilder
         $this->course = new Course();
         $this->course->code = $_course['code'];
         $this->course->type = $type;
-        $this->course->encoding = api_get_system_encoding();
+        $this->course->encoding = 'UTF-8';
         $this->course->info = $_course;
 
         /** @var EntityManagerInterface $em */
@@ -259,21 +261,14 @@ class CourseBuilder
 
         // Resolve current course entity if not provided.
         if (!$course instanceof CourseEntity) {
-            $courseInfo = api_get_course_info();
-            $courseCode = (string) ($courseInfo['code'] ?? '');
-            if ('' === $courseCode) {
+            $context = Container::getCidReqHelper();
+            $course = $context->getDoctrineCourseEntity();
+            if (!$course instanceof CourseEntity) {
                 return;
             }
 
-            /** @var CourseEntity|null $resolved */
-            $resolved = $this->em->getRepository(CourseEntity::class)->findOneBy(['code' => $courseCode]);
-            if (!$resolved instanceof CourseEntity) {
-                return;
-            }
-
-            $course = $resolved;
-            if (null === $session && api_get_session_id() > 0) {
-                $session = $this->em->getRepository(SessionEntity::class)->find(api_get_session_id());
+            if (null === $session && (int) $context->getSessionId() > 0) {
+                $session = $context->getDoctrineSessionEntity();
                 if (!$session instanceof SessionEntity) {
                     return;
                 }
@@ -351,7 +346,7 @@ class CourseBuilder
         }
 
         if (preg_match('~^[a-z][a-z0-9+.-]*:~i', $url)) {
-            $base = rtrim(api_get_path(WEB_PATH), '/').'/';
+            $base = rtrim(Container::$container->get(AccessUrlHelper::class)->getRequestBaseUrl(), '/').'/';
             if (!str_starts_with($url, $base)) {
                 return null;
             }
@@ -365,7 +360,7 @@ class CourseBuilder
 
         // Installations below a URL prefix generate root-relative resource links with that prefix.
         if (str_starts_with($path, '/') && !str_starts_with($path, '/r/document/') && !str_starts_with($path, '/document/')) {
-            $basePath = rtrim((string) parse_url(api_get_path(WEB_PATH), PHP_URL_PATH), '/');
+            $basePath = rtrim((string) parse_url(Container::$container->get(AccessUrlHelper::class)->getRequestBaseUrl(), PHP_URL_PATH), '/');
             if ('' !== $basePath && str_starts_with($path, $basePath.'/')) {
                 $path = substr($path, \strlen($basePath));
             }
@@ -990,6 +985,7 @@ class CourseBuilder
                     'audio' => (string) ($it->getAudio() ?? ''),
                     'duration' => method_exists($it, 'getDuration') ? $it->getDuration() : null,
                     'export_allowed' => method_exists($it, 'isExportAllowed') ? (bool) $it->isExportAllowed() : null,
+                    'max_time_allowed' => $it->getMaxTimeAllowed(),
                 ];
             }
 
@@ -1279,6 +1275,7 @@ class CourseBuilder
                 'type' => method_exists($e, 'getType') ? (string) $e->getType() : 'manual',
                 'visible' => method_exists($e, 'getVisible') ? (int) $e->getVisible() : 1,
                 'locked' => method_exists($e, 'getLocked') ? (int) $e->getLocked() : 0,
+                'min_score' => $e->getMinScore(),
             ];
         }
 
@@ -1290,6 +1287,9 @@ class CourseBuilder
                 'weight' => method_exists($l, 'getWeight') ? (float) $l->getWeight() : 0.0,
                 'visible' => method_exists($l, 'getVisible') ? (int) $l->getVisible() : 1,
                 'locked' => method_exists($l, 'getLocked') ? (int) $l->getLocked() : 0,
+                'min_score' => $l->getMinScore(),
+                'points_one' => $l->getPointsOne(),
+                'points_many' => $l->getPointsMany(),
             ];
         }
 
@@ -1301,6 +1301,13 @@ class CourseBuilder
             'weight' => method_exists($cat, 'getWeight') ? (float) $cat->getWeight() : 0.0,
             'visible' => method_exists($cat, 'getVisible') ? (bool) $cat->getVisible() : true,
             'locked' => method_exists($cat, 'getLocked') ? (int) $cat->getLocked() : 0,
+            'certif_min_score' => $cat->getCertifMinScore(),
+            'generate_certificates' => (bool) $cat->getGenerateCertificates(),
+            'certificate_validity_period' => $cat->getCertificateValidityPeriod(),
+            'certificate_document_id' => $cat->getCertificateTemplate()?->getIid(),
+            'is_requirement' => (bool) $cat->getIsRequirement(),
+            'default_lowest_eval_exclude' => $cat->getDefaultLowestEvalExclude(),
+            'calculation_mode' => $cat->getCalculationMode()->value,
             'evaluations' => $evaluations,
             'links' => $links,
         ];
@@ -1418,6 +1425,12 @@ class CourseBuilder
                 'student_delete_own_publication' => (bool) ($pub->getStudentDeleteOwnPublication() ?? false),
 
                 'extensions' => (string) ($pub->getExtensions() ?? ''),
+                'view_properties' => $pub->getViewProperties(),
+                'duration' => $pub->getDuration(),
+                'documents' => array_map(
+                    static fn (CAssignmentRelDocument $relation): int => (int) $relation->getDocument()->getIid(),
+                    $this->em->getRepository(CAssignmentRelDocument::class)->findBy(['publication' => $pub], ['iid' => 'ASC'])
+                ),
                 'group_category_work_id' => 0,
                 'post_group_id' => 0,
             ];
@@ -1441,6 +1454,7 @@ class CourseBuilder
                 $params['ends_on'] = $endsOn instanceof DateTimeInterface ? $endsOn->format('Y-m-d H:i:s') : null;
 
                 $params['add_to_calendar'] = ((int) ($assignment->getEventCalendarId() ?? 0)) > 0;
+                $params['event_calendar_id'] = (int) ($assignment->getEventCalendarId() ?? 0);
             } else {
                 $params['enable_qualification'] = false;
                 $params['expires_on'] = null;
@@ -2138,6 +2152,7 @@ class CourseBuilder
                 $firstComment,
                 $allDay
             );
+            $export->color = $ev->getColor();
 
             $this->course->add_resource($export);
         }
@@ -2429,6 +2444,10 @@ class CourseBuilder
             $qid = (int) $q->getIid();
             $sid = (int) $q->getSurvey()->getIid();
 
+            // The answer that shows this question, by its place: the options have no identifier in a backup.
+            $parentOptions = $q->getParent()?->getOptions()->getValues() ?? [];
+            $parentOptionPosition = array_search($q->getParentOption(), $parentOptions, true);
+
             $answers = [];
             foreach ($q->getOptions() as $opt) {
                 /** @var CSurveyQuestionOption $opt */
@@ -2449,6 +2468,9 @@ class CourseBuilder
                 'shared_question_id' => $q->getSharedQuestionId(),
                 'max_value' => $q->getMaxValue(),
                 'is_required' => (bool) $q->isMandatory(),
+                'source_question_id' => $qid,
+                'parent_question_id' => $q->getParent()?->getIid(),
+                'parent_option_position' => false === $parentOptionPosition ? null : $parentOptionPosition,
                 'answers' => $answers,
             ];
 
@@ -3160,6 +3182,7 @@ class CourseBuilder
                 'forum_of_group' => '0',
                 'forum_group_public_private' => 'public',
                 'moderated' => (int) ($f->isModerated() ? 1 : 0),
+                'locked' => $f->getLocked(),
                 'start_time' => $this->fmtDate($f->getStartTime()),
                 'end_time' => $this->fmtDate($f->getEndTime()),
             ];
@@ -3226,6 +3249,8 @@ class CourseBuilder
                 'thread_qualify_max' => (float) $t->getThreadQualifyMax(),
                 'thread_weight' => (float) $t->getThreadWeight(),
                 'thread_peer_qualify' => (int) ($t->isThreadPeerQualify() ? 1 : 0),
+                'locked' => $t->getLocked(),
+                'thread_close_date' => $this->fmtDate($t->getThreadCloseDate()),
             ];
 
             $legacyCourse->resources[RESOURCE_FORUMTOPIC][$id] =
@@ -4223,7 +4248,13 @@ class CourseBuilder
         }
 
         $rewrite = function (string $url): string {
-            return $this->normalizeWikiEmbeddedUrlForExport($url);
+            $exported = $this->normalizeWikiEmbeddedUrlForExport($url);
+            if ($exported !== $url && str_starts_with($exported, '/document/')) {
+                // A path only means something inside a backup: a copy goes back to what the text said.
+                $this->course->documentAddresses[$exported] ??= $url;
+            }
+
+            return $exported;
         };
 
         // src, href, poster, data

@@ -8,11 +8,13 @@ namespace Chamilo\CoreBundle\Service\User;
 
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UserRelUser;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\MessageHelper;
 use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
+use Chamilo\CoreBundle\Service\Message\OutgoingMessage;
 use Database;
 use Doctrine\ORM\EntityManagerInterface;
-use MessageManager;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
@@ -25,6 +27,8 @@ final class StudentBossAssigner
         private readonly UserRepository $userRepository,
         private readonly NameConventionHelper $nameConventionHelper,
         private readonly TranslatorInterface $translator,
+        private readonly MessageHelper $messageHelper,
+        private readonly AccessUrlHelper $accessUrlHelper,
     ) {}
 
     /**
@@ -99,16 +103,16 @@ final class StudentBossAssigner
         $locale = $boss->getLocale();
         $name = $this->nameConventionHelper->getCompleteName($student);
         // Absolute: the message is also sent by e-mail.
-        $url = api_get_path(WEB_PATH).'reporting/learners/'.$student->getId();
+        $url = $this->accessUrlHelper->getCurrentBaseUrl().'reporting/learners/'.$student->getId();
 
-        MessageManager::send_message_simple(
-            $boss->getId(),
+        $this->messageHelper->send(new OutgoingMessage(
+            (int) $boss->getId(),
             \sprintf($this->translator->trans('You have been assigned the learner %s', [], 'messages', $locale), $name),
             \sprintf(
                 $this->translator->trans('You have been assigned the learner %s with url %s', [], 'messages', $locale),
                 $name,
                 '<a href="'.$url.'">'.$url.'</a>'
             )
-        );
+        ));
     }
 }

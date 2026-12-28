@@ -44,7 +44,7 @@ final class CourseCalendarExport
             ?? [];
 
         $out = [];
-        foreach ((array) $bag as $maybe) {
+        foreach ((array) $bag as $id => $maybe) {
             $o = $this->unwrap($maybe);
             if (!$o) continue;
 
@@ -55,6 +55,7 @@ final class CourseCalendarExport
             $dur   = ($te !== null && $te > $ts) ? ($te - $ts) : 0;
 
             $out[] = [
+                'id'           => (int) $id,
                 'name'         => $title,
                 'description'  => $desc,
                 'format'       => 1,
@@ -85,7 +86,7 @@ final class CourseCalendarExport
         $xml .= '<events>'.$eol;
 
         foreach ($events as $e) {
-            $xml .= '  <event>'.$eol;
+            $xml .= '  <event id="'.(int)$e['id'].'">'.$eol;
             $xml .= '    <name>'.htmlspecialchars($e['name'], ENT_QUOTES|ENT_SUBSTITUTE, 'UTF-8').'</name>'.$eol;
             $xml .= '    <description><![CDATA['.($e['description'] ?? '').']]></description>'.$eol;
             $xml .= '    <format>'.(int)$e['format'].'</format>'.$eol;

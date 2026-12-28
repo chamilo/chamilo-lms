@@ -579,7 +579,7 @@ final readonly class GradebookOverviewProvider implements ProviderInterface
             }
         }
 
-        $templateDocument = $category->getDocument();
+        $templateDocument = $category->getCertificateTemplate();
 
         return [
             'id' => (int) $category->getId(),

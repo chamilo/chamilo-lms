@@ -31,7 +31,7 @@
       v-if="!groupInfo.isMember"
       class="text-center"
     >
-      <div v-if="![4, 3].includes(groupInfo.role)">
+      <div v-if="groupInfo.role !== 3">
         <BaseButton
           :label="t('Join group')"
           class="mt-4"
@@ -40,7 +40,7 @@
           @click="joinGroup"
         />
       </div>
-      <div v-else-if="groupInfo.role === 3">
+      <div v-else>
         <BaseButton
           :label="t('You have been invited to join this group')"
           class="mt-4"
@@ -103,6 +103,16 @@
         @click="joinGroup"
       />
     </div>
+    <div v-else>
+      <p>{{ t("You already sent an invitation") }}</p>
+      <BaseButton
+        :label="t('Cancel request')"
+        class="mt-4"
+        icon="close"
+        type="danger"
+        @click="cancelRequest"
+      />
+    </div>
   </div>
 </template>
 
@@ -130,6 +140,19 @@ const joinGroup = async (delta) => {
     }
   } catch (error) {
     console.error("Error joining the group:", error)
+  }
+}
+
+/**
+ * Withdraws the request of the current user to join the closed group.
+ * @returns {Promise<void>}
+ */
+const cancelRequest = async () => {
+  try {
+    await socialService.denyGroupInvitation(user.value.id, groupInfo.value.id)
+    await loadGroup(groupInfo.value.id)
+  } catch (error) {
+    console.error("Error withdrawing the request:", error)
   }
 }
 onMounted(async () => {

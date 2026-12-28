@@ -200,7 +200,7 @@
                 v-if="selectedType === 'image'"
                 :src="previewUrl"
                 class="block max-w-full rounded"
-                alt="Generated preview"
+                :alt="t('Generated preview')"
               />
 
               <video

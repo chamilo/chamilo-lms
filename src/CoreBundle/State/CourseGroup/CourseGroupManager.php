@@ -606,7 +606,7 @@ final readonly class CourseGroupManager
             }
             $officialCode = trim((string) ($userData['official_code'] ?? ''));
             $username = trim((string) ($userData['username'] ?? ''));
-            $completeName = api_get_person_name((string) $userData['firstname'], (string) $userData['lastname']);
+            $completeName = NameConventionHelper::formatName((string) $userData['firstname'], (string) $userData['lastname']);
             if ('' === $completeName) {
                 $completeName = '' !== $username ? $username : (string) $userId;
             }

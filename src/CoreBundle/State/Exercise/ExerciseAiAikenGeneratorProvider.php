@@ -17,6 +17,7 @@ use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
 use Chamilo\CoreBundle\Service\Ai\AiPdfProcessor;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CDocument;
+use Chamilo\CourseBundle\Settings\SettingsCourseManager;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -38,6 +39,7 @@ final readonly class ExerciseAiAikenGeneratorProvider implements ProviderInterfa
         private IsAllowedToEditHelper $isAllowedToEditHelper,
         private AiProviderFactory $aiProviderFactory,
         private AiPdfProcessor $aiPdfProcessor,
+        private SettingsCourseManager $courseSettings,
     ) {}
 
     /**
@@ -89,29 +91,14 @@ final readonly class ExerciseAiAikenGeneratorProvider implements ProviderInterfa
 
     private function isCourseSettingEnabled(Course $course, string $settingName): bool
     {
-        if (!\function_exists('api_get_course_setting')) {
-            return false;
-        }
-
-        $value = api_get_course_setting($settingName, $course);
+        $value = $this->courseSettings->getSettingOfCourse((int) $course->getId(), $settingName);
 
         return \in_array(strtolower((string) $value), ['1', 'true', 'yes', 'on'], true);
     }
 
     private function getCourseLanguage(Course $course): string
     {
-        if (!\function_exists('api_get_course_info_by_id')) {
-            return 'en';
-        }
-
-        $courseInfo = api_get_course_info_by_id((int) $course->getId());
-        if (!\is_array($courseInfo)) {
-            return 'en';
-        }
-
-        $language = trim((string) ($courseInfo['language'] ?? ''));
-
-        return '' !== $language ? $language : 'en';
+        return trim((string) $course->getCourseLanguage()) ?: 'en';
     }
 
     /**

@@ -116,6 +116,35 @@ class TrackELoginRepository extends ServiceEntityRepository
     }
 
     /**
+     * @return string|null date and time in UTC
+     */
+    public function getFirstLoginDate(int $userId): ?string
+    {
+        return $this->getLoginDate($userId, 'MIN');
+    }
+
+    /**
+     * @return string|null date and time in UTC
+     */
+    public function getLastLoginDate(int $userId): ?string
+    {
+        return $this->getLoginDate($userId, 'MAX');
+    }
+
+    private function getLoginDate(int $userId, string $function): ?string
+    {
+        $sql = 'SELECT '.$function.'(login_date) FROM track_e_login WHERE login_user_id = :userId';
+        $parameters = ['userId' => $userId];
+        // Connections recorded before access_url_id existed are NULL and still count.
+        if ($this->accessUrlHelper->isMultiple()) {
+            $sql .= ' AND (access_url_id = :urlId OR access_url_id IS NULL)';
+            $parameters['urlId'] = (int) $this->accessUrlHelper->getCurrent()?->getId();
+        }
+
+        return $this->getEntityManager()->getConnection()->fetchOne($sql, $parameters) ?: null;
+    }
+
+    /**
      * Activity and logout on one access URL must not extend a connection opened on another one.
      */
     private function findLastOnCurrentUrl(int $userId): ?TrackELogin

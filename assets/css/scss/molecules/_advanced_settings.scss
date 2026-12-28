@@ -4,7 +4,7 @@
     @apply my-3;
 
     &__toggle {
-      @apply inline-flex items-center gap-2 text-sm font-semibold text-primary hover:text-primary-gradient;
+      @apply inline-flex items-center gap-2 text-sm font-semibold text-primary hover:text-primary-hover;
     }
 
     &__panel {

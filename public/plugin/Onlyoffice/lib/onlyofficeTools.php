@@ -15,7 +15,14 @@
  * limitations under the License.
  */
 
+use Chamilo\CoreBundle\Entity\Session;
+use Chamilo\CoreBundle\Entity\TrackEAttempt;
 use Chamilo\CoreBundle\Entity\TrackEExercise;
+use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\SessionVisibilityHelper;
+use Chamilo\CourseBundle\Entity\CQuiz;
+use Chamilo\CourseBundle\Entity\CQuizQuestion;
+use Chamilo\CourseBundle\Entity\CQuizQuestionCategory;
 
 class OnlyofficeTools
 {
@@ -300,21 +307,30 @@ class OnlyofficeTools
     }
 
     /**
-     * Whether an exercise attempt's OnlyOffice answer file may still be EDITED: the attempt must
-     * still be 'incomplete' (not yet submitted/graded) and, for a timed exercise, still within
-     * its own time window. Shared by editor.php (whether to issue an edit-capable session) and
-     * callback.php (re-checked before actually saving) - neither trusts the caller-supplied
-     * readOnly GET parameter, nor the hash's own canEdit claim alone, for this decision: an
-     * attempt that was still open when the hash was issued can be graded, or simply time out,
+     * Whether an exercise attempt's OnlyOffice answer file may still be EDITED. Mirrors the same
+     * "can this answer still be saved" gates ExerciseRuntimeAnswerProcessor enforces for every
+     * other question type, so the OnlyOffice-specific save path cannot be used to bypass them:
+     *  - the attempt must still be 'incomplete' (not yet submitted/graded);
+     *  - neither the attempt's own time limit (expiredTimeControl) nor the quiz's own
+     *    start/end window may have passed;
+     *  - the session, if any, must not be READ_ONLY for the attempt's own user;
+     *  - when $questionId is given, the per-question "prevent backwards navigation" and
+     *    "blocked category" locks must not already be set for it.
+     *
+     * Shared by editor.php (whether to issue an edit-capable session) and callback.php (re-checked
+     * before actually saving) - neither trusts the caller-supplied readOnly GET parameter, nor the
+     * hash's own canEdit claim alone, for this decision: an attempt that was still open when the
+     * hash was issued can be graded, reach its own time limit, or have its session turn read-only,
      * before the save request actually arrives.
      */
-    public static function exerciseAttemptIsStillEditable(int $exeId): bool
+    public static function exerciseAttemptIsStillEditable(int $exeId, int $questionId = 0): bool
     {
         if ($exeId <= 0) {
             return false;
         }
 
         try {
+            /** @var TrackEExercise|null $attempt */
             $attempt = Database::getManager()->find(TrackEExercise::class, $exeId);
             if (null === $attempt) {
                 return false;
@@ -324,8 +340,37 @@ class OnlyofficeTools
                 return false;
             }
 
+            $now = new DateTime();
+
             $expiredTimeControl = $attempt->getExpiredTimeControl();
-            if (null !== $expiredTimeControl && $expiredTimeControl < new DateTime()) {
+            if (null !== $expiredTimeControl && $expiredTimeControl < $now) {
+                return false;
+            }
+
+            $quiz = $attempt->getQuiz();
+            if (null === $quiz) {
+                return false;
+            }
+
+            if (null !== $quiz->getStartTime() && $quiz->getStartTime() > $now) {
+                return false;
+            }
+
+            if (null !== $quiz->getEndTime() && $quiz->getEndTime() < $now) {
+                return false;
+            }
+
+            $session = $attempt->getSession();
+            if (null !== $session) {
+                $visibility = Container::$container->get(SessionVisibilityHelper::class)
+                    ->getSessionVisibility($session, $attempt->getUser())
+                ;
+                if (Session::READ_ONLY === $visibility) {
+                    return false;
+                }
+            }
+
+            if ($questionId > 0 && !self::questionStillAcceptsAnswer($attempt, $quiz, $questionId)) {
                 return false;
             }
 
@@ -333,6 +378,87 @@ class OnlyofficeTools
         } catch (Throwable $exception) {
             return false;
         }
+    }
+
+    /**
+     * Resolve the TrackEAttempt that an OnlyOffice answer resource node belongs to, directly from
+     * the database - never from a claim inside the signed hash, which a caller only partially
+     * controls the issuing of and which could otherwise be omitted to skip the check entirely.
+     * Returns null for a resource node that is not a student attempt file at all (a regular
+     * document, or an exercise question's own template file), which legitimately has no
+     * editability gate to apply here.
+     */
+    public static function findAttemptOwningResourceNode(int $resourceNodeId): ?TrackEAttempt
+    {
+        if ($resourceNodeId <= 0) {
+            return null;
+        }
+
+        try {
+            $attempt = Database::getManager()->createQueryBuilder()
+                ->select('attempt')
+                ->from(TrackEAttempt::class, 'attempt')
+                ->innerJoin('attempt.attemptFiles', 'attemptFile')
+                ->andWhere('IDENTITY(attemptFile.resourceNode) = :resourceNodeId')
+                ->setParameter('resourceNodeId', $resourceNodeId)
+                ->setMaxResults(1)
+                ->getQuery()
+                ->getOneOrNullResult()
+            ;
+
+            return $attempt instanceof TrackEAttempt ? $attempt : null;
+        } catch (Throwable $exception) {
+            return null;
+        }
+    }
+
+    /**
+     * The per-question "prevent backwards navigation" and "blocked category" locks
+     * ExerciseRuntimeAnswerProcessor enforces - read directly from the attempt's own tracking
+     * fields, no quiz-runtime service needed.
+     */
+    private static function questionStillAcceptsAnswer(TrackEExercise $attempt, CQuiz $quiz, int $questionId): bool
+    {
+        $questionIds = self::parseIdList((string) $attempt->getDataTracking());
+
+        if (1 === $quiz->getPreventBackwards() && [] !== $questionIds) {
+            $index = array_search($questionId, $questionIds, true);
+            if (false !== $index && $index < $attempt->getStepsCounter()) {
+                return false;
+            }
+        }
+
+        $blockedCategories = self::parseIdList((string) $attempt->getBlockedCategories());
+        if ([] !== $blockedCategories) {
+            $question = Database::getManager()->getRepository(CQuizQuestion::class)->find($questionId);
+            if ($question instanceof CQuizQuestion) {
+                foreach ($question->getCategories() as $category) {
+                    if ($category instanceof CQuizQuestionCategory
+                        && null !== $category->getIid()
+                        && in_array((int) $category->getIid(), $blockedCategories, true)
+                    ) {
+                        return false;
+                    }
+                }
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * @return array<int, int>
+     */
+    private static function parseIdList(string $value): array
+    {
+        if ('' === trim($value)) {
+            return [];
+        }
+
+        return array_values(array_filter(array_map(
+            static fn (string $id): int => (int) trim($id),
+            explode(',', $value)
+        )));
     }
 
     /**

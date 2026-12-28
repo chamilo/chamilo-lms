@@ -179,7 +179,7 @@ if (!empty($resourceNodeId)) {
     // readOnly GET parameter, which a student could simply omit to reopen and overwrite an
     // already-graded answer file.
     $canEdit = $isOwnStudentAttemptFile
-        ? OnlyofficeTools::exerciseAttemptIsStillEditable((int) $exeId)
+        ? OnlyofficeTools::exerciseAttemptIsStillEditable((int) $exeId, (int) $questionId)
         : (empty($isReadOnly) && !$isExercisePreview);
 
     $resolvedC2 = resolveResourceNodeSourceFromC2ForEditor($resourceNodeId);
@@ -215,11 +215,6 @@ if (!empty($resourceNodeId)) {
         }
         if (!empty($isReadOnly)) {
             $trackPayload['readOnly'] = 1;
-        }
-        if ($isOwnStudentAttemptFile) {
-            // So callback.php can re-check, at save time, that the attempt is STILL editable -
-            // the hash's own canEdit claim only reflects the attempt's state when it was issued.
-            $trackPayload['exeId'] = (int) $exeId;
         }
 
         $downloadHash = $jwtManager->getHash($downloadPayload);

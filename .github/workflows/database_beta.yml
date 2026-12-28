@@ -1,0 +1,258 @@
+name: Database beta (SQL Server, Oracle) 🗄️
+
+# Chamilo is developed and supported on MySQL/MariaDB (see playwright.yml and phpunit.yml). SQL Server and Oracle are
+# BETA: the web installer offers them for a new installation, and the platform has been run on them, but plugins and
+# upgrades are not supported. This workflow keeps that beta from breaking silently. It is deliberately minimal: for
+# each system, one job that
+#
+#   1. starts the database as a service container,
+#   2. installs Chamilo through the web wizard (tests/playwright/features/installDatabaseBeta.feature), which also
+#      proves the installer offers the system, creates the whole schema and ends with a working portal,
+#   3. runs tests/playwright/features/databaseBeta.feature: log in, read the administration lists, create a course,
+#      create content in it (announcement, link, test), create a user, delete the course.
+#
+# It does not run the rest of the Playwright suite or the PHPUnit suite on these systems: both are written for MySQL
+# and are run on the beta systems by hand. Add scenarios to databaseBeta.feature (tag @databasebeta) to widen it.
+#
+# Two PHP extensions are not packaged by the distribution:
+#  - pdo_sqlsrv: shivammathur/setup-php builds it, but only installs unixodbc-dev; the Microsoft ODBC Driver 18 for SQL
+#    Server comes from Microsoft's repository, installed by the first steps of the job.
+#  - oci8: shivammathur/setup-php installs Oracle Instant Client and builds the extension itself.
+#
+# Unlike playwright.yml this uses PHP's built-in web server (.github/ci-router.php) instead of Apache: nothing here
+# needs mod_php, and one process is enough for a single browser. The server starts with the installer's default
+# administrator password set (see public/main/install/index.php), as the Apache virtual host of playwright.yml does.
+#
+# NOT YET RUN ON GITHUB: every command of it was run, in the same order, against throwaway containers with the same
+# images, passwords and grants on a developer machine (the web installer and the databaseBeta scenarios passed there on
+# both systems). What that could not check is the runner itself: the Microsoft ODBC repository, shivammathur/setup-php
+# building pdo_sqlsrv and oci8, and the service container start-up. The first run on GitHub may need adjusting there.
+
+on:
+    push:
+        branches: [ master ]
+    pull_request:
+        paths:
+            - '.github/workflows/database_beta.yml'
+            - '.github/ci-router.php'
+            - 'src/CoreBundle/Doctrine/**'
+            - 'src/CoreBundle/Installer/**'
+            - 'src/CoreBundle/Session/**'
+            - 'public/main/install/**'
+            - 'public/main/inc/lib/database.lib.php'
+            - 'assets/vue/components/installer/**'
+            - 'assets/vue/AppInstaller.vue'
+            - 'tests/playwright/features/databaseBeta.feature'
+            - 'tests/playwright/features/installDatabaseBeta.feature'
+            - 'composer.lock'
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+# Cancel a still-running job when a newer commit lands on the same branch.
+# Pushes to master are exempt, so every commit there keeps its own result.
+concurrency:
+    group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+    cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
+
+env:
+    BASE_URL: http://127.0.0.1:8000
+
+jobs:
+    sqlserver:
+        name: SQL Server (beta), PHP 8.3
+        runs-on: ubuntu-24.04
+        timeout-minutes: 75
+
+        services:
+            mssql:
+                image: mcr.microsoft.com/mssql/server:2022-latest
+                env:
+                    ACCEPT_EULA: Y
+                    # The password of the throwaway container; installDatabaseBeta.feature uses the same one.
+                    MSSQL_SA_PASSWORD: Chamilo_Beta_2026
+                ports:
+                    - 1433:1433
+                options: >-
+                    --health-cmd "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P Chamilo_Beta_2026 -Q 'SELECT 1'"
+                    --health-interval 10s
+                    --health-timeout 5s
+                    --health-retries 18
+
+        steps:
+            -   uses: actions/checkout@v7
+
+            -   name: Install the Microsoft ODBC Driver 18 for SQL Server
+                run: |
+                    curl -sSL -O https://packages.microsoft.com/config/ubuntu/24.04/packages-microsoft-prod.deb
+                    sudo dpkg -i packages-microsoft-prod.deb
+                    rm packages-microsoft-prod.deb
+                    sudo apt-get update
+                    sudo ACCEPT_EULA=Y apt-get install -y msodbcsql18 unixodbc-dev
+
+            -   name: Setup PHP, with composer and extensions
+                uses: shivammathur/setup-php@v2
+                with:
+                    php-version: '8.3'
+                    extensions: bcmath, ctype, curl, dom, gd, iconv, intl, json, mbstring, pdo_sqlsrv, sqlsrv, soap, xml, zip
+                    tools: composer
+                    ini-values: post_max_size=256M, max_execution_time=600, memory_limit=4096M, date.timezone=Europe/Paris
+                env:
+                    fail-fast: true
+
+            -   name: Check the extension and the connection
+                run: |
+                    php -m | grep -i pdo_sqlsrv
+                    php -r '$p = new PDO("sqlsrv:Server=127.0.0.1,1433;TrustServerCertificate=yes", "sa", "Chamilo_Beta_2026"); echo $p->query("SELECT @@VERSION")->fetchColumn(), PHP_EOL;'
+
+            -   name: Install dependencies with composer
+                run: composer install --no-progress
+
+            -   name: Install assets
+                run: php bin/console assets:install
+
+            -   name: Install JS dependencies and build the front end
+                run: |
+                    sudo corepack enable
+                    yarn install
+                    yarn run encore production
+
+            -   name: Install Playwright browsers
+                run: yarn playwright install --with-deps chromium
+
+            -   name: Start the web server
+                run: |
+                    chmod -R 777 var config public
+                    CHAMILO_INSTALLER_DEFAULT_ADMIN_PASSWORD=admin PHP_CLI_SERVER_WORKERS=4 \
+                        nohup php -d memory_limit=-1 -d max_execution_time=0 -S 127.0.0.1:8000 -t public .github/ci-router.php > web-server.log 2>&1 &
+                    for i in $(seq 1 30); do curl -s -o /dev/null http://127.0.0.1:8000/main/install/index.php && break; sleep 2; done
+                    curl -s -o /dev/null -w "installer page: %{http_code}\n" http://127.0.0.1:8000/main/install/index.php
+
+            -   name: Install Chamilo on SQL Server through the wizard
+                run: yarn test:playwright:install:sqlserver
+
+            # The same switch as playwright.yml: the portal runs in production mode, which is also how it is deployed.
+            -   name: Switch to production mode
+                run: |
+                    sed -i "s/APP_ENV='dev'/APP_ENV='prod'/g" .env
+                    sed -i "s/APP_DEBUG='1'/APP_DEBUG='0'/g" .env
+                    php bin/console cache:clear
+                    chmod -R 777 var
+
+            -   name: Basic scenarios on SQL Server
+                run: yarn test:playwright:databasebeta
+
+            -   name: Keep the reports and the logs
+                if: failure()
+                uses: actions/upload-artifact@v7
+                with:
+                    name: sqlserver-reports
+                    path: |
+                        test-results/
+                        playwright-report/
+                        web-server.log
+                        var/log/
+                    if-no-files-found: ignore
+                    retention-days: 7
+
+    oracle:
+        name: Oracle (beta), PHP 8.3
+        runs-on: ubuntu-24.04
+        timeout-minutes: 90
+
+        steps:
+            -   uses: actions/checkout@v7
+
+            # The faststart image ships a ready database (about 30 seconds to start instead of several minutes).
+            # A service container cannot run a command once the database is up, and the schema owner must exist
+            # with the right privileges before the wizard runs (Oracle has no CREATE DATABASE for a web application):
+            # the container is started here, and the user is created and granted by the first command after it is ready.
+            -   name: Start Oracle Database Free
+                run: |
+                    docker run -d --name oracle -p 1521:1521 \
+                        -e ORACLE_PASSWORD=Oracle_Beta_2026 \
+                        -e APP_USER=chamilo -e APP_USER_PASSWORD=chamilo_beta \
+                        gvenzl/oracle-free:23-slim-faststart
+                    for i in $(seq 1 90); do
+                        docker logs oracle 2>&1 | grep -q "DATABASE IS READY TO USE!" && break
+                        sleep 10
+                    done
+                    docker logs oracle 2>&1 | tail -n 5
+                    docker logs oracle 2>&1 | grep -q "DATABASE IS READY TO USE!"
+
+            # The image already creates the user; the grants are repeated so that the job does not depend on exactly
+            # which ones the image gives (these are the ones the installation was tested with).
+            -   name: Give the schema owner what the installation needs
+                run: |
+                    docker exec -i oracle sqlplus -s / as sysdba <<'SQL'
+                    ALTER SESSION SET CONTAINER = FREEPDB1;
+                    GRANT CONNECT, RESOURCE, UNLIMITED TABLESPACE TO chamilo;
+                    EXIT
+                    SQL
+
+            -   name: Setup PHP, with composer and extensions
+                uses: shivammathur/setup-php@v2
+                with:
+                    php-version: '8.3'
+                    extensions: bcmath, ctype, curl, dom, gd, iconv, intl, json, mbstring, oci8, soap, xml, zip
+                    tools: composer
+                    ini-values: post_max_size=256M, max_execution_time=600, memory_limit=4096M, date.timezone=Europe/Paris
+                env:
+                    fail-fast: true
+
+            -   name: Check the extension and the connection
+                run: |
+                    php -m | grep -i oci8
+                    php -r '$c = oci_connect("chamilo", "chamilo_beta", "127.0.0.1:1521/FREEPDB1"); if (!$c) { $e = oci_error(); echo $e["message"], PHP_EOL; exit(1); } echo "connected", PHP_EOL;'
+
+            -   name: Install dependencies with composer
+                run: composer install --no-progress
+
+            -   name: Install assets
+                run: php bin/console assets:install
+
+            -   name: Install JS dependencies and build the front end
+                run: |
+                    sudo corepack enable
+                    yarn install
+                    yarn run encore production
+
+            -   name: Install Playwright browsers
+                run: yarn playwright install --with-deps chromium
+
+            -   name: Start the web server
+                run: |
+                    chmod -R 777 var config public
+                    CHAMILO_INSTALLER_DEFAULT_ADMIN_PASSWORD=admin PHP_CLI_SERVER_WORKERS=4 \
+                        nohup php -d memory_limit=-1 -d max_execution_time=0 -S 127.0.0.1:8000 -t public .github/ci-router.php > web-server.log 2>&1 &
+                    for i in $(seq 1 30); do curl -s -o /dev/null http://127.0.0.1:8000/main/install/index.php && break; sleep 2; done
+                    curl -s -o /dev/null -w "installer page: %{http_code}\n" http://127.0.0.1:8000/main/install/index.php
+
+            # Creating the schema takes several minutes on Oracle (about 400 tables with a trigger and a sequence
+            # each); the scenario waits up to 30 minutes.
+            -   name: Install Chamilo on Oracle through the wizard
+                run: yarn test:playwright:install:oracle
+
+            -   name: Switch to production mode
+                run: |
+                    sed -i "s/APP_ENV='dev'/APP_ENV='prod'/g" .env
+                    sed -i "s/APP_DEBUG='1'/APP_DEBUG='0'/g" .env
+                    php bin/console cache:clear
+                    chmod -R 777 var
+
+            -   name: Basic scenarios on Oracle
+                run: yarn test:playwright:databasebeta
+
+            -   name: Keep the reports and the logs
+                if: failure()
+                uses: actions/upload-artifact@v7
+                with:
+                    name: oracle-reports
+                    path: |
+                        test-results/
+                        playwright-report/
+                        web-server.log
+                        var/log/
+                    if-no-files-found: ignore
+                    retention-days: 7

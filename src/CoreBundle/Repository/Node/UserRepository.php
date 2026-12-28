@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Repository\Node;
 
 use Chamilo\CoreBundle\Entity\AccessUrl;
+use Chamilo\CoreBundle\Entity\AccessUrlRelUser;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\ExtraField;
@@ -20,10 +21,10 @@ use Chamilo\CoreBundle\Entity\Tag;
 use Chamilo\CoreBundle\Entity\TrackELogin;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UserCareer;
-use Chamilo\CoreBundle\Entity\Usergroup;
 use Chamilo\CoreBundle\Entity\UsergroupRelUser;
 use Chamilo\CoreBundle\Entity\UserRelTag;
 use Chamilo\CoreBundle\Entity\UserRelUser;
+use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\QueryCacheHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
@@ -1313,30 +1314,35 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
     {
         $entityManager = $this->getEntityManager();
 
-        $subQueryBuilder = $entityManager->createQueryBuilder();
-        $subQuery = $subQueryBuilder
+        $friends = $entityManager->createQueryBuilder()
+            ->select('IDENTITY(relation.friend)')
+            ->from(UserRelUser::class, 'relation')
+            ->where('relation.user = :userId')
+            ->andWhere('relation.relationType IN (:friendTypes)')
+            ->getDQL()
+        ;
+
+        // Anyone already related to the group is left out: inviting them again would reset their role.
+        $inGroup = $entityManager->createQueryBuilder()
             ->select('IDENTITY(ugr.user)')
             ->from(UsergroupRelUser::class, 'ugr')
-            ->where('ugr.usergroup = :subGroupId')
-            ->andWhere('ugr.relationType IN (:subRelationTypes)')
+            ->where('ugr.usergroup = :groupId')
             ->getDQL()
         ;
 
         $queryBuilder = $entityManager->createQueryBuilder();
-        $query = $queryBuilder
+
+        return $queryBuilder
             ->select('u')
             ->from(User::class, 'u')
-            ->leftJoin('u.friendsWithMe', 'uruf')
-            ->leftJoin('u.friends', 'urut')
-            ->where('uruf.friend = :userId OR urut.user = :userId')
-            ->andWhere($queryBuilder->expr()->notIn('u.id', $subQuery))
+            ->where($queryBuilder->expr()->in('u.id', $friends))
+            ->andWhere($queryBuilder->expr()->notIn('u.id', $inGroup))
             ->setParameter('userId', $userId)
-            ->setParameter('subGroupId', $groupId)
-            ->setParameter('subRelationTypes', [Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION])
+            ->setParameter('groupId', $groupId)
+            ->setParameter('friendTypes', [UserRelUser::USER_RELATION_TYPE_FRIEND, UserRelUser::USER_RELATION_TYPE_GOODFRIEND])
             ->getQuery()
+            ->getResult()
         ;
-
-        return $query->getResult();
     }
 
     public function getExtraUserData(int $userId, bool $prefix = false, bool $allVisibility = true, bool $splitMultiple = false, ?int $fieldFilter = null): array
@@ -1814,12 +1820,12 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
             ];
         }
 
-        $me = api_get_user_info();
-        if (!empty($me['id'])) {
+        $me = Container::$container->get(UserHelper::class)->getCurrent();
+        if (null !== $me) {
             return [
-                'id' => (string) $me['id'],
-                'username' => (string) ($me['username'] ?? ''),
-                'email' => (string) ($me['email'] ?? ''),
+                'id' => (string) $me->getId(),
+                'username' => $me->getUsername(),
+                'email' => (string) $me->getEmail(),
             ];
         }
 
@@ -2012,11 +2018,73 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
               AND ef_filter.id = :extraFieldId
               AND ef_filter.itemType = :filterItemType
               AND ef_filter.filter = true
-              AND efv_filter.fieldValue = :extraFieldValue
+              AND efv_filter.fieldValue LIKE :extraFieldValue ESCAPE \'!\'
         )')
             ->setParameter('extraFieldId', $extraFieldId)
             ->setParameter('filterItemType', ExtraField::USER_FIELD_TYPE)
-            ->setParameter('extraFieldValue', $extraFieldValue, Types::STRING)
+            // LIKE with nothing to match but the value itself: an equality on the text of a field cannot be asked of
+            // Oracle, which stores it as a CLOB.
+            ->setParameter('extraFieldValue', preg_replace('/([!%_])/', '!$1', $extraFieldValue), Types::STRING)
         ;
+    }
+
+    /**
+     * Users whose last name starts with the letters, without the deleted ones nor the anonymous user.
+     *
+     * @param list<int>|null $onlyIds     null for any user
+     * @param int|null       $accessUrlId null for the users of every URL
+     *
+     * @return list<array{user_id: int, lastname: string|null, firstname: string|null, username: string, official_code: string|null}>
+     */
+    public function getPickerRows(
+        string $firstLetters,
+        ?array $onlyIds = null,
+        bool $byOfficialCode = false,
+        ?int $accessUrlId = null
+    ): array {
+        if ([] === $onlyIds) {
+            return [];
+        }
+        $qb = $this->createQueryBuilder('u')
+            ->select('u.id AS user_id', 'u.lastname', 'u.firstname', 'u.username', 'u.officialCode AS official_code')
+            ->where('u.id <> 2')
+            ->andWhere('u.lastname LIKE :letters')
+            ->andWhere('u.active <> :deleted')
+            ->setParameter('letters', addcslashes($firstLetters, '%_\\').'%')
+            ->setParameter('deleted', User::SOFT_DELETED)
+        ;
+        if (null !== $accessUrlId) {
+            $qb->innerJoin(AccessUrlRelUser::class, 'rel', Join::WITH, 'rel.user = u')
+                ->andWhere('rel.url = :url')
+                ->setParameter('url', $accessUrlId)
+            ;
+        }
+        if (null !== $onlyIds) {
+            $qb->andWhere('u.id IN (:ids)')->setParameter('ids', $onlyIds);
+        }
+        $order = $byOfficialCode ? ['u.officialCode', 'u.lastname', 'u.firstname', 'u.id'] : ['u.lastname', 'u.id'];
+        foreach ($order as $column) {
+            $qb->addOrderBy($column);
+        }
+
+        return $qb->getQuery()->getArrayResult();
+    }
+
+    /**
+     * @param int|null $accessUrlId null for the users of every URL
+     *
+     * @return list<User>
+     */
+    public function findByStatus(int $status, ?int $accessUrlId = null): array
+    {
+        $qb = $this->createQueryBuilder('u')->where('u.status = :status')->setParameter('status', $status)->orderBy('u.id');
+        if (null !== $accessUrlId) {
+            $qb->innerJoin(AccessUrlRelUser::class, 'rel', Join::WITH, 'rel.user = u')
+                ->andWhere('rel.url = :url')
+                ->setParameter('url', $accessUrlId)
+            ;
+        }
+
+        return $qb->getQuery()->getResult();
     }
 }

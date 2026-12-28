@@ -196,18 +196,27 @@ final readonly class ExerciseQuestionBankProvider implements ProviderInterface
                 $queryBuilder->leftJoin('question.categories', 'sortCategory')
                     ->addSelect($sortExpression.' AS HIDDEN sortValue')
                     ->groupBy('question.iid')
+                    ->orderBy($sortExpression, $direction)->addOrderBy('question.iid', 'ASC')
+                ;
+            } elseif ('difficulty' === $sortField || 'score' === $sortField) {
+                $sortExpression = 'difficulty' === $sortField
+                    ? 'CASE WHEN question.level < 1 THEN 1 ELSE question.level END'
+                    : 'question.ponderation';
+                $queryBuilder->addSelect($sortExpression.' AS HIDDEN sortValue')
+                    ->orderBy($sortExpression, $direction)->addOrderBy('question.iid', 'ASC')
                 ;
             } else {
-                $sortExpression = match ($sortField) {
-                    'difficulty' => 'CASE WHEN question.level < 1 THEN 1 ELSE question.level END',
-                    'score' => 'question.ponderation',
-                    default => 'question.question',
-                };
-                $queryBuilder->addSelect($sortExpression.' AS HIDDEN sortValue');
+                // The text of the question is a CLOB on Oracle, which can neither be selected with DISTINCT nor sorted
+                // as it is. The filters select the identifiers; the text only sorts them, in a query of its own.
+                $queryBuilder = $this->entityManager->createQueryBuilder()
+                    ->select('sorted.iid AS id')
+                    ->from(CQuizQuestion::class, 'sorted')
+                    ->where('sorted.iid IN ('.$queryBuilder->select('question.iid')->getDQL().')')
+                    ->setParameters($queryBuilder->getParameters())
+                    ->orderBy('sorted.question', $direction)->addOrderBy('sorted.iid', 'ASC')
+                ;
             }
-            $queryBuilder->orderBy($sortExpression, $direction)->addOrderBy('question.iid', 'ASC')
-                ->setFirstResult($offset)->setMaxResults($itemsPerPage)
-            ;
+            $queryBuilder->setFirstResult($offset)->setMaxResults($itemsPerPage);
             $ids = array_map('intval', array_column($queryBuilder->getQuery()->getArrayResult(), 'id'));
         }
         if ([] === $ids) {

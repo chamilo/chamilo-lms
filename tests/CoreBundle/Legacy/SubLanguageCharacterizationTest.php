@@ -129,8 +129,14 @@ final class SubLanguageCharacterizationTest extends KernelTestCase
         $names = array_keys($all);
         $sorted = $names;
         sort($sorted, SORT_STRING | SORT_FLAG_CASE);
-        // ORDER BY english_name uses a case-insensitive collation.
-        $this->assertSame(array_map('strtolower', $sorted), array_map('strtolower', $names));
+        // ORDER BY english_name uses a case-insensitive collation. Oracle's linguistic sort puts an underscore
+        // after the letters ('slovak' before 'sl_a_2'), where PHP's byte order puts it before: there, the same
+        // names in any order, and the order of the two languages below, are what is asserted.
+        if ($this->isOracle()) {
+            $this->assertEqualsCanonicalizing($sorted, $names);
+        } else {
+            $this->assertSame(array_map('strtolower', $sorted), array_map('strtolower', $names));
+        }
         $this->assertLessThan(
             array_search($this->row($b)['english_name'], $names, true),
             array_search($this->row($a)['english_name'], $names, true)

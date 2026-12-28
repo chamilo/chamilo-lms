@@ -12,7 +12,6 @@ use Chamilo\CoreBundle\Entity\AccessUrlRelUser;
 use Chamilo\CoreBundle\Entity\AccessUrlRelUserGroup;
 use Chamilo\CoreBundle\Entity\Branch;
 use Chamilo\CoreBundle\Entity\Course;
-use Chamilo\CoreBundle\Entity\CourseCategory;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\SessionCategory;
 use Chamilo\CoreBundle\Entity\SettingsCurrent;
@@ -22,6 +21,7 @@ use Chamilo\CoreBundle\Entity\TicketProject;
 use Chamilo\CoreBundle\Entity\TicketStatus;
 use Chamilo\CoreBundle\Entity\UserAuthSource;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Service\AccessUrl\AccessUrlAssigner;
 use Doctrine\ORM\NonUniqueResultException;
 use Doctrine\ORM\NoResultException;
 
@@ -355,14 +355,7 @@ class UrlManager
      */
     public static function getCountUrlRelCourse($courseId)
     {
-        return (int) Container::getEntityManager()->createQueryBuilder()
-            ->select('COUNT(r.id)')
-            ->from(AccessUrlRelCourse::class, 'r')
-            ->where('IDENTITY(r.course) = :courseId')
-            ->setParameter('courseId', (int) $courseId)
-            ->getQuery()
-            ->getSingleScalarResult()
-        ;
+        return self::assigner()->countUrls(AccessUrlRelCourse::class, (int) $courseId);
     }
 
     /**
@@ -604,40 +597,21 @@ class UrlManager
 
         if (is_array($user_list) && is_array($url_list)) {
             foreach ($url_list as $urlId) {
+                self::assigner()->addUsersWithLogin($user_list, (int) $urlId);
                 foreach ($user_list as $user_id) {
-                    $result = self::add_user_to_url($user_id, $urlId, true);
-
-                    if ($result) {
-                        $result_array[$urlId][$user_id] = 1;
-                    } else {
-                        $result_array[$urlId][$user_id] = 0;
-                    }
+                    $result_array[$urlId][$user_id] = self::relation_url_user_exist($user_id, $urlId) > 0 ? 1 : 0;
                 }
             }
-
-            Database::getManager()->flush();
-
-            return $result_array;
         }
 
-        return [];
+        return $result_array;
     }
 
     public static function remove_users_from_urls(array $userIds, array $urlIds): void
     {
-        if (empty($userIds) || empty($urlIds)) {
-            return;
+        foreach ($urlIds as $urlId) {
+            self::assigner()->remove(AccessUrlRelUser::class, $userIds, (int) $urlId);
         }
-
-        $conn = Database::getManager()->getConnection();
-        $placeholdersUsers = implode(',', array_fill(0, count($userIds), '?'));
-        $placeholdersUrls = implode(',', array_fill(0, count($urlIds), '?'));
-
-        $sql = "DELETE FROM access_url_rel_user
-            WHERE user_id IN ($placeholdersUsers)
-            AND access_url_id IN ($placeholdersUrls)";
-
-        $conn->executeQuery($sql, array_merge($userIds, $urlIds));
     }
 
     /**
@@ -652,24 +626,13 @@ class UrlManager
      */
     public static function add_courses_to_urls($course_list, $url_list)
     {
-        $table = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_COURSE);
         $result_array = [];
 
         if (is_array($course_list) && is_array($url_list)) {
+            $codes = self::getCourseCodesById($course_list);
             foreach ($url_list as $urlId) {
-                foreach ($course_list as $course_code) {
-                    $courseInfo = api_get_course_info($course_code);
-                    $courseId = $courseInfo['real_id'];
-
-                    $count = self::relation_url_course_exist($courseId, $urlId);
-                    if (0 == $count) {
-                        $result = self::insertRelation($table, ['c_id' => $courseId, 'access_url_id' => $urlId]);
-                        if (null !== $result) {
-                            $result_array[$urlId][$course_code] = 1;
-                        } else {
-                            $result_array[$urlId][$course_code] = 0;
-                        }
-                    }
+                foreach (self::assigner()->add(AccessUrlRelCourse::class, array_keys($codes), (int) $urlId) as $courseId) {
+                    $result_array[$urlId][$codes[$courseId]] = 1;
                 }
             }
         }
@@ -692,19 +655,8 @@ class UrlManager
         $resultArray = [];
         if (is_array($userGroupList) && is_array($urlList)) {
             foreach ($urlList as $urlId) {
-                foreach ($userGroupList as $userGroupId) {
-                    $count = self::relationUrlUsergroupExist(
-                        $userGroupId,
-                        $urlId
-                    );
-                    if (0 == $count) {
-                        $result = self::addUserGroupToUrl($userGroupId, $urlId);
-                        if ($result) {
-                            $resultArray[$urlId][$userGroupId] = 1;
-                        } else {
-                            $resultArray[$urlId][$userGroupId] = 0;
-                        }
-                    }
+                foreach (self::assigner()->add(AccessUrlRelUserGroup::class, $userGroupList, (int) $urlId) as $userGroupId) {
+                    $resultArray[$urlId][$userGroupId] = 1;
                 }
             }
         }
@@ -722,21 +674,9 @@ class UrlManager
      */
     public static function removeUserGroupListFromUrl(array $userGroupList, array $urlList): void
     {
-        if (empty($userGroupList) || empty($urlList)) {
-            return;
+        foreach ($urlList as $urlId) {
+            self::assigner()->remove(AccessUrlRelUserGroup::class, $userGroupList, (int) $urlId);
         }
-
-        $table = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USERGROUP);
-
-        $placeholdersGroups = implode(',', array_fill(0, count($userGroupList), '?'));
-        $placeholdersUrls = implode(',', array_fill(0, count($urlList), '?'));
-
-        $sql = "DELETE FROM $table
-            WHERE usergroup_id IN ($placeholdersGroups)
-            AND access_url_id IN ($placeholdersUrls)";
-
-        $params = array_merge($userGroupList, $urlList);
-        Database::getManager()->getConnection()->executeQuery($sql, $params);
     }
 
     /**
@@ -1110,51 +1050,16 @@ class UrlManager
      */
     public static function update_urls_rel_user($user_list, $urlId, bool $updateAuthSource = false)
     {
-        $urlId = (int) $urlId;
-
-        $existing_users = array_map(
-            'intval',
-            array_column(
-                Container::getEntityManager()->createQueryBuilder()
-                    ->select('IDENTITY(r.user) AS user_id')
-                    ->from(AccessUrlRelUser::class, 'r')
-                    ->where('IDENTITY(r.url) = :urlId')
-                    ->setParameter('urlId', $urlId)
-                    ->getQuery()
-                    ->getArrayResult(),
-                'user_id'
-            )
-        );
-
-        // Adding users
-        $users_added = [];
-        foreach ($user_list as $user_id_to_add) {
-            if (!in_array($user_id_to_add, $existing_users)) {
-                $result = self::add_user_to_url($user_id_to_add, $urlId, $updateAuthSource);
-                if ($result) {
-                    $users_added[] = $user_id_to_add;
-                }
-            }
-        }
-
-        $users_deleted = [];
-        // Deleting old users
-        foreach ($existing_users as $user_id_to_delete) {
-            if (!in_array($user_id_to_delete, $user_list)) {
-                $result = self::delete_url_rel_user($user_id_to_delete, $urlId);
-                if ($result) {
-                    $users_deleted[] = $user_id_to_delete;
-                }
-            }
-        }
-
-        if (empty($users_added) && empty($users_deleted)) {
+        $changes = $updateAuthSource
+            ? self::assigner()->replaceUsersWithLogin($user_list, (int) $urlId)
+            : self::assigner()->replace(AccessUrlRelUser::class, $user_list, (int) $urlId);
+        if ([] === $changes['added'] && [] === $changes['removed']) {
             return false;
         }
 
         return [
-            'users_added' => $users_added,
-            'users_deleted' => $users_deleted,
+            'users_added' => $changes['added'],
+            'users_deleted' => $changes['removed'],
         ];
     }
 
@@ -1168,33 +1073,7 @@ class UrlManager
      * */
     public static function update_urls_rel_course($course_list, $urlId)
     {
-        $existing_courses = array_map(
-            'intval',
-            array_column(
-                Container::getEntityManager()->createQueryBuilder()
-                    ->select('IDENTITY(r.course) AS c_id')
-                    ->from(AccessUrlRelCourse::class, 'r')
-                    ->where('IDENTITY(r.url) = :urlId')
-                    ->setParameter('urlId', (int) $urlId)
-                    ->getQuery()
-                    ->getArrayResult(),
-                'c_id'
-            )
-        );
-
-        // Adding courses
-        foreach ($course_list as $courseId) {
-            self::add_course_to_url($courseId, $urlId);
-            CourseManager::update_course_ranking($courseId);
-        }
-
-        // Deleting old courses
-        foreach ($existing_courses as $courseId) {
-            if (!in_array($courseId, $course_list)) {
-                self::delete_url_rel_course($courseId, $urlId);
-                CourseManager::update_course_ranking($courseId);
-            }
-        }
+        self::assigner()->replace(AccessUrlRelCourse::class, $course_list, (int) $urlId);
     }
 
     /**
@@ -1207,35 +1086,7 @@ class UrlManager
      * */
     public static function update_urls_rel_usergroup(array $userGroupList, int $urlId): void
     {
-        if ($urlId <= 0) {
-            return;
-        }
-
-        $existingItems = array_map(
-            'intval',
-            array_column(
-                Container::getEntityManager()->createQueryBuilder()
-                    ->select('IDENTITY(r.userGroup) AS usergroup_id')
-                    ->from(AccessUrlRelUserGroup::class, 'r')
-                    ->where('IDENTITY(r.url) = :urlId')
-                    ->setParameter('urlId', $urlId)
-                    ->getQuery()
-                    ->getArrayResult(),
-                'usergroup_id'
-            )
-        );
-
-        foreach ($userGroupList as $userGroupId) {
-            if (!in_array($userGroupId, $existingItems)) {
-                self::addUserGroupToUrl($userGroupId, $urlId);
-            }
-        }
-
-        foreach ($existingItems as $userGroupId) {
-            if (!in_array($userGroupId, $userGroupList)) {
-                self::delete_url_rel_usergroup($userGroupId, $urlId);
-            }
-        }
+        self::assigner()->replace(AccessUrlRelUserGroup::class, $userGroupList, $urlId);
     }
 
     /**
@@ -1248,69 +1099,7 @@ class UrlManager
      */
     public static function updateUrlRelCourseCategory($list, $urlId)
     {
-        $existingItems = array_map(
-            'intval',
-            array_column(
-                Container::getEntityManager()->createQueryBuilder()
-                    ->select('IDENTITY(r.courseCategory) AS course_category_id')
-                    ->from(AccessUrlRelCourseCategory::class, 'r')
-                    ->where('IDENTITY(r.url) = :urlId')
-                    ->setParameter('urlId', (int) $urlId)
-                    ->getQuery()
-                    ->getArrayResult(),
-                'course_category_id'
-            )
-        );
-
-        // Adding
-        foreach ($list as $id) {
-            self::addCourseCategoryToUrl($id, $urlId);
-            foreach (self::getCourseCategoryDescendantIds((int) $id) as $childId) {
-                self::addCourseCategoryToUrl($childId, $urlId);
-            }
-        }
-
-        // Deleting old items
-        foreach ($existingItems as $id) {
-            if (!in_array($id, $list)) {
-                self::deleteUrlRelCourseCategory($id, $urlId);
-                foreach (self::getCourseCategoryDescendantIds((int) $id) as $childId) {
-                    self::deleteUrlRelCourseCategory($childId, $urlId);
-                }
-            }
-        }
-    }
-
-    /**
-     * Ids of every category below the given one (course_category.parent_id is an id, not a code).
-     *
-     * @return int[]
-     */
-    private static function getCourseCategoryDescendantIds(int $categoryId): array
-    {
-        $em = Container::getEntityManager();
-        $descendants = [];
-        $pending = [$categoryId];
-        while (!empty($pending)) {
-            $parentId = array_pop($pending);
-            $rows = $em->createQueryBuilder()
-                ->select('c.id AS id')
-                ->from(CourseCategory::class, 'c')
-                ->where('IDENTITY(c.parent) = :parentId')
-                ->setParameter('parentId', $parentId)
-                ->getQuery()
-                ->getArrayResult()
-            ;
-            foreach ($rows as $row) {
-                $childId = (int) $row['id'];
-                if (!in_array($childId, $descendants, true)) {
-                    $descendants[] = $childId;
-                    $pending[] = $childId;
-                }
-            }
-        }
-
-        return $descendants;
+        self::assigner()->replaceCourseCategories($list, (int) $urlId);
     }
 
     /**
@@ -1465,21 +1254,10 @@ class UrlManager
 
     public static function remove_courses_from_urls(array $courseCodes, array $urlIds): void
     {
-        if (empty($courseCodes) || empty($urlIds)) {
-            return;
+        $courseIds = array_keys(self::getCourseCodesById($courseCodes));
+        foreach ($urlIds as $urlId) {
+            self::assigner()->remove(AccessUrlRelCourse::class, $courseIds, (int) $urlId);
         }
-
-        $conn = Database::getManager()->getConnection();
-        $placeholdersCourses = implode(',', array_fill(0, count($courseCodes), '?'));
-        $placeholdersUrls = implode(',', array_fill(0, count($urlIds), '?'));
-
-        $sql = "DELETE FROM access_url_rel_course
-            WHERE c_id IN (
-                SELECT id FROM course WHERE code IN ($placeholdersCourses)
-            )
-            AND access_url_id IN ($placeholdersUrls)";
-
-        $conn->executeQuery($sql, array_merge($courseCodes, $urlIds));
     }
 
     public static function searchCoursesByTitleOrCode(string $needle): array
@@ -1498,5 +1276,27 @@ class UrlManager
             ->getQuery()
             ->getArrayResult()
         ;
+    }
+
+    private static function assigner(): AccessUrlAssigner
+    {
+        return Container::$container->get(AccessUrlAssigner::class);
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private static function getCourseCodesById(array $courseCodes): array
+    {
+        $rows = Container::getEntityManager()->createQueryBuilder()
+            ->select('c.id', 'c.code')
+            ->from(Course::class, 'c')
+            ->where('c.code IN (:codes)')
+            ->setParameter('codes', $courseCodes)
+            ->getQuery()
+            ->getArrayResult()
+        ;
+
+        return array_column($rows, 'code', 'id');
     }
 }

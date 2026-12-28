@@ -460,7 +460,7 @@ final class CStudioAiController extends AbstractController
             ],
         );
 
-        $url = api_get_path(WEB_PLUGIN_PATH)
+        $url = $this->accessUrlHelper->getRequestBaseUrl().'plugin/'
             .'CStudio/img-cache.php?path='
             .rawurlencode($context['local_folder'].'/'.$filename);
 

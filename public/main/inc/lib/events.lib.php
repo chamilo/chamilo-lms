@@ -1440,14 +1440,17 @@ class Event
      */
     public static function get_exercise_results_by_attempt(int $exe_id, ?string $status = null): array
     {
-        $rows = self::exerciseRowsQueryBuilder()
-            ->where('e.status = :status')
+        $queryBuilder = self::exerciseRowsQueryBuilder()
             ->andWhere('e.exeId = :exeId')
-            ->setParameter('status', (string) $status)
             ->setParameter('exeId', (int) $exe_id)
-            ->getQuery()
-            ->getArrayResult()
         ;
+        if ('' === (string) $status) {
+            // A literal: a bound '' is NULL on Oracle, which no comparison matches (the rewriter reads a literal one).
+            $queryBuilder->andWhere("e.status = ''");
+        } else {
+            $queryBuilder->andWhere('e.status = :status')->setParameter('status', (string) $status);
+        }
+        $rows = $queryBuilder->getQuery()->getArrayResult();
         $list = [];
         if ([] !== $rows) {
             $row = self::toLegacyRow($rows[0]);

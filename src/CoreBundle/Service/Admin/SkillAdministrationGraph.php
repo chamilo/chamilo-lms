@@ -17,11 +17,11 @@ final class SkillAdministrationGraph
     {
         // All definition writers must lock the same portal row, even when the skill catalog is empty.
         // Do not use the current portal or a skill that may not exist in older installations.
+        // No ORDER BY with a limit here: Oracle (beta) refuses to lock the rows of such a query.
         $anchor = $em->createQueryBuilder()
             ->select('a.id')
             ->from(AccessUrl::class, 'a')
-            ->orderBy('a.id', 'ASC')
-            ->setMaxResults(1)
+            ->where('a.id = (SELECT MIN(first_url.id) FROM '.AccessUrl::class.' first_url)')
             ->getQuery()
             ->setLockMode(LockMode::PESSIMISTIC_WRITE)
             ->getOneOrNullResult()

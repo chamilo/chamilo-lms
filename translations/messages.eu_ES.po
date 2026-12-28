@@ -345,7 +345,7 @@ msgid "Sincerely"
 msgstr "Egoki"
 
 msgid "Formula sample: sqrt( [x] / [y] ) * ( e ^ ( ln(pi) ) )"
-msgstr "Formulen adibidea: sqrt( [x] / [y] ) * ( e ^ ( ln(pi) ) )"
+msgstr "Formula adibidea: sqrt( [x] / [y] ) * ( e ^ ( ln(pi) ) )"
 
 msgid "Variable ranges"
 msgstr "Aldagaien tarteak"
@@ -1268,6 +1268,9 @@ msgstr "Ariketa amaiera botoia"
 msgid "Hide question title"
 msgstr "Ezkutatu galdera izenburua"
 
+msgid "Hide question type"
+msgstr "Ezkutatu galdera mota"
+
 msgid "Question selection type"
 msgstr "Galdera hautaketa mota"
 
@@ -1387,6 +1390,9 @@ msgstr "Hilekako ikuspena"
 
 msgid "Weekly"
 msgstr "Asteka"
+
+msgid "At once"
+msgstr "Bat-batean"
 
 msgid "Daily"
 msgstr "Egunka"
@@ -3679,6 +3685,9 @@ msgstr "Deskonprimatu Zip fitxategia zerbitzarian"
 
 msgid "Export as SCORM"
 msgstr "Esportatu SCORM"
+
+msgid "Export as SCORM (offline)"
+msgstr "Esportatu SCORM gisa (lineaz kanpo)"
 
 msgid "All day"
 msgstr "Egun osoan"
@@ -6391,6 +6400,9 @@ msgstr "Sortu babeskopia berezi osoa esportazeko"
 
 msgid "Special let me select items"
 msgstr "Utzidazu elementuak eskuz hautatzen"
+
+msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
+msgstr "Zirriborro diren (argitaratu gabeko) dokumentuak esportazioan sartzen dira: haien fitxategi-izenak (#) amaitzen du luzapenaren aurretik."
 
 msgid "Allow coaches to edit inside course sessions"
 msgstr "Baimendu arduradunei ikastaroetako saioak editatzeko"
@@ -14381,6 +14393,9 @@ msgstr "Chamiloren gaitasun guztiak erabili ahal izateko, zure zerbitzariak hurr
 msgid "PHP version"
 msgstr "PHP bertsioa"
 
+msgid "PHP server API (how PHP is run by the web server)"
+msgstr "PHP zerbitzariaren APIa (nola exekutatzen duen web-zerbitzariak PHP)"
+
 msgid "Support"
 msgstr "eskuragarri"
 
@@ -20601,6 +20616,9 @@ msgstr "Egiaztatu zure posta elektronikoa eta jarraitu argibideak."
 
 msgid "Link expired, please try again."
 msgstr "Lotura iraungita, saiatu berriro."
+
+msgid "This link has expired. Please use the link in the most recent notification email."
+msgstr "Esteka hau iraungi da. Erabili jakinarazpen-mezu elektroniko berrienean dagoen esteka."
 
 msgid "Instructions for the password change procedure"
 msgstr "Pasahitza aldatzeko prozeduraren argibideak"
@@ -30128,6 +30146,12 @@ msgstr "Bidali sarbide xehetasunak erabiltzaileari e-posta bidez"
 msgid "Course sent to"
 msgstr "Ikastaroa bidali da hona"
 
+msgid "Resend invitation"
+msgstr "Birbidali gonbidapena"
+
+msgid "Invitation resent to"
+msgstr "Gonbidapena birbidali zaio hona:"
+
 msgid "An error occurred while sending the course."
 msgstr "Errore bat gertatu da ikastaroa bidaltzean."
 
@@ -32971,6 +32995,12 @@ msgstr "Gonbidapena onartuz, eskatzailearekin lotuta egongo zara, zure profil-da
 
 msgid "Showing %d of approximately %d result(s) for %s."
 msgstr "%d emaitza erakusten %d emaitza inguruko %s(r)entzat."
+
+msgid "%d/%d items match your search."
+msgstr "%d/%d elementuk bat datoz zure bilaketarekin."
+
+msgid "Showing %d of %d result(s) for %s."
+msgstr "%d erakusten %d emaitzatik %s(r)entzat."
 
 msgid "Showing %d accessible result(s) for %s."
 msgstr "%d emaitza eskuragarri erakusten %s(r)entzat."
@@ -38363,6 +38393,9 @@ msgstr "Hautatu galdera mota bat galdera sortzeko."
 msgid "Click to preview"
 msgstr "Egin klik aurrebista ikusteko"
 
+msgid "Thresholds need to be set for the question validation to work."
+msgstr "Atalaseak ezarri behar dira galderaren baliozkotzeak funtziona dezan."
+
 msgid "Hide preview"
 msgstr "Ezkutatu aurrebista"
 
@@ -41558,8 +41591,29 @@ msgstr "Erabiltzailearen eremu gehigarriaren gakoa, saioak /admin-dashboard/regi
 msgid "JSON configuration for search prefilter fields."
 msgstr "Bilaketaren aurre-iragazkien eremuen JSON konfigurazioa."
 
-msgid "This records the migrations your database already carries, and leaves the newer ones pending so the update can execute them. Your data is not modified."
-msgstr "Honek zure datu-baseak dagoeneko dituen migrazioak erregistratzen ditu eta berriagoak zain uzten ditu, eguneratzeak exekutatu ditzan. Zure datuak ez dira aldatzen."
+msgid "Fill in the migration history"
+msgstr "Bete migrazio-historia"
+
+msgid "Fill in the history"
+msgstr "Bete historia"
+
+msgid "Doctrine, which runs the updates of Chamilo, needs a record in the version table for every migration applied to the database. Chamilo 2.0 and 3.0.0 created the database without these records, so the next update would try to apply every migration again over your current database."
+msgstr "Doctrine-k, Chamiloren eguneraketak exekutatzen dituenak, bertsio-taulan erregistro bat behar du datu-baseari aplikatutako migrazio bakoitzeko. Chamilo 2.0 eta 3.0.0-k datu-basea erregistro horiek gabe sortu zuten, beraz hurrengo eguneraketak migrazio guztiak berriro aplikatzen saiatuko lirateke zure uneko datu-basearen gainean."
+
+msgid "Your database structure already includes the changes of %s migrations."
+msgstr "Zure datu-basearen egiturak dagoeneko %s migrazioko aldaketak barne hartzen ditu."
+
+msgid "The changes of %s newer migrations are not applied yet."
+msgstr "%s migrazio berriagoren aldaketak oraindik ez dira aplikatu."
+
+msgid "This action adds the %s missing records to the version table. These migrations are not executed again, and your data is not modified."
+msgstr "Ekintza honek falta diren %s erregistroak gehitzen ditu bertsio-taulan. Migrazio hauek ez dira berriro exekutatzen, eta zure datuak ez dira aldatzen."
+
+msgid "After this action, the update applies only the %s pending migrations."
+msgstr "Ekintza honen ondoren, eguneraketak zain dauden %s migrazioak bakarrik aplikatzen ditu."
+
+msgid "After this action, your platform is up to date, and future updates work normally."
+msgstr "Ekintza honen ondoren, zure plataforma eguneratuta dago, eta etorkizuneko eguneraketak normaltasunez funtzionatzen dute."
 
 msgid "%s migrations recorded. Your platform can now be updated normally."
 msgstr "%s migrazio erregistratu dira. Zure plataforma orain normaltasunez eguneratu daiteke."
@@ -41567,11 +41621,23 @@ msgstr "%s migrazio erregistratu dira. Zure plataforma orain normaltasunez egune
 msgid "%s migrations recorded, and %s are still pending. Run the update to execute them."
 msgstr "%s migrazio erregistratu dira, eta %s oraindik zain daude. Exekutatu eguneratzea horiek burutzeko."
 
-msgid "No migration history: click to fix (or updates might break)"
-msgstr "Ez dago migrazio-historiarik: egin klik konpontzeko (bestela eguneratzeak hautsi daitezke)"
+msgid "Migration history is empty: fill in the missing records"
+msgstr "Migrazio-historia hutsik dago: bete falta diren erregistroak"
+
+msgid "Migration history is inconsistent: %s. Review it before you run the update"
+msgstr "Migrazio-historia inkoherentea da: %s. Berrikusi eguneraketa exekutatu aurretik"
+
+msgid "%s migrations older than the last executed one are not recorded"
+msgstr "Exekutatutako azkena baino zaharragoak diren %s migrazio ez daude erregistratuta"
+
+msgid "%s records match no migration of this version"
+msgstr "%s erregistrok ez dute bat egiten bertsio honetako inongo migraziorekin"
 
 msgid "Migration history is recorded"
 msgstr "Migrazio-historia erregistratuta dago"
+
+msgid "%s migrations pending: execute them from the command line"
+msgstr "%s migrazio zain: exekutatu komando-lerrotik"
 
 msgid "%s is present in the project root: delete it to close the upgrade endpoints"
 msgstr "%s proiektuaren erroan dago: ezabatu bertsio-berritze amaiera-puntuak ixteko"
@@ -43188,6 +43254,1464 @@ msgstr "ikastaroa"
 msgid "You have been enrolled in %s"
 msgstr "%s-n matrikulatu zaituzte"
 
+msgid "Delete CMS pages"
+msgstr "Ezabatu CMS orriak"
+
+msgid "The following page will be deleted:"
+msgstr "Hurrengo orria ezabatuko da:"
+
+msgid "Pages in different languages are not automatically linked. Select only related pages."
+msgstr "Hizkuntza desberdinetako orriak ez daude automatikoki lotuta. Hautatu soilik erlazionatutako orriak."
+
+msgid "Select additional pages from other languages"
+msgstr "Hautatu beste hizkuntzetako orri gehigarriak"
+
+msgid "No other language pages were found in this category."
+msgstr "Ez da aurkitu beste hizkuntzetako orririk kategoria honetan."
+
+msgid "Other language pages could not be loaded. You can still delete only the current page."
+msgstr "Ezin izan dira kargatu beste hizkuntzetako orriak. Oraingo orria bakarrik ezaba dezakezu oraindik."
+
+msgid "Selected pages to delete:"
+msgstr "Ezabatzeko hautatutako orriak:"
+
+msgid "Delete selected pages"
+msgstr "Ezabatu hautatutako orriak"
+
+msgid "The following pages will be deleted:"
+msgstr "Hurrengo orriak ezabatuko dira:"
+
+msgid "A maximum of 100 pages can be deleted at once."
+msgstr "Gehienez 100 orri ezaba daitezke aldi berean."
+
+msgid "Chart color palette"
+msgstr "Grafikoen kolore-paleta"
+
+msgid "Upload a .color file to customize chart colors in the current visual theme."
+msgstr "Igo .color fitxategi bat uneko itxura-gaian grafikoen koloreak pertsonalizatzeko."
+
+msgid "One color per line: R,G,B,Alpha (RGB 0-255, Alpha 0-100; maximum 256 colors)."
+msgstr "Kolore bat lerroko: R,G,B,Alpha (RGB 0-255, Alpha 0-100; gehienez 256 kolore)."
+
+msgid "Custom chart palette"
+msgstr "Grafikoen paleta pertsonalizatua"
+
+msgid "Default chart palette"
+msgstr "Grafikoen paleta lehenetsia"
+
+msgid "Upload chart palette"
+msgstr "Igo grafikoen paleta"
+
+msgid "Restore default palette"
+msgstr "Leheneratu paleta lehenetsia"
+
+msgid "Remove chart palette"
+msgstr "Kendu grafikoen paleta"
+
+msgid "Restore the default chart palette for this theme?"
+msgstr "Leheneratu gai honetarako grafikoen paleta lehenetsia?"
+
+msgid "Chart palette uploaded"
+msgstr "Grafikoen paleta igo da"
+
+msgid "Default chart palette restored"
+msgstr "Grafikoen paleta lehenetsia leheneratu da"
+
+msgid "Select a .color file smaller than 16 KB."
+msgstr "Hautatu 16 KB baino txikiagoa den .color fitxategi bat."
+
+msgid "The active visual theme has no assets directory. Install its theme files or select another theme to upload a chart palette."
+msgstr "Aktibo dagoen itxura-gaiak ez du assets direktoriorik. Instalatu haren gai-fitxategiak edo hautatu beste gai bat grafikoen paleta igotzeko."
+
+msgid "Selecting a color theme only previews its colors. Click 'Select as current theme' to activate it."
+msgstr "Kolore-gai bat hautatzeak haren koloreak aurreikusten ditu soilik. Egin klik 'Hautatu uneko gai gisa' aktibatzeko."
+
+msgid "Chart palettes and logos belong to the active visual theme, not the previewed color theme."
+msgstr "Grafikoen paletak eta logotipoak itxura-gai aktiboari dagozkio, ez aurreikusitako kolore-gaiari."
+
+msgid "Color theme (preview)"
+msgstr "Kolore-gaia (aurrebista)"
+
+msgid "The themes storage is not writable. Check its file permissions before saving."
+msgstr "Gaien biltegia ez da idazgarria. Egiaztatu fitxategi-baimenak gorde aurretik."
+
+msgid "The recording will be saved with the correction."
+msgstr "Grabazioa zuzenketarekin batera gordeko da."
+
+msgid "Create linked exercise"
+msgstr "Sortu lotutako ariketa"
+
+msgid "Questions will be shared between both exercises. Editing a shared question affects both exercises. Continue?"
+msgstr "Galderak bi ariketen artean partekatuko dira. Partekatutako galdera bat editatzeak bi ariketetan eragiten du. Jarraitu?"
+
+msgid "Linked exercise created"
+msgstr "Lotutako ariketa sortu da"
+
+msgid "My Files: total storage quota per user (MB)"
+msgstr "Nire fitxategiak: erabiltzaile bakoitzeko biltegiratze-kuota osoa (MB)"
+
+msgid "Maximum total size in MB of personal files owned by each user. 0 means unlimited. This does not affect course quotas or BuyCourses benefits."
+msgstr "Erabiltzaile bakoitzaren fitxategi pertsonalen gehienezko tamaina osoa MB-tan. 0-k mugagabea esan nahi du. Honek ez du eraginik ikastaroen kuotetan edo BuyCourses onuretan."
+
+msgid "Dropbox: total storage quota per user (MB)"
+msgstr "Dropbox: erabiltzaile bakoitzeko biltegiratze-kuota osoa (MB)"
+
+msgid "Maximum combined size of files uploaded by one user across courses. 0 means unlimited. Recipients do not incur a second charge."
+msgstr "Erabiltzaile batek ikastaroetan igotako fitxategien gehienezko tamaina konbinatua. 0-k mugagabea esan nahi du. Hartzaileei ez zaie bigarren kargarik aplikatzen."
+
+msgid "Dropbox: total storage quota per course (MB)"
+msgstr "Dropbox: ikastaro bakoitzeko biltegiratze-kuota osoa (MB)"
+
+msgid "Maximum combined size of Dropbox files for one course, including sessions. 0 means unlimited. Separate from the Documents course quota."
+msgstr "Ikastaro bateko Dropbox fitxategien gehienezko tamaina konbinatua, saioak barne. 0-k mugagabea esan nahi du. Dokumentuen ikastaro-kuotatik bereizia."
+
+msgid "Dropbox storage quotas are enabled. Please upload files from the new Dropbox interface."
+msgstr "Dropbox biltegiratze-kuotak gaituta daude. Mesedez, igo fitxategiak Dropbox interfazetik berria erabiliz."
+
+msgid "Your Dropbox storage quota has been reached. Delete some sent files or contact an administrator to increase the limit."
+msgstr "Zure Dropbox biltegiratze-kuota bete da. Ezabatu bidalitako fitxategi batzuk edo jarri harremanetan administratzaile batekin muga handitzeko."
+
+msgid "The Dropbox storage quota for this course has been reached. Delete some sent files or contact a teacher or administrator."
+msgstr "Ikastaro honetako Dropbox biltegiratze-kuota bete da. Ezabatu bidalitako fitxategi batzuk edo jarri harremanetan irakasle edo administratzaile batekin."
+
+msgid "This file exceeds the maximum size allowed for Dropbox. Choose a smaller file."
+msgstr "Fitxategi honek Dropbox-erako onartutako gehienezko tamaina gainditzen du. Aukeratu fitxategi txikiago bat."
+
+msgid "Show maximum score per question during the test"
+msgstr "Erakutsi galdera bakoitzeko gehienezko puntuazioa proba bitartean"
+
+msgid "Expired certificates"
+msgstr "Iraungitako ziurtagiriak"
+
+msgid "Disable account"
+msgstr "Desgaitu kontua"
+
+msgid "Disable selected accounts"
+msgstr "Desgaitu hautatutako kontuak"
+
+msgid "Are you sure you want to disable the selected accounts?"
+msgstr "Ziur zaude hautatutako kontuak desgaitu nahi dituzula?"
+
+msgid "Disabled users cannot sign in until an administrator reactivates their account."
+msgstr "Desgaitutako erabiltzaileek ezin dute saioa hasi administratzaile batek haien kontua berriro aktibatu arte."
+
+msgid "SVG only (maximum 256 KB)"
+msgstr "SVG soilik (gehienez 256 KB)"
+
+msgid "The web updater must temporarily write to the whole Chamilo installation at %s to replace application code. Grant the web server write access only for the update, then restore restricted ownership and permissions. Do not use chmod 777."
+msgstr "Web eguneratzaileak aldi baterako Chamilo instalazio osoan idatzi behar du %s helbidean aplikazioaren kodea ordezkatzeko. Eman web zerbitzariari idazteko sarbidea eguneraketarako soilik, eta gero leheneratu jabetza eta baimen murriztuak. Ez erabili chmod 777."
+
+msgid "Example Linux command (review before running): %s"
+msgstr "Linux komandoaren adibidea (berrikusi exekutatu aurretik): %s"
+
+msgid "Composer dependencies have changed or vendor/autoload.php is missing. The web updater deliberately preserves vendor/ and cannot finish this update without matching PHP dependencies. Deploy them separately as the deployment owner; do not run Composer as the web server user."
+msgstr "Composer dependentziak aldatu dira edo vendor/autoload.php falta da. Web eguneratzaileak nahita gordetzen du vendor/ eta ezin du eguneraketa hau amaitu PHP dependentzia egokiak gabe. Hedatu itzazu bereizita hedapenaren jabe gisa; ez exekutatu Composer web zerbitzariaren erabiltzaile gisa."
+
+msgid "The staged update does not contain compiled frontend entrypoints. Use a release package with public/build assets; Yarn is not required on a correctly packaged production server."
+msgstr "Antolatutako eguneraketak ez ditu frontend sarrera-puntu konpilatuak. Erabili public/build aktiboak dituen bertsio-paketea; Yarn ez da beharrezkoa behar bezala paketatutako ekoizpen-zerbitzari batean."
+
+msgid "The update package requires additional deployment steps before the installation can be considered complete. Review the warnings and install a complete release package."
+msgstr "Eguneraketa-paketeak hedapen-urrats gehigarriak behar ditu instalazioa osotzat jo aurretik. Berrikusi abisuak eta instalatu bertsio-pakete osoa."
+
+msgid "The PHP CLI used by the web updater is missing the mbstring extension (mb_ord, mb_strlen or mb_detect_encoding). Install or enable mbstring for the CLI PHP version, check php --ini and php -m, then retry cache:clear."
+msgstr "Web eguneratzaileak erabiltzen duen PHP CLI-k mbstring luzapena falta du (mb_ord, mb_strlen edo mb_detect_encoding). Instalatu edo gaitu mbstring CLI PHP bertsiorako, egiaztatu php --ini eta php -m, eta saiatu berriro cache:clear."
+
+msgid "Temporary update permissions"
+msgstr "Aldi baterako eguneraketa-baimenak"
+
+msgid "The web server must temporarily write to the Chamilo code to apply this update. Review the actual installation path and account before running commands. Never use chmod 777."
+msgstr "Web zerbitzariak aldi baterako Chamilo kodean idatzi behar du eguneraketa hau aplikatzeko. Berrikusi benetako instalazio-bidea eta kontua komandoak exekutatu aurretik. Inoiz ez erabili chmod 777."
+
+msgid "Restore permissions after the update"
+msgstr "Leheneratu baimenak eguneraketaren ondoren"
+
+msgid "These commands use the original root and var directory owners captured at the first apply-plan check. They are examples only: do not run recursive ownership changes on installations with mixed file ownership. Restore ACLs and file modes separately if necessary."
+msgstr "Komando hauek lehen apply-plan egiaztapenean jasotako jatorrizko root eta var direktorioen jabeak erabiltzen dituzte. Adibideak soilik dira: ez egin jabetza-aldaketa errekurtsiborik jabetza mistoa duten instalazioetan. Leheneratu ACL-ak eta fitxategi-moduak bereizita behar izanez gero."
+
+msgid "The original ownership snapshot could not be saved. Record ownership manually before changing permissions."
+msgstr "Jatorrizko jabetza-argazkia ezin izan da gorde. Erregistratu jabetza eskuz baimenak aldatu aurretik."
+
+msgid "Only use these example commands if the installation originally had uniform ownership. Restore any mixed ownership or ACLs from your own backup."
+msgstr "Erabili adibide-komando hauek soilik instalazioak jatorrian jabetza uniformea bazuen. Leheneratu jabetza mistoa edo ACL-ak zure babeskopiatik."
+
+msgid "Database migrations can modify the database. Select them only after confirming backups and permissions."
+msgstr "Datu-basearen migrazioek datu-basea alda dezakete. Hautatu itzazu babeskopiak eta baimenak baieztatu ondoren soilik."
+
+msgid "These commands can modify the cache or the database. Confirm backups before continuing."
+msgstr "Komando hauek cachea edo datu-basea alda dezakete. Baieztatu babeskopiak jarraitu aurretik."
+
+msgid "I understand that database migrations can modify the database."
+msgstr "Ulertzen dut datu-basearen migrazioek datu-basea alda dezaketela."
+
+msgid "Post-apply actions are blocked because the release package readiness checks failed. Resolve those errors and review post-apply checks again."
+msgstr "Aplikatu ondorengo ekintzak blokeatuta daude bertsio-paketearen prestasun-egiaztapenek huts egin dutelako. Konpondu errore horiek eta berrikusi berriro aplikatu ondorengo egiaztapenak."
+
+msgid "The import finished, but some content could not be restored: %s"
+msgstr "Inportazioa amaitu da, baina eduki batzuk ezin izan dira leheneratu: %s"
+
+msgid "SCORM learning paths were not imported. To import them, enable SCORM import within course import in the learning path settings."
+msgstr "SCORM ikaskuntza-ibilbideak ez dira inportatu. Haiek inportatzeko, gaitu SCORM inportazioa ikastaroaren inportazioan ikaskuntza-ibilbidearen ezarpenetan."
+
+msgid "Number of users by language"
+msgstr "Erabiltzaile kopurua hizkuntzaka"
+
+msgid "All languages"
+msgstr "Hizkuntza guztiak"
+
+msgid "Select a ZIP file smaller than 10 MB."
+msgstr "Hautatu 10 MB baino txikiagoa den ZIP fitxategi bat."
+
+msgid "Color theme imported"
+msgstr "Kolore-gaia inportatu da"
+
+msgid "Theme renamed"
+msgstr "Gaia berrizendatu da"
+
+msgid "Delete color theme"
+msgstr "Ezabatu kolore-gaia"
+
+msgid "Delete this theme permanently? This is only possible when it is not in use."
+msgstr "Gai hau behin betiko ezabatu? Hau posible da soilik erabiltzen ez denean."
+
+msgid "Theme deleted"
+msgstr "Gaia ezabatu da"
+
+msgid "Import color theme ZIP"
+msgstr "Inportatu kolore-gaiaren ZIP-a"
+
+msgid "New theme name"
+msgstr "Gaiaren izen berria"
+
+msgid "Import theme ZIP"
+msgstr "Inportatu gaiaren ZIP-a"
+
+msgid "Export theme ZIP"
+msgstr "Esportatu gaiaren ZIP-a"
+
+msgid "Rename theme"
+msgstr "Berrizendatu gaia"
+
+msgid "Delete theme"
+msgstr "Ezabatu gaia"
+
+msgid "Certificates whose validity period has ended."
+msgstr "Baliozkotasun-epea amaitu zaien ziurtagiriak."
+
+msgid "External ID"
+msgstr "Kanpoko IDa"
+
+msgid "Generate TXT"
+msgstr "Sortu TXT"
+
+msgid "Generate XLSX"
+msgstr "Sortu XLSX"
+
+msgid "Allow inviting non-friends to social groups"
+msgstr "Baimendu lagun ez direnak gizarte-taldeetara gonbidatzea"
+
+msgid "By default (off), the admin or moderator of a social group can only invite their own friends to it. Enable this to let them invite any user of the platform."
+msgstr "Lehenespenez (desaktibatuta), gizarte-talde baten administratzaileak edo moderatzaileak bere lagunak soilik gonbida ditzake. Gaitu hau plataformako edozein erabiltzaile gonbidatu ahal izateko."
+
+msgid "Some of the selected users cannot be invited and were skipped"
+msgstr "Hautatutako erabiltzaile batzuk ezin dira gonbidatu eta saltatu egin dira"
+
+msgid "Your first message in this thread must contain at least %d words (currently %d)."
+msgstr "Hari honetako zure lehen mezuak gutxienez %d hitz izan behar ditu (unean %d)."
+
+msgid "Your next messages in this thread must contain at least %d words (currently %d)."
+msgstr "Hari honetako hurrengo mezuak gutxienez %d hitz izan behar dituzte (unean %d)."
+
+msgid "Share of the thread's posts"
+msgstr "Hariaren mezuen parte-hartzea"
+
+msgid "AI course analyzer is disabled for this course."
+msgstr "AAren ikastaro-analizatzailea desgaituta dago ikastaro honetarako."
+
+msgid "AI-assisted skills mapping"
+msgstr "AAk lagundutako gaitasunen mapaketa"
+
+msgid "Add selected skills to referential and Gradebook"
+msgstr "Gehitu hautatutako gaitasunak erreferentzialera eta kalifikazio-liburura"
+
+msgid "Analyzing course, please wait…"
+msgstr "Ikastaroa aztertzen, itxaron mesedez…"
+
+msgid "Back to AI course analyzer"
+msgstr "Itzuli AAren ikastaro-analizatzaileara"
+
+msgid "Course content and existing skills may be sent to an external AI provider. Only continue if sharing is authorized."
+msgstr "Ikastaroaren edukia eta dauden gaitasunak kanpoko AA hornitzaile bati bidal daitezke. Jarraitu soilik partekatzea baimenduta badago."
+
+msgid "Criteria"
+msgstr "Irizpideak"
+
+msgid "Existing skill"
+msgstr "Dagoen gaitasuna"
+
+msgid "Match course content with existing skills or propose new skills for administrator approval."
+msgstr "Lotu ikastaroaren edukia dauden gaitasunekin edo proposatu gaitasun berriak administratzailearen onespenerako."
+
+msgid "New skill"
+msgstr "Gaitasun berria"
+
+msgid "Only a platform administrator can create new skills."
+msgstr "Plataformako administratzaile batek soilik sor ditzake gaitasun berriak."
+
+msgid "Parent skill"
+msgstr "Gaitasun gurasoa"
+
+msgid "Review all suggestions before adding skills. AI suggestions never change the referential automatically."
+msgstr "Berrikusi iradokizun guztiak gaitasunak gehitu aurretik. AAren iradokizunek ez dute erreferentziala automatikoki aldatzen."
+
+msgid "Review suggested skills"
+msgstr "Berrikusi iradokitako gaitasunak"
+
+msgid "Suggest skills for this course"
+msgstr "Iradoki gaitasunak ikastaro honetarako"
+
+msgid "The selected session is used for analysis. Approved skills are attached to the main course Gradebook."
+msgstr "Hautatutako saioa analisiarako erabiltzen da. Onartutako gaitasunak ikastaro nagusiaren kalifikazio-liburura eransten dira."
+
+msgid "You can review suggestions, but you do not have permission to assign skills to Gradebook."
+msgstr "Iradokizunak berrikus ditzakezu, baina ez duzu baimenik gaitasunak kalifikazio-liburura esleitzeko."
+
+msgid "Invalid JSON syntax"
+msgstr "JSON sintaxi baliogabea"
+
+msgid "Conversations"
+msgstr "Elkarrizketak"
+
+msgid "Published and archived trees are read-only. To make changes, duplicate the tree, edit the new draft, and publish it. Publishing a new tree automatically archives the previously published tree for the same portal."
+msgstr "Argitaratutako eta artxibatutako zuhaitzak irakurtzeko soilik dira. Aldaketak egiteko, bikoiztu zuhaitza, editatu zirriborro berria eta argitaratu. Zuhaitz berri bat argitaratzeak automatikoki artxibatzen du atari bererako aurretik argitaratutako zuhaitza."
+
+msgid "Use View conversations on any tree to review its conversation logs, even when the count is zero."
+msgstr "Erabili Ikusi elkarrizketak edozein zuhaitzetan bere elkarrizketa-erregistroak berrikusteko, kopurua zero denean ere."
+
+msgid "Download an example file, edit its questions and options, then import it. The examples work without an existing ticket project; add ticket escalation after importing if needed."
+msgstr "Deskargatu adibide-fitxategi bat, editatu bere galderak eta aukerak, eta gero inportatu. Adibideek funtzionatzen dute lehendik dagoen ticket proiekturik gabe; gehitu ticketen eskalatzea inportatu ondoren behar izanez gero."
+
+msgid "Download JSON example"
+msgstr "Deskargatu JSON adibidea"
+
+msgid "Download CSV example"
+msgstr "Deskargatu CSV adibidea"
+
+msgid "Page backgrounds"
+msgstr "Orrialde-atzeko planoak"
+
+msgid "Images shown at the bottom of some pages, repeated horizontally. Upload a PNG, JPEG or WebP image (2 MB maximum) to replace one, or hide it."
+msgstr "Orrialde batzuen behealdean erakusten diren irudiak, horizontalki errepikatuta. Igo PNG, JPEG edo WebP irudi bat (gehienez 2 MB) bat ordezkatzeko, edo ezkutatu."
+
+msgid "Uploaded image"
+msgstr "Igotako irudia"
+
+msgid "Image of the theme"
+msgstr "Gaiaren irudia"
+
+msgid "Restore the image of the theme"
+msgstr "Leheneratu gaiaren irudia"
+
+msgid "Select a PNG, JPEG or WebP image smaller than 2 MB."
+msgstr "Hautatu 2 MB baino txikiagoa den PNG, JPEG edo WebP irudi bat."
+
+msgid "Delete the uploaded image and restore the image of the theme?"
+msgstr "Ezabatu igotako irudia eta leheneratu gaiaren irudia?"
+
+msgid "Theme image restored"
+msgstr "Gaiaren irudia leheneratu da"
+
+msgid "Login page (visitors who are not signed in)"
+msgstr "Saioa hasteko orria (saioa hasi ez duten bisitariak)"
+
+msgid "Interface of signed-in users"
+msgstr "Saioa hasita duten erabiltzaileen interfazea"
+
+msgid "Too many results. Please refine your search."
+msgstr "Emaitza gehiegi. Fintu zure bilaketa."
+
+msgid "Password fortress: visual preview"
+msgstr "Pasahitz-gotorlekua: aurrebista bisuala"
+
+msgid "Try an example password to explore the visual indicator. Do not enter a real password here."
+msgstr "Saiatu adibideko pasahitz batekin adierazle bisuala arakatzeko. Ez idatzi benetako pasahitzik hemen."
+
+msgid "Example password"
+msgstr "Adibideko pasahitza"
+
+msgid "Show or hide example password"
+msgstr "Erakutsi edo ezkutatu adibideko pasahitza"
+
+msgid "Illustration only. Passwords are not submitted or stored, and the existing security rules still apply."
+msgstr "Ilustrazioa soilik. Pasahitzak ez dira bidaltzen ezta gordetzen ere, eta dauden segurtasun-arauak indarrean jarraitzen dute."
+
+msgid "Illustration only. The configured password policy is enforced by the existing form validation."
+msgstr "Ilustrazioa soilik. Konfiguratutako pasahitz-politika dauden inprimakien baliozkotzeak ezartzen du."
+
+msgid "Unprotected"
+msgstr "Babesik gabe"
+
+msgid "Fence"
+msgstr "Hesia"
+
+msgid "Palisade"
+msgstr "Palissada"
+
+msgid "Stone walls"
+msgstr "Harrizko hormak"
+
+msgid "Castle"
+msgstr "Gaztelua"
+
+msgid "Fortified castle"
+msgstr "Gaztelu gotortua"
+
+msgid "Visual guide only"
+msgstr "Gida bisuala soilik"
+
+msgid "Treasure stolen"
+msgstr "Altxorra lapurtua"
+
+msgid "Attack blocked"
+msgstr "Erasoa blokeatuta"
+
+msgid "Automation"
+msgstr "Automatizazioa"
+
+msgid "Configure actions to run when the course opens or closes."
+msgstr "Konfiguratu ikastaroa irekitzean edo ixtean exekutatu beharreko ekintzak."
+
+msgid "Course opens now"
+msgstr "Ikastaroa orain irekitzen da"
+
+msgid "Course ends now"
+msgstr "Ikastaroa orain amaitzen da"
+
+msgid "Add action"
+msgstr "Gehitu ekintza"
+
+msgid "Configured actions"
+msgstr "Konfiguratutako ekintzak"
+
+msgid "No actions configured"
+msgstr "Ez dago ekintzarik konfiguratuta"
+
+msgid "Make content visible"
+msgstr "Egin edukia ikusgai"
+
+msgid "Make content invisible"
+msgstr "Egin edukia ikusezin"
+
+msgid "Send survey invitation"
+msgstr "Bidali inkesta-gonbidapena"
+
+msgid "Send certificates to students"
+msgstr "Bidali ziurtagiriak ikasleei"
+
+msgid "Change course visibility"
+msgstr "Aldatu ikastaroaren ikusgaitasuna"
+
+msgid "Execute the configured course actions now? Completed actions will not run again."
+msgstr "Exekutatu konfiguratutako ikastaro-ekintzak orain? Osatutako ekintzak ez dira berriro exekutatuko."
+
+msgid "Unable to load automation"
+msgstr "Ezin izan da automatizazioa kargatu"
+
+msgid "Automation action failed"
+msgstr "Automatizazio-ekintzak huts egin du"
+
+msgid "pending"
+msgstr "zain"
+
+msgid "running"
+msgstr "exekutatzen"
+
+msgid "success"
+msgstr "arrakasta"
+
+msgid "This action is already configured."
+msgstr "Ekintza hau dagoeneko konfiguratuta dago."
+
+msgid "Personality survey"
+msgstr "Nortasun-inkesta"
+
+msgid "Personality surveys use preference categories and do not generate grades."
+msgstr "Nortasun-inkestek lehentasun-kategoriak erabiltzen dituzte eta ez dute kalifikaziorik sortzen."
+
+msgid "Personality categories"
+msgstr "Nortasun-kategoriak"
+
+msgid "Define preference categories before adding personality questions. Each answer option must belong to a category."
+msgstr "Definitu lehentasun-kategoriak nortasun-galderak gehitu aurretik. Erantzun-aukera bakoitzak kategoria bati lotuta egon behar du."
+
+msgid "Personality category"
+msgstr "Nortasun-kategoria"
+
+msgid "Select a personality category for every answer option. The survey will display a preference profile, not a grade."
+msgstr "Hautatu nortasun-kategoria bat erantzun-aukera bakoitzerako. Inkestak lehentasun-profila erakutsiko du, ez kalifikazioa."
+
+msgid "Every personality option must have a valid category."
+msgstr "Nortasun-aukera guztiek kategoria balioduna izan behar dute."
+
+msgid "Could not add category"
+msgstr "Ezin izan da kategoria gehitu"
+
+msgid "Category choice"
+msgstr "Kategoria-hautaketa"
+
+msgid "Most / least agreement"
+msgstr "Adostasun handiena / txikiena"
+
+msgid "Agreement scale"
+msgstr "Adostasun-eskala"
+
+msgid "Preference ranking"
+msgstr "Lehentasun-sailkapena"
+
+msgid "Survey type"
+msgstr "Inkesta-mota"
+
+msgid "Preference scores are descriptive, not grades or a clinical assessment."
+msgstr "Lehentasun-puntuazioak deskribatzaileak dira, ez kalifikazioak edo ebaluazio klinikoa."
+
+msgid "Preference score"
+msgstr "Lehentasun-puntuazioa"
+
+msgid "Your personality profile"
+msgstr "Zure nortasun-profila"
+
+msgid "Personality profile — all learners"
+msgstr "Nortasun-profila — ikasle guztiak"
+
+msgid "Most like me"
+msgstr "Gehien nire antzekoa"
+
+msgid "Least like me"
+msgstr "Gutxien nire antzekoa"
+
+msgid "Use the arrows to rank these options from most to least preferred."
+msgstr "Erabili geziak aukera hauek gehienetik gutxienera sailkatzeko."
+
+msgid "Select rating"
+msgstr "Hautatu balorazioa"
+
+msgid "Download configuration for debugging"
+msgstr "Deskargatu konfigurazioa arazketarako"
+
+msgid "The download excludes confidential values. Review the file before sharing it."
+msgstr "Deskargak balio konfidentzialak kanpo uzten ditu. Berrikusi fitxategia partekatu aurretik."
+
+msgid "The selected file is empty."
+msgstr "Hautatutako fitxategia hutsik dago."
+
+msgid "ZIP uploads are unavailable on this server."
+msgstr "ZIP igoerak ez daude erabilgarri zerbitzari honetan."
+
+msgid "The selected ZIP file is invalid."
+msgstr "Hautatutako ZIP fitxategia baliogabea da."
+
+msgid "The selected ZIP file contains no non-empty files."
+msgstr "Hautatutako ZIP fitxategiak ez du fitxategi ez-hutsik."
+
+msgid "Teachers can use JavaScript in WYSIWYG editors"
+msgstr "Irakasleek JavaScript erabil dezakete WYSIWYG editoreetan"
+
+msgid "When disabled, apply the teacher HTMLPurifier profile to content that was explicitly marked as trusted teacher HTML. Scripts and unsafe HTML attributes are removed from those paths. This is a global setting for all access URLs."
+msgstr "Desgaituta dagoenean, aplikatu irakaslearen HTMLPurifier profila fidagarri gisa markatutako irakasle HTML edukiei. Script-ak eta HTML atributu ez-seguruak kendu egiten dira bide horietatik. Ezarpen globala da sarbide-URL guztietarako."
+
+msgid "Already attempted"
+msgstr "Dagoeneko saiatua"
+
+msgid "Show learners the time spent in the course"
+msgstr "Erakutsi ikasleei ikastaroan emandako denbora"
+
+msgid "Time spent clock can be changed by course"
+msgstr "Emandako denboraren erlojua ikastaroaren arabera alda daiteke"
+
+msgid "Display, on every page of a course including the learning paths, a clock showing learners the total time they have spent in the course, as counted by the course tracking. It keeps running while the learner is active and stops after the maximum inactivity time considered by the tracking."
+msgstr "Erakutsi, ikastaro baten orrialde guztietan ikaskuntza-bideak barne, ikasleei ikastaroan emandako denbora osoa erakusten dien erloju bat, ikastaroaren jarraipenak zenbatuta. Ikaslea aktibo dagoen bitartean jarraitzen du eta jarraipenak kontuan hartzen duen inaktibitate-denbora maximoaren ondoren gelditzen da."
+
+msgid "When enabled, teachers can choose in the course settings whether their course shows learners the time spent in the course, instead of following the platform setting."
+msgstr "Gaituta dagoenean, irakasleek ikastaroaren ezarpenetan aukera dezakete beren ikastaroak ikasleei ikastaroan emandako denbora erakutsi ala ez, plataformaren ezarpena jarraitu beharrean."
+
+msgid "Access conditions before a test"
+msgstr "Sarbide-baldintzak proba baten aurretik"
+
+msgid "Lets teachers keep a test, such as a final exam, closed until the learner has spent a minimum time in the course and has filled in a required profile field."
+msgstr "Irakasleek proba bat, azken azterketa bat adibidez, itxita mantentzea ahalbidetzen du ikasleak ikastaroan gutxieneko denbora eman eta beharrezko profil-eremua bete arte."
+
+msgid "You do not meet the conditions to start this test yet."
+msgstr "Oraindik ez dituzu proba hau hasteko baldintzak betetzen."
+
+msgid "Access conditions"
+msgstr "Sarbide-baldintzak"
+
+msgid "The learner can only start the test once these conditions are met. Teachers are not concerned."
+msgstr "Ikasleak proba hasi ahal izango du baldintza hauek betetzen direnean soilik. Irakasleei ez die eragiten."
+
+msgid "Time spent in the course, as the course reports count it. 0 sets no minimum."
+msgstr "Ikastaroan emandako denbora, ikastaroaren txostenek zenbatzen duten bezala. 0k ez du gutxienekorik ezartzen."
+
+msgid "Minimum time in the course before starting the test (in minutes)"
+msgstr "Proba hasi aurretik ikastaroan emandako gutxieneko denbora (minututan)"
+
+msgid "Profile field required before starting the test"
+msgstr "Proba hasi aurretik beharrezkoa den profil-eremua"
+
+msgid "The learner can choose not to fill in this field"
+msgstr "Ikasleak eremu hau ez betetzea aukera dezake"
+
+msgid "Question asked to the learner, answered with Yes or No. No starts the test without the field."
+msgstr "Ikasleari egindako galdera, Bai edo Ez erantzuten dena. Ez-ek proba hasten du eremurik gabe."
+
+msgid "Question asked before filling in the field"
+msgstr "Eremua bete aurretik egindako galdera"
+
+msgid "You must spend {0} more in this course before starting this test."
+msgstr "{0} gehiago eman behar duzu ikastaro honetan proba hau hasi aurretik."
+
+msgid "Time spent in the course: {0} of {1}"
+msgstr "Ikastaroan emandako denbora: {0} / {1}"
+
+msgid "Your {0} is required to start this test."
+msgstr "Zure {0} beharrezkoa da proba hau hasteko."
+
+msgid "Digits only"
+msgstr "Zifrak soilik"
+
+msgid "Please enter at least 3 digits."
+msgstr "Sartu gutxienez 3 zifra."
+
+msgid "The value could not be saved."
+msgstr "Balioa ezin izan da gorde."
+
+msgid "{0} h {1} min"
+msgstr "{0} h {1} min"
+
+msgid "Access conditions in JSON"
+msgstr "Sarbide-baldintzak JSON formatuan"
+
+msgid "The saved JSON is invalid. Edit it, or save the fields above to replace it."
+msgstr "Gordetako JSON-a baliogabea da. Editatu, edo gorde goiko eremuak ordezkatzeko."
+
+msgid "Edit the JSON"
+msgstr "Editatu JSON-a"
+
+msgid "The JSON of the access conditions must be a JSON object."
+msgstr "Sarbide-baldintzen JSON-ak JSON objektu bat izan behar du."
+
+msgid "Enable the CAS sign-in button when the server and portal URL are correctly configured."
+msgstr "Gaitu CAS saio-hasierako botoia zerbitzaria eta atariko URL-a behar bezala konfiguratuta daudenean."
+
+msgid "Use false to disable automatic creation, platform to use CAS attributes, or extldap to use the configured LDAP directory."
+msgstr "Erabili false sorkuntza automatikoa desgaitzeko, platform CAS atributuak erabiltzeko, edo extldap konfiguratutako LDAP direktorioa erabiltzeko."
+
+msgid "Select CAS1, CAS2 (default), or CAS3. TLS is always required. The legacy SAML 1.1 protocol is not supported."
+msgstr "Hautatu CAS1, CAS2 (lehenetsia) edo CAS3. TLS beti beharrezkoa da. SAML 1.1 protokolo zaharra ez da onartzen."
+
+msgid "Update the first name, last name and email from the configured LDAP directory over verified LDAPS. Roles and passwords are never synchronized by CAS."
+msgstr "Eguneratu izena, abizena eta posta elektronikoa konfiguratutako LDAP direktoriotik egiaztatutako LDAPS bidez. Rolak eta pasahitzak inoiz ez dira sinkronizatzen CAS bidez."
+
+msgid "User authentication method not allowed"
+msgstr "Erabiltzailearen autentifikazio-metodoa ez dago baimenduta"
+
+msgid "Two-factor authentication is required for this account."
+msgstr "Bi faktoreko autentifikazioa beharrezkoa da kontu honetarako."
+
+msgid "Migration completed with warnings"
+msgstr "Migrazioa osatu da abisuekin"
+
+msgid "Recoverable data issues recorded:"
+msgstr "Berreskuragarriak diren datu-arazoak erregistratu dira:"
+
+msgid "Review affected content before use. The full report is available on the server at:"
+msgstr "Berrikusi kaltetutako edukia erabili aurretik. Txosten osoa zerbitzarian dago eskuragarri hemen:"
+
+msgid "Unable to summarize migration data issues. Ask the server administrator to check var/log/migration-data-issues."
+msgstr "Ezin izan dira laburbildu migrazio-datuen arazoak. Eskatu zerbitzariaren administratzaileari var/log/migration-data-issues egiaztatzeko."
+
+msgid "Download the migration report (global administrator login required)"
+msgstr "Deskargatu migrazio-txostena (administratzaile globalaren saio-hasiera beharrezkoa)"
+
+msgid "Assign scores"
+msgstr "Puntuazioak esleitu"
+
+msgid "Assign these scores to the selected questions?"
+msgstr "Puntuazio hauek hautatutako galderei esleitu?"
+
+msgid "Below-full-score attempts"
+msgstr "Puntuazio osoaren azpiko saiakerak"
+
+msgid "Edit classification"
+msgstr "Sailkapena editatu"
+
+msgid "Full-score attempts"
+msgstr "Puntuazio osoko saiakerak"
+
+msgid "Occurrences"
+msgstr "Agerraldiak"
+
+msgid "Only unused single-answer questions owned by this context can receive bulk scores."
+msgstr "Testuinguru honetako erabili gabeko erantzun bakarreko galderek soilik jaso ditzakete puntuazio masiboak."
+
+msgid "Question classification updated"
+msgstr "Galderaren sailkapena eguneratuta"
+
+msgid "Question scores updated"
+msgstr "Galderen puntuazioak eguneratuta"
+
+msgid "Questions in test"
+msgstr "Galderak probaan"
+
+msgid "Statistics count completed, graded attempts in this course and session, using the current maximum question score. Partial scores count as below full score."
+msgstr "Estatistikek ikastaro eta saio honetako osatutako eta kalifikatutako saiakerak zenbatzen dituzte, galderaren uneko puntuazio maximoa erabiliz. Puntuazio partzialak puntuazio osoaren azpitik zenbatzen dira."
+
+msgid "Antivirus scan report"
+msgstr "Antibirusaren eskaneatze-txostena"
+
+msgid "Enable antivirus upload scanning"
+msgstr "Igoeren antibirus-eskaneatzea gaitu"
+
+msgid "Require a successful ClamAV scan for protected upload paths. Configure the daemon before enabling this setting. This setting is global for all access URLs."
+msgstr "Eskatu ClamAV eskaneatze arrakastatsua babestutako igoera-bideetarako. Konfiguratu daemon-a ezarpen hau gaitu aurretik. Ezarpen hau globala da sarbide-URL guztietarako."
+
+msgid "Infected"
+msgstr "Infektatuta"
+
+msgid "Scan error"
+msgstr "Eskaneatze-errorea"
+
+msgid "Threat"
+msgstr "Mehatxua"
+
+msgid "Size (bytes)"
+msgstr "Tamaina (byte)"
+
+msgid "Export includes up to 10000 matching scans. Dates are in UTC."
+msgstr "Esportazioak gehienez 10000 bat datorren eskaneatze barne hartzen ditu. Datak UTC-n daude."
+
+msgid "File upload rejected by antivirus."
+msgstr "Fitxategiaren igoera antibirusak baztertu du."
+
+msgid "File upload rejected: antivirus scan could not be completed."
+msgstr "Fitxategiaren igoera baztertuta: antibirusaren eskaneatzea ezin izan da osatu."
+
+msgid "File upload rejected: antivirus audit is unavailable."
+msgstr "Fitxategiaren igoera baztertuta: antibirusaren auditoria ez dago erabilgarri."
+
+msgid "Session ID"
+msgstr "Saioaren IDa"
+
+msgid "Each row represents a scan, not necessarily a separate upload."
+msgstr "Errenkada bakoitzak eskaneatze bat adierazten du, ez nahitaez igoera bereizi bat."
+
+msgid "Total scans"
+msgstr "Eskaneatze guztira"
+
+msgid "No threat detected"
+msgstr "Ez da mehatxurik detektatu"
+
+msgid "HTTP upload"
+msgstr "HTTP igoera"
+
+msgid "Resource storage"
+msgstr "Baliabideen biltegiratzea"
+
+msgid "Asset storage"
+msgstr "Aktiboen biltegiratzea"
+
+msgid "ZIP entry"
+msgstr "ZIP sarrera"
+
+msgid "SCORM package"
+msgstr "SCORM paketea"
+
+msgid "SCORM entry"
+msgstr "SCORM sarrera"
+
+msgid "((user_first_name)),<br /><br />You have obtained the certificate of the course ((course_title)).<br />You can view it here: ((certificate_link))"
+msgstr "((user_first_name)),<br /><br />((course_title)) ikastaroaren ziurtagiria lortu duzu.<br />Hemen ikus dezakezu: ((certificate_link))"
+
+msgid "Learners who reached the minimum certification score ({0}%) are highlighted in green."
+msgstr "Ziurtagiriaren gutxieneko puntuazioa ({0}%) lortu duten ikasleak berdez nabarmentzen dira."
+
+msgid "List by documents"
+msgstr "Dokumentuen arabera zerrendatu"
+
+msgid "List by users"
+msgstr "Erabiltzaileen arabera zerrendatu"
+
+msgid "%s Completed"
+msgstr "%s osatuta"
+
+msgid "Received invitations"
+msgstr "Jasotako gonbidapenak"
+
+msgid "Quick test: %s"
+msgstr "Proba azkarra: %s"
+
+msgid "Quick test: Document"
+msgstr "Proba azkarra: Dokumentua"
+
+msgid "Invitation history"
+msgstr "Gonbidapenen historia"
+
+msgid "No invitation history found"
+msgstr "Ez da gonbidapenen historiarik aurkitu"
+
+msgid "Invitation history records messages accepted by Chamilo, not confirmed email delivery."
+msgstr "Gonbidapenen historiak Chamilok onartutako mezuak erregistratzen ditu, ez posta elektronikoaren entrega baieztatua."
+
+msgid "Additional email addresses"
+msgstr "Helbide elektroniko gehigarriak"
+
+msgid "Enter up to 50 external email addresses separated by commas, semicolons or line breaks. Existing invitations are not resent unless requested."
+msgstr "Sartu gehienez 50 kanpoko helbide elektroniko, komaz, puntu eta komaz edo lerro-jauziez bereizita. Lehendik dauden gonbidapenak ez dira berriro bidaltzen eskatu ezean."
+
+msgid "Automatically invite newly enrolled learners"
+msgstr "Automatikoki gonbidatu berriki matrikulatutako ikasleak"
+
+msgid "New enrollments are processed by the scheduled survey invitation command while the survey is open."
+msgstr "Matrikula berriak inkesten gonbidapenen programatutako komandoak prozesatzen ditu inkesta irekita dagoen bitartean."
+
+msgid "Some external invitations could not be sent. Check the mail configuration and retry the failed recipients."
+msgstr "Kanpoko gonbidapen batzuk ezin izan dira bidali. Egiaztatu posta-konfigurazioa eta saiatu berriro huts egin duten hartzaileekin."
+
+msgid "Subscription column in the learner sessions report"
+msgstr "Harpidetza-zutabea ikaslearen saioen txostenean"
+
+msgid "In the reporting page of a learner, add a column to the list of session courses to subscribe the learner to a course of the session or unsubscribe them from it, one course at a time or several at once."
+msgstr "Ikaslearen txosten-orrian, gehitu zutabe bat saioaren ikastaroen zerrendan ikaslea saioaren ikastaro batean harpidetzeko edo harpidetza kentzeko, ikastaro bat aldi berean edo hainbat batera."
+
+msgid "Sessions progress summary in the learner report"
+msgstr "Saioen aurrerapenaren laburpena ikaslearen txostenean"
+
+msgid "In the reporting page of a learner, show the average progress in each session, the time spent during the last week with an exportable detail, and a summary of the time spent per week over the last 52 weeks."
+msgstr "Ikaslearen txosten-orrian, erakutsi saio bakoitzeko aurrerapenaren batez bestekoa, azken astean emandako denbora xehetasun esportagarriarekin, eta azken 52 asteetan astean emandako denboraren laburpena."
+
+msgid "Show the theoretical time of courses"
+msgstr "Erakutsi ikastaroen denbora teorikoa"
+
+msgid "Show the expected time to spend in each course next to the time actually spent, in the reporting page of a learner and in the session summary page. The expected time is read from the course extra field with the identifier 'theoretical_time', which has to be created first."
+msgstr "Erakutsi ikastaro bakoitzean ematea espero den denbora benetan emandako denboraren ondoan, ikaslearen txosten-orrian eta saioaren laburpen-orrian. Espero den denbora 'theoretical_time' identifikatzailea duen ikastaroaren eremu gehigarritik irakurtzen da, eta lehenik sortu behar da."
+
+msgid "The original calculated variables are unavailable. Existing variations are preserved if the calculation is unchanged."
+msgstr "Jatorrizko kalkulatutako aldagaiak ez daude erabilgarri. Lehendik dauden aldaerak gordetzen dira kalkulua aldatu ez bada."
+
+msgid "Theoretical time"
+msgstr "Denbora teorikoa"
+
+msgid "Synthesis"
+msgstr "Sintesia"
+
+msgid "Average progress in sessions"
+msgstr "Saioen aurrerapenaren batez bestekoa"
+
+msgid "Time spent in courses last week"
+msgstr "Azken astean ikastaroetan emandako denbora"
+
+msgid "Session progress"
+msgstr "Saioaren aurrerapena"
+
+msgid "Weekly time spent summary"
+msgstr "Astean emandako denboraren laburpena"
+
+msgid "Time report"
+msgstr "Denbora-txostena"
+
+msgid "Starting access date"
+msgstr "Sarbidearen hasiera-data"
+
+msgid "Ending access date"
+msgstr "Sarbidearen amaiera-data"
+
+msgid "Email preview"
+msgstr "Posta elektronikoaren aurrebista"
+
+msgid "This preview uses your own recipient details. Remote images and links are disabled."
+msgstr "Aurrebista honek zure hartzailearen xehetasunak erabiltzen ditu. Urruneko irudiak eta estekak desgaituta daude."
+
+msgid "The email preview is unavailable."
+msgstr "Posta elektronikoaren aurrebista ez dago erabilgarri."
+
+msgid "Complete all learning paths before notifying the teacher."
+msgstr "Osatu ikaskuntza-ibilbide guztiak irakasleari jakinarazi aurretik."
+
+msgid "No teacher is available to receive the notification."
+msgstr "Ez dago irakaslerik erabilgarri jakinarazpena jasotzeko."
+
+msgid "Enroll the new user as a learner (optional)."
+msgstr "Matrikulatu erabiltzaile berria ikasle gisa (aukerakoa)."
+
+msgid "The user was created, but some enrollments could not be completed. Check the course and session subscriptions."
+msgstr "Erabiltzailea sortu da, baina matrikula batzuk ezin izan dira osatu. Egiaztatu ikastaro eta saioen harpidetzak."
+
+msgid "Enrollment-relative announcement"
+msgstr "Matrikularekin erlazionatutako iragarkia"
+
+msgid "Enrollment-relative announcements"
+msgstr "Matrikularekin erlazionatutako iragarkiak"
+
+msgid "Add enrollment-relative announcement"
+msgstr "Gehitu matrikularekin erlazionatutako iragarkia"
+
+msgid "Days after enrollment"
+msgstr "Matrikularen ondorengo egunak"
+
+msgid "Messages are scheduled from each learner’s registration date. Dates before the announcement was created are skipped."
+msgstr "Mezuak ikasle bakoitzaren erregistro-datatik programatzen dira. Iragarkia sortu aurreko datak saltatzen dira."
+
+msgid "Enter a valid subject, message and number of days within the session duration."
+msgstr "Sartu gai, mezu eta egun-kopuru baliodunak saioaren iraupenaren barruan."
+
+msgid "Needs review"
+msgstr "Berrikusi beharra"
+
+msgid "Delete announcement and delivery history"
+msgstr "Ezabatu iragarkia eta bidalketa-historia"
+
+msgid "Based on learner enrollment"
+msgstr "Ikaslearen matrikulan oinarrituta"
+
+msgid "Browser local time"
+msgstr "Arakatzailearen ordu lokala"
+
+msgid "Fixed-date announcements processed"
+msgstr "Data finkoko iragarkiak prozesatu dira"
+
+msgid "Invalid dispatch date."
+msgstr "Bidalketa-data baliogabea."
+
+msgid "Reference date"
+msgstr "Erreferentzia-data"
+
+msgid "Remove attachment"
+msgstr "Kendu eranskina"
+
+msgid "Schedule type"
+msgstr "Programazio-mota"
+
+msgid "Send pending announcements"
+msgstr "Bidali zain dauden iragarkiak"
+
+msgid "Send pending announcements for this session?"
+msgstr "Bidali saio honetarako zain dauden iragarkiak?"
+
+msgid "Some announcement deliveries need review."
+msgstr "Iragarki-bidalketa batzuek berrikuspena behar dute."
+
+msgid "Allow multiple files per submission"
+msgstr "Baimendu fitxategi anitz bidalketa bakoitzeko"
+
+msgid "Maximum number of submissions"
+msgstr "Gehienezko bidalketa-kopurua"
+
+msgid "0 means unlimited. The platform single-submission setting takes precedence."
+msgstr "0-k mugagabea esan nahi du. Plataformaren bidalketa bakarreko ezarpenak lehentasuna du."
+
+msgid "Submissions used: {0} of {1}"
+msgstr "Erabilitako bidalketak: {0} / {1}"
+
+msgid "You have reached the maximum number of submissions."
+msgstr "Gehienezko bidalketa-kopurura iritsi zara."
+
+msgid "Select up to 10 files. Multiple files will be submitted together as one ZIP archive."
+msgstr "Hautatu gehienez 10 fitxategi. Fitxategi anitzak elkarrekin bidaliko dira ZIP artxibo bakarrean."
+
+msgid "The file upload failed."
+msgstr "Fitxategiaren igoerak huts egin du."
+
+msgid "File type not allowed."
+msgstr "Fitxategi-mota ez dago baimenduta."
+
+msgid "Multiple files are not enabled for this assignment."
+msgstr "Fitxategi anitzak ez daude gaituta zeregin honetarako."
+
+msgid "Select between 2 and 10 files for one submission."
+msgstr "Hautatu 2 eta 10 fitxategi artean bidalketa bakarrerako."
+
+msgid "ZIP uploads are not allowed by the campus upload policy."
+msgstr "ZIP igoerak ez daude baimenduta campuseko igoera-politikan."
+
+msgid "The submission archive could not be created."
+msgstr "Ezin izan da bidalketen artxiboa sortu."
+
+msgid "Enable training follow-up emails"
+msgstr "Gaitu prestakuntzaren jarraipen-mezuak"
+
+msgid "Enable recurring training reminders on this access URL. Configure the app:send-training-follow-ups command separately. Disabled by default."
+msgstr "Gaitu prestakuntzaren ohartarazpen errepikakorrak sarbide-URL honetan. Konfiguratu app:send-training-follow-ups komandoa bereizita. Desgaituta dago lehenespenez."
+
+msgid "Training follow-up interval (days)"
+msgstr "Prestakuntzaren jarraipen-tartea (egunak)"
+
+msgid "Minimum number of days between reminders and before the first reminder after enrollment or access starts (1 to 365)."
+msgstr "Ohartarazpenen arteko eta matrikulazioaren edo sarbidearen hasieraren ondoren lehen ohartarazpena baino lehen gutxieneko egun kopurua (1etik 365era)."
+
+msgid "Training follow-up recipients"
+msgstr "Prestakuntzaren jarraipenaren hartzaileak"
+
+msgid "Remind learners with incomplete learning paths, without an issued certificate when configured, or matching either condition."
+msgstr "Gogorarazi ikasleei ikasketa-ibilbide osatugabeekin, ziurtagiririk gabe konfiguratuta dagoenean, edo bi baldintzetako bat betetzen dutenekin."
+
+msgid "Training follow-up email subject"
+msgstr "Prestakuntzaren jarraipen-mezuaren gaia"
+
+msgid "Reusable plain-text email subject. Supports the same placeholders as the email body."
+msgstr "Berrerabil daitekeen testu lauko mezuaren gaia. Mezuaren gorputzak bezalako leku-markak onartzen ditu."
+
+msgid "Training follow-up email template"
+msgstr "Prestakuntzaren jarraipen-mezuaren txantiloia"
+
+msgid "Reusable plain-text email body. Placeholders: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+msgstr "Berrerabil daitekeen testu lauko mezuaren gorputza. Leku-markak: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+
+msgid "Certificate not issued"
+msgstr "Ziurtagiria ez da eman"
+
+msgid "Either condition"
+msgstr "Bi baldintzetako bat"
+
+msgid "Question and answer forum"
+msgstr "Galdera eta erantzun foroa"
+
+msgid "Learners must answer before viewing other replies. Replies unlock after 30 minutes."
+msgstr "Ikasleek erantzun behar dute beste erantzunak ikusi aurretik. Erantzunak 30 minuturen buruan desblokeatzen dira."
+
+msgid "Other replies unlock 30 minutes after your first answer."
+msgstr "Beste erantzunak zure lehen erantzunaren ondoren 30 minuturen buruan desblokeatzen dira."
+
+msgid "Available at"
+msgstr "Eskuragarri hemen"
+
+msgid "Answer the question first. Other replies unlock after 30 minutes."
+msgstr "Erantzun galderari lehenik. Beste erantzunak 30 minuturen buruan desblokeatzen dira."
+
+msgid "The question and answer editing window has ended."
+msgstr "Galdera eta erantzuna editatzeko epea amaitu da."
+
+msgid "Allow learners to edit their posts if they should be able to revise their answers during the first 30 minutes."
+msgstr "Baimendu ikasleei beren mezuak editzea lehen 30 minutuetan erantzunak berrikusi ahal izateko."
+
+msgid "Generate audio narration for each page"
+msgstr "Sortu audio-narrazioa orrialde bakoitzerako"
+
+msgid "Audio provider"
+msgstr "Audio-hornitzailea"
+
+msgid "Audio narration supports up to five pages and 4096 characters per page. Text is sent to the selected audio provider."
+msgstr "Audio-narrazioak gehienez bost orrialde eta orrialdeko 4096 karaktere onartzen ditu. Testua hautatutako audio-hornitzaileari bidaltzen zaio."
+
+msgid "Select an audio provider and a maximum of five pages."
+msgstr "Hautatu audio-hornitzaile bat eta gehienez bost orrialde."
+
+msgid "The learning path was saved, but audio narration is incomplete. Generated: {0}. Missing: {1}."
+msgstr "Ikasketa-ibilbidea gorde da, baina audio-narrazioa osatu gabe dago. Sortua: {0}. Falta: {1}."
+
+msgid "AI-generated narration"
+msgstr "AA bidez sortutako narrazioa"
+
+msgid "Select words"
+msgstr "Hautatu hitzak"
+
+msgid "Not marked"
+msgstr "Markatu gabe"
+
+msgid "Word groups"
+msgstr "Hitz-taldeak"
+
+msgid "Text to classify"
+msgstr "Sailkatu beharreko testua"
+
+msgid "Choose a group, then select words. Select a marked word again to clear it."
+msgstr "Aukeratu talde bat, gero hautatu hitzak. Markatutako hitz bat berriro hautatuz gero, garbitu egiten da."
+
+msgid "Enter one group per line and a plain text passage. Changing either clears the word selections."
+msgstr "Sartu talde bat lerroko eta testu lauko pasarte bat. Bietako bat aldatzeak hitz-hautaketak garbitzen ditu."
+
+msgid "Correctly marked words earn points. Incorrectly marked distractors deduct points, down to zero."
+msgstr "Ondo markatutako hitzek puntuak ematen dituzte. Oker markatutako distraktoreek puntuak kentzen dituzte, zero arte."
+
+msgid "Define between 1 and 8 word groups, enter 2 to 300 words and mark at least one word."
+msgstr "Definitu 1 eta 8 hitz-talde artean, sartu 2 eta 300 hitz artean eta markatu gutxienez hitz bat."
+
+msgid "Identify and classify words in a text."
+msgstr "Identifikatu eta sailkatu hitzak testu batean."
+
+msgid "Edit this word selection question using the modern exercise editor."
+msgstr "Editatu hitz-hautaketako galdera hau ariketa-editore modernoarekin."
+
+msgid "Insert GeoGebra"
+msgstr "Txertatu GeoGebra"
+
+msgid "GeoGebra material URL"
+msgstr "GeoGebra materialaren URLa"
+
+msgid "Enter a valid GeoGebra material URL."
+msgstr "Sartu baliozko GeoGebra materialaren URL bat."
+
+msgid "Scratch example project"
+msgstr "Scratch adibide-proiektua"
+
+msgid "Scratch project"
+msgstr "Scratch proiektua"
+
+msgid "Preview Scratch project"
+msgstr "Aurrebista Scratch proiektua"
+
+msgid "Open in Scratch"
+msgstr "Ireki Scratch-en"
+
+msgid "For a Scratch assignment, add a public project link in Enrich question and ask learners to submit their own project URL."
+msgstr "Scratch zeregin baterako, gehitu proiektu publikoaren esteka Galdera aberastu atalean eta eskatu ikasleei beren proiektuaren URLa bidaltzeko."
+
+msgid "Share your project on Scratch and paste its public project URL as your answer."
+msgstr "Partekatu zure proiektua Scratch-en eta itsatsi proiektu publikoaren URLa erantzun gisa."
+
+msgid "Alternative formats"
+msgstr "Formatu alternatiboak"
+
+msgid "Upload another version of this media file. The original file will be kept."
+msgstr "Kargatu multimedia-fitxategi honen beste bertsio bat. Jatorrizko fitxategia gordeko da."
+
+msgid "Format label"
+msgstr "Formatuaren etiketa"
+
+msgid "Upload format"
+msgstr "Kargatu formatua"
+
+msgid "Remove the alternative formats before replacing the original file."
+msgstr "Kendu formatu alternatiboak jatorrizko fitxategia ordeztu aurretik."
+
+msgid "Require password change after administrator reset"
+msgstr "Pasahitza aldatzea eskatu administratzaileak berrezarri ondoren"
+
+msgid "Temporary password validity (hours)"
+msgstr "Aldi baterako pasahitzaren baliozkotasuna (orduak)"
+
+msgid "Require a new password after an administrator creates or resets a local password in the user administration forms or CSV import."
+msgstr "Pasahitz berria eskatu administratzaileak erabiltzaileen kudeaketa-inprimakietan edo CSV inportazioan pasahitz lokal bat sortu edo berrezartzen duenean."
+
+msgid "A positive value enables temporary passwords for administrative local password creation and resets. Zero disables expiration; the separate renewal setting may still require a password change."
+msgstr "Balio positibo batek aldi baterako pasahitzak gaitzen ditu administrazio bidezko pasahitz lokalen sorrera eta berrezarpenetarako. Zerok iraungitzea desgaitzen du; berritze-ezarpen bereiziak oraindik pasahitza aldatzea eska dezake."
+
+msgid "This temporary password has expired. Contact an administrator or request a password reset."
+msgstr "Aldi baterako pasahitz hau iraungi da. Jarri harremanetan administratzaile batekin edo eskatu pasahitza berrezartzea."
+
+msgid "Password change required."
+msgstr "Pasahitza aldatzea beharrezkoa da."
+
+msgid "Choose a password different from your temporary password."
+msgstr "Aukeratu zure aldi baterako pasahitzetik desberdina den pasahitz bat."
+
+msgid "Change your temporary password before continuing."
+msgstr "Aldatu zure aldi baterako pasahitza jarraitu aurretik."
+
+msgid "Require 2FA for these roles"
+msgstr "2FA eskatu rol hauetarako"
+
+msgid "JSON. Roles listed here must set up two-factor authentication before using the platform. Requires Enable 2FA. Leave empty to keep 2FA optional. Exempt service accounts explicitly."
+msgstr "JSON. Hemen zerrendatutako rolek bi faktoreko autentifikazioa konfiguratu behar dute plataforma erabili aurretik. 2FA gaitu behar da. Utzi hutsik 2FA aukerakoa izan dadin. Salbuetsi zerbitzu-kontuak esplizituki."
+
+msgid "Invalid JSON for required 2FA roles."
+msgstr "JSON baliogabea beharrezko 2FA roletarako."
+
+msgid "Required 2FA configuration must contain roles and only supported keys."
+msgstr "Beharrezko 2FA konfigurazioak rolak izan behar ditu eta onartutako gakoak soilik."
+
+msgid "Invalid required 2FA roles or option types."
+msgstr "Beharrezko 2FA rol edo aukera-mota baliogabeak."
+
+msgid "Invalid or duplicate required 2FA role."
+msgstr "Beharrezko 2FA rol baliogabea edo bikoiztua."
+
+msgid "Invalid required 2FA exemption."
+msgstr "Beharrezko 2FA salbuespen baliogabea."
+
+msgid "Enable 2FA must be turned on to require it for roles."
+msgstr "2FA gaitu behar da rolei eskatzeko."
+
+msgid "Your role requires two-factor authentication."
+msgstr "Zure rolak bi faktoreko autentifikazioa eskatzen du."
+
+msgid "Regenerate recovery codes"
+msgstr "Berreskuratze-kodeak birsortu"
+
+msgid "Too many authentication attempts. Try again later."
+msgstr "Autentifikazio-saiakera gehiegi. Saiatu berriro geroago."
+
+msgid "Two-factor authentication"
+msgstr "Bi faktoreko autentifikazioa"
+
+msgid "Save these recovery codes in a safe place. Each code can be used only once."
+msgstr "Gorde berreskuratze-kode hauek toki seguru batean. Kode bakoitza behin bakarrik erabil daiteke."
+
+msgid "Your role requires two-factor authentication. Set it up to continue."
+msgstr "Zure rolak bi faktoreko autentifikazioa eskatzen du. Konfiguratu jarraitzeko."
+
+msgid "QR code for your authenticator app"
+msgstr "QR kodea zure autentifikatzaile-aplikaziorako"
+
+msgid "Manual setup key"
+msgstr "Eskuzko konfigurazio-gakoa"
+
+msgid "Set up two-factor authentication before"
+msgstr "Konfiguratu bi faktoreko autentifikazioa honakoa baino lehen"
+
+msgid "Regenerating recovery codes invalidates all previous recovery codes."
+msgstr "Berreskuratze-kodeak birsortzeak aurreko berreskuratze-kode guztiak baliogabetzen ditu."
+
+msgid "Enter an authentication code or a recovery code."
+msgstr "Sartu autentifikazio-kode bat edo berreskuratze-kode bat."
+
+msgid "Authentication code"
+msgstr "Autentifikazio-kodea"
+
+msgid "Remind me later"
+msgstr "Gogorarazi geroago"
+
+msgid "Reset 2FA"
+msgstr "2FA berrezarri"
+
+msgid "Two-factor authentication has been reset."
+msgstr "Bi faktoreko autentifikazioa berrezarri da."
+
+msgid "Resetting two-factor authentication removes the current authenticator, recovery codes and remember-me tokens."
+msgstr "Bi faktoreko autentifikazioa berrezartzeak uneko autentifikatzailea, berreskuratze-kodeak eta gogoratu-nire tokenak kentzen ditu."
+
+msgid "Require re-enrolment"
+msgstr "Berriz matrikulatzea eskatu"
+
+msgid "Authentication code or recovery code"
+msgstr "Autentifikazio-kodea edo berreskuratze-kodea"
+
+msgid "Set up two-factor authentication"
+msgstr "Konfiguratu bi faktoreko autentifikazioa"
+
+msgid "Users matching the new role policy will be asked to set up two-factor authentication."
+msgstr "Rol-politika berrira egokitzen diren erabiltzaileei bi faktoreko autentifikazioa konfiguratzeko eskatuko zaie."
+
+msgid "Course tool access rules"
+msgstr "Ikastaro-tresnen sarbide-arauak"
+
+msgid "Optional JSON rules for forum access by course ID and private administrator-managed user extra fields. Use dedicated tool_access_ fields. All conditions must match. Platform administrators are exempt. Leave empty to disable."
+msgstr "Aukerako JSON arauak foroko sarbiderako ikastaroaren IDaren eta administratzaileak kudeatutako erabiltzaile-eremu pribatuen arabera. Erabili tool_access_ eremu espezifikoak. Baldintza guztiek bat etorri behar dute. Plataformako administratzaileak salbuetsita daude. Utzi hutsik desgaitzeko."
+
+msgid "Invalid course tool access rules."
+msgstr "Ikastaro-tresnen sarbide-arau baliogabeak."
+
+msgid "Use an existing course and a private administrator-managed tool access field of the correct type."
+msgstr "Erabili lehendik dagoen ikastaro bat eta mota egokiko administratzaileak kudeatutako tresna-sarbide eremu pribatu bat."
+
+msgid "You are not allowed to access this course tool."
+msgstr "Ez duzu baimenik ikastaro-tresna honetara sartzeko."
+
+msgid "Allow learners to request aggregate study advice when explicitly enabled in their course."
+msgstr "Baimendu ikasleei ikasketa-aholkularitza agregatua eskatzea haien ikastaroan esplizituki gaituta dagoenean."
+
+msgid "Allow learners to request their own Student Success analysis"
+msgstr "Baimendu ikasleei beren Ikasleen Arrakasta analisi propioa eskatzea"
+
+msgid "Allow teachers to read learner-requested analyses. Disabled by default for privacy."
+msgstr "Baimendu irakasleei ikasleek eskatutako analisiak irakurtzea. Desgaituta dago lehenespenez pribatutasunerako."
+
+msgid "Always"
+msgstr "Beti"
+
+msgid "Analyse my progress"
+msgstr "Nire aurrerapena aztertu"
+
+msgid "Analysis content is retained for %s days when scheduled cleanup is enabled."
+msgstr "Analisiaren edukia %s egunez gordetzen da programatutako garbiketa gaituta dagoenean."
+
+msgid "Analysis content is retained until you delete it."
+msgstr "Analisiaren edukia zuk ezabatu arte gordetzen da."
+
+msgid "Automatic"
+msgstr "Automatikoa"
+
+msgid "Calendar day, week or month."
+msgstr "Egutegiko eguna, astea edo hilabetea."
+
+msgid "Completed analyses per learner and course context per quota period. Zero means unlimited."
+msgstr "Ikasle eta ikastaro-testuinguru bakoitzeko osatutako analisiak kuota-aldiko. Zeroak mugagabea esan nahi du."
+
+msgid "Daily usage for the current portal (UTC). Token totals may include conservative estimates for pending or unreported requests."
+msgstr "Uneko atariko eguneroko erabilera (UTC). Token guztizkoek zain dauden edo jakinarazi gabeko eskaeren estimazio kontserbadoreak izan ditzakete."
+
+msgid "Days to retain analysis content. Zero means keep until deleted."
+msgstr "Analisi-edukia gordetzeko egunak. Zeroak ezabatu arte gorde esan nahi du."
+
+msgid "Delete all my analyses"
+msgstr "Ezabatu nire analisi guztiak"
+
+msgid "Enable learner self-service analysis"
+msgstr "Gaitu ikaslearen autozerbitzuko analisia"
+
+msgid "Enable the course analyser before learner self-service analysis."
+msgstr "Gaitu ikastaro-analizatzailea ikaslearen autozerbitzuko analisia baino lehen."
+
+msgid "Estimated requests"
+msgstr "Estimaziozko eskaerak"
+
+msgid "Generated with AI. It may contain mistakes. If something seems wrong, talk to your teacher."
+msgstr "AArekin sortua. Akatsak izan ditzake. Zerbait oker iruditzen bazaizu, hitz egin zure irakaslearekin."
+
+msgid "High priority"
+msgstr "Lehentasun handia"
+
+msgid "I understand"
+msgstr "Ulertzen dut"
+
+msgid "Learner analysis age threshold"
+msgstr "Ikaslearen analisiaren adin-atalasea"
+
+msgid "Learner analysis audience"
+msgstr "Ikaslearen analisiaren audientzia"
+
+msgid "Learner analysis cooldown minutes"
+msgstr "Ikaslearen analisiaren itxaron-minutuak"
+
+msgid "Learner analysis monthly token budget"
+msgstr "Ikaslearen analisiaren hileko token-aurrekontua"
+
+msgid "Learner analysis quota period"
+msgstr "Ikaslearen analisiaren kuota-aldia"
+
+msgid "Learner analysis retention days"
+msgstr "Ikaslearen analisiaren atxikipen-egunak"
+
+msgid "Learner analysis usage"
+msgstr "Ikaslearen analisiaren erabilera"
+
+msgid "Learner-requested analyses"
+msgstr "Ikasleak eskatutako analisiak"
+
+msgid "Looking at your results…"
+msgstr "Zure emaitzak aztertzen…"
+
+msgid "Low priority"
+msgstr "Lehentasun txikia"
+
+msgid "Maximum learner analyses"
+msgstr "Ikaslearen analisi-kopuru maximoa"
+
+msgid "Medium priority"
+msgstr "Lehentasun ertaina"
+
+msgid "Minimum elapsed minutes between completed analyses."
+msgstr "Osatutako analisi batetik bestera igaro beharreko gutxieneko minutuak."
+
+msgid "My learning coach"
+msgstr "Nire ikaskuntza-entrenatzailea"
+
+msgid "Optional per-portal token budget. Usage may be estimated. Zero means unlimited."
+msgstr "Atari bakoitzeko token-aurrekontu aukerakoa. Erabilera estimatua izan daiteke. Zeroak mugagabea esan nahi du."
+
+msgid "Personal analyses are not enabled in this course."
+msgstr "Analisi pertsonalak ez daude gaituta ikastaro honetan."
+
+msgid "Personal analyses are paused while you are taking a test."
+msgstr "Analisi pertsonalak pausatuta daude proba bat egiten ari zaren bitartean."
+
+msgid "Please accept the current privacy notice first."
+msgstr "Mesedez, onartu lehenik uneko pribatutasun-oharra."
+
+msgid "Prepare this course for learner analyses"
+msgstr "Prestatu ikastaro hau ikasleen analisirako"
+
+msgid "Privacy notice"
+msgstr "Pribatutasun-oharra"
+
+msgid "Quota period ends: %s"
+msgstr "Kuota-aldia amaitzen da: %s"
+
+msgid "Request personal study advice based on a sample of your learning activity."
+msgstr "Eskatu ikasketa-aholkularitza pertsonala zure ikaskuntza-jardueraren lagin batean oinarrituta."
+
+msgid "Share learner analyses with teachers"
+msgstr "Partekatu ikasleen analisiak irakasleekin"
+
+msgid "Study tips"
+msgstr "Ikasketa-aholkuak"
+
+msgid "Summary"
+msgstr "Laburpena"
+
+msgid "The AI service configured by your institution receives aggregate activity counts and learning path progress. It does not receive your name, email, files, answers or teacher instructions."
+msgstr "Zure erakundeak konfiguratutako AA zerbitzuak jarduera-zenbaketa agregatuak eta ikaskuntza-ibilbidearen aurrerapena jasotzen ditu. Ez du zure izena, posta elektronikoa, fitxategiak, erantzunak edo irakasleen jarraibideak jasotzen."
+
+msgid "The analysis could not be completed. Please try again later."
+msgstr "Ezin izan da analisia osatu. Saiatu berriro geroago."
+
+msgid "The analysis is not available right now. Please try again later or ask your teacher."
+msgstr "Analisia ez dago erabilgarri une honetan. Saiatu berriro geroago edo galdetu zure irakasleari."
+
+msgid "This course is prepared for learner analyses."
+msgstr "Ikastaro hau ikasleen analisirako prestatuta dago."
+
+msgid "Tokens"
+msgstr "Tokenak"
+
+msgid "Too many results. Select a shorter date range."
+msgstr "Emaitza gehiegi. Hautatu data-tarte laburragoa."
+
+msgid "Topics to reinforce"
+msgstr "Indartu beharreko gaiak"
+
+msgid "Try again from %s"
+msgstr "Saiatu berriro hemendik: %s"
+
+msgid "Unlimited analyses"
+msgstr "Analisi mugagabeak"
+
+msgid "Use a young learner prompt automatically, always or never."
+msgstr "Erabili ikasle gazteentzako prompta automatikoki, beti edo inoiz ez."
+
+msgid "What you're doing well"
+msgstr "Ondo egiten ari zarenak"
+
+msgid "You can delete your analyses from the history below. Deleting a result does not reset your quota."
+msgstr "Zure analisiak beheko historiatik ezaba ditzakezu. Emaitza bat ezabatzeak ez du zure kuota berrezartzen."
+
+msgid "You have used all your analyses for this period."
+msgstr "Aldi honetarako analisi guztiak erabili dituzu."
+
+msgid "You just received an analysis. Try the suggested next steps before requesting another."
+msgstr "Analisi bat jaso berri duzu. Saiatu proposatutako hurrengo urratsak beste bat eskatu aurretik."
+
+msgid "Young learner age threshold, between 1 and 18."
+msgstr "Ikasle gaztearen adin-atalasea, 1 eta 18 artean."
+
+msgid "Your analyses are not shared with teachers through course reporting."
+msgstr "Zure analisiak ez dira irakasleekin partekatzen ikastaroaren txostenen bidez."
+
+msgid "Your analysis is already being prepared…"
+msgstr "Zure analisia prestatzen ari da jada…"
+
+msgid "Your next steps"
+msgstr "Zure hurrengo urratsak"
+
+msgid "Your teacher has not prepared this course for personal analyses yet."
+msgstr "Zure irakasleak oraindik ez du ikastaro hau analisi pertsonaletarako prestatu."
+
+msgid "Your teachers may see analyses created after you accept this notice."
+msgstr "Zure irakasleek jakinarazpen hau onartu ondoren sortutako analisiak ikus ditzakete."
+
+msgid "%s analyses remaining out of %s"
+msgstr "%s analisi geratzen dira %s-tik"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Deleting messages: %s of %s"
+msgstr "Mezuak ezabatzen: %s / %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s"
+msgstr "Ezabatutako mezuak: %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s. Deletion not confirmed: %s. Refresh and try again."
+msgstr "Ezabatutako mezuak: %s. Ezabatzea berretsi gabe: %s. Freskatu eta saiatu berriro."
+
 msgid "Too many registration attempts from your network. Please try again later."
 msgstr "Erregistro-saiakera gehiegi zure saretik. Saiatu berriro geroago."
 
@@ -44653,7 +46177,7 @@ msgid "Policy used in Report only mode. Use 'nonce-{nonce}' to test nonce-based 
 msgstr "Report only moduan erabilitako politika. Erabili 'nonce-{nonce}' nonce bidezko script-babesa probatzeko. Urraketak arakatzailearen garatzaile-tresnetan ikus daitezke edo konfiguratutako txosten-helburura bidali. Utzi hutsik goiburu hau ez sartzeko."
 
 msgid "Report only"
-msgstr "Report only"
+msgstr "Txostena soilik"
 
 msgid "Enforce"
 msgstr "Enforce"
@@ -44878,6 +46402,18 @@ msgstr "Insignia gordetzeko prest"
 msgid "Select an image (upload or Badge Studio) to enable saving."
 msgstr "Hautatu irudi bat (igoera edo Badge Studio) gordetzea gaitzeko."
 
+msgid "Activities audit"
+msgstr "Jardueren auditoretza"
+
+msgid "Important activities"
+msgstr "Jarduera garrantzitsuak"
+
+msgid "Data type"
+msgstr "Datu mota"
+
+msgid "Reports catalog"
+msgstr "Txosten-katalogoa"
+
 #: assets/vue/views/admin/ActivitiesAudit.vue
 msgid "Resource"
 msgstr "Baliabidea"
@@ -44898,6 +46434,18 @@ msgstr "Babestutako gertaera-balioak ezabatzen dira. Gako-hitz bilaketak ez ditu
 msgid "IP addresses are hidden; keyword search excludes event values."
 msgstr "IP helbideak ezkutatuta daude; gako-hitz bilaketak gertaera-balioak kanpoan uzten ditu."
 
+msgid "Login attempts"
+msgstr "Saio-hasierako saiakerak"
+
+msgid "Simple IDS"
+msgstr "IDS sinplea"
+
+msgid "Detection type"
+msgstr "Detekzio mota"
+
+msgid "All event types"
+msgstr "Ezaugarri guztiak"
+
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Latest 100 records"
 msgstr "Azken 100 erregistroak"
@@ -44913,6 +46461,18 @@ msgstr "Eskaera-URLak, parametroak eta kargak ezabatzen dira datu sentikorrak ba
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "IP addresses are hidden."
 msgstr "IP helbideak ezkutatuta daude."
+
+msgid "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
+msgstr "IDS desgaituta dago une honetan. Ezarri IDS_ENABLED=egia zure .env fitxategian eskaneoa gaitzeko."
+
+msgid "Events by day (last 7 days)"
+msgstr "Ezaugarriak egunero (azken 7 egunak)"
+
+msgid "Events by type (last 30 days)"
+msgstr "Ezaugarriak motaren arabera (azken 30 egunak)"
+
+msgid "Top attacking IPs (last 30 days)"
+msgstr "Eraso IP nagusiak (azken 30 egunak)"
 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Attempts by day (last 7 days)"
@@ -44942,6 +46502,9 @@ msgstr "IP bakarrak eguneko (azken 30 egunak)"
 msgid "Failed attempts"
 msgstr "Huts egindako saiakerak"
 
+msgid "Failed"
+msgstr "Huts eginda"
+
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Unique IPs"
 msgstr "IP bakarrak"
@@ -44956,8 +46519,14 @@ msgstr "Kontu hau anonimizatu? Datu pertsonalak atzeraezinez aldatuko dira."
 msgid "Delete this account? The account will be marked as deleted, not permanently erased."
 msgstr "Kontu hau ezabatu? Kontua ezabatutzat markatuko da, ez behin betiko ezabatuko."
 
+msgid "Remove legal agreement"
+msgstr "Kendu lege-itun"
+
 msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
 msgstr "Lege-akordioa eta haren atzeraegite-eskaera kendu? Beste kontu-ezabatze eskaerak gordeko dira."
+
+msgid "Request type"
+msgstr "Eskaera mota"
 
 msgid "Requests for users shared with other portals are restricted to global administrators."
 msgstr "Beste atariekin partekatutako erabiltzaileen eskaerak administratzaile globalei mugatuta daude."
@@ -44968,8 +46537,26 @@ msgstr "Ahaztua izateko eskubidea"
 msgid "The request could not be processed. It may have changed or the action may be restricted."
 msgstr "Eskaera ezin izan da prozesatu. Baliteke aldatu izana edo ekintza mugatuta egotea."
 
+msgid "User consent list"
+msgstr "Erabiltzaileen baimen-zerrenda"
+
+msgid "%count% file(s) could not be read (permissions) and were skipped."
+msgstr "%count% fitxategi ezin izan dira irakurri (baimenak) eta saltatu egin dira."
+
 msgid "A full scan can take several minutes."
 msgstr "Eskaneatze osoak hainbat minutu iraun ditzake."
+
+msgid "A previous scan (started at %date%) was interrupted before it finished — the process is no longer running. You can safely start a new one."
+msgstr "Aurreko eskaneatze bat (%date% hasita) amaitu aurretik eten zen — prozesua ez da gehiago martxan. Seguru hasi dezakezu berri bat."
+
+msgid "A scan is currently running (started at %date%). A full scan can take several minutes; this page can be safely reloaded to check progress."
+msgstr "Eskaneatze bat martxan dago (%date% hasita). Eskaneatze oso batek hainbat minutu behar ditzake; orri hau modu seguruan birkargatu daiteke aurrerapena egiaztatzeko."
+
+msgid "Alert history"
+msgstr "Alerta-historia"
+
+msgid "Alerting is currently paused for maintenance. It will automatically resume at %date%."
+msgstr "Alerta mantentze-lanetarako geldituta dago une honetan. Automatikoki berrabiaraziko da %date%."
 
 msgid "Are you sure you want to reset the selected users passwords?"
 msgstr "Ziur zaude hautatutako erabiltzaileen pasahitzak berrezarri nahi dituzula?"
@@ -44983,17 +46570,71 @@ msgstr "Egiaztatu uneko txostena eragiketa hau berriro saiatu aurretik."
 msgid "Commonly used password detected"
 msgstr "Ohiko pasahitza detektatu da"
 
+msgid "Currently processing"
+msgstr "Une honetan prozesatzen"
+
+msgid "E-mail settings need to be configured"
+msgstr "E-posta ezikuntzak konfiguratu behar dira"
+
+msgid "Establish new baseline"
+msgstr "Ezarri oinarri berria"
+
+msgid "Every scan that found something, kept even after the drift is resolved or a new baseline is established — unlike the report above, a clean scan or a rebaseline never clears this."
+msgstr "Ezer aurkitu duen eskaneatze bakoitza, desbideratzea konpondu edo oinarri berria ezarri ondoren ere gordetzen da — goiko txostenaren aldean, eskaneatze garbi batek edo oinarri berri batek ez du hau garbitzen."
+
+msgid "File integrity"
+msgstr "Fitxategien osotasuna"
+
+msgid "Files scanned"
+msgstr "Eskaneatutako fitxategiak"
+
 msgid "Forced password reset"
 msgstr "Behartutako pasahitz-berrezarpena"
+
+msgid "Git remote changed"
+msgstr "Git urruneko aldaketa"
 
 msgid "Invalid user IDs."
 msgstr "Erabiltzaile-ID baliogabeak."
 
+msgid "Last scan"
+msgstr "Azken eskaneatzea"
+
 msgid "Leave this field empty to scan all active users."
 msgstr "Utzi eremu hau hutsik erabiltzaile aktibo guztiak eskaneatzeko."
 
+msgid "No alert has been recorded yet."
+msgstr "Oraindik ez da alertarik erregistratu."
+
+msgid "No baseline existed yet: this scan established one. Changes will be reported starting from the next scan."
+msgstr "Oraindik ez zen oinarri-lerroik existitzen: eskaneatze honek bat ezarri du. Aldaketak hurrengo eskaneatzetik aurrera jakinaraziko dira."
+
 msgid "No baseline exists yet. The first scan will establish one."
 msgstr "Oraindik ez dago oinarririk. Lehen eskaneatzeak bat ezarriko du."
+
+msgid "No changes detected since the baseline."
+msgstr "Ez da aldaketarik detektatu oinarri-lerrotik."
+
+msgid "No scan has run yet. Run one from here, or from the command line with app:file-integrity:scan."
+msgstr "Oraindik ez da eskaneatzerik egin. Exekutatu bat hemendik, edo komando-lerrotik app:file-integrity:scan erabiliz."
+
+msgid "Password strength checker"
+msgstr "Pasahitz indar neurgailua"
+
+msgid "Password to confirm pausing alerts"
+msgstr "Pasahitza alertak pausatzea berresteko"
+
+msgid "Password to confirm the new baseline"
+msgstr "Pasahitza oinarri berria berresteko"
+
+msgid "Pause alerting for 1 hour (for maintenance)"
+msgstr "Gelditu alerta 1 ordurako (mantentze-lanetarako)"
+
+msgid "Pause for 1 hour"
+msgstr "Pausatu 1 ordurako"
+
+msgid "Permissions changed"
+msgstr "Baimenak aldatu dira"
 
 msgid "Request password change"
 msgstr "Eskatu pasahitz-aldaketa"
@@ -45001,20 +46642,44 @@ msgstr "Eskatu pasahitz-aldaketa"
 msgid "Run a new scan"
 msgstr "Exekutatu eskaneatze berria"
 
+msgid "Run a scan now"
+msgstr "Exekutatu eskaneatze bat orain"
+
 msgid "Run password strength scan"
 msgstr "Exekutatu pasahitz-indarraren eskaneatzea"
 
 msgid "Scanning passwords..."
 msgstr "Pasahitzak eskaneatzen..."
 
+msgid "Schedule the scan from a system crontab, for example"
+msgstr "Programatu eskaneatzea sistemaren crontab batetik, adibidez"
+
 msgid "Some users were skipped or the operation failed."
 msgstr "Erabiltzaile batzuk saltatu egin dira edo eragiketak huts egin du."
+
+msgid "Stop"
+msgstr "Gelditu"
+
+msgid "The Git remote configuration (.git/config) has changed. Verify this was expected."
+msgstr "Git urruneko konfigurazioa (.git/config) aldatu da. Egiaztatu hau espero zena zen."
+
+msgid "The scan stopped early because a subdirectory could not be read (check file permissions). Results below may be partial."
+msgstr "Eskaneatzea goiz gelditu da azpidirektorio bat ezin izan delako irakurri (egiaztatu fitxategien baimenak). Beheko emaitzak partzialak izan daitezke."
+
+msgid "This entry was truncated at capture time; see the CEF log for the complete list."
+msgstr "Sarrera hau kapturatu zen unean moztu zen; ikusi CEF erregistroa zerrenda osoa lortzeko."
+
+msgid "This report compares the installed files (everything except var/ and .git/, though .git/config is still watched to catch a hijacked remote) against a trusted baseline, to detect unexpected additions, modifications or deletions."
+msgstr "Txosten honek instalatutako fitxategiak (var/ eta .git/ izan ezik, nahiz eta .git/config urruneko bahiketa bat harrapatzeko ikusten den) konfiantzazko oinarri-lerro batekin alderatzen ditu, ustekabeko gehikuntzak, aldaketak edo ezabatzeak detektatzeko."
 
 msgid "This report lists active users whose current password matches a list of commonly used passwords. The password itself is never displayed."
 msgstr "Txosten honek pasahitz ohikoenen zerrenda batekin bat datozen pasahitza duten erabiltzaile aktiboak zerrendatzen ditu. Pasahitza bera inoiz ez da erakusten."
 
 msgid "This scan can take time because every active user password has to be checked against a list of commonly used passwords. Passwords are never displayed."
 msgstr "Eskaneatze honek denbora har dezake, erabiltzaile aktibo guztien pasahitzak pasahitz ohikoenen zerrenda batekin alderatu behar direlako. Pasahitzak inoiz ez dira erakusten."
+
+msgid "This will trust every current file as correct, including any unreviewed change. Continue?"
+msgstr "Honek uneko fitxategi guztiak zuzen gisa fidatuko ditu, berrikusi gabeko aldaketa barne. Jarraitu?"
 
 msgid "User IDs to scan"
 msgstr "Eskaneatzeko erabiltzaile-IDak"
@@ -45028,8 +46693,17 @@ msgstr "Orain arte aurkitutako pasahitz ohikoenak dituzten erabiltzaileak"
 msgid "Verified users"
 msgstr "Egiaztatutako erabiltzaileak"
 
+msgid "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator."
+msgstr "Azken txostena behean ikus dezakezu. Eskaneatze bat exekutatzeko, alerta gelditzeko edo oinarri-lerro berri bat ezartzeko administratzaile global bat behar da."
+
+msgid "files"
+msgstr "fitxategiak"
+
 msgid "Acronym"
 msgstr "Akronimoa"
+
+msgid "The sum of all values must be 100"
+msgstr "Balio guztien batuketa 100 izan behar da"
 
 msgid "This grading model is in use."
 msgstr "Kalifikazio-eredu hau erabiltzen ari da."
@@ -45082,6 +46756,9 @@ msgstr "Eskaera-parametro baliogabeak."
 msgid "Multilingual HTML documents are not supported by AI editing."
 msgstr "HTML dokumentu eleaniztunak ez dira onartzen AAren ediziorako."
 
+msgid "Next"
+msgstr "Hurrengoa"
+
 msgid "No actionable recommendations or document changes found."
 msgstr "Ez da aurkitu gomendio ekingarririk edo dokumentu-aldaketarik."
 
@@ -45102,6 +46779,9 @@ msgstr "Berrikusteko zain"
 
 msgid "Preview available"
 msgstr "Aurrebista erabilgarri"
+
+msgid "Previous"
+msgstr "Aurrekoa"
 
 msgid "Restore original version"
 msgstr "Berreskuratu jatorrizko bertsioa"
@@ -45126,6 +46806,12 @@ msgstr "Hautatu gutxienez gomendio bat."
 
 msgid "Selected recommendations"
 msgstr "Hautatutako gomendioak"
+
+msgid "Session"
+msgstr "Saioa"
+
+msgid "Status"
+msgstr "Egoera"
 
 msgid "The AI analysis could not be completed."
 msgstr "Ezin izan da osatu AAren analisia."
@@ -45184,6 +46870,9 @@ msgstr "Jatorrizko dokumentua"
 msgid "Proposed document"
 msgstr "Proposatutako dokumentua"
 
+msgid "Open document"
+msgstr "Ireki dokumentua"
+
 msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
 msgstr "Analisiak %limit% dokumentu independenteko muga konfiguratura iritsi da. Baliteke beste dokumentu batzuk sartu ez izatea."
 
@@ -45199,8 +46888,53 @@ msgstr "Modua: TXT (testuen prozesamendua)"
 msgid "Write your question for the AI..."
 msgstr "Idatzi zure galdera AIrentzat..."
 
+msgid "Navigation"
+msgstr "Nabigazioa"
+
+msgid "Documents"
+msgstr "Dokumentuak"
+
+msgid "AI analyzer"
+msgstr "AI analizatzailea"
+
+msgid "Course homepage"
+msgstr "Ikastaroaren orri nagusia"
+
+msgid "In progress"
+msgstr "Martxan"
+
+msgid "Added"
+msgstr "Gehitua"
+
+msgid "Removed"
+msgstr "KenduDa"
+
 msgid "Mode: unsupported"
 msgstr "Modua: onartu gabea"
+
+msgid "AI provider"
+msgstr "AI hornitzailea"
+
+msgid "Prompt"
+msgstr "Prompt"
+
+msgid "Answer"
+msgstr "Erantzuna"
+
+msgid "Student linking requests"
+msgstr "Ikasleen lotura eskaerak"
+
+msgid "Linked to student"
+msgstr "Ikaslearekin lotua"
+
+msgid "Student linking request accepted"
+msgstr "Ikaslearen lotura eskaera onartua"
+
+msgid "Student linking request rejected"
+msgstr "Ikaslearen lotura eskaera baztertu da"
+
+msgid "Student link removed"
+msgstr "Ikaslearen lotura kendu da"
 
 msgid "This student linking request is no longer available."
 msgstr "Ikaslea lotzeko eskaera hau jada ez dago erabilgarri."
@@ -45208,26 +46942,167 @@ msgstr "Ikaslea lotzeko eskaera hau jada ez dago erabilgarri."
 msgid "This student is already linked to the Human Resources Manager."
 msgstr "Ikasle hau jada lotuta dago Giza Baliabideen arduradunarekin."
 
+msgid "Request linking to student"
+msgstr "Eskatu ikaslearekin loturak"
+
+msgid "Request linking with student"
+msgstr "Eskatu lotura ikaslearekin"
+
+msgid "Link me to student"
+msgstr "Lotu nazazu ikaslearekin"
+
+msgid "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request."
+msgstr "Hautatu lotura eskatzen duzun ikaslea, administratzaileek zure eskaera berrikusi eta onartu dezaten. Kontuan hartu admin-ek zure eskaera legez onartu dezakeela bermatzeko admin prozedura egokiak jarraitu behar direla."
+
+msgid "Linking request added"
+msgstr "Lotura eskaera gehitu da"
+
 msgid "No new linking requests were needed."
 msgstr "Ez zen lotura-eskaera berririk behar."
 
 msgid "Select no more than 100 students at a time."
 msgstr "Hautatu gehienez 100 ikasle aldi berean."
 
+msgid "Report role matrix"
+msgstr "Txosten rol-matrizea"
+
+msgid "Report permission categories"
+msgstr "Txosten baimen-kategoriak"
+
+msgid "Permission"
+msgstr "Baimena"
+
+msgid "Canonical URL"
+msgstr "URL kanonikoa"
+
+msgid "Legacy URL"
+msgstr "URL zaharra"
+
+msgid "Permission category"
+msgstr "Baimen-kategoria"
+
+msgid "Teachers time report"
+msgstr "Irakasleen denbora txostena"
+
+msgid "Excel export"
+msgstr "Excel-era esportatu"
+
 msgid "Invalid date range."
 msgstr "Data-tarte baliogabea."
+
+msgid "Time spent between %s and %s"
+msgstr "%s eta %s bitartean emandako denbora"
+
+msgid "Time report including all courses and sessions, by teacher"
+msgstr "Denbora txostena ikastaro eta saio guztiekin, irakasleka"
+
+msgid "Time report for course %s"
+msgstr "%s ikastarorako denbora txostena"
+
+msgid "Time report for session %s"
+msgstr "%s saiorako denbora txostena"
+
+msgid "Time report for teacher %s"
+msgstr "%s irakaslearentzako denbora txostena"
+
+msgid "Tutor"
+msgstr "Tutorea"
+
+msgid "Total time"
+msgstr "Denbora totala"
+
+msgid "Code"
+msgstr "Ikastaroaren kodea"
+
+msgid "Tutor name"
+msgstr "Tutoraren izena"
+
+msgid "Time spent in portal"
+msgstr "Plataforman emandako denbora"
+
+msgid "First login in platform"
+msgstr "Lehen saio-hasiera plataformaan"
+
+msgid "Latest login in platform"
+msgstr "Azken saio-hasiera plataformaan"
 
 msgid "Number of students"
 msgstr "Ikasle kopurua"
 
+msgid "Number of works"
+msgstr "Lan kopurua"
+
+msgid "Last work"
+msgstr "Azken lana"
+
+msgid "h"
+msgstr "o"
+
+msgid "Access denied"
+msgstr "Sarbidea ukatua"
+
+msgid "Add"
+msgstr "Gehitu"
+
+msgid "An error occurred. Please try again."
+msgstr "Errore bat gertatu da. Mesedez, saiatu berriro."
+
+msgid "Back"
+msgstr "Atzera"
+
+msgid "Cancel"
+msgstr "Utzi"
+
+msgid "Category exists"
+msgstr "Kategoria existitzen da"
+
 msgid "Check the gradebook and its dependencies."
 msgstr "Egiaztatu kalifikazio-liburua eta haren menpekotasunak."
+
+msgid "Course"
+msgstr "Ikastaroa"
+
+msgid "Course list"
+msgstr "Ikastaro zerrenda"
+
+msgid "Depends on assessments"
+msgstr "Menpekotasuna ebaluazioetan"
+
+msgid "Detail"
+msgstr "Xehetasunak"
+
+msgid "Edit"
+msgstr "Editatu"
+
+msgid "Gradebooks"
+msgstr "Kalifikazio-liburuak"
+
+msgid "Loading"
+msgstr "Kargatzen"
 
 msgid "Mandatory courses"
 msgstr "Derrigorrezko ikastaroak"
 
+msgid "Minimum number of assessments to validate"
+msgstr "Baliozkotzeko ebaluazio gutxieneko zenbakia"
+
+msgid "Name"
+msgstr "Izena"
+
 msgid "Name or course code"
 msgstr "Izena edo ikastaro-kodea"
+
+msgid "No"
+msgstr "Ez"
+
+msgid "No results found"
+msgstr "Ez da emaitzarik aurkitu"
+
+msgid "Not found"
+msgstr "Ez da aurkitu"
+
+msgid "Number of assessments to validate in dependencies"
+msgstr "Menpekotasunetan baliozkotzeko ebaluazio kopurua"
 
 msgid "Other courses"
 msgstr "Beste ikastaroak"
@@ -45235,8 +47110,44 @@ msgstr "Beste ikastaroak"
 msgid "Other courses passed"
 msgstr "Gainditutako beste ikastaroak"
 
+msgid "Passed"
+msgstr "Onarturik"
+
+msgid "Reset"
+msgstr "Berrezarri"
+
+msgid "Save"
+msgstr "Gorde"
+
+msgid "Search"
+msgstr "Bilatu"
+
 msgid "The required number exceeds the selected dependencies."
 msgstr "Beharrezko kopuruak hautatutako menpekotasunak gainditzen ditu."
+
+msgid "This gradebook has no dependency"
+msgstr "Nota-liburu honek ez du menpekotasunik"
+
+msgid "Update successful"
+msgstr "Eguneraketa ongi egin da"
+
+msgid "Users"
+msgstr "Erabiltzaileak"
+
+msgid "Weight"
+msgstr "Ponderazioa"
+
+msgid "Yes"
+msgstr "Bai"
+
+msgid "Special exports"
+msgstr "Esportazio bereziak"
+
+msgid "Special create full backup"
+msgstr "Sortu babeskopia berezi osoa esportazeko"
+
+msgid "Special let me select items"
+msgstr "Utzidazu elementuak eskuz hautatzen"
 
 msgid "This is a very heavy operation. Run it outside normal usage hours."
 msgstr "Eragiketa oso astuna da. Exekutatu erabilera normalaren ordutegitik kanpo."
@@ -45249,6 +47160,9 @@ msgstr "Saio bat hautatzeak oinarrizko ikastaroko dokumentuak ere sartzen ditu."
 
 msgid "No documents to export."
 msgstr "Ez dago esportatzeko dokumenturik."
+
+msgid "Create a backup"
+msgstr "Sortu babeskopia"
 
 msgid "Partial score: some answers have not been reviewed yet."
 msgstr "Puntuazio partziala: erantzun batzuk oraindik ez dira berrikusi."
@@ -45328,6 +47242,12 @@ msgstr "Ariketa honek ez du eskuz kalifikatzeko galderarik."
 msgid "This exercise is locked by gradebook."
 msgstr "Ariketa hau kalifikazio-liburuak blokeatuta dago."
 
+msgid "Assign users to URLs from CSV"
+msgstr "Erabiltzaileak URL-ei CSV-tik esleitzeko"
+
+msgid "Remove users from URLs with a CSV file"
+msgstr "Erabiltzaileak URL-etatik CSV fitxategi batekin kentzea"
+
 msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
 msgstr "Igo bi zutabeko CSV fitxategi bat: erabiltzaile-izena eta url. Url bakoitzak https://-rekin hasi eta /-rekin amaitu behar du. Lehendik dauden esleipenak ez dira kenduko."
 
@@ -45369,3 +47289,91 @@ msgstr "%s. lerroa: '%s' erabiltzailea '%s'-tik kendu da."
 
 msgid "Line %s: user '%s' successfully assigned to '%s'."
 msgstr "%s. lerroa: '%s' erabiltzailea behar bezala esleitu zaio '%s'-ri."
+
+msgid "Slack"
+msgstr "Slack"
+
+msgid "Slack channel"
+msgstr "Slack kanala"
+
+msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
+msgstr "Kanalaren IDa (adib. C0123456789) ikastaro honen jakinarazpenetarako. Utzi hutsik plataformaren kanala erabiltzeko. Gonbidatu lehenik Slack aplikazioa kanalera."
+
+msgid "this password  is too simple. Use a pass like this"
+msgstr "pasahitz hau errazegia da. Erabili hau bezalako beste pasahitz bat:"
+
+msgid "This version will be restored. The current content stays in the history."
+msgstr "Bertsio hau leheneratuko da. Uneko edukia historian geratzen da."
+
+msgid "The content has changed. Reload the page and try again."
+msgstr "Edukia aldatu da. Kargatu orria berriro eta saiatu berriro."
+
+msgid "Only HTML documents keep versions, from their first change on."
+msgstr "HTML dokumentuek soilik gordetzen dituzte bertsioak, lehenengo aldaketatik aurrera."
+
+msgid "Initial content"
+msgstr "Hasierako edukia"
+
+msgid "Resources with changes to their title or content. Only the text is kept: dates, settings and the work of the learners are not included."
+msgstr "Izenburuan edo edukian aldaketak dituzten baliabideak. Testua soilik gordetzen da: datak, ezarpenak eta ikasleen lana ez dira sartzen."
+
+msgid "Assign courses to URLs from CSV"
+msgstr "Esleitu ikastaroak URLei CSVtik"
+
+msgid "Remove courses from URLs with a CSV file"
+msgstr "Kendu ikastaroak URLetatik CSV fitxategi batekin"
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
+msgstr "Igo bi zutabeko CSV fitxategi bat: code eta url. Url bakoitzak https://-rekin hasi eta /-rekin amaitu behar du. Lehendik dauden esleipenak ez dira kenduko."
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Only existing assignments will be removed."
+msgstr "Igo bi zutabeko CSV fitxategi bat: code eta url. Url bakoitzak https://-rekin hasi eta /-rekin amaitu behar du. Lehendik dauden esleipenak soilik kenduko dira."
+
+msgid "Are you sure you want to remove courses from URLs in batch?"
+msgstr "Ziur zaude ikastaroak URLetatik lotean kendu nahi dituzula?"
+
+msgid "Back to course assignment page"
+msgstr "Itzuli ikastaroen esleipen orrira"
+
+msgid "Remove courses"
+msgstr "Kendu ikastaroak"
+
+msgid "Line %s: missing course code or URL."
+msgstr "%s. lerroa: ikastaroaren kodea edo URLa falta da."
+
+msgid "Line %s: course '%s' not found."
+msgstr "%s. lerroa: '%s' ikastaroa ez da aurkitu."
+
+msgid "Line %s: course '%s' is already assigned to '%s'."
+msgstr "%s. lerroa: '%s' ikastaroa dagoeneko '%s'-ri esleituta dago."
+
+msgid "Line %s: course '%s' successfully assigned to '%s'."
+msgstr "%s. lerroa: '%s' ikastaroa behar bezala esleitu zaio '%s'-ri."
+
+msgid "Line %s: course '%s' removed from '%s'."
+msgstr "%s. lerroa: '%s' ikastaroa kendu da '%s'-tik."
+
+msgid "Line %s: no relation found between course and URL."
+msgstr "%s. lerroa: ez da harremanik aurkitu ikastaroaren eta URLaren artean."
+
+msgid "Number of terms"
+msgstr "Termino kopurua"
+
+msgid "Result (edit before import)"
+msgstr "Emaitza (editatu inportatu aurretik)"
+
+msgid "Detected terms: %s"
+msgstr "Detektatutako terminoak: %s"
+
+msgid "Restore default prompt"
+msgstr "Leheneratu prompt lehenetsia"
+
+msgid "Errors"
+msgstr "Erroreak"
+
+msgid "Terms"
+msgstr "Terminoak"
+
+msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
+msgstr "Sortu glosategiko iradokizunak AArekin, berrikusi/editatu emaitza, eta gero inportatu ikastaroaren glosategira."
+

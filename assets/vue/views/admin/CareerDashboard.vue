@@ -146,7 +146,7 @@
             </ul>
             <span
               v-else-if="data.sessionId"
-              class="text-gray-50"
+              class="text-gray-90"
               >{{ t("No courses") }}</span
             >
             <span v-else>—</span>

@@ -72,7 +72,8 @@ final class AssignmentItemContextVoter extends Voter
             }
             if ($linkSession->hasCourse($linkCourse) && ($linkSession->hasUserAsGeneralCoach($user)
                 || $linkSession->hasCourseCoachInCourse($user, $linkCourse)
-                || $linkSession->hasUserInCourse($user, $linkCourse, Session::STUDENT))) {
+                || $linkSession->hasUserInCourse($user, $linkCourse, Session::STUDENT)
+                || $linkSession->hasUserAsHrManager($user))) {
                 return true;
             }
         }

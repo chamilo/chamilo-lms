@@ -1,8 +1,10 @@
 {% extends "@ChamiloCore/Layout/layout_one_col.html.twig" %}
 
 {% block content %}
-    <div id="about-course" class="course-about-page">
-        {% include '@ChamiloCore/Course/_about_styles.html.twig' %}
+    {% set is_expired = session.duration and user_session_time < 1 %}
+    {% set session_courses = courses|length %}
+    <div id="about-session" class="course-about-page">
+        {{ include('@ChamiloCore/Course/_about_styles.html.twig') }}
 
         <div class="course-about-topbar">
             <a href="{{ base_url }}/catalogue/sessions" class="course-about-back">
@@ -11,208 +13,220 @@
             </a>
         </div>
 
-        {% if is_subscribed and user_session_time != -0 and user_session_time >= 1 %}
-            <div class="alert alert-info mb-4">{{ 'Already registered to session'|trans }}</div>
-        {% elseif is_subscribed and user_session_time < 1 %}
-            <div class="alert alert-warning mb-4">{{ 'Your access to this session has expired'|trans }}</div>
-        {% endif %}
-
         <header class="course-about-header">
             <h1 class="course-about-title" dir="auto">{{ session.title }}</h1>
+            <ul class="course-about-teacher-summary">
+                <li>
+                    <em class="mdi mdi-calendar-range" aria-hidden="true"></em>
+                    {% if session.duration %}
+                        {{ 'This session has a limited duration of %s days'|trans|format(session.duration) }}
+                    {% else %}
+                        {{ session_date.display }}
+                    {% endif %}
+                </li>
+            </ul>
+            {% if show_tutor and session.generalCoach %}
+                <ul class="course-about-teacher-summary">
+                    <li>
+                        <em class="mdi mdi-account-tie" aria-hidden="true"></em>
+                        {{ 'General tutor'|trans }}: <span dir="auto">{{ session.generalCoach.fullName }}</span>
+                    </li>
+                </ul>
+            {% endif %}
         </header>
-
-        {% set single_course = courses|length == 1 %}
-        {% set hero_video = '' %}
-        {% set hero_image = session.imageUrl %}
-        {% if single_course %}
-            {% for extra_field in courses[0].extra_fields %}
-                {% if extra_field.value.getField().getVariable() == 'video_url' %}
-                    {% set hero_video = extra_field.value.getFieldValue() %}
-                {% endif %}
-            {% endfor %}
-            {% set hero_image = hero_image ?: courses[0].image %}
-        {% endif %}
-        {% set share_links = "display.hide_social_media_links"|api_get_setting == 'false' %}
 
         <div class="course-about-layout">
             <main class="course-about-main">
-                {% if hero_video or hero_image or share_links %}
-                    <section class="course-about-card course-about-hero" aria-label="{{ session.title }}">
-                        {% if hero_video or hero_image %}
-                            <div class="course-about-hero-media">
-                                {% if hero_video %}
-                                    <div class="course-about-video">{{ essence.replace(hero_video|striptags)|raw }}</div>
+                {% if session.showDescription and session_description %}
+                    <section class="course-about-card course-about-description-item mb-6">
+                        <h2 class="course-about-section-title">{{ 'Description'|trans }}</h2>
+                        <div class="rich-html-content" dir="auto">{{ session_description|raw }}</div>
+                    </section>
+                {% endif %}
+
+                {% for course_data in courses %}
+                    {% set course_video = '' %}
+                    {% for extra_field in course_data.extra_fields %}
+                        {% if extra_field.value.getField().getVariable() == 'video_url' %}
+                            {% set course_video = extra_field.value.getFieldValue() %}
+                        {% endif %}
+                    {% endfor %}
+                    {% set description_sections = course_data.description
+                        |merge(course_data.objectives)
+                        |merge(course_data.topics)
+                        |merge(course_data.methodology)
+                        |merge(course_data.material)
+                        |merge(course_data.resources)
+                        |merge(course_data.assessment)
+                        |merge(course_data.custom) %}
+
+                    <section{% if not loop.first %} class="mt-10"{% endif %} aria-labelledby="session-course-{{ course_data.course.id }}">
+                        <h2 id="session-course-{{ course_data.course.id }}" class="course-about-section-title" dir="auto">
+                            {{ course_data.course.title }}
+                        </h2>
+                        <div class="course-about-card">
+                            <div class="course-about-hero-media{% if not course_video %} course-about-hero-media--compact{% endif %}">
+                                {% if course_video %}
+                                    <div class="course-about-video w-full">
+                                        {{ essence.replace(course_video|striptags)|raw }}
+                                    </div>
                                 {% else %}
                                     <img
-                                        src="{{ hero_image }}"
-                                        alt="{{ session.title }}"
-                                        class="course-about-cover{% if hero_image|split('?')|first|lower ends with '.svg' %} course-about-cover--vector{% else %} course-about-cover--wide{% endif %}"
-                                        loading="eager"
+                                        src="{{ course_data.image }}"
+                                        alt=""
+                                        class="course-about-cover"
+                                        loading="{{ loop.first ? 'eager' : 'lazy' }}"
                                         decoding="async"
                                     />
                                 {% endif %}
                             </div>
-                        {% endif %}
+                            {% if course_data.tags or (is_subscribed and not is_expired and session_courses > 1) %}
+                                <div class="course-about-card-body flex flex-wrap items-center justify-between gap-4">
+                                    <ul class="course-about-tags" aria-label="{{ 'Tags'|trans }}">
+                                        {% for tag in course_data.tags %}
+                                            <li class="course-about-tag">{{ tag.getTag }}</li>
+                                        {% endfor %}
+                                    </ul>
+                                    {% if is_subscribed and not is_expired and session_courses > 1 %}
+                                        <a
+                                            href="{{ base_url }}/course/{{ course_data.course.id }}/home?sid={{ session.id }}"
+                                            class="btn btn--success"
+                                        >{{ 'Go to the course'|trans }}</a>
+                                    {% endif %}
+                                </div>
+                            {% endif %}
+                        </div>
 
-                        {% if share_links %}
-                            <div class="course-about-card-body">
-                                <div class="course-about-share">
-                                    <span class="course-about-share-label">{{ "Share with your friends"|trans }}</span>
-                                    <a href="https://www.facebook.com/sharer/sharer.php?u={{ page_url|url_encode }}" target="_blank" rel="noopener noreferrer" class="btn course-about-share-button">
-                                        <em class="mdi mdi-facebook" aria-hidden="true"></em> <span>Facebook</span>
-                                    </a>
-                                    <a href="https://x.com/intent/post?{{ {'text': session.title ~ ' ' ~ page_url}|url_encode }}" target="_blank" rel="noopener noreferrer" class="btn course-about-share-button" aria-label="X">
-                                        <img src="/img/icons/svg/x.svg" alt="" /> <span>X</span>
-                                    </a>
-                                    <a href="https://www.linkedin.com/shareArticle?{{ {'mini': 'true', 'url': page_url, 'title': session.title}|url_encode }}" target="_blank" rel="noopener noreferrer" class="btn course-about-share-button">
-                                        <em class="mdi mdi-linkedin" aria-hidden="true"></em> <span>LinkedIn</span>
-                                    </a>
+                        <div class="course-about-descriptions">
+                            <h3 class="course-about-section-title">{{ 'Course description'|trans }}</h3>
+                            <div class="course-about-description-list">
+                                {% for section in description_sections %}
+                                    {# The controller has filtered this HTML. #}
+                                    <details class="course-about-card course-about-description-item"{% if loop.first %} open{% endif %}>
+                                        <summary dir="auto">{{ (section.title ?: 'Description'|trans)|raw }}</summary>
+                                        <div class="rich-html-content" dir="auto">{{ section.content|raw }}</div>
+                                    </details>
+                                {% else %}
+                                    <div class="course-about-card course-about-empty">{{ 'No description available'|trans }}</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        {% if course_data.coaches %}
+                            <div class="course-about-descriptions">
+                                <h3 class="course-about-section-title">{{ 'Tutors'|trans }}</h3>
+                                <div class="course-about-card course-about-description-item">
+                                    {% for coach in course_data.coaches %}
+                                        <article class="course-about-teacher">
+                                            <img class="course-about-avatar" src="{{ coach.image }}" alt="">
+                                            <div>
+                                                <h4 class="course-about-teacher-name" dir="auto">{{ coach.complete_name }}</h4>
+                                                {% if coach.diploma %}
+                                                    <p class="course-about-teacher-extra">{{ coach.diploma }}</p>
+                                                {% endif %}
+                                                {% if coach.openarea %}
+                                                    <div class="rich-html-content course-about-teacher-extra">{{ coach.openarea|raw }}</div>
+                                                {% endif %}
+                                                {% for coach_extra_field in coach.extra_fields %}
+                                                    {% if coach_extra_field.value.fieldValue is not empty %}
+                                                        <p class="course-about-teacher-extra">
+                                                            <strong>{{ coach_extra_field.value.field.displayText }}:</strong>
+                                                            {{ coach_extra_field.value.fieldValue }}
+                                                        </p>
+                                                    {% endif %}
+                                                {% endfor %}
+                                            </div>
+                                        </article>
+                                    {% endfor %}
                                 </div>
                             </div>
                         {% endif %}
-                    </section>
-                {% endif %}
-
-                {% if session.getShowDescription() and session_description %}
-                    <section class="course-about-descriptions">
-                        <h2 class="course-about-section-title">{{ 'Description'|trans }}</h2>
-                        <div class="course-about-card course-about-description-item">
-                            {# Filtered by the controller with the reader's profile. #}
-                            <div class="rich-html-content" dir="auto">{{ session_description|raw }}</div>
-                        </div>
-                    </section>
-                {% endif %}
-
-                {% for course_data in courses %}
-                    {% set sections = course_data.description|merge(course_data.objectives)|merge(course_data.topics)|merge(course_data.methodology)|merge(course_data.material)|merge(course_data.resources)|merge(course_data.assessment)|merge(course_data.custom) %}
-                    <section class="course-about-descriptions">
-                        <h2 class="course-about-section-title" dir="auto">
-                            {{ single_course ? 'Course information'|trans : course_data.course.title }}
-                        </h2>
-                        <div class="course-about-description-list">
-                            {% if not single_course %}
-                                <div class="course-about-card course-about-hero-media">
-                                    <img src="{{ course_data.image }}" alt="{{ course_data.course.title }}" class="course-about-cover" loading="lazy" />
-                                </div>
-                            {% endif %}
-                            {# Titles and contents are filtered by the controller with the reader's profile. #}
-                            {% for section in sections %}
-                                <article class="course-about-card course-about-description-item">
-                                    {% if section.title %}
-                                        <h3 class="course-about-description-item-title" dir="auto">{{ section.title|raw }}</h3>
-                                    {% endif %}
-                                    <div class="rich-html-content" dir="auto">{{ section.content|raw }}</div>
-                                </article>
-                            {% else %}
-                                <div class="course-about-card course-about-empty">{{ 'No description available'|trans }}</div>
-                            {% endfor %}
-                        </div>
                     </section>
                 {% endfor %}
             </main>
 
-            <aside class="course-about-sidebar">
-                {% if is_premium %}
-                    <section class="course-about-card">
-                        <div class="course-about-card-body">
-                            <h2 class="course-about-panel-title">{{ 'Sale price'|trans }}</h2>
-                            <div class="price-text text-2xl font-bold text-gray-90">{{ is_premium.total_price_formatted }}</div>
-                            <a href="{{ base_url }}/plugin/BuyCourses/src/process.php?i={{ is_premium.product_id }}&t={{ is_premium.product_type }}" class="btn btn--primary course-about-action">
-                                {{ 'Buy now'|trans }}
-                            </a>
-                        </div>
-                    </section>
-                {% elseif not is_granted('IS_AUTHENTICATED') and 'allow_registration'|api_get_setting != 'false' %}
-                    <section class="course-about-card">
-                        <div class="course-about-card-body">
-                            <h2 class="course-about-panel-title">{{ 'Subscription'|trans }}</h2>
-                            <a href="{{ base_url }}/register{{ redirect_to_session }}" class="btn btn--success course-about-action">
-                                <i class="mdi mdi-pencil" aria-hidden="true"></i> {{ 'Sign up'|trans }}
-                            </a>
-                        </div>
-                    </section>
-                {% endif %}
-
+            <aside class="course-about-sidebar course-about-sidebar--first">
                 <section class="course-about-card">
                     <div class="course-about-card-body">
-                        <h2 class="course-about-panel-title">{{ 'Session information'|trans }}</h2>
-                        <p class="course-about-teacher-extra">
-                            {% if session.duration %}
-                                {{ 'This session has a limited duration of %s days'|trans|format(session.duration) }}
+                        {% if is_subscribed %}
+                            <h2 class="course-about-panel-title">{{ 'Session'|trans }}</h2>
+                            {% if is_expired %}
+                                <p class="course-about-teacher-extra">{{ 'Your session time is expired.'|trans }}</p>
                             {% else %}
-                                {{ session_date.display }}
-                            {% endif %}
-                        </p>
-                        {% if show_tutor and session.generalCoaches|length %}
-                            <p class="course-about-teacher-extra mt-2">
-                                {{ 'General tutor'|trans }}:
-                                {% for coach in session.generalCoaches %}
-                                    <span dir="auto">{{ coach.fullName }}</span>{% if not loop.last %},{% endif %}
-                                {% endfor %}
-                            </p>
-                        {% endif %}
-                        {% if has_requirements %}
-                            <h3 class="course-about-teacher-name">{{ 'Required sessions'|trans }}</h3>
-                            {% for sequence in sequences %}
-                                {% if sequence.requirements %}
-                                    <p class="course-about-teacher-extra">
-                                        {{ sequence.title }}:
-                                        {% for requirement in sequence.requirements %}
-                                            <a href="{{ base_url }}/sessions/{{ requirement.id }}/about/">{{ requirement.title }}</a>
-                                        {% endfor %}
-                                    </p>
+                                <p class="course-about-teacher-extra">{{ 'Already registered to session'|trans }}</p>
+                                {% if session.duration %}
+                                    <p class="course-about-teacher-extra">{{ '%s days remaining'|trans|format(user_session_time) }}</p>
                                 {% endif %}
-                            {% endfor %}
+                                {% if 1 == session_courses %}
+                                    <a
+                                        href="{{ base_url }}/course/{{ courses[0].course.id }}/home?sid={{ session.id }}"
+                                        class="btn btn--success course-about-action mt-4"
+                                    >{{ 'Go to the session'|trans }}</a>
+                                {% endif %}
+                            {% endif %}
+                        {% elseif is_premium %}
+                            <h2 class="course-about-panel-title">{{ 'Sale price'|trans }}</h2>
+                            <div class="price-text text-2xl font-bold text-gray-90">{{ is_premium.total_price_formatted }}</div>
+                            <a
+                                href="{{ url('index') }}plugin/BuyCourses/src/process.php?i={{ is_premium.product_id }}&t={{ is_premium.product_type }}"
+                                class="btn btn--primary course-about-action mt-4"
+                            >{{ 'Buy now'|trans }}</a>
+                        {% elseif is_granted('IS_AUTHENTICATED') %}
+                            <h2 class="course-about-panel-title">{{ 'Session'|trans }}</h2>
+                            <p class="course-about-teacher-extra">{{ 'Not Registered'|trans }}</p>
+                        {% else %}
+                            <h2 class="course-about-panel-title">{{ 'Session'|trans }}</h2>
+                            {% if 'allow_registration'|api_get_setting != 'false' %}
+                                <a href="{{ base_url }}/register{{ redirect_to_session }}" class="btn btn--success course-about-action">
+                                    <i class="mdi mdi-pencil" aria-hidden="true"></i> {{ 'Sign up'|trans }}
+                                </a>
+                            {% else %}
+                                <p class="course-about-teacher-extra">{{ 'Not Registered'|trans }}</p>
+                            {% endif %}
+                        {% endif %}
+                        {% if is_granted('ROLE_ADMIN') %}
+                            <a
+                                href="{{ base_url }}/admin/session-overview?id_session={{ session.id }}"
+                                class="btn btn--primary-outline course-about-action mt-4"
+                            >{{ 'Session overview'|trans }}</a>
                         {% endif %}
                     </div>
                 </section>
 
-                {% for course_data in courses %}
-                    {% if course_data.coaches %}
-                        <section class="course-about-card">
-                            <div class="course-about-card-body">
-                                <h2 class="course-about-panel-title" dir="auto">
-                                    {{ 'Tutors'|trans }}{% if not single_course %} - {{ course_data.course.title }}{% endif %}
-                                </h2>
-                                {% for coach in course_data.coaches %}
-                                    <article class="course-about-teacher">
-                                        <img class="course-about-avatar" src="{{ coach.image }}" alt="{{ coach.complete_name }}">
-                                        <div>
-                                            <h3 class="course-about-teacher-name">{{ coach.complete_name }}</h3>
-                                            {% if coach.diploma %}
-                                                <p class="course-about-teacher-extra">{{ coach.diploma }}</p>
-                                            {% endif %}
-                                            {% if coach.openarea %}
-                                                <div class="rich-html-content course-about-teacher-extra">{{ coach.openarea|raw }}</div>
-                                            {% endif %}
-                                            {% for coach_extra_field in coach.extra_fields %}
-                                                {% if coach_extra_field.value.fieldValue is not empty %}
-                                                    <dl class="course-about-teacher-extra">
-                                                        <dt>{{ coach_extra_field.value.field.displayText }}</dt>
-                                                        <dd>{{ coach_extra_field.value.fieldValue }}</dd>
-                                                    </dl>
-                                                {% endif %}
-                                            {% endfor %}
-                                        </div>
-                                    </article>
-                                {% endfor %}
-                            </div>
-                        </section>
-                    {% endif %}
-
-                    {% if course_data.tags %}
-                        <section class="course-about-card">
-                            <div class="course-about-card-body">
-                                <h2 class="course-about-panel-title">{{ 'Tags'|trans }}</h2>
-                                <ul class="course-about-tags">
-                                    {% for tag in course_data.tags %}
-                                        <li class="course-about-tag">{{ tag.getTag }}</li>
+                {% if has_requirements %}
+                    <section class="course-about-card">
+                        <div class="course-about-card-body">
+                            <h2 class="course-about-panel-title">{{ 'Required sessions'|trans }}</h2>
+                            {% for sequence in sequences|filter(sequence => sequence.requirements) %}
+                                <p class="course-about-teacher-extra">
+                                    {{ sequence.title }}:
+                                    {% for requirement in sequence.requirements %}
+                                        <a href="{{ base_url }}/sessions/{{ requirement.id }}/about">{{ requirement.title }}</a>
                                     {% endfor %}
-                                </ul>
+                                </p>
+                            {% endfor %}
+                        </div>
+                    </section>
+                {% endif %}
+
+                {% if "display.hide_social_media_links"|api_get_setting == 'false' %}
+                    <section class="course-about-card">
+                        <div class="course-about-card-body">
+                            <h2 class="course-about-panel-title">{{ 'Share with your friends'|trans }}</h2>
+                            <div class="course-about-share">
+                                <a href="https://www.facebook.com/sharer/sharer.php?{{ {'u': page_url}|url_encode }}" target="_blank" rel="noopener noreferrer" class="btn course-about-share-button">
+                                    <em class="mdi mdi-facebook" aria-hidden="true"></em> <span>Facebook</span>
+                                </a>
+                                <a href="https://x.com/intent/post?{{ {'text': session.title ~ ' ' ~ page_url}|url_encode }}" target="_blank" rel="noopener noreferrer" class="btn course-about-share-button" aria-label="X">
+                                    <img src="/img/icons/svg/x.svg" alt="" /> <span>X</span>
+                                </a>
+                                <a href="https://www.linkedin.com/shareArticle?{{ {'mini': 'true', 'url': page_url, 'title': session.title}|url_encode }}" target="_blank" rel="noopener noreferrer" class="btn course-about-share-button">
+                                    <em class="mdi mdi-linkedin" aria-hidden="true"></em> <span>LinkedIn</span>
+                                </a>
                             </div>
-                        </section>
-                    {% endif %}
-                {% endfor %}
+                        </div>
+                    </section>
+                {% endif %}
             </aside>
         </div>
     </div>

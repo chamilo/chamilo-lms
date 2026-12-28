@@ -343,7 +343,7 @@ msgid "Sincerely"
 msgstr "Со почит"
 
 msgid "Formula sample: sqrt( [x] / [y] ) * ( e ^ ( ln(pi) ) )"
-msgstr "Пример за формула: sqrt( [x] / [y] ) * ( e ^ ( ln(pi) ) )"
+msgstr "Пример формула: sqrt( [x] / [y] ) * ( e ^ ( ln(pi) ) )"
 
 msgid "Variable ranges"
 msgstr "Опсези на променливи"
@@ -1266,6 +1266,9 @@ msgstr "Копче за крај на вежбата"
 msgid "Hide question title"
 msgstr "Скриј го насловот на прашањето"
 
+msgid "Hide question type"
+msgstr "Сокриј тип на прашање"
+
 msgid "Question selection type"
 msgstr "Тип на селекција на прашање"
 
@@ -1385,6 +1388,9 @@ msgstr "Месечен приказ"
 
 msgid "Weekly"
 msgstr "Седмичен приказ"
+
+msgid "At once"
+msgstr "Веднаш"
 
 msgid "Daily"
 msgstr "Дневен приказ"
@@ -3677,6 +3683,9 @@ msgstr "одкомпресирај"
 
 msgid "Export as SCORM"
 msgstr "Извези како SCORM"
+
+msgid "Export as SCORM (offline)"
+msgstr "Извези како SCORM (офлајн)"
 
 msgid "All day"
 msgstr "Цел ден"
@@ -6389,6 +6398,9 @@ msgstr "Специјално создавање целосна резервна 
 
 msgid "Special let me select items"
 msgstr "Специјално дозволи ми да изберам елементи"
+
+msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
+msgstr "Документите што се нацрти (необјавени) се вклучени во извозот: нивното име на датотека завршува со (#) пред наставката."
 
 msgid "Allow coaches to edit inside course sessions"
 msgstr "Дозволи тренери да уредуваат внатре во сесии на курсеви"
@@ -14379,6 +14391,9 @@ msgstr "Библиотеки и одлики што серверот мора д
 msgid "PHP version"
 msgstr "Верзија на PHP"
 
+msgid "PHP server API (how PHP is run by the web server)"
+msgstr "PHP серверски API (како PHP се извршува од веб-серверот)"
+
 msgid "Support"
 msgstr "поддршка"
 
@@ -20594,6 +20609,9 @@ msgstr "Проверете ја вашата е-пошта и следете г�
 
 msgid "Link expired, please try again."
 msgstr "Линкот истече, ве молиме обидете се повторно."
+
+msgid "This link has expired. Please use the link in the most recent notification email."
+msgstr "Оваа врска е истечена. Користете ја врската од најновото известувачко е-пошта."
 
 msgid "Instructions for the password change procedure"
 msgstr "Инструкции за постапката за промена на лозинка"
@@ -30121,6 +30139,12 @@ msgstr "Испрати детали за пристап на кориснико�
 msgid "Course sent to"
 msgstr "Курсот е испратен до"
 
+msgid "Resend invitation"
+msgstr "Повторно испрати покана"
+
+msgid "Invitation resent to"
+msgstr "Поканата е повторно испратена до"
+
 msgid "An error occurred while sending the course."
 msgstr "Се појави грешка при испраќањето на курсот."
 
@@ -32964,6 +32988,12 @@ msgstr "Со прифаќање на оваа покана, ќе бидете п
 
 msgid "Showing %d of approximately %d result(s) for %s."
 msgstr "Прикажани %d од приближно %d резултат(и) за %s."
+
+msgid "%d/%d items match your search."
+msgstr "%d/%d ставки одговараат на вашето пребарување."
+
+msgid "Showing %d of %d result(s) for %s."
+msgstr "Се прикажуваат %d од %d резултат(и) за %s."
 
 msgid "Showing %d accessible result(s) for %s."
 msgstr "Прикажани %d достапни резултат(и) за %s."
@@ -38356,6 +38386,9 @@ msgstr "Изберете тип на прашање за да креирате �
 msgid "Click to preview"
 msgstr "Кликнете за преглед"
 
+msgid "Thresholds need to be set for the question validation to work."
+msgstr "Потребно е да се постават прагови за да работи валидацијата на прашањето."
+
 msgid "Hide preview"
 msgstr "Скриј преглед"
 
@@ -41551,8 +41584,29 @@ msgstr "Клуч на дополнително поле на корисник з
 msgid "JSON configuration for search prefilter fields."
 msgstr "JSON конфигурација за полиња за претфилтер при пребарување."
 
-msgid "This records the migrations your database already carries, and leaves the newer ones pending so the update can execute them. Your data is not modified."
-msgstr "Ова ги запишува миграциите што вашата база на податоци веќе ги содржи и ги остава поновите во чекање за да може ажурирањето да ги изврши. Вашите податоци не се менуваат."
+msgid "Fill in the migration history"
+msgstr "Пополни ја историјата на миграции"
+
+msgid "Fill in the history"
+msgstr "Пополни ја историјата"
+
+msgid "Doctrine, which runs the updates of Chamilo, needs a record in the version table for every migration applied to the database. Chamilo 2.0 and 3.0.0 created the database without these records, so the next update would try to apply every migration again over your current database."
+msgstr "Doctrine, кој ги извршува ажурирањата на Chamilo, бара запис во табелата version за секоја миграција применета на базата. Chamilo 2.0 и 3.0.0 ја создадоа базата без овие записи, па следното ажурирање би се обидело повторно да ги примени сите миграции врз вашата тековна база."
+
+msgid "Your database structure already includes the changes of %s migrations."
+msgstr "Структурата на вашата база веќе ги вклучува промените од %s миграции."
+
+msgid "The changes of %s newer migrations are not applied yet."
+msgstr "Промените од %s понови миграции сè уште не се применети."
+
+msgid "This action adds the %s missing records to the version table. These migrations are not executed again, and your data is not modified."
+msgstr "Оваа акција ги додава %s недостасувачки записи во табелата version. Овие миграции не се извршуваат повторно и вашите податоци не се менуваат."
+
+msgid "After this action, the update applies only the %s pending migrations."
+msgstr "По оваа акција, ажурирањето ги применува само %s преостанати миграции."
+
+msgid "After this action, your platform is up to date, and future updates work normally."
+msgstr "По оваа акција, вашата платформа е ажурирана и идните ажурирања работат нормално."
 
 msgid "%s migrations recorded. Your platform can now be updated normally."
 msgstr "Запишани се %s миграции. Вашата платформа сега може да се ажурира нормално."
@@ -41560,11 +41614,23 @@ msgstr "Запишани се %s миграции. Вашата платформ
 msgid "%s migrations recorded, and %s are still pending. Run the update to execute them."
 msgstr "%s миграции се запишани, а %s сè уште се во чекање. Стартувајте го ажурирањето за да ги извршите."
 
-msgid "No migration history: click to fix (or updates might break)"
-msgstr "Нема историја на миграции: кликнете за да поправите (или ажурирањата може да се расипат)"
+msgid "Migration history is empty: fill in the missing records"
+msgstr "Историјата на миграции е празна: пополнете ги недостасувачките записи"
+
+msgid "Migration history is inconsistent: %s. Review it before you run the update"
+msgstr "Историјата на миграции е неконзистентна: %s. Прегледајте ја пред да го извршите ажурирањето"
+
+msgid "%s migrations older than the last executed one are not recorded"
+msgstr "%s миграции постари од последната извршена не се запишани"
+
+msgid "%s records match no migration of this version"
+msgstr "%s записи не одговараат на ниедна миграција од оваа верзија"
 
 msgid "Migration history is recorded"
 msgstr "Историјата на миграции е запишана"
+
+msgid "%s migrations pending: execute them from the command line"
+msgstr "%s миграции на чекање: извршете ги од командната линија"
 
 msgid "%s is present in the project root: delete it to close the upgrade endpoints"
 msgstr "%s е присутен во коренот на проектот: избришете го за да ги затворите крајните точки за надградба"
@@ -42969,10 +43035,10 @@ msgid "Evidence could not be downloaded."
 msgstr "Доказите не можеа да се преземат."
 
 msgid "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Example fill the form activity : calculate the Body Mass Index</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Age</strong></td>            <td width=\"75%\" style=\"\">[25] years old</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Sex</strong></td>            <td style=\"\" text-align:=\"\">[M] (M or F)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Weight</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Height</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Body Mass Index</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =Weight/Size<sup>2</sup> (Cf.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> Wikipedia article</a>)</td>        </tr>    </tbody></table>"
-msgstr "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Пример за активност пополнување на формулар: пресметајте го индексот на телесна маса</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Возраст</strong></td>            <td width=\"75%\" style=\"\">[25] години</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Пол</strong></td>            <td style=\"\" text-align:=\"\">[M] (M или F)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Тежина</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Висина</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Индекс на телесна маса</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =Тежина/Висина<sup>2</sup> (Cf.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> статија на Википедија</a>)</td>        </tr>    </tbody></table>"
+msgstr "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Пример активност пополнување формулар : пресметајте го индексот на телесна маса</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Возраст</strong></td>            <td width=\"75%\" style=\"\">[25] години</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Пол</strong></td>            <td style=\"\" text-align:=\"\">[M] (M или F)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Тежина</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Висина</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Индекс на телесна маса</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =Тежина/Висина<sup>2</sup> (Cf.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> статија на Википедија</a>)</td>        </tr>    </tbody></table>"
 
 msgid "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Example fill the form activity : calculate the Body Mass Index</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Age</strong></td>            <td width=\"75%\" style=\"\">[25] years old</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Sex</strong></td>            <td style=\"\" text-align:=\"\">[M] (M or F)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Weight</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Height</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Body Mass Index</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =Weight/Size<sup>2</sup> (Cf.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> Wikipedia article</a>)</td>        </tr>    </tbody></table>"
-msgstr "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Пример за активност пополнување на формулар: пресметајте го индексот на телесна маса</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Возраст</strong></td>            <td width=\"75%\" style=\"\">[25] години</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Пол</strong></td>            <td style=\"\" text-align:=\"\">[M] (M или F)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Тежина</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Висина</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Индекс на телесна маса</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =Тежина/Висина<sup>2</sup> (Cf.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> статија на Википедија</a>)</td>        </tr>    </tbody></table>"
+msgstr "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Пример активност пополнување формулар : пресметајте го индексот на телесна маса</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Возраст</strong></td>            <td width=\"75%\" style=\"\">[25] години</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Пол</strong></td>            <td style=\"\" text-align:=\"\">[M] (M или F)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Тежина</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Висина</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Индекс на телесна маса</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =Тежина/Висина<sup>2</sup> (Cf.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> статија на Википедија</a>)</td>        </tr>    </tbody></table>"
 
 msgid "Hide IP address from reports"
 msgstr "Сокриј IP-адреса од извештаите"
@@ -43180,6 +43246,1464 @@ msgstr "курс"
 
 msgid "You have been enrolled in %s"
 msgstr "Запишани сте во %s"
+
+msgid "Delete CMS pages"
+msgstr "Избриши CMS страници"
+
+msgid "The following page will be deleted:"
+msgstr "Следната страница ќе биде избришана:"
+
+msgid "Pages in different languages are not automatically linked. Select only related pages."
+msgstr "Страниците на различни јазици не се автоматски поврзани. Изберете само поврзани страници."
+
+msgid "Select additional pages from other languages"
+msgstr "Изберете дополнителни страници од други јазици"
+
+msgid "No other language pages were found in this category."
+msgstr "Не се пронајдени страници на други јазици во оваа категорија."
+
+msgid "Other language pages could not be loaded. You can still delete only the current page."
+msgstr "Страниците на други јазици не можеа да се вчитаат. Сè уште можете да ја избришете само тековната страница."
+
+msgid "Selected pages to delete:"
+msgstr "Избрани страници за бришење:"
+
+msgid "Delete selected pages"
+msgstr "Избриши ги избраните страници"
+
+msgid "The following pages will be deleted:"
+msgstr "Следните страници ќе бидат избришани:"
+
+msgid "A maximum of 100 pages can be deleted at once."
+msgstr "Најмногу 100 страници може да се избришат одеднаш."
+
+msgid "Chart color palette"
+msgstr "Палета на бои за графикони"
+
+msgid "Upload a .color file to customize chart colors in the current visual theme."
+msgstr "Прикачете .color датотека за прилагодување на боите на графиконите во тековната визуелна тема."
+
+msgid "One color per line: R,G,B,Alpha (RGB 0-255, Alpha 0-100; maximum 256 colors)."
+msgstr "Една боја по ред: R,G,B,Alpha (RGB 0-255, Alpha 0-100; максимум 256 бои)."
+
+msgid "Custom chart palette"
+msgstr "Прилагодена палета за графикони"
+
+msgid "Default chart palette"
+msgstr "Стандардна палета за графикони"
+
+msgid "Upload chart palette"
+msgstr "Прикачи палета за графикони"
+
+msgid "Restore default palette"
+msgstr "Врати стандардна палета"
+
+msgid "Remove chart palette"
+msgstr "Отстрани палета за графикони"
+
+msgid "Restore the default chart palette for this theme?"
+msgstr "Да се врати стандардната палета за графикони за оваа тема?"
+
+msgid "Chart palette uploaded"
+msgstr "Палетата за графикони е прикачена"
+
+msgid "Default chart palette restored"
+msgstr "Стандардната палета за графикони е вратена"
+
+msgid "Select a .color file smaller than 16 KB."
+msgstr "Изберете .color датотека помала од 16 KB."
+
+msgid "The active visual theme has no assets directory. Install its theme files or select another theme to upload a chart palette."
+msgstr "Активната визуелна тема нема директориум assets. Инсталирајте ги датотеките на темата или изберете друга тема за да прикачите палета за графикони."
+
+msgid "Selecting a color theme only previews its colors. Click 'Select as current theme' to activate it."
+msgstr "Изборот на тема на бои само ги прегледува нејзините бои. Кликнете „Избери како тековна тема“ за да ја активирате."
+
+msgid "Chart palettes and logos belong to the active visual theme, not the previewed color theme."
+msgstr "Палетите на графиконите и логоата припаѓаат на активната визуелна тема, а не на прегледаната тема на бои."
+
+msgid "Color theme (preview)"
+msgstr "Тема на бои (преглед)"
+
+msgid "The themes storage is not writable. Check its file permissions before saving."
+msgstr "Складиштето за теми не е записливо. Проверете ги дозволите за датотеки пред зачувување."
+
+msgid "The recording will be saved with the correction."
+msgstr "Снимката ќе биде зачувана со исправката."
+
+msgid "Create linked exercise"
+msgstr "Создај поврзана вежба"
+
+msgid "Questions will be shared between both exercises. Editing a shared question affects both exercises. Continue?"
+msgstr "Прашањата ќе се споделуваат меѓу двете вежби. Уредувањето на споделено прашање влијае на двете вежби. Продолжи?"
+
+msgid "Linked exercise created"
+msgstr "Поврзаната вежба е создадена"
+
+msgid "My Files: total storage quota per user (MB)"
+msgstr "Мои датотеки: вкупна квота за складирање по корисник (MB)"
+
+msgid "Maximum total size in MB of personal files owned by each user. 0 means unlimited. This does not affect course quotas or BuyCourses benefits."
+msgstr "Максимална вкупна големина во MB на лични датотеки во сопственост на секој корисник. 0 значи неограничено. Ова не влијае на квотите на курсот или придобивките од BuyCourses."
+
+msgid "Dropbox: total storage quota per user (MB)"
+msgstr "Dropbox: вкупна квота за складирање по корисник (MB)"
+
+msgid "Maximum combined size of files uploaded by one user across courses. 0 means unlimited. Recipients do not incur a second charge."
+msgstr "Максимална комбинирана големина на датотеки поставени од еден корисник низ курсевите. 0 значи неограничено. Примачите не добиваат второ оптоварување."
+
+msgid "Dropbox: total storage quota per course (MB)"
+msgstr "Dropbox: вкупна квота за складирање по курс (MB)"
+
+msgid "Maximum combined size of Dropbox files for one course, including sessions. 0 means unlimited. Separate from the Documents course quota."
+msgstr "Максимална комбинирана големина на Dropbox датотеки за еден курс, вклучувајќи сесии. 0 значи неограничено. Одделно од квотата на курсот за Документи."
+
+msgid "Dropbox storage quotas are enabled. Please upload files from the new Dropbox interface."
+msgstr "Квотите за складирање на Dropbox се овозможени. Ве молиме поставувајте датотеки од новиот Dropbox интерфејс."
+
+msgid "Your Dropbox storage quota has been reached. Delete some sent files or contact an administrator to increase the limit."
+msgstr "Вашата квота за складирање на Dropbox е достигнатa. Избришете некои испратени датотеки или контактирајте администратор за зголемување на лимитот."
+
+msgid "The Dropbox storage quota for this course has been reached. Delete some sent files or contact a teacher or administrator."
+msgstr "Квотата за складирање на Dropbox за овој курс е достигнатa. Избришете некои испратени датотеки или контактирајте наставник или администратор."
+
+msgid "This file exceeds the maximum size allowed for Dropbox. Choose a smaller file."
+msgstr "Оваа датотека ја надминува максималната дозволена големина за Dropbox. Изберете помала датотека."
+
+msgid "Show maximum score per question during the test"
+msgstr "Прикажи максимален резултат по прашање за време на тестот"
+
+msgid "Expired certificates"
+msgstr "Истечени сертификати"
+
+msgid "Disable account"
+msgstr "Оневозможи сметка"
+
+msgid "Disable selected accounts"
+msgstr "Оневозможи избрани сметки"
+
+msgid "Are you sure you want to disable the selected accounts?"
+msgstr "Дали сте сигурни дека сакате да ги оневозможите избраните сметки?"
+
+msgid "Disabled users cannot sign in until an administrator reactivates their account."
+msgstr "Оневозможените корисници не можат да се најават додека администратор не ја реактивира нивната сметка."
+
+msgid "SVG only (maximum 256 KB)"
+msgstr "Само SVG (максимум 256 KB)"
+
+msgid "The web updater must temporarily write to the whole Chamilo installation at %s to replace application code. Grant the web server write access only for the update, then restore restricted ownership and permissions. Do not use chmod 777."
+msgstr "Веб-ажурерот мора привремено да запишува во целата инсталација на Chamilo на %s за да го замени кодот на апликацијата. Доделете му на веб-серверот пристап за запишување само за ажурирањето, потоа вратете ги ограничената сопственост и дозволи. Не користете chmod 777."
+
+msgid "Example Linux command (review before running): %s"
+msgstr "Пример Linux команда (прегледајте пред извршување): %s"
+
+msgid "Composer dependencies have changed or vendor/autoload.php is missing. The web updater deliberately preserves vendor/ and cannot finish this update without matching PHP dependencies. Deploy them separately as the deployment owner; do not run Composer as the web server user."
+msgstr "Зависностите на Composer се променети или недостасува vendor/autoload.php. Веб-ажурерот намерно го зачувува vendor/ и не може да го заврши ова ажурирање без соодветни PHP зависности. Распоредете ги одделно како сопственик на распоредувањето; не извршувајте Composer како корисник на веб-серверот."
+
+msgid "The staged update does not contain compiled frontend entrypoints. Use a release package with public/build assets; Yarn is not required on a correctly packaged production server."
+msgstr "Подготвеното ажурирање не содржи компајлирани frontend entrypoints. Користете пакет за издание со public/build средства; Yarn не е потребен на правилно пакетиран продукциски сервер."
+
+msgid "The update package requires additional deployment steps before the installation can be considered complete. Review the warnings and install a complete release package."
+msgstr "Пакетот за ажурирање бара дополнителни чекори за распоредување пред инсталацијата да се смета за завршена. Прегледајте ги предупредувањата и инсталирајте целосен пакет за издание."
+
+msgid "The PHP CLI used by the web updater is missing the mbstring extension (mb_ord, mb_strlen or mb_detect_encoding). Install or enable mbstring for the CLI PHP version, check php --ini and php -m, then retry cache:clear."
+msgstr "PHP CLI што го користи веб-ажурерот ја нема екстензијата mbstring (mb_ord, mb_strlen или mb_detect_encoding). Инсталирајте или овозможете mbstring за CLI PHP верзијата, проверете php --ini и php -m, потоа обидете се повторно со cache:clear."
+
+msgid "Temporary update permissions"
+msgstr "Привремени дозволи за ажурирање"
+
+msgid "The web server must temporarily write to the Chamilo code to apply this update. Review the actual installation path and account before running commands. Never use chmod 777."
+msgstr "Веб-серверот мора привремено да запишува во кодот на Chamilo за да го примени ова ажурирање. Прегледајте ја вистинската патека на инсталацијата и сметката пред извршување на команди. Никогаш не користете chmod 777."
+
+msgid "Restore permissions after the update"
+msgstr "Врати дозволи по ажурирањето"
+
+msgid "These commands use the original root and var directory owners captured at the first apply-plan check. They are examples only: do not run recursive ownership changes on installations with mixed file ownership. Restore ACLs and file modes separately if necessary."
+msgstr "Овие команди ги користат оригиналните сопственици на root и var директориумите забележани при првата проверка apply-plan. Тие се само примери: не извршувајте рекурзивни промени на сопственост на инсталации со мешана сопственост на датотеки. Вратете ACL и режими на датотеки одделно ако е потребно."
+
+msgid "The original ownership snapshot could not be saved. Record ownership manually before changing permissions."
+msgstr "Оригиналниот снимак на сопственост не можеше да се зачува. Забележете ја сопственоста рачно пред промена на дозволите."
+
+msgid "Only use these example commands if the installation originally had uniform ownership. Restore any mixed ownership or ACLs from your own backup."
+msgstr "Користете ги овие пример-команди само ако инсталацијата првично имала униформна сопственост. Вратете секоја мешана сопственост или ACL од вашата сопствена резервна копија."
+
+msgid "Database migrations can modify the database. Select them only after confirming backups and permissions."
+msgstr "Миграциите на базата на податоци можат да ја изменат базата. Изберете ги само откако ќе потврдите резервни копии и дозволи."
+
+msgid "These commands can modify the cache or the database. Confirm backups before continuing."
+msgstr "Овие команди можат да го изменат кешот или базата на податоци. Потврдете резервни копии пред да продолжите."
+
+msgid "I understand that database migrations can modify the database."
+msgstr "Разбирам дека миграциите на базата на податоци можат да ја изменат базата."
+
+msgid "Post-apply actions are blocked because the release package readiness checks failed. Resolve those errors and review post-apply checks again."
+msgstr "Пост-apply дејствата се блокирани бидејќи проверките за подготвеност на пакетот за издание не успеаја. Решете ги тие грешки и повторно прегледајте ги пост-apply проверките."
+
+msgid "The import finished, but some content could not be restored: %s"
+msgstr "Увозот заврши, но дел од содржината не можеше да се врати: %s"
+
+msgid "SCORM learning paths were not imported. To import them, enable SCORM import within course import in the learning path settings."
+msgstr "SCORM патеките за учење не беа увезени. За да ги увезете, овозможете увоз на SCORM во рамки на увозот на курс во поставките за патека за учење."
+
+msgid "Number of users by language"
+msgstr "Број на корисници по јазик"
+
+msgid "All languages"
+msgstr "Сите јазици"
+
+msgid "Select a ZIP file smaller than 10 MB."
+msgstr "Изберете ZIP датотека помала од 10 MB."
+
+msgid "Color theme imported"
+msgstr "Темата на бои е увезена"
+
+msgid "Theme renamed"
+msgstr "Темата е преименувана"
+
+msgid "Delete color theme"
+msgstr "Избриши тема на бои"
+
+msgid "Delete this theme permanently? This is only possible when it is not in use."
+msgstr "Да се избрише оваа тема трајно? Ова е можно само кога не се користи."
+
+msgid "Theme deleted"
+msgstr "Темата е избришана"
+
+msgid "Import color theme ZIP"
+msgstr "Увези ZIP на тема со бои"
+
+msgid "New theme name"
+msgstr "Име на нова тема"
+
+msgid "Import theme ZIP"
+msgstr "Увези ZIP на тема"
+
+msgid "Export theme ZIP"
+msgstr "Извези ZIP на тема"
+
+msgid "Rename theme"
+msgstr "Преименувај тема"
+
+msgid "Delete theme"
+msgstr "Избриши тема"
+
+msgid "Certificates whose validity period has ended."
+msgstr "Сертификати чиј период на важност е истечен."
+
+msgid "External ID"
+msgstr "Надворешен ID"
+
+msgid "Generate TXT"
+msgstr "Генерирај TXT"
+
+msgid "Generate XLSX"
+msgstr "Генерирај XLSX"
+
+msgid "Allow inviting non-friends to social groups"
+msgstr "Дозволи поканување на не-пријатели во социјални групи"
+
+msgid "By default (off), the admin or moderator of a social group can only invite their own friends to it. Enable this to let them invite any user of the platform."
+msgstr "По подразбирање (исклучено), администраторот или модераторот на социјална група може да покани само свои пријатели. Овозможете го ова за да можат да поканат кој било корисник на платформата."
+
+msgid "Some of the selected users cannot be invited and were skipped"
+msgstr "Некои од избраните корисници не можат да бидат поканети и беа прескокнати"
+
+msgid "Your first message in this thread must contain at least %d words (currently %d)."
+msgstr "Вашата прва порака во оваа нишка мора да содржи најмалку %d зборови (моментално %d)."
+
+msgid "Your next messages in this thread must contain at least %d words (currently %d)."
+msgstr "Вашите следни пораки во оваа нишка мора да содржат најмалку %d зборови (моментално %d)."
+
+msgid "Share of the thread's posts"
+msgstr "Удел на објавите во нишката"
+
+msgid "AI course analyzer is disabled for this course."
+msgstr "AI анализаторот на курс е оневозможен за овој курс."
+
+msgid "AI-assisted skills mapping"
+msgstr "Мапирање на вештини со помош на AI"
+
+msgid "Add selected skills to referential and Gradebook"
+msgstr "Додај ги избраните вештини во референцијалот и во Gradebook"
+
+msgid "Analyzing course, please wait…"
+msgstr "Се анализира курсот, ве молиме почекајте…"
+
+msgid "Back to AI course analyzer"
+msgstr "Назад кон AI анализатор на курс"
+
+msgid "Course content and existing skills may be sent to an external AI provider. Only continue if sharing is authorized."
+msgstr "Содржината на курсот и постоечките вештини може да се испратат до надворешен AI провајдер. Продолжете само ако споделувањето е овластено."
+
+msgid "Criteria"
+msgstr "Критериуми"
+
+msgid "Existing skill"
+msgstr "Постоечка вештина"
+
+msgid "Match course content with existing skills or propose new skills for administrator approval."
+msgstr "Поврзете ја содржината на курсот со постоечки вештини или предложете нови вештини за одобрување од администраторот."
+
+msgid "New skill"
+msgstr "Нова вештина"
+
+msgid "Only a platform administrator can create new skills."
+msgstr "Само администратор на платформата може да создава нови вештини."
+
+msgid "Parent skill"
+msgstr "Родителска вештина"
+
+msgid "Review all suggestions before adding skills. AI suggestions never change the referential automatically."
+msgstr "Прегледајте ги сите предлози пред да додадете вештини. AI предлозите никогаш не го менуваат референцијалот автоматски."
+
+msgid "Review suggested skills"
+msgstr "Преглед на предложени вештини"
+
+msgid "Suggest skills for this course"
+msgstr "Предложи вештини за овој курс"
+
+msgid "The selected session is used for analysis. Approved skills are attached to the main course Gradebook."
+msgstr "Избраната сесија се користи за анализа. Одобрените вештини се прикачуваат на главниот Gradebook на курсот."
+
+msgid "You can review suggestions, but you do not have permission to assign skills to Gradebook."
+msgstr "Можете да ги прегледате предлозите, но немате дозвола да доделувате вештини во Gradebook."
+
+msgid "Invalid JSON syntax"
+msgstr "Неважечка JSON синтакса"
+
+msgid "Conversations"
+msgstr "Разговори"
+
+msgid "Published and archived trees are read-only. To make changes, duplicate the tree, edit the new draft, and publish it. Publishing a new tree automatically archives the previously published tree for the same portal."
+msgstr "Објавените и архивираните дрва се само за читање. За промени, дуплирајте го дрвото, уредете го новиот нацрт и објавете го. Објавувањето на ново дрво автоматски го архивира претходно објавеното дрво за истиот портал."
+
+msgid "Use View conversations on any tree to review its conversation logs, even when the count is zero."
+msgstr "Користете „Преглед на разговори“ на кое било дрво за да ги прегледате неговите дневници на разговори, дури и кога бројот е нула."
+
+msgid "Download an example file, edit its questions and options, then import it. The examples work without an existing ticket project; add ticket escalation after importing if needed."
+msgstr "Преземете примерна датотека, уредете ги прашањата и опциите, потоа увезете ја. Примерите работат без постоечки проект за тикети; додајте ескалација на тикети по увезувањето ако е потребно."
+
+msgid "Download JSON example"
+msgstr "Преземи JSON пример"
+
+msgid "Download CSV example"
+msgstr "Преземи CSV пример"
+
+msgid "Page backgrounds"
+msgstr "Позадини на страници"
+
+msgid "Images shown at the bottom of some pages, repeated horizontally. Upload a PNG, JPEG or WebP image (2 MB maximum) to replace one, or hide it."
+msgstr "Слики прикажани на дното на некои страници, повторени хоризонтално. Поставете PNG, JPEG или WebP слика (максимум 2 MB) за да замените една, или скријте ја."
+
+msgid "Uploaded image"
+msgstr "Поставена слика"
+
+msgid "Image of the theme"
+msgstr "Слика на темата"
+
+msgid "Restore the image of the theme"
+msgstr "Врати ја сликата на темата"
+
+msgid "Select a PNG, JPEG or WebP image smaller than 2 MB."
+msgstr "Изберете PNG, JPEG или WebP слика помала од 2 MB."
+
+msgid "Delete the uploaded image and restore the image of the theme?"
+msgstr "Да се избрише поставената слика и да се врати сликата на темата?"
+
+msgid "Theme image restored"
+msgstr "Сликата на темата е вратена"
+
+msgid "Login page (visitors who are not signed in)"
+msgstr "Страница за најава (посетители кои не се најавени)"
+
+msgid "Interface of signed-in users"
+msgstr "Интерфејс на најавени корисници"
+
+msgid "Too many results. Please refine your search."
+msgstr "Премногу резултати. Ве молиме прецизирајте ја вашата пребарување."
+
+msgid "Password fortress: visual preview"
+msgstr "Тврдина за лозинка: визуелен преглед"
+
+msgid "Try an example password to explore the visual indicator. Do not enter a real password here."
+msgstr "Пробајте пример-лозинка за да го истражите визуелниот индикатор. Не внесувајте вистинска лозинка овде."
+
+msgid "Example password"
+msgstr "Пример-лозинка"
+
+msgid "Show or hide example password"
+msgstr "Прикажи или сокриј ја пример-лозинката"
+
+msgid "Illustration only. Passwords are not submitted or stored, and the existing security rules still apply."
+msgstr "Само илустрација. Лозинките не се испраќаат ниту се чуваат, а постојните безбедносни правила сè уште важат."
+
+msgid "Illustration only. The configured password policy is enforced by the existing form validation."
+msgstr "Само илустрација. Конфигурираната политика за лозинки се применува преку постојната валидација на формуларот."
+
+msgid "Unprotected"
+msgstr "Незаштитено"
+
+msgid "Fence"
+msgstr "Ограда"
+
+msgid "Palisade"
+msgstr "Палисада"
+
+msgid "Stone walls"
+msgstr "Камени ѕидови"
+
+msgid "Castle"
+msgstr "Замок"
+
+msgid "Fortified castle"
+msgstr "Утврден замок"
+
+msgid "Visual guide only"
+msgstr "Само визуелен водич"
+
+msgid "Treasure stolen"
+msgstr "Украдено богатство"
+
+msgid "Attack blocked"
+msgstr "Нападот е блокиран"
+
+msgid "Automation"
+msgstr "Автоматизација"
+
+msgid "Configure actions to run when the course opens or closes."
+msgstr "Конфигурирајте дејства што ќе се извршуваат кога курсот се отвора или се затвора."
+
+msgid "Course opens now"
+msgstr "Курсот се отвора сега"
+
+msgid "Course ends now"
+msgstr "Курсот завршува сега"
+
+msgid "Add action"
+msgstr "Додај дејство"
+
+msgid "Configured actions"
+msgstr "Конфигурирани дејства"
+
+msgid "No actions configured"
+msgstr "Нема конфигурирани дејства"
+
+msgid "Make content visible"
+msgstr "Направи ја содржината видлива"
+
+msgid "Make content invisible"
+msgstr "Направи ја содржината невидлива"
+
+msgid "Send survey invitation"
+msgstr "Испрати покана за анкета"
+
+msgid "Send certificates to students"
+msgstr "Испрати сертификати на студентите"
+
+msgid "Change course visibility"
+msgstr "Промени ја видливоста на курсот"
+
+msgid "Execute the configured course actions now? Completed actions will not run again."
+msgstr "Да се извршат конфигурираните дејства за курсот сега? Завршените дејства нема да се извршат повторно."
+
+msgid "Unable to load automation"
+msgstr "Не може да се вчита автоматизацијата"
+
+msgid "Automation action failed"
+msgstr "Дејството за автоматизација не успеа"
+
+msgid "pending"
+msgstr "во чекање"
+
+msgid "running"
+msgstr "се извршува"
+
+msgid "success"
+msgstr "успех"
+
+msgid "This action is already configured."
+msgstr "Ова дејство веќе е конфигурирано."
+
+msgid "Personality survey"
+msgstr "Анкета за личност"
+
+msgid "Personality surveys use preference categories and do not generate grades."
+msgstr "Анкетите за личност користат категории на преференци и не генерираат оценки."
+
+msgid "Personality categories"
+msgstr "Категории на личност"
+
+msgid "Define preference categories before adding personality questions. Each answer option must belong to a category."
+msgstr "Дефинирајте категории на преференци пред да додадете прашања за личност. Секоја опција за одговор мора да припаѓа на категорија."
+
+msgid "Personality category"
+msgstr "Категорија на личност"
+
+msgid "Select a personality category for every answer option. The survey will display a preference profile, not a grade."
+msgstr "Изберете категорија на личност за секоја опција за одговор. Анкетата ќе прикаже профил на преференци, а не оценка."
+
+msgid "Every personality option must have a valid category."
+msgstr "Секоја опција за личност мора да има валидна категорија."
+
+msgid "Could not add category"
+msgstr "Не можеше да се додаде категоријата"
+
+msgid "Category choice"
+msgstr "Избор на категорија"
+
+msgid "Most / least agreement"
+msgstr "Најголемо / најмало согласување"
+
+msgid "Agreement scale"
+msgstr "Скала на согласување"
+
+msgid "Preference ranking"
+msgstr "Рангирање на преференци"
+
+msgid "Survey type"
+msgstr "Тип на анкета"
+
+msgid "Preference scores are descriptive, not grades or a clinical assessment."
+msgstr "Резултатите од преференците се описни, а не оценки или клиничка проценка."
+
+msgid "Preference score"
+msgstr "Резултат на преференца"
+
+msgid "Your personality profile"
+msgstr "Вашиот профил на личност"
+
+msgid "Personality profile — all learners"
+msgstr "Профил на личност — сите учесници"
+
+msgid "Most like me"
+msgstr "Најмногу како мене"
+
+msgid "Least like me"
+msgstr "Најмалку како мене"
+
+msgid "Use the arrows to rank these options from most to least preferred."
+msgstr "Користете ги стрелките за да ги рангирате овие опции од најпосакувани до најмалку посакувани."
+
+msgid "Select rating"
+msgstr "Изберете оценка"
+
+msgid "Download configuration for debugging"
+msgstr "Преземи конфигурација за дебагирање"
+
+msgid "The download excludes confidential values. Review the file before sharing it."
+msgstr "Преземањето ги исклучува доверливите вредности. Прегледајте ја датотеката пред да ја споделите."
+
+msgid "The selected file is empty."
+msgstr "Избраната датотека е празна."
+
+msgid "ZIP uploads are unavailable on this server."
+msgstr "Качувањето на ZIP не е достапно на овој сервер."
+
+msgid "The selected ZIP file is invalid."
+msgstr "Избраната ZIP датотека е невалидна."
+
+msgid "The selected ZIP file contains no non-empty files."
+msgstr "Избраната ZIP датотека не содржи ниедна непразна датотека."
+
+msgid "Teachers can use JavaScript in WYSIWYG editors"
+msgstr "Наставниците можат да користат JavaScript во WYSIWYG уредувачите"
+
+msgid "When disabled, apply the teacher HTMLPurifier profile to content that was explicitly marked as trusted teacher HTML. Scripts and unsafe HTML attributes are removed from those paths. This is a global setting for all access URLs."
+msgstr "Кога е оневозможено, применете го HTMLPurifier профилот за наставници на содржина што е експлицитно означена како доверлив HTML од наставник. Скриптите и небезбедните HTML атрибути се отстрануваат од тие патеки. Ова е глобално подесување за сите URL-адреси за пристап."
+
+msgid "Already attempted"
+msgstr "Веќе обидено"
+
+msgid "Show learners the time spent in the course"
+msgstr "Прикажи им на учесниците времето поминато на курсот"
+
+msgid "Time spent clock can be changed by course"
+msgstr "Часовникот за поминато време може да се менува по курс"
+
+msgid "Display, on every page of a course including the learning paths, a clock showing learners the total time they have spent in the course, as counted by the course tracking. It keeps running while the learner is active and stops after the maximum inactivity time considered by the tracking."
+msgstr "Прикажи, на секоја страница од курсот вклучувајќи ги патеките за учење, часовник што им го покажува на учесниците вкупното време поминато на курсот, како што го брои следењето на курсот. Продолжува да работи додека учесникот е активен и запира по максималното време на неактивност што го зема предвид следењето."
+
+msgid "When enabled, teachers can choose in the course settings whether their course shows learners the time spent in the course, instead of following the platform setting."
+msgstr "Кога е овозможено, наставниците можат во поставките на курсот да изберат дали нивниот курс им го прикажува на учесниците времето поминато на курсот, наместо да ја следат поставката на платформата."
+
+msgid "Access conditions before a test"
+msgstr "Услови за пристап пред тест"
+
+msgid "Lets teachers keep a test, such as a final exam, closed until the learner has spent a minimum time in the course and has filled in a required profile field."
+msgstr "Им овозможува на наставниците да држат тест, како завршен испит, затворен додека учесникот не потроши минимално време на курсот и не пополни задолжително поле од профилот."
+
+msgid "You do not meet the conditions to start this test yet."
+msgstr "Сè уште не ги исполнувате условите за да го започнете овој тест."
+
+msgid "Access conditions"
+msgstr "Услови за пристап"
+
+msgid "The learner can only start the test once these conditions are met. Teachers are not concerned."
+msgstr "Ученикот може да го започне тестот само откако ќе се исполнат овие услови. Наставниците не се засегнати."
+
+msgid "Time spent in the course, as the course reports count it. 0 sets no minimum."
+msgstr "Време поминато на курсот, како што го бројат извештаите од курсот. 0 не поставува минимум."
+
+msgid "Minimum time in the course before starting the test (in minutes)"
+msgstr "Минимално време на курсот пред започнување на тестот (во минути)"
+
+msgid "Profile field required before starting the test"
+msgstr "Поле од профилот задолжително пред започнување на тестот"
+
+msgid "The learner can choose not to fill in this field"
+msgstr "Ученикот може да избере да не го пополни ова поле"
+
+msgid "Question asked to the learner, answered with Yes or No. No starts the test without the field."
+msgstr "Прашање поставено на ученикот, одговорено со Да или Не. Не го започнува тестот без полето."
+
+msgid "Question asked before filling in the field"
+msgstr "Прашање поставено пред пополнување на полето"
+
+msgid "You must spend {0} more in this course before starting this test."
+msgstr "Мора да потрошите уште {0} на овој курс пред да го започнете овој тест."
+
+msgid "Time spent in the course: {0} of {1}"
+msgstr "Време поминато на курсот: {0} од {1}"
+
+msgid "Your {0} is required to start this test."
+msgstr "Вашето {0} е задолжително за да го започнете овој тест."
+
+msgid "Digits only"
+msgstr "Само цифри"
+
+msgid "Please enter at least 3 digits."
+msgstr "Внесете најмалку 3 цифри."
+
+msgid "The value could not be saved."
+msgstr "Вредноста не можеше да се зачува."
+
+msgid "{0} h {1} min"
+msgstr "{0} ч {1} мин"
+
+msgid "Access conditions in JSON"
+msgstr "Услови за пристап во JSON"
+
+msgid "The saved JSON is invalid. Edit it, or save the fields above to replace it."
+msgstr "Зачуваниот JSON е невалиден. Уредете го, или зачувајте ги полињата погоре за да го замените."
+
+msgid "Edit the JSON"
+msgstr "Уреди го JSON"
+
+msgid "The JSON of the access conditions must be a JSON object."
+msgstr "JSON на условите за пристап мора да биде JSON објект."
+
+msgid "Enable the CAS sign-in button when the server and portal URL are correctly configured."
+msgstr "Овозможи го копчето за најава преку CAS кога серверот и URL-адресата на порталот се правилно конфигурирани."
+
+msgid "Use false to disable automatic creation, platform to use CAS attributes, or extldap to use the configured LDAP directory."
+msgstr "Користете false за да ја оневозможите автоматската креација, platform за да користите CAS атрибути, или extldap за да го користите конфигурираниот LDAP директориум."
+
+msgid "Select CAS1, CAS2 (default), or CAS3. TLS is always required. The legacy SAML 1.1 protocol is not supported."
+msgstr "Изберете CAS1, CAS2 (стандардно) или CAS3. TLS секогаш е задолжителен. Наследниот протокол SAML 1.1 не е поддржан."
+
+msgid "Update the first name, last name and email from the configured LDAP directory over verified LDAPS. Roles and passwords are never synchronized by CAS."
+msgstr "Ажурирајте го името, презимето и е-поштата од конфигурираниот LDAP директориум преку проверен LDAPS. Улогите и лозинките никогаш не се синхронизираат преку CAS."
+
+msgid "User authentication method not allowed"
+msgstr "Методот за автентикација на корисникот не е дозволен"
+
+msgid "Two-factor authentication is required for this account."
+msgstr "Двофакторска автентикација е задолжителна за оваа сметка."
+
+msgid "Migration completed with warnings"
+msgstr "Миграцијата е завршена со предупредувања"
+
+msgid "Recoverable data issues recorded:"
+msgstr "Забележани се поправливи проблеми со податоците:"
+
+msgid "Review affected content before use. The full report is available on the server at:"
+msgstr "Прегледајте ја засегнатата содржина пред употреба. Целосниот извештај е достапен на серверот на:"
+
+msgid "Unable to summarize migration data issues. Ask the server administrator to check var/log/migration-data-issues."
+msgstr "Не може да се сумираат проблемите со податоците од миграцијата. Побарајте од администраторот на серверот да ја провери var/log/migration-data-issues."
+
+msgid "Download the migration report (global administrator login required)"
+msgstr "Преземете го извештајот од миграцијата (потребна е најава како глобален администратор)"
+
+msgid "Assign scores"
+msgstr "Додели поени"
+
+msgid "Assign these scores to the selected questions?"
+msgstr "Да се доделат овие поени на избраните прашања?"
+
+msgid "Below-full-score attempts"
+msgstr "Обиди со поени под максимумот"
+
+msgid "Edit classification"
+msgstr "Уреди класификација"
+
+msgid "Full-score attempts"
+msgstr "Обиди со максимални поени"
+
+msgid "Occurrences"
+msgstr "Појавувања"
+
+msgid "Only unused single-answer questions owned by this context can receive bulk scores."
+msgstr "Само неискористени прашања со еден одговор во сопственост на овој контекст можат да добијат групни поени."
+
+msgid "Question classification updated"
+msgstr "Класификацијата на прашањето е ажурирана"
+
+msgid "Question scores updated"
+msgstr "Поените на прашањата се ажурирани"
+
+msgid "Questions in test"
+msgstr "Прашања во тестот"
+
+msgid "Statistics count completed, graded attempts in this course and session, using the current maximum question score. Partial scores count as below full score."
+msgstr "Статистиката ги брои завршените, оценети обиди во овој курс и сесија, според тековниот максимален број поени за прашањето. Делумното бодување се смета како под максимумот."
+
+msgid "Antivirus scan report"
+msgstr "Извештај од антивирусна проверка"
+
+msgid "Enable antivirus upload scanning"
+msgstr "Овозможи антивирусна проверка при поставување"
+
+msgid "Require a successful ClamAV scan for protected upload paths. Configure the daemon before enabling this setting. This setting is global for all access URLs."
+msgstr "Барај успешна ClamAV проверка за заштитените патеки за поставување. Конфигурирајте го демонот пред да ја овозможите оваа поставка. Оваа поставка е глобална за сите URL-адреси за пристап."
+
+msgid "Infected"
+msgstr "Заразен"
+
+msgid "Scan error"
+msgstr "Грешка при проверка"
+
+msgid "Threat"
+msgstr "Закана"
+
+msgid "Size (bytes)"
+msgstr "Големина (бајти)"
+
+msgid "Export includes up to 10000 matching scans. Dates are in UTC."
+msgstr "Извозот вклучува до 10000 совпаѓачки проверки. Датумите се во UTC."
+
+msgid "File upload rejected by antivirus."
+msgstr "Поставувањето на датотеката е одбиено од антивирусот."
+
+msgid "File upload rejected: antivirus scan could not be completed."
+msgstr "Поставувањето на датотеката е одбиено: антивирусната проверка не можеше да се заврши."
+
+msgid "File upload rejected: antivirus audit is unavailable."
+msgstr "Поставувањето на датотеката е одбиено: антивирусната ревизија е недостапна."
+
+msgid "Session ID"
+msgstr "ID на сесија"
+
+msgid "Each row represents a scan, not necessarily a separate upload."
+msgstr "Секој ред претставува проверка, не мора да е посебно поставување."
+
+msgid "Total scans"
+msgstr "Вкупно проверки"
+
+msgid "No threat detected"
+msgstr "Не е откриена закана"
+
+msgid "HTTP upload"
+msgstr "HTTP поставување"
+
+msgid "Resource storage"
+msgstr "Складирање на ресурси"
+
+msgid "Asset storage"
+msgstr "Складирање на средства"
+
+msgid "ZIP entry"
+msgstr "ZIP запис"
+
+msgid "SCORM package"
+msgstr "SCORM пакет"
+
+msgid "SCORM entry"
+msgstr "SCORM запис"
+
+msgid "((user_first_name)),<br /><br />You have obtained the certificate of the course ((course_title)).<br />You can view it here: ((certificate_link))"
+msgstr "((user_first_name)),<br /><br />Го добивте сертификатот за курсот ((course_title)).<br />Можете да го погледнете овде: ((certificate_link))"
+
+msgid "Learners who reached the minimum certification score ({0}%) are highlighted in green."
+msgstr "Учениците кои го достигнаа минималниот резултат за сертификација ({0}%) се означени со зелено."
+
+msgid "List by documents"
+msgstr "Список по документи"
+
+msgid "List by users"
+msgstr "Список по корисници"
+
+msgid "%s Completed"
+msgstr "%s завршено"
+
+msgid "Received invitations"
+msgstr "Примени покани"
+
+msgid "Quick test: %s"
+msgstr "Брз тест: %s"
+
+msgid "Quick test: Document"
+msgstr "Брз тест: Документ"
+
+msgid "Invitation history"
+msgstr "Историја на покани"
+
+msgid "No invitation history found"
+msgstr "Не е пронајдена историја на покани"
+
+msgid "Invitation history records messages accepted by Chamilo, not confirmed email delivery."
+msgstr "Историјата на покани ги евидентира пораките прифатени од Chamilo, а не потврдената испорака на е-пошта."
+
+msgid "Additional email addresses"
+msgstr "Дополнителни е-адреса"
+
+msgid "Enter up to 50 external email addresses separated by commas, semicolons or line breaks. Existing invitations are not resent unless requested."
+msgstr "Внесете до 50 надворешни е-адреси одделени со запирки, точка-запирки или нови редови. Постојните покани не се препраќаат освен ако не се побара."
+
+msgid "Automatically invite newly enrolled learners"
+msgstr "Автоматски покани новозапишани ученици"
+
+msgid "New enrollments are processed by the scheduled survey invitation command while the survey is open."
+msgstr "Новите запишувања се обработуваат од закажаната команда за покани за анкета додека анкетата е отворена."
+
+msgid "Some external invitations could not be sent. Check the mail configuration and retry the failed recipients."
+msgstr "Некои надворешни покани не можеа да се испратат. Проверете ја конфигурацијата на поштата и обидете се повторно со неуспешните примачи."
+
+msgid "Subscription column in the learner sessions report"
+msgstr "Колона за претплата во извештајот за сесии на ученикот"
+
+msgid "In the reporting page of a learner, add a column to the list of session courses to subscribe the learner to a course of the session or unsubscribe them from it, one course at a time or several at once."
+msgstr "На страницата за извештаи на ученикот, додадете колона во списокот на курсеви во сесијата за да го претплатите ученикот на курс од сесијата или да го отпишете, еден курс одеднаш или повеќе одеднаш."
+
+msgid "Sessions progress summary in the learner report"
+msgstr "Резиме на напредокот во сесиите во извештајот на ученикот"
+
+msgid "In the reporting page of a learner, show the average progress in each session, the time spent during the last week with an exportable detail, and a summary of the time spent per week over the last 52 weeks."
+msgstr "На страницата за извештаи на ученикот, прикажете го просечниот напредок во секоја сесија, времето поминато во текот на последната недела со детали што може да се извезат и резиме на времето поминато по недела во последните 52 недели."
+
+msgid "Show the theoretical time of courses"
+msgstr "Прикажи го теоретското време на курсевите"
+
+msgid "Show the expected time to spend in each course next to the time actually spent, in the reporting page of a learner and in the session summary page. The expected time is read from the course extra field with the identifier 'theoretical_time', which has to be created first."
+msgstr "Прикажете го очекуваното време за поминување во секој курс покрај времето што е навистина поминато, на страницата за извештаи на ученикот и на страницата за резиме на сесијата. Очекуваното време се чита од дополнителното поле на курсот со идентификатор „theoretical_time“, кое прво мора да се создаде."
+
+msgid "The original calculated variables are unavailable. Existing variations are preserved if the calculation is unchanged."
+msgstr "Оригиналните пресметани променливи се недостапни. Постоечките варијации се зачувуваат ако пресметката е непроменета."
+
+msgid "Theoretical time"
+msgstr "Теоретско време"
+
+msgid "Synthesis"
+msgstr "Синтеза"
+
+msgid "Average progress in sessions"
+msgstr "Просечен напредок во сесиите"
+
+msgid "Time spent in courses last week"
+msgstr "Време поминато во курсеви минатата недела"
+
+msgid "Session progress"
+msgstr "Напредок во сесијата"
+
+msgid "Weekly time spent summary"
+msgstr "Резиме на неделно поминато време"
+
+msgid "Time report"
+msgstr "Извештај за време"
+
+msgid "Starting access date"
+msgstr "Почетен датум на пристап"
+
+msgid "Ending access date"
+msgstr "Краен датум на пристап"
+
+msgid "Email preview"
+msgstr "Преглед на е-пошта"
+
+msgid "This preview uses your own recipient details. Remote images and links are disabled."
+msgstr "Овој преглед ги користи вашите сопствени податоци за примач. Далечинските слики и врски се оневозможени."
+
+msgid "The email preview is unavailable."
+msgstr "Прегледот на е-поштата е недостапен."
+
+msgid "Complete all learning paths before notifying the teacher."
+msgstr "Завршете ги сите патеки за учење пред да го известите наставникот."
+
+msgid "No teacher is available to receive the notification."
+msgstr "Нема достапен наставник за да ја прими известувањето."
+
+msgid "Enroll the new user as a learner (optional)."
+msgstr "Запишете го новиот корисник како ученик (опционално)."
+
+msgid "The user was created, but some enrollments could not be completed. Check the course and session subscriptions."
+msgstr "Корисникот е создаден, но некои запишувања не можеа да се завршат. Проверете ги претплатите на курсот и сесијата."
+
+msgid "Enrollment-relative announcement"
+msgstr "Објава релативна на запишување"
+
+msgid "Enrollment-relative announcements"
+msgstr "Објави релативни на запишување"
+
+msgid "Add enrollment-relative announcement"
+msgstr "Додај објава релативна на запишување"
+
+msgid "Days after enrollment"
+msgstr "Денови по запишувањето"
+
+msgid "Messages are scheduled from each learner’s registration date. Dates before the announcement was created are skipped."
+msgstr "Пораките се закажуваат од датумот на регистрација на секој ученик. Датумите пред создавањето на објавата се прескокнуваат."
+
+msgid "Enter a valid subject, message and number of days within the session duration."
+msgstr "Внесете валиден предмет, порака и број на денови во рамките на траењето на сесијата."
+
+msgid "Needs review"
+msgstr "Потребен е преглед"
+
+msgid "Delete announcement and delivery history"
+msgstr "Избриши објава и историја на испорака"
+
+msgid "Based on learner enrollment"
+msgstr "Врз основа на запишувањето на ученикот"
+
+msgid "Browser local time"
+msgstr "Локално време на прелистувачот"
+
+msgid "Fixed-date announcements processed"
+msgstr "Обработени објави со фиксен датум"
+
+msgid "Invalid dispatch date."
+msgstr "Невалиден датум на испраќање."
+
+msgid "Reference date"
+msgstr "Референтен датум"
+
+msgid "Remove attachment"
+msgstr "Отстрани прилог"
+
+msgid "Schedule type"
+msgstr "Тип на распоред"
+
+msgid "Send pending announcements"
+msgstr "Испрати објави на чекање"
+
+msgid "Send pending announcements for this session?"
+msgstr "Да се испратат објавите на чекање за оваа сесија?"
+
+msgid "Some announcement deliveries need review."
+msgstr "Некои испораки на објави треба да се прегледаат."
+
+msgid "Allow multiple files per submission"
+msgstr "Дозволи повеќе датотеки по поднесување"
+
+msgid "Maximum number of submissions"
+msgstr "Максимален број на поднесувања"
+
+msgid "0 means unlimited. The platform single-submission setting takes precedence."
+msgstr "0 значи неограничено. Поставката на платформата за едно поднесување има предност."
+
+msgid "Submissions used: {0} of {1}"
+msgstr "Искористени поднесувања: {0} од {1}"
+
+msgid "You have reached the maximum number of submissions."
+msgstr "Го достигнавте максималниот број на поднесувања."
+
+msgid "Select up to 10 files. Multiple files will be submitted together as one ZIP archive."
+msgstr "Изберете до 10 датотеки. Повеќе датотеки ќе се поднесат заедно како една ZIP архива."
+
+msgid "The file upload failed."
+msgstr "Прикачувањето на датотеката не успеа."
+
+msgid "File type not allowed."
+msgstr "Типот на датотека не е дозволен."
+
+msgid "Multiple files are not enabled for this assignment."
+msgstr "Повеќе датотеки не се овозможени за оваа задача."
+
+msgid "Select between 2 and 10 files for one submission."
+msgstr "Изберете помеѓу 2 и 10 датотеки за една поднесок."
+
+msgid "ZIP uploads are not allowed by the campus upload policy."
+msgstr "ZIP-прикачувањата не се дозволени според политиката за прикачување на кампусот."
+
+msgid "The submission archive could not be created."
+msgstr "Архивата на поднесокот не можеше да се создаде."
+
+msgid "Enable training follow-up emails"
+msgstr "Овозможи е-пошти за следење на обуката"
+
+msgid "Enable recurring training reminders on this access URL. Configure the app:send-training-follow-ups command separately. Disabled by default."
+msgstr "Овозможи повторливи потсетници за обука на оваа URL за пристап. Конфигурирајте ја командата app:send-training-follow-ups одделно. Стандардно е оневозможено."
+
+msgid "Training follow-up interval (days)"
+msgstr "Интервал за следење на обуката (денови)"
+
+msgid "Minimum number of days between reminders and before the first reminder after enrollment or access starts (1 to 365)."
+msgstr "Минимален број денови помеѓу потсетниците и пред првиот потсетник по запишувањето или почетокот на пристапот (1 до 365)."
+
+msgid "Training follow-up recipients"
+msgstr "Приматели на следење на обуката"
+
+msgid "Remind learners with incomplete learning paths, without an issued certificate when configured, or matching either condition."
+msgstr "Потсетувајте ги учесниците со незавршени патеки на учење, без издаден сертификат кога е конфигурирано, или што ги исполнуваат двете услови."
+
+msgid "Training follow-up email subject"
+msgstr "Предмет на е-пошта за следење на обуката"
+
+msgid "Reusable plain-text email subject. Supports the same placeholders as the email body."
+msgstr "Повторливо plain-text предмет на е-пошта. Поддржува истите placeholder-и како телото на е-поштата."
+
+msgid "Training follow-up email template"
+msgstr "Шаблон за е-пошта за следење на обуката"
+
+msgid "Reusable plain-text email body. Placeholders: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+msgstr "Повторливо plain-text тело на е-пошта. Placeholder-и: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+
+msgid "Certificate not issued"
+msgstr "Сертификатот не е издаден"
+
+msgid "Either condition"
+msgstr "Било која од условите"
+
+msgid "Question and answer forum"
+msgstr "Форум прашање и одговор"
+
+msgid "Learners must answer before viewing other replies. Replies unlock after 30 minutes."
+msgstr "Учесниците мора да одговорат пред да ги видат другите одговори. Одговорите се отклучуваат по 30 минути."
+
+msgid "Other replies unlock 30 minutes after your first answer."
+msgstr "Другите одговори се отклучуваат 30 минути по вашиот прв одговор."
+
+msgid "Available at"
+msgstr "Достапно на"
+
+msgid "Answer the question first. Other replies unlock after 30 minutes."
+msgstr "Прво одговорете на прашањето. Другите одговори се отклучуваат по 30 минути."
+
+msgid "The question and answer editing window has ended."
+msgstr "Прозорецот за уредување на прашање и одговор е завршен."
+
+msgid "Allow learners to edit their posts if they should be able to revise their answers during the first 30 minutes."
+msgstr "Дозволете им на учесниците да ги уредуваат своите објави ако треба да можат да ги ревидираат одговорите во првите 30 минути."
+
+msgid "Generate audio narration for each page"
+msgstr "Генерирај аудио нарација за секоја страница"
+
+msgid "Audio provider"
+msgstr "Аудио провајдер"
+
+msgid "Audio narration supports up to five pages and 4096 characters per page. Text is sent to the selected audio provider."
+msgstr "Аудио нарацијата поддржува до пет страници и 4096 знаци по страница. Текстот се испраќа до избраниот аудио провајдер."
+
+msgid "Select an audio provider and a maximum of five pages."
+msgstr "Изберете аудио провајдер и најмногу пет страници."
+
+msgid "The learning path was saved, but audio narration is incomplete. Generated: {0}. Missing: {1}."
+msgstr "Патеката на учење е зачувана, но аудио нарацијата е нецелосна. Генерирано: {0}. Недостасува: {1}."
+
+msgid "AI-generated narration"
+msgstr "Нарација генерирана со вештачка интелигенција"
+
+msgid "Select words"
+msgstr "Изберете зборови"
+
+msgid "Not marked"
+msgstr "Не е означено"
+
+msgid "Word groups"
+msgstr "Групи на зборови"
+
+msgid "Text to classify"
+msgstr "Текст за класификација"
+
+msgid "Choose a group, then select words. Select a marked word again to clear it."
+msgstr "Изберете група, потоа изберете зборови. Изберете повторно означен збор за да го отстраните."
+
+msgid "Enter one group per line and a plain text passage. Changing either clears the word selections."
+msgstr "Внесете една група по ред и обичен текст. Промената на кое било од нив ги брише изборите на зборови."
+
+msgid "Correctly marked words earn points. Incorrectly marked distractors deduct points, down to zero."
+msgstr "Правилно означените зборови носат поени. Неправилно означените дистрактори одземаат поени, до нула."
+
+msgid "Define between 1 and 8 word groups, enter 2 to 300 words and mark at least one word."
+msgstr "Дефинирајте помеѓу 1 и 8 групи на зборови, внесете 2 до 300 зборови и означете барем еден збор."
+
+msgid "Identify and classify words in a text."
+msgstr "Идентификувајте и класифицирајте зборови во текст."
+
+msgid "Edit this word selection question using the modern exercise editor."
+msgstr "Уредете го ова прашање за избор на зборови со модерниот уредувач на вежби."
+
+msgid "Insert GeoGebra"
+msgstr "Вметни GeoGebra"
+
+msgid "GeoGebra material URL"
+msgstr "URL на GeoGebra материјал"
+
+msgid "Enter a valid GeoGebra material URL."
+msgstr "Внесете валидна URL на GeoGebra материјал."
+
+msgid "Scratch example project"
+msgstr "Пример проект во Scratch"
+
+msgid "Scratch project"
+msgstr "Scratch проект"
+
+msgid "Preview Scratch project"
+msgstr "Преглед на Scratch проект"
+
+msgid "Open in Scratch"
+msgstr "Отвори во Scratch"
+
+msgid "For a Scratch assignment, add a public project link in Enrich question and ask learners to submit their own project URL."
+msgstr "За задача во Scratch, додадете јавна врска до проект во Обогати прашање и побарајте од учесниците да ја поднесат URL-адресата на својот проект."
+
+msgid "Share your project on Scratch and paste its public project URL as your answer."
+msgstr "Споделете го вашиот проект на Scratch и залепете ја јавната URL-адреса на проектот како одговор."
+
+msgid "Alternative formats"
+msgstr "Алтернативни формати"
+
+msgid "Upload another version of this media file. The original file will be kept."
+msgstr "Прикачете друга верзија на оваа медиумска датотека. Оригиналната датотека ќе се задржи."
+
+msgid "Format label"
+msgstr "Ознака на формат"
+
+msgid "Upload format"
+msgstr "Формат за прикачување"
+
+msgid "Remove the alternative formats before replacing the original file."
+msgstr "Отстранете ги алтернативните формати пред да ја замените оригиналната датотека."
+
+msgid "Require password change after administrator reset"
+msgstr "Барај промена на лозинка по ресетирање од администратор"
+
+msgid "Temporary password validity (hours)"
+msgstr "Важност на привремена лозинка (часови)"
+
+msgid "Require a new password after an administrator creates or resets a local password in the user administration forms or CSV import."
+msgstr "Барај нова лозинка откако администратор ќе создаде или ресетира локална лозинка во формуларите за администрација на корисници или преку CSV увоз."
+
+msgid "A positive value enables temporary passwords for administrative local password creation and resets. Zero disables expiration; the separate renewal setting may still require a password change."
+msgstr "Позитивна вредност овозможува привремени лозинки при административно создавање и ресетирање на локални лозинки. Нула ја оневозможува истекувањето; посебната поставка за обновување сè уште може да бара промена на лозинка."
+
+msgid "This temporary password has expired. Contact an administrator or request a password reset."
+msgstr "Оваа привремена лозинка е истечена. Контактирајте администратор или побарајте ресетирање на лозинка."
+
+msgid "Password change required."
+msgstr "Потребна е промена на лозинка."
+
+msgid "Choose a password different from your temporary password."
+msgstr "Изберете лозинка различна од вашата привремена лозинка."
+
+msgid "Change your temporary password before continuing."
+msgstr "Променете ја привремената лозинка пред да продолжите."
+
+msgid "Require 2FA for these roles"
+msgstr "Барај 2FA за овие улоги"
+
+msgid "JSON. Roles listed here must set up two-factor authentication before using the platform. Requires Enable 2FA. Leave empty to keep 2FA optional. Exempt service accounts explicitly."
+msgstr "JSON. Улогите наведени овде мора да постават двофакторска автентикација пред да ја користат платформата. Потребно е Овозможи 2FA. Оставете празно за 2FA да остане опционална. Изречно изземете сервисни сметки."
+
+msgid "Invalid JSON for required 2FA roles."
+msgstr "Невалиден JSON за задолжителни 2FA улоги."
+
+msgid "Required 2FA configuration must contain roles and only supported keys."
+msgstr "Конфигурацијата за задолжителна 2FA мора да содржи улоги и само поддржани клучеви."
+
+msgid "Invalid required 2FA roles or option types."
+msgstr "Невалидни задолжителни 2FA улоги или типови на опции."
+
+msgid "Invalid or duplicate required 2FA role."
+msgstr "Невалидна или дуплирана задолжителна 2FA улога."
+
+msgid "Invalid required 2FA exemption."
+msgstr "Невалидно изземање за задолжителна 2FA."
+
+msgid "Enable 2FA must be turned on to require it for roles."
+msgstr "Овозможи 2FA мора да биде вклучено за да се бара за улоги."
+
+msgid "Your role requires two-factor authentication."
+msgstr "Вашата улога бара двофакторска автентикација."
+
+msgid "Regenerate recovery codes"
+msgstr "Регенерирај кодови за обновување"
+
+msgid "Too many authentication attempts. Try again later."
+msgstr "Премногу обиди за автентикација. Обидете се повторно подоцна."
+
+msgid "Two-factor authentication"
+msgstr "Двофакторска автентикација"
+
+msgid "Save these recovery codes in a safe place. Each code can be used only once."
+msgstr "Зачувајте ги овие кодови за обновување на безбедно место. Секој код може да се користи само еднаш."
+
+msgid "Your role requires two-factor authentication. Set it up to continue."
+msgstr "Вашата улога бара двофакторска автентикација. Поставете ја за да продолжите."
+
+msgid "QR code for your authenticator app"
+msgstr "QR код за вашата апликација за автентикација"
+
+msgid "Manual setup key"
+msgstr "Клуч за рачно поставување"
+
+msgid "Set up two-factor authentication before"
+msgstr "Поставете двофакторска автентикација пред"
+
+msgid "Regenerating recovery codes invalidates all previous recovery codes."
+msgstr "Регенерирањето на кодовите за обновување ги поништува сите претходни кодови за обновување."
+
+msgid "Enter an authentication code or a recovery code."
+msgstr "Внесете код за автентикација или код за обновување."
+
+msgid "Authentication code"
+msgstr "Код за автентикација"
+
+msgid "Remind me later"
+msgstr "Потсети ме подоцна"
+
+msgid "Reset 2FA"
+msgstr "Ресетирај 2FA"
+
+msgid "Two-factor authentication has been reset."
+msgstr "Двофакторската автентикација е ресетирана."
+
+msgid "Resetting two-factor authentication removes the current authenticator, recovery codes and remember-me tokens."
+msgstr "Ресетирањето на двофакторската автентикација го отстранува тековниот автентикатор, кодовите за обновување и токените за запомни ме."
+
+msgid "Require re-enrolment"
+msgstr "Барај повторно запишување"
+
+msgid "Authentication code or recovery code"
+msgstr "Код за автентикација или код за обновување"
+
+msgid "Set up two-factor authentication"
+msgstr "Постави двофакторска автентикација"
+
+msgid "Users matching the new role policy will be asked to set up two-factor authentication."
+msgstr "Корисниците што одговараат на новата политика за улоги ќе бидат замолени да постават двофакторска автентикација."
+
+msgid "Course tool access rules"
+msgstr "Правила за пристап до алатки на курс"
+
+msgid "Optional JSON rules for forum access by course ID and private administrator-managed user extra fields. Use dedicated tool_access_ fields. All conditions must match. Platform administrators are exempt. Leave empty to disable."
+msgstr "Опционални JSON правила за пристап до форум според ID на курс и приватни дополнителни полиња на корисник управувани од администратор. Користете наменски tool_access_ полиња. Сите услови мора да се совпаѓаат. Администраторите на платформата се изземени. Оставете празно за да се оневозможи."
+
+msgid "Invalid course tool access rules."
+msgstr "Невалидни правила за пристап до алатки на курс."
+
+msgid "Use an existing course and a private administrator-managed tool access field of the correct type."
+msgstr "Користете постоечки курс и приватно поле за пристап до алатка управувано од администратор од точниот тип."
+
+msgid "You are not allowed to access this course tool."
+msgstr "Не ви е дозволен пристап до оваа алатка на курсот."
+
+msgid "Allow learners to request aggregate study advice when explicitly enabled in their course."
+msgstr "Дозволи на учениците да бараат збирен совет за учење кога е изречно овозможено во нивниот курс."
+
+msgid "Allow learners to request their own Student Success analysis"
+msgstr "Дозволи на учениците да ја бараат сопствената анализа на успех на студентот"
+
+msgid "Allow teachers to read learner-requested analyses. Disabled by default for privacy."
+msgstr "Дозволи на наставниците да ги читаат анализите побарани од учениците. Оневозможено стандардно поради приватност."
+
+msgid "Always"
+msgstr "Секогаш"
+
+msgid "Analyse my progress"
+msgstr "Анализирај го мојот напредок"
+
+msgid "Analysis content is retained for %s days when scheduled cleanup is enabled."
+msgstr "Содржината на анализата се задржува %s дена кога е овозможено закажано чистење."
+
+msgid "Analysis content is retained until you delete it."
+msgstr "Содржината на анализата се задржува додека не ја избришете."
+
+msgid "Automatic"
+msgstr "Автоматски"
+
+msgid "Calendar day, week or month."
+msgstr "Календарски ден, недела или месец."
+
+msgid "Completed analyses per learner and course context per quota period. Zero means unlimited."
+msgstr "Завршени анализи по ученик и контекст на курс по период на квота. Нулата значи неограничено."
+
+msgid "Daily usage for the current portal (UTC). Token totals may include conservative estimates for pending or unreported requests."
+msgstr "Дневна употреба за тековниот портал (UTC). Вкупните токени може да вклучуваат конзервативни проценки за барања во тек или непријавени."
+
+msgid "Days to retain analysis content. Zero means keep until deleted."
+msgstr "Денови за задржување на содржината на анализата. Нулата значи чување до бришење."
+
+msgid "Delete all my analyses"
+msgstr "Избриши ги сите мои анализи"
+
+msgid "Enable learner self-service analysis"
+msgstr "Овозможи самоуслужни анализи за ученици"
+
+msgid "Enable the course analyser before learner self-service analysis."
+msgstr "Овозможете го анализаторот на курсот пред самоуслужните анализи за ученици."
+
+msgid "Estimated requests"
+msgstr "Проценети барања"
+
+msgid "Generated with AI. It may contain mistakes. If something seems wrong, talk to your teacher."
+msgstr "Генерирано со вештачка интелигенција. Може да содржи грешки. Ако нешто изгледа погрешно, разговарајте со вашиот наставник."
+
+msgid "High priority"
+msgstr "Висок приоритет"
+
+msgid "I understand"
+msgstr "Разбирам"
+
+msgid "Learner analysis age threshold"
+msgstr "Праг на возраст за анализа на ученик"
+
+msgid "Learner analysis audience"
+msgstr "Публика за анализа на ученик"
+
+msgid "Learner analysis cooldown minutes"
+msgstr "Минути на пауза меѓу анализи на ученик"
+
+msgid "Learner analysis monthly token budget"
+msgstr "Месечен буџет на токени за анализа на ученик"
+
+msgid "Learner analysis quota period"
+msgstr "Период на квота за анализа на ученик"
+
+msgid "Learner analysis retention days"
+msgstr "Денови на задржување на анализа на ученик"
+
+msgid "Learner analysis usage"
+msgstr "Употреба на анализа на ученик"
+
+msgid "Learner-requested analyses"
+msgstr "Анализи по барање на ученик"
+
+msgid "Looking at your results…"
+msgstr "Ги разгледувам вашите резултати…"
+
+msgid "Low priority"
+msgstr "Низок приоритет"
+
+msgid "Maximum learner analyses"
+msgstr "Максимален број анализи на ученик"
+
+msgid "Medium priority"
+msgstr "Среден приоритет"
+
+msgid "Minimum elapsed minutes between completed analyses."
+msgstr "Минимални изминати минути меѓу завршени анализи."
+
+msgid "My learning coach"
+msgstr "Мојот ментор за учење"
+
+msgid "Optional per-portal token budget. Usage may be estimated. Zero means unlimited."
+msgstr "Опционален буџет на токени по портал. Употребата може да биде проценета. Нулата значи неограничено."
+
+msgid "Personal analyses are not enabled in this course."
+msgstr "Личните анализи не се овозможени во овој курс."
+
+msgid "Personal analyses are paused while you are taking a test."
+msgstr "Личните анализи се паузирани додека полагате тест."
+
+msgid "Please accept the current privacy notice first."
+msgstr "Прво прифатете го тековното известување за приватност."
+
+msgid "Prepare this course for learner analyses"
+msgstr "Подготви го овој курс за анализи на ученици"
+
+msgid "Privacy notice"
+msgstr "Известување за приватност"
+
+msgid "Quota period ends: %s"
+msgstr "Периодот на квота завршува: %s"
+
+msgid "Request personal study advice based on a sample of your learning activity."
+msgstr "Побарајте личен совет за учење врз основа на примерок од вашата активност на учење."
+
+msgid "Share learner analyses with teachers"
+msgstr "Сподели ги анализите на учениците со наставниците"
+
+msgid "Study tips"
+msgstr "Совети за учење"
+
+msgid "Summary"
+msgstr "Резиме"
+
+msgid "The AI service configured by your institution receives aggregate activity counts and learning path progress. It does not receive your name, email, files, answers or teacher instructions."
+msgstr "Услугата со вештачка интелигенција конфигурирана од вашата институција добива збирни броеви на активности и напредок по патеката на учење. Не ги добива вашето име, е-пошта, датотеки, одговори или упатства од наставникот."
+
+msgid "The analysis could not be completed. Please try again later."
+msgstr "Анализата не можеше да се заврши. Обидете се повторно подоцна."
+
+msgid "The analysis is not available right now. Please try again later or ask your teacher."
+msgstr "Анализата моментално не е достапна. Обидете се повторно подоцна или прашајте го вашиот наставник."
+
+msgid "This course is prepared for learner analyses."
+msgstr "Овој курс е подготвен за анализи на ученици."
+
+msgid "Tokens"
+msgstr "Токени"
+
+msgid "Too many results. Select a shorter date range."
+msgstr "Премногу резултати. Изберете пократок опсег на датуми."
+
+msgid "Topics to reinforce"
+msgstr "Теми за зајакнување"
+
+msgid "Try again from %s"
+msgstr "Обидете се повторно од %s"
+
+msgid "Unlimited analyses"
+msgstr "Неограничени анализи"
+
+msgid "Use a young learner prompt automatically, always or never."
+msgstr "Користи поттик за млади ученици автоматски, секогаш или никогаш."
+
+msgid "What you're doing well"
+msgstr "Што ви оди добро"
+
+msgid "You can delete your analyses from the history below. Deleting a result does not reset your quota."
+msgstr "Можете да ги избришете вашите анализи од историјата подолу. Бришењето на резултат не ја ресетира вашата квота."
+
+msgid "You have used all your analyses for this period."
+msgstr "Ги искористивте сите ваши анализи за овој период."
+
+msgid "You just received an analysis. Try the suggested next steps before requesting another."
+msgstr "Тукушто добивте анализа. Обидете се со предложените следни чекори пред да побарате друга."
+
+msgid "Young learner age threshold, between 1 and 18."
+msgstr "Возрастен праг за млади ученици, помеѓу 1 и 18."
+
+msgid "Your analyses are not shared with teachers through course reporting."
+msgstr "Вашите анализи не се споделуваат со наставниците преку извештаи за курсот."
+
+msgid "Your analysis is already being prepared…"
+msgstr "Вашата анализа веќе се подготвува…"
+
+msgid "Your next steps"
+msgstr "Вашите следни чекори"
+
+msgid "Your teacher has not prepared this course for personal analyses yet."
+msgstr "Вашиот наставник сè уште не го подготвил овој курс за лични анализи."
+
+msgid "Your teachers may see analyses created after you accept this notice."
+msgstr "Вашите наставници може да ги видат анализите создадени откако ќе го прифатите ова известување."
+
+msgid "%s analyses remaining out of %s"
+msgstr "Преостануваат %s анализи од %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Deleting messages: %s of %s"
+msgstr "Бришење пораки: %s од %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s"
+msgstr "Избришани пораки: %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s. Deletion not confirmed: %s. Refresh and try again."
+msgstr "Избришани пораки: %s. Бришењето не е потврдено: %s. Освежете и обидете се повторно."
 
 msgid "Too many registration attempts from your network. Please try again later."
 msgstr "Премногу обиди за регистрација од вашата мрежа. Обидете се повторно подоцна."
@@ -44871,6 +46395,18 @@ msgstr "Беџот е подготвен за зачувување"
 msgid "Select an image (upload or Badge Studio) to enable saving."
 msgstr "Изберете слика (прикачување или Badge Studio) за да овозможите зачувување."
 
+msgid "Activities audit"
+msgstr "Ревизија на активности"
+
+msgid "Important activities"
+msgstr "Важни активности"
+
+msgid "Data type"
+msgstr "Тип на податоци"
+
+msgid "Reports catalog"
+msgstr "Каталог на извештаи"
+
 #: assets/vue/views/admin/ActivitiesAudit.vue
 msgid "Resource"
 msgstr "Ресурс"
@@ -44891,6 +46427,18 @@ msgstr "Заштитените вредности на настани се из�
 msgid "IP addresses are hidden; keyword search excludes event values."
 msgstr "IP адресите се скриени; пребарувањето по клучни зборови ги исклучува вредностите на настаните."
 
+msgid "Login attempts"
+msgstr "Попытите за најавување"
+
+msgid "Simple IDS"
+msgstr "Едноставен IDS"
+
+msgid "Detection type"
+msgstr "Тип на откривање"
+
+msgid "All event types"
+msgstr "Сите типови настани"
+
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Latest 100 records"
 msgstr "Последни 100 записи"
@@ -44906,6 +46454,18 @@ msgstr "URL-адресите на барањата, параметрите и т
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "IP addresses are hidden."
 msgstr "IP адресите се скриени."
+
+msgid "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
+msgstr "IDS е моментално оневозможен. Поставете IDS_ENABLED=true во вашиот .env за да го активирате скенирањето."
+
+msgid "Events by day (last 7 days)"
+msgstr "Настанувања по ден (последни 7 дена)"
+
+msgid "Events by type (last 30 days)"
+msgstr "Настанувања по тип (последни 30 дена)"
+
+msgid "Top attacking IPs (last 30 days)"
+msgstr "Најчесто напаѓани IP адреси (последни 30 дена)"
 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Attempts by day (last 7 days)"
@@ -44935,6 +46495,9 @@ msgstr "Уникатни IP адреси по ден (последни 30 ден
 msgid "Failed attempts"
 msgstr "Неуспешни обиди"
 
+msgid "Failed"
+msgstr "Неуспешно"
+
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Unique IPs"
 msgstr "Уникатни IP адреси"
@@ -44949,8 +46512,14 @@ msgstr "Да се анонимизира оваа сметка? Личните �
 msgid "Delete this account? The account will be marked as deleted, not permanently erased."
 msgstr "Да се избрише оваа сметка? Сметката ќе биде означена како избришана, а не трајно отстранета."
 
+msgid "Remove legal agreement"
+msgstr "Отстрани правно соглашение"
+
 msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
 msgstr "Да се отстрани правниот договор и барањето за негово повлекување? Другите барања за отстранување на сметка ќе бидат задржани."
+
+msgid "Request type"
+msgstr "Тип на барање"
 
 msgid "Requests for users shared with other portals are restricted to global administrators."
 msgstr "Барањата за корисници споделени со други портали се ограничени на глобални администратори."
@@ -44961,8 +46530,26 @@ msgstr "Право на заборав"
 msgid "The request could not be processed. It may have changed or the action may be restricted."
 msgstr "Барањето не можеше да се обработи. Можеби е променето или дејството е ограничено."
 
+msgid "User consent list"
+msgstr "Листа на согласности на корисници"
+
+msgid "%count% file(s) could not be read (permissions) and were skipped."
+msgstr "%count% датотека(и) не можеа да се прочитаат (дозволи) и беа прескокнати."
+
 msgid "A full scan can take several minutes."
 msgstr "Целосното скенирање може да трае неколку минути."
+
+msgid "A previous scan (started at %date%) was interrupted before it finished — the process is no longer running. You can safely start a new one."
+msgstr "Претходно скенирање (започнато на %date%) беше прекинато пред да заврши — процесот повеќе не се извршува. Можете безбедно да започнете ново."
+
+msgid "A scan is currently running (started at %date%). A full scan can take several minutes; this page can be safely reloaded to check progress."
+msgstr "Скенирање моментално се извршува (започнато на %date%). Целосното скенирање може да трае неколку минути; оваа страница може безбедно да се освежи за проверка на напредокот."
+
+msgid "Alert history"
+msgstr "Историја на известувања"
+
+msgid "Alerting is currently paused for maintenance. It will automatically resume at %date%."
+msgstr "Известувањето моментално е паузирано за одржување. Автоматски ќе се продолжи на %date%."
 
 msgid "Are you sure you want to reset the selected users passwords?"
 msgstr "Дали сте сигурни дека сакате да ги ресетирате лозинките на избраните корисници?"
@@ -44976,17 +46563,71 @@ msgstr "Проверете го тековниот извештај пред п�
 msgid "Commonly used password detected"
 msgstr "Откриена е често користена лозинка"
 
+msgid "Currently processing"
+msgstr "Моментално се обработува"
+
+msgid "E-mail settings need to be configured"
+msgstr "Поставките за е-пошта треба да се конфигурираат"
+
+msgid "Establish new baseline"
+msgstr "Воспостави нова основна линија"
+
+msgid "Every scan that found something, kept even after the drift is resolved or a new baseline is established — unlike the report above, a clean scan or a rebaseline never clears this."
+msgstr "Секое скенирање кое пронашло нешто, се чува дури и откако отстапувањето ќе се реши или ќе се воспостави нова основна линија — за разлика од извештајот погоре, чистото скенирање или повторното воспоставување на основната линија никогаш не го брише ова."
+
+msgid "File integrity"
+msgstr "Интегритет на датотеки"
+
+msgid "Files scanned"
+msgstr "Скенирани датотеки"
+
 msgid "Forced password reset"
 msgstr "Принудно ресетирање на лозинка"
+
+msgid "Git remote changed"
+msgstr "Git далечински сервер е променет"
 
 msgid "Invalid user IDs."
 msgstr "Неважечки кориснички ID-а."
 
+msgid "Last scan"
+msgstr "Последно скенирање"
+
 msgid "Leave this field empty to scan all active users."
 msgstr "Оставете го ова поле празно за да ги скенирате сите активни корисници."
 
+msgid "No alert has been recorded yet."
+msgstr "Сè уште не е забележано известување."
+
+msgid "No baseline existed yet: this scan established one. Changes will be reported starting from the next scan."
+msgstr "Сè уште не постоеше основна линија: ова скенирање ја воспостави. Промените ќе се пријавуваат од следното скенирање."
+
 msgid "No baseline exists yet. The first scan will establish one."
 msgstr "Сè уште не постои основна линија. Првото скенирање ќе ја воспостави."
+
+msgid "No changes detected since the baseline."
+msgstr "Не се откриени промени од основната линија."
+
+msgid "No scan has run yet. Run one from here, or from the command line with app:file-integrity:scan."
+msgstr "Сè уште не е извршено скенирање. Извршете едно од овде или од командната линија со app:file-integrity:scan."
+
+msgid "Password strength checker"
+msgstr "Проверка на јачина на лозинка"
+
+msgid "Password to confirm pausing alerts"
+msgstr "Лозинка за потврда на паузирање на известувања"
+
+msgid "Password to confirm the new baseline"
+msgstr "Лозинка за потврда на нова основна линија"
+
+msgid "Pause alerting for 1 hour (for maintenance)"
+msgstr "Паузирај известување за 1 час (за одржување)"
+
+msgid "Pause for 1 hour"
+msgstr "Паузирај за 1 час"
+
+msgid "Permissions changed"
+msgstr "Променети дозволи"
 
 msgid "Request password change"
 msgstr "Барај промена на лозинка"
@@ -44994,20 +46635,44 @@ msgstr "Барај промена на лозинка"
 msgid "Run a new scan"
 msgstr "Изврши ново скенирање"
 
+msgid "Run a scan now"
+msgstr "Изврши скенирање сега"
+
 msgid "Run password strength scan"
 msgstr "Изврши скенирање на јачина на лозинки"
 
 msgid "Scanning passwords..."
 msgstr "Скенирање на лозинки..."
 
+msgid "Schedule the scan from a system crontab, for example"
+msgstr "Закажете го скенирањето од системски crontab, на пример"
+
 msgid "Some users were skipped or the operation failed."
 msgstr "Некои корисници беа прескокнати или операцијата не успеа."
+
+msgid "Stop"
+msgstr "Стоп"
+
+msgid "The Git remote configuration (.git/config) has changed. Verify this was expected."
+msgstr "Конфигурацијата на Git далечинскиот сервер (.git\/config) е променета. Проверете дали ова е очекувано."
+
+msgid "The scan stopped early because a subdirectory could not be read (check file permissions). Results below may be partial."
+msgstr "Скенирањето рано престана бидејќи потдиректориум не можеше да се прочита (проверете ги дозволите за датотеки). Резултатите подолу може да бидат делумни."
+
+msgid "This entry was truncated at capture time; see the CEF log for the complete list."
+msgstr "Овој запис беше скратен во моментот на снимање; видете го CEF дневникот за целосната листа."
+
+msgid "This report compares the installed files (everything except var/ and .git/, though .git/config is still watched to catch a hijacked remote) against a trusted baseline, to detect unexpected additions, modifications or deletions."
+msgstr "Овој извештај ги споредува инсталираните датотеки (сè освен var\/ и .git\/, иако .git\/config сè уште се следи за да се открие хакиран далечински сервер) со доверлива основна линија, за да се откријат неочекувани додавања, измени или бришења."
 
 msgid "This report lists active users whose current password matches a list of commonly used passwords. The password itself is never displayed."
 msgstr "Овој извештај ги наведува активните корисници чија тековна лозинка се совпаѓа со список на често користени лозинки. Самата лозинка никогаш не се прикажува."
 
 msgid "This scan can take time because every active user password has to be checked against a list of commonly used passwords. Passwords are never displayed."
 msgstr "Ова скенирање може да потрае бидејќи лозинката на секој активен корисник мора да се провери според список на често користени лозинки. Лозинките никогаш не се прикажуваат."
+
+msgid "This will trust every current file as correct, including any unreviewed change. Continue?"
+msgstr "Ова ќе ги довери сите тековни датотеки како точни, вклучувајќи ги и сите неразгледани промени. Продолжи?"
 
 msgid "User IDs to scan"
 msgstr "ID-а на корисници за скенирање"
@@ -45021,8 +46686,17 @@ msgstr "Пронајдени корисници со често користен
 msgid "Verified users"
 msgstr "Проверени корисници"
 
+msgid "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator."
+msgstr "Можете да го прегледате најновиот извештај подолу. Извршувањето на скенирање, паузирањето на известувањето или воспоставувањето на нова основна линија бара глобален администратор."
+
+msgid "files"
+msgstr "датотеки"
+
 msgid "Acronym"
 msgstr "Акроним"
+
+msgid "The sum of all values must be 100"
+msgstr "Збирот на сите вредности мора да биде 100"
 
 msgid "This grading model is in use."
 msgstr "Овој модел на оценување е во употреба."
@@ -45075,6 +46749,9 @@ msgstr "Невалидни параметри на барањето."
 msgid "Multilingual HTML documents are not supported by AI editing."
 msgstr "Повеќејазичните HTML документи не се поддржани за AI уредување."
 
+msgid "Next"
+msgstr "Следно"
+
 msgid "No actionable recommendations or document changes found."
 msgstr "Не се пронајдени применливи препораки или промени на документот."
 
@@ -45095,6 +46772,9 @@ msgstr "Чека преглед"
 
 msgid "Preview available"
 msgstr "Преглед достапен"
+
+msgid "Previous"
+msgstr "Претходно"
 
 msgid "Restore original version"
 msgstr "Врати оригинална верзија"
@@ -45119,6 +46799,12 @@ msgstr "Изберете најмалку една препорака."
 
 msgid "Selected recommendations"
 msgstr "Избрани препораки"
+
+msgid "Session"
+msgstr "Сесија"
+
+msgid "Status"
+msgstr "Статус"
 
 msgid "The AI analysis could not be completed."
 msgstr "AI анализата не можеше да се заврши."
@@ -45177,6 +46863,9 @@ msgstr "Оригинален документ"
 msgid "Proposed document"
 msgstr "Предложен документ"
 
+msgid "Open document"
+msgstr "Отвори документ"
+
 msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
 msgstr "Анализата го достигна конфигурираниот лимит од %limit% самостојни документи. Други документи можеби не се вклучени."
 
@@ -45192,8 +46881,53 @@ msgstr "Режим: TXT (обработка на текст)"
 msgid "Write your question for the AI..."
 msgstr "Напишете го вашето прашање за AI..."
 
+msgid "Navigation"
+msgstr "Навигација"
+
+msgid "Documents"
+msgstr "Документи"
+
+msgid "AI analyzer"
+msgstr "AI-анализатор"
+
+msgid "Course homepage"
+msgstr "Главна страна на курсот"
+
+msgid "In progress"
+msgstr "Во тек"
+
+msgid "Added"
+msgstr "Додадено"
+
+msgid "Removed"
+msgstr "Отстрането"
+
 msgid "Mode: unsupported"
 msgstr "Режим: неподдржан"
+
+msgid "AI provider"
+msgstr "Добавувач на АИ"
+
+msgid "Prompt"
+msgstr "Промпт"
+
+msgid "Answer"
+msgstr "Одговор"
+
+msgid "Student linking requests"
+msgstr "Барања за поврзување на студенти"
+
+msgid "Linked to student"
+msgstr "Поврзан со студент"
+
+msgid "Student linking request accepted"
+msgstr "Барањето за поврзување на студент е прифатено"
+
+msgid "Student linking request rejected"
+msgstr "Барањето за линкување со студент е одбиено"
+
+msgid "Student link removed"
+msgstr "Студентски линк отстранет"
 
 msgid "This student linking request is no longer available."
 msgstr "Ова барање за поврзување на студент повеќе не е достапно."
@@ -45201,26 +46935,167 @@ msgstr "Ова барање за поврзување на студент пов
 msgid "This student is already linked to the Human Resources Manager."
 msgstr "Овој студент веќе е поврзан со менаџерот за човечки ресурси."
 
+msgid "Request linking to student"
+msgstr "Барање за поврзување со студент"
+
+msgid "Request linking with student"
+msgstr "Барање за линкување со студент"
+
+msgid "Link me to student"
+msgstr "Линкувај ме со студент"
+
+msgid "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request."
+msgstr "Изберете го студентот до кој сакате да побарате линк, за администраторите да го прегледаат и одобрат вашиот барање. Забележете дека треба прво да се следат соодветните административни процедури за да може администраторот легално да го прифати вашиот барање."
+
+msgid "Linking request added"
+msgstr "Барањето за поврзување е додадено"
+
 msgid "No new linking requests were needed."
 msgstr "Не беа потребни нови барања за поврзување."
 
 msgid "Select no more than 100 students at a time."
 msgstr "Изберете најмногу 100 студенти одеднаш."
 
+msgid "Report role matrix"
+msgstr "Матрица за извештај за улоги"
+
+msgid "Report permission categories"
+msgstr "Категории на дозволи за извештаи"
+
+msgid "Permission"
+msgstr "Дозвола"
+
+msgid "Canonical URL"
+msgstr "Канонски URL"
+
+msgid "Legacy URL"
+msgstr "Наследен URL"
+
+msgid "Permission category"
+msgstr "Категорија на дозволи"
+
+msgid "Teachers time report"
+msgstr "Извештај за времето на наставниците"
+
+msgid "Excel export"
+msgstr "Извоз во Excel"
+
 msgid "Invalid date range."
 msgstr "Невалиден опсег на датуми."
+
+msgid "Time spent between %s and %s"
+msgstr "Време поминато помеѓу %s и %s"
+
+msgid "Time report including all courses and sessions, by teacher"
+msgstr "Извештај за време вклучувајќи ги сите курсеви и сесии, по предавач"
+
+msgid "Time report for course %s"
+msgstr "Извештај за време за курсот %s"
+
+msgid "Time report for session %s"
+msgstr "Извештај за време за сесија %s"
+
+msgid "Time report for teacher %s"
+msgstr "Извештај за време за предавачот %s"
+
+msgid "Tutor"
+msgstr "Тутор"
+
+msgid "Total time"
+msgstr "Вкупно време"
+
+msgid "Code"
+msgstr "Шифра на курсот"
+
+msgid "Tutor name"
+msgstr "Име на тутор"
+
+msgid "Time spent in portal"
+msgstr "Време поминато на платформата"
+
+msgid "First login in platform"
+msgstr "Прво најавување на платформата"
+
+msgid "Latest login in platform"
+msgstr "Последно најавување на платформата"
 
 msgid "Number of students"
 msgstr "Број на студенти"
 
+msgid "Number of works"
+msgstr "Број на работи"
+
+msgid "Last work"
+msgstr "Последна работа"
+
+msgid "h"
+msgstr "ч"
+
+msgid "Access denied"
+msgstr "Пристап одбиен"
+
+msgid "Add"
+msgstr "Додај"
+
+msgid "An error occurred. Please try again."
+msgstr "Се случи грешка. Обиди се повторно."
+
+msgid "Back"
+msgstr "Назад"
+
+msgid "Cancel"
+msgstr "Откажи"
+
+msgid "Category exists"
+msgstr "Категоријата постои"
+
 msgid "Check the gradebook and its dependencies."
 msgstr "Проверете ја оценувачката книга и нејзините зависности."
+
+msgid "Course"
+msgstr "Курс"
+
+msgid "Course list"
+msgstr "Листа на курсеви"
+
+msgid "Depends on assessments"
+msgstr "Зависи од проценки"
+
+msgid "Detail"
+msgstr "Подробност"
+
+msgid "Edit"
+msgstr "Уреди"
+
+msgid "Gradebooks"
+msgstr "Катници за оценки"
+
+msgid "Loading"
+msgstr "Вчитување"
 
 msgid "Mandatory courses"
 msgstr "Задолжителни курсеви"
 
+msgid "Minimum number of assessments to validate"
+msgstr "Минимален број проценки за валидација"
+
+msgid "Name"
+msgstr "Име"
+
 msgid "Name or course code"
 msgstr "Име или код на курс"
+
+msgid "No"
+msgstr "Не"
+
+msgid "No results found"
+msgstr "Не се пронајдени резултати"
+
+msgid "Not found"
+msgstr "Не е пронајдено"
+
+msgid "Number of assessments to validate in dependencies"
+msgstr "Број проценки за валидација во зависностите"
 
 msgid "Other courses"
 msgstr "Други курсеви"
@@ -45228,8 +47103,44 @@ msgstr "Други курсеви"
 msgid "Other courses passed"
 msgstr "Други положени курсеви"
 
+msgid "Passed"
+msgstr "Поминато"
+
+msgid "Reset"
+msgstr "Ресетирај"
+
+msgid "Save"
+msgstr "Зачувај"
+
+msgid "Search"
+msgstr "Пребарување"
+
 msgid "The required number exceeds the selected dependencies."
 msgstr "Потребниот број ги надминува избраните зависности."
+
+msgid "This gradebook has no dependency"
+msgstr "Овој дневник за оцена нема зависност"
+
+msgid "Update successful"
+msgstr "Ажурирањето е успешно"
+
+msgid "Users"
+msgstr "Корисници"
+
+msgid "Weight"
+msgstr "Тежина"
+
+msgid "Yes"
+msgstr "да"
+
+msgid "Special exports"
+msgstr "Специјални извози"
+
+msgid "Special create full backup"
+msgstr "Специјално создавање целосна резервна копија"
+
+msgid "Special let me select items"
+msgstr "Специјално дозволи ми да изберам елементи"
 
 msgid "This is a very heavy operation. Run it outside normal usage hours."
 msgstr "Ова е многу тешка операција. Извршете ја надвор од вообичаените часови на користење."
@@ -45242,6 +47153,9 @@ msgstr "Изборот на сесија ги вклучува и докумен
 
 msgid "No documents to export."
 msgstr "Нема документи за извоз."
+
+msgid "Create a backup"
+msgstr "креирај резервна_копија"
 
 msgid "Partial score: some answers have not been reviewed yet."
 msgstr "Делумен резултат: некои одговори сè уште не се прегледани."
@@ -45321,6 +47235,12 @@ msgstr "Оваа вежба нема прашање за рачно оценув
 msgid "This exercise is locked by gradebook."
 msgstr "Оваа вежба е заклучена од gradebook."
 
+msgid "Assign users to URLs from CSV"
+msgstr "Додели корисници на URL-и од CSV"
+
+msgid "Remove users from URLs with a CSV file"
+msgstr "Избриши корисници од URL-и со CSV датотека"
+
 msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
 msgstr "Прикачете CSV датотека со две колони: корисничко име и url. Секој url мора да започнува со https:\/\/ и да завршува со \/. Постоечките доделувања нема да бидат отстранети."
 
@@ -45362,3 +47282,91 @@ msgstr "Линија %s: корисникот '%s' е отстранет од '%
 
 msgid "Line %s: user '%s' successfully assigned to '%s'."
 msgstr "Линија %s: корисникот '%s' успешно е доделен на '%s'."
+
+msgid "Slack"
+msgstr "Slack"
+
+msgid "Slack channel"
+msgstr "Slack канал"
+
+msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
+msgstr "ID на канал (на пр. C0123456789) за известувања на овој курс. Оставете празно за да се користи каналот на платформата. Прво поканете ја Slack апликацијата во каналот."
+
+msgid "this password  is too simple. Use a pass like this"
+msgstr "оваа лозинка е преедноставна. Ползувајте лозинка како оваа"
+
+msgid "This version will be restored. The current content stays in the history."
+msgstr "Оваа верзија ќе биде вратена. Тековната содржина останува во историјата."
+
+msgid "The content has changed. Reload the page and try again."
+msgstr "Содржината е променета. Превчитајте ја страницата и обидете се повторно."
+
+msgid "Only HTML documents keep versions, from their first change on."
+msgstr "Само HTML документите чуваат верзии, од нивната прва промена натаму."
+
+msgid "Initial content"
+msgstr "Почетна содржина"
+
+msgid "Resources with changes to their title or content. Only the text is kept: dates, settings and the work of the learners are not included."
+msgstr "Ресурси со промени во насловот или содржината. Се чува само текстот: датумите, поставките и работата на учениците не се вклучени."
+
+msgid "Assign courses to URLs from CSV"
+msgstr "Доделете курсеви на URL-адреси од CSV"
+
+msgid "Remove courses from URLs with a CSV file"
+msgstr "Отстранете курсеви од URL-адреси со CSV датотека"
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
+msgstr "Прикачете CSV датотека со две колони: code и url. Секој url мора да започнува со https:// и да завршува со /. Постојните доделувања нема да се отстранат."
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Only existing assignments will be removed."
+msgstr "Прикачете CSV датотека со две колони: code и url. Секој url мора да започнува со https:// и да завршува со /. Ќе се отстранат само постојните доделувања."
+
+msgid "Are you sure you want to remove courses from URLs in batch?"
+msgstr "Дали сте сигурни дека сакате групно да ги отстраните курсевите од URL-адресите?"
+
+msgid "Back to course assignment page"
+msgstr "Назад кон страницата за доделување курсеви"
+
+msgid "Remove courses"
+msgstr "Отстрани курсеви"
+
+msgid "Line %s: missing course code or URL."
+msgstr "Ред %s: недостасува код на курс или URL."
+
+msgid "Line %s: course '%s' not found."
+msgstr "Ред %s: курсот '%s' не е пронајден."
+
+msgid "Line %s: course '%s' is already assigned to '%s'."
+msgstr "Ред %s: курсот '%s' веќе е доделен на '%s'."
+
+msgid "Line %s: course '%s' successfully assigned to '%s'."
+msgstr "Ред %s: курсот '%s' успешно е доделен на '%s'."
+
+msgid "Line %s: course '%s' removed from '%s'."
+msgstr "Ред %s: курсот '%s' е отстранет од '%s'."
+
+msgid "Line %s: no relation found between course and URL."
+msgstr "Ред %s: не е пронајдена врска помеѓу курсот и URL-адресата."
+
+msgid "Number of terms"
+msgstr "Број на термини"
+
+msgid "Result (edit before import)"
+msgstr "Резултат (уредете пред увоз)"
+
+msgid "Detected terms: %s"
+msgstr "Откриени термини: %s"
+
+msgid "Restore default prompt"
+msgstr "Врати стандарден поттик"
+
+msgid "Errors"
+msgstr "Грешки"
+
+msgid "Terms"
+msgstr "Термини"
+
+msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
+msgstr "Генерирајте предлози за глосар со AI, прегледајте/уредете го резултатот, потоа увезете го во глосарот на курсот."
+

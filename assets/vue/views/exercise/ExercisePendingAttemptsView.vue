@@ -27,7 +27,7 @@
       />
     </SectionHeader>
 
-    <p class="text-body-2 text-gray-50">
+    <p class="text-body-2 text-gray-90">
       {{ t("List of pending test attempts across your courses.") }}
     </p>
 
@@ -134,7 +134,7 @@
           </p>
           <p
             v-if="data.courseCode"
-            class="text-caption text-gray-50"
+            class="text-caption text-gray-90"
           >
             {{ data.courseCode }}
           </p>
@@ -169,7 +169,7 @@
           </p>
           <p
             v-if="settings.showUsername && data.username"
-            class="text-caption text-gray-50"
+            class="text-caption text-gray-90"
           >
             {{ data.username }}
           </p>
@@ -185,9 +185,9 @@
       <Column :header="t('Dates')">
         <template #body="{ data }">
           <dl class="grid grid-cols-[auto_1fr] gap-x-2 whitespace-nowrap text-caption">
-            <dt class="text-gray-50">{{ t("Start date") }}</dt>
+            <dt class="text-gray-90">{{ t("Start date") }}</dt>
             <dd class="text-gray-90">{{ formatDate(data.startDate) }}</dd>
-            <dt class="text-gray-50">{{ t("End date") }}</dt>
+            <dt class="text-gray-90">{{ t("End date") }}</dt>
             <dd class="text-gray-90">{{ formatDate(data.endDate) }}</dd>
           </dl>
         </template>
@@ -207,7 +207,7 @@
           />
           <p
             v-if="data.qualificatorFullName || data.qualificationDate"
-            class="mt-1 text-caption text-gray-50"
+            class="mt-1 text-caption text-gray-90"
           >
             <span v-if="data.qualificatorFullName">{{ data.qualificatorFullName }}</span>
             <span v-if="data.qualificationDate"> · {{ formatDate(data.qualificationDate) }}</span>

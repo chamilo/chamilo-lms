@@ -122,6 +122,51 @@ final class ExerciseAttemptLimitApiSecurityTest extends AbstractApiTest
         $this->assertSame($lpItemViewId, (int) $created->getOrigLpItemViewId(), 'The row is sealed with the validated view id.');
     }
 
+    /**
+     * The ids of the lesson are optional when the attempt starts, and the lesson receives it when it ends. That
+     * must not free the counter where it started again and again.
+     */
+    public function testFinishingInsideALessonDoesNotFreeTheLimit(): void
+    {
+        $context = $this->createExerciseWithOneAttemptLimit('finish');
+        [$lpId, $lpItemId, $lpItemViewId] = $this->createLearnpathQuizContext($context);
+        $lesson = \sprintf('&learnpath_id=%d&learnpath_item_id=%d&learnpath_item_view_id=%d', $lpId, $lpItemId, $lpItemViewId);
+
+        $first = $this->consumeAllowedAttempt($context, '', $lesson);
+        $second = $this->consumeAllowedAttempt($context, '', $lesson);
+
+        $em = $this->getEntityManager();
+        $em->clear();
+        $this->assertSame($lpItemViewId, (int) $em->find(TrackEExercise::class, $first)->getOrigLpItemViewId());
+        $this->assertSame(0, (int) $em->find(TrackEExercise::class, $second)->getOrigLpItemViewId(), 'The lesson has no room left.');
+
+        $this->assertFalse($this->postAttempt($context, '')['success']);
+        $this->assertFalse($this->postAttempt($context, $lesson)['success']);
+    }
+
+    /**
+     * An attempt cannot start in a lesson that is not published, so it cannot end in one to free the limit.
+     */
+    public function testFinishingInsideADraftLessonDoesNotFreeTheLimit(): void
+    {
+        $context = $this->createExerciseWithOneAttemptLimit('finish_draft');
+        [$lpId, $lpItemId, $lpItemViewId] = $this->createLearnpathQuizContext($context);
+        $em = $this->getEntityManager();
+        $em->find(CLp::class, $lpId)->getResourceNode()->getResourceLinks()->first()->setVisibility(ResourceLink::VISIBILITY_DRAFT);
+        $em->flush();
+
+        $attemptId = $this->consumeAllowedAttempt(
+            $context,
+            '',
+            \sprintf('&learnpath_id=%d&learnpath_item_id=%d&learnpath_item_view_id=%d', $lpId, $lpItemId, $lpItemViewId)
+        );
+
+        $em = $this->getEntityManager();
+        $em->clear();
+        $this->assertSame(0, (int) $em->find(TrackEExercise::class, $attemptId)->getOrigLpItemViewId());
+        $this->assertFalse($this->postAttempt($context, '')['success']);
+    }
+
     public function testFinishingLearnpathQuizRebasesTheElapsedTimeCursor(): void
     {
         $context = $this->createExerciseWithAttemptLimit('lp_time', 0);
@@ -346,11 +391,12 @@ final class ExerciseAttemptLimitApiSecurityTest extends AbstractApiTest
     /**
      * @param array{course: Course, quiz: CQuiz, student: User} $context
      */
-    private function consumeAllowedAttempt(array $context, string $extraQuery = ''): int
+    private function consumeAllowedAttempt(array $context, string $extraQuery = '', ?string $finishQuery = null): int
     {
         $token = $this->getUserTokenFromUser($context['student']);
         $baseUrl = '/api/exercise/runtime/'.$context['quiz']->getIid();
-        $query = '?cid='.$context['course']->getId().'&sid=0'.$extraQuery;
+        $contextQuery = '?cid='.$context['course']->getId().'&sid=0';
+        $query = $contextQuery.$extraQuery;
 
         $start = $this
             ->createClientWithCredentials($token)
@@ -361,7 +407,7 @@ final class ExerciseAttemptLimitApiSecurityTest extends AbstractApiTest
 
         $this
             ->createClientWithCredentials($token)
-            ->request('POST', $baseUrl.'/attempt/'.$start['attemptId'].'/finish'.$query, ['json' => []])
+            ->request('POST', $baseUrl.'/attempt/'.$start['attemptId'].'/finish'.$contextQuery.($finishQuery ?? $extraQuery), ['json' => []])
         ;
         $this->assertResponseStatusCodeSame(Response::HTTP_CREATED);
 

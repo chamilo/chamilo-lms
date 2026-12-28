@@ -1031,6 +1031,19 @@ When("I fill in {string} with a unique value prefixed {string}", async ({ page }
   await fillReliably(await resolveField(page, field), `${prefix}${Date.now() % 1_000_000}`)
 })
 
+// Not ported — new, for databaseBeta.feature's learner. The e-mail address of an account is unique, and the
+// soft-deleted accounts keep theirs reserved, so a fixed address collides on a second run against the same database.
+// Not ported — new, for installDatabaseBeta.feature. Step 4 of the web installer offers only the database systems whose
+// PHP extension is loaded, in a PrimeVue select; choosing one that is not offered fails here, which is the point.
+When("I choose the database system {string}", async ({ page }, system: string) => {
+  await page.locator("#dbDriverForm_alt").click()
+  await page.locator("[role=option]", { hasText: system }).first().click()
+})
+
+When("I fill in {string} with a unique email prefixed {string}", async ({ page }, field: string, prefix: string) => {
+  await fillReliably(await resolveField(page, field), `${prefix}${Date.now() % 1_000_000}@example.com`)
+})
+
 // Not ported — new. Submits a search/filter field by pressing Enter IN the
 // field, rather than hunting for a separate submit button.
 //
@@ -4432,6 +4445,16 @@ Then("the field {string} should contain {string}", async ({ page }, field: strin
   await expect(await resolveField(page, field)).toHaveValue(new RegExp(escaped))
 })
 
+// Not ported — new, for actionUserLogin.feature: PrimeVue sets aria-invalid with the error style.
+Then(/^the field "([^"]*)" should( not)? be marked as invalid$/, async ({ page }, field: string, negated?: string) => {
+  const input = await resolveField(page, field)
+  if (negated) {
+    await expect(input).not.toHaveAttribute("aria-invalid", "true")
+  } else {
+    await expect(input).toHaveAttribute("aria-invalid", "true")
+  }
+})
+
 // Not ported — new, for toolExerciseAccessConditions.feature: a field frozen while another
 // one is edited. Covers both disabled and read-only fields.
 Then(/^the field "([^"]*)" should( not)? be editable$/, async ({ page }, field: string, negated?: string) => {
@@ -6469,4 +6492,22 @@ When(/^(?:|I )log out and open the link "([^"]*)" shown on the page$/, async ({ 
   const url = new URL(href as string, page.url())
   await page.context().clearCookies()
   await page.goto(`${url.pathname}${url.search}`)
+})
+
+When("I open the social group I just created", async ({ page }) => {
+  await gotoReliably(page, `/resources/usergroups/show/${lastCreatedGroupId}`)
+})
+
+When("I open the waiting list of the social group I just created", async ({ page }) => {
+  await gotoReliably(page, `/resources/usergroups/show/${lastCreatedGroupId}/waiting-list`)
+})
+
+// Social groups have no delete button of their own: call the administration's route, from the page so that the
+// session and its origin apply.
+Then("I delete the social group I just created", async ({ page }) => {
+  const status = await page.evaluate(
+    async (id) => (await fetch(`/admin/usergroups-data/${id}`, { method: "DELETE" })).status,
+    lastCreatedGroupId,
+  )
+  expect(status).toBe(200)
 })

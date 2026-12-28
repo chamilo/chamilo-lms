@@ -345,7 +345,7 @@ msgid "Sincerely"
 msgstr "Med venlig hilsen"
 
 msgid "Formula sample: sqrt( [x] / [y] ) * ( e ^ ( ln(pi) ) )"
-msgstr "Formel-eksempel: sqrt( [x] / [y] ) * ( e ^ ( ln(pi) ) )"
+msgstr "Formelprøve: sqrt( [x] / [y] ) * ( e ^ ( ln(pi) ) )"
 
 msgid "Variable ranges"
 msgstr "Variabelintervaller"
@@ -1268,6 +1268,9 @@ msgstr "Øvelsesafslutningsknap"
 msgid "Hide question title"
 msgstr "Skjul spørgsmålstitel"
 
+msgid "Hide question type"
+msgstr "Skjul spørgsmålstype"
+
 msgid "Question selection type"
 msgstr "Spørgsmålsvalgtype"
 
@@ -1387,6 +1390,9 @@ msgstr "Månedsoversigt"
 
 msgid "Weekly"
 msgstr "Ugeoversigt"
+
+msgid "At once"
+msgstr "Med det samme"
 
 msgid "Daily"
 msgstr "Dagsoversigt"
@@ -3679,6 +3685,9 @@ msgstr "udpak komprimeret fil (.zip) under den valgte mappe"
 
 msgid "Export as SCORM"
 msgstr "Eksporter som SCORM"
+
+msgid "Export as SCORM (offline)"
+msgstr "Eksporter som SCORM (offline)"
 
 msgid "All day"
 msgstr "Hele dagen"
@@ -6391,6 +6400,9 @@ msgstr "Særlig opret fuld backup"
 
 msgid "Special let me select items"
 msgstr "Særlig lad mig vælge elementer"
+
+msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
+msgstr "Dokumenter, der er kladder (ikke offentliggjort), medtages i eksporten: deres filnavn ender med (#) før filendelsen."
 
 msgid "Allow coaches to edit inside course sessions"
 msgstr "Tillad undervisere at redigere inde i kursus-sessioner"
@@ -14381,6 +14393,9 @@ msgstr "Din server skal tilbyde følgende biblioteker for at aktivere alle Chami
 msgid "PHP version"
 msgstr "PHP-version"
 
+msgid "PHP server API (how PHP is run by the web server)"
+msgstr "PHP-server-API (hvordan PHP køres af webserveren)"
+
 msgid "Support"
 msgstr "Support"
 
@@ -20596,6 +20611,9 @@ msgstr "Tjek din e-mail og følg instruktionerne."
 
 msgid "Link expired, please try again."
 msgstr "Link udløbet, prøv igen."
+
+msgid "This link has expired. Please use the link in the most recent notification email."
+msgstr "Dette link er udløbet. Brug venligst linket i den seneste notifikations-e-mail."
 
 msgid "Instructions for the password change procedure"
 msgstr "Instruktioner til adgangskodeændringsproceduren"
@@ -30123,6 +30141,12 @@ msgstr "Send adgangsoplysninger til bruger pr. e-mail"
 msgid "Course sent to"
 msgstr "Kursus sendt til"
 
+msgid "Resend invitation"
+msgstr "Send invitation igen"
+
+msgid "Invitation resent to"
+msgstr "Invitation sendt igen til"
+
 msgid "An error occurred while sending the course."
 msgstr "Der opstod en fejl under afsendelse af kurset."
 
@@ -32966,6 +32990,12 @@ msgstr "Ved at acceptere denne invitation vil du blive knyttet til den anmodende
 
 msgid "Showing %d of approximately %d result(s) for %s."
 msgstr "Viser %d af ca. %d resultat(er) for %s."
+
+msgid "%d/%d items match your search."
+msgstr "%d/%d elementer matcher din søgning."
+
+msgid "Showing %d of %d result(s) for %s."
+msgstr "Viser %d af %d resultat(er) for %s."
 
 msgid "Showing %d accessible result(s) for %s."
 msgstr "Viser %d tilgængelige resultat(er) for %s."
@@ -38358,6 +38388,9 @@ msgstr "Vælg en spørgsmålstype for at oprette et spørgsmål."
 msgid "Click to preview"
 msgstr "Klik for at forhåndsvise"
 
+msgid "Thresholds need to be set for the question validation to work."
+msgstr "Tærskler skal indstilles, for at spørgsmålsvalidering kan fungere."
+
 msgid "Hide preview"
 msgstr "Skjul forhåndsvisning"
 
@@ -41553,8 +41586,29 @@ msgstr "Nøgle til brugerens ekstra felt, der bruges ved søgning og navngivning
 msgid "JSON configuration for search prefilter fields."
 msgstr "JSON-konfiguration til søgeforfilterfelter."
 
-msgid "This records the migrations your database already carries, and leaves the newer ones pending so the update can execute them. Your data is not modified."
-msgstr "Dette registrerer de migrationer, som din database allerede indeholder, og lader de nyere stå som afventende, så opdateringen kan udføre dem. Dine data ændres ikke."
+msgid "Fill in the migration history"
+msgstr "Udfyld migrationshistorikken"
+
+msgid "Fill in the history"
+msgstr "Udfyld historikken"
+
+msgid "Doctrine, which runs the updates of Chamilo, needs a record in the version table for every migration applied to the database. Chamilo 2.0 and 3.0.0 created the database without these records, so the next update would try to apply every migration again over your current database."
+msgstr "Doctrine, som kører opdateringerne af Chamilo, har brug for en post i versionstabellen for hver migration, der er anvendt på databasen. Chamilo 2.0 og 3.0.0 oprettede databasen uden disse poster, så den næste opdatering ville forsøge at anvende alle migrationer igen på din nuværende database."
+
+msgid "Your database structure already includes the changes of %s migrations."
+msgstr "Din databasestruktur indeholder allerede ændringerne fra %s migrationer."
+
+msgid "The changes of %s newer migrations are not applied yet."
+msgstr "Ændringerne fra %s nyere migrationer er endnu ikke anvendt."
+
+msgid "This action adds the %s missing records to the version table. These migrations are not executed again, and your data is not modified."
+msgstr "Denne handling tilføjer de %s manglende poster til versionstabellen. Disse migrationer udføres ikke igen, og dine data ændres ikke."
+
+msgid "After this action, the update applies only the %s pending migrations."
+msgstr "Efter denne handling anvender opdateringen kun de %s ventende migrationer."
+
+msgid "After this action, your platform is up to date, and future updates work normally."
+msgstr "Efter denne handling er din platform opdateret, og fremtidige opdateringer fungerer normalt."
 
 msgid "%s migrations recorded. Your platform can now be updated normally."
 msgstr "%s migreringer registreret. Din platform kan nu opdateres normalt."
@@ -41562,11 +41616,23 @@ msgstr "%s migreringer registreret. Din platform kan nu opdateres normalt."
 msgid "%s migrations recorded, and %s are still pending. Run the update to execute them."
 msgstr "%s migrationer registreret, og %s er stadig afventende. Kør opdateringen for at udføre dem."
 
-msgid "No migration history: click to fix (or updates might break)"
-msgstr "Ingen migrationshistorik: klik for at rette (ellers kan opdateringer gå i stykker)"
+msgid "Migration history is empty: fill in the missing records"
+msgstr "Migrationshistorikken er tom: udfyld de manglende poster"
+
+msgid "Migration history is inconsistent: %s. Review it before you run the update"
+msgstr "Migrationshistorikken er inkonsistent: %s. Gennemgå den, før du kører opdateringen"
+
+msgid "%s migrations older than the last executed one are not recorded"
+msgstr "%s migrationer ældre end den sidst udførte er ikke registreret"
+
+msgid "%s records match no migration of this version"
+msgstr "%s poster matcher ingen migration i denne version"
 
 msgid "Migration history is recorded"
 msgstr "Migreringshistorik er registreret"
+
+msgid "%s migrations pending: execute them from the command line"
+msgstr "%s migrationer afventer: udfør dem fra kommandolinjen"
 
 msgid "%s is present in the project root: delete it to close the upgrade endpoints"
 msgstr "%s findes i projektets rod: slet den for at lukke opgraderingsendepunkterne"
@@ -43182,6 +43248,1464 @@ msgstr "kursus"
 
 msgid "You have been enrolled in %s"
 msgstr "Du er blevet tilmeldt %s"
+
+msgid "Delete CMS pages"
+msgstr "Slet CMS-sider"
+
+msgid "The following page will be deleted:"
+msgstr "Følgende side vil blive slettet:"
+
+msgid "Pages in different languages are not automatically linked. Select only related pages."
+msgstr "Sider på forskellige sprog er ikke automatisk forbundet. Vælg kun relaterede sider."
+
+msgid "Select additional pages from other languages"
+msgstr "Vælg yderligere sider fra andre sprog"
+
+msgid "No other language pages were found in this category."
+msgstr "Der blev ikke fundet sider på andre sprog i denne kategori."
+
+msgid "Other language pages could not be loaded. You can still delete only the current page."
+msgstr "Sider på andre sprog kunne ikke indlæses. Du kan stadig slette kun den aktuelle side."
+
+msgid "Selected pages to delete:"
+msgstr "Valgte sider til sletning:"
+
+msgid "Delete selected pages"
+msgstr "Slet valgte sider"
+
+msgid "The following pages will be deleted:"
+msgstr "Følgende sider vil blive slettet:"
+
+msgid "A maximum of 100 pages can be deleted at once."
+msgstr "Der kan højst slettes 100 sider ad gangen."
+
+msgid "Chart color palette"
+msgstr "Farvepalet til diagrammer"
+
+msgid "Upload a .color file to customize chart colors in the current visual theme."
+msgstr "Upload en .color-fil for at tilpasse diagramfarver i det aktuelle visuelle tema."
+
+msgid "One color per line: R,G,B,Alpha (RGB 0-255, Alpha 0-100; maximum 256 colors)."
+msgstr "Én farve pr. linje: R,G,B,Alpha (RGB 0-255, Alpha 0-100; højst 256 farver)."
+
+msgid "Custom chart palette"
+msgstr "Brugerdefineret diagrampalet"
+
+msgid "Default chart palette"
+msgstr "Standard diagrampalet"
+
+msgid "Upload chart palette"
+msgstr "Upload diagrampalet"
+
+msgid "Restore default palette"
+msgstr "Gendan standardpalet"
+
+msgid "Remove chart palette"
+msgstr "Fjern diagrampalet"
+
+msgid "Restore the default chart palette for this theme?"
+msgstr "Gendan standard diagrampalet for dette tema?"
+
+msgid "Chart palette uploaded"
+msgstr "Diagrampalet uploadet"
+
+msgid "Default chart palette restored"
+msgstr "Standard diagrampalet gendannet"
+
+msgid "Select a .color file smaller than 16 KB."
+msgstr "Vælg en .color-fil mindre end 16 KB."
+
+msgid "The active visual theme has no assets directory. Install its theme files or select another theme to upload a chart palette."
+msgstr "Det aktive visuelle tema har ingen assets-mappe. Installer temaets filer, eller vælg et andet tema for at uploade en diagrampalet."
+
+msgid "Selecting a color theme only previews its colors. Click 'Select as current theme' to activate it."
+msgstr "Valg af et farvetema viser kun en forhåndsvisning af farverne. Klik på 'Vælg som aktuelt tema' for at aktivere det."
+
+msgid "Chart palettes and logos belong to the active visual theme, not the previewed color theme."
+msgstr "Diagrampaletter og logoer hører til det aktive visuelle tema, ikke det forhåndsviste farvetema."
+
+msgid "Color theme (preview)"
+msgstr "Farvetema (forhåndsvisning)"
+
+msgid "The themes storage is not writable. Check its file permissions before saving."
+msgstr "Temalageret er ikke skrivbart. Kontrollér filrettighederne før lagring."
+
+msgid "The recording will be saved with the correction."
+msgstr "Optagelsen gemmes sammen med rettelsen."
+
+msgid "Create linked exercise"
+msgstr "Opret tilknyttet øvelse"
+
+msgid "Questions will be shared between both exercises. Editing a shared question affects both exercises. Continue?"
+msgstr "Spørgsmål deles mellem begge øvelser. Redigering af et delt spørgsmål påvirker begge øvelser. Fortsæt?"
+
+msgid "Linked exercise created"
+msgstr "Tilknyttet øvelse oprettet"
+
+msgid "My Files: total storage quota per user (MB)"
+msgstr "Mine filer: samlet lagerkvote pr. bruger (MB)"
+
+msgid "Maximum total size in MB of personal files owned by each user. 0 means unlimited. This does not affect course quotas or BuyCourses benefits."
+msgstr "Maksimal samlet størrelse i MB af personlige filer ejet af hver bruger. 0 betyder ubegrænset. Dette påvirker ikke kursuskvoter eller BuyCourses-fordele."
+
+msgid "Dropbox: total storage quota per user (MB)"
+msgstr "Dropbox: samlet lagerkvote pr. bruger (MB)"
+
+msgid "Maximum combined size of files uploaded by one user across courses. 0 means unlimited. Recipients do not incur a second charge."
+msgstr "Maksimal samlet størrelse af filer uploadet af én bruger på tværs af kurser. 0 betyder ubegrænset. Modtagere belastes ikke en anden gang."
+
+msgid "Dropbox: total storage quota per course (MB)"
+msgstr "Dropbox: samlet lagerkvote pr. kursus (MB)"
+
+msgid "Maximum combined size of Dropbox files for one course, including sessions. 0 means unlimited. Separate from the Documents course quota."
+msgstr "Maksimal samlet størrelse af Dropbox-filer for ét kursus, inklusive sessioner. 0 betyder ubegrænset. Adskilt fra Dokumenter-kursuskvoten."
+
+msgid "Dropbox storage quotas are enabled. Please upload files from the new Dropbox interface."
+msgstr "Dropbox-lagerkvoter er aktiveret. Upload venligst filer fra den nye Dropbox-grænseflade."
+
+msgid "Your Dropbox storage quota has been reached. Delete some sent files or contact an administrator to increase the limit."
+msgstr "Din Dropbox-lagerkvote er nået. Slet nogle sendte filer, eller kontakt en administrator for at øge grænsen."
+
+msgid "The Dropbox storage quota for this course has been reached. Delete some sent files or contact a teacher or administrator."
+msgstr "Dropbox-lagerkvoten for dette kursus er nået. Slet nogle sendte filer, eller kontakt en underviser eller administrator."
+
+msgid "This file exceeds the maximum size allowed for Dropbox. Choose a smaller file."
+msgstr "Denne fil overskrider den maksimale tilladte størrelse for Dropbox. Vælg en mindre fil."
+
+msgid "Show maximum score per question during the test"
+msgstr "Vis maksimal score pr. spørgsmål under testen"
+
+msgid "Expired certificates"
+msgstr "Udløbne certifikater"
+
+msgid "Disable account"
+msgstr "Deaktiver konto"
+
+msgid "Disable selected accounts"
+msgstr "Deaktiver valgte konti"
+
+msgid "Are you sure you want to disable the selected accounts?"
+msgstr "Er du sikker på, at du vil deaktivere de valgte konti?"
+
+msgid "Disabled users cannot sign in until an administrator reactivates their account."
+msgstr "Deaktiverede brugere kan ikke logge ind, før en administrator genaktiverer deres konto."
+
+msgid "SVG only (maximum 256 KB)"
+msgstr "Kun SVG (maksimum 256 KB)"
+
+msgid "The web updater must temporarily write to the whole Chamilo installation at %s to replace application code. Grant the web server write access only for the update, then restore restricted ownership and permissions. Do not use chmod 777."
+msgstr "Webopdateringen skal midlertidigt kunne skrive til hele Chamilo-installationen på %s for at erstatte programkode. Giv webserveren skriveadgang kun under opdateringen, og gendan derefter begrænset ejerskab og rettigheder. Brug ikke chmod 777."
+
+msgid "Example Linux command (review before running): %s"
+msgstr "Eksempel på Linux-kommando (gennemgå før kørsel): %s"
+
+msgid "Composer dependencies have changed or vendor/autoload.php is missing. The web updater deliberately preserves vendor/ and cannot finish this update without matching PHP dependencies. Deploy them separately as the deployment owner; do not run Composer as the web server user."
+msgstr "Composer-afhængigheder er ændret, eller vendor/autoload.php mangler. Webopdateringen bevarer bevidst vendor/ og kan ikke fuldføre denne opdatering uden matchende PHP-afhængigheder. Udrul dem separat som deployments-ejer; kør ikke Composer som webserverbrugeren."
+
+msgid "The staged update does not contain compiled frontend entrypoints. Use a release package with public/build assets; Yarn is not required on a correctly packaged production server."
+msgstr "Den klargjorte opdatering indeholder ikke kompilerede frontend-entrypoints. Brug en release-pakke med public/build-assets; Yarn er ikke påkrævet på en korrekt pakket produktionsserver."
+
+msgid "The update package requires additional deployment steps before the installation can be considered complete. Review the warnings and install a complete release package."
+msgstr "Opdateringspakken kræver yderligere deployment-trin, før installationen kan betragtes som fuldført. Gennemgå advarslerne, og installer en komplet release-pakke."
+
+msgid "The PHP CLI used by the web updater is missing the mbstring extension (mb_ord, mb_strlen or mb_detect_encoding). Install or enable mbstring for the CLI PHP version, check php --ini and php -m, then retry cache:clear."
+msgstr "PHP CLI brugt af webopdateringen mangler mbstring-udvidelsen (mb_ord, mb_strlen eller mb_detect_encoding). Installer eller aktiver mbstring til CLI-PHP-versionen, kontrollér php --ini og php -m, og prøv derefter cache:clear igen."
+
+msgid "Temporary update permissions"
+msgstr "Midlertidige opdateringsrettigheder"
+
+msgid "The web server must temporarily write to the Chamilo code to apply this update. Review the actual installation path and account before running commands. Never use chmod 777."
+msgstr "Webserveren skal midlertidigt kunne skrive til Chamilo-koden for at anvende denne opdatering. Gennemgå den faktiske installationssti og konto, før du kører kommandoer. Brug aldrig chmod 777."
+
+msgid "Restore permissions after the update"
+msgstr "Gendan rettigheder efter opdateringen"
+
+msgid "These commands use the original root and var directory owners captured at the first apply-plan check. They are examples only: do not run recursive ownership changes on installations with mixed file ownership. Restore ACLs and file modes separately if necessary."
+msgstr "Disse kommandoer bruger de oprindelige ejere af rod- og var-mapperne, som blev registreret ved den første apply-plan-kontrol. De er kun eksempler: kør ikke rekursive ejerskabsændringer på installationer med blandet filejerskab. Gendan ACL’er og filtilstande separat om nødvendigt."
+
+msgid "The original ownership snapshot could not be saved. Record ownership manually before changing permissions."
+msgstr "Det oprindelige ejerskabssnapshot kunne ikke gemmes. Notér ejerskab manuelt, før du ændrer rettigheder."
+
+msgid "Only use these example commands if the installation originally had uniform ownership. Restore any mixed ownership or ACLs from your own backup."
+msgstr "Brug kun disse eksempelkommandoer, hvis installationen oprindeligt havde ensartet ejerskab. Gendan eventuelt blandet ejerskab eller ACL’er fra din egen backup."
+
+msgid "Database migrations can modify the database. Select them only after confirming backups and permissions."
+msgstr "Databasemigrationer kan ændre databasen. Vælg dem først efter at have bekræftet backups og rettigheder."
+
+msgid "These commands can modify the cache or the database. Confirm backups before continuing."
+msgstr "Disse kommandoer kan ændre cachen eller databasen. Bekræft backups, før du fortsætter."
+
+msgid "I understand that database migrations can modify the database."
+msgstr "Jeg forstår, at databasemigrationer kan ændre databasen."
+
+msgid "Post-apply actions are blocked because the release package readiness checks failed. Resolve those errors and review post-apply checks again."
+msgstr "Handlinger efter anvendelse er blokeret, fordi klarhedskontrollerne for release-pakken mislykkedes. Ret fejlene, og gennemgå kontrollerne efter anvendelse igen."
+
+msgid "The import finished, but some content could not be restored: %s"
+msgstr "Importen er fuldført, men noget indhold kunne ikke gendannes: %s"
+
+msgid "SCORM learning paths were not imported. To import them, enable SCORM import within course import in the learning path settings."
+msgstr "SCORM-læringsstier blev ikke importeret. For at importere dem skal du aktivere SCORM-import under kursusimport i indstillingerne for læringsstier."
+
+msgid "Number of users by language"
+msgstr "Antal brugere pr. sprog"
+
+msgid "All languages"
+msgstr "Alle sprog"
+
+msgid "Select a ZIP file smaller than 10 MB."
+msgstr "Vælg en ZIP-fil mindre end 10 MB."
+
+msgid "Color theme imported"
+msgstr "Farvetema importeret"
+
+msgid "Theme renamed"
+msgstr "Tema omdøbt"
+
+msgid "Delete color theme"
+msgstr "Slet farvetema"
+
+msgid "Delete this theme permanently? This is only possible when it is not in use."
+msgstr "Slet dette tema permanent? Dette er kun muligt, når det ikke er i brug."
+
+msgid "Theme deleted"
+msgstr "Tema slettet"
+
+msgid "Import color theme ZIP"
+msgstr "Importer farvetema-ZIP"
+
+msgid "New theme name"
+msgstr "Nyt temanavn"
+
+msgid "Import theme ZIP"
+msgstr "Importér tema-ZIP"
+
+msgid "Export theme ZIP"
+msgstr "Eksportér tema-ZIP"
+
+msgid "Rename theme"
+msgstr "Omdøb tema"
+
+msgid "Delete theme"
+msgstr "Slet tema"
+
+msgid "Certificates whose validity period has ended."
+msgstr "Certifikater, hvis gyldighedsperiode er udløbet."
+
+msgid "External ID"
+msgstr "Eksternt ID"
+
+msgid "Generate TXT"
+msgstr "Generér TXT"
+
+msgid "Generate XLSX"
+msgstr "Generér XLSX"
+
+msgid "Allow inviting non-friends to social groups"
+msgstr "Tillad invitation af ikke-venner til sociale grupper"
+
+msgid "By default (off), the admin or moderator of a social group can only invite their own friends to it. Enable this to let them invite any user of the platform."
+msgstr "Som standard (slået fra) kan administratoren eller moderatoren af en social gruppe kun invitere egne venner. Aktivér dette for at lade dem invitere enhver bruger på platformen."
+
+msgid "Some of the selected users cannot be invited and were skipped"
+msgstr "Nogle af de valgte brugere kan ikke inviteres og blev sprunget over"
+
+msgid "Your first message in this thread must contain at least %d words (currently %d)."
+msgstr "Din første besked i denne tråd skal indeholde mindst %d ord (i øjeblikket %d)."
+
+msgid "Your next messages in this thread must contain at least %d words (currently %d)."
+msgstr "Dine næste beskeder i denne tråd skal indeholde mindst %d ord (i øjeblikket %d)."
+
+msgid "Share of the thread's posts"
+msgstr "Andel af trådens indlæg"
+
+msgid "AI course analyzer is disabled for this course."
+msgstr "AI-kursusanalysator er deaktiveret for dette kursus."
+
+msgid "AI-assisted skills mapping"
+msgstr "AI-assisteret kompetencekortlægning"
+
+msgid "Add selected skills to referential and Gradebook"
+msgstr "Tilføj valgte kompetencer til referenceramme og karakterbog"
+
+msgid "Analyzing course, please wait…"
+msgstr "Analyserer kursus, vent venligst…"
+
+msgid "Back to AI course analyzer"
+msgstr "Tilbage til AI-kursusanalysator"
+
+msgid "Course content and existing skills may be sent to an external AI provider. Only continue if sharing is authorized."
+msgstr "Kursusindhold og eksisterende kompetencer kan sendes til en ekstern AI-udbyder. Fortsæt kun, hvis deling er godkendt."
+
+msgid "Criteria"
+msgstr "Kriterier"
+
+msgid "Existing skill"
+msgstr "Eksisterende kompetence"
+
+msgid "Match course content with existing skills or propose new skills for administrator approval."
+msgstr "Match kursusindhold med eksisterende kompetencer, eller foreslå nye kompetencer til administratorgodkendelse."
+
+msgid "New skill"
+msgstr "Ny kompetence"
+
+msgid "Only a platform administrator can create new skills."
+msgstr "Kun en platformadministrator kan oprette nye kompetencer."
+
+msgid "Parent skill"
+msgstr "Overordnet kompetence"
+
+msgid "Review all suggestions before adding skills. AI suggestions never change the referential automatically."
+msgstr "Gennemgå alle forslag, før du tilføjer kompetencer. AI-forslag ændrer aldrig referencerammen automatisk."
+
+msgid "Review suggested skills"
+msgstr "Gennemgå foreslåede kompetencer"
+
+msgid "Suggest skills for this course"
+msgstr "Foreslå kompetencer til dette kursus"
+
+msgid "The selected session is used for analysis. Approved skills are attached to the main course Gradebook."
+msgstr "Den valgte session bruges til analyse. Godkendte kompetencer knyttes til kursets hovedkarakterbog."
+
+msgid "You can review suggestions, but you do not have permission to assign skills to Gradebook."
+msgstr "Du kan gennemgå forslag, men du har ikke tilladelse til at tildele kompetencer til karakterbogen."
+
+msgid "Invalid JSON syntax"
+msgstr "Ugyldig JSON-syntaks"
+
+msgid "Conversations"
+msgstr "Samtaler"
+
+msgid "Published and archived trees are read-only. To make changes, duplicate the tree, edit the new draft, and publish it. Publishing a new tree automatically archives the previously published tree for the same portal."
+msgstr "Publicerede og arkiverede træer er skrivebeskyttede. For at foretage ændringer skal du duplikere træet, redigere det nye udkast og publicere det. Publicering af et nyt træ arkiverer automatisk det tidligere publicerede træ for samme portal."
+
+msgid "Use View conversations on any tree to review its conversation logs, even when the count is zero."
+msgstr "Brug Vis samtaler på ethvert træ for at gennemgå dets samtalelogge, også når antallet er nul."
+
+msgid "Download an example file, edit its questions and options, then import it. The examples work without an existing ticket project; add ticket escalation after importing if needed."
+msgstr "Download en eksempelfil, rediger dens spørgsmål og valgmuligheder, og importér den derefter. Eksemplerne virker uden et eksisterende ticket-projekt; tilføj ticket-eskalering efter import, hvis det er nødvendigt."
+
+msgid "Download JSON example"
+msgstr "Download JSON-eksempel"
+
+msgid "Download CSV example"
+msgstr "Download CSV-eksempel"
+
+msgid "Page backgrounds"
+msgstr "Sidebaggrunde"
+
+msgid "Images shown at the bottom of some pages, repeated horizontally. Upload a PNG, JPEG or WebP image (2 MB maximum) to replace one, or hide it."
+msgstr "Billeder vist nederst på nogle sider, gentaget vandret. Upload et PNG-, JPEG- eller WebP-billede (maks. 2 MB) for at erstatte et, eller skjul det."
+
+msgid "Uploaded image"
+msgstr "Uploadet billede"
+
+msgid "Image of the theme"
+msgstr "Temaets billede"
+
+msgid "Restore the image of the theme"
+msgstr "Gendan temaets billede"
+
+msgid "Select a PNG, JPEG or WebP image smaller than 2 MB."
+msgstr "Vælg et PNG-, JPEG- eller WebP-billede mindre end 2 MB."
+
+msgid "Delete the uploaded image and restore the image of the theme?"
+msgstr "Slet det uploadede billede og gendan temaets billede?"
+
+msgid "Theme image restored"
+msgstr "Temabillede gendannet"
+
+msgid "Login page (visitors who are not signed in)"
+msgstr "Loginside (besøgende, der ikke er logget ind)"
+
+msgid "Interface of signed-in users"
+msgstr "Grænseflade for indloggede brugere"
+
+msgid "Too many results. Please refine your search."
+msgstr "For mange resultater. Præciser venligst din søgning."
+
+msgid "Password fortress: visual preview"
+msgstr "Adgangskodefæstning: visuel forhåndsvisning"
+
+msgid "Try an example password to explore the visual indicator. Do not enter a real password here."
+msgstr "Prøv et eksempeladgangskode for at udforske den visuelle indikator. Indtast ikke en rigtig adgangskode her."
+
+msgid "Example password"
+msgstr "Eksempeladgangskode"
+
+msgid "Show or hide example password"
+msgstr "Vis eller skjul eksempeladgangskode"
+
+msgid "Illustration only. Passwords are not submitted or stored, and the existing security rules still apply."
+msgstr "Kun illustration. Adgangskoder indsendes eller gemmes ikke, og de eksisterende sikkerhedsregler gælder stadig."
+
+msgid "Illustration only. The configured password policy is enforced by the existing form validation."
+msgstr "Kun illustration. Den konfigurerede adgangskodepolitik håndhæves af den eksisterende formularvalidering."
+
+msgid "Unprotected"
+msgstr "Ubeskyttet"
+
+msgid "Fence"
+msgstr "Hegn"
+
+msgid "Palisade"
+msgstr "Palisade"
+
+msgid "Stone walls"
+msgstr "Stenmure"
+
+msgid "Castle"
+msgstr "Slot"
+
+msgid "Fortified castle"
+msgstr "Befæstet slot"
+
+msgid "Visual guide only"
+msgstr "Kun visuel vejledning"
+
+msgid "Treasure stolen"
+msgstr "Skat stjålet"
+
+msgid "Attack blocked"
+msgstr "Angreb blokeret"
+
+msgid "Automation"
+msgstr "Automatisering"
+
+msgid "Configure actions to run when the course opens or closes."
+msgstr "Konfigurer handlinger, der skal køre, når kurset åbner eller lukker."
+
+msgid "Course opens now"
+msgstr "Kurset åbner nu"
+
+msgid "Course ends now"
+msgstr "Kurset slutter nu"
+
+msgid "Add action"
+msgstr "Tilføj handling"
+
+msgid "Configured actions"
+msgstr "Konfigurerede handlinger"
+
+msgid "No actions configured"
+msgstr "Ingen handlinger konfigureret"
+
+msgid "Make content visible"
+msgstr "Gør indhold synligt"
+
+msgid "Make content invisible"
+msgstr "Gør indhold usynligt"
+
+msgid "Send survey invitation"
+msgstr "Send undersøgelsesinvitation"
+
+msgid "Send certificates to students"
+msgstr "Send certifikater til studerende"
+
+msgid "Change course visibility"
+msgstr "Skift kursussynlighed"
+
+msgid "Execute the configured course actions now? Completed actions will not run again."
+msgstr "Udfør de konfigurerede kursushandlinger nu? Fuldførte handlinger kører ikke igen."
+
+msgid "Unable to load automation"
+msgstr "Kunne ikke indlæse automatisering"
+
+msgid "Automation action failed"
+msgstr "Automatiseringshandling mislykkedes"
+
+msgid "pending"
+msgstr "afventer"
+
+msgid "running"
+msgstr "kører"
+
+msgid "success"
+msgstr "succes"
+
+msgid "This action is already configured."
+msgstr "Denne handling er allerede konfigureret."
+
+msgid "Personality survey"
+msgstr "Personlighedsundersøgelse"
+
+msgid "Personality surveys use preference categories and do not generate grades."
+msgstr "Personlighedsundersøgelser bruger præferencekategorier og genererer ikke karakterer."
+
+msgid "Personality categories"
+msgstr "Personlighedskategorier"
+
+msgid "Define preference categories before adding personality questions. Each answer option must belong to a category."
+msgstr "Definer præferencekategorier, før du tilføjer personlighedsspørgsmål. Hver svarmulighed skal tilhøre en kategori."
+
+msgid "Personality category"
+msgstr "Personlighedskategori"
+
+msgid "Select a personality category for every answer option. The survey will display a preference profile, not a grade."
+msgstr "Vælg en personlighedskategori for hver svarmulighed. Undersøgelsen viser en præferenceprofil, ikke en karakter."
+
+msgid "Every personality option must have a valid category."
+msgstr "Hver personlighedsmulighed skal have en gyldig kategori."
+
+msgid "Could not add category"
+msgstr "Kunne ikke tilføje kategori"
+
+msgid "Category choice"
+msgstr "Kategorivalg"
+
+msgid "Most / least agreement"
+msgstr "Mest / mindst enig"
+
+msgid "Agreement scale"
+msgstr "Enighedsskala"
+
+msgid "Preference ranking"
+msgstr "Præferencerangering"
+
+msgid "Survey type"
+msgstr "Undersøgelsestype"
+
+msgid "Preference scores are descriptive, not grades or a clinical assessment."
+msgstr "Præferencescores er beskrivende, ikke karakterer eller en klinisk vurdering."
+
+msgid "Preference score"
+msgstr "Præferencescore"
+
+msgid "Your personality profile"
+msgstr "Din personlighedsprofil"
+
+msgid "Personality profile — all learners"
+msgstr "Personlighedsprofil — alle lærende"
+
+msgid "Most like me"
+msgstr "Mest som mig"
+
+msgid "Least like me"
+msgstr "Mindst som mig"
+
+msgid "Use the arrows to rank these options from most to least preferred."
+msgstr "Brug pilene til at rangere disse valg fra mest til mindst foretrukne."
+
+msgid "Select rating"
+msgstr "Vælg vurdering"
+
+msgid "Download configuration for debugging"
+msgstr "Download konfiguration til fejlfinding"
+
+msgid "The download excludes confidential values. Review the file before sharing it."
+msgstr "Downloaden udelader fortrolige værdier. Gennemgå filen, før du deler den."
+
+msgid "The selected file is empty."
+msgstr "Den valgte fil er tom."
+
+msgid "ZIP uploads are unavailable on this server."
+msgstr "ZIP-uploads er ikke tilgængelige på denne server."
+
+msgid "The selected ZIP file is invalid."
+msgstr "Den valgte ZIP-fil er ugyldig."
+
+msgid "The selected ZIP file contains no non-empty files."
+msgstr "Den valgte ZIP-fil indeholder ingen ikke-tomme filer."
+
+msgid "Teachers can use JavaScript in WYSIWYG editors"
+msgstr "Lærere kan bruge JavaScript i WYSIWYG-editorer"
+
+msgid "When disabled, apply the teacher HTMLPurifier profile to content that was explicitly marked as trusted teacher HTML. Scripts and unsafe HTML attributes are removed from those paths. This is a global setting for all access URLs."
+msgstr "Når den er deaktiveret, anvendes lærerens HTMLPurifier-profil på indhold, der eksplicit er markeret som betroet lærer-HTML. Scripts og usikre HTML-attributter fjernes fra disse stier. Dette er en global indstilling for alle adgangs-URL'er."
+
+msgid "Already attempted"
+msgstr "Allerede forsøgt"
+
+msgid "Show learners the time spent in the course"
+msgstr "Vis elever den tid, der er brugt i kurset"
+
+msgid "Time spent clock can be changed by course"
+msgstr "Uret for brugt tid kan ændres pr. kursus"
+
+msgid "Display, on every page of a course including the learning paths, a clock showing learners the total time they have spent in the course, as counted by the course tracking. It keeps running while the learner is active and stops after the maximum inactivity time considered by the tracking."
+msgstr "Vis på hver side i et kursus, herunder læringsstier, et ur, der viser elever den samlede tid, de har brugt i kurset, som talt af kurssporingen. Det kører, mens eleven er aktiv, og stopper efter den maksimale inaktivitetstid, som sporingen tager højde for."
+
+msgid "When enabled, teachers can choose in the course settings whether their course shows learners the time spent in the course, instead of following the platform setting."
+msgstr "Når den er aktiveret, kan lærere i kursusindstillingerne vælge, om deres kursus skal vise elever den tid, der er brugt i kurset, i stedet for at følge platformindstillingen."
+
+msgid "Access conditions before a test"
+msgstr "Adgangsbetingelser før en test"
+
+msgid "Lets teachers keep a test, such as a final exam, closed until the learner has spent a minimum time in the course and has filled in a required profile field."
+msgstr "Giver lærere mulighed for at holde en test, f.eks. en afsluttende eksamen, lukket, indtil eleven har brugt en minimumstid i kurset og har udfyldt et påkrævet profilfelt."
+
+msgid "You do not meet the conditions to start this test yet."
+msgstr "Du opfylder endnu ikke betingelserne for at starte denne test."
+
+msgid "Access conditions"
+msgstr "Adgangsbetingelser"
+
+msgid "The learner can only start the test once these conditions are met. Teachers are not concerned."
+msgstr "Eleven kan først starte testen, når disse betingelser er opfyldt. Lærere er ikke omfattet."
+
+msgid "Time spent in the course, as the course reports count it. 0 sets no minimum."
+msgstr "Tid brugt i kurset, som kursusrapporterne tæller den. 0 angiver intet minimum."
+
+msgid "Minimum time in the course before starting the test (in minutes)"
+msgstr "Minimumstid i kurset før start af testen (i minutter)"
+
+msgid "Profile field required before starting the test"
+msgstr "Profilfelt påkrævet før start af testen"
+
+msgid "The learner can choose not to fill in this field"
+msgstr "Eleven kan vælge ikke at udfylde dette felt"
+
+msgid "Question asked to the learner, answered with Yes or No. No starts the test without the field."
+msgstr "Spørgsmål stillet til eleven, besvaret med Ja eller Nej. Nej starter testen uden feltet."
+
+msgid "Question asked before filling in the field"
+msgstr "Spørgsmål stillet før udfyldning af feltet"
+
+msgid "You must spend {0} more in this course before starting this test."
+msgstr "Du skal bruge {0} mere i dette kursus, før du starter denne test."
+
+msgid "Time spent in the course: {0} of {1}"
+msgstr "Tid brugt i kurset: {0} af {1}"
+
+msgid "Your {0} is required to start this test."
+msgstr "Din {0} er påkrævet for at starte denne test."
+
+msgid "Digits only"
+msgstr "Kun cifre"
+
+msgid "Please enter at least 3 digits."
+msgstr "Angiv mindst 3 cifre."
+
+msgid "The value could not be saved."
+msgstr "Værdien kunne ikke gemmes."
+
+msgid "{0} h {1} min"
+msgstr "{0} t {1} min"
+
+msgid "Access conditions in JSON"
+msgstr "Adgangsbetingelser i JSON"
+
+msgid "The saved JSON is invalid. Edit it, or save the fields above to replace it."
+msgstr "Den gemte JSON er ugyldig. Rediger den, eller gem felterne ovenfor for at erstatte den."
+
+msgid "Edit the JSON"
+msgstr "Rediger JSON"
+
+msgid "The JSON of the access conditions must be a JSON object."
+msgstr "JSON for adgangsbetingelserne skal være et JSON-objekt."
+
+msgid "Enable the CAS sign-in button when the server and portal URL are correctly configured."
+msgstr "Aktivér CAS-login-knappen, når serveren og portal-URL'en er korrekt konfigureret."
+
+msgid "Use false to disable automatic creation, platform to use CAS attributes, or extldap to use the configured LDAP directory."
+msgstr "Brug false for at deaktivere automatisk oprettelse, platform for at bruge CAS-attributter, eller extldap for at bruge den konfigurerede LDAP-mappe."
+
+msgid "Select CAS1, CAS2 (default), or CAS3. TLS is always required. The legacy SAML 1.1 protocol is not supported."
+msgstr "Vælg CAS1, CAS2 (standard) eller CAS3. TLS er altid påkrævet. Den ældre SAML 1.1-protokol understøttes ikke."
+
+msgid "Update the first name, last name and email from the configured LDAP directory over verified LDAPS. Roles and passwords are never synchronized by CAS."
+msgstr "Opdater fornavn, efternavn og e-mail fra den konfigurerede LDAP-mappe via verificeret LDAPS. Roller og adgangskoder synkroniseres aldrig via CAS."
+
+msgid "User authentication method not allowed"
+msgstr "Brugerautentificeringsmetode ikke tilladt"
+
+msgid "Two-factor authentication is required for this account."
+msgstr "Tofaktorgodkendelse er påkrævet for denne konto."
+
+msgid "Migration completed with warnings"
+msgstr "Migrering fuldført med advarsler"
+
+msgid "Recoverable data issues recorded:"
+msgstr "Gendannelige dataproblemer registreret:"
+
+msgid "Review affected content before use. The full report is available on the server at:"
+msgstr "Gennemgå det berørte indhold før brug. Den fulde rapport er tilgængelig på serveren på:"
+
+msgid "Unable to summarize migration data issues. Ask the server administrator to check var/log/migration-data-issues."
+msgstr "Kan ikke opsummere migreringsdataproblemer. Bed serveradministratoren om at tjekke var/log/migration-data-issues."
+
+msgid "Download the migration report (global administrator login required)"
+msgstr "Download migreringsrapporten (login som global administrator påkrævet)"
+
+msgid "Assign scores"
+msgstr "Tildel point"
+
+msgid "Assign these scores to the selected questions?"
+msgstr "Tildel disse point til de valgte spørgsmål?"
+
+msgid "Below-full-score attempts"
+msgstr "Forsøg under fuld score"
+
+msgid "Edit classification"
+msgstr "Rediger klassifikation"
+
+msgid "Full-score attempts"
+msgstr "Forsøg med fuld score"
+
+msgid "Occurrences"
+msgstr "Forekomster"
+
+msgid "Only unused single-answer questions owned by this context can receive bulk scores."
+msgstr "Kun ubrugte spørgsmål med ét svar, der tilhører denne kontekst, kan modtage bulk-point."
+
+msgid "Question classification updated"
+msgstr "Spørgsmålsklassifikation opdateret"
+
+msgid "Question scores updated"
+msgstr "Spørgsmålspoint opdateret"
+
+msgid "Questions in test"
+msgstr "Spørgsmål i test"
+
+msgid "Statistics count completed, graded attempts in this course and session, using the current maximum question score. Partial scores count as below full score."
+msgstr "Statistikken tæller gennemførte, bedømte forsøg i dette kursus og denne session ud fra den aktuelle maksimale spørgsmålsscore. Delvise point tæller som under fuld score."
+
+msgid "Antivirus scan report"
+msgstr "Antivirus-scanningsrapport"
+
+msgid "Enable antivirus upload scanning"
+msgstr "Aktivér antivirus-scanning ved upload"
+
+msgid "Require a successful ClamAV scan for protected upload paths. Configure the daemon before enabling this setting. This setting is global for all access URLs."
+msgstr "Kræv en vellykket ClamAV-scanning for beskyttede uploadstier. Konfigurer daemonen, før du aktiverer denne indstilling. Indstillingen er global for alle adgangs-URL'er."
+
+msgid "Infected"
+msgstr "Inficeret"
+
+msgid "Scan error"
+msgstr "Scanningsfejl"
+
+msgid "Threat"
+msgstr "Trussel"
+
+msgid "Size (bytes)"
+msgstr "Størrelse (bytes)"
+
+msgid "Export includes up to 10000 matching scans. Dates are in UTC."
+msgstr "Eksport omfatter op til 10000 matchende scanninger. Datoer er i UTC."
+
+msgid "File upload rejected by antivirus."
+msgstr "Filupload afvist af antivirus."
+
+msgid "File upload rejected: antivirus scan could not be completed."
+msgstr "Filupload afvist: antivirus-scanning kunne ikke fuldføres."
+
+msgid "File upload rejected: antivirus audit is unavailable."
+msgstr "Filupload afvist: antivirus-revision er utilgængelig."
+
+msgid "Session ID"
+msgstr "Sessions-ID"
+
+msgid "Each row represents a scan, not necessarily a separate upload."
+msgstr "Hver række repræsenterer en scanning, ikke nødvendigvis en separat upload."
+
+msgid "Total scans"
+msgstr "Samlede scanninger"
+
+msgid "No threat detected"
+msgstr "Ingen trussel fundet"
+
+msgid "HTTP upload"
+msgstr "HTTP-upload"
+
+msgid "Resource storage"
+msgstr "Ressourcelagring"
+
+msgid "Asset storage"
+msgstr "Aktivlagring"
+
+msgid "ZIP entry"
+msgstr "ZIP-post"
+
+msgid "SCORM package"
+msgstr "SCORM-pakke"
+
+msgid "SCORM entry"
+msgstr "SCORM-post"
+
+msgid "((user_first_name)),<br /><br />You have obtained the certificate of the course ((course_title)).<br />You can view it here: ((certificate_link))"
+msgstr "((user_first_name)),<br /><br />Du har opnået certifikatet for kurset ((course_title)).<br />Du kan se det her: ((certificate_link))"
+
+msgid "Learners who reached the minimum certification score ({0}%) are highlighted in green."
+msgstr "Kursister, der har nået den minimale certificeringsscore ({0}%), er fremhævet med grønt."
+
+msgid "List by documents"
+msgstr "Liste efter dokumenter"
+
+msgid "List by users"
+msgstr "Liste efter brugere"
+
+msgid "%s Completed"
+msgstr "%s fuldført"
+
+msgid "Received invitations"
+msgstr "Modtagne invitationer"
+
+msgid "Quick test: %s"
+msgstr "Hurtig test: %s"
+
+msgid "Quick test: Document"
+msgstr "Hurtig test: Dokument"
+
+msgid "Invitation history"
+msgstr "Invitationshistorik"
+
+msgid "No invitation history found"
+msgstr "Ingen invitationshistorik fundet"
+
+msgid "Invitation history records messages accepted by Chamilo, not confirmed email delivery."
+msgstr "Invitationshistorikken registrerer meddelelser accepteret af Chamilo, ikke bekræftet e-maillevering."
+
+msgid "Additional email addresses"
+msgstr "Yderligere e-mailadresser"
+
+msgid "Enter up to 50 external email addresses separated by commas, semicolons or line breaks. Existing invitations are not resent unless requested."
+msgstr "Angiv op til 50 eksterne e-mailadresser adskilt af kommaer, semikolon eller linjeskift. Eksisterende invitationer gensendes ikke, medmindre det anmodes."
+
+msgid "Automatically invite newly enrolled learners"
+msgstr "Inviter automatisk nytilmeldte kursister"
+
+msgid "New enrollments are processed by the scheduled survey invitation command while the survey is open."
+msgstr "Nye tilmeldinger behandles af den planlagte kommando til survey-invitationer, mens undersøgelsen er åben."
+
+msgid "Some external invitations could not be sent. Check the mail configuration and retry the failed recipients."
+msgstr "Nogle eksterne invitationer kunne ikke sendes. Tjek mailkonfigurationen, og prøv de mislykkede modtagere igen."
+
+msgid "Subscription column in the learner sessions report"
+msgstr "Tilmeldingskolonne i rapporten over kursistsessioner"
+
+msgid "In the reporting page of a learner, add a column to the list of session courses to subscribe the learner to a course of the session or unsubscribe them from it, one course at a time or several at once."
+msgstr "På en kursists rapporteringsside tilføjes en kolonne til listen over sessionskurser, så kursisten kan tilmeldes et kursus i sessionen eller afmeldes det, ét kursus ad gangen eller flere på én gang."
+
+msgid "Sessions progress summary in the learner report"
+msgstr "Oversigt over sessionsfremskridt i elevrapporten"
+
+msgid "In the reporting page of a learner, show the average progress in each session, the time spent during the last week with an exportable detail, and a summary of the time spent per week over the last 52 weeks."
+msgstr "På en elevs rapporteringsside vises det gennemsnitlige fremskridt i hver session, den tid der er brugt i den seneste uge med eksporterbar detalje, og en oversigt over tid brugt pr. uge over de seneste 52 uger."
+
+msgid "Show the theoretical time of courses"
+msgstr "Vis kursernes teoretiske tid"
+
+msgid "Show the expected time to spend in each course next to the time actually spent, in the reporting page of a learner and in the session summary page. The expected time is read from the course extra field with the identifier 'theoretical_time', which has to be created first."
+msgstr "Vis den forventede tid, der skal bruges i hvert kursus, ved siden af den faktisk brugte tid på elevens rapporteringsside og på sessionsoversigtssiden. Den forventede tid hentes fra kursets ekstra felt med identifikatoren 'theoretical_time', som først skal oprettes."
+
+msgid "The original calculated variables are unavailable. Existing variations are preserved if the calculation is unchanged."
+msgstr "De oprindeligt beregnede variabler er ikke tilgængelige. Eksisterende variationer bevares, hvis beregningen er uændret."
+
+msgid "Theoretical time"
+msgstr "Teoretisk tid"
+
+msgid "Synthesis"
+msgstr "Syntese"
+
+msgid "Average progress in sessions"
+msgstr "Gennemsnitligt fremskridt i sessioner"
+
+msgid "Time spent in courses last week"
+msgstr "Tid brugt i kurser sidste uge"
+
+msgid "Session progress"
+msgstr "Sessionsfremskridt"
+
+msgid "Weekly time spent summary"
+msgstr "Ugentlig oversigt over brugt tid"
+
+msgid "Time report"
+msgstr "Tidsrapport"
+
+msgid "Starting access date"
+msgstr "Startdato for adgang"
+
+msgid "Ending access date"
+msgstr "Slutdato for adgang"
+
+msgid "Email preview"
+msgstr "E-mail-forhåndsvisning"
+
+msgid "This preview uses your own recipient details. Remote images and links are disabled."
+msgstr "Denne forhåndsvisning bruger dine egne modtageroplysninger. Eksterne billeder og links er deaktiveret."
+
+msgid "The email preview is unavailable."
+msgstr "E-mail-forhåndsvisningen er ikke tilgængelig."
+
+msgid "Complete all learning paths before notifying the teacher."
+msgstr "Gennemfør alle læringsstier, før du underretter underviseren."
+
+msgid "No teacher is available to receive the notification."
+msgstr "Der er ingen underviser tilgængelig til at modtage underretningen."
+
+msgid "Enroll the new user as a learner (optional)."
+msgstr "Tilmeld den nye bruger som elev (valgfrit)."
+
+msgid "The user was created, but some enrollments could not be completed. Check the course and session subscriptions."
+msgstr "Brugeren blev oprettet, men nogle tilmeldinger kunne ikke fuldføres. Tjek kursus- og sessionstilmeldingerne."
+
+msgid "Enrollment-relative announcement"
+msgstr "Tilmeldingsrelateret meddelelse"
+
+msgid "Enrollment-relative announcements"
+msgstr "Tilmeldingsrelaterede meddelelser"
+
+msgid "Add enrollment-relative announcement"
+msgstr "Tilføj tilmeldingsrelateret meddelelse"
+
+msgid "Days after enrollment"
+msgstr "Dage efter tilmelding"
+
+msgid "Messages are scheduled from each learner’s registration date. Dates before the announcement was created are skipped."
+msgstr "Beskeder planlægges ud fra hver elevs registreringsdato. Datoer før meddelelsen blev oprettet springes over."
+
+msgid "Enter a valid subject, message and number of days within the session duration."
+msgstr "Angiv et gyldigt emne, en besked og et antal dage inden for sessionens varighed."
+
+msgid "Needs review"
+msgstr "Kræver gennemgang"
+
+msgid "Delete announcement and delivery history"
+msgstr "Slet meddelelse og leveringshistorik"
+
+msgid "Based on learner enrollment"
+msgstr "Baseret på elevtilmelding"
+
+msgid "Browser local time"
+msgstr "Browserens lokale tid"
+
+msgid "Fixed-date announcements processed"
+msgstr "Meddelelser med fast dato er behandlet"
+
+msgid "Invalid dispatch date."
+msgstr "Ugyldig afsendelsesdato."
+
+msgid "Reference date"
+msgstr "Referencedato"
+
+msgid "Remove attachment"
+msgstr "Fjern vedhæftning"
+
+msgid "Schedule type"
+msgstr "Planlægningstype"
+
+msgid "Send pending announcements"
+msgstr "Send ventende meddelelser"
+
+msgid "Send pending announcements for this session?"
+msgstr "Send ventende meddelelser for denne session?"
+
+msgid "Some announcement deliveries need review."
+msgstr "Nogle meddelelsesleveringer kræver gennemgang."
+
+msgid "Allow multiple files per submission"
+msgstr "Tillad flere filer pr. aflevering"
+
+msgid "Maximum number of submissions"
+msgstr "Maksimalt antal afleveringer"
+
+msgid "0 means unlimited. The platform single-submission setting takes precedence."
+msgstr "0 betyder ubegrænset. Platformens indstilling for enkelt aflevering har forrang."
+
+msgid "Submissions used: {0} of {1}"
+msgstr "Brugte afleveringer: {0} af {1}"
+
+msgid "You have reached the maximum number of submissions."
+msgstr "Du har nået det maksimale antal afleveringer."
+
+msgid "Select up to 10 files. Multiple files will be submitted together as one ZIP archive."
+msgstr "Vælg op til 10 filer. Flere filer indsendes sammen som ét ZIP-arkiv."
+
+msgid "The file upload failed."
+msgstr "Filupload mislykkedes."
+
+msgid "File type not allowed."
+msgstr "Filtype er ikke tilladt."
+
+msgid "Multiple files are not enabled for this assignment."
+msgstr "Flere filer er ikke aktiveret for denne opgave."
+
+msgid "Select between 2 and 10 files for one submission."
+msgstr "Vælg mellem 2 og 10 filer til én aflevering."
+
+msgid "ZIP uploads are not allowed by the campus upload policy."
+msgstr "ZIP-uploads er ikke tilladt ifølge campusens uploadpolitik."
+
+msgid "The submission archive could not be created."
+msgstr "Indleveringsarkivet kunne ikke oprettes."
+
+msgid "Enable training follow-up emails"
+msgstr "Aktivér opfølgningsmails for kurser"
+
+msgid "Enable recurring training reminders on this access URL. Configure the app:send-training-follow-ups command separately. Disabled by default."
+msgstr "Aktivér tilbagevendende kursuspåmindelser på denne adgangs-URL. Konfigurer kommandoen app:send-training-follow-ups separat. Deaktiveret som standard."
+
+msgid "Training follow-up interval (days)"
+msgstr "Interval for kursusopfølgning (dage)"
+
+msgid "Minimum number of days between reminders and before the first reminder after enrollment or access starts (1 to 365)."
+msgstr "Mindste antal dage mellem påmindelser og før den første påmindelse efter tilmelding eller adgangsstart (1 til 365)."
+
+msgid "Training follow-up recipients"
+msgstr "Modtagere af kursusopfølgning"
+
+msgid "Remind learners with incomplete learning paths, without an issued certificate when configured, or matching either condition."
+msgstr "Påmind kursister med ufuldstændige læringsstier, uden udstedt certifikat når det er konfigureret, eller som matcher enten betingelse."
+
+msgid "Training follow-up email subject"
+msgstr "Emne til kursusopfølgningsmail"
+
+msgid "Reusable plain-text email subject. Supports the same placeholders as the email body."
+msgstr "Genanvendeligt emne til e-mail i almindelig tekst. Understøtter de samme pladsholdere som e-mailteksten."
+
+msgid "Training follow-up email template"
+msgstr "Skabelon til kursusopfølgningsmail"
+
+msgid "Reusable plain-text email body. Placeholders: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+msgstr "Genanvendelig e-mailtekst i almindelig tekst. Pladsholdere: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+
+msgid "Certificate not issued"
+msgstr "Certifikat ikke udstedt"
+
+msgid "Either condition"
+msgstr "Enten betingelse"
+
+msgid "Question and answer forum"
+msgstr "Spørgsmål-og-svar-forum"
+
+msgid "Learners must answer before viewing other replies. Replies unlock after 30 minutes."
+msgstr "Kursister skal svare, før de kan se andres svar. Svar låses op efter 30 minutter."
+
+msgid "Other replies unlock 30 minutes after your first answer."
+msgstr "Andre svar låses op 30 minutter efter dit første svar."
+
+msgid "Available at"
+msgstr "Tilgængelig kl."
+
+msgid "Answer the question first. Other replies unlock after 30 minutes."
+msgstr "Besvar spørgsmålet først. Andre svar låses op efter 30 minutter."
+
+msgid "The question and answer editing window has ended."
+msgstr "Redigeringsvinduet for spørgsmål og svar er afsluttet."
+
+msgid "Allow learners to edit their posts if they should be able to revise their answers during the first 30 minutes."
+msgstr "Tillad kursister at redigere deres indlæg, hvis de skal kunne revidere deres svar i de første 30 minutter."
+
+msgid "Generate audio narration for each page"
+msgstr "Generer lydfortælling til hver side"
+
+msgid "Audio provider"
+msgstr "Lydudbyder"
+
+msgid "Audio narration supports up to five pages and 4096 characters per page. Text is sent to the selected audio provider."
+msgstr "Lydfortælling understøtter op til fem sider og 4096 tegn pr. side. Tekst sendes til den valgte lydudbyder."
+
+msgid "Select an audio provider and a maximum of five pages."
+msgstr "Vælg en lydudbyder og højst fem sider."
+
+msgid "The learning path was saved, but audio narration is incomplete. Generated: {0}. Missing: {1}."
+msgstr "Læringsstien blev gemt, men lydfortællingen er ufuldstændig. Genereret: {0}. Mangler: {1}."
+
+msgid "AI-generated narration"
+msgstr "AI-genereret fortælling"
+
+msgid "Select words"
+msgstr "Vælg ord"
+
+msgid "Not marked"
+msgstr "Ikke markeret"
+
+msgid "Word groups"
+msgstr "Ordgrupper"
+
+msgid "Text to classify"
+msgstr "Tekst der skal klassificeres"
+
+msgid "Choose a group, then select words. Select a marked word again to clear it."
+msgstr "Vælg en gruppe, og markér derefter ord. Markér et allerede markeret ord igen for at fjerne markeringen."
+
+msgid "Enter one group per line and a plain text passage. Changing either clears the word selections."
+msgstr "Angiv én gruppe pr. linje og et tekstafsnit i almindelig tekst. Ændring af enten rydder ordmarkeringerne."
+
+msgid "Correctly marked words earn points. Incorrectly marked distractors deduct points, down to zero."
+msgstr "Korrekt markerede ord giver point. Forkert markerede distraktorer trækker point fra, ned til nul."
+
+msgid "Define between 1 and 8 word groups, enter 2 to 300 words and mark at least one word."
+msgstr "Definer mellem 1 og 8 ordgrupper, indtast 2 til 300 ord, og markér mindst ét ord."
+
+msgid "Identify and classify words in a text."
+msgstr "Identificér og klassificér ord i en tekst."
+
+msgid "Edit this word selection question using the modern exercise editor."
+msgstr "Rediger dette ordmarkerings-spørgsmål med den moderne øvelseseditor."
+
+msgid "Insert GeoGebra"
+msgstr "Indsæt GeoGebra"
+
+msgid "GeoGebra material URL"
+msgstr "URL til GeoGebra-materiale"
+
+msgid "Enter a valid GeoGebra material URL."
+msgstr "Angiv en gyldig URL til GeoGebra-materiale."
+
+msgid "Scratch example project"
+msgstr "Scratch-eksempelprojekt"
+
+msgid "Scratch project"
+msgstr "Scratch-projekt"
+
+msgid "Preview Scratch project"
+msgstr "Forhåndsvis Scratch-projekt"
+
+msgid "Open in Scratch"
+msgstr "Åbn i Scratch"
+
+msgid "For a Scratch assignment, add a public project link in Enrich question and ask learners to submit their own project URL."
+msgstr "Til en Scratch-opgave skal du tilføje et offentligt projektlink under Berig spørgsmål og bede kursister om at indsende deres egen projekt-URL."
+
+msgid "Share your project on Scratch and paste its public project URL as your answer."
+msgstr "Del dit projekt på Scratch, og indsæt den offentlige projekt-URL som dit svar."
+
+msgid "Alternative formats"
+msgstr "Alternative formater"
+
+msgid "Upload another version of this media file. The original file will be kept."
+msgstr "Upload en anden version af denne mediefil. Den originale fil bevares."
+
+msgid "Format label"
+msgstr "Formatetiket"
+
+msgid "Upload format"
+msgstr "Upload format"
+
+msgid "Remove the alternative formats before replacing the original file."
+msgstr "Fjern de alternative formater, før du erstatter den originale fil."
+
+msgid "Require password change after administrator reset"
+msgstr "Kræv adgangskodeændring efter administratornulstilling"
+
+msgid "Temporary password validity (hours)"
+msgstr "Gyldighed for midlertidig adgangskode (timer)"
+
+msgid "Require a new password after an administrator creates or resets a local password in the user administration forms or CSV import."
+msgstr "Kræv en ny adgangskode, når en administrator opretter eller nulstiller en lokal adgangskode i brugeradministrationsformularerne eller via CSV-import."
+
+msgid "A positive value enables temporary passwords for administrative local password creation and resets. Zero disables expiration; the separate renewal setting may still require a password change."
+msgstr "En positiv værdi aktiverer midlertidige adgangskoder ved administrativ oprettelse og nulstilling af lokale adgangskoder. Nul deaktiverer udløb; den separate fornyelsesindstilling kan stadig kræve en adgangskodeændring."
+
+msgid "This temporary password has expired. Contact an administrator or request a password reset."
+msgstr "Denne midlertidige adgangskode er udløbet. Kontakt en administrator, eller anmod om en nulstilling af adgangskoden."
+
+msgid "Password change required."
+msgstr "Adgangskodeændring påkrævet."
+
+msgid "Choose a password different from your temporary password."
+msgstr "Vælg en adgangskode, der er forskellig fra din midlertidige adgangskode."
+
+msgid "Change your temporary password before continuing."
+msgstr "Skift din midlertidige adgangskode, før du fortsætter."
+
+msgid "Require 2FA for these roles"
+msgstr "Kræv 2FA for disse roller"
+
+msgid "JSON. Roles listed here must set up two-factor authentication before using the platform. Requires Enable 2FA. Leave empty to keep 2FA optional. Exempt service accounts explicitly."
+msgstr "JSON. Roller angivet her skal konfigurere tofaktorgodkendelse, før platformen bruges. Kræver Aktiver 2FA. Lad feltet være tomt for at holde 2FA valgfri. Undtag servicekonti eksplicit."
+
+msgid "Invalid JSON for required 2FA roles."
+msgstr "Ugyldig JSON for påkrævede 2FA-roller."
+
+msgid "Required 2FA configuration must contain roles and only supported keys."
+msgstr "Påkrævet 2FA-konfiguration skal indeholde roller og kun understøttede nøgler."
+
+msgid "Invalid required 2FA roles or option types."
+msgstr "Ugyldige påkrævede 2FA-roller eller indstillingstyper."
+
+msgid "Invalid or duplicate required 2FA role."
+msgstr "Ugyldig eller duplikeret påkrævet 2FA-rolle."
+
+msgid "Invalid required 2FA exemption."
+msgstr "Ugyldig påkrævet 2FA-undtagelse."
+
+msgid "Enable 2FA must be turned on to require it for roles."
+msgstr "Aktiver 2FA skal være slået til for at kræve det for roller."
+
+msgid "Your role requires two-factor authentication."
+msgstr "Din rolle kræver tofaktorgodkendelse."
+
+msgid "Regenerate recovery codes"
+msgstr "Generer gendannelseskoder igen"
+
+msgid "Too many authentication attempts. Try again later."
+msgstr "For mange godkendelsesforsøg. Prøv igen senere."
+
+msgid "Two-factor authentication"
+msgstr "Tofaktorgodkendelse"
+
+msgid "Save these recovery codes in a safe place. Each code can be used only once."
+msgstr "Gem disse gendannelseskoder et sikkert sted. Hver kode kan kun bruges én gang."
+
+msgid "Your role requires two-factor authentication. Set it up to continue."
+msgstr "Din rolle kræver tofaktorgodkendelse. Konfigurer den for at fortsætte."
+
+msgid "QR code for your authenticator app"
+msgstr "QR-kode til din autentificeringsapp"
+
+msgid "Manual setup key"
+msgstr "Manuel opsætningsnøgle"
+
+msgid "Set up two-factor authentication before"
+msgstr "Konfigurer tofaktorgodkendelse før"
+
+msgid "Regenerating recovery codes invalidates all previous recovery codes."
+msgstr "Genoprettelse af gendannelseskoder ugyldiggør alle tidligere gendannelseskoder."
+
+msgid "Enter an authentication code or a recovery code."
+msgstr "Indtast en godkendelseskode eller en gendannelseskode."
+
+msgid "Authentication code"
+msgstr "Godkendelseskode"
+
+msgid "Remind me later"
+msgstr "Mind mig senere"
+
+msgid "Reset 2FA"
+msgstr "Nulstil 2FA"
+
+msgid "Two-factor authentication has been reset."
+msgstr "Tofaktorgodkendelse er blevet nulstillet."
+
+msgid "Resetting two-factor authentication removes the current authenticator, recovery codes and remember-me tokens."
+msgstr "Nulstilling af tofaktorgodkendelse fjerner den aktuelle autentificering, gendannelseskoder og husk-mig-tokens."
+
+msgid "Require re-enrolment"
+msgstr "Kræv genindskrivning"
+
+msgid "Authentication code or recovery code"
+msgstr "Godkendelseskode eller gendannelseskode"
+
+msgid "Set up two-factor authentication"
+msgstr "Konfigurer tofaktorgodkendelse"
+
+msgid "Users matching the new role policy will be asked to set up two-factor authentication."
+msgstr "Brugere, der matcher den nye rollepolitik, vil blive bedt om at konfigurere tofaktorgodkendelse."
+
+msgid "Course tool access rules"
+msgstr "Adgangsregler for kursusværktøjer"
+
+msgid "Optional JSON rules for forum access by course ID and private administrator-managed user extra fields. Use dedicated tool_access_ fields. All conditions must match. Platform administrators are exempt. Leave empty to disable."
+msgstr "Valgfrie JSON-regler for forumadgang efter kursus-id og private administratorstyrede ekstra brugerfelter. Brug dedikerede tool_access_-felter. Alle betingelser skal matche. Platformadministratorer er undtaget. Lad feltet være tomt for at deaktivere."
+
+msgid "Invalid course tool access rules."
+msgstr "Ugyldige adgangsregler for kursusværktøjer."
+
+msgid "Use an existing course and a private administrator-managed tool access field of the correct type."
+msgstr "Brug et eksisterende kursus og et privat administratorstyret værktøjsadgangsfelt af den korrekte type."
+
+msgid "You are not allowed to access this course tool."
+msgstr "Du har ikke tilladelse til at tilgå dette kursusværktøj."
+
+msgid "Allow learners to request aggregate study advice when explicitly enabled in their course."
+msgstr "Tillad elever at anmode om samlet studierådgivning, når det er eksplicit aktiveret i deres kursus."
+
+msgid "Allow learners to request their own Student Success analysis"
+msgstr "Tillad elever at anmode om deres egen Student Success-analyse"
+
+msgid "Allow teachers to read learner-requested analyses. Disabled by default for privacy."
+msgstr "Tillad undervisere at læse elevanmodede analyser. Deaktiveret som standard af hensyn til privatliv."
+
+msgid "Always"
+msgstr "Altid"
+
+msgid "Analyse my progress"
+msgstr "Analyser min fremskridt"
+
+msgid "Analysis content is retained for %s days when scheduled cleanup is enabled."
+msgstr "Analyseindhold bevares i %s dage, når planlagt oprydning er aktiveret."
+
+msgid "Analysis content is retained until you delete it."
+msgstr "Analyseindhold bevares, indtil du sletter det."
+
+msgid "Automatic"
+msgstr "Automatisk"
+
+msgid "Calendar day, week or month."
+msgstr "Kalenderdag, uge eller måned."
+
+msgid "Completed analyses per learner and course context per quota period. Zero means unlimited."
+msgstr "Fuldførte analyser pr. elev og kursuskontekst pr. kvoteperiode. Nul betyder ubegrænset."
+
+msgid "Daily usage for the current portal (UTC). Token totals may include conservative estimates for pending or unreported requests."
+msgstr "Dagligt forbrug for den aktuelle portal (UTC). Tokentotaler kan omfatte forsigtige skøn for afventende eller ikke-rapporterede anmodninger."
+
+msgid "Days to retain analysis content. Zero means keep until deleted."
+msgstr "Dage til at bevare analyseindhold. Nul betyder behold indtil slettet."
+
+msgid "Delete all my analyses"
+msgstr "Slet alle mine analyser"
+
+msgid "Enable learner self-service analysis"
+msgstr "Aktivér elevens selvbetjeningsanalyse"
+
+msgid "Enable the course analyser before learner self-service analysis."
+msgstr "Aktivér kursusanalysatoren før elevens selvbetjeningsanalyse."
+
+msgid "Estimated requests"
+msgstr "Anslåede anmodninger"
+
+msgid "Generated with AI. It may contain mistakes. If something seems wrong, talk to your teacher."
+msgstr "Genereret med AI. Den kan indeholde fejl. Hvis noget virker forkert, så tal med din lærer."
+
+msgid "High priority"
+msgstr "Høj prioritet"
+
+msgid "I understand"
+msgstr "Jeg forstår"
+
+msgid "Learner analysis age threshold"
+msgstr "Aldersgrænse for elevanalyse"
+
+msgid "Learner analysis audience"
+msgstr "Målgruppe for elevanalyse"
+
+msgid "Learner analysis cooldown minutes"
+msgstr "Nedkølingsminutter for elevanalyse"
+
+msgid "Learner analysis monthly token budget"
+msgstr "Månedligt tokenbudget for elevanalyse"
+
+msgid "Learner analysis quota period"
+msgstr "Kvoteperiode for elevanalyse"
+
+msgid "Learner analysis retention days"
+msgstr "Opbevaringsdage for elevanalyse"
+
+msgid "Learner analysis usage"
+msgstr "Forbrug af elevanalyse"
+
+msgid "Learner-requested analyses"
+msgstr "Elevanmodede analyser"
+
+msgid "Looking at your results…"
+msgstr "Ser på dine resultater…"
+
+msgid "Low priority"
+msgstr "Lav prioritet"
+
+msgid "Maximum learner analyses"
+msgstr "Maksimalt antal elevanalyser"
+
+msgid "Medium priority"
+msgstr "Medium prioritet"
+
+msgid "Minimum elapsed minutes between completed analyses."
+msgstr "Minimum antal forløbne minutter mellem fuldførte analyser."
+
+msgid "My learning coach"
+msgstr "Min læringscoach"
+
+msgid "Optional per-portal token budget. Usage may be estimated. Zero means unlimited."
+msgstr "Valgfrit tokenbudget pr. portal. Forbrug kan være anslået. Nul betyder ubegrænset."
+
+msgid "Personal analyses are not enabled in this course."
+msgstr "Personlige analyser er ikke aktiveret på dette kursus."
+
+msgid "Personal analyses are paused while you are taking a test."
+msgstr "Personlige analyser er sat på pause, mens du tager en test."
+
+msgid "Please accept the current privacy notice first."
+msgstr "Acceptér først den aktuelle privatlivserklæring."
+
+msgid "Prepare this course for learner analyses"
+msgstr "Forbered dette kursus til elevanalyser"
+
+msgid "Privacy notice"
+msgstr "Privatlivserklæring"
+
+msgid "Quota period ends: %s"
+msgstr "Kvoteperioden slutter: %s"
+
+msgid "Request personal study advice based on a sample of your learning activity."
+msgstr "Anmod om personlig studieråd baseret på et udsnit af din læringsaktivitet."
+
+msgid "Share learner analyses with teachers"
+msgstr "Del elevanalyser med lærere"
+
+msgid "Study tips"
+msgstr "Studietips"
+
+msgid "Summary"
+msgstr "Resumé"
+
+msgid "The AI service configured by your institution receives aggregate activity counts and learning path progress. It does not receive your name, email, files, answers or teacher instructions."
+msgstr "AI-tjenesten konfigureret af din institution modtager aggregerede aktivitetstal og fremskridt i læringsstier. Den modtager ikke dit navn, e-mail, filer, svar eller lærerinstruktioner."
+
+msgid "The analysis could not be completed. Please try again later."
+msgstr "Analysen kunne ikke fuldføres. Prøv igen senere."
+
+msgid "The analysis is not available right now. Please try again later or ask your teacher."
+msgstr "Analysen er ikke tilgængelig lige nu. Prøv igen senere, eller spørg din lærer."
+
+msgid "This course is prepared for learner analyses."
+msgstr "Dette kursus er forberedt til elevanalyser."
+
+msgid "Tokens"
+msgstr "Tokens"
+
+msgid "Too many results. Select a shorter date range."
+msgstr "For mange resultater. Vælg et kortere datointerval."
+
+msgid "Topics to reinforce"
+msgstr "Emner der skal styrkes"
+
+msgid "Try again from %s"
+msgstr "Prøv igen fra %s"
+
+msgid "Unlimited analyses"
+msgstr "Ubegrænsede analyser"
+
+msgid "Use a young learner prompt automatically, always or never."
+msgstr "Brug automatisk en prompt til unge elever, altid eller aldrig."
+
+msgid "What you're doing well"
+msgstr "Det du klarer godt"
+
+msgid "You can delete your analyses from the history below. Deleting a result does not reset your quota."
+msgstr "Du kan slette dine analyser fra historikken nedenfor. Sletning af et resultat nulstiller ikke din kvote."
+
+msgid "You have used all your analyses for this period."
+msgstr "Du har brugt alle dine analyser for denne periode."
+
+msgid "You just received an analysis. Try the suggested next steps before requesting another."
+msgstr "Du har netop modtaget en analyse. Prøv de foreslåede næste trin, før du anmoder om en ny."
+
+msgid "Young learner age threshold, between 1 and 18."
+msgstr "Aldersgrænse for unge elever, mellem 1 og 18."
+
+msgid "Your analyses are not shared with teachers through course reporting."
+msgstr "Dine analyser deles ikke med lærere via kursusrapportering."
+
+msgid "Your analysis is already being prepared…"
+msgstr "Din analyse bliver allerede forberedt…"
+
+msgid "Your next steps"
+msgstr "Dine næste skridt"
+
+msgid "Your teacher has not prepared this course for personal analyses yet."
+msgstr "Din lærer har endnu ikke forberedt dette kursus til personlige analyser."
+
+msgid "Your teachers may see analyses created after you accept this notice."
+msgstr "Dine lærere kan se analyser, der oprettes, efter du accepterer denne meddelelse."
+
+msgid "%s analyses remaining out of %s"
+msgstr "%s analyser tilbage ud af %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Deleting messages: %s of %s"
+msgstr "Sletter beskeder: %s af %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s"
+msgstr "Beskeder slettet: %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s. Deletion not confirmed: %s. Refresh and try again."
+msgstr "Beskeder slettet: %s. Sletning ikke bekræftet: %s. Opdater og prøv igen."
 
 msgid "Too many registration attempts from your network. Please try again later."
 msgstr "For mange registreringsforsøg fra dit netværk. Prøv igen senere."
@@ -44873,6 +46397,18 @@ msgstr "Badge klar til at blive gemt"
 msgid "Select an image (upload or Badge Studio) to enable saving."
 msgstr "Vælg et billede (upload eller Badge Studio) for at aktivere gemning."
 
+msgid "Activities audit"
+msgstr "Aktivitetsrevision"
+
+msgid "Important activities"
+msgstr "Vigtige aktiviteter"
+
+msgid "Data type"
+msgstr "Datatype"
+
+msgid "Reports catalog"
+msgstr "Rapportkatalog"
+
 #: assets/vue/views/admin/ActivitiesAudit.vue
 msgid "Resource"
 msgstr "Ressource"
@@ -44893,6 +46429,18 @@ msgstr "Beskyttede hændelsesværdier er udeladt. Nøgleordssøgning omfatter ik
 msgid "IP addresses are hidden; keyword search excludes event values."
 msgstr "IP-adresser er skjult; nøgleordssøgning udelukker hændelsesværdier."
 
+msgid "Login attempts"
+msgstr "Login-forsøg"
+
+msgid "Simple IDS"
+msgstr "Simpel IDS"
+
+msgid "Detection type"
+msgstr "Detektionstype"
+
+msgid "All event types"
+msgstr "Alle begivenhedstyper"
+
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Latest 100 records"
 msgstr "Seneste 100 poster"
@@ -44908,6 +46456,18 @@ msgstr "Anmodnings-URL'er, parametre og payloads er udeladt for at beskytte føl
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "IP addresses are hidden."
 msgstr "IP-adresser er skjult."
+
+msgid "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
+msgstr "IDS er i øjeblikket deaktiveret. Sæt IDS_ENABLED=true i din .env for at aktivere scanning."
+
+msgid "Events by day (last 7 days)"
+msgstr "Begivenheder pr. dag (sidste 7 dage)"
+
+msgid "Events by type (last 30 days)"
+msgstr "Begivenheder pr. type (sidste 30 dage)"
+
+msgid "Top attacking IPs (last 30 days)"
+msgstr "Top angribende IP-adresser (sidste 30 dage)"
 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Attempts by day (last 7 days)"
@@ -44937,6 +46497,9 @@ msgstr "Unikke IP'er pr. dag (seneste 30 dage)"
 msgid "Failed attempts"
 msgstr "Mislykkede forsøg"
 
+msgid "Failed"
+msgstr "Ikke bestået"
+
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Unique IPs"
 msgstr "Unikke IP'er"
@@ -44951,8 +46514,14 @@ msgstr "Anonymiser denne konto? Personlige data vil blive ændret irreversibelt.
 msgid "Delete this account? The account will be marked as deleted, not permanently erased."
 msgstr "Slet denne konto? Kontoen markeres som slettet, ikke permanent slettet."
 
+msgid "Remove legal agreement"
+msgstr "Fjern juridisk aftale"
+
 msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
 msgstr "Fjern den juridiske aftale og dens tilbagetrækningsanmodning? Andre anmodninger om fjernelse af konto bevares."
+
+msgid "Request type"
+msgstr "Anmodningstype"
 
 msgid "Requests for users shared with other portals are restricted to global administrators."
 msgstr "Anmodninger for brugere, der er delt med andre portaler, er begrænset til globale administratorer."
@@ -44963,8 +46532,26 @@ msgstr "Retten til at blive glemt"
 msgid "The request could not be processed. It may have changed or the action may be restricted."
 msgstr "Anmodningen kunne ikke behandles. Den kan være ændret, eller handlingen kan være begrænset."
 
+msgid "User consent list"
+msgstr "Brugersamtykkerliste"
+
+msgid "%count% file(s) could not be read (permissions) and were skipped."
+msgstr "%count% fil(er) kunne ikke læses (rettigheder) og blev sprunget over."
+
 msgid "A full scan can take several minutes."
 msgstr "En fuld scanning kan tage flere minutter."
+
+msgid "A previous scan (started at %date%) was interrupted before it finished — the process is no longer running. You can safely start a new one."
+msgstr "En tidligere scanning (startet den %date%) blev afbrudt, før den var færdig — processen kører ikke længere. Du kan sikkert starte en ny."
+
+msgid "A scan is currently running (started at %date%). A full scan can take several minutes; this page can be safely reloaded to check progress."
+msgstr "En scanning kører i øjeblikket (startet den %date%). En fuld scanning kan tage flere minutter; denne side kan genindlæses sikkert for at kontrollere fremskridt."
+
+msgid "Alert history"
+msgstr "Advarselshistorik"
+
+msgid "Alerting is currently paused for maintenance. It will automatically resume at %date%."
+msgstr "Advarsler er i øjeblikket sat på pause for vedligeholdelse. De genoptages automatisk den %date%."
 
 msgid "Are you sure you want to reset the selected users passwords?"
 msgstr "Er du sikker på, at du vil nulstille de valgte brugeres adgangskoder?"
@@ -44978,17 +46565,71 @@ msgstr "Tjek den aktuelle rapport, før du prøver denne handling igen."
 msgid "Commonly used password detected"
 msgstr "Almindeligt brugt adgangskode registreret"
 
+msgid "Currently processing"
+msgstr "Behandler i øjeblikket"
+
+msgid "E-mail settings need to be configured"
+msgstr "E-mail-indstillinger skal konfigureres"
+
+msgid "Establish new baseline"
+msgstr "Opret ny baseline"
+
+msgid "Every scan that found something, kept even after the drift is resolved or a new baseline is established — unlike the report above, a clean scan or a rebaseline never clears this."
+msgstr "Hver scanning, der fandt noget, gemmes selv efter, at afvigelsen er løst, eller en ny baseline er oprettet — i modsætning til rapporten ovenfor rydder en ren scanning eller en ny baseline aldrig dette."
+
+msgid "File integrity"
+msgstr "Filintegritet"
+
+msgid "Files scanned"
+msgstr "Filer scannet"
+
 msgid "Forced password reset"
 msgstr "Tvungen nulstilling af adgangskode"
+
+msgid "Git remote changed"
+msgstr "Git-fjernforbindelse ændret"
 
 msgid "Invalid user IDs."
 msgstr "Ugyldige bruger-id'er."
 
+msgid "Last scan"
+msgstr "Seneste scanning"
+
 msgid "Leave this field empty to scan all active users."
 msgstr "Lad dette felt være tomt for at scanne alle aktive brugere."
 
+msgid "No alert has been recorded yet."
+msgstr "Ingen advarsel er registreret endnu."
+
+msgid "No baseline existed yet: this scan established one. Changes will be reported starting from the next scan."
+msgstr "Ingen baseline eksisterede endnu: denne scanning oprettede en. Ændringer vil blive rapporteret fra næste scanning."
+
 msgid "No baseline exists yet. The first scan will establish one."
 msgstr "Der findes endnu ingen baseline. Den første scanning vil oprette en."
+
+msgid "No changes detected since the baseline."
+msgstr "Ingen ændringer fundet siden baselinen."
+
+msgid "No scan has run yet. Run one from here, or from the command line with app:file-integrity:scan."
+msgstr "Ingen scanning er kørt endnu. Kør en fra her eller fra kommandolinjen med app:file-integrity:scan."
+
+msgid "Password strength checker"
+msgstr "Adgangskode styrke tjekker"
+
+msgid "Password to confirm pausing alerts"
+msgstr "Adgangskode til bekræftelse af pause af advarsler"
+
+msgid "Password to confirm the new baseline"
+msgstr "Adgangskode til bekræftelse af ny baseline"
+
+msgid "Pause alerting for 1 hour (for maintenance)"
+msgstr "Sæt advarsler på pause i 1 time (til vedligeholdelse)"
+
+msgid "Pause for 1 hour"
+msgstr "Sæt på pause i 1 time"
+
+msgid "Permissions changed"
+msgstr "Rettigheder ændret"
 
 msgid "Request password change"
 msgstr "Anmod om ændring af adgangskode"
@@ -44996,20 +46637,44 @@ msgstr "Anmod om ændring af adgangskode"
 msgid "Run a new scan"
 msgstr "Kør en ny scanning"
 
+msgid "Run a scan now"
+msgstr "Kør en scanning nu"
+
 msgid "Run password strength scan"
 msgstr "Kør scanning af adgangskodestyrke"
 
 msgid "Scanning passwords..."
 msgstr "Scanner adgangskoder..."
 
+msgid "Schedule the scan from a system crontab, for example"
+msgstr "Planlæg scanningen fra en system-crontab, for eksempel"
+
 msgid "Some users were skipped or the operation failed."
 msgstr "Nogle brugere blev sprunget over, eller handlingen mislykkedes."
+
+msgid "Stop"
+msgstr "Stop"
+
+msgid "The Git remote configuration (.git/config) has changed. Verify this was expected."
+msgstr "Git-fjernkonfigurationen (.git/config) er ændret. Bekræft, at dette var forventet."
+
+msgid "The scan stopped early because a subdirectory could not be read (check file permissions). Results below may be partial."
+msgstr "Scanningen stoppede tidligt, fordi en undermappe ikke kunne læses (kontrollér filrettigheder). Resultaterne nedenfor kan være ufuldstændige."
+
+msgid "This entry was truncated at capture time; see the CEF log for the complete list."
+msgstr "Denne post blev afkortet ved indfangningstidspunktet; se CEF-loggen for den fulde liste."
+
+msgid "This report compares the installed files (everything except var/ and .git/, though .git/config is still watched to catch a hijacked remote) against a trusted baseline, to detect unexpected additions, modifications or deletions."
+msgstr "Denne rapport sammenligner de installerede filer (alt undtagen var/ og .git/, selvom .git/config stadig overvåges for at opdage en kapret fjernforbindelse) med en pålidelig baseline for at opdage uventede tilføjelser, ændringer eller sletninger."
 
 msgid "This report lists active users whose current password matches a list of commonly used passwords. The password itself is never displayed."
 msgstr "Denne rapport viser aktive brugere, hvis nuværende adgangskode matcher en liste over almindeligt anvendte adgangskoder. Selve adgangskoden vises aldrig."
 
 msgid "This scan can take time because every active user password has to be checked against a list of commonly used passwords. Passwords are never displayed."
 msgstr "Denne scanning kan tage tid, fordi hver aktiv brugers adgangskode skal tjekkes op imod en liste over almindeligt anvendte adgangskoder. Adgangskoder vises aldrig."
+
+msgid "This will trust every current file as correct, including any unreviewed change. Continue?"
+msgstr "Dette vil godkende alle aktuelle filer som korrekte, inklusive eventuelle ikke-gennemgåede ændringer. Fortsæt?"
 
 msgid "User IDs to scan"
 msgstr "Bruger-id'er der skal scannes"
@@ -45023,8 +46688,17 @@ msgstr "Brugere med almindeligt anvendte adgangskoder fundet indtil videre"
 msgid "Verified users"
 msgstr "Verificerede brugere"
 
+msgid "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator."
+msgstr "Du kan gennemgå den seneste rapport nedenfor. Kørsel af en scanning, pause af advarsler eller oprettelse af en ny baseline kræver en global administrator."
+
+msgid "files"
+msgstr "filer"
+
 msgid "Acronym"
 msgstr "Akronym"
+
+msgid "The sum of all values must be 100"
+msgstr "Summen af alle værdier skal være 100"
 
 msgid "This grading model is in use."
 msgstr "Denne bedømmelsesmodel er i brug."
@@ -45077,6 +46751,9 @@ msgstr "Ugyldige anmodningsparametre."
 msgid "Multilingual HTML documents are not supported by AI editing."
 msgstr "Flersprogede HTML-dokumenter understøttes ikke af AI-redigering."
 
+msgid "Next"
+msgstr "Næste"
+
 msgid "No actionable recommendations or document changes found."
 msgstr "Ingen handlingsrettede anbefalinger eller dokumentændringer fundet."
 
@@ -45097,6 +46774,9 @@ msgstr "Afventer gennemgang"
 
 msgid "Preview available"
 msgstr "Forhåndsvisning tilgængelig"
+
+msgid "Previous"
+msgstr "Forrige"
 
 msgid "Restore original version"
 msgstr "Gendan original version"
@@ -45121,6 +46801,12 @@ msgstr "Vælg mindst én anbefaling."
 
 msgid "Selected recommendations"
 msgstr "Valgte anbefalinger"
+
+msgid "Session"
+msgstr "Session"
+
+msgid "Status"
+msgstr "Status"
 
 msgid "The AI analysis could not be completed."
 msgstr "AI-analysen kunne ikke fuldføres."
@@ -45179,6 +46865,9 @@ msgstr "Originalt dokument"
 msgid "Proposed document"
 msgstr "Foreslået dokument"
 
+msgid "Open document"
+msgstr "Åbn dokument"
+
 msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
 msgstr "Analysen nåede den konfigurerede grænse på %limit% selvstændige dokumenter. Andre dokumenter er muligvis ikke medtaget."
 
@@ -45194,8 +46883,53 @@ msgstr "Tilstand: TXT (tekstbehandling)"
 msgid "Write your question for the AI..."
 msgstr "Skriv dit spørgsmål til AI'en..."
 
+msgid "Navigation"
+msgstr "Navigation"
+
+msgid "Documents"
+msgstr "Dokumenter"
+
+msgid "AI analyzer"
+msgstr "AI-analysator"
+
+msgid "Course homepage"
+msgstr "Kursushjemmeside"
+
+msgid "In progress"
+msgstr "I gang"
+
+msgid "Added"
+msgstr "Tilføjet"
+
+msgid "Removed"
+msgstr "Fjernet"
+
 msgid "Mode: unsupported"
 msgstr "Tilstand: ikke understøttet"
+
+msgid "AI provider"
+msgstr "AI-udbyder"
+
+msgid "Prompt"
+msgstr "Prompt"
+
+msgid "Answer"
+msgstr "Svar"
+
+msgid "Student linking requests"
+msgstr "Elevelev-forbindelsesforespørgsler"
+
+msgid "Linked to student"
+msgstr "Forbundet til elev"
+
+msgid "Student linking request accepted"
+msgstr "Elevelev-forbindelsesforespørgsel accepteret"
+
+msgid "Student linking request rejected"
+msgstr "Elevlink-anmodning afvist"
+
+msgid "Student link removed"
+msgstr "Elevlink fjernet"
 
 msgid "This student linking request is no longer available."
 msgstr "Denne anmodning om elevtilknytning er ikke længere tilgængelig."
@@ -45203,26 +46937,167 @@ msgstr "Denne anmodning om elevtilknytning er ikke længere tilgængelig."
 msgid "This student is already linked to the Human Resources Manager."
 msgstr "Denne elev er allerede knyttet til HR-chefen."
 
+msgid "Request linking to student"
+msgstr "Anmod om forbindelse til elev"
+
+msgid "Request linking with student"
+msgstr "Anmod om link med elev"
+
+msgid "Link me to student"
+msgstr "Link mig til elev"
+
+msgid "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request."
+msgstr "Vælg eleven du vil anmode om et link til, så administratorer kan gennemgå og godkende din anmodning. Bemærk at korrekte administrative procedurer skal være fulgt først for at sikre at admin lovligt kan acceptere din anmodning."
+
+msgid "Linking request added"
+msgstr "Forbindelsesforespørgsel tilføjet"
+
 msgid "No new linking requests were needed."
 msgstr "Der var ikke behov for nye tilknytningsanmodninger."
 
 msgid "Select no more than 100 students at a time."
 msgstr "Vælg højst 100 elever ad gangen."
 
+msgid "Report role matrix"
+msgstr "Rapport rollematrix"
+
+msgid "Report permission categories"
+msgstr "Rapport tilladelseskategorier"
+
+msgid "Permission"
+msgstr "Tilladelse"
+
+msgid "Canonical URL"
+msgstr "Kanonisk URL"
+
+msgid "Legacy URL"
+msgstr "Legacy-URL"
+
+msgid "Permission category"
+msgstr "Tilladelseskategori"
+
+msgid "Teachers time report"
+msgstr "Lærertidsrapport"
+
+msgid "Excel export"
+msgstr "Excel-eksport"
+
 msgid "Invalid date range."
 msgstr "Ugyldigt datointerval."
+
+msgid "Time spent between %s and %s"
+msgstr "Tid brugt mellem %s og %s"
+
+msgid "Time report including all courses and sessions, by teacher"
+msgstr "Tidsrapport inklusive alle kurser og sessioner, efter lærer"
+
+msgid "Time report for course %s"
+msgstr "Tidsrapport for kursus %s"
+
+msgid "Time report for session %s"
+msgstr "Tidsrapport for session %s"
+
+msgid "Time report for teacher %s"
+msgstr "Tidsrapport for lærer %s"
+
+msgid "Tutor"
+msgstr "Underviser"
+
+msgid "Total time"
+msgstr "Samlet tid"
+
+msgid "Code"
+msgstr "Kursuskode"
+
+msgid "Tutor name"
+msgstr "Undervisernavn"
+
+msgid "Time spent in portal"
+msgstr "Tid brugt på platformen"
+
+msgid "First login in platform"
+msgstr "Første login på platformen"
+
+msgid "Latest login in platform"
+msgstr "Seneste login på platformen"
 
 msgid "Number of students"
 msgstr "Antal elever"
 
+msgid "Number of works"
+msgstr "Antal arbejder"
+
+msgid "Last work"
+msgstr "Sidste arbejde"
+
+msgid "h"
+msgstr "t"
+
+msgid "Access denied"
+msgstr "Adgang nægtet"
+
+msgid "Add"
+msgstr "Tilføj"
+
+msgid "An error occurred. Please try again."
+msgstr "Der opstod en fejl. Prøv igen."
+
+msgid "Back"
+msgstr "Tilbage"
+
+msgid "Cancel"
+msgstr "Fortryd"
+
+msgid "Category exists"
+msgstr "Kategori findes"
+
 msgid "Check the gradebook and its dependencies."
 msgstr "Tjek karakterbogen og dens afhængigheder."
+
+msgid "Course"
+msgstr "Kurset"
+
+msgid "Course list"
+msgstr "Kursusliste"
+
+msgid "Depends on assessments"
+msgstr "Afhænger af vurderinger"
+
+msgid "Detail"
+msgstr "Detaljer"
+
+msgid "Edit"
+msgstr "Rediger"
+
+msgid "Gradebooks"
+msgstr "Karakterbøger"
+
+msgid "Loading"
+msgstr "Indlæser"
 
 msgid "Mandatory courses"
 msgstr "Obligatoriske kurser"
 
+msgid "Minimum number of assessments to validate"
+msgstr "Minimum antal vurderinger til validering"
+
+msgid "Name"
+msgstr "Navn"
+
 msgid "Name or course code"
 msgstr "Navn eller kursuskode"
+
+msgid "No"
+msgstr "Nej"
+
+msgid "No results found"
+msgstr "Intet resultat"
+
+msgid "Not found"
+msgstr "Ikke fundet"
+
+msgid "Number of assessments to validate in dependencies"
+msgstr "Antal vurderinger til validering i afhængigheder"
 
 msgid "Other courses"
 msgstr "Andre kurser"
@@ -45230,8 +47105,44 @@ msgstr "Andre kurser"
 msgid "Other courses passed"
 msgstr "Andre beståede kurser"
 
+msgid "Passed"
+msgstr "Bestået"
+
+msgid "Reset"
+msgstr "Nulstil"
+
+msgid "Save"
+msgstr "Gem"
+
+msgid "Search"
+msgstr "Søg"
+
 msgid "The required number exceeds the selected dependencies."
 msgstr "Det krævede antal overstiger de valgte afhængigheder."
+
+msgid "This gradebook has no dependency"
+msgstr "Denne karakterbog har ingen afhængighed"
+
+msgid "Update successful"
+msgstr "Opdatering vellykket"
+
+msgid "Users"
+msgstr "Brugere"
+
+msgid "Weight"
+msgstr "Vægt"
+
+msgid "Yes"
+msgstr "ja"
+
+msgid "Special exports"
+msgstr "Særlige eksport"
+
+msgid "Special create full backup"
+msgstr "Særlig opret fuld backup"
+
+msgid "Special let me select items"
+msgstr "Særlig lad mig vælge elementer"
 
 msgid "This is a very heavy operation. Run it outside normal usage hours."
 msgstr "Dette er en meget tung operation. Kør den uden for normal brugstid."
@@ -45244,6 +47155,9 @@ msgstr "Valg af en session medtager også basiskursusdokumenterne."
 
 msgid "No documents to export."
 msgstr "Ingen dokumenter at eksportere."
+
+msgid "Create a backup"
+msgstr "Lav en backup"
 
 msgid "Partial score: some answers have not been reviewed yet."
 msgstr "Delvis score: nogle svar er endnu ikke bedømt."
@@ -45323,6 +47237,12 @@ msgstr "Denne øvelse har ingen spørgsmål, der skal bedømmes manuelt."
 msgid "This exercise is locked by gradebook."
 msgstr "Denne øvelse er låst af karakterbogen."
 
+msgid "Assign users to URLs from CSV"
+msgstr "Tildel brugere til URL'er fra CSV"
+
+msgid "Remove users from URLs with a CSV file"
+msgstr "Fjern brugere fra URL'er med en CSV-fil"
+
 msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
 msgstr "Upload en CSV-fil med to kolonner: brugernavn og url. Hver url skal starte med https:// og slutte med /. Eksisterende tildelinger fjernes ikke."
 
@@ -45364,3 +47284,91 @@ msgstr "Linje %s: bruger '%s' fjernet fra '%s'."
 
 msgid "Line %s: user '%s' successfully assigned to '%s'."
 msgstr "Linje %s: bruger '%s' tildelt '%s' med succes."
+
+msgid "Slack"
+msgstr "Slack"
+
+msgid "Slack channel"
+msgstr "Slack-kanal"
+
+msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
+msgstr "Kanal-ID (f.eks. C0123456789) til dette kursus' notifikationer. Lad feltet stå tomt for at bruge platformens kanal. Inviter først Slack-appen til kanalen."
+
+msgid "this password  is too simple. Use a pass like this"
+msgstr "denne adgangskode er for simpel og let at gætte for andre. Brug en adgangskode som denne"
+
+msgid "This version will be restored. The current content stays in the history."
+msgstr "Denne version vil blive gendannet. Det aktuelle indhold forbliver i historikken."
+
+msgid "The content has changed. Reload the page and try again."
+msgstr "Indholdet er ændret. Genindlæs siden og prøv igen."
+
+msgid "Only HTML documents keep versions, from their first change on."
+msgstr "Kun HTML-dokumenter bevarer versioner, fra deres første ændring og frem."
+
+msgid "Initial content"
+msgstr "Oprindeligt indhold"
+
+msgid "Resources with changes to their title or content. Only the text is kept: dates, settings and the work of the learners are not included."
+msgstr "Ressourcer med ændringer i titel eller indhold. Kun teksten bevares: datoer, indstillinger og elevernes arbejde er ikke inkluderet."
+
+msgid "Assign courses to URLs from CSV"
+msgstr "Tildel kurser til URL'er fra CSV"
+
+msgid "Remove courses from URLs with a CSV file"
+msgstr "Fjern kurser fra URL'er med en CSV-fil"
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
+msgstr "Upload en CSV-fil med to kolonner: code og url. Hver url skal starte med https:// og slutte med /. Eksisterende tildelinger fjernes ikke."
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Only existing assignments will be removed."
+msgstr "Upload en CSV-fil med to kolonner: code og url. Hver url skal starte med https:// og slutte med /. Kun eksisterende tildelinger fjernes."
+
+msgid "Are you sure you want to remove courses from URLs in batch?"
+msgstr "Er du sikker på, at du vil fjerne kurser fra URL'er i batch?"
+
+msgid "Back to course assignment page"
+msgstr "Tilbage til siden for kurstildeling"
+
+msgid "Remove courses"
+msgstr "Fjern kurser"
+
+msgid "Line %s: missing course code or URL."
+msgstr "Linje %s: manglende kursuskode eller URL."
+
+msgid "Line %s: course '%s' not found."
+msgstr "Linje %s: kursus '%s' ikke fundet."
+
+msgid "Line %s: course '%s' is already assigned to '%s'."
+msgstr "Linje %s: kursus '%s' er allerede tildelt '%s'."
+
+msgid "Line %s: course '%s' successfully assigned to '%s'."
+msgstr "Linje %s: kursus '%s' er blevet tildelt '%s'."
+
+msgid "Line %s: course '%s' removed from '%s'."
+msgstr "Linje %s: kursus '%s' fjernet fra '%s'."
+
+msgid "Line %s: no relation found between course and URL."
+msgstr "Linje %s: ingen relation fundet mellem kursus og URL."
+
+msgid "Number of terms"
+msgstr "Antal termer"
+
+msgid "Result (edit before import)"
+msgstr "Resultat (rediger før import)"
+
+msgid "Detected terms: %s"
+msgstr "Registrerede termer: %s"
+
+msgid "Restore default prompt"
+msgstr "Gendan standardprompt"
+
+msgid "Errors"
+msgstr "Fejl"
+
+msgid "Terms"
+msgstr "Termer"
+
+msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
+msgstr "Generer glossarforslag med AI, gennemgå/rediger resultatet, og importer det derefter til kursusglossaret."
+

@@ -19,6 +19,7 @@ use Chamilo\CourseBundle\Entity\CLink;
 use Chamilo\CourseBundle\Entity\CLinkCategory;
 use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Entity\CQuiz;
+use Doctrine\DBAL\Platforms\OraclePlatform;
 use Doctrine\ORM\EntityManagerInterface;
 
 /**
@@ -79,10 +80,13 @@ final readonly class ResourceTexts
             return [];
         }
         $metadata = $this->em->getClassMetadata($resource::class);
+        // Oracle (beta) stores '' as NULL: the object still in memory must read like the stored row, or the history
+        // would see a change that never happened.
+        $emptyIsNull = $this->em->getConnection()->getDatabasePlatform() instanceof OraclePlatform;
         $texts = [];
         foreach (self::RESOURCES[$metadata->getName()][2] ?? [] as $field) {
             $value = $metadata->getFieldValue($resource, $field);
-            $texts[$field] = null === $value ? null : (string) $value;
+            $texts[$field] = null === $value || ($emptyIsNull && '' === $value) ? null : (string) $value;
         }
 
         return $texts;

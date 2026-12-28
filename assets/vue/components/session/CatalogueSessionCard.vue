@@ -238,7 +238,7 @@ function openSessionRequirementModal() {
     />
     <Button
       v-if="allowDescription"
-      aria-label="Session info"
+      :aria-label="$t('Session info')"
       class="absolute top-2 start-2 z-20"
       icon="mdi mdi-information"
       size="small"
@@ -294,9 +294,9 @@ function openSessionRequirementModal() {
         @change="emitRating"
       />
       <div class="text-caption text-gray-90 mt-1">
-        {{ session.popularity || 0 }} Vote<span v-if="session.popularity !== 1">s</span>
+        {{ $t("Votes") }}: {{ session.popularity || 0 }}
         |
-        {{ session.nbVisits || 0 }} Visite<span v-if="session.nbVisits !== 1">s</span>
+        {{ $t("Visits") }}: {{ session.nbVisits || 0 }}
         <span v-if="session.userVote?.vote">
           |
           {{ $t("Your vote") }} [{{ session.userVote.vote }}]

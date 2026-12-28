@@ -11,6 +11,7 @@ use Chamilo\CoreBundle\Entity\Page;
 use Chamilo\CoreBundle\Entity\PageCategory;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\LanguageHelper;
 use Chamilo\CoreBundle\Repository\PageRepository;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Doctrine\ORM\EntityManagerInterface;
@@ -106,13 +107,13 @@ class RegistrationIntroPageService
     {
         $locale = $this->settingsManager->getSetting('platformLanguage', true);
 
-        return \is_string($locale) && '' !== trim($locale) ? $locale : api_get_language_isocode();
+        return \is_string($locale) && '' !== trim($locale) ? $locale : LanguageHelper::getRequestLocale();
     }
 
     private function currentLocale(): string
     {
         return 'true' === (string) $this->settingsManager->getSetting('language.auto_detect_language_custom_pages', true)
-            ? api_get_language_isocode()
+            ? LanguageHelper::getRequestLocale()
             : $this->defaultLocale();
     }
 }

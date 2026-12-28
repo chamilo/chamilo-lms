@@ -2,7 +2,7 @@
 
 {% block content %}
     <div id="about-course" class="course-about-page">
-        {% include '@ChamiloCore/Course/_about_styles.html.twig' %}
+        {{ include('@ChamiloCore/Course/_about_styles.html.twig') }}
 
         <div class="course-about-topbar">
             <a href="{{ base_url }}/catalogue/courses" class="course-about-back">

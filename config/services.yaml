@@ -140,8 +140,9 @@ services:
     # That is our configurable wrapper, so it cannot discover the PDO-backed
     # session table. Point the listener at the real PDO handler so fresh
     # installations created with doctrine:schema:create include php_session.
+    # On Oracle the table is described without opening the PDO connection, which needs pdo_oci (see the class).
     doctrine.orm.listeners.pdo_session_handler_schema_listener:
-        class: Symfony\Bridge\Doctrine\SchemaListener\PdoSessionHandlerSchemaListener
+        class: Chamilo\CoreBundle\Doctrine\Schema\SessionTableSchemaListener
         arguments:
             $sessionHandler: '@chamilo.session.handler.database'
         tags:

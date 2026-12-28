@@ -1332,6 +1332,9 @@ msgstr "演習終了ボタン"
 msgid "Hide question title"
 msgstr "問題タイトルを非表示"
 
+msgid "Hide question type"
+msgstr "質問タイプを非表示"
+
 msgid "Question selection type"
 msgstr "問題選択タイプ"
 
@@ -1451,6 +1454,9 @@ msgstr "月表示"
 
 msgid "Weekly"
 msgstr "週次"
+
+msgid "At once"
+msgstr "一括"
 
 msgid "Daily"
 msgstr "日次"
@@ -3743,6 +3749,9 @@ msgstr "ZIP ファイルを展開"
 
 msgid "Export as SCORM"
 msgstr "SCORMとしてエクスポート"
+
+msgid "Export as SCORM (offline)"
+msgstr "SCORMとしてエクスポート（オフライン）"
 
 msgid "All day"
 msgstr "終日"
@@ -6455,6 +6464,9 @@ msgstr "特別な完全バックアップ作成"
 
 msgid "Special let me select items"
 msgstr "特別に項目を選択"
+
+msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
+msgstr "下書き（未公開）の文書もエクスポートに含まれます。ファイル名は拡張子の前に (#) で終わります。"
 
 msgid "Allow coaches to edit inside course sessions"
 msgstr "コースセッション内でコーチが編集可能"
@@ -14445,6 +14457,9 @@ msgstr "サーバーはChamiloの全機能を有効にするために以下の�
 msgid "PHP version"
 msgstr "PHPバージョン"
 
+msgid "PHP server API (how PHP is run by the web server)"
+msgstr "PHPサーバーAPI（WebサーバーによるPHPの実行方式）"
+
 msgid "Support"
 msgstr "サポート"
 
@@ -20660,6 +20675,9 @@ msgstr "メールを確認し、手順に従ってください。"
 
 msgid "Link expired, please try again."
 msgstr "リンクが期限切れです。もう一度お試しください。"
+
+msgid "This link has expired. Please use the link in the most recent notification email."
+msgstr "このリンクは期限切れです。最新の通知メール内のリンクをご利用ください。"
 
 msgid "Instructions for the password change procedure"
 msgstr "パスワード変更手順の説明"
@@ -30187,6 +30205,12 @@ msgstr "メールでユーザーへアクセス情報を送信"
 msgid "Course sent to"
 msgstr "コースを送信しました："
 
+msgid "Resend invitation"
+msgstr "招待を再送信"
+
+msgid "Invitation resent to"
+msgstr "招待の再送信先"
+
 msgid "An error occurred while sending the course."
 msgstr "コース送信中にエラーが発生しました。"
 
@@ -33030,6 +33054,12 @@ msgstr "この招待を受け入れると、リクエストしたユーザーと
 
 msgid "Showing %d of approximately %d result(s) for %s."
 msgstr "%s の約 %d 件中 %d 件を表示しています。"
+
+msgid "%d/%d items match your search."
+msgstr "%d/%d 件が検索条件に一致しました。"
+
+msgid "Showing %d of %d result(s) for %s."
+msgstr "%s の検索結果 %d 件中 %d 件を表示しています。"
 
 msgid "Showing %d accessible result(s) for %s."
 msgstr "%s のアクセス可能な結果 %d 件を表示しています。"
@@ -38422,6 +38452,9 @@ msgstr "設問を作成するには設問タイプを選択してください。
 msgid "Click to preview"
 msgstr "クリックしてプレビュー"
 
+msgid "Thresholds need to be set for the question validation to work."
+msgstr "質問の検証を機能させるには、しきい値を設定する必要があります。"
+
 msgid "Hide preview"
 msgstr "プレビューを非表示"
 
@@ -41617,8 +41650,29 @@ msgstr "/admin-dashboard/register からセッションを検索および命名�
 msgid "JSON configuration for search prefilter fields."
 msgstr "検索プリフィルターフィールドのJSON設定。"
 
-msgid "This records the migrations your database already carries, and leaves the newer ones pending so the update can execute them. Your data is not modified."
-msgstr "データベースに既に適用されているマイグレーションを記録し、新しいものは保留のままにして、更新時に実行できるようにします。データは変更されません。"
+msgid "Fill in the migration history"
+msgstr "移行履歴を記入"
+
+msgid "Fill in the history"
+msgstr "履歴を記入"
+
+msgid "Doctrine, which runs the updates of Chamilo, needs a record in the version table for every migration applied to the database. Chamilo 2.0 and 3.0.0 created the database without these records, so the next update would try to apply every migration again over your current database."
+msgstr "Chamiloの更新を実行するDoctrineは、データベースに適用されたすべてのマイグレーションについて、versionテーブルに記録が必要です。Chamilo 2.0および3.0.0はこれらの記録なしでデータベースを作成したため、次回の更新ですべてのマイグレーションが現在のデータベースに対して再度適用されようとします。"
+
+msgid "Your database structure already includes the changes of %s migrations."
+msgstr "データベース構造には、すでに%s件のマイグレーションの変更が含まれています。"
+
+msgid "The changes of %s newer migrations are not applied yet."
+msgstr "%s件の新しいマイグレーションの変更はまだ適用されていません。"
+
+msgid "This action adds the %s missing records to the version table. These migrations are not executed again, and your data is not modified."
+msgstr "この操作は、不足している%s件の記録をversionテーブルに追加します。これらのマイグレーションは再実行されず、データも変更されません。"
+
+msgid "After this action, the update applies only the %s pending migrations."
+msgstr "この操作の後、更新は保留中の%s件のマイグレーションのみを適用します。"
+
+msgid "After this action, your platform is up to date, and future updates work normally."
+msgstr "この操作の後、プラットフォームは最新の状態になり、今後の更新は通常どおり動作します。"
 
 msgid "%s migrations recorded. Your platform can now be updated normally."
 msgstr "%s 件のマイグレーションを記録しました。プラットフォームは通常どおり更新できるようになりました。"
@@ -41626,11 +41680,23 @@ msgstr "%s 件のマイグレーションを記録しました。プラットフ
 msgid "%s migrations recorded, and %s are still pending. Run the update to execute them."
 msgstr "%s 件のマイグレーションが記録され、%s 件がまだ保留中です。更新を実行して適用してください。"
 
-msgid "No migration history: click to fix (or updates might break)"
-msgstr "マイグレーション履歴がありません: クリックして修正（しないと更新が失敗する可能性があります）"
+msgid "Migration history is empty: fill in the missing records"
+msgstr "移行履歴が空です：不足している記録を記入してください"
+
+msgid "Migration history is inconsistent: %s. Review it before you run the update"
+msgstr "移行履歴に不整合があります：%s。更新を実行する前に確認してください"
+
+msgid "%s migrations older than the last executed one are not recorded"
+msgstr "最後に実行されたものより古い%s件のマイグレーションが記録されていません"
+
+msgid "%s records match no migration of this version"
+msgstr "%s件の記録がこのバージョンのどのマイグレーションとも一致しません"
 
 msgid "Migration history is recorded"
 msgstr "マイグレーション履歴が記録されています"
+
+msgid "%s migrations pending: execute them from the command line"
+msgstr "保留中のマイグレーションが%s件あります：コマンドラインから実行してください"
 
 msgid "%s is present in the project root: delete it to close the upgrade endpoints"
 msgstr "プロジェクトルートに %s があります: アップグレード用エンドポイントを閉じるには削除してください"
@@ -43246,6 +43312,1464 @@ msgstr "コース"
 
 msgid "You have been enrolled in %s"
 msgstr "%sに登録されました"
+
+msgid "Delete CMS pages"
+msgstr "CMSページを削除"
+
+msgid "The following page will be deleted:"
+msgstr "次のページが削除されます："
+
+msgid "Pages in different languages are not automatically linked. Select only related pages."
+msgstr "異なる言語のページは自動的に関連付けられません。関連するページのみを選択してください。"
+
+msgid "Select additional pages from other languages"
+msgstr "他の言語の追加ページを選択"
+
+msgid "No other language pages were found in this category."
+msgstr "このカテゴリに他の言語のページは見つかりませんでした。"
+
+msgid "Other language pages could not be loaded. You can still delete only the current page."
+msgstr "他の言語のページを読み込めませんでした。現在のページのみ削除できます。"
+
+msgid "Selected pages to delete:"
+msgstr "削除する選択済みページ："
+
+msgid "Delete selected pages"
+msgstr "選択したページを削除"
+
+msgid "The following pages will be deleted:"
+msgstr "次のページが削除されます："
+
+msgid "A maximum of 100 pages can be deleted at once."
+msgstr "一度に削除できるページは最大100件です。"
+
+msgid "Chart color palette"
+msgstr "チャートのカラーパレット"
+
+msgid "Upload a .color file to customize chart colors in the current visual theme."
+msgstr ".colorファイルをアップロードして、現在のビジュアルテーマのチャート色をカスタマイズします。"
+
+msgid "One color per line: R,G,B,Alpha (RGB 0-255, Alpha 0-100; maximum 256 colors)."
+msgstr "1行に1色：R,G,B,Alpha（RGB 0-255、Alpha 0-100；最大256色）。"
+
+msgid "Custom chart palette"
+msgstr "カスタムチャートパレット"
+
+msgid "Default chart palette"
+msgstr "デフォルトのチャートパレット"
+
+msgid "Upload chart palette"
+msgstr "チャートパレットをアップロード"
+
+msgid "Restore default palette"
+msgstr "デフォルトパレットを復元"
+
+msgid "Remove chart palette"
+msgstr "チャートパレットを削除"
+
+msgid "Restore the default chart palette for this theme?"
+msgstr "このテーマのデフォルトチャートパレットを復元しますか？"
+
+msgid "Chart palette uploaded"
+msgstr "チャートパレットをアップロードしました"
+
+msgid "Default chart palette restored"
+msgstr "デフォルトのチャートパレットを復元しました"
+
+msgid "Select a .color file smaller than 16 KB."
+msgstr "16 KB未満の.colorファイルを選択してください。"
+
+msgid "The active visual theme has no assets directory. Install its theme files or select another theme to upload a chart palette."
+msgstr "有効なビジュアルテーマにassetsディレクトリがありません。テーマファイルをインストールするか、別のテーマを選択してチャートパレットをアップロードしてください。"
+
+msgid "Selecting a color theme only previews its colors. Click 'Select as current theme' to activate it."
+msgstr "カラーテーマを選択すると色のプレビューのみ表示されます。有効にするには「現在のテーマとして選択」をクリックしてください。"
+
+msgid "Chart palettes and logos belong to the active visual theme, not the previewed color theme."
+msgstr "チャートパレットとロゴは、プレビュー中のカラーテーマではなく、有効なビジュアルテーマに属します。"
+
+msgid "Color theme (preview)"
+msgstr "カラーテーマ（プレビュー）"
+
+msgid "The themes storage is not writable. Check its file permissions before saving."
+msgstr "テーマの保存領域に書き込めません。保存する前にファイルの権限を確認してください。"
+
+msgid "The recording will be saved with the correction."
+msgstr "録音は添削と一緒に保存されます。"
+
+msgid "Create linked exercise"
+msgstr "リンクされた演習を作成"
+
+msgid "Questions will be shared between both exercises. Editing a shared question affects both exercises. Continue?"
+msgstr "設問は両方の演習で共有されます。共有設問を編集すると両方の演習に影響します。続行しますか？"
+
+msgid "Linked exercise created"
+msgstr "リンクされた演習を作成しました"
+
+msgid "My Files: total storage quota per user (MB)"
+msgstr "マイファイル：ユーザーあたりの合計ストレージ割り当て（MB）"
+
+msgid "Maximum total size in MB of personal files owned by each user. 0 means unlimited. This does not affect course quotas or BuyCourses benefits."
+msgstr "各ユーザーが所有する個人ファイルの合計サイズ上限（MB）。0は無制限を意味します。コースの割り当てやBuyCoursesの特典には影響しません。"
+
+msgid "Dropbox: total storage quota per user (MB)"
+msgstr "ドロップボックス：ユーザーあたりの合計ストレージ割り当て（MB）"
+
+msgid "Maximum combined size of files uploaded by one user across courses. 0 means unlimited. Recipients do not incur a second charge."
+msgstr "1人のユーザーがコース全体にアップロードしたファイルの合計サイズ上限。0は無制限を意味します。受信者には二重に課金されません。"
+
+msgid "Dropbox: total storage quota per course (MB)"
+msgstr "ドロップボックス：コースあたりの合計ストレージ割り当て（MB）"
+
+msgid "Maximum combined size of Dropbox files for one course, including sessions. 0 means unlimited. Separate from the Documents course quota."
+msgstr "1つのコース（セッションを含む）のドロップボックスファイルの合計サイズ上限。0は無制限を意味します。ドキュメントのコース割り当てとは別です。"
+
+msgid "Dropbox storage quotas are enabled. Please upload files from the new Dropbox interface."
+msgstr "ドロップボックスのストレージ割り当てが有効です。新しいドロップボックス画面からファイルをアップロードしてください。"
+
+msgid "Your Dropbox storage quota has been reached. Delete some sent files or contact an administrator to increase the limit."
+msgstr "ドロップボックスのストレージ割り当てに達しました。送信済みファイルを削除するか、管理者に連絡して上限を引き上げてください。"
+
+msgid "The Dropbox storage quota for this course has been reached. Delete some sent files or contact a teacher or administrator."
+msgstr "このコースのドロップボックスのストレージ割り当てに達しました。送信済みファイルを削除するか、教員または管理者に連絡してください。"
+
+msgid "This file exceeds the maximum size allowed for Dropbox. Choose a smaller file."
+msgstr "このファイルはドロップボックスで許可されている最大サイズを超えています。より小さいファイルを選択してください。"
+
+msgid "Show maximum score per question during the test"
+msgstr "テスト中に設問ごとの最高得点を表示する"
+
+msgid "Expired certificates"
+msgstr "期限切れの証明書"
+
+msgid "Disable account"
+msgstr "アカウントを無効化"
+
+msgid "Disable selected accounts"
+msgstr "選択したアカウントを無効化"
+
+msgid "Are you sure you want to disable the selected accounts?"
+msgstr "選択したアカウントを無効化してもよろしいですか？"
+
+msgid "Disabled users cannot sign in until an administrator reactivates their account."
+msgstr "無効化されたユーザーは、管理者がアカウントを再有効化するまでサインインできません。"
+
+msgid "SVG only (maximum 256 KB)"
+msgstr "SVGのみ（最大256 KB）"
+
+msgid "The web updater must temporarily write to the whole Chamilo installation at %s to replace application code. Grant the web server write access only for the update, then restore restricted ownership and permissions. Do not use chmod 777."
+msgstr "Webアップデーターは、アプリケーションコードを置き換えるため、一時的にChamiloインストール全体（%s）へ書き込む必要があります。更新時のみWebサーバーに書き込み権限を付与し、その後は制限された所有者と権限に戻してください。chmod 777は使用しないでください。"
+
+msgid "Example Linux command (review before running): %s"
+msgstr "Linuxコマンドの例（実行前に確認）：%s"
+
+msgid "Composer dependencies have changed or vendor/autoload.php is missing. The web updater deliberately preserves vendor/ and cannot finish this update without matching PHP dependencies. Deploy them separately as the deployment owner; do not run Composer as the web server user."
+msgstr "Composerの依存関係が変更されたか、vendor/autoload.phpがありません。Webアップデーターは意図的にvendor/を保持するため、一致するPHP依存関係なしではこの更新を完了できません。デプロイ所有者として別途デプロイしてください。WebサーバーユーザーとしてComposerを実行しないでください。"
+
+msgid "The staged update does not contain compiled frontend entrypoints. Use a release package with public/build assets; Yarn is not required on a correctly packaged production server."
+msgstr "ステージされた更新にコンパイル済みフロントエンドのエントリポイントが含まれていません。public/buildアセット付きのリリースパッケージを使用してください。正しくパッケージされた本番サーバーではYarnは不要です。"
+
+msgid "The update package requires additional deployment steps before the installation can be considered complete. Review the warnings and install a complete release package."
+msgstr "更新パッケージには、インストール完了とみなす前に追加のデプロイ手順が必要です。警告を確認し、完全なリリースパッケージをインストールしてください。"
+
+msgid "The PHP CLI used by the web updater is missing the mbstring extension (mb_ord, mb_strlen or mb_detect_encoding). Install or enable mbstring for the CLI PHP version, check php --ini and php -m, then retry cache:clear."
+msgstr "Webアップデーターが使用するPHP CLIにmbstring拡張（mb_ord、mb_strlen、またはmb_detect_encoding）がありません。CLIのPHPバージョン用にmbstringをインストールまたは有効化し、php --iniとphp -mを確認してからcache:clearを再試行してください。"
+
+msgid "Temporary update permissions"
+msgstr "一時的な更新用権限"
+
+msgid "The web server must temporarily write to the Chamilo code to apply this update. Review the actual installation path and account before running commands. Never use chmod 777."
+msgstr "この更新を適用するため、Webサーバーは一時的にChamiloのコードへ書き込む必要があります。コマンド実行前に実際のインストールパスとアカウントを確認してください。chmod 777は絶対に使用しないでください。"
+
+msgid "Restore permissions after the update"
+msgstr "更新後に権限を復元"
+
+msgid "These commands use the original root and var directory owners captured at the first apply-plan check. They are examples only: do not run recursive ownership changes on installations with mixed file ownership. Restore ACLs and file modes separately if necessary."
+msgstr "これらのコマンドは、最初のapply-planチェック時に記録された元のrootおよびvarディレクトリの所有者を使用します。例のみです。ファイル所有者が混在するインストールでは再帰的な所有者変更を実行しないでください。必要に応じてACLとファイルモードは別途復元してください。"
+
+msgid "The original ownership snapshot could not be saved. Record ownership manually before changing permissions."
+msgstr "元の所有者スナップショットを保存できませんでした。権限を変更する前に所有者を手動で記録してください。"
+
+msgid "Only use these example commands if the installation originally had uniform ownership. Restore any mixed ownership or ACLs from your own backup."
+msgstr "インストールがもともと均一な所有者だった場合にのみ、これらのコマンド例を使用してください。混在する所有者やACLは、ご自身のバックアップから復元してください。"
+
+msgid "Database migrations can modify the database. Select them only after confirming backups and permissions."
+msgstr "データベースマイグレーションはデータベースを変更する場合があります。バックアップと権限を確認してから選択してください。"
+
+msgid "These commands can modify the cache or the database. Confirm backups before continuing."
+msgstr "これらのコマンドはキャッシュまたはデータベースを変更する場合があります。続行前にバックアップを確認してください。"
+
+msgid "I understand that database migrations can modify the database."
+msgstr "データベースマイグレーションがデータベースを変更する場合があることを理解しています。"
+
+msgid "Post-apply actions are blocked because the release package readiness checks failed. Resolve those errors and review post-apply checks again."
+msgstr "リリースパッケージの準備状況チェックに失敗したため、適用後の操作はブロックされています。それらのエラーを解消し、適用後のチェックを再度確認してください。"
+
+msgid "The import finished, but some content could not be restored: %s"
+msgstr "インポートは完了しましたが、一部のコンテンツを復元できませんでした：%s"
+
+msgid "SCORM learning paths were not imported. To import them, enable SCORM import within course import in the learning path settings."
+msgstr "SCORM学習パスはインポートされませんでした。インポートするには、学習パス設定のコースインポート内でSCORMインポートを有効にしてください。"
+
+msgid "Number of users by language"
+msgstr "言語別ユーザー数"
+
+msgid "All languages"
+msgstr "すべての言語"
+
+msgid "Select a ZIP file smaller than 10 MB."
+msgstr "10 MB未満のZIPファイルを選択してください。"
+
+msgid "Color theme imported"
+msgstr "カラーテーマをインポートしました"
+
+msgid "Theme renamed"
+msgstr "テーマ名を変更しました"
+
+msgid "Delete color theme"
+msgstr "カラーテーマを削除"
+
+msgid "Delete this theme permanently? This is only possible when it is not in use."
+msgstr "このテーマを完全に削除しますか？使用中でない場合にのみ可能です。"
+
+msgid "Theme deleted"
+msgstr "テーマを削除しました"
+
+msgid "Import color theme ZIP"
+msgstr "カラーテーマZIPをインポート"
+
+msgid "New theme name"
+msgstr "新しいテーマ名"
+
+msgid "Import theme ZIP"
+msgstr "テーマZIPをインポート"
+
+msgid "Export theme ZIP"
+msgstr "テーマZIPをエクスポート"
+
+msgid "Rename theme"
+msgstr "テーマ名を変更"
+
+msgid "Delete theme"
+msgstr "テーマを削除"
+
+msgid "Certificates whose validity period has ended."
+msgstr "有効期限が終了した証明書。"
+
+msgid "External ID"
+msgstr "外部ID"
+
+msgid "Generate TXT"
+msgstr "TXTを生成"
+
+msgid "Generate XLSX"
+msgstr "XLSXを生成"
+
+msgid "Allow inviting non-friends to social groups"
+msgstr "ソーシャルグループへの非フレンド招待を許可"
+
+msgid "By default (off), the admin or moderator of a social group can only invite their own friends to it. Enable this to let them invite any user of the platform."
+msgstr "既定（オフ）では、ソーシャルグループの管理者またはモデレーターは自分のフレンドのみを招待できます。有効にすると、プラットフォーム上の任意のユーザーを招待できます。"
+
+msgid "Some of the selected users cannot be invited and were skipped"
+msgstr "選択したユーザーの一部は招待できないためスキップされました"
+
+msgid "Your first message in this thread must contain at least %d words (currently %d)."
+msgstr "このスレッドの最初のメッセージは少なくとも%d語必要です（現在%d語）。"
+
+msgid "Your next messages in this thread must contain at least %d words (currently %d)."
+msgstr "このスレッドの以降のメッセージは少なくとも%d語必要です（現在%d語）。"
+
+msgid "Share of the thread's posts"
+msgstr "スレッド投稿の割合"
+
+msgid "AI course analyzer is disabled for this course."
+msgstr "このコースではAIコース分析機能が無効です。"
+
+msgid "AI-assisted skills mapping"
+msgstr "AI支援によるスキルマッピング"
+
+msgid "Add selected skills to referential and Gradebook"
+msgstr "選択したスキルをレファレンシャルと成績表に追加"
+
+msgid "Analyzing course, please wait…"
+msgstr "コースを分析中です。しばらくお待ちください…"
+
+msgid "Back to AI course analyzer"
+msgstr "AIコース分析に戻る"
+
+msgid "Course content and existing skills may be sent to an external AI provider. Only continue if sharing is authorized."
+msgstr "コース内容と既存のスキルが外部のAIプロバイダーに送信される場合があります。共有が許可されている場合のみ続行してください。"
+
+msgid "Criteria"
+msgstr "基準"
+
+msgid "Existing skill"
+msgstr "既存のスキル"
+
+msgid "Match course content with existing skills or propose new skills for administrator approval."
+msgstr "コース内容を既存のスキルと照合するか、管理者承認用の新しいスキルを提案します。"
+
+msgid "New skill"
+msgstr "新しいスキル"
+
+msgid "Only a platform administrator can create new skills."
+msgstr "新しいスキルを作成できるのはプラットフォーム管理者のみです。"
+
+msgid "Parent skill"
+msgstr "親スキル"
+
+msgid "Review all suggestions before adding skills. AI suggestions never change the referential automatically."
+msgstr "スキルを追加する前にすべての提案を確認してください。AIの提案がレファレンシャルを自動的に変更することはありません。"
+
+msgid "Review suggested skills"
+msgstr "提案されたスキルを確認"
+
+msgid "Suggest skills for this course"
+msgstr "このコースのスキルを提案"
+
+msgid "The selected session is used for analysis. Approved skills are attached to the main course Gradebook."
+msgstr "分析には選択したセッションが使用されます。承認されたスキルはメインコースの成績表に関連付けられます。"
+
+msgid "You can review suggestions, but you do not have permission to assign skills to Gradebook."
+msgstr "提案は確認できますが、成績表にスキルを割り当てる権限がありません。"
+
+msgid "Invalid JSON syntax"
+msgstr "無効なJSON構文"
+
+msgid "Conversations"
+msgstr "会話"
+
+msgid "Published and archived trees are read-only. To make changes, duplicate the tree, edit the new draft, and publish it. Publishing a new tree automatically archives the previously published tree for the same portal."
+msgstr "公開済みおよびアーカイブ済みのツリーは読み取り専用です。変更するにはツリーを複製し、新しい下書きを編集して公開してください。新しいツリーを公開すると、同じポータルで以前に公開されていたツリーは自動的にアーカイブされます。"
+
+msgid "Use View conversations on any tree to review its conversation logs, even when the count is zero."
+msgstr "件数がゼロの場合でも、任意のツリーで「会話を表示」を使い、会話ログを確認できます。"
+
+msgid "Download an example file, edit its questions and options, then import it. The examples work without an existing ticket project; add ticket escalation after importing if needed."
+msgstr "サンプルファイルをダウンロードし、質問と選択肢を編集してからインポートしてください。サンプルは既存のチケットプロジェクトがなくても動作します。必要に応じてインポート後にチケットエスカレーションを追加してください。"
+
+msgid "Download JSON example"
+msgstr "JSONサンプルをダウンロード"
+
+msgid "Download CSV example"
+msgstr "CSVサンプルをダウンロード"
+
+msgid "Page backgrounds"
+msgstr "ページ背景"
+
+msgid "Images shown at the bottom of some pages, repeated horizontally. Upload a PNG, JPEG or WebP image (2 MB maximum) to replace one, or hide it."
+msgstr "一部のページ下部に表示され、横方向に繰り返される画像です。PNG、JPEG、またはWebP画像（最大2 MB）をアップロードして差し替えるか、非表示にできます。"
+
+msgid "Uploaded image"
+msgstr "アップロードした画像"
+
+msgid "Image of the theme"
+msgstr "テーマの画像"
+
+msgid "Restore the image of the theme"
+msgstr "テーマの画像を復元"
+
+msgid "Select a PNG, JPEG or WebP image smaller than 2 MB."
+msgstr "2 MB未満のPNG、JPEG、またはWebP画像を選択してください。"
+
+msgid "Delete the uploaded image and restore the image of the theme?"
+msgstr "アップロードした画像を削除し、テーマの画像を復元しますか？"
+
+msgid "Theme image restored"
+msgstr "テーマの画像を復元しました"
+
+msgid "Login page (visitors who are not signed in)"
+msgstr "ログインページ（未サインインの訪問者）"
+
+msgid "Interface of signed-in users"
+msgstr "サインイン済みユーザーのインターフェース"
+
+msgid "Too many results. Please refine your search."
+msgstr "結果が多すぎます。検索条件を絞り込んでください。"
+
+msgid "Password fortress: visual preview"
+msgstr "パスワード要塞：視覚プレビュー"
+
+msgid "Try an example password to explore the visual indicator. Do not enter a real password here."
+msgstr "視覚インジケーターを確認するには、例のパスワードを試してください。ここに実際のパスワードを入力しないでください。"
+
+msgid "Example password"
+msgstr "例のパスワード"
+
+msgid "Show or hide example password"
+msgstr "例のパスワードを表示または非表示"
+
+msgid "Illustration only. Passwords are not submitted or stored, and the existing security rules still apply."
+msgstr "説明用のみ。パスワードは送信・保存されず、既存のセキュリティ規則が引き続き適用されます。"
+
+msgid "Illustration only. The configured password policy is enforced by the existing form validation."
+msgstr "説明用のみ。設定されたパスワードポリシーは、既存のフォーム検証によって適用されます。"
+
+msgid "Unprotected"
+msgstr "無防備"
+
+msgid "Fence"
+msgstr "フェンス"
+
+msgid "Palisade"
+msgstr "柵"
+
+msgid "Stone walls"
+msgstr "石壁"
+
+msgid "Castle"
+msgstr "城"
+
+msgid "Fortified castle"
+msgstr "要塞化された城"
+
+msgid "Visual guide only"
+msgstr "視覚ガイドのみ"
+
+msgid "Treasure stolen"
+msgstr "宝物が盗まれた"
+
+msgid "Attack blocked"
+msgstr "攻撃を阻止"
+
+msgid "Automation"
+msgstr "自動化"
+
+msgid "Configure actions to run when the course opens or closes."
+msgstr "コースの開始時または終了時に実行するアクションを設定します。"
+
+msgid "Course opens now"
+msgstr "コースを今すぐ開始"
+
+msgid "Course ends now"
+msgstr "コースを今すぐ終了"
+
+msgid "Add action"
+msgstr "アクションを追加"
+
+msgid "Configured actions"
+msgstr "設定済みアクション"
+
+msgid "No actions configured"
+msgstr "アクションが設定されていません"
+
+msgid "Make content visible"
+msgstr "コンテンツを表示する"
+
+msgid "Make content invisible"
+msgstr "コンテンツを非表示にする"
+
+msgid "Send survey invitation"
+msgstr "アンケート招待を送信"
+
+msgid "Send certificates to students"
+msgstr "受講者に証明書を送信"
+
+msgid "Change course visibility"
+msgstr "コースの公開設定を変更"
+
+msgid "Execute the configured course actions now? Completed actions will not run again."
+msgstr "設定済みのコースアクションを今すぐ実行しますか？完了したアクションは再実行されません。"
+
+msgid "Unable to load automation"
+msgstr "自動化を読み込めません"
+
+msgid "Automation action failed"
+msgstr "自動化アクションに失敗しました"
+
+msgid "pending"
+msgstr "保留中"
+
+msgid "running"
+msgstr "実行中"
+
+msgid "success"
+msgstr "成功"
+
+msgid "This action is already configured."
+msgstr "このアクションはすでに設定されています。"
+
+msgid "Personality survey"
+msgstr "性格アンケート"
+
+msgid "Personality surveys use preference categories and do not generate grades."
+msgstr "性格アンケートは嗜好カテゴリを使用し、成績は生成しません。"
+
+msgid "Personality categories"
+msgstr "性格カテゴリ"
+
+msgid "Define preference categories before adding personality questions. Each answer option must belong to a category."
+msgstr "性格に関する質問を追加する前に、嗜好カテゴリを定義してください。各回答選択肢はカテゴリに属している必要があります。"
+
+msgid "Personality category"
+msgstr "性格カテゴリ"
+
+msgid "Select a personality category for every answer option. The survey will display a preference profile, not a grade."
+msgstr "すべての回答選択肢に性格カテゴリを選択してください。アンケートは成績ではなく嗜好プロファイルを表示します。"
+
+msgid "Every personality option must have a valid category."
+msgstr "すべての性格オプションに有効なカテゴリが必要です。"
+
+msgid "Could not add category"
+msgstr "カテゴリを追加できませんでした"
+
+msgid "Category choice"
+msgstr "カテゴリ選択"
+
+msgid "Most / least agreement"
+msgstr "最も同意する／最も同意しない"
+
+msgid "Agreement scale"
+msgstr "同意尺度"
+
+msgid "Preference ranking"
+msgstr "嗜好ランキング"
+
+msgid "Survey type"
+msgstr "アンケートの種類"
+
+msgid "Preference scores are descriptive, not grades or a clinical assessment."
+msgstr "嗜好スコアは説明的なものであり、成績や臨床的評価ではありません。"
+
+msgid "Preference score"
+msgstr "嗜好スコア"
+
+msgid "Your personality profile"
+msgstr "あなたの性格プロファイル"
+
+msgid "Personality profile — all learners"
+msgstr "性格プロファイル — すべての学習者"
+
+msgid "Most like me"
+msgstr "最も自分らしい"
+
+msgid "Least like me"
+msgstr "最も自分らしくない"
+
+msgid "Use the arrows to rank these options from most to least preferred."
+msgstr "矢印を使って、これらの選択肢を最も好ましいものから最も好ましくないものの順に並べてください。"
+
+msgid "Select rating"
+msgstr "評価を選択"
+
+msgid "Download configuration for debugging"
+msgstr "デバッグ用設定のダウンロード"
+
+msgid "The download excludes confidential values. Review the file before sharing it."
+msgstr "ダウンロードには機密値は含まれません。共有する前にファイルを確認してください。"
+
+msgid "The selected file is empty."
+msgstr "選択したファイルは空です。"
+
+msgid "ZIP uploads are unavailable on this server."
+msgstr "このサーバーではZIPのアップロードは利用できません。"
+
+msgid "The selected ZIP file is invalid."
+msgstr "選択したZIPファイルは無効です。"
+
+msgid "The selected ZIP file contains no non-empty files."
+msgstr "選択したZIPファイルには空でないファイルが含まれていません。"
+
+msgid "Teachers can use JavaScript in WYSIWYG editors"
+msgstr "教師はWYSIWYGエディタでJavaScriptを使用できる"
+
+msgid "When disabled, apply the teacher HTMLPurifier profile to content that was explicitly marked as trusted teacher HTML. Scripts and unsafe HTML attributes are removed from those paths. This is a global setting for all access URLs."
+msgstr "無効にすると、信頼済みの教師HTMLとして明示的にマークされたコンテンツに教師用HTMLPurifierプロファイルを適用します。それらの経路ではスクリプトおよび安全でないHTML属性が削除されます。これはすべてのアクセスURLに対するグローバル設定です。"
+
+msgid "Already attempted"
+msgstr "すでに試行済み"
+
+msgid "Show learners the time spent in the course"
+msgstr "コースでの滞在時間を学習者に表示する"
+
+msgid "Time spent clock can be changed by course"
+msgstr "滞在時間の時計はコースごとに変更できる"
+
+msgid "Display, on every page of a course including the learning paths, a clock showing learners the total time they have spent in the course, as counted by the course tracking. It keeps running while the learner is active and stops after the maximum inactivity time considered by the tracking."
+msgstr "ラーニングパスを含むコースのすべてのページに、コース追跡で集計されたコース内の合計滞在時間を学習者に示す時計を表示します。学習者がアクティブな間は動作し続け、追跡で考慮される最大非アクティブ時間の後に停止します。"
+
+msgid "When enabled, teachers can choose in the course settings whether their course shows learners the time spent in the course, instead of following the platform setting."
+msgstr "有効にすると、教師はプラットフォーム設定に従う代わりに、コース設定でコース内の滞在時間を学習者に表示するかどうかを選択できます。"
+
+msgid "Access conditions before a test"
+msgstr "テスト開始前のアクセス条件"
+
+msgid "Lets teachers keep a test, such as a final exam, closed until the learner has spent a minimum time in the course and has filled in a required profile field."
+msgstr "最終試験などのテストを、学習者がコースで最低時間を過ごし、必須のプロフィール項目を入力するまで閉じたままにできます。"
+
+msgid "You do not meet the conditions to start this test yet."
+msgstr "このテストを開始するための条件をまだ満たしていません。"
+
+msgid "Access conditions"
+msgstr "アクセス条件"
+
+msgid "The learner can only start the test once these conditions are met. Teachers are not concerned."
+msgstr "学習者はこれらの条件を満たした場合にのみテストを開始できます。教師には適用されません。"
+
+msgid "Time spent in the course, as the course reports count it. 0 sets no minimum."
+msgstr "コースレポートが集計するコース内の滞在時間。0は最低時間なしです。"
+
+msgid "Minimum time in the course before starting the test (in minutes)"
+msgstr "テスト開始前に必要なコース内の最低時間（分）"
+
+msgid "Profile field required before starting the test"
+msgstr "テスト開始前に必要なプロフィール項目"
+
+msgid "The learner can choose not to fill in this field"
+msgstr "学習者はこの項目を入力しないことを選べます"
+
+msgid "Question asked to the learner, answered with Yes or No. No starts the test without the field."
+msgstr "学習者に尋ねる質問で、はい／いいえで回答します。「いいえ」の場合、項目なしでテストを開始します。"
+
+msgid "Question asked before filling in the field"
+msgstr "項目入力前に尋ねる質問"
+
+msgid "You must spend {0} more in this course before starting this test."
+msgstr "このテストを開始する前に、このコースであと{0}過ごす必要があります。"
+
+msgid "Time spent in the course: {0} of {1}"
+msgstr "コース内の滞在時間: {0} / {1}"
+
+msgid "Your {0} is required to start this test."
+msgstr "このテストを開始するには、{0}が必要です。"
+
+msgid "Digits only"
+msgstr "数字のみ"
+
+msgid "Please enter at least 3 digits."
+msgstr "少なくとも3桁入力してください。"
+
+msgid "The value could not be saved."
+msgstr "値を保存できませんでした。"
+
+msgid "{0} h {1} min"
+msgstr "{0} 時間 {1} 分"
+
+msgid "Access conditions in JSON"
+msgstr "JSON形式のアクセス条件"
+
+msgid "The saved JSON is invalid. Edit it, or save the fields above to replace it."
+msgstr "保存されたJSONは無効です。編集するか、上の項目を保存して置き換えてください。"
+
+msgid "Edit the JSON"
+msgstr "JSONを編集"
+
+msgid "The JSON of the access conditions must be a JSON object."
+msgstr "アクセス条件のJSONはJSONオブジェクトである必要があります。"
+
+msgid "Enable the CAS sign-in button when the server and portal URL are correctly configured."
+msgstr "サーバーとポータルURLが正しく設定されている場合にCASサインインボタンを有効にします。"
+
+msgid "Use false to disable automatic creation, platform to use CAS attributes, or extldap to use the configured LDAP directory."
+msgstr "自動作成を無効にするにはfalse、CAS属性を使用するにはplatform、設定済みのLDAPディレクトリを使用するにはextldapを指定します。"
+
+msgid "Select CAS1, CAS2 (default), or CAS3. TLS is always required. The legacy SAML 1.1 protocol is not supported."
+msgstr "CAS1、CAS2（デフォルト）、またはCAS3を選択します。TLSは常に必須です。レガシーのSAML 1.1プロトコルはサポートされません。"
+
+msgid "Update the first name, last name and email from the configured LDAP directory over verified LDAPS. Roles and passwords are never synchronized by CAS."
+msgstr "検証済みのLDAPS経由で、設定済みのLDAPディレクトリから名・姓・メールを更新します。役割とパスワードはCASでは同期されません。"
+
+msgid "User authentication method not allowed"
+msgstr "許可されていないユーザー認証方式"
+
+msgid "Two-factor authentication is required for this account."
+msgstr "このアカウントには二要素認証が必要です。"
+
+msgid "Migration completed with warnings"
+msgstr "警告付きで移行が完了しました"
+
+msgid "Recoverable data issues recorded:"
+msgstr "記録された回復可能なデータ問題:"
+
+msgid "Review affected content before use. The full report is available on the server at:"
+msgstr "使用前に影響を受けたコンテンツを確認してください。完全なレポートはサーバー上の次の場所で利用できます:"
+
+msgid "Unable to summarize migration data issues. Ask the server administrator to check var/log/migration-data-issues."
+msgstr "移行データ問題を要約できません。サーバー管理者に var/log/migration-data-issues の確認を依頼してください。"
+
+msgid "Download the migration report (global administrator login required)"
+msgstr "移行レポートをダウンロード（グローバル管理者のログインが必要）"
+
+msgid "Assign scores"
+msgstr "スコアを割り当て"
+
+msgid "Assign these scores to the selected questions?"
+msgstr "選択した設問にこれらのスコアを割り当てますか？"
+
+msgid "Below-full-score attempts"
+msgstr "満点未満の受験"
+
+msgid "Edit classification"
+msgstr "分類を編集"
+
+msgid "Full-score attempts"
+msgstr "満点の受験"
+
+msgid "Occurrences"
+msgstr "出現回数"
+
+msgid "Only unused single-answer questions owned by this context can receive bulk scores."
+msgstr "このコンテキストが所有する未使用の単一回答設問のみ、一括スコアを割り当てられます。"
+
+msgid "Question classification updated"
+msgstr "設問の分類を更新しました"
+
+msgid "Question scores updated"
+msgstr "設問のスコアを更新しました"
+
+msgid "Questions in test"
+msgstr "テスト内の設問"
+
+msgid "Statistics count completed, graded attempts in this course and session, using the current maximum question score. Partial scores count as below full score."
+msgstr "統計は、このコースとセッションで完了し採点された受験を、現在の設問の最大スコアに基づいて集計します。部分点は満点未満として扱います。"
+
+msgid "Antivirus scan report"
+msgstr "ウイルス対策スキャンレポート"
+
+msgid "Enable antivirus upload scanning"
+msgstr "アップロード時のウイルス対策スキャンを有効にする"
+
+msgid "Require a successful ClamAV scan for protected upload paths. Configure the daemon before enabling this setting. This setting is global for all access URLs."
+msgstr "保護されたアップロードパスでは、ClamAVスキャンの成功を必須にします。この設定を有効にする前にデーモンを構成してください。この設定はすべてのアクセスURLでグローバルです。"
+
+msgid "Infected"
+msgstr "感染あり"
+
+msgid "Scan error"
+msgstr "スキャンエラー"
+
+msgid "Threat"
+msgstr "脅威"
+
+msgid "Size (bytes)"
+msgstr "サイズ（バイト）"
+
+msgid "Export includes up to 10000 matching scans. Dates are in UTC."
+msgstr "エクスポートには最大10000件の一致するスキャンが含まれます。日付はUTCです。"
+
+msgid "File upload rejected by antivirus."
+msgstr "ファイルのアップロードがウイルス対策により拒否されました。"
+
+msgid "File upload rejected: antivirus scan could not be completed."
+msgstr "ファイルのアップロードが拒否されました：ウイルス対策スキャンを完了できませんでした。"
+
+msgid "File upload rejected: antivirus audit is unavailable."
+msgstr "ファイルのアップロードが拒否されました：ウイルス対策監査を利用できません。"
+
+msgid "Session ID"
+msgstr "セッションID"
+
+msgid "Each row represents a scan, not necessarily a separate upload."
+msgstr "各行は1回のスキャンを表し、必ずしも個別のアップロードではありません。"
+
+msgid "Total scans"
+msgstr "スキャン合計"
+
+msgid "No threat detected"
+msgstr "脅威は検出されませんでした"
+
+msgid "HTTP upload"
+msgstr "HTTPアップロード"
+
+msgid "Resource storage"
+msgstr "リソースストレージ"
+
+msgid "Asset storage"
+msgstr "アセットストレージ"
+
+msgid "ZIP entry"
+msgstr "ZIPエントリ"
+
+msgid "SCORM package"
+msgstr "SCORMパッケージ"
+
+msgid "SCORM entry"
+msgstr "SCORMエントリ"
+
+msgid "((user_first_name)),<br /><br />You have obtained the certificate of the course ((course_title)).<br />You can view it here: ((certificate_link))"
+msgstr "((user_first_name)) 様、<br /><br />コース「((course_title))」の修了証を取得しました。<br />こちらで確認できます：((certificate_link))"
+
+msgid "Learners who reached the minimum certification score ({0}%) are highlighted in green."
+msgstr "認定の最低スコア（{0}%）に達した学習者は緑色で強調表示されます。"
+
+msgid "List by documents"
+msgstr "ドキュメント別一覧"
+
+msgid "List by users"
+msgstr "ユーザー別一覧"
+
+msgid "%s Completed"
+msgstr "%s 完了"
+
+msgid "Received invitations"
+msgstr "受信した招待"
+
+msgid "Quick test: %s"
+msgstr "簡易テスト：%s"
+
+msgid "Quick test: Document"
+msgstr "簡易テスト：ドキュメント"
+
+msgid "Invitation history"
+msgstr "招待履歴"
+
+msgid "No invitation history found"
+msgstr "招待履歴が見つかりません"
+
+msgid "Invitation history records messages accepted by Chamilo, not confirmed email delivery."
+msgstr "招待履歴はChamiloが受理したメッセージを記録するものであり、メール配信の確認ではありません。"
+
+msgid "Additional email addresses"
+msgstr "追加のメールアドレス"
+
+msgid "Enter up to 50 external email addresses separated by commas, semicolons or line breaks. Existing invitations are not resent unless requested."
+msgstr "最大50件の外部メールアドレスを、カンマ、セミコロン、または改行で区切って入力してください。既存の招待は、再送を要求しない限り再送されません。"
+
+msgid "Automatically invite newly enrolled learners"
+msgstr "新規登録の学習者を自動的に招待する"
+
+msgid "New enrollments are processed by the scheduled survey invitation command while the survey is open."
+msgstr "新規登録は、アンケートが公開されている間、スケジュールされたアンケート招待コマンドによって処理されます。"
+
+msgid "Some external invitations could not be sent. Check the mail configuration and retry the failed recipients."
+msgstr "一部の外部招待を送信できませんでした。メール設定を確認し、失敗した宛先に再試行してください。"
+
+msgid "Subscription column in the learner sessions report"
+msgstr "学習者セッションレポートの登録列"
+
+msgid "In the reporting page of a learner, add a column to the list of session courses to subscribe the learner to a course of the session or unsubscribe them from it, one course at a time or several at once."
+msgstr "学習者のレポートページで、セッションコース一覧に列を追加し、セッションのコースへの登録または登録解除を、1コースずつまたは複数まとめて行えるようにする。"
+
+msgid "Sessions progress summary in the learner report"
+msgstr "学習者レポートのセッション進捗概要"
+
+msgid "In the reporting page of a learner, show the average progress in each session, the time spent during the last week with an exportable detail, and a summary of the time spent per week over the last 52 weeks."
+msgstr "学習者のレポートページで、各セッションの平均進捗、直近1週間の学習時間（エクスポート可能な詳細付き）、および直近52週間の週ごとの学習時間の概要を表示する。"
+
+msgid "Show the theoretical time of courses"
+msgstr "コースの理論時間を表示"
+
+msgid "Show the expected time to spend in each course next to the time actually spent, in the reporting page of a learner and in the session summary page. The expected time is read from the course extra field with the identifier 'theoretical_time', which has to be created first."
+msgstr "学習者のレポートページおよびセッション概要ページで、実際に費やした時間の横に各コースの想定学習時間を表示する。想定時間は、先に作成する必要がある識別子「theoretical_time」のコース追加フィールドから読み取る。"
+
+msgid "The original calculated variables are unavailable. Existing variations are preserved if the calculation is unchanged."
+msgstr "元の計算変数は利用できません。計算が変更されていない場合、既存のバリエーションは保持されます。"
+
+msgid "Theoretical time"
+msgstr "理論時間"
+
+msgid "Synthesis"
+msgstr "総合"
+
+msgid "Average progress in sessions"
+msgstr "セッションの平均進捗"
+
+msgid "Time spent in courses last week"
+msgstr "先週のコース学習時間"
+
+msgid "Session progress"
+msgstr "セッション進捗"
+
+msgid "Weekly time spent summary"
+msgstr "週ごとの学習時間概要"
+
+msgid "Time report"
+msgstr "時間レポート"
+
+msgid "Starting access date"
+msgstr "アクセス開始日"
+
+msgid "Ending access date"
+msgstr "アクセス終了日"
+
+msgid "Email preview"
+msgstr "メールプレビュー"
+
+msgid "This preview uses your own recipient details. Remote images and links are disabled."
+msgstr "このプレビューはご自身の受信者情報を使用します。リモート画像とリンクは無効です。"
+
+msgid "The email preview is unavailable."
+msgstr "メールプレビューは利用できません。"
+
+msgid "Complete all learning paths before notifying the teacher."
+msgstr "教師に通知する前に、すべてのラーニングパスを完了してください。"
+
+msgid "No teacher is available to receive the notification."
+msgstr "通知を受け取れる教師がいません。"
+
+msgid "Enroll the new user as a learner (optional)."
+msgstr "新規ユーザーを学習者として登録する（任意）。"
+
+msgid "The user was created, but some enrollments could not be completed. Check the course and session subscriptions."
+msgstr "ユーザーは作成されましたが、一部の登録を完了できませんでした。コースとセッションの登録を確認してください。"
+
+msgid "Enrollment-relative announcement"
+msgstr "登録基準のお知らせ"
+
+msgid "Enrollment-relative announcements"
+msgstr "登録基準のお知らせ"
+
+msgid "Add enrollment-relative announcement"
+msgstr "登録基準のお知らせを追加"
+
+msgid "Days after enrollment"
+msgstr "登録後の日数"
+
+msgid "Messages are scheduled from each learner’s registration date. Dates before the announcement was created are skipped."
+msgstr "メッセージは各学習者の登録日からスケジュールされます。お知らせ作成前の日付はスキップされます。"
+
+msgid "Enter a valid subject, message and number of days within the session duration."
+msgstr "有効な件名、本文、およびセッション期間内の日数を入力してください。"
+
+msgid "Needs review"
+msgstr "要確認"
+
+msgid "Delete announcement and delivery history"
+msgstr "お知らせと配信履歴を削除"
+
+msgid "Based on learner enrollment"
+msgstr "学習者の登録に基づく"
+
+msgid "Browser local time"
+msgstr "ブラウザのローカル時刻"
+
+msgid "Fixed-date announcements processed"
+msgstr "処理済みの固定日お知らせ"
+
+msgid "Invalid dispatch date."
+msgstr "無効な配信日です。"
+
+msgid "Reference date"
+msgstr "基準日"
+
+msgid "Remove attachment"
+msgstr "添付ファイルを削除"
+
+msgid "Schedule type"
+msgstr "スケジュール種別"
+
+msgid "Send pending announcements"
+msgstr "保留中のお知らせを送信"
+
+msgid "Send pending announcements for this session?"
+msgstr "このセッションの保留中のお知らせを送信しますか？"
+
+msgid "Some announcement deliveries need review."
+msgstr "一部のお知らせ配信に確認が必要です。"
+
+msgid "Allow multiple files per submission"
+msgstr "提出ごとに複数ファイルを許可"
+
+msgid "Maximum number of submissions"
+msgstr "提出の最大回数"
+
+msgid "0 means unlimited. The platform single-submission setting takes precedence."
+msgstr "0は無制限を意味します。プラットフォームの単一提出設定が優先されます。"
+
+msgid "Submissions used: {0} of {1}"
+msgstr "使用した提出回数: {0} / {1}"
+
+msgid "You have reached the maximum number of submissions."
+msgstr "提出の最大回数に達しました。"
+
+msgid "Select up to 10 files. Multiple files will be submitted together as one ZIP archive."
+msgstr "最大10ファイルまで選択できます。複数ファイルは1つのZIPアーカイブとしてまとめて提出されます。"
+
+msgid "The file upload failed."
+msgstr "ファイルのアップロードに失敗しました。"
+
+msgid "File type not allowed."
+msgstr "許可されていないファイル形式です。"
+
+msgid "Multiple files are not enabled for this assignment."
+msgstr "この課題では複数ファイルは有効になっていません。"
+
+msgid "Select between 2 and 10 files for one submission."
+msgstr "1回の提出で2〜10個のファイルを選択してください。"
+
+msgid "ZIP uploads are not allowed by the campus upload policy."
+msgstr "キャンパスのアップロードポリシーにより、ZIPのアップロードは許可されていません。"
+
+msgid "The submission archive could not be created."
+msgstr "提出アーカイブを作成できませんでした。"
+
+msgid "Enable training follow-up emails"
+msgstr "研修フォローアップメールを有効にする"
+
+msgid "Enable recurring training reminders on this access URL. Configure the app:send-training-follow-ups command separately. Disabled by default."
+msgstr "このアクセスURLで定期的な研修リマインダーを有効にします。app:send-training-follow-upsコマンドは別途設定してください。既定では無効です。"
+
+msgid "Training follow-up interval (days)"
+msgstr "研修フォローアップ間隔（日）"
+
+msgid "Minimum number of days between reminders and before the first reminder after enrollment or access starts (1 to 365)."
+msgstr "リマインダー間、および登録またはアクセス開始後の最初のリマインダーまでの最小日数（1〜365）。"
+
+msgid "Training follow-up recipients"
+msgstr "研修フォローアップの宛先"
+
+msgid "Remind learners with incomplete learning paths, without an issued certificate when configured, or matching either condition."
+msgstr "未完了のラーニングパスがある学習者、設定時に証明書が未発行の学習者、またはいずれかの条件に該当する学習者にリマインドします。"
+
+msgid "Training follow-up email subject"
+msgstr "研修フォローアップメールの件名"
+
+msgid "Reusable plain-text email subject. Supports the same placeholders as the email body."
+msgstr "再利用可能なプレーンテキストのメール件名。メール本文と同じプレースホルダーに対応します。"
+
+msgid "Training follow-up email template"
+msgstr "研修フォローアップメールのテンプレート"
+
+msgid "Reusable plain-text email body. Placeholders: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+msgstr "再利用可能なプレーンテキストのメール本文。プレースホルダー: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+
+msgid "Certificate not issued"
+msgstr "証明書未発行"
+
+msgid "Either condition"
+msgstr "いずれかの条件"
+
+msgid "Question and answer forum"
+msgstr "質問と回答フォーラム"
+
+msgid "Learners must answer before viewing other replies. Replies unlock after 30 minutes."
+msgstr "学習者は他の返信を見る前に回答する必要があります。返信は30分後に解除されます。"
+
+msgid "Other replies unlock 30 minutes after your first answer."
+msgstr "他の返信は、最初の回答から30分後に解除されます。"
+
+msgid "Available at"
+msgstr "利用可能日時"
+
+msgid "Answer the question first. Other replies unlock after 30 minutes."
+msgstr "先に質問に回答してください。他の返信は30分後に解除されます。"
+
+msgid "The question and answer editing window has ended."
+msgstr "質問と回答の編集期間は終了しました。"
+
+msgid "Allow learners to edit their posts if they should be able to revise their answers during the first 30 minutes."
+msgstr "最初の30分以内に回答を修正できるよう、学習者に投稿の編集を許可します。"
+
+msgid "Generate audio narration for each page"
+msgstr "各ページの音声ナレーションを生成"
+
+msgid "Audio provider"
+msgstr "音声プロバイダー"
+
+msgid "Audio narration supports up to five pages and 4096 characters per page. Text is sent to the selected audio provider."
+msgstr "音声ナレーションは最大5ページ、1ページあたり4096文字まで対応します。テキストは選択した音声プロバイダーに送信されます。"
+
+msgid "Select an audio provider and a maximum of five pages."
+msgstr "音声プロバイダーを選択し、最大5ページまで指定してください。"
+
+msgid "The learning path was saved, but audio narration is incomplete. Generated: {0}. Missing: {1}."
+msgstr "ラーニングパスは保存されましたが、音声ナレーションが不完全です。生成済み: {0}。不足: {1}。"
+
+msgid "AI-generated narration"
+msgstr "AI生成ナレーション"
+
+msgid "Select words"
+msgstr "単語を選択"
+
+msgid "Not marked"
+msgstr "未マーク"
+
+msgid "Word groups"
+msgstr "単語グループ"
+
+msgid "Text to classify"
+msgstr "分類するテキスト"
+
+msgid "Choose a group, then select words. Select a marked word again to clear it."
+msgstr "グループを選び、単語を選択します。マーク済みの単語をもう一度選択すると解除されます。"
+
+msgid "Enter one group per line and a plain text passage. Changing either clears the word selections."
+msgstr "1行に1グループを入力し、プレーンテキストの文章を入力します。いずれかを変更すると単語の選択がクリアされます。"
+
+msgid "Correctly marked words earn points. Incorrectly marked distractors deduct points, down to zero."
+msgstr "正しくマークした単語は得点になります。誤ってマークしたディストラクターは減点され、最低0点まで下がります。"
+
+msgid "Define between 1 and 8 word groups, enter 2 to 300 words and mark at least one word."
+msgstr "1〜8個の単語グループを定義し、2〜300語を入力して、少なくとも1語をマークしてください。"
+
+msgid "Identify and classify words in a text."
+msgstr "テキスト内の単語を識別して分類します。"
+
+msgid "Edit this word selection question using the modern exercise editor."
+msgstr "この単語選択問題を最新の演習エディターで編集します。"
+
+msgid "Insert GeoGebra"
+msgstr "GeoGebraを挿入"
+
+msgid "GeoGebra material URL"
+msgstr "GeoGebra教材URL"
+
+msgid "Enter a valid GeoGebra material URL."
+msgstr "有効なGeoGebra教材URLを入力してください。"
+
+msgid "Scratch example project"
+msgstr "Scratchのサンプルプロジェクト"
+
+msgid "Scratch project"
+msgstr "Scratchプロジェクト"
+
+msgid "Preview Scratch project"
+msgstr "Scratchプロジェクトをプレビュー"
+
+msgid "Open in Scratch"
+msgstr "Scratchで開く"
+
+msgid "For a Scratch assignment, add a public project link in Enrich question and ask learners to submit their own project URL."
+msgstr "Scratchの課題では、質問の充実化に公開プロジェクトのリンクを追加し、学習者に自身のプロジェクトURLの提出を求めてください。"
+
+msgid "Share your project on Scratch and paste its public project URL as your answer."
+msgstr "Scratchでプロジェクトを共有し、公開プロジェクトURLを回答として貼り付けてください。"
+
+msgid "Alternative formats"
+msgstr "代替形式"
+
+msgid "Upload another version of this media file. The original file will be kept."
+msgstr "このメディアファイルの別バージョンをアップロードします。元のファイルは保持されます。"
+
+msgid "Format label"
+msgstr "形式ラベル"
+
+msgid "Upload format"
+msgstr "形式をアップロード"
+
+msgid "Remove the alternative formats before replacing the original file."
+msgstr "元のファイルを置き換える前に、代替形式を削除してください。"
+
+msgid "Require password change after administrator reset"
+msgstr "管理者によるリセット後にパスワード変更を必須にする"
+
+msgid "Temporary password validity (hours)"
+msgstr "一時パスワードの有効期間（時間）"
+
+msgid "Require a new password after an administrator creates or resets a local password in the user administration forms or CSV import."
+msgstr "ユーザー管理フォームまたはCSVインポートで管理者がローカルパスワードを作成またはリセットした後、新しいパスワードを必須にする。"
+
+msgid "A positive value enables temporary passwords for administrative local password creation and resets. Zero disables expiration; the separate renewal setting may still require a password change."
+msgstr "正の値にすると、管理者がローカルパスワードを作成・リセットする際に一時パスワードが有効になります。0は有効期限なしです。別の更新設定により、パスワード変更が引き続き求められる場合があります。"
+
+msgid "This temporary password has expired. Contact an administrator or request a password reset."
+msgstr "この一時パスワードは期限切れです。管理者に連絡するか、パスワードリセットを依頼してください。"
+
+msgid "Password change required."
+msgstr "パスワードの変更が必要です。"
+
+msgid "Choose a password different from your temporary password."
+msgstr "一時パスワードとは異なるパスワードを選択してください。"
+
+msgid "Change your temporary password before continuing."
+msgstr "続行する前に一時パスワードを変更してください。"
+
+msgid "Require 2FA for these roles"
+msgstr "これらのロールに2FAを必須にする"
+
+msgid "JSON. Roles listed here must set up two-factor authentication before using the platform. Requires Enable 2FA. Leave empty to keep 2FA optional. Exempt service accounts explicitly."
+msgstr "JSON。ここに記載したロールは、プラットフォーム利用前に二要素認証の設定が必要です。「2FAを有効にする」が必要です。空のままにすると2FAは任意です。サービスアカウントは明示的に除外してください。"
+
+msgid "Invalid JSON for required 2FA roles."
+msgstr "必須2FAロールのJSONが無効です。"
+
+msgid "Required 2FA configuration must contain roles and only supported keys."
+msgstr "必須2FAの設定にはロールのみを含め、サポートされているキーのみを使用してください。"
+
+msgid "Invalid required 2FA roles or option types."
+msgstr "必須2FAのロールまたはオプションの型が無効です。"
+
+msgid "Invalid or duplicate required 2FA role."
+msgstr "必須2FAロールが無効、または重複しています。"
+
+msgid "Invalid required 2FA exemption."
+msgstr "必須2FAの除外設定が無効です。"
+
+msgid "Enable 2FA must be turned on to require it for roles."
+msgstr "ロールに2FAを必須にするには、「2FAを有効にする」をオンにする必要があります。"
+
+msgid "Your role requires two-factor authentication."
+msgstr "あなたのロールには二要素認証が必要です。"
+
+msgid "Regenerate recovery codes"
+msgstr "リカバリーコードを再生成"
+
+msgid "Too many authentication attempts. Try again later."
+msgstr "認証の試行回数が多すぎます。しばらくしてから再試行してください。"
+
+msgid "Two-factor authentication"
+msgstr "二要素認証"
+
+msgid "Save these recovery codes in a safe place. Each code can be used only once."
+msgstr "これらのリカバリーコードを安全な場所に保存してください。各コードは1回のみ使用できます。"
+
+msgid "Your role requires two-factor authentication. Set it up to continue."
+msgstr "あなたのロールには二要素認証が必要です。続行するには設定してください。"
+
+msgid "QR code for your authenticator app"
+msgstr "認証アプリ用のQRコード"
+
+msgid "Manual setup key"
+msgstr "手動設定キー"
+
+msgid "Set up two-factor authentication before"
+msgstr "次の期限までに二要素認証を設定"
+
+msgid "Regenerating recovery codes invalidates all previous recovery codes."
+msgstr "リカバリーコードを再生成すると、以前のリカバリーコードはすべて無効になります。"
+
+msgid "Enter an authentication code or a recovery code."
+msgstr "認証コードまたはリカバリーコードを入力してください。"
+
+msgid "Authentication code"
+msgstr "認証コード"
+
+msgid "Remind me later"
+msgstr "後で通知"
+
+msgid "Reset 2FA"
+msgstr "2FAをリセット"
+
+msgid "Two-factor authentication has been reset."
+msgstr "二要素認証がリセットされました。"
+
+msgid "Resetting two-factor authentication removes the current authenticator, recovery codes and remember-me tokens."
+msgstr "二要素認証をリセットすると、現在の認証アプリ、リカバリーコード、およびログイン状態の記憶トークンが削除されます。"
+
+msgid "Require re-enrolment"
+msgstr "再登録を必須にする"
+
+msgid "Authentication code or recovery code"
+msgstr "認証コードまたはリカバリーコード"
+
+msgid "Set up two-factor authentication"
+msgstr "二要素認証を設定"
+
+msgid "Users matching the new role policy will be asked to set up two-factor authentication."
+msgstr "新しいロールポリシーに該当するユーザーには、二要素認証の設定が求められます。"
+
+msgid "Course tool access rules"
+msgstr "コースツールのアクセス規則"
+
+msgid "Optional JSON rules for forum access by course ID and private administrator-managed user extra fields. Use dedicated tool_access_ fields. All conditions must match. Platform administrators are exempt. Leave empty to disable."
+msgstr "コースIDおよび管理者が管理する非公開のユーザー追加フィールドによるフォーラムアクセス用の任意のJSON規則。専用の tool_access_ フィールドを使用してください。すべての条件が一致する必要があります。プラットフォーム管理者は対象外です。無効にする場合は空のままにしてください。"
+
+msgid "Invalid course tool access rules."
+msgstr "コースツールのアクセス規則が無効です。"
+
+msgid "Use an existing course and a private administrator-managed tool access field of the correct type."
+msgstr "既存のコースと、正しい型の管理者が管理する非公開のツールアクセスフィールドを使用してください。"
+
+msgid "You are not allowed to access this course tool."
+msgstr "このコースツールへのアクセスは許可されていません。"
+
+msgid "Allow learners to request aggregate study advice when explicitly enabled in their course."
+msgstr "コースで明示的に有効になっている場合、学習者が集計された学習アドバイスを依頼できるようにする。"
+
+msgid "Allow learners to request their own Student Success analysis"
+msgstr "学習者が自身の学習成功分析を依頼できるようにする"
+
+msgid "Allow teachers to read learner-requested analyses. Disabled by default for privacy."
+msgstr "教師が学習者依頼の分析を閲覧できるようにする。プライバシーのため既定では無効です。"
+
+msgid "Always"
+msgstr "常に"
+
+msgid "Analyse my progress"
+msgstr "自分の進捗を分析する"
+
+msgid "Analysis content is retained for %s days when scheduled cleanup is enabled."
+msgstr "スケジュールされたクリーンアップが有効な場合、分析内容は %s 日間保持されます。"
+
+msgid "Analysis content is retained until you delete it."
+msgstr "分析内容は削除するまで保持されます。"
+
+msgid "Automatic"
+msgstr "自動"
+
+msgid "Calendar day, week or month."
+msgstr "カレンダーの日・週・月。"
+
+msgid "Completed analyses per learner and course context per quota period. Zero means unlimited."
+msgstr "学習者およびコースコンテキストごとの、割当期間あたりの完了した分析数。0は無制限を意味します。"
+
+msgid "Daily usage for the current portal (UTC). Token totals may include conservative estimates for pending or unreported requests."
+msgstr "現在のポータルの日次利用状況（UTC）。トークン合計には、保留中または未報告のリクエストに対する控えめな見積もりが含まれる場合があります。"
+
+msgid "Days to retain analysis content. Zero means keep until deleted."
+msgstr "分析コンテンツを保持する日数。0は削除されるまで保持することを意味します。"
+
+msgid "Delete all my analyses"
+msgstr "自分の分析をすべて削除"
+
+msgid "Enable learner self-service analysis"
+msgstr "学習者のセルフサービス分析を有効にする"
+
+msgid "Enable the course analyser before learner self-service analysis."
+msgstr "学習者のセルフサービス分析の前に、コース分析機能を有効にしてください。"
+
+msgid "Estimated requests"
+msgstr "推定リクエスト数"
+
+msgid "Generated with AI. It may contain mistakes. If something seems wrong, talk to your teacher."
+msgstr "AIにより生成されています。誤りが含まれる場合があります。おかしい点があれば、教師に相談してください。"
+
+msgid "High priority"
+msgstr "高優先度"
+
+msgid "I understand"
+msgstr "理解しました"
+
+msgid "Learner analysis age threshold"
+msgstr "学習者分析の年齢しきい値"
+
+msgid "Learner analysis audience"
+msgstr "学習者分析の対象者"
+
+msgid "Learner analysis cooldown minutes"
+msgstr "学習者分析のクールダウン（分）"
+
+msgid "Learner analysis monthly token budget"
+msgstr "学習者分析の月次トークン予算"
+
+msgid "Learner analysis quota period"
+msgstr "学習者分析の割当期間"
+
+msgid "Learner analysis retention days"
+msgstr "学習者分析の保持日数"
+
+msgid "Learner analysis usage"
+msgstr "学習者分析の利用状況"
+
+msgid "Learner-requested analyses"
+msgstr "学習者リクエストによる分析"
+
+msgid "Looking at your results…"
+msgstr "結果を確認しています…"
+
+msgid "Low priority"
+msgstr "低優先度"
+
+msgid "Maximum learner analyses"
+msgstr "学習者分析の最大数"
+
+msgid "Medium priority"
+msgstr "中優先度"
+
+msgid "Minimum elapsed minutes between completed analyses."
+msgstr "完了した分析の間に必要な最小経過時間（分）。"
+
+msgid "My learning coach"
+msgstr "マイ学習コーチ"
+
+msgid "Optional per-portal token budget. Usage may be estimated. Zero means unlimited."
+msgstr "ポータルごとの任意のトークン予算。利用量は見積もりの場合があります。0は無制限を意味します。"
+
+msgid "Personal analyses are not enabled in this course."
+msgstr "このコースでは個人分析は有効になっていません。"
+
+msgid "Personal analyses are paused while you are taking a test."
+msgstr "テスト受験中は個人分析が一時停止されます。"
+
+msgid "Please accept the current privacy notice first."
+msgstr "まず現行のプライバシー通知に同意してください。"
+
+msgid "Prepare this course for learner analyses"
+msgstr "このコースを学習者分析向けに準備する"
+
+msgid "Privacy notice"
+msgstr "プライバシー通知"
+
+msgid "Quota period ends: %s"
+msgstr "割当期間の終了：%s"
+
+msgid "Request personal study advice based on a sample of your learning activity."
+msgstr "学習活動のサンプルに基づく個人向け学習アドバイスをリクエストします。"
+
+msgid "Share learner analyses with teachers"
+msgstr "学習者分析を教師と共有する"
+
+msgid "Study tips"
+msgstr "学習のヒント"
+
+msgid "Summary"
+msgstr "概要"
+
+msgid "The AI service configured by your institution receives aggregate activity counts and learning path progress. It does not receive your name, email, files, answers or teacher instructions."
+msgstr "所属機関が設定したAIサービスには、集計された活動回数とラーニングパスの進捗が送信されます。氏名、メール、ファイル、解答、教師の指示は送信されません。"
+
+msgid "The analysis could not be completed. Please try again later."
+msgstr "分析を完了できませんでした。後でもう一度お試しください。"
+
+msgid "The analysis is not available right now. Please try again later or ask your teacher."
+msgstr "現在、分析は利用できません。後でもう一度お試しになるか、教師に問い合わせてください。"
+
+msgid "This course is prepared for learner analyses."
+msgstr "このコースは学習者分析向けに準備されています。"
+
+msgid "Tokens"
+msgstr "トークン"
+
+msgid "Too many results. Select a shorter date range."
+msgstr "結果が多すぎます。より短い日付範囲を選択してください。"
+
+msgid "Topics to reinforce"
+msgstr "強化すべきトピック"
+
+msgid "Try again from %s"
+msgstr "%s 以降に再試行"
+
+msgid "Unlimited analyses"
+msgstr "無制限の分析"
+
+msgid "Use a young learner prompt automatically, always or never."
+msgstr "年少学習者向けプロンプトを自動・常時・または使用しない。"
+
+msgid "What you're doing well"
+msgstr "うまくできていること"
+
+msgid "You can delete your analyses from the history below. Deleting a result does not reset your quota."
+msgstr "下の履歴から分析を削除できます。結果を削除しても割当はリセットされません。"
+
+msgid "You have used all your analyses for this period."
+msgstr "この期間の分析をすべて使い切りました。"
+
+msgid "You just received an analysis. Try the suggested next steps before requesting another."
+msgstr "分析を受け取ったばかりです。次の分析をリクエストする前に、提案された次のステップに取り組んでください。"
+
+msgid "Young learner age threshold, between 1 and 18."
+msgstr "若年学習者の年齢しきい値（1〜18）。"
+
+msgid "Your analyses are not shared with teachers through course reporting."
+msgstr "分析結果はコース報告を通じて教員と共有されません。"
+
+msgid "Your analysis is already being prepared…"
+msgstr "分析を準備しています…"
+
+msgid "Your next steps"
+msgstr "次のステップ"
+
+msgid "Your teacher has not prepared this course for personal analyses yet."
+msgstr "教員はまだこのコースを個人分析用に準備していません。"
+
+msgid "Your teachers may see analyses created after you accept this notice."
+msgstr "この通知に同意した後に作成された分析は、教員が閲覧できる場合があります。"
+
+msgid "%s analyses remaining out of %s"
+msgstr "残り %s 件の分析（全 %s 件中）"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Deleting messages: %s of %s"
+msgstr "メッセージを削除中: %s / %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s"
+msgstr "削除したメッセージ: %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s. Deletion not confirmed: %s. Refresh and try again."
+msgstr "削除したメッセージ: %s。削除が確認されなかったもの: %s。更新して再試行してください。"
 
 msgid "Too many registration attempts from your network. Please try again later."
 msgstr "ご利用のネットワークからの登録試行が多すぎます。しばらくしてからもう一度お試しください。"
@@ -44937,6 +46461,18 @@ msgstr "バッジを保存する準備ができました"
 msgid "Select an image (upload or Badge Studio) to enable saving."
 msgstr "保存を有効にするには、画像を選択してください（アップロードまたはBadge Studio）。"
 
+msgid "Activities audit"
+msgstr "活動監査"
+
+msgid "Important activities"
+msgstr "重要な活動"
+
+msgid "Data type"
+msgstr "データ型"
+
+msgid "Reports catalog"
+msgstr "レポートカタログ"
+
 #: assets/vue/views/admin/ActivitiesAudit.vue
 msgid "Resource"
 msgstr "リソース"
@@ -44957,6 +46493,18 @@ msgstr "保護されたイベント値は省略されます。キーワード検
 msgid "IP addresses are hidden; keyword search excludes event values."
 msgstr "IPアドレスは非表示です。キーワード検索はイベント値を除外します。"
 
+msgid "Login attempts"
+msgstr "ログイン試行回数"
+
+msgid "Simple IDS"
+msgstr "シンプルIDS"
+
+msgid "Detection type"
+msgstr "検出タイプ"
+
+msgid "All event types"
+msgstr "すべてのイベントタイプ"
+
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Latest 100 records"
 msgstr "最新100件の記録"
@@ -44972,6 +46520,18 @@ msgstr "機密データを保護するため、リクエストURL、パラメー
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "IP addresses are hidden."
 msgstr "IPアドレスは非表示です。"
+
+msgid "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
+msgstr "IDSは現在無効です。.envでIDS_ENABLED=trueに設定してスキャンを有効にしてください。"
+
+msgid "Events by day (last 7 days)"
+msgstr "日別イベント (過去7日間)"
+
+msgid "Events by type (last 30 days)"
+msgstr "タイプ別イベント (過去30日間)"
+
+msgid "Top attacking IPs (last 30 days)"
+msgstr "上位攻撃IP (過去30日間)"
 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Attempts by day (last 7 days)"
@@ -45001,6 +46561,9 @@ msgstr "日別の一意なIP（過去30日）"
 msgid "Failed attempts"
 msgstr "失敗した試行"
 
+msgid "Failed"
+msgstr "不合格"
+
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Unique IPs"
 msgstr "一意なIP"
@@ -45015,8 +46578,14 @@ msgstr "このアカウントを匿名化しますか？個人データは元に
 msgid "Delete this account? The account will be marked as deleted, not permanently erased."
 msgstr "このアカウントを削除しますか？アカウントは完全に消去されず、削除済みとしてマークされます。"
 
+msgid "Remove legal agreement"
+msgstr "法的合意を削除"
+
 msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
 msgstr "法的同意とその撤回リクエストを削除しますか？その他のアカウント削除リクエストは保持されます。"
+
+msgid "Request type"
+msgstr "リクエスト種別"
 
 msgid "Requests for users shared with other portals are restricted to global administrators."
 msgstr "他のポータルと共有されているユーザーに関するリクエストは、グローバル管理者に制限されます。"
@@ -45027,8 +46596,26 @@ msgstr "忘れられる権利"
 msgid "The request could not be processed. It may have changed or the action may be restricted."
 msgstr "リクエストを処理できませんでした。内容が変更されたか、操作が制限されている可能性があります。"
 
+msgid "User consent list"
+msgstr "ユーザー同意リスト"
+
+msgid "%count% file(s) could not be read (permissions) and were skipped."
+msgstr "%count% ファイルが読み取れず（権限）、スキップされました。"
+
 msgid "A full scan can take several minutes."
 msgstr "完全スキャンには数分かかることがあります。"
+
+msgid "A previous scan (started at %date%) was interrupted before it finished — the process is no longer running. You can safely start a new one."
+msgstr "以前のスキャン（%date% に開始）が完了前に中断されました — プロセスはすでに実行されていません。新しいスキャンを安全に開始できます。"
+
+msgid "A scan is currently running (started at %date%). A full scan can take several minutes; this page can be safely reloaded to check progress."
+msgstr "スキャンが現在実行中です（%date% に開始）。完全なスキャンには数分かかることがあります。このページは安全に再読み込みして進捗を確認できます。"
+
+msgid "Alert history"
+msgstr "アラート履歴"
+
+msgid "Alerting is currently paused for maintenance. It will automatically resume at %date%."
+msgstr "メンテナンスのためアラートは現在一時停止中です。%date% に自動的に再開されます。"
 
 msgid "Are you sure you want to reset the selected users passwords?"
 msgstr "選択したユーザーのパスワードをリセットしてもよろしいですか？"
@@ -45042,17 +46629,71 @@ msgstr "この操作を再試行する前に、現在のレポートを確認し
 msgid "Commonly used password detected"
 msgstr "よく使われるパスワードが検出されました"
 
+msgid "Currently processing"
+msgstr "現在処理中"
+
+msgid "E-mail settings need to be configured"
+msgstr "メール設定を構成する必要があります"
+
+msgid "Establish new baseline"
+msgstr "新しいベースラインを確立"
+
+msgid "Every scan that found something, kept even after the drift is resolved or a new baseline is established — unlike the report above, a clean scan or a rebaseline never clears this."
+msgstr "何らかの検出があったスキャンはすべて記録され、差異が解消されたり新しいベースラインが設定された後も保持されます — 上記のレポートとは異なり、クリーンなスキャンや再ベースラインによってこの履歴がクリアされることはありません。"
+
+msgid "File integrity"
+msgstr "ファイル整合性"
+
+msgid "Files scanned"
+msgstr "スキャン済みファイル"
+
 msgid "Forced password reset"
 msgstr "強制パスワードリセット"
+
+msgid "Git remote changed"
+msgstr "Git リモートが変更されました"
 
 msgid "Invalid user IDs."
 msgstr "無効なユーザーIDです。"
 
+msgid "Last scan"
+msgstr "最終スキャン"
+
 msgid "Leave this field empty to scan all active users."
 msgstr "すべてのアクティブユーザーをスキャンする場合は、この欄を空のままにしてください。"
 
+msgid "No alert has been recorded yet."
+msgstr "まだアラートは記録されていません。"
+
+msgid "No baseline existed yet: this scan established one. Changes will be reported starting from the next scan."
+msgstr "ベースラインはまだ存在しませんでした。このスキャンでベースラインを確立しました。変更は次回以降のスキャンから報告されます。"
+
 msgid "No baseline exists yet. The first scan will establish one."
 msgstr "ベースラインはまだありません。最初のスキャンで作成されます。"
+
+msgid "No changes detected since the baseline."
+msgstr "ベースライン以降の変更は検出されませんでした。"
+
+msgid "No scan has run yet. Run one from here, or from the command line with app:file-integrity:scan."
+msgstr "まだスキャンが実行されていません。ここから、またはコマンドラインで app:file-integrity:scan を実行してください。"
+
+msgid "Password strength checker"
+msgstr "パスワード強度チェッカー"
+
+msgid "Password to confirm pausing alerts"
+msgstr "アラートの一時停止を確認するパスワード"
+
+msgid "Password to confirm the new baseline"
+msgstr "新しいベースラインを確認するパスワード"
+
+msgid "Pause alerting for 1 hour (for maintenance)"
+msgstr "1時間アラートを一時停止（メンテナンス用）"
+
+msgid "Pause for 1 hour"
+msgstr "1時間一時停止"
+
+msgid "Permissions changed"
+msgstr "権限が変更されました"
 
 msgid "Request password change"
 msgstr "パスワード変更を要求"
@@ -45060,20 +46701,44 @@ msgstr "パスワード変更を要求"
 msgid "Run a new scan"
 msgstr "新しいスキャンを実行"
 
+msgid "Run a scan now"
+msgstr "今すぐスキャンを実行"
+
 msgid "Run password strength scan"
 msgstr "パスワード強度スキャンを実行"
 
 msgid "Scanning passwords..."
 msgstr "パスワードをスキャンしています..."
 
+msgid "Schedule the scan from a system crontab, for example"
+msgstr "システムの crontab からスキャンをスケジュールする例"
+
 msgid "Some users were skipped or the operation failed."
 msgstr "一部のユーザーがスキップされたか、操作に失敗しました。"
+
+msgid "Stop"
+msgstr "停止"
+
+msgid "The Git remote configuration (.git/config) has changed. Verify this was expected."
+msgstr "Gitリモート設定（.git/config）が変更されました。意図した変更か確認してください。"
+
+msgid "The scan stopped early because a subdirectory could not be read (check file permissions). Results below may be partial."
+msgstr "サブディレクトリが読み取れなかったため、スキャンは途中で停止しました。以下の結果は一部のみである可能性があります。"
+
+msgid "This entry was truncated at capture time; see the CEF log for the complete list."
+msgstr "このエントリは取得時に切り詰められました。完全なリストは CEF ログを参照してください。"
+
+msgid "This report compares the installed files (everything except var/ and .git/, though .git/config is still watched to catch a hijacked remote) against a trusted baseline, to detect unexpected additions, modifications or deletions."
+msgstr "このレポートは、インストールされたファイル（var/ と .git/ を除く。ただし .git/config はリモートハイジャックを検知するため監視対象）を信頼できるベースラインと比較し、予期しない追加・変更・削除を検出します。"
 
 msgid "This report lists active users whose current password matches a list of commonly used passwords. The password itself is never displayed."
 msgstr "このレポートは、現在のパスワードがよく使われるパスワードのリストと一致するアクティブユーザーを一覧表示します。パスワード自体は表示されません。"
 
 msgid "This scan can take time because every active user password has to be checked against a list of commonly used passwords. Passwords are never displayed."
 msgstr "すべてのアクティブユーザーのパスワードをよく使われるパスワードのリストと照合する必要があるため、このスキャンには時間がかかることがあります。パスワードは表示されません。"
+
+msgid "This will trust every current file as correct, including any unreviewed change. Continue?"
+msgstr "未確認の変更を含むすべての現在のファイルを正しいものとして信頼します。続行しますか？"
 
 msgid "User IDs to scan"
 msgstr "スキャンするユーザーID"
@@ -45087,8 +46752,17 @@ msgstr "これまでに見つかった、よく使われるパスワードを持
 msgid "Verified users"
 msgstr "検証済みユーザー"
 
+msgid "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator."
+msgstr "最新のレポートは以下で確認できます。スキャンの実行、アラートの停止、または新しいベースラインの確立にはグローバル管理者権限が必要です。"
+
+msgid "files"
+msgstr "ファイル"
+
 msgid "Acronym"
 msgstr "略称"
+
+msgid "The sum of all values must be 100"
+msgstr "すべての値の合計は100でなければなりません"
 
 msgid "This grading model is in use."
 msgstr "この評定モデルは使用中です。"
@@ -45141,6 +46815,9 @@ msgstr "リクエストパラメータが無効です。"
 msgid "Multilingual HTML documents are not supported by AI editing."
 msgstr "多言語HTMLドキュメントはAI編集に対応していません。"
 
+msgid "Next"
+msgstr "次へ"
+
 msgid "No actionable recommendations or document changes found."
 msgstr "実行可能な推奨事項またはドキュメントの変更が見つかりません。"
 
@@ -45161,6 +46838,9 @@ msgstr "レビュー待ち"
 
 msgid "Preview available"
 msgstr "プレビュー利用可能"
+
+msgid "Previous"
+msgstr "前へ"
 
 msgid "Restore original version"
 msgstr "原本のバージョンを復元"
@@ -45185,6 +46865,12 @@ msgstr "少なくとも1つの推奨事項を選択してください。"
 
 msgid "Selected recommendations"
 msgstr "選択した推奨事項"
+
+msgid "Session"
+msgstr "セッション"
+
+msgid "Status"
+msgstr "状態"
 
 msgid "The AI analysis could not be completed."
 msgstr "AI分析を完了できませんでした。"
@@ -45243,6 +46929,9 @@ msgstr "元の文書"
 msgid "Proposed document"
 msgstr "提案された文書"
 
+msgid "Open document"
+msgstr "ドキュメントを開く"
+
 msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
 msgstr "分析が、設定された単独文書の上限 %limit% に達しました。他の文書は含まれていない可能性があります。"
 
@@ -45258,8 +46947,53 @@ msgstr "モード: TXT（テキスト処理）"
 msgid "Write your question for the AI..."
 msgstr "AIへの質問を入力してください..."
 
+msgid "Navigation"
+msgstr "ナビゲーション"
+
+msgid "Documents"
+msgstr "ドキュメント"
+
+msgid "AI analyzer"
+msgstr "AI アナライザー"
+
+msgid "Course homepage"
+msgstr "コースホームページ"
+
+msgid "In progress"
+msgstr "進行中"
+
+msgid "Added"
+msgstr "追加済み"
+
+msgid "Removed"
+msgstr "削除済み"
+
 msgid "Mode: unsupported"
 msgstr "モード: 非対応"
+
+msgid "AI provider"
+msgstr "AIプロバイダ"
+
+msgid "Prompt"
+msgstr "プロンプト"
+
+msgid "Answer"
+msgstr "選択肢"
+
+msgid "Student linking requests"
+msgstr "学生リンクリクエスト"
+
+msgid "Linked to student"
+msgstr "学生にリンク済み"
+
+msgid "Student linking request accepted"
+msgstr "学生リンクリクエストが承認されました"
+
+msgid "Student linking request rejected"
+msgstr "学生リンクリクエストが拒否されました"
+
+msgid "Student link removed"
+msgstr "学生リンクが削除されました"
 
 msgid "This student linking request is no longer available."
 msgstr "この学生の紐付けリクエストは利用できなくなりました。"
@@ -45267,26 +47001,167 @@ msgstr "この学生の紐付けリクエストは利用できなくなりまし
 msgid "This student is already linked to the Human Resources Manager."
 msgstr "この学生はすでに人事マネージャーに紐付けられています。"
 
+msgid "Request linking to student"
+msgstr "学生へのリンクをリクエスト"
+
+msgid "Request linking with student"
+msgstr "学生とのリンクをリクエスト"
+
+msgid "Link me to student"
+msgstr "学生にリンクする"
+
+msgid "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request."
+msgstr "リンクをリクエストしたい学生を選択してください。管理者がレビューして承認します。適切な管理手順が先に実行されていることを確認してください。"
+
+msgid "Linking request added"
+msgstr "リンクリクエストが追加されました"
+
 msgid "No new linking requests were needed."
 msgstr "新しい紐付けリクエストは不要でした。"
 
 msgid "Select no more than 100 students at a time."
 msgstr "一度に選択できる学生は100人までです。"
 
+msgid "Report role matrix"
+msgstr "役割マトリックスレポート"
+
+msgid "Report permission categories"
+msgstr "権限カテゴリレポート"
+
+msgid "Permission"
+msgstr "権限"
+
+msgid "Canonical URL"
+msgstr "正規URL"
+
+msgid "Legacy URL"
+msgstr "レガシーURL"
+
+msgid "Permission category"
+msgstr "権限カテゴリ"
+
+msgid "Teachers time report"
+msgstr "講師の時間報告"
+
+msgid "Excel export"
+msgstr "Excelエクスポート"
+
 msgid "Invalid date range."
 msgstr "日付範囲が無効です。"
+
+msgid "Time spent between %s and %s"
+msgstr "%s から %s までの経過時間"
+
+msgid "Time report including all courses and sessions, by teacher"
+msgstr "すべてのコースとセッションを含む時間レポート、教師別"
+
+msgid "Time report for course %s"
+msgstr "コース %s の時間レポート"
+
+msgid "Time report for session %s"
+msgstr "セッション %s の時間レポート"
+
+msgid "Time report for teacher %s"
+msgstr "教師 %s の時間報告"
+
+msgid "Tutor"
+msgstr "チューター"
+
+msgid "Total time"
+msgstr "合計時間"
+
+msgid "Code"
+msgstr "コース コード"
+
+msgid "Tutor name"
+msgstr "チューター名"
+
+msgid "Time spent in portal"
+msgstr "プラットフォームに費やされた時間"
+
+msgid "First login in platform"
+msgstr "プラットフォームでの初回ログイン"
+
+msgid "Latest login in platform"
+msgstr "プラットフォームでの最新ログイン"
 
 msgid "Number of students"
 msgstr "学生数"
 
+msgid "Number of works"
+msgstr "作品数"
+
+msgid "Last work"
+msgstr "最終作品"
+
+msgid "h"
+msgstr "時"
+
+msgid "Access denied"
+msgstr "アクセスが拒否されました"
+
+msgid "Add"
+msgstr "追加"
+
+msgid "An error occurred. Please try again."
+msgstr "エラーが発生しました。もう一度お試しください。"
+
+msgid "Back"
+msgstr "戻る"
+
+msgid "Cancel"
+msgstr "キャンセル"
+
+msgid "Category exists"
+msgstr "カテゴリが存在します"
+
 msgid "Check the gradebook and its dependencies."
 msgstr "成績表とその依存関係を確認してください。"
+
+msgid "Course"
+msgstr "コース"
+
+msgid "Course list"
+msgstr "コース一覧"
+
+msgid "Depends on assessments"
+msgstr "評価に依存"
+
+msgid "Detail"
+msgstr "詳細"
+
+msgid "Edit"
+msgstr "編集"
+
+msgid "Gradebooks"
+msgstr "成績簿"
+
+msgid "Loading"
+msgstr "読み込み中"
 
 msgid "Mandatory courses"
 msgstr "必須コース"
 
+msgid "Minimum number of assessments to validate"
+msgstr "検証に必要な評価の最小数"
+
+msgid "Name"
+msgstr "叹疚"
+
 msgid "Name or course code"
 msgstr "名称またはコースコード"
+
+msgid "No"
+msgstr "いいえ"
+
+msgid "No results found"
+msgstr "結果が見つかりません"
+
+msgid "Not found"
+msgstr "見つかりません"
+
+msgid "Number of assessments to validate in dependencies"
+msgstr "依存関係で検証に必要な評価の数"
 
 msgid "Other courses"
 msgstr "その他のコース"
@@ -45294,8 +47169,44 @@ msgstr "その他のコース"
 msgid "Other courses passed"
 msgstr "合格したその他のコース"
 
+msgid "Passed"
+msgstr "合格"
+
+msgid "Reset"
+msgstr "リセット"
+
+msgid "Save"
+msgstr "保存"
+
+msgid "Search"
+msgstr "検索"
+
 msgid "The required number exceeds the selected dependencies."
 msgstr "必要な数が、選択された依存関係を超えています。"
+
+msgid "This gradebook has no dependency"
+msgstr "この成績簿には依存関係がありません"
+
+msgid "Update successful"
+msgstr "更新が成功しました"
+
+msgid "Users"
+msgstr "ユーザー"
+
+msgid "Weight"
+msgstr "重み"
+
+msgid "Yes"
+msgstr "はい"
+
+msgid "Special exports"
+msgstr "特別なエクスポート"
+
+msgid "Special create full backup"
+msgstr "特別な完全バックアップ作成"
+
+msgid "Special let me select items"
+msgstr "特別に項目を選択"
 
 msgid "This is a very heavy operation. Run it outside normal usage hours."
 msgstr "これは非常に負荷の高い操作です。通常の利用時間外に実行してください。"
@@ -45308,6 +47219,9 @@ msgstr "セッションを選択すると、ベースコースの文書も含ま
 
 msgid "No documents to export."
 msgstr "エクスポートする文書がありません。"
+
+msgid "Create a backup"
+msgstr "バックアップを作成"
 
 msgid "Partial score: some answers have not been reviewed yet."
 msgstr "部分点: まだ採点されていない解答があります。"
@@ -45387,6 +47301,12 @@ msgstr "この演習には手動で採点する問題がありません。"
 msgid "This exercise is locked by gradebook."
 msgstr "この演習は成績表によりロックされています。"
 
+msgid "Assign users to URLs from CSV"
+msgstr "CSVからURLにユーザーを割り当て"
+
+msgid "Remove users from URLs with a CSV file"
+msgstr "CSVファイルでURLからユーザーを削除"
+
 msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
 msgstr "ユーザー名とURLの2列からなるCSVファイルをアップロードしてください。各URLはhttps://で始まり、/で終わる必要があります。既存の割り当ては削除されません。"
 
@@ -45428,3 +47348,91 @@ msgstr "行 %s: ユーザー '%s' を '%s' から削除しました。"
 
 msgid "Line %s: user '%s' successfully assigned to '%s'."
 msgstr "行 %s: ユーザー '%s' を '%s' に正常に割り当てました。"
+
+msgid "Slack"
+msgstr "Slack"
+
+msgid "Slack channel"
+msgstr "Slack チャンネル"
+
+msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
+msgstr "このコースの通知用チャンネル ID（例: C0123456789）。空欄の場合はプラットフォームのチャンネルを使用します。先に Slack アプリをチャンネルに招待してください。"
+
+msgid "this password  is too simple. Use a pass like this"
+msgstr "このパスワードは簡単すぎます。このようなパスワードを使用してください"
+
+msgid "This version will be restored. The current content stays in the history."
+msgstr "この版を復元します。現在の内容は履歴に残ります。"
+
+msgid "The content has changed. Reload the page and try again."
+msgstr "内容が変更されました。ページを再読み込みして再試行してください。"
+
+msgid "Only HTML documents keep versions, from their first change on."
+msgstr "バージョンが保持されるのは HTML 文書のみで、最初の変更以降です。"
+
+msgid "Initial content"
+msgstr "初期コンテンツ"
+
+msgid "Resources with changes to their title or content. Only the text is kept: dates, settings and the work of the learners are not included."
+msgstr "タイトルまたは内容に変更があるリソース。保持されるのはテキストのみで、日付、設定、学習者の成果物は含まれません。"
+
+msgid "Assign courses to URLs from CSV"
+msgstr "CSV からコースを URL に割り当て"
+
+msgid "Remove courses from URLs with a CSV file"
+msgstr "CSV ファイルで URL からコースを削除"
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
+msgstr "code と url の2列の CSV ファイルをアップロードしてください。各 url は https:// で始まり / で終わる必要があります。既存の割り当ては削除されません。"
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Only existing assignments will be removed."
+msgstr "code と url の2列の CSV ファイルをアップロードしてください。各 url は https:// で始まり / で終わる必要があります。既存の割り当てのみが削除されます。"
+
+msgid "Are you sure you want to remove courses from URLs in batch?"
+msgstr "一括で URL からコースを削除してもよろしいですか？"
+
+msgid "Back to course assignment page"
+msgstr "コース割り当てページに戻る"
+
+msgid "Remove courses"
+msgstr "コースを削除"
+
+msgid "Line %s: missing course code or URL."
+msgstr "行 %s: コースコードまたは URL がありません。"
+
+msgid "Line %s: course '%s' not found."
+msgstr "行 %s: コース '%s' が見つかりません。"
+
+msgid "Line %s: course '%s' is already assigned to '%s'."
+msgstr "行 %s: コース '%s' は既に '%s' に割り当てられています。"
+
+msgid "Line %s: course '%s' successfully assigned to '%s'."
+msgstr "行 %s: コース '%s' を '%s' に正常に割り当てました。"
+
+msgid "Line %s: course '%s' removed from '%s'."
+msgstr "行 %s: コース '%s' を '%s' から削除しました。"
+
+msgid "Line %s: no relation found between course and URL."
+msgstr "行 %s: コースと URL の関連が見つかりません。"
+
+msgid "Number of terms"
+msgstr "用語数"
+
+msgid "Result (edit before import)"
+msgstr "結果（インポート前に編集）"
+
+msgid "Detected terms: %s"
+msgstr "検出された用語: %s"
+
+msgid "Restore default prompt"
+msgstr "デフォルトのプロンプトを復元"
+
+msgid "Errors"
+msgstr "エラー"
+
+msgid "Terms"
+msgstr "用語"
+
+msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
+msgstr "AI で用語集の候補を生成し、結果を確認・編集してからコースの用語集にインポートします。"
+

@@ -9,6 +9,7 @@ namespace Chamilo\CoreBundle\EventSubscriber;
 use Chamilo\CoreBundle\Event\AbstractEvent;
 use Chamilo\CoreBundle\Event\Events;
 use Chamilo\CoreBundle\Event\UserDeletedEvent;
+use Chamilo\CoreBundle\Helpers\DateTimeHelper;
 use Event;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
@@ -37,7 +38,7 @@ class UserDeletedSubscriber implements EventSubscriberInterface
             LOG_USER_DELETE,
             LOG_USER_OBJECT,
             $event->getUserInfo(),
-            api_get_utc_datetime(),
+            DateTimeHelper::nowUtc(),
             $event->getActorId()
         );
     }
@@ -52,7 +53,7 @@ class UserDeletedSubscriber implements EventSubscriberInterface
             return;
         }
 
-        $nowUtc = api_get_utc_datetime();
+        $nowUtc = DateTimeHelper::nowUtc();
         $actorId = $event->getActorId();
 
         foreach ($affectedIds as $affectedId) {

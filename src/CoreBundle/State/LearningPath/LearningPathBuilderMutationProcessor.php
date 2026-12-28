@@ -867,7 +867,7 @@ final readonly class LearningPathBuilderMutationProcessor implements ProcessorIn
                 ->select('extraFieldValue.itemId AS itemId')
                 ->from(ExtraFieldValues::class, 'extraFieldValue')
                 ->andWhere('IDENTITY(extraFieldValue.field) = :fieldId')
-                ->andWhere('extraFieldValue.fieldValue = :enabledValue')
+                ->andWhere('extraFieldValue.fieldValue LIKE :enabledValue')
                 ->andWhere('extraFieldValue.itemId IN (:authorIds)')
                 ->setParameter('fieldId', (int) $authorFlagField->getId(), Types::INTEGER)
                 ->setParameter('enabledValue', '1', Types::STRING)

@@ -10,6 +10,7 @@ use Chamilo\CoreBundle\Component\Editor\Editor;
 use Chamilo\CoreBundle\Component\Editor\Tiny\TinyEditor;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
+use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\ContainerHelper;
 use Chamilo\CoreBundle\Helpers\PluginHelper;
 use Chamilo\CoreBundle\Helpers\PortfolioCategoryHelper;
@@ -57,6 +58,7 @@ use Chamilo\CoreBundle\Repository\TrackELoginRepository;
 use Chamilo\CoreBundle\Search\Xapian\SearchIndexPathResolver;
 use Chamilo\CoreBundle\Security\Authorization\LoginAsAuthorizationChecker;
 use Chamilo\CoreBundle\Serializer\UserToJsonNormalizer;
+use Chamilo\CoreBundle\Service\Assignment\AssignmentGroupCategoryResolver;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CoreBundle\Tool\ToolChain;
 use Chamilo\CourseBundle\Repository\CAnnouncementAttachmentRepository;
@@ -266,6 +268,11 @@ class Container
     public static function getLoginAsAuthorizationChecker(): LoginAsAuthorizationChecker
     {
         return self::$container->get(LoginAsAuthorizationChecker::class);
+    }
+
+    public static function getCidReqHelper(): CidReqHelper
+    {
+        return self::$container->get(CidReqHelper::class);
     }
 
     public static function getCourseSettingsManager(): SettingsCourseManager
@@ -540,6 +547,11 @@ class Container
     public static function getShortcutRepository(): CShortcutRepository
     {
         return self::$container->get(CShortcutRepository::class);
+    }
+
+    public static function getAssignmentGroupCategoryResolver(): AssignmentGroupCategoryResolver
+    {
+        return self::$container->get(AssignmentGroupCategoryResolver::class);
     }
 
     public static function getAssignmentRepository(): CAssignmentRepository

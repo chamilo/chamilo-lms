@@ -8,6 +8,7 @@ namespace Chamilo\Tests\CoreBundle\Service\Reporting;
 
 use Chamilo\CoreBundle\Service\Reporting\ReportSqlDialect;
 use Chamilo\CoreBundle\Service\Reporting\SessionTimeLimit;
+use Doctrine\DBAL\Platforms\DB2Platform;
 use Doctrine\DBAL\Platforms\MariaDBPlatform;
 use Doctrine\DBAL\Platforms\MySQLPlatform;
 use Doctrine\DBAL\Platforms\OraclePlatform;
@@ -96,7 +97,7 @@ class ReportSqlDialectTest extends TestCase
         $this->assertSame("DATETIME(t, 'unixepoch')", $sqlite->fromUnixTime('t'));
         $this->assertSame('GROUP_CONCAT(DISTINCT x)', $sqlite->groupConcatDistinct('x'));
 
-        $unknown = new ReportSqlDialect(new OraclePlatform());
+        $unknown = new ReportSqlDialect(new DB2Platform());
         foreach ([fn () => $unknown->concatWords('a', 'b'), fn () => $unknown->fromUnixTime('t'), fn () => $unknown->groupConcatDistinct('x')] as $call) {
             try {
                 $call();
@@ -121,21 +122,45 @@ class ReportSqlDialectTest extends TestCase
         $this->assertSame("LTRIM(RTRIM(COALESCE(a, '') + ' ' + COALESCE(b, '')))", $d->concatWords('a', 'b'));
         $this->assertSame("DATEADD(SECOND, t, CAST('1970-01-01' AS DATETIME2(0)))", $d->fromUnixTime('t'));
         $this->assertSame(
-            '(SELECT MIN(v) FROM (VALUES (CASE WHEN x > 0 THEN x ELSE 0 END), (60)) AS c(v))',
-            $d->clamp('x', 0, 60)
+            'CASE WHEN x < 0 THEN 0 WHEN x > 60 THEN 60 ELSE x END',
+            $d->clamp('x', 0, 60),
+            'No subquery: the reports SUM() this expression, and SQL Server refuses an aggregate over a subquery.'
         );
         $this->assertSame(
             'CASE WHEN a IS NULL OR b IS NULL THEN NULL WHEN a >= b THEN a ELSE b END',
             $d->greatest('a', 'b')
         );
 
-        $this->expectException(LogicException::class);
-        $d->groupConcatDistinct('x');
+        $this->assertSame('STRING_AGG(CAST(x AS NVARCHAR(MAX)), CHAR(31))', $d->groupConcatDistinct('x'));
+        $this->assertSame('Algebra, biology', $d->distinctList("biology\x1FAlgebra\x1Fbiology"));
+        $this->assertNull($d->distinctList(null));
+        $this->assertSame('b, a, b', (new ReportSqlDialect(new MySQLPlatform()))->distinctList('b, a, b'));
+    }
+
+    public function testOracleExpressions(): void
+    {
+        $d = new ReportSqlDialect(new OraclePlatform());
+        $this->assertSame("TO_CHAR(login_date, 'YYYY-MM')", $d->dateFormat('login_date', '%Y-%m'));
+        $this->assertSame("TO_CHAR(login_date, 'YYYY-MM-DD HH24:')", $d->dateFormat('login_date', '%Y-%m-%d %H:'));
+        $this->assertSame(
+            "TO_CHAR(MOD(TO_NUMBER(TO_CHAR(login_date, 'J')) + 1, 7))",
+            $d->dateFormat('login_date', '%w'),
+            'The weekday must not depend on the territory of the session: 0 is Sunday, as in MySQL.'
+        );
+        $this->assertSame('ROUND((CAST(b AS DATE) - CAST(a AS DATE)) * 86400)', $d->secondsBetween('a', 'b'));
+        $this->assertSame('LEAST(GREATEST(x, 0), 60)', $d->clamp('x', 0, 60));
+        $this->assertSame('GREATEST(a, b)', $d->greatest('a', 'b'));
+        $this->assertSame("TRIM(COALESCE(a, '') || ' ' || COALESCE(b, ''))", $d->concatWords('a', 'b'));
+        $this->assertSame("(DATE '1970-01-01' + t / 86400)", $d->fromUnixTime('t'));
+        $this->assertSame("LISTAGG(DISTINCT x, ', ') WITHIN GROUP (ORDER BY x)", $d->groupConcatDistinct('x'));
+
+        $this->expectException(InvalidArgumentException::class);
+        $d->dateFormat('a', '%Y-%w');
     }
 
     public function testUnknownPlatformIsRejected(): void
     {
-        $d = new ReportSqlDialect(new OraclePlatform());
+        $d = new ReportSqlDialect(new DB2Platform());
         $this->expectException(LogicException::class);
         $d->secondsBetween('a', 'b');
     }
@@ -143,13 +168,13 @@ class ReportSqlDialectTest extends TestCase
     public function testUnknownPlatformIsRejectedForDateFormat(): void
     {
         $this->expectException(LogicException::class);
-        (new ReportSqlDialect(new OraclePlatform()))->dateFormat('a', '%Y');
+        (new ReportSqlDialect(new DB2Platform()))->dateFormat('a', '%Y');
     }
 
     public function testUnknownPlatformIsRejectedForClamp(): void
     {
         $this->expectException(LogicException::class);
-        (new ReportSqlDialect(new OraclePlatform()))->clamp('a', 0, 1);
+        (new ReportSqlDialect(new DB2Platform()))->clamp('a', 0, 1);
     }
 
     public function testColumnsAreValidated(): void

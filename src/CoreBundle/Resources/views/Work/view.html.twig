@@ -31,7 +31,7 @@
                             </span>
                         </span>
 
-                            <span class="inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-medium {% if is_reviewed %}bg-success-light text-gray-90{% else %}bg-warning-light text-gray-90{% endif %}">
+                            <span class="inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-medium {% if is_reviewed %}bg-success text-white{% else %}bg-warning text-gray-90{% endif %}">
                             <span class="mdi {% if is_reviewed %}mdi-check-circle-outline{% else %}mdi-clock-outline{% endif %} text-base" aria-hidden="true"></span>
                             <span>
                                 {% if is_reviewed %}
@@ -43,7 +43,7 @@
                         </span>
 
                             {% if sent_date_label is defined and sent_date_label is not empty %}
-                                <span class="inline-flex items-center gap-2 rounded-full bg-info-light px-3 py-1 text-sm font-medium text-gray-90">
+                                <span class="inline-flex items-center gap-2 rounded-full bg-support-1 px-3 py-1 text-sm font-medium text-gray-90">
                                 <span class="mdi mdi-calendar-clock text-base" aria-hidden="true"></span>
                                 <span>{{ sent_date_label|e }}</span>
                             </span>

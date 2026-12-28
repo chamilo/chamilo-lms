@@ -61,8 +61,7 @@
   // ---- optional: progress bar style used inside the “Graphic” column ----
   .sr-progress {
     // outer track
-    background: rgb(var(--color-info-base) / 0.1);
-    border: 1px solid rgb(var(--color-info-base) / 0.3);
+    @apply bg-support-1 border border-primary-border;
     height: 10px;
     position: relative;
     border-radius: 4px;

@@ -1268,6 +1268,9 @@ msgstr "Botón de fin d'eserciciu"
 msgid "Hide question title"
 msgstr "Anubrir títulu de la pregunta"
 
+msgid "Hide question type"
+msgstr "Anubrir el tipu de entruga"
+
 msgid "Question selection type"
 msgstr "Triba de seleición de pregunta"
 
@@ -1387,6 +1390,9 @@ msgstr "Vista mensual"
 
 msgid "Weekly"
 msgstr "Vista selmanal"
+
+msgid "At once"
+msgstr "D'una vegada"
 
 msgid "Daily"
 msgstr "Vista diaria"
@@ -3679,6 +3685,9 @@ msgstr "Descomprimir archivu (.zip) nel servidor"
 
 msgid "Export as SCORM"
 msgstr "Esportación SCORM"
+
+msgid "Export as SCORM (offline)"
+msgstr "Esportar como SCORM (ensin conexón)"
 
 msgid "All day"
 msgstr "Tou'l día"
@@ -6391,6 +6400,9 @@ msgstr "Criar esportación especial completa"
 
 msgid "Special let me select items"
 msgstr "Seleicionar los componentes"
+
+msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
+msgstr "Los documentos que son borradores (non publicaos) inclúyense na esportación: el so nome de ficheru acaba en (#) enantes de la estensión."
 
 msgid "Allow coaches to edit inside course sessions"
 msgstr "Permitir a los tutores editar dientro de los cursos de les sesiones"
@@ -14381,6 +14393,9 @@ msgstr "Biblioteques y funciones que'l servidor tien de tener pa poder usar Cham
 msgid "PHP version"
 msgstr "Versión PHP"
 
+msgid "PHP server API (how PHP is run by the web server)"
+msgstr "API del sirvidor PHP (cómo executa PHP el sirvidor web)"
+
 msgid "Support"
 msgstr "disponible"
 
@@ -20596,6 +20611,9 @@ msgstr "Revisa'l to correu-ylléutricu y sigue les instruiciones."
 
 msgid "Link expired, please try again."
 msgstr "Enllace caíu, por favor inténtalo de nuevu."
+
+msgid "This link has expired. Please use the link in the most recent notification email."
+msgstr "Esti enllaz caducó. Usa l'enllaz del corréu de notificación más recién."
 
 msgid "Instructions for the password change procedure"
 msgstr "Instruiciones pal procesu de cambiu de contraseña"
@@ -30123,6 +30141,12 @@ msgstr "Unviar detalles d'accesu al usuariu por corréu"
 msgid "Course sent to"
 msgstr "Cursu unviáu a"
 
+msgid "Resend invitation"
+msgstr "Reunviar invitación"
+
+msgid "Invitation resent to"
+msgstr "Invitación reunviada a"
+
 msgid "An error occurred while sending the course."
 msgstr "He produciu un error mentres s'unviaba'l cursu."
 
@@ -32966,6 +32990,12 @@ msgstr "Al aceptar esta convidación, quedarás vinculáu al usuariu solicitante
 
 msgid "Showing %d of approximately %d result(s) for %s."
 msgstr "Amosando %d de aproximadamente %d resultáu(s) pa %s."
+
+msgid "%d/%d items match your search."
+msgstr "%d/%d elementos concasen cola to busca."
+
+msgid "Showing %d of %d result(s) for %s."
+msgstr "Amosando %d de %d resultáu(os) pa %s."
 
 msgid "Showing %d accessible result(s) for %s."
 msgstr "Amosando %d resultáu(s) accesibles pa %s."
@@ -38358,6 +38388,9 @@ msgstr "Seleicione un tipu de entruga pa crear una entruga."
 msgid "Click to preview"
 msgstr "Clic pa previsualizar"
 
+msgid "Thresholds need to be set for the question validation to work."
+msgstr "Hai qu'afitar umbrales pa que funcione la validación de la entruga."
+
 msgid "Hide preview"
 msgstr "Anubrir previsualización"
 
@@ -41553,8 +41586,29 @@ msgstr "Clave del campu extra d'usuariu pa usar al buscar y nomar sesiones dende
 msgid "JSON configuration for search prefilter fields."
 msgstr "Configuración JSON pa campos de prefiltru de busca."
 
-msgid "This records the migrations your database already carries, and leaves the newer ones pending so the update can execute them. Your data is not modified."
-msgstr "Esto rexistra les migraciones que yá tien la to base de datos y dexa les más nueves pendientes pa que l'actualización pueda executales. Los tos datos nun se modifiquen."
+msgid "Fill in the migration history"
+msgstr "Completar l'historial de migración"
+
+msgid "Fill in the history"
+msgstr "Completar l'historial"
+
+msgid "Doctrine, which runs the updates of Chamilo, needs a record in the version table for every migration applied to the database. Chamilo 2.0 and 3.0.0 created the database without these records, so the next update would try to apply every migration again over your current database."
+msgstr "Doctrine, que executa les actualizaciones de Chamilo, precisa un rexistru na tabla de versiones por cada migración aplicada a la base de datos. Chamilo 2.0 y 3.0.0 crearon la base de datos ensin esos rexistros, asina que la siguiente actualización intentaría aplicar de nuevu toles migraciones sobre la to base de datos actual."
+
+msgid "Your database structure already includes the changes of %s migrations."
+msgstr "La estructura de la to base de datos yá inclúi los cambeos de %s migraciones."
+
+msgid "The changes of %s newer migrations are not applied yet."
+msgstr "Los cambeos de %s migraciones más nueves entá nun tán aplicaos."
+
+msgid "This action adds the %s missing records to the version table. These migrations are not executed again, and your data is not modified."
+msgstr "Esta aición amiesta los %s rexistros que falten a la tabla de versiones. Estes migraciones nun se vuelven a executar y los tos datos nun se camuden."
+
+msgid "After this action, the update applies only the %s pending migrations."
+msgstr "Tres d'esta aición, l'actualización aplica namás les %s migraciones pendientes."
+
+msgid "After this action, your platform is up to date, and future updates work normally."
+msgstr "Tres d'esta aición, la to plataforma ta al día y les actualizaciones futures funcionen con normalidá."
 
 msgid "%s migrations recorded. Your platform can now be updated normally."
 msgstr "%s migraciones rexistraes. La to plataforma agora pue anovase de forma normal."
@@ -41562,11 +41616,23 @@ msgstr "%s migraciones rexistraes. La to plataforma agora pue anovase de forma n
 msgid "%s migrations recorded, and %s are still pending. Run the update to execute them."
 msgstr "%s migraciones rexistraes, y %s siguen pendientes. Executa l'actualización pa executales."
 
-msgid "No migration history: click to fix (or updates might break)"
-msgstr "Ensin historial de migración: fai clic pa iguar (o les actualizaciones podrían romper)"
+msgid "Migration history is empty: fill in the missing records"
+msgstr "L'historial de migración ta baleru: completa los rexistros que falten"
+
+msgid "Migration history is inconsistent: %s. Review it before you run the update"
+msgstr "L'historial de migración ye inconsistente: %s. Revísalu enantes d'executar l'actualización"
+
+msgid "%s migrations older than the last executed one are not recorded"
+msgstr "%s migraciones más antigües que la última executada nun tán rexistraes"
+
+msgid "%s records match no migration of this version"
+msgstr "%s rexistros nun concasen con nenguna migración d'esta versión"
 
 msgid "Migration history is recorded"
 msgstr "L'historial de migraciones ta rexistráu"
+
+msgid "%s migrations pending: execute them from the command line"
+msgstr "%s migraciones pendientes: execútales dende la llinia de comandos"
 
 msgid "%s is present in the project root: delete it to close the upgrade endpoints"
 msgstr "%s ta presente na raigañu del proyeutu: desanícialu pa zarrar los puntos d'anovación"
@@ -43182,6 +43248,1464 @@ msgstr "cursu"
 
 msgid "You have been enrolled in %s"
 msgstr "Matriculáronte en %s"
+
+msgid "Delete CMS pages"
+msgstr "Desaniciar páxines CMS"
+
+msgid "The following page will be deleted:"
+msgstr "Va desaniciase la páxina siguiente:"
+
+msgid "Pages in different languages are not automatically linked. Select only related pages."
+msgstr "Les páxines n'idiomes distintos nun s'enllacen automáticamente. Seleiciona namás les páxines rellacionaes."
+
+msgid "Select additional pages from other languages"
+msgstr "Seleicionar páxines adicionales d'otros idiomes"
+
+msgid "No other language pages were found in this category."
+msgstr "Nun s'atoparon páxines n'otros idiomes nesta categoría."
+
+msgid "Other language pages could not be loaded. You can still delete only the current page."
+msgstr "Nun se pudieron cargar les páxines n'otros idiomes. Entá pues desaniciar namás la páxina actual."
+
+msgid "Selected pages to delete:"
+msgstr "Páxines seleicionaes pa desaniciar:"
+
+msgid "Delete selected pages"
+msgstr "Desaniciar les páxines seleicionaes"
+
+msgid "The following pages will be deleted:"
+msgstr "Van desaniciase les páxines siguientes:"
+
+msgid "A maximum of 100 pages can be deleted at once."
+msgstr "Pue desaniciase un máximu de 100 páxines d'una vegada."
+
+msgid "Chart color palette"
+msgstr "Paleta de colores del gráficu"
+
+msgid "Upload a .color file to customize chart colors in the current visual theme."
+msgstr "Xube un ficheru .color pa personalizar los colores de los gráficos nel tema visual actual."
+
+msgid "One color per line: R,G,B,Alpha (RGB 0-255, Alpha 0-100; maximum 256 colors)."
+msgstr "Un color por llinia: R,G,B,Alpha (RGB 0-255, Alpha 0-100; máximu 256 colores)."
+
+msgid "Custom chart palette"
+msgstr "Paleta de gráficos personalizada"
+
+msgid "Default chart palette"
+msgstr "Paleta de gráficos predeterminada"
+
+msgid "Upload chart palette"
+msgstr "Xubir paleta de gráficos"
+
+msgid "Restore default palette"
+msgstr "Restaurar la paleta predeterminada"
+
+msgid "Remove chart palette"
+msgstr "Quitar la paleta de gráficos"
+
+msgid "Restore the default chart palette for this theme?"
+msgstr "¿Restaurar la paleta de gráficos predeterminada pa esti tema?"
+
+msgid "Chart palette uploaded"
+msgstr "Paleta de gráficos xubida"
+
+msgid "Default chart palette restored"
+msgstr "Paleta de gráficos predeterminada restaurada"
+
+msgid "Select a .color file smaller than 16 KB."
+msgstr "Seleiciona un ficheru .color de menos de 16 KB."
+
+msgid "The active visual theme has no assets directory. Install its theme files or select another theme to upload a chart palette."
+msgstr "El tema visual activu nun tien direutoriu d'activos. Instala los sos ficheros de tema o seleiciona otru tema pa xubir una paleta de gráficos."
+
+msgid "Selecting a color theme only previews its colors. Click 'Select as current theme' to activate it."
+msgstr "Seleicionar un tema de color namás previsualiza los sos colores. Calca «Seleicionar como tema actual» pa activalu."
+
+msgid "Chart palettes and logos belong to the active visual theme, not the previewed color theme."
+msgstr "Les paletes de gráficos y los llogotipos pertenecen al tema visual activu, non al tema de color previsualizáu."
+
+msgid "Color theme (preview)"
+msgstr "Tema de color (previsualización)"
+
+msgid "The themes storage is not writable. Check its file permissions before saving."
+msgstr "L'almacenamientu de temes nun ye escribible. Comprueba los permisos de ficheru enantes de guardar."
+
+msgid "The recording will be saved with the correction."
+msgstr "La grabación guardaráse cola correición."
+
+msgid "Create linked exercise"
+msgstr "Crear exerciciu enllazáu"
+
+msgid "Questions will be shared between both exercises. Editing a shared question affects both exercises. Continue?"
+msgstr "Les entrugues van compartise ente dambos exercicios. Editar una entruga compartida afeuta a dambos exercicios. ¿Siguir?"
+
+msgid "Linked exercise created"
+msgstr "Exerciciu enllazáu creáu"
+
+msgid "My Files: total storage quota per user (MB)"
+msgstr "Los mios ficheros: cuota total d'almacenamientu por usuariu (MB)"
+
+msgid "Maximum total size in MB of personal files owned by each user. 0 means unlimited. This does not affect course quotas or BuyCourses benefits."
+msgstr "Tamañu máximu total en MB de los ficheros personales de cada usuariu. 0 significa ensin llende. Esto nun afeuta a les cuotes del cursu nin a los beneficios de BuyCourses."
+
+msgid "Dropbox: total storage quota per user (MB)"
+msgstr "Dropbox: cuota total d'almacenamientu por usuariu (MB)"
+
+msgid "Maximum combined size of files uploaded by one user across courses. 0 means unlimited. Recipients do not incur a second charge."
+msgstr "Tamañu máximu combináu de los ficheros xubíos por un usuariu nos cursos. 0 significa ensin llende. Los destinatarios nun incuren nuna segunda carga."
+
+msgid "Dropbox: total storage quota per course (MB)"
+msgstr "Dropbox: cuota total d'almacenamientu por cursu (MB)"
+
+msgid "Maximum combined size of Dropbox files for one course, including sessions. 0 means unlimited. Separate from the Documents course quota."
+msgstr "Tamañu máximu combináu de los ficheros de Dropbox d'un cursu, incluyendo les sesiones. 0 significa ensin llende. Separáu de la cuota de Documentos del cursu."
+
+msgid "Dropbox storage quotas are enabled. Please upload files from the new Dropbox interface."
+msgstr "Les cuotes d'almacenamientu de Dropbox tán habilitaes. Por favor, xube los ficheros dende la nueva interfaz de Dropbox."
+
+msgid "Your Dropbox storage quota has been reached. Delete some sent files or contact an administrator to increase the limit."
+msgstr "Algamóse la to cuota d'almacenamientu de Dropbox. Desanicia dalgunos ficheros unviaos o contauta con un alministrador pa aumentar el llímite."
+
+msgid "The Dropbox storage quota for this course has been reached. Delete some sent files or contact a teacher or administrator."
+msgstr "Algamóse la cuota d'almacenamientu de Dropbox d'esti cursu. Desanicia dalgunos ficheros unviaos o contauta con un profesor o alministrador."
+
+msgid "This file exceeds the maximum size allowed for Dropbox. Choose a smaller file."
+msgstr "Esti ficheru supera'l tamañu máximu permitíu pa Dropbox. Escueyi un ficheru más pequeñu."
+
+msgid "Show maximum score per question during the test"
+msgstr "Amosar la puntuación máxima por entruga mientres la prueba"
+
+msgid "Expired certificates"
+msgstr "Certificaos caducaos"
+
+msgid "Disable account"
+msgstr "Desactivar cuenta"
+
+msgid "Disable selected accounts"
+msgstr "Desactivar les cuentes seleicionaes"
+
+msgid "Are you sure you want to disable the selected accounts?"
+msgstr "¿Tas seguru de que quies desactivar les cuentes seleicionaes?"
+
+msgid "Disabled users cannot sign in until an administrator reactivates their account."
+msgstr "Los usuarios desactivaos nun puen aniciar sesión fasta qu'un alministrador reactive la so cuenta."
+
+msgid "SVG only (maximum 256 KB)"
+msgstr "Namái SVG (máximu 256 KB)"
+
+msgid "The web updater must temporarily write to the whole Chamilo installation at %s to replace application code. Grant the web server write access only for the update, then restore restricted ownership and permissions. Do not use chmod 777."
+msgstr "L'actualizador web tien d'escribir temporalmente en tola instalación de Chamilo en %s pa sustituyir el códigu de l'aplicación. Concede al sirvidor web accesu d'escritura namái pa l'actualización y dempués restaura la propiedá y los permisos restrinxíos. Nun uses chmod 777."
+
+msgid "Example Linux command (review before running): %s"
+msgstr "Exemplu de comandu Linux (revisa enantes d'executar): %s"
+
+msgid "Composer dependencies have changed or vendor/autoload.php is missing. The web updater deliberately preserves vendor/ and cannot finish this update without matching PHP dependencies. Deploy them separately as the deployment owner; do not run Composer as the web server user."
+msgstr "Les dependencies de Composer camudaron o falta vendor/autoload.php. L'actualizador web caltién deliberadamente vendor/ y nun pue terminar esta actualización ensin les dependencies PHP correspondientes. Despliégales por separtáu como propietariu del despliegue; nun executes Composer como usuariu del sirvidor web."
+
+msgid "The staged update does not contain compiled frontend entrypoints. Use a release package with public/build assets; Yarn is not required on a correctly packaged production server."
+msgstr "L'actualización preparada nun contién los puntos d'entrada del frontend compilaos. Usa un paquete de llanzamientu con activos public/build; Yarn nun ye necesariu nun sirvidor de producción empaquetáu correutamente."
+
+msgid "The update package requires additional deployment steps before the installation can be considered complete. Review the warnings and install a complete release package."
+msgstr "El paquete d'actualización rique pasos adicionales de despliegue enantes de que la instalación pueda considerase completa. Revisa los avisos ya instala un paquete de llanzamientu completu."
+
+msgid "The PHP CLI used by the web updater is missing the mbstring extension (mb_ord, mb_strlen or mb_detect_encoding). Install or enable mbstring for the CLI PHP version, check php --ini and php -m, then retry cache:clear."
+msgstr "La CLI de PHP usada pol actualizador web nun tien la estensión mbstring (mb_ord, mb_strlen o mb_detect_encoding). Instala o activa mbstring pa la versión CLI de PHP, comprueba php --ini y php -m, y dempués vuelve a intentar cache:clear."
+
+msgid "Temporary update permissions"
+msgstr "Permisos temporales d'actualización"
+
+msgid "The web server must temporarily write to the Chamilo code to apply this update. Review the actual installation path and account before running commands. Never use chmod 777."
+msgstr "El sirvidor web tien d'escribir temporalmente nel códigu de Chamilo p'aplicar esta actualización. Revisa la ruta real d'instalación y la cuenta enantes d'executar comandos. Enxamás uses chmod 777."
+
+msgid "Restore permissions after the update"
+msgstr "Restaurar permisos dempués de l'actualización"
+
+msgid "These commands use the original root and var directory owners captured at the first apply-plan check. They are examples only: do not run recursive ownership changes on installations with mixed file ownership. Restore ACLs and file modes separately if necessary."
+msgstr "Estos comandos usen los propietarios orixinales del direutoriu raíz y var capturaos na primera comprobación d'apply-plan. Son namái exemplos: nun executes cambeos recursivos de propiedá n'instalaciones con propiedá mista de ficheros. Restaura los ACL y los modos de ficheru por separtáu si ye necesariu."
+
+msgid "The original ownership snapshot could not be saved. Record ownership manually before changing permissions."
+msgstr "Nun pudo guardase la captura orixinal de propiedá. Rexistra la propiedá manualmente enantes de camudar los permisos."
+
+msgid "Only use these example commands if the installation originally had uniform ownership. Restore any mixed ownership or ACLs from your own backup."
+msgstr "Usa estos comandos d'exemplu namái si la instalación tenía orixinalmente propiedá uniforme. Restaura cualquier propiedá mista o ACL dende la to propia copia de seguridá."
+
+msgid "Database migrations can modify the database. Select them only after confirming backups and permissions."
+msgstr "Les migraciones de base de datos puen modificar la base de datos. Seleiciónales namái dempués de confirmar les copies de seguridá y los permisos."
+
+msgid "These commands can modify the cache or the database. Confirm backups before continuing."
+msgstr "Estos comandos puen modificar la caché o la base de datos. Confirma les copies de seguridá enantes de siguir."
+
+msgid "I understand that database migrations can modify the database."
+msgstr "Entiendo que les migraciones de base de datos puen modificar la base de datos."
+
+msgid "Post-apply actions are blocked because the release package readiness checks failed. Resolve those errors and review post-apply checks again."
+msgstr "Les aiciones posteriores a l'aplicación tán bloquiaes porque fallaron les comprobaciones de preparación del paquete de llanzamientu. Resuelve esos errores y vuelve a revisar les comprobaciones posteriores a l'aplicación."
+
+msgid "The import finished, but some content could not be restored: %s"
+msgstr "La importación terminó, pero dalgún conteníu nun pudo restaurase: %s"
+
+msgid "SCORM learning paths were not imported. To import them, enable SCORM import within course import in the learning path settings."
+msgstr "Nun s'importaron les rutes d'aprendizaxe SCORM. Pa importales, activa la importación SCORM dientro de la importación del cursu nos axustes de la ruta d'aprendizaxe."
+
+msgid "Number of users by language"
+msgstr "Númberu d'usuarios por llingua"
+
+msgid "All languages"
+msgstr "Toles llingües"
+
+msgid "Select a ZIP file smaller than 10 MB."
+msgstr "Seleiciona un ficheru ZIP menor de 10 MB."
+
+msgid "Color theme imported"
+msgstr "Tema de color importáu"
+
+msgid "Theme renamed"
+msgstr "Tema renomáu"
+
+msgid "Delete color theme"
+msgstr "Desaniciar tema de color"
+
+msgid "Delete this theme permanently? This is only possible when it is not in use."
+msgstr "¿Desaniciar esti tema de forma permanente? Namái ye posible cuando nun ta n'usu."
+
+msgid "Theme deleted"
+msgstr "Tema desaniciáu"
+
+msgid "Import color theme ZIP"
+msgstr "Importar ZIP de tema de color"
+
+msgid "New theme name"
+msgstr "Nome del nuevu tema"
+
+msgid "Import theme ZIP"
+msgstr "Importar tema ZIP"
+
+msgid "Export theme ZIP"
+msgstr "Esportar tema ZIP"
+
+msgid "Rename theme"
+msgstr "Renomar tema"
+
+msgid "Delete theme"
+msgstr "Desaniciar tema"
+
+msgid "Certificates whose validity period has ended."
+msgstr "Certificaos que'l so periodu de validez finó."
+
+msgid "External ID"
+msgstr "ID esternu"
+
+msgid "Generate TXT"
+msgstr "Xenerar TXT"
+
+msgid "Generate XLSX"
+msgstr "Xenerar XLSX"
+
+msgid "Allow inviting non-friends to social groups"
+msgstr "Permitir convidar a non amigos a grupos sociales"
+
+msgid "By default (off), the admin or moderator of a social group can only invite their own friends to it. Enable this to let them invite any user of the platform."
+msgstr "Por defeutu (desactiváu), l'alministrador o moderador d'un grupu social namái pue convidar a los sos propios amigos. Activa esto pa permitir-yos convidar a cualesquier usuariu de la plataforma."
+
+msgid "Some of the selected users cannot be invited and were skipped"
+msgstr "Dalgunos de los usuarios seleicionaos nun se puen convidar y saltáronse"
+
+msgid "Your first message in this thread must contain at least %d words (currently %d)."
+msgstr "El to primer mensaxe nesti filu ha contener polo menos %d pallabres (anguaño %d)."
+
+msgid "Your next messages in this thread must contain at least %d words (currently %d)."
+msgstr "Los tos siguientes mensaxes nesti filu han contener polo menos %d pallabres (anguaño %d)."
+
+msgid "Share of the thread's posts"
+msgstr "Parte de les espublizaciones del filu"
+
+msgid "AI course analyzer is disabled for this course."
+msgstr "L'analizador de cursos con IA ta desactiváu pa esti cursu."
+
+msgid "AI-assisted skills mapping"
+msgstr "Mapéu de competencies asistíu por IA"
+
+msgid "Add selected skills to referential and Gradebook"
+msgstr "Amestar les competencies seleicionaes al referencial y al Gradebook"
+
+msgid "Analyzing course, please wait…"
+msgstr "Analizando'l cursu, espera por favor…"
+
+msgid "Back to AI course analyzer"
+msgstr "Volver al analizador de cursos con IA"
+
+msgid "Course content and existing skills may be sent to an external AI provider. Only continue if sharing is authorized."
+msgstr "El conteníu del cursu y les competencies esistentes puen unviase a un fornidor esternu d'IA. Sigue namái si ta autorizáu'l compartimientu."
+
+msgid "Criteria"
+msgstr "Criterios"
+
+msgid "Existing skill"
+msgstr "Competencia esistente"
+
+msgid "Match course content with existing skills or propose new skills for administrator approval."
+msgstr "Facer casar el conteníu del cursu con competencies esistentes o proponer competencies nueves pa l'aprobación del alministrador."
+
+msgid "New skill"
+msgstr "Competencia nueva"
+
+msgid "Only a platform administrator can create new skills."
+msgstr "Namái un alministrador de la plataforma pue crear competencies nueves."
+
+msgid "Parent skill"
+msgstr "Competencia padre"
+
+msgid "Review all suggestions before adding skills. AI suggestions never change the referential automatically."
+msgstr "Revisa toles suxerencies enantes d'amestar competencies. Les suxerencies de la IA nunca camuden el referencial automáticamente."
+
+msgid "Review suggested skills"
+msgstr "Revisar competencies suxeríes"
+
+msgid "Suggest skills for this course"
+msgstr "Suxerir competencies pa esti cursu"
+
+msgid "The selected session is used for analysis. Approved skills are attached to the main course Gradebook."
+msgstr "La sesión seleicionada úsase pal análisis. Les competencies aprobaes axúntense al Gradebook principal del cursu."
+
+msgid "You can review suggestions, but you do not have permission to assign skills to Gradebook."
+msgstr "Pues revisar les suxerencies, pero nun tienes permisu p'asignar competencies al Gradebook."
+
+msgid "Invalid JSON syntax"
+msgstr "Sintaxis JSON non válida"
+
+msgid "Conversations"
+msgstr "Conversaciones"
+
+msgid "Published and archived trees are read-only. To make changes, duplicate the tree, edit the new draft, and publish it. Publishing a new tree automatically archives the previously published tree for the same portal."
+msgstr "Los árboles espublizaos y archivaos son de namái llectura. Pa facer cambeos, duplica l'árbol, edita el borrador nuevu y espublízalu. Espublizar un árbol nuevu archiva automáticamente l'árbol espublizáu anteriormente pal mesmu portal."
+
+msgid "Use View conversations on any tree to review its conversation logs, even when the count is zero."
+msgstr "Usa Ver conversaciones en cualesquier árbol pa revisar los sos rexistros de conversación, inclusive cuando la cantidá ye cero."
+
+msgid "Download an example file, edit its questions and options, then import it. The examples work without an existing ticket project; add ticket escalation after importing if needed."
+msgstr "Descarga un ficheru d'exemplu, edita les sos entrugues y opciones y dempués impórtalu. Los exemplos funcionen ensin un proyeutu de tickets esistente; amiesta l'escaláu de tickets dempués d'importar si fai falta."
+
+msgid "Download JSON example"
+msgstr "Descargar exemplu JSON"
+
+msgid "Download CSV example"
+msgstr "Descargar exemplu CSV"
+
+msgid "Page backgrounds"
+msgstr "Fondos de páxina"
+
+msgid "Images shown at the bottom of some pages, repeated horizontally. Upload a PNG, JPEG or WebP image (2 MB maximum) to replace one, or hide it."
+msgstr "Imáxenes amosaes na parte inferior de delles páxines, repitíes en horizontal. Xubi una imaxe PNG, JPEG o WebP (2 MB máximo) pa sustituyir una, o anubrila."
+
+msgid "Uploaded image"
+msgstr "Imaxe xubida"
+
+msgid "Image of the theme"
+msgstr "Imaxe del tema"
+
+msgid "Restore the image of the theme"
+msgstr "Restaurar la imaxe del tema"
+
+msgid "Select a PNG, JPEG or WebP image smaller than 2 MB."
+msgstr "Seleiciona una imaxe PNG, JPEG o WebP menor de 2 MB."
+
+msgid "Delete the uploaded image and restore the image of the theme?"
+msgstr "¿Desaniciar la imaxe xubida y restaurar la imaxe del tema?"
+
+msgid "Theme image restored"
+msgstr "Imaxe del tema restaurada"
+
+msgid "Login page (visitors who are not signed in)"
+msgstr "Páxina d'aniciu de sesión (visitantes que nun aniciaron sesión)"
+
+msgid "Interface of signed-in users"
+msgstr "Interfaz de los usuarios con sesión aniciada"
+
+msgid "Too many results. Please refine your search."
+msgstr "Demasiaos resultaos. Por favor, refina la to busca."
+
+msgid "Password fortress: visual preview"
+msgstr "Fortaleza de contraseña: vista previa visual"
+
+msgid "Try an example password to explore the visual indicator. Do not enter a real password here."
+msgstr "Prueba un exemplu de contraseña pa esplorá el indicador visual. Nun introduz equí una contraseña real."
+
+msgid "Example password"
+msgstr "Exemplu de contraseña"
+
+msgid "Show or hide example password"
+msgstr "Amosar o anubrir l'exemplu de contraseña"
+
+msgid "Illustration only. Passwords are not submitted or stored, and the existing security rules still apply."
+msgstr "Namás ilustración. Les contraseñes nun se unvien nin se guarden, y siguen aplicándose les regles de seguridá esistentes."
+
+msgid "Illustration only. The configured password policy is enforced by the existing form validation."
+msgstr "Namás ilustración. La política de contraseñes configurada aplícase cola validación esistente del formulariu."
+
+msgid "Unprotected"
+msgstr "Desprotegíu"
+
+msgid "Fence"
+msgstr "Valla"
+
+msgid "Palisade"
+msgstr "Empalizada"
+
+msgid "Stone walls"
+msgstr "Muros de piedra"
+
+msgid "Castle"
+msgstr "Castiellu"
+
+msgid "Fortified castle"
+msgstr "Castiellu fortificáu"
+
+msgid "Visual guide only"
+msgstr "Guía visual namás"
+
+msgid "Treasure stolen"
+msgstr "Tesoriu robáu"
+
+msgid "Attack blocked"
+msgstr "Ataque bloquiáu"
+
+msgid "Automation"
+msgstr "Automatización"
+
+msgid "Configure actions to run when the course opens or closes."
+msgstr "Configura aiciones pa executar cuando s'abra o se zarre'l cursu."
+
+msgid "Course opens now"
+msgstr "El cursu ábrese agora"
+
+msgid "Course ends now"
+msgstr "El cursu acaba agora"
+
+msgid "Add action"
+msgstr "Amestar aición"
+
+msgid "Configured actions"
+msgstr "Aiciones configuraes"
+
+msgid "No actions configured"
+msgstr "Nun hai aiciones configuraes"
+
+msgid "Make content visible"
+msgstr "Facer visible'l conteníu"
+
+msgid "Make content invisible"
+msgstr "Facer invisible'l conteníu"
+
+msgid "Send survey invitation"
+msgstr "Unviar invitación a la encuesta"
+
+msgid "Send certificates to students"
+msgstr "Unviar certificados a los estudiantes"
+
+msgid "Change course visibility"
+msgstr "Camudar la visibilidá del cursu"
+
+msgid "Execute the configured course actions now? Completed actions will not run again."
+msgstr "¿Executar agora les aiciones del cursu configuraes? Les aiciones completaes nun van volver executase."
+
+msgid "Unable to load automation"
+msgstr "Nun se pudo cargar l'automatización"
+
+msgid "Automation action failed"
+msgstr "Falló l'aición d'automatización"
+
+msgid "pending"
+msgstr "pendiente"
+
+msgid "running"
+msgstr "n'execución"
+
+msgid "success"
+msgstr "ésitu"
+
+msgid "This action is already configured."
+msgstr "Esta aición yá ta configurada."
+
+msgid "Personality survey"
+msgstr "Encuesta de personalidá"
+
+msgid "Personality surveys use preference categories and do not generate grades."
+msgstr "Les encuestes de personalidá usen categoríes de preferencia y nun xeneren notes."
+
+msgid "Personality categories"
+msgstr "Categoríes de personalidá"
+
+msgid "Define preference categories before adding personality questions. Each answer option must belong to a category."
+msgstr "Define les categoríes de preferencia enantes d'amestar preguntes de personalidá. Cada opción de respuesta tien de pertenecer a una categoría."
+
+msgid "Personality category"
+msgstr "Categoría de personalidá"
+
+msgid "Select a personality category for every answer option. The survey will display a preference profile, not a grade."
+msgstr "Seleiciona una categoría de personalidá pa cada opción de respuesta. La encuesta amosará un perfil de preferencies, non una nota."
+
+msgid "Every personality option must have a valid category."
+msgstr "Cada opción de personalidá tien de tener una categoría válida."
+
+msgid "Could not add category"
+msgstr "Nun se pudo amestar la categoría"
+
+msgid "Category choice"
+msgstr "Eleición de categoría"
+
+msgid "Most / least agreement"
+msgstr "Más / menos d'alcuerdu"
+
+msgid "Agreement scale"
+msgstr "Escala d'alcuerdu"
+
+msgid "Preference ranking"
+msgstr "Clasificación de preferencies"
+
+msgid "Survey type"
+msgstr "Tipu d'encuesta"
+
+msgid "Preference scores are descriptive, not grades or a clinical assessment."
+msgstr "Les puntuaciones de preferencia son descriptives, non notes nin una evaluación clínica."
+
+msgid "Preference score"
+msgstr "Puntuación de preferencia"
+
+msgid "Your personality profile"
+msgstr "El to perfil de personalidá"
+
+msgid "Personality profile — all learners"
+msgstr "Perfil de personalidá — tolos aprendices"
+
+msgid "Most like me"
+msgstr "Lo que más se paez a min"
+
+msgid "Least like me"
+msgstr "Lo que menos se paez a min"
+
+msgid "Use the arrows to rank these options from most to least preferred."
+msgstr "Usa les fleches pa ordenar estes opciones de más a menos preferíes."
+
+msgid "Select rating"
+msgstr "Seleicionar valoración"
+
+msgid "Download configuration for debugging"
+msgstr "Descargar configuración pa depuración"
+
+msgid "The download excludes confidential values. Review the file before sharing it."
+msgstr "La descarga esclúi valores confidenciales. Revisa'l ficheru enantes de compartilu."
+
+msgid "The selected file is empty."
+msgstr "El ficheru seleicionáu ta vacíu."
+
+msgid "ZIP uploads are unavailable on this server."
+msgstr "Les xubes ZIP nun tán disponibles nesti sirvidor."
+
+msgid "The selected ZIP file is invalid."
+msgstr "El ficheru ZIP seleicionáu nun ye válidu."
+
+msgid "The selected ZIP file contains no non-empty files."
+msgstr "El ficheru ZIP seleicionáu nun contién nengún ficheru non vacíu."
+
+msgid "Teachers can use JavaScript in WYSIWYG editors"
+msgstr "Los profesores puen usar JavaScript nos editores WYSIWYG"
+
+msgid "When disabled, apply the teacher HTMLPurifier profile to content that was explicitly marked as trusted teacher HTML. Scripts and unsafe HTML attributes are removed from those paths. This is a global setting for all access URLs."
+msgstr "Cuando ta desactiváu, aplícase'l perfil HTMLPurifier del profesor al conteníu marcáu espresamente como HTML de profesor de confíanza. Quítense scripts y atributos HTML inseguros d'eses rutes. Ye una configuración global pa toles URL d'accesu."
+
+msgid "Already attempted"
+msgstr "Yá intentáu"
+
+msgid "Show learners the time spent in the course"
+msgstr "Amosar a los aprendices el tiempu pasáu nel cursu"
+
+msgid "Time spent clock can be changed by course"
+msgstr "El reló de tiempu pasáu pue camudase por cursu"
+
+msgid "Display, on every page of a course including the learning paths, a clock showing learners the total time they have spent in the course, as counted by the course tracking. It keeps running while the learner is active and stops after the maximum inactivity time considered by the tracking."
+msgstr "Amosar, en cada páxina d'un cursu incluyíes les rutes d'aprendizaxe, un reló que amuesa a los aprendices el tiempu total que pasaron nel cursu, según el siguimientu del cursu. Sigue funcionando mentanto l'aprendiz ta activu y párase dempués del tiempu máximu d'inactividá consideráu pol siguimientu."
+
+msgid "When enabled, teachers can choose in the course settings whether their course shows learners the time spent in the course, instead of following the platform setting."
+msgstr "Cuando ta activáu, los profesores puen escoyer nes opciones del cursu si'l so cursu amuesa a los aprendices el tiempu pasáu nel cursu, en cuenta de siguir la configuración de la plataforma."
+
+msgid "Access conditions before a test"
+msgstr "Condiciones d'accesu enantes d'una prueba"
+
+msgid "Lets teachers keep a test, such as a final exam, closed until the learner has spent a minimum time in the course and has filled in a required profile field."
+msgstr "Permite a los profesores caltener zarrada una prueba, como un esamen final, hasta que l'aprendiz pasara un tiempu mínimu nel cursu y rellenara un campu de perfil riquíu."
+
+msgid "You do not meet the conditions to start this test yet."
+msgstr "Entá nun cumples les condiciones pa entamar esta prueba."
+
+msgid "Access conditions"
+msgstr "Condiciones d'accesu"
+
+msgid "The learner can only start the test once these conditions are met. Teachers are not concerned."
+msgstr "L'aprendiz namái pue entamar la prueba cuando se cumplan estes condiciones. Los profesores nun se vean afeutaos."
+
+msgid "Time spent in the course, as the course reports count it. 0 sets no minimum."
+msgstr "Tiempu pasáu nel cursu, según lo cuenten los informes del cursu. 0 nun afita nengún mínimu."
+
+msgid "Minimum time in the course before starting the test (in minutes)"
+msgstr "Tiempu mínimu nel cursu enantes d'entamar la prueba (en minutos)"
+
+msgid "Profile field required before starting the test"
+msgstr "Campu de perfil riquíu enantes d'entamar la prueba"
+
+msgid "The learner can choose not to fill in this field"
+msgstr "L'aprendiz pue escoyer nun rellenar esti campu"
+
+msgid "Question asked to the learner, answered with Yes or No. No starts the test without the field."
+msgstr "Entruga fecha al aprendiz, respondida con Sí o Non. Non entama la prueba ensin el campu."
+
+msgid "Question asked before filling in the field"
+msgstr "Entruga fecha enantes de rellenar el campu"
+
+msgid "You must spend {0} more in this course before starting this test."
+msgstr "Tienes de pasar {0} más nesti cursu enantes d'entamar esta prueba."
+
+msgid "Time spent in the course: {0} of {1}"
+msgstr "Tiempu pasáu nel cursu: {0} de {1}"
+
+msgid "Your {0} is required to start this test."
+msgstr "El to {0} ye riquíu pa entamar esta prueba."
+
+msgid "Digits only"
+msgstr "Namái díxitos"
+
+msgid "Please enter at least 3 digits."
+msgstr "Por favor, introduz polo menos 3 díxitos."
+
+msgid "The value could not be saved."
+msgstr "Nun se pudo guardar el valor."
+
+msgid "{0} h {1} min"
+msgstr "{0} h {1} min"
+
+msgid "Access conditions in JSON"
+msgstr "Condiciones d'accesu en JSON"
+
+msgid "The saved JSON is invalid. Edit it, or save the fields above to replace it."
+msgstr "El JSON guardáu nun ye válidu. Edítalu, o guarda los campos d'arriba pa reemplazalu."
+
+msgid "Edit the JSON"
+msgstr "Editar el JSON"
+
+msgid "The JSON of the access conditions must be a JSON object."
+msgstr "El JSON de les condiciones d'accesu tien de ser un oxetu JSON."
+
+msgid "Enable the CAS sign-in button when the server and portal URL are correctly configured."
+msgstr "Activar el botón d'aniciu de sesión CAS cuando'l sirvidor y la URL del portal tean configuraos correutamente."
+
+msgid "Use false to disable automatic creation, platform to use CAS attributes, or extldap to use the configured LDAP directory."
+msgstr "Usa false pa desactivar la creación automática, platform pa usar atributos CAS, o extldap pa usar el direutoriu LDAP configuráu."
+
+msgid "Select CAS1, CAS2 (default), or CAS3. TLS is always required. The legacy SAML 1.1 protocol is not supported."
+msgstr "Seleiciona CAS1, CAS2 (predetermináu) o CAS3. Siempres se riquier TLS. El protocolu llexáu SAML 1.1 nun ta sofitáu."
+
+msgid "Update the first name, last name and email from the configured LDAP directory over verified LDAPS. Roles and passwords are never synchronized by CAS."
+msgstr "Anovar el nome, el apellíu y el corréu electrónicu dende'l direutoriu LDAP configuráu per LDAPS verificáu. Los roles y les contraseñes enxamás se sincronizen por CAS."
+
+msgid "User authentication method not allowed"
+msgstr "Métodu d'autenticación d'usuariu non permitíu"
+
+msgid "Two-factor authentication is required for this account."
+msgstr "Ríquese autenticación de dos factores pa esta cuenta."
+
+msgid "Migration completed with warnings"
+msgstr "Migración completada con avisos"
+
+msgid "Recoverable data issues recorded:"
+msgstr "Problemes de datos recuperables rexistraos:"
+
+msgid "Review affected content before use. The full report is available on the server at:"
+msgstr "Revisa'l conteníu afeutáu enantes d'usalu. L'informe completu ta disponible nel sirvidor en:"
+
+msgid "Unable to summarize migration data issues. Ask the server administrator to check var/log/migration-data-issues."
+msgstr "Nun se pudo resumir los problemes de datos de la migración. Pidi al alministrador del sirvidor que revise var/log/migration-data-issues."
+
+msgid "Download the migration report (global administrator login required)"
+msgstr "Descargar l'informe de migración (ríquese aniciu de sesión d'alministrador global)"
+
+msgid "Assign scores"
+msgstr "Asignar puntuaciones"
+
+msgid "Assign these scores to the selected questions?"
+msgstr "¿Asignar estes puntuaciones a les entrugues seleicionaes?"
+
+msgid "Below-full-score attempts"
+msgstr "Intentos con puntuación incompleta"
+
+msgid "Edit classification"
+msgstr "Editar clasificación"
+
+msgid "Full-score attempts"
+msgstr "Intentos con puntuación completa"
+
+msgid "Occurrences"
+msgstr "Ocurrencies"
+
+msgid "Only unused single-answer questions owned by this context can receive bulk scores."
+msgstr "Namás les entrugues d'una sola respuesta ensin usar y propiedá d'esti contestu puen recibir puntuaciones en llote."
+
+msgid "Question classification updated"
+msgstr "Clasificación d'entrugues anovada"
+
+msgid "Question scores updated"
+msgstr "Puntuaciones d'entrugues anovaes"
+
+msgid "Questions in test"
+msgstr "Entrugues nel test"
+
+msgid "Statistics count completed, graded attempts in this course and session, using the current maximum question score. Partial scores count as below full score."
+msgstr "Les estadístiques cuenten los intentos completaos y calificaos nesti cursu y sesión, usando la puntuación máxima actual de la entruga. Les puntuaciones parciales cuenten como per debaxo de la puntuación completa."
+
+msgid "Antivirus scan report"
+msgstr "Informe d'escaneáu antivirus"
+
+msgid "Enable antivirus upload scanning"
+msgstr "Activar l'escaneáu antivirus de xubes"
+
+msgid "Require a successful ClamAV scan for protected upload paths. Configure the daemon before enabling this setting. This setting is global for all access URLs."
+msgstr "Riquir un escaneáu ClamAV correutu pa les rutes de xuba protexíes. Configure'l degorriu enantes d'activar esta opción. Esta opción ye global pa toles URL d'accesu."
+
+msgid "Infected"
+msgstr "Infeutáu"
+
+msgid "Scan error"
+msgstr "Error d'escaneáu"
+
+msgid "Threat"
+msgstr "Amenaza"
+
+msgid "Size (bytes)"
+msgstr "Tamañu (bytes)"
+
+msgid "Export includes up to 10000 matching scans. Dates are in UTC."
+msgstr "La esportación inclúi fasta 10000 escaneos coincidentes. Les feches tán n'UTC."
+
+msgid "File upload rejected by antivirus."
+msgstr "Xuba de ficheru refugada pol antivirus."
+
+msgid "File upload rejected: antivirus scan could not be completed."
+msgstr "Xuba de ficheru refugada: nun se pudo completar l'escaneáu antivirus."
+
+msgid "File upload rejected: antivirus audit is unavailable."
+msgstr "Xuba de ficheru refugada: l'auditoría antivirus nun ta disponible."
+
+msgid "Session ID"
+msgstr "ID de sesión"
+
+msgid "Each row represents a scan, not necessarily a separate upload."
+msgstr "Cada filera representa un escaneáu, non necesariamente una xuba separada."
+
+msgid "Total scans"
+msgstr "Escaneos totales"
+
+msgid "No threat detected"
+msgstr "Nun se detectó nenguna amenaza"
+
+msgid "HTTP upload"
+msgstr "Xuba HTTP"
+
+msgid "Resource storage"
+msgstr "Almacenamientu de recursos"
+
+msgid "Asset storage"
+msgstr "Almacenamientu d'activos"
+
+msgid "ZIP entry"
+msgstr "Entrada ZIP"
+
+msgid "SCORM package"
+msgstr "Paquete SCORM"
+
+msgid "SCORM entry"
+msgstr "Entrada SCORM"
+
+msgid "((user_first_name)),<br /><br />You have obtained the certificate of the course ((course_title)).<br />You can view it here: ((certificate_link))"
+msgstr "((user_first_name)),<br /><br />Obtuviste'l certificáu del cursu ((course_title)).<br />Pues velu equí: ((certificate_link))"
+
+msgid "Learners who reached the minimum certification score ({0}%) are highlighted in green."
+msgstr "Los aprendices que algamaron la puntuación mínima de certificación ({0}%) resáltanse en verde."
+
+msgid "List by documents"
+msgstr "Llista por documentos"
+
+msgid "List by users"
+msgstr "Llista por usuarios"
+
+msgid "%s Completed"
+msgstr "%s completáu"
+
+msgid "Received invitations"
+msgstr "Invitaciones recibíes"
+
+msgid "Quick test: %s"
+msgstr "Test rápidu: %s"
+
+msgid "Quick test: Document"
+msgstr "Test rápidu: Documentu"
+
+msgid "Invitation history"
+msgstr "Historial d'invitaciones"
+
+msgid "No invitation history found"
+msgstr "Nun s'atopó historial d'invitaciones"
+
+msgid "Invitation history records messages accepted by Chamilo, not confirmed email delivery."
+msgstr "L'historial d'invitaciones rexistra mensaxes aceptaos por Chamilo, non la entrega confirmada del corréu."
+
+msgid "Additional email addresses"
+msgstr "Direiciones de corréu adicionales"
+
+msgid "Enter up to 50 external email addresses separated by commas, semicolons or line breaks. Existing invitations are not resent unless requested."
+msgstr "Introduz fasta 50 direiciones de corréu esternes separtaes por comes, puntu y coma o saltos de llinia. Les invitaciones esistentes nun se reenvíen nun se pida."
+
+msgid "Automatically invite newly enrolled learners"
+msgstr "Invitar automáticamente a los aprendices recién matriculaos"
+
+msgid "New enrollments are processed by the scheduled survey invitation command while the survey is open."
+msgstr "Les nueves matriculaciones procesáles el comandu programáu d'invitación a encuestes mentres la encuesta tea abierta."
+
+msgid "Some external invitations could not be sent. Check the mail configuration and retry the failed recipients."
+msgstr "Delles invitaciones esternes nun se pudieron unviar. Comprueba la configuración del corréu y reintenta los destinatarios fallíos."
+
+msgid "Subscription column in the learner sessions report"
+msgstr "Columna de suscripción nel informe de sesiones del aprendiz"
+
+msgid "In the reporting page of a learner, add a column to the list of session courses to subscribe the learner to a course of the session or unsubscribe them from it, one course at a time or several at once."
+msgstr "Na páxina d'informes d'un aprendiz, amestar una columna a la llista de cursos de la sesión pa suscribir al aprendiz a un cursu de la sesión o darlu de baxa, un cursu cada vegada o dellos a la vez."
+
+msgid "Sessions progress summary in the learner report"
+msgstr "Resume del progresu de les sesiones nel informe del aprendiz"
+
+msgid "In the reporting page of a learner, show the average progress in each session, the time spent during the last week with an exportable detail, and a summary of the time spent per week over the last 52 weeks."
+msgstr "Na páxina d'informes d'un aprendiz, amuesa'l progresu mediu en cada sesión, el tiempu dedicáu mientres la cabera selmana con un detalle esportable, y un resume del tiempu dedicáu por selmana nes caberes 52 selmanes."
+
+msgid "Show the theoretical time of courses"
+msgstr "Amosar el tiempu teóricu de los cursos"
+
+msgid "Show the expected time to spend in each course next to the time actually spent, in the reporting page of a learner and in the session summary page. The expected time is read from the course extra field with the identifier 'theoretical_time', which has to be created first."
+msgstr "Amosar el tiempu esperáu a dedicar en cada cursu xunto al tiempu realmente dedicáu, na páxina d'informes d'un aprendiz y na páxina de resume de la sesión. El tiempu esperáu lléese del campu estra del cursu col identificador 'theoretical_time', que tien de crease primero."
+
+msgid "The original calculated variables are unavailable. Existing variations are preserved if the calculation is unchanged."
+msgstr "Les variables orixinales calculaés nun tán disponibles. Les variaciones esistentes caltiénense si'l cálculu nun camuda."
+
+msgid "Theoretical time"
+msgstr "Tiempu teóricu"
+
+msgid "Synthesis"
+msgstr "Síntesis"
+
+msgid "Average progress in sessions"
+msgstr "Progresu mediu nes sesiones"
+
+msgid "Time spent in courses last week"
+msgstr "Tiempu dedicáu nos cursos la cabera selmana"
+
+msgid "Session progress"
+msgstr "Progresu de la sesión"
+
+msgid "Weekly time spent summary"
+msgstr "Resume del tiempu dedicáu selmanalmente"
+
+msgid "Time report"
+msgstr "Informe de tiempu"
+
+msgid "Starting access date"
+msgstr "Data d'accesu d'aniciu"
+
+msgid "Ending access date"
+msgstr "Data d'accesu de fin"
+
+msgid "Email preview"
+msgstr "Vista previa del corréu"
+
+msgid "This preview uses your own recipient details. Remote images and links are disabled."
+msgstr "Esta vista previa usa los tos propios datos de destinatariu. Les imáxenes remotes y los enllaces tán desactivaos."
+
+msgid "The email preview is unavailable."
+msgstr "La vista previa del corréu nun ta disponible."
+
+msgid "Complete all learning paths before notifying the teacher."
+msgstr "Completa tolos itinerarios d'aprendizaxe enantes d'avisar al profesor."
+
+msgid "No teacher is available to receive the notification."
+msgstr "Nun hai nengún profesor disponible pa recibir l'avisu."
+
+msgid "Enroll the new user as a learner (optional)."
+msgstr "Matricular al usuariu nuevu como aprendiz (opcional)."
+
+msgid "The user was created, but some enrollments could not be completed. Check the course and session subscriptions."
+msgstr "Creóse l'usuariu, pero delles matriculaciones nun pudieron completase. Comprueba les soscripciones al cursu y a la sesión."
+
+msgid "Enrollment-relative announcement"
+msgstr "Anunciu relativu a la matriculación"
+
+msgid "Enrollment-relative announcements"
+msgstr "Anuncios relativos a la matriculación"
+
+msgid "Add enrollment-relative announcement"
+msgstr "Amestar anunciu relativu a la matriculación"
+
+msgid "Days after enrollment"
+msgstr "Díes dempués de la matriculación"
+
+msgid "Messages are scheduled from each learner’s registration date. Dates before the announcement was created are skipped."
+msgstr "Los mensaxes programense dende la data de rexistru de cada aprendiz. Sáltense les dates anteriores a la creación del anunciu."
+
+msgid "Enter a valid subject, message and number of days within the session duration."
+msgstr "Introduz un asuntu, un mensaxe y un númberu de díes válidos dientro de la duración de la sesión."
+
+msgid "Needs review"
+msgstr "Precisa revisión"
+
+msgid "Delete announcement and delivery history"
+msgstr "Desaniciar anunciu ya historial d'entrega"
+
+msgid "Based on learner enrollment"
+msgstr "Basáu na matriculación del aprendiz"
+
+msgid "Browser local time"
+msgstr "Hora llocal del restolador"
+
+msgid "Fixed-date announcements processed"
+msgstr "Anuncios de data fixa procesaos"
+
+msgid "Invalid dispatch date."
+msgstr "Data d'unvíu non válida."
+
+msgid "Reference date"
+msgstr "Data de referencia"
+
+msgid "Remove attachment"
+msgstr "Quitar axuntu"
+
+msgid "Schedule type"
+msgstr "Tipu de programación"
+
+msgid "Send pending announcements"
+msgstr "Unviar anuncios pendientes"
+
+msgid "Send pending announcements for this session?"
+msgstr "¿Unviar los anuncios pendientes d'esta sesión?"
+
+msgid "Some announcement deliveries need review."
+msgstr "Delles entregues d'anuncios precisen revisión."
+
+msgid "Allow multiple files per submission"
+msgstr "Permitir dellos ficheros por entrega"
+
+msgid "Maximum number of submissions"
+msgstr "Númberu máximu d'entregues"
+
+msgid "0 means unlimited. The platform single-submission setting takes precedence."
+msgstr "0 significa ensin llende. La configuración d'entrega única de la plataforma tien prioridá."
+
+msgid "Submissions used: {0} of {1}"
+msgstr "Entregues usaes: {0} de {1}"
+
+msgid "You have reached the maximum number of submissions."
+msgstr "Alcanzasti'l númberu máximu d'entregues."
+
+msgid "Select up to 10 files. Multiple files will be submitted together as one ZIP archive."
+msgstr "Seleiciona fasta 10 ficheros. Los ficheros múltiples unviaránse xuntos como un archivu ZIP."
+
+msgid "The file upload failed."
+msgstr "Falló la xuba del fichero."
+
+msgid "File type not allowed."
+msgstr "Tipu de fichero non permitíu."
+
+msgid "Multiple files are not enabled for this assignment."
+msgstr "Los ficheros múltiples nun tán activaos pa esta xera."
+
+msgid "Select between 2 and 10 files for one submission."
+msgstr "Seleiciona ente 2 y 10 ficheros pa una sola entrega."
+
+msgid "ZIP uploads are not allowed by the campus upload policy."
+msgstr "Les xubes ZIP nun tán permitíes pola política de xuba del campus."
+
+msgid "The submission archive could not be created."
+msgstr "Nun se pudo crear l'archivu d'entregues."
+
+msgid "Enable training follow-up emails"
+msgstr "Activar correos de siguimientu de la formación"
+
+msgid "Enable recurring training reminders on this access URL. Configure the app:send-training-follow-ups command separately. Disabled by default."
+msgstr "Activar recordatorios periódicos de formación nesta URL d'accesu. Configura per separat el comandu app:send-training-follow-ups. Desactiváu por defeutu."
+
+msgid "Training follow-up interval (days)"
+msgstr "Intervalu de siguimientu de la formación (díes)"
+
+msgid "Minimum number of days between reminders and before the first reminder after enrollment or access starts (1 to 365)."
+msgstr "Númberu mínimu de díes ente recordatorios y enantes del primer recordatoriu dempués de la inscripción o del entamu del accesu (1 a 365)."
+
+msgid "Training follow-up recipients"
+msgstr "Destinatarios del siguimientu de la formación"
+
+msgid "Remind learners with incomplete learning paths, without an issued certificate when configured, or matching either condition."
+msgstr "Recordar a los alumnos con trayeutories d'aprendizaxe incompletes, ensin certificáu emitíu cuando tea configuráu, o que cumplan cualesquier de les dos condiciones."
+
+msgid "Training follow-up email subject"
+msgstr "Asuntu del corréu de siguimientu de la formación"
+
+msgid "Reusable plain-text email subject. Supports the same placeholders as the email body."
+msgstr "Asuntu reutilizable del corréu en testu planu. Compatible colos mesmos marcadores de posición que'l cuerpu del corréu."
+
+msgid "Training follow-up email template"
+msgstr "Plantía del corréu de siguimientu de la formación"
+
+msgid "Reusable plain-text email body. Placeholders: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+msgstr "Cuerpu reutilizable del corréu en testu planu. Marcadores de posición: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+
+msgid "Certificate not issued"
+msgstr "Certificáu non emitíu"
+
+msgid "Either condition"
+msgstr "Cualesquier condición"
+
+msgid "Question and answer forum"
+msgstr "Foru de entrugues y respuestes"
+
+msgid "Learners must answer before viewing other replies. Replies unlock after 30 minutes."
+msgstr "Los alumnos tienen de responder enantes de ver otres respuestes. Les respuestes desbloquénse dempués de 30 minutos."
+
+msgid "Other replies unlock 30 minutes after your first answer."
+msgstr "Les otres respuestes desbloquénse 30 minutos dempués de la to primera respuesta."
+
+msgid "Available at"
+msgstr "Disponible en"
+
+msgid "Answer the question first. Other replies unlock after 30 minutes."
+msgstr "Responde primero a la entruga. Les otres respuestes desbloquénse dempués de 30 minutos."
+
+msgid "The question and answer editing window has ended."
+msgstr "La ventana d'edición d'entrugues y respuestes yá terminó."
+
+msgid "Allow learners to edit their posts if they should be able to revise their answers during the first 30 minutes."
+msgstr "Permitir a los alumnos editar les sos mensaxes si tienen de poder revisar les respuestes mientres los primeros 30 minutos."
+
+msgid "Generate audio narration for each page"
+msgstr "Xenerar narración d'audiu pa cada páxina"
+
+msgid "Audio provider"
+msgstr "Fornidor d'audiu"
+
+msgid "Audio narration supports up to five pages and 4096 characters per page. Text is sent to the selected audio provider."
+msgstr "La narración d'audiu admite fasta cinco páxines y 4096 caráuteres por páxina. El testu unviar al fornidor d'audiu seleicionáu."
+
+msgid "Select an audio provider and a maximum of five pages."
+msgstr "Seleiciona un fornidor d'audiu y un máximu de cinco páxines."
+
+msgid "The learning path was saved, but audio narration is incomplete. Generated: {0}. Missing: {1}."
+msgstr "La trayeutoria d'aprendizaxe guardóse, pero la narración d'audiu ta incompleta. Xeneráu: {0}. Falta: {1}."
+
+msgid "AI-generated narration"
+msgstr "Narración xenerada por IA"
+
+msgid "Select words"
+msgstr "Seleicionar pallabres"
+
+msgid "Not marked"
+msgstr "Ensin marcar"
+
+msgid "Word groups"
+msgstr "Grupos de pallabres"
+
+msgid "Text to classify"
+msgstr "Testu a clasificar"
+
+msgid "Choose a group, then select words. Select a marked word again to clear it."
+msgstr "Escueyi un grupu y dempués seleiciona pallabres. Vuelve a seleicionar una pallabra marcada pa llimpiar la selección."
+
+msgid "Enter one group per line and a plain text passage. Changing either clears the word selections."
+msgstr "Introduz un grupu por llinia y un pasaxe en testu planu. Camudar cualesquier de los dos llimpia les seleiciones de pallabres."
+
+msgid "Correctly marked words earn points. Incorrectly marked distractors deduct points, down to zero."
+msgstr "Les pallabres marcaes correutamente dan puntos. Los distractores marcaos incorreutamente resten puntos, fasta cero."
+
+msgid "Define between 1 and 8 word groups, enter 2 to 300 words and mark at least one word."
+msgstr "Define ente 1 y 8 grupos de pallabres, introduz de 2 a 300 pallabres y marca polo menos una pallabra."
+
+msgid "Identify and classify words in a text."
+msgstr "Identificar y clasificar pallabres nun testu."
+
+msgid "Edit this word selection question using the modern exercise editor."
+msgstr "Edita esta entruga de selección de pallabres col editor modernu d'exercicios."
+
+msgid "Insert GeoGebra"
+msgstr "Inxertar GeoGebra"
+
+msgid "GeoGebra material URL"
+msgstr "URL del material de GeoGebra"
+
+msgid "Enter a valid GeoGebra material URL."
+msgstr "Introduz una URL válida de material de GeoGebra."
+
+msgid "Scratch example project"
+msgstr "Proyeutu d'exemplu de Scratch"
+
+msgid "Scratch project"
+msgstr "Proyeutu de Scratch"
+
+msgid "Preview Scratch project"
+msgstr "Previsualizar proyeutu de Scratch"
+
+msgid "Open in Scratch"
+msgstr "Abrir en Scratch"
+
+msgid "For a Scratch assignment, add a public project link in Enrich question and ask learners to submit their own project URL."
+msgstr "Pa una xera de Scratch, amiesta un enllaz públicu al proyeutu n'Enriquecer entruga y pide a los alumnos qu'unvíen la URL del so propiu proyeutu."
+
+msgid "Share your project on Scratch and paste its public project URL as your answer."
+msgstr "Comparte'l to proyeutu en Scratch y pega la so URL pública de proyeutu como respuesta."
+
+msgid "Alternative formats"
+msgstr "Formatos alternativos"
+
+msgid "Upload another version of this media file. The original file will be kept."
+msgstr "Xube otra versión d'esti ficheru multimedia. El ficheru orixinal caltendráse."
+
+msgid "Format label"
+msgstr "Etiqueta del formatu"
+
+msgid "Upload format"
+msgstr "Xubir formatu"
+
+msgid "Remove the alternative formats before replacing the original file."
+msgstr "Desanicia los formatos alternativos enantes de sustituyir el ficheru orixinal."
+
+msgid "Require password change after administrator reset"
+msgstr "Esixir cambiu de contraseña dempués del restablecimientu del alministrador"
+
+msgid "Temporary password validity (hours)"
+msgstr "Validez de la contraseña temporal (hores)"
+
+msgid "Require a new password after an administrator creates or resets a local password in the user administration forms or CSV import."
+msgstr "Esixir una contraseña nueva dempués de qu'un alministrador cree o restableza una contraseña llocal nos formularios d'alministración d'usuarios o na importación CSV."
+
+msgid "A positive value enables temporary passwords for administrative local password creation and resets. Zero disables expiration; the separate renewal setting may still require a password change."
+msgstr "Un valor positivu activa les contraseñes temporales pa la creación y el restablecimientu alministrativu de contraseñes llocales. Cero desactiva la caducidá; la opción separada de renovación pue siguir esixendo un cambiu de contraseña."
+
+msgid "This temporary password has expired. Contact an administrator or request a password reset."
+msgstr "Esta contraseña temporal caducó. Contauta con un alministrador o solicita un restablecimientu de contraseña."
+
+msgid "Password change required."
+msgstr "Ríquese un cambiu de contraseña."
+
+msgid "Choose a password different from your temporary password."
+msgstr "Escueyi una contraseña distinta de la to contraseña temporal."
+
+msgid "Change your temporary password before continuing."
+msgstr "Camuda la to contraseña temporal enantes de siguir."
+
+msgid "Require 2FA for these roles"
+msgstr "Esixir 2FA pa estos roles"
+
+msgid "JSON. Roles listed here must set up two-factor authentication before using the platform. Requires Enable 2FA. Leave empty to keep 2FA optional. Exempt service accounts explicitly."
+msgstr "JSON. Los roles llistaos equí tienen de configurar l'autenticación de dos factores enantes d'usar la plataforma. Rique Activar 2FA. Dexar baleru pa caltener 2FA opcional. Esclúi espresamente les cuentes de serviciu."
+
+msgid "Invalid JSON for required 2FA roles."
+msgstr "JSON inválidu pa los roles con 2FA obligatoria."
+
+msgid "Required 2FA configuration must contain roles and only supported keys."
+msgstr "La configuración de 2FA obligatoria tien de contener roles y namái claves soportaes."
+
+msgid "Invalid required 2FA roles or option types."
+msgstr "Roles o tipos d'opción inválidos pa 2FA obligatoria."
+
+msgid "Invalid or duplicate required 2FA role."
+msgstr "Rol inválidu o duplicáu pa 2FA obligatoria."
+
+msgid "Invalid required 2FA exemption."
+msgstr "Esención inválida pa 2FA obligatoria."
+
+msgid "Enable 2FA must be turned on to require it for roles."
+msgstr "Hai d'activar Activar 2FA pa esixilo nos roles."
+
+msgid "Your role requires two-factor authentication."
+msgstr "El to rol rique autenticación de dos factores."
+
+msgid "Regenerate recovery codes"
+msgstr "Rexenerar códigos de recuperación"
+
+msgid "Too many authentication attempts. Try again later."
+msgstr "Demasiaos intentos d'autenticación. Inténtalo más sero."
+
+msgid "Two-factor authentication"
+msgstr "Autenticación de dos factores"
+
+msgid "Save these recovery codes in a safe place. Each code can be used only once."
+msgstr "Guarda estos códigos de recuperación nun llugar seguru. Cada códigu namái pue usase una vegada."
+
+msgid "Your role requires two-factor authentication. Set it up to continue."
+msgstr "El to rol rique autenticación de dos factores. Configúrala pa siguir."
+
+msgid "QR code for your authenticator app"
+msgstr "Códigu QR pa la to aplicación d'autenticación"
+
+msgid "Manual setup key"
+msgstr "Clave de configuración manual"
+
+msgid "Set up two-factor authentication before"
+msgstr "Configura l'autenticación de dos factores enantes de"
+
+msgid "Regenerating recovery codes invalidates all previous recovery codes."
+msgstr "Rexenerar los códigos de recuperación invalida tolos códigos de recuperación anteriores."
+
+msgid "Enter an authentication code or a recovery code."
+msgstr "Introduz un códigu d'autenticación o un códigu de recuperación."
+
+msgid "Authentication code"
+msgstr "Códigu d'autenticación"
+
+msgid "Remind me later"
+msgstr "Recordámelo más sero"
+
+msgid "Reset 2FA"
+msgstr "Restablecer 2FA"
+
+msgid "Two-factor authentication has been reset."
+msgstr "Restablecióse l'autenticación de dos factores."
+
+msgid "Resetting two-factor authentication removes the current authenticator, recovery codes and remember-me tokens."
+msgstr "Restablecer l'autenticación de dos factores elimina l'autenticador actual, los códigos de recuperación y los tokens de recuérdame."
+
+msgid "Require re-enrolment"
+msgstr "Esixir re-matriculación"
+
+msgid "Authentication code or recovery code"
+msgstr "Códigu d'autenticación o códigu de recuperación"
+
+msgid "Set up two-factor authentication"
+msgstr "Configurar l'autenticación de dos factores"
+
+msgid "Users matching the new role policy will be asked to set up two-factor authentication."
+msgstr "A los usuarios que concasen cola nueva política de roles pidiráse-yos que configuren l'autenticación de dos factores."
+
+msgid "Course tool access rules"
+msgstr "Regles d'accesu a ferramientes del cursu"
+
+msgid "Optional JSON rules for forum access by course ID and private administrator-managed user extra fields. Use dedicated tool_access_ fields. All conditions must match. Platform administrators are exempt. Leave empty to disable."
+msgstr "Regles JSON opcionales pal accesu al foru por ID de cursu y campos estra d'usuariu privaos xestionaos pol alministrador. Usa campos dedicaos tool_access_. Toles condiciones tienen de concasar. Los alministradores de la plataforma tán esentos. Dexar baleru pa desactivar."
+
+msgid "Invalid course tool access rules."
+msgstr "Regles d'accesu a ferramientes del cursu inválides."
+
+msgid "Use an existing course and a private administrator-managed tool access field of the correct type."
+msgstr "Usa un cursu esistente y un campu priváu d'accesu a ferramienta xestionáu pol alministrador del tipu correutu."
+
+msgid "You are not allowed to access this course tool."
+msgstr "Nun tienes permisu p'acceder a esta ferramienta del cursu."
+
+msgid "Allow learners to request aggregate study advice when explicitly enabled in their course."
+msgstr "Permitir a los aprendices solicitar conseyu d'estudiu agregáu cuando tea activáu espresamente nel so cursu."
+
+msgid "Allow learners to request their own Student Success analysis"
+msgstr "Permitir a los aprendices solicitar el so propiu análisis d'Éxitu del Estudiante"
+
+msgid "Allow teachers to read learner-requested analyses. Disabled by default for privacy."
+msgstr "Permitir a los profesores lleer los análisis solicitaos polos aprendices. Desactiváu por defeutu por privacidá."
+
+msgid "Always"
+msgstr "Siempres"
+
+msgid "Analyse my progress"
+msgstr "Analizar el mio progresu"
+
+msgid "Analysis content is retained for %s days when scheduled cleanup is enabled."
+msgstr "El conteníu del análisis consérvase mientres %s díes cuando ta activada la llimpieza programada."
+
+msgid "Analysis content is retained until you delete it."
+msgstr "El conteníu del análisis consérvase fasta que lu borres."
+
+msgid "Automatic"
+msgstr "Automáticu"
+
+msgid "Calendar day, week or month."
+msgstr "Día, selmana o mes del calendariu."
+
+msgid "Completed analyses per learner and course context per quota period. Zero means unlimited."
+msgstr "Análisis completaos por aprendiz y contestu de cursu por periodu de cuota. Cero significa ensin llímite."
+
+msgid "Daily usage for the current portal (UTC). Token totals may include conservative estimates for pending or unreported requests."
+msgstr "Usu diariu del portal actual (UTC). Los totales de tokens pueden incluyir estimaciones conservadores pa solicitúes pendientes o non informaes."
+
+msgid "Days to retain analysis content. Zero means keep until deleted."
+msgstr "Díes pa caltener el conteníu del análisis. Cero significa caltenelu hasta que se desanicie."
+
+msgid "Delete all my analyses"
+msgstr "Desaniciar tolos mios análisis"
+
+msgid "Enable learner self-service analysis"
+msgstr "Activar l'análisis d'autoserviciu del aprendiz"
+
+msgid "Enable the course analyser before learner self-service analysis."
+msgstr "Active l'analizador del cursu enantes del análisis d'autoserviciu del aprendiz."
+
+msgid "Estimated requests"
+msgstr "Solicitúes estimaes"
+
+msgid "Generated with AI. It may contain mistakes. If something seems wrong, talk to your teacher."
+msgstr "Xeneráu con IA. Puede contener errores. Si daqué paez mal, fala col to profesor."
+
+msgid "High priority"
+msgstr "Prioridá alta"
+
+msgid "I understand"
+msgstr "Entiéndolo"
+
+msgid "Learner analysis age threshold"
+msgstr "Umbral d'edá del análisis del aprendiz"
+
+msgid "Learner analysis audience"
+msgstr "Audiencia del análisis del aprendiz"
+
+msgid "Learner analysis cooldown minutes"
+msgstr "Minutos d'espera del análisis del aprendiz"
+
+msgid "Learner analysis monthly token budget"
+msgstr "Presupuestu mensual de tokens del análisis del aprendiz"
+
+msgid "Learner analysis quota period"
+msgstr "Periodu de cuota del análisis del aprendiz"
+
+msgid "Learner analysis retention days"
+msgstr "Díes de retención del análisis del aprendiz"
+
+msgid "Learner analysis usage"
+msgstr "Usu del análisis del aprendiz"
+
+msgid "Learner-requested analyses"
+msgstr "Análisis solicitaos pol aprendiz"
+
+msgid "Looking at your results…"
+msgstr "Revisando los tos resultaos…"
+
+msgid "Low priority"
+msgstr "Prioridá baxa"
+
+msgid "Maximum learner analyses"
+msgstr "Máximu d'análisis del aprendiz"
+
+msgid "Medium priority"
+msgstr "Prioridá media"
+
+msgid "Minimum elapsed minutes between completed analyses."
+msgstr "Minutos mínimos transcurríos ente análisis completaos."
+
+msgid "My learning coach"
+msgstr "El mio entrenador d'aprendizaxe"
+
+msgid "Optional per-portal token budget. Usage may be estimated. Zero means unlimited."
+msgstr "Presupuestu opcional de tokens por portal. L'usu puede tar estimáu. Cero significa ensin llímite."
+
+msgid "Personal analyses are not enabled in this course."
+msgstr "Los análisis personales nun tán activaos nesti cursu."
+
+msgid "Personal analyses are paused while you are taking a test."
+msgstr "Los análisis personales tán en pausa mientres faes una prueba."
+
+msgid "Please accept the current privacy notice first."
+msgstr "Aceuta primero l'avisu de privacidá actual."
+
+msgid "Prepare this course for learner analyses"
+msgstr "Preparar esti cursu pa los análisis del aprendiz"
+
+msgid "Privacy notice"
+msgstr "Avisu de privacidá"
+
+msgid "Quota period ends: %s"
+msgstr "El periodu de cuota acaba: %s"
+
+msgid "Request personal study advice based on a sample of your learning activity."
+msgstr "Solicita conseyos personales d'estudiu basaos nuna muestra de la to actividá d'aprendizaxe."
+
+msgid "Share learner analyses with teachers"
+msgstr "Compartir los análisis del aprendiz colos profesores"
+
+msgid "Study tips"
+msgstr "Conseyos d'estudiu"
+
+msgid "Summary"
+msgstr "Resume"
+
+msgid "The AI service configured by your institution receives aggregate activity counts and learning path progress. It does not receive your name, email, files, answers or teacher instructions."
+msgstr "El serviciu d'IA configuráu pola to institución recibe conteos agregaos d'actividá y progresu del itinerariu d'aprendizaxe. Nun recibe'l to nome, corréu, ficheros, respuestes nin instrucciones del profesor."
+
+msgid "The analysis could not be completed. Please try again later."
+msgstr "Nun se pudo completar l'análisis. Inténtalo de nueves más sero."
+
+msgid "The analysis is not available right now. Please try again later or ask your teacher."
+msgstr "L'análisis nun ta disponible agora. Inténtalo de nueves más sero o entruga al to profesor."
+
+msgid "This course is prepared for learner analyses."
+msgstr "Esti cursu ta preparáu pa los análisis del aprendiz."
+
+msgid "Tokens"
+msgstr "Tokens"
+
+msgid "Too many results. Select a shorter date range."
+msgstr "Demasiaos resultaos. Seleiciona un intervalu de feches más curtiu."
+
+msgid "Topics to reinforce"
+msgstr "Temes a reforzar"
+
+msgid "Try again from %s"
+msgstr "Inténtalo de nueves dende %s"
+
+msgid "Unlimited analyses"
+msgstr "Análisis ensin llímite"
+
+msgid "Use a young learner prompt automatically, always or never."
+msgstr "Usar automáticamente un prompt d'aprendiz nuevu, siempres o nunca."
+
+msgid "What you're doing well"
+msgstr "Lo que tas faciendo bien"
+
+msgid "You can delete your analyses from the history below. Deleting a result does not reset your quota."
+msgstr "Pues desaniciar los tos análisis del historial d'abaxo. Desaniciar un resultáu nun restablez la to cuota."
+
+msgid "You have used all your analyses for this period."
+msgstr "Usasti tolos tos análisis d'esti periodu."
+
+msgid "You just received an analysis. Try the suggested next steps before requesting another."
+msgstr "Tas de recibir un análisis. Prueba los siguientes pasos suxeríos enantes de solicitar otru."
+
+msgid "Young learner age threshold, between 1 and 18."
+msgstr "Umbral d'edá d'aprendiz nuevu, ente 1 y 18."
+
+msgid "Your analyses are not shared with teachers through course reporting."
+msgstr "Les tos análisis nun se comparten colos profesores al traviés de los informes del cursu."
+
+msgid "Your analysis is already being prepared…"
+msgstr "La to análisis yá s'está preparando…"
+
+msgid "Your next steps"
+msgstr "Los tos siguientes pasos"
+
+msgid "Your teacher has not prepared this course for personal analyses yet."
+msgstr "El to profesor inda nun preparó esti cursu pa análisis personales."
+
+msgid "Your teachers may see analyses created after you accept this notice."
+msgstr "Los tos profesores puen ver les análisis creaes dempués d'aceptar esti avisu."
+
+msgid "%s analyses remaining out of %s"
+msgstr "Queden %s análisis de %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Deleting messages: %s of %s"
+msgstr "Desaniciando mensaxes: %s de %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s"
+msgstr "Mensaxes desaniciaos: %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s. Deletion not confirmed: %s. Refresh and try again."
+msgstr "Mensaxes desaniciaos: %s. Desaniciu non confirmáu: %s. Recarga ya inténtalo otra vegada."
 
 msgid "Too many registration attempts from your network. Please try again later."
 msgstr "Demasiaos intentos de rexistru dende la to rede. Volvéi a intentalo más sero."
@@ -44873,6 +46397,18 @@ msgstr "Insignia llista pa guardar"
 msgid "Select an image (upload or Badge Studio) to enable saving."
 msgstr "Esbilla una imaxe (xuba o Badge Studio) pa habilitar el guardáu."
 
+msgid "Activities audit"
+msgstr "Auditoría d'actividaes"
+
+msgid "Important activities"
+msgstr "Actividaes importantes"
+
+msgid "Data type"
+msgstr "Triba de dato"
+
+msgid "Reports catalog"
+msgstr "Catálogu d'informes"
+
 #: assets/vue/views/admin/ActivitiesAudit.vue
 msgid "Resource"
 msgstr "Recursu"
@@ -44893,6 +46429,18 @@ msgstr "Los valores d'eventos protexíos omítense. La busca por pallabres clave
 msgid "IP addresses are hidden; keyword search excludes event values."
 msgstr "Les direiciones IP tán ocultes; la busca por pallabres clave esclúi los valores d'eventos."
 
+msgid "Login attempts"
+msgstr "Intentos d'aniciu de sesión"
+
+msgid "Simple IDS"
+msgstr "IDS simple"
+
+msgid "Detection type"
+msgstr "Tipu de detección"
+
+msgid "All event types"
+msgstr "Tolos tipus d'eventos"
+
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Latest 100 records"
 msgstr "Últimos 100 rexistros"
@@ -44908,6 +46456,18 @@ msgstr "Les URL de solicitú, los parámetros y les cargues omítense pa protexe
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "IP addresses are hidden."
 msgstr "Les direiciones IP tán ocultes."
+
+msgid "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
+msgstr "L'IDS ta desactivao actualmente. Estableza IDS_ENABLED=true nel to .env pa activar l'escritura."
+
+msgid "Events by day (last 7 days)"
+msgstr "Eventos por día (últimos 7 díes)"
+
+msgid "Events by type (last 30 days)"
+msgstr "Eventos por tipu (últimos 30 díes)"
+
+msgid "Top attacking IPs (last 30 days)"
+msgstr "IPs atacantes más frecuentes (últimos 30 díes)"
 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Attempts by day (last 7 days)"
@@ -44937,6 +46497,9 @@ msgstr "IP úniques por día (últimos 30 díes)"
 msgid "Failed attempts"
 msgstr "Intentos fallíos"
 
+msgid "Failed"
+msgstr "Suspensu"
+
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Unique IPs"
 msgstr "IP úniques"
@@ -44951,8 +46514,14 @@ msgstr "¿Anonimizar esta cuenta? Los datos personales camudaránse de forma irr
 msgid "Delete this account? The account will be marked as deleted, not permanently erased."
 msgstr "¿Desaniciar esta cuenta? La cuenta marcaráse como desaniciada, nun s'esborrará de forma permanente."
 
+msgid "Remove legal agreement"
+msgstr "Retirar l'acuerdu llegal"
+
 msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
 msgstr "¿Quitar l'alcuerdu llegal y la so solicitú de retirada? Otres solicitúes de desaniciu de cuenta caltendránse."
+
+msgid "Request type"
+msgstr "Tipu de solicitú"
 
 msgid "Requests for users shared with other portals are restricted to global administrators."
 msgstr "Les solicitúes d'usuarios compartíos con otros portales tán acutaes a los alministradores globales."
@@ -44963,8 +46532,26 @@ msgstr "Derechu al escaecimientu"
 msgid "The request could not be processed. It may have changed or the action may be restricted."
 msgstr "Nun se pudo procesar la solicitú. Pué ser que camudara o que l'aición tea acutada."
 
+msgid "User consent list"
+msgstr "Llista de consentimientos d'usuarios"
+
+msgid "%count% file(s) could not be read (permissions) and were skipped."
+msgstr "%count% ficheru(os) nun pudieron lleese (permisos) y saltáronse."
+
 msgid "A full scan can take several minutes."
 msgstr "Un escaneáu completu pue llevar dellos minutos."
+
+msgid "A previous scan (started at %date%) was interrupted before it finished — the process is no longer running. You can safely start a new one."
+msgstr "Una esploración anterior (aniciada'l %date%) interrumpióse enantes de finar — el procesu yá nun ta executándose. Pues aniciar una nueva de mou seguru."
+
+msgid "A scan is currently running (started at %date%). A full scan can take several minutes; this page can be safely reloaded to check progress."
+msgstr "Hai una esploración en cursu (aniciada'l %date%). Una esploración completa pue tardar dellos minutos; esta páxina pue recargase de mou seguru pa comprobar el progresu."
+
+msgid "Alert history"
+msgstr "Historial d'alertes"
+
+msgid "Alerting is currently paused for maintenance. It will automatically resume at %date%."
+msgstr "L'alerta ta pospuesta agora pa mantenimientu. Reanudaráse automáticamente en %date%."
 
 msgid "Are you sure you want to reset the selected users passwords?"
 msgstr "¿Tas seguru de que quies restablecer les contraseñes de los usuarios esbillaos?"
@@ -44978,17 +46565,71 @@ msgstr "Revisa l'informe actual enantes de reintentar esta operación."
 msgid "Commonly used password detected"
 msgstr "Detectóse una contraseña d'usu común"
 
+msgid "Currently processing"
+msgstr "Procesando agora"
+
+msgid "E-mail settings need to be configured"
+msgstr "Hai que configurar los axustes del corréu"
+
+msgid "Establish new baseline"
+msgstr "Establecer nueva llinia base"
+
+msgid "Every scan that found something, kept even after the drift is resolved or a new baseline is established — unlike the report above, a clean scan or a rebaseline never clears this."
+msgstr "Cada esploración que topó daqué, caltenida inclusu depués de resolver la deriva o d'establecer una nueva llinia base — a diferencia del informe d'arriba, una esploración llimpia o una redefinición de llinia base enxamás borra esto."
+
+msgid "File integrity"
+msgstr "Integridá de ficheros"
+
+msgid "Files scanned"
+msgstr "Ficheros escaneaos"
+
 msgid "Forced password reset"
 msgstr "Restablecimientu forzosu de contraseña"
+
+msgid "Git remote changed"
+msgstr "Git remotu camudáu"
 
 msgid "Invalid user IDs."
 msgstr "ID d'usuariu non válidos."
 
+msgid "Last scan"
+msgstr "Últimu escáner"
+
 msgid "Leave this field empty to scan all active users."
 msgstr "Dexa esti campu baleru pa escanear tolos usuarios activos."
 
+msgid "No alert has been recorded yet."
+msgstr "Entá nun se grabó nenguna alerta."
+
+msgid "No baseline existed yet: this scan established one. Changes will be reported starting from the next scan."
+msgstr "Entá nun esistía llinia base: esti escáner estableció una. Los cambeos informaránse a partir del siguiente escáner."
+
 msgid "No baseline exists yet. The first scan will establish one."
 msgstr "Entá nun esiste nenguna llinia base. El primer escaneáu establecerá una."
+
+msgid "No changes detected since the baseline."
+msgstr "Nun se detectaron cambeos dende la llinia base."
+
+msgid "No scan has run yet. Run one from here, or from the command line with app:file-integrity:scan."
+msgstr "Entá nun s'executó nengún escáner. Executa unu dende equí o dende la llinia de comandos con app:file-integrity:scan."
+
+msgid "Password strength checker"
+msgstr "Comprobador de fortaleza de contraseña"
+
+msgid "Password to confirm pausing alerts"
+msgstr "Contraseña pa confirmar la posposición d'alertes"
+
+msgid "Password to confirm the new baseline"
+msgstr "Contraseña pa confirmar la nueva llinia base"
+
+msgid "Pause alerting for 1 hour (for maintenance)"
+msgstr "Posponer l'alerta 1 hora (pa mantenimientu)"
+
+msgid "Pause for 1 hour"
+msgstr "Posponer 1 hora"
+
+msgid "Permissions changed"
+msgstr "Permisos camudaos"
 
 msgid "Request password change"
 msgstr "Solicitar cambéu de contraseña"
@@ -44996,20 +46637,44 @@ msgstr "Solicitar cambéu de contraseña"
 msgid "Run a new scan"
 msgstr "Executar un escaneáu nuevu"
 
+msgid "Run a scan now"
+msgstr "Executar un escáner agora"
+
 msgid "Run password strength scan"
 msgstr "Executar escaneáu de fortaleza de contraseñes"
 
 msgid "Scanning passwords..."
 msgstr "Escaneando contraseñes..."
 
+msgid "Schedule the scan from a system crontab, for example"
+msgstr "Programar l'escáner dende un crontab del sistema, por exemplu"
+
 msgid "Some users were skipped or the operation failed."
 msgstr "Saltáronse dalgunos usuarios o falló la operación."
+
+msgid "Stop"
+msgstr "Parar"
+
+msgid "The Git remote configuration (.git/config) has changed. Verify this was expected."
+msgstr "La configuración remota de Git (.git/config) camudó. Verifica que fuera esperáu."
+
+msgid "The scan stopped early because a subdirectory could not be read (check file permissions). Results below may be partial."
+msgstr "L'escáner paró enantes porque nun pudo lleese un subdireutoriu (comprueba los permisos de ficheros). Los resultaos embaxo puen ser parciales."
+
+msgid "This entry was truncated at capture time; see the CEF log for the complete list."
+msgstr "Esta entrada truncóse nel momentu de la captura; consulta'l rexistru CEF pa ver la llista completa."
+
+msgid "This report compares the installed files (everything except var/ and .git/, though .git/config is still watched to catch a hijacked remote) against a trusted baseline, to detect unexpected additions, modifications or deletions."
+msgstr "Esti informe compara los ficheros instalaos (too sacante var/ y .git/, anque .git/config tovía se vixila pa detectar un remotu secuestráu) con una llinia base de confianza, pa detectar adiciones, modificaciones o eliminaciones inesperaes."
 
 msgid "This report lists active users whose current password matches a list of commonly used passwords. The password itself is never displayed."
 msgstr "Esti informe llista los usuarios activos que la so contraseña actual coincide con una llista de contraseñes d'usu común. La contraseña en sí nunca se amuesa."
 
 msgid "This scan can take time because every active user password has to be checked against a list of commonly used passwords. Passwords are never displayed."
 msgstr "Esti escaneu puede llevar tiempu porque hai que comprobar la contraseña de cada usuariu activu con una llista de contraseñes d'usu común. Les contraseñes nunca s'amuesen."
+
+msgid "This will trust every current file as correct, including any unreviewed change. Continue?"
+msgstr "Esto va confiar en tolos ficheros actuales como correutos, incluyendo cualesquier cambéu non revisáu. ¿Continuar?"
 
 msgid "User IDs to scan"
 msgstr "IDs d'usuariu a escanear"
@@ -45023,8 +46688,17 @@ msgstr "Usuarios con contraseñes d'usu común alcontraos hasta agora"
 msgid "Verified users"
 msgstr "Usuarios verificaos"
 
+msgid "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator."
+msgstr "Pues revisar l'informe más recién embaxo. Pa executar un escáner, posponer l'alerta o establecer una nueva llinia base, ríquese un alministrador global."
+
+msgid "files"
+msgstr "ficheros"
+
 msgid "Acronym"
 msgstr "Acrónimu"
+
+msgid "The sum of all values must be 100"
+msgstr "La suma de toos los valores tien de ser 100"
 
 msgid "This grading model is in use."
 msgstr "Esti modelu de calificación ta n'usu."
@@ -45077,6 +46751,9 @@ msgstr "Parámetros de la solicitú non válidos."
 msgid "Multilingual HTML documents are not supported by AI editing."
 msgstr "Los documentos HTML multillingües nun son compatible cola edición por IA."
 
+msgid "Next"
+msgstr "Siguiente"
+
 msgid "No actionable recommendations or document changes found."
 msgstr "Nun s'alcontraron recomendaciones accionables nin cambeos nel documentu."
 
@@ -45097,6 +46774,9 @@ msgstr "Pendiente de revisión"
 
 msgid "Preview available"
 msgstr "Vista previa disponible"
+
+msgid "Previous"
+msgstr "Anterior"
 
 msgid "Restore original version"
 msgstr "Restaurar la versión orixinal"
@@ -45121,6 +46801,12 @@ msgstr "Seleiciona polo menos una recomendación."
 
 msgid "Selected recommendations"
 msgstr "Recomendaciones seleicionaes"
+
+msgid "Session"
+msgstr "Sesión"
+
+msgid "Status"
+msgstr "Estáu"
 
 msgid "The AI analysis could not be completed."
 msgstr "Nun pudo completase l'análisis d'IA."
@@ -45179,6 +46865,9 @@ msgstr "Documentu orixinal"
 msgid "Proposed document"
 msgstr "Documentu propuestu"
 
+msgid "Open document"
+msgstr "Abrir documentu"
+
 msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
 msgstr "L'análisis algamó el llímite configuráu de %limit% documentos independientes. Otros documentos puen nun tar incluyíos."
 
@@ -45194,8 +46883,53 @@ msgstr "Mou: TXT (procesamientu de testu)"
 msgid "Write your question for the AI..."
 msgstr "Escribi la to entruga pa la IA..."
 
+msgid "Navigation"
+msgstr "Navegación"
+
+msgid "Documents"
+msgstr "Documentos"
+
+msgid "AI analyzer"
+msgstr "Analizador d'IA"
+
+msgid "Course homepage"
+msgstr "Portada del cursu"
+
+msgid "In progress"
+msgstr "En cursu"
+
+msgid "Added"
+msgstr "Añadíu"
+
+msgid "Removed"
+msgstr "Desaniciáu"
+
 msgid "Mode: unsupported"
 msgstr "Mou: non compatible"
+
+msgid "AI provider"
+msgstr "Provedor d'IA"
+
+msgid "Prompt"
+msgstr "Solicitú"
+
+msgid "Answer"
+msgstr "Retruque"
+
+msgid "Student linking requests"
+msgstr "Solicitudes d'enllaz d'alumnu"
+
+msgid "Linked to student"
+msgstr "Enllazáu a alumnu"
+
+msgid "Student linking request accepted"
+msgstr "Solicitú d'enllaz d'alumne aceptada"
+
+msgid "Student linking request rejected"
+msgstr "Solicitú d'enllaz d'alumne rechaçada"
+
+msgid "Student link removed"
+msgstr "Enllaz d'alumne desaniciáu"
 
 msgid "This student linking request is no longer available."
 msgstr "Esta solicitú d'enllaz d'estudiante yá nun ta disponible."
@@ -45203,26 +46937,167 @@ msgstr "Esta solicitú d'enllaz d'estudiante yá nun ta disponible."
 msgid "This student is already linked to the Human Resources Manager."
 msgstr "Esti estudiante yá ta enllazáu al xestor de recursos humanos."
 
+msgid "Request linking to student"
+msgstr "Solicitar enllaz a alumnu"
+
+msgid "Request linking with student"
+msgstr "Solicitar enllaz con alumnu"
+
+msgid "Link me to student"
+msgstr "Enllazame con un alumnu"
+
+msgid "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request."
+msgstr "Seleuta l'alumnu col que quies solicitar un enllaz, pa que los administradores puedan revisar y aprobar la to solicitú. Nota que han de siguise los procedures administrativos apropiaos primeru pa garantir que l'admín pues aceptar legalmente la to solicitú."
+
+msgid "Linking request added"
+msgstr "Solicitú d'enllaz amañada"
+
 msgid "No new linking requests were needed."
 msgstr "Nun fizo falta nenguna solicitú nueva d'enllaz."
 
 msgid "Select no more than 100 students at a time."
 msgstr "Seleiciona non más de 100 estudiantes al empar."
 
+msgid "Report role matrix"
+msgstr "Informe de matriz de roles"
+
+msgid "Report permission categories"
+msgstr "Informe de categoríes de permisos"
+
+msgid "Permission"
+msgstr "Permisu"
+
+msgid "Canonical URL"
+msgstr "URL canónica"
+
+msgid "Legacy URL"
+msgstr "URL heredada"
+
+msgid "Permission category"
+msgstr "Categoría de permisos"
+
+msgid "Teachers time report"
+msgstr "Informe de tempu de profesores"
+
+msgid "Excel export"
+msgstr "Esportación a Excel"
+
 msgid "Invalid date range."
 msgstr "Intervalu de dates inválidu."
+
+msgid "Time spent between %s and %s"
+msgstr "Tiempu gastáu ente %s y %s"
+
+msgid "Time report including all courses and sessions, by teacher"
+msgstr "Informe de tiempu incluyendo toos los cursos y sesiones, por profesor"
+
+msgid "Time report for course %s"
+msgstr "Informe de tiempu pal cursu %s"
+
+msgid "Time report for session %s"
+msgstr "Informe de tiempu pa sesión %s"
+
+msgid "Time report for teacher %s"
+msgstr "Informe de tiempu pal profesor %s"
+
+msgid "Tutor"
+msgstr "Tutor"
+
+msgid "Total time"
+msgstr "Tiempu total"
+
+msgid "Code"
+msgstr "Códigu del cursu"
+
+msgid "Tutor name"
+msgstr "Nome del tutor"
+
+msgid "Time spent in portal"
+msgstr "Tiempu d'estancia na plataforma"
+
+msgid "First login in platform"
+msgstr "Primera entrada na plataforma"
+
+msgid "Latest login in platform"
+msgstr "Última entrada na plataforma"
 
 msgid "Number of students"
 msgstr "Númberu d'estudiantes"
 
+msgid "Number of works"
+msgstr "Númberu de trabayos"
+
+msgid "Last work"
+msgstr "Postrer trabayu"
+
+msgid "h"
+msgstr "h"
+
+msgid "Access denied"
+msgstr "Accesu denegáu"
+
+msgid "Add"
+msgstr "Amestar"
+
+msgid "An error occurred. Please try again."
+msgstr "He produciu un fallu. Por favor, inténtalo de nuevu."
+
+msgid "Back"
+msgstr "P'atrás"
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Category exists"
+msgstr "La categoría esiste"
+
 msgid "Check the gradebook and its dependencies."
 msgstr "Comprueba'l cuadernu de notes y les sos dependencies."
+
+msgid "Course"
+msgstr "Cursu"
+
+msgid "Course list"
+msgstr "Llista de cursos"
+
+msgid "Depends on assessments"
+msgstr "Dependente d'evaluar"
+
+msgid "Detail"
+msgstr "Detalles"
+
+msgid "Edit"
+msgstr "Editar"
+
+msgid "Gradebooks"
+msgstr "Libros de calificaciones"
+
+msgid "Loading"
+msgstr "Cargando"
 
 msgid "Mandatory courses"
 msgstr "Cursos obligatorios"
 
+msgid "Minimum number of assessments to validate"
+msgstr "Númberu mínimu d'evaluar pa validar"
+
+msgid "Name"
+msgstr "Nome"
+
 msgid "Name or course code"
 msgstr "Nome o códigu del cursu"
+
+msgid "No"
+msgstr "Non"
+
+msgid "No results found"
+msgstr "Nun s'atoparen resultaos"
+
+msgid "Not found"
+msgstr "Nun alcontráu"
+
+msgid "Number of assessments to validate in dependencies"
+msgstr "Númberu d'evaluar pa validar en dependencies"
 
 msgid "Other courses"
 msgstr "Otros cursos"
@@ -45230,8 +47105,44 @@ msgstr "Otros cursos"
 msgid "Other courses passed"
 msgstr "Otros cursos aprobaos"
 
+msgid "Passed"
+msgstr "Aprobáu"
+
+msgid "Reset"
+msgstr "Restautar"
+
+msgid "Save"
+msgstr "Guardar"
+
+msgid "Search"
+msgstr "Buscar"
+
 msgid "The required number exceeds the selected dependencies."
 msgstr "El númberu riquíu supera les dependencies seleicionaes."
+
+msgid "This gradebook has no dependency"
+msgstr "Esta libreta de calificaciones nun tien dependencia"
+
+msgid "Update successful"
+msgstr "Actualización con èxit"
+
+msgid "Users"
+msgstr "Usuarios"
+
+msgid "Weight"
+msgstr "Pesu"
+
+msgid "Yes"
+msgstr "Sí"
+
+msgid "Special exports"
+msgstr "Esportaciones especiales"
+
+msgid "Special create full backup"
+msgstr "Criar esportación especial completa"
+
+msgid "Special let me select items"
+msgstr "Seleicionar los componentes"
 
 msgid "This is a very heavy operation. Run it outside normal usage hours."
 msgstr "Esta ye una operación muncho pesada. Ejecútala fuera de les hores d'usu normal."
@@ -45244,6 +47155,9 @@ msgstr "Seleicionar una sesión tamién inclúi los documentos del cursu base."
 
 msgid "No documents to export."
 msgstr "Nun hai documentos pa esportar."
+
+msgid "Create a backup"
+msgstr "Crear una copia de seguridá"
 
 msgid "Partial score: some answers have not been reviewed yet."
 msgstr "Puntuación parcial: dalgunes respuestes entá nun se revisaron."
@@ -45323,6 +47237,12 @@ msgstr "Esti exerciciu nun tien nenguna entruga pa calificar manualmente."
 msgid "This exercise is locked by gradebook."
 msgstr "Esti exerciciu ta bloquiáu pol cuadru de notes."
 
+msgid "Assign users to URLs from CSV"
+msgstr "Asignar usuarios a URLs dende CSV"
+
+msgid "Remove users from URLs with a CSV file"
+msgstr "Desaniciar usuarios de URLs con un ficheru CSV"
+
 msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
 msgstr "Xubi un ficheru CSV con dos columnes: nome d'usuariu y url. Cada url tien d'aniciar con https:// y acabar con /. Les asignaciones esistentes nun se van quitar."
 
@@ -45364,3 +47284,91 @@ msgstr "Llinia %s: l'usuariu '%s' quitóse de '%s'."
 
 msgid "Line %s: user '%s' successfully assigned to '%s'."
 msgstr "Llinia %s: l'usuariu '%s' asignóse correutamente a '%s'."
+
+msgid "Slack"
+msgstr "Slack"
+
+msgid "Slack channel"
+msgstr "Canal de Slack"
+
+msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
+msgstr "ID del canal (p.ex. C0123456789) pa les notificaciones d'esti cursu. Déxalu baleru pa usar el canal de la plataforma. Invita primero l'aplicación de Slack al canal."
+
+msgid "this password  is too simple. Use a pass like this"
+msgstr "esta seña ye percenciella. Use una d'esti tipu"
+
+msgid "This version will be restored. The current content stays in the history."
+msgstr "Esta versión va restaurase. El conteníu actual queda nel historial."
+
+msgid "The content has changed. Reload the page and try again."
+msgstr "El conteníu camudó. Recarga la páxina ya inténtalo otra vegada."
+
+msgid "Only HTML documents keep versions, from their first change on."
+msgstr "Namái los documentos HTML guarden versiones, dende'l so primer cambéu."
+
+msgid "Initial content"
+msgstr "Conteníu inicial"
+
+msgid "Resources with changes to their title or content. Only the text is kept: dates, settings and the work of the learners are not included."
+msgstr "Recursos con cambeos nel títulu o nel conteníu. Namái se guarda'l testu: les feches, la configuración y el trabayu de los estudiantes nun s'incluyen."
+
+msgid "Assign courses to URLs from CSV"
+msgstr "Asignar cursos a URLs dende CSV"
+
+msgid "Remove courses from URLs with a CSV file"
+msgstr "Quitar cursos de URLs con un ficheru CSV"
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
+msgstr "Xube un ficheru CSV con dos columnes: code y url. Cada url ha empezar por https:// y acabar en /. Les asignaciones esistentes nun se quitarán."
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Only existing assignments will be removed."
+msgstr "Xube un ficheru CSV con dos columnes: code y url. Cada url ha empezar por https:// y acabar en /. Namái se quitarán les asignaciones esistentes."
+
+msgid "Are you sure you want to remove courses from URLs in batch?"
+msgstr "¿Tas seguru de que quies quitar cursos de URLs en llote?"
+
+msgid "Back to course assignment page"
+msgstr "Volver a la páxina d'asignación de cursos"
+
+msgid "Remove courses"
+msgstr "Quitar cursos"
+
+msgid "Line %s: missing course code or URL."
+msgstr "Llinia %s: falta'l códigu del cursu o la URL."
+
+msgid "Line %s: course '%s' not found."
+msgstr "Llinia %s: nun s'atopó'l cursu '%s'."
+
+msgid "Line %s: course '%s' is already assigned to '%s'."
+msgstr "Llinia %s: el cursu '%s' yá ta asignáu a '%s'."
+
+msgid "Line %s: course '%s' successfully assigned to '%s'."
+msgstr "Llinia %s: el cursu '%s' asignóse correctamente a '%s'."
+
+msgid "Line %s: course '%s' removed from '%s'."
+msgstr "Llinia %s: el cursu '%s' quitóse de '%s'."
+
+msgid "Line %s: no relation found between course and URL."
+msgstr "Llinia %s: nun s'atopó nenguna rellación ente'l cursu y la URL."
+
+msgid "Number of terms"
+msgstr "Númberu de términos"
+
+msgid "Result (edit before import)"
+msgstr "Resultáu (editar enantes d'importar)"
+
+msgid "Detected terms: %s"
+msgstr "Términos detectaos: %s"
+
+msgid "Restore default prompt"
+msgstr "Restaurar el prompt predetermináu"
+
+msgid "Errors"
+msgstr "Errores"
+
+msgid "Terms"
+msgstr "Términos"
+
+msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
+msgstr "Xenera suxerencies de glosariu con IA, revisa/edita'l resultáu y dempués impórtalu nel glosariu del cursu."
+

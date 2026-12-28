@@ -8,6 +8,7 @@ namespace Chamilo\Tests\CoreBundle\Legacy;
 
 use Chamilo\CoreBundle\Framework\Container;
 use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Platforms\OraclePlatform;
 use GradebookUtils;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
@@ -57,6 +58,14 @@ final class W22GradebookQualificationResetTest extends KernelTestCase
         return (int) $this->conn->lastInsertId();
     }
 
+    /**
+     * What a raw query reads from a column that was written as the empty string: NULL on Oracle, which has no empty string.
+     */
+    private function rawEmpty(): ?string
+    {
+        return $this->conn->getDatabasePlatform() instanceof OraclePlatform ? null : '';
+    }
+
     public function testTheForumThreadQualificationIsClearedOnlyOnTheGivenThread(): void
     {
         $a = $this->thread('graded A');
@@ -66,7 +75,7 @@ final class W22GradebookQualificationResetTest extends KernelTestCase
 
         $rowA = $this->conn->fetchAssociative('SELECT title, thread_title_qualify, thread_qualify_max, thread_weight FROM c_forum_thread WHERE iid = ?', [$a]);
         $rowB = $this->conn->fetchAssociative('SELECT thread_title_qualify, thread_qualify_max, thread_weight FROM c_forum_thread WHERE iid = ?', [$b]);
-        $this->assertSame('', $rowA['thread_title_qualify']);
+        $this->assertSame($this->rawEmpty(), $rowA['thread_title_qualify']);
         $this->assertEquals(0, $rowA['thread_qualify_max']);
         $this->assertEquals(0, $rowA['thread_weight']);
         $this->assertSame('w22 thread', $rowA['title'], 'the title of the thread itself is kept');
@@ -84,7 +93,7 @@ final class W22GradebookQualificationResetTest extends KernelTestCase
 
         $rowA = $this->conn->fetchAssociative('SELECT attendance_qualify_title, attendance_qualify_max, attendance_weight FROM c_attendance WHERE iid = ?', [$a]);
         $rowB = $this->conn->fetchAssociative('SELECT attendance_qualify_title, attendance_qualify_max, attendance_weight FROM c_attendance WHERE iid = ?', [$b]);
-        $this->assertSame('', $rowA['attendance_qualify_title']);
+        $this->assertSame($this->rawEmpty(), $rowA['attendance_qualify_title']);
         $this->assertEquals(0, $rowA['attendance_weight']);
         $this->assertEquals(7, $rowA['attendance_qualify_max'], 'the maximum of the attendance is not touched');
         $this->assertSame('graded B', $rowB['attendance_qualify_title']);

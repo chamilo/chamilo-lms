@@ -345,7 +345,7 @@ msgid "Sincerely"
 msgstr "Úprimne"
 
 msgid "Formula sample: sqrt( [x] / [y] ) * ( e ^ ( ln(pi) ) )"
-msgstr "Príklad vzorca: sqrt( [x] / [y] ) * ( e ^ ( ln(pi) ) )"
+msgstr "Príklad vzorca: sqrt( [x] \/ [y] ) * ( e ^ ( ln(pi) ) )"
 
 msgid "Variable ranges"
 msgstr "Rozsahy premennej"
@@ -1276,6 +1276,9 @@ msgstr "Domovská stránka kurzu"
 msgid "Hide question title"
 msgstr "Skryť názov otázky"
 
+msgid "Hide question type"
+msgstr "Skryť typ otázky"
+
 msgid "Question selection type"
 msgstr "Vyberte typ otázky"
 
@@ -1395,6 +1398,9 @@ msgstr "Mesačný prehľad"
 
 msgid "Weekly"
 msgstr "Týždenný prehľad"
+
+msgid "At once"
+msgstr "Naraz"
 
 msgid "Daily"
 msgstr "Denný prehľad"
@@ -3687,6 +3693,9 @@ msgstr "Rozbaliť"
 
 msgid "Export as SCORM"
 msgstr "Exportovať ako SCORM"
+
+msgid "Export as SCORM (offline)"
+msgstr "Exportovať ako SCORM (offline)"
 
 msgid "All day"
 msgstr "Celý deň"
@@ -6399,6 +6408,9 @@ msgstr "Špeciálne vytvoriť úplnú zálohu"
 
 msgid "Special let me select items"
 msgstr "Špeciálne mi dovoľte vybrať položky"
+
+msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
+msgstr "Do exportu sú zahrnuté aj dokumenty v návrhu (nepublikované): ich názov súboru končí na (#) pred príponou."
 
 msgid "Allow coaches to edit inside course sessions"
 msgstr "Umožniť trénerom upraviť v kurze stretnutie"
@@ -14389,6 +14401,9 @@ msgstr "Váš server musí poskytnúť nasledujúce knižnice, aby boli povolen�
 msgid "PHP version"
 msgstr "PHP verzia"
 
+msgid "PHP server API (how PHP is run by the web server)"
+msgstr "API servera PHP (ako webový server spúšťa PHP)"
+
 msgid "Support"
 msgstr "podpora"
 
@@ -20609,6 +20624,9 @@ msgstr "Skontrolujte svoj e-mail a postupujte podľa pokynov"
 
 msgid "Link expired, please try again."
 msgstr "Odkaz vypršal, skúste to znova."
+
+msgid "This link has expired. Please use the link in the most recent notification email."
+msgstr "Tento odkaz vypršal. Použite odkaz z najnovšieho notifikačného e-mailu."
 
 msgid "Instructions for the password change procedure"
 msgstr "Inštrukcie k postupu zmeny hesla"
@@ -30136,6 +30154,12 @@ msgstr "Odoslať prístupové údaje používateľovi e-mailom"
 msgid "Course sent to"
 msgstr "Kurz odoslaný na"
 
+msgid "Resend invitation"
+msgstr "Znova odoslať pozvánku"
+
+msgid "Invitation resent to"
+msgstr "Pozvánka znova odoslaná na"
+
 msgid "An error occurred while sending the course."
 msgstr "Pri odosielaní kurzu došlo k chybe."
 
@@ -32979,6 +33003,12 @@ msgstr "Akceptovaním tohto pozvania sa prepojíte s žiadajúcim používateľo
 
 msgid "Showing %d of approximately %d result(s) for %s."
 msgstr "Zobrazuje sa %d z približne %d výsledkov pre %s."
+
+msgid "%d/%d items match your search."
+msgstr "%d\/%d položiek zodpovedá vášmu vyhľadávaniu."
+
+msgid "Showing %d of %d result(s) for %s."
+msgstr "Zobrazuje sa %d z %d výsledku/výsledkov pre %s."
 
 msgid "Showing %d accessible result(s) for %s."
 msgstr "Zobrazuje sa %d prístupných výsledkov pre %s."
@@ -38371,6 +38401,9 @@ msgstr "Vyberte typ otázky, aby ste vytvorili otázku."
 msgid "Click to preview"
 msgstr "Kliknutím zobrazíte náhľad"
 
+msgid "Thresholds need to be set for the question validation to work."
+msgstr "Na fungovanie overenia otázky je potrebné nastaviť prahové hodnoty."
+
 msgid "Hide preview"
 msgstr "Skryť náhľad"
 
@@ -41566,8 +41599,29 @@ msgstr "Kľúč extra poľa používateľa na vyhľadávanie a pomenovanie relá
 msgid "JSON configuration for search prefilter fields."
 msgstr "Konfigurácia JSON pre polia predfiltra vyhľadávania."
 
-msgid "This records the migrations your database already carries, and leaves the newer ones pending so the update can execute them. Your data is not modified."
-msgstr "Toto zaznamená migrácie, ktoré vaša databáza už obsahuje, a novšie ponechá ako čakajúce, aby ich aktualizácia mohla vykonať. Vaše údaje sa nemenia."
+msgid "Fill in the migration history"
+msgstr "Vyplniť históriu migrácií"
+
+msgid "Fill in the history"
+msgstr "Vyplniť históriu"
+
+msgid "Doctrine, which runs the updates of Chamilo, needs a record in the version table for every migration applied to the database. Chamilo 2.0 and 3.0.0 created the database without these records, so the next update would try to apply every migration again over your current database."
+msgstr "Doctrine, ktoré spúšťa aktualizácie Chamilo, potrebuje záznam v tabuľke version pre každú migráciu aplikovanú na databázu. Chamilo 2.0 a 3.0.0 vytvorili databázu bez týchto záznamov, takže ďalšia aktualizácia by sa pokúsila znova aplikovať každú migráciu na vašu aktuálnu databázu."
+
+msgid "Your database structure already includes the changes of %s migrations."
+msgstr "Štruktúra vašej databázy už obsahuje zmeny z %s migrácií."
+
+msgid "The changes of %s newer migrations are not applied yet."
+msgstr "Zmeny z %s novších migrácií ešte nie sú aplikované."
+
+msgid "This action adds the %s missing records to the version table. These migrations are not executed again, and your data is not modified."
+msgstr "Táto akcia pridá %s chýbajúcich záznamov do tabuľky version. Tieto migrácie sa znova nespustia a vaše údaje sa nemenia."
+
+msgid "After this action, the update applies only the %s pending migrations."
+msgstr "Po tejto akcii aktualizácia aplikuje iba %s čakajúcich migrácií."
+
+msgid "After this action, your platform is up to date, and future updates work normally."
+msgstr "Po tejto akcii bude vaša platforma aktuálna a budúce aktualizácie budú fungovať normálne."
 
 msgid "%s migrations recorded. Your platform can now be updated normally."
 msgstr "Zaznamenaných migrácií: %s. Vašu platformu teraz môžete aktualizovať bežným spôsobom."
@@ -41575,11 +41629,23 @@ msgstr "Zaznamenaných migrácií: %s. Vašu platformu teraz môžete aktualizov
 msgid "%s migrations recorded, and %s are still pending. Run the update to execute them."
 msgstr "%s migrácií bolo zaznamenaných a %s ešte čaká. Spustite aktualizáciu, aby sa vykonali."
 
-msgid "No migration history: click to fix (or updates might break)"
-msgstr "Žiadna história migrácií: kliknite na opravu (inak sa aktualizácie môžu pokaziť)"
+msgid "Migration history is empty: fill in the missing records"
+msgstr "História migrácií je prázdna: vyplňte chýbajúce záznamy"
+
+msgid "Migration history is inconsistent: %s. Review it before you run the update"
+msgstr "História migrácií je nekonzistentná: %s. Skontrolujte ju pred spustením aktualizácie"
+
+msgid "%s migrations older than the last executed one are not recorded"
+msgstr "%s migrácií starších ako posledná spustená nie je zaznamenaných"
+
+msgid "%s records match no migration of this version"
+msgstr "%s záznamov nezodpovedá žiadnej migrácii tejto verzie"
 
 msgid "Migration history is recorded"
 msgstr "História migrácií je zaznamenaná"
+
+msgid "%s migrations pending: execute them from the command line"
+msgstr "%s migrácií čaká: spustite ich z príkazového riadka"
 
 msgid "%s is present in the project root: delete it to close the upgrade endpoints"
 msgstr "%s je prítomný v koreňovom adresári projektu: odstráňte ho, aby ste zatvorili koncové body aktualizácie"
@@ -42984,10 +43050,10 @@ msgid "Evidence could not be downloaded."
 msgstr "Dôkaz sa nepodarilo stiahnuť."
 
 msgid "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Example fill the form activity : calculate the Body Mass Index</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Age</strong></td>            <td width=\"75%\" style=\"\">[25] years old</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Sex</strong></td>            <td style=\"\" text-align:=\"\">[M] (M or F)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Weight</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Height</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Body Mass Index</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =Weight/Size<sup>2</sup> (Cf.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> Wikipedia article</a>)</td>        </tr>    </tbody></table>"
-msgstr "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Príklad aktivity vyplnenia formulára: výpočet indexu telesnej hmotnosti</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Vek</strong></td>            <td width=\"75%\" style=\"\">[25] rokov</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Pohlavie</strong></td>            <td style=\"\" text-align:=\"\">[M] (M alebo F)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Hmotnosť</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Výška</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Index telesnej hmotnosti</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =Hmotnosť/Výška<sup>2</sup> (Cf.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> článok na Wikipédii</a>)</td>        </tr>    </tbody></table>"
+msgstr "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Príklad aktivity vyplnenia formulára: výpočet indexu telesnej hmotnosti</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Vek</strong></td>            <td width=\"75%\" style=\"\">[25] rokov</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Pohlavie</strong></td>            <td style=\"\" text-align:=\"\">[M] (M alebo F)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Hmotnosť</strong></td>            <td style=\"\" text-align:=\"\">95 kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Výška</strong></td>            <td style=\"vertical-align: top;\">1,81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Index telesnej hmotnosti</strong></td>            <td style=\"vertical-align: top;\">[29] BMI = Hmotnosť/Výška<sup>2</sup> (pozri <a href=\"http:\/\/en.wikipedia.org\/wiki\/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> článok na Wikipédii</a>)</td>        </tr>    </tbody></table>"
 
 msgid "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Example fill the form activity : calculate the Body Mass Index</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Age</strong></td>            <td width=\"75%\" style=\"\">[25] years old</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Sex</strong></td>            <td style=\"\" text-align:=\"\">[M] (M or F)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Weight</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Height</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Body Mass Index</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =Weight/Size<sup>2</sup> (Cf.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> Wikipedia article</a>)</td>        </tr>    </tbody></table>"
-msgstr "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Príklad aktivity vyplnenia formulára: výpočet indexu telesnej hmotnosti</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Vek</strong></td>            <td width=\"75%\" style=\"\">[25] rokov</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Pohlavie</strong></td>            <td style=\"\" text-align:=\"\">[M] (M alebo F)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Hmotnosť</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Výška</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Index telesnej hmotnosti</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =Hmotnosť/Výška<sup>2</sup> (Cf.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> článok na Wikipédii</a>)</td>        </tr>    </tbody></table>"
+msgstr "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Príklad aktivity vyplnenia formulára: výpočet indexu telesnej hmotnosti</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Vek</strong></td>            <td width=\"75%\" style=\"\">[25] rokov</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Pohlavie</strong></td>            <td style=\"\" text-align:=\"\">[M] (M alebo F)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Hmotnosť</strong></td>            <td style=\"\" text-align:=\"\">95 kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Výška</strong></td>            <td style=\"vertical-align: top;\">1,81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Index telesnej hmotnosti</strong></td>            <td style=\"vertical-align: top;\">[29] BMI = Hmotnosť\/Výška<sup>2</sup> (pozri <a href=\"http:\/\/en.wikipedia.org\/wiki\/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> článok na Wikipédii</a>)</td>        </tr>    </tbody></table>"
 
 msgid "Hide IP address from reports"
 msgstr "Skryť IP adresu v prehľadoch"
@@ -43195,6 +43261,1464 @@ msgstr "kurz"
 
 msgid "You have been enrolled in %s"
 msgstr "Boli ste zapísaní do %s"
+
+msgid "Delete CMS pages"
+msgstr "Odstrániť stránky CMS"
+
+msgid "The following page will be deleted:"
+msgstr "Nasledujúca stránka bude odstránená:"
+
+msgid "Pages in different languages are not automatically linked. Select only related pages."
+msgstr "Stránky v rôznych jazykoch nie sú automaticky prepojené. Vyberte iba súvisiace stránky."
+
+msgid "Select additional pages from other languages"
+msgstr "Vybrať ďalšie stránky z iných jazykov"
+
+msgid "No other language pages were found in this category."
+msgstr "V tejto kategórii neboli nájdené žiadne stránky v iných jazykoch."
+
+msgid "Other language pages could not be loaded. You can still delete only the current page."
+msgstr "Stránky v iných jazykoch sa nepodarilo načítať. Stále môžete odstrániť iba aktuálnu stránku."
+
+msgid "Selected pages to delete:"
+msgstr "Vybrané stránky na odstránenie:"
+
+msgid "Delete selected pages"
+msgstr "Odstrániť vybrané stránky"
+
+msgid "The following pages will be deleted:"
+msgstr "Nasledujúce stránky budú odstránené:"
+
+msgid "A maximum of 100 pages can be deleted at once."
+msgstr "Naraz je možné odstrániť maximálne 100 stránok."
+
+msgid "Chart color palette"
+msgstr "Farebná paleta grafov"
+
+msgid "Upload a .color file to customize chart colors in the current visual theme."
+msgstr "Nahrajte súbor .color na prispôsobenie farieb grafov v aktuálnej vizuálnej téme."
+
+msgid "One color per line: R,G,B,Alpha (RGB 0-255, Alpha 0-100; maximum 256 colors)."
+msgstr "Jedna farba na riadok: R,G,B,Alpha (RGB 0–255, Alpha 0–100; maximálne 256 farieb)."
+
+msgid "Custom chart palette"
+msgstr "Vlastná paleta grafov"
+
+msgid "Default chart palette"
+msgstr "Predvolená paleta grafov"
+
+msgid "Upload chart palette"
+msgstr "Nahrať paletu grafov"
+
+msgid "Restore default palette"
+msgstr "Obnoviť predvolenú paletu"
+
+msgid "Remove chart palette"
+msgstr "Odstrániť paletu grafov"
+
+msgid "Restore the default chart palette for this theme?"
+msgstr "Obnoviť predvolenú paletu grafov pre túto tému?"
+
+msgid "Chart palette uploaded"
+msgstr "Paleta grafov bola nahraná"
+
+msgid "Default chart palette restored"
+msgstr "Predvolená paleta grafov bola obnovená"
+
+msgid "Select a .color file smaller than 16 KB."
+msgstr "Vyberte súbor .color menší ako 16 KB."
+
+msgid "The active visual theme has no assets directory. Install its theme files or select another theme to upload a chart palette."
+msgstr "Aktívna vizuálna téma nemá adresár assets. Nainštalujte jej súbory témy alebo vyberte inú tému na nahratie palety grafov."
+
+msgid "Selecting a color theme only previews its colors. Click 'Select as current theme' to activate it."
+msgstr "Výber farebnej témy iba zobrazí náhľad farieb. Kliknite na „Vybrať ako aktuálnu tému“, aby ste ju aktivovali."
+
+msgid "Chart palettes and logos belong to the active visual theme, not the previewed color theme."
+msgstr "Palety grafov a logá patria k aktívnej vizuálnej téme, nie k náhľadu farebnej témy."
+
+msgid "Color theme (preview)"
+msgstr "Farebná téma (náhľad)"
+
+msgid "The themes storage is not writable. Check its file permissions before saving."
+msgstr "Úložisko tém nie je zapisovateľné. Pred uložením skontrolujte oprávnenia súborov."
+
+msgid "The recording will be saved with the correction."
+msgstr "Nahrávka sa uloží s opravou."
+
+msgid "Create linked exercise"
+msgstr "Vytvoriť prepojené cvičenie"
+
+msgid "Questions will be shared between both exercises. Editing a shared question affects both exercises. Continue?"
+msgstr "Otázky budú zdieľané medzi oboma cvičeniami. Úprava zdieľanej otázky ovplyvní obe cvičenia. Pokračovať?"
+
+msgid "Linked exercise created"
+msgstr "Prepojené cvičenie bolo vytvorené"
+
+msgid "My Files: total storage quota per user (MB)"
+msgstr "Moje súbory: celková kvóta úložiska na používateľa (MB)"
+
+msgid "Maximum total size in MB of personal files owned by each user. 0 means unlimited. This does not affect course quotas or BuyCourses benefits."
+msgstr "Maximálna celková veľkosť osobných súborov každého používateľa v MB. 0 znamená neobmedzené. Neovplyvňuje kvóty kurzov ani výhody BuyCourses."
+
+msgid "Dropbox: total storage quota per user (MB)"
+msgstr "Dropbox: celková kvóta úložiska na používateľa (MB)"
+
+msgid "Maximum combined size of files uploaded by one user across courses. 0 means unlimited. Recipients do not incur a second charge."
+msgstr "Maximálna kombinovaná veľkosť súborov nahraných jedným používateľom naprieč kurzami. 0 znamená neobmedzené. Príjemcom sa neúčtuje druhýkrát."
+
+msgid "Dropbox: total storage quota per course (MB)"
+msgstr "Dropbox: celková kvóta úložiska na kurz (MB)"
+
+msgid "Maximum combined size of Dropbox files for one course, including sessions. 0 means unlimited. Separate from the Documents course quota."
+msgstr "Maximálna kombinovaná veľkosť súborov Dropbox pre jeden kurz vrátane relácií. 0 znamená neobmedzené. Oddelené od kvóty Dokumentov kurzu."
+
+msgid "Dropbox storage quotas are enabled. Please upload files from the new Dropbox interface."
+msgstr "Kvóty úložiska Dropbox sú zapnuté. Súbory nahrávajte cez nové rozhranie Dropbox."
+
+msgid "Your Dropbox storage quota has been reached. Delete some sent files or contact an administrator to increase the limit."
+msgstr "Dosiahli ste kvótu úložiska Dropbox. Odstráňte niektoré odoslané súbory alebo kontaktujte administrátora na zvýšenie limitu."
+
+msgid "The Dropbox storage quota for this course has been reached. Delete some sent files or contact a teacher or administrator."
+msgstr "Kvóta úložiska Dropbox pre tento kurz bola dosiahnutá. Odstráňte niektoré odoslané súbory alebo kontaktujte učiteľa či administrátora."
+
+msgid "This file exceeds the maximum size allowed for Dropbox. Choose a smaller file."
+msgstr "Tento súbor prekračuje maximálnu povolenú veľkosť pre Dropbox. Vyberte menší súbor."
+
+msgid "Show maximum score per question during the test"
+msgstr "Zobraziť maximálne skóre na otázku počas testu"
+
+msgid "Expired certificates"
+msgstr "Expirované certifikáty"
+
+msgid "Disable account"
+msgstr "Deaktivovať účet"
+
+msgid "Disable selected accounts"
+msgstr "Deaktivovať vybrané účty"
+
+msgid "Are you sure you want to disable the selected accounts?"
+msgstr "Naozaj chcete deaktivovať vybrané účty?"
+
+msgid "Disabled users cannot sign in until an administrator reactivates their account."
+msgstr "Deaktivovaní používatelia sa nemôžu prihlásiť, kým administrátor ich účet znova neaktivuje."
+
+msgid "SVG only (maximum 256 KB)"
+msgstr "Iba SVG (maximálne 256 KB)"
+
+msgid "The web updater must temporarily write to the whole Chamilo installation at %s to replace application code. Grant the web server write access only for the update, then restore restricted ownership and permissions. Do not use chmod 777."
+msgstr "Webový aktualizátor musí dočasne zapisovať do celej inštalácie Chamilo na %s, aby nahradil kód aplikácie. Udeľte webovému serveru právo zápisu len na aktualizáciu, potom obnovte obmedzené vlastníctvo a oprávnenia. Nepoužívajte chmod 777."
+
+msgid "Example Linux command (review before running): %s"
+msgstr "Príklad príkazu pre Linux (pred spustením skontrolujte): %s"
+
+msgid "Composer dependencies have changed or vendor/autoload.php is missing. The web updater deliberately preserves vendor/ and cannot finish this update without matching PHP dependencies. Deploy them separately as the deployment owner; do not run Composer as the web server user."
+msgstr "Závislosti Composer sa zmenili alebo chýba vendor/autoload.php. Webový aktualizátor zámerne zachováva vendor/ a nemôže dokončiť túto aktualizáciu bez zodpovedajúcich PHP závislostí. Nasadte ich samostatne ako vlastník nasadenia; nespúšťajte Composer ako používateľ webového servera."
+
+msgid "The staged update does not contain compiled frontend entrypoints. Use a release package with public/build assets; Yarn is not required on a correctly packaged production server."
+msgstr "Pripravená aktualizácia neobsahuje skompilované frontendové vstupné body. Použite balík vydania s assets v public/build; Yarn nie je potrebný na správne zabalenom produkčnom serveri."
+
+msgid "The update package requires additional deployment steps before the installation can be considered complete. Review the warnings and install a complete release package."
+msgstr "Balík aktualizácie vyžaduje ďalšie kroky nasadenia, kým sa inštalácia môže považovať za dokončenú. Skontrolujte upozornenia a nainštalujte kompletný balík vydania."
+
+msgid "The PHP CLI used by the web updater is missing the mbstring extension (mb_ord, mb_strlen or mb_detect_encoding). Install or enable mbstring for the CLI PHP version, check php --ini and php -m, then retry cache:clear."
+msgstr "PHP CLI používané webovým aktualizátorom nemá rozšírenie mbstring (mb_ord, mb_strlen alebo mb_detect_encoding). Nainštalujte alebo povoľte mbstring pre verziu PHP CLI, skontrolujte php --ini a php -m a potom znova spustite cache:clear."
+
+msgid "Temporary update permissions"
+msgstr "Dočasné oprávnenia na aktualizáciu"
+
+msgid "The web server must temporarily write to the Chamilo code to apply this update. Review the actual installation path and account before running commands. Never use chmod 777."
+msgstr "Webový server musí dočasne zapisovať do kódu Chamilo, aby sa táto aktualizácia aplikovala. Pred spustením príkazov skontrolujte skutočnú cestu inštalácie a účet. Nikdy nepoužívajte chmod 777."
+
+msgid "Restore permissions after the update"
+msgstr "Obnoviť oprávnenia po aktualizácii"
+
+msgid "These commands use the original root and var directory owners captured at the first apply-plan check. They are examples only: do not run recursive ownership changes on installations with mixed file ownership. Restore ACLs and file modes separately if necessary."
+msgstr "Tieto príkazy používajú pôvodných vlastníkov koreňa a adresára var zachytených pri prvej kontrole apply-plan. Sú to len príklady: nespúšťajte rekurzívne zmeny vlastníctva na inštaláciách so zmiešaným vlastníctvom súborov. V prípade potreby obnovte ACL a režimy súborov samostatne."
+
+msgid "The original ownership snapshot could not be saved. Record ownership manually before changing permissions."
+msgstr "Pôvodný snímok vlastníctva sa nepodarilo uložiť. Pred zmenou oprávnení si vlastníctvo zaznamenajte ručne."
+
+msgid "Only use these example commands if the installation originally had uniform ownership. Restore any mixed ownership or ACLs from your own backup."
+msgstr "Tieto príkladové príkazy používajte len vtedy, ak mala inštalácia pôvodne jednotné vlastníctvo. Akékoľvek zmiešané vlastníctvo alebo ACL obnovte zo svojej zálohy."
+
+msgid "Database migrations can modify the database. Select them only after confirming backups and permissions."
+msgstr "Migrácie databázy môžu upraviť databázu. Vyberte ich až po potvrdení záloh a oprávnení."
+
+msgid "These commands can modify the cache or the database. Confirm backups before continuing."
+msgstr "Tieto príkazy môžu upraviť vyrovnávaciu pamäť alebo databázu. Pred pokračovaním potvrďte zálohy."
+
+msgid "I understand that database migrations can modify the database."
+msgstr "Rozumiem, že migrácie databázy môžu upraviť databázu."
+
+msgid "Post-apply actions are blocked because the release package readiness checks failed. Resolve those errors and review post-apply checks again."
+msgstr "Akcie po aplikovaní sú zablokované, pretože kontroly pripravenosti balíka vydania zlyhali. Odstráňte tieto chyby a znova skontrolujte kontroly po aplikovaní."
+
+msgid "The import finished, but some content could not be restored: %s"
+msgstr "Import bol dokončený, ale niektorý obsah sa nepodarilo obnoviť: %s"
+
+msgid "SCORM learning paths were not imported. To import them, enable SCORM import within course import in the learning path settings."
+msgstr "SCORM vzdelávacie cesty neboli importované. Na ich import povoľte import SCORM v rámci importu kurzu v nastaveniach vzdelávacej cesty."
+
+msgid "Number of users by language"
+msgstr "Počet používateľov podľa jazyka"
+
+msgid "All languages"
+msgstr "Všetky jazyky"
+
+msgid "Select a ZIP file smaller than 10 MB."
+msgstr "Vyberte súbor ZIP menší ako 10 MB."
+
+msgid "Color theme imported"
+msgstr "Farebná téma bola importovaná"
+
+msgid "Theme renamed"
+msgstr "Téma bola premenovaná"
+
+msgid "Delete color theme"
+msgstr "Odstrániť farebnú tému"
+
+msgid "Delete this theme permanently? This is only possible when it is not in use."
+msgstr "Natrvalo odstrániť túto tému? Je to možné len vtedy, keď sa nepoužíva."
+
+msgid "Theme deleted"
+msgstr "Téma odstránená"
+
+msgid "Import color theme ZIP"
+msgstr "Importovať farebnú tému ZIP"
+
+msgid "New theme name"
+msgstr "Názov novej témy"
+
+msgid "Import theme ZIP"
+msgstr "Importovať tému ZIP"
+
+msgid "Export theme ZIP"
+msgstr "Exportovať tému ZIP"
+
+msgid "Rename theme"
+msgstr "Premenovať tému"
+
+msgid "Delete theme"
+msgstr "Odstrániť tému"
+
+msgid "Certificates whose validity period has ended."
+msgstr "Certifikáty, ktorých platnosť skončila."
+
+msgid "External ID"
+msgstr "Externé ID"
+
+msgid "Generate TXT"
+msgstr "Generovať TXT"
+
+msgid "Generate XLSX"
+msgstr "Generovať XLSX"
+
+msgid "Allow inviting non-friends to social groups"
+msgstr "Povoliť pozývanie nepriateľov do sociálnych skupín"
+
+msgid "By default (off), the admin or moderator of a social group can only invite their own friends to it. Enable this to let them invite any user of the platform."
+msgstr "Predvolene (vypnuté) môže administrátor alebo moderátor sociálnej skupiny pozývať iba svojich priateľov. Zapnutím umožníte pozývať ktoréhokoľvek používateľa platformy."
+
+msgid "Some of the selected users cannot be invited and were skipped"
+msgstr "Niektorých vybraných používateľov nebolo možné pozvať a boli vynechaní"
+
+msgid "Your first message in this thread must contain at least %d words (currently %d)."
+msgstr "Vaša prvá správa v tomto vlákne musí obsahovať aspoň %d slov (momentálne %d)."
+
+msgid "Your next messages in this thread must contain at least %d words (currently %d)."
+msgstr "Vaše ďalšie správy v tomto vlákne musia obsahovať aspoň %d slov (momentálne %d)."
+
+msgid "Share of the thread's posts"
+msgstr "Podiel príspevkov vo vlákne"
+
+msgid "AI course analyzer is disabled for this course."
+msgstr "AI analyzátor kurzu je pre tento kurz vypnutý."
+
+msgid "AI-assisted skills mapping"
+msgstr "Mapovanie zručností s podporou AI"
+
+msgid "Add selected skills to referential and Gradebook"
+msgstr "Pridať vybrané zručnosti do referenčného rámca a klasifikácie"
+
+msgid "Analyzing course, please wait…"
+msgstr "Prebieha analýza kurzu, prosím čakajte…"
+
+msgid "Back to AI course analyzer"
+msgstr "Späť na AI analyzátor kurzu"
+
+msgid "Course content and existing skills may be sent to an external AI provider. Only continue if sharing is authorized."
+msgstr "Obsah kurzu a existujúce zručnosti môžu byť odoslané externému poskytovateľovi AI. Pokračujte iba vtedy, ak je zdieľanie povolené."
+
+msgid "Criteria"
+msgstr "Kritériá"
+
+msgid "Existing skill"
+msgstr "Existujúca zručnosť"
+
+msgid "Match course content with existing skills or propose new skills for administrator approval."
+msgstr "Priraďte obsah kurzu k existujúcim zručnostiam alebo navrhnite nové zručnosti na schválenie administrátorom."
+
+msgid "New skill"
+msgstr "Nová zručnosť"
+
+msgid "Only a platform administrator can create new skills."
+msgstr "Nové zručnosti môže vytvárať iba administrátor platformy."
+
+msgid "Parent skill"
+msgstr "Nadradená zručnosť"
+
+msgid "Review all suggestions before adding skills. AI suggestions never change the referential automatically."
+msgstr "Pred pridaním zručností skontrolujte všetky návrhy. Návrhy AI nikdy nemenia referenčný rámec automaticky."
+
+msgid "Review suggested skills"
+msgstr "Skontrolovať navrhnuté zručnosti"
+
+msgid "Suggest skills for this course"
+msgstr "Navrhnúť zručnosti pre tento kurz"
+
+msgid "The selected session is used for analysis. Approved skills are attached to the main course Gradebook."
+msgstr "Na analýzu sa používa vybraná relácia. Schválené zručnosti sa priradia ku klasifikácii hlavného kurzu."
+
+msgid "You can review suggestions, but you do not have permission to assign skills to Gradebook."
+msgstr "Môžete skontrolovať návrhy, ale nemáte oprávnenie priraďovať zručnosti ku klasifikácii."
+
+msgid "Invalid JSON syntax"
+msgstr "Neplatná syntax JSON"
+
+msgid "Conversations"
+msgstr "Konverzácie"
+
+msgid "Published and archived trees are read-only. To make changes, duplicate the tree, edit the new draft, and publish it. Publishing a new tree automatically archives the previously published tree for the same portal."
+msgstr "Publikované a archivované stromy sú len na čítanie. Na zmeny strom duplikujte, upravte nový koncept a publikujte ho. Publikovaním nového stromu sa automaticky archivuje predtým publikovaný strom pre ten istý portál."
+
+msgid "Use View conversations on any tree to review its conversation logs, even when the count is zero."
+msgstr "Použite Zobraziť konverzácie pri akomkoľvek strome na kontrolu jeho denníkov konverzácií, aj keď je počet nula."
+
+msgid "Download an example file, edit its questions and options, then import it. The examples work without an existing ticket project; add ticket escalation after importing if needed."
+msgstr "Stiahnite si ukážkový súbor, upravte otázky a možnosti a potom ho importujte. Ukážky fungujú bez existujúceho ticketového projektu; eskaláciu ticketov pridajte po importe, ak je to potrebné."
+
+msgid "Download JSON example"
+msgstr "Stiahnuť ukážku JSON"
+
+msgid "Download CSV example"
+msgstr "Stiahnuť ukážku CSV"
+
+msgid "Page backgrounds"
+msgstr "Pozadia stránok"
+
+msgid "Images shown at the bottom of some pages, repeated horizontally. Upload a PNG, JPEG or WebP image (2 MB maximum) to replace one, or hide it."
+msgstr "Obrázky zobrazené v spodnej časti niektorých stránok, opakované vodorovne. Nahrajte obrázok PNG, JPEG alebo WebP (maximálne 2 MB) na nahradenie, alebo ho skryte."
+
+msgid "Uploaded image"
+msgstr "Nahraný obrázok"
+
+msgid "Image of the theme"
+msgstr "Obrázok témy"
+
+msgid "Restore the image of the theme"
+msgstr "Obnoviť obrázok témy"
+
+msgid "Select a PNG, JPEG or WebP image smaller than 2 MB."
+msgstr "Vyberte obrázok PNG, JPEG alebo WebP menší ako 2 MB."
+
+msgid "Delete the uploaded image and restore the image of the theme?"
+msgstr "Odstrániť nahraný obrázok a obnoviť obrázok témy?"
+
+msgid "Theme image restored"
+msgstr "Obrázok témy obnovený"
+
+msgid "Login page (visitors who are not signed in)"
+msgstr "Prihlasovacia stránka (návštevníci, ktorí nie sú prihlásení)"
+
+msgid "Interface of signed-in users"
+msgstr "Rozhranie prihlásených používateľov"
+
+msgid "Too many results. Please refine your search."
+msgstr "Príliš veľa výsledkov. Upresnite vyhľadávanie."
+
+msgid "Password fortress: visual preview"
+msgstr "Pevnosť hesla: vizuálny náhľad"
+
+msgid "Try an example password to explore the visual indicator. Do not enter a real password here."
+msgstr "Vyskúšajte ukážkové heslo a preskúmajte vizuálny indikátor. Sem nezadávajte skutočné heslo."
+
+msgid "Example password"
+msgstr "Ukážkové heslo"
+
+msgid "Show or hide example password"
+msgstr "Zobraziť alebo skryť ukážkové heslo"
+
+msgid "Illustration only. Passwords are not submitted or stored, and the existing security rules still apply."
+msgstr "Iba ilustrácia. Heslá sa neodosielajú ani neukladajú a existujúce bezpečnostné pravidlá stále platia."
+
+msgid "Illustration only. The configured password policy is enforced by the existing form validation."
+msgstr "Iba ilustrácia. Nakonfigurovanú politiku hesiel vynucuje existujúca validácia formulára."
+
+msgid "Unprotected"
+msgstr "Nechránené"
+
+msgid "Fence"
+msgstr "Plot"
+
+msgid "Palisade"
+msgstr "Palissáda"
+
+msgid "Stone walls"
+msgstr "Kamenné múry"
+
+msgid "Castle"
+msgstr "Hrad"
+
+msgid "Fortified castle"
+msgstr "Opevnený hrad"
+
+msgid "Visual guide only"
+msgstr "Iba vizuálny sprievodca"
+
+msgid "Treasure stolen"
+msgstr "Poklad ukradnutý"
+
+msgid "Attack blocked"
+msgstr "Útok zablokovaný"
+
+msgid "Automation"
+msgstr "Automatizácia"
+
+msgid "Configure actions to run when the course opens or closes."
+msgstr "Nakonfigurujte akcie, ktoré sa spustia pri otvorení alebo zatvorení kurzu."
+
+msgid "Course opens now"
+msgstr "Kurz sa otvára teraz"
+
+msgid "Course ends now"
+msgstr "Kurz sa končí teraz"
+
+msgid "Add action"
+msgstr "Pridať akciu"
+
+msgid "Configured actions"
+msgstr "Nakonfigurované akcie"
+
+msgid "No actions configured"
+msgstr "Žiadne nakonfigurované akcie"
+
+msgid "Make content visible"
+msgstr "Zviditeľniť obsah"
+
+msgid "Make content invisible"
+msgstr "Skryť obsah"
+
+msgid "Send survey invitation"
+msgstr "Odoslať pozvánku na prieskum"
+
+msgid "Send certificates to students"
+msgstr "Odoslať certifikáty študentom"
+
+msgid "Change course visibility"
+msgstr "Zmeniť viditeľnosť kurzu"
+
+msgid "Execute the configured course actions now? Completed actions will not run again."
+msgstr "Spustiť nakonfigurované akcie kurzu teraz? Dokončené akcie sa znova nespustia."
+
+msgid "Unable to load automation"
+msgstr "Nepodarilo sa načítať automatizáciu"
+
+msgid "Automation action failed"
+msgstr "Akcia automatizácie zlyhala"
+
+msgid "pending"
+msgstr "čakajúce"
+
+msgid "running"
+msgstr "beží"
+
+msgid "success"
+msgstr "úspech"
+
+msgid "This action is already configured."
+msgstr "Táto akcia je už nakonfigurovaná."
+
+msgid "Personality survey"
+msgstr "Prieskum osobnosti"
+
+msgid "Personality surveys use preference categories and do not generate grades."
+msgstr "Prieskumy osobnosti používajú kategórie preferencií a negenerujú známky."
+
+msgid "Personality categories"
+msgstr "Kategórie osobnosti"
+
+msgid "Define preference categories before adding personality questions. Each answer option must belong to a category."
+msgstr "Pred pridaním otázok o osobnosti definujte kategórie preferencií. Každá možnosť odpovede musí patriť do kategórie."
+
+msgid "Personality category"
+msgstr "Kategória osobnosti"
+
+msgid "Select a personality category for every answer option. The survey will display a preference profile, not a grade."
+msgstr "Vyberte kategóriu osobnosti pre každú možnosť odpovede. Prieskum zobrazí profil preferencií, nie známku."
+
+msgid "Every personality option must have a valid category."
+msgstr "Každá možnosť osobnosti musí mať platnú kategóriu."
+
+msgid "Could not add category"
+msgstr "Nepodarilo sa pridať kategóriu"
+
+msgid "Category choice"
+msgstr "Výber kategórie"
+
+msgid "Most / least agreement"
+msgstr "Najväčší / najmenší súhlas"
+
+msgid "Agreement scale"
+msgstr "Škála súhlasu"
+
+msgid "Preference ranking"
+msgstr "Poradie preferencií"
+
+msgid "Survey type"
+msgstr "Typ prieskumu"
+
+msgid "Preference scores are descriptive, not grades or a clinical assessment."
+msgstr "Skóre preferencií sú popisné, nie známky ani klinické hodnotenie."
+
+msgid "Preference score"
+msgstr "Skóre preferencií"
+
+msgid "Your personality profile"
+msgstr "Váš osobnostný profil"
+
+msgid "Personality profile — all learners"
+msgstr "Osobnostný profil — všetci študenti"
+
+msgid "Most like me"
+msgstr "Najviac ako ja"
+
+msgid "Least like me"
+msgstr "Najmenej ako ja"
+
+msgid "Use the arrows to rank these options from most to least preferred."
+msgstr "Pomocou šípok zoradte tieto možnosti od najviac po najmenej preferované."
+
+msgid "Select rating"
+msgstr "Vybrať hodnotenie"
+
+msgid "Download configuration for debugging"
+msgstr "Stiahnuť konfiguráciu na ladenie"
+
+msgid "The download excludes confidential values. Review the file before sharing it."
+msgstr "Sťahovanie nezahŕňa dôverné hodnoty. Pred zdieľaním súbor skontrolujte."
+
+msgid "The selected file is empty."
+msgstr "Vybraný súbor je prázdny."
+
+msgid "ZIP uploads are unavailable on this server."
+msgstr "Nahrávanie ZIP nie je na tomto serveri dostupné."
+
+msgid "The selected ZIP file is invalid."
+msgstr "Vybraný súbor ZIP je neplatný."
+
+msgid "The selected ZIP file contains no non-empty files."
+msgstr "Vybraný súbor ZIP neobsahuje žiadne neprázdne súbory."
+
+msgid "Teachers can use JavaScript in WYSIWYG editors"
+msgstr "Učitelia môžu používať JavaScript v editoroch WYSIWYG"
+
+msgid "When disabled, apply the teacher HTMLPurifier profile to content that was explicitly marked as trusted teacher HTML. Scripts and unsafe HTML attributes are removed from those paths. This is a global setting for all access URLs."
+msgstr "Ak je vypnuté, na obsah výslovne označený ako dôveryhodné HTML učiteľa sa použije profil HTMLPurifier pre učiteľov. Skripty a nebezpečné atribúty HTML sa z týchto ciest odstránia. Ide o globálne nastavenie pre všetky prístupové URL."
+
+msgid "Already attempted"
+msgstr "Už skúšané"
+
+msgid "Show learners the time spent in the course"
+msgstr "Zobraziť študentom čas strávený v kurze"
+
+msgid "Time spent clock can be changed by course"
+msgstr "Hodiny stráveného času možno meniť podľa kurzu"
+
+msgid "Display, on every page of a course including the learning paths, a clock showing learners the total time they have spent in the course, as counted by the course tracking. It keeps running while the learner is active and stops after the maximum inactivity time considered by the tracking."
+msgstr "Na každej stránke kurzu vrátane vzdelávacích ciest zobraziť hodiny s celkovým časom, ktorý študent strávil v kurze podľa sledovania kurzu. Bežia, kým je študent aktívny, a zastavia sa po maximálnom čase neaktivity podľa sledovania."
+
+msgid "When enabled, teachers can choose in the course settings whether their course shows learners the time spent in the course, instead of following the platform setting."
+msgstr "Ak je zapnuté, učitelia môžu v nastaveniach kurzu zvoliť, či ich kurz zobrazí študentom čas strávený v kurze, namiesto platformového nastavenia."
+
+msgid "Access conditions before a test"
+msgstr "Podmienky prístupu pred testom"
+
+msgid "Lets teachers keep a test, such as a final exam, closed until the learner has spent a minimum time in the course and has filled in a required profile field."
+msgstr "Umožňuje učiteľom nechať test, napríklad záverečnú skúšku, zatvorený, kým študent nestrávil v kurze minimálny čas a nevyplnil povinné pole profilu."
+
+msgid "You do not meet the conditions to start this test yet."
+msgstr "Zatiaľ nespĺňate podmienky na spustenie tohto testu."
+
+msgid "Access conditions"
+msgstr "Podmienky prístupu"
+
+msgid "The learner can only start the test once these conditions are met. Teachers are not concerned."
+msgstr "Študent môže spustiť test až po splnení týchto podmienok. Učiteľov sa to netýka."
+
+msgid "Time spent in the course, as the course reports count it. 0 sets no minimum."
+msgstr "Čas strávený v kurze podľa výpočtu prehľadov kurzu. 0 znamená žiadne minimum."
+
+msgid "Minimum time in the course before starting the test (in minutes)"
+msgstr "Minimálny čas v kurze pred spustením testu (v minútach)"
+
+msgid "Profile field required before starting the test"
+msgstr "Povinné pole profilu pred spustením testu"
+
+msgid "The learner can choose not to fill in this field"
+msgstr "Študent môže toto pole nevyplniť"
+
+msgid "Question asked to the learner, answered with Yes or No. No starts the test without the field."
+msgstr "Otázka pre študenta s odpoveďou Áno alebo Nie. Nie spustí test bez poľa."
+
+msgid "Question asked before filling in the field"
+msgstr "Otázka pred vyplnením poľa"
+
+msgid "You must spend {0} more in this course before starting this test."
+msgstr "Pred spustením tohto testu musíte v tomto kurze stráviť ešte {0}."
+
+msgid "Time spent in the course: {0} of {1}"
+msgstr "Čas strávený v kurze: {0} z {1}"
+
+msgid "Your {0} is required to start this test."
+msgstr "Na spustenie tohto testu je potrebné vaše {0}."
+
+msgid "Digits only"
+msgstr "Iba číslice"
+
+msgid "Please enter at least 3 digits."
+msgstr "Zadajte aspoň 3 číslice."
+
+msgid "The value could not be saved."
+msgstr "Hodnotu sa nepodarilo uložiť."
+
+msgid "{0} h {1} min"
+msgstr "{0} h {1} min"
+
+msgid "Access conditions in JSON"
+msgstr "Podmienky prístupu v JSON"
+
+msgid "The saved JSON is invalid. Edit it, or save the fields above to replace it."
+msgstr "Uložený JSON je neplatný. Upravte ho alebo uložte polia vyššie, aby ste ho nahradili."
+
+msgid "Edit the JSON"
+msgstr "Upraviť JSON"
+
+msgid "The JSON of the access conditions must be a JSON object."
+msgstr "JSON podmienok prístupu musí byť objekt JSON."
+
+msgid "Enable the CAS sign-in button when the server and portal URL are correctly configured."
+msgstr "Povoliť tlačidlo prihlásenia CAS, keď sú server a URL portálu správne nakonfigurované."
+
+msgid "Use false to disable automatic creation, platform to use CAS attributes, or extldap to use the configured LDAP directory."
+msgstr "Použite false na vypnutie automatického vytvárania, platform na použitie atribútov CAS alebo extldap na použitie nakonfigurovaného adresára LDAP."
+
+msgid "Select CAS1, CAS2 (default), or CAS3. TLS is always required. The legacy SAML 1.1 protocol is not supported."
+msgstr "Vyberte CAS1, CAS2 (predvolené) alebo CAS3. TLS je vždy povinné. Starší protokol SAML 1.1 nie je podporovaný."
+
+msgid "Update the first name, last name and email from the configured LDAP directory over verified LDAPS. Roles and passwords are never synchronized by CAS."
+msgstr "Aktualizovať meno, priezvisko a e-mail z nakonfigurovaného adresára LDAP cez overené LDAPS. Role a heslá sa cez CAS nikdy nesynchronizujú."
+
+msgid "User authentication method not allowed"
+msgstr "Metóda overenia používateľa nie je povolená"
+
+msgid "Two-factor authentication is required for this account."
+msgstr "Pre tento účet je vyžadované dvojfaktorové overenie."
+
+msgid "Migration completed with warnings"
+msgstr "Migrácia dokončená s upozorneniami"
+
+msgid "Recoverable data issues recorded:"
+msgstr "Zaznamenané opraviteľné problémy s dátami:"
+
+msgid "Review affected content before use. The full report is available on the server at:"
+msgstr "Pred použitím skontrolujte ovplyvnený obsah. Úplná správa je k dispozícii na serveri na adrese:"
+
+msgid "Unable to summarize migration data issues. Ask the server administrator to check var/log/migration-data-issues."
+msgstr "Nepodarilo sa zhrnúť problémy s migračnými údajmi. Požiadajte správcu servera, aby skontroloval var/log/migration-data-issues."
+
+msgid "Download the migration report (global administrator login required)"
+msgstr "Stiahnuť migračnú správu (vyžaduje sa prihlásenie globálneho administrátora)"
+
+msgid "Assign scores"
+msgstr "Priradiť skóre"
+
+msgid "Assign these scores to the selected questions?"
+msgstr "Priradiť tieto skóre vybraným otázkam?"
+
+msgid "Below-full-score attempts"
+msgstr "Pokusy s nižším ako plným skóre"
+
+msgid "Edit classification"
+msgstr "Upraviť klasifikáciu"
+
+msgid "Full-score attempts"
+msgstr "Pokusy s plným skóre"
+
+msgid "Occurrences"
+msgstr "Výskyty"
+
+msgid "Only unused single-answer questions owned by this context can receive bulk scores."
+msgstr "Hromadné skóre môžu dostať iba nepoužité otázky s jednou odpoveďou vlastnené týmto kontextom."
+
+msgid "Question classification updated"
+msgstr "Klasifikácia otázky bola aktualizovaná"
+
+msgid "Question scores updated"
+msgstr "Skóre otázok boli aktualizované"
+
+msgid "Questions in test"
+msgstr "Otázky v teste"
+
+msgid "Statistics count completed, graded attempts in this course and session, using the current maximum question score. Partial scores count as below full score."
+msgstr "Štatistiky počítajú dokončené, ohodnotené pokusy v tomto kurze a relácii s použitím aktuálneho maximálneho skóre otázky. Čiastočné skóre sa počítajú ako nižšie než plné skóre."
+
+msgid "Antivirus scan report"
+msgstr "Správa o antivírusovej kontrole"
+
+msgid "Enable antivirus upload scanning"
+msgstr "Povoliť antivírusovú kontrolu nahrávaní"
+
+msgid "Require a successful ClamAV scan for protected upload paths. Configure the daemon before enabling this setting. This setting is global for all access URLs."
+msgstr "Vyžadovať úspešnú kontrolu ClamAV pre chránené cesty nahrávania. Pred povolením tohto nastavenia nakonfigurujte démona. Toto nastavenie je globálne pre všetky prístupové URL."
+
+msgid "Infected"
+msgstr "Infikované"
+
+msgid "Scan error"
+msgstr "Chyba kontroly"
+
+msgid "Threat"
+msgstr "Hrozba"
+
+msgid "Size (bytes)"
+msgstr "Veľkosť (bajty)"
+
+msgid "Export includes up to 10000 matching scans. Dates are in UTC."
+msgstr "Export zahŕňa až 10000 zodpovedajúcich kontrol. Dátumy sú v UTC."
+
+msgid "File upload rejected by antivirus."
+msgstr "Nahrávanie súboru odmietnuté antivírusom."
+
+msgid "File upload rejected: antivirus scan could not be completed."
+msgstr "Nahrávanie súboru odmietnuté: antivírusovú kontrolu nebolo možné dokončiť."
+
+msgid "File upload rejected: antivirus audit is unavailable."
+msgstr "Nahrávanie súboru odmietnuté: antivírusový audit nie je k dispozícii."
+
+msgid "Session ID"
+msgstr "ID relácie"
+
+msgid "Each row represents a scan, not necessarily a separate upload."
+msgstr "Každý riadok predstavuje kontrolu, nie nutne samostatné nahrávanie."
+
+msgid "Total scans"
+msgstr "Celkový počet kontrol"
+
+msgid "No threat detected"
+msgstr "Nebola zistená žiadna hrozba"
+
+msgid "HTTP upload"
+msgstr "HTTP nahrávanie"
+
+msgid "Resource storage"
+msgstr "Úložisko zdrojov"
+
+msgid "Asset storage"
+msgstr "Úložisko aktív"
+
+msgid "ZIP entry"
+msgstr "Položka ZIP"
+
+msgid "SCORM package"
+msgstr "Balík SCORM"
+
+msgid "SCORM entry"
+msgstr "Položka SCORM"
+
+msgid "((user_first_name)),<br /><br />You have obtained the certificate of the course ((course_title)).<br />You can view it here: ((certificate_link))"
+msgstr "((user_first_name)),<br /><br />Získali ste certifikát kurzu ((course_title)).<br />Môžete si ho pozrieť tu: ((certificate_link))"
+
+msgid "Learners who reached the minimum certification score ({0}%) are highlighted in green."
+msgstr "Študenti, ktorí dosiahli minimálne skóre na certifikáciu ({0} %), sú zvýraznení zelenou."
+
+msgid "List by documents"
+msgstr "Zoznam podľa dokumentov"
+
+msgid "List by users"
+msgstr "Zoznam podľa používateľov"
+
+msgid "%s Completed"
+msgstr "%s dokončené"
+
+msgid "Received invitations"
+msgstr "Prijaté pozvánky"
+
+msgid "Quick test: %s"
+msgstr "Rýchly test: %s"
+
+msgid "Quick test: Document"
+msgstr "Rýchly test: Dokument"
+
+msgid "Invitation history"
+msgstr "História pozvánok"
+
+msgid "No invitation history found"
+msgstr "Nenašla sa žiadna história pozvánok"
+
+msgid "Invitation history records messages accepted by Chamilo, not confirmed email delivery."
+msgstr "História pozvánok zaznamenáva správy prijaté Chamilom, nie potvrdené doručenie e-mailu."
+
+msgid "Additional email addresses"
+msgstr "Ďalšie e-mailové adresy"
+
+msgid "Enter up to 50 external email addresses separated by commas, semicolons or line breaks. Existing invitations are not resent unless requested."
+msgstr "Zadajte až 50 externých e-mailových adries oddelených čiarkami, bodkočiarkami alebo zalomeniami riadkov. Existujúce pozvánky sa znova neodosielajú, pokiaľ o to nie je požiadané."
+
+msgid "Automatically invite newly enrolled learners"
+msgstr "Automaticky pozývať novo zapísaných študentov"
+
+msgid "New enrollments are processed by the scheduled survey invitation command while the survey is open."
+msgstr "Nové zápisy spracúva naplánovaný príkaz na pozvánky do prieskumu, kým je prieskum otvorený."
+
+msgid "Some external invitations could not be sent. Check the mail configuration and retry the failed recipients."
+msgstr "Niektoré externé pozvánky sa nepodarilo odoslať. Skontrolujte konfiguráciu pošty a skúste znova odoslať neúspešným príjemcom."
+
+msgid "Subscription column in the learner sessions report"
+msgstr "Stĺpec prihlásenia v správe o reláciách študenta"
+
+msgid "In the reporting page of a learner, add a column to the list of session courses to subscribe the learner to a course of the session or unsubscribe them from it, one course at a time or several at once."
+msgstr "Na stránke reportingu študenta pridajte stĺpec do zoznamu kurzov relácie na prihlásenie študenta do kurzu relácie alebo jeho odhlásenie, po jednom kurze alebo viacerých naraz."
+
+msgid "Sessions progress summary in the learner report"
+msgstr "Súhrn pokroku v reláciách v správe študenta"
+
+msgid "In the reporting page of a learner, show the average progress in each session, the time spent during the last week with an exportable detail, and a summary of the time spent per week over the last 52 weeks."
+msgstr "Na stránke reportingu študenta zobrazte priemerný pokrok v každej relácii, čas strávený za posledný týždeň s exportovateľným detailom a súhrn času stráveného za týždeň za posledných 52 týždňov."
+
+msgid "Show the theoretical time of courses"
+msgstr "Zobraziť teoretický čas kurzov"
+
+msgid "Show the expected time to spend in each course next to the time actually spent, in the reporting page of a learner and in the session summary page. The expected time is read from the course extra field with the identifier 'theoretical_time', which has to be created first."
+msgstr "Zobraziť očakávaný čas strávený v každom kurze vedľa skutočne stráveného času na stránke reportingu študenta a na stránke súhrnu relácie. Očakávaný čas sa číta z extra poľa kurzu s identifikátorom 'theoretical_time', ktoré musí byť najprv vytvorené."
+
+msgid "The original calculated variables are unavailable. Existing variations are preserved if the calculation is unchanged."
+msgstr "Pôvodné vypočítané premenné nie sú k dispozícii. Existujúce varianty sa zachovajú, ak sa výpočet nezmenil."
+
+msgid "Theoretical time"
+msgstr "Teoretický čas"
+
+msgid "Synthesis"
+msgstr "Syntéza"
+
+msgid "Average progress in sessions"
+msgstr "Priemerný pokrok v reláciách"
+
+msgid "Time spent in courses last week"
+msgstr "Čas strávený v kurzoch za posledný týždeň"
+
+msgid "Session progress"
+msgstr "Pokrok v relácii"
+
+msgid "Weekly time spent summary"
+msgstr "Súhrn týždenne stráveného času"
+
+msgid "Time report"
+msgstr "Správa o čase"
+
+msgid "Starting access date"
+msgstr "Dátum začiatku prístupu"
+
+msgid "Ending access date"
+msgstr "Dátum konca prístupu"
+
+msgid "Email preview"
+msgstr "Náhľad e-mailu"
+
+msgid "This preview uses your own recipient details. Remote images and links are disabled."
+msgstr "Tento náhľad používa vaše vlastné údaje príjemcu. Vzdialené obrázky a odkazy sú vypnuté."
+
+msgid "The email preview is unavailable."
+msgstr "Náhľad e-mailu nie je k dispozícii."
+
+msgid "Complete all learning paths before notifying the teacher."
+msgstr "Pred oznámením učiteľovi dokončite všetky vzdelávacie cesty."
+
+msgid "No teacher is available to receive the notification."
+msgstr "Nie je k dispozícii žiadny učiteľ na prijatie oznámenia."
+
+msgid "Enroll the new user as a learner (optional)."
+msgstr "Zapísať nového používateľa ako študenta (voliteľné)."
+
+msgid "The user was created, but some enrollments could not be completed. Check the course and session subscriptions."
+msgstr "Používateľ bol vytvorený, ale niektoré zápisy sa nepodarilo dokončiť. Skontrolujte prihlásenia do kurzov a relácií."
+
+msgid "Enrollment-relative announcement"
+msgstr "Oznámenie viazané na zápis"
+
+msgid "Enrollment-relative announcements"
+msgstr "Oznámenia viazané na zápis"
+
+msgid "Add enrollment-relative announcement"
+msgstr "Pridať oznámenie viazané na zápis"
+
+msgid "Days after enrollment"
+msgstr "Dni po zápise"
+
+msgid "Messages are scheduled from each learner’s registration date. Dates before the announcement was created are skipped."
+msgstr "Správy sa plánujú od dátumu registrácie každého študenta. Dátumy pred vytvorením oznámenia sa preskočia."
+
+msgid "Enter a valid subject, message and number of days within the session duration."
+msgstr "Zadajte platný predmet, správu a počet dní v rámci trvania relácie."
+
+msgid "Needs review"
+msgstr "Vyžaduje kontrolu"
+
+msgid "Delete announcement and delivery history"
+msgstr "Odstrániť oznámenie a históriu doručenia"
+
+msgid "Based on learner enrollment"
+msgstr "Na základe zápisu študenta"
+
+msgid "Browser local time"
+msgstr "Miestny čas prehliadača"
+
+msgid "Fixed-date announcements processed"
+msgstr "Spracované oznámenia s pevným dátumom"
+
+msgid "Invalid dispatch date."
+msgstr "Neplatný dátum odoslania."
+
+msgid "Reference date"
+msgstr "Referenčný dátum"
+
+msgid "Remove attachment"
+msgstr "Odstrániť prílohu"
+
+msgid "Schedule type"
+msgstr "Typ plánovania"
+
+msgid "Send pending announcements"
+msgstr "Odoslať čakajúce oznámenia"
+
+msgid "Send pending announcements for this session?"
+msgstr "Odoslať čakajúce oznámenia pre túto reláciu?"
+
+msgid "Some announcement deliveries need review."
+msgstr "Niektoré doručenia oznámení vyžadujú kontrolu."
+
+msgid "Allow multiple files per submission"
+msgstr "Povoliť viacero súborov na odovzdanie"
+
+msgid "Maximum number of submissions"
+msgstr "Maximálny počet odovzdaní"
+
+msgid "0 means unlimited. The platform single-submission setting takes precedence."
+msgstr "0 znamená neobmedzene. Nastavenie platformy pre jedno odovzdanie má prednosť."
+
+msgid "Submissions used: {0} of {1}"
+msgstr "Použité odovzdania: {0} z {1}"
+
+msgid "You have reached the maximum number of submissions."
+msgstr "Dosiahli ste maximálny počet odovzdaní."
+
+msgid "Select up to 10 files. Multiple files will be submitted together as one ZIP archive."
+msgstr "Vyberte najviac 10 súborov. Viaceré súbory budú odovzdané spolu ako jeden archív ZIP."
+
+msgid "The file upload failed."
+msgstr "Nahrávanie súboru zlyhalo."
+
+msgid "File type not allowed."
+msgstr "Typ súboru nie je povolený."
+
+msgid "Multiple files are not enabled for this assignment."
+msgstr "Pre túto úlohu nie sú povolené viaceré súbory."
+
+msgid "Select between 2 and 10 files for one submission."
+msgstr "Vyberte 2 až 10 súborov pre jedno odovzdanie."
+
+msgid "ZIP uploads are not allowed by the campus upload policy."
+msgstr "Nahrávanie súborov ZIP nie je povolené politikou nahrávania kampusu."
+
+msgid "The submission archive could not be created."
+msgstr "Archív odovzdania sa nepodarilo vytvoriť."
+
+msgid "Enable training follow-up emails"
+msgstr "Povoliť e-maily na sledovanie školení"
+
+msgid "Enable recurring training reminders on this access URL. Configure the app:send-training-follow-ups command separately. Disabled by default."
+msgstr "Povoliť opakované pripomienky školení na tejto prístupovej URL. Príkaz app:send-training-follow-ups nakonfigurujte samostatne. Predvolene vypnuté."
+
+msgid "Training follow-up interval (days)"
+msgstr "Interval sledovania školení (dni)"
+
+msgid "Minimum number of days between reminders and before the first reminder after enrollment or access starts (1 to 365)."
+msgstr "Minimálny počet dní medzi pripomienkami a pred prvou pripomienkou po zápise alebo začiatku prístupu (1 až 365)."
+
+msgid "Training follow-up recipients"
+msgstr "Príjemcovia sledovania školení"
+
+msgid "Remind learners with incomplete learning paths, without an issued certificate when configured, or matching either condition."
+msgstr "Pripomínať študentom s neúplnými vzdelávacími cestami, bez vydaného certifikátu (ak je nakonfigurované), alebo pri splnení ktorejkoľvek z podmienok."
+
+msgid "Training follow-up email subject"
+msgstr "Predmet e-mailu sledovania školení"
+
+msgid "Reusable plain-text email subject. Supports the same placeholders as the email body."
+msgstr "Opakovane použiteľný predmet e-mailu v čistom texte. Podporuje rovnaké zástupné symboly ako telo e-mailu."
+
+msgid "Training follow-up email template"
+msgstr "Šablóna e-mailu sledovania školení"
+
+msgid "Reusable plain-text email body. Placeholders: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+msgstr "Opakovane použiteľné telo e-mailu v čistom texte. Zástupné symboly: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+
+msgid "Certificate not issued"
+msgstr "Certifikát nebol vydaný"
+
+msgid "Either condition"
+msgstr "Ktorákoľvek podmienka"
+
+msgid "Question and answer forum"
+msgstr "Fórum otázok a odpovedí"
+
+msgid "Learners must answer before viewing other replies. Replies unlock after 30 minutes."
+msgstr "Študenti musia odpovedať pred zobrazením ostatných odpovedí. Odpovede sa odomknú po 30 minútach."
+
+msgid "Other replies unlock 30 minutes after your first answer."
+msgstr "Ostatné odpovede sa odomknú 30 minút po vašej prvej odpovedi."
+
+msgid "Available at"
+msgstr "Dostupné o"
+
+msgid "Answer the question first. Other replies unlock after 30 minutes."
+msgstr "Najprv odpovedzte na otázku. Ostatné odpovede sa odomknú po 30 minútach."
+
+msgid "The question and answer editing window has ended."
+msgstr "Časové okno na úpravu otázok a odpovedí sa skončilo."
+
+msgid "Allow learners to edit their posts if they should be able to revise their answers during the first 30 minutes."
+msgstr "Povoliť študentom upravovať svoje príspevky, ak majú mať možnosť revidovať svoje odpovede počas prvých 30 minút."
+
+msgid "Generate audio narration for each page"
+msgstr "Generovať zvukový komentár pre každú stránku"
+
+msgid "Audio provider"
+msgstr "Poskytovateľ zvuku"
+
+msgid "Audio narration supports up to five pages and 4096 characters per page. Text is sent to the selected audio provider."
+msgstr "Zvukový komentár podporuje až päť strán a 4096 znakov na stránku. Text sa odosiela vybranému poskytovateľovi zvuku."
+
+msgid "Select an audio provider and a maximum of five pages."
+msgstr "Vyberte poskytovateľa zvuku a maximálne päť strán."
+
+msgid "The learning path was saved, but audio narration is incomplete. Generated: {0}. Missing: {1}."
+msgstr "Vzdelávacia cesta bola uložená, ale zvukový komentár je neúplný. Vygenerované: {0}. Chýba: {1}."
+
+msgid "AI-generated narration"
+msgstr "Komentár generovaný AI"
+
+msgid "Select words"
+msgstr "Vybrať slová"
+
+msgid "Not marked"
+msgstr "Neoznačené"
+
+msgid "Word groups"
+msgstr "Skupiny slov"
+
+msgid "Text to classify"
+msgstr "Text na klasifikáciu"
+
+msgid "Choose a group, then select words. Select a marked word again to clear it."
+msgstr "Vyberte skupinu a potom označte slová. Opätovným výberom označeného slova ho zrušíte."
+
+msgid "Enter one group per line and a plain text passage. Changing either clears the word selections."
+msgstr "Zadajte jednu skupinu na riadok a textový úryvok. Zmena ktorejkoľvek položky vymaže výbery slov."
+
+msgid "Correctly marked words earn points. Incorrectly marked distractors deduct points, down to zero."
+msgstr "Správne označené slová prinášajú body. Nesprávne označené distraktory body odpočítavajú, najviac do nuly."
+
+msgid "Define between 1 and 8 word groups, enter 2 to 300 words and mark at least one word."
+msgstr "Definujte 1 až 8 skupín slov, zadajte 2 až 300 slov a označte aspoň jedno slovo."
+
+msgid "Identify and classify words in a text."
+msgstr "Identifikovať a klasifikovať slová v texte."
+
+msgid "Edit this word selection question using the modern exercise editor."
+msgstr "Upraviť túto otázku s výberom slov v modernom editore cvičení."
+
+msgid "Insert GeoGebra"
+msgstr "Vložiť GeoGebra"
+
+msgid "GeoGebra material URL"
+msgstr "URL materiálu GeoGebra"
+
+msgid "Enter a valid GeoGebra material URL."
+msgstr "Zadajte platnú URL materiálu GeoGebra."
+
+msgid "Scratch example project"
+msgstr "Ukážkový projekt Scratch"
+
+msgid "Scratch project"
+msgstr "Projekt Scratch"
+
+msgid "Preview Scratch project"
+msgstr "Náhľad projektu Scratch"
+
+msgid "Open in Scratch"
+msgstr "Otvoriť v Scratch"
+
+msgid "For a Scratch assignment, add a public project link in Enrich question and ask learners to submit their own project URL."
+msgstr "Pri úlohe Scratch pridajte verejný odkaz na projekt v Obohatiť otázku a požiadajte študentov, aby odovzdali URL svojho vlastného projektu."
+
+msgid "Share your project on Scratch and paste its public project URL as your answer."
+msgstr "Zdieľajte svoj projekt na Scratch a ako odpoveď vložte jeho verejnú URL projektu."
+
+msgid "Alternative formats"
+msgstr "Alternatívne formáty"
+
+msgid "Upload another version of this media file. The original file will be kept."
+msgstr "Nahrajte inú verziu tohto mediálneho súboru. Pôvodný súbor sa zachová."
+
+msgid "Format label"
+msgstr "Formát štítku"
+
+msgid "Upload format"
+msgstr "Formát nahrávania"
+
+msgid "Remove the alternative formats before replacing the original file."
+msgstr "Pred nahradením pôvodného súboru odstráňte alternatívne formáty."
+
+msgid "Require password change after administrator reset"
+msgstr "Vyžadovať zmenu hesla po resetovaní administrátorom"
+
+msgid "Temporary password validity (hours)"
+msgstr "Platnosť dočasného hesla (hodiny)"
+
+msgid "Require a new password after an administrator creates or resets a local password in the user administration forms or CSV import."
+msgstr "Vyžadovať nové heslo po tom, čo administrátor vytvorí alebo resetuje lokálne heslo vo formulároch správy používateľov alebo pri importe CSV."
+
+msgid "A positive value enables temporary passwords for administrative local password creation and resets. Zero disables expiration; the separate renewal setting may still require a password change."
+msgstr "Kladná hodnota zapína dočasné heslá pri administratívnom vytváraní a resetovaní lokálnych hesiel. Nula vypína vypršanie; samostatné nastavenie obnovy môže aj tak vyžadovať zmenu hesla."
+
+msgid "This temporary password has expired. Contact an administrator or request a password reset."
+msgstr "Toto dočasné heslo vypršalo. Kontaktujte administrátora alebo požiadajte o reset hesla."
+
+msgid "Password change required."
+msgstr "Vyžaduje sa zmena hesla."
+
+msgid "Choose a password different from your temporary password."
+msgstr "Zvoľte heslo odlišné od dočasného hesla."
+
+msgid "Change your temporary password before continuing."
+msgstr "Pred pokračovaním zmeňte dočasné heslo."
+
+msgid "Require 2FA for these roles"
+msgstr "Vyžadovať 2FA pre tieto roly"
+
+msgid "JSON. Roles listed here must set up two-factor authentication before using the platform. Requires Enable 2FA. Leave empty to keep 2FA optional. Exempt service accounts explicitly."
+msgstr "JSON. Roly uvedené tu musia nastaviť dvojfaktorové overenie pred používaním platformy. Vyžaduje Zapnúť 2FA. Nechajte prázdne, aby 2FA zostalo voliteľné. Servisné účty výslovne vyňate."
+
+msgid "Invalid JSON for required 2FA roles."
+msgstr "Neplatný JSON pre povinné roly 2FA."
+
+msgid "Required 2FA configuration must contain roles and only supported keys."
+msgstr "Konfigurácia povinného 2FA musí obsahovať roly a len podporované kľúče."
+
+msgid "Invalid required 2FA roles or option types."
+msgstr "Neplatné povinné roly 2FA alebo typy možností."
+
+msgid "Invalid or duplicate required 2FA role."
+msgstr "Neplatná alebo duplicitná povinná rola 2FA."
+
+msgid "Invalid required 2FA exemption."
+msgstr "Neplatná výnimka povinného 2FA."
+
+msgid "Enable 2FA must be turned on to require it for roles."
+msgstr "Na vyžadovanie 2FA pre roly musí byť zapnuté Zapnúť 2FA."
+
+msgid "Your role requires two-factor authentication."
+msgstr "Vaša rola vyžaduje dvojfaktorové overenie."
+
+msgid "Regenerate recovery codes"
+msgstr "Znovu vygenerovať kódy na obnovenie"
+
+msgid "Too many authentication attempts. Try again later."
+msgstr "Príliš veľa pokusov o overenie. Skúste to neskôr."
+
+msgid "Two-factor authentication"
+msgstr "Dvojfaktorové overenie"
+
+msgid "Save these recovery codes in a safe place. Each code can be used only once."
+msgstr "Uložte si tieto kódy na obnovenie na bezpečnom mieste. Každý kód možno použiť len raz."
+
+msgid "Your role requires two-factor authentication. Set it up to continue."
+msgstr "Vaša rola vyžaduje dvojfaktorové overenie. Nastavte ho, aby ste mohli pokračovať."
+
+msgid "QR code for your authenticator app"
+msgstr "QR kód pre aplikáciu autentifikátora"
+
+msgid "Manual setup key"
+msgstr "Kľúč na manuálne nastavenie"
+
+msgid "Set up two-factor authentication before"
+msgstr "Nastaviť dvojfaktorové overenie pred"
+
+msgid "Regenerating recovery codes invalidates all previous recovery codes."
+msgstr "Opätovné generovanie kódov na obnovenie zneplatní všetky predchádzajúce kódy na obnovenie."
+
+msgid "Enter an authentication code or a recovery code."
+msgstr "Zadajte overovací kód alebo kód na obnovenie."
+
+msgid "Authentication code"
+msgstr "Overovací kód"
+
+msgid "Remind me later"
+msgstr "Pripomenúť neskôr"
+
+msgid "Reset 2FA"
+msgstr "Resetovať 2FA"
+
+msgid "Two-factor authentication has been reset."
+msgstr "Dvojfaktorové overenie bolo resetované."
+
+msgid "Resetting two-factor authentication removes the current authenticator, recovery codes and remember-me tokens."
+msgstr "Resetovanie dvojfaktorového overenia odstráni aktuálny autentifikátor, kódy na obnovenie a tokeny zapamätania."
+
+msgid "Require re-enrolment"
+msgstr "Vyžadovať opätovnú registráciu"
+
+msgid "Authentication code or recovery code"
+msgstr "Overovací kód alebo kód na obnovenie"
+
+msgid "Set up two-factor authentication"
+msgstr "Nastaviť dvojfaktorové overenie"
+
+msgid "Users matching the new role policy will be asked to set up two-factor authentication."
+msgstr "Používatelia zodpovedajúci novej politike rolí budú požiadaní o nastavenie dvojfaktorového overenia."
+
+msgid "Course tool access rules"
+msgstr "Pravidlá prístupu k nástrojom kurzu"
+
+msgid "Optional JSON rules for forum access by course ID and private administrator-managed user extra fields. Use dedicated tool_access_ fields. All conditions must match. Platform administrators are exempt. Leave empty to disable."
+msgstr "Voliteľné pravidlá JSON pre prístup k fóru podľa ID kurzu a súkromných extra polí používateľa spravovaných administrátorom. Použite vyhradené polia tool_access_. Všetky podmienky musia sedieť. Administrátori platformy sú vyňatí. Nechajte prázdne na vypnutie."
+
+msgid "Invalid course tool access rules."
+msgstr "Neplatné pravidlá prístupu k nástrojom kurzu."
+
+msgid "Use an existing course and a private administrator-managed tool access field of the correct type."
+msgstr "Použite existujúci kurz a súkromné pole prístupu k nástroju spravované administrátorom správneho typu."
+
+msgid "You are not allowed to access this course tool."
+msgstr "Nemáte povolenie pristupovať k tomuto nástroju kurzu."
+
+msgid "Allow learners to request aggregate study advice when explicitly enabled in their course."
+msgstr "Povoliť študentom žiadať súhrnné študijné poradenstvo, keď je to v ich kurze výslovne zapnuté."
+
+msgid "Allow learners to request their own Student Success analysis"
+msgstr "Povoliť študentom žiadať vlastnú analýzu úspechu študenta"
+
+msgid "Allow teachers to read learner-requested analyses. Disabled by default for privacy."
+msgstr "Povoliť učiteľom čítať analýzy vyžiadané študentmi. Predvolene vypnuté kvôli súkromiu."
+
+msgid "Always"
+msgstr "Vždy"
+
+msgid "Analyse my progress"
+msgstr "Analyzovať môj pokrok"
+
+msgid "Analysis content is retained for %s days when scheduled cleanup is enabled."
+msgstr "Obsah analýzy sa uchováva %s dní, keď je zapnuté plánované čistenie."
+
+msgid "Analysis content is retained until you delete it."
+msgstr "Obsah analýzy sa uchováva, kým ho neodstránite."
+
+msgid "Automatic"
+msgstr "Automaticky"
+
+msgid "Calendar day, week or month."
+msgstr "Kalendárny deň, týždeň alebo mesiac."
+
+msgid "Completed analyses per learner and course context per quota period. Zero means unlimited."
+msgstr "Dokončené analýzy na študenta a kontext kurzu za obdobie kvóty. Nula znamená neobmedzene."
+
+msgid "Daily usage for the current portal (UTC). Token totals may include conservative estimates for pending or unreported requests."
+msgstr "Denné využitie pre aktuálny portál (UTC). Súčty tokenov môžu zahŕňať konzervatívne odhady pre čakajúce alebo nenahlásené požiadavky."
+
+msgid "Days to retain analysis content. Zero means keep until deleted."
+msgstr "Počet dní na uchovanie obsahu analýzy. Nula znamená uchovať, kým sa neodstráni."
+
+msgid "Delete all my analyses"
+msgstr "Odstrániť všetky moje analýzy"
+
+msgid "Enable learner self-service analysis"
+msgstr "Povoliť samoobslužnú analýzu pre študentov"
+
+msgid "Enable the course analyser before learner self-service analysis."
+msgstr "Pred samoobslužnou analýzou študentov najprv zapnite analyzátor kurzu."
+
+msgid "Estimated requests"
+msgstr "Odhadované požiadavky"
+
+msgid "Generated with AI. It may contain mistakes. If something seems wrong, talk to your teacher."
+msgstr "Vygenerované pomocou AI. Môže obsahovať chyby. Ak sa niečo zdá nesprávne, obráťte sa na učiteľa."
+
+msgid "High priority"
+msgstr "Vysoká priorita"
+
+msgid "I understand"
+msgstr "Rozumiem"
+
+msgid "Learner analysis age threshold"
+msgstr "Prah veku pre analýzu študenta"
+
+msgid "Learner analysis audience"
+msgstr "Cieľová skupina analýzy študenta"
+
+msgid "Learner analysis cooldown minutes"
+msgstr "Minúty ochladzovania medzi analýzami študenta"
+
+msgid "Learner analysis monthly token budget"
+msgstr "Mesačný rozpočet tokenov na analýzu študenta"
+
+msgid "Learner analysis quota period"
+msgstr "Obdobie kvóty analýzy študenta"
+
+msgid "Learner analysis retention days"
+msgstr "Dni uchovania analýzy študenta"
+
+msgid "Learner analysis usage"
+msgstr "Využitie analýzy študenta"
+
+msgid "Learner-requested analyses"
+msgstr "Analýzy vyžiadané študentom"
+
+msgid "Looking at your results…"
+msgstr "Prezerám vaše výsledky…"
+
+msgid "Low priority"
+msgstr "Nízka priorita"
+
+msgid "Maximum learner analyses"
+msgstr "Maximálny počet analýz študenta"
+
+msgid "Medium priority"
+msgstr "Stredná priorita"
+
+msgid "Minimum elapsed minutes between completed analyses."
+msgstr "Minimálny počet uplynutých minút medzi dokončenými analýzami."
+
+msgid "My learning coach"
+msgstr "Môj študijný kouč"
+
+msgid "Optional per-portal token budget. Usage may be estimated. Zero means unlimited."
+msgstr "Voliteľný rozpočet tokenov na portál. Využitie môže byť odhadované. Nula znamená neobmedzene."
+
+msgid "Personal analyses are not enabled in this course."
+msgstr "Osobné analýzy nie sú v tomto kurze povolené."
+
+msgid "Personal analyses are paused while you are taking a test."
+msgstr "Osobné analýzy sú pozastavené, kým píšete test."
+
+msgid "Please accept the current privacy notice first."
+msgstr "Najprv prosím prijmite aktuálne oznámenie o ochrane súkromia."
+
+msgid "Prepare this course for learner analyses"
+msgstr "Pripraviť tento kurz na analýzy študentov"
+
+msgid "Privacy notice"
+msgstr "Oznámenie o ochrane súkromia"
+
+msgid "Quota period ends: %s"
+msgstr "Obdobie kvóty končí: %s"
+
+msgid "Request personal study advice based on a sample of your learning activity."
+msgstr "Požiadať o osobné študijné rady na základe vzorky vašej študijnej aktivity."
+
+msgid "Share learner analyses with teachers"
+msgstr "Zdieľať analýzy študentov s učiteľmi"
+
+msgid "Study tips"
+msgstr "Tipy na štúdium"
+
+msgid "Summary"
+msgstr "Súhrn"
+
+msgid "The AI service configured by your institution receives aggregate activity counts and learning path progress. It does not receive your name, email, files, answers or teacher instructions."
+msgstr "Služba AI nastavená vašou inštitúciou dostáva súhrnné počty aktivít a pokrok v učebných cestách. Nedostáva vaše meno, e-mail, súbory, odpovede ani pokyny učiteľa."
+
+msgid "The analysis could not be completed. Please try again later."
+msgstr "Analýzu sa nepodarilo dokončiť. Skúste to neskôr znova."
+
+msgid "The analysis is not available right now. Please try again later or ask your teacher."
+msgstr "Analýza momentálne nie je k dispozícii. Skúste to neskôr znova alebo sa obráťte na učiteľa."
+
+msgid "This course is prepared for learner analyses."
+msgstr "Tento kurz je pripravený na analýzy študentov."
+
+msgid "Tokens"
+msgstr "Tokeny"
+
+msgid "Too many results. Select a shorter date range."
+msgstr "Príliš veľa výsledkov. Vyberte kratší rozsah dátumov."
+
+msgid "Topics to reinforce"
+msgstr "Témy na posilnenie"
+
+msgid "Try again from %s"
+msgstr "Skúsiť znova od %s"
+
+msgid "Unlimited analyses"
+msgstr "Neobmedzené analýzy"
+
+msgid "Use a young learner prompt automatically, always or never."
+msgstr "Použiť výzvu pre mladších študentov automaticky, vždy alebo nikdy."
+
+msgid "What you're doing well"
+msgstr "Čo sa vám darí"
+
+msgid "You can delete your analyses from the history below. Deleting a result does not reset your quota."
+msgstr "Svoje analýzy môžete odstrániť z histórie nižšie. Odstránenie výsledku neobnoví vašu kvótu."
+
+msgid "You have used all your analyses for this period."
+msgstr "Vyčerpali ste všetky analýzy pre toto obdobie."
+
+msgid "You just received an analysis. Try the suggested next steps before requesting another."
+msgstr "Práve ste dostali analýzu. Pred ďalšou žiadosťou skúste navrhnuté ďalšie kroky."
+
+msgid "Young learner age threshold, between 1 and 18."
+msgstr "Veková hranica mladého študenta, medzi 1 a 18."
+
+msgid "Your analyses are not shared with teachers through course reporting."
+msgstr "Vaše analýzy sa s učiteľmi nezdieľajú cez reporty kurzu."
+
+msgid "Your analysis is already being prepared…"
+msgstr "Vaša analýza sa už pripravuje…"
+
+msgid "Your next steps"
+msgstr "Vaše ďalšie kroky"
+
+msgid "Your teacher has not prepared this course for personal analyses yet."
+msgstr "Váš učiteľ ešte nepripravil tento kurz na osobné analýzy."
+
+msgid "Your teachers may see analyses created after you accept this notice."
+msgstr "Vaši učitelia môžu vidieť analýzy vytvorené po prijatí tohto oznámenia."
+
+msgid "%s analyses remaining out of %s"
+msgstr "Zostáva %s analýz z %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Deleting messages: %s of %s"
+msgstr "Mazanie správ: %s z %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s"
+msgstr "Odstránené správy: %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s. Deletion not confirmed: %s. Refresh and try again."
+msgstr "Odstránené správy: %s. Mazanie nebolo potvrdené: %s. Obnovte stránku a skúste znova."
 
 msgid "Too many registration attempts from your network. Please try again later."
 msgstr "Príliš veľa pokusov o registráciu z vašej siete. Skúste to neskôr znova."
@@ -44886,6 +46410,18 @@ msgstr "Odznak je pripravený na uloženie"
 msgid "Select an image (upload or Badge Studio) to enable saving."
 msgstr "Vyberte obrázok (nahratie alebo Badge Studio), aby ste umožnili uloženie."
 
+msgid "Activities audit"
+msgstr "Audit aktivít"
+
+msgid "Important activities"
+msgstr "Dôležité činnosti"
+
+msgid "Data type"
+msgstr "Typ údajov"
+
+msgid "Reports catalog"
+msgstr "Katalóg správ"
+
 #: assets/vue/views/admin/ActivitiesAudit.vue
 msgid "Resource"
 msgstr "Zdroj"
@@ -44906,6 +46442,18 @@ msgstr "Chránené hodnoty udalostí sú vynechané. Vyhľadávanie podľa kľú
 msgid "IP addresses are hidden; keyword search excludes event values."
 msgstr "IP adresy sú skryté; vyhľadávanie podľa kľúčových slov vylučuje hodnoty udalostí."
 
+msgid "Login attempts"
+msgstr "Pokusy o prihlásenie"
+
+msgid "Simple IDS"
+msgstr "Jednoduchý IDS"
+
+msgid "Detection type"
+msgstr "Typ detekcie"
+
+msgid "All event types"
+msgstr "Všetky typy udalostí"
+
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Latest 100 records"
 msgstr "Posledných 100 záznamov"
@@ -44921,6 +46469,18 @@ msgstr "URL požiadaviek, parametre a payloady sú vynechané na ochranu citliv�
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "IP addresses are hidden."
 msgstr "IP adresy sú skryté."
+
+msgid "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
+msgstr "IDS je momentálne vypnuté. Nastavte IDS_ENABLED=true vo vašom .env súbore na aktiváciu skenovania."
+
+msgid "Events by day (last 7 days)"
+msgstr "Udalosti podľa dňa (posledných 7 dní)"
+
+msgid "Events by type (last 30 days)"
+msgstr "Udalosti podľa typu (posledných 30 dní)"
+
+msgid "Top attacking IPs (last 30 days)"
+msgstr "Najviac útočiace IP (posledných 30 dní)"
 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Attempts by day (last 7 days)"
@@ -44950,6 +46510,9 @@ msgstr "Jedinečné IP za deň (posledných 30 dní)"
 msgid "Failed attempts"
 msgstr "Neúspešné pokusy"
 
+msgid "Failed"
+msgstr "Neúspešný"
+
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Unique IPs"
 msgstr "Jedinečné IP"
@@ -44964,8 +46527,14 @@ msgstr "Anonymizovať tento účet? Osobné údaje budú nezvratne zmenené."
 msgid "Delete this account? The account will be marked as deleted, not permanently erased."
 msgstr "Odstrániť tento účet? Účet bude označený ako odstránený, nie natrvalo vymazaný."
 
+msgid "Remove legal agreement"
+msgstr "Odstrániť právnu dohodu"
+
 msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
 msgstr "Odstrániť právnu dohodu a žiadosť o jej stiahnutie? Ostatné žiadosti o odstránenie účtu zostanú zachované."
+
+msgid "Request type"
+msgstr "Typ žiadosti"
 
 msgid "Requests for users shared with other portals are restricted to global administrators."
 msgstr "Žiadosti pre používateľov zdieľaných s inými portálmi sú obmedzené na globálnych administrátorov."
@@ -44976,8 +46545,26 @@ msgstr "Právo na zabudnutie"
 msgid "The request could not be processed. It may have changed or the action may be restricted."
 msgstr "Žiadosť sa nepodarilo spracovať. Mohla sa zmeniť alebo môže byť akcia obmedzená."
 
+msgid "User consent list"
+msgstr "Zoznam súhlasov používateľov"
+
+msgid "%count% file(s) could not be read (permissions) and were skipped."
+msgstr "%count% súborov nebolo možné načítať (prístupové práva) a boli preskočené."
+
 msgid "A full scan can take several minutes."
 msgstr "Úplné skenovanie môže trvať niekoľko minút."
+
+msgid "A previous scan (started at %date%) was interrupted before it finished — the process is no longer running. You can safely start a new one."
+msgstr "Predchádzajúca kontrola (spustená %date%) bola prerušená pred dokončením — proces už nebeží. Môžete bezpečne spustiť novú."
+
+msgid "A scan is currently running (started at %date%). A full scan can take several minutes; this page can be safely reloaded to check progress."
+msgstr "Kontrola momentálne prebieha (spustená %date%). Úplná kontrola môže trvať niekoľko minút; túto stránku môžete bezpečne obnoviť na kontrolu priebehu."
+
+msgid "Alert history"
+msgstr "História upozornení"
+
+msgid "Alerting is currently paused for maintenance. It will automatically resume at %date%."
+msgstr "Upozorňovanie je momentálne pozastavené z dôvodu údržby. Automaticky sa obnoví o %date%."
 
 msgid "Are you sure you want to reset the selected users passwords?"
 msgstr "Naozaj chcete resetovať heslá vybraných používateľov?"
@@ -44991,17 +46578,71 @@ msgstr "Pred opakovaním tejto operácie skontrolujte aktuálnu správu."
 msgid "Commonly used password detected"
 msgstr "Zistené bežne používané heslo"
 
+msgid "Currently processing"
+msgstr "Momentálne spracúva"
+
+msgid "E-mail settings need to be configured"
+msgstr "Nastavenia e-mailu treba nakonfigurovať"
+
+msgid "Establish new baseline"
+msgstr "Nastaviť nové východisko"
+
+msgid "Every scan that found something, kept even after the drift is resolved or a new baseline is established — unlike the report above, a clean scan or a rebaseline never clears this."
+msgstr "Každá kontrola, ktorá niečo zistila, sa uchováva aj po vyriešení odchýlky alebo nastavení nového východiska — na rozdiel od vyššie uvedenej správy, čistá kontrola alebo opätovné nastavenie východiska túto históriu nikdy nevymaže."
+
+msgid "File integrity"
+msgstr "Integrita súborov"
+
+msgid "Files scanned"
+msgstr "Skenované súbory"
+
 msgid "Forced password reset"
 msgstr "Vynútený reset hesla"
+
+msgid "Git remote changed"
+msgstr "Vzdialené úložisko Git sa zmenilo"
 
 msgid "Invalid user IDs."
 msgstr "Neplatné ID používateľov."
 
+msgid "Last scan"
+msgstr "Posledné skenovanie"
+
 msgid "Leave this field empty to scan all active users."
 msgstr "Toto pole nechajte prázdne na skenovanie všetkých aktívnych používateľov."
 
+msgid "No alert has been recorded yet."
+msgstr "Zatiaľ nebolo zaznamenané žiadne upozornenie."
+
+msgid "No baseline existed yet: this scan established one. Changes will be reported starting from the next scan."
+msgstr "Zatiaľ neexistovala žiadna základná línia: toto skenovanie ju vytvorilo. Zmeny budú hlásené od ďalšieho skenovania."
+
 msgid "No baseline exists yet. The first scan will establish one."
 msgstr "Zatiaľ neexistuje žiadna východisková hodnota. Prvé skenovanie ju vytvorí."
+
+msgid "No changes detected since the baseline."
+msgstr "Od základnej línie neboli zistené žiadne zmeny."
+
+msgid "No scan has run yet. Run one from here, or from the command line with app:file-integrity:scan."
+msgstr "Zatiaľ nebolo spustené žiadne skenovanie. Spustite ho odtiaľto alebo z príkazového riadka pomocou app:file-integrity:scan."
+
+msgid "Password strength checker"
+msgstr "Kontrola sila hesla"
+
+msgid "Password to confirm pausing alerts"
+msgstr "Heslo na potvrdenie pozastavenia upozornení"
+
+msgid "Password to confirm the new baseline"
+msgstr "Heslo na potvrdenie nového východiska"
+
+msgid "Pause alerting for 1 hour (for maintenance)"
+msgstr "Pozastaviť upozornenia na 1 hodinu (pre údržbu)"
+
+msgid "Pause for 1 hour"
+msgstr "Pozastaviť na 1 hodinu"
+
+msgid "Permissions changed"
+msgstr "Zmenené oprávnenia"
 
 msgid "Request password change"
 msgstr "Požiadať o zmenu hesla"
@@ -45009,20 +46650,44 @@ msgstr "Požiadať o zmenu hesla"
 msgid "Run a new scan"
 msgstr "Spustiť nové skenovanie"
 
+msgid "Run a scan now"
+msgstr "Spustiť kontrolu teraz"
+
 msgid "Run password strength scan"
 msgstr "Spustiť skenovanie sily hesiel"
 
 msgid "Scanning passwords..."
 msgstr "Skenovanie hesiel..."
 
+msgid "Schedule the scan from a system crontab, for example"
+msgstr "Naplánovať kontrolu zo systémového crontabu, napríklad"
+
 msgid "Some users were skipped or the operation failed."
 msgstr "Niektorí používatelia boli vynechaní alebo operácia zlyhala."
+
+msgid "Stop"
+msgstr "Zastaviť"
+
+msgid "The Git remote configuration (.git/config) has changed. Verify this was expected."
+msgstr "Konfigurácia vzdialeného úložiska Git (.git/config) sa zmenila. Overte, či to bolo očakávané."
+
+msgid "The scan stopped early because a subdirectory could not be read (check file permissions). Results below may be partial."
+msgstr "Skenovanie sa predčasne zastavilo, pretože nebolo možné prečítať podadresár (skontrolujte oprávnenia súborov). Výsledky nižšie môžu byť čiastočné."
+
+msgid "This entry was truncated at capture time; see the CEF log for the complete list."
+msgstr "Tento záznam bol pri zachytávaní skrátený; úplný zoznam nájdete v protokole CEF."
+
+msgid "This report compares the installed files (everything except var/ and .git/, though .git/config is still watched to catch a hijacked remote) against a trusted baseline, to detect unexpected additions, modifications or deletions."
+msgstr "Táto správa porovnáva nainštalované súbory (všetko okrem var/ a .git/, hoci .git/config sa stále sleduje kvôli zachyteniu uneseného vzdialeného úložiska) s dôveryhodnou základnou líniou, aby sa zistili neočakávané pridania, úpravy alebo odstránenia."
 
 msgid "This report lists active users whose current password matches a list of commonly used passwords. The password itself is never displayed."
 msgstr "Táto správa uvádza aktívnych používateľov, ktorých aktuálne heslo sa zhoduje so zoznamom bežne používaných hesiel. Samotné heslo sa nikdy nezobrazuje."
 
 msgid "This scan can take time because every active user password has to be checked against a list of commonly used passwords. Passwords are never displayed."
 msgstr "Toto skenovanie môže trvať dlhšie, pretože heslo každého aktívneho používateľa sa musí skontrolovať voči zoznamu bežne používaných hesiel. Heslá sa nikdy nezobrazujú."
+
+msgid "This will trust every current file as correct, including any unreviewed change. Continue?"
+msgstr "Týmto dôverujete všetkým aktuálnym súborom ako správnym, vrátane akýchkoľvek neskontrolovaných zmien. Pokračovať?"
 
 msgid "User IDs to scan"
 msgstr "ID používateľov na skenovanie"
@@ -45036,8 +46701,17 @@ msgstr "Doteraz nájdení používatelia s bežne používanými heslami"
 msgid "Verified users"
 msgstr "Overení používatelia"
 
+msgid "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator."
+msgstr "Najnovšiu správu môžete zobraziť nižšie. Spustenie skenovania, pozastavenie upozorňovania alebo vytvorenie novej základnej línie vyžaduje globálneho správcu."
+
+msgid "files"
+msgstr "súbory"
+
 msgid "Acronym"
 msgstr "Skratka"
+
+msgid "The sum of all values must be 100"
+msgstr "Súčet všetkých hodnôt musí byť 100"
 
 msgid "This grading model is in use."
 msgstr "Tento model hodnotenia sa používa."
@@ -45090,6 +46764,9 @@ msgstr "Neplatné parametre požiadavky."
 msgid "Multilingual HTML documents are not supported by AI editing."
 msgstr "Viacjazyčné dokumenty HTML nie sú podporované úpravami AI."
 
+msgid "Next"
+msgstr "Nasledujúci"
+
 msgid "No actionable recommendations or document changes found."
 msgstr "Nenašli sa žiadne vykonateľné odporúčania ani zmeny dokumentu."
 
@@ -45110,6 +46787,9 @@ msgstr "Čaká na kontrolu"
 
 msgid "Preview available"
 msgstr "Náhľad je k dispozícii"
+
+msgid "Previous"
+msgstr "Predchádzajúci"
 
 msgid "Restore original version"
 msgstr "Obnoviť pôvodnú verziu"
@@ -45134,6 +46814,12 @@ msgstr "Vyberte aspoň jedno odporúčanie."
 
 msgid "Selected recommendations"
 msgstr "Vybrané odporúčania"
+
+msgid "Session"
+msgstr "Stretnutie"
+
+msgid "Status"
+msgstr "Stav"
 
 msgid "The AI analysis could not be completed."
 msgstr "Analýzu AI sa nepodarilo dokončiť."
@@ -45192,6 +46878,9 @@ msgstr "Pôvodný dokument"
 msgid "Proposed document"
 msgstr "Navrhovaný dokument"
 
+msgid "Open document"
+msgstr "Otvoriť dokument"
+
 msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
 msgstr "Analýza dosiahla nastavený limit %limit% samostatných dokumentov. Ostatné dokumenty nemuseli byť zahrnuté."
 
@@ -45207,8 +46896,53 @@ msgstr "Režim: TXT (spracovanie textu)"
 msgid "Write your question for the AI..."
 msgstr "Napíšte svoju otázku pre AI..."
 
+msgid "Navigation"
+msgstr "Navigácia"
+
+msgid "Documents"
+msgstr "Dokumenty"
+
+msgid "AI analyzer"
+msgstr "AI analyzátor"
+
+msgid "Course homepage"
+msgstr "Domovská stránka kurzu"
+
+msgid "In progress"
+msgstr "Prebieha"
+
+msgid "Added"
+msgstr "Pridaná"
+
+msgid "Removed"
+msgstr "Odstránené"
+
 msgid "Mode: unsupported"
 msgstr "Režim: nepodporovaný"
+
+msgid "AI provider"
+msgstr "Poskytovateľ AI"
+
+msgid "Prompt"
+msgstr "Prompt"
+
+msgid "Answer"
+msgstr "Odpoveď"
+
+msgid "Student linking requests"
+msgstr "Požiadavky na prepojenie študenta"
+
+msgid "Linked to student"
+msgstr "Prepojený so študentom"
+
+msgid "Student linking request accepted"
+msgstr "Požiadavka na prepojenie študenta prijatá"
+
+msgid "Student linking request rejected"
+msgstr "Požiadavka na prepojenie študenta zamietnutá"
+
+msgid "Student link removed"
+msgstr "Prepojenie so študentom odstránené"
 
 msgid "This student linking request is no longer available."
 msgstr "Táto žiadosť o prepojenie študenta už nie je k dispozícii."
@@ -45216,26 +46950,167 @@ msgstr "Táto žiadosť o prepojenie študenta už nie je k dispozícii."
 msgid "This student is already linked to the Human Resources Manager."
 msgstr "Tento študent je už prepojený s manažérom ľudských zdrojov."
 
+msgid "Request linking to student"
+msgstr "Požiadať o prepojenie so študentom"
+
+msgid "Request linking with student"
+msgstr "Požiadať o prepojenie so študentom"
+
+msgid "Link me to student"
+msgstr "Prepojiť ma so študentom"
+
+msgid "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request."
+msgstr "Vyberte študenta, ku ktorému chcete požiadať o prepojenie, aby administrátori mohli vašu požiadavku preskúmať a schváliť. Upozorňujeme, že mali by sa najprv dodržať riadne administratívne postupy, aby administrátor mohol vašu požiadavku legálne prijať."
+
+msgid "Linking request added"
+msgstr "Požiadavka na prepojenie pridaná"
+
 msgid "No new linking requests were needed."
 msgstr "Neboli potrebné žiadne nové žiadosti o prepojenie."
 
 msgid "Select no more than 100 students at a time."
 msgstr "Vyberte naraz najviac 100 študentov."
 
+msgid "Report role matrix"
+msgstr "Matica rolí v prehľadoch"
+
+msgid "Report permission categories"
+msgstr "Kategórie oprávnení v prehľadoch"
+
+msgid "Permission"
+msgstr "Oprávnenie"
+
+msgid "Canonical URL"
+msgstr "Kanonická URL"
+
+msgid "Legacy URL"
+msgstr "Staršia URL"
+
+msgid "Permission category"
+msgstr "Kategória oprávnení"
+
+msgid "Teachers time report"
+msgstr "Časová správa učiteľov"
+
+msgid "Excel export"
+msgstr "Export do Excelu"
+
 msgid "Invalid date range."
 msgstr "Neplatný rozsah dátumov."
+
+msgid "Time spent between %s and %s"
+msgstr "Čas strávený medzi %s a %s"
+
+msgid "Time report including all courses and sessions, by teacher"
+msgstr "Čas správy vrátane všetkých kurzov a stretnutí, podľa učiteľa"
+
+msgid "Time report for course %s"
+msgstr "Čas správy kurzu %s"
+
+msgid "Time report for session %s"
+msgstr "Čas správy stretnutia %s"
+
+msgid "Time report for teacher %s"
+msgstr "Čas správy učiteľa %s"
+
+msgid "Tutor"
+msgstr "Tútor"
+
+msgid "Total time"
+msgstr "Celkový čas"
+
+msgid "Code"
+msgstr "Kód kurzu"
+
+msgid "Tutor name"
+msgstr "Meno tutora"
+
+msgid "Time spent in portal"
+msgstr "Čas strávený na platforme"
+
+msgid "First login in platform"
+msgstr "Prvé prihlásenie v platforme"
+
+msgid "Latest login in platform"
+msgstr "Najnovšie prihlásenia na platforme"
 
 msgid "Number of students"
 msgstr "Počet študentov"
 
+msgid "Number of works"
+msgstr "Počet prác"
+
+msgid "Last work"
+msgstr "Posledná práca"
+
+msgid "h"
+msgstr "h"
+
+msgid "Access denied"
+msgstr "Prístup odmietnutý"
+
+msgid "Add"
+msgstr "Pridať"
+
+msgid "An error occurred. Please try again."
+msgstr "Vyskytla sa chyba. Skúste to prosím znova."
+
+msgid "Back"
+msgstr "Späť"
+
+msgid "Cancel"
+msgstr "Zrušiť"
+
+msgid "Category exists"
+msgstr "Kategória existuje"
+
 msgid "Check the gradebook and its dependencies."
 msgstr "Skontrolujte klasifikačnú knižku a jej závislosti."
+
+msgid "Course"
+msgstr "Kurz"
+
+msgid "Course list"
+msgstr "Zoznam kurzov"
+
+msgid "Depends on assessments"
+msgstr "Závisí od hodnotení"
+
+msgid "Detail"
+msgstr "Detail"
+
+msgid "Edit"
+msgstr "Upraviť"
+
+msgid "Gradebooks"
+msgstr "Zápisníky známok"
+
+msgid "Loading"
+msgstr "Nahrávam"
 
 msgid "Mandatory courses"
 msgstr "Povinné kurzy"
 
+msgid "Minimum number of assessments to validate"
+msgstr "Minimálny počet hodnotení na overenie"
+
+msgid "Name"
+msgstr "Názov"
+
 msgid "Name or course code"
 msgstr "Názov alebo kód kurzu"
+
+msgid "No"
+msgstr "Nie"
+
+msgid "No results found"
+msgstr "Výsledok nenájdený"
+
+msgid "Not found"
+msgstr "Nenájedné"
+
+msgid "Number of assessments to validate in dependencies"
+msgstr "Počet hodnotení na overenie v závislostiach"
 
 msgid "Other courses"
 msgstr "Ostatné kurzy"
@@ -45243,8 +47118,44 @@ msgstr "Ostatné kurzy"
 msgid "Other courses passed"
 msgstr "Ostatné absolvované kurzy"
 
+msgid "Passed"
+msgstr "Zložený"
+
+msgid "Reset"
+msgstr "Resetovať"
+
+msgid "Save"
+msgstr "Uložiť"
+
+msgid "Search"
+msgstr "Vyhľadávanie"
+
 msgid "The required number exceeds the selected dependencies."
 msgstr "Požadovaný počet prekračuje vybrané závislosti."
+
+msgid "This gradebook has no dependency"
+msgstr "Táto klasifikačná kniha nemá žiadnu závislosť"
+
+msgid "Update successful"
+msgstr "Aktualizácia bola úspešná"
+
+msgid "Users"
+msgstr "Používatelia"
+
+msgid "Weight"
+msgstr "Váha"
+
+msgid "Yes"
+msgstr "Áno"
+
+msgid "Special exports"
+msgstr "Špeciálne exporty"
+
+msgid "Special create full backup"
+msgstr "Špeciálne vytvoriť úplnú zálohu"
+
+msgid "Special let me select items"
+msgstr "Špeciálne mi dovoľte vybrať položky"
 
 msgid "This is a very heavy operation. Run it outside normal usage hours."
 msgstr "Toto je veľmi náročná operácia. Spustite ju mimo bežných hodín používania."
@@ -45257,6 +47168,9 @@ msgstr "Výber relácie zahŕňa aj dokumenty základného kurzu."
 
 msgid "No documents to export."
 msgstr "Žiadne dokumenty na export."
+
+msgid "Create a backup"
+msgstr "vytvoriť zálohu"
 
 msgid "Partial score: some answers have not been reviewed yet."
 msgstr "Čiastočné skóre: niektoré odpovede ešte neboli skontrolované."
@@ -45336,6 +47250,12 @@ msgstr "Toto cvičenie nemá žiadnu otázku na manuálne hodnotenie."
 msgid "This exercise is locked by gradebook."
 msgstr "Toto cvičenie je uzamknuté klasifikačnou knižkou."
 
+msgid "Assign users to URLs from CSV"
+msgstr "Priradiť používateľov k URL z CSV"
+
+msgid "Remove users from URLs with a CSV file"
+msgstr "Odstrániť používateľov z URL pomocou CSV súboru"
+
 msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
 msgstr "Nahrajte súbor CSV s dvoma stĺpcami: používateľské meno a url. Každá url musí začínať na https:// a končiť na /. Existujúce priradenia nebudú odstránené."
 
@@ -45377,3 +47297,91 @@ msgstr "Riadok %s: používateľ '%s' bol odstránený z '%s'."
 
 msgid "Line %s: user '%s' successfully assigned to '%s'."
 msgstr "Riadok %s: používateľ '%s' bol úspešne priradený k '%s'."
+
+msgid "Slack"
+msgstr "Slack"
+
+msgid "Slack channel"
+msgstr "Kanál Slack"
+
+msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
+msgstr "ID kanála (napr. C0123456789) pre oznámenia tohto kurzu. Nechajte prázdne pre použitie platformového kanála. Najprv pozvite aplikáciu Slack do kanála."
+
+msgid "this password  is too simple. Use a pass like this"
+msgstr "toto heslo je príliš jednoduché. Použite heslo ako napríklad toto:"
+
+msgid "This version will be restored. The current content stays in the history."
+msgstr "Táto verzia bude obnovená. Aktuálny obsah zostane v histórii."
+
+msgid "The content has changed. Reload the page and try again."
+msgstr "Obsah sa zmenil. Obnovte stránku a skúste znova."
+
+msgid "Only HTML documents keep versions, from their first change on."
+msgstr "Verzie sa uchovávajú len pri dokumentoch HTML, od ich prvej zmeny."
+
+msgid "Initial content"
+msgstr "Počiatočný obsah"
+
+msgid "Resources with changes to their title or content. Only the text is kept: dates, settings and the work of the learners are not included."
+msgstr "Zdroje so zmenami názvu alebo obsahu. Uchováva sa len text: dátumy, nastavenia a práca študentov nie sú zahrnuté."
+
+msgid "Assign courses to URLs from CSV"
+msgstr "Priradiť kurzy k URL z CSV"
+
+msgid "Remove courses from URLs with a CSV file"
+msgstr "Odstrániť kurzy z URL pomocou súboru CSV"
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
+msgstr "Nahrajte súbor CSV s dvoma stĺpcami: code a url. Každá url musí začínať https:// a končiť /. Existujúce priradenia sa neodstránia."
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Only existing assignments will be removed."
+msgstr "Nahrajte súbor CSV s dvoma stĺpcami: code a url. Každá url musí začínať https:// a končiť /. Odstránia sa len existujúce priradenia."
+
+msgid "Are you sure you want to remove courses from URLs in batch?"
+msgstr "Naozaj chcete hromadne odstrániť kurzy z URL?"
+
+msgid "Back to course assignment page"
+msgstr "Späť na stránku priradenia kurzov"
+
+msgid "Remove courses"
+msgstr "Odstrániť kurzy"
+
+msgid "Line %s: missing course code or URL."
+msgstr "Riadok %s: chýba kód kurzu alebo URL."
+
+msgid "Line %s: course '%s' not found."
+msgstr "Riadok %s: kurz '%s' sa nenašiel."
+
+msgid "Line %s: course '%s' is already assigned to '%s'."
+msgstr "Riadok %s: kurz '%s' je už priradený k '%s'."
+
+msgid "Line %s: course '%s' successfully assigned to '%s'."
+msgstr "Riadok %s: kurz '%s' bol úspešne priradený k '%s'."
+
+msgid "Line %s: course '%s' removed from '%s'."
+msgstr "Riadok %s: kurz '%s' bol odstránený z '%s'."
+
+msgid "Line %s: no relation found between course and URL."
+msgstr "Riadok %s: medzi kurzom a URL sa nenašiel žiadny vzťah."
+
+msgid "Number of terms"
+msgstr "Počet termínov"
+
+msgid "Result (edit before import)"
+msgstr "Výsledok (upraviť pred importom)"
+
+msgid "Detected terms: %s"
+msgstr "Zistené termíny: %s"
+
+msgid "Restore default prompt"
+msgstr "Obnoviť predvolený prompt"
+
+msgid "Errors"
+msgstr "Chyby"
+
+msgid "Terms"
+msgstr "Termíny"
+
+msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
+msgstr "Vygenerujte návrhy glosára pomocou AI, skontrolujte/upravte výsledok a potom ho importujte do glosára kurzu."
+

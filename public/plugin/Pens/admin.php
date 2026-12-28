@@ -100,7 +100,7 @@ echo '</tbody>';
 echo '</table>';
 echo '</div>';
 
-echo '<div class="mt-6 rounded-lg border border-info-border bg-info-light p-4 text-sm text-gray-90">';
+echo '<div class="alert alert-info mt-6">';
 echo '<div class="font-semibold mb-2">'.htmlspecialchars($plugin->get_lang('PensCurrentBehavior'), ENT_QUOTES, 'UTF-8').'</div>';
 echo '<ul class="list-disc ps-5 space-y-1">';
 echo '<li>'.htmlspecialchars($plugin->get_lang('PensBehaviorReceive'), ENT_QUOTES, 'UTF-8').'</li>';

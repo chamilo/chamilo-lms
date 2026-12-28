@@ -13,12 +13,12 @@ use Chamilo\CoreBundle\Entity\ExtraField as ExtraFieldEntity;
 use Chamilo\CoreBundle\Entity\ExtraFieldValues;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
-use Chamilo\CoreBundle\Entity\UsergroupRelUser;
 use Chamilo\CoreBundle\Entity\UserRelCourseVote;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\CourseHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\ExtraFieldRepository;
+use Chamilo\CoreBundle\Repository\Node\UsergroupRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Repository\SessionRepository;
 use Chamilo\CoreBundle\Repository\TrackECourseAccessRepository;
@@ -86,8 +86,11 @@ class CatalogueController extends AbstractController
     }
 
     #[Route('/sessions-list', name: 'chamilo_core_catalogue_sessions_list', methods: ['GET'])]
-    public function listSessions(SettingsManager $settingsManager, ExtraFieldRepository $extraFieldRepository): JsonResponse
-    {
+    public function listSessions(
+        SettingsManager $settingsManager,
+        ExtraFieldRepository $extraFieldRepository,
+        UsergroupRepository $usergroupRepository
+    ): JsonResponse {
         $user = $this->userHelper->getCurrent();
 
         // Same gate as the course catalogue: anonymous users only see a published catalogue.
@@ -98,7 +101,6 @@ class CatalogueController extends AbstractController
         $accessUrl = $this->accessUrlHelper->getCurrent();
 
         $relRepo = $this->em->getRepository(CatalogueSessionRelAccessUrlRelUsergroup::class);
-        $userGroupRepo = $this->em->getRepository(UsergroupRelUser::class);
         $voteRepo = $this->em->getRepository(UserRelCourseVote::class);
 
         $relations = $relRepo->findBy(['accessUrl' => $accessUrl]);
@@ -112,8 +114,7 @@ class CatalogueController extends AbstractController
                 ->getResult()
             ;
         } else {
-            $userGroups = $userGroupRepo->findBy(['user' => $user]);
-            $userGroupIds = array_map(fn ($ug) => $ug->getUsergroup()->getId(), $userGroups);
+            $userGroupIds = null === $user ? [] : $usergroupRepository->getMemberGroupIds((int) $user->getId());
 
             $visibleSessions = [];
 
@@ -135,7 +136,7 @@ class CatalogueController extends AbstractController
                 ->select('efv.itemId')
                 ->from(ExtraFieldValues::class, 'efv')
                 ->where('efv.field = :field')
-                ->andWhere("efv.fieldValue = '1'")
+                ->andWhere("efv.fieldValue LIKE '1'")
                 ->setParameter('field', (int) $hideFromCatalogField->getId())
                 ->getQuery()
                 ->getSingleColumnResult()

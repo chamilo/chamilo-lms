@@ -13,6 +13,7 @@ use Chamilo\CoreBundle\Helpers\AccessUrlHierarchyHelper;
 use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
+use Chamilo\CoreBundle\Service\AccessUrl\AccessUrlAssigner;
 use DateTime;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -21,7 +22,6 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
-use UrlManager;
 
 use const PHP_SESSION_ACTIVE;
 
@@ -51,6 +51,7 @@ class AccessUrlManageController extends AbstractController
         private readonly AccessUrlScopeHelper $accessUrlScope,
         private readonly AccessUrlHierarchyHelper $accessUrlHierarchy,
         private readonly UserHelper $userHelper,
+        private readonly AccessUrlAssigner $accessUrlAssigner,
     ) {}
 
     #[Route('', name: 'admin_access_urls_manage_data', methods: ['GET'])]
@@ -268,21 +269,7 @@ class AccessUrlManageController extends AbstractController
                 continue;
             }
 
-            $urlId = (int) $url->getId();
-            $exists = $this->em->createQueryBuilder()
-                ->select('COUNT(r.id)')
-                ->from(AccessUrlRelUser::class, 'r')
-                ->where('r.user = :userId')
-                ->andWhere('r.url = :urlId')
-                ->setParameter('userId', $currentUserId)
-                ->setParameter('urlId', $urlId)
-                ->getQuery()
-                ->getSingleScalarResult()
-            ;
-
-            if (0 === (int) $exists) {
-                UrlManager::add_user_to_url($currentUserId, $urlId);
-            }
+            $this->accessUrlAssigner->add(AccessUrlRelUser::class, [$currentUserId], (int) $url->getId());
         }
 
         return $this->json(['success' => true]);

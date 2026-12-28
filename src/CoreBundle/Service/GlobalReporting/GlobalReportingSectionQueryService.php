@@ -15,12 +15,14 @@ use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Entity\Message;
 use Chamilo\CoreBundle\Entity\MessageRelUser;
 use Chamilo\CoreBundle\Entity\Session;
+use Chamilo\CoreBundle\Entity\SessionRelCourse;
 use Chamilo\CoreBundle\Entity\Skill;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\Usergroup;
 use Chamilo\CoreBundle\Entity\UserRelUser;
 use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Helpers\SessionAccessHelper;
+use Chamilo\CoreBundle\Helpers\TrackingStatsHelper;
 use Chamilo\CoreBundle\Repository\AssetRepository;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Repository\Node\IllustrationRepository;
@@ -41,7 +43,6 @@ use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 use Throwable;
-use Tracking;
 
 use const PATHINFO_FILENAME;
 use const PHP_QUERY_RFC3986;
@@ -138,6 +139,7 @@ final readonly class GlobalReportingSectionQueryService
         private SessionTimeLimit $sessionTimeLimit,
         private NameConventionHelper $nameConventionHelper,
         private SessionAccessHelper $sessionAccessHelper,
+        private TrackingStatsHelper $trackingStatsHelper,
     ) {}
 
     /**
@@ -662,17 +664,15 @@ final readonly class GlobalReportingSectionQueryService
                 AND boss.active = 1
                 AND access_user.access_url_id = :accessUrlId
                 AND boss.locale IS NOT NULL
-                AND boss.locale <> :emptyLocale
+                AND boss.locale <> \'\'
            ORDER BY boss.locale ASC',
             [
                 'bossStatus' => self::USER_STATUS_STUDENT_BOSS,
                 'accessUrlId' => $context->accessUrlId,
-                'emptyLocale' => '',
             ],
             [
                 'bossStatus' => Types::INTEGER,
                 'accessUrlId' => Types::INTEGER,
-                'emptyLocale' => Types::STRING,
             ],
         );
 
@@ -3850,13 +3850,11 @@ final readonly class GlobalReportingSectionQueryService
             'courseIds' => $courseIds,
             'sessionId' => $sessionId,
             'studentStatus' => $studentStatus,
-            'completedStatuses' => ['', 'completed'],
         ];
         $types = [
             'courseIds' => ArrayParameterType::INTEGER,
             'sessionId' => Types::INTEGER,
             'studentStatus' => Types::INTEGER,
-            'completedStatuses' => ArrayParameterType::STRING,
         ];
         if ($sessionId <= 0) {
             $parameters['managerRelation'] = 1;
@@ -3889,7 +3887,7 @@ final readonly class GlobalReportingSectionQueryService
                             WHERE exercise.c_id IN (:courseIds)
                               AND exercise.orig_lp_id > 0
                               AND exercise.max_score > 0
-                              AND exercise.status IN (:completedStatuses)
+                              AND exercise.status IN ('', 'completed')
                               AND COALESCE(exercise.session_id, 0) = :sessionId
                       ) ranked
                      WHERE ranked.rowNumber = 1
@@ -3937,15 +3935,16 @@ final readonly class GlobalReportingSectionQueryService
 
         $rows = $this->connection->fetchAllAssociative(
             "SELECT thematic_metrics.c_id,
-                    ROUND(SUM(thematic_metrics.thematicAverage) / COUNT(*)) AS progress
+                    ROUND(SUM(thematic_metrics.thematicAverage) / COUNT(*), 0) AS progress
                FROM (
                     SELECT resource_link.c_id,
                            thematic.iid,
                            CASE
                                WHEN COUNT(advance.iid) = 0 THEN 0
                                ELSE ROUND(
-                                   SUM(CASE WHEN advance.done_advance = 1 THEN 1 ELSE 0 END) * 100
-                                   / COUNT(advance.iid)
+                                   SUM(CASE WHEN advance.done_advance = 1 THEN 1 ELSE 0 END) * 100.0
+                                   / COUNT(advance.iid),
+                                   0
                                )
                            END AS thematicAverage
                       FROM c_thematic thematic
@@ -5568,6 +5567,9 @@ final readonly class GlobalReportingSectionQueryService
             $row['id'] = (int) $row['id'];
             $row['userId'] = (int) $row['userId'];
             $row['fullName'] = trim((string) $row['firstname'].' '.(string) $row['lastname']);
+            // Oracle (beta) gives an empty text as NULL, and a date with its time.
+            $row['session'] = (string) $row['session'];
+            $row['expiryDate'] = null === $row['expiryDate'] ? null : substr((string) $row['expiryDate'], 0, 10);
             $row['certificateUrl'] = '' === $hash
                 ? ''
                 : '/certificates/'.rawurlencode($hash).'.html';
@@ -6264,11 +6266,12 @@ final readonly class GlobalReportingSectionQueryService
            GROUP BY survey.iid, course.title, survey.title
            ORDER BY course.title ASC, survey.title ASC',
             [
-                'userId' => (int) $filters['userId'],
+                // c_survey_answer.user is a text column (anonymous answers hold a token): compare it with a text.
+                'userId' => (string) (int) $filters['userId'],
                 'courseIds' => $courseIds,
             ],
             [
-                'userId' => Types::INTEGER,
+                'userId' => Types::STRING,
                 'courseIds' => ArrayParameterType::INTEGER,
             ],
         );
@@ -6545,13 +6548,15 @@ final readonly class GlobalReportingSectionQueryService
             return $this->emptyResult($filters, $items ? 'LP item by author' : 'Learning path by author', []);
         }
 
+        $itemAuthor = $this->dialect()->comparableText('field_values.field_value');
+        $pathAuthor = $this->dialect()->comparableText('lp.author');
         if ($items) {
             if (!$this->hasTables(['c_lp_item', 'extra_field', 'extra_field_values'])) {
                 return $this->emptyResult($filters, 'LP item by author', []);
             }
             $rows = $this->connection->fetchAllAssociative(
                 "SELECT MIN(item.iid) AS id,
-                        COALESCE(NULLIF(TRIM(field_values.field_value), ''), 'Unknown') AS author,
+                        COALESCE(NULLIF(TRIM({$itemAuthor}), ''), 'Unknown') AS author,
                         COUNT(DISTINCT item.iid) AS items,
                         {$this->dialect()->groupConcatDistinct('course.title')} AS courses
                    FROM c_lp_item item
@@ -6563,7 +6568,7 @@ final readonly class GlobalReportingSectionQueryService
                        ON field_values.field_id = field.id AND field_values.item_id = item.iid
                   WHERE resource_link.c_id IN (:courseIds)
                     AND resource_link.deleted_at IS NULL
-               GROUP BY COALESCE(NULLIF(TRIM(field_values.field_value), ''), 'Unknown')
+               GROUP BY COALESCE(NULLIF(TRIM({$itemAuthor}), ''), 'Unknown')
                ORDER BY author ASC",
                 ['courseIds' => $courseIds],
                 ['courseIds' => ArrayParameterType::INTEGER],
@@ -6571,7 +6576,7 @@ final readonly class GlobalReportingSectionQueryService
         } else {
             $rows = $this->connection->fetchAllAssociative(
                 "SELECT MIN(lp.iid) AS id,
-                        COALESCE(NULLIF(TRIM(lp.author), ''), 'Unknown') AS author,
+                        COALESCE(NULLIF(TRIM({$pathAuthor}), ''), 'Unknown') AS author,
                         COUNT(DISTINCT lp.iid) AS items,
                         {$this->dialect()->groupConcatDistinct('course.title')} AS courses
                    FROM c_lp lp
@@ -6579,7 +6584,7 @@ final readonly class GlobalReportingSectionQueryService
                    INNER JOIN course ON course.id = resource_link.c_id
                   WHERE resource_link.c_id IN (:courseIds)
                     AND resource_link.deleted_at IS NULL
-               GROUP BY COALESCE(NULLIF(TRIM(lp.author), ''), 'Unknown')
+               GROUP BY COALESCE(NULLIF(TRIM({$pathAuthor}), ''), 'Unknown')
                ORDER BY author ASC",
                 ['courseIds' => $courseIds],
                 ['courseIds' => ArrayParameterType::INTEGER],
@@ -6589,6 +6594,7 @@ final readonly class GlobalReportingSectionQueryService
         foreach ($rows as &$row) {
             $row['id'] = (int) $row['id'];
             $row['items'] = (int) $row['items'];
+            $row['courses'] = $this->dialect()->distinctList($row['courses']);
         }
         unset($row);
 
@@ -6969,9 +6975,17 @@ final readonly class GlobalReportingSectionQueryService
             }
         }
 
+        // The course breaks a tie of positions: without it each database returns equal positions in its own order.
+        $sessionCourses = $session->getCourses()->toArray();
+        usort(
+            $sessionCourses,
+            static fn (SessionRelCourse $a, SessionRelCourse $b): int => [$a->getPosition(), $a->getCourse()->getId()]
+                <=> [$b->getPosition(), $b->getCourse()->getId()],
+        );
+
         /** @var array<int, Course> $courses */
         $courses = [];
-        foreach ($session->getCourses() as $sessionRelCourse) {
+        foreach ($sessionCourses as $sessionRelCourse) {
             $course = $sessionRelCourse->getCourse();
             $courseId = (int) $course->getId();
             if (null !== $coachedCourseIds && !\in_array($courseId, $coachedCourseIds, true)) {
@@ -7034,10 +7048,8 @@ final readonly class GlobalReportingSectionQueryService
                     continue;
                 }
 
-                $score = Tracking::get_avg_student_score($userId, $course, [], $session, false, false, true);
-                $progress = Tracking::get_avg_student_progress($userId, $course, [], $session);
-                $row['score'.$courseId] = is_numeric($score) ? (float) $score : null;
-                $row['progress'.$courseId] = is_numeric($progress) ? (float) $progress : null;
+                $row['score'.$courseId] = $this->trackingStatsHelper->getUserLpScore($userId, $course, $session);
+                $row['progress'.$courseId] = $this->trackingStatsHelper->getUserVisibleLpProgress($userId, $course, $session);
                 $row['lastSentDate'.$courseId] = $lastSentDates[$userId][$courseId] ?? null;
             }
             $rows[] = $row;

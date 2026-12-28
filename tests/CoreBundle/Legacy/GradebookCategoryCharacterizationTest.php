@@ -13,6 +13,7 @@ use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\Tests\ChamiloTestTrait;
 use ChamiloSession;
 use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Evaluation;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
@@ -496,6 +497,11 @@ final class GradebookCategoryCharacterizationTest extends KernelTestCase
 
     public function testShowMessageResourceDeleteWarnsOnlyForCategoriesFlaggedWithVisible3(): void
     {
+        if (!$this->conn->getDatabasePlatform() instanceof AbstractMySQLPlatform) {
+            // gradebook_category.visible is mapped as a boolean but holds 3 for a deleted resource: only the TINYINT(1)
+            // of MySQL keeps the 3. The mapping needs a smallint and a migration, which is not this test's.
+            self::markTestSkipped('gradebook_category.visible is a boolean off MySQL, which cannot hold a 3.');
+        }
         $this->assertSame('', Category::show_message_resource_delete(null));
         $this->assertSame('', Category::show_message_resource_delete(0));
         $before = Category::show_message_resource_delete(2);

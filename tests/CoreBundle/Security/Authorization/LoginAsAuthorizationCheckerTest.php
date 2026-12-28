@@ -6,14 +6,20 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle\Security\Authorization;
 
+use Chamilo\CoreBundle\Entity\AccessUrl;
+use Chamilo\CoreBundle\Entity\AccessUrlRelUser;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UserRelUser;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\SessionRepository;
 use Chamilo\CoreBundle\Security\Authorization\LoginAsAuthorizationChecker;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
+use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 
 /**
  * Authorization policy coverage for "login as" (switch_user).
@@ -52,6 +58,115 @@ class LoginAsAuthorizationCheckerTest extends AbstractApiTest
         $target = $this->createUser('login_as_global_admin_target', '', '', 'ROLE_GLOBAL_ADMIN');
 
         $this->assertFalse($this->decide($impersonator, $target));
+    }
+
+    public function testGlobalAdminOfAChildUrlOnlyImpersonatesTheUsersTheyMayEdit(): void
+    {
+        $main = $this->getAccessUrl();
+        $child = $this->createUrl('http://login-as-child.example.com/', $main);
+        $scoped = $this->createUserOnUrl('login_as_scoped_global', 'ROLE_GLOBAL_ADMIN', $child);
+        $unrestricted = $this->createUserOnUrl('login_as_main_global', 'ROLE_GLOBAL_ADMIN', $main);
+
+        $this->assertFalse($this->decide($scoped, $unrestricted));
+        $this->assertFalse($this->decide($scoped, $this->createUserOnUrl('login_as_child_global', 'ROLE_GLOBAL_ADMIN', $child)));
+        $this->assertFalse($this->decide($scoped, $this->createUserOnUrl('login_as_main_admin', 'ROLE_ADMIN', $main)));
+        $this->assertFalse($this->decide($scoped, $this->createUserOnUrl('login_as_main_learner', 'ROLE_STUDENT', $main)));
+        $this->assertTrue($this->decide($scoped, $this->createUserOnUrl('login_as_child_admin', 'ROLE_ADMIN', $child)));
+        $this->assertTrue($this->decide($scoped, $this->createUserOnUrl('login_as_child_learner', 'ROLE_STUDENT', $child)));
+
+        $this->assertTrue($this->decide($unrestricted, $scoped));
+        $this->assertTrue($this->decide($unrestricted, $this->createUserOnUrl('login_as_child_learner_2', 'ROLE_STUDENT', $child)));
+    }
+
+    public function testPlainAdminOnlyImpersonatesTheUsersOfTheirUrl(): void
+    {
+        $main = $this->getAccessUrl();
+        $child = $this->createUrl('http://login-as-child.example.com/', $main);
+        $other = $this->createUrl('http://login-as-sibling.example.com/', $main);
+        $admin = $this->createUserOnUrl('login_as_child_plain', 'ROLE_ADMIN', $child);
+
+        $this->assertTrue($this->decide($admin, $this->createUserOnUrl('login_as_same_url', 'ROLE_STUDENT', $child)));
+        $this->assertFalse($this->decide($admin, $this->createUserOnUrl('login_as_sibling_url', 'ROLE_STUDENT', $other)));
+        $this->assertFalse($this->decide($admin, $this->createUserOnUrl('login_as_main_admin', 'ROLE_ADMIN', $main)));
+    }
+
+    public function testTheFirewallRefusesTheSwitchToAGlobalAdminOfTheMainUrl(): void
+    {
+        $client = static::createClient();
+        $client->disableReboot();
+        $main = $this->getAccessUrl();
+        $scoped = $this->createUserOnUrl('switch_scoped', 'ROLE_GLOBAL_ADMIN', $this->createUrl('http://switch-child.example.com/', $main));
+        $this->createUserOnUrl('switch_main', 'ROLE_GLOBAL_ADMIN', $main);
+
+        $browser = $client->getKernelBrowser();
+        $browser->loginUser($scoped);
+        $browser->request('GET', '/?_switch_user=switch_main');
+
+        $this->assertResponseStatusCodeSame(403);
+        $this->assertSame('switch_scoped', $this->loggedInUsername($browser));
+    }
+
+    // --- Session administrator paths ---------------------------------------------------
+
+    public function testSessionAdminCanImpersonateLearnersOnlyByDefault(): void
+    {
+        $this->allowSessionAdminLoginAsTeacher('false');
+        $sessionAdmin = $this->createUser('login_as_sa', '', '', 'ROLE_SESSION_MANAGER');
+
+        $this->assertTrue($this->decide($sessionAdmin, $this->createUserWithStatus('login_as_sa_learner', STUDENT, 'ROLE_STUDENT')));
+        $this->assertFalse($this->decide($sessionAdmin, $this->createUserWithStatus('login_as_sa_teacher', COURSEMANAGER, 'ROLE_TEACHER')));
+    }
+
+    public function testSessionAdminCanImpersonateTeachersWhenTheSettingAllowsIt(): void
+    {
+        $this->allowSessionAdminLoginAsTeacher('true');
+        $sessionAdmin = $this->createUser('login_as_sa_2', '', '', 'ROLE_SESSION_MANAGER');
+
+        $this->assertTrue($this->decide($sessionAdmin, $this->createUserWithStatus('login_as_sa_teacher_2', COURSEMANAGER, 'ROLE_TEACHER')));
+    }
+
+    /**
+     * The status of an account does not tell its roles: a learner or a teacher can also be an HR manager.
+     */
+    public function testSessionAdminCannotImpersonateAnAccountWithARoleTheyLack(): void
+    {
+        $this->allowSessionAdminLoginAsTeacher('true');
+        $sessionAdmin = $this->createUser('login_as_sa_3', '', '', 'ROLE_SESSION_MANAGER');
+
+        foreach ([STUDENT, COURSEMANAGER] as $status) {
+            foreach (['ROLE_HR', 'ROLE_QUESTION_MANAGER'] as $role) {
+                $target = $this->createUserWithStatus('login_as_sa_'.$status.strtolower($role), $status, $role);
+                $this->assertFalse($this->decide($sessionAdmin, $target), $status.' '.$role);
+            }
+        }
+    }
+
+    /**
+     * An account that is not assigned to the current URL cannot log in there, so nobody enters as that account.
+     */
+    public function testSessionAdminCannotImpersonateAnAccountOfAnotherUrl(): void
+    {
+        $this->allowSessionAdminLoginAsTeacher('false');
+        $sessionAdmin = $this->createUser('login_as_sa_4', '', '', 'ROLE_SESSION_MANAGER');
+        $learner = $this->createUserWithStatus('login_as_sa_here', STUDENT, 'ROLE_STUDENT');
+        $foreigner = $this->createUserWithStatus('login_as_sa_elsewhere', STUDENT, 'ROLE_STUDENT');
+
+        $em = $this->getEntityManager();
+        $otherUrl = (new AccessUrl())
+            ->setUrl('https://other-portal.example.com/')
+            ->setDescription('')
+            ->setActive(1)
+            ->setCreator($this->getUser('admin'))
+            ->setParent($this->getAccessUrl())
+        ;
+        $em->persist($otherUrl);
+        foreach ($foreigner->getPortals() as $portal) {
+            $portal->setUrl($otherUrl);
+        }
+        $em->flush();
+
+        $this->assertTrue($this->decide($sessionAdmin, $learner));
+        $this->assertFalse($this->decide($sessionAdmin, $foreigner));
     }
 
     // --- HR manager (DRH) paths -------------------------------------------------------
@@ -141,6 +256,50 @@ class LoginAsAuthorizationCheckerTest extends AbstractApiTest
         } finally {
             Container::$container = $previous;
         }
+    }
+
+    private function createUrl(string $address, AccessUrl $parent): AccessUrl
+    {
+        $url = (new AccessUrl())
+            ->setUrl($address)
+            ->setActive(1)
+            ->setCreator($this->getAdmin())
+            ->setSuperior($parent)
+        ;
+        self::getContainer()->get(AccessUrlRepository::class)->create($url);
+
+        return $url;
+    }
+
+    private function createUserOnUrl(string $username, string $role, AccessUrl $url): User
+    {
+        $user = $this->createUser($username, '', '', $role);
+        $em = $this->getEntityManager();
+        $em->createQuery('DELETE '.AccessUrlRelUser::class.' r WHERE r.user = :user')->execute(['user' => $user->getId()]);
+        $em->persist((new AccessUrlRelUser())->setUrl($url)->setUser($user));
+        $em->flush();
+
+        return $user;
+    }
+
+    private function loggedInUsername(KernelBrowser $browser): ?string
+    {
+        $token = unserialize((string) $browser->getRequest()->getSession()->get('_security_main'));
+
+        return $token instanceof TokenInterface ? $token->getUserIdentifier() : null;
+    }
+
+    private function allowSessionAdminLoginAsTeacher(string $value): void
+    {
+        self::getContainer()->get(SettingsManager::class)->updateSetting('session.allow_session_admin_login_as_teacher', $value);
+    }
+
+    private function createUserWithStatus(string $username, int $status, string $role): User
+    {
+        $user = $this->createUser($username, '', '', $role)->setStatus($status);
+        $this->getEntityManager()->flush();
+
+        return $user;
     }
 
     private function linkRrhh(User $student, User $drh): void

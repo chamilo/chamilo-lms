@@ -34,6 +34,11 @@ class CalendarEvent extends Resource
     public $end_date;
 
     /**
+     * Whether the event lasts all day.
+     */
+    public $all_day;
+
+    /**
      * The attachment path.
      */
     public $attachment_path;

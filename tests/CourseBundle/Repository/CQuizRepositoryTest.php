@@ -11,8 +11,11 @@ use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Entity\CLpItem;
 use Chamilo\CourseBundle\Entity\CQuiz;
 use Chamilo\CourseBundle\Entity\CQuizCategory;
+use Chamilo\CourseBundle\Entity\CQuizQuestion;
+use Chamilo\CourseBundle\Entity\CQuizRelQuestion;
 use Chamilo\CourseBundle\Repository\CLpItemRepository;
 use Chamilo\CourseBundle\Repository\CLpRepository;
+use Chamilo\CourseBundle\Repository\CQuizQuestionRepository;
 use Chamilo\CourseBundle\Repository\CQuizRepository;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
@@ -46,6 +49,50 @@ class CQuizRepositoryTest extends AbstractApiTest
         $newExercise = $repo->find($item->getIid());
         $this->assertSame('exercise modified', $newExercise->getTitle());
         $this->assertSame($quizCountBefore + 1, $repo->count([]));
+    }
+
+    public function testFindQuizzesUsingQuestionFindsEachQuizOnceAndHonoursTheExclusion(): void
+    {
+        $em = $this->getEntityManager();
+        $repo = self::getContainer()->get(CQuizRepository::class);
+        $course = $this->createCourse('quiz_using_question');
+        $teacher = $this->createUser('quiz_using_question_teacher');
+
+        $question = (new CQuizQuestion())
+            ->setQuestion('shared question')
+            ->setType(1)
+            ->setLevel(1)
+            ->setPosition(1)
+            ->setPonderation(10.0)
+            ->setCreator($teacher)
+            ->setParent($course)
+            ->addCourseLink($course)
+        ;
+        self::getContainer()->get(CQuizQuestionRepository::class)->create($question);
+
+        $quizzes = [];
+        foreach (['uses_a', 'uses_b', 'does_not_use'] as $title) {
+            $quiz = (new CQuiz())->setTitle($title)->setParent($course)->setCreator($teacher)->addCourseLink($course);
+            $repo->create($quiz);
+            $quizzes[$title] = $quiz;
+        }
+        foreach (['uses_a', 'uses_b'] as $title) {
+            $em->persist((new CQuizRelQuestion())->setQuiz($quizzes[$title])->setQuestion($question)->setQuestionOrder(1));
+        }
+        $em->flush();
+        $em->clear();
+
+        $found = array_map(static fn (CQuiz $quiz): string => $quiz->getTitle(), $repo->findQuizzesUsingQuestion((int) $question->getIid()));
+        sort($found);
+        // No GROUP BY: the quiz is selected with its links, its course and its session, and a database other than MySQL
+        // refuses a select list that is not in the GROUP BY.
+        $this->assertSame(['uses_a', 'uses_b'], $found, 'Each quiz that uses the question, once, and not the one that does not.');
+
+        $others = array_map(
+            static fn (CQuiz $quiz): string => $quiz->getTitle(),
+            $repo->findQuizzesUsingQuestion((int) $question->getIid(), (int) $quizzes['uses_a']->getIid())
+        );
+        $this->assertSame(['uses_b'], $others, 'The quiz that is being edited is left out.');
     }
 
     public function testFindAllByCourse(): void

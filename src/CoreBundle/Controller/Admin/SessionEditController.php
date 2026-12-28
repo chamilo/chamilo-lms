@@ -13,6 +13,8 @@ use Chamilo\CoreBundle\Entity\SessionCategory;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\Usergroup;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\DateTimeHelper;
 use Chamilo\CoreBundle\Helpers\SessionAccessHelper;
 use Chamilo\CoreBundle\Helpers\SessionLabelHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
@@ -70,6 +72,7 @@ final class SessionEditController extends AbstractController
         private readonly AssetRepository $assetRepository,
         private readonly SessionWriter $sessionWriter,
         private readonly SessionSubscriptionForm $subscriptionForm,
+        private readonly CidReqHelper $cidReqHelper,
     ) {}
 
     #[Route('/admin/session-edit-data/{id}', name: 'admin_session_edit_data', requirements: ['id' => '\d+'], methods: ['GET'], priority: 10)]
@@ -167,7 +170,7 @@ final class SessionEditController extends AbstractController
     public function save(int $id, Request $request): JsonResponse
     {
         [$actor, $url] = $this->scope($request);
-        if (0 !== api_get_session_id()) {
+        if (0 !== (int) $this->cidReqHelper->getSessionId()) {
             return $this->response(['error' => 'Invalid selection.'], 409);
         }
 
@@ -313,7 +316,7 @@ final class SessionEditController extends AbstractController
     public function catalogueSave(int $id, Request $request): JsonResponse
     {
         [, $url] = $this->scope($request);
-        if (0 !== api_get_session_id()) {
+        if (0 !== (int) $this->cidReqHelper->getSessionId()) {
             return $this->response(['error' => 'Invalid selection.'], 409);
         }
 
@@ -384,7 +387,7 @@ final class SessionEditController extends AbstractController
         if (!$actor instanceof User || !$actor->isActive() || !$url instanceof AccessUrl || null === $url->getId()
             || !$this->urls->isUrlActiveForUser($url, $actor)
             || ($this->urls->count([]) > 1 && $url->getUrl() !== $request->getSchemeAndHttpHost().'/')
-            || api_get_user_id() !== $actor->getId() || api_get_current_access_url_id() !== $url->getId()
+            || !$this->accessUrls->isLegacyContextOf($actor, $url)
         ) {
             throw $this->createAccessDeniedException();
         }
@@ -481,7 +484,7 @@ final class SessionEditController extends AbstractController
         foreach ($this->dateGetters() as $key => $getter) {
             $rawDates[$key] = $session->{$getter}()?->format('Y-m-d H:i:s');
         }
-        $revision = hash('sha256', serialize([$fields, $rawDates, $session->getDescription(), $extra, $reinscription, $replication, $parentReadOnly, $session->getImage()?->getId()->toRfc4122()]));
+        $revision = hash('sha256', serialize([$fields, $rawDates, $session->getDescription() ?? '', $extra, $reinscription, $replication, $parentReadOnly, $session->getImage()?->getId()->toRfc4122()]));
 
         return [
             'id' => $session->getId(), 'fields' => $fields, 'categories' => $categories, 'statuses' => $statuses,
@@ -541,7 +544,7 @@ final class SessionEditController extends AbstractController
         foreach ($this->dateGetters() as $key => $getter) {
             $original = $session->{$getter}();
             $submitted = $input[$key];
-            $dates[$key] = null === $submitted ? null : ($this->localDate($original) === str_replace(' ', 'T', $submitted) ? $original : api_get_utc_datetime($submitted, true, true));
+            $dates[$key] = null === $submitted ? null : ($this->localDate($original) === str_replace(' ', 'T', $submitted) ? $original : DateTimeHelper::localToUtc($submitted));
             $changed[$key] = $original != $dates[$key];
         }
         $session->setDuration($duration);
@@ -624,7 +627,7 @@ final class SessionEditController extends AbstractController
 
     private function localDate(?DateTime $date): string
     {
-        return null === $date ? '' : str_replace(' ', 'T', substr((string) api_get_local_time($date), 0, 16));
+        return null === $date ? '' : str_replace(' ', 'T', substr(DateTimeHelper::localTimeYmdHis($date), 0, 16));
     }
 
     private function picture(Request $request): ?array

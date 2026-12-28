@@ -1352,7 +1352,7 @@ function goBack() {
               class="flex min-h-14 items-center justify-center rounded-lg border border-dashed px-3 py-3 text-center text-body-2 transition"
               :class="
                 floatingDropTargetId === Number(option.value || 0)
-                  ? 'border-primary bg-primary-light text-gray-90 ring-2 ring-primary-border'
+                  ? 'border-primary bg-support-1 text-gray-90 ring-2 ring-primary-border'
                   : 'border-support-3 bg-support-1 text-support-5'
               "
               @dragenter="handleFloatingDragOver($event, option.value)"

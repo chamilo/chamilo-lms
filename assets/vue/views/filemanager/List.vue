@@ -9,7 +9,7 @@
           <h2 class="text-xl font-semibold text-gray-90">
             {{ isTinyPicker ? t("File manager") : t("My files") }}
           </h2>
-          <p class="mt-1 text-caption text-gray-50">
+          <p class="mt-1 text-caption text-gray-90">
             {{
               isTinyPicker
                 ? t("Select a file to insert into the editor.")

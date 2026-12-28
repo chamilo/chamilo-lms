@@ -8,6 +8,7 @@ namespace Chamilo\Tests\CoreBundle\Legacy;
 
 use DAMA\DoctrineTestBundle\PHPUnit\PHPUnitExtension;
 use PDO;
+use PHPUnit\Framework\TestCase;
 
 /**
  * A plain PDO connection to the test database, for the DDL of plugin tables that cannot run inside a test (it breaks
@@ -20,8 +21,28 @@ use PDO;
  */
 final class PluginTestDatabase
 {
+    /**
+     * The plugins create their tables with MySQL DDL, through a MySQL connection of their own (see the class comment):
+     * on another database system (SQL Server, Oracle, PostgreSQL, SQLite) these tests cannot run, and plugins are not
+     * supported there yet. Call it first in a setUpBeforeClass() or in a helper that opens the MySQL connection.
+     */
+    public static function skipUnlessMySql(): void
+    {
+        if (!self::isMySql()) {
+            TestCase::markTestSkipped('The plugins install their tables with MySQL DDL: not supported on this database system yet.');
+        }
+    }
+
+    public static function isMySql(): bool
+    {
+        $url = (string) ($_SERVER['DATABASE_URL'] ?? $_ENV['DATABASE_URL'] ?? getenv('DATABASE_URL') ?: '');
+
+        return '' === $url || 1 === preg_match('~^(?:pdo-)?(?:mysql|mariadb)~i', $url);
+    }
+
     public static function pdo(): PDO
     {
+        self::skipUnlessMySql();
         PHPUnitExtension::rollBack();
 
         $dsn = \sprintf(

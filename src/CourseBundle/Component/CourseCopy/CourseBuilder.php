@@ -15,6 +15,7 @@ use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\Session as SessionEntity;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\ResourceUploadDirectory;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
 use Chamilo\CourseBundle\Component\CourseCopy\Resources\Attendance;
@@ -190,7 +191,7 @@ class CourseBuilder
         $this->course = new Course();
         $this->course->code = $_course['code'];
         $this->course->type = $type;
-        $this->course->encoding = api_get_system_encoding();
+        $this->course->encoding = 'UTF-8';
         $this->course->info = $_course;
 
         /** @var EntityManagerInterface $em */
@@ -259,21 +260,14 @@ class CourseBuilder
 
         // Resolve current course entity if not provided.
         if (!$course instanceof CourseEntity) {
-            $courseInfo = api_get_course_info();
-            $courseCode = (string) ($courseInfo['code'] ?? '');
-            if ('' === $courseCode) {
+            $context = Container::getCidReqHelper();
+            $course = $context->getDoctrineCourseEntity();
+            if (!$course instanceof CourseEntity) {
                 return;
             }
 
-            /** @var CourseEntity|null $resolved */
-            $resolved = $this->em->getRepository(CourseEntity::class)->findOneBy(['code' => $courseCode]);
-            if (!$resolved instanceof CourseEntity) {
-                return;
-            }
-
-            $course = $resolved;
-            if (null === $session && api_get_session_id() > 0) {
-                $session = $this->em->getRepository(SessionEntity::class)->find(api_get_session_id());
+            if (null === $session && (int) $context->getSessionId() > 0) {
+                $session = $context->getDoctrineSessionEntity();
                 if (!$session instanceof SessionEntity) {
                     return;
                 }
@@ -351,7 +345,7 @@ class CourseBuilder
         }
 
         if (preg_match('~^[a-z][a-z0-9+.-]*:~i', $url)) {
-            $base = rtrim(api_get_path(WEB_PATH), '/').'/';
+            $base = rtrim(Container::$container->get(AccessUrlHelper::class)->getRequestBaseUrl(), '/').'/';
             if (!str_starts_with($url, $base)) {
                 return null;
             }
@@ -365,7 +359,7 @@ class CourseBuilder
 
         // Installations below a URL prefix generate root-relative resource links with that prefix.
         if (str_starts_with($path, '/') && !str_starts_with($path, '/r/document/') && !str_starts_with($path, '/document/')) {
-            $basePath = rtrim((string) parse_url(api_get_path(WEB_PATH), PHP_URL_PATH), '/');
+            $basePath = rtrim((string) parse_url(Container::$container->get(AccessUrlHelper::class)->getRequestBaseUrl(), PHP_URL_PATH), '/');
             if ('' !== $basePath && str_starts_with($path, $basePath.'/')) {
                 $path = substr($path, \strlen($basePath));
             }
@@ -1366,21 +1360,19 @@ class CourseBuilder
             return;
         }
 
+        // Force strict session links when copying only session items.
         $qb = $this->createContextQb(
             CAssignment::class,
             $courseEntity,
             $sessionEntity,
-            'w'
+            'w',
+            $copyOnlySessionItems && $sessionEntity
         );
-
-        $linksAlias = $this->getContextLinksAlias('w');
 
         $qb
             ->andWhere('w.filetype = :ft')
             ->setParameter('ft', 'folder')
             ->andWhere('w.active IN (0,1)')
-            ->distinct()
-            ->groupBy('w.iid')
             ->orderBy('w.iid', 'ASC')
         ;
 
@@ -1388,14 +1380,6 @@ class CourseBuilder
             $qb
                 ->andWhere('w.iid IN (:ids)')
                 ->setParameter('ids', array_values(array_unique(array_map('intval', $ids))))
-            ;
-        }
-
-        // Force strict session links when copying only session items.
-        if ($copyOnlySessionItems && $sessionEntity) {
-            $qb
-                ->andWhere($linksAlias.'.session = :session')
-                ->setParameter('session', $sessionEntity)
             ;
         }
 
@@ -2225,6 +2209,7 @@ class CourseBuilder
                 }
 
                 $attachmentsArr[] = [
+                    'iid' => (int) $att->getIid(),
                     'path' => $relPath,
                     'filename' => (string) $att->getFilename(),
                     'size' => (int) $att->getSize(),
@@ -2416,16 +2401,10 @@ class CourseBuilder
             ->innerJoin('q.survey', 's')
         ;
 
-        // Apply the same context rules on the survey alias "s".
-        $this->applyContextToQb(
-            $qb,
-            's',
-            $courseEntity,
-            $sessionEntity
-        );
+        // The same context rules, on the survey of the question.
+        $this->restrictToContext($qb, 's.iid', CSurvey::class, $courseEntity, $sessionEntity);
 
-        $qb->distinct()
-            ->orderBy('s.iid', 'ASC')
+        $qb->orderBy('s.iid', 'ASC')
             ->addOrderBy('q.sort', 'ASC')
         ;
 
@@ -3019,8 +2998,11 @@ class CourseBuilder
                 ->setParameter('session', $sessionEntity)
             ;
 
-            // prefer session-specific tool intros first
-            $qb->addOrderBy('CASE WHEN ct.session IS NULL THEN 0 ELSE 1 END', 'DESC');
+            // prefer session-specific tool intros first. The query is DISTINCT: SQL Server wants the expression it
+            // orders by in the select list too (HIDDEN keeps it out of the result).
+            $qb->addSelect('CASE WHEN ct.session IS NULL THEN 0 ELSE 1 END AS HIDDEN sessionRank')
+                ->addOrderBy('CASE WHEN ct.session IS NULL THEN 0 ELSE 1 END', 'DESC')
+            ;
         } else {
             $qb->andWhere('ct.session IS NULL');
         }
@@ -3630,18 +3612,55 @@ class CourseBuilder
         string $fromClass,
         CourseEntity $courseEntity,
         ?SessionEntity $sessionEntity,
-        string $alias = 'resource'
+        string $alias = 'resource',
+        bool $onlyInSession = false
     ): QueryBuilder {
+        $idField = $this->em->getClassMetadata($fromClass)->getSingleIdentifierFieldName();
+
         $qb = $this->em->createQueryBuilder()
             ->select($alias)
             ->from($fromClass, $alias)
         ;
-
-        $this->applyContextToQb($qb, $alias, $courseEntity, $sessionEntity);
-
-        $qb->distinct();
+        $this->restrictToContext($qb, $alias.'.'.$idField, $fromClass, $courseEntity, $sessionEntity, $onlyInSession);
 
         return $qb;
+    }
+
+    /**
+     * Keeps the rows whose id is in the course (and session) context. The context is applied in a subquery on the
+     * id: the resources would otherwise come back once per matching link, and a DISTINCT on the whole row cannot
+     * compare its text, which Oracle stores as a CLOB.
+     *
+     * @param class-string $fromClass the class of the rows the id belongs to
+     */
+    private function restrictToContext(
+        QueryBuilder $qb,
+        string $idExpression,
+        string $fromClass,
+        CourseEntity $courseEntity,
+        ?SessionEntity $sessionEntity,
+        bool $onlyInSession = false
+    ): void {
+        $idField = $this->em->getClassMetadata($fromClass)->getSingleIdentifierFieldName();
+
+        $inner = $this->em->createQueryBuilder()
+            ->select('ctx.'.$idField)
+            ->from($fromClass, 'ctx')
+        ;
+
+        $this->applyContextToQb($inner, 'ctx', $courseEntity, $sessionEntity);
+
+        if ($onlyInSession && null !== $sessionEntity) {
+            $inner
+                ->andWhere($this->getContextLinksAlias('ctx').'.session = :session')
+                ->setParameter('session', $sessionEntity)
+            ;
+        }
+
+        $qb->andWhere($idExpression.' IN ('.$inner->getDQL().')');
+        foreach ($inner->getParameters() as $parameter) {
+            $qb->setParameter($parameter->getName(), $parameter->getValue());
+        }
     }
 
     /**

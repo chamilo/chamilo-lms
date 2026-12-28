@@ -1025,7 +1025,6 @@ class ExtraFieldValue extends Model
         $extraFieldType = (int) $this->getExtraField()->getItemType();
         $result = Container::getEntityManager()->createQueryBuilder()
             ->select('fv.id AS id', 'fv.fieldValue AS field_value', 'f.valueType AS value_type')
-            ->distinct()
             ->from(ExtraFieldValues::class, 'fv')
             ->innerJoin('fv.field', 'f')
             ->where('f.itemType = :extraFieldType')

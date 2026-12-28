@@ -10,6 +10,7 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
 use Chamilo\CoreBundle\Helpers\PermissionHelper;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
+use Chamilo\CoreBundle\Service\User\UserRoleOptions;
 use Doctrine\ORM\EntityManagerInterface;
 use InvalidArgumentException;
 use Mcp\Capability\Attribute\McpTool;
@@ -168,7 +169,7 @@ final readonly class UpdateUserRolesTool
      */
     private function normalizeRoles(array $roles): array
     {
-        $validRoles = array_map('api_normalize_role_code', $this->permissionHelper->getUserRoles());
+        $validRoles = array_map(UserRoleOptions::normalizeRole(...), $this->permissionHelper->getUserRoles());
 
         $normalized = [];
         foreach ($roles as $role) {
@@ -176,7 +177,7 @@ final readonly class UpdateUserRolesTool
                 throw new InvalidArgumentException('Role codes must be non-empty strings.');
             }
 
-            $canonical = api_normalize_role_code($role);
+            $canonical = UserRoleOptions::normalizeRole($role);
             if (!\in_array($canonical, $validRoles, true)) {
                 throw new InvalidArgumentException(\sprintf('"%s" is not a recognized Chamilo role.', $role));
             }

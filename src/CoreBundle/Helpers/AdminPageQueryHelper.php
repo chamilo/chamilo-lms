@@ -534,7 +534,7 @@ final class AdminPageQueryHelper
                 ExtraFieldValues::class,
                 'v',
                 'WITH',
-                'v.itemId = u.id AND IDENTITY(v.field) IN (:fieldIds) AND v.fieldValue = :one'
+                'v.itemId = u.id AND IDENTITY(v.field) IN (:fieldIds) AND v.fieldValue LIKE :one'
             )
             ->where('u.active <> :softDeleted')
             ->setParameter('fieldIds', array_map('intval', $extraFieldIds))

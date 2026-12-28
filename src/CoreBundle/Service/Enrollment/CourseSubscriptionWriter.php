@@ -198,6 +198,32 @@ final class CourseSubscriptionWriter
     }
 
     /**
+     * Whether the current user, who is not in the course yet, can subscribe himself to it.
+     */
+    public function canCurrentUserSubscribe(Course $course): bool
+    {
+        $user = $this->userHelper->getCurrent();
+        if (null === $user || $this->userHelper->isAnonymous()
+            || !$course->getSubscribe() || \in_array($course->getVisibility(), [Course::CLOSED, Course::HIDDEN], true)
+        ) {
+            return false;
+        }
+
+        foreach ($this->entityManager->getRepository(CourseRelUser::class)->findBy(['user' => $user, 'course' => $course]) as $relation) {
+            if (self::RELATION_TYPE_HRM !== $relation->getRelationType()) {
+                return false;
+            }
+        }
+        if ($this->isFull((int) $course->getId())) {
+            return false;
+        }
+
+        return !$this->isSubscriptionInOwnSession()
+            || [] !== $user->getCurrentlyAccessibleSessions()
+            || [] === $user->getSessionsAsStudent();
+    }
+
+    /**
      * Unsubscribes the users from the course or, with a session, from the course of that session, and from the
      * session when it was the last course they had in it.
      *
@@ -290,10 +316,11 @@ final class CourseSubscriptionWriter
      */
     public function setTutor(int $userId, int $courseId, bool $isTutor): bool
     {
-        return $this->entityManager->getConnection()->update(
-            'course_rel_user',
-            ['is_tutor' => (int) $isTutor],
-            ['user_id' => $userId, 'c_id' => $courseId]
+        // Only the rows that change are counted: MySQL does that by itself, the other database platforms count every
+        // row the WHERE clause finds.
+        return $this->entityManager->getConnection()->executeStatement(
+            'UPDATE course_rel_user SET is_tutor = ? WHERE user_id = ? AND c_id = ? AND (is_tutor IS NULL OR is_tutor <> ?)',
+            [(int) $isTutor, $userId, $courseId, (int) $isTutor]
         ) > 0;
     }
 

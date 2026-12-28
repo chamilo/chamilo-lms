@@ -21,6 +21,8 @@ use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\MessageHelper;
 use Chamilo\CoreBundle\Helpers\NameConventionHelper;
+use Chamilo\CoreBundle\Helpers\SessionDurationHelper;
+use Chamilo\CoreBundle\Helpers\SessionLabelHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\IllustrationRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
@@ -38,7 +40,6 @@ use Essence\Essence;
 use ExtraFieldValue;
 use Graphp\GraphViz\GraphViz;
 use Security as LegacySecurity;
-use SessionManager;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\ExpressionLanguage\Expression;
@@ -63,6 +64,9 @@ class SessionController extends AbstractController
         private readonly SettingsManager $settingsManager,
         private readonly NameConventionHelper $nameConventionHelper,
         private readonly SessionRepository $sessionRepository,
+        private readonly SessionLabelHelper $sessionLabelHelper,
+        private readonly SessionDurationHelper $sessionDurationHelper,
+        private readonly AccessUrlHelper $accessUrlHelper,
     ) {}
 
     #[Route(path: '/{session}/about', name: 'chamilo_core_session_about')]
@@ -74,7 +78,6 @@ class SessionController extends AbstractController
         EntityManagerInterface $em
     ): Response {
         $requestSession = $request->getSession();
-        $htmlHeadXtra[] = api_get_asset('readmore-js/readmore.js');
 
         $sessionId = $session->getId();
         $courses = [];
@@ -218,7 +221,7 @@ class SessionController extends AbstractController
             ];
         }
 
-        $sessionDates = SessionManager::parseSessionDates($session, true);
+        $sessionDates = $this->sessionLabelHelper->getDates($session, true);
 
         $hasRequirements = false;
 
@@ -249,10 +252,9 @@ class SessionController extends AbstractController
         $redirectToSession = ('true' === Container::getSettingsManager()->getSetting('session.allow_redirect_to_session_after_inscription_about'));
         $redirectToSession = $redirectToSession ? '?s='.$sessionId : false;
 
-        $coursesInThisSession = SessionManager::get_course_list_by_session_id($sessionId);
-        $coursesCount = \count($coursesInThisSession);
-        $redirectToSession = 1 === $coursesCount && $redirectToSession
-            ? ($redirectToSession.'&cr='.array_values($coursesInThisSession)[0]['directory'])
+        $onlyCourse = 1 === $sessionCourses->count() ? $sessionCourses->first() : false;
+        $redirectToSession = false !== $onlyCourse && $redirectToSession
+            ? ($redirectToSession.'&cr='.$onlyCourse->getCourse()->getDirectory())
             : $redirectToSession;
 
         // SSRF protection: route Essence's server-side OEmbed/OpenGraph fetches
@@ -271,18 +273,16 @@ class SessionController extends AbstractController
             // 'sequences' => $sessionRequirements,
             'is_premium' => $sessionIsPremium,
             'show_tutor' => 'true' === $this->settingsManager->getSetting('show_session_coach', true),
-            'page_url' => api_get_path(WEB_PATH).\sprintf('sessions/%s/about/', $session->getId()),
+            'page_url' => $this->accessUrlHelper->getRequestBaseUrl().\sprintf('sessions/%s/about/', $session->getId()),
             'session_date' => $sessionDates,
             'is_subscribed' => $this->sessionRepository->isStudentInSession(
                 $session->getId(),
                 $this->userHelper->getCurrentId()
             ),
-            'user_session_time' => SessionManager::getDayLeftInSession(
-                [
-                    'id' => $session->getId(),
-                    'duration' => $session->getDuration(),
-                ],
-                $this->userHelper->getCurrentId()
+            'user_session_time' => $this->sessionDurationHelper->getDaysLeft(
+                (int) $session->getId(),
+                (int) $session->getDuration(),
+                (int) $this->userHelper->getCurrentId()
             ),
             'base_url' => $request->getSchemeAndHttpHost(),
         ];

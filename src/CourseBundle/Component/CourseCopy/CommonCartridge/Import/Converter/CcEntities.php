@@ -13,6 +13,7 @@ use DOMDocument;
 use const DIRECTORY_SEPARATOR;
 use const ENT_NOQUOTES;
 use const ENT_QUOTES;
+use const LIBXML_NONET;
 use const PHP_URL_SCHEME;
 
 class CcEntities
@@ -72,7 +73,7 @@ class CcEntities
 
         Cc1p3Convert::logAction('Load the XML resource file: '.$path_to_file);
 
-        if (!$resource->load($path_to_file)) {
+        if (!@$resource->load($path_to_file, LIBXML_NONET)) {
             // Keep non-fatal to continue best-effort import.
             Cc1p3Convert::logAction('Cannot load the XML resource file: '.$path_to_file, false);
         }
@@ -93,7 +94,8 @@ class CcEntities
                 $attribute_value = $element->getAttribute($attribute);
                 $protocol = parse_url($attribute_value, PHP_URL_SCHEME);
 
-                if (empty($protocol)) {
+                // An address of the platform itself ("/...") is not a file of the package.
+                if (empty($protocol) && !str_starts_with($attribute_value, '/')) {
                     // Remove $IMS-CC-FILEBASE$ or $1EdTech-CC-FILEBASE$ placeholder (regex).
                     $attribute_value = preg_replace('/\$(?:IMS|1EdTech)[-_]CC[-_]FILEBASE\$/', '', (string) $attribute_value);
                     // Normalize relative path based on provided $rootPath.
@@ -232,7 +234,7 @@ class CcEntities
 
         // Strip body/html wrapper if present.
         foreach (['body', 'html'] as $tagname) {
-            $regex = str_replace('##', $tagname, '/<##[^>]*>(.+)<\\/##>/is');
+            $regex = str_replace('##', $tagname, '/<##[^>]*>(.+)<\/##>/is');
             if (preg_match($regex, $result, $matches)) {
                 $result = $matches[1];
 

@@ -13,6 +13,7 @@ use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception as DbalException;
 use Doctrine\DBAL\Platforms\MySQLPlatform;
+use Doctrine\DBAL\Platforms\OraclePlatform;
 use Doctrine\DBAL\Schema\Column;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
@@ -533,7 +534,7 @@ final class UserMergeHelper
             // The standard form: no UPDATE ... JOIN and no <=>, and the same rows (no target row matches the source row).
             $standardPairs = ["t.{$userField} = :targetId"];
             foreach ($matchColumns as $mc) {
-                $standardPairs[] = "t.{$mc} IS NOT DISTINCT FROM {$table}.{$mc}";
+                $standardPairs[] = "(t.{$mc} = {$table}.{$mc} OR (t.{$mc} IS NULL AND {$table}.{$mc} IS NULL))";
             }
             $sql = "UPDATE {$table}
              SET {$userField} = :targetId
@@ -571,7 +572,7 @@ final class UserMergeHelper
             throw new RuntimeException(self::LOG_PREFIX." Unable to list columns for table '{$table}'.");
         }
 
-        $insertCols = $this->getInsertableColumns($colsMeta);
+        $insertCols = $this->getInsertableColumns($conn, $colsMeta);
 
         if (!\in_array($userField, $insertCols, true)) {
             throw new RuntimeException(self::LOG_PREFIX." Column '{$userField}' not found in '{$table}'.");
@@ -652,7 +653,7 @@ final class UserMergeHelper
             throw new RuntimeException(self::LOG_PREFIX." Unable to list columns for table '{$table}'.");
         }
 
-        $insertCols = $this->getInsertableColumns($colsMeta);
+        $insertCols = $this->getInsertableColumns($conn, $colsMeta);
 
         $itemCol = $this->pickColumn($insertCols, ['item_id', 'user_id']);
         $fieldCol = $this->pickColumn($insertCols, ['field_id']);
@@ -724,7 +725,7 @@ final class UserMergeHelper
             return;
         }
 
-        $insertCols = $this->getInsertableColumns($colsMeta);
+        $insertCols = $this->getInsertableColumns($conn, $colsMeta);
 
         $itemCol = $this->pickColumn($insertCols, ['item_id', 'user_id']);
         $fieldCol = $this->pickColumn($insertCols, ['field_id']);
@@ -789,12 +790,22 @@ final class UserMergeHelper
             'targetId' => $targetId,
         ]);
 
+        // Oracle (beta) has no LEFT() and its CONCAT() takes two values only.
+        $platform = $conn->getDatabasePlatform();
+        $name = ["'merged_'", 'id', "'_into_'", (string) $targetId];
+        $username = $platform->getSubstringExpression($platform->getConcatExpression(...$name), '1', '50');
+        $email = $platform->getSubstringExpression(
+            $platform->getConcatExpression(...[...$name, "'@invalid.local'"]),
+            '1',
+            '190'
+        );
+
         $affected = $conn->executeStatement(
             "
             UPDATE user
             SET active = :softDeleted,
-                username = LEFT(CONCAT('merged_', id, '_into_', {$targetId}), 50),
-                email = LEFT(CONCAT('merged_', id, '_into_', {$targetId}, '@invalid.local'), 190)
+                username = {$username},
+                email = {$email}
             WHERE id = :sourceId
             ",
             [
@@ -1032,7 +1043,7 @@ final class UserMergeHelper
              WHERE '.$user.' = :sourceId
                AND NOT EXISTS (
                    SELECT 1 FROM c_survey_answer t
-                   WHERE t.'.$user.' = :targetId AND t.survey_id IS NOT DISTINCT FROM c_survey_answer.survey_id
+                   WHERE t.'.$user.' = :targetId AND (t.survey_id = c_survey_answer.survey_id OR (t.survey_id IS NULL AND c_survey_answer.survey_id IS NULL))
                )';
         }
         $affected = $conn->executeStatement($sql, ['targetId' => (string) $targetId, 'sourceId' => (string) $sourceId]);
@@ -1079,11 +1090,14 @@ final class UserMergeHelper
      *
      * @return string[]
      */
-    private function getInsertableColumns(array $colsMeta): array
+    private function getInsertableColumns(Connection $conn, array $colsMeta): array
     {
+        // Oracle (beta) fills the key from a sequence and a trigger, which the schema does not report.
+        $hiddenKeys = $conn->getDatabasePlatform() instanceof OraclePlatform ? ['id', 'iid'] : [];
+
         $cols = [];
         foreach ($colsMeta as $name => $col) {
-            if ($col->getAutoincrement()) {
+            if ($col->getAutoincrement() || \in_array((string) $name, $hiddenKeys, true)) {
                 continue;
             }
             $cols[] = (string) $name;

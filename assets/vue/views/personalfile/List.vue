@@ -6,7 +6,7 @@
     <div class="border-b border-gray-25 bg-support-2 px-4 py-4">
       <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div class="min-w-0">
-          <div class="text-tiny font-semibold uppercase tracking-wide text-gray-50">
+          <div class="text-tiny font-semibold uppercase tracking-wide text-gray-90">
             {{ t("Location") }}
           </div>
           <div class="truncate text-body-1 font-semibold text-gray-90">
@@ -127,7 +127,7 @@
 
                       <span
                         v-if="getMimeType(slotProps.data)"
-                        class="truncate text-caption text-gray-50"
+                        class="truncate text-caption text-gray-90"
                       >
                         {{ getMimeType(slotProps.data) }}
                       </span>

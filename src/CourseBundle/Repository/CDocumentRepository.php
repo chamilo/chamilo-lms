@@ -64,6 +64,31 @@ final class CDocumentRepository extends ResourceRepository
         return null;
     }
 
+    /**
+     * The document itself and, for a folder, everything below it (see ResourceListener::preRemove()).
+     *
+     * @return array<int, int>
+     */
+    public function findIidsDeletedWith(int $iid): array
+    {
+        $iids = [];
+        $level = [$iid];
+        while ([] !== $level) {
+            $iids = [...$iids, ...$level];
+            $level = $this->createQueryBuilder('child')
+                ->select('child.iid')
+                ->innerJoin('child.resourceNode', 'node')
+                ->innerJoin(CDocument::class, 'folder', Join::ON, 'folder.resourceNode = node.parent')
+                ->where('folder.iid IN (:folders)')
+                ->setParameter('folders', $level)
+                ->getQuery()
+                ->getSingleColumnResult()
+            ;
+        }
+
+        return $iids;
+    }
+
     public function updateStoredFileContent(CDocument $document, string $content, string $mimeType): bool
     {
         $resourceNode = $document->getResourceNode();
@@ -762,27 +787,10 @@ final class CDocumentRepository extends ResourceRepository
                     $fullPath = (string) $doc->getFullPath(); // e.g. "document/Folder/file.ext"
                     $relPath = preg_replace('#^document/+#', '', $fullPath) ?? $fullPath;
 
-                    $absPath = null;
-                    $size = 0;
-
-                    if ($rn) {
-                        $file = $rn->getFirstResourceFile();
-
-                        /** @var ResourceFile|null $file */
-                        if ($file) {
-                            $storedRel = (string) $rnRepo->getFilename($file);
-                            if ('' !== $storedRel) {
-                                $candidate = $resourceBase.$storedRel;
-                                if (is_readable($candidate)) {
-                                    $absPath = $candidate;
-                                    $size = (int) $file->getSize();
-                                    if ($size <= 0 && is_file($candidate)) {
-                                        $st = @stat($candidate);
-                                        $size = $st ? (int) $st['size'] : 0;
-                                    }
-                                }
-                            }
-                        }
+                    $absPath = $this->getAbsolutePathForDocument($doc);
+                    $size = (int) $rn?->getFirstResourceFile()?->getSize();
+                    if ($size <= 0 && null !== $absPath) {
+                        $size = (int) filesize($absPath);
                     }
 
                     $out[] = [
@@ -897,6 +905,9 @@ final class CDocumentRepository extends ResourceRepository
      */
     public function getAbsolutePathForDocument(CDocument $doc): ?string
     {
+        $file = $doc->getResourceNode()?->getFirstResourceFile();
+
+        return $file ? Container::getResourceNodeRepository()->getLocalPath($file) : null;
         $rn = $doc->getResourceNode();
         if (!$rn) {
             return null;
@@ -1322,6 +1333,9 @@ final class CDocumentRepository extends ResourceRepository
         $files = [];
         $published = [];
         foreach ($qb->getQuery()->getArrayResult() as $row) {
+            // Oracle reads the NULL of IDENTITY() as an empty string.
+            $row['parentId'] = '' === (string) ($row['parentId'] ?? '') ? null : $row['parentId'];
+            $row['fileUrlId'] = '' === (string) ($row['fileUrlId'] ?? '') ? null : $row['fileUrlId'];
             $metadata = $row['fileMetadata'] ?? [];
             if (\is_array($metadata) && isset($metadata['chamilo_document_format']['source_id'])) {
                 continue;
@@ -1406,7 +1420,7 @@ final class CDocumentRepository extends ResourceRepository
             $pending = [];
             foreach ($rows as $row) {
                 $id = (int) $row['id'];
-                $parentId = null === $row['parentId'] ? null : (int) $row['parentId'];
+                $parentId = '' === (string) ($row['parentId'] ?? '') ? null : (int) $row['parentId'];
                 $folders[$id] = [
                     'title' => null === $row['documentId'] ? null : (string) $row['title'],
                     'parentId' => $parentId,

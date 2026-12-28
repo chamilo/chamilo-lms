@@ -628,7 +628,7 @@ const MetricCard = defineComponent({
         ]),
         h("div", { class: "min-w-0" }, [
           h("div", { class: "font-semibold text-gray-90" }, String(props.value)),
-          h("div", { class: "truncate text-xs text-gray-50", title: props.label }, props.label),
+          h("div", { class: "truncate text-xs text-gray-90", title: props.label }, props.label),
         ]),
       ])
   },
@@ -671,7 +671,7 @@ const ReportSection = defineComponent({
         h(
           "div",
           { class: "overflow-x-auto p-4" },
-          props.isEmpty ? h("p", { class: "py-4 text-sm text-gray-50" }, props.emptyText) : slots.default?.(),
+          props.isEmpty ? h("p", { class: "py-4 text-sm text-gray-90" }, props.emptyText) : slots.default?.(),
         ),
       ])
   },

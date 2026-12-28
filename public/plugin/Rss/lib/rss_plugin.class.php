@@ -163,10 +163,10 @@ class RssPlugin extends Plugin
     private function renderMessage(string $message, string $type): string
     {
         $classes = 'warning' === $type
-            ? 'bg-warning-light text-gray-90 border-warning-border'
-            : 'bg-info-light text-gray-90 border-info-border';
+            ? 'alert-warning'
+            : 'alert-info';
 
-        return '<div class="rounded-lg border p-3 text-sm '.$classes.'">'.$this->escape($message).'</div>';
+        return '<div class="alert '.$classes.'">'.$this->escape($message).'</div>';
     }
 
     private function renderItem(array $item): string

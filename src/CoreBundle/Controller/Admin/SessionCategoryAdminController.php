@@ -14,10 +14,12 @@ use Chamilo\CoreBundle\Entity\SessionCategory;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\DateTimeHelper;
 use Chamilo\CoreBundle\Helpers\RowLock;
 use Chamilo\CoreBundle\Helpers\SessionAccessHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
+use Chamilo\CoreBundle\Repository\SessionCategoryRepository;
 use Chamilo\CoreBundle\Repository\SessionRepository;
 use Chamilo\CoreBundle\Service\Enrollment\SessionSubscriptionWriter;
 use Chamilo\CoreBundle\Service\Session\SessionCategoryWriter;
@@ -29,7 +31,6 @@ use Doctrine\ORM\EntityManagerInterface;
 use InvalidArgumentException;
 use Psr\Log\LoggerInterface;
 use Security;
-use SessionManager;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -61,6 +62,7 @@ final class SessionCategoryAdminController extends AbstractController
         private readonly SessionSubscriptionWriter $sessionSubscriptions,
         private readonly SessionWriter $sessionWriter,
         private readonly SessionCategoryWriter $categoryWriter,
+        private readonly SessionCategoryRepository $categoryRepository,
     ) {}
 
     #[Route('', name: 'list', methods: ['GET'], priority: 10)]
@@ -75,9 +77,9 @@ final class SessionCategoryAdminController extends AbstractController
         if (mb_strlen($q) > 150 || !\in_array($sort, ['title', 'nbr_session', 'date_start', 'date_end'], true) || !\in_array($order, ['ASC', 'DESC'], true)) {
             return $this->response(['error' => 'Invalid selection.'], 400);
         }
-        $result = SessionManager::getSessionCategoryPage($q, $sort, $order, $limit, ($page - 1) * $limit);
+        $result = $this->categoryRepository->getPageByUrl((int) $url->getId(), $q, $sort, 'DESC' === $order, $limit, ($page - 1) * $limit);
         $items = [];
-        foreach (\array_slice($result['rows'], 0, $limit) as $row) {
+        foreach ($result['rows'] as $row) {
             $id = (int) $row['id'];
             $category = $this->category($id, $url);
             $members = $this->members($id);
@@ -93,7 +95,7 @@ final class SessionCategoryAdminController extends AbstractController
     public function form(int $id, Request $request): JsonResponse
     {
         $url = $this->scope($request);
-        $row = $id ? $this->category($id, $url) : ['id' => 0, 'title' => '', 'date_start' => substr((string) api_get_local_time(), 0, 10), 'date_end' => null];
+        $row = $id ? $this->category($id, $url) : ['id' => 0, 'title' => '', 'date_start' => substr(DateTimeHelper::localTimeYmdHis(), 0, 10), 'date_end' => null];
         $members = $id ? $this->members($id) : [];
 
         return $this->response(['fields' => $row, 'revision' => $id ? $this->revision($row, $members) : null, 'canList' => $this->canList()]);
@@ -146,8 +148,8 @@ final class SessionCategoryAdminController extends AbstractController
     public function assignment(int $id, Request $request): JsonResponse
     {
         $url = $this->scope($request);
-        $categories = SessionManager::get_all_session_category() ?: [];
-        $options = array_map(static fn (array $row): array => ['id' => (int) $row['id'], 'title' => $row['title']], $categories);
+        $categories = $this->categoryRepository->getRowsByUrl((int) $url->getId());
+        $options = array_map(static fn (array $row): array => ['id' => $row['id'], 'title' => $row['title']], $categories);
         if (!$id) {
             return $this->response(['categories' => $options, 'canList' => $this->canList()]);
         }
@@ -313,7 +315,7 @@ final class SessionCategoryAdminController extends AbstractController
         if (!$actor instanceof User || !$actor->isActive() || !$url instanceof AccessUrl || null === $url->getId()
             || !$this->urls->isUrlActiveForUser($url, $actor)
             || ($this->urls->count([]) > 1 && $url->getUrl() !== $request->getSchemeAndHttpHost().'/')
-            || api_get_user_id() !== $actor->getId() || api_get_current_access_url_id() !== $url->getId()
+            || !$this->accessUrls->isLegacyContextOf($actor, $url)
             || !$this->userHelper->isPlatformAdmin(true) || ($requireList && !$this->canList())
         ) {
             throw $this->createAccessDeniedException();
@@ -335,6 +337,10 @@ final class SessionCategoryAdminController extends AbstractController
                 throw $this->createNotFoundException();
             }
             $row['id'] = (int) $row['id'];
+            // Oracle (beta) gives a date with its time: the revision must match the one of the unlocked read.
+            foreach (['date_start', 'date_end'] as $key) {
+                $row[$key] = null === $row[$key] ? null : substr((string) $row[$key], 0, 10);
+            }
 
             return $row;
         }

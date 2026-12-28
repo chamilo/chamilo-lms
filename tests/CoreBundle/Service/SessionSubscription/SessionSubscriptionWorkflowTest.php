@@ -14,6 +14,7 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UserRelUser;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\SessionCatalogueSubscriptionHelper;
+use Chamilo\CoreBundle\Repository\Node\UsergroupRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Repository\SessionSubscriptionRequestRepository;
 use Chamilo\CoreBundle\Service\Enrollment\CourseSubscriptionWriter;
@@ -312,6 +313,7 @@ final class SessionSubscriptionWorkflowTest extends AbstractApiTest
             $this->getEntityManager(),
             self::getContainer()->get(AccessUrlHelper::class),
             $this->requestSettings(),
+            self::getContainer()->get(UsergroupRepository::class),
         );
     }
 

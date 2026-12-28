@@ -13,19 +13,19 @@ use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Repository\ExtraFieldRepository;
 use Chamilo\CoreBundle\Repository\SessionRepository;
+use Chamilo\CoreBundle\Service\Session\SessionDuplicator;
 use Chamilo\CoreBundle\Service\Session\SessionWriter;
 use DateTimeZone;
 use Doctrine\ORM\EntityManagerInterface;
 use RuntimeException;
-use SessionManager;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 
 /**
- * Port of the 1.11.x create_session_from_model webservice: SessionManager::copy() clones the
+ * Port of the 1.11.x create_session_from_model webservice: SessionDuplicator clones the
  * model session (courses, general coaches, extra fields and, on request, the session-specific
  * course content), then the copy gets the requested title and dates and the model's promotion,
- * session admins, subscription notification and course order, which copy() does not carry over.
+ * session admins, subscription notification and course order, which it does not carry over.
  * Like the legacy webservice, course coaches, HR managers and students are not subscribed.
  *
  * @implements ProcessorInterface<SessionDuplicateInput, Session>
@@ -37,6 +37,7 @@ final readonly class SessionDuplicateProcessor implements ProcessorInterface
         private SessionRepository $sessionRepository,
         private ExtraFieldRepository $extraFieldRepository,
         private SessionWriter $sessionWriter,
+        private SessionDuplicator $sessionDuplicator,
     ) {}
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): Session
@@ -60,25 +61,14 @@ final readonly class SessionDuplicateProcessor implements ProcessorInterface
             }
         }
 
-        $newSessionId = SessionManager::copy(
-            (int) $model->getId(),
-            true,
-            false,
-            false,
-            false,
-            $data->copySessionContent
-        );
+        $newSessionId = $this->sessionDuplicator->duplicate($model, withContent: $data->copySessionContent);
 
-        if (!$newSessionId) {
-            throw new RuntimeException('The session could not be duplicated.');
-        }
-
-        $newSession = $this->sessionRepository->find((int) $newSessionId);
+        $newSession = $this->sessionRepository->find($newSessionId);
         if (null === $newSession) {
             throw new RuntimeException('The duplicated session could not be loaded.');
         }
 
-        // copy() writes part of the copy through legacy SQL, outside the unit of work.
+        // Part of the copy is written with queries, outside the unit of work.
         $this->entityManager->refresh($newSession);
 
         $startDate = (clone $data->startDate)->setTimezone(new DateTimeZone('UTC'));
@@ -109,7 +99,7 @@ final readonly class SessionDuplicateProcessor implements ProcessorInterface
     }
 
     /**
-     * copy() makes the caller the session admin of the copy; the legacy webservice kept the
+     * SessionDuplicator makes the caller the session admin of the copy; the legacy webservice kept the
      * model's session admin instead, and fell back to the caller only when the model had none.
      */
     private function copySessionAdmins(Session $model, Session $newSession): void

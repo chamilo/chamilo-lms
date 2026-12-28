@@ -6,6 +6,9 @@ declare(strict_types=1);
 
 namespace Chamilo\CourseBundle\Component\CourseCopy\Resources;
 
+use Chamilo\CoreBundle\Helpers\DateTimeHelper;
+use IntlDateFormatter;
+
 class ForumPost extends Resource
 {
     public ?string $title = null;
@@ -27,7 +30,7 @@ class ForumPost extends Resource
         parent::show();
 
         $date = $this->obj->post_date ?? ($this->obj->time ?? null);
-        $dateStr = $date ? api_convert_and_format_date($date) : '';
+        $dateStr = $date ? DateTimeHelper::formatLocal($date, IntlDateFormatter::FULL, IntlDateFormatter::SHORT) : '';
 
         $extra = $this->poster_name ?: '';
         if ($dateStr) {

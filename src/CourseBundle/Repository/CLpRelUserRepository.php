@@ -13,6 +13,8 @@ use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\ResourceRepository;
 use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Entity\CLpRelUser;
+use DateTime;
+use DateTimeZone;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -106,7 +108,7 @@ final class CLpRelUserRepository extends ResourceRepository
                         ->setUser($userObj)
                         ->setCourse($course)
                         ->setLp($lp)
-                        ->setCreatedAt(api_get_utc_datetime(null, false, true))
+                        ->setCreatedAt(new DateTime('now', new DateTimeZone('UTC')))
                         ->setCreatorUser($this->getEntityManager()->find(User::class, $this->userHelper->getCurrentId()))
                     ;
 

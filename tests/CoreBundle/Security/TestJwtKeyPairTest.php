@@ -20,7 +20,7 @@ final class TestJwtKeyPairTest extends TestCase
 
     public function testTheTestKeyPairIsAUsableOneGeneratedOnThisMachine(): void
     {
-        $directory = __DIR__.'/../../../config/jwt-test';
+        $directory = __DIR__.'/../../../var/jwt-test';
         $private = openssl_pkey_get_private((string) file_get_contents($directory.'/private-test.pem'), 'test');
         $this->assertNotFalse($private);
 
@@ -34,7 +34,7 @@ final class TestJwtKeyPairTest extends TestCase
     public function testTheKeyPairIsKeptOutOfTheRepository(): void
     {
         $this->assertStringContainsString(
-            "\n/config/jwt-test/\n",
+            "\n/var/\n",
             (string) file_get_contents(__DIR__.'/../../../.gitignore')
         );
     }

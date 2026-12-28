@@ -809,14 +809,27 @@ class XApiPlugin extends Plugin
             // The content receives these credentials in its URL, so the platform LRS gets ones limited to this
             // launch. An external LRS is not ours to scope: it keeps the credentials configured for it. The
             // platform LRS can be reached through another host name, so its own credentials are never handed out.
-            $queryData['auth'] = $this->isLocalChamiloUrl($lrsUrl)
-                || $this->isPlatformLrsCredential((string) $lrsAuthUsername, (string) $lrsAuthPassword)
-                ? self::createLaunchAuthorization(
-                    (array) json_decode($actorJson, true),
-                    (string) $activityId,
-                    (string) $attemptId
-                )
-                : 'Basic '.base64_encode(trim((string) $lrsAuthUsername).':'.trim((string) $lrsAuthPassword));
+            if (!$this->isLocalChamiloUrl($lrsUrl) && !$this->isPlatformLrsCredential((string) $lrsAuthUsername, (string) $lrsAuthPassword)) {
+                // No per-launch scoped credential exists for this external LRS, so the only
+                // credential this plugin has for it is the administrator's own. That must never be
+                // put in a URL the learner's browser receives (visible in the address bar, and
+                // logged by any server/proxy along the way) - with it, the learner could read and
+                // forge statements/state documents for every user on that LRS. Fail closed instead
+                // of silently handing out admin-level access: refuse the launch and let the caller
+                // show an admin-facing error asking for a scoped credential to be configured.
+                throw new RuntimeException(
+                    'This activity cannot be launched: no scoped credential is configured for its external LRS. '
+                    .'Please contact an administrator.'
+                );
+            }
+
+            // Either case above is now ruled out when still here: a scoped, per-launch credential
+            // always exists for this LRS (the platform's own, or a configured XApiLrsAuth one).
+            $queryData['auth'] = self::createLaunchAuthorization(
+                (array) json_decode($actorJson, true),
+                (string) $activityId,
+                (string) $attemptId
+            );
             $queryData['activity_id'] = $activityId;
         } elseif ('cmi5' === $type) {
             $fetchUrl = api_get_path(WEB_PLUGIN_PATH).'XApi/cmi5/token.php';

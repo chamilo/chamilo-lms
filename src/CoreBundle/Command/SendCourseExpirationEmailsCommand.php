@@ -120,11 +120,9 @@ class SendCourseExpirationEmailsCommand extends Command
 
     private function getAdministratorName(): string
     {
-        return api_get_person_name(
-            $this->settingsManager->getSetting('admin.administrator_name'),
-            $this->settingsManager->getSetting('admin.administrator_surname'),
-            null,
-            PERSON_NAME_EMAIL_ADDRESS
+        return NameConventionHelper::cleanPersonName(
+            $this->settingsManager->getSetting('admin.administrator_name')
+            .' '.$this->settingsManager->getSetting('admin.administrator_surname')
         );
     }
 

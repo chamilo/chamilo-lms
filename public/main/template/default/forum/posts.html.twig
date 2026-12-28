@@ -55,7 +55,7 @@
                                     {{ post.post_title }}
                                 </h3>
                                 {% if post.is_a_revision %}
-                                    <div class="mt-1 inline-flex items-center rounded-full border border-warning-border bg-warning-light px-2 py-0.5 text-tiny text-gray-90">
+                                    <div class="badge badge--warning mt-1">
                                         {{ 'ProposedRevision' | get_lang }} {{ post.flag_revision }}
                                     </div>
                                 {% endif %}

@@ -6,7 +6,7 @@
     <div
       class="flex justify-center mb-6 space-x-4"
       role="tablist"
-      aria-label="Social wall filters"
+      :aria-label="t('Social wall filters')"
     >
       <button
         :class="tabClasses(null)"

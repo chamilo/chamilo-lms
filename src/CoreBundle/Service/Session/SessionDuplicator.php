@@ -12,6 +12,7 @@ use Chamilo\CoreBundle\Entity\SessionRelCourse;
 use Chamilo\CoreBundle\Entity\SessionRelUser;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\DateTimeHelper;
 use Chamilo\CoreBundle\Repository\SessionRelCourseRelUserRepository;
 use Chamilo\CoreBundle\Repository\SessionRepository;
 use Chamilo\CoreBundle\Service\Enrollment\SessionSubscriptionWriter;
@@ -100,7 +101,7 @@ final readonly class SessionDuplicator
             $extraFields[$name][$name] = $value['value'];
         }
 
-        return $this->sessionWriter->create(new NewSession(
+        $copy = $this->sessionWriter->create(new NewSession(
             $session->getTitle().' '.$this->translator->trans('Copy'),
             $startDate,
             $endDate,
@@ -117,6 +118,18 @@ final readonly class SessionDuplicator
             showDescription: (bool) $session->getShowDescription(),
             extraFields: $extraFields,
         ));
+
+        $copy
+            ->setSubscriptionRequestMode($session->getSubscriptionRequestMode())
+            ->setSeats($session->getSeats())
+            ->setTeachingHours($session->getTeachingHours())
+            ->setCost($session->getCost())
+            ->setSubscriptionTerms($session->getSubscriptionTerms())
+            ->setInductionSession($session->getInductionSession())
+        ;
+        $this->entityManager->flush();
+
+        return $copy;
     }
 
     public function copyHumanResourcesManagers(int $sessionId, int $copyId): void
@@ -156,7 +169,7 @@ final readonly class SessionDuplicator
             $endDate = gmdate(self::DATE_FORMAT, strtotime($startDate.' UTC') + self::DEFAULT_LENGTH);
         }
 
-        return [(string) api_get_local_time($startDate), (string) api_get_local_time($endDate)];
+        return [DateTimeHelper::localTimeYmdHis($startDate), DateTimeHelper::localTimeYmdHis($endDate)];
     }
 
     /**

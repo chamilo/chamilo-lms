@@ -239,13 +239,19 @@ readonly class AuthenticationConfigHelper
      * The login page of each enabled authentication method that declares a "route": the home page, offering
      * only that method. Such a method no longer appears on the standard login page.
      *
-     * The first method to declare a route keeps it.
+     * The first method to declare a route keeps it. 'platform' is the local login form, which is always enabled.
      *
-     * @return array<string, string> the method (an OAuth2 provider name, 'cas' or 'ldap'), keyed by route
+     * @return array<string, string> the method (an OAuth2 provider name, 'cas', 'ldap' or 'platform'), keyed by route
      */
     public function getLoginRoutes(?AccessUrl $url = null): array
     {
         $routes = [];
+        $sources = $this->getAuthSources($url);
+
+        $route = $this->normalizeLoginRoute(\is_array($sources['platform'] ?? null) ? ($sources['platform']['route'] ?? null) : null);
+        if (null !== $route) {
+            $routes[$route] = 'platform';
+        }
 
         foreach ($this->getEnabledOAuthProviders($url) as $providerName => $providerConfig) {
             $route = $this->normalizeLoginRoute($providerConfig['route'] ?? null);
@@ -253,8 +259,6 @@ readonly class AuthenticationConfigHelper
                 $routes[$route] ??= (string) $providerName;
             }
         }
-
-        $sources = $this->getAuthSources($url);
 
         if ($this->getLdapConfig($url)['enabled']) {
             $route = $this->normalizeLoginRoute(\is_array($sources['ldap'] ?? null) ? ($sources['ldap']['route'] ?? null) : null);

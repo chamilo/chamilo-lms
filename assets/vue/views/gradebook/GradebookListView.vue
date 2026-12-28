@@ -214,10 +214,12 @@
           v-if="canManage && overview.controlledFallbacks?.gradingElectronic && isGradingElectronicVisible"
         />
 
-        <div
+        <BaseMessage
           v-if="canViewAll"
-          class="rounded border border-info-border bg-support-1 px-4 py-4 text-support-4"
+          aria-live="polite"
           role="status"
+          type="info"
+          variant="card"
         >
           <div class="flex flex-wrap items-center gap-1 text-sm">
             <strong>{{ t("Total weight") }} : {{ formatNumber(overview.currentCategory?.weight) }}</strong>
@@ -251,7 +253,7 @@
             <strong>{{ t("Description") }}:</strong>
             {{ currentCategoryDescription }}
           </p>
-        </div>
+        </BaseMessage>
 
         <div
           v-else
@@ -1148,6 +1150,7 @@ import BaseDialog from "../../components/basecomponents/BaseDialog.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseInputNumber from "../../components/basecomponents/BaseInputNumber.vue"
 import BaseInputTextWithVuelidate from "../../components/basecomponents/BaseInputTextWithVuelidate.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseMultiSelect from "../../components/basecomponents/BaseMultiSelect.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"

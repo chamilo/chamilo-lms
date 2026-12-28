@@ -91,10 +91,27 @@
     @apply mb-1 font-semibold;
   }
 
-  // Card (BaseMessage variant="card", Figma "Alerts"): white card with a shadow, no border nor icon.
+  // Card (BaseMessage variant="card", Figma "Alerts"): white card with a shadow and no icon.
+  // The border is gray, or the colour of the type when the message has one.
   // For a notice that holds a question, buttons or a field; its actions use the tertiary buttons.
   &.p-message-card {
-    @apply rounded-lg bg-white text-gray-90 shadow-md;
+    @apply rounded-lg border border-gray-30 bg-white text-gray-90 shadow-md;
+
+    &.p-message-info {
+      @apply border-info;
+    }
+
+    &.p-message-success {
+      @apply border-success;
+    }
+
+    &.p-message-warn {
+      @apply border-warning;
+    }
+
+    &.p-message-error {
+      @apply border-danger;
+    }
 
     .p-message-content {
       @apply items-start p-5;
@@ -178,6 +195,7 @@
 // The theme colour of a notice is only for its icon, title and description. A block inside it (a
 // sample, a table, a white panel) keeps the page text colour. :where() keeps the specificity at 0, so a
 // text-* class on the block still wins.
-:where(.p-message-text) :where(pre, table, .bg-white) {
+:where(.p-message-text) :where(pre, table, .bg-white),
+:where(.alert) :where(.data_table, .bg-white) {
   @apply text-gray-90;
 }

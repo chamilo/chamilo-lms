@@ -204,7 +204,7 @@
                                             <label
                                                 for="{{ form.delete_illustration.vars.id }}"
                                                 id="profile-picture-delete-label"
-                                                class="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-danger-border bg-danger-light px-3 py-2 text-sm font-medium text-gray-90 hover:bg-danger-light"
+                                                class="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-danger-border bg-white px-3 py-2 text-sm font-medium text-danger hover:bg-support-1"
                                             >
                                                 {{ form_widget(form.delete_illustration, {
                                                     'attr': {
@@ -421,8 +421,8 @@
               if (isRemoved) {
                 setStatus(
                   '{{ 'Will be removed'|trans|e('js') }}',
-                  ['bg-danger-light', 'text-gray-90'],
-                  ['bg-primary', 'text-white', 'bg-success']
+                  ['bg-danger', 'text-white'],
+                  ['bg-primary', 'bg-success']
                 );
 
                 return;
@@ -431,7 +431,7 @@
               setStatus(
                 '{{ 'Current picture'|trans|e('js') }}',
                 ['bg-primary', 'text-white'],
-                ['bg-danger-light', 'text-gray-90', 'bg-success']
+                ['bg-danger', 'bg-success']
               );
             }
 
@@ -542,7 +542,7 @@
                 setStatus(
                   '{{ 'New picture'|trans|e('js') }}',
                   ['bg-success', 'text-white'],
-                  ['bg-primary', 'text-gray-90', 'bg-danger-light']
+                  ['bg-primary', 'bg-danger']
                 );
               };
               cropImage.src = objectUrl;

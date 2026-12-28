@@ -47,31 +47,20 @@ Feature: Careers in my progress
   # The careers form only shows the extra fields when a career is edited, not when it is added.
   Scenario: Admin creates the career, then gives it its external id
     Given I am a platform administrator
-    And I am on "/main/admin/careers.php?action=add"
-    And I wait for the page to be loaded
-    When I fill in "career_title" with "PW my progress career"
-    And I fill in editor field "description" with "Career of the my progress test"
-    And I press "submit"
-    And I wait for the page to be loaded
-    Then I should not see an error
+    And I am on "/admin/careers/add"
+    And I wait for the element "[name='title']" to appear
+    When I fill in "title" with "PW my progress career"
+    And I fill in tinymce field "career-description" with "Career of the my progress test"
+    And I press "Save"
+    Then I wait for the element "[title='Edit']" to appear
     And I should see "PW my progress career"
-    When I am on "/main/admin/careers.php"
-    And I wait for the page to be loaded
-    And I click the "a[href*='action=edit']" icon in the row for "PW my progress career"
-    And I wait up to 30 seconds for the element "[name='extra_external_career_id']" to appear
-    And I fill in "extra_external_career_id" with "PWCAREER EXT"
-    And I press "submit"
-    And I wait for the page to be loaded
-    Then I should not see an error
-    And I should see "PW my progress career"
-    # The career form shows the extra fields only when it edits an existing career.
-    When I click the "i.mdi-pencil" icon in the row for "PW my progress career"
-    And I wait for the page to be loaded
-    And I fill in "extra_external_career_id" with "PWCAREER EXT"
-    And I press "submit"
-    And I wait for the page to be loaded
-    Then I should not see an error
-    # The learner scenarios look the career up by its title: a second edit that lost it would only show up there.
+    When I click the "[title='Edit']" icon in the row for "PW my progress career"
+    Then the field "title" should have value "PW my progress career"
+    When I fill in "extra_external_career_id" with "PWCAREER EXT"
+    And I press "Save"
+    Then I wait for the element "[title='Edit']" to appear
+    And I should not see an error
+    # The learner scenarios look the career up by its title: an edit that lost it would only show up there.
     And I should see "PW my progress career"
 
   Scenario: Admin creates the learner
@@ -153,11 +142,10 @@ Feature: Careers in my progress
 
   Scenario: Teardown — delete the career and the external career id field
     Given I am a platform administrator
-    And I am on "/main/admin/careers.php"
-    And I wait for the page to be loaded
-    And I click the "i.mdi-delete" icon in the row for "PW my progress career"
-    And I confirm the popup
-    And I wait for the page to be loaded
+    And I am on "/admin/careers"
+    And I wait for the element "[title='Delete']" to appear
+    And I click the "[title='Delete']" icon in the row for "PW my progress career"
+    And I press "Yes"
     Then I should not see "PW my progress career"
 
     When I am on "/main/admin/extra_fields.php?type=career"

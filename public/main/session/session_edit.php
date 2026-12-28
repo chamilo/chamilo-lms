@@ -386,7 +386,7 @@ document.addEventListener("DOMContentLoaded", function () {
             "file:text-body-2",
             "file:font-semibold",
             "file:text-white",
-            "hover:file:bg-primary-gradient"
+            "hover:file:bg-primary-hover"
         ].forEach(function (className) {
             input.classList.add(className);
         });

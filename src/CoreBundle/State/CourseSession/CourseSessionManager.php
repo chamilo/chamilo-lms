@@ -15,6 +15,7 @@ use Chamilo\CoreBundle\Entity\SessionRelUser;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\CourseUserLimitHelper;
+use Chamilo\CoreBundle\Helpers\DateTimeHelper;
 use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Helpers\SessionLabelHelper;
 use Chamilo\CoreBundle\Helpers\UserExtraFieldFilterHelper;
@@ -100,7 +101,7 @@ final readonly class CourseSessionManager
 
         return $session->hasUserAsSessionAdmin($user)
             || $session->hasUserAsGeneralCoach($user)
-            || $session->hasCourseCoachInCourse($user);
+            || $session->hasCoachInCourseList($user);
     }
 
     public function canManageUserCourses(Session $session): bool
@@ -217,7 +218,7 @@ final readonly class CourseSessionManager
                 'id' => (int) $course->getId(),
                 'title' => $course->getTitle(),
                 'code' => $course->getVisualCode(),
-                'url' => api_get_course_url((int) $course->getId(), (int) $session->getId()),
+                'url' => '/course/'.$course->getId().'/home?sid='.$session->getId().'&gid=0',
                 'coaches' => $coachNames,
                 'nbrUsers' => $sessionRelCourse->getNbrUsers(),
             ];
@@ -672,7 +673,7 @@ final readonly class CourseSessionManager
             }
 
             if ('' !== $firstLetter) {
-                $nameProperty = api_sort_by_first_name() ? 'user.firstname' : 'user.lastname';
+                $nameProperty = $this->nameConventionHelper->isSortedByFirstName() ? 'user.firstname' : 'user.lastname';
                 $queryBuilder
                     ->andWhere('LOWER('.$nameProperty.') LIKE :firstLetter')
                     ->setParameter('firstLetter', mb_strtolower($firstLetter).'%', Types::STRING)
@@ -736,7 +737,7 @@ final readonly class CourseSessionManager
             'username' => 'user.username',
             'officialCode' => 'user.officialCode',
         ];
-        $property = $sortMap[$sort] ?? (api_sort_by_first_name() ? 'user.firstname' : 'user.lastname');
+        $property = $sortMap[$sort] ?? ($this->nameConventionHelper->isSortedByFirstName() ? 'user.firstname' : 'user.lastname');
 
         $queryBuilder->orderBy($property, $direction);
         if ('user.firstname' === $property) {
@@ -976,7 +977,7 @@ final readonly class CourseSessionManager
             return '';
         }
 
-        return api_get_local_time($date->format('Y-m-d H:i:s'));
+        return DateTimeHelper::localTimeYmdHis($date->format('Y-m-d H:i:s'));
     }
 
     private function formatDateRange(?DateTimeInterface $start, ?DateTimeInterface $end): string

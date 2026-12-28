@@ -252,6 +252,66 @@
               </div>
             </div>
           </div>
+          <Fieldset
+            v-if="data.subscriptionRequests"
+            :legend="t('Subscription requests')"
+          >
+            <div class="grid grid-cols-1 gap-x-4 md:grid-cols-2">
+              <!-- No wrapper: as an only child the field would lose its bottom margin. -->
+              <BaseSelect
+                id="subscription_request_mode"
+                v-model="form.subscription_request_mode"
+                class="md:col-span-2"
+                name="subscription_request_mode"
+                :label="t('Subscription request')"
+                :options="subscriptionModeOptions"
+              />
+              <BaseInputText
+                id="seats"
+                v-model="form.seats"
+                name="seats"
+                type="number"
+                min="0"
+                step="1"
+                :label="t('Seats')"
+              />
+              <BaseInputText
+                id="teaching_hours"
+                v-model="form.teaching_hours"
+                name="teaching_hours"
+                type="number"
+                min="0"
+                step="1"
+                :label="t('Teaching hours')"
+              />
+              <BaseInputText
+                id="cost"
+                v-model="form.cost"
+                name="cost"
+                type="number"
+                min="0"
+                step="0.01"
+                :label="t('Cost')"
+              />
+              <BaseAutocomplete
+                v-if="data.subscriptionRequests.requireInduction"
+                id="induction_session"
+                v-model="form.induction_session"
+                name="induction_session"
+                :label="t('Induction session')"
+                :search="searchInductionSessions"
+                option-label="label"
+              />
+              <div class="md:col-span-2">
+                <BaseTextArea
+                  id="subscription_terms"
+                  v-model="form.subscription_terms"
+                  name="subscription_terms"
+                  :label="t('Terms the learner has to accept')"
+                />
+              </div>
+            </div>
+          </Fieldset>
           <Fieldset :legend="t('Notifications')">
             <div class="flex flex-col gap-3">
               <BaseCheckbox
@@ -426,6 +486,7 @@ import BaseRadioButtons from "../../components/basecomponents/BaseRadioButtons.v
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue"
 import ExtraFieldInput from "../../components/admin/ExtraFieldInput.vue"
+import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
 import baseService from "../../services/baseService"
 import SessionEditPicture from "./SessionEditPicture.vue"
 
@@ -482,7 +543,18 @@ const form = reactive({
   days_to_new_repetition: "",
   validity_in_days: "",
   last_repetition: false,
+  subscription_request_mode: 0,
+  seats: "",
+  teaching_hours: "",
+  cost: "",
+  subscription_terms: "",
+  induction_session: "",
 })
+const subscriptionModeOptions = computed(() => [
+  { value: 0, label: t("No request: learners are subscribed as usual") },
+  { value: 1, label: t("Request approved by an administrator") },
+  { value: 2, label: t("Request approved by the student boss, then by an administrator") },
+])
 const dateFields = [
   { name: "access_start_date", label: "Access start date", help: "Date on which the session is made available to all" },
   { name: "access_end_date", label: "Access end date", help: "Date on which the session is closed" },
@@ -631,6 +703,9 @@ function searchCoaches(query) {
 function searchTemplates(query) {
   return search("templates", query)
 }
+function searchInductionSessions(query) {
+  return search("induction", query)
+}
 function searchParents(query) {
   return search("parents", query)
 }
@@ -692,6 +767,12 @@ function clearTemplate() {
     days_to_new_repetition: "",
     validity_in_days: "",
     last_repetition: false,
+    subscription_request_mode: 0,
+    seats: "",
+    teaching_hours: "",
+    cost: "",
+    subscription_terms: "",
+    induction_session: "",
   })
   picture.value = null
   data.value.extraFields = initialData
@@ -770,11 +851,12 @@ function appendExtraFields(payload) {
 function buildPayload() {
   const payload = new FormData()
   for (const [key, value] of Object.entries(form)) {
-    if (key === "coach_ids" || key === "parent") continue
+    if (key === "coach_ids" || key === "parent" || key === "induction_session") continue
     payload.set(key, typeof value === "boolean" ? (value ? "1" : "0") : String(value ?? ""))
   }
   form.coach_ids.forEach((coach) => payload.append("coach_ids[]", String(coach.id)))
   if (form.parent?.id) payload.set("parent_id", String(form.parent.id))
+  payload.set("induction_session_id", form.induction_session?.id ? String(form.induction_session.id) : "")
   if (templateId.value) {
     payload.set("template_id", String(templateId.value))
     payload.set("delete_picture", deletePicture.value ? "1" : "0")

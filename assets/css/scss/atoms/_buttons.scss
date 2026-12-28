@@ -17,11 +17,11 @@
   // Severity — filled
   // ---------------------------------------------------------------------------
   &--primary {
-    @include m.button-filled-style('primary', 'primary-gradient');
+    @include m.button-filled-style('primary', 'primary-hover');
   }
 
   &--secondary {
-    @include m.button-filled-style('secondary', 'secondary-gradient');
+    @include m.button-filled-style('secondary', 'secondary-hover');
   }
 
   &--plain {
@@ -29,19 +29,19 @@
   }
 
   &--success {
-    @include m.button-filled-style('success', 'success-gradient');
+    @include m.button-filled-style('success', 'success-hover');
   }
 
   &--info {
-    @include m.button-filled-style('info', 'info-gradient');
+    @include m.button-filled-style('info', 'info-hover');
   }
 
   &--warning {
-    @include m.button-filled-style('warning', 'warning-gradient');
+    @include m.button-filled-style('warning', 'warning-hover');
   }
 
   &--danger {
-    @include m.button-filled-style('danger', 'danger-gradient');
+    @include m.button-filled-style('danger', 'danger-hover');
   }
 
   // ---------------------------------------------------------------------------
@@ -90,7 +90,7 @@
 // =============================================================================
 .p-button {
   @include m.base-button();
-  @include m.button-filled-style('primary', 'primary-gradient');
+  @include m.button-filled-style('primary', 'primary-hover');
   position: relative;
   overflow: hidden;
   outline-color: transparent;
@@ -204,27 +204,27 @@
 // Severity — filled
 // =============================================================================
 .p-button-secondary {
-  @include m.button-filled-style('secondary', 'secondary-gradient');
+  @include m.button-filled-style('secondary', 'secondary-hover');
 }
 
 .p-button-success {
-  @include m.button-filled-style('success', 'success-gradient');
+  @include m.button-filled-style('success', 'success-hover');
 }
 
 .p-button-info {
-  @include m.button-filled-style('info', 'info-gradient');
+  @include m.button-filled-style('info', 'info-hover');
 }
 
 .p-button-warn {
-  @include m.button-filled-style('warning', 'warning-gradient');
+  @include m.button-filled-style('warning', 'warning-hover');
 }
 
 .p-button-help {
-  @include m.button-filled-style('tertiary', 'tertiary-gradient');
+  @include m.button-filled-style('tertiary', 'tertiary-hover');
 }
 
 .p-button-danger {
-  @include m.button-filled-style('danger', 'danger-gradient');
+  @include m.button-filled-style('danger', 'danger-hover');
 }
 
 .p-button-contrast {
@@ -354,7 +354,7 @@
 // =============================================================================
 .p-buttonset {
   &.p-button-secondary > .p-button {
-    @include m.button-filled-style('secondary', 'secondary-gradient');
+    @include m.button-filled-style('secondary', 'secondary-hover');
 
     &.p-button-outlined {
       @include m.button-outlined-style('secondary');
@@ -366,7 +366,7 @@
   }
 
   &.p-button-success > .p-button {
-    @include m.button-filled-style('success', 'success-gradient');
+    @include m.button-filled-style('success', 'success-hover');
 
     &.p-button-outlined {
       @include m.button-outlined-style('success');
@@ -378,7 +378,7 @@
   }
 
   &.p-button-info > .p-button {
-    @include m.button-filled-style('info', 'info-gradient');
+    @include m.button-filled-style('info', 'info-hover');
 
     &.p-button-outlined {
       @include m.button-outlined-style('info');
@@ -390,7 +390,7 @@
   }
 
   &.p-button-warn > .p-button {
-    @include m.button-filled-style('warning', 'warning-gradient');
+    @include m.button-filled-style('warning', 'warning-hover');
 
     &.p-button-outlined {
       @include m.button-outlined-style('warning');
@@ -402,7 +402,7 @@
   }
 
   &.p-button-help > .p-button {
-    @include m.button-filled-style('tertiary', 'tertiary-gradient');
+    @include m.button-filled-style('tertiary', 'tertiary-hover');
 
     &.p-button-outlined {
       @include m.button-outlined-style('tertiary');
@@ -414,7 +414,7 @@
   }
 
   &.p-button-danger > .p-button {
-    @include m.button-filled-style('danger', 'danger-gradient');
+    @include m.button-filled-style('danger', 'danger-hover');
 
     &.p-button-outlined {
       @include m.button-outlined-style('danger');
@@ -459,12 +459,12 @@
     @apply bg-white text-black;
 
     &:not(:disabled) {
-      @apply hover:bg-primary-light hover:text-primary;
+      @apply hover:bg-support-1 hover:text-primary;
     }
   }
 
   &--on {
-    @apply bg-primary-light text-primary;
+    @apply bg-support-1 text-primary;
 
     &:not(:disabled) {
       @apply hover:bg-primary-border hover:text-primary;

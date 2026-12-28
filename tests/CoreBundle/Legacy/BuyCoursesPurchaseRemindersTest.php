@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Legacy;
 
 use BuyCoursesPlugin;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\BuyCoursesPurchaseReminderHelper;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use DateTimeImmutable;
@@ -32,7 +33,8 @@ final class BuyCoursesPurchaseRemindersTest extends BuyCoursesCharacterizationTe
         $this->setPluginSettings(['purchase_reminders_enable' => 'true', 'tax_enable' => 'false']);
         $this->reminders = new BuyCoursesPurchaseReminderHelper(
             $this->conn,
-            self::getContainer()->get(SettingsManager::class)
+            self::getContainer()->get(SettingsManager::class),
+            self::getContainer()->get(AccessUrlHelper::class)
         );
         $this->reminders->setPlugin($this->plugin);
         $this->mails = [];

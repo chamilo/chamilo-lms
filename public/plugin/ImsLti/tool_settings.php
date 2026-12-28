@@ -103,7 +103,7 @@ try {
                         </div>
                     </div>
 
-                    <div class="rounded-lg border border-primary-border bg-primary-light px-3 py-2 text-body-2 text-gray-90">
+                    <div class="rounded-lg border border-primary-border bg-support-1 px-3 py-2 text-body-2 text-gray-90">
                         '.$escape($plugin->get_lang('ConfigSettingsForTool')).'
                     </div>
                 </div>

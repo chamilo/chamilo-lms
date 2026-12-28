@@ -12,6 +12,7 @@ use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\CourseToolAccessTracker;
 use Chamilo\CoreBundle\Helpers\ResourceFileHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
@@ -83,7 +84,8 @@ class ResourceController extends AbstractResourceController implements CourseCon
         private readonly ResourceNodeRepository $resourceNodeRepository,
         private readonly ResourceFileRepository $resourceFileRepository,
         private readonly CourseToolAccessTracker $courseToolAccessTracker,
-        private readonly TranslateHtmlLanguageService $translateHtmlLanguageService
+        private readonly TranslateHtmlLanguageService $translateHtmlLanguageService,
+        private readonly AccessUrlHelper $accessUrlHelper,
     ) {}
 
     #[Route(path: '/{tool}/{type}/{id}/disk_space', methods: ['GET', 'POST'], name: 'chamilo_core_resource_disk_space')]
@@ -281,7 +283,7 @@ class ResourceController extends AbstractResourceController implements CourseCon
                     static fn ($value): bool => null !== $value && '' !== $value
                 );
 
-                $url = api_get_path(WEB_PLUGIN_PATH).'ImsLti/start.php?'.http_build_query($query);
+                $url = $this->accessUrlHelper->getRequestBaseUrl().'plugin/ImsLti/start.php?'.http_build_query($query);
 
                 return $this->redirect($url);
             }

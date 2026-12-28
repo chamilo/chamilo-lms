@@ -131,7 +131,7 @@ async function handleSubmit() {
       type="info"
       :title="t('The CSV file must look like this')"
     >
-      <pre class="my-2 rounded bg-white border border-info-border px-4 py-3 text-caption overflow-x-auto">
+      <pre class="my-2 rounded bg-white px-4 py-3 text-caption overflow-x-auto">
 UserName,ClassName
 jdoe,class01
 adam,class01</pre>

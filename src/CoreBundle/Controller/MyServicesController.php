@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Controller;
 
 use BuyCoursesPlugin;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\DateTimeHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
+use IntlDateFormatter;
 use Psr\Log\LoggerInterface;
 use Security;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -20,6 +23,7 @@ class MyServicesController extends AbstractController
     public function __construct(
         private readonly UserHelper $userHelper,
         private readonly LoggerInterface $logger,
+        private readonly AccessUrlHelper $accessUrlHelper,
     ) {}
 
     #[Route('/my-services-data', name: 'chamilo_core_my_services_data', methods: ['GET'])]
@@ -77,7 +81,7 @@ class MyServicesController extends AbstractController
 
     private function normalizeActiveServices(BuyCoursesPlugin $plugin, array $rows, string $csrfToken): array
     {
-        return array_map(static function (array $row) use ($plugin, $csrfToken): array {
+        return array_map(function (array $row) use ($plugin, $csrfToken): array {
             $serviceSaleId = (int) ($row['id'] ?? 0);
             $serviceId = (int) ($row['service']['id'] ?? $row['service_id'] ?? 0);
             $paymentType = (int) ($row['payment_type'] ?? 0);
@@ -132,7 +136,7 @@ class MyServicesController extends AbstractController
             }
 
             $formattedRenewalDate = '' !== $plannedRenewalDate
-                ? api_format_date(api_get_local_time($plannedRenewalDate), DATE_TIME_FORMAT_LONG_24H)
+                ? DateTimeHelper::formatLocal($plannedRenewalDate, IntlDateFormatter::FULL, IntlDateFormatter::SHORT)
                 : '—';
 
             return [
@@ -154,16 +158,16 @@ class MyServicesController extends AbstractController
                 'cancelledAt' => (string) ($row['cancelled_at'] ?? ''),
                 'canEnableRecurringPayment' => $canEnableRecurringPayment,
                 'canCancelRecurringPayment' => $canCancelRecurringPayment,
-                'infoUrl' => api_get_path(WEB_PLUGIN_PATH).'BuyCourses/src/service_information.php?service_id='.$serviceId.'&sale_id='.$serviceSaleId,
+                'infoUrl' => $this->accessUrlHelper->getRequestBaseUrl().'plugin/BuyCourses/src/service_information.php?service_id='.$serviceId.'&sale_id='.$serviceSaleId,
                 'recurringPaymentUrl' => $canEnableRecurringPayment
-                    ? api_get_path(WEB_PLUGIN_PATH).'BuyCourses/src/recurring_payment_process.php?action=enable_recurring_payment&order='.$serviceSaleId
+                    ? $this->accessUrlHelper->getRequestBaseUrl().'plugin/BuyCourses/src/recurring_payment_process.php?action=enable_recurring_payment&order='.$serviceSaleId
                     : null,
                 'cancelRecurringPaymentUrl' => $canCancelRecurringPayment
-                    ? api_get_path(WEB_PLUGIN_PATH).'BuyCourses/src/recurring_payment_process.php'
+                    ? $this->accessUrlHelper->getRequestBaseUrl().'plugin/BuyCourses/src/recurring_payment_process.php'
                     : null,
                 'cancelRecurringPaymentToken' => $canCancelRecurringPayment ? $csrfToken : null,
                 'restoreRecurringPaymentUrl' => $canRestoreRecurringPayment
-                    ? api_get_path(WEB_PLUGIN_PATH).'BuyCourses/src/recurring_payment_process.php'
+                    ? $this->accessUrlHelper->getRequestBaseUrl().'plugin/BuyCourses/src/recurring_payment_process.php'
                     : null,
                 'restoreRecurringPaymentToken' => $canRestoreRecurringPayment ? $csrfToken : null,
                 'canRestoreRecurringPayment' => $canRestoreRecurringPayment,

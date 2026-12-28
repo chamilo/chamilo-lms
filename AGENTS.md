@@ -92,7 +92,7 @@ If the docs repository is not accessible locally, write the documentation locall
 
 ### Rule 15 - No AI model self-advertisement
 
-Commit message *cannot* include a signature promoting a particular AI model. We consider commits to be the responsibility of the one *person* submitting it, and AI to be a tool in the hands of that person.
+Commit messages, pull requests, issues and comments on GitHub *cannot* include a signature promoting a particular AI model. We consider them to be the responsibility of the one *person* submitting them, and AI to be a tool in the hands of that person.
 
 ## Project Overview
 

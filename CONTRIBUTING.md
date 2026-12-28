@@ -480,7 +480,7 @@ We *love* AI and welcome contributions assisted by AI (as should be evident thro
 
 AI-assisted contributions are generally better structured and ensure a better respect of our coding conventions, which are difficult to get used to otherwise.
 
-However, we do not accept contributions openly promoting or referring to one specific AI model or company. In our view, this is free advertisement of commercial products (commit messages linking to a specific website or model, considering commit messages stay published forever) and a Free Software project is no place for this.
+However, we do not accept contributions openly promoting or referring to one specific AI model or company. In our view, this is free advertisement of commercial products (commit messages linking to a specific website or model, considering commit messages stay published forever) and a Free Software project is no place for this. This applies to commit messages, pull requests, issues and comments on GitHub.
 
 ## Big changes from 1.x (for developers)
 

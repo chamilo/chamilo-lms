@@ -190,5 +190,44 @@ final class ResourceNodeTypeForcedDownloadTest extends WebTestCase
         $response = $client->getResponse();
         $this->assertStringStartsWith('text/html', (string) $response->headers->get('Content-Type'));
         $this->assertStringContainsString('inline', (string) $response->headers->get('Content-Disposition'));
+        $this->assertNull($response->headers->get('Content-Security-Policy'));
+    }
+
+    public function testHtmlDocumentOfALearnerIsSandboxed(): void
+    {
+        $client = self::createClient();
+        $teacher = $this->createUser('learner_document_teacher');
+        $student = $this->createUser('learner_document_student');
+        $course = $this->createCourse('Learner Document');
+        $course->addUserAsTeacher($teacher);
+        $course->addUserAsStudent($student);
+
+        /** @var CDocumentRepository $documentRepo */
+        $documentRepo = self::getContainer()->get(CDocumentRepository::class);
+
+        $uuids = [];
+        foreach (['page.html' => 'text/html', 'page.xml' => 'text/xml'] as $name => $mimeType) {
+            $document = (new CDocument())
+                ->setFiletype('file')
+                ->setTitle($name)
+                ->setParent($course)
+                ->setCreator($student)
+                ->addCourseLink($course)
+            ;
+            $documentRepo->create($document);
+            $documentRepo->addFileFromString($document, $name, $mimeType, '<html><body>page</body></html>', true);
+
+            /** @var CDocument $document */
+            $document = $documentRepo->find($document->getIid());
+            $uuids[] = $document->getResourceNode()->getUuid()->toRfc4122();
+        }
+
+        $client->loginUser($teacher);
+        foreach ($uuids as $uuid) {
+            $client->request('GET', '/r/document/files/'.$uuid.'/view?cid='.$course->getId());
+
+            $this->assertResponseIsSuccessful();
+            $this->assertSame('sandbox', $client->getResponse()->headers->get('Content-Security-Policy'));
+        }
     }
 }

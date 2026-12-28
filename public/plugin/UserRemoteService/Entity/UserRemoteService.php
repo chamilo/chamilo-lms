@@ -6,6 +6,9 @@ namespace Chamilo\PluginBundle\UserRemoteService;
 use Doctrine\ORM\Mapping as ORM;
 use Exception;
 
+use const JSON_UNESCAPED_SLASHES;
+use const JSON_UNESCAPED_UNICODE;
+
 /**
  * UserRemoteService.
  *
@@ -163,14 +166,34 @@ class UserRemoteService
     }
 
     /**
-     * HMAC over uid+username+this service's own id+expiry, signed with the shared salt.
+     * The key a remote service must use to verify its own signed user URLs: derived from the
+     * platform-wide salt and this service's own id, never the salt itself.
      *
-     * Unlike a bare password_hash($salt.$userId) (the previous scheme), this is both
-     * AUDIENCE-BOUND - a hash issued for one service cannot be replayed against a different one
-     * configured with the same salt, since the service id is part of what is signed - and
-     * TIME-LIMITED - a captured hash stops validating after TOKEN_TTL_SECONDS, instead of
-     * remaining valid forever. username is part of the signed payload too, so it cannot be
-     * swapped independently of the hash the way it previously could (e.g. in iframe.php's URL).
+     * Every service sharing the one configured salt directly (the previous scheme) meant a single
+     * malicious service could forge a signature valid for every OTHER configured service too - the
+     * salt is the one secret Chamilo itself must keep, so a service is only ever given this derived
+     * key, which only verifies THIS service's own hashes.
+     */
+    public function getVerificationKey(string $salt): string
+    {
+        return hash_hmac('sha256', 'user-remote-service|'.($this->getId() ?? 0), $salt);
+    }
+
+    /**
+     * HMAC over a JSON-encoded [uid, username, serviceId, expiry] tuple, signed with this
+     * service's own derived verification key (never the shared salt directly - see
+     * getVerificationKey()).
+     *
+     * Unlike a bare password_hash($salt.$userId) (the previous scheme), this is
+     * AUDIENCE-BOUND (a hash issued for one service cannot be verified, let alone forged, with a
+     * different service's key) and TIME-LIMITED (a captured hash stops validating after
+     * TOKEN_TTL_SECONDS). username is part of the signed payload too, so it cannot be swapped
+     * independently of the hash the way it previously could (e.g. in iframe.php's URL).
+     *
+     * The payload is JSON-encoded, not naively delimiter-joined ("$a|$b|$c"): a plain join is
+     * ambiguous whenever a field value could itself contain the delimiter (here, username), which
+     * would let two different field combinations produce the identical signed string. JSON's own
+     * string quoting/escaping makes each field's boundary unambiguous.
      *
      * @throws Exception
      */
@@ -181,8 +204,8 @@ class UserRemoteService
         }
 
         $serviceId = $this->getId() ?? 0;
-        $payload = $userId.'|'.$username.'|'.$serviceId.'|'.$expiresAt;
+        $payload = (string) json_encode([$userId, $username, $serviceId, $expiresAt], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 
-        return hash_hmac('sha256', $payload, $salt);
+        return hash_hmac('sha256', $payload, $this->getVerificationKey($salt));
     }
 }

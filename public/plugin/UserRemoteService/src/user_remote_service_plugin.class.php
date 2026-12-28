@@ -239,6 +239,7 @@ class UserRemoteServicePlugin extends Plugin
                     get_lang('ServiceTitle'),
                     get_lang('ServiceURL'),
                     get_lang('RedirectAccessURL'),
+                    $this->get_lang('VerificationKey'),
                 ],
                 null,
                 'th'
@@ -248,6 +249,7 @@ class UserRemoteServicePlugin extends Plugin
                     $service->getTitle(),
                     $service->getURL(),
                     $service->getAccessURL($this->get_name()),
+                    $service->getVerificationKey((string) $this->salt()),
                 ]);
             }
             $html = $table->toHtml();

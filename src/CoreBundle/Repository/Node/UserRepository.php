@@ -1575,13 +1575,16 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
     /**
      * Returns the "package" {id, username, email} to autocomplete the export.
      * Try: Admin::class -> roles -> current user -> fallback "1/admin/admin@example.com".
+     * Only a platform admin gets the identity of a platform admin; anyone else gets their own.
      */
     public function getDefaultAdminForExport(): array
     {
         $em = $this->getEntityManager();
 
+        $isPlatformAdmin = api_is_platform_admin();
+
         try {
-            $adminEntity = $em->getRepository(Admin::class)
+            $adminEntity = !$isPlatformAdmin ? null : $em->getRepository(Admin::class)
                 ->createQueryBuilder('a')
                 ->setMaxResults(1)
                 ->getQuery()
@@ -1600,7 +1603,7 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
         } catch (Throwable $e) {
         }
 
-        $u = $this->findOnePlatformAdmin();
+        $u = $isPlatformAdmin ? $this->findOnePlatformAdmin() : null;
         if ($u instanceof User) {
             return [
                 'id' => (string) $u->getId(),
@@ -1609,7 +1612,7 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
             ];
         }
 
-        $me = api_get_user_info();
+        $me = api_get_user_info(api_get_user_id());
         if (!empty($me['id'])) {
             return [
                 'id' => (string) $me['id'],

@@ -34,7 +34,8 @@ use const STUDENT;
  *     session.allow_session_admin_login_as_teacher is enabled, and only when the target is
  *     assigned to the current access URL (nobody else can log in there).
  *  5. Impersonator is a HR manager (ROLE_HR / DRH) -> may impersonate ONLY users they
- *     follow directly via the UserRelUser RRHH relation, and only when the target holds no
+ *     follow directly via the UserRelUser RRHH relation, only when the target is assigned
+ *     to the current access URL, and only when the target holds no
  *     privilege the DRH itself lacks. Merely belonging to a session the DRH coaches does
  *     NOT grant impersonation rights, and a followed user with higher privileges (session
  *     admin, platform admin, etc.) can never be impersonated.
@@ -172,7 +173,8 @@ final class LoginAsAuthorizationChecker
     }
 
     /**
-     * HR manager (ROLE_HR / DRH) may login as a user only when BOTH hold:
+     * HR manager (ROLE_HR / DRH) may login as a user only when ALL hold:
+     *  - the user is assigned to the current access URL,
      *  - the user is followed directly via the UserRelUser RRHH relation (legacy parity:
      *    belonging to a session the DRH coaches is intentionally NOT enough), and
      *  - the user does not hold any privilege the DRH lacks, so impersonation can never be
@@ -185,6 +187,10 @@ final class LoginAsAuthorizationChecker
     private function canHrmLoginAs(User $impersonator, User $target): bool
     {
         if (!$this->userRepository->isUserFollowedByHrm((int) $target->getId(), (int) $impersonator->getId())) {
+            return false;
+        }
+
+        if (!$this->isAssignedToCurrentUrl($target)) {
             return false;
         }
 

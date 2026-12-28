@@ -188,7 +188,10 @@
         "src/CourseBundle/Entity/CLpCategoryRelUserGroup.php",
         "src/CourseBundle/Entity/CLpRelUserGroup.php",
         "public/plugin/CampusConnect/src/assignment_schema.sql",
-        "public/plugin/CampusConnect/src/remote_enrolment_schema.sql"
+        "public/plugin/CampusConnect/src/remote_enrolment_schema.sql",
+        "public/plugin/CStudio/inc/test-fail.html",
+        "public/plugin/CStudio/inc/test_out.html",
+        "public/plugin/CStudio/inc/test_src.php"
     ],
     "deprecated": [
         "public/main/admin/activities_audit.php",

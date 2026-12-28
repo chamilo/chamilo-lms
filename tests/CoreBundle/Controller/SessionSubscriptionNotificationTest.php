@@ -97,7 +97,7 @@ final class SessionSubscriptionNotificationTest extends WebTestCase
         $client->request('POST', '/session-subscription-data/requests', [], [], ['HTTP_SEC_FETCH_SITE' => 'same-origin', 'CONTENT_TYPE' => 'application/json'], json_encode(['sessionId' => $session->getId()]));
 
         self::assertResponseStatusCodeSame(201);
-        self::assertStringContainsString('/session-subscription/queue?sessionId='.$session->getId(), $this->lastMessageTo($admin));
+        self::assertStringContainsString('/session-subscription/queue?sid='.$session->getId(), $this->lastMessageTo($admin));
     }
 
     private function lastMessageTo(User $user): string

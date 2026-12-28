@@ -47482,12 +47482,6 @@ msgstr "There is no free seat: your request will wait until one is available."
 msgid "I accept these terms"
 msgstr "I accept these terms"
 
-msgid "Waiting for your approval"
-msgstr ""
-
-msgid "Waiting for your student boss"
-msgstr "Waiting for your student boss"
-
 msgid "Waiting for an administrator"
 msgstr "Waiting for an administrator"
 
@@ -47553,3 +47547,18 @@ msgstr "Session subscription request"
 
 msgid "This link is not valid or has expired."
 msgstr "This link is not valid or has expired."
+
+msgid "Waiting for superior"
+msgstr ""
+
+msgid "Seats occupation"
+msgstr ""
+
+msgid "View session details"
+msgstr ""
+
+msgid "View queue for this session"
+msgstr ""
+
+msgid "Your access to this session has expired"
+msgstr ""

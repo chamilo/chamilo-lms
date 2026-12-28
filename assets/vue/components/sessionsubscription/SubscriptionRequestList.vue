@@ -28,11 +28,21 @@
         <div class="font-semibold">
           <router-link
             v-if="'queue' === list"
-            :to="{ name: 'SessionSubscriptionQueue', query: { sessionId: data.session.id } }"
+            :to="{ name: 'AdminSessionOverview', query: { id_session: data.session.id } }"
+            :title="t('View session details')"
             class="text-primary hover:underline"
           >
             {{ data.session.title }}
           </router-link>
+          <!-- A student boss has no access to the administration overview: this is the public page. -->
+          <a
+            v-else-if="'approvals' === list"
+            :href="`/sessions/${data.session.id}/about/`"
+            :title="t('View session details')"
+            class="text-primary hover:underline"
+          >
+            {{ data.session.title }}
+          </a>
           <template v-else>{{ data.session.title }}</template>
         </div>
         <div class="text-caption text-gray-90">
@@ -45,20 +55,28 @@
       </template>
     </Column>
     <Column
-      v-if="'queue' === list"
-      :header="t('Seats')"
+      v-if="'mine' !== list"
+      :header="t('Seats occupation')"
     >
       <template #body="{ data }">
-        {{ data.session.takenSeats }}<span v-if="null !== data.session.seats"> / {{ data.session.seats }}</span>
+        <router-link
+          v-if="'queue' === list"
+          :to="{ name: 'SessionSubscriptionQueue', query: { sid: data.session.id } }"
+          :title="t('View queue for this session')"
+          class="text-primary hover:underline"
+        >
+          {{ seatsOccupation(data.session) }}
+        </router-link>
+        <template v-else>{{ seatsOccupation(data.session) }}</template>
       </template>
     </Column>
     <Column :header="t('Requested on')">
-      <template #body="{ data }">{{ abbreviatedDatetime(data.requestedAt) }}</template>
+      <template #body="{ data }">{{ numericDatetime(data.requestedAt) }}</template>
     </Column>
     <Column :header="t('Status')">
       <template #body="{ data }">
         <BaseTag
-          :label="statusLabel(data.status, { forBoss: 'approvals' === list })"
+          :label="statusLabel(data.status)"
           :type="statusType(data.status)"
         />
         <div
@@ -156,7 +174,7 @@ const props = defineProps({
 
 const { t } = useI18n()
 const { requireConfirmation } = useConfirmation()
-const { abbreviatedDate, abbreviatedDatetime } = useFormatDate()
+const { abbreviatedDate, numericDatetime } = useFormatDate()
 const { showSuccessNotification } = useNotification()
 const { statusLabel, statusType, isPending, requestError } = useSubscriptionRequestStatus()
 
@@ -193,6 +211,9 @@ function onPage(event) {
   pageSize.value = event.rows
   load()
 }
+
+// Without a seat limit, only the occupied seats can be shown.
+const seatsOccupation = ({ seats, takenSeats }) => (null === seats ? `${takenSeats}` : `${takenSeats} / ${seats}`)
 
 const canDecide = (request) =>
   ("approvals" === props.list && STATUS.PENDING_BOSS === request.status) ||

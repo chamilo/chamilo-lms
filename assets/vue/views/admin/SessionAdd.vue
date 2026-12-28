@@ -257,15 +257,15 @@
             :legend="t('Subscription requests')"
           >
             <div class="grid grid-cols-1 gap-x-4 md:grid-cols-2">
-              <div class="md:col-span-2">
-                <BaseSelect
-                  id="subscription_request_mode"
-                  v-model="form.subscription_request_mode"
-                  name="subscription_request_mode"
-                  :label="t('Subscription request')"
-                  :options="subscriptionModeOptions"
-                />
-              </div>
+              <!-- No wrapper: as an only child the field would lose its bottom margin. -->
+              <BaseSelect
+                id="subscription_request_mode"
+                v-model="form.subscription_request_mode"
+                class="md:col-span-2"
+                name="subscription_request_mode"
+                :label="t('Subscription request')"
+                :options="subscriptionModeOptions"
+              />
               <BaseInputText
                 id="seats"
                 v-model="form.seats"

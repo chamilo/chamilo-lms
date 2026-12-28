@@ -47624,3 +47624,6 @@ msgstr "Ligne %s : cours '%s' retiré de '%s'."
 
 msgid "Line %s: no relation found between course and URL."
 msgstr "Ligne %s : aucune affectation trouvée entre le cours et l'URL."
+
+msgid "Your access to this session has expired"
+msgstr "Votre accès à cette session a expiré"

@@ -46,10 +46,10 @@ Feature: Session subscription requests
     Then I should see "You have to accept the terms first."
     When I check "terms_accepted"
     And I press "Send request"
-    Then I should see "Waiting for your student boss"
+    Then I should see "Waiting for superior"
     When I am on "/session-subscription/mine"
     Then I should see "E2E subscription request"
-    And I should see "Waiting for your student boss"
+    And I should see "Waiting for superior"
 
   Scenario: The learner cannot reach the administrators' queue
     Given I am a student
@@ -70,7 +70,8 @@ Feature: Session subscription requests
     And I am on "/session-subscription/approvals"
     And I wait very long for the page to be loaded
     Then I should see "E2E subscription request"
-    And I should see "Waiting for your approval"
+    And I should see "Waiting for superior"
+    And I should see "Seats occupation"
     When I click the "button[name^='approve_']" element
     And I click the ".p-confirmdialog-accept-button" element
     Then I should not see "E2E subscription request"
@@ -80,7 +81,7 @@ Feature: Session subscription requests
     And I am on "/session-subscription/queue"
     And I wait very long for the page to be loaded
     Then I should see "E2E subscription request"
-    When I follow "E2E subscription request"
+    When I click the "a[href*='/session-subscription/queue?sid=']" element
     Then I should see "All sessions"
     When I click the "button[name^='approve_']" element
     And I click the ".p-confirmdialog-accept-button" element

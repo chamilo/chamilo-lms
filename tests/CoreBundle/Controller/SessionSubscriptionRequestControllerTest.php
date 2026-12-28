@@ -81,6 +81,26 @@ final class SessionSubscriptionRequestControllerTest extends WebTestCase
         self::assertSame(SessionSubscriptionRequest::REJECTED_BOSS, $decision['status']);
     }
 
+    public function testTheSessionOverviewShowsTheRequestPropertiesOnlyWithTheFeature(): void
+    {
+        $client = self::createClient();
+        $this->setting('session_subscription_requests_enabled', 'true');
+        $session = $this->requestableSession(Session::SUBSCRIPTION_REQUEST_ADMIN);
+        $session->setSeats(12)->setSubscriptionTerms('Read this first');
+        $this->getEntityManager()->flush();
+        $url = '/admin/session-overview-data/'.$session->getId();
+        $client->loginUser($this->getAdmin());
+
+        $properties = $this->call($client, 'GET', $url)['subscriptionRequests'];
+        self::assertSame(Session::SUBSCRIPTION_REQUEST_ADMIN, $properties['mode']);
+        self::assertSame(12, $properties['seats']);
+        self::assertSame(0, $properties['takenSeats']);
+        self::assertSame('Read this first', $properties['terms']);
+
+        $this->setting('session_subscription_requests_enabled', 'false');
+        self::assertNull($this->call($client, 'GET', $url)['subscriptionRequests']);
+    }
+
     public function testSessionAdministratorQueueFollowsTheManageAllSessionsSetting(): void
     {
         $client = self::createClient();

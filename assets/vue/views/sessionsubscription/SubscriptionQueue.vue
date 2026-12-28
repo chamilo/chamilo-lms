@@ -3,7 +3,7 @@
     :title="t('Session subscription requests')"
     :show-student-view-button="false"
   />
-  <div class="flex flex-wrap items-end gap-x-4">
+  <div class="mb-2 flex flex-wrap items-end gap-x-4 gap-y-2">
     <BaseSelect
       id="request_status"
       v-model="status"
@@ -17,7 +17,14 @@
       :route="{ name: 'SessionSubscriptionQueue' }"
       icon="back"
       type="tertiary-alternative"
-      class="mb-5"
+    />
+    <!-- The menu has a single entry: a student boss who is also an administrator needs this way through. -->
+    <BaseButton
+      v-if="securityStore.isStudentBoss"
+      :label="t('Requests to approve')"
+      :route="{ name: 'SessionSubscriptionApprovals' }"
+      icon="confirm"
+      type="primary"
     />
   </div>
   <SubscriptionRequestList
@@ -35,10 +42,12 @@ import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
 import SubscriptionRequestList from "../../components/sessionsubscription/SubscriptionRequestList.vue"
 import { STATUS } from "../../services/sessionSubscriptionService"
+import { useSecurityStore } from "../../store/securityStore"
 import { useSubscriptionRequestStatus } from "../../composables/useSubscriptionRequestStatus"
 
 const { t } = useI18n()
 const route = useRoute()
+const securityStore = useSecurityStore()
 const { statusLabel } = useSubscriptionRequestStatus()
 
 const status = ref(STATUS.PENDING_ADMIN)
@@ -47,6 +56,6 @@ const statusOptions = computed(() => [
   { value: 0, label: t("All") },
   ...Object.values(STATUS).map((value) => ({ value, label: statusLabel(value) })),
 ])
-const sessionId = computed(() => Number(route.query.sessionId) || 0)
+const sessionId = computed(() => Number(route.query.sid) || 0)
 const filters = computed(() => ({ status: status.value, sessionId: sessionId.value }))
 </script>

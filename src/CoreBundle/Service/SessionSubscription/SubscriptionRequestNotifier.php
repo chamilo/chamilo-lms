@@ -134,7 +134,7 @@ final class SubscriptionRequestNotifier
         foreach ($this->administrators($request) as $admin) {
             $this->send($admin, $request->getUser(), 'A session subscription request is waiting for confirmation', 'admin_decision_needed', [
                 'request' => $request,
-                'url' => $this->url($request->getAccessUrl(), '/session-subscription/queue?sessionId='.$request->getSession()->getId()),
+                'url' => $this->url($request->getAccessUrl(), '/session-subscription/queue?sid='.$request->getSession()->getId()),
             ]);
         }
     }

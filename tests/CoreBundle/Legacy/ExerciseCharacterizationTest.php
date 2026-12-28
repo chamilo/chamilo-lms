@@ -7,12 +7,14 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Legacy;
 
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\Tests\ChamiloTestTrait;
 use ChamiloSession;
 use Doctrine\DBAL\Connection;
 use Exercise;
+use ExerciseLib;
 use ReflectionMethod;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
@@ -1104,6 +1106,7 @@ final class ExerciseCharacterizationTest extends KernelTestCase
         $exe = $this->seedExe([
             'exe_user_id' => $user->getId(), 'c_id' => $course->getId(), 'exe_exo_id' => $quizId,
             'score' => 8, 'max_score' => 10, 'exe_duration' => 77, 'orig_lp_id' => $lpId, 'orig_lp_item_id' => $itemId,
+            'orig_lp_item_view_id' => $latest,
         ]);
         $lp = $this->openLp($lpId, $viewId);
 
@@ -1137,6 +1140,7 @@ final class ExerciseCharacterizationTest extends KernelTestCase
         $exe = $this->seedExe([
             'exe_user_id' => $user->getId(), 'c_id' => $course->getId(), 'exe_exo_id' => $quizId,
             'score' => 5, 'max_score' => 10, 'orig_lp_id' => $lpId, 'orig_lp_item_id' => $itemId,
+            'orig_lp_item_view_id' => $itemViewId,
         ]);
         ChamiloSession::write('oLP', $this->openLp($lpId, $viewId));
 
@@ -1152,6 +1156,9 @@ final class ExerciseCharacterizationTest extends KernelTestCase
         $quizId = $this->makeQuiz();
         [$lpId, $itemId] = $this->lpWithQuiz($quizId, $courseId);
         $this->conn->update('c_lp_item', ['max_score' => 10], ['iid' => $itemId]);
+        $this->conn->insert('c_lp_view', ['user_id' => $user->getId(), 'lp_id' => $lpId, 'c_id' => $courseId, 'view_count' => 0, 'last_item' => 0]);
+        $this->conn->insert('c_lp_item_view', ['lp_item_id' => $itemId, 'lp_view_id' => (int) $this->conn->lastInsertId(), 'view_count' => 1, 'start_time' => 0, 'total_time' => 0, 'score' => 0]);
+        $previousItemViewId = (int) $this->conn->lastInsertId();
         $this->conn->insert('c_lp_view', ['user_id' => $user->getId(), 'lp_id' => $lpId, 'c_id' => $courseId, 'view_count' => 1, 'last_item' => 0]);
         $viewId = (int) $this->conn->lastInsertId();
         $this->conn->insert('c_lp_item_view', ['lp_item_id' => $itemId, 'lp_view_id' => $viewId, 'view_count' => 1, 'start_time' => 0, 'total_time' => 0, 'score' => 0]);
@@ -1161,6 +1168,7 @@ final class ExerciseCharacterizationTest extends KernelTestCase
         $own = [
             'exe_user_id' => $user->getId(), 'c_id' => $courseId, 'exe_exo_id' => $quizId,
             'score' => 99, 'max_score' => 100, 'orig_lp_id' => $lpId, 'orig_lp_item_id' => $itemId,
+            'orig_lp_item_view_id' => $itemViewId,
         ];
         $refused = [
             'other test' => $this->seedExe(['exe_exo_id' => $this->makeQuiz()] + $own),
@@ -1170,6 +1178,7 @@ final class ExerciseCharacterizationTest extends KernelTestCase
         ];
         $last = $this->seedExe(['score' => 3, 'max_score' => 12] + $own);
         $refused['running attempt'] = $this->seedExe(['status' => 'incomplete'] + $own);
+        $refused['previous view of the learning path'] = $this->seedExe(['orig_lp_item_view_id' => $previousItemViewId] + $own);
 
         foreach ($refused as $case => $exe) {
             $this->assertFalse(Exercise::saveExerciseInLp($itemId, $exe, $courseId), $case);
@@ -1180,6 +1189,51 @@ final class ExerciseCharacterizationTest extends KernelTestCase
         Exercise::saveExerciseInLp($itemId, $last, $courseId);
         $this->assertEquals(3.0, (float) $this->conn->fetchOne('SELECT score FROM c_lp_item_view WHERE iid = ?', [$itemViewId]));
         $this->assertEquals(12.0, (float) $this->conn->fetchOne('SELECT max_score FROM c_lp_item WHERE iid = ?', [$itemId]), 'the test changed since it was added');
+    }
+
+    public function testTheTimeLimitOfTheResultsDoesNotKeepAnAttemptOpen(): void
+    {
+        [$user, $course] = $this->ctx();
+        $courseId = (int) $course->getId();
+        $quizId = $this->makeQuiz(['text_when_finished' => '', 'text_when_finished_failure' => '']);
+        $this->limitResultsToMinutes($quizId, 5);
+
+        Container::$twig = self::getContainer()->get('twig');
+        $exercise = new Exercise($courseId);
+        $this->assertTrue($exercise->read($quizId));
+        $exeId = $this->seedExe([
+            'exe_user_id' => $user->getId(), 'c_id' => $courseId, 'exe_exo_id' => $quizId, 'status' => 'incomplete',
+        ]);
+
+        // The last answer is older than the limit when the learner ends the test.
+        ob_start();
+        $stats = ExerciseLib::displayQuestionListByAttempt($exercise, $exeId, true);
+        ob_end_clean();
+
+        $this->assertIsArray($stats);
+        $this->assertSame('', $this->conn->fetchOne('SELECT status FROM track_e_exercises WHERE exe_id = ?', [$exeId]));
+
+        // Once the attempt is finished, the limit hides its results.
+        $this->conn->update('track_e_exercises', ['exe_date' => '2020-01-01 10:00:00'], ['exe_id' => $exeId]);
+        ob_start();
+        $stats = ExerciseLib::displayQuestionListByAttempt($exercise, $exeId, true);
+        ob_end_clean();
+
+        $this->assertFalse($stats);
+    }
+
+    private function limitResultsToMinutes(int $quizId, int $minutes): void
+    {
+        $now = '2020-01-01 00:00:00';
+        $this->conn->insert('extra_field', [
+            'item_type' => ExtraField::EXERCISE_FIELD_TYPE, 'value_type' => ExtraField::FIELD_TYPE_TEXT,
+            'variable' => 'results_available_for_x_minutes', 'display_text' => 'Results limit', 'visible_to_self' => 1,
+            'visible_to_others' => 1, 'changeable' => 1, 'filter' => 0, 'created_at' => $now,
+        ]);
+        $this->conn->insert('extra_field_values', [
+            'field_id' => (int) $this->conn->lastInsertId(), 'item_id' => $quizId, 'field_value' => (string) $minutes,
+            'created_at' => $now, 'updated_at' => $now,
+        ]);
     }
 
     // ---------------------------------------------------------------- delete

@@ -10180,8 +10180,9 @@ class Exercise
         }
         $expectedQuizId = (int) $lpItem['path'];
 
-        // Only the last finished attempt of this very item counts: an attempt of another test, course or
-        // item, or an older one of the same item, must not be replayed to change the result.
+        // Only the newest finished attempt of this very item, in the current view of the learning path, counts:
+        // any other attempt must not be replayed to change the result. The newest one is the last started,
+        // because opening the result page of an attempt updates its end date.
         $qb = $em->createQueryBuilder()
             ->select(
                 't.exeId AS exe_id',
@@ -10196,6 +10197,12 @@ class Exercise
             ->andWhere('IDENTITY(t.quiz) = :quizId')
             ->andWhere('t.origLpId = :lpId')
             ->andWhere('t.origLpItemId = :lpItemId')
+            ->andWhere(
+                't.origLpItemViewId IN (
+                    SELECT itemView.iid FROM '.CLpItemView::class.' itemView
+                    WHERE IDENTITY(itemView.item) = :lpItemId AND IDENTITY(itemView.view) = :viewId
+                )'
+            )
             ->andWhere('t.status <> :incomplete')
             ->orderBy('t.exeId', 'DESC')
             ->setMaxResults(1)
@@ -10204,6 +10211,7 @@ class Exercise
             ->setParameter('quizId', $expectedQuizId)
             ->setParameter('lpId', $lpId)
             ->setParameter('lpItemId', $safe_item_id)
+            ->setParameter('viewId', $viewId)
             ->setParameter('incomplete', 'incomplete');
 
         if ($sessionId > 0) {

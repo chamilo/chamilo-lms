@@ -6787,6 +6787,37 @@ EOT;
         return false !== $found;
     }
 
+    /**
+     * Whether the current user may change a test (c_quiz) or a question (c_quiz_question) itself. In a session, what
+     * is shared with the base course or another session is only for the teachers of the course.
+     */
+    public static function canModifyInCurrentSession(string $table, int $iid): bool
+    {
+        $sessionId = api_get_session_id();
+        if (empty($sessionId)
+            || api_is_platform_admin()
+            || CourseManager::is_course_teacher(api_get_user_id(), api_get_course_id())
+        ) {
+            return true;
+        }
+
+        if ($iid <= 0 || !in_array($table, ['c_quiz', 'c_quiz_question'], true)) {
+            return false;
+        }
+
+        $shared = Database::getManager()->getConnection()->fetchOne(
+            'SELECT t.iid
+             FROM '.$table.' t
+             INNER JOIN resource_link link ON link.resource_node_id = t.resource_node_id
+             WHERE t.iid = :iid AND link.deleted_at IS NULL
+                AND (link.c_id IS NULL OR link.c_id <> :cid OR link.session_id IS NULL OR link.session_id <> :sid)
+             LIMIT 1',
+            ['iid' => $iid, 'cid' => api_get_course_int_id(), 'sid' => $sessionId]
+        );
+
+        return false === $shared;
+    }
+
     public static function scorePassed($score, $total)
     {
         $compareResult = bccomp($score, $total, 3);

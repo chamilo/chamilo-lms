@@ -72,6 +72,9 @@ if (!empty($objExercise->id)) {
 
 // message to be displayed if actions successful
 $displayMessage = '';
+if (!empty($fromExercise) && !ExerciseLib::canModifyInCurrentSession('c_quiz', (int) $fromExercise)) {
+    api_not_allowed(true);
+}
 if ($is_allowedToEdit) {
     // Duplicating a Question
     if (!isset($_POST['recup']) && 0 != $question_copy && isset($fromExercise)) {
@@ -109,6 +112,9 @@ if ($is_allowedToEdit) {
     if ($delete) {
         $limitTeacherAccess = ('true' === api_get_setting('exercise.limit_exercise_teacher_access'));
         if ($limitTeacherAccess && !api_is_platform_admin()) {
+            api_not_allowed(true);
+        }
+        if (!ExerciseLib::canModifyInCurrentSession('c_quiz_question', (int) $delete)) {
             api_not_allowed(true);
         }
         // Construction of the Question object

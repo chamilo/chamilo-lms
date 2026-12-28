@@ -75,6 +75,18 @@ $modifyQuestion = $_GET['modifyQuestion'] ?? 0;
 $deleteQuestion = $_GET['deleteQuestion'] ?? 0;
 $cloneQuestion = $_REQUEST['clone_question'] ?? 0;
 
+// A coach does not change base course tests or questions from their session
+if ($exerciseId > 0 && !ExerciseLib::canModifyInCurrentSession('c_quiz', (int) $exerciseId)) {
+    api_not_allowed(true);
+}
+foreach ([$modifyAnswers, $editQuestion, $modifyQuestion, $deleteQuestion, $cloneQuestion] as $requestedQuestionId) {
+    if (!empty($requestedQuestionId)
+        && !ExerciseLib::canModifyInCurrentSession('c_quiz_question', (int) $requestedQuestionId)
+    ) {
+        api_not_allowed(true);
+    }
+}
+
 if (empty($questionId)) {
     $questionId = Session::read('questionId');
 }

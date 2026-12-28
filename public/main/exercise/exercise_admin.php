@@ -127,6 +127,10 @@ $(function() {
 $objExercise = new Exercise();
 $course_id = api_get_course_int_id();
 $exerciseId = isset($_REQUEST['exerciseId']) ? (int) $_REQUEST['exerciseId'] : 0;
+// A coach does not change a base course test from their session
+if (!empty($exerciseId) && !ExerciseLib::canModifyInCurrentSession('c_quiz', (int) $exerciseId)) {
+    api_not_allowed(true);
+}
 //INIT FORM
 if (!empty($exerciseId)) {
     $form = new FormValidator(

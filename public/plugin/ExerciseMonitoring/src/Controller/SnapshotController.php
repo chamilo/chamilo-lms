@@ -46,10 +46,15 @@ readonly class SnapshotController
         }
 
         $content = $pluginsFilesystem->read($normalizedPath);
-        $mimeType = $pluginsFilesystem->mimeType($normalizedPath);
+        $mimeType = ExerciseMonitoringPlugin::getSnapshotMimeType($content);
+
+        if (null === $mimeType) {
+            throw new NotFoundHttpException(HttpResponse::$statusTexts[HttpResponse::HTTP_NOT_FOUND]);
+        }
 
         return new HttpResponse($content, HttpResponse::HTTP_OK, [
             'Content-Type' => $mimeType,
+            'X-Content-Type-Options' => 'nosniff',
             'Cache-Control' => 'private, max-age=3600',
         ]);
     }

@@ -39,7 +39,7 @@
                     </a>
 
                     <a class="btn btn--danger"
-                       href="start.php?action=delete&meetingId={{ meeting.meetingId }}&{{ _p.web_cid_query }}"
+                       href="start.php?action=delete&meetingId={{ meeting.meetingId }}&sec_token={{ delete_token|default('') }}&{{ _p.web_cid_query }}"
                        onclick="javascript:if(!confirm('{{ 'AreYouSureToDelete' | get_lang }}')) return false;"
                     >
                         {{ 'Delete'|get_lang }}

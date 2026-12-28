@@ -433,6 +433,17 @@ the hook uses the Docker container `chamilo2-php83`. Set `CHAMILO_PHP` or
 `CHAMILO_PHP_CONTAINER` if your setup is different. To skip the hook one time,
 push with `--no-verify`.
 
+### Skills for coding agents
+
+The skills are in `.agents/skills/`, the directory that several coding agents
+read. Claude Code only reads `.claude/skills/`, which has a symbolic link to each
+of them: when you add a skill, add its link too:
+
+    ln -s ../../.agents/skills/my-skill .claude/skills/my-skill
+
+On Windows, git only creates these links with `core.symlinks` enabled, which
+needs the developer mode or administrator rights.
+
 ### Claude Code hook
 
 If you use Claude Code, `.claude/settings.json` adds a `Stop` hook,

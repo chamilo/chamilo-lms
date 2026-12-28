@@ -12,6 +12,11 @@ api_protect_course_script();
 api_protect_teacher_script();
 
 $plugin = ImsLtiPlugin::create();
+
+if (!$plugin->isEnabled()) {
+    api_not_allowed(true);
+}
+
 $em = Database::getManager();
 $toolsRepo = $em->getRepository(ExternalTool::class);
 
@@ -72,6 +77,21 @@ switch ($action) {
 
         if ($form->validate()) {
             $formValues = $form->getSubmitValues();
+
+            if (!empty($formValues['jwks_url']) && !ImsLtiPlugin::isSafeJwksUrlScheme($formValues['jwks_url'])) {
+                Display::addFlash(
+                    Display::return_message(get_lang('Insert a valid URL'), 'error')
+                );
+
+                $session = Container::getSession();
+
+                if ($session && method_exists($session, 'save')) {
+                    $session->save();
+                }
+
+                header('Location: '.api_get_self().'?'.api_get_cidreq());
+                exit;
+            }
 
             $tool = new ExternalTool();
 
@@ -228,6 +248,21 @@ switch ($action) {
 
         if ($form->validate()) {
             $formValues = $form->getSubmitValues();
+
+            if (!empty($formValues['jwks_url']) && !ImsLtiPlugin::isSafeJwksUrlScheme($formValues['jwks_url'])) {
+                Display::addFlash(
+                    Display::return_message(get_lang('Insert a valid URL'), 'error')
+                );
+
+                $session = Container::getSession();
+
+                if ($session && method_exists($session, 'save')) {
+                    $session->save();
+                }
+
+                header('Location: '.api_get_self().'?'.api_get_cidreq());
+                exit;
+            }
 
             $tool
                 ->setTitle($formValues['name'])

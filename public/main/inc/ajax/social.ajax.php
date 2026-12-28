@@ -217,7 +217,6 @@ switch ($action) {
 
         $messageId = isset($_GET['id']) ? (int) $_GET['id'] : 0;
         $status = isset($_GET['status']) ? $_GET['status'] : '';
-        $groupId = isset($_GET['group']) ? (int) $_GET['group'] : 0;
 
         if (empty($messageId) || !in_array($status, ['like', 'dislike'])) {
             echo json_encode(false);
@@ -235,26 +234,10 @@ switch ($action) {
             exit;
         }
 
-        if (!empty($message->getGroupReceiver())) {
-            if ($message->getGroupReceiver()->getId() !== $groupId) {
-                echo json_encode(false);
-                exit;
-            }
-
-            $usergroup = new UserGroupModel();
-            $groupInfo = $usergroup->get($groupId);
-
-            if (empty($groupInfo)) {
-                echo json_encode(false);
-                exit;
-            }
-
-            $isMember = $usergroup->is_group_member($groupId, $current_user_id);
-
-            if (GROUP_PERMISSION_CLOSED == $groupInfo['visibility'] && !$isMember) {
-                echo json_encode(false);
-                exit;
-            }
+        // Only who can read a post can react to it
+        if (!Container::getAuthorizationChecker()->isGranted('VIEW', $message)) {
+            echo json_encode(false);
+            exit;
         }
 
         $user = api_get_user_entity($current_user_id);

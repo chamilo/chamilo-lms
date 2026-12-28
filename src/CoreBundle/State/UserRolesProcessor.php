@@ -12,6 +12,7 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -29,6 +30,9 @@ use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
  *
  * Also guards the account status (active): only an admin may block or unblock an account,
  * never their own, and only to ACTIVE or INACTIVE.
+ *
+ * Also enforces profile.changeable_options for the e-mail address: a user who is not an admin may not change their
+ * own when the platform does not allow it.
  *
  * Also guards a password change made through this generic endpoint (plainPassword, writable
  * here only by an admin, via user:admin:write): when the admin is changing their OWN password,
@@ -53,6 +57,7 @@ final readonly class UserRolesProcessor implements ProcessorInterface
         private UserRepository $userRepository,
         private RateLimiterFactory $userPasswordChangeLimiter,
         private LoggerInterface $logger,
+        private SettingsManager $settingsManager,
     ) {}
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): mixed
@@ -96,6 +101,7 @@ final readonly class UserRolesProcessor implements ProcessorInterface
         }
 
         $this->guardActiveChange($data);
+        $this->guardEmailChange($data);
         $this->guardPasswordChange($data);
 
         return $this->persistProcessor->process($data, $operation, $uriVariables, $context);
@@ -127,6 +133,27 @@ final readonly class UserRolesProcessor implements ProcessorInterface
         $actor = $this->userHelper->getCurrent();
         if (null !== $actor && (int) $actor->getId() === (int) $data->getId()) {
             throw new AccessDeniedHttpException('You cannot change the status of your own account.');
+        }
+    }
+
+    private function guardEmailChange(User $data): void
+    {
+        if (null === $data->getId() || $this->authorizationChecker->isGranted('ROLE_ADMIN')) {
+            return;
+        }
+
+        $emailBefore = (string) ($this->em->getUnitOfWork()->getOriginalEntityData($data)['email'] ?? '');
+        if ($data->getEmail() === $emailBefore) {
+            return;
+        }
+
+        $options = $this->settingsManager->getSetting('profile.changeable_options', true);
+        if (!\is_array($options)) {
+            $options = explode(',', (string) $options);
+        }
+
+        if (!\in_array('email', array_map('trim', $options), true)) {
+            throw new AccessDeniedHttpException('You are not allowed to change your e-mail address.');
         }
     }
 

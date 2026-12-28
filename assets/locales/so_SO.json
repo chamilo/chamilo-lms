@@ -6696,5 +6696,8 @@
     "Square": "Labajibbaaran",
     "Polygon": "Poligoon",
     "Session requirements": "Shuruudaha fadhiga",
-    "Sessions that depend on this session": "Kalfadhyada ku tiirsan kalfadhigan"
+    "Sessions that depend on this session": "Kalfadhyada ku tiirsan kalfadhigan",
+    "Delete from group": "Ka tirtir kooxda",
+    "Remove moderator": "Ka saar dabbaylaha",
+    "User updated to reader": "Isticmaalaha loo cusboonaysiiyay akhriste"
 }

@@ -185,6 +185,7 @@ final class UploadFilenamePolicy
             'h5p',
             'zip',
             'mbz',
+            'imscc',
             'color',
         ];
 

@@ -6696,5 +6696,8 @@
     "Square": "စတုရန်း",
     "Polygon": "ဗဟုဂံ",
     "Session requirements": "အစည်းအဝေးလိုအပ်ချက်များ",
-    "Sessions that depend on this session": "ဤအစည်းအဝေးပေါ်မှီခိုသော အစည်းအဝေးများ"
+    "Sessions that depend on this session": "ဤအစည်းအဝေးပေါ်မှီခိုသော အစည်းအဝေးများ",
+    "Delete from group": "အုပ်စုမှ ဖျက်ပါ",
+    "Remove moderator": "စီမံသူကို ဖယ်ရှားပါ",
+    "User updated to reader": "အသုံးပြုသူကို စာဖတ်သူအဖြစ် အပ်ဒိတ်လုပ်ပြီးဖြစ်သည်"
 }

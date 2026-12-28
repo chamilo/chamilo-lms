@@ -13,8 +13,7 @@ final class Cc13Capabilities
      */
     public static function exportableTypes(): array
     {
-        // Keep forum for UI visibility; exporter will ignore it for now.
-        return ['document', 'link', 'forum'];
+        return ['document', 'link', 'forum', 'quiz'];
     }
 
     /**
@@ -69,7 +68,7 @@ final class Cc13Capabilities
 
     /**
      * Normalize the selection object coming from the UI.
-     * Returns: ['documents'=>[id=>true], 'links'=>[id=>true], 'forums'=>[id=>true], 'link_category'=>..., 'forum_category'=>...].
+     * Returns: ['documents'=>[id=>true], 'links'=>[id=>true], 'forums'=>[id=>true], 'quizzes'=>[id=>true], 'link_category'=>..., 'forum_category'=>...].
      *
      * @return array<string, array<string, bool>>
      */
@@ -79,6 +78,7 @@ final class Cc13Capabilities
             'documents' => [],
             'links' => [],
             'forums' => [],
+            'quizzes' => [],
             'link_category' => [],
             'forum_category' => [],
         ];
@@ -106,6 +106,12 @@ final class Cc13Capabilities
                 case 'forum':
                 case 'forums':
                     $norm['forums'] += array_fill_keys(array_map('strval', array_keys($ids)), true);
+
+                    break;
+
+                case 'quiz':
+                case 'quizzes':
+                    $norm['quizzes'] += array_fill_keys(array_map('strval', array_keys($ids)), true);
 
                     break;
 

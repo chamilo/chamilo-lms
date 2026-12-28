@@ -38,6 +38,8 @@ use Chamilo\CoreBundle\Service\Admin\UserExportFile;
 use Chamilo\CoreBundle\Service\Admin\UserExportService;
 use Chamilo\CoreBundle\Service\Enrollment\SessionSubscriptionWriter;
 use Chamilo\CoreBundle\Service\Session\SessionWriter;
+use Chamilo\CoreBundle\Service\SessionSubscription\SessionSubscriptionWorkflow;
+use Chamilo\CoreBundle\Service\SessionSubscription\SubscriptionRequestSettings;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\ORM\EntityManagerInterface;
@@ -83,6 +85,8 @@ final class SessionOverviewController extends AbstractController
         private readonly SessionRelCourseRelUserRepository $sessionCourseUserRepository,
         private readonly SessionSubscriptionWriter $sessionSubscriptions,
         private readonly SessionWriter $sessionWriter,
+        private readonly SubscriptionRequestSettings $subscriptionSettings,
+        private readonly SessionSubscriptionWorkflow $subscriptionWorkflow,
         private readonly CourseUsersUrlHelper $courseUsersUrlHelper,
         private readonly ExtraFieldValuesRepository $extraFieldValuesRepository,
         private readonly UserExtraFieldFilterHelper $userExtraFieldFilter,
@@ -209,6 +213,7 @@ final class SessionOverviewController extends AbstractController
             'orderEnabled' => $orderEnabled,
             'theoreticalEnabled' => $theoreticalEnabled,
             'totalTheoreticalTime' => $this->formatMinutes($totalMinutes),
+            'subscriptionRequests' => $this->subscriptionProperties($session),
         ]);
     }
 
@@ -430,6 +435,38 @@ final class SessionOverviewController extends AbstractController
         $user = $this->sessionLearner($session, $url, $userId);
 
         return $this->response($this->userCourseSnapshot($session, $url, $user));
+    }
+
+    /**
+     * Null when the platform does not use subscription requests.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function subscriptionProperties(Session $session): ?array
+    {
+        if (!$this->subscriptionSettings->isEnabled()) {
+            return null;
+        }
+
+        $induction = $session->getInductionSession();
+
+        return [
+            'mode' => $session->getSubscriptionRequestMode(),
+            'seats' => $session->getSeats(),
+            'takenSeats' => $this->subscriptionWorkflow->countTakenSeats($session),
+            'teachingHours' => $session->getTeachingHours(),
+            'cost' => $session->getCost(),
+            'requireInduction' => $this->subscriptionSettings->requiresInduction(),
+            'inductionSession' => null === $induction ? null : [
+                'id' => $induction->getId(),
+                'label' => $induction->getTitle(),
+            ],
+            'terms' => $this->subscriptionSettings->termsFor($session),
+            // Yearly limits of each learner, set for the whole platform. Zero means no limit.
+            'maxSessions' => $this->subscriptionSettings->maxSessions(),
+            'maxHours' => $this->subscriptionSettings->maxHours(),
+            'maxCost' => $this->subscriptionSettings->maxCost(),
+        ];
     }
 
     private function sessionLearner(Session $session, AccessUrl $url, int $userId): User

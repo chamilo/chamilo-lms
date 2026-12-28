@@ -6696,5 +6696,8 @@
     "Square": "Правокутник",
     "Polygon": "Полigon",
     "Session requirements": "Барања на сесија",
-    "Sessions that depend on this session": "Сесии кои зависат од оваа сесија"
+    "Sessions that depend on this session": "Сесии кои зависат од оваа сесија",
+    "Delete from group": "Избриши од група",
+    "Remove moderator": "Отстрани модератор",
+    "User updated to reader": "Корисникот е ажуриран на читател"
 }

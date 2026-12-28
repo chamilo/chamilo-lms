@@ -6696,5 +6696,8 @@
     "Square": "Firkant",
     "Polygon": "Polygon",
     "Session requirements": "Sessionkrav",
-    "Sessions that depend on this session": "Sessioner, der afhænger af denne session"
+    "Sessions that depend on this session": "Sessioner, der afhænger af denne session",
+    "Delete from group": "Slet fra gruppe",
+    "Remove moderator": "Fjern moderator",
+    "User updated to reader": "Bruger opdateret til læser"
 }

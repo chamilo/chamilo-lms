@@ -6696,5 +6696,8 @@
     "Square": "Karratua",
     "Polygon": "Poligonoa",
     "Session requirements": "Saio eskakizunak",
-    "Sessions that depend on this session": "Saio honetan mendeko saioak"
+    "Sessions that depend on this session": "Saio honetan mendeko saioak",
+    "Delete from group": "Kendu taldetik",
+    "Remove moderator": "Kendu moderatzailea",
+    "User updated to reader": "Erabiltzailea parte hartzaile bihurtu da"
 }

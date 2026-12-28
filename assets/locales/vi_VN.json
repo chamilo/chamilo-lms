@@ -6696,5 +6696,8 @@
     "Square": "Hình vuông",
     "Polygon": "Đa giác",
     "Session requirements": "Yêu cầu buổi học",
-    "Sessions that depend on this session": "Các phiên phụ thuộc vào phiên này"
+    "Sessions that depend on this session": "Các phiên phụ thuộc vào phiên này",
+    "Delete from group": "Xóa khỏi nhóm",
+    "Remove moderator": "Xóa điều hành viên",
+    "User updated to reader": "Người dùng đã được cập nhật thành người đọc"
 }

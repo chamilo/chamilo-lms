@@ -20,6 +20,7 @@
     <InvitationList
       :invitations="pendingInvitations"
       :title="t('Pending group invitations')"
+      is-group
       @accept="acceptGroupInvitation"
       @deny="denyGroupInvitation"
     />
@@ -27,7 +28,7 @@
 </template>
 
 <script setup>
-import { inject, onMounted, ref } from "vue"
+import { inject, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
 import { useRouter } from "vue-router"
 import InvitationList from "../../components/userreluser/InvitationList.vue"
@@ -41,12 +42,6 @@ const pendingInvitations = ref([])
 const router = useRouter()
 const user = inject("social-user")
 
-onMounted(() => {
-  if (user.value && user.value.id) {
-    fetchInvitations(user.value.id)
-  }
-})
-
 function goToSearch() {
   router.push({ name: "SocialSearch" })
 }
@@ -55,7 +50,6 @@ const fetchInvitations = async (userId) => {
   if (!userId) return
   try {
     const data = await socialService.fetchInvitations(userId)
-    console.log("Invitations :::", data)
     receivedInvitations.value = data.receivedInvitations
     sentInvitations.value = data.sentInvitations
     pendingInvitations.value = data.pendingGroupInvitations
@@ -63,6 +57,9 @@ const fetchInvitations = async (userId) => {
     console.error("Error fetching invitations:", error)
   }
 }
+
+// The user arrives later than this page when it is opened from a link.
+watch(() => user.value?.id, fetchInvitations, { immediate: true })
 
 const acceptInvitation = async (invitationId) => {
   try {

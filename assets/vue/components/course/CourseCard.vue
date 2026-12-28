@@ -205,7 +205,10 @@
             class="mt-2 h-px w-full bg-gray-10"
             aria-hidden="true"
           ></div>
-          <BaseAvatarList :users="teachers" />
+          <BaseAvatarList
+            v-if="showTeachers"
+            :users="teachers"
+          />
           <div
             v-if="languageLabel"
             class="flex items-center gap-2 text-xs mt-4 font-semibold tracking-wide text-gray-90"
@@ -693,6 +696,7 @@ watch(showNotifications, (open) => {
 const { getOriginalLanguageName, getLanguageName } = useLocale()
 
 const courseCode = computed(() => String(props.course?.visualCode || props.course?.code || "").trim())
+const showTeachers = computed(() => platformConfigStore.getSetting("course.display_teacher_in_courselist") !== "false")
 const courseTitle = computed(() => {
   const title = String(props.course?.title ?? "")
   const showCode = platformConfigStore.getSetting("course.display_coursecode_in_courselist") === "true"

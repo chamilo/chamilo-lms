@@ -182,7 +182,10 @@ if (isset($_GET['id'])) {
             ) {
                 if (class_exists('ZipArchive')) {
                     $zip = new ZipArchive();
-                    $tmpZipPath = Container::getCacheDir().'/cstudio_import_'.basename($namFileZip);
+                    // tempnam() generates an unpredictable name: the previous name (derived from
+                    // namFileZip) was a predictable intermediate path another request could have
+                    // raced or collided with while this one was still extracting.
+                    $tmpZipPath = tempnam(Container::getCacheDir(), 'cstudio_import_');
                     $zipStream = $pluginFileSystem->readStream(api_get_folder_imporfiles().$namFileZip);
                     file_put_contents($tmpZipPath, $zipStream);
                     fclose($zipStream);

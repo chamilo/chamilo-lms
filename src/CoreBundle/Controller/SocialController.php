@@ -88,6 +88,7 @@ class SocialController extends AbstractController
         private readonly DateTimeHelper $dateTimeHelper,
         private readonly ExtraFieldValuesRepository $extraFieldValuesRepository,
         private readonly PrivacyRequestFields $privacyRequestFields,
+        private readonly AccessUrlHelper $accessUrlHelper,
     ) {}
 
     #[Route('/map/config', name: 'chamilo_core_social_map_config', methods: ['GET'])]
@@ -488,8 +489,7 @@ class SocialController extends AbstractController
             return $this->json(['success' => false, 'message' => 'Access denied.'], Response::HTTP_FORBIDDEN);
         }
 
-        $baseUrl = $request->getSchemeAndHttpHost().$request->getBasePath();
-        $link = $baseUrl.'/admin/gdpr/requests';
+        $link = $this->accessUrlHelper->getCurrentBaseUrl().'admin/gdpr/requests';
 
         $safeName = htmlspecialchars($user->getFullName(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         $safeExplanation = htmlspecialchars($explanation, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');

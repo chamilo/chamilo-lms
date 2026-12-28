@@ -14,6 +14,7 @@ use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
 use Chamilo\CoreBundle\Entity\TrackEAttempt;
 use Chamilo\CoreBundle\Entity\TrackEExercise;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
 use Chamilo\CoreBundle\Helpers\MessageHelper;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -52,6 +53,7 @@ final readonly class ExerciseNotificationManager
         private TranslatorInterface $translator,
         private RequestStack $requestStack,
         private LoggerInterface $logger,
+        private AccessUrlHelper $accessUrlHelper,
     ) {}
 
     public function notifyOnStart(CQuiz $quiz, Course $course, ?Session $session, User $learner, TrackEExercise $attempt): void
@@ -345,7 +347,7 @@ final readonly class ExerciseNotificationManager
 
     private function getBaseUrl(): string
     {
-        return (string) $this->requestStack->getCurrentRequest()?->getSchemeAndHttpHost();
+        return rtrim($this->accessUrlHelper->getCurrentBaseUrl(), '/');
     }
 
     private function trans(string $key, string $locale): string

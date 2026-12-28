@@ -14,6 +14,7 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Event\Events;
 use Chamilo\CoreBundle\Event\ForumPostPublishedEvent;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\ForumParticipationSettingsHelper;
 use Chamilo\CoreBundle\Helpers\ForumSessionSharingHelper;
@@ -92,6 +93,7 @@ final class ForumPostProcessor implements ProcessorInterface
         private readonly ForumSessionSharingHelper $forumSessionSharing,
         private readonly EventDispatcherInterface $eventDispatcher,
         private readonly ForumGroupAccess $forumGroupAccess,
+        private readonly AccessUrlHelper $accessUrlHelper,
     ) {}
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): JsonResponse
@@ -210,7 +212,7 @@ final class ForumPostProcessor implements ProcessorInterface
         }
 
         if ($visible) {
-            $this->sendForumSubscriptionNotifications($this->entityManager, $request, $course, $session, $forum, $thread, $post, $user, $this->messageHelper, $this->cidReqHelper, $this->participationSettings, $this->forumGroupAccess);
+            $this->sendForumSubscriptionNotifications($this->entityManager, $this->accessUrlHelper, $course, $session, $forum, $thread, $post, $user, $this->messageHelper, $this->cidReqHelper, $this->participationSettings, $this->forumGroupAccess);
             $this->eventDispatcher->dispatch(
                 new ForumPostPublishedEvent(['post' => $post, 'course' => $course, 'session' => $session, 'group' => $group]),
                 Events::FORUM_POST_PUBLISHED
@@ -475,7 +477,7 @@ final class ForumPostProcessor implements ProcessorInterface
 
         $author = $data->getUser();
         if (!$wasVisible && $author instanceof User) {
-            $this->sendForumSubscriptionNotifications($this->entityManager, $request, $course, $session, $forum, $thread, $data, $author, $this->messageHelper, $this->cidReqHelper, $this->participationSettings, $this->forumGroupAccess);
+            $this->sendForumSubscriptionNotifications($this->entityManager, $this->accessUrlHelper, $course, $session, $forum, $thread, $data, $author, $this->messageHelper, $this->cidReqHelper, $this->participationSettings, $this->forumGroupAccess);
             $this->eventDispatcher->dispatch(
                 new ForumPostPublishedEvent([
                     'post' => $data,

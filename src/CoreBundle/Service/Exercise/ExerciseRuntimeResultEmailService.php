@@ -10,6 +10,7 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\TrackEExercise;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -50,6 +51,7 @@ final readonly class ExerciseRuntimeResultEmailService
         private TranslatorInterface $translator,
         private IsAllowedToEditHelper $isAllowedToEditHelper,
         private CidReqHelper $cidReqHelper,
+        private AccessUrlHelper $accessUrlHelper,
     ) {}
 
     /**
@@ -127,7 +129,7 @@ final readonly class ExerciseRuntimeResultEmailService
             ];
             $url = \sprintf(
                 '%s/resources/lp/%s/%d/runtime?%s',
-                rtrim($request->getSchemeAndHttpHost().$request->getBaseUrl(), '/'),
+                rtrim($this->accessUrlHelper->getCurrentBaseUrl(), '/'),
                 rawurlencode($node),
                 $lpId,
                 http_build_query($query),
@@ -410,7 +412,7 @@ final readonly class ExerciseRuntimeResultEmailService
             $query['sid'] = (int) $session->getId();
         }
 
-        $baseUrl = rtrim($request->getSchemeAndHttpHost().$request->getBaseUrl(), '/');
+        $baseUrl = rtrim($this->accessUrlHelper->getCurrentBaseUrl(), '/');
 
         return \sprintf(
             '%s/resources/exercise/%s/%d/result/%d?%s',

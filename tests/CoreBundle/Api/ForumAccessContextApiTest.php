@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle\Api;
 
+use Chamilo\CoreBundle\Entity\AccessUrl;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Message;
 use Chamilo\CoreBundle\Entity\ResourceLink;
@@ -239,6 +240,33 @@ final class ForumAccessContextApiTest extends AbstractApiTest
             'SELECT COUNT(m.id) FROM '.Message::class.' m JOIN m.receivers r WHERE r.receiver = :user AND m.content LIKE :text'
         )->setParameters(['user' => $c['outsider'], 'text' => '%SECRETREPLY%'])->getSingleScalarResult();
         self::assertSame(['reply' => 201, 'received' => 0], ['reply' => $status, 'received' => (int) $received]);
+    }
+
+    /**
+     * The client chooses the Host header, and the link of the message is read by other people.
+     */
+    public function testNotificationLinkIgnoresTheHostOfTheAuthor(): void
+    {
+        $c = $this->build(Course::REGISTERED);
+        $em = $this->getEntityManager();
+        $em->getRepository(AccessUrl::class)->findOneBy([], ['id' => 'ASC'])->setUrl('https://platform.example.org/');
+        $em->persist((new CForumNotification())->setCId($c['course'])->setUserId($c['outsider'])->setForumId($c['forum']));
+        $em->flush();
+        $status = $this->createClientWithCredentials($this->getUserTokenFromUser($this->fresh($c['member'])))->request(
+            'POST',
+            '/api/forum_posts/reply?cid='.$c['course'],
+            [
+                'headers' => ['Host' => 'attacker.example'],
+                'json' => ['forumId' => $c['forum'], 'threadId' => $c['thread'], 'title' => 'Reply', 'text' => 'LINKEDREPLY'],
+            ]
+        )->getStatusCode();
+        $content = (string) $this->getEntityManager()->createQuery(
+            'SELECT m.content FROM '.Message::class.' m JOIN m.receivers r WHERE r.receiver = :user AND m.content LIKE :text'
+        )->setParameters(['user' => $c['outsider'], 'text' => '%LINKEDREPLY%'])->getSingleScalarResult();
+
+        self::assertSame(201, $status);
+        self::assertStringContainsString('href="https://platform.example.org/resources/forum/', $content);
+        self::assertStringNotContainsString('attacker.example', $content);
     }
 
     public function testThreadPageOfAHiddenCategoryIsClosed(): void

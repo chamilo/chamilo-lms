@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle\Legacy;
 
+use Chamilo\CoreBundle\Entity\ResourceLink;
 use DateTime;
 use OnlyofficeTools;
 
@@ -85,26 +86,53 @@ final class OnlyofficeExerciseAttemptEditableTest extends PluginCharacterization
 
     public function testQuizPastItsEndTimeIsNotEditableEvenWithNoAttemptExpiry(): void
     {
-        $quizId = $this->createRawQuiz(null, (new DateTime())->modify('-1 minute'));
-        $exeId = $this->createRawAttempt('incomplete', null, $quizId);
+        $courseId = $this->createRawCourse();
+        $quizId = $this->createRawQuiz(null, (new DateTime())->modify('-1 minute'), $courseId);
+        $exeId = $this->createRawAttempt('incomplete', null, $quizId, $courseId);
 
         $this->assertFalse(OnlyofficeTools::exerciseAttemptIsStillEditable($exeId));
     }
 
     public function testQuizNotYetStartedIsNotEditable(): void
     {
-        $quizId = $this->createRawQuiz((new DateTime())->modify('+1 hour'), null);
-        $exeId = $this->createRawAttempt('incomplete', null, $quizId);
+        $courseId = $this->createRawCourse();
+        $quizId = $this->createRawQuiz((new DateTime())->modify('+1 hour'), null, $courseId);
+        $exeId = $this->createRawAttempt('incomplete', null, $quizId, $courseId);
 
         $this->assertFalse(OnlyofficeTools::exerciseAttemptIsStillEditable($exeId));
     }
 
     public function testQuizWithinItsOwnWindowIsStillEditable(): void
     {
-        $quizId = $this->createRawQuiz((new DateTime())->modify('-1 hour'), (new DateTime())->modify('+1 hour'));
-        $exeId = $this->createRawAttempt('incomplete', null, $quizId);
+        $courseId = $this->createRawCourse();
+        $quizId = $this->createRawQuiz((new DateTime())->modify('-1 hour'), (new DateTime())->modify('+1 hour'), $courseId);
+        $exeId = $this->createRawAttempt('incomplete', null, $quizId, $courseId);
 
         $this->assertTrue(OnlyofficeTools::exerciseAttemptIsStillEditable($exeId));
+    }
+
+    public function testUnpublishedQuizBlocksAStudentButATeacherMayStillEditTheirOwnAttempt(): void
+    {
+        $courseId = $this->createRawCourse();
+        $quizId = $this->createRawQuiz(null, null, $courseId, ResourceLink::VISIBILITY_DRAFT);
+
+        $studentId = $this->rawUser('ooex_student_'.(++$this->seq));
+        $studentExeId = $this->createRawAttemptForUser($studentId, 'incomplete', null, $quizId, $courseId);
+        $this->assertFalse(
+            OnlyofficeTools::exerciseAttemptIsStillEditable($studentExeId),
+            'An unpublished (draft) quiz must not be editable by a plain student, same as ExerciseRuntimeAnswerProcessor.'
+        );
+
+        $teacherId = $this->rawUser('ooex_teacher_'.(++$this->seq));
+        $this->conn->executeStatement(
+            'INSERT INTO course_rel_user (user_id, c_id, relation_type, status, progress) VALUES (?, ?, 0, 1, 0)',
+            [$teacherId, $courseId]
+        );
+        $teacherExeId = $this->createRawAttemptForUser($teacherId, 'incomplete', null, $quizId, $courseId);
+        $this->assertTrue(
+            OnlyofficeTools::exerciseAttemptIsStillEditable($teacherExeId),
+            'A course teacher may still edit their own attempt (e.g. a self-test) regardless of the publication state.'
+        );
     }
 
     public function testFindAttemptOwningResourceNodeReturnsNullWhenNoAttemptFileReferencesIt(): void
@@ -144,8 +172,48 @@ final class OnlyofficeExerciseAttemptEditableTest extends PluginCharacterization
     {
         $source = (string) file_get_contents(self::TOOLS_FILE);
 
-        $this->assertStringContainsString('Session::READ_ONLY === $visibility', $source);
         $this->assertStringContainsString('SessionVisibilityHelper::class', $source);
+        // An allowlist (only AVAILABLE/VISIBLE stay editable), not a denylist of one state: a
+        // future or unexpected visibility value must fail closed by default.
+        $this->assertStringContainsString(
+            'in_array($visibility, [Session::AVAILABLE, Session::VISIBLE], true)',
+            $source,
+            'The session visibility check must be an allowlist, not a denylist of only READ_ONLY.'
+        );
+        $this->assertStringNotContainsString('Session::READ_ONLY === $visibility', $source);
+    }
+
+    public function testQuizVisibilityIsResolvedThroughTheSameRepositoryTheRestOfTheCodebaseUses(): void
+    {
+        $source = (string) file_get_contents(self::TOOLS_FILE);
+
+        $this->assertStringContainsString('findInCourseContextWithVisibility(', $source);
+        $this->assertStringContainsString('ExerciseLearnpathVisibilityHelper::class', $source);
+        $this->assertStringContainsString('CourseManager::isCourseTeacher(', $source);
+    }
+
+    public function testFindAttemptOwningResourceNodeDoesNotSwallowExceptionsAndCallbackDeniesOnFailure(): void
+    {
+        $toolsSource = (string) file_get_contents(self::TOOLS_FILE);
+        $callbackSource = (string) file_get_contents(self::CALLBACK_FILE);
+
+        $this->assertStringNotContainsString(
+            'public static function findAttemptOwningResourceNode(int $resourceNodeId): ?TrackEAttempt
+    {
+        if ($resourceNodeId <= 0) {
+            return null;
+        }
+
+        try {',
+            $toolsSource,
+            'findAttemptOwningResourceNode() must not swallow a lookup failure as if it were "not an attempt file".'
+        );
+        $this->assertStringContainsString(
+            'try {
+        $ownedAttempt = OnlyofficeTools::findAttemptOwningResourceNode($resourceNodeId);',
+            $callbackSource,
+            'callback.php must catch a lookup failure itself and deny the save, instead of trusting an ambiguous null.'
+        );
     }
 
     public function testPreventBackwardsAndBlockedCategoryLocksAreEnforcedByTheSharedHelper(): void
@@ -174,14 +242,29 @@ final class OnlyofficeExerciseAttemptEditableTest extends PluginCharacterization
      * $quizId: -1 (default) creates a fresh, always-open quiz; null means "no quiz at all"
      * (exe_exo_id stays NULL); any other value attaches that existing quiz id.
      */
-    private function createRawAttempt(string $status, ?DateTime $expiredTimeControl, ?int $quizId = -1): int
+    private function createRawAttempt(string $status, ?DateTime $expiredTimeControl, ?int $quizId = -1, ?int $courseId = null): int
     {
         $userId = $this->rawUser('ooex_user_'.(++$this->seq));
-        $courseId = $this->createRawCourse();
+        $courseId ??= $this->createRawCourse();
         if (-1 === $quizId) {
-            $quizId = $this->createRawQuiz(null, null);
+            $quizId = $this->createRawQuiz(null, null, $courseId);
         }
 
+        return $this->insertTrackExercise($userId, $courseId, $quizId, $status, $expiredTimeControl);
+    }
+
+    private function createRawAttemptForUser(
+        int $userId,
+        string $status,
+        ?DateTime $expiredTimeControl,
+        ?int $quizId,
+        int $courseId
+    ): int {
+        return $this->insertTrackExercise($userId, $courseId, $quizId, $status, $expiredTimeControl);
+    }
+
+    private function insertTrackExercise(int $userId, int $courseId, ?int $quizId, string $status, ?DateTime $expiredTimeControl): int
+    {
         $this->conn->executeStatement(
             'INSERT INTO track_e_exercises
                 (exe_user_id, c_id, session_id, exe_date, exe_exo_id, score, max_score, user_ip, status,
@@ -196,26 +279,51 @@ final class OnlyofficeExerciseAttemptEditableTest extends PluginCharacterization
 
     /**
      * Copies the required NOT NULL columns of an existing c_quiz row (this plugin's own schema
-     * has no bare "insert a minimal quiz" fixture elsewhere), overriding only start/end time.
+     * has no bare "insert a minimal quiz" fixture elsewhere), overriding only start/end time, and
+     * gives it a real resource_node + resource_link in $courseId: exerciseAttemptIsStillEditable()
+     * resolves quiz visibility through CQuizRepository::findInCourseContextWithVisibility(), which
+     * requires that join - a quiz with no resource link at all is indistinguishable from one the
+     * current course cannot see.
      */
-    private function createRawQuiz(?DateTime $startTime, ?DateTime $endTime): int
-    {
-        $title = 'ooex_quiz_'.getmypid().'_'.(++$this->seq);
+    private function createRawQuiz(
+        ?DateTime $startTime,
+        ?DateTime $endTime,
+        ?int $courseId = null,
+        int $visibility = ResourceLink::VISIBILITY_PUBLISHED
+    ): int {
+        $courseId ??= $this->createRawCourse();
+        $tag = getmypid().'_'.(++$this->seq);
+
+        $this->conn->executeStatement(
+            'INSERT INTO resource_node (resource_type_id, title, slug, level, created_at, updated_at, public, uuid)
+             VALUES (19, ?, ?, 0, NOW(), NOW(), 0, UNHEX(REPLACE(UUID(), \'-\', \'\')))',
+            ['ooex_quiz_node_'.$tag, 'ooex-quiz-node-'.$tag]
+        );
+        $nodeId = (int) $this->conn->lastInsertId();
+
+        $title = 'ooex_quiz_'.$tag;
         $this->conn->executeStatement(
             'INSERT INTO c_quiz
                 (resource_node_id, title, type, random, random_answers, results_disabled, max_attempt,
                  start_time, end_time, feedback_type, expired_time, propagate_neg, review_answers,
                  random_by_category, display_category_name, hide_question_title, page_result_configuration,
                  prevent_backwards)
-             SELECT NULL, ?, type, random, random_answers, results_disabled, max_attempt,
+             SELECT ?, ?, type, random, random_answers, results_disabled, max_attempt,
                  ?, ?, feedback_type, expired_time, propagate_neg, review_answers,
                  random_by_category, display_category_name, hide_question_title, page_result_configuration,
                  prevent_backwards
              FROM c_quiz ORDER BY iid LIMIT 1',
-            [$title, $startTime?->format('Y-m-d H:i:s'), $endTime?->format('Y-m-d H:i:s')]
+            [$nodeId, $title, $startTime?->format('Y-m-d H:i:s'), $endTime?->format('Y-m-d H:i:s')]
+        );
+        $quizId = (int) $this->conn->lastInsertId();
+
+        $this->conn->executeStatement(
+            'INSERT INTO resource_link (resource_node_id, c_id, visibility, display_order, resource_type_group, created_at, updated_at)
+             VALUES (?, ?, ?, 0, 19, NOW(), NOW())',
+            [$nodeId, $courseId, $visibility]
         );
 
-        return (int) $this->conn->lastInsertId();
+        return $quizId;
     }
 
     private function createRawCourse(): int

@@ -240,8 +240,20 @@ function track(): array
     // only, before this save request arrives. Re-resolved from resourceNodeId against the
     // database here, never from a hash claim: a claim can be omitted to skip the check, a
     // database lookup cannot. Returns null (no check applies) for a resourceNodeId that is not a
-    // student attempt file at all (a regular document, or a question's own template file).
-    $ownedAttempt = OnlyofficeTools::findAttemptOwningResourceNode($resourceNodeId);
+    // student attempt file at all (a regular document, or a question's own template file). A
+    // lookup failure is caught here, not inside the helper, so it is never mistaken for that same
+    // "not an attempt file" null and is denied instead of silently passed through.
+    try {
+        $ownedAttempt = OnlyofficeTools::findAttemptOwningResourceNode($resourceNodeId);
+    } catch (Throwable $exception) {
+        onlyofficeLog('ERROR', 'Failed to resolve the owning attempt for resourceNodeId', [
+            'resourceNodeId' => $resourceNodeId,
+            'message' => $exception->getMessage(),
+        ]);
+
+        return ['error' => 1];
+    }
+
     if (null !== $ownedAttempt
         && !OnlyofficeTools::exerciseAttemptIsStillEditable(
             (int) $ownedAttempt->getTrackEExercise()->getExeId(),

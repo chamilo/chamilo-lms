@@ -8,6 +8,7 @@ namespace Chamilo\CoreBundle\Controller;
 
 use Chamilo\CoreBundle\Helpers\ThemeHelper;
 use DateTimeImmutable;
+use enshrined\svgSanitize\Sanitizer as SvgSanitizer;
 use League\Flysystem\FilesystemOperator;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -28,6 +29,14 @@ class ThemeController extends AbstractController
         private readonly ThemeHelper $themeHelper
     ) {}
 
+    private function assertActiveTheme(string $slug): void
+    {
+        // Prevent path traversal and cross-theme writes, including on shared storage.
+        if (!preg_match('/^[a-zA-Z0-9_-]{1,255}$/D', $slug) || $slug !== $this->themeHelper->getVisualTheme()) {
+            throw $this->createAccessDeniedException('Only the active visual theme can be modified.');
+        }
+    }
+
     /**
      * Upload logos (SVG/PNG) for theme header/email.
      */
@@ -44,6 +53,7 @@ class ThemeController extends AbstractController
         #[Autowire(service: 'oneup_flysystem.themes_filesystem')]
         FilesystemOperator $fs
     ): JsonResponse {
+        $this->assertActiveTheme($slug);
         $map = [
             'header_svg' => 'images/header-logo.svg',
             'header_png' => 'images/header-logo.png',
@@ -78,8 +88,12 @@ class ThemeController extends AbstractController
 
                     continue;
                 }
-                $content = @file_get_contents($file->getPathname()) ?: '';
-                $content = $this->sanitizeSvg($content);
+                $content = $this->sanitizeSvg(@file_get_contents($file->getPathname()) ?: '');
+                if (null === $content) {
+                    $results[$field] = 'invalid_image';
+
+                    continue;
+                }
                 $this->ensureDir($fs, $slug.'/images');
                 $fs->write($slug.'/'.$relativePath, $content);
                 $results[$field] = 'uploaded';
@@ -137,6 +151,7 @@ class ThemeController extends AbstractController
         #[Autowire(service: 'oneup_flysystem.themes_filesystem')]
         FilesystemOperator $fs
     ): JsonResponse {
+        $this->assertActiveTheme($slug);
         $map = [
             'header_svg' => 'images/header-logo.svg',
             'header_png' => 'images/header-logo.png',
@@ -362,12 +377,12 @@ class ThemeController extends AbstractController
         }
     }
 
-    private function sanitizeSvg(string $svg): string
+    private function sanitizeSvg(string $svg): ?string
     {
-        $svg = preg_replace('#<script[^>]*>.*?</script>#is', '', $svg) ?? $svg;
-        $svg = preg_replace('/ on\w+="[^"]*"/i', '', $svg) ?? $svg;
-        $svg = preg_replace("/ on\\w+='[^']*'/i", '', $svg) ?? $svg;
+        $sanitizer = new SvgSanitizer();
+        $sanitizer->removeRemoteReferences(true);
+        $clean = $sanitizer->sanitize($svg);
 
-        return preg_replace('/xlink:href=["\']\s*javascript:[^"\']*["\']/i', 'xlink:href="#"', $svg) ?? $svg;
+        return \is_string($clean) && '' !== trim($clean) ? $clean : null;
     }
 }

@@ -993,7 +993,10 @@ final class WikiManager
         if ($content === '') {
             $content = '<p>&nbsp;</p>'; // minimal content
         }
-        if (api_get_setting('htmlpurifier_wiki') === 'true') {
+        // Only a teacher or coach may author unfiltered content.
+        if (!api_is_allowed_to_edit(false, true)) {
+            $content = Security::remove_XSS($content, STUDENT);
+        } elseif (api_get_setting('htmlpurifier_wiki') === 'true') {
             $content = Security::remove_XSS($content);
         }
 
@@ -1644,7 +1647,7 @@ final class WikiManager
             }
         } else {
             if (true === api_get_configuration_value('wiki_html_strict_filtering')) {
-                $content = Security::remove_XSS($last->getContent(), COURSEMANAGERLOWSECURITY);
+                $content = Security::remove_XSS($last->getContent(), STUDENT);
             } else {
                 $content = Security::remove_XSS($last->getContent());
             }

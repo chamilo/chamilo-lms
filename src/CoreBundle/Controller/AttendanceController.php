@@ -27,6 +27,7 @@ use Chamilo\CourseBundle\Entity\CGroup;
 use Chamilo\CourseBundle\Repository\CAttendanceCalendarRepository;
 use Chamilo\CourseBundle\Repository\CAttendanceRepository;
 use Chamilo\CourseBundle\Repository\CAttendanceSheetRepository;
+use Chamilo\CourseBundle\Settings\SettingsCourseManager;
 use DateTime;
 use Doctrine\ORM\EntityManagerInterface;
 use Endroid\QrCode\Builder\Builder;
@@ -36,6 +37,7 @@ use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xls;
 use RuntimeException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -64,6 +66,9 @@ class AttendanceController extends AbstractController
         private readonly TranslatorInterface $translator,
         private readonly SettingsManager $settingsManager,
         private readonly CourseFromRequestHelper $courseFromRequest,
+        #[Autowire('%kernel.cache_dir%')]
+        private readonly string $cacheDir,
+        private readonly SettingsCourseManager $courseSettings,
     ) {}
 
     #[Route('/full-data', name: 'chamilo_core_attendance_get_full_data', methods: ['GET'])]
@@ -374,7 +379,7 @@ class AttendanceController extends AbstractController
         try {
             $mpdf = new SafeMpdf([
                 'orientation' => 'L',
-                'tempDir' => api_get_path(SYS_ARCHIVE_PATH).'mpdf/',
+                'tempDir' => $this->cacheDir.'/mpdf/',
             ], SafeMpdfHttpClient::container());
             $mpdf->WriteHTML($html);
 
@@ -754,7 +759,7 @@ class AttendanceController extends AbstractController
             throw $this->createNotFoundException('Course not found');
         }
 
-        $setting = api_get_course_setting('student_validate_own_attendance', $course);
+        $setting = $this->courseSettings->getSettingOfCourse((int) $course->getId(), 'student_validate_own_attendance');
         if ('1' !== (string) $setting) {
             throw $this->createAccessDeniedException('This feature is not enabled for this course');
         }

@@ -20,6 +20,7 @@ use Chamilo\CoreBundle\Entity\TicketProject;
 use Chamilo\CoreBundle\Entity\TicketStatus;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\MailHelper;
 use Chamilo\CoreBundle\Helpers\TicketProjectHelper;
 use Chamilo\CoreBundle\Helpers\TicketSelectionHelper;
 use Chamilo\CoreBundle\Repository\Node\TicketMessageAttachmentRepository;
@@ -34,6 +35,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Event;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
@@ -73,6 +75,8 @@ final readonly class TicketWorkflowService
         private UserRepository $userRepository,
         private SessionRepository $sessionRepository,
         private TicketSelectionHelper $ticketSelection,
+        private MailHelper $mailHelper,
+        private RequestStack $requestStack,
     ) {}
 
     public function assertCanCreate(): void
@@ -760,7 +764,7 @@ final readonly class TicketWorkflowService
             ->setSubject($subject)
             ->setMessage($content)
             ->setStatus('NOL')
-            ->setIpAddress((string) api_get_real_ip())
+            ->setIpAddress($this->requestStack->getCurrentRequest()?->getClientIp() ?? '127.0.0.1')
             ->setInsertUserId((int) $user->getId())
             ->setInsertDateTime($date)
             ->setLastEditUserId((int) $user->getId())
@@ -897,7 +901,7 @@ final readonly class TicketWorkflowService
         }
 
         if ('' !== $personalEmail) {
-            api_mail_html(
+            $this->mailHelper->send(
                 $this->translator->trans('Virtual support'),
                 $personalEmail,
                 $this->translator->trans('The incident has been sent to the virtual support team again'),

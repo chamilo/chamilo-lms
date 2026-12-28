@@ -116,6 +116,7 @@ class CourseController extends ToolBaseController
         private readonly NameConventionHelper $nameConventionHelper,
         private readonly CourseMembershipHelper $courseMembershipHelper,
         private readonly CourseSubscriptionWriter $courseSubscriptions,
+        private readonly AccessUrlHelper $accessUrlHelper,
     ) {}
 
     /**
@@ -328,7 +329,7 @@ class CourseController extends ToolBaseController
         $sessionHandler->remove('oLP');
         $sessionHandler->remove('lpobject');
 
-        api_remove_in_gradebook();
+        $sessionHandler->remove('in_gradebook');
         Exercise::cleanSessionVariables();
 
         $shortcuts = [];
@@ -1024,7 +1025,7 @@ class CourseController extends ToolBaseController
 
         $courseValues = new ExtraFieldValue('course');
 
-        $urlCourse = api_get_path(WEB_PATH).\sprintf('course/%s/about', $courseId);
+        $urlCourse = $this->accessUrlHelper->getRequestBaseUrl().\sprintf('course/%s/about', $courseId);
         $courseTeachers = $course->getTeachersSubscriptions();
         $teachersData = [];
 
@@ -1167,7 +1168,6 @@ class CourseController extends ToolBaseController
         $metaInfo .= '<meta property="og:image" content="'.htmlspecialchars($image, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8').'" />';
 
         $htmlHeadXtra[] = $metaInfo;
-        $htmlHeadXtra[] = api_get_asset('readmore-js/readmore.js');
 
         return $this->render('@ChamiloCore/Course/about.html.twig', $params);
     }
@@ -2330,7 +2330,7 @@ class CourseController extends ToolBaseController
     {
         $course = $this->getCourse();
         if (!$course instanceof Course) {
-            $course = api_get_course_entity();
+            $course = $this->cidReqHelper->getDoctrineCourseEntity();
         }
 
         if (!$course instanceof Course || null === $course->getResourceNode()) {
@@ -2353,7 +2353,7 @@ class CourseController extends ToolBaseController
             'gid' => (int) $this->cidReqHelper->getGroupId(),
         ]);
 
-        return rtrim(api_get_path(WEB_PATH), '/').$path.'?'.$query;
+        return rtrim($this->accessUrlHelper->getRequestBaseUrl(), '/').$path.'?'.$query;
     }
 
     private function isExerciseToolEntry(string $toolName, string $toolTitle, string $link): bool

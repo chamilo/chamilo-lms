@@ -66,6 +66,10 @@ if (isset($_POST['action'])) {
     }
     $title = isset($_POST['title']) ? $_POST['title'] : null;
     $content = $_POST['content'];
+    // The access above was checked against the requested group: refuse any other group id.
+    if ((int) ($_POST['group_id'] ?? 0) !== $group_id) {
+        api_not_allowed(true);
+    }
     $parent_id = intval($_POST['parent_id']);
 
     if ('reply_message_group' === $_POST['action']) {

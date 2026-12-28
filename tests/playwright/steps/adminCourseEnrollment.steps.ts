@@ -127,7 +127,8 @@ Then("invalid administrative enrollment selections are rejected", async ({ page 
   }
   const crossSite = await page.request.post(endpoint, {
     form: { userIds: "[]", courseCodes: "[]" },
-    headers: { "Sec-Fetch-Site": "cross-site", Origin: "https://other.example.org" },
+    // Rejected before authentication: only a JSON caller gets the 403, a page request is redirected.
+    headers: { Accept: "application/json", "Sec-Fetch-Site": "cross-site", Origin: "https://other.example.org" },
     maxRedirects: 0,
   })
   expect(crossSite.status()).toBe(403)

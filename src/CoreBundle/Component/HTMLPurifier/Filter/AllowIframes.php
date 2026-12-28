@@ -6,6 +6,8 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Component\HTMLPurifier\Filter;
 
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Framework\Container;
 use HTMLPurifier_Config;
 use HTMLPurifier_Context;
 use HTMLPurifier_Filter;
@@ -65,7 +67,7 @@ class AllowIframes extends HTMLPurifier_Filter
 
         // Domain Whitelist
         $hostName = [];
-        preg_match('#https?://(.*)#i', api_get_path(WEB_PATH), $hostName);
+        preg_match('#https?://(.*)#i', Container::$container->get(AccessUrlHelper::class)->getRequestBaseUrl(), $hostName);
 
         $youTubeMatch = preg_match('#src="(https:)?//www.youtube(-nocookie)?.com/#i', $matches[1]);
         $vimeoMatch = preg_match('#://player.vimeo.com/#i', $matches[1]);

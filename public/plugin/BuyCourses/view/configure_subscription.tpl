@@ -8,7 +8,7 @@
     <section class="rounded-2xl border border-gray-25 bg-white p-6 shadow-sm">
         <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
             <div class="space-y-3">
-                <span class="inline-flex items-center rounded-full bg-primary-light px-3 py-1 text-xs font-semibold uppercase tracking-wide text-gray-90">
+                <span class="inline-flex items-center rounded-full bg-support-1 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-gray-90">
                     {{ 'BuyCourses'|get_plugin_lang('BuyCoursesPlugin') }}
                 </span>
                 <div>

@@ -92,7 +92,6 @@ class SessionController extends AbstractController
         }
 
         $requestSession = $request->getSession();
-        $htmlHeadXtra[] = api_get_asset('readmore-js/readmore.js');
 
         $sessionId = $session->getId();
         $courses = [];
@@ -288,7 +287,7 @@ class SessionController extends AbstractController
             // 'sequences' => $sessionRequirements,
             'is_premium' => $sessionIsPremium,
             'show_tutor' => 'true' === $this->settingsManager->getSetting('show_session_coach', true),
-            'page_url' => api_get_path(WEB_PATH).\sprintf('sessions/%s/about/', $session->getId()),
+            'page_url' => $this->accessUrlHelper->getRequestBaseUrl().\sprintf('sessions/%s/about/', $session->getId()),
             'session_date' => $sessionDates,
             'is_subscribed' => $this->sessionRepository->isStudentInSession(
                 $session->getId(),

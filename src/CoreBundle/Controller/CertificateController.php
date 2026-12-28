@@ -15,6 +15,7 @@ use Chamilo\CoreBundle\Entity\GradebookCertificateCredential;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\GradebookCertificateRepository;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
@@ -52,6 +53,9 @@ class CertificateController extends AbstractController
         private readonly EntityManagerInterface $entityManager,
         #[Autowire('%kernel.project_dir%')]
         private readonly string $projectDir,
+        private readonly AccessUrlHelper $accessUrlHelper,
+        #[Autowire('%kernel.cache_dir%')]
+        private readonly string $cacheDir,
     ) {}
 
     #[Route('/index.php', name: 'chamilo_certificate_legacy_public_view', methods: ['GET'])]
@@ -217,7 +221,7 @@ SQL,
                 'margin_bottom' => 0,
                 'margin_header' => 0,
                 'margin_footer' => 0,
-                'tempDir' => api_get_path(SYS_ARCHIVE_PATH).'mpdf/',
+                'tempDir' => $this->cacheDir.'/mpdf/',
             ], SafeMpdfHttpClient::container());
 
             $mpdf->WriteHTML(CertificatePdfLayout::prepare($html));
@@ -250,7 +254,7 @@ SQL,
         }
 
         $allowedHosts = [strtolower($request->getHost()) => true];
-        $configuredHost = parse_url((string) api_get_path(WEB_PATH), PHP_URL_HOST);
+        $configuredHost = parse_url($this->accessUrlHelper->getRequestBaseUrl(), PHP_URL_HOST);
 
         if (\is_string($configuredHost) && '' !== $configuredHost) {
             $allowedHosts[strtolower($configuredHost)] = true;

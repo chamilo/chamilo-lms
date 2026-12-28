@@ -22,6 +22,7 @@ use Chamilo\CoreBundle\Entity\Usergroup;
 use Chamilo\CoreBundle\Entity\UserRelUser;
 use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Helpers\SessionAccessHelper;
+use Chamilo\CoreBundle\Helpers\TrackingStatsHelper;
 use Chamilo\CoreBundle\Repository\AssetRepository;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Repository\Node\IllustrationRepository;
@@ -42,7 +43,6 @@ use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 use Throwable;
-use Tracking;
 
 use const PATHINFO_FILENAME;
 use const PHP_QUERY_RFC3986;
@@ -139,6 +139,7 @@ final readonly class GlobalReportingSectionQueryService
         private SessionTimeLimit $sessionTimeLimit,
         private NameConventionHelper $nameConventionHelper,
         private SessionAccessHelper $sessionAccessHelper,
+        private TrackingStatsHelper $trackingStatsHelper,
     ) {}
 
     /**
@@ -7057,10 +7058,8 @@ final readonly class GlobalReportingSectionQueryService
                     continue;
                 }
 
-                $score = Tracking::get_avg_student_score($userId, $course, [], $session, false, false, true);
-                $progress = Tracking::get_avg_student_progress($userId, $course, [], $session);
-                $row['score'.$courseId] = is_numeric($score) ? (float) $score : null;
-                $row['progress'.$courseId] = is_numeric($progress) ? (float) $progress : null;
+                $row['score'.$courseId] = $this->trackingStatsHelper->getUserLpScore($userId, $course, $session);
+                $row['progress'.$courseId] = $this->trackingStatsHelper->getUserVisibleLpProgress($userId, $course, $session);
                 $row['lastSentDate'.$courseId] = $lastSentDates[$userId][$courseId] ?? null;
             }
             $rows[] = $row;

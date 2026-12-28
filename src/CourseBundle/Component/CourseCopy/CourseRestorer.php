@@ -21,9 +21,11 @@ use Chamilo\CoreBundle\Entity\Room;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\Session as SessionEntity;
 use Chamilo\CoreBundle\Entity\Tool;
+use Chamilo\CoreBundle\Entity\User as UserEntity;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\ChamiloHelper;
 use Chamilo\CoreBundle\Helpers\ResourceUploadDirectory;
+use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\AssetRepository;
 use Chamilo\CoreBundle\Repository\CourseRelUserRepository;
 use Chamilo\CoreBundle\Repository\ResourceLinkRepository;
@@ -254,12 +256,13 @@ class CourseRestorer
 
         $code = (string) ($this->course->code ?? '');
         if ('' === $code) {
-            $code = api_get_course_id();
-            $this->course->code = $code;
+            $origin = $this->currentCourse();
+            $this->course->code = $origin?->getCode();
+        } else {
+            $origin = Container::getCourseRepository()->findOneByCode($code);
         }
 
-        $courseInfo = '' !== $code ? api_get_course_info($code) : api_get_course_info();
-        $this->course_origin_id = !empty($courseInfo) ? $courseInfo['real_id'] : null;
+        $this->course_origin_id = $origin?->getId();
 
         $this->file_option = FILE_RENAME;
         $this->set_tools_invisible_by_default = false;
@@ -341,22 +344,22 @@ class CourseRestorer
         ]);
 
         // Resolve destination course
-        $course_info = '' === $destination_course_code
-            ? api_get_course_info()
-            : api_get_course_info($destination_course_code);
+        $destination = '' === (string) $destination_course_code
+            ? $this->currentCourse()
+            : Container::getCourseRepository()->findOneByCode($destination_course_code);
 
-        if (empty($course_info) || empty($course_info['real_id'])) {
-            $this->dlog('Destination course not resolved or missing real_id', ['course_info' => $course_info]);
+        if (null === $destination) {
+            $this->dlog('Destination course not resolved', ['code' => $destination_course_code]);
 
             return false;
         }
 
-        $this->destination_course_info = $course_info;
-        $this->destination_course_id = (int) $course_info['real_id'];
-        $this->destination_course_entity = api_get_course_entity($this->destination_course_id);
+        $this->destination_course_info = ['real_id' => (int) $destination->getId(), 'code' => $destination->getCode()];
+        $this->destination_course_id = (int) $destination->getId();
+        $this->destination_course_entity = $destination;
 
         // Resolve teacher for forum/thread/post ownership
-        $this->first_teacher_id = api_get_user_id();
+        $this->first_teacher_id = $this->currentUserId();
         $this->first_teacher_id = Container::$container->get(CourseRelUserRepository::class)
             ->getTeacherIds($this->destination_course_id)[0] ?? $this->first_teacher_id
         ;
@@ -369,15 +372,8 @@ class CourseRestorer
 
         // Encoding detection/normalization
         if (empty($this->course->encoding)) {
-            $sample_text = $this->course->get_sample_text()."\n";
-            $lines = explode("\n", $sample_text);
-            foreach ($lines as $k => $line) {
-                if (api_is_valid_ascii($line)) {
-                    unset($lines[$k]);
-                }
-            }
-            $sample_text = implode("\n", $lines);
-            $this->course->encoding = api_detect_encoding($sample_text, $course_info['language']);
+            $sample_text = $this->course->get_sample_text();
+            $this->course->encoding = mb_check_encoding($sample_text, 'UTF-8') ? 'UTF-8' : (string) mb_detect_encoding($sample_text);
         }
         $this->course->to_system_encoding();
         $this->dlog('Encoding resolved', ['encoding' => $this->course->encoding ?? '']);
@@ -492,14 +488,7 @@ class CourseRestorer
         if ('' !== $destination_course_code) {
             $courseEntity = Container::getCourseRepository()->findOneByCode($destination_course_code);
         } else {
-            if (!empty($this->destination_course_id)) {
-                $courseEntity = api_get_course_entity((int) $this->destination_course_id);
-            } else {
-                $info = api_get_course_info();
-                if (!empty($info['real_id'])) {
-                    $courseEntity = api_get_course_entity((int) $info['real_id']);
-                }
-            }
+            $courseEntity = $this->destinationCourse();
         }
 
         if (!$courseEntity) {
@@ -721,9 +710,9 @@ class CourseRestorer
 
         $courseInfo = $this->destination_course_info;
         $docRepo = Container::getDocumentRepository();
-        $courseEntity = api_get_course_entity($this->destination_course_id);
-        $session = api_get_session_entity((int) $session_id);
-        $group = api_get_group_entity(0);
+        $courseEntity = $this->destinationCourse();
+        $session = $this->sessionOrCurrent((int) $session_id);
+        $group = Container::getCidReqHelper()->getDoctrineGroupEntity();
 
         $DBG = function (string $msg, array $ctx = []): void {
             error_log('[RESTORE:DOCS] '.$msg.(empty($ctx) ? '' : ' '.json_encode($ctx)));
@@ -1498,7 +1487,7 @@ class CourseRestorer
                     $raw = utf8_encode($raw);
                 }
 
-                $courseDir = (string) ($courseInfo['directory'] ?? $courseInfo['code'] ?? '');
+                $courseDir = (string) ($courseInfo['code'] ?? '');
 
                 $rew = ChamiloHelper::rewriteLegacyCourseUrlsWithMap(
                     $raw,
@@ -1765,7 +1754,7 @@ class CourseRestorer
         $catRepo = Container::getForumCategoryRepository();
 
         /** @var CourseEntity|null $courseEntity */
-        $courseEntity = api_get_course_entity($this->destination_course_id);
+        $courseEntity = $this->destinationCourse();
         if (!$courseEntity instanceof CourseEntity) {
             $this->dlog('restore_forum_category: missing destination course entity', [
                 'course_id' => (int) $this->destination_course_id,
@@ -1775,7 +1764,7 @@ class CourseRestorer
         }
 
         /** @var SessionEntity|null $sessionEntity */
-        $sessionEntity = $session_id ? api_get_session_entity((int) $session_id) : null;
+        $sessionEntity = $session_id ? Container::getSessionRepository()->find((int) $session_id) : null;
 
         $resolvedSid = (int) ($sessionEntity?->getId() ?? 0);
 
@@ -1965,7 +1954,7 @@ class CourseRestorer
         $forumRepo = Container::getForumRepository();
 
         /** @var CourseEntity|null $courseEntity */
-        $courseEntity = api_get_course_entity($this->destination_course_id);
+        $courseEntity = $this->destinationCourse();
         if (!$courseEntity instanceof CourseEntity) {
             $this->dlog('restore_forums: missing destination course entity', [
                 'course_id' => (int) $this->destination_course_id,
@@ -1975,7 +1964,7 @@ class CourseRestorer
         }
 
         /** @var SessionEntity|null $sessionEntity */
-        $sessionEntity = $sessionId ? api_get_session_entity((int) $sessionId) : null;
+        $sessionEntity = $sessionId ? Container::getSessionRepository()->find((int) $sessionId) : null;
         $resolvedSid = (int) ($sessionEntity?->getId() ?? 0);
 
         // Build category map from the forum-category bucket (source cat iid => destination cat iid).
@@ -2227,11 +2216,11 @@ class CourseRestorer
         $threadRepo = Container::getForumThreadRepository();
         $postRepo = Container::getForumPostRepository();
 
-        $course = api_get_course_entity($this->destination_course_id);
-        $session = api_get_session_entity((int) $sessionId);
+        $course = $this->destinationCourse();
+        $session = $this->sessionOrCurrent((int) $sessionId);
 
         // Fallback poster user (consistent with your current approach)
-        $user = api_get_user_entity($this->first_teacher_id);
+        $user = $this->userOrCurrent((int) $this->first_teacher_id);
 
         /** @var CForum|null $forum */
         $forum = $forumRepo->find($dstForumId);
@@ -2243,7 +2232,7 @@ class CourseRestorer
 
         $p = (array) $topicRes->obj;
 
-        $threadDate = $this->toUtcDateTime($p['thread_date'] ?? null) ?: new DateTime(api_get_utc_datetime(), new DateTimeZone('UTC'));
+        $threadDate = $this->toUtcDateTime($p['thread_date'] ?? null) ?: new DateTime('now', new DateTimeZone('UTC'));
 
         $thread = (new CForumThread())
             ->setTitle((string) ($p['thread_title'] ?? "Thread #$srcThreadId"))
@@ -2361,11 +2350,11 @@ class CourseRestorer
         $threadRepo = Container::getForumThreadRepository();
         $postRepo = Container::getForumPostRepository();
 
-        $course = api_get_course_entity($this->destination_course_id);
-        $session = api_get_session_entity((int) $sessionId);
+        $course = $this->destinationCourse();
+        $session = $this->sessionOrCurrent((int) $sessionId);
 
         // Fallback poster user (consistent with current approach)
-        $user = api_get_user_entity($this->first_teacher_id);
+        $user = $this->userOrCurrent((int) $this->first_teacher_id);
 
         $thread = $threadRepo->find($dstThreadId);
         $forum = $forumRepo->find($dstForumId);
@@ -2383,7 +2372,7 @@ class CourseRestorer
         $postText = (string) ($p['post_text'] ?? '');
         $postText = $this->rewriteHtmlForCourse($postText, (int) $sessionId, '[forums.post]');
 
-        $postDate = $this->toUtcDateTime($p['post_date'] ?? null) ?: new DateTime(api_get_utc_datetime(), new DateTimeZone('UTC'));
+        $postDate = $this->toUtcDateTime($p['post_date'] ?? null) ?: new DateTime('now', new DateTimeZone('UTC'));
 
         $status = (int) ($p['status'] ?? CForumPost::STATUS_VALIDATED);
         if (!\in_array($status, [CForumPost::STATUS_VALIDATED, CForumPost::STATUS_WAITING_MODERATION, CForumPost::STATUS_REJECTED], true)) {
@@ -2530,10 +2519,10 @@ class CourseRestorer
         $catRepo = Container::getLinkCategoryRepository();
 
         /** @var CourseEntity $course */
-        $course = api_get_course_entity((int) $this->destination_course_id);
+        $course = $this->destinationCourse();
 
         /** @var SessionEntity|null $session */
-        $session = $sessionId ? api_get_session_entity($sessionId) : null;
+        $session = $sessionId ? Container::getSessionRepository()->find($sessionId) : null;
 
         // Look for existing category under same course + session scope (by title)
         $existing = null;
@@ -2713,10 +2702,10 @@ class CourseRestorer
         $catRepo = Container::getLinkCategoryRepository();
 
         /** @var CourseEntity $course */
-        $course = api_get_course_entity((int) $this->destination_course_id);
+        $course = $this->destinationCourse();
 
         /** @var SessionEntity|null $session */
-        $session = $sessionId ? api_get_session_entity($sessionId) : null;
+        $session = $sessionId ? Container::getSessionRepository()->find($sessionId) : null;
 
         if (!\is_array($items)) {
             $this->dlog('restore_links: invalid bucket type, aborting', [
@@ -3013,8 +3002,8 @@ class CourseRestorer
         ]);
 
         $em = Container::getEntityManager();
-        $course = api_get_course_entity($this->destination_course_id);
-        $session = $sessionId ? api_get_session_entity($sessionId) : null;
+        $course = $this->destinationCourse();
+        $session = $sessionId ? Container::getSessionRepository()->find($sessionId) : null;
 
         $toolRepo = $em->getRepository(Tool::class);
         $cToolRepo = $em->getRepository(CTool::class);
@@ -3161,7 +3150,7 @@ class CourseRestorer
 
         // Base-course visibility only (export intentionally omits session tools).
         $sessionId = 0;
-        $course = $this->destination_course_entity ?: api_get_course_entity($this->destination_course_id);
+        $course = $this->destination_course_entity ?: $this->destinationCourse();
         if (!$course instanceof CourseEntity) {
             $this->dlog('restore_course_tools: destination course missing');
 
@@ -3271,7 +3260,7 @@ class CourseRestorer
             return;
         }
 
-        $course = $this->destination_course_entity ?: api_get_course_entity($this->destination_course_id);
+        $course = $this->destination_course_entity ?: $this->destinationCourse();
         if (!$course instanceof CourseEntity) {
             $this->dlog('restore_course_illustration: destination course missing');
 
@@ -3323,8 +3312,8 @@ class CourseRestorer
             }
         }
 
-        $userId = (int) ($this->first_teacher_id ?: api_get_user_id());
-        $user = api_get_user_entity($userId);
+        $userId = (int) ($this->first_teacher_id ?: $this->currentUserId());
+        $user = $this->userOrCurrent($userId);
         if (null === $user) {
             $this->dlog('restore_course_illustration: creator user missing', ['user_id' => $userId]);
 
@@ -3408,8 +3397,8 @@ class CourseRestorer
 
         /** @var EntityManagerInterface $em */
         $em = Container::getEntityManager();
-        $course = api_get_course_entity($this->destination_course_id);
-        $session = api_get_session_entity($sessionId);
+        $course = $this->destinationCourse();
+        $session = $this->sessionOrCurrent((int) $sessionId);
         $group = null;
         $eventRepo = Container::getCalendarEventRepository();
         $attachRepo = Container::getCalendarEventAttachmentRepository();
@@ -3740,8 +3729,8 @@ class CourseRestorer
                 ->setEvent($entity)
                 ->setParent($entity)
                 ->addCourseLink(
-                    api_get_course_entity($this->destination_course_id),
-                    api_get_session_entity(0),
+                    $this->destinationCourse(),
+                    $this->sessionOrCurrent(),
                     null
                 )
             ;
@@ -3803,11 +3792,7 @@ class CourseRestorer
         if (!$courseEntity instanceof CourseEntity) {
             $destinationCode = (string) ($this->destination_course_code ?? $this->destination_code ?? '');
             if ('' !== $destinationCode) {
-                $info = api_get_course_info($destinationCode);
-                $resolvedId = (int) ($info['real_id'] ?? $info['id'] ?? 0);
-                if ($resolvedId > 0) {
-                    $courseEntity = $em->find(CourseEntity::class, $resolvedId);
-                }
+                $courseEntity = Container::getCourseRepository()->findOneByCode($destinationCode);
             }
         }
 
@@ -3822,7 +3807,7 @@ class CourseRestorer
 
         $sessionEntity = null;
         if ($sessionId > 0) {
-            $sessionEntity = api_get_session_entity($sessionId);
+            $sessionEntity = Container::getSessionRepository()->find($sessionId);
         }
 
         $groupEntity = null;
@@ -4186,11 +4171,7 @@ class CourseRestorer
         if (!$courseEntity instanceof CourseEntity) {
             $destinationCode = (string) ($this->destination_course_code ?? $this->destination_code ?? '');
             if ('' !== $destinationCode) {
-                $info = api_get_course_info($destinationCode);
-                $resolvedId = (int) ($info['real_id'] ?? $info['id'] ?? 0);
-                if ($resolvedId > 0) {
-                    $courseEntity = $em->find(CourseEntity::class, $resolvedId);
-                }
+                $courseEntity = Container::getCourseRepository()->findOneByCode($destinationCode);
             }
         }
 
@@ -4203,7 +4184,7 @@ class CourseRestorer
             return;
         }
 
-        $sessionEntity = $sessionId > 0 ? api_get_session_entity($sessionId) : null;
+        $sessionEntity = $sessionId > 0 ? Container::getSessionRepository()->find($sessionId) : null;
         $groupEntity = null;
 
         $annRepo = Container::getAnnouncementRepository();
@@ -4646,10 +4627,10 @@ class CourseRestorer
         $resources = $this->course->resources;
 
         /** @var CourseEntity $courseEntity */
-        $courseEntity = api_get_course_entity($this->destination_course_id);
+        $courseEntity = $this->destinationCourse();
 
         /** @var SessionEntity|null $sessionEntity */
-        $sessionEntity = !empty($session_id) ? api_get_session_entity((int) $session_id) : api_get_session_entity();
+        $sessionEntity = $this->sessionOrCurrent((int) $session_id);
 
         // Safe wrapper around rewriteHtmlForCourse
         $rw = function (?string $html, string $dbgTag = 'QZ') use ($session_id) {
@@ -4710,7 +4691,7 @@ class CourseRestorer
 
             $linkSession = $respect_base_content
                 ? $sessionEntity
-                : (!empty($session_id) ? $sessionEntity : api_get_session_entity());
+                : (!empty($session_id) ? $sessionEntity : $this->sessionOrCurrent());
 
             $entity = (new CQuiz())
                 ->setParent($courseEntity)
@@ -5027,10 +5008,10 @@ class CourseRestorer
         }
 
         /** @var CourseEntity $courseEntity */
-        $courseEntity = api_get_course_entity($this->destination_course_id);
+        $courseEntity = $this->destinationCourse();
 
         /** @var SessionEntity|null $sessionEntity */
-        $sessionEntity = !empty($session_id) ? api_get_session_entity((int) $session_id) : api_get_session_entity();
+        $sessionEntity = $this->sessionOrCurrent((int) $session_id);
 
         // Use the wrapped object when available.
         $question = isset($wrapper->obj) ? $wrapper->obj : $wrapper;
@@ -5249,10 +5230,10 @@ class CourseRestorer
         $surveyRepo = Container::getSurveyRepository();
 
         /** @var CourseEntity $courseEntity */
-        $courseEntity = api_get_course_entity($this->destination_course_id);
+        $courseEntity = $this->destinationCourse();
 
         /** @var SessionEntity|null $sessionEntity */
-        $sessionEntity = $sessionId ? api_get_session_entity((int) $sessionId) : null;
+        $sessionEntity = $sessionId ? Container::getSessionRepository()->find((int) $sessionId) : null;
 
         $sid = (int) ($sessionEntity?->getId() ?? 0);
 
@@ -5553,7 +5534,7 @@ class CourseRestorer
             return 0;
         }
 
-        $sid = (int) ($sid ?? api_get_session_id());
+        $sid = (int) ($sid ?? Container::getCidReqHelper()->getSessionId());
 
         $rewrite = function (?string $html, string $tag = '') use ($sid) {
             if (null === $html || '' === $html) {
@@ -5633,12 +5614,12 @@ class CourseRestorer
             return;
         }
 
-        $course = api_get_course_entity((int) $this->destination_course_id);
+        $course = $this->destinationCourse();
         if (!$course instanceof CourseEntity) {
             throw new RuntimeException('Destination course not found while restoring learning path categories.');
         }
 
-        $session = $sessionId > 0 ? api_get_session_entity($sessionId) : null;
+        $session = $sessionId > 0 ? Container::getSessionRepository()->find($sessionId) : null;
         $repository = Container::getLpCategoryRepository();
         $reuseExisting = true === ($this->tool_copy_settings['learnpath_category']['reuse_existing'] ?? false);
 
@@ -5767,15 +5748,15 @@ class CourseRestorer
             return;
         }
 
-        $courseEntity = api_get_course_entity((int) $courseInfo['real_id']);
+        $courseEntity = Container::getCourseRepository()->find((int) $courseInfo['real_id']);
         if (!$courseEntity) {
-            error_log($logp.'api_get_course_entity failed');
+            error_log($logp.'destination course not found');
 
             return;
         }
 
         $sid = property_exists($this, 'current_session_id') ? (int) $this->current_session_id : 0;
-        $session = api_get_session_entity($sid);
+        $session = $this->sessionOrCurrent((int) $sid);
 
         $entries = [];
 
@@ -5808,8 +5789,8 @@ class CourseRestorer
         $recover = function () use (&$em, &$courseEntity, &$session, &$lpTop, $docRepo, $courseInfo, $sid): void {
             $this->reopenEntityManagerIfClosed();
             $em = Container::getEntityManager();
-            $courseEntity = api_get_course_entity((int) $courseInfo['real_id']);
-            $session = api_get_session_entity($sid);
+            $courseEntity = Container::getCourseRepository()->find((int) $courseInfo['real_id']);
+            $session = $this->sessionOrCurrent((int) $sid);
             $lpTop = $docRepo->ensureLearningPathSystemFolder($courseEntity, $session);
         };
 
@@ -6236,14 +6217,14 @@ class CourseRestorer
         // Create LP + items with resolved paths to new destination iids ---
         $em = Container::getEntityManager();
 
-        $courseEnt = api_get_course_entity((int) $this->destination_course_id);
+        $courseEnt = $this->destinationCourse();
         if (!$courseEnt) {
             $this->dlog('LP: destination course entity not found', ['course_id' => (int) $this->destination_course_id]);
 
             return;
         }
 
-        $sessionEnt = api_get_session_entity((int) $session_id);
+        $sessionEnt = $this->sessionOrCurrent((int) $session_id);
         $lpRepo = Container::getLpRepository();
         $lpItemRepo = Container::getLpItemRepository();
         $docRepo = Container::getDocumentRepository();
@@ -7086,10 +7067,10 @@ class CourseRestorer
         $em = Container::getEntityManager();
 
         /** @var CourseEntity $course */
-        $course = api_get_course_entity((int) $this->destination_course_id);
+        $course = $this->destinationCourse();
 
         /** @var SessionEntity|null $session */
-        $session = $sessionId ? api_get_session_entity($sessionId) : null;
+        $session = $sessionId ? Container::getSessionRepository()->find($sessionId) : null;
 
         /** @var CGlossaryRepository $repo */
         $repo = $em->getRepository(CGlossary::class);
@@ -7361,7 +7342,7 @@ class CourseRestorer
         $discussionRepo = $em->getRepository(CWikiDiscuss::class);
 
         /** @var CourseEntity|null $courseEntity */
-        $courseEntity = api_get_course_entity($this->destination_course_id);
+        $courseEntity = $this->destinationCourse();
         if (!$courseEntity instanceof CourseEntity) {
             $this->dlog('restore_wiki: missing destination course entity', [
                 'course_id' => (int) $this->destination_course_id,
@@ -7371,7 +7352,7 @@ class CourseRestorer
         }
 
         /** @var SessionEntity|null $sessionEntity */
-        $sessionEntity = $sessionId ? api_get_session_entity((int) $sessionId) : null;
+        $sessionEntity = $sessionId ? Container::getSessionRepository()->find((int) $sessionId) : null;
 
         $cid = (int) $this->destination_course_id;
         $sid = (int) ($sessionEntity?->getId() ?? 0);
@@ -7516,7 +7497,7 @@ class CourseRestorer
                 $version = (int) ($src->version ?? 1);
 
                 $groupId = 0;
-                $userId = (int) ($src->user_id ?? $src->userId ?? api_get_user_id());
+                $userId = (int) ($src->user_id ?? $src->userId ?? $this->currentUserId());
 
                 $srcPageId = (int) ($src->page_id ?? $src->pageId ?? 0);
                 if ($srcPageId <= 0) {
@@ -7734,13 +7715,13 @@ class CourseRestorer
                 $wiki->setScore(isset($src->score) ? (int) $src->score : 0);
                 $wiki->setLinksto((string) ($src->linksto ?? ''));
                 $wiki->setTag((string) ($src->tag ?? ''));
-                $wiki->setUserIp((string) ($src->user_ip ?? api_get_real_ip()));
+                $wiki->setUserIp((string) ($src->user_ip ?? Container::getRequest()?->getClientIp() ?? '127.0.0.1'));
 
                 if (method_exists($wiki, 'setParent')) {
                     $wiki->setParent($courseEntity);
                 }
                 if (method_exists($wiki, 'setCreator')) {
-                    $wiki->setCreator(api_get_user_entity());
+                    $wiki->setCreator($this->userOrCurrent());
                 }
 
                 $groupEntity = null;
@@ -7846,7 +7827,7 @@ class CourseRestorer
                         $discussion = new CWikiDiscuss();
                         $discussion->setCId($cid);
                         $discussion->setPublicationId($destPageId);
-                        $discussion->setUsercId((int) ($discussionData['user_id'] ?? api_get_user_id()));
+                        $discussion->setUsercId((int) ($discussionData['user_id'] ?? $this->currentUserId()));
                         $discussion->setComment((string) ($discussionData['comment'] ?? ''));
                         $discussion->setPScore((string) ($discussionData['score'] ?? '-'));
 
@@ -7919,7 +7900,7 @@ class CourseRestorer
         $em = Container::getEntityManager();
 
         /** @var CourseEntity|null $courseEntity */
-        $courseEntity = api_get_course_entity($this->destination_course_id);
+        $courseEntity = $this->destinationCourse();
         if (!$courseEntity instanceof CourseEntity) {
             $this->debug && error_log('COURSE_DEBUG: restore_attendance: missing destination course entity.');
 
@@ -7927,7 +7908,7 @@ class CourseRestorer
         }
 
         /** @var SessionEntity|null $sessionEntity */
-        $sessionEntity = $sessionId ? api_get_session_entity((int) $sessionId) : null;
+        $sessionEntity = $sessionId ? Container::getSessionRepository()->find((int) $sessionId) : null;
         $repo = Container::getAttendanceRepository();
         $findExisting = function (string $title) use ($repo, $courseEntity, $sessionEntity): ?CAttendance {
             $qb = $repo->createQueryBuilder('resource')
@@ -8056,7 +8037,7 @@ class CourseRestorer
                     ;
 
                     $a->setParent($courseEntity);
-                    $a->setCreator(api_get_user_entity());
+                    $a->setCreator($this->userOrCurrent());
                     $a->addCourseLink($courseEntity, $sessionEntity);
 
                     $repo->create($a);
@@ -8150,7 +8131,7 @@ class CourseRestorer
         $em = Container::getEntityManager();
 
         /** @var CourseEntity|null $courseEntity */
-        $courseEntity = api_get_course_entity($this->destination_course_id);
+        $courseEntity = $this->destinationCourse();
         if (!$courseEntity instanceof CourseEntity) {
             $this->debug && error_log('COURSE_DEBUG: restore_thematic: missing destination course entity.');
 
@@ -8158,7 +8139,7 @@ class CourseRestorer
         }
 
         /** @var SessionEntity|null $sessionEntity */
-        $sessionEntity = $sessionId ? api_get_session_entity((int) $sessionId) : null;
+        $sessionEntity = $sessionId ? Container::getSessionRepository()->find((int) $sessionId) : null;
         $repo = Container::getThematicRepository();
         $findExisting = function (string $title) use ($repo, $courseEntity, $sessionEntity): ?CThematic {
             $qb = $repo->createQueryBuilder('resource')
@@ -8270,7 +8251,7 @@ class CourseRestorer
                     ;
 
                     $thematic->setParent($courseEntity);
-                    $thematic->setCreator(api_get_user_entity());
+                    $thematic->setCreator($this->userOrCurrent());
                     $thematic->addCourseLink($courseEntity, $sessionEntity);
 
                     $repo->create($thematic);
@@ -8486,22 +8467,12 @@ class CourseRestorer
         }
 
         // Resolve destination course entity safely.
-        $courseEntity = api_get_course_entity((int) $this->destination_course_id);
-        if (!$courseEntity instanceof CourseEntity) {
-            $destinationCourseId = (int) ($this->destination_course_id ?? 0);
-            if ($destinationCourseId > 0) {
-                $courseEntity = $em->find(CourseEntity::class, $destinationCourseId);
-            }
-        }
+        $courseEntity = $this->destinationCourse();
 
         if (!$courseEntity instanceof CourseEntity) {
             $destinationCode = (string) ($this->destination_course_code ?? $this->destination_code ?? '');
             if ('' !== $destinationCode) {
-                $info = api_get_course_info($destinationCode);
-                $resolvedId = (int) ($info['real_id'] ?? $info['id'] ?? 0);
-                if ($resolvedId > 0) {
-                    $courseEntity = $em->find(CourseEntity::class, $resolvedId);
-                }
+                $courseEntity = Container::getCourseRepository()->findOneByCode($destinationCode);
             }
         }
 
@@ -8514,7 +8485,7 @@ class CourseRestorer
             return;
         }
 
-        $sessionEntity = $sessionId ? api_get_session_entity((int) $sessionId) : null;
+        $sessionEntity = $sessionId ? Container::getSessionRepository()->find((int) $sessionId) : null;
 
         /** @var CAssignmentRepository $pubRepo */
         $pubRepo = Container::getAssignmentRepository();
@@ -8727,9 +8698,9 @@ class CourseRestorer
 
                 $creatorId = (int) ($p['user_id'] ?? 0);
                 if ($creatorId <= 0) {
-                    $creatorId = (int) api_get_user_id();
+                    $creatorId = $this->currentUserId();
                 }
-                $creatorRef = $em->getReference(\Chamilo\CoreBundle\Entity\User::class, $creatorId);
+                $creatorRef = $em->getReference(UserEntity::class, $creatorId);
 
                 // Strict exists check: session-only must NOT match base (session NULL).
                 $existing = $findExistingStrict($title);
@@ -9013,8 +8984,8 @@ class CourseRestorer
             return '';
         }
 
-        $courseEntity = api_get_course_entity($this->destination_course_id);
-        $sessionEntity = $sessionId ? api_get_session_entity($sessionId) : null;
+        $courseEntity = $this->destinationCourse();
+        $sessionEntity = $sessionId ? Container::getSessionRepository()->find($sessionId) : null;
         $groupEntity = null;
 
         $docRepo = Container::getDocumentRepository();
@@ -9602,7 +9573,7 @@ class CourseRestorer
         $target = rtrim($srcRoot, '/').'/'.$targetRel;
         $targetDir = \dirname($target);
 
-        if (!is_dir($targetDir) && !@mkdir($targetDir, api_get_permissions_for_new_directories(), true) && !is_dir($targetDir)) {
+        if (!is_dir($targetDir) && !@mkdir($targetDir, CourseArchiver::getDirectoryPermissions(), true) && !is_dir($targetDir)) {
             $DBG('html.rewrite.zip.mkdir_failed', [
                 'rel' => $targetRel,
                 'targetDir' => $targetDir,
@@ -9627,7 +9598,7 @@ class CourseRestorer
             $aliasDir = \dirname($aliasTarget);
 
             if (!is_dir($aliasDir)) {
-                @mkdir($aliasDir, api_get_permissions_for_new_directories(), true);
+                @mkdir($aliasDir, CourseArchiver::getDirectoryPermissions(), true);
             }
 
             if (!is_file($aliasTarget)) {
@@ -10162,13 +10133,13 @@ class CourseRestorer
         $em = Container::getEntityManager();
 
         /** @var Course $courseEntity */
-        $courseEntity = api_get_course_entity($this->destination_course_id);
+        $courseEntity = $this->destinationCourse();
 
         /** @var SessionEntity|null $sessionEntity */
-        $sessionEntity = $sessionId ? api_get_session_entity($sessionId) : null;
+        $sessionEntity = $sessionId ? Container::getSessionRepository()->find($sessionId) : null;
 
-        /** @var User $currentUser */
-        $currentUser = api_get_user_entity();
+        /** @var UserEntity $currentUser */
+        $currentUser = $this->userOrCurrent();
 
         $catRepo = $em->getRepository(GradebookCategory::class);
 
@@ -10924,6 +10895,44 @@ class CourseRestorer
      * Unlike resetDoctrineIfClosed(), leaves an open entity manager as it is: clearing it would detach
      * the entities the next restore steps still use (the destination course, for instance).
      */
+    private function currentUserId(): int
+    {
+        return Container::$container->get(UserHelper::class)->getCurrentId();
+    }
+
+    /**
+     * Read again each time: the entity manager is cleared or reopened between two tools.
+     */
+    private function userOrCurrent(int $userId = 0): ?UserEntity
+    {
+        return Container::getUserRepository()->find($userId ?: $this->currentUserId());
+    }
+
+    private function currentCourse(): ?CourseEntity
+    {
+        return Container::getCidReqHelper()->getDoctrineCourseEntity();
+    }
+
+    /**
+     * The course being restored, or the course of the request before restore() resolved it.
+     */
+    private function destinationCourse(): ?CourseEntity
+    {
+        return empty($this->destination_course_id)
+            ? $this->currentCourse()
+            : Container::getCourseRepository()->find((int) $this->destination_course_id);
+    }
+
+    /**
+     * Without an id it is the session of the request: a course restored inside a session stays in it.
+     */
+    private function sessionOrCurrent(int $sessionId = 0): ?SessionEntity
+    {
+        return 0 === $sessionId
+            ? Container::getCidReqHelper()->getDoctrineSessionEntity()
+            : Container::getSessionRepository()->find($sessionId);
+    }
+
     private function reopenEntityManagerIfClosed(): void
     {
         if (!Container::getEntityManager()->isOpen()) {
@@ -10963,7 +10972,7 @@ class CourseRestorer
         } catch (Throwable $e) {
         }
 
-        return rtrim(api_get_path(SYS_ARCHIVE_PATH), '/').'/course_backups';
+        return rtrim(Container::getCacheDir(), '/').'/course_backups';
     }
 
     /**

@@ -20,6 +20,7 @@ use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\PortfolioCommentRepository;
 use Chamilo\CoreBundle\Repository\Node\PortfolioRepository;
 use Chamilo\CoreBundle\Settings\SettingsManager;
+use Chamilo\CourseBundle\Settings\SettingsCourseManager;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -45,6 +46,7 @@ final readonly class PortfolioDetailsProvider implements ProviderInterface
         private SettingsManager $settingsManager,
         private CidReqHelper $cidReqHelper,
         private CourseUserListHelper $courseUserList,
+        private SettingsCourseManager $courseSettings,
     ) {}
 
     /**
@@ -281,10 +283,6 @@ final readonly class PortfolioDetailsProvider implements ProviderInterface
 
     private function getCourseSettingInt(string $variable, Course $course): int
     {
-        if (!\function_exists('api_get_course_setting') || !\function_exists('api_get_course_info')) {
-            return 0;
-        }
-
-        return max(0, (int) api_get_course_setting($variable, api_get_course_info($course->getCode())));
+        return max(0, (int) $this->courseSettings->getSettingOfCourse((int) $course->getId(), $variable));
     }
 }

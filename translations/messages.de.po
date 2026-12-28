@@ -48941,3 +48941,11 @@ msgstr "Begriffe"
 msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 msgstr "Glossarvorschläge mit KI generieren, das Ergebnis prüfen/bearbeiten und anschließend in das Kursglossar importieren."
 
+msgid "Highlighted in the gradebook"
+msgstr "Markierung im Notenbuch"
+
+msgid "Yellow"
+msgstr "Gelb"
+
+msgid "Green"
+msgstr "Grün"

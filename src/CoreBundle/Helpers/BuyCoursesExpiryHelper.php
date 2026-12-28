@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Helpers;
 
 use BuyCoursesPlugin;
+use Chamilo\CoreBundle\Framework\Container;
 use DateTimeImmutable;
 use DateTimeZone;
 use Doctrine\DBAL\Connection;
@@ -577,7 +578,7 @@ final class BuyCoursesExpiryHelper
     private function getSettingForCurrentAccessUrl(string $variable): ?string
     {
         $accessUrlId = $this->accessUrlId
-            ?? (\function_exists('api_get_current_access_url_id') ? api_get_current_access_url_id() : 1);
+            ?? (null !== Container::$container ? Container::getAccessUrlUtil()->getCurrentId() : 1);
 
         $rows = $this->connection->fetchAllAssociative(
             'SELECT access_url, selected_value, access_url_locked, access_url_changeable

@@ -4,14 +4,16 @@
 
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Message;
-use Chamilo\CoreBundle\Entity\MessageAttachment;
 use Chamilo\CoreBundle\Entity\MessageRelUser;
 use Chamilo\CoreBundle\Entity\SocialPost;
 use Chamilo\CoreBundle\Entity\SocialPostFeedback;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Framework\Container;
-use Chamilo\CoreBundle\Service\Message\MessageEmailOpenTrackingService;
+use Chamilo\CoreBundle\Helpers\MessageHelper;
+use Chamilo\CoreBundle\Service\Mailer\MailQueueReader;
+use Chamilo\CoreBundle\Service\Message\OutgoingMessage;
+use Chamilo\CoreBundle\Service\User\UserAccountNotifier;
 use ChamiloSession as Session;
 use Doctrine\Common\Collections\Criteria;
 use Doctrine\ORM\QueryBuilder;
@@ -174,7 +176,7 @@ class MessageManager
      * @param bool   $checkCurrentAudioId
      * @param bool   $forceTitleWhenSendingEmail force the use of $title as subject instead of "You have a new message"
      *
-     * @return bool
+     * @return false|int id of the message, false when it is not sent
      */
     public static function send_message(
         $receiverUserId,
@@ -196,355 +198,81 @@ class MessageManager
         $sendEmailNotification = true,
         bool $massMailing = false
     ) {
-        $group_id = (int) $group_id;
-        $receiverUserId = (int) $receiverUserId;
-        $parent_id = (int) $parent_id;
-        $editMessageId = (int) $editMessageId;
-        $topic_id = (int) $topic_id;
-        $user_sender_id = empty($sender_id) ? api_get_user_id() : (int) $sender_id;
-
-        if (empty($user_sender_id) || empty($receiverUserId)) {
+        $senderId = empty($sender_id) ? api_get_user_id() : (int) $sender_id;
+        if (empty($senderId) || empty($receiverUserId)) {
             return false;
         }
-
-        $userSender = api_get_user_entity($user_sender_id);
-        if (null === $userSender) {
+        if (null === api_get_user_entity($senderId)) {
             Display::addFlash(Display::return_message(get_lang('This user doesn\'t exist'), 'warning'));
 
             return false;
         }
+        if (empty($subject) && empty($group_id)) {
+            Display::addFlash(Display::return_message(get_lang('You should write a subject'), 'warning'));
 
-        $userRecipient = api_get_user_entity($receiverUserId);
-
-        if (null === $userRecipient) {
             return false;
         }
 
-        // Disabling messages for inactive users.
-        if (!$userRecipient->isActive()) {
-            return false;
+        foreach ($attachments as $key => $attachment) {
+            $attachments[$key]['comment'] = $fileCommentList[$key] ?? '';
         }
-
-        // Email notifications are enabled by default, but can be explicitly disabled (e.g., inbox copy after registration).
-        $sendEmail = true;
-        if (false === (bool) $sendEmailNotification) {
-            $sendEmail = false;
-        }
-
-        // Disabling messages depending the pausetraining plugin (only relevant if email notifications are enabled).
-        $allowPauseFormation =
-            $sendEmail &&
-            PauseTraining::create()->isEnabled() &&
-            'true' === api_get_plugin_setting('PauseTraining', 'allow_users_to_edit_pause_formation');
-
-        if ($allowPauseFormation) {
-            $extraFieldValue = new ExtraFieldValue('user');
-            $disableEmails = $extraFieldValue->get_values_by_handler_and_field_variable(
-                $receiverUserId,
-                'disable_emails'
-            );
-
-            // User doesn't want email notifications but chamilo inbox still available.
-            if (!empty($disableEmails) &&
-                isset($disableEmails['value']) && 1 === (int) $disableEmails['value']
-            ) {
-                $sendEmail = false;
-            }
-
-            if ($sendEmail) {
-                // Check if user pause his formation.
-                $pause = $extraFieldValue->get_values_by_handler_and_field_variable(
-                    $receiverUserId,
-                    'pause_formation'
-                );
-                if (!empty($pause) && isset($pause['value']) && 1 === (int) $pause['value']) {
-                    $startDate = $extraFieldValue->get_values_by_handler_and_field_variable(
-                        $receiverUserId,
-                        'start_pause_date'
-                    );
-                    $endDate = $extraFieldValue->get_values_by_handler_and_field_variable(
-                        $receiverUserId,
-                        'end_pause_date'
-                    );
-
-                    if (!empty($startDate) && isset($startDate['value']) && !empty($startDate['value']) &&
-                        !empty($endDate) && isset($endDate['value']) && !empty($endDate['value'])
-                    ) {
-                        $now = time();
-                        $start = api_strtotime($startDate['value']);
-                        $end = api_strtotime($endDate['value']);
-
-                        if ($now > $start && $now < $end) {
-                            $sendEmail = false;
-                        }
-                    }
-                }
-            }
-        }
-
-        $totalFileSize = 0;
-        $attachmentList = [];
-        if (is_array($attachments)) {
-            $counter = 0;
-            foreach ($attachments as $attachment) {
-                $attachment['comment'] = $fileCommentList[$counter] ?? '';
-                $fileSize = $attachment['size'] ?? 0;
-                if (is_array($fileSize)) {
-                    foreach ($fileSize as $size) {
-                        $totalFileSize += $size;
-                    }
-                } else {
-                    $totalFileSize += $fileSize;
-                }
-                $attachmentList[] = $attachment;
-                $counter++;
-            }
-        }
-
         if ($checkCurrentAudioId) {
             // Add the audio file as an attachment
             $audio = Session::read('current_audio');
-            if (!empty($audio) && isset($audio['name']) && !empty($audio['name'])) {
-                $audio['comment'] = 'audio_message';
-                // create attachment from audio message
-                $attachmentList[] = $audio;
+            if (!empty($audio['name'])) {
+                $attachments[] = ['comment' => 'audio_message'] + $audio;
             }
         }
 
-        // Validating fields
-        if (empty($subject) && empty($group_id)) {
-            Display::addFlash(
-                Display::return_message(
-                    get_lang('You should write a subject'),
-                    'warning'
-                )
-            );
+        $files = [];
+        $comments = [];
+        $emailFiles = [];
+        $totalSize = 0;
+        foreach ($attachments as $attachment) {
+            $size = $attachment['size'] ?? 0;
+            $totalSize += is_array($size) ? array_sum($size) : $size;
+            $emailFiles[] = ['path' => $attachment['tmp_name'] ?? '', 'filename' => $attachment['name'] ?? ''];
+            $file = 0 === ($attachment['error'] ?? 0) ? self::getUploadedFile($attachment) : null;
+            if (null !== $file) {
+                $files[] = $file;
+                $comments[] = $attachment['comment'];
+            }
+        }
+        $maxSize = (int) api_get_setting('message_max_upload_filesize');
+        if ($totalSize > $maxSize) {
+            Display::addFlash(Display::return_message(
+                sprintf(
+                    get_lang('Files size exceeds'),
+                    \Chamilo\CoreBundle\Helpers\FormatHelper::formatFileSize($maxSize)
+                ),
+                'warning'
+            ));
 
             return false;
-        } elseif ($totalFileSize > (int) api_get_setting('message_max_upload_filesize')) {
-            $warning = sprintf(
-                get_lang('Files size exceeds'),
-                \Chamilo\CoreBundle\Helpers\FormatHelper::formatFileSize(api_get_setting('message_max_upload_filesize'))
-            );
-
-            Display::addFlash(Display::return_message($warning, 'warning'));
-
-            return false;
         }
 
-        $em = Database::getManager();
-        $repo = $em->getRepository(Message::class);
-        $parent = null;
-        if (!empty($parent_id)) {
-            $parent = $repo->find($parent_id);
-        }
+        $messageId = Container::$container->get(MessageHelper::class)->send(new OutgoingMessage(
+            (int) $receiverUserId,
+            (string) $subject,
+            (string) $content,
+            $senderId,
+            (bool) $directMessage,
+            (bool) $sendEmailNotification,
+            $massMailing,
+            $files,
+            $comments,
+            $emailFiles,
+            null === $msgType ? null : (int) $msgType,
+            (int) $group_id,
+            (int) $parent_id,
+            (int) $editMessageId,
+            (int) $topic_id,
+            (int) $forwardId,
+            (bool) $forceTitleWhenSendingEmail,
+            $baseUrl
+        ));
 
-        // Just in case we replace the and \n and \n\r while saving in the DB
-        if (!empty($receiverUserId) || !empty($group_id)) {
-            // message for user friend
-            //@todo it's possible to edit a message? yes, only for groups
-            if (!empty($editMessageId)) {
-                $message = $repo->find($editMessageId);
-                if (null === $message
-                    || Message::MESSAGE_TYPE_GROUP !== $message->getMsgType()
-                    || $group_id !== (int) $message->getGroup()?->getId()
-                    || !($user_sender_id === (int) $message->getSender()?->getId()
-                        || api_is_platform_admin()
-                        || Container::getUsergroupRepository()->isGroupModerator($group_id, $user_sender_id))
-                ) {
-                    return false;
-                }
-                if (null !== $message) {
-                    $message->setTitle($subject);
-                    $message->setContent($content);
-                    $em->persist($message);
-                    $em->flush();
-                }
-                $messageId = $editMessageId;
-            } else {
-                // A new group message: the sender must actually belong to that group (is_group_member()
-                // also lets a platform admin through), and a reply must stay inside its own group's
-                // thread -- otherwise any logged-in user could post into (or attach a reply under) a
-                // group id taken straight from the request, closed groups included.
-                if (!empty($group_id)
-                    && (!(new UserGroupModel())->is_group_member($group_id, $user_sender_id)
-                        || (null !== $parent && $group_id !== (int) $parent->getGroup()?->getId()))
-                ) {
-                    return false;
-                }
-
-                $group = Container::getUsergroupRepository()->find($group_id);
-
-                $message = (new Message())
-                    ->setSender($userSender)
-                    ->addReceiverTo($userRecipient)
-                    ->setTitle($subject)
-                    ->setContent($content)
-                    ->setGroup($group)
-                    ->setParent($parent)
-                ;
-
-                if (isset($msgType)) {
-                    $message->setMsgType($msgType);
-                }
-
-                $em->persist($message);
-                $em->flush();
-                $messageId = $message->getId();
-            }
-
-            // Forward also message attachments.
-            if (!empty($forwardId)) {
-                $forwardMessage = $repo->find($forwardId);
-                if (null !== $forwardMessage) {
-                    $forwardAttachments = $forwardMessage->getAttachments();
-                    foreach ($forwardAttachments as $forwardAttachment) {
-                        $message->addAttachment($forwardAttachment);
-                    }
-                    $em->persist($message);
-                    $em->flush();
-                }
-            }
-
-            // Save attachment file for inbox messages
-            if (is_array($attachmentList)) {
-                foreach ($attachmentList as $attachment) {
-                    if (0 === ($attachment['error'] ?? 0)) {
-                        self::saveMessageAttachmentFile(
-                            $attachment,
-                            $attachment['comment'] ?? '',
-                            $message,
-                        );
-                    }
-                }
-            }
-
-            // Add the sender as a receiver with TYPE_SENDER
-            $messageRelUserRepository = $em->getRepository(MessageRelUser::class);
-            $existingRelation = $messageRelUserRepository->findOneBy([
-                'message' => $message,
-                'receiver' => $userSender,
-                'receiverType' => MessageRelUser::TYPE_SENDER
-            ]);
-
-            if (!$existingRelation) {
-                $messageRelUserSender = new MessageRelUser();
-                $messageRelUserSender->setMessage($message);
-                $messageRelUserSender->setReceiver($userSender);
-                $messageRelUserSender->setReceiverType(MessageRelUser::TYPE_SENDER);
-                $em->persist($messageRelUserSender);
-                $em->flush();
-            }
-
-            // Email notification (optional)
-            if ($sendEmail) {
-                $notification = new Notification();
-                $sender_info = api_get_user_info($user_sender_id);
-                $baseUrl = $baseUrl ?? api_get_path(WEB_PATH);
-                $contentForEmail = self::processRelativeLinks($content, $baseUrl);
-
-                // Add file attachment additional attributes
-                $attachmentAddedByMail = [];
-                foreach ($attachmentList as $attachment) {
-                    $attachmentAddedByMail[] = [
-                        'path' => $attachment['tmp_name'] ?? '',
-                        'filename' => $attachment['name'] ?? '',
-                    ];
-                }
-
-                if (empty($group_id)) {
-                    $type = Notification::NOTIFICATION_TYPE_MESSAGE;
-                    if ($directMessage) {
-                        $type = Notification::NOTIFICATION_TYPE_DIRECT_MESSAGE;
-                    }
-                    $trackingService = null;
-                    if (null !== Container::$container && Container::$container->has(MessageEmailOpenTrackingService::class)) {
-                        $trackingService = Container::$container->get(MessageEmailOpenTrackingService::class);
-                    }
-
-                    if ($trackingService instanceof MessageEmailOpenTrackingService) {
-                        $trackingService->prepareForMessageRecipient(
-                            (int) $messageId,
-                            (int) $receiverUserId,
-                            (string) $baseUrl
-                        );
-                    }
-
-                    try {
-                        $notification->saveNotification(
-                            $messageId,
-                            $type,
-                            [$receiverUserId],
-                            $subject,
-                            $contentForEmail,
-                            $sender_info,
-                            $attachmentAddedByMail,
-                            $forceTitleWhenSendingEmail,
-                            $baseUrl,
-                            $massMailing ? ['massMailing' => true] : []
-                        );
-                    } finally {
-                        $trackingService?->clearPreparedPixel();
-                    }
-                } else {
-                    $usergroup = new UserGroupModel();
-                    $group_info = $usergroup->get($group_id);
-                    $group_info['topic_id'] = $topic_id;
-                    $group_info['msg_id'] = $messageId;
-
-                    $user_list = $usergroup->get_users_by_group(
-                        $group_id,
-                        false,
-                        [],
-                        0,
-                        1000
-                    );
-
-                    // Add more context for group message subject
-                    $subjectGroup = sprintf(get_lang('There is a new message in group %s'), $group_info['title']);
-                    $new_user_list = [];
-                    foreach ($user_list as $user_data) {
-                        $new_user_list[] = $user_data['id'];
-                    }
-
-                    $groupPayload = [
-                        'group_info' => $group_info,
-                        'user_info' => $sender_info,
-                    ];
-
-                    $notification->saveNotification(
-                        $messageId,
-                        Notification::NOTIFICATION_TYPE_GROUP,
-                        $new_user_list,
-                        $subjectGroup,
-                        $contentForEmail,
-                        $groupPayload,
-                        $attachmentAddedByMail,
-                        $forceTitleWhenSendingEmail,
-                        $baseUrl,
-                        $massMailing ? ['massMailing' => true] : []
-                    );
-                }
-            }
-
-            return $messageId;
-        }
-
-        return false;
-    }
-
-    /**
-     * Converts relative URLs in href and src attributes to absolute URLs.
-     */
-    private static function processRelativeLinks(string $content, string $baseUrl): string
-    {
-        return preg_replace_callback(
-            '/(href|src)="(\/[^"]*)"/',
-            function ($matches) use ($baseUrl) {
-                return $matches[1] . '="' . rtrim($baseUrl, '/') . $matches[2] . '"';
-            },
-            $content
-        );
+        return 0 === $messageId ? false : $messageId;
     }
 
     /**
@@ -557,7 +285,7 @@ class MessageManager
      * @param bool   $uploadFiles        Do not upload files using the MessageManager class
      * @param array  $attachmentList
      *
-     * @return bool
+     * @return false|int id of the message, false when it is not sent
      */
     public static function send_message_simple(
         $receiverUserId,
@@ -604,12 +332,11 @@ class MessageManager
             $userInfo = api_get_user_info($receiverUserId);
             $drhList = UserManager::getHrmListFromUser($receiverUserId);
             if (!empty($drhList)) {
+                $message = sprintf(
+                        get_lang('Copy of message sent to %s'),
+                        $userInfo['complete_name']
+                    ).' <br />'.$message;
                 foreach ($drhList as $drhInfo) {
-                    $message = sprintf(
-                            get_lang('Copy of message sent to %s'),
-                            $userInfo['complete_name']
-                        ).' <br />'.$message;
-
                     self::send_message_simple(
                         $drhInfo['id'],
                         $subject,
@@ -627,86 +354,26 @@ class MessageManager
     }
 
     /**
-     * Saves a message attachment files.
+     * The file of the request with this name or, without one, a file with the "content" of the attachment.
      *
-     * @param array  $file    $_FILES['name']
-     * @param string $comment a comment about the uploaded file
+     * @param array $file as in $_FILES
      */
-    public static function saveMessageAttachmentFile($file, $comment, Message $message)
+    private static function getUploadedFile(array $file): ?UploadedFile
     {
-        // Try to add an extension to the file if it hasn't one
-        $type = $file['type'] ?? '';
-        if (empty($type)) {
-            $type = DocumentManager::file_get_mime_type($file['name']);
-        }
-        $new_file_name = add_ext_on_mime(stripslashes($file['name']), $type);
-
-        // user's file name
-        $fileName = $file['name'];
-        if (!filter_extension($new_file_name)) {
-            Display::addFlash(
-                Display::return_message(
-                    get_lang('File upload failed: this file extension or file type is prohibited'),
-                    'error'
-                )
-            );
-
-            return false;
-        }
-
-        $em = Database::getManager();
-        $attachmentRepo = Container::getMessageAttachmentRepository();
-
-        $attachment = (new MessageAttachment())
-            ->setSize($file['size'])
-            ->setPath($fileName)
-            ->setFilename($fileName)
-            ->setComment($comment)
-            ->setParent($message->getSender())
-            ->setMessage($message)
-        ;
-
-        $request = Container::getRequest();
-        $fileToUpload = null;
-
-        // Search for files inside the $_FILES, when uploading several files from the form.
-        if ($request->files->count()) {
-            $allFiles = $request->files->all();
-            $filesArray = array_key_exists('files', $allFiles) ? $allFiles['files'] : $allFiles;
-            /** @var UploadedFile|null $fileRequest */
-            foreach ($filesArray as $fileRequest) {
-                if (null === $fileRequest) {
-                    continue;
-                }
-                if ($fileRequest instanceof UploadedFile && $fileRequest->getClientOriginalName() === $file['name']) {
-                    $fileToUpload = $fileRequest;
-                    break;
-                }
+        $requestFiles = Container::getRequest()->files->all();
+        foreach ($requestFiles['files'] ?? $requestFiles as $requestFile) {
+            if ($requestFile instanceof UploadedFile && $requestFile->getClientOriginalName() === $file['name']) {
+                return $requestFile;
             }
         }
-
-        // If no found file, try with $file['content'].
-        if (null === $fileToUpload && isset($file['content'])) {
-            $handle = tmpfile();
-            fwrite($handle, $file['content']);
-            $meta = stream_get_meta_data($handle);
-            $fileToUpload = new UploadedFile($meta['uri'], $fileName, $file['type'], null, true);
+        if (!isset($file['content'])) {
+            return null;
         }
 
-        if (null !== $fileToUpload) {
-            $em->persist($attachment);
-            $attachmentRepo->addFile($attachment, $fileToUpload);
-            $attachment->addUserLink($message->getSender());
-            $receivers = $message->getReceivers();
-            foreach ($receivers as $receiver) {
-                $attachment->addUserLink($receiver->getReceiver());
-            }
-            $em->flush();
+        $path = (string) tempnam(sys_get_temp_dir(), 'message');
+        file_put_contents($path, $file['content']);
 
-            return true;
-        }
-
-        return false;
+        return new UploadedFile($path, $file['name'], $file['type'] ?? null, null, true);
     }
 
     /**
@@ -1517,76 +1184,7 @@ class MessageManager
      */
     public static function sendNotificationOfNewRegisteredUserApproval(User $user)
     {
-        $tplMailBody = new Template(
-            null,
-            false,
-            false,
-            false,
-            false,
-            false,
-            false
-        );
-        $tplMailBody->assign('user', $user);
-        $tplMailBody->assign('is_western_name_order', api_is_western_name_order());
-        $userId = $user->getId();
-        $url_edit = Display::url(
-            api_get_path(WEB_PATH).'admin/user-edit/'.$userId,
-            api_get_path(WEB_PATH).'admin/user-edit/'.$userId
-        );
-        $tplMailBody->assign(
-            'manageUrl',
-            $url_edit
-        );
-        // Get extra field values for this user and reformat the array
-        $extraFieldValues = new ExtraFieldValue('user');
-        $userExtraFields = $extraFieldValues->getAllValuesByItem($userId);
-        $values = [];
-        foreach ($userExtraFields as $field => $value) {
-            $values[$value['variable']] = $value['value'];
-        }
-        $tplMailBody->assign(
-            'extra',
-            $values
-        );
-        $layoutContent = '';
-        $emailbody = '';
-        $mailTemplateManager = new MailTemplateManager();
-        $templateText = $mailTemplateManager->getTemplateByType('new_user_mail_to_admin_approval.html.twig');
-        if (!empty($templateText)) {
-            // Stored mail templates are admin-edited and therefore untrusted: render
-            // them through a sandboxed Twig environment instead of compiling the raw
-            // string with the full application Twig (which would allow SSTI → RCE).
-            $emailbody = MailTemplateManager::renderSandboxedTemplate($templateText, $tplMailBody->params);
-        }
-        if (empty($emailbody)) {
-            $layoutContent = $tplMailBody->get_template('mail/new_user_mail_to_admin_approval.tpl');
-            $emailbody = $tplMailBody->fetch($layoutContent);
-        }
-
-        $emailsubject = '['.get_lang('Approval for new account').'] '.$user->getUsername();
-
-        if ('true' === api_get_setting('admin.send_inscription_notification_to_general_admin_only')) {
-            $email = api_get_setting('emailAdministrator');
-            $firstname = api_get_setting('administratorSurname');
-            $lastname = api_get_setting('administratorName');
-            api_mail_html("$firstname $lastname", $email, $emailsubject, $emailbody);
-        } else {
-            $admins = UserManager::get_all_administrators();
-            foreach ($admins as $admin_info) {
-                self::send_message(
-                    $admin_info['user_id'],
-                    $emailsubject,
-                    $emailbody,
-                    [],
-                    [],
-                    null,
-                    null,
-                    null,
-                    null,
-                    $userId
-                );
-            }
-        }
+        Container::$container->get(UserAccountNotifier::class)->askApproval($user);
     }
 
     /**
@@ -1601,57 +1199,7 @@ class MessageManager
      */
     public static function failedSentMailErrors()
     {
-        $base = api_get_path(SYS_ARCHIVE_PATH).'mail/';
-        $mailq = $base.'mailq';
-
-        if (!file_exists($mailq) || !is_readable($mailq)) {
-            return false;
-        }
-
-        $file = fopen($mailq, 'r');
-        $i = 1;
-        while (!feof($file)) {
-            $line = fgets($file);
-
-            if ('' == trim($line)) {
-                continue;
-            }
-
-            // Get the mail code, something like 1WBumL-0002xg-FF
-            if (preg_match('/(.*)\s((.*)-(.*)-(.*))\s<(.*)$/', $line, $codeMatches)) {
-                $mail_queue[$i]['code'] = $codeMatches[2];
-            }
-
-            $fullMail = $base.$mail_queue[$i]['code'];
-            $mailFile = fopen($fullMail, 'r');
-
-            // Get the reason of mail fail
-            $iX = 1;
-            while (!feof($mailFile)) {
-                $mailLine = fgets($mailFile);
-                //if ($iX == 4 && preg_match('/(.*):\s(.*)$/', $mailLine, $matches)) {
-                if (2 == $iX &&
-                    preg_match('/(.*)(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})\s(.*)/', $mailLine, $detailsMatches)
-                ) {
-                    $mail_queue[$i]['reason'] = $detailsMatches[3];
-                }
-                $iX++;
-            }
-
-            fclose($mailFile);
-
-            // Get the time of mail fail
-            if (preg_match('/^\s?(\d+)(\D+)\s+(.*)$/', $line, $timeMatches)) {
-                $mail_queue[$i]['time'] = $timeMatches[1].$timeMatches[2];
-            } elseif (preg_match('/^(\s+)((.*)@(.*))\s+(.*)$/', $line, $emailMatches)) {
-                $mail_queue[$i]['mail'] = $emailMatches[2];
-                $i++;
-            }
-        }
-
-        fclose($file);
-
-        return array_reverse($mail_queue);
+        return Container::$container->get(MailQueueReader::class)->getErrors();
     }
 
     /**
@@ -1781,10 +1329,7 @@ class MessageManager
         $subject,
         $message
     ) {
-        $admins = UserManager::get_all_administrators();
-        foreach ($admins as $admin) {
-            self::send_message_simple($admin['user_id'], $subject, $message, $senderId);
-        }
+        Container::$container->get(MessageHelper::class)->sendToAdministrators((string) $subject, (string) $message, (int) $senderId);
     }
 
     /**

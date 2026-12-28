@@ -12,7 +12,7 @@
         class="mb-4"
       >
         <h4 class="mb-2 font-semibold text-gray-90">
-          {{ section.name }}
+          {{ $t(section.name) }}
         </h4>
         <ul class="list-disc ps-5 text-sm text-gray-90">
           <li
@@ -38,7 +38,7 @@
       >
         <img
           :src="graphImage"
-          alt="Graph"
+          :alt="$t('Graph')"
           class="max-w-full max-h-96 mx-auto rounded"
         />
       </div>

@@ -203,17 +203,6 @@ trait PortfolioAccessHelperTrait
         return !$item->isDuplicatedInSession($session);
     }
 
-    private function isPersonalPortfolioItem(Portfolio $item): bool
-    {
-        foreach ($item->getResourceNode()->getResourceLinks() as $link) {
-            if ($link instanceof ResourceLink && ($link->getCourse() instanceof Course || $link->getSession() instanceof Session)) {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
     private function canViewPortfolioItem(
         Portfolio $item,
         User $currentUser,
@@ -237,7 +226,8 @@ trait PortfolioAccessHelperTrait
         // "Visible" means visible to the members of its course: without that course in the request,
         // only a personal item is shared.
         if (!$course instanceof Course) {
-            return Portfolio::VISIBILITY_VISIBLE === $item->getVisibility() && $this->isPersonalPortfolioItem($item);
+            return Portfolio::VISIBILITY_VISIBLE === $item->getVisibility()
+                && $this->canViewPortfolioItemOutsideCourse($item, $currentUser);
         }
 
         return match ($item->getVisibility()) {
@@ -252,6 +242,23 @@ trait PortfolioAccessHelperTrait
             ),
             default => false,
         };
+    }
+
+    /**
+     * "Visible" means visible to the members of the course when the item belongs to one, and to everyone when it does not.
+     */
+    private function canViewPortfolioItemOutsideCourse(Portfolio $item, User $currentUser): bool
+    {
+        $courseLinks = $item->getResourceNode()->getResourceLinks()->filter(
+            static fn (ResourceLink $link): bool => $link->getCourse() instanceof Course
+        );
+
+        return $courseLinks->isEmpty()
+            || $this->security->isGranted('ROLE_ADMIN')
+            || $courseLinks->exists(
+                fn (int|string $key, ResourceLink $link): bool => null === $link->getDeletedAt()
+                    && $this->isPortfolioCourseUser($currentUser, $link->getCourse(), $link->getSession())
+            );
     }
 
     private function canViewPortfolioComment(

@@ -20,11 +20,11 @@ class Cc13ExportConvert
      */
     public static function export($objCourse)
     {
-        $permDirs = api_get_permissions_for_new_directories();
+        $permDirs = CourseArchiver::getDirectoryPermissions();
         $backupDirectory = CourseArchiver::getBackupDir();
 
         // Create a temp directory
-        $backupDir = $backupDirectory.'CourseCC13Archiver_'.api_get_unique_id();
+        $backupDir = $backupDirectory.'CourseCC13Archiver_'.bin2hex(random_bytes(16));
 
         if (mkdir($backupDir, $permDirs, true)) {
             $converted = Cc13Convert::convert($backupDirectory, $backupDir, $objCourse);

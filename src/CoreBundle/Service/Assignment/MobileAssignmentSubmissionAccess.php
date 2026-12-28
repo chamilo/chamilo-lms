@@ -16,6 +16,7 @@ use Chamilo\CoreBundle\Security\Authorization\Voter\CourseVoter;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\CourseBundle\Repository\CAssignmentRepository;
+use Chamilo\CourseBundle\Settings\SettingsCourseManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
@@ -29,6 +30,7 @@ final readonly class MobileAssignmentSubmissionAccess
         private SettingsManager $settingsManager,
         private Security $security,
         private UserHelper $userHelper,
+        private SettingsCourseManager $courseSettings,
     ) {}
 
     /**
@@ -134,10 +136,7 @@ final readonly class MobileAssignmentSubmissionAccess
         $reviewed = $submission->getQualificatorId() > 0
             || null !== $submission->getDateOfQualification()
             || null !== $submission->getCorrection();
-        $courseSettingEnabled = 1 === (int) api_get_course_setting(
-            'student_delete_own_publication',
-            $course,
-        );
+        $courseSettingEnabled = 1 === (int) $this->courseSettings->getSettingOfCourse((int) $course->getId(), 'student_delete_own_publication');
         $editionBlocked = 'true' === $this->settingsManager->getSetting(
             'work.block_assignment_edition',
         );

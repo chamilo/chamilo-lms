@@ -16,13 +16,17 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UserAuthSource;
 use Chamilo\CoreBundle\Entity\Usergroup;
 use Chamilo\CoreBundle\Helpers\AuthenticationConfigHelper;
+use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\CourseUserLimitHelper;
+use Chamilo\CoreBundle\Helpers\DateTimeHelper;
 use Chamilo\CoreBundle\Helpers\LoginOnlyUrlAccessHelper;
 use Chamilo\CoreBundle\Helpers\UsernameHelper;
+use Chamilo\CoreBundle\Repository\LanguageRepository;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Repository\SessionRepository;
 use Chamilo\CoreBundle\Repository\TagRepository;
+use Chamilo\CoreBundle\Security\PasswordPolicyValidator;
 use Chamilo\CoreBundle\Service\Enrollment\CourseSubscriptionWriter;
 use Chamilo\CoreBundle\Service\Enrollment\SessionSubscriptionWriter;
 use Chamilo\CoreBundle\Service\Enrollment\UserCreationEnrollmentService;
@@ -76,6 +80,9 @@ final readonly class UserImportService
         private UserWriter $userWriter,
         private UserRoleOptions $userRoleOptions,
         private TagRepository $tagRepository,
+        private CidReqHelper $cidReqHelper,
+        private LanguageRepository $languageRepository,
+        private PasswordPolicyValidator $passwordPolicy,
     ) {}
 
     /**
@@ -215,8 +222,8 @@ final readonly class UserImportService
             if (!\in_array(UserAuthSource::PLATFORM, $auth, true)) {
                 $password = 'PLACEHOLDER';
             } elseif ('' === $password || !$this->enabled('security.admins_can_set_users_pass')) {
-                $password = api_generate_password();
-            } elseif ('0' === $password || \strlen($password) > 4096 || ($this->enabled('security.check_password') && !api_check_password($password))) {
+                $password = $this->passwordPolicy->generate();
+            } elseif ('0' === $password || \strlen($password) > 4096 || ($this->enabled('security.check_password') && !$this->passwordPolicy->isValid($password))) {
                 throw new UserImportValidationException('The password is too short');
             }
             $active = trim($row['Active'] ?? '1');
@@ -344,13 +351,13 @@ final readonly class UserImportService
         $value = trim($row['ExpiryDate'] ?? '');
         if ('' === $value || '0000-00-00 00:00:00' === $value || '0000-00-00' === $value) {
             if (!$admin && $this->enabled('registration.user_hide_never_expire_option')) {
-                return api_get_local_time('+'.(int) $this->settings->getSetting('profile.account_valid_duration').' day');
+                return DateTimeHelper::localTimeYmdHis('+'.(int) $this->settings->getSetting('profile.account_valid_duration').' day');
             }
 
             return null;
         }
         // Current exports store UTC; historical import files without export metadata use the portal time zone.
-        $zone = new DateTimeZone(isset($row['UserId'], $row['RegistrationDate']) ? 'UTC' : api_get_timezone());
+        $zone = new DateTimeZone(isset($row['UserId'], $row['RegistrationDate']) ? 'UTC' : DateTimeHelper::resolveTimezone());
         foreach (['Y-m-d H:i:s', 'Y-m-d'] as $format) {
             $date = DateTimeImmutable::createFromFormat('!'.$format, $value, $zone);
             if (false !== $date && $date->format($format) === $value) {
@@ -364,7 +371,7 @@ final readonly class UserImportService
     private function locale(string $value): string
     {
         $value = trim($value);
-        if ('' === $value || isset(api_get_languages()[$value])) {
+        if ('' === $value || isset($this->languageRepository->getAllAvailableToArray()[$value])) {
             return $value;
         }
         $language = $this->em->getRepository(Language::class)->findOneBy(['englishName' => $value, 'available' => true]);
@@ -390,7 +397,7 @@ final readonly class UserImportService
         $warnings = [];
         foreach ($this->parts($row['Courses'] ?? '') as $code) {
             $course = $this->em->getRepository(Course::class)->findOneBy(['code' => $code, 'deletedAt' => null]);
-            if (!$admin || !$course instanceof Course || null === $this->enrollment->validateSelection($url, [(int) $course->getId()], []) || 0 !== api_get_session_id()) {
+            if (!$admin || !$course instanceof Course || null === $this->enrollment->validateSelection($url, [(int) $course->getId()], []) || 0 !== (int) $this->cidReqHelper->getSessionId()) {
                 $warnings[] = $this->translator->trans('Subscription not allowed').': '.mb_substr($code, 0, 100);
 
                 continue;
@@ -434,7 +441,7 @@ final readonly class UserImportService
 
     private function classAllowed(Usergroup $class, AccessUrl $url, ?int $userId): bool
     {
-        if (Usergroup::NORMAL_CLASS !== $class->getGroupType() || 0 !== api_get_session_id()) {
+        if (Usergroup::NORMAL_CLASS !== $class->getGroupType() || 0 !== (int) $this->cidReqHelper->getSessionId()) {
             return false;
         }
         $allowed = false;

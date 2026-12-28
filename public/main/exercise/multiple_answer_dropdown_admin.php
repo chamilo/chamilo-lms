@@ -294,7 +294,7 @@ echo Display::page_header(get_lang('Question').': '.$objQuestion->selectTitle())
 
         function removeBtn(idx) {
             return '<button type="button" ' +
-                'class="btn-remove inline-flex items-center justify-center rounded-md border border-gray-20 px-2 py-1 text-gray-90 hover:bg-danger-light hover:text-danger" ' +
+                'class="btn-remove inline-flex items-center justify-center rounded-md border border-gray-20 px-2 py-1 text-gray-90 hover:bg-support-1 hover:text-danger" ' +
                 'data-index="' + idx + '" aria-label="<?php echo get_lang('Remove'); ?>">' +
                 '<?php echo Display::returnFontAwesomeIcon('minus', '', true); ?>' +
                 '</button>';

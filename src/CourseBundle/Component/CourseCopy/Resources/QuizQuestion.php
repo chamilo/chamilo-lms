@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\CourseBundle\Component\CourseCopy\Resources;
 
+use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CourseBundle\Component\CourseCopy\CourseBuilder;
 use DocumentManager;
 use Question;
@@ -62,7 +63,7 @@ class QuizQuestion extends Resource
     /**
      * @var int the question category if any, 0 by default
      */
-    public $question_category;
+    public int $question_category;
 
     /**
      * @param int    $id
@@ -71,6 +72,10 @@ class QuizQuestion extends Resource
      * @param int    $ponderation
      * @param string $picture
      * @param int    $question_category
+     * @param mixed  $type
+     * @param mixed  $position
+     * @param mixed  $level
+     * @param mixed  $extra
      */
     public function __construct(
         $id,
@@ -120,7 +125,7 @@ class QuizQuestion extends Resource
                 }
 
                 // Add the picture
-                $courseBuilder->build_documents(api_get_session_id(), $courseId, false, $itemsToAdd);
+                $courseBuilder->build_documents((int) Container::getCidReqHelper()->getSessionId(), $courseId, false, $itemsToAdd);
             }
         }
     }

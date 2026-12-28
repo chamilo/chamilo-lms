@@ -316,7 +316,7 @@
               <tr class="h-28 border-b border-gray-25 bg-gray-15">
                 <template v-if="filteredDates.length === 0 && selectedFilter === 'today'">
                   <th
-                    class="bg-warning-light py-6 text-center font-normal"
+                    class="py-6 text-center font-normal"
                     colspan="100"
                   >
                     <div class="flex items-center justify-center gap-4">
@@ -483,7 +483,7 @@
                           :class="getStateClass(state.id)"
                           class="h-5 w-5 rounded-full"
                         ></div>
-                        <span>{{ state.label }}</span>
+                        <span>{{ t(state.label) }}</span>
                       </div>
                       <div
                         class="flex cursor-pointer items-center gap-2 rounded-lg p-2 hover:bg-gray-15"
@@ -1057,7 +1057,7 @@ const getStateLabel = (stateId) => {
     return stateId === 1 ? t("Present") : t("Absent")
   }
 
-  return ATTENDANCE_STATES_BY_ID[stateId]?.label || t("Unknown")
+  return t(ATTENDANCE_STATES_BY_ID[stateId]?.label || "Unknown")
 }
 
 const getStateClass = (stateId) => {

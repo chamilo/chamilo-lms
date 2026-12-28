@@ -36,7 +36,7 @@
   <Dialog
     v-model:visible="showMessageDialog"
     closable
-    header="Reply/Edit Message"
+    :header="isEditMode ? t('Edit') : t('Reply to this message')"
     modal
   >
     <form @submit.prevent="handleSubmit">
@@ -50,7 +50,7 @@
       <BaseTinyEditor
         v-model="messageContent"
         editor-id="messageEditor"
-        title="Message"
+        :title="t('Message')"
       />
       <BaseFileUploadMultiple
         v-model="files"
@@ -58,6 +58,7 @@
         accept="image/png, image/jpeg"
       />
       <BaseButton
+        :is-loading="isSending"
         :label="t('Send message')"
         class="mt-8"
         icon="save"
@@ -72,6 +73,7 @@
 import { computed, onMounted, reactive, ref, toRefs } from "vue"
 import { useRoute, useRouter } from "vue-router"
 import { useSocialInfo } from "../../composables/useSocialInfo"
+import { useNotification } from "../../composables/notification"
 import socialService from "../../services/socialService"
 import MessageItem from "./MessageItem.vue"
 import BaseButton from "../basecomponents/BaseButton.vue"
@@ -82,7 +84,8 @@ import BaseTinyEditor from "../basecomponents/BaseTinyEditor.vue"
 
 const router = useRouter()
 const route = useRoute()
-const { user, groupInfo, isGroup, loadGroup, isLoading } = useSocialInfo()
+const { user, groupInfo, isLoading } = useSocialInfo()
+const { showErrorNotification } = useNotification()
 
 const messages = ref([])
 const { t } = useI18n()
@@ -98,8 +101,9 @@ const state = reactive({
   messageContent: "",
   files: [],
   titleError: false,
+  isSending: false,
 })
-const { messageTitle, messageContent, files, titleError } = toRefs(state)
+const { messageTitle, messageContent, files, titleError, isSending } = toRefs(state)
 const getIndentation = (message) => {
   let indent = 0
   let parent = messages.value.find((m) => m.id === message.parentId)
@@ -122,6 +126,10 @@ const fetchMessages = async () => {
 function openDialogForReply(message) {
   isEditMode.value = false
   currentMessageId.value = message.id
+  messageTitle.value = ""
+  messageContent.value = ""
+  files.value = []
+  titleError.value = false
   showMessageDialog.value = true
 }
 
@@ -130,11 +138,16 @@ function openDialogForEdit(message) {
   currentMessageId.value = message.id
   messageTitle.value = message.title
   messageContent.value = message.content
+  files.value = []
+  titleError.value = false
   showMessageDialog.value = true
 }
 
 async function handleSubmit() {
-  if (isEditMode.value && title.value.trim() === "") {
+  if (isSending.value) {
+    return
+  }
+  if (isEditMode.value && messageTitle.value.trim() === "") {
     titleError.value = true
     return
   }
@@ -153,12 +166,15 @@ async function handleSubmit() {
   for (let i = 0; i < filesArray.length; i++) {
     formData.append("files[]", filesArray[i])
   }
+  isSending.value = true
   try {
     await socialService.groupAction(formData)
     showMessageDialog.value = false
     await fetchMessages()
   } catch (error) {
-    console.error("Error submitting the form:", error)
+    showErrorNotification(error)
+  } finally {
+    isSending.value = false
   }
 }
 

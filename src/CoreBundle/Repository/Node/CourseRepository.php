@@ -16,7 +16,9 @@ use Chamilo\CoreBundle\Entity\SessionRelCourse;
 use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
 use Chamilo\CoreBundle\Entity\SessionRelUser;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\ChamiloHelper;
+use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Repository\ResourceRepository;
 use Chamilo\CoreBundle\Repository\SessionRepository;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -700,7 +702,7 @@ class CourseRepository extends ResourceRepository
             $queryBuilder->setParameter('status', $status);
         }
 
-        $queryBuilder->orderBy(api_is_western_name_order() ? 'user.firstname' : 'user.lastname', Criteria::ASC);
+        $queryBuilder->orderBy(Container::$container->get(NameConventionHelper::class)->isFirstNameFirst() ? 'user.firstname' : 'user.lastname', Criteria::ASC);
 
         return $queryBuilder;
     }

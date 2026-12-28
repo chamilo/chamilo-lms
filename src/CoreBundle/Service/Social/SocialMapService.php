@@ -149,7 +149,7 @@ final readonly class SocialMapService
             $result['markers'][] = $location + [
                 'userId' => (int) $row['userId'],
                 'userName' => $name,
-                'profileUrl' => '/social?id='.(int) $row['userId'],
+                'profileUrl' => '/social?uid='.(int) $row['userId'],
                 'field' => $field->getVariable(),
                 'fieldLabel' => $field->getDisplayText() ?: $field->getVariable(),
             ];

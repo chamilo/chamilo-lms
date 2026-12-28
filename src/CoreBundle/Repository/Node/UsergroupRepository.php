@@ -17,6 +17,7 @@ use Chamilo\CoreBundle\Entity\UserRelUser;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Repository\ResourceRepository;
 use Doctrine\DBAL\Types\Types;
+use Doctrine\ORM\Query\Expr\Join;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 use Exception;
@@ -315,7 +316,8 @@ class UsergroupRepository extends ResourceRepository
         $relationTypes = [
             Usergroup::GROUP_USER_PERMISSION_ADMIN,
             Usergroup::GROUP_USER_PERMISSION_READER,
-            Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION,
+            Usergroup::GROUP_USER_PERMISSION_MODERATOR,
+            Usergroup::GROUP_USER_PERMISSION_HRM,
         ];
 
         if ($includeNormalClass) {
@@ -338,12 +340,8 @@ class UsergroupRepository extends ResourceRepository
         return $results;
     }
 
-    public function addUserToGroup(
-        int $userId,
-        int $groupId,
-        int $relationType = Usergroup::GROUP_USER_PERMISSION_READER,
-        bool $selfRequested = false
-    ): void {
+    public function addUserToGroup(int $userId, int $groupId, int $relationType = Usergroup::GROUP_USER_PERMISSION_READER): void
+    {
         $group = $this->find($groupId);
         $user = $this->getEntityManager()->getRepository(User::class)->find($userId);
 
@@ -351,38 +349,17 @@ class UsergroupRepository extends ResourceRepository
             throw new Exception('Group or User not found');
         }
 
+        // Adding a plain member to a closed group only invites them.
+        if (Usergroup::GROUP_USER_PERMISSION_READER === $relationType
+            && Usergroup::GROUP_PERMISSION_CLOSED === (int) $group->getVisibility()
+        ) {
+            $relationType = Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION;
+        }
+
         $existingRelation = $this->getEntityManager()->getRepository(UsergroupRelUser::class)->findOneBy([
             'usergroup' => $group,
             'user' => $user,
         ]);
-
-        // A self-service join must never touch an existing active membership (e.g. re-clicking
-        // "join" while already a reader/moderator/admin/HRM would otherwise reset the role).
-        $activeRelationTypes = [
-            Usergroup::GROUP_USER_PERMISSION_ADMIN,
-            Usergroup::GROUP_USER_PERMISSION_READER,
-            Usergroup::GROUP_USER_PERMISSION_MODERATOR,
-            Usergroup::GROUP_USER_PERMISSION_HRM,
-        ];
-        if ($selfRequested
-            && null !== $existingRelation
-            && \in_array($existingRelation->getRelationType(), $activeRelationTypes, true)
-        ) {
-            return;
-        }
-
-        if (Usergroup::GROUP_PERMISSION_CLOSED === (int) $group->getVisibility()) {
-            $alreadyInvitedByModerator = null !== $existingRelation
-                && Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION === $existingRelation->getRelationType();
-
-            // A self-service join request never grants the "invited by a moderator" state,
-            // which the 'accept' action promotes to full membership without further checks.
-            // It only ever creates a request awaiting moderator approval, unless a moderator
-            // invitation is already pending for this user.
-            $relationType = $alreadyInvitedByModerator || !$selfRequested
-                ? Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION
-                : Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION_SENT_BY_USER;
-        }
 
         if (!$existingRelation) {
             $existingRelation = new UsergroupRelUser();
@@ -469,12 +446,15 @@ class UsergroupRepository extends ResourceRepository
         return $qb->getQuery()->getResult();
     }
 
+    /**
+     * @return User[]
+     */
     public function getInvitedUsers(int $groupId): array
     {
-        $qb = $this->createQueryBuilder('g')
-            ->innerJoin('g.users', 'rel')
-            ->innerJoin('rel.user', 'u')
-            ->where('g.id = :groupId')
+        $qb = $this->getEntityManager()->createQueryBuilder()
+            ->from(User::class, 'u')
+            ->innerJoin(UsergroupRelUser::class, 'rel', Join::WITH, 'rel.user = u')
+            ->where('rel.usergroup = :groupId')
             ->andWhere('rel.relationType = :relationType')
             ->setParameter('groupId', $groupId)
             ->setParameter('relationType', Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION)
@@ -482,6 +462,30 @@ class UsergroupRepository extends ResourceRepository
         ;
 
         return $qb->getQuery()->getResult();
+    }
+
+    /**
+     * The users who asked to join a group and wait for a moderator.
+     *
+     * @return User[]
+     */
+    public function getUsersWaitingToJoin(int $groupId): array
+    {
+        return $this->getEntityManager()->createQueryBuilder()
+            ->select('u')
+            ->from(User::class, 'u')
+            ->innerJoin(UsergroupRelUser::class, 'rel', Join::WITH, 'rel.user = u')
+            ->where('rel.usergroup = :groupId')
+            ->andWhere('rel.relationType = :relationType')
+            ->andWhere('u.active <> :softDeleted')
+            ->setParameter('groupId', $groupId)
+            ->setParameter('relationType', Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION_SENT_BY_USER)
+            ->setParameter('softDeleted', User::SOFT_DELETED)
+            ->orderBy('u.lastname', 'ASC')
+            ->addOrderBy('u.firstname', 'ASC')
+            ->getQuery()
+            ->getResult()
+        ;
     }
 
     public function searchGroupsByTags(string $tag, int $from = 0, int $number_of_items = 10, bool $getCount = false)
@@ -621,6 +625,31 @@ class UsergroupRepository extends ResourceRepository
         ;
 
         return null !== $qb->getQuery()->getOneOrNullResult();
+    }
+
+    /**
+     * Ids of the classes and social groups the user belongs to, without the pending invitations and requests.
+     *
+     * @return int[]
+     */
+    public function getMemberGroupIds(int $userId): array
+    {
+        $ids = $this->getEntityManager()->createQueryBuilder()
+            ->select('IDENTITY(gu.usergroup)')
+            ->from(UsergroupRelUser::class, 'gu')
+            ->where('gu.user = :userId')
+            ->andWhere('gu.relationType NOT IN (:notMemberTypes)')
+            ->setParameter('userId', $userId)
+            ->setParameter('notMemberTypes', [
+                Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION,
+                Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION_SENT_BY_USER,
+                Usergroup::GROUP_USER_PERMISSION_ANONYMOUS,
+            ])
+            ->getQuery()
+            ->getSingleColumnResult()
+        ;
+
+        return array_map('intval', $ids);
     }
 
     /**

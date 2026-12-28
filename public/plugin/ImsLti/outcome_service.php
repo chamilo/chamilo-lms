@@ -14,7 +14,12 @@ if (!ImsLtiPlugin::create()->isEnabled()) {
     exit;
 }
 
-$url = api_get_path(WEB_PATH).'lti/os';
+// The address that the launch gives to the tools, and the one that sites send here with a web server
+// rewrite (see the installation guide). A tool signs its request for the address it was given.
+$urls = [
+    api_get_path(WEB_PLUGIN_PATH).'ImsLti/outcome_service.php',
+    api_get_path(WEB_PATH).'lti/os',
+];
 
 $em = Database::getManager();
 $toolRepo = $em->getRepository(ExternalTool::class);
@@ -45,12 +50,16 @@ foreach ($tools as $tool) {
         continue;
     }
 
-    $signatureIsValid = ImsLtiOAuth1::validateRequest(
-        'POST',
-        $url,
-        $authParams,
-        (string) $tool->getSharedSecret()
-    );
+    $signatureIsValid = false;
+
+    foreach ($urls as $url) {
+        $signatureIsValid = $signatureIsValid || ImsLtiOAuth1::validateRequest(
+            'POST',
+            $url,
+            $authParams,
+            (string) $tool->getSharedSecret()
+        );
+    }
 
     if ($signatureIsValid) {
         $toolIsFound = true;

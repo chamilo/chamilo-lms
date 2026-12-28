@@ -175,12 +175,12 @@
                         {% endif %}
 
                         {% if course.enrolled == 'YES' %}
-                        <div class="rounded-2xl border border-success-border bg-success-light px-4 py-3 text-sm text-gray-90">
+                        <div class="alert alert-success mb-0">
                             <em class="mdi mdi-checkbox-marked-outline"></em>
                             {{ 'TheUserIsAlreadyRegisteredInTheCourse'|get_plugin_lang('BuyCoursesPlugin') }}
                         </div>
                         {% elseif course.enrolled == 'TMP' %}
-                        <div class="rounded-2xl border border-info-border bg-support-2 px-4 py-3 text-sm text-gray-90">
+                        <div class="alert alert-info mb-0">
                             {{ 'WaitingToReceiveThePayment'|get_plugin_lang('BuyCoursesPlugin') }}
                         </div>
                         {% else %}
@@ -286,12 +286,12 @@
                         {% endif %}
 
                         {% if session.enrolled == 'YES' %}
-                        <div class="rounded-2xl border border-success-border bg-success-light px-4 py-3 text-sm text-gray-90">
+                        <div class="alert alert-success mb-0">
                             <em class="mdi mdi-checkbox-marked-outline"></em>
                             {{ 'TheUserIsAlreadyRegisteredInTheSession'|get_plugin_lang('BuyCoursesPlugin') }}
                         </div>
                         {% elseif session.enrolled == 'TMP' %}
-                        <div class="rounded-2xl border border-info-border bg-support-2 px-4 py-3 text-sm text-gray-90">
+                        <div class="alert alert-info mb-0">
                             {{ 'WaitingToReceiveThePayment'|get_plugin_lang('BuyCoursesPlugin') }}
                         </div>
                         {% else %}

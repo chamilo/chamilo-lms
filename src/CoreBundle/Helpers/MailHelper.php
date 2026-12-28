@@ -53,11 +53,9 @@ final class MailHelper
             $fromEmail = $this->settingsManager->getSetting('admin.administrator_email', true);
 
             if (empty($fromName) || 'Chamilo' === $fromName) {
-                $fromName = api_get_person_name(
-                    $this->settingsManager->getSetting('admin.administrator_name', true),
-                    $this->settingsManager->getSetting('admin.administrator_surname', true),
-                    null,
-                    PERSON_NAME_EMAIL_ADDRESS
+                $fromName = NameConventionHelper::cleanPersonName(
+                    $this->settingsManager->getSetting('admin.administrator_name', true)
+                    .' '.$this->settingsManager->getSetting('admin.administrator_surname', true)
                 );
             }
         }
@@ -88,7 +86,7 @@ final class MailHelper
         // Neither mail.mailer_from_email nor admin.administrator_email is set, which
         // is the state of a database that never went through the installer. Note
         // Assert\Email accepts the empty string, so it cannot answer this on its own.
-        if (!api_valid_email((string) $senderEmail)) {
+        if (!filter_var((string) $senderEmail, FILTER_VALIDATE_EMAIL)) {
             return false;
         }
 
@@ -104,7 +102,7 @@ final class MailHelper
 
         // Reply to first
         if (!empty($replyToAddress) && isset($replyToAddress['mail'], $replyToAddress['name'])) {
-            if (api_valid_email((string) $replyToAddress['mail'])) {
+            if (filter_var((string) $replyToAddress['mail'], FILTER_VALIDATE_EMAIL)) {
                 $email->addReplyTo(new Address($replyToAddress['mail'], $replyToAddress['name']));
             }
         }
@@ -128,7 +126,7 @@ final class MailHelper
         ?string $sendErrorTo = null,
         bool $massMailing = false,
     ): bool {
-        if (!api_valid_email($recipientEmail)) {
+        if (!filter_var($recipientEmail, FILTER_VALIDATE_EMAIL)) {
             return false;
         }
 

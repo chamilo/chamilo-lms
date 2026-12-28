@@ -280,12 +280,12 @@
                                     </div>
 
                                     {% if course.enrolled == 'YES' %}
-                                        <div class="rounded-2xl border border-success-border bg-success-light px-4 py-3 text-sm text-gray-90">
+                                        <div class="alert alert-success mb-0">
                                             <em class="mdi mdi-checkbox-marked-outline"></em>
                                             {{ 'TheUserIsAlreadyRegisteredInTheCourse'|get_plugin_lang('BuyCoursesPlugin') }}
                                         </div>
                                     {% elseif course.enrolled == 'TMP' %}
-                                        <div class="rounded-2xl border border-info-border bg-support-2 px-4 py-3 text-sm text-gray-90">
+                                        <div class="alert alert-info mb-0">
                                             {{ 'WaitingToReceiveThePayment'|get_plugin_lang('BuyCoursesPlugin') }}
                                         </div>
                                     {% else %}
@@ -392,12 +392,12 @@
                                     {% endif %}
 
                                     {% if session.enrolled == 'YES' %}
-                                        <div class="rounded-2xl border border-success-border bg-success-light px-4 py-3 text-sm text-gray-90">
+                                        <div class="alert alert-success mb-0">
                                             <em class="mdi mdi-checkbox-marked-outline"></em>
                                             {{ 'TheUserIsAlreadyRegisteredInTheCourse'|get_plugin_lang('BuyCoursesPlugin') }}
                                         </div>
                                     {% elseif session.enrolled == 'TMP' %}
-                                        <div class="rounded-2xl border border-info-border bg-support-2 px-4 py-3 text-sm text-gray-90">
+                                        <div class="alert alert-info mb-0">
                                             {{ 'WaitingToReceiveThePayment'|get_plugin_lang('BuyCoursesPlugin') }}
                                         </div>
                                     {% else %}
@@ -522,7 +522,7 @@
                                     </div>
 
                                     {% if service.is_upgrade|default(false) and service.upgrade_offer %}
-                                        <div class="rounded-2xl border border-info-border bg-support-2 px-4 py-3 text-sm text-gray-90">
+                                        <div class="rounded-2xl border border-info bg-support-2 px-4 py-3 text-sm text-gray-90">
                                             <div class="flex items-center gap-2 font-semibold text-primary">
                                                 <em class="mdi mdi-arrow-up-bold-circle-outline"></em>
                                                 {{ 'UpgradeFromService'|get_plugin_lang('BuyCoursesPlugin')|format(service.upgrade_offer.source_service_name|e) }}
@@ -550,7 +550,7 @@
                                         {% if service.has_blocking_sale|default(false) %}
                                             <button
                                                 type="button"
-                                                class="inline-flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-xl bg-primary-light px-4 py-2.5 text-sm font-semibold text-gray-90 opacity-80"
+                                                class="inline-flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-xl bg-support-1 px-4 py-2.5 text-sm font-semibold text-gray-90 opacity-80"
                                                 disabled
                                             >
                                                 <em class="mdi mdi-check-circle"></em>
@@ -558,7 +558,7 @@
                                             </button>
                                         {% elseif service.has_pending_sale|default(false) %}
                                             <span
-                                                class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-warning-light px-4 py-2.5 text-sm font-semibold text-gray-90"
+                                                class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-warning px-4 py-2.5 text-sm font-semibold text-gray-90"
                                             >
                                                 <em class="mdi mdi-clock-outline"></em>
                                                 {{ 'PayoutStatusPending'|get_plugin_lang('BuyCoursesPlugin') }}

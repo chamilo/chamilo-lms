@@ -27,6 +27,7 @@ use Chamilo\CoreBundle\Dto\CreateUserOnAccessUrlInput;
 use Chamilo\CoreBundle\Entity\Listener\UserListener;
 use Chamilo\CoreBundle\Filter\ExtraFieldFilter;
 use Chamilo\CoreBundle\Filter\PartialSearchOrFilter;
+use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\State\User\UserDeleteProcessor;
 use Chamilo\CoreBundle\State\UserCollectionStateProvider;
@@ -1004,7 +1005,7 @@ class User implements UserInterface, EquatableInterface, ResourceInterface, Reso
         }
         $classString = empty($classList) ? null : ' ['.implode(', ', $classList).']';
 
-        return api_get_person_name($this->getFirstname(), $this->getLastname()).$classString;
+        return NameConventionHelper::formatName($this->getFirstname(), $this->getLastname()).$classString;
     }
 
     public function getClasses(): Collection
@@ -1597,19 +1598,19 @@ class User implements UserInterface, EquatableInterface, ResourceInterface, Reso
             return false;
         }
 
-        // A stateful firewall calls this to decide whether the session-stored user still matches
-        // the freshly reloaded one; returning false forces re-authentication. Without this, an
-        // account deactivated, soft-deleted or expired after login kept authenticating every
-        // later request of an already-open session, even though AccountStatusAuthenticationListener
-        // already refuses it at login time (authz-core-01).
-        if ($user instanceof self) {
-            $expirationDate = $user->getExpirationDate();
-            if (!$user->getIsActive() || (null !== $expirationDate && $expirationDate <= new DateTime())) {
-                return false;
-            }
+        if (!$user instanceof self) {
+            return true;
         }
 
-        return true;
+        // A stateful firewall calls this to decide whether the session-stored user still matches the freshly
+        // reloaded one; returning false forces re-authentication. Closing an account ends its open sessions, as a
+        // new password does, and so does its expiration.
+        $expirationDate = $user->getExpirationDate();
+        if (!$user->getIsActive() || (null !== $expirationDate && $expirationDate <= new DateTime())) {
+            return false;
+        }
+
+        return $this->active === $user->getActive();
     }
 
     public function getPassword(): ?string

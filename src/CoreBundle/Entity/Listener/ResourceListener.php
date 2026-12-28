@@ -683,5 +683,17 @@ class ResourceListener
             ->getQuery()
             ->execute()
         ;
+
+        // The documents of a deleted folder are deleted with it: nobody can reach them to do it later.
+        $children = $em->getRepository(CDocument::class)->createQueryBuilder('d')
+            ->innerJoin('d.resourceNode', 'node')
+            ->where('node.parent = :parent')
+            ->setParameter('parent', (int) $resource->getResourceNode()?->getId())
+            ->getQuery()
+            ->getResult()
+        ;
+        foreach ($children as $child) {
+            $em->remove($child);
+        }
     }
 }

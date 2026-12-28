@@ -154,7 +154,7 @@ class Diagnoser
     {
         // Blue info card
         return '
-<div class="mb-6 rounded-xl border border-info-border bg-info-light p-4 text-gray-90">
+<div class="alert alert-info">
   <div class="flex items-start gap-3">
     <i class="mdi mdi-information-outline text-xl leading-none"></i>
     <p class="text-sm">'.$text.'</p>
@@ -171,9 +171,9 @@ class Diagnoser
         $html = '<div class="mb-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">';
         foreach ($sections as $key => $meta) {
             $active = $key === $current;
-            $ring = $active ? 'ring-2 ring-primary bg-primary-light' : 'ring-1 ring-gray-25 hover:ring-gray-30';
+            $ring = $active ? 'ring-2 ring-primary bg-support-1' : 'ring-1 ring-gray-25 hover:ring-gray-30';
             $txt = $active ? 'text-primary' : 'text-gray-90 group-hover:text-gray-90';
-            $badge = $active ? '<span class="ms-auto rounded-full bg-primary-light px-2 py-0.5 text-xs font-medium text-gray-90">Active</span>' : '';
+            $badge = $active ? '<span class="badge badge--primary ms-auto">Active</span>' : '';
             $url = 'system_status.php?section='.$key;
 
             $html .= '

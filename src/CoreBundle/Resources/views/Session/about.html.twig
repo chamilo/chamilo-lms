@@ -171,6 +171,44 @@
                                 href="{{ url('index') }}plugin/BuyCourses/src/process.php?i={{ is_premium.product_id }}&t={{ is_premium.product_type }}"
                                 class="btn btn--primary course-about-action mt-4"
                             >{{ 'Buy now'|trans }}</a>
+                        {% elseif subscription_request %}
+                            {% set request_statuses = {
+                                1: ['Waiting for superior', 'warning'],
+                                2: ['Waiting for an administrator', 'warning'],
+                                3: ['Rejected by superior', 'error'],
+                                4: ['Rejected by an administrator', 'error'],
+                                5: ['Approved', 'success'],
+                                6: ['Cancelled', 'info'],
+                            } %}
+                            <h2 class="course-about-panel-title">{{ 'Session'|trans }}</h2>
+                            {% if subscription_request.status %}
+                                <span class="badge badge--{{ request_statuses[subscription_request.status][1] }}">
+                                    {{ request_statuses[subscription_request.status][0]|trans }}
+                                </span>
+                            {% endif %}
+                            {% if subscription_request.status not in [1, 2] %}
+                                <form
+                                    method="post"
+                                    action="{{ path('chamilo_core_session_request_subscription', {session: session.id}) }}"
+                                    class="mt-4"
+                                >
+                                    {% if subscription_request.full %}
+                                        <div class="alert alert-info">
+                                            {{ 'There is no free seat: your request will wait until one is available.'|trans }}
+                                        </div>
+                                    {% endif %}
+                                    {% if subscription_request.terms %}
+                                        <p class="course-about-teacher-extra mb-4 whitespace-pre-line">{{ subscription_request.terms }}</p>
+                                        <label class="flex items-center gap-2 mb-4">
+                                            <input type="checkbox" name="terms_accepted" value="1" required>
+                                            <span>{{ 'I accept these terms'|trans }}</span>
+                                        </label>
+                                    {% endif %}
+                                    <button type="submit" name="request_subscription" class="btn btn--success course-about-action">
+                                        <em class="mdi mdi-send" aria-hidden="true"></em> {{ 'Request subscription'|trans }}
+                                    </button>
+                                </form>
+                            {% endif %}
                         {% elseif is_granted('IS_AUTHENTICATED') %}
                             <h2 class="course-about-panel-title">{{ 'Session'|trans }}</h2>
                             <p class="course-about-teacher-extra">{{ 'Not Registered'|trans }}</p>

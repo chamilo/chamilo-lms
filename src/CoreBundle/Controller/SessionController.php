@@ -30,7 +30,11 @@ use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Repository\SequenceRepository;
 use Chamilo\CoreBundle\Repository\SequenceResourceRepository;
 use Chamilo\CoreBundle\Repository\SessionRepository;
+use Chamilo\CoreBundle\Repository\SessionSubscriptionRequestRepository;
 use Chamilo\CoreBundle\Repository\TagRepository;
+use Chamilo\CoreBundle\Service\SessionSubscription\SessionSubscriptionWorkflow;
+use Chamilo\CoreBundle\Service\SessionSubscription\SubscriptionRequestException;
+use Chamilo\CoreBundle\Service\SessionSubscription\SubscriptionRequestSettings;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CCourseDescription;
 use CourseDescription;
@@ -75,7 +79,10 @@ class SessionController extends AbstractController
         Session $session,
         IllustrationRepository $illustrationRepo,
         UserRepository $userRepo,
-        EntityManagerInterface $em
+        EntityManagerInterface $em,
+        SessionSubscriptionWorkflow $subscriptionWorkflow,
+        SubscriptionRequestSettings $subscriptionSettings,
+        SessionSubscriptionRequestRepository $subscriptionRequests
     ): Response {
         $requestSession = $request->getSession();
 
@@ -261,7 +268,26 @@ class SessionController extends AbstractController
         // of the teacher-set course video URL through an IP-filtered HTTP client.
         $essence = new Essence(['Http' => new SafeEssenceHttpClient()]);
 
+        // Only for a logged-in user who can still ask for this session.
+        $subscriptionRequest = null;
+        $user = $this->userHelper->getCurrent();
+        if (null !== $user && User::ANONYMOUS !== $user->getStatus()
+            && $subscriptionWorkflow->isRequestable($user, $session)
+        ) {
+            $last = $subscriptionRequests->findOneBy(
+                ['user' => $user, 'session' => $session, 'accessUrl' => $this->accessUrlHelper->getCurrent()],
+                ['id' => 'DESC'],
+            );
+            $subscriptionRequest = [
+                'status' => $last?->getStatus(),
+                'terms' => $subscriptionSettings->termsFor($session),
+                'full' => null !== $session->getSeats()
+                    && $subscriptionWorkflow->countTakenSeats($session) >= $session->getSeats(),
+            ];
+        }
+
         $params = [
+            'subscription_request' => $subscriptionRequest,
             'session' => $session,
             // The page is public: filter the session manager's HTML with the reader's profile.
             'session_description' => LegacySecurity::remove_XSS((string) $session->getDescription(), $readerHtmlProfile),
@@ -288,6 +314,29 @@ class SessionController extends AbstractController
         ];
 
         return $this->render('@ChamiloCore/Session/about.html.twig', $params);
+    }
+
+    #[Route('/{session}/request-subscription', name: 'chamilo_core_session_request_subscription', requirements: ['session' => '\d+'], methods: ['POST'])]
+    #[IsGranted('ROLE_USER')]
+    public function requestSubscription(
+        Request $request,
+        Session $session,
+        SessionSubscriptionWorkflow $subscriptionWorkflow
+    ): Response {
+        $user = $this->userHelper->getCurrent();
+        if (null === $user || User::ANONYMOUS === $user->getStatus()) {
+            throw $this->createAccessDeniedException();
+        }
+
+        try {
+            $subscriptionWorkflow->request($user, $session, $request->request->getBoolean('terms_accepted'));
+        } catch (SubscriptionRequestException $exception) {
+            foreach ($exception->getViolations() as $violation) {
+                $this->addFlash('error', vsprintf($this->translator->trans($violation[0]), $violation[1]));
+            }
+        }
+
+        return $this->redirectToRoute('chamilo_core_session_about', ['session' => $session->getId()]);
     }
 
     #[Route('/{id}/send-course-notification', name: 'chamilo_core_session_send_course_notification', methods: ['POST'])]

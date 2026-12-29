@@ -40,19 +40,23 @@ final class SessionSubscriptionWorkflow
         private readonly SessionSubscriptionWriter $sessionSubscriptions,
     ) {}
 
+    /**
+     * Whether the user can be offered to request this session. Eligibility rules are only checked on the request.
+     */
+    public function isRequestable(User $user, Session $session): bool
+    {
+        return $this->isOffered($user, $session) && !$this->isOver($session);
+    }
+
     public function request(User $user, Session $session, bool $termsAccepted = false): SessionSubscriptionRequest
     {
         $accessUrl = $this->accessUrlHelper->getCurrent();
 
-        if (null === $accessUrl || !$this->settings->requiresRequest($session)
-            || !$this->isOnAccessUrl($session, $accessUrl)
-            || !$this->catalogueHelper->isOpenToUser($session, $user)
-        ) {
+        if (null === $accessUrl || !$this->isOffered($user, $session)) {
             throw SubscriptionRequestException::because('This session cannot be requested.');
         }
 
-        $endDate = $session->getAccessEndDate();
-        if (null !== $endDate && $endDate < new DateTime('now', new DateTimeZone('UTC'))) {
+        if ($this->isOver($session)) {
             throw SubscriptionRequestException::because('This session is over.');
         }
 
@@ -202,6 +206,22 @@ final class SessionSubscriptionWorkflow
     {
         $this->em->lock($request->getSession(), LockMode::PESSIMISTIC_WRITE);
         $this->em->refresh($request, LockMode::PESSIMISTIC_WRITE);
+    }
+
+    private function isOffered(User $user, Session $session): bool
+    {
+        $accessUrl = $this->accessUrlHelper->getCurrent();
+
+        return null !== $accessUrl && $this->settings->requiresRequest($session)
+            && $this->isOnAccessUrl($session, $accessUrl)
+            && $this->catalogueHelper->isOpenToUser($session, $user);
+    }
+
+    private function isOver(Session $session): bool
+    {
+        $endDate = $session->getAccessEndDate();
+
+        return null !== $endDate && $endDate < new DateTime('now', new DateTimeZone('UTC'));
     }
 
     private function isOnAccessUrl(Session $session, AccessUrl $accessUrl): bool

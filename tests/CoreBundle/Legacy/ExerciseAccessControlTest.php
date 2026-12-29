@@ -7,7 +7,9 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Legacy;
 
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\Tests\ChamiloTestTrait;
+use ChamiloSession;
 use Database;
 use Doctrine\DBAL\Connection;
 use Event;
@@ -207,6 +209,30 @@ final class ExerciseAccessControlTest extends KernelTestCase
         $this->assertFalse(ExerciseLib::attemptBelongsToCourse($noSession, 1, $sid), 'a session context must not reach a session-less attempt');
         // Not asked: course-only behaviour is unchanged for the other callers.
         $this->assertTrue(ExerciseLib::attemptBelongsToCourse($inSession, 1));
+    }
+
+    /**
+     * The report of the base course can list the attempts of every session, so the pages it opens must accept them.
+     */
+    public function testBaseCourseOpensSessionAttemptsOnlyWhenTheReportListsThem(): void
+    {
+        $settings = self::getContainer()->get(SettingsManager::class);
+        $sid = $this->session();
+        $exe = $this->attempt(1, $this->quiz(1), $sid);
+
+        ChamiloSession::write('sid', 0);
+        $settings->updateSetting('exercise.show_exercise_session_attempts_in_base_course', 'false');
+        $this->assertFalse(ExerciseLib::attemptBelongsToCourse($exe, 1, ExerciseLib::getSessionIdOfListedAttempts()));
+
+        $settings->updateSetting('exercise.show_exercise_session_attempts_in_base_course', 'true');
+        $this->assertTrue(ExerciseLib::attemptBelongsToCourse($exe, 1, ExerciseLib::getSessionIdOfListedAttempts()));
+        $this->assertFalse(ExerciseLib::attemptBelongsToCourse($exe, 2, ExerciseLib::getSessionIdOfListedAttempts()));
+
+        ChamiloSession::write('sid', $this->session());
+        $this->assertFalse(
+            ExerciseLib::attemptBelongsToCourse($exe, 1, ExerciseLib::getSessionIdOfListedAttempts()),
+            'inside a session the report lists only that session'
+        );
     }
 
     public function testAttemptExerciseParityWhenAsked(): void

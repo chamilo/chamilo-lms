@@ -6664,6 +6664,22 @@ EOT;
     }
 
     /**
+     * The session whose attempts the current page may open, for attemptBelongsToCourse(): null means any session,
+     * when the report of the base course also lists the attempts of the sessions.
+     */
+    public static function getSessionIdOfListedAttempts(): ?int
+    {
+        $sessionId = api_get_session_id();
+        if (empty($sessionId)
+            && 'true' === api_get_setting('exercise.show_exercise_session_attempts_in_base_course')
+        ) {
+            return null;
+        }
+
+        return $sessionId;
+    }
+
+    /**
      * Tells whether a student's own in-progress attempt (track_e_exercises row) may still be written
      * through the student-facing save flow (save_exercise_by_now, exercise_result.php,
      * exercise_submit_modal.php). Once an attempt is no longer 'incomplete', does not belong to the

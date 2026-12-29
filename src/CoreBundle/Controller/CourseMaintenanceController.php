@@ -560,10 +560,17 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
         $this->setDebugFromRequest($req);
 
         $cb = new CourseBuilder();
-        $cb->set_tools_to_build(self::LEGACY_SNAPSHOT_TOOLS);
+        // The gradebook holds the marks and the certificates of the learners: it is not recycled.
+        $cb->set_tools_to_build(array_values(array_diff(self::LEGACY_SNAPSHOT_TOOLS, ['gradebook'])));
 
         $course = $cb->build(0, (string) $cidReqHelper->getCourseEntity()?->getCode());
         $tree = $this->buildResourceTreeForVue($course);
+        foreach ($tree as &$group) {
+            if ('document' === $group['type']) {
+                $group['children'] = $this->markFoldersAsDocuments($group['children']);
+            }
+        }
+        unset($group);
 
         return $this->json([
             'tree' => $tree,
@@ -580,7 +587,7 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
             $p = $this->getJsonPayload($req);
 
             $recycleOption = (string) ($p['recycleOption'] ?? 'select_items'); // full_recycle | select_items
-            $resourcesMap = (array) ($p['resources'] ?? []);
+            $resourcesMap = $this->cleanSelection((array) ($p['resources'] ?? []));
             $confirmCode = (string) ($p['confirm'] ?? '');
 
             $type = ('full_recycle' === $recycleOption) ? 'full_backup' : 'select_items';
@@ -1258,6 +1265,23 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
 
             return $this->jsonError('Diagnosis failed: '.$e->getMessage(), 500);
         }
+    }
+
+    /**
+     * The page only sends back the nodes that have a type: without it, a marked folder would stay in the course, empty.
+     */
+    private function markFoldersAsDocuments(array $nodes): array
+    {
+        foreach ($nodes as &$node) {
+            if (isset($node['children'])) {
+                $node['children'] = $this->markFoldersAsDocuments($node['children']);
+                if (\is_int($node['id'])) {
+                    $node['type'] = 'document';
+                }
+            }
+        }
+
+        return $nodes;
     }
 
     /**

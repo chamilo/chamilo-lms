@@ -21,7 +21,9 @@ use Chamilo\CoreBundle\Entity\ResourceType;
 use Chamilo\CoreBundle\Entity\ResourceWithAccessUrlInterface;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
 use Chamilo\CoreBundle\Helpers\ResourceHelper;
+use Chamilo\CoreBundle\Security\Authorization\Voter\CourseVoter;
 use Chamilo\CoreBundle\Tool\ToolChain;
 use Chamilo\CoreBundle\Traits\AccessUrlListenerTrait;
 use Chamilo\CourseBundle\Entity\CAttendance;
@@ -54,7 +56,8 @@ class ResourceListener
         protected ToolChain $toolChain,
         protected RequestStack $request,
         protected Security $security,
-        protected ResourceHelper $trackEDefaultHelper
+        protected ResourceHelper $trackEDefaultHelper,
+        private readonly IsAllowedToEditHelper $isAllowedToEditHelper,
     ) {}
 
     /**
@@ -357,8 +360,9 @@ class ResourceListener
      * Only the link visibility is taken from the request body; the cid/sid/gid
      * are overwritten with the session context, so a request body cannot bind a
      * resource to a foreign course (IDOR). Requests carrying more than one link,
-     * or a link to a user or usergroup, keep their entries, but an entry that
-     * names a course must name the current context: otherwise the answer is 403.
+     * or a link to a user or usergroup, keep their entries, because a resource
+     * may belong to several courses, but each entry that names a course other than
+     * the current one needs edit rights there: otherwise the answer is 403.
      * Calendar events are left to CCalendarEventVoter, which checks each link.
      * Any non-API or out-of-course-context persist (course copy, fixtures, CLI
      * commands) is left untouched.
@@ -383,7 +387,7 @@ class ResourceListener
         $entry = $links[0];
         if (1 !== \count($links) || !\is_array($entry) || !empty($entry['uid']) || !empty($entry['ugid'])) {
             if (!$resource instanceof CCalendarEvent) {
-                $this->assertLinksInCurrentContext($links, $em);
+                $this->assertLinksAllowed($links, $em);
             }
 
             return;
@@ -418,29 +422,59 @@ class ResourceListener
     /**
      * @param array<int, mixed> $links
      */
-    private function assertLinksInCurrentContext(array $links, ObjectManager $em): void
+    private function assertLinksAllowed(array $links, ObjectManager $em): void
     {
-        $session = $this->request->getMainRequest()?->getSession();
-        $course = $session?->get('course');
-        $courseId = $course instanceof Course ? (int) $course->getId() : 0;
-        $courseSession = $session?->get('session');
-        $sessionId = $courseSession instanceof Session ? (int) $courseSession->getId() : 0;
-
         foreach ($links as $link) {
             // A link to a user only (a shared personal file) names no course.
             if (\is_array($link) && empty($link['cid']) && empty($link['sid']) && empty($link['gid'])) {
                 continue;
             }
 
-            if (!\is_array($link)
-                || 0 === $courseId
-                || $courseId !== (int) ($link['cid'] ?? 0)
-                || $sessionId !== (int) ($link['sid'] ?? 0)
-                || (!empty($link['gid']) && !$this->isGroupOfCourse($em, (int) $link['gid'], $courseId))
-            ) {
-                throw new AccessDeniedHttpException('The resource link is outside the current course context.');
+            if (!\is_array($link) || !$this->isCourseLinkAllowed($link, $em)) {
+                throw new AccessDeniedHttpException('The user may not publish in the course of the resource link.');
             }
         }
+    }
+
+    /**
+     * The operation already authorized the current context. Any other course needs its teacher, and
+     * any other session must have the course and needs its teacher or a coach who may edit it.
+     *
+     * @param array<string, mixed> $link
+     */
+    private function isCourseLinkAllowed(array $link, ObjectManager $em): bool
+    {
+        $courseId = (int) ($link['cid'] ?? 0);
+        $sessionId = (int) ($link['sid'] ?? 0);
+        $course = $em->find(Course::class, $courseId);
+
+        if (!$course instanceof Course
+            || (!empty($link['gid']) && !$this->isGroupOfCourse($em, (int) $link['gid'], $courseId))
+        ) {
+            return false;
+        }
+
+        $httpSession = $this->request->getMainRequest()?->getSession();
+        $currentCourse = $httpSession?->get('course');
+        $currentSession = $httpSession?->get('session');
+
+        if ($currentCourse instanceof Course
+            && $courseId === $currentCourse->getId()
+            && $sessionId === ($currentSession instanceof Session ? (int) $currentSession->getId() : 0)
+        ) {
+            return true;
+        }
+
+        $isTeacher = $this->security->isGranted(CourseVoter::EDIT, $course);
+        if (0 === $sessionId) {
+            return $isTeacher;
+        }
+
+        $session = $em->find(Session::class, $sessionId);
+
+        return $session instanceof Session
+            && $session->hasCourse($course)
+            && ($isTeacher || $this->isAllowedToEditHelper->check(course: $course, session: $session));
     }
 
     private function isGroupOfCourse(ObjectManager $em, int $groupId, int $courseId): bool

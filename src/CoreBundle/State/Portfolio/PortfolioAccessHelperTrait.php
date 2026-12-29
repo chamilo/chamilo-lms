@@ -252,6 +252,8 @@ trait PortfolioAccessHelperTrait
             return true;
         }
 
+        // "Visible" means visible to the members of its course: without that course in the request,
+        // only a personal item is shared.
         if (!$course instanceof Course) {
             return Portfolio::VISIBILITY_VISIBLE === $item->getVisibility()
                 && $this->canViewPortfolioItemOutsideCourse($item, $currentUser);

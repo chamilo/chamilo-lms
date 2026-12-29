@@ -49276,7 +49276,7 @@ msgstr "Acepto estas condiciones"
 msgid "Waiting for an administrator"
 msgstr "En espera de un administrador"
 
-msgid "Rejected by the student boss"
+msgid "Rejected by superior"
 msgstr "Rechazada por el superior"
 
 msgid "Rejected by an administrator"
@@ -49350,3 +49350,6 @@ msgstr "Ver los detalles de la sesión"
 
 msgid "View queue for this session"
 msgstr "Ver la cola de esta sesión"
+
+msgid "The assessments were not copied because the destination already has marks or certificates of its learners."
+msgstr "Las evaluaciones no se copiaron porque el destino ya tiene notas o certificados de sus alumnos."

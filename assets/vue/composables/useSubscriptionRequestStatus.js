@@ -7,7 +7,7 @@ export function useSubscriptionRequestStatus() {
   const statuses = {
     [STATUS.PENDING_BOSS]: { label: "Waiting for superior", type: "warning" },
     [STATUS.PENDING_ADMIN]: { label: "Waiting for an administrator", type: "warning" },
-    [STATUS.REJECTED_BOSS]: { label: "Rejected by the student boss", type: "danger" },
+    [STATUS.REJECTED_BOSS]: { label: "Rejected by superior", type: "danger" },
     [STATUS.REJECTED_ADMIN]: { label: "Rejected by an administrator", type: "danger" },
     [STATUS.APPROVED]: { label: "Approved", type: "success" },
     [STATUS.CANCELLED]: { label: "Cancelled", type: "neutral" },

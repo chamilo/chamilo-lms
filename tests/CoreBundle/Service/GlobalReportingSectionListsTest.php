@@ -718,6 +718,32 @@ final class GlobalReportingSectionListsTest extends KernelTestCase
         $this->assertSame(1, $this->examRow($result, 1, $quiz)['taken'], 'the base course context keeps its own attempts (clamped to its registered learners)');
     }
 
+    public function testExamsOfASessionCoachStopAtHisOwnSession(): void
+    {
+        $own = $this->rawSession('r2q3own');
+        $other = $this->rawSession('r2q3other');
+        $this->sessionCourse($own, 1);
+        $this->sessionCourse($other, 1);
+        $quiz = $this->quiz(1, 'rp_r2 scoped exam');
+        $coach = $this->rawUser('r2q3c', self::TEACHER);
+        $this->sessionCourseUser($own, 1, $coach, 2);
+        // Being a learner of a course gives no reporting on it.
+        $this->courseUser($coach, 2, 5);
+
+        $result = $this->section($this->ctx($coach), 'exams', ['itemsPerPage' => 100]);
+
+        $ids = array_column($result['items'], 'id');
+        $this->assertContains('1-'.$quiz.'-'.$own, $ids);
+        $this->assertNotContains('1-'.$quiz.'-0', $ids);
+        $this->assertNotContains('1-'.$quiz.'-'.$other, $ids);
+        $this->assertSame([1], array_values(array_unique(array_column($result['items'], 'courseId'))));
+
+        $this->courseUser($coach, 1, 1);
+        $ids = array_column($this->section($this->ctx($coach), 'exams', ['itemsPerPage' => 100])['items'], 'id');
+        $this->assertContains('1-'.$quiz.'-0', $ids, 'the teacher of the course keeps every context');
+        $this->assertContains('1-'.$quiz.'-'.$other, $ids);
+    }
+
     public function testExamsListACoursePlaceholderWhenItHasNoTestAndOnlyCoursesOfTheScope(): void
     {
         $other = $this->secondUrl();

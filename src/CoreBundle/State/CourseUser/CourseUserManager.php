@@ -184,6 +184,12 @@ final readonly class CourseUserManager
             return false;
         }
 
+        if (!$this->isEnabled(
+            $this->settingsManager->getSetting('workflows.allow_user_course_subscription_by_course_admin', true),
+        )) {
+            return false;
+        }
+
         if (!$session instanceof Session) {
             return $course->hasUserAsTeacher($user)
                 || $this->security->isGranted('ROLE_CURRENT_COURSE_TEACHER');

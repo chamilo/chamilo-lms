@@ -195,6 +195,7 @@ final class SearchController extends AbstractController
         name: 'chamilo_core.search_xapian_demo_index',
         methods: ['POST']
     )]
+    #[IsGranted('ROLE_ADMIN')]
     public function xapianDemoIndexAction(): JsonResponse
     {
         try {

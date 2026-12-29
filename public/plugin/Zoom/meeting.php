@@ -7,46 +7,6 @@ use Chamilo\PluginBundle\Zoom\Meeting;
 require_once __DIR__.'/config.php';
 
 
-if (!function_exists('zoom_plugin_restore_course_context')) {
-    function zoom_plugin_restore_course_context(Meeting $meeting): string
-    {
-        $course = $meeting->getCourse();
-        if (null === $course) {
-            return '';
-        }
-
-        if (!isset($_REQUEST['cid']) || empty($_REQUEST['cid'])) {
-            $_GET['cid'] = $course->getId();
-            $_REQUEST['cid'] = $course->getId();
-        }
-
-        $session = $meeting->getSession();
-        if (!isset($_REQUEST['sid']) || '' === (string) $_REQUEST['sid']) {
-            $sessionId = null !== $session ? (int) $session->getId() : 0;
-            $_GET['sid'] = $sessionId;
-            $_REQUEST['sid'] = $sessionId;
-        }
-
-        $group = $meeting->getGroup();
-        if (!isset($_REQUEST['gid']) || '' === (string) $_REQUEST['gid']) {
-            $groupId = 0;
-            if (null !== $group) {
-                if (method_exists($group, 'getIid')) {
-                    $groupId = (int) $group->getIid();
-                } elseif (method_exists($group, 'getId')) {
-                    $groupId = (int) $group->getId();
-                }
-            }
-
-            $_GET['gid'] = $groupId;
-            $_REQUEST['gid'] = $groupId;
-        }
-
-        return api_get_cidreq();
-    }
-}
-
-
 $meetingId = isset($_REQUEST['meetingId']) ? (int) $_REQUEST['meetingId'] : 0;
 if (empty($meetingId)) {
     api_not_allowed(true);
@@ -64,7 +24,21 @@ $course_plugin = 'zoom'; // needed in order to load the plugin lang variables
 $returnURL = 'meetings.php';
 $urlExtra = '';
 if ($meeting->isCourseMeeting()) {
-    $urlExtra = zoom_plugin_restore_course_context($meeting);
+    // Built from the MEETING's own course/session/group - never from api_get_cidreq(), which
+    // only reflects whatever course the current request happens to be browsing.
+    $urlExtra = $plugin->getMeetingContextQuery($meeting);
+
+    // The ambient context is never trusted for authorization - userIsConferenceManager() checks
+    // the meeting's own course/session explicitly below - but api_protect_course_script() and
+    // this page's breadcrumbs do rely on it, so a mismatch is refused here as defense in depth.
+    if (!$plugin->ambientContextMatchesMeeting($meeting)) {
+        if (headers_sent() || '' === $urlExtra) {
+            api_not_allowed(true);
+        }
+        header('Location: '.api_get_path(WEB_PLUGIN_PATH).'Zoom/meeting.php?meetingId='.$meeting->getMeetingId().'&'.$urlExtra);
+        exit;
+    }
+
     api_protect_course_script(true);
     $this_section = SECTION_COURSES;
     $returnURL = 'start.php?'.$urlExtra;

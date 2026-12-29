@@ -47,7 +47,8 @@ final class ForumThreadActionApiTest extends AbstractApiTest
         $this->assertSame('Thread created.', $result['data']['message']);
         $thread = $this->thread($result['data']['threadId']);
         $this->assertSame('First thread', $thread->getTitle());
-        $this->assertTrue($thread->getThreadSticky());
+        // Only teachers can pin a thread.
+        $this->assertFalse($thread->getThreadSticky());
         $this->assertSame($f['learner']->getId(), $thread->getUser()->getId());
         $post = $this->getEntityManager()->find(CForumPost::class, $result['data']['postId']);
         $this->assertSame('<p>Hello</p>', $post->getPostText());
@@ -57,6 +58,16 @@ final class ForumThreadActionApiTest extends AbstractApiTest
         $this->assertSame(1, $forum->getForumThreads());
         $this->assertSame(1, $forum->getForumPosts());
         $this->assertSame($post->getIid(), $forum->getForumLastPost()->getIid());
+    }
+
+    public function testATeacherCreatesAStickyThread(): void
+    {
+        $f = $this->forumCourse('sticky');
+
+        $result = $this->createThread($f, $f['teacher'], ['threadSticky' => true]);
+
+        $this->assertSame(201, $result['status'], json_encode($result['data']));
+        $this->assertTrue($this->thread($result['data']['threadId'])->getThreadSticky());
     }
 
     public function testALearnerPostIsHeldInAModeratedForumButNotATeachers(): void

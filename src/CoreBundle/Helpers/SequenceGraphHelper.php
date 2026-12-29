@@ -7,35 +7,29 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Helpers;
 
 use Fhaculty\Graph\Graph;
-use Graphp\GraphViz\GraphViz;
-use Psr\Log\LoggerInterface;
-use UnexpectedValueException;
 
 /**
- * The picture of a course or session sequence.
+ * The nodes and links of a course or session sequence, which the browser draws.
  */
-final readonly class SequenceGraphHelper
+final class SequenceGraphHelper
 {
-    public function __construct(
-        private LoggerInterface $logger,
-    ) {}
-
     /**
-     * The graph as a "data:" image, or null when it cannot be drawn: Graphviz is an optional program,
-     * and the list of requirements is shown without it.
+     * @return array{nodes: list<array{id: int, label: string}>, edges: list<array{int, int}>}
      */
-    public function renderImage(Graph $graph): ?string
+    public function toDiagram(Graph $graph): array
     {
-        $graph->setAttribute('graphviz.node.fontname', 'arial');
-
-        try {
-            return (new GraphViz())->createImageSrc($graph);
-        } catch (UnexpectedValueException $exception) {
-            $this->logger->warning('The sequence graph could not be drawn. Is Graphviz installed?', [
-                'exception' => $exception,
-            ]);
-
-            return null;
+        $nodes = [];
+        foreach ($graph->getVertices() as $vertex) {
+            $id = (int) $vertex->getId();
+            // The stored graphs keep the title in this attribute.
+            $nodes[] = ['id' => $id, 'label' => (string) $vertex->getAttribute('graphviz.label', (string) $id)];
         }
+
+        $edges = [];
+        foreach ($graph->getEdges() as $edge) {
+            $edges[] = [(int) $edge->getVertexStart()->getId(), (int) $edge->getVertexEnd()->getId()];
+        }
+
+        return ['nodes' => $nodes, 'edges' => $edges];
     }
 }

@@ -9,6 +9,8 @@ namespace Chamilo\CoreBundle\State\Survey;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use Chamilo\CoreBundle\ApiResource\Survey\SurveyPersonalityCategory;
+use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\SurveyHelper;
 use Chamilo\CoreBundle\Service\Survey\SurveyPersonalityManager;
 use Chamilo\CourseBundle\Entity\CSurveyPersonalityCategory as PersonalityCategoryEntity;
 use Chamilo\CourseBundle\Entity\CSurveyQuestionOption;
@@ -24,12 +26,19 @@ final readonly class SurveyPersonalityCategoryProcessor implements ProcessorInte
         private SurveyPersonalityCategoryProvider $provider,
         private SurveyPersonalityManager $manager,
         private EntityManagerInterface $entityManager,
+        private SurveyHelper $surveyHelper,
+        private CidReqHelper $cidReqHelper,
     ) {}
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): ?SurveyPersonalityCategory
     {
         $surveyId = (int) ($uriVariables['surveyId'] ?? 0);
         $survey = $this->provider->getPersonalitySurvey($surveyId);
+        $this->surveyHelper->assertCanModifyInContext(
+            $survey,
+            $this->cidReqHelper->requireDoctrineCourseEntity(),
+            $this->cidReqHelper->getDoctrineSessionEntity(),
+        );
         if ('delete_survey_personality_category' === $operation->getName()) {
             $categoryId = (int) ($uriVariables['categoryId'] ?? 0);
             $category = $this->entityManager->getRepository(PersonalityCategoryEntity::class)->find($categoryId);

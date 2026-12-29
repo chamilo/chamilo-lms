@@ -496,6 +496,8 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
                 'ok' => true,
                 'message' => 'Copy finished'.$this->describeUnreadableFiles(),
                 'redirectUrl' => $redirectUrl,
+                'failedTools' => $restorer->getFailedTools(),
+                'scormImportDisabled' => $restorer->isScormImportDisabled(),
                 'gradebookKept' => $restorer->isGradebookKept(),
             ]);
         } catch (Throwable $e) {

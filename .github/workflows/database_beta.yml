@@ -162,8 +162,7 @@ jobs:
                 with:
                     name: sqlserver-reports
                     path: |
-                        test-results/
-                        playwright-report/
+                        var/test-results/playwright/
                         web-server.log
                         var/log/
                     if-no-files-found: ignore
@@ -264,8 +263,7 @@ jobs:
                 with:
                     name: oracle-reports
                     path: |
-                        test-results/
-                        playwright-report/
+                        var/test-results/playwright/
                         web-server.log
                         var/log/
                     if-no-files-found: ignore

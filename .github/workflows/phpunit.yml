@@ -58,6 +58,9 @@ jobs:
             DATABASE_NAME: 'chamilo_test'
             DATABASE_USER: 'root'
             DATABASE_PASSWORD: 'root'
+            # Must match the image of the service container below: without it, Doctrine
+            # assumes the default version of config/packages/doctrine.yaml.
+            DATABASE_SERVER_VERSION: '8.4.0'
 
         # The runner image stopped shipping MySQL with ubuntu-26.04, so the old
         # `sudo /etc/init.d/mysql start` step now fails with "command not found".

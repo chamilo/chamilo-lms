@@ -6704,5 +6704,21 @@
     "Yellow": "Gelb",
     "Green": "Grün",
     "Please select the parent URL.": "Bitte wählen Sie die übergeordnete URL aus.",
-    "The color themes are created and managed on the {0} page.": "Die Farbthemen werden auf der Seite {0} erstellt und verwaltet."
+    "The color themes are created and managed on the {0} page.": "Die Farbthemen werden auf der Seite {0} erstellt und verwaltet.",
+    "Common files": "Gemeinsame Dateien",
+    "Delete the common file {0}? The contents that use it will no longer show this image or this link.": "Die gemeinsame Datei {0} löschen? Die Inhalte, die sie verwenden, zeigen dieses Bild oder diesen Link nicht mehr an.",
+    "Every file added here is public: anyone who knows its address can open it, even without logging in. No access right protects it. Do not put any confidential document or personal data here.": "Jede hier abgelegte Datei ist öffentlich: Wer ihre Adresse kennt, kann sie öffnen, auch ohne angemeldet zu sein. Keine Zugriffsberechtigung schützt sie. Legen Sie hier keine vertraulichen Dokumente und keine personenbezogenen Daten ab.",
+    "No common file yet": "Noch keine gemeinsame Datei",
+    "Please select a file.": "Bitte wählen Sie eine Datei aus.",
+    "Public files of this site, managed by its administrators. Anyone who knows their address can open them.": "Öffentliche Dateien dieser Website, die von ihren Administratoren verwaltet werden. Jeder, der ihre Adresse kennt, kann sie öffnen.",
+    "The address has been copied": "Die Adresse wurde kopiert",
+    "The file has been added": "Die Datei wurde hinzugefügt",
+    "The file has been replaced": "Die Datei wurde ersetzt",
+    "The new file keeps the same address, so every content that uses this file shows the new one.": "Die neue Datei behält dieselbe Adresse, sodass alle Inhalte, die diese Datei verwenden, die neue anzeigen.",
+    "This file will be public: anyone who knows its address can open it, even without logging in.": "Diese Datei wird öffentlich sein: Wer ihre Adresse kennt, kann sie öffnen, auch ohne angemeldet zu sein.",
+    "Add a file": "Datei hinzufügen",
+    "Allowed types: {0}": "Erlaubte Typen: {0}",
+    "Copy the address": "Adresse kopieren",
+    "Replace the file": "Datei ersetzen",
+    "These files are public": "Diese Dateien sind öffentlich"
 }

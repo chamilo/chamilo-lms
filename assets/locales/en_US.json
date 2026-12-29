@@ -6951,5 +6951,21 @@
     "Green": "Green",
     "The assessments were not copied because the destination already has marks or certificates of its learners.": "The assessments were not copied because the destination already has marks or certificates of its learners.",
     "Please select the parent URL.": "Please select the parent URL.",
-    "The color themes are created and managed on the {0} page.": "The color themes are created and managed on the {0} page."
+    "The color themes are created and managed on the {0} page.": "The color themes are created and managed on the {0} page.",
+    "Common files": "Common files",
+    "Delete the common file {0}? The contents that use it will no longer show this image or this link.": "Delete the common file {0}? The contents that use it will no longer show this image or this link.",
+    "Every file added here is public: anyone who knows its address can open it, even without logging in. No access right protects it. Do not put any confidential document or personal data here.": "Every file added here is public: anyone who knows its address can open it, even without logging in. No access right protects it. Do not put any confidential document or personal data here.",
+    "No common file yet": "No common file yet",
+    "Please select a file.": "Please select a file.",
+    "Public files of this site, managed by its administrators. Anyone who knows their address can open them.": "Public files of this site, managed by its administrators. Anyone who knows their address can open them.",
+    "The address has been copied": "The address has been copied",
+    "The file has been added": "The file has been added",
+    "The file has been replaced": "The file has been replaced",
+    "The new file keeps the same address, so every content that uses this file shows the new one.": "The new file keeps the same address, so every content that uses this file shows the new one.",
+    "This file will be public: anyone who knows its address can open it, even without logging in.": "This file will be public: anyone who knows its address can open it, even without logging in.",
+    "Add a file": "Add a file",
+    "Allowed types: {0}": "Allowed types: {0}",
+    "Copy the address": "Copy the address",
+    "Replace the file": "Replace the file",
+    "These files are public": "These files are public"
 }

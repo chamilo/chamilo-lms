@@ -6937,5 +6937,21 @@
     "Green": "Vert",
     "The assessments were not copied because the destination already has marks or certificates of its learners.": "Les \u00e9valuations n'ont pas \u00e9t\u00e9 copi\u00e9es parce que la destination contient d\u00e9j\u00e0 des notes ou des certificats de ses apprenants.",
     "Please select the parent URL.": "Veuillez sélectionner l'URL parente.",
-    "The color themes are created and managed on the {0} page.": "Les thèmes de couleur se créent et se gèrent sur la page {0}."
+    "The color themes are created and managed on the {0} page.": "Les thèmes de couleur se créent et se gèrent sur la page {0}.",
+    "Common files": "Fichiers communs",
+    "Delete the common file {0}? The contents that use it will no longer show this image or this link.": "Supprimer le fichier commun {0} ? Les contenus qui l'utilisent n'afficheront plus cette image ou ce lien.",
+    "Every file added here is public: anyone who knows its address can open it, even without logging in. No access right protects it. Do not put any confidential document or personal data here.": "Tous les fichiers déposés ici sont publics : n'importe qui, même sans être connecté, peut les ouvrir s'il connaît leur adresse. Aucun droit d'accès ne les protège. N'y mettez aucun document confidentiel ni aucune donnée personnelle.",
+    "No common file yet": "Aucun fichier commun pour l'instant",
+    "Please select a file.": "Veuillez sélectionner un fichier.",
+    "Public files of this site, managed by its administrators. Anyone who knows their address can open them.": "Fichiers publics de ce site, gérés par ses administrateurs. Toute personne qui connaît leur adresse peut les ouvrir.",
+    "The address has been copied": "L'adresse a été copiée",
+    "The file has been added": "Le fichier a été ajouté",
+    "The file has been replaced": "Le fichier a été remplacé",
+    "The new file keeps the same address, so every content that uses this file shows the new one.": "Le nouveau fichier garde la même adresse : tous les contenus qui utilisent ce fichier afficheront le nouveau.",
+    "This file will be public: anyone who knows its address can open it, even without logging in.": "Ce fichier sera public : n'importe qui, même sans être connecté, pourra l'ouvrir s'il connaît son adresse.",
+    "Add a file": "Ajouter un fichier",
+    "Allowed types: {0}": "Types autorisés : {0}",
+    "Copy the address": "Copier l'adresse",
+    "Replace the file": "Remplacer le fichier",
+    "These files are public": "Ces fichiers sont publics"
 }

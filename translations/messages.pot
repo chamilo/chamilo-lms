@@ -48209,3 +48209,51 @@ msgstr ""
 
 msgid "The color themes are created and managed on the %s page."
 msgstr ""
+
+msgid "Common files"
+msgstr ""
+
+msgid "Delete the common file %s? The contents that use it will no longer show this image or this link."
+msgstr ""
+
+msgid "Every file added here is public: anyone who knows its address can open it, even without logging in. No access right protects it. Do not put any confidential document or personal data here."
+msgstr ""
+
+msgid "No common file yet"
+msgstr ""
+
+msgid "Please select a file."
+msgstr ""
+
+msgid "Public files of this site, managed by its administrators. Anyone who knows their address can open them."
+msgstr ""
+
+msgid "The address has been copied"
+msgstr ""
+
+msgid "The file has been added"
+msgstr ""
+
+msgid "The file has been replaced"
+msgstr ""
+
+msgid "The new file keeps the same address, so every content that uses this file shows the new one."
+msgstr ""
+
+msgid "This file will be public: anyone who knows its address can open it, even without logging in."
+msgstr ""
+
+msgid "Add a file"
+msgstr ""
+
+msgid "Allowed types: %s"
+msgstr ""
+
+msgid "Copy the address"
+msgstr ""
+
+msgid "Replace the file"
+msgstr ""
+
+msgid "These files are public"
+msgstr ""

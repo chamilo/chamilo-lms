@@ -16,9 +16,6 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 use Symfony\Component\Filesystem\Filesystem;
 
-use const JSON_PRETTY_PRINT;
-use const JSON_UNESCAPED_SLASHES;
-
 #[AsCommand(
     name: 'chamilo:update_vue_translations',
     description: 'This command updates the json vue locale files based in the Symfony /translation folder',
@@ -77,11 +74,7 @@ class UpdateVueTranslations extends Command
                 foreach ($translations as $variable => $translation) {
                     $newLanguage[$variable] = $this->translateKey($variable, $language);
                 }
-                // No JSON_UNESCAPED_UNICODE: the committed files escape their accented
-                // characters, and tests/scripts/lang/sync_json_translations.php writes them
-                // the same way. Adding it here rewrites every accented line of all ~70
-                // files on each run, a diff that says nothing about the change.
-                $newLanguageToString = json_encode($newLanguage, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+                $newLanguageToString = VueTranslationsBuilder::encodeLocale($newLanguage, $englishJson);
                 $fileToSave = $vueLocalePath.'en_US.json';
 
                 if (false === @file_put_contents($fileToSave, $newLanguageToString)) {
@@ -96,9 +89,9 @@ class UpdateVueTranslations extends Command
                 $newLanguage[$variable] = $this->translateKey($variable, $language);
             }
             $newLanguage = array_filter($newLanguage);
-            $newLanguageToString = json_encode($newLanguage, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
-            $newLanguageToString = str_replace('</br>', '<br>', $newLanguageToString);
+            $newLanguage = str_replace('</br>', '<br>', $newLanguage);
             $fileToSave = $vueLocalePath.$iso.'.json';
+            $newLanguageToString = VueTranslationsBuilder::encodeLocale($newLanguage, (string) @file_get_contents($fileToSave));
 
             // Suppressed and answered here: this also runs from a migration over the web,
             // where one warning per language would break the installer's JSON reply.

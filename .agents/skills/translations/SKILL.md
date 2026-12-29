@@ -59,4 +59,4 @@ php tests/scripts/lang/sync_json_translations.php --lang=fr_FR --apply
 missing translation becomes the parent language's or English. It does not add new keys: it only reads those of
 `en_US.json`.
 
-- **Do not commit unrelated changes in `assets/locales/*.json`.** The command and the script both write accented characters as `\uXXXX`, like most lines of the committed files. But most of these files also hold some lines in raw UTF-8, and each file that is rewritten has those lines escaped too: same content, different bytes. Keep only the lines of your change in the diff, and write the lines that you add by hand with `\uXXXX`.
+- **Do not commit unrelated changes in `assets/locales/*.json`.** The command and the script keep the line of every term whose value does not change, and write the others with their accented characters as `\uXXXX`, like most lines of the committed files. Any other tool that encodes a whole file again also changes its lines in raw UTF-8: same content, different bytes. Keep only the lines of your change in the diff, and write the lines that you add by hand with `\uXXXX`.

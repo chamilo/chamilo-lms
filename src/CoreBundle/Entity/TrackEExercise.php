@@ -43,6 +43,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ORM\Index(columns: ['exe_user_id'], name: 'idx_tee_user_id')]
 #[ORM\Index(columns: ['c_id'], name: 'idx_tee_c_id')]
 #[ORM\Index(columns: ['session_id'], name: 'session_id')]
+#[ORM\Index(columns: ['exe_date'], name: 'idx_tee_exe_date')]
 #[ORM\Entity]
 #[ApiFilter(
     filterClass: SearchFilter::class,

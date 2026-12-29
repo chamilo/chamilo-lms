@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Api;
 
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\Listener\ResourceListener;
 use Chamilo\CoreBundle\Entity\PersonalFile;
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\Session;
@@ -22,11 +23,16 @@ use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 use Closure;
 use DateTime;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Session\Session as HttpSession;
+use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
+use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 
 /**
  * The resource links sent in a request body decide where a resource becomes visible, so they
- * may only name the context that authorized the request: the current course for course
- * content, other users for a personal file being shared. Otherwise anyone able to create or
+ * may only name the context that authorized the request or another course where the user may
+ * edit, and other users for a personal file being shared. Otherwise anyone able to create or
  * edit one resource could publish it into any course or into any user's files.
  *
  * Every denied case has a positive twin proving the 403 does not come from a broken setup.
@@ -323,7 +329,7 @@ final class ResourceLinkListContextApiTest extends AbstractApiTest
             'resourceLinkList' => $links((int) $course->getId(), (int) $foreignCourse->getId(), (int) $session->getId()),
         ]);
 
-        // A list with one entry is bound to the current course, any other list is refused.
+        // A list with one entry is bound to the current course, any other list needs rights in each course.
         $this->assertSame(0, $this->countCourseLinks($class, $foreignCourse));
         $this->assertSame(0, $this->countSessionLinks($class, $session));
     }
@@ -378,6 +384,62 @@ final class ResourceLinkListContextApiTest extends AbstractApiTest
                 'parentResourceNode' => (int) $foreignCourse->getResourceNode()->getId(),
             ]);
             $this->assertResponseStatusCodeSame(403, 'The parent folder belongs to another course.');
+        }
+    }
+
+    /**
+     * A resource may belong to several courses, so each link asks for edit rights in the course that it names.
+     */
+    public function testALinkToAnotherCourseNeedsEditRightsThere(): void
+    {
+        [$teacher, $course, $foreignCourse] = $this->createTeacherOfOneCourse('multi');
+        $courseRepo = self::getContainer()->get(CourseRepository::class);
+        $secondCourse = $this->createCourse('RLLC multi second');
+        $secondCourse->addUserAsTeacher($teacher);
+        $courseRepo->update($secondCourse);
+        $coach = $this->createUser('rllc_coach_multi');
+        $session = $this->createOpenSession('RLLC multi session', $coach, [$course, $secondCourse]);
+        $otherSession = $this->createOpenSession('RLLC multi other session', $coach, [$course]);
+
+        $own = ['cid' => (int) $course->getId(), 'visibility' => 2];
+        $second = ['cid' => (int) $secondCourse->getId(), 'visibility' => 2];
+        $foreign = ['cid' => (int) $foreignCourse->getId(), 'visibility' => 2];
+        $inSession = ['sid' => (int) $session->getId()];
+        $inOtherSession = ['sid' => (int) $otherSession->getId()];
+
+        $this->assertTrue($this->mayLink($teacher, $course, null, [$own, $second]));
+        $this->assertTrue($this->mayLink($teacher, $course, null, [$own, $second + $inSession]));
+        $this->assertFalse($this->mayLink($teacher, $course, null, [$own, $foreign]));
+        $this->assertFalse($this->mayLink($teacher, $course, null, [$own, $second, $foreign]));
+        $this->assertFalse($this->mayLink($teacher, $course, null, [$own, $second + $inOtherSession]), 'The session does not have the course.');
+        $this->assertFalse($this->mayLink($teacher, $course, null, [$own, $second + ['gid' => 2147483000]]));
+
+        // The rights of a coach end at the courses of the session.
+        $this->assertTrue($this->mayLink($coach, $course, $session, [$own + $inSession, $second + $inSession]));
+        $this->assertFalse($this->mayLink($coach, $course, $session, [$own + $inSession, $own]));
+        $this->assertFalse($this->mayLink($coach, $course, $session, [$own + $inSession, $second]));
+        $this->assertFalse($this->mayLink($coach, $course, $session, [$own + $inSession, $foreign + $inSession]));
+    }
+
+    public function testTeacherPublishesInSeveralOfTheirCourses(): void
+    {
+        [$teacher, $course, $foreignCourse] = $this->createTeacherOfOneCourse('several');
+        $secondCourse = $this->createCourse('RLLC several second');
+        $secondCourse->addUserAsTeacher($teacher);
+        self::getContainer()->get(CourseRepository::class)->update($secondCourse);
+        $own = ['cid' => (int) $course->getId(), 'visibility' => 2];
+        $second = ['cid' => (int) $secondCourse->getId(), 'visibility' => 2];
+        $foreign = ['cid' => (int) $foreignCourse->getId(), 'visibility' => 2];
+
+        foreach (['/api/c_student_publications' => CStudentPublication::class, '/api/attendances' => CAttendance::class] as $uri => $class) {
+            $this->postCourseContent($uri, $teacher, $course, ['resourceLinkList' => [$own, $second]]);
+            $this->assertResponseStatusCodeSame(201);
+            $this->postCourseContent($uri, $teacher, $course, ['resourceLinkList' => [$own, $second, $foreign]]);
+            $this->assertResponseStatusCodeSame(403);
+
+            $this->assertSame(1, $this->countCourseLinks($class, $course));
+            $this->assertSame(1, $this->countCourseLinks($class, $secondCourse));
+            $this->assertSame(0, $this->countCourseLinks($class, $foreignCourse));
         }
     }
 
@@ -458,19 +520,7 @@ final class ResourceLinkListContextApiTest extends AbstractApiTest
     {
         [, $course, $foreignCourse] = $this->createTeacherOfOneCourse('coach');
         $coach = $this->createUser('rllc_general_coach');
-        $session = $this->createSession('RLLC coach session');
-        // A new session is read-only for its coaches until it has access dates.
-        $session
-            ->setAccessStartDate(new DateTime('-1 day'))
-            ->setAccessEndDate(new DateTime('+1 day'))
-            ->setCoachAccessStartDate(new DateTime('-1 day'))
-            ->setCoachAccessEndDate(new DateTime('+1 day'))
-        ;
-        $session->addCourse($course);
-        $session->addGeneralCoach($coach);
-        $em = $this->getEntityManager();
-        $em->persist($session);
-        $em->flush();
+        $session = $this->createOpenSession('RLLC coach session', $coach, [$course]);
         $courseId = (int) $course->getId();
         $sessionId = (int) $session->getId();
         $ownNodeId = (int) $coach->getResourceNode()->getId();
@@ -483,6 +533,60 @@ final class ResourceLinkListContextApiTest extends AbstractApiTest
         foreach ([$foreign, $foreign + ['sid' => $sessionId]] as $link) {
             $this->postEvent($coach, $course, [$own, $link], $ownNodeId, $sessionId);
             $this->assertResponseStatusCodeSame(403);
+        }
+    }
+
+    /**
+     * @param Course[] $courses
+     */
+    private function createOpenSession(string $title, User $coach, array $courses): Session
+    {
+        // A new session is read-only for its coaches until it has access dates.
+        $session = $this->createSession($title)
+            ->setAccessStartDate(new DateTime('-1 day'))
+            ->setAccessEndDate(new DateTime('+1 day'))
+            ->setCoachAccessStartDate(new DateTime('-1 day'))
+            ->setCoachAccessEndDate(new DateTime('+1 day'))
+        ;
+        foreach ($courses as $course) {
+            $session->addCourse($course);
+        }
+        $session->addGeneralCoach($coach);
+        $em = $this->getEntityManager();
+        $em->persist($session);
+        $em->flush();
+
+        return $session;
+    }
+
+    /**
+     * Asks the listener directly: most API operations already bind their links to the current course.
+     *
+     * @param array<int, array<string, int>> $links
+     */
+    private function mayLink(User $user, Course $course, ?Session $session, array $links): bool
+    {
+        $container = self::getContainer();
+        $httpSession = new HttpSession(new MockArraySessionStorage());
+        $httpSession->set('course', $course);
+        $httpSession->set('session', $session);
+        $request = Request::create('/api/resources', 'POST');
+        $request->setSession($httpSession);
+        $requestStack = $container->get('request_stack');
+        $requestStack->push($request);
+        $container->get('security.token_storage')->setToken(new UsernamePasswordToken($user, 'main', $user->getRoles()));
+
+        $resource = (new CDocument())->setTitle('rllc multi')->setResourceLinkArray($links);
+
+        try {
+            $container->get(ResourceListener::class)->normalizeSingleLinkContextFromSession($resource, $this->getEntityManager());
+            $this->assertSame($links, $resource->getResourceLinkArray());
+
+            return true;
+        } catch (AccessDeniedHttpException) {
+            return false;
+        } finally {
+            $requestStack->pop();
         }
     }
 

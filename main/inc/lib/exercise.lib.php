@@ -2080,7 +2080,7 @@ HOTSPOT;
      *
      * @return bool
      */
-    public static function attemptBelongsToCourse($exeId, $courseId = null, $sessionId = null)
+    public static function attemptBelongsToCourse($exeId, $courseId = null, $sessionId = null, $exerciseId = null)
     {
         $exeId = (int) $exeId;
         $courseId = null === $courseId ? (int) api_get_course_int_id() : (int) $courseId;
@@ -2092,6 +2092,9 @@ HOTSPOT;
                 WHERE exe_id = $exeId AND c_id = $courseId";
         if (null !== $sessionId) {
             $sql .= ' AND COALESCE(session_id, 0) = '.(int) $sessionId;
+        }
+        if (null !== $exerciseId) {
+            $sql .= ' AND exe_exo_id = '.(int) $exerciseId;
         }
         $sql .= ' LIMIT 1';
 
@@ -2114,6 +2117,15 @@ HOTSPOT;
         }
 
         return $sessionId;
+    }
+
+    /**
+     * The session whose attempts the current user can delete or close, null for any session. The report of the base
+     * course can list the attempts of the sessions, but only a platform admin removes them from there.
+     */
+    public static function getSessionIdOfManageableAttempts()
+    {
+        return api_is_platform_admin() ? self::getSessionIdOfListedAttempts() : api_get_session_id();
     }
 
     /**
@@ -3048,6 +3060,10 @@ HOTSPOT;
                     if (false === $searchAllTeacherCourses) {
                         $courseItemInfo = api_get_course_info();
                         $cidReq = api_get_cidreq(false).'&id_session='.$attemptSessionId;
+                        // The teacher of the base course has no rights in the session of the attempt.
+                        $actionCidReq = api_get_cidreq();
+                        $manageableSessionId = self::getSessionIdOfManageableAttempts();
+                        $canManageAttempt = null === $manageableSessionId || $manageableSessionId === $attemptSessionId;
                     } else {
                         if (isset($courseItemList[$attempt['c_id']])) {
                             $courseItemInfo = $courseItemList[$attempt['c_id']];
@@ -3056,6 +3072,14 @@ HOTSPOT;
                             $courseItemList[$attempt['c_id']] = $courseItemInfo;
                         }
                         $cidReq = 'cidReq='.$courseItemInfo['code'].'&id_session='.$attemptSessionId;
+                        // This page lists several courses and sessions: use the session when the user has rights in it.
+                        $canManageAttempt = 0 === $attemptSessionId
+                            || api_is_platform_admin()
+                            || api_is_session_admin()
+                            || api_is_coach($attemptSessionId, $attempt['c_id'], false);
+                        $actionCidReq = $canManageAttempt
+                            ? $cidReq
+                            : 'cidReq='.$courseItemInfo['code'].'&id_session=0';
                     }
 
                     if ('incomplete' === $attempt['completion_status']) {
@@ -3187,7 +3211,7 @@ HOTSPOT;
                             $revisedLabel = '';
                             switch ($revised) {
                                 case 0:
-                                    $actions .= "<a href='exercise_show.php?".$cidReq."&action=qualify&id=$id'>".
+                                    $actions .= "<a href='exercise_show.php?".$actionCidReq."&action=qualify&id=$id'>".
                                         Display::return_icon(
                                             'quiz.png',
                                             get_lang('Qualify')
@@ -3199,7 +3223,7 @@ HOTSPOT;
                                     );
                                     break;
                                 case 1:
-                                    $actions .= "<a href='exercise_show.php?".$cidReq."&action=edit&id=$id'>".
+                                    $actions .= "<a href='exercise_show.php?".$actionCidReq."&action=edit&id=$id'>".
                                         Display::return_icon(
                                             'edit.png',
                                             get_lang('Edit'),
@@ -3213,18 +3237,20 @@ HOTSPOT;
                                     );
                                     break;
                                 case 2: //finished but not marked as such
-                                    $actions .= '<a href="exercise_report.php?'
-                                        .$cidReq
-                                        .'&exerciseId='.$exercise_id
-                                        .'&a=close&id='.$id
-                                        .'">'.
-                                        Display::return_icon(
-                                            'lock.png',
-                                            get_lang('MarkAttemptAsClosed'),
-                                            [],
-                                            ICON_SIZE_SMALL
-                                        );
-                                    $actions .= '</a>';
+                                    if ($canManageAttempt) {
+                                        $actions .= '<a href="exercise_report.php?'
+                                            .$actionCidReq
+                                            .'&exerciseId='.$exercise_id
+                                            .'&a=close&exercise_sec_token='.Security::get_existing_token('exercise').'&id='.$id
+                                            .'">'.
+                                            Display::return_icon(
+                                                'lock.png',
+                                                get_lang('MarkAttemptAsClosed'),
+                                                [],
+                                                ICON_SIZE_SMALL
+                                            );
+                                        $actions .= '</a>';
+                                    }
                                     $revisedLabel = Display::label(
                                         get_lang('Unclosed'),
                                         'warning'
@@ -3246,7 +3272,7 @@ HOTSPOT;
                             }
 
                             if ($filter == 2) {
-                                $actions .= ' <a href="exercise_history.php?'.$cidReq.'&exe_id='.$id.'">'.
+                                $actions .= ' <a href="exercise_history.php?'.$actionCidReq.'&exe_id='.$id.'">'.
                                     Display::return_icon(
                                         'history.png',
                                         get_lang('ViewHistoryChange')
@@ -3265,7 +3291,7 @@ HOTSPOT;
                                     .'</a>';
 
                                 $recalculateUrl = api_get_path(WEB_CODE_PATH).'exercise/recalculate.php?'.
-                                    $cidReq.'&'.
+                                    $actionCidReq.'&'.
                                     http_build_query([
                                         'id' => $id,
                                         'exercise' => $exercise_id,
@@ -3284,7 +3310,7 @@ HOTSPOT;
 
                                 $filterByUser = isset($_GET['filter_by_user']) ? (int) $_GET['filter_by_user'] : 0;
                                 $delete_link = '<a
-                                    href="exercise_report.php?'.$cidReq.'&filter_by_user='.$filterByUser.'&filter='.$filter.'&exerciseId='.$exercise_id.'&delete=delete&did='.$id.'"
+                                    href="exercise_report.php?'.$actionCidReq.'&filter_by_user='.$filterByUser.'&filter='.$filter.'&exerciseId='.$exercise_id.'&delete=delete&exercise_sec_token='.Security::get_existing_token('exercise').'&did='.$id.'"
                                     onclick="javascript:if(!confirm(\''.sprintf(
                                         addslashes(get_lang('DeleteAttempt')),
                                         $attempt['username'],
@@ -3298,7 +3324,7 @@ HOTSPOT;
                                 if (api_is_drh() && !api_is_platform_admin()) {
                                     $delete_link = null;
                                 }
-                                if ($revised == 3) {
+                                if ($revised == 3 || !$canManageAttempt) {
                                     $delete_link = null;
                                 }
                                 $actions .= $delete_link;

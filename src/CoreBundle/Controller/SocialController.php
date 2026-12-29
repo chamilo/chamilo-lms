@@ -709,8 +709,9 @@ class SocialController extends AbstractController
             }
         }
 
-        $isUserOnline = $trackOnlineRepository->isUserOnline($userId);
-        $userOnlyInChat = $this->checkUserStatus($userId, $userRepository);
+        $canSeeStatus = [] !== whoIsOnlineFilterUserIds([$userId]);
+        $isUserOnline = $canSeeStatus && $trackOnlineRepository->isUserOnline($userId);
+        $userOnlyInChat = $canSeeStatus && $this->checkUserStatus($userId, $userRepository);
         $extraFields = $this->getExtraFieldBlock($userId, $userRepository, $settingsManager, $extraFieldRepository, $extraFieldOptionsRepository);
 
         $response = [
@@ -904,8 +905,9 @@ class SocialController extends AbstractController
         if ('user' === $type) {
             $user = $this->userHelper->getCurrent();
             $results = $userRepository->searchUsersByTags($query, $user->getId(), 0, $from, $numberOfItems);
+            $visibleIds = array_flip(whoIsOnlineFilterUserIds(array_column($results, 'id')));
             foreach ($results as $item) {
-                $isUserOnline = $trackOnlineRepository->isUserOnline($item['id']);
+                $isUserOnline = isset($visibleIds[$item['id']]) && $trackOnlineRepository->isUserOnline($item['id']);
                 $relation = $userRepository->getUserRelationWithType($user->getId(), $item['id']);
                 $userReceiver = $userRepository->find($item['id']);
                 $existingInvitations = $messageRepository->existingInvitations($user, $userReceiver);

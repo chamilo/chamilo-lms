@@ -6,7 +6,6 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Controller;
 
-use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\CommonFileHelper;
 use Chamilo\CoreBundle\Helpers\GlideAssetHelper;
 use Chamilo\CoreBundle\Repository\AssetRepository;
@@ -32,14 +31,13 @@ class AssetController
         AssetRepository $assetRepository,
         GlideAssetHelper $glide,
         RequestStack $requestStack,
-        AccessUrlHelper $accessUrlHelper,
     ): Response {
         $filePath = $category.'/'.$path;
 
-        // A common file is public, but only on the URL it belongs to: elsewhere it does not exist.
+        // A common file is public on every URL, since the contents that use it are shared.
         $isCommonFile = CommonFileHelper::CATEGORY === $category;
         if ($isCommonFile && (
-            !CommonFileHelper::isServablePath($filePath, (int) $accessUrlHelper->getCurrent()?->getId())
+            !CommonFileHelper::isServablePath($filePath)
             || !$assetRepository->getFileSystem()->fileExists($filePath)
         )) {
             throw new NotFoundHttpException();

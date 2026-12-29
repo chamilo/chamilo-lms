@@ -94,7 +94,7 @@ class CommonFileControllerTest extends WebTestCase
         $this->assertContains($file->getId(), $ids);
     }
 
-    public function testTheFilesOfAnotherUrlCannotBeSeenOrChanged(): void
+    public function testTheFilesOfAnotherUrlCanBeOpenedButNotListedOrChanged(): void
     {
         $client = static::createClient();
         $otherFile = $this->createFile($this->createOtherUrl(), 'other-url.png');
@@ -110,9 +110,9 @@ class CommonFileControllerTest extends WebTestCase
         $client->request('DELETE', '/admin/common-files-data/'.$otherFile->getId(), [], [], $this->sameOrigin());
         $this->assertResponseStatusCodeSame(404);
 
-        // Public, but not on this URL.
+        // Open from this URL too: a system template that uses it is shown on every URL.
         $client->request('GET', self::getContainer()->get(CommonFileHelper::class)->getPublicPath($otherFile));
-        $this->assertResponseStatusCodeSame(404);
+        $this->assertResponseIsSuccessful();
     }
 
     public function testAnAnonymousVisitorOpensAFileButCannotListThem(): void

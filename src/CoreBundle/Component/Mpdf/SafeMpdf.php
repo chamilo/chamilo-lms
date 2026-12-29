@@ -7,17 +7,14 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Component\Mpdf;
 
 use Chamilo\CoreBundle\Framework\Container;
-use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\CommonFileHelper;
 use Mpdf\HTMLParserMode;
 use Mpdf\Mpdf;
 use Throwable;
 
-use const PHP_URL_HOST;
-
 /**
- * Mpdf that reads its remote files through SafeMpdfHttpClient and embeds the common pictures of the
- * current URL, which the HTTP client cannot fetch from the platform itself.
+ * Mpdf that reads its remote files through SafeMpdfHttpClient and embeds the common pictures of every
+ * URL, which the HTTP client cannot fetch from the platform itself.
  */
 class SafeMpdf extends Mpdf
 {
@@ -44,22 +41,14 @@ class SafeMpdf extends Mpdf
         }
 
         try {
-            $url = Container::$container->get(AccessUrlHelper::class)->getCurrent();
-            if (null === $url) {
-                return $html;
-            }
-
-            $hosts = [];
-            $urlHost = parse_url((string) $url->getUrl(), PHP_URL_HOST);
-            if (\is_string($urlHost)) {
-                $hosts[] = $urlHost;
-            }
+            $helper = Container::$container->get(CommonFileHelper::class);
+            $hosts = $helper->getPlatformHosts();
             $requestHost = Container::getRequest()?->getHost();
             if (null !== $requestHost) {
                 $hosts[] = $requestHost;
             }
 
-            return Container::$container->get(CommonFileHelper::class)->inlineForPdf($html, (int) $url->getId(), $hosts);
+            return $helper->inlineForPdf($html, $hosts);
         } catch (Throwable) {
             return $html;
         }

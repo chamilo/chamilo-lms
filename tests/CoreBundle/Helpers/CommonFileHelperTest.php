@@ -15,6 +15,8 @@ use League\Flysystem\FilesystemOperator;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
+use const PHP_URL_HOST;
+
 /**
  * The common files are public files of one access URL. They must never let in a type a browser
  * would run as a script, and they must show in the PDF exports, whose renderer cannot fetch them.
@@ -48,14 +50,14 @@ class CommonFileHelperTest extends KernelTestCase
         $helper = self::getContainer()->get(CommonFileHelper::class);
         $url = $this->getAccessUrl();
 
-        $file = $helper->create($this->upload('Logo RAS.png', base64_decode(self::PNG)), $url, null);
-        $second = $helper->create($this->upload('Logo RAS.png', base64_decode(self::PNG)), $url, null);
+        $file = $helper->create($this->upload('Test Logo Unit.png', base64_decode(self::PNG)), $url, null);
+        $second = $helper->create($this->upload('Test Logo Unit.png', base64_decode(self::PNG)), $url, null);
 
         try {
-            $this->assertSame('logo-ras.png', $file->getFileName());
-            $this->assertSame('logo-ras-1.png', $second->getFileName(), 'A second file of the same name must not replace the first one.');
-            $this->assertSame('/assets/common/'.$url->getId().'/logo-ras.png', $helper->getPublicPath($file));
-            $this->assertTrue($this->assets()->fileExists('common/'.$url->getId().'/logo-ras.png'));
+            $this->assertSame('test-logo-unit.png', $file->getFileName());
+            $this->assertSame('test-logo-unit-1.png', $second->getFileName(), 'A second file of the same name must not replace the first one.');
+            $this->assertSame('/assets/common/'.$url->getId().'/test-logo-unit.png', $helper->getPublicPath($file));
+            $this->assertTrue($this->assets()->fileExists('common/'.$url->getId().'/test-logo-unit.png'));
         } finally {
             $helper->delete($file);
             $helper->delete($second);
@@ -100,34 +102,49 @@ class CommonFileHelperTest extends KernelTestCase
         }
     }
 
-    public function testOnlyTheFilesOfTheCurrentUrlCanBeServed(): void
+    public function testTheFilesOfEveryUrlCanBeServedButNoOtherPath(): void
     {
-        $this->assertTrue(CommonFileHelper::isServablePath('common/3/logo.png', 3));
-        $this->assertFalse(CommonFileHelper::isServablePath('common/3/logo.png', 4), 'A file of another URL does not exist here.');
-        $this->assertFalse(CommonFileHelper::isServablePath('common/3/logo.svg', 3));
-        $this->assertFalse(CommonFileHelper::isServablePath('common/3/sub/logo.png', 3));
+        // A system template is used on every URL, with the common files of the URL it was written on.
+        $this->assertTrue(CommonFileHelper::isServablePath('common/3/logo.png'));
+        $this->assertTrue(CommonFileHelper::isServablePath('common/4/logo.png'));
+        $this->assertFalse(CommonFileHelper::isServablePath('common/3/logo.svg'));
+        $this->assertFalse(CommonFileHelper::isServablePath('common/3/sub/logo.png'));
+        $this->assertFalse(CommonFileHelper::isServablePath('common/logo.png'));
     }
 
-    public function testThePicturesOfTheUrlAreEmbeddedInThePdfAndNoOtherAddress(): void
+    public function testThePicturesOfEveryUrlAreEmbeddedInThePdfAndNoOtherAddress(): void
     {
         self::bootKernel();
         $assets = $this->assets();
         $assets->write('common/7/logo.png', base64_decode(self::PNG));
+        $assets->write('common/8/logo.png', base64_decode(self::PNG));
 
         try {
+            // The template was written on URL 8, the PDF is made on URL 7: its picture must still show.
             $html = '<img src="/assets/common/7/logo.png">'
                 .'<img src="https://campus.example.org/assets/common/7/logo.png">'
                 .'<img src="https://elsewhere.example.org/assets/common/7/logo.png">'
                 .'<img src="/assets/common/8/logo.png">';
 
-            $result = self::getContainer()->get(CommonFileHelper::class)->inlineForPdf($html, 7, ['campus.example.org']);
+            $result = self::getContainer()->get(CommonFileHelper::class)->inlineForPdf($html, ['campus.example.org']);
 
-            $this->assertSame(2, substr_count($result, 'src="data:image/png;base64,'.self::PNG.'"'));
+            $this->assertSame(3, substr_count($result, 'src="data:image/png;base64,'.self::PNG.'"'));
+            $this->assertStringNotContainsString('/assets/common/8/logo.png', $result, 'The file of another URL is embedded too.');
             $this->assertStringContainsString('https://elsewhere.example.org/assets/common/7/logo.png', $result, 'Another site is not this storage.');
-            $this->assertStringContainsString('/assets/common/8/logo.png', $result, 'Another URL keeps its own files.');
         } finally {
             $assets->delete('common/7/logo.png');
+            $assets->delete('common/8/logo.png');
         }
+    }
+
+    public function testThePlatformHostsAreTheHostsOfItsUrls(): void
+    {
+        self::bootKernel();
+
+        $this->assertContains(
+            (string) parse_url((string) $this->getAccessUrl()->getUrl(), PHP_URL_HOST),
+            self::getContainer()->get(CommonFileHelper::class)->getPlatformHosts()
+        );
     }
 
     public function testThePdfRendererReceivesTheEmbeddedPicture(): void

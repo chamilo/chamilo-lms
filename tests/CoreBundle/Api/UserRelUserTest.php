@@ -334,4 +334,53 @@ class UserRelUserTest extends AbstractApiTest
 
         $this->assertResponseStatusCodeSame(403);
     }
+
+    public function testSupervisionRelationCannotBeChangedByItsParties(): void
+    {
+        $learner = $this->createUser('learner_supervised');
+        $boss = $this->createUser('learner_boss');
+        $learnerId = $learner->getId();
+        $bossId = $boss->getId();
+
+        $token = $this->getUserToken(['username' => 'learner_supervised', 'password' => 'learner_supervised']);
+
+        foreach ([UserRelUser::USER_RELATION_TYPE_BOSS, UserRelUser::USER_RELATION_TYPE_HRM] as $type) {
+            // Each request reboots the kernel, so the users are loaded again.
+            $em = $this->getEntityManager();
+            $relation = (new UserRelUser())
+                ->setUser($em->find(User::class, $learnerId))
+                ->setFriend($em->find(User::class, $bossId))
+                ->setRelationType($type)
+            ;
+            $em->persist($relation);
+            $em->flush();
+            $iri = '/api/user_rel_users/'.$relation->getId();
+
+            $this->createClientWithCredentials($token)->request('DELETE', $iri);
+            $this->assertResponseStatusCodeSame(403);
+
+            $this->createClientWithCredentials($token)->request(
+                'PATCH',
+                $iri,
+                [
+                    'headers' => ['content-type' => ['application/merge-patch+json']],
+                    'json' => ['relationType' => UserRelUser::USER_RELATION_TYPE_FRIEND],
+                ]
+            );
+            $this->assertResponseStatusCodeSame(403);
+        }
+
+        // A social relation stays in the hands of its parties.
+        $em = $this->getEntityManager();
+        $friendship = (new UserRelUser())
+            ->setUser($em->find(User::class, $learnerId))
+            ->setFriend($em->find(User::class, $bossId))
+            ->setRelationType(UserRelUser::USER_RELATION_TYPE_FRIEND)
+        ;
+        $em->persist($friendship);
+        $em->flush();
+
+        $this->createClientWithCredentials($token)->request('DELETE', '/api/user_rel_users/'.$friendship->getId());
+        $this->assertResponseStatusCodeSame(204);
+    }
 }

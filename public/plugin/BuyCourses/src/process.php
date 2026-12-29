@@ -77,32 +77,37 @@ if ($buyingSession && !$includeSession) {
 
 $queryString = 'i='.$productId.'&t='.$productType;
 
+// Coupons are redeemed by their secret CODE only (see the "confirm_coupon" form below);
+// the resolved coupon id is then kept server-side, scoped to this exact product, rather than
+// trusted from a client-controlled "c" parameter (which would let anyone apply any coupon
+// linked to this product just by guessing its sequential database id).
+$couponSessionKey = 'buy_course_coupon_'.$productType.'_'.$productId;
+
 $coupon = null;
 $couponId = null;
+$storedCouponId = (int) Session::read($couponSessionKey);
 
-if (isset($_REQUEST['c']) && '' !== trim((string) $_REQUEST['c'])) {
-    $couponId = (int) $_REQUEST['c'];
-
-    if ($couponId > 0) {
-        if ($buyingCourse) {
-            $coupon = $plugin->getCoupon(
-                $couponId,
-                BuyCoursesPlugin::PRODUCT_TYPE_COURSE,
-                $productId,
-                true
-            );
-        } else {
-            $coupon = $plugin->getCoupon(
-                $couponId,
-                BuyCoursesPlugin::PRODUCT_TYPE_SESSION,
-                $productId,
-                true
-            );
-        }
+if ($storedCouponId > 0) {
+    if ($buyingCourse) {
+        $coupon = $plugin->getCoupon(
+            $storedCouponId,
+            BuyCoursesPlugin::PRODUCT_TYPE_COURSE,
+            $productId,
+            true
+        );
+    } else {
+        $coupon = $plugin->getCoupon(
+            $storedCouponId,
+            BuyCoursesPlugin::PRODUCT_TYPE_SESSION,
+            $productId,
+            true
+        );
     }
 
-    if ($couponId > 0) {
-        $queryString .= '&c='.$couponId;
+    if (empty($coupon)) {
+        Session::erase($couponSessionKey);
+    } else {
+        $couponId = $storedCouponId;
     }
 }
 
@@ -153,7 +158,9 @@ $form = new FormValidator('confirm_sale');
 if ($form->validate()) {
     $formValues = $form->getSubmitValues();
     $paymentType = isset($formValues['payment_type']) ? (int) $formValues['payment_type'] : 0;
-    $submittedCouponId = isset($formValues['c']) ? (int) $formValues['c'] : null;
+    // The coupon id is never trusted from the submitted form: it is the one resolved
+    // server-side above, from the redeemed code kept in session.
+    $submittedCouponId = $couponId;
 
     if (!array_key_exists($paymentType, $plugin->getPaymentTypes(true, true))) {
         Display::addFlash(
@@ -181,12 +188,17 @@ if ($form->validate()) {
     if ($saleId) {
         $_SESSION['bc_sale_id'] = $saleId;
 
-        if (null !== $submittedCouponId && $submittedCouponId > 0) {
-            $couponSaleId = $plugin->registerCouponSale($saleId, $submittedCouponId);
+        // The coupon actually applied (its usage slot already claimed inside registerSale(), in the
+        // same transaction as the sale): a submitted coupon is not necessarily the one applied, if its
+        // usage limit was reached by a concurrent sale in the meantime.
+        $appliedCouponId = $plugin->getLastAppliedCouponId();
+
+        if (null !== $appliedCouponId) {
+            $couponSaleId = $plugin->registerCouponSale($saleId, $appliedCouponId);
 
             if (false !== $couponSaleId) {
-                $plugin->updateCouponDelivered($submittedCouponId);
-                $_SESSION['bc_coupon_id'] = $submittedCouponId;
+                $_SESSION['bc_coupon_id'] = $appliedCouponId;
+                Session::erase($couponSessionKey);
             }
         }
 
@@ -254,10 +266,6 @@ $form->setDefaults([
 $form->addHidden('t', $productType);
 $form->addHidden('i', $productId);
 
-if (null !== $coupon && isset($coupon['id'])) {
-    $form->addHidden('c', (int) $coupon['id']);
-}
-
 $form->addButton('submit', $plugin->get_lang('ConfirmOrder'), 'check', 'success', 'btn-lg pull-right');
 
 $formCoupon = new FormValidator('confirm_coupon');
@@ -300,9 +308,13 @@ if ($formCoupon->validate()) {
         Display::return_message($plugin->get_lang('CouponRedeemed'), 'success', false)
     );
 
+    // Keep the resolved coupon id server-side; never round-trip it through the URL/form,
+    // or any visitor could apply it again (or any other product-linked coupon) by id alone.
+    Session::write($couponSessionKey, (int) $coupon['id']);
+
     header(
         'Location: '.api_get_path(WEB_PLUGIN_PATH).'BuyCourses/src/process.php?i='.
-        $productId.'&t='.$productType.'&c='.(int) $coupon['id']
+        $productId.'&t='.$productType
     );
     exit;
 }

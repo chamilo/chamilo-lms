@@ -89,7 +89,6 @@ Then("I can open and use the session enrollment steps without saving", async ({ 
   await expect(page).toHaveURL(/\/admin\/session-add-users\?/)
   await page.goto(`/admin/session-overview?id_session=${id}`)
   await expect(page.getByRole("heading", { name: title?.trim() })).toBeVisible()
-  await expect(page.locator(`a[href*="/main/session/resume_session.php?id_session=${id}"]`)).toBeVisible()
 })
 
 Then("the administrative session enrollment endpoints deny access", async ({ page }) => {

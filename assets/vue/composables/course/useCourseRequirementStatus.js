@@ -5,7 +5,7 @@ export function useCourseRequirementStatus(courseId, sessionId, onLockChange = n
   const isLocked = ref(false)
   const hasRequirements = ref(false)
   const requirementList = ref([])
-  const graphImage = ref(null)
+  const graph = ref(null)
   const loading = ref(true)
 
   async function fetchStatus() {
@@ -22,7 +22,7 @@ export function useCourseRequirementStatus(courseId, sessionId, onLockChange = n
       isLocked.value = locked
       hasRequirements.value = result?.sequenceList?.length > 0
       requirementList.value = result?.sequenceList ?? []
-      graphImage.value = result?.graph || null
+      graph.value = result?.graph || null
 
       if (onLockChange) {
         onLockChange(locked)
@@ -31,7 +31,7 @@ export function useCourseRequirementStatus(courseId, sessionId, onLockChange = n
       isLocked.value = false
       hasRequirements.value = false
       requirementList.value = []
-      graphImage.value = null
+      graph.value = null
 
       if (onLockChange) {
         onLockChange(false)
@@ -45,7 +45,7 @@ export function useCourseRequirementStatus(courseId, sessionId, onLockChange = n
     isLocked,
     hasRequirements,
     requirementList,
-    graphImage,
+    graph,
     loading,
     fetchStatus,
   }

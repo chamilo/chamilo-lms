@@ -316,7 +316,8 @@ class UsergroupRepository extends ResourceRepository
         $relationTypes = [
             Usergroup::GROUP_USER_PERMISSION_ADMIN,
             Usergroup::GROUP_USER_PERMISSION_READER,
-            Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION,
+            Usergroup::GROUP_USER_PERMISSION_MODERATOR,
+            Usergroup::GROUP_USER_PERMISSION_HRM,
         ];
 
         if ($includeNormalClass) {
@@ -445,12 +446,15 @@ class UsergroupRepository extends ResourceRepository
         return $qb->getQuery()->getResult();
     }
 
+    /**
+     * @return User[]
+     */
     public function getInvitedUsers(int $groupId): array
     {
-        $qb = $this->createQueryBuilder('g')
-            ->innerJoin('g.users', 'rel')
-            ->innerJoin('rel.user', 'u')
-            ->where('g.id = :groupId')
+        $qb = $this->getEntityManager()->createQueryBuilder()
+            ->from(User::class, 'u')
+            ->innerJoin(UsergroupRelUser::class, 'rel', Join::WITH, 'rel.user = u')
+            ->where('rel.usergroup = :groupId')
             ->andWhere('rel.relationType = :relationType')
             ->setParameter('groupId', $groupId)
             ->setParameter('relationType', Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION)
@@ -580,6 +584,72 @@ class UsergroupRepository extends ResourceRepository
         $result = $qb->getQuery()->getOneOrNullResult();
 
         return $result ? $result['relationType'] : null;
+    }
+
+    /**
+     * Same roles as isGroupMember(), but without its super-admin bypass: this checks whether
+     * ANOTHER user (e.g. a message receiver) genuinely belongs to the group, where that bypass
+     * would wrongly treat a non-member super-admin as a member.
+     */
+    public function isActualGroupMember(int $groupId, int $userId): bool
+    {
+        $userRole = $this->getUserGroupRole($groupId, $userId);
+
+        return \in_array($userRole, [
+            Usergroup::GROUP_USER_PERMISSION_ADMIN,
+            Usergroup::GROUP_USER_PERMISSION_MODERATOR,
+            Usergroup::GROUP_USER_PERMISSION_READER,
+            Usergroup::GROUP_USER_PERMISSION_HRM,
+        ], true);
+    }
+
+    /**
+     * Whether the group belongs to the current access URL, same join as findBySession()/
+     * findByCourse() above. On a single-URL platform every group is reachable, matching those
+     * methods' own guard.
+     */
+    public function isGroupInCurrentAccessUrl(int $groupId): bool
+    {
+        if (!$this->accessUrlHelper->isMultiple()) {
+            return true;
+        }
+
+        $accessUrl = $this->accessUrlHelper->getCurrent();
+
+        $qb = $this->createQueryBuilder('g')
+            ->innerJoin('g.urls', 'u')
+            ->where('g.id = :groupId')
+            ->andWhere('u.url = :urlId')
+            ->setParameter('groupId', $groupId)
+            ->setParameter('urlId', $accessUrl?->getId())
+        ;
+
+        return null !== $qb->getQuery()->getOneOrNullResult();
+    }
+
+    /**
+     * Ids of the classes and social groups the user belongs to, without the pending invitations and requests.
+     *
+     * @return int[]
+     */
+    public function getMemberGroupIds(int $userId): array
+    {
+        $ids = $this->getEntityManager()->createQueryBuilder()
+            ->select('IDENTITY(gu.usergroup)')
+            ->from(UsergroupRelUser::class, 'gu')
+            ->where('gu.user = :userId')
+            ->andWhere('gu.relationType NOT IN (:notMemberTypes)')
+            ->setParameter('userId', $userId)
+            ->setParameter('notMemberTypes', [
+                Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION,
+                Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION_SENT_BY_USER,
+                Usergroup::GROUP_USER_PERMISSION_ANONYMOUS,
+            ])
+            ->getQuery()
+            ->getSingleColumnResult()
+        ;
+
+        return array_map('intval', $ids);
     }
 
     /**

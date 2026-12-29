@@ -30,6 +30,7 @@ use const PATHINFO_EXTENSION;
  * - chamilo/course/illustration.json (pointer to course overview image in files/)
  * - chamilo/course/tools.json (base-course tool visibility)
  * - chamilo/course/settings.json (course settings, full exports only)
+ * - chamilo/course/activities.json (settings of forums, assignments, links, events... that Moodle does not have)
  *
  * Moodle ignores the chamilo/ tree. The illustration binary is also registered
  * in files.xml with component=course / filearea=overviewfiles so a real Moodle
@@ -37,6 +38,30 @@ use const PATHINFO_EXTENSION;
  */
 class CourseMetaExport
 {
+    /**
+     * What Moodle has no place for, per type of resource.
+     */
+    public const array ACTIVITY_SETTINGS = [
+        'Forum_Category' => ['cat_comment'],
+        'forum' => [
+            'allow_anonymous', 'allow_edit', 'question_answer', 'approval_direct_post', 'allow_attachments',
+            'allow_new_threads', 'default_view', 'moderated', 'locked', 'start_time', 'end_time',
+        ],
+        'thread' => [
+            'thread_sticky', 'locked', 'thread_title_qualify', 'thread_qualify_max', 'thread_weight',
+            'thread_peer_qualify', 'thread_close_date',
+        ],
+        'Link_Category' => ['description'],
+        'link' => ['description', 'target'],
+        'work' => [
+            'weight', 'qualification', 'allow_text_assignment', 'default_visibility', 'student_delete_own_publication',
+            'extensions', 'view_properties', 'duration', 'enable_qualification', 'allow_multiple_files',
+            'max_submissions', 'expires_on', 'ends_on', 'documents',
+        ],
+        'calendar_event' => ['all_day', 'color', 'attachments'],
+        'course_description' => ['description_type', 'progress'],
+    ];
+
     /**
      * @var object
      */
@@ -84,6 +109,18 @@ class CourseMetaExport
                 'kind' => 'course_tools',
                 'path' => 'chamilo/course/tools.json',
                 'count' => \count($tools['tools']),
+            ]);
+        }
+
+        $activities = $this->buildActivitySettings($exportDir);
+        if ([] !== $activities) {
+            @file_put_contents(
+                $base.'/activities.json',
+                json_encode(['activities' => $activities], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT)
+            );
+            $this->appendToManifest($exportDir, [
+                'kind' => 'activity_settings',
+                'path' => 'chamilo/course/activities.json',
             ]);
         }
 
@@ -370,6 +407,63 @@ class CourseMetaExport
 
             return null;
         }
+    }
+
+    /**
+     * @return array<string, array<int, array<string, mixed>>> type => id in this course => settings
+     */
+    private function buildActivitySettings(string $exportDir): array
+    {
+        $activities = [];
+        foreach (self::ACTIVITY_SETTINGS as $type => $names) {
+            foreach ((array) ($this->course->resources[$type] ?? []) as $id => $resource) {
+                if (!\is_object($resource)) {
+                    continue;
+                }
+                $values = (array) ($resource->params ?? $resource->obj ?? $resource);
+                if ('calendar_event' === $type) {
+                    $values['attachments'] = $this->exportEventAttachments((int) $id, $exportDir);
+                }
+                if ('work' === $type) {
+                    // The ids are different in the other course
+                    $values['documents'] = array_values(array_filter(array_map(
+                        fn (mixed $documentId): string => (string) ($this->course->resources['document'][(int) $documentId]->resource_node_uuid ?? ''),
+                        (array) ($values['documents'] ?? [])
+                    )));
+                }
+                $values = array_intersect_key($values, array_flip($names));
+                if ([] !== $values) {
+                    $activities[$type][(int) $id] = $values;
+                }
+            }
+        }
+
+        return $activities;
+    }
+
+    /**
+     * @return list<array{path: string, filename: string, comment: string}>
+     */
+    private function exportEventAttachments(int $eventId, string $exportDir): array
+    {
+        $attachments = [];
+        foreach (Container::getCalendarEventRepository()->find($eventId)?->getAttachments() ?? [] as $attachment) {
+            $file = $attachment->getResourceNode()?->getFirstResourceFile();
+            $source = $file ? (string) Container::getResourceNodeRepository()->getLocalPath($file) : '';
+            $path = 'chamilo/calendar_event/'.$attachment->getIid();
+            $directory = rtrim($exportDir, '/').'/chamilo/calendar_event';
+            if ('' === $source || !is_file($source)
+                || (!is_dir($directory) && !@mkdir($directory, CourseArchiver::getDirectoryPermissions(), true))
+                || !@copy($source, rtrim($exportDir, '/').'/'.$path)
+            ) {
+                @error_log('[CourseMetaExport] attachment '.$attachment->getIid().' of event '.$eventId.' not exported');
+
+                continue;
+            }
+            $attachments[] = ['path' => $path, 'filename' => $attachment->getFilename(), 'comment' => (string) $attachment->getComment()];
+        }
+
+        return $attachments;
     }
 
     /**

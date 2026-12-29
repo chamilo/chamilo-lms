@@ -24,10 +24,12 @@ use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Service\Admin\SessionCreationExtraFields;
 use Chamilo\CoreBundle\Service\Admin\SessionCreationInput;
 use Chamilo\CoreBundle\Service\Session\SessionWriter;
+use Chamilo\CoreBundle\Service\SessionSubscription\SessionSubscriptionForm;
 use Chamilo\CoreBundle\Service\UserExtraFieldFormService;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use DateTime;
 use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use ExtraFieldValue;
 use InvalidArgumentException;
@@ -69,6 +71,7 @@ final class SessionEditController extends AbstractController
         private readonly SessionLabelHelper $sessionLabelHelper,
         private readonly AssetRepository $assetRepository,
         private readonly SessionWriter $sessionWriter,
+        private readonly SessionSubscriptionForm $subscriptionForm,
         private readonly CidReqHelper $cidReqHelper,
     ) {}
 
@@ -137,7 +140,7 @@ final class SessionEditController extends AbstractController
 
             return $this->response($options);
         }
-        if ('parents' !== $type) {
+        if (!\in_array($type, ['parents', 'induction'], true)) {
             return $this->response([], 400);
         }
         $qb = $this->em->createQueryBuilder()->select('DISTINCT s.id, s.title')->from(Session::class, 's')
@@ -145,6 +148,9 @@ final class SessionEditController extends AbstractController
             ->setParameter('url', $url->getId())->setParameter('id', $id)->setParameter('query', '%'.mb_strtolower($query).'%')
             ->orderBy('s.title', 'ASC')->addOrderBy('s.id', 'ASC')->setMaxResults(50)
         ;
+        if ('induction' === $type) {
+            $qb->andWhere('s.accessEndDate IS NULL OR s.accessEndDate > :now')->setParameter('now', new DateTime(), Types::DATETIME_MUTABLE);
+        }
         if (!$this->userHelper->isPlatformAdmin() && !$this->enabled('session.allow_session_admins_to_manage_all_sessions')) {
             $qb->innerJoin('s.users', 'membership')->andWhere('membership.user = :actor AND membership.relationType = :relation')
                 ->setParameter('actor', $actor->getId())->setParameter('relation', Session::SESSION_ADMIN)
@@ -216,6 +222,7 @@ final class SessionEditController extends AbstractController
             if ($this->selfCoachOnly() && (array_diff_key($existing, $coaches) || array_diff_key($coaches, $existing))) {
                 throw $this->createAccessDeniedException();
             }
+            $subscription = $this->subscriptionForm->parse($payload, $url, $session);
             $description = $request->request->getString('description');
             if (mb_strlen($description) > 1000000) {
                 throw new InvalidArgumentException('Invalid format');
@@ -243,13 +250,14 @@ final class SessionEditController extends AbstractController
             $variables = array_column(array_filter($definitions, static fn (array $field): bool => !\in_array($field['valueType'], [16, 18], true)), 'variable');
 
             // Preserve individual access dates unless the administrator changes the corresponding fixed dates.
-            $this->em->getConnection()->transactional(function () use ($session, $input, $title, $description, $category, $existing, $coaches, $state, $deletePicture, $id, $collected, $variables): void {
+            $this->em->getConnection()->transactional(function () use ($session, $input, $title, $description, $category, $existing, $coaches, $state, $deletePicture, $id, $collected, $variables, $subscription): void {
                 $this->updateDates($session, $input);
                 $session->setTitle($title)->setDescription($description)->setShowDescription($input['show_description'])
                     ->setCategory($category)->setStatus($input['status'])->setVisibility($input['visibility'])
                     ->setSendSubscriptionNotification($input['send_subscription_notification'])->setNotifyBoss($input['notify_boss'])
                     ->setParentId($input['parent'])
                 ;
+                $this->subscriptionForm->apply($session, $subscription);
                 if ($state['reinscription']) {
                     $session->setDaysToReinscription($input['days_to_reinscription']);
                 }
@@ -469,7 +477,7 @@ final class SessionEditController extends AbstractController
             'days_to_new_repetition' => (string) ($session->getDaysToNewRepetition() ?? ''),
             'validity_in_days' => (string) ($session->getValidityInDays() ?? ''),
             'last_repetition' => $session->getLastRepetition(),
-        ];
+        ] + $this->subscriptionForm->fields($session);
         $reinscription = $this->enabled('session.enable_auto_reinscription');
         $replication = $this->enabled('session.enable_session_replication');
         $rawDates = [];
@@ -484,6 +492,7 @@ final class SessionEditController extends AbstractController
             'reinscription' => $reinscription, 'replication' => $replication, 'extraFields' => $extra,
             'pictureUrl' => $session->hasImage() ? $this->assetRepository->getAssetUrl($session->getImage()) : '',
             'revision' => $revision,
+            'subscriptionRequests' => $this->subscriptionForm->configuration(),
         ];
     }
 

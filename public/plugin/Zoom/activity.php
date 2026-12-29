@@ -9,46 +9,6 @@ $course_plugin = 'zoom'; // needed in order to load the plugin lang variables
 require_once __DIR__.'/config.php';
 
 
-if (!function_exists('zoom_plugin_restore_course_context')) {
-    function zoom_plugin_restore_course_context(Meeting $meeting): string
-    {
-        $course = $meeting->getCourse();
-        if (null === $course) {
-            return '';
-        }
-
-        if (!isset($_REQUEST['cid']) || empty($_REQUEST['cid'])) {
-            $_GET['cid'] = $course->getId();
-            $_REQUEST['cid'] = $course->getId();
-        }
-
-        $session = $meeting->getSession();
-        if (!isset($_REQUEST['sid']) || '' === (string) $_REQUEST['sid']) {
-            $sessionId = null !== $session ? (int) $session->getId() : 0;
-            $_GET['sid'] = $sessionId;
-            $_REQUEST['sid'] = $sessionId;
-        }
-
-        $group = $meeting->getGroup();
-        if (!isset($_REQUEST['gid']) || '' === (string) $_REQUEST['gid']) {
-            $groupId = 0;
-            if (null !== $group) {
-                if (method_exists($group, 'getIid')) {
-                    $groupId = (int) $group->getIid();
-                } elseif (method_exists($group, 'getId')) {
-                    $groupId = (int) $group->getId();
-                }
-            }
-
-            $_GET['gid'] = $groupId;
-            $_REQUEST['gid'] = $groupId;
-        }
-
-        return api_get_cidreq();
-    }
-}
-
-
 $plugin = ZoomPlugin::create();
 $tool_name = $plugin->get_lang('ZoomVideoConferences');
 $meetingId = isset($_REQUEST['meetingId']) ? (int) $_REQUEST['meetingId'] : 0;
@@ -63,13 +23,25 @@ if (null === $meeting) {
     api_not_allowed(true);
 }
 
-if (!$plugin->userIsConferenceManager($meeting)) {
-    api_not_allowed(true);
-}
+// userIsConferenceManager() (below) checks the MEETING's own course/session explicitly, so it
+// never depends on the ambient context. But api_protect_course_script() and this page's
+// breadcrumbs do, so a mismatch between the ambient context and the meeting's own course is
+// refused here as defense in depth, BEFORE either of those runs.
 $returnURL = 'meetings.php';
 $urlExtra = '';
 if ($meeting->isCourseMeeting()) {
-    $urlExtra = zoom_plugin_restore_course_context($meeting);
+    // Built from the MEETING's own course/session/group - never from api_get_cidreq(), which
+    // only reflects whatever course the current request happens to be browsing.
+    $urlExtra = $plugin->getMeetingContextQuery($meeting);
+
+    if (!$plugin->ambientContextMatchesMeeting($meeting)) {
+        if (headers_sent() || '' === $urlExtra) {
+            api_not_allowed(true);
+        }
+        header('Location: '.api_get_path(WEB_PLUGIN_PATH).'Zoom/activity.php?meetingId='.$meeting->getMeetingId().'&'.$urlExtra);
+        exit;
+    }
+
     api_protect_course_script(true);
     $returnURL = 'start.php?'.$urlExtra;
     $group = $meeting->getGroup();
@@ -83,6 +55,10 @@ if ($meeting->isCourseMeeting()) {
             'name' => get_lang('Group area').' '.$group->getTitle(),
         ];
     }
+}
+
+if (!$plugin->userIsConferenceManager($meeting)) {
+    api_not_allowed(true);
 }
 
 $interbreadcrumb[] = [

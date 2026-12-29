@@ -272,43 +272,13 @@ final readonly class GradebookCertificateActionProcessor implements ProcessorInt
             throw new NotFoundHttpException('The requested certificate template was not found.');
         }
 
-        $resourceNode = $document->getResourceNode();
-        if (null === $resourceNode) {
-            throw new AccessDeniedHttpException('The certificate template has no resource context.');
-        }
-
-        $currentCourseId = (int) $resolved->course->getId();
-        $currentSessionId = (int) ($resolved->session?->getId() ?? 0);
-        $belongsToContext = false;
-
-        foreach ($resourceNode->getResourceLinks() as $resourceLink) {
-            $linkedCourseId = (int) ($resourceLink->getCourse()?->getId() ?? 0);
-            if ($linkedCourseId !== $currentCourseId || null !== $resourceLink->getGroup()) {
-                continue;
-            }
-
-            $linkedSessionId = (int) ($resourceLink->getSession()?->getId() ?? 0);
-
-            // Session Gradebooks may deliberately reuse a base-course certificate template,
-            // but base-course Gradebooks must never attach a session-specific document.
-            $matchesSessionContext = 0 === $currentSessionId
-                ? 0 === $linkedSessionId
-                : 0 === $linkedSessionId || $linkedSessionId === $currentSessionId;
-
-            if ($matchesSessionContext) {
-                $belongsToContext = true;
-
-                break;
-            }
-        }
-
-        if (!$belongsToContext) {
-            throw new AccessDeniedHttpException('The requested certificate template is outside the current course context.');
-        }
-
         $rootCategory = $resolved->rootCategory;
         if (!$rootCategory instanceof GradebookCategory) {
             throw new NotFoundHttpException('The Gradebook was not found.');
+        }
+
+        if (!$rootCategory->acceptsCertificateTemplate($document)) {
+            throw new AccessDeniedHttpException('The requested certificate template is outside the current course context.');
         }
 
         $affected = $this->applyTemplateToCategoryTree($rootCategory, $document);

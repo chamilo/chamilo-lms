@@ -11,7 +11,6 @@ use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
 use Chamilo\CoreBundle\Entity\User;
-use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Security\Authorization\Voter\CourseVoter;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -31,7 +30,6 @@ final readonly class MobileAssignmentSubmissionAccess
         private SettingsManager $settingsManager,
         private Security $security,
         private UserHelper $userHelper,
-        private IsAllowedToEditHelper $isAllowedToEditHelper,
         private SettingsCourseManager $courseSettings,
     ) {}
 
@@ -131,7 +129,13 @@ final readonly class MobileAssignmentSubmissionAccess
     ): array {
         $isOwner = $submission->getUser()->getId() === $user->getId();
         $inContext = $this->hasExactCourseSessionLink($submission, $course, $session);
-        $reviewed = $submission->getQualificatorId() > 0;
+        // getQualificatorId() alone misses a submission corrected through
+        // AssignmentController::uploadCorrectionsPackage() before it started setting it too --
+        // also treat a recorded qualification date or an uploaded correction file as reviewed, so
+        // an existing row stays locked even without a qualificator id.
+        $reviewed = $submission->getQualificatorId() > 0
+            || null !== $submission->getDateOfQualification()
+            || null !== $submission->getCorrection();
         $courseSettingEnabled = 1 === (int) $this->courseSettings->getSettingOfCourse((int) $course->getId(), 'student_delete_own_publication');
         $editionBlocked = 'true' === $this->settingsManager->getSetting(
             'work.block_assignment_edition',
@@ -186,29 +190,6 @@ final readonly class MobileAssignmentSubmissionAccess
         }
     }
 
-    /**
-     * Applies the rules of assertCanEdit() to the author of the submission. Who may edit the course content is
-     * not concerned: the access to the resource already answered for them.
-     */
-    public function assertLearnerCanEdit(CAssignment $submission, ?Course $course, ?Session $session): void
-    {
-        $user = $this->userHelper->getCurrent();
-        if ($course instanceof Course && $user instanceof User && $this->isOwnWork($submission, $user, $course, $session)) {
-            $this->assertCanEdit($submission, $user, $course, $session);
-        }
-    }
-
-    /**
-     * Same as assertLearnerCanEdit(), with the rules of assertCanDelete().
-     */
-    public function assertLearnerCanDelete(CAssignment $submission, ?Course $course, ?Session $session): void
-    {
-        $user = $this->userHelper->getCurrent();
-        if ($course instanceof Course && $user instanceof User && $this->isOwnWork($submission, $user, $course, $session)) {
-            $this->assertCanDelete($submission, $user, $course, $session);
-        }
-    }
-
     public function hasExactCourseSessionLink(CAssignment $publication, Course $course, ?Session $session): bool
     {
         foreach ($publication->getResourceNode()?->getResourceLinks() ?? [] as $link) {
@@ -221,13 +202,6 @@ final readonly class MobileAssignmentSubmissionAccess
         }
 
         return false;
-    }
-
-    private function isOwnWork(CAssignment $submission, User $user, Course $course, ?Session $session): bool
-    {
-        return 'file' === $submission->getFiletype()
-            && $submission->getUser()->getId() === $user->getId()
-            && !$this->isAllowedToEditHelper->check(coach: true, course: $course, session: $session);
     }
 
     private function findVisibleAssignment(

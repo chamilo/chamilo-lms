@@ -666,8 +666,8 @@ final class ExerciseTier3CharacterizationTest extends KernelTestCase
             $h2 = $this->makeAnswer($q, 'Zone 2', 2, 2.0, 2, ['hotspot_coordinates' => '20;20|10|10', 'hotspot_type' => 'square']);
             $rows = function (int $a, int $b) use ($q, $h1, $h2): int {
                 $exe = $this->newAttemptRow();
-                $this->hotspotRow($exe, $q, $h1, $a);
-                $this->hotspotRow($exe, $q, $h2, $b);
+                $this->hotspotRow($exe, $q, $h1, $a, '5;5');
+                $this->hotspotRow($exe, $q, $h2, $b, '25;25');
 
                 return $exe;
             };
@@ -677,10 +677,39 @@ final class ExerciseTier3CharacterizationTest extends KernelTestCase
             $this->assertEquals(0, $this->fromDatabase($this->newAttemptRow(), $q)['score'], 'type '.$type.': no hotspot row');
             // Rows of the same hotspot saved twice: the oldest (lowest hotspot_id) one counts.
             $twice = $rows(0, 1);
-            $this->hotspotRow($twice, $q, $h1, 1);
-            // HOT_SPOT: the first row of an answer wins (h1 stays wrong, h2 right). The combination scores every
-            // zone from the rows of the attempt through a different path and gives full marks here.
-            $this->assertEquals(HOT_SPOT === $type ? 2.0 : 4.0, $this->fromDatabase($twice, $q)['score'], 'type '.$type);
+            $this->hotspotRow($twice, $q, $h1, 1, '5;5');
+            // The first row of an answer wins: h1 stays wrong, h2 right.
+            $this->assertEquals(HOT_SPOT === $type ? 2.0 : 0.0, $this->fromDatabase($twice, $q)['score'], 'type '.$type);
+
+            // A stored "correct" flag is worth nothing when the stored point is outside the zone.
+            $forged = $this->newAttemptRow();
+            $this->hotspotRow($forged, $q, $h1, 1, '100;100');
+            $this->hotspotRow($forged, $q, $h2, 1, '');
+            $this->assertEquals(0, $this->fromDatabase($forged, $q)['score'], 'type '.$type);
+        }
+    }
+
+    public function testManageAnswerHotSpotIgnoresChoiceFlagsThatAreNotZones(): void
+    {
+        $this->newQuiz();
+        foreach ([HOT_SPOT, HOT_SPOT_COMBINATION] as $type) {
+            $q = $this->makeQuestion('x3_hot_live'.$type, $type, 4.0);
+            $h1 = $this->makeAnswer($q, 'Zone 1', 1, 2.0, 1, ['hotspot_coordinates' => '0;0|10|10', 'hotspot_type' => 'square']);
+            $h2 = $this->makeAnswer($q, 'Zone 2', 2, 2.0, 2, ['hotspot_coordinates' => '20;20|10|10', 'hotspot_type' => 'square']);
+            $submit = fn (array $choice): float => (float) $this->reread((int) $this->quizId)->manage_answer(
+                $this->newAttemptRow(),
+                $q,
+                $choice,
+                'exercise_show',
+                $choice,
+                false,
+                false,
+                false,
+                0
+            )['score'];
+
+            $this->assertSame(4.0, $submit([$h1 => '5;5', $h2 => '25;25']), 'type '.$type);
+            $this->assertSame(0.0, $submit([$h1 => '100;100', $h2 => '100;100', 999998 => 1, 999999 => 1]), 'type '.$type);
         }
     }
 
@@ -709,12 +738,12 @@ final class ExerciseTier3CharacterizationTest extends KernelTestCase
         $this->makeAnswer($q, 'Zone 2', 2, 2.0, 2, ['hotspot_coordinates' => '20;20|10|10', 'hotspot_type' => 'square']);
         // Attempts saved by older versions: hotspot_answer_id is the position of the answer (1, 2), not its iid.
         $exe = $this->newAttemptRow();
-        $this->hotspotRow($exe, $q, 1, 1);
-        $this->hotspotRow($exe, $q, 2, 0);
+        $this->hotspotRow($exe, $q, 1, 1, '5;5');
+        $this->hotspotRow($exe, $q, 2, 0, '25;25');
         $this->assertEquals(2.0, $this->fromDatabase($exe, $q)['score']);
         $both = $this->newAttemptRow();
-        $this->hotspotRow($both, $q, 1, 1);
-        $this->hotspotRow($both, $q, 2, 1);
+        $this->hotspotRow($both, $q, 1, 1, '5;5');
+        $this->hotspotRow($both, $q, 2, 1, '25;25');
         $this->assertEquals(4.0, $this->fromDatabase($both, $q)['score']);
     }
 }

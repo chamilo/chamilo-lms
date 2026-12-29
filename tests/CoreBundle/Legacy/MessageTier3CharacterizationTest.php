@@ -15,6 +15,7 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session as HttpSession;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
+use UserGroupModel;
 
 /**
  * Characterization tests for MessageManager (message.lib.php), the helpers that read the `message` table directly.
@@ -166,6 +167,53 @@ final class MessageTier3CharacterizationTest extends KernelTestCase
         $this->assertFalse(MessageManager::get_messages_by_group_by_message(0, 1));
     }
 
+    // legacy-tools-04: group_topics.php used to trust $_POST['group_id'] for the message it created, and
+    // only checked membership for action=add_message_group -- a reply (or an edit) posted no membership
+    // check at all, for any group id taken from the request. send_message() itself must refuse this now,
+    // so every caller is protected, not only group_topics.php's own (now also fixed) gate.
+    public function testSendMessageToAGroupRefusesANonMember(): void
+    {
+        $group = $this->group();
+        $outsider = $this->createUser('mt3_outsider')->getId();
+        $before = $this->countGroupMessages($group);
+
+        $result = MessageManager::send_message($outsider, 'reply', 'x', [], [], $group, 0, 0, 0, $outsider);
+
+        $this->assertFalse($result, 'a non-member must never be able to post into the group');
+        $this->assertSame($before, $this->countGroupMessages($group));
+    }
+
+    public function testSendMessageToAGroupAllowsAMember(): void
+    {
+        $group = $this->group();
+        $member = $this->createUser('mt3_member')->getId();
+        (new UserGroupModel())->add_user_to_group($member, $group);
+
+        $result = MessageManager::send_message($member, 'topic', 'x', [], [], $group, 0, 0, 0, $member);
+
+        $this->assertNotFalse($result, 'a real member must still be able to post');
+        $this->assertSame(1, $this->countGroupMessages($group));
+    }
+
+    public function testSendMessageToAGroupRefusesAReplyWhoseParentIsOfAnotherGroup(): void
+    {
+        $groupA = $this->group();
+        $groupB = $this->group();
+        $memberOfBoth = $this->createUser('mt3_both')->getId();
+        $model = new UserGroupModel();
+        $model->add_user_to_group($memberOfBoth, $groupA);
+        $model->add_user_to_group($memberOfBoth, $groupB);
+        $this->msg(self::BASE + 31, $memberOfBoth, $groupB, null, 5, 'topic of B', 'x');
+
+        // Posting against group A ($group_id) a reply whose parent_id actually belongs to group B must be
+        // refused, even though the sender is a member of BOTH groups: a reply must stay inside its own
+        // group's thread, never cross into another group's.
+        $result = MessageManager::send_message($memberOfBoth, 'reply', 'x', [], [], $groupA, self::BASE + 31, 0, 0, $memberOfBoth);
+
+        $this->assertFalse($result);
+        $this->assertSame(0, $this->countGroupMessages($groupA));
+    }
+
     // ------------------------------------------------------------------ get_message_by_id
 
     public function testGetMessageByIdReturnsTheRowExceptForType3AndPrintsNothing(): void
@@ -289,5 +337,10 @@ final class MessageTier3CharacterizationTest extends KernelTestCase
             'INSERT INTO message_rel_user (message_id, user_id, msg_read, receiver_type, starred) VALUES (?, ?, 0, 1, 0)',
             [$messageId, $userId]
         );
+    }
+
+    private function countGroupMessages(int $groupId): int
+    {
+        return (int) $this->conn()->fetchOne('SELECT COUNT(*) FROM message WHERE group_id = ?', [$groupId]);
     }
 }

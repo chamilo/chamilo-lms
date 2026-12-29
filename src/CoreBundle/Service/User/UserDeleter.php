@@ -75,7 +75,12 @@ final class UserDeleter
 
         $deleteType = $destroy ? UserDeletedEvent::DELETE_TYPE_HARD : UserDeletedEvent::DELETE_TYPE_SOFT;
         if (!$destroy) {
-            $data = ['user' => $user, 'deleteType' => $deleteType];
+            $data = [
+                'user' => $user,
+                'deleteType' => $deleteType,
+                'userId' => $userId,
+                'actorId' => $this->userHelper->getCurrentId(),
+            ];
             $this->eventDispatcher->dispatch(new UserDeletedEvent($data, AbstractEvent::TYPE_PRE), Events::USER_DELETED);
             $this->userRepository->deleteUser($user);
             $this->eventDispatcher->dispatch(new UserDeletedEvent($data, AbstractEvent::TYPE_POST), Events::USER_DELETED);

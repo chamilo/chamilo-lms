@@ -201,8 +201,8 @@ export default {
     },
     onHandleDelete() {
       this.$confirm.require({
-        header: "Confirmation",
-        message: "Are you sure you want to delete this item?",
+        header: this.$t("Confirmation"),
+        message: this.$t("Are you sure you want to delete this item?"),
         accept: () => {
           this.handleDelete()
         },

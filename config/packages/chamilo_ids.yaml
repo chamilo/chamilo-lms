@@ -46,6 +46,7 @@ parameters:
     #            When 'false' (default) suspicious requests are only logged.
     chamilo.ids.block_on_detection: '%env(bool:IDS_BLOCK)%'
 
-    # IDS_SECURITY_HEADERS: set to 'false' to skip OWASP response-header injection
-    #            (X-Frame-Options, X-Content-Type-Options, Referrer-Policy, etc.).
+    # IDS_SECURITY_HEADERS: set to 'true' to add fixed OWASP response headers
+    #            (X-Frame-Options, X-Content-Type-Options, Referrer-Policy, etc.) where they are
+    #            missing. The headers of the platform security settings are sent in any case.
     chamilo.ids.security_headers: '%env(bool:IDS_SECURITY_HEADERS)%'

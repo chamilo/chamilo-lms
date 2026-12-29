@@ -17,6 +17,7 @@ use Symfony\Component\HttpClient\HttpClient;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Throwable;
 
@@ -139,7 +140,8 @@ class PushNotificationController extends AbstractController
         ]);
     }
 
-    #[Route('/send-gotify', name: '_core_push_notification_send_gotify')]
+    #[Route('/send-gotify', name: '_core_push_notification_send_gotify', methods: ['POST'])]
+    #[IsGranted('ROLE_ADMIN')]
     public function sendGotify(): JsonResponse
     {
         $user = $this->userHelper->getCurrent();

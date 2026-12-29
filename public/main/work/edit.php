@@ -40,10 +40,12 @@ if (empty($parent_data)) {
     api_not_allowed(true);
 }
 
-// Both ids come from the request: the folder and the submission must be of the current course (or its
-// session) and the submission must be one of that folder, whatever the role of the user.
+// Both ids come from the request, whatever the role of the user: the folder may be shared at base-course
+// level (workBelongsToCourse()'s inherited rule lets it stay reachable from every session that reuses it),
+// but the submission being edited must match the current course AND session exactly (workIsInCourseSession()),
+// and must be one of that folder.
 if (!workBelongsToCourse($work_id, $course_id, $session_id)
-    || !workBelongsToCourse($item_id, $course_id, $session_id)
+    || !workIsInCourseSession($item_id, $course_id, $session_id)
     || !workItemIsInFolder($item_id, $work_id)
 ) {
     api_not_allowed(true);
@@ -85,6 +87,8 @@ if (!$is_author) {
 if (!api_is_allowed_to_edit()) {
     if (1 != api_get_course_setting('student_delete_own_publication')
         || $assignmentEntity->getQualificatorId() > 0
+        || null !== $assignmentEntity->getDateOfQualification()
+        || null !== $assignmentEntity->getCorrection()
     ) {
         api_not_allowed(true);
     }

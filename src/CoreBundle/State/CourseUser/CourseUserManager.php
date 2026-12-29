@@ -23,6 +23,7 @@ use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Repository\ExtraFieldValuesRepository;
 use Chamilo\CoreBundle\Repository\Node\IllustrationRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
+use Chamilo\CoreBundle\Security\Authorization\LoginAsAuthorizationChecker;
 use Chamilo\CoreBundle\Security\CourseStudentAccessChecker;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Settings\SettingsCourseManager;
@@ -58,6 +59,7 @@ final readonly class CourseUserManager
         private CourseUserListHelper $courseUserList,
         private SettingsCourseManager $courseSettings,
         private NameConventionHelper $nameConventionHelper,
+        private LoginAsAuthorizationChecker $loginAsChecker,
     ) {}
 
     /**
@@ -179,6 +181,12 @@ final readonly class CourseUserManager
 
         $user = $this->security->getUser();
         if (!$user instanceof User) {
+            return false;
+        }
+
+        if (!$this->isEnabled(
+            $this->settingsManager->getSetting('workflows.allow_user_course_subscription_by_course_admin', true),
+        )) {
             return false;
         }
 
@@ -750,7 +758,9 @@ final readonly class CourseUserManager
             'isInvitee' => $user->isInvitee(),
             'extraValues' => $extraValues,
             'canReport' => $canManage,
-            'canLoginAs' => $this->security->isGranted('ROLE_ADMIN'),
+            'canLoginAs' => $this->security->isGranted('ROLE_ADMIN')
+                && $currentUser instanceof User
+                && $this->loginAsChecker->canLoginAs($currentUser, $user),
             'canEdit' => null === $session && $canManage && (bool) api_get_configuration_value('extra'),
             'canSetTutor' => $this->canSetTutor($course, $session)
                 && self::TYPE_STUDENT === $type

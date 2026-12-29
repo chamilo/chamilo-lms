@@ -10,6 +10,7 @@ use ApiPlatform\Doctrine\Orm\Extension\QueryCollectionExtensionInterface;
 use ApiPlatform\Doctrine\Orm\Extension\QueryItemExtensionInterface;
 use ApiPlatform\Doctrine\Orm\Util\QueryNameGeneratorInterface;
 use ApiPlatform\Metadata\Operation;
+use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CourseBundle\Entity\CBlog;
 use Chamilo\CourseBundle\Entity\CBlogAttachment;
@@ -20,6 +21,7 @@ use Chamilo\CourseBundle\Entity\CBlogRelUser;
 use Chamilo\CourseBundle\Entity\CBlogTask;
 use Chamilo\CourseBundle\Entity\CBlogTaskRelUser;
 use Doctrine\ORM\QueryBuilder;
+use Symfony\Bundle\SecurityBundle\Security;
 
 /**
  * Keeps Blog resources strictly inside the active course/session context.
@@ -29,6 +31,8 @@ use Doctrine\ORM\QueryBuilder;
  */
 final readonly class CBlogContextExtension implements QueryCollectionExtensionInterface, QueryItemExtensionInterface
 {
+    use CourseLinkExtensionTrait;
+
     private const array BLOG_RESOURCE_CLASSES = [
         CBlog::class,
         CBlogAttachment::class,
@@ -42,6 +46,7 @@ final readonly class CBlogContextExtension implements QueryCollectionExtensionIn
 
     public function __construct(
         private CidReqHelper $cidReqHelper,
+        private Security $security,
     ) {}
 
     public function applyToCollection(
@@ -51,7 +56,10 @@ final readonly class CBlogContextExtension implements QueryCollectionExtensionIn
         ?Operation $operation = null,
         array $context = []
     ): void {
-        $this->applyContextRestriction($queryBuilder, $queryNameGenerator, $resourceClass, $operation);
+        // The item (Get) operation keeps its own VIEW security on a draft blog; only the
+        // collection needs the visibility join below, so a draft blog stops being listed
+        // without changing the 403 the item operation already returns for it.
+        $this->applyContextRestriction($queryBuilder, $queryNameGenerator, $resourceClass, $operation, true);
     }
 
     /**
@@ -66,14 +74,15 @@ final readonly class CBlogContextExtension implements QueryCollectionExtensionIn
         ?Operation $operation = null,
         array $context = []
     ): void {
-        $this->applyContextRestriction($queryBuilder, $queryNameGenerator, $resourceClass, $operation);
+        $this->applyContextRestriction($queryBuilder, $queryNameGenerator, $resourceClass, $operation, false);
     }
 
     private function applyContextRestriction(
         QueryBuilder $queryBuilder,
         QueryNameGeneratorInterface $queryNameGenerator,
         string $resourceClass,
-        ?Operation $operation
+        ?Operation $operation,
+        bool $checkVisibility
     ): void {
         $effectiveClass = $operation?->getClass() ?? $resourceClass;
         if (!\in_array($effectiveClass, self::BLOG_RESOURCE_CLASSES, true)) {
@@ -109,6 +118,14 @@ final readonly class CBlogContextExtension implements QueryCollectionExtensionIn
             ->setParameter('blogContextCourseId', $courseId)
             ->distinct()
         ;
+
+        // Students never see draft (unpublished) blogs; teachers/admins do.
+        if ($checkVisibility && !$this->canViewDraftResources()) {
+            $queryBuilder
+                ->andWhere($resourceLinkAlias.'.visibility != :blogContextDraft')
+                ->setParameter('blogContextDraft', ResourceLink::VISIBILITY_DRAFT)
+            ;
+        }
 
         if ($sessionId > 0) {
             $queryBuilder

@@ -190,7 +190,7 @@
   <Dialog
     v-model:visible="showCreateGroupDialog"
     closable="true"
-    header="Add"
+    :header="t('Add')"
     modal="true"
   >
     <form @submit.prevent="createGroup">
@@ -356,8 +356,8 @@ const v$ = useVuelidate(
   { groupForm },
 )
 const permissionsOptions = [
-  { label: "Open", value: "1" },
-  { label: "Closed", value: "2" },
+  { label: t("Open"), value: "1" },
+  { label: t("Closed"), value: "2" },
 ]
 const createGroup = async () => {
   v$.value.$touch()

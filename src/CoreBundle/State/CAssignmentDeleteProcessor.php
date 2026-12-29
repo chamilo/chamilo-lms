@@ -10,6 +10,7 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Service\Assignment\MobileAssignmentSubmissionAccess;
 use Chamilo\CoreBundle\Service\Gradebook\GradebookLinkManager;
 use Chamilo\CoreBundle\State\Gradebook\GradebookLinkResourceResolver;
@@ -29,6 +30,7 @@ final class CAssignmentDeleteProcessor implements ProcessorInterface
         private readonly GradebookLinkManager $gradebookLinkManager,
         private readonly CidReqHelper $cidReqHelper,
         private readonly MobileAssignmentSubmissionAccess $submissionAccess,
+        private readonly UserHelper $userHelper,
     ) {}
 
     public function process($data, Operation $operation, array $uriVariables = [], array $context = []): void
@@ -46,14 +48,28 @@ final class CAssignmentDeleteProcessor implements ProcessorInterface
             throw new AccessDeniedHttpException('The publication does not belong to the current course context.');
         }
 
+        // The security expression only checks DELETE on the resource node, which
+        // ResourceNodeVoter also grants the node's own creator -- a non-teacher student deleting
+        // their own submission must still go through the same rules the legacy controller route
+        // enforces for the same action (student_delete_own_publication, an already-reviewed
+        // submission). A teacher is not subject to those student-only rules.
+        $user = $this->userHelper->getCurrent();
+        if ('file' === $data->getFiletype() && !$this->userHelper->isTeacherOfCurrentCourse()) {
+            if (null === $user || null === $contextCourse) {
+                throw new AccessDeniedHttpException('The publication does not belong to the current course context.');
+            }
+
+            $this->submissionAccess->assertCanDelete(
+                $data,
+                $user,
+                $contextCourse,
+                $this->cidReqHelper->getSessionEntity(),
+            );
+        }
+
         $node = $data->hasResourceNode() ? $data->getResourceNode() : null;
         $resourceLink = $data->getFirstResourceLink();
         $course = $resourceLink->getCourse();
-        $this->submissionAccess->assertLearnerCanDelete(
-            $data,
-            $contextCourse ?? $course,
-            null !== $contextCourse ? $this->cidReqHelper->getDoctrineSessionEntity() : $resourceLink->getSession(),
-        );
         $publicationId = (int) ($data->getIid() ?? 0);
 
         $this->em->beginTransaction();

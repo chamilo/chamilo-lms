@@ -218,11 +218,11 @@
           <template #body="slotProps">
             <BaseButton
               :disabled="isDeleting"
+              :label="t('Delete')"
               icon="delete"
+              only-icon
               size="small"
-              type="danger"
-              :title="t('Delete')"
-              :aria-label="t('Delete')"
+              type="danger-text"
               @click="showDlgConfirmDeleteSingle(slotProps)"
             />
           </template>

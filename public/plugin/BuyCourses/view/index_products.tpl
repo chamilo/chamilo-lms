@@ -80,7 +80,7 @@
                     {{ 'TheUserIsAlreadyRegisteredInTheCourse'|get_plugin_lang('BuyCoursesPlugin') }}
                 </div>
             {% elseif course.enrolled == 'TMP' %}
-                <div class="rounded-2xl border border-info-border bg-support-2 px-4 py-3 text-sm text-gray-90">
+                <div class="alert alert-info mb-0">
                     {{ 'WaitingToReceiveThePayment'|get_plugin_lang('BuyCoursesPlugin') }}
                 </div>
             {% else %}
@@ -162,7 +162,7 @@
                     {{ 'TheUserIsAlreadyRegisteredInTheCourse'|get_plugin_lang('BuyCoursesPlugin') }}
                 </div>
             {% elseif session.enrolled == 'TMP' %}
-                <div class="rounded-2xl border border-info-border bg-support-2 px-4 py-3 text-sm text-gray-90">
+                <div class="alert alert-info mb-0">
                     {{ 'WaitingToReceiveThePayment'|get_plugin_lang('BuyCoursesPlugin') }}
                 </div>
             {% else %}
@@ -311,7 +311,7 @@
             </div>
 
             {% if service.is_upgrade|default(false) and service.upgrade_offer %}
-                <div class="rounded-2xl border border-info-border bg-support-2 px-4 py-3 text-sm text-gray-90">
+                <div class="rounded-2xl border border-info bg-support-2 px-4 py-3 text-sm text-gray-90">
                     <div class="flex items-center gap-2 font-semibold text-primary">
                         <em class="mdi mdi-arrow-up-bold-circle-outline"></em>
                         {{ 'UpgradeFromService'|get_plugin_lang('BuyCoursesPlugin')|format(service.upgrade_offer.source_service_name|e) }}

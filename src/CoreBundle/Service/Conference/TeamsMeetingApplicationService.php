@@ -9,12 +9,18 @@ namespace Chamilo\CoreBundle\Service\Conference;
 use Chamilo\CoreBundle\ApiResource\Conference\TeamsMeetingCreateInput;
 use Chamilo\CoreBundle\ApiResource\Conference\TeamsMeetingUpdateInput;
 use Chamilo\CoreBundle\Entity\ConferenceMeeting;
+use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\AzureAuthenticatorHelper;
+use Chamilo\CoreBundle\Repository\ExtraFieldValuesRepository;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use DateTime;
 use DateTimeZone;
 use Doctrine\ORM\EntityManagerInterface;
 use InvalidArgumentException;
 use Psr\Log\LoggerInterface;
+use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use Symfony\Component\HttpKernel\Exception\ServiceUnavailableHttpException;
 use Throwable;
@@ -31,6 +37,9 @@ final readonly class TeamsMeetingApplicationService
         private TeamsMeetingAccessHelper $accessHelper,
         private TeamsMeetingCalendarSynchronizer $calendarSynchronizer,
         private LoggerInterface $logger,
+        private ExtraFieldValuesRepository $extraFieldValuesRepository,
+        private SettingsManager $settingsManager,
+        private Security $security,
     ) {}
 
     public function create(TeamsMeetingCreateInput $input): ConferenceMeeting
@@ -294,14 +303,52 @@ final readonly class TeamsMeetingApplicationService
         return [$startAt, $endAt];
     }
 
+    /**
+     * The organizer is the Microsoft account the meeting is created in, on behalf of the application, so it must not
+     * be an address the user can choose: the one recorded by the Microsoft sign-in (or by an administrator), else the
+     * profile e-mail only when users may not change it.
+     */
     private function normalizeOrganizer(User $user): string
     {
-        $email = trim($user->getEmail());
+        $email = $this->getOrganisationEmail($user);
+        if ('' === $email) {
+            if (!$this->security->isGranted('ROLE_ADMIN') && $this->canUsersChangeTheirEmail()) {
+                throw new AccessDeniedHttpException('Sign in to Chamilo with your Microsoft account before organizing a Teams meeting, or ask an administrator to prevent users from changing their e-mail address.');
+            }
+
+            $email = trim($user->getEmail());
+        }
+
         if (false === filter_var($email, FILTER_VALIDATE_EMAIL)) {
             throw new InvalidArgumentException('The current user needs a valid e-mail address to organize a Teams meeting.');
         }
 
         return $email;
+    }
+
+    private function getOrganisationEmail(User $user): string
+    {
+        $value = $this->extraFieldValuesRepository->getValueByVariableAndItem(
+            AzureAuthenticatorHelper::EXTRA_FIELD_ORGANISATION_EMAIL,
+            (int) $user->getId(),
+            ExtraField::USER_FIELD_TYPE,
+        );
+
+        if (null === $value || $value->getField()->isChangeable()) {
+            return '';
+        }
+
+        return trim((string) $value->getFieldValue());
+    }
+
+    private function canUsersChangeTheirEmail(): bool
+    {
+        $options = $this->settingsManager->getSetting('profile.changeable_options', true);
+        if (!\is_array($options)) {
+            $options = explode(',', (string) $options);
+        }
+
+        return \in_array('email', array_map('trim', $options), true);
     }
 
     /**

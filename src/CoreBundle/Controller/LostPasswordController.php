@@ -29,6 +29,12 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  */
 final class LostPasswordController extends AbstractController
 {
+    /**
+     * Sending the recovery mail only happens for an existing account: answer no sooner than this, so the response time
+     * does not tell the two cases apart.
+     */
+    private const int MIN_SUBMIT_MICROSECONDS = 1500000;
+
     public function __construct(
         private readonly AccessUrlHelper $accessUrlHelper,
         private readonly LoginCaptchaManager $loginCaptchaManager,
@@ -105,6 +111,7 @@ final class LostPasswordController extends AbstractController
             ], Response::HTTP_BAD_REQUEST);
         }
 
+        $startedAt = hrtime(true);
         $accessUrlId = $this->getCurrentAccessUrlId($request);
 
         // Never fall back to a platform-wide lookup when the current portal cannot be resolved exactly.
@@ -116,11 +123,23 @@ final class LostPasswordController extends AbstractController
             $this->dispatchRecovery($user);
         }
 
+        $this->waitUntil($startedAt + self::MIN_SUBMIT_MICROSECONDS * 1000);
+
         // Always return the same response: account existence and authentication source are private.
         return $this->json([
             'success' => true,
             'message' => $this->translator->trans('Check your e-mail and follow the instructions.'),
         ]);
+    }
+
+    private function waitUntil(int $deadline): void
+    {
+        $remaining = intdiv($deadline - hrtime(true), 1000);
+        if ($remaining > 0) {
+            // Do not keep the session locked while waiting.
+            session_write_close();
+            usleep($remaining);
+        }
     }
 
     private function isCaptchaEnabled(): bool

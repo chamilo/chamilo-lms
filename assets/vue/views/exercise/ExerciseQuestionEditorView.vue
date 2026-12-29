@@ -619,7 +619,7 @@
             />
           </div>
 
-          <div class="rounded-lg border border-info-border bg-white p-3 text-sm text-gray-90">
+          <div class="rounded-lg border border-info bg-white p-3 text-sm text-gray-90">
             <div class="mb-2 font-semibold text-gray-90">
               {{ t("Dependency tree") }}
             </div>
@@ -1034,7 +1034,7 @@
         </div>
 
         <a
-          class="inline-flex w-fit items-center rounded-lg border border-info-border bg-support-1 px-3 py-2 text-sm font-medium text-support-4 hover:bg-support-2"
+          class="inline-flex w-fit items-center rounded-lg border border-info bg-support-1 px-3 py-2 text-sm font-medium text-support-4 hover:bg-support-2"
           href="/main/exercise/evalmathnotation.php"
           rel="noopener noreferrer"
           target="_blank"
@@ -1733,7 +1733,7 @@
           />
         </div>
 
-        <div class="rounded-lg border border-info-border bg-white p-3 text-sm text-gray-90">
+        <div class="rounded-lg border border-info bg-white p-3 text-sm text-gray-90">
           <div class="mb-2 font-semibold text-gray-90">
             {{ t("Dependency tree") }}
           </div>
@@ -2792,19 +2792,19 @@ const draggablePositionSelectOptions = computed(() =>
 )
 
 const matchingOrientationOptions = [
-  { label: "Horizontal", value: "h" },
-  { label: "Vertical", value: "v" },
+  { label: t("Horizontal"), value: "h" },
+  { label: t("Vertical"), value: "v" },
 ]
 
 const hotspotTypeOptions = [
-  { label: "Square", value: "square" },
-  { label: "Ellipse", value: "circle" },
-  { label: "Polygon", value: "poly" },
+  { label: t("Square"), value: "square" },
+  { label: t("Ellipse"), value: "circle" },
+  { label: t("Polygon"), value: "poly" },
 ]
 
 const hotspotDelineationTypeOptions = [
-  { label: "Delineation", value: "delineation" },
-  { label: "Area to avoid", value: "oar" },
+  { label: t("Delineation"), value: "delineation" },
+  { label: t("Area to avoid"), value: "oar" },
 ]
 
 const currentHotspotTypeOptions = computed(() =>

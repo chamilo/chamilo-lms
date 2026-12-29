@@ -420,27 +420,20 @@ SQL,
     }
 
     /**
-     * Same rules as certificates/index.php in 1.11.x, which archived certificates come from:
-     * anonymous visitors only when the platform and the course allow public certificates
-     * (there is no publish flag); other users only as owner, admin, course teacher or
-     * staff of the certificate session.
+     * Archived certificates come from 1.11.x and are addressed by a sequential id, without any publish flag,
+     * so anonymous visitors never get them: only the owner, admins, course teachers and staff of the
+     * certificate session do.
      */
     private function assertArchivedCertificateAccess(int $ownerId, int $categoryId): void
     {
-        $category = $categoryId > 0 ? $this->entityManager->find(GradebookCategory::class, $categoryId) : null;
-        $course = $category instanceof GradebookCategory ? $category->getCourse() : null;
         $currentUser = $this->userHelper->getCurrent();
 
         if (!$currentUser instanceof User) {
-            if (null !== $course
-                && $this->isSettingEnabled('certificate.allow_public_certificates')
-                && $this->certificateGenerator->isPublicCertificateEnabledForCourse($course)
-            ) {
-                return;
-            }
-
             throw new AccessDeniedHttpException('The requested certificate is not accessible.');
         }
+
+        $category = $categoryId > 0 ? $this->entityManager->find(GradebookCategory::class, $categoryId) : null;
+        $course = $category instanceof GradebookCategory ? $category->getCourse() : null;
 
         if ((int) $currentUser->getId() === $ownerId || $this->isGranted('ROLE_ADMIN')) {
             return;

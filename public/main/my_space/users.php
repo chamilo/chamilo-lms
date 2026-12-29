@@ -229,7 +229,7 @@ if (api_is_hrm()) {
         ),
         Display::url(
             Display::getMdiIcon(ObjectIcon::BADGE, 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang('Skills')),
-            $webCodePath.'social/my_skills_report.php'
+            api_get_path(WEB_PATH).'skill/my-skills'
         ),
     ];
 
@@ -250,7 +250,7 @@ if (api_is_hrm()) {
     );
     $actionsLeft .= Display::url(
         Display::getMdiIcon(ObjectIcon::BADGE, 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang('Skills')),
-        $webCodePath.'social/my_skills_report.php'
+        api_get_path(WEB_PATH).'skill/my-skills'
     );
     $actionsLeft .= Display::url(
         Display::getMdiIcon(ToolIcon::TRACKING, 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang("Corporate report")),

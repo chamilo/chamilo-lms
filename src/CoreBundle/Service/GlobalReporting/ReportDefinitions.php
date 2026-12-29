@@ -1082,7 +1082,7 @@ final class ReportDefinitions
                 'title' => $translate('Skills report'),
                 'description' => $translate('User skills report.'),
                 'category' => self::CATEGORY_SOCIAL,
-                'url' => '/main/social/my_skills_report.php',
+                'url' => '/skill/my-skills',
                 'roles' => $learningFollowUp,
                 'permission' => 'reports.learning_analytics',
             ],

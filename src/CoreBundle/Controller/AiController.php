@@ -334,6 +334,13 @@ class AiController extends AbstractController
             return new JsonResponse(['prompt' => ''], 404);
         }
 
+        // The prompt includes course information, so only for a course the teacher can edit.
+        try {
+            $this->denyAccessUnlessGranted(CourseVoter::EDIT, $course);
+        } catch (AccessDeniedException) {
+            return new JsonResponse(['prompt' => ''], 403);
+        }
+
         if (!$this->isAiFeatureEnabledForCourse('glossary_terms_generator', $cid)) {
             return new JsonResponse(['prompt' => ''], 403);
         }

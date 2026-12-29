@@ -18,7 +18,7 @@ use Symfony\Component\DomCrawler\Crawler;
  */
 class PDF
 {
-    /** @var Mpdf */
+    /** @var SafeMpdf */
     public $pdf;
     public $custom_header = [];
     public $custom_footer = [];
@@ -599,11 +599,7 @@ class PDF
         $urlId = api_get_current_access_url_id();
         if (!empty($courseCode) && 'true' == api_get_setting('document.pdf_export_watermark_by_course')) {
             $course_info = api_get_course_info($courseCode);
-            // course path
-            $store_path = api_get_path(SYS_COURSE_PATH).$course_info['path'].'/'.$urlId.'_pdf_watermark.png';
-            if (file_exists($store_path)) {
-                $web_path = api_get_path(WEB_COURSE_PATH).$course_info['path'].'/'.$urlId.'_pdf_watermark.png';
-            }
+            $web_path = Container::getCourseWatermarkHelper()->getUrl((int) $course_info['real_id']) ?? false;
         } else {
             // course path
             $store_path = api_get_path(SYS_CODE_PATH).'default_course_document/images/'.$urlId.'_pdf_watermark.png';
@@ -628,12 +624,12 @@ class PDF
         $urlId = api_get_current_access_url_id();
         if (!empty($courseCode) && 'true' === api_get_setting('document.pdf_export_watermark_by_course')) {
             $course_info = api_get_course_info($courseCode);
-            // course path
-            $store_path = api_get_path(SYS_COURSE_PATH).$course_info['path'].'/'.$urlId.'_pdf_watermark.png';
-        } else {
-            // course path
-            $store_path = api_get_path(SYS_CODE_PATH).'default_course_document/images/'.$urlId.'_pdf_watermark.png';
+
+            return Container::getCourseWatermarkHelper()->delete((int) $course_info['real_id']);
         }
+
+        // course path
+        $store_path = api_get_path(SYS_CODE_PATH).'default_course_document/images/'.$urlId.'_pdf_watermark.png';
         if (file_exists($store_path)) {
             unlink($store_path);
 
@@ -657,12 +653,19 @@ class PDF
         $urlId = api_get_current_access_url_id();
         if (!empty($courseCode) && 'true' === api_get_setting('document.pdf_export_watermark_by_course')) {
             $course_info = api_get_course_info($courseCode);
-            $store_path = api_get_path(SYS_COURSE_PATH).$course_info['path']; // course path
-            $web_path = api_get_path(WEB_COURSE_PATH).$course_info['path'].'/pdf_watermark.png';
-        } else {
-            $store_path = api_get_path(SYS_CODE_PATH).'default_course_document/images'; // course path
-            $web_path = api_get_path(WEB_CODE_PATH).'default_course_document/images/'.$urlId.'_pdf_watermark.png';
+            $helper = Container::getCourseWatermarkHelper();
+
+            try {
+                $helper->save((int) $course_info['real_id'], (string) file_get_contents($source_file));
+            } catch (InvalidArgumentException) {
+                return false;
+            }
+
+            return $helper->getUrl((int) $course_info['real_id']) ?? false;
         }
+
+        $store_path = api_get_path(SYS_CODE_PATH).'default_course_document/images'; // course path
+        $web_path = api_get_path(WEB_CODE_PATH).'default_course_document/images/'.$urlId.'_pdf_watermark.png';
         $course_image = $store_path.'/'.$urlId.'_pdf_watermark.png';
 
         if (file_exists($course_image)) {
@@ -805,9 +808,13 @@ class PDF
         if ($complete) {
             // Adding watermark
             if ('true' == api_get_setting('document.pdf_export_watermark_enable')) {
-                $watermark_file = self::get_watermark($courseCode);
-                if ($watermark_file) {
-                    $this->pdf->SetWatermarkImage($watermark_file);
+                $courseWatermark = $courseCode && 'true' === api_get_setting('document.pdf_export_watermark_by_course')
+                    ? Container::getCourseWatermarkHelper()->getContent((int) api_get_course_info($courseCode)['real_id'])
+                    : null;
+                if (null !== $courseWatermark) {
+                    // Given to mPDF directly: the storage may be remote.
+                    $this->pdf->imageVars['course_watermark'] = $courseWatermark;
+                    $this->pdf->SetWatermarkImage('var:course_watermark');
                     $this->pdf->showWatermarkImage = true;
                 } else {
                     $watermark_file = self::get_watermark(null);

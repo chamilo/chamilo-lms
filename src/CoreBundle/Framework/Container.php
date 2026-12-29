@@ -12,6 +12,7 @@ use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\ContainerHelper;
+use Chamilo\CoreBundle\Helpers\CourseWatermarkHelper;
 use Chamilo\CoreBundle\Helpers\PluginHelper;
 use Chamilo\CoreBundle\Helpers\PortfolioCategoryHelper;
 use Chamilo\CoreBundle\Helpers\ResourceHelper;
@@ -742,6 +743,11 @@ class Container
     public static function getAccessUrlUtil(): AccessUrlHelper
     {
         return self::$container->get(AccessUrlHelper::class);
+    }
+
+    public static function getCourseWatermarkHelper(): CourseWatermarkHelper
+    {
+        return self::$container->get(CourseWatermarkHelper::class);
     }
 
     public static function getAccessUrlScopeHelper(): AccessUrlScopeHelper

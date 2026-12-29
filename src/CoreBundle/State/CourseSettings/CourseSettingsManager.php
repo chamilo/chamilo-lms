@@ -18,6 +18,7 @@ use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AiFeatureAccessHelper;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\CourseTimeSpentClockHelper;
+use Chamilo\CoreBundle\Helpers\CourseWatermarkHelper;
 use Chamilo\CoreBundle\Helpers\EventLoggerHelper;
 use Chamilo\CoreBundle\Helpers\ForumParticipationSettingsHelper;
 use Chamilo\CoreBundle\Helpers\ResourceDefaultVisibilityHelper;
@@ -35,7 +36,6 @@ use League\Flysystem\FilesystemOperator;
 use LogicException;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 
@@ -313,11 +313,11 @@ final readonly class CourseSettingsManager
         private IllustrationRepository $illustrationRepository,
         private AiFeatureAccessHelper $aiFeatureAccessHelper,
         private AiProviderFactory $aiProviderFactory,
-        private ParameterBagInterface $parameterBag,
         private EventLoggerHelper $eventLoggerHelper,
         private ResourceDefaultVisibilityHelper $resourceDefaultVisibilityHelper,
         private ForumParticipationSettingsHelper $forumParticipationSettingsHelper,
         private CourseTimeSpentClockHelper $courseTimeSpentClockHelper,
+        private CourseWatermarkHelper $courseWatermarkHelper,
         #[Autowire(service: 'oneup_flysystem.themes_filesystem')]
         private FilesystemOperator $themesFilesystem,
     ) {}
@@ -668,8 +668,7 @@ final readonly class CourseSettingsManager
      */
     private function getMedia(Course $course, ?Session $session, array $values): array
     {
-        $accessUrlId = (int) ($this->accessUrlHelper->getCurrent()?->getId() ?? 0);
-        $watermarkPath = $this->getWatermarkPath($course, $accessUrlId);
+        $watermarkUrl = $this->courseWatermarkHelper->getUrl((int) $course->getId());
 
         return [
             'pictureUrl' => $this->illustrationRepository->getIllustrationUrl($course, 'course_picture_medium'),
@@ -677,10 +676,8 @@ final readonly class CourseSettingsManager
             'pictureUploadUrl' => '/api/course-settings/picture',
             'pictureDeleteUrl' => '/api/course-settings/picture',
             'watermarkEnabled' => $this->settingEnabled('pdf_export_watermark_by_course'),
-            'watermarkExists' => is_file($watermarkPath),
-            'watermarkUrl' => is_file($watermarkPath)
-                ? '/courses/'.rawurlencode((string) $course->getDirectory()).'/'.$accessUrlId.'_pdf_watermark.png'
-                : '',
+            'watermarkExists' => null !== $watermarkUrl,
+            'watermarkUrl' => (string) $watermarkUrl,
             'watermarkUploadUrl' => '/api/course-settings/watermark',
             'watermarkDeleteUrl' => '/api/course-settings/watermark',
             'courseLegalFileExists' => '' !== (string) ($values['course_legal_filename'] ?? ''),
@@ -1642,13 +1639,5 @@ final readonly class CourseSettingsManager
             'help' => $help,
             'value' => $value,
         ], static fn (mixed $item): bool => null !== $item && [] !== $item && '' !== $item && false !== $item);
-    }
-
-    private function getWatermarkPath(Course $course, int $accessUrlId): string
-    {
-        $projectDir = (string) $this->parameterBag->get('kernel.project_dir');
-        $directory = trim((string) $course->getDirectory(), '/');
-
-        return $projectDir.'/public/courses/'.$directory.'/'.$accessUrlId.'_pdf_watermark.png';
     }
 }

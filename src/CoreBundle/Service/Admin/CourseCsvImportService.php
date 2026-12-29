@@ -15,6 +15,7 @@ use Chamilo\CoreBundle\Helpers\CourseCodeHelper;
 use Chamilo\CoreBundle\Helpers\CourseHelper;
 use Chamilo\CoreBundle\Repository\CourseCategoryRepository;
 use Chamilo\CoreBundle\Repository\CourseRelUserRepository;
+use Chamilo\CoreBundle\Repository\LanguageRepository;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
@@ -41,6 +42,7 @@ final readonly class CourseCsvImportService
         private CourseSubscriptionWriter $courseSubscriptions,
         private AdministrativeCourseCreator $courseCreator,
         private CourseHelper $courseHelper,
+        private LanguageRepository $languageRepository,
     ) {}
 
     /**
@@ -56,7 +58,7 @@ final readonly class CourseCsvImportService
         $errors = [];
         $seen = [];
         $categoryIds = $this->categoryIds($url);
-        $defaultLanguage = api_get_platform_default_isocode() ?: array_key_first(api_get_languages_with_platform_default());
+        $defaultLanguage = $this->languageRepository->getPlatformDefaultIso() ?: array_key_first($this->languageRepository->getAllAvailableToArray(true, true));
         foreach ($rows as $index => $row) {
             $line = $lines[$index];
             $code = CourseCodeHelper::normalize($row['Code']);
@@ -108,11 +110,11 @@ final readonly class CourseCsvImportService
                 $teachers[] = (int) $actor->getId();
             }
             $language = $row['Language'] ?: $defaultLanguage;
-            $languageId = api_get_language_id($language);
-            if (!$languageId) {
+            $known = $this->languageRepository->findByIsoCodeOrEnglishName((string) $language);
+            if (null === $known) {
                 $messages[] = 'Invalid course language.';
             } else {
-                $language = api_get_language_info($languageId)['isocode'] ?? $language;
+                $language = $known->getIsocode();
             }
             if ([] !== $messages) {
                 $errors[] = $this->result($line, $row['Code'], $title, 'error', $messages);

@@ -1266,6 +1266,9 @@ msgstr "Tombol akhir latihan"
 msgid "Hide question title"
 msgstr "Sembunyikan judul pertanyaan"
 
+msgid "Hide question type"
+msgstr "Sembunyikan jenis pertanyaan"
+
 msgid "Question selection type"
 msgstr "Tipe pemilihan pertanyaan"
 
@@ -1385,6 +1388,9 @@ msgstr "Tampak Bulanan"
 
 msgid "Weekly"
 msgstr "Tampak Mingguan"
+
+msgid "At once"
+msgstr "Sekaligus"
 
 msgid "Daily"
 msgstr "Tampak Harian"
@@ -3677,6 +3683,9 @@ msgstr "uncompress file zip(.zip) di server"
 
 msgid "Export as SCORM"
 msgstr "Export short"
+
+msgid "Export as SCORM (offline)"
+msgstr "Ekspor sebagai SCORM (luring)"
 
 msgid "All day"
 msgstr "Sepanjang hari"
@@ -6389,6 +6398,9 @@ msgstr "Buat backup lengkap khusus"
 
 msgid "Special let me select items"
 msgstr "Biarkan saya pilih item khusus"
+
+msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
+msgstr "Dokumen yang masih draf (belum dipublikasikan) disertakan dalam ekspor: nama filenya diakhiri dengan (#) sebelum ekstensi."
 
 msgid "Allow coaches to edit inside course sessions"
 msgstr "Izinkan pelatih mengedit di dalam sesi kursus"
@@ -14379,6 +14391,9 @@ msgstr "Library dan fitur yang dibutuhkan server untuk menggunakan Chamilo secar
 msgid "PHP version"
 msgstr "Versi PHP"
 
+msgid "PHP server API (how PHP is run by the web server)"
+msgstr "API server PHP (cara PHP dijalankan oleh server web)"
+
 msgid "Support"
 msgstr "dukungan"
 
@@ -20594,6 +20609,9 @@ msgstr "Periksa email Anda dan ikuti petunjuknya."
 
 msgid "Link expired, please try again."
 msgstr "Link kadaluarsa, silakan coba lagi."
+
+msgid "This link has expired. Please use the link in the most recent notification email."
+msgstr "Tautan ini telah kedaluwarsa. Silakan gunakan tautan di email notifikasi terbaru."
 
 msgid "Instructions for the password change procedure"
 msgstr "Petunjuk untuk prosedur perubahan kata sandi"
@@ -30121,6 +30139,12 @@ msgstr "Kirim detail akses ke pengguna melalui email"
 msgid "Course sent to"
 msgstr "Kursus dikirim ke"
 
+msgid "Resend invitation"
+msgstr "Kirim ulang undangan"
+
+msgid "Invitation resent to"
+msgstr "Undangan dikirim ulang ke"
+
 msgid "An error occurred while sending the course."
 msgstr "Terjadi kesalahan saat mengirim kursus."
 
@@ -32964,6 +32988,12 @@ msgstr "Dengan menerima undangan ini, Anda akan terhubung dengan pengguna yang m
 
 msgid "Showing %d of approximately %d result(s) for %s."
 msgstr "Menampilkan %d dari sekitar %d hasil untuk %s."
+
+msgid "%d/%d items match your search."
+msgstr "%d/%d item cocok dengan pencarian Anda."
+
+msgid "Showing %d of %d result(s) for %s."
+msgstr "Menampilkan %d dari %d hasil untuk %s."
 
 msgid "Showing %d accessible result(s) for %s."
 msgstr "Menampilkan %d hasil yang dapat diakses untuk %s."
@@ -38356,6 +38386,9 @@ msgstr "Pilih jenis pertanyaan untuk membuat pertanyaan."
 msgid "Click to preview"
 msgstr "Klik untuk pratinjau"
 
+msgid "Thresholds need to be set for the question validation to work."
+msgstr "Ambang batas perlu ditetapkan agar validasi pertanyaan berfungsi."
+
 msgid "Hide preview"
 msgstr "Sembunyikan pratinjau"
 
@@ -41551,8 +41584,29 @@ msgstr "Kunci bidang tambahan pengguna yang digunakan saat mencari dan menamai s
 msgid "JSON configuration for search prefilter fields."
 msgstr "Konfigurasi JSON untuk bidang prapenyaring pencarian."
 
-msgid "This records the migrations your database already carries, and leaves the newer ones pending so the update can execute them. Your data is not modified."
-msgstr "Ini mencatat migrasi yang sudah ada di basis data Anda, dan membiarkan yang lebih baru tetap tertunda agar pembaruan dapat menjalankannya. Data Anda tidak diubah."
+msgid "Fill in the migration history"
+msgstr "Isi riwayat migrasi"
+
+msgid "Fill in the history"
+msgstr "Isi riwayat"
+
+msgid "Doctrine, which runs the updates of Chamilo, needs a record in the version table for every migration applied to the database. Chamilo 2.0 and 3.0.0 created the database without these records, so the next update would try to apply every migration again over your current database."
+msgstr "Doctrine, yang menjalankan pembaruan Chamilo, memerlukan catatan di tabel version untuk setiap migrasi yang diterapkan ke basis data. Chamilo 2.0 dan 3.0.0 membuat basis data tanpa catatan tersebut, sehingga pembaruan berikutnya akan mencoba menerapkan setiap migrasi lagi pada basis data Anda saat ini."
+
+msgid "Your database structure already includes the changes of %s migrations."
+msgstr "Struktur basis data Anda sudah mencakup perubahan dari %s migrasi."
+
+msgid "The changes of %s newer migrations are not applied yet."
+msgstr "Perubahan dari %s migrasi yang lebih baru belum diterapkan."
+
+msgid "This action adds the %s missing records to the version table. These migrations are not executed again, and your data is not modified."
+msgstr "Tindakan ini menambahkan %s catatan yang hilang ke tabel version. Migrasi ini tidak dijalankan lagi, dan data Anda tidak diubah."
+
+msgid "After this action, the update applies only the %s pending migrations."
+msgstr "Setelah tindakan ini, pembaruan hanya menerapkan %s migrasi yang tertunda."
+
+msgid "After this action, your platform is up to date, and future updates work normally."
+msgstr "Setelah tindakan ini, platform Anda sudah mutakhir, dan pembaruan di masa mendatang berjalan normal."
 
 msgid "%s migrations recorded. Your platform can now be updated normally."
 msgstr "%s migrasi tercatat. Platform Anda sekarang dapat diperbarui secara normal."
@@ -41560,11 +41614,23 @@ msgstr "%s migrasi tercatat. Platform Anda sekarang dapat diperbarui secara norm
 msgid "%s migrations recorded, and %s are still pending. Run the update to execute them."
 msgstr "%s migrasi tercatat, dan %s masih tertunda. Jalankan pembaruan untuk menjalankannya."
 
-msgid "No migration history: click to fix (or updates might break)"
-msgstr "Tidak ada riwayat migrasi: klik untuk memperbaiki (atau pembaruan mungkin rusak)"
+msgid "Migration history is empty: fill in the missing records"
+msgstr "Riwayat migrasi kosong: isi catatan yang hilang"
+
+msgid "Migration history is inconsistent: %s. Review it before you run the update"
+msgstr "Riwayat migrasi tidak konsisten: %s. Tinjau sebelum menjalankan pembaruan"
+
+msgid "%s migrations older than the last executed one are not recorded"
+msgstr "%s migrasi yang lebih lama dari yang terakhir dijalankan tidak tercatat"
+
+msgid "%s records match no migration of this version"
+msgstr "%s catatan tidak cocok dengan migrasi versi ini"
 
 msgid "Migration history is recorded"
 msgstr "Riwayat migrasi tercatat"
+
+msgid "%s migrations pending: execute them from the command line"
+msgstr "%s migrasi tertunda: jalankan dari baris perintah"
 
 msgid "%s is present in the project root: delete it to close the upgrade endpoints"
 msgstr "%s ada di akar proyek: hapus untuk menutup titik akhir peningkatan"
@@ -43181,6 +43247,1464 @@ msgstr "kursus"
 msgid "You have been enrolled in %s"
 msgstr "Anda telah didaftarkan di %s"
 
+msgid "Delete CMS pages"
+msgstr "Hapus halaman CMS"
+
+msgid "The following page will be deleted:"
+msgstr "Halaman berikut akan dihapus:"
+
+msgid "Pages in different languages are not automatically linked. Select only related pages."
+msgstr "Halaman dalam bahasa berbeda tidak ditautkan secara otomatis. Pilih hanya halaman yang terkait."
+
+msgid "Select additional pages from other languages"
+msgstr "Pilih halaman tambahan dari bahasa lain"
+
+msgid "No other language pages were found in this category."
+msgstr "Tidak ditemukan halaman bahasa lain dalam kategori ini."
+
+msgid "Other language pages could not be loaded. You can still delete only the current page."
+msgstr "Halaman bahasa lain tidak dapat dimuat. Anda tetap dapat menghapus hanya halaman saat ini."
+
+msgid "Selected pages to delete:"
+msgstr "Halaman yang dipilih untuk dihapus:"
+
+msgid "Delete selected pages"
+msgstr "Hapus halaman yang dipilih"
+
+msgid "The following pages will be deleted:"
+msgstr "Halaman berikut akan dihapus:"
+
+msgid "A maximum of 100 pages can be deleted at once."
+msgstr "Maksimal 100 halaman dapat dihapus sekaligus."
+
+msgid "Chart color palette"
+msgstr "Palet warna bagan"
+
+msgid "Upload a .color file to customize chart colors in the current visual theme."
+msgstr "Unggah berkas .color untuk menyesuaikan warna bagan pada tema visual saat ini."
+
+msgid "One color per line: R,G,B,Alpha (RGB 0-255, Alpha 0-100; maximum 256 colors)."
+msgstr "Satu warna per baris: R,G,B,Alpha (RGB 0-255, Alpha 0-100; maksimal 256 warna)."
+
+msgid "Custom chart palette"
+msgstr "Palet bagan kustom"
+
+msgid "Default chart palette"
+msgstr "Palet bagan bawaan"
+
+msgid "Upload chart palette"
+msgstr "Unggah palet bagan"
+
+msgid "Restore default palette"
+msgstr "Pulihkan palet bawaan"
+
+msgid "Remove chart palette"
+msgstr "Hapus palet bagan"
+
+msgid "Restore the default chart palette for this theme?"
+msgstr "Pulihkan palet bagan bawaan untuk tema ini?"
+
+msgid "Chart palette uploaded"
+msgstr "Palet bagan diunggah"
+
+msgid "Default chart palette restored"
+msgstr "Palet bagan bawaan dipulihkan"
+
+msgid "Select a .color file smaller than 16 KB."
+msgstr "Pilih berkas .color yang lebih kecil dari 16 KB."
+
+msgid "The active visual theme has no assets directory. Install its theme files or select another theme to upload a chart palette."
+msgstr "Tema visual aktif tidak memiliki direktori aset. Instal berkas temanya atau pilih tema lain untuk mengunggah palet bagan."
+
+msgid "Selecting a color theme only previews its colors. Click 'Select as current theme' to activate it."
+msgstr "Memilih tema warna hanya menampilkan pratinjau warnanya. Klik 'Pilih sebagai tema saat ini' untuk mengaktifkannya."
+
+msgid "Chart palettes and logos belong to the active visual theme, not the previewed color theme."
+msgstr "Palet bagan dan logo milik tema visual aktif, bukan tema warna yang dipratinjau."
+
+msgid "Color theme (preview)"
+msgstr "Tema warna (pratinjau)"
+
+msgid "The themes storage is not writable. Check its file permissions before saving."
+msgstr "Penyimpanan tema tidak dapat ditulis. Periksa izin filenya sebelum menyimpan."
+
+msgid "The recording will be saved with the correction."
+msgstr "Rekaman akan disimpan beserta koreksinya."
+
+msgid "Create linked exercise"
+msgstr "Buat latihan tertaut"
+
+msgid "Questions will be shared between both exercises. Editing a shared question affects both exercises. Continue?"
+msgstr "Pertanyaan akan dibagikan di antara kedua latihan. Mengedit pertanyaan bersama memengaruhi kedua latihan. Lanjutkan?"
+
+msgid "Linked exercise created"
+msgstr "Latihan tertaut dibuat"
+
+msgid "My Files: total storage quota per user (MB)"
+msgstr "File Saya: kuota penyimpanan total per pengguna (MB)"
+
+msgid "Maximum total size in MB of personal files owned by each user. 0 means unlimited. This does not affect course quotas or BuyCourses benefits."
+msgstr "Ukuran total maksimum dalam MB untuk file pribadi milik setiap pengguna. 0 berarti tidak terbatas. Ini tidak memengaruhi kuota kursus atau manfaat BuyCourses."
+
+msgid "Dropbox: total storage quota per user (MB)"
+msgstr "Dropbox: kuota penyimpanan total per pengguna (MB)"
+
+msgid "Maximum combined size of files uploaded by one user across courses. 0 means unlimited. Recipients do not incur a second charge."
+msgstr "Ukuran gabungan maksimum file yang diunggah oleh satu pengguna di seluruh kursus. 0 berarti tidak terbatas. Penerima tidak dikenai biaya kedua kali."
+
+msgid "Dropbox: total storage quota per course (MB)"
+msgstr "Dropbox: kuota penyimpanan total per kursus (MB)"
+
+msgid "Maximum combined size of Dropbox files for one course, including sessions. 0 means unlimited. Separate from the Documents course quota."
+msgstr "Ukuran gabungan maksimum file Dropbox untuk satu kursus, termasuk sesi. 0 berarti tidak terbatas. Terpisah dari kuota Dokumen kursus."
+
+msgid "Dropbox storage quotas are enabled. Please upload files from the new Dropbox interface."
+msgstr "Kuota penyimpanan Dropbox diaktifkan. Harap unggah file dari antarmuka Dropbox yang baru."
+
+msgid "Your Dropbox storage quota has been reached. Delete some sent files or contact an administrator to increase the limit."
+msgstr "Kuota penyimpanan Dropbox Anda telah tercapai. Hapus beberapa file yang dikirim atau hubungi administrator untuk meningkatkan batas."
+
+msgid "The Dropbox storage quota for this course has been reached. Delete some sent files or contact a teacher or administrator."
+msgstr "Kuota penyimpanan Dropbox untuk kursus ini telah tercapai. Hapus beberapa file yang dikirim atau hubungi pengajar atau administrator."
+
+msgid "This file exceeds the maximum size allowed for Dropbox. Choose a smaller file."
+msgstr "File ini melebihi ukuran maksimum yang diizinkan untuk Dropbox. Pilih file yang lebih kecil."
+
+msgid "Show maximum score per question during the test"
+msgstr "Tampilkan skor maksimum per pertanyaan selama tes"
+
+msgid "Expired certificates"
+msgstr "Sertifikat kedaluwarsa"
+
+msgid "Disable account"
+msgstr "Nonaktifkan akun"
+
+msgid "Disable selected accounts"
+msgstr "Nonaktifkan akun yang dipilih"
+
+msgid "Are you sure you want to disable the selected accounts?"
+msgstr "Apakah Anda yakin ingin menonaktifkan akun yang dipilih?"
+
+msgid "Disabled users cannot sign in until an administrator reactivates their account."
+msgstr "Pengguna yang dinonaktifkan tidak dapat masuk hingga administrator mengaktifkan kembali akun mereka."
+
+msgid "SVG only (maximum 256 KB)"
+msgstr "Hanya SVG (maksimum 256 KB)"
+
+msgid "The web updater must temporarily write to the whole Chamilo installation at %s to replace application code. Grant the web server write access only for the update, then restore restricted ownership and permissions. Do not use chmod 777."
+msgstr "Pembaruan web harus sementara menulis ke seluruh instalasi Chamilo di %s untuk mengganti kode aplikasi. Berikan akses tulis server web hanya untuk pembaruan, lalu pulihkan kepemilikan dan izin yang dibatasi. Jangan gunakan chmod 777."
+
+msgid "Example Linux command (review before running): %s"
+msgstr "Contoh perintah Linux (tinjau sebelum dijalankan): %s"
+
+msgid "Composer dependencies have changed or vendor/autoload.php is missing. The web updater deliberately preserves vendor/ and cannot finish this update without matching PHP dependencies. Deploy them separately as the deployment owner; do not run Composer as the web server user."
+msgstr "Dependensi Composer telah berubah atau vendor/autoload.php hilang. Pembaruan web sengaja mempertahankan vendor/ dan tidak dapat menyelesaikan pembaruan ini tanpa dependensi PHP yang cocok. Terapkan secara terpisah sebagai pemilik deployment; jangan jalankan Composer sebagai pengguna server web."
+
+msgid "The staged update does not contain compiled frontend entrypoints. Use a release package with public/build assets; Yarn is not required on a correctly packaged production server."
+msgstr "Pembaruan yang disiapkan tidak berisi entrypoint frontend yang dikompilasi. Gunakan paket rilis dengan aset public/build; Yarn tidak diperlukan di server produksi yang dikemas dengan benar."
+
+msgid "The update package requires additional deployment steps before the installation can be considered complete. Review the warnings and install a complete release package."
+msgstr "Paket pembaruan memerlukan langkah deployment tambahan sebelum instalasi dapat dianggap selesai. Tinjau peringatan dan instal paket rilis yang lengkap."
+
+msgid "The PHP CLI used by the web updater is missing the mbstring extension (mb_ord, mb_strlen or mb_detect_encoding). Install or enable mbstring for the CLI PHP version, check php --ini and php -m, then retry cache:clear."
+msgstr "PHP CLI yang digunakan oleh pembaruan web tidak memiliki ekstensi mbstring (mb_ord, mb_strlen, atau mb_detect_encoding). Instal atau aktifkan mbstring untuk versi PHP CLI, periksa php --ini dan php -m, lalu coba lagi cache:clear."
+
+msgid "Temporary update permissions"
+msgstr "Izin pembaruan sementara"
+
+msgid "The web server must temporarily write to the Chamilo code to apply this update. Review the actual installation path and account before running commands. Never use chmod 777."
+msgstr "Server web harus sementara menulis ke kode Chamilo untuk menerapkan pembaruan ini. Tinjau jalur instalasi dan akun yang sebenarnya sebelum menjalankan perintah. Jangan pernah gunakan chmod 777."
+
+msgid "Restore permissions after the update"
+msgstr "Pulihkan izin setelah pembaruan"
+
+msgid "These commands use the original root and var directory owners captured at the first apply-plan check. They are examples only: do not run recursive ownership changes on installations with mixed file ownership. Restore ACLs and file modes separately if necessary."
+msgstr "Perintah ini menggunakan pemilik root dan direktori var asli yang diambil pada pemeriksaan apply-plan pertama. Ini hanya contoh: jangan jalankan perubahan kepemilikan rekursif pada instalasi dengan kepemilikan file campuran. Pulihkan ACL dan mode file secara terpisah jika diperlukan."
+
+msgid "The original ownership snapshot could not be saved. Record ownership manually before changing permissions."
+msgstr "Snapshot kepemilikan asli tidak dapat disimpan. Catat kepemilikan secara manual sebelum mengubah izin."
+
+msgid "Only use these example commands if the installation originally had uniform ownership. Restore any mixed ownership or ACLs from your own backup."
+msgstr "Gunakan perintah contoh ini hanya jika instalasi semula memiliki kepemilikan seragam. Pulihkan kepemilikan campuran atau ACL dari cadangan Anda sendiri."
+
+msgid "Database migrations can modify the database. Select them only after confirming backups and permissions."
+msgstr "Migrasi basis data dapat mengubah basis data. Pilih hanya setelah mengonfirmasi cadangan dan izin."
+
+msgid "These commands can modify the cache or the database. Confirm backups before continuing."
+msgstr "Perintah ini dapat mengubah cache atau basis data. Konfirmasi cadangan sebelum melanjutkan."
+
+msgid "I understand that database migrations can modify the database."
+msgstr "Saya memahami bahwa migrasi basis data dapat mengubah basis data."
+
+msgid "Post-apply actions are blocked because the release package readiness checks failed. Resolve those errors and review post-apply checks again."
+msgstr "Tindakan pasca-penerapan diblokir karena pemeriksaan kesiapan paket rilis gagal. Selesaikan kesalahan tersebut dan tinjau kembali pemeriksaan pasca-penerapan."
+
+msgid "The import finished, but some content could not be restored: %s"
+msgstr "Impor selesai, tetapi beberapa konten tidak dapat dipulihkan: %s"
+
+msgid "SCORM learning paths were not imported. To import them, enable SCORM import within course import in the learning path settings."
+msgstr "Jalur pembelajaran SCORM tidak diimpor. Untuk mengimpornya, aktifkan impor SCORM dalam impor kursus di pengaturan jalur pembelajaran."
+
+msgid "Number of users by language"
+msgstr "Jumlah pengguna menurut bahasa"
+
+msgid "All languages"
+msgstr "Semua bahasa"
+
+msgid "Select a ZIP file smaller than 10 MB."
+msgstr "Pilih file ZIP yang lebih kecil dari 10 MB."
+
+msgid "Color theme imported"
+msgstr "Tema warna diimpor"
+
+msgid "Theme renamed"
+msgstr "Tema diganti nama"
+
+msgid "Delete color theme"
+msgstr "Hapus tema warna"
+
+msgid "Delete this theme permanently? This is only possible when it is not in use."
+msgstr "Hapus tema ini secara permanen? Ini hanya dimungkinkan jika tidak sedang digunakan."
+
+msgid "Theme deleted"
+msgstr "Tema dihapus"
+
+msgid "Import color theme ZIP"
+msgstr "Impor ZIP tema warna"
+
+msgid "New theme name"
+msgstr "Nama tema baru"
+
+msgid "Import theme ZIP"
+msgstr "Impor ZIP tema"
+
+msgid "Export theme ZIP"
+msgstr "Ekspor ZIP tema"
+
+msgid "Rename theme"
+msgstr "Ganti nama tema"
+
+msgid "Delete theme"
+msgstr "Hapus tema"
+
+msgid "Certificates whose validity period has ended."
+msgstr "Sertifikat yang masa berlakunya telah berakhir."
+
+msgid "External ID"
+msgstr "ID eksternal"
+
+msgid "Generate TXT"
+msgstr "Buat TXT"
+
+msgid "Generate XLSX"
+msgstr "Buat XLSX"
+
+msgid "Allow inviting non-friends to social groups"
+msgstr "Izinkan mengundang non-teman ke grup sosial"
+
+msgid "By default (off), the admin or moderator of a social group can only invite their own friends to it. Enable this to let them invite any user of the platform."
+msgstr "Secara default (nonaktif), admin atau moderator grup sosial hanya dapat mengundang teman mereka sendiri. Aktifkan opsi ini agar mereka dapat mengundang pengguna mana pun di platform."
+
+msgid "Some of the selected users cannot be invited and were skipped"
+msgstr "Beberapa pengguna yang dipilih tidak dapat diundang dan dilewati"
+
+msgid "Your first message in this thread must contain at least %d words (currently %d)."
+msgstr "Pesan pertama Anda di utas ini harus berisi setidaknya %d kata (saat ini %d)."
+
+msgid "Your next messages in this thread must contain at least %d words (currently %d)."
+msgstr "Pesan berikutnya di utas ini harus berisi setidaknya %d kata (saat ini %d)."
+
+msgid "Share of the thread's posts"
+msgstr "Bagian dari postingan utas"
+
+msgid "AI course analyzer is disabled for this course."
+msgstr "Penganalisis kursus AI dinonaktifkan untuk kursus ini."
+
+msgid "AI-assisted skills mapping"
+msgstr "Pemetaan keterampilan berbantuan AI"
+
+msgid "Add selected skills to referential and Gradebook"
+msgstr "Tambahkan keterampilan terpilih ke referensial dan Gradebook"
+
+msgid "Analyzing course, please wait…"
+msgstr "Menganalisis kursus, harap tunggu…"
+
+msgid "Back to AI course analyzer"
+msgstr "Kembali ke penganalisis kursus AI"
+
+msgid "Course content and existing skills may be sent to an external AI provider. Only continue if sharing is authorized."
+msgstr "Konten kursus dan keterampilan yang ada dapat dikirim ke penyedia AI eksternal. Lanjutkan hanya jika berbagi diizinkan."
+
+msgid "Criteria"
+msgstr "Kriteria"
+
+msgid "Existing skill"
+msgstr "Keterampilan yang ada"
+
+msgid "Match course content with existing skills or propose new skills for administrator approval."
+msgstr "Cocokkan konten kursus dengan keterampilan yang ada atau usulkan keterampilan baru untuk disetujui administrator."
+
+msgid "New skill"
+msgstr "Keterampilan baru"
+
+msgid "Only a platform administrator can create new skills."
+msgstr "Hanya administrator platform yang dapat membuat keterampilan baru."
+
+msgid "Parent skill"
+msgstr "Keterampilan induk"
+
+msgid "Review all suggestions before adding skills. AI suggestions never change the referential automatically."
+msgstr "Tinjau semua saran sebelum menambahkan keterampilan. Saran AI tidak pernah mengubah referensial secara otomatis."
+
+msgid "Review suggested skills"
+msgstr "Tinjau keterampilan yang disarankan"
+
+msgid "Suggest skills for this course"
+msgstr "Sarankan keterampilan untuk kursus ini"
+
+msgid "The selected session is used for analysis. Approved skills are attached to the main course Gradebook."
+msgstr "Sesi yang dipilih digunakan untuk analisis. Keterampilan yang disetujui dilampirkan ke Gradebook kursus utama."
+
+msgid "You can review suggestions, but you do not have permission to assign skills to Gradebook."
+msgstr "Anda dapat meninjau saran, tetapi Anda tidak memiliki izin untuk menetapkan keterampilan ke Gradebook."
+
+msgid "Invalid JSON syntax"
+msgstr "Sintaks JSON tidak valid"
+
+msgid "Conversations"
+msgstr "Percakapan"
+
+msgid "Published and archived trees are read-only. To make changes, duplicate the tree, edit the new draft, and publish it. Publishing a new tree automatically archives the previously published tree for the same portal."
+msgstr "Pohon yang dipublikasikan dan diarsipkan bersifat hanya-baca. Untuk membuat perubahan, duplikasi pohon, edit draf baru, lalu publikasikan. Memublikasikan pohon baru secara otomatis mengarsipkan pohon yang sebelumnya dipublikasikan untuk portal yang sama."
+
+msgid "Use View conversations on any tree to review its conversation logs, even when the count is zero."
+msgstr "Gunakan Lihat percakapan pada pohon mana pun untuk meninjau log percakapannya, bahkan jika jumlahnya nol."
+
+msgid "Download an example file, edit its questions and options, then import it. The examples work without an existing ticket project; add ticket escalation after importing if needed."
+msgstr "Unduh file contoh, edit pertanyaan dan opsinya, lalu impor. Contoh berfungsi tanpa proyek tiket yang ada; tambahkan eskalasi tiket setelah mengimpor jika diperlukan."
+
+msgid "Download JSON example"
+msgstr "Unduh contoh JSON"
+
+msgid "Download CSV example"
+msgstr "Unduh contoh CSV"
+
+msgid "Page backgrounds"
+msgstr "Latar belakang halaman"
+
+msgid "Images shown at the bottom of some pages, repeated horizontally. Upload a PNG, JPEG or WebP image (2 MB maximum) to replace one, or hide it."
+msgstr "Gambar yang ditampilkan di bagian bawah beberapa halaman, diulang secara horizontal. Unggah gambar PNG, JPEG, atau WebP (maksimum 2 MB) untuk mengganti salah satunya, atau sembunyikan."
+
+msgid "Uploaded image"
+msgstr "Gambar yang diunggah"
+
+msgid "Image of the theme"
+msgstr "Gambar tema"
+
+msgid "Restore the image of the theme"
+msgstr "Pulihkan gambar tema"
+
+msgid "Select a PNG, JPEG or WebP image smaller than 2 MB."
+msgstr "Pilih gambar PNG, JPEG, atau WebP yang lebih kecil dari 2 MB."
+
+msgid "Delete the uploaded image and restore the image of the theme?"
+msgstr "Hapus gambar yang diunggah dan pulihkan gambar tema?"
+
+msgid "Theme image restored"
+msgstr "Gambar tema dipulihkan"
+
+msgid "Login page (visitors who are not signed in)"
+msgstr "Halaman masuk (pengunjung yang belum masuk)"
+
+msgid "Interface of signed-in users"
+msgstr "Antarmuka pengguna yang sudah masuk"
+
+msgid "Too many results. Please refine your search."
+msgstr "Terlalu banyak hasil. Harap persempit pencarian Anda."
+
+msgid "Password fortress: visual preview"
+msgstr "Benteng kata sandi: pratinjau visual"
+
+msgid "Try an example password to explore the visual indicator. Do not enter a real password here."
+msgstr "Coba kata sandi contoh untuk menjelajahi indikator visual. Jangan masukkan kata sandi asli di sini."
+
+msgid "Example password"
+msgstr "Kata sandi contoh"
+
+msgid "Show or hide example password"
+msgstr "Tampilkan atau sembunyikan kata sandi contoh"
+
+msgid "Illustration only. Passwords are not submitted or stored, and the existing security rules still apply."
+msgstr "Hanya ilustrasi. Kata sandi tidak dikirim atau disimpan, dan aturan keamanan yang ada tetap berlaku."
+
+msgid "Illustration only. The configured password policy is enforced by the existing form validation."
+msgstr "Hanya ilustrasi. Kebijakan kata sandi yang dikonfigurasi ditegakkan oleh validasi formulir yang ada."
+
+msgid "Unprotected"
+msgstr "Tidak terlindungi"
+
+msgid "Fence"
+msgstr "Pagar"
+
+msgid "Palisade"
+msgstr "Palissade"
+
+msgid "Stone walls"
+msgstr "Tembok batu"
+
+msgid "Castle"
+msgstr "Kastil"
+
+msgid "Fortified castle"
+msgstr "Kastil berbenteng"
+
+msgid "Visual guide only"
+msgstr "Hanya panduan visual"
+
+msgid "Treasure stolen"
+msgstr "Harta dicuri"
+
+msgid "Attack blocked"
+msgstr "Serangan diblokir"
+
+msgid "Automation"
+msgstr "Otomatisasi"
+
+msgid "Configure actions to run when the course opens or closes."
+msgstr "Konfigurasikan tindakan yang dijalankan saat kursus dibuka atau ditutup."
+
+msgid "Course opens now"
+msgstr "Kursus dibuka sekarang"
+
+msgid "Course ends now"
+msgstr "Kursus berakhir sekarang"
+
+msgid "Add action"
+msgstr "Tambah tindakan"
+
+msgid "Configured actions"
+msgstr "Tindakan yang dikonfigurasi"
+
+msgid "No actions configured"
+msgstr "Tidak ada tindakan yang dikonfigurasi"
+
+msgid "Make content visible"
+msgstr "Buat konten terlihat"
+
+msgid "Make content invisible"
+msgstr "Buat konten tidak terlihat"
+
+msgid "Send survey invitation"
+msgstr "Kirim undangan survei"
+
+msgid "Send certificates to students"
+msgstr "Kirim sertifikat ke siswa"
+
+msgid "Change course visibility"
+msgstr "Ubah visibilitas kursus"
+
+msgid "Execute the configured course actions now? Completed actions will not run again."
+msgstr "Jalankan tindakan kursus yang dikonfigurasi sekarang? Tindakan yang sudah selesai tidak akan dijalankan lagi."
+
+msgid "Unable to load automation"
+msgstr "Tidak dapat memuat otomatisasi"
+
+msgid "Automation action failed"
+msgstr "Tindakan otomatisasi gagal"
+
+msgid "pending"
+msgstr "menunggu"
+
+msgid "running"
+msgstr "berjalan"
+
+msgid "success"
+msgstr "berhasil"
+
+msgid "This action is already configured."
+msgstr "Tindakan ini sudah dikonfigurasi."
+
+msgid "Personality survey"
+msgstr "Survei kepribadian"
+
+msgid "Personality surveys use preference categories and do not generate grades."
+msgstr "Survei kepribadian menggunakan kategori preferensi dan tidak menghasilkan nilai."
+
+msgid "Personality categories"
+msgstr "Kategori kepribadian"
+
+msgid "Define preference categories before adding personality questions. Each answer option must belong to a category."
+msgstr "Tentukan kategori preferensi sebelum menambahkan pertanyaan kepribadian. Setiap opsi jawaban harus termasuk dalam sebuah kategori."
+
+msgid "Personality category"
+msgstr "Kategori kepribadian"
+
+msgid "Select a personality category for every answer option. The survey will display a preference profile, not a grade."
+msgstr "Pilih kategori kepribadian untuk setiap opsi jawaban. Survei akan menampilkan profil preferensi, bukan nilai."
+
+msgid "Every personality option must have a valid category."
+msgstr "Setiap opsi kepribadian harus memiliki kategori yang valid."
+
+msgid "Could not add category"
+msgstr "Tidak dapat menambahkan kategori"
+
+msgid "Category choice"
+msgstr "Pilihan kategori"
+
+msgid "Most / least agreement"
+msgstr "Paling / paling sedikit setuju"
+
+msgid "Agreement scale"
+msgstr "Skala persetujuan"
+
+msgid "Preference ranking"
+msgstr "Peringkat preferensi"
+
+msgid "Survey type"
+msgstr "Jenis survei"
+
+msgid "Preference scores are descriptive, not grades or a clinical assessment."
+msgstr "Skor preferensi bersifat deskriptif, bukan nilai atau asesmen klinis."
+
+msgid "Preference score"
+msgstr "Skor preferensi"
+
+msgid "Your personality profile"
+msgstr "Profil kepribadian Anda"
+
+msgid "Personality profile — all learners"
+msgstr "Profil kepribadian — semua peserta didik"
+
+msgid "Most like me"
+msgstr "Paling seperti saya"
+
+msgid "Least like me"
+msgstr "Paling tidak seperti saya"
+
+msgid "Use the arrows to rank these options from most to least preferred."
+msgstr "Gunakan panah untuk mengurutkan opsi ini dari yang paling disukai hingga yang paling tidak disukai."
+
+msgid "Select rating"
+msgstr "Pilih peringkat"
+
+msgid "Download configuration for debugging"
+msgstr "Unduh konfigurasi untuk debugging"
+
+msgid "The download excludes confidential values. Review the file before sharing it."
+msgstr "Unduhan tidak menyertakan nilai rahasia. Tinjau file sebelum membagikannya."
+
+msgid "The selected file is empty."
+msgstr "File yang dipilih kosong."
+
+msgid "ZIP uploads are unavailable on this server."
+msgstr "Unggahan ZIP tidak tersedia di server ini."
+
+msgid "The selected ZIP file is invalid."
+msgstr "File ZIP yang dipilih tidak valid."
+
+msgid "The selected ZIP file contains no non-empty files."
+msgstr "File ZIP yang dipilih tidak berisi file non-kosong."
+
+msgid "Teachers can use JavaScript in WYSIWYG editors"
+msgstr "Guru dapat menggunakan JavaScript di editor WYSIWYG"
+
+msgid "When disabled, apply the teacher HTMLPurifier profile to content that was explicitly marked as trusted teacher HTML. Scripts and unsafe HTML attributes are removed from those paths. This is a global setting for all access URLs."
+msgstr "Jika dinonaktifkan, terapkan profil HTMLPurifier guru pada konten yang secara eksplisit ditandai sebagai HTML guru tepercaya. Skrip dan atribut HTML yang tidak aman dihapus dari jalur tersebut. Ini adalah pengaturan global untuk semua URL akses."
+
+msgid "Already attempted"
+msgstr "Sudah dicoba"
+
+msgid "Show learners the time spent in the course"
+msgstr "Tampilkan kepada peserta didik waktu yang dihabiskan di kursus"
+
+msgid "Time spent clock can be changed by course"
+msgstr "Jam waktu yang dihabiskan dapat diubah per kursus"
+
+msgid "Display, on every page of a course including the learning paths, a clock showing learners the total time they have spent in the course, as counted by the course tracking. It keeps running while the learner is active and stops after the maximum inactivity time considered by the tracking."
+msgstr "Tampilkan, di setiap halaman kursus termasuk jalur pembelajaran, jam yang menunjukkan kepada peserta didik total waktu yang mereka habiskan di kursus, sebagaimana dihitung oleh pelacakan kursus. Jam terus berjalan saat peserta didik aktif dan berhenti setelah waktu tidak aktif maksimum yang dipertimbangkan oleh pelacakan."
+
+msgid "When enabled, teachers can choose in the course settings whether their course shows learners the time spent in the course, instead of following the platform setting."
+msgstr "Jika diaktifkan, guru dapat memilih di pengaturan kursus apakah kursus mereka menampilkan kepada peserta didik waktu yang dihabiskan di kursus, alih-alih mengikuti pengaturan platform."
+
+msgid "Access conditions before a test"
+msgstr "Syarat akses sebelum tes"
+
+msgid "Lets teachers keep a test, such as a final exam, closed until the learner has spent a minimum time in the course and has filled in a required profile field."
+msgstr "Memungkinkan guru menjaga tes, misalnya ujian akhir, tetap tertutup hingga peserta didik telah menghabiskan waktu minimum di kursus dan telah mengisi bidang profil yang wajib."
+
+msgid "You do not meet the conditions to start this test yet."
+msgstr "Anda belum memenuhi syarat untuk memulai tes ini."
+
+msgid "Access conditions"
+msgstr "Syarat akses"
+
+msgid "The learner can only start the test once these conditions are met. Teachers are not concerned."
+msgstr "Peserta didik hanya dapat memulai tes setelah syarat ini terpenuhi. Guru tidak terpengaruh."
+
+msgid "Time spent in the course, as the course reports count it. 0 sets no minimum."
+msgstr "Waktu yang dihabiskan di kursus, sebagaimana dihitung laporan kursus. 0 berarti tidak ada minimum."
+
+msgid "Minimum time in the course before starting the test (in minutes)"
+msgstr "Waktu minimum di kursus sebelum memulai tes (dalam menit)"
+
+msgid "Profile field required before starting the test"
+msgstr "Bidang profil yang wajib sebelum memulai tes"
+
+msgid "The learner can choose not to fill in this field"
+msgstr "Peserta didik dapat memilih untuk tidak mengisi bidang ini"
+
+msgid "Question asked to the learner, answered with Yes or No. No starts the test without the field."
+msgstr "Pertanyaan yang diajukan kepada peserta didik, dijawab dengan Ya atau Tidak. Tidak memulai tes tanpa bidang tersebut."
+
+msgid "Question asked before filling in the field"
+msgstr "Pertanyaan yang diajukan sebelum mengisi bidang"
+
+msgid "You must spend {0} more in this course before starting this test."
+msgstr "Anda harus menghabiskan {0} lagi di kursus ini sebelum memulai tes ini."
+
+msgid "Time spent in the course: {0} of {1}"
+msgstr "Waktu yang dihabiskan di kursus: {0} dari {1}"
+
+msgid "Your {0} is required to start this test."
+msgstr "{0} Anda wajib untuk memulai tes ini."
+
+msgid "Digits only"
+msgstr "Hanya angka"
+
+msgid "Please enter at least 3 digits."
+msgstr "Harap masukkan setidaknya 3 digit."
+
+msgid "The value could not be saved."
+msgstr "Nilai tidak dapat disimpan."
+
+msgid "{0} h {1} min"
+msgstr "{0} j {1} mnt"
+
+msgid "Access conditions in JSON"
+msgstr "Syarat akses dalam JSON"
+
+msgid "The saved JSON is invalid. Edit it, or save the fields above to replace it."
+msgstr "JSON yang disimpan tidak valid. Edit, atau simpan bidang di atas untuk menggantinya."
+
+msgid "Edit the JSON"
+msgstr "Edit JSON"
+
+msgid "The JSON of the access conditions must be a JSON object."
+msgstr "JSON syarat akses harus berupa objek JSON."
+
+msgid "Enable the CAS sign-in button when the server and portal URL are correctly configured."
+msgstr "Aktifkan tombol masuk CAS ketika server dan URL portal dikonfigurasi dengan benar."
+
+msgid "Use false to disable automatic creation, platform to use CAS attributes, or extldap to use the configured LDAP directory."
+msgstr "Gunakan false untuk menonaktifkan pembuatan otomatis, platform untuk menggunakan atribut CAS, atau extldap untuk menggunakan direktori LDAP yang dikonfigurasi."
+
+msgid "Select CAS1, CAS2 (default), or CAS3. TLS is always required. The legacy SAML 1.1 protocol is not supported."
+msgstr "Pilih CAS1, CAS2 (default), atau CAS3. TLS selalu wajib. Protokol SAML 1.1 lama tidak didukung."
+
+msgid "Update the first name, last name and email from the configured LDAP directory over verified LDAPS. Roles and passwords are never synchronized by CAS."
+msgstr "Perbarui nama depan, nama belakang, dan email dari direktori LDAP yang dikonfigurasi melalui LDAPS terverifikasi. Peran dan kata sandi tidak pernah disinkronkan oleh CAS."
+
+msgid "User authentication method not allowed"
+msgstr "Metode autentikasi pengguna tidak diizinkan"
+
+msgid "Two-factor authentication is required for this account."
+msgstr "Autentikasi dua faktor wajib untuk akun ini."
+
+msgid "Migration completed with warnings"
+msgstr "Migrasi selesai dengan peringatan"
+
+msgid "Recoverable data issues recorded:"
+msgstr "Masalah data yang dapat dipulihkan dicatat:"
+
+msgid "Review affected content before use. The full report is available on the server at:"
+msgstr "Tinjau konten yang terdampak sebelum digunakan. Laporan lengkap tersedia di server pada:"
+
+msgid "Unable to summarize migration data issues. Ask the server administrator to check var/log/migration-data-issues."
+msgstr "Tidak dapat merangkum masalah data migrasi. Minta administrator server memeriksa var/log/migration-data-issues."
+
+msgid "Download the migration report (global administrator login required)"
+msgstr "Unduh laporan migrasi (login administrator global diperlukan)"
+
+msgid "Assign scores"
+msgstr "Tetapkan skor"
+
+msgid "Assign these scores to the selected questions?"
+msgstr "Tetapkan skor ini ke pertanyaan yang dipilih?"
+
+msgid "Below-full-score attempts"
+msgstr "Percobaan di bawah skor penuh"
+
+msgid "Edit classification"
+msgstr "Edit klasifikasi"
+
+msgid "Full-score attempts"
+msgstr "Percobaan skor penuh"
+
+msgid "Occurrences"
+msgstr "Kejadian"
+
+msgid "Only unused single-answer questions owned by this context can receive bulk scores."
+msgstr "Hanya pertanyaan jawaban tunggal yang belum digunakan dan dimiliki oleh konteks ini yang dapat menerima skor massal."
+
+msgid "Question classification updated"
+msgstr "Klasifikasi pertanyaan diperbarui"
+
+msgid "Question scores updated"
+msgstr "Skor pertanyaan diperbarui"
+
+msgid "Questions in test"
+msgstr "Pertanyaan dalam tes"
+
+msgid "Statistics count completed, graded attempts in this course and session, using the current maximum question score. Partial scores count as below full score."
+msgstr "Statistik menghitung percobaan yang selesai dan dinilai di kursus serta sesi ini, menggunakan skor maksimum pertanyaan saat ini. Skor parsial dihitung sebagai di bawah skor penuh."
+
+msgid "Antivirus scan report"
+msgstr "Laporan pemindaian antivirus"
+
+msgid "Enable antivirus upload scanning"
+msgstr "Aktifkan pemindaian antivirus unggahan"
+
+msgid "Require a successful ClamAV scan for protected upload paths. Configure the daemon before enabling this setting. This setting is global for all access URLs."
+msgstr "Wajibkan pemindaian ClamAV yang berhasil untuk jalur unggahan yang dilindungi. Konfigurasikan daemon sebelum mengaktifkan pengaturan ini. Pengaturan ini bersifat global untuk semua URL akses."
+
+msgid "Infected"
+msgstr "Terinfeksi"
+
+msgid "Scan error"
+msgstr "Kesalahan pemindaian"
+
+msgid "Threat"
+msgstr "Ancaman"
+
+msgid "Size (bytes)"
+msgstr "Ukuran (byte)"
+
+msgid "Export includes up to 10000 matching scans. Dates are in UTC."
+msgstr "Ekspor mencakup hingga 10000 pemindaian yang cocok. Tanggal dalam UTC."
+
+msgid "File upload rejected by antivirus."
+msgstr "Unggahan file ditolak oleh antivirus."
+
+msgid "File upload rejected: antivirus scan could not be completed."
+msgstr "Unggahan file ditolak: pemindaian antivirus tidak dapat diselesaikan."
+
+msgid "File upload rejected: antivirus audit is unavailable."
+msgstr "Unggahan file ditolak: audit antivirus tidak tersedia."
+
+msgid "Session ID"
+msgstr "ID sesi"
+
+msgid "Each row represents a scan, not necessarily a separate upload."
+msgstr "Setiap baris mewakili satu pemindaian, tidak selalu unggahan terpisah."
+
+msgid "Total scans"
+msgstr "Total pemindaian"
+
+msgid "No threat detected"
+msgstr "Tidak ada ancaman terdeteksi"
+
+msgid "HTTP upload"
+msgstr "Unggahan HTTP"
+
+msgid "Resource storage"
+msgstr "Penyimpanan sumber daya"
+
+msgid "Asset storage"
+msgstr "Penyimpanan aset"
+
+msgid "ZIP entry"
+msgstr "Entri ZIP"
+
+msgid "SCORM package"
+msgstr "Paket SCORM"
+
+msgid "SCORM entry"
+msgstr "Entri SCORM"
+
+msgid "((user_first_name)),<br /><br />You have obtained the certificate of the course ((course_title)).<br />You can view it here: ((certificate_link))"
+msgstr "((user_first_name)),<br /><br />Anda telah memperoleh sertifikat kursus ((course_title)).<br />Anda dapat melihatnya di sini: ((certificate_link))"
+
+msgid "Learners who reached the minimum certification score ({0}%) are highlighted in green."
+msgstr "Peserta didik yang mencapai skor sertifikasi minimum ({0}%) ditandai dengan warna hijau."
+
+msgid "List by documents"
+msgstr "Daftar menurut dokumen"
+
+msgid "List by users"
+msgstr "Daftar menurut pengguna"
+
+msgid "%s Completed"
+msgstr "%s Selesai"
+
+msgid "Received invitations"
+msgstr "Undangan diterima"
+
+msgid "Quick test: %s"
+msgstr "Tes cepat: %s"
+
+msgid "Quick test: Document"
+msgstr "Tes cepat: Dokumen"
+
+msgid "Invitation history"
+msgstr "Riwayat undangan"
+
+msgid "No invitation history found"
+msgstr "Tidak ada riwayat undangan ditemukan"
+
+msgid "Invitation history records messages accepted by Chamilo, not confirmed email delivery."
+msgstr "Riwayat undangan mencatat pesan yang diterima oleh Chamilo, bukan konfirmasi pengiriman email."
+
+msgid "Additional email addresses"
+msgstr "Alamat email tambahan"
+
+msgid "Enter up to 50 external email addresses separated by commas, semicolons or line breaks. Existing invitations are not resent unless requested."
+msgstr "Masukkan hingga 50 alamat email eksternal yang dipisahkan koma, titik koma, atau baris baru. Undangan yang sudah ada tidak dikirim ulang kecuali diminta."
+
+msgid "Automatically invite newly enrolled learners"
+msgstr "Undang secara otomatis peserta didik yang baru terdaftar"
+
+msgid "New enrollments are processed by the scheduled survey invitation command while the survey is open."
+msgstr "Pendaftaran baru diproses oleh perintah undangan survei terjadwal selama survei masih terbuka."
+
+msgid "Some external invitations could not be sent. Check the mail configuration and retry the failed recipients."
+msgstr "Beberapa undangan eksternal tidak dapat dikirim. Periksa konfigurasi email dan coba lagi penerima yang gagal."
+
+msgid "Subscription column in the learner sessions report"
+msgstr "Kolom langganan di laporan sesi peserta didik"
+
+msgid "In the reporting page of a learner, add a column to the list of session courses to subscribe the learner to a course of the session or unsubscribe them from it, one course at a time or several at once."
+msgstr "Di halaman pelaporan peserta didik, tambahkan kolom ke daftar kursus sesi untuk mendaftarkan peserta didik ke kursus sesi atau membatalkan pendaftarannya, satu kursus sekaligus atau beberapa sekaligus."
+
+msgid "Sessions progress summary in the learner report"
+msgstr "Ringkasan kemajuan sesi di laporan peserta didik"
+
+msgid "In the reporting page of a learner, show the average progress in each session, the time spent during the last week with an exportable detail, and a summary of the time spent per week over the last 52 weeks."
+msgstr "Di halaman pelaporan peserta didik, tampilkan rata-rata kemajuan di setiap sesi, waktu yang dihabiskan selama minggu terakhir dengan detail yang dapat diekspor, dan ringkasan waktu yang dihabiskan per minggu selama 52 minggu terakhir."
+
+msgid "Show the theoretical time of courses"
+msgstr "Tampilkan waktu teoretis kursus"
+
+msgid "Show the expected time to spend in each course next to the time actually spent, in the reporting page of a learner and in the session summary page. The expected time is read from the course extra field with the identifier 'theoretical_time', which has to be created first."
+msgstr "Tampilkan waktu yang diharapkan untuk dihabiskan di setiap kursus di samping waktu yang benar-benar dihabiskan, di halaman pelaporan peserta didik dan di halaman ringkasan sesi. Waktu yang diharapkan dibaca dari bidang ekstra kursus dengan pengenal 'theoretical_time', yang harus dibuat terlebih dahulu."
+
+msgid "The original calculated variables are unavailable. Existing variations are preserved if the calculation is unchanged."
+msgstr "Variabel yang dihitung semula tidak tersedia. Variasi yang ada dipertahankan jika perhitungan tidak berubah."
+
+msgid "Theoretical time"
+msgstr "Waktu teoretis"
+
+msgid "Synthesis"
+msgstr "Sintesis"
+
+msgid "Average progress in sessions"
+msgstr "Rata-rata kemajuan di sesi"
+
+msgid "Time spent in courses last week"
+msgstr "Waktu yang dihabiskan di kursus minggu lalu"
+
+msgid "Session progress"
+msgstr "Kemajuan sesi"
+
+msgid "Weekly time spent summary"
+msgstr "Ringkasan waktu mingguan yang dihabiskan"
+
+msgid "Time report"
+msgstr "Laporan waktu"
+
+msgid "Starting access date"
+msgstr "Tanggal akses mulai"
+
+msgid "Ending access date"
+msgstr "Tanggal akses berakhir"
+
+msgid "Email preview"
+msgstr "Pratinjau email"
+
+msgid "This preview uses your own recipient details. Remote images and links are disabled."
+msgstr "Pratinjau ini menggunakan detail penerima Anda sendiri. Gambar dan tautan jarak jauh dinonaktifkan."
+
+msgid "The email preview is unavailable."
+msgstr "Pratinjau email tidak tersedia."
+
+msgid "Complete all learning paths before notifying the teacher."
+msgstr "Selesaikan semua jalur pembelajaran sebelum memberi tahu pengajar."
+
+msgid "No teacher is available to receive the notification."
+msgstr "Tidak ada pengajar yang tersedia untuk menerima pemberitahuan."
+
+msgid "Enroll the new user as a learner (optional)."
+msgstr "Daftarkan pengguna baru sebagai peserta didik (opsional)."
+
+msgid "The user was created, but some enrollments could not be completed. Check the course and session subscriptions."
+msgstr "Pengguna telah dibuat, tetapi beberapa pendaftaran tidak dapat diselesaikan. Periksa langganan kursus dan sesi."
+
+msgid "Enrollment-relative announcement"
+msgstr "Pengumuman relatif terhadap pendaftaran"
+
+msgid "Enrollment-relative announcements"
+msgstr "Pengumuman relatif terhadap pendaftaran"
+
+msgid "Add enrollment-relative announcement"
+msgstr "Tambah pengumuman relatif terhadap pendaftaran"
+
+msgid "Days after enrollment"
+msgstr "Hari setelah pendaftaran"
+
+msgid "Messages are scheduled from each learner’s registration date. Dates before the announcement was created are skipped."
+msgstr "Pesan dijadwalkan dari tanggal registrasi setiap peserta didik. Tanggal sebelum pengumuman dibuat dilewati."
+
+msgid "Enter a valid subject, message and number of days within the session duration."
+msgstr "Masukkan subjek, pesan, dan jumlah hari yang valid dalam durasi sesi."
+
+msgid "Needs review"
+msgstr "Perlu ditinjau"
+
+msgid "Delete announcement and delivery history"
+msgstr "Hapus pengumuman dan riwayat pengiriman"
+
+msgid "Based on learner enrollment"
+msgstr "Berdasarkan pendaftaran peserta didik"
+
+msgid "Browser local time"
+msgstr "Waktu lokal peramban"
+
+msgid "Fixed-date announcements processed"
+msgstr "Pengumuman tanggal tetap diproses"
+
+msgid "Invalid dispatch date."
+msgstr "Tanggal pengiriman tidak valid."
+
+msgid "Reference date"
+msgstr "Tanggal referensi"
+
+msgid "Remove attachment"
+msgstr "Hapus lampiran"
+
+msgid "Schedule type"
+msgstr "Jenis jadwal"
+
+msgid "Send pending announcements"
+msgstr "Kirim pengumuman tertunda"
+
+msgid "Send pending announcements for this session?"
+msgstr "Kirim pengumuman tertunda untuk sesi ini?"
+
+msgid "Some announcement deliveries need review."
+msgstr "Beberapa pengiriman pengumuman perlu ditinjau."
+
+msgid "Allow multiple files per submission"
+msgstr "Izinkan beberapa file per pengiriman"
+
+msgid "Maximum number of submissions"
+msgstr "Jumlah maksimum pengiriman"
+
+msgid "0 means unlimited. The platform single-submission setting takes precedence."
+msgstr "0 berarti tidak terbatas. Pengaturan pengiriman tunggal platform diutamakan."
+
+msgid "Submissions used: {0} of {1}"
+msgstr "Pengiriman digunakan: {0} dari {1}"
+
+msgid "You have reached the maximum number of submissions."
+msgstr "Anda telah mencapai jumlah maksimum pengiriman."
+
+msgid "Select up to 10 files. Multiple files will be submitted together as one ZIP archive."
+msgstr "Pilih hingga 10 file. Beberapa file akan dikirim bersama sebagai satu arsip ZIP."
+
+msgid "The file upload failed."
+msgstr "Unggah file gagal."
+
+msgid "File type not allowed."
+msgstr "Jenis file tidak diizinkan."
+
+msgid "Multiple files are not enabled for this assignment."
+msgstr "Beberapa file tidak diaktifkan untuk tugas ini."
+
+msgid "Select between 2 and 10 files for one submission."
+msgstr "Pilih antara 2 dan 10 file untuk satu pengiriman."
+
+msgid "ZIP uploads are not allowed by the campus upload policy."
+msgstr "Unggahan ZIP tidak diizinkan oleh kebijakan unggah kampus."
+
+msgid "The submission archive could not be created."
+msgstr "Arsip pengiriman tidak dapat dibuat."
+
+msgid "Enable training follow-up emails"
+msgstr "Aktifkan email tindak lanjut pelatihan"
+
+msgid "Enable recurring training reminders on this access URL. Configure the app:send-training-follow-ups command separately. Disabled by default."
+msgstr "Aktifkan pengingat pelatihan berulang pada URL akses ini. Konfigurasikan perintah app:send-training-follow-ups secara terpisah. Dinonaktifkan secara default."
+
+msgid "Training follow-up interval (days)"
+msgstr "Interval tindak lanjut pelatihan (hari)"
+
+msgid "Minimum number of days between reminders and before the first reminder after enrollment or access starts (1 to 365)."
+msgstr "Jumlah hari minimum antara pengingat dan sebelum pengingat pertama setelah pendaftaran atau akses dimulai (1 hingga 365)."
+
+msgid "Training follow-up recipients"
+msgstr "Penerima tindak lanjut pelatihan"
+
+msgid "Remind learners with incomplete learning paths, without an issued certificate when configured, or matching either condition."
+msgstr "Ingatkan peserta dengan jalur pembelajaran yang belum selesai, tanpa sertifikat yang diterbitkan jika dikonfigurasi, atau yang memenuhi salah satu kondisi."
+
+msgid "Training follow-up email subject"
+msgstr "Subjek email tindak lanjut pelatihan"
+
+msgid "Reusable plain-text email subject. Supports the same placeholders as the email body."
+msgstr "Subjek email teks biasa yang dapat digunakan kembali. Mendukung placeholder yang sama seperti isi email."
+
+msgid "Training follow-up email template"
+msgstr "Templat email tindak lanjut pelatihan"
+
+msgid "Reusable plain-text email body. Placeholders: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+msgstr "Isi email teks biasa yang dapat digunakan kembali. Placeholder: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+
+msgid "Certificate not issued"
+msgstr "Sertifikat belum diterbitkan"
+
+msgid "Either condition"
+msgstr "Salah satu kondisi"
+
+msgid "Question and answer forum"
+msgstr "Forum tanya jawab"
+
+msgid "Learners must answer before viewing other replies. Replies unlock after 30 minutes."
+msgstr "Peserta harus menjawab sebelum melihat balasan lain. Balasan terbuka setelah 30 menit."
+
+msgid "Other replies unlock 30 minutes after your first answer."
+msgstr "Balasan lain terbuka 30 menit setelah jawaban pertama Anda."
+
+msgid "Available at"
+msgstr "Tersedia pada"
+
+msgid "Answer the question first. Other replies unlock after 30 minutes."
+msgstr "Jawab pertanyaan terlebih dahulu. Balasan lain terbuka setelah 30 menit."
+
+msgid "The question and answer editing window has ended."
+msgstr "Jendela pengeditan tanya jawab telah berakhir."
+
+msgid "Allow learners to edit their posts if they should be able to revise their answers during the first 30 minutes."
+msgstr "Izinkan peserta mengedit kiriman mereka jika mereka harus dapat merevisi jawaban selama 30 menit pertama."
+
+msgid "Generate audio narration for each page"
+msgstr "Buat narasi audio untuk setiap halaman"
+
+msgid "Audio provider"
+msgstr "Penyedia audio"
+
+msgid "Audio narration supports up to five pages and 4096 characters per page. Text is sent to the selected audio provider."
+msgstr "Narasi audio mendukung hingga lima halaman dan 4096 karakter per halaman. Teks dikirim ke penyedia audio yang dipilih."
+
+msgid "Select an audio provider and a maximum of five pages."
+msgstr "Pilih penyedia audio dan maksimal lima halaman."
+
+msgid "The learning path was saved, but audio narration is incomplete. Generated: {0}. Missing: {1}."
+msgstr "Jalur pembelajaran disimpan, tetapi narasi audio belum lengkap. Dihasilkan: {0}. Hilang: {1}."
+
+msgid "AI-generated narration"
+msgstr "Narasi yang dihasilkan AI"
+
+msgid "Select words"
+msgstr "Pilih kata"
+
+msgid "Not marked"
+msgstr "Tidak ditandai"
+
+msgid "Word groups"
+msgstr "Kelompok kata"
+
+msgid "Text to classify"
+msgstr "Teks untuk diklasifikasikan"
+
+msgid "Choose a group, then select words. Select a marked word again to clear it."
+msgstr "Pilih kelompok, lalu pilih kata. Pilih lagi kata yang ditandai untuk menghapusnya."
+
+msgid "Enter one group per line and a plain text passage. Changing either clears the word selections."
+msgstr "Masukkan satu kelompok per baris dan sebuah teks biasa. Mengubah salah satunya akan menghapus pemilihan kata."
+
+msgid "Correctly marked words earn points. Incorrectly marked distractors deduct points, down to zero."
+msgstr "Kata yang ditandai dengan benar mendapat poin. Pengecoh yang ditandai salah mengurangi poin, hingga nol."
+
+msgid "Define between 1 and 8 word groups, enter 2 to 300 words and mark at least one word."
+msgstr "Tentukan antara 1 dan 8 kelompok kata, masukkan 2 hingga 300 kata, dan tandai setidaknya satu kata."
+
+msgid "Identify and classify words in a text."
+msgstr "Identifikasi dan klasifikasikan kata dalam teks."
+
+msgid "Edit this word selection question using the modern exercise editor."
+msgstr "Edit pertanyaan pemilihan kata ini menggunakan editor latihan modern."
+
+msgid "Insert GeoGebra"
+msgstr "Sisipkan GeoGebra"
+
+msgid "GeoGebra material URL"
+msgstr "URL materi GeoGebra"
+
+msgid "Enter a valid GeoGebra material URL."
+msgstr "Masukkan URL materi GeoGebra yang valid."
+
+msgid "Scratch example project"
+msgstr "Proyek contoh Scratch"
+
+msgid "Scratch project"
+msgstr "Proyek Scratch"
+
+msgid "Preview Scratch project"
+msgstr "Pratinjau proyek Scratch"
+
+msgid "Open in Scratch"
+msgstr "Buka di Scratch"
+
+msgid "For a Scratch assignment, add a public project link in Enrich question and ask learners to submit their own project URL."
+msgstr "Untuk tugas Scratch, tambahkan tautan proyek publik di Perkaya pertanyaan dan minta peserta mengirimkan URL proyek mereka sendiri."
+
+msgid "Share your project on Scratch and paste its public project URL as your answer."
+msgstr "Bagikan proyek Anda di Scratch dan tempel URL proyek publiknya sebagai jawaban."
+
+msgid "Alternative formats"
+msgstr "Format alternatif"
+
+msgid "Upload another version of this media file. The original file will be kept."
+msgstr "Unggah versi lain dari file media ini. File asli akan tetap disimpan."
+
+msgid "Format label"
+msgstr "Label format"
+
+msgid "Upload format"
+msgstr "Unggah format"
+
+msgid "Remove the alternative formats before replacing the original file."
+msgstr "Hapus format alternatif sebelum mengganti file asli."
+
+msgid "Require password change after administrator reset"
+msgstr "Wajibkan ganti kata sandi setelah reset oleh administrator"
+
+msgid "Temporary password validity (hours)"
+msgstr "Masa berlaku kata sandi sementara (jam)"
+
+msgid "Require a new password after an administrator creates or resets a local password in the user administration forms or CSV import."
+msgstr "Wajibkan kata sandi baru setelah administrator membuat atau mereset kata sandi lokal di formulir administrasi pengguna atau impor CSV."
+
+msgid "A positive value enables temporary passwords for administrative local password creation and resets. Zero disables expiration; the separate renewal setting may still require a password change."
+msgstr "Nilai positif mengaktifkan kata sandi sementara untuk pembuatan dan reset kata sandi lokal oleh administrator. Nol menonaktifkan kedaluwarsa; pengaturan pembaruan terpisah tetap dapat mewajibkan ganti kata sandi."
+
+msgid "This temporary password has expired. Contact an administrator or request a password reset."
+msgstr "Kata sandi sementara ini telah kedaluwarsa. Hubungi administrator atau minta reset kata sandi."
+
+msgid "Password change required."
+msgstr "Perlu ganti kata sandi."
+
+msgid "Choose a password different from your temporary password."
+msgstr "Pilih kata sandi yang berbeda dari kata sandi sementara Anda."
+
+msgid "Change your temporary password before continuing."
+msgstr "Ganti kata sandi sementara Anda sebelum melanjutkan."
+
+msgid "Require 2FA for these roles"
+msgstr "Wajibkan 2FA untuk peran berikut"
+
+msgid "JSON. Roles listed here must set up two-factor authentication before using the platform. Requires Enable 2FA. Leave empty to keep 2FA optional. Exempt service accounts explicitly."
+msgstr "JSON. Peran yang tercantum di sini harus mengatur autentikasi dua faktor sebelum menggunakan platform. Memerlukan Aktifkan 2FA. Biarkan kosong agar 2FA tetap opsional. Kecualikan akun layanan secara eksplisit."
+
+msgid "Invalid JSON for required 2FA roles."
+msgstr "JSON tidak valid untuk peran 2FA wajib."
+
+msgid "Required 2FA configuration must contain roles and only supported keys."
+msgstr "Konfigurasi 2FA wajib harus berisi peran dan hanya kunci yang didukung."
+
+msgid "Invalid required 2FA roles or option types."
+msgstr "Peran 2FA wajib atau tipe opsi tidak valid."
+
+msgid "Invalid or duplicate required 2FA role."
+msgstr "Peran 2FA wajib tidak valid atau duplikat."
+
+msgid "Invalid required 2FA exemption."
+msgstr "Pengecualian 2FA wajib tidak valid."
+
+msgid "Enable 2FA must be turned on to require it for roles."
+msgstr "Aktifkan 2FA harus diaktifkan untuk mewajibkannya pada peran."
+
+msgid "Your role requires two-factor authentication."
+msgstr "Peran Anda mewajibkan autentikasi dua faktor."
+
+msgid "Regenerate recovery codes"
+msgstr "Buat ulang kode pemulihan"
+
+msgid "Too many authentication attempts. Try again later."
+msgstr "Terlalu banyak percobaan autentikasi. Coba lagi nanti."
+
+msgid "Two-factor authentication"
+msgstr "Autentikasi dua faktor"
+
+msgid "Save these recovery codes in a safe place. Each code can be used only once."
+msgstr "Simpan kode pemulihan ini di tempat aman. Setiap kode hanya dapat digunakan sekali."
+
+msgid "Your role requires two-factor authentication. Set it up to continue."
+msgstr "Peran Anda mewajibkan autentikasi dua faktor. Atur untuk melanjutkan."
+
+msgid "QR code for your authenticator app"
+msgstr "Kode QR untuk aplikasi autentikator Anda"
+
+msgid "Manual setup key"
+msgstr "Kunci pengaturan manual"
+
+msgid "Set up two-factor authentication before"
+msgstr "Atur autentikasi dua faktor sebelum"
+
+msgid "Regenerating recovery codes invalidates all previous recovery codes."
+msgstr "Membuat ulang kode pemulihan membatalkan semua kode pemulihan sebelumnya."
+
+msgid "Enter an authentication code or a recovery code."
+msgstr "Masukkan kode autentikasi atau kode pemulihan."
+
+msgid "Authentication code"
+msgstr "Kode autentikasi"
+
+msgid "Remind me later"
+msgstr "Ingatkan saya nanti"
+
+msgid "Reset 2FA"
+msgstr "Reset 2FA"
+
+msgid "Two-factor authentication has been reset."
+msgstr "Autentikasi dua faktor telah direset."
+
+msgid "Resetting two-factor authentication removes the current authenticator, recovery codes and remember-me tokens."
+msgstr "Mereset autentikasi dua faktor menghapus autentikator saat ini, kode pemulihan, dan token ingat-saya."
+
+msgid "Require re-enrolment"
+msgstr "Wajibkan pendaftaran ulang"
+
+msgid "Authentication code or recovery code"
+msgstr "Kode autentikasi atau kode pemulihan"
+
+msgid "Set up two-factor authentication"
+msgstr "Atur autentikasi dua faktor"
+
+msgid "Users matching the new role policy will be asked to set up two-factor authentication."
+msgstr "Pengguna yang sesuai dengan kebijakan peran baru akan diminta mengatur autentikasi dua faktor."
+
+msgid "Course tool access rules"
+msgstr "Aturan akses alat kursus"
+
+msgid "Optional JSON rules for forum access by course ID and private administrator-managed user extra fields. Use dedicated tool_access_ fields. All conditions must match. Platform administrators are exempt. Leave empty to disable."
+msgstr "Aturan JSON opsional untuk akses forum berdasarkan ID kursus dan bidang ekstra pengguna privat yang dikelola administrator. Gunakan bidang tool_access_ khusus. Semua kondisi harus cocok. Administrator platform dikecualikan. Biarkan kosong untuk menonaktifkan."
+
+msgid "Invalid course tool access rules."
+msgstr "Aturan akses alat kursus tidak valid."
+
+msgid "Use an existing course and a private administrator-managed tool access field of the correct type."
+msgstr "Gunakan kursus yang ada dan bidang akses alat privat yang dikelola administrator dengan tipe yang benar."
+
+msgid "You are not allowed to access this course tool."
+msgstr "Anda tidak diizinkan mengakses alat kursus ini."
+
+msgid "Allow learners to request aggregate study advice when explicitly enabled in their course."
+msgstr "Izinkan peserta didik meminta saran studi agregat jika diaktifkan secara eksplisit di kursus mereka."
+
+msgid "Allow learners to request their own Student Success analysis"
+msgstr "Izinkan peserta didik meminta analisis Keberhasilan Siswa mereka sendiri"
+
+msgid "Allow teachers to read learner-requested analyses. Disabled by default for privacy."
+msgstr "Izinkan pengajar membaca analisis yang diminta peserta didik. Dinonaktifkan secara default demi privasi."
+
+msgid "Always"
+msgstr "Selalu"
+
+msgid "Analyse my progress"
+msgstr "Analisis kemajuan saya"
+
+msgid "Analysis content is retained for %s days when scheduled cleanup is enabled."
+msgstr "Konten analisis disimpan selama %s hari jika pembersihan terjadwal diaktifkan."
+
+msgid "Analysis content is retained until you delete it."
+msgstr "Konten analisis disimpan sampai Anda menghapusnya."
+
+msgid "Automatic"
+msgstr "Otomatis"
+
+msgid "Calendar day, week or month."
+msgstr "Hari, minggu, atau bulan kalender."
+
+msgid "Completed analyses per learner and course context per quota period. Zero means unlimited."
+msgstr "Analisis selesai per peserta didik dan konteks kursus per periode kuota. Nol berarti tidak terbatas."
+
+msgid "Daily usage for the current portal (UTC). Token totals may include conservative estimates for pending or unreported requests."
+msgstr "Penggunaan harian untuk portal saat ini (UTC). Total token dapat mencakup perkiraan konservatif untuk permintaan yang tertunda atau belum dilaporkan."
+
+msgid "Days to retain analysis content. Zero means keep until deleted."
+msgstr "Hari penyimpanan konten analisis. Nol berarti disimpan hingga dihapus."
+
+msgid "Delete all my analyses"
+msgstr "Hapus semua analisis saya"
+
+msgid "Enable learner self-service analysis"
+msgstr "Aktifkan analisis swalayan peserta didik"
+
+msgid "Enable the course analyser before learner self-service analysis."
+msgstr "Aktifkan penganalisis kursus sebelum analisis swalayan peserta didik."
+
+msgid "Estimated requests"
+msgstr "Perkiraan permintaan"
+
+msgid "Generated with AI. It may contain mistakes. If something seems wrong, talk to your teacher."
+msgstr "Dibuat dengan AI. Mungkin mengandung kesalahan. Jika ada yang tampak salah, bicarakan dengan guru Anda."
+
+msgid "High priority"
+msgstr "Prioritas tinggi"
+
+msgid "I understand"
+msgstr "Saya mengerti"
+
+msgid "Learner analysis age threshold"
+msgstr "Ambang usia analisis peserta didik"
+
+msgid "Learner analysis audience"
+msgstr "Audiens analisis peserta didik"
+
+msgid "Learner analysis cooldown minutes"
+msgstr "Menit cooldown analisis peserta didik"
+
+msgid "Learner analysis monthly token budget"
+msgstr "Anggaran token bulanan analisis peserta didik"
+
+msgid "Learner analysis quota period"
+msgstr "Periode kuota analisis peserta didik"
+
+msgid "Learner analysis retention days"
+msgstr "Hari retensi analisis peserta didik"
+
+msgid "Learner analysis usage"
+msgstr "Penggunaan analisis peserta didik"
+
+msgid "Learner-requested analyses"
+msgstr "Analisis yang diminta peserta didik"
+
+msgid "Looking at your results…"
+msgstr "Memeriksa hasil Anda…"
+
+msgid "Low priority"
+msgstr "Prioritas rendah"
+
+msgid "Maximum learner analyses"
+msgstr "Maksimum analisis peserta didik"
+
+msgid "Medium priority"
+msgstr "Prioritas sedang"
+
+msgid "Minimum elapsed minutes between completed analyses."
+msgstr "Menit minimum yang berlalu antara analisis yang selesai."
+
+msgid "My learning coach"
+msgstr "Pelatih belajar saya"
+
+msgid "Optional per-portal token budget. Usage may be estimated. Zero means unlimited."
+msgstr "Anggaran token opsional per portal. Penggunaan dapat diperkirakan. Nol berarti tidak terbatas."
+
+msgid "Personal analyses are not enabled in this course."
+msgstr "Analisis pribadi tidak diaktifkan di kursus ini."
+
+msgid "Personal analyses are paused while you are taking a test."
+msgstr "Analisis pribadi dijeda saat Anda sedang mengikuti ujian."
+
+msgid "Please accept the current privacy notice first."
+msgstr "Harap terima pemberitahuan privasi saat ini terlebih dahulu."
+
+msgid "Prepare this course for learner analyses"
+msgstr "Siapkan kursus ini untuk analisis peserta didik"
+
+msgid "Privacy notice"
+msgstr "Pemberitahuan privasi"
+
+msgid "Quota period ends: %s"
+msgstr "Periode kuota berakhir: %s"
+
+msgid "Request personal study advice based on a sample of your learning activity."
+msgstr "Minta saran belajar pribadi berdasarkan sampel aktivitas belajar Anda."
+
+msgid "Share learner analyses with teachers"
+msgstr "Bagikan analisis peserta didik dengan guru"
+
+msgid "Study tips"
+msgstr "Tips belajar"
+
+msgid "Summary"
+msgstr "Ringkasan"
+
+msgid "The AI service configured by your institution receives aggregate activity counts and learning path progress. It does not receive your name, email, files, answers or teacher instructions."
+msgstr "Layanan AI yang dikonfigurasi oleh institusi Anda menerima jumlah aktivitas agregat dan kemajuan jalur belajar. Layanan ini tidak menerima nama, email, file, jawaban, atau instruksi guru Anda."
+
+msgid "The analysis could not be completed. Please try again later."
+msgstr "Analisis tidak dapat diselesaikan. Silakan coba lagi nanti."
+
+msgid "The analysis is not available right now. Please try again later or ask your teacher."
+msgstr "Analisis tidak tersedia saat ini. Silakan coba lagi nanti atau tanyakan kepada guru Anda."
+
+msgid "This course is prepared for learner analyses."
+msgstr "Kursus ini telah disiapkan untuk analisis peserta didik."
+
+msgid "Tokens"
+msgstr "Token"
+
+msgid "Too many results. Select a shorter date range."
+msgstr "Terlalu banyak hasil. Pilih rentang tanggal yang lebih pendek."
+
+msgid "Topics to reinforce"
+msgstr "Topik yang perlu diperkuat"
+
+msgid "Try again from %s"
+msgstr "Coba lagi mulai %s"
+
+msgid "Unlimited analyses"
+msgstr "Analisis tidak terbatas"
+
+msgid "Use a young learner prompt automatically, always or never."
+msgstr "Gunakan prompt peserta didik muda secara otomatis, selalu, atau tidak pernah."
+
+msgid "What you're doing well"
+msgstr "Yang sudah Anda lakukan dengan baik"
+
+msgid "You can delete your analyses from the history below. Deleting a result does not reset your quota."
+msgstr "Anda dapat menghapus analisis dari riwayat di bawah. Menghapus hasil tidak mereset kuota Anda."
+
+msgid "You have used all your analyses for this period."
+msgstr "Anda telah menggunakan semua analisis untuk periode ini."
+
+msgid "You just received an analysis. Try the suggested next steps before requesting another."
+msgstr "Anda baru saja menerima analisis. Coba langkah berikutnya yang disarankan sebelum meminta yang lain."
+
+msgid "Young learner age threshold, between 1 and 18."
+msgstr "Ambang usia peserta didik muda, antara 1 dan 18."
+
+msgid "Your analyses are not shared with teachers through course reporting."
+msgstr "Analisis Anda tidak dibagikan kepada pengajar melalui laporan kursus."
+
+msgid "Your analysis is already being prepared…"
+msgstr "Analisis Anda sedang disiapkan…"
+
+msgid "Your next steps"
+msgstr "Langkah Anda selanjutnya"
+
+msgid "Your teacher has not prepared this course for personal analyses yet."
+msgstr "Pengajar Anda belum menyiapkan kursus ini untuk analisis pribadi."
+
+msgid "Your teachers may see analyses created after you accept this notice."
+msgstr "Pengajar Anda mungkin melihat analisis yang dibuat setelah Anda menerima pemberitahuan ini."
+
+msgid "%s analyses remaining out of %s"
+msgstr "%s analisis tersisa dari %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Deleting messages: %s of %s"
+msgstr "Menghapus pesan: %s dari %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s"
+msgstr "Pesan dihapus: %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s. Deletion not confirmed: %s. Refresh and try again."
+msgstr "Pesan dihapus: %s. Penghapusan tidak dikonfirmasi: %s. Muat ulang dan coba lagi."
+
 msgid "Too many registration attempts from your network. Please try again later."
 msgstr "Terlalu banyak percobaan pendaftaran dari jaringan Anda. Silakan coba lagi nanti."
 
@@ -44646,7 +46170,7 @@ msgid "Policy used in Report only mode. Use 'nonce-{nonce}' to test nonce-based 
 msgstr "Kebijakan yang digunakan dalam mode Report only. Gunakan 'nonce-{nonce}' untuk menguji perlindungan skrip berbasis nonce. Pelanggaran dapat diperiksa di alat pengembang peramban atau dikirim ke endpoint pelaporan yang dikonfigurasi. Biarkan kosong untuk menghilangkan header ini."
 
 msgid "Report only"
-msgstr "Report only"
+msgstr "Hanya laporan"
 
 msgid "Enforce"
 msgstr "Enforce"
@@ -44871,6 +46395,18 @@ msgstr "Lencana siap disimpan"
 msgid "Select an image (upload or Badge Studio) to enable saving."
 msgstr "Pilih gambar (unggah atau Badge Studio) untuk mengaktifkan penyimpanan."
 
+msgid "Activities audit"
+msgstr "Audit aktivitas"
+
+msgid "Important activities"
+msgstr "Aktivitas penting"
+
+msgid "Data type"
+msgstr "Jenis data"
+
+msgid "Reports catalog"
+msgstr "Katalog laporan"
+
 #: assets/vue/views/admin/ActivitiesAudit.vue
 msgid "Resource"
 msgstr "Sumber daya"
@@ -44891,6 +46427,18 @@ msgstr "Nilai peristiwa yang dilindungi dihilangkan. Pencarian kata kunci tidak 
 msgid "IP addresses are hidden; keyword search excludes event values."
 msgstr "Alamat IP disembunyikan; pencarian kata kunci mengecualikan nilai peristiwa."
 
+msgid "Login attempts"
+msgstr "Upaya login"
+
+msgid "Simple IDS"
+msgstr "IDS Sederhana"
+
+msgid "Detection type"
+msgstr "Jenis deteksi"
+
+msgid "All event types"
+msgstr "Semua jenis peristiwa"
+
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Latest 100 records"
 msgstr "100 catatan terbaru"
@@ -44906,6 +46454,18 @@ msgstr "URL permintaan, parameter, dan payload dihilangkan untuk melindungi data
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "IP addresses are hidden."
 msgstr "Alamat IP disembunyikan."
+
+msgid "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
+msgstr "IDS saat ini dinonaktifkan. Atur IDS_ENABLED=true di file .env Anda untuk mengaktifkan pemindaian."
+
+msgid "Events by day (last 7 days)"
+msgstr "Peristiwa per hari (7 hari terakhir)"
+
+msgid "Events by type (last 30 days)"
+msgstr "Peristiwa berdasarkan jenis (30 hari terakhir)"
+
+msgid "Top attacking IPs (last 30 days)"
+msgstr "IP penyerang teratas (30 hari terakhir)"
 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Attempts by day (last 7 days)"
@@ -44935,6 +46495,9 @@ msgstr "IP unik per hari (30 hari terakhir)"
 msgid "Failed attempts"
 msgstr "Percobaan gagal"
 
+msgid "Failed"
+msgstr "Gagal"
+
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Unique IPs"
 msgstr "IP unik"
@@ -44949,8 +46512,14 @@ msgstr "Anonimkan akun ini? Data pribadi akan diubah secara permanen."
 msgid "Delete this account? The account will be marked as deleted, not permanently erased."
 msgstr "Hapus akun ini? Akun akan ditandai sebagai dihapus, bukan dihapus secara permanen."
 
+msgid "Remove legal agreement"
+msgstr "Hapus persetujuan hukum"
+
 msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
 msgstr "Hapus perjanjian hukum dan permintaan penarikannya? Permintaan penghapusan akun lainnya akan tetap disimpan."
+
+msgid "Request type"
+msgstr "Jenis permintaan"
 
 msgid "Requests for users shared with other portals are restricted to global administrators."
 msgstr "Permintaan untuk pengguna yang dibagikan dengan portal lain dibatasi untuk administrator global."
@@ -44961,8 +46530,26 @@ msgstr "Hak untuk dilupakan"
 msgid "The request could not be processed. It may have changed or the action may be restricted."
 msgstr "Permintaan tidak dapat diproses. Mungkin telah berubah atau tindakan mungkin dibatasi."
 
+msgid "User consent list"
+msgstr "Daftar persetujuan pengguna"
+
+msgid "%count% file(s) could not be read (permissions) and were skipped."
+msgstr "%count% berkas tidak dapat dibaca (izin) dan dilewati."
+
 msgid "A full scan can take several minutes."
 msgstr "Pemindaian penuh dapat memakan waktu beberapa menit."
+
+msgid "A previous scan (started at %date%) was interrupted before it finished — the process is no longer running. You can safely start a new one."
+msgstr "Pemindaian sebelumnya (dimulai pada %date%) terhenti sebelum selesai — proses tidak lagi berjalan. Anda dapat memulai yang baru dengan aman."
+
+msgid "A scan is currently running (started at %date%). A full scan can take several minutes; this page can be safely reloaded to check progress."
+msgstr "Pemindaian sedang berjalan (dimulai pada %date%). Pemindaian lengkap dapat memakan waktu beberapa menit; halaman ini dapat dimuat ulang dengan aman untuk memeriksa kemajuan."
+
+msgid "Alert history"
+msgstr "Riwayat peringatan"
+
+msgid "Alerting is currently paused for maintenance. It will automatically resume at %date%."
+msgstr "Peringatan saat ini dijeda untuk pemeliharaan. Akan dilanjutkan secara otomatis pada %date%."
 
 msgid "Are you sure you want to reset the selected users passwords?"
 msgstr "Apakah Anda yakin ingin mengatur ulang kata sandi pengguna yang dipilih?"
@@ -44976,17 +46563,71 @@ msgstr "Periksa laporan saat ini sebelum mencoba ulang operasi ini."
 msgid "Commonly used password detected"
 msgstr "Kata sandi yang umum digunakan terdeteksi"
 
+msgid "Currently processing"
+msgstr "Sedang memproses"
+
+msgid "E-mail settings need to be configured"
+msgstr "Pengaturan email perlu dikonfigurasi"
+
+msgid "Establish new baseline"
+msgstr "Tetapkan garis dasar baru"
+
+msgid "Every scan that found something, kept even after the drift is resolved or a new baseline is established — unlike the report above, a clean scan or a rebaseline never clears this."
+msgstr "Setiap pemindaian yang menemukan sesuatu, tetap disimpan bahkan setelah penyimpangan teratasi atau garis dasar baru ditetapkan — tidak seperti laporan di atas, pemindaian bersih atau penetapan ulang garis dasar tidak pernah menghapus ini."
+
+msgid "File integrity"
+msgstr "Integritas berkas"
+
+msgid "Files scanned"
+msgstr "Berkas yang dipindai"
+
 msgid "Forced password reset"
 msgstr "Pengaturan ulang kata sandi paksa"
+
+msgid "Git remote changed"
+msgstr "Git jarak jauh berubah"
 
 msgid "Invalid user IDs."
 msgstr "ID pengguna tidak valid."
 
+msgid "Last scan"
+msgstr "Pemindaian terakhir"
+
 msgid "Leave this field empty to scan all active users."
 msgstr "Biarkan bidang ini kosong untuk memindai semua pengguna aktif."
 
+msgid "No alert has been recorded yet."
+msgstr "Belum ada peringatan yang tercatat."
+
+msgid "No baseline existed yet: this scan established one. Changes will be reported starting from the next scan."
+msgstr "Belum ada garis dasar: pemindaian ini menetapkan satu. Perubahan akan dilaporkan mulai dari pemindaian berikutnya."
+
 msgid "No baseline exists yet. The first scan will establish one."
 msgstr "Belum ada baseline. Pemindaian pertama akan menetapkannya."
+
+msgid "No changes detected since the baseline."
+msgstr "Tidak ada perubahan terdeteksi sejak garis dasar."
+
+msgid "No scan has run yet. Run one from here, or from the command line with app:file-integrity:scan."
+msgstr "Belum ada pemindaian yang dijalankan. Jalankan dari sini, atau dari baris perintah dengan app:file-integrity:scan."
+
+msgid "Password strength checker"
+msgstr "Pemeriksa kekuatan kata sandi"
+
+msgid "Password to confirm pausing alerts"
+msgstr "Kata sandi untuk mengonfirmasi jeda peringatan"
+
+msgid "Password to confirm the new baseline"
+msgstr "Kata sandi untuk mengonfirmasi garis dasar baru"
+
+msgid "Pause alerting for 1 hour (for maintenance)"
+msgstr "Jeda peringatan selama 1 jam (untuk pemeliharaan)"
+
+msgid "Pause for 1 hour"
+msgstr "Jeda selama 1 jam"
+
+msgid "Permissions changed"
+msgstr "Izin berubah"
 
 msgid "Request password change"
 msgstr "Minta perubahan kata sandi"
@@ -44994,20 +46635,44 @@ msgstr "Minta perubahan kata sandi"
 msgid "Run a new scan"
 msgstr "Jalankan pemindaian baru"
 
+msgid "Run a scan now"
+msgstr "Jalankan pemindaian sekarang"
+
 msgid "Run password strength scan"
 msgstr "Jalankan pemindaian kekuatan kata sandi"
 
 msgid "Scanning passwords..."
 msgstr "Memindai kata sandi..."
 
+msgid "Schedule the scan from a system crontab, for example"
+msgstr "Jadwalkan pemindaian dari crontab sistem, misalnya"
+
 msgid "Some users were skipped or the operation failed."
 msgstr "Beberapa pengguna dilewati atau operasi gagal."
+
+msgid "Stop"
+msgstr "Berhenti"
+
+msgid "The Git remote configuration (.git/config) has changed. Verify this was expected."
+msgstr "Konfigurasi jarak jauh Git (.git/config) telah berubah. Verifikasi bahwa ini diharapkan."
+
+msgid "The scan stopped early because a subdirectory could not be read (check file permissions). Results below may be partial."
+msgstr "Pemindaian berhenti lebih awal karena subdirektori tidak dapat dibaca (periksa izin berkas). Hasil di bawah mungkin tidak lengkap."
+
+msgid "This entry was truncated at capture time; see the CEF log for the complete list."
+msgstr "Entri ini dipotong saat pengambilan; lihat log CEF untuk daftar lengkap."
+
+msgid "This report compares the installed files (everything except var/ and .git/, though .git/config is still watched to catch a hijacked remote) against a trusted baseline, to detect unexpected additions, modifications or deletions."
+msgstr "Laporan ini membandingkan berkas yang terinstal (semua kecuali var/ dan .git/, meskipun .git/config tetap dipantau untuk mendeteksi pembajakan jarak jauh) dengan garis dasar tepercaya, untuk mendeteksi penambahan, modifikasi, atau penghapusan yang tidak terduga."
 
 msgid "This report lists active users whose current password matches a list of commonly used passwords. The password itself is never displayed."
 msgstr "Laporan ini menampilkan pengguna aktif yang kata sandinya saat ini cocok dengan daftar kata sandi yang umum digunakan. Kata sandi itu sendiri tidak pernah ditampilkan."
 
 msgid "This scan can take time because every active user password has to be checked against a list of commonly used passwords. Passwords are never displayed."
 msgstr "Pemindaian ini dapat memakan waktu karena setiap kata sandi pengguna aktif harus diperiksa terhadap daftar kata sandi yang umum digunakan. Kata sandi tidak pernah ditampilkan."
+
+msgid "This will trust every current file as correct, including any unreviewed change. Continue?"
+msgstr "Tindakan ini akan mempercayai setiap berkas saat ini sebagai benar, termasuk perubahan yang belum ditinjau. Lanjutkan?"
 
 msgid "User IDs to scan"
 msgstr "ID pengguna yang akan dipindai"
@@ -45021,8 +46686,17 @@ msgstr "Pengguna dengan kata sandi umum yang ditemukan sejauh ini"
 msgid "Verified users"
 msgstr "Pengguna terverifikasi"
 
+msgid "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator."
+msgstr "Anda dapat meninjau laporan terbaru di bawah ini. Menjalankan pemindaian, menjeda peringatan, atau menetapkan garis dasar baru memerlukan administrator global."
+
+msgid "files"
+msgstr "berkas"
+
 msgid "Acronym"
 msgstr "Akronim"
+
+msgid "The sum of all values must be 100"
+msgstr "Jumlah semua nilai harus 100"
 
 msgid "This grading model is in use."
 msgstr "Model penilaian ini sedang digunakan."
@@ -45075,6 +46749,9 @@ msgstr "Parameter permintaan tidak valid."
 msgid "Multilingual HTML documents are not supported by AI editing."
 msgstr "Dokumen HTML multibahasa tidak didukung oleh pengeditan AI."
 
+msgid "Next"
+msgstr "Berikutnya"
+
 msgid "No actionable recommendations or document changes found."
 msgstr "Tidak ada rekomendasi yang dapat ditindaklanjuti atau perubahan dokumen yang ditemukan."
 
@@ -45095,6 +46772,9 @@ msgstr "Menunggu tinjauan"
 
 msgid "Preview available"
 msgstr "Pratinjau tersedia"
+
+msgid "Previous"
+msgstr "Sebelumnya"
 
 msgid "Restore original version"
 msgstr "Pulihkan versi asli"
@@ -45119,6 +46799,12 @@ msgstr "Pilih setidaknya satu rekomendasi."
 
 msgid "Selected recommendations"
 msgstr "Rekomendasi yang dipilih"
+
+msgid "Session"
+msgstr "Sesi"
+
+msgid "Status"
+msgstr "Status"
 
 msgid "The AI analysis could not be completed."
 msgstr "Analisis AI tidak dapat diselesaikan."
@@ -45177,6 +46863,9 @@ msgstr "Dokumen asli"
 msgid "Proposed document"
 msgstr "Dokumen yang diusulkan"
 
+msgid "Open document"
+msgstr "Buka dokumen"
+
 msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
 msgstr "Analisis mencapai batas yang dikonfigurasi sebanyak %limit% dokumen mandiri. Dokumen lain mungkin tidak disertakan."
 
@@ -45192,8 +46881,53 @@ msgstr "Mode: TXT (pemrosesan teks)"
 msgid "Write your question for the AI..."
 msgstr "Tulis pertanyaan Anda untuk AI..."
 
+msgid "Navigation"
+msgstr "Navigasi"
+
+msgid "Documents"
+msgstr "Dokumen"
+
+msgid "AI analyzer"
+msgstr "Penganalisis AI"
+
+msgid "Course homepage"
+msgstr "Beranda kursus"
+
+msgid "In progress"
+msgstr "Sedang berlangsung"
+
+msgid "Added"
+msgstr "Ditambahkan"
+
+msgid "Removed"
+msgstr "Dihapus"
+
 msgid "Mode: unsupported"
 msgstr "Mode: tidak didukung"
+
+msgid "AI provider"
+msgstr "Penyedia AI"
+
+msgid "Prompt"
+msgstr "Prompt"
+
+msgid "Answer"
+msgstr "Jawaban"
+
+msgid "Student linking requests"
+msgstr "Permintaan penautan peserta didik"
+
+msgid "Linked to student"
+msgstr "Ditautkan ke peserta didik"
+
+msgid "Student linking request accepted"
+msgstr "Permintaan penautan peserta didik diterima"
+
+msgid "Student linking request rejected"
+msgstr "Permintaan penautan siswa ditolak"
+
+msgid "Student link removed"
+msgstr "Tautan siswa dihapus"
 
 msgid "This student linking request is no longer available."
 msgstr "Permintaan penautan siswa ini tidak lagi tersedia."
@@ -45201,26 +46935,167 @@ msgstr "Permintaan penautan siswa ini tidak lagi tersedia."
 msgid "This student is already linked to the Human Resources Manager."
 msgstr "Siswa ini sudah tertaut ke Manajer Sumber Daya Manusia."
 
+msgid "Request linking to student"
+msgstr "Permintaan tautan ke peserta didik"
+
+msgid "Request linking with student"
+msgstr "Permintaan penautan dengan siswa"
+
+msgid "Link me to student"
+msgstr "Tautkan saya ke siswa"
+
+msgid "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request."
+msgstr "Pilih siswa yang ingin Anda minta tautannya, sehingga administrator dapat meninjau dan menyetujui permintaan Anda. Perhatikan bahwa prosedur administratif yang tepat harus diikuti terlebih dahulu untuk memastikan admin dapat secara sah menerima permintaan Anda."
+
+msgid "Linking request added"
+msgstr "Permintaan penautan ditambahkan"
+
 msgid "No new linking requests were needed."
 msgstr "Tidak ada permintaan penautan baru yang diperlukan."
 
 msgid "Select no more than 100 students at a time."
 msgstr "Pilih tidak lebih dari 100 siswa sekaligus."
 
+msgid "Report role matrix"
+msgstr "Laporan matriks peran"
+
+msgid "Report permission categories"
+msgstr "Laporan kategori izin"
+
+msgid "Permission"
+msgstr "Izin"
+
+msgid "Canonical URL"
+msgstr "URL kanonis"
+
+msgid "Legacy URL"
+msgstr "URL lama"
+
+msgid "Permission category"
+msgstr "Kategori izin"
+
+msgid "Teachers time report"
+msgstr "Laporan waktu pengajar"
+
+msgid "Excel export"
+msgstr "Ekspor Excel"
+
 msgid "Invalid date range."
 msgstr "Rentang tanggal tidak valid."
+
+msgid "Time spent between %s and %s"
+msgstr "Waktu yang dihabiskan antara %s dan %s"
+
+msgid "Time report including all courses and sessions, by teacher"
+msgstr "Laporan waktu termasuk semua kursus dan sesi, berdasarkan guru"
+
+msgid "Time report for course %s"
+msgstr "Laporan waktu untuk kursus %s"
+
+msgid "Time report for session %s"
+msgstr "Laporan waktu untuk sesi %s"
+
+msgid "Time report for teacher %s"
+msgstr "Laporan waktu untuk pengajar %s"
+
+msgid "Tutor"
+msgstr "Tutor"
+
+msgid "Total time"
+msgstr "Total waktu"
+
+msgid "Code"
+msgstr "Kode"
+
+msgid "Tutor name"
+msgstr "Nama tutor"
+
+msgid "Time spent in portal"
+msgstr "Waktu yang dihabiskan di portal"
+
+msgid "First login in platform"
+msgstr "Login pertama di platform"
+
+msgid "Latest login in platform"
+msgstr "Login terbaru di platform"
 
 msgid "Number of students"
 msgstr "Jumlah siswa"
 
+msgid "Number of works"
+msgstr "Jumlah karya"
+
+msgid "Last work"
+msgstr "Karya terakhir"
+
+msgid "h"
+msgstr "J"
+
+msgid "Access denied"
+msgstr "Akses ditolak"
+
+msgid "Add"
+msgstr "Tambah"
+
+msgid "An error occurred. Please try again."
+msgstr "Terjadi kesalahan. Silakan coba lagi."
+
+msgid "Back"
+msgstr "Kembali"
+
+msgid "Cancel"
+msgstr "Batal"
+
+msgid "Category exists"
+msgstr "Kategori sudah ada"
+
 msgid "Check the gradebook and its dependencies."
 msgstr "Periksa buku nilai dan dependensinya."
+
+msgid "Course"
+msgstr "Mata kuliah"
+
+msgid "Course list"
+msgstr "Daftar kursus"
+
+msgid "Depends on assessments"
+msgstr "Bergantung pada penilaian"
+
+msgid "Detail"
+msgstr "Detail"
+
+msgid "Edit"
+msgstr "Edit"
+
+msgid "Gradebooks"
+msgstr "Buku Nilai"
+
+msgid "Loading"
+msgstr "Memuat"
 
 msgid "Mandatory courses"
 msgstr "Kursus wajib"
 
+msgid "Minimum number of assessments to validate"
+msgstr "Jumlah minimum penilaian untuk validasi"
+
+msgid "Name"
+msgstr "Nama"
+
 msgid "Name or course code"
 msgstr "Nama atau kode kursus"
+
+msgid "No"
+msgstr "Tidak"
+
+msgid "No results found"
+msgstr "Tidak ada hasil ditemukan"
+
+msgid "Not found"
+msgstr "Tidak ditemukan"
+
+msgid "Number of assessments to validate in dependencies"
+msgstr "Jumlah penilaian untuk validasi dalam ketergantungan"
 
 msgid "Other courses"
 msgstr "Kursus lainnya"
@@ -45228,8 +47103,44 @@ msgstr "Kursus lainnya"
 msgid "Other courses passed"
 msgstr "Kursus lain yang lulus"
 
+msgid "Passed"
+msgstr "Berhaasil"
+
+msgid "Reset"
+msgstr "Atur ulang"
+
+msgid "Save"
+msgstr "Simpan"
+
+msgid "Search"
+msgstr "Cari"
+
 msgid "The required number exceeds the selected dependencies."
 msgstr "Jumlah yang diperlukan melebihi dependensi yang dipilih."
+
+msgid "This gradebook has no dependency"
+msgstr "Buku nilai ini tidak memiliki ketergantungan"
+
+msgid "Update successful"
+msgstr "Pembaruan berhasil"
+
+msgid "Users"
+msgstr "User-user"
+
+msgid "Weight"
+msgstr "Bobot"
+
+msgid "Yes"
+msgstr "ya"
+
+msgid "Special exports"
+msgstr "Ekspor khusus"
+
+msgid "Special create full backup"
+msgstr "Buat backup lengkap khusus"
+
+msgid "Special let me select items"
+msgstr "Biarkan saya pilih item khusus"
 
 msgid "This is a very heavy operation. Run it outside normal usage hours."
 msgstr "Ini adalah operasi yang sangat berat. Jalankan di luar jam penggunaan normal."
@@ -45242,6 +47153,9 @@ msgstr "Memilih sesi juga menyertakan dokumen kursus dasar."
 
 msgid "No documents to export."
 msgstr "Tidak ada dokumen untuk diekspor."
+
+msgid "Create a backup"
+msgstr "buat backup"
 
 msgid "Partial score: some answers have not been reviewed yet."
 msgstr "Skor sebagian: beberapa jawaban belum ditinjau."
@@ -45321,6 +47235,12 @@ msgstr "Latihan ini tidak memiliki pertanyaan untuk dinilai secara manual."
 msgid "This exercise is locked by gradebook."
 msgstr "Latihan ini dikunci oleh buku nilai."
 
+msgid "Assign users to URLs from CSV"
+msgstr "Tetapkan pengguna ke URL dari CSV"
+
+msgid "Remove users from URLs with a CSV file"
+msgstr "Hapus pengguna dari URL dengan file CSV"
+
 msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
 msgstr "Unggah file CSV dengan dua kolom: nama pengguna dan url. Setiap url harus diawali dengan https:// dan diakhiri dengan /. Penugasan yang ada tidak akan dihapus."
 
@@ -45362,3 +47282,91 @@ msgstr "Baris %s: pengguna '%s' dihapus dari '%s'."
 
 msgid "Line %s: user '%s' successfully assigned to '%s'."
 msgstr "Baris %s: pengguna '%s' berhasil ditugaskan ke '%s'."
+
+msgid "Slack"
+msgstr "Slack"
+
+msgid "Slack channel"
+msgstr "Saluran Slack"
+
+msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
+msgstr "ID saluran (mis. C0123456789) untuk notifikasi kursus ini. Biarkan kosong untuk menggunakan saluran platform. Undang aplikasi Slack ke saluran terlebih dahulu."
+
+msgid "this password  is too simple. Use a pass like this"
+msgstr "password tsb terlalu sederhana. Gunakan yang seperti ini"
+
+msgid "This version will be restored. The current content stays in the history."
+msgstr "Versi ini akan dipulihkan. Konten saat ini tetap ada dalam riwayat."
+
+msgid "The content has changed. Reload the page and try again."
+msgstr "Konten telah berubah. Muat ulang halaman dan coba lagi."
+
+msgid "Only HTML documents keep versions, from their first change on."
+msgstr "Hanya dokumen HTML yang menyimpan versi, sejak perubahan pertamanya."
+
+msgid "Initial content"
+msgstr "Konten awal"
+
+msgid "Resources with changes to their title or content. Only the text is kept: dates, settings and the work of the learners are not included."
+msgstr "Sumber daya dengan perubahan pada judul atau kontennya. Hanya teks yang disimpan: tanggal, pengaturan, dan pekerjaan peserta didik tidak disertakan."
+
+msgid "Assign courses to URLs from CSV"
+msgstr "Tetapkan kursus ke URL dari CSV"
+
+msgid "Remove courses from URLs with a CSV file"
+msgstr "Hapus kursus dari URL dengan file CSV"
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
+msgstr "Unggah file CSV dengan dua kolom: code dan url. Setiap url harus diawali dengan https:// dan diakhiri dengan /. Penetapan yang sudah ada tidak akan dihapus."
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Only existing assignments will be removed."
+msgstr "Unggah file CSV dengan dua kolom: code dan url. Setiap url harus diawali dengan https:// dan diakhiri dengan /. Hanya penetapan yang sudah ada yang akan dihapus."
+
+msgid "Are you sure you want to remove courses from URLs in batch?"
+msgstr "Apakah Anda yakin ingin menghapus kursus dari URL secara massal?"
+
+msgid "Back to course assignment page"
+msgstr "Kembali ke halaman penetapan kursus"
+
+msgid "Remove courses"
+msgstr "Hapus kursus"
+
+msgid "Line %s: missing course code or URL."
+msgstr "Baris %s: kode kursus atau URL hilang."
+
+msgid "Line %s: course '%s' not found."
+msgstr "Baris %s: kursus '%s' tidak ditemukan."
+
+msgid "Line %s: course '%s' is already assigned to '%s'."
+msgstr "Baris %s: kursus '%s' sudah ditetapkan ke '%s'."
+
+msgid "Line %s: course '%s' successfully assigned to '%s'."
+msgstr "Baris %s: kursus '%s' berhasil ditetapkan ke '%s'."
+
+msgid "Line %s: course '%s' removed from '%s'."
+msgstr "Baris %s: kursus '%s' dihapus dari '%s'."
+
+msgid "Line %s: no relation found between course and URL."
+msgstr "Baris %s: tidak ditemukan relasi antara kursus dan URL."
+
+msgid "Number of terms"
+msgstr "Jumlah istilah"
+
+msgid "Result (edit before import)"
+msgstr "Hasil (edit sebelum impor)"
+
+msgid "Detected terms: %s"
+msgstr "Istilah terdeteksi: %s"
+
+msgid "Restore default prompt"
+msgstr "Pulihkan prompt bawaan"
+
+msgid "Errors"
+msgstr "Kesalahan"
+
+msgid "Terms"
+msgstr "Istilah"
+
+msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
+msgstr "Buat saran glosarium dengan AI, tinjau/edit hasilnya, lalu impor ke glosarium kursus."
+

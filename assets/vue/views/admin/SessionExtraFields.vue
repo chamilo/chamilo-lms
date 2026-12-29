@@ -713,7 +713,7 @@ watch(
         </div>
         <p
           v-if="handler === 'user'"
-          class="text-sm text-gray-50"
+          class="text-sm text-gray-90"
         >
           {{
             t(

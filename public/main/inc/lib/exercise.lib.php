@@ -1033,7 +1033,7 @@ class ExerciseLib
                         $studentAnswerList = [];
                         if (isset($user_choice[0]['answer'])) {
                             $arrayStudentAnswer = FillBlanks::getAnswerInfo(
-                                $user_choice[0]['answer'],
+                                FillBlanks::escapeBrokenOutStudentText($user_choice[0]['answer']),
                                 true
                             );
                             $studentAnswerList = $arrayStudentAnswer['student_answer'];
@@ -2155,7 +2155,7 @@ HOTSPOT;
      * @param string $direction
      * @param int    $exercise_id
      * @param array  $extra_where_conditions structured conditions (filters, group_operator, search_filter, user_id,
-     *                                       group_id, finished_only, exe_date_after), never an SQL fragment
+     *                                       user_id_in, group_id, finished_only, exe_date_after), never an SQL fragment
      * @param bool   $get_count
      * @param int    $courseId
      * @param bool   $showSessionField
@@ -2197,7 +2197,7 @@ HOTSPOT;
         $is_allowedToEdit =
             api_is_allowed_to_edit(null, true) ||
             api_is_allowed_to_edit(true) ||
-            api_is_hrm() ||
+            api_is_hrm_of_course() ||
             api_is_student_boss() ||
             api_is_session_admin();
         if (!$is_allowedToEdit) {
@@ -2984,6 +2984,10 @@ HOTSPOT;
                     return $orRule ? 'NOT '.$groupExists('') : 'g.iid IS NULL';
                 }
             }
+            if ('group_id' === $filter->field && 'ne' === $filter->operator && 'group_none' === $filter->value) {
+                // "Not in no group" is "in a group"; comparing the id with the word would make SQL Server refuse it.
+                return $orRule ? $groupExists('') : 'g.iid IS NOT NULL';
+            }
             if ($orRule && 'group_id' === $filter->field) {
                 $inner = GridFilterApplier::predicate($qb, $filter, ['group_id' => 'xg.iid'] + $columns, $parameter);
 
@@ -3018,11 +3022,19 @@ HOTSPOT;
         if (!empty($conditions['user_id'])) {
             $qb->andWhere('te.exe_user_id = :filterUser')->setParameter('filterUser', (int) $conditions['user_id']);
         }
+        if (!empty($conditions['user_id_in'])) {
+            // Scopes the whole grid to a fixed set of learners (e.g. an HRM's own followed users),
+            // regardless of any other filter: never an SQL fragment, always a bound array of ids.
+            $qb->andWhere('te.exe_user_id IN (:filterUserIds)')
+                ->setParameter('filterUserIds', array_map('intval', (array) $conditions['user_id_in']), ArrayParameterType::INTEGER)
+            ;
+        }
         if (!empty($conditions['group_id'])) {
             $qb->andWhere('g.iid = :toolbarGroup')->setParameter('toolbarGroup', (int) $conditions['group_id']);
         }
         if (!empty($conditions['finished_only'])) {
-            $qb->andWhere('te.status = :finishedStatus')->setParameter('finishedStatus', '');
+            // A literal: a bound '' is NULL on Oracle, which no comparison matches (the rewriter reads a literal one).
+            $qb->andWhere("te.status = ''");
         }
         if (!empty($conditions['exe_date_after'])) {
             $qb->andWhere('te.exe_date > :exeDateAfter')->setParameter('exeDateAfter', (string) $conditions['exe_date_after']);
@@ -3984,9 +3996,9 @@ EOT;
         ;
         self::restrictToSession($qb, $sessionId, 'IDENTITY(e.session)', 'e.session');
 
-        // The aggregates of the raw query came back as floats (NULL without any attempt).
+        // The aggregates of the raw query came back as floats (NULL without any attempt; Oracle gives that NULL as '').
         return array_map(
-            static fn ($value) => null === $value ? null : (float) $value,
+            static fn ($value) => (null === $value || '' === $value) ? null : (float) $value,
             $qb->getQuery()->getArrayResult()[0] ?? []
         );
     }
@@ -4286,7 +4298,10 @@ EOT;
         }
 
         if ($objExercise->getResultAccess()) {
-            if (false === $objExercise->hasResultsAccess($exercise_stat_info)) {
+            $hasResultsAccess = $objExercise->hasResultsAccess($exercise_stat_info);
+            // The limit hides the results of a finished attempt: it must not prevent an open one from being closed.
+            $isClosingAttempt = $save_user_result && 'incomplete' === ($exercise_stat_info['status'] ?? '');
+            if (!$hasResultsAccess && !$isClosingAttempt) {
                 echo Display::return_message(
                     sprintf(get_lang('You have passed the %s minutes limit to see the results.'), $objExercise->getResultsAccess())
                 );
@@ -4294,7 +4309,7 @@ EOT;
                 return false;
             }
 
-            if (!empty($objExercise->getResultAccess())) {
+            if ($hasResultsAccess) {
                 $url = api_get_path(WEB_CODE_PATH).'exercise/overview.php?'.api_get_cidreq().'&exerciseId='.$objExercise->id;
                 echo $objExercise->returnTimeLeftDiv();
                 echo $objExercise->showSimpleTimeControl(
@@ -6394,7 +6409,9 @@ EOT;
      * Log the exe_id deleted with the exe_user_id related.
      *
      * The attempt must belong to the given course (the current course by default): callers take the id from the
-     * request, so without this check a teacher of one course could delete the results of another.
+     * request, so without this check a teacher of one course could delete the results of another. The exercise
+     * must also not be locked by a closed gradebook evaluation: every caller took the id from the request too, so
+     * this is the one place that guarantee holds regardless of which page calls it.
      *
      * @param int      $exeId
      * @param int|null $courseId Course the attempt must belong to, current course when null
@@ -6411,6 +6428,10 @@ EOT;
         }
 
         if (empty($courseId) || (int) $trackExerciseInfo['c_id'] !== $courseId) {
+            return;
+        }
+
+        if (api_resource_is_locked_by_gradebook((int) $trackExerciseInfo['exe_exo_id'], LINK_EXERCISE)) {
             return;
         }
 
@@ -6643,6 +6664,60 @@ EOT;
     }
 
     /**
+     * Tells whether a student's own in-progress attempt (track_e_exercises row) may still be written
+     * through the student-facing save flow (save_exercise_by_now, exercise_result.php,
+     * exercise_submit_modal.php). Once an attempt is no longer 'incomplete', does not belong to the
+     * given user, or does not match the exercise/course/session currently held in session, it must
+     * never be re-scored. The owner check lives here (not at each call site) so a future caller
+     * cannot forget it.
+     *
+     * @param array<string, mixed> $exerciseStatInfo     the row from get_stat_track_exercise_info_by_exe_id()
+     * @param int[]                $submittedQuestionIds question ids about to be saved; when given, each one
+     *                                                    must belong to the attempt's own data_tracking
+     */
+    public static function attemptCanBeSaved(
+        array $exerciseStatInfo,
+        int $exerciseId,
+        int $courseId,
+        int $sessionId,
+        int $userId,
+        array $submittedQuestionIds = []
+    ): bool {
+        if (empty($exerciseStatInfo)) {
+            return false;
+        }
+
+        if ((int) ($exerciseStatInfo['exe_user_id'] ?? 0) !== $userId) {
+            return false;
+        }
+
+        if ('incomplete' !== (string) ($exerciseStatInfo['status'] ?? '')) {
+            return false;
+        }
+
+        if ((int) ($exerciseStatInfo['exe_exo_id'] ?? 0) !== $exerciseId
+            || (int) ($exerciseStatInfo['c_id'] ?? 0) !== $courseId
+            || (int) ($exerciseStatInfo['session_id'] ?? 0) !== $sessionId
+        ) {
+            return false;
+        }
+
+        if (!empty($submittedQuestionIds)) {
+            $allowedQuestionIds = array_map(
+                'intval',
+                array_filter(explode(',', (string) ($exerciseStatInfo['data_tracking'] ?? '')))
+            );
+            foreach (array_map('intval', $submittedQuestionIds) as $questionId) {
+                if (!in_array($questionId, $allowedQuestionIds, true)) {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
+    /**
      * Stores the total score of an attempt (track_e_exercises) after a manual correction.
      */
     public static function updateAttemptScore(int $exeId, float $score): void
@@ -6768,6 +6843,37 @@ EOT;
         );
 
         return false !== $found;
+    }
+
+    /**
+     * Whether the current user may change a test (c_quiz) or a question (c_quiz_question) itself. In a session, what
+     * is shared with the base course or another session is only for the teachers of the course.
+     */
+    public static function canModifyInCurrentSession(string $table, int $iid): bool
+    {
+        $sessionId = api_get_session_id();
+        if (empty($sessionId)
+            || api_is_platform_admin()
+            || CourseManager::is_course_teacher(api_get_user_id(), api_get_course_id())
+        ) {
+            return true;
+        }
+
+        if ($iid <= 0 || !in_array($table, ['c_quiz', 'c_quiz_question'], true)) {
+            return false;
+        }
+
+        $shared = Database::getManager()->getConnection()->fetchOne(
+            'SELECT t.iid
+             FROM '.$table.' t
+             INNER JOIN resource_link link ON link.resource_node_id = t.resource_node_id
+             WHERE t.iid = :iid AND link.deleted_at IS NULL
+                AND (link.c_id IS NULL OR link.c_id <> :cid OR link.session_id IS NULL OR link.session_id <> :sid)
+             LIMIT 1',
+            ['iid' => $iid, 'cid' => api_get_course_int_id(), 'sid' => $sessionId]
+        );
+
+        return false === $shared;
     }
 
     public static function scorePassed($score, $total)

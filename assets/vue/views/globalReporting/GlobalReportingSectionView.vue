@@ -987,7 +987,7 @@ function isSelectedCourse(data) {
 }
 
 function reportRowClass(data) {
-  return isSelectedCourse(data) ? "!bg-warning-light" : ""
+  return isSelectedCourse(data) ? "!bg-support-1" : ""
 }
 
 async function selectCourse(data) {

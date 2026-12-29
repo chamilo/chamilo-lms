@@ -6,8 +6,13 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Helpers;
 
+use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\Session;
+use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Settings\SettingsManager;
+use Chamilo\CourseBundle\Entity\CSurvey;
 use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 readonly class SurveyHelper
 {
@@ -61,6 +66,43 @@ readonly class SurveyHelper
         }
 
         return $this->coachRightsAreExtended();
+    }
+
+    /**
+     * Whether the survey can be changed or deleted from the current context. A session shows the surveys of
+     * the base course with survey.show_surveys_base_in_sessions, but only the teachers of the base course
+     * may change them there: anybody else only changes the surveys of their session.
+     */
+    public function assertCanModifyInContext(CSurvey $survey, Course $course, ?Session $session): void
+    {
+        // A teacher of the course who also coaches the session only gets the session role there.
+        $user = $this->security->getUser();
+        if (null === $session
+            || $this->security->isGranted('ROLE_ADMIN')
+            || $this->security->isGranted('ROLE_CURRENT_COURSE_TEACHER')
+            || ($user instanceof User && $course->hasUserAsTeacher($user))
+        ) {
+            return;
+        }
+
+        $isInSession = false;
+        foreach ($survey->getResourceNode()?->getResourceLinks() ?? [] as $link) {
+            if (null !== $link->getDeletedAt() || (int) $link->getCourse()?->getId() !== (int) $course->getId()) {
+                continue;
+            }
+
+            if (null === $link->getSession()) {
+                $isInSession = false;
+
+                break;
+            }
+
+            $isInSession = $isInSession || $link->getSession()->getId() === $session->getId();
+        }
+
+        if (!$isInSession) {
+            throw new AccessDeniedHttpException('This survey can only be changed from the base course.');
+        }
     }
 
     private function coachRightsAreExtended(): bool

@@ -12,6 +12,7 @@ use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CourseBundle\Repository\CAssignmentRepository;
 use Chamilo\CourseBundle\Repository\CForumPostRepository;
 use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Platforms\OraclePlatform;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
@@ -140,6 +141,16 @@ final class ResourceCreatedByUserTest extends KernelTestCase
         return self::getContainer()->get('doctrine')->getManager()->find(\Chamilo\CoreBundle\Entity\Session::class, $id);
     }
 
+    /**
+     * MySQL keeps a uuid as 16 bytes; Oracle (CHAR(36)) keeps its text form.
+     */
+    private function uuid(): string
+    {
+        $uuid = UuidV4::v4();
+
+        return $this->conn->getDatabasePlatform() instanceof OraclePlatform ? $uuid->toRfc4122() : $uuid->toBinary();
+    }
+
     private function user(): int
     {
         $name = 'sw_u'.(++$this->seq).'_'.substr(md5((string) microtime(true)), 0, 6);
@@ -149,7 +160,7 @@ final class ResourceCreatedByUserTest extends KernelTestCase
                 firstname, lastname)
              VALUES (?, ?, 'en_US', 'x', 'UTC', ?, ?, 0, 0, 0, 'x', '[]', 5, 1, ?,
                 '2001-01-01 00:00:00', '2001-01-01 00:00:00', ?, 'sw')",
-            [$name, $name, $name.'@example.com', $name.'@example.com', UuidV4::v4()->toBinary(), $name]
+            [$name, $name, $name.'@example.com', $name.'@example.com', $this->uuid(), $name]
         );
 
         return (int) $this->conn->lastInsertId();
@@ -171,7 +182,7 @@ final class ResourceCreatedByUserTest extends KernelTestCase
         $this->conn->executeStatement(
             "INSERT INTO resource_node (resource_type_id, creator_id, title, slug, level, path, created_at, updated_at, public, uuid)
              VALUES (?, ?, 'sw_node', ?, 0, ?, '2001-01-01 00:00:00', '2001-01-01 00:00:00', 0, ?)",
-            [$type, $creator, 'sw-'.$n.'-'.substr(md5((string) microtime(true)), 0, 6), 'sw-'.$n.'/', UuidV4::v4()->toBinary()]
+            [$type, $creator, 'sw-'.$n.'-'.substr(md5((string) microtime(true)), 0, 6), 'sw-'.$n.'/', $this->uuid()]
         );
 
         return (int) $this->conn->lastInsertId();

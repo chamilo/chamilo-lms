@@ -14,6 +14,7 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Event\Events;
 use Chamilo\CoreBundle\Event\ForumPostPublishedEvent;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\ForumParticipationSettingsHelper;
 use Chamilo\CoreBundle\Helpers\ForumSessionSharingHelper;
@@ -21,6 +22,7 @@ use Chamilo\CoreBundle\Helpers\MessageHelper;
 use Chamilo\CoreBundle\Repository\ExtraFieldRepository;
 use Chamilo\CoreBundle\Repository\ExtraFieldValuesRepository;
 use Chamilo\CoreBundle\Security\Upload\UploadFilenamePolicy;
+use Chamilo\CoreBundle\Service\Forum\ForumGroupAccess;
 use Chamilo\CoreBundle\Service\Forum\ForumQuestionAnswer;
 use Chamilo\CoreBundle\Service\Gradebook\GradebookLinkManager;
 use Chamilo\CoreBundle\Settings\CourseSettingPolicyManager;
@@ -90,6 +92,8 @@ final class ForumPostProcessor implements ProcessorInterface
         private readonly TranslatorInterface $translator,
         private readonly ForumSessionSharingHelper $forumSessionSharing,
         private readonly EventDispatcherInterface $eventDispatcher,
+        private readonly ForumGroupAccess $forumGroupAccess,
+        private readonly AccessUrlHelper $accessUrlHelper,
     ) {}
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): JsonResponse
@@ -208,7 +212,7 @@ final class ForumPostProcessor implements ProcessorInterface
         }
 
         if ($visible) {
-            $this->sendForumSubscriptionNotifications($this->entityManager, $request, $course, $session, $forum, $thread, $post, $user, $this->messageHelper, $this->cidReqHelper, $this->participationSettings);
+            $this->sendForumSubscriptionNotifications($this->entityManager, $this->accessUrlHelper, $course, $session, $forum, $thread, $post, $user, $this->messageHelper, $this->cidReqHelper, $this->participationSettings, $this->forumGroupAccess, $this->forumSessionSharing);
             $this->eventDispatcher->dispatch(
                 new ForumPostPublishedEvent(['post' => $post, 'course' => $course, 'session' => $session, 'group' => $group]),
                 Events::FORUM_POST_PUBLISHED
@@ -302,16 +306,35 @@ final class ForumPostProcessor implements ProcessorInterface
             throw new BadRequestHttpException('Missing text.');
         }
 
+        // A change made by a learner in a moderated forum has to be approved again.
+        $needsApproval = $this->requiresModeration($forum, $this->isTeacher($this->security))
+            && ($title !== $data->getTitle() || $text !== $data->getPostText());
+        $wasVisible = $data->getVisible();
+        $isFirstPost = $this->isFirstPost($data, $thread);
+
         $data->setTitle($title);
         $data->setPostText($text);
 
-        if ($this->isFirstPost($data, $thread)) {
+        if ($needsApproval) {
+            $data->setVisible(false)->setStatus(CForumPost::STATUS_WAITING_MODERATION);
+            if ($wasVisible && !$isFirstPost) {
+                $thread->setThreadReplies(max(0, $thread->getThreadReplies() - 1));
+                $forum->setForumPosts(max(0, (int) ($forum->getForumPosts() ?? 0) - 1));
+            }
+        } elseif ($isFirstPost) {
+            // A title waiting for approval must not show as the title of the thread.
             $thread->setTitle($title);
-            $this->entityManager->persist($thread);
         }
 
+        $this->entityManager->persist($thread);
+        $this->entityManager->persist($forum);
         $this->entityManager->persist($data);
         $this->entityManager->flush();
+
+        if ($needsApproval) {
+            $this->refreshLastValidatedPost($thread, $forum);
+            $this->entityManager->flush();
+        }
 
         $this->registerForumEventLog('edit-post', 'post', (string) $data->getIid());
 
@@ -321,7 +344,8 @@ final class ForumPostProcessor implements ProcessorInterface
             'title' => $data->getTitle(),
             'postText' => $data->getPostText(),
             'threadTitle' => $thread->getTitle(),
-            'message' => 'Post updated.',
+            'requiresApproval' => $needsApproval,
+            'message' => $needsApproval ? 'Your message has to be approved before people can view it.' : 'Post updated.',
         ]);
     }
 
@@ -458,6 +482,9 @@ final class ForumPostProcessor implements ProcessorInterface
         if (!$wasVisible && !$this->isFirstPost($data, $thread)) {
             $thread->setThreadReplies($thread->getThreadReplies() + 1);
             $forum->setForumPosts(($forum->getForumPosts() ?? 0) + 1);
+        } elseif (!$wasVisible) {
+            // The title of an edited first post is only copied to the thread once approved.
+            $thread->setTitle($data->getTitle());
         }
 
         $this->entityManager->persist($data);
@@ -473,7 +500,7 @@ final class ForumPostProcessor implements ProcessorInterface
 
         $author = $data->getUser();
         if (!$wasVisible && $author instanceof User) {
-            $this->sendForumSubscriptionNotifications($this->entityManager, $request, $course, $session, $forum, $thread, $data, $author, $this->messageHelper, $this->cidReqHelper, $this->participationSettings);
+            $this->sendForumSubscriptionNotifications($this->entityManager, $this->accessUrlHelper, $course, $session, $forum, $thread, $data, $author, $this->messageHelper, $this->cidReqHelper, $this->participationSettings, $this->forumGroupAccess, $this->forumSessionSharing);
             $this->eventDispatcher->dispatch(
                 new ForumPostPublishedEvent([
                     'post' => $data,
@@ -1057,11 +1084,10 @@ final class ForumPostProcessor implements ProcessorInterface
             throw new AccessDeniedHttpException('You are not allowed to edit this forum post.');
         }
 
-        if ($forum->isQuestionAnswer()) {
-            $this->assertForumOpenForParticipation($forum);
-            if (ForumQuestionAnswer::hasUnlocked($this->entityManager, $thread, $user)) {
-                throw new AccessDeniedHttpException('The question and answer editing window has ended.');
-            }
+        $this->assertForumOpenForParticipation($forum);
+
+        if ($forum->isQuestionAnswer() && ForumQuestionAnswer::hasUnlocked($this->entityManager, $thread, $user)) {
+            throw new AccessDeniedHttpException('The question and answer editing window has ended.');
         }
 
         if (1 !== (int) ($forum->getAllowEdit() ?? 0)) {
@@ -1084,6 +1110,8 @@ final class ForumPostProcessor implements ProcessorInterface
         if (!$user instanceof User || $post->getUser()->getId() !== $user->getId()) {
             throw new AccessDeniedHttpException('You are not allowed to delete this forum post.');
         }
+
+        $this->assertForumOpenForParticipation($forum);
 
         if ($forum->isQuestionAnswer()) {
             throw new AccessDeniedHttpException('Only teachers can delete posts in a question and answer forum.');

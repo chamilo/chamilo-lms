@@ -14,9 +14,14 @@ use Chamilo\CoreBundle\Entity\SysAnnouncement;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\Usergroup;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\DateTimeHelper;
+use Chamilo\CoreBundle\Helpers\StudentViewHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
+use Chamilo\CoreBundle\Repository\LanguageRepository;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\SysAnnouncementRepository;
+use Chamilo\CoreBundle\Service\User\UserRoleOptions;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use DateTime;
 use DateTimeZone;
@@ -50,6 +55,10 @@ final class SystemAnnouncementAdministrationController extends AbstractControlle
         private readonly SettingsManager $settingsManager,
         private readonly TranslatorInterface $translator,
         private readonly UserHelper $userHelper,
+        private readonly CidReqHelper $cidReqHelper,
+        private readonly LanguageRepository $languageRepository,
+        private readonly UserRoleOptions $userRoleOptions,
+        private readonly StudentViewHelper $studentView,
     ) {}
 
     #[Route('', name: 'admin_system_announcement_list', methods: ['GET'], priority: 10)]
@@ -57,14 +66,14 @@ final class SystemAnnouncementAdministrationController extends AbstractControlle
     {
         $portal = $this->scope($request);
         $roles = $this->roles();
-        $languages = api_get_languages_with_platform_default();
+        $languages = $this->languageRepository->getAllAvailableToArray(true, true);
         $items = [];
         foreach ($this->announcements->findBy(['url' => $portal], ['dateStart' => 'DESC', 'id' => 'DESC']) as $announcement) {
             $items[] = [
                 'id' => $announcement->getId(),
                 'title' => $announcement->getTitle(),
-                'start' => api_get_local_time($announcement->getDateStart()),
-                'end' => api_get_local_time($announcement->getDateEnd()),
+                'start' => DateTimeHelper::localTimeYmdHis($announcement->getDateStart()),
+                'end' => DateTimeHelper::localTimeYmdHis($announcement->getDateEnd()),
                 'active' => $announcement->isVisible(),
                 'language' => $announcement->getLang() ? ($languages[$announcement->getLang()] ?? $announcement->getLang()) : $this->translator->trans('All'),
                 'roles' => implode(', ', array_map(static fn (string $role): string => $roles[$role] ?? $role, $announcement->getRoles())),
@@ -80,7 +89,7 @@ final class SystemAnnouncementAdministrationController extends AbstractControlle
         $portal = $this->scope($request);
         $announcement = $id ? $this->find($id, $portal) : null;
         $roles = $this->roles();
-        $languages = ['' => $this->translator->trans('All')] + api_get_languages_with_platform_default();
+        $languages = ['' => $this->translator->trans('All')] + $this->languageRepository->getAllAvailableToArray(true, true);
         $language = $announcement?->getLang() ?? '';
         if (!isset($languages[$language])) {
             $languages[$language] = $language;
@@ -108,7 +117,7 @@ final class SystemAnnouncementAdministrationController extends AbstractControlle
             }
             unset($option);
         }
-        $selectedRoles = array_values(array_unique(array_map('api_normalize_role_code', $announcement?->getRoles() ?? [])));
+        $selectedRoles = array_values(array_unique(array_map(UserRoleOptions::normalizeRole(...), $announcement?->getRoles() ?? [])));
         foreach ($selectedRoles as $role) {
             $roles[$role] ??= $role;
         }
@@ -116,8 +125,8 @@ final class SystemAnnouncementAdministrationController extends AbstractControlle
         return $this->reply([
             'title' => $announcement?->getTitle() ?? '',
             'content' => $announcement?->getContent() ?? '',
-            'start' => api_get_local_time($announcement?->getDateStart() ?? time()),
-            'end' => api_get_local_time($announcement?->getDateEnd() ?? time() + 7 * 86400),
+            'start' => DateTimeHelper::localTimeYmdHis($announcement?->getDateStart() ?? time()),
+            'end' => DateTimeHelper::localTimeYmdHis($announcement?->getDateEnd() ?? time() + 7 * 86400),
             'language' => $language,
             'roles' => $selectedRoles,
             'groupIds' => $groupIds,
@@ -164,12 +173,12 @@ final class SystemAnnouncementAdministrationController extends AbstractControlle
         if (!$start || !$end || $end <= $start) {
             return $this->reply(['error' => 'Invalid date range'], 422);
         }
-        $languages = api_get_languages_with_platform_default();
+        $languages = $this->languageRepository->getAllAvailableToArray(true, true);
         if ('' !== $language && !isset($languages[$language]) && (!$id || $language !== $announcement->getLang())) {
             return $this->reply(['error' => 'Invalid data'], 422);
         }
         $allowedRoles = $this->roles();
-        $existingRoles = $id ? array_map('api_normalize_role_code', $announcement->getRoles()) : [];
+        $existingRoles = $id ? array_map(UserRoleOptions::normalizeRole(...), $announcement->getRoles()) : [];
         foreach ($roles as $role) {
             if (!\is_string($role) || (!isset($allowedRoles[$role]) && !\in_array($role, $existingRoles, true))) {
                 return $this->reply(['error' => 'Invalid data'], 422);
@@ -268,9 +277,9 @@ final class SystemAnnouncementAdministrationController extends AbstractControlle
         $portal = $multi ? $this->urls->findOneBy(['url' => $request->getSchemeAndHttpHost().'/']) : $this->accessUrls->getCurrent();
         if (!$actor instanceof User || !$actor->isActive() || !$portal instanceof AccessUrl || !$portal->getId()
             || 1 !== $portal->getActive() || $portal->isLoginOnly() || !$this->urls->isUrlActiveForUser($portal, $actor)
-            || api_get_user_id() !== $actor->getId() || api_get_current_access_url_id() !== $portal->getId()
-            || !$this->userHelper->isPlatformAdmin(true) || api_is_student_view_active()
-            || api_get_course_int_id() > 0 || api_get_session_id() > 0 || api_get_group_id() > 0) {
+            || !$this->accessUrls->isLegacyContextOf($actor, $portal)
+            || !$this->userHelper->isPlatformAdmin(true) || $this->studentView->isActive()
+            || $this->cidReqHelper->hasContext()) {
             throw $this->createAccessDeniedException();
         }
 
@@ -300,8 +309,8 @@ final class SystemAnnouncementAdministrationController extends AbstractControlle
     private function roles(): array
     {
         $roles = ['ROLE_ANONYMOUS' => $this->translator->trans('Anonymous')];
-        foreach (api_get_roles() as $key => $label) {
-            $roles[api_normalize_role_code((string) $key)] = $label;
+        foreach ($this->userRoleOptions->getRoleNames() as $key => $label) {
+            $roles[UserRoleOptions::normalizeRole((string) $key)] = $label;
         }
 
         return $roles;
@@ -338,7 +347,7 @@ final class SystemAnnouncementAdministrationController extends AbstractControlle
         if (!\is_string($value)) {
             return null;
         }
-        $date = DateTime::createFromFormat('!Y-m-d H:i:s', $value, new DateTimeZone(api_get_timezone()));
+        $date = DateTime::createFromFormat('!Y-m-d H:i:s', $value, new DateTimeZone(DateTimeHelper::resolveTimezone()));
         if (!$date || $date->format('Y-m-d H:i:s') !== $value) {
             return null;
         }

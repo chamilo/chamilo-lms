@@ -315,11 +315,8 @@ Feature: Users management as admin
     And I should see "HRM lastname"
     And I should see "Human Resources Manager"
     And I click the "[title='Assign users']" icon in the row for "HRM lastname"
-    And wait for the page to be loaded when ready
-    And I select "teacher firstname teacher lastname (teacher)" from "NoAssignedUsersList[]"
-    And I press "add_user_button"
-    And I press "assign_user"
-    And wait very long for the page to be loaded
+    And I wait for the element "#hrm-search" to appear
+    And I assign the user "teacher" to the HR manager
     Then I should not see an error
 
   Scenario: HRM follows student
@@ -328,11 +325,8 @@ Feature: Users management as admin
     And I should see "HRM lastname"
     And I should see "Human Resources Manager"
     And I click the "[title='Assign users']" icon in the row for "HRM lastname"
-    And wait for the page to be loaded when ready
-    And I select "student firstname student lastname (student)" from "NoAssignedUsersList[]"
-    And I press "add_user_button"
-    And I press "assign_user"
-    And wait very long for the page to be loaded
+    And I wait for the element "#hrm-search" to appear
+    And I assign the user "student" to the HR manager
     Then I should not see an error
 
   # @skip 2026-08-07: HR is no longer allowed to "log in as" a managed user in

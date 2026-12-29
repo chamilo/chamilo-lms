@@ -1268,6 +1268,9 @@ msgstr "Sınav bitiş butonu"
 msgid "Hide question title"
 msgstr "Soru başlığını gizle"
 
+msgid "Hide question type"
+msgstr "Soru türünü gizle"
+
 msgid "Question selection type"
 msgstr "Soru seçim türü"
 
@@ -1387,6 +1390,9 @@ msgstr "Aylık görünüm"
 
 msgid "Weekly"
 msgstr "Haftalık görünüm"
+
+msgid "At once"
+msgstr "Bir kerede"
 
 msgid "Daily"
 msgstr "Günlük görünüm"
@@ -3679,6 +3685,9 @@ msgstr "zip dosyasını sunucuda aç"
 
 msgid "Export as SCORM"
 msgstr "Export short"
+
+msgid "Export as SCORM (offline)"
+msgstr "SCORM olarak dışa aktar (çevrimdışı)"
 
 msgid "All day"
 msgstr "Tüm gün"
@@ -6391,6 +6400,9 @@ msgstr "Özel tam yedekleme oluştur"
 
 msgid "Special let me select items"
 msgstr "Özel öğeleri seçmeme izin ver"
+
+msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
+msgstr "Taslak (yayımlanmamış) belgeler dışa aktarıma dahildir: dosya adları uzantıdan önce (#) ile biter."
 
 msgid "Allow coaches to edit inside course sessions"
 msgstr "Kurs oturumlarında koçların düzenlemesine izin ver"
@@ -14381,6 +14393,9 @@ msgstr "Sunucu yapılandırmanız için önerilen ayarlar. Bu ayarlar sunucunuzd
 msgid "PHP version"
 msgstr "PHP sürümü"
 
+msgid "PHP server API (how PHP is run by the web server)"
+msgstr "PHP sunucu API’si (PHP’nin web sunucusu tarafından nasıl çalıştırıldığı)"
+
 msgid "Support"
 msgstr "destek"
 
@@ -20596,6 +20611,9 @@ msgstr "E-postanızı kontrol edin ve talimatları izleyin."
 
 msgid "Link expired, please try again."
 msgstr "Bağlantı süresi doldu, lütfen tekrar deneyin."
+
+msgid "This link has expired. Please use the link in the most recent notification email."
+msgstr "Bu bağlantının süresi dolmuş. Lütfen en son bildirim e-postasındaki bağlantıyı kullanın."
 
 msgid "Instructions for the password change procedure"
 msgstr "Şifre değiştirme prosedürü için talimatlar"
@@ -30123,6 +30141,12 @@ msgstr "Kullanıcıya erişim bilgilerini e-posta ile gönder"
 msgid "Course sent to"
 msgstr "Ders şuraya gönderildi"
 
+msgid "Resend invitation"
+msgstr "Daveti yeniden gönder"
+
+msgid "Invitation resent to"
+msgstr "Davet yeniden gönderildi:"
+
 msgid "An error occurred while sending the course."
 msgstr "Ders gönderilirken bir hata oluştu."
 
@@ -32966,6 +32990,12 @@ msgstr "Bu daveti kabul ederek, isteği yapan kullanıcıyla bağlantılı hale 
 
 msgid "Showing %d of approximately %d result(s) for %s."
 msgstr "%s için yaklaşık %d sonuçtan %d tanesi gösteriliyor."
+
+msgid "%d/%d items match your search."
+msgstr "Aramanızla %d/%d öğe eşleşiyor."
+
+msgid "Showing %d of %d result(s) for %s."
+msgstr "%s için %d sonuçtan %d tanesi gösteriliyor."
 
 msgid "Showing %d accessible result(s) for %s."
 msgstr "%s için %d erişilebilir sonuç gösteriliyor."
@@ -38358,6 +38388,9 @@ msgstr "Soru oluşturmak için bir soru türü seçin."
 msgid "Click to preview"
 msgstr "Önizlemek için tıklayın"
 
+msgid "Thresholds need to be set for the question validation to work."
+msgstr "Soru doğrulamasının çalışması için eşiklerin ayarlanması gerekir."
+
 msgid "Hide preview"
 msgstr "Önizlemeyi gizle"
 
@@ -41553,8 +41586,29 @@ msgstr "Oturumları /admin-dashboard/register üzerinden ararken ve adlandırır
 msgid "JSON configuration for search prefilter fields."
 msgstr "Arama ön filtre alanları için JSON yapılandırması."
 
-msgid "This records the migrations your database already carries, and leaves the newer ones pending so the update can execute them. Your data is not modified."
-msgstr "Bu, veritabanınızın zaten taşıdığı geçişleri kaydeder ve yenilerini beklemeye alır, böylece güncelleme bunları çalıştırabilir. Verileriniz değiştirilmez."
+msgid "Fill in the migration history"
+msgstr "Geçiş geçmişini doldur"
+
+msgid "Fill in the history"
+msgstr "Geçmişi doldur"
+
+msgid "Doctrine, which runs the updates of Chamilo, needs a record in the version table for every migration applied to the database. Chamilo 2.0 and 3.0.0 created the database without these records, so the next update would try to apply every migration again over your current database."
+msgstr "Chamilo güncellemelerini yürüten Doctrine, veritabanına uygulanan her geçiş için version tablosunda bir kayıt gerektirir. Chamilo 2.0 ve 3.0.0 veritabanını bu kayıtlar olmadan oluşturdu; bu nedenle bir sonraki güncelleme her geçişi mevcut veritabanınız üzerinde yeniden uygulamaya çalışırdı."
+
+msgid "Your database structure already includes the changes of %s migrations."
+msgstr "Veritabanı yapınız zaten %s geçişin değişikliklerini içeriyor."
+
+msgid "The changes of %s newer migrations are not applied yet."
+msgstr "%s daha yeni geçişin değişiklikleri henüz uygulanmadı."
+
+msgid "This action adds the %s missing records to the version table. These migrations are not executed again, and your data is not modified."
+msgstr "Bu işlem, version tablosuna eksik %s kaydı ekler. Bu geçişler yeniden çalıştırılmaz ve verileriniz değiştirilmez."
+
+msgid "After this action, the update applies only the %s pending migrations."
+msgstr "Bu işlemden sonra güncelleme yalnızca bekleyen %s geçişi uygular."
+
+msgid "After this action, your platform is up to date, and future updates work normally."
+msgstr "Bu işlemden sonra platformunuz güncel olur ve gelecekteki güncellemeler normal şekilde çalışır."
 
 msgid "%s migrations recorded. Your platform can now be updated normally."
 msgstr "%s geçiş kaydedildi. Platformunuz artık normal şekilde güncellenebilir."
@@ -41562,11 +41616,23 @@ msgstr "%s geçiş kaydedildi. Platformunuz artık normal şekilde güncellenebi
 msgid "%s migrations recorded, and %s are still pending. Run the update to execute them."
 msgstr "%s geçiş kaydedildi ve %s hâlâ bekliyor. Bunları çalıştırmak için güncellemeyi çalıştırın."
 
-msgid "No migration history: click to fix (or updates might break)"
-msgstr "Geçiş geçmişi yok: düzeltmek için tıklayın (aksi halde güncellemeler bozulabilir)"
+msgid "Migration history is empty: fill in the missing records"
+msgstr "Geçiş geçmişi boş: eksik kayıtları doldurun"
+
+msgid "Migration history is inconsistent: %s. Review it before you run the update"
+msgstr "Geçiş geçmişi tutarsız: %s. Güncellemeyi çalıştırmadan önce gözden geçirin"
+
+msgid "%s migrations older than the last executed one are not recorded"
+msgstr "Son çalıştırılandan daha eski %s geçiş kaydedilmemiş"
+
+msgid "%s records match no migration of this version"
+msgstr "%s kayıt bu sürüme ait hiçbir geçişle eşleşmiyor"
 
 msgid "Migration history is recorded"
 msgstr "Geçiş geçmişi kaydedildi"
+
+msgid "%s migrations pending: execute them from the command line"
+msgstr "%s geçiş bekliyor: bunları komut satırından çalıştırın"
 
 msgid "%s is present in the project root: delete it to close the upgrade endpoints"
 msgstr "%s proje kök dizininde mevcut: yükseltme uç noktalarını kapatmak için silin"
@@ -41873,7 +41939,7 @@ msgstr "Mevcut Wiki sayfaları için işbirlikçi düzenleyici olarak Etherpad k
 
 #: issue-2520
 msgid "Etherpad URL"
-msgstr "Etherpad URL"
+msgstr "Etherpad URL’si"
 
 #: issue-2520
 msgid "Base URL of the Etherpad instance, including an optional reverse-proxy path. Example: https://campus.example.org/etherpad"
@@ -42971,10 +43037,10 @@ msgid "Evidence could not be downloaded."
 msgstr "Kanıt indirilemedi."
 
 msgid "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Example fill the form activity : calculate the Body Mass Index</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Age</strong></td>            <td width=\"75%\" style=\"\">[25] years old</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Sex</strong></td>            <td style=\"\" text-align:=\"\">[M] (M or F)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Weight</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Height</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Body Mass Index</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =Weight/Size<sup>2</sup> (Cf.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> Wikipedia article</a>)</td>        </tr>    </tbody></table>"
-msgstr "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Örnek form doldurma etkinliği: Vücut Kitle İndeksini hesaplayın</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Yaş</strong></td>            <td width=\"75%\" style=\"\">[25] yaşında</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Cinsiyet</strong></td>            <td style=\"\" text-align:=\"\">[M] (M veya F)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Kilo</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Boy</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Vücut Kitle İndeksi</strong></td>            <td style=\"vertical-align: top;\">[29] VKİ =Kilo/Boy<sup>2</sup> (Bkz.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> Wikipedia maddesi</a>)</td>        </tr>    </tbody></table>"
+msgstr "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Form doldurma etkinliği örneği: Vücut Kitle İndeksini hesaplayın</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Yaş</strong></td>            <td width=\"75%\" style=\"\">[25] yaşında</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Cinsiyet</strong></td>            <td style=\"\" text-align:=\"\">[M] (E veya K)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Kilo</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Boy</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Vücut Kitle İndeksi</strong></td>            <td style=\"vertical-align: top;\">[29] VKİ =Kilo/Boy<sup>2</sup> (Bkz.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> Wikipedia makalesi</a>)</td>        </tr>    </tbody></table>"
 
 msgid "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Example fill the form activity : calculate the Body Mass Index</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Age</strong></td>            <td width=\"75%\" style=\"\">[25] years old</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Sex</strong></td>            <td style=\"\" text-align:=\"\">[M] (M or F)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Weight</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Height</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Body Mass Index</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =Weight/Size<sup>2</sup> (Cf.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> Wikipedia article</a>)</td>        </tr>    </tbody></table>"
-msgstr "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Örnek form doldurma etkinliği: Vücut Kitle İndeksini hesaplayın</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Yaş</strong></td>            <td width=\"75%\" style=\"\">[25] yaşında</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Cinsiyet</strong></td>            <td style=\"\" text-align:=\"\">[M] (M veya F)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Kilo</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Boy</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Vücut Kitle İndeksi</strong></td>            <td style=\"vertical-align: top;\">[29] VKİ =Kilo/Boy<sup>2</sup> (Bkz.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> Wikipedia maddesi</a>)</td>        </tr>    </tbody></table>"
+msgstr "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Form doldurma etkinliği örneği: Vücut Kitle İndeksini hesaplayın</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Yaş</strong></td>            <td width=\"75%\" style=\"\">[25] yaşında</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Cinsiyet</strong></td>            <td style=\"\" text-align:=\"\">[M] (E veya K)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Kilo</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Boy</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Vücut Kitle İndeksi</strong></td>            <td style=\"vertical-align: top;\">[29] VKİ =Kilo/Boy<sup>2</sup> (Bkz.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> Wikipedia makalesi</a>)</td>        </tr>    </tbody></table>"
 
 msgid "Hide IP address from reports"
 msgstr "Raporlarda IP adresini gizle"
@@ -43182,6 +43248,1464 @@ msgstr "kurs"
 
 msgid "You have been enrolled in %s"
 msgstr "%s öğesine kaydoldunuz"
+
+msgid "Delete CMS pages"
+msgstr "CMS sayfalarını sil"
+
+msgid "The following page will be deleted:"
+msgstr "Aşağıdaki sayfa silinecek:"
+
+msgid "Pages in different languages are not automatically linked. Select only related pages."
+msgstr "Farklı dillerdeki sayfalar otomatik olarak bağlanmaz. Yalnızca ilgili sayfaları seçin."
+
+msgid "Select additional pages from other languages"
+msgstr "Diğer dillerden ek sayfalar seçin"
+
+msgid "No other language pages were found in this category."
+msgstr "Bu kategoride başka dil sayfası bulunamadı."
+
+msgid "Other language pages could not be loaded. You can still delete only the current page."
+msgstr "Diğer dil sayfaları yüklenemedi. Yine de yalnızca geçerli sayfayı silebilirsiniz."
+
+msgid "Selected pages to delete:"
+msgstr "Silinecek seçili sayfalar:"
+
+msgid "Delete selected pages"
+msgstr "Seçili sayfaları sil"
+
+msgid "The following pages will be deleted:"
+msgstr "Aşağıdaki sayfalar silinecek:"
+
+msgid "A maximum of 100 pages can be deleted at once."
+msgstr "Bir kerede en fazla 100 sayfa silinebilir."
+
+msgid "Chart color palette"
+msgstr "Grafik renk paleti"
+
+msgid "Upload a .color file to customize chart colors in the current visual theme."
+msgstr "Geçerli görsel temadaki grafik renklerini özelleştirmek için bir .color dosyası yükleyin."
+
+msgid "One color per line: R,G,B,Alpha (RGB 0-255, Alpha 0-100; maximum 256 colors)."
+msgstr "Satır başına bir renk: R,G,B,Alpha (RGB 0-255, Alpha 0-100; en fazla 256 renk)."
+
+msgid "Custom chart palette"
+msgstr "Özel grafik paleti"
+
+msgid "Default chart palette"
+msgstr "Varsayılan grafik paleti"
+
+msgid "Upload chart palette"
+msgstr "Grafik paleti yükle"
+
+msgid "Restore default palette"
+msgstr "Varsayılan paleti geri yükle"
+
+msgid "Remove chart palette"
+msgstr "Grafik paletini kaldır"
+
+msgid "Restore the default chart palette for this theme?"
+msgstr "Bu tema için varsayılan grafik paleti geri yüklensin mi?"
+
+msgid "Chart palette uploaded"
+msgstr "Grafik paleti yüklendi"
+
+msgid "Default chart palette restored"
+msgstr "Varsayılan grafik paleti geri yüklendi"
+
+msgid "Select a .color file smaller than 16 KB."
+msgstr "16 KB’den küçük bir .color dosyası seçin."
+
+msgid "The active visual theme has no assets directory. Install its theme files or select another theme to upload a chart palette."
+msgstr "Etkin görsel temanın assets dizini yok. Grafik paleti yüklemek için tema dosyalarını kurun veya başka bir tema seçin."
+
+msgid "Selecting a color theme only previews its colors. Click 'Select as current theme' to activate it."
+msgstr "Bir renk teması seçmek yalnızca renklerini önizler. Etkinleştirmek için 'Geçerli tema olarak seç'e tıklayın."
+
+msgid "Chart palettes and logos belong to the active visual theme, not the previewed color theme."
+msgstr "Grafik paletleri ve logolar, önizlenen renk temasına değil, etkin görsel temaya aittir."
+
+msgid "Color theme (preview)"
+msgstr "Renk teması (önizleme)"
+
+msgid "The themes storage is not writable. Check its file permissions before saving."
+msgstr "Temalar depolama alanı yazılabilir değil. Kaydetmeden önce dosya izinlerini kontrol edin."
+
+msgid "The recording will be saved with the correction."
+msgstr "Kayıt, düzeltmeyle birlikte kaydedilecektir."
+
+msgid "Create linked exercise"
+msgstr "Bağlı alıştırma oluştur"
+
+msgid "Questions will be shared between both exercises. Editing a shared question affects both exercises. Continue?"
+msgstr "Sorular her iki alıştırma arasında paylaşılacaktır. Paylaşılan bir soruyu düzenlemek her iki alıştırmayı da etkiler. Devam edilsin mi?"
+
+msgid "Linked exercise created"
+msgstr "Bağlı alıştırma oluşturuldu"
+
+msgid "My Files: total storage quota per user (MB)"
+msgstr "Dosyalarım: kullanıcı başına toplam depolama kotası (MB)"
+
+msgid "Maximum total size in MB of personal files owned by each user. 0 means unlimited. This does not affect course quotas or BuyCourses benefits."
+msgstr "Her kullanıcının sahip olduğu kişisel dosyaların MB cinsinden maksimum toplam boyutu. 0 sınırsız demektir. Bu, ders kotalarını veya BuyCourses avantajlarını etkilemez."
+
+msgid "Dropbox: total storage quota per user (MB)"
+msgstr "Dropbox: kullanıcı başına toplam depolama kotası (MB)"
+
+msgid "Maximum combined size of files uploaded by one user across courses. 0 means unlimited. Recipients do not incur a second charge."
+msgstr "Bir kullanıcının dersler genelinde yüklediği dosyaların maksimum birleşik boyutu. 0 sınırsız demektir. Alıcılar ikinci bir kota kullanmaz."
+
+msgid "Dropbox: total storage quota per course (MB)"
+msgstr "Dropbox: ders başına toplam depolama kotası (MB)"
+
+msgid "Maximum combined size of Dropbox files for one course, including sessions. 0 means unlimited. Separate from the Documents course quota."
+msgstr "Oturumlar dahil bir ders için Dropbox dosyalarının maksimum birleşik boyutu. 0 sınırsız demektir. Belgeler ders kotasından ayrıdır."
+
+msgid "Dropbox storage quotas are enabled. Please upload files from the new Dropbox interface."
+msgstr "Dropbox depolama kotaları etkindir. Lütfen dosyaları yeni Dropbox arayüzünden yükleyin."
+
+msgid "Your Dropbox storage quota has been reached. Delete some sent files or contact an administrator to increase the limit."
+msgstr "Dropbox depolama kotanıza ulaşıldı. Bazı gönderilmiş dosyaları silin veya limiti artırmak için bir yöneticiyle iletişime geçin."
+
+msgid "The Dropbox storage quota for this course has been reached. Delete some sent files or contact a teacher or administrator."
+msgstr "Bu ders için Dropbox depolama kotasına ulaşıldı. Bazı gönderilmiş dosyaları silin veya bir öğretmen ya da yöneticiyle iletişime geçin."
+
+msgid "This file exceeds the maximum size allowed for Dropbox. Choose a smaller file."
+msgstr "Bu dosya Dropbox için izin verilen maksimum boyutu aşıyor. Daha küçük bir dosya seçin."
+
+msgid "Show maximum score per question during the test"
+msgstr "Test sırasında soru başına maksimum puanı göster"
+
+msgid "Expired certificates"
+msgstr "Süresi dolmuş sertifikalar"
+
+msgid "Disable account"
+msgstr "Hesabı devre dışı bırak"
+
+msgid "Disable selected accounts"
+msgstr "Seçili hesapları devre dışı bırak"
+
+msgid "Are you sure you want to disable the selected accounts?"
+msgstr "Seçili hesapları devre dışı bırakmak istediğinizden emin misiniz?"
+
+msgid "Disabled users cannot sign in until an administrator reactivates their account."
+msgstr "Devre dışı bırakılmış kullanıcılar, bir yönetici hesaplarını yeniden etkinleştirene kadar oturum açamaz."
+
+msgid "SVG only (maximum 256 KB)"
+msgstr "Yalnızca SVG (en fazla 256 KB)"
+
+msgid "The web updater must temporarily write to the whole Chamilo installation at %s to replace application code. Grant the web server write access only for the update, then restore restricted ownership and permissions. Do not use chmod 777."
+msgstr "Web güncelleyicisi, uygulama kodunu değiştirmek için geçici olarak %s konumundaki tüm Chamilo kurulumuna yazabilmelidir. Yalnızca güncelleme için web sunucusuna yazma erişimi verin, ardından kısıtlı sahiplik ve izinleri geri yükleyin. chmod 777 kullanmayın."
+
+msgid "Example Linux command (review before running): %s"
+msgstr "Örnek Linux komutu (çalıştırmadan önce gözden geçirin): %s"
+
+msgid "Composer dependencies have changed or vendor/autoload.php is missing. The web updater deliberately preserves vendor/ and cannot finish this update without matching PHP dependencies. Deploy them separately as the deployment owner; do not run Composer as the web server user."
+msgstr "Composer bağımlılıkları değişti veya vendor/autoload.php eksik. Web güncelleyicisi bilerek vendor/ dizinini korur ve eşleşen PHP bağımlılıkları olmadan bu güncellemeyi tamamlayamaz. Bunları dağıtım sahibi olarak ayrı dağıtın; Composer'ı web sunucusu kullanıcısı olarak çalıştırmayın."
+
+msgid "The staged update does not contain compiled frontend entrypoints. Use a release package with public/build assets; Yarn is not required on a correctly packaged production server."
+msgstr "Hazırlanan güncelleme derlenmiş ön yüz giriş noktalarını içermiyor. public/build varlıkları olan bir sürüm paketi kullanın; doğru paketlenmiş bir üretim sunucusunda Yarn gerekli değildir."
+
+msgid "The update package requires additional deployment steps before the installation can be considered complete. Review the warnings and install a complete release package."
+msgstr "Güncelleme paketi, kurulumun tamamlanmış sayılabilmesi için ek dağıtım adımları gerektirir. Uyarıları gözden geçirin ve eksiksiz bir sürüm paketi yükleyin."
+
+msgid "The PHP CLI used by the web updater is missing the mbstring extension (mb_ord, mb_strlen or mb_detect_encoding). Install or enable mbstring for the CLI PHP version, check php --ini and php -m, then retry cache:clear."
+msgstr "Web güncelleyicisinin kullandığı PHP CLI'de mbstring eklentisi eksik (mb_ord, mb_strlen veya mb_detect_encoding). CLI PHP sürümü için mbstring'i kurun veya etkinleştirin, php --ini ve php -m komutlarını kontrol edin, ardından cache:clear işlemini yeniden deneyin."
+
+msgid "Temporary update permissions"
+msgstr "Geçici güncelleme izinleri"
+
+msgid "The web server must temporarily write to the Chamilo code to apply this update. Review the actual installation path and account before running commands. Never use chmod 777."
+msgstr "Web sunucusu bu güncellemeyi uygulamak için geçici olarak Chamilo koduna yazabilmelidir. Komutları çalıştırmadan önce gerçek kurulum yolunu ve hesabı gözden geçirin. Asla chmod 777 kullanmayın."
+
+msgid "Restore permissions after the update"
+msgstr "Güncellemeden sonra izinleri geri yükle"
+
+msgid "These commands use the original root and var directory owners captured at the first apply-plan check. They are examples only: do not run recursive ownership changes on installations with mixed file ownership. Restore ACLs and file modes separately if necessary."
+msgstr "Bu komutlar, ilk apply-plan kontrolünde kaydedilen orijinal kök ve var dizini sahiplerini kullanır. Yalnızca örnektir: karışık dosya sahipliğine sahip kurulumlarda özyinelemeli sahiplik değişiklikleri çalıştırmayın. Gerekirse ACL'leri ve dosya kiplerini ayrı ayrı geri yükleyin."
+
+msgid "The original ownership snapshot could not be saved. Record ownership manually before changing permissions."
+msgstr "Orijinal sahiplik anlık görüntüsü kaydedilemedi. İzinleri değiştirmeden önce sahipliği elle kaydedin."
+
+msgid "Only use these example commands if the installation originally had uniform ownership. Restore any mixed ownership or ACLs from your own backup."
+msgstr "Bu örnek komutları yalnızca kurulumun başlangıçta tekdüze sahipliğe sahip olması durumunda kullanın. Karışık sahipliği veya ACL'leri kendi yedeğinizden geri yükleyin."
+
+msgid "Database migrations can modify the database. Select them only after confirming backups and permissions."
+msgstr "Veritabanı migrasyonları veritabanını değiştirebilir. Bunları yalnızca yedekleri ve izinleri doğruladıktan sonra seçin."
+
+msgid "These commands can modify the cache or the database. Confirm backups before continuing."
+msgstr "Bu komutlar önbelleği veya veritabanını değiştirebilir. Devam etmeden önce yedekleri doğrulayın."
+
+msgid "I understand that database migrations can modify the database."
+msgstr "Veritabanı migrasyonlarının veritabanını değiştirebileceğini anlıyorum."
+
+msgid "Post-apply actions are blocked because the release package readiness checks failed. Resolve those errors and review post-apply checks again."
+msgstr "Sürüm paketi hazırlık kontrolleri başarısız olduğu için uygulama sonrası eylemler engellendi. Bu hataları giderin ve uygulama sonrası kontrolleri yeniden gözden geçirin."
+
+msgid "The import finished, but some content could not be restored: %s"
+msgstr "İçe aktarma tamamlandı, ancak bazı içerikler geri yüklenemedi: %s"
+
+msgid "SCORM learning paths were not imported. To import them, enable SCORM import within course import in the learning path settings."
+msgstr "SCORM öğrenme yolları içe aktarılmadı. Bunları içe aktarmak için öğrenme yolu ayarlarında ders içe aktarma içinde SCORM içe aktarmayı etkinleştirin."
+
+msgid "Number of users by language"
+msgstr "Dile göre kullanıcı sayısı"
+
+msgid "All languages"
+msgstr "Tüm diller"
+
+msgid "Select a ZIP file smaller than 10 MB."
+msgstr "10 MB'den küçük bir ZIP dosyası seçin."
+
+msgid "Color theme imported"
+msgstr "Renk teması içe aktarıldı"
+
+msgid "Theme renamed"
+msgstr "Tema yeniden adlandırıldı"
+
+msgid "Delete color theme"
+msgstr "Renk temasını sil"
+
+msgid "Delete this theme permanently? This is only possible when it is not in use."
+msgstr "Bu tema kalıcı olarak silinsin mi? Bu yalnızca kullanılmıyorken mümkündür."
+
+msgid "Theme deleted"
+msgstr "Tema silindi"
+
+msgid "Import color theme ZIP"
+msgstr "Renk teması ZIP dosyasını içe aktar"
+
+msgid "New theme name"
+msgstr "Yeni tema adı"
+
+msgid "Import theme ZIP"
+msgstr "Tema ZIP dosyasını içe aktar"
+
+msgid "Export theme ZIP"
+msgstr "Tema ZIP dosyasını dışa aktar"
+
+msgid "Rename theme"
+msgstr "Temayı yeniden adlandır"
+
+msgid "Delete theme"
+msgstr "Temayı sil"
+
+msgid "Certificates whose validity period has ended."
+msgstr "Geçerlilik süresi sona ermiş sertifikalar."
+
+msgid "External ID"
+msgstr "Harici kimlik"
+
+msgid "Generate TXT"
+msgstr "TXT oluştur"
+
+msgid "Generate XLSX"
+msgstr "XLSX oluştur"
+
+msgid "Allow inviting non-friends to social groups"
+msgstr "Sosyal gruplara arkadaş olmayanları davet etmeye izin ver"
+
+msgid "By default (off), the admin or moderator of a social group can only invite their own friends to it. Enable this to let them invite any user of the platform."
+msgstr "Varsayılan olarak (kapalı), bir sosyal grubun yöneticisi veya moderatörü yalnızca kendi arkadaşlarını gruba davet edebilir. Platformdaki herhangi bir kullanıcıyı davet edebilmeleri için bunu etkinleştirin."
+
+msgid "Some of the selected users cannot be invited and were skipped"
+msgstr "Seçilen kullanıcılardan bazıları davet edilemedi ve atlandı"
+
+msgid "Your first message in this thread must contain at least %d words (currently %d)."
+msgstr "Bu dizideki ilk mesajınız en az %d kelime içermelidir (şu an %d)."
+
+msgid "Your next messages in this thread must contain at least %d words (currently %d)."
+msgstr "Bu dizideki sonraki mesajlarınız en az %d kelime içermelidir (şu an %d)."
+
+msgid "Share of the thread's posts"
+msgstr "Dizideki gönderilerin payı"
+
+msgid "AI course analyzer is disabled for this course."
+msgstr "Bu ders için yapay zekâ ders analizörü devre dışı."
+
+msgid "AI-assisted skills mapping"
+msgstr "Yapay zekâ destekli beceri eşlemesi"
+
+msgid "Add selected skills to referential and Gradebook"
+msgstr "Seçilen becerileri referansa ve Not Defterine ekle"
+
+msgid "Analyzing course, please wait…"
+msgstr "Ders analiz ediliyor, lütfen bekleyin…"
+
+msgid "Back to AI course analyzer"
+msgstr "Yapay zekâ ders analizörüne dön"
+
+msgid "Course content and existing skills may be sent to an external AI provider. Only continue if sharing is authorized."
+msgstr "Ders içeriği ve mevcut beceriler harici bir yapay zekâ sağlayıcısına gönderilebilir. Yalnızca paylaşım yetkilendirilmişse devam edin."
+
+msgid "Criteria"
+msgstr "Ölçütler"
+
+msgid "Existing skill"
+msgstr "Mevcut beceri"
+
+msgid "Match course content with existing skills or propose new skills for administrator approval."
+msgstr "Ders içeriğini mevcut becerilerle eşleştirin veya yönetici onayı için yeni beceriler önerin."
+
+msgid "New skill"
+msgstr "Yeni beceri"
+
+msgid "Only a platform administrator can create new skills."
+msgstr "Yalnızca bir platform yöneticisi yeni beceriler oluşturabilir."
+
+msgid "Parent skill"
+msgstr "Üst beceri"
+
+msgid "Review all suggestions before adding skills. AI suggestions never change the referential automatically."
+msgstr "Becerileri eklemeden önce tüm önerileri gözden geçirin. Yapay zekâ önerileri referansı otomatik olarak değiştirmez."
+
+msgid "Review suggested skills"
+msgstr "Önerilen becerileri gözden geçir"
+
+msgid "Suggest skills for this course"
+msgstr "Bu ders için beceri öner"
+
+msgid "The selected session is used for analysis. Approved skills are attached to the main course Gradebook."
+msgstr "Analiz için seçilen oturum kullanılır. Onaylanan beceriler ana ders Not Defterine eklenir."
+
+msgid "You can review suggestions, but you do not have permission to assign skills to Gradebook."
+msgstr "Önerileri gözden geçirebilirsiniz, ancak becerileri Not Defterine atama izniniz yok."
+
+msgid "Invalid JSON syntax"
+msgstr "Geçersiz JSON sözdizimi"
+
+msgid "Conversations"
+msgstr "Sohbetler"
+
+msgid "Published and archived trees are read-only. To make changes, duplicate the tree, edit the new draft, and publish it. Publishing a new tree automatically archives the previously published tree for the same portal."
+msgstr "Yayımlanmış ve arşivlenmiş ağaçlar salt okunurdur. Değişiklik yapmak için ağacı çoğaltın, yeni taslağı düzenleyin ve yayımlayın. Yeni bir ağacı yayımlamak, aynı portal için daha önce yayımlanmış ağacı otomatik olarak arşivler."
+
+msgid "Use View conversations on any tree to review its conversation logs, even when the count is zero."
+msgstr "Sayı sıfır olsa bile sohbet günlüklerini incelemek için herhangi bir ağaçta Sohbetleri görüntüle’yi kullanın."
+
+msgid "Download an example file, edit its questions and options, then import it. The examples work without an existing ticket project; add ticket escalation after importing if needed."
+msgstr "Örnek bir dosya indirin, sorularını ve seçeneklerini düzenleyin, ardından içe aktarın. Örnekler mevcut bir destek talebi projesi olmadan da çalışır; gerekirse içe aktardıktan sonra destek talebi yükseltmesi ekleyin."
+
+msgid "Download JSON example"
+msgstr "JSON örneğini indir"
+
+msgid "Download CSV example"
+msgstr "CSV örneğini indir"
+
+msgid "Page backgrounds"
+msgstr "Sayfa arka planları"
+
+msgid "Images shown at the bottom of some pages, repeated horizontally. Upload a PNG, JPEG or WebP image (2 MB maximum) to replace one, or hide it."
+msgstr "Bazı sayfaların altında yatay olarak tekrarlanan görseller. Birini değiştirmek veya gizlemek için PNG, JPEG veya WebP görseli yükleyin (en fazla 2 MB)."
+
+msgid "Uploaded image"
+msgstr "Yüklenen görsel"
+
+msgid "Image of the theme"
+msgstr "Temanın görseli"
+
+msgid "Restore the image of the theme"
+msgstr "Temanın görselini geri yükle"
+
+msgid "Select a PNG, JPEG or WebP image smaller than 2 MB."
+msgstr "2 MB’den küçük bir PNG, JPEG veya WebP görseli seçin."
+
+msgid "Delete the uploaded image and restore the image of the theme?"
+msgstr "Yüklenen görsel silinsin ve temanın görseli geri yüklensin mi?"
+
+msgid "Theme image restored"
+msgstr "Tema görseli geri yüklendi"
+
+msgid "Login page (visitors who are not signed in)"
+msgstr "Giriş sayfası (oturum açmamış ziyaretçiler)"
+
+msgid "Interface of signed-in users"
+msgstr "Oturum açmış kullanıcıların arayüzü"
+
+msgid "Too many results. Please refine your search."
+msgstr "Çok fazla sonuç. Lütfen aramanızı daraltın."
+
+msgid "Password fortress: visual preview"
+msgstr "Parola kalesi: görsel önizleme"
+
+msgid "Try an example password to explore the visual indicator. Do not enter a real password here."
+msgstr "Görsel göstergeyi keşfetmek için örnek bir parola deneyin. Buraya gerçek bir parola girmeyin."
+
+msgid "Example password"
+msgstr "Örnek parola"
+
+msgid "Show or hide example password"
+msgstr "Örnek parolayı göster veya gizle"
+
+msgid "Illustration only. Passwords are not submitted or stored, and the existing security rules still apply."
+msgstr "Yalnızca örnek. Parolalar gönderilmez veya saklanmaz ve mevcut güvenlik kuralları geçerliliğini korur."
+
+msgid "Illustration only. The configured password policy is enforced by the existing form validation."
+msgstr "Yalnızca örnek. Yapılandırılmış parola politikası mevcut form doğrulaması tarafından uygulanır."
+
+msgid "Unprotected"
+msgstr "Korumasız"
+
+msgid "Fence"
+msgstr "Çit"
+
+msgid "Palisade"
+msgstr "Kazık sur"
+
+msgid "Stone walls"
+msgstr "Taş duvarlar"
+
+msgid "Castle"
+msgstr "Kale"
+
+msgid "Fortified castle"
+msgstr "Tahkim edilmiş kale"
+
+msgid "Visual guide only"
+msgstr "Yalnızca görsel rehber"
+
+msgid "Treasure stolen"
+msgstr "Hazine çalındı"
+
+msgid "Attack blocked"
+msgstr "Saldırı engellendi"
+
+msgid "Automation"
+msgstr "Otomasyon"
+
+msgid "Configure actions to run when the course opens or closes."
+msgstr "Kurs açıldığında veya kapandığında çalışacak eylemleri yapılandırın."
+
+msgid "Course opens now"
+msgstr "Kurs şimdi açılıyor"
+
+msgid "Course ends now"
+msgstr "Kurs şimdi bitiyor"
+
+msgid "Add action"
+msgstr "Eylem ekle"
+
+msgid "Configured actions"
+msgstr "Yapılandırılmış eylemler"
+
+msgid "No actions configured"
+msgstr "Yapılandırılmış eylem yok"
+
+msgid "Make content visible"
+msgstr "İçeriği görünür yap"
+
+msgid "Make content invisible"
+msgstr "İçeriği gizle"
+
+msgid "Send survey invitation"
+msgstr "Anket daveti gönder"
+
+msgid "Send certificates to students"
+msgstr "Öğrencilere sertifika gönder"
+
+msgid "Change course visibility"
+msgstr "Kurs görünürlüğünü değiştir"
+
+msgid "Execute the configured course actions now? Completed actions will not run again."
+msgstr "Yapılandırılmış kurs eylemleri şimdi çalıştırılsın mı? Tamamlanan eylemler yeniden çalışmaz."
+
+msgid "Unable to load automation"
+msgstr "Otomasyon yüklenemedi"
+
+msgid "Automation action failed"
+msgstr "Otomasyon eylemi başarısız oldu"
+
+msgid "pending"
+msgstr "beklemede"
+
+msgid "running"
+msgstr "çalışıyor"
+
+msgid "success"
+msgstr "başarılı"
+
+msgid "This action is already configured."
+msgstr "Bu eylem zaten yapılandırılmış."
+
+msgid "Personality survey"
+msgstr "Kişilik anketi"
+
+msgid "Personality surveys use preference categories and do not generate grades."
+msgstr "Kişilik anketleri tercih kategorilerini kullanır ve not üretmez."
+
+msgid "Personality categories"
+msgstr "Kişilik kategorileri"
+
+msgid "Define preference categories before adding personality questions. Each answer option must belong to a category."
+msgstr "Kişilik soruları eklemeden önce tercih kategorilerini tanımlayın. Her yanıt seçeneği bir kategoriye ait olmalıdır."
+
+msgid "Personality category"
+msgstr "Kişilik kategorisi"
+
+msgid "Select a personality category for every answer option. The survey will display a preference profile, not a grade."
+msgstr "Her yanıt seçeneği için bir kişilik kategorisi seçin. Anket bir not değil, tercih profili gösterecektir."
+
+msgid "Every personality option must have a valid category."
+msgstr "Her kişilik seçeneğinin geçerli bir kategorisi olmalıdır."
+
+msgid "Could not add category"
+msgstr "Kategori eklenemedi"
+
+msgid "Category choice"
+msgstr "Kategori seçimi"
+
+msgid "Most / least agreement"
+msgstr "En çok / en az katılım"
+
+msgid "Agreement scale"
+msgstr "Katılım ölçeği"
+
+msgid "Preference ranking"
+msgstr "Tercih sıralaması"
+
+msgid "Survey type"
+msgstr "Anket türü"
+
+msgid "Preference scores are descriptive, not grades or a clinical assessment."
+msgstr "Tercih puanları betimleyicidir; not veya klinik değerlendirme değildir."
+
+msgid "Preference score"
+msgstr "Tercih puanı"
+
+msgid "Your personality profile"
+msgstr "Kişilik profiliniz"
+
+msgid "Personality profile — all learners"
+msgstr "Kişilik profili — tüm öğrenenler"
+
+msgid "Most like me"
+msgstr "Bana en çok benzeyen"
+
+msgid "Least like me"
+msgstr "Bana en az benzeyen"
+
+msgid "Use the arrows to rank these options from most to least preferred."
+msgstr "Bu seçenekleri en çok tercih edilenden en aza doğru sıralamak için okları kullanın."
+
+msgid "Select rating"
+msgstr "Derecelendirme seçin"
+
+msgid "Download configuration for debugging"
+msgstr "Hata ayıklama için yapılandırmayı indir"
+
+msgid "The download excludes confidential values. Review the file before sharing it."
+msgstr "İndirme gizli değerleri içermez. Paylaşmadan önce dosyayı gözden geçirin."
+
+msgid "The selected file is empty."
+msgstr "Seçilen dosya boş."
+
+msgid "ZIP uploads are unavailable on this server."
+msgstr "Bu sunucuda ZIP yüklemeleri kullanılamıyor."
+
+msgid "The selected ZIP file is invalid."
+msgstr "Seçilen ZIP dosyası geçersiz."
+
+msgid "The selected ZIP file contains no non-empty files."
+msgstr "Seçilen ZIP dosyası boş olmayan dosya içermiyor."
+
+msgid "Teachers can use JavaScript in WYSIWYG editors"
+msgstr "Öğretmenler WYSIWYG düzenleyicilerde JavaScript kullanabilir"
+
+msgid "When disabled, apply the teacher HTMLPurifier profile to content that was explicitly marked as trusted teacher HTML. Scripts and unsafe HTML attributes are removed from those paths. This is a global setting for all access URLs."
+msgstr "Devre dışı bırakıldığında, güvenilir öğretmen HTML’si olarak açıkça işaretlenmiş içeriğe öğretmen HTMLPurifier profili uygulanır. Bu yollardan betikler ve güvenli olmayan HTML öznitelikleri kaldırılır. Bu, tüm erişim URL’leri için genel bir ayardır."
+
+msgid "Already attempted"
+msgstr "Zaten denendi"
+
+msgid "Show learners the time spent in the course"
+msgstr "Öğrenenlere kursta geçirilen süreyi göster"
+
+msgid "Time spent clock can be changed by course"
+msgstr "Geçirilen süre saati kursa göre değiştirilebilir"
+
+msgid "Display, on every page of a course including the learning paths, a clock showing learners the total time they have spent in the course, as counted by the course tracking. It keeps running while the learner is active and stops after the maximum inactivity time considered by the tracking."
+msgstr "Öğrenme yolları dahil bir kursun her sayfasında, kurs izlemesinin saydığı şekilde öğrenenlerin kursta geçirdiği toplam süreyi gösteren bir saat görüntüler. Öğrenen etkinken çalışmaya devam eder ve izlemenin dikkate aldığı en uzun hareketsizlik süresinden sonra durur."
+
+msgid "When enabled, teachers can choose in the course settings whether their course shows learners the time spent in the course, instead of following the platform setting."
+msgstr "Etkinleştirildiğinde öğretmenler, platform ayarını izlemek yerine kurs ayarlarından kurslarının öğrenenlere kursta geçirilen süreyi gösterip göstermeyeceğini seçebilir."
+
+msgid "Access conditions before a test"
+msgstr "Sınav öncesi erişim koşulları"
+
+msgid "Lets teachers keep a test, such as a final exam, closed until the learner has spent a minimum time in the course and has filled in a required profile field."
+msgstr "Öğretmenlerin, örneğin final sınavı gibi bir testi, öğrenen kursta asgari bir süre geçirene ve zorunlu bir profil alanını doldurana kadar kapalı tutmasına olanak tanır."
+
+msgid "You do not meet the conditions to start this test yet."
+msgstr "Bu sınava başlamak için henüz koşulları karşılamıyorsunuz."
+
+msgid "Access conditions"
+msgstr "Erişim koşulları"
+
+msgid "The learner can only start the test once these conditions are met. Teachers are not concerned."
+msgstr "Öğrenen bu koşullar karşılandıktan sonra sınava başlayabilir. Öğretmenler bundan etkilenmez."
+
+msgid "Time spent in the course, as the course reports count it. 0 sets no minimum."
+msgstr "Kurs raporlarının saydığı şekilde kursta geçirilen süre. 0 asgari süre koymaz."
+
+msgid "Minimum time in the course before starting the test (in minutes)"
+msgstr "Sınava başlamadan önce kursta asgari süre (dakika)"
+
+msgid "Profile field required before starting the test"
+msgstr "Sınava başlamadan önce zorunlu profil alanı"
+
+msgid "The learner can choose not to fill in this field"
+msgstr "Öğrenen bu alanı doldurmamayı seçebilir"
+
+msgid "Question asked to the learner, answered with Yes or No. No starts the test without the field."
+msgstr "Öğrenene sorulan, Evet veya Hayır ile yanıtlanan soru. Hayır, alan olmadan sınavı başlatır."
+
+msgid "Question asked before filling in the field"
+msgstr "Alan doldurulmadan önce sorulan soru"
+
+msgid "You must spend {0} more in this course before starting this test."
+msgstr "Bu sınava başlamadan önce bu kursta {0} daha geçirmeniz gerekir."
+
+msgid "Time spent in the course: {0} of {1}"
+msgstr "Kursta geçirilen süre: {0} / {1}"
+
+msgid "Your {0} is required to start this test."
+msgstr "Bu sınava başlamak için {0} bilginiz zorunludur."
+
+msgid "Digits only"
+msgstr "Yalnızca rakam"
+
+msgid "Please enter at least 3 digits."
+msgstr "Lütfen en az 3 rakam girin."
+
+msgid "The value could not be saved."
+msgstr "Değer kaydedilemedi."
+
+msgid "{0} h {1} min"
+msgstr "{0} sa {1} dk"
+
+msgid "Access conditions in JSON"
+msgstr "JSON olarak erişim koşulları"
+
+msgid "The saved JSON is invalid. Edit it, or save the fields above to replace it."
+msgstr "Kaydedilen JSON geçersiz. Düzenleyin veya değiştirmek için yukarıdaki alanları kaydedin."
+
+msgid "Edit the JSON"
+msgstr "JSON’u düzenle"
+
+msgid "The JSON of the access conditions must be a JSON object."
+msgstr "Erişim koşullarının JSON’u bir JSON nesnesi olmalıdır."
+
+msgid "Enable the CAS sign-in button when the server and portal URL are correctly configured."
+msgstr "Sunucu ve portal URL’si doğru yapılandırıldığında CAS oturum açma düğmesini etkinleştirin."
+
+msgid "Use false to disable automatic creation, platform to use CAS attributes, or extldap to use the configured LDAP directory."
+msgstr "Otomatik oluşturmayı devre dışı bırakmak için false, CAS özniteliklerini kullanmak için platform veya yapılandırılmış LDAP dizinini kullanmak için extldap kullanın."
+
+msgid "Select CAS1, CAS2 (default), or CAS3. TLS is always required. The legacy SAML 1.1 protocol is not supported."
+msgstr "CAS1, CAS2 (varsayılan) veya CAS3 seçin. TLS her zaman zorunludur. Eski SAML 1.1 protokolü desteklenmez."
+
+msgid "Update the first name, last name and email from the configured LDAP directory over verified LDAPS. Roles and passwords are never synchronized by CAS."
+msgstr "Doğrulanmış LDAPS üzerinden yapılandırılmış LDAP dizininden ad, soyad ve e-postayı güncelleyin. Roller ve parolalar CAS ile asla eşitlenmez."
+
+msgid "User authentication method not allowed"
+msgstr "Kullanıcı kimlik doğrulama yöntemine izin verilmiyor"
+
+msgid "Two-factor authentication is required for this account."
+msgstr "Bu hesap için iki faktörlü kimlik doğrulama zorunludur."
+
+msgid "Migration completed with warnings"
+msgstr "Taşıma uyarılarla tamamlandı"
+
+msgid "Recoverable data issues recorded:"
+msgstr "Kaydedilen kurtarılabilir veri sorunları:"
+
+msgid "Review affected content before use. The full report is available on the server at:"
+msgstr "Kullanmadan önce etkilenen içeriği gözden geçirin. Tam rapor sunucuda şu adreste mevcuttur:"
+
+msgid "Unable to summarize migration data issues. Ask the server administrator to check var/log/migration-data-issues."
+msgstr "Taşıma verisi sorunları özetlenemiyor. Sunucu yöneticisinden var/log/migration-data-issues dosyasını kontrol etmesini isteyin."
+
+msgid "Download the migration report (global administrator login required)"
+msgstr "Taşıma raporunu indirin (genel yönetici girişi gerekir)"
+
+msgid "Assign scores"
+msgstr "Puanları ata"
+
+msgid "Assign these scores to the selected questions?"
+msgstr "Bu puanlar seçili sorulara atansın mı?"
+
+msgid "Below-full-score attempts"
+msgstr "Tam puan altı denemeler"
+
+msgid "Edit classification"
+msgstr "Sınıflandırmayı düzenle"
+
+msgid "Full-score attempts"
+msgstr "Tam puanlı denemeler"
+
+msgid "Occurrences"
+msgstr "Oluşumlar"
+
+msgid "Only unused single-answer questions owned by this context can receive bulk scores."
+msgstr "Yalnızca bu bağlama ait, kullanılmayan tek cevaplı sorulara toplu puan verilebilir."
+
+msgid "Question classification updated"
+msgstr "Soru sınıflandırması güncellendi"
+
+msgid "Question scores updated"
+msgstr "Soru puanları güncellendi"
+
+msgid "Questions in test"
+msgstr "Testteki sorular"
+
+msgid "Statistics count completed, graded attempts in this course and session, using the current maximum question score. Partial scores count as below full score."
+msgstr "İstatistikler, bu ders ve oturumdaki tamamlanmış ve notlandırılmış denemeleri, sorunun geçerli maksimum puanına göre sayar. Kısmi puanlar tam puanın altında sayılır."
+
+msgid "Antivirus scan report"
+msgstr "Antivirüs tarama raporu"
+
+msgid "Enable antivirus upload scanning"
+msgstr "Yükleme antivirüs taramasını etkinleştir"
+
+msgid "Require a successful ClamAV scan for protected upload paths. Configure the daemon before enabling this setting. This setting is global for all access URLs."
+msgstr "Korumalı yükleme yolları için başarılı bir ClamAV taraması zorunlu kılın. Bu ayarı etkinleştirmeden önce arka plan hizmetini yapılandırın. Bu ayar tüm erişim URL’leri için geneldir."
+
+msgid "Infected"
+msgstr "Enfekte"
+
+msgid "Scan error"
+msgstr "Tarama hatası"
+
+msgid "Threat"
+msgstr "Tehdit"
+
+msgid "Size (bytes)"
+msgstr "Boyut (bayt)"
+
+msgid "Export includes up to 10000 matching scans. Dates are in UTC."
+msgstr "Dışa aktarma en fazla 10000 eşleşen taramayı içerir. Tarihler UTC’dir."
+
+msgid "File upload rejected by antivirus."
+msgstr "Dosya yüklemesi antivirüs tarafından reddedildi."
+
+msgid "File upload rejected: antivirus scan could not be completed."
+msgstr "Dosya yüklemesi reddedildi: antivirüs taraması tamamlanamadı."
+
+msgid "File upload rejected: antivirus audit is unavailable."
+msgstr "Dosya yüklemesi reddedildi: antivirüs denetimi kullanılamıyor."
+
+msgid "Session ID"
+msgstr "Oturum kimliği"
+
+msgid "Each row represents a scan, not necessarily a separate upload."
+msgstr "Her satır bir taramayı temsil eder; mutlaka ayrı bir yükleme değildir."
+
+msgid "Total scans"
+msgstr "Toplam tarama"
+
+msgid "No threat detected"
+msgstr "Tehdit algılanmadı"
+
+msgid "HTTP upload"
+msgstr "HTTP yüklemesi"
+
+msgid "Resource storage"
+msgstr "Kaynak depolama"
+
+msgid "Asset storage"
+msgstr "Varlık depolama"
+
+msgid "ZIP entry"
+msgstr "ZIP girişi"
+
+msgid "SCORM package"
+msgstr "SCORM paketi"
+
+msgid "SCORM entry"
+msgstr "SCORM girişi"
+
+msgid "((user_first_name)),<br /><br />You have obtained the certificate of the course ((course_title)).<br />You can view it here: ((certificate_link))"
+msgstr "((user_first_name)),<br /><br />((course_title)) dersinin sertifikasını aldınız.<br />Buradan görüntüleyebilirsiniz: ((certificate_link))"
+
+msgid "Learners who reached the minimum certification score ({0}%) are highlighted in green."
+msgstr "Minimum sertifika puanına ({0}%) ulaşan öğrenenler yeşil renkle vurgulanır."
+
+msgid "List by documents"
+msgstr "Belgelere göre listele"
+
+msgid "List by users"
+msgstr "Kullanıcılara göre listele"
+
+msgid "%s Completed"
+msgstr "%s Tamamlandı"
+
+msgid "Received invitations"
+msgstr "Alınan davetler"
+
+msgid "Quick test: %s"
+msgstr "Hızlı test: %s"
+
+msgid "Quick test: Document"
+msgstr "Hızlı test: Belge"
+
+msgid "Invitation history"
+msgstr "Davet geçmişi"
+
+msgid "No invitation history found"
+msgstr "Davet geçmişi bulunamadı"
+
+msgid "Invitation history records messages accepted by Chamilo, not confirmed email delivery."
+msgstr "Davet geçmişi, Chamilo tarafından kabul edilen iletileri kaydeder; e-posta teslimatını doğrulamaz."
+
+msgid "Additional email addresses"
+msgstr "Ek e-posta adresleri"
+
+msgid "Enter up to 50 external email addresses separated by commas, semicolons or line breaks. Existing invitations are not resent unless requested."
+msgstr "Virgül, noktalı virgül veya satır sonlarıyla ayrılmış en fazla 50 harici e-posta adresi girin. Mevcut davetler istenmedikçe yeniden gönderilmez."
+
+msgid "Automatically invite newly enrolled learners"
+msgstr "Yeni kaydolan öğrenenleri otomatik davet et"
+
+msgid "New enrollments are processed by the scheduled survey invitation command while the survey is open."
+msgstr "Yeni kayıtlar, anket açıkken zamanlanmış anket daveti komutu tarafından işlenir."
+
+msgid "Some external invitations could not be sent. Check the mail configuration and retry the failed recipients."
+msgstr "Bazı harici davetiyeler gönderilemedi. Posta yapılandırmasını kontrol edin ve başarısız alıcılar için yeniden deneyin."
+
+msgid "Subscription column in the learner sessions report"
+msgstr "Öğrenci oturumları raporunda abonelik sütunu"
+
+msgid "In the reporting page of a learner, add a column to the list of session courses to subscribe the learner to a course of the session or unsubscribe them from it, one course at a time or several at once."
+msgstr "Bir öğrencinin raporlama sayfasında, oturum dersleri listesine öğrenciyi oturumun bir dersine kaydetmek veya kaydını silmek için bir sütun ekleyin; bir seferde bir ders veya birden fazla ders."
+
+msgid "Sessions progress summary in the learner report"
+msgstr "Öğrenci raporunda oturum ilerleme özeti"
+
+msgid "In the reporting page of a learner, show the average progress in each session, the time spent during the last week with an exportable detail, and a summary of the time spent per week over the last 52 weeks."
+msgstr "Bir öğrencinin raporlama sayfasında her oturumdaki ortalama ilerlemeyi, son hafta harcanan süreyi dışa aktarılabilir ayrıntıyla ve son 52 hafta boyunca haftalık harcanan süre özetini gösterin."
+
+msgid "Show the theoretical time of courses"
+msgstr "Derslerin teorik süresini göster"
+
+msgid "Show the expected time to spend in each course next to the time actually spent, in the reporting page of a learner and in the session summary page. The expected time is read from the course extra field with the identifier 'theoretical_time', which has to be created first."
+msgstr "Bir öğrencinin raporlama sayfasında ve oturum özet sayfasında, her derste gerçekten harcanan sürenin yanında beklenen süreyi gösterin. Beklenen süre, önce oluşturulması gereken 'theoretical_time' tanımlayıcılı ders ek alanından okunur."
+
+msgid "The original calculated variables are unavailable. Existing variations are preserved if the calculation is unchanged."
+msgstr "Orijinal hesaplanan değişkenler kullanılamıyor. Hesaplama değişmediyse mevcut varyasyonlar korunur."
+
+msgid "Theoretical time"
+msgstr "Teorik süre"
+
+msgid "Synthesis"
+msgstr "Sentez"
+
+msgid "Average progress in sessions"
+msgstr "Oturumlardaki ortalama ilerleme"
+
+msgid "Time spent in courses last week"
+msgstr "Geçen hafta derslerde harcanan süre"
+
+msgid "Session progress"
+msgstr "Oturum ilerlemesi"
+
+msgid "Weekly time spent summary"
+msgstr "Haftalık harcanan süre özeti"
+
+msgid "Time report"
+msgstr "Süre raporu"
+
+msgid "Starting access date"
+msgstr "Başlangıç erişim tarihi"
+
+msgid "Ending access date"
+msgstr "Bitiş erişim tarihi"
+
+msgid "Email preview"
+msgstr "E-posta önizlemesi"
+
+msgid "This preview uses your own recipient details. Remote images and links are disabled."
+msgstr "Bu önizleme sizin alıcı bilgilerinizi kullanır. Uzak görseller ve bağlantılar devre dışıdır."
+
+msgid "The email preview is unavailable."
+msgstr "E-posta önizlemesi kullanılamıyor."
+
+msgid "Complete all learning paths before notifying the teacher."
+msgstr "Öğretmene bildirim göndermeden önce tüm öğrenme yollarını tamamlayın."
+
+msgid "No teacher is available to receive the notification."
+msgstr "Bildirimi alacak öğretmen yok."
+
+msgid "Enroll the new user as a learner (optional)."
+msgstr "Yeni kullanıcıyı öğrenci olarak kaydet (isteğe bağlı)."
+
+msgid "The user was created, but some enrollments could not be completed. Check the course and session subscriptions."
+msgstr "Kullanıcı oluşturuldu, ancak bazı kayıtlar tamamlanamadı. Ders ve oturum aboneliklerini kontrol edin."
+
+msgid "Enrollment-relative announcement"
+msgstr "Kayıta bağlı duyuru"
+
+msgid "Enrollment-relative announcements"
+msgstr "Kayıta bağlı duyurular"
+
+msgid "Add enrollment-relative announcement"
+msgstr "Kayıta bağlı duyuru ekle"
+
+msgid "Days after enrollment"
+msgstr "Kayıttan sonraki gün sayısı"
+
+msgid "Messages are scheduled from each learner’s registration date. Dates before the announcement was created are skipped."
+msgstr "Mesajlar her öğrencinin kayıt tarihinden itibaren zamanlanır. Duyurunun oluşturulmasından önceki tarihler atlanır."
+
+msgid "Enter a valid subject, message and number of days within the session duration."
+msgstr "Oturum süresi içinde geçerli bir konu, mesaj ve gün sayısı girin."
+
+msgid "Needs review"
+msgstr "İnceleme gerekli"
+
+msgid "Delete announcement and delivery history"
+msgstr "Duyuruyu ve teslimat geçmişini sil"
+
+msgid "Based on learner enrollment"
+msgstr "Öğrenci kaydına göre"
+
+msgid "Browser local time"
+msgstr "Tarayıcı yerel saati"
+
+msgid "Fixed-date announcements processed"
+msgstr "Sabit tarihli duyurular işlendi"
+
+msgid "Invalid dispatch date."
+msgstr "Geçersiz gönderim tarihi."
+
+msgid "Reference date"
+msgstr "Referans tarihi"
+
+msgid "Remove attachment"
+msgstr "Eki kaldır"
+
+msgid "Schedule type"
+msgstr "Zamanlama türü"
+
+msgid "Send pending announcements"
+msgstr "Bekleyen duyuruları gönder"
+
+msgid "Send pending announcements for this session?"
+msgstr "Bu oturum için bekleyen duyurular gönderilsin mi?"
+
+msgid "Some announcement deliveries need review."
+msgstr "Bazı duyuru teslimatlarının incelenmesi gerekiyor."
+
+msgid "Allow multiple files per submission"
+msgstr "Gönderim başına birden fazla dosyaya izin ver"
+
+msgid "Maximum number of submissions"
+msgstr "Maksimum gönderim sayısı"
+
+msgid "0 means unlimited. The platform single-submission setting takes precedence."
+msgstr "0 sınırsız anlamına gelir. Platformun tek gönderim ayarı önceliklidir."
+
+msgid "Submissions used: {0} of {1}"
+msgstr "Kullanılan gönderimler: {0} / {1}"
+
+msgid "You have reached the maximum number of submissions."
+msgstr "Maksimum gönderim sayısına ulaştınız."
+
+msgid "Select up to 10 files. Multiple files will be submitted together as one ZIP archive."
+msgstr "En fazla 10 dosya seçin. Birden fazla dosya tek bir ZIP arşivi olarak birlikte gönderilir."
+
+msgid "The file upload failed."
+msgstr "Dosya yükleme başarısız oldu."
+
+msgid "File type not allowed."
+msgstr "Dosya türüne izin verilmiyor."
+
+msgid "Multiple files are not enabled for this assignment."
+msgstr "Bu ödev için birden fazla dosya etkin değil."
+
+msgid "Select between 2 and 10 files for one submission."
+msgstr "Bir gönderim için 2 ile 10 arasında dosya seçin."
+
+msgid "ZIP uploads are not allowed by the campus upload policy."
+msgstr "ZIP yüklemelerine kampüs yükleme politikası tarafından izin verilmez."
+
+msgid "The submission archive could not be created."
+msgstr "Gönderim arşivi oluşturulamadı."
+
+msgid "Enable training follow-up emails"
+msgstr "Eğitim takip e-postalarını etkinleştir"
+
+msgid "Enable recurring training reminders on this access URL. Configure the app:send-training-follow-ups command separately. Disabled by default."
+msgstr "Bu erişim URL’sinde yinelenen eğitim hatırlatmalarını etkinleştirin. app:send-training-follow-ups komutunu ayrı olarak yapılandırın. Varsayılan olarak devre dışıdır."
+
+msgid "Training follow-up interval (days)"
+msgstr "Eğitim takip aralığı (gün)"
+
+msgid "Minimum number of days between reminders and before the first reminder after enrollment or access starts (1 to 365)."
+msgstr "Hatırlatmalar arasındaki ve kayıt veya erişim başladıktan sonra ilk hatırlatmadan önceki minimum gün sayısı (1 ile 365)."
+
+msgid "Training follow-up recipients"
+msgstr "Eğitim takip alıcıları"
+
+msgid "Remind learners with incomplete learning paths, without an issued certificate when configured, or matching either condition."
+msgstr "Eksik öğrenme yolları olan, yapılandırıldığında sertifika verilmemiş veya her iki koşula uyan öğrenenleri hatırlat."
+
+msgid "Training follow-up email subject"
+msgstr "Eğitim takip e-posta konusu"
+
+msgid "Reusable plain-text email subject. Supports the same placeholders as the email body."
+msgstr "Yeniden kullanılabilir düz metin e-posta konusu. E-posta gövdesiyle aynı yer tutucuları destekler."
+
+msgid "Training follow-up email template"
+msgstr "Eğitim takip e-posta şablonu"
+
+msgid "Reusable plain-text email body. Placeholders: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+msgstr "Yeniden kullanılabilir düz metin e-posta gövdesi. Yer tutucular: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+
+msgid "Certificate not issued"
+msgstr "Sertifika verilmedi"
+
+msgid "Either condition"
+msgstr "Her iki koşul"
+
+msgid "Question and answer forum"
+msgstr "Soru ve cevap forumu"
+
+msgid "Learners must answer before viewing other replies. Replies unlock after 30 minutes."
+msgstr "Öğrenenler diğer yanıtları görmeden önce cevap vermelidir. Yanıtlar 30 dakika sonra açılır."
+
+msgid "Other replies unlock 30 minutes after your first answer."
+msgstr "Diğer yanıtlar ilk cevabınızdan 30 dakika sonra açılır."
+
+msgid "Available at"
+msgstr "Şu saatte kullanılabilir"
+
+msgid "Answer the question first. Other replies unlock after 30 minutes."
+msgstr "Önce soruyu cevaplayın. Diğer yanıtlar 30 dakika sonra açılır."
+
+msgid "The question and answer editing window has ended."
+msgstr "Soru ve cevap düzenleme süresi sona erdi."
+
+msgid "Allow learners to edit their posts if they should be able to revise their answers during the first 30 minutes."
+msgstr "Öğrenenlerin ilk 30 dakikada cevaplarını gözden geçirebilmesi için gönderilerini düzenlemelerine izin verin."
+
+msgid "Generate audio narration for each page"
+msgstr "Her sayfa için sesli anlatım oluştur"
+
+msgid "Audio provider"
+msgstr "Ses sağlayıcısı"
+
+msgid "Audio narration supports up to five pages and 4096 characters per page. Text is sent to the selected audio provider."
+msgstr "Sesli anlatım en fazla beş sayfa ve sayfa başına 4096 karakteri destekler. Metin seçilen ses sağlayıcısına gönderilir."
+
+msgid "Select an audio provider and a maximum of five pages."
+msgstr "Bir ses sağlayıcısı ve en fazla beş sayfa seçin."
+
+msgid "The learning path was saved, but audio narration is incomplete. Generated: {0}. Missing: {1}."
+msgstr "Öğrenme yolu kaydedildi, ancak sesli anlatım tamamlanmadı. Oluşturulan: {0}. Eksik: {1}."
+
+msgid "AI-generated narration"
+msgstr "Yapay zekâ ile oluşturulan anlatım"
+
+msgid "Select words"
+msgstr "Kelimeleri seç"
+
+msgid "Not marked"
+msgstr "İşaretlenmedi"
+
+msgid "Word groups"
+msgstr "Kelime grupları"
+
+msgid "Text to classify"
+msgstr "Sınıflandırılacak metin"
+
+msgid "Choose a group, then select words. Select a marked word again to clear it."
+msgstr "Bir grup seçin, ardından kelimeleri seçin. İşaretli bir kelimeyi temizlemek için tekrar seçin."
+
+msgid "Enter one group per line and a plain text passage. Changing either clears the word selections."
+msgstr "Her satıra bir grup ve düz metin bir pasaj girin. Herhangi birini değiştirmek kelime seçimlerini temizler."
+
+msgid "Correctly marked words earn points. Incorrectly marked distractors deduct points, down to zero."
+msgstr "Doğru işaretlenen kelimeler puan kazandırır. Yanlış işaretlenen çeldiriciler puan düşürür, sıfıra kadar."
+
+msgid "Define between 1 and 8 word groups, enter 2 to 300 words and mark at least one word."
+msgstr "1 ile 8 arasında kelime grubu tanımlayın, 2 ile 300 kelime girin ve en az bir kelime işaretleyin."
+
+msgid "Identify and classify words in a text."
+msgstr "Bir metindeki kelimeleri belirleyin ve sınıflandırın."
+
+msgid "Edit this word selection question using the modern exercise editor."
+msgstr "Bu kelime seçimi sorusunu modern alıştırma düzenleyicisiyle düzenleyin."
+
+msgid "Insert GeoGebra"
+msgstr "GeoGebra ekle"
+
+msgid "GeoGebra material URL"
+msgstr "GeoGebra materyal URL’si"
+
+msgid "Enter a valid GeoGebra material URL."
+msgstr "Geçerli bir GeoGebra materyal URL’si girin."
+
+msgid "Scratch example project"
+msgstr "Scratch örnek projesi"
+
+msgid "Scratch project"
+msgstr "Scratch projesi"
+
+msgid "Preview Scratch project"
+msgstr "Scratch projesini önizle"
+
+msgid "Open in Scratch"
+msgstr "Scratch’te aç"
+
+msgid "For a Scratch assignment, add a public project link in Enrich question and ask learners to submit their own project URL."
+msgstr "Bir Scratch ödevi için, Soruyu zenginleştir’de herkese açık bir proje bağlantısı ekleyin ve öğrenenlerden kendi proje URL’lerini göndermelerini isteyin."
+
+msgid "Share your project on Scratch and paste its public project URL as your answer."
+msgstr "Projenizi Scratch’te paylaşın ve herkese açık proje URL’sini cevabınız olarak yapıştırın."
+
+msgid "Alternative formats"
+msgstr "Alternatif biçimler"
+
+msgid "Upload another version of this media file. The original file will be kept."
+msgstr "Bu medya dosyasının başka bir sürümünü yükleyin. Orijinal dosya saklanır."
+
+msgid "Format label"
+msgstr "Biçim etiketi"
+
+msgid "Upload format"
+msgstr "Yükleme biçimi"
+
+msgid "Remove the alternative formats before replacing the original file."
+msgstr "Orijinal dosyayı değiştirmeden önce alternatif biçimleri kaldırın."
+
+msgid "Require password change after administrator reset"
+msgstr "Yönetici sıfırlamasından sonra parola değişikliği zorunlu"
+
+msgid "Temporary password validity (hours)"
+msgstr "Geçici parola geçerliliği (saat)"
+
+msgid "Require a new password after an administrator creates or resets a local password in the user administration forms or CSV import."
+msgstr "Yönetici, kullanıcı yönetimi formlarında veya CSV içe aktarımında yerel bir parola oluşturduğunda veya sıfırladığında yeni bir parola zorunlu kılın."
+
+msgid "A positive value enables temporary passwords for administrative local password creation and resets. Zero disables expiration; the separate renewal setting may still require a password change."
+msgstr "Pozitif bir değer, yönetsel yerel parola oluşturma ve sıfırlamalar için geçici parolaları etkinleştirir. Sıfır, süreyi devre dışı bırakır; ayrı yenileme ayarı yine de parola değişikliği isteyebilir."
+
+msgid "This temporary password has expired. Contact an administrator or request a password reset."
+msgstr "Bu geçici parolanın süresi dolmuştur. Bir yöneticiyle iletişime geçin veya parola sıfırlama isteyin."
+
+msgid "Password change required."
+msgstr "Parola değişikliği gerekli."
+
+msgid "Choose a password different from your temporary password."
+msgstr "Geçici parolanızdan farklı bir parola seçin."
+
+msgid "Change your temporary password before continuing."
+msgstr "Devam etmeden önce geçici parolanızı değiştirin."
+
+msgid "Require 2FA for these roles"
+msgstr "Bu roller için 2FA zorunlu"
+
+msgid "JSON. Roles listed here must set up two-factor authentication before using the platform. Requires Enable 2FA. Leave empty to keep 2FA optional. Exempt service accounts explicitly."
+msgstr "JSON. Burada listelenen roller platformu kullanmadan önce iki adımlı doğrulamayı kurmalıdır. 2FA’yı Etkinleştir gerekir. 2FA’nın isteğe bağlı kalması için boş bırakın. Hizmet hesaplarını açıkça muaf tutun."
+
+msgid "Invalid JSON for required 2FA roles."
+msgstr "Zorunlu 2FA rolleri için geçersiz JSON."
+
+msgid "Required 2FA configuration must contain roles and only supported keys."
+msgstr "Zorunlu 2FA yapılandırması roller içermeli ve yalnızca desteklenen anahtarları kullanmalıdır."
+
+msgid "Invalid required 2FA roles or option types."
+msgstr "Geçersiz zorunlu 2FA rolleri veya seçenek türleri."
+
+msgid "Invalid or duplicate required 2FA role."
+msgstr "Geçersiz veya yinelenen zorunlu 2FA rolü."
+
+msgid "Invalid required 2FA exemption."
+msgstr "Geçersiz zorunlu 2FA muafiyeti."
+
+msgid "Enable 2FA must be turned on to require it for roles."
+msgstr "Roller için zorunlu kılmak üzere 2FA’yı Etkinleştir açık olmalıdır."
+
+msgid "Your role requires two-factor authentication."
+msgstr "Rolünüz iki adımlı doğrulama gerektiriyor."
+
+msgid "Regenerate recovery codes"
+msgstr "Kurtarma kodlarını yeniden oluştur"
+
+msgid "Too many authentication attempts. Try again later."
+msgstr "Çok fazla kimlik doğrulama denemesi. Daha sonra yeniden deneyin."
+
+msgid "Two-factor authentication"
+msgstr "İki adımlı doğrulama"
+
+msgid "Save these recovery codes in a safe place. Each code can be used only once."
+msgstr "Bu kurtarma kodlarını güvenli bir yerde saklayın. Her kod yalnızca bir kez kullanılabilir."
+
+msgid "Your role requires two-factor authentication. Set it up to continue."
+msgstr "Rolünüz iki adımlı doğrulama gerektiriyor. Devam etmek için kurun."
+
+msgid "QR code for your authenticator app"
+msgstr "Kimlik doğrulama uygulamanız için QR kodu"
+
+msgid "Manual setup key"
+msgstr "Manuel kurulum anahtarı"
+
+msgid "Set up two-factor authentication before"
+msgstr "Şu tarihten önce iki adımlı doğrulamayı kurun"
+
+msgid "Regenerating recovery codes invalidates all previous recovery codes."
+msgstr "Kurtarma kodlarını yeniden oluşturmak önceki tüm kurtarma kodlarını geçersiz kılar."
+
+msgid "Enter an authentication code or a recovery code."
+msgstr "Bir kimlik doğrulama kodu veya kurtarma kodu girin."
+
+msgid "Authentication code"
+msgstr "Kimlik doğrulama kodu"
+
+msgid "Remind me later"
+msgstr "Daha sonra hatırlat"
+
+msgid "Reset 2FA"
+msgstr "2FA’yı sıfırla"
+
+msgid "Two-factor authentication has been reset."
+msgstr "İki adımlı doğrulama sıfırlandı."
+
+msgid "Resetting two-factor authentication removes the current authenticator, recovery codes and remember-me tokens."
+msgstr "İki adımlı doğrulamayı sıfırlamak mevcut kimlik doğrulayıcıyı, kurtarma kodlarını ve beni hatırla jetonlarını kaldırır."
+
+msgid "Require re-enrolment"
+msgstr "Yeniden kaydı zorunlu kıl"
+
+msgid "Authentication code or recovery code"
+msgstr "Kimlik doğrulama kodu veya kurtarma kodu"
+
+msgid "Set up two-factor authentication"
+msgstr "İki adımlı doğrulamayı kur"
+
+msgid "Users matching the new role policy will be asked to set up two-factor authentication."
+msgstr "Yeni rol politikasıyla eşleşen kullanıcılardan iki adımlı doğrulamayı kurmaları istenecek."
+
+msgid "Course tool access rules"
+msgstr "Kurs aracı erişim kuralları"
+
+msgid "Optional JSON rules for forum access by course ID and private administrator-managed user extra fields. Use dedicated tool_access_ fields. All conditions must match. Platform administrators are exempt. Leave empty to disable."
+msgstr "Kurs kimliğine ve özel yönetici yönetimli kullanıcı ek alanlarına göre forum erişimi için isteğe bağlı JSON kuralları. Özel tool_access_ alanlarını kullanın. Tüm koşullar eşleşmelidir. Platform yöneticileri muaftır. Devre dışı bırakmak için boş bırakın."
+
+msgid "Invalid course tool access rules."
+msgstr "Geçersiz kurs aracı erişim kuralları."
+
+msgid "Use an existing course and a private administrator-managed tool access field of the correct type."
+msgstr "Mevcut bir kurs ve doğru türde özel yönetici yönetimli bir araç erişim alanı kullanın."
+
+msgid "You are not allowed to access this course tool."
+msgstr "Bu kurs aracına erişmenize izin verilmiyor."
+
+msgid "Allow learners to request aggregate study advice when explicitly enabled in their course."
+msgstr "Kurslarında açıkça etkinleştirildiğinde öğrenenlerin toplu çalışma tavsiyesi istemesine izin ver."
+
+msgid "Allow learners to request their own Student Success analysis"
+msgstr "Öğrenenlerin kendi Öğrenci Başarısı analizlerini istemesine izin ver"
+
+msgid "Allow teachers to read learner-requested analyses. Disabled by default for privacy."
+msgstr "Öğretmenlerin öğrenen tarafından istenen analizleri okumasına izin ver. Gizlilik için varsayılan olarak kapalıdır."
+
+msgid "Always"
+msgstr "Her zaman"
+
+msgid "Analyse my progress"
+msgstr "İlerlememi analiz et"
+
+msgid "Analysis content is retained for %s days when scheduled cleanup is enabled."
+msgstr "Zamanlanmış temizlik etkin olduğunda analiz içeriği %s gün saklanır."
+
+msgid "Analysis content is retained until you delete it."
+msgstr "Analiz içeriği siz silene kadar saklanır."
+
+msgid "Automatic"
+msgstr "Otomatik"
+
+msgid "Calendar day, week or month."
+msgstr "Takvim günü, haftası veya ayı."
+
+msgid "Completed analyses per learner and course context per quota period. Zero means unlimited."
+msgstr "Kota dönemi başına öğrenen ve ders bağlamına göre tamamlanan analizler. Sıfır sınırsız demektir."
+
+msgid "Daily usage for the current portal (UTC). Token totals may include conservative estimates for pending or unreported requests."
+msgstr "Mevcut portal için günlük kullanım (UTC). Jeton toplamları, bekleyen veya bildirilmemiş istekler için muhafazakâr tahminler içerebilir."
+
+msgid "Days to retain analysis content. Zero means keep until deleted."
+msgstr "Analiz içeriğinin saklanacağı gün sayısı. Sıfır, silinene kadar sakla demektir."
+
+msgid "Delete all my analyses"
+msgstr "Tüm analizlerimi sil"
+
+msgid "Enable learner self-service analysis"
+msgstr "Öğrenen self-servis analizini etkinleştir"
+
+msgid "Enable the course analyser before learner self-service analysis."
+msgstr "Öğrenen self-servis analizinden önce ders analizörünü etkinleştirin."
+
+msgid "Estimated requests"
+msgstr "Tahmini istekler"
+
+msgid "Generated with AI. It may contain mistakes. If something seems wrong, talk to your teacher."
+msgstr "Yapay zekâ ile oluşturuldu. Hatalar içerebilir. Bir şey yanlış görünüyorsa öğretmeninizle konuşun."
+
+msgid "High priority"
+msgstr "Yüksek öncelik"
+
+msgid "I understand"
+msgstr "Anladım"
+
+msgid "Learner analysis age threshold"
+msgstr "Öğrenen analizi yaş eşiği"
+
+msgid "Learner analysis audience"
+msgstr "Öğrenen analizi hedef kitlesi"
+
+msgid "Learner analysis cooldown minutes"
+msgstr "Öğrenen analizi bekleme süresi (dakika)"
+
+msgid "Learner analysis monthly token budget"
+msgstr "Öğrenen analizi aylık jeton bütçesi"
+
+msgid "Learner analysis quota period"
+msgstr "Öğrenen analizi kota dönemi"
+
+msgid "Learner analysis retention days"
+msgstr "Öğrenen analizi saklama günleri"
+
+msgid "Learner analysis usage"
+msgstr "Öğrenen analizi kullanımı"
+
+msgid "Learner-requested analyses"
+msgstr "Öğrenen tarafından istenen analizler"
+
+msgid "Looking at your results…"
+msgstr "Sonuçlarınıza bakılıyor…"
+
+msgid "Low priority"
+msgstr "Düşük öncelik"
+
+msgid "Maximum learner analyses"
+msgstr "Maksimum öğrenen analizi"
+
+msgid "Medium priority"
+msgstr "Orta öncelik"
+
+msgid "Minimum elapsed minutes between completed analyses."
+msgstr "Tamamlanan analizler arasında geçmesi gereken minimum dakika."
+
+msgid "My learning coach"
+msgstr "Öğrenme koçum"
+
+msgid "Optional per-portal token budget. Usage may be estimated. Zero means unlimited."
+msgstr "İsteğe bağlı portal başına jeton bütçesi. Kullanım tahmin edilebilir. Sıfır sınırsız demektir."
+
+msgid "Personal analyses are not enabled in this course."
+msgstr "Bu derste kişisel analizler etkin değil."
+
+msgid "Personal analyses are paused while you are taking a test."
+msgstr "Sınavdayken kişisel analizler duraklatılır."
+
+msgid "Please accept the current privacy notice first."
+msgstr "Lütfen önce geçerli gizlilik bildirimini kabul edin."
+
+msgid "Prepare this course for learner analyses"
+msgstr "Bu dersi öğrenen analizleri için hazırla"
+
+msgid "Privacy notice"
+msgstr "Gizlilik bildirimi"
+
+msgid "Quota period ends: %s"
+msgstr "Kota dönemi bitişi: %s"
+
+msgid "Request personal study advice based on a sample of your learning activity."
+msgstr "Öğrenme etkinliğinizin bir örneğine dayalı kişisel çalışma tavsiyesi isteyin."
+
+msgid "Share learner analyses with teachers"
+msgstr "Öğrenen analizlerini öğretmenlerle paylaş"
+
+msgid "Study tips"
+msgstr "Çalışma ipuçları"
+
+msgid "Summary"
+msgstr "Özet"
+
+msgid "The AI service configured by your institution receives aggregate activity counts and learning path progress. It does not receive your name, email, files, answers or teacher instructions."
+msgstr "Kurumunuzun yapılandırdığı yapay zekâ hizmeti, toplu etkinlik sayıları ve öğrenme yolu ilerlemesi alır. Adınızı, e-postanızı, dosyalarınızı, yanıtlarınızı veya öğretmen yönergelerini almaz."
+
+msgid "The analysis could not be completed. Please try again later."
+msgstr "Analiz tamamlanamadı. Lütfen daha sonra yeniden deneyin."
+
+msgid "The analysis is not available right now. Please try again later or ask your teacher."
+msgstr "Analiz şu anda kullanılamıyor. Lütfen daha sonra yeniden deneyin veya öğretmeninize sorun."
+
+msgid "This course is prepared for learner analyses."
+msgstr "Bu ders öğrenen analizleri için hazır."
+
+msgid "Tokens"
+msgstr "Jetonlar"
+
+msgid "Too many results. Select a shorter date range."
+msgstr "Çok fazla sonuç. Daha kısa bir tarih aralığı seçin."
+
+msgid "Topics to reinforce"
+msgstr "Pekiştirilecek konular"
+
+msgid "Try again from %s"
+msgstr "%s itibarıyla yeniden deneyin"
+
+msgid "Unlimited analyses"
+msgstr "Sınırsız analiz"
+
+msgid "Use a young learner prompt automatically, always or never."
+msgstr "Genç öğrenen istemini otomatik, her zaman veya hiç kullanma."
+
+msgid "What you're doing well"
+msgstr "İyi yaptıklarınız"
+
+msgid "You can delete your analyses from the history below. Deleting a result does not reset your quota."
+msgstr "Analizlerinizi aşağıdaki geçmişten silebilirsiniz. Bir sonucu silmek kotanızı sıfırlamaz."
+
+msgid "You have used all your analyses for this period."
+msgstr "Bu dönem için tüm analizlerinizi kullandınız."
+
+msgid "You just received an analysis. Try the suggested next steps before requesting another."
+msgstr "Az önce bir analiz aldınız. Başka bir tane istemeden önce önerilen sonraki adımları deneyin."
+
+msgid "Young learner age threshold, between 1 and 18."
+msgstr "Genç öğrenen yaş eşiği, 1 ile 18 arasında."
+
+msgid "Your analyses are not shared with teachers through course reporting."
+msgstr "Analizleriniz, ders raporlaması yoluyla öğretmenlerle paylaşılmaz."
+
+msgid "Your analysis is already being prepared…"
+msgstr "Analiziniz zaten hazırlanıyor…"
+
+msgid "Your next steps"
+msgstr "Sonraki adımlarınız"
+
+msgid "Your teacher has not prepared this course for personal analyses yet."
+msgstr "Öğretmeniniz bu dersi henüz kişisel analizler için hazırlamadı."
+
+msgid "Your teachers may see analyses created after you accept this notice."
+msgstr "Bu bildirimi kabul ettikten sonra oluşturulan analizleri öğretmenleriniz görebilir."
+
+msgid "%s analyses remaining out of %s"
+msgstr "%s analiz kaldı, toplam %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Deleting messages: %s of %s"
+msgstr "Mesajlar siliniyor: %s / %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s"
+msgstr "Silinen mesajlar: %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s. Deletion not confirmed: %s. Refresh and try again."
+msgstr "Silinen mesajlar: %s. Silme onaylanmadı: %s. Yenileyip tekrar deneyin."
 
 msgid "Too many registration attempts from your network. Please try again later."
 msgstr "Ağınızdan çok fazla kayıt denemesi yapıldı. Lütfen daha sonra tekrar deneyin."
@@ -44873,6 +46397,18 @@ msgstr "Rozet kaydedilmeye hazır"
 msgid "Select an image (upload or Badge Studio) to enable saving."
 msgstr "Kaydetmeyi etkinleştirmek için bir görsel seçin (yükleme veya Rozet Stüdyosu)."
 
+msgid "Activities audit"
+msgstr "Etkinlik denetimi"
+
+msgid "Important activities"
+msgstr "Önemli etkinlikler"
+
+msgid "Data type"
+msgstr "Veri türü"
+
+msgid "Reports catalog"
+msgstr "Raporlar kataloğu"
+
 #: assets/vue/views/admin/ActivitiesAudit.vue
 msgid "Resource"
 msgstr "Kaynak"
@@ -44893,6 +46429,18 @@ msgstr "Korumalı olay değerleri atlanır. Anahtar kelime araması korumalı ve
 msgid "IP addresses are hidden; keyword search excludes event values."
 msgstr "IP adresleri gizlenir; anahtar kelime araması olay değerlerini hariç tutar."
 
+msgid "Login attempts"
+msgstr "Giriş denemeleri"
+
+msgid "Simple IDS"
+msgstr "Basit IDS"
+
+msgid "Detection type"
+msgstr "Algılama türü"
+
+msgid "All event types"
+msgstr "Tüm olay türleri"
+
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Latest 100 records"
 msgstr "Son 100 kayıt"
@@ -44908,6 +46456,18 @@ msgstr "Hassas verileri korumak için istek URL’leri, parametreler ve yükler 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "IP addresses are hidden."
 msgstr "IP adresleri gizlenir."
+
+msgid "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
+msgstr "IDS şu anda devre dışı. Tarama etkinleştirmek için .env dosyanızda IDS_ENABLED=true ayarlayın."
+
+msgid "Events by day (last 7 days)"
+msgstr "Güne göre olaylar (son 7 gün)"
+
+msgid "Events by type (last 30 days)"
+msgstr "Türe göre olaylar (son 30 gün)"
+
+msgid "Top attacking IPs (last 30 days)"
+msgstr "En çok saldıran IP'ler (son 30 gün)"
 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Attempts by day (last 7 days)"
@@ -44937,6 +46497,9 @@ msgstr "Güne göre benzersiz IP’ler (son 30 gün)"
 msgid "Failed attempts"
 msgstr "Başarısız denemeler"
 
+msgid "Failed"
+msgstr "Başarısız"
+
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Unique IPs"
 msgstr "Benzersiz IP’ler"
@@ -44951,8 +46514,14 @@ msgstr "Bu hesap anonimleştirilsin mi? Kişisel veriler geri alınamaz şekilde
 msgid "Delete this account? The account will be marked as deleted, not permanently erased."
 msgstr "Bu hesap silinsin mi? Hesap kalıcı olarak silinmez, silindi olarak işaretlenir."
 
+msgid "Remove legal agreement"
+msgstr "Yasal anlaşmayı kaldır"
+
 msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
 msgstr "Yasal sözleşme ve geri çekme talebi kaldırılsın mı? Diğer hesap silme talepleri korunacaktır."
+
+msgid "Request type"
+msgstr "Talep türü"
 
 msgid "Requests for users shared with other portals are restricted to global administrators."
 msgstr "Diğer portallarla paylaşılan kullanıcı talepleri yalnızca genel yöneticilerle sınırlıdır."
@@ -44963,8 +46532,26 @@ msgstr "Unutulma hakkı"
 msgid "The request could not be processed. It may have changed or the action may be restricted."
 msgstr "Talep işlenemedi. Değişmiş olabilir veya işlem kısıtlanmış olabilir."
 
+msgid "User consent list"
+msgstr "Kullanıcı onay listesi"
+
+msgid "%count% file(s) could not be read (permissions) and were skipped."
+msgstr "%count% dosya okunamadı (izinler) ve atlandı."
+
 msgid "A full scan can take several minutes."
 msgstr "Tam tarama birkaç dakika sürebilir."
+
+msgid "A previous scan (started at %date%) was interrupted before it finished — the process is no longer running. You can safely start a new one."
+msgstr "Önceki bir tarama (%date% tarihinde başlatıldı) tamamlanmadan kesintiye uğradı — işlem artık çalışmıyor. Güvenle yeni bir tarama başlatabilirsiniz."
+
+msgid "A scan is currently running (started at %date%). A full scan can take several minutes; this page can be safely reloaded to check progress."
+msgstr "Şu anda bir tarama çalışıyor (%date% tarihinde başlatıldı). Tam bir tarama birkaç dakika sürebilir; ilerlemeyi kontrol etmek için bu sayfa güvenli bir şekilde yeniden yüklenebilir."
+
+msgid "Alert history"
+msgstr "Uyarı geçmişi"
+
+msgid "Alerting is currently paused for maintenance. It will automatically resume at %date%."
+msgstr "Uyarılar şu anda bakım için duraklatıldı. Otomatik olarak %date% tarihinde devam edecektir."
 
 msgid "Are you sure you want to reset the selected users passwords?"
 msgstr "Seçili kullanıcıların parolalarını sıfırlamak istediğinizden emin misiniz?"
@@ -44978,17 +46565,71 @@ msgstr "Bu işlemi yeniden denemeden önce mevcut raporu kontrol edin."
 msgid "Commonly used password detected"
 msgstr "Sık kullanılan parola tespit edildi"
 
+msgid "Currently processing"
+msgstr "Şu anda işleniyor"
+
+msgid "E-mail settings need to be configured"
+msgstr "E-posta ayarları yapılandırılmalı"
+
+msgid "Establish new baseline"
+msgstr "Yeni temel oluştur"
+
+msgid "Every scan that found something, kept even after the drift is resolved or a new baseline is established — unlike the report above, a clean scan or a rebaseline never clears this."
+msgstr "Bir şey bulunan her tarama, sapma çözülse veya yeni bir temel oluşturulsa bile saklanır — yukarıdaki rapordan farklı olarak, temiz bir tarama veya yeniden temel oluşturma bu geçmişi asla silmez."
+
+msgid "File integrity"
+msgstr "Dosya bütünlüğü"
+
+msgid "Files scanned"
+msgstr "Taranan dosyalar"
+
 msgid "Forced password reset"
 msgstr "Zorunlu parola sıfırlama"
+
+msgid "Git remote changed"
+msgstr "Git uzak deposu değiştirildi"
 
 msgid "Invalid user IDs."
 msgstr "Geçersiz kullanıcı kimlikleri."
 
+msgid "Last scan"
+msgstr "Son tarama"
+
 msgid "Leave this field empty to scan all active users."
 msgstr "Tüm etkin kullanıcıları taramak için bu alanı boş bırakın."
 
+msgid "No alert has been recorded yet."
+msgstr "Henüz hiçbir uyarı kaydedilmedi."
+
+msgid "No baseline existed yet: this scan established one. Changes will be reported starting from the next scan."
+msgstr "Henüz temel yoktu: bu tarama bir temel oluşturdu. Değişiklikler bir sonraki taramadan itibaren raporlanacaktır."
+
 msgid "No baseline exists yet. The first scan will establish one."
 msgstr "Henüz bir temel çizgi yok. İlk tarama bir tane oluşturacaktır."
+
+msgid "No changes detected since the baseline."
+msgstr "Temel ile karşılaştırıldığında değişiklik tespit edilmedi."
+
+msgid "No scan has run yet. Run one from here, or from the command line with app:file-integrity:scan."
+msgstr "Henüz tarama yapılmadı. Buradan veya app:file-integrity:scan komutuyla tarama çalıştırın."
+
+msgid "Password strength checker"
+msgstr "Şifre gücü denetleyicisi"
+
+msgid "Password to confirm pausing alerts"
+msgstr "Uyarıları duraklatmayı onaylamak için parola"
+
+msgid "Password to confirm the new baseline"
+msgstr "Yeni temeli onaylamak için parola"
+
+msgid "Pause alerting for 1 hour (for maintenance)"
+msgstr "Uyarıları 1 saatliğine duraklat (bakım için)"
+
+msgid "Pause for 1 hour"
+msgstr "1 saatliğine duraklat"
+
+msgid "Permissions changed"
+msgstr "İzinler değiştirildi"
 
 msgid "Request password change"
 msgstr "Parola değişikliği iste"
@@ -44996,20 +46637,44 @@ msgstr "Parola değişikliği iste"
 msgid "Run a new scan"
 msgstr "Yeni tarama çalıştır"
 
+msgid "Run a scan now"
+msgstr "Şimdi tarama çalıştır"
+
 msgid "Run password strength scan"
 msgstr "Parola gücü taraması çalıştır"
 
 msgid "Scanning passwords..."
 msgstr "Parolalar taranıyor..."
 
+msgid "Schedule the scan from a system crontab, for example"
+msgstr "Tarama örneğin sistem crontab'ından zamanlanabilir"
+
 msgid "Some users were skipped or the operation failed."
 msgstr "Bazı kullanıcılar atlandı veya işlem başarısız oldu."
+
+msgid "Stop"
+msgstr "Durdur"
+
+msgid "The Git remote configuration (.git/config) has changed. Verify this was expected."
+msgstr "Git uzak yapılandırması (.git/config) değişti. Bunun beklenen bir değişiklik olduğundan emin olun."
+
+msgid "The scan stopped early because a subdirectory could not be read (check file permissions). Results below may be partial."
+msgstr "Tarama erken durdu çünkü bir alt dizin okunamadı (dosya izinlerini kontrol edin). Aşağıdaki sonuçlar kısmi olabilir."
+
+msgid "This entry was truncated at capture time; see the CEF log for the complete list."
+msgstr "Bu kayıt yakalama sırasında kısaltıldı; tam liste için CEF günlüğüne bakın."
+
+msgid "This report compares the installed files (everything except var/ and .git/, though .git/config is still watched to catch a hijacked remote) against a trusted baseline, to detect unexpected additions, modifications or deletions."
+msgstr "Bu rapor, yüklü dosyaları (var/ ve .git/ hariç, ancak .git/config uzaktan ele geçirme tespiti için izlenir) güvenilir bir temel ile karşılaştırarak beklenmeyen eklemeleri, değişiklikleri veya silmeleri tespit eder."
 
 msgid "This report lists active users whose current password matches a list of commonly used passwords. The password itself is never displayed."
 msgstr "Bu rapor, mevcut parolası yaygın kullanılan parolalar listesiyle eşleşen aktif kullanıcıları listeler. Parolanın kendisi asla görüntülenmez."
 
 msgid "This scan can take time because every active user password has to be checked against a list of commonly used passwords. Passwords are never displayed."
 msgstr "Bu tarama zaman alabilir çünkü her aktif kullanıcı parolasının yaygın kullanılan parolalar listesine karşı kontrol edilmesi gerekir. Parolalar asla görüntülenmez."
+
+msgid "This will trust every current file as correct, including any unreviewed change. Continue?"
+msgstr "Bu işlem, incelenmemiş değişiklikler dahil olmak üzere tüm mevcut dosyaları doğru olarak kabul edecektir. Devam edilsin mi?"
 
 msgid "User IDs to scan"
 msgstr "Taranacak kullanıcı kimlikleri"
@@ -45023,8 +46688,17 @@ msgstr "Şimdiye kadar bulunan, yaygın kullanılan parolalara sahip kullanıcı
 msgid "Verified users"
 msgstr "Doğrulanmış kullanıcılar"
 
+msgid "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator."
+msgstr "En son raporu aşağıda inceleyebilirsiniz. Tarama çalıştırmak, uyarıları duraklatmak veya yeni bir temel oluşturmak global yönetici gerektirir."
+
+msgid "files"
+msgstr "dosyalar"
+
 msgid "Acronym"
 msgstr "Kısaltma"
+
+msgid "The sum of all values must be 100"
+msgstr "Tüm değerlerin toplamı 100 olmalıdır"
 
 msgid "This grading model is in use."
 msgstr "Bu notlandırma modeli kullanımda."
@@ -45077,6 +46751,9 @@ msgstr "Geçersiz istek parametreleri."
 msgid "Multilingual HTML documents are not supported by AI editing."
 msgstr "Çok dilli HTML belgeler YZ ile düzenleme tarafından desteklenmez."
 
+msgid "Next"
+msgstr "Sonraki"
+
 msgid "No actionable recommendations or document changes found."
 msgstr "Uygulanabilir öneri veya belge değişikliği bulunamadı."
 
@@ -45097,6 +46774,9 @@ msgstr "İnceleme bekliyor"
 
 msgid "Preview available"
 msgstr "Önizleme mevcut"
+
+msgid "Previous"
+msgstr "Önceki"
 
 msgid "Restore original version"
 msgstr "Orijinal sürümü geri yükle"
@@ -45121,6 +46801,12 @@ msgstr "En az bir öneri seçin."
 
 msgid "Selected recommendations"
 msgstr "Seçilen öneriler"
+
+msgid "Session"
+msgstr "Oturum"
+
+msgid "Status"
+msgstr "Durum"
 
 msgid "The AI analysis could not be completed."
 msgstr "YZ analizi tamamlanamadı."
@@ -45179,6 +46865,9 @@ msgstr "Orijinal belge"
 msgid "Proposed document"
 msgstr "Önerilen belge"
 
+msgid "Open document"
+msgstr "Belgeyi aç"
+
 msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
 msgstr "Analiz, yapılandırılmış %limit% bağımsız belge sınırına ulaştı. Diğer belgeler dahil edilmemiş olabilir."
 
@@ -45194,8 +46883,53 @@ msgstr "Mod: TXT (metin işleme)"
 msgid "Write your question for the AI..."
 msgstr "Yapay zekâ için sorunuzu yazın..."
 
+msgid "Navigation"
+msgstr "Yönlendirme"
+
+msgid "Documents"
+msgstr "Belgeler"
+
+msgid "AI analyzer"
+msgstr "Yapay zekâ analizörü"
+
+msgid "Course homepage"
+msgstr "Ders ana sayfası"
+
+msgid "In progress"
+msgstr "Devam ediyor"
+
+msgid "Added"
+msgstr "Eklendi"
+
+msgid "Removed"
+msgstr "Kaldırıldı"
+
 msgid "Mode: unsupported"
 msgstr "Mod: desteklenmiyor"
+
+msgid "AI provider"
+msgstr "YZ sağlayıcısı"
+
+msgid "Prompt"
+msgstr "İstem"
+
+msgid "Answer"
+msgstr "Cevap"
+
+msgid "Student linking requests"
+msgstr "Öğrenci bağlama istekleri"
+
+msgid "Linked to student"
+msgstr "Öğrenciye bağlandı"
+
+msgid "Student linking request accepted"
+msgstr "Öğrenci bağlama isteği kabul edildi"
+
+msgid "Student linking request rejected"
+msgstr "Öğrenci bağlantı talebi reddedildi"
+
+msgid "Student link removed"
+msgstr "Öğrenci bağlantısı kaldırıldı"
 
 msgid "This student linking request is no longer available."
 msgstr "Bu öğrenci bağlama isteği artık mevcut değil."
@@ -45203,26 +46937,167 @@ msgstr "Bu öğrenci bağlama isteği artık mevcut değil."
 msgid "This student is already linked to the Human Resources Manager."
 msgstr "Bu öğrenci zaten İnsan Kaynakları Yöneticisine bağlı."
 
+msgid "Request linking to student"
+msgstr "Öğrenciye bağlama isteği"
+
+msgid "Request linking with student"
+msgstr "Öğrenciyle bağlantı talebi"
+
+msgid "Link me to student"
+msgstr "Beni öğrenciye bağla"
+
+msgid "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request."
+msgstr "Yöneticilerin talebinizi inceleyip onaylayabilmesi için bağlantı talep etmek istediğiniz öğrenciyi seçin. Lütfen yönetici talebinizi yasal olarak kabul edebilmesi için öncelikle uygun idari prosedürlerin izlendiğini unutmayın."
+
+msgid "Linking request added"
+msgstr "Bağlama isteği eklendi"
+
 msgid "No new linking requests were needed."
 msgstr "Yeni bağlama isteğine gerek yoktu."
 
 msgid "Select no more than 100 students at a time."
 msgstr "Bir seferde en fazla 100 öğrenci seçin."
 
+msgid "Report role matrix"
+msgstr "Rol matrisi raporu"
+
+msgid "Report permission categories"
+msgstr "İzin kategorileri raporu"
+
+msgid "Permission"
+msgstr "İzin"
+
+msgid "Canonical URL"
+msgstr "Standart URL"
+
+msgid "Legacy URL"
+msgstr "Eski URL"
+
+msgid "Permission category"
+msgstr "İzin kategorisi"
+
+msgid "Teachers time report"
+msgstr "Öğretmen zaman raporu"
+
+msgid "Excel export"
+msgstr "Excel'e dışa aktar"
+
 msgid "Invalid date range."
 msgstr "Geçersiz tarih aralığı."
+
+msgid "Time spent between %s and %s"
+msgstr "%s ile %s arası geçirilen süre"
+
+msgid "Time report including all courses and sessions, by teacher"
+msgstr "Tüm dersler ve oturumları içeren, öğretmene göre zaman raporu"
+
+msgid "Time report for course %s"
+msgstr "%s dersi için zaman raporu"
+
+msgid "Time report for session %s"
+msgstr "%s oturumu için zaman raporu"
+
+msgid "Time report for teacher %s"
+msgstr "%s öğretmeni için zaman raporu"
+
+msgid "Tutor"
+msgstr "Eğitmen"
+
+msgid "Total time"
+msgstr "Toplam süre"
+
+msgid "Code"
+msgstr "Kurs Kod"
+
+msgid "Tutor name"
+msgstr "Eğitmen adı"
+
+msgid "Time spent in portal"
+msgstr "Portalda geçirilen süre"
+
+msgid "First login in platform"
+msgstr "Platformda ilk giriş"
+
+msgid "Latest login in platform"
+msgstr "Platformda son giriş"
 
 msgid "Number of students"
 msgstr "Öğrenci sayısı"
 
+msgid "Number of works"
+msgstr "Çalışma sayısı"
+
+msgid "Last work"
+msgstr "Son çalışma"
+
+msgid "h"
+msgstr ":"
+
+msgid "Access denied"
+msgstr "Erişim engellendi"
+
+msgid "Add"
+msgstr "Ekle"
+
+msgid "An error occurred. Please try again."
+msgstr "Bir hata oluştu. Lütfen tekrar deneyin."
+
+msgid "Back"
+msgstr "Geri"
+
+msgid "Cancel"
+msgstr "İptal"
+
+msgid "Category exists"
+msgstr "Kategori mevcut"
+
 msgid "Check the gradebook and its dependencies."
 msgstr "Not defterini ve bağımlılıklarını kontrol edin."
+
+msgid "Course"
+msgstr "Ders"
+
+msgid "Course list"
+msgstr "Ders listesi"
+
+msgid "Depends on assessments"
+msgstr "Değerlendirmelere bağlı"
+
+msgid "Detail"
+msgstr "Detay"
+
+msgid "Edit"
+msgstr "Düzenle"
+
+msgid "Gradebooks"
+msgstr "Not defterleri"
+
+msgid "Loading"
+msgstr "Yükleniyor"
 
 msgid "Mandatory courses"
 msgstr "Zorunlu dersler"
 
+msgid "Minimum number of assessments to validate"
+msgstr "Onaylamak için minimum değerlendirme sayısı"
+
+msgid "Name"
+msgstr "İsim"
+
 msgid "Name or course code"
 msgstr "Ad veya ders kodu"
+
+msgid "No"
+msgstr "Hayır"
+
+msgid "No results found"
+msgstr "Sonuç bulunamadı"
+
+msgid "Not found"
+msgstr "Bulunamadı"
+
+msgid "Number of assessments to validate in dependencies"
+msgstr "Bağımlılıklarda onaylanacak değerlendirme sayısı"
 
 msgid "Other courses"
 msgstr "Diğer dersler"
@@ -45230,8 +47105,44 @@ msgstr "Diğer dersler"
 msgid "Other courses passed"
 msgstr "Geçilen diğer dersler"
 
+msgid "Passed"
+msgstr "Geçti"
+
+msgid "Reset"
+msgstr "Sıfırla"
+
+msgid "Save"
+msgstr "Mesaj gönder"
+
+msgid "Search"
+msgstr "Arama"
+
 msgid "The required number exceeds the selected dependencies."
 msgstr "Gerekli sayı, seçilen bağımlılıkları aşıyor."
+
+msgid "This gradebook has no dependency"
+msgstr "Bu not defterinin bağımlılığı yok"
+
+msgid "Update successful"
+msgstr "Güncelleme başarılı"
+
+msgid "Users"
+msgstr "Kullanıcılar"
+
+msgid "Weight"
+msgstr "Ağırlık"
+
+msgid "Yes"
+msgstr "evet"
+
+msgid "Special exports"
+msgstr "Özel ihracatlar"
+
+msgid "Special create full backup"
+msgstr "Özel tam yedekleme oluştur"
+
+msgid "Special let me select items"
+msgstr "Özel öğeleri seçmeme izin ver"
 
 msgid "This is a very heavy operation. Run it outside normal usage hours."
 msgstr "Bu çok ağır bir işlemdir. Normal kullanım saatleri dışında çalıştırın."
@@ -45244,6 +47155,9 @@ msgstr "Bir oturum seçmek, temel ders belgelerini de dahil eder."
 
 msgid "No documents to export."
 msgstr "Dışa aktarılacak belge yok."
+
+msgid "Create a backup"
+msgstr "bir yedek oluştur"
 
 msgid "Partial score: some answers have not been reviewed yet."
 msgstr "Kısmi puan: bazı yanıtlar henüz incelenmedi."
@@ -45323,6 +47237,12 @@ msgstr "Bu alıştırmada elle notlandırılacak soru yok."
 msgid "This exercise is locked by gradebook."
 msgstr "Bu alıştırma not defteri tarafından kilitlenmiş."
 
+msgid "Assign users to URLs from CSV"
+msgstr "CSV'den kullanıcıları URL'lere ata"
+
+msgid "Remove users from URLs with a CSV file"
+msgstr "CSV dosyası ile URL'lerden kullanıcıları kaldır"
+
 msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
 msgstr "İki sütunlu bir CSV dosyası yükleyin: kullanıcı adı ve url. Her url https:// ile başlamalı ve / ile bitmelidir. Mevcut atamalar kaldırılmaz."
 
@@ -45364,3 +47284,91 @@ msgstr "Satır %s: kullanıcı '%s', '%s' adresinden kaldırıldı."
 
 msgid "Line %s: user '%s' successfully assigned to '%s'."
 msgstr "Satır %s: kullanıcı '%s' başarıyla '%s' adresine atandı."
+
+msgid "Slack"
+msgstr "Slack"
+
+msgid "Slack channel"
+msgstr "Slack kanalı"
+
+msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
+msgstr "Bu dersin bildirimleri için kanal kimliği (ör. C0123456789). Platform kanalını kullanmak için boş bırakın. Önce Slack uygulamasını kanala davet edin."
+
+msgid "this password  is too simple. Use a pass like this"
+msgstr "bu �ifre �ok basit. B�yle bir �ey �nerilir"
+
+msgid "This version will be restored. The current content stays in the history."
+msgstr "Bu sürüm geri yüklenecek. Mevcut içerik geçmişte kalır."
+
+msgid "The content has changed. Reload the page and try again."
+msgstr "İçerik değişti. Sayfayı yenileyip tekrar deneyin."
+
+msgid "Only HTML documents keep versions, from their first change on."
+msgstr "Yalnızca HTML belgeler sürüm tutar; ilk değişikliklerinden itibaren."
+
+msgid "Initial content"
+msgstr "Başlangıç içeriği"
+
+msgid "Resources with changes to their title or content. Only the text is kept: dates, settings and the work of the learners are not included."
+msgstr "Başlığı veya içeriği değişen kaynaklar. Yalnızca metin saklanır: tarihler, ayarlar ve öğrenenlerin çalışmaları dahil edilmez."
+
+msgid "Assign courses to URLs from CSV"
+msgstr "CSV ile dersleri URL’lere ata"
+
+msgid "Remove courses from URLs with a CSV file"
+msgstr "CSV dosyasıyla dersleri URL’lerden kaldır"
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
+msgstr "İki sütunlu bir CSV dosyası yükleyin: code ve url. Her url https:// ile başlamalı ve / ile bitmelidir. Mevcut atamalar kaldırılmaz."
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Only existing assignments will be removed."
+msgstr "İki sütunlu bir CSV dosyası yükleyin: code ve url. Her url https:// ile başlamalı ve / ile bitmelidir. Yalnızca mevcut atamalar kaldırılır."
+
+msgid "Are you sure you want to remove courses from URLs in batch?"
+msgstr "Dersleri URL’lerden toplu olarak kaldırmak istediğinize emin misiniz?"
+
+msgid "Back to course assignment page"
+msgstr "Ders atama sayfasına geri dön"
+
+msgid "Remove courses"
+msgstr "Dersleri kaldır"
+
+msgid "Line %s: missing course code or URL."
+msgstr "Satır %s: ders kodu veya URL eksik."
+
+msgid "Line %s: course '%s' not found."
+msgstr "Satır %s: '%s' dersi bulunamadı."
+
+msgid "Line %s: course '%s' is already assigned to '%s'."
+msgstr "Satır %s: '%s' dersi zaten '%s' adresine atanmış."
+
+msgid "Line %s: course '%s' successfully assigned to '%s'."
+msgstr "Satır %s: '%s' dersi başarıyla '%s' adresine atandı."
+
+msgid "Line %s: course '%s' removed from '%s'."
+msgstr "Satır %s: '%s' dersi '%s' adresinden kaldırıldı."
+
+msgid "Line %s: no relation found between course and URL."
+msgstr "Satır %s: ders ile URL arasında ilişki bulunamadı."
+
+msgid "Number of terms"
+msgstr "Terim sayısı"
+
+msgid "Result (edit before import)"
+msgstr "Sonuç (içe aktarmadan önce düzenleyin)"
+
+msgid "Detected terms: %s"
+msgstr "Algılanan terimler: %s"
+
+msgid "Restore default prompt"
+msgstr "Varsayılan istemi geri yükle"
+
+msgid "Errors"
+msgstr "Hatalar"
+
+msgid "Terms"
+msgstr "Terimler"
+
+msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
+msgstr "Yapay zekâ ile sözlük önerileri oluşturun, sonucu gözden geçirip/düzenleyin, ardından ders sözlüğüne aktarın."
+

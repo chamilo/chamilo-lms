@@ -44,14 +44,13 @@ Then("the administrative editor preserves other fields when I edit the title", a
   const before = await (await page.request.get(`/admin/course-edit-data/${created.id}`, { headers })).json()
   const title = `${created.title} updated`
   await page.locator('input[name="title"]').fill(title)
-  const form = page.locator("form").filter({ has: page.locator('input[name="title"]') })
   const [response] = await Promise.all([
     page.waitForResponse(
       (response) =>
         new URL(response.url()).pathname === `/admin/course-edit-action/${created.id}` &&
         response.request().method() === "POST",
     ),
-    form.locator('button[type="submit"]').click(),
+    page.locator("#save-course-changes").click(),
   ])
   expect(response.status()).toBe(200)
   expect(response.request().postDataJSON().changes).toEqual({ title })
@@ -76,12 +75,11 @@ Then("the administrative editor rejects a stale title change", async ({ page }) 
   })
   expect(concurrent.status()).toBe(200)
   await titleInput.fill(`${created.title} stale update`)
-  const form = page.locator("form").filter({ has: titleInput })
   const [response] = await Promise.all([
     page.waitForResponse(
       (response) => new URL(response.url()).pathname === endpoint && response.request().method() === "POST",
     ),
-    form.locator('button[type="submit"]').click(),
+    page.locator("#save-course-changes").click(),
   ])
   expect(response.status()).toBe(409)
   const after = await (await page.request.get(dataEndpoint, { headers })).json()

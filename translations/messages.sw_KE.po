@@ -1263,6 +1263,9 @@ msgstr "Kitufe cha mwisho wa zoezi"
 msgid "Hide question title"
 msgstr "Ficha kichwa cha swali"
 
+msgid "Hide question type"
+msgstr "Ficha aina ya swali"
+
 msgid "Question selection type"
 msgstr "Aina ya uchaguzi wa swali"
 
@@ -1382,6 +1385,9 @@ msgstr "Mwonekano wa mwezi"
 
 msgid "Weekly"
 msgstr "Kila wiki"
+
+msgid "At once"
+msgstr "Mara moja"
 
 msgid "Daily"
 msgstr "Kila siku"
@@ -2017,7 +2023,7 @@ msgid ":yes:copyright,, no:no copyright"
 msgstr ":ndiyo:nakala,, hapana:hakuna nakala"
 
 msgid ":text/plain;iso-8859-1:text/plain;iso-8859-1,, text/plain;utf-8:text/plain;utf-8,, text/html;iso-8859-1:text/html;iso-8859-1,, text/html;utf-8:text/html;utf-8,, inode/directory:Folder,, application/msword:MsWord,, application/octet-stream:Octet stream,, application/pdf:PDF,, application/postscript:PostScript,, application/rtf:RTF,, application/vnd.ms-excel:MsExcel,, application/vnd.ms-powerpoint:MsPowerpoint,, application/xml;iso-8859-1:XML;iso-8859-1,, application/xml;utf-8:XML;utf-8,, application/zip:ZIP"
-msgstr ":text/plain;iso-8859-1:text/plain;iso-8859-1,, text/plain;utf-8:text/plain;utf-8,, text/html;iso-8859-1:text/html;iso-8859-1,, text/html;utf-8:text/html;utf-8,, inode/directory:Folda,, application/msword:MsWord,, application/octet-stream:Mtiririko wa okteti,, application/pdf:PDF,, application/postscript:PostScript,, application/rtf:RTF,, application/vnd.ms-excel:MsExcel,, application/vnd.ms-powerpoint:MsPowerpoint,, application/xml;iso-8859-1:XML;iso-8859-1,, application/xml;utf-8:XML;utf-8,, application/zip:ZIP"
+msgstr ":text/plain;iso-8859-1:text/plain;iso-8859-1,, text/plain;utf-8:text/plain;utf-8,, text/html;iso-8859-1:text/html;iso-8859-1,, text/html;utf-8:text/html;utf-8,, inode/directory:Folda,, application/msword:MsWord,, application/octet-stream:Octet stream,, application/pdf:PDF,, application/postscript:PostScript,, application/rtf:RTF,, application/vnd.ms-excel:MsExcel,, application/vnd.ms-powerpoint:MsPowerpoint,, application/xml;iso-8859-1:XML;iso-8859-1,, application/xml;utf-8:XML;utf-8,, application/zip:ZIP"
 
 msgid ":exercise:exercise,,      simulation:simulation,,      questionnaire:questionnaire,,      diagram:diagram,,      figure:figure,,      graph:graf,,      index:index,,      slide:slide,,      table:table,,      narrative text:narrative text,,      exam:exam,,      experiment:experiment,,      problem statement:problem statement,,      self assessment:self assessment,,      lecture:lecture"
 msgstr ":mazoezi:mazoezi,,      uigaji:uigaji,,      dodoso:dodoso,,      mchoro:mchoro,,      picha:picha,,      grafu:grafu,,      faharasa:faharasa,,      slaidi:slaidi,,      jedwali:jedwali,,      maandishi ya hadithi:maandishi ya hadithi,,      mtihani:mtihani,,      majaribio:majaribio,,      taarifa ya tatizo:taarifa ya tatizo,,      tathmini ya kibinafsi:tathmini ya kibinafsi,,      mhadhara:mhadhara"
@@ -3674,6 +3680,9 @@ msgstr "Fungua zip"
 
 msgid "Export as SCORM"
 msgstr "Hamisha kama SCORM"
+
+msgid "Export as SCORM (offline)"
+msgstr "Hamisha kama SCORM (nje ya mtandao)"
 
 msgid "All day"
 msgstr "Siku nzima"
@@ -6386,6 +6395,9 @@ msgstr "Unda nakala kamili maalum"
 
 msgid "Special let me select items"
 msgstr "Niruhusu nichague vitu"
+
+msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
+msgstr "Hati ambazo ni rasimu (hazijachapishwa) zinajumuishwa katika uhamishaji: jina la faili yao linaishia na (#) kabla ya kiendelezi."
 
 msgid "Allow coaches to edit inside course sessions"
 msgstr "Ruhusu wakufunzi kuhariri ndani ya vipindi vya kozi"
@@ -14376,6 +14388,9 @@ msgstr "Seva yako lazima itoe maktaba zifuatazo ili kuwezesha vipengele vyote vy
 msgid "PHP version"
 msgstr "Toleo la PHP"
 
+msgid "PHP server API (how PHP is run by the web server)"
+msgstr "API ya seva ya PHP (jinsi PHP inavyoendeshwa na seva ya wavuti)"
+
 msgid "Support"
 msgstr "Msaada"
 
@@ -20591,6 +20606,9 @@ msgstr "Angalia barua pepe yako na ufuate maagizo."
 
 msgid "Link expired, please try again."
 msgstr "Kiungo kimeisha, jaribu tena."
+
+msgid "This link has expired. Please use the link in the most recent notification email."
+msgstr "Kiungo hiki kimeisha muda. Tafadhali tumia kiungo katika barua pepe ya arifa ya hivi karibuni."
 
 msgid "Instructions for the password change procedure"
 msgstr "Maagizo ya utaratibu wa kubadili nywila"
@@ -30117,6 +30135,12 @@ msgstr "Tuma maelezo ya ufikiaji kwa mtumiaji kwa barua pepe"
 msgid "Course sent to"
 msgstr "Kozi imetumwa kwa"
 
+msgid "Resend invitation"
+msgstr "Tuma tena mwaliko"
+
+msgid "Invitation resent to"
+msgstr "Mwaliko umetumwa tena kwa"
+
 msgid "An error occurred while sending the course."
 msgstr "Hitilafu imetokea wakati wa kutuma kozi."
 
@@ -32960,6 +32984,12 @@ msgstr "Kukubali mwaliko huu, utaunganishwa na mtumiaji aliyeomba kwa njia ambay
 
 msgid "Showing %d of approximately %d result(s) for %s."
 msgstr "Inaonyesha %d ya takriban %d matokeo kwa %s."
+
+msgid "%d/%d items match your search."
+msgstr "Vipengee %d/%d vinalingana na utafutaji wako."
+
+msgid "Showing %d of %d result(s) for %s."
+msgstr "Inaonyesha %d kati ya matokeo %d kwa %s."
 
 msgid "Showing %d accessible result(s) for %s."
 msgstr "Inaonyesha %d matokeo yanayopatikana kwa %s."
@@ -38352,6 +38382,9 @@ msgstr "Chagua aina ya swali ili kuunda swali."
 msgid "Click to preview"
 msgstr "Bonyeza ili kutazama mapema"
 
+msgid "Thresholds need to be set for the question validation to work."
+msgstr "Viwango vya kizingiti vinahitaji kuwekwa ili uthibitishaji wa swali ufanye kazi."
+
 msgid "Hide preview"
 msgstr "Ficha onyesho la mapema"
 
@@ -41547,8 +41580,29 @@ msgstr "Ufunguo wa uga wa ziada wa mtumiaji wa kutumia wakati wa kutafuta na kut
 msgid "JSON configuration for search prefilter fields."
 msgstr "Usanidi wa JSON kwa uga za kichujio cha awali cha utafutaji."
 
-msgid "This records the migrations your database already carries, and leaves the newer ones pending so the update can execute them. Your data is not modified."
-msgstr "Hii hurekodi uhamishaji ambao hifadhidata yako tayari ina, na huacha zile mpya zikisubiri ili sasisho liweze kuzitekeleza. Data yako haibadilishwi."
+msgid "Fill in the migration history"
+msgstr "Jaza historia ya uhamishaji"
+
+msgid "Fill in the history"
+msgstr "Jaza historia"
+
+msgid "Doctrine, which runs the updates of Chamilo, needs a record in the version table for every migration applied to the database. Chamilo 2.0 and 3.0.0 created the database without these records, so the next update would try to apply every migration again over your current database."
+msgstr "Doctrine, inayoendesha masasisho ya Chamilo, inahitaji rekodi katika jedwali la toleo kwa kila uhamishaji uliotumika kwenye hifadhidata. Chamilo 2.0 na 3.0.0 ziliunda hifadhidata bila rekodi hizi, kwa hivyo sasisho linalofuata lingejaribu kutumia kila uhamishaji tena juu ya hifadhidata yako ya sasa."
+
+msgid "Your database structure already includes the changes of %s migrations."
+msgstr "Muundo wa hifadhidata yako tayari unajumuisha mabadiliko ya uhamishaji %s."
+
+msgid "The changes of %s newer migrations are not applied yet."
+msgstr "Mabadiliko ya uhamishaji %s mapya bado hayajatumika."
+
+msgid "This action adds the %s missing records to the version table. These migrations are not executed again, and your data is not modified."
+msgstr "Kitendo hiki kinaongeza rekodi %s zinazokosekana kwenye jedwali la toleo. Uhamishaji huu hautekelezwi tena, na data yako haibadilishwi."
+
+msgid "After this action, the update applies only the %s pending migrations."
+msgstr "Baada ya kitendo hiki, sasisho linatumia tu uhamishaji %s unaosubiri."
+
+msgid "After this action, your platform is up to date, and future updates work normally."
+msgstr "Baada ya kitendo hiki, jukwaa lako linakuwa la kisasa, na masasisho ya baadaye hufanya kazi kawaida."
 
 msgid "%s migrations recorded. Your platform can now be updated normally."
 msgstr "Uhamishaji %s umerekodiwa. Jukwaa lako sasa linaweza kusasishwa kawaida."
@@ -41556,11 +41610,23 @@ msgstr "Uhamishaji %s umerekodiwa. Jukwaa lako sasa linaweza kusasishwa kawaida.
 msgid "%s migrations recorded, and %s are still pending. Run the update to execute them."
 msgstr "Uhamishaji %s umerekodiwa, na %s bado unasubiri. Endesha sasisho ili kuvitekeleza."
 
-msgid "No migration history: click to fix (or updates might break)"
-msgstr "Hakuna historia ya uhamishaji: bofya kurekebisha (au masasisho yanaweza kuharibika)"
+msgid "Migration history is empty: fill in the missing records"
+msgstr "Historia ya uhamishaji ni tupu: jaza rekodi zinazokosekana"
+
+msgid "Migration history is inconsistent: %s. Review it before you run the update"
+msgstr "Historia ya uhamishaji haiko thabiti: %s. Kagua kabla ya kuendesha sasisho"
+
+msgid "%s migrations older than the last executed one are not recorded"
+msgstr "Uhamishaji %s wa zamani kuliko uliofanywa mwisho haujarekodiwa"
+
+msgid "%s records match no migration of this version"
+msgstr "Rekodi %s hazilingani na uhamishaji wowote wa toleo hili"
 
 msgid "Migration history is recorded"
 msgstr "Historia ya uhamishaji imerekodiwa"
+
+msgid "%s migrations pending: execute them from the command line"
+msgstr "Uhamishaji %s unasubiri: utelekeze kutoka mstari wa amri"
 
 msgid "%s is present in the project root: delete it to close the upgrade endpoints"
 msgstr "%s ipo kwenye mzizi wa mradi: ifute ili kufunga vituo vya uboreshaji"
@@ -42965,10 +43031,10 @@ msgid "Evidence could not be downloaded."
 msgstr "Ushahidi haukuweza kupakuliwa."
 
 msgid "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Example fill the form activity : calculate the Body Mass Index</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Age</strong></td>            <td width=\"75%\" style=\"\">[25] years old</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Sex</strong></td>            <td style=\"\" text-align:=\"\">[M] (M or F)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Weight</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Height</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Body Mass Index</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =Weight/Size<sup>2</sup> (Cf.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> Wikipedia article</a>)</td>        </tr>    </tbody></table>"
-msgstr "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Mfano wa kujaza fomu ya shughuli : kokotoa Kielezo cha Misa ya Mwili</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Umri</strong></td>            <td width=\"75%\" style=\"\">[25] miaka</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Jinsia</strong></td>            <td style=\"\" text-align:=\"\">[M] (M au F)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Uzito</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Urefu</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Kielezo cha Misa ya Mwili</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =Uzito/Urefu<sup>2</sup> (Taz.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> makala ya Wikipedia</a>)</td>        </tr>    </tbody></table>"
+msgstr "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Mfano wa kujaza fomu ya shughuli : hesabu Kielezo cha Uzito wa Mwili</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Umri</strong></td>            <td width=\"75%\" style=\"\">[25] miaka</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Jinsia</strong></td>            <td style=\"\" text-align:=\"\">[M] (M au F)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Uzito</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Urefu</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Kielezo cha Uzito wa Mwili</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =Uzito/Urefu<sup>2</sup> (Rej.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> Makala ya Wikipedia</a>)</td>        </tr>    </tbody></table>"
 
 msgid "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Example fill the form activity : calculate the Body Mass Index</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Age</strong></td>            <td width=\"75%\" style=\"\">[25] years old</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Sex</strong></td>            <td style=\"\" text-align:=\"\">[M] (M or F)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Weight</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Height</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Body Mass Index</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =Weight/Size<sup>2</sup> (Cf.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> Wikipedia article</a>)</td>        </tr>    </tbody></table>"
-msgstr "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Mfano wa kujaza fomu ya shughuli : kokotoa Kielezo cha Misa ya Mwili</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Umri</strong></td>            <td width=\"75%\" style=\"\">[25] miaka</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Jinsia</strong></td>            <td style=\"\" text-align:=\"\">[M] (M au F)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Uzito</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Urefu</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Kielezo cha Misa ya Mwili</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =Uzito/Urefu<sup>2</sup> (Taz.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> makala ya Wikipedia</a>)</td>        </tr>    </tbody></table>"
+msgstr "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Mfano wa kujaza fomu ya shughuli : hesabu Kielezo cha Uzito wa Mwili</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Umri</strong></td>            <td width=\"75%\" style=\"\">[25] miaka</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Jinsia</strong></td>            <td style=\"\" text-align:=\"\">[M] (M au F)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Uzito</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Urefu</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Kielezo cha Uzito wa Mwili</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =Uzito/Urefu<sup>2</sup> (Rej.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> Makala ya Wikipedia</a>)</td>        </tr>    </tbody></table>"
 
 msgid "Hide IP address from reports"
 msgstr "Ficha anwani ya IP kwenye ripoti"
@@ -43176,6 +43242,1464 @@ msgstr "kozi"
 
 msgid "You have been enrolled in %s"
 msgstr "Umeandikishwa katika %s"
+
+msgid "Delete CMS pages"
+msgstr "Futa kurasa za CMS"
+
+msgid "The following page will be deleted:"
+msgstr "Ukurasa ufuatao utafutwa:"
+
+msgid "Pages in different languages are not automatically linked. Select only related pages."
+msgstr "Kurasa katika lugha tofauti haziunganishwi kiotomatiki. Chagua tu kurasa zinazohusiana."
+
+msgid "Select additional pages from other languages"
+msgstr "Chagua kurasa za ziada kutoka lugha zingine"
+
+msgid "No other language pages were found in this category."
+msgstr "Hakuna kurasa za lugha zingine zilizopatikana katika kategoria hii."
+
+msgid "Other language pages could not be loaded. You can still delete only the current page."
+msgstr "Kurasa za lugha zingine hazikuweza kupakiwa. Bado unaweza kufuta ukurasa wa sasa pekee."
+
+msgid "Selected pages to delete:"
+msgstr "Kurasa zilizochaguliwa kufutwa:"
+
+msgid "Delete selected pages"
+msgstr "Futa kurasa zilizochaguliwa"
+
+msgid "The following pages will be deleted:"
+msgstr "Kurasa zifuatazo zitafutwa:"
+
+msgid "A maximum of 100 pages can be deleted at once."
+msgstr "Upeo wa kurasa 100 unaweza kufutwa mara moja."
+
+msgid "Chart color palette"
+msgstr "Paleti ya rangi ya chati"
+
+msgid "Upload a .color file to customize chart colors in the current visual theme."
+msgstr "Pakia faili ya .color ili kubinafsisha rangi za chati katika mandhari ya sasa ya kuona."
+
+msgid "One color per line: R,G,B,Alpha (RGB 0-255, Alpha 0-100; maximum 256 colors)."
+msgstr "Rangi moja kwa kila mstari: R,G,B,Alpha (RGB 0-255, Alpha 0-100; upeo wa rangi 256)."
+
+msgid "Custom chart palette"
+msgstr "Paleti maalum ya chati"
+
+msgid "Default chart palette"
+msgstr "Paleti chaguomsingi ya chati"
+
+msgid "Upload chart palette"
+msgstr "Pakia paleti ya chati"
+
+msgid "Restore default palette"
+msgstr "Rejesha paleti chaguomsingi"
+
+msgid "Remove chart palette"
+msgstr "Ondoa paleti ya chati"
+
+msgid "Restore the default chart palette for this theme?"
+msgstr "Rejesha paleti chaguomsingi ya chati kwa mandhari hii?"
+
+msgid "Chart palette uploaded"
+msgstr "Paleti ya chati imepakuliwa"
+
+msgid "Default chart palette restored"
+msgstr "Paleti chaguomsingi ya chati imerejeshwa"
+
+msgid "Select a .color file smaller than 16 KB."
+msgstr "Chagua faili ya .color ndogo kuliko KB 16."
+
+msgid "The active visual theme has no assets directory. Install its theme files or select another theme to upload a chart palette."
+msgstr "Mandhari amilifu ya kuona haina saraka ya mali. Sakinisha faili zake za mandhari au chagua mandhari nyingine ili kupakia paleti ya chati."
+
+msgid "Selecting a color theme only previews its colors. Click 'Select as current theme' to activate it."
+msgstr "Kuchagua mandhari ya rangi hutoa onyesho la awali la rangi zake pekee. Bofya 'Chagua kama mandhari ya sasa' ili kuiwasha."
+
+msgid "Chart palettes and logos belong to the active visual theme, not the previewed color theme."
+msgstr "Paleti za chati na nembo ni za mandhari ya kuona iliyowashwa, si mandhari ya rangi iliyoonyeshwa awali."
+
+msgid "Color theme (preview)"
+msgstr "Mandhari ya rangi (onyesho la awali)"
+
+msgid "The themes storage is not writable. Check its file permissions before saving."
+msgstr "Hifadhi ya mandhari haiwezi kuandikwa. Angalia ruhusa za faili yake kabla ya kuhifadhi."
+
+msgid "The recording will be saved with the correction."
+msgstr "Rekodi itahifadhiwa pamoja na marekebisho."
+
+msgid "Create linked exercise"
+msgstr "Unda zoezi lililounganishwa"
+
+msgid "Questions will be shared between both exercises. Editing a shared question affects both exercises. Continue?"
+msgstr "Maswali yatashirikiwa kati ya mazoezi yote mawili. Kuhariri swali lililoshirikiwa huathiri mazoezi yote mawili. Endelea?"
+
+msgid "Linked exercise created"
+msgstr "Zoezi lililounganishwa limeundwa"
+
+msgid "My Files: total storage quota per user (MB)"
+msgstr "Faili Zangu: kiwango cha jumla cha hifadhi kwa kila mtumiaji (MB)"
+
+msgid "Maximum total size in MB of personal files owned by each user. 0 means unlimited. This does not affect course quotas or BuyCourses benefits."
+msgstr "Ukubwa wa juu wa jumla kwa MB wa faili binafsi zinazomilikiwa na kila mtumiaji. 0 inamaanisha bila kikomo. Hii haiathiri viwango vya kozi wala manufaa ya BuyCourses."
+
+msgid "Dropbox: total storage quota per user (MB)"
+msgstr "Dropbox: kiwango cha jumla cha hifadhi kwa kila mtumiaji (MB)"
+
+msgid "Maximum combined size of files uploaded by one user across courses. 0 means unlimited. Recipients do not incur a second charge."
+msgstr "Ukubwa wa juu wa pamoja wa faili zilizopakiwa na mtumiaji mmoja katika kozi. 0 inamaanisha bila kikomo. Wapokeaji hawatozwi mara ya pili."
+
+msgid "Dropbox: total storage quota per course (MB)"
+msgstr "Dropbox: kiwango cha jumla cha hifadhi kwa kila kozi (MB)"
+
+msgid "Maximum combined size of Dropbox files for one course, including sessions. 0 means unlimited. Separate from the Documents course quota."
+msgstr "Ukubwa wa juu wa pamoja wa faili za Dropbox kwa kozi moja, ikijumuisha vipindi. 0 inamaanisha bila kikomo. Tofauti na kiwango cha kozi cha Nyaraka."
+
+msgid "Dropbox storage quotas are enabled. Please upload files from the new Dropbox interface."
+msgstr "Viwango vya hifadhi vya Dropbox vimewashwa. Tafadhali pakia faili kutoka kiolesura kipya cha Dropbox."
+
+msgid "Your Dropbox storage quota has been reached. Delete some sent files or contact an administrator to increase the limit."
+msgstr "Kiwango chako cha hifadhi cha Dropbox kimefikiwa. Futa baadhi ya faili zilizotumwa au wasiliana na msimamizi ili kuongeza kikomo."
+
+msgid "The Dropbox storage quota for this course has been reached. Delete some sent files or contact a teacher or administrator."
+msgstr "Kiwango cha hifadhi cha Dropbox cha kozi hii kimefikiwa. Futa baadhi ya faili zilizotumwa au wasiliana na mwalimu au msimamizi."
+
+msgid "This file exceeds the maximum size allowed for Dropbox. Choose a smaller file."
+msgstr "Faili hii inazidi ukubwa wa juu unaoruhusiwa kwa Dropbox. Chagua faili ndogo zaidi."
+
+msgid "Show maximum score per question during the test"
+msgstr "Onyesha alama ya juu kwa kila swali wakati wa jaribio"
+
+msgid "Expired certificates"
+msgstr "Vyeti vilivyoisha muda"
+
+msgid "Disable account"
+msgstr "Zima akaunti"
+
+msgid "Disable selected accounts"
+msgstr "Zima akaunti zilizochaguliwa"
+
+msgid "Are you sure you want to disable the selected accounts?"
+msgstr "Je, una uhakika unataka kuzima akaunti zilizochaguliwa?"
+
+msgid "Disabled users cannot sign in until an administrator reactivates their account."
+msgstr "Watumiaji waliozimwa hawawezi kuingia hadi msimamizi awashe tena akaunti yao."
+
+msgid "SVG only (maximum 256 KB)"
+msgstr "SVG pekee (kiwango cha juu 256 KB)"
+
+msgid "The web updater must temporarily write to the whole Chamilo installation at %s to replace application code. Grant the web server write access only for the update, then restore restricted ownership and permissions. Do not use chmod 777."
+msgstr "Kisasaisha cha wavuti lazima kiandike kwa muda kwenye usakinishaji wote wa Chamilo katika %s ili kubadilisha msimbo wa programu. Toa ufikiaji wa kuandika kwa seva ya wavuti kwa sasisho pekee, kisha rejesha umiliki na ruhusa zilizozuiliwa. Usitumie chmod 777."
+
+msgid "Example Linux command (review before running): %s"
+msgstr "Mfano wa amri ya Linux (kagua kabla ya kuendesha): %s"
+
+msgid "Composer dependencies have changed or vendor/autoload.php is missing. The web updater deliberately preserves vendor/ and cannot finish this update without matching PHP dependencies. Deploy them separately as the deployment owner; do not run Composer as the web server user."
+msgstr "Utegemezi wa Composer umebadilika au vendor/autoload.php haipo. Kisasaisha cha wavuti huhifadhi vendor/ kimakusudi na hakiwezi kukamilisha sasisho hili bila utegemezi wa PHP unaolingana. Zisambaze kando kama mmiliki wa usambazaji; usiendezeshe Composer kama mtumiaji wa seva ya wavuti."
+
+msgid "The staged update does not contain compiled frontend entrypoints. Use a release package with public/build assets; Yarn is not required on a correctly packaged production server."
+msgstr "Sasisho lililotayarishwa halina sehemu za kuingia za frontend zilizokusanywa. Tumia kifurushi cha toleo chenye mali za public/build; Yarn haitakiwi kwenye seva ya uzalishaji iliyofungashwa vizuri."
+
+msgid "The update package requires additional deployment steps before the installation can be considered complete. Review the warnings and install a complete release package."
+msgstr "Kifurushi cha sasisho kinahitaji hatua za ziada za usambazaji kabla usakinishaji uweze kuchukuliwa kuwa umekamilika. Kagua maonyo na usakinishe kifurushi kamili cha toleo."
+
+msgid "The PHP CLI used by the web updater is missing the mbstring extension (mb_ord, mb_strlen or mb_detect_encoding). Install or enable mbstring for the CLI PHP version, check php --ini and php -m, then retry cache:clear."
+msgstr "PHP CLI inayotumiwa na kisasaisha cha wavuti inakosa kiendelezi cha mbstring (mb_ord, mb_strlen au mb_detect_encoding). Sakinisha au washa mbstring kwa toleo la PHP la CLI, angalia php --ini na php -m, kisha jaribu tena cache:clear."
+
+msgid "Temporary update permissions"
+msgstr "Ruhusa za muda za sasisho"
+
+msgid "The web server must temporarily write to the Chamilo code to apply this update. Review the actual installation path and account before running commands. Never use chmod 777."
+msgstr "Seva ya wavuti lazima iandike kwa muda kwenye msimbo wa Chamilo ili kutumia sasisho hili. Kagua njia halisi ya usakinishaji na akaunti kabla ya kuendesha amri. Kamwe usitumie chmod 777."
+
+msgid "Restore permissions after the update"
+msgstr "Rejesha ruhusa baada ya sasisho"
+
+msgid "These commands use the original root and var directory owners captured at the first apply-plan check. They are examples only: do not run recursive ownership changes on installations with mixed file ownership. Restore ACLs and file modes separately if necessary."
+msgstr "Amri hizi hutumia wamiliki asilia wa mzizi na saraka ya var walionaswa katika ukaguzi wa kwanza wa apply-plan. Ni mifano pekee: usiendezeshe mabadiliko ya umiliki ya kurudia kwenye usakinishaji wenye umiliki mchanganyiko wa faili. Rejesha ACL na modi za faili kando ikiwa ni lazima."
+
+msgid "The original ownership snapshot could not be saved. Record ownership manually before changing permissions."
+msgstr "Picha ya asili ya umiliki haikuweza kuhifadhiwa. Rekodi umiliki kwa mikono kabla ya kubadilisha ruhusa."
+
+msgid "Only use these example commands if the installation originally had uniform ownership. Restore any mixed ownership or ACLs from your own backup."
+msgstr "Tumia amri hizi za mfano tu ikiwa usakinishaji awali ulikuwa na umiliki sare. Rejesha umiliki mchanganyiko wowote au ACL kutoka chelezo chako mwenyewe."
+
+msgid "Database migrations can modify the database. Select them only after confirming backups and permissions."
+msgstr "Uhamishaji wa hifadhidata unaweza kurekebisha hifadhidata. Zichague tu baada ya kuthibitisha chelezo na ruhusa."
+
+msgid "These commands can modify the cache or the database. Confirm backups before continuing."
+msgstr "Amri hizi zinaweza kurekebisha cache au hifadhidata. Thibitisha chelezo kabla ya kuendelea."
+
+msgid "I understand that database migrations can modify the database."
+msgstr "Naelewa kuwa uhamishaji wa hifadhidata unaweza kurekebisha hifadhidata."
+
+msgid "Post-apply actions are blocked because the release package readiness checks failed. Resolve those errors and review post-apply checks again."
+msgstr "Vitendo vya baada ya kutumia vimezuiwa kwa sababu ukaguzi wa utayari wa kifurushi cha toleo umeshindwa. Tatua hitilafu hizo na kagua tena ukaguzi wa baada ya kutumia."
+
+msgid "The import finished, but some content could not be restored: %s"
+msgstr "Uingizaji umekamilika, lakini baadhi ya maudhui hayakuweza kurejeshwa: %s"
+
+msgid "SCORM learning paths were not imported. To import them, enable SCORM import within course import in the learning path settings."
+msgstr "Njia za kujifunza za SCORM hazikuingizwa. Ili kuziingiza, washa uingizaji wa SCORM ndani ya uingizaji wa kozi katika mipangilio ya njia ya kujifunza."
+
+msgid "Number of users by language"
+msgstr "Idadi ya watumiaji kwa lugha"
+
+msgid "All languages"
+msgstr "Lugha zote"
+
+msgid "Select a ZIP file smaller than 10 MB."
+msgstr "Chagua faili ya ZIP ndogo kuliko 10 MB."
+
+msgid "Color theme imported"
+msgstr "Mandhari ya rangi imewekwa"
+
+msgid "Theme renamed"
+msgstr "Mandhari imebadilishwa jina"
+
+msgid "Delete color theme"
+msgstr "Futa mandhari ya rangi"
+
+msgid "Delete this theme permanently? This is only possible when it is not in use."
+msgstr "Futa mandhari hii kabisa? Hii inawezekana tu inapokuwa haitumiki."
+
+msgid "Theme deleted"
+msgstr "Mandhari imefutwa"
+
+msgid "Import color theme ZIP"
+msgstr "Ingiza ZIP ya mandhari ya rangi"
+
+msgid "New theme name"
+msgstr "Jina jipya la mandhari"
+
+msgid "Import theme ZIP"
+msgstr "Ingiza ZIP ya mandhari"
+
+msgid "Export theme ZIP"
+msgstr "Hamisha ZIP ya mandhari"
+
+msgid "Rename theme"
+msgstr "Badilisha jina la mandhari"
+
+msgid "Delete theme"
+msgstr "Futa mandhari"
+
+msgid "Certificates whose validity period has ended."
+msgstr "Vyeti ambavyo muda wake wa uhalali umeisha."
+
+msgid "External ID"
+msgstr "Kitambulisho cha nje"
+
+msgid "Generate TXT"
+msgstr "Tengeneza TXT"
+
+msgid "Generate XLSX"
+msgstr "Tengeneza XLSX"
+
+msgid "Allow inviting non-friends to social groups"
+msgstr "Ruhusu kualika wasio marafiki kwenye vikundi vya kijamii"
+
+msgid "By default (off), the admin or moderator of a social group can only invite their own friends to it. Enable this to let them invite any user of the platform."
+msgstr "Kwa chaguo-msingi (imezimwa), msimamizi au mratibu wa kikundi cha kijamii anaweza kualika marafiki zake pekee. Wezesha hii ili waruhusiwe kualika mtumiaji yeyote wa jukwaa."
+
+msgid "Some of the selected users cannot be invited and were skipped"
+msgstr "Baadhi ya watumiaji waliochaguliwa hawawezi kualikwa na wamerukwa"
+
+msgid "Your first message in this thread must contain at least %d words (currently %d)."
+msgstr "Ujumbe wako wa kwanza katika mtiririko huu lazima uwe na angalau maneno %d (kwa sasa %d)."
+
+msgid "Your next messages in this thread must contain at least %d words (currently %d)."
+msgstr "Ujumbe wako unaofuata katika mtiririko huu lazima uwe na angalau maneno %d (kwa sasa %d)."
+
+msgid "Share of the thread's posts"
+msgstr "Sehemu ya machapisho ya mtiririko"
+
+msgid "AI course analyzer is disabled for this course."
+msgstr "Kichanganuzi cha kozi cha AI kimezimwa kwa kozi hii."
+
+msgid "AI-assisted skills mapping"
+msgstr "Ramani ya ujuzi kwa msaada wa AI"
+
+msgid "Add selected skills to referential and Gradebook"
+msgstr "Ongeza ujuzi uliochaguliwa kwenye rejea na Gradebook"
+
+msgid "Analyzing course, please wait…"
+msgstr "Inachanganua kozi, tafadhali subiri…"
+
+msgid "Back to AI course analyzer"
+msgstr "Rudi kwenye kichanganuzi cha kozi cha AI"
+
+msgid "Course content and existing skills may be sent to an external AI provider. Only continue if sharing is authorized."
+msgstr "Maudhui ya kozi na ujuzi uliopo yanaweza kutumwa kwa mtoa huduma wa AI wa nje. Endelea tu ikiwa kushiriki kumeruhusiwa."
+
+msgid "Criteria"
+msgstr "Vigezo"
+
+msgid "Existing skill"
+msgstr "Ujuzi uliopo"
+
+msgid "Match course content with existing skills or propose new skills for administrator approval."
+msgstr "Linganisha maudhui ya kozi na ujuzi uliopo au pendekeza ujuzi mpya kwa idhini ya msimamizi."
+
+msgid "New skill"
+msgstr "Ujuzi mpya"
+
+msgid "Only a platform administrator can create new skills."
+msgstr "Msimamizi wa jukwaa pekee ndiye anayeweza kuunda ujuzi mpya."
+
+msgid "Parent skill"
+msgstr "Ujuzi mzazi"
+
+msgid "Review all suggestions before adding skills. AI suggestions never change the referential automatically."
+msgstr "Kagua mapendekezo yote kabla ya kuongeza ujuzi. Mapendekezo ya AI hayabadilishi rejea kiotomatiki."
+
+msgid "Review suggested skills"
+msgstr "Kagua ujuzi uliopendekezwa"
+
+msgid "Suggest skills for this course"
+msgstr "Pendekeza ujuzi kwa kozi hii"
+
+msgid "The selected session is used for analysis. Approved skills are attached to the main course Gradebook."
+msgstr "Kipindi kilichochaguliwa kinatumika kwa uchanganuzi. Ujuzi ulioidhinishwa unaambatanishwa na Gradebook kuu ya kozi."
+
+msgid "You can review suggestions, but you do not have permission to assign skills to Gradebook."
+msgstr "Unaweza kukagua mapendekezo, lakini huna ruhusa ya kugawa ujuzi kwenye Gradebook."
+
+msgid "Invalid JSON syntax"
+msgstr "Sintaksia batili ya JSON"
+
+msgid "Conversations"
+msgstr "Mazungumzo"
+
+msgid "Published and archived trees are read-only. To make changes, duplicate the tree, edit the new draft, and publish it. Publishing a new tree automatically archives the previously published tree for the same portal."
+msgstr "Miti iliyochapishwa na iliyohifadhiwa kwenye kumbukumbu ni ya kusoma tu. Ili kufanya mabadiliko, nakili mti, hariri rasimu mpya, kisha uchapishe. Kuchapisha mti mpya huhifadhi kiotomatiki mti uliochapishwa awali kwa lango lile lile."
+
+msgid "Use View conversations on any tree to review its conversation logs, even when the count is zero."
+msgstr "Tumia Angalia mazungumzo kwenye mti wowote ili kukagua kumbukumbu zake za mazungumzo, hata idadi ikiwa sifuri."
+
+msgid "Download an example file, edit its questions and options, then import it. The examples work without an existing ticket project; add ticket escalation after importing if needed."
+msgstr "Pakua faili ya mfano, hariri maswali na chaguo zake, kisha uingize. Mifano hufanya kazi bila mradi wa tiketi uliopo; ongeza uongezekaji wa tiketi baada ya kuingiza ikiwa inahitajika."
+
+msgid "Download JSON example"
+msgstr "Pakua mfano wa JSON"
+
+msgid "Download CSV example"
+msgstr "Pakua mfano wa CSV"
+
+msgid "Page backgrounds"
+msgstr "Mandhari ya kurasa"
+
+msgid "Images shown at the bottom of some pages, repeated horizontally. Upload a PNG, JPEG or WebP image (2 MB maximum) to replace one, or hide it."
+msgstr "Picha zinazoonyeshwa chini ya baadhi ya kurasa, zikirudiwa kwa mlalo. Pakia picha ya PNG, JPEG au WebP (kiwango cha juu MB 2) ili kubadilisha moja, au uifiche."
+
+msgid "Uploaded image"
+msgstr "Picha iliyopakiwa"
+
+msgid "Image of the theme"
+msgstr "Picha ya mandhari"
+
+msgid "Restore the image of the theme"
+msgstr "Rejesha picha ya mandhari"
+
+msgid "Select a PNG, JPEG or WebP image smaller than 2 MB."
+msgstr "Chagua picha ya PNG, JPEG au WebP ndogo kuliko MB 2."
+
+msgid "Delete the uploaded image and restore the image of the theme?"
+msgstr "Futa picha iliyopakiwa na urejeshe picha ya mandhari?"
+
+msgid "Theme image restored"
+msgstr "Picha ya mandhari imerejeshwa"
+
+msgid "Login page (visitors who are not signed in)"
+msgstr "Ukurasa wa kuingia (wageni ambao hawajaingia"
+
+msgid "Interface of signed-in users"
+msgstr "Kiolesura cha watumiaji walioingia"
+
+msgid "Too many results. Please refine your search."
+msgstr "Matokeo mengi mno. Tafadhali boresha utafutaji wako."
+
+msgid "Password fortress: visual preview"
+msgstr "Ngome ya nenosiri: hakikisho la kuona"
+
+msgid "Try an example password to explore the visual indicator. Do not enter a real password here."
+msgstr "Jaribu nenosiri la mfano ili kuchunguza kiashiria cha kuona. Usiweke nenosiri halisi hapa."
+
+msgid "Example password"
+msgstr "Nenosiri la mfano"
+
+msgid "Show or hide example password"
+msgstr "Onyesha au ficha nenosiri la mfano"
+
+msgid "Illustration only. Passwords are not submitted or stored, and the existing security rules still apply."
+msgstr "Mfano tu. Manenosiri hayawasilishwi wala kuhifadhiwa, na sheria za usalama zilizopo bado zinatumika."
+
+msgid "Illustration only. The configured password policy is enforced by the existing form validation."
+msgstr "Mfano tu. Sera ya nenosiri iliyosanidiwa inatekelezwa na uthibitishaji wa fomu uliopo."
+
+msgid "Unprotected"
+msgstr "Bila ulinzi"
+
+msgid "Fence"
+msgstr "Uzio"
+
+msgid "Palisade"
+msgstr "Palisadi"
+
+msgid "Stone walls"
+msgstr "Kuta za mawe"
+
+msgid "Castle"
+msgstr "Ngome"
+
+msgid "Fortified castle"
+msgstr "Ngome iliyoimarishwa"
+
+msgid "Visual guide only"
+msgstr "Mwongozo wa kuona tu"
+
+msgid "Treasure stolen"
+msgstr "Hazina imeibiwa"
+
+msgid "Attack blocked"
+msgstr "Shambulio limezuiwa"
+
+msgid "Automation"
+msgstr "Otomatiki"
+
+msgid "Configure actions to run when the course opens or closes."
+msgstr "Sanidi vitendo vitakavyoendeshwa kozi inapofunguliwa au kufungwa."
+
+msgid "Course opens now"
+msgstr "Kozi inafunguka sasa"
+
+msgid "Course ends now"
+msgstr "Kozi inaisha sasa"
+
+msgid "Add action"
+msgstr "Ongeza kitendo"
+
+msgid "Configured actions"
+msgstr "Vitendo vilivyosanidiwa"
+
+msgid "No actions configured"
+msgstr "Hakuna vitendo vilivyosanidiwa"
+
+msgid "Make content visible"
+msgstr "Fanya maudhui yaonekane"
+
+msgid "Make content invisible"
+msgstr "Fanya maudhui yasionekane"
+
+msgid "Send survey invitation"
+msgstr "Tuma mwaliko wa uchunguzi"
+
+msgid "Send certificates to students"
+msgstr "Tuma vyeti kwa wanafunzi"
+
+msgid "Change course visibility"
+msgstr "Badilisha mwonekano wa kozi"
+
+msgid "Execute the configured course actions now? Completed actions will not run again."
+msgstr "Tekeleza sasa vitendo vya kozi vilivyosanidiwa? Vitendo vilivyokamilika havitaendeshwa tena."
+
+msgid "Unable to load automation"
+msgstr "Imeshindwa kupakia otomatiki"
+
+msgid "Automation action failed"
+msgstr "Kitendo cha otomatiki kimeshindwa"
+
+msgid "pending"
+msgstr "inasubiri"
+
+msgid "running"
+msgstr "inaendeshwa"
+
+msgid "success"
+msgstr "imefaulu"
+
+msgid "This action is already configured."
+msgstr "Kitendo hiki tayari kimesanidiwa."
+
+msgid "Personality survey"
+msgstr "Uchunguzi wa utu"
+
+msgid "Personality surveys use preference categories and do not generate grades."
+msgstr "Uchunguzi wa utu hutumia kategoria za mapendeleo na hautoi alama."
+
+msgid "Personality categories"
+msgstr "Kategoria za utu"
+
+msgid "Define preference categories before adding personality questions. Each answer option must belong to a category."
+msgstr "Fafanua kategoria za mapendeleo kabla ya kuongeza maswali ya utu. Kila chaguo la jibu lazima liwe katika kategoria."
+
+msgid "Personality category"
+msgstr "Kategoria ya utu"
+
+msgid "Select a personality category for every answer option. The survey will display a preference profile, not a grade."
+msgstr "Chagua kategoria ya utu kwa kila chaguo la jibu. Uchunguzi utaonyesha wasifu wa mapendeleo, si alama."
+
+msgid "Every personality option must have a valid category."
+msgstr "Kila chaguo la utu lazima liwe na kategoria halali."
+
+msgid "Could not add category"
+msgstr "Imeshindwa kuongeza kategoria"
+
+msgid "Category choice"
+msgstr "Chaguo la kategoria"
+
+msgid "Most / least agreement"
+msgstr "Makubaliano mengi / machache"
+
+msgid "Agreement scale"
+msgstr "Kiwango cha makubaliano"
+
+msgid "Preference ranking"
+msgstr "Upangaji wa mapendeleo"
+
+msgid "Survey type"
+msgstr "Aina ya uchunguzi"
+
+msgid "Preference scores are descriptive, not grades or a clinical assessment."
+msgstr "Alama za mapendeleo ni za kuelezea, si alama za darasa wala tathmini ya kliniki."
+
+msgid "Preference score"
+msgstr "Alama ya upendeleo"
+
+msgid "Your personality profile"
+msgstr "Wasifu wako wa utu"
+
+msgid "Personality profile — all learners"
+msgstr "Wasifu wa utu — wanafunzi wote"
+
+msgid "Most like me"
+msgstr "Inafanana nami zaidi"
+
+msgid "Least like me"
+msgstr "Haifanani nami kabisa"
+
+msgid "Use the arrows to rank these options from most to least preferred."
+msgstr "Tumia mishale kupanga chaguo hizi kutoka zinazopendwa zaidi hadi zinazopendwa kidogo."
+
+msgid "Select rating"
+msgstr "Chagua ukadiriaji"
+
+msgid "Download configuration for debugging"
+msgstr "Pakua usanidi kwa ajili ya utatuzi"
+
+msgid "The download excludes confidential values. Review the file before sharing it."
+msgstr "Upakuaji haujumuishi thamani za siri. Kagua faili kabla ya kuishiriki."
+
+msgid "The selected file is empty."
+msgstr "Faili iliyochaguliwa ni tupu."
+
+msgid "ZIP uploads are unavailable on this server."
+msgstr "Upakiaji wa ZIP haupatikani kwenye seva hii."
+
+msgid "The selected ZIP file is invalid."
+msgstr "Faili ya ZIP iliyochaguliwa si halali."
+
+msgid "The selected ZIP file contains no non-empty files."
+msgstr "Faili ya ZIP iliyochaguliwa haina faili zisizo tupu."
+
+msgid "Teachers can use JavaScript in WYSIWYG editors"
+msgstr "Walimu wanaweza kutumia JavaScript katika wahariri wa WYSIWYG"
+
+msgid "When disabled, apply the teacher HTMLPurifier profile to content that was explicitly marked as trusted teacher HTML. Scripts and unsafe HTML attributes are removed from those paths. This is a global setting for all access URLs."
+msgstr "Ikiwa imezimwa, tumia wasifu wa HTMLPurifier wa mwalimu kwa maudhui yaliyowekwa wazi kama HTML ya mwalimu inayoaminika. Skripti na sifa zisizo salama za HTML huondolewa kutoka njia hizo. Hii ni mpangilio wa kimataifa kwa URL zote za ufikiaji."
+
+msgid "Already attempted"
+msgstr "Tayari imejaribiwa"
+
+msgid "Show learners the time spent in the course"
+msgstr "Waonyeshe wanafunzi muda waliotumia katika kozi"
+
+msgid "Time spent clock can be changed by course"
+msgstr "Saa ya muda uliotumika inaweza kubadilishwa kwa kila kozi"
+
+msgid "Display, on every page of a course including the learning paths, a clock showing learners the total time they have spent in the course, as counted by the course tracking. It keeps running while the learner is active and stops after the maximum inactivity time considered by the tracking."
+msgstr "Onyesha, kwenye kila ukurasa wa kozi ikiwa ni pamoja na njia za kujifunza, saa inayoonyesha wanafunzi jumla ya muda waliotumia katika kozi, kama inavyohesabiwa na ufuatiliaji wa kozi. Inaendelea kukimbia wakati mwanafunzi yuko hai na husimama baada ya muda wa juu wa kutokuwa hai unaozingatiwa na ufuatiliaji."
+
+msgid "When enabled, teachers can choose in the course settings whether their course shows learners the time spent in the course, instead of following the platform setting."
+msgstr "Ikiwa imewezeshwa, walimu wanaweza kuchagua katika mipangilio ya kozi kama kozi yao inaonyesha wanafunzi muda waliotumia katika kozi, badala ya kufuata mpangilio wa jukwaa."
+
+msgid "Access conditions before a test"
+msgstr "Masharti ya ufikiaji kabla ya mtihani"
+
+msgid "Lets teachers keep a test, such as a final exam, closed until the learner has spent a minimum time in the course and has filled in a required profile field."
+msgstr "Inawawezesha walimu kuweka mtihani, kama mtihani wa mwisho, umefungwa hadi mwanafunzi atumie muda wa chini katika kozi na ajaze sehemu ya wasifu inayohitajika."
+
+msgid "You do not meet the conditions to start this test yet."
+msgstr "Bado hukidhi masharti ya kuanza mtihani huu."
+
+msgid "Access conditions"
+msgstr "Masharti ya ufikiaji"
+
+msgid "The learner can only start the test once these conditions are met. Teachers are not concerned."
+msgstr "Mwanafunzi anaweza kuanza mtihani tu mara masharti haya yatakapotimizwa. Walimu hawahusiki."
+
+msgid "Time spent in the course, as the course reports count it. 0 sets no minimum."
+msgstr "Muda uliotumika katika kozi, kama ripoti za kozi zinavyouhesabu. 0 haweki kiwango cha chini."
+
+msgid "Minimum time in the course before starting the test (in minutes)"
+msgstr "Muda wa chini katika kozi kabla ya kuanza mtihani (kwa dakika)"
+
+msgid "Profile field required before starting the test"
+msgstr "Sehemu ya wasifu inayohitajika kabla ya kuanza mtihani"
+
+msgid "The learner can choose not to fill in this field"
+msgstr "Mwanafunzi anaweza kuchagua kutojaza sehemu hii"
+
+msgid "Question asked to the learner, answered with Yes or No. No starts the test without the field."
+msgstr "Swali linaloulizwa kwa mwanafunzi, linajibiwa kwa Ndiyo au Hapana. Hapana huanza mtihani bila sehemu hiyo."
+
+msgid "Question asked before filling in the field"
+msgstr "Swali linaloulizwa kabla ya kujaza sehemu"
+
+msgid "You must spend {0} more in this course before starting this test."
+msgstr "Lazima utumie {0} zaidi katika kozi hii kabla ya kuanza mtihani huu."
+
+msgid "Time spent in the course: {0} of {1}"
+msgstr "Muda uliotumika katika kozi: {0} kati ya {1}"
+
+msgid "Your {0} is required to start this test."
+msgstr "{0} yako inahitajika ili kuanza mtihani huu."
+
+msgid "Digits only"
+msgstr "Tarakimu pekee"
+
+msgid "Please enter at least 3 digits."
+msgstr "Tafadhali ingiza angalau tarakimu 3."
+
+msgid "The value could not be saved."
+msgstr "Thamani haikuweza kuhifadhiwa."
+
+msgid "{0} h {1} min"
+msgstr "{0} s {1} dk"
+
+msgid "Access conditions in JSON"
+msgstr "Masharti ya ufikiaji katika JSON"
+
+msgid "The saved JSON is invalid. Edit it, or save the fields above to replace it."
+msgstr "JSON iliyohifadhiwa si halali. Ihariri, au hifadhi sehemu zilizo hapo juu ili kuibadilisha."
+
+msgid "Edit the JSON"
+msgstr "Hariri JSON"
+
+msgid "The JSON of the access conditions must be a JSON object."
+msgstr "JSON ya masharti ya ufikiaji lazima iwe kitu cha JSON."
+
+msgid "Enable the CAS sign-in button when the server and portal URL are correctly configured."
+msgstr "Wezesha kitufe cha kuingia cha CAS wakati seva na URL ya lango zimewekwa kwa usahihi."
+
+msgid "Use false to disable automatic creation, platform to use CAS attributes, or extldap to use the configured LDAP directory."
+msgstr "Tumia false kuzima uundaji wa kiotomatiki, platform kutumia sifa za CAS, au extldap kutumia saraka ya LDAP iliyosanidiwa."
+
+msgid "Select CAS1, CAS2 (default), or CAS3. TLS is always required. The legacy SAML 1.1 protocol is not supported."
+msgstr "Chagua CAS1, CAS2 (chaguo-msingi), au CAS3. TLS inahitajika kila wakati. Itifaki ya zamani ya SAML 1.1 haitumiki."
+
+msgid "Update the first name, last name and email from the configured LDAP directory over verified LDAPS. Roles and passwords are never synchronized by CAS."
+msgstr "Sasisha jina la kwanza, jina la mwisho na barua pepe kutoka saraka ya LDAP iliyosanidiwa kupitia LDAPS iliyothibitishwa. Majukumu na nywila hazisawazishwi kamwe na CAS."
+
+msgid "User authentication method not allowed"
+msgstr "Mbinu ya uthibitishaji wa mtumiaji hairuhusiwi"
+
+msgid "Two-factor authentication is required for this account."
+msgstr "Uthibitishaji wa hatua mbili unahitajika kwa akaunti hii."
+
+msgid "Migration completed with warnings"
+msgstr "Uhamishaji umekamilika na maonyo"
+
+msgid "Recoverable data issues recorded:"
+msgstr "Masuala ya data yanayoweza kurekebishwa yamerekodiwa:"
+
+msgid "Review affected content before use. The full report is available on the server at:"
+msgstr "Kagua maudhui yaliyoathiriwa kabla ya kutumia. Ripoti kamili inapatikana kwenye seva katika:"
+
+msgid "Unable to summarize migration data issues. Ask the server administrator to check var/log/migration-data-issues."
+msgstr "Imeshindwa kufupisha masuala ya data ya uhamishaji. Mwombe msimamizi wa seva aangalie var/log/migration-data-issues."
+
+msgid "Download the migration report (global administrator login required)"
+msgstr "Pakua ripoti ya uhamishaji (kuingia kwa msimamizi wa kimataifa kunahitajika)"
+
+msgid "Assign scores"
+msgstr "Weka alama"
+
+msgid "Assign these scores to the selected questions?"
+msgstr "Weka alama hizi kwa maswali yaliyochaguliwa?"
+
+msgid "Below-full-score attempts"
+msgstr "Majibu yaliyo chini ya alama kamili"
+
+msgid "Edit classification"
+msgstr "Hariri uainishaji"
+
+msgid "Full-score attempts"
+msgstr "Majibu ya alama kamili"
+
+msgid "Occurrences"
+msgstr "Matukio"
+
+msgid "Only unused single-answer questions owned by this context can receive bulk scores."
+msgstr "Maswali yasiyotumika yenye jibu moja yanayomilikiwa na muktadha huu pekee yanaweza kupokea alama kwa wingi."
+
+msgid "Question classification updated"
+msgstr "Uainishaji wa swali umesasishwa"
+
+msgid "Question scores updated"
+msgstr "Alama za maswali zimesasishwa"
+
+msgid "Questions in test"
+msgstr "Maswali katika jaribio"
+
+msgid "Statistics count completed, graded attempts in this course and session, using the current maximum question score. Partial scores count as below full score."
+msgstr "Takwimu huhesabu majaribio yaliyokamilika na yaliyotathminiwa katika kozi hii na kikao, kwa kutumia alama ya juu ya sasa ya swali. Alama za sehemu huhesabiwa kama chini ya alama kamili."
+
+msgid "Antivirus scan report"
+msgstr "Ripoti ya uchunguzi wa antivirus"
+
+msgid "Enable antivirus upload scanning"
+msgstr "Washa uchunguzi wa antivirus wa upakiaji"
+
+msgid "Require a successful ClamAV scan for protected upload paths. Configure the daemon before enabling this setting. This setting is global for all access URLs."
+msgstr "Hitaji uchunguzi wa ClamAV uliofanikiwa kwa njia za upakiaji zilizolindwa. Sanidi daemon kabla ya kuwasha mpangilio huu. Mpangilio huu ni wa kimataifa kwa URL zote za ufikiaji."
+
+msgid "Infected"
+msgstr "Imeambukizwa"
+
+msgid "Scan error"
+msgstr "Hitilafu ya uchunguzi"
+
+msgid "Threat"
+msgstr "Tishio"
+
+msgid "Size (bytes)"
+msgstr "Ukubwa (baiti)"
+
+msgid "Export includes up to 10000 matching scans. Dates are in UTC."
+msgstr "Usafirishaji unajumuisha hadi uchunguzi 10000 unaolingana. Tarehe ziko katika UTC."
+
+msgid "File upload rejected by antivirus."
+msgstr "Upakiaji wa faili umekataliwa na antivirus."
+
+msgid "File upload rejected: antivirus scan could not be completed."
+msgstr "Upakiaji wa faili umekataliwa: uchunguzi wa antivirus haukukamilika."
+
+msgid "File upload rejected: antivirus audit is unavailable."
+msgstr "Upakiaji wa faili umekataliwa: ukaguzi wa antivirus haupatikani."
+
+msgid "Session ID"
+msgstr "Kitambulisho cha kikao"
+
+msgid "Each row represents a scan, not necessarily a separate upload."
+msgstr "Kila safu inawakilisha uchunguzi, si lazima upakiaji tofauti."
+
+msgid "Total scans"
+msgstr "Jumla ya uchunguzi"
+
+msgid "No threat detected"
+msgstr "Hakuna tishio lililogunduliwa"
+
+msgid "HTTP upload"
+msgstr "Upakiaji wa HTTP"
+
+msgid "Resource storage"
+msgstr "Hifadhi ya rasilimali"
+
+msgid "Asset storage"
+msgstr "Hifadhi ya mali"
+
+msgid "ZIP entry"
+msgstr "Kuingia kwa ZIP"
+
+msgid "SCORM package"
+msgstr "Kifurushi cha SCORM"
+
+msgid "SCORM entry"
+msgstr "Kuingia kwa SCORM"
+
+msgid "((user_first_name)),<br /><br />You have obtained the certificate of the course ((course_title)).<br />You can view it here: ((certificate_link))"
+msgstr "((user_first_name)),<br /><br />Umepata cheti cha kozi ((course_title)).<br />Unaweza kukiona hapa: ((certificate_link))"
+
+msgid "Learners who reached the minimum certification score ({0}%) are highlighted in green."
+msgstr "Wanafunzi waliofikia alama ya chini ya udhibitisho ({0}%) wameangaziwa kwa rangi ya kijani."
+
+msgid "List by documents"
+msgstr "Orodha kwa hati"
+
+msgid "List by users"
+msgstr "Orodha kwa watumiaji"
+
+msgid "%s Completed"
+msgstr "%s Imekamilika"
+
+msgid "Received invitations"
+msgstr "Mialiko iliyopokelewa"
+
+msgid "Quick test: %s"
+msgstr "Jaribio la haraka: %s"
+
+msgid "Quick test: Document"
+msgstr "Jaribio la haraka: Hati"
+
+msgid "Invitation history"
+msgstr "Historia ya mialiko"
+
+msgid "No invitation history found"
+msgstr "Hakuna historia ya mialiko iliyopatikana"
+
+msgid "Invitation history records messages accepted by Chamilo, not confirmed email delivery."
+msgstr "Historia ya mialiko hurekodi ujumbe uliokubaliwa na Chamilo, si uthibitisho wa uwasilishaji wa barua pepe."
+
+msgid "Additional email addresses"
+msgstr "Anwani za ziada za barua pepe"
+
+msgid "Enter up to 50 external email addresses separated by commas, semicolons or line breaks. Existing invitations are not resent unless requested."
+msgstr "Ingiza hadi anwani 50 za nje za barua pepe zilizotenganishwa kwa koma, alama za nukta au mistari mipya. Mialiko iliyopo haitumwi tena isipokuwa ikiombwa."
+
+msgid "Automatically invite newly enrolled learners"
+msgstr "Alika kiotomatiki wanafunzi wapya waliojiandikisha"
+
+msgid "New enrollments are processed by the scheduled survey invitation command while the survey is open."
+msgstr "Uandikishaji mpya unachakatwa na amri ya mialiko ya uchunguzi iliyopangwa wakati uchunguzi uko wazi."
+
+msgid "Some external invitations could not be sent. Check the mail configuration and retry the failed recipients."
+msgstr "Baadhi ya mialiko ya nje haikuweza kutumwa. Angalia usanidi wa barua pepe na ujaribu tena wapokeaji walioshindwa."
+
+msgid "Subscription column in the learner sessions report"
+msgstr "Safu ya usajili katika ripoti ya vipindi vya mwanafunzi"
+
+msgid "In the reporting page of a learner, add a column to the list of session courses to subscribe the learner to a course of the session or unsubscribe them from it, one course at a time or several at once."
+msgstr "Katika ukurasa wa ripoti wa mwanafunzi, ongeza safu kwenye orodha ya kozi za kipindi ili kumsajili mwanafunzi kwenye kozi ya kipindi au kumtoa, kozi moja baada ya nyingine au kadhaa kwa pamoja."
+
+msgid "Sessions progress summary in the learner report"
+msgstr "Muhtasari wa maendeleo ya vipindi katika ripoti ya mwanafunzi"
+
+msgid "In the reporting page of a learner, show the average progress in each session, the time spent during the last week with an exportable detail, and a summary of the time spent per week over the last 52 weeks."
+msgstr "Katika ukurasa wa ripoti wa mwanafunzi, onyesha wastani wa maendeleo katika kila kipindi, muda uliotumika wiki iliyopita pamoja na maelezo yanayoweza kusafirishwa, na muhtasari wa muda uliotumika kwa wiki katika wiki 52 zilizopita."
+
+msgid "Show the theoretical time of courses"
+msgstr "Onyesha muda wa kinadharia wa kozi"
+
+msgid "Show the expected time to spend in each course next to the time actually spent, in the reporting page of a learner and in the session summary page. The expected time is read from the course extra field with the identifier 'theoretical_time', which has to be created first."
+msgstr "Onyesha muda unaotarajiwa kutumika katika kila kozi karibu na muda uliotumika halisi, katika ukurasa wa ripoti wa mwanafunzi na katika ukurasa wa muhtasari wa kipindi. Muda unaotarajiwa unasomwa kutoka sehemu ya ziada ya kozi yenye kitambulisho 'theoretical_time', ambayo inapaswa kuundwa kwanza."
+
+msgid "The original calculated variables are unavailable. Existing variations are preserved if the calculation is unchanged."
+msgstr "Vigezo asili vilivyohesabiwa havipatikani. Tofauti zilizopo zinahifadhiwa ikiwa hesabu haijabadilika."
+
+msgid "Theoretical time"
+msgstr "Muda wa kinadharia"
+
+msgid "Synthesis"
+msgstr "Muhtasari"
+
+msgid "Average progress in sessions"
+msgstr "Wastani wa maendeleo katika vipindi"
+
+msgid "Time spent in courses last week"
+msgstr "Muda uliotumika katika kozi wiki iliyopita"
+
+msgid "Session progress"
+msgstr "Maendeleo ya kipindi"
+
+msgid "Weekly time spent summary"
+msgstr "Muhtasari wa muda wa kila wiki"
+
+msgid "Time report"
+msgstr "Ripoti ya muda"
+
+msgid "Starting access date"
+msgstr "Tarehe ya kuanza ufikiaji"
+
+msgid "Ending access date"
+msgstr "Tarehe ya kumaliza ufikiaji"
+
+msgid "Email preview"
+msgstr "Hakikisho la barua pepe"
+
+msgid "This preview uses your own recipient details. Remote images and links are disabled."
+msgstr "Hakikisho hili linatumia maelezo yako mwenyewe ya mpokeaji. Picha za mbali na viungo vimezimwa."
+
+msgid "The email preview is unavailable."
+msgstr "Hakikisho la barua pepe halipatikani."
+
+msgid "Complete all learning paths before notifying the teacher."
+msgstr "Kamilisha njia zote za kujifunza kabla ya kumjulisha mwalimu."
+
+msgid "No teacher is available to receive the notification."
+msgstr "Hakuna mwalimu anayepatikana kupokea arifa."
+
+msgid "Enroll the new user as a learner (optional)."
+msgstr "Msajili mtumiaji mpya kama mwanafunzi (si lazima)."
+
+msgid "The user was created, but some enrollments could not be completed. Check the course and session subscriptions."
+msgstr "Mtumiaji aliundwa, lakini baadhi ya usajili haukukamilika. Angalia usajili wa kozi na vipindi."
+
+msgid "Enrollment-relative announcement"
+msgstr "Tangazo linalohusiana na usajili"
+
+msgid "Enrollment-relative announcements"
+msgstr "Matangazo yanayohusiana na usajili"
+
+msgid "Add enrollment-relative announcement"
+msgstr "Ongeza tangazo linalohusiana na usajili"
+
+msgid "Days after enrollment"
+msgstr "Siku baada ya usajili"
+
+msgid "Messages are scheduled from each learner’s registration date. Dates before the announcement was created are skipped."
+msgstr "Ujumbe hupangwa kutoka tarehe ya usajili ya kila mwanafunzi. Tarehe zilizotangulia kuundwa kwa tangazo zinarukwa."
+
+msgid "Enter a valid subject, message and number of days within the session duration."
+msgstr "Weka mada halali, ujumbe na idadi ya siku ndani ya muda wa kipindi."
+
+msgid "Needs review"
+msgstr "Inahitaji ukaguzi"
+
+msgid "Delete announcement and delivery history"
+msgstr "Futa tangazo na historia ya uwasilishaji"
+
+msgid "Based on learner enrollment"
+msgstr "Kulingana na usajili wa mwanafunzi"
+
+msgid "Browser local time"
+msgstr "Muda wa ndani wa kivinjari"
+
+msgid "Fixed-date announcements processed"
+msgstr "Matangazo ya tarehe maalum yameshughulikiwa"
+
+msgid "Invalid dispatch date."
+msgstr "Tarehe batili ya usambazaji."
+
+msgid "Reference date"
+msgstr "Tarehe ya rejeleo"
+
+msgid "Remove attachment"
+msgstr "Ondoa kiambatisho"
+
+msgid "Schedule type"
+msgstr "Aina ya ratiba"
+
+msgid "Send pending announcements"
+msgstr "Tuma matangazo yanayosubiri"
+
+msgid "Send pending announcements for this session?"
+msgstr "Utume matangazo yanayosubiri kwa kipindi hiki?"
+
+msgid "Some announcement deliveries need review."
+msgstr "Baadhi ya uwasilishaji wa matangazo unahitaji ukaguzi."
+
+msgid "Allow multiple files per submission"
+msgstr "Ruhusu faili nyingi kwa kila uwasilishaji"
+
+msgid "Maximum number of submissions"
+msgstr "Idadi ya juu ya uwasilishaji"
+
+msgid "0 means unlimited. The platform single-submission setting takes precedence."
+msgstr "0 inamaanisha bila kikomo. Mpangilio wa jukwaa wa uwasilishaji mmoja unatangulia."
+
+msgid "Submissions used: {0} of {1}"
+msgstr "Uwasilishaji uliotumika: {0} kati ya {1}"
+
+msgid "You have reached the maximum number of submissions."
+msgstr "Umefikia idadi ya juu ya uwasilishaji."
+
+msgid "Select up to 10 files. Multiple files will be submitted together as one ZIP archive."
+msgstr "Chagua hadi faili 10. Faili nyingi zitawasilishwa pamoja kama faili moja ya ZIP."
+
+msgid "The file upload failed."
+msgstr "Upakiaji wa faili umeshindwa."
+
+msgid "File type not allowed."
+msgstr "Aina ya faili hairuhusiwi."
+
+msgid "Multiple files are not enabled for this assignment."
+msgstr "Faili nyingi hazijawezeshwa kwa kazi hii."
+
+msgid "Select between 2 and 10 files for one submission."
+msgstr "Chagua kati ya faili 2 na 10 kwa uwasilishaji mmoja."
+
+msgid "ZIP uploads are not allowed by the campus upload policy."
+msgstr "Upakiaji wa ZIP hauruhusiwi na sera ya upakiaji ya kampasi."
+
+msgid "The submission archive could not be created."
+msgstr "Hifadhi ya uwasilishaji haikuweza kuundwa."
+
+msgid "Enable training follow-up emails"
+msgstr "Wezesha barua pepe za ufuatiliaji wa mafunzo"
+
+msgid "Enable recurring training reminders on this access URL. Configure the app:send-training-follow-ups command separately. Disabled by default."
+msgstr "Wezesha vikumbusho vya mafunzo vinavyorudiwa kwenye URL hii ya ufikiaji. Sanidi amri app:send-training-follow-ups kando. Imezimwa kwa chaguo-msingi."
+
+msgid "Training follow-up interval (days)"
+msgstr "Muda wa ufuatiliaji wa mafunzo (siku)"
+
+msgid "Minimum number of days between reminders and before the first reminder after enrollment or access starts (1 to 365)."
+msgstr "Idadi ya chini ya siku kati ya vikumbusho na kabla ya kikumbusho cha kwanza baada ya usajili au ufikiaji kuanza (1 hadi 365)."
+
+msgid "Training follow-up recipients"
+msgstr "Wapokeaji wa ufuatiliaji wa mafunzo"
+
+msgid "Remind learners with incomplete learning paths, without an issued certificate when configured, or matching either condition."
+msgstr "Wakumbushe wanafunzi wenye njia za kujifunza zisizokamilika, bila cheti kilichotolewa inapopangwa, au wanaolingana na sharti lolote kati ya hizo."
+
+msgid "Training follow-up email subject"
+msgstr "Mada ya barua pepe ya ufuatiliaji wa mafunzo"
+
+msgid "Reusable plain-text email subject. Supports the same placeholders as the email body."
+msgstr "Mada ya barua pepe ya maandishi wazi inayoweza kutumika tena. Inaauni vishika nafasi sawa na mwili wa barua pepe."
+
+msgid "Training follow-up email template"
+msgstr "Kiolezo cha barua pepe ya ufuatiliaji wa mafunzo"
+
+msgid "Reusable plain-text email body. Placeholders: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+msgstr "Mwili wa barua pepe ya maandishi wazi unaoweza kutumika tena. Vishika nafasi: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+
+msgid "Certificate not issued"
+msgstr "Cheti hakijatolewa"
+
+msgid "Either condition"
+msgstr "Sharti lolote"
+
+msgid "Question and answer forum"
+msgstr "Jukwaa la maswali na majibu"
+
+msgid "Learners must answer before viewing other replies. Replies unlock after 30 minutes."
+msgstr "Wanafunzi lazima wajibu kabla ya kuona majibu mengine. Majibu hufunguliwa baada ya dakika 30."
+
+msgid "Other replies unlock 30 minutes after your first answer."
+msgstr "Majibu mengine hufunguliwa dakika 30 baada ya jibu lako la kwanza."
+
+msgid "Available at"
+msgstr "Inapatikana saa"
+
+msgid "Answer the question first. Other replies unlock after 30 minutes."
+msgstr "Jibu swali kwanza. Majibu mengine hufunguliwa baada ya dakika 30."
+
+msgid "The question and answer editing window has ended."
+msgstr "Dirisha la kuhariri maswali na majibu limeisha."
+
+msgid "Allow learners to edit their posts if they should be able to revise their answers during the first 30 minutes."
+msgstr "Ruhusu wanafunzi kuhariri machapisho yao ikiwa wanapaswa kuweza kurekebisha majibu yao katika dakika 30 za kwanza."
+
+msgid "Generate audio narration for each page"
+msgstr "Tengeneza simulizi ya sauti kwa kila ukurasa"
+
+msgid "Audio provider"
+msgstr "Mtoa huduma wa sauti"
+
+msgid "Audio narration supports up to five pages and 4096 characters per page. Text is sent to the selected audio provider."
+msgstr "Simulizi ya sauti inaunga mkono hadi kurasa tano na herufi 4096 kwa kila ukurasa. Maandishi hutumwa kwa mtoa huduma wa sauti aliyechaguliwa."
+
+msgid "Select an audio provider and a maximum of five pages."
+msgstr "Chagua mtoa huduma wa sauti na kiwango cha juu cha kurasa tano."
+
+msgid "The learning path was saved, but audio narration is incomplete. Generated: {0}. Missing: {1}."
+msgstr "Njia ya kujifunza iliokolewa, lakini simulizi ya sauti haijakamilika. Iliyotengenezwa: {0}. Inayokosekana: {1}."
+
+msgid "AI-generated narration"
+msgstr "Simulizi iliyotengenezwa na AI"
+
+msgid "Select words"
+msgstr "Chagua maneno"
+
+msgid "Not marked"
+msgstr "Haijawekewa alama"
+
+msgid "Word groups"
+msgstr "Vikundi vya maneno"
+
+msgid "Text to classify"
+msgstr "Maandishi ya kuainisha"
+
+msgid "Choose a group, then select words. Select a marked word again to clear it."
+msgstr "Chagua kikundi, kisha chagua maneno. Chagua tena neno lililowekewa alama ili kulisafisha."
+
+msgid "Enter one group per line and a plain text passage. Changing either clears the word selections."
+msgstr "Ingiza kikundi kimoja kwa kila mstari na kifungu cha maandishi wazi. Kubadilisha mojawapo husafisha uteuzi wa maneno."
+
+msgid "Correctly marked words earn points. Incorrectly marked distractors deduct points, down to zero."
+msgstr "Maneno yaliyowekewa alama kwa usahihi hupata alama. Vipotoshaji vilivyowekewa alama kimakosa hupunguza alama, hadi sifuri."
+
+msgid "Define between 1 and 8 word groups, enter 2 to 300 words and mark at least one word."
+msgstr "Fafanua kati ya vikundi 1 na 8 vya maneno, ingiza maneno 2 hadi 300 na weka alama angalau neno moja."
+
+msgid "Identify and classify words in a text."
+msgstr "Tambua na uainishe maneno katika maandishi."
+
+msgid "Edit this word selection question using the modern exercise editor."
+msgstr "Hariri swali hili la uteuzi wa maneno ukitumia kihariri cha kisasa cha mazoezi."
+
+msgid "Insert GeoGebra"
+msgstr "Ingiza GeoGebra"
+
+msgid "GeoGebra material URL"
+msgstr "URL ya nyenzo ya GeoGebra"
+
+msgid "Enter a valid GeoGebra material URL."
+msgstr "Ingiza URL halali ya nyenzo ya GeoGebra."
+
+msgid "Scratch example project"
+msgstr "Mradi wa mfano wa Scratch"
+
+msgid "Scratch project"
+msgstr "Mradi wa Scratch"
+
+msgid "Preview Scratch project"
+msgstr "Hakiki mradi wa Scratch"
+
+msgid "Open in Scratch"
+msgstr "Fungua katika Scratch"
+
+msgid "For a Scratch assignment, add a public project link in Enrich question and ask learners to submit their own project URL."
+msgstr "Kwa kazi ya Scratch, ongeza kiungo cha umma cha mradi katika Boresha swali na waombe wanafunzi kuwasilisha URL yao ya mradi."
+
+msgid "Share your project on Scratch and paste its public project URL as your answer."
+msgstr "Shiriki mradi wako kwenye Scratch na ubandike URL yake ya umma ya mradi kama jibu lako."
+
+msgid "Alternative formats"
+msgstr "Miundo mbadala"
+
+msgid "Upload another version of this media file. The original file will be kept."
+msgstr "Pakia toleo lingine la faili hii ya midia. Faili asili itahifadhiwa."
+
+msgid "Format label"
+msgstr "Lebo ya umbizo"
+
+msgid "Upload format"
+msgstr "Pakia umbizo"
+
+msgid "Remove the alternative formats before replacing the original file."
+msgstr "Ondoa miundo mbadala kabla ya kubadilisha faili asili."
+
+msgid "Require password change after administrator reset"
+msgstr "Hitaji mabadiliko ya nenosiri baada ya kuweka upya na msimamizi"
+
+msgid "Temporary password validity (hours)"
+msgstr "Uhalali wa nenosiri la muda (saa)"
+
+msgid "Require a new password after an administrator creates or resets a local password in the user administration forms or CSV import."
+msgstr "Hitaji nenosiri jipya baada ya msimamizi kuunda au kuweka upya nenosiri la ndani katika fomu za usimamizi wa watumiaji au uingizaji wa CSV."
+
+msgid "A positive value enables temporary passwords for administrative local password creation and resets. Zero disables expiration; the separate renewal setting may still require a password change."
+msgstr "Thamani chanya huwezesha manenosiri ya muda kwa uundaji na uwekaji upya wa manenosiri ya ndani ya kiutawala. Sifuri huzima muda wa kuisha; mpangilio tofauti wa upya bado unaweza kuhitaji mabadiliko ya nenosiri."
+
+msgid "This temporary password has expired. Contact an administrator or request a password reset."
+msgstr "Nenosiri hili la muda limeisha. Wasiliana na msimamizi au omba kuweka upya nenosiri."
+
+msgid "Password change required."
+msgstr "Mabadiliko ya nenosiri yanahitajika."
+
+msgid "Choose a password different from your temporary password."
+msgstr "Chagua nenosiri tofauti na nenosiri lako la muda."
+
+msgid "Change your temporary password before continuing."
+msgstr "Badilisha nenosiri lako la muda kabla ya kuendelea."
+
+msgid "Require 2FA for these roles"
+msgstr "Hitaji 2FA kwa majukumu haya"
+
+msgid "JSON. Roles listed here must set up two-factor authentication before using the platform. Requires Enable 2FA. Leave empty to keep 2FA optional. Exempt service accounts explicitly."
+msgstr "JSON. Majukumu yaliyoorodheshwa hapa lazima yaweke uthibitishaji wa hatua mbili kabla ya kutumia jukwaa. Inahitaji Wezesha 2FA. Acha tupu ili 2FA ibaki hiari. Msamaha akaunti za huduma waziwazi."
+
+msgid "Invalid JSON for required 2FA roles."
+msgstr "JSON batili kwa majukumu yanayohitajika ya 2FA."
+
+msgid "Required 2FA configuration must contain roles and only supported keys."
+msgstr "Usanidi wa 2FA unaohitajika lazima uwe na majukumu na funguo zinazoungwa mkono pekee."
+
+msgid "Invalid required 2FA roles or option types."
+msgstr "Majukumu au aina za chaguo za 2FA zinazohitajika ni batili."
+
+msgid "Invalid or duplicate required 2FA role."
+msgstr "Jukumu la 2FA linalohitajika ni batili au limejirudia."
+
+msgid "Invalid required 2FA exemption."
+msgstr "Msamaha wa 2FA unaohitajika ni batili."
+
+msgid "Enable 2FA must be turned on to require it for roles."
+msgstr "Wezesha 2FA lazima iwashwe ili kuihitaji kwa majukumu."
+
+msgid "Your role requires two-factor authentication."
+msgstr "Jukumu lako linahitaji uthibitishaji wa hatua mbili."
+
+msgid "Regenerate recovery codes"
+msgstr "Tengeneza upya misimbo ya urejeshaji"
+
+msgid "Too many authentication attempts. Try again later."
+msgstr "Majaribio mengi sana ya uthibitishaji. Jaribu tena baadaye."
+
+msgid "Two-factor authentication"
+msgstr "Uthibitishaji wa hatua mbili"
+
+msgid "Save these recovery codes in a safe place. Each code can be used only once."
+msgstr "Hifadhi misimbo hii ya urejeshaji mahali salama. Kila msimbo unaweza kutumika mara moja tu."
+
+msgid "Your role requires two-factor authentication. Set it up to continue."
+msgstr "Jukumu lako linahitaji uthibitishaji wa hatua mbili. Iweke ili kuendelea."
+
+msgid "QR code for your authenticator app"
+msgstr "Msimbo wa QR kwa programu yako ya uthibitishaji"
+
+msgid "Manual setup key"
+msgstr "Ufunguo wa usanidi wa mkono"
+
+msgid "Set up two-factor authentication before"
+msgstr "Weka uthibitishaji wa hatua mbili kabla"
+
+msgid "Regenerating recovery codes invalidates all previous recovery codes."
+msgstr "Kutengeneza upya misimbo ya urejeshaji kunabatilisha misimbo yote ya awali ya urejeshaji."
+
+msgid "Enter an authentication code or a recovery code."
+msgstr "Weka msimbo wa uthibitishaji au msimbo wa urejeshaji."
+
+msgid "Authentication code"
+msgstr "Msimbo wa uthibitishaji"
+
+msgid "Remind me later"
+msgstr "Nikumbushe baadaye"
+
+msgid "Reset 2FA"
+msgstr "Weka upya 2FA"
+
+msgid "Two-factor authentication has been reset."
+msgstr "Uthibitishaji wa hatua mbili umewekwa upya."
+
+msgid "Resetting two-factor authentication removes the current authenticator, recovery codes and remember-me tokens."
+msgstr "Kuweka upya uthibitishaji wa hatua mbili kunaondoa kithibitishaji cha sasa, misimbo ya urejeshaji na tokeni za nikumbuke."
+
+msgid "Require re-enrolment"
+msgstr "Hitaji usajili upya"
+
+msgid "Authentication code or recovery code"
+msgstr "Msimbo wa uthibitishaji au msimbo wa urejeshaji"
+
+msgid "Set up two-factor authentication"
+msgstr "Weka uthibitishaji wa hatua mbili"
+
+msgid "Users matching the new role policy will be asked to set up two-factor authentication."
+msgstr "Watumiaji wanaolingana na sera mpya ya majukumu wataulizwa kuweka uthibitishaji wa hatua mbili."
+
+msgid "Course tool access rules"
+msgstr "Kanuni za ufikiaji wa zana za kozi"
+
+msgid "Optional JSON rules for forum access by course ID and private administrator-managed user extra fields. Use dedicated tool_access_ fields. All conditions must match. Platform administrators are exempt. Leave empty to disable."
+msgstr "Kanuni za hiari za JSON za ufikiaji wa jukwaa kwa kitambulisho cha kozi na sehemu za ziada za watumiaji zinazosimamiwa na msimamizi binafsi. Tumia sehemu maalum za tool_access_. Masharti yote lazima yalingane. Wasimamizi wa jukwaa wamesamehewa. Acha tupu ili kuzima."
+
+msgid "Invalid course tool access rules."
+msgstr "Kanuni batili za ufikiaji wa zana za kozi."
+
+msgid "Use an existing course and a private administrator-managed tool access field of the correct type."
+msgstr "Tumia kozi iliyopo na sehemu ya ufikiaji wa zana inayosimamiwa na msimamizi binafsi ya aina sahihi."
+
+msgid "You are not allowed to access this course tool."
+msgstr "Hauruhusiwi kufikia zana hii ya kozi."
+
+msgid "Allow learners to request aggregate study advice when explicitly enabled in their course."
+msgstr "Ruhusu wanafunzi kuomba ushauri wa masomo wa jumla wakati umewezeshwa wazi katika kozi yao."
+
+msgid "Allow learners to request their own Student Success analysis"
+msgstr "Ruhusu wanafunzi kuomba uchambuzi wao wenyewe wa Mafanikio ya Mwanafunzi"
+
+msgid "Allow teachers to read learner-requested analyses. Disabled by default for privacy."
+msgstr "Ruhusu walimu kusoma uchambuzi ulioombwa na wanafunzi. Imezimwa kwa chaguo-msingi kwa faragha."
+
+msgid "Always"
+msgstr "Daima"
+
+msgid "Analyse my progress"
+msgstr "Chambua maendeleo yangu"
+
+msgid "Analysis content is retained for %s days when scheduled cleanup is enabled."
+msgstr "Maudhui ya uchambuzi huhifadhiwa kwa siku %s wakati usafishaji ulioratibiwa umewezeshwa."
+
+msgid "Analysis content is retained until you delete it."
+msgstr "Maudhui ya uchambuzi yanahifadhiwa hadi uyafute."
+
+msgid "Automatic"
+msgstr "Otomatiki"
+
+msgid "Calendar day, week or month."
+msgstr "Siku, wiki au mwezi wa kalenda."
+
+msgid "Completed analyses per learner and course context per quota period. Zero means unlimited."
+msgstr "Uchambuzi uliokamilika kwa kila mwanafunzi na muktadha wa kozi kwa kila kipindi cha mgao. Sifuri inamaanisha bila kikomo."
+
+msgid "Daily usage for the current portal (UTC). Token totals may include conservative estimates for pending or unreported requests."
+msgstr "Matumizi ya kila siku kwa lango la sasa (UTC). Jumla za tokeni zinaweza kujumuisha makadirio ya tahadhari kwa maombi yanayosubiri au ambayo hayajaripotiwa."
+
+msgid "Days to retain analysis content. Zero means keep until deleted."
+msgstr "Siku za kuhifadhi maudhui ya uchambuzi. Sifuri inamaanisha weka hadi kufutwa."
+
+msgid "Delete all my analyses"
+msgstr "Futa uchambuzi wangu wote"
+
+msgid "Enable learner self-service analysis"
+msgstr "Wezesha uchambuzi wa kujihudumia kwa mwanafunzi"
+
+msgid "Enable the course analyser before learner self-service analysis."
+msgstr "Wezesha kichanganuzi cha kozi kabla ya uchambuzi wa kujihudumia kwa mwanafunzi."
+
+msgid "Estimated requests"
+msgstr "Maombi yaliyokadiriwa"
+
+msgid "Generated with AI. It may contain mistakes. If something seems wrong, talk to your teacher."
+msgstr "Imetengenezwa kwa AI. Inaweza kuwa na makosa. Ikiwa kitu kinaonekana kibaya, zungumza na mwalimu wako."
+
+msgid "High priority"
+msgstr "Kipaumbele cha juu"
+
+msgid "I understand"
+msgstr "Naelewa"
+
+msgid "Learner analysis age threshold"
+msgstr "Kizingiti cha umri wa uchambuzi wa mwanafunzi"
+
+msgid "Learner analysis audience"
+msgstr "Hadhi ya wasikilizaji wa uchambuzi wa mwanafunzi"
+
+msgid "Learner analysis cooldown minutes"
+msgstr "Dakika za kupumzika za uchambuzi wa mwanafunzi"
+
+msgid "Learner analysis monthly token budget"
+msgstr "Bajeti ya tokeni ya kila mwezi ya uchambuzi wa mwanafunzi"
+
+msgid "Learner analysis quota period"
+msgstr "Kipindi cha mgao wa uchambuzi wa mwanafunzi"
+
+msgid "Learner analysis retention days"
+msgstr "Siku za uhifadhi wa uchambuzi wa mwanafunzi"
+
+msgid "Learner analysis usage"
+msgstr "Matumizi ya uchambuzi wa mwanafunzi"
+
+msgid "Learner-requested analyses"
+msgstr "Uchambuzi ulioombwa na mwanafunzi"
+
+msgid "Looking at your results…"
+msgstr "Inatazama matokeo yako…"
+
+msgid "Low priority"
+msgstr "Kipaumbele cha chini"
+
+msgid "Maximum learner analyses"
+msgstr "Uchambuzi wa juu zaidi wa mwanafunzi"
+
+msgid "Medium priority"
+msgstr "Kipaumbele cha kati"
+
+msgid "Minimum elapsed minutes between completed analyses."
+msgstr "Dakika za chini zilizopita kati ya uchambuzi uliokamilika."
+
+msgid "My learning coach"
+msgstr "Kocha wangu wa kujifunza"
+
+msgid "Optional per-portal token budget. Usage may be estimated. Zero means unlimited."
+msgstr "Bajeti ya hiari ya tokeni kwa kila lango. Matumizi yanaweza kukadiriwa. Sifuri inamaanisha bila kikomo."
+
+msgid "Personal analyses are not enabled in this course."
+msgstr "Uchambuzi wa kibinafsi haujawezeshwa katika kozi hii."
+
+msgid "Personal analyses are paused while you are taking a test."
+msgstr "Uchambuzi wa kibinafsi umesimamishwa wakati unapofanya mtihani."
+
+msgid "Please accept the current privacy notice first."
+msgstr "Tafadhali kubali taarifa ya sasa ya faragha kwanza."
+
+msgid "Prepare this course for learner analyses"
+msgstr "Andaa kozi hii kwa uchambuzi wa wanafunzi"
+
+msgid "Privacy notice"
+msgstr "Taarifa ya faragha"
+
+msgid "Quota period ends: %s"
+msgstr "Kipindi cha mgao kinaisha: %s"
+
+msgid "Request personal study advice based on a sample of your learning activity."
+msgstr "Omba ushauri wa kibinafsi wa masomo kulingana na sampuli ya shughuli yako ya kujifunza."
+
+msgid "Share learner analyses with teachers"
+msgstr "Shiriki uchambuzi wa wanafunzi na walimu"
+
+msgid "Study tips"
+msgstr "Vidokezo vya kusoma"
+
+msgid "Summary"
+msgstr "Muhtasari"
+
+msgid "The AI service configured by your institution receives aggregate activity counts and learning path progress. It does not receive your name, email, files, answers or teacher instructions."
+msgstr "Huduma ya AI iliyosanidiwa na taasisi yako hupokea hesabu za jumla za shughuli na maendeleo ya njia ya kujifunza. Haipokei jina lako, barua pepe, faili, majibu au maelekezo ya mwalimu."
+
+msgid "The analysis could not be completed. Please try again later."
+msgstr "Uchambuzi haukuweza kukamilika. Tafadhali jaribu tena baadaye."
+
+msgid "The analysis is not available right now. Please try again later or ask your teacher."
+msgstr "Uchambuzi haupatikani sasa hivi. Tafadhali jaribu tena baadaye au muulize mwalimu wako."
+
+msgid "This course is prepared for learner analyses."
+msgstr "Kozi hii imeandaliwa kwa uchambuzi wa wanafunzi."
+
+msgid "Tokens"
+msgstr "Tokeni"
+
+msgid "Too many results. Select a shorter date range."
+msgstr "Matokeo mengi sana. Chagua kipindi kifupi cha tarehe."
+
+msgid "Topics to reinforce"
+msgstr "Mada za kuimarisha"
+
+msgid "Try again from %s"
+msgstr "Jaribu tena kutoka %s"
+
+msgid "Unlimited analyses"
+msgstr "Uchambuzi bila kikomo"
+
+msgid "Use a young learner prompt automatically, always or never."
+msgstr "Tumia kidokezo cha mwanafunzi mdogo kiotomatiki, kila wakati au kamwe."
+
+msgid "What you're doing well"
+msgstr "Unachofanya vizuri"
+
+msgid "You can delete your analyses from the history below. Deleting a result does not reset your quota."
+msgstr "Unaweza kufuta uchambuzi wako kutoka historia hapa chini. Kufuta matokeo hakurekebishi mgao wako."
+
+msgid "You have used all your analyses for this period."
+msgstr "Umetumia uchanganuzi wako wote kwa kipindi hiki."
+
+msgid "You just received an analysis. Try the suggested next steps before requesting another."
+msgstr "Umepokea uchanganuzi. Jaribu hatua zinazopendekezwa kabla ya kuomba mwingine."
+
+msgid "Young learner age threshold, between 1 and 18."
+msgstr "Kizingiti cha umri wa mwanafunzi mdogo, kati ya 1 na 18."
+
+msgid "Your analyses are not shared with teachers through course reporting."
+msgstr "Uchanganuzi wako haushirikiwi na walimu kupitia ripoti za kozi."
+
+msgid "Your analysis is already being prepared…"
+msgstr "Uchanganuzi wako tayari unatayarishwa…"
+
+msgid "Your next steps"
+msgstr "Hatua zako zinazofuata"
+
+msgid "Your teacher has not prepared this course for personal analyses yet."
+msgstr "Mwalimu wako bado hajaandaa kozi hii kwa uchanganuzi wa kibinafsi."
+
+msgid "Your teachers may see analyses created after you accept this notice."
+msgstr "Walimu wako wanaweza kuona uchanganuzi ulioundwa baada ya kukubali taarifa hii."
+
+msgid "%s analyses remaining out of %s"
+msgstr "Uchanganuzi %s umebaki kati ya %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Deleting messages: %s of %s"
+msgstr "Inafuta ujumbe: %s kati ya %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s"
+msgstr "Ujumbe uliofutwa: %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s. Deletion not confirmed: %s. Refresh and try again."
+msgstr "Ujumbe uliofutwa: %s. Ufutaji haujathibitishwa: %s. Onyesha upya na ujaribu tena."
 
 msgid "Too many registration attempts from your network. Please try again later."
 msgstr "Jaribio nyingi sana za usajili kutoka mtandao wako. Tafadhali jaribu tena baadaye."
@@ -44867,6 +46391,18 @@ msgstr "Beji iko tayari kuhifadhiwa"
 msgid "Select an image (upload or Badge Studio) to enable saving."
 msgstr "Chagua picha (pakia au Badge Studio) ili kuwezesha kuhifadhi."
 
+msgid "Activities audit"
+msgstr "Ukaguzi wa shughuli"
+
+msgid "Important activities"
+msgstr "Shughuli muhimu"
+
+msgid "Data type"
+msgstr "Aina ya data"
+
+msgid "Reports catalog"
+msgstr "Katalogi ya ripoti"
+
 #: assets/vue/views/admin/ActivitiesAudit.vue
 msgid "Resource"
 msgstr "Rasilimali"
@@ -44887,6 +46423,18 @@ msgstr "Thamani za matukio zilizolindwa zimeachwa. Utafutaji wa maneno muhimu ha
 msgid "IP addresses are hidden; keyword search excludes event values."
 msgstr "Anwani za IP zimefichwa; utafutaji wa maneno muhimu hautoi thamani za matukio."
 
+msgid "Login attempts"
+msgstr "Jaribio la kuingia"
+
+msgid "Simple IDS"
+msgstr "IDS rahisi"
+
+msgid "Detection type"
+msgstr "Aina ya ugunduzi"
+
+msgid "All event types"
+msgstr "Aina zote za matukio"
+
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Latest 100 records"
 msgstr "Rekodi 100 za hivi karibuni"
@@ -44902,6 +46450,18 @@ msgstr "URL za maombi, vigezo na mzigo wa data zimeachwa ili kulinda data nyeti.
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "IP addresses are hidden."
 msgstr "Anwani za IP zimefichwa."
+
+msgid "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
+msgstr "IDS imelemazwa kwa sasa. Weka IDS_ENABLED=true katika .env yako ili kuwezesha skana."
+
+msgid "Events by day (last 7 days)"
+msgstr "Matukio kwa siku (siku 7 zilizopita)"
+
+msgid "Events by type (last 30 days)"
+msgstr "Matukio kwa aina (siku 30 zilizopita)"
+
+msgid "Top attacking IPs (last 30 days)"
+msgstr "IP zinazoshambulia za juu (siku 30 zilizopita)"
 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Attempts by day (last 7 days)"
@@ -44931,6 +46491,9 @@ msgstr "IP za kipekee kwa siku (siku 30 zilizopita)"
 msgid "Failed attempts"
 msgstr "Majaribio yaliyoshindwa"
 
+msgid "Failed"
+msgstr "Imeshindwa"
+
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Unique IPs"
 msgstr "IP za kipekee"
@@ -44945,8 +46508,14 @@ msgstr "Ficha utambulisho wa akaunti hii? Data ya kibinafsi itabadilishwa bila k
 msgid "Delete this account? The account will be marked as deleted, not permanently erased."
 msgstr "Futa akaunti hii? Akaunti itawekwa alama kama imefutwa, haitafutwa kabisa."
 
+msgid "Remove legal agreement"
+msgstr "Ondoa makubaliano ya kisheria"
+
 msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
 msgstr "Ondoa makubaliano ya kisheria na ombi lake la kujiondoa? Maombi mengine ya kuondoa akaunti yatahifadhiwa."
+
+msgid "Request type"
+msgstr "Aina ya ombi"
 
 msgid "Requests for users shared with other portals are restricted to global administrators."
 msgstr "Maombi ya watumiaji wanaoshirikiwa na milango mingine yamezuiliwa kwa wasimamizi wa kimataifa."
@@ -44957,8 +46526,26 @@ msgstr "Haki ya kusahauliwa"
 msgid "The request could not be processed. It may have changed or the action may be restricted."
 msgstr "Ombi halikuweza kuchakatwa. Huenda limebadilika au kitendo kimezuiliwa."
 
+msgid "User consent list"
+msgstr "Orodha ya idhini za watumiaji"
+
+msgid "%count% file(s) could not be read (permissions) and were skipped."
+msgstr "Faili %count% hazikuweza kusomwa (ruhusa) na zilirukwa."
+
 msgid "A full scan can take several minutes."
 msgstr "Uchunguzi kamili unaweza kuchukua dakika kadhaa."
+
+msgid "A previous scan (started at %date%) was interrupted before it finished — the process is no longer running. You can safely start a new one."
+msgstr "Uchanganuzi wa awali (ulianzia %date%) ulikatizwa kabla ya kukamilika — mchakato hauendelei tena. Unaweza kuanza mpya kwa usalama."
+
+msgid "A scan is currently running (started at %date%). A full scan can take several minutes; this page can be safely reloaded to check progress."
+msgstr "Uchanganuzi unaendelea sasa (ulianzia %date%). Uchanganuzi kamili unaweza kuchukua dakika kadhaa; ukurasa huu unaweza kupakiwa upya kwa usalama ili kuangalia maendeleo."
+
+msgid "Alert history"
+msgstr "Historia ya arifa"
+
+msgid "Alerting is currently paused for maintenance. It will automatically resume at %date%."
+msgstr "Arifa zimesitishwa kwa sasa kwa ajili ya matengenezo. Zitarejea kiotomatiki tarehe %date%."
 
 msgid "Are you sure you want to reset the selected users passwords?"
 msgstr "Je, una uhakika unataka kuweka upya nywila za watumiaji waliochaguliwa?"
@@ -44972,17 +46559,71 @@ msgstr "Angalia ripoti ya sasa kabla ya kujaribu tena operesheni hii."
 msgid "Commonly used password detected"
 msgstr "Nywila inayotumika sana imegunduliwa"
 
+msgid "Currently processing"
+msgstr "Inachakatwa sasa"
+
+msgid "E-mail settings need to be configured"
+msgstr "Mipangilio ya barua pepe inahitaji kusanidi"
+
+msgid "Establish new baseline"
+msgstr "Anzisha msingi mpya"
+
+msgid "Every scan that found something, kept even after the drift is resolved or a new baseline is established — unlike the report above, a clean scan or a rebaseline never clears this."
+msgstr "Kila uchanganuzi uliopata kitu, huhifadhiwa hata baada ya mkengeuko kutatuliwa au msingi mpya kuanzishwa — tofauti na ripoti hapo juu, uchanganuzi safi au kuweka msingi upya hauufuti huu."
+
+msgid "File integrity"
+msgstr "Uadilifu wa faili"
+
+msgid "Files scanned"
+msgstr "Faili zilizochanganuliwa"
+
 msgid "Forced password reset"
 msgstr "Kuweka upya nywila kwa lazima"
+
+msgid "Git remote changed"
+msgstr "Git remote imebadilika"
 
 msgid "Invalid user IDs."
 msgstr "Vitambulisho vya watumiaji si halali."
 
+msgid "Last scan"
+msgstr "Uchanganuzi wa mwisho"
+
 msgid "Leave this field empty to scan all active users."
 msgstr "Acha sehemu hii tupu ili kuchanganua watumiaji wote wanaotumika."
 
+msgid "No alert has been recorded yet."
+msgstr "Hakuna arifa iliyorekodiwa bado."
+
+msgid "No baseline existed yet: this scan established one. Changes will be reported starting from the next scan."
+msgstr "Hakuna msingi uliokuwepo bado: uchanganuzi huu ulianzisha mmoja. Mabadiliko yataripotiwa kuanzia uchanganuzi unaofuata."
+
 msgid "No baseline exists yet. The first scan will establish one."
 msgstr "Bado hakuna msingi. Uchunguzi wa kwanza utaanzisha mmoja."
+
+msgid "No changes detected since the baseline."
+msgstr "Hakuna mabadiliko yaliyogunduliwa tangu msingi."
+
+msgid "No scan has run yet. Run one from here, or from the command line with app:file-integrity:scan."
+msgstr "Hakuna uchanganuzi uliofanywa bado. Endesha moja kutoka hapa, au kutoka kwa laini ya amri kwa app:file-integrity:scan."
+
+msgid "Password strength checker"
+msgstr "Kagua nguvu ya nywila"
+
+msgid "Password to confirm pausing alerts"
+msgstr "Nenosiri la kuthibitisha kusitisha arifa"
+
+msgid "Password to confirm the new baseline"
+msgstr "Nenosiri la kuthibitisha msingi mpya"
+
+msgid "Pause alerting for 1 hour (for maintenance)"
+msgstr "Sitisha arifa kwa saa 1 (kwa ajili ya matengenezo)"
+
+msgid "Pause for 1 hour"
+msgstr "Sitisha kwa saa 1"
+
+msgid "Permissions changed"
+msgstr "Ruhusa zimebadilika"
 
 msgid "Request password change"
 msgstr "Omba mabadiliko ya nywila"
@@ -44990,20 +46631,44 @@ msgstr "Omba mabadiliko ya nywila"
 msgid "Run a new scan"
 msgstr "Endesha uchunguzi mpya"
 
+msgid "Run a scan now"
+msgstr "Endesha uchanganuzi sasa"
+
 msgid "Run password strength scan"
 msgstr "Endesha uchunguzi wa nguvu ya nywila"
 
 msgid "Scanning passwords..."
 msgstr "Inachanganua nywila..."
 
+msgid "Schedule the scan from a system crontab, for example"
+msgstr "Panga uchanganuzi kutoka kwa crontab ya mfumo, kwa mfano"
+
 msgid "Some users were skipped or the operation failed."
 msgstr "Baadhi ya watumiaji walirukwa au operesheni ilishindikana."
+
+msgid "Stop"
+msgstr "Simamisha"
+
+msgid "The Git remote configuration (.git/config) has changed. Verify this was expected."
+msgstr "Mipangilio ya mbali ya Git (.git/config) imebadilika. Thibitisha ikiwa hii ilitarajiwa."
+
+msgid "The scan stopped early because a subdirectory could not be read (check file permissions). Results below may be partial."
+msgstr "Uchanganuzi ulisimama mapema kwa sababu saraka ndogo haikuweza kusomwa (angalia ruhusa za faili). Matokeo hapa chini yanaweza kuwa sehemu tu."
+
+msgid "This entry was truncated at capture time; see the CEF log for the complete list."
+msgstr "Ingizo hili lilipunguzwa wakati wa kunasa; angalia kumbukumbu ya CEF kwa orodha kamili."
+
+msgid "This report compares the installed files (everything except var/ and .git/, though .git/config is still watched to catch a hijacked remote) against a trusted baseline, to detect unexpected additions, modifications or deletions."
+msgstr "Ripoti hii inalinganisha faili zilizosakinishwa (kila kitu isipokuwa var/ na .git/, ingawa .git/config bado inafuatiliwa ili kugundua uharamia wa mbali) dhidi ya msingi unaoaminika, ili kugundua nyongeza zisizotarajiwa, mabadiliko au ufutaji."
 
 msgid "This report lists active users whose current password matches a list of commonly used passwords. The password itself is never displayed."
 msgstr "Ripoti hii inaorodhesha watumiaji wanaotumika ambao nenosiri lao la sasa linalingana na orodha ya manenosiri yanayotumika sana. Nenosiri lenyewe halionyeshwi kamwe."
 
 msgid "This scan can take time because every active user password has to be checked against a list of commonly used passwords. Passwords are never displayed."
 msgstr "Uchunguzi huu unaweza kuchukua muda kwa sababu nenosiri la kila mtumiaji anayetumika linapaswa kukaguliwa dhidi ya orodha ya manenosiri yanayotumika sana. Manenosiri hayawahi kuonyeshwa."
+
+msgid "This will trust every current file as correct, including any unreviewed change. Continue?"
+msgstr "Hii itaamini kila faili ya sasa kuwa sahihi, ikijumuisha mabadiliko yoyote ambayo hayajakaguliwa. Endelea?"
 
 msgid "User IDs to scan"
 msgstr "Vitambulisho vya watumiaji vya kuchunguza"
@@ -45017,8 +46682,17 @@ msgstr "Watumiaji wenye manenosiri yanayotumika sana wamepatikana hadi sasa"
 msgid "Verified users"
 msgstr "Watumiaji waliohakikiwa"
 
+msgid "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator."
+msgstr "Unaweza kukagua ripoti ya hivi karibuni hapa chini. Kuendesha uchanganuzi, kusitisha arifa, au kuanzisha msingi mpya kunahitaji msimamizi wa kimataifa."
+
+msgid "files"
+msgstr "faili"
+
 msgid "Acronym"
 msgstr "Kifupi"
+
+msgid "The sum of all values must be 100"
+msgstr "Jumla ya maadili yote lazima iwe 100"
 
 msgid "This grading model is in use."
 msgstr "Mfano huu wa kuweka alama unatumika."
@@ -45071,6 +46745,9 @@ msgstr "Vigezo batili vya ombi."
 msgid "Multilingual HTML documents are not supported by AI editing."
 msgstr "Hati za HTML za lugha nyingi hazitumiki na uhariri wa AI."
 
+msgid "Next"
+msgstr "Inayofuata"
+
 msgid "No actionable recommendations or document changes found."
 msgstr "Hakuna mapendekezo yanayoweza kutekelezwa au mabadiliko ya hati yaliyopatikana."
 
@@ -45091,6 +46768,9 @@ msgstr "Inasubiri ukaguzi"
 
 msgid "Preview available"
 msgstr "Hakikisho linapatikana"
+
+msgid "Previous"
+msgstr "Nyuma"
 
 msgid "Restore original version"
 msgstr "Rejesha toleo asili"
@@ -45115,6 +46795,12 @@ msgstr "Chagua angalau pendekezo moja."
 
 msgid "Selected recommendations"
 msgstr "Mapendekezo yaliyochaguliwa"
+
+msgid "Session"
+msgstr " Kikao"
+
+msgid "Status"
+msgstr "Hali"
 
 msgid "The AI analysis could not be completed."
 msgstr "Uchanganuzi wa AI haukukamilika."
@@ -45173,6 +46859,9 @@ msgstr "Hati asili"
 msgid "Proposed document"
 msgstr "Hati iliyopendekezwa"
 
+msgid "Open document"
+msgstr "Fungua hati"
+
 msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
 msgstr "Uchambuzi umefikia kikomo kilichowekwa cha hati huru %limit%. Hati nyingine huenda hazikujumuishwa."
 
@@ -45188,8 +46877,53 @@ msgstr "Hali: TXT (uchakataji wa maandishi)"
 msgid "Write your question for the AI..."
 msgstr "Andika swali lako kwa AI..."
 
+msgid "Navigation"
+msgstr "Usogelezaji"
+
+msgid "Documents"
+msgstr "Hati"
+
+msgid "AI analyzer"
+msgstr "Kichanganuzi cha AI"
+
+msgid "Course homepage"
+msgstr "Ukurasa wa nyumbani wa kozi"
+
+msgid "In progress"
+msgstr "Inaendelea"
+
+msgid "Added"
+msgstr "Imeongezwa"
+
+msgid "Removed"
+msgstr "Imeondolewa"
+
 msgid "Mode: unsupported"
 msgstr "Hali: haitumiki"
+
+msgid "AI provider"
+msgstr "Mtoa huduma wa AI"
+
+msgid "Prompt"
+msgstr "Ombi"
+
+msgid "Answer"
+msgstr "Jibu"
+
+msgid "Student linking requests"
+msgstr "Maombi ya kuunganisha mwanafunzi"
+
+msgid "Linked to student"
+msgstr "Imeunganishwa na mwanafunzi"
+
+msgid "Student linking request accepted"
+msgstr "Ombi la kuunganisha mwanafunzi limkubaliwa"
+
+msgid "Student linking request rejected"
+msgstr "Ombi la kuunganishwa na mwanafunzi limekataliwa"
+
+msgid "Student link removed"
+msgstr "Kiungo cha mwanafunzi kimeondolewa"
 
 msgid "This student linking request is no longer available."
 msgstr "Ombi hili la kuunganisha mwanafunzi halipatikani tena."
@@ -45197,26 +46931,167 @@ msgstr "Ombi hili la kuunganisha mwanafunzi halipatikani tena."
 msgid "This student is already linked to the Human Resources Manager."
 msgstr "Mwanafunzi huyu tayari ameunganishwa na Meneja wa Rasilimali Watu."
 
+msgid "Request linking to student"
+msgstr "Omba kuunganishwa na mwanafunzi"
+
+msgid "Request linking with student"
+msgstr "Omba kuunganishwa na mwanafunzi"
+
+msgid "Link me to student"
+msgstr "Ninunganishie mwanafunzi"
+
+msgid "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request."
+msgstr "Tafadhali chagua mwanafunzi unayetaka kuomba kiungo naye, ili wasimamizi waweze kukagua na kuidhinisha ombi lako. Tafadhali kumbuka kuwa taratibu sahihi za usimamizi zinapaswa kufuatiwa kwanza ili kuhakikisha msimamizi anaweza kukubali ombi lako kihalali."
+
+msgid "Linking request added"
+msgstr "Ombi la kuunganisha limeongezwa"
+
 msgid "No new linking requests were needed."
 msgstr "Hakuna maombi mapya ya kuunganisha yaliyohitajika."
 
 msgid "Select no more than 100 students at a time."
 msgstr "Chagua si zaidi ya wanafunzi 100 kwa wakati mmoja."
 
+msgid "Report role matrix"
+msgstr "Ripoti ya tumbo la majukumu"
+
+msgid "Report permission categories"
+msgstr "Ripoti ya kategoria za ruhusa"
+
+msgid "Permission"
+msgstr "Ruhusa"
+
+msgid "Canonical URL"
+msgstr "URL ya kisheria"
+
+msgid "Legacy URL"
+msgstr "URL ya urithi"
+
+msgid "Permission category"
+msgstr "Kategoria ya ruhusa"
+
+msgid "Teachers time report"
+msgstr "Ripoti ya muda wa walimu"
+
+msgid "Excel export"
+msgstr "Hamisha kwenye Excel"
+
 msgid "Invalid date range."
 msgstr "Kipindi cha tarehe si sahihi."
+
+msgid "Time spent between %s and %s"
+msgstr "Muda uliotumika kati ya %s na %s"
+
+msgid "Time report including all courses and sessions, by teacher"
+msgstr "Ripoti ya wakati ikijumuisha kozi na vikao vyote, kwa mwalimu"
+
+msgid "Time report for course %s"
+msgstr "Ripoti ya wakati kwa kozi %s"
+
+msgid "Time report for session %s"
+msgstr "Ripoti ya muda kwa kipindi %s"
+
+msgid "Time report for teacher %s"
+msgstr "Ripoti ya wakati kwa mwalimu %s"
+
+msgid "Tutor"
+msgstr "Mkufunzi"
+
+msgid "Total time"
+msgstr "Wakati wa jumla"
+
+msgid "Code"
+msgstr "Msimbo"
+
+msgid "Tutor name"
+msgstr "Jina la mkufunzi"
+
+msgid "Time spent in portal"
+msgstr "Muda uliotumika katika lango"
+
+msgid "First login in platform"
+msgstr "Ingizo la kwanza katika jukwaa"
+
+msgid "Latest login in platform"
+msgstr "Ingizo la hivi karibuni katika jukwaa"
 
 msgid "Number of students"
 msgstr "Idadi ya wanafunzi"
 
+msgid "Number of works"
+msgstr "Idadi ya kazi"
+
+msgid "Last work"
+msgstr "Kazi ya mwisho"
+
+msgid "h"
+msgstr "s"
+
+msgid "Access denied"
+msgstr "Kufikiaruhusiakataliwa"
+
+msgid "Add"
+msgstr "Ongeza"
+
+msgid "An error occurred. Please try again."
+msgstr "Hitilafu imetokea. Tafadhali jaribu tena."
+
+msgid "Back"
+msgstr "Rudi"
+
+msgid "Cancel"
+msgstr "Ghairi"
+
+msgid "Category exists"
+msgstr "Kategoria ipo"
+
 msgid "Check the gradebook and its dependencies."
 msgstr "Angalia kitabu cha alama na utegemezi wake."
+
+msgid "Course"
+msgstr "Kozi"
+
+msgid "Course list"
+msgstr "Orodha ya kozi"
+
+msgid "Depends on assessments"
+msgstr "Inategemea tathmini"
+
+msgid "Detail"
+msgstr "Maelezo"
+
+msgid "Edit"
+msgstr "Hariri"
+
+msgid "Gradebooks"
+msgstr "Vitabu vya alama"
+
+msgid "Loading"
+msgstr "Inapakia"
 
 msgid "Mandatory courses"
 msgstr "Kozi za lazima"
 
+msgid "Minimum number of assessments to validate"
+msgstr "Idadi ya chini ya tathmini ili kuthibitisha"
+
+msgid "Name"
+msgstr "Jina"
+
 msgid "Name or course code"
 msgstr "Jina au msimbo wa kozi"
+
+msgid "No"
+msgstr "Hapana"
+
+msgid "No results found"
+msgstr "Matokeo hayakupatikana"
+
+msgid "Not found"
+msgstr "Haijapatikana"
+
+msgid "Number of assessments to validate in dependencies"
+msgstr "Idadi ya tathmini za kuthibitisha katika utegemezi"
 
 msgid "Other courses"
 msgstr "Kozi nyingine"
@@ -45224,8 +47099,44 @@ msgstr "Kozi nyingine"
 msgid "Other courses passed"
 msgstr "Kozi nyingine zilizofaulu"
 
+msgid "Passed"
+msgstr "Imepita"
+
+msgid "Reset"
+msgstr "Weka upya"
+
+msgid "Save"
+msgstr "Hifadhi"
+
+msgid "Search"
+msgstr "Tafuta"
+
 msgid "The required number exceeds the selected dependencies."
 msgstr "Idadi inayohitajika inazidi utegemezi uliochaguliwa."
+
+msgid "This gradebook has no dependency"
+msgstr "Kitabu hiki cha alama hakina utegemezi wowote"
+
+msgid "Update successful"
+msgstr "Utasajili umefanikiwa"
+
+msgid "Users"
+msgstr "Watumiaji"
+
+msgid "Weight"
+msgstr "Uzito"
+
+msgid "Yes"
+msgstr "Ndiyo"
+
+msgid "Special exports"
+msgstr "Malipo maalum"
+
+msgid "Special create full backup"
+msgstr "Unda nakala kamili maalum"
+
+msgid "Special let me select items"
+msgstr "Niruhusu nichague vitu"
 
 msgid "This is a very heavy operation. Run it outside normal usage hours."
 msgstr "Hii ni operesheni nzito sana. Iendeshe nje ya saa za matumizi ya kawaida."
@@ -45238,6 +47149,9 @@ msgstr "Kuchagua kipindi pia kunajumuisha hati za kozi ya msingi."
 
 msgid "No documents to export."
 msgstr "Hakuna hati za kuhamisha."
+
+msgid "Create a backup"
+msgstr "Unda hifadhi"
 
 msgid "Partial score: some answers have not been reviewed yet."
 msgstr "Alama ya sehemu: baadhi ya majibu bado hayajakaguliwa."
@@ -45317,6 +47231,12 @@ msgstr "Zoezi hili halina swali la kuweka alama kwa mikono."
 msgid "This exercise is locked by gradebook."
 msgstr "Zoezi hili limefungwa na kitabu cha alama."
 
+msgid "Assign users to URLs from CSV"
+msgstr "Weka watumiaji kwenye URL kutoka CSV"
+
+msgid "Remove users from URLs with a CSV file"
+msgstr "Ondoa watumiaji kutoka URL kwa faili ya CSV"
+
 msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
 msgstr "Pakia faili ya CSV yenye safu mbili: jina la mtumiaji na url. Kila url lazima ianze na https:\/\/ na iishe na \/. Kazi zilizopo hazitaondolewa."
 
@@ -45358,3 +47278,91 @@ msgstr "Mstari %s: mtumiaji '%s' ameondolewa kutoka '%s'."
 
 msgid "Line %s: user '%s' successfully assigned to '%s'."
 msgstr "Mstari %s: mtumiaji '%s' amepewa kwa mafanikio '%s'."
+
+msgid "Slack"
+msgstr "Slack"
+
+msgid "Slack channel"
+msgstr "Kituo cha Slack"
+
+msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
+msgstr "Kitambulisho cha kituo (mf. C0123456789) kwa arifa za kozi hii. Acha tupu ili utumie kituo cha jukwaa. Alika programu ya Slack kwenye kituo kwanza."
+
+msgid "this password  is too simple. Use a pass like this"
+msgstr "neno la siri hili ni rahisi sana. Tumia neno la siri kama hili"
+
+msgid "This version will be restored. The current content stays in the history."
+msgstr "Toleo hili litarejeshwa. Maudhui ya sasa yanabaki katika historia."
+
+msgid "The content has changed. Reload the page and try again."
+msgstr "Maudhui yamebadilika. Pakia upya ukurasa na ujaribu tena."
+
+msgid "Only HTML documents keep versions, from their first change on."
+msgstr "Ni hati za HTML pekee zinazohifadhi matoleo, kuanzia mabadiliko yao ya kwanza."
+
+msgid "Initial content"
+msgstr "Maudhui ya awali"
+
+msgid "Resources with changes to their title or content. Only the text is kept: dates, settings and the work of the learners are not included."
+msgstr "Rasilimali zilizo na mabadiliko ya kichwa au maudhui. Ni maandishi pekee yanayohifadhiwa: tarehe, mipangilio na kazi ya wanafunzi hazijumuishwi."
+
+msgid "Assign courses to URLs from CSV"
+msgstr "Weka kozi kwa URL kutoka CSV"
+
+msgid "Remove courses from URLs with a CSV file"
+msgstr "Ondoa kozi kutoka URL kwa faili ya CSV"
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
+msgstr "Pakia faili ya CSV yenye safu wima mbili: code na url. Kila url lazima ianze na https:// na iishe na /. Ugawaji uliopo hautaondolewa."
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Only existing assignments will be removed."
+msgstr "Pakia faili ya CSV yenye safu wima mbili: code na url. Kila url lazima ianze na https:// na iishe na /. Ni ugawaji uliopo pekee utakaondolewa."
+
+msgid "Are you sure you want to remove courses from URLs in batch?"
+msgstr "Je, una uhakika unataka kuondoa kozi kutoka URL kwa wingi?"
+
+msgid "Back to course assignment page"
+msgstr "Rudi kwenye ukurasa wa ugawaji wa kozi"
+
+msgid "Remove courses"
+msgstr "Ondoa kozi"
+
+msgid "Line %s: missing course code or URL."
+msgstr "Mstari %s: msimbo wa kozi au URL haupo."
+
+msgid "Line %s: course '%s' not found."
+msgstr "Mstari %s: kozi '%s' haijapatikana."
+
+msgid "Line %s: course '%s' is already assigned to '%s'."
+msgstr "Mstari %s: kozi '%s' tayari imegawiwa kwa '%s'."
+
+msgid "Line %s: course '%s' successfully assigned to '%s'."
+msgstr "Mstari %s: kozi '%s' imegawiwa kwa mafanikio kwa '%s'."
+
+msgid "Line %s: course '%s' removed from '%s'."
+msgstr "Mstari %s: kozi '%s' imeondolewa kutoka '%s'."
+
+msgid "Line %s: no relation found between course and URL."
+msgstr "Mstari %s: hakuna uhusiano uliopatikana kati ya kozi na URL."
+
+msgid "Number of terms"
+msgstr "Idadi ya maneno"
+
+msgid "Result (edit before import)"
+msgstr "Matokeo (hariri kabla ya kuingiza)"
+
+msgid "Detected terms: %s"
+msgstr "Maneno yaliyogunduliwa: %s"
+
+msgid "Restore default prompt"
+msgstr "Rejesha kidokezo cha chaguo-msingi"
+
+msgid "Errors"
+msgstr "Makosa"
+
+msgid "Terms"
+msgstr "Maneno"
+
+msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
+msgstr "Tengeneza mapendekezo ya glossari kwa AI, kagua/hariri matokeo, kisha uyaingize kwenye glossari ya kozi."
+

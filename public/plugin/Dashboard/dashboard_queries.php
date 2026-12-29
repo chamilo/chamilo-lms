@@ -22,9 +22,27 @@ function dashboard_table_exists(Connection $connection, string $table): bool
 }
 
 /**
- * @param string $where A developer-written condition (never user input), e.g. "active = 1"
+ * Condition keeping the rows of one access URL only, or null when the table cannot be attached to an access URL.
  */
-function dashboard_count_table(Connection $connection, string $table, string $where = ''): int
+function dashboard_access_url_condition(string $table, int $accessUrlId): ?string
+{
+    $inCourseOfUrl = 'resource_node_id IN (SELECT rl.resource_node_id FROM resource_link rl'
+        .' INNER JOIN access_url_rel_course urc ON urc.c_id = rl.c_id WHERE urc.access_url_id = '.$accessUrlId.')';
+
+    return match ($table) {
+        'user' => 'id IN (SELECT user_id FROM access_url_rel_user WHERE access_url_id = '.$accessUrlId.')',
+        'course' => 'id IN (SELECT c_id FROM access_url_rel_course WHERE access_url_id = '.$accessUrlId.')',
+        'session' => 'id IN (SELECT session_id FROM access_url_rel_session WHERE access_url_id = '.$accessUrlId.')',
+        'c_lp', 'c_quiz', 'resource_file' => $inCourseOfUrl,
+        default => null,
+    };
+}
+
+/**
+ * @param string   $where       A developer-written condition (never user input), e.g. "active = 1"
+ * @param int|null $accessUrlId Count the rows of this access URL only; null on a single-URL platform
+ */
+function dashboard_count_table(Connection $connection, string $table, string $where = '', ?int $accessUrlId = null): int
 {
     if (!dashboard_table_exists($connection, $table)) {
         return 0;
@@ -32,6 +50,15 @@ function dashboard_count_table(Connection $connection, string $table, string $wh
 
     try {
         $sql = 'SELECT COUNT(*) FROM '.$connection->quoteIdentifier($table);
+        if (null !== $accessUrlId) {
+            $urlCondition = dashboard_access_url_condition($table, $accessUrlId);
+
+            if (null === $urlCondition) {
+                return 0;
+            }
+
+            $where = '' === $where ? $urlCondition : '('.$where.') AND '.$urlCondition;
+        }
         if ('' !== $where) {
             $sql .= ' WHERE '.$where;
         }
@@ -45,16 +72,29 @@ function dashboard_count_table(Connection $connection, string $table, string $wh
 }
 
 /**
- * @param string[] $columns Column names (developer-written)
+ * @param string[] $columns     Column names (developer-written)
+ * @param int|null $accessUrlId List the rows of this access URL only; null on a single-URL platform
  */
-function dashboard_fetch_rows(Connection $connection, string $table, array $columns, string $orderColumn, int $limit = 5): array
+function dashboard_fetch_rows(Connection $connection, string $table, array $columns, string $orderColumn, int $limit = 5, ?int $accessUrlId = null): array
 {
     if (!dashboard_table_exists($connection, $table)) {
         return [];
     }
 
     try {
-        return $connection->createQueryBuilder()
+        $queryBuilder = $connection->createQueryBuilder();
+
+        if (null !== $accessUrlId) {
+            $urlCondition = dashboard_access_url_condition($table, $accessUrlId);
+
+            if (null === $urlCondition) {
+                return [];
+            }
+
+            $queryBuilder->where($urlCondition);
+        }
+
+        return $queryBuilder
             ->select(...array_map(static fn (string $column): string => $connection->quoteIdentifier($column), $columns))
             ->from($connection->quoteIdentifier($table))
             ->orderBy($connection->quoteIdentifier($orderColumn), 'DESC')

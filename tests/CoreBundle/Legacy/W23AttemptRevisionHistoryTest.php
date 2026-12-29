@@ -113,7 +113,7 @@ final class W23AttemptRevisionHistoryTest extends AbstractApiTest
         $rows = ExerciseLib::getAttemptRevisionHistory($exe);
 
         $this->assertCount(1, $rows);
-        $this->assertSame('', $rows[0]['firstname']);
-        $this->assertSame('', $rows[0]['lastname']);
+        $this->assertSame($this->rawEmpty(), $rows[0]['firstname']);
+        $this->assertSame($this->rawEmpty(), $rows[0]['lastname']);
     }
 }

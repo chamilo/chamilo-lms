@@ -10,8 +10,11 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Entity\ExtraFieldRelTag;
 use Chamilo\CoreBundle\Entity\Portfolio;
+use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
 use Chamilo\CoreBundle\Repository\ResourceRepository;
 use Doctrine\ORM\Query\Expr\Join;
 use Doctrine\Persistence\ManagerRegistry;
@@ -58,6 +61,49 @@ class PortfolioRepository extends ResourceRepository
             ->andWhere($qb->expr()->eq('resource.isTemplate', true))
             ->getQuery()
             ->getResult()
+        ;
+    }
+
+    /**
+     * Call it before the deletion of a course or a session, which takes the links with it. Without a course,
+     * "visible" means visible to everyone. An item that also belongs to another context keeps its visibility.
+     */
+    public function hideVisibleItemsOnlyIn(Course|Session $context): void
+    {
+        $field = $context instanceof Session ? 'session' : 'course';
+        $elsewhere = $this->getEntityManager()->createQueryBuilder()
+            ->select('other.id')
+            ->from(ResourceLink::class, 'other')
+            ->where('other.resourceNode = node')
+            ->andWhere('other.course IS NOT NULL')
+            ->andWhere("other.$field IS NULL OR other.$field <> :context")
+        ;
+
+        $qb = $this->createQueryBuilder('item');
+        $itemIds = $qb
+            ->select('item.id')
+            ->innerJoin('item.resourceNode', 'node')
+            ->innerJoin('node.resourceLinks', 'link')
+            ->where("link.$field = :context")
+            ->andWhere('item.visibility = :visible')
+            ->andWhere($qb->expr()->not($qb->expr()->exists($elsewhere->getDQL())))
+            ->setParameter('context', (int) $context->getId())
+            ->setParameter('visible', Portfolio::VISIBILITY_VISIBLE)
+            ->getQuery()
+            ->getSingleColumnResult()
+        ;
+        if ([] === $itemIds) {
+            return;
+        }
+
+        $this->createQueryBuilder('item')
+            ->update()
+            ->set('item.visibility', ':hidden')
+            ->where('item.id IN (:ids)')
+            ->setParameter('hidden', Portfolio::VISIBILITY_HIDDEN)
+            ->setParameter('ids', $itemIds)
+            ->getQuery()
+            ->execute()
         ;
     }
 
@@ -147,7 +193,7 @@ class PortfolioRepository extends ResourceRepository
         } else {
             $visibilityCriteria = [Portfolio::VISIBILITY_VISIBLE];
 
-            if (api_is_allowed_to_edit()) {
+            if (Container::$container->get(IsAllowedToEditHelper::class)->check()) {
                 $visibilityCriteria[] = Portfolio::VISIBILITY_HIDDEN_EXCEPT_TEACHER;
             }
 

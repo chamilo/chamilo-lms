@@ -262,8 +262,8 @@ class Exercise
             $this->propagate_neg = $object->propagate_neg;
             $this->saveCorrectAnswers = $object->save_correct_answers;
             $this->randomByCat = $object->random_by_category;
-            $this->text_when_finished = $object->text_when_finished;
-            $this->text_when_finished_failure = $object->text_when_finished_failure;
+            $this->text_when_finished = (string) ($object->text_when_finished ?? '');
+            $this->text_when_finished_failure = (string) ($object->text_when_finished_failure ?? '');
             $this->display_category_name = $object->display_category_name;
             $this->pass_percentage = $object->pass_percentage;
             $this->is_gradebook_locked = api_resource_is_locked_by_gradebook($id, LINK_EXERCISE);
@@ -484,7 +484,7 @@ class Exercise
      */
     public function getTextWhenFinished(): string
     {
-        return $this->text_when_finished;
+        return (string) ($this->text_when_finished ?? '');
     }
 
     /**
@@ -3753,6 +3753,8 @@ class Exercise
         $userAnsweredQuestion = false;
         $correctAnswerId = [];
         $matchingCorrectAnswers = [];
+        // Hotspot zones found by the learner, as computed here: answer id => 0 or 1.
+        $hotspotHits = [];
         for ($answerId = 1; $answerId <= $nbrAnswers; $answerId++) {
             $answer = $objAnswerTmp->selectAnswer($answerId);
             $answerComment = $objAnswerTmp->selectComment($answerId);
@@ -4724,38 +4726,30 @@ class Exercise
                     break;
                 case HOT_SPOT:
                 case HOT_SPOT_COMBINATION:
+                    $hotspotType = (string) $objAnswerTmp->selectHotspotType($answerId);
+                    $hotspotCoordinates = (string) $objAnswerTmp->selectHotspotCoordinates($answerId);
                     if ($from_database) {
-                        // Check auto id
-                        $foundAnswerId = $answerAutoId;
-                        $studentChoice = $this->getFirstHotspotCorrect($exeId, $questionId, (int) $answerAutoId);
-                        if (null !== $studentChoice) {
-                            if ($studentChoice) {
-                                $questionScore += $answerWeighting;
-                                $totalScore += $answerWeighting;
-                            }
-                        } else {
-                            // If answer.id is different:
-                            $foundAnswerId = $answerId;
-                            $studentChoice = $this->getFirstHotspotCorrect($exeId, $questionId, (int) $answerId);
+                        // Rows of older attempts are numbered by auto id, by position or by iid.
+                        $studentChoice = null;
+                        foreach (array_filter([(int) $answerAutoId, (int) $answerId, $answerIid]) as $trackedAnswerId) {
+                            $studentChoice = $this->getFirstHotspotCorrect(
+                                $exeId,
+                                $questionId,
+                                $trackedAnswerId,
+                                $hotspotType,
+                                $hotspotCoordinates
+                            );
                             if (null !== $studentChoice) {
-                                if ($studentChoice) {
-                                    $questionScore += $answerWeighting;
-                                    $totalScore += $answerWeighting;
-                                }
-                            } else {
-                                // check answer.iid
-                                if (!empty($answerIid)) {
-                                    $foundAnswerId = $answerIid;
-                                    $studentChoice = $this->getFirstHotspotCorrect($exeId, $questionId, (int) $answerIid);
-
-                                    if ($studentChoice) {
-                                        $questionScore += $answerWeighting;
-                                        $totalScore += $answerWeighting;
-                                    }
-                                }
+                                break;
                             }
                         }
+                        if ($studentChoice) {
+                            $questionScore += $answerWeighting;
+                            $totalScore += $answerWeighting;
+                        }
+                        $hotspotHits[(int) $answerAutoId] = (int) $studentChoice;
                     } else {
+                        $hotspotHits[(int) $answerAutoId] = 0;
                         if (!isset($choice[$answerAutoId]) && !isset($choice[$answerIid])) {
                             $choice[$answerAutoId] = 0;
                             $choice[$answerIid] = 0;
@@ -4764,30 +4758,8 @@ class Exercise
                             if (empty($studentChoice)) {
                                 $studentChoice = $choice[$answerIid];
                             }
-                            $choiceIsValid = false;
-                            if (!empty($studentChoice)) {
-                                $hotspotType = $objAnswerTmp->selectHotspotType($answerId);
-                                $hotspotCoordinates = $objAnswerTmp->selectHotspotCoordinates($answerId);
-                                $choicePoint = Geometry::decodePoint($studentChoice);
-
-                                switch ($hotspotType) {
-                                    case 'square':
-                                        $hotspotProperties = Geometry::decodeSquare($hotspotCoordinates);
-                                        $choiceIsValid = Geometry::pointIsInSquare($hotspotProperties, $choicePoint);
-
-                                        break;
-                                    case 'circle':
-                                        $hotspotProperties = Geometry::decodeEllipse($hotspotCoordinates);
-                                        $choiceIsValid = Geometry::pointIsInEllipse($hotspotProperties, $choicePoint);
-
-                                        break;
-                                    case 'poly':
-                                        $hotspotProperties = Geometry::decodePolygon($hotspotCoordinates);
-                                        $choiceIsValid = Geometry::pointIsInPolygon($hotspotProperties, $choicePoint);
-
-                                        break;
-                                }
-                            }
+                            $choiceIsValid = !empty($studentChoice)
+                                && $this->isHotspotHit((string) $studentChoice, $hotspotType, $hotspotCoordinates);
 
                             $choice[$answerAutoId] = 0;
                             if ($choiceIsValid) {
@@ -4795,6 +4767,7 @@ class Exercise
                                 $totalScore += $answerWeighting;
                                 $choice[$answerAutoId] = 1;
                                 $choice[$answerIid] = 1;
+                                $hotspotHits[(int) $answerAutoId] = 1;
                             }
                             $studentChoice = $choiceIsValid ? 1 : 0;
                         }
@@ -5669,14 +5642,14 @@ class Exercise
         }
 
         if (HOT_SPOT_COMBINATION === $answerType) {
-            $listCoords = $exerciseResultCoordinates[$questionId] ?? [];
+            // Only the zones verified above count, never a flag sent by the client or stored in the attempt.
             $questionScore = ExerciseLib::getUserQuestionScoreGlobal(
                 $answerType,
-                $listCoords,
+                $hotspotHits,
                 $exeId,
                 $questionId,
                 $questionWeighting,
-                (array) ($choice ?? []),
+                $hotspotHits,
                 $nbrAnswers
             );
         }
@@ -5893,7 +5866,7 @@ class Exercise
                 );
 
                 foreach ($exerciseResultCoordinates[$questionId] as $idx => $val) {
-                    $hotspotValue = !empty($choice[$idx]) ? 1 : 0;
+                    $hotspotValue = $hotspotHits[(int) $idx] ?? 0;
                     Event::saveExerciseAttemptHotspot(
                         $this,
                         $exeId,
@@ -6226,7 +6199,10 @@ class Exercise
 
                     foreach ($exerciseResultCoordinates[$questionId] as $idx => $val) {
                         $answer[] = $val;
-                        $hotspotValue = 1 === (int) $choice[$idx] ? 1 : 0;
+                        $hotspotValue = $hotspotHits[(int) $idx] ?? 0;
+                        if (ANNOTATION === $answerType) {
+                            $hotspotValue = 1 === (int) ($choice[$idx] ?? 0) ? 1 : 0;
+                        }
                         if ($debug) {
                             error_log('Hotspot value: '.$hotspotValue);
                         }
@@ -6541,15 +6517,15 @@ class Exercise
         $ip = isset($trackExerciseInfo['user_ip']) ? $trackExerciseInfo['user_ip'] : null;
 
         if (!empty($user_data)) {
-            $userFullName = $user_data['complete_name'];
+            $userFullName = htmlspecialchars($user_data['complete_name'], ENT_QUOTES, 'UTF-8');
             if (api_is_teacher() || api_is_platform_admin(true, true)) {
                 $userFullName = '<a href="'.$user_data['profile_url'].'" title="'.get_lang('Go to learner details').'">'.
-                    $user_data['complete_name'].'</a>';
+                    $userFullName.'</a>';
             }
 
             $data = [
                 'name_url' => $userFullName,
-                'complete_name' => $user_data['complete_name'],
+                'complete_name' => htmlspecialchars($user_data['complete_name'], ENT_QUOTES, 'UTF-8'),
                 'username' => $user_data['username'],
                 'avatar' => $user_data['avatar_medium'],
                 'url' => $user_data['profile_url'],
@@ -7347,6 +7323,43 @@ class Exercise
         }
 
         return $new_array;
+    }
+
+    /**
+     * Whether it is an attempt of this test in the course and session of the request.
+     *
+     * @param array $attempt as given by get_stat_track_exercise_info_by_exe_id()
+     */
+    public function isAttemptOfRequest(array $attempt): bool
+    {
+        return (int) $attempt['exe_exo_id'] === (int) $this->getId()
+            && (int) $attempt['c_id'] === (int) api_get_course_int_id()
+            && (int) $attempt['session_id'] === (int) api_get_session_id();
+    }
+
+    /**
+     * Whether answers may still be saved in an attempt of the request: it is running and has time left.
+     *
+     * @param array $attempt as given by get_stat_track_exercise_info_by_exe_id()
+     */
+    public function canSaveAnswersInAttempt(array $attempt): bool
+    {
+        return $this->isAttemptOfRequest($attempt)
+            && 'incomplete' === $attempt['status']
+            && !$this->isAttemptTimeOver($attempt);
+    }
+
+    /**
+     * The page sends the last answers some seconds after its clock stops, so they get the same margin as in
+     * ExerciseLib::exercise_time_control_is_valid(). The teacher may have removed the limit since then.
+     *
+     * @param array $attempt as given by get_stat_track_exercise_info_by_exe_id()
+     */
+    public function isAttemptTimeOver(array $attempt): bool
+    {
+        return !empty($this->expired_time)
+            && !empty($attempt['expired_time_control'])
+            && time() > api_strtotime($attempt['expired_time_control'], 'UTC') + 30;
     }
 
     /**
@@ -8293,10 +8306,40 @@ class Exercise
         return $qb->getQuery()->getArrayResult();
     }
 
-    private function getFirstHotspotCorrect(int $exeId, int $questionId, int $answerId): ?int
+    /**
+     * Whether the point a learner clicked lies inside the zone of a hotspot answer.
+     */
+    private function isHotspotHit(string $point, string $hotspotType, string $coordinates): bool
     {
+        // An empty or malformed point would decode as the top left corner of the image.
+        if (!str_contains($point, ';') || '' === $coordinates) {
+            return false;
+        }
+
+        $choicePoint = Geometry::decodePoint($point);
+
+        return (bool) match ($hotspotType) {
+            'square' => Geometry::pointIsInSquare(Geometry::decodeSquare($coordinates), $choicePoint),
+            'circle' => Geometry::pointIsInEllipse(Geometry::decodeEllipse($coordinates), $choicePoint),
+            'poly' => Geometry::pointIsInPolygon(Geometry::decodePolygon($coordinates), $choicePoint),
+            default => false,
+        };
+    }
+
+    /**
+     * The stored flag is not trusted on its own: the stored point must also lie inside the zone.
+     *
+     * @return int|null null when the attempt has no row for this answer
+     */
+    private function getFirstHotspotCorrect(
+        int $exeId,
+        int $questionId,
+        int $answerId,
+        string $hotspotType,
+        string $coordinates
+    ): ?int {
         $row = Container::getEntityManager()->createQueryBuilder()
-            ->select('h.hotspotCorrect AS hotspot_correct')
+            ->select('h.hotspotCorrect AS hotspot_correct', 'h.hotspotCoordinate AS hotspot_coordinate')
             ->from(TrackEHotspot::class, 'h')
             ->where('h.hotspotExeId = :exeId')
             ->andWhere('h.hotspotQuestionId = :questionId')
@@ -8309,7 +8352,12 @@ class Exercise
             ->getQuery()
             ->getArrayResult()[0] ?? null;
 
-        return null === $row ? null : (int) $row['hotspot_correct'];
+        if (null === $row) {
+            return null;
+        }
+
+        return (int) ($row['hotspot_correct']
+            && $this->isHotspotHit((string) $row['hotspot_coordinate'], $hotspotType, $coordinates));
     }
 
     /**
@@ -10159,23 +10207,71 @@ class Exercise
         $userId = (int) api_get_user_id();
         $viewId = (int) $viewId;
 
+        $lpId = (int) $lp->get_id();
+        $sessionId = api_get_session_id();
         $em = Container::getEntityManager();
-        $row_dates = $em->createQueryBuilder()
+
+        $lpItem = $em->createQueryBuilder()
+            ->select('lpi.path')
+            ->from(CLpItem::class, 'lpi')
+            ->where('lpi.iid = :itemId')
+            ->andWhere('IDENTITY(lpi.lp) = :lpId')
+            ->andWhere('lpi.itemType = :itemType')
+            ->setParameter('itemId', $safe_item_id)
+            ->setParameter('lpId', $lpId)
+            ->setParameter('itemType', 'quiz')
+            ->getQuery()
+            ->getOneOrNullResult();
+
+        if (empty($lpItem)) {
+            return false;
+        }
+        $expectedQuizId = (int) $lpItem['path'];
+
+        // Only the newest finished attempt of this very item, in the current view of the learning path, counts:
+        // any other attempt must not be replayed to change the result. The newest one is the last started,
+        // because opening the result page of an attempt updates its end date.
+        $qb = $em->createQueryBuilder()
             ->select(
+                't.exeId AS exe_id',
                 'IDENTITY(t.quiz) AS exe_exo_id',
                 't.score AS score',
                 't.maxScore AS max_score',
                 't.exeDuration AS exe_duration'
             )
             ->from(TrackEExercise::class, 't')
-            ->where('t.exeId = :exeId')
-            ->andWhere('IDENTITY(t.user) = :userId')
-            ->setParameter('exeId', $safe_exe_id)
+            ->where('IDENTITY(t.user) = :userId')
+            ->andWhere('IDENTITY(t.course) = :courseId')
+            ->andWhere('IDENTITY(t.quiz) = :quizId')
+            ->andWhere('t.origLpId = :lpId')
+            ->andWhere('t.origLpItemId = :lpItemId')
+            ->andWhere(
+                't.origLpItemViewId IN (
+                    SELECT itemView.iid FROM '.CLpItemView::class.' itemView
+                    WHERE IDENTITY(itemView.item) = :lpItemId AND IDENTITY(itemView.view) = :viewId
+                )'
+            )
+            ->andWhere('t.status <> :incomplete')
+            ->orderBy('t.exeId', 'DESC')
+            ->setMaxResults(1)
             ->setParameter('userId', $userId)
-            ->getQuery()
-            ->getArrayResult()[0] ?? null;
+            ->setParameter('courseId', (int) $course_id)
+            ->setParameter('quizId', $expectedQuizId)
+            ->setParameter('lpId', $lpId)
+            ->setParameter('lpItemId', $safe_item_id)
+            ->setParameter('viewId', $viewId)
+            ->setParameter('incomplete', 'incomplete');
 
-        if (empty($row_dates)) {
+        if ($sessionId > 0) {
+            $qb->andWhere('IDENTITY(t.session) = :sessionId')
+                ->setParameter('sessionId', $sessionId);
+        } else {
+            $qb->andWhere('t.session IS NULL');
+        }
+
+        $row_dates = $qb->getQuery()->getArrayResult()[0] ?? null;
+
+        if (empty($row_dates) || $safe_exe_id !== (int) $row_dates['exe_id']) {
             return false;
         }
 
@@ -10183,6 +10279,7 @@ class Exercise
         $score = (float) $row_dates['score'];
         $max_score = (float) $row_dates['max_score'];
 
+        // The test may have changed since it was added to the learning path, and the reports read this value.
         $em->createQueryBuilder()
             ->update(CLpItem::class, 'lpi')
             ->set('lpi.maxScore', ':maxScore')

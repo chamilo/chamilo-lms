@@ -18,7 +18,7 @@ import { usePlatformConfig } from "../../store/platformConfig"
 import { useConfirmation } from "../../composables/useConfirmation"
 
 const { showSuccessNotification, showErrorNotification } = useNotification()
-const { getColorTheme, getColors, makeGradient, makeTextWithContrast, checkColorContrast } = useTheme()
+const { getColorTheme, getColors, makeTextWithContrast, checkColorContrast } = useTheme()
 const { t } = useI18n()
 const { requireConfirmation } = useConfirmation()
 const platformConfigStore = usePlatformConfig()
@@ -43,32 +43,25 @@ const newThemeSelected = ref(null)
 
 // Reactive colors
 let colorPrimary = getColorTheme("--color-primary-base")
-let colorPrimaryGradient = getColorTheme("--color-primary-gradient")
 let colorPrimaryButtonText = getColorTheme("--color-primary-button-text")
 let colorPrimaryButtonAlternativeText = getColorTheme("--color-primary-button-alternative-text")
 
 let colorSecondary = getColorTheme("--color-secondary-base")
-let colorSecondaryGradient = getColorTheme("--color-secondary-gradient")
 let colorSecondaryButtonText = getColorTheme("--color-secondary-button-text")
 
 let colorTertiary = getColorTheme("--color-tertiary-base")
-let colorTertiaryGradient = getColorTheme("--color-tertiary-gradient")
 let colorTertiaryButtonText = getColorTheme("--color-tertiary-button-text")
 
 let colorSuccess = getColorTheme("--color-success-base")
-let colorSuccessGradient = getColorTheme("--color-success-gradient")
 let colorSuccessButtonText = getColorTheme("--color-success-button-text")
 
 let colorInfo = getColorTheme("--color-info-base")
-let colorInfoGradient = getColorTheme("--color-info-gradient")
 let colorInfoButtonText = getColorTheme("--color-info-button-text")
 
 let colorWarning = getColorTheme("--color-warning-base")
-let colorWarningGradient = getColorTheme("--color-warning-gradient")
 let colorWarningButtonText = getColorTheme("--color-warning-button-text")
 
 let colorDanger = getColorTheme("--color-danger-base")
-let colorDangerGradient = getColorTheme("--color-danger-gradient")
 let colorDangerButtonText = getColorTheme("--color-danger-button-text")
 
 let formColor = getColorTheme("--color-form-base")
@@ -131,32 +124,25 @@ function colorToTriplet(color) {
 // map CSS var -> ref(Color) to keep pickers in sync
 const refMap = {
   "--color-primary-base": colorPrimary,
-  "--color-primary-gradient": colorPrimaryGradient,
   "--color-primary-button-text": colorPrimaryButtonText,
   "--color-primary-button-alternative-text": colorPrimaryButtonAlternativeText,
 
   "--color-secondary-base": colorSecondary,
-  "--color-secondary-gradient": colorSecondaryGradient,
   "--color-secondary-button-text": colorSecondaryButtonText,
 
   "--color-tertiary-base": colorTertiary,
-  "--color-tertiary-gradient": colorTertiaryGradient,
   "--color-tertiary-button-text": colorTertiaryButtonText,
 
   "--color-success-base": colorSuccess,
-  "--color-success-gradient": colorSuccessGradient,
   "--color-success-button-text": colorSuccessButtonText,
 
   "--color-info-base": colorInfo,
-  "--color-info-gradient": colorInfoGradient,
   "--color-info-button-text": colorInfoButtonText,
 
   "--color-warning-base": colorWarning,
-  "--color-warning-gradient": colorWarningGradient,
   "--color-warning-button-text": colorWarningButtonText,
 
   "--color-danger-base": colorDanger,
-  "--color-danger-gradient": colorDangerGradient,
   "--color-danger-button-text": colorDangerButtonText,
 
   "--color-form-base": formColor,
@@ -484,37 +470,30 @@ const colorDangerButtonTextError = ref("")
 watch(colorDangerButtonText, (nv) => (colorDangerButtonTextError.value = checkColorContrast(new Color("white"), nv)))
 
 watch(colorPrimary, (nv) => {
-  colorPrimaryGradient.value = makeGradient(nv)
   colorPrimaryButtonText.value = nv
   colorPrimaryButtonAlternativeText.value = makeTextWithContrast(nv)
   colorPrimaryButtonAlternativeTextError.value = checkColorContrast(nv, colorPrimaryButtonText.value)
 })
 watch(colorSecondary, (nv) => {
-  colorSecondaryGradient.value = makeGradient(nv)
   colorSecondaryButtonText.value = makeTextWithContrast(nv)
   colorSecondaryButtonTextError.value = checkColorContrast(nv, colorSecondaryButtonText.value)
 })
 watch(colorTertiary, (nv) => {
   colorTertiaryButtonText.value = nv
-  colorTertiaryGradient.value = makeGradient(nv)
 })
 watch(colorSuccess, (nv) => {
-  colorSuccessGradient.value = makeGradient(nv)
   colorSuccessButtonText.value = makeTextWithContrast(nv)
   colorSuccessButtonTextError.value = checkColorContrast(nv, colorSuccessButtonText.value)
 })
 watch(colorInfo, (nv) => {
-  colorInfoGradient.value = makeGradient(nv)
   colorInfoButtonText.value = makeTextWithContrast(nv)
   colorInfoButtonTextError.value = checkColorContrast(nv, colorInfoButtonText.value)
 })
 watch(colorWarning, (nv) => {
-  colorWarningGradient.value = makeGradient(nv)
   colorWarningButtonText.value = makeTextWithContrast(nv)
   colorWarningButtonTextError.value = checkColorContrast(nv, colorWarningButtonText.value)
 })
 watch(colorDanger, (nv) => {
-  colorDangerGradient.value = makeGradient(nv)
   colorDangerButtonText.value = makeTextWithContrast(nv)
 })
 </script>
@@ -551,10 +530,6 @@ watch(colorDanger, (nv) => {
           :label="t('Primary color')"
         />
         <BaseColorPicker
-          v-model="colorPrimaryGradient"
-          :label="t('Primary color hover/background')"
-        />
-        <BaseColorPicker
           v-model="colorPrimaryButtonText"
           :error="colorPrimaryButtonTextError"
           :label="t('Primary color button text')"
@@ -572,10 +547,6 @@ watch(colorDanger, (nv) => {
           :label="t('Secondary color')"
         />
         <BaseColorPicker
-          v-model="colorSecondaryGradient"
-          :label="t('Secondary color hover/background')"
-        />
-        <BaseColorPicker
           v-model="colorSecondaryButtonText"
           :error="colorSecondaryButtonTextError"
           :label="t('Secondary color button text')"
@@ -587,20 +558,12 @@ watch(colorDanger, (nv) => {
           v-model="colorTertiary"
           :label="t('Tertiary color')"
         />
-        <BaseColorPicker
-          v-model="colorTertiaryGradient"
-          :label="t('Tertiary color hover/background')"
-        />
       </div>
 
       <div class="field-group">
         <BaseColorPicker
           v-model="colorSuccess"
           :label="t('Success color')"
-        />
-        <BaseColorPicker
-          v-model="colorSuccessGradient"
-          :label="t('Success color hover/background')"
         />
         <BaseColorPicker
           v-model="colorSuccessButtonText"
@@ -615,10 +578,6 @@ watch(colorDanger, (nv) => {
           :label="t('Info color')"
         />
         <BaseColorPicker
-          v-model="colorInfoGradient"
-          :label="t('Info color hover/background')"
-        />
-        <BaseColorPicker
           v-model="colorInfoButtonText"
           :error="colorInfoButtonTextError"
           :label="t('Info color button text')"
@@ -631,10 +590,6 @@ watch(colorDanger, (nv) => {
           :label="t('Warning color')"
         />
         <BaseColorPicker
-          v-model="colorWarningGradient"
-          :label="t('Warning color hover/background')"
-        />
-        <BaseColorPicker
           v-model="colorWarningButtonText"
           :error="colorWarningButtonTextError"
           :label="t('Warning color button text')"
@@ -645,10 +600,6 @@ watch(colorDanger, (nv) => {
         <BaseColorPicker
           v-model="colorDanger"
           :label="t('Danger color')"
-        />
-        <BaseColorPicker
-          v-model="colorDangerGradient"
-          :label="t('Danger color hover/background')"
         />
       </div>
 

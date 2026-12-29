@@ -20,6 +20,7 @@ use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use InvalidArgumentException;
 use stdClass;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -30,6 +31,7 @@ use Symfony\Component\Ldap\Security\LdapBadge;
 use Symfony\Component\Ldap\Security\LdapUser;
 use Symfony\Component\Ldap\Security\LdapUserProvider;
 use Symfony\Component\PropertyAccess\Exception\AccessException;
+use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
@@ -66,6 +68,8 @@ class LdapAuthenticator extends AbstractAuthenticator implements InteractiveAuth
         private readonly TranslatorInterface $translator,
         private readonly ExtraFieldRepository $extraFieldRepo,
         private readonly ExtraFieldValuesRepository $extraFieldValuesRepo,
+        #[Autowire(service: 'limiter.two_factor_challenge')]
+        private readonly RateLimiterFactory $totpLimiter,
         Ldap $ldap,
     ) {
         $ldapConfig = $this->authConfigHelper->getLdapConfig();
@@ -179,7 +183,8 @@ class LdapAuthenticator extends AbstractAuthenticator implements InteractiveAuth
         return $this->securityController->loginJson(
             $request,
             $this->tokenStorage,
-            $this->translator
+            $this->translator,
+            $this->totpLimiter
         );
     }
 
@@ -280,7 +285,12 @@ class LdapAuthenticator extends AbstractAuthenticator implements InteractiveAuth
                     : ($ldapEntry->getAttribute($fieldKey) ?? [])[0] ?? '';
                 if ('role' === $key) {
                     if ($isNew || $this->synchUserRoleOnUpdate) {
-                        $user->setRoles([$value]);
+                        $role = self::resolveMappedRole($fieldKey, $ldapEntry);
+                        if (null !== $role) {
+                            $user->setRoles([$role]);
+                        } elseif ($isNew) {
+                            $user->setRoles($ldapUser->getRoles());
+                        }
                     }
                 } else {
                     $this->setUserField($user, $key, $value);
@@ -323,6 +333,22 @@ class LdapAuthenticator extends AbstractAuthenticator implements InteractiveAuth
         $this->syncExtraFields($user, $ldapEntry);
 
         return $user;
+    }
+
+    /**
+     * A value read from the directory may only grant the learner or teacher role, because the owner of the
+     * entry may be able to edit it. A "=" value comes from the server configuration and is used as written.
+     * Null means that the entry gives no usable role.
+     */
+    public static function resolveMappedRole(string $mapping, Entry $entry): ?string
+    {
+        if (str_starts_with($mapping, '=')) {
+            return substr($mapping, 1);
+        }
+
+        $role = strtoupper(trim((string) (($entry->getAttribute($mapping) ?? [])[0] ?? '')));
+
+        return \in_array($role, ['ROLE_STUDENT', 'ROLE_TEACHER'], true) ? $role : null;
     }
 
     public function canRefreshAdministrativeUser(User $user, AccessUrl $portal): bool

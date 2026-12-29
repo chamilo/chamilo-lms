@@ -16,7 +16,9 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Event\Events;
 use Chamilo\CoreBundle\Event\PortfolioItemAddedEvent;
 use Chamilo\CoreBundle\Event\PortfolioItemEditedEvent;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\MessageHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\CourseRelUserRepository;
 use Chamilo\CoreBundle\Repository\ExtraFieldValuesRepository;
@@ -24,9 +26,10 @@ use Chamilo\CoreBundle\Repository\Node\PortfolioRepository;
 use Chamilo\CoreBundle\Repository\ResourceLinkRepository;
 use Chamilo\CoreBundle\Repository\SessionRelCourseRelUserRepository;
 use Chamilo\CoreBundle\Security\Upload\UploadFilenamePolicy;
+use Chamilo\CoreBundle\Service\Message\OutgoingMessage;
 use Chamilo\CoreBundle\Settings\SettingsManager;
+use Chamilo\CourseBundle\Settings\SettingsCourseManager;
 use Doctrine\ORM\EntityManagerInterface;
-use MessageManager;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\HttpFoundation\Request;
@@ -56,6 +59,9 @@ final readonly class PortfolioFormProcessor implements ProcessorInterface
         private CidReqHelper $cidReqHelper,
         private CourseRelUserRepository $courseUserRepository,
         private SessionRelCourseRelUserRepository $sessionCourseUserRepository,
+        private readonly MessageHelper $messageHelper,
+        private AccessUrlHelper $accessUrlHelper,
+        private SettingsCourseManager $courseSettings,
     ) {}
 
     /**
@@ -257,9 +263,7 @@ final readonly class PortfolioFormProcessor implements ProcessorInterface
         ?Session $session,
     ): void {
         if (!$course instanceof Course
-            || !\function_exists('api_get_course_setting')
-            || 1 !== (int) api_get_course_setting('email_alert_teachers_new_post', api_get_course_info($course->getCode()))
-            || !class_exists(MessageManager::class)
+            || 1 !== (int) $this->courseSettings->getSettingOfCourse((int) $course->getId(), 'email_alert_teachers_new_post')
         ) {
             return;
         }
@@ -276,9 +280,7 @@ final readonly class PortfolioFormProcessor implements ProcessorInterface
             $path = '/resources/portfolio/'.(int) $course->getResourceNode()?->getId()
                 .'/item/'.(int) $item->getId().'?cid='.(int) $course->getId()
                 .($session instanceof Session ? '&sid='.(int) $session->getId() : '');
-            $url = \function_exists('api_get_path') && \defined('WEB_PATH')
-                ? rtrim((string) api_get_path(WEB_PATH), '/').$path
-                : $path;
+            $url = rtrim($this->accessUrlHelper->getCurrentBaseUrl(), '/').$path;
             $subject = \sprintf('[Portfolio] New post in course %s', $courseTitle);
             $content = \sprintf(
                 'There is a new post by %s in the portfolio of course %s. <a href="%s">Open it</a>.',
@@ -290,7 +292,7 @@ final readonly class PortfolioFormProcessor implements ProcessorInterface
                 .$this->portfolioExcerpt($item->getContent());
 
             foreach ($recipientIds as $recipientId) {
-                MessageManager::send_message_simple((int) $recipientId, $subject, $content, 0, false, false, false);
+                $this->messageHelper->send(new OutgoingMessage((int) $recipientId, $subject, $content));
             }
         } catch (Throwable) {
             // Notification failures must not rollback a valid Portfolio write.

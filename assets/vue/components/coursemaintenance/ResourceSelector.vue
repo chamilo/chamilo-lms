@@ -359,7 +359,7 @@ export default {
                         ? 'mdi mdi-folder'
                         : 'mdi mdi-file-outline'"></i>
                     <span class="text-sm text-gray-90 break-all">{{ node.label || node.title || '—' }}</span>
-                    <span v-if="node.meta" class="text-xs text-gray-50 break-all">· {{ node.meta }}</span>
+                    <span v-if="node.meta" class="text-xs text-gray-90 break-all">· {{ node.meta }}</span>
                   </div>
 
                   <ul v-if="open && node.children && node.children.length" class="mt-2 ms-7 space-y-2">
@@ -440,7 +440,7 @@ export default {
                 <i :class="open ? 'mdi mdi-chevron-down' : 'mdi mdi-chevron-right rtl:rotate-180'"></i>
               </button>
               <span class="font-medium text-gray-90">{{ group.title || group.type }}</span>
-              <span class="text-xs text-gray-50">· {{ selectedLeafCount }} / {{ totalLeafCount }}</span>
+              <span class="text-xs text-gray-90">· {{ selectedLeafCount }} / {{ totalLeafCount }}</span>
             </div>
             <div class="flex gap-2">
               <BaseButton :label="$t('Select group')" icon="select-all" type="tertiary-alternative" @click="selectAll" />

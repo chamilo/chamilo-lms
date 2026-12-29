@@ -11,6 +11,7 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UsergroupRelUser;
 use Chamilo\CoreBundle\Helpers\CourseGroupMembershipHelper;
+use Chamilo\CoreBundle\Helpers\CourseUserListHelper;
 use Chamilo\CoreBundle\Repository\Node\UsergroupRepository;
 use Chamilo\CoreBundle\Settings\CourseSettingPolicyManager;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -25,7 +26,6 @@ use Chamilo\CourseBundle\Repository\CForumCategoryRepository;
 use Chamilo\CourseBundle\Repository\CForumRepository;
 use Chamilo\CourseBundle\Repository\CGroupCategoryRepository;
 use Chamilo\CourseBundle\Repository\CGroupRepository;
-use CourseManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Event;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -54,6 +54,7 @@ final class CourseGroupWriter
         private readonly TranslatorInterface $translator,
         // Read by ForumNotificationHelperTrait.
         private readonly CourseSettingPolicyManager $courseSettingPolicyManager,
+        private readonly CourseUserListHelper $courseUserList,
     ) {}
 
     /**
@@ -192,11 +193,10 @@ final class CourseGroupWriter
         $places = [] === $capacities ? PHP_INT_MAX : min($capacities);
 
         $userIds = [];
-        foreach (CourseManager::get_user_list_from_course_code($course->getCode(), $session?->getId() ?? 0) as $user) {
+        foreach (array_keys($this->courseUserList->getRows($course, $session)) as $userId) {
             if (\count($userIds) >= $places) {
                 break;
             }
-            $userId = (int) $user['user_id'];
             if ($this->membership->canJoin($userId, $group, $courseId, false)
                 && (CourseGroupMembershipHelper::NO_LIMIT === $groupsPerUser
                     || $this->membership->countGroupsOfUser($userId, (int) $category?->getIid()) < $groupsPerUser)

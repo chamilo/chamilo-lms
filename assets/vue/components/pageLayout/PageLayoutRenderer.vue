@@ -6,7 +6,7 @@
       :style="{ width: col.width }"
       class="border border-gray-25 rounded p-4 min-h-[200px] bg-white shadow flex-1"
     >
-      <h3 class="text-center font-semibold mb-4">Column {{ col.id }}</h3>
+      <h3 class="text-center font-semibold mb-4">{{ $t("Column") }} {{ col.id }}</h3>
 
       <div class="space-y-4">
         <component

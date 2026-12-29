@@ -15,6 +15,7 @@ use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Repository\CDocumentRepository;
 use Chamilo\Tests\ChamiloTestTrait;
 use DateTime;
+use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\Response;
@@ -170,9 +171,12 @@ class CoursesControllerDocumentVisibilityTest extends WebTestCase
         $response = $client->getResponse();
         $location = (string) $response->headers->get('Location');
         $this->assertStringNotContainsString('/r/document/', $location, 'The file route must not be disclosed.');
+        // The debug error page of the tests lists the logged queries. MySQL/MariaDB store the UUID in binary; the other
+        // database platforms store it as text, so there it shows in the query that created the document.
+        $isMySql = $this->getEntityManager()->getConnection()->getDatabasePlatform() instanceof AbstractMySQLPlatform;
         $this->assertStringNotContainsString(
             $document->getResourceNode()->getUuid()->toRfc4122(),
-            $location.$response->getContent()
+            $isMySql ? $location.$response->getContent() : $location
         );
         $this->assertTrue(
             Response::HTTP_FORBIDDEN === $response->getStatusCode() || '/login' === $location,

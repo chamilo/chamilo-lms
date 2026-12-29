@@ -124,7 +124,7 @@
                                         {{ 'ServiceDurationXDays'|get_plugin_lang('BuyCoursesPlugin')|format(frequency.duration) }}
                                     </span>
                                     {% if frequency.in_use %}
-                                        <span class="inline-flex items-center rounded-full bg-warning-light px-3 py-1 text-xs font-semibold text-gray-90">
+                                        <span class="badge badge--warning">
                                             {{ 'FrequencyInUse'|get_plugin_lang('BuyCoursesPlugin')|format(frequency.usage_count) }}
                                         </span>
                                     {% endif %}

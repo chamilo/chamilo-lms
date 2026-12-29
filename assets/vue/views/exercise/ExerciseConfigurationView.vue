@@ -200,7 +200,7 @@
             >
               <div class="flex flex-col gap-1 md:flex-row md:items-center md:justify-between">
                 <h3 class="text-sm font-semibold text-gray-90">{{ t("Question categories matrix") }}</h3>
-                <p class="text-xs text-gray-50">{{ t("-1 = All questions will be selected.") }}</p>
+                <p class="text-xs text-gray-90">{{ t("-1 = All questions will be selected.") }}</p>
               </div>
 
               <BaseMessage
@@ -216,7 +216,7 @@
               >
                 <table class="min-w-full divide-y divide-gray-20 text-sm">
                   <thead>
-                    <tr class="text-start text-xs font-semibold uppercase tracking-wide text-gray-50">
+                    <tr class="text-start text-xs font-semibold uppercase tracking-wide text-gray-90">
                       <th class="px-3 py-2">{{ t("Categories") }}</th>
                       <th class="px-3 py-2">{{ t("Available questions") }}</th>
                       <th class="px-3 py-2">{{ t("Number of questions") }}</th>
@@ -292,7 +292,7 @@
                             @click="addCategoryDestinationRule(row)"
                           />
 
-                          <p class="text-xs text-gray-50">
+                          <p class="text-xs text-gray-90">
                             {{
                               t(
                                 "Rules are evaluated by score percentage in ascending order. Select Finish exercise to end the test.",
@@ -308,7 +308,7 @@
 
               <p
                 v-else
-                class="text-sm text-gray-50"
+                class="text-sm text-gray-90"
               >
                 {{ t("No question categories are available for this exercise yet.") }}
               </p>
@@ -379,7 +379,7 @@
 
             <p
               v-if="effectiveLockedFields.length"
-              class="text-sm text-gray-50"
+              class="text-sm text-gray-90"
             >
               {{ t("Some options are locked after the exercise has been created.") }}
             </p>
@@ -487,7 +487,7 @@
               class="space-y-3"
             >
               <h3 class="text-sm font-semibold text-gray-90">{{ t("Access conditions") }}</h3>
-              <p class="text-sm text-gray-50">
+              <p class="text-sm text-gray-90">
                 {{
                   t("The learner can only start the test once these conditions are met. Teachers are not concerned.")
                 }}
@@ -570,7 +570,7 @@
               :max="100"
               :min="0"
             />
-            <p class="-mt-3 text-sm text-gray-50">%</p>
+            <p class="-mt-3 text-sm text-gray-90">%</p>
 
             <div
               v-if="gradebookCategoryOptions.length > 0"

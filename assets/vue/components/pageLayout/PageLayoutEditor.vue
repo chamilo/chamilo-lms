@@ -24,7 +24,7 @@
             <div
               class="p-2 bg-white border rounded shadow cursor-move flex justify-between items-center"
             >
-              <span>{{ element.name }}</span>
+              <span>{{ element.name ? t(element.name) : "" }}</span>
               <BaseIcon
                 icon="drag"
                 v-if="!readonly"
@@ -52,7 +52,7 @@
             :icon="block.icon"
             class="text-primary"
           />
-          <span>{{ block.name }}</span>
+          <span>{{ t(block.name) }}</span>
         </div>
       </div>
     </div>

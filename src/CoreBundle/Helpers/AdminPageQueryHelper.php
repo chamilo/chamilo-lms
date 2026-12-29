@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Helpers;
 
 use Chamilo\CoreBundle\Entity\AccessUrlRelCourse;
+use Chamilo\CoreBundle\Entity\AccessUrlRelSession;
 use Chamilo\CoreBundle\Entity\AccessUrlRelUser;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
@@ -231,6 +232,27 @@ final class AdminPageQueryHelper
             ->getQuery()
             ->getSingleScalarResult()
         ;
+    }
+
+    /**
+     * Whether $userId is subscribed (session_rel_user) to at least one session that is itself registered on
+     * $urlId (access_url_rel_session), for the session overview's "add user to this URL" action.
+     */
+    public static function userHasSessionInAccessUrl(EntityManagerInterface $em, int $userId, int $urlId): bool
+    {
+        $count = (int) $em->createQueryBuilder()
+            ->select('COUNT(su.id)')
+            ->from(SessionRelUser::class, 'su')
+            ->innerJoin(AccessUrlRelSession::class, 'aurs', 'WITH', 'aurs.session = su.session')
+            ->where('IDENTITY(su.user) = :userId')
+            ->andWhere('IDENTITY(aurs.url) = :urlId')
+            ->setParameter('userId', $userId)
+            ->setParameter('urlId', $urlId)
+            ->getQuery()
+            ->getSingleScalarResult()
+        ;
+
+        return $count > 0;
     }
 
     /**
@@ -534,7 +556,7 @@ final class AdminPageQueryHelper
                 ExtraFieldValues::class,
                 'v',
                 'WITH',
-                'v.itemId = u.id AND IDENTITY(v.field) IN (:fieldIds) AND v.fieldValue = :one'
+                'v.itemId = u.id AND IDENTITY(v.field) IN (:fieldIds) AND v.fieldValue LIKE :one'
             )
             ->where('u.active <> :softDeleted')
             ->setParameter('fieldIds', array_map('intval', $extraFieldIds))

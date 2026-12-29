@@ -2247,6 +2247,47 @@ class UserGroupModel extends Model
     }
 
     /**
+     * Ranks a group relation type from lowest to highest privilege (the GROUP_USER_PERMISSION_*
+     * constants' own numeric values are not in rank order, e.g. ADMIN is 1 and MODERATOR is 5).
+     * Used to refuse an action on a user whose role outranks the caller's, e.g. a moderator must
+     * never be able to demote or remove a group admin via group_members.php/group_waiting_list.php.
+     *
+     * @param int $relationType one of the GROUP_USER_PERMISSION_* constants
+     */
+    public static function groupRoleRank(int $relationType): int
+    {
+        return match ($relationType) {
+            GROUP_USER_PERMISSION_ADMIN => 2,
+            GROUP_USER_PERMISSION_MODERATOR => 1,
+            default => 0,
+        };
+    }
+
+    /**
+     * Whether $callerId (0 for the current user) may act on a group member whose relation type is
+     * $targetRole: a group admin may always act, on anyone, including another admin; anyone else must
+     * be a moderator, and the target must rank strictly LOWER than the caller -- a moderator must never
+     * be able to demote or remove a peer moderator, let alone a group admin (equal rank is refused, not
+     * just a higher one).
+     *
+     * @param int $targetRole one of the GROUP_USER_PERMISSION_* constants, the target's CURRENT role
+     * @param int $callerId   0 for the current user
+     */
+    public function isGroupAdminOrOutranksTarget(int $groupId, int $targetRole, int $callerId = 0): bool
+    {
+        if ($this->is_group_admin($groupId, $callerId)) {
+            return true;
+        }
+        if (!$this->isGroupModerator($groupId, $callerId)) {
+            return false;
+        }
+        $callerId = empty($callerId) ? api_get_user_id() : $callerId;
+        $callerRole = $this->get_user_group_role($callerId, $groupId);
+
+        return self::groupRoleRank($targetRole) < self::groupRoleRank($callerRole);
+    }
+
+    /**
      * Whether the user may invite other users into the group: platform admins,
      * group admins and group moderators (a plain member or a stranger may not).
      *

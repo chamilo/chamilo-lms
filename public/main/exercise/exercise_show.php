@@ -108,7 +108,8 @@ $is_allowedToEdit =
     api_is_allowed_to_edit(null, true) ||
     api_is_course_tutor() ||
     api_is_session_admin() ||
-    api_is_hrm() ||
+    api_is_hrm_of_course() ||
+    (api_is_hrm() && UserManager::is_user_followed_by_hrm($student_id, $currentUserId)) ||
     api_is_student_boss() ||
     $exportTypeAllResults;
 

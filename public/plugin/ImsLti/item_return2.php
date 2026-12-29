@@ -15,6 +15,10 @@ $em = Database::getManager();
 $course = api_get_course_entity(api_get_course_int_id());
 
 try {
+    if (!ImsLtiPlugin::create()->isEnabled()) {
+        throw new Exception(get_lang('Not allowed'));
+    }
+
     if (empty($jwt)) {
         throw new Exception('Token is missing');
     }
@@ -44,7 +48,7 @@ try {
     }
 
     if (!api_is_allowed_to_edit() || !$course || !ImsLtiPlugin::existsToolInCourse($ltiTool->getId(), $course)) {
-        throw new Exception(get_lang('NotAllowed'));
+        throw new Exception(get_lang('Not allowed'));
     }
 
     if ($payload['iss'] !== $ltiTool->getClientId()) {

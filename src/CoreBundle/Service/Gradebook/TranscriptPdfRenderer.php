@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Service\Gradebook;
 
+use Chamilo\CoreBundle\Component\Mpdf\SafeMpdf;
 use Chamilo\CoreBundle\Component\Mpdf\SafeMpdfHttpClient;
 use Chamilo\CoreBundle\Entity\Transcript;
 use Chamilo\CoreBundle\Helpers\ThemeHelper;
@@ -13,9 +14,9 @@ use Endroid\QrCode\Builder\Builder;
 use Endroid\QrCode\Encoding\Encoding;
 use Endroid\QrCode\ErrorCorrectionLevel\ErrorCorrectionLevelHigh;
 use Endroid\QrCode\Writer\PngWriter;
-use Mpdf\Mpdf;
 use Mpdf\Output\Destination;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Throwable;
 use Twig\Environment;
 
@@ -30,6 +31,8 @@ final readonly class TranscriptPdfRenderer
         private ThemeHelper $themeHelper,
         private TranscriptSignatureImage $signatureImage,
         private LoggerInterface $logger,
+        #[Autowire('%kernel.cache_dir%')]
+        private string $cacheDir,
     ) {}
 
     /**
@@ -66,14 +69,14 @@ final readonly class TranscriptPdfRenderer
             'logo' => $this->getLogo(),
         ]);
 
-        $mpdf = new Mpdf([
+        $mpdf = new SafeMpdf([
             'format' => 'A4',
             'mode' => 'utf-8',
             'margin_left' => 12,
             'margin_right' => 12,
             'margin_top' => 12,
             'margin_bottom' => 12,
-            'tempDir' => api_get_path(SYS_ARCHIVE_PATH).'mpdf/',
+            'tempDir' => $this->cacheDir.'/mpdf/',
         ], SafeMpdfHttpClient::container());
         $mpdf->SetTitle((string) ($context['transcript']['student']['fullName'] ?? 'Transcript'));
         if (!$context['official'] || ($context['revoked'] ?? false)) {

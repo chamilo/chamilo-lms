@@ -43,6 +43,7 @@ use DateTimeInterface;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
+use FillBlanks;
 use Security as LegacySecurity;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\Request;
@@ -539,7 +540,10 @@ final readonly class ExerciseRuntimeResultProvider implements ProviderInterface
      */
     private function normalizeResultQuestionIds(CQuiz $quiz, TrackEExercise $attempt, array $questionIds): array
     {
-        if (self::FEEDBACK_TYPE_DIRECT !== (int) $quiz->getFeedbackType()) {
+        // A finished attempt already holds the list that was scored. The answer filter below is only for the others.
+        if (self::FEEDBACK_TYPE_DIRECT !== (int) $quiz->getFeedbackType()
+            || self::STATUS_COMPLETED === (string) $attempt->getStatus()
+        ) {
             return $questionIds;
         }
 
@@ -2353,7 +2357,7 @@ final readonly class ExerciseRuntimeResultProvider implements ProviderInterface
                 $baseWordsWithBracket[] = $wordsWithBracket[$index] ?? '';
                 $baseWords[] = $words[$index] ?? '';
                 ++$index;
-                $studentAnswer[] = $words[$index] ?? '';
+                $studentAnswer[] = FillBlanks::decodeStudentAnswerSeparators($words[$index] ?? '');
                 ++$index;
                 $studentScore[] = $words[$index] ?? '0';
             }

@@ -1,8 +1,7 @@
 # Ported from tests/behat/features/skill.feature.
 #
-# - All legacy pages confirmed still live (skill_create.php, skill_list.php,
-#   skill_edit.php, assign.php, and /badge/{id}/user/{id}, a Symfony
-#   BadgeController route that redirects to the equally-live issued_all.php).
+# - Skills are listed, created, edited, disabled and enabled on the Vue pages under
+#   /admin/skill-definitions; /badge/{id}/user/{id} redirects to the legacy issued_all.php.
 # - Every install has exactly one pre-existing skill (id 1, "Root") — this
 #   feature's own "skilldis"-is-id-4 assumption (see the original's own
 #   comments, kept verbatim below) holds as long as skill1/skill11/skilldis
@@ -24,107 +23,80 @@ Feature: Skills
 
   Scenario: Create a skill skill1
     Given I am a platform administrator
-    And I am on "main/skills/skill_create.php"
-    And wait very long for the page to be loaded
-    When I fill in the following:
-      | title | skill1 |
-      | short_code | s1 |
-      | description | description |
-      | criteria | criteria |
-    And I press "submit"
-    And wait for the page to be loaded
-    Then I should see "skill1"
+    And I am on "/admin/skill-definitions/create"
+    And I wait for the element "[name='shortCode']" to appear
+    When I fill in "title" with "skill1"
+    And I fill in "shortCode" with "s1"
+    And I fill in "description" with "description"
+    And I fill in "criteria" with "criteria"
+    And I press "Save"
+    Then I wait for the element "[data-testid='skill-definition-list']" to appear
+    And I should see "skill1"
 
   Scenario: Create a second level skill
     Given I am a platform administrator
     And I remember the id of the skill "skill1"
-    And I am on "main/skills/skill_create.php?parent=SKILL_ID" with the remembered skill id
-    And wait very long for the page to be loaded
-    When I fill in the following:
-      | title | skill11 |
-      | short_code | s11 |
-      | description | description 11 |
-      | criteria | criteria 11 |
-    And I press "submit"
-    And wait for the page to be loaded
-    Then I should see "skill11"
+    And I am on "/admin/skill-definitions/create?parent=SKILL_ID" with the remembered skill id
+    And I wait for the element "[name='shortCode']" to appear
+    When I fill in "title" with "skill11"
+    And I fill in "shortCode" with "s11"
+    And I fill in "description" with "description 11"
+    And I fill in "criteria" with "criteria 11"
+    And I press "Save"
+    Then I wait for the element "[data-testid='skill-definition-list']" to appear
+    And I should see "skill11"
 
   Scenario: Create a skill skilldis
     Given I am a platform administrator
-    And I am on "main/skills/skill_create.php"
-    And wait very long for the page to be loaded
-    When I fill in the following:
-      | title | skilldis |
-      | short_code | sdis |
-      | description | description |
-      | criteria | criteria |
-    And I press "submit"
-    And wait for the page to be loaded
-    Then I should see "skilldis"
+    And I am on "/admin/skill-definitions/create"
+    And I wait for the element "[name='shortCode']" to appear
+    When I fill in "title" with "skilldis"
+    And I fill in "shortCode" with "sdis"
+    And I fill in "description" with "description"
+    And I fill in "criteria" with "criteria"
+    And I press "Save"
+    Then I wait for the element "[data-testid='skill-definition-list']" to appear
+    And I should see "skilldis"
 
-  # This following scenario needs to be adapted because
-  # the first skill in the list is disable and not the one named skilldis
-  # So Intead of having then I follow "Disable" I put the exact page "/main/skills/skill_list.php?id=4&action=disable"
-  # where I should get because there is nothing unique to identify this link other than the URL
-  # The problem is that it will only work if the there was no skills created before lauching the behat tests
-  # The disable function works, it's the behat test that do no activate the function on the correct line
   Scenario: Disable a skill skilldis
     Given I am a platform administrator
-    And I am on "main/skills/skill_list.php"
-    And wait for the page to be loaded
-    Then I should see "skilldis"
-    When I remember the id of the skill "skilldis"
-    Then I am on "/main/skills/skill_list.php?id=SKILL_ID&action=disable" with the remembered skill id
-    And wait for the page to be loaded
-    Then I should not see an error
+    And I am on "/admin/skill-definitions"
+    And I wait for the element "[data-testid='skill-definition-list']" to appear
+    When I click the "[data-testid='skill-definition-status']" icon in the row for "skilldis"
+    And I press "Yes"
+    Then the row for "skilldis" should contain "Disabled"
 
-  # This following scenario needs to be adapted because
-  # the first skill in the list is tried to be enable and not the one named skilldis
-  # So Intead of having then I follow "Enable" I put the exact page "/main/skills/skill_list.php?id=4&action=enable"
-  # where I should get because there is nothing unique to identify this link other than the URL
-  # The problem is that it will only work if the there was no skills created before lauching the behat tests
-  # The enable function works, it's the behat test that do no activate the function on the correct line
   Scenario: Enable a skill skilldis
     Given I am a platform administrator
-    And I am on "main/skills/skill_list.php"
-    And wait for the page to be loaded
-    Then I should see "skilldis"
-    When I remember the id of the skill "skilldis"
-    Then I am on "/main/skills/skill_list.php?id=SKILL_ID&action=enable" with the remembered skill id
-    And wait for the page to be loaded
-    Then I should not see an error
+    And I am on "/admin/skill-definitions"
+    And I wait for the element "[data-testid='skill-definition-list']" to appear
+    When I click the "[data-testid='skill-definition-status']" icon in the row for "skilldis"
+    And I press "Yes"
+    Then the row for "skilldis" should contain "Enabled"
 
-  # This scenario works but it needs to be adapted
-  # because it does not update skill1 but the first in the list
-  # The legacy list does not identify rows, so the skill is edited through its own edit page
-  # (its id is looked up by title), not through whichever row happens to come first.
   Scenario: Update a skill skill1
     Given I am a platform administrator
-    And I am on "main/skills/skill_list.php"
-    And wait for the page to be loaded
-    Then I should see "skill1"
-    When I remember the id of the skill "skill1"
-    And I am on "/main/skills/skill_edit.php?id=SKILL_ID" with the remembered skill id
-    And wait very long for the page to be loaded
-    When I fill in the following:
-      | title | skill1 Edited |
-      | description | description Edited |
-    And I press "submit"
-    And wait for the page to be loaded
-    Then I should not see an error
+    And I remember the id of the skill "skill1"
+    And I am on "/admin/skill-definitions/SKILL_ID/edit" with the remembered skill id
+    Then the field "title" should have value "skill1"
+    When I fill in "title" with "skill1 Edited"
+    And I fill in "description" with "description Edited"
+    And I press "Save"
+    Then I wait for the element "[data-testid='skill-definition-list']" to appear
+    And I should see "skill1 Edited"
+    And I should not see an error
 
   Scenario: Structural skill is not available for manual assignment
     Given I am a platform administrator
-    And I am on "main/skills/skill_create.php"
-    And wait very long for the page to be loaded
-    When I fill in the following:
-      | title | skillcat |
-      | short_code | scat |
-      | description | Structural skill category |
-    And I click the "#acquirable input[type='checkbox']" element
-    And I press "submit"
-    And wait for the page to be loaded
-    Then I should see "skillcat"
+    And I am on "/admin/skill-definitions/create"
+    And I wait for the element "[name='shortCode']" to appear
+    When I fill in "title" with "skillcat"
+    And I fill in "shortCode" with "scat"
+    And I fill in "description" with "Structural skill category"
+    And I click the "input[name='acquirable']" element
+    And I press "Save"
+    Then I wait for the element "[data-testid='skill-definition-list']" to appear
+    And I should see "skillcat"
     And I am on "/skill/assign/1"
     And I wait for the page to be loaded
     When I click the "[name='skillId']" element
@@ -145,9 +117,6 @@ Feature: Skills
     And I should see "skillcat"
     And I should not see an error
 
-  # Manual skill assignment/removal is handled by the Vue + API Platform flow.
-  # Skill creation/editing is still legacy and remains covered above until that
-  # separate part of the Skills tool is migrated.
   Scenario: Explore the advanced skills wheel
     Given I am a platform administrator
     And I am on "/skill/wheel"

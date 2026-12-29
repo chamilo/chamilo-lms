@@ -42,6 +42,19 @@ final class ExerciseQuestionBankRulesTest extends TestCase
         self::assertFalse(ExerciseQuestionBankMutationGuard::matchesContext(array_replace($link, ['linkId' => null]), 2, null));
     }
 
+    /**
+     * Oracle has no empty string, so the ORM gives the NULL ids of IDENTITY() back as '': they still mean "no session,
+     * no group, no user", and a real id is still a different scope.
+     */
+    public function testAnEmptyIdIsTheSameAsNoId(): void
+    {
+        $link = ['linkId' => 1, 'courseId' => 2, 'sessionId' => '', 'groupId' => '', 'userGroupId' => '', 'userId' => ''];
+        self::assertTrue(ExerciseQuestionBankMutationGuard::matchesContext($link, 2, null));
+        self::assertFalse(ExerciseQuestionBankMutationGuard::matchesContext($link, 2, 3));
+        self::assertFalse(ExerciseQuestionBankMutationGuard::matchesContext(array_replace($link, ['groupId' => '7']), 2, null));
+        self::assertTrue(ExerciseQuestionBankMutationGuard::matchesContext(array_replace($link, ['sessionId' => '3']), 2, 3));
+    }
+
     public function testScoreValidation(): void
     {
         ExerciseQuestionBankMutationGuard::validateScores(2.0, -0.25);

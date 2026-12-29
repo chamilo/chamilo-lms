@@ -94,7 +94,7 @@
             v-for="panel in panels(field)"
             :key="panel.title"
           >
-            <p class="mb-1 text-body-2 text-gray-50">{{ panel.title }}</p>
+            <p class="mb-1 text-body-2 text-gray-90">{{ panel.title }}</p>
             <!-- No scripts: this is stored content shown inside the page of the teacher. -->
             <iframe
               v-if="field.html"

@@ -92,10 +92,8 @@ class SearchCourseWidget
 
     public function renderSearchForm(): string
     {
-        global $stok;
-
         $searchTerm = self::escape(self::post('search_term'));
-        $token = self::escape((string) $stok);
+        $token = self::escape(Security::get_existing_token());
 
         return '
             <section class="rounded-2xl border border-gray-20 bg-white p-4 shadow-sm">
@@ -220,9 +218,9 @@ class SearchCourseWidget
         };
 
         $class = match ($visibility) {
-            COURSE_VISIBILITY_OPEN_WORLD => 'bg-success-light text-gray-90',
-            COURSE_VISIBILITY_OPEN_PLATFORM => 'bg-info-light text-gray-90',
-            COURSE_VISIBILITY_REGISTERED => 'bg-secondary-light text-gray-90',
+            COURSE_VISIBILITY_OPEN_WORLD => 'bg-success text-white',
+            COURSE_VISIBILITY_OPEN_PLATFORM => 'bg-info text-white',
+            COURSE_VISIBILITY_REGISTERED => 'bg-secondary text-white',
             default => 'bg-gray-15 text-gray-90',
         };
 
@@ -231,14 +229,12 @@ class SearchCourseWidget
 
     public function renderActions(array $course, array $userCourses): string
     {
-        global $stok;
-
         $courseCode = (string) ($course['code'] ?? '');
         $courseId = (int) ($course['id'] ?? 0);
         $courseUrl = api_get_path(WEB_PATH).'course/'.$courseId.'/home?sid=0';
 
         $viewLink = '
-            <a href="'.self::escape($courseUrl).'" class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-info-border bg-white text-primary hover:bg-primary-light" title="'.self::escape(get_lang('View')).'">
+            <a href="'.self::escape($courseUrl).'" class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-info bg-white text-primary hover:bg-support-1" title="'.self::escape(get_lang('View')).'">
                 <span class="mdi mdi-eye ch-tool-icon" aria-hidden="true"></span>
                 <span class="sr-only">'.self::escape(get_lang('View')).'</span>
             </a>';
@@ -248,14 +244,14 @@ class SearchCourseWidget
         }
 
         if (isset($userCourses[$courseCode])) {
-            return '<div class="flex justify-end gap-2">'.$viewLink.'<span class="inline-flex items-center rounded-full bg-success-light px-3 py-1 text-xs font-semibold text-gray-90">'.self::escape(self::getPluginLang('Already subscribed')).'</span></div>';
+            return '<div class="flex justify-end gap-2">'.$viewLink.'<span class="badge badge--success">'.self::escape(self::getPluginLang('Already subscribed')).'</span></div>';
         }
 
         if (SUBSCRIBE_ALLOWED !== (int) ($course['subscribe'] ?? 0)) {
             return '<div class="flex justify-end gap-2">'.$viewLink.'<span class="inline-flex items-center rounded-full bg-gray-15 px-3 py-1 text-xs font-semibold text-gray-90">'.self::escape(self::getPluginLang('Subscribing not allowed')).'</span></div>';
         }
 
-        $token = self::escape((string) $stok);
+        $token = self::escape(Security::get_existing_token());
 
         $subscribeForm = '
             <form method="post" action="'.self::escape(self::getSearchPageUrl()).'" class="inline-flex">
@@ -264,7 +260,7 @@ class SearchCourseWidget
                 <input type="hidden" name="'.RegisterCourseWidget::PARAM_SUBSCRIBE.'" value="'.self::escape($courseCode).'">
                 <input type="hidden" name="search_course" value="1">
                 <input type="hidden" name="search_term" value="'.self::escape(self::post('search_term')).'">
-                <button type="submit" class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-success-border bg-white text-success hover:bg-success-light" title="'.self::escape(get_lang('Subscribe')).'">
+                <button type="submit" class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-success-border bg-white text-success hover:bg-gray-15" title="'.self::escape(get_lang('Subscribe')).'">
                     <span class="mdi mdi-account-plus ch-tool-icon" aria-hidden="true"></span>
                     <span class="sr-only">'.self::escape(get_lang('Subscribe')).'</span>
                 </button>
@@ -279,11 +275,8 @@ class SearchCourseWidget
             return [];
         }
 
-        $qb = Database::getConnection()->createQueryBuilder();
+        $qb = $this->createOfferedCoursesQuery();
         $qb->select('id', 'code', 'visual_code', 'title', 'tutor_name', 'subscribe', 'unsubscribe', 'registration_code', 'visibility')
-            ->from(Database::get_main_table(TABLE_MAIN_COURSE))
-            ->where('('.$this->getVisibilityExpression($qb).')')
-            ->andWhere('deleted_at IS NULL')
             ->andWhere('(code LIKE :term OR visual_code LIKE :term OR title LIKE :term OR tutor_name LIKE :term)')
             ->orderBy('title', 'ASC')
             ->addOrderBy('visual_code', 'ASC')
@@ -308,6 +301,19 @@ class SearchCourseWidget
         }
 
         return $result;
+    }
+
+    /**
+     * Whether the course is one that the search offers to the current user on this access URL.
+     */
+    public function isCourseOffered(int $courseId): bool
+    {
+        $qb = $this->createOfferedCoursesQuery();
+        $qb->select('id')
+            ->andWhere('id = :course_id')
+            ->setParameter('course_id', $courseId);
+
+        return false !== $qb->executeQuery()->fetchOne();
     }
 
     public function retrieveUserCourses(?int $userId = null): array
@@ -362,6 +368,20 @@ class SearchCourseWidget
         return $result;
     }
 
+    private function createOfferedCoursesQuery(): QueryBuilder
+    {
+        $qb = Database::getConnection()->createQueryBuilder();
+        $urlCourses = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_COURSE);
+        $qb->from(Database::get_main_table(TABLE_MAIN_COURSE))
+            ->where('('.$this->getVisibilityExpression($qb).')')
+            ->andWhere('deleted_at IS NULL')
+            ->andWhere('id IN (SELECT c_id FROM '.$urlCourses.' WHERE access_url_id = :url_id)')
+            ->setParameter('url_id', api_get_current_access_url_id())
+        ;
+
+        return $qb;
+    }
+
     private function getVisibilityExpression(QueryBuilder $qb): string
     {
         $qb->setParameter('open_world', COURSE_VISIBILITY_OPEN_WORLD);
@@ -372,7 +392,8 @@ class SearchCourseWidget
 
         $qb->setParameter('open_platform', COURSE_VISIBILITY_OPEN_PLATFORM)
             ->setParameter('registered', COURSE_VISIBILITY_REGISTERED)
-            ->setParameter('subscribe_allowed', SUBSCRIBE_ALLOWED);
+            ->setParameter('subscribe_allowed', SUBSCRIBE_ALLOWED)
+        ;
 
         return implode(
             ' OR ',

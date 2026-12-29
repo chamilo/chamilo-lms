@@ -8,15 +8,20 @@ namespace Chamilo\CoreBundle\State\CourseSession;
 
 use Chamilo\CoreBundle\Entity\AccessUrlRelUser;
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\SessionRelCourse;
 use Chamilo\CoreBundle\Entity\SessionRelUser;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\CourseUserLimitHelper;
+use Chamilo\CoreBundle\Helpers\DateTimeHelper;
 use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Helpers\SessionLabelHelper;
+use Chamilo\CoreBundle\Helpers\UserExtraFieldFilterHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
+use Chamilo\CoreBundle\Repository\ExtraFieldValuesRepository;
+use Chamilo\CoreBundle\Service\AccessUrl\AccessUrlAssigner;
 use Chamilo\CoreBundle\Service\Enrollment\SessionSubscriptionWriter;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use DateTimeImmutable;
@@ -31,8 +36,6 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
-use UrlManager;
-use UserManager;
 
 use const ANONYMOUS;
 use const HRM;
@@ -52,6 +55,9 @@ final readonly class CourseSessionManager
         private SessionLabelHelper $sessionLabelHelper,
         private CourseUserLimitHelper $courseUserLimitHelper,
         private SessionSubscriptionWriter $sessionSubscriptions,
+        private ExtraFieldValuesRepository $extraFieldValuesRepository,
+        private UserExtraFieldFilterHelper $userExtraFieldFilter,
+        private AccessUrlAssigner $accessUrlAssigner,
     ) {}
 
     public function assertFeatureEnabled(): void
@@ -95,7 +101,7 @@ final readonly class CourseSessionManager
 
         return $session->hasUserAsSessionAdmin($user)
             || $session->hasUserAsGeneralCoach($user)
-            || $session->hasCourseCoachInCourse($user);
+            || $session->hasCoachInCourseList($user);
     }
 
     public function canManageUserCourses(Session $session): bool
@@ -212,7 +218,7 @@ final readonly class CourseSessionManager
                 'id' => (int) $course->getId(),
                 'title' => $course->getTitle(),
                 'code' => $course->getVisualCode(),
-                'url' => api_get_course_url((int) $course->getId(), (int) $session->getId()),
+                'url' => '/course/'.$course->getId().'/home?sid='.$session->getId().'&gid=0',
                 'coaches' => $coachNames,
                 'nbrUsers' => $sessionRelCourse->getNbrUsers(),
             ];
@@ -458,7 +464,9 @@ final readonly class CourseSessionManager
 
         $currentUrl = $this->accessUrlHelper->getCurrent();
 
-        return UrlManager::add_user_to_url((int) $user->getId(), (int) $currentUrl->getId());
+        $this->accessUrlAssigner->add(AccessUrlRelUser::class, [(int) $user->getId()], (int) $currentUrl->getId());
+
+        return true;
     }
 
     /**
@@ -665,7 +673,7 @@ final readonly class CourseSessionManager
             }
 
             if ('' !== $firstLetter) {
-                $nameProperty = api_sort_by_first_name() ? 'user.firstname' : 'user.lastname';
+                $nameProperty = $this->nameConventionHelper->isSortedByFirstName() ? 'user.firstname' : 'user.lastname';
                 $queryBuilder
                     ->andWhere('LOWER('.$nameProperty.') LIKE :firstLetter')
                     ->setParameter('firstLetter', mb_strtolower($firstLetter).'%', Types::STRING)
@@ -729,7 +737,7 @@ final readonly class CourseSessionManager
             'username' => 'user.username',
             'officialCode' => 'user.officialCode',
         ];
-        $property = $sortMap[$sort] ?? (api_sort_by_first_name() ? 'user.firstname' : 'user.lastname');
+        $property = $sortMap[$sort] ?? ($this->nameConventionHelper->isSortedByFirstName() ? 'user.firstname' : 'user.lastname');
 
         $queryBuilder->orderBy($property, $direction);
         if ('user.firstname' === $property) {
@@ -782,11 +790,7 @@ final readonly class CourseSessionManager
 
         $matchingIds = null;
         foreach ($extraFilters as $variable => $value) {
-            $fieldIds = UserManager::get_extra_user_data_by_value($variable, $value);
-            $fieldIds = array_values(array_unique(array_filter(array_map(
-                'intval',
-                \is_array($fieldIds) ? $fieldIds : [],
-            ))));
+            $fieldIds = $this->extraFieldValuesRepository->getItemIdsByValue(ExtraField::USER_FIELD_TYPE, $variable, $value);
             $matchingIds = null === $matchingIds
                 ? $fieldIds
                 : array_values(array_intersect($matchingIds, $fieldIds));
@@ -908,38 +912,20 @@ final readonly class CourseSessionManager
      */
     private function getProfilingFields(): array
     {
-        $fields = UserManager::get_extra_fields();
         $result = [];
-
-        foreach (\is_array($fields) ? $fields : [] as $field) {
-            if (!\is_array($field) || 1 !== (int) ($field[8] ?? 0) || 4 !== (int) ($field[2] ?? 0)) {
-                continue;
-            }
-
-            $fieldId = (int) ($field[0] ?? 0);
-            $variable = (string) ($field[1] ?? '');
-            if ($fieldId <= 0 || '' === $variable) {
-                continue;
-            }
-
-            $options = [];
-            foreach ((array) ($field[9] ?? []) as $option) {
-                $value = (string) ($option[1] ?? '');
-                if ('' === $value) {
-                    continue;
-                }
-
-                $options[] = [
-                    'value' => $value,
-                    'label' => $value,
-                ];
-            }
-
+        foreach ($this->userExtraFieldFilter->getFields([ExtraField::FIELD_TYPE_SELECT]) as $field) {
+            $values = array_filter(
+                array_column($this->userExtraFieldFilter->getOptions($field, $this->accessUrlHelper->getCurrentId()), 'value'),
+                static fn (string $value): bool => '' !== $value
+            );
             $result[] = [
-                'id' => $fieldId,
-                'variable' => $variable,
-                'label' => (string) ($field[3] ?? $variable),
-                'options' => $options,
+                'id' => $field['id'],
+                'variable' => $field['variable'],
+                'label' => $field['label'],
+                'options' => array_map(
+                    static fn (string $value): array => ['value' => $value, 'label' => $value],
+                    array_values($values)
+                ),
             ];
         }
 
@@ -991,7 +977,7 @@ final readonly class CourseSessionManager
             return '';
         }
 
-        return api_get_local_time($date->format('Y-m-d H:i:s'));
+        return DateTimeHelper::localTimeYmdHis($date->format('Y-m-d H:i:s'));
     }
 
     private function formatDateRange(?DateTimeInterface $start, ?DateTimeInterface $end): string

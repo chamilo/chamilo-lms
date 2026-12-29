@@ -11,10 +11,15 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UserAuthSource;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AuthenticationConfigHelper;
+use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\DateTimeHelper;
+use Chamilo\CoreBundle\Helpers\LanguageHelper;
 use Chamilo\CoreBundle\Helpers\LoginOnlyUrlAccessHelper;
+use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Helpers\UsernameHelper;
 use Chamilo\CoreBundle\Repository\Node\IllustrationRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
+use Chamilo\CoreBundle\Security\PasswordPolicyValidator;
 use Chamilo\CoreBundle\Service\Enrollment\UserCreationEnrollmentService;
 use Chamilo\CoreBundle\Service\User\NewUser;
 use Chamilo\CoreBundle\Service\User\UserRefusedException;
@@ -73,6 +78,9 @@ final class UserAddController extends AbstractController
         private readonly UsernameHelper $usernameHelper,
         private readonly UserWriter $userWriter,
         private readonly UserRoleOptions $userRoleOptions,
+        private readonly CidReqHelper $cidReqHelper,
+        private readonly NameConventionHelper $nameConventionHelper,
+        private readonly PasswordPolicyValidator $passwordPolicy,
     ) {}
 
     #[Route('/admin/user-add-data', name: 'admin_user_add_data', methods: ['GET'])]
@@ -90,14 +98,14 @@ final class UserAddController extends AbstractController
             : $this->enrollmentService->getOptions($enrollmentUrl);
 
         return $this->json([
-            'westernNameOrder' => api_is_western_name_order(),
+            'westernNameOrder' => $this->nameConventionHelper->isFirstNameFirst(),
             'loginIsEmail' => 'true' === $this->settingsManager->getSetting('login_is_email', true),
             'emailRequired' => $this->isEmailRequired(),
             'firstnameRequired' => 'false' !== $this->settingsManager->getSetting('registration.firstname_required', true),
             'hideNeverExpireOption' => 'true' === $this->settingsManager->getSetting('registration.user_hide_never_expire_option', true) && !$this->isGranted('ROLE_ADMIN'),
             'adminsCanSetUsersPass' => 'true' === $this->settingsManager->getSetting('security.admins_can_set_users_pass', true),
-            'defaultExpirationDate' => api_get_local_time('+'.$days.' day'),
-            'defaultLocale' => api_get_language_isocode(),
+            'defaultExpirationDate' => DateTimeHelper::localTimeYmdHis('+'.$days.' day'),
+            'defaultLocale' => LanguageHelper::getRequestLocale(),
             'redirectToAddAnotherAfterCreate' => $isSessionAdmin && 'true' === $this->settingsManager->getSetting('session.limit_session_admin_list_users', true),
             'authSources' => $this->buildAuthSources(),
             'roleOptions' => $this->buildRoleOptions(),
@@ -156,13 +164,13 @@ final class UserAddController extends AbstractController
         }
 
         $roles = array_values(array_unique(array_map(
-            'api_normalize_role_code',
+            UserRoleOptions::normalizeRole(...),
             array_filter((array) $payload->all('roles'), static fn (mixed $role): bool => \is_scalar($role) && '' !== (string) $role)
         )));
         if ([] === $roles || !$this->userRoleOptions->areAllowed($roles)) {
             return $this->json(['error' => $this->translator->trans('Error')], Response::HTTP_FORBIDDEN);
         }
-        $status = api_status_from_roles($roles);
+        $status = UserRoleOptions::getStatusFromRoles($roles);
 
         $allowedAuthSources = array_map('strval', array_keys($this->authSourceMap()));
         $submittedAuthSources = array_values(array_intersect(
@@ -183,13 +191,13 @@ final class UserAddController extends AbstractController
             if ('' === $password || '0' === $password) {
                 return $this->json(['error' => $this->translator->trans('The password is too short')], Response::HTTP_BAD_REQUEST);
             }
-            if ('true' === $this->settingsManager->getSetting('security.check_password', true) && !api_check_password($password)) {
+            if ('true' === $this->settingsManager->getSetting('security.check_password', true) && !$this->passwordPolicy->isValid($password)) {
                 return $this->json([
-                    'error' => $this->translator->trans('this password  is too simple. Use a pass like this').': '.api_generate_password(),
+                    'error' => $this->translator->trans('this password  is too simple. Use a pass like this').': '.$this->passwordPolicy->generate(),
                 ], Response::HTTP_BAD_REQUEST);
             }
         } else {
-            $password = api_generate_password();
+            $password = $this->passwordPolicy->generate();
         }
 
         // Mirrors the legacy page's unconditional server-side override: when
@@ -203,13 +211,13 @@ final class UserAddController extends AbstractController
             $expirationDate = (string) $payload->get('expirationDate', '');
             if ('' === $expirationDate) {
                 $days = (int) $this->settingsManager->getSetting('account_valid_duration', true);
-                $expirationDate = api_get_local_time('+'.$days.' day');
+                $expirationDate = DateTimeHelper::localTimeYmdHis('+'.$days.' day');
             }
         }
 
         $officialCode = UserExtraFieldFormService::sanitizePlainText((string) $payload->get('officialCode', ''));
         $phone = UserExtraFieldFormService::sanitizePlainText((string) $payload->get('phone', ''));
-        $locale = (string) $payload->get('locale', api_get_language_isocode());
+        $locale = (string) $payload->get('locale', LanguageHelper::getRequestLocale());
         // Allowlist, tighter than the legacy page: only a real "active"/"inactive" toggle
         // is a legitimate value at creation time — never SOFT_DELETED or an arbitrary int.
         $active = User::ACTIVE === (int) $payload->get('active', User::ACTIVE) ? User::ACTIVE : User::INACTIVE;
@@ -242,7 +250,7 @@ final class UserAddController extends AbstractController
             }
 
             // Never allow an unrelated course context to redirect a direct enrollment.
-            if ([] !== $courseIds && 0 !== api_get_session_id()) {
+            if ([] !== $courseIds && 0 !== (int) $this->cidReqHelper->getSessionId()) {
                 return $this->json(['error' => $this->translator->trans('Subscription not allowed')], Response::HTTP_BAD_REQUEST);
             }
 

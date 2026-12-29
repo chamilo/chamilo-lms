@@ -51,8 +51,11 @@ async function configureField(page: Page, handler: string, row: Record<string, s
     }
   }
   const saved = await submitForm(page, "extra-field-definition-form", `${api(handler)}/${id}`, id ? 200 : 201)
-  await expect(page).toHaveURL(new RegExp(`/admin/${handler}-extra-fields(?:[?#]|$)`))
-  await expect(page.locator(`#${handler}-field-search`)).toBeVisible()
+  // A new session field of a type that takes options (tags included) opens its options page, not the list.
+  const list = `${handler}-extra-fields`
+  const options = handler === "session" && !id ? `|session-extra-field-options/${saved.id}` : ""
+  await expect(page).toHaveURL(new RegExp(`/admin/(?:${list}${options})(?:[?#]|$)`))
+  if (!page.url().includes("-options/")) await expect(page.locator(`#${handler}-field-search`)).toBeVisible()
   return Number(saved.id)
 }
 
@@ -68,6 +71,12 @@ When("I configure the following user extra fields:", async ({ page }, table: Dat
       id = Number(field.id)
     }
     await configureField(page, "user", row, id)
+  }
+})
+
+When("I configure the following session extra fields:", async ({ page }, table: DataTable) => {
+  for (const row of table.hashes()) {
+    await configureField(page, "session", row)
   }
 })
 
@@ -96,7 +105,7 @@ When("I manage a temporary {string} extra field through Vue", async ({ page }, h
     await configureField(page, handler, { ...row, name: `${row.name} edited` }, id)
     await page.goto(`/main/admin/extra_field_options.php?type=${handler}&field_id=${id}`)
     await expect(page).toHaveURL(new RegExp(`/admin/${handler}-extra-field-options/${id}(?:[?#]|$)`))
-    await page.getByRole("button", { name: "Add", exact: true }).click()
+    await page.getByRole("button", { name: /Add$/ }).click()
     const optionForm = page.getByTestId("extra-field-option-form")
     await optionForm.locator('[name="displayText"]').fill("Operations")
     await optionForm.locator('[name="value"]').fill("operations")
@@ -135,7 +144,7 @@ When("I manage a temporary {string} extra field through Vue", async ({ page }, h
       (response) =>
         response.request().method() === "POST" && new URL(response.url()).pathname === `${api(handler)}/${id}/delete`,
     )
-    await page.getByRole("alertdialog").getByRole("button", { name: "Yes", exact: true }).click()
+    await page.getByRole("alertdialog").getByRole("button", { name: /Yes$/ }).click()
     expect((await deletion).status()).toBe(200)
     deleted = true
     await expect(fieldRow).toHaveCount(0)
@@ -164,4 +173,19 @@ When("I manage a temporary {string} extra field through Vue", async ({ page }, h
       }
     }
   }
+})
+
+When("I configure the following course extra fields:", async ({ page }, table: DataTable) => {
+  for (const row of table.hashes()) {
+    await configureField(page, "course", row)
+  }
+})
+
+When("I delete the course extra field {string}", async ({ page }, variable: string) => {
+  await page.goto("/admin/course-extra-fields")
+  await page.locator("#course-field-search").fill(variable)
+  const fieldRow = page.getByRole("row").filter({ hasText: variable })
+  await fieldRow.getByRole("button", { name: "Delete", exact: true }).click()
+  await page.getByRole("alertdialog").getByRole("button", { name: /Yes$/ }).click()
+  await expect(fieldRow).toHaveCount(0)
 })

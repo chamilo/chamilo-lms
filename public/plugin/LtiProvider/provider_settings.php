@@ -59,7 +59,7 @@ try {
     $html = '<div class="space-y-4">';
 
     $html .= ''
-        .'<div class="rounded-lg border border-info-border bg-info-light p-4 text-sm text-gray-90">'
+        .'<div class="alert alert-info mb-0">'
         .Security::remove_XSS($plugin->get_lang('ConnectionDetailsHelp'))
         .'</div>';
 

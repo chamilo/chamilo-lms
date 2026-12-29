@@ -1267,6 +1267,9 @@ msgstr "Cnapán deireadh cleachtaidh"
 msgid "Hide question title"
 msgstr "Folaigh teideal na ceiste"
 
+msgid "Hide question type"
+msgstr "Folaigh cineál na ceiste"
+
 msgid "Question selection type"
 msgstr "Cineál roghnú ceiste"
 
@@ -1386,6 +1389,9 @@ msgstr "Amharc míosa"
 
 msgid "Weekly"
 msgstr "Seachtainiúil"
+
+msgid "At once"
+msgstr "Láithreach"
 
 msgid "Daily"
 msgstr "Laethúil"
@@ -3678,6 +3684,9 @@ msgstr "Díchuide zip"
 
 msgid "Export as SCORM"
 msgstr "Easportáil mar SCORM"
+
+msgid "Export as SCORM (offline)"
+msgstr "Easpórtáil mar SCORM (as líne)"
 
 msgid "All day"
 msgstr "Gach lá"
@@ -6390,6 +6399,9 @@ msgstr "Cruthaigh cúltacma iomlán speisialta"
 
 msgid "Special let me select items"
 msgstr "Lig dom míreanna a roghnú"
+
+msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
+msgstr "Áirítear doiciméid atá ina ndréachtaí (nach bhfuil foilsithe) san onnmhairiú: críochnaíonn a n-ainm comhaid le (#) roimh an síneadh."
 
 msgid "Allow coaches to edit inside course sessions"
 msgstr "Lig do chóitseálaithe eagarthóireacht laistigh de sheisiúin chúrsa"
@@ -14380,6 +14392,9 @@ msgstr "Caithfidh do fhreastalaí na leabharlanna seo a sholáthar chun gach gn�
 msgid "PHP version"
 msgstr "Leagan PHP"
 
+msgid "PHP server API (how PHP is run by the web server)"
+msgstr "API freastalaí PHP (conas a ritheann an freastalaí gréasáin PHP)"
+
 msgid "Support"
 msgstr "Tacaíocht"
 
@@ -20595,6 +20610,9 @@ msgstr "Seiceáil do r-phost agus lean na treoracha."
 
 msgid "Link expired, please try again."
 msgstr "Nasc imithe in éag, déan iarracht arís."
+
+msgid "This link has expired. Please use the link in the most recent notification email."
+msgstr "Tá an nasc seo imithe in éag. Úsáid an nasc sa ríomhphost fógra is déanaí, le do thoil."
 
 msgid "Instructions for the password change procedure"
 msgstr "Treoracha do nós imeachta athrú pasfhocail"
@@ -30121,6 +30139,12 @@ msgstr "Seol sonraí rochtana chuig an úsáideoir trí ríomhphost"
 msgid "Course sent to"
 msgstr "Cúrsa seolta chuig"
 
+msgid "Resend invitation"
+msgstr "Athsheol an cuireadh"
+
+msgid "Invitation resent to"
+msgstr "Cuireadh athsheolta chuig"
+
 msgid "An error occurred while sending the course."
 msgstr "Tharla earráid agus an cúrsa á sheoladh."
 
@@ -32964,6 +32988,12 @@ msgstr "Trí ghlacadh leis an gcuireadh seo, beidh tú nasctha leis an úsáideo
 
 msgid "Showing %d of approximately %d result(s) for %s."
 msgstr "Taispeáint %d de thart ar %d toradh(toraidh) do %s."
+
+msgid "%d/%d items match your search."
+msgstr "Tá %d/%d mír ag teacht le do chuardach."
+
+msgid "Showing %d of %d result(s) for %s."
+msgstr "Ag taispeáint %d as %d toradh/torthaí do %s."
 
 msgid "Showing %d accessible result(s) for %s."
 msgstr "Taispeáint %d toradh(toraidh) inrochtana do %s."
@@ -38356,6 +38386,9 @@ msgstr "Roghnaigh cineál ceiste chun ceist a chruthú."
 msgid "Click to preview"
 msgstr "Cliceáil chun réamhamharc a dhéanamh"
 
+msgid "Thresholds need to be set for the question validation to work."
+msgstr "Ní mór tairseacha a shocrú chun go n-oibreoidh bailíochtú na ceiste."
+
 msgid "Hide preview"
 msgstr "Folaigh réamhamharc"
 
@@ -41551,8 +41584,29 @@ msgstr "Eochair réimse breise úsáideora le húsáid agus seisiúin á gcuarda
 msgid "JSON configuration for search prefilter fields."
 msgstr "Cumraíocht JSON do réimsí réamhscagtha cuardaigh."
 
-msgid "This records the migrations your database already carries, and leaves the newer ones pending so the update can execute them. Your data is not modified."
-msgstr "Taifeadann sé seo na himirceanna atá i do bhunachar sonraí cheana, agus fágann sé na cinn nua ar feitheamh ionas gur féidir leis an nuashonrú iad a fhorghníomhú. Ní athraítear do shonraí."
+msgid "Fill in the migration history"
+msgstr "Líon isteach stair an imirce"
+
+msgid "Fill in the history"
+msgstr "Líon isteach an stair"
+
+msgid "Doctrine, which runs the updates of Chamilo, needs a record in the version table for every migration applied to the database. Chamilo 2.0 and 3.0.0 created the database without these records, so the next update would try to apply every migration again over your current database."
+msgstr "Teastaíonn taifead i dtábla na leaganacha ó Doctrine, a ritheann nuashonruithe Chamilo, do gach imirce a cuireadh i bhfeidhm ar an mbunachar sonraí. Chruthaigh Chamilo 2.0 agus 3.0.0 an bunachar sonraí gan na taifid seo, mar sin dhéanfadh an chéad nuashonrú eile gach imirce a chur i bhfeidhm arís ar do bhunachar sonraí reatha."
+
+msgid "Your database structure already includes the changes of %s migrations."
+msgstr "Áiríonn struchtúr do bhunachar sonraí cheana féin athruithe %s imirce."
+
+msgid "The changes of %s newer migrations are not applied yet."
+msgstr "Níl athruithe %s imirce níos nuaí curtha i bhfeidhm fós."
+
+msgid "This action adds the %s missing records to the version table. These migrations are not executed again, and your data is not modified."
+msgstr "Cuireann an gníomh seo na %s taifead atá ar iarraidh le tábla na leaganacha. Ní chuirtear na himircí seo i bhfeidhm arís, agus ní athraítear do shonraí."
+
+msgid "After this action, the update applies only the %s pending migrations."
+msgstr "Tar éis an ghnímh seo, ní chuireann an nuashonrú i bhfeidhm ach na %s imirce atá ar feitheamh."
+
+msgid "After this action, your platform is up to date, and future updates work normally."
+msgstr "Tar éis an ghnímh seo, tá d’ardán cothrom le dáta, agus oibríonn nuashonruithe amach anseo de ghnáth."
 
 msgid "%s migrations recorded. Your platform can now be updated normally."
 msgstr "%s imirce taifeadta. Is féidir d’ardán a nuashonrú de ghnáth anois."
@@ -41560,11 +41614,23 @@ msgstr "%s imirce taifeadta. Is féidir d’ardán a nuashonrú de ghnáth anois
 msgid "%s migrations recorded, and %s are still pending. Run the update to execute them."
 msgstr "Tá %s imirceanna taifeadta, agus tá %s fós ar feitheamh. Rith an nuashonrú chun iad a fhorghníomhú."
 
-msgid "No migration history: click to fix (or updates might break)"
-msgstr "Gan stair imirce: cliceáil chun é a shocrú (nó d’fhéadfadh nuashonruithe briseadh)"
+msgid "Migration history is empty: fill in the missing records"
+msgstr "Tá stair an imirce folamh: líon isteach na taifid atá ar iarraidh"
+
+msgid "Migration history is inconsistent: %s. Review it before you run the update"
+msgstr "Tá stair an imirce neamhchomhsheasmhach: %s. Athbhreithnigh í sula rithfidh tú an nuashonrú"
+
+msgid "%s migrations older than the last executed one are not recorded"
+msgstr "Níl %s imirce níos sine ná an ceann deireanach a cuireadh i bhfeidhm taifeadta"
+
+msgid "%s records match no migration of this version"
+msgstr "Ní mheaitseálann %s taifead aon imirce den leagan seo"
 
 msgid "Migration history is recorded"
 msgstr "Tá stair na himirce taifeadta"
+
+msgid "%s migrations pending: execute them from the command line"
+msgstr "%s imirce ar feitheamh: rith iad ón líne ordaithe"
 
 msgid "%s is present in the project root: delete it to close the upgrade endpoints"
 msgstr "Tá %s i láthair i bhfréamh an tionscadail: scrios é chun na críochphointí uasghrádaithe a dhúnadh"
@@ -43180,6 +43246,1464 @@ msgstr "cúrsa"
 
 msgid "You have been enrolled in %s"
 msgstr "Tá tú cláraithe i %s"
+
+msgid "Delete CMS pages"
+msgstr "Scrios leathanaigh CMS"
+
+msgid "The following page will be deleted:"
+msgstr "Scriosfar an leathanach seo a leanas:"
+
+msgid "Pages in different languages are not automatically linked. Select only related pages."
+msgstr "Ní nascann leathanaigh i dteangacha éagsúla go huathoibríoch. Roghnaigh leathanaigh ghaolmhara amháin."
+
+msgid "Select additional pages from other languages"
+msgstr "Roghnaigh leathanaigh bhreise ó theangacha eile"
+
+msgid "No other language pages were found in this category."
+msgstr "Níor aimsíodh leathanaigh i dteangacha eile sa chatagóir seo."
+
+msgid "Other language pages could not be loaded. You can still delete only the current page."
+msgstr "Níorbh fhéidir leathanaigh i dteangacha eile a lódáil. Is féidir leat an leathanach reatha amháin a scriosadh fós."
+
+msgid "Selected pages to delete:"
+msgstr "Leathanaigh roghnaithe le scriosadh:"
+
+msgid "Delete selected pages"
+msgstr "Scrios na leathanaigh roghnaithe"
+
+msgid "The following pages will be deleted:"
+msgstr "Scriosfar na leathanaigh seo a leanas:"
+
+msgid "A maximum of 100 pages can be deleted at once."
+msgstr "Is féidir 100 leathanach ar a mhéad a scriosadh ag an am céanna."
+
+msgid "Chart color palette"
+msgstr "Pailéad dathanna cairte"
+
+msgid "Upload a .color file to customize chart colors in the current visual theme."
+msgstr "Uaslódáil comhad .color chun dathanna cairte a shaincheapadh sa téama amhairc reatha."
+
+msgid "One color per line: R,G,B,Alpha (RGB 0-255, Alpha 0-100; maximum 256 colors)."
+msgstr "Dath amháin in aghaidh na líne: R,G,B,Alfa (RGB 0-255, Alfa 0-100; 256 dath ar a mhéad)."
+
+msgid "Custom chart palette"
+msgstr "Pailéad cairte saincheaptha"
+
+msgid "Default chart palette"
+msgstr "Pailéad cairte réamhshocraithe"
+
+msgid "Upload chart palette"
+msgstr "Uaslódáil pailéad cairte"
+
+msgid "Restore default palette"
+msgstr "Athchóirigh an pailéad réamhshocraithe"
+
+msgid "Remove chart palette"
+msgstr "Bain pailéad cairte"
+
+msgid "Restore the default chart palette for this theme?"
+msgstr "Athchóirigh an pailéad cairte réamhshocraithe don téama seo?"
+
+msgid "Chart palette uploaded"
+msgstr "Pailéad cairte uaslódáilte"
+
+msgid "Default chart palette restored"
+msgstr "Pailéad cairte réamhshocraithe athchóirithe"
+
+msgid "Select a .color file smaller than 16 KB."
+msgstr "Roghnaigh comhad .color níos lú ná 16 KB."
+
+msgid "The active visual theme has no assets directory. Install its theme files or select another theme to upload a chart palette."
+msgstr "Níl eolaire sócmhainní ag an téama amhairc gníomhach. Suiteáil a chomhaid téama nó roghnaigh téama eile chun pailéad cairte a uaslódáil."
+
+msgid "Selecting a color theme only previews its colors. Click 'Select as current theme' to activate it."
+msgstr "Ní dhéanann roghnú téama datha ach a dhathanna a réamhamharc. Cliceáil ‘Roghnaigh mar théama reatha’ chun é a ghníomhachtú."
+
+msgid "Chart palettes and logos belong to the active visual theme, not the previewed color theme."
+msgstr "Baineann pailéid chairte agus lógónna leis an téama amhairc gníomhach, ní leis an téama datha a réamhamharctar."
+
+msgid "Color theme (preview)"
+msgstr "Téama datha (réamhamharc)"
+
+msgid "The themes storage is not writable. Check its file permissions before saving."
+msgstr "Níl stóras na dtéamaí inscríofa. Seiceáil ceadanna comhaid sula sábhálann tú."
+
+msgid "The recording will be saved with the correction."
+msgstr "Sábhálfar an taifeadadh leis an gceartú."
+
+msgid "Create linked exercise"
+msgstr "Cruthaigh cleachtadh nasctha"
+
+msgid "Questions will be shared between both exercises. Editing a shared question affects both exercises. Continue?"
+msgstr "Roinnfear ceisteanna idir an dá chleachtadh. Bíonn tionchar ag eagarthóireacht ar cheist roinnte ar an dá chleachtadh. Lean ar aghaidh?"
+
+msgid "Linked exercise created"
+msgstr "Cleachtadh nasctha cruthaithe"
+
+msgid "My Files: total storage quota per user (MB)"
+msgstr "Mo Chomhaid: cuóta stórais iomlán in aghaidh an úsáideora (MB)"
+
+msgid "Maximum total size in MB of personal files owned by each user. 0 means unlimited. This does not affect course quotas or BuyCourses benefits."
+msgstr "Uasmhéid iomlán i MB de chomhaid phearsanta atá ag gach úsáideoir. Ciallaíonn 0 gan teorainn. Ní dhéanann sé seo difear do chuótaí cúrsa ná do shochair BuyCourses."
+
+msgid "Dropbox: total storage quota per user (MB)"
+msgstr "Dropbox: cuóta stórais iomlán in aghaidh an úsáideora (MB)"
+
+msgid "Maximum combined size of files uploaded by one user across courses. 0 means unlimited. Recipients do not incur a second charge."
+msgstr "Uasmhéid comhcheangailte de chomhaid a uaslódálann úsáideoir amháin ar fud cúrsaí. Ciallaíonn 0 gan teorainn. Ní ghearrtar an dara táille ar fhaighteoirí."
+
+msgid "Dropbox: total storage quota per course (MB)"
+msgstr "Dropbox: cuóta stórais iomlán in aghaidh an chúrsa (MB)"
+
+msgid "Maximum combined size of Dropbox files for one course, including sessions. 0 means unlimited. Separate from the Documents course quota."
+msgstr "Uasmhéid comhcheangailte de chomhaid Dropbox do chúrsa amháin, lena n-áirítear seisiúin. Ciallaíonn 0 gan teorainn. Scartha ó chuóta cúrsa na nDoiciméad."
+
+msgid "Dropbox storage quotas are enabled. Please upload files from the new Dropbox interface."
+msgstr "Tá cuótaí stórais Dropbox cumasaithe. Uaslódáil comhaid ón gcomhéadan nua Dropbox le do thoil."
+
+msgid "Your Dropbox storage quota has been reached. Delete some sent files or contact an administrator to increase the limit."
+msgstr "Tá do chuóta stórais Dropbox bainte amach. Scrios roinnt comhad seolta nó déan teagmháil le riarthóir chun an teorainn a mhéadú."
+
+msgid "The Dropbox storage quota for this course has been reached. Delete some sent files or contact a teacher or administrator."
+msgstr "Tá cuóta stórais Dropbox an chúrsa seo bainte amach. Scrios roinnt comhad seolta nó déan teagmháil le múinteoir nó riarthóir."
+
+msgid "This file exceeds the maximum size allowed for Dropbox. Choose a smaller file."
+msgstr "Sáraíonn an comhad seo an t-uasmhéid a cheadaítear do Dropbox. Roghnaigh comhad níos lú."
+
+msgid "Show maximum score per question during the test"
+msgstr "Taispeáin an t-uasmharc in aghaidh na ceiste le linn na tástála"
+
+msgid "Expired certificates"
+msgstr "Teastais atá imithe in éag"
+
+msgid "Disable account"
+msgstr "Díchumasaigh cuntas"
+
+msgid "Disable selected accounts"
+msgstr "Díchumasaigh na cuntais roghnaithe"
+
+msgid "Are you sure you want to disable the selected accounts?"
+msgstr "An bhfuil tú cinnte gur mhaith leat na cuntais roghnaithe a dhíchumasú?"
+
+msgid "Disabled users cannot sign in until an administrator reactivates their account."
+msgstr "Ní féidir le húsáideoirí díchumasaithe síniú isteach go dtí go n-athghníomhaíonn riarthóir a gcuntas."
+
+msgid "SVG only (maximum 256 KB)"
+msgstr "SVG amháin (uasmhéid 256 KB)"
+
+msgid "The web updater must temporarily write to the whole Chamilo installation at %s to replace application code. Grant the web server write access only for the update, then restore restricted ownership and permissions. Do not use chmod 777."
+msgstr "Ní mór don nuashonraitheoir gréasáin scríobh go sealadach chuig suiteáil iomlán Chamilo ag %s chun cód feidhmchláir a athsholáthar. Tabhair rochtain scríofa don fhreastalaí gréasáin don nuashonrú amháin, ansin athchóirigh úinéireacht agus ceadanna srianta. Ná húsáid chmod 777."
+
+msgid "Example Linux command (review before running): %s"
+msgstr "Sampla d’ordú Linux (athbhreithnigh sula rithfidh tú é): %s"
+
+msgid "Composer dependencies have changed or vendor/autoload.php is missing. The web updater deliberately preserves vendor/ and cannot finish this update without matching PHP dependencies. Deploy them separately as the deployment owner; do not run Composer as the web server user."
+msgstr "Tá spleáchais Composer athraithe nó tá vendor/autoload.php ar iarraidh. Coinníonn an nuashonraitheoir gréasáin vendor/ d’aon ghnó agus ní féidir leis an nuashonrú seo a chríochnú gan spleáchais PHP mheaitseála. Imscar iad ar leithligh mar úinéir an imscartha; ná rith Composer mar úsáideoir an fhreastalaí gréasáin."
+
+msgid "The staged update does not contain compiled frontend entrypoints. Use a release package with public/build assets; Yarn is not required on a correctly packaged production server."
+msgstr "Níl pointí iontrála tosaigh tiomsaithe sa nuashonrú céimnithe. Úsáid pacáiste eisiúna le sócmhainní public/build; níl Yarn ag teastáil ar fhreastalaí táirgeachta atá pacáistithe i gceart."
+
+msgid "The update package requires additional deployment steps before the installation can be considered complete. Review the warnings and install a complete release package."
+msgstr "Éilíonn an pacáiste nuashonraithe céimeanna imscartha breise sular féidir an tsuiteáil a mheas mar chríochnaithe. Athbhreithnigh na rabhaidh agus suiteáil pacáiste eisiúna iomlán."
+
+msgid "The PHP CLI used by the web updater is missing the mbstring extension (mb_ord, mb_strlen or mb_detect_encoding). Install or enable mbstring for the CLI PHP version, check php --ini and php -m, then retry cache:clear."
+msgstr "Tá an síneadh mbstring ar iarraidh ón PHP CLI a úsáideann an nuashonraitheoir gréasáin (mb_ord, mb_strlen nó mb_detect_encoding). Suiteáil nó cumasaigh mbstring don leagan CLI PHP, seiceáil php --ini agus php -m, ansin bain triail as cache:clear arís."
+
+msgid "Temporary update permissions"
+msgstr "Ceadanna nuashonraithe sealadacha"
+
+msgid "The web server must temporarily write to the Chamilo code to apply this update. Review the actual installation path and account before running commands. Never use chmod 777."
+msgstr "Ní mór don fhreastalaí gréasáin scríobh go sealadach chuig cód Chamilo chun an nuashonrú seo a chur i bhfeidhm. Athbhreithnigh cosán agus cuntas na suiteála sula rithfidh tú orduithe. Ná húsáid chmod 777 riamh."
+
+msgid "Restore permissions after the update"
+msgstr "Athchóirigh ceadanna tar éis an nuashonraithe"
+
+msgid "These commands use the original root and var directory owners captured at the first apply-plan check. They are examples only: do not run recursive ownership changes on installations with mixed file ownership. Restore ACLs and file modes separately if necessary."
+msgstr "Úsáideann na horduithe seo na húinéirí bunaidh ar an bhfréamh agus ar an eolaire var a gabhadh ag an gcéad seiceáil apply-plan. Samplaí amháin iad: ná rith athruithe úinéireachta athfhillteacha ar shuiteálacha le húinéireacht mheasctha comhad. Athchóirigh ACLanna agus módanna comhaid ar leithligh más gá."
+
+msgid "The original ownership snapshot could not be saved. Record ownership manually before changing permissions."
+msgstr "Níorbh fhéidir an snapshot úinéireachta bunaidh a shábháil. Taifead úinéireacht de láimh sula n-athróidh tú ceadanna."
+
+msgid "Only use these example commands if the installation originally had uniform ownership. Restore any mixed ownership or ACLs from your own backup."
+msgstr "Ná húsáid na horduithe samplacha seo ach amháin má bhí úinéireacht aonfhoirmeach ar an tsuiteáil ar dtús. Athchóirigh aon úinéireacht mheasctha nó ACLanna ó do chúltaca féin."
+
+msgid "Database migrations can modify the database. Select them only after confirming backups and permissions."
+msgstr "Is féidir le himircí bunachar sonraí an bunachar sonraí a mhodhnú. Ná roghnaigh iad ach amháin tar éis cúltacaí agus ceadanna a dheimhniú."
+
+msgid "These commands can modify the cache or the database. Confirm backups before continuing."
+msgstr "Is féidir leis na horduithe seo an taisce nó an bunachar sonraí a mhodhnú. Deimhnigh cúltacaí sula leanann tú ar aghaidh."
+
+msgid "I understand that database migrations can modify the database."
+msgstr "Tuigim gur féidir le himircí bunachar sonraí an bunachar sonraí a mhodhnú."
+
+msgid "Post-apply actions are blocked because the release package readiness checks failed. Resolve those errors and review post-apply checks again."
+msgstr "Tá gníomhartha iar-chur i bhfeidhm blocáilte toisc gur theip ar sheiceálacha ullmhachta an phacáiste eisiúna. Réitigh na hearráidí sin agus athbhreithnigh seiceálacha iar-chur i bhfeidhm arís."
+
+msgid "The import finished, but some content could not be restored: %s"
+msgstr "Chríochnaigh an t-allmhairiú, ach níorbh fhéidir roinnt ábhair a athchóiriú: %s"
+
+msgid "SCORM learning paths were not imported. To import them, enable SCORM import within course import in the learning path settings."
+msgstr "Níor allmhairíodh cosáin foghlama SCORM. Chun iad a allmhairiú, cumasaigh allmhairiú SCORM laistigh d’allmhairiú cúrsa i socruithe an chosáin foghlama."
+
+msgid "Number of users by language"
+msgstr "Líon úsáideoirí de réir teanga"
+
+msgid "All languages"
+msgstr "Gach teanga"
+
+msgid "Select a ZIP file smaller than 10 MB."
+msgstr "Roghnaigh comhad ZIP níos lú ná 10 MB."
+
+msgid "Color theme imported"
+msgstr "Téama datha allmhairithe"
+
+msgid "Theme renamed"
+msgstr "Téama athainmnithe"
+
+msgid "Delete color theme"
+msgstr "Scrios téama datha"
+
+msgid "Delete this theme permanently? This is only possible when it is not in use."
+msgstr "An bhfuil fonn ort an téama seo a scriosadh go buan? Ní féidir é seo ach nuair nach bhfuil sé in úsáid."
+
+msgid "Theme deleted"
+msgstr "Téama scriosta"
+
+msgid "Import color theme ZIP"
+msgstr "Allmhairigh ZIP téama datha"
+
+msgid "New theme name"
+msgstr "Ainm nua an téama"
+
+msgid "Import theme ZIP"
+msgstr "Iompórtáil ZIP téama"
+
+msgid "Export theme ZIP"
+msgstr "Easpórtáil ZIP téama"
+
+msgid "Rename theme"
+msgstr "Athainmnigh téama"
+
+msgid "Delete theme"
+msgstr "Scrios téama"
+
+msgid "Certificates whose validity period has ended."
+msgstr "Teastais a bhfuil a dtréimhse bhailíochta críochnaithe."
+
+msgid "External ID"
+msgstr "Aitheantas seachtrach"
+
+msgid "Generate TXT"
+msgstr "Gin TXT"
+
+msgid "Generate XLSX"
+msgstr "Gin XLSX"
+
+msgid "Allow inviting non-friends to social groups"
+msgstr "Ceadaigh cuireadh a thabhairt do dhaoine nach cairde iad chuig grúpaí sóisialta"
+
+msgid "By default (off), the admin or moderator of a social group can only invite their own friends to it. Enable this to let them invite any user of the platform."
+msgstr "De réir réamhshocraithe (as), ní féidir leis an riarthóir nó leis an modhnóir grúpa shóisialta ach a gcairde féin a thabhairt chuige. Cumasaigh é seo chun ligean dóibh aon úsáideoir den ardán a thabhairt."
+
+msgid "Some of the selected users cannot be invited and were skipped"
+msgstr "Ní féidir cuireadh a thabhairt do chuid de na húsáideoirí roghnaithe agus scipeáladh iad"
+
+msgid "Your first message in this thread must contain at least %d words (currently %d)."
+msgstr "Ní mór go mbeadh ar a laghad %d focal i do chéad teachtaireacht sa snáithe seo (faoi láthair %d)."
+
+msgid "Your next messages in this thread must contain at least %d words (currently %d)."
+msgstr "Ní mór go mbeadh ar a laghad %d focal i do theachtaireachtaí eile sa snáithe seo (faoi láthair %d)."
+
+msgid "Share of the thread's posts"
+msgstr "Sciar de phoist an tsnáithe"
+
+msgid "AI course analyzer is disabled for this course."
+msgstr "Tá anailísí cúrsa AI díchumasaithe don chúrsa seo."
+
+msgid "AI-assisted skills mapping"
+msgstr "Mapáil scileanna le cúnamh AI"
+
+msgid "Add selected skills to referential and Gradebook"
+msgstr "Cuir na scileanna roghnaithe leis an tagairt agus leis an Leabhar Grád"
+
+msgid "Analyzing course, please wait…"
+msgstr "Cúrsa á anailísiú, fan go fóill…"
+
+msgid "Back to AI course analyzer"
+msgstr "Ar ais chuig anailísí cúrsa AI"
+
+msgid "Course content and existing skills may be sent to an external AI provider. Only continue if sharing is authorized."
+msgstr "Féadfar ábhar an chúrsa agus scileanna atá ann cheana a sheoladh chuig soláthraí AI seachtrach. Ná lean ar aghaidh ach amháin má tá an comhroinnt údaraithe."
+
+msgid "Criteria"
+msgstr "Critéir"
+
+msgid "Existing skill"
+msgstr "Scil atá ann cheana"
+
+msgid "Match course content with existing skills or propose new skills for administrator approval."
+msgstr "Meaitseáil ábhar an chúrsa le scileanna atá ann cheana nó mol scileanna nua le ceadú an riarthóra."
+
+msgid "New skill"
+msgstr "Scil nua"
+
+msgid "Only a platform administrator can create new skills."
+msgstr "Ní féidir ach le riarthóir ardáin scileanna nua a chruthú."
+
+msgid "Parent skill"
+msgstr "Scil thuismitheora"
+
+msgid "Review all suggestions before adding skills. AI suggestions never change the referential automatically."
+msgstr "Athbhreithnigh gach moladh sula gcuirtear scileanna leis. Ní athraíonn moltaí AI an tagairt go huathoibríoch riamh."
+
+msgid "Review suggested skills"
+msgstr "Athbhreithnigh scileanna molta"
+
+msgid "Suggest skills for this course"
+msgstr "Mol scileanna don chúrsa seo"
+
+msgid "The selected session is used for analysis. Approved skills are attached to the main course Gradebook."
+msgstr "Úsáidtear an seisiún roghnaithe le haghaidh anailíse. Ceanglaítear scileanna ceadaithe le Leabhar Grád an phríomhchúrsa."
+
+msgid "You can review suggestions, but you do not have permission to assign skills to Gradebook."
+msgstr "Is féidir leat moltaí a athbhreithniú, ach níl cead agat scileanna a shannadh don Leabhar Grád."
+
+msgid "Invalid JSON syntax"
+msgstr "Comhréir JSON neamhbhailí"
+
+msgid "Conversations"
+msgstr "Comhráite"
+
+msgid "Published and archived trees are read-only. To make changes, duplicate the tree, edit the new draft, and publish it. Publishing a new tree automatically archives the previously published tree for the same portal."
+msgstr "Tá crainn foilsithe agus cartlannaithe inléite amháin. Chun athruithe a dhéanamh, déan dúblach den chrann, cuir an dréacht nua in eagar, agus foilsigh é. Nuair a fhoilsítear crann nua, cartlannaítear an crann a foilsíodh roimhe sin don tairseach chéanna go huathoibríoch."
+
+msgid "Use View conversations on any tree to review its conversation logs, even when the count is zero."
+msgstr "Úsáid Féach ar chomhráite ar aon chrann chun a logaí comhrá a athbhreithniú, fiú nuair is nialas an comhaireamh."
+
+msgid "Download an example file, edit its questions and options, then import it. The examples work without an existing ticket project; add ticket escalation after importing if needed."
+msgstr "Íoslódáil comhad samplach, cuir a cheisteanna agus a roghanna in eagar, ansin iompórtáil é. Oibríonn na samplaí gan tionscadal ticéad atá ann cheana; cuir ardú ticéad leis tar éis iompórtála más gá."
+
+msgid "Download JSON example"
+msgstr "Íoslódáil sampla JSON"
+
+msgid "Download CSV example"
+msgstr "Íoslódáil sampla CSV"
+
+msgid "Page backgrounds"
+msgstr "Cúlraí leathanach"
+
+msgid "Images shown at the bottom of some pages, repeated horizontally. Upload a PNG, JPEG or WebP image (2 MB maximum) to replace one, or hide it."
+msgstr "Íomhánna a thaispeántar ag bun roinnt leathanach, athráite go cothrománach. Uaslódáil íomhá PNG, JPEG nó WebP (2 MB ar a mhéad) chun ceann a athsholáthar, nó folaigh é."
+
+msgid "Uploaded image"
+msgstr "Íomhá uaslódáilte"
+
+msgid "Image of the theme"
+msgstr "Íomhá an téama"
+
+msgid "Restore the image of the theme"
+msgstr "Athchóirigh íomhá an téama"
+
+msgid "Select a PNG, JPEG or WebP image smaller than 2 MB."
+msgstr "Roghnaigh íomhá PNG, JPEG nó WebP níos lú ná 2 MB."
+
+msgid "Delete the uploaded image and restore the image of the theme?"
+msgstr "Scrios an íomhá uaslódáilte agus athchóirigh íomhá an téama?"
+
+msgid "Theme image restored"
+msgstr "Íomhá an téama athchóirithe"
+
+msgid "Login page (visitors who are not signed in)"
+msgstr "Leathanach logála isteach (cuairteoirí nach bhfuil sínithe isteach)"
+
+msgid "Interface of signed-in users"
+msgstr "Comhéadan úsáideoirí sínithe isteach"
+
+msgid "Too many results. Please refine your search."
+msgstr "An iomarca torthaí. Déan do chuardach níos mine le do thoil."
+
+msgid "Password fortress: visual preview"
+msgstr "Dúnfort pasfhocail: réamhamharc amhairc"
+
+msgid "Try an example password to explore the visual indicator. Do not enter a real password here."
+msgstr "Bain triail as pasfhocal samplach chun an táscaire amhairc a iniúchadh. Ná cuir pasfhocal fíor isteach anseo."
+
+msgid "Example password"
+msgstr "Pasfhocal samplach"
+
+msgid "Show or hide example password"
+msgstr "Taispeáin nó folaigh an pasfhocal samplach"
+
+msgid "Illustration only. Passwords are not submitted or stored, and the existing security rules still apply."
+msgstr "Léiriú amháin. Ní chuirtear pasfhocail isteach ná ní stóráiltear iad, agus tá feidhm fós ag na rialacha slándála atá ann cheana."
+
+msgid "Illustration only. The configured password policy is enforced by the existing form validation."
+msgstr "Léiriú amháin. Cuirtear an polasaí pasfhocail cumraithe i bhfeidhm tríd an bhailíochtú foirme atá ann cheana."
+
+msgid "Unprotected"
+msgstr "Neamhchosanta"
+
+msgid "Fence"
+msgstr "Claí"
+
+msgid "Palisade"
+msgstr "Pailís"
+
+msgid "Stone walls"
+msgstr "Ballaí cloiche"
+
+msgid "Castle"
+msgstr "Caisleán"
+
+msgid "Fortified castle"
+msgstr "Caisleán daingnithe"
+
+msgid "Visual guide only"
+msgstr "Treoir amhairc amháin"
+
+msgid "Treasure stolen"
+msgstr "Taisce goidte"
+
+msgid "Attack blocked"
+msgstr "Ionsaí bacaithe"
+
+msgid "Automation"
+msgstr "Uathoibriú"
+
+msgid "Configure actions to run when the course opens or closes."
+msgstr "Cumraigh gníomhartha le rith nuair a osclaíonn nó a dhúnann an cúrsa."
+
+msgid "Course opens now"
+msgstr "Osclaíonn an cúrsa anois"
+
+msgid "Course ends now"
+msgstr "Críochnaíonn an cúrsa anois"
+
+msgid "Add action"
+msgstr "Cuir gníomh leis"
+
+msgid "Configured actions"
+msgstr "Gníomhartha cumraithe"
+
+msgid "No actions configured"
+msgstr "Níl aon ghníomhartha cumraithe"
+
+msgid "Make content visible"
+msgstr "Déan an t-ábhar sofheicthe"
+
+msgid "Make content invisible"
+msgstr "Déan an t-ábhar dofheicthe"
+
+msgid "Send survey invitation"
+msgstr "Seol cuireadh suirbhé"
+
+msgid "Send certificates to students"
+msgstr "Seol teastais chuig mic léinn"
+
+msgid "Change course visibility"
+msgstr "Athraigh infheictheacht an chúrsa"
+
+msgid "Execute the configured course actions now? Completed actions will not run again."
+msgstr "Rith gníomhartha cumraithe an chúrsa anois? Ní rithfidh gníomhartha críochnaithe arís."
+
+msgid "Unable to load automation"
+msgstr "Níorbh fhéidir an t-uathoibriú a lódáil"
+
+msgid "Automation action failed"
+msgstr "Theip ar ghníomh uathoibrithe"
+
+msgid "pending"
+msgstr "ar feitheamh"
+
+msgid "running"
+msgstr "ag rith"
+
+msgid "success"
+msgstr "rath"
+
+msgid "This action is already configured."
+msgstr "Tá an gníomh seo cumraithe cheana féin."
+
+msgid "Personality survey"
+msgstr "Suirbhé pearsantachta"
+
+msgid "Personality surveys use preference categories and do not generate grades."
+msgstr "Úsáideann suirbhéanna pearsantachta catagóirí rogha agus ní ghineann siad grádanna."
+
+msgid "Personality categories"
+msgstr "Catagóirí pearsantachta"
+
+msgid "Define preference categories before adding personality questions. Each answer option must belong to a category."
+msgstr "Sainmhínigh catagóirí rogha sula gcuirtear ceisteanna pearsantachta leis. Ní mór do gach rogha freagra bheith ina bhall de chatagóir."
+
+msgid "Personality category"
+msgstr "Catagóir pearsantachta"
+
+msgid "Select a personality category for every answer option. The survey will display a preference profile, not a grade."
+msgstr "Roghnaigh catagóir pearsantachta do gach rogha freagra. Taispeánfaidh an suirbhé próifíl rogha, ní grád."
+
+msgid "Every personality option must have a valid category."
+msgstr "Ní mór catagóir bhailí a bheith ag gach rogha pearsantachta."
+
+msgid "Could not add category"
+msgstr "Níorbh fhéidir an chatagóir a chur leis"
+
+msgid "Category choice"
+msgstr "Rogha catagóra"
+
+msgid "Most / least agreement"
+msgstr "Comhaontú is mó / is lú"
+
+msgid "Agreement scale"
+msgstr "Scála comhaontaithe"
+
+msgid "Preference ranking"
+msgstr "Rangú roghanna"
+
+msgid "Survey type"
+msgstr "Cineál suirbhé"
+
+msgid "Preference scores are descriptive, not grades or a clinical assessment."
+msgstr "Is tuairisciúil iad scóir rogha, ní grádanna ná measúnú cliniciúil."
+
+msgid "Preference score"
+msgstr "Scór rogha"
+
+msgid "Your personality profile"
+msgstr "Do phróifíl pearsantachta"
+
+msgid "Personality profile — all learners"
+msgstr "Próifíl pearsantachta — gach foghlaimeoir"
+
+msgid "Most like me"
+msgstr "Is cosúil liomsa is mó"
+
+msgid "Least like me"
+msgstr "Is cosúil liomsa is lú"
+
+msgid "Use the arrows to rank these options from most to least preferred."
+msgstr "Úsáid na saigheada chun na roghanna seo a rangú ón rogha is fearr go dtí an ceann is lú."
+
+msgid "Select rating"
+msgstr "Roghnaigh rátáil"
+
+msgid "Download configuration for debugging"
+msgstr "Íoslódáil cumraíocht le haghaidh dífhabhtaithe"
+
+msgid "The download excludes confidential values. Review the file before sharing it."
+msgstr "Fágann an íoslódáil luachanna rúnda ar lár. Athbhreithnigh an comhad sula roinneann tú é."
+
+msgid "The selected file is empty."
+msgstr "Tá an comhad roghnaithe folamh."
+
+msgid "ZIP uploads are unavailable on this server."
+msgstr "Níl uaslódálacha ZIP ar fáil ar an bhfreastalaí seo."
+
+msgid "The selected ZIP file is invalid."
+msgstr "Tá an comhad ZIP roghnaithe neamhbhailí."
+
+msgid "The selected ZIP file contains no non-empty files."
+msgstr "Níl aon chomhaid neamhfholmha sa chomhad ZIP roghnaithe."
+
+msgid "Teachers can use JavaScript in WYSIWYG editors"
+msgstr "Is féidir le múinteoirí JavaScript a úsáid in eagarthóirí WYSIWYG"
+
+msgid "When disabled, apply the teacher HTMLPurifier profile to content that was explicitly marked as trusted teacher HTML. Scripts and unsafe HTML attributes are removed from those paths. This is a global setting for all access URLs."
+msgstr "Nuair atá sé díchumasaithe, cuir próifíl HTMLPurifier an mhúinteora i bhfeidhm ar ábhar a bhí marcáilte go soiléir mar HTML iontaofa múinteora. Baintear scripteanna agus tréithe HTML neamhshábháilte de na cosáin sin. Is socrú domhanda é seo do gach URL rochtana."
+
+msgid "Already attempted"
+msgstr "Iarracht déanta cheana"
+
+msgid "Show learners the time spent in the course"
+msgstr "Taispeáin do fhoghlaimeoirí an t-am a caitheadh sa chúrsa"
+
+msgid "Time spent clock can be changed by course"
+msgstr "Is féidir an clog ama caite a athrú de réir cúrsa"
+
+msgid "Display, on every page of a course including the learning paths, a clock showing learners the total time they have spent in the course, as counted by the course tracking. It keeps running while the learner is active and stops after the maximum inactivity time considered by the tracking."
+msgstr "Taispeáin, ar gach leathanach de chúrsa lena n-áirítear na cosáin foghlama, clog a thaispeánann do fhoghlaimeoirí an t-am iomlán a chaith siad sa chúrsa, mar a chomhaireann rianú an chúrsa é. Fanann sé ag rith fad is atá an foghlaimeoir gníomhach agus stopann sé tar éis an t-uasmhéid ama neamhghníomhaíochta a mheasann an rianú."
+
+msgid "When enabled, teachers can choose in the course settings whether their course shows learners the time spent in the course, instead of following the platform setting."
+msgstr "Nuair atá sé cumasaithe, is féidir le múinteoirí a roghnú i socruithe an chúrsa an dtaispeánann a gcúrsa d’fhoghlaimeoirí an t-am a caitheadh sa chúrsa, in ionad socrú an ardáin a leanúint."
+
+msgid "Access conditions before a test"
+msgstr "Coinníollacha rochtana roimh thástáil"
+
+msgid "Lets teachers keep a test, such as a final exam, closed until the learner has spent a minimum time in the course and has filled in a required profile field."
+msgstr "Ligeann sé do mhúinteoirí tástáil, mar shampla scrúdú deiridh, a choinneáil dúnta go dtí go mbeidh íosmhéid ama caite ag an bhfoghlaimeoir sa chúrsa agus go mbeidh réimse próifíle riachtanach líonta aige."
+
+msgid "You do not meet the conditions to start this test yet."
+msgstr "Ní chomhlíonann tú na coinníollacha chun an tástáil seo a thosú fós."
+
+msgid "Access conditions"
+msgstr "Coinníollacha rochtana"
+
+msgid "The learner can only start the test once these conditions are met. Teachers are not concerned."
+msgstr "Ní féidir leis an bhfoghlaimeoir an tástáil a thosú ach amháin nuair a chomhlíontar na coinníollacha seo. Ní bhaineann sé le múinteoirí."
+
+msgid "Time spent in the course, as the course reports count it. 0 sets no minimum."
+msgstr "Am caite sa chúrsa, mar a chomhaireann tuairiscí an chúrsa é. Ní leagann 0 aon íosmhéid."
+
+msgid "Minimum time in the course before starting the test (in minutes)"
+msgstr "Íosmhéid ama sa chúrsa sula dtosaítear an tástáil (i nóiméid)"
+
+msgid "Profile field required before starting the test"
+msgstr "Réimse próifíle riachtanach sula dtosaítear an tástáil"
+
+msgid "The learner can choose not to fill in this field"
+msgstr "Is féidir leis an bhfoghlaimeoir a roghnú gan an réimse seo a líonadh"
+
+msgid "Question asked to the learner, answered with Yes or No. No starts the test without the field."
+msgstr "Ceist a chuirtear ar an bhfoghlaimeoir, freagartha le Tá nó Níl. Tosaíonn Níl an tástáil gan an réimse."
+
+msgid "Question asked before filling in the field"
+msgstr "Ceist a chuirtear sula líontar an réimse"
+
+msgid "You must spend {0} more in this course before starting this test."
+msgstr "Ní mór duit {0} eile a chaitheamh sa chúrsa seo sula dtosaíonn tú an tástáil seo."
+
+msgid "Time spent in the course: {0} of {1}"
+msgstr "Am caite sa chúrsa: {0} as {1}"
+
+msgid "Your {0} is required to start this test."
+msgstr "Tá do {0} riachtanach chun an tástáil seo a thosú."
+
+msgid "Digits only"
+msgstr "Digití amháin"
+
+msgid "Please enter at least 3 digits."
+msgstr "Cuir isteach 3 dhigit ar a laghad le do thoil."
+
+msgid "The value could not be saved."
+msgstr "Níorbh fhéidir an luach a shábháil."
+
+msgid "{0} h {1} min"
+msgstr "{0} u {1} nóim"
+
+msgid "Access conditions in JSON"
+msgstr "Coinníollacha rochtana i JSON"
+
+msgid "The saved JSON is invalid. Edit it, or save the fields above to replace it."
+msgstr "Tá an JSON sábháilte neamhbhailí. Cuir in eagar é, nó sábháil na réimsí thuas chun é a athsholáthar."
+
+msgid "Edit the JSON"
+msgstr "Cuir an JSON in eagar"
+
+msgid "The JSON of the access conditions must be a JSON object."
+msgstr "Ní mór do JSON na gcoinníollacha rochtana a bheith ina oibiacht JSON."
+
+msgid "Enable the CAS sign-in button when the server and portal URL are correctly configured."
+msgstr "Cumasaigh an cnaipe sínithe CAS nuair atá an freastalaí agus URL an tairseach cumraithe i gceart."
+
+msgid "Use false to disable automatic creation, platform to use CAS attributes, or extldap to use the configured LDAP directory."
+msgstr "Úsáid false chun cruthú uathoibríoch a dhíchumasú, platform chun tréithe CAS a úsáid, nó extldap chun an eolaire LDAP cumraithe a úsáid."
+
+msgid "Select CAS1, CAS2 (default), or CAS3. TLS is always required. The legacy SAML 1.1 protocol is not supported."
+msgstr "Roghnaigh CAS1, CAS2 (réamhshocrú), nó CAS3. Tá TLS riachtanach i gcónaí. Ní thacaítear leis an bprótacal oidhreachta SAML 1.1."
+
+msgid "Update the first name, last name and email from the configured LDAP directory over verified LDAPS. Roles and passwords are never synchronized by CAS."
+msgstr "Nuashonraigh an chéad ainm, an sloinne agus an ríomhphost ón eolaire LDAP cumraithe thar LDAPS fíoraithe. Ní shioncrónaíonn CAS róil ná pasfhocail riamh."
+
+msgid "User authentication method not allowed"
+msgstr "Ní cheadaítear an modh fíordheimhnithe úsáideora"
+
+msgid "Two-factor authentication is required for this account."
+msgstr "Tá fíordheimhniú dhá fhachtóir riachtanach don chuntas seo."
+
+msgid "Migration completed with warnings"
+msgstr "Aistriú críochnaithe le rabhaidh"
+
+msgid "Recoverable data issues recorded:"
+msgstr "Saincheisteanna sonraí in-aisghabhála taifeadta:"
+
+msgid "Review affected content before use. The full report is available on the server at:"
+msgstr "Athbhreithnigh an t-ábhar a bhfuil tionchar air sula n-úsáidtear é. Tá an tuarascáil iomlán ar fáil ar an bhfreastalaí ag:"
+
+msgid "Unable to summarize migration data issues. Ask the server administrator to check var/log/migration-data-issues."
+msgstr "Níorbh fhéidir saincheisteanna sonraí aistrithe a achoimriú. Iarr ar riarthóir an fhreastalaí var/log/migration-data-issues a sheiceáil."
+
+msgid "Download the migration report (global administrator login required)"
+msgstr "Íoslódáil an tuarascáil aistrithe (teastaíonn logáil isteach riarthóra dhomhanda)"
+
+msgid "Assign scores"
+msgstr "Sann scóir"
+
+msgid "Assign these scores to the selected questions?"
+msgstr "Sann na scóir seo ar na ceisteanna roghnaithe?"
+
+msgid "Below-full-score attempts"
+msgstr "Iarrachtaí faoi bhun an scóir iomláin"
+
+msgid "Edit classification"
+msgstr "Cuir aicmiú in eagar"
+
+msgid "Full-score attempts"
+msgstr "Iarrachtaí scóir iomláin"
+
+msgid "Occurrences"
+msgstr "Tarluithe"
+
+msgid "Only unused single-answer questions owned by this context can receive bulk scores."
+msgstr "Ní féidir ach ceisteanna aonfhreagra neamhúsáidte ar leis an gcomhthéacs seo iad scóir mhórchóir a fháil."
+
+msgid "Question classification updated"
+msgstr "Aicmiú ceiste nuashonraithe"
+
+msgid "Question scores updated"
+msgstr "Scóir ceiste nuashonraithe"
+
+msgid "Questions in test"
+msgstr "Ceisteanna sa tástáil"
+
+msgid "Statistics count completed, graded attempts in this course and session, using the current maximum question score. Partial scores count as below full score."
+msgstr "Áiríonn an staitistic iarrachtaí críochnaithe, grádaithe sa chúrsa agus sa seisiún seo, ag úsáid uas-scór reatha na ceiste. Áirítear scóir pháirteacha mar faoi bhun an scóir iomláin."
+
+msgid "Antivirus scan report"
+msgstr "Tuarascáil scanadh frithvíris"
+
+msgid "Enable antivirus upload scanning"
+msgstr "Cumasaigh scanadh frithvíris ar uaslódálacha"
+
+msgid "Require a successful ClamAV scan for protected upload paths. Configure the daemon before enabling this setting. This setting is global for all access URLs."
+msgstr "Éiligh scanadh ClamAV rathúil do chosáin uaslódála cosanta. Cumraigh an deamhan sula gcumasaítear an socrú seo. Is socrú domhanda é seo do gach URL rochtana."
+
+msgid "Infected"
+msgstr "Ionfhabhtaithe"
+
+msgid "Scan error"
+msgstr "Earráid scanadh"
+
+msgid "Threat"
+msgstr "Bagagairt"
+
+msgid "Size (bytes)"
+msgstr "Méid (bearta)"
+
+msgid "Export includes up to 10000 matching scans. Dates are in UTC."
+msgstr "Áiríonn an t-easpórtáil suas le 10000 scanadh comhoiriúnach. Tá na dátaí in UTC."
+
+msgid "File upload rejected by antivirus."
+msgstr "Diúltaíodh don uaslódáil comhaid ag an bhfrithvíreas."
+
+msgid "File upload rejected: antivirus scan could not be completed."
+msgstr "Diúltaíodh don uaslódáil comhaid: níorbh fhéidir an scanadh frithvíris a chur i gcrích."
+
+msgid "File upload rejected: antivirus audit is unavailable."
+msgstr "Diúltaíodh don uaslódáil comhaid: níl iniúchadh frithvíris ar fáil."
+
+msgid "Session ID"
+msgstr "Aitheantas seisiúin"
+
+msgid "Each row represents a scan, not necessarily a separate upload."
+msgstr "Léiríonn gach ró scanadh, ní gá uaslódáil ar leith."
+
+msgid "Total scans"
+msgstr "Iomlán na scanadh"
+
+msgid "No threat detected"
+msgstr "Níor braitheadh aon bhagairt"
+
+msgid "HTTP upload"
+msgstr "Uaslódáil HTTP"
+
+msgid "Resource storage"
+msgstr "Stóras acmhainní"
+
+msgid "Asset storage"
+msgstr "Stóras sócmhainní"
+
+msgid "ZIP entry"
+msgstr "Iontráil ZIP"
+
+msgid "SCORM package"
+msgstr "Pacáiste SCORM"
+
+msgid "SCORM entry"
+msgstr "Iontráil SCORM"
+
+msgid "((user_first_name)),<br /><br />You have obtained the certificate of the course ((course_title)).<br />You can view it here: ((certificate_link))"
+msgstr "((user_first_name)),<br /><br />Tá teastas an chúrsa ((course_title)) faighte agat.<br />Is féidir leat é a fheiceáil anseo: ((certificate_link))"
+
+msgid "Learners who reached the minimum certification score ({0}%) are highlighted in green."
+msgstr "Aibhsítear i nglas foghlaimeoirí a shroich an scór íosta deimhniúcháin ({0}%)."
+
+msgid "List by documents"
+msgstr "Liosta de réir doiciméad"
+
+msgid "List by users"
+msgstr "Liosta de réir úsáideoirí"
+
+msgid "%s Completed"
+msgstr "%s Críochnaithe"
+
+msgid "Received invitations"
+msgstr "Cuirí faighte"
+
+msgid "Quick test: %s"
+msgstr "Tástáil thapa: %s"
+
+msgid "Quick test: Document"
+msgstr "Tástáil thapa: Doiciméad"
+
+msgid "Invitation history"
+msgstr "Stair na gcuireadh"
+
+msgid "No invitation history found"
+msgstr "Níor aimsíodh stair cuireadh"
+
+msgid "Invitation history records messages accepted by Chamilo, not confirmed email delivery."
+msgstr "Taifeadann stair na gcuireadh teachtaireachtaí a ghlac Chamilo leo, ní seachadadh ríomhphoist deimhnithe."
+
+msgid "Additional email addresses"
+msgstr "Seoltaí ríomhphoist breise"
+
+msgid "Enter up to 50 external email addresses separated by commas, semicolons or line breaks. Existing invitations are not resent unless requested."
+msgstr "Iontráil suas le 50 seoladh ríomhphoist sheachtracha scartha le camóga, leathstadanna nó briseadh líne. Ní sheoltar cuirí atá ann cheana arís mura n-iarrtar é."
+
+msgid "Automatically invite newly enrolled learners"
+msgstr "Tabhair cuireadh go huathoibríoch d’fhoghlaimeoirí nua-chláraithe"
+
+msgid "New enrollments are processed by the scheduled survey invitation command while the survey is open."
+msgstr "Próiseálann an t-ordú sceidealta cuireadh suirbhé cláruithe nua fad is atá an suirbhé ar oscailt."
+
+msgid "Some external invitations could not be sent. Check the mail configuration and retry the failed recipients."
+msgstr "Níorbh fhéidir roinnt cuirí seachtracha a sheoladh. Seiceáil cumraíocht an ríomhphoist agus bain triail eile as na faighteoirí teipthe."
+
+msgid "Subscription column in the learner sessions report"
+msgstr "Colún síntiúis i dtuarascáil seisiún an fhoghlaimeora"
+
+msgid "In the reporting page of a learner, add a column to the list of session courses to subscribe the learner to a course of the session or unsubscribe them from it, one course at a time or several at once."
+msgstr "Ar leathanach tuairiscithe foghlaimeora, cuir colún leis an liosta cúrsaí seisiúin chun an foghlaimeoir a shíntiú do chúrsa den seisiún nó é a dhíshíntiú uaidh, cúrsa amháin ag an am nó roinnt ag an am céanna."
+
+msgid "Sessions progress summary in the learner report"
+msgstr "Achoimre ar dhul chun cinn na seisiún i dtuairisc an fhoghlaimeora"
+
+msgid "In the reporting page of a learner, show the average progress in each session, the time spent during the last week with an exportable detail, and a summary of the time spent per week over the last 52 weeks."
+msgstr "Ar leathanach tuairiscithe an fhoghlaimeora, taispeáin an meán-dul chun cinn i ngach seisiún, an t-am a caitheadh le linn na seachtaine seo caite le mionsonra in-easpórtáilte, agus achoimre ar an am a caitheadh in aghaidh na seachtaine thar na 52 seachtaine seo caite."
+
+msgid "Show the theoretical time of courses"
+msgstr "Taispeáin am teoiriciúil na gcúrsaí"
+
+msgid "Show the expected time to spend in each course next to the time actually spent, in the reporting page of a learner and in the session summary page. The expected time is read from the course extra field with the identifier 'theoretical_time', which has to be created first."
+msgstr "Taispeáin an t-am a bhfuiltear ag súil leis a chaitheamh i ngach cúrsa in aice leis an am a caitheadh i ndáiríre, ar leathanach tuairiscithe an fhoghlaimeora agus ar leathanach achoimre an tseisiúin. Léitear an t-am a bhfuiltear ag súil leis ón réimse breise cúrsa leis an aitheantóir 'theoretical_time', a chaithfear a chruthú ar dtús."
+
+msgid "The original calculated variables are unavailable. Existing variations are preserved if the calculation is unchanged."
+msgstr "Níl na hathróga ríofa bunaidh ar fáil. Caomhnaítear na hathruithe atá ann má fhanann an ríomh gan athrú."
+
+msgid "Theoretical time"
+msgstr "Am teoiriciúil"
+
+msgid "Synthesis"
+msgstr "Sintéis"
+
+msgid "Average progress in sessions"
+msgstr "Meán-dul chun cinn sna seisiúin"
+
+msgid "Time spent in courses last week"
+msgstr "Am a caitheadh i gcúrsaí an tseachtain seo caite"
+
+msgid "Session progress"
+msgstr "Dul chun cinn an tseisiúin"
+
+msgid "Weekly time spent summary"
+msgstr "Achoimre ar am seachtainiúil a caitheadh"
+
+msgid "Time report"
+msgstr "Tuairisc ama"
+
+msgid "Starting access date"
+msgstr "Dáta tosaigh rochtana"
+
+msgid "Ending access date"
+msgstr "Dáta deiridh rochtana"
+
+msgid "Email preview"
+msgstr "Réamhamharc ríomhphoist"
+
+msgid "This preview uses your own recipient details. Remote images and links are disabled."
+msgstr "Úsáideann an réamhamharc seo do shonraí faighteora féin. Tá íomhánna agus naisc chianda díchumasaithe."
+
+msgid "The email preview is unavailable."
+msgstr "Níl an réamhamharc ríomhphoist ar fáil."
+
+msgid "Complete all learning paths before notifying the teacher."
+msgstr "Críochnaigh gach cosán foghlama sula gcuirfidh tú fógra chuig an múinteoir."
+
+msgid "No teacher is available to receive the notification."
+msgstr "Níl aon mhúinteoir ar fáil chun an fógra a fháil."
+
+msgid "Enroll the new user as a learner (optional)."
+msgstr "Cláraigh an t-úsáideoir nua mar fhoghlaimeoir (roghnach)."
+
+msgid "The user was created, but some enrollments could not be completed. Check the course and session subscriptions."
+msgstr "Cruthaíodh an t-úsáideoir, ach níorbh fhéidir roinnt clárúcháin a chur i gcrích. Seiceáil síntiúis an chúrsa agus an tseisiúin."
+
+msgid "Enrollment-relative announcement"
+msgstr "Fógra coibhneasta le clárú"
+
+msgid "Enrollment-relative announcements"
+msgstr "Fógraí coibhneasta le clárú"
+
+msgid "Add enrollment-relative announcement"
+msgstr "Cuir fógra coibhneasta le clárú leis"
+
+msgid "Days after enrollment"
+msgstr "Laethanta tar éis clárúcháin"
+
+msgid "Messages are scheduled from each learner’s registration date. Dates before the announcement was created are skipped."
+msgstr "Sceidealáitear teachtaireachtaí ó dháta clárúcháin gach foghlaimeora. Scaiptear dátaí roimh chruthú an fhógra."
+
+msgid "Enter a valid subject, message and number of days within the session duration."
+msgstr "Cuir isteach ábhar, teachtaireacht agus líon laethanta bailí laistigh de fhad an tseisiúin."
+
+msgid "Needs review"
+msgstr "Teastaíonn athbhreithniú"
+
+msgid "Delete announcement and delivery history"
+msgstr "Scrios fógra agus stair seachadta"
+
+msgid "Based on learner enrollment"
+msgstr "Bunaithe ar chlárú an fhoghlaimeora"
+
+msgid "Browser local time"
+msgstr "Am áitiúil an bhrabhsálaí"
+
+msgid "Fixed-date announcements processed"
+msgstr "Fógraí dáta seasta próiseáilte"
+
+msgid "Invalid dispatch date."
+msgstr "Dáta seolta neamhbhailí."
+
+msgid "Reference date"
+msgstr "Dáta tagartha"
+
+msgid "Remove attachment"
+msgstr "Bain ceangaltán"
+
+msgid "Schedule type"
+msgstr "Cineál sceidil"
+
+msgid "Send pending announcements"
+msgstr "Seol fógraí ar feitheamh"
+
+msgid "Send pending announcements for this session?"
+msgstr "Seol fógraí ar feitheamh don seisiún seo?"
+
+msgid "Some announcement deliveries need review."
+msgstr "Teastaíonn athbhreithniú ar roinnt seachadtaí fógra."
+
+msgid "Allow multiple files per submission"
+msgstr "Ceadaigh iliomad comhad in aghaidh an aighneachta"
+
+msgid "Maximum number of submissions"
+msgstr "Uaslíon aighneachtaí"
+
+msgid "0 means unlimited. The platform single-submission setting takes precedence."
+msgstr "Ciallaíonn 0 gan teorainn. Tá tosaíocht ag socrú aon-aighneachta an ardáin."
+
+msgid "Submissions used: {0} of {1}"
+msgstr "Aighneachtaí úsáidte: {0} as {1}"
+
+msgid "You have reached the maximum number of submissions."
+msgstr "Tá an t-uaslíon aighneachtaí bainte amach agat."
+
+msgid "Select up to 10 files. Multiple files will be submitted together as one ZIP archive."
+msgstr "Roghnaigh suas le 10 gcomhad. Cuirfear iliomad comhad isteach le chéile mar chartlann ZIP amháin."
+
+msgid "The file upload failed."
+msgstr "Theip ar uaslódáil an chomhaid."
+
+msgid "File type not allowed."
+msgstr "Ní cheadaítear an cineál comhaid."
+
+msgid "Multiple files are not enabled for this assignment."
+msgstr "Níl iliomad comhad cumasaithe don tasc seo."
+
+msgid "Select between 2 and 10 files for one submission."
+msgstr "Roghnaigh idir 2 agus 10 gcomhad le haghaidh aighneachta amháin."
+
+msgid "ZIP uploads are not allowed by the campus upload policy."
+msgstr "Ní cheadaíonn beartas uaslódála an champais uaslódálacha ZIP."
+
+msgid "The submission archive could not be created."
+msgstr "Níorbh fhéidir cartlann an aighneachta a chruthú."
+
+msgid "Enable training follow-up emails"
+msgstr "Cumasaigh ríomhphoist leantacha oiliúna"
+
+msgid "Enable recurring training reminders on this access URL. Configure the app:send-training-follow-ups command separately. Disabled by default."
+msgstr "Cumasaigh meabhrúcháin oiliúna athfhillteacha ar an URL rochtana seo. Cumraigh an t-ordú app:send-training-follow-ups ar leithligh. Díchumasaithe de réir réamhshocraithe."
+
+msgid "Training follow-up interval (days)"
+msgstr "Eatramh leantach oiliúna (laethanta)"
+
+msgid "Minimum number of days between reminders and before the first reminder after enrollment or access starts (1 to 365)."
+msgstr "Líon íosta laethanta idir meabhrúcháin agus roimh an gcéad mheabhrúchán tar éis clárúcháin nó tosú rochtana (1 go 365)."
+
+msgid "Training follow-up recipients"
+msgstr "Faighteoirí leantacha oiliúna"
+
+msgid "Remind learners with incomplete learning paths, without an issued certificate when configured, or matching either condition."
+msgstr "Meabhraigh do fhoghlaimeoirí a bhfuil cosáin foghlama neamhiomlána acu, gan teastas eisithe nuair atá sé cumraithe, nó a mheaitseálann ceachtar coinníoll."
+
+msgid "Training follow-up email subject"
+msgstr "Ábhar ríomhphoist leantach oiliúna"
+
+msgid "Reusable plain-text email subject. Supports the same placeholders as the email body."
+msgstr "Ábhar ríomhphoist gnáth-théacs ath-inúsáidte. Tacaíonn sé leis na hionadchoimeádáin chéanna leis an gcorp ríomhphoist."
+
+msgid "Training follow-up email template"
+msgstr "Teimpléad ríomhphoist leantach oiliúna"
+
+msgid "Reusable plain-text email body. Placeholders: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+msgstr "Corp ríomhphoist gnáth-théacs ath-inúsáidte. Ionadchoimeádáin: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+
+msgid "Certificate not issued"
+msgstr "Teastas nár eisíodh"
+
+msgid "Either condition"
+msgstr "Ceachtar coinníoll"
+
+msgid "Question and answer forum"
+msgstr "Fóram ceiste agus freagra"
+
+msgid "Learners must answer before viewing other replies. Replies unlock after 30 minutes."
+msgstr "Ní mór d’fhoghlaimeoirí freagra a thabhairt sula bhféachann siad ar fhreagraí eile. Díghlasáiltear freagraí tar éis 30 nóiméad."
+
+msgid "Other replies unlock 30 minutes after your first answer."
+msgstr "Díghlasáiltear freagraí eile 30 nóiméad tar éis do chéad fhreagra."
+
+msgid "Available at"
+msgstr "Ar fáil ag"
+
+msgid "Answer the question first. Other replies unlock after 30 minutes."
+msgstr "Freagair an cheist ar dtús. Díghlasáiltear freagraí eile tar éis 30 nóiméad."
+
+msgid "The question and answer editing window has ended."
+msgstr "Tá deireadh leis an bhfuinneog eagarthóireachta ceiste agus freagra."
+
+msgid "Allow learners to edit their posts if they should be able to revise their answers during the first 30 minutes."
+msgstr "Lig d’fhoghlaimeoirí a bpostálacha a chur in eagar más cóir go mbeidís in ann a bhfreagraí a athbhreithniú le linn na chéad 30 nóiméad."
+
+msgid "Generate audio narration for each page"
+msgstr "Gin aithrise fuaime do gach leathanach"
+
+msgid "Audio provider"
+msgstr "Soláthraí fuaime"
+
+msgid "Audio narration supports up to five pages and 4096 characters per page. Text is sent to the selected audio provider."
+msgstr "Tacaíonn aithris fuaime le suas le cúig leathanach agus 4096 carachtar in aghaidh an leathanaigh. Seoltar an téacs chuig an soláthraí fuaime roghnaithe."
+
+msgid "Select an audio provider and a maximum of five pages."
+msgstr "Roghnaigh soláthraí fuaime agus uasmhéid de chúig leathanach."
+
+msgid "The learning path was saved, but audio narration is incomplete. Generated: {0}. Missing: {1}."
+msgstr "Sábháladh an cosán foghlama, ach níl an aithris fuaime iomlán. Ginte: {0}. Ar iarraidh: {1}."
+
+msgid "AI-generated narration"
+msgstr "Aithris ginte ag AI"
+
+msgid "Select words"
+msgstr "Roghnaigh focail"
+
+msgid "Not marked"
+msgstr "Gan mharcáil"
+
+msgid "Word groups"
+msgstr "Grúpaí focal"
+
+msgid "Text to classify"
+msgstr "Téacs le haicmiú"
+
+msgid "Choose a group, then select words. Select a marked word again to clear it."
+msgstr "Roghnaigh grúpa, ansin roghnaigh focail. Roghnaigh focal marcáilte arís chun é a ghlanadh."
+
+msgid "Enter one group per line and a plain text passage. Changing either clears the word selections."
+msgstr "Cuir grúpa amháin isteach in aghaidh na líne agus sliocht gnáth-théacs. Glanann athrú ceachtar acu na roghnuithe focal."
+
+msgid "Correctly marked words earn points. Incorrectly marked distractors deduct points, down to zero."
+msgstr "Tuilleann focail atá marcáilte i gceart pointí. Aistarraingíonn seachráin atá marcáilte go mícheart pointí, síos go nialas."
+
+msgid "Define between 1 and 8 word groups, enter 2 to 300 words and mark at least one word."
+msgstr "Sainmhínigh idir 1 agus 8 ngrúpa focal, cuir isteach 2 go 300 focal agus marcáil focal amháin ar a laghad."
+
+msgid "Identify and classify words in a text."
+msgstr "Aithin agus aicmigh focail i dtéacs."
+
+msgid "Edit this word selection question using the modern exercise editor."
+msgstr "Cuir an cheist roghnaithe focal seo in eagar leis an eagarthóir cleachtaí nua-aimseartha."
+
+msgid "Insert GeoGebra"
+msgstr "Ionsáigh GeoGebra"
+
+msgid "GeoGebra material URL"
+msgstr "URL ábhair GeoGebra"
+
+msgid "Enter a valid GeoGebra material URL."
+msgstr "Cuir isteach URL ábhair GeoGebra bailí."
+
+msgid "Scratch example project"
+msgstr "Tionscadal samplach Scratch"
+
+msgid "Scratch project"
+msgstr "Tionscadal Scratch"
+
+msgid "Preview Scratch project"
+msgstr "Réamhamharc ar thionscadal Scratch"
+
+msgid "Open in Scratch"
+msgstr "Oscail i Scratch"
+
+msgid "For a Scratch assignment, add a public project link in Enrich question and ask learners to submit their own project URL."
+msgstr "Le haghaidh tasc Scratch, cuir nasc poiblí tionscadail leis in Enrich question agus iarr ar fhoghlaimeoirí URL a dtionscadail féin a chur isteach."
+
+msgid "Share your project on Scratch and paste its public project URL as your answer."
+msgstr "Comhroinn do thionscadal ar Scratch agus greamaigh a URL poiblí tionscadail mar d’fhreagra."
+
+msgid "Alternative formats"
+msgstr "Formáidí malartacha"
+
+msgid "Upload another version of this media file. The original file will be kept."
+msgstr "Uaslódáil leagan eile den chomhad meán seo. Coimeádfar an comhad bunaidh."
+
+msgid "Format label"
+msgstr "Lipéad formáide"
+
+msgid "Upload format"
+msgstr "Uaslódáil formáid"
+
+msgid "Remove the alternative formats before replacing the original file."
+msgstr "Bain na formáidí malartacha sula n-athsholáthraíonn tú an comhad bunaidh."
+
+msgid "Require password change after administrator reset"
+msgstr "Éiligh athrú pasfhocail tar éis athshocraithe riarthóra"
+
+msgid "Temporary password validity (hours)"
+msgstr "Bailíocht pasfhocail shealadaigh (uair an chloig)"
+
+msgid "Require a new password after an administrator creates or resets a local password in the user administration forms or CSV import."
+msgstr "Éiligh pasfhocal nua tar éis do riarthóir pasfhocal áitiúil a chruthú nó a athshocrú i bhfoirmeacha riaracháin úsáideora nó i allmhairiú CSV."
+
+msgid "A positive value enables temporary passwords for administrative local password creation and resets. Zero disables expiration; the separate renewal setting may still require a password change."
+msgstr "Cumasaíonn luach dearfach pasfhocail shealadacha do chruthú agus athshocrú pasfhocail áitiúil riaracháin. Díghníomhaíonn nialas an dul in éag; d’fhéadfadh an socrú athnuachana ar leith athrú pasfhocail a éileamh fós."
+
+msgid "This temporary password has expired. Contact an administrator or request a password reset."
+msgstr "Tá an pasfhocal sealadach seo imithe in éag. Déan teagmháil le riarthóir nó iarr athshocrú pasfhocail."
+
+msgid "Password change required."
+msgstr "Athrú pasfhocail ag teastáil."
+
+msgid "Choose a password different from your temporary password."
+msgstr "Roghnaigh pasfhocal atá difriúil ó do phasfhocal sealadach."
+
+msgid "Change your temporary password before continuing."
+msgstr "Athraigh do phasfhocal sealadach sula leanann tú ar aghaidh."
+
+msgid "Require 2FA for these roles"
+msgstr "Éiligh 2FA do na róil seo"
+
+msgid "JSON. Roles listed here must set up two-factor authentication before using the platform. Requires Enable 2FA. Leave empty to keep 2FA optional. Exempt service accounts explicitly."
+msgstr "JSON. Ní mór do róil atá liostaithe anseo fíordheimhniú dhá-fhachtóir a shocrú sula n-úsáideann siad an t-ardán. Teastaíonn Cumasaigh 2FA. Fág folamh chun 2FA a choinneáil roghnach. Díolmhú cuntais seirbhíse go sainráite."
+
+msgid "Invalid JSON for required 2FA roles."
+msgstr "JSON neamhbhailí do róil 2FA riachtanacha."
+
+msgid "Required 2FA configuration must contain roles and only supported keys."
+msgstr "Ní mór go mbeadh róil agus eochracha tacaíochta amháin sa chumraíocht 2FA riachtanach."
+
+msgid "Invalid required 2FA roles or option types."
+msgstr "Róil 2FA riachtanacha nó cineálacha roghanna neamhbhailí."
+
+msgid "Invalid or duplicate required 2FA role."
+msgstr "Ról 2FA riachtanach neamhbhailí nó dúblach."
+
+msgid "Invalid required 2FA exemption."
+msgstr "Díolúine 2FA riachtanach neamhbhailí."
+
+msgid "Enable 2FA must be turned on to require it for roles."
+msgstr "Ní mór Cumasaigh 2FA a bheith ar siúl chun é a éileamh do róil."
+
+msgid "Your role requires two-factor authentication."
+msgstr "Éilíonn do ról fíordheimhniú dhá-fhachtóir."
+
+msgid "Regenerate recovery codes"
+msgstr "Athghiniúint cóid aisghabhála"
+
+msgid "Too many authentication attempts. Try again later."
+msgstr "An iomarca iarrachtaí fíordheimhnithe. Bain triail eile as níos déanaí."
+
+msgid "Two-factor authentication"
+msgstr "Fíordheimhniú dhá-fhachtóir"
+
+msgid "Save these recovery codes in a safe place. Each code can be used only once."
+msgstr "Sábháil na cóid aisghabhála seo in áit shábháilte. Ní féidir gach cód a úsáid ach uair amháin."
+
+msgid "Your role requires two-factor authentication. Set it up to continue."
+msgstr "Éilíonn do ról fíordheimhniú dhá-fhachtóir. Socraigh é chun leanúint ar aghaidh."
+
+msgid "QR code for your authenticator app"
+msgstr "Cód QR do d’aip fhíordheimhnitheora"
+
+msgid "Manual setup key"
+msgstr "Eochair socraithe láimhe"
+
+msgid "Set up two-factor authentication before"
+msgstr "Socraigh fíordheimhniú dhá-fhachtóir roimh"
+
+msgid "Regenerating recovery codes invalidates all previous recovery codes."
+msgstr "Déanann athghiniúint cód aisghabhála na cóid aisghabhála go léir roimhe seo neamhbhailí."
+
+msgid "Enter an authentication code or a recovery code."
+msgstr "Iontráil cód fíordheimhnithe nó cód aisghabhála."
+
+msgid "Authentication code"
+msgstr "Cód fíordheimhnithe"
+
+msgid "Remind me later"
+msgstr "Meabhraigh dom níos déanaí"
+
+msgid "Reset 2FA"
+msgstr "Athshocraigh 2FA"
+
+msgid "Two-factor authentication has been reset."
+msgstr "Athshocraíodh an fíordheimhniú dhá-fhachtóir."
+
+msgid "Resetting two-factor authentication removes the current authenticator, recovery codes and remember-me tokens."
+msgstr "Baineann athshocrú fíordheimhnithe dhá-fhachtóir an fíordheimhnitheoir reatha, na cóid aisghabhála agus na comharthaí cuimhnigh orm."
+
+msgid "Require re-enrolment"
+msgstr "Éiligh athchlárú"
+
+msgid "Authentication code or recovery code"
+msgstr "Cód fíordheimhnithe nó cód aisghabhála"
+
+msgid "Set up two-factor authentication"
+msgstr "Socraigh fíordheimhniú dhá-fhachtóir"
+
+msgid "Users matching the new role policy will be asked to set up two-factor authentication."
+msgstr "Iarrfar ar úsáideoirí a mheaitseálann an polasaí róil nua fíordheimhniú dhá-fhachtóir a shocrú."
+
+msgid "Course tool access rules"
+msgstr "Rialacha rochtana uirlisí cúrsa"
+
+msgid "Optional JSON rules for forum access by course ID and private administrator-managed user extra fields. Use dedicated tool_access_ fields. All conditions must match. Platform administrators are exempt. Leave empty to disable."
+msgstr "Rialacha JSON roghnacha do rochtain fóraim de réir aitheantais cúrsa agus réimsí breise úsáideora príobháideacha arna mbainistiú ag riarthóir. Úsáid réimsí tool_access_ tiomnaithe. Ní mór do gach coinníoll a mheaitseáil. Tá riarthóirí ardáin díolmhaithe. Fág folamh chun a dhíchumasú."
+
+msgid "Invalid course tool access rules."
+msgstr "Rialacha rochtana uirlisí cúrsa neamhbhailí."
+
+msgid "Use an existing course and a private administrator-managed tool access field of the correct type."
+msgstr "Úsáid cúrsa atá ann cheana agus réimse rochtana uirlise príobháideach arna bhainistiú ag riarthóir den chineál ceart."
+
+msgid "You are not allowed to access this course tool."
+msgstr "Níl cead agat rochtain a fháil ar an uirlis chúrsa seo."
+
+msgid "Allow learners to request aggregate study advice when explicitly enabled in their course."
+msgstr "Lig do fhoghlaimeoirí comhairle staidéir chomhiomlán a iarraidh nuair a chumasaítear go sainráite ina gcúrsa é."
+
+msgid "Allow learners to request their own Student Success analysis"
+msgstr "Lig do fhoghlaimeoirí a n-anailís féin ar Rath Mac Léinn a iarraidh"
+
+msgid "Allow teachers to read learner-requested analyses. Disabled by default for privacy."
+msgstr "Lig do mhúinteoirí anailísí a d’iarr foghlaimeoirí a léamh. Díchumasaithe de réir réamhshocraithe ar mhaithe le príobháideachas."
+
+msgid "Always"
+msgstr "I gcónaí"
+
+msgid "Analyse my progress"
+msgstr "Anailísigh mo dhul chun cinn"
+
+msgid "Analysis content is retained for %s days when scheduled cleanup is enabled."
+msgstr "Coinnítear ábhar anailíse ar feadh %s lá nuair a chumasaítear glanadh sceidealta."
+
+msgid "Analysis content is retained until you delete it."
+msgstr "Coinnítear ábhar anailíse go dtí go scriosann tú é."
+
+msgid "Automatic"
+msgstr "Uathoibríoch"
+
+msgid "Calendar day, week or month."
+msgstr "Lá, seachtain nó mí féilire."
+
+msgid "Completed analyses per learner and course context per quota period. Zero means unlimited."
+msgstr "Anailísí críochnaithe in aghaidh an fhoghlaimeora agus comhthéacs an chúrsa in aghaidh na tréimhse cuóta. Ciallaíonn nialas gan teorainn."
+
+msgid "Daily usage for the current portal (UTC). Token totals may include conservative estimates for pending or unreported requests."
+msgstr "Úsáid laethúil don tairseach reatha (UTC). D’fhéadfadh meastacháin choimeádacha ar iarratais ar feitheamh nó neamhthuairiscithe a bheith san áireamh i dtóiteáil na dtóicéanna."
+
+msgid "Days to retain analysis content. Zero means keep until deleted."
+msgstr "Laethanta chun ábhar anailíse a choinneáil. Ciallaíonn nialas coinneáil go dtí go scriostar é."
+
+msgid "Delete all my analyses"
+msgstr "Scrios mo chuid anailísí go léir"
+
+msgid "Enable learner self-service analysis"
+msgstr "Cumasaigh anailís féinseirbhíse an fhoghlaimeora"
+
+msgid "Enable the course analyser before learner self-service analysis."
+msgstr "Cumasaigh anailíseoir an chúrsa sula gcumasaítear anailís féinseirbhíse an fhoghlaimeora."
+
+msgid "Estimated requests"
+msgstr "Iarratais mheasta"
+
+msgid "Generated with AI. It may contain mistakes. If something seems wrong, talk to your teacher."
+msgstr "Ginte le AI. D’fhéadfadh botúin a bheith ann. Má tá rud éigin mícheart, labhair le do mhúinteoir."
+
+msgid "High priority"
+msgstr "Ardtosaíocht"
+
+msgid "I understand"
+msgstr "Tuigim"
+
+msgid "Learner analysis age threshold"
+msgstr "Tairseach aoise anailíse foghlaimeora"
+
+msgid "Learner analysis audience"
+msgstr "Lucht féachana anailíse foghlaimeora"
+
+msgid "Learner analysis cooldown minutes"
+msgstr "Nóiméid fuaraithe anailíse foghlaimeora"
+
+msgid "Learner analysis monthly token budget"
+msgstr "Buiséad míosúil tóicéanna anailíse foghlaimeora"
+
+msgid "Learner analysis quota period"
+msgstr "Tréimhse cuóta anailíse foghlaimeora"
+
+msgid "Learner analysis retention days"
+msgstr "Laethanta coinneála anailíse foghlaimeora"
+
+msgid "Learner analysis usage"
+msgstr "Úsáid anailíse foghlaimeora"
+
+msgid "Learner-requested analyses"
+msgstr "Anailísí arna n-iarraidh ag foghlaimeoirí"
+
+msgid "Looking at your results…"
+msgstr "Ag breathnú ar do thorthaí…"
+
+msgid "Low priority"
+msgstr "Íostosaíocht"
+
+msgid "Maximum learner analyses"
+msgstr "Uasmhéid anailísí foghlaimeora"
+
+msgid "Medium priority"
+msgstr "Meántosaíocht"
+
+msgid "Minimum elapsed minutes between completed analyses."
+msgstr "Íosmhéid nóiméad caite idir anailísí críochnaithe."
+
+msgid "My learning coach"
+msgstr "Mo chóitseálaí foghlama"
+
+msgid "Optional per-portal token budget. Usage may be estimated. Zero means unlimited."
+msgstr "Buiséad tóicéanna roghnach in aghaidh na tairsí. D’fhéadfadh an úsáid a bheith measta. Ciallaíonn nialas gan teorainn."
+
+msgid "Personal analyses are not enabled in this course."
+msgstr "Níl anailísí pearsanta cumasaithe sa chúrsa seo."
+
+msgid "Personal analyses are paused while you are taking a test."
+msgstr "Tá anailísí pearsanta ar sos fad is atá tú ag déanamh tástála."
+
+msgid "Please accept the current privacy notice first."
+msgstr "Glac leis an bhfógra príobháideachais reatha ar dtús."
+
+msgid "Prepare this course for learner analyses"
+msgstr "Ullmhaigh an cúrsa seo d’anailísí foghlaimeora"
+
+msgid "Privacy notice"
+msgstr "Fógra príobháideachais"
+
+msgid "Quota period ends: %s"
+msgstr "Críochnaíonn an tréimhse cuóta: %s"
+
+msgid "Request personal study advice based on a sample of your learning activity."
+msgstr "Iarr comhairle staidéir phearsanta bunaithe ar shampla de do ghníomhaíocht foghlama."
+
+msgid "Share learner analyses with teachers"
+msgstr "Comhroinn anailísí foghlaimeora le múinteoirí"
+
+msgid "Study tips"
+msgstr "Leideanna staidéir"
+
+msgid "Summary"
+msgstr "Achoimre"
+
+msgid "The AI service configured by your institution receives aggregate activity counts and learning path progress. It does not receive your name, email, files, answers or teacher instructions."
+msgstr "Faigheann an tseirbhís AI atá cumraithe ag d’institiúid comhaireamh comhiomlán gníomhaíochta agus dul chun cinn cosán foghlama. Ní fhaigheann sí d’ainm, ríomhphost, comhaid, freagraí ná treoracha múinteora."
+
+msgid "The analysis could not be completed. Please try again later."
+msgstr "Níorbh fhéidir an anailís a chríochnú. Bain triail eile as níos déanaí."
+
+msgid "The analysis is not available right now. Please try again later or ask your teacher."
+msgstr "Níl an anailís ar fáil faoi láthair. Bain triail eile as níos déanaí nó fiafraigh de do mhúinteoir."
+
+msgid "This course is prepared for learner analyses."
+msgstr "Tá an cúrsa seo ullmhaithe d’anailísí foghlaimeora."
+
+msgid "Tokens"
+msgstr "Tóicéanna"
+
+msgid "Too many results. Select a shorter date range."
+msgstr "An iomarca torthaí. Roghnaigh raon dátaí níos giorra."
+
+msgid "Topics to reinforce"
+msgstr "Topaicí le treisiú"
+
+msgid "Try again from %s"
+msgstr "Bain triail eile as ó %s"
+
+msgid "Unlimited analyses"
+msgstr "Anailísí gan teorainn"
+
+msgid "Use a young learner prompt automatically, always or never."
+msgstr "Úsáid leid foghlaimeora óig go huathoibríoch, i gcónaí nó riamh."
+
+msgid "What you're doing well"
+msgstr "Cad atá ag éirí go maith leat"
+
+msgid "You can delete your analyses from the history below. Deleting a result does not reset your quota."
+msgstr "Is féidir leat d’anailísí a scriosadh ón stair thíos. Ní athshocraíonn scriosadh toraidh do chuóta."
+
+msgid "You have used all your analyses for this period."
+msgstr "Tá do chuid anailísí go léir don tréimhse seo úsáidte agat."
+
+msgid "You just received an analysis. Try the suggested next steps before requesting another."
+msgstr "Fuair tú anailís díreach. Bain triail as na chéad chéimeanna molta sula n-iarrann tú ceann eile."
+
+msgid "Young learner age threshold, between 1 and 18."
+msgstr "Tairseach aoise foghlaimeora óig, idir 1 agus 18."
+
+msgid "Your analyses are not shared with teachers through course reporting."
+msgstr "Ní roinntear do chuid anailísí le múinteoirí trí thuairisciú an chúrsa."
+
+msgid "Your analysis is already being prepared…"
+msgstr "Tá d’anailís á hullmhú cheana…"
+
+msgid "Your next steps"
+msgstr "Do chéad chéimeanna eile"
+
+msgid "Your teacher has not prepared this course for personal analyses yet."
+msgstr "Níl an cúrsa seo ullmhaithe ag do mhúinteoir le haghaidh anailísí pearsanta fós."
+
+msgid "Your teachers may see analyses created after you accept this notice."
+msgstr "Féadfaidh do mhúinteoirí anailísí a cruthaíodh tar éis duit an fógra seo a ghlacadh a fheiceáil."
+
+msgid "%s analyses remaining out of %s"
+msgstr "%s anailís fágtha as %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Deleting messages: %s of %s"
+msgstr "Teachtaireachtaí á scriosadh: %s as %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s"
+msgstr "Teachtaireachtaí scriosta: %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s. Deletion not confirmed: %s. Refresh and try again."
+msgstr "Teachtaireachtaí scriosta: %s. Níor deimhníodh an scriosadh: %s. Athnuaigh agus bain triail eile as."
 
 msgid "Too many registration attempts from your network. Please try again later."
 msgstr "An iomarca iarrachtaí clárúcháin ó do líonra. Bain triail eile as níos déanaí."
@@ -44871,6 +46395,18 @@ msgstr "Suaitheantas réidh le sábháil"
 msgid "Select an image (upload or Badge Studio) to enable saving."
 msgstr "Roghnaigh íomhá (uaslódáil nó Badge Studio) chun sábháil a chumasú."
 
+msgid "Activities audit"
+msgstr "Iniúchadh gníomhaíochtaí"
+
+msgid "Important activities"
+msgstr "Gníomhaíochtaí tábhachtacha"
+
+msgid "Data type"
+msgstr "Cineál sonraí"
+
+msgid "Reports catalog"
+msgstr "Catalóg tuarascálacha"
+
 #: assets/vue/views/admin/ActivitiesAudit.vue
 msgid "Resource"
 msgstr "Acmhainn"
@@ -44891,6 +46427,18 @@ msgstr "Fágtar luachanna imeachta cosanta ar lár. Ní chuimsíonn cuardach eoc
 msgid "IP addresses are hidden; keyword search excludes event values."
 msgstr "Tá seoltaí IP folaithe; eisiaíonn cuardach eochairfhocal luachanna imeachta."
 
+msgid "Login attempts"
+msgstr "Iarrachtaí logáil isteach"
+
+msgid "Simple IDS"
+msgstr "IDS Simplí"
+
+msgid "Detection type"
+msgstr "Cineál braite"
+
+msgid "All event types"
+msgstr "Gach cineál imeachta"
+
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Latest 100 records"
 msgstr "Na 100 taifead is déanaí"
@@ -44906,6 +46454,18 @@ msgstr "Fágtar URLanna iarratais, paraiméadair agus pálastaí ar lár chun so
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "IP addresses are hidden."
 msgstr "Tá seoltaí IP folaithe."
+
+msgid "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
+msgstr "Tá IDS díchumasaithe faoi láthair. Socraigh IDS_ENABLED=true i do .env chun scanadh a chur i ngníomh."
+
+msgid "Events by day (last 7 days)"
+msgstr "Imeachtaí de réir lae (7 lá anuas)"
+
+msgid "Events by type (last 30 days)"
+msgstr "Imeachtaí de réir cineáil (30 lá anuas)"
+
+msgid "Top attacking IPs (last 30 days)"
+msgstr "Príomh-IPanna ionsaithe (30 lá anuas)"
 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Attempts by day (last 7 days)"
@@ -44935,6 +46495,9 @@ msgstr "IPanna uathúla in aghaidh an lae (30 lá anuas)"
 msgid "Failed attempts"
 msgstr "Iarrachtaí teipthe"
 
+msgid "Failed"
+msgstr "Theip"
+
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Unique IPs"
 msgstr "IPanna uathúla"
@@ -44949,8 +46512,14 @@ msgstr "An cuntas seo a anaithnidiú? Athrófar sonraí pearsanta go neamh-aisio
 msgid "Delete this account? The account will be marked as deleted, not permanently erased."
 msgstr "An cuntas seo a scriosadh? Marcálfar an cuntas mar scriosta, ní scriosfar go buan é."
 
+msgid "Remove legal agreement"
+msgstr "Comhaontú dlíthiúil a bhaint"
+
 msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
 msgstr "An comhaontú dlíthiúil agus a iarratas aistarraingthe a bhaint? Coimeádfar iarratais eile ar bhaint cuntais."
+
+msgid "Request type"
+msgstr "Cineál iarratais"
 
 msgid "Requests for users shared with other portals are restricted to global administrators."
 msgstr "Tá iarratais d’úsáideoirí a roinntear le tairseacha eile teoranta do riarthóirí domhanda."
@@ -44961,8 +46530,26 @@ msgstr "An ceart chun dearmad a dhéanamh"
 msgid "The request could not be processed. It may have changed or the action may be restricted."
 msgstr "Níorbh fhéidir an t-iarratas a phróiseáil. B’fhéidir go bhfuil athrú tagtha air nó go bhfuil an gníomh teoranta."
 
+msgid "User consent list"
+msgstr "Liosta toilithe úsáideora"
+
+msgid "%count% file(s) could not be read (permissions) and were skipped."
+msgstr "Níorbh fhéidir %count% comhad a léamh (ceadanna) agus rinneadh iad a scipeáil."
+
 msgid "A full scan can take several minutes."
 msgstr "Is féidir le scanadh iomlán roinnt nóiméad a thógáil."
+
+msgid "A previous scan (started at %date%) was interrupted before it finished — the process is no longer running. You can safely start a new one."
+msgstr "Cuireadh isteach ar scan roimhe seo (a tosaíodh ag %date%) sula raibh sé críochnaithe — níl an próiseas ag rith a thuilleadh. Is féidir leat ceann nua a thosú go sábháilte."
+
+msgid "A scan is currently running (started at %date%). A full scan can take several minutes; this page can be safely reloaded to check progress."
+msgstr "Tá scanadh ar siúl faoi láthair (tosaíodh ag %date%). Féadfaidh scanadh iomlán roinnt nóiméad a ghlacadh; is féidir an leathanach seo a athlódáil go sábháilte chun dul chun cinn a sheiceáil."
+
+msgid "Alert history"
+msgstr "Stair na bhfoláirimh"
+
+msgid "Alerting is currently paused for maintenance. It will automatically resume at %date%."
+msgstr "Tá an foláireamh curtha ar sos faoi láthair le haghaidh cothabhála. Atosóidh sé go huathoibríoch ag %date%."
 
 msgid "Are you sure you want to reset the selected users passwords?"
 msgstr "An bhfuil tú cinnte gur mian leat pasfhocail na n-úsáideoirí roghnaithe a athshocrú?"
@@ -44976,17 +46563,71 @@ msgstr "Seiceáil an tuarascáil reatha sula ndéanann tú an oibríocht seo ar�
 msgid "Commonly used password detected"
 msgstr "Pasfhocal a úsáidtear go coitianta braite"
 
+msgid "Currently processing"
+msgstr "Á phróiseáil faoi láthair"
+
+msgid "E-mail settings need to be configured"
+msgstr "Ní mór socruithe ríomhphost a chumrú"
+
+msgid "Establish new baseline"
+msgstr "Bunaigh bunlíne nua"
+
+msgid "Every scan that found something, kept even after the drift is resolved or a new baseline is established — unlike the report above, a clean scan or a rebaseline never clears this."
+msgstr "Gach scan a fuair rud éigin, coimeádta fiú tar éis an sruth a réiteach nó bunlíne nua a bhunú — murab ionann agus an tuarascáil thuas, ní ghlanann scan glan nó athbhunú an liosta seo riamh."
+
+msgid "File integrity"
+msgstr "Sláine comhaid"
+
+msgid "Files scanned"
+msgstr "Comhaid scanta"
+
 msgid "Forced password reset"
 msgstr "Athshocrú éigeantach pasfhocail"
+
+msgid "Git remote changed"
+msgstr "Athraíodh an cianstóras Git"
 
 msgid "Invalid user IDs."
 msgstr "IDanna úsáideora neamhbhailí."
 
+msgid "Last scan"
+msgstr "An scanadh is déanaí"
+
 msgid "Leave this field empty to scan all active users."
 msgstr "Fág an réimse seo folamh chun gach úsáideoir gníomhach a scanadh."
 
+msgid "No alert has been recorded yet."
+msgstr "Níl aon fholáireamh taifeadta fós."
+
+msgid "No baseline existed yet: this scan established one. Changes will be reported starting from the next scan."
+msgstr "Ní raibh aon bhunlíne ann fós: bhunaigh an scanadh seo ceann. Tuairisceofar athruithe ón gcéad scanadh eile."
+
 msgid "No baseline exists yet. The first scan will establish one."
 msgstr "Níl aon bhonnlíne ann fós. Bunóidh an chéad scanadh ceann."
+
+msgid "No changes detected since the baseline."
+msgstr "Níor braitheadh aon athrú ón mbunlíne."
+
+msgid "No scan has run yet. Run one from here, or from the command line with app:file-integrity:scan."
+msgstr "Níl aon scanadh déanta fós. Rith ceann anseo, nó ón líne ordaithe le app:file-integrity:scan."
+
+msgid "Password strength checker"
+msgstr "Seiceálaí neart pasfhocail"
+
+msgid "Password to confirm pausing alerts"
+msgstr "Focal faire chun foláireamh a chur ar sos"
+
+msgid "Password to confirm the new baseline"
+msgstr "Focal faire chun an bhunlíne nua a dheimhniú"
+
+msgid "Pause alerting for 1 hour (for maintenance)"
+msgstr "Cuir foláireamh ar sos ar feadh 1 uair (le haghaidh cothabhála)"
+
+msgid "Pause for 1 hour"
+msgstr "Cuir ar sos ar feadh 1 uair"
+
+msgid "Permissions changed"
+msgstr "Ceadanna athraithe"
 
 msgid "Request password change"
 msgstr "Iarr athrú pasfhocail"
@@ -44994,20 +46635,44 @@ msgstr "Iarr athrú pasfhocail"
 msgid "Run a new scan"
 msgstr "Rith scanadh nua"
 
+msgid "Run a scan now"
+msgstr "Rith scanadh anois"
+
 msgid "Run password strength scan"
 msgstr "Rith scanadh neart pasfhocail"
 
 msgid "Scanning passwords..."
 msgstr "Pasfhocail á scanadh..."
 
+msgid "Schedule the scan from a system crontab, for example"
+msgstr "Sceideal an scanadh ó crontab córais, mar shampla"
+
 msgid "Some users were skipped or the operation failed."
 msgstr "Scipeáladh roinnt úsáideoirí nó theip ar an oibríocht."
+
+msgid "Stop"
+msgstr "Stop"
+
+msgid "The Git remote configuration (.git/config) has changed. Verify this was expected."
+msgstr "Tá cumraíocht chianfhostaíochta Git (.git/config) athraithe. Deimhnigh go raibh sé seo ag súil leis."
+
+msgid "The scan stopped early because a subdirectory could not be read (check file permissions). Results below may be partial."
+msgstr "Stop an scanadh go luath mar níorbh fhéidir fo-eolaire a léamh (seiceáil ceadanna comhaid). D’fhéadfadh na torthaí thíos a bheith páirteach."
+
+msgid "This entry was truncated at capture time; see the CEF log for the complete list."
+msgstr "Truncáilíodh an iontráil seo ag am an ghabhála; féach an log CEF chun an liosta iomlán a fheiceáil."
+
+msgid "This report compares the installed files (everything except var/ and .git/, though .git/config is still watched to catch a hijacked remote) against a trusted baseline, to detect unexpected additions, modifications or deletions."
+msgstr "Déanann an tuarascáil seo comparáid idir na comhaid suiteáilte (gach rud seachas var/ agus .git/, cé go bhfuil .git/config fós á fhaire chun cianfhostaíocht a bhrath) agus bunlíne iontaofa, chun breiseanna, modhnuithe nó scriosadh gan choinne a bhrath."
 
 msgid "This report lists active users whose current password matches a list of commonly used passwords. The password itself is never displayed."
 msgstr "Liostaíonn an tuarascáil seo úsáideoirí gníomhacha a bhfuil a bpasfhocal reatha ag teacht le liosta pasfhocal a úsáidtear go coitianta. Ní thaispeántar an pasfhocal féin riamh."
 
 msgid "This scan can take time because every active user password has to be checked against a list of commonly used passwords. Passwords are never displayed."
 msgstr "Is féidir leis an scanadh seo am a thógáil mar go gcaithfear pasfhocal gach úsáideora ghníomhaigh a sheiceáil i gcoinne liosta pasfhocal a úsáidtear go coitianta. Ní thaispeántar pasfhocail riamh."
+
+msgid "This will trust every current file as correct, including any unreviewed change. Continue?"
+msgstr "Iontaobhfaidh sé seo gach comhad reatha mar cheart, lena n-áirítear aon athrú nach bhfuil athbhreithnithe. Lean ar aghaidh?"
 
 msgid "User IDs to scan"
 msgstr "IDanna úsáideoirí le scanadh"
@@ -45021,8 +46686,17 @@ msgstr "Úsáideoirí a bhfuil pasfhocail choitianta acu aimsithe go dtí seo"
 msgid "Verified users"
 msgstr "Úsáideoirí fíoraithe"
 
+msgid "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator."
+msgstr "Is féidir leat an tuarascáil is déanaí a athbhreithniú thíos. Teastaíonn riarthóir domhanda chun scanadh a rith, foláireamh a chur ar sos, nó bunlíne nua a bhunú."
+
+msgid "files"
+msgstr "comhaid"
+
 msgid "Acronym"
 msgstr "Acrainm"
+
+msgid "The sum of all values must be 100"
+msgstr "Caithfidh suim na luachanna go léir a bheith 100"
 
 msgid "This grading model is in use."
 msgstr "Tá an tsamhail ghrádaithe seo in úsáid."
@@ -45075,6 +46749,9 @@ msgstr "Paraiméadair iarratais neamhbhailí."
 msgid "Multilingual HTML documents are not supported by AI editing."
 msgstr "Ní thacaíonn eagarthóireacht AI le doiciméid HTML ilteangacha."
 
+msgid "Next"
+msgstr "Ar Aghaidh"
+
 msgid "No actionable recommendations or document changes found."
 msgstr "Níor aimsíodh aon mholtaí inghníomhaithe ná athruithe doiciméid."
 
@@ -45095,6 +46772,9 @@ msgstr "Ar feitheamh athbhreithnithe"
 
 msgid "Preview available"
 msgstr "Réamhamharc ar fáil"
+
+msgid "Previous"
+msgstr "Roimh"
 
 msgid "Restore original version"
 msgstr "Athchóirigh an bunleagan"
@@ -45119,6 +46799,12 @@ msgstr "Roghnaigh moladh amháin ar a laghad."
 
 msgid "Selected recommendations"
 msgstr "Moltaí roghnaithe"
+
+msgid "Session"
+msgstr "Seisiún"
+
+msgid "Status"
+msgstr "Stádas"
 
 msgid "The AI analysis could not be completed."
 msgstr "Níorbh fhéidir an anailís AI a chur i gcrích."
@@ -45177,6 +46863,9 @@ msgstr "Doiciméad bunaidh"
 msgid "Proposed document"
 msgstr "Doiciméad molta"
 
+msgid "Open document"
+msgstr "Oscail doiciméad"
+
 msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
 msgstr "Shroich an anailís an teorainn cumraithe de %limit% doiciméad neamhspleách. Seans nár áiríodh doiciméid eile."
 
@@ -45192,8 +46881,53 @@ msgstr "Mód: TXT (próiseáil téacs)"
 msgid "Write your question for the AI..."
 msgstr "Scríobh do cheist don AI..."
 
+msgid "Navigation"
+msgstr "Nascthionscnamh"
+
+msgid "Documents"
+msgstr "Doiciméid"
+
+msgid "AI analyzer"
+msgstr "Anailísí AI"
+
+msgid "Course homepage"
+msgstr "Leathanach baile an chúrsa"
+
+msgid "In progress"
+msgstr "Ar siúl"
+
+msgid "Added"
+msgstr "Curtha leis"
+
+msgid "Removed"
+msgstr "Bainte"
+
 msgid "Mode: unsupported"
 msgstr "Mód: gan tacaíocht"
+
+msgid "AI provider"
+msgstr "Soláthraí AI"
+
+msgid "Prompt"
+msgstr "Práomhtheachtaireacht"
+
+msgid "Answer"
+msgstr "Freagra"
+
+msgid "Student linking requests"
+msgstr "Iarratais naisc mic léinn"
+
+msgid "Linked to student"
+msgstr "Nasctha le mac léinn"
+
+msgid "Student linking request accepted"
+msgstr "Iarratas naisc mic léinn glactha"
+
+msgid "Student linking request rejected"
+msgstr "Diúltaíodh d'iarratas nascála mac léinn"
+
+msgid "Student link removed"
+msgstr "Baineadh nasc mac léinn"
 
 msgid "This student linking request is no longer available."
 msgstr "Níl an t-iarratas naisc mac léinn seo ar fáil a thuilleadh."
@@ -45201,26 +46935,167 @@ msgstr "Níl an t-iarratas naisc mac léinn seo ar fáil a thuilleadh."
 msgid "This student is already linked to the Human Resources Manager."
 msgstr "Tá an mac léinn seo nasctha cheana féin leis an mBainisteoir Acmhainní Daonna."
 
+msgid "Request linking to student"
+msgstr "Iarr naisc le mac léinn"
+
+msgid "Request linking with student"
+msgstr "Iarr nascáil leis an mac léinn"
+
+msgid "Link me to student"
+msgstr "Nasc mé le mac léinn"
+
+msgid "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request."
+msgstr "Roghnaigh an mac léinn ar mhaith leat nasc a iarraidh chuige, ionas gur féidir leis na riarthóirí d'iarraidh a athbhreithniú agus a cheadú. Tabhair faoi deara gur cheart nósanna imeachta riarthach cearta a bheith leanta ar dtús chun a chinntiú gur féidir leis an riarthóir glacadh le d'iarratas go dleathach."
+
+msgid "Linking request added"
+msgstr "Iarratas naisc curtha leis"
+
 msgid "No new linking requests were needed."
 msgstr "Ní raibh gá le haon iarratais naisc nua."
 
 msgid "Select no more than 100 students at a time."
 msgstr "Ná roghnaigh níos mó ná 100 mac léinn ag an am céanna."
 
+msgid "Report role matrix"
+msgstr "Maitrís róil tuairiscithe"
+
+msgid "Report permission categories"
+msgstr "Catagóirí ceadanna tuairiscithe"
+
+msgid "Permission"
+msgstr "Cead"
+
+msgid "Canonical URL"
+msgstr "URL Canónach"
+
+msgid "Legacy URL"
+msgstr "URL Oidhreachta"
+
+msgid "Permission category"
+msgstr "Catagóir ceadanna"
+
+msgid "Teachers time report"
+msgstr "Tuairisc ama múinteoirí"
+
+msgid "Excel export"
+msgstr "Easportáil Excel"
+
 msgid "Invalid date range."
 msgstr "Raon dátaí neamhbhailí."
+
+msgid "Time spent between %s and %s"
+msgstr "Am caite idir %s agus %s"
+
+msgid "Time report including all courses and sessions, by teacher"
+msgstr "Tuarascáil ama ina bhfuil gach cúrsa agus seisiún, de réir múinteora"
+
+msgid "Time report for course %s"
+msgstr "Tuarascáil ama don chúrsa %s"
+
+msgid "Time report for session %s"
+msgstr "Tuairisc ama don seisiún %s"
+
+msgid "Time report for teacher %s"
+msgstr "Tuairisc ama don mhúinteoir %s"
+
+msgid "Tutor"
+msgstr "Teagascóir"
+
+msgid "Total time"
+msgstr "Am iomlán"
+
+msgid "Code"
+msgstr "Cód"
+
+msgid "Tutor name"
+msgstr "Ainm an teagascóra"
+
+msgid "Time spent in portal"
+msgstr "Am caite sa phortáil"
+
+msgid "First login in platform"
+msgstr "Céad logáil isteach ar an ardán"
+
+msgid "Latest login in platform"
+msgstr "Logáil isteach deireanach ar an ardán"
 
 msgid "Number of students"
 msgstr "Líon na mac léinn"
 
+msgid "Number of works"
+msgstr "Líon na saothar"
+
+msgid "Last work"
+msgstr "Saothar deireanach"
+
+msgid "h"
+msgstr "u"
+
+msgid "Access denied"
+msgstr "Rochtain diúltaithe"
+
+msgid "Add"
+msgstr "Cuir leis"
+
+msgid "An error occurred. Please try again."
+msgstr "Tharla earráid. Déan iarracht arís le do thoil."
+
+msgid "Back"
+msgstr "Ar ais"
+
+msgid "Cancel"
+msgstr "Cealaigh"
+
+msgid "Category exists"
+msgstr "Tá catagóir ann cheana"
+
 msgid "Check the gradebook and its dependencies."
 msgstr "Seiceáil an leabhar grád agus a spleáchais."
+
+msgid "Course"
+msgstr "Cúrsa"
+
+msgid "Course list"
+msgstr "Liosta cúrsaí"
+
+msgid "Depends on assessments"
+msgstr "Braitheann ar mheasúnuithe"
+
+msgid "Detail"
+msgstr "Sonraí"
+
+msgid "Edit"
+msgstr "Cuir in eagar"
+
+msgid "Gradebooks"
+msgstr "Leabhair ghrádaithe"
+
+msgid "Loading"
+msgstr "Ag lódáil"
 
 msgid "Mandatory courses"
 msgstr "Cúrsaí éigeantacha"
 
+msgid "Minimum number of assessments to validate"
+msgstr "Íosmhéad uimhir measúnuithe le bailíochtú"
+
+msgid "Name"
+msgstr "Ainm"
+
 msgid "Name or course code"
 msgstr "Ainm nó cód cúrsa"
+
+msgid "No"
+msgstr "Níl"
+
+msgid "No results found"
+msgstr "Gan aon thoradh le fáil"
+
+msgid "Not found"
+msgstr "Gan aimsiú"
+
+msgid "Number of assessments to validate in dependencies"
+msgstr "Líon na measúnuithe le bailíochtú i spleachtaí"
 
 msgid "Other courses"
 msgstr "Cúrsaí eile"
@@ -45228,8 +47103,44 @@ msgstr "Cúrsaí eile"
 msgid "Other courses passed"
 msgstr "Cúrsaí eile a ritheadh"
 
+msgid "Passed"
+msgstr "Rátáilte"
+
+msgid "Reset"
+msgstr "Athshocraigh"
+
+msgid "Save"
+msgstr "Sábháil"
+
+msgid "Search"
+msgstr "Cuardaigh"
+
 msgid "The required number exceeds the selected dependencies."
 msgstr "Sáraíonn an líon riachtanach na spleáchais roghnaithe."
+
+msgid "This gradebook has no dependency"
+msgstr "Níl aon spleáchas ag an leabhar nótaí grádaithe seo"
+
+msgid "Update successful"
+msgstr "Nuashonraíodh go rathúil"
+
+msgid "Users"
+msgstr "Úsáideoirí"
+
+msgid "Weight"
+msgstr "Meáchan"
+
+msgid "Yes"
+msgstr "Tá"
+
+msgid "Special exports"
+msgstr "Onnmhairí speisialta"
+
+msgid "Special create full backup"
+msgstr "Cruthaigh cúltacma iomlán speisialta"
+
+msgid "Special let me select items"
+msgstr "Lig dom míreanna a roghnú"
 
 msgid "This is a very heavy operation. Run it outside normal usage hours."
 msgstr "Is oibríocht an-trom é seo. Rith é lasmuigh d’uaireanta gnáthúsáide."
@@ -45242,6 +47153,9 @@ msgstr "Má roghnaítear seisiún, áirítear doiciméid an bhonnchúrsa freisin
 
 msgid "No documents to export."
 msgstr "Níl aon doiciméid le honnmhairiú."
+
+msgid "Create a backup"
+msgstr "Cruthaigh cúltaca"
 
 msgid "Partial score: some answers have not been reviewed yet."
 msgstr "Scór páirteach: níl roinnt freagraí athbhreithnithe fós."
@@ -45321,6 +47235,12 @@ msgstr "Níl aon cheist le grádú de láimh ag an gcleachtadh seo."
 msgid "This exercise is locked by gradebook."
 msgstr "Tá an cleachtadh seo faoi ghlas ag an leabhar grád."
 
+msgid "Assign users to URLs from CSV"
+msgstr "Sann úsáideoirí chuig URLanna ó CSV"
+
+msgid "Remove users from URLs with a CSV file"
+msgstr "Bain úsáideoirí as URLanna le comhad CSV"
+
 msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
 msgstr "Uaslódáil comhad CSV le dhá cholún: ainm úsáideora agus url. Ní mór do gach url tosú le https:// agus críochnú le /. Ní bhainfear sannacháin atá ann cheana."
 
@@ -45362,3 +47282,91 @@ msgstr "Líne %s: baineadh an t-úsáideoir '%s' de '%s'."
 
 msgid "Line %s: user '%s' successfully assigned to '%s'."
 msgstr "Líne %s: sannadh an t-úsáideoir '%s' go rathúil do '%s'."
+
+msgid "Slack"
+msgstr "Slack"
+
+msgid "Slack channel"
+msgstr "Cainéal Slack"
+
+msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
+msgstr "Aitheantas cainéil (m.sh. C0123456789) le haghaidh fógraí an chúrsa seo. Fág folamh chun cainéal an ardáin a úsáid. Tabhair cuireadh don aip Slack chuig an gcainéal ar dtús."
+
+msgid "this password  is too simple. Use a pass like this"
+msgstr "tá an pasfhocal seo ró-shimplí. Úsáid pasfhocal mar seo"
+
+msgid "This version will be restored. The current content stays in the history."
+msgstr "Athchóireofar an leagan seo. Fanann an t-ábhar reatha sa stair."
+
+msgid "The content has changed. Reload the page and try again."
+msgstr "Tá an t-ábhar athraithe. Athlódáil an leathanach agus bain triail eile as."
+
+msgid "Only HTML documents keep versions, from their first change on."
+msgstr "Ní choinníonn ach doiciméid HTML leaganacha, ón gcéad athrú ar aghaidh."
+
+msgid "Initial content"
+msgstr "Ábhar tosaigh"
+
+msgid "Resources with changes to their title or content. Only the text is kept: dates, settings and the work of the learners are not included."
+msgstr "Acmhainní a bhfuil athruithe ar a dteideal nó ar a n-ábhar. Ní choinnítear ach an téacs: níl dátaí, socruithe ná obair na bhfoghlaimeoirí san áireamh."
+
+msgid "Assign courses to URLs from CSV"
+msgstr "Cúrsaí a shannadh do URLanna ó CSV"
+
+msgid "Remove courses from URLs with a CSV file"
+msgstr "Cúrsaí a bhaint de URLanna le comhad CSV"
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
+msgstr "Uaslódáil comhad CSV le dhá cholún: code agus url. Ní mór do gach url tosú le https:// agus críochnú le /. Ní bhainfear sannadh atá ann cheana."
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Only existing assignments will be removed."
+msgstr "Uaslódáil comhad CSV le dhá cholún: code agus url. Ní mór do gach url tosú le https:// agus críochnú le /. Ní bhainfear ach sannadh atá ann cheana."
+
+msgid "Are you sure you want to remove courses from URLs in batch?"
+msgstr "An bhfuil tú cinnte gur mian leat cúrsaí a bhaint de URLanna i mbaisc?"
+
+msgid "Back to course assignment page"
+msgstr "Ar ais chuig leathanach sannadh cúrsa"
+
+msgid "Remove courses"
+msgstr "Bain cúrsaí"
+
+msgid "Line %s: missing course code or URL."
+msgstr "Líne %s: cód cúrsa nó URL ar iarraidh."
+
+msgid "Line %s: course '%s' not found."
+msgstr "Líne %s: níor aimsíodh an cúrsa '%s'."
+
+msgid "Line %s: course '%s' is already assigned to '%s'."
+msgstr "Líne %s: tá an cúrsa '%s' sannta cheana do '%s'."
+
+msgid "Line %s: course '%s' successfully assigned to '%s'."
+msgstr "Líne %s: sannadh an cúrsa '%s' go rathúil do '%s'."
+
+msgid "Line %s: course '%s' removed from '%s'."
+msgstr "Líne %s: baineadh an cúrsa '%s' de '%s'."
+
+msgid "Line %s: no relation found between course and URL."
+msgstr "Líne %s: níor aimsíodh aon ghaol idir an cúrsa agus an URL."
+
+msgid "Number of terms"
+msgstr "Líon na dtéarmaí"
+
+msgid "Result (edit before import)"
+msgstr "Toradh (cuir in eagar roimh allmhairiú)"
+
+msgid "Detected terms: %s"
+msgstr "Téarmaí braite: %s"
+
+msgid "Restore default prompt"
+msgstr "Athchóirigh an leid réamhshocraithe"
+
+msgid "Errors"
+msgstr "Earráidí"
+
+msgid "Terms"
+msgstr "Téarmaí"
+
+msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
+msgstr "Gin moltaí gluais le AI, athbhreithnigh/cuir an toradh in eagar, ansin allmhairigh é isteach i ngluais an chúrsa."
+

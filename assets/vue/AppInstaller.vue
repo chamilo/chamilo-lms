@@ -49,7 +49,12 @@
       />
       <h1
         v-else-if="'update' === installerData.installType"
-        v-text="t('Update from Chamilo ' + (installerData.old_version || installerData.upgradeFromVersion[0]).split('.').slice(0, 2).join('.'))"
+        v-text="
+          t(
+            'Update from Chamilo ' +
+              (installerData.old_version || installerData.upgradeFromVersion[0]).split('.').slice(0, 2).join('.'),
+          )
+        "
         class="mb-4"
       />
       <h1
@@ -116,6 +121,11 @@
         <input
           :value="installerData.dbSqlitePathForm"
           name="dbSqlitePathForm"
+          type="hidden"
+        />
+        <input
+          :value="installerData.dbTrustServerCertificateForm"
+          name="dbTrustServerCertificateForm"
           type="hidden"
         />
         <input
@@ -262,7 +272,10 @@
     </main>
   </div>
   <footer class="text-center">
-    <p class="text-white" v-html="installerData.poweredBy" />
+    <p
+      class="text-white"
+      v-html="installerData.poweredBy"
+    />
   </footer>
 </template>
 
@@ -336,9 +349,7 @@ function normalizeLocale(iso) {
 }
 
 onMounted(() => {
-  const initial = normalizeLocale(
-    installerData.value.langIso || installerData.value.languageForm
-  )
+  const initial = normalizeLocale(installerData.value.langIso || installerData.value.languageForm)
 
   installerData.value.langIso = initial
 
@@ -353,9 +364,7 @@ onMounted(() => {
   if (form) {
     form
       .querySelectorAll("button")
-      .forEach((button) =>
-        button.addEventListener("click", () => (txtIsExecutable.value = button.name))
-      )
+      .forEach((button) => button.addEventListener("click", () => (txtIsExecutable.value = button.name)))
   }
 })
 

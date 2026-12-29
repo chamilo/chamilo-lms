@@ -451,7 +451,9 @@ if (empty($exercise_stat_info)) {
         } else {
             Display::display_header(get_lang('Exercises'));
         }
-        echo $visibility['message'] ?? '';
+        echo empty($visibility['value'])
+            ? ($visibility['message'] ?? '')
+            : Display::return_message(get_lang('SessionIsReadOnly'), 'warning');
         if (!in_array($origin, ['learnpath', 'embeddable', 'iframe'])) {
             Display::display_footer();
         }

@@ -1106,6 +1106,7 @@ if ($isFeedbackAllowed && 'learnpath' !== $origin && 'student_progress' !== $ori
             'exerciseId' => $exercise_id,
             'filter' => 2,
             'comments' => 'update',
+            'exercise_sec_token' => Security::get_existing_token('exercise'),
             'exeid' => $id,
             'origin' => $origin,
             'details' => 'true',
@@ -1122,6 +1123,7 @@ if ($isFeedbackAllowed && 'learnpath' !== $origin && 'student_progress' !== $ori
             'exerciseId' => $exercise_id,
             'filter' => 1,
             'comments' => 'update',
+            'exercise_sec_token' => Security::get_existing_token('exercise'),
             'exeid' => $id,
         ]);
 

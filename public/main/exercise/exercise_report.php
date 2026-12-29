@@ -71,6 +71,10 @@ if (empty($exercise_id)) {
     api_not_allowed(true);
 }
 
+// State-changing links of this page carry this token (own namespace, so other pages' tokens are not rotated).
+$exerciseToken = Security::get_existing_token('exercise');
+$exerciseTokenIsValid = Security::check_token('request', null, 'exercise');
+
 $blockPage = true;
 if (empty($sessionId)) {
     if ($is_allowedToEdit) {
@@ -113,7 +117,18 @@ if (!empty($_GET['path'])) {
 
 switch ($action) {
     case 'delete_multiple':
+        if (!$exerciseTokenIsValid) {
+            api_not_allowed(true);
+        }
         $exeIds = explode(',', $idMultiple);
+        // Only attempts of this test, in the current course and session: refuse the whole request, so that the grid
+        // reports an error instead of keeping rows without a reason.
+        foreach ($exeIds as $exeId) {
+            if (!ExerciseLib::attemptBelongsToCourse((int) $exeId, (int) $course_id, ExerciseLib::getSessionIdOfManageableAttempts(), (int) $exercise_id)) {
+                http_response_code(403);
+                exit;
+            }
+        }
         foreach ($exeIds as $exeId) {
             ExerciseLib::deleteExerciseAttempt((int) $exeId);
         }
@@ -226,8 +241,17 @@ if (isset($_REQUEST['comments']) &&
     $id = (int) $_GET['exeid'];
     $track_exercise_info = ExerciseLib::get_exercise_track_exercise_info($id);
 
-    if (empty($track_exercise_info)) {
-        api_not_allowed();
+    // Same scope as exercise_show.php, which has the form: a teacher must not regrade any other attempt.
+    if (empty($track_exercise_info)
+        || !ExerciseLib::attemptBelongsToCourse(
+            $id,
+            (int) $course_id,
+            api_is_platform_admin() ? null : ExerciseLib::getSessionIdOfListedAttempts(),
+            (int) $exercise_id
+        )
+        || !$exerciseTokenIsValid
+    ) {
+        api_not_allowed(true);
     }
 
     $em = Database::getManager();
@@ -559,6 +583,12 @@ if (($is_allowedToEdit || $is_tutor || api_is_coach()) &&
     !empty($_GET['did']) && false == $locked
 ) {
     $exe_id = (int) $_GET['did'];
+    if (!$exerciseTokenIsValid) {
+        api_not_allowed(true);
+    }
+    if (!ExerciseLib::attemptBelongsToCourse($exe_id, (int) $course_id, ExerciseLib::getSessionIdOfManageableAttempts(), (int) $exercise_id)) {
+        api_not_allowed(true);
+    }
     if (!empty($exe_id)) {
         ExerciseLib::deleteExerciseAttempt($exe_id);
         header('Location: exercise_report.php?'.api_get_cidreq().'&exerciseId='.$exercise_id);
@@ -595,6 +625,12 @@ if (($is_allowedToEdit || $is_tutor || api_is_coach()) &&
 ) {
     // Close the user attempt otherwise left pending
     $exe_id = (int) $_GET['id'];
+    if (!$exerciseTokenIsValid) {
+        api_not_allowed(true);
+    }
+    if (!ExerciseLib::attemptBelongsToCourse($exe_id, (int) $course_id, ExerciseLib::getSessionIdOfManageableAttempts(), (int) $exercise_id)) {
+        api_not_allowed(true);
+    }
     $sql = "UPDATE $TBL_TRACK_EXERCISES SET status = ''
             WHERE exe_id = $exe_id AND status = 'incomplete'";
     Database::query($sql);
@@ -822,7 +858,7 @@ if ($is_allowedToEdit || $is_tutor) {
     }';
 }
 
-$deleteUrl = api_get_self().'?'.api_get_cidreq().'&exerciseId='.$exercise_id.'&action=delete_multiple';
+$deleteUrl = api_get_self().'?'.api_get_cidreq().'&exerciseId='.$exercise_id.'&action=delete_multiple&exercise_sec_token='.$exerciseToken;
 $extra_params['autowidth'] = 'true';
 $extra_params['multiselect'] = true;
 $extra_params['height'] = 'auto';

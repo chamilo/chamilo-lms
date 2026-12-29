@@ -132,6 +132,43 @@ final class ExerciseLearnpathAttemptTest extends KernelTestCase
         $this->assertFalse($stats);
     }
 
+    public function testAnswersAreSavedOnlyInARunningAttemptOfTheTest(): void
+    {
+        [$user, $course] = $this->openCourse();
+        $quizId = $this->insertQuiz();
+        $exercise = new Exercise((int) $course->getId());
+        $this->assertTrue($exercise->read($quizId));
+        $attempt = fn (array $values): array => $exercise->get_stat_track_exercise_info_by_exe_id($this->insertAttempt($values + [
+            'exe_user_id' => $user->getId(), 'c_id' => $course->getId(), 'exe_exo_id' => $quizId, 'status' => 'incomplete',
+            'score' => 0, 'max_score' => 1, 'orig_lp_id' => 0, 'orig_lp_item_id' => 0,
+        ]));
+
+        $this->assertTrue($exercise->canSaveAnswersInAttempt($attempt([])));
+        $refused = [
+            'other test' => ['exe_exo_id' => $this->insertQuiz()],
+            'other course' => ['c_id' => $this->createCourse('other '.uniqid())->getId()],
+            'other session' => ['session_id' => $this->createSession('other '.uniqid())->getId()],
+        ];
+        foreach ($refused as $case => $values) {
+            $this->assertFalse($exercise->canSaveAnswersInAttempt($attempt($values)), $case);
+            $this->assertFalse($exercise->isAttemptOfRequest($attempt($values)), $case);
+        }
+
+        // The page of a finished attempt goes to its results.
+        $this->assertFalse($exercise->canSaveAnswersInAttempt($attempt(['status' => ''])));
+        $this->assertTrue($exercise->isAttemptOfRequest($attempt(['status' => ''])));
+
+        $afterLimit = fn (int $seconds): array => $attempt(['expired_time_control' => gmdate('Y-m-d H:i:s', time() - $seconds)]);
+        $exercise->expired_time = 10;
+        $this->assertTrue($exercise->canSaveAnswersInAttempt($afterLimit(-60)));
+        // The clock of the page stops, shows a warning for five seconds and only then sends the answers.
+        $this->assertTrue($exercise->canSaveAnswersInAttempt($afterLimit(6)));
+        $this->assertFalse($exercise->canSaveAnswersInAttempt($afterLimit(60)));
+
+        $exercise->expired_time = 0;
+        $this->assertTrue($exercise->canSaveAnswersInAttempt($afterLimit(60)), 'the teacher removed the time limit');
+    }
+
     /**
      * @return array{0: User, 1: Course}
      */

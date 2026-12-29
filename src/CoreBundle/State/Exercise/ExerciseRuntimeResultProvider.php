@@ -2534,7 +2534,10 @@ final readonly class ExerciseRuntimeResultProvider implements ProviderInterface
 
         $lp = $this->entityManager->find(CLp::class, $lpContext['lpId']);
 
-        return $lp instanceof CLp && !$lp->getPreventReinit();
+        return $lp instanceof CLp
+            && !$lp->getPreventReinit()
+            && ($this->isAllowedToEditHelper->check(tutor: true, coach: true)
+                || null === $this->exerciseLearnpathVisibilityHelper->getStartDenialReason($quiz, $course, $session));
     }
 
     private function getAttemptCountForResultContext(CQuiz $quiz, TrackEExercise $attempt, Course $course, ?Session $session): int

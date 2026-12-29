@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Helpers;
 
 use Chamilo\CoreBundle\Entity\ExtraField;
+use Chamilo\CoreBundle\Entity\SessionSubscriptionRequest;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Doctrine\DBAL\ArrayParameterType;
@@ -431,6 +432,8 @@ final class UserMergeHelper
             $this->log(LogLevel::ERROR, 'Pivot merge rule done.', ['table' => (string) $rule['table']]);
         }
 
+        $this->cancelDuplicateSubscriptionRequests($conn, $sourceId, $targetId);
+
         foreach ($this->getUpdateRules() as $rule) {
             $table = (string) $rule['table'];
             $field = (string) $rule['field'];
@@ -501,6 +504,35 @@ final class UserMergeHelper
         $conn->executeStatement(
             'UPDATE user_rel_user SET friend_user_id = :targetId WHERE friend_user_id = :sourceId',
             ['sourceId' => $sourceId, 'targetId' => $targetId]
+        );
+    }
+
+    /**
+     * A learner has only one pending request per session and access URL, and no unique key enforces it. Where both
+     * accounts have one, the target's stays pending and the merged account's is cancelled: it moves as history.
+     */
+    private function cancelDuplicateSubscriptionRequests(Connection $conn, int $sourceId, int $targetId): void
+    {
+        // The ids are read first: MySQL cannot select from the table it updates.
+        $duplicateIds = $conn->fetchFirstColumn(
+            'SELECT s.id FROM session_subscription_request s
+             WHERE s.user_id = :sourceId AND s.status IN (:pending)
+               AND EXISTS (
+                   SELECT 1 FROM session_subscription_request t
+                   WHERE t.user_id = :targetId AND t.status IN (:pending)
+                     AND t.session_id = s.session_id AND t.access_url_id = s.access_url_id
+               )',
+            ['sourceId' => $sourceId, 'targetId' => $targetId, 'pending' => SessionSubscriptionRequest::PENDING],
+            ['pending' => ArrayParameterType::INTEGER]
+        );
+        if ([] === $duplicateIds) {
+            return;
+        }
+
+        $conn->executeStatement(
+            'UPDATE session_subscription_request SET status = :cancelled, link_expires_at = NULL WHERE id IN (:ids)',
+            ['cancelled' => SessionSubscriptionRequest::CANCELLED, 'ids' => array_map('intval', $duplicateIds)],
+            ['ids' => ArrayParameterType::INTEGER]
         );
     }
 
@@ -872,8 +904,6 @@ final class UserMergeHelper
             ['table' => 'c_attendance_sheet', 'userField' => 'user_id', 'matchColumns' => ['attendance_calendar_id'], 'deleteConflicts' => true],
             // resource_right rows hang from the link: the link keeps its id and a duplicate stays behind.
             ['table' => 'resource_link', 'userField' => 'user_id', 'matchColumns' => ['resource_node_id', 'c_id', 'session_id', 'group_id', 'usergroup_id'], 'deleteConflicts' => false],
-            // The survivor keeps his own request when both asked for the same session.
-            ['table' => 'session_subscription_request', 'userField' => 'user_id', 'matchColumns' => ['session_id', 'access_url_id', 'status'], 'deleteConflicts' => false],
             // One vote per learner and course: the survivor's vote wins.
             ['table' => 'user_rel_course_vote', 'userField' => 'user_id', 'matchColumns' => ['c_id', 'session_id', 'url_id'], 'deleteConflicts' => true],
         ];
@@ -1007,6 +1037,8 @@ final class UserMergeHelper
             ['table' => 'ai_requests', 'field' => 'user_id'],
             ['table' => 'student_success_learner_analysis', 'field' => 'user_id'],
             ['table' => 'welfare_report', 'field' => 'target_user_id'],
+            // cancelDuplicateSubscriptionRequests() runs first: a learner has one pending request per session.
+            ['table' => 'session_subscription_request', 'field' => 'user_id'],
             ['table' => 'session_subscription_request', 'field' => 'boss_decided_by_id'],
             ['table' => 'session_subscription_request', 'field' => 'admin_decided_by_id'],
         ];

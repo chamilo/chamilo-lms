@@ -25,7 +25,9 @@ $course_id = api_get_course_int_id();
 $session_id = isset($_REQUEST['session_id']) ? (int) $_REQUEST['session_id'] : api_get_session_id();
 $course_code = isset($_REQUEST['cidReq']) ? $_REQUEST['cidReq'] : api_get_course_id();
 $currentUserId = api_get_user_id();
-$exeId = isset($_REQUEST['exe_id']) ? $_REQUEST['exe_id'] : 0;
+// Cast once, here: every later use (including the row lock taken before saving an attempt) must
+// resolve to the exact same id as this first read, never a different type coercion of it.
+$exeId = isset($_REQUEST['exe_id']) ? (int) $_REQUEST['exe_id'] : 0;
 
 switch ($action) {
     case 'get_exercise_by_course':
@@ -255,8 +257,8 @@ switch ($action) {
                     );
                 }
                 $array = [
-                    $row['firstname'],
-                    $row['lastname'],
+                    htmlspecialchars((string) $row['firstname'], ENT_QUOTES, 'UTF-8'),
+                    htmlspecialchars((string) $row['lastname'], ENT_QUOTES, 'UTF-8'),
                     $timeInfo,
                     $row['count_questions'],
                     round($row['score'] * 100).'%',
@@ -311,7 +313,11 @@ switch ($action) {
 
         // The attempt must belong to the current user.
         $reminderStatInfo = $objExercise->get_stat_track_exercise_info_by_exe_id($exeId);
-        if (empty($reminderStatInfo) || (int) $reminderStatInfo['exe_user_id'] !== (int) $currentUserId) {
+        if (empty($reminderStatInfo)
+            || (int) $reminderStatInfo['exe_user_id'] !== (int) $currentUserId
+            // In a finished attempt, the list holds the questions the teacher has to correct.
+            || 'incomplete' !== $reminderStatInfo['status']
+        ) {
             echo 0;
             exit;
         }
@@ -407,6 +413,8 @@ switch ($action) {
         header('Content-Type: application/json');
         $course_info = api_get_course_info_by_id($course_id);
         $course_id = $course_info['real_id'];
+        // The permission below is about the session of the request, so the answers go to that one only.
+        $session_id = api_get_session_id();
 
         // Use have permissions to edit exercises results now?
         if (false === api_is_allowed_to_session_edit()) {
@@ -478,6 +486,66 @@ switch ($action) {
             echo json_encode(['error' => true]);
             if ($debug) {
                 error_log("User $currentUserId cannot save attempt #$exeId: not found or not the owner");
+            }
+            exit;
+        }
+
+        if (!$objExercise->canSaveAnswersInAttempt($exercise_stat_info)) {
+            // The page goes to the results when its attempt is finished or has no time left.
+            echo json_encode(['error' => true, 'closed' => $objExercise->isAttemptOfRequest($exercise_stat_info)]);
+            if ($debug) {
+                error_log(
+                    "Attempt #$exeId refused: status '{$exercise_stat_info['status']}', test {$exercise_stat_info['exe_exo_id']},".
+                    " course {$exercise_stat_info['c_id']}, session {$exercise_stat_info['session_id']},".
+                    " limit {$exercise_stat_info['expired_time_control']}"
+                );
+            }
+            exit;
+        }
+
+        // The PHP session holds the questions of the attempt opened last, which may be another one.
+        if (!empty($exercise_stat_info['data_tracking'])) {
+            $question_list = array_map('intval', explode(',', $exercise_stat_info['data_tracking']));
+        }
+
+        // Lock the attempt row for the rest of this request: the check above reads without locking,
+        // so two concurrent requests for the same exe_id could otherwise both pass it, then both
+        // delete/rewrite the attempt's answers before either one's final save landed. Taking the
+        // lock now, before any destructive write (delete_attempt/manage_answer) below, and only
+        // committing once everything succeeded, makes the whole save atomic: if this request later
+        // aborts for any reason, exiting with the transaction uncommitted rolls back every write it
+        // made, instead of leaving the attempt half-rewritten.
+        $lockConnection = Container::getEntityManager()->getConnection();
+        $lockConnection->beginTransaction();
+        // $exeId was already cast to int where first read, so this lock and the ORM re-fetch
+        // just below are guaranteed to resolve to the same row. Fail closed immediately if the row is
+        // gone (e.g. deleted by a concurrent request that won its own race), rather than relying only
+        // on attemptCanBeSaved() further down to notice an empty re-fetch.
+        $lockedId = $lockConnection->fetchOne('SELECT exe_id FROM track_e_exercises WHERE exe_id = ? FOR UPDATE', [$exeId]);
+        if (false === $lockedId) {
+            $lockConnection->rollBack();
+            echo json_encode(['error' => true]);
+            if ($debug) {
+                error_log("User $currentUserId cannot save attempt #$exeId: attempt no longer exists");
+            }
+            exit;
+        }
+        // Re-fetch the full row now that it is locked: everything computed below (score, LP ids,
+        // duration, data_tracking...) must come from this fresh read, never from the unlocked one
+        // above, which a concurrent request could have changed in the meantime.
+        $exercise_stat_info = $objExercise->get_stat_track_exercise_info_by_exe_id($exeId);
+        if (!ExerciseLib::attemptCanBeSaved(
+            $exercise_stat_info,
+            (int) $objExercise->getId(),
+            (int) $course_id,
+            (int) api_get_session_id(),
+            (int) $currentUserId,
+            $question_list
+        )) {
+            $lockConnection->rollBack();
+            echo json_encode(['error' => true, 'closed' => true]);
+            if ($debug) {
+                error_log("User $currentUserId cannot save attempt #$exeId: attempt was finalized concurrently");
             }
             exit;
         }
@@ -784,7 +852,10 @@ switch ($action) {
             }
 
             Session::write('duration_time', [$key => $now]);
-            Event::updateEventExercise(
+            // updateEventExercise() only writes while the row is still 'incomplete' at that exact
+            // moment: false means a concurrent request already finalized it (e.g. the result page),
+            // so this save must stop instead of keeping on scoring a now-closed attempt.
+            if (!Event::updateEventExercise(
                 $exeId,
                 $objExercise->getId(),
                 $total_score,
@@ -797,7 +868,14 @@ switch ($action) {
                 $question_list,
                 'incomplete',
                 $remind_list
-            );
+            )) {
+                $lockConnection->rollBack();
+                echo json_encode(['error' => true]);
+                if ($debug) {
+                    error_log("User $currentUserId cannot save attempt #$exeId: attempt was finalized concurrently");
+                }
+                exit;
+            }
 
             if ('true' === api_get_setting('exercise.allow_time_per_question')) {
                 $questionStart = Session::read('question_start', []);
@@ -856,6 +934,10 @@ switch ($action) {
         }
         $questionsCount = count(explode(',', $exercise_stat_info['data_tracking']));
         $savedAnswersCount = $objExercise->countUserAnswersSavedInExercise($exeId);
+
+        // Everything saved successfully: release the row lock taken above by committing. Every exit
+        // before this point left the transaction uncommitted, which rolled back any partial write.
+        $lockConnection->commit();
 
         if ($savedAnswersCount !== $questionsCount) {
             $savedQuestionsMessage = Display::span(

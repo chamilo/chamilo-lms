@@ -119,14 +119,7 @@ final readonly class SessionDuplicator
             extraFields: $extraFields,
         ));
 
-        $copy
-            ->setSubscriptionRequestMode($session->getSubscriptionRequestMode())
-            ->setSeats($session->getSeats())
-            ->setTeachingHours($session->getTeachingHours())
-            ->setCost($session->getCost())
-            ->setSubscriptionTerms($session->getSubscriptionTerms())
-            ->setInductionSession($session->getInductionSession())
-        ;
+        $copy->copySubscriptionRequestSettings($session);
         $this->entityManager->flush();
 
         return $copy;

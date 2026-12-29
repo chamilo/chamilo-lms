@@ -6702,5 +6702,7 @@
     "User updated to reader": "Benutzer zum Leser gemacht",
     "Highlighted in the gradebook": "Markierung im Notenbuch",
     "Yellow": "Gelb",
-    "Green": "Grün"
+    "Green": "Grün",
+    "Please select the parent URL.": "Bitte wählen Sie die übergeordnete URL aus.",
+    "The color themes are created and managed on the {0} page.": "Die Farbthemen werden auf der Seite {0} erstellt und verwaltet."
 }

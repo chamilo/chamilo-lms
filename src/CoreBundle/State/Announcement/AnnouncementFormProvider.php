@@ -102,8 +102,11 @@ final readonly class AnnouncementFormProvider implements ProviderInterface
         $result->tags = $this->getTags();
         $result->recipients = ['everyone'];
         $result->sendByEmail = true;
-        $result->sendToSessionsAvailable = null === $session && $this->recipientResolver->hasCourseSessions($course);
-        $result->sendToHrmAvailable = !$this->isSettingEnabled(
+        $canSendBeyondContext = $this->canSendBeyondAnnouncementContext($this->security, $course, $session, $group);
+        $result->sendToSessionsAvailable = $canSendBeyondContext
+            && null === $session
+            && $this->recipientResolver->hasCourseSessions($course);
+        $result->sendToHrmAvailable = $canSendBeyondContext && !$this->isSettingEnabled(
             $this->settingsManager->getSetting('announcement.announcements_hide_send_to_hrm_users', true),
         );
         $result->sendCopyToSelf = true;

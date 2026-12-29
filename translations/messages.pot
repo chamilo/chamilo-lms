@@ -47361,6 +47361,9 @@ msgstr ""
 msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 msgstr ""
 
+msgid "Too many invitations or messages sent. Please try again later."
+msgstr ""
+
 msgid "Submissions"
 msgstr ""
 
@@ -48111,8 +48114,8 @@ msgstr "I accept these terms"
 msgid "Waiting for an administrator"
 msgstr "Waiting for an administrator"
 
-msgid "Rejected by the student boss"
-msgstr "Rejected by the student boss"
+msgid "Rejected by superior"
+msgstr "Rejected by superior"
 
 msgid "Rejected by an administrator"
 msgstr "Rejected by an administrator"
@@ -48201,8 +48204,14 @@ msgstr ""
 msgid "Green"
 msgstr ""
 
-msgid "Graphviz for sequence diagrams"
+msgid "Show this session folded by default in the classic course list."
 msgstr ""
 
-msgid "Show this session folded by default in the classic course list."
+msgid "The assessments were not copied because the destination already has marks or certificates of its learners."
+msgstr ""
+
+msgid "Please select the parent URL."
+msgstr ""
+
+msgid "The color themes are created and managed on the %s page."
 msgstr ""

@@ -314,7 +314,9 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
                 $selectedResources = $this->ensureSelectionMap($course, $selectedResources, $selectedTypes);
 
                 $originalResources = $course->resources;
-                $course = $this->filterLegacyCourseBySelection($course, $selectedResources);
+                $this->selectResourcesWithDocuments($course, $this->cleanSelection($selectedResources));
+                // The restorer completes the empty tools with this: only what was selected.
+                $resourcesAll = $course->resources;
                 self::includeSelectedLearningPathCategories($course, $originalResources);
                 if (empty($course->resources) || 0 === \count((array) $course->resources)) {
                     return $this->jsonError('Selection produced no resources to restore', 400);
@@ -359,6 +361,7 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
                 // The errors themselves are in the PHP error log (COURSE_RESTORE), not sent to the browser.
                 'failedTools' => $restorer->getFailedTools(),
                 'scormImportDisabled' => $restorer->isScormImportDisabled(),
+                'gradebookKept' => $restorer->isGradebookKept(),
             ]);
         } catch (Throwable $e) {
             $this->logDebug('[importRestore] exception', [
@@ -465,7 +468,7 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
 
             if ('select_items' === $copyOption) {
                 $originalResources = $legacyCourse->resources;
-                $legacyCourse = $this->filterLegacyCourseBySelection($legacyCourse, $selectedResourcesMap);
+                $this->selectResourcesWithDocuments($legacyCourse, $this->cleanSelection($selectedResourcesMap));
                 self::includeSelectedLearningPathCategories($legacyCourse, $originalResources);
 
                 if (empty($legacyCourse->resources) || !\is_array($legacyCourse->resources)) {
@@ -493,6 +496,9 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
                 'ok' => true,
                 'message' => 'Copy finished'.$this->describeUnreadableFiles(),
                 'redirectUrl' => $redirectUrl,
+                'failedTools' => $restorer->getFailedTools(),
+                'scormImportDisabled' => $restorer->isScormImportDisabled(),
+                'gradebookKept' => $restorer->isGradebookKept(),
             ]);
         } catch (Throwable $e) {
             return $this->json([
@@ -558,10 +564,17 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
         $this->setDebugFromRequest($req);
 
         $cb = new CourseBuilder();
-        $cb->set_tools_to_build(self::LEGACY_SNAPSHOT_TOOLS);
+        // The gradebook holds the marks and the certificates of the learners: it is not recycled.
+        $cb->set_tools_to_build(array_values(array_diff(self::LEGACY_SNAPSHOT_TOOLS, ['gradebook'])));
 
         $course = $cb->build(0, (string) $cidReqHelper->getCourseEntity()?->getCode());
         $tree = $this->buildResourceTreeForVue($course);
+        foreach ($tree as &$group) {
+            if ('document' === $group['type']) {
+                $group['children'] = $this->markFoldersAsDocuments($group['children']);
+            }
+        }
+        unset($group);
 
         return $this->json([
             'tree' => $tree,
@@ -578,7 +591,7 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
             $p = $this->getJsonPayload($req);
 
             $recycleOption = (string) ($p['recycleOption'] ?? 'select_items'); // full_recycle | select_items
-            $resourcesMap = (array) ($p['resources'] ?? []);
+            $resourcesMap = $this->cleanSelection((array) ($p['resources'] ?? []));
             $confirmCode = (string) ($p['confirm'] ?? '');
 
             $type = ('full_recycle' === $recycleOption) ? 'full_backup' : 'select_items';
@@ -817,10 +830,9 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
 
         $tools = $this->normalizeSelectedTools($toolsInput);
 
-        // If scope=selected, merge inferred tools from selection
+        // A selected resource can need others, such as the tests of a learning path: build all to choose from.
         if ('selected' === $scope) {
-            $inferred = $this->inferToolsFromSelection($selected);
-            $tools = $this->normalizeSelectedTools(array_merge($tools, $inferred));
+            $tools = self::MOODLE_EXPORT_DEFAULT_TOOLS;
         }
 
         // Dedupe tools
@@ -864,7 +876,7 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
         ]);
 
         if ('selected' === $scope) {
-            $course = $this->filterLegacyCourseBySelection($course, $selected);
+            $this->selectResourcesWithDocuments($course, $this->cleanSelection($selected));
             if (empty($course->resources) || !\is_array($course->resources)) {
                 return $this->jsonError('Selection produced no resources to export', 400);
             }
@@ -1260,6 +1272,23 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
     }
 
     /**
+     * The page only sends back the nodes that have a type: without it, a marked folder would stay in the course, empty.
+     */
+    private function markFoldersAsDocuments(array $nodes): array
+    {
+        foreach ($nodes as &$node) {
+            if (isset($node['children'])) {
+                $node['children'] = $this->markFoldersAsDocuments($node['children']);
+                if (\is_int($node['id'])) {
+                    $node['type'] = 'document';
+                }
+            }
+        }
+
+        return $nodes;
+    }
+
+    /**
      * Resolve the source course by its code and ensure the current user may copy its content. The request
      * listener only gates the destination course via cid. The copy takes unpublished items too, so the
      * right to view the source course is not enough.
@@ -1406,6 +1435,9 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
     private function ensureSelectionMap(object $course, array $selectedResources, array $selectedTypes): array
     {
         if (empty($selectedResources) && !empty($selectedTypes)) {
+            if (\in_array('forum', $selectedTypes, true)) {
+                $selectedTypes[] = 'forum_topic';
+            }
             $selectedResources = $this->buildSelectionFromTypes($course, $selectedTypes);
         }
 

@@ -50014,7 +50014,7 @@ msgstr "J'accepte ces conditions"
 msgid "Waiting for an administrator"
 msgstr "En attente d'un administrateur"
 
-msgid "Rejected by the student boss"
+msgid "Rejected by superior"
 msgstr "Rejetée par le supérieur hiérarchique"
 
 msgid "Rejected by an administrator"
@@ -50103,3 +50103,12 @@ msgstr "Jaune"
 
 msgid "Green"
 msgstr "Vert"
+
+msgid "The assessments were not copied because the destination already has marks or certificates of its learners."
+msgstr "Les évaluations n'ont pas été copiées parce que la destination contient déjà des notes ou des certificats de ses apprenants."
+
+msgid "Please select the parent URL."
+msgstr "Veuillez sélectionner l'URL parente."
+
+msgid "The color themes are created and managed on the %s page."
+msgstr "Les thèmes de couleur se créent et se gèrent sur la page %s."

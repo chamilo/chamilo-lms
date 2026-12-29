@@ -6,7 +6,11 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle\Service\Assignment;
 
+use Chamilo\CoreBundle\Entity\AccessUrl;
+use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\ResourceLink;
+use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
+use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentSessionDuplicator;
 use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\CourseBundle\Entity\CAssignmentRelUser;
@@ -16,11 +20,43 @@ use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 use DateTime;
 use InvalidArgumentException;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
+use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 
 final class AssignmentSessionDuplicatorTest extends AbstractApiTest
 {
     use ChamiloTestTrait;
+
+    public function testAPlainAdminCannotImportFromACourseOfAnotherPortal(): void
+    {
+        $suffix = substr(str_replace('.', '', uniqid('', true)), -12);
+        $plainAdmin = $this->createUser('dup_plain_admin_'.$suffix, '', '', 'ROLE_ADMIN');
+        $ownCourse = $this->createCourse('Own portal course '.$suffix);
+
+        $foreignUrl = (new AccessUrl())
+            ->setUrl('https://dup-'.$suffix.'.example.org/')
+            ->setActive(1)
+            ->setCreator($this->getAdmin())
+        ;
+        self::getContainer()->get(AccessUrlRepository::class)->create($foreignUrl);
+        $foreignCourse = (new Course())
+            ->setTitle('Foreign portal course '.$suffix)
+            ->addAccessUrl($foreignUrl)
+            ->setCreator($this->getAdmin())
+        ;
+        self::getContainer()->get(CourseRepository::class)->create($foreignCourse);
+
+        self::getContainer()->get('security.token_storage')
+            ->setToken(new UsernamePasswordToken($plainAdmin, 'main', $plainAdmin->getRoles()))
+        ;
+        $service = self::getContainer()->get(AssignmentSessionDuplicator::class);
+
+        $service->assertAdministrativeCourseScope($ownCourse);
+
+        $this->expectException(AccessDeniedHttpException::class);
+        $service->assertAdministrativeCourseScope($foreignCourse);
+    }
 
     public function testCopiesAreSessionScopedIdempotentAndNotSubmissions(): void
     {

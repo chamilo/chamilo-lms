@@ -39,7 +39,7 @@ class SecuritySettingsSchema extends AbstractSettingsSchema
             'admins_can_set_users_pass' => 'true',
             'allow_strength_pass_checker' => 'true',
             'allow_captcha' => 'false',
-            'user_reset_password' => 'false',
+            'user_reset_password' => 'true',
             'user_reset_password_token_limit' => '3600',
             'captcha_number_mistakes_to_block_account' => '',
             'captcha_time_to_block' => '',

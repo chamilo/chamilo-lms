@@ -123,6 +123,7 @@ final readonly class SurveyQuestionProcessor implements ProcessorInterface
         $survey = $this->getSurveyFromCurrentContext($surveyId, $course, $session);
         $this->assertPersonalitySurveySupported($survey);
         $this->assertCanWriteSurvey($survey);
+        $this->surveyHelper->assertCanModifyInContext($survey, $course, $session);
 
         $operationName = (string) $operation->getName();
         $questionId = isset($uriVariables['questionId']) ? (int) $uriVariables['questionId'] : 0;

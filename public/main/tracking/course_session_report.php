@@ -7,13 +7,7 @@ use Chamilo\CoreBundle\Enums\ActionIcon;
 $cidReset = true;
 require_once __DIR__.'/../inc/global.inc.php';
 
-$session_id = isset($_GET['session_id']) ? (int) $_GET['session_id'] : null;
 $this_section = 'session_my_space';
-$is_allowedToTrack = Tracking::isAllowToTrack($session_id);
-
-if (!$is_allowedToTrack) {
-    api_not_allowed(true);
-}
 
 $export_to_xls = false;
 if (isset($_GET['export'])) {
@@ -41,8 +35,32 @@ if ($viewIsAdmin) {
 // We keep POST to avoid breaking existing links, but preserve the "view" query.
 $form = new FormValidator('search_simple', 'POST', $formAction, '', null, false);
 
-// Get session list
-$session_list = SessionManager::get_sessions_list([], ['title']);
+/**
+ * isAllowToTrack() deliberately keeps HRM access broad (other tracking pages narrow it to a
+ * specific course/session afterwards, see total_time.php's own
+ * CourseManager::get_courses_followed_by_hrm() check). This page is session-scoped, so a
+ * non-admin HRM must actually follow the requested session; every other role (admin, session
+ * admin, coach, tutor, course admin) is already correctly scoped by isAllowToTrack() itself.
+ * api_hrm_can_access_all_session_content() is NOT used here: that setting only widens which
+ * COURSES an HRM reaches through a session they already follow (see total_time.php), it does
+ * not let them bypass following the session in the first place.
+ */
+$isSessionTrackable = static function (int $id): bool {
+    if (!Tracking::isAllowToTrack($id)) {
+        return false;
+    }
+    if (api_is_hrm() && !api_is_platform_admin()) {
+        return [] !== SessionManager::getSessionFollowedByDrh(api_get_user_id(), $id);
+    }
+
+    return true;
+};
+
+// Get session list: only sessions the current user is allowed to manage/track.
+$session_list = array_values(array_filter(
+    SessionManager::getSessionsForAdmin(api_get_user_id()),
+    static fn (array $item): bool => $isSessionTrackable((int) $item['id'])
+));
 $my_session_list = [];
 foreach ($session_list as $sesion_item) {
     $my_session_list[$sesion_item['id']] = $sesion_item['title'];
@@ -66,6 +84,12 @@ if (empty($session_id) && !empty($my_session_list)) {
 }
 
 $form->setDefaults(['session_id' => $session_id]);
+
+// The requested session must be one this user is actually allowed to track, whether it came
+// from the (already scoped) dropdown above or was tampered with directly in the request.
+if (!$isSessionTrackable($session_id)) {
+    api_not_allowed(true);
+}
 
 $course_list = SessionManager::get_course_list_by_session_id($session_id);
 $users = SessionManager::get_users_by_session($session_id);

@@ -8,6 +8,12 @@ require_once __DIR__.'/OAuth1.php';
 
 header('Content-Type: application/xml');
 
+if (!ImsLtiPlugin::create()->isEnabled()) {
+    http_response_code(403);
+
+    exit;
+}
+
 // The address that the launch gives to the tools, and the one that sites send here with a web server
 // rewrite (see the installation guide). A tool signs its request for the address it was given.
 $urls = [

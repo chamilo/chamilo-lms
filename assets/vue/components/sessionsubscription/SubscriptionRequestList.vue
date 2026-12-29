@@ -1,7 +1,7 @@
 <template>
   <BaseMessage
     v-if="error"
-    severity="error"
+    type="danger"
     class="mb-4"
   >
     {{ error }}

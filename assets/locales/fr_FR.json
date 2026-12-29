@@ -6923,7 +6923,7 @@
     "There is no free seat: your request will wait until one is available.": "Il n'y a pas de place libre : votre demande attendra qu'une place se libère.",
     "I accept these terms": "J'accepte ces conditions",
     "Waiting for an administrator": "En attente d'un administrateur",
-    "Rejected by the student boss": "Rejetée par le supérieur hiérarchique",
+    "Rejected by superior": "Rejetée par le supérieur hiérarchique",
     "Rejected by an administrator": "Rejetée par un administrateur",
     "Session requests": "Demandes de sessions",
     "Session subscription request": "Demande d'inscription à une session",
@@ -6934,5 +6934,8 @@
     "View queue for this session": "Voir la file d'attente de cette session",
     "Highlighted in the gradebook": "Surlignage dans le carnet de notes",
     "Yellow": "Jaune",
-    "Green": "Vert"
+    "Green": "Vert",
+    "The assessments were not copied because the destination already has marks or certificates of its learners.": "Les \u00e9valuations n'ont pas \u00e9t\u00e9 copi\u00e9es parce que la destination contient d\u00e9j\u00e0 des notes ou des certificats de ses apprenants.",
+    "Please select the parent URL.": "Veuillez sélectionner l'URL parente.",
+    "The color themes are created and managed on the {0} page.": "Les thèmes de couleur se créent et se gèrent sur la page {0}."
 }

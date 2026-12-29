@@ -28,7 +28,6 @@ use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\BufferedOutput;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\Process\ExecutableFinder;
 
 /*
  * Chamilo LMS
@@ -872,17 +871,6 @@ function display_requirements(
             get_lang('No'),
             true
         ),
-    ];
-
-    // A program rather than a PHP extension. PHP-FPM may run without a PATH, hence the usual directories.
-    $hasDot = null !== (new ExecutableFinder())->find('dot', null, ['/usr/bin', '/usr/local/bin']);
-    $extensions[] = [
-        'title' => get_lang('Graphviz for sequence diagrams'),
-        'url' => 'https://graphviz.org/download/',
-        'status' => [
-            'severity' => $hasDot ? 'success' : 'warning',
-            'message' => $hasDot ? get_lang('Yes') : get_lang('Not available'),
-        ],
     ];
 
     // RECOMMENDED SETTINGS

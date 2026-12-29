@@ -1236,6 +1236,54 @@ final class ExerciseCharacterizationTest extends KernelTestCase
         ]);
     }
 
+    // ---------------------------------------------------------------- saving answers
+
+    public function testAnswersAreSavedOnlyInARunningAttemptOfTheTest(): void
+    {
+        [$user, $course] = $this->ctx();
+        $quizId = $this->makeQuiz();
+        $exercise = $this->read($quizId);
+        $running = ['exe_user_id' => $user->getId(), 'c_id' => $course->getId(), 'exe_exo_id' => $quizId, 'status' => 'incomplete'];
+        $canSave = fn (array $attempt): bool => $exercise->canSaveAnswersInAttempt(
+            $exercise->get_stat_track_exercise_info_by_exe_id($this->seedExe($attempt + $running))
+        );
+
+        $this->assertTrue($canSave([]));
+        $this->assertFalse($canSave(['status' => '']), 'finished attempt');
+        $this->assertFalse($canSave(['exe_exo_id' => $this->makeQuiz()]), 'other test');
+        $this->assertFalse($canSave(['c_id' => $this->createCourse('ex_other')->getId()]), 'other course');
+        $this->assertFalse($canSave(['session_id' => $this->createSession('ex_other')->getId()]), 'other session');
+
+        // The page of a finished attempt goes to its results, but never to the results of another test.
+        $isOfRequest = fn (array $attempt): bool => $exercise->isAttemptOfRequest(
+            $exercise->get_stat_track_exercise_info_by_exe_id($this->seedExe($attempt + $running))
+        );
+        $this->assertTrue($isOfRequest(['status' => '']));
+        $this->assertFalse($isOfRequest(['exe_exo_id' => $this->makeQuiz()]));
+    }
+
+    public function testLastAnswersAreSavedSomeSecondsAfterTheTimeLimit(): void
+    {
+        [$user, $course] = $this->ctx();
+        $quizId = $this->makeQuiz();
+        $exercise = $this->read($quizId);
+        $canSave = fn (int $secondsAfterLimit): bool => $exercise->canSaveAnswersInAttempt(
+            $exercise->get_stat_track_exercise_info_by_exe_id($this->seedExe([
+                'exe_user_id' => $user->getId(), 'c_id' => $course->getId(), 'exe_exo_id' => $quizId, 'status' => 'incomplete',
+                'expired_time_control' => gmdate('Y-m-d H:i:s', time() - $secondsAfterLimit),
+            ]))
+        );
+
+        $exercise->expired_time = 10;
+        $this->assertTrue($canSave(-60));
+        // The clock of the page stops, shows a warning for five seconds and only then sends the answers.
+        $this->assertTrue($canSave(6));
+        $this->assertFalse($canSave(60));
+
+        $exercise->expired_time = 0;
+        $this->assertTrue($canSave(60), 'the teacher removed the time limit');
+    }
+
     // ---------------------------------------------------------------- delete
 
     public function testDeleteOfUnknownQuizReturnsFalse(): void

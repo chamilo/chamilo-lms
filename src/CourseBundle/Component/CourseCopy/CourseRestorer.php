@@ -258,6 +258,16 @@ class CourseRestorer
     private bool $scormImportDisabled = false;
 
     /**
+     * The user confirmed that the gradebook of the destination is replaced, with the marks and certificates in it.
+     */
+    private bool $replaceGradebookWithMarks = false;
+
+    /**
+     * The gradebook was left out because the one of the destination already holds marks or certificates.
+     */
+    private bool $gradebookKept = false;
+
+    /**
      * The content comes from a course of this platform, not from a backup file.
      */
     private bool $directCopy = false;
@@ -6331,13 +6341,6 @@ class CourseRestorer
         $docRepo = Container::getDocumentRepository();
         $lpCatRepo = method_exists(Container::class, 'getLpCategoryRepository') ? Container::getLpCategoryRepository() : null;
 
-        // Optional repos for title fallbacks (defensive)
-        $quizRepo = method_exists(Container::class, 'getQuizRepository') ? Container::getQuizRepository() : null;
-        $linkRepo = method_exists(Container::class, 'getLinkRepository') ? Container::getLinkRepository() : null;
-        $forumRepo = method_exists(Container::class, 'getForumRepository') ? Container::getForumRepository() : null;
-        $surveyRepo = method_exists(Container::class, 'getSurveyRepository') ? Container::getSurveyRepository() : null;
-        $workRepo = method_exists(Container::class, 'getAssignmentRepository') ? Container::getAssignmentRepository() : null;
-
         /**
          * Resolve source/backup resource id → destination iid after restore.
          *
@@ -6467,86 +6470,50 @@ class CourseRestorer
             }
         };
 
-        // Generic title finders (defensive: method_exists checks)
-        $findByTitle = [
-            'quiz' => function (string $title) use ($quizRepo, $courseEnt, $sessionEnt): int {
-                if (!$quizRepo || '' === $title) {
-                    return 0;
+        $isIn = static function (?object $resource, ?SessionEntity $session) use ($courseEnt): bool {
+            foreach ($resource?->getResourceNode()?->getResourceLinks() ?? [] as $link) {
+                if ($link->getCourse()?->getId() === $courseEnt->getId() && $link->getSession()?->getId() === $session?->getId()) {
+                    return true;
                 }
+            }
 
-                try {
-                    $hit = method_exists($quizRepo, 'findOneByTitleInCourse')
-                        ? $quizRepo->findOneByTitleInCourse($title, $courseEnt, $sessionEnt)
-                        : $quizRepo->findOneBy(['title' => $title]);
+            return false;
+        };
 
-                    return ($hit && method_exists($hit, 'getIid')) ? (int) $hit->getIid() : 0;
-                } catch (Throwable $e) {
-                    return 0;
+        // Several resources of the platform can have the same title: only those of this course are valid.
+        $findByTitle = static function (object $repo, string $title) use ($isIn, $sessionEnt): int {
+            $found = 0;
+            foreach ('' === $title ? [] : $repo->findBy(['title' => $title]) as $resource) {
+                if ($isIn($resource, $sessionEnt)) {
+                    return (int) $resource->getIid();
                 }
-            },
-            'link' => function (string $title) use ($linkRepo, $courseEnt): int {
-                if (!$linkRepo || '' === $title) {
-                    return 0;
+                if (0 === $found && $isIn($resource, null)) {
+                    $found = (int) $resource->getIid();
                 }
+            }
 
-                try {
-                    $hit = method_exists($linkRepo, 'findOneByTitleInCourse')
-                        ? $linkRepo->findOneByTitleInCourse($title, $courseEnt, null)
-                        : $linkRepo->findOneBy(['title' => $title]);
+            return $found;
+        };
 
-                    return ($hit && method_exists($hit, 'getIid')) ? (int) $hit->getIid() : 0;
-                } catch (Throwable $e) {
-                    return 0;
-                }
-            },
-            'forum' => function (string $title) use ($forumRepo, $courseEnt): int {
-                if (!$forumRepo || '' === $title) {
-                    return 0;
-                }
+        // A learning path of a session can use the resources of its course. In a copy to another session of the same
+        // course they are not copied, and the new learning path uses the same ones.
+        $isSameCourse = $this->isDirectCopy() && (int) $this->course_origin_id === (int) $courseEnt->getId();
+        $findResource = static function (string $bag, object $repo, array $it) use ($getDst, $findByTitle, $isSameCourse, $isIn): string {
+            $raw = (string) ($it['path'] ?? ($it['ref'] ?? ($it['identifierref'] ?? '')));
+            $id = ctype_digit($raw) ? (int) $raw : 0;
+            $found = $id > 0 ? $getDst($bag, $id) : 0;
+            if (0 === $found && $id > 0 && $isSameCourse && $isIn($repo->find($id), null)) {
+                $found = $id;
+            }
+            if (0 === $found) {
+                $title = trim((string) ($it['title'] ?? ''));
+                $found = $findByTitle($repo, '' !== $title ? $title : $raw);
+            }
 
-                try {
-                    $hit = method_exists($forumRepo, 'findOneByTitleInCourse')
-                        ? $forumRepo->findOneByTitleInCourse($title, $courseEnt, null)
-                        : ($forumRepo->findOneBy(['forum_title' => $title]) ?? $forumRepo->findOneBy(['title' => $title]));
+            return $found > 0 ? (string) $found : '';
+        };
 
-                    return ($hit && method_exists($hit, 'getIid')) ? (int) $hit->getIid() : 0;
-                } catch (Throwable $e) {
-                    return 0;
-                }
-            },
-            'survey' => function (string $title) use ($surveyRepo, $courseEnt): int {
-                if (!$surveyRepo || '' === $title) {
-                    return 0;
-                }
-
-                try {
-                    $hit = method_exists($surveyRepo, 'findOneByTitleInCourse')
-                        ? $surveyRepo->findOneByTitleInCourse($title, $courseEnt, null)
-                        : $surveyRepo->findOneBy(['title' => $title]);
-
-                    return ($hit && method_exists($hit, 'getIid')) ? (int) $hit->getIid() : 0;
-                } catch (Throwable $e) {
-                    return 0;
-                }
-            },
-            'work' => function (string $title) use ($workRepo, $courseEnt): int {
-                if (!$workRepo || '' === $title) {
-                    return 0;
-                }
-
-                try {
-                    $hit = method_exists($workRepo, 'findOneByTitleInCourse')
-                        ? $workRepo->findOneByTitleInCourse($title, $courseEnt, null)
-                        : $workRepo->findOneBy(['title' => $title]);
-
-                    return ($hit && method_exists($hit, 'getIid')) ? (int) $hit->getIid() : 0;
-                } catch (Throwable $e) {
-                    return 0;
-                }
-            },
-        ];
-
-        $resolvePath = function (array $it) use ($getDst, $findDocIidByTitle, $findByTitle): string {
+        $resolvePath = static function (array $it) use ($getDst, $findDocIidByTitle, $findResource): string {
             $itype = strtolower((string) ($it['item_type'] ?? ''));
             $raw = $it['path'] ?? ($it['ref'] ?? ($it['identifierref'] ?? ''));
             $title = trim((string) ($it['title'] ?? ''));
@@ -6585,64 +6552,36 @@ class CourseRestorer
 
                 case 'quiz':
                 case 'exercise':
-                    $id = ctype_digit((string) $raw) ? (int) $raw : 0;
-                    $nid = $id ? $getDst(RESOURCE_QUIZ, $id) : 0;
-                    if ($nid) {
-                        return (string) $nid;
-                    }
-                    $nid = $findByTitle['quiz']('' !== $title ? $title : (string) $raw);
-
-                    return $nid ? (string) $nid : '';
+                    return $findResource(RESOURCE_QUIZ, Container::getQuizRepository(), $it);
 
                 case 'link':
                 case 'weblink':
                 case 'url':
-                    $id = ctype_digit((string) $raw) ? (int) $raw : 0;
-                    $nid = $id ? $getDst(RESOURCE_LINK, $id) : 0;
-                    if ($nid) {
-                        return (string) $nid;
-                    }
-                    $nid = $findByTitle['link']('' !== $title ? $title : (string) $raw);
-
-                    return $nid ? (string) $nid : '';
+                    return $findResource(RESOURCE_LINK, Container::getLinkRepository(), $it);
 
                 case 'work':
                 case 'assignment':
                 case 'student_publication': // backups of older versions
-                    $id = ctype_digit((string) $raw) ? (int) $raw : 0;
-                    $nid = $id ? $getDst(RESOURCE_WORK, $id) : 0;
-                    if ($nid) {
-                        return (string) $nid;
-                    }
-                    $nid = $findByTitle['work']('' !== $title ? $title : (string) $raw);
-
-                    return $nid ? (string) $nid : '';
+                    return $findResource(RESOURCE_WORK, Container::getAssignmentRepository(), $it);
 
                 case 'survey':
-                    $id = ctype_digit((string) $raw) ? (int) $raw : 0;
-                    $nid = $id ? $getDst(RESOURCE_SURVEY, $id) : 0;
-                    if ($nid) {
-                        return (string) $nid;
-                    }
-                    $nid = $findByTitle['survey']('' !== $title ? $title : (string) $raw);
-
-                    return $nid ? (string) $nid : '';
+                    return $findResource(RESOURCE_SURVEY, Container::getSurveyRepository(), $it);
 
                 case 'forum':
-                    $id = ctype_digit((string) $raw) ? (int) $raw : 0;
-                    $nid = $id ? $getDst('forum', $id) : 0;
-                    if ($nid) {
-                        return (string) $nid;
-                    }
-                    $nid = $findByTitle['forum']('' !== $title ? $title : (string) $raw);
-
-                    return $nid ? (string) $nid : '';
+                    return $findResource('forum', Container::getForumRepository(), $it);
 
                 default:
                     // Keep whatever was exported (SCORM/SCO, directories, unknown types, etc.)
                     return (string) $raw;
             }
         };
+
+        $restoredQuizzes = [];
+        foreach ([$quizBag, $this->course->resources[RESOURCE_QUIZ] ?? []] as $quizzes) {
+            foreach ($quizzes as $quiz) {
+                $restoredQuizzes[(int) ($quiz->destination_id ?? $quiz->obj->destination_id ?? 0)] = true;
+            }
+        }
 
         foreach ($lpBag as $srcLpId => $lpWrap) {
             // Support both object and array wrappers
@@ -6808,13 +6747,16 @@ class CourseRestorer
                     $path = $resolvePath($it);
                     $ref = (string) ($it['ref'] ?? ($it['identifier'] ?? ''));
 
-                    $this->setLearningPathQuizVisibilityToDraft(
-                        $itype,
-                        $path,
-                        $courseEnt,
-                        $sessionEnt,
-                        $em
-                    );
+                    // The tests that were already in the course keep their visibility.
+                    if (isset($restoredQuizzes[(int) $path])) {
+                        $this->setLearningPathQuizVisibilityToDraft(
+                            $itype,
+                            $path,
+                            $courseEnt,
+                            $sessionEnt,
+                            $em
+                        );
+                    }
 
                     $item = (new CLpItem())
                         ->setLp($lp)
@@ -10174,6 +10116,22 @@ class CourseRestorer
     }
 
     /**
+     * Only call this when the user confirmed it: the marks and certificates of the destination are deleted.
+     */
+    public function replaceGradebookWithMarks(): void
+    {
+        $this->replaceGradebookWithMarks = true;
+    }
+
+    /**
+     * Whether the gradebook was left out because the one of the destination already holds marks or certificates.
+     */
+    public function isGradebookKept(): bool
+    {
+        return $this->gradebookKept;
+    }
+
+    /**
      * A SCORM learning path only plays from its package. restore_learnpaths() creates it once the
      * package is found in the backup, but attaching it can still fail (storage, disk space): such a
      * learning path is removed and reported, rather than left to fail when a learner opens it.
@@ -10406,7 +10364,15 @@ class CourseRestorer
         /** @var UserEntity $currentUser */
         $currentUser = $this->userOrCurrent();
 
-        $catRepo = $em->getRepository(GradebookCategory::class);
+        $catRepo = Container::getGradeBookCategoryRepository();
+
+        // The categories are replaced below, and their marks and certificates would go with them.
+        if (!$this->replaceGradebookWithMarks && $catRepo->hasMarksOrCertificates($courseEntity, $sessionEntity)) {
+            $this->gradebookKept = true;
+            $this->dlog('restore_gradebook: skipped, the destination has marks or certificates');
+
+            return;
+        }
 
         // Debug payload overview (helps detect empty export)
         $payloadCats = 0;

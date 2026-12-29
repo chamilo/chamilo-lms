@@ -6,7 +6,7 @@
     />
     <BaseMessage
       v-if="error"
-      severity="error"
+      type="danger"
     >
       {{ error }}
     </BaseMessage>

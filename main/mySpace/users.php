@@ -94,6 +94,7 @@ function get_count_users()
 
 function get_users($from, $limit, $column, $direction)
 {
+    $exportCsv = isset($_GET['export']) && 'csv' === $_GET['export'];
     $active = isset($_GET['active']) ? $_GET['active'] : 1;
     $keyword = isset($_GET['keyword']) ? Security::remove_XSS($_GET['keyword']) : null;
     $sleepingDays = isset($_GET['sleeping_days']) ? (int) $_GET['sleeping_days'] : null;
@@ -212,11 +213,11 @@ function get_users($from, $limit, $column, $direction)
 
         $row = [];
         if ($is_western_name_order) {
-            $row[] = $student_data['firstname'];
-            $row[] = $student_data['lastname'];
+            $row[] = $exportCsv ? $student_data['firstname'] : htmlspecialchars((string) $student_data['firstname'], ENT_QUOTES, 'UTF-8');
+            $row[] = $exportCsv ? $student_data['lastname'] : htmlspecialchars((string) $student_data['lastname'], ENT_QUOTES, 'UTF-8');
         } else {
-            $row[] = $student_data['lastname'];
-            $row[] = $student_data['firstname'];
+            $row[] = $exportCsv ? $student_data['lastname'] : htmlspecialchars((string) $student_data['lastname'], ENT_QUOTES, 'UTF-8');
+            $row[] = $exportCsv ? $student_data['firstname'] : htmlspecialchars((string) $student_data['firstname'], ENT_QUOTES, 'UTF-8');
         }
 
         $string_date = Tracking::get_last_connection_date($student_id, true);

@@ -963,6 +963,7 @@ final class UserMergeHelper
             ['table' => 'mail_template', 'field' => 'author_id'],
             ['table' => 'page_layout', 'field' => 'created_by'],
             ['table' => 'page_layout', 'field' => 'updated_by'],
+            ['table' => 'common_file', 'field' => 'created_by'],
             ['table' => 'support_bot_tree', 'field' => 'created_by_id'],
             ['table' => 'transcript', 'field' => 'user_id'],
             ['table' => 'transcript', 'field' => 'issued_by_id'],

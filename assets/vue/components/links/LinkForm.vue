@@ -43,10 +43,10 @@
           v-model="formData.target"
           :label="t('Link\'s target')"
           :options="[
-            { label: 'Open self', value: '_self' },
-            { label: 'Open blank', value: '_blank' },
-            { label: 'Open parent', value: '_parent' },
-            { label: 'Open top', value: '_top' },
+            { label: t('Open self'), value: '_self' },
+            { label: t('Open blank'), value: '_blank' },
+            { label: t('Open parent'), value: '_parent' },
+            { label: t('Open top'), value: '_top' },
           ]"
         />
 
@@ -65,7 +65,7 @@
             <p class="font-semibold text-gray-90">{{ t("Current icon") }}</p>
             <img
               :src="currentPreviewImage"
-              alt="Custom Image"
+              :alt="t('Custom Image')"
               class="h-24 w-24 rounded-xl border object-cover shadow"
             />
             <BaseButton

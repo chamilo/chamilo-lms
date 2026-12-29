@@ -9,6 +9,7 @@ namespace Chamilo\CoreBundle\Service\Enrollment;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\MailHelper;
 use Chamilo\CoreBundle\Helpers\MessageHelper;
 use Chamilo\CoreBundle\Helpers\NameConventionHelper;
@@ -35,6 +36,7 @@ final class SessionSubscriptionNotifier
         private readonly TranslatorInterface $translator,
         private readonly Environment $twig,
         private readonly MessageHelper $messageHelper,
+        private readonly AccessUrlHelper $accessUrlHelper,
     ) {}
 
     /**
@@ -65,7 +67,7 @@ final class SessionSubscriptionNotifier
                 'username' => $user->getUsername(),
                 'username_label' => $this->translator->trans('Username'),
                 'show_lost_password_link' => $this->isEnabled('session.email_template_subscription_to_session_confirmation_lost_password'),
-                'lost_password_url' => api_get_path(WEB_CODE_PATH).'auth/lostPassword.php',
+                'lost_password_url' => $this->accessUrlHelper->getCurrentBaseUrl().'main/auth/lostPassword.php',
                 'lost_password_link_label' => $this->translator->trans('Recover your password'),
             ]);
 

@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\CourseBundle\Component\CourseCopy\Moodle\Activities;
 
+use Chamilo\CourseBundle\Component\CourseCopy\CourseArchiver;
 use Chamilo\CoreBundle\Entity\Asset;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CourseBundle\Entity\CLp;
@@ -476,7 +477,7 @@ class LearnpathMetaExport extends ActivityExport
     /** Ensure directory exists (recursive). */
     private function ensureDir(string $dir): void
     {
-        if (!is_dir($dir) && !@mkdir($dir, api_get_permissions_for_new_directories(), true)) {
+        if (!is_dir($dir) && !@mkdir($dir, CourseArchiver::getDirectoryPermissions(), true)) {
             @error_log('[LearnpathMetaExport] ERROR mkdir failed: '.$dir);
         }
     }

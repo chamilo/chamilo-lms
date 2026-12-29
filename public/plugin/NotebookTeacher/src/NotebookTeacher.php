@@ -301,19 +301,19 @@ class NotebookTeacher
             $currentUrl.'&action=changeview&view=creation_date&direction='.$linkSortDirection,
             get_lang('Sort by date created'),
             'mdi-sort-calendar-ascending',
-            'bg-white text-primary hover:bg-primary-light'
+            'bg-white text-primary hover:bg-support-1'
         );
         echo self::renderIconAction(
             $currentUrl.'&action=changeview&view=update_date&direction='.$linkSortDirection,
             get_lang('Sort by date last modified'),
             'mdi-sort-clock-ascending-outline',
-            'bg-white text-primary hover:bg-primary-light'
+            'bg-white text-primary hover:bg-support-1'
         );
         echo self::renderIconAction(
             $currentUrl.'&action=changeview&view=title&direction='.$linkSortDirection,
             get_lang('Sort by title'),
             'mdi-sort-alphabetical-ascending',
-            'bg-white text-primary hover:bg-primary-light'
+            'bg-white text-primary hover:bg-support-1'
         );
         echo '          </div>';
         echo '      </div>';
@@ -439,7 +439,7 @@ class NotebookTeacher
             '</a>';
     }
 
-    private static function renderIconAction($url, $label, $icon, $classes = 'bg-white text-primary hover:bg-primary-light')
+    private static function renderIconAction($url, $label, $icon, $classes = 'bg-white text-primary hover:bg-support-1')
     {
         $safeLabel = Security::remove_XSS($label);
 
@@ -496,11 +496,11 @@ class NotebookTeacher
             $editLabel = Security::remove_XSS(get_lang('Edit'));
             $deleteLabel = Security::remove_XSS(get_lang('Delete'));
             $actions = '<div class="flex items-center gap-2">'.
-                '<a href="'.$editUrl.'" class="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-gray-25 bg-white text-primary shadow-sm transition hover:bg-primary-light" title="'.$editLabel.'" aria-label="'.$editLabel.'">'.
+                '<a href="'.$editUrl.'" class="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-gray-25 bg-white text-primary shadow-sm transition hover:bg-support-1" title="'.$editLabel.'" aria-label="'.$editLabel.'">'.
                 '<span class="mdi mdi-pencil text-lg" aria-hidden="true"></span>'.
                 '<span class="sr-only">'.$editLabel.'</span>'.
                 '</a>'.
-                '<a href="'.$deleteUrl.'" class="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-danger-border bg-white text-danger shadow-sm transition hover:bg-danger-light" title="'.$deleteLabel.'" aria-label="'.$deleteLabel.'" onclick="return confirmation('.htmlspecialchars(json_encode($row['title']), ENT_QUOTES).');">'.
+                '<a href="'.$deleteUrl.'" class="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-danger-border bg-white text-danger shadow-sm transition hover:bg-support-1" title="'.$deleteLabel.'" aria-label="'.$deleteLabel.'" onclick="return confirmation('.htmlspecialchars(json_encode($row['title']), ENT_QUOTES).');">'.
                 '<span class="mdi mdi-delete text-lg" aria-hidden="true"></span>'.
                 '<span class="sr-only">'.$deleteLabel.'</span>'.
                 '</a>'.

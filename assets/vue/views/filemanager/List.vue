@@ -54,6 +54,15 @@
         >
           {{ t("Documents") }}
         </button>
+
+        <button
+          v-if="showCommonFilesTab"
+          :class="tabButtonClass('commonFiles')"
+          class="rounded-t-xl border-b-2 px-4 py-2.5 text-body-2 font-semibold transition"
+          @click="changeTab('commonFiles')"
+        >
+          {{ t("Common files") }}
+        </button>
       </div>
     </div>
 
@@ -70,6 +79,13 @@
         class="min-h-[180px]"
       >
         <CourseDocuments />
+      </div>
+
+      <div
+        v-if="activeTab === 'commonFiles' && showCommonFilesTab"
+        class="min-h-[180px]"
+      >
+        <CommonFiles />
       </div>
     </div>
   </div>
@@ -96,6 +112,7 @@ import { onMounted, ref, watch, computed, provide } from "vue"
 import { useRoute, useRouter } from "vue-router"
 import PersonalFiles from "../../components/filemanager/PersonalFiles.vue"
 import CourseDocuments from "../../components/filemanager/CourseDocuments.vue"
+import CommonFiles from "../../components/filemanager/CommonFiles.vue"
 import { useIsAllowedToEdit } from "../../composables/userPermissions"
 import { useI18n } from "vue-i18n"
 import { useCidReqStore } from "../../store/cidReq"
@@ -222,8 +239,15 @@ const showDocumentsTab = computed(() => {
   return isAllowedToEdit.value && !!course.value
 })
 
+// The common files of the site are offered to every user who inserts a file in the editor.
+const showCommonFilesTab = computed(() => isTinyPicker.value)
+
 function normalizeTabForContext(tab) {
   const requestedTab = String(tab || "")
+
+  if (requestedTab === "commonFiles" && showCommonFilesTab.value) {
+    return "commonFiles"
+  }
 
   if (hasCourseContext.value) {
     if (requestedTab === "personalFiles" && showPersonalFilesTab.value) {
@@ -245,6 +269,7 @@ const pickerTypeLabel = computed(() => {
 })
 
 const activeTabLabel = computed(() => {
+  if (activeTab.value === "commonFiles") return t("Common files")
   return activeTab.value === "documents" ? t("Documents") : t("My files")
 })
 

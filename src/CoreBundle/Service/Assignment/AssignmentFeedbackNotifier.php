@@ -9,6 +9,7 @@ namespace Chamilo\CoreBundle\Service\Assignment;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\MessageHelper;
 use Chamilo\CoreBundle\Service\Message\OutgoingMessage;
 use Chamilo\CourseBundle\Entity\CAssignment;
@@ -40,6 +41,7 @@ final class AssignmentFeedbackNotifier
         private readonly TranslatorInterface $translator,
         private readonly AssignmentSessionCoachAccess $sessionCoachAccess,
         private readonly MessageHelper $messageHelper,
+        private readonly AccessUrlHelper $accessUrlHelper,
     ) {}
 
     /**
@@ -105,7 +107,7 @@ final class AssignmentFeedbackNotifier
             return [];
         }
 
-        $url = api_get_path(WEB_CODE_PATH).'work/view.php?'.http_build_query([
+        $url = $this->accessUrlHelper->getCurrentBaseUrl().'main/work/view.php?'.http_build_query([
             'cid' => $course->getId(),
             'sid' => (int) $session?->getId(),
             'gid' => (int) $group?->getIid(),

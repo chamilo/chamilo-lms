@@ -841,29 +841,14 @@ Feature: Group tool
   Scenario: Check acostea's access to group announcements
     Given I am not logged
     Given I am logged as "acostea"
-    # ASSERTION CORRECTED 2026-08-23: was `Then I should see "not allowed"`.
-    # The application is right and the test was wrong. Verified live for acostea
-    # (a member of groups 0002/0005 but NOT 0001/0003) opening the saved
-    # announcement URL: GET /api/announcement/1?cid=3&gid=1 answers 403 and the
-    # Vue view renders "An error occurred / Access to this resource has been
-    # denied. You don't seem to have the necessary permissions to access it." —
-    # a message that never contains the substring "not allowed", so the old
-    # assertion could not pass no matter how long it waited. fapple, who IS a
-    # member, gets 200 and the real content on the identical URL, so the access
-    # control itself works exactly as this scenario intends to prove.
-    #
-    # Note the suite has SEVERAL different denial messages depending on which
-    # mechanism refuses: "You are not allowed" for course/session access via
-    # CidReqListener (see sessionAccess.feature), a redirect to the site root
-    # for AccessDenied on plain navigations, and this resource-permission text
-    # for a denied Vue API resource. They are not interchangeable — assert the
-    # one the mechanism under test actually produces.
+    # acostea is in groups 0002 and 0005, not in 0001: opening its announcements is refused with a
+    # notice. The message differs per mechanism (see sessionAccess.feature): assert this one.
     Then I visit URL saved with name "announcement_for_all_users_group_0001_public"
     And I wait for the page content to settle
-    Then I should see "Access to this resource has been denied"
+    Then I should see "You're not allowed in this group"
     Then I visit URL saved with name "announcement_for_user_fapple_group_0001_public"
     And I wait for the page content to settle
-    Then I should see "Access to this resource has been denied"
+    Then I should see "You're not allowed in this group"
     # Group 0003 is TOOL_PRIVATE (announcements_state=2), not TOOL_PUBLIC like
     # Group 0001 above: GroupVoter::VIEW denies acostea (not a member) at the
     # CidReqListener stage, before the SPA (and its per-announcement Vue check)

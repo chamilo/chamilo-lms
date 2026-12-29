@@ -81,6 +81,16 @@ framework:
             policy: 'sliding_window'
             limit: 5
             interval: '15 minutes'
+        # Password login attempts against one account, from any address (login_throttling counts per address).
+        # A successful login resets it.
+        login_account:
+            policy: 'sliding_window'
+            limit: 20
+            interval: '15 minutes'
+        user_password_change:
+            policy: 'sliding_window'
+            limit: 5
+            interval: '15 minutes'
         # Public registration (/register-submit), keyed on the client IP. "attempt" counts every POST, valid or not
         # (it bounds guessing and validation probing); "success" counts accounts actually created, which is what
         # a bot wave looks like. Raise "success" for a campus where many people register behind one NAT address.
@@ -92,6 +102,17 @@ framework:
             policy: 'sliding_window'
             limit: 10
             interval: '1 hour'
+        # Friend requests, invitations and social network messages, per sender (administrators are not limited).
+        social_contact:
+            policy: 'sliding_window'
+            limit: 60
+            interval: '1 hour'
+        # Files sent to /api/resource_files before being attached to anything, in MiB per user (administrators are
+        # not limited). Such files belong to no course or user, so no disk quota counts them.
+        resource_file_upload:
+            policy: 'sliding_window'
+            limit: 500
+            interval: '1 day'
 
     # For legacy code (ending in ".php"), also edit public/main/inc/global.inc.php according to the changes you make here
 

@@ -84,7 +84,7 @@ class DictionaryPlugin extends Plugin
         $html .= $this->renderSearchForm('region');
 
         if ([] === $terms) {
-            $html .= '<div class="mt-4 rounded-lg border border-info-border bg-info-light p-3 text-sm text-gray-90">';
+            $html .= '<div class="alert alert-info mb-0 mt-4">';
             $html .= $this->escape($this->get_lang('NoTermsAvailable'));
             $html .= '</div>';
             $html .= '</section>';
@@ -140,11 +140,11 @@ class DictionaryPlugin extends Plugin
         $html .= '<section class="rounded-2xl border border-gray-20 bg-white p-6 shadow-sm">';
         $html .= '<div class="mb-4 flex items-center justify-between gap-4">';
         $html .= '<h2 class="text-xl font-semibold text-gray-90">'.$this->escape($this->get_lang('Terms')).'</h2>';
-        $html .= '<span class="rounded-full bg-info-light px-3 py-1 text-sm font-semibold text-gray-90">'.count($terms).'</span>';
+        $html .= '<span class="rounded-full bg-support-1 px-3 py-1 text-sm font-semibold text-gray-90">'.count($terms).'</span>';
         $html .= '</div>';
 
         if ([] === $terms) {
-            $html .= '<div class="rounded-lg border border-info-border bg-info-light p-3 text-sm text-gray-90">';
+            $html .= '<div class="alert alert-info mb-0">';
             $html .= $this->escape($this->get_lang('NoTermsFound'));
             $html .= '</div>';
             $html .= '</section></div>';

@@ -45,6 +45,18 @@ class MessageHelper
 {
     private const int MAX_NOTIFIED_MEMBERS = 1000;
 
+    /**
+     * Those who are only invited, or who asked to join, do not read the group yet. 0 is how the readers of a class are
+     * stored.
+     */
+    private const array NOTIFIED_RELATION_TYPES = [
+        0,
+        Usergroup::GROUP_USER_PERMISSION_ADMIN,
+        Usergroup::GROUP_USER_PERMISSION_READER,
+        Usergroup::GROUP_USER_PERMISSION_MODERATOR,
+        Usergroup::GROUP_USER_PERMISSION_HRM,
+    ];
+
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly MessageRepository $messageRepository,
@@ -65,7 +77,7 @@ class MessageHelper
 
     /**
      * @return int id of the message, 0 when it is not sent: a user is missing or inactive, there is no subject, the
-     *             files are too big, or the sender cannot change the post of the group
+     *             files are too big, or the sender cannot post in the group or change the post
      */
     public function send(OutgoingMessage $outgoing): int
     {
@@ -339,15 +351,26 @@ class MessageHelper
         return new Address('noreply@'.$host, $fromName);
     }
 
-    private function create(OutgoingMessage $outgoing, User $sender, User $recipient): Message
+    /**
+     * Only the members of a group and the administrators post in it, and a reply stays in the group of its thread.
+     */
+    private function create(OutgoingMessage $outgoing, User $sender, User $recipient): ?Message
     {
+        $parent = 0 === $outgoing->parentId ? null : $this->messageRepository->find($outgoing->parentId);
+        if (0 !== $outgoing->groupId
+            && (!(new UserGroupModel())->is_group_member($outgoing->groupId, (int) $sender->getId())
+                || (null !== $parent && $outgoing->groupId !== (int) $parent->getGroup()?->getId()))
+        ) {
+            return null;
+        }
+
         $message = (new Message())
             ->setSender($sender)
             ->addReceiverTo($recipient)
             ->setTitle($outgoing->subject)
             ->setContent($outgoing->content)
             ->setGroup(0 === $outgoing->groupId ? null : $this->entityManager->find(Usergroup::class, $outgoing->groupId))
-            ->setParent(0 === $outgoing->parentId ? null : $this->messageRepository->find($outgoing->parentId))
+            ->setParent($parent)
         ;
         if (null !== $outgoing->type) {
             $message->setMsgType($outgoing->type);
@@ -471,7 +494,7 @@ class MessageHelper
     private function notify(OutgoingMessage $outgoing, Message $message, int $senderId): void
     {
         $messageId = (int) $message->getId();
-        $baseUrl = $outgoing->baseUrl ?? (string) api_get_path(WEB_PATH);
+        $baseUrl = $outgoing->baseUrl ?? $this->accessUrlHelper->getCurrentBaseUrl();
         // In an e-mail the links need the domain.
         $content = (string) preg_replace(
             '/(href|src)="(\/[^"]*)"/',
@@ -491,11 +514,17 @@ class MessageHelper
             $group = $usergroup->get($outgoing->groupId);
             $group['topic_id'] = $outgoing->topicId;
             $group['msg_id'] = $messageId;
-            $members = $usergroup->get_users_by_group($outgoing->groupId, false, [], 0, self::MAX_NOTIFIED_MEMBERS);
+            $members = $usergroup->get_users_by_group(
+                $outgoing->groupId,
+                false,
+                self::NOTIFIED_RELATION_TYPES,
+                0,
+                self::MAX_NOTIFIED_MEMBERS
+            );
             $notification->saveNotification(
                 $messageId,
                 Notification::NOTIFICATION_TYPE_GROUP,
-                array_column($members, 'id'),
+                array_diff(array_column($members, 'id'), [$senderId]),
                 \sprintf($this->translator->trans('There is a new message in group %s'), $group['title']),
                 $content,
                 ['group_info' => $group, 'user_info' => $senderInfo],

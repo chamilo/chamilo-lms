@@ -48,5 +48,6 @@ Feature: Gradebook certificate ZIP templates
       | delete-course-code | GBZIP2341 |
     And I check "delete-docs"
     And I click the "button.p-button-danger:has-text('Delete course')" element
+    And I press "Yes"
     And I wait for the page content to settle
     Then I should not see "GBZIP2341"

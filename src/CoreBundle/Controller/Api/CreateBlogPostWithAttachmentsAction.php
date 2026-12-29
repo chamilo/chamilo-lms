@@ -17,6 +17,7 @@ use Chamilo\CourseBundle\Entity\CBlogAttachment;
 use Chamilo\CourseBundle\Entity\CBlogPost;
 use Chamilo\CourseBundle\Repository\CBlogAttachmentRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use Security as LegacySecurity;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -67,7 +68,7 @@ final class CreateBlogPostWithAttachmentsAction
 
         $post = (new CBlogPost())
             ->setTitle($title)
-            ->setFullText((string) $request->request->get('fullText', ''))
+            ->setFullText((string) LegacySecurity::remove_XSS((string) $request->request->get('fullText', ''), STUDENT))
             ->setBlog($blog)
             ->setAuthor($em->getReference(User::class, $user->getId()))
         ;

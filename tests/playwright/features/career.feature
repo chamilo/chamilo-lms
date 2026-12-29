@@ -4,57 +4,45 @@ Feature: Career
     I need to be able to manage careers
 
   Scenario: Create a career
-      Given I am a platform administrator
-      And I am on "/main/admin/career_dashboard.php"
-      Then I should not see an error
-      And I am on "/main/admin/careers.php?action=add"
-      And wait for the page to be loaded
-      When I fill in the following:
-          | career_title          | Developer               |
-      And I fill in editor field "description" with "Description"
-      And I press "submit"
-      And I wait for the page to be loaded
-      Then I should see "Developer"
-      And I should not see an error
+    Given I am a platform administrator
+    And I am on "/main/admin/career_dashboard.php"
+    Then I should not see an error
+    When I am on "/admin/careers/add"
+    And I wait for the element "[name='title']" to appear
+    And I fill in "title" with "Developer"
+    And I fill in tinymce field "career-description" with "Description"
+    And I press "Save"
+    Then I wait for the element "[title='Edit']" to appear
+    And I should see "Developer"
+    And I should not see an error
 
   Scenario: Edit a career
     Given I am a platform administrator
-    And I am on "/main/admin/careers.php"
-    And I wait for the page to be loaded
-    Then I should not see an error
-    And I should see "Developer"
-    And I click the "i.mdi-pencil" element
-    And I wait for the page to be loaded
-    And I fill in editor field "description" with "Description edited"
-    And I press "submit"
-    And I wait for the page to be loaded
-    Then I should see "Developer"
+    And I am on "/admin/careers"
+    And I wait for the element "[title='Edit']" to appear
+    When I click the "[title='Edit']" icon in the row for "Developer"
+    Then the field "title" should have value "Developer"
+    When I fill in tinymce field "career-description" with "Description edited"
+    And I press "Save"
+    Then I wait for the element "[title='Edit']" to appear
+    And I should see "Description edited"
 
   Scenario: Copy a career
     Given I am a platform administrator
-    And I am on "/main/admin/careers.php"
-    And I wait for the page to be loaded
+    And I am on "/admin/careers"
+    And I wait for the element "[title='Copy']" to appear
+    When I click the "[title='Copy']" icon in the row for "Developer"
+    And I press "Yes"
+    Then I should see "Developer Copy"
     And I should not see an error
-    And I should see "Developer"
-    When I click the "i.mdi-text-box-plus" element
-    And I confirm the popup
-    Then I wait for the page to be loaded
-    And I should not see an error
-    And I should see "Developer Copy"
 
   Scenario: Delete a career
-      Given I am a platform administrator
-      And I am on "/main/admin/careers.php"
-      And I wait for the page to be loaded
-      Then I should not see an error
-      And I should see "Developer"
-      When I click the "i.mdi-delete" element
-      And I confirm the popup
-      And I wait for the page to be loaded
-      Then I should not see an error
-      When I click the "i.mdi-delete" element
-      And I confirm the popup
-      And I wait for the page to be loaded
-      Then I should not see an error
-      And I should not see "Developer Copy"
-      And I should not see "Developer"
+    Given I am a platform administrator
+    And I am on "/admin/careers"
+    And I wait for the element "[title='Delete']" to appear
+    When I click the "[title='Delete']" icon in the row for "Developer Copy"
+    And I press "Yes"
+    Then I should not see "Developer Copy"
+    When I click the "[title='Delete']" icon in the row for "Developer"
+    And I press "Yes"
+    Then I should not see "Developer"

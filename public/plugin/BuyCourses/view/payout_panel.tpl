@@ -12,9 +12,9 @@
         </div>
     </nav>
     {% if not payout_list %}
-        <p class="rounded-2xl border border-info-border bg-support-2 px-4 py-3 text-sm text-gray-90">
+        <p class="alert alert-info">
             {{ 'WantToSellCourses'|get_plugin_lang('BuyCoursesPlugin') }}
-            <a href="#" class="font-semibold text-primary underline-offset-4 hover:underline">{{ 'ClickHere'|get_plugin_lang('BuyCoursesPlugin') }}</a>
+            <a href="#" class="font-semibold text-white underline">{{ 'ClickHere'|get_plugin_lang('BuyCoursesPlugin') }}</a>
         </p>
     {% endif %}
     {% if payout_list %}

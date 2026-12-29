@@ -395,7 +395,7 @@ if ($session->getShowDescription() && $allow) {
     <div class="home-course-intro">
         <div class="page-course">
             <div class="page-course-intro">
-                <p><?php echo $session->getDescription(); ?></p>
+                <p><?php echo Security::remove_XSS($session->getDescription()); ?></p>
             </div>
         </div>
     </div>

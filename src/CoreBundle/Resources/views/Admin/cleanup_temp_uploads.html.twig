@@ -11,10 +11,7 @@
         {% for label, messages in app.flashes %}
             {% for message in messages %}
                 {% set tone = label == 'error' ? 'danger' : (label == 'success' ? 'success' : 'info') %}
-                <div class="rounded-2xl border px-4 py-3
-                    {% if tone == 'danger' %} border-danger bg-danger-light text-gray-90
-                    {% elseif tone == 'success' %} border-success bg-success-light text-gray-90
-                    {% else %} border-info bg-info-light text-gray-90 {% endif %}">
+                <div class="alert alert-{{ tone }}">
                     {{ message|raw }}
                 </div>
             {% endfor %}

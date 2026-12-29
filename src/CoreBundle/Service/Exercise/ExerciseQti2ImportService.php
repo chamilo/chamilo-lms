@@ -836,6 +836,8 @@ final readonly class ExerciseQti2ImportService
             ->setSaveCorrectAnswers(0)
             ->setReviewAnswers(0)
             ->setRandomByCategory(0)
+            ->setTextWhenFinished('')
+            ->setTextWhenFinishedFailure('')
             ->setDisplayCategoryName(0)
             ->setPassPercentage(0)
             ->setPreventBackwards(0)

@@ -106,6 +106,14 @@ final readonly class SurveyActionProcessor implements ProcessorInterface
             $this->assertPersonalitySurveySupported($survey);
         }
         $this->assertCanWriteSurvey($survey);
+        // Duplicating, emptying and inviting only write in the current context.
+        if (\in_array($operationName, [
+            'post_survey_action_delete',
+            'post_survey_action_multiplicate',
+            'post_survey_action_remove_multiplicate',
+        ], true)) {
+            $this->surveyHelper->assertCanModifyInContext($survey, $course, $session);
+        }
 
         $response = new SurveyAction();
         $response->surveyId = $surveyId;
@@ -1131,6 +1139,7 @@ final readonly class SurveyActionProcessor implements ProcessorInterface
         foreach ($surveyIds as $surveyId) {
             $survey = $this->getSurveyFromCurrentContext($surveyId, $course, $session);
             $this->assertCanWriteSurvey($survey);
+            $this->surveyHelper->assertCanModifyInContext($survey, $course, $session);
             $this->deleteSurvey($survey, $course);
             ++$deletedCount;
         }

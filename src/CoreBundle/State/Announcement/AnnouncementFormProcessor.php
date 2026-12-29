@@ -104,7 +104,7 @@ final readonly class AnnouncementFormProcessor implements ProcessorInterface
             $session,
             $group,
         );
-        $this->validateEmailOptions($data, $course, $session);
+        $this->validateEmailOptions($data, $course, $session, $group);
         $this->validateScheduleOptions($data, $session);
         $this->validateCalendarOptions($data);
 
@@ -281,8 +281,14 @@ final readonly class AnnouncementFormProcessor implements ProcessorInterface
         return $response;
     }
 
-    private function validateEmailOptions(AnnouncementForm $form, Course $course, ?Session $session): void
+    private function validateEmailOptions(AnnouncementForm $form, Course $course, ?Session $session, ?CGroup $group): void
     {
+        if (($form->sendToUsersInSessions || $form->sendToHrmUsers)
+            && !$this->canSendBeyondAnnouncementContext($this->security, $course, $session, $group)
+        ) {
+            throw new AccessDeniedHttpException('Only teachers can send to the users of all sessions or to HR managers.');
+        }
+
         if (!$form->sendByEmail && ($form->sendToUsersInSessions || $form->sendToHrmUsers)) {
             throw new BadRequestHttpException('Additional recipients require email delivery to be enabled.');
         }

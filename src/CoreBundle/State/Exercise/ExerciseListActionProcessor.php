@@ -14,6 +14,7 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\TrackEExercise;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
+use Chamilo\CoreBundle\Helpers\SessionContentWriteHelper;
 use Chamilo\CoreBundle\Repository\ResourceLinkRepository;
 use Chamilo\CoreBundle\Service\Gradebook\GradebookLinkManager;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -68,6 +69,7 @@ final readonly class ExerciseListActionProcessor implements ProcessorInterface
         private SettingsManager $settingsManager,
         private GradebookLinkManager $gradebookLinkManager,
         private IsAllowedToEditHelper $isAllowedToEditHelper,
+        private SessionContentWriteHelper $sessionContentWriteHelper,
     ) {}
 
     /**
@@ -428,6 +430,11 @@ final readonly class ExerciseListActionProcessor implements ProcessorInterface
 
     private function toggleAutoLaunch(CQuiz $quiz, Course $course, ?Session $session): string
     {
+        // Autolaunch is a property of the exercise itself, not of its link to this context
+        if (!$this->sessionContentWriteHelper->canModify($quiz, $course, $session)) {
+            throw new AccessDeniedHttpException('This exercise belongs to the base course and cannot be changed from a session.');
+        }
+
         if ($quiz->isAutoLaunch()) {
             $quiz->setAutoLaunch(false);
             $this->entityManager->persist($quiz);
@@ -436,6 +443,10 @@ final readonly class ExerciseListActionProcessor implements ProcessorInterface
         }
 
         foreach ($this->getExercisesFromCurrentContext($course, $session) as $currentQuiz) {
+            if (!$this->sessionContentWriteHelper->canModify($currentQuiz, $course, $session)) {
+                continue;
+            }
+
             $currentQuiz->setAutoLaunch(false);
             $this->entityManager->persist($currentQuiz);
         }

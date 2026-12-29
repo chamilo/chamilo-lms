@@ -21,6 +21,7 @@ use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\MessageHelper;
 use Chamilo\CoreBundle\Helpers\NameConventionHelper;
+use Chamilo\CoreBundle\Helpers\SequenceGraphHelper;
 use Chamilo\CoreBundle\Helpers\SessionDurationHelper;
 use Chamilo\CoreBundle\Helpers\SessionLabelHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
@@ -29,7 +30,12 @@ use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Repository\SequenceRepository;
 use Chamilo\CoreBundle\Repository\SequenceResourceRepository;
 use Chamilo\CoreBundle\Repository\SessionRepository;
+use Chamilo\CoreBundle\Repository\SessionSubscriptionRequestRepository;
 use Chamilo\CoreBundle\Repository\TagRepository;
+use Chamilo\CoreBundle\Security\Authorization\Voter\SessionVoter;
+use Chamilo\CoreBundle\Service\SessionSubscription\SessionSubscriptionWorkflow;
+use Chamilo\CoreBundle\Service\SessionSubscription\SubscriptionRequestException;
+use Chamilo\CoreBundle\Service\SessionSubscription\SubscriptionRequestSettings;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CCourseDescription;
 use CourseDescription;
@@ -38,7 +44,6 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\EntityRepository;
 use Essence\Essence;
 use ExtraFieldValue;
-use Graphp\GraphViz\GraphViz;
 use Security as LegacySecurity;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -66,6 +71,7 @@ class SessionController extends AbstractController
         private readonly SessionRepository $sessionRepository,
         private readonly SessionLabelHelper $sessionLabelHelper,
         private readonly SessionDurationHelper $sessionDurationHelper,
+        private readonly AccessUrlHelper $accessUrlHelper,
     ) {}
 
     #[Route(path: '/{session}/about', name: 'chamilo_core_session_about')]
@@ -74,10 +80,25 @@ class SessionController extends AbstractController
         Session $session,
         IllustrationRepository $illustrationRepo,
         UserRepository $userRepo,
-        EntityManagerInterface $em
+        EntityManagerInterface $em,
+        AccessUrlHelper $accessUrlHelper,
+        SessionSubscriptionWorkflow $subscriptionWorkflow,
+        SubscriptionRequestSettings $subscriptionSettings,
+        SessionSubscriptionRequestRepository $subscriptionRequests
     ): Response {
+        // This page is public (anonymous visitors included): with several access URLs, it must
+        // never disclose a session that belongs to another tenant.
+        if ($accessUrlHelper->isMultiple()) {
+            $currentUrl = $accessUrlHelper->getCurrent();
+            $sessionOnThisUrl = null !== $currentUrl && $session->getUrls()->exists(
+                fn ($k, $rel) => $rel->getUrl()?->getId() === $currentUrl->getId()
+            );
+            if (!$sessionOnThisUrl) {
+                throw $this->createNotFoundException('Session not found');
+            }
+        }
+
         $requestSession = $request->getSession();
-        $htmlHeadXtra[] = api_get_asset('readmore-js/readmore.js');
 
         $sessionId = $session->getId();
         $courses = [];
@@ -261,7 +282,26 @@ class SessionController extends AbstractController
         // of the teacher-set course video URL through an IP-filtered HTTP client.
         $essence = new Essence(['Http' => new SafeEssenceHttpClient()]);
 
+        // Only for a logged-in user who can still ask for this session.
+        $subscriptionRequest = null;
+        $user = $this->userHelper->getCurrent();
+        if (null !== $user && User::ANONYMOUS !== $user->getStatus()
+            && $subscriptionWorkflow->isRequestable($user, $session)
+        ) {
+            $last = $subscriptionRequests->findOneBy(
+                ['user' => $user, 'session' => $session, 'accessUrl' => $this->accessUrlHelper->getCurrent()],
+                ['id' => 'DESC'],
+            );
+            $subscriptionRequest = [
+                'status' => $last?->getStatus(),
+                'terms' => $subscriptionSettings->termsFor($session),
+                'full' => null !== $session->getSeats()
+                    && $subscriptionWorkflow->countTakenSeats($session) >= $session->getSeats(),
+            ];
+        }
+
         $params = [
+            'subscription_request' => $subscriptionRequest,
             'session' => $session,
             // The page is public: filter the session manager's HTML with the reader's profile.
             'session_description' => LegacySecurity::remove_XSS((string) $session->getDescription(), $readerHtmlProfile),
@@ -273,7 +313,7 @@ class SessionController extends AbstractController
             // 'sequences' => $sessionRequirements,
             'is_premium' => $sessionIsPremium,
             'show_tutor' => 'true' === $this->settingsManager->getSetting('show_session_coach', true),
-            'page_url' => api_get_path(WEB_PATH).\sprintf('sessions/%s/about/', $session->getId()),
+            'page_url' => $this->accessUrlHelper->getRequestBaseUrl().\sprintf('sessions/%s/about/', $session->getId()),
             'session_date' => $sessionDates,
             'is_subscribed' => $this->sessionRepository->isStudentInSession(
                 $session->getId(),
@@ -288,6 +328,29 @@ class SessionController extends AbstractController
         ];
 
         return $this->render('@ChamiloCore/Session/about.html.twig', $params);
+    }
+
+    #[Route('/{session}/request-subscription', name: 'chamilo_core_session_request_subscription', requirements: ['session' => '\d+'], methods: ['POST'])]
+    #[IsGranted('ROLE_USER')]
+    public function requestSubscription(
+        Request $request,
+        Session $session,
+        SessionSubscriptionWorkflow $subscriptionWorkflow
+    ): Response {
+        $user = $this->userHelper->getCurrent();
+        if (null === $user || User::ANONYMOUS === $user->getStatus()) {
+            throw $this->createAccessDeniedException();
+        }
+
+        try {
+            $subscriptionWorkflow->request($user, $session, $request->request->getBoolean('terms_accepted'));
+        } catch (SubscriptionRequestException $exception) {
+            foreach ($exception->getViolations() as $violation) {
+                $this->addFlash('error', vsprintf($this->translator->trans($violation[0]), $violation[1]));
+            }
+        }
+
+        return $this->redirectToRoute('chamilo_core_session_about', ['session' => $session->getId()]);
     }
 
     #[Route('/{id}/send-course-notification', name: 'chamilo_core_session_send_course_notification', methods: ['POST'])]
@@ -306,6 +369,11 @@ class SessionController extends AbstractController
         if (!$session) {
             return $this->json(['error' => 'Session not found'], Response::HTTP_NOT_FOUND);
         }
+
+        // The route-level role check only proves the caller is *a* session manager, not that they
+        // manage *this* session (or that it is on their access URL). Reactivating accounts and
+        // granting portal access below must stay confined to sessions the caller actually manages.
+        $this->denyAccessUnlessGranted(SessionVoter::EDIT, $session);
 
         $studentId = $request->request->get('studentId');
         if (!$studentId) {
@@ -386,9 +454,7 @@ class SessionController extends AbstractController
             $sessionListHtml .= '<li>'.htmlspecialchars($s->getTitle()).'</li>';
         }
 
-        $request = $this->requestStack->getCurrentRequest();
-        $baseUrl = $request->getSchemeAndHttpHost().$request->getBasePath();
-        $sessionUrl = rtrim($baseUrl, '/').'/sessions';
+        $sessionUrl = $this->accessUrlHelper->getCurrentBaseUrl().'sessions';
 
         $subject = $this->translator->trans('You have been enrolled in a new course');
 
@@ -432,7 +498,8 @@ class SessionController extends AbstractController
         int $sessionId,
         Request $request,
         SequenceResourceRepository $repo,
-        Security $security
+        Security $security,
+        SequenceGraphHelper $graphHelper
     ): JsonResponse {
         $user = $security->getUser();
         if (!$user) {
@@ -481,21 +548,19 @@ class SessionController extends AbstractController
             }
         }
 
-        $graphImage = null;
+        $diagram = null;
         $sequenceResource = $repo->findRequirementForResource($sessionId, SequenceResource::SESSION_TYPE);
         if ($sequenceResource && $sequenceResource->hasGraph()) {
             $graph = $sequenceResource->getSequence()->getUnSerializeGraph();
             if (null !== $graph) {
-                $graph->setAttribute('graphviz.node.fontname', 'arial');
-                $graphviz = new GraphViz();
-                $graphImage = $graphviz->createImageSrc($graph);
+                $diagram = $graphHelper->toDiagram($graph);
             }
         }
 
         return new JsonResponse([
             'requirements' => $requirements,
             'dependencies' => $dependencies,
-            'graph' => $graphImage,
+            'graph' => $diagram,
             'unlocked' => $isUnlocked,
         ]);
     }

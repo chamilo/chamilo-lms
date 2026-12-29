@@ -19,8 +19,11 @@
           {{ t("Home") }}
         </BaseAppLink>
       </li>
-      <li class="menu-item">
-        <BaseAppLink :to="{ name: '', params: { group_id: groupInfo.id } }">
+      <li
+        v-if="canModerate"
+        class="menu-item"
+      >
+        <BaseAppLink :to="{ name: 'UserGroupWaitingList', params: { group_id: groupInfo.id } }">
           <i
             aria-hidden="true"
             class="mdi mdi-account-multiple-outline"
@@ -67,6 +70,7 @@
 <script setup>
 import BaseCard from "../basecomponents/BaseCard.vue"
 import { useRoute, useRouter } from "vue-router"
+import { computed } from "vue"
 import { useI18n } from "vue-i18n"
 import { useSecurityStore } from "../../store/securityStore"
 import socialService from "../../services/socialService"
@@ -80,6 +84,8 @@ const securityStore = useSecurityStore()
 const notification = useNotification()
 
 const { user, groupInfo, isGroup, loadGroup, isLoading } = useSocialInfo()
+// Group administrators (1) and moderators (5) answer the requests to join.
+const canModerate = computed(() => securityStore.isAdmin || [1, 5].includes(groupInfo.value.role))
 const leaveGroup = async () => {
   try {
     const data = await socialService.groupAction({

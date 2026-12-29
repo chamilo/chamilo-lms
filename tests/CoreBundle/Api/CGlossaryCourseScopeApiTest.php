@@ -139,8 +139,8 @@ final class CGlossaryCourseScopeApiTest extends AbstractApiTest
         $ctx = $this->bootstrapScenario('create_links');
         $foreignCourseId = (int) $ctx['foreignCourse']->getId();
 
-        // Two entries skip ResourceListener::normalizeSingleLinkContextFromSession(), so only the
-        // controller can keep the term inside the authorized course.
+        // ResourceListener::normalizeSingleLinkContextFromSession() rewrites only a list with one entry,
+        // so the controller must keep the term inside the authorized course.
         $this->createTerm($ctx['teacher'], $ctx['course'], 'LinkedTerm', [
             'cid' => $foreignCourseId,
             'resourceLinkList' => json_encode([

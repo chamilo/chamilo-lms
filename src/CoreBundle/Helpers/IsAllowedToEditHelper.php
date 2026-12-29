@@ -47,8 +47,9 @@ readonly class IsAllowedToEditHelper
             return true;
         }
 
+        $currentCourse = $this->cidReqHelper->getCourseEntity();
         $session = $session ?: $this->cidReqHelper->getSessionEntity();
-        $course = $course ?: $this->cidReqHelper->getCourseEntity();
+        $course = $course ?: $currentCourse;
 
         if ($session && $course && 'true' === $this->settingsManager->getSetting('session.session_courses_read_only_mode', true)) {
             $lockExrafieldField = (new ExtraFieldValue('course'))
@@ -69,7 +70,12 @@ readonly class IsAllowedToEditHelper
             ? $this->sessionVisibilityHelper->getSessionVisibility($session, $user)
             : null;
 
-        $isCourseAdmin = $user->hasRole('ROLE_CURRENT_COURSE_TEACHER') || $user->hasRole('ROLE_CURRENT_COURSE_SESSION_TEACHER');
+        // The contextual roles speak only about the course of the request, never about another course
+        // that the caller passes.
+        $isCurrentCourse = $course?->getId() === $currentCourse?->getId();
+        $isCourseAdmin = $isCurrentCourse
+            ? $user->hasRole('ROLE_CURRENT_COURSE_TEACHER') || $user->hasRole('ROLE_CURRENT_COURSE_SESSION_TEACHER')
+            : $course && !$course->isHidden() && $course->hasUserAsTeacher($user);
 
         if (!$isCourseAdmin && $tutor) {
             $isCourseAdmin = $user->isCourseTutor($course, $session);

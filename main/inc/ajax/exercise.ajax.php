@@ -383,7 +383,11 @@ switch ($action) {
 
         // The attempt must belong to the current user.
         $reminderStatInfo = $objExercise->get_stat_track_exercise_info_by_exe_id($exeId);
-        if (empty($reminderStatInfo) || (int) $reminderStatInfo['exe_user_id'] !== (int) api_get_user_id()) {
+        if (empty($reminderStatInfo)
+            || (int) $reminderStatInfo['exe_user_id'] !== (int) api_get_user_id()
+            // In a finished attempt, the list holds the questions the teacher has to correct.
+            || 'incomplete' !== $reminderStatInfo['status']
+        ) {
             echo 0;
             exit;
         }
@@ -481,6 +485,8 @@ switch ($action) {
         }
 
         $course_id = $course_info['real_id'];
+        // The permission below is about the session of the request, so the answers go to that one only.
+        $session_id = api_get_session_id();
 
         // Use have permissions to edit exercises results now?
         if (false === api_is_allowed_to_session_edit()) {
@@ -574,23 +580,17 @@ switch ($action) {
             exit;
         }
 
-        // Attempt must match current course, session, and exercise, be incomplete, and not expired.
-        if ((int) $exercise_stat_info['c_id'] !== (int) $course_id
-            || (int) ($exercise_stat_info['session_id'] ?? 0) !== (int) $session_id
-            || (int) $exercise_stat_info['exe_exo_id'] !== (int) $objExercise->id
-            || 'incomplete' !== (string) ($exercise_stat_info['status'] ?? '')
-        ) {
-            echo json_encode(['error' => true]);
-            exit;
-        }
-
-        $expiredTimeControl = $exercise_stat_info['expired_time_control'] ?? null;
-        if (!empty($expiredTimeControl) && '0000-00-00 00:00:00' !== (string) $expiredTimeControl) {
-            $expiredTs = api_strtotime((string) $expiredTimeControl, 'UTC');
-            if ($expiredTs > 0 && time() > $expiredTs) {
-                echo json_encode(['error' => true]);
-                exit;
+        if (!$objExercise->canSaveAnswersInAttempt($exercise_stat_info)) {
+            // The page goes to the results when its attempt is finished or has no time left.
+            echo json_encode(['error' => true, 'closed' => $objExercise->isAttemptOfRequest($exercise_stat_info)]);
+            if ($debug) {
+                error_log(
+                    "Attempt #$exeId refused: status '{$exercise_stat_info['status']}', test {$exercise_stat_info['exe_exo_id']},".
+                    " course {$exercise_stat_info['c_id']}, session {$exercise_stat_info['session_id']},".
+                    " limit {$exercise_stat_info['expired_time_control']}"
+                );
             }
+            exit;
         }
 
         $exercise_id = $exercise_stat_info['exe_exo_id'];

@@ -87,6 +87,28 @@ if (!empty($choiceValue)) {
 $header = '';
 // The attempt id is needed in both modes so exercise_result.php can save and close the attempt.
 $exeId = (int) Session::read('exe_id');
+// Same conditions as save_exercise_by_now. The results page also scores the answers this page keeps in the PHP
+// session, so they are checked before anything is written there.
+$attempt = $objExercise->get_stat_track_exercise_info_by_exe_id($exeId);
+if (empty($attempt)
+    || (int) $attempt['exe_user_id'] !== (int) api_get_user_id()
+    || (EXERCISE_FEEDBACK_TYPE_POPUP === $feedbackType && !api_is_allowed_to_session_edit())
+    || !$objExercise->isAttemptOfRequest($attempt)
+) {
+    api_not_allowed();
+}
+if (!$objExercise->canSaveAnswersInAttempt($attempt)) {
+    $resultUrl = api_get_path(WEB_CODE_PATH).'exercise/exercise_result.php?'.api_get_cidreq().'&'.http_build_query([
+        'exe_id' => $exeId,
+        'exerciseId' => $exerciseId,
+        'learnpath_id' => $learnpath_id,
+        'learnpath_item_id' => $learnpath_item_id,
+        'learnpath_item_view_id' => $learnpath_item_view_id,
+    ]);
+    echo '<script>window.location.href = '.json_encode($resultUrl).';</script>';
+    exit;
+}
+
 if ($objExercise->getFeedbackType() === EXERCISE_FEEDBACK_TYPE_POPUP) {
     $header = '
         <div class="modal-header">

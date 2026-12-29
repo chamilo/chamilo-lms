@@ -1535,6 +1535,8 @@ echo '<script>
                 if (return_value.ok) {
                     $("#save_for_now_"+question_id).html(\''.
                     Display::return_icon('save.png', get_lang('Saved'), [], ICON_SIZE_SMALL).'\');
+                } else if (return_value.closed) {
+                    redirectExerciseToResult();
                 } else if (return_value.error) {
                     $("#save_for_now_"+question_id).html(\''.
                         Display::return_icon('error.png', get_lang('Error'), [], ICON_SIZE_SMALL).'\');
@@ -1667,6 +1669,8 @@ echo '<script>
                     } else {
                         $("#save_all_response").html(\''.Display::return_icon('accept.png').'\');
                     }
+                } else if (return_value.closed) {
+                    redirectExerciseToResult();
                 } else {
                     $("#save_all_response").html(\''.Display::return_icon('wrong.gif').'\');
                 }

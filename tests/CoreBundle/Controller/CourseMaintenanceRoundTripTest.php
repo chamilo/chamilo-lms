@@ -71,9 +71,14 @@ class CourseMaintenanceRoundTripTest extends WebTestCase
     private User $teacher;
     private Course $source;
     private Course $target;
+    private string $previousTimezone;
 
     protected function setUp(): void
     {
+        // Not UTC, the time zone of the database: a date read back in the time zone of the server would move.
+        $this->previousTimezone = date_default_timezone_get();
+        date_default_timezone_set('Europe/Paris');
+
         $this->client = static::createClient();
         $this->client->disableReboot();
         Container::setContainer(self::getContainer());
@@ -101,6 +106,12 @@ class CourseMaintenanceRoundTripTest extends WebTestCase
         $documents->addFileFromString($document, self::TITLE, 'text/plain', 'take these along', true);
 
         $this->client->loginUser($this->teacher);
+    }
+
+    protected function tearDown(): void
+    {
+        date_default_timezone_set($this->previousTimezone);
+        parent::tearDown();
     }
 
     public function testOnlyATeacherOfTheCourseReachesItsMaintenance(): void
@@ -372,7 +383,7 @@ class CourseMaintenanceRoundTripTest extends WebTestCase
         $map = $this->inTheSource((new CCalendarEventAttachment())->setFilename('map.txt')->setComment('Where')->setEvent($event), $event);
         self::getContainer()->get(CCalendarEventAttachmentRepository::class)->addFileFromString($map, 'map.txt', 'text/plain', 'a map');
         $event->addAttachment($map);
-        $announcement = $this->inTheSource((new CAnnouncement())->setTitle('News')->setContent('<p>Hello</p>'));
+        $announcement = $this->inTheSource((new CAnnouncement())->setTitle('News')->setContent('<p>Hello</p>')->setEndDate($end));
         $list = $this->inTheSource((new CAnnouncementAttachment())->setFilename('list.txt')->setPath('list')->setSize(6)->setComment('')->setAnnouncement($announcement), $announcement);
         self::getContainer()->get(CAnnouncementAttachmentRepository::class)->addFileFromString($list, 'list.txt', 'text/plain', 'a list');
         $announcement->addAttachment($list);
@@ -771,7 +782,7 @@ class CourseMaintenanceRoundTripTest extends WebTestCase
             'links' => 'SELECT k.title, k.description, k.target, c.title AS category, c.description AS about FROM c_link k LEFT JOIN c_link_category c ON c.iid = k.category_id'.$in('k'),
             'assignments' => 'SELECT w.title, w.qualification, w.weight, w.allow_text_assignment, w.default_visibility, w.student_delete_own_publication, w.extensions, w.duration, s.expires_on, s.ends_on, s.enable_qualification, s.allow_multiple_files, s.max_submissions, d.title AS document FROM c_assignment w INNER JOIN c_assignment_settings s ON s.publication_id = w.iid LEFT JOIN c_assignment_rel_document r ON r.work_id = w.iid LEFT JOIN c_document d ON d.iid = r.document_id'.$in('w'),
             'events' => 'SELECT e.title, e.all_day, e.color, a.filename, a.comment FROM c_calendar_event e LEFT JOIN c_calendar_event_attachment a ON a.agenda_id = e.iid'.$in('e'),
-            'announcements' => 'SELECT n.title, a.filename FROM c_announcement n LEFT JOIN c_announcement_attachment a ON a.announcement_id = n.iid'.$in('n'),
+            'announcements' => 'SELECT n.title, n.end_date, a.filename FROM c_announcement n LEFT JOIN c_announcement_attachment a ON a.announcement_id = n.iid'.$in('n'),
             'items' => 'SELECT i.title, f.title AS forum FROM c_lp_item i INNER JOIN c_lp p ON p.iid = i.lp_id LEFT JOIN c_forum_forum f ON f.iid = i.path'.$in('p')." AND i.item_type = 'forum'",
         ];
 

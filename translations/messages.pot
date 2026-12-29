@@ -43439,6 +43439,7 @@ msgid "By default (off), the admin or moderator of a social group can only invit
 msgstr ""
 
 msgid "Some of the selected users cannot be invited and were skipped"
+msgstr ""
 
 msgid "Your first message in this thread must contain at least %d words (currently %d)."
 msgstr ""
@@ -46291,6 +46292,7 @@ msgid "None of the PHP extensions of a supported database system is available. I
 msgstr ""
 
 msgid "The installation stops if the database already contains tables: nothing is erased."
+msgstr ""
 
 msgid "Disabling a skill also disables its direct child skills."
 msgstr ""
@@ -47336,6 +47338,7 @@ msgid "Line %s: course '%s' removed from '%s'."
 msgstr ""
 
 msgid "Line %s: no relation found between course and URL."
+msgstr ""
 
 msgid "Number of terms"
 msgstr ""

@@ -130,11 +130,15 @@ switch ($action) {
             api_not_allowed(true);
         }
         $exeIds = explode(',', (string) $idMultiple);
+        // Only attempts of this test, in the current course and session: refuse the whole request, so that the grid
+        // reports an error instead of keeping rows without a reason.
         foreach ($exeIds as $exeId) {
-            // Only attempts of this test, in the current course and session.
-            if (!ExerciseLib::attemptBelongsToCourse((int) $exeId, (int) $course_id, ExerciseLib::getSessionIdOfListedAttempts(), (int) $exercise_id)) {
-                continue;
+            if (!ExerciseLib::attemptBelongsToCourse((int) $exeId, (int) $course_id, ExerciseLib::getSessionIdOfManageableAttempts(), (int) $exercise_id)) {
+                http_response_code(403);
+                exit;
             }
+        }
+        foreach ($exeIds as $exeId) {
             ExerciseLib::deleteExerciseAttempt((int) $exeId);
         }
         echo 1;
@@ -584,7 +588,7 @@ if ($canManageAttempts
     if (!$exerciseTokenIsValid) {
         api_not_allowed(true);
     }
-    if (!ExerciseLib::attemptBelongsToCourse($exe_id, (int) $course_id, ExerciseLib::getSessionIdOfListedAttempts(), (int) $exercise_id)) {
+    if (!ExerciseLib::attemptBelongsToCourse($exe_id, (int) $course_id, ExerciseLib::getSessionIdOfManageableAttempts(), (int) $exercise_id)) {
         api_not_allowed(true);
     }
     if (!empty($exe_id)) {
@@ -626,7 +630,7 @@ if ($canManageAttempts
     if (!$exerciseTokenIsValid) {
         api_not_allowed(true);
     }
-    if (!ExerciseLib::attemptBelongsToCourse($exe_id, (int) $course_id, ExerciseLib::getSessionIdOfListedAttempts(), (int) $exercise_id)) {
+    if (!ExerciseLib::attemptBelongsToCourse($exe_id, (int) $course_id, ExerciseLib::getSessionIdOfManageableAttempts(), (int) $exercise_id)) {
         api_not_allowed(true);
     }
     ExerciseLib::closeIncompleteAttempt($exe_id, (int) $course_id);

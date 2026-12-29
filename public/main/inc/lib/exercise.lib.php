@@ -2489,6 +2489,10 @@ HOTSPOT;
                                 $actions .= Display::getMdiIcon('human-male-board', 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Trainer'));
                             }
                         }
+                        // No link to an action that the report refuses.
+                        $manageableSessionId = self::getSessionIdOfManageableAttempts();
+                        $canManageAttempt = null === $manageableSessionId
+                            || $manageableSessionId === (int) $results[$i]['session_id'];
                         $revisedLabel = '';
                         switch ($revised) {
                             case 0:
@@ -2511,15 +2515,17 @@ HOTSPOT;
                                 );
                                 break;
                             case 2: //finished but not marked as such
-                                $actions .= '<a href="exercise_report.php?'
-                                    .api_get_cidreq()
-                                    .'&exerciseId='
-                                    .$exercise_id
-                                    .'&a=close&exercise_sec_token='.Security::get_existing_token('exercise').'&id='
-                                    .$id
-                                    .'">'.
-                                    Display::getMdiIcon(ActionIcon::LOCK, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Mark attempt as closed'));
-                                $actions .= '</a>';
+                                if ($canManageAttempt) {
+                                    $actions .= '<a href="exercise_report.php?'
+                                        .api_get_cidreq()
+                                        .'&exerciseId='
+                                        .$exercise_id
+                                        .'&a=close&exercise_sec_token='.Security::get_existing_token('exercise').'&id='
+                                        .$id
+                                        .'">'.
+                                        Display::getMdiIcon(ActionIcon::LOCK, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Mark attempt as closed'));
+                                    $actions .= '</a>';
+                                }
                                 $revisedLabel = Display::label(
                                     get_lang('Unclosed'),
                                     'warning'
@@ -2598,7 +2604,7 @@ HOTSPOT;
                             if (api_is_session_admin()) {
                                 $delete_link = '';
                             }
-                            if (3 == $revised) {
+                            if (3 == $revised || !$canManageAttempt) {
                                 $delete_link = null;
                             }
                             if (1 !== $revised) {
@@ -6678,6 +6684,15 @@ EOT;
         }
 
         return $sessionId;
+    }
+
+    /**
+     * The session whose attempts the current user can delete or close, null for any session. The report of the base
+     * course can list the attempts of the sessions, but only a platform admin removes them from there.
+     */
+    public static function getSessionIdOfManageableAttempts(): ?int
+    {
+        return api_is_platform_admin() ? self::getSessionIdOfListedAttempts() : api_get_session_id();
     }
 
     /**

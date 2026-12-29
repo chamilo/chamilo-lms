@@ -159,17 +159,24 @@ runs:
       # right after `apt-get install apache2` back in "Setup apache".
       # A previous run showed 000-default.conf was still the stock
       # /var/www/html vhost by this point in the job, despite "Setup
-      # apache" copying gh-apache into it and re-enabling the site
+      # apache" copying our vhost into it and re-enabling the site
       # without error — something in between (most likely
       # shivammathur/setup-php@v2, which manages the Apache/PHP
       # integration) was resetting it. Applying the vhost swap here
       # instead, as the last write before first use, sidesteps that
       # regardless of which exact step was clobbering it.
+      #
+      # The vhost is the example given to administrators, so the suite also
+      # tests that file. Only its path and host name change, and the installer
+      # gets a known administrator password (see public/main/install/index.php).
       -   name: Configure apache vhost
           shell: bash
           run: |
               sudo a2dissite 000-default.conf
-              sudo cp -f ${{ github.workspace }}/.github/gh-apache /etc/apache2/sites-available/000-default.conf
+              sed -e 's#/var/www/chamilo#${{ github.workspace }}#' \
+                -e 's#my\.chamilo\.net#localhost#' \
+                -e 's#^</VirtualHost>#  SetEnv CHAMILO_INSTALLER_DEFAULT_ADMIN_PASSWORD admin\n&#' \
+                public/main/install/apache.dist.conf | sudo tee /etc/apache2/sites-available/000-default.conf
               sudo a2ensite 000-default.conf
               sudo systemctl restart apache2
 

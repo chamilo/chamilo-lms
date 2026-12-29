@@ -793,7 +793,7 @@ Given("I am not logged", async ({ page }) => {
 const looksLikeIdentifier = (value: string) => /^[\w-]+$/.test(value)
 
 // The installer writes the default AccessUrl as http://localhost/ (the host
-// the web installer itself was browsed on — CI's gh-apache ServerName, and
+// the web installer itself was browsed on — CI's Apache ServerName, and
 // a typical first-run). Admins then change that row to the real public URL.
 // Tests that assert the URL as it appears on /admin/urls must follow the
 // same rule: the displayed value is whatever we store, not the browser's

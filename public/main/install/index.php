@@ -453,7 +453,7 @@ if (!isset($_GET['running'])) {
     $loginForm = 'admin';
     // CHAMILO_INSTALLER_DEFAULT_ADMIN_PASSWORD is a server-side-only escape
     // hatch for automated test installs (set via Apache's SetEnv in the
-    // CI-only .github/gh-apache vhost, never reachable via any request
+    // CI-only vhost of setup-chamilo-playwright, never reachable via any request
     // parameter) so a deterministic admin password can be asserted
     // afterward instead of an unpredictable generated one. Checks $_SERVER
     // as well as getenv(): under mod_php specifically, getenv() doesn't

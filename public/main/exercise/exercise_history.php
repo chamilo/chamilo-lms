@@ -43,7 +43,7 @@ $interbreadcrumb[] = [
 if (!ExerciseLib::attemptBelongsToCourse(
     (int) ($_GET['exe_id'] ?? 0),
     null,
-    api_is_platform_admin() ? null : api_get_session_id()
+    api_is_platform_admin() ? null : ExerciseLib::getSessionIdOfListedAttempts()
 )) {
     api_not_allowed(true);
 }

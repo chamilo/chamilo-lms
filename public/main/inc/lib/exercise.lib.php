@@ -3060,16 +3060,17 @@ HOTSPOT;
         $courseInfo = api_get_course_info();
         $teacherId = api_get_user_id();
 
+        // The learner opens the attempt in its own session, which the report of the base course may not be in.
+        $attemptCidReq = api_get_cidreq(false).'&sid='.(int) $trackExerciseInfo['session_id'];
         if (
             empty($trackExerciseInfo['orig_lp_id']) ||
             empty($trackExerciseInfo['orig_lp_item_id'])
         ) {
-            $url = api_get_path(WEB_CODE_PATH).'exercise/result.php?id='.$trackExerciseInfo['exe_id'].'&'.api_get_cidreq()
-                .'&show_headers=1&id_session='.api_get_session_id();
+            $url = api_get_path(WEB_CODE_PATH).'exercise/result.php?id='.$trackExerciseInfo['exe_id'].'&'.$attemptCidReq
+                .'&show_headers=1';
         } else {
             $url = api_get_path(WEB_CODE_PATH).'lp/lp_controller.php?action=view&item_id='
-                .$trackExerciseInfo['orig_lp_item_id'].'&lp_id='.$trackExerciseInfo['orig_lp_id'].'&'.api_get_cidreq()
-                .'&id_session='.api_get_session_id();
+                .$trackExerciseInfo['orig_lp_item_id'].'&lp_id='.$trackExerciseInfo['orig_lp_id'].'&'.$attemptCidReq;
         }
 
         $message = self::getEmailNotification(

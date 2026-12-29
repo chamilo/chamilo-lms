@@ -32,10 +32,16 @@ final class AccessUrlScopeHelper
      */
     private array $managedUrlIdsCache = [];
 
+    private ?bool $singleUrlCache = null;
+
     public function __construct(
         private readonly Connection $connection,
     ) {}
 
+    /**
+     * Only a ROLE_GLOBAL_ADMIN registered in a root URL spans other URLs. Anyone else, a plain
+     * ROLE_ADMIN included, is confined to their own URLs; with a single URL there is nothing to confine.
+     */
     public function isUnrestricted(User $user): bool
     {
         $userId = (int) $user->getId();
@@ -50,7 +56,8 @@ final class AccessUrlScopeHelper
                   LIMIT 1',
                 ['userId' => $userId],
                 ['userId' => Types::INTEGER],
-            );
+            )
+                && ($user->isSuperAdmin() || $this->isSingleUrl());
         }
 
         return $this->unrestrictedCache[$userId];
@@ -71,6 +78,18 @@ final class AccessUrlScopeHelper
             return $this->managedUrlIdsCache[$userId] = null;
         }
 
+        // Only a ROLE_GLOBAL_ADMIN also manages the URLs below their own.
+        if (!$user->isSuperAdmin()) {
+            return $this->managedUrlIdsCache[$userId] = array_map(
+                'intval',
+                $this->connection->fetchFirstColumn(
+                    'SELECT access_url_id FROM access_url_rel_user WHERE user_id = :userId',
+                    ['userId' => $userId],
+                    ['userId' => Types::INTEGER],
+                ),
+            );
+        }
+
         $ids = array_map(
             'intval',
             $this->connection->fetchFirstColumn(
@@ -89,6 +108,11 @@ final class AccessUrlScopeHelper
         );
 
         return $this->managedUrlIdsCache[$userId] = $ids;
+    }
+
+    private function isSingleUrl(): bool
+    {
+        return $this->singleUrlCache ??= 1 === (int) $this->connection->fetchOne('SELECT COUNT(*) FROM access_url');
     }
 
     public function isUrlManaged(User $user, int $urlId): bool
@@ -150,7 +174,7 @@ final class AccessUrlScopeHelper
      * deleting them, see UserVoter::EDIT / UserVoter::DELETE -- is otherwise confined by
      * the actor's URL scope:
      *
-     * - unrestricted (registered at the topmost URL of a tree): may act on anyone, unchanged.
+     * - unrestricted (see isUnrestricted()): may act on anyone.
      * - ROLE_GLOBAL_ADMIN scoped to a subtree: may act on any user registered on that URL or
      *   any of its descendants (same rule as isUserManaged()).
      * - any other admin: confined to exactly the URL(s) they are directly registered to --

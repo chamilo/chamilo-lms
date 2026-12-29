@@ -82,20 +82,16 @@ class CreateSessionWithUsersAndCoursesAction
 
         $this->em->persist($session);
 
-        // A session manager (unlike an admin) may only enroll courses and users of their own
-        // access URL, so that one portal cannot pull another portal's courses/users into a
-        // session it creates.
+        // Nobody may pull the courses or users of another portal into a session: a session manager
+        // is held to the current access URL, an admin to what AccessUrlScopeHelper lets them manage
+        // (their own URLs; also the URLs below for a global admin).
         $actor = $this->security->getUser();
-        $restrictToCurrentUrl = $actor instanceof User && !$this->security->isGranted('ROLE_ADMIN');
+        $isAdmin = $this->security->isGranted('ROLE_ADMIN');
 
         $relCourses = [];
         $courses = [];
         foreach ($data->getCourseIds() as $courseId) {
             if ($actor instanceof User && !$this->isCourseAllowedForActor($actor, (int) $courseId, $isAdmin)) {
-                continue;
-            }
-
-            if ($restrictToCurrentUrl && !$this->sessionManagerApiScope->isCourseOnCurrentUrl($actor, $courseId)) {
                 continue;
             }
 
@@ -121,10 +117,6 @@ class CreateSessionWithUsersAndCoursesAction
 
         foreach ($data->getStudentIds() as $userId) {
             if ($actor instanceof User && !$this->isUserAllowedForActor($actor, (int) $userId, $isAdmin)) {
-                continue;
-            }
-
-            if ($restrictToCurrentUrl && !$this->sessionManagerApiScope->isUserOnCurrentUrl($actor, $userId)) {
                 continue;
             }
 
@@ -166,10 +158,6 @@ class CreateSessionWithUsersAndCoursesAction
 
         foreach ($data->getTutorIds() as $userId) {
             if ($actor instanceof User && !$this->isUserAllowedForActor($actor, (int) $userId, $isAdmin)) {
-                continue;
-            }
-
-            if ($restrictToCurrentUrl && !$this->sessionManagerApiScope->isUserOnCurrentUrl($actor, $userId)) {
                 continue;
             }
 

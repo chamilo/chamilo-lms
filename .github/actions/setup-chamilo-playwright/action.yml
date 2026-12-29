@@ -27,7 +27,7 @@ runs:
   steps:
       # As of PHP 8.5, opcache is compiled into core (php-src RFC "Make OPcache a
       # non-optional part of PHP") and no longer ships as its own loadable
-      # extension/package — there's no php8.5-opcache in ondrej/php, and
+      # extension/package — there's no php8.5-opcache on packages.sury.org, and
       # requesting the "opcache" extension by name would fail. Both spots below
       # that reference it (this apt package list, and the extensions: list two
       # steps down) skip it for 8.5 accordingly. Computed here in plain bash
@@ -46,8 +46,19 @@ runs:
               if [ "$PHP_VERSION" = "8.5" ]; then
                 OPCACHE_PACKAGE=""
               fi
-              sudo apt-get install software-properties-common
-              sudo add-apt-repository ppa:ondrej/php
+              # The ondrej/php PPA is frozen and has no package for Ubuntu 26.04: its
+              # packages are now published on packages.sury.org. These are the steps
+              # of https://packages.sury.org/php/README.txt.
+              . /etc/os-release
+              curl -fsSLo /tmp/debsuryorg-archive-keyring.deb https://packages.sury.org/debsuryorg-archive-keyring.deb
+              sudo dpkg -i /tmp/debsuryorg-archive-keyring.deb
+              sudo tee /etc/apt/sources.list.d/php.sources > /dev/null <<EOF
+              Types: deb
+              URIs: https://packages.sury.org/php/
+              Suites: ${VERSION_CODENAME}
+              Components: main
+              Signed-By: /usr/share/keyrings/debsuryorg-archive-keyring.gpg
+              EOF
               sudo apt-get update
               sudo apt-get install -y nodejs npm apache2 \
                 php${PHP_VERSION} \

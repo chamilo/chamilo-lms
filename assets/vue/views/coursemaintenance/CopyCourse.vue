@@ -337,6 +337,17 @@ async function doCopy() {
     const res = await svc.copyFromCourse(node.value, payload)
     notice.value = res.message || t("Copy completed")
     // The page redirects right away: a persistent toast is the only message the user will see.
+    if (res.failedTools?.length) {
+      showWarningNotification(t("Copy may be incomplete. Check the destination before retrying."), { persistent: true })
+    }
+    if (res.scormImportDisabled) {
+      showWarningNotification(
+        t(
+          "SCORM learning paths were not imported. To import them, enable SCORM import within course import in the learning path settings.",
+        ),
+        { persistent: true },
+      )
+    }
     if (res.gradebookKept) {
       showWarningNotification(
         t("The assessments were not copied because the destination already has marks or certificates of its learners."),

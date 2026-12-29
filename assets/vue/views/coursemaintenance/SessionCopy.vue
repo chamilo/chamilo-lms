@@ -102,7 +102,20 @@ async function copy() {
   copying.value = true
   try {
     const res = await svc.copyToSession(node, destinationSessionId.value)
-    showSuccessNotification(t("Copying is finished"))
+    if (!res.failedTools?.length && !res.scormImportDisabled) {
+      showSuccessNotification(t("Copying is finished"))
+    }
+    if (res.failedTools?.length) {
+      showWarningNotification(t("Copy may be incomplete. Check the destination before retrying."), { persistent: true })
+    }
+    if (res.scormImportDisabled) {
+      showWarningNotification(
+        t(
+          "SCORM learning paths were not imported. To import them, enable SCORM import within course import in the learning path settings.",
+        ),
+        { persistent: true },
+      )
+    }
     if (res.gradebookKept) {
       showWarningNotification(
         t("The assessments were not copied because the destination already has marks or certificates of its learners."),

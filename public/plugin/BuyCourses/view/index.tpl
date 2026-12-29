@@ -130,7 +130,7 @@
                     class="group flex h-full flex-col rounded-2xl border border-gray-25 bg-white p-6 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-primary-border hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-primary-border focus:ring-offset-2"
                 >
                     <div class="flex items-center justify-between gap-4">
-                        <div class="flex h-14 w-14 items-center justify-center rounded-2xl border border-gray-25 bg-support-2 transition group-hover:bg-primary-light">
+                        <div class="flex h-14 w-14 items-center justify-center rounded-2xl border border-gray-25 bg-support-2 transition group-hover:bg-support-1">
                             <img
                                 class="h-9 w-9 object-contain"
                                 src="resources/img/64/settings.png"
@@ -160,7 +160,7 @@
                 class="group flex h-full flex-col rounded-2xl border border-gray-25 bg-white p-6 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-primary-border hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-primary-border focus:ring-offset-2"
             >
                 <div class="flex items-center justify-between gap-4">
-                    <div class="flex h-14 w-14 items-center justify-center rounded-2xl border border-gray-25 bg-support-2 transition group-hover:bg-primary-light">
+                    <div class="flex h-14 w-14 items-center justify-center rounded-2xl border border-gray-25 bg-support-2 transition group-hover:bg-support-1">
                         <img
                             class="h-9 w-9 object-contain"
                             src="resources/img/64/buycourses.png"
@@ -185,7 +185,7 @@
                 class="group flex h-full flex-col rounded-2xl border border-gray-25 bg-white p-6 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-primary-border hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-primary-border focus:ring-offset-2"
             >
                 <div class="flex items-center justify-between gap-4">
-                    <div class="flex h-14 w-14 items-center justify-center rounded-2xl border border-gray-25 bg-support-2 transition group-hover:bg-primary-light">
+                    <div class="flex h-14 w-14 items-center justify-center rounded-2xl border border-gray-25 bg-support-2 transition group-hover:bg-support-1">
                         <img
                             class="h-9 w-9 object-contain"
                             src="resources/img/64/buysubscriptions.png"
@@ -211,7 +211,7 @@
                     class="group flex h-full flex-col rounded-2xl border border-gray-25 bg-white p-6 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-primary-border hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-primary-border focus:ring-offset-2"
                 >
                     <div class="flex items-center justify-between gap-4">
-                        <div class="flex h-14 w-14 items-center justify-center rounded-2xl border border-gray-25 bg-support-2 transition group-hover:bg-primary-light">
+                        <div class="flex h-14 w-14 items-center justify-center rounded-2xl border border-gray-25 bg-support-2 transition group-hover:bg-support-1">
                             <img
                                 class="h-9 w-9 object-contain"
                                 src="resources/img/64/settings.png"
@@ -236,7 +236,7 @@
                     class="group flex h-full flex-col rounded-2xl border border-gray-25 bg-white p-6 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-primary-border hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-primary-border focus:ring-offset-2"
                 >
                     <div class="flex items-center justify-between gap-4">
-                        <div class="flex h-14 w-14 items-center justify-center rounded-2xl border border-gray-25 bg-support-2 transition group-hover:bg-primary-light">
+                        <div class="flex h-14 w-14 items-center justify-center rounded-2xl border border-gray-25 bg-support-2 transition group-hover:bg-support-1">
                             <img
                                 class="h-9 w-9 object-contain"
                                 src="resources/img/64/subscriptionssettings.png"
@@ -261,7 +261,7 @@
                     class="group flex h-full flex-col rounded-2xl border border-gray-25 bg-white p-6 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-primary-border hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-primary-border focus:ring-offset-2"
                 >
                     <div class="flex items-center justify-between gap-4">
-                        <div class="flex h-14 w-14 items-center justify-center rounded-2xl border border-gray-25 bg-support-2 transition group-hover:bg-primary-light">
+                        <div class="flex h-14 w-14 items-center justify-center rounded-2xl border border-gray-25 bg-support-2 transition group-hover:bg-support-1">
                             <img
                                 class="h-9 w-9 object-contain"
                                 src="resources/img/64/discount.png"
@@ -286,7 +286,7 @@
                     class="group flex h-full flex-col rounded-2xl border border-gray-25 bg-white p-6 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-primary-border hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-primary-border focus:ring-offset-2"
                 >
                     <div class="flex items-center justify-between gap-4">
-                        <div class="flex h-14 w-14 items-center justify-center rounded-2xl border border-gray-25 bg-support-2 transition group-hover:bg-primary-light">
+                        <div class="flex h-14 w-14 items-center justify-center rounded-2xl border border-gray-25 bg-support-2 transition group-hover:bg-support-1">
                             <img
                                 class="h-9 w-9 object-contain"
                                 src="resources/img/64/backlogs.png"
@@ -311,7 +311,7 @@
                     class="group flex h-full flex-col rounded-2xl border border-gray-25 bg-white p-6 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-primary-border hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-primary-border focus:ring-offset-2"
                 >
                     <div class="flex items-center justify-between gap-4">
-                        <div class="flex h-14 w-14 items-center justify-center rounded-2xl border border-gray-25 bg-support-2 transition group-hover:bg-primary-light">
+                        <div class="flex h-14 w-14 items-center justify-center rounded-2xl border border-gray-25 bg-support-2 transition group-hover:bg-support-1">
                             <img
                                 class="h-9 w-9 object-contain"
                                 src="resources/img/64/paymentsettings.png"
@@ -336,7 +336,7 @@
                     class="group flex h-full flex-col rounded-2xl border border-gray-25 bg-white p-6 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-primary-border hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-primary-border focus:ring-offset-2"
                 >
                     <div class="flex items-center justify-between gap-4">
-                        <div class="flex h-14 w-14 items-center justify-center rounded-2xl border border-gray-25 bg-support-2 transition group-hover:bg-primary-light">
+                        <div class="flex h-14 w-14 items-center justify-center rounded-2xl border border-gray-25 bg-support-2 transition group-hover:bg-support-1">
                             <img
                                 class="h-9 w-9 object-contain"
                                 src="resources/img/64/backlogs.png"

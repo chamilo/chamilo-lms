@@ -133,6 +133,10 @@ if (!empty($exerciseId)
 ) {
     api_not_allowed(true);
 }
+// A coach does not change a base course test from their session
+if (!empty($exerciseId) && !ExerciseLib::canModifyInCurrentSession('c_quiz', $exerciseId)) {
+    api_not_allowed(true);
+}
 //INIT FORM
 if (!empty($exerciseId)) {
     $form = new FormValidator(

@@ -742,7 +742,7 @@ const itemActionsMobile = computed(() =>
 
                     <button
                       :disabled="!manageableInContext"
-                      class="block w-full whitespace-nowrap px-4 py-2 text-start font-semibold text-danger hover:bg-danger-light disabled:opacity-50"
+                      class="block w-full whitespace-nowrap px-4 py-2 text-start font-semibold text-danger hover:bg-support-1 disabled:opacity-50"
                       type="button"
                       @click="onDelete"
                     >

@@ -145,7 +145,7 @@ final readonly class SessionGradebookCopier
                 $course,
                 $session,
                 $creator,
-                $categories[0]['base']->getDocument(),
+                $categories[0]['base'],
             );
             foreach ($categories as $category) {
                 $category['copy']->setDocument($document);

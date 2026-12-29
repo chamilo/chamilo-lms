@@ -13,7 +13,7 @@
           <BaseAppLink
             v-else
             :to="courseHomeTo"
-            aria-label="Open course"
+            :aria-label="t('Open course')"
           >
             <img
               :alt="courseTitle || 'Course illustration'"
@@ -205,7 +205,10 @@
             class="mt-2 h-px w-full bg-gray-10"
             aria-hidden="true"
           ></div>
-          <BaseAvatarList :users="teachers" />
+          <BaseAvatarList
+            v-if="showTeachers"
+            :users="teachers"
+          />
           <div
             v-if="languageLabel"
             class="flex items-center gap-2 text-xs mt-4 font-semibold tracking-wide text-gray-90"
@@ -236,7 +239,7 @@
       <div
         v-if="ui.showCertificate && ui.certificateAvailable"
         class="absolute start-3 top-3 inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-xs font-semibold text-primary shadow-sm"
-        aria-label="Certificate available"
+        :aria-label="t('Certificate available')"
       >
         <svg
           class="h-4 w-4"
@@ -274,7 +277,7 @@
         v-if="showNotifications"
         class="absolute end-3 top-14 z-[60] w-80 pointer-events-auto"
         role="dialog"
-        aria-label="Notifications panel"
+        :aria-label="t('Notifications panel')"
         @click.stop
       >
         <div class="rounded-lg bg-white shadow-lg overflow-hidden">
@@ -408,7 +411,7 @@
     <CatalogueRequirementModal
       v-model="showDependenciesModal"
       :course-id="courseNumericId"
-      :graph-image="graphImage"
+      :graph="graph"
       :requirements="requirementList"
       :session-id="sessionId"
     />
@@ -693,6 +696,7 @@ watch(showNotifications, (open) => {
 const { getOriginalLanguageName, getLanguageName } = useLocale()
 
 const courseCode = computed(() => String(props.course?.visualCode || props.course?.code || "").trim())
+const showTeachers = computed(() => platformConfigStore.getSetting("course.display_teacher_in_courselist") !== "false")
 const courseTitle = computed(() => {
   const title = String(props.course?.title ?? "")
   const showCode = platformConfigStore.getSetting("course.display_coursecode_in_courselist") === "true"
@@ -973,7 +977,7 @@ const isLocked = computed(() => props.disabled || isLockedByRequirements.value)
 
 const showDependenciesModal = ref(false)
 const requirementList = ref([])
-const graphImage = ref(null)
+const graph = ref(null)
 const requirementsLoading = ref(false)
 
 async function loadRequirementsDetails() {
@@ -986,10 +990,10 @@ async function loadRequirementsDetails() {
   try {
     const data = await courseService.getNextCourse(courseNumericId.value, props.sessionId || 0, false)
     requirementList.value = Array.isArray(data?.sequenceList) ? data.sequenceList : []
-    graphImage.value = data?.graph || null
+    graph.value = data?.graph || null
   } catch (e) {
     requirementList.value = []
-    graphImage.value = null
+    graph.value = null
     console.warn("[CourseCard] Failed to load requirements details.", e)
   } finally {
     requirementsLoading.value = false

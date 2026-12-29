@@ -31,6 +31,15 @@ $parentId = $parent->getIid();
 
 protectWork(api_get_course_info(), $parentId, user_is_author($id));
 
+// protectWork() above only checks the PARENT folder, and does so with workBelongsToCourse()'s
+// inherited/fallback rule (deliberately permissive there: a shared base-course folder must stay
+// reachable from every session that reuses it). The SUBMISSION itself needs the stricter, exact
+// match instead -- the same check edit.php already makes on its own item id -- or a coach of another
+// session (or of the base course) could open, correct and grade a submission that isn't theirs.
+if (!workIsInCourseSession($id, api_get_course_int_id(), api_get_session_id())) {
+    api_not_allowed(true);
+}
+
 $action = $_REQUEST['action'] ?? null;
 $page = $_REQUEST['page'] ?? null;
 
@@ -169,16 +178,6 @@ $isDrhOfCourse = CourseManager::isUserSubscribedInCourseAsDrh(
 );
 
 $isDrhOfSession = false;
-
-// The submission must be published in the current session (or in the base course when there is none), except for
-// platform admins, the author and the DRH of the course.
-if (!api_is_platform_admin()
-    && !$isDrhOfCourse
-    && (null === $work->getUser() || (int) $work->getUser()->getId() !== (int) api_get_user_id())
-    && !workIsInCourseSession($id, api_get_course_int_id(), api_get_session_id())
-) {
-    api_not_allowed(true);
-}
 
 $canViewBecauseScoreIsVisible = (
     0 == $courseInfo['show_score'] &&

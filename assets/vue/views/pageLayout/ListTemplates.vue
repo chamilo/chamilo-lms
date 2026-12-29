@@ -90,7 +90,7 @@
     v-model:is-visible="isJsonDialogVisible"
     :title="t('Layout JSON details')"
     hide-cancel
-    confirm-label="Copy JSON"
+    :confirm-label="t('Copy JSON')"
     @confirm-clicked="copyJsonToClipboard"
   >
     <pre class="text-xs whitespace-pre-wrap break-words max-h-[400px] overflow-auto"

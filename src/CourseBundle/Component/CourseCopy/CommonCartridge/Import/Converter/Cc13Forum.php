@@ -10,6 +10,8 @@ use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CourseBundle\Component\CourseCopy\CommonCartridge\Import\Cc1p3Convert;
 use Chamilo\CourseBundle\Entity\CForum;
 use Chamilo\CourseBundle\Entity\CForumCategory;
+use DOMXPath;
+use Security;
 
 use const DIRECTORY_SEPARATOR;
 
@@ -61,9 +63,11 @@ class Cc13Forum extends Cc13Entities
         if (!empty($topic_data)) {
             $values = [
                 'instance' => $instance['instance'],
-                'title' => self::safexml($topic_data['title']),
-                'description' => self::safexml($topic_data['description']),
+                'title' => $topic_data['title'],
+                'description' => $topic_data['description'],
             ];
+        } else {
+            $this->addFailure('forum', (string) $instance['title'], 'file_missing');
         }
 
         return $values;
@@ -72,17 +76,21 @@ class Cc13Forum extends Cc13Entities
     /**
      * Store forums using Chamilo 2 entities (no legacy array mapping).
      *
-     * @param mixed $forums
+     * @param mixed                 $forums
+     * @param array<string, string> $fileUrls path inside the package => address of its document
+     *
+     * @return int how many were created
      */
-    public function storeForums($forums)
+    public function storeForums($forums, array $fileUrls = []): int
     {
-        if (empty($forums)) {
-            return true;
+        $forums = array_filter((array) $forums);
+        if ([] === $forums) {
+            return 0;
         }
 
         $em = Container::getEntityManager();
-        $course = api_get_course_entity(api_get_course_int_id());
-        $session = api_get_session_entity(api_get_session_id());
+        $course = Container::getCidReqHelper()->getDoctrineCourseEntity();
+        $session = Container::getCidReqHelper()->getDoctrineSessionEntity();
         $catRepo = Container::getForumCategoryRepository();
         $forumRepo = Container::getForumRepository();
 
@@ -106,7 +114,7 @@ class Cc13Forum extends Cc13Entities
         // --- Create forums in that category ---
         foreach ($forums as $forum) {
             $title = trim((string) ($forum['title'] ?? 'Untitled Topic'));
-            $desc = (string) ($forum['description'] ?? '');
+            $desc = (string) Security::remove_XSS($this->linkPackageFiles((string) ($forum['description'] ?? ''), $fileUrls));
 
             $entity = (new CForum())
                 ->setTitle($title)
@@ -127,7 +135,7 @@ class Cc13Forum extends Cc13Entities
             $em->flush();
         }
 
-        return true;
+        return \count($forums);
     }
 
     /**
@@ -148,7 +156,7 @@ class Cc13Forum extends Cc13Entities
                 $courseEntity->getResourceNode(),
                 $courseEntity,
                 $sessionEntity,
-                api_get_group_entity(0)
+                Container::getCidReqHelper()->getDoctrineGroupEntity()
             );
         }
 
@@ -180,15 +188,15 @@ class Cc13Forum extends Cc13Entities
             $topic_file_path = self::safeResolveInside(Cc1p3Convert::$pathToManifestFolder, (string) $topic_file);
             $topic = null !== $topic_file_path ? $this->loadXmlResource($topic_file_path) : null;
 
-            if (!empty($topic)) {
-                $xpath = Cc1p3Convert::newxPath($topic, Cc1p3Convert::$forumns);
+            if (null !== $topic?->documentElement) {
+                $xpath = new DOMXPath($topic);
 
-                $topic_title = $xpath->query('/dt:topic/dt:title');
+                $topic_title = $xpath->query('/*[local-name()="topic"]/*[local-name()="title"]');
                 $topic_title = ($topic_title->length > 0 && !empty($topic_title->item(0)->nodeValue))
                     ? $topic_title->item(0)->nodeValue
                     : 'Untitled Topic';
 
-                $topic_text_node = $xpath->query('/dt:topic/dt:text');
+                $topic_text_node = $xpath->query('/*[local-name()="topic"]/*[local-name()="text"]');
                 $topic_text = !empty($topic_text_node->item(0)->nodeValue)
                     ? $this->updateSources($topic_text_node->item(0)->nodeValue, \dirname($topic_file))
                     : '';
@@ -198,7 +206,7 @@ class Cc13Forum extends Cc13Entities
                 $topic_data['description'] = $topic_text;
 
                 // Attachments section only if $xpath was defined.
-                $topic_attachments = $xpath->query('/dt:topic/dt:attachments/dt:attachment/@href');
+                $topic_attachments = $xpath->query('/*[local-name()="topic"]/*[local-name()="attachments"]/*[local-name()="attachment"]/@href');
                 if ($topic_attachments && $topic_attachments->length > 0) {
                     $attachment_html = '';
                     foreach ($topic_attachments as $file) {

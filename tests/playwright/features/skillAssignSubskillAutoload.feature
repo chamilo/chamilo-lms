@@ -18,42 +18,37 @@ Feature: Assign a skill through the skills tree
 
   Scenario: Admin creates a structural skill at the first level
     Given I am a platform administrator
-    And I am on "main/skills/skill_create.php"
-    And wait very long for the page to be loaded
-    When I fill in the following:
-      | title      | Cascade structure skill |
-      | short_code | cass                    |
-    # "acquirable" is the id of the checkbox's wrapper, not of the checkbox, and the box is ticked by
-    # default: clicking it unticks it. The scenarios below see the result as "cannot be acquired".
+    And I am on "/admin/skill-definitions/create"
+    And I wait for the element "[name='shortCode']" to appear
+    When I fill in "title" with "Cascade structure skill"
+    And I fill in "shortCode" with "cass"
+    # The box is ticked by default: the scenarios below see this skill as "cannot be acquired".
     And I click the "input[name='acquirable']" element
-    And I press "submit"
-    # The creation redirects to the skills wheel, whose 3D canvas a headless browser may never finish
-    And I am on "main/skills/skill_list.php"
-    Then I wait up to 90 seconds for the element "text=Cascade structure skill" to appear
+    And I press "Save"
+    Then I wait for the element "[data-testid='skill-definition-list']" to appear
+    And I should see "Cascade structure skill"
 
   Scenario: Admin creates a skill under the structural skill
     Given I am a platform administrator
-    And I am on "main/skills/skill_create.php"
-    And wait very long for the page to be loaded
-    When I fill in the following:
-      | title      | Cascade middle skill |
-      | short_code | casm                 |
-    And I select "Cascade structure skill" from "parent_id"
-    And I press "submit"
-    And I am on "main/skills/skill_list.php"
-    Then I wait up to 90 seconds for the element "text=Cascade middle skill" to appear
+    And I remember the id of the skill "Cascade structure skill"
+    And I am on "/admin/skill-definitions/create?parent=SKILL_ID" with the remembered skill id
+    And I wait for the element "[name='shortCode']" to appear
+    When I fill in "title" with "Cascade middle skill"
+    And I fill in "shortCode" with "casm"
+    And I press "Save"
+    Then I wait for the element "[data-testid='skill-definition-list']" to appear
+    And I should see "Cascade middle skill"
 
   Scenario: Admin creates a skill under the middle skill
     Given I am a platform administrator
-    And I am on "main/skills/skill_create.php"
-    And wait very long for the page to be loaded
-    When I fill in the following:
-      | title      | Cascade leaf skill |
-      | short_code | casl               |
-    And I select "Cascade middle skill" from "parent_id"
-    And I press "submit"
-    And I am on "main/skills/skill_list.php"
-    Then I wait up to 90 seconds for the element "text=Cascade leaf skill" to appear
+    And I remember the id of the skill "Cascade middle skill"
+    And I am on "/admin/skill-definitions/create?parent=SKILL_ID" with the remembered skill id
+    And I wait for the element "[name='shortCode']" to appear
+    When I fill in "title" with "Cascade leaf skill"
+    And I fill in "shortCode" with "casl"
+    And I press "Save"
+    Then I wait for the element "[data-testid='skill-definition-list']" to appear
+    And I should see "Cascade leaf skill"
 
   Scenario: Admin turns on the subskill autoload
     Given I am a platform administrator
@@ -140,12 +135,15 @@ Feature: Assign a skill through the skills tree
 
   Scenario: Admin disables the three skills
     Given I am a platform administrator
-    And I am on "main/skills/skill_list.php"
-    And I wait up to 90 seconds for the element "text=Cascade leaf skill" to appear
-    When I click the "a[title='Disable']" icon in the row for "Cascade leaf skill"
-    And I wait up to 90 seconds for the element "text=Cascade middle skill" to appear
-    And I click the "a[title='Disable']" icon in the row for "Cascade middle skill"
-    And I wait up to 90 seconds for the element "text=Cascade structure skill" to appear
-    And I click the "a[title='Disable']" icon in the row for "Cascade structure skill"
-    And I wait for the page to be loaded
-    Then I should not see an error
+    And I am on "/admin/skill-definitions"
+    And I wait up to 90 seconds for the element "[data-testid='skill-definition-list']" to appear
+    When I click the "[data-testid='skill-definition-status']" icon in the row for "Cascade leaf skill"
+    And I press "Yes"
+    Then the row for "Cascade leaf skill" should contain "Disabled"
+    When I click the "[data-testid='skill-definition-status']" icon in the row for "Cascade middle skill"
+    And I press "Yes"
+    Then the row for "Cascade middle skill" should contain "Disabled"
+    When I click the "[data-testid='skill-definition-status']" icon in the row for "Cascade structure skill"
+    And I press "Yes"
+    Then the row for "Cascade structure skill" should contain "Disabled"
+    And I should not see an error

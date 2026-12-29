@@ -144,7 +144,7 @@ watch(
   <nav
     v-if="shouldShowShortcuts && !isLoading && visibleTools.length"
     class="mb-4 flex flex-wrap items-center gap-2 rounded-lg border border-gray-25 bg-white p-2 shadow-sm"
-    aria-label="Course tool shortcuts"
+    :aria-label="$t('Course tool shortcuts')"
   >
     <a
       v-for="courseTool in visibleTools"

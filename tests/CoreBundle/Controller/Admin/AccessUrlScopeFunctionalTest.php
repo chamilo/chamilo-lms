@@ -146,6 +146,7 @@ class AccessUrlScopeFunctionalTest extends WebTestCase
         $client->loginUser($rootAdmin);
         $this->postJson($client, 'POST', '/admin/access-urls-manage-data', [
             'url' => 'https://scope-fn-should-exist-'.uniqid().'.example.org/',
+            'parentId' => $this->getAccessUrl()->getId(),
         ]);
 
         $this->assertResponseStatusCodeSame(201);

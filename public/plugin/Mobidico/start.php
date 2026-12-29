@@ -43,8 +43,8 @@ if (null === $launchUrl) {
         <section class="mx-auto max-w-4xl px-4 py-6">
             <div class="rounded-2xl border border-danger bg-white p-6 shadow-sm">
                 <div class="flex flex-col gap-4 md:flex-row md:items-start">
-                    <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-danger-light">
-                        <span class="mdi mdi-alert-circle-outline text-4xl text-danger" aria-hidden="true"></span>
+                    <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-danger">
+                        <span class="mdi mdi-alert-circle-outline text-4xl text-white" aria-hidden="true"></span>
                     </div>
                     <div class="flex-1">
                         <h2 class="m-0 text-title font-semibold text-gray-90">'.$escape($translate('UnableToLaunchMobidico')).'</h2>

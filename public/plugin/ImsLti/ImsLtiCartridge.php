@@ -43,6 +43,21 @@ class ImsLtiCartridge
             return null;
         }
 
+        return self::extractLaunchUrlFromCartridgeXml($content);
+    }
+
+    /**
+     * Parses blti:launch_url out of already-fetched cartridge XML, and rejects anything whose
+     * scheme isn't http(s). Split out from resolveLaunchUrl() so it can be exercised without a
+     * network fetch, and public for the same reason.
+     *
+     * The XML content is not otherwise trusted: without this check, a non-http(s) (or outright
+     * javascript:) value here would silently bypass the Url() constraint on the tool's
+     * launch_url field (ExternalToolType), which only validates the ORIGINAL value before this
+     * resolution overwrites it.
+     */
+    public static function extractLaunchUrlFromCartridgeXml(string $content): ?string
+    {
         if ('' === $content) {
             return null;
         }
@@ -60,6 +75,12 @@ class ImsLtiCartridge
             return null;
         }
 
-        return (string) $result[0];
+        $launchUrl = (string) $result[0];
+
+        if (!ImsLtiPlugin::isHttpUrl($launchUrl)) {
+            return null;
+        }
+
+        return $launchUrl;
     }
 }

@@ -1,0 +1,6 @@
+<p>{{ 'Your request was rejected.'|trans }}</p>
+{% include '@ChamiloCore/SessionSubscription/_request.html.twig' %}
+{% if request.reason %}
+    <p><strong>{{ 'Reason'|trans }}:</strong> {{ request.reason }}</p>
+{% endif %}
+<p><a href="{{ url }}">{{ 'See my requests'|trans }}</a></p>

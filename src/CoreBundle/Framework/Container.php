@@ -10,6 +10,7 @@ use Chamilo\CoreBundle\Component\Editor\Editor;
 use Chamilo\CoreBundle\Component\Editor\Tiny\TinyEditor;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
+use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\ContainerHelper;
 use Chamilo\CoreBundle\Helpers\PluginHelper;
 use Chamilo\CoreBundle\Helpers\PortfolioCategoryHelper;
@@ -267,6 +268,11 @@ class Container
     public static function getLoginAsAuthorizationChecker(): LoginAsAuthorizationChecker
     {
         return self::$container->get(LoginAsAuthorizationChecker::class);
+    }
+
+    public static function getCidReqHelper(): CidReqHelper
+    {
+        return self::$container->get(CidReqHelper::class);
     }
 
     public static function getCourseSettingsManager(): SettingsCourseManager

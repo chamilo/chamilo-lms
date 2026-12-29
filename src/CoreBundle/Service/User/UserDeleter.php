@@ -14,6 +14,7 @@ use Chamilo\CoreBundle\Event\UserDeletedEvent;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use TicketManager;
 
@@ -29,6 +30,8 @@ final class UserDeleter
         private readonly UserRepository $userRepository,
         private readonly UserHelper $userHelper,
         private readonly EventDispatcherInterface $eventDispatcher,
+        #[Autowire('%deny_delete_users%')]
+        private readonly bool $denyDeleteUsers,
     ) {}
 
     /**
@@ -36,7 +39,7 @@ final class UserDeleter
      */
     public function canDelete(int $userId): bool
     {
-        if ($userId <= 0 || api_get_env_variable('DENY_DELETE_USERS', false)) {
+        if ($userId <= 0 || $this->denyDeleteUsers) {
             return false;
         }
 
@@ -72,7 +75,12 @@ final class UserDeleter
 
         $deleteType = $destroy ? UserDeletedEvent::DELETE_TYPE_HARD : UserDeletedEvent::DELETE_TYPE_SOFT;
         if (!$destroy) {
-            $data = ['user' => $user, 'deleteType' => $deleteType];
+            $data = [
+                'user' => $user,
+                'deleteType' => $deleteType,
+                'userId' => $userId,
+                'actorId' => $this->userHelper->getCurrentId(),
+            ];
             $this->eventDispatcher->dispatch(new UserDeletedEvent($data, AbstractEvent::TYPE_PRE), Events::USER_DELETED);
             $this->userRepository->deleteUser($user);
             $this->eventDispatcher->dispatch(new UserDeletedEvent($data, AbstractEvent::TYPE_POST), Events::USER_DELETED);

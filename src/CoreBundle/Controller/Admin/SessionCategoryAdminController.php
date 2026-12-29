@@ -14,6 +14,7 @@ use Chamilo\CoreBundle\Entity\SessionCategory;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\DateTimeHelper;
 use Chamilo\CoreBundle\Helpers\RowLock;
 use Chamilo\CoreBundle\Helpers\SessionAccessHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
@@ -94,7 +95,7 @@ final class SessionCategoryAdminController extends AbstractController
     public function form(int $id, Request $request): JsonResponse
     {
         $url = $this->scope($request);
-        $row = $id ? $this->category($id, $url) : ['id' => 0, 'title' => '', 'date_start' => substr((string) api_get_local_time(), 0, 10), 'date_end' => null];
+        $row = $id ? $this->category($id, $url) : ['id' => 0, 'title' => '', 'date_start' => substr(DateTimeHelper::localTimeYmdHis(), 0, 10), 'date_end' => null];
         $members = $id ? $this->members($id) : [];
 
         return $this->response(['fields' => $row, 'revision' => $id ? $this->revision($row, $members) : null, 'canList' => $this->canList()]);
@@ -314,7 +315,7 @@ final class SessionCategoryAdminController extends AbstractController
         if (!$actor instanceof User || !$actor->isActive() || !$url instanceof AccessUrl || null === $url->getId()
             || !$this->urls->isUrlActiveForUser($url, $actor)
             || ($this->urls->count([]) > 1 && $url->getUrl() !== $request->getSchemeAndHttpHost().'/')
-            || api_get_user_id() !== $actor->getId() || api_get_current_access_url_id() !== $url->getId()
+            || !$this->accessUrls->isLegacyContextOf($actor, $url)
             || !$this->userHelper->isPlatformAdmin(true) || ($requireList && !$this->canList())
         ) {
             throw $this->createAccessDeniedException();

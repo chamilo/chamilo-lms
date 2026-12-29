@@ -3,6 +3,7 @@
 
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
 use Chamilo\CoreBundle\Helpers\ChamiloHelper;
 use Chamilo\CoreBundle\Helpers\DiskUsageHelper;
 
@@ -86,20 +87,50 @@ switch ($action) {
         echo json_encode(['labels' => $labels, 'data' => $data]);
         exit;
     case 'add_student_to_boss':
+        if ('POST' !== ($_SERVER['REQUEST_METHOD'] ?? '')) {
+            http_response_code(405);
+            exit;
+        }
+
         $studentId = isset($_GET['student_id']) ? (int) $_GET['student_id'] : 0;
         $bossId = isset($_GET['boss_id']) ? (int) $_GET['boss_id'] : 0;
 
-        if ($studentId && $bossId) {
+        // This is a genuine edit of the student's own account (their boss list is replaced), and a
+        // grant of access to the boss: both must pass the same canEditUser() rule UserVoter::EDIT
+        // already applies elsewhere, not just "some URL I manage" by id -- isUserManaged() alone
+        // would miss, for instance, that only an unrestricted admin may act on another
+        // ROLE_GLOBAL_ADMIN. Missing/invalid ids resolve to no entity and so fail closed.
+        $currentUserEntity = api_get_user_entity(api_get_user_id());
+        $accessUrlScopeHelper = Container::$container->get(AccessUrlScopeHelper::class);
+        $studentEntity = $studentId ? api_get_user_entity($studentId) : null;
+        $bossEntity = $bossId ? api_get_user_entity($bossId) : null;
+        $studentIsManaged = $currentUserEntity && $studentEntity
+            && $accessUrlScopeHelper->canEditUser($currentUserEntity, $studentEntity);
+        $bossIsManaged = $currentUserEntity && $bossEntity
+            && $accessUrlScopeHelper->canEditUser($currentUserEntity, $bossEntity);
+
+        if ($studentId && $bossId && $studentIsManaged && $bossIsManaged) {
             UserManager::subscribeUserToBossList($studentId, [$bossId], true);
         }
 
-        echo Statistics::getBossTable($bossId);
+        echo $bossIsManaged ? Statistics::getBossTable($bossId) : '';
         exit;
         break;
     case 'get_user_session':
         $list = [];
 
         $urlList = Container::getAccessUrlRepository()->findAll($order);
+        // An admin of one access URL (or one subtree, in a hierarchy) must only see that URL's (or
+        // subtree's) own sessions here, not every portal's -- only a genuinely unrestricted admin
+        // sees them all.
+        $currentUserEntity = api_get_user_entity(api_get_user_id());
+        if ($currentUserEntity) {
+            $accessUrlScopeHelper = Container::$container->get(AccessUrlScopeHelper::class);
+            $urlList = array_filter(
+                $urlList,
+                fn ($url) => $accessUrlScopeHelper->isUrlManaged($currentUserEntity, (int) $url->getId())
+            );
+        }
         $sessionUrl = api_get_path(WEB_CODE_PATH).'session/resume_session.php?id_session=';
 
         $start = isset($_GET['start']) ? Database::escape_string(api_get_utc_datetime($_GET['start'])) : api_get_utc_datetime();

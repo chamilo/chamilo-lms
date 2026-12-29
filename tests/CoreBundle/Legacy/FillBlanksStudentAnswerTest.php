@@ -115,6 +115,21 @@ final class FillBlanksStudentAnswerTest extends KernelTestCase
         self::assertFalse(FillBlanks::isStudentAnswerGood('le vin', $menu, true));
     }
 
+    public function testTheCaseOfAnAccentedLetterDoesNotCountWhenTheCaseIsIgnored(): void
+    {
+        self::assertTrue(FillBlanks::isStudentAnswerGood('École', 'école', false, true));
+        self::assertTrue(FillBlanks::isStudentAnswerGood('École', 'maison||école', false, true));
+        self::assertFalse(FillBlanks::isStudentAnswerGood('École', 'école'));
+    }
+
+    public function testAMenuOptionWithCapitalsIsCorrectWhenTheCaseIsIgnored(): void
+    {
+        // The form sends the hash of the option as it is written.
+        self::assertTrue(FillBlanks::isStudentAnswerGood(sha1('Été'), 'Été|Hiver', false, true));
+        self::assertFalse(FillBlanks::isStudentAnswerGood(sha1('Hiver'), 'Été|Hiver', false, true));
+        self::assertTrue(FillBlanks::isStudentAnswerGood('Été', 'Été|Hiver', true, true));
+    }
+
     public function testTheCorrectionPageShowsTheAnswerAsText(): void
     {
         $payload = '<img src=x onerror=alert(1)>';
@@ -134,8 +149,8 @@ final class FillBlanksStudentAnswerTest extends KernelTestCase
 
     private function save(string $answer, int $separator): string
     {
-        $start = FillBlanks::getStartSeparator($separator);
-        $end = FillBlanks::getEndSeparator($separator);
+        $start = FillBlanks::getStartSeparator((string) $separator);
+        $end = FillBlanks::getEndSeparator((string) $separator);
         $info = FillBlanks::getAnswerInfo(
             '<p>One '.$start.'Paris'.$end.' two '.$start.'Lima'.$end.' end</p>::1,1:200,200:'.$separator.'@'
         );

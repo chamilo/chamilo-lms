@@ -10,7 +10,7 @@
  * A class is reported when its colour part starts with a theme colour or a default
  * Tailwind colour name but does not resolve in the theme (e.g. `text-red-700`,
  * `bg-gray-100`, `text-danger-dark`), or when it carries an opacity modifier
- * (`bg-danger/10`): the palette names its tints (`bg-danger-light`, `border-danger-border`,
+ * (`bg-danger/10`): the palette names its variants (`border-danger-border`, `bg-support-1`,
  * `bg-overlay`), so a class never picks its own opacity.
  *
  * Burn-down tool, not a merge gate: a manual command, not wired into CI (like
@@ -225,7 +225,7 @@ console.log("\nMost used:")
   .forEach(([name, count]) => console.log(`  ${String(count).padStart(5)}  ${name}`))
 
 console.log(`\n[tailwind-classes] ${totalHits} occurrence(s) of ${totals.size} class(es) in ${report.length} file(s)`)
-console.log("These colours are not in the palette of tailwind.config.js. Use its colours and named tints")
-console.log("instead, e.g. bg-danger-light border-danger-border text-danger for bg-red-50 border-red-200")
-console.log("text-red-700 or for bg-danger/10 border-danger/30, and bg-overlay for a veil.")
+console.log("These colours are not in the palette of tailwind.config.js. Use its colours and named")
+console.log("variants instead, e.g. bg-danger text-white for a notice, border-danger-border for border-red-200 or")
+console.log("border-danger/30, bg-support-1 for a selected item, and bg-overlay for a veil.")
 process.exit(1)

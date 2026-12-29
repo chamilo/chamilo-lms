@@ -176,7 +176,7 @@ final class CourseAddController extends AbstractController
     {
         [$actor, $url] = $this->scope();
         // Plugin and example-content writers still consume the session context.
-        if (api_get_user_id() !== $actor->getId() || api_get_current_access_url_id() !== $url->getId()) {
+        if (!$this->accessUrls->isLegacyContextOf($actor, $url)) {
             throw new AccessDeniedHttpException('The authenticated user and legacy creation context do not match.');
         }
         $payload = $request->request;

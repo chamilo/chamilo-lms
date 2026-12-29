@@ -240,7 +240,7 @@
             v-for="question in reviewQuestionList"
             :key="`review-question-${question.id}`"
             class="flex items-start gap-3 rounded-lg border border-gray-20 p-3 text-sm text-gray-90"
-            :class="question.isAnswered ? 'bg-white' : 'border-danger-border bg-danger-light text-gray-90'"
+            :class="question.isAnswered ? 'bg-white' : 'border-danger bg-white'"
           >
             <BaseCheckbox
               v-if="isReviewAnswersEnabled"
@@ -418,12 +418,13 @@
             </div>
           </div>
 
-          <div
+          <BaseMessage
             v-if="questionFeedbackReportSuccessQuestionId === Number(question.id)"
-            class="mb-4 rounded-lg border border-success-border bg-success-light px-3 py-2 text-sm text-gray-90"
+            class="mb-4"
+            type="success"
           >
             {{ t("Your report was sent to the teacher.") }}
-          </div>
+          </BaseMessage>
 
           <div
             v-if="answers[question.id]"
@@ -655,8 +656,8 @@
                       class="min-h-[3.25rem] rounded-lg border border-dashed px-3 py-2 text-start text-sm transition"
                       :class="
                         selectedMatchingOptionId(question, prompt.id)
-                          ? 'border-primary bg-primary-light text-gray-90'
-                          : 'border-gray-30 bg-gray-15 text-gray-90 hover:border-primary hover:bg-primary-light'
+                          ? 'border-primary bg-support-1 text-gray-90'
+                          : 'border-gray-30 bg-gray-15 text-gray-90 hover:border-primary hover:bg-support-1'
                       "
                       @click="assignSelectedMatchingOption(question, prompt.id)"
                     >
@@ -774,7 +775,7 @@
                   >
                     <div class="flex min-w-0 flex-1 items-start gap-3">
                       <span
-                        class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary-light text-sm font-semibold text-gray-90"
+                        class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-support-1 text-sm font-semibold text-gray-90"
                       >
                         {{ index + 1 }}
                       </span>
@@ -823,7 +824,7 @@
                   <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                     <div class="flex min-w-0 flex-1 items-start gap-3">
                       <span
-                        class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary-light text-sm font-semibold text-gray-90"
+                        class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-support-1 text-sm font-semibold text-gray-90"
                       >
                         {{ index + 1 }}
                       </span>
@@ -1312,7 +1313,7 @@
                     >
                       <polygon
                         v-if="hotspotPlacedPoints(question).length >= 3"
-                        class="fill-primary-light stroke-primary"
+                        class="fill-support-1 stroke-primary"
                         :points="hotspotDelineationSvgPoints(question)"
                         stroke-linejoin="round"
                         stroke-width="3"
@@ -1390,7 +1391,7 @@
                         class="w-full rounded-lg border px-3 py-2 text-start text-sm transition hover:bg-gray-10"
                         :class="
                           Number(answers[question.id].selectedHotspotAnswerId) === Number(zone.id)
-                            ? 'border-primary bg-primary-light text-gray-90'
+                            ? 'border-primary bg-support-1 text-gray-90'
                             : 'border-gray-20 text-gray-90'
                         "
                         type="button"
@@ -1475,7 +1476,7 @@
 
           <div
             v-if="showReviewLaterOption(question) && (!isReadingQuestion(question) || isReadingComplete(question))"
-            class="mt-4 rounded-lg border border-info-border bg-support-1 p-3 text-sm text-support-4"
+            class="mt-4 rounded-lg border border-info bg-support-1 p-3 text-sm text-support-4"
           >
             <BaseCheckbox
               :id="`exercise-review-later-${question.id}`"
@@ -1567,7 +1568,7 @@
 
         <div
           v-if="requiresSavedAnswerConfirmation"
-          class="rounded-xl border border-info-border bg-support-1 p-4 text-sm text-support-4"
+          class="rounded-xl border border-info bg-support-1 p-4 text-sm text-support-4"
         >
           <BaseCheckbox
             id="exercise-confirm-saved-answers"
@@ -1666,15 +1667,16 @@
         </div>
       </form>
 
-      <section
+      <BaseMessage
         v-if="canManage && isPreviewFinished"
-        class="space-y-4 rounded-xl border border-success-border bg-success-light p-5 text-sm text-gray-90 shadow-sm"
+        type="success"
+        variant="card"
       >
-        <div class="space-y-1">
+        <div class="mb-4 space-y-1">
           <h2 class="text-xl font-semibold text-gray-90">
             {{ t("Preview") }}
           </h2>
-          <p class="font-medium text-success">
+          <p class="font-medium">
             {{ t("Attempt finished") }}
           </p>
           <p>
@@ -1699,7 +1701,7 @@
             type="tertiary-alternative"
           />
         </div>
-      </section>
+      </BaseMessage>
     </template>
 
     <BaseDialog
@@ -2063,7 +2065,9 @@ const usesPagedNavigation = computed(() => {
   return true === settings.value.oneQuestionPerPage
 })
 
-const hasRuntimeQuestions = computed(() => questions.value.length > 0)
+// The server keeps the questions back until there is an open attempt
+const areQuestionsHidden = ref(false)
+const hasRuntimeQuestions = computed(() => areQuestionsHidden.value || questions.value.length > 0)
 
 const showLegacyRuntimeFallback = computed(() => {
   return (
@@ -3092,6 +3096,7 @@ async function loadRuntime() {
     description.value = response.description || ""
     settings.value = response.settings || {}
     questions.value = Array.isArray(response.questions) ? response.questions : []
+    areQuestionsHidden.value = true === response.questionsHidden
     legacyUrls.value = response.legacyUrls || {}
     questionCount.value = Number(response.questionCount || questions.value.length)
     totalScore.value = Number(response.totalScore || 0)
@@ -3145,11 +3150,23 @@ async function startAttempt() {
   try {
     const response = await exerciseService.startExerciseAttempt({ exerciseId }, getContextParams(), exerciseId)
     if (response.success) {
-      if (response.attemptId && !response.usesLegacyRuntime && questions.value.some(isCalculatedQuestion)) {
+      if (
+        response.attemptId &&
+        !response.usesLegacyRuntime &&
+        (areQuestionsHidden.value || questions.value.some(isCalculatedQuestion))
+      ) {
         const runtime = await exerciseService.getExerciseRuntime(
           { ...getContextParams(), attemptId: response.attemptId },
           exerciseId,
         )
+        if (areQuestionsHidden.value) {
+          settings.value = runtime.settings || {}
+          questions.value = Array.isArray(runtime.questions) ? runtime.questions : []
+          questionCount.value = Number(runtime.questionCount || questions.value.length)
+          totalScore.value = Number(runtime.totalScore || 0)
+          areQuestionsHidden.value = false
+          scheduleRuntimeHtmlEnhancement()
+        }
         const calculatedById = new Map(
           (runtime.questions || []).filter(isCalculatedQuestion).map((question) => [question.id, question.calculated]),
         )
@@ -3583,12 +3600,13 @@ function isRuntimeFeedbackMode() {
   return [1, 3, 4].includes(Number(settings.value.feedbackType || 0))
 }
 
-// In the pop-up mode an answer is final once its result was shown. The server enforces it, except for the questions
-// without an immediate result: the ones left empty and the ones that a teacher corrects.
+// An answer is final once its result was shown. The server enforces it, except for the questions without an immediate
+// result: the ones left empty and the ones that a teacher corrects. In the direct mode (1) the scenario can ask to
+// answer again, which only the server knows.
 function isAnswerLocked(question) {
   return (
     !canManage.value &&
-    Number(settings.value.feedbackType || 0) === 3 &&
+    [3, 4].includes(Number(settings.value.feedbackType || 0)) &&
     savedQuestionIds.value.has(Number(question.id)) &&
     !isOpenQuestion(question) &&
     !isAnnotationQuestion(question) &&
@@ -3637,14 +3655,14 @@ function feedbackStatusClass(feedback) {
   const status = feedback?.status || ""
 
   if (status === "correct") {
-    return "border-success-border bg-success-light text-gray-90"
+    return "border-success bg-white text-gray-90"
   }
 
   if (status === "partial" || status === "pending") {
-    return "border-warning-border bg-warning-light text-gray-90"
+    return "border-warning bg-white text-gray-90"
   }
 
-  return "border-danger-border bg-danger-light text-gray-90"
+  return "border-danger bg-white text-gray-90"
 }
 
 function formatScore(value) {
@@ -3754,14 +3772,14 @@ function matchingOptionButtonClass(question, optionId) {
   const isAssigned = isMatchingOptionAssigned(question, safeOptionId)
 
   if (isSelected) {
-    return "border-primary bg-primary-light text-gray-90"
+    return "border-primary bg-support-1 text-gray-90"
   }
 
   if (isAssigned) {
     return "border-gray-25 bg-white text-gray-90 opacity-70 hover:border-primary"
   }
 
-  return "border-gray-30 bg-white text-gray-90 hover:border-primary hover:bg-primary-light"
+  return "border-gray-30 bg-white text-gray-90 hover:border-primary hover:bg-support-1"
 }
 
 function selectMatchingOption(question, optionId) {

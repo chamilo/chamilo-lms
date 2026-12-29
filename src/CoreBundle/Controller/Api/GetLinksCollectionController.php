@@ -6,35 +6,26 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Controller\Api;
 
-use Chamilo\CoreBundle\Entity\Course;
-use Chamilo\CoreBundle\Entity\Session;
+use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CourseBundle\Entity\CLink;
 use Chamilo\CourseBundle\Entity\CLinkCategory;
 use Chamilo\CourseBundle\Repository\CLinkCategoryRepository;
 use Chamilo\CourseBundle\Repository\CLinkRepository;
-use Doctrine\ORM\EntityManager;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 class GetLinksCollectionController extends BaseResourceFileAction
 {
-    public function __invoke(Request $request, CLinkRepository $repo, EntityManager $em, CLinkCategoryRepository $repoCategory): Response
+    public function __invoke(Request $request, CLinkRepository $repo, CLinkCategoryRepository $repoCategory, CidReqHelper $cidReqHelper): Response
     {
-        $params = $request->query->all();
-        $cid = $params['cid'] ?? null;
-        $sid = $params['sid'] ?? null;
-        $course = null;
-        $session = null;
+        // cid/sid travel in the query, so CidReqListener has already resolved the course (from
+        // either `cid` or the legacy `cidReq`) and the operation security required course
+        // membership for it. Read the authorized course/session from the helper instead of
+        // re-parsing the raw query, or a `cidReq`-only request would leak every course's links.
+        $course = $cidReqHelper->requireDoctrineCourseEntity();
+        $session = $cidReqHelper->getDoctrineSessionEntity();
         $dataResponse = [];
-
-        if ($cid) {
-            $course = $em->getRepository(Course::class)->find($cid);
-        }
-
-        if ($sid) {
-            $session = $em->getRepository(Session::class)->find($sid);
-        }
 
         $qb = $repo->getResourcesByCourse($course, $session, null, null, true, true);
         $qb->andWhere('resource.category = 0 OR resource.category is null');

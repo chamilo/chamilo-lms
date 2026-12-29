@@ -656,7 +656,7 @@ async function importTerms() {
 
   const terms = parseGlossaryTerms(generatedText.value)
   if (terms.length === 0) {
-    notification.showErrorNotification("No valid terms detected. Ensure each term is followed by its definition.")
+    notification.showErrorNotification(t("No valid terms detected. Ensure each term is followed by its definition."))
     isBusy.value = false
     return
   }
@@ -694,9 +694,9 @@ async function importTerms() {
   importProgress.value = null
 
   if (created > 0) {
-    notification.showSuccessNotification("Glossary terms imported.")
+    notification.showSuccessNotification(t("Glossary terms imported."))
   } else {
-    notification.showErrorNotification("No terms were imported.")
+    notification.showErrorNotification(t("No terms were imported."))
   }
 
   isBusy.value = false

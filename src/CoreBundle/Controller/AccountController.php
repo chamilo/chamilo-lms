@@ -359,31 +359,4 @@ class AccountController extends BaseController
 
         return false === $pt ? '' : (string) $pt;
     }
-
-    /**
-     * Validate the password against the same requirements as the client-side validation.
-     */
-    private function validatePassword(string $password): array
-    {
-        $errors = [];
-        $minRequirements = Security::getPasswordRequirements()['min'];
-
-        if (\strlen($password) < $minRequirements['length']) {
-            $errors[] = $this->translator->trans('Password must be at least %length% characters long.', ['%length%' => $minRequirements['length']]);
-        }
-        if ($minRequirements['lowercase'] > 0 && !preg_match('/[a-z]/', $password)) {
-            $errors[] = $this->translator->trans('Password must contain at least %count% lowercase characters.', ['%count%' => $minRequirements['lowercase']]);
-        }
-        if ($minRequirements['uppercase'] > 0 && !preg_match('/[A-Z]/', $password)) {
-            $errors[] = $this->translator->trans('Password must contain at least %count% uppercase characters.', ['%count%' => $minRequirements['uppercase']]);
-        }
-        if ($minRequirements['numeric'] > 0 && !preg_match('/[0-9]/', $password)) {
-            $errors[] = $this->translator->trans('Password must contain at least %count% numerical (0-9) characters.', ['%count%' => $minRequirements['numeric']]);
-        }
-        if ($minRequirements['specials'] > 0 && !preg_match('/[\W]/', $password)) {
-            $errors[] = $this->translator->trans('Password must contain at least %count% special characters.', ['%count%' => $minRequirements['specials']]);
-        }
-
-        return $errors;
-    }
 }

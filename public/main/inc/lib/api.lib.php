@@ -13,6 +13,7 @@ use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Enums\ObjectIcon;
 use Chamilo\CoreBundle\Exception\NotAllowedException;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Security\PasswordPolicyValidator;
 use Chamilo\CoreBundle\Helpers\MailHelper;
 use Chamilo\CoreBundle\Helpers\PermissionHelper;
 use Chamilo\CoreBundle\Helpers\PluginHelper;
@@ -2393,72 +2394,21 @@ function api_generate_password(int $length = 8, $useRequirements = true): string
  */
 function api_check_password($password)
 {
-    $passwordRequirements = Security::getPasswordRequirements();
+    $errors = Container::$container->get(PasswordPolicyValidator::class)->validate((string) $password);
 
-    $minLength = $passwordRequirements['min']['length'];
-    $minNumbers = $passwordRequirements['min']['numeric'];
-    // Optional
-    $minLowerCase = $passwordRequirements['min']['lowercase'];
-    $minUpperCase = $passwordRequirements['min']['uppercase'];
-
-    $minLetters = $minLowerCase + $minUpperCase;
-    $passwordLength = api_strlen($password);
-
-    $conditions = [
-        'min_length' => $passwordLength >= $minLength,
-    ];
-
-    $digits = 0;
-    $lowerCase = 0;
-    $upperCase = 0;
-
-    for ($i = 0; $i < $passwordLength; $i++) {
-        $currentCharacterCode = api_ord(api_substr($password, $i, 1));
-        if ($currentCharacterCode >= 65 && $currentCharacterCode <= 90) {
-            $upperCase++;
-        }
-
-        if ($currentCharacterCode >= 97 && $currentCharacterCode <= 122) {
-            $lowerCase++;
-        }
-        if ($currentCharacterCode >= 48 && $currentCharacterCode <= 57) {
-            $digits++;
-        }
+    if ([] === $errors) {
+        return true;
     }
 
-    // Min number of digits
-    $conditions['min_numeric'] = $digits >= $minNumbers;
+    Display::addFlash(
+        Display::return_message(
+            get_lang('The new password does not match the minimum security requirements').'<br />'.implode('<br />', $errors),
+            'warning',
+            false
+        )
+    );
 
-    if (!empty($minUpperCase)) {
-        // Uppercase
-        $conditions['min_uppercase'] = $upperCase >= $minUpperCase;
-    }
-
-    if (!empty($minLowerCase)) {
-        // Lowercase
-        $conditions['min_lowercase'] = $upperCase >= $minLowerCase;
-    }
-
-    // Min letters
-    $letters = $upperCase + $lowerCase;
-    $conditions['min_letters'] = $letters >= $minLetters;
-
-    $isPasswordOk = true;
-    foreach ($conditions as $condition) {
-        if (false === $condition) {
-            $isPasswordOk = false;
-            break;
-        }
-    }
-
-    if (false === $isPasswordOk) {
-        $output = get_lang('The new password does not match the minimum security requirements').'<br />';
-        $output .= Security::getPasswordRequirementsToString($conditions);
-
-        Display::addFlash(Display::return_message($output, 'warning', false));
-    }
-
-    return $isPasswordOk;
+    return false;
 }
 
 /**

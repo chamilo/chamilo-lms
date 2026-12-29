@@ -12,6 +12,8 @@ use Chamilo\CoreBundle\Entity\SettingsCurrent;
 use Chamilo\CoreBundle\Settings\SecuritySettingsSchema;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Doctrine\ORM\EntityRepository;
+use Doctrine\ORM\Query;
+use Doctrine\ORM\QueryBuilder;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -67,8 +69,8 @@ final class OpenBadge3SelfServiceSettingsTest extends TestCase
     private function manager(AccessUrl $main, AccessUrl $child, array $mainRows, array $childRows): SettingsManager
     {
         $repository = $this->createStub(EntityRepository::class);
-        $repository->method('findBy')->willReturnCallback(
-            static fn (array $criteria): array => $main === ($criteria['url'] ?? null) ? $mainRows : $childRows,
+        $repository->method('createQueryBuilder')->willReturnCallback(
+            fn (): QueryBuilder => $this->queryBuilder([$main->getId() => $mainRows, $child->getId() => $childRows]),
         );
         $manager = (new ReflectionClass(SettingsManager::class))->newInstanceWithoutConstructor();
         (new ReflectionProperty(SettingsManager::class, 'repository'))->setValue($manager, $repository);
@@ -76,6 +78,41 @@ final class OpenBadge3SelfServiceSettingsTest extends TestCase
         $manager->setUrl($child);
 
         return $manager;
+    }
+
+    /**
+     * @param array<int, list<SettingsCurrent>> $rowsByPortal
+     */
+    private function queryBuilder(array $rowsByPortal): QueryBuilder
+    {
+        $portalId = 0;
+        $query = $this->createStub(Query::class);
+        $query->method('getArrayResult')->willReturnCallback(
+            static function () use (&$portalId, $rowsByPortal): array {
+                return array_map(static fn (SettingsCurrent $row): array => [
+                    'variable' => $row->getVariable(),
+                    'category' => $row->getCategory(),
+                    'selectedValue' => $row->getSelectedValue(),
+                    'accessUrlChangeable' => $row->getAccessUrlChangeable(),
+                    'accessUrlLocked' => $row->getAccessUrlLocked(),
+                ], $rowsByPortal[$portalId]);
+            },
+        );
+        $queryBuilder = $this->createStub(QueryBuilder::class);
+        $queryBuilder->method('select')->willReturnSelf();
+        $queryBuilder->method('andWhere')->willReturnSelf();
+        $queryBuilder->method('setParameter')->willReturnCallback(
+            static function (string $name, mixed $value) use (&$portalId, $queryBuilder): QueryBuilder {
+                if ('url' === $name) {
+                    $portalId = $value;
+                }
+
+                return $queryBuilder;
+            },
+        );
+        $queryBuilder->method('getQuery')->willReturn($query);
+
+        return $queryBuilder;
     }
 
     private function assertEffective(SettingsManager $manager, array $expected): void

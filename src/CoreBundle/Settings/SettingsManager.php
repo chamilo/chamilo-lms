@@ -771,6 +771,29 @@ class SettingsManager implements SettingsManagerInterface
     }
 
     /**
+     * Reads settings as plain rows: as entities, the hundreds of settings would stay managed, and every later flush()
+     * would check each of them for changes.
+     *
+     * @return list<array{variable: string, category: ?string, selectedValue: ?string, accessUrlChangeable: int, accessUrlLocked: int}>
+     */
+    private function findSettingRows(?AccessUrl $url, ?string $category = null): array
+    {
+        $qb = $this->repository->createQueryBuilder('s')
+            ->select('s.variable', 's.category', 's.selectedValue', 's.accessUrlChangeable', 's.accessUrlLocked')
+        ;
+
+        if (null !== $url) {
+            $qb->andWhere('s.url = :url')->setParameter('url', (int) $url->getId());
+        }
+
+        if (null !== $category) {
+            $qb->andWhere('s.category = :category')->setParameter('category', $category);
+        }
+
+        return $qb->getQuery()->getArrayResult();
+    }
+
+    /**
      * Load parameter from database (effective values).
      *
      * @param string $namespace
@@ -782,15 +805,13 @@ class SettingsManager implements SettingsManagerInterface
         $this->ensureUrlResolved();
 
         $parameters = [];
-        $criteria = ['category' => $namespace];
 
         // Legacy single-URL: return raw category settings.
         if (null === $this->url) {
-            $rows = $this->repository->findBy($criteria);
+            $rows = $this->findSettingRows(null, $namespace);
 
-            /** @var SettingsCurrent $parameter */
             foreach ($rows as $parameter) {
-                $parameters[$parameter->getVariable()] = $parameter->getSelectedValue();
+                $parameters[$parameter['variable']] = $parameter['selectedValue'];
             }
 
             return $this->normalizeHrmParameters($parameters, $namespace);
@@ -798,11 +819,10 @@ class SettingsManager implements SettingsManagerInterface
 
         // Main URL: return only current URL rows.
         if ($this->isMainUrlContext()) {
-            $rows = $this->repository->findBy($criteria + ['url' => $this->url]);
+            $rows = $this->findSettingRows($this->url, $namespace);
 
-            /** @var SettingsCurrent $parameter */
             foreach ($rows as $parameter) {
-                $parameters[$parameter->getVariable()] = $parameter->getSelectedValue();
+                $parameters[$parameter['variable']] = $parameter['selectedValue'];
             }
 
             return $this->normalizeHrmParameters($parameters, $namespace);
@@ -812,31 +832,27 @@ class SettingsManager implements SettingsManagerInterface
         $mainUrl = $this->getMainUrlEntity();
         if (null === $mainUrl) {
             // Fallback: restrict to current URL if main URL cannot be resolved.
-            $rows = $this->repository->findBy($criteria + ['url' => $this->url]);
+            $rows = $this->findSettingRows($this->url, $namespace);
 
-            /** @var SettingsCurrent $parameter */
             foreach ($rows as $parameter) {
-                $parameters[$parameter->getVariable()] = $parameter->getSelectedValue();
+                $parameters[$parameter['variable']] = $parameter['selectedValue'];
             }
 
             return $this->normalizeHrmParameters($parameters, $namespace);
         }
 
-        /** @var SettingsCurrent[] $mainRows */
-        $mainRows = $this->repository->findBy($criteria + ['url' => $mainUrl]);
-
-        /** @var SettingsCurrent[] $currentRows */
-        $currentRows = $this->repository->findBy($criteria + ['url' => $this->url]);
+        $mainRows = $this->findSettingRows($mainUrl, $namespace);
+        $currentRows = $this->findSettingRows($this->url, $namespace);
 
         $mainValueByVar = [];
         $changeableByVar = [];
         $lockedByVar = [];
 
         foreach ($mainRows as $row) {
-            $var = $row->getVariable();
-            $mainValueByVar[$var] = $row->getSelectedValue();
-            $changeableByVar[$var] = (int) $row->getAccessUrlChangeable();
-            $lockedByVar[$var] = (int) $row->getAccessUrlLocked();
+            $var = $row['variable'];
+            $mainValueByVar[$var] = $row['selectedValue'];
+            $changeableByVar[$var] = (int) $row['accessUrlChangeable'];
+            $lockedByVar[$var] = (int) $row['accessUrlLocked'];
         }
 
         // OB3 self-service require an explicit opt-in on each portal.
@@ -848,7 +864,7 @@ class SettingsManager implements SettingsManagerInterface
 
         // Override only for changeable variables AND not locked on main
         foreach ($currentRows as $row) {
-            $var = $row->getVariable();
+            $var = $row['variable'];
 
             $isLocked = isset($lockedByVar[$var]) && 1 === (int) $lockedByVar[$var];
             if ($isLocked) {
@@ -857,7 +873,7 @@ class SettingsManager implements SettingsManagerInterface
 
             $isChangeable = !isset($changeableByVar[$var]) || 1 === (int) $changeableByVar[$var];
             if ($isChangeable) {
-                $parameters[$var] = $row->getSelectedValue();
+                $parameters[$var] = $row['selectedValue'];
             }
         }
 
@@ -872,11 +888,10 @@ class SettingsManager implements SettingsManagerInterface
 
         // Single URL mode: keep original behaviour.
         if (null === $this->url) {
-            $all = $this->repository->findAll();
+            $all = $this->findSettingRows(null);
 
-            /** @var SettingsCurrent $parameter */
             foreach ($all as $parameter) {
-                $parameters[$parameter->getCategory()][$parameter->getVariable()] = $parameter->getSelectedValue();
+                $parameters[$parameter['category']][$parameter['variable']] = $parameter['selectedValue'];
             }
 
             return $this->normalizeHrmCategoryParameters($parameters);
@@ -884,11 +899,10 @@ class SettingsManager implements SettingsManagerInterface
 
         // Main URL: only return current URL rows.
         if ($this->isMainUrlContext()) {
-            $all = $this->repository->findBy(['url' => $this->url]);
+            $all = $this->findSettingRows($this->url);
 
-            /** @var SettingsCurrent $parameter */
             foreach ($all as $parameter) {
-                $parameters[$parameter->getCategory()][$parameter->getVariable()] = $parameter->getSelectedValue();
+                $parameters[$parameter['category']][$parameter['variable']] = $parameter['selectedValue'];
             }
 
             return $this->normalizeHrmCategoryParameters($parameters);
@@ -897,41 +911,37 @@ class SettingsManager implements SettingsManagerInterface
         // Sub-URL: merge main + current according to access_url_changeable/access_url_locked on main.
         $mainUrl = $this->getMainUrlEntity();
         if (null === $mainUrl) {
-            $all = $this->repository->findBy(['url' => $this->url]);
+            $all = $this->findSettingRows($this->url);
 
-            /** @var SettingsCurrent $parameter */
             foreach ($all as $parameter) {
-                $parameters[$parameter->getCategory()][$parameter->getVariable()] = $parameter->getSelectedValue();
+                $parameters[$parameter['category']][$parameter['variable']] = $parameter['selectedValue'];
             }
 
             return $this->normalizeHrmCategoryParameters($parameters);
         }
 
-        /** @var SettingsCurrent[] $mainRows */
-        $mainRows = $this->repository->findBy(['url' => $mainUrl]);
-
-        /** @var SettingsCurrent[] $currentRows */
-        $currentRows = $this->repository->findBy(['url' => $this->url]);
+        $mainRows = $this->findSettingRows($mainUrl);
+        $currentRows = $this->findSettingRows($this->url);
 
         $changeableByVar = [];
         $lockedByVar = [];
 
         // Start with main values
         foreach ($mainRows as $row) {
-            $cat = (string) $row->getCategory();
-            $var = $row->getVariable();
+            $cat = (string) $row['category'];
+            $var = $row['variable'];
 
             $parameters[$cat][$var] = 'security' === $cat
-                ? (SecuritySettingsSchema::OPEN_BADGES3_DEFAULTS[$var] ?? $row->getSelectedValue())
-                : $row->getSelectedValue();
-            $changeableByVar[$var] = (int) $row->getAccessUrlChangeable();
-            $lockedByVar[$var] = (int) $row->getAccessUrlLocked();
+                ? (SecuritySettingsSchema::OPEN_BADGES3_DEFAULTS[$var] ?? $row['selectedValue'])
+                : $row['selectedValue'];
+            $changeableByVar[$var] = (int) $row['accessUrlChangeable'];
+            $lockedByVar[$var] = (int) $row['accessUrlLocked'];
         }
 
         // Override with current values only for changeable variables AND not locked on main.
         foreach ($currentRows as $row) {
-            $cat = (string) $row->getCategory();
-            $var = $row->getVariable();
+            $cat = (string) $row['category'];
+            $var = $row['variable'];
 
             $isLocked = isset($lockedByVar[$var]) && 1 === (int) $lockedByVar[$var];
             if ($isLocked) {
@@ -940,7 +950,7 @@ class SettingsManager implements SettingsManagerInterface
 
             $isChangeable = !isset($changeableByVar[$var]) || 1 === (int) $changeableByVar[$var];
             if ($isChangeable) {
-                $parameters[$cat][$var] = $row->getSelectedValue();
+                $parameters[$cat][$var] = $row['selectedValue'];
             }
         }
 

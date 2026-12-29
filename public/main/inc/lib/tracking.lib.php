@@ -1233,7 +1233,7 @@ class Tracking
                                                 } else {
                                                     $output .= '<td>
                                                             <a
-                                                                href="../exercise/exercise_show.php?origin='.$origin.'&id='.$my_exe_id.'&cid='.$courseId.'"
+                                                                href="../exercise/exercise_show.php?origin='.$origin.'&id='.$my_exe_id.'&cid='.$courseId.'&sid='.$sessionId.'"
                                                                 target="_parent">
                                                             <img
                                                                 src="'.Display::returnIconPath('quiz.png').'"
@@ -1252,7 +1252,7 @@ class Tracking
                                                 } else {
                                                     $output .= '<td>
                                                                     <a
-                                                                        href="../exercise/exercise_show.php?cid='.$courseId.'&origin=correct_exercise_in_lp&id='.$my_exe_id.'"
+                                                                        href="../exercise/exercise_show.php?cid='.$courseId.'&sid='.$sessionId.'&origin=correct_exercise_in_lp&id='.$my_exe_id.'"
                                                                         target="_parent">
                                                                     <img
                                                                         src="'.Display::returnIconPath('quiz.gif').'"

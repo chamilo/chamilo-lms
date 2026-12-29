@@ -173,6 +173,8 @@
         "public/main/user/user_import.php",
         "public/main/wiki/diff.inc.php",
         "public/main/wiki/wiki.inc.php",
+        "public/plugin/GradingElectronic/download.php",
+        "public/plugin/GradingElectronic/generate.php",
         "public/plugin/LtiProvider/src/LtiProviderLegacyContext.php",
         "public/plugin/MigrationMoodle/src/Loader/FilesForScormScoLoader.php",
         "public/plugin/MigrationMoodle/src/Loader/ScormScoLoader.php",

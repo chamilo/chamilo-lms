@@ -83,11 +83,10 @@ final class ForumAttachmentProcessor implements ProcessorInterface
             throw new AccessDeniedHttpException('You are not allowed to delete this attachment.');
         }
 
-        if ($forum->isQuestionAnswer()) {
-            $this->assertForumOpenForParticipation($forum);
-            if (ForumQuestionAnswer::hasUnlocked($this->entityManager, $thread, $user)) {
-                throw new AccessDeniedHttpException('The question and answer editing window has ended.');
-            }
+        $this->assertForumOpenForParticipation($forum);
+
+        if ($forum->isQuestionAnswer() && ForumQuestionAnswer::hasUnlocked($this->entityManager, $thread, $user)) {
+            throw new AccessDeniedHttpException('The question and answer editing window has ended.');
         }
 
         if (1 !== (int) ($forum->getAllowEdit() ?? 0)) {

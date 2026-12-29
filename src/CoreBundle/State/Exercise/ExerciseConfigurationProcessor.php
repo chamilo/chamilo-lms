@@ -24,6 +24,7 @@ use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\FinalExamAccessRuleConfigurationHelper;
 use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
 use Chamilo\CoreBundle\Helpers\ResourceDefaultVisibilityHelper;
+use Chamilo\CoreBundle\Helpers\SessionContentWriteHelper;
 use Chamilo\CoreBundle\Service\Gradebook\GradebookLinkManager;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CoreBundle\State\Gradebook\GradebookLinkResourceResolver;
@@ -73,6 +74,7 @@ final readonly class ExerciseConfigurationProcessor implements ProcessorInterfac
         private IsAllowedToEditHelper $isAllowedToEditHelper,
         private ResourceDefaultVisibilityHelper $resourceDefaultVisibilityHelper,
         private FinalExamAccessRuleConfigurationHelper $finalExamAccessRuleConfigurationHelper,
+        private SessionContentWriteHelper $sessionContentWriteHelper,
     ) {}
 
     /**
@@ -197,6 +199,9 @@ final readonly class ExerciseConfigurationProcessor implements ProcessorInterfac
     {
         $quiz = $this->quizRepository->findInCourseContext($exerciseId, $course, $session)
         ?? throw new NotFoundHttpException('The requested exercise was not found.');
+        if (!$this->sessionContentWriteHelper->canModify($quiz, $course, $session)) {
+            throw new AccessDeniedHttpException('This exercise belongs to the base course and cannot be changed from a session.');
+        }
         $this->validatePayload($data);
         $this->applyCommonFields($quiz, $data, $course);
         $this->entityManager->persist($quiz);

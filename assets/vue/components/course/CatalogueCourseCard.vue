@@ -190,7 +190,7 @@ const subscribing = ref(false)
 
 const subscribeToCourse = async () => {
   if (!props.currentUserId) {
-    showErrorNotification("You must be logged in to subscribe to a course.")
+    showErrorNotification(t("You must be logged in to subscribe to a course."))
     return
   }
 
@@ -222,7 +222,7 @@ const subscribeToCourse = async () => {
       })
     }
 
-    showSuccessNotification("You have successfully subscribed to this course.")
+    showSuccessNotification(t("You have successfully subscribed to this course."))
 
     await router.push({
       name: "CourseHome",
@@ -331,7 +331,7 @@ const hasCatalogueDescription = computed(() => {
   return catalogueDescriptions.value.length > 0
 })
 
-const { isLocked, hasRequirements, requirementList, graphImage, fetchStatus } = useCourseRequirementStatus(
+const { isLocked, hasRequirements, requirementList, graph, fetchStatus } = useCourseRequirementStatus(
   localCourse.value.id,
   localCourse.value.sessionId || 0,
 )
@@ -348,7 +348,7 @@ onMounted(() => {
         <BaseAppLink
           v-if="imageLink && typeof imageLink === 'string'"
           :url="imageLink"
-          aria-label="Open course"
+          :aria-label="t('Open course')"
         >
           <img
             :alt="localCourse.title"
@@ -361,7 +361,7 @@ onMounted(() => {
         <BaseAppLink
           v-else-if="imageLink && typeof imageLink === 'object'"
           :to="imageLink"
-          aria-label="Open course"
+          :aria-label="t('Open course')"
         >
           <img
             :alt="localCourse.title"
@@ -519,9 +519,9 @@ onMounted(() => {
         v-if="!isRatingHidden && (localCourse.popularity || localVote)"
         class="text-caption"
       >
-        {{ localCourse.popularity || 0 }} Vote<span v-if="localCourse.popularity !== 1">s</span>
+        {{ t("Votes") }}: {{ localCourse.popularity || 0 }}
         |
-        {{ localCourse.nbVisits || 0 }} Visite<span v-if="localCourse.nbVisits !== 1">s</span>
+        {{ t("Visits") }}: {{ localCourse.nbVisits || 0 }}
         <span v-if="localVote">
           |
           {{ t("Your vote") }} [{{ localVote }}]
@@ -557,7 +557,7 @@ onMounted(() => {
         :label="t('Check requirements')"
         class="w-full"
         icon="shield-check"
-        type="secondary"
+        type="primary"
         @click="showDependenciesModal = true"
       />
 
@@ -613,7 +613,7 @@ onMounted(() => {
   <CatalogueRequirementModal
     v-model="showDependenciesModal"
     :course-id="localCourse.id"
-    :graph-image="graphImage"
+    :graph="graph"
     :requirements="requirementList"
     :session-id="localCourse.sessionId || 0"
   />

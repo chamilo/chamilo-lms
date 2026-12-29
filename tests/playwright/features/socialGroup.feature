@@ -78,3 +78,29 @@ Feature: Social Group
     When I invite the friend to the social group I just created
     Then I should see "Users already invited"
     And I should not see an error
+
+  # The answers of a moderator are in socialGroupWaitingList.feature.
+  @slow-scenario
+  Scenario: Cancel a request to join a closed group
+    Given I am a platform administrator
+    And I am on "/main/social/group_add.php"
+    And I wait for the page to be loaded
+    When I fill in the following:
+      | title | Closed group with a cancelled request |
+    And I select the value "2" from "visibility"
+    And I press "submit"
+    And wait very long for the page to be loaded
+    And I remember the created group id
+    Given I am a student
+    When I open the social group I just created
+    Then I should see "Closed group with a cancelled request"
+    And I press "Join group"
+    Then I should see "You already sent an invitation"
+    And I should not see "Discussions"
+    When I press "Cancel request"
+    And I wait up to 30 seconds for the element "button:has-text('Join group')" to appear
+    Then I should not see "You already sent an invitation"
+    Given I am a platform administrator
+    And I open the social group I just created
+    Then I should see "Closed group with a cancelled request"
+    And I delete the social group I just created

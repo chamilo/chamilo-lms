@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\CourseBundle\Component\CourseCopy\CommonCartridge\Export\Utils;
 
+use Chamilo\CourseBundle\Component\CourseCopy\CourseArchiver;
 use Chamilo\CourseBundle\Component\CourseCopy\CommonCartridge\Export\Base\XMLGenericDocument;
 use Chamilo\CourseBundle\Component\CourseCopy\CommonCartridge\Export\CcResources;
 use Chamilo\CourseBundle\Component\CourseCopy\CommonCartridge\Export\CcVersion13;
@@ -56,7 +57,7 @@ abstract class CcHelpers
      */
     public static function randomdir($where, $prefix = '', $suffix = '')
     {
-        $permDirs = api_get_permissions_for_new_directories();
+        $permDirs = CourseArchiver::getDirectoryPermissions();
 
         $dirname = false;
         $randomname = self::uuidgen($prefix, $suffix, false);
@@ -169,7 +170,7 @@ abstract class CcHelpers
 
     public static function addFiles(CcIManifest &$manifest, $packageroot, $outdir, $allinone = true, $folder = null, $docfilepath = null): void
     {
-        $permDirs = api_get_permissions_for_new_directories();
+        $permDirs = CourseArchiver::getDirectoryPermissions();
 
         $files = self::embeddedMapping($packageroot, null, $folder, $docfilepath);
         $basePath = api_get_path(SYS_APP_PATH);

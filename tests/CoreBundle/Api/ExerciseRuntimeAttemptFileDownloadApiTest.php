@@ -20,6 +20,7 @@ use Chamilo\CourseBundle\Entity\CQuiz;
 use Chamilo\CourseBundle\Repository\CQuizRepository;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
+use Symfony\Contracts\HttpClient\ResponseInterface;
 
 /**
  * The exercise runtime serves the files of an attempt to the users who may read the attempt
@@ -68,18 +69,56 @@ final class ExerciseRuntimeAttemptFileDownloadApiTest extends AbstractApiTest
     }
 
     /**
+     * An HTML-named answer file must never be rendered inline, even when the grader's own
+     * screen requests it with `?inline=1`: the stored MIME type is not on the inert allowlist,
+     * so it is always forced to a neutral octet-stream download.
+     */
+    public function testHtmlAnswerFileIsForcedToDownloadEvenWhenInlineIsRequested(): void
+    {
+        $ctx = $this->bootstrapScenario('html', 'answer.html', 'text/html', '<html><body><script>alert(1)</script></body></html>');
+
+        $response = $this->download($ctx, $ctx['teacher'], true);
+
+        $this->assertSame(200, $response->getStatusCode());
+        $headers = $response->getHeaders();
+        $this->assertStringStartsWith('application/octet-stream', (string) $headers['content-type'][0]);
+        $this->assertStringContainsString('attachment', (string) $headers['content-disposition'][0]);
+        $this->assertSame('nosniff', $headers['x-content-type-options'][0] ?? null);
+    }
+
+    /**
+     * The legitimate flow the grading screen relies on must keep working: an inert image type
+     * is still displayed inline with its own content type when `?inline=1` is requested.
+     */
+    public function testImageAnswerFileIsStillDisplayedInlineWhenRequested(): void
+    {
+        // A minimal real 1x1 PNG, so the stored MIME type (sniffed from the actual bytes, not
+        // merely the declared one) genuinely is image/png.
+        $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR4nGNgAAIAAAUAAen63NgAAAAASUVORK5CYII=', true);
+        $ctx = $this->bootstrapScenario('img', 'answer.png', 'image/png', (string) $png);
+
+        $response = $this->download($ctx, $ctx['teacher'], true);
+
+        $this->assertSame(200, $response->getStatusCode());
+        $headers = $response->getHeaders();
+        $this->assertStringStartsWith('image/png', (string) $headers['content-type'][0]);
+        $this->assertStringContainsString('inline', (string) $headers['content-disposition'][0]);
+    }
+
+    /**
      * @param array{course: Course, quizId: int, trackExerciseId: int, resourceNodeId: int, ...} $ctx
      */
-    private function download(array $ctx, User $user): void
+    private function download(array $ctx, User $user, bool $inline = false): ResponseInterface
     {
-        $this->createClientWithCredentials($this->getUserTokenFromUser($user))->request(
+        return $this->createClientWithCredentials($this->getUserTokenFromUser($user))->request(
             'GET',
             \sprintf(
-                '/api/exercise/runtime/%d/attempt/%d/file/%d/download?cid=%d',
+                '/api/exercise/runtime/%d/attempt/%d/file/%d/download?cid=%d%s',
                 $ctx['quizId'],
                 $ctx['trackExerciseId'],
                 $ctx['resourceNodeId'],
                 $ctx['course']->getId(),
+                $inline ? '&inline=1' : '',
             ),
         );
     }
@@ -96,7 +135,7 @@ final class ExerciseRuntimeAttemptFileDownloadApiTest extends AbstractApiTest
      *     resourceNodeId: int
      * }
      */
-    private function bootstrapScenario(string $suffix): array
+    private function bootstrapScenario(string $suffix, string $fileName = 'answer.txt', string $mimeType = 'text/plain', string $content = 'the answer under test'): array
     {
         $em = $this->getEntityManager();
         $courseRepo = self::getContainer()->get(CourseRepository::class);
@@ -162,14 +201,15 @@ final class ExerciseRuntimeAttemptFileDownloadApiTest extends AbstractApiTest
         $attemptRow = $em->find(TrackEAttempt::class, (int) $connection->lastInsertId());
 
         $node = (new ResourceNode())
-            ->setTitle('answer.txt')
+            ->setTitle($fileName)
             ->setResourceType($em->getRepository(ResourceType::class)->findOneBy(['title' => 'attempt_file']))
             ->setCreator($learner)
         ;
         $em->persist($node);
         $resourceFile = (new ResourceFile())
             ->setResourceNode($node)
-            ->setFile(CreateUploadedFileHelper::fromString('answer.txt', 'text/plain', 'the answer under test'))
+            ->setFile(CreateUploadedFileHelper::fromString($fileName, $mimeType, $content))
+            ->setMimeType($mimeType)
         ;
         $em->persist($resourceFile);
         $node->addResourceFile($resourceFile);

@@ -530,7 +530,7 @@
                         {% endif %}
 
                         {% if has_coupon and subscription.discount_amount_formatted is defined %}
-                        <div class="rounded-2xl border border-success-border bg-success-light px-4 py-4">
+                        <div class="rounded-2xl border border-gray-25 bg-white px-4 py-4">
                             <div class="text-xs font-semibold uppercase tracking-wide text-gray-90">
                                 {{ 'DiscountAmount'|get_plugin_lang('BuyCoursesPlugin') }}
                             </div>

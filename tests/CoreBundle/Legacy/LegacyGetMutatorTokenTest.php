@@ -123,6 +123,31 @@ final class LegacyGetMutatorTokenTest extends TestCase
         $this->assertContainsToken($table, "?resultdelete='");
     }
 
+    public function testQuestionRemovalAndCopyNeedTheTokenAndTheirLinksCarryIt(): void
+    {
+        $this->assertTokenBefore('public/main/exercise/admin.php', "if ((!empty(\$_GET['deleteQuestion'])", 'api_not_allowed(', 300);
+        $page = $this->source('public/main/exercise/admin.php');
+        $guard = (int) strpos($page, "check_token('request', null, 'exercise')");
+        $this->assertGreaterThan(0, $guard);
+        $this->assertLessThan((int) strpos($page, '->duplicate('), $guard);
+        $this->assertLessThan((int) strpos($page, "require 'question_list_admin.inc.php'"), $guard);
+
+        $list = $this->source('public/main/exercise/question_list_admin.inc.php');
+        $this->assertSame(2, substr_count($list, "'exercise_sec_token' => Security::get_existing_token('exercise')"));
+    }
+
+    public function testSettingsDeletionsNeedTheTokenAndTheWatermarkLinksCarryIt(): void
+    {
+        $settings = 'public/main/admin/settings.php';
+        $this->assertTokenBefore($settings, "if (isset(\$_GET['delete_watermark']))", '::delete_watermark(', 300);
+        $this->assertTokenBefore($settings, "'delete_grading' == \$_GET['action']", 'api_delete_setting_option(', 300);
+        $this->assertContainsToken('public/main/admin/settings.lib.php', '"?delete_watermark');
+
+        $course = 'public/main/course_info/infocours.php';
+        $this->assertTokenBefore($course, "if (isset(\$_GET['delete_watermark']))", '::delete_watermark(', 300);
+        $this->assertContainsToken($course, '"?delete_watermark');
+    }
+
     public function testCronEntryPointsRejectHttpBeforeExecutingJobs(): void
     {
         $scheduled = $this->source('public/main/cron/scheduled_announcement.php');

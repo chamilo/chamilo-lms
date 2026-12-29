@@ -74,6 +74,26 @@ Feature: Pending assignments across courses
     And I wait until I no longer see "Pending assignments description"
     Then the URL should not contain "cid="
 
+  # The colour filter keeps the work of the learners that the list view of the gradebook of the course highlights:
+  # yellow for a completed manual validation item, green for the minimum certification score. acostea has
+  # neither in TEMP, so her work must disappear with either colour and come back with "None".
+  Scenario: The administrator filters the work by the colour of the learner in the gradebook
+    Given I am a platform administrator
+    And I am on "/courses/assignments/pending"
+    And I wait up to 30 seconds for the element "text=PNDASG Work" to appear
+    When I select the dropdown option "Yellow" in "pending-assignment-highlight"
+    And I press "Search"
+    Then I wait until I no longer see "PNDASG Work"
+    And the URL should contain "highlight=yellow"
+    When I select the dropdown option "Green" in "pending-assignment-highlight"
+    And I press "Search"
+    Then I wait until I no longer see "PNDASG Work"
+    And the URL should contain "highlight=green"
+    When I select the dropdown option "None" in "pending-assignment-highlight"
+    And I press "Search"
+    Then I wait up to 30 seconds for the element "text=PNDASG Work" to appear
+    And the URL should not contain "highlight="
+
   Scenario: The old address opens the new page with its filters
     Given I am a platform administrator
     And I am on "/main/work/pending.php?status=2"

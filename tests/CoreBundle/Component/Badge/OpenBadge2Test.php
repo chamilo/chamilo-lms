@@ -12,6 +12,7 @@ use Chamilo\CoreBundle\Entity\Skill;
 use Chamilo\CoreBundle\Entity\SkillRelUser;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container as LegacyContainer;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use DateTime;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
@@ -33,18 +34,16 @@ final class OpenBadge2Test extends TestCase
     {
         require_once __DIR__.'/fixtures/legacy_api.php';
 
-        if (!\defined('WEB_CODE_PATH')) {
-            \define('WEB_CODE_PATH', 'WEB_CODE_PATH');
-        }
-        if (!\defined('WEB_PATH')) {
-            \define('WEB_PATH', 'WEB_PATH');
-        }
         $this->settings = ['Institution' => 'Test issuer', 'emailAdministrator' => 'issuer@example.org'];
 
         $settingsManager = $this->createStub(SettingsManager::class);
         $settingsManager->method('getSetting')->willReturnCallback(fn (string $name): string => $this->settings[$name] ?? '');
         $container = new Container();
         $container->set(SettingsManager::class, $settingsManager);
+        $accessUrlHelper = $this->createStub(AccessUrlHelper::class);
+        $accessUrlHelper->method('getRequestBaseUrl')->willReturn('https://example.org/');
+        $accessUrlHelper->method('getCurrentId')->willReturn(1);
+        $container->set(AccessUrlHelper::class, $accessUrlHelper);
         LegacyContainer::setContainer($container);
     }
 

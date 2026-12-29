@@ -388,13 +388,16 @@ class ResourceListener
      * or a link to a user or usergroup, keep their entries, but an entry that
      * names a course must name the current context: otherwise the answer is 403.
      * Calendar events are left to CCalendarEventVoter, which checks each link.
+     * Assignments and attendance sheets belong to one course and session only, so
+     * their context always wins, however many entries the body sent.
      * Any non-API or out-of-course-context persist (course copy, fixtures, CLI
      * commands) is left untouched.
      */
     public function normalizeSingleLinkContextFromSession(AbstractResource $resource, ObjectManager $em): void
     {
         $links = array_values($resource->getResourceLinkArray());
-        if ([] === $links) {
+        $forceSingleContext = $resource instanceof CAssignment || $resource instanceof CAttendance;
+        if ([] === $links && !$forceSingleContext) {
             return;
         }
 
@@ -408,8 +411,10 @@ class ResourceListener
 
         $resource->setResourceLinkArray($links);
 
-        $entry = $links[0];
-        if (1 !== \count($links) || !\is_array($entry) || !empty($entry['uid']) || !empty($entry['ugid'])) {
+        $entry = $links[0] ?? [];
+        if (!$forceSingleContext
+            && (1 !== \count($links) || !\is_array($entry) || !empty($entry['uid']) || !empty($entry['ugid']))
+        ) {
             if (!$resource instanceof CCalendarEvent) {
                 $this->assertLinksInCurrentContext($links, $em);
             }
@@ -704,5 +709,17 @@ class ResourceListener
             ->getQuery()
             ->execute()
         ;
+
+        // The documents of a deleted folder are deleted with it: nobody can reach them to do it later.
+        $children = $em->getRepository(CDocument::class)->createQueryBuilder('d')
+            ->innerJoin('d.resourceNode', 'node')
+            ->where('node.parent = :parent')
+            ->setParameter('parent', (int) $resource->getResourceNode()?->getId())
+            ->getQuery()
+            ->getResult()
+        ;
+        foreach ($children as $child) {
+            $em->remove($child);
+        }
     }
 }

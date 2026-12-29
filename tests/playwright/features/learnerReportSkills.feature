@@ -18,27 +18,24 @@ Feature: Learner report skills
 
   Scenario: Admin creates a parent skill
     Given I am a platform administrator
-    And I am on "main/skills/skill_create.php"
-    And wait very long for the page to be loaded
-    When I fill in the following:
-      | title      | Tree parent skill |
-      | short_code | trp               |
-    And I press "submit"
-    # The creation redirects to the skills wheel, whose 3D canvas a headless browser may never finish
-    And I am on "main/skills/skill_list.php"
-    Then I wait up to 90 seconds for the element "text=Tree parent skill" to appear
+    And I am on "/admin/skill-definitions/create"
+    And I wait for the element "[name='shortCode']" to appear
+    When I fill in "title" with "Tree parent skill"
+    And I fill in "shortCode" with "trp"
+    And I press "Save"
+    Then I wait for the element "[data-testid='skill-definition-list']" to appear
+    And I should see "Tree parent skill"
 
   Scenario: Admin creates a child skill under it
     Given I am a platform administrator
-    And I am on "main/skills/skill_create.php"
-    And wait very long for the page to be loaded
-    When I fill in the following:
-      | title      | Tree child skill |
-      | short_code | trc              |
-    And I select "Tree parent skill" from "parent_id"
-    And I press "submit"
-    And I am on "main/skills/skill_list.php"
-    Then I wait up to 90 seconds for the element "text=Tree child skill" to appear
+    And I remember the id of the skill "Tree parent skill"
+    And I am on "/admin/skill-definitions/create?parent=SKILL_ID" with the remembered skill id
+    And I wait for the element "[name='shortCode']" to appear
+    When I fill in "title" with "Tree child skill"
+    And I fill in "shortCode" with "trc"
+    And I press "Save"
+    Then I wait for the element "[data-testid='skill-definition-list']" to appear
+    And I should see "Tree child skill"
 
   Scenario: Admin assigns the child skill to the learner
     Given I am a platform administrator
@@ -120,10 +117,12 @@ Feature: Learner report skills
 
   Scenario: Admin disables both skills
     Given I am a platform administrator
-    And I am on "main/skills/skill_list.php"
-    And I wait up to 90 seconds for the element "text=Tree child skill" to appear
-    When I click the "a[title='Disable']" icon in the row for "Tree child skill"
-    And I wait up to 90 seconds for the element "text=Tree parent skill" to appear
-    And I click the "a[title='Disable']" icon in the row for "Tree parent skill"
-    And I wait for the page to be loaded
-    Then I should not see an error
+    And I am on "/admin/skill-definitions"
+    And I wait up to 90 seconds for the element "[data-testid='skill-definition-list']" to appear
+    When I click the "[data-testid='skill-definition-status']" icon in the row for "Tree child skill"
+    And I press "Yes"
+    Then the row for "Tree child skill" should contain "Disabled"
+    When I click the "[data-testid='skill-definition-status']" icon in the row for "Tree parent skill"
+    And I press "Yes"
+    Then the row for "Tree parent skill" should contain "Disabled"
+    And I should not see an error

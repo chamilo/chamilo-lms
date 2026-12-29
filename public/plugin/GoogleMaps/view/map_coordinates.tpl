@@ -12,7 +12,7 @@
 </section>
 
 {% if warnings is not empty %}
-    <section class="bg-warning-light border border-warning-border text-gray-90 rounded-2xl p-4 mb-6">
+    <section class="alert alert-warning">
         <ul class="list-disc ms-5">
             {% for warning in warnings %}
                 <li>{{ warning|raw }}</li>

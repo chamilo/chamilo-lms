@@ -46,7 +46,7 @@
             </div>
         </div>
 
-        <div class="mb-4 rounded-xl border border-info-border bg-info-light p-4 text-sm text-gray-90">
+        <div class="alert alert-info">
             <div class="font-semibold">{{ calendar_cycle_help }}</div>
             <div class="mt-1">{{ calendar_range_help }}</div>
         </div>

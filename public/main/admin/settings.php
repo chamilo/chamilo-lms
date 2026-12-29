@@ -99,11 +99,17 @@ if (empty($_GET['category'])) {
 
 $watermark_deleted = false;
 if (isset($_GET['delete_watermark'])) {
+    if (!Security::check_token('get', null, 'settings')) {
+        api_not_allowed(true);
+    }
     $watermark_deleted = PDF::delete_watermark();
     Display::addFlash(Display::return_message(get_lang('File deleted')));
 }
 
 if (isset($_GET['action']) && 'delete_grading' == $_GET['action']) {
+    if (!Security::check_token('get', null, 'settings')) {
+        api_not_allowed(true);
+    }
     $id = (int) $_GET['id'];
     api_delete_setting_option($id);
 }

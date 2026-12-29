@@ -26,6 +26,7 @@ class IndexController extends BaseController
     #[Route('/faq', name: 'faq', methods: ['GET', 'POST'])]
     #[Route('/demo', name: 'demo', methods: ['GET', 'POST'])]
     #[Route('/course/{cid}/home', name: 'chamilo_core_course_home')]
+    #[Route('/session-subscription/{vueRouting}', name: 'session_subscription_vue_entrypoint', requirements: ['vueRouting' => 'mine|approvals|queue|decide/\d+'], methods: ['GET'])]
     #[Route('/courses', name: 'courses', methods: ['GET', 'POST'])]
     #[Route('/courses/{vueRouting}', name: 'courses_vue_entrypoint', requirements: ['vueRouting' => '.+'], methods: ['GET'])]
     #[Route('/catalogue/{slug}', name: 'catalogue', methods: ['GET', 'POST'])]

@@ -42,7 +42,7 @@
             :options="templateOptions"
             optionLabel="label"
             optionValue="value"
-            placeholder="Select a template"
+            :placeholder="t('Select a template')"
             label=""
           />
         </div>

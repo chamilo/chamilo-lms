@@ -102,6 +102,19 @@ final class SessionGeneralCoachTrackingAccessTest extends TestCase
                     'if ($sessionIdForAuth > 0)',
                 ],
             ],
+            // GHSA-j6v2-rcmv-2fp7: lp_global_report passes no session id, so the generic gate
+            // above is satisfied by $is_allowedToTrack alone for any teacher platform-wide
+            // (api_is_allowed_to_create_course() does not check which courses they teach). The
+            // action must re-check the specific student on top of that, unconditionally.
+            'myspace.ajax.php scopes lp_global_report to its own student' => [
+                'public/main/inc/ajax/myspace.ajax.php',
+                [
+                    "case 'lp_global_report':",
+                    '!api_is_platform_admin(true, true)',
+                    '&& $userId !== (int) api_get_user_id()',
+                    '&& !Tracking::is_allowed_to_coach_student(api_get_user_id(), $userId)',
+                ],
+            ],
         ];
     }
 }

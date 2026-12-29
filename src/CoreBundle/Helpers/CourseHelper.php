@@ -11,8 +11,10 @@ use Chamilo\CoreBundle\Entity\AccessUrlRelCourse;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\CourseCategory;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
+use Chamilo\CoreBundle\Entity\CourseRelUserCatalogue;
 use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Entity\GradebookCategory;
+use Chamilo\CoreBundle\Entity\PortfolioRelTag;
 use Chamilo\CoreBundle\Entity\ResourceFile;
 use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\Room;
@@ -31,6 +33,8 @@ use Chamilo\CoreBundle\Entity\TrackEOnline;
 use Chamilo\CoreBundle\Entity\TrackEUploads;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UsergroupRelCourse;
+use Chamilo\CoreBundle\Entity\XApiCmi5Item;
+use Chamilo\CoreBundle\Entity\XApiToolLaunch;
 use Chamilo\CoreBundle\Event\AbstractEvent;
 use Chamilo\CoreBundle\Event\CourseCreatedEvent;
 use Chamilo\CoreBundle\Event\CourseDeletedEvent;
@@ -53,6 +57,7 @@ use Chamilo\CourseBundle\Component\CourseCopy\CourseBuilder;
 use Chamilo\CourseBundle\Component\CourseCopy\CourseRestorer;
 use Chamilo\CourseBundle\Entity\CCourseSetting;
 use Chamilo\CourseBundle\Entity\CGroupCategory;
+use Chamilo\CourseBundle\Entity\CLpRelUser;
 use Chamilo\CourseBundle\Repository\CDocumentRepository;
 use Chamilo\CourseBundle\Repository\CGroupCategoryRepository;
 use DateTime;
@@ -1235,7 +1240,7 @@ class CourseHelper
             $parameters = [
                 'activeStatus' => 'active',
                 'completedStatus' => 1,
-                'now' => api_get_utc_datetime(),
+                'now' => DateTimeHelper::nowUtc(),
             ];
 
             foreach ($courseIds as $index => $courseId) {
@@ -1285,7 +1290,34 @@ class CourseHelper
         return $limits;
     }
 
+    /**
+     * The course is deleted completely or, when something fails, not at all: it keeps its users and its sessions.
+     *
+     * @return bool false when the course is still used in other portals and was only removed from the current one
+     */
     public function deleteCourse(Course $course, bool $deleteExclusiveDocuments = false): bool
+    {
+        $filePaths = [];
+        $isDeleted = $this->entityManager->getConnection()->transactional(
+            function () use ($course, $deleteExclusiveDocuments, &$filePaths): bool {
+                return $this->deleteCourseData($course, $deleteExclusiveDocuments, $filePaths);
+            }
+        );
+
+        // A deleted file does not come back: they wait until the rest is done.
+        foreach ($filePaths as $filePath) {
+            if (is_file($filePath) && is_writable($filePath)) {
+                @unlink($filePath);
+            }
+        }
+
+        return $isDeleted;
+    }
+
+    /**
+     * @param list<string> $filePaths receives the files to delete from the disk
+     */
+    private function deleteCourseData(Course $course, bool $deleteExclusiveDocuments, array &$filePaths): bool
     {
         $em = $this->entityManager;
 
@@ -1336,6 +1368,20 @@ class CourseHelper
             ->setParameter('course', $course->getId())
             ->execute()
         ;
+
+        // These would refuse the deletion of the course
+        foreach (['UPDATE '.XApiCmi5Item::class.' item SET item.parent = NULL, item.root = NULL', 'DELETE FROM '.XApiCmi5Item::class.' item'] as $statement) {
+            $em->createQuery($statement.' WHERE item.tool IN (SELECT tool.id FROM '.XApiToolLaunch::class.' tool WHERE tool.course = :course)')
+                ->setParameter('course', $course->getId())
+                ->execute()
+            ;
+        }
+        foreach ([XApiToolLaunch::class, CLpRelUser::class, PortfolioRelTag::class, CourseRelUserCatalogue::class] as $entityClass) {
+            $em->createQuery('DELETE FROM '.$entityClass.' relation WHERE relation.course = :course')
+                ->setParameter('course', $course->getId())
+                ->execute()
+            ;
+        }
 
         // Delete the course from the stats tables
         $em->createQuery('DELETE FROM '.TrackEHotpotatoes::class.' t WHERE t.cId = :courseId')
@@ -1427,12 +1473,6 @@ class CourseHelper
         // deleted) so that its id is never reused.
         $this->courseRepository->deleteCourse($course);
 
-        // Delete documents that were exclusively used by this course,
-        // if the administrator explicitly requested it.
-        if ($deleteExclusiveDocuments && !empty($exclusiveFiles)) {
-            $this->deleteExclusiveResourceFiles($exclusiveFiles);
-        }
-
         // Delete extra course fields
         $extraFieldValues = new ExtraFieldValue('course');
         $extraFieldValues->deleteValuesByItem($courseId);
@@ -1442,10 +1482,17 @@ class CourseHelper
             LOG_COURSE_DELETE,
             LOG_COURSE_CODE,
             $courseCode,
-            api_get_utc_datetime(),
+            DateTimeHelper::nowUtc(),
             $this->userHelper->getCurrentId(),
             $courseId
         );
+
+        // Delete documents that were exclusively used by this course,
+        // if the administrator explicitly requested it.
+        // Last step: removing the entities can remove their files from the disk too.
+        if ($deleteExclusiveDocuments && !empty($exclusiveFiles)) {
+            $filePaths = $this->deleteExclusiveResourceFiles($exclusiveFiles);
+        }
 
         return true;
     }
@@ -1484,16 +1531,19 @@ class CourseHelper
     }
 
     /**
-     * Delete the given ResourceFile entries and their physical files
-     * under var/upload/resource.
+     * Delete the given ResourceFile entries.
      *
      * @param ResourceFile[] $files
+     *
+     * @return list<string> their physical files under var/upload/resource, which are still there
      */
-    private function deleteExclusiveResourceFiles(array $files): void
+    private function deleteExclusiveResourceFiles(array $files): array
     {
         if (empty($files)) {
-            return;
+            return [];
         }
+
+        $paths = [];
 
         $em = $this->entityManager;
 
@@ -1504,12 +1554,7 @@ class CourseHelper
                 continue;
             }
 
-            $relativePath = $this->resourceNodeRepository->getFilename($file);
-            $absolutePath = $basePath.$relativePath;
-
-            if (is_file($absolutePath) && is_writable($absolutePath)) {
-                @unlink($absolutePath);
-            }
+            $paths[] = $basePath.$this->resourceNodeRepository->getFilename($file);
 
             if (!$this->entityManager->contains($file)) {
                 $file = $this->entityManager->getReference(ResourceFile::class, $file->getId());
@@ -1528,6 +1573,8 @@ class CourseHelper
         }
 
         $this->entityManager->flush();
+
+        return $paths;
     }
 
     public function assertCanCreateCourse(array $params = []): void

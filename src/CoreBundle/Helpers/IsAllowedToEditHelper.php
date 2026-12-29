@@ -56,9 +56,8 @@ readonly class IsAllowedToEditHelper
         // The entities the HTTP session carries come back detached, and the collections walked
         // below (coach and teacher subscriptions) need a live manager.
         $currentCourse = $this->cidReqHelper->getDoctrineCourseEntity();
-        $currentSession = $this->cidReqHelper->getDoctrineSessionEntity();
         $course ??= $currentCourse;
-        $session ??= $currentSession;
+        $session ??= $this->cidReqHelper->getDoctrineSessionEntity();
 
         $studentViewIsActive = $checkStudentView && $this->studentViewHelper->isActive();
 
@@ -92,12 +91,12 @@ readonly class IsAllowedToEditHelper
         // The contextual roles speak only about the course and session of the request, never about
         // another course that the caller passes.
         $isCurrentCourse = $course?->getId() === $currentCourse?->getId();
-        $isCurrentSession = $isCurrentCourse && $session?->getId() === $currentSession?->getId();
 
         // The entity term covers a CLOSED course, where CourseAccessResolver grants no contextual
         // role at all even though CourseVoter still lets the subscribed teacher in.
+        // ROLE_CURRENT_COURSE_SESSION_TEACHER is deliberately absent: every coach holds it, whatever the session's
+        // read-only state or the coach setting, so only the coach terms above may speak for them.
         $isCourseAdmin = ($isCurrentCourse && $this->security->isGranted('ROLE_CURRENT_COURSE_TEACHER'))
-            || ($isCurrentSession && $this->security->isGranted('ROLE_CURRENT_COURSE_SESSION_TEACHER'))
             || ($course instanceof Course && !$course->isHidden() && $course->hasUserAsTeacher($user));
 
         if (!$isCourseAdmin && $tutor) {

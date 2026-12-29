@@ -20,7 +20,11 @@
     }
 
     &.p-invalid.p-component {
-      @apply bg-danger-light text-danger;
+      @apply bg-danger-field ring-1 ring-danger text-danger;
+
+      &::placeholder {
+        @apply text-danger;
+      }
 
       &:hover,
       &:focus {

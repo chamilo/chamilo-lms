@@ -16,6 +16,7 @@ use Chamilo\Tests\ChamiloTestTrait;
 use DateTime;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\Mime\Email;
 
 use const JSON_THROW_ON_ERROR;
 
@@ -96,6 +97,41 @@ final class TicketSelectionTest extends WebTestCase
         self::assertSame(201, $this->send((int) $own->getId(), 0));
     }
 
+    public function testTheCopyIsOnlySentToTheAddressOfTheAccount(): void
+    {
+        self::getContainer()->get(SettingsManager::class)->updateSetting('mail.mailer_from_email', 'platform@example.org');
+
+        self::assertSame(201, $this->send(0, 0, ['personalEmail' => 'somebody.else@example.org']));
+        self::assertNotContains('somebody.else@example.org', $this->mailedAddresses());
+
+        self::assertSame(201, $this->send(0, 0, ['personalEmail' => $this->learner->getEmail()]));
+        self::assertContains($this->learner->getEmail(), $this->mailedAddresses());
+    }
+
+    public function testTheContentOfALearnerIsFiltered(): void
+    {
+        self::assertSame(201, $this->send(0, 0, ['content' => '<p>Please</p><script>alert(1)</script>']));
+
+        $message = (string) $this->getEntityManager()->getConnection()->fetchOne('SELECT message FROM ticket_ticket ORDER BY id DESC LIMIT 1');
+        self::assertStringContainsString('Please', $message);
+        self::assertStringNotContainsString('<script', $message);
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private function mailedAddresses(): array
+    {
+        $addresses = [];
+        foreach (self::getMailerMessages() as $message) {
+            foreach ($message instanceof Email ? $message->getTo() : [] as $address) {
+                $addresses[] = $address->getAddress();
+            }
+        }
+
+        return $addresses;
+    }
+
     /**
      * @return array<string, mixed>
      */
@@ -107,9 +143,12 @@ final class TicketSelectionTest extends WebTestCase
         return json_decode((string) $this->client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
     }
 
-    private function send(int $courseId, int $sessionId): int
+    /**
+     * @param array<string, string> $extra
+     */
+    private function send(int $courseId, int $sessionId, array $extra = []): int
     {
-        $this->client->jsonRequest('POST', '/api/ticket/create', [
+        $this->client->jsonRequest('POST', '/api/ticket/create', $extra + [
             'projectId' => $this->projectId,
             'categoryId' => $this->categoryId,
             'subject' => 'Help',

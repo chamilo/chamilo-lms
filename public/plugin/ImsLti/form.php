@@ -9,6 +9,10 @@ require_once __DIR__.'/OAuth1.php';
 api_protect_course_script();
 api_block_anonymous_users(false);
 
+if (!ImsLtiPlugin::create()->isEnabled()) {
+    api_not_allowed(true);
+}
+
 $em = Database::getManager();
 
 /** @var ExternalTool|null $tool */
@@ -60,7 +64,7 @@ if ($tool->isActiveDeepLinking()) {
         $params['lis_result_sourcedid'] = json_encode(
             ['e' => $toolEval->getId(), 'u' => $user->getId(), 'l' => uniqid(), 'lt' => time()]
         );
-        $params['lis_outcome_service_url'] = api_get_path(WEB_PATH).'lti/os';
+        $params['lis_outcome_service_url'] = api_get_path(WEB_PLUGIN_PATH).'ImsLti/outcome_service.php';
         $params['lis_person_sourcedid'] = "$platformDomain:$toolUserId";
         $params['lis_course_section_sourcedid'] = ImsLti::getCourseSectionSourcedId($platformDomain, $course, $session);
     }
@@ -139,7 +143,7 @@ $imsLtiPlugin->removeUrlParamsFromLaunchParams($tool, $params);
     <title>title</title>
 </head>
 <body>
-<form action="<?php echo $tool->getLaunchUrl(); ?>" name="ltiLaunchForm" method="post"
+<form action="<?php echo htmlspecialchars((string) $tool->getLaunchUrl(), \ENT_QUOTES); ?>" name="ltiLaunchForm" method="post"
       encType="application/x-www-form-urlencoded">
     <?php foreach ($params as $key => $value) { ?>
         <input type="hidden" name="<?php echo $key; ?>" value="<?php echo htmlspecialchars($value); ?>">

@@ -6,10 +6,24 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle\Controller\Admin;
 
+use Chamilo\CoreBundle\Entity\AbstractResource;
 use Chamilo\CoreBundle\Entity\AccessUrl;
+use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\GradebookCategory;
+use Chamilo\CoreBundle\Entity\GradebookEvaluation;
+use Chamilo\CoreBundle\Entity\Session;
+use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
+use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
+use Chamilo\CourseBundle\Entity\CAnnouncement;
+use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Entity\CGlossary;
+use Chamilo\CourseBundle\Entity\CLp;
+use Chamilo\CourseBundle\Entity\CLpItem;
+use Chamilo\CourseBundle\Entity\CQuiz;
+use Chamilo\CourseBundle\Repository\CDocumentRepository;
 use Chamilo\Tests\ChamiloTestTrait;
+use DateTime;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
@@ -172,6 +186,56 @@ final class SessionCourseCopyAdminControllerTest extends WebTestCase
             foreach (['selected', 'unselected', 'base'] as $name) {
                 $assertCopiedGlossary($terms[$name]->getTitle(), (int) $source->getId(), (int) $another->getId(), 'base' === $name ? 0 : 1);
             }
+            // The administrator is asked before the assessments of the destination, with their marks, are replaced.
+            foreach (['Origin' => $origin, 'Destination' => $another] as $name => $session) {
+                $category = (new GradebookCategory())->setTitle($name)->setCourse($em->find(Course::class, $source->getId()))->setSession($em->find(Session::class, $session->getId()))->setUser($em->find(User::class, $admin->getId()))->setWeight(100)->setVisible(true);
+                $exam = (new GradebookEvaluation())->setTitle($name.' exam')->setCourse($category->getCourse())->setCategory($category)->setCreatedAt(new DateTime())->setWeight(100)->setMax(20)->setVisible(1)->setType('evaluation')->setLocked(0);
+                $em->persist($category);
+                $em->persist($exam);
+            }
+            $em->flush();
+            $db->insert('gradebook_result', ['evaluation_id' => $exam->getId(), 'user_id' => $student->getId(), 'score' => 17, 'created_at' => '2026-05-05 10:00:00']);
+            $exams = 'SELECT e.title FROM gradebook_evaluation e INNER JOIN gradebook_category c ON c.id = e.category_id WHERE c.session_id = ?';
+            $this->post($client, $base.'/execute'.$query, $full, $server);
+            self::assertResponseStatusCodeSame(409);
+            self::assertSame(['Destination exam'], $db->fetchFirstColumn($exams, [$another->getId()]));
+            $this->post($client, $base.'/execute'.$query, ['replaceGradebook' => true] + $full, $server);
+            self::assertResponseIsSuccessful();
+            self::assertSame(['Origin exam'], $db->fetchFirstColumn($exams, [$another->getId()]));
+            // In another course, the learning path of the session brings the test and the image of its course with it.
+            $course = $em->find(Course::class, $source->getId());
+            $add = static function (AbstractResource $resource, ?Session $session) use ($em, $course, $admin): AbstractResource {
+                $resource->setParent($course)->setCreator($em->find(User::class, $admin->getId()))->addCourseLink($course, $session);
+                $em->persist($resource);
+                $em->flush();
+
+                return $resource;
+            };
+            $originSession = $em->find(Session::class, $origin->getId());
+            $image = $add((new CDocument())->setTitle('qa05.png')->setFiletype('file'), null);
+            self::getContainer()->get(CDocumentRepository::class)->addFileFromString($image, 'qa05.png', 'image/png', 'image', true);
+            $address = self::getContainer()->get(ResourceNodeRepository::class)->getResourceFileUrl($image->getResourceNode());
+            $news = $add((new CAnnouncement())->setTitle('QA05 news')->setContent('<img src="'.$address.'">'), $originSession);
+            $quiz = $add((new CQuiz())->setTitle('QA05 test'), null);
+            $lesson = $add((new CLp())->setTitle('QA05 lesson')->setLpType(CLp::LP_TYPE), $originSession);
+            $root = (new CLpItem())->setTitle('root')->setItemType('root')->setPath('root')->setLp($lesson);
+            $em->persist($root);
+            $em->persist((new CLpItem())->setTitle('Step')->setItemType('quiz')->setPath((string) $quiz->getResourceIdentifier())->setLp($lesson)->setParent($root));
+            $em->flush();
+            $em->refresh($lesson);
+            $payload['resources'] = ['announcement' => [(string) $news->getResourceIdentifier() => 1], 'learnpath' => [(string) $lesson->getResourceIdentifier() => 1]];
+            $this->post($client, $base.'/execute'.$query, $payload, $server);
+            self::assertResponseIsSuccessful();
+            $inTheTarget = static fn (string $select, string $table): mixed => $db->fetchOne(
+                "SELECT $select FROM $table x INNER JOIN resource_link l ON l.resource_node_id = x.resource_node_id WHERE l.c_id = ? AND l.session_id = ? AND x.title LIKE 'qa05%'",
+                [$target->getId(), $destination->getId()]
+            );
+            self::assertNotFalse($inTheTarget('x.iid', 'c_document'));
+            self::assertStringNotContainsString($address, (string) $inTheTarget('x.content', 'c_announcement'));
+            self::assertSame(
+                (string) $inTheTarget('x.iid', 'c_quiz'),
+                $db->fetchOne("SELECT path FROM c_lp_item WHERE item_type = 'quiz' AND lp_id = ?", [$inTheTarget('x.iid', 'c_lp')])
+            );
             $client->loginUser($manager);
             $client->request('GET', $base.$query, [], [], $server);
             self::assertResponseStatusCodeSame(403);

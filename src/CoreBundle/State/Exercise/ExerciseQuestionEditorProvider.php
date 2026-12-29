@@ -36,6 +36,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
 use OnlyofficePlugin;
 use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
@@ -47,7 +48,6 @@ use Throwable;
 use const ENT_HTML5;
 use const ENT_QUOTES;
 use const PHP_EOL;
-use const SYS_PLUGIN_PATH;
 
 /**
  * @implements ProviderInterface<ExerciseQuestionEditor>
@@ -99,6 +99,8 @@ final readonly class ExerciseQuestionEditorProvider implements ProviderInterface
         private SettingsManager $settingsManager,
         private IsAllowedToEditHelper $isAllowedToEditHelper,
         private TranslatorInterface $translator,
+        #[Autowire('%kernel.project_dir%')]
+        private string $projectDir,
     ) {}
 
     /**
@@ -1374,7 +1376,7 @@ final readonly class ExerciseQuestionEditorProvider implements ProviderInterface
     {
         try {
             if (!class_exists('OnlyofficePlugin')) {
-                $pluginPath = api_get_path(SYS_PLUGIN_PATH).'Onlyoffice/lib/onlyofficePlugin.php';
+                $pluginPath = $this->projectDir.'/public/plugin/Onlyoffice/lib/onlyofficePlugin.php';
                 if (is_file($pluginPath)) {
                     require_once $pluginPath;
                 }

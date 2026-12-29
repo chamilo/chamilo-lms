@@ -169,7 +169,8 @@ Feature: Special case 2 — self-registration and diagnosis
     # required field (the legacy form hid it as not visible to the user), so the checkbox must be ticked when it
     # is on the form (the field is not created by this suite: a platform without it has nothing to tick).
     And I click the "input[name='extra_gdpr']" element if it is present
-    And I click the "input[name='extra_platformuseconditions']" element
+    # A "Checkbox options" field that has options is a multiselect on this page.
+    And I select the first multiselect option in "extra_platformuseconditions"
     # Two clicks, not one: "Validate" is a plain <a href="javascript:void">
     # that only runs client-side field validation and, once everything
     # passes, reveals a real "Register" <button> plus a confirmation notice

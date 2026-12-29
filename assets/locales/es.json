@@ -6929,5 +6929,6 @@
     "Waiting for superior": "En espera del superior",
     "Seats occupation": "Ocupación de plazas",
     "View session details": "Ver los detalles de la sesión",
-    "View queue for this session": "Ver la cola de esta sesión"
+    "View queue for this session": "Ver la cola de esta sesión",
+    "The assessments were not copied because the destination already has marks or certificates of its learners.": "Las evaluaciones no se copiaron porque el destino ya tiene notas o certificados de sus alumnos."
 }

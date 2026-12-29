@@ -361,6 +361,7 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
                 // The errors themselves are in the PHP error log (COURSE_RESTORE), not sent to the browser.
                 'failedTools' => $restorer->getFailedTools(),
                 'scormImportDisabled' => $restorer->isScormImportDisabled(),
+                'gradebookKept' => $restorer->isGradebookKept(),
             ]);
         } catch (Throwable $e) {
             $this->logDebug('[importRestore] exception', [
@@ -495,6 +496,7 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
                 'ok' => true,
                 'message' => 'Copy finished'.$this->describeUnreadableFiles(),
                 'redirectUrl' => $redirectUrl,
+                'gradebookKept' => $restorer->isGradebookKept(),
             ]);
         } catch (Throwable $e) {
             return $this->json([

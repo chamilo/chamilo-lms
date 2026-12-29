@@ -427,6 +427,56 @@ class CourseMaintenanceRoundTripTest extends WebTestCase
     }
 
     /**
+     * @param string|null $kept what the learner has in the other course
+     */
+    #[DataProvider('marksOfTheDestination')]
+    public function testTheMarksOfTheOtherCourseAreNotLost(bool $isBackup, ?string $kept): void
+    {
+        $em = $this->getEntityManager();
+        foreach (['Source' => $this->source, 'Target' => $this->target] as $title => $course) {
+            $category = (new GradebookCategory())->setTitle($title)->setCourse($course)->setUser($this->teacher)->setWeight(100)->setVisible(true);
+            $evaluation = (new GradebookEvaluation())->setTitle($title.' exam')->setCourse($course)->setCategory($category)->setCreatedAt(new DateTime())->setWeight(100)->setMax(20)->setVisible(1)->setType('evaluation')->setLocked(0);
+            $em->persist($category);
+            $em->persist($evaluation);
+            $em->flush();
+            $em->refresh($category);
+        }
+        $learner = $this->createUser('cm_marks_learner')->getId();
+        $connection = $em->getConnection();
+        if ('mark' === $kept) {
+            $connection->insert('gradebook_result', ['evaluation_id' => $evaluation->getId(), 'user_id' => $learner, 'score' => 17, 'created_at' => '2026-05-05 10:00:00']);
+        }
+        if ('certificate' === $kept) {
+            $connection->insert('gradebook_certificate', ['cat_id' => $category->getId(), 'user_id' => $learner, 'score_certificate' => 90, 'created_at' => '2026-05-05 10:00:00']);
+        }
+
+        $answer = $this->moveTheCourse($isBackup);
+
+        $this->assertSame(null !== $kept, $answer['gradebookKept']);
+        $this->assertSame(
+            [null !== $kept ? 'Target exam' : 'Source exam'],
+            $connection->fetchFirstColumn('SELECT title FROM gradebook_evaluation WHERE c_id = ?', [$this->target->getId()])
+        );
+        $this->assertSame('mark' === $kept ? 1 : 0, (int) $connection->fetchOne('SELECT COUNT(*) FROM gradebook_result WHERE user_id = ?', [$learner]));
+        $this->assertSame('certificate' === $kept ? 1 : 0, (int) $connection->fetchOne('SELECT COUNT(*) FROM gradebook_certificate WHERE user_id = ?', [$learner]));
+        $this->assertContains(self::TITLE, $this->contentOf($this->target), 'The rest of the course is copied.');
+    }
+
+    /**
+     * @return iterable<string, array{0: bool, 1: string|null}>
+     */
+    public static function marksOfTheDestination(): iterable
+    {
+        foreach (self::waysToMoveACourse() as $way => [$isBackup]) {
+            yield $way.' over a mark' => [$isBackup, 'mark'];
+
+            yield $way.' over a certificate' => [$isBackup, 'certificate'];
+
+            yield $way.' over assessments without marks' => [$isBackup, null];
+        }
+    }
+
+    /**
      * @param list<string>                $types    what the teacher marks in the page
      * @param array<string, list<string>> $expected what has to be in the other course, and nothing else
      */
@@ -651,13 +701,13 @@ class CourseMaintenanceRoundTripTest extends WebTestCase
         $this->assertNotNull($this->getEntityManager()->getConnection()->fetchOne('SELECT deleted_at FROM course WHERE id = ?', [$id]));
     }
 
-    private function moveTheCourse(bool $isBackup): void
+    /**
+     * @return array<string, mixed> what the page receives
+     */
+    private function moveTheCourse(bool $isBackup): array
     {
         if (!$isBackup) {
-            $this->send('POST', $this->target, '/copy/execute', ['sourceCourseId' => $this->source->getCode(), 'copyOption' => 'full_copy']);
-            $this->assertResponseIsSuccessful();
-
-            return;
+            return $this->json('POST', $this->target, '/copy/execute', ['sourceCourseId' => $this->source->getCode(), 'copyOption' => 'full_copy']);
         }
 
         $this->send('POST', $this->source, '/moodle/export/execute', ['moodleVersion' => '4', 'scope' => 'full']);
@@ -666,7 +716,8 @@ class CourseMaintenanceRoundTripTest extends WebTestCase
         $backup = sys_get_temp_dir().'/cm_trip_'.bin2hex(random_bytes(4)).'.mbz';
         copy($response->getFile()->getPathname(), $backup);
         $id = $this->upload($this->target, '/import/upload', $backup, 'course.mbz')['backupId'];
-        $this->json('POST', $this->target, '/import/'.$id.'/restore', ['importOption' => 'full_backup', 'sameFileNameOption' => 2]);
+
+        return $this->json('POST', $this->target, '/import/'.$id.'/restore', ['importOption' => 'full_backup', 'sameFileNameOption' => 2]);
     }
 
     /**

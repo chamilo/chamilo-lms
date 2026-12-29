@@ -48272,3 +48272,6 @@ msgstr "Graphviz for sequence diagrams"
 
 msgid "Show this session folded by default in the classic course list."
 msgstr "Show this session folded by default in the classic course list."
+
+msgid "The assessments were not copied because the destination already has marks or certificates of its learners."
+msgstr "The assessments were not copied because the destination already has marks or certificates of its learners."

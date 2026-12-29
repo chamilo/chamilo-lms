@@ -212,6 +212,7 @@
 import { computed, onMounted, ref, watch } from "vue"
 import { useRoute, useRouter } from "vue-router"
 import { useI18n } from "vue-i18n"
+import { useNotification } from "../../composables/notification"
 import svc from "../../services/courseMaintenance"
 import ResourceSelector from "../../components/coursemaintenance/ResourceSelector.vue"
 import BaseSearchSelect from "../../components/basecomponents/BaseSearchSelect.vue"
@@ -224,6 +225,7 @@ import BaseRadioButton from "../../components/basecomponents/BaseRadioButton.vue
 import SectionHeader from "../../components/layout/SectionHeader.vue"
 
 const { t } = useI18n()
+const { showWarningNotification } = useNotification()
 const route = useRoute()
 const router = useRouter()
 
@@ -334,6 +336,13 @@ async function doCopy() {
 
     const res = await svc.copyFromCourse(node.value, payload)
     notice.value = res.message || t("Copy completed")
+    // The page redirects right away: a persistent toast is the only message the user will see.
+    if (res.gradebookKept) {
+      showWarningNotification(
+        t("The assessments were not copied because the destination already has marks or certificates of its learners."),
+        { persistent: true },
+      )
+    }
     step.value = 4
 
     if (res.redirectUrl) {

@@ -77,6 +77,7 @@ final class PortableSqlTripwireTest extends TestCase
             'DATE_ADD/DATE_SUB/DATEDIFF/TIMESTAMPDIFF' => 'Not SQL: the PHP functions date_format() and date_add() on DateTime objects.',
         ],
         'src/CoreBundle/Command/RepairQuizRelationsFromLegacyCommand.php' => ['information_schema' => 'Reads the EXTERNAL legacy 1.11 database (MySQL by definition) given on the command line, to check it exists and which columns it has; not the platform database.'],
+        'src/CoreBundle/Entity/SessionSubscriptionRequest.php' => ['CURDATE/NOW' => 'Not SQL: the private PHP method now(), which returns a UTC DateTime.'],
         'src/CoreBundle/EventSubscriber/IntrusionDetectionSubscriber.php' => ['information_schema' => 'Not a query: a detection pattern that flags an SQL-injection attempt in a request.'],
         'src/CoreBundle/Controller/AccountController.php' => ['CURDATE/NOW' => self::PHP_CLOCK_NOW],
         'src/CoreBundle/Controller/Admin/SkillAdministrationController.php' => ['CURDATE/NOW' => 'Not SQL: the private PHP method now(), which returns a UTC DateTime.'],

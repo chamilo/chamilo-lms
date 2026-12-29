@@ -93,6 +93,9 @@ final class OnlineStatusAccessTest extends WebTestCase
         $profile = $this->json('GET', '/social-network/user-profile/'.$this->friend->getId());
         self::assertTrue($profile['isUserOnline']);
         self::assertTrue($profile['userOnlyInChat']);
+        $found = array_column($this->json('GET', '/social-network/search?query=online_')['results'], 'status', 'id');
+        self::assertSame('offline', $found[$this->stranger->getId()]);
+        self::assertSame('online', $found[$this->friend->getId()]);
 
         $this->client->request('GET', '/online/');
         self::assertResponseStatusCodeSame(403);

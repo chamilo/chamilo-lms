@@ -1,5 +1,6 @@
 <script setup>
 import { ref, computed, onMounted } from "vue"
+import { RouterLink } from "vue-router"
 import { useI18n } from "vue-i18n"
 import accessUrlManageService from "../../services/accessUrlManageService"
 import { useNotification } from "../../composables/notification"
@@ -22,11 +23,34 @@ const myMissingUrls = ref([])
 // Creating a URL and registering into every URL are reserved to an unrestricted global
 // admin; default to false (hiding those actions) until the backend confirms otherwise.
 const canManageAllUrls = ref(false)
+const colorThemes = ref([])
 
 const dialogVisible = ref(false)
 const isSaving = ref(false)
 const editingItem = ref(null)
-const form = ref({ url: "https://", description: "", active: false, isLoginOnly: false, parentId: 0 })
+const form = ref({
+  url: "https://",
+  description: "",
+  active: false,
+  isLoginOnly: false,
+  parentId: 0,
+  colorThemeId: null,
+})
+// Set once the administrator picks a theme, so that changing the parent no longer replaces it.
+const colorThemeChosen = ref(false)
+
+// URL 1, the administration URL of the multi-URL, is the default parent of a new URL.
+const defaultParentId = computed(() => items.value.find((item) => item.isDefault)?.id ?? 1)
+
+function colorThemeOfUrl(urlId) {
+  return items.value.find((item) => item.id === urlId)?.colorThemeId ?? null
+}
+
+function onParentChange() {
+  if (!editingItem.value && !colorThemeChosen.value) {
+    form.value.colorThemeId = colorThemeOfUrl(form.value.parentId)
+  }
+}
 
 // Options for the "Parent URL" selector: every known URL except the one being edited and
 // its own descendants (walked client-side via each item's parentId), so the dropdown can't
@@ -66,6 +90,7 @@ async function loadData() {
     items.value = data.items
     myMissingUrls.value = data.myMissingUrls
     canManageAllUrls.value = data.canManageAllUrls
+    colorThemes.value = data.colorThemes || []
   } catch (e) {
     notification.showErrorNotification(e)
   } finally {
@@ -75,7 +100,15 @@ async function loadData() {
 
 function openCreateDialog() {
   editingItem.value = null
-  form.value = { url: "https://", description: "", active: false, isLoginOnly: false, parentId: 0 }
+  colorThemeChosen.value = false
+  form.value = {
+    url: "https://",
+    description: "",
+    active: false,
+    isLoginOnly: false,
+    parentId: defaultParentId.value,
+    colorThemeId: colorThemeOfUrl(defaultParentId.value),
+  }
   dialogVisible.value = true
 }
 
@@ -86,12 +119,17 @@ function openEditDialog(item) {
     description: item.description,
     active: item.active,
     isLoginOnly: item.isLoginOnly,
-    parentId: item.parentId || 0,
+    parentId: item.isDefault ? 0 : item.parentId || defaultParentId.value,
   }
   dialogVisible.value = true
 }
 
 async function save() {
+  if (!form.value.parentId && !editingItem.value?.isDefault) {
+    notification.showErrorNotification(t("Please select the parent URL."))
+    return
+  }
+
   isSaving.value = true
   try {
     const payload = { ...form.value }
@@ -311,8 +349,37 @@ onMounted(() => {
         :options="parentOptions"
         option-label="url"
         option-value="id"
-        allow-clear
+        required
+        show-required-marker
+        @change="onParentChange"
       />
+      <div
+        v-if="!editingItem"
+        class="mb-5 flex flex-col gap-1"
+      >
+        <BaseSelect
+          id="access-url-color-theme"
+          v-model="form.colorThemeId"
+          name="colorThemeId"
+          :label="t('Color theme')"
+          :options="colorThemes"
+          option-label="title"
+          option-value="id"
+          @change="colorThemeChosen = true"
+        />
+        <i18n-t
+          class="text-caption text-gray-90"
+          keypath="The color themes are created and managed on the {0} page."
+          tag="p"
+        >
+          <RouterLink
+            class="underline"
+            :to="{ name: 'AdminConfigurationColors' }"
+          >
+            {{ t("Colors") }}
+          </RouterLink>
+        </i18n-t>
+      </div>
       <BaseCheckbox
         v-if="editingItem && !editingItem.isDefault"
         id="access-url-active"

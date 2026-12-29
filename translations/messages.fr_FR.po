@@ -43708,3 +43708,9 @@ msgstr "Ligne %s : cours '%s' retiré de '%s'."
 
 msgid "Line %s: no relation found between course and URL."
 msgstr "Ligne %s : aucune affectation trouvée entre le cours et l'URL."
+
+msgid "Please select the parent URL."
+msgstr "Veuillez sélectionner l'URL parente."
+
+msgid "The color themes are created and managed on the %s page."
+msgstr "Les thèmes de couleur se créent et se gèrent sur la page %s."

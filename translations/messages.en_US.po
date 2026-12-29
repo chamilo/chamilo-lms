@@ -41842,3 +41842,9 @@ msgstr "Line %s: course '%s' removed from '%s'."
 
 msgid "Line %s: no relation found between course and URL."
 msgstr "Line %s: no relation found between course and URL."
+
+msgid "Please select the parent URL."
+msgstr "Please select the parent URL."
+
+msgid "The color themes are created and managed on the %s page."
+msgstr "The color themes are created and managed on the %s page."

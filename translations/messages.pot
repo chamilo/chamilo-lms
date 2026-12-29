@@ -41777,3 +41777,9 @@ msgstr ""
 
 msgid "Line %s: no relation found between course and URL."
 msgstr ""
+
+msgid "Please select the parent URL."
+msgstr ""
+
+msgid "The color themes are created and managed on the %s page."
+msgstr ""

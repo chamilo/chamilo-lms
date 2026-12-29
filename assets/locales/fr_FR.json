@@ -4270,5 +4270,7 @@
     "Assign users to URLs from CSV": "Assigner des utilisateurs aux URLs depuis CSV",
     "Remove users from URLs with a CSV file": "Retirer les utilisateurs des URLs avec un fichier CSV",
     "Assign courses to URLs from CSV": "Assigner des cours aux URLs depuis CSV",
-    "Remove courses from URLs with a CSV file": "Retirer les cours des URLs avec un fichier CSV"
+    "Remove courses from URLs with a CSV file": "Retirer les cours des URLs avec un fichier CSV",
+    "Please select the parent URL.": "Veuillez sélectionner l'URL parente.",
+    "The color themes are created and managed on the {0} page.": "Les thèmes de couleur se créent et se gèrent sur la page {0}."
 }

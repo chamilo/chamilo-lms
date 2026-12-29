@@ -28,16 +28,21 @@ use Chamilo\CourseBundle\Entity\CForum;
 use Chamilo\CourseBundle\Entity\CForumCategory;
 use Chamilo\CourseBundle\Entity\CForumThread;
 use Chamilo\CourseBundle\Entity\CGlossary;
+use Chamilo\CourseBundle\Entity\CGlossaryCategory;
 use Chamilo\CourseBundle\Entity\CLink;
 use Chamilo\CourseBundle\Entity\CLinkCategory;
 use Chamilo\CourseBundle\Entity\CLp;
+use Chamilo\CourseBundle\Entity\CLpCategory;
 use Chamilo\CourseBundle\Entity\CLpItem;
 use Chamilo\CourseBundle\Entity\CQuiz;
 use Chamilo\CourseBundle\Entity\CQuizQuestion;
+use Chamilo\CourseBundle\Entity\CQuizQuestionCategory;
 use Chamilo\CourseBundle\Entity\CQuizRelQuestion;
 use Chamilo\CourseBundle\Entity\CSurvey;
 use Chamilo\CourseBundle\Entity\CSurveyQuestion;
 use Chamilo\CourseBundle\Entity\CSurveyQuestionOption;
+use Chamilo\CourseBundle\Entity\CTool;
+use Chamilo\CourseBundle\Entity\CToolIntro;
 use Chamilo\CourseBundle\Repository\CAnnouncementAttachmentRepository;
 use Chamilo\CourseBundle\Repository\CCalendarEventAttachmentRepository;
 use Chamilo\CourseBundle\Repository\CDocumentRepository;
@@ -139,6 +144,111 @@ class CourseMaintenanceRoundTripTest extends WebTestCase
         $this->assertTrue($this->json('POST', $this->target, '/recycle/execute', ['recycleOption' => 'full_recycle', 'confirm' => $this->target->getCode()])['ok']);
         $this->assertSame([], $this->titlesIn($this->target));
         $this->assertSame([self::TITLE], $this->titlesIn($this->source), 'The source keeps its own.');
+    }
+
+    /**
+     * @param list<string>|null $types   what the teacher marks, null to delete everything
+     * @param list<string>      $deleted
+     */
+    #[DataProvider('recyclings')]
+    public function testOnlyWhatTheTeacherMarksIsRecycled(?array $types, array $deleted): void
+    {
+        $em = $this->getEntityManager();
+        $session = $this->createSession('Spring');
+        $session->addCourse($this->source);
+        $em->flush();
+        $inTheSession = function (AbstractResource $resource, ?AbstractResource $parent = null) use ($em, $session): void {
+            $resource->setParent($parent ?? $this->source)->setCreator($this->teacher)->addCourseLink($this->source, $session);
+            $em->persist($resource);
+        };
+
+        $photos = $this->addDocument('photos', null, ResourceLink::VISIBILITY_PUBLISHED);
+        $this->addDocument('photo.png', 'a photo', ResourceLink::VISIBILITY_PUBLISHED, $photos);
+        $plans = $this->addDocument('plans', null, ResourceLink::VISIBILITY_PUBLISHED);
+        $this->addDocument('plan.txt', 'a plan', ResourceLink::VISIBILITY_PUBLISHED, $plans);
+        $inTheSession((new CDocument())->setFiletype('file')->setTitle('session plan.txt'), $plans);
+        $template = $this->addDocument('certificate.html', '<p>Well done</p>', ResourceLink::VISIBILITY_PUBLISHED, null, 'certificate');
+        $em->persist((new GradebookCategory())->setTitle('Scores')->setCourse($this->source)->setUser($this->teacher)->setWeight(100)->setVisible(true)->setDocument($template));
+
+        $links = $this->inTheSource((new CLinkCategory())->setTitle('Links'));
+        $this->inTheSource((new CLink())->setTitle('Site')->setUrl('https://example.org')->setCategory($links));
+        $inTheSession((new CLink())->setTitle('Session site')->setUrl('https://example.org')->setCategory($links));
+        $forums = $this->inTheSource((new CForumCategory())->setTitle('Forums')->setCatComment(''));
+        $lessons = $this->inTheSource((new CLpCategory())->setTitle('Lessons'));
+        $lesson = $this->inTheSource((new CLp())->setLpType(CLp::LP_TYPE)->setTitle('Lesson')->setCategory($lessons));
+        $inTheSession((new CLp())->setLpType(CLp::LP_TYPE)->setTitle('Session lesson')->setCategory($lessons));
+        $this->inTheSource((new CForum())->setTitle('Debate')->setForumComment('')->setForumCategory($forums)->setLp($lesson));
+        $inTheSession((new CForum())->setTitle('Session debate')->setForumComment('')->setForumCategory($forums));
+        $terms = $this->inTheSource((new CGlossaryCategory())->setTitle('Terms'));
+        $inTheSession((new CGlossary())->setTitle('Session term')->setDescription('')->setCategory($terms));
+
+        $trip = $this->inTheSource((new CCalendarEvent())->setTitle('Trip')->setContent('')->setStartDate(new DateTime())->setEndDate(new DateTime()));
+        $this->inTheSource((new CCalendarEvent())->setTitle('Next trip')->setContent('')->setStartDate(new DateTime())->setEndDate(new DateTime())->setParentEvent($trip));
+        $tool = $em->getRepository(CTool::class)->findOneBy(['course' => $this->source, 'title' => 'course_homepage']);
+        $this->inTheSource((new CToolIntro())->setCourseTool($tool)->setIntroText('Welcome'));
+
+        $kinds = $this->inTheSource((new CQuizQuestionCategory())->setTitle('Kind'));
+        $unused = $this->inTheSource((new CQuizQuestionCategory())->setTitle('Other kind'));
+        $exam = $this->inTheSource((new CQuiz())->setTitle('Exam'));
+        $sessionExam = (new CQuiz())->setTitle('Session exam');
+        $inTheSession($sessionExam);
+        foreach (['Question' => [$exam, $unused], 'Shared question' => [$sessionExam, $kinds], 'Loose question' => [null, $unused]] as $title => [$quiz, $kind]) {
+            $question = $this->inTheSource((new CQuizQuestion())->setQuestion($title)->setType(UNIQUE_ANSWER)->setPonderation(1)->setPosition(1)->setLevel(1)->setMandatory(0));
+            $question->updateCategory($kind);
+            if (null !== $quiz) {
+                $em->persist((new CQuizRelQuestion())->setQuiz($quiz)->setQuestion($question)->setQuestionOrder(1));
+            }
+        }
+        $em->flush();
+
+        $before = $this->contentOf($this->source);
+        $tree = $this->json('GET', $this->source, '/recycle/resources')['tree'];
+        $this->assertNotContains('gradebook', array_column($tree, 'type'), 'The marks of the learners are not recycled.');
+        $documents = array_column($tree, null, 'type')['document']['children'];
+        $this->assertSame('document', array_column($documents, 'type', 'label')['photos/'] ?? null, 'The page sends back a marked folder.');
+        $payload = null === $types
+            ? ['recycleOption' => 'full_recycle', 'confirm' => $this->source->getCode()]
+            : ['recycleOption' => 'select_items', 'resources' => $this->markAll($tree, $types)];
+        [$teacher, $source] = [$this->teacher->getId(), $this->source->getId()];
+        // A teacher sends this in a request of its own, where nothing is loaded yet.
+        $em->clear();
+        $this->source = $em->find(Course::class, $source);
+        $this->client->loginUser($em->find(User::class, $teacher));
+
+        $this->assertTrue($this->json('POST', $this->source, '/recycle/execute', $payload)['ok']);
+
+        $this->assertEqualsCanonicalizing($deleted, array_values(array_diff($before, $this->contentOf($this->source))));
+    }
+
+    /**
+     * @return iterable<string, array{0: list<string>|null, 1: list<string>}>
+     */
+    public static function recyclings(): iterable
+    {
+        yield 'a link and its category' => [['link'], ['Links', 'Site']];
+
+        yield 'a forum, not its learning path' => [['forum'], ['Forums', 'Debate']];
+
+        yield 'a learning path, not its forum' => [['learnpath'], ['Lesson']];
+
+        yield 'a category of learning paths' => [['learnpath_category'], ['Lessons']];
+
+        yield 'an event and not the next ones' => [['calendar_event: Trip'], ['Trip']];
+
+        yield 'the introduction' => [['tool_intro'], ['Welcome']];
+
+        yield 'a test, its questions stay in the bank' => [['quiz'], ['Exam']];
+
+        yield 'a folder without its files' => [['document: photos'], []];
+
+        yield 'the template of the certificate' => [['document: certificate'], ['certificate.html', 'template of Scores']];
+
+        yield 'the documents, not those of the session' => [['document'], ['photos', 'photo.png', 'plan.txt', self::TITLE, 'certificate.html', 'template of Scores']];
+
+        yield 'everything' => [null, [
+            'photos', 'photo.png', 'plan.txt', self::TITLE, 'certificate.html', 'template of Scores', 'Links', 'Site', 'Forums', 'Debate', 'Lessons', 'Lesson',
+            'Terms', 'Trip', 'Next trip', 'Welcome', 'Exam', 'Question', 'Loose question', 'Other kind',
+        ]];
     }
 
     /**
@@ -727,6 +837,26 @@ class CourseMaintenanceRoundTripTest extends WebTestCase
         $titles['gradebook_category'] = $db->fetchFirstColumn('SELECT title FROM gradebook_category WHERE c_id = ?', [$course->getId()]);
 
         return array_filter($titles);
+    }
+
+    /**
+     * The titles of everything in the course and in its sessions.
+     *
+     * @return list<string>
+     */
+    private function contentOf(Course $course): array
+    {
+        $db = $this->getEntityManager()->getConnection();
+        $titles = $db->fetchFirstColumn("SELECT CONCAT('template of ', title) FROM gradebook_category WHERE c_id = ? AND document_id IS NOT NULL", [$course->getId()]);
+        foreach ([
+            'c_document', 'c_link_category', 'c_link', 'c_forum_category', 'c_forum_forum', 'c_lp_category', 'c_lp', 'c_glossary_category', 'c_glossary',
+            'c_calendar_event', 'c_quiz', 'c_quiz_question_category', 'c_quiz_question' => 'question', 'c_tool_intro' => 'intro_text',
+        ] as $table => $column) {
+            [$table, $column] = \is_int($table) ? [$column, 'title'] : [$table, $column];
+            $titles = [...$titles, ...$db->fetchFirstColumn("SELECT DISTINCT x.$column FROM $table x INNER JOIN resource_link l ON l.resource_node_id = x.resource_node_id WHERE l.c_id = ? AND l.deleted_at IS NULL", [$course->getId()])];
+        }
+
+        return $titles;
     }
 
     private function addDocument(string $title, ?string $content, int $visibility, ?CDocument $folder = null, string $filetype = 'file'): CDocument

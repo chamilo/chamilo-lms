@@ -10,6 +10,7 @@ use Chamilo\CoreBundle\Entity\TrackEExercise;
 use Chamilo\CoreBundle\Event\Events;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Event\ExerciseQuestionAnsweredEvent;
+use Chamilo\CoreBundle\Helpers\RowLock;
 use Chamilo\CoreBundle\Service\Exercise\ExerciseAttemptLogService;
 use Chamilo\CourseBundle\Entity\CDocument;
 use ChamiloSession as Session;
@@ -521,7 +522,7 @@ switch ($action) {
         // just below are guaranteed to resolve to the same row. Fail closed immediately if the row is
         // gone (e.g. deleted by a concurrent request that won its own race), rather than relying only
         // on attemptCanBeSaved() further down to notice an empty re-fetch.
-        $lockedId = $lockConnection->fetchOne('SELECT exe_id FROM track_e_exercises WHERE exe_id = ? FOR UPDATE', [$exeId]);
+        $lockedId = $lockConnection->fetchOne('SELECT exe_id FROM track_e_exercises WHERE exe_id = ?'.RowLock::forUpdate($lockConnection), [$exeId]);
         if (false === $lockedId) {
             $lockConnection->rollBack();
             echo json_encode(['error' => true]);

@@ -100,19 +100,17 @@ class CreateSessionWithUsersAndCoursesAction
 
         $this->em->persist($session);
 
-        // A session manager may only enroll courses and users of their own access URL, so that
-        // one portal cannot pull another portal's courses/users into a session it creates. A
-        // ROLE_ADMIN is scoped the same way through AccessUrlScopeHelper, which already returns
-        // every id unfiltered for an unrestricted (root-URL) admin, so this never narrows that
-        // admin's existing privileges — only a subtree-scoped admin is actually restricted here.
+        // Nobody may pull the courses or users of another portal into a session: a session manager
+        // is held to the current access URL, an admin to what AccessUrlScopeHelper lets them manage
+        // (their own URLs; also the URLs below for a global admin).
         $actor = $this->security->getUser();
-        $isGlobalAdmin = $this->security->isGranted('ROLE_ADMIN');
+        $isAdmin = $this->security->isGranted('ROLE_ADMIN');
 
         $relCourses = [];
         $courses = [];
         $copiedGradebooks = [];
         foreach ($data->getCourseIds() as $courseId) {
-            if ($actor instanceof User && !$this->isCourseAllowedForActor($actor, $courseId, $isGlobalAdmin)) {
+            if ($actor instanceof User && !$this->isCourseAllowedForActor($actor, $courseId, $isAdmin)) {
                 continue;
             }
 
@@ -137,7 +135,7 @@ class CreateSessionWithUsersAndCoursesAction
         }
 
         foreach ($data->getStudentIds() as $userId) {
-            if ($actor instanceof User && !$this->isUserAllowedForActor($actor, $userId, $isGlobalAdmin)) {
+            if ($actor instanceof User && !$this->isUserAllowedForActor($actor, $userId, $isAdmin)) {
                 continue;
             }
 
@@ -178,7 +176,7 @@ class CreateSessionWithUsersAndCoursesAction
         }
 
         foreach ($data->getTutorIds() as $userId) {
-            if ($actor instanceof User && !$this->isUserAllowedForActor($actor, $userId, $isGlobalAdmin)) {
+            if ($actor instanceof User && !$this->isUserAllowedForActor($actor, $userId, $isAdmin)) {
                 continue;
             }
 
@@ -210,16 +208,16 @@ class CreateSessionWithUsersAndCoursesAction
         return [$session, $courses, $copiedGradebooks];
     }
 
-    private function isCourseAllowedForActor(User $actor, int $courseId, bool $isGlobalAdmin): bool
+    private function isCourseAllowedForActor(User $actor, int $courseId, bool $isAdmin): bool
     {
-        return $isGlobalAdmin
+        return $isAdmin
             ? $this->accessUrlScopeHelper->isCourseManaged($actor, $courseId)
             : $this->sessionManagerApiScope->isCourseOnCurrentUrl($actor, $courseId);
     }
 
-    private function isUserAllowedForActor(User $actor, int $userId, bool $isGlobalAdmin): bool
+    private function isUserAllowedForActor(User $actor, int $userId, bool $isAdmin): bool
     {
-        return $isGlobalAdmin
+        return $isAdmin
             ? $this->accessUrlScopeHelper->isUserManaged($actor, $userId)
             : $this->sessionManagerApiScope->isUserOnCurrentUrl($actor, $userId);
     }

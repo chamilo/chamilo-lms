@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle\Legacy;
 
+use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\Tests\ChamiloTestTrait;
@@ -17,6 +18,7 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
+use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 
 /**
  * Exercise::read(), Question::read() and the attempt helpers do not scope by course, so every page taking an exe_id,
@@ -227,6 +229,41 @@ final class ExerciseAccessControlTest extends KernelTestCase
         $this->assertFalse(
             ExerciseLib::attemptBelongsToCourse($exe, 1, ExerciseLib::getSessionIdOfListedAttempts()),
             'inside a session the report lists only that session'
+        );
+    }
+
+    /**
+     * The teacher of the base course reads and corrects the listed attempts of a session, but the attempts are removed
+     * or closed by the coach of the session, or by a platform admin.
+     */
+    public function testOnlyAPlatformAdminRemovesSessionAttemptsFromTheBaseCourse(): void
+    {
+        self::getContainer()->get(SettingsManager::class)
+            ->updateSetting('exercise.show_exercise_session_attempts_in_base_course', 'true')
+        ;
+        $sid = $this->session();
+        $inSession = $this->attempt(1, $this->quiz(1), $sid);
+        $inBaseCourse = $this->attempt(1, $this->quiz(1));
+        $canRemove = static fn (int $exe): bool => ExerciseLib::attemptBelongsToCourse($exe, 1, ExerciseLib::getSessionIdOfManageableAttempts());
+
+        $this->loginAs($this->createUser('ea_teacher', '', '', 'ROLE_TEACHER'));
+        ChamiloSession::write('sid', 0);
+        $this->assertNull(ExerciseLib::getSessionIdOfListedAttempts(), 'the teacher still opens the session attempts');
+        $this->assertFalse($canRemove($inSession));
+        $this->assertTrue($canRemove($inBaseCourse));
+        ChamiloSession::write('sid', $sid);
+        $this->assertTrue($canRemove($inSession), 'inside the session of the attempt');
+
+        $this->loginAs($this->getUser('admin'));
+        ChamiloSession::write('sid', 0);
+        $this->assertTrue($canRemove($inSession));
+    }
+
+    private function loginAs(User $user): void
+    {
+        ChamiloSession::write('_user', ['id' => $user->getId()]);
+        self::getContainer()->get('security.token_storage')->setToken(
+            new UsernamePasswordToken($user, 'main', $user->getRoles())
         );
     }
 

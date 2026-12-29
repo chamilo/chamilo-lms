@@ -9,6 +9,7 @@ namespace Chamilo\Tests\CoreBundle\Legacy;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\Session as CourseSession;
+use Chamilo\CoreBundle\Entity\Session as SessionEntity;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Repository\SessionRepository;
@@ -169,6 +170,27 @@ final class WorkGroupAccessTest extends KernelTestCase
     }
 
     /**
+     * The folder can be shared by several sessions, but a submission is only of the session where it was sent.
+     */
+    public function testASubmissionIsOnlyOfTheSessionWhereItWasSent(): void
+    {
+        $em = Container::getEntityManager();
+        $course = $this->createCourse('wa_session_course');
+        $courseId = (int) $course->getId();
+        $session = $this->createSession('wa_session_a');
+        $otherSession = $this->createSession('wa_session_b');
+        $inSession = $this->createWork($course, null, $session);
+        $inBaseCourse = $this->createWork($course);
+        $em->flush();
+
+        $this->assertTrue(workIsInCourseSession((int) $inSession->getIid(), $courseId, (int) $session->getId()));
+        $this->assertFalse(workIsInCourseSession((int) $inSession->getIid(), $courseId, (int) $otherSession->getId()));
+        $this->assertFalse(workIsInCourseSession((int) $inSession->getIid(), $courseId, 0));
+        $this->assertTrue(workIsInCourseSession((int) $inBaseCourse->getIid(), $courseId, 0));
+        $this->assertFalse(workIsInCourseSession((int) $inBaseCourse->getIid(), $courseId, (int) $session->getId()));
+    }
+
+    /**
      * @return array{Course, int, CGroup}
      */
     private function createPrivateGroupWork(string $courseTitle): array
@@ -191,7 +213,7 @@ final class WorkGroupAccessTest extends KernelTestCase
         return [$course, (int) $work->getIid(), $group];
     }
 
-    private function createWork(Course $course, ?CGroup $group = null): CStudentPublication
+    private function createWork(Course $course, ?CGroup $group = null, ?SessionEntity $session = null): CStudentPublication
     {
         $work = (new CStudentPublication())
             ->setTitle('wa_group_work')
@@ -199,7 +221,7 @@ final class WorkGroupAccessTest extends KernelTestCase
             ->setUser($this->getUser('admin'))
             ->setParent($course)
             ->setCreator($this->getUser('admin'))
-            ->addCourseLink($course, null, $group)
+            ->addCourseLink($course, $session, $group)
         ;
         Container::getEntityManager()->persist($work);
 

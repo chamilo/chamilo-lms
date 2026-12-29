@@ -7,7 +7,9 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Legacy;
 
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\Tests\ChamiloTestTrait;
+use ChamiloSession;
 use Database;
 use Doctrine\DBAL\Connection;
 use ExerciseLib;
@@ -139,12 +141,12 @@ final class ExerciseAccessControlTest extends KernelTestCase
         return (int) $this->conn->lastInsertId();
     }
 
-    private function attempt(int $courseId, ?int $quizId = null): int
+    private function attempt(int $courseId, ?int $quizId = null, ?int $sessionId = null): int
     {
         $this->conn->insert('track_e_exercises', [
             'exe_user_id' => 1,
             'c_id' => $courseId,
-            'session_id' => null,
+            'session_id' => $sessionId,
             'exe_exo_id' => $quizId,
             'exe_date' => '2020-01-01 10:00:00',
             'score' => 0,
@@ -187,6 +189,45 @@ final class ExerciseAccessControlTest extends KernelTestCase
 
         // No course in the legacy context: the default course id is 0 and nothing matches.
         $this->assertFalse(ExerciseLib::attemptBelongsToCourse($exe));
+    }
+
+    /**
+     * A coach must not open the attempts of another session of the same course, nor those of the base course.
+     */
+    public function testAttemptOfAnotherSessionIsRejected(): void
+    {
+        $sid = $this->session();
+        $inSession = $this->attempt(1, null, $sid);
+        $inBaseCourse = $this->attempt(1);
+
+        $this->assertTrue(ExerciseLib::attemptBelongsToCourse($inSession, 1, $sid));
+        $this->assertFalse(ExerciseLib::attemptBelongsToCourse($inSession, 1, $this->session()));
+        $this->assertFalse(ExerciseLib::attemptBelongsToCourse($inSession, 1, 0));
+        $this->assertTrue(ExerciseLib::attemptBelongsToCourse($inBaseCourse, 1, 0));
+        $this->assertFalse(ExerciseLib::attemptBelongsToCourse($inBaseCourse, 1, $sid));
+    }
+
+    /**
+     * The report of the base course can list the attempts of every session, so the pages it opens must accept them.
+     */
+    public function testBaseCourseOpensSessionAttemptsOnlyWhenTheReportListsThem(): void
+    {
+        $settings = self::getContainer()->get(SettingsManager::class);
+        $exe = $this->attempt(1, null, $this->session());
+
+        ChamiloSession::write('sid', 0);
+        $settings->updateSetting('exercise.show_exercise_session_attempts_in_base_course', 'false');
+        $this->assertFalse(ExerciseLib::attemptBelongsToCourse($exe, 1, ExerciseLib::getSessionIdOfListedAttempts()));
+
+        $settings->updateSetting('exercise.show_exercise_session_attempts_in_base_course', 'true');
+        $this->assertTrue(ExerciseLib::attemptBelongsToCourse($exe, 1, ExerciseLib::getSessionIdOfListedAttempts()));
+        $this->assertFalse(ExerciseLib::attemptBelongsToCourse($exe, 2, ExerciseLib::getSessionIdOfListedAttempts()));
+
+        ChamiloSession::write('sid', $this->session());
+        $this->assertFalse(
+            ExerciseLib::attemptBelongsToCourse($exe, 1, ExerciseLib::getSessionIdOfListedAttempts()),
+            'inside a session the report lists only that session'
+        );
     }
 
     public function testExerciseOfAnotherCourseIsRejected(): void

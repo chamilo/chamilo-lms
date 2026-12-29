@@ -114,8 +114,8 @@ On older Ubuntu versions (like 22.04), you have to install PHP through third-par
 ~~~~
 sudo apt update
 sudo apt -y upgrade
-sudo apt -y install ca-certificates curl gnupg software-properties-common
-sudo add-apt-repository ppa:ondrej/php
+sudo apt -y install ca-certificates curl gnupg
+curl -sSL https://packages.sury.org/php/README.txt | sudo bash
 sudo apt update
 sudo apt install apache2 libapache2-mod-php8.3 mariadb-client mariadb-server php-pear php8.3-{apcu,bcmath,cli,curl,dev,gd,intl,ldap,mbstring,mysql,soap,xml,zip} git unzip curl
 sudo mysql
@@ -353,7 +353,7 @@ is in charge of changing url assets as needed.
 You might want to support PHP 8.3 (for Chamilo 2) and PHP 7.4 (for all other
 things) on the same server simultaneously. On Ubuntu, you could do it this way:
 ```
-sudo add-apt-repository ppa:ondrej/php
+curl -sSL https://packages.sury.org/php/README.txt | sudo bash
 sudo apt update
 sudo apt install php8.3 libapache2-mod-php7.4 php8.3-{modules} php7.4-{modules}
 sudo apt remove libapache2-mod-php8.3 php7.4-fpm

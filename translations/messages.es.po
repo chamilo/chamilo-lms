@@ -49273,7 +49273,7 @@ msgstr "Acepto estas condiciones"
 msgid "Waiting for an administrator"
 msgstr "En espera de un administrador"
 
-msgid "Rejected by the student boss"
+msgid "Rejected by superior"
 msgstr "Rechazada por el superior"
 
 msgid "Rejected by an administrator"

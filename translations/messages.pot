@@ -48114,8 +48114,8 @@ msgstr "I accept these terms"
 msgid "Waiting for an administrator"
 msgstr "Waiting for an administrator"
 
-msgid "Rejected by the student boss"
-msgstr "Rejected by the student boss"
+msgid "Rejected by superior"
+msgstr "Rejected by superior"
 
 msgid "Rejected by an administrator"
 msgstr "Rejected by an administrator"

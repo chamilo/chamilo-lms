@@ -50014,7 +50014,7 @@ msgstr "J'accepte ces conditions"
 msgid "Waiting for an administrator"
 msgstr "En attente d'un administrateur"
 
-msgid "Rejected by the student boss"
+msgid "Rejected by superior"
 msgstr "Rejetée par le supérieur hiérarchique"
 
 msgid "Rejected by an administrator"

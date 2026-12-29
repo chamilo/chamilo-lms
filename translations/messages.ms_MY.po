@@ -12243,9 +12243,6 @@ msgstr "Maklumat Kursus"
 msgid "No additional fields will be exported"
 msgstr "Tiada medan tambahan akan dieksport"
 
-msgid "Time in course"
-msgstr "Masa dalam kursus"
-
 msgid "Average of all learners in all courses"
 msgstr "Purata semua pelajar dalam semua kursus"
 
@@ -15308,9 +15305,6 @@ msgstr "Senarai pengguna yang ditetapkan kepada pengurus sumber manusia"
 
 msgid "Assign courses to %s"
 msgstr "Tetapkan kursus kepada %s"
-
-msgid "List of sessions on the platform"
-msgstr "Senarai sesi pada platform"
 
 msgid "Assign sessions to Human Resources manager"
 msgstr "Tetapkan sesi kepada pengurus sumber manusia"
@@ -27399,12 +27393,6 @@ msgstr "Kiri"
 msgid "Right"
 msgstr "Kanan"
 
-msgid "Month"
-msgstr "Bulan"
-
-msgid "Week"
-msgstr "Minggu"
-
 msgid "Icons text"
 msgstr "Teks ikon"
 
@@ -27455,9 +27443,6 @@ msgstr "Peratusan skor"
 
 msgid "Score div percent"
 msgstr "Skor bahagi peratusan"
-
-msgid "Exercise and learning path"
-msgstr "Latihan dan laluan pembelajaran"
 
 msgid "Hide catalogue"
 msgstr "Sembunyikan katalog"
@@ -27527,9 +27512,6 @@ msgstr "Chamilo LMS"
 
 msgid "No course sessions for this user"
 msgstr "Tiada sesi kursus untuk pengguna ini"
-
-msgid "The attempted oral questions are %s"
-msgstr "Soalan lisan yang dicuba ialah %s"
 
 msgid "Configure Chamilo colors"
 msgstr "Konfigur warna Chamilo"
@@ -27717,14 +27699,8 @@ msgstr "Langkah 1 - Bahasa Pemasangan"
 msgid "Please select installation language"
 msgstr "Sila pilih bahasa pemasangan"
 
-msgid "Cannot find your language in the list? Contact us at info@chamilo.org to contribute as a translator."
-msgstr "Tidak jumpa bahasa anda dalam senarai? Hubungi kami di info@chamilo.org untuk menyumbang sebagai penterjemah."
-
 msgid "Step 2 - Requirements"
 msgstr "Langkah 2 - Keperluan"
-
-msgid "Please read the following requirements thoroughly."
-msgstr "Sila baca keperluan berikut dengan teliti."
 
 msgid "For more details %s"
 msgstr "Untuk butiran lanjut %s"
@@ -27839,9 +27815,6 @@ msgstr "Kembali ke bulan"
 
 msgid "User registrations by creator"
 msgstr "Pendaftaran pengguna mengikut pencipta"
-
-msgid "Tools access"
-msgstr "Capaian untuk Alat Bantu"
 
 msgid "Courses count"
 msgstr "Bilangan kursus"
@@ -28372,9 +28345,6 @@ msgstr "Pengesahan"
 msgid "Days"
 msgstr "Hari"
 
-msgid "Notification to remind the event"
-msgstr "Peringatan untuk mengingatkan acara"
-
 msgid "Checking push subscription..."
 msgstr "Semak langganan push..."
 
@@ -28554,9 +28524,6 @@ msgstr "Destinasi e-mel ujian"
 
 msgid "A database with the same name already exists. It will be deleted."
 msgstr "Pangkalan data dengan nama yang sama sudah wujud. Ia akan dipadamkan."
-
-msgid "Dear user"
-msgstr "Pengguna yang dihormati"
 
 msgid "You are about to start using one of the best Open Source e-learning platforms on the market. Like many other Open Source projects, Chamilo is backed up by a large community of students, teachers, developers, content creators and businesses who would like to promote the project better."
 msgstr "Anda akan mula menggunakan salah satu platform e-pembelajaran Sumber Terbuka terbaik di pasaran. Seperti banyak projek Sumber Terbuka lain, Chamilo disokong oleh komuniti besar pelajar, guru, pembangun, pencipta kandungan dan perniagaan yang ingin mempromosikan projek ini dengan lebih baik."
@@ -28827,9 +28794,6 @@ msgstr "Berat gred"
 
 msgid "No invitations or records found"
 msgstr "Tiada jemputan atau rekod dijumpai"
-
-msgid "Accept invitation"
-msgstr "Terima jemputan"
 
 msgid "Reject invitation"
 msgstr "Tolak jemputan"
@@ -29407,9 +29371,6 @@ msgstr "Alih keluar pengguna daripada URL terpilih"
 msgid "Add users to selected URLs"
 msgstr "Tambah pengguna ke URL terpilih"
 
-msgid "Search users"
-msgstr "Cari pengguna"
-
 msgid "The user accounts have been unassigned from the URL"
 msgstr "Akaun pengguna telah dialih keluar daripada URL"
 
@@ -29446,9 +29407,6 @@ msgstr "Medan wajib"
 msgid "%s extension not available"
 msgstr "Sambungan %s tidak tersedia"
 
-msgid "Unknown"
-msgstr "Tidak diketahui"
-
 msgid "The following users have accessed one or more courses without being officially registered. They generated activity in open courses but are not listed in the course subscription tables."
 msgstr "Pengguna berikut telah mengakses satu atau lebih kursus tanpa didaftarkan secara rasmi. Mereka menjana aktiviti dalam kursus terbuka tetapi tidak disenaraikan dalam jadual langganan kursus."
 
@@ -29463,9 +29421,6 @@ msgstr "Pembatalan Langganan"
 
 msgid "Subscriptions vs unsubscriptions, by day"
 msgstr "Langganan vs pembatalan langganan, mengikut hari"
-
-msgid "Quarterly report"
-msgstr "Laporan suku tahunan"
 
 msgid "Course/Session subscriptions, by day"
 msgstr "Langganan Kursus/Sesi, mengikut hari"
@@ -29860,9 +29815,6 @@ msgstr "URL diperlukan"
 msgid "Optional - e.g. ROLE_TEACHER"
 msgstr "Pilihan - contohnya ROLE_TEACHER"
 
-msgid "Layout template"
-msgstr "Templat susun atur"
-
 msgid "Loading templates..."
 msgstr "Memuat templat..."
 
@@ -29871,9 +29823,6 @@ msgstr "Pilih templat"
 
 msgid "Layout templates"
 msgstr "Templat susun atur"
-
-msgid "Create template"
-msgstr "Cipta templat"
 
 msgid "Back to layouts"
 msgstr "Kembali ke susun atur"
@@ -29892,9 +29841,6 @@ msgstr "Lihat JSON"
 
 msgid "Layout JSON details"
 msgstr "Butiran JSON susun atur"
-
-msgid "Confirm deletion"
-msgstr "Sahkan pemadaman"
 
 msgid "Are you sure you want to delete this template?"
 msgstr "Adakah anda pasti mahu memadam templat ini?"
@@ -29928,9 +29874,6 @@ msgstr "Butiran susun atur laman"
 
 msgid "Loading layout..."
 msgstr "Memuatkan susun atur..."
-
-msgid "Page layouts"
-msgstr "Susun atur laman"
 
 msgid "Create layout"
 msgstr "Cipta susun atur"
@@ -30664,9 +30607,6 @@ msgstr "Lencana"
 msgid "Question media"
 msgstr "Media soalan"
 
-msgid "Loading..."
-msgstr "Sedang dimuatkan..."
-
 msgid "ex. localhost"
 msgstr "cth. localhost"
 
@@ -30837,12 +30777,6 @@ msgstr "Muat naik logo header dan e-mel pilihan. Format SVG lebih digemari. PNG 
 
 msgid "Write a short and striking course name, for example: Innovation Management"
 msgstr "Tulis nama kursus yang pendek dan menarik, contohnya: Pengurusan Inovasi"
-
-msgid "Show advanced settings"
-msgstr "Tunjuk tetapan lanjutan"
-
-msgid "Hide advanced settings"
-msgstr "Sembunyikan tetapan lanjutan"
 
 msgid "Quality"
 msgstr "Kualiti"
@@ -31327,15 +31261,6 @@ msgstr "Adakah anda pasti mahu kosongkan perbualan ini?"
 msgid "New messages"
 msgstr "Mesej baru"
 
-msgid "Hello %s,<br><br>You are registered on %s.<br>You can access your account from <a href=\"%s\">here</a>.<br><br>Your login credentials are:<br>Username: <strong>%s</strong><br>Password: <strong>%s</strong><br><br>Best regards,<br>%s"
-msgstr "Hello %s,<br><br>Anda telah didaftarkan di %s.<br>Anda boleh akses akaun anda dari <a href=\"%s\">sini</a>.<br><br>Kredensial log masuk anda ialah:<br>Nama pengguna: <strong>%s</strong><br>Kata laluan: <strong>%s</strong><br><br>Salam terbaik,<br>%s"
-
-msgid "You are registered on %s"
-msgstr "Anda telah didaftarkan di %s"
-
-msgid "You have been enrolled in a new course"
-msgstr "Anda telah didaftarkan dalam kursus baru"
-
 msgid "Hello %s,<br><br>You have been enrolled in a new session: <strong>%s</strong>.<br>You can access your courses from <a href=\"%s\">here</a>.<br><br>Your current active sessions are:<br><ul>%s</ul><br>Best regards,<br>Chamilo"
 msgstr "Hello %s,<br><br>Anda telah didaftarkan dalam sesi baru: <strong>%s</strong>.<br>Anda boleh akses kursus anda dari <a href=\"%s\">sini</a>.<br><br>Sesi aktif semasa anda ialah:<br><ul>%s</ul><br>Salam terbaik,<br>Chamilo"
 
@@ -31482,9 +31407,6 @@ msgstr "Petua: pilih “— Hanya muat naik —” untuk menyimpan tanpa hantar 
 
 msgid "Please select at least one recipient (“— Just upload —” or any user)"
 msgstr "Sila pilih sekurang-kurangnya satu penerima (“— Hanya muat naik —” atau mana-mana pengguna)"
-
-msgid "Sharing"
-msgstr "Perkongsian"
 
 msgid "Selected files"
 msgstr "Fail yang dipilih"
@@ -33280,9 +33202,6 @@ msgstr "Tambah variasi"
 msgid "Editor demo"
 msgstr "Demo penyunting"
 
-msgid "Tool introduction"
-msgstr "Pengenalan alat"
-
 msgid "Data exchanges"
 msgstr "Pertukaran data"
 
@@ -33993,9 +33912,6 @@ msgstr "Rantau yang tersedia"
 
 msgid "Selected paragraph"
 msgstr "Perenggan yang dipilih"
-
-msgid "Destination folder"
-msgstr "Folder destinasi"
 
 msgid "Generate AI media"
 msgstr "Jana media AI"
@@ -39880,9 +39796,6 @@ msgstr "Kursus asal daripada sesi"
 msgid "Destination courses from session"
 msgstr "Kursus destinasi daripada sesi"
 
-msgid "Public access (access authorized to any member of the course)"
-msgstr "Capaian Umum (Subjek boleh dicapai tanpa proses <i>login</i>)"
-
 msgid "Generate %d glossary terms for a course on '%s', each term on a single line, with its definition on the next line and one blank line between each term. Do not add any other formatting for the title nor for the definition."
 msgstr "Jana %d istilah glosari untuk kursus tentang '%s', setiap istilah pada satu baris, dengan definisinya pada baris seterusnya dan satu baris kosong antara setiap istilah. Jangan tambah sebarang pemformatan lain untuk tajuk mahupun definisi."
 
@@ -41229,9 +41142,6 @@ msgstr "Teks terpilih"
 
 msgid "Learning technique"
 msgstr "Teknik pembelajaran"
-
-msgid "AI response"
-msgstr "Respons AI"
 
 msgid "AI request failed."
 msgstr "Permintaan AI gagal."
@@ -46392,18 +46302,6 @@ msgstr "Lencana sedia untuk disimpan"
 msgid "Select an image (upload or Badge Studio) to enable saving."
 msgstr "Pilih imej (muat naik atau Badge Studio) untuk membolehkan penyimpanan."
 
-msgid "Activities audit"
-msgstr "Audit aktiviti"
-
-msgid "Important activities"
-msgstr "Aktiviti penting"
-
-msgid "Data type"
-msgstr "Jenis data"
-
-msgid "Reports catalog"
-msgstr "Katalog laporan"
-
 #: assets/vue/views/admin/ActivitiesAudit.vue
 msgid "Resource"
 msgstr "Sumber"
@@ -46424,18 +46322,6 @@ msgstr "Nilai peristiwa dilindungi digugurkan. Carian kata kunci tidak termasuk 
 msgid "IP addresses are hidden; keyword search excludes event values."
 msgstr "Alamat IP disembunyikan; carian kata kunci mengecualikan nilai peristiwa."
 
-msgid "Login attempts"
-msgstr "Percubaan log masuk"
-
-msgid "Simple IDS"
-msgstr "IDS Ringkas"
-
-msgid "Detection type"
-msgstr "Jenis kesan"
-
-msgid "All event types"
-msgstr "Semua jenis peristiwa"
-
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Latest 100 records"
 msgstr "100 rekod terkini"
@@ -46451,18 +46337,6 @@ msgstr "URL permintaan, parameter dan muatan digugurkan untuk melindungi data se
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "IP addresses are hidden."
 msgstr "Alamat IP disembunyikan."
-
-msgid "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
-msgstr "IDS sedang dilumpuhkan. Tetapkan IDS_ENABLED=true dalam .env anda untuk mengaktifkan imbasan."
-
-msgid "Events by day (last 7 days)"
-msgstr "Peristiwa mengikut hari (7 hari terakhir)"
-
-msgid "Events by type (last 30 days)"
-msgstr "Peristiwa mengikut jenis (30 hari terakhir)"
-
-msgid "Top attacking IPs (last 30 days)"
-msgstr "IP serangan teratas (30 hari terakhir)"
 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Attempts by day (last 7 days)"
@@ -46492,9 +46366,6 @@ msgstr "IP unik sehari (30 hari lepas)"
 msgid "Failed attempts"
 msgstr "Percubaan gagal"
 
-msgid "Failed"
-msgstr "Gagal"
-
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Unique IPs"
 msgstr "IP unik"
@@ -46509,14 +46380,8 @@ msgstr "Anonimkan akaun ini? Data peribadi akan diubah secara kekal."
 msgid "Delete this account? The account will be marked as deleted, not permanently erased."
 msgstr "Padam akaun ini? Akaun akan ditanda sebagai dipadam, bukan dipadam secara kekal."
 
-msgid "Remove legal agreement"
-msgstr "Alih keluar perjanjian undang-undang"
-
 msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
 msgstr "Buang perjanjian undang-undang dan permintaan penarikannya? Permintaan penyingkiran akaun lain akan dikekalkan."
-
-msgid "Request type"
-msgstr "Jenis permintaan"
 
 msgid "Requests for users shared with other portals are restricted to global administrators."
 msgstr "Permintaan untuk pengguna yang dikongsi dengan portal lain dihadkan kepada pentadbir global."
@@ -46527,26 +46392,8 @@ msgstr "Hak untuk dilupakan"
 msgid "The request could not be processed. It may have changed or the action may be restricted."
 msgstr "Permintaan tidak dapat diproses. Ia mungkin telah berubah atau tindakan mungkin dihadkan."
 
-msgid "User consent list"
-msgstr "Senarai persetujuan pengguna"
-
-msgid "%count% file(s) could not be read (permissions) and were skipped."
-msgstr "%count% fail tidak dapat dibaca (kebenaran) dan telah dilangkau."
-
 msgid "A full scan can take several minutes."
 msgstr "Imbasan penuh boleh mengambil beberapa minit."
-
-msgid "A previous scan (started at %date%) was interrupted before it finished — the process is no longer running. You can safely start a new one."
-msgstr "Imbasan sebelumnya (dimulakan pada %date%) terganggu sebelum selesai — proses tidak lagi berjalan. Anda boleh memulakan yang baharu dengan selamat."
-
-msgid "A scan is currently running (started at %date%). A full scan can take several minutes; this page can be safely reloaded to check progress."
-msgstr "Imbasan sedang berjalan (dimulakan pada %date%). Imbasan penuh boleh mengambil beberapa minit; halaman ini boleh dimuat semula dengan selamat untuk menyemak kemajuan."
-
-msgid "Alert history"
-msgstr "Sejarah amaran"
-
-msgid "Alerting is currently paused for maintenance. It will automatically resume at %date%."
-msgstr "Amaran kini dijeda untuk penyelenggaraan. Ia akan disambung semula secara automatik pada %date%."
 
 msgid "Are you sure you want to reset the selected users passwords?"
 msgstr "Adakah anda pasti mahu menetapkan semula kata laluan pengguna yang dipilih?"
@@ -46560,71 +46407,17 @@ msgstr "Semak laporan semasa sebelum mencuba semula operasi ini."
 msgid "Commonly used password detected"
 msgstr "Kata laluan yang biasa digunakan dikesan"
 
-msgid "Currently processing"
-msgstr "Sedang diproses"
-
-msgid "E-mail settings need to be configured"
-msgstr "Tetapan e-mel perlu dikonfigurasi"
-
-msgid "Establish new baseline"
-msgstr "Tetapkan garis dasar baharu"
-
-msgid "Every scan that found something, kept even after the drift is resolved or a new baseline is established — unlike the report above, a clean scan or a rebaseline never clears this."
-msgstr "Setiap imbasan yang mendapati sesuatu, disimpan walaupun selepas penyimpangan diselesaikan atau garis dasar baharu ditetapkan — tidak seperti laporan di atas, imbasan bersih atau penetapan semula garis dasar tidak akan memadamkan ini."
-
-msgid "File integrity"
-msgstr "Integriti fail"
-
-msgid "Files scanned"
-msgstr "Fail diimbas"
-
 msgid "Forced password reset"
 msgstr "Penetapan semula kata laluan paksa"
-
-msgid "Git remote changed"
-msgstr "Git jauh berubah"
 
 msgid "Invalid user IDs."
 msgstr "ID pengguna tidak sah."
 
-msgid "Last scan"
-msgstr "Imbasan terakhir"
-
 msgid "Leave this field empty to scan all active users."
 msgstr "Biarkan medan ini kosong untuk mengimbas semua pengguna aktif."
 
-msgid "No alert has been recorded yet."
-msgstr "Tiada amaran direkodkan lagi."
-
-msgid "No baseline existed yet: this scan established one. Changes will be reported starting from the next scan."
-msgstr "Tiada garis dasar wujud lagi: imbasan ini menetapkan satu. Perubahan akan dilaporkan bermula dari imbasan seterusnya."
-
 msgid "No baseline exists yet. The first scan will establish one."
 msgstr "Tiada garis dasar lagi. Imbasan pertama akan menubuhkannya."
-
-msgid "No changes detected since the baseline."
-msgstr "Tiada perubahan dikesan sejak garis dasar."
-
-msgid "No scan has run yet. Run one from here, or from the command line with app:file-integrity:scan."
-msgstr "Tiada imbasan dijalankan lagi. Jalankan satu dari sini, atau dari baris arahan dengan app:file-integrity:scan."
-
-msgid "Password strength checker"
-msgstr "Pemeriksa kekuatan kata laluan"
-
-msgid "Password to confirm pausing alerts"
-msgstr "Kata laluan untuk mengesahkan jeda amaran"
-
-msgid "Password to confirm the new baseline"
-msgstr "Kata laluan untuk mengesahkan garis dasar baharu"
-
-msgid "Pause alerting for 1 hour (for maintenance)"
-msgstr "Jeda amaran selama 1 jam (untuk penyelenggaraan)"
-
-msgid "Pause for 1 hour"
-msgstr "Jeda selama 1 jam"
-
-msgid "Permissions changed"
-msgstr "Kebenaran diubah"
 
 msgid "Request password change"
 msgstr "Minta tukar kata laluan"
@@ -46632,44 +46425,20 @@ msgstr "Minta tukar kata laluan"
 msgid "Run a new scan"
 msgstr "Jalankan imbasan baharu"
 
-msgid "Run a scan now"
-msgstr "Jalankan imbasan sekarang"
-
 msgid "Run password strength scan"
 msgstr "Jalankan imbasan kekuatan kata laluan"
 
 msgid "Scanning passwords..."
 msgstr "Mengimbas kata laluan..."
 
-msgid "Schedule the scan from a system crontab, for example"
-msgstr "Jadualkan imbasan dari crontab sistem, sebagai contoh"
-
 msgid "Some users were skipped or the operation failed."
 msgstr "Sesetengah pengguna dilangkau atau operasi gagal."
-
-msgid "Stop"
-msgstr "Berhenti"
-
-msgid "The Git remote configuration (.git/config) has changed. Verify this was expected."
-msgstr "Konfigurasi jauh Git (.git/config) telah berubah. Sahkan ini adalah seperti yang dijangka."
-
-msgid "The scan stopped early because a subdirectory could not be read (check file permissions). Results below may be partial."
-msgstr "Imbasan berhenti awal kerana subdirektori tidak dapat dibaca (semak kebenaran fail). Keputusan di bawah mungkin tidak lengkap."
-
-msgid "This entry was truncated at capture time; see the CEF log for the complete list."
-msgstr "Entri ini dipotong pada masa tangkapan; lihat log CEF untuk senarai lengkap."
-
-msgid "This report compares the installed files (everything except var/ and .git/, though .git/config is still watched to catch a hijacked remote) against a trusted baseline, to detect unexpected additions, modifications or deletions."
-msgstr "Laporan ini membandingkan fail yang dipasang (semua kecuali var/ dan .git/, walaupun .git/config masih dipantau untuk mengesan perampasan jauh) dengan garis dasar yang dipercayai, bagi mengesan penambahan, pengubahan atau pemadaman yang tidak dijangka."
 
 msgid "This report lists active users whose current password matches a list of commonly used passwords. The password itself is never displayed."
 msgstr "Laporan ini menyenaraikan pengguna aktif yang kata laluan semasanya sepadan dengan senarai kata laluan yang biasa digunakan. Kata laluan itu sendiri tidak pernah dipaparkan."
 
 msgid "This scan can take time because every active user password has to be checked against a list of commonly used passwords. Passwords are never displayed."
 msgstr "Imbasan ini boleh mengambil masa kerana setiap kata laluan pengguna aktif perlu disemak berbanding senarai kata laluan yang biasa digunakan. Kata laluan tidak pernah dipaparkan."
-
-msgid "This will trust every current file as correct, including any unreviewed change. Continue?"
-msgstr "Ini akan mempercayai setiap fail semasa sebagai betul, termasuk sebarang perubahan yang belum disemak. Teruskan?"
 
 msgid "User IDs to scan"
 msgstr "ID pengguna untuk diimbas"
@@ -46683,17 +46452,8 @@ msgstr "Pengguna dengan kata laluan biasa digunakan dijumpai setakat ini"
 msgid "Verified users"
 msgstr "Pengguna disahkan"
 
-msgid "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator."
-msgstr "Anda boleh menyemak laporan terkini di bawah. Menjalankan imbasan, menjeda amaran, atau menetapkan garis dasar baharu memerlukan pentadbir global."
-
-msgid "files"
-msgstr "fail"
-
 msgid "Acronym"
 msgstr "Akronim"
-
-msgid "The sum of all values must be 100"
-msgstr "Jumlah semua nilai mesti 100"
 
 msgid "This grading model is in use."
 msgstr "Model penggredan ini sedang digunakan."
@@ -46746,9 +46506,6 @@ msgstr "Parameter permintaan tidak sah."
 msgid "Multilingual HTML documents are not supported by AI editing."
 msgstr "Dokumen HTML berbilang bahasa tidak disokong oleh penyuntingan AI."
 
-msgid "Next"
-msgstr "Seterusnya"
-
 msgid "No actionable recommendations or document changes found."
 msgstr "Tiada cadangan yang boleh diambil tindakan atau perubahan dokumen dijumpai."
 
@@ -46769,9 +46526,6 @@ msgstr "Menunggu semakan"
 
 msgid "Preview available"
 msgstr "Pratonton tersedia"
-
-msgid "Previous"
-msgstr "Sebelumnya"
 
 msgid "Restore original version"
 msgstr "Pulihkan versi asal"
@@ -46796,12 +46550,6 @@ msgstr "Pilih sekurang-kurangnya satu cadangan."
 
 msgid "Selected recommendations"
 msgstr "Cadangan dipilih"
-
-msgid "Session"
-msgstr "Sesi"
-
-msgid "Status"
-msgstr "Status"
 
 msgid "The AI analysis could not be completed."
 msgstr "Analisis AI tidak dapat diselesaikan."
@@ -46860,9 +46608,6 @@ msgstr "Dokumen asal"
 msgid "Proposed document"
 msgstr "Dokumen yang dicadangkan"
 
-msgid "Open document"
-msgstr "Buka dokumen"
-
 msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
 msgstr "Analisis telah mencapai had yang dikonfigurasikan iaitu %limit% dokumen berdiri sendiri. Dokumen lain mungkin tidak disertakan."
 
@@ -46878,53 +46623,8 @@ msgstr "Mod: TXT (pemprosesan teks)"
 msgid "Write your question for the AI..."
 msgstr "Tulis soalan anda untuk AI..."
 
-msgid "Navigation"
-msgstr "Navigasi"
-
-msgid "Documents"
-msgstr "Dokumen"
-
-msgid "AI analyzer"
-msgstr "Penganalisis AI"
-
-msgid "Course homepage"
-msgstr "Laman utama kursus"
-
-msgid "In progress"
-msgstr "Sedang berlangsung"
-
-msgid "Added"
-msgstr "Tambahan"
-
-msgid "Removed"
-msgstr "Dibuang"
-
 msgid "Mode: unsupported"
 msgstr "Mod: tidak disokong"
-
-msgid "AI provider"
-msgstr "Penyedia AI"
-
-msgid "Prompt"
-msgstr "Prompt"
-
-msgid "Answer"
-msgstr "Jawapan"
-
-msgid "Student linking requests"
-msgstr "Permintaan penghubungan pelajar"
-
-msgid "Linked to student"
-msgstr "Dihubungkan kepada pelajar"
-
-msgid "Student linking request accepted"
-msgstr "Permintaan penghubungan pelajar diterima"
-
-msgid "Student linking request rejected"
-msgstr "Permintaan pautan pelajar ditolak"
-
-msgid "Student link removed"
-msgstr "Pautan pelajar dipadam"
 
 msgid "This student linking request is no longer available."
 msgstr "Permintaan pautan pelajar ini tidak lagi tersedia."
@@ -46932,167 +46632,26 @@ msgstr "Permintaan pautan pelajar ini tidak lagi tersedia."
 msgid "This student is already linked to the Human Resources Manager."
 msgstr "Pelajar ini sudah dipautkan kepada Pengurus Sumber Manusia."
 
-msgid "Request linking to student"
-msgstr "Permintaan hubung kepada pelajar"
-
-msgid "Request linking with student"
-msgstr "Permintaan pautan dengan pelajar"
-
-msgid "Link me to student"
-msgstr "Pautkan saya kepada pelajar"
-
-msgid "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request."
-msgstr "Sila pilih pelajar yang anda mahu meminta pautan, supaya pentadbir boleh menyemak dan meluluskan permintaan anda. Sila ambil perhatian bahawa prosedur pentadbiran yang betul mesti diikuti dahulu untuk memastikan pentadbir boleh menerima permintaan anda secara sah."
-
-msgid "Linking request added"
-msgstr "Permintaan penghubungan ditambah"
-
 msgid "No new linking requests were needed."
 msgstr "Tiada permintaan pautan baharu diperlukan."
 
 msgid "Select no more than 100 students at a time."
 msgstr "Pilih tidak lebih daripada 100 pelajar pada satu masa."
 
-msgid "Report role matrix"
-msgstr "Laporan matriks peranan"
-
-msgid "Report permission categories"
-msgstr "Laporan kategori kebenaran"
-
-msgid "Permission"
-msgstr "Kebenaran"
-
-msgid "Canonical URL"
-msgstr "URL Kanonik"
-
-msgid "Legacy URL"
-msgstr "URL Warisan"
-
-msgid "Permission category"
-msgstr "Kategori kebenaran"
-
-msgid "Teachers time report"
-msgstr "Laporan masa guru"
-
-msgid "Excel export"
-msgstr "Eksport Excel"
-
 msgid "Invalid date range."
 msgstr "Julat tarikh tidak sah."
-
-msgid "Time spent between %s and %s"
-msgstr "Masa yang dihabiskan antara %s dan %s"
-
-msgid "Time report including all courses and sessions, by teacher"
-msgstr "Laporan masa termasuk semua kursus dan sesi, mengikut guru"
-
-msgid "Time report for course %s"
-msgstr "Laporan masa untuk kursus %s"
-
-msgid "Time report for session %s"
-msgstr "Laporan masa untuk sesi %s"
-
-msgid "Time report for teacher %s"
-msgstr "Laporan masa untuk guru %s"
-
-msgid "Tutor"
-msgstr "Tutor"
-
-msgid "Total time"
-msgstr "Jumlah masa"
-
-msgid "Code"
-msgstr "Kod"
-
-msgid "Tutor name"
-msgstr "Nama tutor"
-
-msgid "Time spent in portal"
-msgstr "Masa dihabiskan dalam portal"
-
-msgid "First login in platform"
-msgstr "Log masuk pertama dalam platform"
-
-msgid "Latest login in platform"
-msgstr "Log masuk terkini dalam platform"
 
 msgid "Number of students"
 msgstr "Bilangan pelajar"
 
-msgid "Number of works"
-msgstr "Bilangan kerja"
-
-msgid "Last work"
-msgstr "Kerja terakhir"
-
-msgid "h"
-msgstr "j"
-
-msgid "Access denied"
-msgstr "Akses ditolak"
-
-msgid "Add"
-msgstr "Tambah"
-
-msgid "An error occurred. Please try again."
-msgstr "Ralat berlaku. Sila cuba lagi."
-
-msgid "Back"
-msgstr "Kembali"
-
-msgid "Cancel"
-msgstr "Batal"
-
-msgid "Category exists"
-msgstr "Kategori wujud"
-
 msgid "Check the gradebook and its dependencies."
 msgstr "Semak buku gred dan kebergantungannya."
-
-msgid "Course"
-msgstr "Kursus"
-
-msgid "Course list"
-msgstr "Senarai kursus"
-
-msgid "Depends on assessments"
-msgstr "Bergantung kepada penilaian"
-
-msgid "Detail"
-msgstr "Butiran"
-
-msgid "Edit"
-msgstr "Edit"
-
-msgid "Gradebooks"
-msgstr "Buku markah"
-
-msgid "Loading"
-msgstr "Memuatkan"
 
 msgid "Mandatory courses"
 msgstr "Kursus wajib"
 
-msgid "Minimum number of assessments to validate"
-msgstr "Bilangan minimum penilaian untuk mengesahkan"
-
-msgid "Name"
-msgstr "Nama"
-
 msgid "Name or course code"
 msgstr "Nama atau kod kursus"
-
-msgid "No"
-msgstr "Tidak"
-
-msgid "No results found"
-msgstr "Tiada hasil dijumpai"
-
-msgid "Not found"
-msgstr "Tidak dijumpai"
-
-msgid "Number of assessments to validate in dependencies"
-msgstr "Bilangan penilaian untuk mengesahkan dalam kebergantungan"
 
 msgid "Other courses"
 msgstr "Kursus lain"
@@ -47100,59 +46659,17 @@ msgstr "Kursus lain"
 msgid "Other courses passed"
 msgstr "Kursus lain yang lulus"
 
-msgid "Passed"
-msgstr "Lulus"
-
-msgid "Reset"
-msgstr "Set semula"
-
-msgid "Save"
-msgstr "Simpan"
-
-msgid "Search"
-msgstr "Cari"
-
 msgid "The required number exceeds the selected dependencies."
 msgstr "Bilangan yang diperlukan melebihi kebergantungan yang dipilih."
 
-msgid "This gradebook has no dependency"
-msgstr "Buku gred ini tiada pergantungan"
-
-msgid "Update successful"
-msgstr "Kemaskini berjaya"
-
-msgid "Users"
-msgstr "Pengguna"
-
-msgid "Weight"
-msgstr "Berat"
-
-msgid "Yes"
-msgstr "Ya"
-
-msgid "Special exports"
-msgstr "Eksport khusus"
-
-msgid "Special create full backup"
-msgstr "Buat sandaran penuh khusus"
-
-msgid "Special let me select items"
-msgstr "Biarkan saya pilih item khusus"
-
 msgid "This is a very heavy operation. Run it outside normal usage hours."
 msgstr "Ini adalah operasi yang sangat berat. Jalankan di luar waktu penggunaan biasa."
-
-msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
-msgstr "Dokumen yang merupakan draf (tidak diterbitkan) disertakan dalam eksport: nama failnya berakhir dengan (#) sebelum sambungan."
 
 msgid "Selecting a session also includes the base course documents."
 msgstr "Memilih sesi juga menyertakan dokumen kursus asas."
 
 msgid "No documents to export."
 msgstr "Tiada dokumen untuk dieksport."
-
-msgid "Create a backup"
-msgstr "Cipta sandaran"
 
 msgid "Partial score: some answers have not been reviewed yet."
 msgstr "Skor separa: sesetengah jawapan belum disemak lagi."
@@ -47232,12 +46749,6 @@ msgstr "Latihan ini tiada soalan untuk dinilai secara manual."
 msgid "This exercise is locked by gradebook."
 msgstr "Latihan ini dikunci oleh buku gred."
 
-msgid "Assign users to URLs from CSV"
-msgstr "Tugaskan pengguna kepada URL dari CSV"
-
-msgid "Remove users from URLs with a CSV file"
-msgstr "Alih keluar pengguna dari URL dengan fail CSV"
-
 msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
 msgstr "Muat naik fail CSV dengan dua lajur: nama pengguna dan url. Setiap url mesti bermula dengan https:// dan berakhir dengan /. Tugasan sedia ada tidak akan dialih keluar."
 
@@ -47291,9 +46802,6 @@ msgstr "Saluran Slack"
 
 msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
 msgstr "ID saluran (cth. C0123456789) untuk pemberitahuan kursus ini. Biarkan kosong untuk menggunakan saluran platform. Jemput aplikasi Slack ke saluran terlebih dahulu."
-
-msgid "this password  is too simple. Use a pass like this"
-msgstr "Katalaluan terlalu ringkas.Gunakan katalaluan seperti berikut"
 
 msgid "This version will be restored. The current content stays in the history."
 msgstr "Versi ini akan dipulihkan. Kandungan semasa kekal dalam sejarah."

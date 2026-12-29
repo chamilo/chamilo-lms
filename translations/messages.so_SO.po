@@ -12240,9 +12240,6 @@ msgstr "Macluumaadka koorso"
 msgid "No additional fields will be exported"
 msgstr "Goobaha dheeraadka ah lama dhoofin doono"
 
-msgid "Time in course"
-msgstr "Waqtiga koorso"
-
 msgid "Average of all learners in all courses"
 msgstr "Celceliska dhammaan barashada ee dhammaan koorsooyinka"
 
@@ -15305,9 +15302,6 @@ msgstr "Liiska isticmaale loo qabtay maamulaha Resources-ka Aadanaha"
 
 msgid "Assign courses to %s"
 msgstr "Qaybiinta koorsaska %s"
-
-msgid "List of sessions on the platform"
-msgstr "Liiska fadhiyada platform-ka"
 
 msgid "Assign sessions to Human Resources manager"
 msgstr "Qaybiinta fadhiyada maamulaha Resources-ka Aadanaha"
@@ -27396,12 +27390,6 @@ msgstr "Bidix"
 msgid "Right"
 msgstr "Midig"
 
-msgid "Month"
-msgstr "Bil"
-
-msgid "Week"
-msgstr "Todobaad"
-
 msgid "Icons text"
 msgstr "Qoraalka calaamadaha"
 
@@ -27452,9 +27440,6 @@ msgstr "Dhibcaha boqolkiiba"
 
 msgid "Score div percent"
 msgstr "Dhibcaha qaybinta boqolkiiba"
-
-msgid "Exercise and learning path"
-msgstr "Tababarka iyo wadada waxbarashada"
 
 msgid "Hide catalogue"
 msgstr "Dhuuq kataloogga"
@@ -27524,9 +27509,6 @@ msgstr "Chamilo LMS"
 
 msgid "No course sessions for this user"
 msgstr "Ma jiraan fadhiyo koorso ah isticmaalehan"
-
-msgid "The attempted oral questions are %s"
-msgstr "Su'aalaha afka ah ee la isku dayay waa %s"
 
 msgid "Configure Chamilo colors"
 msgstr "Habeyn midabada Chamilo"
@@ -27714,14 +27696,8 @@ msgstr "Tallaabada 1 - Luqadda Rakibaadda"
 msgid "Please select installation language"
 msgstr "Fadlan dooro luqadda rakibaadda"
 
-msgid "Cannot find your language in the list? Contact us at info@chamilo.org to contribute as a translator."
-msgstr "Ma aadan ka heli luqadaada liiska? La xidhiidh info@chamilo.org si aad uga qaybqaato tarjumaane ahaan."
-
 msgid "Step 2 - Requirements"
 msgstr "Tallaabada 2 - Shuruudaha"
-
-msgid "Please read the following requirements thoroughly."
-msgstr "Fadlan akhri shuruudaha soo socda si dhammaystir."
 
 msgid "For more details %s"
 msgstr "Faahfaahin dheeraad ah %s"
@@ -27836,9 +27812,6 @@ msgstr "Ku noqo bilihii"
 
 msgid "User registrations by creator"
 msgstr "Diiwaangelinta isticmaale abuuraha"
-
-msgid "Tools access"
-msgstr "Gelitaanka qalabka"
 
 msgid "Courses count"
 msgstr "Tirada koorsooyinka"
@@ -28368,9 +28341,6 @@ msgstr "Xaqiiqin"
 msgid "Days"
 msgstr "Maalmaha"
 
-msgid "Notification to remind the event"
-msgstr "Ogeysiis lagu xasuusinayo dhacdada"
-
 msgid "Checking push subscription..."
 msgstr "La hubinaya furitaanka riix…"
 
@@ -28550,9 +28520,6 @@ msgstr "Goobta iimaylka tijaabinta"
 
 msgid "A database with the same name already exists. It will be deleted."
 msgstr "Database leh magac isku mid ayaa hore u jiray. Waa la tirtiri doonaa."
-
-msgid "Dear user"
-msgstr "Gacaliye isticmaale"
 
 msgid "You are about to start using one of the best Open Source e-learning platforms on the market. Like many other Open Source projects, Chamilo is backed up by a large community of students, teachers, developers, content creators and businesses who would like to promote the project better."
 msgstr "Waxaad bilaabaysaa in aad isticmaasho mid ka mid ah aaladaha e-learning-ka ee ugu fiican ee suuqa. Sida mashaariicda kale ee Open Source-ka, Chamilo waxaa taageeraya bulsho ballaadhan oo arday, macallimiin, horumariye, abwaaniin waxaana ku jira ganacsi raba in ay si fiican u kor u qaadaan mashruuca."
@@ -28823,9 +28790,6 @@ msgstr "Miisaanka qiimeynta"
 
 msgid "No invitations or records found"
 msgstr "Ma jiraan martiqaadyo ama diiwaanno la helay"
-
-msgid "Accept invitation"
-msgstr "Aqbal martiqaadka"
 
 msgid "Reject invitation"
 msgstr "Diid martiqaadka"
@@ -29403,9 +29367,6 @@ msgstr "Ka saar isticmaale URL-yada la doortay"
 msgid "Add users to selected URLs"
 msgstr "Ku dar isticmaale URL-yada la doortay"
 
-msgid "Search users"
-msgstr "Raadi isticmaale"
-
 msgid "The user accounts have been unassigned from the URL"
 msgstr "Xisaabta isticmaale ayaa laga saaray URL-ka"
 
@@ -29442,9 +29403,6 @@ msgstr "Goobaha qasabka ah"
 msgid "%s extension not available"
 msgstr "Kordhinta %s ma jirto"
 
-msgid "Unknown"
-msgstr "Aan la aqoon"
-
 msgid "The following users have accessed one or more courses without being officially registered. They generated activity in open courses but are not listed in the course subscription tables."
 msgstr "Isticmaaleyaasha soo socda ayaa geliyay hal ama in ka badan oo kursado ah iyaga oo aan si rasmi ah loo diiwaan gelin. Waxay abuureen dhaqdhaqaaq koorsado furan laakiin kuma liisna miisaska isdiiwaangelinta koorsada."
 
@@ -29459,9 +29417,6 @@ msgstr "Ka-gabista"
 
 msgid "Subscriptions vs unsubscriptions, by day"
 msgstr "Iskodsiinta vs ka-gabista, maalinlaha"
-
-msgid "Quarterly report"
-msgstr "Warbixin saddexdaan ah"
 
 msgid "Course/Session subscriptions, by day"
 msgstr "Iskodsiinta koorsada/session-ka, maalinlaha"
@@ -29856,9 +29811,6 @@ msgstr "URL waa loo baahan yahay"
 msgid "Optional - e.g. ROLE_TEACHER"
 msgstr "Ikhtiyaari - tusaale ROLE_TEACHER"
 
-msgid "Layout template"
-msgstr "Qaabka layout"
-
 msgid "Loading templates..."
 msgstr "Soo dejinayaan templates..."
 
@@ -29867,9 +29819,6 @@ msgstr "Dooro template"
 
 msgid "Layout templates"
 msgstr "Templates layout"
-
-msgid "Create template"
-msgstr "Abuur template"
 
 msgid "Back to layouts"
 msgstr "Ku noqo layouts"
@@ -29888,9 +29837,6 @@ msgstr "Eeg JSON"
 
 msgid "Layout JSON details"
 msgstr "Faahfaahinta JSON layout"
-
-msgid "Confirm deletion"
-msgstr "Xaqiiji tirtirka"
 
 msgid "Are you sure you want to delete this template?"
 msgstr "Ma hubin tahay in aad rabto in aad tirtirto templatekan?"
@@ -29924,9 +29870,6 @@ msgstr "Faahfaahinta qaabka bogga"
 
 msgid "Loading layout..."
 msgstr "Soo dejinayaan layout..."
-
-msgid "Page layouts"
-msgstr "Qaabka bogagga"
 
 msgid "Create layout"
 msgstr "Abuur layout"
@@ -30660,9 +30603,6 @@ msgstr "Baajin"
 msgid "Question media"
 msgstr "Warbaahinta su'aasha"
 
-msgid "Loading..."
-msgstr "Raraya..."
-
 msgid "ex. localhost"
 msgstr "t.m. localhost"
 
@@ -30833,12 +30773,6 @@ msgstr "Soo geliso header-ka ikhtiyaariga ah iyo logooska emailka. Qaabka SVG wa
 
 msgid "Write a short and striking course name, for example: Innovation Management"
 msgstr "Qor magac koorsada gaaban oo cajiib ah, tusaale: Maareynta Hal-abuurka"
-
-msgid "Show advanced settings"
-msgstr "Muuji goobaha horumarsan"
-
-msgid "Hide advanced settings"
-msgstr "Qari goobaha horumarsan"
 
 msgid "Quality"
 msgstr "Taalada"
@@ -31323,15 +31257,6 @@ msgstr "Ma hubin inaad rabto inaad tirtirto sheekaysigan?"
 msgid "New messages"
 msgstr "Farriin cusub"
 
-msgid "Hello %s,<br><br>You are registered on %s.<br>You can access your account from <a href=\"%s\">here</a>.<br><br>Your login credentials are:<br>Username: <strong>%s</strong><br>Password: <strong>%s</strong><br><br>Best regards,<br>%s"
-msgstr "Salaan %s,<br><br>Waxaad ka diiwaan gashan tahay %s.<br>Waxaad ka heli kartaa akoonkaaga <a href=\"%s\">halkan</a>.<br><br>Faahfaahintaada gelitaanka waa:<br>Username: <strong>%s</strong><br>Password: <strong>%s</strong><br><br>Tekeeley,<br>%s"
-
-msgid "You are registered on %s"
-msgstr "Waxaad ka diiwaan gashan tahay %s"
-
-msgid "You have been enrolled in a new course"
-msgstr " Waxaad ku diiwaan gashan tahay kooras cusub"
-
 msgid "Hello %s,<br><br>You have been enrolled in a new session: <strong>%s</strong>.<br>You can access your courses from <a href=\"%s\">here</a>.<br><br>Your current active sessions are:<br><ul>%s</ul><br>Best regards,<br>Chamilo"
 msgstr "Salaan %s,<br><br>Waxaad ku diiwaan gashan tahay kalfadhi cusub: <strong>%s</strong>.<br>Waxaad koorasaskaada ka heli kartaa <a href=\"%s\">halkan</a>.<br><br>Kalfadhaheeda hadda firfircoon waa:<br><ul>%s</ul><br>Tekeeley,<br>Chamilo"
 
@@ -31478,9 +31403,6 @@ msgstr "Tilmaam: dooro “— Kaliya soo rar —” si aad u keydiso iyada oo aa
 
 msgid "Please select at least one recipient (“— Just upload —” or any user)"
 msgstr "Fadlan dooro ugu yaraan hal qof helay (“— Kaliya soo rar —” ama isticmaale kasta)"
-
-msgid "Sharing"
-msgstr "Wadaagid"
 
 msgid "Selected files"
 msgstr "Faylalka la doortay"
@@ -33276,9 +33198,6 @@ msgstr "Ku dar kala duwanaansho"
 msgid "Editor demo"
 msgstr "Tusualka editor-ka"
 
-msgid "Tool introduction"
-msgstr "Hordhac qalabka"
-
 msgid "Data exchanges"
 msgstr "Isku dhaafsi data"
 
@@ -33989,9 +33908,6 @@ msgstr "Gobollada la heli karo"
 
 msgid "Selected paragraph"
 msgstr "Cutubka la doortay"
-
-msgid "Destination folder"
-msgstr "Xerada goobta"
 
 msgid "Generate AI media"
 msgstr "Soosaar warbaahinta AI"
@@ -39876,9 +39792,6 @@ msgstr "Koorsooyinka asalka ah ee kalfadhiga"
 msgid "Destination courses from session"
 msgstr "Koorsooyinka meesha loo dirayo ee kalfadhiga"
 
-msgid "Public access (access authorized to any member of the course)"
-msgstr "Helmo furan (ogolaanshaha helmo furan xubka kasta ee koorska)"
-
 msgid "Generate %d glossary terms for a course on '%s', each term on a single line, with its definition on the next line and one blank line between each term. Do not add any other formatting for the title nor for the definition."
 msgstr "Soo saar %d erey qaamuus ah oo koorso ku saabsan '%s', erey kasta sadar keliya, qeexiddiisuna sadarka xiga, iyo sadar madhan oo u dhexeeya erey kasta. Ha ku darin qaab kale cinwaanka iyo qeexidda."
 
@@ -41225,9 +41138,6 @@ msgstr "Qoraalka la doortay"
 
 msgid "Learning technique"
 msgstr "Farsamada waxbarashada"
-
-msgid "AI response"
-msgstr "Jawaabta AI"
 
 msgid "AI request failed."
 msgstr "Codsiga AI wuu fashilmay."
@@ -46388,18 +46298,6 @@ msgstr "Calaamaddu diyaar bay u tahay in la kaydiyo"
 msgid "Select an image (upload or Badge Studio) to enable saving."
 msgstr "Dooro sawir (soo rar ama Badge Studio) si aad u awoodid kaydinta."
 
-msgid "Activities audit"
-msgstr "Xisaabinta dhaqdhaqaaqyada"
-
-msgid "Important activities"
-msgstr "Dhaqdhaqaaqyada muhiimka ah"
-
-msgid "Data type"
-msgstr "Nooca xogta"
-
-msgid "Reports catalog"
-msgstr "Kataloogga warbixinnada"
-
 #: assets/vue/views/admin/ActivitiesAudit.vue
 msgid "Resource"
 msgstr "Kheyraad"
@@ -46420,18 +46318,6 @@ msgstr "Qiimayaasha dhacdooyinka la ilaaliyay waa laga saaray. Raadinta ereyga m
 msgid "IP addresses are hidden; keyword search excludes event values."
 msgstr "Cinwaanada IP waa la qariyay; raadinta ereyga muhiimka ah waxay ka saartaa qiimayaasha dhacdooyinka."
 
-msgid "Login attempts"
-msgstr "Isku dayga galitaanka"
-
-msgid "Simple IDS"
-msgstr "IDS fudud"
-
-msgid "Detection type"
-msgstr "Nooca ogaashada"
-
-msgid "All event types"
-msgstr "Dhammaan noocyada dhacdooyinka"
-
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Latest 100 records"
 msgstr "100-kii diiwaan ee ugu dambeeyay"
@@ -46447,18 +46333,6 @@ msgstr "URL-yada codsiga, parameters-ka iyo payloads-ka waa laga saaray si loo i
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "IP addresses are hidden."
 msgstr "Cinwaanada IP waa la qariyay."
-
-msgid "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
-msgstr "IDS hadda waa la cabbiray. Ku dheji IDS_ENABLED=true faylka .env si aad u shaqeyso baaritaanka."
-
-msgid "Events by day (last 7 days)"
-msgstr "Dhacdooyinka maalmo (7tii maalma ee ugu dambeeyay)"
-
-msgid "Events by type (last 30 days)"
-msgstr "Dhacdooyinka nooca (30ka maalmood ee ugu dambeeyay)"
-
-msgid "Top attacking IPs (last 30 days)"
-msgstr "IP-yada ugu sareeya ee weerarka (30ka maalmood ee ugu dambeeyay)"
 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Attempts by day (last 7 days)"
@@ -46488,9 +46362,6 @@ msgstr "IP-yo kala duwan maalintii (30-kii maalmood ee u dambeeyay)"
 msgid "Failed attempts"
 msgstr "Isku dayo fashilmay"
 
-msgid "Failed"
-msgstr "Guul-darraystay"
-
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Unique IPs"
 msgstr "IP-yo kala duwan"
@@ -46505,14 +46376,8 @@ msgstr "Akoonkan ma la qarsoominayaa? Xogta shakhsi ahaaneed si aan la beddeli k
 msgid "Delete this account? The account will be marked as deleted, not permanently erased."
 msgstr "Akoonkan ma la tirtirayaa? Akoonka waxaa loo calaamadin doonaa mid la tirtiray, lama tirtirin si joogto ah."
 
-msgid "Remove legal agreement"
-msgstr "Ka saar heshiiska sharciga ah"
-
 msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
 msgstr "Ka saar heshiiska sharciga iyo codsiga ka noqoshadiisa? Codsiyada kale ee ka saarista akoonka waa la hayn doonaa."
-
-msgid "Request type"
-msgstr "Nooca codsiga"
 
 msgid "Requests for users shared with other portals are restricted to global administrators."
 msgstr "Codsiyada isticmaalayaasha la wadaago portals kale waxaa xaddidan maamulayaasha guud."
@@ -46523,26 +46388,8 @@ msgstr "Xaqa in la iloobo"
 msgid "The request could not be processed. It may have changed or the action may be restricted."
 msgstr "Codsiga lama fulin karin. Waxaa laga yaabaa inuu isbeddelay ama ficilku xaddidan yahay."
 
-msgid "User consent list"
-msgstr "Liiska oggolaanshaha isticmaalaha"
-
-msgid "%count% file(s) could not be read (permissions) and were skipped."
-msgstr "%count% fayl (faylasha) lama akhri karin (oggolaanshaha) waana la booday."
-
 msgid "A full scan can take several minutes."
 msgstr "Baaris buuxda waxay qaadan kartaa dhowr daqiiqo."
-
-msgid "A previous scan (started at %date%) was interrupted before it finished — the process is no longer running. You can safely start a new one."
-msgstr "Baadhitaan hore (wuxuu bilaabmay %date%) waa la joojiyay ka hor inta uusan dhammaan — hawsha hadda ma socoto. Si badbaado ah ayaad mid cusub bilaabi kartaa."
-
-msgid "A scan is currently running (started at %date%). A full scan can take several minutes; this page can be safely reloaded to check progress."
-msgstr "Baadhitaan hadda wuu socdaa (wuxuu bilaabmay %date%). Baadhitaan buuxa wuxuu qaadan karaa dhowr daqiiqo; boggan si badbaado leh ayaa dib loogu soo dejin karaa si loo hubiyo horumarka."
-
-msgid "Alert history"
-msgstr "Taariikhda digniinta"
-
-msgid "Alerting is currently paused for maintenance. It will automatically resume at %date%."
-msgstr "Digniin bixintu hadda waa la joojiyay dayactirka dartiis. Waxay si toos ah dib uga bilaaban doontaa %date%."
 
 msgid "Are you sure you want to reset the selected users passwords?"
 msgstr "Ma hubtaa inaad dib u dejiso furaha sirta ee isticmaalayaasha la doortay?"
@@ -46556,71 +46403,17 @@ msgstr "Hubi warbixinta hadda ka hor intaadan dib u isku dayin howshan."
 msgid "Commonly used password detected"
 msgstr "Furaha sirta ee caadi ahaan la isticmaalo ayaa la ogaaday"
 
-msgid "Currently processing"
-msgstr "Hadda la shaqeynayaa"
-
-msgid "E-mail settings need to be configured"
-msgstr "Hababka iimaylka waa la baahnaa in la sameeyo"
-
-msgid "Establish new baseline"
-msgstr "Aasaas heer cusub"
-
-msgid "Every scan that found something, kept even after the drift is resolved or a new baseline is established — unlike the report above, a clean scan or a rebaseline never clears this."
-msgstr "Baadhitaan kasta oo wax helay, waa la hayaa xitaa ka dib markii isbeddelka la xaliyo ama heer cusub la aasaaso — si ka duwan warbixinta sare, baadhitaan nadiif ah ama dib u aasaasid weligood ma nadiifin doonto tan."
-
-msgid "File integrity"
-msgstr "Daacadnimada faylka"
-
-msgid "Files scanned"
-msgstr "Faylasha la baadhay"
-
 msgid "Forced password reset"
 msgstr "Dib u dejinta furaha sirta ee qasabka ah"
-
-msgid "Git remote changed"
-msgstr "Fogeynta Git waa la beddelay"
 
 msgid "Invalid user IDs."
 msgstr "Aqoonsiyada isticmaalaha ee aan sax ahayn."
 
-msgid "Last scan"
-msgstr "Baadhitaankii ugu dambeeyay"
-
 msgid "Leave this field empty to scan all active users."
 msgstr "Ka tag goobtan madhan si aad u baarto dhammaan isticmaalayaasha firfircoon."
 
-msgid "No alert has been recorded yet."
-msgstr "Wax digniin ah weli lama diiwaangelin."
-
-msgid "No baseline existed yet: this scan established one. Changes will be reported starting from the next scan."
-msgstr "Heer weli ma jirin: baadhitaankan ayaa mid cusub aasaasay. Isbeddelada waxaa laga soo sheegi doonaa laga bilaabo baadhitaanka xiga."
-
 msgid "No baseline exists yet. The first scan will establish one."
 msgstr "Weli ma jiro aasaas. Baarista ugu horreysa ayaa mid samayn doonta."
-
-msgid "No changes detected since the baseline."
-msgstr "Wax isbeddel ah lama helin tan iyo heerka."
-
-msgid "No scan has run yet. Run one from here, or from the command line with app:file-integrity:scan."
-msgstr "Wax baadhitaan ah weli lama samayn. Mid ka socodsiiso halkan, ama khadka amarka adigoo isticmaalaya app:file-integrity:scan."
-
-msgid "Password strength checker"
-msgstr "Baaraha xoogga erayga sirta ah"
-
-msgid "Password to confirm pausing alerts"
-msgstr "Furaha sirta ah si loo xaqiijiyo joojinta digniinta"
-
-msgid "Password to confirm the new baseline"
-msgstr "Furaha sirta ah si loo xaqiijiyo heerka cusub"
-
-msgid "Pause alerting for 1 hour (for maintenance)"
-msgstr "Jooji digniinta 1 saac (dayactirka dartiis)"
-
-msgid "Pause for 1 hour"
-msgstr "Jooji 1 saac"
-
-msgid "Permissions changed"
-msgstr "Oggolaanshaha la beddelay"
 
 msgid "Request password change"
 msgstr "Codso beddelka furaha sirta"
@@ -46628,44 +46421,20 @@ msgstr "Codso beddelka furaha sirta"
 msgid "Run a new scan"
 msgstr "Samee baaris cusub"
 
-msgid "Run a scan now"
-msgstr "Hadda baadhitaan samee"
-
 msgid "Run password strength scan"
 msgstr "Samee baaris xoogga furaha sirta"
 
 msgid "Scanning passwords..."
 msgstr "Furaha sirta ayaa la baarayaa..."
 
-msgid "Schedule the scan from a system crontab, for example"
-msgstr "Jadwal baadhitaanka ka soo qaad crontab nidaamka, tusaale ahaan"
-
 msgid "Some users were skipped or the operation failed."
 msgstr "Isticmaaleyaasha qaar waa la dhaafay ama howshu way fashilantay."
-
-msgid "Stop"
-msgstr "Joogsi"
-
-msgid "The Git remote configuration (.git/config) has changed. Verify this was expected."
-msgstr "Qaabeynta fog ee Git (.git/config) waa la beddelay. Xaqiiji in tani ay ahayd mid la filayay."
-
-msgid "The scan stopped early because a subdirectory could not be read (check file permissions). Results below may be partial."
-msgstr "Baadhitaanku wuxuu joogsaday goor hore sababtoo ah ma jirin in la akhriyo hoosaad (hubi oggolaanshaha faylka). Natiijooyinka hoos waxaa laga yaabaa inay qayb ahaan yihiin."
-
-msgid "This entry was truncated at capture time; see the CEF log for the complete list."
-msgstr "Qoraalkan waa la gooyay waqtigii la qabtay; eeg diiwaanka CEF si aad u hesho liiska dhammaystiran."
-
-msgid "This report compares the installed files (everything except var/ and .git/, though .git/config is still watched to catch a hijacked remote) against a trusted baseline, to detect unexpected additions, modifications or deletions."
-msgstr "Warbixintan waxay isbarbardhigaysaa faylasha la rakibay (wax kasta oo aan ahayn var/ iyo .git/, in kasta oo .git/config weli la ilaalinayo si loo qabto fogaan la qafaashay) oo ka dhanka ah heer aamin ah, si loo ogaado waxyaabo lama filaan ah oo lagu daray, wax laga beddelay ama la tirtiray."
 
 msgid "This report lists active users whose current password matches a list of commonly used passwords. The password itself is never displayed."
 msgstr "Warbixintani waxay liis gareysaa isticmaaleyaasha firfircoon ee furaha sirtooda hadda ah uu u dhigma liiska furayaasha sirta ah ee caadiga ah. Furaha sirta laftiisa weligiis lama soo bandhigo."
 
 msgid "This scan can take time because every active user password has to be checked against a list of commonly used passwords. Passwords are never displayed."
 msgstr "Baaritaankan wuxuu qaadan karaa waqti maxaa yeelay furaha sirta ah ee isticmaale kasta oo firfircoon waa in laga hubiyaa liiska furayaasha sirta ah ee caadiga ah. Furayaasha sirta ah weligiis lama soo bandhigo."
-
-msgid "This will trust every current file as correct, including any unreviewed change. Continue?"
-msgstr "Tani waxay aamini doontaa fayl kasta oo hadda jira inuu sax yahay, oo ay ku jiraan isbeddel kasta oo aan dib loo eegin. Sii wad?"
 
 msgid "User IDs to scan"
 msgstr "Aqoonsiyada isticmaaleyaasha ee la baarayo"
@@ -46679,17 +46448,8 @@ msgstr "Isticmaaleyaasha leh furayaasha sirta ah ee caadiga ah ee la helay illaa
 msgid "Verified users"
 msgstr "Isticmaaleyaasha la xaqiijiyay"
 
-msgid "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator."
-msgstr "Waxaad dib u eegi kartaa warbixinta ugu dambeysa hoos. Socodsiinta baadhitaan, joojinta digniinta, ama aasaasidda heer cusub waxay u baahan tahay maamule guud."
-
-msgid "files"
-msgstr "faylasha"
-
 msgid "Acronym"
 msgstr "Gaagaaban"
-
-msgid "The sum of all values must be 100"
-msgstr "Wadarta dhammaan qiimayaashu waa inay noqotaa 100"
 
 msgid "This grading model is in use."
 msgstr "Qaabkan qiimeynta waa la isticmaalayaa."
@@ -46742,9 +46502,6 @@ msgstr "Halbeegyada codsiga waa kuwo aan sax ahayn."
 msgid "Multilingual HTML documents are not supported by AI editing."
 msgstr "Dukumeentiyada HTML ee luuqadaha badan ma taageeraan tafatirka AI."
 
-msgid "Next"
-msgstr "Xiga"
-
 msgid "No actionable recommendations or document changes found."
 msgstr "Lama helin talooyin la fulin karo ama isbeddello dukumeenti."
 
@@ -46765,9 +46522,6 @@ msgstr "Dib u eegis sugaysa"
 
 msgid "Preview available"
 msgstr "Horudhac waa la heli karaa"
-
-msgid "Previous"
-msgstr "Hore"
 
 msgid "Restore original version"
 msgstr "Soo celi nooca asalka ah"
@@ -46792,12 +46546,6 @@ msgstr "Dooro ugu yaraan hal talo."
 
 msgid "Selected recommendations"
 msgstr "Talooyinka la doortay"
-
-msgid "Session"
-msgstr "Kalfadhi"
-
-msgid "Status"
-msgstr "Xaalad"
 
 msgid "The AI analysis could not be completed."
 msgstr "Falanqaynta AI lama dhammayn karin."
@@ -46856,9 +46604,6 @@ msgstr "Dukumeentiga asalka ah"
 msgid "Proposed document"
 msgstr "Dukumeentiga la soo jeediyay"
 
-msgid "Open document"
-msgstr "Furo dukumentiga"
-
 msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
 msgstr "Falanqaynta waxay gaartay xadka la habeeyay ee %limit% dukumeenti madax-bannaan. Dukumeentiyada kale lagama yaabo in lagu darin."
 
@@ -46874,53 +46619,8 @@ msgstr "Habka: TXT (habaynta qoraalka)"
 msgid "Write your question for the AI..."
 msgstr "Qor su'aashaada AI-ga..."
 
-msgid "Navigation"
-msgstr "Dabaysha"
-
-msgid "Documents"
-msgstr "Dukumintiyada"
-
-msgid "AI analyzer"
-msgstr "Falanqeeyaha AI"
-
-msgid "Course homepage"
-msgstr "Bogga koorska"
-
-msgid "In progress"
-msgstr "Socda"
-
-msgid "Added"
-msgstr "Lagu daray"
-
-msgid "Removed"
-msgstr "Laga saaray"
-
 msgid "Mode: unsupported"
 msgstr "Habka: lama taageero"
-
-msgid "AI provider"
-msgstr "Bixiyaha AI"
-
-msgid "Prompt"
-msgstr "Tilmaam"
-
-msgid "Answer"
-msgstr "Jawaab"
-
-msgid "Student linking requests"
-msgstr "Codsiinta isku xidhka ardayda"
-
-msgid "Linked to student"
-msgstr "Ku xidhan tahay ardayga"
-
-msgid "Student linking request accepted"
-msgstr "Codsiinta isku xidhka ardayda waa la aqbalay"
-
-msgid "Student linking request rejected"
-msgstr "Xiriirka ardayga waa la saaray"
-
-msgid "Student link removed"
-msgstr "Qaabka kalfadka kalfadka"
 
 msgid "This student linking request is no longer available."
 msgstr "Codsigan isku xirka ardayga hadda ma heli karo."
@@ -46928,167 +46628,26 @@ msgstr "Codsigan isku xirka ardayga hadda ma heli karo."
 msgid "This student is already linked to the Human Resources Manager."
 msgstr "Ardaygan horey ayaa loogu xiray Maareeyaha Shaqaalaha."
 
-msgid "Request linking to student"
-msgstr "Ku codso xidhid ardayga"
-
-msgid "Request linking with student"
-msgstr "Dir ogeysiisyada sugaya si gacanta ah"
-
-msgid "Link me to student"
-msgstr "Fadlan dooro ardayga aad rabto inaad codsato xiriir la leh, si ay maamulayaashu u eegi karaan oo u oggolaadaan codsigaaga. Fadlan ogow in nidaamyada maamul ee saxda ah la raaco marka hore si loo hubiyo in maamulku si sharci ah u aqbalo codsigaaga."
-
-msgid "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request."
-msgstr "Ku codsato xiriir la arday"
-
-msgid "Linking request added"
-msgstr "Cod xidhid lagu daray"
-
 msgid "No new linking requests were needed."
 msgstr "Ma jirin codsiyo isku xirid oo cusub oo loo baahnaa."
 
 msgid "Select no more than 100 students at a time."
 msgstr "Ha dooran wax ka badan 100 arday markiiba."
 
-msgid "Report role matrix"
-msgstr "Warbixinta shaxanka doorka"
-
-msgid "Report permission categories"
-msgstr "Warbixinta qaybaha oggolaanshaha"
-
-msgid "Permission"
-msgstr "Oggolaanshaha"
-
-msgid "Canonical URL"
-msgstr "URL-kanonikalka"
-
-msgid "Legacy URL"
-msgstr "URL-legacy"
-
-msgid "Permission category"
-msgstr "Qaybta oggolaanshaha"
-
-msgid "Teachers time report"
-msgstr "War-bixinta waqtiga macallimiinta"
-
-msgid "Excel export"
-msgstr "Dhoof Excel"
-
 msgid "Invalid date range."
 msgstr "Kala duwanaanshaha taariikhda waa khaldan."
-
-msgid "Time spent between %s and %s"
-msgstr "Waqtigii la qaatay inta u dhaxaysa %s iyo %s"
-
-msgid "Time report including all courses and sessions, by teacher"
-msgstr "War-bixinta waqtiga oo ay ku jiraan dhammaan koorsaska iyo fadhiyada, macallin ahaan"
-
-msgid "Time report for course %s"
-msgstr "War-bixinta waqtiga ee koorsada %s"
-
-msgid "Time report for session %s"
-msgstr "War-bixinta waqtiga ee kalfadhiga %s"
-
-msgid "Time report for teacher %s"
-msgstr "War-bixinta waqtiga macallin %s"
-
-msgid "Tutor"
-msgstr "Macallin"
-
-msgid "Total time"
-msgstr "Waqti guud"
-
-msgid "Code"
-msgstr "Kood"
-
-msgid "Tutor name"
-msgstr "Magaca macallinka"
-
-msgid "Time spent in portal"
-msgstr "Waqtiga lagu qaatay portal"
-
-msgid "First login in platform"
-msgstr "Galitaankii ugu horreeyay ee goobta"
-
-msgid "Latest login in platform"
-msgstr "Galitaankii ugu dambeeyay ee goobta"
 
 msgid "Number of students"
 msgstr "Tirada ardayda"
 
-msgid "Number of works"
-msgstr "Tirada shaqooyinka"
-
-msgid "Last work"
-msgstr "Shaqadii ugu dambeysay"
-
-msgid "h"
-msgstr "sa"
-
-msgid "Access denied"
-msgstr "Gelitaanka la diiday"
-
-msgid "Add"
-msgstr "Ku dar"
-
-msgid "An error occurred. Please try again."
-msgstr "Khaldar ayaa dhacay. Fadlan isku day mar kale."
-
-msgid "Back"
-msgstr "Dib u soo noqdo"
-
-msgid "Cancel"
-msgstr "Baajin"
-
-msgid "Category exists"
-msgstr "Qaybta way jirtaa"
-
 msgid "Check the gradebook and its dependencies."
 msgstr "Hubi buugga darajooyinka iyo ku tiirsanaantiisa."
-
-msgid "Course"
-msgstr "Koorsada"
-
-msgid "Course list"
-msgstr "Magaca hore iyo Magaca dambe"
-
-msgid "Depends on assessments"
-msgstr "Waxay ku xidhan tahay qiimeynta"
-
-msgid "Detail"
-msgstr "Faahfaah"
-
-msgid "Edit"
-msgstr "Tafatir"
-
-msgid "Gradebooks"
-msgstr "Buugaadka darajada"
-
-msgid "Loading"
-msgstr "Raraya"
 
 msgid "Mandatory courses"
 msgstr "Koorsooyinka qasabka ah"
 
-msgid "Minimum number of assessments to validate"
-msgstr "Tirada ugu yar ee qiimeynta si loo xaqiijiyo"
-
-msgid "Name"
-msgstr "Magac"
-
 msgid "Name or course code"
 msgstr "Magaca ama koodhka koorsada"
-
-msgid "No"
-msgstr "Maya"
-
-msgid "No results found"
-msgstr "Natiijooyin la helin"
-
-msgid "Not found"
-msgstr "Ma helin"
-
-msgid "Number of assessments to validate in dependencies"
-msgstr "Tirada qiimeynta si loo xaqiijiyo ee ku xidhan"
 
 msgid "Other courses"
 msgstr "Koorsooyinka kale"
@@ -47096,59 +46655,17 @@ msgstr "Koorsooyinka kale"
 msgid "Other courses passed"
 msgstr "Koorsooyinka kale ee la dhaafay"
 
-msgid "Passed"
-msgstr " Gudhay"
-
-msgid "Reset"
-msgstr " Dib u deji"
-
-msgid "Save"
-msgstr "Keyd"
-
-msgid "Search"
-msgstr "Raadi"
-
 msgid "The required number exceeds the selected dependencies."
 msgstr "Tirada loo baahan yahay way ka badan tahay ku tiirsanaanta la doortay."
 
-msgid "This gradebook has no dependency"
-msgstr "Buuggan buundooyinka ma hayo wax ku xidhan"
-
-msgid "Update successful"
-msgstr "Cusboonaysii guul leh"
-
-msgid "Users"
-msgstr "Isticmaale"
-
-msgid "Weight"
-msgstr "Miisaan"
-
-msgid "Yes"
-msgstr "Haa"
-
-msgid "Special exports"
-msgstr "Dhoofinta gaarka ah"
-
-msgid "Special create full backup"
-msgstr "Samee kayd buuxa gaar ah"
-
-msgid "Special let me select items"
-msgstr "Ii oggolow inaan doorto walxaha"
-
 msgid "This is a very heavy operation. Run it outside normal usage hours."
 msgstr "Tani waa hawl aad u culus. Ku samee saacadaha ka baxsan isticmaalka caadiga ah."
-
-msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
-msgstr "Dukumeentiyada qabyada ah (aan la daabicin) ayaa lagu daraa dhoofinta: magaca faylkooda wuxuu ku dhammaadaa (#) ka hor kordhinta."
 
 msgid "Selecting a session also includes the base course documents."
 msgstr "Doorashada kalfadhiga waxay sidoo kale ku daraa dukumeentiyada koorsada aasaasiga ah."
 
 msgid "No documents to export."
 msgstr "Ma jiraan dukumeenti la dhoofiyo."
-
-msgid "Create a backup"
-msgstr "Samee kayd"
 
 msgid "Partial score: some answers have not been reviewed yet."
 msgstr "Dhibcaha qayb ahaan: qaar ka mid ah jawaabaha weli lama eegin."
@@ -47228,12 +46745,6 @@ msgstr "Layligan ma laha su'aal gacanta lagu qiimeeyo."
 msgid "This exercise is locked by gradebook."
 msgstr "Layligan waxaa xiran buugga dhibcaha."
 
-msgid "Assign users to URLs from CSV"
-msgstr "Ku meel mari isticmaale URL-yada CSV"
-
-msgid "Remove users from URLs with a CSV file"
-msgstr "Isticmaale ka saar URL-yada fayl CSV ah"
-
 msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
 msgstr "Soo rar fayl CSV ah oo leh laba tiir: username iyo url. Url kasta waa inuu ku bilaabmaa https:// oo ku dhamaadaa /. Hawlaha jira lama saari doono."
 
@@ -47287,9 +46798,6 @@ msgstr "Kanaalka Slack"
 
 msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
 msgstr "Aqoonsiga kanaalka (tusaale C0123456789) ee ogeysiisyada koorsadan. Ka tag madhan si loo isticmaalo kanaalka platform-ka. Marka hore ku casuum app-ka Slack kanaalka."
-
-msgid "this password  is too simple. Use a pass like this"
-msgstr "eraygan sirta ah waa fudud. Isticmaal eray sida kan"
 
 msgid "This version will be restored. The current content stays in the history."
 msgstr "Noocan waa la soo celin doonaa. Waxa hadda jira wuxuu ku sii jiri doonaa taariikhda."

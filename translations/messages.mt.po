@@ -12245,9 +12245,6 @@ msgstr "Informazzjoni dwar il-kors"
 msgid "No additional fields will be exported"
 msgstr "L-ebda oqsma addizzjonali ma se jiġu esportati"
 
-msgid "Time in course"
-msgstr "Ħin fil-kors"
-
 msgid "Average of all learners in all courses"
 msgstr "Medja tal-istudenti kollha fil-korsijiet kollha"
 
@@ -15310,9 +15307,6 @@ msgstr "Lista tal-utenti assenjati lill-maniġer tar-Riżorsi Umani"
 
 msgid "Assign courses to %s"
 msgstr "Assenja korsijiet lil %s"
-
-msgid "List of sessions on the platform"
-msgstr "Lista tas-sessjonijiet fuq il-pjattaforma"
 
 msgid "Assign sessions to Human Resources manager"
 msgstr "Assenja sessjonijiet lill-maniġer tar-Riżorsi Umani"
@@ -27401,12 +27395,6 @@ msgstr "Xellug"
 msgid "Right"
 msgstr "Lemin"
 
-msgid "Month"
-msgstr "Xahar"
-
-msgid "Week"
-msgstr "Ġimgħa"
-
 msgid "Icons text"
 msgstr "Test tal-ikoni"
 
@@ -27457,9 +27445,6 @@ msgstr "Persentaġġ tal-punteġġ"
 
 msgid "Score div percent"
 msgstr "Punteġġ diviż bil-persentaġġ"
-
-msgid "Exercise and learning path"
-msgstr "Eżerċizzju u mogħdija tat-tagħlim"
 
 msgid "Hide catalogue"
 msgstr "Aħbi l-katalgu"
@@ -27529,9 +27514,6 @@ msgstr "Chamilo LMS"
 
 msgid "No course sessions for this user"
 msgstr "L-ebda sessjoni ta’ kors għal dan l-utent"
-
-msgid "The attempted oral questions are %s"
-msgstr "Il-mistoqsijiet orali ppruvati huma %s"
 
 msgid "Configure Chamilo colors"
 msgstr "Ikkonfigura l-kuluri ta’ Chamilo"
@@ -27719,14 +27701,8 @@ msgstr "Pass 1 - Lingwa tal-Installazzjoni"
 msgid "Please select installation language"
 msgstr "Jekk jogħġbok agħżel il-lingwa tal-installazzjoni"
 
-msgid "Cannot find your language in the list? Contact us at info@chamilo.org to contribute as a translator."
-msgstr "Ma tistax issib il-lingwa tiegħek fil-lista? Ikkuntattjana fuq info@chamilo.org biex tikkontribwixxi bħala traduttur."
-
 msgid "Step 2 - Requirements"
 msgstr "Pass 2 - Rekwiżiti"
-
-msgid "Please read the following requirements thoroughly."
-msgstr "Jekk jogħġbok aqra r-rekwiżiti li ġejjin bir-reqqa."
 
 msgid "For more details %s"
 msgstr "Għal aktar dettalji %s"
@@ -27841,9 +27817,6 @@ msgstr "Lura għax-xhur"
 
 msgid "User registrations by creator"
 msgstr "Reġistrazzjonijiet tal-utenti mill-kreatur"
-
-msgid "Tools access"
-msgstr "Aċċess għall-għodod"
 
 msgid "Courses count"
 msgstr "Għadd tal-korsijiet"
@@ -28373,9 +28346,6 @@ msgstr "Konferma"
 msgid "Days"
 msgstr "Jiem"
 
-msgid "Notification to remind the event"
-msgstr "Notifika biex tfakkar l-avveniment"
-
 msgid "Checking push subscription..."
 msgstr "Qed tiċċekkja s-sottoskrizzjoni push..."
 
@@ -28555,9 +28525,6 @@ msgstr "Destinazzjoni tal-email tat-test"
 
 msgid "A database with the same name already exists. It will be deleted."
 msgstr "Database bl-istess isem diġà teżisti. Se titħassar."
-
-msgid "Dear user"
-msgstr "Għażiż utent"
 
 msgid "You are about to start using one of the best Open Source e-learning platforms on the market. Like many other Open Source projects, Chamilo is backed up by a large community of students, teachers, developers, content creators and businesses who would like to promote the project better."
 msgstr "Int se tibda tuża waħda mill-aqwa pjattaformi open source għat-tagħlim elettroniku fis-suq. Bħal ħafna proġetti open source oħra, Chamilo huwa appoġġjat minn komunità kbira ta' studenti, għalliema, żviluppaturi, kreaturi ta' kontenut u negozji li jixtiequ jippromwovu l-proġett aħjar."
@@ -28828,9 +28795,6 @@ msgstr "Piż tal-grad"
 
 msgid "No invitations or records found"
 msgstr "Ma nstabu l-ebda stedina jew rekord"
-
-msgid "Accept invitation"
-msgstr "Aċċetta stedina"
 
 msgid "Reject invitation"
 msgstr "Irrifjuta stedina"
@@ -29408,9 +29372,6 @@ msgstr "Neħħi l-utenti mill-URLs magħżula"
 msgid "Add users to selected URLs"
 msgstr "Żid utenti lill-URLs magħżula"
 
-msgid "Search users"
-msgstr "Fittex utenti"
-
 msgid "The user accounts have been unassigned from the URL"
 msgstr "Il-kontijiet tal-utenti tneħħew mill-URL"
 
@@ -29447,9 +29408,6 @@ msgstr "Oqsma obbligatorji"
 msgid "%s extension not available"
 msgstr "Estensjoni %s mhux disponibbli"
 
-msgid "Unknown"
-msgstr "Mhux magħruf"
-
 msgid "The following users have accessed one or more courses without being officially registered. They generated activity in open courses but are not listed in the course subscription tables."
 msgstr "L-utenti li ġejjin aċċessaw kors wieħed jew aktar mingħajr ma ġew irreġistrati uffiċjalment. Ġġeneraw attività f'korsijiet miftuħa iżda mhumiex elenkati fit-tabelli tas-sottoskrizzjoni tal-kors."
 
@@ -29464,9 +29422,6 @@ msgstr "Tneħħija tas-sottoskrizzjonijiet"
 
 msgid "Subscriptions vs unsubscriptions, by day"
 msgstr "Sottoskrizzjonijiet vs tneħħija tas-sottoskrizzjonijiet, kuljum"
-
-msgid "Quarterly report"
-msgstr "Rapport trimestrali"
 
 msgid "Course/Session subscriptions, by day"
 msgstr "Sottoskrizzjonijiet ta' korsijiet/sessjonijiet, kuljum"
@@ -29861,9 +29816,6 @@ msgstr "L-URL huwa meħtieġ"
 msgid "Optional - e.g. ROLE_TEACHER"
 msgstr "Mhux obbligatorju - eż. ROLE_TEACHER"
 
-msgid "Layout template"
-msgstr "Mudell tat-tqassim"
-
 msgid "Loading templates..."
 msgstr "Qed jitniżżlu l-mudelli..."
 
@@ -29872,9 +29824,6 @@ msgstr "Agħżel mudell"
 
 msgid "Layout templates"
 msgstr "Mudelli tat-tqassim"
-
-msgid "Create template"
-msgstr "Oħloq mudell"
 
 msgid "Back to layouts"
 msgstr "Lura għat-tqassim"
@@ -29893,9 +29842,6 @@ msgstr "Ara JSON"
 
 msgid "Layout JSON details"
 msgstr "Dettalji JSON tat-tqassim"
-
-msgid "Confirm deletion"
-msgstr "Ikkonferma t-tħassir"
 
 msgid "Are you sure you want to delete this template?"
 msgstr "Żgur li trid tħassar dan il-mudell?"
@@ -29929,9 +29875,6 @@ msgstr "Dettalji tat-tqassim tal-paġna"
 
 msgid "Loading layout..."
 msgstr "Qed jitniżżel it-tqassim..."
-
-msgid "Page layouts"
-msgstr "Tqassim tal-paġni"
 
 msgid "Create layout"
 msgstr "Oħloq tqassim"
@@ -30665,9 +30608,6 @@ msgstr "Badge"
 msgid "Question media"
 msgstr "Midja tal-mistoqsija"
 
-msgid "Loading..."
-msgstr "Qed jitgħabba..."
-
 msgid "ex. localhost"
 msgstr "eż. localhost"
 
@@ -30838,12 +30778,6 @@ msgstr "Ittella' header u logos tal-email fakultattivi. Il-format SVG huwa prefe
 
 msgid "Write a short and striking course name, for example: Innovation Management"
 msgstr "Ikteb isem qasir u impressjonanti tal-kors, pereżempju: Ġestjoni tal-Innovazzjoni"
-
-msgid "Show advanced settings"
-msgstr "Uri settings avvanzati"
-
-msgid "Hide advanced settings"
-msgstr "Aħbi settings avvanzati"
 
 msgid "Quality"
 msgstr "Kwalità"
@@ -31328,15 +31262,6 @@ msgstr "Żgur li trid tħassar din il-konversazzjoni?"
 msgid "New messages"
 msgstr "Messaġġi ġodda"
 
-msgid "Hello %s,<br><br>You are registered on %s.<br>You can access your account from <a href=\"%s\">here</a>.<br><br>Your login credentials are:<br>Username: <strong>%s</strong><br>Password: <strong>%s</strong><br><br>Best regards,<br>%s"
-msgstr "Hello %s,<br><br>Int irreġistrat fuq %s.<br>Tista' taċċessa l-kont tiegħek minn <a href=\"%s\">hawn</a>.<br><br>Id-dettalji tal-login tiegħek huma:<br>Username: <strong>%s</strong><br>Password: <strong>%s</strong><br><br>Dejjem tiegħek,<br>%s"
-
-msgid "You are registered on %s"
-msgstr "Int irreġistrat fuq %s"
-
-msgid "You have been enrolled in a new course"
-msgstr "Int ġejt irreġistrat f'kors ġdid"
-
 msgid "Hello %s,<br><br>You have been enrolled in a new session: <strong>%s</strong>.<br>You can access your courses from <a href=\"%s\">here</a>.<br><br>Your current active sessions are:<br><ul>%s</ul><br>Best regards,<br>Chamilo"
 msgstr "Hello %s,<br><br>Int ġejt irreġistrat f'sessjoni ġdida: <strong>%s</strong>.<br>Tista' taċċessa l-korsijiet tiegħek minn <a href=\"%s\">hawn</a>.<br><br>Is-sessjonijiet attivi attwali tiegħek huma:<br><ul>%s</ul><br>Dejjem tiegħek,<br>Chamilo"
 
@@ -31483,9 +31408,6 @@ msgstr "Parir: agħżel “— Just upload —” biex tħażen mingħajr ma tib
 
 msgid "Please select at least one recipient (“— Just upload —” or any user)"
 msgstr "Jekk jogħġbok agħżel mill-inqas riċevitur wieħed (“— Just upload —” jew kwalunkwe utent)"
-
-msgid "Sharing"
-msgstr "Qsim"
 
 msgid "Selected files"
 msgstr "Fajls magħżula"
@@ -33281,9 +33203,6 @@ msgstr "Żid varjazzjoni"
 msgid "Editor demo"
 msgstr "Demo tal-editur"
 
-msgid "Tool introduction"
-msgstr "Introduzzjoni għall-għodda"
-
 msgid "Data exchanges"
 msgstr "Skambji ta' data"
 
@@ -33994,9 +33913,6 @@ msgstr "Reġjuni disponibbli"
 
 msgid "Selected paragraph"
 msgstr "Paragrafu magħżul"
-
-msgid "Destination folder"
-msgstr "Folder tad-destinazzjoni"
 
 msgid "Generate AI media"
 msgstr "Ġenera media bl-AI"
@@ -39881,9 +39797,6 @@ msgstr "Korsijiet tal-oriġini mis-sessjoni"
 msgid "Destination courses from session"
 msgstr "Korsijiet tad-destinazzjoni mis-sessjoni"
 
-msgid "Public access (access authorized to any member of the course)"
-msgstr "Aċċess pubbliku (aċċess awtorizzat għal kwalunkwe membru tal-kors)"
-
 msgid "Generate %d glossary terms for a course on '%s', each term on a single line, with its definition on the next line and one blank line between each term. Do not add any other formatting for the title nor for the definition."
 msgstr "Iġġenera %d termini tal-glossarju għal kors dwar '%s', kull terminu fuq linja waħda, bid-definizzjoni tiegħu fuq il-linja ta’ wara u linja vojta waħda bejn kull terminu. Tużax format ieħor għat-titlu u lanqas għad-definizzjoni."
 
@@ -41230,9 +41143,6 @@ msgstr "Test magħżul"
 
 msgid "Learning technique"
 msgstr "Teknika tat-tagħlim"
-
-msgid "AI response"
-msgstr "Risposta tal-AI"
 
 msgid "AI request failed."
 msgstr "It-talba tal-IA falliet."
@@ -46393,18 +46303,6 @@ msgstr "Badge lest biex jiġi salvat"
 msgid "Select an image (upload or Badge Studio) to enable saving."
 msgstr "Agħżel immaġni (upload jew Badge Studio) biex tippermetti s-salvataġġ."
 
-msgid "Activities audit"
-msgstr "Verifika tal-attivitajiet"
-
-msgid "Important activities"
-msgstr "Attivitajiet importanti"
-
-msgid "Data type"
-msgstr "Tip ta' data"
-
-msgid "Reports catalog"
-msgstr "Katalgu tar-rapporti"
-
 #: assets/vue/views/admin/ActivitiesAudit.vue
 msgid "Resource"
 msgstr "Riżorsa"
@@ -46425,18 +46323,6 @@ msgstr "Il-valuri tal-avvenimenti protetti huma ommessi. It-tfittxija bil-kliem 
 msgid "IP addresses are hidden; keyword search excludes event values."
 msgstr "L-indirizzi IP huma moħbija; it-tfittxija bil-kliem ewlenin teskludi l-valuri tal-avvenimenti."
 
-msgid "Login attempts"
-msgstr "Tentattivi ta' login"
-
-msgid "Simple IDS"
-msgstr "IDS Sempliċi"
-
-msgid "Detection type"
-msgstr "Tip ta' skoperta"
-
-msgid "All event types"
-msgstr "It-tipi kollha ta' avvenimenti"
-
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Latest 100 records"
 msgstr "L-aħħar 100 rekord"
@@ -46452,18 +46338,6 @@ msgstr "URLs tat-talbiet, parametri u payloads huma ommessi biex jipproteġu dat
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "IP addresses are hidden."
 msgstr "L-indirizzi IP huma moħbija."
-
-msgid "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
-msgstr "L-IDS bħalissa huwa diżattivat. Issettja IDS_ENABLED=true fil-fajl .env tiegħek biex tattiva l-iskannjar."
-
-msgid "Events by day (last 7 days)"
-msgstr "Avvenimenti skont il-ġurnata (l-aħħar 7 ijiem)"
-
-msgid "Events by type (last 30 days)"
-msgstr "Avvenimenti skont it-tip (l-aħħar 30 ġurnata)"
-
-msgid "Top attacking IPs (last 30 days)"
-msgstr "L-IPs l-aktar attakkanti (l-aħħar 30 ġurnata)"
 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Attempts by day (last 7 days)"
@@ -46493,9 +46367,6 @@ msgstr "IPs uniċi kuljum (l-aħħar 30 jum)"
 msgid "Failed attempts"
 msgstr "Tentattivi falluti"
 
-msgid "Failed"
-msgstr "Falla"
-
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Unique IPs"
 msgstr "IPs uniċi"
@@ -46510,14 +46381,8 @@ msgstr "Anonimiża dan il-kont? Id-data personali se tinbidel b'mod irreversibbl
 msgid "Delete this account? The account will be marked as deleted, not permanently erased."
 msgstr "Ħassar dan il-kont? Il-kont se jiġi mmarkat bħala mħassar, mhux imħassar b'mod permanenti."
 
-msgid "Remove legal agreement"
-msgstr "Neħħi l-ftehim legali"
-
 msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
 msgstr "Neħħi l-ftehim legali u t-talba ta' rtirar tiegħu? Talbiet oħra għat-tneħħija tal-kont se jinżammu."
-
-msgid "Request type"
-msgstr "Tip ta' talba"
 
 msgid "Requests for users shared with other portals are restricted to global administrators."
 msgstr "Talbiet għal utenti kondiviżi ma' portali oħra huma ristretti għal amministraturi globali."
@@ -46528,26 +46393,8 @@ msgstr "Dritt li tkun minsija"
 msgid "The request could not be processed. It may have changed or the action may be restricted."
 msgstr "It-talba ma setgħetx tiġi pproċessata. Jista' jkun li nbidlet jew l-azzjoni tista' tkun ristretta."
 
-msgid "User consent list"
-msgstr "Lista tal-kunsens tal-utent"
-
-msgid "%count% file(s) could not be read (permissions) and were skipped."
-msgstr "%count% fajl(s) ma setgħux jinqraw (permessi) u qabżu."
-
 msgid "A full scan can take several minutes."
 msgstr "Skenn sħiħ jista' jieħu diversi minuti."
-
-msgid "A previous scan (started at %date%) was interrupted before it finished — the process is no longer running. You can safely start a new one."
-msgstr "Skan preċedenti (beda f'%date%') ġie interrott qabel ma spiċċa — il-proċess m'għadux qed jiġri. Tista' tibda wieħed ġdid b'mod sigur."
-
-msgid "A scan is currently running (started at %date%). A full scan can take several minutes; this page can be safely reloaded to check progress."
-msgstr "Skan bħalissa qed jiġri (beda f'%date%'). Skan sħiħ jista' jieħu diversi minuti; din il-paġna tista' tiġi mgħobbija mill-ġdid b'mod sigur biex tiċċekkja l-progress."
-
-msgid "Alert history"
-msgstr "Storja tal-allerti"
-
-msgid "Alerting is currently paused for maintenance. It will automatically resume at %date%."
-msgstr "L-allertar bħalissa huwa sospiż għall-manutenzjoni. Jerġa' jibda awtomatikament f'%date%'."
 
 msgid "Are you sure you want to reset the selected users passwords?"
 msgstr "Int żgur li trid tirrisettja l-passwords tal-utenti magħżula?"
@@ -46561,71 +46408,17 @@ msgstr "Iċċekkja r-rapport kurrenti qabel ma terġa' tipprova din l-operazzjon
 msgid "Commonly used password detected"
 msgstr "Password użata komunement individwata"
 
-msgid "Currently processing"
-msgstr "Bħalissa qed jiġi pproċessat"
-
-msgid "E-mail settings need to be configured"
-msgstr "Is-settings tal-email jeħtieġu li jiġu kkonfigurati"
-
-msgid "Establish new baseline"
-msgstr "Stabbilixxi linja bażi ġdida"
-
-msgid "Every scan that found something, kept even after the drift is resolved or a new baseline is established — unlike the report above, a clean scan or a rebaseline never clears this."
-msgstr "Kull skan li sab xi ħaġa, miżmum anke wara li r-riżoluzzjoni tal-bidla ssir jew tinħoloq linja bażi ġdida — b'differenza mir-rapport ta' hawn fuq, skan nadif jew rebaseline qatt ma jħassar dan."
-
-msgid "File integrity"
-msgstr "Integrità tal-fajls"
-
-msgid "Files scanned"
-msgstr "Fajls skanjati"
-
 msgid "Forced password reset"
 msgstr "Risettjar sfurzat tal-password"
-
-msgid "Git remote changed"
-msgstr "Remote Git inbidel"
 
 msgid "Invalid user IDs."
 msgstr "IDs tal-utenti invalidi."
 
-msgid "Last scan"
-msgstr "L-aħħar skan"
-
 msgid "Leave this field empty to scan all active users."
 msgstr "Ħalli dan il-qasam vojt biex tiskennja l-utenti attivi kollha."
 
-msgid "No alert has been recorded yet."
-msgstr "Għadha ma ġiet irreġistrata l-ebda allerta."
-
-msgid "No baseline existed yet: this scan established one. Changes will be reported starting from the next scan."
-msgstr "Għadha ma kienet teżisti l-ebda linja bażi: dan l-iskan stabbilixxa waħda. Il-bidliet se jiġu rrappurtati mill-iskan li jmiss 'il quddiem."
-
 msgid "No baseline exists yet. The first scan will establish one."
 msgstr "Għad m'hemm l-ebda bażi. L-ewwel skenn se jistabbilixxi waħda."
-
-msgid "No changes detected since the baseline."
-msgstr "Ma nstabet l-ebda bidla mill-linja bażi."
-
-msgid "No scan has run yet. Run one from here, or from the command line with app:file-integrity:scan."
-msgstr "Għadu ma sar l-ebda skan. Mexxi wieħed minn hawn, jew mill-linja tal-kmand b'app:file-integrity:scan."
-
-msgid "Password strength checker"
-msgstr "Kontroll tas-saħħa tal-password"
-
-msgid "Password to confirm pausing alerts"
-msgstr "Password biex tikkonferma s-sospensjoni tal-allerti"
-
-msgid "Password to confirm the new baseline"
-msgstr "Password biex tikkonferma l-linja bażi l-ġdida"
-
-msgid "Pause alerting for 1 hour (for maintenance)"
-msgstr "Issospendi l-allertar għal siegħa (għall-manutenzjoni)"
-
-msgid "Pause for 1 hour"
-msgstr "Issospendi għal siegħa"
-
-msgid "Permissions changed"
-msgstr "Permessi mibdula"
 
 msgid "Request password change"
 msgstr "Itlob bidla fil-password"
@@ -46633,44 +46426,20 @@ msgstr "Itlob bidla fil-password"
 msgid "Run a new scan"
 msgstr "Wettaq skenn ġdid"
 
-msgid "Run a scan now"
-msgstr "Mexxi skan issa"
-
 msgid "Run password strength scan"
 msgstr "Wettaq skenn tal-qawwa tal-password"
 
 msgid "Scanning passwords..."
 msgstr "Qed jiskennja l-passwords..."
 
-msgid "Schedule the scan from a system crontab, for example"
-msgstr "Skeda l-iskan minn crontab tas-sistema, pereżempju"
-
 msgid "Some users were skipped or the operation failed."
 msgstr "Xi utenti tħallew barra jew l-operazzjoni falliet."
-
-msgid "Stop"
-msgstr "Waqqaf"
-
-msgid "The Git remote configuration (.git/config) has changed. Verify this was expected."
-msgstr "Il-konfigurazzjoni tar-remote Git (.git/config) inbidlet. Ivverifika jekk dan kienx mistenni."
-
-msgid "The scan stopped early because a subdirectory could not be read (check file permissions). Results below may be partial."
-msgstr "L-iskan waqaf kmieni għax sottodirettorju ma setax jinqara (iċċekkja l-permessi tal-fajls). Ir-riżultati hawn taħt jistgħu jkunu parzjali."
-
-msgid "This entry was truncated at capture time; see the CEF log for the complete list."
-msgstr "Din l-entrata ġiet maqtugħa fil-ħin tal-qbid; ara l-log CEF għal-lista sħiħa."
-
-msgid "This report compares the installed files (everything except var/ and .git/, though .git/config is still watched to catch a hijacked remote) against a trusted baseline, to detect unexpected additions, modifications or deletions."
-msgstr "Dan ir-rapport iqabbel il-fajls installati (kollox ħlief var/ u .git/, għalkemm .git/config għadu qed jiġi osservat biex jinqabad remote maħtuf) ma' linja bażi fdata, biex jinstabu żidiet, modifiki jew tħassir mhux mistennija."
 
 msgid "This report lists active users whose current password matches a list of commonly used passwords. The password itself is never displayed."
 msgstr "Dan ir-rapport jelenka utenti attivi li l-password attwali tagħhom taqbel ma’ lista ta’ passwords użati komunement. Il-password innifisha qatt ma tintwera."
 
 msgid "This scan can take time because every active user password has to be checked against a list of commonly used passwords. Passwords are never displayed."
 msgstr "Dan l-iskann jista’ jieħu żmien għax kull password ta’ utent attiv trid tiġi kkontrollata ma’ lista ta’ passwords użati komunement. Il-passwords qatt ma jintwerew."
-
-msgid "This will trust every current file as correct, including any unreviewed change. Continue?"
-msgstr "Dan se jafda kull fajl attwali bħala korrett, inkluż kwalunkwe bidla li ma ġietx riveduta. Tkompli?"
 
 msgid "User IDs to scan"
 msgstr "IDs tal-utenti biex jiġu skennjati"
@@ -46684,17 +46453,8 @@ msgstr "Utenti b’passwords użati komunement misjuba s’issa"
 msgid "Verified users"
 msgstr "Utenti vverifikati"
 
-msgid "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator."
-msgstr "Tista' tirrevedi l-aħħar rapport hawn taħt. L-eżekuzzjoni ta' skan, il-waqfien tal-allerti, jew l-istabbiliment ta' linja bażi ġdida jirrikjedi amministratur globali."
-
-msgid "files"
-msgstr "fajls"
-
 msgid "Acronym"
 msgstr "Akronimu"
-
-msgid "The sum of all values must be 100"
-msgstr "Is-somma tal-valuri kollha trid tkun 100"
 
 msgid "This grading model is in use."
 msgstr "Dan il-mudell tal-marki qed jintuża."
@@ -46747,9 +46507,6 @@ msgstr "Parametri tat-talba invalidi."
 msgid "Multilingual HTML documents are not supported by AI editing."
 msgstr "Dokumenti HTML multilingwi mhumiex appoġġjati mill-editjar tal-IA."
 
-msgid "Next"
-msgstr "Li jmiss"
-
 msgid "No actionable recommendations or document changes found."
 msgstr "Ma nstabu l-ebda rakkomandazzjonijiet azzjonabbli jew bidliet fid-dokument."
 
@@ -46770,9 +46527,6 @@ msgstr "Pendenti għar-reviżjoni"
 
 msgid "Preview available"
 msgstr "Preview disponibbli"
-
-msgid "Previous"
-msgstr "Preċedenti"
 
 msgid "Restore original version"
 msgstr "Irrestawra l-verżjoni oriġinali"
@@ -46797,12 +46551,6 @@ msgstr "Agħżel mill-inqas rakkomandazzjoni waħda."
 
 msgid "Selected recommendations"
 msgstr "Rakkomandazzjonijiet magħżula"
-
-msgid "Session"
-msgstr "Sessjoni"
-
-msgid "Status"
-msgstr "Status"
 
 msgid "The AI analysis could not be completed."
 msgstr "L-analiżi tal-IA ma setgħetx titlesta."
@@ -46861,9 +46609,6 @@ msgstr "Dokument oriġinali"
 msgid "Proposed document"
 msgstr "Dokument propost"
 
-msgid "Open document"
-msgstr "Iftaħ id-dokument"
-
 msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
 msgstr "L-analiżi laħqet il-limitu kkonfigurat ta' %limit% dokumenti standalone. Dokumenti oħra setgħu ma ġewx inklużi."
 
@@ -46879,53 +46624,8 @@ msgstr "Modalità: TXT (ipproċessar tat-test)"
 msgid "Write your question for the AI..."
 msgstr "Ikteb il-mistoqsija tiegħek għall-AI..."
 
-msgid "Navigation"
-msgstr "Navigazzjoni"
-
-msgid "Documents"
-msgstr "Dokumenti"
-
-msgid "AI analyzer"
-msgstr "Analizzatur tal-AI"
-
-msgid "Course homepage"
-msgstr "Paġna ewlenija tal-kors"
-
-msgid "In progress"
-msgstr "Għaddej"
-
-msgid "Added"
-msgstr "Miżjud"
-
-msgid "Removed"
-msgstr "Imneħħi"
-
 msgid "Mode: unsupported"
 msgstr "Modalità: mhux appoġġjata"
-
-msgid "AI provider"
-msgstr "Fornitur tal-AI"
-
-msgid "Prompt"
-msgstr "Prompt"
-
-msgid "Answer"
-msgstr "Tweġiba"
-
-msgid "Student linking requests"
-msgstr "Talba ta’ rabta tal-istudent"
-
-msgid "Linked to student"
-msgstr "Marbut ma’ student"
-
-msgid "Student linking request accepted"
-msgstr "Talba ta’ rabta tal-istudent aċċettata"
-
-msgid "Student linking request rejected"
-msgstr "Talba ta' link ma' student ġiet miċħuda"
-
-msgid "Student link removed"
-msgstr "Link ma' student tneħħa"
 
 msgid "This student linking request is no longer available."
 msgstr "Din it-talba għall-irbit tal-istudent m'għadhiex disponibbli."
@@ -46933,167 +46633,26 @@ msgstr "Din it-talba għall-irbit tal-istudent m'għadhiex disponibbli."
 msgid "This student is already linked to the Human Resources Manager."
 msgstr "Dan l-istudent diġà huwa marbut mal-Maniġer tar-Riżorsi Umani."
 
-msgid "Request linking to student"
-msgstr "Talba għal rabta ma' student"
-
-msgid "Request linking with student"
-msgstr "Itlob link ma' student"
-
-msgid "Link me to student"
-msgstr "Linkja lili ma' student"
-
-msgid "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request."
-msgstr "Jekk jogħġbok agħżel l-istudent li trid titlob link għalih, sabiex l-amministraturi jkunu jistgħu jirrevedu u japprovaw it-talba tiegħek. Jekk jogħġbok innota li għandhom ikunu ġew segwiti proċeduri amministrattivi xierqa qabel biex jiġi żgurat li l-amministratur jista' jaċċetta t-talba tiegħek legalment."
-
-msgid "Linking request added"
-msgstr "Talba għal rabta miżjuda"
-
 msgid "No new linking requests were needed."
 msgstr "Ma kienux meħtieġa talbiet ġodda għall-irbit."
 
 msgid "Select no more than 100 students at a time."
 msgstr "Agħżel mhux aktar minn 100 student kull darba."
 
-msgid "Report role matrix"
-msgstr "Rapport tal-matriċi tar-rwoli"
-
-msgid "Report permission categories"
-msgstr "Rapport tal-kategoriji tal-permessi"
-
-msgid "Permission"
-msgstr "Permess"
-
-msgid "Canonical URL"
-msgstr "URL kanoniku"
-
-msgid "Legacy URL"
-msgstr "URL legacy"
-
-msgid "Permission category"
-msgstr "Kategorija tal-permessi"
-
-msgid "Teachers time report"
-msgstr "Rapport tal-ħin tal-għalliema"
-
-msgid "Excel export"
-msgstr "Esportazzjoni Excel"
-
 msgid "Invalid date range."
 msgstr "Firxa ta' dati invalida."
-
-msgid "Time spent between %s and %s"
-msgstr "Ħin mgħoddi bejn %s u %s"
-
-msgid "Time report including all courses and sessions, by teacher"
-msgstr "Rapport tal-ħin inklużi l-korsijiet u s-sessjonijiet kollha, mill-għalliem"
-
-msgid "Time report for course %s"
-msgstr "Rapport tal-ħin għall-kors %s"
-
-msgid "Time report for session %s"
-msgstr "Rapport tal-ħin għas-sessjoni %s"
-
-msgid "Time report for teacher %s"
-msgstr "Rapport tal-ħin għall-għalliem %s"
-
-msgid "Tutor"
-msgstr "Tutor"
-
-msgid "Total time"
-msgstr "Ħin totali"
-
-msgid "Code"
-msgstr "Kodiċi"
-
-msgid "Tutor name"
-msgstr "Isem it-tutor"
-
-msgid "Time spent in portal"
-msgstr "Ħin mgħoddi fil-portal"
-
-msgid "First login in platform"
-msgstr "L-ewwel login fil-pjattaforma"
-
-msgid "Latest login in platform"
-msgstr "Login l-aktar riċenti fil-pjattaforma"
 
 msgid "Number of students"
 msgstr "Numru ta' studenti"
 
-msgid "Number of works"
-msgstr "Numru ta' xogħlijiet"
-
-msgid "Last work"
-msgstr "L-aħħar xogħol"
-
-msgid "h"
-msgstr "s"
-
-msgid "Access denied"
-msgstr "Aċċess miċħud"
-
-msgid "Add"
-msgstr "Żid"
-
-msgid "An error occurred. Please try again."
-msgstr "Seħħ żball. Jekk jogħġbok erġa' pprova."
-
-msgid "Back"
-msgstr "Lura"
-
-msgid "Cancel"
-msgstr "Ikkanċella"
-
-msgid "Category exists"
-msgstr "Il-kategorija teżisti"
-
 msgid "Check the gradebook and its dependencies."
 msgstr "Iċċekkja l-gradebook u d-dipendenzi tiegħu."
-
-msgid "Course"
-msgstr "Kors"
-
-msgid "Course list"
-msgstr "Lista tal-korsijiet"
-
-msgid "Depends on assessments"
-msgstr "Jiddependi fuq valutazzjonijiet"
-
-msgid "Detail"
-msgstr "Dettall"
-
-msgid "Edit"
-msgstr "Editja"
-
-msgid "Gradebooks"
-msgstr "Gradebooks"
-
-msgid "Loading"
-msgstr "Qed jitgħabba"
 
 msgid "Mandatory courses"
 msgstr "Korsijiet obbligatorji"
 
-msgid "Minimum number of assessments to validate"
-msgstr "Numru minimu ta' valutazzjonijiet biex jivvalidaw"
-
-msgid "Name"
-msgstr "Isem"
-
 msgid "Name or course code"
 msgstr "Isem jew kodiċi tal-kors"
-
-msgid "No"
-msgstr "Le"
-
-msgid "No results found"
-msgstr "L-ebda riżultat misjub"
-
-msgid "Not found"
-msgstr "Mhux misjub"
-
-msgid "Number of assessments to validate in dependencies"
-msgstr "Numru ta' valutazzjonijiet biex jivvalidaw fid-dipendenzi"
 
 msgid "Other courses"
 msgstr "Korsijiet oħra"
@@ -47101,59 +46660,17 @@ msgstr "Korsijiet oħra"
 msgid "Other courses passed"
 msgstr "Korsijiet oħra mgħoddija"
 
-msgid "Passed"
-msgstr "Għadda"
-
-msgid "Reset"
-msgstr "Irrisettja"
-
-msgid "Save"
-msgstr "Ħlief"
-
-msgid "Search"
-msgstr "Fittex"
-
 msgid "The required number exceeds the selected dependencies."
 msgstr "In-numru meħtieġ jaqbeż id-dipendenzi magħżula."
 
-msgid "This gradebook has no dependency"
-msgstr "Dan il-gradebook m'għandu l-ebda dipendenza"
-
-msgid "Update successful"
-msgstr "Aġġornament b'suċċess"
-
-msgid "Users"
-msgstr "Utenti"
-
-msgid "Weight"
-msgstr "Piż"
-
-msgid "Yes"
-msgstr "Iva"
-
-msgid "Special exports"
-msgstr "Esportazzjonijiet speċjali"
-
-msgid "Special create full backup"
-msgstr "Oħloq backup sħiħ speċjali"
-
-msgid "Special let me select items"
-msgstr "Ħallini nagħżel l-oġġetti speċjali"
-
 msgid "This is a very heavy operation. Run it outside normal usage hours."
 msgstr "Din hija operazzjoni tqila ħafna. Wettha barra s-sigħat normali tal-użu."
-
-msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
-msgstr "Dokumenti li huma abbozzi (mhux ippubblikati) huma inklużi fl-esportazzjoni: l-isem tal-fajl tagħhom jispiċċa b'(#) qabel l-estensjoni."
 
 msgid "Selecting a session also includes the base course documents."
 msgstr "L-għażla ta' sessjoni tinkludi wkoll id-dokumenti tal-kors bażi."
 
 msgid "No documents to export."
 msgstr "Ebda dokumenti x'jiġu esportati."
-
-msgid "Create a backup"
-msgstr "Oħloq backup"
 
 msgid "Partial score: some answers have not been reviewed yet."
 msgstr "Punteġġ parzjali: xi tweġibiet għadhom ma ġewx riveduti."
@@ -47233,12 +46750,6 @@ msgstr "Dan l-eżerċizzju m'għandu l-ebda mistoqsija biex tiġi kkorretta manw
 msgid "This exercise is locked by gradebook."
 msgstr "Dan l-eżerċizzju huwa msakkar mill-gradebook."
 
-msgid "Assign users to URLs from CSV"
-msgstr "Assenja l-utenti lill-URLs minn CSV"
-
-msgid "Remove users from URLs with a CSV file"
-msgstr "Neħħi l-utenti mill-URLs b'fajl CSV"
-
 msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
 msgstr "Tella' fajl CSV b'żewġ kolonni: username u url. Kull url trid tibda b'https:// u tispiċċa b'/. L-assenjazzjonijiet eżistenti mhux se jitneħħew."
 
@@ -47292,9 +46803,6 @@ msgstr "Kanal Slack"
 
 msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
 msgstr "ID tal-kanal (eż. C0123456789) għan-notifikazzjonijiet ta' dan il-kors. Ħalli vojt biex tuża l-kanal tal-pjattaforma. Stieden l-app Slack fil-kanal l-ewwel."
-
-msgid "this password  is too simple. Use a pass like this"
-msgstr "din il-password hija sempliċi wisq. Uża password bħal din"
 
 msgid "This version will be restored. The current content stays in the history."
 msgstr "Din il-verżjoni se tiġi restawrata. Il-kontenut attwali jibqa' fl-istorja."

@@ -12243,9 +12243,6 @@ msgstr "과정 정보"
 msgid "No additional fields will be exported"
 msgstr "추가 필드가 내보내지지 않습니다"
 
-msgid "Time in course"
-msgstr "과정 내 시간"
-
 msgid "Average of all learners in all courses"
 msgstr "모든 과정의 모든 학습자 평균"
 
@@ -15308,9 +15305,6 @@ msgstr "인사 관리자에게 지정된 사용자 목록"
 
 msgid "Assign courses to %s"
 msgstr "%s에 코스 지정"
-
-msgid "List of sessions on the platform"
-msgstr "플랫폼 세션 목록"
 
 msgid "Assign sessions to Human Resources manager"
 msgstr "인사 관리자에게 세션 지정"
@@ -27399,12 +27393,6 @@ msgstr "왼쪽"
 msgid "Right"
 msgstr "오른쪽"
 
-msgid "Month"
-msgstr "한달"
-
-msgid "Week"
-msgstr "주"
-
 msgid "Icons text"
 msgstr "아이콘 텍스트"
 
@@ -27455,9 +27443,6 @@ msgstr "점수 비율"
 
 msgid "Score div percent"
 msgstr "점수 나누기 비율"
-
-msgid "Exercise and learning path"
-msgstr "연습 및 학습 경로"
 
 msgid "Hide catalogue"
 msgstr "카탈로그 숨기기"
@@ -27527,9 +27512,6 @@ msgstr "Chamilo LMS"
 
 msgid "No course sessions for this user"
 msgstr "이 사용자에 대한 강좌 세션이 없습니다"
-
-msgid "The attempted oral questions are %s"
-msgstr "시도한 구두 질문은 %s입니다"
 
 msgid "Configure Chamilo colors"
 msgstr "Chamilo 색상 구성"
@@ -27717,14 +27699,8 @@ msgstr "1단계 - 설치 언어"
 msgid "Please select installation language"
 msgstr "설치 언어를 선택하세요"
 
-msgid "Cannot find your language in the list? Contact us at info@chamilo.org to contribute as a translator."
-msgstr "목록에 언어가 없나요? 번역자로 참여하려면 info@chamilo.org로 연락하세요."
-
 msgid "Step 2 - Requirements"
 msgstr "2단계 - 요구사항"
-
-msgid "Please read the following requirements thoroughly."
-msgstr "철저히 읽기"
 
 msgid "For more details %s"
 msgstr "자세한 내용 %s"
@@ -27839,9 +27815,6 @@ msgstr "월로 돌아가기"
 
 msgid "User registrations by creator"
 msgstr "생성자별 사용자 등록"
-
-msgid "Tools access"
-msgstr "도구에 접속"
 
 msgid "Courses count"
 msgstr "과정 수"
@@ -28372,9 +28345,6 @@ msgstr "확인"
 msgid "Days"
 msgstr "일"
 
-msgid "Notification to remind the event"
-msgstr "이벤트 알림"
-
 msgid "Checking push subscription..."
 msgstr "푸시 구독 확인 중…"
 
@@ -28554,9 +28524,6 @@ msgstr "테스트 이메일 수신처"
 
 msgid "A database with the same name already exists. It will be deleted."
 msgstr "동일한 이름의 데이터베이스가 이미 존재합니다. 삭제됩니다."
-
-msgid "Dear user"
-msgstr "친애하는 사용자님"
 
 msgid "You are about to start using one of the best Open Source e-learning platforms on the market. Like many other Open Source projects, Chamilo is backed up by a large community of students, teachers, developers, content creators and businesses who would like to promote the project better."
 msgstr "시장에서 가장 우수한 오픈 소스 e-러닝 플랫폼 중 하나를 사용하기 시작합니다. Chamilo와 같은 많은 오픈 소스 프로젝트는 학생, 교사, 개발자, 콘텐츠 제작자, 비즈니스 커뮤니티의 대규모 지원을 받고 있으며, 프로젝트를 더 잘 홍보하고자 합니다."
@@ -28827,9 +28794,6 @@ msgstr "성적 가중치"
 
 msgid "No invitations or records found"
 msgstr "초대나 기록이 없습니다"
-
-msgid "Accept invitation"
-msgstr "초대 수락"
 
 msgid "Reject invitation"
 msgstr "초대 거부"
@@ -29407,9 +29371,6 @@ msgstr "선택한 URL에서 사용자 제거"
 msgid "Add users to selected URLs"
 msgstr "선택한 URL에 사용자 추가"
 
-msgid "Search users"
-msgstr "사용자 검색"
-
 msgid "The user accounts have been unassigned from the URL"
 msgstr "사용자 계정이 URL에서 할당 해제되었습니다"
 
@@ -29446,9 +29407,6 @@ msgstr "필수 필드"
 msgid "%s extension not available"
 msgstr "%s 확장 기능이 없습니다"
 
-msgid "Unknown"
-msgstr "알 수 없음"
-
 msgid "The following users have accessed one or more courses without being officially registered. They generated activity in open courses but are not listed in the course subscription tables."
 msgstr "다음 사용자는 공식 등록 없이 하나 이상의 과정에 접근했습니다. 공개 과정에서 활동을 생성했지만 과정 구독 테이블에 나열되지 않았습니다."
 
@@ -29463,9 +29421,6 @@ msgstr "등록 해제"
 
 msgid "Subscriptions vs unsubscriptions, by day"
 msgstr "일별 등록 대 등록 해제"
-
-msgid "Quarterly report"
-msgstr "분기 보고서"
 
 msgid "Course/Session subscriptions, by day"
 msgstr "일별 과정/세션 등록"
@@ -29860,9 +29815,6 @@ msgstr "URL이 필요합니다"
 msgid "Optional - e.g. ROLE_TEACHER"
 msgstr "선택 - 예: ROLE_TEACHER"
 
-msgid "Layout template"
-msgstr "레이아웃 템플릿"
-
 msgid "Loading templates..."
 msgstr "템플릿 로딩 중..."
 
@@ -29871,9 +29823,6 @@ msgstr "템플릿 선택"
 
 msgid "Layout templates"
 msgstr "레이아웃 템플릿"
-
-msgid "Create template"
-msgstr "템플릿 생성"
 
 msgid "Back to layouts"
 msgstr "레이아웃으로 돌아가기"
@@ -29892,9 +29841,6 @@ msgstr "JSON 보기"
 
 msgid "Layout JSON details"
 msgstr "레이아웃 JSON 세부정보"
-
-msgid "Confirm deletion"
-msgstr "삭제 확인"
 
 msgid "Are you sure you want to delete this template?"
 msgstr "이 템플릿을 삭제하시겠습니까?"
@@ -29928,9 +29874,6 @@ msgstr "페이지 레이아웃 세부정보"
 
 msgid "Loading layout..."
 msgstr "레이아웃 로딩 중..."
-
-msgid "Page layouts"
-msgstr "페이지 레이아웃"
 
 msgid "Create layout"
 msgstr "레이아웃 생성"
@@ -30664,9 +30607,6 @@ msgstr "배지"
 msgid "Question media"
 msgstr "질문 미디어"
 
-msgid "Loading..."
-msgstr "로딩 중..."
-
 msgid "ex. localhost"
 msgstr "예. localhost"
 
@@ -30837,12 +30777,6 @@ msgstr "선택적 헤더 및 이메일 로고 업로드. SVG 형식이 선호됩
 
 msgid "Write a short and striking course name, for example: Innovation Management"
 msgstr "짧고 인상적인 코스 이름을 입력하세요. 예: 혁신 관리"
-
-msgid "Show advanced settings"
-msgstr "고급 설정 표시"
-
-msgid "Hide advanced settings"
-msgstr "고급 설정 숨기기"
 
 msgid "Quality"
 msgstr "품질"
@@ -31327,15 +31261,6 @@ msgstr "이 대화를 지우시겠습니까?"
 msgid "New messages"
 msgstr "새 메시지"
 
-msgid "Hello %s,<br><br>You are registered on %s.<br>You can access your account from <a href=\"%s\">here</a>.<br><br>Your login credentials are:<br>Username: <strong>%s</strong><br>Password: <strong>%s</strong><br><br>Best regards,<br>%s"
-msgstr "안녕하세요 %s 님,<br><br>%s에 등록되었습니다.<br><a href=\"%s\">여기</a>에서 계정에 접근할 수 있습니다.<br><br>로그인 정보는 다음과 같습니다:<br>사용자 이름: <strong>%s</strong><br>비밀번호: <strong>%s</strong><br><br>감사합니다,<br>%s"
-
-msgid "You are registered on %s"
-msgstr "%s에 등록되었습니다"
-
-msgid "You have been enrolled in a new course"
-msgstr "새 강좌에 등록되었습니다"
-
 msgid "Hello %s,<br><br>You have been enrolled in a new session: <strong>%s</strong>.<br>You can access your courses from <a href=\"%s\">here</a>.<br><br>Your current active sessions are:<br><ul>%s</ul><br>Best regards,<br>Chamilo"
 msgstr "안녕하세요 %s 님,<br><br>새 세션 <strong>%s</strong>에 등록되었습니다.<br><a href=\"%s\">여기</a>에서 강좌에 접근할 수 있습니다.<br><br>현재 활성 세션:<br><ul>%s</ul><br>감사합니다,<br>Chamilo"
 
@@ -31482,9 +31407,6 @@ msgstr "팁: 누구에게도 보내지 않고 저장하려면 “— 그냥 업�
 
 msgid "Please select at least one recipient (“— Just upload —” or any user)"
 msgstr "최소 한 명의 수신자를 선택하세요 (“— 그냥 업로드 —” 또는 사용자)"
-
-msgid "Sharing"
-msgstr "공유"
 
 msgid "Selected files"
 msgstr "선택된 파일"
@@ -33280,9 +33202,6 @@ msgstr "변형 추가"
 msgid "Editor demo"
 msgstr "편집기 데모"
 
-msgid "Tool introduction"
-msgstr "툴 개요"
-
 msgid "Data exchanges"
 msgstr "데이터 교환"
 
@@ -33993,9 +33912,6 @@ msgstr "사용 가능한 영역"
 
 msgid "Selected paragraph"
 msgstr "선택된 단락"
-
-msgid "Destination folder"
-msgstr "대상 폴더"
 
 msgid "Generate AI media"
 msgstr "AI 미디어 생성"
@@ -39880,9 +39796,6 @@ msgstr "세션의 원본 강좌"
 msgid "Destination courses from session"
 msgstr "세션의 대상 강좌"
 
-msgid "Public access (access authorized to any member of the course)"
-msgstr "로그인 없이도 포털 홈페이지로부터 누구나 접근 가능"
-
 msgid "Generate %d glossary terms for a course on '%s', each term on a single line, with its definition on the next line and one blank line between each term. Do not add any other formatting for the title nor for the definition."
 msgstr "'%s' 강좌에 대한 용어집 항목 %d개를 생성하세요. 각 용어는 한 줄에, 정의는 다음 줄에 쓰고, 항목 사이에는 빈 줄을 하나 넣으세요. 제목이나 정의에 다른 서식을 추가하지 마세요."
 
@@ -41229,9 +41142,6 @@ msgstr "선택한 텍스트"
 
 msgid "Learning technique"
 msgstr "학습 기법"
-
-msgid "AI response"
-msgstr "AI 응답"
 
 msgid "AI request failed."
 msgstr "AI 요청에 실패했습니다."
@@ -46392,18 +46302,6 @@ msgstr "배지 저장 준비 완료"
 msgid "Select an image (upload or Badge Studio) to enable saving."
 msgstr "저장을 활성화하려면 이미지(업로드 또는 Badge Studio)를 선택하세요."
 
-msgid "Activities audit"
-msgstr "활동 감사"
-
-msgid "Important activities"
-msgstr "중요 활동"
-
-msgid "Data type"
-msgstr "데이터 유형"
-
-msgid "Reports catalog"
-msgstr "보고서 카탈로그"
-
 #: assets/vue/views/admin/ActivitiesAudit.vue
 msgid "Resource"
 msgstr "리소스"
@@ -46424,18 +46322,6 @@ msgstr "보호된 이벤트 값은 생략됩니다. 키워드 검색에는 보�
 msgid "IP addresses are hidden; keyword search excludes event values."
 msgstr "IP 주소는 숨겨지며, 키워드 검색에서 이벤트 값은 제외됩니다."
 
-msgid "Login attempts"
-msgstr "로그인 시도"
-
-msgid "Simple IDS"
-msgstr "간단한 IDS"
-
-msgid "Detection type"
-msgstr "감지 유형"
-
-msgid "All event types"
-msgstr "모든 이벤트 유형"
-
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Latest 100 records"
 msgstr "최근 100개 기록"
@@ -46451,18 +46337,6 @@ msgstr "민감한 데이터를 보호하기 위해 요청 URL, 매개변수 및 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "IP addresses are hidden."
 msgstr "IP 주소는 숨겨집니다."
-
-msgid "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
-msgstr "IDS가 현재 비활성화되어 있습니다. .env에서 IDS_ENABLED=true로 설정하여 스캐닝을 활성화하세요."
-
-msgid "Events by day (last 7 days)"
-msgstr "일별 이벤트 (지난 7일)"
-
-msgid "Events by type (last 30 days)"
-msgstr "유형별 이벤트 (지난 30일)"
-
-msgid "Top attacking IPs (last 30 days)"
-msgstr "상위 공격 IP (지난 30일)"
 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Attempts by day (last 7 days)"
@@ -46492,9 +46366,6 @@ msgstr "일별 고유 IP(최근 30일)"
 msgid "Failed attempts"
 msgstr "실패 시도"
 
-msgid "Failed"
-msgstr "불합격"
-
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Unique IPs"
 msgstr "고유 IP"
@@ -46509,14 +46380,8 @@ msgstr "이 계정을 익명화하시겠습니까? 개인 데이터는 되돌릴
 msgid "Delete this account? The account will be marked as deleted, not permanently erased."
 msgstr "이 계정을 삭제하시겠습니까? 계정은 영구 삭제되지 않고 삭제됨으로 표시됩니다."
 
-msgid "Remove legal agreement"
-msgstr "법적 동의 제거"
-
 msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
 msgstr "법적 동의 및 철회 요청을 제거하시겠습니까? 다른 계정 삭제 요청은 유지됩니다."
-
-msgid "Request type"
-msgstr "요청 유형"
 
 msgid "Requests for users shared with other portals are restricted to global administrators."
 msgstr "다른 포털과 공유된 사용자에 대한 요청은 전역 관리자로 제한됩니다."
@@ -46527,26 +46392,8 @@ msgstr "잊힐 권리"
 msgid "The request could not be processed. It may have changed or the action may be restricted."
 msgstr "요청을 처리할 수 없습니다. 변경되었거나 작업이 제한되었을 수 있습니다."
 
-msgid "User consent list"
-msgstr "사용자 동의 목록"
-
-msgid "%count% file(s) could not be read (permissions) and were skipped."
-msgstr "%count%개 파일을 읽을 수 없어(권한 문제) 건너뛰었습니다."
-
 msgid "A full scan can take several minutes."
 msgstr "전체 스캔에는 몇 분이 걸릴 수 있습니다."
-
-msgid "A previous scan (started at %date%) was interrupted before it finished — the process is no longer running. You can safely start a new one."
-msgstr "이전 스캔(%date%에 시작됨)이 완료되기 전에 중단되었습니다. 프로세스가 더 이상 실행되지 않습니다. 새 스캔을 안전하게 시작할 수 있습니다."
-
-msgid "A scan is currently running (started at %date%). A full scan can take several minutes; this page can be safely reloaded to check progress."
-msgstr "현재 스캔이 실행 중입니다(%date%에 시작됨). 전체 스캔에는 몇 분이 걸릴 수 있습니다. 이 페이지를 안전하게 새로 고쳐 진행 상황을 확인할 수 있습니다."
-
-msgid "Alert history"
-msgstr "알림 기록"
-
-msgid "Alerting is currently paused for maintenance. It will automatically resume at %date%."
-msgstr "유지보수를 위해 알림이 현재 일시 중지되었습니다. %date%에 자동으로 재개됩니다."
 
 msgid "Are you sure you want to reset the selected users passwords?"
 msgstr "선택한 사용자의 비밀번호를 재설정하시겠습니까?"
@@ -46560,71 +46407,17 @@ msgstr "이 작업을 다시 시도하기 전에 현재 보고서를 확인하�
 msgid "Commonly used password detected"
 msgstr "흔히 사용되는 비밀번호 감지됨"
 
-msgid "Currently processing"
-msgstr "현재 처리 중"
-
-msgid "E-mail settings need to be configured"
-msgstr "이메일 설정을 구성해야 합니다"
-
-msgid "Establish new baseline"
-msgstr "새 기준선 설정"
-
-msgid "Every scan that found something, kept even after the drift is resolved or a new baseline is established — unlike the report above, a clean scan or a rebaseline never clears this."
-msgstr "무언가를 발견한 모든 스캔은, 드리프트가 해결되거나 새 기준선이 설정된 후에도 유지됩니다. 위의 보고서와 달리, 정상 스캔이나 재기준선 설정은 이 기록을 지우지 않습니다."
-
-msgid "File integrity"
-msgstr "파일 무결성"
-
-msgid "Files scanned"
-msgstr "스캔된 파일"
-
 msgid "Forced password reset"
 msgstr "강제 비밀번호 재설정"
-
-msgid "Git remote changed"
-msgstr "Git 원격 저장소 변경됨"
 
 msgid "Invalid user IDs."
 msgstr "잘못된 사용자 ID입니다."
 
-msgid "Last scan"
-msgstr "마지막 스캔"
-
 msgid "Leave this field empty to scan all active users."
 msgstr "모든 활성 사용자를 스캔하려면 이 필드를 비워 두세요."
 
-msgid "No alert has been recorded yet."
-msgstr "아직 기록된 알림이 없습니다."
-
-msgid "No baseline existed yet: this scan established one. Changes will be reported starting from the next scan."
-msgstr "기준선이 아직 존재하지 않았습니다. 이 스캔으로 기준선이 설정되었습니다. 다음 스캔부터 변경 사항이 보고됩니다."
-
 msgid "No baseline exists yet. The first scan will establish one."
 msgstr "아직 기준선이 없습니다. 첫 스캔으로 기준선이 설정됩니다."
-
-msgid "No changes detected since the baseline."
-msgstr "기준선 이후 변경 사항이 감지되지 않았습니다."
-
-msgid "No scan has run yet. Run one from here, or from the command line with app:file-integrity:scan."
-msgstr "아직 실행된 스캔이 없습니다. 여기에서 또는 명령줄에서 app:file-integrity:scan으로 실행하세요."
-
-msgid "Password strength checker"
-msgstr "비밀번호 강도 검사기"
-
-msgid "Password to confirm pausing alerts"
-msgstr "알림 일시 중지를 확인하는 비밀번호"
-
-msgid "Password to confirm the new baseline"
-msgstr "새 기준선을 확인하는 비밀번호"
-
-msgid "Pause alerting for 1 hour (for maintenance)"
-msgstr "유지보수를 위해 1시간 동안 알림 일시 중지"
-
-msgid "Pause for 1 hour"
-msgstr "1시간 동안 일시 중지"
-
-msgid "Permissions changed"
-msgstr "권한 변경됨"
 
 msgid "Request password change"
 msgstr "비밀번호 변경 요청"
@@ -46632,44 +46425,20 @@ msgstr "비밀번호 변경 요청"
 msgid "Run a new scan"
 msgstr "새 스캔 실행"
 
-msgid "Run a scan now"
-msgstr "지금 스캔 실행"
-
 msgid "Run password strength scan"
 msgstr "비밀번호 강도 스캔 실행"
 
 msgid "Scanning passwords..."
 msgstr "비밀번호 스캔 중..."
 
-msgid "Schedule the scan from a system crontab, for example"
-msgstr "예를 들어 시스템 crontab에서 스캔을 예약하세요"
-
 msgid "Some users were skipped or the operation failed."
 msgstr "일부 사용자가 건너뛰어졌거나 작업에 실패했습니다."
-
-msgid "Stop"
-msgstr "중지"
-
-msgid "The Git remote configuration (.git/config) has changed. Verify this was expected."
-msgstr "Git 원격 구성(.git/config)이 변경되었습니다. 의도된 변경인지 확인하세요."
-
-msgid "The scan stopped early because a subdirectory could not be read (check file permissions). Results below may be partial."
-msgstr "하위 디렉터리를 읽을 수 없어 스캔이 조기에 중지되었습니다(파일 권한 확인). 아래 결과는 일부일 수 있습니다."
-
-msgid "This entry was truncated at capture time; see the CEF log for the complete list."
-msgstr "이 항목은 캡처 시점에 잘렸습니다. 전체 목록은 CEF 로그를 참조하세요."
-
-msgid "This report compares the installed files (everything except var/ and .git/, though .git/config is still watched to catch a hijacked remote) against a trusted baseline, to detect unexpected additions, modifications or deletions."
-msgstr "이 보고서는 설치된 파일(var/ 및 .git/ 제외, .git/config는 원격 하이재킹 감지를 위해 계속 감시)을 신뢰할 수 있는 기준선과 비교하여 예상치 못한 추가, 수정 또는 삭제를 감지합니다."
 
 msgid "This report lists active users whose current password matches a list of commonly used passwords. The password itself is never displayed."
 msgstr "이 보고서는 현재 비밀번호가 자주 사용되는 비밀번호 목록과 일치하는 활성 사용자를 나열합니다. 비밀번호 자체는 표시되지 않습니다."
 
 msgid "This scan can take time because every active user password has to be checked against a list of commonly used passwords. Passwords are never displayed."
 msgstr "모든 활성 사용자 비밀번호를 자주 사용되는 비밀번호 목록과 대조해야 하므로 이 검사에는 시간이 걸릴 수 있습니다. 비밀번호는 표시되지 않습니다."
-
-msgid "This will trust every current file as correct, including any unreviewed change. Continue?"
-msgstr "검토되지 않은 변경 사항을 포함하여 현재 모든 파일을 올바른 것으로 신뢰합니다. 계속하시겠습니까?"
 
 msgid "User IDs to scan"
 msgstr "검사할 사용자 ID"
@@ -46683,17 +46452,8 @@ msgstr "지금까지 발견된 자주 사용되는 비밀번호 사용자"
 msgid "Verified users"
 msgstr "확인된 사용자"
 
-msgid "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator."
-msgstr "최신 보고서는 아래에서 확인할 수 있습니다. 스캔 실행, 알림 일시 중지 또는 새 기준선 설정은 전역 관리자만 수행할 수 있습니다."
-
-msgid "files"
-msgstr "파일"
-
 msgid "Acronym"
 msgstr "약어"
-
-msgid "The sum of all values must be 100"
-msgstr "모든 값의 합계는 100이어야 합니다"
 
 msgid "This grading model is in use."
 msgstr "이 채점 모델이 사용 중입니다."
@@ -46746,9 +46506,6 @@ msgstr "잘못된 요청 매개변수입니다."
 msgid "Multilingual HTML documents are not supported by AI editing."
 msgstr "다국어 HTML 문서는 AI 편집에서 지원되지 않습니다."
 
-msgid "Next"
-msgstr "다음"
-
 msgid "No actionable recommendations or document changes found."
 msgstr "실행 가능한 권장 사항 또는 문서 변경 사항을 찾을 수 없습니다."
 
@@ -46769,9 +46526,6 @@ msgstr "검토 대기 중"
 
 msgid "Preview available"
 msgstr "미리보기 사용 가능"
-
-msgid "Previous"
-msgstr "이전"
 
 msgid "Restore original version"
 msgstr "원본 버전 복원"
@@ -46796,12 +46550,6 @@ msgstr "권장 사항을 하나 이상 선택하세요."
 
 msgid "Selected recommendations"
 msgstr "선택한 권장 사항"
-
-msgid "Session"
-msgstr "세션"
-
-msgid "Status"
-msgstr "직위"
 
 msgid "The AI analysis could not be completed."
 msgstr "AI 분석을 완료할 수 없습니다."
@@ -46860,9 +46608,6 @@ msgstr "원본 문서"
 msgid "Proposed document"
 msgstr "제안된 문서"
 
-msgid "Open document"
-msgstr "문서 열기"
-
 msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
 msgstr "분석이 구성된 한도인 독립 문서 %limit%개에 도달했습니다. 다른 문서는 포함되지 않았을 수 있습니다."
 
@@ -46878,53 +46623,8 @@ msgstr "모드: TXT(텍스트 처리)"
 msgid "Write your question for the AI..."
 msgstr "AI에게 질문할 내용을 입력하세요..."
 
-msgid "Navigation"
-msgstr "탐색"
-
-msgid "Documents"
-msgstr "문서"
-
-msgid "AI analyzer"
-msgstr "AI 분석기"
-
-msgid "Course homepage"
-msgstr "강의 홈페이지"
-
-msgid "In progress"
-msgstr "진행 중"
-
-msgid "Added"
-msgstr "추가되었음"
-
-msgid "Removed"
-msgstr "삭제됨"
-
 msgid "Mode: unsupported"
 msgstr "모드: 지원되지 않음"
-
-msgid "AI provider"
-msgstr "AI 제공자"
-
-msgid "Prompt"
-msgstr "프롬프트"
-
-msgid "Answer"
-msgstr "해답"
-
-msgid "Student linking requests"
-msgstr "학생 연계 요청"
-
-msgid "Linked to student"
-msgstr "학생과 연계됨"
-
-msgid "Student linking request accepted"
-msgstr "학생 연계 요청 수락됨"
-
-msgid "Student linking request rejected"
-msgstr "학생 연결 요청 거부됨"
-
-msgid "Student link removed"
-msgstr "학생 링크 제거됨"
 
 msgid "This student linking request is no longer available."
 msgstr "이 학생 연결 요청은 더 이상 사용할 수 없습니다."
@@ -46932,167 +46632,26 @@ msgstr "이 학생 연결 요청은 더 이상 사용할 수 없습니다."
 msgid "This student is already linked to the Human Resources Manager."
 msgstr "이 학생은 이미 인사 관리자에게 연결되어 있습니다."
 
-msgid "Request linking to student"
-msgstr "학생과 연계 요청"
-
-msgid "Request linking with student"
-msgstr "학생과 연결 요청"
-
-msgid "Link me to student"
-msgstr "학생에게 링크 연결"
-
-msgid "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request."
-msgstr "관리자가 검토하고 승인할 수 있도록 연결을 요청할 학생을 선택하세요. 관리자가 요청을 법적으로 수락할 수 있도록 적절한 행정 절차를 먼저 따랐는지 유의하세요."
-
-msgid "Linking request added"
-msgstr "연계 요청이 추가되었습니다"
-
 msgid "No new linking requests were needed."
 msgstr "새로운 연결 요청이 필요하지 않았습니다."
 
 msgid "Select no more than 100 students at a time."
 msgstr "한 번에 학생을 100명 이하로 선택하세요."
 
-msgid "Report role matrix"
-msgstr "역할 매트릭스 보고서"
-
-msgid "Report permission categories"
-msgstr "권한 범주 보고서"
-
-msgid "Permission"
-msgstr "권한"
-
-msgid "Canonical URL"
-msgstr "정식 URL"
-
-msgid "Legacy URL"
-msgstr "레거시 URL"
-
-msgid "Permission category"
-msgstr "권한 범주"
-
-msgid "Teachers time report"
-msgstr "교사 시간 보고서"
-
-msgid "Excel export"
-msgstr "Excel 내보내기"
-
 msgid "Invalid date range."
 msgstr "유효하지 않은 날짜 범위입니다."
-
-msgid "Time spent between %s and %s"
-msgstr "%s부터 %s까지의 시간"
-
-msgid "Time report including all courses and sessions, by teacher"
-msgstr "모든 코스와 세션 포함 시간 보고서, 교사별"
-
-msgid "Time report for course %s"
-msgstr "코스 %s 시간 보고서"
-
-msgid "Time report for session %s"
-msgstr "세션 %s의 시간 보고서"
-
-msgid "Time report for teacher %s"
-msgstr "교사 %s의 시간 보고서"
-
-msgid "Tutor"
-msgstr "튜터"
-
-msgid "Total time"
-msgstr "총 시간"
-
-msgid "Code"
-msgstr "코드"
-
-msgid "Tutor name"
-msgstr "튜터 이름"
-
-msgid "Time spent in portal"
-msgstr "포털에서 보낸 시간"
-
-msgid "First login in platform"
-msgstr "플랫폼 내 첫 로그인"
-
-msgid "Latest login in platform"
-msgstr "플랫폼 내 최신 로그인"
 
 msgid "Number of students"
 msgstr "학생 수"
 
-msgid "Number of works"
-msgstr "작업 수"
-
-msgid "Last work"
-msgstr "마지막 작업"
-
-msgid "h"
-msgstr "h"
-
-msgid "Access denied"
-msgstr "접근 거부"
-
-msgid "Add"
-msgstr "추가"
-
-msgid "An error occurred. Please try again."
-msgstr "오류가 발생했습니다. 다시 시도해 주세요."
-
-msgid "Back"
-msgstr "뒤로"
-
-msgid "Cancel"
-msgstr "취소"
-
-msgid "Category exists"
-msgstr "카테고리 존재"
-
 msgid "Check the gradebook and its dependencies."
 msgstr "성적부와 종속 항목을 확인하세요."
-
-msgid "Course"
-msgstr "과정"
-
-msgid "Course list"
-msgstr "강의 목록"
-
-msgid "Depends on assessments"
-msgstr "평가에 의존"
-
-msgid "Detail"
-msgstr "세부사항"
-
-msgid "Edit"
-msgstr "수정"
-
-msgid "Gradebooks"
-msgstr "성적부"
-
-msgid "Loading"
-msgstr "로딩 중"
 
 msgid "Mandatory courses"
 msgstr "필수 강좌"
 
-msgid "Minimum number of assessments to validate"
-msgstr "유효성을 위해 필요한 최소 평가 수"
-
-msgid "Name"
-msgstr "이름"
-
 msgid "Name or course code"
 msgstr "이름 또는 강좌 코드"
-
-msgid "No"
-msgstr "아니오"
-
-msgid "No results found"
-msgstr "결과 없음"
-
-msgid "Not found"
-msgstr "찾을 수 없음"
-
-msgid "Number of assessments to validate in dependencies"
-msgstr "의존성에서 유효성을 위해 필요한 평가 수"
 
 msgid "Other courses"
 msgstr "기타 강좌"
@@ -47100,59 +46659,17 @@ msgstr "기타 강좌"
 msgid "Other courses passed"
 msgstr "이수한 기타 강좌"
 
-msgid "Passed"
-msgstr "합격"
-
-msgid "Reset"
-msgstr "초기화"
-
-msgid "Save"
-msgstr "저장"
-
-msgid "Search"
-msgstr "검색"
-
 msgid "The required number exceeds the selected dependencies."
 msgstr "필요한 수가 선택한 종속 항목을 초과합니다."
 
-msgid "This gradebook has no dependency"
-msgstr "이 성적부는 의존성이 없습니다"
-
-msgid "Update successful"
-msgstr "업데이트 성공"
-
-msgid "Users"
-msgstr "유저"
-
-msgid "Weight"
-msgstr "가중치"
-
-msgid "Yes"
-msgstr "예"
-
-msgid "Special exports"
-msgstr "특수 내보내기"
-
-msgid "Special create full backup"
-msgstr "특수 전체 백업 생성"
-
-msgid "Special let me select items"
-msgstr "특수 항목 선택 허용"
-
 msgid "This is a very heavy operation. Run it outside normal usage hours."
 msgstr "매우 무거운 작업입니다. 일반 사용 시간 외에 실행하세요."
-
-msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
-msgstr "초안(게시되지 않음) 문서도 내보내기에 포함됩니다. 파일 이름은 확장자 앞에 (#)로 끝납니다."
 
 msgid "Selecting a session also includes the base course documents."
 msgstr "세션을 선택하면 기본 강좌 문서도 포함됩니다."
 
 msgid "No documents to export."
 msgstr "내보낼 문서가 없습니다."
-
-msgid "Create a backup"
-msgstr "백업 생성"
 
 msgid "Partial score: some answers have not been reviewed yet."
 msgstr "부분 점수: 아직 검토되지 않은 답변이 있습니다."
@@ -47232,12 +46749,6 @@ msgstr "이 연습 문제에는 수동으로 채점할 문항이 없습니다."
 msgid "This exercise is locked by gradebook."
 msgstr "이 연습 문제는 성적부에 의해 잠겨 있습니다."
 
-msgid "Assign users to URLs from CSV"
-msgstr "CSV에서 URL에 사용자 지정"
-
-msgid "Remove users from URLs with a CSV file"
-msgstr "CSV 파일로 URL에서 사용자 제거"
-
 msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
 msgstr "사용자 이름과 URL 두 열이 있는 CSV 파일을 업로드하세요. 각 URL은 https://로 시작하고 /로 끝나야 합니다. 기존 배정은 제거되지 않습니다."
 
@@ -47291,9 +46802,6 @@ msgstr "Slack 채널"
 
 msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
 msgstr "이 과정의 알림용 채널 ID(예: C0123456789). 비워 두면 플랫폼 채널을 사용합니다. 먼저 Slack 앱을 채널에 초대하세요."
-
-msgid "this password  is too simple. Use a pass like this"
-msgstr "패스워드가 너무 단순합니다. 이와 같은 패스워드를 사용하십시오."
 
 msgid "This version will be restored. The current content stays in the history."
 msgstr "이 버전이 복원됩니다. 현재 내용은 기록에 남습니다."

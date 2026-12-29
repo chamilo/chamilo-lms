@@ -12245,9 +12245,6 @@ msgstr "Yachachinaq willaynin"
 msgid "No additional fields will be exported"
 msgstr "Campos adicionales no serán exportados"
 
-msgid "Time in course"
-msgstr "Tiempo de una actividad por curso"
-
 msgid "Average of all learners in all courses"
 msgstr "Promedio para todos los usuarios en todas las lecciones del curso"
 
@@ -15310,9 +15307,6 @@ msgstr "Runakuna kamachisqakunaman kutichisqa yachakunaq listakuna"
 
 msgid "Assign courses to %s"
 msgstr "%sman kursokunata kutichiy"
-
-msgid "List of sessions on the platform"
-msgstr "Platapormapi sesionkunataq listakuna"
 
 msgid "Assign sessions to Human Resources manager"
 msgstr "Runakuna kamachisqakunaman sesionkunata kutichiy"
@@ -27401,12 +27395,6 @@ msgstr "Lluqsi"
 msgid "Right"
 msgstr "Paki"
 
-msgid "Month"
-msgstr "Killa"
-
-msgid "Week"
-msgstr "Qanchis p'unchayniyuq"
-
 msgid "Icons text"
 msgstr "Willakuy sinriykuna"
 
@@ -27457,9 +27445,6 @@ msgstr "Qillqa rakin"
 
 msgid "Score div percent"
 msgstr "Qillqa rakin rakin"
-
-msgid "Exercise and learning path"
-msgstr "Rirkuy yachakuy ñan"
 
 msgid "Hide catalogue"
 msgstr "Katalogta pakay"
@@ -27529,9 +27514,6 @@ msgstr "Chamilo LMS"
 
 msgid "No course sessions for this user"
 msgstr "Kay rimarikunamanta mana yachay wasi ñawpaqkunata"
-
-msgid "The attempted oral questions are %s"
-msgstr "Kamaq rimanakunaqa %s"
 
 msgid "Configure Chamilo colors"
 msgstr "Chamilo yuraqkunata allinchay"
@@ -27719,14 +27701,8 @@ msgstr "1 ñiqa - Kachasqa simi"
 msgid "Please select installation language"
 msgstr "Kachasqa simita akllay"
 
-msgid "Cannot find your language in the list? Contact us at info@chamilo.org to contribute as a translator."
-msgstr "Simiykita mana tarisqankichik? info@chamilo.orgman qillqay yachakuqkunaq kamaq."
-
 msgid "Step 2 - Requirements"
 msgstr "2 ñiqa - Kachasqa kamaqkuna"
-
-msgid "Please read the following requirements thoroughly."
-msgstr "Lea con atención"
 
 msgid "For more details %s"
 msgstr "Más detalles %s"
@@ -27841,9 +27817,6 @@ msgstr "Killakunaman kutiy"
 
 msgid "User registrations by creator"
 msgstr "Kapuy runakuna kamachiyqakunayku"
-
-msgid "Tools access"
-msgstr "Llank'anakunaman haykunakuna"
 
 msgid "Courses count"
 msgstr "Kursokuna casilla"
@@ -28374,9 +28347,6 @@ msgstr "Qhapuriy"
 msgid "Days"
 msgstr "P'unchaykuna"
 
-msgid "Notification to remind the event"
-msgstr "Riwsa willakuy"
-
 msgid "Checking push subscription..."
 msgstr "Push suscripcioyta qhaway"
 
@@ -28556,9 +28526,6 @@ msgstr "Destino del correo electrónico de prueba"
 
 msgid "A database with the same name already exists. It will be deleted."
 msgstr "Ya existe una base de datos con el mismo nombre. Será eliminada."
-
-msgid "Dear user"
-msgstr "Estimado usuario"
 
 msgid "You are about to start using one of the best Open Source e-learning platforms on the market. Like many other Open Source projects, Chamilo is backed up by a large community of students, teachers, developers, content creators and businesses who would like to promote the project better."
 msgstr "Estás a punto de comenzar a usar una de las mejores plataformas de e-learning de código abierto en el mercado. Como muchos otros proyectos de código abierto, Chamilo está respaldado por una gran comunidad de estudiantes, profesores, desarrolladores, creadores de contenido y empresas que desean promover mejor el proyecto."
@@ -28829,9 +28796,6 @@ msgstr "Yachayniyu pisaq"
 
 msgid "No invitations or records found"
 msgstr "Mana kuyarispa ukhu willakipakuna"
-
-msgid "Accept invitation"
-msgstr "Kuyarispa qatay"
 
 msgid "Reject invitation"
 msgstr "Kuyarispa manaq"
@@ -29409,9 +29373,6 @@ msgstr "Runakunaq akllakusqa URL kunamanta q'echuq"
 msgid "Add users to selected URLs"
 msgstr "Runakunaq akllakusqa URL kunaman qillqay"
 
-msgid "Search users"
-msgstr "Runakunaq maskhay"
-
 msgid "The user accounts have been unassigned from the URL"
 msgstr "Runakunaq URLmanta q'echusqa"
 
@@ -29448,9 +29409,6 @@ msgstr "Willakuykunakuna"
 msgid "%s extension not available"
 msgstr "%s extension mana tarinakunataq chuqay"
 
-msgid "Unknown"
-msgstr "Sispamasi mana reqsisqa"
-
 msgid "The following users have accessed one or more courses without being officially registered. They generated activity in open courses but are not listed in the course subscription tables."
 msgstr "Kay runakunaq huk otaq tukuy yachachisqa kunaman ruraruq yachachisqa qillqakusqa mana. Tukuy yachachisqa kunapi ruraykunata ruraruq, mana yachachisqa qillqakuy listapi mana."
 
@@ -29465,9 +29423,6 @@ msgstr "Qispikuykunapas"
 
 msgid "Subscriptions vs unsubscriptions, by day"
 msgstr "Qispikuy vs mana qispikuy, p'unchaypaq"
-
-msgid "Quarterly report"
-msgstr "Pachak killapi willakuy"
 
 msgid "Course/Session subscriptions, by day"
 msgstr "Killakuna/Sesion qispikuykunapas, p'unchaypaq"
@@ -29862,9 +29817,6 @@ msgstr "URL suyana"
 msgid "Optional - e.g. ROLE_TEACHER"
 msgstr "Mana suyana - jukancha ROLE_TEACHER"
 
-msgid "Layout template"
-msgstr "Ruraku simi"
-
 msgid "Loading templates..."
 msgstr "Simikunata chinkachiy..."
 
@@ -29873,9 +29825,6 @@ msgstr "Simita ruray"
 
 msgid "Layout templates"
 msgstr "Ruraku simikuna"
-
-msgid "Create template"
-msgstr "Crear plantilla"
 
 msgid "Back to layouts"
 msgstr "Rurakunaman kutiy"
@@ -29894,9 +29843,6 @@ msgstr "JSON rikuy"
 
 msgid "Layout JSON details"
 msgstr "Ruraku JSON yachaykuna"
-
-msgid "Confirm deletion"
-msgstr "Q'ichisqata yaqinkichiy"
 
 msgid "Are you sure you want to delete this template?"
 msgstr "¿Mana allinchu kay simita q'ichiyta munanki?"
@@ -29930,9 +29876,6 @@ msgstr "Pisiq yatiy killananta"
 
 msgid "Loading layout..."
 msgstr "Yatiy killa chaskisqan..."
-
-msgid "Page layouts"
-msgstr "Pisiq yatiykuna"
 
 msgid "Create layout"
 msgstr "Yatiy kamay"
@@ -30666,9 +30609,6 @@ msgstr "Insignia"
 msgid "Question media"
 msgstr "Medya tapuykuna"
 
-msgid "Loading..."
-msgstr "Kamachisqan..."
-
 msgid "ex. localhost"
 msgstr "jt. localhost"
 
@@ -30839,12 +30779,6 @@ msgstr "Mana allin kaypi header y email logos cargay. SVG formato munakun. PNG r
 
 msgid "Write a short and striking course name, for example: Innovation Management"
 msgstr "Kutipaynin yachachisqa sutin qillqay, mana allin: \"Innovación Ruray\""
-
-msgid "Show advanced settings"
-msgstr "Yutay willakuykuna rikunay"
-
-msgid "Hide advanced settings"
-msgstr "Yutay willakuykuna pakay"
 
 msgid "Quality"
 msgstr "Sumaq"
@@ -31329,15 +31263,6 @@ msgstr "¿Munasqachu kay rimachinakuyta chinkachiyta?"
 msgid "New messages"
 msgstr "Yarpak mensajekuna"
 
-msgid "Hello %s,<br><br>You are registered on %s.<br>You can access your account from <a href=\"%s\">here</a>.<br><br>Your login credentials are:<br>Username: <strong>%s</strong><br>Password: <strong>%s</strong><br><br>Best regards,<br>%s"
-msgstr "Allillay %s,<br><br>%s platformapi qelqasqakichu.<br>Ñawpaqta <a href=\"%s\">kaymanta</a> rurayta atinkichu.<br><br>Iniqiq kasuqkuna:<br>Usuario: <strong>%s</strong><br>Contraseña: <strong>%s</strong><br><br>Sumaq kachaspaq,<br>%s"
-
-msgid "You are registered on %s"
-msgstr "%s platformapi qelqasqakichu"
-
-msgid "You have been enrolled in a new course"
-msgstr "Yarpak kursopi qelqasqakichu"
-
 msgid "Hello %s,<br><br>You have been enrolled in a new session: <strong>%s</strong>.<br>You can access your courses from <a href=\"%s\">here</a>.<br><br>Your current active sessions are:<br><ul>%s</ul><br>Best regards,<br>Chamilo"
 msgstr "Allillay %s,<br><br>Yarpak sesionpi qelqasqakichu: <strong>%s</strong>.<br>Kursokunata <a href=\"%s\">kaymanta</a> rurayta atinkichu.<br><br>Rayku activo sesionkuna:<br><ul>%s</ul><br>Sumaq kachaspaq,<br>Chamilo"
 
@@ -31484,9 +31409,6 @@ msgstr "Consejo: “— Ñawpaq willakuy —” rurayniyuqta akllay, mana kamach
 
 msgid "Please select at least one recipient (“— Just upload —” or any user)"
 msgstr "Kamachirqanwan (“— Ñawpaq willakuy —” utaw yachakuq)"
-
-msgid "Sharing"
-msgstr "Yapay"
 
 msgid "Selected files"
 msgstr "Akllasqa willaykuna"
@@ -33282,9 +33204,6 @@ msgstr "Wakinchay yuyay"
 msgid "Editor demo"
 msgstr "Llamk'aq namay"
 
-msgid "Tool introduction"
-msgstr "Introducción de herramienta"
-
 msgid "Data exchanges"
 msgstr "Willakuy wakichikuy"
 
@@ -33995,9 +33914,6 @@ msgstr "Available suyukuna"
 
 msgid "Selected paragraph"
 msgstr "Mañakusqa paragrapu"
-
-msgid "Destination folder"
-msgstr "Chakiy phupa phurpu"
 
 msgid "Generate AI media"
 msgstr "Kamaq AI rurakuna"
@@ -39882,9 +39798,6 @@ msgstr "Qallariy yachay wasikuna sesiónmanta"
 msgid "Destination courses from session"
 msgstr "Chayanay yachay wasikuna sesiónmanta"
 
-msgid "Public access (access authorized to any member of the course)"
-msgstr "Llapankunapaq haykuna mana reqsipachikuspa (raphi qallariymanta haykuna)"
-
 msgid "Generate %d glossary terms for a course on '%s', each term on a single line, with its definition on the next line and one blank line between each term. Do not add any other formatting for the title nor for the definition."
 msgstr "Ruway %d simi qillqakunata huk yachay wasipaq '%s' nisqapi, sapa simi huk siq'ipi, sut'inchaynin qatiq siq'ipi hinaspa huk ch'usaq siq'i sapa simi chawpipi. Ama huk ima formato yapaychu sutipaq nitaq sut'inchaypaqpas."
 
@@ -41231,9 +41144,6 @@ msgstr "Akllasqa qillqa"
 
 msgid "Learning technique"
 msgstr "Yachakuy técnica"
-
-msgid "AI response"
-msgstr "IA kutichiy"
 
 msgid "AI request failed."
 msgstr "IA mañakuy mana allinchu."
@@ -46394,18 +46304,6 @@ msgstr "Insignia waqaychaypaq listo"
 msgid "Select an image (upload or Badge Studio) to enable saving."
 msgstr "Waqaychayta atichinapaq huk imagen akllay (cargar utaq Badge Studio)."
 
-msgid "Activities audit"
-msgstr "Llamk'ay qhaway"
-
-msgid "Important activities"
-msgstr "Yachachkan rurakuna"
-
-msgid "Data type"
-msgstr "Willakuy yachay"
-
-msgid "Reports catalog"
-msgstr "Willay qhatu"
-
 #: assets/vue/views/admin/ActivitiesAudit.vue
 msgid "Resource"
 msgstr "Recurso"
@@ -46426,18 +46324,6 @@ msgstr "Protegido evento valores omitisqa. Palabra clave maskay mana protegido u
 msgid "IP addresses are hidden; keyword search excludes event values."
 msgstr "IP direcciones pakasqa; palabra clave maskay evento valoresmanta qarqun."
 
-msgid "Login attempts"
-msgstr "Yachakuy intentos"
-
-msgid "Simple IDS"
-msgstr "Sarta IDS"
-
-msgid "Detection type"
-msgstr "Willakuy khalli"
-
-msgid "All event types"
-msgstr "Tukuy willakuy khalli"
-
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Latest 100 records"
 msgstr "Qhipa 100 registrokuna"
@@ -46453,18 +46339,6 @@ msgstr "Solicitud URLkuna, parámetros chaymanta payloads omitisqa, sensitivo da
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "IP addresses are hidden."
 msgstr "IP direcciones pakasqa."
-
-msgid "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
-msgstr "IDS kunan kashpan mana llamkayuq. IDS_ENABLED=true ruraq .env-mi scan nisqapaq."
-
-msgid "Events by day (last 7 days)"
-msgstr "Willakuykuna p'unchaypi (ñawpaq 7 p'unchaykuna)"
-
-msgid "Events by type (last 30 days)"
-msgstr "Willakuykuna khallipi (ñawpaq 30 p'unchaykuna)"
-
-msgid "Top attacking IPs (last 30 days)"
-msgstr "Hatun hapiq IPkuna (ñawpaq 30 p'unchaykuna)"
 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Attempts by day (last 7 days)"
@@ -46494,9 +46368,6 @@ msgstr "Sapa p’unchaw sapaq IPkuna (qhipa 30 p’unchaw)"
 msgid "Failed attempts"
 msgstr "Mana allin intentokuna"
 
-msgid "Failed"
-msgstr "Utichiy"
-
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Unique IPs"
 msgstr "Sapaq IPkuna"
@@ -46511,14 +46382,8 @@ msgstr "¿Kay cuentata anonimizar? Personal data mana kutichiy atina cambiasqa k
 msgid "Delete this account? The account will be marked as deleted, not permanently erased."
 msgstr "¿Kay cuentata borrar? Cuenta borrasqa hina marcarqa, mana wiñaypaq chinkachisqa."
 
-msgid "Remove legal agreement"
-msgstr "Qhaway yachakuyta q'echay"
-
 msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
 msgstr "¿Legal acuerdo chaymanta retiro mañakuyta qichuy? Huk cuenta qichuy mañakuykuna waqaychasqa kanqa."
-
-msgid "Request type"
-msgstr "Mañay ruraq"
 
 msgid "Requests for users shared with other portals are restricted to global administrators."
 msgstr "Huk portaleswan rakinakuq usuariokunapaq mañakuykuna global administradorkunallapaq."
@@ -46529,26 +46394,8 @@ msgstr "Qunqasqa kay derecho"
 msgid "The request could not be processed. It may have changed or the action may be restricted."
 msgstr "Mañakuy mana procesay atikurqanchu. Cambiasqa kachkanman utaq acción restringisqa kachkanman."
 
-msgid "User consent list"
-msgstr "Ruwaq ari willay"
-
-msgid "%count% file(s) could not be read (permissions) and were skipped."
-msgstr "%count% willañiqi mana ñawirisqa karqan (kamachiyrayku) hinaspa saqesqa karqan."
-
 msgid "A full scan can take several minutes."
 msgstr "Hunt’asqa escaneo ashkha minutokunata apayta atin."
-
-msgid "A previous scan (started at %date%) was interrupted before it finished — the process is no longer running. You can safely start a new one."
-msgstr "Ñawpaq qhaway (%date% qallarisqa) mana tukusqa sayarqan — ruwayqa manaña ruwakushan. Musuqta qallariyta atinki."
-
-msgid "A scan is currently running (started at %date%). A full scan can take several minutes; this page can be safely reloaded to check progress."
-msgstr "Kunan qhaway ruwakushan (%date% qallarisqa). Hunt'asqa qhawayqa achka minutukunata qhellqan; kay p'anqata qhawachikuyta atinki ñawpaqta qhawanaykipaq."
-
-msgid "Alert history"
-msgstr "Willaypaq wiñay willay"
-
-msgid "Alerting is currently paused for maintenance. It will automatically resume at %date%."
-msgstr "Willayqa kunan allinchanapaq sayachisqa kashan. %date% p'unchawpi kikillanmanta qallarinqa."
 
 msgid "Are you sure you want to reset the selected users passwords?"
 msgstr "¿Cheqaqtachu akllasqa usuariokunapa contraseñankunata resetear munanki?"
@@ -46562,71 +46409,17 @@ msgstr "Kay operacionta hukmanta ruwanaykipaq ñawpaqta kunan willayta cheqaqcha
 msgid "Commonly used password detected"
 msgstr "Sapaqlla llamk’achisqa contraseña tarisqa"
 
-msgid "Currently processing"
-msgstr "Kunan ruwakushan"
-
-msgid "E-mail settings need to be configured"
-msgstr "Email kamachisqakuna kamachinan"
-
-msgid "Establish new baseline"
-msgstr "Musuq qallariyta ruway"
-
-msgid "Every scan that found something, kept even after the drift is resolved or a new baseline is established — unlike the report above, a clean scan or a rebaseline never clears this."
-msgstr "Sapa qhaway hukta tarisqa, hukchasqa allichasqa icha musuq qallariy ruwasqa kachkaptinpas qhawachikun — urapi willaymanta mana qhaway limpio icha musuq qallariy kayta chinkachinchu."
-
-msgid "File integrity"
-msgstr "Integridad de archivos"
-
-msgid "Files scanned"
-msgstr "Qhawasqa willañiqikuna"
-
 msgid "Forced password reset"
 msgstr "Forzasqa contraseña reset"
-
-msgid "Git remote changed"
-msgstr "Git remote hukchasqa"
 
 msgid "Invalid user IDs."
 msgstr "Mana allin usuario IDkuna."
 
-msgid "Last scan"
-msgstr "Qhipa qhaway"
-
 msgid "Leave this field empty to scan all active users."
 msgstr "Llapan activo usuariokunata escanearpaq kay campota ch’usaq saqiy."
 
-msgid "No alert has been recorded yet."
-msgstr "Manaraq willay qelqasqa kanchu."
-
-msgid "No baseline existed yet: this scan established one. Changes will be reported starting from the next scan."
-msgstr "Manaraq qallariy kanchu: kay qhawaymi hukta ruwarqan. Hukchasqakuna qhipa qhawaymanta willasqa kanqa."
-
 msgid "No baseline exists yet. The first scan will establish one."
 msgstr "Manaraq baseline kanchu. Ñawpaq escaneo hukta sayarichinqa."
-
-msgid "No changes detected since the baseline."
-msgstr "Qallariymanta pacha mana hukchasqa tarikunchu."
-
-msgid "No scan has run yet. Run one from here, or from the command line with app:file-integrity:scan."
-msgstr "Manaraq qhaway ruwakunchu. Kaymanta icha kamachina siq'iwan app:file-integrity:scan nisqawan ruway."
-
-msgid "Password strength checker"
-msgstr "Sutinchay hallp'aq yachakuy"
-
-msgid "Password to confirm pausing alerts"
-msgstr "Willayta sayachinapaq yaykuna rimay"
-
-msgid "Password to confirm the new baseline"
-msgstr "Musuq qallariyta ruwanapaq yaykuna rimay"
-
-msgid "Pause alerting for 1 hour (for maintenance)"
-msgstr "Willayta 1 hora sayachiy (allinchanapaq)"
-
-msgid "Pause for 1 hour"
-msgstr "1 hora sayachiy"
-
-msgid "Permissions changed"
-msgstr "Kamachiy hukchasqa"
 
 msgid "Request password change"
 msgstr "Contraseña cambio mañay"
@@ -46634,44 +46427,20 @@ msgstr "Contraseña cambio mañay"
 msgid "Run a new scan"
 msgstr "Musuq escaneo ruway"
 
-msgid "Run a scan now"
-msgstr "Kunan qhawayta ruway"
-
 msgid "Run password strength scan"
 msgstr "Contraseña fuerza escaneo ruway"
 
 msgid "Scanning passwords..."
 msgstr "Contraseñakunata escaneaspa..."
 
-msgid "Schedule the scan from a system crontab, for example"
-msgstr "Qhawayta sistema crontabmanta wakichiy, kay hina"
-
 msgid "Some users were skipped or the operation failed."
 msgstr "Wakin ruraqkunaqa saqisqa karqanku utaq ruwayqa manam allinchu karqan."
-
-msgid "Stop"
-msgstr "Kutichiy"
-
-msgid "The Git remote configuration (.git/config) has changed. Verify this was expected."
-msgstr "Git remote qallariy (.git/config) hukchasqa kashan. Kay munasqa kasqanta qhawariy."
-
-msgid "The scan stopped early because a subdirectory could not be read (check file permissions). Results below may be partial."
-msgstr "Qhawayqa ñawpaqta sayarqan, huk qhipa ñan mana ñawirisqa karqan (willañiqikunap kamachiyta qhaway). Urin willaykuna mana hunt'asqa kanman."
-
-msgid "This entry was truncated at capture time; see the CEF log for the complete list."
-msgstr "Kay willayqa qhawachikuy p'unchawpi q'ipisqa karqan; hunt'asqa willayta CEF qelqapi qhaway."
-
-msgid "This report compares the installed files (everything except var/ and .git/, though .git/config is still watched to catch a hijacked remote) against a trusted baseline, to detect unexpected additions, modifications or deletions."
-msgstr "Kay willayqa churakusqa willañiqikunata (var/ hinaspa .git/ nisqamanta wakinkunata, ichataq .git/config qhawasqa kashanmi qarqosqa remote qhawananpaq) yupaychasqa qallariyman qhawaspa, mana yuyasqa yapasqakunata, hukchasqakunata icha qullusqakunata tarinapaq."
 
 msgid "This report lists active users whose current password matches a list of commonly used passwords. The password itself is never displayed."
 msgstr "Kay willakuymi rikuchin kachkaq ruraqkunata, kunan yuyaynimninku aswan riqsisqa yuyayniykunawan tupasqanta. Yuyayniyqa manam hayk’aqpas rikuchikunchu."
 
 msgid "This scan can take time because every active user password has to be checked against a list of commonly used passwords. Passwords are never displayed."
 msgstr "Kay qhawayqa unayta apaykuyta atin, sapa kachkaq ruraqpa yuyaynin aswan riqsisqa yuyayniykunawan tupachina kasqanrayku. Yuyayniykunaqa manam hayk’aqpas rikuchikunkuchu."
-
-msgid "This will trust every current file as correct, including any unreviewed change. Continue?"
-msgstr "Kayqa kay pacha willañiqikunata hunt'asqa hina yupaychanqa, mana qhawasqa hukchasqakunatapas. ¿Qatiy?"
 
 msgid "User IDs to scan"
 msgstr "Qhawanapaq ruraq IDkuna"
@@ -46685,17 +46454,8 @@ msgstr "Kunan kama aswan riqsisqa yuyayniyuq ruraqkuna tarisqa"
 msgid "Verified users"
 msgstr "Chiqaqchasqa ruraqkuna"
 
-msgid "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator."
-msgstr "Qhipa willayta urapi qhawayta atinki. Huk qhawayta qallarinapaq, willayta sayachinapaq icha musuq qallariyta ruwanapaq, sapsi kamachiqmi kanan."
-
-msgid "files"
-msgstr "willañiqikuna"
-
 msgid "Acronym"
 msgstr "Sikllachasqa suti"
-
-msgid "The sum of all values must be 100"
-msgstr "Tukuy willakunapa suman 100qa kachkan"
 
 msgid "This grading model is in use."
 msgstr "Kay calificacion modeloqa llamk’achkallanmi."
@@ -46748,9 +46508,6 @@ msgstr "Mana allin mañakuy parametrokuna."
 msgid "Multilingual HTML documents are not supported by AI editing."
 msgstr "Achka simipi HTML qillqakunaqa manam IA allinchaywan yanapachikunchu."
 
-msgid "Next"
-msgstr "Hamuq"
-
 msgid "No actionable recommendations or document changes found."
 msgstr "Mana ruwanapaq yuyaychaykuna utaq qillqa tikraykuna tarikunchu."
 
@@ -46771,9 +46528,6 @@ msgstr "Qhawayta suyasqa"
 
 msgid "Preview available"
 msgstr "Ñawpaq qhaway kachkan"
-
-msgid "Previous"
-msgstr "Ñaupaq"
 
 msgid "Restore original version"
 msgstr "Qallariy versionta kutichiy"
@@ -46798,12 +46552,6 @@ msgstr "Juk yuyaychayta jina akllay."
 
 msgid "Selected recommendations"
 msgstr "Akllasqa yuyaychaykuna"
-
-msgid "Session"
-msgstr "Sesión nisqa"
-
-msgid "Status"
-msgstr "Imayna kay"
 
 msgid "The AI analysis could not be completed."
 msgstr "IA analisisqa manam tukuychikuyta atirqanchu."
@@ -46862,9 +46610,6 @@ msgstr "Qallariy documento"
 msgid "Proposed document"
 msgstr "Propuesto documento"
 
-msgid "Open document"
-msgstr "Willayta kichay"
-
 msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
 msgstr "Análisis chayarqan configurado límite %limit% sapa documentosman. Huk documentos mana churasqachu kanman."
 
@@ -46880,53 +46625,8 @@ msgstr "Modo: TXT (texto procesay)"
 msgid "Write your question for the AI..."
 msgstr "Tapukuyniykita AI-paq qillqay..."
 
-msgid "Navigation"
-msgstr "Wanp'una"
-
-msgid "Documents"
-msgstr "Qelqa khipukuna"
-
-msgid "AI analyzer"
-msgstr "IA qhawariq"
-
-msgid "Course homepage"
-msgstr "Yachayninan ruraq"
-
-msgid "In progress"
-msgstr "Ruraspa"
-
-msgid "Added"
-msgstr "Yapasqaña"
-
-msgid "Removed"
-msgstr "Qichusqa"
-
 msgid "Mode: unsupported"
 msgstr "Modo: mana yanapasqa"
-
-msgid "AI provider"
-msgstr "AI kamachiq"
-
-msgid "Prompt"
-msgstr "Willakuy"
-
-msgid "Answer"
-msgstr "Kutichi"
-
-msgid "Student linking requests"
-msgstr "Wawqi allichay yachakuykuna"
-
-msgid "Linked to student"
-msgstr "Wawqiman allichasqa"
-
-msgid "Student linking request accepted"
-msgstr "Wawqi allichay yachakuy qullqirirqa"
-
-msgid "Student linking request rejected"
-msgstr "Yachaysapaq willakuni rina q'echqasqa"
-
-msgid "Student link removed"
-msgstr "Yachaysapaq willakuy q'echqan"
 
 msgid "This student linking request is no longer available."
 msgstr "Kay yachaq t'inkiy mañakuy manañam disponiblenichu."
@@ -46934,167 +46634,26 @@ msgstr "Kay yachaq t'inkiy mañakuy manañam disponiblenichu."
 msgid "This student is already linked to the Human Resources Manager."
 msgstr "Kay yachaqña t'inkisqañam Recursos Humanos Kamachiqman."
 
-msgid "Request linking to student"
-msgstr "Wawqiman allichay yachakuy"
-
-msgid "Request linking with student"
-msgstr "Yachaysapaqwan willakuni rina"
-
-msgid "Link me to student"
-msgstr "Yachaysapaqman willakuni"
-
-msgid "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request."
-msgstr "Administradorkuna qhawachinakupaq yachaysapaqta willakuy rinaqniq suyay. Administradorkunaq yachanapaq saqillasqa procedimientoquna suyaychu."
-
-msgid "Linking request added"
-msgstr "Allichay yachakuy yarpasqa"
-
 msgid "No new linking requests were needed."
 msgstr "Mana musuq t'inkiy mañakuykuna necesitakurqanchu."
 
 msgid "Select no more than 100 students at a time."
 msgstr "Ama aswan 100 yachaqkunata akllaychu huk kutillapi."
 
-msgid "Report role matrix"
-msgstr "Rol matriz informe"
-
-msgid "Report permission categories"
-msgstr "Permiso categorías informe"
-
-msgid "Permission"
-msgstr "Permiso"
-
-msgid "Canonical URL"
-msgstr "URL canónica"
-
-msgid "Legacy URL"
-msgstr "URL legado"
-
-msgid "Permission category"
-msgstr "Permiso categoría"
-
-msgid "Teachers time report"
-msgstr "Yachachisqakunaq pacha riwukuna"
-
-msgid "Excel export"
-msgstr "Excel exportanay"
-
 msgid "Invalid date range."
 msgstr "Mana allin pacha rango."
-
-msgid "Time spent between %s and %s"
-msgstr "%swan %swan llank'akusqa pacha"
-
-msgid "Time report including all courses and sessions, by teacher"
-msgstr "Tukuy kurzukunaq sessionkunawan pacha riwichikuyna, yachachiqpaq"
-
-msgid "Time report for course %s"
-msgstr "%s kursunpa pacha riwichikuyna"
-
-msgid "Time report for session %s"
-msgstr "%s sessionpa pacha riwichikuyna"
-
-msgid "Time report for teacher %s"
-msgstr "%s yachachiqpa pacha riwichikuyna"
-
-msgid "Tutor"
-msgstr "Yachachiq"
-
-msgid "Total time"
-msgstr "Chay pacha"
-
-msgid "Code"
-msgstr "Yachachinaq chinpun"
-
-msgid "Tutor name"
-msgstr "Yachachiq sutin"
-
-msgid "Time spent in portal"
-msgstr "Hanp'arapi unay qepakuy"
-
-msgid "First login in platform"
-msgstr "Platapormapi qhapaq yakuq"
-
-msgid "Latest login in platform"
-msgstr "Platapormapi ñawpaq yakuq"
 
 msgid "Number of students"
 msgstr "Yachaqkuna yupay"
 
-msgid "Number of works"
-msgstr "Yatichisqakuna número"
-
-msgid "Last work"
-msgstr "Ñawpaq yatichisqa"
-
-msgid "h"
-msgstr "h"
-
-msgid "Access denied"
-msgstr "Ruraymanta mana saqillasqam"
-
-msgid "Add"
-msgstr "yapay"
-
-msgid "An error occurred. Please try again."
-msgstr "Kikin pukaq kawsayña kasqan. Ama llaqtay."
-
-msgid "Back"
-msgstr "Volver"
-
-msgid "Cancel"
-msgstr "Pichay"
-
-msgid "Category exists"
-msgstr "Katiqori kachkan"
-
 msgid "Check the gradebook and its dependencies."
 msgstr "Gradebookta hinallataq dependenciasninta cheqaqchay."
-
-msgid "Course"
-msgstr "Yachachina"
-
-msgid "Course list"
-msgstr "Kursi ruraynin"
-
-msgid "Depends on assessments"
-msgstr "Willachisqakunaq pisquykuna"
-
-msgid "Detail"
-msgstr "Detalles"
-
-msgid "Edit"
-msgstr "Ruwapay"
-
-msgid "Gradebooks"
-msgstr "Yachakuykunakuna"
-
-msgid "Loading"
-msgstr "Chinkachkan"
 
 msgid "Mandatory courses"
 msgstr "Obligatorio cursokuna"
 
-msgid "Minimum number of assessments to validate"
-msgstr "Willachisqakunaq pisquykuna"
-
-msgid "Name"
-msgstr "Suti"
-
 msgid "Name or course code"
 msgstr "Suti utaq curso código"
-
-msgid "No"
-msgstr "Mana"
-
-msgid "No results found"
-msgstr "Mana tarikunchu maskhasqakunaqa"
-
-msgid "Not found"
-msgstr "Mana tukuytachu"
-
-msgid "Number of assessments to validate in dependencies"
-msgstr "Willachisqakunaq pisquykuna"
 
 msgid "Other courses"
 msgstr "Huk cursokuna"
@@ -47102,59 +46661,17 @@ msgstr "Huk cursokuna"
 msgid "Other courses passed"
 msgstr "Huk cursokuna pasasqa"
 
-msgid "Passed"
-msgstr "Llallipasqa"
-
-msgid "Reset"
-msgstr "Makinakuy"
-
-msgid "Save"
-msgstr "Allchay"
-
-msgid "Search"
-msgstr "Maskhay"
-
 msgid "The required number exceeds the selected dependencies."
 msgstr "Necesitasqa yupay aswanmi akllasqa dependenciakunamanta."
 
-msgid "This gradebook has no dependency"
-msgstr "Kay yachay notakunaq qhatinkunam yoyk'achisqan"
-
-msgid "Update successful"
-msgstr "Kamarikuy allcha kerdikun"
-
-msgid "Users"
-msgstr "Haykuqmasikuna"
-
-msgid "Weight"
-msgstr "Peso"
-
-msgid "Yes"
-msgstr "arí"
-
-msgid "Special exports"
-msgstr "Manaña exportkuna"
-
-msgid "Special create full backup"
-msgstr "Manaña kamachiy full backup"
-
-msgid "Special let me select items"
-msgstr "Manaña qispinaykuna riqsinay"
-
 msgid "This is a very heavy operation. Run it outside normal usage hours."
 msgstr "Kayqa nishu llasaq operacionmi. Ruway normal uso horakunamanta hawapi."
-
-msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
-msgstr "Borrador documentos (mana publicasqa) exportacionpi churasqa kanku: archivo sutin tukun (#)wan extensión ñawpaqpi."
 
 msgid "Selecting a session also includes the base course documents."
 msgstr "Sesión akllayqa base curso documentokunatapas churanmi."
 
 msgid "No documents to export."
 msgstr "Mana documentokuna exportanapaq."
-
-msgid "Create a backup"
-msgstr "Kamay kikinchay waqaychanapaq"
 
 msgid "Partial score: some answers have not been reviewed yet."
 msgstr "Parcial puntaje: wakin kutichiykuna manaraq revisasqachu."
@@ -47234,12 +46751,6 @@ msgstr "Kay ruwayqa manam ima tapuytapas makillawan calificananpaqchu kanchu."
 msgid "This exercise is locked by gradebook."
 msgstr "Kay ruwayqa gradebookwan wichq'asqam kachkan."
 
-msgid "Assign users to URLs from CSV"
-msgstr "Ruraqkuna URLkunaman CSV-manta kuyachiy"
-
-msgid "Remove users from URLs with a CSV file"
-msgstr "Ruraqkuna URLkunamanta CSV willakipawan qhallpikuy"
-
 msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
 msgstr "Iskay columnayuq CSV willañiqita apachiy: usuario suti hinaspa url. Sapa urlqa https:\/\/ nisqawan qallarinan hinaspa \/ nisqawan tukunan. Kaqlla asignacionkunaqa manam horqosqachu kanqa."
 
@@ -47293,9 +46804,6 @@ msgstr "Slack canal"
 
 msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
 msgstr "Kay kursupa willakuyninkunapaq canal ID (ahina C0123456789). Plataformapa canalninta llamk'achinaykipaq ch'usaqta saqey. Ñawpaqta Slack aplicacionta canalman invitay."
-
-msgid "this password  is too simple. Use a pass like this"
-msgstr "kay qelqa pakaqa nishu atinalla. Kay hinata churay"
 
 msgid "This version will be restored. The current content stays in the history."
 msgstr "Kay versionqa kutichisqa kanqa. Kunan contenidqa historialpi qhipakunqa."

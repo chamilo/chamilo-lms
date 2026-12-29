@@ -12254,9 +12254,6 @@ msgstr "معلومات المقرر"
 msgid "No additional fields will be exported"
 msgstr "لا توجد حقول اضافية للتصدير"
 
-msgid "Time in course"
-msgstr "الوقت في المقرر"
-
 msgid "Average of all learners in all courses"
 msgstr "متوسط كافة الطلبة في كافة المقررات"
 
@@ -15319,9 +15316,6 @@ msgstr "قائمة المستخدمين الذين تم تخصيصهم الى م
 
 msgid "Assign courses to %s"
 msgstr "تخصيص المقررات الى %s"
-
-msgid "List of sessions on the platform"
-msgstr "قائمة الدورات في النظام"
 
 msgid "Assign sessions to Human Resources manager"
 msgstr "تخصيص الدورات الى مدير الموارد البشرية"
@@ -27414,12 +27408,6 @@ msgstr "يسار"
 msgid "Right"
 msgstr "يمين"
 
-msgid "Month"
-msgstr "الشهر"
-
-msgid "Week"
-msgstr "أسبوع"
-
 msgid "Icons text"
 msgstr "نص الأيقونات"
 
@@ -27470,9 +27458,6 @@ msgstr "نسبة مئوية للدرجة"
 
 msgid "Score div percent"
 msgstr "درجة مقسومة على النسبة المئوية"
-
-msgid "Exercise and learning path"
-msgstr "التمرين ومسار التعلم"
 
 msgid "Hide catalogue"
 msgstr "إخفاء الكتالوج"
@@ -27542,9 +27527,6 @@ msgstr "Chamilo LMS"
 
 msgid "No course sessions for this user"
 msgstr "لا توجد جلسات مقررات لهذا المستخدم"
-
-msgid "The attempted oral questions are %s"
-msgstr "محاولة الاسئلة الشفوية هي %s"
 
 msgid "Configure Chamilo colors"
 msgstr "تكوين ألوان Chamilo"
@@ -27732,14 +27714,8 @@ msgstr "الخطوة 1 - لغة التثبيت"
 msgid "Please select installation language"
 msgstr "يرجى اختيار لغة التثبيت"
 
-msgid "Cannot find your language in the list? Contact us at info@chamilo.org to contribute as a translator."
-msgstr "info@chamilo.org لا يمكن العثور على لغتك في القائمة؟ يمكنك الاتصال بنا والمساهمة كمترجم"
-
 msgid "Step 2 - Requirements"
 msgstr "الخطوة 2 - المتطلبات"
-
-msgid "Please read the following requirements thoroughly."
-msgstr "يرجى قراءة المتطلبات التالية بعناية فائقة."
 
 msgid "For more details %s"
 msgstr "لمزيد من التفاصيل %s"
@@ -27854,9 +27830,6 @@ msgstr "العودة إلى الشهور"
 
 msgid "User registrations by creator"
 msgstr "تسجيلات المستخدمين حسب المنشئ"
-
-msgid "Tools access"
-msgstr "الوصول إلى الأدوات"
 
 msgid "Courses count"
 msgstr "عدد الدورات"
@@ -28386,9 +28359,6 @@ msgstr "تأكيد"
 msgid "Days"
 msgstr "أيام"
 
-msgid "Notification to remind the event"
-msgstr "إشعار لتذكير الحدث"
-
 msgid "Checking push subscription..."
 msgstr "جاري التحقق من اشتراك الإشعارات…"
 
@@ -28568,9 +28538,6 @@ msgstr "وجهة البريد الإلكتروني التجريبي"
 
 msgid "A database with the same name already exists. It will be deleted."
 msgstr "قاعدة بيانات بنفس الاسم موجودة بالفعل. سيتم حذفها."
-
-msgid "Dear user"
-msgstr "عزيزي المستخدم"
 
 msgid "You are about to start using one of the best Open Source e-learning platforms on the market. Like many other Open Source projects, Chamilo is backed up by a large community of students, teachers, developers, content creators and businesses who would like to promote the project better."
 msgstr "أنت على وشك البدء في استخدام إحدى أفضل منصات التعلم الإلكتروني مفتوحة المصدر في السوق. مثل العديد من مشاريع مفتوحة المصدر الأخرى، يدعم Chamilo مجتمع كبير من الطلاب والمعلمين والمطورين ومنشئي المحتوى والشركات الذين يرغبون في الترويج للمشروع بشكل أفضل."
@@ -28841,9 +28808,6 @@ msgstr "وزن الدرجة"
 
 msgid "No invitations or records found"
 msgstr "لا توجد دعوات أو سجلات"
-
-msgid "Accept invitation"
-msgstr "قبول الدعوة"
 
 msgid "Reject invitation"
 msgstr "رفض الدعوة"
@@ -29421,9 +29385,6 @@ msgstr "إزالة المستخدمين من الروابط المحددة"
 msgid "Add users to selected URLs"
 msgstr "إضافة المستخدمين إلى الروابط المحددة"
 
-msgid "Search users"
-msgstr "البحث عن المستخدمين"
-
 msgid "The user accounts have been unassigned from the URL"
 msgstr "تم إلغاء تعيين حسابات المستخدمين من الرابط"
 
@@ -29460,9 +29421,6 @@ msgstr "الحقول الإلزامية"
 msgid "%s extension not available"
 msgstr "امتداد %s غير متاح"
 
-msgid "Unknown"
-msgstr "غير معروف"
-
 msgid "The following users have accessed one or more courses without being officially registered. They generated activity in open courses but are not listed in the course subscription tables."
 msgstr "لقد قام المستخدمون التاليون بالوصول إلى دورة واحدة أو أكثر بدون تسجيل رسمي. أنشأوا نشاطاً في الدورات المفتوحة لكنهم غير مدرجين في جداول اشتراك الدورة."
 
@@ -29477,9 +29435,6 @@ msgstr "إلغاء الاشتراكات"
 
 msgid "Subscriptions vs unsubscriptions, by day"
 msgstr "الاشتراكات مقابل إلغاء الاشتراكات، حسب اليوم"
-
-msgid "Quarterly report"
-msgstr "تقرير ربع سنوي"
 
 msgid "Course/Session subscriptions, by day"
 msgstr "اشتراكات الدورة/الجلسة، حسب اليوم"
@@ -29874,9 +29829,6 @@ msgstr "الرابط مطلوب"
 msgid "Optional - e.g. ROLE_TEACHER"
 msgstr "اختياري - مثال: ROLE_TEACHER"
 
-msgid "Layout template"
-msgstr "قالب التخطيط"
-
 msgid "Loading templates..."
 msgstr "جارٍ تحميل القوالب..."
 
@@ -29885,9 +29837,6 @@ msgstr "حدد قالبًا"
 
 msgid "Layout templates"
 msgstr "قوالب التخطيط"
-
-msgid "Create template"
-msgstr "أنشىء قالب"
 
 msgid "Back to layouts"
 msgstr "العودة إلى التخطيطات"
@@ -29906,9 +29855,6 @@ msgstr "عرض JSON"
 
 msgid "Layout JSON details"
 msgstr "تفاصيل JSON للتخطيط"
-
-msgid "Confirm deletion"
-msgstr "تأكيد الحذف"
 
 msgid "Are you sure you want to delete this template?"
 msgstr "هل أنت متأكد من رغبتك في حذف هذا القالب؟"
@@ -29942,9 +29888,6 @@ msgstr "تفاصيل تخطيط الصفحة"
 
 msgid "Loading layout..."
 msgstr "جارٍ تحميل التخطيط..."
-
-msgid "Page layouts"
-msgstr "تخطيطات الصفحة"
 
 msgid "Create layout"
 msgstr "إنشاء تخطيط"
@@ -30678,9 +30621,6 @@ msgstr "شارة"
 msgid "Question media"
 msgstr "وسائط السؤال"
 
-msgid "Loading..."
-msgstr "جارٍ التحميل..."
-
 msgid "ex. localhost"
 msgstr "مثال: localhost"
 
@@ -30851,12 +30791,6 @@ msgstr "تحميل شعارات الرأس والبريد الإلكتروني �
 
 msgid "Write a short and striking course name, for example: Innovation Management"
 msgstr "اكتب اسم مقرر قصير وجذاب، مثل: إدارة الابتكار"
-
-msgid "Show advanced settings"
-msgstr "عرض الإعدادات المتقدمة"
-
-msgid "Hide advanced settings"
-msgstr "إخفاء الإعدادات المتقدمة"
 
 msgid "Quality"
 msgstr "الجودة"
@@ -31341,15 +31275,6 @@ msgstr "هل أنت متأكد من رغبتك في مسح هذه المحادث
 msgid "New messages"
 msgstr "رسائل جديدة"
 
-msgid "Hello %s,<br><br>You are registered on %s.<br>You can access your account from <a href=\"%s\">here</a>.<br><br>Your login credentials are:<br>Username: <strong>%s</strong><br>Password: <strong>%s</strong><br><br>Best regards,<br>%s"
-msgstr "مرحبا %s،<br><br>أنت مسجل في %s.<br>يمكنك الوصول إلى حسابك من <a href=\"%s\">هنا</a>.<br><br>بيانات تسجيل الدخول الخاصة بك هي:<br>اسم المستخدم: <strong>%s</strong><br>كلمة المرور: <strong>%s</strong><br><br>مع أطيب التحيات،<br>%s"
-
-msgid "You are registered on %s"
-msgstr "أنت مسجل في %s"
-
-msgid "You have been enrolled in a new course"
-msgstr "لقد تم تسجيلك في مساق جديد"
-
 msgid "Hello %s,<br><br>You have been enrolled in a new session: <strong>%s</strong>.<br>You can access your courses from <a href=\"%s\">here</a>.<br><br>Your current active sessions are:<br><ul>%s</ul><br>Best regards,<br>Chamilo"
 msgstr "مرحبا %s،<br><br>لقد تم تسجيلك في جلسة جديدة: <strong>%s</strong>.<br>يمكنك الوصول إلى مساقاتك من <a href=\"%s\">هنا</a>.<br><br>جلساتك النشطة الحالية هي:<br><ul>%s</ul><br>مع أطيب التحيات،<br>Chamilo"
 
@@ -31496,9 +31421,6 @@ msgstr "نصيحة: اختر «— فقط رفع —» للحفظ دون إرس�
 
 msgid "Please select at least one recipient (“— Just upload —” or any user)"
 msgstr "يرجى اختيار مستلم واحد على الأقل («— فقط رفع —» أو أي مستخدم)"
-
-msgid "Sharing"
-msgstr "مشاركة"
 
 msgid "Selected files"
 msgstr "الملفات المحددة"
@@ -33294,9 +33216,6 @@ msgstr "إضافة تباين"
 msgid "Editor demo"
 msgstr "عرض تجريبي للمحرر"
 
-msgid "Tool introduction"
-msgstr " تعريف بالأداة"
-
 msgid "Data exchanges"
 msgstr "تبادل البيانات"
 
@@ -34007,9 +33926,6 @@ msgstr "المناطق المتاحة"
 
 msgid "Selected paragraph"
 msgstr "الفقرة المحددة"
-
-msgid "Destination folder"
-msgstr "مجلد الوجهة"
 
 msgid "Generate AI media"
 msgstr "إنشاء وسائط الذكاء الاصطناعي"
@@ -39894,9 +39810,6 @@ msgstr "دورات المصدر من الجلسة"
 msgid "Destination courses from session"
 msgstr "دورات الوجهة من الجلسة"
 
-msgid "Public access (access authorized to any member of the course)"
-msgstr "دخول الجمهور من صفحة موقع البوابة الرئيسية حتى من دون تسجيل الدخول"
-
 msgid "Generate %d glossary terms for a course on '%s', each term on a single line, with its definition on the next line and one blank line between each term. Do not add any other formatting for the title nor for the definition."
 msgstr "أنشئ %d مصطلحات مسرد لدورة عن '%s'، كل مصطلح في سطر واحد وتعريفه في السطر التالي مع سطر فارغ بين كل مصطلح. لا تضف أي تنسيق آخر للعنوان ولا للتعريف."
 
@@ -41243,9 +41156,6 @@ msgstr "النص المحدد"
 
 msgid "Learning technique"
 msgstr "تقنية التعلم"
-
-msgid "AI response"
-msgstr "استجابة الذكاء الاصطناعي"
 
 msgid "AI request failed."
 msgstr "فشل طلب الذكاء الاصطناعي."
@@ -46406,18 +46316,6 @@ msgstr "الشارة جاهزة للحفظ"
 msgid "Select an image (upload or Badge Studio) to enable saving."
 msgstr "حدد صورة (رفع أو Badge Studio) لتفعيل الحفظ."
 
-msgid "Activities audit"
-msgstr "تدقيق الأنشطة"
-
-msgid "Important activities"
-msgstr "الانشطة الهامة"
-
-msgid "Data type"
-msgstr "نوع البيانات"
-
-msgid "Reports catalog"
-msgstr "كتالوج التقارير"
-
 #: assets/vue/views/admin/ActivitiesAudit.vue
 msgid "Resource"
 msgstr "مورد"
@@ -46438,18 +46336,6 @@ msgstr "تُحذف قيم الأحداث المحمية. لا يشمل البح�
 msgid "IP addresses are hidden; keyword search excludes event values."
 msgstr "عناوين IP مخفية؛ ويستبعد البحث بالكلمات المفتاحية قيم الأحداث."
 
-msgid "Login attempts"
-msgstr "محاولات تسجيل الدخول"
-
-msgid "Simple IDS"
-msgstr "IDS بسيط"
-
-msgid "Detection type"
-msgstr "نوع الكشف"
-
-msgid "All event types"
-msgstr "جميع أنواع الأحداث"
-
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Latest 100 records"
 msgstr "آخر 100 سجل"
@@ -46465,18 +46351,6 @@ msgstr "تُحذف عناوين URL للطلبات والمعاملات والح
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "IP addresses are hidden."
 msgstr "عناوين IP مخفية."
-
-msgid "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
-msgstr "IDS معطل حالياً. قم بتعيين IDS_ENABLED=true في ملف .env لتفعيل المسح."
-
-msgid "Events by day (last 7 days)"
-msgstr "الأحداث حسب اليوم (آخر 7 أيام)"
-
-msgid "Events by type (last 30 days)"
-msgstr "الأحداث حسب النوع (آخر 30 يوم)"
-
-msgid "Top attacking IPs (last 30 days)"
-msgstr "أفضل عناوين IP الهجومية (آخر 30 يوم)"
 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Attempts by day (last 7 days)"
@@ -46506,9 +46380,6 @@ msgstr "عناوين IP الفريدة يوميًا (آخر 30 يومًا)"
 msgid "Failed attempts"
 msgstr "المحاولات الفاشلة"
 
-msgid "Failed"
-msgstr "فشل"
-
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Unique IPs"
 msgstr "عناوين IP الفريدة"
@@ -46523,14 +46394,8 @@ msgstr "إخفاء هوية هذا الحساب؟ سيتم تغيير البيا
 msgid "Delete this account? The account will be marked as deleted, not permanently erased."
 msgstr "حذف هذا الحساب؟ سيُعلَّم الحساب كمحذوف، ولن يُمحَ نهائيًا."
 
-msgid "Remove legal agreement"
-msgstr "ازالة الاتفاق القانوني"
-
 msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
 msgstr "إزالة الاتفاق القانوني وطلب سحبه؟ ستُبقى طلبات إزالة الحساب الأخرى."
-
-msgid "Request type"
-msgstr "نوع الطلب"
 
 msgid "Requests for users shared with other portals are restricted to global administrators."
 msgstr "الطلبات الخاصة بالمستخدمين المشتركين مع بوابات أخرى مقتصرة على المسؤولين العامين."
@@ -46541,26 +46406,8 @@ msgstr "الحق في النسيان"
 msgid "The request could not be processed. It may have changed or the action may be restricted."
 msgstr "تعذّر معالجة الطلب. ربما تغيّر أو قد يكون الإجراء مقيّدًا."
 
-msgid "User consent list"
-msgstr "قائمة موافقات المستخدم"
-
-msgid "%count% file(s) could not be read (permissions) and were skipped."
-msgstr "تعذرت قراءة %count% ملف (أذونات) وتم تخطيها."
-
 msgid "A full scan can take several minutes."
 msgstr "قد يستغرق الفحص الكامل عدة دقائق."
-
-msgid "A previous scan (started at %date%) was interrupted before it finished — the process is no longer running. You can safely start a new one."
-msgstr "تمت مقاطعة فحص سابق (بدأ في %date%) قبل انتهائه — لم تعد العملية قيد التشغيل. يمكنك بدء فحص جديد بأمان."
-
-msgid "A scan is currently running (started at %date%). A full scan can take several minutes; this page can be safely reloaded to check progress."
-msgstr "يتم تشغيل فحص حاليًا (بدأ في %date%). قد يستغرق الفحص الكامل عدة دقائق؛ يمكن إعادة تحميل هذه الصفحة بأمان للتحقق من التقدم."
-
-msgid "Alert history"
-msgstr "سجل التنبيهات"
-
-msgid "Alerting is currently paused for maintenance. It will automatically resume at %date%."
-msgstr "تم إيقاف التنبيه حاليًا للصيانة. سيتم استئنافه تلقائيًا في %date%."
 
 msgid "Are you sure you want to reset the selected users passwords?"
 msgstr "هل أنت متأكد أنك تريد إعادة تعيين كلمات مرور المستخدمين المحددين؟"
@@ -46574,71 +46421,17 @@ msgstr "تحقق من التقرير الحالي قبل إعادة محاولة
 msgid "Commonly used password detected"
 msgstr "تم اكتشاف كلمة مرور شائعة الاستخدام"
 
-msgid "Currently processing"
-msgstr "جاري المعالجة حاليًا"
-
-msgid "E-mail settings need to be configured"
-msgstr "يجب تكوين إعدادات البريد الإلكتروني"
-
-msgid "Establish new baseline"
-msgstr "إنشاء خط أساس جديد"
-
-msgid "Every scan that found something, kept even after the drift is resolved or a new baseline is established — unlike the report above, a clean scan or a rebaseline never clears this."
-msgstr "كل فحص وجد شيئًا، يُحتفظ به حتى بعد حل الانحراف أو إنشاء خط أساس جديد — على عكس التقرير أعلاه، لا يمحو الفحص النظيف أو إعادة الخط الأساسي هذا السجل أبدًا."
-
-msgid "File integrity"
-msgstr "سلامة الملفات"
-
-msgid "Files scanned"
-msgstr "الملفات المفحوصة"
-
 msgid "Forced password reset"
 msgstr "إعادة تعيين كلمة المرور إجباريًا"
-
-msgid "Git remote changed"
-msgstr "تم تغيير مستودع Git البعيد"
 
 msgid "Invalid user IDs."
 msgstr "معرّفات مستخدمين غير صالحة."
 
-msgid "Last scan"
-msgstr "آخر فحص"
-
 msgid "Leave this field empty to scan all active users."
 msgstr "اترك هذا الحقل فارغًا لفحص جميع المستخدمين النشطين."
 
-msgid "No alert has been recorded yet."
-msgstr "لم يُسجَّل أي تنبيه بعد."
-
-msgid "No baseline existed yet: this scan established one. Changes will be reported starting from the next scan."
-msgstr "لم يكن هناك خط أساس بعد: أنشأ هذا الفحص واحدًا. سيتم الإبلاغ عن التغييرات بدءًا من الفحص التالي."
-
 msgid "No baseline exists yet. The first scan will establish one."
 msgstr "لا توجد خط أساس بعد. سيُنشئ الفحص الأول واحدًا."
-
-msgid "No changes detected since the baseline."
-msgstr "لم يتم اكتشاف أي تغييرات منذ خط الأساس."
-
-msgid "No scan has run yet. Run one from here, or from the command line with app:file-integrity:scan."
-msgstr "لم يتم تشغيل أي فحص بعد. قم بتشغيل واحد من هنا، أو من سطر الأوامر باستخدام app:file-integrity:scan."
-
-msgid "Password strength checker"
-msgstr "فاحص قوة رمز المرور"
-
-msgid "Password to confirm pausing alerts"
-msgstr "كلمة المرور لتأكيد إيقاف التنبيهات"
-
-msgid "Password to confirm the new baseline"
-msgstr "كلمة المرور لتأكيد خط الأساس الجديد"
-
-msgid "Pause alerting for 1 hour (for maintenance)"
-msgstr "إيقاف التنبيه مؤقتًا لمدة ساعة واحدة (للصيانة)"
-
-msgid "Pause for 1 hour"
-msgstr "إيقاف مؤقت لمدة ساعة واحدة"
-
-msgid "Permissions changed"
-msgstr "تم تغيير الأذونات"
 
 msgid "Request password change"
 msgstr "طلب تغيير كلمة المرور"
@@ -46646,44 +46439,20 @@ msgstr "طلب تغيير كلمة المرور"
 msgid "Run a new scan"
 msgstr "تشغيل فحص جديد"
 
-msgid "Run a scan now"
-msgstr "تشغيل فحص الآن"
-
 msgid "Run password strength scan"
 msgstr "تشغيل فحص قوة كلمات المرور"
 
 msgid "Scanning passwords..."
 msgstr "جارٍ فحص كلمات المرور..."
 
-msgid "Schedule the scan from a system crontab, for example"
-msgstr "جدولة الفحص من crontab النظام، على سبيل المثال"
-
 msgid "Some users were skipped or the operation failed."
 msgstr "تم تخطي بعض المستخدمين أو فشلت العملية."
-
-msgid "Stop"
-msgstr "توقف"
-
-msgid "The Git remote configuration (.git/config) has changed. Verify this was expected."
-msgstr "تم تغيير تكوين Git البعيد (.git\/config). تحقق مما إذا كان ذلك متوقعًا."
-
-msgid "The scan stopped early because a subdirectory could not be read (check file permissions). Results below may be partial."
-msgstr "توقف الفحص مبكرًا لأنه تعذر قراءة دليل فرعي (تحقق من أذونات الملفات). قد تكون النتائج أدناه جزئية."
-
-msgid "This entry was truncated at capture time; see the CEF log for the complete list."
-msgstr "تم اقتطاع هذا الإدخال عند الالتقاط؛ راجع سجل CEF للقائمة الكاملة."
-
-msgid "This report compares the installed files (everything except var/ and .git/, though .git/config is still watched to catch a hijacked remote) against a trusted baseline, to detect unexpected additions, modifications or deletions."
-msgstr "يقارن هذا التقرير الملفات المثبتة (كل شيء باستثناء var\/ و .git\/، على الرغم من أن .git\/config لا يزال مراقبًا للكشف عن الاختراق عن بعد) مقابل خط أساس موثوق به، للكشف عن الإضافات أو التعديلات أو الحذف غير المتوقعة."
 
 msgid "This report lists active users whose current password matches a list of commonly used passwords. The password itself is never displayed."
 msgstr "يسرد هذا التقرير المستخدمين النشطين الذين تطابق كلمات مرورهم الحالية قائمة بكلمات المرور الشائعة. لا تُعرض كلمة المرور نفسها أبدًا."
 
 msgid "This scan can take time because every active user password has to be checked against a list of commonly used passwords. Passwords are never displayed."
 msgstr "قد يستغرق هذا الفحص وقتًا لأن كلمة مرور كل مستخدم نشط يجب التحقق منها مقابل قائمة بكلمات المرور الشائعة. لا تُعرض كلمات المرور أبدًا."
-
-msgid "This will trust every current file as correct, including any unreviewed change. Continue?"
-msgstr "سيؤدي هذا إلى الثقة بكل ملف حالي كملف صحيح، بما في ذلك أي تغيير لم تتم مراجعته. هل تريد المتابعة؟"
 
 msgid "User IDs to scan"
 msgstr "معرّفات المستخدمين للفحص"
@@ -46697,17 +46466,8 @@ msgstr "المستخدمون الذين وُجدت لديهم كلمات مرو�
 msgid "Verified users"
 msgstr "المستخدمون المُتحقق منهم"
 
-msgid "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator."
-msgstr "يمكنك مراجعة أحدث تقرير أدناه. يتطلب تشغيل فحص أو إيقاف التنبيه مؤقتًا أو إنشاء خط أساس جديد مسؤولاً عامًا."
-
-msgid "files"
-msgstr "ملفات"
-
 msgid "Acronym"
 msgstr "اختصار"
-
-msgid "The sum of all values must be 100"
-msgstr "مجموع القيم يجب ان يكون 100"
 
 msgid "This grading model is in use."
 msgstr "نموذج التقييم هذا قيد الاستخدام."
@@ -46760,9 +46520,6 @@ msgstr "معلمات الطلب غير صالحة."
 msgid "Multilingual HTML documents are not supported by AI editing."
 msgstr "مستندات HTML متعددة اللغات غير مدعومة في تحرير الذكاء الاصطناعي."
 
-msgid "Next"
-msgstr "التالي"
-
 msgid "No actionable recommendations or document changes found."
 msgstr "لم يُعثر على توصيات قابلة للتنفيذ أو تغييرات في المستند."
 
@@ -46783,9 +46540,6 @@ msgstr "بانتظار المراجعة"
 
 msgid "Preview available"
 msgstr "المعاينة متاحة"
-
-msgid "Previous"
-msgstr "السابق"
 
 msgid "Restore original version"
 msgstr "استعادة الإصدار الأصلي"
@@ -46810,12 +46564,6 @@ msgstr "حدد توصية واحدة على الأقل."
 
 msgid "Selected recommendations"
 msgstr "التوصيات المحددة"
-
-msgid "Session"
-msgstr "دورة"
-
-msgid "Status"
-msgstr "الحالة"
 
 msgid "The AI analysis could not be completed."
 msgstr "تعذّر إكمال تحليل الذكاء الاصطناعي."
@@ -46874,9 +46622,6 @@ msgstr "المستند الأصلي"
 msgid "Proposed document"
 msgstr "المستند المقترح"
 
-msgid "Open document"
-msgstr "فتح مستند"
-
 msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
 msgstr "بلغ التحليل الحد المكوَّن وهو %limit% من المستندات المستقلة. قد لا تكون مستندات أخرى قد أُدرجت."
 
@@ -46892,53 +46637,8 @@ msgstr "الوضع: TXT (معالجة النصوص)"
 msgid "Write your question for the AI..."
 msgstr "اكتب سؤالك للذكاء الاصطناعي..."
 
-msgid "Navigation"
-msgstr "التصفح"
-
-msgid "Documents"
-msgstr "المستندات"
-
-msgid "AI analyzer"
-msgstr "محلل الذكاء الاصطناعي"
-
-msgid "Course homepage"
-msgstr "الصفحة الرئيسية للمقرر"
-
-msgid "In progress"
-msgstr "قيد التقدم"
-
-msgid "Added"
-msgstr " أضيف"
-
-msgid "Removed"
-msgstr "تمت الإزالة"
-
 msgid "Mode: unsupported"
 msgstr "الوضع: غير مدعوم"
-
-msgid "AI provider"
-msgstr "مزود الذكاء الاصطناعي"
-
-msgid "Prompt"
-msgstr "الموجه"
-
-msgid "Answer"
-msgstr "الجواب"
-
-msgid "Student linking requests"
-msgstr "طلبات ربط الطلبة"
-
-msgid "Linked to student"
-msgstr "مربوط بالطالب"
-
-msgid "Student linking request accepted"
-msgstr "تم قبول طلب ربط الطالب"
-
-msgid "Student linking request rejected"
-msgstr "تم رفض طلب ربط الطالب"
-
-msgid "Student link removed"
-msgstr "تم ازالة ربط الطالب"
 
 msgid "This student linking request is no longer available."
 msgstr "طلب ربط هذا الطالب لم يعد متاحًا."
@@ -46946,167 +46646,26 @@ msgstr "طلب ربط هذا الطالب لم يعد متاحًا."
 msgid "This student is already linked to the Human Resources Manager."
 msgstr "هذا الطالب مرتبط بالفعل بمدير الموارد البشرية."
 
-msgid "Request linking to student"
-msgstr "طلب ربط الطالب"
-
-msgid "Request linking with student"
-msgstr "طلب الربط مع الطالب"
-
-msgid "Link me to student"
-msgstr "اربطني بالطالب"
-
-msgid "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request."
-msgstr "يرجى اختيار الطالب الذي تود ربطه بك، مما يتسنى للمدراء من مراجعة طلبك والموافقة عليه، يرجى ملاحظة بانه ستتم اتباع اجراءات ادارية سليمة لغرض التحقق من ان المدير يمكنه الموافقة على طلبك قانونيا"
-
-msgid "Linking request added"
-msgstr "تم اضافة طلب الربط"
-
 msgid "No new linking requests were needed."
 msgstr "لم تكن هناك حاجة إلى طلبات ربط جديدة."
 
 msgid "Select no more than 100 students at a time."
 msgstr "حدّد ما لا يزيد عن 100 طالب في المرة الواحدة."
 
-msgid "Report role matrix"
-msgstr "تقرير مصفوفة الأدوار"
-
-msgid "Report permission categories"
-msgstr "تقرير فئات الأذونات"
-
-msgid "Permission"
-msgstr "الإذن"
-
-msgid "Canonical URL"
-msgstr "عنوان URL الأساسي"
-
-msgid "Legacy URL"
-msgstr "عنوان URL القديم"
-
-msgid "Permission category"
-msgstr "فئة الإذن"
-
-msgid "Teachers time report"
-msgstr "تقرير الوقت للمدرسين"
-
-msgid "Excel export"
-msgstr "تصدير الى الاكسل"
-
 msgid "Invalid date range."
 msgstr "نطاق تاريخ غير صالح."
-
-msgid "Time spent between %s and %s"
-msgstr "الوقت المبذول بين %s و %s"
-
-msgid "Time report including all courses and sessions, by teacher"
-msgstr "تقرير الوقت لكافة المقررات والدورات وفقا للمدرس"
-
-msgid "Time report for course %s"
-msgstr "تقرير الوقت لمقرر %s"
-
-msgid "Time report for session %s"
-msgstr "تقرير الوقت لمقرر %s"
-
-msgid "Time report for teacher %s"
-msgstr "تقرير الوقت للمدرس %s"
-
-msgid "Tutor"
-msgstr "مدرب"
-
-msgid "Total time"
-msgstr "الوقت الكلي"
-
-msgid "Code"
-msgstr "رمز المقرر"
-
-msgid "Tutor name"
-msgstr "اسم المدرب"
-
-msgid "Time spent in portal"
-msgstr "وقت مستغرق في النظام"
-
-msgid "First login in platform"
-msgstr "اول تسجيل دخول في النظام"
-
-msgid "Latest login in platform"
-msgstr "الاقل تسجيلا للدخول في النظام"
 
 msgid "Number of students"
 msgstr "عدد الطلاب"
 
-msgid "Number of works"
-msgstr "عدد الاعمال"
-
-msgid "Last work"
-msgstr "اخر عمل"
-
-msgid "h"
-msgstr "س"
-
-msgid "Access denied"
-msgstr "الوصول مرفوض"
-
-msgid "Add"
-msgstr "  أضف"
-
-msgid "An error occurred. Please try again."
-msgstr "حدث خطأ. يرجى المحاولة مرة أخرى."
-
-msgid "Back"
-msgstr "عودة"
-
-msgid "Cancel"
-msgstr "إلغاء"
-
-msgid "Category exists"
-msgstr "الفئة موجودة"
-
 msgid "Check the gradebook and its dependencies."
 msgstr "تحقق من دفتر الدرجات وتبعياته."
-
-msgid "Course"
-msgstr "مقرر"
-
-msgid "Course list"
-msgstr "قائمة المقرر"
-
-msgid "Depends on assessments"
-msgstr "يعتمد على التقييمات"
-
-msgid "Detail"
-msgstr "تفاصيل"
-
-msgid "Edit"
-msgstr "حرر"
-
-msgid "Gradebooks"
-msgstr "دفاتر الدرجات"
-
-msgid "Loading"
-msgstr "التحميل"
 
 msgid "Mandatory courses"
 msgstr "الدورات الإلزامية"
 
-msgid "Minimum number of assessments to validate"
-msgstr "الحد الأدنى لعدد التقييمات للتحقق"
-
-msgid "Name"
-msgstr "الإسم"
-
 msgid "Name or course code"
 msgstr "الاسم أو رمز الدورة"
-
-msgid "No"
-msgstr "لا"
-
-msgid "No results found"
-msgstr "لم يتم العثور على نتائج"
-
-msgid "Not found"
-msgstr "لم يتم العثور"
-
-msgid "Number of assessments to validate in dependencies"
-msgstr "عدد التقييمات للتحقق في التبعيات"
 
 msgid "Other courses"
 msgstr "دورات أخرى"
@@ -47114,59 +46673,17 @@ msgstr "دورات أخرى"
 msgid "Other courses passed"
 msgstr "دورات أخرى تم اجتيازها"
 
-msgid "Passed"
-msgstr "تم"
-
-msgid "Reset"
-msgstr "اعادة تعيين"
-
-msgid "Save"
-msgstr "حفظ"
-
-msgid "Search"
-msgstr "بحث"
-
 msgid "The required number exceeds the selected dependencies."
 msgstr "العدد المطلوب يتجاوز التبعيات المحددة."
 
-msgid "This gradebook has no dependency"
-msgstr "دفتر الدرجات لا يحتوي على اي تابع"
-
-msgid "Update successful"
-msgstr "تم التحديث بنجاح"
-
-msgid "Users"
-msgstr " مستخدمين"
-
-msgid "Weight"
-msgstr "الوزن"
-
-msgid "Yes"
-msgstr "نعم"
-
-msgid "Special exports"
-msgstr "تصديرات خاصة"
-
-msgid "Special create full backup"
-msgstr "خاص: انشاء نسخة احتياطية كاملة"
-
-msgid "Special let me select items"
-msgstr "خاص: دعني اختار البنود"
-
 msgid "This is a very heavy operation. Run it outside normal usage hours."
 msgstr "هذه عملية ثقيلة جدًا. نفّذها خارج ساعات الاستخدام العادية."
-
-msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
-msgstr "تُدرج في التصدير المستندات المسوَّدة (غير المنشورة): ينتهي اسم ملفها بـ (#) قبل الامتداد."
 
 msgid "Selecting a session also includes the base course documents."
 msgstr "تحديد جلسة يشمل أيضًا مستندات الدورة الأساسية."
 
 msgid "No documents to export."
 msgstr "لا توجد مستندات للتصدير."
-
-msgid "Create a backup"
-msgstr " عمل نسخ احتياطي"
 
 msgid "Partial score: some answers have not been reviewed yet."
 msgstr "درجة جزئية: بعض الإجابات لم تُراجع بعد."
@@ -47246,12 +46763,6 @@ msgstr "لا يحتوي هذا التمرين على سؤال للتصحيح ي�
 msgid "This exercise is locked by gradebook."
 msgstr "هذا التمرين مقفل بواسطة دفتر الدرجات."
 
-msgid "Assign users to URLs from CSV"
-msgstr "تعيين المستخدمين إلى الروابط من CSV"
-
-msgid "Remove users from URLs with a CSV file"
-msgstr "إزالة المستخدمين من الروابط باستخدام ملف CSV"
-
 msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
 msgstr "ارفع ملف CSV بعمودين: اسم المستخدم وurl. يجب أن يبدأ كل url بـ https:// وينتهي بـ /. لن تُحذف التعيينات الحالية."
 
@@ -47305,9 +46816,6 @@ msgstr "قناة Slack"
 
 msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
 msgstr "معرّف القناة (مثل C0123456789) لإشعارات هذا المقرر. اتركه فارغًا لاستخدام قناة المنصة. ادعُ تطبيق Slack إلى القناة أولًا."
-
-msgid "this password  is too simple. Use a pass like this"
-msgstr " كلمة المرور بسيطة جدا. استخدم كلمة مرور مثل هذه"
 
 msgid "This version will be restored. The current content stays in the history."
 msgstr "ستُستعاد هذه النسخة. يبقى المحتوى الحالي في السجل."

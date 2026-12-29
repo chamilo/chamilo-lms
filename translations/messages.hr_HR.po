@@ -12244,9 +12244,6 @@ msgstr "Informacije o predmetu"
 msgid "No additional fields will be exported"
 msgstr "Neće biti izvezena dodatna polja"
 
-msgid "Time in course"
-msgstr "Vrijeme u predmetu"
-
 msgid "Average of all learners in all courses"
 msgstr "Prosjek svih učenika u svim predmetima"
 
@@ -15309,9 +15306,6 @@ msgstr "Popis korisnika dodijeljenih upravitelju ljudskih resursa"
 
 msgid "Assign courses to %s"
 msgstr "Dodijeli kurseve %s"
-
-msgid "List of sessions on the platform"
-msgstr "Popis sesija na platformi"
 
 msgid "Assign sessions to Human Resources manager"
 msgstr "Dodijeli sesije upravitelju ljudskih resursa"
@@ -27400,12 +27394,6 @@ msgstr "Lijevo"
 msgid "Right"
 msgstr "Desno"
 
-msgid "Month"
-msgstr "Mjesec"
-
-msgid "Week"
-msgstr "Tjedan"
-
 msgid "Icons text"
 msgstr "Tekst ikona"
 
@@ -27456,9 +27444,6 @@ msgstr "Postotak ocjene"
 
 msgid "Score div percent"
 msgstr "Postotak ocjene podijeljeno"
-
-msgid "Exercise and learning path"
-msgstr "Vježba i put učenja"
 
 msgid "Hide catalogue"
 msgstr "Sakrij katalog"
@@ -27528,9 +27513,6 @@ msgstr "Chamilo LMS"
 
 msgid "No course sessions for this user"
 msgstr "Nema sesija kursa za ovog korisnika"
-
-msgid "The attempted oral questions are %s"
-msgstr "Pokušani usmeni pitanja su %s"
 
 msgid "Configure Chamilo colors"
 msgstr "Konfiguriraj boje Chamiloa"
@@ -27718,14 +27700,8 @@ msgstr "Korak 1 - Jezik instalacije"
 msgid "Please select installation language"
 msgstr "Odaberite jezik instalacije"
 
-msgid "Cannot find your language in the list? Contact us at info@chamilo.org to contribute as a translator."
-msgstr "Ne možete pronaći svoj jezik na popisu? Kontaktirajte nas na info@chamilo.org da doprinesete kao prevoditelj."
-
 msgid "Step 2 - Requirements"
 msgstr "Korak 2 - Zahtjevi"
-
-msgid "Please read the following requirements thoroughly."
-msgstr "Pročitaj pažljivo"
 
 msgid "For more details %s"
 msgstr "Za više detalja %s"
@@ -27840,9 +27816,6 @@ msgstr "Natrag na mjesec"
 
 msgid "User registrations by creator"
 msgstr "Registracije korisnika po stvoritelju"
-
-msgid "Tools access"
-msgstr "Pristup alatima"
 
 msgid "Courses count"
 msgstr "Broj predmeta"
@@ -28373,9 +28346,6 @@ msgstr "Potvrda"
 msgid "Days"
 msgstr "Dani"
 
-msgid "Notification to remind the event"
-msgstr "Obavijest za podsjetnik na događaj"
-
 msgid "Checking push subscription..."
 msgstr "Provjeravam push pretplatu..."
 
@@ -28555,9 +28525,6 @@ msgstr "Odredište testne e-pošte"
 
 msgid "A database with the same name already exists. It will be deleted."
 msgstr "Baza podataka s istim nazivom već postoji. Bit će izbrisana."
-
-msgid "Dear user"
-msgstr "Poštovani korisniče"
 
 msgid "You are about to start using one of the best Open Source e-learning platforms on the market. Like many other Open Source projects, Chamilo is backed up by a large community of students, teachers, developers, content creators and businesses who would like to promote the project better."
 msgstr "Upravo ćete početi koristiti jednu od najboljih open source platformi za e-učenje na tržištu. Kao i mnogi drugi open source projekti, Chamilo podržava velika zajednica studenata, nastavnika, programera, kreatora sadržaja i poduzeća koja žele bolje promovirati projekt."
@@ -28828,9 +28795,6 @@ msgstr "Težina ocjene"
 
 msgid "No invitations or records found"
 msgstr "Nema pozivnica ili zapisa"
-
-msgid "Accept invitation"
-msgstr "Prihвати pozivnicu"
 
 msgid "Reject invitation"
 msgstr "Odbaci pozivnicu"
@@ -29408,9 +29372,6 @@ msgstr "Ukloni korisnike s odabranih URL-ova"
 msgid "Add users to selected URLs"
 msgstr "Dodaj korisnike na odabrane URL-ove"
 
-msgid "Search users"
-msgstr "Pretraži korisnike"
-
 msgid "The user accounts have been unassigned from the URL"
 msgstr "Korisnički računi su uklonjeni s URL-a"
 
@@ -29447,9 +29408,6 @@ msgstr "Obavezna polja"
 msgid "%s extension not available"
 msgstr "Razširenje %s nije dostupno"
 
-msgid "Unknown"
-msgstr "Nepoznato"
-
 msgid "The following users have accessed one or more courses without being officially registered. They generated activity in open courses but are not listed in the course subscription tables."
 msgstr "Sljedeći korisnici pristupili su jednom ili više predmeta bez službene registracije. Stvorili su aktivnost u otvorenim predmetima, ali nisu navedeni u tablicama pretplate na predmete."
 
@@ -29464,9 +29422,6 @@ msgstr "Otpremnice"
 
 msgid "Subscriptions vs unsubscriptions, by day"
 msgstr "Pretplate naspram otpremnina, po danu"
-
-msgid "Quarterly report"
-msgstr "Kvartalni izvještaj"
 
 msgid "Course/Session subscriptions, by day"
 msgstr "Pretplate na predmet/sesiju, po danu"
@@ -29861,9 +29816,6 @@ msgstr "URL je obavezan"
 msgid "Optional - e.g. ROLE_TEACHER"
 msgstr "Neobavezno - npr. ROLE_TEACHER"
 
-msgid "Layout template"
-msgstr "Predložak izgleda"
-
 msgid "Loading templates..."
 msgstr "Učitavanje predložaka..."
 
@@ -29872,9 +29824,6 @@ msgstr "Odaberite predložak"
 
 msgid "Layout templates"
 msgstr "Predlošci izgleda"
-
-msgid "Create template"
-msgstr "Stvorite predložak"
 
 msgid "Back to layouts"
 msgstr "Natrag na izglede"
@@ -29893,9 +29842,6 @@ msgstr "Prikaži JSON"
 
 msgid "Layout JSON details"
 msgstr "Pojedinosti JSON izgleda"
-
-msgid "Confirm deletion"
-msgstr "Potvrdite brisanje"
 
 msgid "Are you sure you want to delete this template?"
 msgstr "Jeste li sigurni da želite izbrisati ovaj predložak?"
@@ -29929,9 +29875,6 @@ msgstr "Pojedinosti izgleda stranice"
 
 msgid "Loading layout..."
 msgstr "Učitavanje izgleda..."
-
-msgid "Page layouts"
-msgstr "Izgledi stranica"
 
 msgid "Create layout"
 msgstr "Stvorite izgled"
@@ -30665,9 +30608,6 @@ msgstr "Bedž"
 msgid "Question media"
 msgstr "Mediji pitanja"
 
-msgid "Loading..."
-msgstr "Učitavam..."
-
 msgid "ex. localhost"
 msgstr "npr. localhost"
 
@@ -30838,12 +30778,6 @@ msgstr "Učitajte neobavezne logoe za zaglavlje i e-poštu. Preferira se SVG for
 
 msgid "Write a short and striking course name, for example: Innovation Management"
 msgstr "Napišite kratko i upečatljivo ime kursa, primjer: Upravljanje inovacijama"
-
-msgid "Show advanced settings"
-msgstr "Prikaži napredne postavke"
-
-msgid "Hide advanced settings"
-msgstr "Sakrij napredne postavke"
 
 msgid "Quality"
 msgstr "Kvaliteta"
@@ -31328,15 +31262,6 @@ msgstr "Jeste li sigurni da želite obrisati ovaj razgovor?"
 msgid "New messages"
 msgstr "Nove poruke"
 
-msgid "Hello %s,<br><br>You are registered on %s.<br>You can access your account from <a href=\"%s\">here</a>.<br><br>Your login credentials are:<br>Username: <strong>%s</strong><br>Password: <strong>%s</strong><br><br>Best regards,<br>%s"
-msgstr "Zdravo %s,<br><br>Registrirani ste na %s.<br>Možete pristupiti svom računu <a href=\"%s\">ovdje</a>.<br><br>Vaši podaci za prijavu su:<br>Korisničko ime: <strong>%s</strong><br>Lozinka: <strong>%s</strong><br><br>Srdačan pozdrav,<br>%s"
-
-msgid "You are registered on %s"
-msgstr "Registrirani ste na %s"
-
-msgid "You have been enrolled in a new course"
-msgstr "Upisani ste u novi predmet"
-
 msgid "Hello %s,<br><br>You have been enrolled in a new session: <strong>%s</strong>.<br>You can access your courses from <a href=\"%s\">here</a>.<br><br>Your current active sessions are:<br><ul>%s</ul><br>Best regards,<br>Chamilo"
 msgstr "Zdravo %s,<br><br>Upisani ste u novu sesiju: <strong>%s</strong>.<br>Možete pristupiti svojim predmetima <a href=\"%s\">ovdje</a>.<br><br>Vaše trenutno aktivne sesije su:<br><ul>%s</ul><br>Srdačan pozdrav,<br>Chamilo"
 
@@ -31483,9 +31408,6 @@ msgstr "Savjet: odaberite „— Samo učitaj —“ za pohranu bez slanja bilo 
 
 msgid "Please select at least one recipient (“— Just upload —” or any user)"
 msgstr "Odaberite barem jednog primatelja („— Samo učitaj —“ ili bilo kojeg korisnika)"
-
-msgid "Sharing"
-msgstr "Dijeljenje"
 
 msgid "Selected files"
 msgstr "Odabrane datoteke"
@@ -33281,9 +33203,6 @@ msgstr "Dodaj varijaciju"
 msgid "Editor demo"
 msgstr "Demo uređivača"
 
-msgid "Tool introduction"
-msgstr "Predstavljanje alata"
-
 msgid "Data exchanges"
 msgstr "Razmjene podataka"
 
@@ -33994,9 +33913,6 @@ msgstr "Dostupna područja"
 
 msgid "Selected paragraph"
 msgstr "Odabrani odlomak"
-
-msgid "Destination folder"
-msgstr "Odredišna mapa"
 
 msgid "Generate AI media"
 msgstr "Stvori AI medije"
@@ -39881,9 +39797,6 @@ msgstr "Izvorni tečajevi iz sesije"
 msgid "Destination courses from session"
 msgstr "Odredišni tečajevi iz sesije"
 
-msgid "Public access (access authorized to any member of the course)"
-msgstr "Javni pristup s početne stranice portala bez prijave"
-
 msgid "Generate %d glossary terms for a course on '%s', each term on a single line, with its definition on the next line and one blank line between each term. Do not add any other formatting for the title nor for the definition."
 msgstr "Generiraj %d pojmova rječnika za tečaj o '%s', svaki pojam u jednom retku, s definicijom u sljedećem retku i jednim praznim redom između pojmova. Nemoj dodavati nikakvo drugo oblikovanje za naslov ni za definiciju."
 
@@ -41230,9 +41143,6 @@ msgstr "Odabrani tekst"
 
 msgid "Learning technique"
 msgstr "Tehnika učenja"
-
-msgid "AI response"
-msgstr "Odgovor umjetne inteligencije"
 
 msgid "AI request failed."
 msgstr "AI zahtjev nije uspio."
@@ -46393,18 +46303,6 @@ msgstr "Značka je spremna za spremanje"
 msgid "Select an image (upload or Badge Studio) to enable saving."
 msgstr "Odaberite sliku (prijenos ili Badge Studio) da biste omogućili spremanje."
 
-msgid "Activities audit"
-msgstr "Revizija aktivnosti"
-
-msgid "Important activities"
-msgstr "Važne aktivnosti"
-
-msgid "Data type"
-msgstr "Vrsta podataka"
-
-msgid "Reports catalog"
-msgstr "Katalog izvješća"
-
 #: assets/vue/views/admin/ActivitiesAudit.vue
 msgid "Resource"
 msgstr "Resurs"
@@ -46425,18 +46323,6 @@ msgstr "Zaštićene vrijednosti događaja su izostavljene. Pretraživanje ključ
 msgid "IP addresses are hidden; keyword search excludes event values."
 msgstr "IP adrese su skrivene; pretraživanje ključnih riječi isključuje vrijednosti događaja."
 
-msgid "Login attempts"
-msgstr "Pokušaji prijave"
-
-msgid "Simple IDS"
-msgstr "Jednostavan IDS"
-
-msgid "Detection type"
-msgstr "Vrsta detekcije"
-
-msgid "All event types"
-msgstr "Svi tipovi događaja"
-
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Latest 100 records"
 msgstr "Najnovijih 100 zapisa"
@@ -46452,18 +46338,6 @@ msgstr "URL-ovi zahtjeva, parametri i sadržaji zahtjeva izostavljeni su radi za
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "IP addresses are hidden."
 msgstr "IP adrese su skrivene."
-
-msgid "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
-msgstr "IDS je trenutno onemogućen. Postavite IDS_ENABLED=true u svojoj .env datoteci za aktiviranje skeniranja."
-
-msgid "Events by day (last 7 days)"
-msgstr "Događaji po danu (zadnjih 7 dana)"
-
-msgid "Events by type (last 30 days)"
-msgstr "Događaji po tipu (zadnjih 30 dana)"
-
-msgid "Top attacking IPs (last 30 days)"
-msgstr "Najčešće napadajuće IP adrese (zadnjih 30 dana)"
 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Attempts by day (last 7 days)"
@@ -46493,9 +46367,6 @@ msgstr "Jedinstvene IP adrese po danu (zadnjih 30 dana)"
 msgid "Failed attempts"
 msgstr "Neuspjeli pokušaji"
 
-msgid "Failed"
-msgstr "Neuspješno"
-
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Unique IPs"
 msgstr "Jedinstvene IP adrese"
@@ -46510,14 +46381,8 @@ msgstr "Anonimizarati ovaj račun? Osobni podaci bit će nepovratno promijenjeni
 msgid "Delete this account? The account will be marked as deleted, not permanently erased."
 msgstr "Izbrisati ovaj račun? Račun će biti označen kao izbrisan, a ne trajno uklonjen."
 
-msgid "Remove legal agreement"
-msgstr "Ukloni pravnu suglasnost"
-
 msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
 msgstr "Ukloniti pravni sporazum i zahtjev za njegovo povlačenje? Ostali zahtjevi za uklanjanje računa bit će zadržani."
-
-msgid "Request type"
-msgstr "Vrsta zahtjeva"
 
 msgid "Requests for users shared with other portals are restricted to global administrators."
 msgstr "Zahtjevi za korisnike dijeljene s drugim portalima ograničeni su na globalne administratore."
@@ -46528,26 +46393,8 @@ msgstr "Pravo na zaborav"
 msgid "The request could not be processed. It may have changed or the action may be restricted."
 msgstr "Zahtjev nije mogao biti obrađen. Možda se promijenio ili je radnja ograničena."
 
-msgid "User consent list"
-msgstr "Popis korisničkih suglasnosti"
-
-msgid "%count% file(s) could not be read (permissions) and were skipped."
-msgstr "%count% datoteka nije se moglo pročitati (dozvole) i preskočene su."
-
 msgid "A full scan can take several minutes."
 msgstr "Potpuno skeniranje može potrajati nekoliko minuta."
-
-msgid "A previous scan (started at %date%) was interrupted before it finished — the process is no longer running. You can safely start a new one."
-msgstr "Prethodno skeniranje (pokrenuto %date%) prekinuto je prije završetka — proces više nije aktivan. Možete sigurno pokrenuti novo."
-
-msgid "A scan is currently running (started at %date%). A full scan can take several minutes; this page can be safely reloaded to check progress."
-msgstr "Skeniranje je trenutno u tijeku (pokrenuto %date%). Potpuno skeniranje može trajati nekoliko minuta; ovu stranicu možete sigurno ponovno učitati radi provjere napretka."
-
-msgid "Alert history"
-msgstr "Povijest upozoravanja"
-
-msgid "Alerting is currently paused for maintenance. It will automatically resume at %date%."
-msgstr "Upozoravanje je trenutno pauzirano radi održavanja. Automatski će se nastaviti %date%."
 
 msgid "Are you sure you want to reset the selected users passwords?"
 msgstr "Jeste li sigurni da želite poništiti lozinke odabranih korisnika?"
@@ -46561,71 +46408,17 @@ msgstr "Provjerite trenutno izvješće prije ponovnog pokušaja ove operacije."
 msgid "Commonly used password detected"
 msgstr "Otkrivena je često korištena lozinka"
 
-msgid "Currently processing"
-msgstr "Trenutno se obrađuje"
-
-msgid "E-mail settings need to be configured"
-msgstr "Postavke e-pošte moraju biti konfigurirane"
-
-msgid "Establish new baseline"
-msgstr "Uspostavi novu osnovicu"
-
-msgid "Every scan that found something, kept even after the drift is resolved or a new baseline is established — unlike the report above, a clean scan or a rebaseline never clears this."
-msgstr "Svako skeniranje koje je nešto otkrilo zadržava se čak i nakon rješavanja odstupanja ili uspostavljanja nove osnovice — za razliku od gornjeg izvješća, čisto skeniranje ili ponovno uspostavljanje osnovice nikada ne briše ovaj zapis."
-
-msgid "File integrity"
-msgstr "Integritet datoteka"
-
-msgid "Files scanned"
-msgstr "Skenirane datoteke"
-
 msgid "Forced password reset"
 msgstr "Prisilno poništavanje lozinke"
-
-msgid "Git remote changed"
-msgstr "Git udaljeni repozitorij promijenjen"
 
 msgid "Invalid user IDs."
 msgstr "Neispravni ID-ovi korisnika."
 
-msgid "Last scan"
-msgstr "Posljednje skeniranje"
-
 msgid "Leave this field empty to scan all active users."
 msgstr "Ostavite ovo polje praznim za skeniranje svih aktivnih korisnika."
 
-msgid "No alert has been recorded yet."
-msgstr "Još nije zabilježeno nijedno upozorenje."
-
-msgid "No baseline existed yet: this scan established one. Changes will be reported starting from the next scan."
-msgstr "Osnovica još nije postojala: ovo skeniranje ju je uspostavilo. Promjene će se prijavljivati počevši od sljedećeg skeniranja."
-
 msgid "No baseline exists yet. The first scan will establish one."
 msgstr "Osnovna linija još ne postoji. Prvo skeniranje će je uspostaviti."
-
-msgid "No changes detected since the baseline."
-msgstr "Nisu otkrivene promjene od osnovice."
-
-msgid "No scan has run yet. Run one from here, or from the command line with app:file-integrity:scan."
-msgstr "Skeniranje još nije pokrenuto. Pokrenite ga ovdje ili putem naredbenog retka s app:file-integrity:scan."
-
-msgid "Password strength checker"
-msgstr "Provjeravač jačine lozinke"
-
-msgid "Password to confirm pausing alerts"
-msgstr "Lozinka za potvrdu pauziranja upozoravanja"
-
-msgid "Password to confirm the new baseline"
-msgstr "Lozinka za potvrdu nove osnovice"
-
-msgid "Pause alerting for 1 hour (for maintenance)"
-msgstr "Pauziraj upozoravanje na 1 sat (radi održavanja)"
-
-msgid "Pause for 1 hour"
-msgstr "Pauziraj na 1 sat"
-
-msgid "Permissions changed"
-msgstr "Promijenjene dozvole"
 
 msgid "Request password change"
 msgstr "Zatraži promjenu lozinke"
@@ -46633,44 +46426,20 @@ msgstr "Zatraži promjenu lozinke"
 msgid "Run a new scan"
 msgstr "Pokreni novo skeniranje"
 
-msgid "Run a scan now"
-msgstr "Pokreni skeniranje sada"
-
 msgid "Run password strength scan"
 msgstr "Pokreni skeniranje snage lozinki"
 
 msgid "Scanning passwords..."
 msgstr "Skeniranje lozinki..."
 
-msgid "Schedule the scan from a system crontab, for example"
-msgstr "Zakaži skeniranje iz sustavnog crontaba, na primjer"
-
 msgid "Some users were skipped or the operation failed."
 msgstr "Neki su korisnici preskočeni ili operacija nije uspjela."
-
-msgid "Stop"
-msgstr "Zaustavi"
-
-msgid "The Git remote configuration (.git/config) has changed. Verify this was expected."
-msgstr "Konfiguracija Git udaljenog repozitorija (.git/config) promijenjena je. Provjerite je li to bilo očekivano."
-
-msgid "The scan stopped early because a subdirectory could not be read (check file permissions). Results below may be partial."
-msgstr "Skeniranje je prijevremeno zaustavljeno jer se podmapa nije mogla pročitati (provjerite dozvole datoteka). Rezultati u nastavku mogu biti djelomični."
-
-msgid "This entry was truncated at capture time; see the CEF log for the complete list."
-msgstr "Ovaj unos skraćen je u trenutku snimanja; potpuni popis potražite u CEF zapisniku."
-
-msgid "This report compares the installed files (everything except var/ and .git/, though .git/config is still watched to catch a hijacked remote) against a trusted baseline, to detect unexpected additions, modifications or deletions."
-msgstr "Ovo izvješće uspoređuje instalirane datoteke (sve osim var/ i .git/, iako se .git/config i dalje prati radi otkrivanja otetog udaljenog repozitorija) s pouzdanom osnovicom, kako bi se otkrile neočekivane dodane, izmijenjene ili izbrisane datoteke."
 
 msgid "This report lists active users whose current password matches a list of commonly used passwords. The password itself is never displayed."
 msgstr "Ovo izvješće navodi aktivne korisnike čija trenutačna lozinka odgovara popisu često korištenih lozinki. Sama lozinka se nikada ne prikazuje."
 
 msgid "This scan can take time because every active user password has to be checked against a list of commonly used passwords. Passwords are never displayed."
 msgstr "Ovo skeniranje može potrajati jer se lozinka svakog aktivnog korisnika mora provjeriti prema popisu često korištenih lozinki. Lozinke se nikada ne prikazuju."
-
-msgid "This will trust every current file as correct, including any unreviewed change. Continue?"
-msgstr "Ovo će prihvatiti svaku trenutnu datoteku kao ispravnu, uključujući sve nepregledane promjene. Nastaviti?"
 
 msgid "User IDs to scan"
 msgstr "ID-ovi korisnika za skeniranje"
@@ -46684,17 +46453,8 @@ msgstr "Dosad pronađeni korisnici s često korištenim lozinkama"
 msgid "Verified users"
 msgstr "Provjereni korisnici"
 
-msgid "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator."
-msgstr "Najnovije izvješće možete pregledati u nastavku. Pokretanje skeniranja, pauziranje upozoravanja ili uspostavljanje nove osnovice zahtijeva globalnog administratora."
-
-msgid "files"
-msgstr "datoteke"
-
 msgid "Acronym"
 msgstr "Akronim"
-
-msgid "The sum of all values must be 100"
-msgstr "Zbroj svih vrijednosti mora biti 100"
 
 msgid "This grading model is in use."
 msgstr "Ovaj model ocjenjivanja je u uporabi."
@@ -46747,9 +46507,6 @@ msgstr "Nevažeći parametri zahtjeva."
 msgid "Multilingual HTML documents are not supported by AI editing."
 msgstr "Višejezični HTML dokumenti nisu podržani za AI uređivanje."
 
-msgid "Next"
-msgstr "Sljedeće"
-
 msgid "No actionable recommendations or document changes found."
 msgstr "Nisu pronađene provedive preporuke ni promjene dokumenta."
 
@@ -46770,9 +46527,6 @@ msgstr "Čeka pregled"
 
 msgid "Preview available"
 msgstr "Pregled dostupan"
-
-msgid "Previous"
-msgstr "Prethodno"
 
 msgid "Restore original version"
 msgstr "Vrati izvornu verziju"
@@ -46797,12 +46551,6 @@ msgstr "Odaberite barem jednu preporuku."
 
 msgid "Selected recommendations"
 msgstr "Odabrane preporuke"
-
-msgid "Session"
-msgstr "Sesija"
-
-msgid "Status"
-msgstr "Status"
 
 msgid "The AI analysis could not be completed."
 msgstr "AI analiza nije mogla biti dovršena."
@@ -46861,9 +46609,6 @@ msgstr "Izvorni dokument"
 msgid "Proposed document"
 msgstr "Predloženi dokument"
 
-msgid "Open document"
-msgstr "Otvori dokument"
-
 msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
 msgstr "Analiza je dosegla konfigurirano ograničenje od %limit% samostalnih dokumenata. Ostali dokumenti možda nisu uključeni."
 
@@ -46879,53 +46624,8 @@ msgstr "Način: TXT (obrada teksta)"
 msgid "Write your question for the AI..."
 msgstr "Napišite svoje pitanje za AI..."
 
-msgid "Navigation"
-msgstr "Navigacija"
-
-msgid "Documents"
-msgstr "Dokumenti"
-
-msgid "AI analyzer"
-msgstr "AI analizator"
-
-msgid "Course homepage"
-msgstr "Početna stranica kursa"
-
-msgid "In progress"
-msgstr "U tijeku"
-
-msgid "Added"
-msgstr "Dodano"
-
-msgid "Removed"
-msgstr "Uklonjeno"
-
 msgid "Mode: unsupported"
 msgstr "Način: nepodržano"
-
-msgid "AI provider"
-msgstr "AI pružatelj"
-
-msgid "Prompt"
-msgstr "Naredba"
-
-msgid "Answer"
-msgstr "Odgovor"
-
-msgid "Student linking requests"
-msgstr "Zahtjevi za povezivanje studenata"
-
-msgid "Linked to student"
-msgstr "Povezano sa studentom"
-
-msgid "Student linking request accepted"
-msgstr "Zahtjev za povezivanje studenta prihvaćen"
-
-msgid "Student linking request rejected"
-msgstr "Zahtjev za povezivanje sa studentom odbijen"
-
-msgid "Student link removed"
-msgstr "Povezivanje sa studentom uklonjeno"
 
 msgid "This student linking request is no longer available."
 msgstr "Ovaj zahtjev za povezivanje studenta više nije dostupan."
@@ -46933,167 +46633,26 @@ msgstr "Ovaj zahtjev za povezivanje studenta više nije dostupan."
 msgid "This student is already linked to the Human Resources Manager."
 msgstr "Ovaj student je već povezan s menadžerom ljudskih resursa."
 
-msgid "Request linking to student"
-msgstr "Zatraži povezivanje sa studentom"
-
-msgid "Request linking with student"
-msgstr "Zatraži povezivanje sa studentom"
-
-msgid "Link me to student"
-msgstr "Poveži me sa studentom"
-
-msgid "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request."
-msgstr "Odaberite studenta s kojim želite zatražiti povezivanje, tako da administratori mogu pregledati i odobriti vaš zahtjev. Imajte na umu da se prvo moraju slijediti odgovarajući administrativni postupci kako bi admin mogao legalno prihvatiti vaš zahtjev."
-
-msgid "Linking request added"
-msgstr "Zahtjev za povezivanje dodan"
-
 msgid "No new linking requests were needed."
 msgstr "Nisu bili potrebni novi zahtjevi za povezivanje."
 
 msgid "Select no more than 100 students at a time."
 msgstr "Odaberite najviše 100 studenata odjednom."
 
-msgid "Report role matrix"
-msgstr "Matrica uloga izvješća"
-
-msgid "Report permission categories"
-msgstr "Kategorije dozvola izvješća"
-
-msgid "Permission"
-msgstr "Dozvola"
-
-msgid "Canonical URL"
-msgstr "Kanonski URL"
-
-msgid "Legacy URL"
-msgstr "Naslijeđeni URL"
-
-msgid "Permission category"
-msgstr "Kategorija dozvola"
-
-msgid "Teachers time report"
-msgstr "Izvješće o vremenu predavača"
-
-msgid "Excel export"
-msgstr "Izvoz u Excel"
-
 msgid "Invalid date range."
 msgstr "Neispravan raspon datuma."
-
-msgid "Time spent between %s and %s"
-msgstr "Vrijeme provedeno između %s i %s"
-
-msgid "Time report including all courses and sessions, by teacher"
-msgstr "Izvješće o vremenu uključujući sve predmete i sesije, po nastavniku"
-
-msgid "Time report for course %s"
-msgstr "Izvješće o vremenu za predmet %s"
-
-msgid "Time report for session %s"
-msgstr "Izvješće o vremenu za sesiju %s"
-
-msgid "Time report for teacher %s"
-msgstr "Izvješće o vremenu za nastavnika %s"
-
-msgid "Tutor"
-msgstr "Tutor"
-
-msgid "Total time"
-msgstr "Ukupno vrijeme"
-
-msgid "Code"
-msgstr "Šifra kolegija"
-
-msgid "Tutor name"
-msgstr "Ime tutora"
-
-msgid "Time spent in portal"
-msgstr "Vrijeme provedeno u sustavu"
-
-msgid "First login in platform"
-msgstr "Prva prijava na platformu"
-
-msgid "Latest login in platform"
-msgstr "Posljednja prijava na platformu"
 
 msgid "Number of students"
 msgstr "Broj studenata"
 
-msgid "Number of works"
-msgstr "Broj radova"
-
-msgid "Last work"
-msgstr "Zadnji rad"
-
-msgid "h"
-msgstr ":"
-
-msgid "Access denied"
-msgstr "Pristup odbijen"
-
-msgid "Add"
-msgstr "Dodaj"
-
-msgid "An error occurred. Please try again."
-msgstr "Došlo je do greške. Pokušajte ponovno."
-
-msgid "Back"
-msgstr "Nazad"
-
-msgid "Cancel"
-msgstr "Odustani"
-
-msgid "Category exists"
-msgstr "Kategorija postoji"
-
 msgid "Check the gradebook and its dependencies."
 msgstr "Provjerite knjigu ocjena i njezine ovisnosti."
-
-msgid "Course"
-msgstr "Kolegij"
-
-msgid "Course list"
-msgstr "Popis predmeta"
-
-msgid "Depends on assessments"
-msgstr "Ovisi o procjenama"
-
-msgid "Detail"
-msgstr "Pojedinosti"
-
-msgid "Edit"
-msgstr "Uredi"
-
-msgid "Gradebooks"
-msgstr "Dnevnici ocjena"
-
-msgid "Loading"
-msgstr "Učitavanje"
 
 msgid "Mandatory courses"
 msgstr "Obavezni tečajevi"
 
-msgid "Minimum number of assessments to validate"
-msgstr "Minimalni broj procjena za validaciju"
-
-msgid "Name"
-msgstr "Naziv"
-
 msgid "Name or course code"
 msgstr "Naziv ili šifra tečaja"
-
-msgid "No"
-msgstr "Ne"
-
-msgid "No results found"
-msgstr "Pretraga bez rezultata"
-
-msgid "Not found"
-msgstr "Nije pronađeno"
-
-msgid "Number of assessments to validate in dependencies"
-msgstr "Broj procjena za validaciju u ovisnostima"
 
 msgid "Other courses"
 msgstr "Ostali tečajevi"
@@ -47101,59 +46660,17 @@ msgstr "Ostali tečajevi"
 msgid "Other courses passed"
 msgstr "Ostali položeni tečajevi"
 
-msgid "Passed"
-msgstr "Uspješno dovršeno"
-
-msgid "Reset"
-msgstr "Resetiraj"
-
-msgid "Save"
-msgstr "Spremi"
-
-msgid "Search"
-msgstr "Traži"
-
 msgid "The required number exceeds the selected dependencies."
 msgstr "Traženi broj premašuje odabrane ovisnosti."
 
-msgid "This gradebook has no dependency"
-msgstr "Ova knjiga ocjena nema ovisnost"
-
-msgid "Update successful"
-msgstr "Ažuriranje uspješno"
-
-msgid "Users"
-msgstr "Korisnici"
-
-msgid "Weight"
-msgstr "Težina"
-
-msgid "Yes"
-msgstr "da"
-
-msgid "Special exports"
-msgstr "Posebni izvozi"
-
-msgid "Special create full backup"
-msgstr "Posebno stvori potpuni backup"
-
-msgid "Special let me select items"
-msgstr "Posebno dopusti mi odabir stavki"
-
 msgid "This is a very heavy operation. Run it outside normal usage hours."
 msgstr "Ovo je vrlo zahtjevna operacija. Pokrenite je izvan uobičajenih sati korištenja."
-
-msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
-msgstr "Dokumenti koji su skice (nisu objavljeni) uključeni su u izvoz: njihov naziv datoteke završava s (#) prije nastavka."
 
 msgid "Selecting a session also includes the base course documents."
 msgstr "Odabir sesije također uključuje dokumente osnovnog tečaja."
 
 msgid "No documents to export."
 msgstr "Nema dokumenata za izvoz."
-
-msgid "Create a backup"
-msgstr "izradi pričuvni primjerak"
 
 msgid "Partial score: some answers have not been reviewed yet."
 msgstr "Djelomična ocjena: neki odgovori još nisu pregledani."
@@ -47233,12 +46750,6 @@ msgstr "Ova vježba nema pitanja za ručno ocjenjivanje."
 msgid "This exercise is locked by gradebook."
 msgstr "Ova vježba je zaključana knjigom ocjena."
 
-msgid "Assign users to URLs from CSV"
-msgstr "Dodijelite korisnike URL-ovima iz CSV-a"
-
-msgid "Remove users from URLs with a CSV file"
-msgstr "Uklonite korisnike s URL-ova pomoću CSV datoteke"
-
 msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
 msgstr "Učitajte CSV datoteku s dva stupca: korisničko ime i url. Svaki url mora počinjati s https:// i završavati s /. Postojeći dodjeljivanja neće biti uklonjena."
 
@@ -47292,9 +46803,6 @@ msgstr "Slack kanal"
 
 msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
 msgstr "ID kanala (npr. C0123456789) za obavijesti ovog tečaja. Ostavite prazno za korištenje kanala platforme. Prvo pozovite Slack aplikaciju u kanal."
-
-msgid "this password  is too simple. Use a pass like this"
-msgstr "ova zaporka je prejednostavna. Koristite neku poput"
 
 msgid "This version will be restored. The current content stays in the history."
 msgstr "Ova verzija bit će vraćena. Trenutni sadržaj ostaje u povijesti."

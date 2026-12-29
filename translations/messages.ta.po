@@ -12244,9 +12244,6 @@ msgstr "பாட தகவல்"
 msgid "No additional fields will be exported"
 msgstr "ஏதும் கூடுதல் களங்கள் ஏற்றுமதி செய்யப்படாது"
 
-msgid "Time in course"
-msgstr "பாடத்தில் நேரம்"
-
 msgid "Average of all learners in all courses"
 msgstr "அனைத்து பாடநூல்களில் உள்ள அனைத்து கற்றவர்களின் சராசரி"
 
@@ -15309,9 +15306,6 @@ msgstr "மனித வள மேலாளருக்கு ஒதுக்க
 
 msgid "Assign courses to %s"
 msgstr "%s க்கு பாடங்களை ஒதுக்கீடு செய்யவும்"
-
-msgid "List of sessions on the platform"
-msgstr "தளத்தில் உள்ள அமர்வுகள் பட்டியல்"
 
 msgid "Assign sessions to Human Resources manager"
 msgstr "மனித வள மேலாளருக்கு அமர்வுகளை ஒதுக்கீடு செய்யவும்"
@@ -27400,12 +27394,6 @@ msgstr "இடது"
 msgid "Right"
 msgstr "வலது"
 
-msgid "Month"
-msgstr "மாதம்"
-
-msgid "Week"
-msgstr "வாரம்"
-
 msgid "Icons text"
 msgstr "படத்தோற்றங்கள் உரை"
 
@@ -27456,9 +27444,6 @@ msgstr "மதிப்பெண் சதவீதம்"
 
 msgid "Score div percent"
 msgstr "மதிப்பெண் பகுதி சதவீதம்"
-
-msgid "Exercise and learning path"
-msgstr "ப் பயிற்சி மற்றும் கற்றல் பாதை"
 
 msgid "Hide catalogue"
 msgstr "பட்டியலை மறை"
@@ -27528,9 +27513,6 @@ msgstr "சாமிலோ LMS"
 
 msgid "No course sessions for this user"
 msgstr "இந்த பயனருக்கு படிப்பு அமர்வுகள் இல்லை"
-
-msgid "The attempted oral questions are %s"
-msgstr "முயற்சி செய்யப்பட்ட வாய் கேள்விகள் %s"
 
 msgid "Configure Chamilo colors"
 msgstr "Chamilo நிறங்களை அமைக்க"
@@ -27718,14 +27700,8 @@ msgstr "படி 1 - நிறுவல் மொழி"
 msgid "Please select installation language"
 msgstr "நிறுவல் மொழியை தேர்ந்தெடுக்கவும்"
 
-msgid "Cannot find your language in the list? Contact us at info@chamilo.org to contribute as a translator."
-msgstr "பட்டியலில் உங்கள் மொழியைக் கண்டுபிடிக்க முடியவில்லையா? மொழிபெயர்ப்பாளராக பங்களிக்க info@chamilo.org இல் தொடர்பு கொள்ளுங்கள்."
-
 msgid "Step 2 - Requirements"
 msgstr "படி 2 - தேவைகள்"
-
-msgid "Please read the following requirements thoroughly."
-msgstr "கீழ்வரும் தேவைகளை முழுமையாக படிக்கவும்."
 
 msgid "For more details %s"
 msgstr "மேலும் விவரங்களுக்கு %s"
@@ -27840,9 +27816,6 @@ msgstr "மாதங்களுக்கு திரும்பு"
 
 msgid "User registrations by creator"
 msgstr "படைப்பாளியின்படி பயனர் பதிவுகள்"
-
-msgid "Tools access"
-msgstr "கருவிகளை அணுகல்"
 
 msgid "Courses count"
 msgstr "பாடநூல்கள் எண்ணிக்கை"
@@ -28372,9 +28345,6 @@ msgstr "உறுதிப்படுத்தல்"
 msgid "Days"
 msgstr "நாட்கள்"
 
-msgid "Notification to remind the event"
-msgstr "நிகழ்வை நினைவூட்டும் அறிவிப்பு"
-
 msgid "Checking push subscription..."
 msgstr "புஷ் சந்தா சரிபார்க்கப்படுகிறது..."
 
@@ -28554,9 +28524,6 @@ msgstr "சோதனை மின்னஞ்சலின் இலக்கு"
 
 msgid "A database with the same name already exists. It will be deleted."
 msgstr "அதே பெயரைக் கொண்ட தரவுத்தளம் ஏற்கனவே உள்ளது. அது நீக்கப்படும்."
-
-msgid "Dear user"
-msgstr "அன்புள்ள பயனர்"
 
 msgid "You are about to start using one of the best Open Source e-learning platforms on the market. Like many other Open Source projects, Chamilo is backed up by a large community of students, teachers, developers, content creators and businesses who would like to promote the project better."
 msgstr "நீங்கள் சந்தையில் உள்ள சிறந்த ஓப்பன் சோர்ஸ் இ-கல்வி தளங்களில் ஒன்றைப் பயன்படுத்த தொடங்க இருக்கிறீர்கள். பல மற்ற ஓப்பன் சோர்ஸ் திட்டங்களைப் போலவே, Chamilo மாணவர்கள், ஆசிரியர்கள், உருவாக்குநர்கள், உள்ளடக்க உருவாக்குநர்கள் மற்றும் திட்டத்தைச் சிறப்பாக ஊக்குவிக்க விரும்பும் வணிகங்களின் பெரிய சமூகத்தால் ஆதரிக்கப்படுகிறது."
@@ -28827,9 +28794,6 @@ msgstr "மதிப்பெண் எடை"
 
 msgid "No invitations or records found"
 msgstr "அழைப்புகள் அல்லது பதிவுகள் எதுவும் கிடைக்கவில்லை"
-
-msgid "Accept invitation"
-msgstr "அழைப்பை ஏற்கவும்"
 
 msgid "Reject invitation"
 msgstr "அழைப்பை நிராகரிக்கவும்"
@@ -29407,9 +29371,6 @@ msgstr "தேர்ந்தெடுக்கப்பட்ட URL-களி�
 msgid "Add users to selected URLs"
 msgstr "தேர்ந்தெடுக்கப்பட்ட URL-களுக்கு பயனர்களை சேர்க்கவும்"
 
-msgid "Search users"
-msgstr "பயனர்களைத் தேடு"
-
 msgid "The user accounts have been unassigned from the URL"
 msgstr "URL இலிருந்து பயனர் கணக்குகள் நீக்கப்பட்டன"
 
@@ -29446,9 +29407,6 @@ msgstr "கட்டாயப் புலங்கள்"
 msgid "%s extension not available"
 msgstr "%s நீட்டி கிடைக்கவில்லை"
 
-msgid "Unknown"
-msgstr "தெரியாத"
-
 msgid "The following users have accessed one or more courses without being officially registered. They generated activity in open courses but are not listed in the course subscription tables."
 msgstr "பின்வரும் பயனர்கள் அதிகாரப்பூர்வமாக பதிவு செய்யப்படாமல் ஒன்று அல்லது அதற்கு மேற்பட்ட பாடங்களை அணுகியுள்ளனர். அவர்கள் திறந்த பாடங்களில் செயல்பாட்டை உருவாக்கியுள்ளனர் ஆனால் பாடப் பதிவு அட்டவணைகளில் பட்டியலிடப்படவில்லை."
 
@@ -29463,9 +29421,6 @@ msgstr "பதிவு ரத்துகள்"
 
 msgid "Subscriptions vs unsubscriptions, by day"
 msgstr "நாள் வாரியாக பதிவுகள் vs பதிவு ரத்துகள்"
-
-msgid "Quarterly report"
-msgstr "காலாண்டு அறிக்கை"
 
 msgid "Course/Session subscriptions, by day"
 msgstr "நாள் வாரியாக பாடம்/அமர்வு பதிவுகள்"
@@ -29860,9 +29815,6 @@ msgstr "URL தேவை"
 msgid "Optional - e.g. ROLE_TEACHER"
 msgstr "விரும்பத்தக்கது - உதா. ROLE_TEACHER"
 
-msgid "Layout template"
-msgstr "அமைப்பு முன்னரே தயாரானது"
-
 msgid "Loading templates..."
 msgstr "முன்னரே தயாரானவற்றை ஏற்றுகிறது..."
 
@@ -29871,9 +29823,6 @@ msgstr "ஒரு முன்னரே தயாரானதை தேர்ந
 
 msgid "Layout templates"
 msgstr "அமைப்பு முன்னரே தயாரானவை"
-
-msgid "Create template"
-msgstr "முன்னரே தயாரானது உருவாக்கு"
 
 msgid "Back to layouts"
 msgstr "அமைப்புகளுக்கு திரும்பு"
@@ -29892,9 +29841,6 @@ msgstr "JSON பார்க்கவும்"
 
 msgid "Layout JSON details"
 msgstr "அமைப்பு JSON விவரங்கள்"
-
-msgid "Confirm deletion"
-msgstr "அழிப்பதை உறுதிப்படுத்தவும்"
 
 msgid "Are you sure you want to delete this template?"
 msgstr "இந்த முன்னரே தயாரானதை நீங்கள் அழிக்க விரும்புகிறீர்களா?"
@@ -29928,9 +29874,6 @@ msgstr "பக்க அமைப்பு விவரங்கள்"
 
 msgid "Loading layout..."
 msgstr "அமைப்பை ஏற்றுகிறது..."
-
-msgid "Page layouts"
-msgstr "பக்க அமைப்புகள்"
 
 msgid "Create layout"
 msgstr "அமைப்பு உருவாக்கு"
@@ -30664,9 +30607,6 @@ msgstr "சின்னம்"
 msgid "Question media"
 msgstr "கேள்வி ஊடகம்"
 
-msgid "Loading..."
-msgstr "ஏற்றுகிறது..."
-
 msgid "ex. localhost"
 msgstr "எ. localhost"
 
@@ -30837,12 +30777,6 @@ msgstr "விருப்பமான தலைப்பு மற்றும�
 
 msgid "Write a short and striking course name, for example: Innovation Management"
 msgstr "குறுகிய மற்றும் கவர்ச்சிகரமான பாடநூல் பெயரை எழுதவும், உதாரணம்: புதுமை மேலாண்மை"
-
-msgid "Show advanced settings"
-msgstr "மேம்பட்ட அமைப்புகளைக் காட்டு"
-
-msgid "Hide advanced settings"
-msgstr "மேம்பட்ட அமைப்புகளை மறை"
 
 msgid "Quality"
 msgstr "தரம்"
@@ -31327,15 +31261,6 @@ msgstr "இந்த உரையாடலை அழிக்க விரும
 msgid "New messages"
 msgstr "புதிய செய்திகள்"
 
-msgid "Hello %s,<br><br>You are registered on %s.<br>You can access your account from <a href=\"%s\">here</a>.<br><br>Your login credentials are:<br>Username: <strong>%s</strong><br>Password: <strong>%s</strong><br><br>Best regards,<br>%s"
-msgstr "வணக்கம் %s,<br><br>நீங்கள் %s இல் பதிவு செய்யப்பட்டுள்ளீர்.<br>உங்கள் கணக்கை <a href=\"%s\">இங்கிருந்து</a> அணுகலாம்.<br><br>உங்கள் உள்நுழைவு சான்றுகள்:<br>பயனர்பெயர்: <strong>%s</strong><br>பாஸ்வர்ட்: <strong>%s</strong><br><br>சிறந்த வாழ்த்துக்கள்,<br>%s"
-
-msgid "You are registered on %s"
-msgstr "நீங்கள் %s இல் பதிவு செய்யப்பட்டுள்ளீர்"
-
-msgid "You have been enrolled in a new course"
-msgstr "உங்களுக்கு ஒரு புதிய பாடத்திட்டத்தில் சேர்க்கப்பட்டுள்ளீர்"
-
 msgid "Hello %s,<br><br>You have been enrolled in a new session: <strong>%s</strong>.<br>You can access your courses from <a href=\"%s\">here</a>.<br><br>Your current active sessions are:<br><ul>%s</ul><br>Best regards,<br>Chamilo"
 msgstr "வணக்கம் %s,<br><br>உங்களுக்கு ஒரு புதிய அமர்வில் சேர்க்கப்பட்டுள்ளீர்: <strong>%s</strong>.<br>உங்கள் பாடங்களை <a href=\"%s\">இங்கிருந்து</a> அணுகலாம்.<br><br>உங்கள் தற்போதைய செயல்படும் அமர்வுகள்:<br><ul>%s</ul><br>சிறந்த வாழ்த்துக்கள்,<br>Chamilo"
 
@@ -31482,9 +31407,6 @@ msgstr "குறிப்பு: யாருக்கும் அனுப்
 
 msgid "Please select at least one recipient (“— Just upload —” or any user)"
 msgstr "குறைந்தது ஒரு பெறுநரைத் தேர்ந்தெடுக்கவும் (“— வெறும் பதிவேற்றம் —” அல்லது எந்த பயனரும்)"
-
-msgid "Sharing"
-msgstr "பகிர்வு"
 
 msgid "Selected files"
 msgstr "தேர்ந்தெடுக்கப்பட்ட கோப்புகள்"
@@ -33280,9 +33202,6 @@ msgstr "மாறுபாட்டைச் சேர்க்கவும்"
 msgid "Editor demo"
 msgstr "திருத்தி நிரலகம்"
 
-msgid "Tool introduction"
-msgstr "கருவி அறிமுகம்"
-
 msgid "Data exchanges"
 msgstr "தரவு பரிமாற்றங்கள்"
 
@@ -33993,9 +33912,6 @@ msgstr "கிடைக்கும் பகுதிகள்"
 
 msgid "Selected paragraph"
 msgstr "தேர்ந்தெடுக்கப்பட்ட பத்தி"
-
-msgid "Destination folder"
-msgstr "இலக்கு கோப்புறை"
 
 msgid "Generate AI media"
 msgstr "AI ஊடகம் உருவாக்கு"
@@ -39880,9 +39796,6 @@ msgstr "அமர்விலிருந்து மூலப் பாடந�
 msgid "Destination courses from session"
 msgstr "அமர்விலிருந்து இலக்குப் பாடநெறிகள்"
 
-msgid "Public access (access authorized to any member of the course)"
-msgstr "பொது அணுகல் (பாடநூலின் எந்த உறுப்பினருக்கும் அனுமதி)"
-
 msgid "Generate %d glossary terms for a course on '%s', each term on a single line, with its definition on the next line and one blank line between each term. Do not add any other formatting for the title nor for the definition."
 msgstr "'%s' பாடநெறிக்கான %d சொற்களஞ்சிய சொற்களை உருவாக்குக; ஒவ்வொரு சொல்லும் தனி வரியில், அடுத்த வரியில் அதன் வரையறை, ஒவ்வொரு சொல்லுக்கும் இடையே ஒரு வெற்று வரி. தலைப்புக்கோ வரையறைக்கோ வேறு எந்த வடிவமைப்பையும் சேர்க்க வேண்டாம்."
 
@@ -41229,9 +41142,6 @@ msgstr "தேர்ந்தெடுத்த உரை"
 
 msgid "Learning technique"
 msgstr "கற்றல் நுட்பம்"
-
-msgid "AI response"
-msgstr "AI பதில்"
 
 msgid "AI request failed."
 msgstr "AI கோரிக்கை தோல்வியுற்றது."
@@ -46392,18 +46302,6 @@ msgstr "பேட்ஜ் சேமிக்கத் தயாராக உள
 msgid "Select an image (upload or Badge Studio) to enable saving."
 msgstr "சேமிப்பை இயக்க ஒரு படத்தைத் தேர்ந்தெடுக்கவும் (பதிவேற்றம் அல்லது Badge Studio)."
 
-msgid "Activities audit"
-msgstr "செயல்பாடுகள் தணிக்கை"
-
-msgid "Important activities"
-msgstr "முக்கிய நடவடிக்கைகள்"
-
-msgid "Data type"
-msgstr "தரவு வகை"
-
-msgid "Reports catalog"
-msgstr "அறிக்கைகள் பட்டியல்"
-
 #: assets/vue/views/admin/ActivitiesAudit.vue
 msgid "Resource"
 msgstr "வளம்"
@@ -46424,18 +46322,6 @@ msgstr "பாதுகாக்கப்பட்ட நிகழ்வு ம�
 msgid "IP addresses are hidden; keyword search excludes event values."
 msgstr "IP முகவரிகள் மறைக்கப்பட்டுள்ளன; முக்கியச் சொல் தேடல் நிகழ்வு மதிப்புகளை விலக்குகிறது."
 
-msgid "Login attempts"
-msgstr "உள்நுழைவு முயற்சிகள்"
-
-msgid "Simple IDS"
-msgstr "எளிய IDS"
-
-msgid "Detection type"
-msgstr "கண்டறிதல் வகை"
-
-msgid "All event types"
-msgstr "எல்லா நிகழ்வு வகைகளும்"
-
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Latest 100 records"
 msgstr "சமீபத்திய 100 பதிவுகள்"
@@ -46451,18 +46337,6 @@ msgstr "முக்கியமான தரவைப் பாதுகாக�
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "IP addresses are hidden."
 msgstr "IP முகவரிகள் மறைக்கப்பட்டுள்ளன."
-
-msgid "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
-msgstr "IDS தற்போது முடக்கப்பட்டுள்ளது. ஸ்கேனிங் செயல்படுத்த .env இல் IDS_ENABLED=true என அமைக்கவும்."
-
-msgid "Events by day (last 7 days)"
-msgstr "நிகழ்வுகள் நாள் வாரியாக (கடைசி 7 நாட்கள்)"
-
-msgid "Events by type (last 30 days)"
-msgstr "நிகழ்வுகள் வகை வாரியாக (கடைசி 30 நாட்கள்)"
-
-msgid "Top attacking IPs (last 30 days)"
-msgstr "சிறந்த தாக்கும் IPகள் (கடைசி 30 நாட்கள்)"
 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Attempts by day (last 7 days)"
@@ -46492,9 +46366,6 @@ msgstr "நாள் வாரியான தனித்துவ IP-கள்
 msgid "Failed attempts"
 msgstr "தோல்வியுற்ற முயற்சிகள்"
 
-msgid "Failed"
-msgstr "தோல்வி"
-
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Unique IPs"
 msgstr "தனித்துவ IP-கள்"
@@ -46509,14 +46380,8 @@ msgstr "இந்தக் கணக்கை அநாமதேயமாக்�
 msgid "Delete this account? The account will be marked as deleted, not permanently erased."
 msgstr "இந்தக் கணக்கை நீக்கவா? கணக்கு நீக்கப்பட்டதாகக் குறிக்கப்படும், நிரந்தரமாக அழிக்கப்படாது."
 
-msgid "Remove legal agreement"
-msgstr "சட்ட ஒப்பந்தத்தை அகற்றவும்"
-
 msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
 msgstr "சட்ட ஒப்பந்தத்தையும் அதன் திரும்பப் பெறும் கோரிக்கையையும் அகற்றவா? பிற கணக்கு அகற்றல் கோரிக்கைகள் வைக்கப்படும்."
-
-msgid "Request type"
-msgstr "கோரிக்கை வகை"
 
 msgid "Requests for users shared with other portals are restricted to global administrators."
 msgstr "பிற போர்டல்களுடன் பகிரப்பட்ட பயனர்களுக்கான கோரிக்கைகள் உலகளாவிய நிர்வாகிகளுக்கு மட்டுமே."
@@ -46527,26 +46392,8 @@ msgstr "மறக்கப்படும் உரிமை"
 msgid "The request could not be processed. It may have changed or the action may be restricted."
 msgstr "கோரிக்கையைச் செயலாக்க முடியவில்லை. அது மாறியிருக்கலாம் அல்லது செயல் கட்டுப்படுத்தப்பட்டிருக்கலாம்."
 
-msgid "User consent list"
-msgstr "பயனர் ஒப்புதல் பட்டியல்"
-
-msgid "%count% file(s) could not be read (permissions) and were skipped."
-msgstr "%count% கோப்பு(கள்) படிக்க முடியவில்லை (அனுமதிகள்) மற்றும் தவிர்க்கப்பட்டன."
-
 msgid "A full scan can take several minutes."
 msgstr "முழு ஸ்கேன் பல நிமிடங்கள் எடுக்கலாம்."
-
-msgid "A previous scan (started at %date%) was interrupted before it finished — the process is no longer running. You can safely start a new one."
-msgstr "முந்தைய ஸ்கேன் (%date% இல் தொடங்கியது) முடிவடைவதற்கு முன் குறுக்கிடப்பட்டது — செயல்முறை இனி இயங்கவில்லை. நீங்கள் பாதுகாப்பாக புதியதைத் தொடங்கலாம்."
-
-msgid "A scan is currently running (started at %date%). A full scan can take several minutes; this page can be safely reloaded to check progress."
-msgstr "தற்போது ஒரு ஸ்கேன் இயங்குகிறது (%date% இல் தொடங்கியது). ஒரு முழு ஸ்கேன் பல நிமிடங்கள் ஆகலாம்; முன்னேற்றத்தைச் சரிபார்க்க இந்தப் பக்கத்தைப் பாதுகாப்பாக மீண்டும் ஏற்றலாம்."
-
-msgid "Alert history"
-msgstr "எச்சரிக்கை வரலாறு"
-
-msgid "Alerting is currently paused for maintenance. It will automatically resume at %date%."
-msgstr "எச்சரிக்கை தற்போது பராமரிப்புக்காக இடைநிறுத்தப்பட்டுள்ளது. இது தானாகவே %date% இல் மீண்டும் தொடங்கும்."
 
 msgid "Are you sure you want to reset the selected users passwords?"
 msgstr "தேர்ந்தெடுக்கப்பட்ட பயனர்களின் கடவுச்சொற்களை மீட்டமைக்க விரும்புகிறீர்களா?"
@@ -46560,71 +46407,17 @@ msgstr "இந்தச் செயல்பாட்டை மீண்டு�
 msgid "Commonly used password detected"
 msgstr "பொதுவாகப் பயன்படுத்தப்படும் கடவுச்சொல் கண்டறியப்பட்டது"
 
-msgid "Currently processing"
-msgstr "தற்போது செயலாக்கப்படுகிறது"
-
-msgid "E-mail settings need to be configured"
-msgstr "மின்னஞ்சல் அமைப்புகள் கட்டமைக்கப்பட வேண்டும்"
-
-msgid "Establish new baseline"
-msgstr "புதிய அடிப்படையை நிறுவவும்"
-
-msgid "Every scan that found something, kept even after the drift is resolved or a new baseline is established — unlike the report above, a clean scan or a rebaseline never clears this."
-msgstr "ஏதாவது கண்டறியப்பட்ட ஒவ்வொரு ஸ்கேனும், விலகல் தீர்க்கப்பட்ட பின்னரோ அல்லது புதிய அடிப்படை நிறுவப்பட்ட பின்னரோ கூட வைக்கப்படும் — மேலே உள்ள அறிக்கையைப் போலல்லாமல், தூய்மையான ஸ்கேன் அல்லது மறு அடிப்படை இதை ஒருபோதும் அழிக்காது."
-
-msgid "File integrity"
-msgstr "கோப்பு ஒருமைப்பாடு"
-
-msgid "Files scanned"
-msgstr "ஸ்கேன் செய்யப்பட்ட கோப்புகள்"
-
 msgid "Forced password reset"
 msgstr "கட்டாயக் கடவுச்சொல் மீட்டமைப்பு"
-
-msgid "Git remote changed"
-msgstr "Git தொலைநிலை மாற்றப்பட்டது"
 
 msgid "Invalid user IDs."
 msgstr "செல்லாத பயனர் ID-கள்."
 
-msgid "Last scan"
-msgstr "கடைசி ஸ்கேன்"
-
 msgid "Leave this field empty to scan all active users."
 msgstr "அனைத்து செயலில் உள்ள பயனர்களையும் ஸ்கேன் செய்ய இந்தப் புலத்தை காலியாக விடவும்."
 
-msgid "No alert has been recorded yet."
-msgstr "இதுவரை எந்த எச்சரிக்கையும் பதிவு செய்யப்படவில்லை."
-
-msgid "No baseline existed yet: this scan established one. Changes will be reported starting from the next scan."
-msgstr "இன்னும் அடிப்படை இல்லை: இந்த ஸ்கேன் ஒன்றை நிறுவியது. அடுத்த ஸ்கேனிலிருந்து மாற்றங்கள் அறிவிக்கப்படும்."
-
 msgid "No baseline exists yet. The first scan will establish one."
 msgstr "இன்னும் அடிப்படை இல்லை. முதல் ஸ்கேன் ஒன்றை நிறுவும்."
-
-msgid "No changes detected since the baseline."
-msgstr "அடிப்படையிலிருந்து எந்த மாற்றங்களும் கண்டறியப்படவில்லை."
-
-msgid "No scan has run yet. Run one from here, or from the command line with app:file-integrity:scan."
-msgstr "இன்னும் எந்த ஸ்கேனும் இயக்கப்படவில்லை. இங்கிருந்து அல்லது app:file-integrity:scan கட்டளை வரியுடன் இயக்கவும்."
-
-msgid "Password strength checker"
-msgstr "கடவுச்செய்தி வலிமை சோதகி"
-
-msgid "Password to confirm pausing alerts"
-msgstr "எச்சரிக்கைகளை இடைநிறுத்த உறுதிப்படுத்தும் கடவுச்சொல்"
-
-msgid "Password to confirm the new baseline"
-msgstr "புதிய அடிப்படையை உறுதிப்படுத்தும் கடவுச்சொல்"
-
-msgid "Pause alerting for 1 hour (for maintenance)"
-msgstr "1 மணி நேரத்திற்கு எச்சரிக்கையை இடைநிறுத்தவும் (பராமரிப்புக்காக)"
-
-msgid "Pause for 1 hour"
-msgstr "1 மணி நேரத்திற்கு இடைநிறுத்தவும்"
-
-msgid "Permissions changed"
-msgstr "அனுமதிகள் மாற்றப்பட்டன"
 
 msgid "Request password change"
 msgstr "கடவுச்சொல் மாற்றத்தைக் கோரு"
@@ -46632,44 +46425,20 @@ msgstr "கடவுச்சொல் மாற்றத்தைக் கோ�
 msgid "Run a new scan"
 msgstr "புதிய ஸ்கேன் இயக்கு"
 
-msgid "Run a scan now"
-msgstr "இப்போது ஸ்கேன் இயக்கவும்"
-
 msgid "Run password strength scan"
 msgstr "கடவுச்சொல் வலிமை ஸ்கேன் இயக்கு"
 
 msgid "Scanning passwords..."
 msgstr "கடவுச்சொற்களை ஸ்கேன் செய்கிறது..."
 
-msgid "Schedule the scan from a system crontab, for example"
-msgstr "எடுத்துக்காட்டாக கணினி க்ரான்டேபிலிருந்து ஸ்கேனை திட்டமிடவும்"
-
 msgid "Some users were skipped or the operation failed."
 msgstr "சில பயனர்கள் தவிர்க்கப்பட்டனர் அல்லது செயல்பாடு தோல்வியடைந்தது."
-
-msgid "Stop"
-msgstr "நிறுத்து"
-
-msgid "The Git remote configuration (.git/config) has changed. Verify this was expected."
-msgstr "Git ரிமோட் உள்ளமைவு (.git/config) மாற்றப்பட்டுள்ளது. இது எதிர்பார்க்கப்பட்டதா என சரிபார்க்கவும்."
-
-msgid "The scan stopped early because a subdirectory could not be read (check file permissions). Results below may be partial."
-msgstr "ஒரு துணை அடைவைப் படிக்க முடியாததால் ஸ்கேன் முன்கூட்டியே நிறுத்தப்பட்டது (கோப்பு அனுமதிகளைச் சரிபார்க்கவும்). கீழே உள்ள முடிவுகள் பகுதியாக இருக்கலாம்."
-
-msgid "This entry was truncated at capture time; see the CEF log for the complete list."
-msgstr "பதிவு செய்யும் நேரத்தில் இந்த உள்ளீடு துண்டிக்கப்பட்டது; முழுமையான பட்டியலுக்கு CEF பதிவைப் பார்க்கவும்."
-
-msgid "This report compares the installed files (everything except var/ and .git/, though .git/config is still watched to catch a hijacked remote) against a trusted baseline, to detect unexpected additions, modifications or deletions."
-msgstr "இந்த அறிக்கை நிறுவப்பட்ட கோப்புகளை (var/ மற்றும் .git/ தவிர அனைத்தும், ஆனால் .git/config இன்னும் கண்காணிக்கப்படுகிறது) நம்பகமான அடிப்படையுடன் ஒப்பிடுகிறது, எதிர்பாராத சேர்த்தல்கள், மாற்றங்கள் அல்லது நீக்கங்களைக் கண்டறிய."
 
 msgid "This report lists active users whose current password matches a list of commonly used passwords. The password itself is never displayed."
 msgstr "இந்த அறிக்கை பொதுவாகப் பயன்படுத்தப்படும் கடவுச்சொற்களின் பட்டியலுடன் தற்போதைய கடவுச்சொல் பொருந்தும் செயலில் உள்ள பயனர்களைப் பட்டியலிடுகிறது. கடவுச்சொல் ஒருபோதும் காட்டப்படாது."
 
 msgid "This scan can take time because every active user password has to be checked against a list of commonly used passwords. Passwords are never displayed."
 msgstr "ஒவ்வொரு செயலில் உள்ள பயனர் கடவுச்சொல்லும் பொதுவாகப் பயன்படுத்தப்படும் கடவுச்சொற்களின் பட்டியலுடன் சரிபார்க்கப்பட வேண்டியதால் இந்த ஸ்கேன் நேரம் எடுக்கலாம். கடவுச்சொற்கள் ஒருபோதும் காட்டப்படாது."
-
-msgid "This will trust every current file as correct, including any unreviewed change. Continue?"
-msgstr "இது எந்த மதிப்பாய்வு செய்யப்படாத மாற்றம் உட்பட ஒவ்வொரு தற்போதைய கோப்பையும் சரியானதாக நம்பும். தொடரவா?"
 
 msgid "User IDs to scan"
 msgstr "ஸ்கேன் செய்ய வேண்டிய பயனர் ஐடிகள்"
@@ -46683,17 +46452,8 @@ msgstr "இதுவரை பொதுவாகப் பயன்படுத�
 msgid "Verified users"
 msgstr "சரிபார்க்கப்பட்ட பயனர்கள்"
 
-msgid "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator."
-msgstr "சமீபத்திய அறிக்கையை கீழே மதிப்பாய்வு செய்யலாம். ஸ்கேன் இயக்குதல், எச்சரிக்கையை இடைநிறுத்துதல் அல்லது புதிய அடிப்படையை நிறுவுதல் ஆகியவை உலகளாவிய நிர்வாகி தேவை."
-
-msgid "files"
-msgstr "கோப்புகள்"
-
 msgid "Acronym"
 msgstr "சுருக்கெழுத்து"
-
-msgid "The sum of all values must be 100"
-msgstr "எல்லா மதிப்புகளின் தொகை 100 ஆக இருக்க வேண்டும்"
 
 msgid "This grading model is in use."
 msgstr "இந்த மதிப்பீட்டு மாதிரி பயன்பாட்டில் உள்ளது."
@@ -46746,9 +46506,6 @@ msgstr "தவறான கோரிக்கை அளவுருக்கள�
 msgid "Multilingual HTML documents are not supported by AI editing."
 msgstr "பன்மொழி HTML ஆவணங்கள் AI திருத்தத்தால் ஆதரிக்கப்படவில்லை."
 
-msgid "Next"
-msgstr "அடுத்து"
-
 msgid "No actionable recommendations or document changes found."
 msgstr "செயல்படுத்தக்கூடிய பரிந்துரைகள் அல்லது ஆவண மாற்றங்கள் எதுவும் கிடைக்கவில்லை."
 
@@ -46769,9 +46526,6 @@ msgstr "மதிப்பாய்வு நிலுவையில்"
 
 msgid "Preview available"
 msgstr "முன்னோட்டம் கிடைக்கிறது"
-
-msgid "Previous"
-msgstr "முந்தைய"
 
 msgid "Restore original version"
 msgstr "அசல் பதிப்பை மீட்டெடு"
@@ -46796,12 +46550,6 @@ msgstr "குறைந்தது ஒரு பரிந்துரையை�
 
 msgid "Selected recommendations"
 msgstr "தேர்ந்தெடுக்கப்பட்ட பரிந்துரைகள்"
-
-msgid "Session"
-msgstr "அமர்வு"
-
-msgid "Status"
-msgstr "நிலை"
 
 msgid "The AI analysis could not be completed."
 msgstr "AI பகுப்பாய்வை முடிக்க முடியவில்லை."
@@ -46860,9 +46608,6 @@ msgstr "அசல் ஆவணம்"
 msgid "Proposed document"
 msgstr "முன்மொழியப்பட்ட ஆவணம்"
 
-msgid "Open document"
-msgstr "ஆவணத்தைத் திற"
-
 msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
 msgstr "பகுப்பாய்வு %limit% தனி ஆவணங்களின் கட்டமைக்கப்பட்ட வரம்பை எட்டியது. பிற ஆவணங்கள் சேர்க்கப்படாமல் இருக்கலாம்."
 
@@ -46878,53 +46623,8 @@ msgstr "முறை: TXT (உரை செயலாக்கம்)"
 msgid "Write your question for the AI..."
 msgstr "AI-க்கு உங்கள் கேள்வியை எழுதுங்கள்..."
 
-msgid "Navigation"
-msgstr "இடைவழி"
-
-msgid "Documents"
-msgstr "அலுவல்களம்"
-
-msgid "AI analyzer"
-msgstr "AI பகுப்பாய்வி"
-
-msgid "Course homepage"
-msgstr "பாடத்தின் முகப்பு பக்கம்"
-
-msgid "In progress"
-msgstr "நடைபெறுகிறது"
-
-msgid "Added"
-msgstr "சேர்க்கப்பட்டது"
-
-msgid "Removed"
-msgstr "நீக்கப்பட்டது"
-
 msgid "Mode: unsupported"
 msgstr "முறை: ஆதரிக்கப்படாதது"
-
-msgid "AI provider"
-msgstr "AI வழங்குநர்"
-
-msgid "Prompt"
-msgstr "குறிப்பு"
-
-msgid "Answer"
-msgstr "பதில்"
-
-msgid "Student linking requests"
-msgstr "மாணவர் இணைப்பு கோரிக்கைகள்"
-
-msgid "Linked to student"
-msgstr "மாணவருடன் இணைக்கப்பட்டது"
-
-msgid "Student linking request accepted"
-msgstr "மாணவர் இணைப்பு கோரிக்கை ஏற்றுக்கொள்ளப்பட்டது"
-
-msgid "Student linking request rejected"
-msgstr "மாணவர் இணைப்பு கோரிக்கை நிராகரிக்கப்பட்டது"
-
-msgid "Student link removed"
-msgstr "மாணவர் இணைப்பு நீக்கப்பட்டது"
 
 msgid "This student linking request is no longer available."
 msgstr "இந்த மாணவர் இணைப்பு கோரிக்கை இனி கிடைக்காது."
@@ -46932,167 +46632,26 @@ msgstr "இந்த மாணவர் இணைப்பு கோரிக்
 msgid "This student is already linked to the Human Resources Manager."
 msgstr "இந்த மாணவர் ஏற்கனவே மனித வள மேலாளருடன் இணைக்கப்பட்டுள்ளார்."
 
-msgid "Request linking to student"
-msgstr "மாணவருடன் இணைப்பு கோரு"
-
-msgid "Request linking with student"
-msgstr "மாணவருடன் இணைப்பு கோரவும்"
-
-msgid "Link me to student"
-msgstr "என்னை மாணவருடன் இணைக்கவும்"
-
-msgid "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request."
-msgstr "நிர்வாகிகள் உங்கள் கோரிக்கையை மதிப்பாய்வு செய்து அனுமதிக்க முடியும் என்பதற்காக, இணைப்பு கோருவதற்கு நீங்கள் விரும்பும் மாணவரை தேர்ந்தெடுக்கவும். நிர்வாகி உங்கள் கோரிக்கையை சட்டப்பூர்வமாக ஏற்க முடியும் என்பதை உறுதிப்படுத்த, முதலில் சரியான நிர்வாக நடைமுறைகள் பின்பற்றப்பட்டிருக்க வேண்டும் என்பதை கவனிக்கவும்."
-
-msgid "Linking request added"
-msgstr "இணைப்பு கோரிக்கை சேர்க்கப்பட்டது"
-
 msgid "No new linking requests were needed."
 msgstr "புதிய இணைப்பு கோரிக்கைகள் தேவையில்லை."
 
 msgid "Select no more than 100 students at a time."
 msgstr "ஒரே நேரத்தில் 100 மாணவர்களுக்கு மேல் தேர்ந்தெடுக்க வேண்டாம்."
 
-msgid "Report role matrix"
-msgstr "பங்கு அணி அறிக்கை"
-
-msgid "Report permission categories"
-msgstr "அனுமதி வகைகள் அறிக்கை"
-
-msgid "Permission"
-msgstr "அனுமதி"
-
-msgid "Canonical URL"
-msgstr "நியம URL"
-
-msgid "Legacy URL"
-msgstr "மரபு URL"
-
-msgid "Permission category"
-msgstr "அனுமதி வகை"
-
-msgid "Teachers time report"
-msgstr "ஆசிரியர்கள் நேர அறிக்கை"
-
-msgid "Excel export"
-msgstr "எக்ஸெல் ஏற்றுமதி"
-
 msgid "Invalid date range."
 msgstr "செல்லாத தேதி வரம்பு."
-
-msgid "Time spent between %s and %s"
-msgstr "%s முதல் %s வரையிலான செலவழித்த நேரம்"
-
-msgid "Time report including all courses and sessions, by teacher"
-msgstr "எல்லா பாடநூல்களையும் அமர்வுகளையும் உள்ளடக்கிய நேர அறிக்கை, ஆசிரியரால்"
-
-msgid "Time report for course %s"
-msgstr "பாடநூல் %s க்கான நேர அறிக்கை"
-
-msgid "Time report for session %s"
-msgstr "அமர்வு %s க்கான நேர அறிக்கை"
-
-msgid "Time report for teacher %s"
-msgstr "ஆசிரியருக்கான நேர அறிக்கை %s"
-
-msgid "Tutor"
-msgstr "பயிற்றுவிப்பாளர்"
-
-msgid "Total time"
-msgstr "மொத்த நேரம்"
-
-msgid "Code"
-msgstr "குறியீடு"
-
-msgid "Tutor name"
-msgstr "பயிற்றுவிப்பாளர் பெயர்"
-
-msgid "Time spent in portal"
-msgstr "போர்ட்டலில் செலவழிக்கப்பட்ட நேரம்"
-
-msgid "First login in platform"
-msgstr "தளத்தில் முதல் உள்நுழைவு"
-
-msgid "Latest login in platform"
-msgstr "தளத்தில் சமீபத்திய உள்நுழைவு"
 
 msgid "Number of students"
 msgstr "மாணவர்களின் எண்ணிக்கை"
 
-msgid "Number of works"
-msgstr "பணிகளின் எண்ணிக்கை"
-
-msgid "Last work"
-msgstr "கடைசி பணி"
-
-msgid "h"
-msgstr "மணி"
-
-msgid "Access denied"
-msgstr "அணுகல் மறுக்கப்பட்டது"
-
-msgid "Add"
-msgstr "சேர்க்கவும்"
-
-msgid "An error occurred. Please try again."
-msgstr "ஒரு பிழை ஏற்பட்டது. தயவுசெய்து மீண்டும் முயற்சிக்கவும்."
-
-msgid "Back"
-msgstr "பின்னால்"
-
-msgid "Cancel"
-msgstr "ரத்து செய்"
-
-msgid "Category exists"
-msgstr "பிரிவு ஏற்கனவே உள்ளது"
-
 msgid "Check the gradebook and its dependencies."
 msgstr "தரப்புத்தகம் மற்றும் அதன் சார்புகளைச் சரிபார்க்கவும்."
-
-msgid "Course"
-msgstr "பாடம்"
-
-msgid "Course list"
-msgstr "பாடநூல் பட்டியல்"
-
-msgid "Depends on assessments"
-msgstr "மதிப்பீடுகளைப் பொறுத்தது"
-
-msgid "Detail"
-msgstr "விவரம்"
-
-msgid "Edit"
-msgstr "திருத்து"
-
-msgid "Gradebooks"
-msgstr "மதிப்பெண் புத்தகங்கள்"
-
-msgid "Loading"
-msgstr "ஏற்றுகிறது"
 
 msgid "Mandatory courses"
 msgstr "கட்டாய பாடத்திட்டங்கள்"
 
-msgid "Minimum number of assessments to validate"
-msgstr "சரிபார்க்க குறைந்தபட்ச மதிப்பீடுகள் எண்"
-
-msgid "Name"
-msgstr "பெயர்"
-
 msgid "Name or course code"
 msgstr "பெயர் அல்லது பாடத்திட்டக் குறியீடு"
-
-msgid "No"
-msgstr "இல்லை"
-
-msgid "No results found"
-msgstr "முடிவுகள் எதுவும் இல்லை"
-
-msgid "Not found"
-msgstr "கிடைக்கவில்லை"
-
-msgid "Number of assessments to validate in dependencies"
-msgstr "பொறுப்புகளில் சரிபார்க்க மதிப்பீடுகள் எண்"
 
 msgid "Other courses"
 msgstr "பிற பாடத்திட்டங்கள்"
@@ -47100,59 +46659,17 @@ msgstr "பிற பாடத்திட்டங்கள்"
 msgid "Other courses passed"
 msgstr "தேர்ச்சி பெற்ற பிற பாடத்திட்டங்கள்"
 
-msgid "Passed"
-msgstr "தேர்ச்சி"
-
-msgid "Reset"
-msgstr "மீட்டமை"
-
-msgid "Save"
-msgstr "சேமி"
-
-msgid "Search"
-msgstr "தேடல்"
-
 msgid "The required number exceeds the selected dependencies."
 msgstr "தேவையான எண்ணிக்கை தேர்ந்தெடுக்கப்பட்ட சார்புகளை மீறுகிறது."
 
-msgid "This gradebook has no dependency"
-msgstr "இந்த கிரேட்புக் எந்த சார்பும் இல்லை"
-
-msgid "Update successful"
-msgstr "மாற்றம் வெற்றிகரமாகப் புதுப்பிக்கப்பட்டது"
-
-msgid "Users"
-msgstr "பயனர்கள்"
-
-msgid "Weight"
-msgstr "எடை"
-
-msgid "Yes"
-msgstr "ஆம்"
-
-msgid "Special exports"
-msgstr "சிறப்பு ஏற்றுமதிகள்"
-
-msgid "Special create full backup"
-msgstr "சிறப்பு முழு பேக்-அப் உருவாக்கவும்"
-
-msgid "Special let me select items"
-msgstr "சிறப்பு எனக்கு பொருட்களைத் தேர்ந்தெடுக்க அனுமதிக்கவும்"
-
 msgid "This is a very heavy operation. Run it outside normal usage hours."
 msgstr "இது மிகவும் கனமான செயல்பாடு. சாதாரண பயன்பாட்டு நேரங்களுக்கு வெளியே இயக்கவும்."
-
-msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
-msgstr "வரைவுகளாக உள்ள (வெளியிடப்படாத) ஆவணங்கள் ஏற்றுமதியில் சேர்க்கப்படுகின்றன: அவற்றின் கோப்புப் பெயர் நீட்டிப்புக்கு முன் (#) உடன் முடிகிறது."
 
 msgid "Selecting a session also includes the base course documents."
 msgstr "ஒரு அமர்வைத் தேர்ந்தெடுப்பது அடிப்படை பாடத்திட்ட ஆவணங்களையும் சேர்க்கும்."
 
 msgid "No documents to export."
 msgstr "ஏற்றுமதி செய்ய ஆவணங்கள் இல்லை."
-
-msgid "Create a backup"
-msgstr "நகலை உருவாக்கு"
 
 msgid "Partial score: some answers have not been reviewed yet."
 msgstr "பகுதி மதிப்பெண்: சில பதில்கள் இன்னும் மதிப்பாய்வு செய்யப்படவில்லை."
@@ -47232,12 +46749,6 @@ msgstr "இந்தப் பயிற்சியில் கைமுறை�
 msgid "This exercise is locked by gradebook."
 msgstr "இந்தப் பயிற்சி தரப்புத்தகத்தால் பூட்டப்பட்டுள்ளது."
 
-msgid "Assign users to URLs from CSV"
-msgstr "CSV இலிருந்து URL-களுக்கு பயனர்களை ஒதுக்கீடு செய்"
-
-msgid "Remove users from URLs with a CSV file"
-msgstr "CSV கோப்புடன் URL-களிலிருந்து பயனர்களை அகற்று"
-
 msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
 msgstr "இரண்டு நெடுவரிசைகளுடன் CSV கோப்பைப் பதிவேற்றவும்: username மற்றும் url. ஒவ்வொரு url-ம் https:// இல் தொடங்கி / இல் முடிய வேண்டும். ஏற்கனவே உள்ள ஒதுக்கீடுகள் அகற்றப்படாது."
 
@@ -47291,9 +46802,6 @@ msgstr "Slack சேனல்"
 
 msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
 msgstr "இந்த பாடநெறியின் அறிவிப்புகளுக்கான சேனல் ID (எ.கா. C0123456789). தள சேனலைப் பயன்படுத்த காலியாக விடவும். முதலில் Slack பயன்பாட்டை சேனலுக்கு அழைக்கவும்."
-
-msgid "this password  is too simple. Use a pass like this"
-msgstr "இந்த கடவுச்சொல் மிகவும் எளிமையானது. இப்படி ஒரு கடவுச்சொல் பயன்படுத்தவும்"
 
 msgid "This version will be restored. The current content stays in the history."
 msgstr "இந்த பதிப்பு மீட்டமைக்கப்படும். தற்போதைய உள்ளடக்கம் வரலாற்றில் இருக்கும்."

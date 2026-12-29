@@ -12254,9 +12254,6 @@ msgstr "Informatia cursului"
 msgid "No additional fields will be exported"
 msgstr "Rubricile extra nu au fost exportate"
 
-msgid "Time in course"
-msgstr "Timpul de pregatire(media tuturor timpurilor ale elevilor)"
-
 msgid "Average of all learners in all courses"
 msgstr "Media de toti elevii"
 
@@ -15319,9 +15316,6 @@ msgstr " Listă de utilizatori atribuiti a directorului de resurse umane"
 
 msgid "Assign courses to %s"
 msgstr "Atribuirea cursuri la  %s"
-
-msgid "List of sessions on the platform"
-msgstr "Lista de sesiuni in plataforma"
 
 msgid "Assign sessions to Human Resources manager"
 msgstr "Atribuirea sesiuni a Directorului de  Resurse Umane"
@@ -27415,12 +27409,6 @@ msgstr "Stânga"
 msgid "Right"
 msgstr "Dreapta"
 
-msgid "Month"
-msgstr "Luna"
-
-msgid "Week"
-msgstr "Saptamana"
-
 msgid "Icons text"
 msgstr "Text icoane"
 
@@ -27471,9 +27459,6 @@ msgstr "Procent scor"
 
 msgid "Score div percent"
 msgstr "Scor div procent"
-
-msgid "Exercise and learning path"
-msgstr "Exercițiu și traseu de învățare"
 
 msgid "Hide catalogue"
 msgstr "Ascunde catalog"
@@ -27543,9 +27528,6 @@ msgstr "Chamilo LMS"
 
 msgid "No course sessions for this user"
 msgstr "Nicio sesiune de curs pentru acest utilizator"
-
-msgid "The attempted oral questions are %s"
-msgstr "Intrebarile orale raspunse sunt: %s"
 
 msgid "Configure Chamilo colors"
 msgstr "Configurează culorile Chamilo"
@@ -27733,14 +27715,8 @@ msgstr "Pas 1 - Limbă instalare"
 msgid "Please select installation language"
 msgstr "Vă rugăm să selectați limba de instalare"
 
-msgid "Cannot find your language in the list? Contact us at info@chamilo.org to contribute as a translator."
-msgstr "Este vreo limbă care nu exista în listă? Acceptam contribuțiile noi traduceri! Contact info@chamilo.org"
-
 msgid "Step 2 - Requirements"
 msgstr "Pasul 2 - Cerințe"
-
-msgid "Please read the following requirements thoroughly."
-msgstr "Citeste in intregime"
 
 msgid "For more details %s"
 msgstr "Pentru mai multe detalii %s"
@@ -27855,9 +27831,6 @@ msgstr "Înapoi la luni"
 
 msgid "User registrations by creator"
 msgstr "Înregistrări utilizatori pe creator"
-
-msgid "Tools access"
-msgstr "Acces la unelte"
 
 msgid "Courses count"
 msgstr "Număr cursuri"
@@ -28388,9 +28361,6 @@ msgstr "Confirmare"
 msgid "Days"
 msgstr "Zile"
 
-msgid "Notification to remind the event"
-msgstr "Notificare pentru a aminti evenimentul"
-
 msgid "Checking push subscription..."
 msgstr "Se verifică abonamentul push..."
 
@@ -28570,9 +28540,6 @@ msgstr "Destinația emailului de test"
 
 msgid "A database with the same name already exists. It will be deleted."
 msgstr "O bază de date cu același nume există deja. Va fi ștearsă."
-
-msgid "Dear user"
-msgstr "Stimate utilizator"
 
 msgid "You are about to start using one of the best Open Source e-learning platforms on the market. Like many other Open Source projects, Chamilo is backed up by a large community of students, teachers, developers, content creators and businesses who would like to promote the project better."
 msgstr "Sunteți pe cale să începeți să utilizați una dintre cele mai bune platforme open source de e-learning de pe piață. Ca multe alte proiecte open source, Chamilo este susținută de o mare comunitate de studenți, profesori, dezvoltatori, creatori de conținut și companii care doresc să promoveze proiectul mai bine."
@@ -28843,9 +28810,6 @@ msgstr "Greutate notă"
 
 msgid "No invitations or records found"
 msgstr "Nicio invitație sau înregistrare găsită"
-
-msgid "Accept invitation"
-msgstr "Accepta invitatia"
 
 msgid "Reject invitation"
 msgstr "Respinge invitația"
@@ -29423,9 +29387,6 @@ msgstr "Eliminați utilizatorii din URL-urile selectate"
 msgid "Add users to selected URLs"
 msgstr "Adăugați utilizatori la URL-urile selectate"
 
-msgid "Search users"
-msgstr "Cauta elevi"
-
 msgid "The user accounts have been unassigned from the URL"
 msgstr "Conturile de utilizator au fost eliminate din URL"
 
@@ -29462,9 +29423,6 @@ msgstr "Câmpuri obligatorii"
 msgid "%s extension not available"
 msgstr "Extensia %s nu este disponibilă"
 
-msgid "Unknown"
-msgstr "Necunoscut"
-
 msgid "The following users have accessed one or more courses without being officially registered. They generated activity in open courses but are not listed in the course subscription tables."
 msgstr "Următorii utilizatori au accesat unul sau mai multe cursuri fără a fi înregistrați oficial. Au generat activitate în cursuri deschise, dar nu sunt listați în tabelele de înscriere la curs."
 
@@ -29479,9 +29437,6 @@ msgstr "Anulări de înscriere"
 
 msgid "Subscriptions vs unsubscriptions, by day"
 msgstr "Înscrieri vs anulări de înscriere, pe zi"
-
-msgid "Quarterly report"
-msgstr "Raport trimestrial"
 
 msgid "Course/Session subscriptions, by day"
 msgstr "Înscrieri curs/sesiune, pe zi"
@@ -29876,9 +29831,6 @@ msgstr "URL este obligatoriu"
 msgid "Optional - e.g. ROLE_TEACHER"
 msgstr "Opțional - ex. ROLE_TEACHER"
 
-msgid "Layout template"
-msgstr "Șablon de aspect"
-
 msgid "Loading templates..."
 msgstr "Se încarcă șabloanele..."
 
@@ -29887,9 +29839,6 @@ msgstr "Selectați un șablon"
 
 msgid "Layout templates"
 msgstr "Șabloane de aspect"
-
-msgid "Create template"
-msgstr "Creeaza sablon"
 
 msgid "Back to layouts"
 msgstr "Înapoi la aspecte"
@@ -29908,9 +29857,6 @@ msgstr "Vezi JSON"
 
 msgid "Layout JSON details"
 msgstr "Detalii JSON ale aspectului"
-
-msgid "Confirm deletion"
-msgstr "Confirmă ștergerea"
 
 msgid "Are you sure you want to delete this template?"
 msgstr "Sigur doriți să ștergeți acest șablon?"
@@ -29944,9 +29890,6 @@ msgstr "Detalii aspect pagină"
 
 msgid "Loading layout..."
 msgstr "Se încarcă aspectul..."
-
-msgid "Page layouts"
-msgstr "Aspecte pagină"
 
 msgid "Create layout"
 msgstr "Creează aspect"
@@ -30680,9 +30623,6 @@ msgstr "Insignă"
 msgid "Question media"
 msgstr "Media întrebare"
 
-msgid "Loading..."
-msgstr "Se încarcă..."
-
 msgid "ex. localhost"
 msgstr "ex. localhost"
 
@@ -30853,12 +30793,6 @@ msgstr "Încărcați logo-uri opționale pentru antet și e-mail. Formatul SVG e
 
 msgid "Write a short and striking course name, for example: Innovation Management"
 msgstr "Scrieți un nume de curs scurt și atrăgător, de exemplu: Managementul Inovației"
-
-msgid "Show advanced settings"
-msgstr "Afișați setări avansate"
-
-msgid "Hide advanced settings"
-msgstr "Ascundeți setări avansate"
 
 msgid "Quality"
 msgstr "Calitate"
@@ -31343,15 +31277,6 @@ msgstr "Sunteți sigur că doriți să ștergeți această conversație?"
 msgid "New messages"
 msgstr "Mesaje noi"
 
-msgid "Hello %s,<br><br>You are registered on %s.<br>You can access your account from <a href=\"%s\">here</a>.<br><br>Your login credentials are:<br>Username: <strong>%s</strong><br>Password: <strong>%s</strong><br><br>Best regards,<br>%s"
-msgstr "Salut %s,<br><br>Sunteți înregistrat pe %s.<br>Puteți accesa contul de <a href=\"%s\">aici</a>.<br><br>Datele de autentificare sunt:<br>Nume utilizator: <strong>%s</strong><br>Parolă: <strong>%s</strong><br><br>Toate cele bune,<br>%s"
-
-msgid "You are registered on %s"
-msgstr "Sunteți înregistrat pe %s"
-
-msgid "You have been enrolled in a new course"
-msgstr "Ați fost înscris într-un curs nou"
-
 msgid "Hello %s,<br><br>You have been enrolled in a new session: <strong>%s</strong>.<br>You can access your courses from <a href=\"%s\">here</a>.<br><br>Your current active sessions are:<br><ul>%s</ul><br>Best regards,<br>Chamilo"
 msgstr "Salut %s,<br><br>Ați fost înscris într-o nouă sesiune: <strong>%s</strong>.<br>Puteți accesa cursurile de <a href=\"%s\">aici</a>.<br><br>Sesiunile active curente sunt:<br><ul>%s</ul><br>Toate cele bune,<br>Chamilo"
 
@@ -31498,9 +31423,6 @@ msgstr "Sfat: alegeți „— Doar încărcare —” pentru a stoca fără a tr
 
 msgid "Please select at least one recipient (“— Just upload —” or any user)"
 msgstr "Selectați cel puțin un destinatar („— Doar încărcare —” sau orice utilizator)"
-
-msgid "Sharing"
-msgstr "Partajare"
 
 msgid "Selected files"
 msgstr "Fișiere selectate"
@@ -33296,9 +33218,6 @@ msgstr "Adaugă variație"
 msgid "Editor demo"
 msgstr "Demo editor"
 
-msgid "Tool introduction"
-msgstr "Texte introductive"
-
 msgid "Data exchanges"
 msgstr "Schimburi de date"
 
@@ -34009,9 +33928,6 @@ msgstr "Regiuni disponibile"
 
 msgid "Selected paragraph"
 msgstr "Paragraf selectat"
-
-msgid "Destination folder"
-msgstr "Folder destinație"
 
 msgid "Generate AI media"
 msgstr "Generează media AI"
@@ -39896,9 +39812,6 @@ msgstr "Cursuri de origine din sesiune"
 msgid "Destination courses from session"
 msgstr "Cursuri destinație din sesiune"
 
-msgid "Public access (access authorized to any member of the course)"
-msgstr "Pentru toti membrii cursului"
-
 msgid "Generate %d glossary terms for a course on '%s', each term on a single line, with its definition on the next line and one blank line between each term. Do not add any other formatting for the title nor for the definition."
 msgstr "Generați %d termeni de glosar pentru un curs despre '%s', fiecare termen pe o singură linie, cu definiția pe linia următoare și o linie goală între fiecare termen. Nu adăugați nicio altă formatare pentru titlu sau pentru definiție."
 
@@ -41245,9 +41158,6 @@ msgstr "Text selectat"
 
 msgid "Learning technique"
 msgstr "Tehnică de învățare"
-
-msgid "AI response"
-msgstr "Răspuns AI"
 
 msgid "AI request failed."
 msgstr "Cererea AI a eșuat."
@@ -46408,18 +46318,6 @@ msgstr "Insignă gata de salvare"
 msgid "Select an image (upload or Badge Studio) to enable saving."
 msgstr "Selectați o imagine (încărcare sau Badge Studio) pentru a activa salvarea."
 
-msgid "Activities audit"
-msgstr "Audit al activităților"
-
-msgid "Important activities"
-msgstr "Activitati importante"
-
-msgid "Data type"
-msgstr "Felul de date"
-
-msgid "Reports catalog"
-msgstr "Catalog de rapoarte"
-
 #: assets/vue/views/admin/ActivitiesAudit.vue
 msgid "Resource"
 msgstr "Resursă"
@@ -46440,18 +46338,6 @@ msgstr "Valorile protejate ale evenimentelor sunt omise. Căutarea după cuvinte
 msgid "IP addresses are hidden; keyword search excludes event values."
 msgstr "Adresele IP sunt ascunse; căutarea după cuvinte cheie exclude valorile evenimentelor."
 
-msgid "Login attempts"
-msgstr "Încercări de autentificare"
-
-msgid "Simple IDS"
-msgstr "IDS simplu"
-
-msgid "Detection type"
-msgstr "Tip detecție"
-
-msgid "All event types"
-msgstr "Toate tipurile de evenimente"
-
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Latest 100 records"
 msgstr "Ultimele 100 de înregistrări"
@@ -46467,18 +46353,6 @@ msgstr "URL-urile cererilor, parametrii și conținutul sunt omise pentru a prot
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "IP addresses are hidden."
 msgstr "Adresele IP sunt ascunse."
-
-msgid "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
-msgstr "IDS este în prezent dezactivat. Setați IDS_ENABLED=true în fișierul .env pentru a activa scanarea."
-
-msgid "Events by day (last 7 days)"
-msgstr "Evenimente pe zi (ultimele 7 zile)"
-
-msgid "Events by type (last 30 days)"
-msgstr "Evenimente pe tip (ultimele 30 zile)"
-
-msgid "Top attacking IPs (last 30 days)"
-msgstr "IP-uri de atac principale (ultimele 30 zile)"
 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Attempts by day (last 7 days)"
@@ -46508,9 +46382,6 @@ msgstr "IP-uri unice pe zi (ultimele 30 de zile)"
 msgid "Failed attempts"
 msgstr "Încercări eșuate"
 
-msgid "Failed"
-msgstr "Suspendat"
-
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Unique IPs"
 msgstr "IP-uri unice"
@@ -46525,14 +46396,8 @@ msgstr "Anonimizăm acest cont? Datele personale vor fi modificate ireversibil."
 msgid "Delete this account? The account will be marked as deleted, not permanently erased."
 msgstr "Ștergem acest cont? Contul va fi marcat ca șters, nu șters definitiv."
 
-msgid "Remove legal agreement"
-msgstr "Elimină acordul legal"
-
 msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
 msgstr "Eliminăm acordul legal și cererea de retragere aferentă? Celelalte cereri de eliminare a contului vor fi păstrate."
-
-msgid "Request type"
-msgstr "Tip cerere"
 
 msgid "Requests for users shared with other portals are restricted to global administrators."
 msgstr "Cererile pentru utilizatorii partajați cu alte portaluri sunt restricționate la administratorii globali."
@@ -46543,26 +46408,8 @@ msgstr "Dreptul de a fi uitat"
 msgid "The request could not be processed. It may have changed or the action may be restricted."
 msgstr "Cererea nu a putut fi procesată. Este posibil să se fi modificat sau acțiunea să fie restricționată."
 
-msgid "User consent list"
-msgstr "Lista consimțămintelor utilizatorilor"
-
-msgid "%count% file(s) could not be read (permissions) and were skipped."
-msgstr "%count% fișier(e) nu au putut fi citite (permisiuni) și au fost omise."
-
 msgid "A full scan can take several minutes."
 msgstr "O scanare completă poate dura câteva minute."
-
-msgid "A previous scan (started at %date%) was interrupted before it finished — the process is no longer running. You can safely start a new one."
-msgstr "O scanare anterioară (începută la %date%) a fost întreruptă înainte de a se finaliza — procesul nu mai rulează. Puteți începe în siguranță una nouă."
-
-msgid "A scan is currently running (started at %date%). A full scan can take several minutes; this page can be safely reloaded to check progress."
-msgstr "O scanare este în curs de desfășurare (începută la %date%). O scanare completă poate dura câteva minute; această pagină poate fi reîncărcată în siguranță pentru a verifica progresul."
-
-msgid "Alert history"
-msgstr "Istoric alerte"
-
-msgid "Alerting is currently paused for maintenance. It will automatically resume at %date%."
-msgstr "Alertarea este momentan întreruptă pentru întreținere. Va relua automat la %date%."
 
 msgid "Are you sure you want to reset the selected users passwords?"
 msgstr "Sigur doriți să resetați parolele utilizatorilor selectați?"
@@ -46576,71 +46423,17 @@ msgstr "Verificați raportul curent înainte de a reîncerca această operațiun
 msgid "Commonly used password detected"
 msgstr "Parolă frecvent folosită detectată"
 
-msgid "Currently processing"
-msgstr "Se procesează în prezent"
-
-msgid "E-mail settings need to be configured"
-msgstr "Setările de e-mail trebuie configurate"
-
-msgid "Establish new baseline"
-msgstr "Stabiliți o nouă linie de referință"
-
-msgid "Every scan that found something, kept even after the drift is resolved or a new baseline is established — unlike the report above, a clean scan or a rebaseline never clears this."
-msgstr "Fiecare scanare care a găsit ceva este păstrată chiar și după rezolvarea abaterii sau stabilirea unei noi linii de referință — spre deosebire de raportul de mai sus, o scanare curată sau o reinițializare nu șterge niciodată acest istoric."
-
-msgid "File integrity"
-msgstr "Integritate fișiere"
-
-msgid "Files scanned"
-msgstr "Fișiere scanate"
-
 msgid "Forced password reset"
 msgstr "Resetare forțată a parolei"
-
-msgid "Git remote changed"
-msgstr "Remote Git modificat"
 
 msgid "Invalid user IDs."
 msgstr "ID-uri de utilizator nevalide."
 
-msgid "Last scan"
-msgstr "Ultima scanare"
-
 msgid "Leave this field empty to scan all active users."
 msgstr "Lăsați acest câmp gol pentru a scana toți utilizatorii activi."
 
-msgid "No alert has been recorded yet."
-msgstr "Nu a fost înregistrată nicio alertă încă."
-
-msgid "No baseline existed yet: this scan established one. Changes will be reported starting from the next scan."
-msgstr "Nu exista încă nicio linie de bază: această scanare a stabilit una. Modificările vor fi raportate începând cu următoarea scanare."
-
 msgid "No baseline exists yet. The first scan will establish one."
 msgstr "Nu există încă o bază de referință. Prima scanare va stabili una."
-
-msgid "No changes detected since the baseline."
-msgstr "Nu au fost detectate modificări față de linia de bază."
-
-msgid "No scan has run yet. Run one from here, or from the command line with app:file-integrity:scan."
-msgstr "Nu a fost executată nicio scanare încă. Executați una de aici sau din linia de comandă cu app:file-integrity:scan."
-
-msgid "Password strength checker"
-msgstr "Verificator de putere parolă"
-
-msgid "Password to confirm pausing alerts"
-msgstr "Parolă pentru confirmarea întreruperii alertelor"
-
-msgid "Password to confirm the new baseline"
-msgstr "Parolă pentru confirmarea noii linii de referință"
-
-msgid "Pause alerting for 1 hour (for maintenance)"
-msgstr "Întrerupeți alertarea pentru 1 oră (pentru întreținere)"
-
-msgid "Pause for 1 hour"
-msgstr "Întrerupeți pentru 1 oră"
-
-msgid "Permissions changed"
-msgstr "Permisiuni modificate"
 
 msgid "Request password change"
 msgstr "Solicită schimbarea parolei"
@@ -46648,44 +46441,20 @@ msgstr "Solicită schimbarea parolei"
 msgid "Run a new scan"
 msgstr "Rulează o scanare nouă"
 
-msgid "Run a scan now"
-msgstr "Executați o scanare acum"
-
 msgid "Run password strength scan"
 msgstr "Rulează scanarea puterii parolelor"
 
 msgid "Scanning passwords..."
 msgstr "Se scanează parolele..."
 
-msgid "Schedule the scan from a system crontab, for example"
-msgstr "Programați scanarea dintr-un crontab de sistem, de exemplu"
-
 msgid "Some users were skipped or the operation failed."
 msgstr "Unii utilizatori au fost omisi sau operațiunea a eșuat."
-
-msgid "Stop"
-msgstr "Oprire"
-
-msgid "The Git remote configuration (.git/config) has changed. Verify this was expected."
-msgstr "Configurația remote Git (.git/config) a fost modificată. Verificați dacă acest lucru era așteptat."
-
-msgid "The scan stopped early because a subdirectory could not be read (check file permissions). Results below may be partial."
-msgstr "Scanarea s-a oprit prematur deoarece un subdirector nu a putut fi citit (verificați permisiunile fișierelor). Rezultatele de mai jos pot fi parțiale."
-
-msgid "This entry was truncated at capture time; see the CEF log for the complete list."
-msgstr "Această intrare a fost trunchiată la momentul capturării; consultați jurnalul CEF pentru lista completă."
-
-msgid "This report compares the installed files (everything except var/ and .git/, though .git/config is still watched to catch a hijacked remote) against a trusted baseline, to detect unexpected additions, modifications or deletions."
-msgstr "Acest raport compară fișierele instalate (totul cu excepția var/ și .git/, deși .git/config este totuși monitorizat pentru a detecta o preluare neautorizată a remote-ului) cu o linie de bază de încredere, pentru a detecta adăugări, modificări sau ștergeri neașteptate."
 
 msgid "This report lists active users whose current password matches a list of commonly used passwords. The password itself is never displayed."
 msgstr "Acest raport listează utilizatorii activi a căror parolă curentă se potrivește cu o listă de parole folosite frecvent. Parola în sine nu este niciodată afișată."
 
 msgid "This scan can take time because every active user password has to be checked against a list of commonly used passwords. Passwords are never displayed."
 msgstr "Această scanare poate dura, deoarece parola fiecărui utilizator activ trebuie verificată în raport cu o listă de parole folosite frecvent. Parolele nu sunt niciodată afișate."
-
-msgid "This will trust every current file as correct, including any unreviewed change. Continue?"
-msgstr "Aceasta va considera fiecare fișier curent ca fiind corect, inclusiv orice modificare nerevizuită. Continuați?"
 
 msgid "User IDs to scan"
 msgstr "ID-uri de utilizator de scanat"
@@ -46699,17 +46468,8 @@ msgstr "Utilizatori cu parole folosite frecvent găsiți până acum"
 msgid "Verified users"
 msgstr "Utilizatori verificați"
 
-msgid "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator."
-msgstr "Puteți consulta cel mai recent raport mai jos. Executarea unei scanări, întreruperea alertării sau stabilirea unei noi linii de bază necesită un administrator global."
-
-msgid "files"
-msgstr "fișiere"
-
 msgid "Acronym"
 msgstr "Acronim"
-
-msgid "The sum of all values must be 100"
-msgstr "Suma trebuie sa fie 100"
 
 msgid "This grading model is in use."
 msgstr "Acest model de notare este în uz."
@@ -46762,9 +46522,6 @@ msgstr "Parametri de cerere nevalizi."
 msgid "Multilingual HTML documents are not supported by AI editing."
 msgstr "Documentele HTML multilingve nu sunt acceptate de editarea AI."
 
-msgid "Next"
-msgstr "Următorul"
-
 msgid "No actionable recommendations or document changes found."
 msgstr "Nu s-au găsit recomandări acționabile sau modificări ale documentului."
 
@@ -46785,9 +46542,6 @@ msgstr "În așteptarea revizuirii"
 
 msgid "Preview available"
 msgstr "Previzualizare disponibilă"
-
-msgid "Previous"
-msgstr "Precedent"
 
 msgid "Restore original version"
 msgstr "Restabilește versiunea originală"
@@ -46812,12 +46566,6 @@ msgstr "Selectează cel puțin o recomandare."
 
 msgid "Selected recommendations"
 msgstr "Recomandări selectate"
-
-msgid "Session"
-msgstr "Sesiune"
-
-msgid "Status"
-msgstr "Statutul"
 
 msgid "The AI analysis could not be completed."
 msgstr "Analiza AI nu a putut fi finalizată."
@@ -46876,9 +46624,6 @@ msgstr "Document original"
 msgid "Proposed document"
 msgstr "Document propus"
 
-msgid "Open document"
-msgstr "Deschideti documentul"
-
 msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
 msgstr "Analiza a atins limita configurată de %limit% documente independente. Alte documente pot să nu fi fost incluse."
 
@@ -46894,53 +46639,8 @@ msgstr "Mod: TXT (procesare text)"
 msgid "Write your question for the AI..."
 msgstr "Scrieți întrebarea pentru AI..."
 
-msgid "Navigation"
-msgstr "Navigare"
-
-msgid "Documents"
-msgstr "Documente"
-
-msgid "AI analyzer"
-msgstr "Analizor IA"
-
-msgid "Course homepage"
-msgstr "Pagina principala a cursului"
-
-msgid "In progress"
-msgstr "În derulare"
-
-msgid "Added"
-msgstr "Adaugat"
-
-msgid "Removed"
-msgstr "Eliminat"
-
 msgid "Mode: unsupported"
 msgstr "Mod: neacceptat"
-
-msgid "AI provider"
-msgstr "Furnizor AI"
-
-msgid "Prompt"
-msgstr "Prompt"
-
-msgid "Answer"
-msgstr "Raspuns"
-
-msgid "Student linking requests"
-msgstr "Cereri de legare elevi"
-
-msgid "Linked to student"
-msgstr "Legat de elev"
-
-msgid "Student linking request accepted"
-msgstr "Cerere de legare elev acceptată"
-
-msgid "Student linking request rejected"
-msgstr "Solicitarea de legătură cu studentul respinsă"
-
-msgid "Student link removed"
-msgstr "Legătura cu studentul eliminată"
 
 msgid "This student linking request is no longer available."
 msgstr "Această cerere de asociere a studentului nu mai este disponibilă."
@@ -46948,167 +46648,26 @@ msgstr "Această cerere de asociere a studentului nu mai este disponibilă."
 msgid "This student is already linked to the Human Resources Manager."
 msgstr "Acest student este deja asociat managerului de resurse umane."
 
-msgid "Request linking to student"
-msgstr "Cere legarea la elev"
-
-msgid "Request linking with student"
-msgstr "Solicitare legătură cu studentul"
-
-msgid "Link me to student"
-msgstr "Leagă-mă de student"
-
-msgid "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request."
-msgstr "Selectați studentul căruia doriți să îi solicitați o legătură, astfel încât administratorii să poată revizui și aproba cererea dvs. Rețineți că procedurile administrative corespunzătoare ar trebui urmate mai întâi pentru a asigura că admin-ul poate accepta legal cererea dvs."
-
-msgid "Linking request added"
-msgstr "Cerere de legare adăugată"
-
 msgid "No new linking requests were needed."
 msgstr "Nu au fost necesare cereri noi de asociere."
 
 msgid "Select no more than 100 students at a time."
 msgstr "Selectați cel mult 100 de studenți odată."
 
-msgid "Report role matrix"
-msgstr "Matricea rolurilor din rapoarte"
-
-msgid "Report permission categories"
-msgstr "Categorii de permisiuni pentru rapoarte"
-
-msgid "Permission"
-msgstr "Permisiune"
-
-msgid "Canonical URL"
-msgstr "URL canonic"
-
-msgid "Legacy URL"
-msgstr "URL legacy"
-
-msgid "Permission category"
-msgstr "Categorie de permisiuni"
-
-msgid "Teachers time report"
-msgstr "Raport de timp de profesori"
-
-msgid "Excel export"
-msgstr "Exportati Excel"
-
 msgid "Invalid date range."
 msgstr "Interval de date invalid."
-
-msgid "Time spent between %s and %s"
-msgstr "Timp petrecut între %s și %s"
-
-msgid "Time report including all courses and sessions, by teacher"
-msgstr "Raport timp, inclusiv toate cursurile și sesiuni, de profesor"
-
-msgid "Time report for course %s"
-msgstr "Timp de progres raportarea %s"
-
-msgid "Time report for session %s"
-msgstr "Raport timp sesiuni %s"
-
-msgid "Time report for teacher %s"
-msgstr "Raport de timp profesor %s"
-
-msgid "Tutor"
-msgstr "Tutor"
-
-msgid "Total time"
-msgstr "Timpul total"
-
-msgid "Code"
-msgstr "Codul cursului"
-
-msgid "Tutor name"
-msgstr "Nume tutore"
-
-msgid "Time spent in portal"
-msgstr "Timpul petrecut pe platforma"
-
-msgid "First login in platform"
-msgstr "Prima autentificare în platformă"
-
-msgid "Latest login in platform"
-msgstr "Ultima autentificare în platformă"
 
 msgid "Number of students"
 msgstr "Număr de studenți"
 
-msgid "Number of works"
-msgstr "Număr de lucrări"
-
-msgid "Last work"
-msgstr "Ultima lucrare"
-
-msgid "h"
-msgstr "o"
-
-msgid "Access denied"
-msgstr "Acces interzis"
-
-msgid "Add"
-msgstr "Adauga"
-
-msgid "An error occurred. Please try again."
-msgstr "A apărut o eroare. Vă rugăm să încercați din nou."
-
-msgid "Back"
-msgstr "Inapoi"
-
-msgid "Cancel"
-msgstr "Anuleaza"
-
-msgid "Category exists"
-msgstr "Categoria există"
-
 msgid "Check the gradebook and its dependencies."
 msgstr "Verificați catalogul de note și dependențele sale."
-
-msgid "Course"
-msgstr "Curs"
-
-msgid "Course list"
-msgstr "Lista de cursuri"
-
-msgid "Depends on assessments"
-msgstr "Depinde de evaluări"
-
-msgid "Detail"
-msgstr "Detaliu"
-
-msgid "Edit"
-msgstr "Editeaza"
-
-msgid "Gradebooks"
-msgstr "Cataloage de note"
-
-msgid "Loading"
-msgstr "Incărcand"
 
 msgid "Mandatory courses"
 msgstr "Cursuri obligatorii"
 
-msgid "Minimum number of assessments to validate"
-msgstr "Număr minim de evaluări pentru validare"
-
-msgid "Name"
-msgstr "Numele"
-
 msgid "Name or course code"
 msgstr "Nume sau cod curs"
-
-msgid "No"
-msgstr "Nu"
-
-msgid "No results found"
-msgstr "Nici un rezultat gasit"
-
-msgid "Not found"
-msgstr "Nu a fost găsit"
-
-msgid "Number of assessments to validate in dependencies"
-msgstr "Număr de evaluări de validat în dependențe"
 
 msgid "Other courses"
 msgstr "Alte cursuri"
@@ -47116,59 +46675,17 @@ msgstr "Alte cursuri"
 msgid "Other courses passed"
 msgstr "Alte cursuri promovate"
 
-msgid "Passed"
-msgstr "Aprobat"
-
-msgid "Reset"
-msgstr "Reporniti"
-
-msgid "Save"
-msgstr "Salveaza"
-
-msgid "Search"
-msgstr "Cauta"
-
 msgid "The required number exceeds the selected dependencies."
 msgstr "Numărul necesar depășește dependențele selectate."
 
-msgid "This gradebook has no dependency"
-msgstr "Acest catalog de note nu are dependențe"
-
-msgid "Update successful"
-msgstr "Actualizare corecta"
-
-msgid "Users"
-msgstr "Utilizatori"
-
-msgid "Weight"
-msgstr "Pondere"
-
-msgid "Yes"
-msgstr "Da"
-
-msgid "Special exports"
-msgstr "Exportatii speciale"
-
-msgid "Special create full backup"
-msgstr "Creati exportare speciala completa"
-
-msgid "Special let me select items"
-msgstr "Selectionati componentele"
-
 msgid "This is a very heavy operation. Run it outside normal usage hours."
 msgstr "Aceasta este o operațiune foarte grea. Rulați-o în afara orelor normale de utilizare."
-
-msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
-msgstr "Documentele care sunt ciorne (nepublicate) sunt incluse în export: numele fișierului se termină cu (#) înainte de extensie."
 
 msgid "Selecting a session also includes the base course documents."
 msgstr "Selectarea unei sesiuni include și documentele cursului de bază."
 
 msgid "No documents to export."
 msgstr "Nu există documente de exportat."
-
-msgid "Create a backup"
-msgstr "Faceti o copie de securitate"
 
 msgid "Partial score: some answers have not been reviewed yet."
 msgstr "Punctaj parțial: unele răspunsuri nu au fost încă evaluate."
@@ -47248,12 +46765,6 @@ msgstr "Acest exercițiu nu are nicio întrebare de notat manual."
 msgid "This exercise is locked by gradebook."
 msgstr "Acest exercițiu este blocat de catalogul de note."
 
-msgid "Assign users to URLs from CSV"
-msgstr "Atribuiți utilizatori la URL-uri din CSV"
-
-msgid "Remove users from URLs with a CSV file"
-msgstr "Eliminați utilizatorii din URL-uri cu un fișier CSV"
-
 msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
 msgstr "Încărcați un fișier CSV cu două coloane: username și url. Fiecare url trebuie să înceapă cu https:// și să se termine cu /. Atribuirile existente nu vor fi eliminate."
 
@@ -47307,9 +46818,6 @@ msgstr "Canal Slack"
 
 msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
 msgstr "ID canal (ex. C0123456789) pentru notificările acestui curs. Lăsați gol pentru a folosi canalul platformei. Invitați mai întâi aplicația Slack în canal."
-
-msgid "this password  is too simple. Use a pass like this"
-msgstr "aceasta parola este prea simpla. Foloseste o parola ca aceasta"
 
 msgid "This version will be restored. The current content stays in the history."
 msgstr "Această versiune va fi restaurată. Conținutul curent rămâne în istoric."

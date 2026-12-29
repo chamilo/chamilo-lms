@@ -12309,9 +12309,6 @@ msgstr "コース情報"
 msgid "No additional fields will be exported"
 msgstr "追加フィールドはエクスポートされません"
 
-msgid "Time in course"
-msgstr "コースの時間"
-
 msgid "Average of all learners in all courses"
 msgstr "すべてのコースのすべての学生の平均"
 
@@ -15374,9 +15371,6 @@ msgstr "人事マネージャーに割り当てられたユーザーリスト"
 
 msgid "Assign courses to %s"
 msgstr "%s にコースを割り当て"
-
-msgid "List of sessions on the platform"
-msgstr "プラットフォーム上のセッション一覧"
 
 msgid "Assign sessions to Human Resources manager"
 msgstr "人事担当マネージャーにセッションを割り当て"
@@ -27465,12 +27459,6 @@ msgstr "左"
 msgid "Right"
 msgstr "右"
 
-msgid "Month"
-msgstr "月"
-
-msgid "Week"
-msgstr "週"
-
 msgid "Icons text"
 msgstr "アイコンにテキストを表示"
 
@@ -27521,9 +27509,6 @@ msgstr "スコアパーセント"
 
 msgid "Score div percent"
 msgstr "スコア除算パーセント"
-
-msgid "Exercise and learning path"
-msgstr "演習と学習パス"
 
 msgid "Hide catalogue"
 msgstr "カタログを非表示"
@@ -27593,9 +27578,6 @@ msgstr "Chamilo LMS"
 
 msgid "No course sessions for this user"
 msgstr "このユーザーのコースセッションはありません"
-
-msgid "The attempted oral questions are %s"
-msgstr "試みた口頭質問は %s です"
 
 msgid "Configure Chamilo colors"
 msgstr "Chamiloの色を構成"
@@ -27783,15 +27765,8 @@ msgstr "ステップ 1 - インストール言語"
 msgid "Please select installation language"
 msgstr "インストール言語を選択してください"
 
-msgid "Cannot find your language in the list? Contact us at info@chamilo.org to contribute as a translator."
-msgstr "リストにご使用の言語が見つからない場合は、翻訳者としてのご協力をお願いします"
-"。info@chamilo.orgまでご連絡ください。"
-
 msgid "Step 2 - Requirements"
 msgstr "ステップ 2 - 要件"
-
-msgid "Please read the following requirements thoroughly."
-msgstr "以下の要件をよくお読みください。"
 
 msgid "For more details %s"
 msgstr "詳細は %s"
@@ -27906,9 +27881,6 @@ msgstr "月へ戻る"
 
 msgid "User registrations by creator"
 msgstr "作成者ごとのユーザー登録数"
-
-msgid "Tools access"
-msgstr "ツールアクセス"
 
 msgid "Courses count"
 msgstr "コース数"
@@ -28438,9 +28410,6 @@ msgstr "確認"
 msgid "Days"
 msgstr "日"
 
-msgid "Notification to remind the event"
-msgstr "イベントのリマインダー通知"
-
 msgid "Checking push subscription..."
 msgstr "プッシュ購読をチェック中…"
 
@@ -28620,9 +28589,6 @@ msgstr "テストメールの宛先"
 
 msgid "A database with the same name already exists. It will be deleted."
 msgstr "同じ名前のデータベースが既に存在します。削除されます。"
-
-msgid "Dear user"
-msgstr "ユーザー様"
 
 msgid "You are about to start using one of the best Open Source e-learning platforms on the market. Like many other Open Source projects, Chamilo is backed up by a large community of students, teachers, developers, content creators and businesses who would like to promote the project better."
 msgstr "市場で最高のオープンソース e ラーニングプラットフォームの1つを使用し始めます。他の多くのオープンソースプロジェクトと同様に、Chamilo は学生、教師、開発者、コンテンツ作成者、プロジェクトをより良く推進したい企業からなる大規模なコミュニティによって支えられています。"
@@ -28893,9 +28859,6 @@ msgstr "成績の重み"
 
 msgid "No invitations or records found"
 msgstr "招待や記録が見つかりません"
-
-msgid "Accept invitation"
-msgstr "招待を受け入れる"
 
 msgid "Reject invitation"
 msgstr "招待を拒否"
@@ -29473,9 +29436,6 @@ msgstr "選択したURLからユーザーを削除"
 msgid "Add users to selected URLs"
 msgstr "選択したURLにユーザーを追加"
 
-msgid "Search users"
-msgstr "ユーザーを検索"
-
 msgid "The user accounts have been unassigned from the URL"
 msgstr "ユーザーアカウントがURLから割り当て解除されました"
 
@@ -29512,9 +29472,6 @@ msgstr "必須フィールド"
 msgid "%s extension not available"
 msgstr "%s 拡張機能が利用できません"
 
-msgid "Unknown"
-msgstr "不明"
-
 msgid "The following users have accessed one or more courses without being officially registered. They generated activity in open courses but are not listed in the course subscription tables."
 msgstr "以下のユーザーが正式に登録されていないにもかかわらず、1つ以上のコースにアクセスしました。彼らは公開コースで活動を生成しましたが、コース登録テーブルに記載されていません。"
 
@@ -29529,9 +29486,6 @@ msgstr "退会"
 
 msgid "Subscriptions vs unsubscriptions, by day"
 msgstr "日ごとの登録対退会"
-
-msgid "Quarterly report"
-msgstr "四半期レポート"
 
 msgid "Course/Session subscriptions, by day"
 msgstr "日ごとのコース/セッション登録"
@@ -29926,9 +29880,6 @@ msgstr "URLは必須です"
 msgid "Optional - e.g. ROLE_TEACHER"
 msgstr "オプション - 例: ROLE_TEACHER"
 
-msgid "Layout template"
-msgstr "レイアウトテンプレート"
-
 msgid "Loading templates..."
 msgstr "テンプレートを読み込み中..."
 
@@ -29937,9 +29888,6 @@ msgstr "テンプレートを選択"
 
 msgid "Layout templates"
 msgstr "レイアウトテンプレート"
-
-msgid "Create template"
-msgstr "テンプレートを作成"
 
 msgid "Back to layouts"
 msgstr "レイアウトに戻る"
@@ -29958,9 +29906,6 @@ msgstr "JSONを表示"
 
 msgid "Layout JSON details"
 msgstr "レイアウトJSONの詳細"
-
-msgid "Confirm deletion"
-msgstr "削除の確認"
 
 msgid "Are you sure you want to delete this template?"
 msgstr "このテンプレートを削除してもよろしいですか？"
@@ -29994,9 +29939,6 @@ msgstr "ページレイアウトの詳細"
 
 msgid "Loading layout..."
 msgstr "レイアウトを読み込み中..."
-
-msgid "Page layouts"
-msgstr "ページレイアウト"
 
 msgid "Create layout"
 msgstr "レイアウトを作成"
@@ -30730,9 +30672,6 @@ msgstr "バッジ"
 msgid "Question media"
 msgstr "質問メディア"
 
-msgid "Loading..."
-msgstr "読み込み中…"
-
 msgid "ex. localhost"
 msgstr "例: localhost"
 
@@ -30903,12 +30842,6 @@ msgstr "オプションのヘッダーとメールロゴをアップロードし
 
 msgid "Write a short and striking course name, for example: Innovation Management"
 msgstr "短く印象的なコース名を入力してください。例えば：イノベーション・マネジメント"
-
-msgid "Show advanced settings"
-msgstr "詳細設定を表示"
-
-msgid "Hide advanced settings"
-msgstr "詳細設定を非表示"
 
 msgid "Quality"
 msgstr "品質"
@@ -31393,15 +31326,6 @@ msgstr "この会話をクリアしてもよろしいですか？"
 msgid "New messages"
 msgstr "新しいメッセージ"
 
-msgid "Hello %s,<br><br>You are registered on %s.<br>You can access your account from <a href=\"%s\">here</a>.<br><br>Your login credentials are:<br>Username: <strong>%s</strong><br>Password: <strong>%s</strong><br><br>Best regards,<br>%s"
-msgstr "こんにちは %s、<br><br>%s に登録されました。<br><a href=\"%s\">こちら</a>からアカウントにアクセスできます。<br><br>ログイン情報は以下の通りです：<br>ユーザー名： <strong>%s</strong><br>パスワード： <strong>%s</strong><br><br>よろしくお願いいたします、<br>%s"
-
-msgid "You are registered on %s"
-msgstr "%s に登録されました"
-
-msgid "You have been enrolled in a new course"
-msgstr "新しいコースに登録されました"
-
 msgid "Hello %s,<br><br>You have been enrolled in a new session: <strong>%s</strong>.<br>You can access your courses from <a href=\"%s\">here</a>.<br><br>Your current active sessions are:<br><ul>%s</ul><br>Best regards,<br>Chamilo"
 msgstr "こんにちは %s、<br><br>新しいセッション <strong>%s</strong> に登録されました。<br><a href=\"%s\">こちら</a>からコースにアクセスできます。<br><br>現在アクティブなセッション：<br><ul>%s</ul><br>よろしくお願いいたします、<br>Chamilo"
 
@@ -31548,9 +31472,6 @@ msgstr "ヒント：「— ただアップロード —」を選択すると、�
 
 msgid "Please select at least one recipient (“— Just upload —” or any user)"
 msgstr "少なくとも1つの受信者を選択してください（「— アップロードのみ —」または任意のユーザー）"
-
-msgid "Sharing"
-msgstr "共有"
 
 msgid "Selected files"
 msgstr "選択したファイル"
@@ -33346,9 +33267,6 @@ msgstr "バリエーションを追加"
 msgid "Editor demo"
 msgstr "エディターのデモ"
 
-msgid "Tool introduction"
-msgstr "ツールの概要"
-
 msgid "Data exchanges"
 msgstr "データ交換"
 
@@ -34059,9 +33977,6 @@ msgstr "利用可能な領域"
 
 msgid "Selected paragraph"
 msgstr "選択された段落"
-
-msgid "Destination folder"
-msgstr "対象フォルダー"
 
 msgid "Generate AI media"
 msgstr "AIメディアを生成"
@@ -39946,9 +39861,6 @@ msgstr "セッションの元コース"
 msgid "Destination courses from session"
 msgstr "セッションの先コース"
 
-msgid "Public access (access authorized to any member of the course)"
-msgstr "パブリックアクセス（コースメンバーは誰でもアクセス可能）"
-
 msgid "Generate %d glossary terms for a course on '%s', each term on a single line, with its definition on the next line and one blank line between each term. Do not add any other formatting for the title nor for the definition."
 msgstr "コース「%s」用の用語集用語を%d件生成してください。各用語は1行、その定義は次の行に書き、用語ごとに1行空けてください。タイトルや定義にそれ以外の書式は付けないでください。"
 
@@ -41295,9 +41207,6 @@ msgstr "選択したテキスト"
 
 msgid "Learning technique"
 msgstr "学習技法"
-
-msgid "AI response"
-msgstr "AI の応答"
 
 msgid "AI request failed."
 msgstr "AIリクエストに失敗しました。"
@@ -46458,18 +46367,6 @@ msgstr "バッジを保存する準備ができました"
 msgid "Select an image (upload or Badge Studio) to enable saving."
 msgstr "保存を有効にするには、画像を選択してください（アップロードまたはBadge Studio）。"
 
-msgid "Activities audit"
-msgstr "活動監査"
-
-msgid "Important activities"
-msgstr "重要な活動"
-
-msgid "Data type"
-msgstr "データ型"
-
-msgid "Reports catalog"
-msgstr "レポートカタログ"
-
 #: assets/vue/views/admin/ActivitiesAudit.vue
 msgid "Resource"
 msgstr "リソース"
@@ -46490,18 +46387,6 @@ msgstr "保護されたイベント値は省略されます。キーワード検
 msgid "IP addresses are hidden; keyword search excludes event values."
 msgstr "IPアドレスは非表示です。キーワード検索はイベント値を除外します。"
 
-msgid "Login attempts"
-msgstr "ログイン試行回数"
-
-msgid "Simple IDS"
-msgstr "シンプルIDS"
-
-msgid "Detection type"
-msgstr "検出タイプ"
-
-msgid "All event types"
-msgstr "すべてのイベントタイプ"
-
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Latest 100 records"
 msgstr "最新100件の記録"
@@ -46517,18 +46402,6 @@ msgstr "機密データを保護するため、リクエストURL、パラメー
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "IP addresses are hidden."
 msgstr "IPアドレスは非表示です。"
-
-msgid "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
-msgstr "IDSは現在無効です。.envでIDS_ENABLED=trueに設定してスキャンを有効にしてください。"
-
-msgid "Events by day (last 7 days)"
-msgstr "日別イベント (過去7日間)"
-
-msgid "Events by type (last 30 days)"
-msgstr "タイプ別イベント (過去30日間)"
-
-msgid "Top attacking IPs (last 30 days)"
-msgstr "上位攻撃IP (過去30日間)"
 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Attempts by day (last 7 days)"
@@ -46558,9 +46431,6 @@ msgstr "日別の一意なIP（過去30日）"
 msgid "Failed attempts"
 msgstr "失敗した試行"
 
-msgid "Failed"
-msgstr "不合格"
-
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Unique IPs"
 msgstr "一意なIP"
@@ -46575,14 +46445,8 @@ msgstr "このアカウントを匿名化しますか？個人データは元に
 msgid "Delete this account? The account will be marked as deleted, not permanently erased."
 msgstr "このアカウントを削除しますか？アカウントは完全に消去されず、削除済みとしてマークされます。"
 
-msgid "Remove legal agreement"
-msgstr "法的合意を削除"
-
 msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
 msgstr "法的同意とその撤回リクエストを削除しますか？その他のアカウント削除リクエストは保持されます。"
-
-msgid "Request type"
-msgstr "リクエスト種別"
 
 msgid "Requests for users shared with other portals are restricted to global administrators."
 msgstr "他のポータルと共有されているユーザーに関するリクエストは、グローバル管理者に制限されます。"
@@ -46593,26 +46457,8 @@ msgstr "忘れられる権利"
 msgid "The request could not be processed. It may have changed or the action may be restricted."
 msgstr "リクエストを処理できませんでした。内容が変更されたか、操作が制限されている可能性があります。"
 
-msgid "User consent list"
-msgstr "ユーザー同意リスト"
-
-msgid "%count% file(s) could not be read (permissions) and were skipped."
-msgstr "%count% ファイルが読み取れず（権限）、スキップされました。"
-
 msgid "A full scan can take several minutes."
 msgstr "完全スキャンには数分かかることがあります。"
-
-msgid "A previous scan (started at %date%) was interrupted before it finished — the process is no longer running. You can safely start a new one."
-msgstr "以前のスキャン（%date% に開始）が完了前に中断されました — プロセスはすでに実行されていません。新しいスキャンを安全に開始できます。"
-
-msgid "A scan is currently running (started at %date%). A full scan can take several minutes; this page can be safely reloaded to check progress."
-msgstr "スキャンが現在実行中です（%date% に開始）。完全なスキャンには数分かかることがあります。このページは安全に再読み込みして進捗を確認できます。"
-
-msgid "Alert history"
-msgstr "アラート履歴"
-
-msgid "Alerting is currently paused for maintenance. It will automatically resume at %date%."
-msgstr "メンテナンスのためアラートは現在一時停止中です。%date% に自動的に再開されます。"
 
 msgid "Are you sure you want to reset the selected users passwords?"
 msgstr "選択したユーザーのパスワードをリセットしてもよろしいですか？"
@@ -46626,71 +46472,17 @@ msgstr "この操作を再試行する前に、現在のレポートを確認し
 msgid "Commonly used password detected"
 msgstr "よく使われるパスワードが検出されました"
 
-msgid "Currently processing"
-msgstr "現在処理中"
-
-msgid "E-mail settings need to be configured"
-msgstr "メール設定を構成する必要があります"
-
-msgid "Establish new baseline"
-msgstr "新しいベースラインを確立"
-
-msgid "Every scan that found something, kept even after the drift is resolved or a new baseline is established — unlike the report above, a clean scan or a rebaseline never clears this."
-msgstr "何らかの検出があったスキャンはすべて記録され、差異が解消されたり新しいベースラインが設定された後も保持されます — 上記のレポートとは異なり、クリーンなスキャンや再ベースラインによってこの履歴がクリアされることはありません。"
-
-msgid "File integrity"
-msgstr "ファイル整合性"
-
-msgid "Files scanned"
-msgstr "スキャン済みファイル"
-
 msgid "Forced password reset"
 msgstr "強制パスワードリセット"
-
-msgid "Git remote changed"
-msgstr "Git リモートが変更されました"
 
 msgid "Invalid user IDs."
 msgstr "無効なユーザーIDです。"
 
-msgid "Last scan"
-msgstr "最終スキャン"
-
 msgid "Leave this field empty to scan all active users."
 msgstr "すべてのアクティブユーザーをスキャンする場合は、この欄を空のままにしてください。"
 
-msgid "No alert has been recorded yet."
-msgstr "まだアラートは記録されていません。"
-
-msgid "No baseline existed yet: this scan established one. Changes will be reported starting from the next scan."
-msgstr "ベースラインはまだ存在しませんでした。このスキャンでベースラインを確立しました。変更は次回以降のスキャンから報告されます。"
-
 msgid "No baseline exists yet. The first scan will establish one."
 msgstr "ベースラインはまだありません。最初のスキャンで作成されます。"
-
-msgid "No changes detected since the baseline."
-msgstr "ベースライン以降の変更は検出されませんでした。"
-
-msgid "No scan has run yet. Run one from here, or from the command line with app:file-integrity:scan."
-msgstr "まだスキャンが実行されていません。ここから、またはコマンドラインで app:file-integrity:scan を実行してください。"
-
-msgid "Password strength checker"
-msgstr "パスワード強度チェッカー"
-
-msgid "Password to confirm pausing alerts"
-msgstr "アラートの一時停止を確認するパスワード"
-
-msgid "Password to confirm the new baseline"
-msgstr "新しいベースラインを確認するパスワード"
-
-msgid "Pause alerting for 1 hour (for maintenance)"
-msgstr "1時間アラートを一時停止（メンテナンス用）"
-
-msgid "Pause for 1 hour"
-msgstr "1時間一時停止"
-
-msgid "Permissions changed"
-msgstr "権限が変更されました"
 
 msgid "Request password change"
 msgstr "パスワード変更を要求"
@@ -46698,44 +46490,20 @@ msgstr "パスワード変更を要求"
 msgid "Run a new scan"
 msgstr "新しいスキャンを実行"
 
-msgid "Run a scan now"
-msgstr "今すぐスキャンを実行"
-
 msgid "Run password strength scan"
 msgstr "パスワード強度スキャンを実行"
 
 msgid "Scanning passwords..."
 msgstr "パスワードをスキャンしています..."
 
-msgid "Schedule the scan from a system crontab, for example"
-msgstr "システムの crontab からスキャンをスケジュールする例"
-
 msgid "Some users were skipped or the operation failed."
 msgstr "一部のユーザーがスキップされたか、操作に失敗しました。"
-
-msgid "Stop"
-msgstr "停止"
-
-msgid "The Git remote configuration (.git/config) has changed. Verify this was expected."
-msgstr "Gitリモート設定（.git/config）が変更されました。意図した変更か確認してください。"
-
-msgid "The scan stopped early because a subdirectory could not be read (check file permissions). Results below may be partial."
-msgstr "サブディレクトリが読み取れなかったため、スキャンは途中で停止しました。以下の結果は一部のみである可能性があります。"
-
-msgid "This entry was truncated at capture time; see the CEF log for the complete list."
-msgstr "このエントリは取得時に切り詰められました。完全なリストは CEF ログを参照してください。"
-
-msgid "This report compares the installed files (everything except var/ and .git/, though .git/config is still watched to catch a hijacked remote) against a trusted baseline, to detect unexpected additions, modifications or deletions."
-msgstr "このレポートは、インストールされたファイル（var/ と .git/ を除く。ただし .git/config はリモートハイジャックを検知するため監視対象）を信頼できるベースラインと比較し、予期しない追加・変更・削除を検出します。"
 
 msgid "This report lists active users whose current password matches a list of commonly used passwords. The password itself is never displayed."
 msgstr "このレポートは、現在のパスワードがよく使われるパスワードのリストと一致するアクティブユーザーを一覧表示します。パスワード自体は表示されません。"
 
 msgid "This scan can take time because every active user password has to be checked against a list of commonly used passwords. Passwords are never displayed."
 msgstr "すべてのアクティブユーザーのパスワードをよく使われるパスワードのリストと照合する必要があるため、このスキャンには時間がかかることがあります。パスワードは表示されません。"
-
-msgid "This will trust every current file as correct, including any unreviewed change. Continue?"
-msgstr "未確認の変更を含むすべての現在のファイルを正しいものとして信頼します。続行しますか？"
 
 msgid "User IDs to scan"
 msgstr "スキャンするユーザーID"
@@ -46749,17 +46517,8 @@ msgstr "これまでに見つかった、よく使われるパスワードを持
 msgid "Verified users"
 msgstr "検証済みユーザー"
 
-msgid "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator."
-msgstr "最新のレポートは以下で確認できます。スキャンの実行、アラートの停止、または新しいベースラインの確立にはグローバル管理者権限が必要です。"
-
-msgid "files"
-msgstr "ファイル"
-
 msgid "Acronym"
 msgstr "略称"
-
-msgid "The sum of all values must be 100"
-msgstr "すべての値の合計は100でなければなりません"
 
 msgid "This grading model is in use."
 msgstr "この評定モデルは使用中です。"
@@ -46812,9 +46571,6 @@ msgstr "リクエストパラメータが無効です。"
 msgid "Multilingual HTML documents are not supported by AI editing."
 msgstr "多言語HTMLドキュメントはAI編集に対応していません。"
 
-msgid "Next"
-msgstr "次へ"
-
 msgid "No actionable recommendations or document changes found."
 msgstr "実行可能な推奨事項またはドキュメントの変更が見つかりません。"
 
@@ -46835,9 +46591,6 @@ msgstr "レビュー待ち"
 
 msgid "Preview available"
 msgstr "プレビュー利用可能"
-
-msgid "Previous"
-msgstr "前へ"
 
 msgid "Restore original version"
 msgstr "原本のバージョンを復元"
@@ -46862,12 +46615,6 @@ msgstr "少なくとも1つの推奨事項を選択してください。"
 
 msgid "Selected recommendations"
 msgstr "選択した推奨事項"
-
-msgid "Session"
-msgstr "セッション"
-
-msgid "Status"
-msgstr "状態"
 
 msgid "The AI analysis could not be completed."
 msgstr "AI分析を完了できませんでした。"
@@ -46926,9 +46673,6 @@ msgstr "元の文書"
 msgid "Proposed document"
 msgstr "提案された文書"
 
-msgid "Open document"
-msgstr "ドキュメントを開く"
-
 msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
 msgstr "分析が、設定された単独文書の上限 %limit% に達しました。他の文書は含まれていない可能性があります。"
 
@@ -46944,53 +46688,8 @@ msgstr "モード: TXT（テキスト処理）"
 msgid "Write your question for the AI..."
 msgstr "AIへの質問を入力してください..."
 
-msgid "Navigation"
-msgstr "ナビゲーション"
-
-msgid "Documents"
-msgstr "ドキュメント"
-
-msgid "AI analyzer"
-msgstr "AI アナライザー"
-
-msgid "Course homepage"
-msgstr "コースホームページ"
-
-msgid "In progress"
-msgstr "進行中"
-
-msgid "Added"
-msgstr "追加済み"
-
-msgid "Removed"
-msgstr "削除済み"
-
 msgid "Mode: unsupported"
 msgstr "モード: 非対応"
-
-msgid "AI provider"
-msgstr "AIプロバイダ"
-
-msgid "Prompt"
-msgstr "プロンプト"
-
-msgid "Answer"
-msgstr "選択肢"
-
-msgid "Student linking requests"
-msgstr "学生リンクリクエスト"
-
-msgid "Linked to student"
-msgstr "学生にリンク済み"
-
-msgid "Student linking request accepted"
-msgstr "学生リンクリクエストが承認されました"
-
-msgid "Student linking request rejected"
-msgstr "学生リンクリクエストが拒否されました"
-
-msgid "Student link removed"
-msgstr "学生リンクが削除されました"
 
 msgid "This student linking request is no longer available."
 msgstr "この学生の紐付けリクエストは利用できなくなりました。"
@@ -46998,167 +46697,26 @@ msgstr "この学生の紐付けリクエストは利用できなくなりまし
 msgid "This student is already linked to the Human Resources Manager."
 msgstr "この学生はすでに人事マネージャーに紐付けられています。"
 
-msgid "Request linking to student"
-msgstr "学生へのリンクをリクエスト"
-
-msgid "Request linking with student"
-msgstr "学生とのリンクをリクエスト"
-
-msgid "Link me to student"
-msgstr "学生にリンクする"
-
-msgid "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request."
-msgstr "リンクをリクエストしたい学生を選択してください。管理者がレビューして承認します。適切な管理手順が先に実行されていることを確認してください。"
-
-msgid "Linking request added"
-msgstr "リンクリクエストが追加されました"
-
 msgid "No new linking requests were needed."
 msgstr "新しい紐付けリクエストは不要でした。"
 
 msgid "Select no more than 100 students at a time."
 msgstr "一度に選択できる学生は100人までです。"
 
-msgid "Report role matrix"
-msgstr "役割マトリックスレポート"
-
-msgid "Report permission categories"
-msgstr "権限カテゴリレポート"
-
-msgid "Permission"
-msgstr "権限"
-
-msgid "Canonical URL"
-msgstr "正規URL"
-
-msgid "Legacy URL"
-msgstr "レガシーURL"
-
-msgid "Permission category"
-msgstr "権限カテゴリ"
-
-msgid "Teachers time report"
-msgstr "講師の時間報告"
-
-msgid "Excel export"
-msgstr "Excelエクスポート"
-
 msgid "Invalid date range."
 msgstr "日付範囲が無効です。"
-
-msgid "Time spent between %s and %s"
-msgstr "%s から %s までの経過時間"
-
-msgid "Time report including all courses and sessions, by teacher"
-msgstr "すべてのコースとセッションを含む時間レポート、教師別"
-
-msgid "Time report for course %s"
-msgstr "コース %s の時間レポート"
-
-msgid "Time report for session %s"
-msgstr "セッション %s の時間レポート"
-
-msgid "Time report for teacher %s"
-msgstr "教師 %s の時間報告"
-
-msgid "Tutor"
-msgstr "チューター"
-
-msgid "Total time"
-msgstr "合計時間"
-
-msgid "Code"
-msgstr "コース コード"
-
-msgid "Tutor name"
-msgstr "チューター名"
-
-msgid "Time spent in portal"
-msgstr "プラットフォームに費やされた時間"
-
-msgid "First login in platform"
-msgstr "プラットフォームでの初回ログイン"
-
-msgid "Latest login in platform"
-msgstr "プラットフォームでの最新ログイン"
 
 msgid "Number of students"
 msgstr "学生数"
 
-msgid "Number of works"
-msgstr "作品数"
-
-msgid "Last work"
-msgstr "最終作品"
-
-msgid "h"
-msgstr "時"
-
-msgid "Access denied"
-msgstr "アクセスが拒否されました"
-
-msgid "Add"
-msgstr "追加"
-
-msgid "An error occurred. Please try again."
-msgstr "エラーが発生しました。もう一度お試しください。"
-
-msgid "Back"
-msgstr "戻る"
-
-msgid "Cancel"
-msgstr "キャンセル"
-
-msgid "Category exists"
-msgstr "カテゴリが存在します"
-
 msgid "Check the gradebook and its dependencies."
 msgstr "成績表とその依存関係を確認してください。"
-
-msgid "Course"
-msgstr "コース"
-
-msgid "Course list"
-msgstr "コース一覧"
-
-msgid "Depends on assessments"
-msgstr "評価に依存"
-
-msgid "Detail"
-msgstr "詳細"
-
-msgid "Edit"
-msgstr "編集"
-
-msgid "Gradebooks"
-msgstr "成績簿"
-
-msgid "Loading"
-msgstr "読み込み中"
 
 msgid "Mandatory courses"
 msgstr "必須コース"
 
-msgid "Minimum number of assessments to validate"
-msgstr "検証に必要な評価の最小数"
-
-msgid "Name"
-msgstr "叹疚"
-
 msgid "Name or course code"
 msgstr "名称またはコースコード"
-
-msgid "No"
-msgstr "いいえ"
-
-msgid "No results found"
-msgstr "結果が見つかりません"
-
-msgid "Not found"
-msgstr "見つかりません"
-
-msgid "Number of assessments to validate in dependencies"
-msgstr "依存関係で検証に必要な評価の数"
 
 msgid "Other courses"
 msgstr "その他のコース"
@@ -47166,59 +46724,17 @@ msgstr "その他のコース"
 msgid "Other courses passed"
 msgstr "合格したその他のコース"
 
-msgid "Passed"
-msgstr "合格"
-
-msgid "Reset"
-msgstr "リセット"
-
-msgid "Save"
-msgstr "保存"
-
-msgid "Search"
-msgstr "検索"
-
 msgid "The required number exceeds the selected dependencies."
 msgstr "必要な数が、選択された依存関係を超えています。"
 
-msgid "This gradebook has no dependency"
-msgstr "この成績簿には依存関係がありません"
-
-msgid "Update successful"
-msgstr "更新が成功しました"
-
-msgid "Users"
-msgstr "ユーザー"
-
-msgid "Weight"
-msgstr "重み"
-
-msgid "Yes"
-msgstr "はい"
-
-msgid "Special exports"
-msgstr "特別なエクスポート"
-
-msgid "Special create full backup"
-msgstr "特別な完全バックアップ作成"
-
-msgid "Special let me select items"
-msgstr "特別に項目を選択"
-
 msgid "This is a very heavy operation. Run it outside normal usage hours."
 msgstr "これは非常に負荷の高い操作です。通常の利用時間外に実行してください。"
-
-msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
-msgstr "下書き（未公開）の文書もエクスポートに含まれます。ファイル名は拡張子の前に (#) で終わります。"
 
 msgid "Selecting a session also includes the base course documents."
 msgstr "セッションを選択すると、ベースコースの文書も含まれます。"
 
 msgid "No documents to export."
 msgstr "エクスポートする文書がありません。"
-
-msgid "Create a backup"
-msgstr "バックアップを作成"
 
 msgid "Partial score: some answers have not been reviewed yet."
 msgstr "部分点: まだ採点されていない解答があります。"
@@ -47298,12 +46814,6 @@ msgstr "この演習には手動で採点する問題がありません。"
 msgid "This exercise is locked by gradebook."
 msgstr "この演習は成績表によりロックされています。"
 
-msgid "Assign users to URLs from CSV"
-msgstr "CSVからURLにユーザーを割り当て"
-
-msgid "Remove users from URLs with a CSV file"
-msgstr "CSVファイルでURLからユーザーを削除"
-
 msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
 msgstr "ユーザー名とURLの2列からなるCSVファイルをアップロードしてください。各URLはhttps://で始まり、/で終わる必要があります。既存の割り当ては削除されません。"
 
@@ -47357,9 +46867,6 @@ msgstr "Slack チャンネル"
 
 msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
 msgstr "このコースの通知用チャンネル ID（例: C0123456789）。空欄の場合はプラットフォームのチャンネルを使用します。先に Slack アプリをチャンネルに招待してください。"
-
-msgid "this password  is too simple. Use a pass like this"
-msgstr "このパスワードは簡単すぎます。このようなパスワードを使用してください"
 
 msgid "This version will be restored. The current content stays in the history."
 msgstr "この版を復元します。現在の内容は履歴に残ります。"

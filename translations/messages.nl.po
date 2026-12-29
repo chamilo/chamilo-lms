@@ -12286,9 +12286,6 @@ msgstr "Training informatie"
 msgid "No additional fields will be exported"
 msgstr "De extra velden worden niet geëxporteerd"
 
-msgid "Time in course"
-msgstr "Tijd in de cursus"
-
 msgid "Average of all learners in all courses"
 msgstr "Gemiddelde van alle studenten in de cursus"
 
@@ -15355,9 +15352,6 @@ msgstr "Lijst gebruikers toegewezen aan Human Resource Manager"
 
 msgid "Assign courses to %s"
 msgstr "Ken cursussen toe aan %s"
-
-msgid "List of sessions on the platform"
-msgstr "Lijst van sessies op dit platform"
 
 msgid "Assign sessions to Human Resources manager"
 msgstr "Wijs sessies toe aan Human Resource Manager"
@@ -29342,12 +29336,6 @@ msgstr "Links"
 msgid "Right"
 msgstr "Rechts"
 
-msgid "Month"
-msgstr "Maand"
-
-msgid "Week"
-msgstr "Week"
-
 #, fuzzy
 msgid "Icons text"
 msgstr "Icoontekst"
@@ -29399,9 +29387,6 @@ msgstr "Scorepercentage"
 
 msgid "Score div percent"
 msgstr "Score div percent"
-
-msgid "Exercise and learning path"
-msgstr "Oefening en leerpad"
 
 msgid "Hide catalogue"
 msgstr "Catalogus verbergen"
@@ -29480,9 +29465,6 @@ msgstr "Chamilo LMS"
 
 msgid "No course sessions for this user"
 msgstr "Geen cursussessies voor deze gebruiker"
-
-msgid "The attempted oral questions are %s"
-msgstr "De mondelinge vragen die werden geprobeerd zijn %s"
 
 msgid "Configure Chamilo colors"
 msgstr "Configureer Chamilo-kleuren"
@@ -29674,14 +29656,8 @@ msgstr "Stap 1 - Installatietaal"
 msgid "Please select installation language"
 msgstr "Selecteer de installatietaal"
 
-msgid "Cannot find your language in the list? Contact us at info@chamilo.org to contribute as a translator."
-msgstr "Kunt u uw taal niet in de lijst vinden? Neem dan contact met ons op via info@chamilo.org om bij te dragen als vertaler."
-
 msgid "Step 2 - Requirements"
 msgstr "Stap 2 - Vereisten"
-
-msgid "Please read the following requirements thoroughly."
-msgstr "Grondig lezen a.u.b."
 
 msgid "For more details %s"
 msgstr "Voor meer details %s"
@@ -29796,9 +29772,6 @@ msgstr "Terug naar maanden"
 
 msgid "User registrations by creator"
 msgstr "Gebruikersregistraties per maker"
-
-msgid "Tools access"
-msgstr "Toegang tot modules"
 
 msgid "Courses count"
 msgstr "Aantal cursussen"
@@ -30397,9 +30370,6 @@ msgstr "Bevestiging"
 msgid "Days"
 msgstr "Dagen"
 
-msgid "Notification to remind the event"
-msgstr "Melding om het evenement te herinneren"
-
 msgid "Checking push subscription..."
 msgstr "Controle van push-abonnement..."
 
@@ -30608,9 +30578,6 @@ msgstr "Bestemming van test-e-mail"
 msgid "A database with the same name already exists. It will be deleted."
 msgstr ""
 "Er bestaat al een database met dezelfde naam. Deze zal worden verwijderd."
-
-msgid "Dear user"
-msgstr "Beste gebruiker"
 
 msgid "You are about to start using one of the best Open Source e-learning platforms on the market. Like many other Open Source projects, Chamilo is backed up by a large community of students, teachers, developers, content creators and businesses who would like to promote the project better."
 msgstr ""
@@ -30903,9 +30870,6 @@ msgstr "Cijfergewicht"
 
 msgid "No invitations or records found"
 msgstr "Geen uitnodigingen of records gevonden"
-
-msgid "Accept invitation"
-msgstr "Uitnodiging aanvaarden"
 
 msgid "Reject invitation"
 msgstr "Uitnodiging afwijzen"
@@ -31483,9 +31447,6 @@ msgstr "Gebruikers verwijderen uit geselecteerde URL's"
 msgid "Add users to selected URLs"
 msgstr "Gebruikers toevoegen aan geselecteerde URL's"
 
-msgid "Search users"
-msgstr "Zoek cursist"
-
 msgid "The user accounts have been unassigned from the URL"
 msgstr "De gebruikersaccounts zijn uitgeschreven van de URL"
 
@@ -31522,9 +31483,6 @@ msgstr "Verplichte velden"
 msgid "%s extension not available"
 msgstr "%s-extensie niet beschikbaar"
 
-msgid "Unknown"
-msgstr "Onbekend"
-
 msgid "The following users have accessed one or more courses without being officially registered. They generated activity in open courses but are not listed in the course subscription tables."
 msgstr "De volgende gebruikers hebben een of meer cursussen bezocht zonder officieel ingeschreven te zijn. Ze hebben activiteit gegenereerd in open cursussen maar staan niet in de inschrijftabellen van de cursus."
 
@@ -31539,9 +31497,6 @@ msgstr "Uitschrijvingen"
 
 msgid "Subscriptions vs unsubscriptions, by day"
 msgstr "Inschrijvingen vs uitschrijvingen, per dag"
-
-msgid "Quarterly report"
-msgstr "Kwartaalrapport"
 
 msgid "Course/Session subscriptions, by day"
 msgstr "Cursus-/Sessies-inschrijvingen, per dag"
@@ -31936,9 +31891,6 @@ msgstr "URL is verplicht"
 msgid "Optional - e.g. ROLE_TEACHER"
 msgstr "Optioneel - bijv. ROLE_TEACHER"
 
-msgid "Layout template"
-msgstr "Sjabloon voor lay-out"
-
 msgid "Loading templates..."
 msgstr "Sjablonen laden..."
 
@@ -31947,9 +31899,6 @@ msgstr "Selecteer een sjabloon"
 
 msgid "Layout templates"
 msgstr "Lay-out sjablonen"
-
-msgid "Create template"
-msgstr "Sjabloon aanmaken"
 
 msgid "Back to layouts"
 msgstr "Terug naar lay-outs"
@@ -31968,9 +31917,6 @@ msgstr "JSON bekijken"
 
 msgid "Layout JSON details"
 msgstr "Lay-out JSON-details"
-
-msgid "Confirm deletion"
-msgstr "Verwijdering bevestigen"
 
 msgid "Are you sure you want to delete this template?"
 msgstr "Weet u zeker dat u dit sjabloon wilt verwijderen?"
@@ -32004,9 +31950,6 @@ msgstr "Paginalay-out details"
 
 msgid "Loading layout..."
 msgstr "Lay-out laden..."
-
-msgid "Page layouts"
-msgstr "Paginalay-outs"
 
 msgid "Create layout"
 msgstr "Lay-out aanmaken"
@@ -32740,9 +32683,6 @@ msgstr "Badge"
 msgid "Question media"
 msgstr "Vraaggmedia"
 
-msgid "Loading..."
-msgstr "Laden..."
-
 msgid "ex. localhost"
 msgstr "bv. localhost"
 
@@ -32913,12 +32853,6 @@ msgstr "Upload optionele header- en e-mail logos. SVG-formaat is voorkeur. PNG w
 
 msgid "Write a short and striking course name, for example: Innovation Management"
 msgstr "Schrijf een korte en opvallende cursusnaam, bijvoorbeeld: Innovatiemanagement"
-
-msgid "Show advanced settings"
-msgstr "Geavanceerde instellingen tonen"
-
-msgid "Hide advanced settings"
-msgstr "Geavanceerde instellingen verbergen"
 
 msgid "Quality"
 msgstr "Kwaliteit"
@@ -33403,15 +33337,6 @@ msgstr "Weet je zeker dat je dit gesprek wilt wissen?"
 msgid "New messages"
 msgstr "Nieuwe berichten"
 
-msgid "Hello %s,<br><br>You are registered on %s.<br>You can access your account from <a href=\"%s\">here</a>.<br><br>Your login credentials are:<br>Username: <strong>%s</strong><br>Password: <strong>%s</strong><br><br>Best regards,<br>%s"
-msgstr "Hallo %s,<br><br>Je bent geregistreerd op %s.<br>Je kunt je account bereiken via <a href=\"%s\">hier</a>.<br><br>Je inloggegevens zijn:<br>Gebruikersnaam: <strong>%s</strong><br>Wachtwoord: <strong>%s</strong><br><br>Met vriendelijke groet,<br>%s"
-
-msgid "You are registered on %s"
-msgstr "Je bent geregistreerd op %s"
-
-msgid "You have been enrolled in a new course"
-msgstr "Je bent ingeschreven in een nieuwe cursus"
-
 msgid "Hello %s,<br><br>You have been enrolled in a new session: <strong>%s</strong>.<br>You can access your courses from <a href=\"%s\">here</a>.<br><br>Your current active sessions are:<br><ul>%s</ul><br>Best regards,<br>Chamilo"
 msgstr "Hallo %s,<br><br>Je bent ingeschreven in een nieuwe sessie: <strong>%s</strong>.<br>Je kunt je cursussen bereiken via <a href=\"%s\">hier</a>.<br><br>Je huidige actieve sessies zijn:<br><ul>%s</ul><br>Met vriendelijke groet,<br>Chamilo"
 
@@ -33558,9 +33483,6 @@ msgstr "Tip: kies “— Alleen uploaden —” om op te slaan zonder naar ieman
 
 msgid "Please select at least one recipient (“— Just upload —” or any user)"
 msgstr "Selecteer minstens één ontvanger (“— Alleen uploaden —” of een gebruiker)"
-
-msgid "Sharing"
-msgstr "Delen"
 
 msgid "Selected files"
 msgstr "Geselecteerde bestanden"
@@ -35356,9 +35278,6 @@ msgstr "Variatie toevoegen"
 msgid "Editor demo"
 msgstr "Editor-demo"
 
-msgid "Tool introduction"
-msgstr "Introductietekst"
-
 msgid "Data exchanges"
 msgstr "Gegevensuitwisselingen"
 
@@ -36069,9 +35988,6 @@ msgstr "Beschikbare regio's"
 
 msgid "Selected paragraph"
 msgstr "Geselecteerde paragraaf"
-
-msgid "Destination folder"
-msgstr "Bestemmingsmap"
 
 msgid "Generate AI media"
 msgstr "Genereer AI-media"
@@ -41956,9 +41872,6 @@ msgstr "Broncursussen van sessie"
 msgid "Destination courses from session"
 msgstr "Doelcursussen van sessie"
 
-msgid "Public access (access authorized to any member of the course)"
-msgstr "Vrije toegang (vanaf de startpagina, zonder identificatiecode)"
-
 msgid "Generate %d glossary terms for a course on '%s', each term on a single line, with its definition on the next line and one blank line between each term. Do not add any other formatting for the title nor for the definition."
 msgstr "Genereer %d glossariumtermen voor een cursus over '%s', elke term op één regel, met de definitie op de volgende regel en één lege regel tussen elke term. Voeg geen andere opmaak toe voor de titel noch voor de definitie."
 
@@ -43305,9 +43218,6 @@ msgstr "Geselecteerde tekst"
 
 msgid "Learning technique"
 msgstr "Leermethode"
-
-msgid "AI response"
-msgstr "AI-antwoord"
 
 msgid "AI request failed."
 msgstr "AI-verzoek mislukt."
@@ -48468,18 +48378,6 @@ msgstr "Badge klaar om op te slaan"
 msgid "Select an image (upload or Badge Studio) to enable saving."
 msgstr "Selecteer een afbeelding (upload of Badge Studio) om opslaan mogelijk te maken."
 
-msgid "Activities audit"
-msgstr "Activiteitencontrole"
-
-msgid "Important activities"
-msgstr "Belangrijke activiteiten"
-
-msgid "Data type"
-msgstr "Gegevenstype"
-
-msgid "Reports catalog"
-msgstr "Rapportencatalogus"
-
 #: assets/vue/views/admin/ActivitiesAudit.vue
 msgid "Resource"
 msgstr "Bron"
@@ -48500,18 +48398,6 @@ msgstr "Beschermde gebeurteniswaarden worden weggelaten. Zoeken op trefwoord omv
 msgid "IP addresses are hidden; keyword search excludes event values."
 msgstr "IP-adressen zijn verborgen; zoeken op trefwoord sluit gebeurteniswaarden uit."
 
-msgid "Login attempts"
-msgstr "Inlogpogingen"
-
-msgid "Simple IDS"
-msgstr "Eenvoudige IDS"
-
-msgid "Detection type"
-msgstr "Detectietype"
-
-msgid "All event types"
-msgstr "Alle gebeurtenistypen"
-
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Latest 100 records"
 msgstr "Laatste 100 records"
@@ -48527,18 +48413,6 @@ msgstr "Request-URL’s, parameters en payloads worden weggelaten om gevoelige g
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "IP addresses are hidden."
 msgstr "IP-adressen zijn verborgen."
-
-msgid "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
-msgstr "IDS is momenteel uitgeschakeld. Stel IDS_ENABLED=true in uw .env in om scannen te activeren."
-
-msgid "Events by day (last 7 days)"
-msgstr "Gebeurtenissen per dag (afgelopen 7 dagen)"
-
-msgid "Events by type (last 30 days)"
-msgstr "Gebeurtenissen per type (afgelopen 30 dagen)"
-
-msgid "Top attacking IPs (last 30 days)"
-msgstr "Top aanvallende IP's (afgelopen 30 dagen)"
 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Attempts by day (last 7 days)"
@@ -48568,9 +48442,6 @@ msgstr "Unieke IP’s per dag (laatste 30 dagen)"
 msgid "Failed attempts"
 msgstr "Mislukte pogingen"
 
-msgid "Failed"
-msgstr "Mislukt"
-
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Unique IPs"
 msgstr "Unieke IP’s"
@@ -48585,14 +48456,8 @@ msgstr "Dit account anonimiseren? Persoonsgegevens worden onomkeerbaar gewijzigd
 msgid "Delete this account? The account will be marked as deleted, not permanently erased."
 msgstr "Dit account verwijderen? Het account wordt gemarkeerd als verwijderd, niet permanent gewist."
 
-msgid "Remove legal agreement"
-msgstr "Verwijder juridische overeenkomst"
-
 msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
 msgstr "De juridische overeenkomst en het bijbehorende intrekkingsverzoek verwijderen? Andere verzoeken tot accountverwijdering blijven behouden."
-
-msgid "Request type"
-msgstr "Aanvraagtype"
 
 msgid "Requests for users shared with other portals are restricted to global administrators."
 msgstr "Verzoeken voor gebruikers die met andere portals worden gedeeld, zijn beperkt tot globale beheerders."
@@ -48603,26 +48468,8 @@ msgstr "Recht om vergeten te worden"
 msgid "The request could not be processed. It may have changed or the action may be restricted."
 msgstr "Het verzoek kon niet worden verwerkt. Het kan zijn gewijzigd of de actie kan beperkt zijn."
 
-msgid "User consent list"
-msgstr "Gebruikers-toestemmingslijst"
-
-msgid "%count% file(s) could not be read (permissions) and were skipped."
-msgstr "%count% bestand(en) kon(den) niet worden gelezen (rechten) en werd(en) overgeslagen."
-
 msgid "A full scan can take several minutes."
 msgstr "Een volledige scan kan enkele minuten duren."
-
-msgid "A previous scan (started at %date%) was interrupted before it finished — the process is no longer running. You can safely start a new one."
-msgstr "Een vorige scan (gestart op %date%) werd onderbroken voordat deze was voltooid — het proces draait niet meer. U kunt veilig een nieuwe starten."
-
-msgid "A scan is currently running (started at %date%). A full scan can take several minutes; this page can be safely reloaded to check progress."
-msgstr "Er loopt momenteel een scan (gestart op %date%). Een volledige scan kan enkele minuten duren; deze pagina kan veilig worden vernieuwd om de voortgang te controleren."
-
-msgid "Alert history"
-msgstr "Waarschuwingsgeschiedenis"
-
-msgid "Alerting is currently paused for maintenance. It will automatically resume at %date%."
-msgstr "Waarschuwen is momenteel gepauzeerd voor onderhoud. Het wordt automatisch hervat op %date%."
 
 msgid "Are you sure you want to reset the selected users passwords?"
 msgstr "Weet u zeker dat u de wachtwoorden van de geselecteerde gebruikers wilt resetten?"
@@ -48636,71 +48483,17 @@ msgstr "Controleer het huidige rapport voordat u deze bewerking opnieuw probeert
 msgid "Commonly used password detected"
 msgstr "Veelgebruikt wachtwoord gedetecteerd"
 
-msgid "Currently processing"
-msgstr "Momenteel verwerken"
-
-msgid "E-mail settings need to be configured"
-msgstr "E-mailinstellingen moeten worden geconfigureerd"
-
-msgid "Establish new baseline"
-msgstr "Nieuwe baseline vaststellen"
-
-msgid "Every scan that found something, kept even after the drift is resolved or a new baseline is established — unlike the report above, a clean scan or a rebaseline never clears this."
-msgstr "Elke scan die iets vond, wordt bewaard zelfs nadat de afwijking is opgelost of een nieuwe baseline is vastgesteld — in tegenstelling tot het rapport hierboven, wist een schone scan of een nieuwe baseline dit nooit."
-
-msgid "File integrity"
-msgstr "Bestandsintegriteit"
-
-msgid "Files scanned"
-msgstr "Gescande bestanden"
-
 msgid "Forced password reset"
 msgstr "Gedwongen wachtwoordreset"
-
-msgid "Git remote changed"
-msgstr "Git-remote gewijzigd"
 
 msgid "Invalid user IDs."
 msgstr "Ongeldige gebruikers-ID’s."
 
-msgid "Last scan"
-msgstr "Laatste scan"
-
 msgid "Leave this field empty to scan all active users."
 msgstr "Laat dit veld leeg om alle actieve gebruikers te scannen."
 
-msgid "No alert has been recorded yet."
-msgstr "Er is nog geen waarschuwing vastgelegd."
-
-msgid "No baseline existed yet: this scan established one. Changes will be reported starting from the next scan."
-msgstr "Er bestond nog geen baseline: deze scan heeft er een vastgesteld. Wijzigingen worden gerapporteerd vanaf de volgende scan."
-
 msgid "No baseline exists yet. The first scan will establish one."
 msgstr "Er bestaat nog geen basislijn. De eerste scan zal er een vastleggen."
-
-msgid "No changes detected since the baseline."
-msgstr "Geen wijzigingen gedetecteerd sinds de baseline."
-
-msgid "No scan has run yet. Run one from here, or from the command line with app:file-integrity:scan."
-msgstr "Er is nog geen scan uitgevoerd. Voer er een uit vanaf hier of vanaf de opdrachtregel met app:file-integrity:scan."
-
-msgid "Password strength checker"
-msgstr "Wachtwoordsterktemeter"
-
-msgid "Password to confirm pausing alerts"
-msgstr "Wachtwoord om waarschuwingen te pauzeren"
-
-msgid "Password to confirm the new baseline"
-msgstr "Wachtwoord om de nieuwe baseline te bevestigen"
-
-msgid "Pause alerting for 1 hour (for maintenance)"
-msgstr "Waarschuwen 1 uur pauzeren (voor onderhoud)"
-
-msgid "Pause for 1 hour"
-msgstr "1 uur pauzeren"
-
-msgid "Permissions changed"
-msgstr "Rechten gewijzigd"
 
 msgid "Request password change"
 msgstr "Wachtwoordwijziging aanvragen"
@@ -48708,44 +48501,20 @@ msgstr "Wachtwoordwijziging aanvragen"
 msgid "Run a new scan"
 msgstr "Nieuwe scan uitvoeren"
 
-msgid "Run a scan now"
-msgstr "Nu een scan uitvoeren"
-
 msgid "Run password strength scan"
 msgstr "Scan van wachtwoordsterkte uitvoeren"
 
 msgid "Scanning passwords..."
 msgstr "Wachtwoorden scannen..."
 
-msgid "Schedule the scan from a system crontab, for example"
-msgstr "De scan plannen vanuit een systeem-crontab, bijvoorbeeld"
-
 msgid "Some users were skipped or the operation failed."
 msgstr "Sommige gebruikers zijn overgeslagen of de bewerking is mislukt."
-
-msgid "Stop"
-msgstr "Stop"
-
-msgid "The Git remote configuration (.git/config) has changed. Verify this was expected."
-msgstr "De Git-remoteconfiguratie (.git/config) is gewijzigd. Controleer of dit verwacht was."
-
-msgid "The scan stopped early because a subdirectory could not be read (check file permissions). Results below may be partial."
-msgstr "De scan is vroegtijdig gestopt omdat een subdirectory niet kon worden gelezen (controleer bestandsrechten). Resultaten hieronder kunnen onvolledig zijn."
-
-msgid "This entry was truncated at capture time; see the CEF log for the complete list."
-msgstr "Deze vermelding werd afgekapt op het moment van vastlegging; zie het CEF-log voor de volledige lijst."
-
-msgid "This report compares the installed files (everything except var/ and .git/, though .git/config is still watched to catch a hijacked remote) against a trusted baseline, to detect unexpected additions, modifications or deletions."
-msgstr "Dit rapport vergelijkt de geïnstalleerde bestanden (alles behalve var/ en .git/, hoewel .git/config nog steeds wordt bewaakt om een gekaapte remote te detecteren) met een vertrouwde baseline, om onverwachte toevoegingen, wijzigingen of verwijderingen te detecteren."
 
 msgid "This report lists active users whose current password matches a list of commonly used passwords. The password itself is never displayed."
 msgstr "Dit rapport toont actieve gebruikers waarvan het huidige wachtwoord overeenkomt met een lijst van veelgebruikte wachtwoorden. Het wachtwoord zelf wordt nooit weergegeven."
 
 msgid "This scan can take time because every active user password has to be checked against a list of commonly used passwords. Passwords are never displayed."
 msgstr "Deze scan kan tijd kosten omdat elk wachtwoord van actieve gebruikers moet worden gecontroleerd aan de hand van een lijst van veelgebruikte wachtwoorden. Wachtwoorden worden nooit weergegeven."
-
-msgid "This will trust every current file as correct, including any unreviewed change. Continue?"
-msgstr "Dit zal elk huidig bestand vertrouwen als correct, inclusief elke niet-beoordeelde wijziging. Doorgaan?"
 
 msgid "User IDs to scan"
 msgstr "Te scannen gebruikers-ID's"
@@ -48759,17 +48528,8 @@ msgstr "Tot nu toe gevonden gebruikers met veelgebruikte wachtwoorden"
 msgid "Verified users"
 msgstr "Geverifieerde gebruikers"
 
-msgid "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator."
-msgstr "U kunt het laatste rapport hieronder bekijken. Een scan uitvoeren, waarschuwingen pauzeren of een nieuwe baseline vaststellen vereist een globale beheerder."
-
-msgid "files"
-msgstr "bestanden"
-
 msgid "Acronym"
 msgstr "Acroniem"
-
-msgid "The sum of all values must be 100"
-msgstr "De som van alle waarden moet 100 zijn"
 
 msgid "This grading model is in use."
 msgstr "Dit beoordelingsmodel is in gebruik."
@@ -48822,9 +48582,6 @@ msgstr "Ongeldige verzoekparameters."
 msgid "Multilingual HTML documents are not supported by AI editing."
 msgstr "Meertalige HTML-documenten worden niet ondersteund door AI-bewerking."
 
-msgid "Next"
-msgstr "Volgende"
-
 msgid "No actionable recommendations or document changes found."
 msgstr "Geen uitvoerbare aanbevelingen of documentwijzigingen gevonden."
 
@@ -48845,9 +48602,6 @@ msgstr "In afwachting van beoordeling"
 
 msgid "Preview available"
 msgstr "Voorbeeld beschikbaar"
-
-msgid "Previous"
-msgstr "Vorige"
 
 msgid "Restore original version"
 msgstr "Oorspronkelijke versie herstellen"
@@ -48872,12 +48626,6 @@ msgstr "Selecteer ten minste één aanbeveling."
 
 msgid "Selected recommendations"
 msgstr "Geselecteerde aanbevelingen"
-
-msgid "Session"
-msgstr "Sessie"
-
-msgid "Status"
-msgstr "Status"
 
 msgid "The AI analysis could not be completed."
 msgstr "De AI-analyse kon niet worden voltooid."
@@ -48936,9 +48684,6 @@ msgstr "Origineel document"
 msgid "Proposed document"
 msgstr "Voorgesteld document"
 
-msgid "Open document"
-msgstr "Document openen"
-
 msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
 msgstr "De analyse heeft de geconfigureerde limiet van %limit% zelfstandige documenten bereikt. Andere documenten zijn mogelijk niet meegenomen."
 
@@ -48954,53 +48699,8 @@ msgstr "Modus: TXT (tekstverwerking)"
 msgid "Write your question for the AI..."
 msgstr "Schrijf uw vraag voor de AI..."
 
-msgid "Navigation"
-msgstr "Navigatie"
-
-msgid "Documents"
-msgstr "Documenten"
-
-msgid "AI analyzer"
-msgstr "AI-analyzer"
-
-msgid "Course homepage"
-msgstr "Cursus homepage"
-
-msgid "In progress"
-msgstr "In uitvoering"
-
-msgid "Added"
-msgstr "Toegevoegd"
-
-msgid "Removed"
-msgstr "Verwijderd"
-
 msgid "Mode: unsupported"
 msgstr "Modus: niet ondersteund"
-
-msgid "AI provider"
-msgstr "Aanbieder van AI"
-
-msgid "Prompt"
-msgstr "Prompt"
-
-msgid "Answer"
-msgstr "Antwoord"
-
-msgid "Student linking requests"
-msgstr "Leerling koppelingsverzoeken"
-
-msgid "Linked to student"
-msgstr "Gekoppeld aan leerling"
-
-msgid "Student linking request accepted"
-msgstr "Leerling koppelingsverzoek geaccepteerd"
-
-msgid "Student linking request rejected"
-msgstr "Verzoek tot koppeling van leerling afgewezen"
-
-msgid "Student link removed"
-msgstr "Link naar leerling verwijderd"
 
 msgid "This student linking request is no longer available."
 msgstr "Dit verzoek tot studentkoppeling is niet langer beschikbaar."
@@ -49008,171 +48708,26 @@ msgstr "Dit verzoek tot studentkoppeling is niet langer beschikbaar."
 msgid "This student is already linked to the Human Resources Manager."
 msgstr "Deze student is al gekoppeld aan de HR-manager."
 
-msgid "Request linking to student"
-msgstr "Verzoek om koppeling aan leerling"
-
-msgid "Request linking with student"
-msgstr "Verzoek om koppeling met leerling"
-
-msgid "Link me to student"
-msgstr "Link mij naar de leerling"
-
-msgid "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request."
-msgstr ""
-"Selecteer de leerling waarvoor u een link wilt aanvragen, zodat de "
-"beheerders uw verzoek kunnen beoordelen en goedkeuren. Let op dat de juiste "
-"administratieve procedures eerst gevolgd moeten zijn om te zorgen dat de "
-"beheerder uw verzoek wettelijk kan accepteren."
-
-msgid "Linking request added"
-msgstr "Koppelingsverzoek toegevoegd"
-
 msgid "No new linking requests were needed."
 msgstr "Er waren geen nieuwe koppelingsverzoeken nodig."
 
 msgid "Select no more than 100 students at a time."
 msgstr "Selecteer maximaal 100 studenten tegelijk."
 
-msgid "Report role matrix"
-msgstr "Rapportrolmatrix"
-
-msgid "Report permission categories"
-msgstr "Rapportmachtigingcategorieën"
-
-msgid "Permission"
-msgstr "Machtiging"
-
-msgid "Canonical URL"
-msgstr "Canonieke URL"
-
-msgid "Legacy URL"
-msgstr "Legacy-URL"
-
-msgid "Permission category"
-msgstr "Machtigingscategorie"
-
-msgid "Teachers time report"
-msgstr "Leraartijdrapport"
-
-msgid "Excel export"
-msgstr "Excel-export"
-
 msgid "Invalid date range."
 msgstr "Ongeldig datumbereik."
-
-msgid "Time spent between %s and %s"
-msgstr "Tijd doorgebracht tussen %s en %s"
-
-msgid "Time report including all courses and sessions, by teacher"
-msgstr "Tijdrapport voor alle cursussen en sessies, per docent"
-
-msgid "Time report for course %s"
-msgstr "Tijdrapport voor cursus %s"
-
-msgid "Time report for session %s"
-msgstr "Tijdrapport voor sessie %s"
-
-msgid "Time report for teacher %s"
-msgstr "Tijdrapport voor docent %s"
-
-msgid "Tutor"
-msgstr "Begeleider"
-
-msgid "Total time"
-msgstr "Totale tijd"
-
-msgid "Code"
-msgstr "Cursuscode"
-
-msgid "Tutor name"
-msgstr "Naam begeleider"
-
-msgid "Time spent in portal"
-msgstr "Tijd doorgebracht op het platform"
-
-msgid "First login in platform"
-msgstr "Eerste toegang tot platform"
-
-msgid "Latest login in platform"
-msgstr "Meest recente toegang tot platform"
 
 msgid "Number of students"
 msgstr "Aantal studenten"
 
-msgid "Number of works"
-msgstr "Aantal werken"
-
-msgid "Last work"
-msgstr "Laatste werk"
-
-msgid "h"
-msgstr "u"
-
-msgid "Access denied"
-msgstr "Toegang geweigerd"
-
-msgid "Add"
-msgstr "Toevoegen"
-
-msgid "An error occurred. Please try again."
-msgstr "Er is een fout opgetreden. Probeer het opnieuw."
-
-msgid "Back"
-msgstr "Terug"
-
-msgid "Cancel"
-msgstr "Annuleren"
-
-msgid "Category exists"
-msgstr "Categorie bestaat"
-
 msgid "Check the gradebook and its dependencies."
 msgstr "Controleer het cijferboek en de bijbehorende afhankelijkheden."
-
-msgid "Course"
-msgstr "Cursus"
-
-msgid "Course list"
-msgstr "Cursuslijst"
-
-msgid "Depends on assessments"
-msgstr "Afhankelijk van beoordelingen"
-
-msgid "Detail"
-msgstr "Detail"
-
-msgid "Edit"
-msgstr "Wijzigen"
-
-msgid "Gradebooks"
-msgstr "Cijferboeken"
-
-msgid "Loading"
-msgstr "Laden"
 
 msgid "Mandatory courses"
 msgstr "Verplichte cursussen"
 
-msgid "Minimum number of assessments to validate"
-msgstr "Minimum aantal beoordelingen om te valideren"
-
-msgid "Name"
-msgstr "Naam"
-
 msgid "Name or course code"
 msgstr "Naam of cursuscode"
-
-msgid "No"
-msgstr "Nee"
-
-msgid "No results found"
-msgstr "Geen resultaten gevonden"
-
-msgid "Not found"
-msgstr "Niet gevonden"
-
-msgid "Number of assessments to validate in dependencies"
-msgstr "Aantal beoordelingen om te valideren in afhankelijkheden"
 
 msgid "Other courses"
 msgstr "Overige cursussen"
@@ -49180,59 +48735,17 @@ msgstr "Overige cursussen"
 msgid "Other courses passed"
 msgstr "Overige behaalde cursussen"
 
-msgid "Passed"
-msgstr "Geslaagd"
-
-msgid "Reset"
-msgstr "Wissen"
-
-msgid "Save"
-msgstr "Opslaan"
-
-msgid "Search"
-msgstr "Zoeken"
-
 msgid "The required number exceeds the selected dependencies."
 msgstr "Het vereiste aantal overschrijdt de geselecteerde afhankelijkheden."
 
-msgid "This gradebook has no dependency"
-msgstr "Dit puntenboekje heeft geen afhankelijkheid"
-
-msgid "Update successful"
-msgstr "Update is gelukt"
-
-msgid "Users"
-msgstr "Gebruikers"
-
-msgid "Weight"
-msgstr "Gewicht"
-
-msgid "Yes"
-msgstr "Ja"
-
-msgid "Special exports"
-msgstr "Speciale exports"
-
-msgid "Special create full backup"
-msgstr "Maak een volledige backup (speciaal)"
-
-msgid "Special let me select items"
-msgstr "Laat me items selecteren (speciaal)"
-
 msgid "This is a very heavy operation. Run it outside normal usage hours."
 msgstr "Dit is een zeer zware bewerking. Voer deze buiten de normale gebruiksuren uit."
-
-msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
-msgstr "Documenten die concepten zijn (niet gepubliceerd) worden meegenomen in de export: hun bestandsnaam eindigt op (#) vóór de extensie."
 
 msgid "Selecting a session also includes the base course documents."
 msgstr "Het selecteren van een sessie neemt ook de documenten van de basiscursus mee."
 
 msgid "No documents to export."
 msgstr "Geen documenten om te exporteren."
-
-msgid "Create a backup"
-msgstr "Back-up creëren"
 
 msgid "Partial score: some answers have not been reviewed yet."
 msgstr "Gedeeltelijke score: sommige antwoorden zijn nog niet beoordeeld."
@@ -49312,12 +48825,6 @@ msgstr "Deze oefening heeft geen vraag om handmatig te beoordelen."
 msgid "This exercise is locked by gradebook."
 msgstr "Deze oefening is vergrendeld door het cijferboek."
 
-msgid "Assign users to URLs from CSV"
-msgstr "Gebruikers toewijzen aan URL's vanuit CSV"
-
-msgid "Remove users from URLs with a CSV file"
-msgstr "Gebruikers verwijderen uit URL's met een CSV-bestand"
-
 msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
 msgstr "Upload een CSV-bestand met twee kolommen: gebruikersnaam en url. Elke url moet beginnen met https:// en eindigen met /. Bestaande toewijzingen worden niet verwijderd."
 
@@ -49371,9 +48878,6 @@ msgstr "Slack-kanaal"
 
 msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
 msgstr "Kanaal-ID (bijv. C0123456789) voor de meldingen van deze cursus. Laat leeg om het platformkanaal te gebruiken. Nodig de Slack-app eerst uit in het kanaal."
-
-msgid "this password  is too simple. Use a pass like this"
-msgstr "Dit wachtwoord is te eenvoudig. Kies een ander zoals bv."
 
 msgid "This version will be restored. The current content stays in the history."
 msgstr "Deze versie wordt hersteld. De huidige inhoud blijft in de geschiedenis."

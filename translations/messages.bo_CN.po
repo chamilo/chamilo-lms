@@ -12168,9 +12168,6 @@ msgstr "བསློབ་སློབ་གཞུང་དོན་"
 msgid "No additional fields will be exported"
 msgstr "ཕྱིར་འབྲངས་པར་བྱེད་པའི་གཞན་གྱུར་ཆས་མེད་"
 
-msgid "Time in course"
-msgstr ""
-
 msgid "Average of all learners in all courses"
 msgstr "བསློབ་སློབ་ཐམས་ཅད་ཀྱི་སློབ་ཕྱུག་ཐམས་ཅད་ཀྱི་སྙོམས་"
 
@@ -15229,9 +15226,6 @@ msgid "List of users assigned to Human Resources manager"
 msgstr "མི་རིགས་ལས་གཞུང་ལ་སྤྲད་པའི་སྤྱོད་མཁན་ཐོ་གཞུང་"
 
 msgid "Assign courses to %s"
-msgstr ""
-
-msgid "List of sessions on the platform"
 msgstr ""
 
 msgid "Assign sessions to Human Resources manager"
@@ -27273,12 +27267,6 @@ msgstr "གཡོན།"
 msgid "Right"
 msgstr "གཡས།"
 
-msgid "Month"
-msgstr "ཟླ་བ།"
-
-msgid "Week"
-msgstr "བདུན་ཕྲག"
-
 msgid "Icons text"
 msgstr "རིས་རྟགས་ཡི་གེ"
 
@@ -27329,9 +27317,6 @@ msgstr "སྐུགས་ཆ་ལེ་ཚན།"
 
 msgid "Score div percent"
 msgstr "སྐུགས་ཆ་ལེ་ཚན་ཆ།"
-
-msgid "Exercise and learning path"
-msgstr "ཉམས་མྱོང་དང་སློབ་སྦྱོང་འགྲོ་ལམ།"
 
 msgid "Hide catalogue"
 msgstr "དཔེ་མཛོད་སྦས།"
@@ -27401,9 +27386,6 @@ msgstr "Chamilo LMS"
 
 msgid "No course sessions for this user"
 msgstr "ལག་ལེན་པ་འདིར་སློབ་ཚན་ཚོགས་འདུ་མེད།"
-
-msgid "The attempted oral questions are %s"
-msgstr "བརྟག་ཞིབ་བྱས་པའི་ཁ་སྒྲ་འདྲི་གཞི་ཚང་མ་ནི་%s་ཡིན།"
 
 msgid "Configure Chamilo colors"
 msgstr "Chamilo ཁ་དོག་སྒྲིག་འཇོག"
@@ -27591,14 +27573,8 @@ msgstr "གོམ་སྟེང་༡ - སྒྲིག་འཇོག་སྐ
 msgid "Please select installation language"
 msgstr "སྒྲིག་འཇོག་སྐད་ཡིག་ཞིག་འདེམས་རོགས་"
 
-msgid "Cannot find your language in the list? Contact us at info@chamilo.org to contribute as a translator."
-msgstr "ཁྱེད་ཀྱི་སྐད་ཡིག་ཐོ་ནང་མི་འདུག་གམ? info@chamilo.org ལ་འབྲེལ་བ་བྱོས་ནས་ཡིག་སྒྱུར་མཁན་ཞིག་ཏུ་ཞུགས་རོགས་"
-
 msgid "Step 2 - Requirements"
 msgstr "གོམ་སྟེང་༢ - མཁོ་ཆས་"
-
-msgid "Please read the following requirements thoroughly."
-msgstr "མཁོ་ཆས་འདི་ཚོ་ཞིབ་ཏུ་ཀློག་རོགས་"
 
 msgid "For more details %s"
 msgstr "ཞིབ་ཕྲ་བརྡ་དོན་ལ་%s"
@@ -27713,9 +27689,6 @@ msgstr "ཟླ་བ་ལ་ལོགས་།"
 
 msgid "User registrations by creator"
 msgstr "འབྱུང་མཁན་རེ་རེའི་མི་རིགས་འབྱུང་ཐོབ་།"
-
-msgid "Tools access"
-msgstr "ལག་ཆ་སྤྱོད་ཆོག་པ་"
 
 msgid "Courses count"
 msgstr "ཆོས་གྲུམ་རིམ་གྲངས་།"
@@ -28245,9 +28218,6 @@ msgstr ""
 msgid "Days"
 msgstr ""
 
-msgid "Notification to remind the event"
-msgstr ""
-
 msgid "Checking push subscription..."
 msgstr ""
 
@@ -28426,9 +28396,6 @@ msgid "Destination of test e-mail"
 msgstr ""
 
 msgid "A database with the same name already exists. It will be deleted."
-msgstr ""
-
-msgid "Dear user"
 msgstr ""
 
 msgid "You are about to start using one of the best Open Source e-learning platforms on the market. Like many other Open Source projects, Chamilo is backed up by a large community of students, teachers, developers, content creators and businesses who would like to promote the project better."
@@ -28697,9 +28664,6 @@ msgstr "བརྗོད་སྡེབས་ཀྱི་རྒྱུན་ཚོ
 
 msgid "No invitations or records found"
 msgstr "འབུལ་མ་སྨོན་ལམ་ཡང་ན་གཞི་གྲུབ་མི་རྙེད་པ"
-
-msgid "Accept invitation"
-msgstr ""
 
 msgid "Reject invitation"
 msgstr "འབུལ་མ་སྨོན་ལམ་སློབ་སློབ་པ"
@@ -29277,9 +29241,6 @@ msgstr ""
 msgid "Add users to selected URLs"
 msgstr ""
 
-msgid "Search users"
-msgstr ""
-
 msgid "The user accounts have been unassigned from the URL"
 msgstr "མི་འཛིན་གྱི་རྒྱུན་མཁོར་ལས་ཕྱིར་མ་རྒྱག་འགྱུར།"
 
@@ -29316,9 +29277,6 @@ msgstr "དངོས་སུ་འབྲེལ་བའི་སྒོ་རེ
 msgid "%s extension not available"
 msgstr "%s་འབྲུ་མེད།"
 
-msgid "Unknown"
-msgstr "མི་ཤེས་པ།"
-
 msgid "The following users have accessed one or more courses without being officially registered. They generated activity in open courses but are not listed in the course subscription tables."
 msgstr "རྒྱལ་འཛིན་མེད་པའི་སློབ་སློབ་གཞན་ལ་འཛུལ་འབྲས་བྱས་པའི་མི་འཛིན་ཚོགས། བོད་སློབ་སློབ་གཞན་ལ་ལས་འབྲས་བྱས་ཀྱང་སློབ་སློབ་འཛུལ་འབྲས་ཐོབ་པའི་ཐོབ་ཐང་ལ་མེད།"
 
@@ -29333,9 +29291,6 @@ msgstr "ཕྱིར་འཛུལ།"
 
 msgid "Subscriptions vs unsubscriptions, by day"
 msgstr "འཛུལ་འབྲས་དང་ཕྱིར་འཛུལ། ཉིན་རེ་བཞིན་དུ།"
-
-msgid "Quarterly report"
-msgstr "དངུལ་གྱི་རྟེན་རིམ།"
 
 msgid "Course/Session subscriptions, by day"
 msgstr "སློབ་སློབ/བསྡད་སློབ་འཛུལ་འབྲས། ཉིན་རེ་བཞིན་དུ།"
@@ -29730,9 +29685,6 @@ msgstr "མིང་དོན་སྐྱོང་གྲུབ་ལྷག་འ
 msgid "Optional - e.g. ROLE_TEACHER"
 msgstr "མ་གཏོགས་པ། བྱ་སྒྲིག ROLE_TEACHER ལ་སོགས་པ།"
 
-msgid "Layout template"
-msgstr "རྩེས་ལུགས་གཏོང་རྒྱན།"
-
 msgid "Loading templates..."
 msgstr "རྩེས་ལུགས་གཏོང་རྒྱན་ལོ་རྒྱུས་འབྲུ།"
 
@@ -29741,9 +29693,6 @@ msgstr "རྩེས་ལུགས་གཏོང་རྒྱན་གཏོང
 
 msgid "Layout templates"
 msgstr "རྩེས་ལུགས་གཏོང་རྒྱན་རྒྱུན་རྒྱུད།"
-
-msgid "Create template"
-msgstr ""
 
 msgid "Back to layouts"
 msgstr "རྩེས་ལུགས་ལ་ལོག་སླེབས།"
@@ -29762,9 +29711,6 @@ msgstr "ཨཨཨི་སོན་གཟུགས་ཀྱི་ལྟ་བ"
 
 msgid "Layout JSON details"
 msgstr "རྩེས་ལུགས་གཏོང་རྒྱན་ཨཨཨི་སོན་གཟུགས་ཀྱི་མཐོང་བསྡད།"
-
-msgid "Confirm deletion"
-msgstr "སྤྲོད་པའི་ངེས་པ"
 
 msgid "Are you sure you want to delete this template?"
 msgstr "རྩེས་ལུགས་གཏོང་རྒྱན་འདི་སྤྲོད་པ་ལ་གཅིག་ཏུ་གཏོང་སླད་དུ་ངེས་རྟོགས་ཡོད།"
@@ -29798,9 +29744,6 @@ msgstr "རྩེས་ལུགས་མཐོང་བསྡད།"
 
 msgid "Loading layout..."
 msgstr "རྩེས་ལུགས་ལོ་རྒྱུས་འབྲུ།"
-
-msgid "Page layouts"
-msgstr "རྩེས་ལུགས་རྒྱུན་རྒྱུད"
 
 msgid "Create layout"
 msgstr "རྩེས་ལུགས་བྱས་རྩོམས།"
@@ -30528,9 +30471,6 @@ msgstr "བརྡ་རྟགས།"
 msgid "Question media"
 msgstr "དྲི་བའི་སྐུ་གྲུབ།"
 
-msgid "Loading..."
-msgstr "འཇུག་འབྲེལ་དུ་འབྱུང་ནང་།"
-
 msgid "ex. localhost"
 msgstr "དཔེ་ localhost"
 
@@ -30701,12 +30641,6 @@ msgstr "མདངས་རྒྱན་ལ་སྤྲོད་མི་འདོ
 
 msgid "Write a short and striking course name, for example: Innovation Management"
 msgstr "བསློབ་སློབ་མིང་རྒྱུན་ཉུང་ངུ་གཏོགས་ཡོད་པ་སྤྲོད། དཔེར་ན་ བརྙན་འཕེབ་སྐྱོང་བ།"
-
-msgid "Show advanced settings"
-msgstr "མདོར་བཞགས་རྒྱུ་མཚན་སྟོན།"
-
-msgid "Hide advanced settings"
-msgstr "མདོར་བཞགས་རྒྱུ་མཚན་སྦུངས།"
 
 msgid "Quality"
 msgstr "བརྙན་གཏོགས།"
@@ -31191,15 +31125,6 @@ msgstr ""
 msgid "New messages"
 msgstr ""
 
-msgid "Hello %s,<br><br>You are registered on %s.<br>You can access your account from <a href=\"%s\">here</a>.<br><br>Your login credentials are:<br>Username: <strong>%s</strong><br>Password: <strong>%s</strong><br><br>Best regards,<br>%s"
-msgstr ""
-
-msgid "You are registered on %s"
-msgstr ""
-
-msgid "You have been enrolled in a new course"
-msgstr ""
-
 msgid "Hello %s,<br><br>You have been enrolled in a new session: <strong>%s</strong>.<br>You can access your courses from <a href=\"%s\">here</a>.<br><br>Your current active sessions are:<br><ul>%s</ul><br>Best regards,<br>Chamilo"
 msgstr ""
 
@@ -31343,9 +31268,6 @@ msgstr "Tip: “— Just upload —” ཞེས་འདེམས་ན་ག�
 
 msgid "Please select at least one recipient (“— Just upload —” or any user)"
 msgstr "ཐོབ་མཁན་གཅིག་འདེམས་རོགས (“— Just upload —” ཡང་ན་ལག་ལེན་པ་གང་རུང་།)"
-
-msgid "Sharing"
-msgstr "བགོ་བཤའ།"
 
 msgid "Selected files"
 msgstr "སེལ་འཐུ་བྱས་པའི་ཡིག་ཆ།"
@@ -33129,9 +33051,6 @@ msgstr "ཁྱད་པར་ཁ་སྣོན།"
 msgid "Editor demo"
 msgstr "རྩོམ་སྒྲིག་ཆོད་ལྟ།"
 
-msgid "Tool introduction"
-msgstr "རྒྱན་འཛིན་སློབ་བྱང་།"
-
 msgid "Data exchanges"
 msgstr "གྲངས་ཚད་བརྗེ་རེས།"
 
@@ -33842,9 +33761,6 @@ msgstr "སྤྱོད་ཆོག་པའི་ཁུལ་ཁག"
 
 msgid "Selected paragraph"
 msgstr "འདེམས་ཟིན་པའི་དུམ་བུ"
-
-msgid "Destination folder"
-msgstr "ཡིག་ཆའི་ཡོལ་ཁང་འགྲེམས་སྤྱོད།"
 
 msgid "Generate AI media"
 msgstr "AI བརྡ་འཕྲིན་སྒྲིག་འཇོག"

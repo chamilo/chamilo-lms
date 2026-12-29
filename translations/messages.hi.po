@@ -12240,9 +12240,6 @@ msgstr "कोर्स जानकारी"
 msgid "No additional fields will be exported"
 msgstr "कोई अतिरिक्त फ़ील्ड निर्यात नहीं किए जाएंगे"
 
-msgid "Time in course"
-msgstr "कोर्स में समय"
-
 msgid "Average of all learners in all courses"
 msgstr "सभी कोर्सों में सभी शिक्षार्थियों का औसत"
 
@@ -15305,9 +15302,6 @@ msgstr "मानव संसाधन प्रबंधक को असा�
 
 msgid "Assign courses to %s"
 msgstr "%s को कोर्स असाइन करें"
-
-msgid "List of sessions on the platform"
-msgstr "मंच पर सत्रों की सूची"
 
 msgid "Assign sessions to Human Resources manager"
 msgstr "मानव संसाधन प्रबंधक को सत्र असाइन करें"
@@ -27396,12 +27390,6 @@ msgstr "बायाँ"
 msgid "Right"
 msgstr "दायाँ"
 
-msgid "Month"
-msgstr "माह"
-
-msgid "Week"
-msgstr "सप्ताह"
-
 msgid "Icons text"
 msgstr "आइकॉन पाठ"
 
@@ -27452,9 +27440,6 @@ msgstr "स्कोर प्रतिशत"
 
 msgid "Score div percent"
 msgstr "स्कोर डिव प्रतिशत"
-
-msgid "Exercise and learning path"
-msgstr "अभ्यास और लर्निंग पथ"
 
 msgid "Hide catalogue"
 msgstr "कैटलॉग छिपाएँ"
@@ -27524,9 +27509,6 @@ msgstr "Chamilo LMS"
 
 msgid "No course sessions for this user"
 msgstr "इस उपयोगकर्ता के लिए कोई पाठ्यक्रम सत्र नहीं"
-
-msgid "The attempted oral questions are %s"
-msgstr "प्रयासित मौखिक प्रश्न %s हैं"
 
 msgid "Configure Chamilo colors"
 msgstr "Chamilo रंग कॉन्फ़िगर करें"
@@ -27714,14 +27696,8 @@ msgstr "चरण 1 - स्थापना भाषा"
 msgid "Please select installation language"
 msgstr "कृपया स्थापना भाषा चुनें"
 
-msgid "Cannot find your language in the list? Contact us at info@chamilo.org to contribute as a translator."
-msgstr "सूची में आपकी भाषा नहीं मिल रही? अनुवादक के रूप में योगदान देने के लिए info@chamilo.org पर हमसे संपर्क करें।"
-
 msgid "Step 2 - Requirements"
 msgstr "चरण 2 - आवश्यकताएँ"
-
-msgid "Please read the following requirements thoroughly."
-msgstr "कृपया निम्नलिखित आवश्यकताओं को ध्यानपूर्वक पढ़ें।"
 
 msgid "For more details %s"
 msgstr "अधिक विवरण के लिए %s"
@@ -27836,9 +27812,6 @@ msgstr "महीनों पर वापस"
 
 msgid "User registrations by creator"
 msgstr "निर्माता के अनुसार उपयोगकर्ता पंजीकरण"
-
-msgid "Tools access"
-msgstr "उपकरण पहुँच"
 
 msgid "Courses count"
 msgstr "कोर्सों की संख्या"
@@ -28368,9 +28341,6 @@ msgstr "पुष्टि"
 msgid "Days"
 msgstr "दिन"
 
-msgid "Notification to remind the event"
-msgstr "इवेंट की याद दिलाने के लिए सूचना"
-
 msgid "Checking push subscription..."
 msgstr "पुष सब्सक्रिप्शन की जाँच कर रहे हैं..."
 
@@ -28550,9 +28520,6 @@ msgstr "परीक्षण ईमेल का गंतव्य"
 
 msgid "A database with the same name already exists. It will be deleted."
 msgstr "एक ही नाम का डेटाबेस पहले से मौजूद है। इसे हटा दिया जाएगा।"
-
-msgid "Dear user"
-msgstr "प्रिय उपयोगकर्ता"
 
 msgid "You are about to start using one of the best Open Source e-learning platforms on the market. Like many other Open Source projects, Chamilo is backed up by a large community of students, teachers, developers, content creators and businesses who would like to promote the project better."
 msgstr "आप बाजार में सर्वश्रेष्ठ ओपन सोर्स ई-लर्निंग प्लेटफॉर्मों में से एक का उपयोग शुरू करने वाले हैं। कई अन्य ओपन सोर्स प्रोजेक्ट्स की तरह, Chamilo छात्रों, शिक्षकों, डेवलपर्स, सामग्री निर्माताओं और व्यवसायों की एक बड़ी समुदाय द्वारा समर्थित है जो प्रोजेक्ट को बेहतर तरीके से बढ़ावा देना चाहते हैं।"
@@ -28823,9 +28790,6 @@ msgstr "ग्रेड वजन"
 
 msgid "No invitations or records found"
 msgstr "कोई आमंत्रण या रिकॉर्ड नहीं मिले"
-
-msgid "Accept invitation"
-msgstr "आमंत्रण स्वीकार करें"
 
 msgid "Reject invitation"
 msgstr "आमंत्रण अस्वीकार करें"
@@ -29403,9 +29367,6 @@ msgstr "चयनित URLs से उपयोगकर्ताओं को 
 msgid "Add users to selected URLs"
 msgstr "चयनित URLs में उपयोगकर्ता जोड़ें"
 
-msgid "Search users"
-msgstr "उपयोगकर्ताओं को खोजें"
-
 msgid "The user accounts have been unassigned from the URL"
 msgstr "उपयोगकर्ता खाते URL से असाइन हटा दिए गए हैं"
 
@@ -29442,9 +29403,6 @@ msgstr "अनिवार्य फ़ील्ड"
 msgid "%s extension not available"
 msgstr "%s एक्सटेंशन उपलब्ध नहीं"
 
-msgid "Unknown"
-msgstr "अज्ञात"
-
 msgid "The following users have accessed one or more courses without being officially registered. They generated activity in open courses but are not listed in the course subscription tables."
 msgstr "निम्नलिखित उपयोगकर्ताओं ने आधिकारिक रूप से पंजीकृत हुए बिना एक या अधिक पाठ्यक्रमों तक पहुँच की है। उन्होंने खुले पाठ्यक्रमों में गतिविधि उत्पन्न की लेकिन पाठ्यक्रम सदस्यता तालिकाओं में सूचीबद्ध नहीं हैं।"
 
@@ -29459,9 +29417,6 @@ msgstr "अनसब्सक्रिप्शन"
 
 msgid "Subscriptions vs unsubscriptions, by day"
 msgstr "दिन के अनुसार सदस्यता बनाम अनसब्सक्रिप्शन"
-
-msgid "Quarterly report"
-msgstr "त्रैमासिक रिपोर्ट"
 
 msgid "Course/Session subscriptions, by day"
 msgstr "दिन के अनुसार पाठ्यक्रम/सत्र सदस्यता"
@@ -29856,9 +29811,6 @@ msgstr "URL आवश्यक है"
 msgid "Optional - e.g. ROLE_TEACHER"
 msgstr "वैकल्पिक - उदाहरण: ROLE_TEACHER"
 
-msgid "Layout template"
-msgstr "लेआउट टेम्पलेट"
-
 msgid "Loading templates..."
 msgstr "टेम्पलेट लोड हो रहे हैं..."
 
@@ -29867,9 +29819,6 @@ msgstr "एक टेम्पलेट चुनें"
 
 msgid "Layout templates"
 msgstr "लेआउट टेम्पलेट्स"
-
-msgid "Create template"
-msgstr "टेम्पलेट बनाएँ"
 
 msgid "Back to layouts"
 msgstr "लेआउट्स पर वापस"
@@ -29888,9 +29837,6 @@ msgstr "JSON देखें"
 
 msgid "Layout JSON details"
 msgstr "लेआउट JSON विवरण"
-
-msgid "Confirm deletion"
-msgstr "हटाने की पुष्टि करें"
 
 msgid "Are you sure you want to delete this template?"
 msgstr "क्या आप वाकई इस टेम्पलेट को हटाना चाहते हैं?"
@@ -29924,9 +29870,6 @@ msgstr "पृष्ठ लेआउट विवरण"
 
 msgid "Loading layout..."
 msgstr "लेआउट लोड हो रहा है..."
-
-msgid "Page layouts"
-msgstr "पृष्ठ लेआउट्स"
 
 msgid "Create layout"
 msgstr "लेआउट बनाएँ"
@@ -30660,9 +30603,6 @@ msgstr "बैज"
 msgid "Question media"
 msgstr "प्रश्न मीडिया"
 
-msgid "Loading..."
-msgstr "लोड हो रहा है..."
-
 msgid "ex. localhost"
 msgstr "उदाहरण: localhost"
 
@@ -30833,12 +30773,6 @@ msgstr "वैकल्पिक हेडर और ईमेल लोगो �
 
 msgid "Write a short and striking course name, for example: Innovation Management"
 msgstr "एक छोटा और आकर्षक कोर्स नाम लिखें, उदाहरण: इनोवेशन मैनेजमेंट"
-
-msgid "Show advanced settings"
-msgstr "उन्नत सेटिंग्स दिखाएँ"
-
-msgid "Hide advanced settings"
-msgstr "उन्नत सेटिंग्स छिपाएँ"
 
 msgid "Quality"
 msgstr "गुणवत्ता"
@@ -31323,15 +31257,6 @@ msgstr "क्या आप वाकई इस वार्तालाप क�
 msgid "New messages"
 msgstr "नए संदेश"
 
-msgid "Hello %s,<br><br>You are registered on %s.<br>You can access your account from <a href=\"%s\">here</a>.<br><br>Your login credentials are:<br>Username: <strong>%s</strong><br>Password: <strong>%s</strong><br><br>Best regards,<br>%s"
-msgstr "नमस्ते %s,<br><br>आप %s पर पंजीकृत हैं।<br>आप अपना खाता <a href=\"%s\">यहाँ</a> से पहुँच सकते हैं।<br><br>आपके लॉगिन प्रमाण-पत्र हैं:<br>उपयोगकर्ता नाम: <strong>%s</strong><br>पासवर्ड: <strong>%s</strong><br><br>शुभकामनाएँ,<br>%s"
-
-msgid "You are registered on %s"
-msgstr "आप %s पर पंजीकृत हैं"
-
-msgid "You have been enrolled in a new course"
-msgstr "आपको एक नए पाठ्यक्रम में नामांकित किया गया है"
-
 msgid "Hello %s,<br><br>You have been enrolled in a new session: <strong>%s</strong>.<br>You can access your courses from <a href=\"%s\">here</a>.<br><br>Your current active sessions are:<br><ul>%s</ul><br>Best regards,<br>Chamilo"
 msgstr "नमस्ते %s,<br><br>आपको एक नए सत्र में नामांकित किया गया है: <strong>%s</strong>।<br>आप अपने पाठ्यक्रम <a href=\"%s\">यहाँ</a> से पहुँच सकते हैं।<br><br>आपके वर्तमान सक्रिय सत्र हैं:<br><ul>%s</ul><br>शुभकामनाएँ,<br>Chamilo"
 
@@ -31478,9 +31403,6 @@ msgstr "सुझाव: किसी को भेजे बिना संग
 
 msgid "Please select at least one recipient (“— Just upload —” or any user)"
 msgstr "कृपया कम से कम एक प्राप्तकर्ता चुनें (“— केवल अपलोड करें —” या कोई भी उपयोगकर्ता)"
-
-msgid "Sharing"
-msgstr "साझाकरण"
 
 msgid "Selected files"
 msgstr "चयनित फाइलें"
@@ -33276,9 +33198,6 @@ msgstr "वैरिएशन जोड़ें"
 msgid "Editor demo"
 msgstr "संपादक डेमो"
 
-msgid "Tool introduction"
-msgstr "उपकरण परिचय"
-
 msgid "Data exchanges"
 msgstr "डेटा विनिमय"
 
@@ -33989,9 +33908,6 @@ msgstr "उपलब्ध क्षेत्र"
 
 msgid "Selected paragraph"
 msgstr "चयनित अनुच्छेद"
-
-msgid "Destination folder"
-msgstr "गंतव्य फ़ोल्डर"
 
 msgid "Generate AI media"
 msgstr "AI मीडिया उत्पन्न करें"
@@ -39876,9 +39792,6 @@ msgstr "सत्र से मूल पाठ्यक्रम"
 msgid "Destination courses from session"
 msgstr "सत्र से गंतव्य पाठ्यक्रम"
 
-msgid "Public access (access authorized to any member of the course)"
-msgstr "सार्वजनिक पहुँच (कोर्स के किसी भी सदस्य को अधिकृत पहुँच)"
-
 msgid "Generate %d glossary terms for a course on '%s', each term on a single line, with its definition on the next line and one blank line between each term. Do not add any other formatting for the title nor for the definition."
 msgstr "'%s' पर एक पाठ्यक्रम के लिए %d शब्दावली शब्द उत्पन्न करें, प्रत्येक शब्द एक पंक्ति पर, उसकी परिभाषा अगली पंक्ति पर और प्रत्येक शब्द के बीच एक खाली पंक्ति। शीर्षक या परिभाषा के लिए कोई अन्य स्वरूपण न जोड़ें।"
 
@@ -41225,9 +41138,6 @@ msgstr "चयनित पाठ"
 
 msgid "Learning technique"
 msgstr "अधिगम तकनीक"
-
-msgid "AI response"
-msgstr "एआई प्रतिक्रिया"
 
 msgid "AI request failed."
 msgstr "एआई अनुरोध विफल रहा।"
@@ -46388,18 +46298,6 @@ msgstr "बैज सहेजने के लिए तैयार"
 msgid "Select an image (upload or Badge Studio) to enable saving."
 msgstr "सहेजना सक्षम करने के लिए एक छवि चुनें (अपलोड या बैज स्टूडियो)।"
 
-msgid "Activities audit"
-msgstr "गतिविधियाँ ऑडिट"
-
-msgid "Important activities"
-msgstr "महत्वपूर्ण गतिविधियाँ"
-
-msgid "Data type"
-msgstr "डेटा प्रकार"
-
-msgid "Reports catalog"
-msgstr "रिपोर्ट कैटलॉग"
-
 #: assets/vue/views/admin/ActivitiesAudit.vue
 msgid "Resource"
 msgstr "संसाधन"
@@ -46420,18 +46318,6 @@ msgstr "सुरक्षित इवेंट मान छोड़े ग�
 msgid "IP addresses are hidden; keyword search excludes event values."
 msgstr "IP पते छिपे हैं; कीवर्ड खोज इवेंट मानों को छोड़ती है।"
 
-msgid "Login attempts"
-msgstr "लॉगिन प्रयास"
-
-msgid "Simple IDS"
-msgstr "साधारण IDS"
-
-msgid "Detection type"
-msgstr "पता लगाने का प्रकार"
-
-msgid "All event types"
-msgstr "सभी घटना प्रकार"
-
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Latest 100 records"
 msgstr "नवीनतम 100 रिकॉर्ड"
@@ -46447,18 +46333,6 @@ msgstr "संवेदनशील डेटा की सुरक्षा �
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "IP addresses are hidden."
 msgstr "IP पते छिपे हैं।"
-
-msgid "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
-msgstr "IDS वर्तमान में अक्षम है। अपनी .env में IDS_ENABLED=true सेट करें स्कैनिंग सक्रिय करने के लिए।"
-
-msgid "Events by day (last 7 days)"
-msgstr "दिन के अनुसार घटनाएँ (पिछले 7 दिन)"
-
-msgid "Events by type (last 30 days)"
-msgstr "प्रकार के अनुसार घटनाएँ (पिछले 30 दिन)"
-
-msgid "Top attacking IPs (last 30 days)"
-msgstr "शीर्ष आक्रमणकारी आईपी (पिछले 30 दिन)"
 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Attempts by day (last 7 days)"
@@ -46488,9 +46362,6 @@ msgstr "प्रति दिन अद्वितीय IP (पिछले 3
 msgid "Failed attempts"
 msgstr "विफल प्रयास"
 
-msgid "Failed"
-msgstr "फेल"
-
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Unique IPs"
 msgstr "अद्वितीय IP"
@@ -46505,14 +46376,8 @@ msgstr "इस खाते को अनाम करें? व्यक्त
 msgid "Delete this account? The account will be marked as deleted, not permanently erased."
 msgstr "इस खाते को हटाएँ? खाते को हटाया गया चिह्नित किया जाएगा, स्थायी रूप से मिटाया नहीं जाएगा।"
 
-msgid "Remove legal agreement"
-msgstr "कानूनी समझौता हटाएँ"
-
 msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
 msgstr "कानूनी समझौता और उसका वापसी अनुरोध हटाएँ? अन्य खाता हटाने के अनुरोध रखे जाएँगे।"
-
-msgid "Request type"
-msgstr "अनुरोध प्रकार"
 
 msgid "Requests for users shared with other portals are restricted to global administrators."
 msgstr "अन्य पोर्टल के साथ साझा उपयोगकर्ताओं के अनुरोध केवल वैश्विक व्यवस्थापकों तक सीमित हैं।"
@@ -46523,26 +46388,8 @@ msgstr "भूल जाने का अधिकार"
 msgid "The request could not be processed. It may have changed or the action may be restricted."
 msgstr "अनुरोध संसाधित नहीं किया जा सका। हो सकता है कि यह बदल गया हो या कार्रवाई प्रतिबंधित हो।"
 
-msgid "User consent list"
-msgstr "उपयोगकर्ता सहमति सूची"
-
-msgid "%count% file(s) could not be read (permissions) and were skipped."
-msgstr "%count% फ़ाइल(ें) पढ़ी नहीं जा सकीं (अनुमतियाँ) और छोड़ दी गईं।"
-
 msgid "A full scan can take several minutes."
 msgstr "पूर्ण स्कैन में कई मिनट लग सकते हैं।"
-
-msgid "A previous scan (started at %date%) was interrupted before it finished — the process is no longer running. You can safely start a new one."
-msgstr "एक पिछला स्कैन (%date% को शुरू हुआ) समाप्त होने से पहले बाधित हो गया — प्रक्रिया अब चल नहीं रही। आप सुरक्षित रूप से नया स्कैन शुरू कर सकते हैं।"
-
-msgid "A scan is currently running (started at %date%). A full scan can take several minutes; this page can be safely reloaded to check progress."
-msgstr "वर्तमान में एक स्कैन चल रहा है (शुरू हुआ %date% को)। पूर्ण स्कैन में कई मिनट लग सकते हैं; प्रगति जाँचने के लिए इस पृष्ठ को सुरक्षित रूप से पुनः लोड किया जा सकता है।"
-
-msgid "Alert history"
-msgstr "चेतावनी इतिहास"
-
-msgid "Alerting is currently paused for maintenance. It will automatically resume at %date%."
-msgstr "चेतावनी वर्तमान में रखरखाव के लिए रोक दी गई है। यह स्वचालित रूप से %date% पर फिर से शुरू होगी।"
 
 msgid "Are you sure you want to reset the selected users passwords?"
 msgstr "क्या आप वाकई चयनित उपयोगकर्ताओं के पासवर्ड रीसेट करना चाहते हैं?"
@@ -46556,71 +46403,17 @@ msgstr "इस ऑपरेशन को पुनः आज़माने स�
 msgid "Commonly used password detected"
 msgstr "आमतौर पर उपयोग किया जाने वाला पासवर्ड पाया गया"
 
-msgid "Currently processing"
-msgstr "वर्तमान में संसाधित किया जा रहा है"
-
-msgid "E-mail settings need to be configured"
-msgstr "ईमेल सेटिंग्स कॉन्फ़िगर करने की आवश्यकता है"
-
-msgid "Establish new baseline"
-msgstr "नई आधार रेखा स्थापित करें"
-
-msgid "Every scan that found something, kept even after the drift is resolved or a new baseline is established — unlike the report above, a clean scan or a rebaseline never clears this."
-msgstr "प्रत्येक स्कैन जिसने कुछ पाया, उसे तब भी रखा जाता है जब विचलन हल हो जाए या नई आधार रेखा स्थापित हो जाए — ऊपर की रिपोर्ट के विपरीत, एक स्वच्छ स्कैन या पुनः आधार रेखा इस इतिहास को कभी नहीं मिटाती।"
-
-msgid "File integrity"
-msgstr "फ़ाइल अखंडता"
-
-msgid "Files scanned"
-msgstr "स्कैन की गई फ़ाइलें"
-
 msgid "Forced password reset"
 msgstr "जबरन पासवर्ड रीसेट"
-
-msgid "Git remote changed"
-msgstr "Git रिमोट बदला गया"
 
 msgid "Invalid user IDs."
 msgstr "अमान्य उपयोगकर्ता ID।"
 
-msgid "Last scan"
-msgstr "अंतिम स्कैन"
-
 msgid "Leave this field empty to scan all active users."
 msgstr "सभी सक्रिय उपयोगकर्ताओं को स्कैन करने के लिए इस फ़ील्ड को खाली छोड़ें।"
 
-msgid "No alert has been recorded yet."
-msgstr "अभी तक कोई चेतावनी दर्ज नहीं की गई है।"
-
-msgid "No baseline existed yet: this scan established one. Changes will be reported starting from the next scan."
-msgstr "अभी तक कोई आधार रेखा मौजूद नहीं थी: इस स्कैन ने एक स्थापित की। अगले स्कैन से परिवर्तनों की रिपोर्ट की जाएगी।"
-
 msgid "No baseline exists yet. The first scan will establish one."
 msgstr "अभी तक कोई आधार रेखा मौजूद नहीं है। पहला स्कैन एक स्थापित करेगा।"
-
-msgid "No changes detected since the baseline."
-msgstr "आधार रेखा के बाद से कोई परिवर्तन नहीं पाया गया।"
-
-msgid "No scan has run yet. Run one from here, or from the command line with app:file-integrity:scan."
-msgstr "अभी तक कोई स्कैन नहीं चला है। यहां से या कमांड लाइन से app:file-integrity:scan के साथ एक स्कैन चलाएं।"
-
-msgid "Password strength checker"
-msgstr "पासवर्ड शक्ति जाँचक"
-
-msgid "Password to confirm pausing alerts"
-msgstr "चेतावनियाँ रोकने की पुष्टि के लिए पासवर्ड"
-
-msgid "Password to confirm the new baseline"
-msgstr "नया आधार रेखा स्थापित करने की पुष्टि के लिए पासवर्ड"
-
-msgid "Pause alerting for 1 hour (for maintenance)"
-msgstr "1 घंटे के लिए चेतावनी रोकें (रखरखाव के लिए)"
-
-msgid "Pause for 1 hour"
-msgstr "1 घंटे के लिए रोकें"
-
-msgid "Permissions changed"
-msgstr "अनुमतियाँ बदली गईं"
 
 msgid "Request password change"
 msgstr "पासवर्ड परिवर्तन का अनुरोध करें"
@@ -46628,44 +46421,20 @@ msgstr "पासवर्ड परिवर्तन का अनुरोध
 msgid "Run a new scan"
 msgstr "नया स्कैन चलाएँ"
 
-msgid "Run a scan now"
-msgstr "अभी स्कैन चलाएं"
-
 msgid "Run password strength scan"
 msgstr "पासवर्ड मजबूती स्कैन चलाएँ"
 
 msgid "Scanning passwords..."
 msgstr "पासवर्ड स्कैन हो रहे हैं..."
 
-msgid "Schedule the scan from a system crontab, for example"
-msgstr "सिस्टम क्रॉनटैब से स्कैन शेड्यूल करें, उदाहरण के लिए"
-
 msgid "Some users were skipped or the operation failed."
 msgstr "कुछ उपयोगकर्ताओं को छोड़ दिया गया या संचालन विफल रहा।"
-
-msgid "Stop"
-msgstr "रोकें"
-
-msgid "The Git remote configuration (.git/config) has changed. Verify this was expected."
-msgstr "Git रिमोट कॉन्फ़िगरेशन (.git/config) बदल गया है। सत्यापित करें कि यह अपेक्षित था।"
-
-msgid "The scan stopped early because a subdirectory could not be read (check file permissions). Results below may be partial."
-msgstr "स्कैन जल्दी रुका क्योंकि एक उपनिर्देशिका पढ़ी नहीं जा सकी (फ़ाइल अनुमतियाँ जांचें)। नीचे के परिणाम आंशिक हो सकते हैं।"
-
-msgid "This entry was truncated at capture time; see the CEF log for the complete list."
-msgstr "यह प्रविष्टि कैप्चर के समय काट दी गई थी; पूर्ण सूची के लिए CEF लॉग देखें।"
-
-msgid "This report compares the installed files (everything except var/ and .git/, though .git/config is still watched to catch a hijacked remote) against a trusted baseline, to detect unexpected additions, modifications or deletions."
-msgstr "यह रिपोर्ट स्थापित फ़ाइलों (var/ और .git/ को छोड़कर, हालांकि .git/config अभी भी रिमोट हाईजैकिंग को पकड़ने के लिए देखी जाती है) की तुलना एक विश्वसनीय आधार रेखा से करती है, ताकि अप्रत्याशित जोड़, संशोधन या हटाए जाने का पता लगाया जा सके।"
 
 msgid "This report lists active users whose current password matches a list of commonly used passwords. The password itself is never displayed."
 msgstr "यह रिपोर्ट उन सक्रिय उपयोगकर्ताओं की सूची देती है जिनका वर्तमान पासवर्ड सामान्यतः प्रयुक्त पासवर्डों की सूची से मेल खाता है। पासवर्ड स्वयं कभी प्रदर्शित नहीं किया जाता।"
 
 msgid "This scan can take time because every active user password has to be checked against a list of commonly used passwords. Passwords are never displayed."
 msgstr "यह स्कैन समय ले सकता है क्योंकि प्रत्येक सक्रिय उपयोगकर्ता पासवर्ड को सामान्यतः प्रयुक्त पासवर्डों की सूची से जाँचना होता है। पासवर्ड कभी प्रदर्शित नहीं किए जाते।"
-
-msgid "This will trust every current file as correct, including any unreviewed change. Continue?"
-msgstr "यह हर वर्तमान फ़ाइल को सही मान लेगा, जिसमें कोई भी समीक्षा न किया गया परिवर्तन भी शामिल है। जारी रखें?"
 
 msgid "User IDs to scan"
 msgstr "स्कैन करने के लिए उपयोगकर्ता ID"
@@ -46679,17 +46448,8 @@ msgstr "अब तक मिले सामान्यतः प्रयु�
 msgid "Verified users"
 msgstr "सत्यापित उपयोगकर्ता"
 
-msgid "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator."
-msgstr "आप नीचे नवीनतम रिपोर्ट की समीक्षा कर सकते हैं। स्कैन चलाना, चेतावनी रोकना, या नई आधार रेखा स्थापित करना वैश्विक व्यवस्थापक की आवश्यकता है।"
-
-msgid "files"
-msgstr "फ़ाइलें"
-
 msgid "Acronym"
 msgstr "संक्षिप्ताक्षर"
-
-msgid "The sum of all values must be 100"
-msgstr "सभी मानों का योग 100 होना चाहिए"
 
 msgid "This grading model is in use."
 msgstr "यह ग्रेडिंग मॉडल उपयोग में है।"
@@ -46742,9 +46502,6 @@ msgstr "अमान्य अनुरोध पैरामीटर।"
 msgid "Multilingual HTML documents are not supported by AI editing."
 msgstr "बहुभाषी HTML दस्तावेज़ AI संपादन द्वारा समर्थित नहीं हैं।"
 
-msgid "Next"
-msgstr "अगला"
-
 msgid "No actionable recommendations or document changes found."
 msgstr "कोई कार्यान्वयन योग्य अनुशंसा या दस्तावेज़ परिवर्तन नहीं मिला।"
 
@@ -46765,9 +46522,6 @@ msgstr "समीक्षा लंबित"
 
 msgid "Preview available"
 msgstr "पूर्वावलोकन उपलब्ध"
-
-msgid "Previous"
-msgstr "पिछला"
 
 msgid "Restore original version"
 msgstr "मूल संस्करण पुनर्स्थापित करें"
@@ -46792,12 +46546,6 @@ msgstr "कम से कम एक अनुशंसा चुनें।"
 
 msgid "Selected recommendations"
 msgstr "चयनित अनुशंसाएँ"
-
-msgid "Session"
-msgstr "सत्र"
-
-msgid "Status"
-msgstr "स्थिति"
 
 msgid "The AI analysis could not be completed."
 msgstr "AI विश्लेषण पूरा नहीं हो सका।"
@@ -46856,9 +46604,6 @@ msgstr "मूल दस्तावेज़"
 msgid "Proposed document"
 msgstr "प्रस्तावित दस्तावेज़"
 
-msgid "Open document"
-msgstr "दस्तावेज़ खोलें"
-
 msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
 msgstr "विश्लेषण ने %limit% स्वतंत्र दस्तावेज़ों की कॉन्फ़िगर की गई सीमा तक पहुँच लिया। अन्य दस्तावेज़ शामिल नहीं किए गए हो सकते हैं।"
 
@@ -46874,53 +46619,8 @@ msgstr "मोड: TXT (पाठ प्रसंस्करण)"
 msgid "Write your question for the AI..."
 msgstr "AI के लिए अपना प्रश्न लिखें..."
 
-msgid "Navigation"
-msgstr "नेविगेशन"
-
-msgid "Documents"
-msgstr "दस्तावेज़"
-
-msgid "AI analyzer"
-msgstr "AI विश्लेषक"
-
-msgid "Course homepage"
-msgstr "पाठ्यक्रम होमपेज"
-
-msgid "In progress"
-msgstr "चल रही"
-
-msgid "Added"
-msgstr "जोड़ा गया"
-
-msgid "Removed"
-msgstr "हटाया गया"
-
 msgid "Mode: unsupported"
 msgstr "मोड: असमर्थित"
-
-msgid "AI provider"
-msgstr "एआई प्रदाता"
-
-msgid "Prompt"
-msgstr "प्रॉम्प्ट"
-
-msgid "Answer"
-msgstr "उत्तर"
-
-msgid "Student linking requests"
-msgstr "छात्र लिंकिंग अनुरोध"
-
-msgid "Linked to student"
-msgstr "छात्र से लिंक्ड"
-
-msgid "Student linking request accepted"
-msgstr "छात्र लिंकिंग अनुरोध स्वीकृत"
-
-msgid "Student linking request rejected"
-msgstr "छात्र लिंकिंग अनुरोध अस्वीकार"
-
-msgid "Student link removed"
-msgstr "छात्र लिंक हटाया गया"
 
 msgid "This student linking request is no longer available."
 msgstr "यह छात्र लिंकिंग अनुरोध अब उपलब्ध नहीं है।"
@@ -46928,167 +46628,26 @@ msgstr "यह छात्र लिंकिंग अनुरोध अब �
 msgid "This student is already linked to the Human Resources Manager."
 msgstr "यह छात्र पहले से ही मानव संसाधन प्रबंधक से जुड़ा हुआ है।"
 
-msgid "Request linking to student"
-msgstr "छात्र से लिंकिंग अनुरोध"
-
-msgid "Request linking with student"
-msgstr "छात्र के साथ लिंकिंग अनुरोध करें"
-
-msgid "Link me to student"
-msgstr "मुझे छात्र से लिंक करें"
-
-msgid "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request."
-msgstr "कृपया उस छात्र को चुनें जिसके लिए आप लिंक अनुरोध करना चाहते हैं, ताकि प्रशासक आपकी अनुरोध की समीक्षा और अनुमोदन कर सकें। कृपया ध्यान दें कि प्रशासक को आपके अनुरोध को कानूनी रूप से स्वीकार करने के लिए पहले उचित प्रशासनिक प्रक्रियाओं का पालन किया जाना चाहिए।"
-
-msgid "Linking request added"
-msgstr "लिंकिंग अनुरोध जोड़ा गया"
-
 msgid "No new linking requests were needed."
 msgstr "कोई नए लिंकिंग अनुरोध की आवश्यकता नहीं थी।"
 
 msgid "Select no more than 100 students at a time."
 msgstr "एक बार में 100 से अधिक छात्र न चुनें।"
 
-msgid "Report role matrix"
-msgstr "भूमिका मैट्रिक्स रिपोर्ट करें"
-
-msgid "Report permission categories"
-msgstr "अनुमति श्रेणियाँ रिपोर्ट करें"
-
-msgid "Permission"
-msgstr "अनुमति"
-
-msgid "Canonical URL"
-msgstr "कैनोनिकल URL"
-
-msgid "Legacy URL"
-msgstr "लीगेसी URL"
-
-msgid "Permission category"
-msgstr "अनुमति श्रेणी"
-
-msgid "Teachers time report"
-msgstr "शिक्षकों का समय रिपोर्ट"
-
-msgid "Excel export"
-msgstr "एक्सेल निर्यात"
-
 msgid "Invalid date range."
 msgstr "अमान्य तिथि सीमा।"
-
-msgid "Time spent between %s and %s"
-msgstr "%s और %s के बीच व्ययित समय"
-
-msgid "Time report including all courses and sessions, by teacher"
-msgstr "सभी कोर्स और सत्रों सहित समय रिपोर्ट, शिक्षक द्वारा"
-
-msgid "Time report for course %s"
-msgstr "कोर्स %s के लिए समय रिपोर्ट"
-
-msgid "Time report for session %s"
-msgstr "सत्र %s के लिए समय रिपोर्ट"
-
-msgid "Time report for teacher %s"
-msgstr "शिक्षक %s के लिए समय रिपोर्ट"
-
-msgid "Tutor"
-msgstr "ट्यूटर"
-
-msgid "Total time"
-msgstr "कुल समय"
-
-msgid "Code"
-msgstr "कोड"
-
-msgid "Tutor name"
-msgstr "ट्यूटर का नाम"
-
-msgid "Time spent in portal"
-msgstr "पोर्टल में बिताया गया समय"
-
-msgid "First login in platform"
-msgstr "प्लेटफ़ॉर्म में पहला लॉगिन"
-
-msgid "Latest login in platform"
-msgstr "प्लेटफ़ॉर्म में नवीनतम लॉगिन"
 
 msgid "Number of students"
 msgstr "छात्रों की संख्या"
 
-msgid "Number of works"
-msgstr "कार्यों की संख्या"
-
-msgid "Last work"
-msgstr "अंतिम कार्य"
-
-msgid "h"
-msgstr "घ"
-
-msgid "Access denied"
-msgstr "पहुँच अस्वीकारित"
-
-msgid "Add"
-msgstr "जोड़ें"
-
-msgid "An error occurred. Please try again."
-msgstr "एक त्रुटि हुई। कृपया पुनः प्रयास करें।"
-
-msgid "Back"
-msgstr "वापस"
-
-msgid "Cancel"
-msgstr "रद्द करें"
-
-msgid "Category exists"
-msgstr "श्रेणी मौजूद है"
-
 msgid "Check the gradebook and its dependencies."
 msgstr "ग्रेडबुक और उसकी निर्भरताओं की जाँच करें।"
-
-msgid "Course"
-msgstr "कोर्स"
-
-msgid "Course list"
-msgstr "पाठ्यक्रम सूची"
-
-msgid "Depends on assessments"
-msgstr "आकलनों पर निर्भर"
-
-msgid "Detail"
-msgstr "विवरण"
-
-msgid "Edit"
-msgstr "संपादित करें"
-
-msgid "Gradebooks"
-msgstr "ग्रेडबुक"
-
-msgid "Loading"
-msgstr "लोड हो रहा है"
 
 msgid "Mandatory courses"
 msgstr "अनिवार्य पाठ्यक्रम"
 
-msgid "Minimum number of assessments to validate"
-msgstr "मान्य करने के लिए न्यूनतम आकलन संख्या"
-
-msgid "Name"
-msgstr "नाम"
-
 msgid "Name or course code"
 msgstr "नाम या पाठ्यक्रम कोड"
-
-msgid "No"
-msgstr "नहीं"
-
-msgid "No results found"
-msgstr "कोई परिणाम नहीं मिला"
-
-msgid "Not found"
-msgstr "नहीं मिला"
-
-msgid "Number of assessments to validate in dependencies"
-msgstr "निर्भरताओं में मान्य करने के लिए आकलनों की संख्या"
 
 msgid "Other courses"
 msgstr "अन्य पाठ्यक्रम"
@@ -47096,59 +46655,17 @@ msgstr "अन्य पाठ्यक्रम"
 msgid "Other courses passed"
 msgstr "उत्तीर्ण अन्य पाठ्यक्रम"
 
-msgid "Passed"
-msgstr "पास"
-
-msgid "Reset"
-msgstr "रीसेट"
-
-msgid "Save"
-msgstr "सहेजें"
-
-msgid "Search"
-msgstr "खोजें"
-
 msgid "The required number exceeds the selected dependencies."
 msgstr "आवश्यक संख्या चयनित निर्भरताओं से अधिक है।"
 
-msgid "This gradebook has no dependency"
-msgstr "इस ग्रेडबुक की कोई निर्भरता नहीं है"
-
-msgid "Update successful"
-msgstr "अपडेट सफल"
-
-msgid "Users"
-msgstr "उपयोगकर्ता"
-
-msgid "Weight"
-msgstr "वजन"
-
-msgid "Yes"
-msgstr "हाँ"
-
-msgid "Special exports"
-msgstr "विशेष निर्यात"
-
-msgid "Special create full backup"
-msgstr "विशेष पूर्ण बैकअप बनाएं"
-
-msgid "Special let me select items"
-msgstr "विशेष आइटम चुनने दें"
-
 msgid "This is a very heavy operation. Run it outside normal usage hours."
 msgstr "यह बहुत भारी प्रक्रिया है। इसे सामान्य उपयोग के घंटों के बाहर चलाएँ।"
-
-msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
-msgstr "ड्राफ्ट (अप्रकाशित) दस्तावेज़ निर्यात में शामिल हैं: उनके फ़ाइल नाम में एक्सटेंशन से पहले (#) होता है।"
 
 msgid "Selecting a session also includes the base course documents."
 msgstr "सत्र चुनने पर आधार पाठ्यक्रम के दस्तावेज़ भी शामिल होते हैं।"
 
 msgid "No documents to export."
 msgstr "निर्यात के लिए कोई दस्तावेज़ नहीं।"
-
-msgid "Create a backup"
-msgstr "बैकअप बनाएँ"
 
 msgid "Partial score: some answers have not been reviewed yet."
 msgstr "आंशिक स्कोर: कुछ उत्तरों की अभी समीक्षा नहीं हुई है।"
@@ -47228,12 +46745,6 @@ msgstr "इस अभ्यास में मैन्युअल रूप �
 msgid "This exercise is locked by gradebook."
 msgstr "यह अभ्यास ग्रेडबुक द्वारा लॉक किया गया है।"
 
-msgid "Assign users to URLs from CSV"
-msgstr "सीएसवी से यूआरएल पर उपयोगकर्ताओं को सौंपें"
-
-msgid "Remove users from URLs with a CSV file"
-msgstr "सीएसवी फ़ाइल के साथ यूआरएल से उपयोगकर्ताओं को हटाएँ"
-
 msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
 msgstr "दो कॉलम वाला CSV फ़ाइल अपलोड करें: username और url। प्रत्येक url https:// से शुरू और / पर समाप्त होना चाहिए। मौजूदा असाइनमेंट नहीं हटाए जाएंगे।"
 
@@ -47287,9 +46798,6 @@ msgstr "Slack चैनल"
 
 msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
 msgstr "इस पाठ्यक्रम की सूचनाओं के लिए चैनल ID (उदा. C0123456789)। प्लेटफ़ॉर्म चैनल उपयोग करने के लिए खाली छोड़ें। पहले Slack ऐप को चैनल में आमंत्रित करें।"
-
-msgid "this password  is too simple. Use a pass like this"
-msgstr "यह पासवर्ड बहुत सरल है। ऐसा पासवर्ड उपयोग करें"
 
 msgid "This version will be restored. The current content stays in the history."
 msgstr "यह संस्करण पुनर्स्थापित किया जाएगा। वर्तमान सामग्री इतिहास में बनी रहेगी।"

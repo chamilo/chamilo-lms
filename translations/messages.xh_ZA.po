@@ -12240,9 +12240,6 @@ msgstr "Ulwazi lwesifundo"
 msgid "No additional fields will be exported"
 msgstr "Akukho minda eyongezelelweyo iya kuthunyelwa ngaphandle"
 
-msgid "Time in course"
-msgstr "Ixesha kwisifundo"
-
 msgid "Average of all learners in all courses"
 msgstr "Umndilili wabo bonke abafundi kuyo zonke iikhosi"
 
@@ -15305,9 +15302,6 @@ msgstr "Uluhlu lwabasebenzisi ababelwe umphathi we-Human Resources"
 
 msgid "Assign courses to %s"
 msgstr "Abelana izifundo kwi %s"
-
-msgid "List of sessions on the platform"
-msgstr "Uluhlu lweeseshini eqongeni"
 
 msgid "Assign sessions to Human Resources manager"
 msgstr "Abelana iiseshini nomphathi we-Human Resources"
@@ -27396,12 +27390,6 @@ msgstr "Ekhanyayo"
 msgid "Right"
 msgstr "Ekulunyiweyo"
 
-msgid "Month"
-msgstr "Nyanga"
-
-msgid "Week"
-msgstr "Veki"
-
 msgid "Icons text"
 msgstr "Ikhonkco leempawu"
 
@@ -27452,9 +27440,6 @@ msgstr "Ipesenti yamanqaku"
 
 msgid "Score div percent"
 msgstr "Amaqondo ecalwe ngamaphesenti"
-
-msgid "Exercise and learning path"
-msgstr "Umsebenzi kunye nomkhondo wokufunda"
 
 msgid "Hide catalogue"
 msgstr "Fihla ikhathalogu"
@@ -27524,9 +27509,6 @@ msgstr "Chamilo LMS"
 
 msgid "No course sessions for this user"
 msgstr "Akukho zisesheni zezifundo zalo msebenzisi"
-
-msgid "The attempted oral questions are %s"
-msgstr "Imibuzo yomlomo ezizamisayo yi %s"
 
 msgid "Configure Chamilo colors"
 msgstr "Qhuba imibala yeChamilo"
@@ -27714,14 +27696,8 @@ msgstr "Inyathelo 1 - Ulwimi lofaki"
 msgid "Please select installation language"
 msgstr "Nceda ukhethe ulwimi lofaki"
 
-msgid "Cannot find your language in the list? Contact us at info@chamilo.org to contribute as a translator."
-msgstr "Awulaziwa ulwimi lwakho kuluhlu? Qhagamshelana nathi kwi-info@chamilo.org ukuze unikelele njengomguqulelo."
-
 msgid "Step 2 - Requirements"
 msgstr "Inyathelo 2 - Iimfuneko"
-
-msgid "Please read the following requirements thoroughly."
-msgstr "Nceda ufunde ezi mfuno zilandelayo ngokupheleleyo."
 
 msgid "For more details %s"
 msgstr "Ngakwimbalasane ezongezelelweyo %s"
@@ -27836,9 +27812,6 @@ msgstr "Buyela kwiinyanga"
 
 msgid "User registrations by creator"
 msgstr "Ubhaliso lwabasebenzisi ngumqambi"
-
-msgid "Tools access"
-msgstr "Ukufikelela kwizixhobo"
 
 msgid "Courses count"
 msgstr "Inani lezifundo"
@@ -28368,9 +28341,6 @@ msgstr "Uqinisekiso"
 msgid "Days"
 msgstr "Iintsuku"
 
-msgid "Notification to remind the event"
-msgstr "Isaziso sokukhumbuza umnyhadala"
-
 msgid "Checking push subscription..."
 msgstr "Ukujonga ukubhalisela push..."
 
@@ -28550,9 +28520,6 @@ msgstr "Indawo eya kuyo i-imeyile yovavanyo"
 
 msgid "A database with the same name already exists. It will be deleted."
 msgstr "Isizuko sedatha esinagama elifanayo sele sikhona. Iya kucingwagcwelwa."
-
-msgid "Dear user"
-msgstr "Msebenzisi othandekayo"
 
 msgid "You are about to start using one of the best Open Source e-learning platforms on the market. Like many other Open Source projects, Chamilo is backed up by a large community of students, teachers, developers, content creators and businesses who would like to promote the project better."
 msgstr "Uza kuqala ukusebenzisa enye yeep랫폼 ezona zibalaseleyo ze-Open Source e-learning ezimakethe. Njengakweminye imisebenzi emininzi ye-Open Source, i-Chamilo ixhaswa ngoluntu olukhulu lwabafundi, ootitshala, abaphuhlisi, abadali bomxholo namashishini anqwenela ukukhuthaza iprojekthi ngcono."
@@ -28823,9 +28790,6 @@ msgstr "Ubunzima beGrade"
 
 msgid "No invitations or records found"
 msgstr "Akukho zimemo okanye iirekhodi ezifunyanwayo"
-
-msgid "Accept invitation"
-msgstr "Yamkela isimemo"
 
 msgid "Reject invitation"
 msgstr "Gatyha isimemo"
@@ -29403,9 +29367,6 @@ msgstr "Susa abasebenzisi kwi-URL ezikhethiweyo"
 msgid "Add users to selected URLs"
 msgstr "Faka abasebenzisi kwi-URL ezikhethiweyo"
 
-msgid "Search users"
-msgstr "Gqiba abasebenzisi"
-
 msgid "The user accounts have been unassigned from the URL"
 msgstr "Ii-akhawunti zabasebenzisi ziye zaxhoxwa kule URL"
 
@@ -29442,9 +29403,6 @@ msgstr "Iintsimi ezinyanzelekileyo"
 msgid "%s extension not available"
 msgstr "%s isandiso asifumaneki"
 
-msgid "Unknown"
-msgstr "Engaziwayo"
-
 msgid "The following users have accessed one or more courses without being officially registered. They generated activity in open courses but are not listed in the course subscription tables."
 msgstr "Abasebenzisi abalandelayo baye bangena kwesinye okanye ngaphezulu kwezifundo ngaphandle kokubhaliswa ngokusemthethweni. Bazize umsebenzi kwizifundo ezivulekileyo kodwa abadweliswanga kwiitheyibhile zokubhalisela izifundo."
 
@@ -29459,9 +29417,6 @@ msgstr "Ukucima ukubhalisela"
 
 msgid "Subscriptions vs unsubscriptions, by day"
 msgstr "Ukubhalisela ngokuchasene nokucima ukubhalisela, ngosuku"
-
-msgid "Quarterly report"
-msgstr "Ingxelo yekota"
 
 msgid "Course/Session subscriptions, by day"
 msgstr "Ukubhalisela izifundo/iSesha, ngosuku"
@@ -29856,9 +29811,6 @@ msgstr "I-URL iyafuneka"
 msgid "Optional - e.g. ROLE_TEACHER"
 msgstr "Ukhetho - umf., ROLE_TEACHER"
 
-msgid "Layout template"
-msgstr "Itemplate yokwenza"
-
 msgid "Loading templates..."
 msgstr "Ukulayisha iitemplate..."
 
@@ -29867,9 +29819,6 @@ msgstr "Khetha itemplate"
 
 msgid "Layout templates"
 msgstr "Iitemplate zokwenza"
-
-msgid "Create template"
-msgstr "Yenza itemplate"
 
 msgid "Back to layouts"
 msgstr "Buyela kwii-layouts"
@@ -29888,9 +29837,6 @@ msgstr "Jonga iJSON"
 
 msgid "Layout JSON details"
 msgstr "Iinkcukacha zeJSON yokwenza"
-
-msgid "Confirm deletion"
-msgstr "Qinisekisa ukucima"
 
 msgid "Are you sure you want to delete this template?"
 msgstr "Uqinisekile ukuba ufuna ukucima le template?"
@@ -29924,9 +29870,6 @@ msgstr "Iinkcukacha zokwenza iphepha"
 
 msgid "Loading layout..."
 msgstr "Ukulayisha ilayout..."
-
-msgid "Page layouts"
-msgstr "Iilayout zephepha"
 
 msgid "Create layout"
 msgstr "Yenza ilayout"
@@ -30660,9 +30603,6 @@ msgstr "Bheji"
 msgid "Question media"
 msgstr "Imidiya yombuzo"
 
-msgid "Loading..."
-msgstr "Ukulayisha..."
-
 msgid "ex. localhost"
 msgstr "umf. localhost"
 
@@ -30833,12 +30773,6 @@ msgstr "Layisha iilogo zentloko nezemeyile ezikhethekileyo. Ifomati yeSVG iyatha
 
 msgid "Write a short and striking course name, for example: Innovation Management"
 msgstr "Bhala igama elifushane nelincomekayo lekosi, umzekelo: Ulawulo lwezintsha"
-
-msgid "Show advanced settings"
-msgstr "Bonisa iisetings ezizincomezayo"
-
-msgid "Hide advanced settings"
-msgstr "Fihla iisetings ezizincomezayo"
 
 msgid "Quality"
 msgstr "Umgangatho"
@@ -31323,15 +31257,6 @@ msgstr "Uqinisekile ukuba ufuna ukucoca le ncxoxo?"
 msgid "New messages"
 msgstr "Imiyalezo emitsha"
 
-msgid "Hello %s,<br><br>You are registered on %s.<br>You can access your account from <a href=\"%s\">here</a>.<br><br>Your login credentials are:<br>Username: <strong>%s</strong><br>Password: <strong>%s</strong><br><br>Best regards,<br>%s"
-msgstr "Molo %s,<br><br>Ubuyelwe kwirejista ku %s.<br>Unokufikelela i-akhawunti yakho <a href=\"%s\">apha</a>.<br><br>Iinombolelo zokungena zakho zii:<br>Username: <strong>%s</strong><br>Password: <strong>%s</strong><br><br>Ngobulumko,<br>%s"
-
-msgid "You are registered on %s"
-msgstr "Ubuyelwe kwirejista ku %s"
-
-msgid "You have been enrolled in a new course"
-msgstr "Ubhaliswe kwikhosi entsha"
-
 msgid "Hello %s,<br><br>You have been enrolled in a new session: <strong>%s</strong>.<br>You can access your courses from <a href=\"%s\">here</a>.<br><br>Your current active sessions are:<br><ul>%s</ul><br>Best regards,<br>Chamilo"
 msgstr "Molo %s,<br><br>Ubuyelwe kwiseshini entsha: <strong>%s</strong>.<br>Unokufikelela izifundo zakho <a href=\"%s\">apha</a>.<br><br>Iiseshini zakho ezisebenzayo ngoku zii:<br><ul>%s</ul><br>Ngobulumko,<br>Chamilo"
 
@@ -31478,9 +31403,6 @@ msgstr "Cecel' ingqikelelo: khetha “— Upload nje —” ukugcina ngaphandle 
 
 msgid "Please select at least one recipient (“— Just upload —” or any user)"
 msgstr "Nceda ukhethe umamkeli omnye ubuncinci (“— Upload nje —” okanye nawuphi na umsebenzisi)"
-
-msgid "Sharing"
-msgstr "Ukwabelana"
 
 msgid "Selected files"
 msgstr "Iifayile ezikhethiweyo"
@@ -33276,9 +33198,6 @@ msgstr "Faka umahluko"
 msgid "Editor demo"
 msgstr "Ubonakalo lomhleli"
 
-msgid "Tool introduction"
-msgstr "Intshayelelo yesixhobo"
-
 msgid "Data exchanges"
 msgstr "Utshintshiselwano lwedatha"
 
@@ -33989,9 +33908,6 @@ msgstr "Imimandla ekhoyo"
 
 msgid "Selected paragraph"
 msgstr "Pagraph ekhethiweyo"
-
-msgid "Destination folder"
-msgstr "Ifolda yokugqibezela"
 
 msgid "Generate AI media"
 msgstr "Yenza imidiya ye-AI"
@@ -39876,9 +39792,6 @@ msgstr "Iikhosi zentsusa ezivela kwiseshoni"
 msgid "Destination courses from session"
 msgstr "Iikhosi zendawo ekuyiwa kuyo ezivela kwiseshoni"
 
-msgid "Public access (access authorized to any member of the course)"
-msgstr "Ukufikelela esidlangalaleni (ukungena kuvumelekile kulo naliphi na ilungu lesifundo)"
-
 msgid "Generate %d glossary terms for a course on '%s', each term on a single line, with its definition on the next line and one blank line between each term. Do not add any other formatting for the title nor for the definition."
 msgstr "Yenza amagama eglosari angama-%d ekhosi malunga ne-'%s', igama ngalinye kumgca omnye, nenkcazo yalo kumgca olandelayo nomgca omnye ongenanto phakathi kwegama ngalinye. Ungongezi naluphi na olunye uhlelo lwesihloko okanye lwenkcazo."
 
@@ -41225,9 +41138,6 @@ msgstr "Umbhalo okhethiweyo"
 
 msgid "Learning technique"
 msgstr "Indlela yokufunda"
-
-msgid "AI response"
-msgstr "Impendulo ye-AI"
 
 msgid "AI request failed."
 msgstr "Isicelo se-AI asiphumelelanga."
@@ -46388,18 +46298,6 @@ msgstr "Ibheji ilungele ukugcinwa"
 msgid "Select an image (upload or Badge Studio) to enable saving."
 msgstr "Khetha umfanekiso (ulayishe okanye i-Badge Studio) ukwenza ukugcina kusebenze."
 
-msgid "Activities audit"
-msgstr "Uphicotho lwezenzo"
-
-msgid "Important activities"
-msgstr "Imisebenzi ebalulekileyo"
-
-msgid "Data type"
-msgstr "Uhlobo lwedatha"
-
-msgid "Reports catalog"
-msgstr "Ikhathalogu yeengxelo"
-
 #: assets/vue/views/admin/ActivitiesAudit.vue
 msgid "Resource"
 msgstr "Isixhobo"
@@ -46420,18 +46318,6 @@ msgstr "Amaxabiso eziganeko akhuselweyo ayashiywa. Ukukhangela ngegama eliphambi
 msgid "IP addresses are hidden; keyword search excludes event values."
 msgstr "Iidilesi ze-IP zifihliwe; ukukhangela ngegama eliphambili kukhupha amaxabiso eziganeko."
 
-msgid "Login attempts"
-msgstr "Iinzame zokungena"
-
-msgid "Simple IDS"
-msgstr "I-IDS elula"
-
-msgid "Detection type"
-msgstr "Uhlobo lokubona"
-
-msgid "All event types"
-msgstr " zonke iintlobo zevents"
-
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Latest 100 records"
 msgstr "Iirekhodi ezili-100 zamva nje"
@@ -46447,18 +46333,6 @@ msgstr "Ii-URL zezicelo, iiparamitha kunye neepayload ziyashiywa ukukhusela idat
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "IP addresses are hidden."
 msgstr "Iidilesi ze-IP zifihliwe."
-
-msgid "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
-msgstr "I-IDS ikhululekile ngoku. Misela IDS_ENABLED=true kwifayile yakho .env ukuze uvule ukuhlolisisa."
-
-msgid "Events by day (last 7 days)"
-msgstr "Izehlo ngosuku (iintsuku ezili-7 ezidlulileyo)"
-
-msgid "Events by type (last 30 days)"
-msgstr "Izehlo ngohlobo (iintsuku ezili-30 ezidlulileyo)"
-
-msgid "Top attacking IPs (last 30 days)"
-msgstr "Ezinye ezona IP zihlaselayo (iintsuku 30 ezidlulileyo)"
 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Attempts by day (last 7 days)"
@@ -46488,9 +46362,6 @@ msgstr "Ii-IP ezizodwa ngosuku (iintsuku ezingama-30 ezidlulileyo)"
 msgid "Failed attempts"
 msgstr "Iinzame ezingaphumelelanga"
 
-msgid "Failed"
-msgstr "Yasilela"
-
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Unique IPs"
 msgstr "Ii-IP ezizodwa"
@@ -46505,14 +46376,8 @@ msgstr "Yenza le akhawunti ingaziwa? Idatha yomntu iya kutshintshwa ngokungenaku
 msgid "Delete this account? The account will be marked as deleted, not permanently erased."
 msgstr "Cima le akhawunti? Iakhawunti iya kuphawulwa njengecinyiweyo, hayi ukucinywa ngokupheleleyo."
 
-msgid "Remove legal agreement"
-msgstr "Susa isivumelwano somthetho"
-
 msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
 msgstr "Susa isivumelwano somthetho kunye nesicelo sokurhoxiswa kwaso? Ezinye izicelo zokususa iakhawunti ziya kugcinwa."
-
-msgid "Request type"
-msgstr "Uhlobo lwesicelo"
 
 msgid "Requests for users shared with other portals are restricted to global administrators."
 msgstr "Izicelo zabasebenzisi ababelwe nezinye iipotali zithintelwe kubalawuli behlabathi."
@@ -46523,26 +46388,8 @@ msgstr "Ilungelo lokulibaleka"
 msgid "The request could not be processed. It may have changed or the action may be restricted."
 msgstr "Isicelo asikwazanga ukuqhutywa. Kusenokwenzeka ukuba sitshintshile okanye isenzo sithintelwe."
 
-msgid "User consent list"
-msgstr "Uluhlu lwemvume yomsebenzisi"
-
-msgid "%count% file(s) could not be read (permissions) and were skipped."
-msgstr "Iifayile ezi-%count% azikwazanga kufundwa (iimvume) kwaye zitsitswe."
-
 msgid "A full scan can take several minutes."
 msgstr "Uskeno olupheleleyo lunokuthatha imizuzu eliqela."
-
-msgid "A previous scan (started at %date%) was interrupted before it finished — the process is no longer running. You can safely start a new one."
-msgstr "Ukuhlolwa kwangaphambili (kuqalwe ngo-%date%) kwaphazanyiswa phambi kokuba kugqitywe — inkqubo ayisaqhubi. Ungaqala ngokukhuselekileyo entsha."
-
-msgid "A scan is currently running (started at %date%). A full scan can take several minutes; this page can be safely reloaded to check progress."
-msgstr "Ukuhlolwa kuqhuba ngoku (kuqalwe ngo-%date%). Ukuhlolwa okupheleleyo kungathatha imizuzu emininzi; eli phepha linokuhlaziywa ngokukhuselekileyo ukuze uhlolle inkqubela."
-
-msgid "Alert history"
-msgstr "Imbali yezilumkiso"
-
-msgid "Alerting is currently paused for maintenance. It will automatically resume at %date%."
-msgstr "Isilumkiso simiswe okwexeshana ngoku ngenxa yolondolozo. Siya kuphinda ngokuzenzekelayo ngo-%date%."
 
 msgid "Are you sure you want to reset the selected users passwords?"
 msgstr "Uqinisekile ukuba ufuna ukuseta kwakhona amagama agqithisiweyo abasebenzisi abakhethiweyo?"
@@ -46556,71 +46403,17 @@ msgstr "Jonga ingxelo yangoku phambi kokuzama kwakhona lo msebenzi."
 msgid "Commonly used password detected"
 msgstr "Kufunyenwe igama eligqithisiweyo elisetyenziswa rhoqo"
 
-msgid "Currently processing"
-msgstr "Kusenziwa ngoku"
-
-msgid "E-mail settings need to be configured"
-msgstr "Useto lwee-imeyile kufuneka lulungiswe"
-
-msgid "Establish new baseline"
-msgstr "Sekela umgca othembekileyo omtsha"
-
-msgid "Every scan that found something, kept even after the drift is resolved or a new baseline is established — unlike the report above, a clean scan or a rebaseline never clears this."
-msgstr "Lonke ukuhlolwa olufumene into, kugcinwa nasemva kokuba umahluko usonjululwe okanye umgca othembekileyo omtsha umiselwe — ngokungafaniyo nengxelo engentla, ukuhlolwa okucocekileyo okanye ukuseka umgca omtsha akususi oku."
-
-msgid "File integrity"
-msgstr "Ukugcinwa kwengqibelelo yefayile"
-
-msgid "Files scanned"
-msgstr "Iifayile ezihloliweyo"
-
 msgid "Forced password reset"
 msgstr "Ukuseta kwakhona igama eligqithisiweyo ngenkani"
-
-msgid "Git remote changed"
-msgstr "I-Git remote itshintshile"
 
 msgid "Invalid user IDs."
 msgstr "Ii-ID zabasebenzisi ezingasebenziyo."
 
-msgid "Last scan"
-msgstr "Ukuhlolwa kokugqibela"
-
 msgid "Leave this field empty to scan all active users."
 msgstr "Shiya le ndawo ingenanto ukuze uskena bonke abasebenzisi abasebenzayo."
 
-msgid "No alert has been recorded yet."
-msgstr "Akukho silumkiso sifakwe ngoku."
-
-msgid "No baseline existed yet: this scan established one. Changes will be reported starting from the next scan."
-msgstr "Akukho mgca othembekileyo wawukho: olu kuhlolwa luseke omnye. Utshintsho luza kuxelwa ukusuka kuhlolo olulandelayo."
-
 msgid "No baseline exists yet. The first scan will establish one."
 msgstr "Akukho siseko sikhoyo okwangoku. Uskeno lokuqala luya kuseka esinye."
-
-msgid "No changes detected since the baseline."
-msgstr "Akukho lutshintsho lufunyenweyo ukususela kumgca othembekileyo."
-
-msgid "No scan has run yet. Run one from here, or from the command line with app:file-integrity:scan."
-msgstr "Akukho kuhlolwa kuse kwenziwe. Qhuba enye apha, okanye ngomgca womyalelo nge-app:file-integrity:scan."
-
-msgid "Password strength checker"
-msgstr "Umhlaluti wamandla weparhawo"
-
-msgid "Password to confirm pausing alerts"
-msgstr "Igama lokungena ukuqinisekisa ukumisa izilumkiso"
-
-msgid "Password to confirm the new baseline"
-msgstr "Igama lokungena ukuqinisekisa umgca othembekileyo omtsha"
-
-msgid "Pause alerting for 1 hour (for maintenance)"
-msgstr "Misa isilumkiso okwexeshana kangangeyure enye (ngenxa yolondolozo)"
-
-msgid "Pause for 1 hour"
-msgstr "Misa okwexeshana kangangeyure enye"
-
-msgid "Permissions changed"
-msgstr "Iimvume zitshintshile"
 
 msgid "Request password change"
 msgstr "Cela utshintsho lwegama eligqithisiweyo"
@@ -46628,44 +46421,20 @@ msgstr "Cela utshintsho lwegama eligqithisiweyo"
 msgid "Run a new scan"
 msgstr "Qhuba uskeno olutsha"
 
-msgid "Run a scan now"
-msgstr "Qhuba ukuhlolwa ngoku"
-
 msgid "Run password strength scan"
 msgstr "Qhuba uskeno lwamandla egama eligqithisiweyo"
 
 msgid "Scanning passwords..."
 msgstr "Iskena amagama agqithisiweyo..."
 
-msgid "Schedule the scan from a system crontab, for example"
-msgstr "Cwangcisa ukuhlolwa kwitafile ye-crontab yesixokelelwano, umzekelo"
-
 msgid "Some users were skipped or the operation failed."
 msgstr "Abanye abasebenzisi baye batsala okanye umsebenzi awuphumelelanga."
-
-msgid "Stop"
-msgstr "Yeka"
-
-msgid "The Git remote configuration (.git/config) has changed. Verify this was expected."
-msgstr "Uqwalaselo lwe-Git remote (.git/config) lutshintshile. Qinisekisa ukuba oku bekulindelekile."
-
-msgid "The scan stopped early because a subdirectory could not be read (check file permissions). Results below may be partial."
-msgstr "Ukuhlolwa kumiswe kwangethuba kuba isikhombisi esingaphantsi asikwazanga kufundwa (jonga iimvume zefayile). Iziphumo ezingezantsi zinokuba ngamaqhekeza."
-
-msgid "This entry was truncated at capture time; see the CEF log for the complete list."
-msgstr "Eli ngenelo lancitshiswa ngexesha lokufakwa; bona i-CEF log ukufumana uluhlu olupheleleyo."
-
-msgid "This report compares the installed files (everything except var/ and .git/, though .git/config is still watched to catch a hijacked remote) against a trusted baseline, to detect unexpected additions, modifications or deletions."
-msgstr "Le ngxelo ithelekisa iifayile ezifakwe (zonke ngaphandle kwe-var/ kunye ne-.git/, nangona i-.git/config isajongwa ukuze ibambe ukuthathwa ngokungekho mthethweni kwendawo ekude) ngokuchasene nomgca othembekileyo, ukuze ibone ukongezwa, ukuguqulwa okanye ukucinywa okungalindelekanga."
 
 msgid "This report lists active users whose current password matches a list of commonly used passwords. The password itself is never displayed."
 msgstr "Le ngxelo idwelisa abasebenzisi abasebenzayo abanophawu lokugqithisa olufana noludweliswe lwamaphasiwedi aqhele ukusetyenziswa. Iphasiwedi ngokwayo ayiboniswa kwaphela."
 
 msgid "This scan can take time because every active user password has to be checked against a list of commonly used passwords. Passwords are never displayed."
 msgstr "Olu hlolo lungathatha ixesha kuba iphasiwedi yomsebenzisi ngamnye osebenzayo kufuneka ihlolwe ngokuchasene noludwe lwamaphasiwedi aqhele ukusetyenziswa. Iipasiwedi aziboniswa kwaphela."
-
-msgid "This will trust every current file as correct, including any unreviewed change. Continue?"
-msgstr "Oku kuya kuthemba yonke ifayile yangoku njengento echanekileyo, kuquka naluphi na utshintsho olungahlolwanga. Qhubeka?"
 
 msgid "User IDs to scan"
 msgstr "Ii-ID zabasebenzisi eziza kuhlolwa"
@@ -46679,17 +46448,8 @@ msgstr "Abasebenzisi abanophawu lokugqithisa oluqhele ukusetyenziswa bafunyenwe 
 msgid "Verified users"
 msgstr "Abasebenzisi abaqinisekisiweyo"
 
-msgid "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator."
-msgstr "Ungahlola ingxelo yamva nje ngezantsi. Ukuqhuba ukuhlolwa, ukumisa isilumkiso okwexeshana, okanye ukuseka umgca othembekileyo omtsha kufuna umlawuli jikelele."
-
-msgid "files"
-msgstr "iifayile"
-
 msgid "Acronym"
 msgstr "Isifinyezo"
-
-msgid "The sum of all values must be 100"
-msgstr "Umxholo wazo zonke iinqima kufuneka ube ngu-100"
 
 msgid "This grading model is in use."
 msgstr "Le modeli yokunika amanqaku iyasetyenziswa."
@@ -46742,9 +46502,6 @@ msgstr "Iiparamitha zesicelo azilunganga."
 msgid "Multilingual HTML documents are not supported by AI editing."
 msgstr "Amaxwebhu e-HTML aneelwimi ezininzi awaxhaswa luhlelo lwe-AI."
 
-msgid "Next"
-msgstr "Okulandelayo"
-
 msgid "No actionable recommendations or document changes found."
 msgstr "Akukho zingcebiso zinokwenziwa okanye zinguquko zoxwebhu zifunyenweyo."
 
@@ -46765,9 +46522,6 @@ msgstr "Kulindile ukuphononongwa"
 
 msgid "Preview available"
 msgstr "Imbonakalo yangaphambili iyafumaneka"
-
-msgid "Previous"
-msgstr "Yangaphambili"
 
 msgid "Restore original version"
 msgstr "Buyisela inguqulelo yokuqala"
@@ -46792,12 +46546,6 @@ msgstr "Khetha ubuncinane ingcebiso enye."
 
 msgid "Selected recommendations"
 msgstr "Iingcebiso ezikhethiweyo"
-
-msgid "Session"
-msgstr "Sesha"
-
-msgid "Status"
-msgstr "Imeko"
 
 msgid "The AI analysis could not be completed."
 msgstr "Uhlalutyo lwe-AI alukwazanga ukugqitywa."
@@ -46856,9 +46604,6 @@ msgstr "Uxwebhu lwangaphambili"
 msgid "Proposed document"
 msgstr "Uxwebhu olucetywayo"
 
-msgid "Open document"
-msgstr "Vula uxwebhu"
-
 msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
 msgstr "Uhlalutyo lufikelele kumda ocwangcisiweyo we-%limit% amaxwebhu azimeleyo. Amanye amaxwebhu kusenokwenzeka ukuba awabandakanywanga."
 
@@ -46874,53 +46619,8 @@ msgstr "Indlela: i-TXT (ukucubungula umbhalo)"
 msgid "Write your question for the AI..."
 msgstr "Bhala umbuzo wakho we-AI..."
 
-msgid "Navigation"
-msgstr "Ukuhamba"
-
-msgid "Documents"
-msgstr "Amaxwebhu"
-
-msgid "AI analyzer"
-msgstr "Uhlalutyi lwe-AI"
-
-msgid "Course homepage"
-msgstr "Iphepha lasekhaya lesifundo"
-
-msgid "In progress"
-msgstr "Iqhubeke"
-
-msgid "Added"
-msgstr "Yongezwa"
-
-msgid "Removed"
-msgstr "Kususiwe"
-
 msgid "Mode: unsupported"
 msgstr "Indlela: ayixhaswa"
-
-msgid "AI provider"
-msgstr "Menzi we-AI"
-
-msgid "Prompt"
-msgstr "Isikhuthazo"
-
-msgid "Answer"
-msgstr "Impendulo"
-
-msgid "Student linking requests"
-msgstr "Izicelo zokudibanisa abafundi"
-
-msgid "Linked to student"
-msgstr "Idibene nomfundi"
-
-msgid "Student linking request accepted"
-msgstr "Isicelo sokudibanisa umfundi samkelwe"
-
-msgid "Student linking request rejected"
-msgstr "Isicelo sokudibanisa nomfundi sakhatywe"
-
-msgid "Student link removed"
-msgstr "Ikhonkco lomfundi lasusiwe"
 
 msgid "This student linking request is no longer available."
 msgstr "Esi sicelo sokudibanisa umfundi asisafumaneki."
@@ -46928,167 +46628,26 @@ msgstr "Esi sicelo sokudibanisa umfundi asisafumaneki."
 msgid "This student is already linked to the Human Resources Manager."
 msgstr "Lo mfundi sele edityaniswe noMphathi wezabasebenzi."
 
-msgid "Request linking to student"
-msgstr "Cela ukudibanisa nomfundi"
-
-msgid "Request linking with student"
-msgstr "Cela ukudibanisa nomfundi"
-
-msgid "Link me to student"
-msgstr "Ndixhobelane nomfundi"
-
-msgid "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request."
-msgstr "Nceda ukhethe umfundi ofuna ukumcela ikhonkco layo, ukuze abaphathi bahlolisise kwaye bavume isicelo sakho. Qaphela ukuba iinkqubo zolawulo ezifanelekileyo kufuneka zilandelwe kuqala ukuqinisekisa ukuba umlawuli unokwamkela isicelo sakho ngokusemthethweni."
-
-msgid "Linking request added"
-msgstr "Isicelo sokudibanisa songeziwe"
-
 msgid "No new linking requests were needed."
 msgstr "Akukho zicelo zokudibanisa ezitsha ezazifuneka."
 
 msgid "Select no more than 100 students at a time."
 msgstr "Khetha abafundi abangadlulanga kwabayi-100 ngexesha elinye."
 
-msgid "Report role matrix"
-msgstr "Ingxelo yematriki yendima"
-
-msgid "Report permission categories"
-msgstr "Ingxelo yeendidi zeemvume"
-
-msgid "Permission"
-msgstr "Imvume"
-
-msgid "Canonical URL"
-msgstr "IURL esemthethweni"
-
-msgid "Legacy URL"
-msgstr "IURL yemveli"
-
-msgid "Permission category"
-msgstr "Udidi lwemvume"
-
-msgid "Teachers time report"
-msgstr "Ingxelo yexesha lotishala"
-
-msgid "Excel export"
-msgstr "Thumela kwi-Excel"
-
 msgid "Invalid date range."
 msgstr "Uluhlu lwemihla alusebenzi."
-
-msgid "Time spent between %s and %s"
-msgstr "Ixesha elichithiweyo phakathi %s kunye %s"
-
-msgid "Time report including all courses and sessions, by teacher"
-msgstr "Ingxelo yexesha equkethe zonke izifundo kunye neeseshini, ngutitshala"
-
-msgid "Time report for course %s"
-msgstr "Ingxelo yexesha yesifundo %s"
-
-msgid "Time report for session %s"
-msgstr "Ingxelo yexesha yeseshini %s"
-
-msgid "Time report for teacher %s"
-msgstr "Ingxelo yexesha lotitshala %s"
-
-msgid "Tutor"
-msgstr "Umqeqeshi"
-
-msgid "Total time"
-msgstr "Ixesha elipheleleyo"
-
-msgid "Code"
-msgstr "Ikhowudi"
-
-msgid "Tutor name"
-msgstr "Igama lomqeqeshi"
-
-msgid "Time spent in portal"
-msgstr "Ixesha elichithiweyo kwiphorothi"
-
-msgid "First login in platform"
-msgstr "Ukungena okokuqala kwiqonga"
-
-msgid "Latest login in platform"
-msgstr "Ukungena okusandulayo kwiqonga"
 
 msgid "Number of students"
 msgstr "Inani labafundi"
 
-msgid "Number of works"
-msgstr "Inani lemisebenzi"
-
-msgid "Last work"
-msgstr "Umsebenzi wokugqibela"
-
-msgid "h"
-msgstr "h"
-
-msgid "Access denied"
-msgstr "Ukufikelela kukhatyiwe"
-
-msgid "Add"
-msgstr "Faka"
-
-msgid "An error occurred. Please try again."
-msgstr "Kwavela impazamo. Nceda zama kwakhona."
-
-msgid "Back"
-msgstr "Buyela"
-
-msgid "Cancel"
-msgstr "Rhoxisa"
-
-msgid "Category exists"
-msgstr "Udidi lukhona"
-
 msgid "Check the gradebook and its dependencies."
 msgstr "Jonga ibhuku lemanqaku kunye nezinto elixhomekeke kuzo."
-
-msgid "Course"
-msgstr "Izifundo"
-
-msgid "Course list"
-msgstr "Uluhlu lweekhosi"
-
-msgid "Depends on assessments"
-msgstr "Ixhomekeke kuvavanyo"
-
-msgid "Detail"
-msgstr "Iinkcukacha"
-
-msgid "Edit"
-msgstr "Hlela"
-
-msgid "Gradebooks"
-msgstr "Iincwadi zeempendulo"
-
-msgid "Loading"
-msgstr "Ukulayisha"
 
 msgid "Mandatory courses"
 msgstr "Iikhosi ezinyanzelekileyo"
 
-msgid "Minimum number of assessments to validate"
-msgstr "Inani elincinci lovavanyo ukuqinisekisa"
-
-msgid "Name"
-msgstr "Igama"
-
 msgid "Name or course code"
 msgstr "Igama okanye ikhowudi yekhosi"
-
-msgid "No"
-msgstr "Hayi"
-
-msgid "No results found"
-msgstr "Akukho ziphumo"
-
-msgid "Not found"
-msgstr "Ayifunyanwanga"
-
-msgid "Number of assessments to validate in dependencies"
-msgstr "Inani lovavanyo ukuqinisekisa kumxhaso"
 
 msgid "Other courses"
 msgstr "Ezinye iikhosi"
@@ -47096,59 +46655,17 @@ msgstr "Ezinye iikhosi"
 msgid "Other courses passed"
 msgstr "Ezinye iikhosi eziphumeleleyo"
 
-msgid "Passed"
-msgstr "Iphumelele"
-
-msgid "Reset"
-msgstr "Qalisa ngokutsha"
-
-msgid "Save"
-msgstr "Gcina"
-
-msgid "Search"
-msgstr "Gqiba"
-
 msgid "The required number exceeds the selected dependencies."
 msgstr "Inani elifunekayo lidlula izinto ezikhethiweyo ezixhomekeke kuzo."
 
-msgid "This gradebook has no dependency"
-msgstr "Le ncwadi yamanqaku ayinayo into exhomekeke kuyo"
-
-msgid "Update successful"
-msgstr "Uhlaziyo luyaphumelela"
-
-msgid "Users"
-msgstr "Abasebenzisi"
-
-msgid "Weight"
-msgstr "Ubunzima"
-
-msgid "Yes"
-msgstr "Yiyo"
-
-msgid "Special exports"
-msgstr "Uthumelo olukhethekileyo"
-
-msgid "Special create full backup"
-msgstr "Yenza igcino elipheleleyo elikhethekileyo"
-
-msgid "Special let me select items"
-msgstr "Ndiyeke ndikhethe izinto"
-
 msgid "This is a very heavy operation. Run it outside normal usage hours."
 msgstr "Oku kuyinkqubo enzima kakhulu. Yiqhube ngaphandle kwamaxesha okuqhelekileyo okusetyenziswa."
-
-msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
-msgstr "Amaxwebhu angoyilo (angapapashwanga) abandakanyiwe kuthumelo lwangaphandle: igama lefayile yawo liphela nge-(#) phambi kwesandiso."
 
 msgid "Selecting a session also includes the base course documents."
 msgstr "Ukukhetha iseshoni kukwabandakanya amaxwebhu ekhosi esisiseko."
 
 msgid "No documents to export."
 msgstr "Akukho maxwebhu okuthumela ngaphandle."
-
-msgid "Create a backup"
-msgstr "Yenza igcina"
 
 msgid "Partial score: some answers have not been reviewed yet."
 msgstr "Inqaku elingaphelelanga: ezinye iimpendulo azikajongwa."
@@ -47228,12 +46745,6 @@ msgstr "Lo mzilisi awunambuzo wokuwongwa ngesandla."
 msgid "This exercise is locked by gradebook."
 msgstr "Lo mzilisi utshixiwe yincwadi yamanqaku."
 
-msgid "Assign users to URLs from CSV"
-msgstr "Abela abasebenzisi kwi-URL ukusuka kwi-CSV"
-
-msgid "Remove users from URLs with a CSV file"
-msgstr "Susa abasebenzisi kwi-URL ngefayile ye-CSV"
-
 msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
 msgstr "Layisha ifayile ye-CSV eneemikhala ezimbini: igama lomsebenzisi kunye ne-url. I-url nganye kufuneka iqale ngo-https:// kwaye iphele ngo-/. Izabelo ezikhoyo azizukususwa."
 
@@ -47287,9 +46798,6 @@ msgstr "Ijelo le-Slack"
 
 msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
 msgstr "I-ID yejelo (umz. C0123456789) yezaziso zale khosi. Shiya ingenanto ukuze usebenzise ijelo leqonga. Mema i-app ye-Slack ejelweni kuqala."
-
-msgid "this password  is too simple. Use a pass like this"
-msgstr "eli gqawa libhobho kakhulu. Sebenzisa igqawa elinjengeli"
 
 msgid "This version will be restored. The current content stays in the history."
 msgstr "Le nguqulelo iya kubuyiselwa. Umxholo wangoku uhlala kwimbali."

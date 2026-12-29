@@ -12240,9 +12240,6 @@ msgstr "Kursupplýsingar"
 msgid "No additional fields will be exported"
 msgstr "Ongir viðbátnar teigar verða útflytaðir"
 
-msgid "Time in course"
-msgstr "Tíð í kursi"
-
 msgid "Average of all learners in all courses"
 msgstr "Miðtal av øllum lærugangtilum í øllum kursum"
 
@@ -15305,9 +15302,6 @@ msgstr "Listi yvir brúkarar nevndar til mannaávísingar-eyðkennarans"
 
 msgid "Assign courses to %s"
 msgstr "Vítt neyðandi líkindafrøðir til %s"
-
-msgid "List of sessions on the platform"
-msgstr "Listi yvir bólkum á talgvingini"
 
 msgid "Assign sessions to Human Resources manager"
 msgstr "Vítt neyðandi samkomur til mannaávísingar-eyðkennarans"
@@ -27396,12 +27390,6 @@ msgstr "Vinstra"
 msgid "Right"
 msgstr "Høgra"
 
-msgid "Month"
-msgstr "Mánaður"
-
-msgid "Week"
-msgstr "Vika"
-
 msgid "Icons text"
 msgstr "Ikontøkst"
 
@@ -27452,9 +27440,6 @@ msgstr "Støðuprosent"
 
 msgid "Score div percent"
 msgstr "Støðudeiling við prosent"
-
-msgid "Exercise and learning path"
-msgstr "Æfing og lærugangur"
 
 msgid "Hide catalogue"
 msgstr "Fjal katalogin"
@@ -27524,9 +27509,6 @@ msgstr "Chamilo LMS"
 
 msgid "No course sessions for this user"
 msgstr "Ongir bólkar fyri hendan brúkaran"
-
-msgid "The attempted oral questions are %s"
-msgstr "Royndu munnlegu spurningarnir eru %s"
 
 msgid "Configure Chamilo colors"
 msgstr "Innstill Chamilo litir"
@@ -27714,14 +27696,8 @@ msgstr "Trappur 1 - Uppsetingarmál"
 msgid "Please select installation language"
 msgstr "Válk uppsetingarmálið"
 
-msgid "Cannot find your language in the list? Contact us at info@chamilo.org to contribute as a translator."
-msgstr "Finnur ikki málið í listanum? Tveysamband við okkum á info@chamilo.org fyri at geva títt íkast sum týðarsettari."
-
 msgid "Step 2 - Requirements"
 msgstr "Trappur 2 - Krav"
-
-msgid "Please read the following requirements thoroughly."
-msgstr "Les fyLJandi krav grundigliga."
 
 msgid "For more details %s"
 msgstr "Fyri meira kunngjøring %s"
@@ -27836,9 +27812,6 @@ msgstr "Aftur til mánaðanna"
 
 msgid "User registrations by creator"
 msgstr "Brúkaraskrásetingar eftir uppritta"
-
-msgid "Tools access"
-msgstr "Verktøy atgongd"
 
 msgid "Courses count"
 msgstr "Tal av kursum"
@@ -28368,9 +28341,6 @@ msgstr "Støðfesting"
 msgid "Days"
 msgstr "Dagar"
 
-msgid "Notification to remind the event"
-msgstr "Tilminning um hendilsin"
-
 msgid "Checking push subscription..."
 msgstr "Kann push-innskrift..."
 
@@ -28550,9 +28520,6 @@ msgstr "Tilvísing fyri prøv t-post"
 
 msgid "A database with the same name already exists. It will be deleted."
 msgstr "Ein dátagrunnur við somu navni finst longu. Hon verður slettað."
-
-msgid "Dear user"
-msgstr "Kæri brúkar"
 
 msgid "You are about to start using one of the best Open Source e-learning platforms on the market. Like many other Open Source projects, Chamilo is backed up by a large community of students, teachers, developers, content creators and businesses who would like to promote the project better."
 msgstr "Tú ert í ferð við at byrja at brúka eina av teimum besta Open Source e-learningar plattformunum á marknaðinum. Sum so nógvar aðrar Open Source verkætlanir verður Chamilo stuðlað av einari stórari samfelags av studentum, lærarum, býararum, innihaldsskaparum og fyriseynum, sum vilja fremja verkætlanina betur."
@@ -28823,9 +28790,6 @@ msgstr "Eftirvirðingarveging"
 
 msgid "No invitations or records found"
 msgstr "Ongar boðskrivstjóranir ella skráir funnar"
-
-msgid "Accept invitation"
-msgstr "Tak undir boðskrivstjóran"
 
 msgid "Reject invitation"
 msgstr "Forvis boðskrivstjóran"
@@ -29403,9 +29367,6 @@ msgstr "Tak brúkarar burtur frá valdu URL-um"
 msgid "Add users to selected URLs"
 msgstr "Legg brúkarar afturat valdu URL-um"
 
-msgid "Search users"
-msgstr "Leita brúkarar"
-
 msgid "The user accounts have been unassigned from the URL"
 msgstr "Brúkarakreinirnar eru avmarkeraðar frá URL-inum"
 
@@ -29442,9 +29403,6 @@ msgstr "Neyðugar teigar"
 msgid "%s extension not available"
 msgstr "%s viðgerð ikki til tak"
 
-msgid "Unknown"
-msgstr "Ókendur"
-
 msgid "The following users have accessed one or more courses without being officially registered. They generated activity in open courses but are not listed in the course subscription tables."
 msgstr "Teir fylgjandi brúkarar hava fingið atgongd til ein ella fleiri kursar uttan at vera almennskrásettir. Teir hava stovtað virkni í opnum kursum, men eru ikki skrivaðir í skrásetingarbókunum fyri kursin."
 
@@ -29459,9 +29417,6 @@ msgstr "Óskrásetingar"
 
 msgid "Subscriptions vs unsubscriptions, by day"
 msgstr "Skrásetingar móti óskrásetingum, eftir degi"
-
-msgid "Quarterly report"
-msgstr "Kvartalsleg skraning"
 
 msgid "Course/Session subscriptions, by day"
 msgstr "Kurs-/setur skrásetingar, eftir degi"
@@ -29856,9 +29811,6 @@ msgstr "URL krevst"
 msgid "Optional - e.g. ROLE_TEACHER"
 msgstr "Valfrítt - t.d. ROLE_TEACHER"
 
-msgid "Layout template"
-msgstr "Skipanarmynd"
-
 msgid "Loading templates..."
 msgstr "Innlesur myndir..."
 
@@ -29867,9 +29819,6 @@ msgstr "Vel eina mynd"
 
 msgid "Layout templates"
 msgstr "Skipanarmyndir"
-
-msgid "Create template"
-msgstr "Stovna mynd"
 
 msgid "Back to layouts"
 msgstr "Til baka til skipananna"
@@ -29888,9 +29837,6 @@ msgstr "Vís JSON"
 
 msgid "Layout JSON details"
 msgstr "Skipan JSON detaljar"
-
-msgid "Confirm deletion"
-msgstr "Støð fest sletting"
 
 msgid "Are you sure you want to delete this template?"
 msgstr "Er tú vís í, at tú ynskir at sletta hesa myndina?"
@@ -29924,9 +29870,6 @@ msgstr "Síðuskipanardetaljar"
 
 msgid "Loading layout..."
 msgstr "Innlesur skipan..."
-
-msgid "Page layouts"
-msgstr "Síðuskipanir"
 
 msgid "Create layout"
 msgstr "Stovna skipan"
@@ -30660,9 +30603,6 @@ msgstr "Merki"
 msgid "Question media"
 msgstr "Spurningamiðla"
 
-msgid "Loading..."
-msgstr "Innlesur..."
-
 msgid "ex. localhost"
 msgstr "t.d. localhost"
 
@@ -30833,12 +30773,6 @@ msgstr "Legg valfríar haus- og t-postlister lógóar upp. SVG-format er fyrimun
 
 msgid "Write a short and striking course name, for example: Innovation Management"
 msgstr "Skriva ein stuttan og áberandi kursusnavn, til dømis: Innovation Management"
-
-msgid "Show advanced settings"
-msgstr "Vís framstu stillingar"
-
-msgid "Hide advanced settings"
-msgstr "Fjal framstu stillingar"
 
 msgid "Quality"
 msgstr "Kvalitet"
@@ -31323,15 +31257,6 @@ msgstr "Er tú vís í at tú ynskir at tøma henda samtaluna?"
 msgid "New messages"
 msgstr "Nýggj boð"
 
-msgid "Hello %s,<br><br>You are registered on %s.<br>You can access your account from <a href=\"%s\">here</a>.<br><br>Your login credentials are:<br>Username: <strong>%s</strong><br>Password: <strong>%s</strong><br><br>Best regards,<br>%s"
-msgstr "Halló %s,<br><br>Tú ert skrásettur á %s.<br>Tú kanst fána atgongd til tíni kontu frá <a href=\"%s\">her</a>.<br><br>Tín innloggingsupplýsingar eru:<br>Brúkaranavn: <strong>%s</strong><br>Loyniorð: <strong>%s</strong><br><br>Bestu kveðjur,<br>%s"
-
-msgid "You are registered on %s"
-msgstr "Tú ert skrásettur á %s"
-
-msgid "You have been enrolled in a new course"
-msgstr "Tú hevur fingið viðurkenning í einum nýggjum bólki"
-
 msgid "Hello %s,<br><br>You have been enrolled in a new session: <strong>%s</strong>.<br>You can access your courses from <a href=\"%s\">here</a>.<br><br>Your current active sessions are:<br><ul>%s</ul><br>Best regards,<br>Chamilo"
 msgstr "Halló %s,<br><br>Tú hevur fingið viðurkenning í einari nýggjari samtydning: <strong>%s</strong>.<br>Tú kanst fána atgongd til tínar bólkar frá <a href=\"%s\">her</a>.<br><br>Tín verandi virknar samtydingar eru:<br><ul>%s</ul><br>Bestu kveðjur,<br>Chamilo"
 
@@ -31478,9 +31403,6 @@ msgstr "Ráð: vel “— Bara leggja upp —” til at goyma uttan at senda til
 
 msgid "Please select at least one recipient (“— Just upload —” or any user)"
 msgstr "Vinarliga vel mest ein móttakara (“— Bara leggja upp —” ella nakran brúkara)"
-
-msgid "Sharing"
-msgstr "Deiling"
 
 msgid "Selected files"
 msgstr "Valdar skrár"
@@ -33276,9 +33198,6 @@ msgstr "Legg afturat variatión"
 msgid "Editor demo"
 msgstr "Ritsagnarævning"
 
-msgid "Tool introduction"
-msgstr "Verktøkisinnleiðing"
-
 msgid "Data exchanges"
 msgstr "Dataskipti"
 
@@ -33989,9 +33908,6 @@ msgstr "Tøk regionir"
 
 msgid "Selected paragraph"
 msgstr "Valdur málsætningur"
-
-msgid "Destination folder"
-msgstr "Markmappa"
 
 msgid "Generate AI media"
 msgstr "Stovna AI miðia"
@@ -39876,9 +39792,6 @@ msgstr "Upprunaskeið frá lotu"
 msgid "Destination courses from session"
 msgstr "Málskeið frá lotu"
 
-msgid "Public access (access authorized to any member of the course)"
-msgstr "Almen atgongd (atgongd loyvd øllum limum í kursi)"
-
 msgid "Generate %d glossary terms for a course on '%s', each term on a single line, with its definition on the next line and one blank line between each term. Do not add any other formatting for the title nor for the definition."
 msgstr "Framleið %d orðalistasorð til eitt skeið um '%s', hvørt orð á einari linju, við skilgreiningini á næstu linju og einari tómari linju millum hvørt orð. Legg ikki aðra sniðgeving til heitið ella skilgreiningina."
 
@@ -41225,9 +41138,6 @@ msgstr "Valdur tekstur"
 
 msgid "Learning technique"
 msgstr "Námstøkni"
-
-msgid "AI response"
-msgstr "KI-svar"
 
 msgid "AI request failed."
 msgstr "AI-fyrispurningur miseydnaðist."
@@ -46388,18 +46298,6 @@ msgstr "Merki er klárt at goyma"
 msgid "Select an image (upload or Badge Studio) to enable saving."
 msgstr "Vel eina mynd (uppload ella Badge Studio) fyri at gera tað møguligt at goyma."
 
-msgid "Activities audit"
-msgstr "Virksemisendurskoðan"
-
-msgid "Important activities"
-msgstr "Vøknandi starvsvirkini"
-
-msgid "Data type"
-msgstr "Datatypur"
-
-msgid "Reports catalog"
-msgstr "Frágreiðingarkatalogur"
-
 #: assets/vue/views/admin/ActivitiesAudit.vue
 msgid "Resource"
 msgstr "Tilfeingi"
@@ -46420,18 +46318,6 @@ msgstr "Verndað hendingarvirði eru útihýst. Lyklaorðaleiting fevnir ikki um
 msgid "IP addresses are hidden; keyword search excludes event values."
 msgstr "IP-adressur eru fjaldar; lyklaorðaleiting útihýsir hendingarvirði."
 
-msgid "Login attempts"
-msgstr "Innloggingsroyndir"
-
-msgid "Simple IDS"
-msgstr "Einklært IDS"
-
-msgid "Detection type"
-msgstr "Finnanar slag"
-
-msgid "All event types"
-msgstr "Allir hendingshættir"
-
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Latest 100 records"
 msgstr "Seinastu 100 skrásetingar"
@@ -46447,18 +46333,6 @@ msgstr "Umbiðnar URL-ir, parametur og payload eru útihýst fyri at verja viðk
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "IP addresses are hidden."
 msgstr "IP-adressur eru fjaldar."
-
-msgid "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
-msgstr "IDS er fyrrverandi óvirkin. Sett IDS_ENABLED=true í tíni .env til at virkja skanning."
-
-msgid "Events by day (last 7 days)"
-msgstr "Hendingar eftir dagi (seinastu 7 dagar)"
-
-msgid "Events by type (last 30 days)"
-msgstr "Hendingar eftir slag (seinastu 30 dagar)"
-
-msgid "Top attacking IPs (last 30 days)"
-msgstr "Bestar angripandi IP-adressur (seinastu 30 dagar)"
 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Attempts by day (last 7 days)"
@@ -46488,9 +46362,6 @@ msgstr "Einstakar IP-ir per dag (seinastu 30 dagar)"
 msgid "Failed attempts"
 msgstr "Miseydnaðar royndir"
 
-msgid "Failed"
-msgstr "Iðkennt"
-
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Unique IPs"
 msgstr "Einstakar IP-ir"
@@ -46505,14 +46376,8 @@ msgstr "Anonymisera hesa kontu? Persónlig dáta verða broytt óafturhvarvandi.
 msgid "Delete this account? The account will be marked as deleted, not permanently erased."
 msgstr "Strika hesa kontu? Kontan verður merkt sum strikað, ikki permanent slettað."
 
-msgid "Remove legal agreement"
-msgstr "Fjern løgfrøðiliga samtykkisavtalu"
-
 msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
 msgstr "Tak burtur lógarliga sáttmálan og umbønina um at taka hann aftur? Aðrar umbønir um at strika kontu verða varðveittar."
-
-msgid "Request type"
-msgstr "Krøvutypur"
 
 msgid "Requests for users shared with other portals are restricted to global administrators."
 msgstr "Umbønir fyri brúkarar, sum eru deildir við onnur portøl, eru avmarkaðar til globalar umsitarar."
@@ -46523,26 +46388,8 @@ msgstr "Rætturin at verða gloymdur"
 msgid "The request could not be processed. It may have changed or the action may be restricted."
 msgstr "Umbønin kundi ikki viðgerast. Hon kann vera broytt, ella gerðin kann vera avmarkað."
 
-msgid "User consent list"
-msgstr "Brúkarasamtykki listi"
-
-msgid "%count% file(s) could not be read (permissions) and were skipped."
-msgstr "%count% fíla(r) kundu ikki lesast (heimildir) og vórðu hoppaðar yvir."
-
 msgid "A full scan can take several minutes."
 msgstr "Ein full skanning kann taka fleiri minuttir."
-
-msgid "A previous scan (started at %date%) was interrupted before it finished — the process is no longer running. You can safely start a new one."
-msgstr "Ein undanfarn skanning (byrjað %date%) varð avbrotið áðrenn hon var liðug — prosessurin koyrir ikki longur. Tú kanst trygt byrja eina nýggja."
-
-msgid "A scan is currently running (started at %date%). A full scan can take several minutes; this page can be safely reloaded to check progress."
-msgstr "Ein skanning er í gongd (byrjað %date%). Ein full skanning kann taka fleiri minuttir; hetta síðan kann trygt endurlesast fyri at hyggja at framgongd."
-
-msgid "Alert history"
-msgstr "Ávaringarsøga"
-
-msgid "Alerting is currently paused for maintenance. It will automatically resume at %date%."
-msgstr "Viðvörun er nú sett í hlé vegna viðhalds. Hún mun sjálfkrafa hefjast aftur %date%."
 
 msgid "Are you sure you want to reset the selected users passwords?"
 msgstr "Ert tú vís(ur) í, at tú vilt nullstilla loyniorðini hjá valdu brúkarunum?"
@@ -46556,71 +46403,17 @@ msgstr "Kanna verandi frágreiðing áðrenn tú roynir hesa gerðina aftur."
 msgid "Commonly used password detected"
 msgstr "Vanligt brúkt loyniorð funnið"
 
-msgid "Currently processing"
-msgstr "Verður viðgjørd"
-
-msgid "E-mail settings need to be configured"
-msgstr "Teldupost stillingar skulu stillast"
-
-msgid "Establish new baseline"
-msgstr "Set nýtt grundstøði"
-
-msgid "Every scan that found something, kept even after the drift is resolved or a new baseline is established — unlike the report above, a clean scan or a rebaseline never clears this."
-msgstr "Hvør skanning sum fann nakað, varð goymd eisini eftir at frávikið er loyst ella nýtt grundstøði er sett — í mun til frágreiðingina omanfyri, ein rein skanning ella nýtt grundstøði ruddar ikki hetta."
-
-msgid "File integrity"
-msgstr "Skráarheilleiki"
-
-msgid "Files scanned"
-msgstr "Skrár skannaðar"
-
 msgid "Forced password reset"
 msgstr "Tvungin nullstilling av loyniorði"
-
-msgid "Git remote changed"
-msgstr "Git-fjarstýring broytt"
 
 msgid "Invalid user IDs."
 msgstr "Ógildig brúkara-ID."
 
-msgid "Last scan"
-msgstr "Síðasta skönnun"
-
 msgid "Leave this field empty to scan all active users."
 msgstr "Lat hetta teigið vera tómt fyri at skanna allar virknar brúkarar."
 
-msgid "No alert has been recorded yet."
-msgstr "Ongin ávaring er skrásett enn."
-
-msgid "No baseline existed yet: this scan established one. Changes will be reported starting from the next scan."
-msgstr "Engin grunnlína var til enn: þessi skönnun setti eina. Breytingar verða tilkynntar frá næstu skönnun."
-
 msgid "No baseline exists yet. The first scan will establish one."
 msgstr "Ongin støðulínja finst enn. Fyrsta skanningin fer at stovna eina."
-
-msgid "No changes detected since the baseline."
-msgstr "Engar breytingar fundust síðan grunnlína var sett."
-
-msgid "No scan has run yet. Run one from here, or from the command line with app:file-integrity:scan."
-msgstr "Engin skönnun hefur verið keyrð enn. Keyrðu eina hér, eða frá skipanalínu með app:file-integrity:scan."
-
-msgid "Password strength checker"
-msgstr "Styrkleikakanning av lykilorði"
-
-msgid "Password to confirm pausing alerts"
-msgstr "Loyniorð til at vátta steðg ávaringum"
-
-msgid "Password to confirm the new baseline"
-msgstr "Loyniorð til at vátta nýggja grundstøðið"
-
-msgid "Pause alerting for 1 hour (for maintenance)"
-msgstr "Steðga ávaringum í 1 tíma (til viðlíkahald)"
-
-msgid "Pause for 1 hour"
-msgstr "Steðga í 1 tíma"
-
-msgid "Permissions changed"
-msgstr "Heimildir broyttar"
 
 msgid "Request password change"
 msgstr "Bið um broyting av loyniorði"
@@ -46628,44 +46421,20 @@ msgstr "Bið um broyting av loyniorði"
 msgid "Run a new scan"
 msgstr "Koyr eina nýggja skanning"
 
-msgid "Run a scan now"
-msgstr "Koyr eina skanning nú"
-
 msgid "Run password strength scan"
 msgstr "Koyr skanning av loyniorðsstyrki"
 
 msgid "Scanning passwords..."
 msgstr "Skannar loyniorð..."
 
-msgid "Schedule the scan from a system crontab, for example"
-msgstr "Áset skanningina úr einum system-crontab, til dømis"
-
 msgid "Some users were skipped or the operation failed."
 msgstr "Nakrir brúkarar vórðu lopnir um ella miseydnaðist arbeiðið."
-
-msgid "Stop"
-msgstr "Stopp"
-
-msgid "The Git remote configuration (.git/config) has changed. Verify this was expected."
-msgstr "Git fjarstýringarskipan (.git/config) hefur breyst. Staðfestu að þetta hafi verið væntanlegt."
-
-msgid "The scan stopped early because a subdirectory could not be read (check file permissions). Results below may be partial."
-msgstr "Skanningin steðgaði fyrr, tí ein undirmappa kundi ikki lesast (kanna fíluheimildir). Niðurstøðurnar niðanfyri kunnu vera ófullfíggjaðar."
-
-msgid "This entry was truncated at capture time; see the CEF log for the complete list."
-msgstr "Hesin posturin varð avstyttur tá hann varð tikin; sí CEF-loggin fyri fulla listan."
-
-msgid "This report compares the installed files (everything except var/ and .git/, though .git/config is still watched to catch a hijacked remote) against a trusted baseline, to detect unexpected additions, modifications or deletions."
-msgstr "Þessi skýrsla ber saman uppsettar skrár (allt nema var/ og .git/, þó .git/config er enn fylgst með til að fanga fjarstýringu sem hefur verið rænt) við trausta grunnlínu, til að greina óvæntar viðbætur, breytingar eða eyðingar."
 
 msgid "This report lists active users whose current password matches a list of commonly used passwords. The password itself is never displayed."
 msgstr "Henda frágreiðing vísir virknar brúkarar, har núverandi loyniorð samsvarar einum lista av vanligum loyniorðum. Loyniorðið sjálvt verður ongantíð víst."
 
 msgid "This scan can take time because every active user password has to be checked against a list of commonly used passwords. Passwords are never displayed."
 msgstr "Henda skanning kann taka tíð, tí loyniorðið hjá hvørjum virknum brúkara skal kannast móti einum lista av vanligum loyniorðum. Loyniorð verða ongantíð víst."
-
-msgid "This will trust every current file as correct, including any unreviewed change. Continue?"
-msgstr "Hetta fer at treysta allar núverandi fílur sum rættar, eisini allar óbetraktaðar broytingar. Halda áfram?"
 
 msgid "User IDs to scan"
 msgstr "Brúkara-ID at skanna"
@@ -46679,17 +46448,8 @@ msgstr "Brúkarar við vanligum loyniorðum funnir higartil"
 msgid "Verified users"
 msgstr "Váttaðir brúkarar"
 
-msgid "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator."
-msgstr "Þú getur skoðað nýjustu skýrsluna hér að neðan. Að keyra skönnun, setja viðvörun í hlé eða setja nýja grunnlínu krefst alþjóðlegs stjórnanda."
-
-msgid "files"
-msgstr "fílur"
-
 msgid "Acronym"
 msgstr "Stytting"
-
-msgid "The sum of all values must be 100"
-msgstr "Summen av øllum virðum skal vera 100"
 
 msgid "This grading model is in use."
 msgstr "Henda metingarskipan er í brúki."
@@ -46742,9 +46502,6 @@ msgstr "Ógildugir fyrispurningsparametrar."
 msgid "Multilingual HTML documents are not supported by AI editing."
 msgstr "Fjølmálug HTML-skjøl eru ikki stuðlað av AI-rætting."
 
-msgid "Next"
-msgstr "Næsta"
-
 msgid "No actionable recommendations or document changes found."
 msgstr "Ongi framførilig tilmæli ella skjalabroytingar funnin."
 
@@ -46765,9 +46522,6 @@ msgstr "Bíðar eftir gjøgnumgongd"
 
 msgid "Preview available"
 msgstr "Forskoðan tøk"
-
-msgid "Previous"
-msgstr "Fyrrverandi"
 
 msgid "Restore original version"
 msgstr "Endurstovna upprunaligu útgávuna"
@@ -46792,12 +46546,6 @@ msgstr "Vel minst eitt tilmæli."
 
 msgid "Selected recommendations"
 msgstr "Vald tilmæli"
-
-msgid "Session"
-msgstr "Seinur"
-
-msgid "Status"
-msgstr "Støða"
 
 msgid "The AI analysis could not be completed."
 msgstr "AI-greiningin kundi ikki fullførast."
@@ -46856,9 +46604,6 @@ msgstr "Upprunaligt skjal"
 msgid "Proposed document"
 msgstr "Fyrislagt skjal"
 
-msgid "Open document"
-msgstr "Opna skjal"
-
 msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
 msgstr "Greiningin røkti stillaða markið av %limit% sjálvstøðugum skjølum. Onnur skjøl kunnu ikki hava verið tikin við."
 
@@ -46874,53 +46619,8 @@ msgstr "Háttur: TXT (tekstviðgerð)"
 msgid "Write your question for the AI..."
 msgstr "Skriva tína spurning til AI..."
 
-msgid "Navigation"
-msgstr "Navigering"
-
-msgid "Documents"
-msgstr "Skjøl"
-
-msgid "AI analyzer"
-msgstr "AI-greinari"
-
-msgid "Course homepage"
-msgstr "Undirvísningarheimasíða"
-
-msgid "In progress"
-msgstr "Í gongd"
-
-msgid "Added"
-msgstr "Leggt afturat"
-
-msgid "Removed"
-msgstr "Fjernað"
-
 msgid "Mode: unsupported"
 msgstr "Háttur: ikki stuðlað"
-
-msgid "AI provider"
-msgstr "AI-leverandur"
-
-msgid "Prompt"
-msgstr "Prompt"
-
-msgid "Answer"
-msgstr "Svar"
-
-msgid "Student linking requests"
-msgstr "Læring tengingarkrøv"
-
-msgid "Linked to student"
-msgstr "Tengin við læring"
-
-msgid "Student linking request accepted"
-msgstr "Læring tengingarkrøva góðtikin"
-
-msgid "Student linking request rejected"
-msgstr "Studentleinkjubeiðni forkastad"
-
-msgid "Student link removed"
-msgstr "Studentleinkja sletta"
 
 msgid "This student linking request is no longer available."
 msgstr "Henda umbøn um næmingatenging er ikki longur tøk."
@@ -46928,167 +46628,26 @@ msgstr "Henda umbøn um næmingatenging er ikki longur tøk."
 msgid "This student is already linked to the Human Resources Manager."
 msgstr "Hesin næmingur er longu knýttur at starvsfólkaleiðaranum."
 
-msgid "Request linking to student"
-msgstr "Krav tenging við læring"
-
-msgid "Request linking with student"
-msgstr "Biðja um leinkju við student"
-
-msgid "Link me to student"
-msgstr "Leinkja meg til studentin"
-
-msgid "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request."
-msgstr "Vinarliga vel studentin, sum tú ynskir at biðja um leinkju til, so umsitiararnir kunnu umsita og góðtaka tín beiðan. Vinarliga merk, at réttar umsitingarhandlingsætlingar skulu hava verið fylgdir fyrst, fyri at tryggja at umsitiarin kann løgfrøriliga góðtaka tínar beiðni."
-
-msgid "Linking request added"
-msgstr "Tengingarkrøva viðbjóðin"
-
 msgid "No new linking requests were needed."
 msgstr "Ongar nýggjar tengiumbønir vóru neyðugar."
 
 msgid "Select no more than 100 students at a time."
 msgstr "Vel ikki meira enn 100 næmingar í senn."
 
-msgid "Report role matrix"
-msgstr "Frágreiðing um leiklutamatriks"
-
-msgid "Report permission categories"
-msgstr "Frágreiðing um heimildarbólkar"
-
-msgid "Permission"
-msgstr "Rættindi"
-
-msgid "Canonical URL"
-msgstr "Kanóniskur URL"
-
-msgid "Legacy URL"
-msgstr "Eldri URL"
-
-msgid "Permission category"
-msgstr "Rættindabólkur"
-
-msgid "Teachers time report"
-msgstr "Lærara tíðar skraning"
-
-msgid "Excel export"
-msgstr "Excel útflyt"
-
 msgid "Invalid date range."
 msgstr "Ógildugt dagfestingarsvið."
-
-msgid "Time spent between %s and %s"
-msgstr "Tíð brúkt millum %s og %s"
-
-msgid "Time report including all courses and sessions, by teacher"
-msgstr "Tíðarskýrsla við øllum líkamsrættingum og samansetingum, eftir lærarum"
-
-msgid "Time report for course %s"
-msgstr "Tíðarskýrsla fyri líkamsrætting %s"
-
-msgid "Time report for session %s"
-msgstr "Tíðarrapports fyri seinar %s"
-
-msgid "Time report for teacher %s"
-msgstr "Tíðarrapports fyri læraran %s"
-
-msgid "Tutor"
-msgstr "Vegleiðari"
-
-msgid "Total time"
-msgstr "Samlað tíð"
-
-msgid "Code"
-msgstr "Koda fyri lærugrein"
-
-msgid "Tutor name"
-msgstr "Navn á vegleiðara"
-
-msgid "Time spent in portal"
-msgstr "Tíð brúkt á portalið"
-
-msgid "First login in platform"
-msgstr "Fyrsti innloggingur á talgøtu"
-
-msgid "Latest login in platform"
-msgstr "Seinasti innloggingur á talgøtu"
 
 msgid "Number of students"
 msgstr "Tal av næmingum"
 
-msgid "Number of works"
-msgstr "Tal av verkum"
-
-msgid "Last work"
-msgstr "Seinasta verk"
-
-msgid "h"
-msgstr "t"
-
-msgid "Access denied"
-msgstr "Atgongd brúkt"
-
-msgid "Add"
-msgstr "Goym"
-
-msgid "An error occurred. Please try again."
-msgstr "Ein feil er komin upp. Vinarliga royn aftur."
-
-msgid "Back"
-msgstr "Tilir baki"
-
-msgid "Cancel"
-msgstr "Ógilda"
-
-msgid "Category exists"
-msgstr "Bólkurin finst"
-
 msgid "Check the gradebook and its dependencies."
 msgstr "Kanna karakterbókina og hennara treytir."
-
-msgid "Course"
-msgstr "Kursur"
-
-msgid "Course list"
-msgstr "Kurslisti"
-
-msgid "Depends on assessments"
-msgstr "Avhanger av yvirlýsingum"
-
-msgid "Detail"
-msgstr "Smálutir"
-
-msgid "Edit"
-msgstr "Broyt"
-
-msgid "Gradebooks"
-msgstr "Eftirgerðarbøkur"
-
-msgid "Loading"
-msgstr "Innlesing"
 
 msgid "Mandatory courses"
 msgstr "Obligatorisk skeið"
 
-msgid "Minimum number of assessments to validate"
-msgstr "Minsta tal av yvirlýsingum til at góðtaka"
-
-msgid "Name"
-msgstr "Navn"
-
 msgid "Name or course code"
 msgstr "Navn ella skeiðskota"
-
-msgid "No"
-msgstr "Nei"
-
-msgid "No results found"
-msgstr "Ongar niðurstøður funnar"
-
-msgid "Not found"
-msgstr "Ikki funnin"
-
-msgid "Number of assessments to validate in dependencies"
-msgstr "Tal av yvirlýsingum til at góðtaka í avhengigum"
 
 msgid "Other courses"
 msgstr "Onnur skeið"
@@ -47096,59 +46655,17 @@ msgstr "Onnur skeið"
 msgid "Other courses passed"
 msgstr "Onnur skeið staðin"
 
-msgid "Passed"
-msgstr "Gloðin"
-
-msgid "Reset"
-msgstr "Nullstilla"
-
-msgid "Save"
-msgstr "Goym"
-
-msgid "Search"
-msgstr "Leita"
-
 msgid "The required number exceeds the selected dependencies."
 msgstr "Kravda talið fer yvir valdu treytirnar."
 
-msgid "This gradebook has no dependency"
-msgstr "Hetta egnumstykkið hevur ongul avhengi"
-
-msgid "Update successful"
-msgstr "Dagføring væleydnað"
-
-msgid "Users"
-msgstr "Brúkarar"
-
-msgid "Weight"
-msgstr "Veging"
-
-msgid "Yes"
-msgstr "Ja"
-
-msgid "Special exports"
-msgstr "Serstøkk útflutningar"
-
-msgid "Special create full backup"
-msgstr "Serstøkkur fullur backup"
-
-msgid "Special let me select items"
-msgstr "Serstøkkur lat meg velja lutir"
-
 msgid "This is a very heavy operation. Run it outside normal usage hours."
 msgstr "Hetta er ein sera tungur operatión. Keyr tað uttanfyri vanligar nýtslutíðir."
-
-msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
-msgstr "Skjøl sum eru uppkast (ikki útgivin) eru tikin við í útflutninginum: teirra fílunavn endar við (#) áðrenn endingina."
 
 msgid "Selecting a session also includes the base course documents."
 msgstr "At velja eina lotu tekur eisini við grundskeiðsskjølini."
 
 msgid "No documents to export."
 msgstr "Ongi skjøl at útflýggja."
-
-msgid "Create a backup"
-msgstr "Stovna varðveiting"
 
 msgid "Partial score: some answers have not been reviewed yet."
 msgstr "Partvís stig: onkur svar hava ikki verið umsæð enn."
@@ -47228,12 +46745,6 @@ msgstr "Hesi øving hevur onga spurning at meta manuelt."
 msgid "This exercise is locked by gradebook."
 msgstr "Hesi øving er læst av einkunnabók."
 
-msgid "Assign users to URLs from CSV"
-msgstr "Nevn brúkarar til URL-ar frá CSV"
-
-msgid "Remove users from URLs with a CSV file"
-msgstr "Tak brúkarar út av URL-um við ein CSV-fílu"
-
 msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
 msgstr "Send upp eina CSV-fílu við tveimum dálkum: brúkaranavn og url. Hvør url má byrja við https:// og enda við /. Verandi tillutanir verða ikki tiknar burtur."
 
@@ -47287,9 +46798,6 @@ msgstr "Slack-rás"
 
 msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
 msgstr "Rás-ID (t.d. C0123456789) til fráboðanir fyri hetta skeiðið. Lat vera tómt fyri at brúka platformrásina. Bjóða Slack-appinum inn á rásina fyrst."
-
-msgid "this password  is too simple. Use a pass like this"
-msgstr "hesið lykilorðið er ov einfalt. Brúka eitt lykilorð sum hetta"
 
 msgid "This version will be restored. The current content stays in the history."
 msgstr "Henda útgávan verður endurstovnað. Núverandi innihald verður verandi í søguni."

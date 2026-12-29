@@ -12245,9 +12245,6 @@ msgstr "Námskeiðsupplýsingar"
 msgid "No additional fields will be exported"
 msgstr "Engir viðbótarreitir verða fluttir út"
 
-msgid "Time in course"
-msgstr "Tími í námskeiði"
-
 msgid "Average of all learners in all courses"
 msgstr "Meðaltal allra nemenda í öllum námskeiðum"
 
@@ -15310,9 +15307,6 @@ msgstr "Listi yfir notendur úthlutaðir til mannauðsstjóra"
 
 msgid "Assign courses to %s"
 msgstr "Úthluta námskeiðum til %s"
-
-msgid "List of sessions on the platform"
-msgstr "Listi yfir lotur á kerfinu"
 
 msgid "Assign sessions to Human Resources manager"
 msgstr "Úthluta lotum til mannauðsstjóra"
@@ -27401,12 +27395,6 @@ msgstr "Vinstri"
 msgid "Right"
 msgstr "Hægri"
 
-msgid "Month"
-msgstr "Mánuður"
-
-msgid "Week"
-msgstr "Vika"
-
 msgid "Icons text"
 msgstr "Táknatexti"
 
@@ -27457,9 +27445,6 @@ msgstr "Einkunn í prósentum"
 
 msgid "Score div percent"
 msgstr "Einkunn deilt með prósentum"
-
-msgid "Exercise and learning path"
-msgstr "Æfing og námsleið"
 
 msgid "Hide catalogue"
 msgstr "Fela vörulista"
@@ -27529,9 +27514,6 @@ msgstr "Chamilo LMS"
 
 msgid "No course sessions for this user"
 msgstr "Engar námslotur fyrir þennan notanda"
-
-msgid "The attempted oral questions are %s"
-msgstr "Reyndar munnlegra spurninga eru %s"
 
 msgid "Configure Chamilo colors"
 msgstr "Stilla liti Chamilo"
@@ -27719,14 +27701,8 @@ msgstr "Skref 1 - Uppsetningarmál"
 msgid "Please select installation language"
 msgstr "Vinsamlegast veldu uppsetningarmál"
 
-msgid "Cannot find your language in the list? Contact us at info@chamilo.org to contribute as a translator."
-msgstr "Finnurðu ekki tungumálið þitt á listanum? Hafðu samband við okkur á info@chamilo.org til að leggja þitt af mörkum sem þýðandi."
-
 msgid "Step 2 - Requirements"
 msgstr "Skref 2 - Kröfur"
-
-msgid "Please read the following requirements thoroughly."
-msgstr "Vinsamlegast lestu eftirfarandi kröfur vandlega."
 
 msgid "For more details %s"
 msgstr "Frekari upplýsingar %s"
@@ -27841,9 +27817,6 @@ msgstr "Til baka í mánuði"
 
 msgid "User registrations by creator"
 msgstr "Nýskráningar notenda eftir stofnanda"
-
-msgid "Tools access"
-msgstr "Aðgangur að tækjum"
 
 msgid "Courses count"
 msgstr "Fjöldi námskeiða"
@@ -28373,9 +28346,6 @@ msgstr "Staðfesting"
 msgid "Days"
 msgstr "Dagar"
 
-msgid "Notification to remind the event"
-msgstr "Tilkynning til að minna á viðburðinn"
-
 msgid "Checking push subscription..."
 msgstr "Athuga áskrift að tilkynningum..."
 
@@ -28555,9 +28525,6 @@ msgstr "Áfangastaður próf tölvupósts"
 
 msgid "A database with the same name already exists. It will be deleted."
 msgstr "Gagnagrunnur með sama nafni er þegar til. Hann verður eytt."
-
-msgid "Dear user"
-msgstr "Kæri notandi"
 
 msgid "You are about to start using one of the best Open Source e-learning platforms on the market. Like many other Open Source projects, Chamilo is backed up by a large community of students, teachers, developers, content creators and businesses who would like to promote the project better."
 msgstr "Þú ert að fara að byrja að nota eitt besta opna e-námskerfið á markaðnum. Eins og mörg önnur opinn uppspretta verkefni er Chamilo studd af stóru samfélagi nemenda, kennara, forritara, efnishöfunda og fyrirtækja sem vilja stuðla að verkefninu betur."
@@ -28828,9 +28795,6 @@ msgstr "Vægi einkunnar"
 
 msgid "No invitations or records found"
 msgstr "Engar boðsbeiðnir eða færslur fundust"
-
-msgid "Accept invitation"
-msgstr "Samþykkja boð"
 
 msgid "Reject invitation"
 msgstr "Hafna boði"
@@ -29408,9 +29372,6 @@ msgstr "Fjarlægja notendur af völdum slóðum"
 msgid "Add users to selected URLs"
 msgstr "Bæta notendum við valdar slóðir"
 
-msgid "Search users"
-msgstr "Leita að notendum"
-
 msgid "The user accounts have been unassigned from the URL"
 msgstr "Notendaaðgangarnir hafa verið aftengdir slóðinni"
 
@@ -29447,9 +29408,6 @@ msgstr "Skyldusvæði"
 msgid "%s extension not available"
 msgstr "%s viðbót ekki tiltæk"
 
-msgid "Unknown"
-msgstr "Óþekkt"
-
 msgid "The following users have accessed one or more courses without being officially registered. They generated activity in open courses but are not listed in the course subscription tables."
 msgstr "Eftirfarandi notendur hafa fengið aðgang að einum eða fleiri áföngum án þess að vera opinberlega skráðir. Þeir sköpuðu virkni í opnum áföngum en eru ekki skráðir í áfangaskráningartöflum."
 
@@ -29464,9 +29422,6 @@ msgstr "Afskráningar"
 
 msgid "Subscriptions vs unsubscriptions, by day"
 msgstr "Skráningar á móti afskráningum, eftir degi"
-
-msgid "Quarterly report"
-msgstr "Ársfjórðungsskýrsla"
 
 msgid "Course/Session subscriptions, by day"
 msgstr "Áfanga/lotu skráningar, eftir degi"
@@ -29861,9 +29816,6 @@ msgstr "Vefslóð er nauðsynleg"
 msgid "Optional - e.g. ROLE_TEACHER"
 msgstr "Valfrjálst - t.d. ROLE_TEACHER"
 
-msgid "Layout template"
-msgstr "Útlitssniðmát"
-
 msgid "Loading templates..."
 msgstr "Hleð inn sniðmátum..."
 
@@ -29872,9 +29824,6 @@ msgstr "Veldu sniðmát"
 
 msgid "Layout templates"
 msgstr "Útlitssniðmát"
-
-msgid "Create template"
-msgstr "Búa til sniðmát"
 
 msgid "Back to layouts"
 msgstr "Til baka í útlit"
@@ -29893,9 +29842,6 @@ msgstr "Skoða JSON"
 
 msgid "Layout JSON details"
 msgstr "Nánar um útlit JSON"
-
-msgid "Confirm deletion"
-msgstr "Staðfesta eyðingu"
 
 msgid "Are you sure you want to delete this template?"
 msgstr "Ertu viss um að þú viljir eyða þessu sniðmáti?"
@@ -29929,9 +29875,6 @@ msgstr "Nánar um útlit síðu"
 
 msgid "Loading layout..."
 msgstr "Hleð inn útliti..."
-
-msgid "Page layouts"
-msgstr "Útlit síðu"
 
 msgid "Create layout"
 msgstr "Búa til útlit"
@@ -30665,9 +30608,6 @@ msgstr "Skjaldarmerki"
 msgid "Question media"
 msgstr "Myndmiðill spurningar"
 
-msgid "Loading..."
-msgstr "Hleð inn..."
-
 msgid "ex. localhost"
 msgstr "t.d. localhost"
 
@@ -30838,12 +30778,6 @@ msgstr "Hladdu upp valfrjálsum haus- og tölvupóstmerkjum. SVG-snið er æskil
 
 msgid "Write a short and striking course name, for example: Innovation Management"
 msgstr "Skrifaðu stutt og áberandi nafn á námskeið, til dæmis: Stjórnun nýsköpunar"
-
-msgid "Show advanced settings"
-msgstr "Sýna ítarlegar stillingar"
-
-msgid "Hide advanced settings"
-msgstr "Fela ítarlegar stillingar"
 
 msgid "Quality"
 msgstr "Gæði"
@@ -31328,15 +31262,6 @@ msgstr "Ertu viss um að þú viljir hreinsa þetta samtal?"
 msgid "New messages"
 msgstr "Ný skilaboð"
 
-msgid "Hello %s,<br><br>You are registered on %s.<br>You can access your account from <a href=\"%s\">here</a>.<br><br>Your login credentials are:<br>Username: <strong>%s</strong><br>Password: <strong>%s</strong><br><br>Best regards,<br>%s"
-msgstr "Halló %s,<br><br>Þú ert skráður á %s.<br>Þú getur fengið aðgang að reikningnum þínum <a href=\"%s\">hér</a>.<br><br>Innskráningarupplýsingar þínar eru:<br>Notendanafn: <strong>%s</strong><br>Lykilorð: <strong>%s</strong><br><br>Með kveðju,<br>%s"
-
-msgid "You are registered on %s"
-msgstr "Þú ert skráður á %s"
-
-msgid "You have been enrolled in a new course"
-msgstr "Þú hefur verið skráður í nýtt námskeið"
-
 msgid "Hello %s,<br><br>You have been enrolled in a new session: <strong>%s</strong>.<br>You can access your courses from <a href=\"%s\">here</a>.<br><br>Your current active sessions are:<br><ul>%s</ul><br>Best regards,<br>Chamilo"
 msgstr "Halló %s,<br><br>Þú hefur verið skráður í nýja lotu: <strong>%s</strong>.<br>Þú getur fengið aðgang að námskeiðunum þínum <a href=\"%s\">hér</a>.<br><br>Þínar núverandi virku lotur eru:<br><ul>%s</ul><br>Með kveðju,<br>Chamilo"
 
@@ -31483,9 +31408,6 @@ msgstr "Ábending: veldu „— Aðeins hlaða upp —“ til að geyma án þes
 
 msgid "Please select at least one recipient (“— Just upload —” or any user)"
 msgstr "Vinsamlegast veldu að minnsta kosti einn viðtakanda („— Aðeins hlaða upp —“ eða einhvern notanda)"
-
-msgid "Sharing"
-msgstr "Deiling"
 
 msgid "Selected files"
 msgstr "Valdar skrár"
@@ -33281,9 +33203,6 @@ msgstr "Bæta við breytingu"
 msgid "Editor demo"
 msgstr "Ritill sýnishorn"
 
-msgid "Tool introduction"
-msgstr "Verkfærisinngangur"
-
 msgid "Data exchanges"
 msgstr "Gagnaskipti"
 
@@ -33994,9 +33913,6 @@ msgstr "Tiltæk svæði"
 
 msgid "Selected paragraph"
 msgstr "Valinn málsgrein"
-
-msgid "Destination folder"
-msgstr "Áfangamappa"
 
 msgid "Generate AI media"
 msgstr "Búa til AI-miðla"
@@ -39881,9 +39797,6 @@ msgstr "Upprunanámskeið úr lotu"
 msgid "Destination courses from session"
 msgstr "Áfanganámskeið úr lotu"
 
-msgid "Public access (access authorized to any member of the course)"
-msgstr "Opinber aðgangur (aðgangur fyrir alla meðlimi námskeiðsins)"
-
 msgid "Generate %d glossary terms for a course on '%s', each term on a single line, with its definition on the next line and one blank line between each term. Do not add any other formatting for the title nor for the definition."
 msgstr "Búðu til %d orðasafnshugtök fyrir námskeið um '%s', hvert hugtak á einni línu, með skilgreiningu á næstu línu og einni auðri línu á milli hvers hugtaks. Bættu ekki við neinni annarri sniðsetningu fyrir titil né skilgreiningu."
 
@@ -41230,9 +41143,6 @@ msgstr "Valinn texti"
 
 msgid "Learning technique"
 msgstr "Námsaðferð"
-
-msgid "AI response"
-msgstr "Svar gervigreindar"
 
 msgid "AI request failed."
 msgstr "Beiðni til gervigreindar mistókst."
@@ -46393,18 +46303,6 @@ msgstr "Merki tilbúið til vistunar"
 msgid "Select an image (upload or Badge Studio) to enable saving."
 msgstr "Veldu mynd (upphleðsla eða Badge Studio) til að virkja vistun."
 
-msgid "Activities audit"
-msgstr "Athafnaendurskoðun"
-
-msgid "Important activities"
-msgstr "Mikilvægar athafnir"
-
-msgid "Data type"
-msgstr "Gagnagerð"
-
-msgid "Reports catalog"
-msgstr "Skýrsluskrá"
-
 #: assets/vue/views/admin/ActivitiesAudit.vue
 msgid "Resource"
 msgstr "Auðlind"
@@ -46425,18 +46323,6 @@ msgstr "Vernduð atburðargildi eru sleppt. Lykilorðaleit nær ekki yfir verndu
 msgid "IP addresses are hidden; keyword search excludes event values."
 msgstr "IP-tölur eru faldar; lykilorðaleit útilokar atburðargildi."
 
-msgid "Login attempts"
-msgstr "Innskráningartilraunir"
-
-msgid "Simple IDS"
-msgstr "Einfalt IDS"
-
-msgid "Detection type"
-msgstr "Greiningartegund"
-
-msgid "All event types"
-msgstr "Allar tegundir atburða"
-
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Latest 100 records"
 msgstr "Nýjustu 100 færslur"
@@ -46452,18 +46338,6 @@ msgstr "Beiðna-URL, færibreytur og gagnastraumur eru sleppt til að vernda vi�
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "IP addresses are hidden."
 msgstr "IP-tölur eru faldar."
-
-msgid "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
-msgstr "IDS er nú óvirkt. Stilltu IDS_ENABLED=true í .env til að virkja skönnun."
-
-msgid "Events by day (last 7 days)"
-msgstr "Atburðir eftir degi (síðustu 7 dagar)"
-
-msgid "Events by type (last 30 days)"
-msgstr "Atburðir eftir tegund (síðustu 30 dagar)"
-
-msgid "Top attacking IPs (last 30 days)"
-msgstr "Helstu árásar-IP-tölur (síðustu 30 dagar)"
 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Attempts by day (last 7 days)"
@@ -46493,9 +46367,6 @@ msgstr "Einstakar IP-tölur á dag (síðustu 30 dagar)"
 msgid "Failed attempts"
 msgstr "Misheppnaðar tilraunir"
 
-msgid "Failed"
-msgstr "Fallið"
-
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Unique IPs"
 msgstr "Einstakar IP-tölur"
@@ -46510,14 +46381,8 @@ msgstr "Nafnlausa þennan aðgang? Persónuupplýsingar verða breyttar óafturk
 msgid "Delete this account? The account will be marked as deleted, not permanently erased."
 msgstr "Eyða þessum aðgangi? Aðgangurinn verður merktur sem eytt, ekki varanlega fjarlægður."
 
-msgid "Remove legal agreement"
-msgstr "Fjarlægja lagalegt samþykki"
-
 msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
 msgstr "Fjarlægja lagalega samninginn og afturköllunarbeiðni hans? Aðrar beiðnir um eyðingu aðgangs verða varðveittar."
-
-msgid "Request type"
-msgstr "Beiðnigerð"
 
 msgid "Requests for users shared with other portals are restricted to global administrators."
 msgstr "Beiðnir fyrir notendur sem deilt er með öðrum gáttum eru takmarkaðar við alþjóðlega stjórnendur."
@@ -46528,26 +46393,8 @@ msgstr "Réttur til að gleymast"
 msgid "The request could not be processed. It may have changed or the action may be restricted."
 msgstr "Ekki tókst að vinna úr beiðninni. Hún kann að hafa breyst eða aðgerðin er takmörkuð."
 
-msgid "User consent list"
-msgstr "Samþykkislisti notenda"
-
-msgid "%count% file(s) could not be read (permissions) and were skipped."
-msgstr "%count% skrá(r) var ekki hægt að lesa (heimildir) og var sleppt."
-
 msgid "A full scan can take several minutes."
 msgstr "Full skönnun getur tekið nokkrar mínútur."
-
-msgid "A previous scan (started at %date%) was interrupted before it finished — the process is no longer running. You can safely start a new one."
-msgstr "Fyrri skönnun (hófst %date%) var trufluð áður en henni lauk — ferlið er ekki lengur í gangi. Þú getur byrjað nýja á öruggan hátt."
-
-msgid "A scan is currently running (started at %date%). A full scan can take several minutes; this page can be safely reloaded to check progress."
-msgstr "Skönnun er nú í gangi (hófst %date%). Full skönnun getur tekið nokkrar mínútur; hægt er að endurhlaða síðunni á öruggan hátt til að athuga framvindu."
-
-msgid "Alert history"
-msgstr "Viðvörunarsaga"
-
-msgid "Alerting is currently paused for maintenance. It will automatically resume at %date%."
-msgstr "Viðvaranir eru nú í bið vegna viðhalds. Þær hefjast sjálfkrafa aftur %date%."
 
 msgid "Are you sure you want to reset the selected users passwords?"
 msgstr "Ertu viss um að þú viljir endurstilla lykilorð valinna notenda?"
@@ -46561,71 +46408,17 @@ msgstr "Athugaðu núverandi skýrslu áður en þú reynir þessa aðgerð aftu
 msgid "Commonly used password detected"
 msgstr "Algengt lykilorð greint"
 
-msgid "Currently processing"
-msgstr "Vinnsla í gangi"
-
-msgid "E-mail settings need to be configured"
-msgstr "Stilla þarf tölvupóststillingar"
-
-msgid "Establish new baseline"
-msgstr "Koma á nýrri grunnlínu"
-
-msgid "Every scan that found something, kept even after the drift is resolved or a new baseline is established — unlike the report above, a clean scan or a rebaseline never clears this."
-msgstr "Sérhver skönnun sem fann eitthvað er geymd, jafnvel eftir að frávik er leyst eða ný grunnlína er komið á — ólíkt skýrslunni hér að ofan, hreinsar hrein skönnun eða endurstilling grunnlínu aldrei þetta."
-
-msgid "File integrity"
-msgstr "Heilleiki skráa"
-
-msgid "Files scanned"
-msgstr "Skrár skannaðar"
-
 msgid "Forced password reset"
 msgstr "Þvinguð endurstilling lykilorðs"
-
-msgid "Git remote changed"
-msgstr "Git-fjarlægur breyttur"
 
 msgid "Invalid user IDs."
 msgstr "Ógild notendaauðkenni."
 
-msgid "Last scan"
-msgstr "Síðasta skönnun"
-
 msgid "Leave this field empty to scan all active users."
 msgstr "Skildu þetta reit eftir tómt til að skanna alla virka notendur."
 
-msgid "No alert has been recorded yet."
-msgstr "Engin viðvörun hefur verið skráð enn."
-
-msgid "No baseline existed yet: this scan established one. Changes will be reported starting from the next scan."
-msgstr "Engin grunnlína var til: þessi skönnun kom henni á. Breytingar verða tilkynntar frá næstu skönnun."
-
 msgid "No baseline exists yet. The first scan will establish one."
 msgstr "Engin grunnlína er til enn. Fyrsta skönnunin mun stofna eina."
-
-msgid "No changes detected since the baseline."
-msgstr "Engar breytingar greindust frá grunnlínu."
-
-msgid "No scan has run yet. Run one from here, or from the command line with app:file-integrity:scan."
-msgstr "Engin skönnun hefur verið keyrð enn. Keyrðu eina hér eða úr skipanalínu með app:file-integrity:scan."
-
-msgid "Password strength checker"
-msgstr "Styrkleikaprófari lykilorða"
-
-msgid "Password to confirm pausing alerts"
-msgstr "Lykilorð til að staðfesta bið viðvarana"
-
-msgid "Password to confirm the new baseline"
-msgstr "Lykilorð til að staðfesta nýja grunnlínu"
-
-msgid "Pause alerting for 1 hour (for maintenance)"
-msgstr "Setja viðvaranir í bið í 1 klst (vegna viðhalds)"
-
-msgid "Pause for 1 hour"
-msgstr "Setja í bið í 1 klst"
-
-msgid "Permissions changed"
-msgstr "Heimildir breyttar"
 
 msgid "Request password change"
 msgstr "Biðja um breytingu á lykilorði"
@@ -46633,44 +46426,20 @@ msgstr "Biðja um breytingu á lykilorði"
 msgid "Run a new scan"
 msgstr "Keyra nýja skönnun"
 
-msgid "Run a scan now"
-msgstr "Keyra skönnun núna"
-
 msgid "Run password strength scan"
 msgstr "Keyra skönnun á styrk lykilorða"
 
 msgid "Scanning passwords..."
 msgstr "Skannar lykilorð..."
 
-msgid "Schedule the scan from a system crontab, for example"
-msgstr "Áætla skönnun úr kerfiscrontab, til dæmis"
-
 msgid "Some users were skipped or the operation failed."
 msgstr "Sumir notendur voru slepptir eða aðgerðin mistókst."
-
-msgid "Stop"
-msgstr "Stöðva"
-
-msgid "The Git remote configuration (.git/config) has changed. Verify this was expected."
-msgstr "Stillingar Git-fjarlægs (.git/config) hafa breyst. Staðfestu hvort það var væntanlegt."
-
-msgid "The scan stopped early because a subdirectory could not be read (check file permissions). Results below may be partial."
-msgstr "Skönnun stöðvaðist snemma vegna þess að ekki var hægt að lesa undirmöppu (athugaðu skráarheimildir). Niðurstöður hér að neðan kunna að vera ófullnægjandi."
-
-msgid "This entry was truncated at capture time; see the CEF log for the complete list."
-msgstr "Þessi færsla var stytt við upptöku; sjá CEF-logg fyrir heildarlistann."
-
-msgid "This report compares the installed files (everything except var/ and .git/, though .git/config is still watched to catch a hijacked remote) against a trusted baseline, to detect unexpected additions, modifications or deletions."
-msgstr "Þessi skýrsla ber saman uppsettar skrár (allt nema var/ og .git/, þó að .git/config sé enn fylgst með til að greina fjarstýrða yfirtöku) við trausta grunnlínu, til að greina óvæntar viðbætur, breytingar eða eyðingar."
 
 msgid "This report lists active users whose current password matches a list of commonly used passwords. The password itself is never displayed."
 msgstr "Þessi skýrsla listar virka notendur þar sem núverandi lykilorð passar við lista yfir algeng lykilorð. Lykilorðið sjálft er aldrei sýnt."
 
 msgid "This scan can take time because every active user password has to be checked against a list of commonly used passwords. Passwords are never displayed."
 msgstr "Þessi skönnun getur tekið tíma vegna þess að lykilorð hvers virks notanda þarf að athuga á móti lista yfir algeng lykilorð. Lykilorð eru aldrei sýnd."
-
-msgid "This will trust every current file as correct, including any unreviewed change. Continue?"
-msgstr "Þetta mun treysta öllum núverandi skrám sem réttum, þar á meðal óskoðuðum breytingum. Halda áfram?"
 
 msgid "User IDs to scan"
 msgstr "Notendaauðkenni til að skanna"
@@ -46684,17 +46453,8 @@ msgstr "Notendur með algeng lykilorð fundust hingað til"
 msgid "Verified users"
 msgstr "Staðfestir notendur"
 
-msgid "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator."
-msgstr "Þú getur skoðað nýjustu skýrsluna hér að neðan. Að keyra skönnun, setja viðvaranir í bið eða koma á nýrri grunnlínu krefst kerfisstjóra."
-
-msgid "files"
-msgstr "skrár"
-
 msgid "Acronym"
 msgstr "Skammstöfun"
-
-msgid "The sum of all values must be 100"
-msgstr "Summa allra gilda verður að vera 100"
 
 msgid "This grading model is in use."
 msgstr "Þetta einkunnakerfi er í notkun."
@@ -46747,9 +46507,6 @@ msgstr "Ógildar beiðnibreytur."
 msgid "Multilingual HTML documents are not supported by AI editing."
 msgstr "Fjöltyngd HTML-skjöl eru ekki studd af gervigreindarbreytingum."
 
-msgid "Next"
-msgstr "Næsta"
-
 msgid "No actionable recommendations or document changes found."
 msgstr "Engar aðgerðarhæfar tillögur eða skjalabreytingar fundust."
 
@@ -46770,9 +46527,6 @@ msgstr "Bíður yfirferðar"
 
 msgid "Preview available"
 msgstr "Forskoðun tiltæk"
-
-msgid "Previous"
-msgstr "Fyrri"
 
 msgid "Restore original version"
 msgstr "Endurheimta upprunalega útgáfu"
@@ -46797,12 +46551,6 @@ msgstr "Veldu að minnsta kosti eina tillögu."
 
 msgid "Selected recommendations"
 msgstr "Valdar tillögur"
-
-msgid "Session"
-msgstr "Seta"
-
-msgid "Status"
-msgstr "Staða"
 
 msgid "The AI analysis could not be completed."
 msgstr "Ekki tókst að ljúka greiningu gervigreindar."
@@ -46861,9 +46609,6 @@ msgstr "Upprunalegt skjal"
 msgid "Proposed document"
 msgstr "Tillagað skjal"
 
-msgid "Open document"
-msgstr "Opna skjal"
-
 msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
 msgstr "Greiningin náði stilltu hámarki %limit% sjálfstæðra skjala. Önnur skjöl hafa hugsanlega ekki verið tekin með."
 
@@ -46879,53 +46624,8 @@ msgstr "Hamur: TXT (textavinnsla)"
 msgid "Write your question for the AI..."
 msgstr "Skrifaðu spurninguna þína til gervigreindarinnar..."
 
-msgid "Navigation"
-msgstr "Yfirsýsla"
-
-msgid "Documents"
-msgstr "Skjöl"
-
-msgid "AI analyzer"
-msgstr "AI-greiningartæki"
-
-msgid "Course homepage"
-msgstr "Heimasiða námskeiðs"
-
-msgid "In progress"
-msgstr "Í vinnslu"
-
-msgid "Added"
-msgstr "Bætt við"
-
-msgid "Removed"
-msgstr "Fjarlægt"
-
 msgid "Mode: unsupported"
 msgstr "Hamur: óstuddur"
-
-msgid "AI provider"
-msgstr "AI-þjónustuaðili"
-
-msgid "Prompt"
-msgstr "Kvaðning"
-
-msgid "Answer"
-msgstr "Svar"
-
-msgid "Student linking requests"
-msgstr "Tengibeiðnir nemenda"
-
-msgid "Linked to student"
-msgstr "Tengt við nemanda"
-
-msgid "Student linking request accepted"
-msgstr "Tengibeiðni nemanda samþykkt"
-
-msgid "Student linking request rejected"
-msgstr "Beiðni um tengingu við nemanda hafnað"
-
-msgid "Student link removed"
-msgstr "Tengingu við nemanda fjarlægt"
 
 msgid "This student linking request is no longer available."
 msgstr "Þessi beiðni um tengingu nemanda er ekki lengur tiltæk."
@@ -46933,167 +46633,26 @@ msgstr "Þessi beiðni um tengingu nemanda er ekki lengur tiltæk."
 msgid "This student is already linked to the Human Resources Manager."
 msgstr "Þessi nemandi er þegar tengdur við mannauðsstjórann."
 
-msgid "Request linking to student"
-msgstr "Beiðni um tengingu við nemanda"
-
-msgid "Request linking with student"
-msgstr "Biðja um tengingu við nemanda"
-
-msgid "Link me to student"
-msgstr "Tengja mig við nemanda"
-
-msgid "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request."
-msgstr "Vinsamlegast veldu nemandann sem þú vilt biðja um tengingu við, svo stjórnendur geti farið yfir og samþykkt beiðni þína. Athugaðu að rétt stjórnsýsluleg ferli ættu að hafa verið fylgt fyrst til að tryggja að stjórnandinn geti löglega samþykkt beiðni þína."
-
-msgid "Linking request added"
-msgstr "Tengibeiðni bætt við"
-
 msgid "No new linking requests were needed."
 msgstr "Engar nýjar tengingarbeiðnir voru nauðsynlegar."
 
 msgid "Select no more than 100 students at a time."
 msgstr "Veldu ekki fleiri en 100 nemendur í einu."
 
-msgid "Report role matrix"
-msgstr "Skýrsla hlutverksfylkis"
-
-msgid "Report permission categories"
-msgstr "Skýrsla heimildaflokka"
-
-msgid "Permission"
-msgstr "Heimild"
-
-msgid "Canonical URL"
-msgstr "Staðlað slóð"
-
-msgid "Legacy URL"
-msgstr "Eldri slóð"
-
-msgid "Permission category"
-msgstr "Heimildaflokkur"
-
-msgid "Teachers time report"
-msgstr "Tímafrétt kennara"
-
-msgid "Excel export"
-msgstr "Flytja út í Excel"
-
 msgid "Invalid date range."
 msgstr "Ógilt dagbil."
-
-msgid "Time spent between %s and %s"
-msgstr "Tími sem varið hefur verið milli %s og %s"
-
-msgid "Time report including all courses and sessions, by teacher"
-msgstr "Tímaskýrsla fyrir öll námskeið og lotur, eftir kennara"
-
-msgid "Time report for course %s"
-msgstr "Tímaskýrsla fyrir námskeið %s"
-
-msgid "Time report for session %s"
-msgstr "Tímaskýrsla fyrir lotu %s"
-
-msgid "Time report for teacher %s"
-msgstr "Tímaskýrsla fyrir kennara %s"
-
-msgid "Tutor"
-msgstr "Leiðbeinandi"
-
-msgid "Total time"
-msgstr "Heildartími"
-
-msgid "Code"
-msgstr "Kóði"
-
-msgid "Tutor name"
-msgstr "Nafn leiðbeinanda"
-
-msgid "Time spent in portal"
-msgstr "Tími í kerfi"
-
-msgid "First login in platform"
-msgstr "Fyrsta innskráning á vettvangi"
-
-msgid "Latest login in platform"
-msgstr "Síðasta innskráning á vettvangi"
 
 msgid "Number of students"
 msgstr "Fjöldi nemenda"
 
-msgid "Number of works"
-msgstr "Fjöldi verkefna"
-
-msgid "Last work"
-msgstr "Síðasta verkefni"
-
-msgid "h"
-msgstr "klst"
-
-msgid "Access denied"
-msgstr "Aðgangur hafnað"
-
-msgid "Add"
-msgstr "Bæta við"
-
-msgid "An error occurred. Please try again."
-msgstr "Villa kom upp. Vinsamlegast reyndu aftur."
-
-msgid "Back"
-msgstr "Til baka"
-
-msgid "Cancel"
-msgstr "Hætta við"
-
-msgid "Category exists"
-msgstr "Flokkur er til"
-
 msgid "Check the gradebook and its dependencies."
 msgstr "Athugaðu einkunnabókina og ósjálfstæði hennar."
-
-msgid "Course"
-msgstr "Námskeið"
-
-msgid "Course list"
-msgstr "Námskeiðalisti"
-
-msgid "Depends on assessments"
-msgstr "Háð mati"
-
-msgid "Detail"
-msgstr "Nánar"
-
-msgid "Edit"
-msgstr "Breyta"
-
-msgid "Gradebooks"
-msgstr "Einkunnabækur"
-
-msgid "Loading"
-msgstr "Hleð inn"
 
 msgid "Mandatory courses"
 msgstr "Skyldunámskeið"
 
-msgid "Minimum number of assessments to validate"
-msgstr "Lágmarksfjöldi mats til að staðfesta"
-
-msgid "Name"
-msgstr "Nafn"
-
 msgid "Name or course code"
 msgstr "Nafn eða námskeiðskóði"
-
-msgid "No"
-msgstr "Nei"
-
-msgid "No results found"
-msgstr "Engar niðurstöður fundust"
-
-msgid "Not found"
-msgstr "Fannst ekki"
-
-msgid "Number of assessments to validate in dependencies"
-msgstr "Fjöldi mats til að staðfesta í háðum þáttum"
 
 msgid "Other courses"
 msgstr "Önnur námskeið"
@@ -47101,59 +46660,17 @@ msgstr "Önnur námskeið"
 msgid "Other courses passed"
 msgstr "Önnur námskeið lokið"
 
-msgid "Passed"
-msgstr "Staðist"
-
-msgid "Reset"
-msgstr "Endurstilla"
-
-msgid "Save"
-msgstr "Vista"
-
-msgid "Search"
-msgstr "Leit"
-
 msgid "The required number exceeds the selected dependencies."
 msgstr "Nauðsynlegur fjöldi fer yfir valin ósjálfstæði."
 
-msgid "This gradebook has no dependency"
-msgstr "Þessi einkunnabók hefur engin tengsl"
-
-msgid "Update successful"
-msgstr "Uppfærsla tókst"
-
-msgid "Users"
-msgstr "Notendur"
-
-msgid "Weight"
-msgstr "Vægi"
-
-msgid "Yes"
-msgstr "Já"
-
-msgid "Special exports"
-msgstr "Sérstakar útflutningar"
-
-msgid "Special create full backup"
-msgstr "Sérstök full afritun"
-
-msgid "Special let me select items"
-msgstr "Sérstök leyfðu mér að velja atriði"
-
 msgid "This is a very heavy operation. Run it outside normal usage hours."
 msgstr "Þetta er mjög þung aðgerð. Keyrðu hana utan venjulegs notkunartíma."
-
-msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
-msgstr "Skjöl sem eru drög (óútgefin) eru með í útflutningi: skráarheiti þeirra endar á (#) fyrir framan skráarendinguna."
 
 msgid "Selecting a session also includes the base course documents."
 msgstr "Val á lotu tekur einnig með skjöl grunnnámskeiðsins."
 
 msgid "No documents to export."
 msgstr "Engin skjöl til að flytja út."
-
-msgid "Create a backup"
-msgstr "Búa til afrit"
 
 msgid "Partial score: some answers have not been reviewed yet."
 msgstr "Hlutaeinkunn: sum svör hafa ekki verið yfirfarin enn."
@@ -47233,12 +46750,6 @@ msgstr "Þessi æfing hefur enga spurningu til handvirkrar einkunnagjafar."
 msgid "This exercise is locked by gradebook."
 msgstr "Þessi æfing er læst af einkunnabók."
 
-msgid "Assign users to URLs from CSV"
-msgstr "Úthluta notendum á vefslóðir úr CSV"
-
-msgid "Remove users from URLs with a CSV file"
-msgstr "Fjarlægja notendur af vefslóðum með CSV-skrá"
-
 msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
 msgstr "Hladdu upp CSV-skrá með tveimur dálkum: notandanafn og url. Hver url verður að byrja á https:// og enda á /. Núverandi úthlutanir verða ekki fjarlægðar."
 
@@ -47292,9 +46803,6 @@ msgstr "Slack-rás"
 
 msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
 msgstr "Rásarauðkenni (t.d. C0123456789) fyrir tilkynningar þessa námskeiðs. Skildu eftir autt til að nota rás kerfisins. Bjóddu Slack-forritinu fyrst inn í rásina."
-
-msgid "this password  is too simple. Use a pass like this"
-msgstr "þetta lykilorð er of einfalt. Notaðu lykilorð eins og þetta"
 
 msgid "This version will be restored. The current content stays in the history."
 msgstr "Þessi útgáfa verður endurheimt. Núverandi efni helst í sögunni."

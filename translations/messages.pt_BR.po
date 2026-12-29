@@ -12253,9 +12253,6 @@ msgstr "Informações do curso"
 msgid "No additional fields will be exported"
 msgstr "Os campos adicionais não serão exportados"
 
-msgid "Time in course"
-msgstr "Tempo de atividade por curso"
-
 msgid "Average of all learners in all courses"
 msgstr "Média dos estudantes em todas as lições do curso"
 
@@ -15318,9 +15315,6 @@ msgstr "Listar usuários inscritos ao gestor de Recursos Humanos"
 
 msgid "Assign courses to %s"
 msgstr "Inscrever curso para %s"
-
-msgid "List of sessions on the platform"
-msgstr "Lista de sessões da plataforma"
 
 msgid "Assign sessions to Human Resources manager"
 msgstr "Inscrever gestor de Recursos Humanos para a sessão"
@@ -27414,12 +27408,6 @@ msgstr "Esquerda"
 msgid "Right"
 msgstr "Direita"
 
-msgid "Month"
-msgstr "Mês"
-
-msgid "Week"
-msgstr "Semana"
-
 msgid "Icons text"
 msgstr "Texto dos ícones"
 
@@ -27470,9 +27458,6 @@ msgstr "Porcentagem de nota"
 
 msgid "Score div percent"
 msgstr "Nota div porcentagem"
-
-msgid "Exercise and learning path"
-msgstr "Exercício e  rota de aprendizagem"
 
 msgid "Hide catalogue"
 msgstr "Ocultar catálogo"
@@ -27542,9 +27527,6 @@ msgstr "Chamilo LMS"
 
 msgid "No course sessions for this user"
 msgstr "Nenhuma sessão de curso para este usuário"
-
-msgid "The attempted oral questions are %s"
-msgstr "A tentativas para as perguntas orais são %s"
 
 msgid "Configure Chamilo colors"
 msgstr "Configurar cores do Chamilo"
@@ -27732,14 +27714,8 @@ msgstr "Etapa 1 - Idioma de instalação"
 msgid "Please select installation language"
 msgstr "Por favor, selecione o idioma de instalação"
 
-msgid "Cannot find your language in the list? Contact us at info@chamilo.org to contribute as a translator."
-msgstr "Não é possível encontrar o seu idioma na lista? Contacte-nos em info@chamilo.org contribuir como um tradutor."
-
 msgid "Step 2 - Requirements"
 msgstr "Etapa 2 - Requisitos"
-
-msgid "Please read the following requirements thoroughly."
-msgstr "Por favor, leia os seguintes requisitos completamente."
 
 msgid "For more details %s"
 msgstr "Para mais detalhes %s"
@@ -27854,9 +27830,6 @@ msgstr "Voltar para meses"
 
 msgid "User registrations by creator"
 msgstr "Inscrições de usuários por criador"
-
-msgid "Tools access"
-msgstr "Acesso às ferramentas"
 
 msgid "Courses count"
 msgstr "Contagem de cursos"
@@ -28387,9 +28360,6 @@ msgstr "Confirmação"
 msgid "Days"
 msgstr "Dias"
 
-msgid "Notification to remind the event"
-msgstr "Notificação para lembrar o evento"
-
 msgid "Checking push subscription..."
 msgstr "Verificando assinatura push..."
 
@@ -28569,9 +28539,6 @@ msgstr "Destino do e-mail de teste"
 
 msgid "A database with the same name already exists. It will be deleted."
 msgstr "Um banco de dados com o mesmo nome já existe. Ele será excluído."
-
-msgid "Dear user"
-msgstr "Prezado usuário"
 
 msgid "You are about to start using one of the best Open Source e-learning platforms on the market. Like many other Open Source projects, Chamilo is backed up by a large community of students, teachers, developers, content creators and businesses who would like to promote the project better."
 msgstr "Você está prestes a começar a usar uma das melhores plataformas de e-learning de código aberto do mercado. Como muitos outros projetos de código aberto, o Chamilo é apoiado por uma grande comunidade de estudantes, professores, desenvolvedores, criadores de conteúdo e empresas que desejam promover melhor o projeto."
@@ -28842,9 +28809,6 @@ msgstr "Peso da nota"
 
 msgid "No invitations or records found"
 msgstr "Nenhum convite ou registro encontrado"
-
-msgid "Accept invitation"
-msgstr "Aceitar convite"
 
 msgid "Reject invitation"
 msgstr "Rejeitar convite"
@@ -29422,9 +29386,6 @@ msgstr "Remover usuários das URLs selecionadas"
 msgid "Add users to selected URLs"
 msgstr "Adicionar usuários às URLs selecionadas"
 
-msgid "Search users"
-msgstr "Pesquisar usuários"
-
 msgid "The user accounts have been unassigned from the URL"
 msgstr "As contas de usuário foram desatribuídas da URL"
 
@@ -29461,9 +29422,6 @@ msgstr "Campos obrigatórios"
 msgid "%s extension not available"
 msgstr "Extensão %s não disponível"
 
-msgid "Unknown"
-msgstr "Desconhecido"
-
 msgid "The following users have accessed one or more courses without being officially registered. They generated activity in open courses but are not listed in the course subscription tables."
 msgstr "Os seguintes usuários acessaram um ou mais cursos sem estar oficialmente registrados. Eles geraram atividade em cursos abertos, mas não estão listados nas tabelas de inscrição do curso."
 
@@ -29478,9 +29436,6 @@ msgstr "Cancelamentos de inscrição"
 
 msgid "Subscriptions vs unsubscriptions, by day"
 msgstr "Inscrições vs cancelamentos de inscrição, por dia"
-
-msgid "Quarterly report"
-msgstr "Relatório trimestral"
 
 msgid "Course/Session subscriptions, by day"
 msgstr "Inscrições em cursos/sessões, por dia"
@@ -29875,9 +29830,6 @@ msgstr "URL é obrigatória"
 msgid "Optional - e.g. ROLE_TEACHER"
 msgstr "Opcional - ex.: ROLE_TEACHER"
 
-msgid "Layout template"
-msgstr "Modelo de layout"
-
 msgid "Loading templates..."
 msgstr "Carregando modelos..."
 
@@ -29886,9 +29838,6 @@ msgstr "Selecionar um modelo"
 
 msgid "Layout templates"
 msgstr "Modelos de layout"
-
-msgid "Create template"
-msgstr "Criar modelo"
 
 msgid "Back to layouts"
 msgstr "Voltar para layouts"
@@ -29907,9 +29856,6 @@ msgstr "Ver JSON"
 
 msgid "Layout JSON details"
 msgstr "Detalhes do JSON do layout"
-
-msgid "Confirm deletion"
-msgstr "Confirmar exclusão"
 
 msgid "Are you sure you want to delete this template?"
 msgstr "Tem certeza de que deseja excluir este modelo?"
@@ -29943,9 +29889,6 @@ msgstr "Detalhes do layout da página"
 
 msgid "Loading layout..."
 msgstr "Carregando layout..."
-
-msgid "Page layouts"
-msgstr "Layouts de página"
 
 msgid "Create layout"
 msgstr "Criar layout"
@@ -30679,9 +30622,6 @@ msgstr "Insígnia"
 msgid "Question media"
 msgstr "Mídia da pergunta"
 
-msgid "Loading..."
-msgstr "Carregando..."
-
 msgid "ex. localhost"
 msgstr "ex.: localhost"
 
@@ -30852,12 +30792,6 @@ msgstr "Carregar logotipos opcionais de cabeçalho e e-mail. O formato SVG é pr
 
 msgid "Write a short and striking course name, for example: Innovation Management"
 msgstr "Escreva um nome de curso curto e impactante, por exemplo: Gestão da Inovação"
-
-msgid "Show advanced settings"
-msgstr "Mostrar configurações avançadas"
-
-msgid "Hide advanced settings"
-msgstr "Ocultar configurações avançadas"
 
 msgid "Quality"
 msgstr "Qualidade"
@@ -31342,15 +31276,6 @@ msgstr "Tem certeza de que deseja limpar esta conversa?"
 msgid "New messages"
 msgstr "Novas mensagens"
 
-msgid "Hello %s,<br><br>You are registered on %s.<br>You can access your account from <a href=\"%s\">here</a>.<br><br>Your login credentials are:<br>Username: <strong>%s</strong><br>Password: <strong>%s</strong><br><br>Best regards,<br>%s"
-msgstr "Olá %s,<br><br>Você está registrado em %s.<br>Você pode acessar sua conta <a href=\"%s\">aqui</a>.<br><br>Suas credenciais de login são:<br>Nome de usuário: <strong>%s</strong><br>Senha: <strong>%s</strong><br><br>Atenciosamente,<br>%s"
-
-msgid "You are registered on %s"
-msgstr "Você está registrado em %s"
-
-msgid "You have been enrolled in a new course"
-msgstr "Você foi matriculado em um novo curso"
-
 msgid "Hello %s,<br><br>You have been enrolled in a new session: <strong>%s</strong>.<br>You can access your courses from <a href=\"%s\">here</a>.<br><br>Your current active sessions are:<br><ul>%s</ul><br>Best regards,<br>Chamilo"
 msgstr "Olá %s,<br><br>Você foi matriculado em uma nova sessão: <strong>%s</strong>.<br>Você pode acessar seus cursos <a href=\"%s\">aqui</a>.<br><br>Suas sessões ativas atuais são:<br><ul>%s</ul><br>Atenciosamente,<br>Chamilo"
 
@@ -31497,9 +31422,6 @@ msgstr "Dica: escolha “— Apenas enviar —” para armazenar sem enviar a ni
 
 msgid "Please select at least one recipient (“— Just upload —” or any user)"
 msgstr "Selecione pelo menos um destinatário (“— Apenas enviar —” ou qualquer usuário)"
-
-msgid "Sharing"
-msgstr "Compartilhamento"
 
 msgid "Selected files"
 msgstr "Arquivos selecionados"
@@ -33295,9 +33217,6 @@ msgstr "Adicionar variação"
 msgid "Editor demo"
 msgstr "Demo do editor"
 
-msgid "Tool introduction"
-msgstr "Introdução da ferramenta"
-
 msgid "Data exchanges"
 msgstr "Trocas de dados"
 
@@ -34008,9 +33927,6 @@ msgstr "Regiões disponíveis"
 
 msgid "Selected paragraph"
 msgstr "Parágrafo selecionado"
-
-msgid "Destination folder"
-msgstr "Pasta de destino"
 
 msgid "Generate AI media"
 msgstr "Gerar mídia de IA"
@@ -39895,9 +39811,6 @@ msgstr "Cursos de origem da sessão"
 msgid "Destination courses from session"
 msgstr "Cursos de destino da sessão"
 
-msgid "Public access (access authorized to any member of the course)"
-msgstr "Acesso público (acesso autorizado a qualquer membro do curso)"
-
 msgid "Generate %d glossary terms for a course on '%s', each term on a single line, with its definition on the next line and one blank line between each term. Do not add any other formatting for the title nor for the definition."
 msgstr "Gere %d termos de glossário para um curso sobre '%s', cada termo em uma linha, com sua definição na linha seguinte e uma linha em branco entre cada termo. Não adicione nenhuma outra formatação ao título nem à definição."
 
@@ -41244,9 +41157,6 @@ msgstr "Texto selecionado"
 
 msgid "Learning technique"
 msgstr "Técnica de aprendizagem"
-
-msgid "AI response"
-msgstr "Resposta da IA"
 
 msgid "AI request failed."
 msgstr "Falha na solicitação de IA."
@@ -46407,18 +46317,6 @@ msgstr "Badge pronto para ser salvo"
 msgid "Select an image (upload or Badge Studio) to enable saving."
 msgstr "Selecione uma imagem (envio ou Badge Studio) para habilitar o salvamento."
 
-msgid "Activities audit"
-msgstr "Auditoria de atividades"
-
-msgid "Important activities"
-msgstr "Atividades importantes"
-
-msgid "Data type"
-msgstr "Tipo de data"
-
-msgid "Reports catalog"
-msgstr "Catálogo de relatórios"
-
 #: assets/vue/views/admin/ActivitiesAudit.vue
 msgid "Resource"
 msgstr "Recurso"
@@ -46439,18 +46337,6 @@ msgstr "Valores de eventos protegidos são omitidos. A busca por palavra-chave n
 msgid "IP addresses are hidden; keyword search excludes event values."
 msgstr "Os endereços IP ficam ocultos; a busca por palavra-chave exclui os valores dos eventos."
 
-msgid "Login attempts"
-msgstr "Tentativas de login"
-
-msgid "Simple IDS"
-msgstr "IDS simples"
-
-msgid "Detection type"
-msgstr "Tipo de detecção"
-
-msgid "All event types"
-msgstr "Todos os tipos de eventos"
-
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Latest 100 records"
 msgstr "Últimos 100 registros"
@@ -46466,18 +46352,6 @@ msgstr "URLs de requisição, parâmetros e payloads são omitidos para proteger
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "IP addresses are hidden."
 msgstr "Os endereços IP ficam ocultos."
-
-msgid "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
-msgstr "O IDS está desativado no momento. Defina IDS_ENABLED=true no seu .env para ativar a varredura."
-
-msgid "Events by day (last 7 days)"
-msgstr "Eventos por dia (últimos 7 dias)"
-
-msgid "Events by type (last 30 days)"
-msgstr "Eventos por tipo (últimos 30 dias)"
-
-msgid "Top attacking IPs (last 30 days)"
-msgstr "Principais IPs atacantes (últimos 30 dias)"
 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Attempts by day (last 7 days)"
@@ -46507,9 +46381,6 @@ msgstr "IPs únicos por dia (últimos 30 dias)"
 msgid "Failed attempts"
 msgstr "Tentativas falhas"
 
-msgid "Failed"
-msgstr "Reprovada"
-
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Unique IPs"
 msgstr "IPs únicos"
@@ -46524,14 +46395,8 @@ msgstr "Anonimizar esta conta? Os dados pessoais serão alterados de forma irrev
 msgid "Delete this account? The account will be marked as deleted, not permanently erased."
 msgstr "Excluir esta conta? A conta será marcada como excluída, não apagada permanentemente."
 
-msgid "Remove legal agreement"
-msgstr "Remover acordo legal"
-
 msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
 msgstr "Remover o acordo legal e sua solicitação de retirada? Outras solicitações de remoção de conta serão mantidas."
-
-msgid "Request type"
-msgstr "Tipo de solicitação"
 
 msgid "Requests for users shared with other portals are restricted to global administrators."
 msgstr "Solicitações de usuários compartilhados com outros portais são restritas a administradores globais."
@@ -46542,26 +46407,8 @@ msgstr "Direito ao esquecimento"
 msgid "The request could not be processed. It may have changed or the action may be restricted."
 msgstr "A solicitação não pôde ser processada. Ela pode ter mudado ou a ação pode estar restrita."
 
-msgid "User consent list"
-msgstr "Lista de consentimentos de usuários"
-
-msgid "%count% file(s) could not be read (permissions) and were skipped."
-msgstr "%count% arquivo(s) não puderam ser lidos (permissões) e foram ignorados."
-
 msgid "A full scan can take several minutes."
 msgstr "Uma varredura completa pode levar vários minutos."
-
-msgid "A previous scan (started at %date%) was interrupted before it finished — the process is no longer running. You can safely start a new one."
-msgstr "Uma verificação anterior (iniciada em %date%) foi interrompida antes de terminar — o processo não está mais em execução. Você pode iniciar uma nova com segurança."
-
-msgid "A scan is currently running (started at %date%). A full scan can take several minutes; this page can be safely reloaded to check progress."
-msgstr "Uma verificação está em execução (iniciada em %date%). Uma verificação completa pode levar vários minutos; esta página pode ser recarregada com segurança para verificar o progresso."
-
-msgid "Alert history"
-msgstr "Histórico de alertas"
-
-msgid "Alerting is currently paused for maintenance. It will automatically resume at %date%."
-msgstr "O alerta está atualmente pausado para manutenção. Ele será retomado automaticamente em %date%."
 
 msgid "Are you sure you want to reset the selected users passwords?"
 msgstr "Tem certeza de que deseja redefinir as senhas dos usuários selecionados?"
@@ -46575,71 +46422,17 @@ msgstr "Verifique o relatório atual antes de tentar esta operação novamente."
 msgid "Commonly used password detected"
 msgstr "Senha comumente usada detectada"
 
-msgid "Currently processing"
-msgstr "Processando atualmente"
-
-msgid "E-mail settings need to be configured"
-msgstr "Configurações de e-mail precisam ser configuradas"
-
-msgid "Establish new baseline"
-msgstr "Estabelecer nova linha de base"
-
-msgid "Every scan that found something, kept even after the drift is resolved or a new baseline is established — unlike the report above, a clean scan or a rebaseline never clears this."
-msgstr "Toda verificação que encontrou algo é mantida mesmo após a resolução da divergência ou o estabelecimento de uma nova linha de base — diferentemente do relatório acima, uma verificação limpa ou uma nova linha de base nunca limpa este histórico."
-
-msgid "File integrity"
-msgstr "Integridade de arquivos"
-
-msgid "Files scanned"
-msgstr "Arquivos verificados"
-
 msgid "Forced password reset"
 msgstr "Redefinição forçada de senha"
-
-msgid "Git remote changed"
-msgstr "Repositório Git remoto alterado"
 
 msgid "Invalid user IDs."
 msgstr "IDs de usuário inválidos."
 
-msgid "Last scan"
-msgstr "Última verificação"
-
 msgid "Leave this field empty to scan all active users."
 msgstr "Deixe este campo vazio para varrer todos os usuários ativos."
 
-msgid "No alert has been recorded yet."
-msgstr "Nenhum alerta foi registrado ainda."
-
-msgid "No baseline existed yet: this scan established one. Changes will be reported starting from the next scan."
-msgstr "Nenhuma linha de base existia ainda: esta verificação estabeleceu uma. As alterações serão relatadas a partir da próxima verificação."
-
 msgid "No baseline exists yet. The first scan will establish one."
 msgstr "Ainda não existe uma linha de base. A primeira varredura estabelecerá uma."
-
-msgid "No changes detected since the baseline."
-msgstr "Nenhuma alteração detectada desde a linha de base."
-
-msgid "No scan has run yet. Run one from here, or from the command line with app:file-integrity:scan."
-msgstr "Nenhuma verificação foi executada ainda. Execute uma a partir daqui ou pela linha de comando com app:file-integrity:scan."
-
-msgid "Password strength checker"
-msgstr "Password força verificador"
-
-msgid "Password to confirm pausing alerts"
-msgstr "Senha para confirmar a pausa dos alertas"
-
-msgid "Password to confirm the new baseline"
-msgstr "Senha para confirmar a nova linha de base"
-
-msgid "Pause alerting for 1 hour (for maintenance)"
-msgstr "Pausar alertas por 1 hora (para manutenção)"
-
-msgid "Pause for 1 hour"
-msgstr "Pausar por 1 hora"
-
-msgid "Permissions changed"
-msgstr "Permissões alteradas"
 
 msgid "Request password change"
 msgstr "Solicitar alteração de senha"
@@ -46647,44 +46440,20 @@ msgstr "Solicitar alteração de senha"
 msgid "Run a new scan"
 msgstr "Executar nova varredura"
 
-msgid "Run a scan now"
-msgstr "Executar uma verificação agora"
-
 msgid "Run password strength scan"
 msgstr "Executar varredura de força de senha"
 
 msgid "Scanning passwords..."
 msgstr "Varrendo senhas..."
 
-msgid "Schedule the scan from a system crontab, for example"
-msgstr "Agendar a verificação a partir de um crontab do sistema, por exemplo"
-
 msgid "Some users were skipped or the operation failed."
 msgstr "Alguns usuários foram ignorados ou a operação falhou."
-
-msgid "Stop"
-msgstr "Parar"
-
-msgid "The Git remote configuration (.git/config) has changed. Verify this was expected."
-msgstr "A configuração remota do Git (.git/config) foi alterada. Verifique se isso era esperado."
-
-msgid "The scan stopped early because a subdirectory could not be read (check file permissions). Results below may be partial."
-msgstr "A verificação parou prematuramente porque um subdiretório não pôde ser lido (verifique as permissões dos arquivos). Os resultados abaixo podem ser parciais."
-
-msgid "This entry was truncated at capture time; see the CEF log for the complete list."
-msgstr "Esta entrada foi truncada no momento da captura; consulte o log CEF para a lista completa."
-
-msgid "This report compares the installed files (everything except var/ and .git/, though .git/config is still watched to catch a hijacked remote) against a trusted baseline, to detect unexpected additions, modifications or deletions."
-msgstr "Este relatório compara os arquivos instalados (tudo exceto var/ e .git/, embora .git/config ainda seja monitorado para detectar um sequestro remoto) com uma linha de base confiável, para detectar adições, modificações ou exclusões inesperadas."
 
 msgid "This report lists active users whose current password matches a list of commonly used passwords. The password itself is never displayed."
 msgstr "Este relatório lista usuários ativos cuja senha atual corresponde a uma lista de senhas comumente usadas. A senha em si nunca é exibida."
 
 msgid "This scan can take time because every active user password has to be checked against a list of commonly used passwords. Passwords are never displayed."
 msgstr "Esta verificação pode demorar porque a senha de cada usuário ativo precisa ser conferida com uma lista de senhas comumente usadas. As senhas nunca são exibidas."
-
-msgid "This will trust every current file as correct, including any unreviewed change. Continue?"
-msgstr "Isso confiará em todos os arquivos atuais como corretos, incluindo qualquer alteração não revisada. Continuar?"
 
 msgid "User IDs to scan"
 msgstr "IDs de usuários a verificar"
@@ -46698,17 +46467,8 @@ msgstr "Usuários com senhas comumente usadas encontrados até agora"
 msgid "Verified users"
 msgstr "Usuários verificados"
 
-msgid "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator."
-msgstr "Você pode revisar o relatório mais recente abaixo. Executar uma verificação, pausar alertas ou estabelecer uma nova linha de base requer um administrador global."
-
-msgid "files"
-msgstr "arquivos"
-
 msgid "Acronym"
 msgstr "Sigla"
-
-msgid "The sum of all values must be 100"
-msgstr "A suma de todos os valores deve ser 100"
 
 msgid "This grading model is in use."
 msgstr "Este modelo de avaliação está em uso."
@@ -46761,9 +46521,6 @@ msgstr "Parâmetros de solicitação inválidos."
 msgid "Multilingual HTML documents are not supported by AI editing."
 msgstr "Documentos HTML multilíngues não são suportados pela edição com IA."
 
-msgid "Next"
-msgstr "Próxima"
-
 msgid "No actionable recommendations or document changes found."
 msgstr "Nenhuma recomendação acionável ou alteração de documento encontrada."
 
@@ -46784,9 +46541,6 @@ msgstr "Pendente de revisão"
 
 msgid "Preview available"
 msgstr "Pré-visualização disponível"
-
-msgid "Previous"
-msgstr "Anterior"
 
 msgid "Restore original version"
 msgstr "Restaurar versão original"
@@ -46811,12 +46565,6 @@ msgstr "Selecione pelo menos uma recomendação."
 
 msgid "Selected recommendations"
 msgstr "Recomendações selecionadas"
-
-msgid "Session"
-msgstr "Sessão"
-
-msgid "Status"
-msgstr "Status"
 
 msgid "The AI analysis could not be completed."
 msgstr "A análise de IA não pôde ser concluída."
@@ -46875,9 +46623,6 @@ msgstr "Documento original"
 msgid "Proposed document"
 msgstr "Documento proposto"
 
-msgid "Open document"
-msgstr "Abrir documento"
-
 msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
 msgstr "A análise atingiu o limite configurado de %limit% documentos avulsos. Outros documentos podem não ter sido incluídos."
 
@@ -46893,53 +46638,8 @@ msgstr "Modo: TXT (processamento de texto)"
 msgid "Write your question for the AI..."
 msgstr "Escreva sua pergunta para a IA..."
 
-msgid "Navigation"
-msgstr "Navegação"
-
-msgid "Documents"
-msgstr "Documentos"
-
-msgid "AI analyzer"
-msgstr "Analisador de IA"
-
-msgid "Course homepage"
-msgstr "homepage Curso"
-
-msgid "In progress"
-msgstr "Em progresso"
-
-msgid "Added"
-msgstr "Adicionado"
-
-msgid "Removed"
-msgstr "Removido"
-
 msgid "Mode: unsupported"
 msgstr "Modo: não suportado"
-
-msgid "AI provider"
-msgstr "Provedor de IA"
-
-msgid "Prompt"
-msgstr "Prompt"
-
-msgid "Answer"
-msgstr "Resposta"
-
-msgid "Student linking requests"
-msgstr "Requisições de Ligação a Usuários"
-
-msgid "Linked to student"
-msgstr "Ligado ao Aluno"
-
-msgid "Student linking request accepted"
-msgstr "Requisição de Ligação ao Usuários Aceita"
-
-msgid "Student linking request rejected"
-msgstr "Solicitação de ligação do aluno rejeitada"
-
-msgid "Student link removed"
-msgstr "Link do aluno removido"
 
 msgid "This student linking request is no longer available."
 msgstr "Esta solicitação de vinculação de aluno não está mais disponível."
@@ -46947,167 +46647,26 @@ msgstr "Esta solicitação de vinculação de aluno não está mais disponível.
 msgid "This student is already linked to the Human Resources Manager."
 msgstr "Este aluno já está vinculado ao Gestor de Recursos Humanos."
 
-msgid "Request linking to student"
-msgstr "Requerer ligação com o aluno"
-
-msgid "Request linking with student"
-msgstr "Solicitar ligação com o aluno"
-
-msgid "Link me to student"
-msgstr "Ligue-me ao aluno"
-
-msgid "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request."
-msgstr "Selecione o aluno para o qual deseja solicitar um link, para que os administradores possam revisar e aprovar seu pedido. Observe que os procedimentos administrativos adequados devem ter sido seguidos primeiro para garantir que o administrador possa aceitar legalmente seu pedido."
-
-msgid "Linking request added"
-msgstr "Requerimento de Ligação adicionado"
-
 msgid "No new linking requests were needed."
 msgstr "Nenhuma nova solicitação de vinculação foi necessária."
 
 msgid "Select no more than 100 students at a time."
 msgstr "Selecione no máximo 100 alunos por vez."
 
-msgid "Report role matrix"
-msgstr "Matriz de papéis de relatório"
-
-msgid "Report permission categories"
-msgstr "Categorias de permissões de relatório"
-
-msgid "Permission"
-msgstr "Permissão"
-
-msgid "Canonical URL"
-msgstr "URL canônica"
-
-msgid "Legacy URL"
-msgstr "URL legada"
-
-msgid "Permission category"
-msgstr "Categoria de permissão"
-
-msgid "Teachers time report"
-msgstr "Professores relatório de tempo"
-
-msgid "Excel export"
-msgstr "Exportar para formato do Excel/MS"
-
 msgid "Invalid date range."
 msgstr "Intervalo de datas inválido."
-
-msgid "Time spent between %s and %s"
-msgstr "O tempo gasto entre% se%s"
-
-msgid "Time report including all courses and sessions, by teacher"
-msgstr "Relatório de tempo incluindo todos os cursos e sessões, por professor"
-
-msgid "Time report for course %s"
-msgstr "Tempo de relatório para curso %s"
-
-msgid "Time report for session %s"
-msgstr "relatório de tempo para sessão% s"
-
-msgid "Time report for teacher %s"
-msgstr "Tempo de relatório para professor %s"
-
-msgid "Tutor"
-msgstr "Tutor"
-
-msgid "Total time"
-msgstr "Tempo total"
-
-msgid "Code"
-msgstr "Código"
-
-msgid "Tutor name"
-msgstr "Nome do tutor"
-
-msgid "Time spent in portal"
-msgstr "Tempo gasto na plataforma"
-
-msgid "First login in platform"
-msgstr "Primeiro login na plataforma"
-
-msgid "Latest login in platform"
-msgstr "Último início de sessão na plataforma"
 
 msgid "Number of students"
 msgstr "Número de alunos"
 
-msgid "Number of works"
-msgstr "Número de obras"
-
-msgid "Last work"
-msgstr "Último trabalho"
-
-msgid "h"
-msgstr "h"
-
-msgid "Access denied"
-msgstr "Acesso negado"
-
-msgid "Add"
-msgstr "Adicionar"
-
-msgid "An error occurred. Please try again."
-msgstr "Ocorreu um erro. Tente novamente."
-
-msgid "Back"
-msgstr "Voltar"
-
-msgid "Cancel"
-msgstr "Cancelar"
-
-msgid "Category exists"
-msgstr "Categoria existe"
-
 msgid "Check the gradebook and its dependencies."
 msgstr "Verifique o boletim de notas e suas dependências."
-
-msgid "Course"
-msgstr "Curso"
-
-msgid "Course list"
-msgstr "Lista de cursos"
-
-msgid "Depends on assessments"
-msgstr "Depende de avaliações"
-
-msgid "Detail"
-msgstr "Detalhe"
-
-msgid "Edit"
-msgstr "Editar"
-
-msgid "Gradebooks"
-msgstr "Livros de notas"
-
-msgid "Loading"
-msgstr "Carregando"
 
 msgid "Mandatory courses"
 msgstr "Cursos obrigatórios"
 
-msgid "Minimum number of assessments to validate"
-msgstr "Número mínimo de avaliações para validar"
-
-msgid "Name"
-msgstr "Nome"
-
 msgid "Name or course code"
 msgstr "Nome ou código do curso"
-
-msgid "No"
-msgstr "Não"
-
-msgid "No results found"
-msgstr "Nenhum resultado encontrado"
-
-msgid "Not found"
-msgstr "Não achado"
-
-msgid "Number of assessments to validate in dependencies"
-msgstr "Número de avaliações a validar em dependências"
 
 msgid "Other courses"
 msgstr "Outros cursos"
@@ -47115,59 +46674,17 @@ msgstr "Outros cursos"
 msgid "Other courses passed"
 msgstr "Outros cursos concluídos"
 
-msgid "Passed"
-msgstr "Aprovado"
-
-msgid "Reset"
-msgstr "Resetar"
-
-msgid "Save"
-msgstr "Salvar"
-
-msgid "Search"
-msgstr "Pesquisar"
-
 msgid "The required number exceeds the selected dependencies."
 msgstr "O número exigido excede as dependências selecionadas."
 
-msgid "This gradebook has no dependency"
-msgstr "Este livro de notas não tem dependência"
-
-msgid "Update successful"
-msgstr "Atualização realizada com sucesso"
-
-msgid "Users"
-msgstr "Utilizadores"
-
-msgid "Weight"
-msgstr "Peso"
-
-msgid "Yes"
-msgstr "Sim"
-
-msgid "Special exports"
-msgstr "Exportar especial"
-
-msgid "Special create full backup"
-msgstr "Especial - Criar backup completo"
-
-msgid "Special let me select items"
-msgstr "Especial - permitir que eu selecione itens"
-
 msgid "This is a very heavy operation. Run it outside normal usage hours."
 msgstr "Esta é uma operação muito pesada. Execute-a fora do horário normal de uso."
-
-msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
-msgstr "Documentos que são rascunhos (não publicados) são incluídos na exportação: o nome do arquivo termina com (#) antes da extensão."
 
 msgid "Selecting a session also includes the base course documents."
 msgstr "Selecionar uma sessão também inclui os documentos do curso base."
 
 msgid "No documents to export."
 msgstr "Nenhum documento para exportar."
-
-msgid "Create a backup"
-msgstr "Criar uma cópia de segurança"
 
 msgid "Partial score: some answers have not been reviewed yet."
 msgstr "Pontuação parcial: algumas respostas ainda não foram revisadas."
@@ -47247,12 +46764,6 @@ msgstr "Este exercício não tem questão para correção manual."
 msgid "This exercise is locked by gradebook."
 msgstr "Este exercício está bloqueado pelo boletim de notas."
 
-msgid "Assign users to URLs from CSV"
-msgstr "Atribuir usuários a URLs a partir de CSV"
-
-msgid "Remove users from URLs with a CSV file"
-msgstr "Remover usuários de URLs com um arquivo CSV"
-
 msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
 msgstr "Envie um arquivo CSV com duas colunas: nome de usuário e url. Cada url deve começar com https:// e terminar com /. As atribuições existentes não serão removidas."
 
@@ -47306,9 +46817,6 @@ msgstr "Canal do Slack"
 
 msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
 msgstr "ID do canal (ex.: C0123456789) para as notificações deste curso. Deixe em branco para usar o canal da plataforma. Convide o aplicativo Slack para o canal primeiro."
-
-msgid "this password  is too simple. Use a pass like this"
-msgstr "essa senha é muito simples. Use uma senha como essa"
 
 msgid "This version will be restored. The current content stays in the history."
 msgstr "Esta versão será restaurada. O conteúdo atual permanece no histórico."

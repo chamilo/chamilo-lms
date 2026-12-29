@@ -12256,9 +12256,6 @@ msgstr "ຂໍ້ມູນລາຍວິຊາ"
 msgid "No additional fields will be exported"
 msgstr "ຈະບໍ່ມີຟິວເພີ່ມເຕີມຖືກສົ່ງອອກ"
 
-msgid "Time in course"
-msgstr "ເວລາໃນຫຼັກສູດ"
-
 msgid "Average of all learners in all courses"
 msgstr "ຄະແນນສະເລ່ຍຂອງຜູ້ຮຽນທັງໝົດໃນທຸກລາຍວິຊາ"
 
@@ -15325,9 +15322,6 @@ msgstr "ລາຍຊື່ຜູ້ໃຊ້ທີ່ມອບໝາຍໃຫ້
 
 msgid "Assign courses to %s"
 msgstr "ມອບໝາຍລາຍວິຊາໃຫ້ %s"
-
-msgid "List of sessions on the platform"
-msgstr "ລາຍການຊ່ວງເວລາຮຽນໃນລະບົບ"
 
 msgid "Assign sessions to Human Resources manager"
 msgstr "ມອບໝາຍພາກຮຽນໃຫ້ຜູ້ຈັດການຝ່າຍບຸກຄົນ"
@@ -27437,12 +27431,6 @@ msgstr "ຊ້າຍ"
 msgid "Right"
 msgstr "ຂວາ"
 
-msgid "Month"
-msgstr "ເດືອນ"
-
-msgid "Week"
-msgstr "ອາທິດ"
-
 msgid "Icons text"
 msgstr "ຂໍ້ຄວາມໄອຄອນ"
 
@@ -27493,9 +27481,6 @@ msgstr "ເປີເຊັນຄະແນນ"
 
 msgid "Score div percent"
 msgstr "ເປີເຊັນການຫານຄະແນນ"
-
-msgid "Exercise and learning path"
-msgstr "ບົດຝຶກຫັດ ແລະ ເສັ້ນທາງການຮຽນຮູ້"
 
 msgid "Hide catalogue"
 msgstr "ເຊື່ອງລາຍການ"
@@ -27565,9 +27550,6 @@ msgstr "Chamilo LMS"
 
 msgid "No course sessions for this user"
 msgstr "ບໍ່ມີພາກຮຽນຫຼັກສູດສຳລັບຜູ້ໃຊ້ນີ້"
-
-msgid "The attempted oral questions are %s"
-msgstr "ຄຳຖາມປາກເປົ່າທີ່ພະຍາຍາມຕອບແມ່ນ %s"
 
 msgid "Configure Chamilo colors"
 msgstr "ກຳນົດຄ່າສີຂອງ Chamilo"
@@ -27755,14 +27737,8 @@ msgstr "ຂັ້ນຕອນທີ 1 - ພາສາການຕິດຕັ້�
 msgid "Please select installation language"
 msgstr "ກະລຸນາເລືອກພາສາການຕິດຕັ້ງ"
 
-msgid "Cannot find your language in the list? Contact us at info@chamilo.org to contribute as a translator."
-msgstr "ບໍ່ເຫັນພາສາຂອງທ່ານໃນລາຍການ? ຕິດຕໍ່ພວກເຮົາທີ່ info@chamilo.org ເພື່ອຮ່ວມເປັນນັກແປ."
-
 msgid "Step 2 - Requirements"
 msgstr "ຂັ້ນຕອນທີ 2 - ຄວາມຕ້ອງການ"
-
-msgid "Please read the following requirements thoroughly."
-msgstr "ກະລຸນາອ່ານຂໍ້ກຳນົດຕໍ່ໄປນີ້ຢ່າງລະອຽດ."
 
 msgid "For more details %s"
 msgstr "ສຳລັບລາຍລະອຽດເພີ່ມເຕີມ %s"
@@ -27877,9 +27853,6 @@ msgstr "ກັບໄປຫາເດືອນ"
 
 msgid "User registrations by creator"
 msgstr "ການລົງທະບຽນຜູ້ໃຊ້ຕາມຜູ້ສ້າງ"
-
-msgid "Tools access"
-msgstr "ການເຂົ້າເຖິງເຄື່ອງມື"
 
 msgid "Courses count"
 msgstr "ຈຳນວນຫຼັກສູດ"
@@ -28409,9 +28382,6 @@ msgstr "ການຢືນຢັນ"
 msgid "Days"
 msgstr "ວັນ"
 
-msgid "Notification to remind the event"
-msgstr "ການແຈ້ງເຕືອນເພື່ອເຕືອນກິດຈະກຳ"
-
 msgid "Checking push subscription..."
 msgstr "ກຳລັງກວດສອບການສະໝັກຮັບການແຈ້ງເຕືອນ..."
 
@@ -28591,9 +28561,6 @@ msgstr "ປາຍທາງຂອງອີເມລທົດສອບ"
 
 msgid "A database with the same name already exists. It will be deleted."
 msgstr "ມີຖານຂໍ້ມູນທີ່ມີຊື່ດຽວກັນຢູ່ແລ້ວ. ມັນຈະຖືກລຶບອອກ."
-
-msgid "Dear user"
-msgstr "ຮຽນ ຜູ້ໃຊ້"
 
 msgid "You are about to start using one of the best Open Source e-learning platforms on the market. Like many other Open Source projects, Chamilo is backed up by a large community of students, teachers, developers, content creators and businesses who would like to promote the project better."
 msgstr "ທ່ານກຳລັງຈະເລີ່ມໃຊ້ໜຶ່ງໃນແພລດຟອມການຮຽນຮູ້ອີເລັກໂທຣນິກແບບໂອເພນຊອດທີ່ດີທີ່ສຸດໃນຕະຫຼາດ. ເຊັ່ນດຽວກັບໂຄງການໂອເພນຊອດອື່ນໆ, Chamilo ໄດ້ຮັບການສະໜັບສະໜູນຈາກຊຸມຊົນຂະໜາດໃຫຍ່ຂອງນັກຮຽນ, ຄູສອນ, ນັກພັດທະນາ, ຜູ້ສ້າງເນື້ອຫາ ແລະ ທຸລະກິດທີ່ຕ້ອງການສົ່ງເສີມໂຄງການໃຫ້ດີຂຶ້ນ."
@@ -28864,9 +28831,6 @@ msgstr "ນ້ຳໜັກຄະແນນ"
 
 msgid "No invitations or records found"
 msgstr "ບໍ່ພົບຄຳເຊີນ ຫຼື ບັນທຶກ"
-
-msgid "Accept invitation"
-msgstr "ຍອມຮັບຄຳເຊີນ"
 
 msgid "Reject invitation"
 msgstr "ປະຕິເສດຄຳເຊີນ"
@@ -29444,9 +29408,6 @@ msgstr "ລຶບຜູ້ໃຊ້ອອກຈາກ URL ທີ່ເລືອ�
 msgid "Add users to selected URLs"
 msgstr "ເພີ່ມຜູ້ໃຊ້ໃສ່ URL ທີ່ເລືອກ"
 
-msgid "Search users"
-msgstr "ຄົ້ນຫາຜູ້ໃຊ້"
-
 msgid "The user accounts have been unassigned from the URL"
 msgstr "ບັນຊີຜູ້ໃຊ້ໄດ້ຖືກຍົກເລີກການກຳນົດຈາກ URL ແລ້ວ"
 
@@ -29483,9 +29444,6 @@ msgstr "ຊ່ອງຂໍ້ມູນທີ່ບັງຄັບ"
 msgid "%s extension not available"
 msgstr "ສ່ວນຂະຫຍາຍ %s ບໍ່ສາມາດໃຊ້ໄດ້"
 
-msgid "Unknown"
-msgstr "ບໍ່ຮູ້ຈັກ"
-
 msgid "The following users have accessed one or more courses without being officially registered. They generated activity in open courses but are not listed in the course subscription tables."
 msgstr "ຜູ້ໃຊ້ຕໍ່ໄປນີ້ໄດ້ເຂົ້າເຖິງຫຼັກສູດໜຶ່ງ ຫຼື ຫຼາຍຫຼັກສູດໂດຍບໍ່ໄດ້ລົງທະບຽນຢ່າງເປັນທາງການ. ພວກເຂົາສ້າງກິດຈະກຳໃນຫຼັກສູດເປີດ ແຕ່ບໍ່ມີລາຍຊື່ໃນຕາຕະລາງການລົງທະບຽນຫຼັກສູດ."
 
@@ -29500,9 +29458,6 @@ msgstr "ການຍົກເລີກການລົງທະບຽນ"
 
 msgid "Subscriptions vs unsubscriptions, by day"
 msgstr "ການລົງທະບຽນທຽບກັບການຍົກເລີກການລົງທະບຽນ, ຕາມມື້"
-
-msgid "Quarterly report"
-msgstr "ລາຍງານປະຈຳໄຕຣມາດ"
 
 msgid "Course/Session subscriptions, by day"
 msgstr "ການລົງທະບຽນຫຼັກສູດ/ພາກຮຽນ, ຕາມມື້"
@@ -29897,9 +29852,6 @@ msgstr "ຕ້ອງມີ URL"
 msgid "Optional - e.g. ROLE_TEACHER"
 msgstr "ບໍ່ບັງຄັບ - ເຊັ່ນ ROLE_TEACHER"
 
-msgid "Layout template"
-msgstr "ແມ່ແບບໂຄງຮ່າງ"
-
 msgid "Loading templates..."
 msgstr "ກຳລັງໂຫຼດແມ່ແບບ..."
 
@@ -29908,9 +29860,6 @@ msgstr "ເລືອກແມ່ແບບ"
 
 msgid "Layout templates"
 msgstr "ແມ່ແບບໂຄງຮ່າງ"
-
-msgid "Create template"
-msgstr "ສ້າງແມ່ແບບ"
 
 msgid "Back to layouts"
 msgstr "ກັບໄປທີ່ໂຄງຮ່າງ"
@@ -29929,9 +29878,6 @@ msgstr "ເບິ່ງ JSON"
 
 msgid "Layout JSON details"
 msgstr "ລາຍລະອຽດ JSON ຂອງໂຄງຮ່າງ"
-
-msgid "Confirm deletion"
-msgstr "ຢືນຢັນການລຶບ"
 
 msgid "Are you sure you want to delete this template?"
 msgstr "ທ່ານແນ່ໃຈບໍ່ວ່າຕ້ອງການລຶບແມ່ແບບນີ້?"
@@ -29965,9 +29911,6 @@ msgstr "ລາຍລະອຽດໂຄງຮ່າງໜ້າ"
 
 msgid "Loading layout..."
 msgstr "ກຳລັງໂຫຼດໂຄງຮ່າງ..."
-
-msgid "Page layouts"
-msgstr "ໂຄງຮ່າງໜ້າ"
 
 msgid "Create layout"
 msgstr "ສ້າງໂຄງຮ່າງ"
@@ -30701,9 +30644,6 @@ msgstr "ປ້າຍກຽດຕິຍົດ"
 msgid "Question media"
 msgstr "ສື່ຂອງຄຳຖາມ"
 
-msgid "Loading..."
-msgstr "ກຳລັງໂຫຼດ..."
-
 msgid "ex. localhost"
 msgstr "ຕົວຢ່າງ. localhost"
 
@@ -30874,12 +30814,6 @@ msgstr "ອັບໂຫລດໂລໂກ້ສ່ວນຫົວ ແລະ ອ�
 
 msgid "Write a short and striking course name, for example: Innovation Management"
 msgstr "ຂຽນຊື່ລາຍວິຊາທີ່ສັ້ນ ແລະ ໜ້າສົນໃຈ, ຕົວຢ່າງ: ການຈັດການນະວັດຕະກຳ"
-
-msgid "Show advanced settings"
-msgstr "ສະແດງການຕັ້ງຄ່າຂັ້ນສູງ"
-
-msgid "Hide advanced settings"
-msgstr "ເຊື່ອງການຕັ້ງຄ່າຂັ້ນສູງ"
 
 msgid "Quality"
 msgstr "ຄຸນນະພາບ"
@@ -31364,15 +31298,6 @@ msgstr "ທ່ານແນ່ໃຈບໍ່ວ່າຕ້ອງການລ້
 msgid "New messages"
 msgstr "ຂໍ້ຄວາມໃໝ່"
 
-msgid "Hello %s,<br><br>You are registered on %s.<br>You can access your account from <a href=\"%s\">here</a>.<br><br>Your login credentials are:<br>Username: <strong>%s</strong><br>Password: <strong>%s</strong><br><br>Best regards,<br>%s"
-msgstr "ສະບາຍດີ %s,<br><br>ທ່ານໄດ້ລົງທະບຽນໃນ %s.<br>ທ່ານສາມາດເຂົ້າເຖິງບັນຊີຂອງທ່ານໄດ້ຈາກ <a href=\"%s\">ທີ່ນີ້</a>.<br><br>ຂໍ້ມູນການເຂົ້າສູ່ລະບົບຂອງທ່ານແມ່ນ:<br>ຊື່ຜູ້ໃຊ້: <strong>%s</strong><br>ລະຫັດຜ່ານ: <strong>%s</strong><br><br>ດ້ວຍຄວາມນັບຖື,<br>%s"
-
-msgid "You are registered on %s"
-msgstr "ທ່ານໄດ້ລົງທະບຽນໃນ %s"
-
-msgid "You have been enrolled in a new course"
-msgstr "ທ່ານໄດ້ຖືກລົງທະບຽນໃນຫຼັກສູດໃໝ່ແລ້ວ"
-
 msgid "Hello %s,<br><br>You have been enrolled in a new session: <strong>%s</strong>.<br>You can access your courses from <a href=\"%s\">here</a>.<br><br>Your current active sessions are:<br><ul>%s</ul><br>Best regards,<br>Chamilo"
 msgstr "ສະບາຍດີ %s,<br><br>ທ່ານຖືກສະໝັກໃນເຊັຊັ່ນໃໝ່: <strong>%s</strong>.<br>ທ່ານສາມາດເຂົ້າເຖິງຄອສຂອງທ່ານຈາກ <a href=\"%s\">ທີ່ນີ້</a>.<br><br>ເຊັຊັ່ນທີ່ເຄື່ອນໄຫວປະຈຸບັນຂອງທ່ານຄື:<br><ul>%s</ul><br>ດ້ວຍຄວາມຄິດຕອບ,<br>Chamilo"
 
@@ -31519,9 +31444,6 @@ msgstr "ແນະນຳ: ເລືອກ “— ອັບໂຫລດເທົ�
 
 msgid "Please select at least one recipient (“— Just upload —” or any user)"
 msgstr "ກະລຸນາເລືອກຜູ້ຮັບຢ່າງນ້ອຍໜຶ່ງ (“— ອັບໂຫລດເທົ່ານັ້ນ —” ຫຼື ຜູ້ໃຊ້ໃດກໍ່ໄດ້)"
-
-msgid "Sharing"
-msgstr "ແບ່ງປັນ"
 
 msgid "Selected files"
 msgstr "ໄຟລ໌ທີ່ເລືອກ"
@@ -33317,9 +33239,6 @@ msgstr "ເພີ່ມການປ່ຽນແປງ"
 msgid "Editor demo"
 msgstr "ຕົວຢ່າງອົດຕະໂຫນ"
 
-msgid "Tool introduction"
-msgstr "ແນະນຳເຄື່ອງມື"
-
 msgid "Data exchanges"
 msgstr "ການແລກປ່ຽນຂໍ້ມູນ"
 
@@ -34030,9 +33949,6 @@ msgstr "ເຂດທີ່ມີຢູ່"
 
 msgid "Selected paragraph"
 msgstr "ປັດສະນິ້ມທີ່ເລືອກ"
-
-msgid "Destination folder"
-msgstr "ໂຟນເດີປາຍທາງ"
 
 msgid "Generate AI media"
 msgstr "ສ້າງສື່ AI"
@@ -39925,9 +39841,6 @@ msgstr "ຫຼັກສູດຕົ້ນທາງຈາກກອງຮຽນ"
 msgid "Destination courses from session"
 msgstr "ຫຼັກສູດປາຍທາງຈາກກອງຮຽນ"
 
-msgid "Public access (access authorized to any member of the course)"
-msgstr "ການເຂົ້າເຖິງສາທາລະນະ (ອະນຸຍາດໃຫ້ສະມາຊິກທຸກຄົນຂອງລາຍວິຊາ)"
-
 msgid "Generate %d glossary terms for a course on '%s', each term on a single line, with its definition on the next line and one blank line between each term. Do not add any other formatting for the title nor for the definition."
 msgstr "ສ້າງຄຳສັບຄຳອະທິບາຍ %d ຄຳສຳລັບຫຼັກສູດກ່ຽວກັບ '%s' ແຕ່ລະຄຳຢູ່ບັນທັດດຽວ ຄຳນິຍາມຢູ່ບັນທັດຕໍ່ໄປ ແລະມີບັນທັດວ່າງໜຶ່ງບັນທັດລະຫວ່າງແຕ່ລະຄຳ. ຢ່າເພີ່ມຮູບແບບອື່ນໃດສຳລັບຫົວຂໍ້ ຫຼືຄຳນິຍາມ."
 
@@ -41274,9 +41187,6 @@ msgstr "ຂໍ້ຄວາມທີ່ເລືອກ"
 
 msgid "Learning technique"
 msgstr "ເຕັກນິກການຮຽນ"
-
-msgid "AI response"
-msgstr "ການຕອບຂອງ AI"
 
 msgid "AI request failed."
 msgstr "ການຮ້ອງຂໍ AI ລົ້ມເຫລວ."
@@ -46437,18 +46347,6 @@ msgstr "ແບດຈ໌ພ້ອມບັນທຶກແລ້ວ"
 msgid "Select an image (upload or Badge Studio) to enable saving."
 msgstr "ເລືອກຮູບ (ອັບໂຫຼດ ຫຼື Badge Studio) ເພື່ອເປີດໃຊ້ການບັນທຶກ."
 
-msgid "Activities audit"
-msgstr "ການກວດສອບການເຄື່ອນໄຫວ"
-
-msgid "Important activities"
-msgstr "ກິດຈະກຳສຳຄັນ"
-
-msgid "Data type"
-msgstr "ປະເພດຂໍ້ມູນ"
-
-msgid "Reports catalog"
-msgstr "ລາຍການບົດລາຍງານ."
-
 #: assets/vue/views/admin/ActivitiesAudit.vue
 msgid "Resource"
 msgstr "ຊັບພະຍາກອນ"
@@ -46469,18 +46367,6 @@ msgstr "ຄ່າເຫດການທີ່ຖືກປ້ອງກັນຖື
 msgid "IP addresses are hidden; keyword search excludes event values."
 msgstr "ທີ່ຢູ່ IP ຖືກເຊື່ອງ; ການຄົ້ນຫາດ້ວຍຄຳສຳຄັນບໍ່ລວມຄ່າເຫດການ."
 
-msgid "Login attempts"
-msgstr "ຄວາມພະຍາຍາມເຂົ້າສູ່ລະບົບ"
-
-msgid "Simple IDS"
-msgstr "IDS ງ່າຍ"
-
-msgid "Detection type"
-msgstr "ປະເພດການຕິດຕາມ"
-
-msgid "All event types"
-msgstr "ປະເພດເຫດການທັງໝົດ"
-
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Latest 100 records"
 msgstr "100 ບັນທຶກຫຼ້າສຸດ"
@@ -46496,18 +46382,6 @@ msgstr "URL ຄຳຮ້ອງຂໍ, ພາຣາມິເຕີ ແລະ ເ�
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "IP addresses are hidden."
 msgstr "ທີ່ຢູ່ IP ຖືກເຊື່ອງ."
-
-msgid "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
-msgstr "IDS ຖືກປິດໃຊ້ງານເຖິງເວລານີ້. ຕັ້ງ IDS_ENABLED=true ໃນ .env ຂອງເຈົ້າເພື່ອເປີດການສະແດງລາຍການ."
-
-msgid "Events by day (last 7 days)"
-msgstr "ເຫດການຕາມມື້ (7 ມື້ສຸດທ້າຍ)"
-
-msgid "Events by type (last 30 days)"
-msgstr "ເຫດການຕາມປະເພດ (30 ມື້ສຸດທ້າຯ)"
-
-msgid "Top attacking IPs (last 30 days)"
-msgstr "IP ທີ່ໂຈມຕີຫົວໜ້າ (30 ມື້ສຸດທ້າຯ)"
 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Attempts by day (last 7 days)"
@@ -46537,9 +46411,6 @@ msgstr "IP ທີ່ບໍ່ຊ້ຳຕໍ່ມື້ (30 ມື້ຫຼ້�
 msgid "Failed attempts"
 msgstr "ຄວາມພະຍາຍາມທີ່ລົ້ມເຫຼວ"
 
-msgid "Failed"
-msgstr "ບໍ່ຜ່ານ"
-
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Unique IPs"
 msgstr "IP ທີ່ບໍ່ຊ້ຳ"
@@ -46554,14 +46425,8 @@ msgstr "ເຮັດໃຫ້ບັນຊີນີ້ບໍ່ລະບຸຕົ
 msgid "Delete this account? The account will be marked as deleted, not permanently erased."
 msgstr "ລຶບບັນຊີນີ້ບໍ? ບັນຊີຈະຖືກໝາຍວ່າລຶບແລ້ວ, ບໍ່ໄດ້ລຶບອອກຖາວອນ."
 
-msgid "Remove legal agreement"
-msgstr "ລຶບຂໍ້ຕົກລົງທາງກົດໝາຍ"
-
 msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
 msgstr "ລຶບຂໍ້ຕົກລົງທາງກົດໝາຍ ແລະ ຄຳຮ້ອງຂໍຖອນອອກຂອງມັນບໍ? ຄຳຮ້ອງຂໍລຶບບັນຊີອື່ນໆຈະຖືກເກັບໄວ້."
-
-msgid "Request type"
-msgstr "ປະເພດຄຳຂໍ"
 
 msgid "Requests for users shared with other portals are restricted to global administrators."
 msgstr "ຄຳຮ້ອງຂໍສຳລັບຜູ້ໃຊ້ທີ່ແບ່ງປັນກັບພອທ໌ອື່ນຖືກຈຳກັດໃຫ້ຜູ້ດູແລລະບົບທົ່ວໂລກເທົ່ານັ້ນ."
@@ -46572,26 +46437,8 @@ msgstr "ສິດທີ່ຈະຖືກລືມ"
 msgid "The request could not be processed. It may have changed or the action may be restricted."
 msgstr "ບໍ່ສາມາດປະມວນຜົນຄຳຮ້ອງຂໍໄດ້. ມັນອາດຈະປ່ຽນແປງແລ້ວ ຫຼື ການກະທຳອາດຈະຖືກຈຳກັດ."
 
-msgid "User consent list"
-msgstr "ລາຍຊື່ການຍິນຍອມຂອງຜູ້ໃຊ້"
-
-msgid "%count% file(s) could not be read (permissions) and were skipped."
-msgstr "ບໍ່ສາມາດອ່ານໄດ້ %count% ໄຟລ໌ (ສິດການເຂົ້າເຖິງ) ແລະ ຖືກຂ້າມໄປ."
-
 msgid "A full scan can take several minutes."
 msgstr "ການສະແກນເຕັມຮູບແບບອາດໃຊ້ເວລາຫຼາຍນາທີ."
-
-msgid "A previous scan (started at %date%) was interrupted before it finished — the process is no longer running. You can safely start a new one."
-msgstr "ການກວດສອບກ່ອນໜ້ານີ້ (ເລີ່ມເມື່ອ %date%) ຖືກຂັດຈັງຫວະກ່ອນຈະສຳເລັດ — ຂະບວນການບໍ່ໄດ້ເຮັດວຽກແລ້ວ. ທ່ານສາມາດເລີ່ມການກວດສອບໃໝ່ໄດ້."
-
-msgid "A scan is currently running (started at %date%). A full scan can take several minutes; this page can be safely reloaded to check progress."
-msgstr "ຂະນະນີ້ກຳລັງມີການກວດສອບດຳເນີນຢູ່ (ເລີ່ມເມື່ອ %date%). ການກວດສອບທັງໝົດອາດໃຊ້ເວລາຫຼາຍນາທີ; ທ່ານສາມາດໂຫຼດໜ້ານີ້ໃໝ່ເພື່ອເບິ່ງຄວາມຄືບໜ້າໄດ້."
-
-msgid "Alert history"
-msgstr "ປະຫວັດການແຈ້ງເຕືອນ"
-
-msgid "Alerting is currently paused for maintenance. It will automatically resume at %date%."
-msgstr "ການແຈ້ງເຕືອນຖືກຢຸດຊົ່ວຄາວເພື່ອບຳລຸງຮັກສາ. ມັນຈະກັບມາເຮັດວຽກໂດຍອັດຕະໂນມັດໃນວັນທີ %date%."
 
 msgid "Are you sure you want to reset the selected users passwords?"
 msgstr "ທ່ານແນ່ໃຈບໍ່ວ່າຕ້ອງການຣີເຊັດລະຫັດຜ່ານຂອງຜູ້ໃຊ້ທີ່ເລືອກ?"
@@ -46605,71 +46452,17 @@ msgstr "ກວດສອບລາຍງານປັດຈຸບັນກ່ອນ
 msgid "Commonly used password detected"
 msgstr "ກວດພົບລະຫັດຜ່ານທີ່ໃຊ້ທົ່ວໄປ"
 
-msgid "Currently processing"
-msgstr "ກຳລັງປະມວນຜົນ"
-
-msgid "E-mail settings need to be configured"
-msgstr "ຕ້ອງຕັ້ງຄ່າການຕັ້ງຄ່າອີເມວ"
-
-msgid "Establish new baseline"
-msgstr "ກຳນົດຈຸດອ້າງອີງໃໝ່"
-
-msgid "Every scan that found something, kept even after the drift is resolved or a new baseline is established — unlike the report above, a clean scan or a rebaseline never clears this."
-msgstr "ທຸກໆການກວດສອບທີ່ພົບຄວາມຜິດປົກກະຕິຈະຖືກເກັບໄວ້ ເຖິງແມ່ນວ່າການຄາດເຄື່ອນຈະຖືກແກ້ໄຂ ຫຼື ມີການກຳນົດຈຸດອ້າງອີງໃໝ່ແລ້ວກໍຕາມ — ບໍ່ຄືກັບລາຍງານຂ້າງເທິງ, ການກວດສອບທີ່ສະອາດ ຫຼື ການກຳນົດຈຸດອ້າງອີງໃໝ່ຈະບໍ່ລຶບຂໍ້ມູນສ່ວນນີ້."
-
-msgid "File integrity"
-msgstr "ຄວາມຖືກຕ້ອງສົມບູນຂອງໄຟລ໌"
-
-msgid "Files scanned"
-msgstr "ໄຟລ໌ທີ່ຖືກກວດສອບແລ້ວ"
-
 msgid "Forced password reset"
 msgstr "ບັງຄັບໃຫ້ຣີເຊັດລະຫັດຜ່ານ"
-
-msgid "Git remote changed"
-msgstr "Git remote ມີການປ່ຽນແປງ"
 
 msgid "Invalid user IDs."
 msgstr "ID ຜູ້ໃຊ້ບໍ່ຖືກຕ້ອງ."
 
-msgid "Last scan"
-msgstr "ການກວດສອບຫຼ້າສຸດ"
-
 msgid "Leave this field empty to scan all active users."
 msgstr "ປ່ອຍຊ່ອງນີ້ໃຫ້ວ່າງເພື່ອສະແກນຜູ້ໃຊ້ທີ່ໃຊ້ງານທັງໝົດ."
 
-msgid "No alert has been recorded yet."
-msgstr "ຍັງບໍ່ທັນມີການບັນທຶກການແຈ້ງເຕືອນເທື່ອ."
-
-msgid "No baseline existed yet: this scan established one. Changes will be reported starting from the next scan."
-msgstr "ຍັງບໍ່ມີຈຸດອ້າງອີງມາກ່ອນ: ການກວດສອບນີ້ໄດ້ສ້າງຈຸດອ້າງອີງຂຶ້ນມາ. ການປ່ຽນແປງຈະຖືກລາຍງານເລີ່ມແຕ່ການກວດສອບຄັ້ງຕໍ່ໄປ."
-
 msgid "No baseline exists yet. The first scan will establish one."
 msgstr "ຍັງບໍ່ມີເສັ້ນຖານ. ການສະແກນຄັ້ງທຳອິດຈະສ້າງເສັ້ນຖານ."
-
-msgid "No changes detected since the baseline."
-msgstr "ບໍ່ພົບການປ່ຽນແປງນັບຕັ້ງແຕ່ການກຳນົດຈຸດອ້າງອີງ."
-
-msgid "No scan has run yet. Run one from here, or from the command line with app:file-integrity:scan."
-msgstr "ຍັງບໍ່ທັນມີການກວດສອບເທື່ອ. ໃຫ້ເລີ່ມກວດສອບຈາກບ່ອນນີ້ ຫຼື ຜ່ານຄຳສັ່ງ app:file-integrity:scan."
-
-msgid "Password strength checker"
-msgstr "ຕົວ​ກວດ​ສອບ​ຄວາມ​ແຂງ​ແຮງ​ຂອງ​ລະຫັດ​ຜ່ານ"
-
-msgid "Password to confirm pausing alerts"
-msgstr "ລະຫັດຜ່ານເພື່ອຢືນຢັນການຢຸດການແຈ້ງເຕືອນ"
-
-msgid "Password to confirm the new baseline"
-msgstr "ລະຫັດຜ່ານເພື່ອຢືນຢັນຈຸດອ້າງອີງໃໝ່"
-
-msgid "Pause alerting for 1 hour (for maintenance)"
-msgstr "ຢຸດການແຈ້ງເຕືອນເປັນເວລາ 1 ຊົ່ວໂມງ (ເພື່ອບຳລຸງຮັກສາ)"
-
-msgid "Pause for 1 hour"
-msgstr "ຢຸດຊົ່ວຄາວ 1 ຊົ່ວໂມງ"
-
-msgid "Permissions changed"
-msgstr "ສິດການເຂົ້າເຖິງປ່ຽນແປງ"
 
 msgid "Request password change"
 msgstr "ຂໍໃຫ້ປ່ຽນລະຫັດຜ່ານ"
@@ -46677,44 +46470,20 @@ msgstr "ຂໍໃຫ້ປ່ຽນລະຫັດຜ່ານ"
 msgid "Run a new scan"
 msgstr "ເປີດການສະແກນໃໝ່"
 
-msgid "Run a scan now"
-msgstr "ເລີ່ມການກວດສອບດຽວນີ້"
-
 msgid "Run password strength scan"
 msgstr "ເປີດການສະແກນຄວາມແຂງແຮງຂອງລະຫັດຜ່ານ"
 
 msgid "Scanning passwords..."
 msgstr "ກຳລັງສະແກນລະຫັດຜ່ານ..."
 
-msgid "Schedule the scan from a system crontab, for example"
-msgstr "ຕັ້ງເວລາການກວດສອບຈາກ system crontab, ຕົວຢ່າງ"
-
 msgid "Some users were skipped or the operation failed."
 msgstr "ຜູ້ໃຊ້ບາງຄົນຖືກຂ້າມ ຫຼື ການດຳເນີນການລົ້ມເຫຼວ."
-
-msgid "Stop"
-msgstr "ຢຸດ"
-
-msgid "The Git remote configuration (.git/config) has changed. Verify this was expected."
-msgstr "ການຕັ້ງຄ່າ Git remote (.git/config) ມີການປ່ຽນແປງ. ກະລຸນາກວດສອບວ່າເປັນສິ່ງທີ່ຄາດໄວ້ຫຼືບໍ່."
-
-msgid "The scan stopped early because a subdirectory could not be read (check file permissions). Results below may be partial."
-msgstr "ການກວດສອບຢຸດກ່ອນກຳນົດຍ້ອນວ່າບໍ່ສາມາດອ່ານໂຟນເດີຍ່ອຍໄດ້ (ກະລຸນາກວດສອບສິດການເຂົ້າເຖິງໄຟລ໌). ຜົນລາຍງານດ້ານລຸ່ມອາດບໍ່ຄົບຖ້ວນ."
-
-msgid "This entry was truncated at capture time; see the CEF log for the complete list."
-msgstr "ຂໍ້ມູນນີ້ຖືກຕັດໃຫ້ສັ້ນລົງໃນຂະນະທີ່ບັນທຶກ; ເບິ່ງບັນທຶກ CEF ສຳລັບລາຍການທີ່ສົມບູນ."
-
-msgid "This report compares the installed files (everything except var/ and .git/, though .git/config is still watched to catch a hijacked remote) against a trusted baseline, to detect unexpected additions, modifications or deletions."
-msgstr "ລາຍງານນີ້ປຽບທຽບໄຟລ໌ທີ່ຕິດຕັ້ງ (ທັງໝົດຍົກເວັ້ນ var/ ແລະ .git/, ເຖິງແມ່ນວ່າ .git/config ຍັງຖືກຕິດຕາມຢູ່ເພື່ອປ້ອງກັນການລັກລະບົບ) ກັບຈຸດອ້າງອີງທີ່ເຊື່ອຖືໄດ້, ເພື່ອຄົ້ນຫາການເພີ່ມ, ການແກ້ໄຂ ຫຼື ການລຶບທີ່ບໍ່ຄາດຄິດ."
 
 msgid "This report lists active users whose current password matches a list of commonly used passwords. The password itself is never displayed."
 msgstr "ລາຍງານນີ້ລະບຸຜູ້ໃຊ້ທີ່ໃຊ້ງານຢູ່ ທີ່ລະຫັດຜ່ານປັດຈຸບັນກົງກັບລາຍການລະຫັດຜ່ານທີ່ໃຊ້ທົ່ວໄປ. ລະຫັດຜ່ານຕົວຈິງຈະບໍ່ຖືກສະແດງ."
 
 msgid "This scan can take time because every active user password has to be checked against a list of commonly used passwords. Passwords are never displayed."
 msgstr "ການສະແກນນີ້ອາດໃຊ້ເວລາ ເພາະຕ້ອງກວດລະຫັດຜ່ານຂອງຜູ້ໃຊ້ທີ່ໃຊ້ງານທຸກຄົນກັບລາຍການລະຫັດຜ່ານທີ່ໃຊ້ທົ່ວໄປ. ລະຫັດຜ່ານຈະບໍ່ຖືກສະແດງ."
-
-msgid "This will trust every current file as correct, including any unreviewed change. Continue?"
-msgstr "ນີ້ຈະຖືວ່າທຸກໄຟລ໌ປັດຈຸບັນຖືກຕ້ອງ, ລວມທັງການປ່ຽນແປງທີ່ຍັງບໍ່ໄດ້ກວດສອບ. ຕ້ອງການດຳເນີນການຕໍ່ຫຼືບໍ່?"
 
 msgid "User IDs to scan"
 msgstr "ລະຫັດຜູ້ໃຊ້ທີ່ຈະສະແກນ"
@@ -46728,17 +46497,8 @@ msgstr "ພົບຜູ້ໃຊ້ທີ່ໃຊ້ລະຫັດຜ່ານ
 msgid "Verified users"
 msgstr "ຜູ້ໃຊ້ທີ່ກວດສອບແລ້ວ"
 
-msgid "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator."
-msgstr "ທ່ານສາມາດກວດສອບລາຍງານຫຼ້າສຸດໄດ້ຢູ່ດ້ານລຸ່ມ. ການກວດສອບ, ການຢຸດການແຈ້ງເຕືອນ ຫຼື ການກຳນົດຈຸດອ້າງອີງໃໝ່ ຕ້ອງດຳເນີນການໂດຍຜູ້ດູແລລະບົບສູງສຸດ."
-
-msgid "files"
-msgstr "ໄຟລ໌"
-
 msgid "Acronym"
 msgstr "ຕົວຫຍໍ້"
-
-msgid "The sum of all values must be 100"
-msgstr "ຜົນລວມຂອງຄ່າທັງໝົດຕ້ອງເປັນ 100"
 
 msgid "This grading model is in use."
 msgstr "ແບບຈັດເກຣດນີ້ກຳລັງຖືກໃຊ້."
@@ -46791,9 +46551,6 @@ msgstr "ພາຣາມິເຕີຄຳຂໍບໍ່ຖືກຕ້ອງ."
 msgid "Multilingual HTML documents are not supported by AI editing."
 msgstr "ເອກະສານ HTML ຫຼາຍພາສາບໍ່ຮອງຮັບໂດຍການແກ້ໄຂດ້ວຍ AI."
 
-msgid "Next"
-msgstr "ຕໍ່ໄປ"
-
 msgid "No actionable recommendations or document changes found."
 msgstr "ບໍ່ພົບຄຳແນະນຳທີ່ສາມາດດຳເນີນການໄດ້ ຫຼື ການປ່ຽນແປງເອກະສານ."
 
@@ -46814,9 +46571,6 @@ msgstr "ລໍຖ້າການກວດສອບ"
 
 msgid "Preview available"
 msgstr "ມີຕົວຢ່າງເບິ່ງກ່ອນ"
-
-msgid "Previous"
-msgstr "ກ່ອນໜ້າ"
 
 msgid "Restore original version"
 msgstr "ກູ້ຄືນເວີຊັນຕົ້ນສະບັບ"
@@ -46841,12 +46595,6 @@ msgstr "ເລືອກຄຳແນະນຳຢ່າງໜ້ອຍໜຶ່ງ
 
 msgid "Selected recommendations"
 msgstr "ຄຳແນະນຳທີ່ເລືອກ"
-
-msgid "Session"
-msgstr "ຊ່ວງເວລາ"
-
-msgid "Status"
-msgstr "ສະຖານະ"
 
 msgid "The AI analysis could not be completed."
 msgstr "ການວິເຄາະ AI ບໍ່ສາມາດສຳເລັດໄດ້."
@@ -46905,9 +46653,6 @@ msgstr "ເອກະສານຕົ້ນສະບັບ"
 msgid "Proposed document"
 msgstr "ເອກະສານທີ່ສະເໜີ"
 
-msgid "Open document"
-msgstr "ເປີດເອກະສານ"
-
 msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
 msgstr "ການວິເຄາະໄດ້ຮອດຂີດຈຳກັດທີ່ຕັ້ງໄວ້ຂອງ %limit% ເອກະສານແຍກຕ່າງຫາກ. ເອກະສານອື່ນອາດບໍ່ໄດ້ຖືກລວມ."
 
@@ -46923,53 +46668,8 @@ msgstr "ໂໝດ: TXT (ການປະມວນຜົນຂໍ້ຄວາມ)"
 msgid "Write your question for the AI..."
 msgstr "ຂຽນຄຳຖາມຂອງທ່ານສຳລັບ AI..."
 
-msgid "Navigation"
-msgstr "ການນຳທາງ"
-
-msgid "Documents"
-msgstr "ເອກະສານ"
-
-msgid "AI analyzer"
-msgstr "ເຄື່ອງມືວິເຄາະ AI"
-
-msgid "Course homepage"
-msgstr "ໜ້າຫຼັກຂອງລາຍວິຊາ"
-
-msgid "In progress"
-msgstr "ກຳລັງດຳເນີນການ"
-
-msgid "Added"
-msgstr "ເພີ່ມແລ້ວ"
-
-msgid "Removed"
-msgstr "ລຶບອອກແລ້ວ"
-
 msgid "Mode: unsupported"
 msgstr "ໂໝດ: ບໍ່ຮອງຮັບ"
-
-msgid "AI provider"
-msgstr "ຜູ້ໃຫ້ບໍລິການ AI"
-
-msgid "Prompt"
-msgstr "Prompt"
-
-msgid "Answer"
-msgstr "ຄຳຕອບ"
-
-msgid "Student linking requests"
-msgstr "ຄຳຂໍເຊື່ອມໂຍງນັກຮຽນ"
-
-msgid "Linked to student"
-msgstr "ເຊື່ອມໂຍງກັບນັກຮຽນແລ້ວ"
-
-msgid "Student linking request accepted"
-msgstr "ຄຳຂໍເຊື່ອມໂຍງນັກຮຽນໄດ້ຮັບການຍອມຮັບແລ້ວ"
-
-msgid "Student linking request rejected"
-msgstr "ຄຳຂໍເຊື່ອມໂຍງນັກຮຽນຖືກປະຕິເສດ"
-
-msgid "Student link removed"
-msgstr "ລຶບການເຊື່ອມໂຍງນັກຮຽນແລ້ວ"
 
 msgid "This student linking request is no longer available."
 msgstr "ຄຳຂໍເຊື່ອມໂຍງນັກຮຽນນີ້ບໍ່ມີໃຫ້ໃຊ້ອີກແລ້ວ."
@@ -46977,167 +46677,26 @@ msgstr "ຄຳຂໍເຊື່ອມໂຍງນັກຮຽນນີ້ບໍ
 msgid "This student is already linked to the Human Resources Manager."
 msgstr "ນັກຮຽນນີ້ໄດ້ເຊື່ອມໂຍງກັບຜູ້ຈັດການຊັບພະຍາກອນມະນຸດແລ້ວ."
 
-msgid "Request linking to student"
-msgstr "ຂໍເຊື່ອມໂຍງກັບນັກຮຽນ"
-
-msgid "Request linking with student"
-msgstr "ຂໍເຊື່ອມໂຍງກັບນັກຮຽນ"
-
-msgid "Link me to student"
-msgstr "ເຊື່ອມໂຍງຂ້ອຍກັບນັກຮຽນ"
-
-msgid "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request."
-msgstr "ກະລຸນາເລືອກນັກຮຽນທີ່ທ່ານຕ້ອງການຂໍເຊື່ອມໂຍງ, ເພື່ອໃຫ້ຜູ້ເບິ່ງແຍງລະບົບສາມາດກວດສອບ ແລະ ອະນຸມັດຄຳຂໍຂອງທ່ານ. ກະລຸນາຮັບຊາບວ່າ ຄວນປະຕິບັດຕາມຂັ້ນຕອນການບໍລິຫານທີ່ຖືກຕ້ອງກ່ອນ ເພື່ອໃຫ້ແນ່ໃຈວ່າຜູ້ເບິ່ງແຍງລະບົບສາມາດຍອມຮັບຄຳຂໍຂອງທ່ານໄດ້ຢ່າງຖືກກົດໝາຍ."
-
-msgid "Linking request added"
-msgstr "ເພີ່ມຄຳຂໍເຊື່ອມໂຍງແລ້ວ"
-
 msgid "No new linking requests were needed."
 msgstr "ບໍ່ຈຳເປັນຕ້ອງມີຄຳຂໍເຊື່ອມໂຍງໃໝ່."
 
 msgid "Select no more than 100 students at a time."
 msgstr "ເລືອກນັກຮຽນບໍ່ເກີນ 100 ຄົນໃນແຕ່ລະຄັ້ງ."
 
-msgid "Report role matrix"
-msgstr "ບົດລາຍງານເມທຣິກບົດບາດ"
-
-msgid "Report permission categories"
-msgstr "ບົດລາຍງານປະເພດການອະນຸຍາດ"
-
-msgid "Permission"
-msgstr "ການອະນຸຍາດ"
-
-msgid "Canonical URL"
-msgstr "URL ຫຼັກ"
-
-msgid "Legacy URL"
-msgstr "URL ເດີມ"
-
-msgid "Permission category"
-msgstr "ໝວດໝູ່ການອະນຸຍາດ"
-
-msgid "Teachers time report"
-msgstr "ລາຍງານເວລາຂອງຄູ"
-
-msgid "Excel export"
-msgstr "ສົ່ງອອກເປັນ Excel"
-
 msgid "Invalid date range."
 msgstr "ຊ່ວງວັນທີບໍ່ຖືກຕ້ອງ."
-
-msgid "Time spent between %s and %s"
-msgstr "ເວລາທີ່ໃຊ້ລະຫວ່າງ %s ແລະ %s"
-
-msgid "Time report including all courses and sessions, by teacher"
-msgstr "ລາຍງານເວລາລວມທຸກຫຼັກສູດ ແລະ ຊ່ວງເວລາ, ໂດຍຜູ້ສອນ"
-
-msgid "Time report for course %s"
-msgstr "ລາຍງານເວລາສຳລັບຫຼັກສູດ %s"
-
-msgid "Time report for session %s"
-msgstr "ລາຍງານເວລາສຳລັບຊ່ວງເວລາ %s"
-
-msgid "Time report for teacher %s"
-msgstr "ລາຍງານເວລາສຳລັບຜູ້ສອນ %s"
-
-msgid "Tutor"
-msgstr "ຜູ້ຊ່ວຍສອນ"
-
-msgid "Total time"
-msgstr "ເວລາລວມ"
-
-msgid "Code"
-msgstr "ລະຫັດ"
-
-msgid "Tutor name"
-msgstr "ຊື່ຜູ້ຊ່ວຍສອນ"
-
-msgid "Time spent in portal"
-msgstr "ເວລາທີ່ໃຊ້ໃນລະບົບ"
-
-msgid "First login in platform"
-msgstr "ການເຂົ້າສູ່ລະບົບແພລດຟອມຄັ້ງທຳອິດ"
-
-msgid "Latest login in platform"
-msgstr "ການເຂົ້າສູ່ລະບົບແພລດຟອມຫຼ້າສຸດ"
 
 msgid "Number of students"
 msgstr "ຈຳນວນນັກຮຽນ"
 
-msgid "Number of works"
-msgstr "ຈຳນວນວຽກ"
-
-msgid "Last work"
-msgstr "ວຽກຫຼ້າສຸດ"
-
-msgid "h"
-msgstr "ຊມ"
-
-msgid "Access denied"
-msgstr "ການເຂົ້າເຖິງຖືກປະຕິເສດ"
-
-msgid "Add"
-msgstr "ເພີ່ມ"
-
-msgid "An error occurred. Please try again."
-msgstr "ເກີດຂໍ້ຜິດພາດ. ກະລຸນາລອງອີກເທື່ອ."
-
-msgid "Back"
-msgstr "ກັບຄືນ"
-
-msgid "Cancel"
-msgstr "ຍົກເລີກ"
-
-msgid "Category exists"
-msgstr "ໝວດໝູ່ມີຢູ່ແລ້ວ"
-
 msgid "Check the gradebook and its dependencies."
 msgstr "ກວດສອບປຶ້ມຄະແນນ ແລະ ການຂຶ້ນກັບຂອງມັນ."
-
-msgid "Course"
-msgstr "ຫຼັກສູດ"
-
-msgid "Course list"
-msgstr "ລາຍການລາຍວິຊາ"
-
-msgid "Depends on assessments"
-msgstr "ຂຶ້ນກັບການປະເມີນ"
-
-msgid "Detail"
-msgstr "ລາຍລະອຽດ"
-
-msgid "Edit"
-msgstr "ແກ້ໄຂ"
-
-msgid "Gradebooks"
-msgstr "ປຶ້ມຄະແນນ"
-
-msgid "Loading"
-msgstr "ກຳລັງໂຫຼດ"
 
 msgid "Mandatory courses"
 msgstr "ຫຼັກສູດບັງຄັບ"
 
-msgid "Minimum number of assessments to validate"
-msgstr "ຈຳນວນການປະເມີນຂັ້ນຕ່ຳເພື່ອຢືນຢັນ"
-
-msgid "Name"
-msgstr "ຊື່"
-
 msgid "Name or course code"
 msgstr "ຊື່ ຫຼື ລະຫັດຫຼັກສູດ"
-
-msgid "No"
-msgstr "ບໍ່"
-
-msgid "No results found"
-msgstr "ບໍ່ພົບຜົນລັບ"
-
-msgid "Not found"
-msgstr "ບໍ່​ພົບ"
-
-msgid "Number of assessments to validate in dependencies"
-msgstr "ຈຳນວນການປະເມີນທີ່ຕ້ອງຢືນຢັນໃນການເພິ່ງພາ"
 
 msgid "Other courses"
 msgstr "ຫຼັກສູດອື່ນ"
@@ -47145,59 +46704,17 @@ msgstr "ຫຼັກສູດອື່ນ"
 msgid "Other courses passed"
 msgstr "ຫຼັກສູດອື່ນທີ່ຜ່ານແລ້ວ"
 
-msgid "Passed"
-msgstr "ຜ່ານ"
-
-msgid "Reset"
-msgstr "ຕັ້ງຄ່າໃໝ່"
-
-msgid "Save"
-msgstr "ບັນທຶກ"
-
-msgid "Search"
-msgstr "ຄົ້ນຫາ"
-
 msgid "The required number exceeds the selected dependencies."
 msgstr "ຈຳນວນທີ່ຕ້ອງການເກີນການຂຶ້ນກັບທີ່ເລືອກ."
 
-msgid "This gradebook has no dependency"
-msgstr "ປຶ້ມຄະແນນນີ້ບໍ່ມີສ່ວນທີ່ກ່ຽວຂ້ອງ"
-
-msgid "Update successful"
-msgstr "ອັບເດດສຳເລັດ"
-
-msgid "Users"
-msgstr "ຜູ້ໃຊ້"
-
-msgid "Weight"
-msgstr "ນ້ຳໜັກ"
-
-msgid "Yes"
-msgstr "ແມ່ນ"
-
-msgid "Special exports"
-msgstr "ການສົ່ງອອກພິເສດ"
-
-msgid "Special create full backup"
-msgstr "ພິເສດ: ສ້າງການສຳຮອງຂໍ້ມູນເຕັມຮູບແບບ"
-
-msgid "Special let me select items"
-msgstr "ພິເສດ: ໃຫ້ຂ້ອຍເລືອກລາຍການ"
-
 msgid "This is a very heavy operation. Run it outside normal usage hours."
 msgstr "ນີ້ເປັນການດຳເນີນການທີ່ໜັກຫຼາຍ. ໃຫ້ເຮັດນອກເວລາໃຊ້ງານປົກກະຕິ."
-
-msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
-msgstr "ເອກະສານທີ່ເປັນຮ່າງ (ຍັງບໍ່ເຜີຍແຜ່) ຈະຖືກລວມໃນການສົ່ງອອກ: ຊື່ໄຟລ໌ຈະລົງທ້າຍດ້ວຍ (#) ກ່ອນນາມສະກຸນ."
 
 msgid "Selecting a session also includes the base course documents."
 msgstr "ການເລືອກຊ່ວງການຮຽນຈະລວມເອກະສານຫຼັກສູດພື້ນຖານດ້ວຍ."
 
 msgid "No documents to export."
 msgstr "ບໍ່ມີເອກະສານໃຫ້ສົ່ງອອກ."
-
-msgid "Create a backup"
-msgstr "ສ້າງການສຳຮອງ"
 
 msgid "Partial score: some answers have not been reviewed yet."
 msgstr "ຄະແນນບາງສ່ວນ: ບາງຄຳຕອບຍັງບໍ່ໄດ້ກວດທົບທວນ."
@@ -47277,12 +46794,6 @@ msgstr "ບົດຝຶກຫັດນີ້ບໍ່ມີຄຳຖາມທີ
 msgid "This exercise is locked by gradebook."
 msgstr "ບົດຝຶກຫັດນີ້ຖືກລັອກໂດຍປຶ້ມຄະແນນ."
 
-msgid "Assign users to URLs from CSV"
-msgstr "ກຳນົດຜູ້ໃຊ້ໃຫ້ກັບ URL ຈາກ CSV"
-
-msgid "Remove users from URLs with a CSV file"
-msgstr "ລຶບຜູ້ໃຊ້ອອກຈາກ URL ດ້ວຍໄຟລ໌ CSV"
-
 msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
 msgstr "ອັບໂຫຼດໄຟລ໌ CSV ທີ່ມີສອງຖັນ: username ແລະ url. ແຕ່ລະ url ຕ້ອງເລີ່ມດ້ວຍ https:// ແລະ ຈົບດ້ວຍ /. ການມອບໝາຍທີ່ມີຢູ່ແລ້ວຈະບໍ່ຖືກລຶບອອກ."
 
@@ -47336,9 +46847,6 @@ msgstr "ຊ່ອງ Slack"
 
 msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
 msgstr "Channel ID (ຕົວຢ່າງ C0123456789) ສຳລັບການແຈ້ງເຕືອນຂອງຫຼັກສູດນີ້. ປ່ອຍວ່າງເພື່ອໃຊ້ຊ່ອງຂອງແພລດຟອມ. ເຊີນແອັບ Slack ເຂົ້າຊ່ອງກ່ອນ."
-
-msgid "this password  is too simple. Use a pass like this"
-msgstr "ລະຫັດຜ່ານທີ່ນີ້ງ່າຍເກີນໄປ. ໃຊ້ລະຫັດຜ່ານປະປະຫຼືດັ່ງນີ້"
 
 msgid "This version will be restored. The current content stays in the history."
 msgstr "ເວີຊັນນີ້ຈະຖືກກູ້ຄືນ. ເນື້ອຫາປັດຈຸບັນຍັງຄົງຢູ່ໃນປະຫວັດ."

@@ -97,13 +97,31 @@ class AzureActiveDirectory extends Plugin
 
     public function getProvider(): Azure
     {
-        return new Azure([
+        $provider = new Azure([
             'clientId' => $this->get(self::SETTING_APP_ID),
             'clientSecret' => $this->get(self::SETTING_APP_SECRET),
             'redirectUri' => api_get_path(WEB_PLUGIN_PATH).'azure_active_directory/src/callback.php',
             'urlAPI' => 'https://graph.microsoft.com/v1.0/',
             'resource' => 'https://graph.microsoft.com',
         ]);
+
+        $tenant = trim((string) $this->get(self::SETTING_TENANT_ID));
+
+        if ('' !== $tenant) {
+            $provider->tenant = $tenant;
+        }
+
+        return $provider;
+    }
+
+    /**
+     * Whether the login is restricted to one tenant (not a multi-tenant endpoint).
+     */
+    public function isTenantPinned(): bool
+    {
+        $tenant = strtolower(trim((string) $this->get(self::SETTING_TENANT_ID)));
+
+        return '' !== $tenant && !in_array($tenant, ['common', 'organizations', 'consumers'], true);
     }
 
     public function getProviderForApiGraph(): Azure
@@ -217,7 +235,8 @@ class AzureActiveDirectory extends Plugin
 
     public function getUserIdByVerificationOrder(array $azureUserData): ?int
     {
-        $selectedOrder = $this->getExistingUserVerificationOrder();
+        // Without a configured tenant, the accounts are matched by their object id only.
+        $selectedOrder = $this->isTenantPinned() ? $this->getExistingUserVerificationOrder() : [3];
 
         $extraFieldValue = new ExtraFieldValue('user');
         $positionsAndFields = [

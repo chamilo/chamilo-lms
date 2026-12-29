@@ -6,7 +6,9 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Controller\Admin;
 
+use Chamilo\CoreBundle\Entity\AccessUrlRelUser;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Display;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -24,6 +26,7 @@ class UserListActionController extends AbstractController
 {
     public function __construct(
         private readonly EntityManagerInterface $em,
+        private readonly AccessUrlHelper $accessUrlHelper,
     ) {}
 
     #[Route('/admin/user-list-action', name: 'admin_user_list_action', methods: ['POST'])]
@@ -72,6 +75,10 @@ class UserListActionController extends AbstractController
 
             $user = $userRepo->find($userId);
             if (!$user) {
+                continue;
+            }
+
+            if (!$this->canManageUser($user)) {
                 continue;
             }
 
@@ -124,6 +131,12 @@ class UserListActionController extends AbstractController
 
         if (!$user) {
             $this->addFlash('error', 'User not found.');
+
+            return $this->redirect('/admin/user-list');
+        }
+
+        if (!$this->canManageUser($user)) {
+            $this->addFlash('error', 'Access denied.');
 
             return $this->redirect('/admin/user-list');
         }
@@ -181,5 +194,47 @@ class UserListActionController extends AbstractController
         }
 
         return $this->redirect($redirectUrl);
+    }
+
+    /**
+     * With several access URLs, an administrator who is not an administrator of the main URL only acts on the
+     * users of their own URLs, and not on the administrators of the main URL.
+     */
+    private function canManageUser(User $target): bool
+    {
+        $actor = $this->getUser();
+        if (!$actor instanceof User) {
+            return false;
+        }
+
+        if (!$this->accessUrlHelper->isMultiple() || $this->isMainUrlAdmin($actor)) {
+            return true;
+        }
+
+        if ($this->isMainUrlAdmin($target)) {
+            return false;
+        }
+
+        return [] !== array_intersect($this->getUrlIds($actor), $this->getUrlIds($target));
+    }
+
+    private function isMainUrlAdmin(User $user): bool
+    {
+        return $user->isSuperAdmin() || ($user->isAdmin() && \in_array(1, $this->getUrlIds($user), true));
+    }
+
+    /**
+     * @return int[]
+     */
+    private function getUrlIds(User $user): array
+    {
+        $ids = [];
+        foreach ($user->getPortals() as $portal) {
+            if ($portal instanceof AccessUrlRelUser && null !== $portal->getUrl()) {
+                $ids[] = (int) $portal->getUrl()->getId();
+            }
+        }
+
+        return $ids;
     }
 }

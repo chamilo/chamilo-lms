@@ -7556,17 +7556,26 @@ class Exercise
     }
 
     /**
-     * Whether answers may still be saved in an attempt: it is running, and it is an attempt of this test
-     * in the course and session of the request.
+     * Whether it is an attempt of this test in the course and session of the request.
+     *
+     * @param array $attempt as given by get_stat_track_exercise_info_by_exe_id()
+     */
+    public function isAttemptOfRequest(array $attempt): bool
+    {
+        return (int) $attempt['exe_exo_id'] === (int) $this->getId()
+            && (int) $attempt['c_id'] === (int) api_get_course_int_id()
+            && (int) $attempt['session_id'] === (int) api_get_session_id();
+    }
+
+    /**
+     * Whether answers may still be saved in an attempt of the request: it is running and has time left.
      *
      * @param array $attempt as given by get_stat_track_exercise_info_by_exe_id()
      */
     public function canSaveAnswersInAttempt(array $attempt): bool
     {
-        return 'incomplete' === $attempt['status']
-            && (int) $attempt['exe_exo_id'] === (int) $this->getId()
-            && (int) $attempt['c_id'] === (int) api_get_course_int_id()
-            && (int) $attempt['session_id'] === (int) api_get_session_id()
+        return $this->isAttemptOfRequest($attempt)
+            && 'incomplete' === $attempt['status']
             && !$this->isAttemptTimeOver($attempt);
     }
 

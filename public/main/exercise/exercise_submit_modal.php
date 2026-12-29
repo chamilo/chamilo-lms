@@ -202,6 +202,22 @@ if (!$questionId) {
     exit;
 }
 
+// Same conditions as save_exercise_by_now. The results page also scores the answers this page keeps in the PHP
+// session, so they are checked before anything is written there.
+$attempt = $objExercise->get_stat_track_exercise_info_by_exe_id($exeId);
+if (empty($attempt)
+    || (int) $attempt['exe_user_id'] !== (int) api_get_user_id()
+    || (!$isAdaptative && !api_is_allowed_to_session_edit())
+    || !$objExercise->isAttemptOfRequest($attempt)
+) {
+    api_not_allowed();
+}
+if (!$objExercise->canSaveAnswersInAttempt($attempt)) {
+    echo '<script>window.location.href = '.json_encode($exerciseResultUrl).';</script>';
+
+    exit;
+}
+
 // Try to read answer/hotspot from GET first.
 $choiceValue = $_GET['choice'][$questionId] ?? ($_GET['choice'] ?? '');
 $hotSpot = $_GET['hotspot'][$questionId] ?? ($_GET['hotspot'] ?? '');
@@ -420,18 +436,6 @@ if (HOT_SPOT_DELINEATION == $answerType && is_array($hotSpot)) {
 if (chExerciseHasAnswer($choiceValue) || chExerciseHasAnswer($hotSpot)) {
     $exerciseResult[$questionId] = $choiceValue;
     Session::write('exerciseResult', $exerciseResult);
-}
-
-// This page saves the answer of a test with pop-up feedback, under the same conditions as save_exercise_by_now.
-if (EXERCISE_FEEDBACK_TYPE_POPUP === $feedbackType) {
-    $attempt = $objExercise->get_stat_track_exercise_info_by_exe_id($exeId);
-    if (empty($attempt)
-        || (int) $attempt['exe_user_id'] !== (int) api_get_user_id()
-        || !api_is_allowed_to_session_edit()
-        || !$objExercise->canSaveAnswersInAttempt($attempt)
-    ) {
-        api_not_allowed();
-    }
 }
 
 // Capture HTML output from manage_answer; we only use it for some types.

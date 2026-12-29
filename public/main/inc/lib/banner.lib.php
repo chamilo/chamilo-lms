@@ -111,7 +111,7 @@ function accessToWhoIsOnline(bool $inCourse = false)
     }
 
     // showonline is a single value or a comma-separated list (world, users, course).
-    $levels = array_map('trim', explode(',', strtolower((string) api_get_setting('showonline'))));
+    $levels = array_map('trim', explode(',', strtolower((string) api_get_setting('security.showonline'))));
     if (!in_array('world', $levels, true)
         && !in_array('users', $levels, true)
         && !($inCourse && in_array('course', $levels, true))

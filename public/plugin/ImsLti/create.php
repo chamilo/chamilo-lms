@@ -12,10 +12,15 @@ api_protect_admin_script();
 
 $plugin = ImsLtiPlugin::create();
 
+if (!$plugin->isEnabled()) {
+    api_not_allowed(true);
+}
+
 $em = Database::getManager();
 
 $form = new FrmAdd('ism_lti_create_tool');
 $form->build();
+$form->protect();
 
 $keepSubmittedValues = false;
 
@@ -26,16 +31,20 @@ if ($form->validate()) {
         return empty($value) ? '' : trim((string) $value);
     };
 
+    $hasUnsafeUrl = false;
     foreach (['jwks_url', 'launch_url', 'login_url', 'redirect_url'] as $urlField) {
         $url = $normalizeOptionalValue($formValues[$urlField] ?? '');
         if ('' !== $url && !ImsLtiPlugin::isHttpUrl($url)) {
-            Display::addFlash(Display::return_message(get_lang('Insert a valid URL'), 'error'));
-            header('Location: '.api_get_path(WEB_PLUGIN_PATH).'ImsLti/admin.php');
-            exit;
+            $hasUnsafeUrl = true;
         }
     }
 
-    if (ImsLti::V_1P1 === $formValues['version'] && empty($formValues['launch_url'])) {
+    if ($hasUnsafeUrl) {
+        Display::addFlash(Display::return_message(get_lang('Insert a valid URL'), 'error'));
+
+        $form->setDefaults($formValues);
+        $keepSubmittedValues = true;
+    } elseif (ImsLti::V_1P1 === $formValues['version'] && empty($formValues['launch_url'])) {
         Display::addFlash(
             Display::return_message('Launch URL is required for LTI 1.0 / 1.1 tools.', 'error')
         );

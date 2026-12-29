@@ -52,6 +52,7 @@ $shortcutRepository = $em->getRepository(CShortcut::class);
 
 $form = new FrmEdit('ims_lti_edit_tool', [], $tool);
 $form->build();
+$form->protect();
 
 if ($form->validate()) {
     $formValues = $form->exportValues();

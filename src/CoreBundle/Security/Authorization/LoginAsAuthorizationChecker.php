@@ -58,12 +58,14 @@ final class LoginAsAuthorizationChecker
 
         // Rule 2: target is a platform admin -> require global-admin-edits-admin policy.
         if ($this->isPlatformAdmin($target)) {
-            return $this->globalAdminCanEditAdmin($impersonator, $target);
+            return $this->globalAdminCanEditAdmin($impersonator, $target)
+                && $this->isInAdminUrlScope($impersonator, $target);
         }
 
-        // Rule 3: impersonator is a platform admin -> may impersonate any non-admin target.
+        // Rule 3: impersonator is a platform admin -> may impersonate any non-admin target
+        // of the access URLs they manage.
         if ($this->isPlatformAdmin($impersonator)) {
-            return true;
+            return $this->isInAdminUrlScope($impersonator, $target);
         }
 
         // Rule 4: session administrator path.
@@ -123,6 +125,43 @@ final class LoginAsAuthorizationChecker
         }
 
         return !$this->isGlobalPlatformAdmin($target);
+    }
+
+    /**
+     * With several access URLs, an administrator who is not an administrator of the main URL may only log in as
+     * the users of their own URLs, and not as the administrators of the main URL.
+     */
+    private function isInAdminUrlScope(User $impersonator, User $target): bool
+    {
+        if (!$this->accessUrlHelper->isMultiple() || $this->isMainUrlAdmin($impersonator)) {
+            return true;
+        }
+
+        if ($this->isMainUrlAdmin($target)) {
+            return false;
+        }
+
+        return [] !== array_intersect($this->getUrlIds($impersonator), $this->getUrlIds($target));
+    }
+
+    private function isMainUrlAdmin(User $user): bool
+    {
+        return $user->isSuperAdmin() || ($user->isAdmin() && \in_array(1, $this->getUrlIds($user), true));
+    }
+
+    /**
+     * @return int[]
+     */
+    private function getUrlIds(User $user): array
+    {
+        $ids = [];
+        foreach ($user->getPortals() as $portal) {
+            if ($portal instanceof AccessUrlRelUser && null !== $portal->getUrl()) {
+                $ids[] = (int) $portal->getUrl()->getId();
+            }
+        }
+
+        return $ids;
     }
 
     /**

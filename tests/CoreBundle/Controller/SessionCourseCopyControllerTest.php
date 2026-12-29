@@ -7,6 +7,8 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Controller;
 
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\GradebookCategory;
+use Chamilo\CoreBundle\Entity\GradebookEvaluation;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
@@ -52,6 +54,30 @@ class SessionCourseCopyControllerTest extends WebTestCase
         ]);
 
         $this->assertResponseIsSuccessful();
+    }
+
+    public function testTheMarksOfTheDestinationSessionAreNotLost(): void
+    {
+        $ctx = $this->setUpContext();
+        $em = $this->getEntityManager();
+        foreach (['origin', 'coached'] as $name) {
+            $category = (new GradebookCategory())->setTitle($name)->setCourse($ctx['course'])->setSession($ctx[$name])->setUser($ctx['coach'])->setWeight(100)->setVisible(true);
+            $evaluation = (new GradebookEvaluation())->setTitle($name.' exam')->setCourse($ctx['course'])->setCategory($category)->setCreatedAt(new DateTime())->setWeight(100)->setMax(20)->setVisible(1)->setType('evaluation')->setLocked(0);
+            $em->persist($category);
+            $em->persist($evaluation);
+        }
+        $em->flush();
+        $exam = $evaluation->getId();
+        $learner = $this->createUser('session_copy_marks')->getId();
+        $connection = $em->getConnection();
+        $connection->insert('gradebook_result', ['evaluation_id' => $exam, 'user_id' => $learner, 'score' => 17, 'created_at' => '2026-05-05 10:00:00']);
+
+        $ctx['client']->loginUser($ctx['coach']);
+        $this->request($ctx['client'], 'POST', $ctx['course'], $ctx['origin'], '/execute', ['destinationSessionId' => $ctx['coached']->getId()]);
+
+        $this->assertResponseIsSuccessful();
+        $this->assertTrue($this->json($ctx['client'])['gradebookKept']);
+        $this->assertSame(1, (int) $connection->fetchOne('SELECT COUNT(*) FROM gradebook_result WHERE evaluation_id = ?', [$exam]));
     }
 
     public function testCopyToASessionTheUserDoesNotCoachIsDenied(): void

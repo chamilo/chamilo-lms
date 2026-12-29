@@ -313,7 +313,11 @@ switch ($action) {
 
         // The attempt must belong to the current user.
         $reminderStatInfo = $objExercise->get_stat_track_exercise_info_by_exe_id($exeId);
-        if (empty($reminderStatInfo) || (int) $reminderStatInfo['exe_user_id'] !== (int) $currentUserId) {
+        if (empty($reminderStatInfo)
+            || (int) $reminderStatInfo['exe_user_id'] !== (int) $currentUserId
+            // In a finished attempt, the list holds the questions the teacher has to correct.
+            || 'incomplete' !== $reminderStatInfo['status']
+        ) {
             echo 0;
             exit;
         }
@@ -409,6 +413,8 @@ switch ($action) {
         header('Content-Type: application/json');
         $course_info = api_get_course_info_by_id($course_id);
         $course_id = $course_info['real_id'];
+        // The permission below is about the session of the request, so the answers go to that one only.
+        $session_id = api_get_session_id();
 
         // Use have permissions to edit exercises results now?
         if (false === api_is_allowed_to_session_edit()) {
@@ -484,22 +490,22 @@ switch ($action) {
             exit;
         }
 
-        // The attempt must still be open (not already finished), and must match the exercise/course/
-        // session currently held in session and its own question set: an already-submitted attempt
-        // must never be rewritten by posting new choices for the same exe_id.
-        if (!ExerciseLib::attemptCanBeSaved(
-            $exercise_stat_info,
-            (int) $objExercise->getId(),
-            (int) $course_id,
-            (int) api_get_session_id(),
-            (int) $currentUserId,
-            $question_list
-        )) {
-            echo json_encode(['error' => true]);
+        if (!$objExercise->canSaveAnswersInAttempt($exercise_stat_info)) {
+            // The page goes to the results when its attempt is finished or has no time left.
+            echo json_encode(['error' => true, 'closed' => $objExercise->isAttemptOfRequest($exercise_stat_info)]);
             if ($debug) {
-                error_log("User $currentUserId cannot save attempt #$exeId: attempt is no longer modifiable");
+                error_log(
+                    "Attempt #$exeId refused: status '{$exercise_stat_info['status']}', test {$exercise_stat_info['exe_exo_id']},".
+                    " course {$exercise_stat_info['c_id']}, session {$exercise_stat_info['session_id']},".
+                    " limit {$exercise_stat_info['expired_time_control']}"
+                );
             }
             exit;
+        }
+
+        // The PHP session holds the questions of the attempt opened last, which may be another one.
+        if (!empty($exercise_stat_info['data_tracking'])) {
+            $question_list = array_map('intval', explode(',', $exercise_stat_info['data_tracking']));
         }
 
         // Lock the attempt row for the rest of this request: the check above reads without locking,
@@ -511,7 +517,7 @@ switch ($action) {
         // made, instead of leaving the attempt half-rewritten.
         $lockConnection = Container::getEntityManager()->getConnection();
         $lockConnection->beginTransaction();
-        // $exeId was already cast to int where first read (line 28), so this lock and the ORM re-fetch
+        // $exeId was already cast to int where first read, so this lock and the ORM re-fetch
         // just below are guaranteed to resolve to the same row. Fail closed immediately if the row is
         // gone (e.g. deleted by a concurrent request that won its own race), rather than relying only
         // on attemptCanBeSaved() further down to notice an empty re-fetch.
@@ -537,7 +543,7 @@ switch ($action) {
             $question_list
         )) {
             $lockConnection->rollBack();
-            echo json_encode(['error' => true]);
+            echo json_encode(['error' => true, 'closed' => true]);
             if ($debug) {
                 error_log("User $currentUserId cannot save attempt #$exeId: attempt was finalized concurrently");
             }

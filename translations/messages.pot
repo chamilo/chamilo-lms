@@ -48203,3 +48203,6 @@ msgstr ""
 
 msgid "Show this session folded by default in the classic course list."
 msgstr ""
+
+msgid "The assessments were not copied because the destination already has marks or certificates of its learners."
+msgstr ""

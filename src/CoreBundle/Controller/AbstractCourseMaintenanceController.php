@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Controller;
 
 use __PHP_Incomplete_Class;
+use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CourseBundle\Component\CourseCopy\Course;
 use Chamilo\CourseBundle\Component\CourseCopy\CourseArchiver;
 use Chamilo\CourseBundle\Component\CourseCopy\CourseSelectForm;
@@ -17,6 +18,7 @@ use Throwable;
 use UnserializeApi;
 use ZipArchive;
 
+use const JSON_INVALID_UTF8_SUBSTITUTE;
 use const JSON_PARTIAL_OUTPUT_ON_ERROR;
 
 /**
@@ -30,6 +32,8 @@ abstract class AbstractCourseMaintenanceController extends AbstractController
      * Debug flag (true by default). Toggle via ?debug=0|1 or X-Debug: 0|1.
      */
     protected bool $debug = true;
+
+    private const int MAX_PAGE_SIZE = 5_000_000;
 
     protected function setDebugFromRequest(Request $req): void
     {
@@ -162,50 +166,6 @@ abstract class AbstractCourseMaintenanceController extends AbstractController
         });
 
         return $sel;
-    }
-
-    /**
-     * Infer tools from a selection map (type => [id => true]).
-     *
-     * @param array<string,mixed> $selected
-     *
-     * @return string[]
-     */
-    protected function inferToolsFromSelection(array $selected): array
-    {
-        $types = array_map('strval', array_keys($selected));
-
-        $map = [
-            'document' => 'documents',
-            'documents' => 'documents',
-            'link' => 'links',
-            'links' => 'links',
-            'forum' => 'forums',
-            'forums' => 'forums',
-            'quiz' => 'quizzes',
-            'quizzes' => 'quizzes',
-            'exercise' => 'quizzes',
-            'survey' => 'surveys',
-            'surveys' => 'surveys',
-            'learnpath' => 'learnpaths',
-            'learnpaths' => 'learnpaths',
-            'work' => 'works',
-            'works' => 'works',
-            'glossary' => 'glossary',
-            'tool_intro' => 'tool_intro',
-            'course_description' => 'course_descriptions',
-            'course_descriptions' => 'course_descriptions',
-        ];
-
-        $out = [];
-        foreach ($types as $t) {
-            $k = strtolower((string) $t);
-            if (isset($map[$k])) {
-                $out[] = $map[$k];
-            }
-        }
-
-        return array_values(array_unique($out));
     }
 
     /**
@@ -757,7 +717,7 @@ abstract class AbstractCourseMaintenanceController extends AbstractController
             };
 
             $folderIdByPath = [];
-            foreach ($docs as $obj) {
+            foreach ($docs as $docId => $obj) {
                 if (!\is_object($obj)) {
                     continue;
                 }
@@ -768,7 +728,7 @@ abstract class AbstractCourseMaintenanceController extends AbstractController
                 $rel = $normalize((string) $obj->path, (string) $obj->title, $ft);
                 $key = rtrim($rel, '/');
                 if ('' !== $key) {
-                    $folderIdByPath[strtolower($key)] = (int) $obj->source_id;
+                    $folderIdByPath[strtolower($key)] = (int) $docId;
                 }
             }
 
@@ -783,7 +743,7 @@ abstract class AbstractCourseMaintenanceController extends AbstractController
                 return null;
             };
 
-            foreach ($docs as $obj) {
+            foreach ($docs as $docId => $obj) {
                 if (!\is_object($obj)) {
                     continue;
                 }
@@ -805,7 +765,8 @@ abstract class AbstractCourseMaintenanceController extends AbstractController
                     $soFar = ltrim($soFar.'/'.$seg, '/');
                     $label = $seg.($isFolder ? '/' : '');
 
-                    $idx = $findChild($cursor, $label);
+                    // Two files can have the same name: both are shown.
+                    $idx = $isFolder ? $findChild($cursor, $label) : null;
                     if (null === $idx) {
                         if ($isFolder) {
                             $folderId = $folderIdByPath[strtolower($soFar)] ?? null;
@@ -817,7 +778,7 @@ abstract class AbstractCourseMaintenanceController extends AbstractController
                             ];
                         } else {
                             $node = [
-                                'id' => (int) $obj->source_id,
+                                'id' => (int) $docId,
                                 'label' => $label,
                                 'selectable' => true,
                             ];
@@ -1370,6 +1331,8 @@ abstract class AbstractCourseMaintenanceController extends AbstractController
             'survey_question' => true,
             'survey_invitation' => true,
             'session_course' => true,
+            // Applied only when the whole backup is restored
+            'course_settings' => true,
             'scorm' => true,
             'asset' => true,
             'link_category' => true,
@@ -1389,8 +1352,11 @@ abstract class AbstractCourseMaintenanceController extends AbstractController
             'glossary' => 'Glossaries',
             'calendar_event' => 'Calendar events',
             'event' => 'Calendar events',
+            'events' => 'Calendar events',
             'link' => 'Links',
             'course_description' => 'Course descriptions',
+            'course_descriptions' => 'Course descriptions',
+            'course_tools' => 'Course tools',
             'learnpath' => 'Learning paths',
             'learnpath_category' => 'Learning path categories',
             'forum' => 'Forums',
@@ -1782,6 +1748,228 @@ abstract class AbstractCourseMaintenanceController extends AbstractController
                 'child_type' => $childKey,
                 'count' => \count($children),
             ]);
+        }
+    }
+
+    /**
+     * Keep only the selected resources, and what a selected learning path opens.
+     */
+    protected function selectResources(object $course, array $selected): void
+    {
+        $all = $course->resources;
+        // LP dependencies must be present before restoring linked content. Never inject the entire
+        // unfiltered snapshot into CourseRestorer: its fallback would copy unselected tools.
+        foreach (array_intersect_key($all[RESOURCE_LEARNPATH] ?? [], $selected['learnpath'] ?? []) as $lp) {
+            $data = $this->objectEntity($lp);
+            $category = (int) ($data->category_id ?? 0);
+            if (isset($all[RESOURCE_LEARNPATH_CATEGORY][$category])) {
+                $selected['learnpath_category'][$category] = true;
+            }
+            foreach ($data->linked_resources ?? $lp->linked_resources ?? [] as $type => $ids) {
+                $type = \in_array($type, ['assignment', 'student_publication', 'works'], true) ? 'work' : $type;
+                $bucket = $this->findBucket($all, $type);
+                foreach ($ids as $id) {
+                    if (isset($bucket[$id])) {
+                        $selected[$type][$id] = true;
+                        if ('forum' === $type) {
+                            foreach ($all[RESOURCE_FORUMTOPIC] ?? [] as $topicId => $topic) {
+                                if ((int) ($this->objectEntity($topic)->forum_id ?? 0) === (int) $id) {
+                                    $selected['forum_topic'][$topicId] = true;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        // Preserve the exact selected forum topics. The generic maintenance filter expands any
+        // selected forum to all topics and returns early, dropping other dependency handling.
+        $forumSelection = $selected['forum'] ?? [];
+        $topicSelection = $selected['forum_topic'] ?? [];
+        $categorySelection = $selected['forum_category'] ?? [];
+        foreach (array_intersect_key($all[RESOURCE_FORUMTOPIC] ?? [], $topicSelection) as $topic) {
+            $forumSelection[(int) ($this->objectEntity($topic)->forum_id ?? 0)] = true;
+        }
+        foreach (array_intersect_key($all[RESOURCE_FORUM] ?? [], $forumSelection) as $forum) {
+            $categorySelection[(int) ($this->objectEntity($forum)->forum_category ?? 0)] = true;
+        }
+        unset($selected['forum'], $selected['forum_topic'], $selected['forum_category']);
+        $this->filterLegacyCourseBySelection($course, $selected);
+        foreach ([RESOURCE_FORUM => $forumSelection, RESOURCE_FORUMCATEGORY => $categorySelection, RESOURCE_FORUMTOPIC => $topicSelection] as $type => $ids) {
+            $items = array_intersect_key($all[$type] ?? [], $ids);
+            if ($items) {
+                $course->resources[$type] = $items;
+            }
+        }
+        foreach ($all[RESOURCE_FORUMPOST] ?? [] as $id => $post) {
+            if (isset($topicSelection[(int) ($this->objectEntity($post)->thread_id ?? 0)])) {
+                $course->resources[RESOURCE_FORUMPOST][$id] = $post;
+            }
+        }
+        foreach ($all[RESOURCE_SCORM] ?? [] as $id => $scorm) {
+            if (isset($selected['learnpath'][(int) ($this->objectEntity($scorm)->source_lp_id ?? 0)])) {
+                $course->resources[RESOURCE_SCORM][$id] = $scorm;
+            }
+        }
+    }
+
+    /**
+     * Only the types and ids of the selection, without empty or virtual groups.
+     *
+     * @return array<string, array<int|string, true>>
+     */
+    protected function cleanSelection(array $selected): array
+    {
+        unset($selected['undefined']);
+
+        return array_filter(array_map(
+            static fn (mixed $ids): array => \is_array($ids) ? array_fill_keys(array_keys(array_filter($ids)), true) : [],
+            $selected
+        ));
+    }
+
+    /**
+     * Select as in selectResources(), and add the documents that the selected resources use: the images of their
+     * texts, the documents of the assignments and the template of the certificate.
+     */
+    protected function selectResourcesWithDocuments(object $course, array $selected): void
+    {
+        $all = $course->resources;
+        $documents = $this->findBucket($all, 'document');
+        $checkedPages = [];
+
+        do {
+            $course->resources = $all;
+            $this->selectResources($course, $selected);
+            $needed = $this->getNeededDocuments($course, $documents, $checkedPages);
+            $missing = array_diff_key($needed, $selected['document'] ?? [], $this->findBucket($course->resources, 'document'));
+            $selected['document'] = ($selected['document'] ?? []) + $missing;
+        } while ([] !== $missing);
+    }
+
+    /**
+     * @param array<int, true> $checkedPages pages already read
+     *
+     * @return array<int, true>
+     */
+    private function getNeededDocuments(object $course, array $documents, array &$checkedPages): array
+    {
+        $byUuid = $byPath = $needed = [];
+        foreach ($documents as $id => $document) {
+            $data = $this->objectEntity($document);
+            $uuid = strtolower((string) ($document->resource_node_uuid ?? $data->resource_node_uuid ?? ''));
+            if ('' !== $uuid) {
+                $byUuid[$uuid] = (int) $id;
+            }
+            $path = trim((string) ($document->path ?? $data->path ?? ''), '/');
+            if ('folder' !== ($document->filetype ?? $data->file_type ?? '') && str_contains($path, '/')) {
+                $byPath[$path] = (int) $id;
+            }
+        }
+
+        $read = static function (string $text) use ($byUuid, $byPath, $course, &$needed): void {
+            if (!str_contains($text, 'document/')) {
+                return;
+            }
+            $text = rawurldecode($text);
+            // The wiki and the announcements have the path in the backup: this says which document it was.
+            foreach ($course->documentAddresses ?? [] as $path => $address) {
+                if (str_contains($text, (string) $path)) {
+                    $text .= ' '.$address;
+                }
+            }
+            preg_match_all('~document/files/([0-9a-f-]{36})~i', $text, $matches);
+            foreach ($matches[1] as $uuid) {
+                if (isset($byUuid[strtolower($uuid)])) {
+                    $needed[$byUuid[strtolower($uuid)]] = true;
+                }
+            }
+            foreach ($byPath as $path => $id) {
+                if (str_contains($text, (string) $path) && preg_match('~/'.preg_quote((string) $path, '~').'(?=["\'?\#&<\s)]|$)~u', $text)) {
+                    $needed[$id] = true;
+                }
+            }
+        };
+
+        foreach ($course->resources as $type => $bucket) {
+            if (!\is_array($bucket) || str_starts_with((string) $type, '__')) {
+                continue;
+            }
+            if ('document' === $type) {
+                foreach ($bucket as $id => $document) {
+                    if (!isset($checkedPages[$id])) {
+                        $checkedPages[$id] = true;
+                        $read($this->getPageContent($course, (int) $id, $document));
+                    }
+                }
+
+                continue;
+            }
+            // Arrays and public properties, at any depth
+            $values = json_decode((string) json_encode($bucket, JSON_PARTIAL_OUTPUT_ON_ERROR | JSON_INVALID_UTF8_SUBSTITUTE), true) ?? [];
+            array_walk_recursive($values, function (mixed $value, int|string $key) use ($read, $documents, &$needed): void {
+                if (\is_string($value)) {
+                    $read($value);
+                }
+                if ('certificate_document_id' === $key && (int) $value > 0) {
+                    $needed += $this->findDocumentOfTheSource($documents, (int) $value);
+                }
+            });
+            if ('work' === $this->normalizeTypeKey($type)) {
+                foreach ($bucket as $work) {
+                    foreach ((array) ($work->params['documents'] ?? []) as $id) {
+                        $needed[(int) $id] = true;
+                    }
+                }
+            }
+        }
+
+        return array_intersect_key($needed, $documents);
+    }
+
+    /**
+     * In a Moodle backup the id of the source is not the key.
+     *
+     * @return array<int, true>
+     */
+    private function findDocumentOfTheSource(array $documents, int $sourceId): array
+    {
+        foreach ($documents as $id => $document) {
+            if ($sourceId === (int) ($document->source_id ?? $this->objectEntity($document)->source_id ?? 0)) {
+                return [(int) $id => true];
+            }
+        }
+
+        return [];
+    }
+
+    private function getPageContent(object $course, int $id, object $document): string
+    {
+        $data = $this->objectEntity($document);
+        if (!\in_array($document->filetype ?? $data->file_type ?? '', ['file', 'html', 'certificate'], true)) {
+            return '';
+        }
+
+        $path = trim((string) ($document->path ?? $data->path ?? ''), '/');
+        $root = rtrim((string) ($course->backup_path ?? ''), '/');
+        if ('' !== $root) {
+            $file = realpath($root.'/'.$path);
+            $isInside = false !== $file && str_starts_with($file, realpath($root).'/');
+
+            return $isInside && is_file($file) && filesize($file) < self::MAX_PAGE_SIZE && str_starts_with((string) mime_content_type($file), 'text/') ? (string) file_get_contents($file) : '';
+        }
+
+        $page = Container::getDocumentRepository()->find($id);
+        $file = $page?->getResourceNode()?->getFirstResourceFile();
+        if (null === $file || !str_starts_with((string) $file->getMimeType(), 'text/') || (int) $file->getSize() >= self::MAX_PAGE_SIZE) {
+            return '';
+        }
+
+        try {
+            return Container::getDocumentRepository()->getResourceFileContent($page);
+        } catch (Throwable) {
+            // The file is not in the disk: there is nothing to look for.
+            return '';
         }
     }
 

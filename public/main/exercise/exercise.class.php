@@ -262,8 +262,8 @@ class Exercise
             $this->propagate_neg = $object->propagate_neg;
             $this->saveCorrectAnswers = $object->save_correct_answers;
             $this->randomByCat = $object->random_by_category;
-            $this->text_when_finished = $object->text_when_finished;
-            $this->text_when_finished_failure = $object->text_when_finished_failure;
+            $this->text_when_finished = (string) ($object->text_when_finished ?? '');
+            $this->text_when_finished_failure = (string) ($object->text_when_finished_failure ?? '');
             $this->display_category_name = $object->display_category_name;
             $this->pass_percentage = $object->pass_percentage;
             $this->is_gradebook_locked = api_resource_is_locked_by_gradebook($id, LINK_EXERCISE);
@@ -484,7 +484,7 @@ class Exercise
      */
     public function getTextWhenFinished(): string
     {
-        return $this->text_when_finished;
+        return (string) ($this->text_when_finished ?? '');
     }
 
     /**
@@ -7323,6 +7323,43 @@ class Exercise
         }
 
         return $new_array;
+    }
+
+    /**
+     * Whether it is an attempt of this test in the course and session of the request.
+     *
+     * @param array $attempt as given by get_stat_track_exercise_info_by_exe_id()
+     */
+    public function isAttemptOfRequest(array $attempt): bool
+    {
+        return (int) $attempt['exe_exo_id'] === (int) $this->getId()
+            && (int) $attempt['c_id'] === (int) api_get_course_int_id()
+            && (int) $attempt['session_id'] === (int) api_get_session_id();
+    }
+
+    /**
+     * Whether answers may still be saved in an attempt of the request: it is running and has time left.
+     *
+     * @param array $attempt as given by get_stat_track_exercise_info_by_exe_id()
+     */
+    public function canSaveAnswersInAttempt(array $attempt): bool
+    {
+        return $this->isAttemptOfRequest($attempt)
+            && 'incomplete' === $attempt['status']
+            && !$this->isAttemptTimeOver($attempt);
+    }
+
+    /**
+     * The page sends the last answers some seconds after its clock stops, so they get the same margin as in
+     * ExerciseLib::exercise_time_control_is_valid(). The teacher may have removed the limit since then.
+     *
+     * @param array $attempt as given by get_stat_track_exercise_info_by_exe_id()
+     */
+    public function isAttemptTimeOver(array $attempt): bool
+    {
+        return !empty($this->expired_time)
+            && !empty($attempt['expired_time_control'])
+            && time() > api_strtotime($attempt['expired_time_control'], 'UTC') + 30;
     }
 
     /**

@@ -188,6 +188,9 @@ final class SessionCourseCopyAdminController extends AbstractCourseMaintenanceCo
             $writeStarted = true;
             // Do not enable respect_base_content: that option can create base-course links.
             $restorer->setDirectCopy();
+            if ($payload['replaceGradebook']) {
+                $restorer->replaceGradebookWithMarks();
+            }
             $result = $restorer->restore($target->getCode(), (int) $destination->getId());
             $failedTools = $restorer->getFailedTools();
             if (false === $result || $failedTools || $restorer->isScormImportDisabled()) {
@@ -416,65 +419,6 @@ final class SessionCourseCopyAdminController extends AbstractCourseMaintenanceCo
         }
 
         return $selected;
-    }
-
-    private function selectResources(LegacyCourse $course, array $selected): void
-    {
-        $all = $course->resources;
-        // LP dependencies must be present before restoring linked content. Never inject the entire
-        // unfiltered snapshot into CourseRestorer: its fallback would copy unselected tools.
-        foreach (array_intersect_key($all[RESOURCE_LEARNPATH] ?? [], $selected['learnpath'] ?? []) as $lp) {
-            $data = $this->objectEntity($lp);
-            $category = (int) ($data->category_id ?? 0);
-            if (isset($all[RESOURCE_LEARNPATH_CATEGORY][$category])) {
-                $selected['learnpath_category'][$category] = true;
-            }
-            foreach ($data->linked_resources ?? $lp->linked_resources ?? [] as $type => $ids) {
-                $type = 'assignment' === $type ? 'work' : $type;
-                $bucket = $this->findBucket($all, $type);
-                foreach ($ids as $id) {
-                    if (isset($bucket[$id])) {
-                        $selected[$type][$id] = true;
-                        if ('forum' === $type) {
-                            foreach ($all[RESOURCE_FORUMTOPIC] ?? [] as $topicId => $topic) {
-                                if ((int) ($this->objectEntity($topic)->forum_id ?? 0) === (int) $id) {
-                                    $selected['forum_topic'][$topicId] = true;
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        // Preserve the exact selected forum topics. The generic maintenance filter expands any
-        // selected forum to all topics and returns early, dropping other dependency handling.
-        $forumSelection = $selected['forum'] ?? [];
-        $topicSelection = $selected['forum_topic'] ?? [];
-        $categorySelection = $selected['forum_category'] ?? [];
-        foreach (array_intersect_key($all[RESOURCE_FORUMTOPIC] ?? [], $topicSelection) as $topic) {
-            $forumSelection[(int) ($this->objectEntity($topic)->forum_id ?? 0)] = true;
-        }
-        foreach (array_intersect_key($all[RESOURCE_FORUM] ?? [], $forumSelection) as $forum) {
-            $categorySelection[(int) ($this->objectEntity($forum)->forum_category ?? 0)] = true;
-        }
-        unset($selected['forum'], $selected['forum_topic'], $selected['forum_category']);
-        $this->filterLegacyCourseBySelection($course, $selected);
-        foreach ([RESOURCE_FORUM => $forumSelection, RESOURCE_FORUMCATEGORY => $categorySelection, RESOURCE_FORUMTOPIC => $topicSelection] as $type => $ids) {
-            $items = array_intersect_key($all[$type] ?? [], $ids);
-            if ($items) {
-                $course->resources[$type] = $items;
-            }
-        }
-        foreach ($all[RESOURCE_FORUMPOST] ?? [] as $id => $post) {
-            if (isset($topicSelection[(int) ($this->objectEntity($post)->thread_id ?? 0)])) {
-                $course->resources[RESOURCE_FORUMPOST][$id] = $post;
-            }
-        }
-        foreach ($all[RESOURCE_SCORM] ?? [] as $id => $scorm) {
-            if (isset($selected['learnpath'][(int) ($this->objectEntity($scorm)->source_lp_id ?? 0)])) {
-                $course->resources[RESOURCE_SCORM][$id] = $scorm;
-            }
-        }
     }
 
     private function collectDocumentReferences(CourseBuilder $builder, mixed $value, SplObjectStorage $seen): void

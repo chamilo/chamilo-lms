@@ -85,7 +85,7 @@ class SessionCourseCopyController extends AbstractController
             return $this->json(['error' => 'Copy failed'], 500);
         }
 
-        return $this->json(['ok' => true]);
+        return $this->json(['ok' => true, 'gradebookKept' => $restorer->isGradebookKept()]);
     }
 
     /**

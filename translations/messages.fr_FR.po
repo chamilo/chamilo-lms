@@ -50097,3 +50097,6 @@ msgstr "Jaune"
 
 msgid "Green"
 msgstr "Vert"
+
+msgid "The assessments were not copied because the destination already has marks or certificates of its learners."
+msgstr "Les évaluations n'ont pas été copiées parce que la destination contient déjà des notes ou des certificats de ses apprenants."

@@ -6934,5 +6934,6 @@
     "View queue for this session": "Voir la file d'attente de cette session",
     "Highlighted in the gradebook": "Surlignage dans le carnet de notes",
     "Yellow": "Jaune",
-    "Green": "Vert"
+    "Green": "Vert",
+    "The assessments were not copied because the destination already has marks or certificates of its learners.": "Les \u00e9valuations n'ont pas \u00e9t\u00e9 copi\u00e9es parce que la destination contient d\u00e9j\u00e0 des notes ou des certificats de ses apprenants."
 }

@@ -1926,6 +1926,23 @@ class Session implements ResourceWithAccessUrlInterface, Stringable
         return $this;
     }
 
+    /**
+     * For a session made from another one: it has to be requested in the same way.
+     */
+    public function copySubscriptionRequestSettings(self $source): self
+    {
+        $this
+            ->setSubscriptionRequestMode($source->getSubscriptionRequestMode())
+            ->setSeats($source->getSeats())
+            ->setTeachingHours($source->getTeachingHours())
+            ->setCost($source->getCost())
+            ->setSubscriptionTerms($source->getSubscriptionTerms())
+            ->setInductionSession($source->getInductionSession())
+        ;
+
+        return $this;
+    }
+
     public function getValidityInDays(): ?int
     {
         return $this->validityInDays;

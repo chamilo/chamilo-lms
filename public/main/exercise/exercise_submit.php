@@ -573,6 +573,8 @@ if (empty($exercise_stat_info)) {
     $questionList = ExerciseLib::normalizeAttemptQuestionList($objExercise, $questionList);
     $total_weight = 0;
     foreach ($questionList as $question_id) {
+        // The files of an answer that a previous attempt refused do not belong to this one.
+        Session::erase('upload_answer_assets_'.$question_id);
         $objQuestionTmp = Question::read((int) $question_id);
         if ($objQuestionTmp && MEDIA_QUESTION !== (int) $objQuestionTmp->type && PAGE_BREAK !== (int) $objQuestionTmp->type) {
             $total_weight += (float) $objQuestionTmp->weighting;
@@ -1929,6 +1931,8 @@ echo '<script>
                     if (return_value.ok) {
                         $("#save_for_now_"+question_id).html(\''.
     Display::getMdiIcon(ActionIcon::SAVE_FORM, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Saved.')).'\');
+                    } else if (return_value.closed) {
+                        redirectExerciseToResult();
                     } else if (return_value.error) {
                         $("#save_for_now_"+question_id).html(\''.
     Display::getMdiIcon('alert-circle', 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Error')).'\');
@@ -2054,6 +2058,8 @@ echo '<script>
                         } else {
                             $("#save_all_response").html(\''.Display::getMdiIcon(StateIcon::COMPLETE, 'ch-tool-icon').'\');
                         }
+                    } else if (return_value.closed) {
+                        redirectExerciseToResult();
                     } else {
                         $("#save_all_response").html(\''.Display::getMdiIcon(StateIcon::INCOMPLETE, 'ch-tool-icon').'\');
                     }

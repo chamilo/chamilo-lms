@@ -2252,7 +2252,7 @@ final readonly class GlobalReportingSectionQueryService
      *
      * @return array{mode: string, nodes: list<array<string, mixed>>}|null
      */
-    private function getLearnerSkillTree(GlobalReportingContext $context, array $acquiredSkills): ?array
+    public function getLearnerSkillTree(GlobalReportingContext $context, array $acquiredSkills): ?array
     {
         if ([] === $acquiredSkills || !$this->hasSkillLevelsNames($context) || !$this->hasTables(['skill_rel_skill'])) {
             return null;

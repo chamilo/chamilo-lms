@@ -574,7 +574,7 @@ export function useTopbarLoggedIn(props) {
     if (isTopbarEnabled("topbar_skills") && skillsToolAllowed.value) {
       items[0].items.push({
         label: t("My skills"),
-        url: "/main/social/my_skills_report.php",
+        route: { name: "MySkills" },
       })
     }
 

@@ -284,7 +284,7 @@ if (api_is_hrm() || api_is_student_boss()) {
             32,
             get_lang('Skills')
         ),
-        $webCodePath.'social/my_skills_report.php'
+        api_get_path(WEB_PATH).'skill/my-skills'
     );
 }
 

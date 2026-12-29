@@ -6699,5 +6699,14 @@
     "Sessions that depend on this session": "Lotur sem eru háðar þessari lotu",
     "Delete from group": "Fjarlægja úr hóp",
     "Remove moderator": "Fjarlægja umsjónarmann",
-    "User updated to reader": "Notandi uppfærður í lesanda"
+    "User updated to reader": "Notandi uppfærður í lesanda",
+    "Recipient details": "Uppl\u00fdsingar um vi\u00f0takanda",
+    "Skill acquired at": "H\u00e6fni \u00f6\u00f0last \u00feann",
+    "Change acquired level": "Breyta n\u00e1\u00f0u stigi",
+    "New comment": "N\u00fd athugasemd",
+    "No level acquired yet": "Ekkert stig n\u00e1\u00f0 enn",
+    "Export badge": "Flytja \u00fat merki",
+    "Issued badge information": "Uppl\u00fdsingar um \u00fatgefi\u00f0 merki",
+    "Share with your friends": "Deila me\u00f0 vinum \u00fe\u00ednum",
+    "On a grade of 1 to 10, how well did you observe that this person could put this skill in practice?": "\u00c1 kvar\u00f0anum 1 til 10, hversu vel t\u00f3kst \u00fe\u00e9r a\u00f0 fylgjast me\u00f0 \u00fev\u00ed a\u00f0 \u00feessi einstaklingur g\u00e6ti beitt \u00feessari f\u00e6rni \u00ed reynd?"
 }

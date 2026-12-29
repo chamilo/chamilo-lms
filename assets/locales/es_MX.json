@@ -6902,5 +6902,14 @@
     "Not exported": "No exportado",
     "It has no questions that can be exported.": "No tiene preguntas que se puedan exportar.",
     "This type of question cannot be exported, or it has no right answer.": "Este tipo de pregunta no se puede exportar, o no tiene respuesta correcta.",
-    "The assessments were not copied because the destination already has marks or certificates of its learners.": "Las evaluaciones no se copiaron porque el destino ya tiene notas o certificados de sus alumnos."
+    "The assessments were not copied because the destination already has marks or certificates of its learners.": "Las evaluaciones no se copiaron porque el destino ya tiene notas o certificados de sus alumnos.",
+    "Recipient details": "Detalles del destinatario",
+    "Skill acquired at": "Habilidad adquirida en",
+    "Change acquired level": "Cambiar nivel adquirido",
+    "New comment": "Nuevo comentario",
+    "No level acquired yet": "No hay nivel adquirido a\u00fan",
+    "Export badge": "Exportar insignia",
+    "Issued badge information": "Informaci\u00f3n de insignia emitida",
+    "Share with your friends": "Comparte con tus amigos",
+    "On a grade of 1 to 10, how well did you observe that this person could put this skill in practice?": "En una escala de 1 a 10, \u00bfqu\u00e9 tan bien observaste que esta persona pod\u00eda poner en pr\u00e1ctica esta habilidad?"
 }

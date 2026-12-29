@@ -6699,5 +6699,14 @@
     "Sessions that depend on this session": "依賴此工作坊的工作坊",
     "Delete from group": "從群組刪除",
     "Remove moderator": "移除管理員",
-    "User updated to reader": "使用者已更新為讀者"
+    "User updated to reader": "使用者已更新為讀者",
+    "Recipient details": "\u6536\u4ef6\u4eba\u7d30\u7bc0",
+    "Skill acquired at": "\u6280\u80fd\u53d6\u5f97\u65bc",
+    "Change acquired level": "\u8b8a\u66f4\u7372\u5f97\u7b49\u7d1a",
+    "New comment": "\u65b0\u8a55\u8ad6",
+    "No level acquired yet": "\u5c1a\u672a\u7372\u5f97\u7b49\u7d1a",
+    "Export badge": "\u532f\u51fa\u5fbd\u7ae0",
+    "Issued badge information": "\u767c\u653e\u5fbd\u7ae0\u8cc7\u8a0a",
+    "Share with your friends": "\u8207\u60a8\u7684\u670b\u53cb\u5206\u4eab",
+    "On a grade of 1 to 10, how well did you observe that this person could put this skill in practice?": "\u5728 1 \u5230 10 \u5206\u7684\u8a55\u5206\u4e2d\uff0c\u60a8\u89c0\u5bdf\u6b64\u4eba\u5c07\u6b64\u6280\u80fd\u4ed8\u8af8\u5be6\u8e10\u7684\u7a0b\u5ea6\u5982\u4f55\uff1f"
 }

@@ -6699,5 +6699,14 @@
     "Sessions that depend on this session": "Seansai, priklausantys nuo šio seanso",
     "Delete from group": "Ištrinti iš grupės",
     "Remove moderator": "Pašalinti moderatorių",
-    "User updated to reader": "Vartotojas atnaujintas į skaitytoją"
+    "User updated to reader": "Vartotojas atnaujintas į skaitytoją",
+    "Recipient details": "Gav\u0117jo detal\u0117s",
+    "Skill acquired at": "\u012eg\u016bdis \u012fgytas",
+    "Change acquired level": "Pakeisti \u012fgyt\u0105 lyg\u012f",
+    "New comment": "Naujas komentaras",
+    "No level acquired yet": "Lygis dar ne\u012fgytas",
+    "Export badge": "Eksportuoti \u017eenklel\u012f",
+    "Issued badge information": "I\u0161duoto \u017eenklelio informacija",
+    "Share with your friends": "Pasidalinti su draugais",
+    "On a grade of 1 to 10, how well did you observe that this person could put this skill in practice?": "Balsuodami nuo 1 iki 10, kaip gerai pasteb\u0117jote, kad \u0161i asmuo gal\u0117jo taikyti \u0161\u012f \u012fg\u016bd\u012f praktikoje?"
 }

@@ -1,7 +1,7 @@
 # Ported from tests/behat/features/skill.feature.
 #
 # - Skills are listed, created, edited, disabled and enabled on the Vue pages under
-#   /admin/skill-definitions; /badge/{id}/user/{id} redirects to the legacy issued_all.php.
+#   /admin/skill-definitions; /badge/{id}/user/{id} is the Vue page of the issued badges.
 # - Every install has exactly one pre-existing skill (id 1, "Root") — this
 #   feature's own "skilldis"-is-id-4 assumption (see the original's own
 #   comments, kept verbatim below) holds as long as skill1/skill11/skilldis

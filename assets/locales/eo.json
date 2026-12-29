@@ -6699,5 +6699,14 @@
     "Sessions that depend on this session": "Seancoj kiuj dependas de tiu seanco",
     "Delete from group": "Forigi el grupo",
     "Remove moderator": "Forigi moderanton",
-    "User updated to reader": "Uzanto ĝisdatigita al leganto"
+    "User updated to reader": "Uzanto ĝisdatigita al leganto",
+    "Recipient details": "Detaloj de ricevinto",
+    "Skill acquired at": "Kompetenco akirita je",
+    "Change acquired level": "\u015can\u011di akirita nivelon",
+    "New comment": "Nova komento",
+    "No level acquired yet": "Neniu nivelo akirita ankora\u016d",
+    "Export badge": "Eksporti insignon",
+    "Issued badge information": "Informoj pri eldonita insigno",
+    "Share with your friends": "Kunpartigi kun viaj amikoj",
+    "On a grade of 1 to 10, how well did you observe that this person could put this skill in practice?": "Je grada\u0135o de 1 \u011dis 10, kiom bone vi observis ke \u0109i tiu persono povis praktiki \u0109i tiun kompetencon?"
 }

@@ -59,3 +59,32 @@ export async function getMySkills(filters) {
 
   return await baseService.get("/skill/my-skills-data", params)
 }
+
+/**
+ * One issued badge, or all those of a skill that a user has.
+ *
+ * @param {{issueId?: string, skillId?: string, userId?: string}} params
+ * @returns {Promise<Object>}
+ */
+export async function getIssuedBadges({ issueId, skillId, userId }) {
+  return await baseService.get(issueId ? `/badge/${issueId}/data` : `/badge/${skillId}/user/${userId}/data`)
+}
+
+/**
+ * @param {number} issueId
+ * @param {number} level
+ * @returns {Promise<Object>}
+ */
+export async function setBadgeLevel(issueId, level) {
+  return await baseService.post(`/badge/${issueId}/level`, { level })
+}
+
+/**
+ * @param {number} issueId
+ * @param {string} text
+ * @param {number|null} value from 1 to 10
+ * @returns {Promise<Object>}
+ */
+export async function addBadgeComment(issueId, text, value) {
+  return await baseService.post(`/badge/${issueId}/comment`, { text, value })
+}

@@ -307,7 +307,7 @@ class SkillRelUser
         $sum = 0;
         $countValues = 0;
         foreach ($this->comments as $comment) {
-            if (0 === $comment->getFeedbackValue()) {
+            if (!$comment->getFeedbackValue()) {
                 continue;
             }
 

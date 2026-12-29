@@ -2712,7 +2712,7 @@ class SkillModel extends Model
         }
 
         $safeSkillTitle = Security::remove_XSS($skillTitle);
-        $issuedUrl = api_get_path(WEB_CODE_PATH).'skills/issued_all.php?skill='.$skillId.'&user='.$userId;
+        $issuedUrl = api_get_path(WEB_PATH).'badge/'.$skillId.'/user/'.$userId;
         $issuedLink = Display::url($issuedUrl, $issuedUrl);
 
         $subject = sprintf(

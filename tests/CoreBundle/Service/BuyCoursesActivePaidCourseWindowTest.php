@@ -11,16 +11,16 @@ use Chamilo\CoreBundle\Helpers\PluginHelper;
 use Chamilo\CoreBundle\State\CourseSettings\CourseSettingsPluginStore;
 use Chamilo\PluginBundle\CourseSettings\BuyCoursesCourseSettings;
 use Chamilo\Tests\ChamiloTestTrait;
+use Chamilo\Tests\CoreBundle\Legacy\BuyCoursesCharacterizationTestCase;
 use DateTimeImmutable;
 use DateTimeZone;
 use Doctrine\DBAL\Connection;
-use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
 /**
  * A course counts as paid while an active subscription's sale runs: it started (or has no start) and does not end
  * before now (UTC). The sale and subscription rows are raw fixtures of course id 990001.
  */
-final class BuyCoursesActivePaidCourseWindowTest extends KernelTestCase
+final class BuyCoursesActivePaidCourseWindowTest extends BuyCoursesCharacterizationTestCase
 {
     use ChamiloTestTrait;
 
@@ -30,7 +30,7 @@ final class BuyCoursesActivePaidCourseWindowTest extends KernelTestCase
 
     protected function setUp(): void
     {
-        self::bootKernel();
+        parent::setUp();
         // The real PluginHelper: the BuyCourses plugin is installed and active on access URL 1 for these tests.
         $this->conn()->executeStatement("INSERT INTO plugin (title, installed, installed_version, source) VALUES ('BuyCourses', 1, '1.0', 'third_party')");
         $this->conn()->executeStatement('INSERT INTO access_url_rel_plugin (plugin_id, url_id, active) VALUES (?, 1, 1)', [(int) $this->conn()->lastInsertId()]);

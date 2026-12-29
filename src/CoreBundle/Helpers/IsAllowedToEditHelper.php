@@ -57,7 +57,13 @@ readonly class IsAllowedToEditHelper
         // below (coach and teacher subscriptions) need a live manager.
         $currentCourse = $this->cidReqHelper->getDoctrineCourseEntity();
         $course ??= $currentCourse;
-        $session ??= $this->cidReqHelper->getDoctrineSessionEntity();
+
+        // The contextual roles and the session of the request speak only about the course of the
+        // request, never about another course that the caller passes.
+        $isCurrentCourse = $course?->getId() === $currentCourse?->getId();
+        if ($isCurrentCourse) {
+            $session ??= $this->cidReqHelper->getDoctrineSessionEntity();
+        }
 
         $studentViewIsActive = $checkStudentView && $this->studentViewHelper->isActive();
 
@@ -83,14 +89,13 @@ readonly class IsAllowedToEditHelper
         $isCoachAllowedToEdit = $session instanceof Session
             && !$studentViewIsActive
             && Session::READ_ONLY !== $this->sessionVisibilityHelper->getSessionVisibility($session, $user)
-            && ($session->hasUserAsGeneralCoach($user) || $session->hasCourseCoachInCourse($user, $course));
+            && (
+                ($session->hasUserAsGeneralCoach($user) && (null === $course || $session->hasCourse($course)))
+                || $session->hasCourseCoachInCourse($user, $course)
+            );
 
         $coachMayEdit = $isCoachAllowedToEdit
             && 'true' === $this->settingsManager->getSetting('session.allow_coach_to_edit_course_session', true);
-
-        // The contextual roles speak only about the course and session of the request, never about
-        // another course that the caller passes.
-        $isCurrentCourse = $course?->getId() === $currentCourse?->getId();
 
         // The entity term covers a CLOSED course, where CourseAccessResolver grants no contextual
         // role at all even though CourseVoter still lets the subscribed teacher in.

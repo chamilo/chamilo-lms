@@ -233,6 +233,20 @@ final class IsAllowedToEditHelperTest extends TestCase
         );
     }
 
+    public function testAGeneralCoachMayEditOnlyTheCoursesOfTheSession(): void
+    {
+        self::assertTrue(
+            $this->build()->check(coach: true, course: $this->course(), session: $this->session(generalCoach: true))
+        );
+        self::assertFalse(
+            $this->build()->check(
+                coach: true,
+                course: $this->course(),
+                session: $this->session(generalCoach: true, hasCourse: false)
+            )
+        );
+    }
+
     public function testLockedCourseContentDeniesEveryoneButAdmins(): void
     {
         // session_courses_read_only_mode plus the per-course extra field is how an
@@ -338,6 +352,7 @@ final class IsAllowedToEditHelperTest extends TestCase
     private function session(
         bool $courseCoachHere = false,
         bool $generalCoach = false,
+        bool $hasCourse = true,
         int $visibility = Session::AVAILABLE,
     ): Session {
         $session = $this->createStub(Session::class);
@@ -345,6 +360,7 @@ final class IsAllowedToEditHelperTest extends TestCase
         $session->method('getDuration')->willReturn(0);
         $session->method('hasCourseCoachInCourse')->willReturn($courseCoachHere);
         $session->method('hasUserAsGeneralCoach')->willReturn($generalCoach);
+        $session->method('hasCourse')->willReturn($hasCourse);
         $session->method('setAccessVisibilityByUser')->willReturn($visibility);
 
         return $session;

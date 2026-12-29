@@ -564,6 +564,8 @@ if (empty($exercise_stat_info)) {
     $questionList = ExerciseLib::normalizeAttemptQuestionList($objExercise, $questionList);
     $total_weight = 0;
     foreach ($questionList as $question_id) {
+        // The files of an answer that a previous attempt refused do not belong to this one.
+        Session::erase('upload_answer_assets_'.$question_id);
         $objQuestionTmp = Question::read((int) $question_id);
         if ($objQuestionTmp && MEDIA_QUESTION !== (int) $objQuestionTmp->type && PAGE_BREAK !== (int) $objQuestionTmp->type) {
             $total_weight += (float) $objQuestionTmp->weighting;

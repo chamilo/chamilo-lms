@@ -6720,5 +6720,14 @@
     "Allowed types: {0}": "Erlaubte Typen: {0}",
     "Copy the address": "Adresse kopieren",
     "Replace the file": "Datei ersetzen",
-    "These files are public": "Diese Dateien sind öffentlich"
+    "These files are public": "Diese Dateien sind öffentlich",
+    "Recipient details": "Empf\u00e4ngerangaben",
+    "Skill acquired at": "Fertigkeit erworben durch",
+    "Change acquired level": "Erworbene Stufe \u00e4ndern",
+    "New comment": "Neuer Kommentar",
+    "No level acquired yet": "Noch keine Stufe erworben",
+    "Export badge": "Abzeichen exportieren",
+    "Issued badge information": "Ausgestellte Abzeicheninformationen",
+    "Share with your friends": "Mit Freunden teilen",
+    "On a grade of 1 to 10, how well did you observe that this person could put this skill in practice?": "Auf eine Notenskala von 1 bis 10, wie gut hat diese Person diese Fertigkeit in der Praxis eingesetzt?"
 }

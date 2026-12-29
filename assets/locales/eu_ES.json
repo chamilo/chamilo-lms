@@ -6699,5 +6699,14 @@
     "Sessions that depend on this session": "Saio honetan mendeko saioak",
     "Delete from group": "Kendu taldetik",
     "Remove moderator": "Kendu moderatzailea",
-    "User updated to reader": "Erabiltzailea parte hartzaile bihurtu da"
+    "User updated to reader": "Erabiltzailea parte hartzaile bihurtu da",
+    "Recipient details": "Hartzailearen xehetasunak",
+    "Skill acquired at": "Gaitasuna lortua",
+    "Change acquired level": "Aldatu lortutako maila",
+    "New comment": "Iruzkin berria",
+    "No level acquired yet": "Mailarik lortu gabe oraindik",
+    "Export badge": "Esportatu domina",
+    "Issued badge information": "Emanaldiko domina informazioa",
+    "Share with your friends": "Partekatu zure lagunekin",
+    "On a grade of 1 to 10, how well did you observe that this person could put this skill in practice?": "1etik 10era kalifikazioan, zein ondo ikusi duzu pertsona honek gaitasun hau praktikan jarri zezakeela?"
 }

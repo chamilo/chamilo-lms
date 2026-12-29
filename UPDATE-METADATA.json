@@ -418,6 +418,7 @@
         "public/main/session/session_category_list.php",
         "public/main/session/session_export.php",
         "public/main/session/session_import_drh.php",
+        "public/main/skills/issued_all.php",
         "public/main/skills/skill.php",
         "public/main/skills/skill_badge.php",
         "public/main/skills/skill_badge_create.php",

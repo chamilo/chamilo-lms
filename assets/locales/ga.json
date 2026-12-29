@@ -6699,5 +6699,14 @@
     "Sessions that depend on this session": "Seisiúin a bhfuil spleáchas orthu ar an seisiún seo",
     "Delete from group": "Scrios ón ngrúpa",
     "Remove moderator": "Bain modhnóir",
-    "User updated to reader": "Úsáideoir nuashonraithe go léitheoir"
+    "User updated to reader": "Úsáideoir nuashonraithe go léitheoir",
+    "Recipient details": "Sonra\u00ed an fhaighteora",
+    "Skill acquired at": "Scil faighte ag",
+    "Change acquired level": "Athraigh an leibh\u00e9al faighte",
+    "New comment": "Tr\u00e1cht nua",
+    "No level acquired yet": "Gan leibh\u00e9al faighte f\u00f3s",
+    "Export badge": "Easport\u00e1il suaitheantas",
+    "Issued badge information": "Eolas ar an suaitheantas eisithe",
+    "Share with your friends": "Roinn le do chairde",
+    "On a grade of 1 to 10, how well did you observe that this person could put this skill in practice?": "Ar ghr\u00e1d\u00e1il \u00f3 1 go 10, c\u00e9 chomh maith agus a d'fhaca t\u00fa gur f\u00e9idir leis an duine seo an scil seo a chur i bhfeidhm?"
 }

@@ -6699,5 +6699,14 @@
     "Sessions that depend on this session": "Bu oturuma bağımlı oturumlar",
     "Delete from group": "Gruptan sil",
     "Remove moderator": "Moderasyonu kaldır",
-    "User updated to reader": "Kullanıcı okuyucu olarak güncellendi"
+    "User updated to reader": "Kullanıcı okuyucu olarak güncellendi",
+    "Recipient details": "Al\u0131c\u0131 detaylar\u0131",
+    "Skill acquired at": "Yetenek kazan\u0131ld\u0131\u011f\u0131 tarih",
+    "Change acquired level": "Kazan\u0131lan seviyeyi de\u011fi\u015ftir",
+    "New comment": "Yeni yorum",
+    "No level acquired yet": "Hen\u00fcz seviye kazan\u0131lmad\u0131",
+    "Export badge": "Rozeti d\u0131\u015fa aktar",
+    "Issued badge information": "Verilen rozet bilgileri",
+    "Share with your friends": "Arkada\u015flar\u0131n\u0131zla payla\u015f\u0131n",
+    "On a grade of 1 to 10, how well did you observe that this person could put this skill in practice?": "1'den 10'a kadar derecelendirmede, bu ki\u015finin bu yetene\u011fi ne kadar iyi uygulad\u0131\u011f\u0131n\u0131 g\u00f6zlemlediniz?"
 }

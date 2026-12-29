@@ -6699,5 +6699,14 @@
     "Sessions that depend on this session": "Sessions que depenen d'aquesta sessió",
     "Delete from group": "Dóna de baixa al grup",
     "Remove moderator": "Dóna de baixa com a moderador",
-    "User updated to reader": "Usuari convertit a lector"
+    "User updated to reader": "Usuari convertit a lector",
+    "Recipient details": "Dades del beneficiari",
+    "Skill acquired at": "Compet\u00e8ncia assolida el",
+    "Change acquired level": "Canviar nivell adquirit",
+    "New comment": "Nou comentari",
+    "No level acquired yet": "Encara no s'ha adquirit cap nivell",
+    "Export badge": "Exporta escut",
+    "Issued badge information": "Informaci\u00f3 de l'escut em\u00e8s",
+    "Share with your friends": "Comparteix amb els teus amics",
+    "On a grade of 1 to 10, how well did you observe that this person could put this skill in practice?": "En una valoraci\u00f3 de l'1 al 10 \u00bfQu\u00e8 tan b\u00e9 s'observa que aquesta persona podria posar aquesta compet\u00e8ncia en pr\u00e0ctica?"
 }

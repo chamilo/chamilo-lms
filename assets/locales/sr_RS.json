@@ -6699,5 +6699,14 @@
     "Sessions that depend on this session": "Sesije koje zavise od ove sesije",
     "Delete from group": "Obriši iz grupe",
     "Remove moderator": "Ukloni moderatora",
-    "User updated to reader": "Korisnik je ažuriran na čitaoca"
+    "User updated to reader": "Korisnik je ažuriran na čitaoca",
+    "Recipient details": "Detalji primaoca",
+    "Skill acquired at": "Ve\u0161tina ste\u010dena na",
+    "Change acquired level": "Promeni ste\u010deni nivo",
+    "New comment": "Novi komentar",
+    "No level acquired yet": "Jo\u0161 uvek nije ste\u010den nivo",
+    "Export badge": "Izvezi zna\u010dku",
+    "Issued badge information": "Informacije o izdatoj zna\u010dki",
+    "Share with your friends": "Podeli sa prijateljima",
+    "On a grade of 1 to 10, how well did you observe that this person could put this skill in practice?": "Na skali od 1 do 10, koliko dobro ste primetili da je ova osoba mogla primeniti ovu ve\u0161tinu?"
 }

@@ -10,9 +10,10 @@
 
     {# Tracking meta settings (used for OpenGraph/Twitter and optional <title> override). #}
     {# Normalize values as strings and trim spaces to prevent rendering empty tags. #}
-    {% set meta_title = chamilo_settings_get('tracking.meta_title')|default('')|trim %}
-    {% set meta_description = chamilo_settings_get('tracking.meta_description')|default('')|trim %}
-    {% set meta_image_path = chamilo_settings_get('tracking.meta_image_path')|default('')|trim %}
+    {# A page can give its own ones in page_meta. #}
+    {% set meta_title = page_meta.title|default(chamilo_settings_get('tracking.meta_title'))|default('')|trim %}
+    {% set meta_description = page_meta.description|default(chamilo_settings_get('tracking.meta_description'))|default('')|trim %}
+    {% set meta_image_path = page_meta.image|default(chamilo_settings_get('tracking.meta_image_path'))|default('')|trim %}
     {% set meta_twitter_site = chamilo_settings_get('tracking.meta_twitter_site')|default('')|trim %}
     {% set meta_twitter_creator = chamilo_settings_get('tracking.meta_twitter_creator')|default('')|trim %}
 

@@ -230,6 +230,25 @@ final class ExerciseAccessControlTest extends KernelTestCase
         );
     }
 
+    /**
+     * A learner of a session only may not open the base course, so the link must carry the session of the attempt.
+     */
+    public function testTheCorrectionEmailLinksToTheSessionOfTheAttempt(): void
+    {
+        $sid = $this->session();
+        $exe = $this->attempt(1, $this->quiz(1), $sid);
+        Container::$twig = self::getContainer()->get('twig');
+        ChamiloSession::write('_user', api_get_user_info((int) $this->getUser('admin')->getId()));
+        ChamiloSession::write('_course', api_get_course_info_by_id(1));
+        ChamiloSession::write('_real_cid', 1);
+        ChamiloSession::write('sid', 0);
+
+        $message = ExerciseLib::getEmailContentForAttempt($exe)['message'];
+
+        $this->assertStringContainsString('sid='.$sid, $message);
+        $this->assertStringNotContainsString('sid=0', $message);
+    }
+
     public function testExerciseOfAnotherCourseIsRejected(): void
     {
         $quiz = $this->quiz(2);

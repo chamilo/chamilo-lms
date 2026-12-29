@@ -15,9 +15,9 @@ use Fhaculty\Graph\Graph;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 
 /**
- * Graphviz is optional: without it, the requirements of a course or session are still listed.
+ * The requirements of a course or session, with the diagram the browser draws from them.
  */
-final class SequenceGraphFallbackTest extends AbstractApiTest
+final class SequenceDiagramTest extends AbstractApiTest
 {
     use ChamiloTestTrait;
 
@@ -35,7 +35,7 @@ final class SequenceGraphFallbackTest extends AbstractApiTest
         parent::tearDown();
     }
 
-    public function testTheCourseRequirementsAreListedWithoutGraphviz(): void
+    public function testTheCourseRequirementsAreListedWithTheirDiagram(): void
     {
         $first = $this->createCourse('Sequence first');
         $second = $this->createCourse('Sequence second');
@@ -44,12 +44,13 @@ final class SequenceGraphFallbackTest extends AbstractApiTest
 
         $data = $this->read($student, '/course/'.$second->getId().'/next-course');
 
-        $this->assertNull($data['graph']);
+        $this->assertSame([[(int) $first->getId(), (int) $second->getId()]], $data['graph']['edges']);
+        $this->assertEqualsCanonicalizing([(int) $first->getId(), (int) $second->getId()], array_column($data['graph']['nodes'], 'id'));
         $this->assertNotEmpty($data['sequenceList']);
         $this->assertFalse($data['allowSubscription']);
     }
 
-    public function testTheSessionRequirementsAreListedWithoutGraphviz(): void
+    public function testTheSessionRequirementsAreListedWithTheirDiagram(): void
     {
         $first = $this->createSession('Sequence first session');
         $second = $this->createSession('Sequence second session');
@@ -58,7 +59,8 @@ final class SequenceGraphFallbackTest extends AbstractApiTest
 
         $data = $this->read($student, '/sessions/'.$second->getId().'/next-session');
 
-        $this->assertNull($data['graph']);
+        $this->assertSame([[(int) $first->getId(), (int) $second->getId()]], $data['graph']['edges']);
+        $this->assertEqualsCanonicalizing([(int) $first->getId(), (int) $second->getId()], array_column($data['graph']['nodes'], 'id'));
         $this->assertNotEmpty($data['requirements']);
     }
 
@@ -67,7 +69,7 @@ final class SequenceGraphFallbackTest extends AbstractApiTest
         $em = $this->getEntityManager();
         $graph = new Graph();
         $graph->createVertex($firstId)->createEdgeTo($graph->createVertex($secondId));
-        $sequence = (new Sequence())->setTitle('Sequence without Graphviz')->setGraphAndSerialize($graph);
+        $sequence = (new Sequence())->setTitle('Sequence with a diagram')->setGraphAndSerialize($graph);
         $em->persist($sequence);
         foreach ([$firstId, $secondId] as $resourceId) {
             $em->persist((new SequenceResource())->setSequence($sequence)->setResourceId($resourceId)->setType($type));
@@ -83,8 +85,6 @@ final class SequenceGraphFallbackTest extends AbstractApiTest
         $client = self::createClient()->getKernelBrowser();
         $client->loginUser($client->getContainer()->get('doctrine')->getRepository(User::class)->find($user->getId()));
 
-        // Where "dot" cannot be found, as on a server without Graphviz.
-        putenv('PATH=/nonexistent');
         $client->request('GET', $url);
         $response = $client->getResponse();
 

@@ -515,7 +515,7 @@ function openSessionRequirementModal() {
     v-if="!requirementStatusLoading && isSessionLocked"
     v-model="showRequirementModal"
     :course-id="null"
-    :graph-image="sessionRequirementStatus.graphImage.value"
+    :graph="sessionRequirementStatus.graph.value"
     :requirements="[
       ...(sessionRequirementStatus.requirementList.value || []),
       ...(sessionRequirementStatus.dependencyList.value || []),

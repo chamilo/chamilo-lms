@@ -575,7 +575,7 @@ class SectionExport
             return 'page';
         }
 
-        if ('file' === $filetype) {
+        if (\in_array($filetype, ['file', 'html'], true)) {
             return 'resource';
         }
 

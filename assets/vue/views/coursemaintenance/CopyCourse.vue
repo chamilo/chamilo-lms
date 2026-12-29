@@ -68,13 +68,7 @@
             value="select_items"
           />
 
-          <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <BaseCheckbox
-              id="copy-include-users"
-              v-model="includeUsers"
-              name="include_users"
-              :label="t('Include users (enrollments)')"
-            />
+          <div class="mt-4">
             <BaseCheckbox
               id="copy-reset-dates"
               v-model="resetDates"
@@ -244,7 +238,6 @@ const notice = ref("")
 const courses = ref([]) // [{ id, code, title, ... }]
 const sourceCourseId = ref("") // string|number
 const copyOption = ref("full_copy") // 'full_copy' | 'select_items'
-const includeUsers = ref(false)
 const resetDates = ref(true)
 const sameFileNameOption = ref(2) // 1/2/3
 
@@ -270,7 +263,6 @@ async function bootstrap() {
     const data = await svc.getCopyOptions(node.value)
     courses.value = Array.isArray(data.courses) ? data.courses : []
     copyOption.value = data?.defaults?.copyOption || "full_copy"
-    includeUsers.value = !!data?.defaults?.includeUsers
     resetDates.value = data?.defaults?.resetDates ?? true
     sameFileNameOption.value =
       typeof data?.defaults?.sameFileNameOption !== "undefined" ? data.defaults.sameFileNameOption : 2
@@ -296,7 +288,6 @@ const courseOptions = computed(() =>
 function resetAll() {
   sourceCourseId.value = ""
   copyOption.value = "full_copy"
-  includeUsers.value = false
   resetDates.value = true
   sameFileNameOption.value = 2
   selections.value = {}
@@ -336,7 +327,6 @@ async function doCopy() {
     const payload = {
       sourceCourseId: sourceCourseId.value,
       copyOption: copyOption.value,
-      includeUsers: !!includeUsers.value,
       resetDates: !!resetDates.value,
       sameFileNameOption: sameFileNameOption.value,
       resources: selections.value,

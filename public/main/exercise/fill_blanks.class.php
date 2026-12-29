@@ -766,9 +766,10 @@ class FillBlanks extends Question
                 if ('' != $studentAnswer && isset($listMenu[0])) {
                     // First item is always the correct one.
                     $item = $listMenu[0];
-                    if ($caseInsensitive) {
+                    if ($caseInsensitive && $fromDatabase) {
                         $item = api_strtolower($item);
                     }
+                    // The form sends the hash of the option as it is written, whatever its case.
                     $item = $fromDatabase ? self::decodeApostrophes($item) : sha1($item);
                     if ($item === $studentAnswer) {
                         $result = true;

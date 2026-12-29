@@ -19,9 +19,10 @@ import Message from "primevue/message"
 import { computed } from "vue"
 
 const props = defineProps({
+  // Without a type, a "filled" message uses the info colour and a "card" has a gray border.
   type: {
     type: String,
-    required: true,
+    default: null,
     validator: (value) => ["success", "info", "warning", "danger"].includes(value),
   },
   // "filled": solid theme colour, for notices inside a page;
@@ -37,5 +38,11 @@ const props = defineProps({
   },
 })
 
-const severity = computed(() => ({ warning: "warn", danger: "error" })[props.type] ?? props.type)
+const severity = computed(() => {
+  if (!props.type) {
+    return "card" === props.variant ? null : "info"
+  }
+
+  return { warning: "warn", danger: "error" }[props.type] ?? props.type
+})
 </script>

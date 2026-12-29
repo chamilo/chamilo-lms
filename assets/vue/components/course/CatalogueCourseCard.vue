@@ -331,7 +331,7 @@ const hasCatalogueDescription = computed(() => {
   return catalogueDescriptions.value.length > 0
 })
 
-const { isLocked, hasRequirements, requirementList, graphImage, fetchStatus } = useCourseRequirementStatus(
+const { isLocked, hasRequirements, requirementList, graph, fetchStatus } = useCourseRequirementStatus(
   localCourse.value.id,
   localCourse.value.sessionId || 0,
 )
@@ -613,7 +613,7 @@ onMounted(() => {
   <CatalogueRequirementModal
     v-model="showDependenciesModal"
     :course-id="localCourse.id"
-    :graph-image="graphImage"
+    :graph="graph"
     :requirements="requirementList"
     :session-id="localCourse.sessionId || 0"
   />

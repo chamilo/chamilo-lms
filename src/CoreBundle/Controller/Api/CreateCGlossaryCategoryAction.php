@@ -6,8 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Controller\Api;
 
-use Chamilo\CoreBundle\Entity\Course;
-use Chamilo\CoreBundle\Entity\Session;
+use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CourseBundle\Entity\CGlossaryCategory;
 use Chamilo\CourseBundle\Repository\CGlossaryCategoryRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -20,25 +19,20 @@ final class CreateCGlossaryCategoryAction
         Request $request,
         CGlossaryCategoryRepository $repository,
         EntityManagerInterface $entityManager,
+        CidReqHelper $cidReqHelper,
     ): CGlossaryCategory {
         $data = json_decode((string) $request->getContent(), true) ?: [];
         $title = trim(strip_tags((string) ($data['title'] ?? '')));
-        $courseId = $request->query->getInt('cid', (int) ($data['cid'] ?? 0));
-        $sessionId = max(0, $request->query->getInt('sid', (int) ($data['sid'] ?? 0)));
 
         if ('' === $title) {
             throw new BadRequestHttpException('Category title is required.');
         }
 
-        $course = $courseId > 0 ? $entityManager->find(Course::class, $courseId) : null;
-        $session = $sessionId > 0 ? $entityManager->find(Session::class, $sessionId) : null;
-
-        if (!$course instanceof Course) {
-            throw new BadRequestHttpException('Course not found.');
-        }
-        if ($sessionId > 0 && !$session instanceof Session) {
-            throw new BadRequestHttpException('Session not found.');
-        }
+        // The course and session come from the context that authorized the request (the
+        // ROLE_CURRENT_COURSE_TEACHER/SESSION_TEACHER check), never from the query or the body:
+        // either one lets the caller name a course they do not teach.
+        $course = $cidReqHelper->requireDoctrineCourseEntity();
+        $session = $cidReqHelper->getDoctrineSessionEntity();
 
         $existing = $repository->getResourcesByCourse($course, $session)
             ->andWhere('resource.title = :title')

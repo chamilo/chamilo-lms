@@ -257,6 +257,7 @@
 </template>
 
 <script setup>
+import DOMPurify from "dompurify"
 import { computed, onMounted, ref } from "vue"
 import { useRoute, useRouter } from "vue-router"
 import { useI18n } from "vue-i18n"
@@ -1213,6 +1214,15 @@ function sanitizeSvg(rawSvg) {
   }
 }
 
+/**
+ * sanitizeSvg() filters as XML, but this markup is rendered later through v-html, which uses the
+ * browser's HTML parser - a different parsing model. XML comments and processing instructions
+ * survive the XML filter unchanged, but the HTML parser can close a "<!--...-->" comment early
+ * (e.g. on "<!-->"), exposing markup the XML pass considered inert as live, executable tags: a
+ * classic mutation-XSS (mXSS) bypass. DOMPurify's SVG profile sanitizes using that same HTML
+ * parsing model, so the content is safe for the parser that will actually render it, instead of
+ * only for the one that filtered it.
+ */
 function extractSvgInnerMarkup(svgMarkup) {
   const value = String(svgMarkup || "").trim()
 
@@ -1228,10 +1238,12 @@ function extractSvgInnerMarkup(svgMarkup) {
       return ""
     }
 
-    return [...svg.childNodes]
+    const inner = [...svg.childNodes]
       .filter((node) => node.nodeName.toLowerCase() !== "title")
       .map((node) => new XMLSerializer().serializeToString(node))
       .join("\n")
+
+    return DOMPurify.sanitize(inner, { USE_PROFILES: { svg: true, svgFilters: true } })
   } catch {
     return ""
   }

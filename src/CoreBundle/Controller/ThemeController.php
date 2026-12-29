@@ -9,6 +9,7 @@ namespace Chamilo\CoreBundle\Controller;
 use Chamilo\CoreBundle\Helpers\PaletteFile;
 use Chamilo\CoreBundle\Helpers\ThemeHelper;
 use DateTimeImmutable;
+use enshrined\svgSanitize\Sanitizer as SvgSanitizer;
 use InvalidArgumentException;
 use League\Flysystem\FilesystemOperator;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -272,6 +273,7 @@ class ThemeController extends AbstractController
         #[Autowire(service: 'oneup_flysystem.themes_filesystem')]
         FilesystemOperator $fs
     ): JsonResponse {
+        $this->assertActiveTheme($slug);
         $map = [
             'header_svg' => 'images/header-logo.svg',
             'header_png' => 'images/header-logo.png',
@@ -306,8 +308,12 @@ class ThemeController extends AbstractController
 
                     continue;
                 }
-                $content = @file_get_contents($file->getPathname()) ?: '';
-                $content = $this->sanitizeSvg($content);
+                $content = $this->sanitizeSvg(@file_get_contents($file->getPathname()) ?: '');
+                if (null === $content) {
+                    $results[$field] = 'invalid_image';
+
+                    continue;
+                }
                 $this->ensureDir($fs, $slug.'/images');
                 $fs->write($slug.'/'.$relativePath, $content);
                 $results[$field] = 'uploaded';
@@ -365,6 +371,7 @@ class ThemeController extends AbstractController
         #[Autowire(service: 'oneup_flysystem.themes_filesystem')]
         FilesystemOperator $fs
     ): JsonResponse {
+        $this->assertActiveTheme($slug);
         $map = [
             'header_svg' => 'images/header-logo.svg',
             'header_png' => 'images/header-logo.png',
@@ -642,12 +649,12 @@ class ThemeController extends AbstractController
         }
     }
 
-    private function sanitizeSvg(string $svg): string
+    private function sanitizeSvg(string $svg): ?string
     {
-        $svg = preg_replace('#<script[^>]*>.*?</script>#is', '', $svg) ?? $svg;
-        $svg = preg_replace('/ on\w+="[^"]*"/i', '', $svg) ?? $svg;
-        $svg = preg_replace("/ on\\w+='[^']*'/i", '', $svg) ?? $svg;
+        $sanitizer = new SvgSanitizer();
+        $sanitizer->removeRemoteReferences(true);
+        $clean = $sanitizer->sanitize($svg);
 
-        return preg_replace('/xlink:href=["\']\s*javascript:[^"\']*["\']/i', 'xlink:href="#"', $svg) ?? $svg;
+        return \is_string($clean) && '' !== trim($clean) ? $clean : null;
     }
 }

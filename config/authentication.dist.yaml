@@ -150,6 +150,8 @@ parameters:
                     lastname: 'sn'
                     email: 'mail'
                     locale: null
+                    # A role read from an LDAP attribute may only be ROLE_STUDENT or ROLE_TEACHER, other values
+                    # are ignored. A hardcoded "=ROLE_..." value is used as written.
                     role: null
                     phone: null
                     active: null

@@ -30,7 +30,7 @@ use const PHP_URL_PATH;
  * Toggle via environment variables (see config/packages/chamilo_ids.yaml):
  *   IDS_ENABLED=true|false           (default true)
  *   IDS_BLOCK=true|false             (default false – log-only)
- *   IDS_SECURITY_HEADERS=true|false  (default true)
+ *   IDS_SECURITY_HEADERS=true|false  (default false)
  *
  * NOTE: Request bodies are intentionally NOT scanned to avoid false positives from
  * rich-text editors (CKEditor) that legitimately produce HTML/JS in course content.

@@ -189,6 +189,8 @@ final class SurveyQuestionApiTest extends AbstractApiTest
         $session = $em->find(Session::class, $session->getId());
         $course = $em->find(Course::class, $f['course']->getId());
         $course->setVisibility(Course::REGISTERED);
+        // A new session ends at once by default, which makes it read-only for its coaches.
+        $session->setAccessEndDate(new DateTime('+1 day'))->setCoachAccessEndDate(new DateTime('+1 day'));
         $session->addCourse($course);
         $session->addUserInCourse(Session::COURSE_COACH, $em->find(User::class, $coach->getId()), $course);
         $em->flush();
@@ -203,6 +205,15 @@ final class SurveyQuestionApiTest extends AbstractApiTest
         $this->setting('survey.extend_rights_for_coach_on_survey', 'true');
         $allowed = $this->send($f, $coach, 'POST', $url, $payload);
         $this->assertSame(201, $allowed['status'], json_encode($allowed['data']));
+
+        // Once the session has ended it is read-only for the coach.
+        $em = $this->getEntityManager();
+        $em->find(Session::class, $session->getId())
+            ->setAccessEndDate(new DateTime('-1 day'))
+            ->setCoachAccessEndDate(new DateTime('-1 day'))
+        ;
+        $em->flush();
+        $this->assertSame(403, $this->send($f, $coach, 'POST', $url, $payload)['status']);
     }
 
     public function testMeetingPollsHiddenAndAnsweredSurveysCannotBeEdited(): void

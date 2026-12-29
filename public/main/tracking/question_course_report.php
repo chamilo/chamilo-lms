@@ -9,12 +9,6 @@ require_once __DIR__.'/../inc/global.inc.php';
 
 $this_section = 'session_my_space';
 
-$allow = Tracking::isAllowToTrack(api_get_session_id());
-
-if (!$allow) {
-    api_not_allowed(true);
-}
-
 $export_to_xls = false;
 if (isset($_GET['export'])) {
     $export_to_xls = true;
@@ -44,8 +38,49 @@ function load_courses() {
 
 $session_id = isset($_REQUEST['session_id']) ? (int) $_REQUEST['session_id'] : null;
 
+/**
+ * isAllowToTrack() deliberately keeps HRM access broad (other tracking pages narrow it to a
+ * specific course/session afterwards, see total_time.php's own
+ * CourseManager::get_courses_followed_by_hrm() check). When a session is requested, a non-admin
+ * HRM must actually follow it; every other role (admin, session admin, coach, tutor, course
+ * admin) is already correctly scoped by isAllowToTrack() itself. api_hrm_can_access_all_session_
+ * content() is NOT used here: that setting only widens which COURSES an HRM reaches through a
+ * session they already follow (see total_time.php), it does not let them bypass following the
+ * session in the first place. Outside a session ($id empty), this page falls back to the
+ * course-level HRM check below ($hrmCourseCodeList), so there is nothing to validate here yet.
+ */
+$isSessionTrackable = static function (?int $id): bool {
+    if (empty($id)) {
+        return true;
+    }
+    if (!Tracking::isAllowToTrack($id)) {
+        return false;
+    }
+    if (api_is_hrm() && !api_is_platform_admin()) {
+        return [] !== SessionManager::getSessionFollowedByDrh(api_get_user_id(), $id);
+    }
+
+    return true;
+};
+
+if (!$isSessionTrackable($session_id)) {
+    api_not_allowed(true);
+}
+
+$isWideScopeUser = api_is_platform_admin();
+$isHrmUser = api_is_hrm() && !$isWideScopeUser;
+$hrmCourseCodeList = $isHrmUser ? array_keys(CourseManager::get_courses_followed_by_hrm(api_get_user_id())) : [];
+
 if (empty($session_id)) {
-    $temp_course_list = CourseManager::get_courses_list();
+    // Outside a session, a non-admin user may only pick a course they actually teach or, for
+    // HRM, actually follow (CourseManager::get_courses_followed_by_hrm(), same as total_time.php).
+    if ($isWideScopeUser) {
+        $temp_course_list = CourseManager::get_courses_list();
+    } elseif ($isHrmUser) {
+        $temp_course_list = array_map(static fn (string $code): array => ['code' => $code], $hrmCourseCodeList);
+    } else {
+        $temp_course_list = CourseManager::get_courses_list_by_user_id(api_get_user_id());
+    }
 } else {
     $temp_course_list = SessionManager::get_course_list_by_session_id($session_id);
 }
@@ -55,8 +90,11 @@ foreach ($temp_course_list as $temp_course_item) {
     $course_select_list[$temp_course_item['code']] = $course_item['title'];
 }
 
-// Get session list
-$session_list = SessionManager::get_sessions_list([], ['title']);
+// Get session list: only sessions the current user is allowed to manage/track.
+$session_list = array_values(array_filter(
+    SessionManager::getSessionsForAdmin(api_get_user_id()),
+    static fn (array $item): bool => $isSessionTrackable((int) $item['id'])
+));
 
 $my_session_list = [];
 $my_session_list[0] = get_lang('none');
@@ -102,6 +140,25 @@ if (empty($course_code)) {
 $form->setDefaults(['course_code' => (string) $course_code]);
 
 $course_info = api_get_course_info($course_code);
+
+// The selected course must be one this user actually teaches or (for HRM) follows, or belong to
+// a session already validated above, so a general coach of one session -- or an HRM allowed to
+// see all session content -- cannot read an unrelated course's stats by only changing course_code.
+if (!empty($course_info['real_id']) && !$isWideScopeUser) {
+    $courseId = (int) $course_info['real_id'];
+    $isOwnCourse = CourseManager::isCourseTeacher(api_get_user_id(), $courseId);
+    if (!$isOwnCourse && $isHrmUser && empty($session_id)) {
+        $isOwnCourse = in_array((string) $course_code, $hrmCourseCodeList, true);
+    }
+    if (!$isOwnCourse && !empty($session_id)) {
+        $sessionCourseIds = array_column(SessionManager::get_course_list_by_session_id($session_id), 'real_id');
+        $isOwnCourse = in_array($courseId, $sessionCourseIds, true);
+    }
+    if (!$isOwnCourse) {
+        api_not_allowed(true);
+    }
+}
+
 $main_question_list = [];
 
 if (!empty($course_info)) {

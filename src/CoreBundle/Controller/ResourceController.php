@@ -800,10 +800,11 @@ class ResourceController extends AbstractResourceController implements CourseCon
         $isMessageAttachment = 'message_attachments' === $resourceNode->getResourceType()?->getTitle()
             || 'message_attachments' === (string) $request->attributes->get('type');
 
-        // Same for the files learners submit to an assignment, or attach to its comments.
+        // Same for the files learners submit to an assignment or attach to its comments,
+        // and for the files they share through the dropbox, the forum and the portfolio.
         $isAssignmentFile = \in_array(
             $resourceNode->getResourceType()?->getTitle(),
-            ['assignments', 'assignments_comments'],
+            ['assignments', 'assignments_comments', 'dropbox', 'forum_attachments', 'portfolio_items', 'portfolio_comments'],
             true
         );
 

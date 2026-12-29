@@ -41848,3 +41848,51 @@ msgstr "Please select the parent URL."
 
 msgid "The color themes are created and managed on the %s page."
 msgstr "The color themes are created and managed on the %s page."
+
+msgid "Common files"
+msgstr "Common files"
+
+msgid "Delete the common file %s? The contents that use it will no longer show this image or this link."
+msgstr "Delete the common file %s? The contents that use it will no longer show this image or this link."
+
+msgid "Every file added here is public: anyone who knows its address can open it, even without logging in. No access right protects it. Do not put any confidential document or personal data here."
+msgstr "Every file added here is public: anyone who knows its address can open it, even without logging in. No access right protects it. Do not put any confidential document or personal data here."
+
+msgid "No common file yet"
+msgstr "No common file yet"
+
+msgid "Please select a file."
+msgstr "Please select a file."
+
+msgid "Public files of this site, managed by its administrators. Anyone who knows their address can open them."
+msgstr "Public files of this site, managed by its administrators. Anyone who knows their address can open them."
+
+msgid "The address has been copied"
+msgstr "The address has been copied"
+
+msgid "The file has been added"
+msgstr "The file has been added"
+
+msgid "The file has been replaced"
+msgstr "The file has been replaced"
+
+msgid "The new file keeps the same address, so every content that uses this file shows the new one."
+msgstr "The new file keeps the same address, so every content that uses this file shows the new one."
+
+msgid "This file will be public: anyone who knows its address can open it, even without logging in."
+msgstr "This file will be public: anyone who knows its address can open it, even without logging in."
+
+msgid "Add a file"
+msgstr "Add a file"
+
+msgid "Allowed types: %s"
+msgstr "Allowed types: %s"
+
+msgid "Copy the address"
+msgstr "Copy the address"
+
+msgid "Replace the file"
+msgstr "Replace the file"
+
+msgid "These files are public"
+msgstr "These files are public"

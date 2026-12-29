@@ -125,6 +125,12 @@ export default {
       component: () => import("../views/admin/SystemUpdate.vue"),
     },
     {
+      name: "AdminCommonFiles",
+      path: "common-files",
+      meta: { requiresAdmin: true, showBreadcrumb: true, breadcrumb: "Common files" },
+      component: () => import("../views/admin/AdminCommonFiles.vue"),
+    },
+    {
       name: "AdminSessionList",
       path: "session-list",
       meta: { requiresAdmin: true, requiresSessionAdmin: true, showBreadcrumb: true, breadcrumb: "Session list" },

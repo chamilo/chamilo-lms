@@ -2,7 +2,7 @@
 
 /* See license terms in /license.txt */
 
-use Chamilo\CoreBundle\Component\Mpdf\SafeMpdfHttpClient;
+use Chamilo\CoreBundle\Component\Mpdf\SafeMpdf;
 use Chamilo\CoreBundle\Framework\Container;
 use Masterminds\HTML5;
 use Mpdf\HTMLParserMode;
@@ -89,7 +89,7 @@ class PDF
         }
         // SSRF protection: route mPDF's remote asset fetches through an
         // IP-filtered HTTP client (blocks loopback/private/reserved/metadata).
-        $this->pdf = new Mpdf($params, SafeMpdfHttpClient::container());
+        $this->pdf = new SafeMpdf($params);
     }
 
     /**

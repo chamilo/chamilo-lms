@@ -1,6 +1,8 @@
 {
     "format": 1,
     "remove": [
+        "public/plugin/GradingElectronic/download.php",
+        "public/plugin/GradingElectronic/generate.php",
         "config/jwt-test/private-test.pem",
         "config/jwt-test/public-test.pem",
         "public/main/course_copy/copy_course_session_selected.php",

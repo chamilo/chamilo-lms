@@ -7,8 +7,10 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Security\Authorization;
 
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Settings\SettingsManager;
+use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
 use Symfony\Component\Security\Core\Role\RoleHierarchyInterface;
 
 use const COURSEMANAGER;
@@ -37,9 +39,11 @@ use const STUDENT;
 final class LoginAsAuthorizationChecker
 {
     public function __construct(
+        private readonly AccessUrlScopeHelper $accessUrlScope,
         private readonly SettingsManager $settingsManager,
         private readonly UserRepository $userRepository,
         private readonly RoleHierarchyInterface $roleHierarchy,
+        private readonly AccessUrlHelper $accessUrlHelper,
     ) {}
 
     /**
@@ -54,12 +58,14 @@ final class LoginAsAuthorizationChecker
 
         // Rule 2: target is a platform admin -> require global-admin-edits-admin policy.
         if ($this->isPlatformAdmin($target)) {
-            return $this->globalAdminCanEditAdmin($impersonator, $target);
+            return $this->globalAdminCanEditAdmin($impersonator, $target)
+                && $this->isInAdminUrlScope($impersonator, $target);
         }
 
-        // Rule 3: impersonator is a platform admin -> may impersonate any non-admin target.
+        // Rule 3: impersonator is a platform admin -> may impersonate any non-admin target
+        // of the access URLs they manage.
         if ($this->isPlatformAdmin($impersonator)) {
-            return true;
+            return $this->isInAdminUrlScope($impersonator, $target);
         }
 
         // Rule 4: session administrator path.
@@ -119,6 +125,14 @@ final class LoginAsAuthorizationChecker
         }
 
         return !$this->isGlobalPlatformAdmin($target);
+    }
+
+    /**
+     * With several access URLs, an administrator may only log in as the users they may edit.
+     */
+    private function isInAdminUrlScope(User $impersonator, User $target): bool
+    {
+        return !$this->accessUrlHelper->isMultiple() || $this->accessUrlScope->canEditUser($impersonator, $target);
     }
 
     /**

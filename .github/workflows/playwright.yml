@@ -77,6 +77,9 @@ on:
             - '.agents/**'
     workflow_dispatch:
 
+permissions:
+    contents: read
+
 # Cancel a still-running job when a newer commit lands on the same branch.
 # On master, a run that has started always finishes, but only the newest waiting run
 # is kept: GitHub cancels the older ones, so some commits there get no result.

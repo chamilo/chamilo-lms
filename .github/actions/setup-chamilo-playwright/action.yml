@@ -46,9 +46,12 @@ runs:
               if [ "$PHP_VERSION" = "8.5" ]; then
                 OPCACHE_PACKAGE=""
               fi
-              # The steps of https://packages.sury.org/php/README.txt
+              # The steps of https://packages.sury.org/php/README.txt, plus a check of
+              # the keyring, which is installed as root. When it changes, review the
+              # new package before updating its hash here and in CONTRIBUTING.md.
               . /etc/os-release
               curl -fsSLo /tmp/debsuryorg-archive-keyring.deb https://packages.sury.org/debsuryorg-archive-keyring.deb
+              echo "7511384559c9ddf1d5ce5f60be429ae9d4e7d01d9480d6f1b7a30c0810cf8b60  /tmp/debsuryorg-archive-keyring.deb" | sha256sum -c -
               sudo dpkg -i /tmp/debsuryorg-archive-keyring.deb
               sudo tee /etc/apt/sources.list.d/php.sources > /dev/null <<EOF
               Types: deb

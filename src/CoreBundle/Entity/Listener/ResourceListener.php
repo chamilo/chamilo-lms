@@ -310,6 +310,10 @@ class ResourceListener
         // target a foreign course (IDOR).
         $this->normalizeSingleLinkContextFromSession($resource, $em);
 
+        if ($resource instanceof CCalendarEvent) {
+            $this->assertEventParentNode($resource, $parentNode, $em);
+        }
+
         BaseResourceFileAction::setLinks($resource, $em);
 
         // Upload File was set in BaseResourceFileAction.php
@@ -481,6 +485,34 @@ class ResourceListener
         if (null === $courseNode || !str_starts_with((string) $parentNode?->getPath(), (string) $courseNode->getPath())) {
             throw new AccessDeniedHttpException('The parent resource node does not belong to the current course.');
         }
+    }
+
+    /**
+     * An event sent to the API hangs from the node of its author, as the agenda form does, or from the
+     * tree of one of the courses in its links, which CCalendarEventVoter already checked.
+     */
+    private function assertEventParentNode(CCalendarEvent $event, ?ResourceNode $parentNode, ObjectManager $em): void
+    {
+        // An event that the code creates (for an assignment, an announcement) names its parent resource.
+        $request = $this->request->getMainRequest();
+        if (null !== $event->getParent() || null === $request || !str_starts_with($request->getPathInfo(), '/api/')) {
+            return;
+        }
+
+        $user = $this->security->getUser();
+        if ($user instanceof User && $parentNode?->getId() === $user->getResourceNode()?->getId()) {
+            return;
+        }
+
+        foreach ($event->getResourceLinkArray() as $link) {
+            $courseNode = empty($link['cid']) ? null : $em->find(Course::class, (int) $link['cid'])?->getResourceNode();
+
+            if (null !== $courseNode && str_starts_with((string) $parentNode?->getPath(), (string) $courseNode->getPath())) {
+                return;
+            }
+        }
+
+        throw new AccessDeniedHttpException('The parent resource node does not belong to a course of the event.');
     }
 
     /**

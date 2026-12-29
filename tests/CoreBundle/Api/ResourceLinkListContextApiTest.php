@@ -13,6 +13,7 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CourseBundle\Entity\CAttendance;
+use Chamilo\CourseBundle\Entity\CCalendarEvent;
 use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Entity\CLinkCategory;
 use Chamilo\CourseBundle\Entity\CStudentPublication;
@@ -20,6 +21,7 @@ use Chamilo\CourseBundle\Repository\CDocumentRepository;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 use Closure;
+use DateTime;
 
 /**
  * The resource links sent in a request body decide where a resource becomes visible, so they
@@ -248,6 +250,106 @@ final class ResourceLinkListContextApiTest extends AbstractApiTest
             ]);
             $this->assertResponseStatusCodeSame($status);
         }
+    }
+
+    public function testAnEventNeedsRightsInTheCourseThatReceivesIt(): void
+    {
+        [$teacher, $course, $foreignCourse] = $this->createTeacherOfOneCourse('agenda');
+        $courseId = (int) $course->getId();
+        $foreignId = (int) $foreignCourse->getId();
+        $ownNodeId = (int) $teacher->getResourceNode()->getId();
+        $foreignNodeId = (int) $foreignCourse->getResourceNode()->getId();
+
+        $this->postEvent($teacher, $course, [['cid' => $courseId, 'visibility' => 2]], $ownNodeId);
+        $this->assertResponseStatusCodeSame(201);
+
+        // The check and the link must read the same entry, whatever its key is.
+        $this->postEvent($teacher, $foreignCourse, [5 => ['cid' => $courseId, 'visibility' => 2]], $ownNodeId);
+        $this->assertResponseStatusCodeSame(403);
+        $this->postEvent($teacher, $foreignCourse, [5 => ['visibility' => 2]], $ownNodeId);
+        $this->assertResponseStatusCodeSame(403);
+
+        // An id that is not a number must not load another course than the one that was checked.
+        $this->postEvent($teacher, $course, [
+            ['cid' => $courseId, 'visibility' => 2], ['cid' => ['id' => $foreignId], 'visibility' => 2],
+        ], $ownNodeId);
+
+        $this->postEvent($teacher, $course, [['cid' => $courseId, 'visibility' => 2]], $foreignNodeId);
+        $this->assertResponseStatusCodeSame(403, 'The parent folder belongs to another course.');
+
+        $this->assertSame(0, $this->countCourseLinks(CCalendarEvent::class, $foreignCourse));
+    }
+
+    public function testAnEventIdThatIsNotANumberNeverReachesAnotherCourse(): void
+    {
+        // An array becomes 1 as an integer, so the attack needs rights in the course with that id.
+        $courseRepo = self::getContainer()->get(CourseRepository::class);
+        $firstCourse = $courseRepo->find(1) ?? $this->createCourse('RLLC first');
+        if (1 !== $firstCourse->getId()) {
+            $this->markTestSkipped('There is no course with the id 1.');
+        }
+
+        [$teacher, , $foreignCourse] = $this->createTeacherOfOneCourse('first');
+        $firstCourse->addUserAsTeacher($teacher);
+        $courseRepo->update($firstCourse);
+
+        $this->postEvent($teacher, $firstCourse, [
+            ['cid' => 1, 'visibility' => 2], ['cid' => ['id' => (int) $foreignCourse->getId()], 'visibility' => 2],
+        ], (int) $teacher->getResourceNode()->getId());
+
+        $this->assertSame(0, $this->countCourseLinks(CCalendarEvent::class, $foreignCourse));
+    }
+
+    public function testAGeneralCoachSendsAnEventToTheCoursesOfTheSessionOnly(): void
+    {
+        [, $course, $foreignCourse] = $this->createTeacherOfOneCourse('coach');
+        $coach = $this->createUser('rllc_general_coach');
+        $session = $this->createSession('RLLC coach session');
+        // A new session is read-only for its coaches until it has access dates.
+        $session
+            ->setAccessStartDate(new DateTime('-1 day'))
+            ->setAccessEndDate(new DateTime('+1 day'))
+            ->setCoachAccessStartDate(new DateTime('-1 day'))
+            ->setCoachAccessEndDate(new DateTime('+1 day'))
+        ;
+        $session->addCourse($course);
+        $session->addGeneralCoach($coach);
+        $em = $this->getEntityManager();
+        $em->persist($session);
+        $em->flush();
+        $courseId = (int) $course->getId();
+        $sessionId = (int) $session->getId();
+        $ownNodeId = (int) $coach->getResourceNode()->getId();
+        $own = ['cid' => $courseId, 'sid' => $sessionId, 'visibility' => 2];
+        $foreign = ['cid' => (int) $foreignCourse->getId(), 'visibility' => 2];
+
+        $this->postEvent($coach, $course, [$own], $ownNodeId, $sessionId);
+        $this->assertResponseStatusCodeSame(201);
+
+        foreach ([$foreign, $foreign + ['sid' => $sessionId]] as $link) {
+            $this->postEvent($coach, $course, [$own, $link], $ownNodeId, $sessionId);
+            $this->assertResponseStatusCodeSame(403);
+        }
+    }
+
+    /**
+     * @param array<int, array<string, mixed>> $links
+     */
+    private function postEvent(User $user, Course $course, array $links, int $parentNodeId, int $sessionId = 0): void
+    {
+        $this->createClientWithCredentials($this->getUserTokenFromUser($user))->request(
+            'POST',
+            '/api/c_calendar_events?cid='.$course->getId().($sessionId ? '&sid='.$sessionId : ''),
+            ['json' => [
+                'title' => 'RLLC event',
+                'content' => 'Content',
+                'startDate' => '2040-06-30T11:00',
+                'endDate' => '2040-06-30T15:00',
+                'collective' => false,
+                'parentResourceNode' => $parentNodeId,
+                'resourceLinkList' => $links,
+            ]],
+        );
     }
 
     /**

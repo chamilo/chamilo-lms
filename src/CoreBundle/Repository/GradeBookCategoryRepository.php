@@ -8,6 +8,9 @@ namespace Chamilo\CoreBundle\Repository;
 
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\GradebookCategory;
+use Chamilo\CoreBundle\Entity\GradebookCertificate;
+use Chamilo\CoreBundle\Entity\GradebookEvaluation;
+use Chamilo\CoreBundle\Entity\GradebookResult;
 use Chamilo\CoreBundle\Entity\Session;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -52,6 +55,22 @@ class GradeBookCategoryRepository extends ServiceEntityRepository
         $qb->orderBy('gc.title', 'ASC');
 
         return $qb->getQuery()->getResult();
+    }
+
+    /**
+     * Whether the learners have marks or certificates in the gradebook of the course, or of the course in the session.
+     */
+    public function hasMarksOrCertificates(Course $course, ?Session $session = null): bool
+    {
+        $categories = $this->findBy(['course' => $course, 'session' => $session]);
+        if (!$categories) {
+            return false;
+        }
+
+        $evaluations = $this->entityManager->getRepository(GradebookEvaluation::class)->findBy(['category' => $categories]);
+
+        return null !== $this->entityManager->getRepository(GradebookCertificate::class)->findOneBy(['category' => $categories])
+            || ($evaluations && null !== $this->entityManager->getRepository(GradebookResult::class)->findOneBy(['evaluation' => $evaluations]));
     }
 
     /**

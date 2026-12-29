@@ -12,7 +12,7 @@
         class="mb-4"
       >
         <h4 class="mb-2 font-semibold text-gray-90">
-          {{ section.name }}
+          {{ $t(section.name) }}
         </h4>
         <ul class="list-disc ps-5 text-sm text-gray-90">
           <li
@@ -32,16 +32,13 @@
         </ul>
       </div>
 
-      <div
-        v-if="graphImage"
-        class="mt-4 text-center"
-      >
-        <img
-          :src="graphImage"
-          alt="Graph"
-          class="max-w-full max-h-96 mx-auto rounded"
-        />
-      </div>
+      <SequenceDiagram
+        v-if="graph"
+        class="mt-4"
+        fit
+        :nodes="graph.nodes"
+        :edges="graph.edges"
+      />
     </div>
 
     <div
@@ -55,6 +52,7 @@
 
 <script setup>
 import BaseDialog from "../basecomponents/BaseDialog.vue"
+import SequenceDiagram from "../sequence/SequenceDiagram.vue"
 import { computed } from "vue"
 import { useI18n } from "vue-i18n"
 
@@ -66,7 +64,7 @@ const props = defineProps({
   sessionId: Number,
   requirements: Array,
   dependencies: Array,
-  graphImage: String,
+  graph: { type: Object, default: null },
 })
 
 const emit = defineEmits(["update:modelValue"])

@@ -6,6 +6,8 @@ declare(strict_types=1);
 
 namespace Chamilo\CourseBundle\Component\CourseCopy\Moodle\Activities;
 
+use Chamilo\CourseBundle\Component\CourseCopy\CourseArchiver;
+
 /**
  * Dumps raw quiz data (quiz, questions, answers) as JSON sidecar files under chamilo/quiz/.
  * No mapping, no transformation: we persist exactly what the builder already prepared
@@ -126,7 +128,7 @@ class QuizMetaExport extends ActivityExport
     /** Ensure directory exists (recursive). */
     private function ensureDir(string $dir): void
     {
-        if (!is_dir($dir) && !@mkdir($dir, api_get_permissions_for_new_directories(), true)) {
+        if (!is_dir($dir) && !@mkdir($dir, CourseArchiver::getDirectoryPermissions(), true)) {
             @error_log('[QuizMetaExport] ERROR mkdir failed: '.$dir);
         }
     }

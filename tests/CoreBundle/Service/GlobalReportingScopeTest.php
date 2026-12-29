@@ -115,7 +115,7 @@ final class GlobalReportingScopeTest extends KernelTestCase
 
         $s = $this->rawSession('c1');
         $this->sessionCourse($s, 1);
-        $this->sessionUser($s, $u, 0);
+        $this->sessionUser($s, $u, self::SESSION_GENERAL_COACH);
         $this->assertSame([1, 2], $this->service->getScopedCourseIds($this->ctx($u)));
 
         $v = $this->rawUser('c1b', self::TEACHER);

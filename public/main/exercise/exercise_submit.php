@@ -564,6 +564,25 @@ if (ONE_PER_PAGE == $objExercise->type) {
 
 $clock_expired_time = null;
 if (empty($exercise_stat_info)) {
+    // Only a test that the learner may see now starts an attempt. A running one goes on, so that it can end
+    // and get its result after the closing date.
+    $visibility = $objExercise->is_visible($learnpath_id, $learnpath_item_id, $learnpath_item_view_id);
+    if (empty($visibility['value']) || !api_is_allowed_to_session_edit()) {
+        Exercise::cleanSessionVariables();
+        if (in_array($origin, ['learnpath', 'embeddable'], true)) {
+            ob_start();
+            Display::$legacyTemplate = $embeddedLegacyTemplate;
+        } else {
+            Display::display_header(get_lang('Tests'));
+        }
+        echo empty($visibility['value'])
+            ? ($visibility['message'] ?? '')
+            : Display::return_message(get_lang('The session is read only'), 'warning');
+        Display::display_footer();
+
+        exit;
+    }
+
     $disable = ('true' === api_get_setting('exercise.exercises_disable_new_attempts'));
     if ($disable) {
         api_not_allowed(true);
@@ -573,6 +592,8 @@ if (empty($exercise_stat_info)) {
     $questionList = ExerciseLib::normalizeAttemptQuestionList($objExercise, $questionList);
     $total_weight = 0;
     foreach ($questionList as $question_id) {
+        // The files of an answer that a previous attempt refused do not belong to this one.
+        Session::erase('upload_answer_assets_'.$question_id);
         $objQuestionTmp = Question::read((int) $question_id);
         if ($objQuestionTmp && MEDIA_QUESTION !== (int) $objQuestionTmp->type && PAGE_BREAK !== (int) $objQuestionTmp->type) {
             $total_weight += (float) $objQuestionTmp->weighting;
@@ -1929,6 +1950,8 @@ echo '<script>
                     if (return_value.ok) {
                         $("#save_for_now_"+question_id).html(\''.
     Display::getMdiIcon(ActionIcon::SAVE_FORM, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Saved.')).'\');
+                    } else if (return_value.closed) {
+                        redirectExerciseToResult();
                     } else if (return_value.error) {
                         $("#save_for_now_"+question_id).html(\''.
     Display::getMdiIcon('alert-circle', 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Error')).'\');
@@ -2054,6 +2077,8 @@ echo '<script>
                         } else {
                             $("#save_all_response").html(\''.Display::getMdiIcon(StateIcon::COMPLETE, 'ch-tool-icon').'\');
                         }
+                    } else if (return_value.closed) {
+                        redirectExerciseToResult();
                     } else {
                         $("#save_all_response").html(\''.Display::getMdiIcon(StateIcon::INCOMPLETE, 'ch-tool-icon').'\');
                     }

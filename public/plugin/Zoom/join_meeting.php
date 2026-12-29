@@ -6,6 +6,7 @@ use Chamilo\PluginBundle\Zoom\Meeting;
 
 require_once __DIR__.'/config.php';
 
+
 api_block_anonymous_users();
 
 $course_plugin = 'zoom'; // needed in order to load the plugin lang variables
@@ -15,18 +16,36 @@ if (empty($meetingId)) {
 }
 
 $plugin = ZoomPlugin::create();
+// Looked up only by Zoom's own meetingId, never by the local sequential id: the latter is
+// enumerable (1, 2, 3, ...) and would let anyone walk through every meeting on the platform.
 /** @var Meeting|null $meeting */
 $meeting = $plugin->getMeetingRepository()->findOneBy(['meetingId' => $meetingId]);
-if (null === $meeting) {
-    $meeting = $plugin->getMeetingRepository()->find($meetingId);
-}
 if (null === $meeting) {
     api_not_allowed(true, $plugin->get_lang('MeetingNotFound'));
 }
 
 $urlExtra = '';
 if ($meeting->isCourseMeeting()) {
-    $urlExtra = $plugin->protectCourseMeeting($meeting, 'join_meeting.php');
+    // Built from the MEETING's own course/session/group - never from api_get_cidreq(), which
+    // only reflects whatever course the current request happens to be browsing.
+    $urlExtra = $plugin->getMeetingContextQuery($meeting);
+
+    // The ambient context (cid/sid/gid, resolved once by the legacy global.inc.php bootstrap
+    // from the ORIGINAL request, before this page's own code ever runs) is never trusted for
+    // authorization - userIsConferenceManager()/getStartOrJoinMeetingURL() check the meeting's
+    // own course/session explicitly below, regardless of it. But api_protect_course_script()
+    // and this page's breadcrumbs do rely on the ambient context, so a mismatch is refused here:
+    // either redirected to the meeting's own course (so the next request resolves it correctly),
+    // or denied outright if a redirect is not possible.
+    if (!$plugin->ambientContextMatchesMeeting($meeting)) {
+        if (headers_sent() || '' === $urlExtra) {
+            api_not_allowed(true);
+        }
+        header('Location: '.api_get_path(WEB_PLUGIN_PATH).'Zoom/join_meeting.php?meetingId='.$meeting->getMeetingId().'&'.$urlExtra);
+        exit;
+    }
+
+    api_protect_course_script(true);
 
     $group = $meeting->getGroup();
     if (api_is_in_group() && null !== $group) {

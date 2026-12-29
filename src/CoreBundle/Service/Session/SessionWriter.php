@@ -14,6 +14,7 @@ use Chamilo\CoreBundle\Event\AbstractEvent;
 use Chamilo\CoreBundle\Event\Events;
 use Chamilo\CoreBundle\Event\SessionDeletedEvent;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\DateTimeHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\AssetRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
@@ -313,7 +314,7 @@ final class SessionWriter
             return;
         }
 
-        $toUtc = static fn (?string $date) => api_get_utc_datetime($date, true, true);
+        $toUtc = static fn (?string $date) => DateTimeHelper::localToUtc($date);
         $session
             ->setAccessStartDate($toUtc($data->startDate))
             ->setAccessEndDate($toUtc($data->endDate))

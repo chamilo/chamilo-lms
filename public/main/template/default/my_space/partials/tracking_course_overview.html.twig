@@ -52,7 +52,7 @@
                                 {{ 'Time spent in the course'|get_lang }}
                             </p>
                             <p class="mt-1 flex items-center gap-2 text-sm font-semibold text-gray-90">
-                            <span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-info-light">
+                            <span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-support-1">
                                 <i class="mdi mdi-alarm ch-tool-icon text-primary text-base" aria-hidden="true"></i>
                             </span>
                                 <span>{{ data.time_spent }}</span>
@@ -76,7 +76,7 @@
                                     data-percent="{{ avgProgress }}"
                                     title="{{ 'Progress'|get_lang }}"
                             >
-                                <div class="flex h-full w-full items-center justify-center rounded-full border border-info-border bg-info-light">
+                                <div class="flex h-full w-full items-center justify-center rounded-full border border-primary-border bg-support-1">
                                 <span class="text-lg font-semibold text-primary">
                                     {{ avgProgress }}%
                                 </span>
@@ -93,7 +93,7 @@
                                     data-percent="{{ avgScore }}"
                                     title="{{ 'Average score in learning paths'|get_lang }}"
                             >
-                                <div class="flex h-full w-full items-center justify-center rounded-full border border-info-border bg-info-light">
+                                <div class="flex h-full w-full items-center justify-center rounded-full border border-primary-border bg-support-1">
                                 <span class="text-lg font-semibold text-primary">
                                     {{ data.avg_score == '-' ? '-' : data.avg_score ~ '%' }}
                                 </span>

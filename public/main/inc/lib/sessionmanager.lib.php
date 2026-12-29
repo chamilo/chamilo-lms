@@ -3650,19 +3650,14 @@ class SessionManager
                 true
             );
 
-            $extraFieldValue = new ExtraFieldValue('session');
             foreach ($rows as $row) {
                 if ($getOnlySessionId) {
                     $sessions[$row['id']] = $row;
                     continue;
                 }
 
-                $extraFieldImage = $extraFieldValue->get_values_by_handler_and_field_variable($row['id'], 'image');
-                $image = $imgPath;
-                if (!empty($extraFieldImage) && isset($extraFieldImage['url'])) {
-                    $image = $extraFieldImage['url'];
-                }
-                $row['image'] = $image;
+                $picture = api_get_session_entity((int) $row['id'])?->getImage();
+                $row['image'] = null === $picture ? $imgPath : Container::getAssetRepository()->getAssetUrl($picture);
                 if ('0000-00-00 00:00:00' === $row['display_start_date'] || '0000-00-00' === $row['display_start_date']) {
                     $row['display_start_date'] = null;
                 }
@@ -4486,20 +4481,27 @@ class SessionManager
     }
 
     /**
-     * Session/course subscriptions of a user as student or coach (my_space/myStudents.php).
+     * Session/course subscriptions of a user as student or coach (my_space/myStudents.php). Pass $status (e.g.
+     * Session::STUDENT) to restrict to one relation type only, for a caller that must not also match a
+     * coach/teacher relation (my_space/survey_report.php).
      *
      * @return array<int, array{session_id: int, c_id: int}>
      */
-    public static function getCourseSubscriptionsOfUser(int $userId): array
+    public static function getCourseSubscriptionsOfUser(int $userId, ?int $status = null): array
     {
-        $rows = Database::getManager()->createQueryBuilder()
+        $qb = Database::getManager()->createQueryBuilder()
             ->select('IDENTITY(scu.session) AS sessionId', 'IDENTITY(scu.course) AS courseId')
             ->from(SessionRelCourseRelUser::class, 'scu')
             ->where('IDENTITY(scu.user) = :userId')
             ->orderBy('scu.id', 'ASC')
             ->setParameter('userId', $userId)
-            ->getQuery()
-            ->getArrayResult();
+        ;
+
+        if (null !== $status) {
+            $qb->andWhere('scu.status = :status')->setParameter('status', $status);
+        }
+
+        $rows = $qb->getQuery()->getArrayResult();
 
         return array_map(
             static fn (array $row): array => ['session_id' => (int) $row['sessionId'], 'c_id' => (int) $row['courseId']],

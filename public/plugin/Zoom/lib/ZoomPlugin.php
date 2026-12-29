@@ -1053,6 +1053,9 @@ class ZoomPlugin extends Plugin
                 }
 
                 if ($meeting->isCourseMeeting()) {
+                    // Checked against the MEETING's own course/session (see
+                    // userIsConferenceManager()), never userIsCourseConferenceManager(), which
+                    // only reflects whatever course the current request happens to be browsing.
                     if ($this->userIsConferenceManager($meeting)) {
                         return $meetingInfo->start_url;
                     }
@@ -1100,9 +1103,14 @@ class ZoomPlugin extends Plugin
         if (null === $course) {
             throw new Exception($this->get_lang('YouAreNotRegisteredToThisMeeting'));
         }
-        $courseCode = $course->getCode();
+
+        // Checked against the MEETING's own course/session - never api_get_session_id()/
+        // api_get_course_id(), which only reflect whatever course the current request happens
+        // to be browsing (set once, from the request's original cid/sid, by the legacy
+        // global.inc.php bootstrap that already ran before this page's own code).
         $session = $meeting->getSession();
         $sessionId = null !== $session ? (int) $session->getId() : 0;
+        $courseCode = $course->getCode();
 
         if (empty($sessionId)) {
             $isSubscribed = CourseManager::is_user_subscribed_in_course($userId, $courseCode, false);
@@ -1133,57 +1141,6 @@ class ZoomPlugin extends Plugin
 
 
     /**
-     * Open a page of a course meeting only in the course, session and group of the meeting.
-     *
-     * A link without that context, such as an old one, goes once to the same page with it.
-     *
-     * @return string The query string of the context, for the links of the page
-     */
-    public function protectCourseMeeting(Meeting $meeting, string $page): string
-    {
-        $contextQuery = $this->getMeetingContextQuery($meeting);
-        if ('GET' === $_SERVER['REQUEST_METHOD'] && !isset($_GET['cid'], $_GET['sid'], $_GET['gid'])) {
-            header(
-                'Location: '.$this->getPluginWebPath().$page.'?meetingId='.$meeting->getMeetingId().'&'.$contextQuery
-            );
-            exit;
-        }
-
-        api_protect_course_script(true);
-        if (!$this->meetingMatchesCurrentCourseContext($meeting)) {
-            api_not_allowed(true);
-        }
-
-        return $contextQuery;
-    }
-
-    /**
-     * Verify that a course meeting belongs to the active course/session/group context.
-     */
-    public function meetingMatchesCurrentCourseContext(Meeting $meeting): bool
-    {
-        if (!$meeting->isCourseMeeting()) {
-            return true;
-        }
-
-        $course = $meeting->getCourse();
-        if (null === $course || (int) $course->getId() !== api_get_course_int_id()) {
-            return false;
-        }
-
-        $session = $meeting->getSession();
-        $expectedSessionId = null !== $session ? (int) $session->getId() : 0;
-        if ($expectedSessionId !== api_get_session_id()) {
-            return false;
-        }
-
-        $group = $meeting->getGroup();
-        $expectedGroupId = null !== $group ? (int) $group->getIid() : 0;
-
-        return $expectedGroupId === api_get_group_id();
-    }
-
-    /**
      * @param Meeting $meeting
      */
     public function userIsConferenceManager($meeting)
@@ -1197,18 +1154,66 @@ class ZoomPlugin extends Plugin
         }
 
         if ($meeting->isCourseMeeting()) {
-            if (!$this->meetingMatchesCurrentCourseContext($meeting)) {
+            $course = $meeting->getCourse();
+            $courseId = null !== $course ? (int) $course->getId() : 0;
+            if (empty($courseId)) {
                 return false;
             }
 
-            if (api_is_coach() || (api_get_course_id() && api_is_course_admin())) {
+            // Checked explicitly against the MEETING's OWN course - never against
+            // api_is_course_admin()'s own ambient default, which only reflects whatever course
+            // the current request happens to be browsing (set once, from the request's original
+            // cid, by the legacy global.inc.php bootstrap that already ran before this page's own
+            // code, so later mutating $_GET/$_REQUEST has no effect on it).
+            $userId = (int) api_get_user_id();
+            if (CourseManager::isCourseTeacher($userId, $courseId)) {
                 return true;
             }
 
-            return false;
+            $session = $meeting->getSession();
+            if (null === $session) {
+                // A non-session course meeting has no coach to check (only a teacher, above).
+                return false;
+            }
+
+            // api_is_coach() treats a session id of 0 as "not given" and falls back to the
+            // AMBIENT session - never call it without a real, non-zero session id of its own.
+            return api_is_coach((int) $session->getId(), $courseId, true, $userId);
         }
 
-        return $meeting->isUserMeeting() && null !== $meeting->getUser() && $meeting->getUser()->getId() == api_get_user_id();
+        // Personal/global (courseless) meeting: only its owner (or a platform admin, above) may
+        // manage it. A global meeting (no user, no course) has no owner, so only an admin can.
+        return $meeting->isUserMeeting() && $meeting->getUser()->getId() == api_get_user_id();
+    }
+
+    /**
+     * Whether the ambient request context (cid/sid/gid, as resolved once by the legacy
+     * global.inc.php bootstrap) matches the MEETING's own course/session/group. Authorization
+     * never depends on this - userIsConferenceManager() and getCourseMeetingParticipantJoinUrl()
+     * check the meeting's own course/session explicitly - but a mismatch is still refused here as
+     * defense in depth, and to avoid building breadcrumbs/return URLs from the wrong course.
+     */
+    public function ambientContextMatchesMeeting(Meeting $meeting): bool
+    {
+        $course = $meeting->getCourse();
+        if (null === $course) {
+            return true;
+        }
+
+        $session = $meeting->getSession();
+        $group = $meeting->getGroup();
+        $groupId = 0;
+        if (null !== $group) {
+            if (method_exists($group, 'getIid')) {
+                $groupId = (int) $group->getIid();
+            } elseif (method_exists($group, 'getId')) {
+                $groupId = (int) $group->getId();
+            }
+        }
+
+        return api_get_course_int_id() === (int) $course->getId()
+            && (int) api_get_session_id() === (null !== $session ? (int) $session->getId() : 0)
+            && (int) api_get_group_id() === $groupId;
     }
 
     /**

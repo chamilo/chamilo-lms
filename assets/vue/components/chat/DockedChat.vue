@@ -10,7 +10,7 @@
         :class="{ 'has-unread': fabHasUnread }"
         :aria-expanded="open"
         :title="t('Chat')"
-        aria-label="Open chat"
+        :aria-label="t('Open chat')"
         class="chd-fab"
         @click="toggleDock(true)"
       >
@@ -20,7 +20,7 @@
       <!-- Dock -->
       <div
         v-if="open"
-        aria-label="Chat dock"
+        :aria-label="t('Chat dock')"
         class="chd-dock"
         role="dialog"
       >
@@ -41,7 +41,7 @@
               {{ userStatus === 1 ? t("Online") : t("Offline") }}
             </button>
             <button
-              aria-label="Close"
+              :aria-label="t('Close')"
               class="chd-btn chd-btn--ghost"
               @click="toggleDock(false)"
             >

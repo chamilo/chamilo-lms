@@ -128,13 +128,11 @@ Feature: Special case 2 — tutor workflow
     And I press "submit"
     And I wait for the page to be loaded
     Then I should not see an error
-    When I click the "i.mdi-pencil" element
+    When I click the ":is(a[href*='session_edit.php?page=resume_session.php'], a[href*='/admin/session-edit?id_session='])" element
     And I wait for the page to be loaded
-    And I press "Advanced settings"
-    And I select "vie-quotidienne" from "extra_domaine"
-    And I select "theme1" from the ajax select "extra_theme_fr"
-    And I press "Edit this session"
-    And I wait for the page to be loaded
+    And I press the multiselect option "vie-quotidienne" in "extra_domaine"
+    And I add the tag "theme1" in "extra_theme_fr"
+    And I save the session
     Then I should not see an error
 
     When I am on "/main/session/session_add.php"
@@ -150,13 +148,11 @@ Feature: Special case 2 — tutor workflow
     And I press "submit"
     And I wait for the page to be loaded
     Then I should not see an error
-    When I click the "i.mdi-pencil" element
+    When I click the ":is(a[href*='session_edit.php?page=resume_session.php'], a[href*='/admin/session-edit?id_session='])" element
     And I wait for the page to be loaded
-    And I press "Advanced settings"
-    And I select "vie-quotidienne" from "extra_domaine"
-    And I select "theme1" from the ajax select "extra_theme_fr"
-    And I press "Edit this session"
-    And I wait for the page to be loaded
+    And I press the multiselect option "vie-quotidienne" in "extra_domaine"
+    And I add the tag "theme1" in "extra_theme_fr"
+    And I save the session
     Then I should not see an error
 
     When I am on "/main/session/session_add.php"
@@ -172,13 +168,11 @@ Feature: Special case 2 — tutor workflow
     And I press "submit"
     And I wait for the page to be loaded
     Then I should not see an error
-    When I click the "i.mdi-pencil" element
+    When I click the ":is(a[href*='session_edit.php?page=resume_session.php'], a[href*='/admin/session-edit?id_session='])" element
     And I wait for the page to be loaded
-    And I press "Advanced settings"
-    And I select "vie-quotidienne" from "extra_domaine"
-    And I select "theme1" from the ajax select "extra_theme_fr"
-    And I press "Edit this session"
-    And I wait for the page to be loaded
+    And I press the multiselect option "vie-quotidienne" in "extra_domaine"
+    And I add the tag "theme1" in "extra_theme_fr"
+    And I save the session
     Then I should not see an error
 
     When I am on "/main/session/session_add.php"
@@ -194,13 +188,11 @@ Feature: Special case 2 — tutor workflow
     And I press "submit"
     And I wait for the page to be loaded
     Then I should not see an error
-    When I click the "i.mdi-pencil" element
+    When I click the ":is(a[href*='session_edit.php?page=resume_session.php'], a[href*='/admin/session-edit?id_session='])" element
     And I wait for the page to be loaded
-    And I press "Advanced settings"
-    And I select "vie-quotidienne" from "extra_domaine"
-    And I select "theme1" from the ajax select "extra_theme_fr"
-    And I press "Edit this session"
-    And I wait for the page to be loaded
+    And I press the multiselect option "vie-quotidienne" in "extra_domaine"
+    And I add the tag "theme1" in "extra_theme_fr"
+    And I save the session
     Then I should not see an error
 
     When I am on "/main/session/session_add.php"
@@ -216,13 +208,11 @@ Feature: Special case 2 — tutor workflow
     And I press "submit"
     And I wait for the page to be loaded
     Then I should not see an error
-    When I click the "i.mdi-pencil" element
+    When I click the ":is(a[href*='session_edit.php?page=resume_session.php'], a[href*='/admin/session-edit?id_session='])" element
     And I wait for the page to be loaded
-    And I press "Advanced settings"
-    And I select "vie-quotidienne" from "extra_domaine"
-    And I select "theme1" from the ajax select "extra_theme_fr"
-    And I press "Edit this session"
-    And I wait for the page to be loaded
+    And I press the multiselect option "vie-quotidienne" in "extra_domaine"
+    And I add the tag "theme1" in "extra_theme_fr"
+    And I save the session
     Then I should not see an error
 
   Scenario: Tuteur_fr opens diagnosis page and sends finalization message

@@ -196,9 +196,17 @@ class SettingsCourseManager extends SettingsManager
      */
     public function getCourseSettingValue(string $variableName, ?string $category = null): ?string
     {
+        return $this->getSettingOfCourse((int) $this->course->getId(), $variableName, $category);
+    }
+
+    /**
+     * Value of a setting of any course, null when it has none. Unlike getCourseSettingValue(), it does not need setCourse().
+     */
+    public function getSettingOfCourse(int $courseId, string $variableName, ?string $category = null): ?string
+    {
         $repo = $this->manager->getRepository(CCourseSetting::class);
         $criteria = [
-            'cId' => $this->course->getId(),
+            'cId' => $courseId,
             'variable' => $variableName,
         ];
         if (null !== $category && '' !== $category) {

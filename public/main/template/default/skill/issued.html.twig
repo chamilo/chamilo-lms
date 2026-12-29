@@ -97,7 +97,7 @@
         {% if allow_comment %}
             {% if show_level %}
                 <hr class="my-4">
-                <div class="border border-info-border rounded-lg bg-info-light p-4">
+                <div class="border border-primary-border rounded-lg bg-support-1 p-4">
                     <div class="font-bold text-primary">
                         <em class="fa fa-check-circle-o fa-fw"></em> {{ 'Change acquired level'|trans }}
                     </div>
@@ -107,7 +107,7 @@
                 </div>
             {% endif %}
             <hr class="my-4">
-            <div class="border border-info-border rounded-lg bg-info-light p-4">
+            <div class="border border-primary-border rounded-lg bg-support-1 p-4">
                 <div class="font-bold text-primary">
                     <em class="fa fa-comment-o fa-fw"></em>
                     {{ '%s comments'|trans|format(issue_info.comments|length) }}

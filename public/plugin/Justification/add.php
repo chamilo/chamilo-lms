@@ -62,7 +62,7 @@ $content = '
 <section class="w-full space-y-6">
     <div class="rounded-2xl border border-gray-25 bg-white p-6 shadow-sm">
         <div class="flex items-start gap-4">
-            <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-light text-primary">
+            <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-support-1 text-primary">
                 <span class="mdi mdi-file-plus-outline text-2xl"></span>
             </div>
             <div>

@@ -42,6 +42,15 @@ class WorkflowsSettingsSchema extends AbstractSettingsSchema
             'redirect_index_to_url_for_logged_users' => '',
             'default_menu_entry_for_course_or_session' => 'my_courses',
             'session_admin_user_subscription_search_extra_field_to_search' => '',
+            'session_subscription_requests_enabled' => 'false',
+            'session_subscription_request_without_boss' => 'skip',
+            'session_subscription_request_max_sessions' => '0',
+            'session_subscription_request_max_hours' => '0',
+            'session_subscription_request_max_cost' => '0',
+            'session_subscription_request_year_start' => '01-01',
+            'session_subscription_request_require_induction' => 'false',
+            'session_subscription_request_link_days' => '14',
+            'session_subscription_request_terms' => '',
         ]);
     }
 
@@ -101,6 +110,24 @@ class WorkflowsSettingsSchema extends AbstractSettingsSchema
                     'help' => 'User extra field key to use when searching and naming sessions from /admin-dashboard/register.',
                 ]
             )
+            ->add('session_subscription_requests_enabled', YesNoType::class)
+            ->add('session_subscription_request_without_boss', ChoiceType::class, [
+                'choices' => [
+                    'Send the request to the administrators' => 'skip',
+                    'Refuse the request' => 'block',
+                ],
+            ])
+            ->add('session_subscription_request_max_sessions', TextType::class)
+            ->add('session_subscription_request_max_hours', TextType::class)
+            ->add('session_subscription_request_max_cost', TextType::class)
+            ->add('session_subscription_request_year_start', TextType::class)
+            ->add('session_subscription_request_require_induction', YesNoType::class)
+            ->add('session_subscription_request_link_days', TextType::class)
+            ->add('session_subscription_request_terms', TextareaType::class, [
+                'attr' => ['rows' => 8],
+                'required' => false,
+                'empty_data' => '',
+            ])
         ;
 
         $this->updateFormFieldsFromSettingsInfo($builder);

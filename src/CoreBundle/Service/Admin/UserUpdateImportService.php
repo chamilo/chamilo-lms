@@ -15,11 +15,14 @@ use Chamilo\CoreBundle\Entity\UserAuthSource;
 use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
 use Chamilo\CoreBundle\Helpers\AuthenticationConfigHelper;
 use Chamilo\CoreBundle\Helpers\CourseMembershipHelper;
+use Chamilo\CoreBundle\Helpers\DateTimeHelper;
 use Chamilo\CoreBundle\Helpers\UsernameHelper;
 use Chamilo\CoreBundle\Repository\CourseRelUserRepository;
+use Chamilo\CoreBundle\Repository\LanguageRepository;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Security\Authorization\LoginAsAuthorizationChecker;
+use Chamilo\CoreBundle\Security\PasswordPolicyValidator;
 use Chamilo\CoreBundle\Security\TemporaryPasswordPolicy;
 use Chamilo\CoreBundle\Service\User\UserChanges;
 use Chamilo\CoreBundle\Service\User\UserRefusedException;
@@ -65,6 +68,8 @@ final readonly class UserUpdateImportService
         private UserWriter $userWriter,
         private UserRoleOptions $userRoleOptions,
         private LoginAsAuthorizationChecker $loginAsChecker,
+        private LanguageRepository $languageRepository,
+        private PasswordPolicyValidator $passwordRules,
     ) {}
 
     public function enabled(string $setting): bool
@@ -230,14 +235,14 @@ final readonly class UserUpdateImportService
                     throw new UserImportValidationException('Authentication source unavailable.');
                 }
                 if ($resetPassword) {
-                    $password = api_generate_password();
+                    $password = $this->passwordRules->generate();
                     $sendMail = true;
                 } else {
                     if (!$this->enabled('security.admins_can_set_users_pass')) {
                         throw new UserImportValidationException('Access denied.');
                     }
                     $password = $row['Password'];
-                    if ('0' === $password || \strlen($password) > 4096 || ($this->enabled('security.check_password') && !api_check_password($password))) {
+                    if ('0' === $password || \strlen($password) > 4096 || ($this->enabled('security.check_password') && !$this->passwordRules->isValid($password))) {
                         throw new UserImportValidationException('The password is too short');
                     }
                 }
@@ -365,7 +370,7 @@ final readonly class UserUpdateImportService
         return null !== $target->getId()
             && User::SOFT_DELETED !== $target->getActive()
             && $this->urls->isUrlActiveForUser($url, $target)
-            && api_global_admin_can_edit_admin($target->getId(), $actor->getId(), true)
+            && $this->scope->canManageAccount($actor, $target, true)
             && $this->scope->canEditUser($actor, $target)
             && ($admin || $target->getId() === $actor->getId() || (!$target->isAdmin() && !$target->isSuperAdmin() && !$target->isSessionAdmin() && \in_array($target->getStatus(), [STUDENT, CourseRelUser::TEACHER, INVITEE], true)));
     }
@@ -392,7 +397,7 @@ final readonly class UserUpdateImportService
 
             return null;
         }
-        $zone = new DateTimeZone(api_get_timezone());
+        $zone = new DateTimeZone(DateTimeHelper::resolveTimezone());
         foreach (['Y-m-d H:i:s', 'Y-m-d'] as $format) {
             $date = DateTimeImmutable::createFromFormat('!'.$format, $value, $zone);
             if (false !== $date && $date->format($format) === $value) {
@@ -406,7 +411,7 @@ final readonly class UserUpdateImportService
     private function locale(string $value): string
     {
         $value = trim($value);
-        if (isset(api_get_languages()[$value])) {
+        if (isset($this->languageRepository->getAllAvailableToArray()[$value])) {
             return $value;
         }
         $language = $this->em->getRepository(Language::class)->findOneBy(['englishName' => $value, 'available' => true]);

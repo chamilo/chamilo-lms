@@ -139,26 +139,26 @@ class ExtraFieldOption extends Model
      */
     public function saveOptions($params, $showQuery = false)
     {
+        $optionValue = trim(api_replace_dangerous_char((string) $params['option_value']));
         $optionInfo = $this->repo->getFieldOptionByFieldAndOption(
             (int) $params['field_id'],
-            (string) $params['option_value'],
+            $optionValue,
             $this->extraField->getItemType()
         );
 
-        if (!$optionInfo) {
-            $optionValue = api_replace_dangerous_char($params['option_value']);
-            $order = $this->get_max_order($params['field_id']);
-            $newParams = [
-                'field_id' => $params['field_id'],
-                'value' => trim($optionValue),
-                'display_text' => trim($params['display_text']),
-                'option_order' => $order,
-            ];
-
-            return parent::save($newParams, $showQuery);
+        // The option is stored with the cleaned value: reuse it instead of adding a duplicate
+        if ($optionInfo) {
+            return $optionInfo[0]->getId();
         }
 
-        return false;
+        $newParams = [
+            'field_id' => $params['field_id'],
+            'option_value' => $optionValue,
+            'display_text' => trim((string) ($params['display_text'] ?? $params['option_value'])),
+            'option_order' => $this->get_max_order($params['field_id']),
+        ];
+
+        return parent::save($newParams, $showQuery);
     }
 
     /**

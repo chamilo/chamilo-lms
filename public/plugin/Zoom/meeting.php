@@ -25,7 +25,22 @@ $course_plugin = 'zoom'; // needed in order to load the plugin lang variables
 $returnURL = 'meetings.php';
 $urlExtra = '';
 if ($meeting->isCourseMeeting()) {
-    $urlExtra = $plugin->protectCourseMeeting($meeting, 'meeting.php');
+    // Built from the MEETING's own course/session/group - never from api_get_cidreq(), which
+    // only reflects whatever course the current request happens to be browsing.
+    $urlExtra = $plugin->getMeetingContextQuery($meeting);
+
+    // The ambient context is never trusted for authorization - userIsConferenceManager() checks
+    // the meeting's own course/session explicitly below - but api_protect_course_script() and
+    // this page's breadcrumbs do rely on it, so a mismatch is refused here as defense in depth.
+    if (!$plugin->ambientContextMatchesMeeting($meeting)) {
+        if (headers_sent() || '' === $urlExtra) {
+            api_not_allowed(true);
+        }
+        header('Location: '.api_get_path(WEB_PLUGIN_PATH).'Zoom/meeting.php?meetingId='.$meeting->getMeetingId().'&'.$urlExtra);
+        exit;
+    }
+
+    api_protect_course_script(true);
     $this_section = SECTION_COURSES;
     $returnURL = 'start.php?'.$urlExtra;
 

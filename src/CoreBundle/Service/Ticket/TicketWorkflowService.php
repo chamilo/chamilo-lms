@@ -20,6 +20,7 @@ use Chamilo\CoreBundle\Entity\TicketProject;
 use Chamilo\CoreBundle\Entity\TicketStatus;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\MailHelper;
 use Chamilo\CoreBundle\Helpers\TicketProjectHelper;
 use Chamilo\CoreBundle\Helpers\TicketSelectionHelper;
 use Chamilo\CoreBundle\Repository\Node\TicketMessageAttachmentRepository;
@@ -34,6 +35,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Event;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
@@ -46,6 +48,7 @@ use const DATE_ATOM;
 use const ENT_QUOTES;
 use const FILTER_VALIDATE_EMAIL;
 use const STR_PAD_LEFT;
+use const STUDENT;
 
 final readonly class TicketWorkflowService
 {
@@ -72,6 +75,8 @@ final readonly class TicketWorkflowService
         private UserRepository $userRepository,
         private SessionRepository $sessionRepository,
         private TicketSelectionHelper $ticketSelection,
+        private MailHelper $mailHelper,
+        private RequestStack $requestStack,
     ) {}
 
     public function assertCanCreate(): void
@@ -239,7 +244,7 @@ final readonly class TicketWorkflowService
 
         $validatedFiles = $this->validateFiles($files);
         $phone = trim((string) ($data['phone'] ?? ''));
-        $message = (string) \Security::remove_XSS($content, COURSEMANAGERLOWSECURITY);
+        $message = $this->sanitizeContent($content);
         if ('' !== $phone) {
             $message .= '<p><strong>'.$this->translator->trans('Phone').':</strong> '
                 .htmlspecialchars($phone, ENT_QUOTES, 'UTF-8').'</p>';
@@ -305,7 +310,9 @@ final readonly class TicketWorkflowService
             'ticket_event',
             ['user_id' => (int) $user->getId(), 'ticket_id' => $ticketId, 'action' => 'subscribe'],
         );
-        $this->notifyTicketCreated($ticket, $user, $category, $personalEmail);
+        // The platform does not mail what a user wrote to an address that is not theirs, only administrators can.
+        $isOwnEmail = 0 === strcasecmp($personalEmail, $user->getEmail());
+        $this->notifyTicketCreated($ticket, $user, $category, $isAdmin || $isOwnEmail ? $personalEmail : '');
 
         return $ticket;
     }
@@ -379,7 +386,7 @@ final readonly class TicketWorkflowService
         }
 
         $messageHtml = implode('<br />', $auditParts);
-        $safeContent = (string) \Security::remove_XSS($content, COURSEMANAGERLOWSECURITY);
+        $safeContent = $this->sanitizeContent($content);
         if ('' !== $safeContent) {
             $messageHtml .= ('' !== $messageHtml ? '<br />' : '').$safeContent;
         }
@@ -734,6 +741,17 @@ final readonly class TicketWorkflowService
         $this->entityManager->persist($log);
     }
 
+    /**
+     * The content is also sent by e-mail: only administrators get the permissive filter.
+     */
+    private function sanitizeContent(string $content): string
+    {
+        return (string) \Security::remove_XSS(
+            $content,
+            $this->security->isGranted('ROLE_ADMIN') ? COURSEMANAGERLOWSECURITY : STUDENT,
+        );
+    }
+
     private function createMessage(
         Ticket $ticket,
         User $user,
@@ -746,7 +764,7 @@ final readonly class TicketWorkflowService
             ->setSubject($subject)
             ->setMessage($content)
             ->setStatus('NOL')
-            ->setIpAddress((string) api_get_real_ip())
+            ->setIpAddress($this->requestStack->getCurrentRequest()?->getClientIp() ?? '127.0.0.1')
             ->setInsertUserId((int) $user->getId())
             ->setInsertDateTime($date)
             ->setLastEditUserId((int) $user->getId())
@@ -883,7 +901,7 @@ final readonly class TicketWorkflowService
         }
 
         if ('' !== $personalEmail) {
-            api_mail_html(
+            $this->mailHelper->send(
                 $this->translator->trans('Virtual support'),
                 $personalEmail,
                 $this->translator->trans('The incident has been sent to the virtual support team again'),

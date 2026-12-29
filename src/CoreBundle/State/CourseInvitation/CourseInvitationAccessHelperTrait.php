@@ -11,8 +11,11 @@ use Chamilo\CoreBundle\Entity\CourseInvitation;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
+
+use const FILTER_VALIDATE_BOOLEAN;
 
 trait CourseInvitationAccessHelperTrait
 {
@@ -44,15 +47,29 @@ trait CourseInvitationAccessHelperTrait
      * session admin, or the session's own general coach may do that,
      * because sending one subscribes the recipient to every course in the
      * session, not just the one whose Users tool is currently open.
+     *
+     * Accepting an invitation subscribes the recipient, so it is also subject to the
+     * platform setting that allows course teachers to subscribe users.
      */
-    private function canManageCourseInvitations(Security $security, Course $course, ?Session $session): bool
-    {
+    private function canManageCourseInvitations(
+        Security $security,
+        SettingsManager $settingsManager,
+        Course $course,
+        ?Session $session,
+    ): bool {
         if ($security->isGranted('ROLE_ADMIN')) {
             return true;
         }
 
         $user = $security->getUser();
         if (!$user instanceof User) {
+            return false;
+        }
+
+        if (!filter_var(
+            $settingsManager->getSetting('workflows.allow_user_course_subscription_by_course_admin', true),
+            FILTER_VALIDATE_BOOLEAN,
+        )) {
             return false;
         }
 

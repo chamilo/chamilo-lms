@@ -70,6 +70,8 @@ use Symfony\Component\Validator\Constraints as Assert;
     operations: [
         new GetCollection(
             name: 'get_messages_by_social_group',
+            order: ['sendDate' => 'DESC', 'id' => 'DESC'],
+            normalizationContext: ['groups' => ['message:read', 'usergroup_message:read']],
         ),
     ],
     uriVariables: [
@@ -537,6 +539,22 @@ class Message
     public function getChildren(): Collection
     {
         return $this->children;
+    }
+
+    /**
+     * Answers to a post of a social group, and the answers to them.
+     */
+    #[Groups(['usergroup_message:read'])]
+    public function getRepliesCount(): int
+    {
+        $count = 0;
+        foreach ($this->children as $child) {
+            if (self::MESSAGE_TYPE_GROUP === $child->getMsgType()) {
+                $count += 1 + $child->getRepliesCount();
+            }
+        }
+
+        return $count;
     }
 
     public function addChild(self $child): self

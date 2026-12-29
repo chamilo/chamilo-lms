@@ -401,7 +401,7 @@ final readonly class TicketAdminService
                 'ticket.code AS code',
                 'ticket.startDate AS createdAt',
                 'ticket.lastEditDateTime AS updatedAt',
-                'category.title AS category',
+                'category.title AS categoryTitle',
                 'creator.firstname AS creatorFirstname',
                 'creator.lastname AS creatorLastname',
                 'creator.username AS creatorUsername',
@@ -409,7 +409,7 @@ final readonly class TicketAdminService
                 'assigned.firstname AS assignedFirstname',
                 'assigned.lastname AS assignedLastname',
                 'assigned.username AS assignedUsername',
-                'status.title AS status',
+                'status.title AS statusTitle',
                 'ticket.message AS description',
             ])
             ->orderBy('ticket.id', 'DESC')
@@ -433,11 +433,11 @@ final readonly class TicketAdminService
                 $this->safeSpreadsheetValue((string) ($row['code'] ?? '')),
                 $this->formatDate($row['createdAt'] ?? null),
                 $this->formatDate($row['updatedAt'] ?? null),
-                $this->safeSpreadsheetValue((string) ($row['category'] ?? '')),
+                $this->safeSpreadsheetValue((string) ($row['categoryTitle'] ?? '')),
                 $this->safeSpreadsheetValue($this->buildUserLabel($row, 'creator')),
                 $this->safeSpreadsheetValue((string) ($row['subject'] ?? '')),
                 $this->safeSpreadsheetValue($this->buildUserLabel($row, 'assigned')),
-                $this->safeSpreadsheetValue((string) ($row['status'] ?? '')),
+                $this->safeSpreadsheetValue((string) ($row['statusTitle'] ?? '')),
                 $this->safeSpreadsheetValue(
                     html_entity_decode(
                         trim(strip_tags((string) ($row['description'] ?? ''))),

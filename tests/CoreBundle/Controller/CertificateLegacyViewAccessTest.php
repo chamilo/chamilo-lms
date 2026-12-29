@@ -112,9 +112,9 @@ final class CertificateLegacyViewAccessTest extends WebTestCase
 
     public function testArchivedCertificateFollowsTheCourseRulesOf111(): void
     {
-        // As in 1.11.x, an archived certificate has no publish flag: public certificates
-        // of the course are open to anonymous visitors, but a logged-in learner who is
-        // not the owner still needs to manage the course.
+        // An archived certificate has no publish flag and a guessable id: allowing public
+        // certificates does not open it, and a learner who is not the owner needs to
+        // manage the course.
         self::getContainer()->get(SettingsManager::class)
             ->updateSetting('certificate.allow_public_certificates', 'true')
         ;
@@ -127,8 +127,7 @@ final class CertificateLegacyViewAccessTest extends WebTestCase
         $certificateId = $this->insertArchivedCertificate($this->createUser('legacy_cert_owner_f'), $category);
 
         $this->client->request('GET', self::URL, ['id' => $certificateId]);
-        $this->assertResponseIsSuccessful();
-        $this->assertStringContainsString(self::SECRET, (string) $this->client->getResponse()->getContent());
+        $this->assertResponseStatusCodeSame(403);
 
         $this->client->loginUser($this->createUser('legacy_cert_other_f'));
         $this->client->request('GET', self::URL, ['id' => $certificateId]);

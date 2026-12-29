@@ -58,7 +58,7 @@ if ($attendanceEntity && !Attendance::attendanceBelongsToCourse($attendanceId, $
 }
 
 $allowToEdit = api_is_allowed_to_edit(null, true);
-$isHrm = api_is_hrm() || CourseManager::isUserSubscribedInCourseAsHrm(api_get_user_id(), api_get_course_info());
+$isHrm = api_is_hrm_of_course();
 
 if ('calendar_logins' !== $action && ($allowToEdit || !$isHrm)) {
     $vueUrl = api_get_path(WEB_PATH).'resources/attendance/'
@@ -73,7 +73,7 @@ if ('calendar_logins' !== $action && ($allowToEdit || !$isHrm)) {
 }
 
 if (!in_array($action, ['attendance_list', 'calendar_logins'], true)) {
-    if (null === $attendanceEntity || !Attendance::canOpenAttendance($attendanceEntity, $allowToEdit, api_is_hrm())) {
+    if (null === $attendanceEntity || !Attendance::canOpenAttendance($attendanceEntity, $allowToEdit, $isHrm)) {
         api_not_allowed(true);
     }
 }
@@ -297,7 +297,7 @@ switch ($action) {
 
         break;
     case 'calendar_logins':
-        if (api_is_course_admin() || api_is_hrm()) {
+        if (api_is_course_admin() || $isHrm) {
             $result = $attendance->getAttendanceBaseInLogin(false, true);
             $actions = '<a href="index.php?'.api_get_cidreq().'&action=attendance_list">'.
                 Display::getMdiIcon(ActionIcon::BACK, 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang('Attendances')).

@@ -88,6 +88,10 @@ switch ($action) {
         if (!api_is_platform_admin()) {
             api_not_allowed(true);
         }
+        if ('POST' !== ($_SERVER['REQUEST_METHOD'] ?? '')) {
+            http_response_code(405);
+            exit;
+        }
         if (api_is_platform_admin()) {
             // Close the session as we don't need it any further
             session_write_close();

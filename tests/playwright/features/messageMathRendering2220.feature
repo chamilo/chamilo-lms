@@ -27,7 +27,7 @@ Feature: GH2220 - Render stored mathematical formulas directly in messages
     And I wait for the element ".flex.justify-end.mt-2 button:not([disabled])" to appear
     And I click the ".flex.justify-end.mt-2 button:not([disabled])" element
     And I am on "/resources/messages"
-    And I click the ".flex.items-stretch.self-stretch > button:nth-child(3)" element
+    And I press "Sent"
     When I click element "td" containing text "PW GH2220 rendered formula"
     Then I wait for the element ".tiny-content .math-latex.mathjax-processed mjx-container svg" to appear
     And I should not see an error
@@ -40,7 +40,7 @@ Feature: GH2220 - Render stored mathematical formulas directly in messages
     Then I should not see "PW GH2220 rendered formula"
     Given I am a platform administrator
     And I am on "/resources/messages"
-    And I click the ".flex.items-stretch.self-stretch > button:nth-child(3)" element
+    And I press "Sent"
     When I click the "button:has(.mdi-delete)" icon in the row for "PW GH2220 rendered formula"
     And I click the "[role='alertdialog'] [data-pc-name='pcacceptbutton']" element
     Then I should not see "PW GH2220 rendered formula"

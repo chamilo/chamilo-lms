@@ -31,7 +31,15 @@ name: Database beta (SQL Server, Oracle) 🗄️
 on:
     push:
         branches: [ master ]
+        # As in the other workflows: no test reads these files
+        paths-ignore:
+            - '**/*.md'
+            - 'public/documentation/**'
+            - '.claude/**'
+            - '.agents/**'
     pull_request:
+        # 'closed' only cancels the runs of the pull request, see 'concurrency' below
+        types: [ opened, synchronize, reopened, closed ]
         paths:
             - '.github/workflows/database_beta.yml'
             - '.github/ci-router.php'
@@ -51,10 +59,14 @@ permissions:
     contents: read
 
 # Cancel a still-running job when a newer commit lands on the same branch.
-# Pushes to master are exempt, so every commit there keeps its own result.
+# On master, a run that has started always finishes, but only the newest waiting run
+# is kept: GitHub cancels the older ones, so some commits there get no result.
+# When a pull request is merged or closed, its 'closed' event starts a run in the same group, which cancels the others.
+# The jobs of that run are skipped, so it needs no runner. The group uses the number of the pull request because two
+# forks can use the same branch name, and the event name because the ref of a merged pull request can be master.
 concurrency:
-    group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
-    cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
+    group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+    cancel-in-progress: ${{ github.event_name == 'pull_request' || github.ref != 'refs/heads/master' }}
 
 env:
     BASE_URL: http://127.0.0.1:8000
@@ -62,6 +74,7 @@ env:
 jobs:
     sqlserver:
         name: SQL Server (beta), PHP 8.3
+        if: github.event.action != 'closed'
         runs-on: ubuntu-24.04
         timeout-minutes: 75
 
@@ -158,6 +171,7 @@ jobs:
 
     oracle:
         name: Oracle (beta), PHP 8.3
+        if: github.event.action != 'closed'
         runs-on: ubuntu-24.04
         timeout-minutes: 90
 

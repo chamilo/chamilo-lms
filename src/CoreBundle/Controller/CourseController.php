@@ -26,10 +26,12 @@ use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\CourseCatalogueHelper;
 use Chamilo\CoreBundle\Helpers\CourseHelper;
+use Chamilo\CoreBundle\Helpers\CourseLegalAgreementHelper;
 use Chamilo\CoreBundle\Helpers\CourseMembershipHelper;
 use Chamilo\CoreBundle\Helpers\CourseStudentInfoHelper;
 use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Helpers\RoomAccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\SequenceGraphHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\AssetRepository;
 use Chamilo\CoreBundle\Repository\ExtraFieldValuesRepository;
@@ -71,7 +73,6 @@ use Essence\Essence;
 use Event;
 use Exercise;
 use ExtraFieldValue;
-use Graphp\GraphViz\GraphViz;
 use IntlDateFormatter;
 use InvalidArgumentException;
 use RuntimeException;
@@ -115,6 +116,7 @@ class CourseController extends ToolBaseController
         private readonly NameConventionHelper $nameConventionHelper,
         private readonly CourseMembershipHelper $courseMembershipHelper,
         private readonly CourseSubscriptionWriter $courseSubscriptions,
+        private readonly AccessUrlHelper $accessUrlHelper,
     ) {}
 
     /**
@@ -137,6 +139,7 @@ class CourseController extends ToolBaseController
         ExtraFieldValuesRepository $extraFieldValuesRepository,
         SettingsManager $settingsManager,
         CourseAccessResolver $courseAccessResolver,
+        CourseLegalAgreementHelper $courseLegalAgreement,
     ): Response {
         $user = $this->userHelper->getCurrent();
         $course = $this->getCourse();
@@ -207,6 +210,13 @@ class CourseController extends ToolBaseController
                 }
             } else {
                 $request->getSession()->remove('term_and_condition');
+            }
+        }
+
+        if (null !== $course && null !== $user && !$responseData['redirect']) {
+            $agreementUrl = $courseLegalAgreement->getPendingAgreementUrl($user, $course, $sid);
+            if (null !== $agreementUrl) {
+                $responseData = ['redirect' => true, 'url' => $agreementUrl];
             }
         }
 
@@ -319,7 +329,7 @@ class CourseController extends ToolBaseController
         $sessionHandler->remove('oLP');
         $sessionHandler->remove('lpobject');
 
-        api_remove_in_gradebook();
+        $sessionHandler->remove('in_gradebook');
         Exercise::cleanSessionVariables();
 
         $shortcuts = [];
@@ -802,7 +812,9 @@ class CourseController extends ToolBaseController
         SequenceResourceRepository $repo,
         Security $security,
         SettingsManager $settingsManager,
-        EntityManagerInterface $em
+        EntityManagerInterface $em,
+        CourseLegalAgreementHelper $courseLegalAgreement,
+        SequenceGraphHelper $graphHelper
     ): JsonResponse {
         $sessionId = $request->query->getInt('sid');
         $useDependents = $request->query->getBoolean('dependents', false);
@@ -813,6 +825,12 @@ class CourseController extends ToolBaseController
         }
 
         $userId = $user->getId();
+
+        $course = $em->find(Course::class, $courseId);
+        $agreementUrl = null !== $course ? $this->getPendingAgreementUrl($courseLegalAgreement, $course, $sessionId) : null;
+        if (null !== $agreementUrl) {
+            return $this->courseAgreementPendingResponse($agreementUrl);
+        }
 
         if ($useDependents) {
             $sequences = $repo->getDependents($courseId, SequenceResource::COURSE_TYPE);
@@ -842,21 +860,19 @@ class CourseController extends ToolBaseController
             $sequenceResource = $repo->findRequirementForResource($courseId, SequenceResource::COURSE_TYPE);
         }
 
-        $graphImage = null;
+        $diagram = null;
 
         if ($sequenceResource && $sequenceResource->hasGraph()) {
             $graph = $sequenceResource->getSequence()->getUnSerializeGraph();
             if (null !== $graph) {
-                $graph->setAttribute('graphviz.node.fontname', 'arial');
-                $graphviz = new GraphViz();
-                $graphImage = $graphviz->createImageSrc($graph);
+                $diagram = $graphHelper->toDiagram($graph);
             }
         }
 
         return new JsonResponse([
             'sequenceList' => array_values($checked),
             'allowSubscription' => $isUnlocked,
-            'graph' => $graphImage,
+            'graph' => $diagram,
         ]);
     }
 
@@ -1008,7 +1024,7 @@ class CourseController extends ToolBaseController
 
         $courseValues = new ExtraFieldValue('course');
 
-        $urlCourse = api_get_path(WEB_PATH).\sprintf('course/%s/about', $courseId);
+        $urlCourse = $this->accessUrlHelper->getRequestBaseUrl().\sprintf('course/%s/about', $courseId);
         $courseTeachers = $course->getTeachersSubscriptions();
         $teachersData = [];
 
@@ -1151,9 +1167,24 @@ class CourseController extends ToolBaseController
         $metaInfo .= '<meta property="og:image" content="'.htmlspecialchars($image, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8').'" />';
 
         $htmlHeadXtra[] = $metaInfo;
-        $htmlHeadXtra[] = api_get_asset('readmore-js/readmore.js');
 
         return $this->render('@ChamiloCore/Course/about.html.twig', $params);
+    }
+
+    /**
+     * CourseLegal plugin, for the course routes that take the course id in their path under another name than `cid`,
+     * which CidReqListener does not see.
+     */
+    private function getPendingAgreementUrl(CourseLegalAgreementHelper $helper, Course $course, int $sessionId): ?string
+    {
+        $user = $this->userHelper->getCurrent();
+
+        return null !== $user ? $helper->getPendingAgreementUrl($user, $course, $sessionId) : null;
+    }
+
+    private function courseAgreementPendingResponse(string $url): JsonResponse
+    {
+        return new JsonResponse(['error' => 'course_legal_pending', 'url' => $url], Response::HTTP_FORBIDDEN);
     }
 
     private function canViewCatalogueRoomFloorPlan(
@@ -1316,8 +1347,15 @@ class CourseController extends ToolBaseController
     }
 
     #[Route('/{id}/welcome', name: 'chamilo_core_course_welcome')]
-    public function welcome(Course $course): Response
+    public function welcome(Request $request, Course $course, CourseLegalAgreementHelper $courseLegalAgreement): Response
     {
+        $this->denyAccessUnlessGranted(CourseVoter::VIEW, $course);
+
+        $agreementUrl = $this->getPendingAgreementUrl($courseLegalAgreement, $course, $request->query->getInt('sid'));
+        if (null !== $agreementUrl) {
+            return $this->redirect($agreementUrl);
+        }
+
         return $this->render('@ChamiloCore/Course/welcome.html.twig', [
             'course' => $course,
         ]);
@@ -2063,7 +2101,8 @@ class CourseController extends ToolBaseController
         Request $request,
         Course $course,
         CQuizRepository $quizRepository,
-        EntityManagerInterface $em
+        EntityManagerInterface $em,
+        CourseLegalAgreementHelper $courseLegalAgreement
     ): JsonResponse {
         $data = $request->getContent();
         $data = json_decode($data);
@@ -2073,6 +2112,11 @@ class CourseController extends ToolBaseController
         $session = null;
         if (!empty($sessionId)) {
             $session = $sessionRepo->find($sessionId);
+        }
+
+        $agreementUrl = $this->getPendingAgreementUrl($courseLegalAgreement, $course, (int) $sessionId);
+        if (null !== $agreementUrl) {
+            return $this->courseAgreementPendingResponse($agreementUrl);
         }
 
         $autoLaunchExerciseId = $quizRepository->findAutoLaunchableQuizByCourseAndSession($course, $session);
@@ -2085,7 +2129,8 @@ class CourseController extends ToolBaseController
         Request $request,
         Course $course,
         CLpRepository $lpRepository,
-        EntityManagerInterface $em
+        EntityManagerInterface $em,
+        CourseLegalAgreementHelper $courseLegalAgreement
     ): JsonResponse {
         $data = $request->getContent();
         $data = json_decode($data);
@@ -2095,6 +2140,11 @@ class CourseController extends ToolBaseController
         $session = null;
         if (!empty($sessionId)) {
             $session = $sessionRepo->find($sessionId);
+        }
+
+        $agreementUrl = $this->getPendingAgreementUrl($courseLegalAgreement, $course, (int) $sessionId);
+        if (null !== $agreementUrl) {
+            return $this->courseAgreementPendingResponse($agreementUrl);
         }
 
         $autoLaunchLPId = $lpRepository->findAutoLaunchableLPByCourseAndSession($course, $session);
@@ -2279,7 +2329,7 @@ class CourseController extends ToolBaseController
     {
         $course = $this->getCourse();
         if (!$course instanceof Course) {
-            $course = api_get_course_entity();
+            $course = $this->cidReqHelper->getDoctrineCourseEntity();
         }
 
         if (!$course instanceof Course || null === $course->getResourceNode()) {
@@ -2302,7 +2352,7 @@ class CourseController extends ToolBaseController
             'gid' => (int) $this->cidReqHelper->getGroupId(),
         ]);
 
-        return rtrim(api_get_path(WEB_PATH), '/').$path.'?'.$query;
+        return rtrim($this->accessUrlHelper->getRequestBaseUrl(), '/').$path.'?'.$query;
     }
 
     private function isExerciseToolEntry(string $toolName, string $toolTitle, string $link): bool

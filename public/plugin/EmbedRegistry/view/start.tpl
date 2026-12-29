@@ -1,6 +1,6 @@
 {% if is_allowed_to_edit %}
     {% if external_url is defined %}
-        <div class="mb-4 rounded-2xl border border-info-border bg-info-light p-4 text-sm text-gray-90">
+        <div class="mb-4 rounded-lg bg-white p-5 text-body-2 text-gray-90 shadow-md">
             <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                 <p class="m-0">
                     {{ 'YouNeedCreateContent'|get_plugin_lang('EmbedRegistryPlugin') }}

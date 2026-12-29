@@ -9,66 +9,45 @@ namespace Chamilo\Tests\CoreBundle\State;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\State\ProcessorInterface;
 use Chamilo\CoreBundle\Entity\Course;
-use Chamilo\CoreBundle\Settings\SettingsManager;
+use Chamilo\CoreBundle\Helpers\CourseHelper;
+use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\State\CourseCreationPolicyProcessor;
 use PHPUnit\Framework\TestCase;
-use Symfony\Bundle\SecurityBundle\Security;
+use RuntimeException;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 final class CourseCreationPolicyProcessorTest extends TestCase
 {
-    public function testTeacherCannotCreateCourseDirectlyWhenApprovalIsEnabled(): void
+    public function testNothingIsSavedWhenTheCreationPolicyRefuses(): void
     {
         $persist = $this->createMock(ProcessorInterface::class);
         $persist->expects(self::never())->method('process');
 
-        $security = $this->createMock(Security::class);
-        $security->method('isGranted')->with('ROLE_ADMIN')->willReturn(false);
-
-        $settings = $this->createMock(SettingsManager::class);
-        $settings->method('getSetting')
-            ->with('course.course_validation', true)
-            ->willReturn('true')
+        $courseHelper = $this->createMock(CourseHelper::class);
+        $courseHelper->expects(self::once())
+            ->method('assertCanCreateCourse')
+            ->willThrowException(new RuntimeException('Not allowed'))
         ;
 
-        $processor = new CourseCreationPolicyProcessor($persist, $security, $settings);
+        $processor = new CourseCreationPolicyProcessor($persist, $courseHelper, $this->createStub(UserHelper::class));
 
         $this->expectException(AccessDeniedHttpException::class);
         $processor->process(new Course(), new Post());
     }
 
-    public function testTeacherCanCreateCourseWhenApprovalIsDisabled(): void
+    public function testAllowedCreationIsSavedWithPrivateSubmissions(): void
     {
         $course = new Course();
         $persist = $this->createMock(ProcessorInterface::class);
         $persist->expects(self::once())->method('process')->willReturn($course);
 
-        $security = $this->createMock(Security::class);
-        $security->method('isGranted')->with('ROLE_ADMIN')->willReturn(false);
+        $processor = new CourseCreationPolicyProcessor(
+            $persist,
+            $this->createStub(CourseHelper::class),
+            $this->createStub(UserHelper::class),
+        );
 
-        $settings = $this->createMock(SettingsManager::class);
-        $settings->method('getSetting')
-            ->with('course.course_validation', true)
-            ->willReturn('false')
-        ;
-
-        $processor = new CourseCreationPolicyProcessor($persist, $security, $settings);
         self::assertSame($course, $processor->process($course, new Post()));
-    }
-
-    public function testAdministratorCanCreateCourseWhenApprovalIsEnabled(): void
-    {
-        $course = new Course();
-        $persist = $this->createMock(ProcessorInterface::class);
-        $persist->expects(self::once())->method('process')->willReturn($course);
-
-        $security = $this->createMock(Security::class);
-        $security->method('isGranted')->with('ROLE_ADMIN')->willReturn(true);
-
-        $settings = $this->createMock(SettingsManager::class);
-        $settings->expects(self::never())->method('getSetting');
-
-        $processor = new CourseCreationPolicyProcessor($persist, $security, $settings);
-        self::assertSame($course, $processor->process($course, new Post()));
+        self::assertSame(1, $course->getShowScore());
     }
 }

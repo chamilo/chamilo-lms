@@ -46,7 +46,7 @@ $current_user_id = api_get_user_id();
 if (!ExerciseLib::attemptBelongsToCourse(
     $id,
     null,
-    api_is_platform_admin() || $student_id === (int) $current_user_id ? null : api_get_session_id()
+    api_is_platform_admin() || $student_id === (int) $current_user_id ? null : ExerciseLib::getSessionIdOfListedAttempts()
 )) {
     api_not_allowed($show_headers);
 }

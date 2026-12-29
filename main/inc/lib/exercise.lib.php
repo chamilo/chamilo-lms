@@ -2099,6 +2099,24 @@ HOTSPOT;
     }
 
     /**
+     * The session whose attempts the current page may open, for attemptBelongsToCourse(): null means any session,
+     * when the report of the base course also lists the attempts of the sessions.
+     *
+     * @return int|null
+     */
+    public static function getSessionIdOfListedAttempts()
+    {
+        $sessionId = api_get_session_id();
+        if (empty($sessionId)
+            && api_get_configuration_value('show_exercise_session_attempts_in_base_course')
+        ) {
+            return null;
+        }
+
+        return $sessionId;
+    }
+
+    /**
      * @param int $exeId
      *
      * @return array

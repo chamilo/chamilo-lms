@@ -252,7 +252,8 @@
     ],
     "pre-update-cmd": [],
     "pre-autoload-dump": [
-      "Aws\\Script\\Composer\\Composer::removeUnusedServices"
+      "Aws\\Script\\Composer\\Composer::removeUnusedServices",
+      "Chamilo\\CoreBundle\\Component\\Composer\\MpdfFontCleanup::removeUnusedFonts"
     ],
     "phpcs": "@php vendor/bin/ecs check --no-blink --no-interaction",
     "phpcs-fix": "@php vendor/bin/ecs check --no-blink --no-interaction --fix",

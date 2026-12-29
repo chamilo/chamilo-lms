@@ -1253,6 +1253,13 @@ final class ExerciseCharacterizationTest extends KernelTestCase
         $this->assertFalse($canSave(['exe_exo_id' => $this->makeQuiz()]), 'other test');
         $this->assertFalse($canSave(['c_id' => $this->createCourse('ex_other')->getId()]), 'other course');
         $this->assertFalse($canSave(['session_id' => $this->createSession('ex_other')->getId()]), 'other session');
+
+        // The page of a finished attempt goes to its results, but never to the results of another test.
+        $isOfRequest = fn (array $attempt): bool => $exercise->isAttemptOfRequest(
+            $exercise->get_stat_track_exercise_info_by_exe_id($this->seedExe($attempt + $running))
+        );
+        $this->assertTrue($isOfRequest(['status' => '']));
+        $this->assertFalse($isOfRequest(['exe_exo_id' => $this->makeQuiz()]));
     }
 
     public function testLastAnswersAreSavedSomeSecondsAfterTheTimeLimit(): void

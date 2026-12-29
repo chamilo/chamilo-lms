@@ -489,8 +489,8 @@ switch ($action) {
         }
 
         if (!$objExercise->canSaveAnswersInAttempt($exercise_stat_info)) {
-            // The page goes to the results when the time is over.
-            echo json_encode(['error' => true, 'expired' => $objExercise->isAttemptTimeOver($exercise_stat_info)]);
+            // The page goes to the results when its attempt is finished or has no time left.
+            echo json_encode(['error' => true, 'closed' => $objExercise->isAttemptOfRequest($exercise_stat_info)]);
             if ($debug) {
                 error_log(
                     "Attempt #$exeId refused: status '{$exercise_stat_info['status']}', test {$exercise_stat_info['exe_exo_id']},".

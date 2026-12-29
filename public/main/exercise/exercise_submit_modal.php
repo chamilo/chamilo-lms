@@ -8,6 +8,7 @@ use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Enums\ObjectIcon;
 use Chamilo\CoreBundle\Enums\StateIcon;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\RowLock;
 use Chamilo\CourseBundle\Entity\CQuizQuestion;
 use Chamilo\CourseBundle\Entity\CQuizRelQuestion;
 use ChamiloSession as Session;
@@ -450,7 +451,7 @@ if (EXERCISE_FEEDBACK_TYPE_POPUP === $feedbackType) {
     $popupLockConnection = Container::getEntityManager()->getConnection();
     $popupLockConnection->beginTransaction();
     $lockedStatInfo = $popupLockConnection->fetchAssociative(
-        'SELECT exe_user_id, c_id, session_id, exe_exo_id, status, data_tracking FROM track_e_exercises WHERE exe_id = ? FOR UPDATE',
+        'SELECT exe_user_id, c_id, session_id, exe_exo_id, status, data_tracking FROM track_e_exercises WHERE exe_id = ?'.RowLock::forUpdate($popupLockConnection),
         [$exeId]
     );
     $attemptIsSavable = false !== $lockedStatInfo && ExerciseLib::attemptCanBeSaved(

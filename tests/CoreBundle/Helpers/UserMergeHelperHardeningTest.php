@@ -273,6 +273,36 @@ final class UserMergeHelperHardeningTest extends KernelTestCase
         $this->assertSame([], $undecided, 'Columns referencing user that the merge neither moves nor declares left');
     }
 
+    public function testTheRequestsToSubscribeToASessionFollowTheLearnerAndTheOnesWhoDecided(): void
+    {
+        $keep = $this->roleUser('keep', []);
+        $merge = $this->roleUser('merge', []);
+        $learner = $this->roleUser('learner', []);
+        $sessions = [];
+        foreach (['one', 'two'] as $title) {
+            $this->conn()->insert('session', ['title' => 'merge '.$title, 'nbr_courses' => 0, 'nbr_users' => 0, 'nbr_classes' => 0, 'visibility' => 1, 'status' => 0, 'position' => 0]);
+            $sessions[] = (int) $this->conn()->lastInsertId();
+        }
+        $request = function (int $user, int $session, ?int $decidedBy = null): int {
+            $this->conn()->insert('session_subscription_request', [
+                'user_id' => $user, 'session_id' => $session, 'access_url_id' => 1, 'status' => 1, 'requested_at' => '2026-01-01 00:00:00',
+                'boss_decided_by_id' => $decidedBy, 'admin_decided_by_id' => $decidedBy,
+            ]);
+
+            return (int) $this->conn()->lastInsertId();
+        };
+        $own = $request($keep, $sessions[0]);
+        $same = $request($merge, $sessions[0]);
+        $moved = $request($merge, $sessions[1]);
+        $decided = $request($learner, $sessions[0], $merge);
+
+        $this->assertTrue($this->helper->mergeUsers($keep, $merge));
+
+        $userOf = fn (int $id, string $column = 'user_id'): int => (int) $this->conn()->fetchOne("SELECT $column FROM session_subscription_request WHERE id = ?", [$id]);
+        $this->assertSame([$keep, $merge, $keep], [$userOf($own), $userOf($same), $userOf($moved)]);
+        $this->assertSame([$keep, $keep], [$userOf($decided, 'boss_decided_by_id'), $userOf($decided, 'admin_decided_by_id')]);
+    }
+
     public function testCredentialsAndPrivateConversationsAreNeverMerged(): void
     {
         $left = (new ReflectionClassConstant(UserMergeHelper::class, 'LEFT_ON_MERGED_ACCOUNT'))->getValue();

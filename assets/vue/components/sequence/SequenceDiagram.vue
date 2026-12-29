@@ -1,9 +1,9 @@
 <template>
-  <div class="max-h-96 overflow-auto rounded border p-2">
+  <div class="max-h-[30rem] overflow-auto rounded border p-2">
     <svg
       :width="diagram.width"
       :height="diagram.height"
-      :viewBox="`0 0 ${diagram.width} ${diagram.height}`"
+      :viewBox="`0 ${diagram.top} ${diagram.width} ${diagram.height}`"
       :class="{ 'mx-auto h-auto max-w-full': fit }"
       role="img"
       :aria-label="t('Dependency tree graph')"
@@ -109,9 +109,12 @@ const diagram = computed(() => {
     width = Math.max(width, x + 240)
     height = Math.max(height, y + 70)
   }
+  // Some air above and below the nodes, which stay centred
+  const boxHeight = height * 1.25
   return {
     width,
-    height,
+    height: boxHeight,
+    top: (height - boxHeight) / 2,
     nodes: props.nodes.map((node) => ({ ...node, ...positions.get(node.id) })),
     edges: props.edges
       .filter(([from, to]) => positions.has(from) && positions.has(to))

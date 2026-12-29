@@ -604,7 +604,13 @@ class ResourceController extends AbstractResourceController implements CourseCon
         $isPersonalFile = $resourceNodeRepo->isPersonalFileNode($resourceNode);
         $isMessageAttachment = 'message_attachments' === $resourceNode->getResourceType()?->getTitle()
             || 'message_attachments' === (string) $request->attributes->get('type');
-        $forceHtmlDownload = ($isPersonalFile || $isMessageAttachment)
+        // Same for the files learners share through the dropbox, the forum and the portfolio.
+        $isLearnerSharedFile = \in_array(
+            $resourceNode->getResourceType()?->getTitle(),
+            ['dropbox', 'forum_attachments', 'portfolio_items', 'portfolio_comments'],
+            true
+        );
+        $forceHtmlDownload = ($isPersonalFile || $isMessageAttachment || $isLearnerSharedFile)
             && (str_contains($mimeType, 'html')
                 || (str_contains($mimeType, 'xml') && !str_contains($mimeType, 'svg')));
         if ($forceHtmlDownload) {

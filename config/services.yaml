@@ -172,6 +172,12 @@ services:
             - '@.inner'
             - '@security.helper'
 
+    Chamilo\CoreBundle\Serializer\CourseSerializerContextBuilder:
+        decorates: api_platform.serializer.context_builder
+        arguments:
+            - '@.inner'
+            - '@security.helper'
+
     Chamilo\CoreBundle\State\CAssignmentPostStateProcessor:
         bind:
             $persistProcessor: '@api_platform.doctrine.orm.state.persist_processor'
@@ -209,6 +215,10 @@ services:
         $persistProcessor: '@api_platform.doctrine.orm.state.persist_processor'
 
     Chamilo\CoreBundle\State\CourseRelUserStateProcessor:
+      bind:
+        $persistProcessor: '@api_platform.doctrine.orm.state.persist_processor'
+
+    Chamilo\CoreBundle\State\PageCreationProcessor:
       bind:
         $persistProcessor: '@api_platform.doctrine.orm.state.persist_processor'
 

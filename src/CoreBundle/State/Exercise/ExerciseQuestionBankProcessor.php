@@ -14,6 +14,7 @@ use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
+use Chamilo\CoreBundle\Helpers\SessionContentWriteHelper;
 use Chamilo\CoreBundle\Service\Exercise\ExerciseQuestionBankClassification;
 use Chamilo\CoreBundle\Service\Exercise\ExerciseQuestionBankMutationGuard;
 use Chamilo\CoreBundle\Service\Exercise\SimpleTrueFalseQuestion;
@@ -57,6 +58,7 @@ final readonly class ExerciseQuestionBankProcessor implements ProcessorInterface
         private IsAllowedToEditHelper $isAllowedToEditHelper,
         private ExerciseQuestionBankClassification $classification,
         private ExerciseQuestionBankMutationGuard $mutationGuard,
+        private SessionContentWriteHelper $sessionContentWriteHelper,
     ) {}
 
     /**
@@ -85,6 +87,9 @@ final readonly class ExerciseQuestionBankProcessor implements ProcessorInterface
             ? ($this->quizRepository->findInCourseContext($exerciseId, $course, $session)
                 ?? throw new NotFoundHttpException('The requested exercise was not found.'))
             : null;
+        if ($quiz instanceof CQuiz && !$this->sessionContentWriteHelper->canModify($quiz, $course, $session)) {
+            throw new AccessDeniedHttpException('This exercise belongs to the base course and cannot be changed from a session.');
+        }
         if ($quiz instanceof CQuiz && $this->isExerciseReadOnlyFromLearningPath((int) $quiz->getIid())) {
             throw new AccessDeniedHttpException('This exercise is read-only because it is included in a learning path.');
         }
@@ -168,7 +173,9 @@ final readonly class ExerciseQuestionBankProcessor implements ProcessorInterface
                 $questions[$id] = $question;
             }
             foreach ($questions as $question) {
-                if (!$this->isQuestionInContext($question, $course, $session)) {
+                if (!$this->isQuestionInContext($question, $course, $session)
+                    || !$this->sessionContentWriteHelper->canModify($question, $course, $session)
+                ) {
                     throw new AccessDeniedHttpException('The requested question does not belong to the current course context.');
                 }
             }
@@ -297,7 +304,9 @@ final readonly class ExerciseQuestionBankProcessor implements ProcessorInterface
         $deletedCount = 0;
         foreach ($questionIds as $questionId) {
             $question = $this->getQuestionFromCurrentContext($questionId, $course, $session);
-            if ($this->isQuestionUsedInActiveQuiz($question, $course, $session)) {
+            if (!$this->sessionContentWriteHelper->canModify($question, $course, $session)
+                || $this->isQuestionUsedInActiveQuiz($question, $course, $session)
+            ) {
                 continue;
             }
 

@@ -5,12 +5,12 @@ export function useSessionRequirementStatus(sessionId) {
   const requirementList = ref([])
   const dependencyList = ref([])
   const allowSubscription = ref(true)
-  const graphImage = ref(null)
+  const graph = ref(null)
 
   async function fetchStatus() {
     requirementList.value = []
     dependencyList.value = []
-    graphImage.value = null
+    graph.value = null
 
     const { data } = await api.get(`/sessions/${sessionId}/next-session`)
 
@@ -36,7 +36,7 @@ export function useSessionRequirementStatus(sessionId) {
       })
     }
 
-    graphImage.value = data.graph || null
+    graph.value = data.graph || null
     allowSubscription.value = requirementList.value.length === 0 || data.unlocked === true
   }
 
@@ -45,6 +45,6 @@ export function useSessionRequirementStatus(sessionId) {
     requirementList,
     dependencyList,
     allowSubscription,
-    graphImage,
+    graph,
   }
 }

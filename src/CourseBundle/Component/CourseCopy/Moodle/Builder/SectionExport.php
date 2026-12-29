@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\CourseBundle\Component\CourseCopy\Moodle\Builder;
 
+use Chamilo\CourseBundle\Component\CourseCopy\CourseArchiver;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CourseBundle\Component\CourseCopy\Moodle\Activities\ActivityExport;
 use Chamilo\CourseBundle\Component\CourseCopy\Moodle\Activities\AssignExport;
@@ -57,7 +58,7 @@ class SectionExport
         $sectionDir = $exportDir.'/sections/section_'.$sectionId;
 
         if (!is_dir($sectionDir)) {
-            mkdir($sectionDir, api_get_permissions_for_new_directories(), true);
+            mkdir($sectionDir, CourseArchiver::getDirectoryPermissions(), true);
         }
 
         if ($sectionId > 0) {
@@ -574,7 +575,7 @@ class SectionExport
             return 'page';
         }
 
-        if ('file' === $filetype) {
+        if (\in_array($filetype, ['file', 'html'], true)) {
             return 'resource';
         }
 

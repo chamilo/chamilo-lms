@@ -17,6 +17,7 @@ use Chamilo\CoreBundle\Entity\SysAnnouncement;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UserCareer;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\DateTimeHelper;
 use Chamilo\CoreBundle\Helpers\RowLock;
 use Chamilo\CoreBundle\Helpers\StudentViewHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
@@ -250,7 +251,7 @@ final class CareerManagementController extends AbstractController
                     $promotion ? LOG_PROMOTION_CREATE : LOG_CAREER_CREATE,
                     $promotion ? LOG_PROMOTION_ID : LOG_CAREER_ID,
                     $entity->getId(),
-                    api_get_utc_datetime(),
+                    DateTimeHelper::nowUtc(),
                     (int) $actor->getId(),
                 );
             }
@@ -487,8 +488,7 @@ final class CareerManagementController extends AbstractController
 
             // The legacy copy is synchronous and uses the current legacy user and portal.
             // Reject inconsistent contexts before creating anything.
-            if ([] !== $graph['sessions'] && ((int) api_get_user_id() !== (int) $actor->getId()
-                || api_get_current_access_url_id() !== $portalId
+            if ([] !== $graph['sessions'] && (!$this->accessUrls->isLegacyContextOf($actor, $this->accessUrls->getCurrent())
                 || Database::getManager()->getConnection() !== $this->em->getConnection())) {
                 return $this->reply(['error' => 'Access denied.'], 403);
             }
@@ -585,7 +585,7 @@ final class CareerManagementController extends AbstractController
             $promotion ? LOG_PROMOTION_DELETE : LOG_CAREER_DELETE,
             $promotion ? LOG_PROMOTION_ID : LOG_CAREER_ID,
             $id,
-            api_get_utc_datetime(),
+            DateTimeHelper::nowUtc(),
             (int) $actor->getId(),
         );
 
@@ -599,7 +599,7 @@ final class CareerManagementController extends AbstractController
             $promotion ? LOG_PROMOTION_CREATE : LOG_CAREER_CREATE,
             $promotion ? LOG_PROMOTION_ID : LOG_CAREER_ID,
             $entity->getId(),
-            api_get_utc_datetime(),
+            DateTimeHelper::nowUtc(),
             (int) $actor->getId(),
         );
     }

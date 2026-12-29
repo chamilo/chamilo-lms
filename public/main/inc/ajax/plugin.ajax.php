@@ -234,9 +234,12 @@ if ($action === 'list_documents') {
             }
 
             $docId = $doc instanceof CDocument ? $doc->getIid() : $doc->getId();
+            // Never leak the server's own filesystem layout to the client: resolve a proper
+            // web-reachable download URL through the resource routing system instead.
+            $docRepo = $em->getRepository($doc::class);
             $out[] = [
                 'id'       => $docId,
-                'url'      => $diskPath,
+                'url'      => $docRepo->getResourceFileDownloadUrl($doc),
                 'filename' => $orig,
                 'size'     => @filesize($diskPath) ?: null,
             ];

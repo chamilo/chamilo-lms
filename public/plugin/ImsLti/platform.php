@@ -79,12 +79,12 @@ $content = '
 
 if (null !== $platformError) {
     $content .= '
-                <div class="rounded-2xl border border-danger bg-danger-light p-5 text-body-2 text-gray-90">
+                <div class="alert alert-danger">
                     '.htmlspecialchars($platformError, ENT_QUOTES).'
                 </div>';
 } elseif (empty($publicKey) && empty($privateKey)) {
     $content .= '
-                <div class="rounded-2xl border border-warning bg-support-6 p-5 text-body-2 text-gray-90">
+                <div class="alert alert-warning">
                     No platform keys are available.
                 </div>';
 } else {

@@ -26,7 +26,7 @@
           <template #item="{ item, props }">
             <BaseAppLink
               :aria-current="item.active ? 'page' : undefined"
-              :class="item.active ? 'bg-primary-light font-semibold text-primary' : undefined"
+              :class="item.active ? 'bg-support-1 font-semibold text-primary' : undefined"
               :to="item.route"
               :url="item.url"
               v-bind="props.action"
@@ -413,7 +413,7 @@
               <article
                 v-for="card in onlineCards"
                 :key="`online-${card.minutes}`"
-                :class="onlineCardClasses(card.minutes)"
+                class="rounded-xl border border-gray-25 bg-white p-4 shadow-sm"
               >
                 <div class="flex items-center gap-3">
                   <div :class="onlineIconClasses(card.minutes)">
@@ -436,7 +436,7 @@
               <article
                 v-for="card in testCards"
                 :key="`test-${card.minutes}`"
-                :class="onlineCardClasses(card.minutes)"
+                class="rounded-xl border border-gray-25 bg-white p-4 shadow-sm"
               >
                 <div class="flex items-center gap-3">
                   <div :class="onlineIconClasses(card.minutes)">
@@ -901,9 +901,9 @@
             <article
               v-for="group in duplicateGroups"
               :key="group.key"
-              class="overflow-hidden rounded border border-info-border bg-info-light"
+              class="overflow-hidden rounded border border-primary-border bg-support-1"
             >
-              <header class="flex flex-wrap items-center gap-3 border-b border-info-border bg-info-light px-3 py-2">
+              <header class="flex flex-wrap items-center gap-3 border-b border-primary-border px-3 py-2">
                 <h3 class="font-semibold text-gray-90">{{ group.label }}</h3>
                 <span class="rounded-full bg-info px-2 py-1 text-xs font-semibold text-white">
                   {{ group.items?.length || 0 }} {{ t("Users") }}
@@ -936,7 +936,7 @@
                         <BaseButton
                           :is-loading="maintenanceLoading"
                           :label="Number(data.active) === 1 ? t('Deactivate') : t('Enable')"
-                          :type="Number(data.active) === 1 ? 'danger' : 'success'"
+                          :type="Number(data.active) === 1 ? 'danger-text' : 'success-text'"
                           size="small"
                           @click="confirmDuplicateStatus(data)"
                         />
@@ -2232,22 +2232,12 @@ function legacyGroupBarPercent(items, value) {
   return Math.max(0, Math.min(100, percentage))
 }
 
-function onlineCardClasses(minutes) {
-  const classes = {
-    3: "rounded-xl border border-danger-border bg-danger-light p-4 shadow-sm",
-    5: "rounded-xl border border-warning-border bg-warning-light p-4 shadow-sm",
-    30: "rounded-xl border border-info-border bg-info-light p-4 shadow-sm",
-    120: "rounded-xl border border-success-border bg-success-light p-4 shadow-sm",
-  }
-  return classes[Number(minutes)] || "rounded-xl border border-gray-25 bg-white p-4 shadow-sm"
-}
-
 function onlineIconClasses(minutes) {
   const classes = {
-    3: "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-danger-light text-danger",
-    5: "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-warning-light text-warning",
-    30: "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-info-light text-info",
-    120: "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-success-light text-success",
+    3: "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-danger text-white",
+    5: "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-warning text-gray-90",
+    30: "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-info text-white",
+    120: "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-success text-white",
   }
   return classes[Number(minutes)] || "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-gray-20"
 }

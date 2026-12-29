@@ -40,6 +40,9 @@ use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
  */
 final readonly class GradebookReportHelper
 {
+    public const string HIGHLIGHT_YELLOW = 'yellow';
+    public const string HIGHLIGHT_GREEN = 'green';
+
     public function __construct(
         private GradebookContextResolver $contextResolver,
         private EntityManagerInterface $entityManager,
@@ -202,6 +205,55 @@ final readonly class GradebookReportHelper
         }
 
         return $report;
+    }
+
+    /**
+     * Learners among $userIds whose row the list view of the gradebook of this course (and session)
+     * highlights in $highlight, by the same rules as buildReport() on the root category: yellow for a
+     * completed manual validation item, green for the minimum certification score when the row is not
+     * yellow (yellow wins on the page). Empty when the colour is unknown or not in use there.
+     *
+     * @param list<int> $userIds
+     *
+     * @return list<int>
+     */
+    public function getHighlightedUserIds(string $highlight, array $userIds, Course $course, ?Session $session): array
+    {
+        if ([] === $userIds || !\in_array($highlight, [self::HIGHLIGHT_YELLOW, self::HIGHLIGHT_GREEN], true)) {
+            return [];
+        }
+
+        $yellowUserIds = $this->getManualValidationUserIds($userIds, $course, $session);
+        if (self::HIGHLIGHT_YELLOW === $highlight) {
+            return array_map('intval', array_keys($yellowUserIds));
+        }
+
+        $rootCategory = $this->entityManager->getRepository(GradebookCategory::class)->findOneBy(
+            ['course' => $course, 'session' => $session, 'parent' => null],
+            ['id' => 'ASC'],
+        );
+        if (!$rootCategory instanceof GradebookCategory) {
+            return [];
+        }
+        $certificateMinScore = $this->getCertificateMinScore($rootCategory);
+        if ($certificateMinScore <= 0.0) {
+            return [];
+        }
+
+        $candidateIds = array_values(array_diff($userIds, array_keys($yellowUserIds)));
+        if ([] === $candidateIds) {
+            return [];
+        }
+
+        $greenUserIds = [];
+        foreach ($this->entityManager->getRepository(User::class)->findBy(['id' => $candidateIds]) as $user) {
+            $total = $this->scoreCalculator->calculateCategory($rootCategory, $user, $course, $session, true);
+            if ($this->reachesCertificateMinScore($total, $certificateMinScore)) {
+                $greenUserIds[] = (int) $user->getId();
+            }
+        }
+
+        return $greenUserIds;
     }
 
     private function assertCanViewReport(): void

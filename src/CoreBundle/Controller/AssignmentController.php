@@ -44,6 +44,7 @@ use Mpdf\Output\Destination;
 use RuntimeException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Finder\Finder;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -75,6 +76,8 @@ class AssignmentController extends AbstractController
         private readonly CAssignmentRepository $assignmentRepo,
         private readonly CidReqHelper $cidReqHelper,
         private readonly AssignmentGroupCategoryResolver $assignmentGroupCategoryResolver,
+        #[Autowire('%kernel.cache_dir%')]
+        private readonly string $cacheDir,
     ) {}
 
     #[Route('/student', name: 'chamilo_core_assignment_student_list', methods: ['GET'])]
@@ -610,7 +613,9 @@ class AssignmentController extends AbstractController
         int $id,
         EntityManagerInterface $em,
         CAssignmentRepository $repo,
-        ResourceHelper $trackHelper
+        ResourceHelper $trackHelper,
+        MobileAssignmentSubmissionAccess $submissionAccess,
+        UserHelper $userHelper,
     ): JsonResponse {
         $submission = $repo->find($id);
 
@@ -620,6 +625,7 @@ class AssignmentController extends AbstractController
 
         $this->assertSubmissionContext($submission);
         $this->denyAccessUnlessGranted('DELETE', $submission->getResourceNode());
+        $this->assertNonTeacherCanActOnSubmission($submission, $submissionAccess, $userHelper, true);
 
         $resourceNode = $submission->getResourceNode();
         if ($resourceNode) {
@@ -638,7 +644,9 @@ class AssignmentController extends AbstractController
         Request $request,
         EntityManagerInterface $em,
         CAssignmentRepository $repo,
-        MessageHelper $messageHelper
+        MessageHelper $messageHelper,
+        MobileAssignmentSubmissionAccess $submissionAccess,
+        UserHelper $userHelper,
     ): JsonResponse {
         $submission = $repo->find($id);
 
@@ -648,6 +656,7 @@ class AssignmentController extends AbstractController
 
         $this->assertSubmissionContext($submission);
         $this->denyAccessUnlessGranted('EDIT', $submission->getResourceNode());
+        $this->assertNonTeacherCanActOnSubmission($submission, $submissionAccess, $userHelper, false);
 
         $data = json_decode($request->getContent(), true);
         $title = $data['title'] ?? null;
@@ -977,7 +986,7 @@ class AssignmentController extends AbstractController
 
         try {
             $mpdf = new SafeMpdf([
-                'tempDir' => api_get_path(SYS_ARCHIVE_PATH).'mpdf/',
+                'tempDir' => $this->cacheDir.'/mpdf/',
             ], SafeMpdfHttpClient::container());
             $mpdf->WriteHTML($html);
 
@@ -1051,7 +1060,7 @@ class AssignmentController extends AbstractController
         $this->denyAccessUnlessGranted('EDIT', $assignment->getResourceNode());
 
         [$submissions] = $repo->findAllSubmissionsByAssignment($assignmentId, 1, 10000);
-        $zipPath = api_get_path(SYS_ARCHIVE_PATH).uniqid('assignment_', true).'.zip';
+        $zipPath = $this->cacheDir.'/'.uniqid('assignment_', true).'.zip';
         $zip = new ZipArchive();
 
         if (true !== $zip->open($zipPath, ZipArchive::CREATE)) {
@@ -1098,7 +1107,8 @@ class AssignmentController extends AbstractController
         CAssignmentCorrectionRepository $correctionRepo,
         EntityManagerInterface $em,
         TranslatorInterface $translator,
-        KernelInterface $kernel
+        KernelInterface $kernel,
+        UserHelper $userHelper
     ): JsonResponse {
         $assignment = $repo->find($assignmentId);
         if (!$assignment) {
@@ -1175,6 +1185,11 @@ class AssignmentController extends AbstractController
                         $submission->setQualification(0);
                         $submission->setDateOfQualification(new DateTime());
                         $submission->setAccepted(true);
+                        // Marks the submission as reviewed for MobileAssignmentSubmissionAccess::
+                        // capabilities(), the same way CreateAssignmentCommentAction and
+                        // CAssignmentPostStateProcessor do -- otherwise a corrected submission
+                        // stays editable/deletable by its student.
+                        $submission->setQualificatorId((int) $userHelper->getCurrent()?->getId());
                         $em->persist($submission);
 
                         $uploaded++;
@@ -1301,7 +1316,7 @@ class AssignmentController extends AbstractController
 
         // Only editors should request the prompt (same rule as grading).
         $this->assertSubmissionContext($submission);
-        $this->denyAccessUnlessGranted('EDIT', $submission->getResourceNode());
+        $this->assertCanGradeWithAi($submission);
 
         if (!$aiFeatureAccessHelper->isFeatureEnabledForCourse(
             'task_grader',
@@ -1330,7 +1345,7 @@ class AssignmentController extends AbstractController
         }
 
         $this->assertSubmissionContext($submission);
-        $this->denyAccessUnlessGranted('EDIT', $submission->getResourceNode());
+        $this->assertCanGradeWithAi($submission);
 
         if (!$aiFeatureAccessHelper->isFeatureEnabledForCourse(
             'task_grader',
@@ -1425,7 +1440,7 @@ class AssignmentController extends AbstractController
         }
 
         $this->assertSubmissionContext($submission);
-        $this->denyAccessUnlessGranted('EDIT', $submission->getResourceNode());
+        $this->assertCanGradeWithAi($submission);
 
         if (!$aiFeatureAccessHelper->isFeatureEnabledForCourse(
             'task_grader',
@@ -1566,6 +1581,52 @@ class AssignmentController extends AbstractController
         }
 
         throw $this->createNotFoundException('Assignment not found in the current course context.');
+    }
+
+    /**
+     * ResourceNodeVoter grants a resource's creator every attribute, so DELETE/EDIT on the
+     * submission's own node alone lets the owning student bypass the course/platform rules that
+     * govern editing or deleting a submission (student_delete_own_publication, an already-reviewed
+     * submission, work.block_assignment_edition, a locked session). A teacher -- who is not the
+     * submission's creator -- is not subject to those student-only rules and keeps relying on the
+     * EDIT/DELETE voter check alone.
+     */
+    private function assertNonTeacherCanActOnSubmission(
+        CAssignment $submission,
+        MobileAssignmentSubmissionAccess $submissionAccess,
+        UserHelper $userHelper,
+        bool $forDelete,
+    ): void {
+        if ($userHelper->isTeacherOfCurrentCourse()) {
+            return;
+        }
+
+        $user = $userHelper->getCurrent();
+        $course = $this->cidReqHelper->getCourseEntity();
+        if (null === $user || null === $course) {
+            throw $this->createAccessDeniedException();
+        }
+        $session = $this->cidReqHelper->getSessionEntity();
+
+        if ($forDelete) {
+            $submissionAccess->assertCanDelete($submission, $user, $course, $session);
+        } else {
+            $submissionAccess->assertCanEdit($submission, $user, $course, $session);
+        }
+    }
+
+    /**
+     * The AI task grader is a teacher-only tool: unlike DELETE/EDIT on the submission's own node
+     * (which ResourceNodeVoter also grants to the submission's student creator), grading requires
+     * EDIT on the parent assignment's node, which a student does not hold.
+     */
+    private function assertCanGradeWithAi(CAssignment $submission): void
+    {
+        $parent = $submission->getPublicationParent();
+        if (!$parent instanceof CAssignment) {
+            throw $this->createNotFoundException('Assignment submission not found.');
+        }
+        $this->denyAccessUnlessGranted('EDIT', $parent->getResourceNode());
     }
 
     private function assertSubmissionContext(CAssignment $submission): void

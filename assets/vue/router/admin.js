@@ -1460,6 +1460,17 @@ export default {
       props: { kind: "system", mode: "form" },
     },
     {
+      name: "AdminCommonFiles",
+      path: "common-files",
+      meta: {
+        breadcrumbParents: [...sectionCrumbs("platform")],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Common files",
+      },
+      component: () => import("../views/admin/AdminCommonFiles.vue"),
+    },
+    {
       name: "AdminMailTemplates",
       path: "mail-templates",
       meta: {

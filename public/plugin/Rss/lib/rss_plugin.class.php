@@ -163,10 +163,10 @@ class RssPlugin extends Plugin
     private function renderMessage(string $message, string $type): string
     {
         $classes = 'warning' === $type
-            ? 'bg-warning-light text-gray-90 border-warning-border'
-            : 'bg-info-light text-gray-90 border-info-border';
+            ? 'alert-warning'
+            : 'alert-info';
 
-        return '<div class="rounded-lg border p-3 text-sm '.$classes.'">'.$this->escape($message).'</div>';
+        return '<div class="alert '.$classes.'">'.$this->escape($message).'</div>';
     }
 
     private function renderItem(array $item): string
@@ -318,9 +318,10 @@ class RssPlugin extends Plugin
             return $this->isPublicIp($host);
         }
 
-        $addresses = gethostbynamel($host);
+        // IPv4 and IPv6 addresses: gethostbynamel() only knows IPv4, and refused IPv6-only feeds.
+        $addresses = (new \Chamilo\CoreBundle\Service\PersonalDataExport\PhpDnsHostResolver())->resolve($host);
 
-        if (false === $addresses || [] === $addresses) {
+        if ([] === $addresses) {
             return false;
         }
 

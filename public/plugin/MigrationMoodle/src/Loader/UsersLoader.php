@@ -56,7 +56,8 @@ class UsersLoader implements LoaderInterface
             $incomingData['status'],
             $incomingData['email'],
             $incomingData['username'],
-            md5(time()),
+            // Placeholder that nobody knows: the user gets access through a password reset.
+            bin2hex(random_bytes(32)),
             '',
             $incomingData['language'],
             $incomingData['phone'],

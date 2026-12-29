@@ -9,6 +9,7 @@ namespace Chamilo\CoreBundle\State\Exercise;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use Chamilo\CoreBundle\ApiResource\Exercise\ExerciseQuestionEditor;
+use Chamilo\CoreBundle\Entity\AbstractResource;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\ResourceFile;
 use Chamilo\CoreBundle\Entity\ResourceLink;
@@ -18,6 +19,7 @@ use Chamilo\CoreBundle\Entity\TrackEExercise;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\DelineationThresholds;
 use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
+use Chamilo\CoreBundle\Helpers\SessionContentWriteHelper;
 use Chamilo\CoreBundle\Service\Exercise\ExerciseCalculatedAnswerHelper;
 use Chamilo\CoreBundle\Service\Exercise\SelectWordsQuestion;
 use Chamilo\CoreBundle\Service\Exercise\SimpleTrueFalseQuestion;
@@ -36,6 +38,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
 use OnlyofficePlugin;
 use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
@@ -47,7 +50,6 @@ use const ENT_HTML5;
 use const ENT_QUOTES;
 use const PATHINFO_EXTENSION;
 use const PHP_EOL;
-use const SYS_PLUGIN_PATH;
 
 /**
  * @implements ProcessorInterface<ExerciseQuestionEditor, ExerciseQuestionEditor>
@@ -98,6 +100,9 @@ final readonly class ExerciseQuestionEditorProcessor implements ProcessorInterfa
         private SettingsManager $settingsManager,
         private IsAllowedToEditHelper $isAllowedToEditHelper,
         private TranslatorInterface $translator,
+        private SessionContentWriteHelper $sessionContentWriteHelper,
+        #[Autowire('%kernel.project_dir%')]
+        private string $projectDir,
     ) {}
 
     /**
@@ -129,6 +134,9 @@ final readonly class ExerciseQuestionEditorProcessor implements ProcessorInterfa
             ? ($this->quizRepository->findInCourseContext($exerciseId, $course, $session)
                 ?? throw new NotFoundHttpException('The requested exercise was not found.'))
             : null;
+        if ($quiz instanceof CQuiz) {
+            $this->assertCanModify($quiz, $course, $session);
+        }
         if ($quiz instanceof CQuiz && $this->isExerciseReadOnlyFromLearningPath((int) $quiz->getIid())) {
             throw new AccessDeniedHttpException('This exercise is read-only because it is included in a learning path.');
         }
@@ -312,6 +320,7 @@ final readonly class ExerciseQuestionEditorProcessor implements ProcessorInterfa
     private function updateGlobalQuestion(int $questionId, ExerciseQuestionEditor $data, Course $course, ?Session $session): CQuizQuestion
     {
         $question = $this->getQuestionFromCurrentContext($questionId, $course, $session);
+        $this->assertCanModify($question, $course, $session);
         $this->assertSelectWordsEditable($question, $data);
         $this->normalizeSimpleTrueFalse($data, $course, $question);
         $this->applyQuestionFields(null, $question, $data, (int) $question->getPosition());
@@ -325,6 +334,7 @@ final readonly class ExerciseQuestionEditorProcessor implements ProcessorInterfa
     private function updateQuestion(CQuiz $quiz, int $questionId, ExerciseQuestionEditor $data, Course $course, ?Session $session): CQuizQuestion
     {
         $question = $this->getQuestionFromExercise($quiz, $questionId);
+        $this->assertCanModify($question, $course, $session);
         $this->assertSelectWordsEditable($question, $data);
         $this->normalizeSimpleTrueFalse($data, $course, $question);
         $this->applyQuestionFields($quiz, $question, $data, (int) $question->getPosition());
@@ -338,6 +348,15 @@ final readonly class ExerciseQuestionEditorProcessor implements ProcessorInterfa
         $this->entityManager->persist($question);
 
         return $question;
+    }
+
+    private function assertCanModify(AbstractResource $resource, Course $course, ?Session $session): void
+    {
+        // The question manager role maintains the global question bank, whatever the context
+        if (!$this->sessionContentWriteHelper->canModify($resource, $course, $session)
+            && !$this->security->isGranted('ROLE_QUESTION_MANAGER')) {
+            throw new AccessDeniedHttpException('This content belongs to the base course and cannot be changed from a session.');
+        }
     }
 
     private function assertSelectWordsEditable(CQuizQuestion $question, ExerciseQuestionEditor $data): void
@@ -773,7 +792,7 @@ final readonly class ExerciseQuestionEditorProcessor implements ProcessorInterfa
     {
         try {
             if (!class_exists('OnlyofficePlugin')) {
-                $pluginPath = api_get_path(SYS_PLUGIN_PATH).'Onlyoffice/lib/onlyofficePlugin.php';
+                $pluginPath = $this->projectDir.'/public/plugin/Onlyoffice/lib/onlyofficePlugin.php';
                 if (is_file($pluginPath)) {
                     require_once $pluginPath;
                 }

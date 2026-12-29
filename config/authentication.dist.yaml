@@ -3,6 +3,12 @@
 parameters:
     authentication:
         default:
+            # The local login form (username and password of a Chamilo account), always enabled.
+            # With a route, e.g. 'local' for https://campus.example.com/local, the form is shown on that page
+            # only, and the standard login page offers the other methods alone. Same rules as the route of
+            # the methods below.
+            platform:
+                route: ''
             oauth2:
                 generic:
                     enabled: false
@@ -144,6 +150,8 @@ parameters:
                     lastname: 'sn'
                     email: 'mail'
                     locale: null
+                    # A role read from an LDAP attribute may only be ROLE_STUDENT or ROLE_TEACHER, other values
+                    # are ignored. A hardcoded "=ROLE_..." value is used as written.
                     role: null
                     phone: null
                     active: null

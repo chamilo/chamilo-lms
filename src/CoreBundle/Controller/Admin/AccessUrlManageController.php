@@ -7,7 +7,9 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Controller\Admin;
 
 use Chamilo\CoreBundle\Entity\AccessUrl;
+use Chamilo\CoreBundle\Entity\AccessUrlRelColorTheme;
 use Chamilo\CoreBundle\Entity\AccessUrlRelUser;
+use Chamilo\CoreBundle\Entity\ColorTheme;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AccessUrlHierarchyHelper;
 use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
@@ -94,6 +96,19 @@ class AccessUrlManageController extends AbstractController
             $registeredUrlIds = array_map(static fn (array $row): int => (int) $row['urlId'], $rows);
         }
 
+        // One query for every URL's active theme, instead of one per URL.
+        $activeThemeByUrl = [];
+        $themeRows = $this->em->createQueryBuilder()
+            ->select('IDENTITY(t.url) AS urlId', 'IDENTITY(t.colorTheme) AS themeId')
+            ->from(AccessUrlRelColorTheme::class, 't')
+            ->where('t.active = true')
+            ->getQuery()
+            ->getArrayResult()
+        ;
+        foreach ($themeRows as $row) {
+            $activeThemeByUrl[(int) $row['urlId']] = (int) $row['themeId'];
+        }
+
         $items = [];
         $myMissingUrls = [];
         foreach ($orderedUrls as $entry) {
@@ -108,6 +123,7 @@ class AccessUrlManageController extends AbstractController
                 'tms' => $url->getTms()?->format('Y-m-d H:i:s'),
                 'isDefault' => 1 === $id,
                 'parentId' => $url->getSuperior()?->getId(),
+                'colorThemeId' => $activeThemeByUrl[$id] ?? null,
                 'depth' => $entry['depth'],
             ];
 
@@ -116,9 +132,20 @@ class AccessUrlManageController extends AbstractController
             }
         }
 
+        $colorThemes = [];
+        if (null === $managedUrlIds) {
+            /** @var ColorTheme[] $themes */
+            $themes = $this->em->getRepository(ColorTheme::class)->findBy([], ['title' => 'ASC']);
+            foreach ($themes as $theme) {
+                $colorThemes[] = ['id' => (int) $theme->getId(), 'title' => $theme->getTitle()];
+            }
+        }
+
         return $this->json([
             'items' => $items,
             'myMissingUrls' => $myMissingUrls,
+            // Offered by the creation dialog, which only an unrestricted admin can open.
+            'colorThemes' => $colorThemes,
             // Creating a URL and registering into every URL are reserved to unrestricted
             // admins; the Vue page uses this to hide those actions rather than only refuse
             // them on submit.
@@ -144,12 +171,19 @@ class AccessUrlManageController extends AbstractController
             return $this->json(['error' => 'This URL already exists, please select another URL'], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
-        $parentAccessUrl = null;
+        // Every new URL hangs from an explicitly chosen parent (the dialog pre-selects URL 1).
         $parentId = (int) ($data['parentId'] ?? 0);
-        if ($parentId > 0) {
-            $parentAccessUrl = $this->em->find(AccessUrl::class, $parentId);
-            if (null === $parentAccessUrl) {
-                return $this->json(['error' => 'The selected parent URL does not exist.'], Response::HTTP_UNPROCESSABLE_ENTITY);
+        $parentAccessUrl = $parentId > 0 ? $this->em->find(AccessUrl::class, $parentId) : null;
+        if (null === $parentAccessUrl) {
+            return $this->json(['error' => 'Please select the parent URL.'], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
+        $colorTheme = null;
+        $colorThemeId = (int) ($data['colorThemeId'] ?? 0);
+        if ($colorThemeId > 0) {
+            $colorTheme = $this->em->find(ColorTheme::class, $colorThemeId);
+            if (null === $colorTheme) {
+                return $this->json(['error' => 'The selected color theme does not exist.'], Response::HTTP_UNPROCESSABLE_ENTITY);
             }
         }
 
@@ -175,11 +209,15 @@ class AccessUrlManageController extends AbstractController
             ->setIsLoginOnly($isLoginOnly)
         ;
 
-        // AccessUrlListener::prePersist() defaults a URL's parent to the login-only URL (if
-        // any) or the first URL, but only when no parent has been set yet — so an explicit
-        // choice here is respected, and omitting it keeps today's default behavior.
-        if (null !== $parentAccessUrl) {
-            $accessUrl->setSuperior($parentAccessUrl)->setParentResourceNode($parentAccessUrl->resourceNode->getId());
+        $accessUrl->setSuperior($parentAccessUrl)->setParentResourceNode($parentAccessUrl->resourceNode->getId());
+
+        // Without a chosen theme, AccessUrlListener::prePersist() copies the parent's one.
+        if (null !== $colorTheme) {
+            $accessUrl->addColorTheme(
+                (new AccessUrlRelColorTheme())
+                    ->setColorTheme($colorTheme)
+                    ->setActive(true)
+            );
         }
 
         $this->em->persist($accessUrl);

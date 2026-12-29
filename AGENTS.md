@@ -90,6 +90,10 @@ Any new feature, and any substantially modified feature, must be documented in E
 
 If the docs repository is not accessible locally, write the documentation locally instead, as a `.md` file formatted as if it were being added to the docs repository (i.e. as it would appear under `3.x/en/<guide>/...` on the `all` branch). Write it to a temporary directory outside this repository (e.g. the scratchpad) so it is never included in any commit — it must not be part of the code. As a final note once the feature is finished, tell the developer about the generated file's location and ask that it be uploaded manually on GitHub together with the PR (not committed as part of the code), so maintainers can merge it into the docs repository manually.
 
+### Rule 15 - No AI model self-advertisement
+
+Commit messages, pull requests, issues and comments on GitHub *cannot* include a signature promoting a particular AI model. We consider them to be the responsibility of the one *person* submitting them, and AI to be a tool in the hands of that person.
+
 ## Project Overview
 
 Chamilo LMS — an open-source e-learning platform built on **Symfony 7.4** (PHP 8.3/8.4/8.5) with a **Vue 3.5** frontend. Uses **API Platform 4.2** for REST/GraphQL APIs, **Doctrine ORM 3.3** for persistence, and **Webpack Encore 5** for asset compilation.
@@ -469,7 +473,11 @@ The pipeline is: `translations/messages.pot` → `translations/messages.en_US.po
 - `t()` from `useI18n()` and `$t()` in templates behave identically when `legacy: false` is set (which it is). If a key returns untranslated, it is missing from the locale files — not a code bug.
 - **Placeholders in `assets/locales/en_US.json` values must use `{0}`, `{1}`, etc.** (vue-i18n positional syntax) — never `%s` or `%d`. In the corresponding `.po`/`.pot` entries, use `%s` / `%d`; the generation command converts them to `{0}` / `{1}` automatically. Call site: `t("key", [value])` with an array, not `t("key", { count: value })` (named params).
 - **`chamilo:update_vue_translations` does NOT add new keys** — it only re-syncs whatever keys already exist in `assets/locales/en_US.json`, pulling each one's translation from the `.po` catalog for every other locale. Adding a brand-new key that's already an existing legacy string (e.g. reusing `FormValidator`'s own labels in a new Vue component) still requires manually adding it to `en_US.json` yourself first — only then does re-running the command populate the other ~70 locale files with the real (already-translated) value instead of leaving the key entirely absent there.
-- **Running the command re-serializes *every* locale file with `JSON_UNESCAPED_UNICODE`,** turning any previously `\uXXXX`-escaped accented character into a raw UTF-8 character across the *entire* file — same content, different bytes. If the files hadn't been regenerated in a while, this alone produces a multi-thousand-line diff across ~70 files that has nothing to do with the actual change. Don't ship that diff: capture just the new key(s)' translated values from the regenerated files, `git checkout --` the untouched locale files back to their original encoding, then hand-append only the new key/value lines (matching the pattern already used for the existing keys) so the diff stays scoped to what actually changed.
+- **To update only the translations that exist, prefer `tests/scripts/lang/sync_json_translations.php`.** The command rewrites every value of every language in the database, and a missing translation becomes the parent language's or English. The script needs no database or container, takes its values only from the `.po` files, and leaves a key without a translation as it is. It is a dry run without `--apply`, and `--lang=` limits it to one language:
+  ```bash
+  php tests/scripts/lang/sync_json_translations.php --lang=fr_FR --apply
+  ```
+- **Do not commit unrelated changes in `assets/locales/*.json`.** The command and the script both write accented characters as `\uXXXX`, like most lines of the committed files. But most of these files also hold some lines in raw UTF-8, and each file that is rewritten has those lines escaped too: same content, different bytes. Keep only the lines of your change in the diff, and write the lines that you add by hand with `\uXXXX`.
 
 ### Doctrine / DQL gotchas
 
@@ -564,7 +572,7 @@ Legacy admin tools that assign many-to-many relations (users↔URLs, courses↔U
 
 ### Base components (forms, tables, buttons, dialogs)
 
-**Authoritative reference: the `use-base-components` skill** (`.claude/skills/use-base-components/SKILL.md`).
+**Authoritative reference: the `use-base-components` skill** (`.agents/skills/use-base-components/SKILL.md`).
 It auto-invokes whenever you create or edit a Vue interface and documents every `Base*`
 component's API, the native-element → `Base*` mapping, the label-translation rule, and which
 components are globally registered (so you don't import them). When building UI, follow it.
@@ -615,9 +623,26 @@ error. Use only the theme colours:
 - Theme colours: `primary`, `secondary`, `tertiary`, `success`, `info`, `warning`, `danger`
   (`error` is the same colour), and the grays of the config: `gray-5`, `10`, `15`, `20`, `25`, `30`,
   `50` and `90` (there is no `gray-40`, `60`, `70` or `80`).
-- Tints: each theme colour except `tertiary` has only two, `X-light` (background) and `X-border` (border), e.g.
-  `bg-danger-light border-danger-border`. Text on a tint is `text-gray-90`, never the colour itself
-  (it does not reach 4.5:1 contrast on its tint).
+- Neutral tint (selected item, hover, circle behind an icon, counter, own answer, content block):
+  `bg-support-1`, with `border-primary` when it is selected or `border-primary-border` when it is not.
+  The answer of the learner uses `border-info`. An informative block with a button or a field
+  is a `BaseMessage` card (see "Notices and statuses").
+  Alternate rows: `bg-support-2`. Hover of an action in the secondary colour: `bg-support-6`.
+- There is no `X-light` background. Its cases use a solid colour on white instead:
+  - A field with an error: border and text in `danger`. Only the large filled fields of the public
+    pages (`.filled-fields`: login, contact) also have a pale background, `bg-danger-field`. Do not
+    use that colour for anything else.
+  - A correct, partial or wrong answer: `bg-white` with `border-success`, `border-warning` or
+    `border-danger`, plus an icon or a text that says it.
+  - A comparison of texts: `underline decoration-success` (added), `line-through decoration-danger`
+    (deleted). The matched word in a search result: `bg-warning text-gray-90`.
+  - The hover of a delete action: `hover:bg-support-1`, like any other action.
+- The hover of a solid button is `X-hover` (`hover:bg-primary-hover`), a darker shade that the
+  palette calculates from the base colour; for `primary` and `secondary` it is `support-4` and
+  `support-5`. `primary-gradient` is only the end of a gradient that starts in `primary`; no other
+  colour has a `gradient`.
+- `X-border` (every theme colour except `tertiary`, `warning` and `info`) is the soft border. Text on
+  `support-1` or `support-2` is `text-gray-90` or the colour of its action.
 - No opacity modifiers (`bg-danger/10`): a variant must have a name in the palette.
 - A veil behind a dialog or a panel is `bg-overlay`.
 - Secondary text (help, metadata, counters) is `text-gray-90` in a smaller size (`text-caption`):
@@ -632,9 +657,11 @@ modifiers. It is a manual command on purpose; do not wire it into CI.
 
 - A notice inside a page (error, result, help box) → `BaseMessage` with the default `filled` variant
   (solid theme colour). A notice that also holds a question, buttons or a field → `variant="card"` (Figma "Alerts": white card with a
-  shadow; its buttons are `tertiary-alternative` then `tertiary`).
+  shadow and a border of the colour of its `type`, gray without one; its buttons are `tertiary-alternative` then `tertiary`).
 - A status or a short label in a list → `BaseTag`, always in the solid theme colour (PrimeVue `Tag`;
   `Badge` is a counter on another element). On `warning` the text is `gray-90` (Figma "Alerts").
+- In Twig, legacy PHP and plugins → `alert alert-{info|success|warning|danger}` for a notice and
+  `badge badge--{info|success|warning|error|primary|secondary}` for a status: same solid colours.
 - Never build them as a `<div>`/`<span>` with colour classes. A helper that picks the colour returns
   a `type` (`success`, `info`, `warning`, `danger`, `neutral`…), never a class name. See the
   `use-base-components` skill for their props.
@@ -659,7 +686,7 @@ The `title` defaults to `t("Confirmation")` and `message` defaults to `t("Please
 
 ### Breadcrumbs
 
-**Authoritative reference: the `vue-breadcrumb` skill** (`.claude/skills/vue-breadcrumb/SKILL.md`).
+**Authoritative reference: the `vue-breadcrumb` skill** (`.agents/skills/vue-breadcrumb/SKILL.md`).
 It auto-invokes whenever you add a Vue route, and documents each declaration, the translation-key
 rule, the traps and how to test a trail.
 

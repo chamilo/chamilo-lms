@@ -177,8 +177,9 @@
                 v-if="!row.revokedAt"
                 :label="t('Request revocation')"
                 icon="alert-circle"
-                type="danger"
+                type="danger-text"
                 only-icon
+                size="small"
                 :disabled="busy"
                 @click="requestRevoke(row)"
               />

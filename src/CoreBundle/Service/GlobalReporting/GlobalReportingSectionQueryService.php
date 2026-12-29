@@ -22,6 +22,7 @@ use Chamilo\CoreBundle\Entity\Usergroup;
 use Chamilo\CoreBundle\Entity\UserRelUser;
 use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Helpers\SessionAccessHelper;
+use Chamilo\CoreBundle\Helpers\TrackingStatsHelper;
 use Chamilo\CoreBundle\Repository\AssetRepository;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Repository\Node\IllustrationRepository;
@@ -42,7 +43,6 @@ use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 use Throwable;
-use Tracking;
 
 use const PATHINFO_FILENAME;
 use const PHP_QUERY_RFC3986;
@@ -139,6 +139,7 @@ final readonly class GlobalReportingSectionQueryService
         private SessionTimeLimit $sessionTimeLimit,
         private NameConventionHelper $nameConventionHelper,
         private SessionAccessHelper $sessionAccessHelper,
+        private TrackingStatsHelper $trackingStatsHelper,
     ) {}
 
     /**
@@ -4939,6 +4940,10 @@ final readonly class GlobalReportingSectionQueryService
     private function getExams(GlobalReportingContext $context, array $filters): array
     {
         $courseIds = $this->dashboardQueryService->getScopedCourseIds($context);
+        // Courses absent from this list are reported in full (the only case for administrators).
+        $scopedSessions = $context->isAdministrator
+            ? []
+            : array_filter($this->dashboardQueryService->getScopedCourseContexts($context), \is_array(...));
         $scoreThreshold = (int) $filters['score'];
         $meta = [
             'supportsKeyword' => false,
@@ -4998,6 +5003,9 @@ final readonly class GlobalReportingSectionQueryService
         foreach ($sessions as $session) {
             $courseId = (int) $session['courseId'];
             $sessionId = (int) $session['id'];
+            if (isset($scopedSessions[$courseId]) && !isset($scopedSessions[$courseId][$sessionId])) {
+                continue;
+            }
             $sessionsByCourse[$courseId][$sessionId] = (string) $session['title'];
             if (!isset($sessionOptions[$sessionId])) {
                 $sessionOptions[$sessionId] = [
@@ -5119,19 +5127,22 @@ final readonly class GlobalReportingSectionQueryService
             $courseId = (int) $quizRow['courseId'];
             $quizId = (int) $quizRow['quizId'];
             $resourceSessionId = (int) $quizRow['sessionId'];
-            $coursesWithTests[$courseId] = true;
             if ($resourceSessionId > 0) {
+                if (isset($scopedSessions[$courseId]) && !isset($scopedSessions[$courseId][$resourceSessionId])) {
+                    continue;
+                }
                 $sessionContexts = [
                     $resourceSessionId => $sessionsByCourse[$courseId][$resourceSessionId] ?? '',
                 ];
             } else {
-                $sessionContexts = [0 => ''];
+                $sessionContexts = isset($scopedSessions[$courseId]) ? [] : [0 => ''];
                 foreach ($sessionsByCourse[$courseId] ?? [] as $courseSessionId => $courseSessionTitle) {
                     $sessionContexts[$courseSessionId] = $courseSessionTitle;
                 }
             }
 
             foreach ($sessionContexts as $sessionId => $sessionTitle) {
+                $coursesWithTests[$courseId] = true;
                 $contextKey = $courseId.'-'.$quizId.'-'.$sessionId;
                 $contexts[$contextKey] = [
                     'id' => $contextKey,
@@ -7047,10 +7058,8 @@ final readonly class GlobalReportingSectionQueryService
                     continue;
                 }
 
-                $score = Tracking::get_avg_student_score($userId, $course, [], $session, false, false, true);
-                $progress = Tracking::get_avg_student_progress($userId, $course, [], $session);
-                $row['score'.$courseId] = is_numeric($score) ? (float) $score : null;
-                $row['progress'.$courseId] = is_numeric($progress) ? (float) $progress : null;
+                $row['score'.$courseId] = $this->trackingStatsHelper->getUserLpScore($userId, $course, $session);
+                $row['progress'.$courseId] = $this->trackingStatsHelper->getUserVisibleLpProgress($userId, $course, $session);
                 $row['lastSentDate'.$courseId] = $lastSentDates[$userId][$courseId] ?? null;
             }
             $rows[] = $row;

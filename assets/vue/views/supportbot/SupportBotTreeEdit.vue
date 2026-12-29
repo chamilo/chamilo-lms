@@ -491,7 +491,7 @@ onMounted(loadTree)
           <div
             v-for="(node, index) in form.nodes"
             :key="node.ref"
-            :class="selectedNodeRef === node.ref ? 'border-primary bg-info-light' : 'border-gray-25 bg-white'"
+            :class="selectedNodeRef === node.ref ? 'border-primary bg-support-1' : 'border-gray-25 bg-white'"
             class="rounded-lg border p-2"
           >
             <button

@@ -40,7 +40,7 @@ final class LegacyPageGuardsTripwireTest extends TestCase
             'public/main/admin/languages.php' => 1,
             'public/main/attendance/index.php' => 2,
             'public/main/dropbox/index.php' => 1,
-            'public/main/exercise/admin.php' => 11,
+            'public/main/exercise/admin.php' => 13,
             'public/main/exercise/exercise.php' => 9,
             'public/main/exercise/exercise_admin.php' => 3,
             'public/main/exercise/exercise_history.php' => 2,
@@ -104,6 +104,13 @@ final class LegacyPageGuardsTripwireTest extends TestCase
     {
         $source = (string) file_get_contents(__DIR__.'/../../../public/main/lp/lp_list_search.php');
         $this->assertGreaterThanOrEqual(2, substr_count($source, 'htmlspecialchars($get_params, ENT_QUOTES)'));
+    }
+
+    public function testTheMoodleMigrationPageIsForPlatformAdminsOnly(): void
+    {
+        $source = (string) file_get_contents(__DIR__.'/../../../public/plugin/MigrationMoodle/admin.php');
+        // With an argument, api_protect_admin_script() also admits session admins or HR managers.
+        $this->assertMatchesRegularExpression('/^api_protect_admin_script\(\);/m', $source);
     }
 
     public function testTheCompilatioUploadScriptStaysDisabled(): void

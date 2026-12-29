@@ -59,6 +59,25 @@ final class OAuth2LoginRecordTest extends WebTestCase
         self::assertSame([2, 2], $this->countRecords());
     }
 
+    /**
+     * The provider vouches for the identity only: the platform decides whether the account is open.
+     */
+    public function testAClosedAccountIsRefused(): void
+    {
+        $client = $this->createKeycloakClient();
+        $this->logIn($client);
+        $user = $this->reloadUser();
+        $user->setActive(User::INACTIVE);
+        self::getContainer()->get(EntityManagerInterface::class)->flush();
+        $client->getCookieJar()->clear();
+
+        $this->logIn($client);
+
+        self::assertSame([1, 1], $this->countRecords());
+        $client->request('GET', '/api/users/'.$user->getId());
+        self::assertResponseStatusCodeSame(401);
+    }
+
     public function testLoginWithTotpIsRecordedOnceAfterTheCode(): void
     {
         $client = $this->createKeycloakClient();

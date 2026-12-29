@@ -93,6 +93,7 @@ final readonly class SurveyMeetingProcessor implements ProcessorInterface
 
         if ('put_survey_meeting' === $operationName) {
             $survey = $this->surveyMeetingProvider->getMeetingSurveyFromCurrentContext($surveyId, $course, $session);
+            $this->surveyHelper->assertCanModifyInContext($survey, $course, $session);
             $this->updateMeetingPoll($survey, $payload);
             $this->entityManager->flush();
 

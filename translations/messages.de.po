@@ -48941,3 +48941,65 @@ msgstr "Begriffe"
 msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 msgstr "Glossarvorschläge mit KI generieren, das Ergebnis prüfen/bearbeiten und anschließend in das Kursglossar importieren."
 
+msgid "Highlighted in the gradebook"
+msgstr "Markierung im Notenbuch"
+
+msgid "Yellow"
+msgstr "Gelb"
+
+msgid "Green"
+msgstr "Grün"
+
+msgid "Please select the parent URL."
+msgstr "Bitte wählen Sie die übergeordnete URL aus."
+
+msgid "The color themes are created and managed on the %s page."
+msgstr "Die Farbthemen werden auf der Seite %s erstellt und verwaltet."
+
+msgid "Common files"
+msgstr "Gemeinsame Dateien"
+
+msgid "Delete the common file %s? The contents that use it will no longer show this image or this link."
+msgstr "Die gemeinsame Datei %s löschen? Die Inhalte, die sie verwenden, zeigen dieses Bild oder diesen Link nicht mehr an."
+
+msgid "Every file added here is public: anyone who knows its address can open it, even without logging in. No access right protects it. Do not put any confidential document or personal data here."
+msgstr "Jede hier abgelegte Datei ist öffentlich: Wer ihre Adresse kennt, kann sie öffnen, auch ohne angemeldet zu sein. Keine Zugriffsberechtigung schützt sie. Legen Sie hier keine vertraulichen Dokumente und keine personenbezogenen Daten ab."
+
+msgid "No common file yet"
+msgstr "Noch keine gemeinsame Datei"
+
+msgid "Please select a file."
+msgstr "Bitte wählen Sie eine Datei aus."
+
+msgid "Public files of this site, managed by its administrators. Anyone who knows their address can open them."
+msgstr "Öffentliche Dateien dieser Website, die von ihren Administratoren verwaltet werden. Jeder, der ihre Adresse kennt, kann sie öffnen."
+
+msgid "The address has been copied"
+msgstr "Die Adresse wurde kopiert"
+
+msgid "The file has been added"
+msgstr "Die Datei wurde hinzugefügt"
+
+msgid "The file has been replaced"
+msgstr "Die Datei wurde ersetzt"
+
+msgid "The new file keeps the same address, so every content that uses this file shows the new one."
+msgstr "Die neue Datei behält dieselbe Adresse, sodass alle Inhalte, die diese Datei verwenden, die neue anzeigen."
+
+msgid "This file will be public: anyone who knows its address can open it, even without logging in."
+msgstr "Diese Datei wird öffentlich sein: Wer ihre Adresse kennt, kann sie öffnen, auch ohne angemeldet zu sein."
+
+msgid "Add a file"
+msgstr "Datei hinzufügen"
+
+msgid "Allowed types: %s"
+msgstr "Erlaubte Typen: %s"
+
+msgid "Copy the address"
+msgstr "Adresse kopieren"
+
+msgid "Replace the file"
+msgstr "Datei ersetzen"
+
+msgid "These files are public"
+msgstr "Diese Dateien sind öffentlich"

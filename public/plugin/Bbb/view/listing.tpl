@@ -51,7 +51,7 @@
 
     <section class="rounded-2xl border border-gray-25 bg-support-2 p-5 shadow-sm">
         <div class="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
-            <div class="inline-flex items-center gap-2 rounded-full bg-warning-light px-3 py-1 text-caption font-semibold text-gray-90">
+            <div class="inline-flex items-center gap-2 rounded-full bg-support-1 px-3 py-1 text-caption font-semibold text-gray-90">
                 <span>{{ 'XUsersOnLine'|get_plugin_lang('BBBPlugin')|format(users_online) }}</span>
             </div>
 
@@ -116,11 +116,11 @@
                         </td>
                         <td class="px-4 py-4 align-top text-body-2 text-gray-90">
                             {% if meeting.status == 1 %}
-                            <span class="inline-flex items-center rounded-full bg-success-light px-3 py-1 text-caption font-semibold text-gray-90">
+                            <span class="badge badge--success">
                                                     {{ 'MeetingOpened'|get_plugin_lang('BBBPlugin') }}
                                                 </span>
                             {% else %}
-                            <span class="inline-flex items-center rounded-full bg-info-light px-3 py-1 text-caption font-semibold text-gray-90">
+                            <span class="badge badge--info">
                                                     {{ 'MeetingClosed'|get_plugin_lang('BBBPlugin') }}
                                                 </span>
                             {% endif %}
@@ -195,12 +195,12 @@
         {% endif %}
     </section>
     {% else %}
-    <section class="rounded-2xl border border-danger-border bg-danger-light px-6 py-10 text-center shadow-sm">
+    <section class="alert alert-danger px-6 py-10 text-center">
         <div class="mx-auto max-w-2xl">
-            <h2 class="mb-3 text-2xl font-semibold text-gray-90">
+            <h2 class="mb-3 text-2xl font-semibold">
                 {{ 'ServerIsNotRunning'|get_plugin_lang('BBBPlugin') }}
             </h2>
-            <p class="mb-0 text-body-2 text-gray-90">
+            <p class="mb-0 text-body-2">
                 {{ 'Check the BigBlueButton server configuration and try again.'|get_plugin_lang('BBBPlugin') }}
             </p>
         </div>

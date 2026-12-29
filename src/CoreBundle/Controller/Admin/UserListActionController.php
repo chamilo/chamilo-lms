@@ -18,6 +18,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 use const ENT_QUOTES;
@@ -29,6 +30,8 @@ class UserListActionController extends AbstractController
         .'course, or user deletion is disabled on this platform.';
 
     public function __construct(
+        private readonly AccessUrlHelper $urlScopeAccessUrlHelper,
+        private readonly \Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper $urlScopeChecker,
         private readonly EntityManagerInterface $em,
         private readonly UserDeleter $userDeleter,
         private readonly UserWriter $userWriter,
@@ -40,6 +43,23 @@ class UserListActionController extends AbstractController
     public function handleAction(Request $request): JsonResponse
     {
         $action = (string) $request->request->get('action');
+
+        // Enforce the same user scope when this branch is merged with the newer set_active action.
+        if ('set_active' === $action) {
+            $scopeActor = $this->getUser();
+            $scopeUser = $this->em->find(User::class, $request->request->getInt('user_id'));
+            if ($scopeActor instanceof User && null !== $scopeUser
+                && $scopeActor->getId() !== $scopeUser->getId()
+                && \in_array($request->request->getInt('active', -1), [User::ACTIVE, User::INACTIVE], true)
+                && \in_array($scopeUser->getActive(), [User::ACTIVE, User::INACTIVE], true)
+                && !$this->isInUrlScope($scopeActor, $scopeUser)
+            ) {
+                return $this->json(
+                    ['error' => $this->translator->trans('Not allowed')],
+                    Response::HTTP_FORBIDDEN
+                );
+            }
+        }
 
         $bulkActions = ['delete_users', 'disable_users', 'enable_users', 'restore_users', 'destroy_users'];
         if (\in_array($action, $bulkActions, true)) {
@@ -78,7 +98,10 @@ class UserListActionController extends AbstractController
                 continue;
             }
 
-            if (!$this->canManageUser($userId, (int) $currentUserId)) {
+            if (!$this->canManageUser($userId, (int) $currentUserId)
+                || !($currentUser instanceof User)
+                || !$this->isInUrlScope($currentUser, $user)
+            ) {
                 $deniedIds[] = $userId;
 
                 continue;
@@ -170,7 +193,10 @@ class UserListActionController extends AbstractController
             return $this->json(['error' => 'User not found.'], Response::HTTP_NOT_FOUND);
         }
 
-        if (!$this->canManageUser($userId, (int) $currentUserId)) {
+        if (!$this->canManageUser($userId, (int) $currentUserId)
+            || !($currentUser instanceof User)
+            || !$this->isInUrlScope($currentUser, $user)
+        ) {
             return $this->json(['error' => 'Access denied.'], Response::HTTP_FORBIDDEN);
         }
 
@@ -226,6 +252,11 @@ class UserListActionController extends AbstractController
         }
 
         return $this->json(['success' => true]);
+    }
+
+    private function isInUrlScope(User $actor, User $target): bool
+    {
+        return !$this->urlScopeAccessUrlHelper->isMultiple() || $this->urlScopeChecker->canEditUser($actor, $target);
     }
 
     /**

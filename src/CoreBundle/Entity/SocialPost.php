@@ -50,14 +50,14 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
             controller: LikeSocialPostController::class,
             normalizationContext: ['groups' => ['social_post_feedback']],
             denormalizationContext: ['groups' => []],
-            security: "is_granted('ROLE_USER')"
+            security: "is_granted('VIEW', object)"
         ),
         new Post(
             uriTemplate: '/social_posts/{id}/dislike',
             controller: DislikeSocialPostController::class,
             normalizationContext: ['groups' => ['social_post_feedback']],
             denormalizationContext: ['groups' => []],
-            security: "is_granted('ROLE_USER')"
+            security: "is_granted('VIEW', object)"
         ),
         new GetCollection(
             paginationItemsPerPage: 30,

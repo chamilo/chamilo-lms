@@ -96,7 +96,7 @@ if (!empty($userList)) {
             $deleteUrl
         );
 
-        $table->setCellContents($row, 0, $userName);
+        $table->setCellContents($row, 0, htmlspecialchars($userName, ENT_QUOTES));
         $table->setCellContents($row, 1, $webDate);
         $table->setCellContents($row, 2, $mailDate);
         $table->setCellContents($row, 3, $resendLink.' '.$deleteLink);

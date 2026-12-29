@@ -17,6 +17,7 @@
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Security\Upload\AntivirusGuard;
 use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Repository\CDocumentRepository;
 use DocumentManager as ChamiloDocumentManager;
@@ -257,6 +258,7 @@ class OnlyofficeDocumentManager extends DocumentManager
         int $groupId,
         string $templatePath = '',
         int $parentResourceNodeId = 0,
+        ?OnlyofficeAppsettings $appSettings = null,
     ): array {
         $course = api_get_course_entity($courseId);
         if (!$course) {
@@ -312,12 +314,29 @@ class OnlyofficeDocumentManager extends DocumentManager
         }
 
         if ('' === $templatePath) {
-            $templatePath = TemplateManager::getEmptyTemplate($fileExt);
+            // Local, bundled template - never a caller-supplied URL.
+            $content = @file_get_contents(TemplateManager::getEmptyTemplate($fileExt));
+        } else {
+            // A caller-supplied URL: only ever fetched from an allowed document-server origin
+            // (scheme+host+port), never following redirects - the same rule callback.php applies
+            // to every other remote fetch this plugin makes.
+            if (null === $appSettings) {
+                return ['error' => 'impossibleCreateFile'];
+            }
+
+            $content = OnlyofficeTools::fetchRemoteBinary($templatePath, $appSettings);
         }
 
-        $content = @file_get_contents($templatePath);
-        if (false === $content) {
+        if (false === $content || null === $content) {
             return ['error' => 'impossibleCreateFile'];
+        }
+
+        if ('' !== $templatePath) {
+            try {
+                Container::$container->get(AntivirusGuard::class)->assertContent($content, $fileTitle, 'onlyoffice');
+            } catch (Throwable $exception) {
+                return ['error' => 'impossibleCreateFile'];
+            }
         }
 
         $tempPath = tempnam(sys_get_temp_dir(), 'onlyoffice_');

@@ -125,6 +125,20 @@ class SessionCourseCopyControllerTest extends WebTestCase
         $this->assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
     }
 
+    public function testCopyIsDeniedFromAnEndedSession(): void
+    {
+        $ctx = $this->setUpContext();
+        $ctx['origin']->setAccessEndDate(new DateTime('-1 day'))->setCoachAccessEndDate(new DateTime('-1 day'));
+        $this->getEntityManager()->flush();
+
+        $ctx['client']->loginUser($ctx['coach']);
+        $this->request($ctx['client'], 'POST', $ctx['course'], $ctx['origin'], '/execute', [
+            'destinationSessionId' => $ctx['coached']->getId(),
+        ]);
+
+        $this->assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
+    }
+
     public function testCopyIsDeniedOutsideASession(): void
     {
         $ctx = $this->setUpContext();
@@ -193,6 +207,8 @@ class SessionCourseCopyControllerTest extends WebTestCase
         $sessions = [];
         foreach (['origin', 'coached', 'foreign'] as $name) {
             $session = $this->createSession('Session copy '.$name);
+            // A new session ends at once by default, which makes it read-only for its coaches.
+            $session->setAccessEndDate(new DateTime('+1 day'))->setCoachAccessEndDate(new DateTime('+1 day'));
             $session->addCourse($course);
             $repo->update($session);
             $sessions[$name] = $session;

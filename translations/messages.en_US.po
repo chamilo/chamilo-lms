@@ -47421,6 +47421,9 @@ msgstr "Terms"
 msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 msgstr "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 
+msgid "Too many invitations or messages sent. Please try again later."
+msgstr "Too many invitations or messages sent. Please try again later."
+
 msgid "Private (teachers only)"
 msgstr "Private (teachers only)"
 

@@ -31,6 +31,7 @@ use Chamilo\CoreBundle\Repository\SequenceRepository;
 use Chamilo\CoreBundle\Repository\SequenceResourceRepository;
 use Chamilo\CoreBundle\Repository\SessionRepository;
 use Chamilo\CoreBundle\Repository\TagRepository;
+use Chamilo\CoreBundle\Security\Authorization\Voter\SessionVoter;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CCourseDescription;
 use CourseDescription;
@@ -75,8 +76,21 @@ class SessionController extends AbstractController
         Session $session,
         IllustrationRepository $illustrationRepo,
         UserRepository $userRepo,
-        EntityManagerInterface $em
+        EntityManagerInterface $em,
+        AccessUrlHelper $accessUrlHelper
     ): Response {
+        // This page is public (anonymous visitors included): with several access URLs, it must
+        // never disclose a session that belongs to another tenant.
+        if ($accessUrlHelper->isMultiple()) {
+            $currentUrl = $accessUrlHelper->getCurrent();
+            $sessionOnThisUrl = null !== $currentUrl && $session->getUrls()->exists(
+                fn ($k, $rel) => $rel->getUrl()?->getId() === $currentUrl->getId()
+            );
+            if (!$sessionOnThisUrl) {
+                throw $this->createNotFoundException('Session not found');
+            }
+        }
+
         $requestSession = $request->getSession();
 
         $sessionId = $session->getId();
@@ -307,6 +321,11 @@ class SessionController extends AbstractController
             return $this->json(['error' => 'Session not found'], Response::HTTP_NOT_FOUND);
         }
 
+        // The route-level role check only proves the caller is *a* session manager, not that they
+        // manage *this* session (or that it is on their access URL). Reactivating accounts and
+        // granting portal access below must stay confined to sessions the caller actually manages.
+        $this->denyAccessUnlessGranted(SessionVoter::EDIT, $session);
+
         $studentId = $request->request->get('studentId');
         if (!$studentId) {
             return $this->json(['error' => 'Missing studentId'], Response::HTTP_BAD_REQUEST);
@@ -386,9 +405,7 @@ class SessionController extends AbstractController
             $sessionListHtml .= '<li>'.htmlspecialchars($s->getTitle()).'</li>';
         }
 
-        $request = $this->requestStack->getCurrentRequest();
-        $baseUrl = $request->getSchemeAndHttpHost().$request->getBasePath();
-        $sessionUrl = rtrim($baseUrl, '/').'/sessions';
+        $sessionUrl = $this->accessUrlHelper->getCurrentBaseUrl().'sessions';
 
         $subject = $this->translator->trans('You have been enrolled in a new course');
 

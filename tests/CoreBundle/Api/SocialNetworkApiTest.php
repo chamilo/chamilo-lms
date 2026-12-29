@@ -231,6 +231,8 @@ final class SocialNetworkApiTest extends AbstractApiTest
         $this->assertSame(200, $own['status'], json_encode($own['data']));
         $this->assertArrayHasKey('officer_data', $own['data']['personalData']);
         $this->assertSame(403, $this->get($url, $other)['status']);
+        // Administrators only read the data of others through the GDPR tools (GdprAdministrationVoter).
+        $this->setting('privacy.disable_gdpr', 'false');
         $this->assertSame(200, $this->get($url, $this->getAdmin())['status']);
     }
 

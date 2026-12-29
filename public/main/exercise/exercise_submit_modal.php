@@ -438,6 +438,36 @@ if (chExerciseHasAnswer($choiceValue) || chExerciseHasAnswer($hotSpot)) {
     Session::write('exerciseResult', $exerciseResult);
 }
 
+// Popup feedback actually persists the answer (save_results = true below). An attempt (the
+// session's own 'exe_id') must still belong to the current user, be open ('incomplete'), and
+// match the exercise/course/session currently held in session before it can be rewritten here:
+// an already-finished attempt must never be rescored through this flow. The row is locked (and
+// re-checked under that lock) for the rest of the request, so a concurrent save of the same
+// attempt cannot race this one: it is either blocked until this request commits/rolls back, or it
+// ran first and this request's re-check under the lock then correctly sees it as no longer open.
+$popupLockConnection = null;
+if (EXERCISE_FEEDBACK_TYPE_POPUP === $feedbackType) {
+    $popupLockConnection = Container::getEntityManager()->getConnection();
+    $popupLockConnection->beginTransaction();
+    $lockedStatInfo = $popupLockConnection->fetchAssociative(
+        'SELECT exe_user_id, c_id, session_id, exe_exo_id, status, data_tracking FROM track_e_exercises WHERE exe_id = ? FOR UPDATE',
+        [$exeId]
+    );
+    $attemptIsSavable = false !== $lockedStatInfo && ExerciseLib::attemptCanBeSaved(
+        $lockedStatInfo,
+        (int) $objExercise->getId(),
+        (int) api_get_course_int_id(),
+        (int) api_get_session_id(),
+        api_get_user_id(),
+        [$questionId]
+    );
+
+    if (!$attemptIsSavable) {
+        $popupLockConnection->rollBack();
+        exit;
+    }
+}
+
 // Capture HTML output from manage_answer; we only use it for some types.
 ob_start();
 $result = $objExercise->manage_answer(
@@ -456,6 +486,10 @@ $result = $objExercise->manage_answer(
     true
 );
 $manageAnswerHtmlContent = ob_get_clean();
+
+if (null !== $popupLockConnection) {
+    $popupLockConnection->commit();
+}
 
 // -----------------------------------------------------------------------------
 // Decide success / failure (adaptive routing and feedback flags)

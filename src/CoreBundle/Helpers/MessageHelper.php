@@ -77,7 +77,7 @@ class MessageHelper
 
     /**
      * @return int id of the message, 0 when it is not sent: a user is missing or inactive, there is no subject, the
-     *             files are too big, or the sender cannot change the post of the group
+     *             files are too big, or the sender cannot post in the group or change the post
      */
     public function send(OutgoingMessage $outgoing): int
     {
@@ -351,15 +351,26 @@ class MessageHelper
         return new Address('noreply@'.$host, $fromName);
     }
 
-    private function create(OutgoingMessage $outgoing, User $sender, User $recipient): Message
+    /**
+     * Only the members of a group and the administrators post in it, and a reply stays in the group of its thread.
+     */
+    private function create(OutgoingMessage $outgoing, User $sender, User $recipient): ?Message
     {
+        $parent = 0 === $outgoing->parentId ? null : $this->messageRepository->find($outgoing->parentId);
+        if (0 !== $outgoing->groupId
+            && (!(new UserGroupModel())->is_group_member($outgoing->groupId, (int) $sender->getId())
+                || (null !== $parent && $outgoing->groupId !== (int) $parent->getGroup()?->getId()))
+        ) {
+            return null;
+        }
+
         $message = (new Message())
             ->setSender($sender)
             ->addReceiverTo($recipient)
             ->setTitle($outgoing->subject)
             ->setContent($outgoing->content)
             ->setGroup(0 === $outgoing->groupId ? null : $this->entityManager->find(Usergroup::class, $outgoing->groupId))
-            ->setParent(0 === $outgoing->parentId ? null : $this->messageRepository->find($outgoing->parentId))
+            ->setParent($parent)
         ;
         if (null !== $outgoing->type) {
             $message->setMsgType($outgoing->type);

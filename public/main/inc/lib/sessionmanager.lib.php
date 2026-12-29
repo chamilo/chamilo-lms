@@ -4481,20 +4481,27 @@ class SessionManager
     }
 
     /**
-     * Session/course subscriptions of a user as student or coach (my_space/myStudents.php).
+     * Session/course subscriptions of a user as student or coach (my_space/myStudents.php). Pass $status (e.g.
+     * Session::STUDENT) to restrict to one relation type only, for a caller that must not also match a
+     * coach/teacher relation (my_space/survey_report.php).
      *
      * @return array<int, array{session_id: int, c_id: int}>
      */
-    public static function getCourseSubscriptionsOfUser(int $userId): array
+    public static function getCourseSubscriptionsOfUser(int $userId, ?int $status = null): array
     {
-        $rows = Database::getManager()->createQueryBuilder()
+        $qb = Database::getManager()->createQueryBuilder()
             ->select('IDENTITY(scu.session) AS sessionId', 'IDENTITY(scu.course) AS courseId')
             ->from(SessionRelCourseRelUser::class, 'scu')
             ->where('IDENTITY(scu.user) = :userId')
             ->orderBy('scu.id', 'ASC')
             ->setParameter('userId', $userId)
-            ->getQuery()
-            ->getArrayResult();
+        ;
+
+        if (null !== $status) {
+            $qb->andWhere('scu.status = :status')->setParameter('status', $status);
+        }
+
+        $rows = $qb->getQuery()->getArrayResult();
 
         return array_map(
             static fn (array $row): array => ['session_id' => (int) $row['sessionId'], 'c_id' => (int) $row['courseId']],

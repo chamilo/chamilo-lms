@@ -212,7 +212,7 @@ function getSessionDisplayLabel(session) {
 }
 
 function goToEdit(sessionId) {
-  window.location.href = `/main/session/resume_session.php?id_session=${sessionId}`
+  window.location.href = `/admin/session-overview?id_session=${sessionId}`
 }
 
 const expandedSessions = ref(new Set())

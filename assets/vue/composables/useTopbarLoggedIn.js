@@ -581,7 +581,7 @@ export function useTopbarLoggedIn(props) {
     if (canManageSkills.value) {
       items[0].items.push({
         label: t("Manage skills"),
-        url: "/main/skills/skill_list.php",
+        url: "/admin/skill-definitions",
       })
     }
 

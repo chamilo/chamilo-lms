@@ -575,7 +575,9 @@ if (empty($exercise_stat_info)) {
         } else {
             Display::display_header(get_lang('Tests'));
         }
-        echo $visibility['message'] ?? '';
+        echo empty($visibility['value'])
+            ? ($visibility['message'] ?? '')
+            : Display::return_message(get_lang('The session is read only'), 'warning');
         Display::display_footer();
 
         exit;

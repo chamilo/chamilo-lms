@@ -314,7 +314,9 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
                 $selectedResources = $this->ensureSelectionMap($course, $selectedResources, $selectedTypes);
 
                 $originalResources = $course->resources;
-                $course = $this->filterLegacyCourseBySelection($course, $selectedResources);
+                $this->selectResourcesWithDocuments($course, $this->cleanSelection($selectedResources));
+                // The restorer completes the empty tools with this: only what was selected.
+                $resourcesAll = $course->resources;
                 self::includeSelectedLearningPathCategories($course, $originalResources);
                 if (empty($course->resources) || 0 === \count((array) $course->resources)) {
                     return $this->jsonError('Selection produced no resources to restore', 400);
@@ -465,7 +467,7 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
 
             if ('select_items' === $copyOption) {
                 $originalResources = $legacyCourse->resources;
-                $legacyCourse = $this->filterLegacyCourseBySelection($legacyCourse, $selectedResourcesMap);
+                $this->selectResourcesWithDocuments($legacyCourse, $this->cleanSelection($selectedResourcesMap));
                 self::includeSelectedLearningPathCategories($legacyCourse, $originalResources);
 
                 if (empty($legacyCourse->resources) || !\is_array($legacyCourse->resources)) {
@@ -817,10 +819,9 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
 
         $tools = $this->normalizeSelectedTools($toolsInput);
 
-        // If scope=selected, merge inferred tools from selection
+        // A selected resource can need others, such as the tests of a learning path: build all to choose from.
         if ('selected' === $scope) {
-            $inferred = $this->inferToolsFromSelection($selected);
-            $tools = $this->normalizeSelectedTools(array_merge($tools, $inferred));
+            $tools = self::MOODLE_EXPORT_DEFAULT_TOOLS;
         }
 
         // Dedupe tools
@@ -864,7 +865,7 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
         ]);
 
         if ('selected' === $scope) {
-            $course = $this->filterLegacyCourseBySelection($course, $selected);
+            $this->selectResourcesWithDocuments($course, $this->cleanSelection($selected));
             if (empty($course->resources) || !\is_array($course->resources)) {
                 return $this->jsonError('Selection produced no resources to export', 400);
             }
@@ -1406,6 +1407,9 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
     private function ensureSelectionMap(object $course, array $selectedResources, array $selectedTypes): array
     {
         if (empty($selectedResources) && !empty($selectedTypes)) {
+            if (\in_array('forum', $selectedTypes, true)) {
+                $selectedTypes[] = 'forum_topic';
+            }
             $selectedResources = $this->buildSelectionFromTypes($course, $selectedTypes);
         }
 

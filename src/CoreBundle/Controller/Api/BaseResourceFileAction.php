@@ -81,7 +81,7 @@ class BaseResourceFileAction
                 $user = null;
 
                 if (isset($link['cid']) && !empty($link['cid'])) {
-                    $course = $courseRepo->find($link['cid']);
+                    $course = $courseRepo->find((int) $link['cid']);
                     if (null !== $course) {
                         $linkSet = true;
                         $resourceLink->setCourse($course);
@@ -91,7 +91,7 @@ class BaseResourceFileAction
                 }
 
                 if (isset($link['sid']) && !empty($link['sid'])) {
-                    $session = $sessionRepo->find($link['sid']);
+                    $session = $sessionRepo->find((int) $link['sid']);
                     if (null !== $session) {
                         $linkSet = true;
                         $resourceLink->setSession($session);
@@ -101,7 +101,7 @@ class BaseResourceFileAction
                 }
 
                 if (isset($link['gid']) && !empty($link['gid'])) {
-                    $group = $groupRepo->find($link['gid']);
+                    $group = $groupRepo->find((int) $link['gid']);
                     if (null !== $group) {
                         $linkSet = true;
                         $resourceLink->setGroup($group);
@@ -111,7 +111,7 @@ class BaseResourceFileAction
                 }
 
                 if (isset($link['uid']) && !empty($link['uid'])) {
-                    $user = $userRepo->find($link['uid']);
+                    $user = $userRepo->find((int) $link['uid']);
                     if (null !== $user) {
                         $linkSet = true;
                         $resourceLink->setUser($user);

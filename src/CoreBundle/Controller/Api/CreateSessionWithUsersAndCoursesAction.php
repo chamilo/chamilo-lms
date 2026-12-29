@@ -100,17 +100,13 @@ class CreateSessionWithUsersAndCoursesAction
 
         $this->em->persist($session);
 
-        // A session manager, or a plain ROLE_ADMIN (not ROLE_GLOBAL_ADMIN — this platform grants
-        // them separately, see UserRoleOptions), may only enroll courses and users of their own
-        // access URL, so that one portal cannot pull another portal's courses/users into a
-        // session it creates. A ROLE_GLOBAL_ADMIN is scoped through AccessUrlScopeHelper instead,
-        // which already returns every id unfiltered for an unrestricted (root-URL) admin, so this
-        // never narrows that admin's existing privileges — only a subtree-scoped one is actually
-        // restricted here. AccessUrlScopeHelper's own root-registration check is role-agnostic, so
-        // using it for a plain ROLE_ADMIN too would wrongly treat one merely registered in the
-        // root URL as unrestricted, even though that role was never meant to span URLs at all.
+        // A session manager may only enroll courses and users of their own access URL, so that
+        // one portal cannot pull another portal's courses/users into a session it creates. A
+        // ROLE_ADMIN is scoped the same way through AccessUrlScopeHelper, which already returns
+        // every id unfiltered for an unrestricted (root-URL) admin, so this never narrows that
+        // admin's existing privileges — only a subtree-scoped admin is actually restricted here.
         $actor = $this->security->getUser();
-        $isGlobalAdmin = $this->security->isGranted('ROLE_GLOBAL_ADMIN');
+        $isGlobalAdmin = $this->security->isGranted('ROLE_ADMIN');
 
         $relCourses = [];
         $courses = [];

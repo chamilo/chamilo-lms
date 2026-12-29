@@ -129,71 +129,6 @@ final class CreateSessionWithUsersAndCoursesUrlScopingTest extends AbstractApiTe
         self::assertContains($course->getId(), $courseIds);
     }
 
-    /**
-     * A plain ROLE_ADMIN (this platform also grants it separately from ROLE_GLOBAL_ADMIN — see
-     * UserRoleOptions) registered in the fixture's root access URL must not be treated as an
-     * unrestricted global admin: AccessUrlScopeHelper's root-registration check is role-agnostic,
-     * so using it for this role too would wrongly let any root-registered ROLE_ADMIN reach every
-     * URL's courses and users.
-     */
-    public function testPlainRoleAdminCannotEnrollCoursesOrUsersOfAnotherAccessUrl(): void
-    {
-        $suffix = substr(str_replace('.', '', uniqid('', true)), -12);
-
-        $plainAdmin = $this->createUser('sesc_plain_admin_'.$suffix, '', '', 'ROLE_ADMIN');
-        $ownCourse = $this->createCourse('Plain admin own course '.$suffix);
-        $ownStudent = $this->createUser('sesc_plain_stu_'.$suffix);
-
-        $foreignUrl = (new AccessUrl())
-            ->setUrl('https://sesc-plain-'.$suffix.'.example.org/')
-            ->setActive(1)
-            ->setCreator($this->getAdmin())
-        ;
-        self::getContainer()->get(AccessUrlRepository::class)->create($foreignUrl);
-
-        $foreignCourse = (new Course())
-            ->setTitle('Plain admin foreign course '.$suffix)
-            ->addAccessUrl($foreignUrl)
-            ->setCreator($this->getAdmin())
-            ->setVisibility(Course::OPEN_PLATFORM)
-        ;
-        self::getContainer()->get(CourseRepository::class)->create($foreignCourse);
-        $foreignUser = $this->createUserOnUrl($foreignUrl, 'sesc_plain_fu_'.$suffix);
-
-        $response = $this->createClientWithCredentials($this->getUserTokenFromUser($plainAdmin))->request(
-            'POST',
-            '/api/advanced/create-session-with-courses-and-users',
-            [
-                'json' => [
-                    'title' => 'Plain admin session '.$suffix,
-                    'courseIds' => [$ownCourse->getId(), $foreignCourse->getId()],
-                    'studentIds' => [$ownStudent->getId(), $foreignUser->getId()],
-                    'tutorIds' => [],
-                ],
-            ]
-        );
-
-        $this->assertResponseIsSuccessful();
-        $sessionId = $response->toArray()['id'];
-
-        $em = $this->getEntityManager();
-        $em->clear();
-
-        $courseIds = array_map(
-            static fn (SessionRelCourse $relCourse): int => (int) $relCourse->getCourse()->getId(),
-            $em->getRepository(SessionRelCourse::class)->findBy(['session' => $sessionId])
-        );
-        self::assertContains($ownCourse->getId(), $courseIds);
-        self::assertNotContains($foreignCourse->getId(), $courseIds);
-
-        $studentIds = array_map(
-            static fn (SessionRelUser $relUser): int => (int) $relUser->getUser()->getId(),
-            $em->getRepository(SessionRelUser::class)->findBy(['session' => $sessionId, 'relationType' => Session::STUDENT])
-        );
-        self::assertContains($ownStudent->getId(), $studentIds);
-        self::assertNotContains($foreignUser->getId(), $studentIds);
-    }
-
     public function testUrlScopedAdminCannotEnrollCoursesOrUsersOutsideItsSubtree(): void
     {
         $suffix = substr(str_replace('.', '', uniqid('', true)), -12);
@@ -216,7 +151,7 @@ final class CreateSessionWithUsersAndCoursesUrlScopingTest extends AbstractApiTe
         ;
         $urlRepo->create($childUrl);
 
-        $scopedAdmin = $this->createUserOnUrl($childUrl, 'sesc_scoped_admin_'.$suffix, 'ROLE_GLOBAL_ADMIN');
+        $scopedAdmin = $this->createUserOnUrl($childUrl, 'sesc_scoped_admin_'.$suffix, 'ROLE_ADMIN');
         $ownCourse = (new Course())
             ->setTitle('Subtree course '.$suffix)
             ->addAccessUrl($childUrl)

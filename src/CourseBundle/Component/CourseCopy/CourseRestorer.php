@@ -258,6 +258,16 @@ class CourseRestorer
     private bool $scormImportDisabled = false;
 
     /**
+     * The user confirmed that the gradebook of the destination is replaced, with the marks and certificates in it.
+     */
+    private bool $replaceGradebookWithMarks = false;
+
+    /**
+     * The gradebook was left out because the one of the destination already holds marks or certificates.
+     */
+    private bool $gradebookKept = false;
+
+    /**
      * The content comes from a course of this platform, not from a backup file.
      */
     private bool $directCopy = false;
@@ -10174,6 +10184,22 @@ class CourseRestorer
     }
 
     /**
+     * Only call this when the user confirmed it: the marks and certificates of the destination are deleted.
+     */
+    public function replaceGradebookWithMarks(): void
+    {
+        $this->replaceGradebookWithMarks = true;
+    }
+
+    /**
+     * Whether the gradebook was left out because the one of the destination already holds marks or certificates.
+     */
+    public function isGradebookKept(): bool
+    {
+        return $this->gradebookKept;
+    }
+
+    /**
      * A SCORM learning path only plays from its package. restore_learnpaths() creates it once the
      * package is found in the backup, but attaching it can still fail (storage, disk space): such a
      * learning path is removed and reported, rather than left to fail when a learner opens it.
@@ -10406,7 +10432,15 @@ class CourseRestorer
         /** @var UserEntity $currentUser */
         $currentUser = $this->userOrCurrent();
 
-        $catRepo = $em->getRepository(GradebookCategory::class);
+        $catRepo = Container::getGradeBookCategoryRepository();
+
+        // The categories are replaced below, and their marks and certificates would go with them.
+        if (!$this->replaceGradebookWithMarks && $catRepo->hasMarksOrCertificates($courseEntity, $sessionEntity)) {
+            $this->gradebookKept = true;
+            $this->dlog('restore_gradebook: skipped, the destination has marks or certificates');
+
+            return;
+        }
 
         // Debug payload overview (helps detect empty export)
         $payloadCats = 0;

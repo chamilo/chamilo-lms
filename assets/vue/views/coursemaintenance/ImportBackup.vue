@@ -428,6 +428,12 @@ async function doRestore() {
         { persistent: true },
       )
     }
+    if (res.gradebookKept) {
+      showWarningNotification(
+        t("The assessments were not copied because the destination already has marks or certificates of its learners."),
+        { persistent: true },
+      )
+    }
     if (!failedTools.length && !res.scormImportDisabled) {
       notice.value = res.message || t("Import finished")
     }

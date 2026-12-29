@@ -188,6 +188,9 @@ final class SessionCourseCopyAdminController extends AbstractCourseMaintenanceCo
             $writeStarted = true;
             // Do not enable respect_base_content: that option can create base-course links.
             $restorer->setDirectCopy();
+            if ($payload['replaceGradebook']) {
+                $restorer->replaceGradebookWithMarks();
+            }
             $result = $restorer->restore($target->getCode(), (int) $destination->getId());
             $failedTools = $restorer->getFailedTools();
             if (false === $result || $failedTools || $restorer->isScormImportDisabled()) {

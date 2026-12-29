@@ -6948,5 +6948,6 @@
     "This link is not valid or has expired.": "This link is not valid or has expired.",
     "Highlighted in the gradebook": "Highlighted in the gradebook",
     "Yellow": "Yellow",
-    "Green": "Green"
+    "Green": "Green",
+    "The assessments were not copied because the destination already has marks or certificates of its learners.": "The assessments were not copied because the destination already has marks or certificates of its learners."
 }

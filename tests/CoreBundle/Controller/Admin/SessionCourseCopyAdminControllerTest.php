@@ -7,9 +7,15 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Controller\Admin;
 
 use Chamilo\CoreBundle\Entity\AccessUrl;
+use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\GradebookCategory;
+use Chamilo\CoreBundle\Entity\GradebookEvaluation;
+use Chamilo\CoreBundle\Entity\Session;
+use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CourseBundle\Entity\CGlossary;
 use Chamilo\Tests\ChamiloTestTrait;
+use DateTime;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
@@ -172,6 +178,22 @@ final class SessionCourseCopyAdminControllerTest extends WebTestCase
             foreach (['selected', 'unselected', 'base'] as $name) {
                 $assertCopiedGlossary($terms[$name]->getTitle(), (int) $source->getId(), (int) $another->getId(), 'base' === $name ? 0 : 1);
             }
+            // The administrator is asked before the assessments of the destination, with their marks, are replaced.
+            foreach (['Origin' => $origin, 'Destination' => $another] as $name => $session) {
+                $category = (new GradebookCategory())->setTitle($name)->setCourse($em->find(Course::class, $source->getId()))->setSession($em->find(Session::class, $session->getId()))->setUser($em->find(User::class, $admin->getId()))->setWeight(100)->setVisible(true);
+                $exam = (new GradebookEvaluation())->setTitle($name.' exam')->setCourse($category->getCourse())->setCategory($category)->setCreatedAt(new DateTime())->setWeight(100)->setMax(20)->setVisible(1)->setType('evaluation')->setLocked(0);
+                $em->persist($category);
+                $em->persist($exam);
+            }
+            $em->flush();
+            $db->insert('gradebook_result', ['evaluation_id' => $exam->getId(), 'user_id' => $student->getId(), 'score' => 17, 'created_at' => '2026-05-05 10:00:00']);
+            $exams = 'SELECT e.title FROM gradebook_evaluation e INNER JOIN gradebook_category c ON c.id = e.category_id WHERE c.session_id = ?';
+            $this->post($client, $base.'/execute'.$query, $full, $server);
+            self::assertResponseStatusCodeSame(409);
+            self::assertSame(['Destination exam'], $db->fetchFirstColumn($exams, [$another->getId()]));
+            $this->post($client, $base.'/execute'.$query, ['replaceGradebook' => true] + $full, $server);
+            self::assertResponseIsSuccessful();
+            self::assertSame(['Origin exam'], $db->fetchFirstColumn($exams, [$another->getId()]));
             $client->loginUser($manager);
             $client->request('GET', $base.$query, [], [], $server);
             self::assertResponseStatusCodeSame(403);

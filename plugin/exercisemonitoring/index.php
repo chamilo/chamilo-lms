@@ -7,7 +7,10 @@ $em = Database::getManager();
 
 $isEnabled = $plugin->isEnabled(true);
 $showOverviewRegion = $isEnabled && strpos($_SERVER['SCRIPT_NAME'], '/main/exercise/overview.php') !== false;
-$showSubmitRegion = $isEnabled && strpos($_SERVER['SCRIPT_NAME'], '/main/exercise/exercise_submit.php') !== false;
+// Without an attempt, the page only shows why the test is refused.
+$showSubmitRegion = $isEnabled
+    && strpos($_SERVER['SCRIPT_NAME'], '/main/exercise/exercise_submit.php') !== false
+    && !empty(ChamiloSession::read('exe_id'));
 
 $_template['enabled'] = false;
 $_template['show_overview_region'] = $showOverviewRegion;

@@ -2028,7 +2028,7 @@ class Tracking
                                                         </td>';
                                                     } else {
                                                         $output .= '<td>
-                                                        <a href="../exercise/exercise_show.php?origin='.$origin.'&id='.$my_exe_id.'&cidReq='.$courseCode.'" target="_parent">
+                                                        <a href="../exercise/exercise_show.php?origin='.$origin.'&id='.$my_exe_id.'&cidReq='.$courseCode.'&id_session='.$session_id.'" target="_parent">
                                                         <img src="'.Display::returnIconPath('quiz.png').'" alt="'.get_lang('ShowAttempt').'" title="'.get_lang('ShowAttempt').'">
                                                         </a></td>';
                                                     }
@@ -2038,7 +2038,7 @@ class Tracking
                                                             <img src="'.Display::returnIconPath('quiz_na.gif').'" alt="'.get_lang('ShowAndQualifyAttempt').'" title="'.get_lang('ShowAndQualifyAttempt').'"></td>';
                                                     } else {
                                                         $output .= '<td>
-                                                                <a href="../exercise/exercise_show.php?cidReq='.$courseCode.'&origin=correct_exercise_in_lp&id='.$my_exe_id.'" target="_parent">
+                                                                <a href="../exercise/exercise_show.php?cidReq='.$courseCode.'&id_session='.$session_id.'&origin=correct_exercise_in_lp&id='.$my_exe_id.'" target="_parent">
                                                                 <img src="'.Display::returnIconPath('quiz.gif').'" alt="'.get_lang('ShowAndQualifyAttempt').'" title="'.get_lang('ShowAndQualifyAttempt').'"></a></td>';
                                                     }
                                                 }
@@ -2115,7 +2115,7 @@ class Tracking
                                                         </td>';
                                                     } else {
                                                         $output .= '<td>
-                                                        <a href="../exercise/exercise_show.php?origin='.$origin.'&id='.$result->getIid().'&cidReq='.$courseCode.'" target="_parent">
+                                                        <a href="../exercise/exercise_show.php?origin='.$origin.'&id='.$result->getIid().'&cidReq='.$courseCode.'&id_session='.$session_id.'" target="_parent">
                                                         <img src="'.Display::returnIconPath('quiz.png').'" alt="'.get_lang('ShowAttempt').'" title="'.get_lang('ShowAttempt').'">
                                                         </a></td>';
                                                     }
@@ -2125,7 +2125,7 @@ class Tracking
                                                             <img src="'.Display::returnIconPath('quiz_na.gif').'" alt="'.get_lang('ShowAndQualifyAttempt').'" title="'.get_lang('ShowAndQualifyAttempt').'"></td>';
                                                     } else {
                                                         $output .= '<td>
-                                                                <a href="../exercise/exercise_show.php?cidReq='.$courseCode.'&origin=correct_exercise_in_lp&id='.$result->getIid().'" target="_parent">
+                                                                <a href="../exercise/exercise_show.php?cidReq='.$courseCode.'&id_session='.$session_id.'&origin=correct_exercise_in_lp&id='.$result->getIid().'" target="_parent">
                                                                 <img src="'.Display::returnIconPath('quiz.gif').'" alt="'.get_lang('ShowAndQualifyAttempt').'" title="'.get_lang('ShowAndQualifyAttempt').'"></a></td>';
                                                     }
                                                 }

@@ -48203,3 +48203,9 @@ msgstr ""
 
 msgid "The assessments were not copied because the destination already has marks or certificates of its learners."
 msgstr ""
+
+msgid "Please select the parent URL."
+msgstr ""
+
+msgid "The color themes are created and managed on the %s page."
+msgstr ""

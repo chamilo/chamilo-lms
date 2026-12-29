@@ -6949,5 +6949,7 @@
     "Highlighted in the gradebook": "Highlighted in the gradebook",
     "Yellow": "Yellow",
     "Green": "Green",
-    "The assessments were not copied because the destination already has marks or certificates of its learners.": "The assessments were not copied because the destination already has marks or certificates of its learners."
+    "The assessments were not copied because the destination already has marks or certificates of its learners.": "The assessments were not copied because the destination already has marks or certificates of its learners.",
+    "Please select the parent URL.": "Please select the parent URL.",
+    "The color themes are created and managed on the {0} page.": "The color themes are created and managed on the {0} page."
 }

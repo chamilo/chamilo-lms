@@ -15,6 +15,7 @@ use Doctrine\ORM\Mapping as ORM;
  */
 #[ORM\Table(name: 'track_e_downloads')]
 #[ORM\Index(name: 'idx_ted_user_id', columns: ['down_user_id'])]
+#[ORM\Index(name: 'idx_ted_down_date', columns: ['down_date'])]
 #[ORM\Entity(repositoryClass: TrackEDownloadsRepository::class)]
 class TrackEDownloads
 {

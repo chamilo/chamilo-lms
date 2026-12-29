@@ -130,6 +130,13 @@ class AiController extends AbstractController
             return new JsonResponse(['prompt' => ''], 404);
         }
 
+        // The prompt includes course information, so only for a course the teacher can edit.
+        try {
+            $this->denyAccessUnlessGranted(CourseVoter::EDIT, $course);
+        } catch (AccessDeniedException $e) {
+            return new JsonResponse(['prompt' => ''], 403);
+        }
+
         $courseTitle = (string) $course->getTitle();
         $desc = $this->getGenericCourseDescription($cid, $sid);
 

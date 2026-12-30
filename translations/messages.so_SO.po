@@ -15072,8 +15072,8 @@ msgstr "Habeyn kordhinta"
 msgid "There are not questions for this survey"
 msgstr "Ma jiraan su'aalo ku saabsan sahankan"
 
-msgid "Allow learners to delete their own publications"
-msgstr "Oggolow ardayda inay tirtiraan daabacadooda"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "U oggolow ardayda inay tafatiraan ama tirtiraan daabacaaddooda (ilaa la qiimeeyo)"
 
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "Fadlan xaqiiji doorashadaada. Tani waxay tirtiri doontaa dhammaan faylalka iyada oo aan lahayn fursad dib u soo celin"

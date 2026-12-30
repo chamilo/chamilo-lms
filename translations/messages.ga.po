@@ -15076,8 +15076,8 @@ msgstr "Cumraigh eisíontais"
 msgid "There are not questions for this survey"
 msgstr "Níl ceisteanna ar bith don suirbhé seo"
 
-msgid "Allow learners to delete their own publications"
-msgstr "Lig do fhoghlaimeoirí a gcuid foilseachán féin a scriosadh"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "Lig d’fhoghlaimeoirí a gcuid foilseachán féin a chur in eagar nó a scriosadh (go dtí go ngrádáiltear)"
 
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "Deimhnigh do rogha le do thoil. Scriosfaidh sé seo gach comhad gan deis téarnaimh"

@@ -15088,8 +15088,8 @@ msgstr "Configurar los servicios"
 msgid "There are not questions for this survey"
 msgstr "No hay preguntas para esta encuesta"
 
-msgid "Allow learners to delete their own publications"
-msgstr "Permitir que los estudiantes puedan eliminar sus  tareas"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "Permitir a los alumnos editar o eliminar su propia publicación (hasta que se califique)"
 
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "Confirme su elección, se eliminarán todos los archivos y no se podrán recuperar"

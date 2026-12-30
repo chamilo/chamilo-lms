@@ -15077,8 +15077,8 @@ msgstr "กำหนดค่าการขยาย"
 msgid "There are not questions for this survey"
 msgstr "ไม่มีคำถามสำหรับการสำรวจนี้"
 
-msgid "Allow learners to delete their own publications"
-msgstr "อนุญาตให้ผู้เรียนลบการเผยแพร่ของตนเอง"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "อนุญาตให้ผู้เรียนแก้ไขหรือลบผลงานของตนเอง (จนกว่าจะให้คะแนน)"
 
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "กรุณายืนยันการเลือกของคุณ นี่จะลบไฟล์ทั้งหมดโดยไม่สามารถกู้คืนได้"

@@ -15086,8 +15086,8 @@ msgstr "تهيئة الاضافات"
 msgid "There are not questions for this survey"
 msgstr "لا توجد اسئلة لهذا الاستبيان"
 
-msgid "Allow learners to delete their own publications"
-msgstr "السماح للطلبة بحذف منشوراتهم"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "السماح للمتعلمين بتعديل أو حذف منشوراتهم الخاصة (حتى يتم تقييمها)"
 
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "يرجى تأكيد الاختيار. هذا سوف يؤدي الى حذف كافة الملفات من دون امكانية الاسترجاع"

@@ -15076,8 +15076,8 @@ msgstr "Konfiguriraj proširenja"
 msgid "There are not questions for this survey"
 msgstr "Nema pitanja za ovu anketu"
 
-msgid "Allow learners to delete their own publications"
-msgstr "Dopusti polaznicima brisanje vlastitih objava"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "Dopusti polaznicima uređivanje ili brisanje vlastitih objava (dok nisu ocijenjene)"
 
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "Molimo potvrdite svoj izbor. Ovo će obrisati sve datoteke bez mogućnosti oporavka"

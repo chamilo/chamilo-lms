@@ -16391,8 +16391,8 @@ msgstr "ຕັ້ງຄ່າສ່ວນຂະຫຍາຍ"
 msgid "There are not questions for this survey"
 msgstr "ບໍ່ມີຄຳຖາມສຳລັບແບບສຳຫຼວດນີ້"
 
-msgid "Allow learners to delete their own publications"
-msgstr "ອະນຸຍາດໃຫ້ຜູ້ຮຽນລຶບສິ່ງພິມຂອງຕົນເອງ"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "ອະນຸຍາດໃຫ້ຜູ້ຮຽນແກ້ໄຂ ຫຼືລຶບຜົນງານຂອງຕົນເອງ (ຈົນກວ່າຈະໄດ້ຮັບການປະເມີນ)"
 
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "ກະລຸນາຢືນຢັນການເລືອກຂອງທ່ານ. ນີ້ຈະລຶບໄຟລ໌ທັງໝົດໂດຍບໍ່ສາມາດກູ້ຄືນໄດ້"

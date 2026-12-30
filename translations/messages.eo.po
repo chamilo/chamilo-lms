@@ -15077,8 +15077,8 @@ msgstr "Agordi etendojn"
 msgid "There are not questions for this survey"
 msgstr "Ne estas demandoj por ĉi tiu enketo"
 
-msgid "Allow learners to delete their own publications"
-msgstr "Permesi al lernantoj forigi siajn proprajn publikigojn"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "Permesi al lernantoj redakti aŭ forigi sian propran publikaĵon (ĝis ĝi estas notita)"
 
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "Bonvolu konfirmi vian elekton. Ĉi tio forigos ĉiujn dosierojn sen ebleco de rekupero"

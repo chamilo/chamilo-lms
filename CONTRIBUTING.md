@@ -545,6 +545,10 @@ stay plain Gherkin) to do Automated Behavior Testing. You can find the feature
 files in tests/playwright/features/, the shared step definitions in
 tests/playwright/steps/, and run them with `yarn test:playwright`.
 
+To run the same jobs as the CI on your own machine, in Podman containers close to
+the runners of GitHub (Ubuntu 26.04), use
+`tests/playwright/scripts/ci-local.sh`; its `--help` lists the options.
+
 Tests are run automatically for every new contribution, courtesy of Github
 actions, so you can follow your feature in time and see whether something
 breaks it.

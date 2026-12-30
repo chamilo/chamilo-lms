@@ -19,7 +19,7 @@ description: >
 
 inputs:
   php-version:
-    description: PHP version to install (passed straight to shivammathur/setup-php).
+    description: PHP version to install, as in the package names of packages.sury.org (8.3, 8.4...).
     required: true
 
 runs:
@@ -69,12 +69,23 @@ runs:
               sudo a2enmod rewrite actions
               sudo chmod 777 -R $HOME
 
-      -   name: Setup PHP, with composer and extensions
-          uses: shivammathur/setup-php@v2
-          with:
-              php-version: ${{ inputs.php-version }}
-              extensions: bcmath, ctype, curl, dom, gd, iconv, intl, json, ldap, mbstring, pdo_mysql, mysqli, soap, xml, zip
-              ini-values: post_max_size=256M, max_execution_time=600, memory_limit=4096M, date.timezone=Europe/Paris, opcache.enable=1, opcache.memory_consumption=64M
+      # The runner has its own, newer PHP, which stays the default for the command
+      # line otherwise. It also provides Composer.
+      -   name: Configure PHP
+          shell: bash
+          run: |
+              PHP_VERSION="${{ inputs.php-version }}"
+              sudo update-alternatives --set php "/usr/bin/php${PHP_VERSION}"
+              sudo tee "/etc/php/${PHP_VERSION}/mods-available/chamilo-ci.ini" > /dev/null <<EOF
+              post_max_size=256M
+              max_execution_time=600
+              memory_limit=4096M
+              date.timezone=Europe/Paris
+              opcache.memory_consumption=64
+              EOF
+              sudo phpenmod -v "$PHP_VERSION" chamilo-ci
+              php -v
+              composer --version
 
       -   name: Get composer cache directory
           id: composer-cache
@@ -90,6 +101,9 @@ runs:
 
       -   name: Install dependencies with composer
           shell: bash
+          env:
+              # GitHub limits the anonymous downloads.
+              COMPOSER_AUTH: '{"github-oauth": {"github.com": "${{ github.token }}"}}'
           run: composer install --no-progress
 
       -   name: Install assets
@@ -145,17 +159,6 @@ runs:
           shell: bash
           run: yarn playwright install --with-deps chromium
 
-      # Deliberately last, right before Apache is actually needed, not
-      # right after `apt-get install apache2` back in "Setup apache".
-      # A previous run showed 000-default.conf was still the stock
-      # /var/www/html vhost by this point in the job, despite "Setup
-      # apache" copying our vhost into it and re-enabling the site
-      # without error — something in between (most likely
-      # shivammathur/setup-php@v2, which manages the Apache/PHP
-      # integration) was resetting it. Applying the vhost swap here
-      # instead, as the last write before first use, sidesteps that
-      # regardless of which exact step was clobbering it.
-      #
       # The vhost is the example given to administrators, so the suite also
       # tests that file. Only its path and host name change, and the installer
       # gets a known administrator password (see public/main/install/index.php).

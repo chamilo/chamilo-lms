@@ -7014,5 +7014,10 @@
     "Attestation of attendance": "Attestation of attendance",
     "Message tracking": "Message tracking",
     "Messages exchange between {0} and {1}": "Messages exchange between {0} and {1}",
-    "Learnpath details": "Learnpath details"
+    "Learnpath details": "Learnpath details",
+    "Test result": "Test result",
+    "Certificate of achievement per learning path": "Certificate of achievement per learning path",
+    "Export LP Quiz results": "Export LP Quiz results",
+    "Add time": "Add time",
+    "Remove time": "Remove time"
 }

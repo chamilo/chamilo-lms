@@ -6744,5 +6744,8 @@
     "Attestation of attendance": "Potvrda nazo\u010dnosti",
     "Message tracking": "Pra\u0107enje poruka",
     "Messages exchange between {0} and {1}": "Razmjena poruka izme\u0111u {0} i {1}",
-    "Learnpath details": "Detalji Puta u\u010denja"
+    "Learnpath details": "Detalji Puta u\u010denja",
+    "Test result": "Rezultat testa",
+    "Certificate of achievement per learning path": "Potvrda postignu\u0107a po putu u\u010denja",
+    "Export LP Quiz results": "Izvezi rezultate kviza LP-a"
 }

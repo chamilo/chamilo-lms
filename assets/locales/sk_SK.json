@@ -6744,5 +6744,8 @@
     "Attestation of attendance": "Potvrdenie \u00fa\u010dasti",
     "Message tracking": "Sledovanie spr\u00e1v",
     "Messages exchange between {0} and {1}": "V\u00fdmena spr\u00e1v medzi {0} a {1}",
-    "Learnpath details": "Detaily u\u010debnej osnovy"
+    "Learnpath details": "Detaily u\u010debnej osnovy",
+    "Test result": "V\u00fdsledok testu",
+    "Certificate of achievement per learning path": "Certifik\u00e1t \u00faspechu na u\u010debn\u00fa cestu",
+    "Export LP Quiz results": "Exportova\u0165 v\u00fdsledky kv\u00edzov u\u010debnej cesty"
 }

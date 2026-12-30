@@ -168,7 +168,7 @@ class BlockStudent extends Block
                 if (!empty($results_faults_avg)) {
                     $attendances_faults_avg = '<a
                         title="'.get_lang('Go to learner details').'"
-                        href="'.api_get_path(WEB_CODE_PATH).'my_space/myStudents.php?student='.$student_id.'">'.
+                        href="/reporting/learners/'.$student_id.'">'.
                         $results_faults_avg['faults'].'/'.$results_faults_avg['total'].' ('.$results_faults_avg['percent'].'%)</a>';
                 } else {
                     $attendances_faults_avg = '0%';
@@ -200,7 +200,7 @@ class BlockStudent extends Block
                 }
 
                 if (!empty($weight)) {
-                    $evaluations_avg = '<a title="'.get_lang('Go to learner details').'" href="'.api_get_path(WEB_CODE_PATH).'my_space/myStudents.php?student='.$student_id.'">'.round($score, 2).'/'.round($weight, 2).'('.round($score / $weight * 100, 2).' %)</a>';
+                    $evaluations_avg = '<a title="'.get_lang('Go to learner details').'" href="/reporting/learners/'.$student_id.'">'.round($score, 2).'/'.round($weight, 2).'('.round($score / $weight * 100, 2).' %)</a>';
                 }
 
                 if (0 == $i % 2) {

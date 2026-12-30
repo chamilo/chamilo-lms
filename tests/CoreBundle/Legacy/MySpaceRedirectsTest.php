@@ -12,7 +12,7 @@ use Symfony\Component\Process\PhpExecutableFinder;
 use Symfony\Component\Process\Process;
 
 /**
- * The pages of main/my_space that have a Vue page send the old links to it, with the filters that it knows.
+ * The pages of main/my_space, and the one that assigns skills, that have a Vue page send the old links to it, with the filters that it knows.
  */
 final class MySpaceRedirectsTest extends TestCase
 {
@@ -79,6 +79,26 @@ final class MySpaceRedirectsTest extends TestCase
         yield ['course.php', ['user_id' => '9'], '/reporting/courses?userId=9'];
 
         yield ['teachers.php', [], '/reporting/teachers'];
+
+        yield ['myStudents.php', [], '/reporting/learners'];
+
+        yield ['myStudents.php', ['student' => '9', 'course' => ''], '/reporting/learners/9'];
+
+        yield ['myStudents.php', ['student' => '9', 'cid' => '3', 'sid' => '4', 'details' => 'true'], '/reporting/learners/9/courses/3?sid=4'];
+
+        yield ['myStudents.php', ['student' => '9', 'cid' => '3', 'id_session' => '0'], '/reporting/learners/9/courses/3'];
+
+        yield ['myStudents.php', ['student' => '9', 'action' => 'all_attendance'], '/reporting/learners/9/attendances'];
+
+        yield ['myStudents.php', ['student' => '9', 'action' => 'reset_lp', 'lp_id' => '5'], '/reporting/learners/9'];
+
+        yield ['../skills/assign.php', ['user' => '9'], '/skill/assign/9'];
+
+        yield ['../skills/assign.php', ['user' => '9', 'id' => '2'], '/skill/assign/9?skillId=2'];
+
+        yield ['../skills/assign.php', ['user' => '9', 'id' => '2', 'current_value' => '5', 'current' => 'sub_skill_id_1', 'sub_skill_list' => '2,5'], '/skill/assign/9?skillId=5'];
+
+        yield ['../skills/assign.php', [], '/skill/wheel'];
 
         yield ['student.php', ['id_coach' => '3'], '/reporting/learners'];
 

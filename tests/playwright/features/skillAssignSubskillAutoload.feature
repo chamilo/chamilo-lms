@@ -133,6 +133,23 @@ Feature: Assign a skill through the skills tree
     Then I should see the ".p-select-overlay li:has-text('Cascade leaf skill')" element
     And I should not see the ".p-select-overlay li:has-text('Cascade structure skill')" element
 
+  Scenario: Admin saves a skill and goes on with another one
+    Given I am a platform administrator
+    And I resolve the user id for "acostea"
+    And I am on "/skill/assign/USER_ID" with the resolved user id
+    And I wait up to 90 seconds for the element "text=Andrea Costea" to appear
+    When I select the dropdown option "Cascade leaf skill" in "skill-assignment-skill"
+    And I fill in "argumentation" with "Assigned before another skill"
+    And I press "Save and add new item"
+    # The form is empty again: no argumentation until another skill is chosen.
+    Then I wait up to 30 seconds for the element ".p-toast-message" to appear
+    And I should not see the "#skill-assignment-argumentation" element
+    When I select the dropdown option "Cascade leaf skill" in "skill-assignment-skill"
+    Then I wait up to 30 seconds for the element "text=Skill acquired" to appear
+    When I press "Remove"
+    And I press "Yes"
+    Then I wait until I no longer see "Skill acquired"
+
   Scenario: Admin disables the three skills
     Given I am a platform administrator
     And I am on "/admin/skill-definitions"

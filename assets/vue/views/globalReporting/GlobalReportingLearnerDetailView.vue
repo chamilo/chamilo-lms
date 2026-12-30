@@ -238,6 +238,7 @@
                 </p>
                 <BaseButton
                   v-if="report.meta.legal.actionUrl"
+                  data-testid="learner-legal-action"
                   class="mt-3"
                   :label="t(report.meta.legal.actionLabel)"
                   :icon="report.meta.legal.accepted ? 'delete' : 'send'"
@@ -377,6 +378,16 @@
                 size="small"
                 type="tertiary-alternative"
                 @click="openCertificate(subscription.sessionId)"
+              />
+              <BaseButton
+                v-for="learningPathReport in learningPathReports"
+                :key="learningPathReport.type"
+                :label="t(learningPathReport.label)"
+                :icon="learningPathReport.icon"
+                only-icon
+                size="small"
+                type="tertiary-alternative"
+                :to-url="sessionPdfUrl(subscription.sessionId, learningPathReport.type)"
               />
             </template>
           </SectionHeader>
@@ -542,6 +553,11 @@
         :contacts="report.meta.messageContacts"
         :query="route.query"
       />
+
+      <GlobalReportingLearnerCalendar
+        v-if="report.meta.learningCalendar"
+        :calendar="report.meta.learningCalendar"
+      />
     </template>
 
     <BaseDialogConfirmCancel
@@ -581,6 +597,7 @@ import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import BaseUserAvatar from "../../components/basecomponents/BaseUserAvatar.vue"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
 import globalReportingService from "../../services/globalReportingService"
+import GlobalReportingLearnerCalendar from "./GlobalReportingLearnerCalendar.vue"
 import GlobalReportingLearnerCertificate from "./GlobalReportingLearnerCertificate.vue"
 import GlobalReportingLearnerClasses from "./GlobalReportingLearnerClasses.vue"
 import GlobalReportingLearnerContacts from "./GlobalReportingLearnerContacts.vue"
@@ -677,6 +694,13 @@ function coursesOf(subscription) {
 function sessionPdfUrl(sessionId, type) {
   return `/api/global-reporting/sessions/${Number(sessionId)}/learner-report.pdf?type=${type}&userId=${userId.value}`
 }
+
+// The PDF files about the learning paths of a session.
+const learningPathReports = [
+  { type: "learning-path-results", label: "Test result", icon: "learning-paths" },
+  { type: "learning-path-certificate", label: "Certificate of achievement per learning path", icon: "progress-star" },
+  { type: "learning-path-tests", label: "Export LP Quiz results", icon: "clipboard-check" },
+]
 
 // The certificate asks first whether to leave out the connection time.
 const certificateSessionId = ref(0)

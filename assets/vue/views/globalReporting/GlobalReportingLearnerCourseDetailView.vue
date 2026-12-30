@@ -120,6 +120,14 @@
           :route="{ name: 'GlobalReportingLearnerAttendances', params: { userId }, query: learnerPageQuery }"
         />
         <BaseButton
+          v-if="course.actions?.notebookUrl"
+          :label="t('Notebook')"
+          icon="note"
+          only-icon
+          type="primary-alternative"
+          :to-url="course.actions.notebookUrl"
+        />
+        <BaseButton
           v-if="report.meta.actions?.blogUrl"
           :label="t('Blog')"
           icon="file-text"
@@ -273,6 +281,7 @@
                   </p>
                   <BaseButton
                     v-if="report.meta.legal.actionUrl"
+                    data-testid="learner-legal-action"
                     class="mt-2"
                     :label="t(report.meta.legal.actionLabel)"
                     :icon="report.meta.legal.accepted ? 'delete' : 'send'"
@@ -344,34 +353,40 @@
           :text-for-empty="t(learningPathsSection.emptyText)"
         >
           <Column
+            v-if="showsLearningPathColumn('title')"
             field="title"
             :header="t('Learning paths')"
           />
           <Column
+            v-if="showsLearningPathColumn('timeSeconds')"
             field="timeSeconds"
             :header="t('Time')"
           >
             <template #body="{ data }">{{ formatDuration(data.timeSeconds) }}</template>
           </Column>
           <Column
+            v-if="showsLearningPathColumn('bestScore')"
             field="bestScore"
             :header="t('Best score')"
           >
             <template #body="{ data }">{{ formatNullablePercent(data.bestScore) }}</template>
           </Column>
           <Column
+            v-if="showsLearningPathColumn('latestAttemptAverageScore')"
             field="latestAttemptAverageScore"
             :header="t('Latest attempt average score')"
           >
             <template #body="{ data }">{{ formatNullablePercent(data.latestAttemptAverageScore) }}</template>
           </Column>
           <Column
+            v-if="showsLearningPathColumn('progress')"
             field="progress"
             :header="t('Progress')"
           >
             <template #body="{ data }">{{ formatPercent(data.progress) }}</template>
           </Column>
           <Column
+            v-if="showsLearningPathColumn('lastAccess')"
             field="lastAccess"
             :header="t('Latest login')"
           >
@@ -516,7 +531,29 @@
             field="workTime"
             :header="t('Assignment work time')"
           >
-            <template #body="{ data }">{{ formatDuration(data.workTime) }}</template>
+            <template #body="{ data }">
+              {{ data.workTime || "-" }}
+              <template v-if="data.canEditWorkTime">
+                <BaseButton
+                  :label="t('Add time')"
+                  icon="plus"
+                  only-icon
+                  size="small"
+                  type="success-text"
+                  :disabled="changingWorkTime"
+                  @click="changeWorkTime(data, 'add')"
+                />
+                <BaseButton
+                  :label="t('Remove time')"
+                  icon="minus"
+                  only-icon
+                  size="small"
+                  type="danger-text"
+                  :disabled="changingWorkTime"
+                  @click="changeWorkTime(data, 'remove')"
+                />
+              </template>
+            </template>
           </Column>
           <Column :header="t('Details')">
             <template #body="{ data }">
@@ -797,6 +834,31 @@ function formatPercent(value) {
 
 function formatNullablePercent(value) {
   return value === null || value === undefined || value === "" ? "-" : formatPercent(value)
+}
+
+// session.tracking_columns may turn some of them off.
+function showsLearningPathColumn(key) {
+  return learningPathsSection.value.columns.some((column) => column.key === key)
+}
+
+const changingWorkTime = ref(false)
+
+async function changeWorkTime(assignment, action) {
+  changingWorkTime.value = true
+
+  try {
+    await globalReportingService.changeLearnerWorkTime(userId.value, assignment.assignmentId, {
+      action,
+      courseId: courseId.value,
+      sessionId: sessionId.value,
+    })
+    showSuccessNotification(t("Updated"))
+    await loadReport(false)
+  } catch (error) {
+    showErrorNotification(error)
+  } finally {
+    changingWorkTime.value = false
+  }
 }
 
 const resettingLearningPathId = ref(0)

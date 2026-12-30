@@ -1311,7 +1311,7 @@ if ($userToLoad) {
     $button .= '<br /><br />';
     $userReportButton = Display::url(
         get_lang('Validate learning trail'),
-        api_get_path(WEB_CODE_PATH).'my_space/myStudents.php?student='.$userToLoad,
+        '/reporting/learners/'.$userToLoad,
         ['class' => 'btn btn--primary']
     );
 }

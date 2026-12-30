@@ -6744,5 +6744,8 @@
     "Attestation of attendance": "Shahaadada kaqeybgalka",
     "Message tracking": "Isku-dhafka fariimaha {0} iyo {1}",
     "Messages exchange between {0} and {1}": "Waxaad heli doontaa iimayl kale oo leh ereygaaga sirta ah",
-    "Learnpath details": "Faahfaahinta waddada waxbarashada"
+    "Learnpath details": "Faahfaahinta waddada waxbarashada",
+    "Test result": "Natiijada imtixaanka",
+    "Certificate of achievement per learning path": "Shahaadada guusha ee dariiqa waxbarashada",
+    "Export LP Quiz results": "Dhoof natiijooyinka LP Quiz"
 }

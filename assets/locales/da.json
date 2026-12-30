@@ -6744,5 +6744,8 @@
     "Attestation of attendance": "Deltagelsesattest",
     "Message tracking": "Beskedsporing",
     "Messages exchange between {0} and {1}": "Beskeder udvekslet mellem {0} og {1}",
-    "Learnpath details": "Detaljer om l\u00e6ringssti"
+    "Learnpath details": "Detaljer om l\u00e6ringssti",
+    "Test result": "Testresultat",
+    "Certificate of achievement per learning path": "Certifikat for pr\u00e6station pr. l\u00e6ringssti",
+    "Export LP Quiz results": "Eksport\u00e9r LP Quiz-resultater"
 }

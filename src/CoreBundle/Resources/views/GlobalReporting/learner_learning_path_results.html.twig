@@ -1,0 +1,74 @@
+{% extends '@ChamiloCore/GlobalReporting/learner_report_layout.html.twig' %}
+{% import '@ChamiloCore/GlobalReporting/_macros.html.twig' as report_macros %}
+
+{% block content %}
+    {% for course in courses %}
+        {% for learningPath in course.learningPaths %}
+            {% set columns = learningPath.hideTime ? 3 : 4 %}
+            <h2 style="font-size: 16px; text-align: center; margin-top: 20px;">{{ learningPath.title }} ({{ course.title }})</h2>
+            <table>
+                <thead>
+                <tr>
+                    <th style="width: 40%;">{{ 'Learning object name'|trans }}</th>
+                    <th style="width: 20%;">{{ 'Status'|trans }}</th>
+                    <th style="width: 22%;">{{ 'Score'|trans }}</th>
+                    {% if not learningPath.hideTime %}<th style="width: 18%;">{{ 'Time'|trans }}</th>{% endif %}
+                </tr>
+                </thead>
+                <tbody>
+                {% for item in learningPath.items %}
+                    {% if item.isSection %}
+                        <tr><td colspan="{{ columns }}"><strong>{{ item.title }}</strong></td></tr>
+                    {% elseif item.attempts %}
+                        <tr>
+                            <td><strong>{{ item.title }}</strong></td>
+                            <td>{{ report_macros.lesson_status(item.status) }}</td>
+                            <td>{{ report_macros.score(item.score, item.maxScore) }}</td>
+                            {% if not learningPath.hideTime %}<td>{{ report_macros.duration(item.seconds) }}</td>{% endif %}
+                        </tr>
+                        {% if item.type == 'quiz' %}
+                            {% for attempt in item.attempts|filter(attempt => attempt.exerciseAttemptId) %}
+                                <tr>
+                                    <td>&mdash; <em>{{ 'Attempt'|trans }} {{ loop.index }}</em></td>
+                                    <td>{{ report_macros.lesson_status(attempt.status) }}</td>
+                                    <td>{{ report_macros.score(attempt.score, attempt.maxScore) }}</td>
+                                    {% if not learningPath.hideTime %}<td>{{ report_macros.duration(attempt.timeSeconds) }}</td>{% endif %}
+                                </tr>
+                                {% for category in attempt.categories %}
+                                    <tr>
+                                        <td colspan="2">&mdash;&mdash; {{ category.title }}</td>
+                                        <td>{{ report_macros.score(category.score, category.maxScore) }}</td>
+                                        {% if not learningPath.hideTime %}<td></td>{% endif %}
+                                    </tr>
+                                {% endfor %}
+                            {% endfor %}
+                        {% endif %}
+                        {% for interaction in item.attempts|last.interactions %}
+                            <tr>
+                                <td>{{ interaction.order + 1 }}. {{ interaction.id }} ({{ interaction.type }})</td>
+                                <td>{{ interaction.response }}</td>
+                                <td>{{ interaction.result }}</td>
+                                {% if not learningPath.hideTime %}<td>{{ interaction.latency }}</td>{% endif %}
+                            </tr>
+                        {% endfor %}
+                        {% for objective in item.attempts|last.objectives %}
+                            <tr>
+                                <td>{{ objective.order + 1 }}. {{ objective.id }}</td>
+                                <td>{{ objective.status }}</td>
+                                <td>{{ report_macros.score(objective.score, objective.maxScore) }}</td>
+                                {% if not learningPath.hideTime %}<td></td>{% endif %}
+                            </tr>
+                        {% endfor %}
+                    {% endif %}
+                {% endfor %}
+                <tr>
+                    <th><em>{{ 'Total of completed learning objects'|trans }}</em></th>
+                    <th>{{ learningPath.progress }}%</th>
+                    <th>{{ learningPath.score is null ? '-' : learningPath.score|round(2) ~ '%' }}</th>
+                    {% if not learningPath.hideTime %}<th>{{ report_macros.duration(learningPath.seconds) }}</th>{% endif %}
+                </tr>
+                </tbody>
+            </table>
+        {% endfor %}
+    {% endfor %}
+{% endblock %}

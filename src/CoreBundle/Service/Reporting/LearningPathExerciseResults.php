@@ -129,6 +129,82 @@ final readonly class LearningPathExerciseResults
     }
 
     /**
+     * The marks of the questions of each attempt, by question category. An attempt without categories is not listed.
+     *
+     * @param list<int> $attemptIds
+     *
+     * @return array<int, list<array{title: string, score: float, maxScore: float}>>
+     */
+    public function getCategoryScores(array $attemptIds): array
+    {
+        if ([] === $attemptIds) {
+            return [];
+        }
+
+        $types = ['ids' => ArrayParameterType::INTEGER];
+        $questionIds = [];
+        foreach ($this->connection->fetchAllAssociative(
+            'SELECT exercise.exe_id AS attemptId, exercise.data_tracking AS questionIds
+               FROM track_e_exercises exercise
+              WHERE exercise.exe_id IN (:ids)',
+            ['ids' => $attemptIds],
+            $types
+        ) as $row) {
+            $questionIds[(int) $row['attemptId']] = array_filter(array_map('intval', explode(',', (string) $row['questionIds'])));
+        }
+
+        $allQuestionIds = array_values(array_unique(array_merge(...array_values($questionIds))));
+        if ([] === $allQuestionIds) {
+            return [];
+        }
+
+        $categories = [];
+        foreach ($this->connection->fetchAllAssociative(
+            'SELECT question.iid AS questionId, question.ponderation AS weighting, category.iid AS categoryId, category.title AS title
+               FROM c_quiz_question question
+               INNER JOIN c_quiz_question_rel_category question_category ON question_category.question_id = question.iid
+               INNER JOIN c_quiz_question_category category ON category.iid = question_category.category_id
+              WHERE question.iid IN (:ids)',
+            ['ids' => $allQuestionIds],
+            $types
+        ) as $row) {
+            $categories[(int) $row['questionId']][] = $row;
+        }
+
+        // An answer with several options has several rows: the last one has the marks of the question.
+        $marks = [];
+        foreach ($this->connection->fetchAllAssociative(
+            'SELECT answer.exe_id AS attemptId, answer.question_id AS questionId, answer.marks AS marks
+               FROM track_e_attempt answer
+              WHERE answer.exe_id IN (:ids)
+           ORDER BY answer.id ASC',
+            ['ids' => $attemptIds],
+            $types
+        ) as $row) {
+            $marks[(int) $row['attemptId']][(int) $row['questionId']] = (float) $row['marks'];
+        }
+
+        $scores = [];
+        foreach ($questionIds as $attemptId => $ids) {
+            $attemptScores = [];
+            foreach ($ids as $questionId) {
+                foreach ($categories[$questionId] ?? [] as $category) {
+                    $categoryId = (int) $category['categoryId'];
+                    $attemptScores[$categoryId] ??= ['title' => (string) $category['title'], 'score' => 0.0, 'maxScore' => 0.0];
+                    $attemptScores[$categoryId]['score'] += $marks[$attemptId][$questionId] ?? 0.0;
+                    $attemptScores[$categoryId]['maxScore'] += (float) $category['weighting'];
+                }
+            }
+            if ([] !== $attemptScores) {
+                usort($attemptScores, static fn (array $a, array $b): int => strcasecmp($a['title'], $b['title']));
+                $scores[$attemptId] = $attemptScores;
+            }
+        }
+
+        return $scores;
+    }
+
+    /**
      * @return list<int>
      */
     private function getQuizIds(Course $course, ?Session $session): array

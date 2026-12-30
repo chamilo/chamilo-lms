@@ -97,13 +97,13 @@ final class TrackingCourseLogFixCharacterizationTest extends KernelTestCase
         $this->assertCount(9, $rows[0]);
         $this->assertStringStartsWith('fix_t_amy', (string) $rows[0][3], 'sorted by first name ascending');
         $this->assertStringStartsWith('fix_t_zed', (string) $rows[1][3]);
-        $this->assertStringContainsString('student='.$zed.'&', $rows[1][8]);
-        $this->assertStringContainsString('student='.$amy.'&', $rows[0][8]);
-        $this->assertStringNotContainsString('student='.$other.'&', $rows[0][8].$rows[1][8]);
+        $this->assertStringContainsString('/reporting/learners/'.$zed.'/', $rows[1][8]);
+        $this->assertStringContainsString('/reporting/learners/'.$amy.'/', $rows[0][8]);
+        $this->assertStringNotContainsString('/reporting/learners/'.$other.'/', $rows[0][8].$rows[1][8]);
 
         $desc = TrackingCourseLog::getTotalTimeReport(0, 1, 2, 'DESC');
         $this->assertCount(1, $desc, 'the page size limits the rows');
-        $this->assertStringContainsString('student='.$zed.'&', $desc[0][8]);
+        $this->assertStringContainsString('/reporting/learners/'.$zed.'/', $desc[0][8]);
 
         $withInvited = TrackingCourseLog::getTotalTimeReport(0, 10, 2, 'ASC', true);
         $this->assertCount(3, $withInvited, 'the invited users are included on request');
@@ -117,7 +117,7 @@ final class TrackingCourseLogFixCharacterizationTest extends KernelTestCase
         $rows = TrackingCourseLog::getTotalTimeReport(0, 10, 0, 'ASC');
 
         $this->assertCount(1, $rows);
-        $this->assertStringContainsString('student='.$solo.'&', $rows[0][8]);
+        $this->assertStringContainsString('/reporting/learners/'.$solo.'/', $rows[0][8]);
     }
 
     /**

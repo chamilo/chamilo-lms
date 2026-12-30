@@ -6744,5 +6744,8 @@
     "Attestation of attendance": "Asistentzaren egiaztagiri",
     "Message tracking": "Mezuen jarraipena",
     "Messages exchange between {0} and {1}": "{0} eta {1} arteko mezu trukaketa",
-    "Learnpath details": "Ikaskuntza ibilbidearen xehetasunak"
+    "Learnpath details": "Ikaskuntza ibilbidearen xehetasunak",
+    "Test result": "Proba emaitza",
+    "Certificate of achievement per learning path": "Ikasbideko lortze ziurtagiria",
+    "Export LP Quiz results": "Esportatu LP Galdera emaitzak"
 }

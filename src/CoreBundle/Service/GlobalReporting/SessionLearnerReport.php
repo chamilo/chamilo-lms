@@ -78,7 +78,7 @@ final readonly class SessionLearnerReport
     }
 
     /**
-     * @return array{seconds: int, visits: int, progress: float, first: string, last: string, courses: array<int, array{title: string, url: string, seconds: int, progress: float, score: float}>, totals: array{seconds: int, progress: float, score: float}}
+     * @return array{seconds: int, visits: int, progress: float, first: string, last: string, courses: array<int, array{id: int, title: string, url: string, seconds: int, visits: int, first: string, last: string, progress: float, score: float}>, totals: array{seconds: int, progress: float, score: float}}
      */
     public function build(Session $session, User $learner): array
     {
@@ -100,7 +100,8 @@ final readonly class SessionLearnerReport
             $courseSeconds = max(0, (int) Tracking::get_time_spent_on_the_course($userId, $courseId, $sessionId));
             $progress = (float) Tracking::get_avg_student_progress($userId, $course, [], $session);
             $seconds += $courseSeconds;
-            $visits += Tracking::countCourseAccesses($userId, $courseId, $sessionId);
+            $courseVisits = Tracking::countCourseAccesses($userId, $courseId, $sessionId);
+            $visits += $courseVisits;
             $progressSum += $progress;
 
             // Only the courses where the learner is subscribed are listed.
@@ -109,10 +110,17 @@ final readonly class SessionLearnerReport
             }
 
             $score = Tracking::get_avg_student_score($userId, $course, [], $session, false, false, true);
+            $first = Tracking::get_first_connection_date_on_the_course($userId, $courseId, $sessionId);
+            // The converted date comes with the HTML of a reminder link.
+            $last = Tracking::get_last_connection_date_on_the_course($userId, ['real_id' => $courseId], $sessionId, false);
             $courses[] = [
+                'id' => $courseId,
                 'title' => $course->getTitle(),
                 'url' => (string) api_get_course_url($courseId, $sessionId),
                 'seconds' => $courseSeconds,
+                'visits' => $courseVisits,
+                'first' => (string) ($first ?: ''),
+                'last' => $last ? (string) api_convert_and_format_date($last, DATE_FORMAT_SHORT) : '',
                 'progress' => $progress,
                 'score' => is_numeric($score) ? (float) $score : 0.0,
             ];

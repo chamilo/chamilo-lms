@@ -6744,5 +6744,8 @@
     "Attestation of attendance": "Atestilo de \u0109eesto",
     "Message tracking": "Spurado de mesa\u011doj",
     "Messages exchange between {0} and {1}": "Mesa\u011da\u015dan\u011do inter {0} kaj {1}",
-    "Learnpath details": "Detaloj de lernvojo"
+    "Learnpath details": "Detaloj de lernvojo",
+    "Test result": "Rezulto de testo",
+    "Certificate of achievement per learning path": "Atestilo de atingo la\u016d lernvojo",
+    "Export LP Quiz results": "Eksporti rezultojn de LP-kvizo"
 }

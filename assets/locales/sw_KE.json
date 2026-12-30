@@ -6744,5 +6744,8 @@
     "Attestation of attendance": "Cheti cha kuhudhuria",
     "Message tracking": "Ufuatiliaji wa ujumbe",
     "Messages exchange between {0} and {1}": "Mabadilishano ya ujumbe kati ya {0} na {1}",
-    "Learnpath details": "Maelezo ya njia ya kujifunza"
+    "Learnpath details": "Maelezo ya njia ya kujifunza",
+    "Test result": "Matokeo ya jaribio",
+    "Certificate of achievement per learning path": "Cheti cha mafanikio kwa kila njia ya kujifunza",
+    "Export LP Quiz results": "Hamisha matokeo ya LP Quiz"
 }

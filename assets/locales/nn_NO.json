@@ -6744,5 +6744,8 @@
     "Attestation of attendance": "Deltakelsesattest",
     "Message tracking": "Meldingsporing",
     "Messages exchange between {0} and {1}": "Meldingar mellom {0} og {1}",
-    "Learnpath details": "L\u00e6ringssti-detaljar"
+    "Learnpath details": "L\u00e6ringssti-detaljar",
+    "Test result": "Testresultat",
+    "Certificate of achievement per learning path": "Sertifikat for oppn\u00e5dd l\u00e6ringssti",
+    "Export LP Quiz results": "Eksporter LP-kviseresultat"
 }

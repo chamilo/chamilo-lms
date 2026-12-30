@@ -28,6 +28,12 @@ if ([] === UserManager::getUserIdsEditableFromReporting(api_get_user_entity(), [
     api_not_allowed(true);
 }
 
+// An administrator edits the whole account in Vue, its password included. Only the human resources managers use this page.
+if (api_is_platform_admin()) {
+    header('Location: /admin/user-edit/'.$userId);
+    exit;
+}
+
 $url = api_get_self().'?user_id='.$userId;
 $tool_name = get_lang('Edit user information');
 

@@ -6,11 +6,14 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle\Controller\Api;
 
+use Chamilo\CoreBundle\Entity\ExtraField;
+use Chamilo\CoreBundle\Entity\ExtraFieldValues;
 use Chamilo\CoreBundle\Entity\Message;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UserRelUser;
 use Chamilo\CoreBundle\Settings\SettingsManager;
+use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\CourseBundle\Entity\CAttendance;
 use Chamilo\CourseBundle\Entity\CAttendanceCalendar;
 use Chamilo\CourseBundle\Entity\CAttendanceSheet;
@@ -217,6 +220,122 @@ final class LearnerReportControllerTest extends WebTestCase
             $this->client->request('GET', $this->url($page));
             self::assertResponseStatusCodeSame(404);
         }
+    }
+
+    public function testWhoManagesTheCourseChangesTheTimeOfAnAssignment(): void
+    {
+        $em = $this->getEntityManager();
+        $suffix = bin2hex(random_bytes(4));
+        $teacher = $this->createUser('lrcwtteacher'.$suffix, '', '', 'ROLE_TEACHER');
+        $stranger = $this->createUser('lrcwtstranger'.$suffix, '', '', 'ROLE_TEACHER');
+        $course = $this->createCourse('LRC work time '.$suffix);
+        $course->addUserAsTeacher($teacher)->addUserAsStudent($this->learner);
+        $assignments = [];
+        foreach (['Essay', 'Without time'] as $title) {
+            $assignments[] = $assignment = (new CAssignment())->setTitle($title)->setActive(1)->setFiletype('folder')->setUser($teacher)->setParent($course)->setCreator($teacher)->addCourseLink($course);
+            $em->persist($assignment);
+            // Handed in twice: the time is changed once per assignment.
+            foreach (['First', 'Second'] as $result) {
+                $em->persist((new CAssignment())->setTitle($result)->setActive(1)->setFiletype('file')->setUser($this->learner)->setPublicationParent($assignment)->setSentDate(new DateTime())->setParent($course)->setCreator($this->learner)->addCourseLink($course));
+            }
+        }
+        $em->flush();
+        $field = $em->getRepository(ExtraField::class)->findOneBy(['variable' => 'work_time', 'itemType' => ExtraField::WORK_FIELD_TYPE])
+            ?? (new ExtraField())->setVariable('work_time')->setDisplayText('Time')->setItemType(ExtraField::WORK_FIELD_TYPE)->setValueType(ExtraField::FIELD_TYPE_INTEGER);
+        $em->persist($field);
+        $em->persist((new ExtraFieldValues())->setField($field)->setItemId($assignments[0]->getIid())->setFieldValue('01:30:00'));
+        $em->flush();
+        $settings = self::getContainer()->get(SettingsManager::class);
+        $settings->updateSetting('work.considered_working_time', 'work_time');
+        $settings->updateSetting('workflows.allow_working_time_edition', 'false');
+
+        $url = $this->url('assignments/'.$assignments[0]->getIid().'/work-time');
+        $courseId = $course->getId();
+        $this->client->loginUser($teacher);
+        $this->assertSame(403, $this->post($url, ['action' => 'add', 'courseId' => $courseId]));
+
+        $settings->updateSetting('workflows.allow_working_time_edition', 'true');
+        $rows = $this->assignmentRows($courseId);
+        $this->assertSame(['01:30:00', '01:30:00', '', ''], array_column($rows, 'workTime'));
+        $this->assertSame([true, false, false, false], array_column($rows, 'canEditWorkTime'));
+
+        $connection = $em->getConnection();
+        $seconds = fn (): int => (int) $connection->fetchOne('SELECT COALESCE(SUM(TIMESTAMPDIFF(SECOND, login_course_date, logout_course_date)), 0) FROM track_e_course_access WHERE user_id = ? AND c_id = ?', [$this->learner->getId(), $courseId]);
+        $this->assertSame(0, $seconds());
+        $this->assertSame(200, $this->post($url, ['action' => 'add', 'courseId' => $courseId]));
+        $this->assertSame(5400, $seconds());
+        $this->assertSame(200, $this->post($url, ['action' => 'remove', 'courseId' => $courseId]));
+        $this->assertSame(0, $seconds());
+
+        $this->assertSame(400, $this->post($url, ['action' => 'other', 'courseId' => $courseId]));
+        $this->assertSame(404, $this->post($this->url('assignments/'.$assignments[1]->getIid().'/work-time'), ['action' => 'add', 'courseId' => $courseId]));
+        $otherCourse = $this->createCourse('LRC other '.$suffix);
+        $this->client->loginUser($this->getAdmin());
+        $this->assertSame(404, $this->post($url, ['action' => 'add', 'courseId' => $otherCourse->getId()]), 'the assignment is of another course');
+
+        foreach ([$this->learner, $this->peer, $this->boss, $stranger] as $user) {
+            $this->client->loginUser($user);
+            $this->assertSame(403, $this->post($url, ['action' => 'add', 'courseId' => $courseId]), $user->getUsername());
+        }
+        $this->client->loginUser($this->boss);
+        $this->assertSame([false, false, false, false], array_column($this->assignmentRows($courseId), 'canEditWorkTime'));
+        $this->assertSame(0, $seconds());
+    }
+
+    public function testTheSettingHidesColumnsOfTheLearningPaths(): void
+    {
+        $course = $this->createCourse('LRC columns '.bin2hex(random_bytes(4)));
+        $course->addUserAsStudent($this->learner);
+        $this->getEntityManager()->flush();
+        $this->client->loginUser($this->getAdmin());
+        $settings = self::getContainer()->get(SettingsManager::class);
+        $all = ['title', 'timeSeconds', 'bestScore', 'latestAttemptAverageScore', 'progress', 'lastAccess', 'details', 'reset'];
+
+        $settings->updateSetting('session.tracking_columns', '');
+        $this->assertSame($all, $this->learningPathColumns($course->getId()));
+
+        $columns = ['lp' => true, 'time' => false, 'best_score' => true, 'latest_attempt_avg_score' => false, 'progress' => true, 'last_connection' => true];
+        $settings->updateSetting('session.tracking_columns', json_encode(['my_students_lp' => $columns, 'my_progress_lp' => $columns], JSON_THROW_ON_ERROR));
+        $this->assertSame(['title', 'bestScore', 'progress', 'lastAccess', 'details', 'reset'], $this->learningPathColumns($course->getId()));
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function learningPathColumns(int $courseId): array
+    {
+        return array_column($this->section($courseId, 'course-learning-paths')['columns'], 'key');
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private function assignmentRows(int $courseId): array
+    {
+        $rows = $this->section($courseId, 'course-assignments')['items'];
+        usort($rows, static fn (array $a, array $b): int => [$a['assignmentId'], !$a['canEditWorkTime']] <=> [$b['assignmentId'], !$b['canEditWorkTime']]);
+
+        return $rows;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function section(int $courseId, string $key): array
+    {
+        $sections = $this->json('/api/global-reporting/report?section=learner-detail&userId='.$this->learner->getId().'&courseId='.$courseId)['sections'];
+
+        return array_column($sections, null, 'key')[$key];
+    }
+
+    /**
+     * @param array<string, mixed> $payload
+     */
+    private function post(string $url, array $payload): int
+    {
+        $this->client->request('POST', $url, server: ['HTTP_SEC_FETCH_SITE' => 'same-origin', 'CONTENT_TYPE' => 'application/json'], content: json_encode($payload, JSON_THROW_ON_ERROR));
+
+        return $this->client->getResponse()->getStatusCode();
     }
 
     private function setTracking(string $value): void

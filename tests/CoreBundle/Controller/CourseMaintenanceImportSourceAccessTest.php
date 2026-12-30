@@ -13,9 +13,14 @@ use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CourseBundle\Component\CourseCopy\Course as BackupCourse;
 use Chamilo\CourseBundle\Component\CourseCopy\CourseArchiver;
 use Chamilo\CourseBundle\Component\CourseCopy\Resources\Document;
+use Chamilo\CourseBundle\Entity\CStudentPublication;
+use Chamilo\CourseBundle\Entity\CStudentPublicationRelDocument;
+use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\Tests\ChamiloTestTrait;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Response;
 use ZipArchive;
@@ -173,6 +178,88 @@ class CourseMaintenanceImportSourceAccessTest extends WebTestCase
         $this->assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
     }
 
+    public function testRestoreIgnoresTheDestinationIdsOfTheBackup(): void
+    {
+        [$client, $teacher, $destination, , $source] = $this->setUpForeignBackup();
+
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $secret = (new CDocument())->setFiletype('file')->setTitle(self::SECRET_TITLE)
+            ->setParent($source)->setCreator($this->getAdmin())->addCourseLink($source)
+        ;
+        $em->persist($secret);
+        $em->flush();
+        $secretId = (int) $secret->getIid();
+
+        // A backup of the teacher's own course, saying that its document was already restored as that one.
+        $document = new Document(26, '/note.txt', '', 'note.txt', 'file', 4);
+        $document->destination_id = $secretId;
+        $backup = new BackupCourse();
+        $backup->code = $destination->getCode();
+        $backup->resources[RESOURCE_DOCUMENT][26] = $document;
+        $backup->resources[RESOURCE_WORK][1] = (object) [
+            'params' => ['id' => 1, 'title' => 'Restored task', 'documents' => [26]],
+        ];
+        $backupId = $this->storeBackup($destination->getCode(), $backup, ['document/note.txt' => 'note']);
+
+        $client->loginUser($teacher);
+        $this->request($client, 'POST', $destination, '/import/'.$backupId.'/restore', [
+            'importOption' => 'full_backup',
+            'sameFileNameOption' => 2,
+        ]);
+        $this->assertResponseIsSuccessful();
+
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $task = $em->getRepository(CStudentPublication::class)->findOneBy(['title' => 'Restored task']);
+        $this->assertInstanceOf(CStudentPublication::class, $task);
+        $linked = array_map(
+            static fn (CStudentPublicationRelDocument $link): string => $link->getDocument()->getTitle(),
+            $em->getRepository(CStudentPublicationRelDocument::class)->findBy(['publication' => $task])
+        );
+        $this->assertSame(['note.txt'], $linked);
+        $this->assertNull($em->getRepository(CStudentPublicationRelDocument::class)->findOneBy(['document' => $secretId]));
+    }
+
+    public function testAMoodleBackupIsStillRestored(): void
+    {
+        [$client, , $destination, , $source] = $this->setUpForeignBackup();
+        $admin = $this->getAdmin();
+
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $folder = (new CStudentPublication())->setTitle('Moodle task')->setDescription('Do it')->setFiletype('folder')
+            ->setContainsFile(0)->setUser($admin)->setParent($source)->setCreator($admin)->addCourseLink($source)
+        ;
+        $em->persist($folder);
+        $em->flush();
+
+        $client->loginUser($admin);
+        $this->request($client, 'POST', $source, '/moodle/export/execute', ['moodleVersion' => '4', 'scope' => 'full']);
+        $this->assertResponseIsSuccessful();
+        $response = $client->getResponse();
+        $this->assertInstanceOf(BinaryFileResponse::class, $response);
+        $upload = tempnam(sys_get_temp_dir(), 'cm_mbz_');
+        copy($response->getFile()->getPathname(), $upload);
+
+        $client->request(
+            'POST',
+            $this->url($destination, '/import/upload'),
+            [],
+            ['file' => new UploadedFile($upload, 'course.mbz', 'application/gzip', null, true)],
+            ['HTTP_SEC_FETCH_SITE' => 'same-origin']
+        );
+        $this->assertResponseIsSuccessful();
+        $backupId = (string) json_decode((string) $client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR)['backupId'];
+        $this->backupFiles[] = CourseArchiver::getBackupDir().$backupId;
+
+        $this->request($client, 'POST', $destination, '/import/'.$backupId.'/restore', [
+            'importOption' => 'full_backup',
+            'sameFileNameOption' => 2,
+        ]);
+        $this->assertResponseIsSuccessful();
+
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $this->assertCount(2, $em->getRepository(CStudentPublication::class)->findBy(['title' => 'Moodle task']));
+    }
+
     /**
      * A teacher of their own course and a closed course they have no role in, plus a backup
      * of that closed course sitting in the shared backup directory.
@@ -204,6 +291,14 @@ class CourseMaintenanceImportSourceAccessTest extends WebTestCase
         $course->code = $courseCode;
         $course->resources[RESOURCE_DOCUMENT][26] = new Document(26, '/'.self::SECRET_TITLE, '', self::SECRET_TITLE, 'file', 10);
 
+        return $this->storeBackup($courseCode, $course, ['document/'.self::SECRET_TITLE => 'secret']);
+    }
+
+    /**
+     * @param array<string, string> $files
+     */
+    private function storeBackup(string $courseCode, BackupCourse $course, array $files): string
+    {
         CourseArchiver::createBackupDir();
         $backupId = '1_'.$courseCode.'_'.date('Ymd-His').'_'.bin2hex(random_bytes(3)).'.zip';
         $path = CourseArchiver::getBackupDir().$backupId;
@@ -211,7 +306,9 @@ class CourseMaintenanceImportSourceAccessTest extends WebTestCase
         $zip = new ZipArchive();
         $zip->open($path, ZipArchive::CREATE);
         $zip->addFromString('course_info.dat', base64_encode(serialize($course)));
-        $zip->addFromString('document/'.self::SECRET_TITLE, 'secret');
+        foreach ($files as $name => $content) {
+            $zip->addFromString($name, $content);
+        }
         $zip->close();
 
         $this->backupFiles[] = $path;

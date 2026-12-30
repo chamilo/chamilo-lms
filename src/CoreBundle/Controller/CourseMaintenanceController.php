@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Controller;
 
+use __PHP_Incomplete_Class;
 use Chamilo\CoreBundle\Entity\Course as CourseEntity;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
@@ -292,6 +293,10 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
             if (!\is_object($course) || empty($course->resources) || !\is_array($course->resources)) {
                 return $this->jsonError('Backup has no resources', 400);
             }
+
+            // destination_id is the restorer's note of what it created. One that comes with the backup was not
+            // written by it, and could name a resource of any course.
+            $this->forgetDestinationIds($course);
 
             $resourcesAll = $course->resources;
 
@@ -1196,6 +1201,45 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
             $this->logDebug('[importDiagnose] exception', ['message' => $e->getMessage()]);
 
             return $this->jsonError('Diagnosis failed: '.$e->getMessage(), 500);
+        }
+    }
+
+    /**
+     * @param array<int, true> $seen ids of the objects already read
+     */
+    private function forgetDestinationIds(mixed &$node, array &$seen = []): void
+    {
+        if (\is_array($node)) {
+            foreach ($node as $key => &$value) {
+                if (\in_array($key, ['destination_id', 'destination_iid'], true)) {
+                    $value = null;
+
+                    continue;
+                }
+                $this->forgetDestinationIds($value, $seen);
+            }
+
+            return;
+        }
+
+        if (!\is_object($node) || $node instanceof __PHP_Incomplete_Class || isset($seen[spl_object_id($node)])) {
+            return;
+        }
+        $seen[spl_object_id($node)] = true;
+
+        foreach (get_object_vars($node) as $name => $value) {
+            if (\in_array($name, ['destination_id', 'destination_iid'], true)) {
+                $node->{$name} = null;
+
+                continue;
+            }
+            if (\is_array($value)) {
+                $this->forgetDestinationIds($value, $seen);
+                $node->{$name} = $value;
+
+                continue;
+            }
+            $this->forgetDestinationIds($value, $seen);
         }
     }
 

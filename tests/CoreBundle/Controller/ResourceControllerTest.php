@@ -233,6 +233,63 @@ class ResourceControllerTest extends WebTestCase
     }
 
     /**
+     * A viewed image (a custom tool icon, a picture in a course page) is kept by the browser of this
+     * user for a short time, and an unchanged one is then answered with a 304 instead of being
+     * processed and sent again. An HTML page keeps the session default and is never cached.
+     */
+    public function testViewImageIsCachedPrivatelyByTheBrowserAndRevalidated(): void
+    {
+        $client = static::createClient();
+        $admin = $this->getUser('admin');
+        $client->loginUser($admin);
+        $documentRepo = self::getContainer()->get(CDocumentRepository::class);
+        $course = $this->createCourse('Image browser cache');
+
+        $image = (new CDocument())
+            ->setFiletype('file')
+            ->setTitle('cached-logo.png')
+            ->setParent($course)
+            ->setCreator($admin)
+            ->addCourseLink($course)
+        ;
+        $documentRepo->create($image);
+        $documentRepo->addFile($image, $this->getUploadedFile());
+        $url = '/r/document/files/'.$image->getResourceNode()->getUuid()->toRfc4122().'/view?cid='.$course->getId();
+
+        $page = (new CDocument())
+            ->setFiletype('file')
+            ->setTitle('not-cached.html')
+            ->setParent($course)
+            ->setCreator($admin)
+            ->addCourseLink($course)
+        ;
+        $documentRepo->create($page);
+        $documentRepo->addFileFromString($page, 'not-cached.html', 'text/html', '<html><body>x</body></html>', true);
+        $pageUrl = '/r/document/files/'.$page->getResourceNode()->getUuid()->toRfc4122().'/view?cid='.$course->getId();
+
+        $client->request('GET', $url);
+        $this->assertResponseIsSuccessful();
+        $headers = $client->getResponse()->headers;
+        self::assertTrue($headers->hasCacheControlDirective('private'));
+        self::assertFalse($headers->hasCacheControlDirective('public'));
+        self::assertSame('300', $headers->getCacheControlDirective('max-age'));
+        $etag = (string) $headers->get('ETag');
+        self::assertNotSame('', $etag);
+
+        $client->request('GET', $url, server: ['HTTP_IF_NONE_MATCH' => $etag]);
+        self::assertResponseStatusCodeSame(304);
+
+        // Another size is another image: its ETag differs, so the browser cannot reuse the first one.
+        $client->request('GET', $url.'&w=20', server: ['HTTP_IF_NONE_MATCH' => $etag]);
+        $this->assertResponseIsSuccessful();
+
+        $client->request('GET', $pageUrl);
+        $this->assertResponseIsSuccessful();
+        self::assertNull($client->getResponse()->headers->get('ETag'));
+        self::assertNotSame('300', $client->getResponse()->headers->getCacheControlDirective('max-age'));
+    }
+
+    /**
      * The certificate tags are computed only when the file is HTML (so that an image does not pay for
      * reading the gradebook), and an HTML file viewed in a course must still get them replaced.
      */

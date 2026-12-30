@@ -48,6 +48,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use Symfony\Component\HttpKernel\EventListener\AbstractSessionListener;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -80,6 +81,13 @@ class ResourceController extends AbstractResourceController implements CourseCon
     use CourseControllerTrait;
     use GradebookControllerTrait;
     use ResourceControllerTrait;
+
+    /**
+     * How long the browser keeps a viewed image without asking again. Short, because a file can be
+     * replaced in place (variants, alternative formats): after it, the browser revalidates with the
+     * ETag and gets a 304 as long as the file did not change.
+     */
+    private const int IMAGE_BROWSER_CACHE_SECONDS = 300;
 
     public function __construct(
         private readonly UserHelper $userHelper,
@@ -216,6 +224,17 @@ class ResourceController extends AbstractResourceController implements CourseCon
             throw new FileNotFoundException($this->trans('Resource file not found for the given resource node'));
         }
 
+        // An image the browser already has is answered here, after the access check and before the
+        // tracking and the processing, which an unchanged file does not need.
+        $isImage = $this->isImageForBrowserCache($resourceFile);
+        if ($isImage) {
+            $notModified = new Response();
+            $this->applyImageBrowserCache($request, $resourceFile, $notModified);
+            if ($notModified->isNotModified($request)) {
+                return $notModified;
+            }
+        }
+
         $user = $this->userHelper->getCurrent();
         $firstResourceLink = $resourceNode->getResourceLinks()->first();
         if ($firstResourceLink && $user) {
@@ -240,7 +259,12 @@ class ResourceController extends AbstractResourceController implements CourseCon
             );
         }
 
-        return $this->processFile($request, $resourceNode, $resourceFile, 'show', $filter, $allUserInfo);
+        $response = $this->processFile($request, $resourceNode, $resourceFile, 'show', $filter, $allUserInfo);
+        if ($isImage && $response instanceof Response && $response->isSuccessful()) {
+            $this->applyImageBrowserCache($request, $resourceFile, $response);
+        }
+
+        return $response;
     }
 
     /**
@@ -1185,6 +1209,41 @@ class ResourceController extends AbstractResourceController implements CourseCon
         }
 
         return [$start, $end, $end - $start + 1, true];
+    }
+
+    private function isImageForBrowserCache(ResourceFile $resourceFile): bool
+    {
+        $mimeType = $this->normalizeImageMimeType(
+            (string) $resourceFile->getMimeType(),
+            (string) $resourceFile->getOriginalName()
+        );
+
+        return str_starts_with(strtolower($mimeType), 'image/');
+    }
+
+    /**
+     * Lets the browser of this user, and no shared cache, keep a viewed image for a short time, then
+     * revalidate it. The ETag covers the stored file and every query parameter, since Glide renders
+     * a different image for other sizes or filters.
+     */
+    private function applyImageBrowserCache(Request $request, ResourceFile $resourceFile, Response $response): void
+    {
+        $updatedAt = $resourceFile->getUpdatedAt();
+
+        $response->setPrivate();
+        $response->setMaxAge(self::IMAGE_BROWSER_CACHE_SECONDS);
+        $response->headers->addCacheControlDirective('must-revalidate');
+        $response->setExpires(null);
+        $response->setEtag(hash('sha256', implode('|', [
+            (string) $resourceFile->getId(),
+            $updatedAt?->format('U') ?? '',
+            (string) $resourceFile->getSize(),
+            (string) $resourceFile->getCrop(),
+            (string) $request->getQueryString(),
+        ])));
+        $response->setLastModified($updatedAt);
+        // Otherwise the session listener replaces these headers with "private, max-age=0".
+        $response->headers->set(AbstractSessionListener::NO_AUTO_CACHE_CONTROL_HEADER, 'true');
     }
 
     /**

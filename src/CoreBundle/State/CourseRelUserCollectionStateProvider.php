@@ -15,6 +15,7 @@ use ApiPlatform\Doctrine\Orm\Util\QueryNameGenerator;
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
+use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
@@ -23,6 +24,7 @@ use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\CourseRelUserRepository;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Security\Authorization\Voter\CourseVoter;
+use Chamilo\CoreBundle\Security\SessionAdminCourseScope;
 use Doctrine\ORM\QueryBuilder;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
@@ -42,6 +44,7 @@ final class CourseRelUserCollectionStateProvider implements ProviderInterface
         private readonly CourseRepository $courseRepo,
         private readonly AccessUrlHelper $accessUrlHelper,
         private readonly AccessUrlScopeHelper $accessUrlScope,
+        private readonly SessionAdminCourseScope $sessionAdminScope,
         FilterExtension $filterExtension,
         OrderExtension $orderExtension,
         PaginationExtension $paginationExtension,
@@ -97,20 +100,22 @@ final class CourseRelUserCollectionStateProvider implements ProviderInterface
         if ($context['filters']['course'] ?? null) {
             $course = $this->courseRepo->find($context['filters']['course']);
 
-            if (!$this->security->isGranted(CourseVoter::VIEW, $course)) {
+            if (!$this->security->isGranted(CourseVoter::VIEW, $course)
+                && !($course instanceof Course && $this->sessionAdminScope->canManageCourse($currentUser, $course))
+            ) {
                 throw new AccessDeniedException();
             }
         }
 
         $qb = $this->courseRelUserRepository->createQueryBuilder('cru');
+        $member = $qb->expr()->exists(
+            'SELECT 1 FROM '.CourseRelUser::class.' my_cru
+             WHERE my_cru.course = cru.course
+               AND my_cru.user = :currentUser'
+        );
+        $managed = $this->sessionAdminScope->condition($qb, 'cru.course', $currentUser);
         $qb
-            ->andWhere(
-                $qb->expr()->exists(
-                    'SELECT 1 FROM '.CourseRelUser::class.' my_cru
-                     WHERE my_cru.course = cru.course
-                       AND my_cru.user = :currentUser'
-                )
-            )
+            ->andWhere(null !== $managed ? $qb->expr()->orX($member, $managed) : $member)
             ->setParameter('currentUser', $currentUser->getId())
         ;
 

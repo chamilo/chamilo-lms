@@ -1216,8 +1216,8 @@ switch ($action) {
                 }
                 if (!empty($fileList)) {
                     $userId = api_get_user_id();
-                    $courseQuota = (int) DocumentManager::get_course_quota();
-                    $maxUploadSize = min($courseQuota > 0 ? $courseQuota : 50 * 1024 * 1024, 100 * 1024 * 1024);
+                    // Same limit as the upload form (FormValidator::addMultipleUploadJavascript); 0 means no limit.
+                    $maxUploadSize = getIniMaxFileSizeInBytes();
 
                     foreach ($fileList as $n => $file) {
                         if (empty($file['tmp_name']) || !is_uploaded_file($file['tmp_name'])) {
@@ -1228,15 +1228,10 @@ switch ($action) {
                             api_replace_dangerous_char($safeBaseName)
                         );
                         $chunkPath = $tempDirectory.$tmpFile;
-                        if (!Security::check_abs_path($chunkPath, $tempDirectory)) {
-                            http_response_code(400);
-                            echo json_encode(['files' => [], 'errorStatus' => 1]);
-                            exit;
-                        }
 
                         $existingSize = is_file($chunkPath) ? (int) filesize($chunkPath) : 0;
                         $chunkSize = (int) filesize($file['tmp_name']);
-                        if ($existingSize + $chunkSize > $maxUploadSize) {
+                        if ($maxUploadSize > 0 && $existingSize + $chunkSize > $maxUploadSize) {
                             @unlink($chunkPath);
                             http_response_code(413);
                             echo json_encode(['files' => [], 'errorStatus' => 1]);
@@ -1302,7 +1297,7 @@ switch ($action) {
                         $chunkedFile = $tempDirectory.'exa_'.$userId.'_'.disable_dangerous_file(
                             api_replace_dangerous_char($safeBaseName)
                         );
-                        if (!Security::check_abs_path($chunkedFile, $tempDirectory) || !is_file($chunkedFile)) {
+                        if (!is_file($chunkedFile)) {
                             continue;
                         }
                         $file['tmp_name'] = $chunkedFile;

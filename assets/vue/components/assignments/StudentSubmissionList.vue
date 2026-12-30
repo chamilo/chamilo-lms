@@ -253,8 +253,14 @@ function scoreType(submission) {
     : "danger"
 }
 
+/**
+ * Tells whether the learner may delete the submission. The server answers it from the course settings.
+ *
+ * @param {Object} row
+ * @returns {boolean}
+ */
 function canDeleteSubmission(row) {
-  return !hasReceivedGrade(row)
+  return row.canDelete ?? !hasReceivedGrade(row)
 }
 
 watch(

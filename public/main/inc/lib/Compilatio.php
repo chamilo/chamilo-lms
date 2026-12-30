@@ -4,7 +4,7 @@
 
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CourseBundle\Entity\CPlagiarismCompilatioDocs;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
+use Chamilo\CourseBundle\Entity\CAssignment;
 
 /**
  * Build the communication with the SOAP server Compilatio.net
@@ -518,7 +518,7 @@ class Compilatio
     {
         $rows = Container::getEntityManager()->createQueryBuilder()
             ->select('w.iid AS iid')
-            ->from(CStudentPublication::class, 'w')
+            ->from(CAssignment::class, 'w')
             ->where('IDENTITY(w.publicationParent) = :folderId')
             ->andWhere('w.active = 1')
             ->setParameter('folderId', $folderId)

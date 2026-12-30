@@ -275,6 +275,12 @@
                 <file name="tests/CoreBundle/Legacy/PluginQueriesW6Test.php"/>
             </errorLevel>
         </MissingDependency>
+        <!-- Gedmo declares LoggableConfiguration as a phpstan-type alias in LoggableListener; Psalm reads it as a class in subclasses. -->
+        <UndefinedDocblockClass>
+            <errorLevel type="suppress">
+                <file name="src/CoreBundle/Doctrine/Orm/ResourceHistoryLoggableListener.php"/>
+            </errorLevel>
+        </UndefinedDocblockClass>
         <!-- ReportingFilterTrait is written for the plugin classes that use it, which declare $plugin, $em and $logRepository. -->
         <UndefinedThisPropertyFetch>
             <errorLevel type="suppress">

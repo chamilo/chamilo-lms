@@ -10,10 +10,40 @@ export const usePlatformConfig = defineStore("platformConfig", () => {
   const visualTheme = ref("chamilo")
   // The image at the bottom of the pages of each slot, null when the administrator removed it
   const pageBackgrounds = ref({})
-  const oauth2Providers = ref([])
-  const ldapAuth = ref(null)
-  const casAuth = ref(null)
-  const forcedLoginMethod = ref(null)
+  // The authentication methods as the server sends them; the computed values below are what a login page offers
+  const allOauth2Providers = ref([])
+  const allLdapAuth = ref(null)
+  const allCasAuth = ref(null)
+  const serverForcedLoginMethod = ref(null)
+  // The method (an OAuth2 provider name, "cas", "ldap" or "platform") of each login route declared in authentication.yaml
+  const loginRoutes = ref({})
+  // The login route of the current page, set by the router; null on every other page
+  const activeLoginRoute = ref(null)
+
+  const activeLoginMethod = computed(() => loginRoutes.value[activeLoginRoute.value] ?? null)
+
+  // A method with a login route is offered on that route only; its route offers nothing else
+  function isLoginMethodOffered(method) {
+    if (activeLoginMethod.value) {
+      return method === activeLoginMethod.value
+    }
+
+    return !Object.values(loginRoutes.value).includes(method)
+  }
+
+  const oauth2Providers = computed(() =>
+    (allOauth2Providers.value || []).filter((provider) => isLoginMethodOffered(provider.name)),
+  )
+  const ldapAuth = computed(() => (isLoginMethodOffered("ldap") ? allLdapAuth.value : null))
+  const casAuth = computed(() => (isLoginMethodOffered("cas") ? allCasAuth.value : null))
+  // "platform" is the local login form (username and password of a Chamilo account)
+  const localLoginOffered = computed(() => isLoginMethodOffered("platform"))
+  // On a login route, its method is the only one: the existing forced-method behaviour does the rest
+  const forcedLoginMethod = computed(() => activeLoginMethod.value ?? serverForcedLoginMethod.value)
+
+  function setActiveLoginRoute(route) {
+    activeLoginRoute.value = route || null
+  }
   // Logout link with the CSRF token the logout firewall requires
   const logoutUrl = ref("/logout")
 
@@ -74,10 +104,11 @@ export const usePlatformConfig = defineStore("platformConfig", () => {
       settings.value = data.settings
       studentView.value = data.studentview
       plugins.value = data.plugins
-      oauth2Providers.value = data.oauth2_providers
-      ldapAuth.value = data.ldap_auth
-      casAuth.value = data.cas_auth ?? null
-      forcedLoginMethod.value = data.forced_login_method
+      allOauth2Providers.value = data.oauth2_providers
+      allLdapAuth.value = data.ldap_auth
+      allCasAuth.value = data.cas_auth ?? null
+      serverForcedLoginMethod.value = data.forced_login_method
+      loginRoutes.value = data.login_routes || {}
       logoutUrl.value = data.logout_url || "/logout"
     } catch (error) {
       // Keep the last successfully loaded configuration after a transient error.
@@ -114,8 +145,11 @@ export const usePlatformConfig = defineStore("platformConfig", () => {
     oauth2Providers,
     ldapAuth,
     casAuth,
+    localLoginOffered,
     forcedLoginMethod,
     logoutUrl,
+    loginRoutes,
+    setActiveLoginRoute,
     setStudentViewEnabled,
   }
 })

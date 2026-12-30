@@ -50,11 +50,18 @@ $admins = $usergroup->get_users_by_group(
 );
 $show_message = '';
 
+// A valid CSRF token (these are plain, state-changing GETs), and the target's row must still be
+// exactly a pending request: the list below only ever shows PENDING_INVITATION_SENT_BY_USER rows, but
+// u comes straight from the request, so without this check a moderator could pass an admin's id here
+// to demote (accept, which resets the target to plain reader) or remove them (deny).
 if (isset($_GET['action']) && 'accept' === $_GET['action']) {
     // we add a user only if is a open group
     $user_join = intval($_GET['u']);
     //if i'm a moderator
-    if ($usergroup->isGroupModerator($group_id)) {
+    if ($usergroup->isGroupModerator($group_id)
+        && Security::check_token('get')
+        && GROUP_USER_PERMISSION_PENDING_INVITATION_SENT_BY_USER === $usergroup->get_user_group_role($user_join, $group_id)
+    ) {
         $usergroup->update_user_role($user_join, $group_id);
         Display::addFlash(Display::return_message(get_lang('The user has been added')));
     }
@@ -64,7 +71,10 @@ if (isset($_GET['action']) && 'deny' === $_GET['action']) {
     // we add a user only if is a open group
     $user_join = intval($_GET['u']);
     //if i'm a moderator
-    if ($usergroup->isGroupModerator($group_id)) {
+    if ($usergroup->isGroupModerator($group_id)
+        && Security::check_token('get')
+        && GROUP_USER_PERMISSION_PENDING_INVITATION_SENT_BY_USER === $usergroup->get_user_group_role($user_join, $group_id)
+    ) {
         $usergroup->delete_user_rel_group($user_join, $group_id);
         Display::addFlash(Display::return_message(get_lang('The user has been deleted')));
     }
@@ -74,11 +84,17 @@ if (isset($_GET['action']) && 'set_moderator' === $_GET['action']) {
     // we add a user only if is a open group
     $user_moderator = intval($_GET['u']);
     //if i'm the admin
-    if ($usergroup->is_group_admin($group_id)) {
+    if ($usergroup->is_group_admin($group_id)
+        && Security::check_token('get')
+        && GROUP_USER_PERMISSION_PENDING_INVITATION_SENT_BY_USER === $usergroup->get_user_group_role($user_moderator, $group_id)
+    ) {
         $usergroup->update_user_role($user_moderator, $group_id, GROUP_USER_PERMISSION_MODERATOR);
         Display::addFlash(Display::return_message(get_lang('User updated to moderator')));
     }
 }
+
+// A fresh token for the links generated below (the one just checked above, if any, is now spent).
+$token = Security::get_token();
 
 $users = $usergroup->get_users_by_group(
     $group_id,
@@ -95,11 +111,11 @@ foreach ($users as $user) {
     $userId = $user['user_info']['user_id'];
     switch ($user['relation_type']) {
         case GROUP_USER_PERMISSION_PENDING_INVITATION_SENT_BY_USER:
-            $user['link'] = '<a href="group_waiting_list.php?id='.$group_id.'&u='.$userId.'&action=accept">'.
+            $user['link'] = '<a href="group_waiting_list.php?id='.$group_id.'&u='.$userId.'&action=accept&sec_token='.$token.'">'.
                 Display::getMdiIcon(ActionIcon::ADD_USER, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Add as simple user')).'</a>';
-            $user['link'] .= '<a href="group_waiting_list.php?id='.$group_id.'&u='.$userId.'&action=set_moderator">'.
+            $user['link'] .= '<a href="group_waiting_list.php?id='.$group_id.'&u='.$userId.'&action=set_moderator&sec_token='.$token.'">'.
                 Display::getMdiIcon(ObjectIcon::MODERATOR_USER, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Add as moderator')).'</a>';
-            $user['link'] .= '<a href="group_waiting_list.php?id='.$group_id.'&u='.$userId.'&action=deny">'.
+            $user['link'] .= '<a href="group_waiting_list.php?id='.$group_id.'&u='.$userId.'&action=deny&sec_token='.$token.'">'.
                 Display::getMdiIcon('account-cancel', 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Deny access')).'</a>';
             break;
     }

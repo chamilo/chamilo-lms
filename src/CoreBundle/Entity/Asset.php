@@ -108,6 +108,35 @@ class Asset implements Stringable
         $this->crop = '';
     }
 
+    /**
+     * File handles injected by Vich are request-local and cannot be serialized
+     * when an authenticated user references an asset through a session.
+     */
+    public function __serialize(): array
+    {
+        $data = array_intersect_key(get_object_vars($this), get_class_vars(self::class));
+        unset($data['file']);
+
+        return $data;
+    }
+
+    public function __unserialize(array $data): void
+    {
+        $properties = get_class_vars(self::class);
+        foreach ($data as $property => $value) {
+            if (!\is_string($property)) {
+                continue;
+            }
+            // Accept the protected property names from previously serialized assets.
+            if (str_starts_with($property, "\0*\0")) {
+                $property = substr($property, 3);
+            }
+            if ('file' !== $property && \array_key_exists($property, $properties)) {
+                $this->{$property} = $value;
+            }
+        }
+    }
+
     public function __toString(): string
     {
         return $this->getOriginalName();

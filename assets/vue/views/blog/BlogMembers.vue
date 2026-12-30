@@ -1,130 +1,125 @@
 <template>
-  <div class="space-y-4">
-    <BaseToolbar>
-      <template #start><h3 class="text-lg font-semibold m-0">{{ t("Members") }}</h3></template>
-      <template #end>
-        <div class="flex items-center gap-2">
-          <BaseInputText v-model="q" :placeholder="t('Search for members...')" id="m-q" label=""/>
-          <BaseButton type="success" icon="plus" :label="t('Add')" @click="openPicker" />
+  <div>
+    <SectionHeader
+      :show-student-view-button="false"
+      :title="t('Members')"
+      size="3"
+    >
+      <BaseButton
+        :label="t('Add')"
+        icon="user-add"
+        type="success"
+        @click="openPicker"
+      />
+    </SectionHeader>
+
+    <BaseInputText
+      id="m-q"
+      v-model="q"
+      :label="t('Search for members...')"
+      name="member_search"
+    />
+
+    <Skeleton
+      v-if="loadingMembers"
+      height="3rem"
+    />
+
+    <p
+      v-else-if="!filteredMembers.length"
+      class="py-4 text-center text-gray-90"
+    >
+      {{ t("No members found.") }}
+    </p>
+
+    <ul
+      v-else
+      class="divide-y divide-gray-25"
+    >
+      <li
+        v-for="m in filteredMembers"
+        :key="m.relId"
+        class="flex items-center justify-between py-3"
+      >
+        <div class="flex items-center gap-3">
+          <BaseUserAvatar
+            :alt="m.name"
+            :image-url="m.avatar || ''"
+          />
+          <div class="text-body-2">
+            <div class="font-semibold">{{ m.name }}</div>
+            <div class="text-caption text-gray-90">{{ m.role }}</div>
+          </div>
         </div>
-      </template>
-    </BaseToolbar>
 
-    <!-- Current members -->
-    <div class="rounded-lg border bg-white shadow-sm">
-      <div class="p-3 border-b text-sm font-medium">{{ t("Current members") }}</div>
+        <BaseButton
+          :disabled="removing === m.relId"
+          :label="t('Remove')"
+          icon="user-delete"
+          only-icon
+          size="small"
+          type="danger-text"
+          @click="removeMember(m)"
+        />
+      </li>
+    </ul>
 
-      <div v-if="loadingMembers" class="p-4">
-        <div class="animate-pulse h-4 w-40 bg-gray-100 rounded"></div>
-      </div>
+    <BaseDialog
+      v-model:is-visible="showPicker"
+      :close-label="t('Close')"
+      :style="{ width: '42rem' }"
+      :title="t('Add members')"
+      header-icon="user-add"
+    >
+      <BaseInputText
+        id="pool-q"
+        v-model="poolQ"
+        :help-text="`${t('Total')}: ${filteredPool.length}`"
+        :label="t('Search for users in course/session...')"
+        name="pool_search"
+      />
 
-      <div v-else-if="!filteredMembers.length" class="p-6 text-center text-gray-500">
-        {{ t("No members found.") }}
-      </div>
-
-      <ul v-else class="divide-y">
-        <li v-for="m in filteredMembers" :key="m.relId" class="p-3 flex items-center justify-between">
+      <Skeleton
+        v-if="loadingPool"
+        height="3rem"
+      />
+      <p
+        v-else-if="!filteredPool.length"
+        class="py-4 text-center text-gray-90"
+      >
+        {{ t("No users available.") }}
+      </p>
+      <ul
+        v-else
+        class="max-h-[360px] divide-y divide-gray-25 overflow-auto"
+      >
+        <li
+          v-for="u in filteredPool"
+          :key="u.id"
+          class="flex items-center justify-between py-3 pe-2"
+        >
           <div class="flex items-center gap-3">
-            <!-- Show avatar when available; otherwise draw initials -->
-            <img
-              v-if="m.avatar"
-              :src="m.avatar"
-              alt=""
-              class="h-8 w-8 rounded-full object-cover"
+            <BaseUserAvatar
+              :alt="u.name"
+              :image-url="u.avatar || ''"
             />
-            <div
-              v-else
-              class="h-8 w-8 rounded-full bg-gray-200 grid place-items-center text-xs font-semibold text-gray-700"
-            >
-              {{ initials(m.name) }}
-            </div>
-
-            <div class="text-sm">
-              <div class="font-medium">{{ m.name }}</div>
-              <div class="text-gray-500">{{ m.role }}</div>
+            <div class="text-body-2">
+              <div class="font-semibold">{{ u.name }}</div>
+              <div class="text-caption text-gray-90">{{ u.meta }}</div>
             </div>
           </div>
 
           <BaseButton
-            type="danger"
-            icon="trash"
-            :label="t('Remove')"
-            :disabled="removing === m.relId"
-            @click="removeMember(m)"
+            :disabled="addingUserId === u.id"
+            :label="t('Add')"
+            icon="plus"
+            size="small"
+            type="success"
+            @click="addUser(u)"
           />
         </li>
       </ul>
-    </div>
-
-    <!-- Add members picker (modal) -->
-    <div v-if="showPicker" class="fixed inset-0 z-30">
-      <div class="absolute inset-0 bg-black/30" @click="closePicker"></div>
-      <div class="absolute inset-0 grid place-items-center">
-        <div class="w-full max-w-2xl rounded-xl bg-white shadow-xl border p-4">
-          <div class="flex items-center justify-between mb-3">
-            <h4 class="text-base font-semibold m-0">{{ t("Add members") }}</h4>
-            <button class="text-gray-500 hover:text-gray-700" @click="closePicker">
-              <i class="mdi mdi-close"></i>
-            </button>
-          </div>
-
-          <div class="flex items-center gap-2 mb-3">
-            <BaseInputText v-model="poolQ" :placeholder="t('Search for users in course/session...')" id="pool-q" label=""/>
-            <span class="text-xs text-gray-500">
-              {{ t("Total") }}: {{ filteredPool.length }}
-            </span>
-          </div>
-
-          <div class="border rounded">
-            <div v-if="loadingPool" class="p-4">
-              <div class="animate-pulse h-4 w-56 bg-gray-100 rounded"></div>
-            </div>
-            <div v-else-if="!filteredPool.length" class="p-6 text-center text-gray-500">
-              {{ t("No users available.") }}
-            </div>
-            <ul v-else class="max-h-[360px] overflow-auto divide-y">
-              <li
-                v-for="u in filteredPool"
-                :key="u.id"
-                class="p-3 flex items-center justify-between"
-              >
-                <div class="flex items-center gap-3">
-                  <!-- Avatar or initials for users in the picker -->
-                  <img
-                    v-if="u.avatar"
-                    :src="u.avatar"
-                    alt=""
-                    class="h-8 w-8 rounded-full object-cover"
-                  />
-                  <div
-                    v-else
-                    class="h-8 w-8 rounded-full bg-gray-200 grid place-items-center text-xs font-semibold text-gray-700"
-                  >
-                    {{ initials(u.name) }}
-                  </div>
-                  <div class="text-sm">
-                    <div class="font-medium">{{ u.name }}</div>
-                    <div class="text-gray-500">{{ u.meta }}</div>
-                  </div>
-                </div>
-
-                <BaseButton
-                  type="success"
-                  icon="plus"
-                  :label="t('Add')"
-                  :disabled="addingUserId === u.id"
-                  @click="addUser(u)"
-                />
-              </li>
-            </ul>
-          </div>
-
-          <div class="mt-3 flex justify-end">
-            <BaseButton type="tertiary-alternative" icon="close" :label="t('Close')" @click="closePicker" />
-          </div>
-        </div>
-      </div>
-    </div>
+    </BaseDialog>
   </div>
 </template>
 
@@ -134,16 +129,16 @@
  * - Lists current blog members (from c_blog_rel_user)
  * - Lets you add users enrolled in the course or session
  * - Simple modal "picker" with search
- *
- * Only required changes:
- * - Show full name and avatar (fallback to initials).
  */
-import { computed, onMounted, ref } from "vue"
+import Skeleton from "primevue/skeleton"
+import { computed, onMounted, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
 import { useRoute } from "vue-router"
-import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseDialog from "../../components/basecomponents/BaseDialog.vue"
+import BaseUserAvatar from "../../components/basecomponents/BaseUserAvatar.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
 import service from "../../services/blogs"
 
 const { t } = useI18n()
@@ -174,12 +169,6 @@ const filteredPool = computed(() => {
   return pool.value.filter(u => u.name.toLowerCase().includes(v))
 })
 
-function initials(name) {
-  // Build simple initials from first two words of the name
-  const parts = String(name || "").trim().split(/\s+/).slice(0, 2)
-  return parts.map(s => s[0]?.toUpperCase() || "").join("")
-}
-
 async function loadMembers() {
   loadingMembers.value = true
   try {
@@ -194,11 +183,12 @@ async function openPicker() {
   await loadPool()
 }
 
-function closePicker() {
-  showPicker.value = false
-  pool.value = []
-  poolQ.value = ""
-}
+watch(showPicker, (visible) => {
+  if (!visible) {
+    pool.value = []
+    poolQ.value = ""
+  }
+})
 
 async function loadPool() {
   loadingPool.value = true

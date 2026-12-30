@@ -96,8 +96,7 @@ class ContactType extends AbstractType
             ->add('submit', SubmitType::class, [
                 'label' => $this->translator->trans('Submit'),
                 'attr' => [
-                    'class' => 'btn btn--primary hover:bg-blue-700 text-white font-bold py-2 px-4 rounded cursor-pointer',
-                    'style' => 'border: none;',
+                    'class' => 'btn btn--primary',
                 ],
             ])
         ;

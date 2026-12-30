@@ -23,6 +23,7 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use InvalidArgumentException;
 use RuntimeException;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 final readonly class TrainingSatisfactionSurveyCreator
 {
@@ -32,6 +33,7 @@ final readonly class TrainingSatisfactionSurveyCreator
         private McpTextAiService $aiService,
         private AiDisclosureHelper $aiDisclosureHelper,
         private SettingsManager $settingsManager,
+        private TranslatorInterface $translator,
     ) {}
 
     /**
@@ -382,19 +384,19 @@ PROMPT,
     private function fallbackQuestions(string $language): array
     {
         $scale = [
-            get_lang('Very satisfied', $language),
-            get_lang('Satisfied', $language),
-            get_lang('Neutral', $language),
-            get_lang('Dissatisfied', $language),
-            get_lang('Very dissatisfied', $language),
+            $this->translator->trans('Very satisfied', [], null, $language),
+            $this->translator->trans('Satisfied', [], null, $language),
+            $this->translator->trans('Neutral', [], null, $language),
+            $this->translator->trans('Dissatisfied', [], null, $language),
+            $this->translator->trans('Very dissatisfied', [], null, $language),
         ];
 
         $texts = [
-            get_lang('How satisfied are you with the overall quality of the training?', $language),
-            get_lang('How satisfied are you with the relevance of the content?', $language),
-            get_lang('How satisfied are you with the clarity of the explanations?', $language),
-            get_lang('How satisfied are you with the organization and pace of the training?', $language),
-            get_lang('How satisfied are you with the practical usefulness of what you learned?', $language),
+            $this->translator->trans('How satisfied are you with the overall quality of the training?', [], null, $language),
+            $this->translator->trans('How satisfied are you with the relevance of the content?', [], null, $language),
+            $this->translator->trans('How satisfied are you with the clarity of the explanations?', [], null, $language),
+            $this->translator->trans('How satisfied are you with the organization and pace of the training?', [], null, $language),
+            $this->translator->trans('How satisfied are you with the practical usefulness of what you learned?', [], null, $language),
         ];
 
         $questions = [];
@@ -408,21 +410,21 @@ PROMPT,
         }
 
         $questions[] = [
-            'text' => get_lang('Would you recommend this training to other people?', $language),
+            'text' => $this->translator->trans('Would you recommend this training to other people?', [], null, $language),
             'type' => 'yesno',
             'required' => true,
-            'options' => [get_lang('Yes', $language), get_lang('No', $language)],
+            'options' => [$this->translator->trans('Yes', [], null, $language), $this->translator->trans('No', [], null, $language)],
         ];
         $questions[] = [
-            'text' => get_lang('What should we improve in future editions?', $language),
+            'text' => $this->translator->trans('What should we improve in future editions?', [], null, $language),
             'type' => 'open',
             'required' => false,
             'options' => [],
         ];
 
         return [
-            'introduction' => get_lang('Your feedback will help us improve future training sessions.', $language),
-            'thanks' => get_lang('Thank you for sharing your feedback.', $language),
+            'introduction' => $this->translator->trans('Your feedback will help us improve future training sessions.', [], null, $language),
+            'thanks' => $this->translator->trans('Thank you for sharing your feedback.', [], null, $language),
             'questions' => $questions,
         ];
     }

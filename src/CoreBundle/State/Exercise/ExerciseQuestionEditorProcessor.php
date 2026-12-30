@@ -9,6 +9,7 @@ namespace Chamilo\CoreBundle\State\Exercise;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use Chamilo\CoreBundle\ApiResource\Exercise\ExerciseQuestionEditor;
+use Chamilo\CoreBundle\Entity\AbstractResource;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\ResourceFile;
 use Chamilo\CoreBundle\Entity\ResourceLink;
@@ -16,7 +17,9 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\TrackEAttempt;
 use Chamilo\CoreBundle\Entity\TrackEExercise;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\DelineationThresholds;
 use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
+use Chamilo\CoreBundle\Helpers\SessionContentWriteHelper;
 use Chamilo\CoreBundle\Service\Exercise\ExerciseCalculatedAnswerHelper;
 use Chamilo\CoreBundle\Service\Exercise\SelectWordsQuestion;
 use Chamilo\CoreBundle\Service\Exercise\SimpleTrueFalseQuestion;
@@ -35,6 +38,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
 use OnlyofficePlugin;
 use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
@@ -46,7 +50,6 @@ use const ENT_HTML5;
 use const ENT_QUOTES;
 use const PATHINFO_EXTENSION;
 use const PHP_EOL;
-use const SYS_PLUGIN_PATH;
 
 /**
  * @implements ProcessorInterface<ExerciseQuestionEditor, ExerciseQuestionEditor>
@@ -97,6 +100,9 @@ final readonly class ExerciseQuestionEditorProcessor implements ProcessorInterfa
         private SettingsManager $settingsManager,
         private IsAllowedToEditHelper $isAllowedToEditHelper,
         private TranslatorInterface $translator,
+        private SessionContentWriteHelper $sessionContentWriteHelper,
+        #[Autowire('%kernel.project_dir%')]
+        private string $projectDir,
     ) {}
 
     /**
@@ -128,6 +134,9 @@ final readonly class ExerciseQuestionEditorProcessor implements ProcessorInterfa
             ? ($this->quizRepository->findInCourseContext($exerciseId, $course, $session)
                 ?? throw new NotFoundHttpException('The requested exercise was not found.'))
             : null;
+        if ($quiz instanceof CQuiz) {
+            $this->assertCanModify($quiz, $course, $session);
+        }
         if ($quiz instanceof CQuiz && $this->isExerciseReadOnlyFromLearningPath((int) $quiz->getIid())) {
             throw new AccessDeniedHttpException('This exercise is read-only because it is included in a learning path.');
         }
@@ -311,6 +320,7 @@ final readonly class ExerciseQuestionEditorProcessor implements ProcessorInterfa
     private function updateGlobalQuestion(int $questionId, ExerciseQuestionEditor $data, Course $course, ?Session $session): CQuizQuestion
     {
         $question = $this->getQuestionFromCurrentContext($questionId, $course, $session);
+        $this->assertCanModify($question, $course, $session);
         $this->assertSelectWordsEditable($question, $data);
         $this->normalizeSimpleTrueFalse($data, $course, $question);
         $this->applyQuestionFields(null, $question, $data, (int) $question->getPosition());
@@ -324,6 +334,7 @@ final readonly class ExerciseQuestionEditorProcessor implements ProcessorInterfa
     private function updateQuestion(CQuiz $quiz, int $questionId, ExerciseQuestionEditor $data, Course $course, ?Session $session): CQuizQuestion
     {
         $question = $this->getQuestionFromExercise($quiz, $questionId);
+        $this->assertCanModify($question, $course, $session);
         $this->assertSelectWordsEditable($question, $data);
         $this->normalizeSimpleTrueFalse($data, $course, $question);
         $this->applyQuestionFields($quiz, $question, $data, (int) $question->getPosition());
@@ -337,6 +348,15 @@ final readonly class ExerciseQuestionEditorProcessor implements ProcessorInterfa
         $this->entityManager->persist($question);
 
         return $question;
+    }
+
+    private function assertCanModify(AbstractResource $resource, Course $course, ?Session $session): void
+    {
+        // The question manager role maintains the global question bank, whatever the context
+        if (!$this->sessionContentWriteHelper->canModify($resource, $course, $session)
+            && !$this->security->isGranted('ROLE_QUESTION_MANAGER')) {
+            throw new AccessDeniedHttpException('This content belongs to the base course and cannot be changed from a session.');
+        }
     }
 
     private function assertSelectWordsEditable(CQuizQuestion $question, ExerciseQuestionEditor $data): void
@@ -772,7 +792,7 @@ final readonly class ExerciseQuestionEditorProcessor implements ProcessorInterfa
     {
         try {
             if (!class_exists('OnlyofficePlugin')) {
-                $pluginPath = api_get_path(SYS_PLUGIN_PATH).'Onlyoffice/lib/onlyofficePlugin.php';
+                $pluginPath = $this->projectDir.'/public/plugin/Onlyoffice/lib/onlyofficePlugin.php';
                 if (is_file($pluginPath)) {
                     require_once $pluginPath;
                 }
@@ -1613,8 +1633,9 @@ final readonly class ExerciseQuestionEditorProcessor implements ProcessorInterfa
     private function getQuestionOptionPositionsByIid(CQuizQuestion $question): array
     {
         $items = [];
-        foreach ($question->getOptions() as $option) {
-            if (!$option instanceof CQuizQuestionOption || null === $option->getIid()) {
+        // Read them from the database: the options of a question created in this request are not in its collection.
+        foreach ($this->entityManager->getRepository(CQuizQuestionOption::class)->findBy(['question' => $question]) as $option) {
+            if (null === $option->getIid()) {
                 continue;
             }
 
@@ -2062,7 +2083,7 @@ final readonly class ExerciseQuestionEditorProcessor implements ProcessorInterfa
             ->andWhere('attempt.status = :status')
             ->andWhere('IDENTITY(attempt.quiz) IN (SELECT IDENTITY(relation.quiz) FROM '.CQuizRelQuestion::class.' relation WHERE IDENTITY(relation.question) = :questionId)')
             ->setParameter('questionId', (int) $question->getIid(), Types::INTEGER)
-            ->andWhere('attempt.dataTracking = :id OR attempt.dataTracking LIKE :start OR attempt.dataTracking LIKE :middle OR attempt.dataTracking LIKE :end')
+            ->andWhere('attempt.dataTracking LIKE :id OR attempt.dataTracking LIKE :start OR attempt.dataTracking LIKE :middle OR attempt.dataTracking LIKE :end')
             ->setParameter('status', 'incomplete')
             ->setParameter('id', $id)
             ->setParameter('start', $id.',%')
@@ -2242,9 +2263,9 @@ final readonly class ExerciseQuestionEditorProcessor implements ProcessorInterfa
             }
 
             $result[(int) $position] = [
-                'minOverlap' => $this->normalizePercentage($values['minOverlap'] ?? 1, 1),
-                'maxExcess' => $this->normalizePercentage($values['maxExcess'] ?? 100, 100),
-                'maxMissing' => $this->normalizePercentage($values['maxMissing'] ?? 100, 100),
+                'minOverlap' => $this->normalizePercentage($values['minOverlap'] ?? DelineationThresholds::DEFAULT_MIN_OVERLAP, DelineationThresholds::DEFAULT_MIN_OVERLAP),
+                'maxExcess' => $this->normalizePercentage($values['maxExcess'] ?? DelineationThresholds::DEFAULT_MAX_EXCESS, DelineationThresholds::DEFAULT_MAX_EXCESS),
+                'maxMissing' => $this->normalizePercentage($values['maxMissing'] ?? DelineationThresholds::DEFAULT_MAX_MISSING, DelineationThresholds::DEFAULT_MAX_MISSING),
             ];
         }
 
@@ -2289,9 +2310,9 @@ final readonly class ExerciseQuestionEditorProcessor implements ProcessorInterfa
                 }
 
                 $thresholds[(string) (int) ($item['position'] ?? 1)] = [
-                    'minOverlap' => (int) ($item['minOverlap'] ?? 1),
-                    'maxExcess' => (int) ($item['maxExcess'] ?? 100),
-                    'maxMissing' => (int) ($item['maxMissing'] ?? 100),
+                    'minOverlap' => (int) ($item['minOverlap'] ?? DelineationThresholds::DEFAULT_MIN_OVERLAP),
+                    'maxExcess' => (int) ($item['maxExcess'] ?? DelineationThresholds::DEFAULT_MAX_EXCESS),
+                    'maxMissing' => (int) ($item['maxMissing'] ?? DelineationThresholds::DEFAULT_MAX_MISSING),
                 ];
             }
             $destinationData['thresholds'] = $thresholds;
@@ -2358,9 +2379,9 @@ final readonly class ExerciseQuestionEditorProcessor implements ProcessorInterfa
                 'position' => $index + 1,
                 'hotspotType' => $hotspotType,
                 'coordinates' => $coordinates,
-                'minOverlap' => $this->normalizePercentage($item['minOverlap'] ?? 1, 1),
-                'maxExcess' => $this->normalizePercentage($item['maxExcess'] ?? 100, 100),
-                'maxMissing' => $this->normalizePercentage($item['maxMissing'] ?? 100, 100),
+                'minOverlap' => $this->normalizePercentage($item['minOverlap'] ?? DelineationThresholds::DEFAULT_MIN_OVERLAP, DelineationThresholds::DEFAULT_MIN_OVERLAP),
+                'maxExcess' => $this->normalizePercentage($item['maxExcess'] ?? DelineationThresholds::DEFAULT_MAX_EXCESS, DelineationThresholds::DEFAULT_MAX_EXCESS),
+                'maxMissing' => $this->normalizePercentage($item['maxMissing'] ?? DelineationThresholds::DEFAULT_MAX_MISSING, DelineationThresholds::DEFAULT_MAX_MISSING),
             ];
         }
 

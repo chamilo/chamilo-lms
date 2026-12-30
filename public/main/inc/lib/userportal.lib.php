@@ -175,7 +175,7 @@ class IndexManager
         if (SkillModel::isAllowed(api_get_user_id(), false)) {
             $items[] = [
                 'icon' => Display::getMdiIcon(ObjectIcon::BADGE, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('My skills')),
-                'link' => api_get_path(WEB_CODE_PATH).'social/my_skills_report.php',
+                'link' => api_get_path(WEB_PATH).'skill/my-skills',
                 'title' => get_lang('My skills'),
             ];
             $allowSkillsManagement = 'true' === api_get_setting('skill.allow_hr_skills_management');
@@ -191,13 +191,13 @@ class IndexManager
         return $items;
     }
 
-    public static function studentPublicationBlock()
+    public static function assignmentBlock()
     {
         if (api_is_anonymous()) {
             return [];
         }
 
-        $allow = ('true' === api_get_setting('work.allow_my_student_publication_page'));
+        $allow = ('true' === api_get_setting('work.allow_my_assignment_page'));
         $items = [];
 
         if ($allow) {

@@ -41,6 +41,31 @@ use Symfony\Component\Serializer\Attribute\Groups;
             ],
             processor: LearningPathRuntimeItemProcessor::class,
         ),
+        new Post(
+            uriTemplate: '/learning_paths/{lpId}/runtime/manual-validation',
+            requirements: ['lpId' => '\d+'],
+            status: Response::HTTP_NO_CONTENT,
+            security: "is_granted('ROLE_ADMIN') or is_granted('ROLE_CURRENT_COURSE_STUDENT') or is_granted('ROLE_CURRENT_COURSE_SESSION_STUDENT') or is_granted('ROLE_CURRENT_COURSE_GROUP_STUDENT')",
+            output: false,
+            read: false,
+            name: 'validate_learning_path_runtime_manual_item',
+            parameters: [
+                'cid' => new QueryParameter(
+                    schema: ['type' => 'integer'],
+                    description: 'Course identifier',
+                    required: true,
+                ),
+                'sid' => new QueryParameter(
+                    schema: ['type' => 'integer'],
+                    description: 'Session identifier',
+                ),
+                'gid' => new QueryParameter(
+                    schema: ['type' => 'integer'],
+                    description: 'Group identifier',
+                ),
+            ],
+            processor: LearningPathRuntimeItemProcessor::class,
+        ),
     ],
     denormalizationContext: ['groups' => ['learning_path_runtime_item:write']],
 )]

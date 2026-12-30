@@ -36,7 +36,7 @@ use Symfony\Contracts\HttpClient\ResponseInterface;
 final class GrokAudioProviderTest extends TestCase
 {
     private const array AUDIO = [
-        'url' => 'https://api.x.ai/v1/tts',
+        'url' => 'https://api.grok.com/v1/tts',
         'voice' => 'eve',
         'language' => 'auto',
         'token_cost' => 2000,
@@ -73,6 +73,21 @@ final class GrokAudioProviderTest extends TestCase
         $repo->expects(self::once())->method('save')->with(self::callback(static fn (AiRequests $request): bool => 2000 === $request->getTotalTokens() && 7 === $request->getUserId() && 'grok' === $request->getAiProvider() && 'learnpath_audio' === $request->getToolName()));
         $provider = new GrokAudioProvider($http, $this->settings(self::AUDIO), $repo, $this->security());
         self::assertSame(['binary' => $binary, 'mimeType' => 'audio/mpeg', 'extension' => 'mp3'], $provider->synthesizeSpeech('Hello learners.'));
+    }
+
+    public function testDeprecatedHostIsNotRedirectedAndTheLogTellsAdministratorsWhatToChange(): void
+    {
+        $http = $this->createMock(HttpClientInterface::class);
+        $http->expects(self::never())->method('request');
+
+        try {
+            new GrokAudioProvider($http, $this->settings(['url' => 'https://api.x.ai/v1/tts'] + self::AUDIO), $this->createStub(AiRequestsRepository::class), $this->security());
+            self::fail('The deprecated endpoint must be refused.');
+        } catch (RuntimeException $e) {
+            self::assertStringContainsString('is deprecated', $e->getMessage());
+            self::assertStringContainsString('https://api.grok.com/v1/tts', $e->getMessage());
+            self::assertStringContainsString('AI Helpers configuration', $e->getMessage());
+        }
     }
 
     public function testInvalidAudioIsRejected(): void

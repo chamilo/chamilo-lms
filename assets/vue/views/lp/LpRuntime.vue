@@ -342,7 +342,7 @@
         >
           <p
             v-if="runtime.audioTitle?.startsWith('ai-narration-lp-')"
-            class="px-2 text-sm text-gray-50"
+            class="px-2 text-sm text-gray-90"
           >
             {{ t("AI-generated narration") }}
           </p>
@@ -381,6 +381,7 @@
         <div
           v-else
           :key="contentStageKey"
+          :class="{ 'lp-runtime-content-stage--manual-validation': isManualValidationItem }"
           class="lp-runtime-content-stage"
         >
           <div
@@ -443,6 +444,24 @@
             class="lp-runtime-iframe"
             @load="handleIframeLoad"
           />
+
+          <div
+            v-if="isManualValidationItem"
+            class="lp-runtime-manual-validation"
+          >
+            <p v-if="isManualValidationDone">
+              {{ t("You have indicated that you have completed this step.") }}
+            </p>
+            <BaseButton
+              v-else
+              :disabled="manualValidationSaving"
+              :label="t('I have completed this step')"
+              icon="account-check"
+              name="manual_validation"
+              type="success"
+              @click="validateManualItem"
+            />
+          </div>
         </div>
 
         <div
@@ -495,7 +514,7 @@
         >
           <div class="flex flex-col gap-4">
             <div class="rounded-lg border border-gray-25 bg-gray-15 p-3">
-              <div class="mb-1 text-xs font-semibold uppercase tracking-wide text-gray-50">
+              <div class="mb-1 text-xs font-semibold uppercase tracking-wide text-gray-90">
                 {{ t("Selected text") }}
               </div>
               <div class="max-h-32 overflow-y-auto whitespace-pre-wrap text-sm leading-6 text-gray-90">
@@ -513,7 +532,7 @@
 
             <div
               v-if="aiHelperStatus"
-              class="text-sm text-gray-50"
+              class="text-sm text-gray-90"
             >
               {{ aiHelperStatus }}
             </div>
@@ -522,7 +541,7 @@
               v-if="aiHelperAnswer"
               class="rounded-lg border border-gray-25 bg-white p-4"
             >
-              <div class="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-50">
+              <div class="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-90">
                 {{ t("AI response") }}
               </div>
               <div
@@ -704,6 +723,17 @@ const currentItem = computed(
 const isFinalItem = computed(
   () => currentItem.value?.itemType === "final_item" && Boolean(runtime.value?.finalItem?.enabled),
 )
+const isManualValidationItem = computed(
+  () => !isReportingMode.value && "manual_validation" === String(currentItem.value?.itemType || "").trim(),
+)
+const isManualValidationDone = computed(() =>
+  ["completed", "passed", "succeeded"].includes(
+    String(currentItem.value?.status || "")
+      .trim()
+      .toLowerCase(),
+  ),
+)
+const manualValidationSaving = ref(false)
 const isVideoItem = computed(
   () =>
     "video" ===
@@ -985,9 +1015,10 @@ function itemIcon(itemType) {
     video: "file-video",
     readout_text: "file-text",
     final_item: "file-text",
+    manual_validation: "account-check",
     quiz: "multiple-marked",
     link: "link",
-    student_publication: "file-upload",
+    assignment: "file-upload",
     assignments: "file-upload",
     forum: "comment",
     thread: "comment",
@@ -1882,6 +1913,23 @@ async function loadRuntime({ recordCurrent = true } = {}) {
   }
 }
 
+async function validateManualItem() {
+  const itemId = Number(currentItem.value?.id || 0)
+  if (!itemId || manualValidationSaving.value) {
+    return
+  }
+
+  manualValidationSaving.value = true
+  try {
+    await lpService.validateRuntimeManualItem(lpId.value, contextParams.value, itemId)
+    applyRuntime(await fetchRuntime(itemId), { contentChanged: false })
+  } catch (error) {
+    showErrorNotification(error)
+  } finally {
+    manualValidationSaving.value = false
+  }
+}
+
 async function openItem(itemId) {
   const id = Number(itemId || 0)
   if (!id || isChangingItem.value || !runtime.value) {
@@ -2655,6 +2703,28 @@ body.lp-runtime-document {
 
 .lp-runtime-iframe {
   border: 0;
+  background: #ffffff;
+}
+
+.lp-runtime-content-stage--manual-validation {
+  display: flex;
+  flex-direction: column;
+}
+
+.lp-runtime-content-stage--manual-validation .lp-runtime-iframe {
+  flex: 1 1 auto;
+  height: auto !important;
+  min-height: 0 !important;
+}
+
+.lp-runtime-manual-validation {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 16px;
+  border-top: 1px solid #e5e7eb;
   background: #ffffff;
 }
 

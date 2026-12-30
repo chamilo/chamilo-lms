@@ -515,7 +515,7 @@ final class CourseReportingSectionQueryService
             $this->toolMetric('Forum posts', 'c_forum_post', $context),
             $this->toolMetric('Documents', 'c_document', $context),
             $this->toolMetric('Links', 'c_link', $context),
-            $this->toolMetric('Assignments', 'c_student_publication', $context),
+            $this->toolMetric('Assignments', 'c_assignment', $context),
         ];
         $metrics = array_values(array_filter(
             $metrics,
@@ -1258,8 +1258,9 @@ final class CourseReportingSectionQueryService
                  WHERE item_view.lp_view_id = view.iid
                    AND item_view.start_time > 0)'
             : 'NULL';
+        // A column of type date: Oracle holds it with a time, which it would print as "2001-09-09 00:00:00".
         $completionExpression = $this->columnExists('c_lp_view', 'completion_date')
-            ? 'view.completion_date'
+            ? $this->dialect()->dateFormat('view.completion_date', '%Y-%m-%d')
             : 'NULL';
 
         $rows = $this->connection->fetchAllAssociative(
@@ -1375,18 +1376,24 @@ final class CourseReportingSectionQueryService
             $params
         );
 
+        // The attempts are counted by question in a query of their own: the text of the question is a CLOB on Oracle,
+        // which cannot be grouped by (ORA-22848). It is read afterwards, with the question.
         $rows = $this->connection->fetchAllAssociative(
-            'SELECT attempt.question_id AS id,
+            'SELECT stats.id,
                     question.question AS title,
                     question.ponderation AS weighting,
-                    ROUND(CAST(AVG(attempt.marks) AS DECIMAL(20, 4)), 2) AS averageMarks,
-                    COUNT(*) AS quantity
-               FROM track_e_attempt attempt
-               INNER JOIN track_e_exercises exercise ON exercise.exe_id = attempt.exe_id
-               INNER JOIN c_quiz_question question ON question.iid = attempt.question_id
-              WHERE '.$whereSql.'
-           GROUP BY attempt.question_id, question.question, question.ponderation
-           ORDER BY quantity DESC, title ASC
+                    stats.averageMarks,
+                    stats.quantity
+               FROM (SELECT attempt.question_id AS id,
+                            ROUND(CAST(AVG(attempt.marks) AS DECIMAL(20, 4)), 2) AS averageMarks,
+                            COUNT(*) AS quantity
+                       FROM track_e_attempt attempt
+                       INNER JOIN track_e_exercises exercise ON exercise.exe_id = attempt.exe_id
+                       INNER JOIN c_quiz_question question ON question.iid = attempt.question_id
+                      WHERE '.$whereSql.'
+                   GROUP BY attempt.question_id) stats
+               INNER JOIN c_quiz_question question ON question.iid = stats.id
+           ORDER BY stats.quantity DESC, question.question ASC
               LIMIT :limit OFFSET :offset',
             $params + [
                 'limit' => $pagination['itemsPerPage'],
@@ -2186,7 +2193,7 @@ final class CourseReportingSectionQueryService
     {
         if (
             !$this->tableExists('c_group_rel_user')
-            || !$this->tableExists('c_student_publication')
+            || !$this->tableExists('c_assignment')
             || !$this->tableExists('resource_link')
         ) {
             return 0;
@@ -2203,13 +2210,13 @@ final class CourseReportingSectionQueryService
             $params['sessionId'] = $context->sessionId();
         }
 
-        $parentCondition = $this->columnExists('c_student_publication', 'parent_id')
+        $parentCondition = $this->columnExists('c_assignment', 'parent_id')
             ? 'AND publication.parent_id IS NOT NULL AND publication.parent_id > 0'
             : '';
 
         return (int) $this->connection->fetchOne(
             'SELECT COUNT(DISTINCT publication.iid)
-               FROM c_student_publication publication
+               FROM c_assignment publication
                INNER JOIN c_group_rel_user group_user
                        ON group_user.user_id = publication.user_id
                       AND group_user.group_id = :groupId

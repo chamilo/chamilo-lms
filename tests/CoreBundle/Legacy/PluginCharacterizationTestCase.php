@@ -45,6 +45,7 @@ abstract class PluginCharacterizationTestCase extends KernelTestCase
         string $className,
         ?string $schemaScript = null
     ): void {
+        PluginTestDatabase::skipUnlessMySql();
         // A plain PDO connection: booting the kernel here would make DAMA open its transaction too early.
         // Same database as Doctrine, which adds the dbname_suffix of the test environment (doctrine.yaml): "_test" unless
         // DATABASE_TEST_SUFFIX overrides it, the way a local setup with a differently named test database must do for Doctrine too.

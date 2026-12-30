@@ -16,27 +16,19 @@ trait AccessUrlListenerTrait
 
     public function getAccessUrl(EntityManagerInterface $em, RequestStack $request): ?AccessUrl
     {
-        if (null === $this->accessUrl) {
-            $request = $request->getCurrentRequest();
-            if (null === $request) {
-                return null;
-            }
-
-            $sessionRequest = $request->getSession();
-            $id = (int) $sessionRequest->get('access_url_id');
-            if (0 !== $id) {
-                /** @var AccessUrl $url */
-                $url = $em->getRepository(AccessUrl::class)->find($id);
-
-                if (null !== $url) {
-                    $this->accessUrl = $url;
-
-                    return $url;
-                }
-            }
-
+        // Resolve the portal in the current identity map, not a previous request's entity.
+        $this->accessUrl = null;
+        $currentRequest = $request->getCurrentRequest();
+        if (null === $currentRequest || !$currentRequest->hasSession()) {
             return null;
         }
+
+        $id = (int) $currentRequest->getSession()->get('access_url_id');
+        if (0 === $id) {
+            return null;
+        }
+
+        $this->accessUrl = $em->getRepository(AccessUrl::class)->find($id);
 
         return $this->accessUrl;
     }

@@ -501,6 +501,11 @@ class ExtraFieldValue extends Model
                 if ($extraFieldInfo['field_loggeable'] == 1) {
                 */
                 if (ExtraField::FIELD_TYPE_TAG == $extraFieldInfo['value_type']) {
+                    // No tag to add: do not create an empty option
+                    if ('' === trim((string) $params['field_value'])) {
+                        return false;
+                    }
+
                     $option = new ExtraFieldOption($this->type);
                     $optionExists = $option->get($params['field_value']);
                     if (empty($optionExists)) {
@@ -1020,7 +1025,6 @@ class ExtraFieldValue extends Model
         $extraFieldType = (int) $this->getExtraField()->getItemType();
         $result = Container::getEntityManager()->createQueryBuilder()
             ->select('fv.id AS id', 'fv.fieldValue AS field_value', 'f.valueType AS value_type')
-            ->distinct()
             ->from(ExtraFieldValues::class, 'fv')
             ->innerJoin('fv.field', 'f')
             ->where('f.itemType = :extraFieldType')

@@ -14,10 +14,10 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\SessionVisibilityHelper;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentSessionDuplicator;
 use Chamilo\CoreBundle\Service\Assignment\MobileAssignmentSubmissionAccess;
+use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\CourseBundle\Entity\CGroup;
 use Chamilo\CourseBundle\Entity\CLpItem;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
-use Chamilo\CourseBundle\Repository\CStudentPublicationRepository;
+use Chamilo\CourseBundle\Repository\CAssignmentRepository;
 use InvalidArgumentException;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
@@ -28,17 +28,17 @@ use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 final readonly class LearningPathAssignmentResolver
 {
     public function __construct(
-        private CStudentPublicationRepository $repository,
+        private CAssignmentRepository $repository,
         private AssignmentSessionDuplicator $duplicator,
         private MobileAssignmentSubmissionAccess $submissionAccess,
         private SessionVisibilityHelper $sessionVisibilityHelper,
         private Security $security,
     ) {}
 
-    public function resolve(CLpItem $item, Course $course, ?Session $session, ?CGroup $group, bool $canManage): ?CStudentPublication
+    public function resolve(CLpItem $item, Course $course, ?Session $session, ?CGroup $group, bool $canManage): ?CAssignment
     {
         $assignment = $this->getAssignment($item);
-        if (!$assignment instanceof CStudentPublication) {
+        if (!$assignment instanceof CAssignment) {
             return null;
         }
         if (null !== $session && !$session->hasCourse($course)) {
@@ -66,7 +66,7 @@ final readonly class LearningPathAssignmentResolver
             return;
         }
         $assignment = $this->getAssignment($item);
-        if (!$assignment instanceof CStudentPublication
+        if (!$assignment instanceof CAssignment
             || null !== $this->findExactLink($assignment, $course, $session, null)
             || !$this->isBaseAssignmentItem($item, $assignment, $course)
         ) {
@@ -93,21 +93,21 @@ final readonly class LearningPathAssignmentResolver
         }
     }
 
-    private function getAssignment(CLpItem $item): ?CStudentPublication
+    private function getAssignment(CLpItem $item): ?CAssignment
     {
         $path = (string) $item->getPath();
-        if (!\in_array(strtolower(trim($item->getItemType())), ['student_publication', 'assignments'], true)
+        if (!\in_array(strtolower(trim($item->getItemType())), ['assignment', 'assignments'], true)
             || !ctype_digit($path) || (int) $path <= 0
         ) {
             return null;
         }
         $assignment = $this->repository->find((int) $path);
 
-        return $assignment instanceof CStudentPublication && 'folder' === $assignment->getFiletype()
+        return $assignment instanceof CAssignment && 'folder' === $assignment->getFiletype()
             && \in_array($assignment->getActive(), [0, 1], true) ? $assignment : null;
     }
 
-    private function isBaseAssignmentItem(CLpItem $item, CStudentPublication $assignment, Course $course): bool
+    private function isBaseAssignmentItem(CLpItem $item, CAssignment $assignment, Course $course): bool
     {
         return null === $assignment->getPublicationParent()
             && null !== $this->findExactLink($assignment, $course, null, null)
@@ -131,7 +131,7 @@ final readonly class LearningPathAssignmentResolver
         return null;
     }
 
-    private function isReadable(CStudentPublication $assignment, Course $course, ?Session $session, ?CGroup $group, bool $canManage): bool
+    private function isReadable(CAssignment $assignment, Course $course, ?Session $session, ?CGroup $group, bool $canManage): bool
     {
         $node = $assignment->getResourceNode();
         if (null === $node || !$this->security->isGranted('VIEW', $node)) {

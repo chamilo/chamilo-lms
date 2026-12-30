@@ -3,14 +3,16 @@
     :isVisible="true"
     :title="dialogTitleComputed"
     :header-icon="headerIconComputed"
-    :width="'680px'"
+    :style="{ width: '680px' }"
     @update:isVisible="$emit('close')"
   >
     <div class="space-y-3">
       <BaseInputText
+        id="blog-post-title"
         v-model="title"
         :label="t('Title')"
         :placeholder="t('Write a title...')"
+        name="title"
       />
 
       <BaseTinyEditor
@@ -26,13 +28,24 @@
 
       <div
         v-if="showFilesComputed"
-        class="border-2 border-dashed rounded p-4 text-center"
+        class="rounded border-2 border-dashed border-gray-25 p-4 text-center"
         @dragover.prevent
         @drop.prevent="onDrop"
       >
-        <p class="text-sm text-gray-600">{{ t('Drag & drop files here or click to select') }}</p>
-        <input ref="fileInput" type="file" class="hidden" multiple @change="onPick" />
-        <BaseButton type="tertiary-alternative" icon="paperclip" :label="t('Choose file')" @click="$refs.fileInput.click()" />
+        <p class="mb-2 text-body-2 text-gray-90">{{ t("Drag & drop files here or click to select") }}</p>
+        <input
+          ref="fileInput"
+          type="file"
+          class="hidden"
+          multiple
+          @change="onPick"
+        />
+        <BaseButton
+          type="primary"
+          icon="attachment"
+          :label="t('Choose file')"
+          @click="$refs.fileInput.click()"
+        />
       </div>
 
       <ul v-if="showFilesComputed && files.length" class="text-sm list-disc ps-5">
@@ -43,8 +56,8 @@
     <template #footer>
       <BaseButton
         :disabled="submitting || !title.trim()"
-        type="primary"
-        :icon="confirmIconComputed"
+        type="success"
+        icon="save"
         :label="confirmLabelComputed"
         @click="onPrimaryAction"
       />
@@ -55,6 +68,7 @@
 <script setup>
 import { ref, computed } from "vue"
 import { useI18n } from "vue-i18n"
+import { useNotification } from "../../composables/notification"
 import service from "../../services/blogs"
 import BaseButton from "../basecomponents/BaseButton.vue"
 import BaseInputText from "../basecomponents/BaseInputText.vue"
@@ -62,7 +76,8 @@ import BaseDialog from "../basecomponents/BaseDialog.vue"
 import BaseTinyEditor from "../basecomponents/BaseTinyEditor.vue"
 
 const { t } = useI18n()
-const emit = defineEmits(["close","created","save"])
+const { showErrorNotification } = useNotification()
+const emit = defineEmits(["close", "created", "save"])
 
 const props = defineProps({
   mode: { type: String, default: "create" }, // "create" | "edit"
@@ -93,7 +108,6 @@ const confirmLabelComputed = computed(() =>
   props.confirmLabel || (isEdit.value ? t("Save") : t("Create"))
 )
 const headerIconComputed = computed(() => props.headerIcon || (isEdit.value ? "pencil" : "plus"))
-const confirmIconComputed = computed(() => (isEdit.value ? "check" : "check"))
 const showFilesComputed = computed(() => {
   if (typeof props.showFiles === "boolean") return props.showFiles
   return !isEdit.value
@@ -128,7 +142,7 @@ async function onPrimaryAction(){
   } catch (e) {
     // eslint-disable-next-line no-console
     console.error("create post with files failed", e)
-    alert(t("Failed to create the post. Please try again."))
+    showErrorNotification(t("Failed to create the post. Please try again."))
   } finally {
     submitting.value = false
   }

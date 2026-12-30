@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Entity;
 
+use Chamilo\CoreBundle\Helpers\FormatHelper;
 use Chamilo\CoreBundle\Repository\Node\PortfolioCommentRepository;
 use Cocur\Slugify\Slugify;
 use DateTime;
@@ -89,7 +90,7 @@ class PortfolioComment extends AbstractResource implements ResourceInterface, St
 
     public function getExcerpt(int $count = 190): string
     {
-        return api_get_short_text_from_html($this->content, $count);
+        return FormatHelper::excerpt($this->content, $count);
     }
 
     public function getScore(): ?float

@@ -8,7 +8,18 @@ require_once __DIR__.'/OAuth1.php';
 
 header('Content-Type: application/xml');
 
-$url = api_get_path(WEB_PATH).'lti/os';
+if (!ImsLtiPlugin::create()->isEnabled()) {
+    http_response_code(403);
+
+    exit;
+}
+
+// The address that the launch gives to the tools, and the one that sites send here with a web server
+// rewrite (see the installation guide). A tool signs its request for the address it was given.
+$urls = [
+    api_get_path(WEB_PLUGIN_PATH).'ImsLti/outcome_service.php',
+    api_get_path(WEB_PATH).'lti/os',
+];
 
 $em = Database::getManager();
 $toolRepo = $em->getRepository(ExternalTool::class);
@@ -31,6 +42,7 @@ if (empty($authParams) || empty($authParams['oauth_consumer_key']) || empty($aut
 
 $tools = $toolRepo->findBy(['consumerKey' => $authParams['oauth_consumer_key']]);
 $toolIsFound = false;
+$allowedEvaluationIds = [];
 
 /** @var ExternalTool $tool */
 foreach ($tools as $tool) {
@@ -38,17 +50,23 @@ foreach ($tools as $tool) {
         continue;
     }
 
-    $signatureIsValid = ImsLtiOAuth1::validateRequest(
-        'POST',
-        $url,
-        $authParams,
-        (string) $tool->getSharedSecret()
-    );
+    $signatureIsValid = false;
+
+    foreach ($urls as $url) {
+        $signatureIsValid = $signatureIsValid || ImsLtiOAuth1::validateRequest(
+            'POST',
+            $url,
+            $authParams,
+            (string) $tool->getSharedSecret()
+        );
+    }
 
     if ($signatureIsValid) {
         $toolIsFound = true;
 
-        break;
+        if (null !== $tool->getGradebookEval()) {
+            $allowedEvaluationIds[] = (int) $tool->getGradebookEval()->getId();
+        }
     }
 }
 
@@ -69,6 +87,6 @@ if ($bodyHash !== $authParams['oauth_body_hash']) {
 
 $plugin = ImsLtiPlugin::create();
 
-$process = $plugin->processServiceRequest();
+$process = $plugin->processServiceRequest($allowedEvaluationIds);
 
 echo $process;

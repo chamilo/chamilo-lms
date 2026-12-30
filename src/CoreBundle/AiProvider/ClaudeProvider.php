@@ -14,8 +14,9 @@ use RuntimeException;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
+use Throwable;
 
-class ClaudeProvider implements AiProviderInterface, AiDocumentProviderInterface
+class ClaudeProvider implements AiProviderInterface, AiDocumentProviderInterface, AiTextDocumentInputInterface
 {
     private string $apiKey;
     private string $anthropicVersion;
@@ -58,7 +59,7 @@ class ClaudeProvider implements AiProviderInterface, AiDocumentProviderInterface
         }
 
         $this->textApiUrl = (string) ($textCfg['url'] ?? 'https://api.anthropic.com/v1/messages');
-        $this->textModel = (string) ($textCfg['model'] ?? 'claude-sonnet-4-6');
+        $this->textModel = (string) ($textCfg['model'] ?? 'claude-haiku-5-5');
         $this->textTemperature = (float) ($textCfg['temperature'] ?? 0.7);
         $this->textMaxTokens = (int) ($textCfg['max_tokens'] ?? ($textCfg['max_output_tokens'] ?? 1000));
 
@@ -337,6 +338,117 @@ Return only valid questions without extra text.',
         );
     }
 
+    /**
+     * Send a PDF inline (base64 "document" content block) through the Messages API.
+     *
+     * @param array<string,mixed> $options
+     */
+    public function generateTextFromDocument(
+        string $prompt,
+        string $toolName,
+        string $filename,
+        string $mimeType,
+        string $binaryContent,
+        array $options = []
+    ): ?string {
+        $label = $this->getProviderLabel();
+        $userId = $this->getUserId();
+        if (!$userId) {
+            error_log('[AI]['.$label.'][document_input] User not authenticated.');
+
+            return 'Error: User is not authenticated.';
+        }
+
+        $promptTrimmed = trim($prompt);
+        if ('' === $promptTrimmed) {
+            return 'Error: Empty prompt.';
+        }
+
+        if ('' === trim($filename) || '' === trim($mimeType) || '' === $binaryContent) {
+            return 'Error: Missing document payload.';
+        }
+
+        if ('application/pdf' !== strtolower(trim($mimeType))) {
+            return 'Error: Unsupported document type.';
+        }
+
+        $options = array_merge([
+            'url' => $this->documentApiUrl,
+            'model' => $this->documentModel,
+            'temperature' => $this->documentTemperature,
+            'max_tokens' => $this->documentMaxTokens,
+        ], $options);
+        $resolved = $this->resolveTextOptions($options);
+
+        $payload = [
+            'model' => $resolved['model'],
+            'max_tokens' => $resolved['max_tokens'],
+            'messages' => [
+                [
+                    'role' => 'user',
+                    'content' => [
+                        [
+                            'type' => 'document',
+                            'source' => [
+                                'type' => 'base64',
+                                'media_type' => 'application/pdf',
+                                'data' => base64_encode($binaryContent),
+                            ],
+                        ],
+                        [
+                            'type' => 'text',
+                            'text' => $promptTrimmed,
+                        ],
+                    ],
+                ],
+            ],
+        ];
+        if ($this->acceptsSamplingParameters($resolved['model'])) {
+            $payload['temperature'] = $resolved['temperature'];
+        }
+
+        try {
+            $response = $this->httpClient->request('POST', $resolved['url'], [
+                'headers' => $this->buildHeaders(),
+                'json' => $payload,
+            ]);
+
+            $statusCode = $response->getStatusCode();
+            $data = $response->toArray(false);
+
+            $errorMessage = $this->extractErrorMessage($data);
+            if (200 !== $statusCode || null !== $errorMessage) {
+                $message = $errorMessage ?? 'Invalid response from '.$label.'.';
+                error_log('[AI]['.$label.'][document_input] Error response (status='.$statusCode.'): '.$message);
+
+                return 'Error: '.$message;
+            }
+
+            $generated = $this->extractTextContent($data);
+            if ('' === trim($generated)) {
+                error_log('[AI]['.$label.'][document_input] Empty content returned.');
+
+                return 'Error: Empty response from '.$label.'.';
+            }
+
+            $usage = $this->extractUsage($data);
+            $this->saveAiRequest(
+                $userId,
+                $toolName,
+                mb_substr($promptTrimmed, 0, 900),
+                $usage['prompt_tokens'],
+                $usage['completion_tokens'],
+                $usage['total_tokens']
+            );
+
+            return trim($generated);
+        } catch (Throwable $e) {
+            error_log('[AI]['.$label.'][document_input] Exception: '.$e->getMessage());
+
+            return 'Error: '.$e->getMessage();
+        }
+    }
+
     protected function getProviderKey(): string
     {
         return 'claude';
@@ -416,6 +528,15 @@ Return only valid questions without extra text.',
     }
 
     /**
+     * Anthropic says to omit temperature, top_p and top_k on Claude Opus 4.7 and every 5.x model:
+     * effort and adaptive thinking replace them.
+     */
+    private function acceptsSamplingParameters(string $model): bool
+    {
+        return 1 !== preg_match('/^claude-(?:opus|sonnet|haiku|fable|mythos)-(?:4-(?:[7-9]|\d{2,})|[5-9])(?:\b|-)/', $model);
+    }
+
+    /**
      * @param array<int, array{role:string,content:string}> $messages
      * @param array<string,mixed>                           $options
      *
@@ -430,18 +551,20 @@ Return only valid questions without extra text.',
             'model' => $model,
             'messages' => $converted['messages'],
             'max_tokens' => $resolvedMaxTokens,
-            'temperature' => $temperature,
         ];
+        if ($this->acceptsSamplingParameters($model)) {
+            $payload['temperature'] = $temperature;
+        }
 
         if ('' !== $converted['system']) {
             $payload['system'] = $converted['system'];
         }
 
-        if (isset($options['top_p'])) {
+        if (isset($options['top_p']) && $this->acceptsSamplingParameters($model)) {
             $payload['top_p'] = (float) $options['top_p'];
         }
 
-        if (isset($options['top_k'])) {
+        if (isset($options['top_k']) && $this->acceptsSamplingParameters($model)) {
             $payload['top_k'] = (int) $options['top_k'];
         }
 

@@ -1,28 +1,18 @@
 <template>
   <section class="space-y-6">
-    <SectionHeader :title="t('Course progress')" />
-
-    <BaseToolbar
-      v-if="canManageCurrentView"
-      class="mb-4 border-b border-gray-25 bg-white"
-    >
-      <template #start>
+    <SectionHeader :title="t('Course progress')">
+      <template v-if="canManageCurrentView">
         <BaseButton
           icon="plus"
           :label="t('New thematic section')"
-          only-icon
-          size="large"
-          type="success-text"
-          class="!flex !h-12 !w-12 !items-center !justify-center !rounded-xl !p-0 [&_.p-button-icon]:!text-2xl"
+          type="success"
           :route="addThematicRoute"
         />
         <BaseButton
           icon="import"
           :label="t('Import course progress')"
           only-icon
-          size="large"
           type="success-text"
-          class="!flex !h-12 !w-12 !items-center !justify-center !rounded-xl !p-0 [&_.p-button-icon]:!text-2xl"
           :route="importRoute"
         />
         <BaseButton
@@ -30,9 +20,7 @@
           :is-loading="isExporting"
           :label="t('Export course progress')"
           only-icon
-          size="large"
           type="primary-text"
-          class="!flex !h-12 !w-12 !items-center !justify-center !rounded-xl !p-0 [&_.p-button-icon]:!text-2xl"
           @click="exportCourseProgress"
         />
         <BaseButton
@@ -40,9 +28,7 @@
           :is-loading="isExportingPdf"
           :label="t('Export to PDF')"
           only-icon
-          size="large"
           type="primary-text"
-          class="!flex !h-12 !w-12 !items-center !justify-center !rounded-xl !p-0 [&_.p-button-icon]:!text-2xl"
           @click="exportCourseProgressPdf"
         />
         <BaseButton
@@ -50,9 +36,7 @@
           :icon="allSelectableThematicsSelected ? 'unselect-all' : 'select-all'"
           :label="allSelectableThematicsSelected ? t('Unselect all') : t('Select all')"
           only-icon
-          size="large"
           type="primary-text"
-          class="!flex !h-12 !w-12 !items-center !justify-center !rounded-xl !p-0 [&_.p-button-icon]:!text-2xl"
           @click="toggleSelectAll"
         />
         <BaseButton
@@ -61,82 +45,50 @@
           :is-loading="isBulkDeleting"
           :label="t('Delete')"
           only-icon
-          size="large"
           type="danger-text"
-          class="!flex !h-12 !w-12 !items-center !justify-center !rounded-xl !p-0 [&_.p-button-icon]:!text-2xl"
           @click="confirmBulkDelete"
         />
       </template>
-    </BaseToolbar>
-
-    <div
-      v-if="successMessage"
-      class="rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-700"
-      role="status"
-      aria-live="polite"
-    >
-      {{ successMessage }}
-    </div>
-
-    <div
-      v-if="actionErrorMessage"
-      class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-      role="alert"
-      aria-live="assertive"
-    >
-      {{ actionErrorMessage }}
-    </div>
+    </SectionHeader>
 
     <div
       v-if="isLoading"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-600 shadow-sm"
+      class="py-6 text-center text-gray-90"
       role="status"
     >
       {{ t("Loading...") }}
     </div>
 
-    <div
+    <BaseMessage
       v-else-if="errorMessage"
-      class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-      role="alert"
+      type="danger"
     >
       {{ errorMessage }}
-    </div>
+    </BaseMessage>
 
     <template v-else>
-      <BaseCard v-if="thematics.length > 0">
-        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p class="text-sm font-semibold text-gray-90">
-              {{ t("Course progress") }}
-            </p>
-            <p class="mt-1 text-sm text-gray-50">
-              {{ t("Progress") }}
-            </p>
-          </div>
-
-          <div class="flex min-w-52 items-center gap-3">
-            <div class="h-2 flex-1 overflow-hidden rounded-full bg-gray-25">
-              <div
-                class="h-full rounded-full bg-primary"
-                :style="{ width: `${normalizedTotalAverage}%` }"
-              ></div>
-            </div>
-            <span class="min-w-12 text-end text-sm font-semibold text-gray-90"> {{ normalizedTotalAverage }}% </span>
-          </div>
-        </div>
-      </BaseCard>
+      <div
+        v-if="thematics.length > 0"
+        class="flex items-center gap-3"
+      >
+        <span class="font-semibold text-gray-90">{{ t("Progress") }}</span>
+        <ProgressBar
+          :aria-label="t('Course progress')"
+          :value="normalizedTotalAverage"
+          class="flex-1"
+        />
+      </div>
 
       <div
         v-if="thematics.length === 0"
-        class="rounded-xl border border-gray-20 bg-white px-6 py-10 text-center shadow-sm"
+        class="py-6 text-center"
       >
         <BaseIcon
-          class="mb-3 text-gray-500"
+          class="mb-3 text-gray-90"
           icon="information"
           size="big"
         />
-        <p class="text-sm italic text-gray-500">
+        <p class="text-body-2 italic text-gray-90">
           {{ t("There is no thematic section") }}
         </p>
       </div>
@@ -154,17 +106,17 @@
           <template #title>
             <div class="flex min-w-0 items-start justify-between gap-3">
               <div class="flex min-w-0 flex-1 items-start gap-3">
-                <input
+                <BaseCheckbox
                   v-if="canManageCurrentView && thematic.canDelete"
+                  :id="`thematic-${thematic.iid}`"
                   v-model="selectedThematicIds"
-                  class="mt-1 h-4 w-4 shrink-0 rounded border-gray-30 text-primary focus:ring-primary"
                   :aria-label="t('Select')"
                   :name="`thematic_ids_${thematic.iid}`"
-                  type="checkbox"
-                  :value="thematic.iid"
+                  :value="Number(thematic.iid)"
+                  label=""
                 />
                 <div class="min-w-0 flex-1">
-                  <p class="text-sm font-semibold uppercase tracking-wide text-gray-50">
+                  <p class="text-body-2 font-semibold uppercase tracking-wide text-gray-90">
                     {{ t("Thematic") }} {{ formatThematicNumber(index) }}
                   </p>
                   <div
@@ -178,7 +130,6 @@
               <div class="flex shrink-0 items-center gap-1">
                 <BaseIcon
                   v-if="thematic.isInheritedFromCourse"
-                  :tooltip="t('Course')"
                   icon="courses"
                   size="small"
                 />
@@ -267,9 +218,11 @@
 
           <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
             <section class="min-w-0">
-              <h2 class="mb-3 text-sm font-semibold uppercase tracking-wide text-gray-50">
-                {{ t("Thematic") }}
-              </h2>
+              <SectionHeader
+                :show-student-view-button="false"
+                :title="t('Thematic')"
+                size="4"
+              />
               <div
                 v-if="thematic.content"
                 class="prose max-w-none break-words text-gray-90"
@@ -279,16 +232,18 @@
             </section>
 
             <section class="min-w-0">
-              <h2 class="mb-3 text-sm font-semibold uppercase tracking-wide text-gray-50">
-                {{ t("Thematic plan") }}
-              </h2>
+              <SectionHeader
+                :show-student-view-button="false"
+                :title="t('Thematic plan')"
+                size="4"
+              />
 
-              <div
+              <p
                 v-if="thematic.plans.length === 0"
-                class="rounded-lg border border-gray-25 bg-support-2 p-4 text-sm text-gray-90"
+                class="text-body-2 text-gray-90"
               >
                 {{ t("There is no thematic plan for now") }}
-              </div>
+              </p>
 
               <div
                 v-else
@@ -297,7 +252,6 @@
                 <article
                   v-for="plan in thematic.plans"
                   :key="plan.iid"
-                  class="rounded-lg border border-gray-25 bg-white p-4 shadow-sm"
                 >
                   <div
                     class="mb-2 break-words text-base font-semibold text-gray-90"
@@ -315,16 +269,18 @@
             </section>
 
             <section class="min-w-0">
-              <h2 class="mb-3 text-sm font-semibold uppercase tracking-wide text-gray-50">
-                {{ t("Thematic advance") }}
-              </h2>
+              <SectionHeader
+                :show-student-view-button="false"
+                :title="t('Thematic advance')"
+                size="4"
+              />
 
-              <div
+              <p
                 v-if="thematic.advances.length === 0"
-                class="rounded-lg border border-gray-25 bg-support-2 p-4 text-sm text-gray-90"
+                class="text-body-2 text-gray-90"
               >
                 {{ t("There is no thematic advance") }}
-              </div>
+              </p>
 
               <ol
                 v-else
@@ -333,24 +289,18 @@
                 <li
                   v-for="advance in thematic.advances"
                   :key="advance.iid"
-                  class="rounded-lg border border-gray-25 p-4 shadow-sm"
-                  :class="advance.doneAdvance ? 'bg-support-2' : 'bg-white'"
                 >
                   <div class="flex items-start justify-between gap-3">
-                    <p class="text-xs font-medium uppercase tracking-wide text-gray-50">
+                    <p class="text-caption font-semibold uppercase tracking-wide text-gray-90">
                       <strong>{{ advance.formattedStartDate }}</strong>
                     </p>
 
-                    <div
+                    <BaseTag
                       v-if="advance.doneAdvance"
-                      class="inline-flex items-center gap-1 rounded-full bg-green-100 px-2 py-1 text-xs font-semibold text-green-700"
-                    >
-                      <BaseIcon
-                        icon="check"
-                        size="small"
-                      />
-                      <span>{{ t("Done") }}</span>
-                    </div>
+                      :label="t('Done')"
+                      icon="check"
+                      type="success"
+                    />
                   </div>
 
                   <div
@@ -364,21 +314,15 @@
                     v-if="canManageCurrentView && thematic.canEdit"
                     class="mt-3 flex justify-end"
                   >
-                    <label
-                      class="inline-flex cursor-pointer items-center gap-2 rounded-md px-2 py-1 text-sm text-gray-90"
-                      :class="advance.doneAdvance ? 'bg-support-2' : 'bg-white'"
-                    >
-                      <input
-                        v-model="selectedCompletionAdvanceId"
-                        class="h-4 w-4 rounded-full border-gray-25 text-primary focus:ring-primary"
-                        :disabled="completingAdvanceId !== null"
-                        name="done_thematic"
-                        type="radio"
-                        :value="advance.iid"
-                        @change="updateCompletion(advance)"
-                      />
-                      <span>{{ t("Done") }}</span>
-                    </label>
+                    <BaseRadioButton
+                      :id="`done-thematic-${advance.iid}`"
+                      v-model="selectedCompletionAdvanceId"
+                      :disabled="completingAdvanceId !== null"
+                      :label="t('Done')"
+                      :value="Number(advance.iid)"
+                      name="done_thematic"
+                      @change="updateCompletion(advance)"
+                    />
                   </div>
                 </li>
               </ol>
@@ -394,17 +338,23 @@
 import { computed, onMounted, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
 import { useRoute, useRouter } from "vue-router"
+import ProgressBar from "primevue/progressbar"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseCard from "../../components/basecomponents/BaseCard.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
-import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
+import BaseRadioButton from "../../components/basecomponents/BaseRadioButton.vue"
+import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import { useConfirmation } from "../../composables/useConfirmation"
 import courseProgressService from "../../services/courseProgressService"
 import { usePlatformConfig } from "../../store/platformConfig"
 import { useStudentViewRefresh } from "../../composables/useStudentViewRefresh"
+import { useNotification } from "../../composables/notification"
 
 const { t } = useI18n()
+const { showErrorNotification, showSuccessNotification } = useNotification()
 const route = useRoute()
 const router = useRouter()
 const { requireConfirmation } = useConfirmation()
@@ -414,8 +364,6 @@ const thematics = ref([])
 const totalAverage = ref(0)
 const isLoading = ref(false)
 const errorMessage = ref("")
-const actionErrorMessage = ref("")
-const successMessage = ref("")
 const canManage = ref(false)
 const deletingId = ref(null)
 const completingAdvanceId = ref(null)
@@ -556,17 +504,16 @@ async function copyThematic(thematic) {
 
   thematicActionId.value = thematic.iid
   thematicActionName.value = "copy"
-  actionErrorMessage.value = ""
-  successMessage.value = ""
 
   try {
     await courseProgressService.copyThematic(thematic.iid, getContextParams())
     await loadCourseProgress()
-    successMessage.value = t("Update successful")
+    showSuccessNotification(t("Update successful"))
   } catch (error) {
     console.error("Error copying thematic", error)
-    actionErrorMessage.value =
-      error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("An error occurred")
+    showErrorNotification(
+      error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("An error occurred"),
+    )
   } finally {
     thematicActionId.value = null
     thematicActionName.value = ""
@@ -580,17 +527,16 @@ async function moveThematic(thematic, direction) {
 
   thematicActionId.value = thematic.iid
   thematicActionName.value = direction
-  actionErrorMessage.value = ""
-  successMessage.value = ""
 
   try {
     await courseProgressService.moveThematic(thematic.iid, direction, getContextParams())
     await loadCourseProgress()
-    successMessage.value = t("Update successful")
+    showSuccessNotification(t("Update successful"))
   } catch (error) {
     console.error("Error moving thematic", error)
-    actionErrorMessage.value =
-      error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("An error occurred")
+    showErrorNotification(
+      error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("An error occurred"),
+    )
   } finally {
     thematicActionId.value = null
     thematicActionName.value = ""
@@ -603,18 +549,17 @@ async function deleteSelectedThematics() {
   }
 
   isBulkDeleting.value = true
-  actionErrorMessage.value = ""
-  successMessage.value = ""
 
   try {
     await courseProgressService.removeThematics(selectedThematicIds.value, getContextParams())
     selectedThematicIds.value = []
     await loadCourseProgress()
-    successMessage.value = t("Deleted")
+    showSuccessNotification(t("Deleted"))
   } catch (error) {
     console.error("Error deleting selected thematics", error)
-    actionErrorMessage.value =
-      error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("An error occurred")
+    showErrorNotification(
+      error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("An error occurred"),
+    )
   } finally {
     isBulkDeleting.value = false
   }
@@ -635,18 +580,17 @@ async function deleteThematic(thematic) {
   }
 
   deletingId.value = thematic.iid
-  actionErrorMessage.value = ""
-  successMessage.value = ""
 
   try {
     await courseProgressService.removeThematic(thematic.iid, getContextParams())
 
     await loadCourseProgress()
-    successMessage.value = t("Deleted")
+    showSuccessNotification(t("Deleted"))
   } catch (error) {
     console.error("Error deleting thematic", error)
-    actionErrorMessage.value =
-      error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("An error occurred")
+    showErrorNotification(
+      error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("An error occurred"),
+    )
   } finally {
     deletingId.value = null
   }
@@ -676,19 +620,18 @@ async function updateCompletion(advance) {
 
   const previousAdvanceId = lastConfirmedCompletionAdvanceId.value
   completingAdvanceId.value = advance.iid
-  actionErrorMessage.value = ""
-  successMessage.value = ""
 
   try {
     const response = await courseProgressService.updateCompletion(advance.iid, getContextParams())
 
     applyCompletionResponse(response)
-    successMessage.value = t("Update successful")
+    showSuccessNotification(t("Update successful"))
   } catch (error) {
     console.error("Error updating thematic progress", error)
     selectedCompletionAdvanceId.value = previousAdvanceId
-    actionErrorMessage.value =
-      error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("An error occurred")
+    showErrorNotification(
+      error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("An error occurred"),
+    )
   } finally {
     completingAdvanceId.value = null
   }
@@ -702,7 +645,7 @@ async function consumeSavedMessage() {
     return
   }
 
-  successMessage.value = wasImported ? t("Import course progress") : t("Update successful")
+  showSuccessNotification(wasImported ? t("Import course progress") : t("Update successful"))
   const query = { ...route.query }
   delete query.saved
   delete query.imported
@@ -730,8 +673,6 @@ async function exportCourseProgress() {
   }
 
   isExporting.value = true
-  actionErrorMessage.value = ""
-  successMessage.value = ""
 
   try {
     const response = await courseProgressService.exportCsv(getContextParams())
@@ -747,8 +688,9 @@ async function exportCourseProgress() {
     URL.revokeObjectURL(url)
   } catch (error) {
     console.error("Error exporting course progress", error)
-    actionErrorMessage.value =
-      error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("An error occurred")
+    showErrorNotification(
+      error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("An error occurred"),
+    )
   } finally {
     isExporting.value = false
   }
@@ -773,16 +715,15 @@ async function exportCourseProgressPdf() {
   }
 
   isExportingPdf.value = true
-  actionErrorMessage.value = ""
-  successMessage.value = ""
 
   try {
     const response = await courseProgressService.exportPdf(getContextParams())
     downloadBlobResponse(response, "thematic.pdf")
   } catch (error) {
     console.error("Error exporting course progress PDF", error)
-    actionErrorMessage.value =
-      error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("An error occurred")
+    showErrorNotification(
+      error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("An error occurred"),
+    )
   } finally {
     isExportingPdf.value = false
   }
@@ -794,16 +735,15 @@ async function exportThematicPdf(thematic) {
   }
 
   exportingThematicPdfId.value = thematic.iid
-  actionErrorMessage.value = ""
-  successMessage.value = ""
 
   try {
     const response = await courseProgressService.exportThematicPdf(thematic.iid, getContextParams())
     downloadBlobResponse(response, `thematic-${thematic.iid}.pdf`)
   } catch (error) {
     console.error("Error exporting thematic PDF", error)
-    actionErrorMessage.value =
-      error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("An error occurred")
+    showErrorNotification(
+      error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("An error occurred"),
+    )
   } finally {
     exportingThematicPdfId.value = null
   }
@@ -812,7 +752,6 @@ async function exportThematicPdf(thematic) {
 async function loadCourseProgress() {
   isLoading.value = true
   errorMessage.value = ""
-  actionErrorMessage.value = ""
 
   try {
     const response = await courseProgressService.getList(getContextParams())
@@ -843,8 +782,6 @@ onMounted(async () => {
 useStudentViewRefresh(loadCourseProgress, {
   before: () => {
     selectedThematicIds.value = []
-    successMessage.value = ""
-    actionErrorMessage.value = ""
   },
 })
 

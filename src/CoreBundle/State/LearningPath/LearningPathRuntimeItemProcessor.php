@@ -32,7 +32,10 @@ final readonly class LearningPathRuntimeItemProcessor implements ProcessorInterf
 {
     use LearningPathStateHelperTrait;
 
-    private const array EXTERNALLY_COMPLETED_TYPES = ['quiz', 'hotpotatoes', 'sco', 'au', 'survey', 'toolbox'];
+    // A manual validation item is completed only when the learner clicks its button (MANUAL_VALIDATION_OPERATION).
+    private const array EXTERNALLY_COMPLETED_TYPES = ['quiz', 'hotpotatoes', 'sco', 'au', 'survey', 'toolbox', CLpItem::TYPE_MANUAL_VALIDATION];
+
+    private const string MANUAL_VALIDATION_OPERATION = 'validate_learning_path_runtime_manual_item';
 
     public function __construct(
         private EntityManagerInterface $entityManager,
@@ -89,6 +92,11 @@ final readonly class LearningPathRuntimeItemProcessor implements ProcessorInterf
         }
         if (!$user instanceof User) {
             throw new AccessDeniedHttpException('Authentication is required.');
+        }
+
+        $manualValidation = self::MANUAL_VALIDATION_OPERATION === $operation->getName();
+        if ($manualValidation && CLpItem::TYPE_MANUAL_VALIDATION !== strtolower(trim($item->getItemType()))) {
+            throw new BadRequestHttpException('This learning path item is not validated manually.');
         }
 
         $this->assignmentResolver->prepare(
@@ -179,7 +187,7 @@ final readonly class LearningPathRuntimeItemProcessor implements ProcessorInterf
             $itemView->setStartTime(time());
         }
 
-        if ($this->shouldCompleteWhenOpened($item)) {
+        if ($manualValidation || $this->shouldCompleteWhenOpened($item)) {
             $itemView->setStatus('completed');
         }
 

@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Component\Editor;
 
+use Chamilo\CoreBundle\Framework\Container;
 use Symfony\Component\Routing\RouterInterface;
 
 class Toolbar
@@ -36,11 +37,11 @@ class Toolbar
                 $toolbarObj = new $class($urlGenerator, $toolbar, $config);
                 $config = $toolbarObj->getConfig();
 
-                if ('true' === api_get_setting('editor.full_editor_toolbar_set')) {
+                if ('true' === $this->getSetting('editor.full_editor_toolbar_set')) {
                     $basicClass = __NAMESPACE__.'\\'.$prefix.'\Toolbar\Basic';
                     $basicObj = new $basicClass($urlGenerator, $toolbar, $config);
                     $basicConfig = $basicObj->getConfig();
-                    if ('true' === api_get_setting('more_buttons_maximized_mode')) {
+                    if ('true' === $this->getSetting('more_buttons_maximized_mode')) {
                         if (isset($config['toolbar'])) {
                             unset($config['toolbar']);
                         }
@@ -155,5 +156,10 @@ class Toolbar
     public function setLanguage($language): void
     {
         $this->config['language'] = $language;
+    }
+
+    protected function getSetting(string $name): mixed
+    {
+        return Container::getSettingsManager()->getSetting($name, true);
     }
 }

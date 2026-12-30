@@ -346,7 +346,7 @@ final readonly class AdminQuestionBankManager
         /** @var array<int, CQuizQuestion> $questionById */
         $questionById = [];
         $questions = $this->entityManager->createQueryBuilder()
-            ->select('DISTINCT question, categories, questionNode')
+            ->select('question, categories, questionNode')
             ->from(CQuizQuestion::class, 'question')
             ->leftJoin('question.categories', 'categories')
             ->leftJoin('question.resourceNode', 'questionNode')

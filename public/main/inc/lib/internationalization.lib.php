@@ -2,7 +2,6 @@
 
 /* For licensing terms, see /license.txt */
 
-use Chamilo\CoreBundle\DataFixtures\LanguageFixtures;
 use Chamilo\CoreBundle\Entity\Language;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\LanguageHelper;
@@ -1455,7 +1454,7 @@ function api_strstr($haystack, $needle, $before_needle = false, $encoding = null
  */
 function api_strtolower($string, $encoding = null)
 {
-    return strtolower($string);
+    return mb_strtolower($string, $encoding);
 }
 
 /**
@@ -1768,7 +1767,8 @@ function api_strcasecmp($string1, $string2, $language = null, $encoding = null)
  */
 function api_strcmp($string1, $string2, $language = null, $encoding = null)
 {
-    return strcmp($string1, $string2);
+    // compare() gives false when a string is not valid UTF-8
+    return (int) _api_get_collator($language)->compare($string1, $string2);
 }
 
 /**
@@ -1791,7 +1791,10 @@ function api_strcmp($string1, $string2, $language = null, $encoding = null)
  */
 function api_strnatcmp($string1, $string2, $language = null, $encoding = null)
 {
-    return strnatcmp($string1, $string2);
+    return (int) _api_get_collator($language, true)->compare(
+        _api_get_natural_sort_key($string1),
+        _api_get_natural_sort_key($string2)
+    );
 }
 
 /**
@@ -1814,7 +1817,7 @@ function api_strnatcmp($string1, $string2, $language = null, $encoding = null)
  */
 function api_natsort(&$array, $language = null, $encoding = null)
 {
-    return natsort($array);
+    return uasort($array, static fn ($a, $b): int => api_strnatcmp($a, $b, $language, $encoding));
 }
 
 /**
@@ -1830,7 +1833,7 @@ function api_natsort(&$array, $language = null, $encoding = null)
  */
 function api_natrsort(&$array, $language = null, $encoding = null)
 {
-    return uasort($array, '_api_strnatrcmp');
+    return uasort($array, static fn ($a, $b): int => api_strnatcmp($b, $a, $language, $encoding));
 }
 
 /**
@@ -2021,53 +2024,13 @@ function &_api_get_day_month_names($language = null)
  */
 function _api_get_person_name_convention($iso, $type)
 {
-    static $conventionsFormatted = null;
+    $convention = NameConventionHelper::getLanguageConvention((string) $iso);
 
-    if (null === $conventionsFormatted) {
-        $search1 = ['FIRST_NAME', 'LAST_NAME', 'TITLE'];
-        $replacement1 = ['%F', '%L', '%T'];
-        $search2 = ['first_name', 'last_name', 'title'];
-        $replacement2 = ['%f', '%l', '%t'];
-        $conventionsFormatted = [];
-        foreach (LanguageFixtures::getLanguages() as $language) {
-            $format = str_replace($search1, $replacement1, (string) $language['format']);
-            $format = _api_validate_person_name_format(
-                _api_clean_person_name(
-                    str_replace('%', ' %', str_ireplace($search2, $replacement2, $format))
-                )
-            );
-            $conventionsFormatted[$language['isocode']] = [
-                'format' => $format,
-                'sort_by' => 'last_name' !== strtolower((string) $language['sort_by']),
-            ];
-        }
-    }
-
-    // Exact isocode first, then the same code with '-' as separator, then the language part alone
-    // (or the first regional variant of it). Unknown languages use the safe defaults below.
-    $requested = str_replace('-', '_', (string) $iso);
-    $convention = $conventionsFormatted[$requested] ?? null;
-    if (null === $convention && '' !== $requested) {
-        $base = strtolower(explode('_', $requested)[0]);
-        $convention = $conventionsFormatted[$base] ?? null;
-        if (null === $convention) {
-            foreach ($conventionsFormatted as $code => $candidate) {
-                if (str_starts_with($code, $base.'_')) {
-                    $convention = $candidate;
-                    break;
-                }
-            }
-        }
-    }
-
-    switch ($type) {
-        case 'format':
-            return is_string($convention['format'] ?? null) ? $convention['format'] : '%t %f %l';
-        case 'sort_by':
-            return is_bool($convention['sort_by'] ?? null) ? $convention['sort_by'] : true;
-    }
-
-    return null;
+    return match ($type) {
+        'format' => $convention['format'],
+        'sort_by' => $convention['sort_by_first_name'],
+        default => null,
+    };
 }
 
 /**
@@ -2101,17 +2064,43 @@ function _api_clean_person_name($person_name)
 }
 
 /**
- * A reverse function from php-core function strnatcmp(),
- * performs string comparison in reverse natural (alpha-numerical) order.
+ * Gets the collator of a language, which compares strings by the rules of that language.
  *
- * @param string $string1 the first string
- * @param string $string2 the second string
- *
- * @return int returns 0 if $string1 = $string2; >0 if $string1 < $string2; <0 if $string1 > $string2
+ * @param string|null $language iso code, the language of the user by default
+ * @param bool        $natural  whether "9" comes before "10"
  */
-function _api_strnatrcmp($string1, $string2)
+function _api_get_collator(?string $language = null, bool $natural = false): Collator
 {
-    return strnatcmp($string2, $string1);
+    static $collators = [];
+
+    $language = $language ?: api_get_language_isocode();
+    $key = $language.($natural ? '#natural' : '');
+
+    if (!isset($collators[$key])) {
+        $collators[$key] = new Collator($language);
+        if ($natural) {
+            $collators[$key]->setAttribute(Collator::NUMERIC_COLLATION, Collator::ON);
+        }
+    }
+
+    return $collators[$key];
+}
+
+/**
+ * Prepares a string for the natural order of a collator, to keep two rules of strnatcmp().
+ *
+ * The spaces around the string don't count. The zeros that start the decimals do: a collator reads
+ * "7.05" as 7 and 5, after "7.4", so they become a character that sorts before any digit.
+ *
+ * @param string $string
+ */
+function _api_get_natural_sort_key($string): string
+{
+    return (string) preg_replace_callback(
+        '/(?<=\d[.,])0+/',
+        static fn (array $zeros): string => str_repeat('_', strlen($zeros[0])),
+        trim((string) $string)
+    );
 }
 
 /**

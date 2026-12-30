@@ -3,6 +3,9 @@
 {% block chamilo_head %}
     {{ parent() }}
     <link rel="stylesheet" href="{{ cssUrl }}">
+    {% if customCssUrl %}
+        <link rel="stylesheet" href="{{ customCssUrl }}">
+    {% endif %}
 {% endblock %}
 
 {% block content %}

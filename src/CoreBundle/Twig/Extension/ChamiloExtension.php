@@ -13,13 +13,18 @@ use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
 use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Helpers\ThemeHelper;
 use Chamilo\CoreBundle\Repository\Node\IllustrationRepository;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CoreBundle\Twig\SettingsHelper;
 use Security;
 use Sylius\Bundle\SettingsBundle\Model\SettingsInterface;
 use Symfony\Component\Routing\RouterInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFilter;
 use Twig\TwigFunction;
+
+use const ENT_QUOTES;
+use const ENT_SUBSTITUTE;
 
 /**
  * Extend Twig with specifics from Chamilo. For globals, look into TwigListener.php.
@@ -38,6 +43,8 @@ class ChamiloExtension extends AbstractExtension
         NameConventionHelper $nameConventionHelper,
         private readonly ThemeHelper $themeHelper,
         private readonly IsAllowedToEditHelper $isAllowedToEditHelper,
+        private readonly SettingsManager $settingsManager,
+        private readonly TranslatorInterface $translator,
     ) {
         $this->illustrationRepository = $illustrationRepository;
         $this->helper = $helper;
@@ -61,7 +68,7 @@ class ChamiloExtension extends AbstractExtension
             new TwigFilter('date_to_time_ago', 'Display::dateToStringAgoAndLongDate', ['is_safe' => ['html']]),
             new TwigFilter('api_get_configuration_value', 'api_get_configuration_value'),
             new TwigFilter('remove_xss', 'Security::remove_XSS'),
-            new TwigFilter('user_complete_name', 'UserManager::formatUserFullName'),
+            new TwigFilter('user_complete_name', $this->nameConventionHelper->getCompleteName(...)),
             new TwigFilter('user_complete_name_with_link', $this->completeUserNameWithLink(...)),
             new TwigFilter('illustration', $this->getIllustration(...)),
             new TwigFilter('api_get_setting', $this->getSettingsParameter(...)),
@@ -76,6 +83,11 @@ class ChamiloExtension extends AbstractExtension
             new TwigFunction('password_checker_js', $this->getPasswordCheckerJs(...), ['is_safe' => ['html']]),
             new TwigFunction('theme_asset', $this->getThemeAssetUrl(...)),
             new TwigFunction('theme_asset_link_tag', $this->getThemeAssetLinkTag(...), ['is_safe' => ['html']]),
+            new TwigFunction(
+                'theme_custom_css_link_tag',
+                $this->themeHelper->getCustomCssLinkTag(...),
+                ['is_safe' => ['html']]
+            ),
             new TwigFunction(
                 'theme_asset_script_tag',
                 $this->themeHelper->getThemeAssetScriptTag(...),
@@ -125,9 +137,9 @@ class ChamiloExtension extends AbstractExtension
     /**
      * Generates and returns JavaScript code for a password strength checker.
      */
-    public function getPasswordCheckerJs(string $passwordInputId): ?string
+    public function getPasswordCheckerJs(string $passwordInputId, string $nonce = ''): ?string
     {
-        $checkPass = api_get_setting('allow_strength_pass_checker');
+        $checkPass = $this->settingsManager->getSetting('allow_strength_pass_checker', true);
         $useStrengthPassChecker = 'true' === $checkPass;
 
         if (false === $useStrengthPassChecker) {
@@ -145,7 +157,7 @@ class ChamiloExtension extends AbstractExtension
                 'minChar' => $minRequirements['length'],
                 'pattern' => '.',
                 'helpText' => \sprintf(
-                    get_lang('Minimum %s characters in total'),
+                    $this->translator->trans('Minimum %s characters in total'),
                     $minRequirements['length']
                 ),
             ];
@@ -156,7 +168,7 @@ class ChamiloExtension extends AbstractExtension
                 'minChar' => $minRequirements['lowercase'],
                 'pattern' => '[a-z]',
                 'helpText' => \sprintf(
-                    get_lang('Minimum %s lowercase characters'),
+                    $this->translator->trans('Minimum %s lowercase characters'),
                     $minRequirements['lowercase']
                 ),
             ];
@@ -167,7 +179,7 @@ class ChamiloExtension extends AbstractExtension
                 'minChar' => $minRequirements['uppercase'],
                 'pattern' => '[A-Z]',
                 'helpText' => \sprintf(
-                    get_lang('Minimum %s uppercase characters'),
+                    $this->translator->trans('Minimum %s uppercase characters'),
                     $minRequirements['uppercase']
                 ),
             ];
@@ -178,7 +190,7 @@ class ChamiloExtension extends AbstractExtension
                 'minChar' => $minRequirements['numeric'],
                 'pattern' => '[0-9]',
                 'helpText' => \sprintf(
-                    get_lang('Minimum %s numerical (0-9) characters'),
+                    $this->translator->trans('Minimum %s numerical (0-9) characters'),
                     $minRequirements['numeric']
                 ),
             ];
@@ -189,14 +201,16 @@ class ChamiloExtension extends AbstractExtension
                 'minChar' => $minRequirements['specials'],
                 'pattern' => '[!"#$%&\'()*+,\-./\\\:;<=>?@[\]^_`{|}~]',
                 'helpText' => \sprintf(
-                    get_lang('Minimum %s special characters'),
+                    $this->translator->trans('Minimum %s special characters'),
                     $minRequirements['specials']
                 ),
             ];
         }
 
         // JS: count occurrences, show only unmet rules, hide initially and when all pass
-        return "<script>
+        $nonceAttribute = '' !== $nonce ? ' nonce="'.htmlspecialchars($nonce, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8').'"' : '';
+
+        return '<script'.$nonceAttribute.">
             (function($) {
               $.fn.passwordCheckerChange = function(options) {
                 var settings = $.extend({ rules: [] }, options);

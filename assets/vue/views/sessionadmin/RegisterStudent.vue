@@ -2,15 +2,15 @@
   <div class="p-6 space-y-6">
     <Card>
       <template #header>
-        <div class="relative w-full rounded-t-xl bg-gray-100 overflow-hidden">
+        <div class="relative w-full rounded-t-xl bg-gray-20 overflow-hidden">
           <div
             v-if="isFetching"
-            class="w-full h-36 sm:h-44 md:h-52 lg:h-60 animate-pulse bg-gray-200"
+            class="w-full h-36 sm:h-44 md:h-52 lg:h-60 animate-pulse bg-gray-25"
             aria-hidden="true"
           />
           <div
             v-else-if="hasRealBanner && !imgLoaded"
-            class="w-full h-36 sm:h-44 md:h-52 lg:h-60 animate-pulse bg-gray-200"
+            class="w-full h-36 sm:h-44 md:h-52 lg:h-60 animate-pulse bg-gray-25"
             aria-hidden="true"
           />
           <img
@@ -31,7 +31,7 @@
 
       <template #title>
         <h2 class="text-2xl font-semibold text-gray-90">{{ course.title }}</h2>
-        <p class="text-sm text-gray-50">{{ course.code }}</p>
+        <p class="text-sm text-gray-90">{{ course.code }}</p>
         <hr class="mt-4 border-gray-20" />
       </template>
 
@@ -51,7 +51,7 @@
               v-html="displayTranslatedHtml(item.title)"
             ></h4>
             <div
-              class="text-gray-50"
+              class="text-gray-90"
               dir="auto"
               v-html="displayTranslatedHtml(item.content)"
             ></div>
@@ -64,30 +64,32 @@
       <h3 class="text-lg font-medium">{{ t("Search student") }}</h3>
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <InputText
+        <BaseInputText
+          id="register-student-lastname"
           v-model="form.lastname"
-          :placeholder="t('Last name')"
-          class="w-full"
+          :label="t('Last name')"
           name="lastname"
         />
-        <InputText
+        <BaseInputText
+          id="register-student-firstname"
           v-model="form.firstname"
-          :placeholder="t('First name')"
-          class="w-full"
+          :label="t('First name')"
           name="firstname"
         />
-        <InputText
+        <BaseInputText
           v-if="extraFieldKey"
+          id="register-student-extra-field"
           v-model="dynamicExtraField"
-          :placeholder="extraFieldKey"
-          class="w-full"
+          :label="extraFieldKey"
+          :name="extraFieldKey"
         />
       </div>
 
-      <div class="flex items-center gap-4 pt-2">
-        <Button
+      <div class="flex items-center gap-4">
+        <BaseButton
           :label="t('Search student')"
-          icon="mdi mdi-magnify"
+          icon="search"
+          type="primary"
           @click="searchStudent"
         />
         <BaseButton
@@ -100,7 +102,7 @@
 
       <p
         v-if="platformSessionAdminAccessAllUrls"
-        class="text-gray-600 text-sm"
+        class="text-gray-90 text-sm"
       >
         {{
           t(
@@ -110,7 +112,7 @@
       </p>
       <div
         v-if="matches.length"
-        class="mt-6 border-t pt-4"
+        class="mt-6 border-t border-gray-25 pt-4"
       >
         <h4 class="font-medium text-gray-90">{{ t("Matching students") }} ({{ matches.length }})</h4>
         <table class="min-w-full text-sm mt-4 border border-gray-25 rounded">
@@ -142,17 +144,16 @@
                 {{ user.username }}
               </td>
               <td class="px-4 py-2">
-                <span
-                  :class="user.isActive ? 'text-success' : 'text-danger'"
-                  class="font-semibold"
-                >
-                  {{ user.isActive ? t("Active") : t("Inactive") }}
-                </span>
+                <BaseTag
+                  :label="user.isActive ? t('Active') : t('Inactive')"
+                  :type="user.isActive ? 'success' : 'danger'"
+                />
               </td>
               <td class="px-4 py-2">
-                <span :class="user.hasLocalAccess ? 'text-green-600' : 'text-yellow-600'">
-                  {{ user.hasLocalAccess ? t("Local user") : t("External user") }}
-                </span>
+                <BaseTag
+                  :label="user.hasLocalAccess ? t('Local user') : t('External user')"
+                  :type="user.hasLocalAccess ? 'success' : 'warning'"
+                />
               </td>
               <td
                 v-if="tempPasswordEnabled"
@@ -177,18 +178,20 @@
                 />
               </td>
               <td class="px-4 py-2 text-end">
-                <Button
+                <BaseButton
                   v-if="user.existingSessionId"
-                  icon="mdi mdi-send"
-                  size="small"
                   :label="t('Resend invitation')"
+                  icon="send"
+                  size="small"
+                  type="primary"
                   @click="resendInvitationTo(user)"
                 />
-                <Button
+                <BaseButton
                   v-else
-                  icon="mdi mdi-send"
-                  size="small"
                   :label="t('Send course invitation')"
+                  icon="send"
+                  size="small"
+                  type="primary"
                   @click="sendCourseTo(user)"
                 />
               </td>
@@ -197,73 +200,67 @@
         </table>
       </div>
 
-      <Message
+      <BaseMessage
         v-else-if="searchAttempted"
-        severity="error"
+        type="danger"
       >
         {{ t("User not found") }}
-      </Message>
+      </BaseMessage>
     </div>
 
-    <Dialog
-      v-model:visible="showCreateModal"
-      modal
-      :header="t('Create new user')"
+    <BaseDialog
+      v-model:is-visible="showCreateModal"
+      :title="t('Create new user')"
       :style="{ width: '30rem' }"
     >
-      <div class="space-y-4">
-        <InputText
-          v-model="createForm.firstname"
-          :placeholder="t('First name')"
-          class="w-full"
+      <BaseInputText
+        id="register-student-create-firstname"
+        v-model="createForm.firstname"
+        :label="t('First name')"
+        name="create_firstname"
+      />
+      <BaseInputText
+        id="register-student-create-lastname"
+        v-model="createForm.lastname"
+        :label="t('Last name')"
+        name="create_lastname"
+      />
+      <BaseInputText
+        id="register-student-create-email"
+        v-model="createForm.email"
+        :label="t('E-mail')"
+        name="create_email"
+      />
+      <BaseInputText
+        id="register-student-create-password"
+        v-model="createForm.password"
+        :label="t('Password (leave blank to auto)')"
+        name="create_password"
+      />
+      <BaseInputText
+        v-if="extraFieldKey"
+        id="register-student-create-extra-field"
+        v-model="createForm[extraFieldKey]"
+        :label="extraFieldKey"
+        :name="`create_${extraFieldKey}`"
+      />
+      <BaseCheckbox
+        id="register-student-create-send-email"
+        v-model="createForm.sendEmail"
+        :label="t('Send access details to user by email')"
+        name="create_send_email"
+      />
+
+      <template #footer>
+        <BaseButton
+          :disabled="createLoading"
+          :label="t('Save')"
+          icon="save"
+          type="success"
+          @click="handleCreateUser"
         />
-        <InputText
-          v-model="createForm.lastname"
-          :placeholder="t('Last name')"
-          class="w-full"
-        />
-        <InputText
-          v-model="createForm.email"
-          type="email"
-          :placeholder="t('E-mail')"
-          class="w-full"
-        />
-        <InputText
-          v-model="createForm.password"
-          :placeholder="t('Password (leave blank to auto)')"
-          class="col-span-2"
-        />
-        <InputText
-          v-if="extraFieldKey"
-          v-model="createForm[extraFieldKey]"
-          :placeholder="extraFieldKey"
-          class="w-full"
-        />
-        <div class="flex items-center gap-2">
-          <Checkbox
-            v-model="createForm.sendEmail"
-            :binary="true"
-          />
-          <span>{{ t("Send access details to user by email") }}</span>
-        </div>
-        <div class="flex justify-end gap-2">
-          <BaseButton
-            icon="close"
-            text
-            :label="t('Cancel')"
-            type="danger"
-            @click="showCreateModal = false"
-          />
-          <BaseButton
-            icon="save"
-            :label="t('Save')"
-            :disabled="createLoading"
-            type="success"
-            @click="handleCreateUser"
-          />
-        </div>
-      </div>
-    </Dialog>
+      </template>
+    </BaseDialog>
   </div>
 </template>
 
@@ -272,12 +269,12 @@ import { computed, ref, watch } from "vue"
 import { useRoute } from "vue-router"
 import { useI18n } from "vue-i18n"
 import Card from "primevue/card"
-import InputText from "primevue/inputtext"
-import Button from "primevue/button"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
-import Dialog from "primevue/dialog"
-import Message from "primevue/message"
-import Checkbox from "primevue/checkbox"
+import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
+import BaseDialog from "../../components/basecomponents/BaseDialog.vue"
+import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import userService from "../../services/userService"
 import courseService from "../../services/courseService"
 import sessionService from "../../services/sessionService"
@@ -441,7 +438,7 @@ async function sendCourseTo(user) {
   oneWeekLater.setDate(today.getDate() + 7)
 
   const payload = {
-    title: `${user.lastname} ${user.firstname} (${user.extra?.[extraFieldKey] || dynamicExtraField.value}) ${course.value.title}`,
+    title: `${user.lastname} ${user.firstname} ${course.value.title}`,
     accessStartDate: today.toISOString(),
     accessEndDate: oneWeekLater.toISOString(),
     displayStartDate: today.toISOString(),

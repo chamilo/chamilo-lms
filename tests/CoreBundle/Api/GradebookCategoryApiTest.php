@@ -10,6 +10,7 @@ use ApiPlatform\Symfony\Bundle\Test\Client;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\GradebookCategory;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Enums\GradebookCalculationMode;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
@@ -260,5 +261,85 @@ final class GradebookCategoryApiTest extends AbstractApiTest
         $this->categoryAction($client, $ctx['otherCourse'], $token, ['action' => 'initialize']);
 
         $this->assertResponseStatusCodeSame(403);
+    }
+
+    /**
+     * @return array{client: Client, rootId: int, childId: int}
+     */
+    private function categoryTree(array $ctx): array
+    {
+        $client = $this->client($ctx['teacher']);
+        $token = $this->overview($client, $ctx['course'])['csrfToken'];
+        $rootId = $this->categoryAction($client, $ctx['course'], $token, ['action' => 'initialize'])['categoryId'];
+        $childId = $this->categoryAction($client, $ctx['course'], $token, ['action' => 'create', 'title' => 'Unit 1', 'weight' => 40])['categoryId'];
+
+        return ['client' => $client, 'rootId' => $rootId, 'childId' => $childId];
+    }
+
+    private function lockCategory(int $id): void
+    {
+        $this->freshCategory($id)->setLocked(1);
+        $this->getEntityManager()->flush();
+    }
+
+    /**
+     * @param array<string, mixed> $json
+     */
+    private function genericRequest(Client $client, string $method, Course $course, int $categoryId, array $json = []): void
+    {
+        $this->gbSelectClient($client);
+        $client->request(
+            $method,
+            '/api/gradebook_categories/'.$categoryId.$this->query($course),
+            [] === $json ? [] : ['headers' => ['Content-Type' => 'application/merge-patch+json'], 'json' => $json],
+        );
+    }
+
+    /**
+     * A locked gradebook is final: the category actions refuse the teacher, so the generic operations must too.
+     */
+    public function testTeacherCannotChangeALockedCategoryWithTheGenericOperations(): void
+    {
+        $ctx = $this->bootstrap('locked');
+        $tree = $this->categoryTree($ctx);
+        $this->lockCategory($tree['childId']);
+
+        $this->genericRequest($tree['client'], 'PATCH', $ctx['course'], $tree['childId'], ['calculationMode' => 'points_sum']);
+        $this->assertResponseStatusCodeSame(403);
+        $this->assertSame(GradebookCalculationMode::WEIGHTED_AVERAGE, $this->freshCategory($tree['childId'])->getCalculationMode());
+
+        $this->genericRequest($tree['client'], 'DELETE', $ctx['course'], $tree['childId']);
+        $this->assertResponseStatusCodeSame(403);
+        $this->assertNotNull($this->freshCategory($tree['childId']));
+    }
+
+    public function testAdministratorCanStillChangeALockedCategory(): void
+    {
+        $ctx = $this->bootstrap('locked_admin');
+        $tree = $this->categoryTree($ctx);
+        $this->lockCategory($tree['childId']);
+
+        $admin = $this->getClientWithGuiCredentials('admin', 'admin');
+        $this->genericRequest($admin, 'PATCH', $ctx['course'], $tree['childId'], ['calculationMode' => 'points_sum']);
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSame(GradebookCalculationMode::POINTS_SUM, $this->freshCategory($tree['childId'])->getCalculationMode());
+    }
+
+    /**
+     * Deleting the root category removes the whole gradebook, scores included.
+     */
+    public function testTheRootCategoryCannotBeDeletedWithTheGenericOperation(): void
+    {
+        $ctx = $this->bootstrap('root');
+        $tree = $this->categoryTree($ctx);
+
+        $this->genericRequest($tree['client'], 'DELETE', $ctx['course'], $tree['rootId']);
+        $this->assertResponseStatusCodeSame(403);
+        $this->assertNotNull($this->freshCategory($tree['rootId']));
+
+        $this->genericRequest($tree['client'], 'DELETE', $ctx['course'], $tree['childId']);
+        $this->assertResponseStatusCodeSame(204);
+        $this->assertNull($this->freshCategory($tree['childId']));
     }
 }

@@ -13,18 +13,15 @@
       name="document_format"
     />
 
-    <details
-      v-if="canManage"
-      class="rounded border border-gray-300 p-3"
-    >
+    <details v-if="canManage">
       <summary class="cursor-pointer font-semibold">{{ t("Alternative formats") }}</summary>
       <div class="mt-3 space-y-3">
-        <p class="text-sm text-gray-500">
+        <p class="text-sm text-gray-90">
           {{ t("Upload another version of this media file. The original file will be kept.") }}
         </p>
         <ul
           v-if="formats.length"
-          class="divide-y divide-gray-200"
+          class="divide-y divide-gray-25"
         >
           <li
             v-for="format in formats"
@@ -33,7 +30,7 @@
           >
             <div class="min-w-0 flex-1">
               <p class="break-words font-medium">{{ format.label }}</p>
-              <p class="break-words text-sm text-gray-500">{{ format.name }} · {{ formatSize(format.size) }}</p>
+              <p class="break-words text-sm text-gray-90">{{ format.name }} · {{ formatSize(format.size) }}</p>
             </div>
             <BaseButton
               :disabled="busy"
@@ -122,11 +119,13 @@ const options = computed(() =>
 )
 const acceptedExtensions = computed(() => {
   const family = String(source.value?.mimeType || "").split("/")[0]
-  return {
-    image: ".jpg,.jpeg,.png,.gif,.webp",
-    video: ".mp4,.m4v,.webm,.ogv",
-    audio: ".mp3,.m4a,.mp4,.ogg,.oga,.opus,.wav,.flac,.webm",
-  }[family] || ""
+  return (
+    {
+      image: ".jpg,.jpeg,.png,.gif,.webp",
+      video: ".mp4,.m4v,.webm,.ogv",
+      audio: ".mp3,.m4a,.mp4,.ogg,.oga,.opus,.wav,.flac,.webm",
+    }[family] || ""
+  )
 })
 
 function formatSize(size) {
@@ -156,16 +155,20 @@ async function load() {
   }
 }
 
-watch([() => props.documentId, context], async () => {
-  ++generation
-  clear()
-  try {
-    await load()
-  } catch (error) {
-    console.warn("[DocumentFormats] Unable to load alternative formats", error)
-    notification.showErrorNotification(error)
-  }
-}, { immediate: true })
+watch(
+  [() => props.documentId, context],
+  async () => {
+    ++generation
+    clear()
+    try {
+      await load()
+    } catch (error) {
+      console.warn("[DocumentFormats] Unable to load alternative formats", error)
+      notification.showErrorNotification(error)
+    }
+  },
+  { immediate: true },
+)
 
 watch([selectedId, source, formats], () => {
   const selected = formats.value.find((format) => format.id === selectedId.value)
@@ -200,7 +203,8 @@ function confirmDelete(format) {
   const currentContext = context.value
   requireConfirmation({
     accept: async () => {
-      if (busy.value || !canManage.value || currentEndpoint !== endpoint.value || currentContext !== context.value) return
+      if (busy.value || !canManage.value || currentEndpoint !== endpoint.value || currentContext !== context.value)
+        return
       busy.value = true
       try {
         await baseService.delete(`${currentEndpoint}/${format.id}`, { params: currentContext })

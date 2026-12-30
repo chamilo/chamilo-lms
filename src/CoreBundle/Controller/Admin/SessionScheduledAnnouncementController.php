@@ -242,9 +242,10 @@ final class SessionScheduledAnnouncementController extends AbstractController
             if (null !== $attachmentField && ($file instanceof UploadedFile || '1' === $data->getString('removeAttachment'))) {
                 $db->delete('extra_field_values', ['item_id' => $id, 'field_id' => $attachmentField->getId()]);
                 if ($file instanceof UploadedFile) {
-                    $name = preg_replace('/[^a-zA-Z0-9._-]/', '_', basename($file->getClientOriginalName()));
-                    $name = substr($name ?: 'attachment', -180);
-                    $asset = (new Asset())->setCategory(Asset::EXTRA_FIELD)->setTitle($name)->setFile($file);
+                    $name = $this->attachmentName($file->getClientOriginalName());
+                    // Vich uses the title as the physical filename. Never reuse another asset's path.
+                    $asset = (new Asset())->setCategory(Asset::EXTRA_FIELD);
+                    $asset->setTitle($asset->getId()->toRfc4122().'-'.$name)->setFile($file);
                     $value = (new ExtraFieldValues())->setField($attachmentField)->setItemId($id)->setFieldValue('1')->setAsset($asset);
                     $this->em->persist($asset);
                     $this->em->persist($value);
@@ -285,7 +286,7 @@ final class SessionScheduledAnnouncementController extends AbstractController
                 $asset = $value->getAsset();
                 $url = $this->assets->getAssetUrl($asset);
                 if (str_starts_with($url, '/') && !str_starts_with($url, '//')) {
-                    $attachment = ['name' => $asset->getTitle(), 'url' => $url];
+                    $attachment = ['name' => $this->attachmentName($asset->getOriginalName() ?: ($asset->getTitle() ?? '')), 'url' => $url];
                 }
             }
         }
@@ -293,6 +294,13 @@ final class SessionScheduledAnnouncementController extends AbstractController
         $copy = null === $coach ? null : $this->em->getRepository(ExtraFieldValues::class)->findOneBy(['field' => $coach, 'itemId' => (int) $row['id']]);
 
         return ['id' => (int) $row['id'], 'subject' => $row['subject'], 'message' => (string) Security::remove_XSS($row['message'], COURSEMANAGER), 'mode' => $relative ? 'enrollment' : 'fixed', 'date' => $relative ? null : $this->iso(new DateTimeImmutable($row['date'], new DateTimeZone('UTC'))), 'days' => $relative ? (int) $row['delay_days'] : 0, 'sent' => !$relative && (bool) $row['sent'], 'delivered' => $relative ? (int) $row['delivered'] : null, 'unresolved' => $relative ? (int) $row['unresolved'] : null, 'attachment' => $attachment, 'coachCopy' => '1' === $copy?->getFieldValue()];
+    }
+
+    private function attachmentName(string $name): string
+    {
+        $name = preg_replace('/[^a-zA-Z0-9._-]/', '_', basename($name));
+
+        return substr($name ?: 'attachment', -180);
     }
 
     private function iso(?DateTimeInterface $date): ?string

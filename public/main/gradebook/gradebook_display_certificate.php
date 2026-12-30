@@ -500,7 +500,7 @@ foreach ($certificate_list as $index => $value) {
     );
 
     if (empty($list)) {
-        echo '<div class="p-4 sm:p-6 text-sm text-gray-60">'.get_lang('No results available').'</div>';
+        echo '<div class="p-4 sm:p-6 text-sm text-gray-90">'.get_lang('No results available').'</div>';
         echo '</div>';
         continue;
     }
@@ -512,8 +512,8 @@ foreach ($certificate_list as $index => $value) {
 
         // Left info
         echo '<div class="flex flex-col sm:flex-row sm:items-center gap-4 text-sm">';
-        echo '<div><span class="text-gray-60">'.get_lang('Score').' :</span> <span class="font-medium">'.$valueCertificate['score_certificate'].'</span></div>';
-        echo '<div><span class="text-gray-60">'.get_lang('Date').' :</span> <span class="font-medium">'.api_convert_and_format_date($valueCertificate['created_at']).'</span></div>';
+        echo '<div><span class="text-gray-90">'.get_lang('Score').' :</span> <span class="font-medium">'.$valueCertificate['score_certificate'].'</span></div>';
+        echo '<div><span class="text-gray-90">'.get_lang('Date').' :</span> <span class="font-medium">'.api_convert_and_format_date($valueCertificate['created_at']).'</span></div>';
         echo '</div>';
 
         // Right actions

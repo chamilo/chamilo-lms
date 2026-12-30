@@ -10,27 +10,23 @@ use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Helpers\CourseHelper;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
+use Chamilo\CoreBundle\Service\Resource\ResourceHistoryService;
 use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Repository\CDocumentRepository;
 use DateTime;
+use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
+use League\Flysystem\FilesystemException;
 use RuntimeException;
-use Symfony\Component\HttpFoundation\File\Exception\FileException;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
-use Symfony\Component\HttpKernel\KernelInterface;
 use Throwable;
+
+use const PATHINFO_EXTENSION;
 
 class ReplaceDocumentFileAction extends BaseResourceFileAction
 {
-    private string $uploadBasePath;
-
-    public function __construct(KernelInterface $kernel)
-    {
-        $this->uploadBasePath = $kernel->getProjectDir().'/var/upload/resource';
-    }
-
     public function __invoke(
         CDocument $document,
         Request $request,
@@ -38,7 +34,8 @@ class ReplaceDocumentFileAction extends BaseResourceFileAction
         EntityManagerInterface $em,
         CourseRepository $courseRepository,
         CDocumentRepository $documentRepository,
-        CourseHelper $courseHelper
+        CourseHelper $courseHelper,
+        ResourceHistoryService $history,
     ): Response {
         $uploadedFile = $request->files->get('file');
         if (!$uploadedFile) {
@@ -86,22 +83,30 @@ class ReplaceDocumentFileAction extends BaseResourceFileAction
         if ('' === $rel) {
             throw new BadRequestHttpException('File path could not be resolved.');
         }
-        $filePath = $this->uploadBasePath.$rel;
 
-        $this->prepareDirectory($filePath);
+        $stream = fopen($uploadedFile->getPathname(), 'r');
+        if (false === $stream) {
+            throw new RuntimeException('The uploaded file could not be read.');
+        }
+
+        // Only HTML documents keep versions, as in the editor.
+        $isHtml = static fn (string $name): bool => \in_array(strtolower(pathinfo($name, PATHINFO_EXTENSION)), ['html', 'htm'], true);
+        $before = 'file' === $document->getFiletype()
+            && $isHtml((string) $uploadedFile->getClientOriginalName())
+            && ('text/html' === $resourceFile->getMimeType() || $isHtml((string) $resourceFile->getOriginalName()))
+            && $resourceNodeRepository->getFileSystem()->fileExists($rel) ? $resourceNodeRepository->getFileSystem()->read($rel) : false;
 
         try {
-            $uploadedFile->move(\dirname($filePath), basename($filePath));
-        } catch (FileException $e) {
-            throw new BadRequestHttpException(\sprintf('Failed to move the file: %s', $e->getMessage()));
+            $resourceNodeRepository->getFileSystem()->writeStream($rel, $stream);
+        } catch (FilesystemException $e) {
+            throw new BadRequestHttpException(\sprintf('Failed to store the file: %s', $e->getMessage()));
+        } finally {
+            if (\is_resource($stream)) {
+                fclose($stream);
+            }
         }
 
-        if (!file_exists($filePath)) {
-            throw new RuntimeException('The moved file does not exist at the expected location.');
-        }
-
-        $fileSize = (int) filesize($filePath);
-        $resourceFile->setSize($fileSize);
+        $resourceFile->setSize($newBytes);
         $newFileName = (string) $uploadedFile->getClientOriginalName();
         $document->setTitle($newFileName);
         $resourceNode->setTitle($newFileName);
@@ -109,29 +114,17 @@ class ReplaceDocumentFileAction extends BaseResourceFileAction
         $resourceFile->setOriginalName($newFileName);
         $resourceNode->setUpdatedAt(new DateTime());
 
-        $em->persist($document);
-        $em->persist($resourceNode);
-        $em->persist($resourceFile);
-        $em->flush();
+        $em->wrapInTransaction(static function () use ($em, $document, $resourceNode, $resourceFile, $resourceNodeRepository, $rel, $before, $history): void {
+            $em->persist($document);
+            $em->persist($resourceNode);
+            $em->persist($resourceFile);
+            $after = false !== $before ? $resourceNodeRepository->getFileSystem()->read($rel) : false;
+            if (false !== $before && false !== $after) {
+                $em->lock($resourceNode, LockMode::PESSIMISTIC_WRITE);
+                $history->record($resourceNode, $resourceFile, $before, $after, 'replace');
+            }
+        });
 
         return new Response('Document replaced successfully.', Response::HTTP_OK);
-    }
-
-    /**
-     * Prepares the directory to ensure it exists and is writable.
-     */
-    protected function prepareDirectory(string $filePath): void
-    {
-        $directory = \dirname($filePath);
-
-        if (!is_dir($directory)) {
-            if (!mkdir($directory, 0775, true) && !is_dir($directory)) {
-                throw new RuntimeException(\sprintf('Unable to create directory "%s".', $directory));
-            }
-        }
-
-        if (!is_writable($directory)) {
-            throw new RuntimeException(\sprintf('Directory "%s" is not writable.', $directory));
-        }
     }
 }

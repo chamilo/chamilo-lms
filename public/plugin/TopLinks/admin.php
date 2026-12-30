@@ -87,7 +87,7 @@ function toplinks_header(string $title, string $description, string $backUrl): s
                 <div>
                     <p class="mb-2 text-caption font-semibold uppercase tracking-wide text-primary">'.toplinks_escape(get_lang('Plugin')).'</p>
                     <h2 class="mb-2 text-2xl font-bold text-gray-90">'.toplinks_escape($title).'</h2>
-                    <p class="max-w-3xl text-body-2 text-gray-50">'.toplinks_escape($description).'</p>
+                    <p class="max-w-3xl text-body-2 text-gray-90">'.toplinks_escape($description).'</p>
                 </div>
                 <a class="inline-flex items-center justify-center rounded-lg border border-gray-25 bg-white px-4 py-2 text-body-2 font-semibold text-gray-90 hover:border-primary hover:text-primary"
                    href="'.toplinks_escape($backUrl).'">
@@ -104,7 +104,7 @@ function toplinks_empty_state(string $addUrl): string
         <section class="rounded-2xl border border-gray-25 bg-white p-8 text-center shadow-sm">
             <span class="mdi mdi-link-variant ch-tool-icon-gradient mb-3 inline-block text-5xl"></span>
             <h3 class="mb-2 text-xl font-bold text-gray-90">'.toplinks_escape(toplinks_lang('NoData')).'</h3>
-            <p class="mb-5 text-body-2 text-gray-50">'.toplinks_escape(toplinks_lang('CreateTopLinksEmpty')).'</p>
+            <p class="mb-5 text-body-2 text-gray-90">'.toplinks_escape(toplinks_lang('CreateTopLinksEmpty')).'</p>
             <a class="inline-flex items-center rounded-lg bg-primary px-4 py-2 text-body-2 font-semibold !text-white hover:opacity-90"
                href="'.toplinks_escape($addUrl).'">
                 <span class="mdi mdi-plus-box me-2"></span>'.toplinks_escape(toplinks_lang('AddLink')).'
@@ -121,7 +121,7 @@ function toplinks_render_list(array $links, string $pageBaseUrl, TopLinksPlugin 
         <div class="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
             <div>
                 <h3 class="text-xl font-bold text-gray-90">'.toplinks_escape(toplinks_lang('Links')).'</h3>
-                <p class="text-body-2 text-gray-50">'.toplinks_escape(toplinks_lang('ManageTopLinks')).'</p>
+                <p class="text-body-2 text-gray-90">'.toplinks_escape(toplinks_lang('ManageTopLinks')).'</p>
             </div>
             <a class="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-body-2 font-semibold !text-white hover:opacity-90"
                href="'.toplinks_escape($addUrl).'">
@@ -167,7 +167,7 @@ function toplinks_render_list(array $links, string $pageBaseUrl, TopLinksPlugin 
             ';
         } else {
             $replicateAction = '
-                <span class="inline-flex items-center rounded-lg border border-gray-25 bg-gray-15 px-3 py-2 text-caption font-semibold text-gray-50">
+                <span class="inline-flex items-center rounded-lg border border-gray-25 bg-gray-15 px-3 py-2 text-caption font-semibold text-gray-90">
                     <span class="mdi mdi-check-circle me-2"></span>'.toplinks_escape(toplinks_lang('AlreadyReplicatedInAllCourses')).'
                 </span>
             ';

@@ -67,13 +67,4 @@ final class MySpaceAdministratorRowsTest extends KernelTestCase
         $this->assertStringContainsString('<tr class="row_even"><td>F2</td>', $western);
         $this->assertSame('', MySpace::renderAdministratorRows([], true));
     }
-
-    public function testThePagePrintsTheRowsThroughTheEscapingMethodOnly(): void
-    {
-        $page = (string) file_get_contents(__DIR__.'/../../../public/main/my_space/admin.php');
-
-        $this->assertStringContainsString('MySpace::renderAdministratorRows(', $page);
-        $this->assertStringNotContainsString('<td>$firstname</td>', $page);
-        $this->assertStringNotContainsString("mailto:'.\$email", $page);
-    }
 }

@@ -42,4 +42,58 @@ class MailTemplate
 
     #[ORM\Column(name: '`system`', type: 'integer', nullable: false, options: ['default' => 0])]
     protected int $system;
+
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
+
+    public function getTitle(): string
+    {
+        return $this->title;
+    }
+
+    public function getTemplate(): string
+    {
+        return $this->template ?? '';
+    }
+
+    public function getType(): string
+    {
+        return $this->type;
+    }
+
+    public function isDefaultTemplate(): bool
+    {
+        return $this->defaultTemplate;
+    }
+
+    public function setDefaultTemplate(bool $default): self
+    {
+        $this->defaultTemplate = $default;
+
+        return $this;
+    }
+
+    public function initialize(User $author, AccessUrl $url): self
+    {
+        $this->author = $author;
+        $this->url = $url;
+        $this->system = 0;
+        $this->defaultTemplate = false;
+
+        return $this;
+    }
+
+    public function updateContent(string $title, string $type, string $content): self
+    {
+        if (isset($this->type) && $this->type !== $type) {
+            $this->defaultTemplate = false;
+        }
+        $this->title = $title;
+        $this->type = $type;
+        $this->template = $content;
+
+        return $this;
+    }
 }

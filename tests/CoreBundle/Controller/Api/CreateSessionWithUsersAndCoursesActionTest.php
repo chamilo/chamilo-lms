@@ -11,7 +11,7 @@ use Chamilo\CoreBundle\Entity\GradebookCategory;
 use Chamilo\CoreBundle\Entity\GradebookLink;
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\State\Gradebook\GradebookLinkResourceResolver;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
+use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 
@@ -32,7 +32,7 @@ class CreateSessionWithUsersAndCoursesActionTest extends AbstractApiTest
         $root = $this->createBaseCategory($course, 'Root category', null);
         $child = $this->createBaseCategory($course, 'Child category', $root);
         $em = $this->getEntityManager();
-        $assignment = (new CStudentPublication())
+        $assignment = (new CAssignment())
             ->setTitle('Base gradebook assignment')
             ->setUser($this->getAdmin())
             ->setCreator($this->getAdmin())
@@ -42,7 +42,7 @@ class CreateSessionWithUsersAndCoursesActionTest extends AbstractApiTest
         $em->persist($assignment);
         $em->flush();
         $link = (new GradebookLink())
-            ->setType(GradebookLinkResourceResolver::LINK_STUDENT_PUBLICATION)
+            ->setType(GradebookLinkResourceResolver::LINK_ASSIGNMENT)
             ->setCourse($course)
             ->setCategory($child)
             ->setResourceNode($assignment->getResourceNode())
@@ -83,7 +83,7 @@ class CreateSessionWithUsersAndCoursesActionTest extends AbstractApiTest
         $this->assertNotNull($sessionChild);
         $this->assertNull($sessionRoot->getParent());
         $this->assertSame($sessionRoot->getId(), $sessionChild->getParent()?->getId());
-        $copies = $em->getRepository(CStudentPublication::class)->findBy(['publicationParent' => $sourceId, 'filetype' => 'folder']);
+        $copies = $em->getRepository(CAssignment::class)->findBy(['publicationParent' => $sourceId, 'filetype' => 'folder']);
         self::assertCount(1, $copies);
         $copy = $copies[0];
         self::assertSame($sessionId, $copy->getFirstResourceLink()->getSession()?->getId());

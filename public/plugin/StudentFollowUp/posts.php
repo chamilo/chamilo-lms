@@ -38,7 +38,6 @@ $pageSize = StudentFollowUpPlugin::getPageSize();
 
 $qb
     ->select('p')
-    ->distinct()
     ->from(CarePost::class, 'p')
     ->andWhere('IDENTITY(p.user) = :studentId')
     ->setParameter('studentId', $studentId)

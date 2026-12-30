@@ -13,15 +13,13 @@
         <div class="flex items-center gap-2">
           <span>{{ data.title }}</span>
 
-          <span
+          <BaseTag
             v-if="data.ai_assisted"
-            class="inline-flex items-center gap-1 rounded-full border border-gray-300 bg-gray-10 px-2 py-[2px] text-xs text-gray-700"
-            title="AI-assisted"
-            aria-label="AI-assisted"
-          >
-            <span aria-hidden="true">🤖</span>
-            <span class="font-semibold">AI</span>
-          </span>
+            :title="t('AI-assisted')"
+            icon="robot"
+            label="AI"
+            type="info"
+          />
         </div>
       </template>
     </Column>
@@ -78,6 +76,7 @@ import { useI18n } from "vue-i18n"
 import Column from "primevue/column"
 import BaseButton from "../basecomponents/BaseButton.vue"
 import BaseTable from "../basecomponents/BaseTable.vue"
+import BaseTag from "../basecomponents/BaseTag.vue"
 import DOMPurify from "dompurify"
 
 const { t } = useI18n()

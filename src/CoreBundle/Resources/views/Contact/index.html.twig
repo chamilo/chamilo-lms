@@ -2,12 +2,20 @@
 
 {% extends "@ChamiloCore/Layout/layout_one_col.html.twig" %}
 
+{% macro field(field) %}
+    <div class="field">
+        {{ form_label(field) }}
+        {{ form_widget(field, {'attr': {'class': 'p-inputtext p-component p-variant-filled p-filled' ~ (field.vars.valid ? '' : ' p-invalid')}}) }}
+        {{ form_errors(field) }}
+    </div>
+{% endmacro %}
+
 {% block content %}
     <section id="contact-us" class="py-8">
         <div class="mx-auto w-full">
             <h2 class="text-2xl font-semibold text-center mb-6">{{ "Contact Us"|get_lang }}</h2>
 
-            {{ form_start(form, {'attr': {'class': 'bg-white shadow-md rounded px-8 pt-6 pb-8 mb-4'}}) }}
+            {{ form_start(form, {'attr': {'class': 'filled-fields bg-white shadow-md rounded px-8 pt-6 pb-8 mb-4'}}) }}
 
             {% for message in app.flashes('success') %}
                 <div class="alert alert-success">
@@ -15,38 +23,12 @@
                 </div>
             {% endfor %}
 
-            <div class="mb-4">
-                {{ form_label(form.category) }}
-                {{ form_widget(form.category, {'attr': {'class': 'shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline'}}) }}
-            </div>
+            {% for field in [form.category, form.firstName, form.lastName, form.email, form.subject, form.message] %}
+                {{ _self.field(field) }}
+            {% endfor %}
 
-            <div class="mb-4">
-                {{ form_label(form.firstName) }}
-                {{ form_widget(form.firstName, {'attr': {'class': 'shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline'}}) }}
-            </div>
-
-            <div class="mb-4">
-                {{ form_label(form.lastName) }}
-                {{ form_widget(form.lastName, {'attr': {'class': 'shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline'}}) }}
-            </div>
-
-            <div class="mb-4">
-                {{ form_label(form.email) }}
-                {{ form_widget(form.email, {'attr': {'class': 'shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline'}}) }}
-            </div>
-
-            <div class="mb-4">
-                {{ form_label(form.subject) }}
-                {{ form_widget(form.subject, {'attr': {'class': 'shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline'}}) }}
-            </div>
-
-            <div class="mb-6">
-                {{ form_label(form.message) }}
-                {{ form_widget(form.message, {'attr': {'class': 'shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline'}}) }}
-            </div>
-
-            <div class="flex items-center justify-center mb-6">
-                {{ form_widget(form.termsAccepted, {'attr': {'class': 'me-2 leading-tight'}}) }}
+            <div class="flex items-center justify-center gap-2 mb-6">
+                {{ form_widget(form.termsAccepted) }}
                 {{ form_label(form.termsAccepted, 'By checking this box, I confirm that I accept the data processing by the platform' | trans) }}
             </div>
 
@@ -54,11 +36,7 @@
                 {{ termsContent | raw }}
             </div>
 
-            <div class="mb-4">
-                {{ form_label(form.captcha) }}
-                {{ form_widget(form.captcha) }}
-                {{ form_errors(form.captcha) }}
-            </div>
+            {{ _self.field(form.captcha) }}
 
             {{ form_end(form) }}
         </div>

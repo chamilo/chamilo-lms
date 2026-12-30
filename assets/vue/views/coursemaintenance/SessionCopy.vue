@@ -57,7 +57,7 @@ import { useNotification } from "../../composables/notification"
 const { t } = useI18n()
 const route = useRoute()
 const { requireConfirmation } = useConfirmation()
-const { showSuccessNotification, showErrorNotification } = useNotification()
+const { showSuccessNotification, showErrorNotification, showWarningNotification } = useNotification()
 
 const node = Number(route.params.node || 0)
 
@@ -101,8 +101,27 @@ function confirmCopy() {
 async function copy() {
   copying.value = true
   try {
-    await svc.copyToSession(node, destinationSessionId.value)
-    showSuccessNotification(t("Copying is finished"))
+    const res = await svc.copyToSession(node, destinationSessionId.value)
+    if (!res.failedTools?.length && !res.scormImportDisabled) {
+      showSuccessNotification(t("Copying is finished"))
+    }
+    if (res.failedTools?.length) {
+      showWarningNotification(t("Copy may be incomplete. Check the destination before retrying."), { persistent: true })
+    }
+    if (res.scormImportDisabled) {
+      showWarningNotification(
+        t(
+          "SCORM learning paths were not imported. To import them, enable SCORM import within course import in the learning path settings.",
+        ),
+        { persistent: true },
+      )
+    }
+    if (res.gradebookKept) {
+      showWarningNotification(
+        t("The assessments were not copied because the destination already has marks or certificates of its learners."),
+        { persistent: true },
+      )
+    }
   } catch (e) {
     showErrorNotification(e?.response?.status === 500 ? t("Copy failed") : e)
   } finally {

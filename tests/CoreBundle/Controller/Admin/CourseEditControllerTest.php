@@ -7,12 +7,16 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Controller\Admin;
 
 use Chamilo\CoreBundle\Entity\AccessUrl;
+use Chamilo\CoreBundle\Entity\CatalogueCourseRelAccessUrlRelUsergroup;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\CourseCategory;
 use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Entity\ExtraFieldValues;
+use Chamilo\CoreBundle\Entity\Language;
 use Chamilo\CoreBundle\Entity\Session;
+use Chamilo\CoreBundle\Entity\Tag;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Entity\Usergroup;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\Tests\ChamiloTestTrait;
@@ -20,6 +24,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 
 use const JSON_THROW_ON_ERROR;
 
@@ -82,7 +87,7 @@ final class CourseEditControllerTest extends WebTestCase
         ], [], ['HTTP_SEC_FETCH_SITE' => 'same-origin', 'HTTP_ACCEPT' => 'application/json']);
         self::assertResponseIsSuccessful();
         $em = self::getContainer()->get(EntityManagerInterface::class);
-        // The legacy writer may bypass the ORM identity map. Read the persisted rows again.
+        // Read the persisted rows independently of the identity map.
         $em->clear();
         $rows = $em->getRepository(ExtraFieldValues::class)->findBy(['field' => $fieldId, 'itemId' => $id]);
         self::assertCount(1, $rows);
@@ -90,6 +95,140 @@ final class CourseEditControllerTest extends WebTestCase
 
         $updatedFields = array_column($this->readCourse($client, $id)['extraFields'], null, 'variable');
         self::assertSame('Updated QA value', $updatedFields[$variable]['initialValue']);
+    }
+
+    public function testVisualCodeLimitAndCourseLanguageSelection(): void
+    {
+        $client = self::createClient();
+        $this->configureCreation();
+        $client->loginUser($this->getAdmin());
+        $suffix = strtoupper(bin2hex(random_bytes(4)));
+        $id = $this->createSyntheticCourse($client, 'QACODE'.$suffix);
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $iso = 'qa'.strtolower(substr($suffix, 0, 6));
+        $language = (new Language())->setIsocode($iso)->setEnglishName('QA '.$suffix)->setOriginalName('QA '.$suffix)->setAvailable(true);
+        $em->persist($language);
+        $em->flush();
+
+        $before = $this->readCourse($client, $id);
+        self::assertSame(40, $before['codeMaxLength']);
+        self::assertContains($iso, array_column($before['languages'], 'value'));
+        $code = str_repeat('x', 32).$suffix;
+        $this->update($client, $id, ['visual_code' => $code.'1'], ['visual_code' => $before['course']['visual_code']]);
+        self::assertResponseStatusCodeSame(400);
+        $this->update($client, $id, ['visual_code' => $code, 'course_language' => $iso], [
+            'visual_code' => $before['course']['visual_code'],
+            'course_language' => $before['course']['course_language'],
+        ]);
+        self::assertResponseIsSuccessful();
+        $after = $this->readCourse($client, $id);
+        self::assertSame(strtoupper($code), $after['course']['visual_code']);
+        self::assertSame($before['code'], $after['code']);
+        self::assertSame($iso, $after['course']['course_language']);
+
+        // An inactive current language remains visible but cannot be selected again.
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $language = $em->getRepository(Language::class)->findOneBy(['isocode' => $iso]);
+        self::assertInstanceOf(Language::class, $language);
+        $language->setAvailable(false);
+        $em->flush();
+        $inactive = $this->readCourse($client, $id);
+        self::assertContains($iso, array_column($inactive['languages'], 'value'));
+        $this->update($client, $id, ['title' => 'Keep language '.$suffix], ['title' => $inactive['course']['title']]);
+        self::assertResponseIsSuccessful();
+        self::assertSame($iso, $this->readCourse($client, $id)['course']['course_language']);
+        $this->update($client, $id, ['course_language' => $iso], ['course_language' => $iso]);
+        self::assertResponseStatusCodeSame(400);
+    }
+
+    public function testCourseChangesAndPictureReplacementSurviveReload(): void
+    {
+        $client = self::createClient();
+        $this->configureCreation();
+        $client->loginUser($this->getAdmin());
+        $suffix = strtoupper(bin2hex(random_bytes(4)));
+        $id = $this->createSyntheticCourse($client, 'QACOVER'.$suffix);
+        $before = $this->readCourse($client, $id);
+        $code = 'QAEDIT'.$suffix;
+        $this->update($client, $id, ['visual_code' => $code], ['visual_code' => $before['course']['visual_code']]);
+        self::assertResponseIsSuccessful();
+
+        $url = '/admin/course-edit-picture-action/'.$id.'?cid=0&sid=0&gid=0';
+        $headers = ['HTTP_SEC_FETCH_SITE' => 'same-origin', 'HTTP_ACCEPT' => 'application/json'];
+        $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAAALUlEQVR4nGNUaHBgoCVgoqnpoxaMWjBqwagFoxaMWjBqwagFoxaMWjBqARUBACr0ASCdAvrgAAAAAElFTkSuQmCC', true);
+        self::assertIsString($png);
+        $revision = $before['pictureRevision'];
+        foreach (['first.png', 'replacement.png'] as $name) {
+            $path = tempnam(sys_get_temp_dir(), 'qa-cover-');
+            self::assertIsString($path);
+
+            try {
+                self::assertNotFalse(file_put_contents($path, $png));
+                $client->request('POST', $url, [
+                    'original' => json_encode($revision, JSON_THROW_ON_ERROR),
+                ], ['picture' => new UploadedFile($path, $name, null, null, true)], $headers);
+                self::assertResponseIsSuccessful();
+                $saved = json_decode((string) $client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
+                self::assertCount(1, $saved['pictureRevision']);
+                self::assertNotSame($revision, $saved['pictureRevision']);
+                $revision = $saved['pictureRevision'];
+            } finally {
+                if (is_file($path)) {
+                    unlink($path);
+                }
+            }
+
+            $fresh = $this->readCourse($client, $id);
+            self::assertSame($revision, $fresh['pictureRevision']);
+            self::assertSame($code, $fresh['course']['visual_code']);
+            self::assertSame($before['code'], $fresh['code']);
+        }
+        $client->request('POST', $url, ['delete' => '1', 'original' => json_encode($before['pictureRevision'], JSON_THROW_ON_ERROR)], [], $headers);
+        self::assertResponseStatusCodeSame(409);
+        self::assertSame($revision, $this->readCourse($client, $id)['pictureRevision']);
+        $client->request('POST', $url, ['delete' => '1', 'original' => json_encode($revision, JSON_THROW_ON_ERROR)], [], $headers);
+        self::assertResponseIsSuccessful();
+        $fresh = $this->readCourse($client, $id);
+        self::assertSame([], $fresh['pictureRevision']);
+        self::assertSame($code, $fresh['course']['visual_code']);
+    }
+
+    public function testCoursePictureRejectsVectorExtensionAndInvalidImageData(): void
+    {
+        $client = self::createClient();
+        $this->configureCreation();
+        $client->loginUser($this->getAdmin());
+        $id = $this->createSyntheticCourse($client, 'QAPIC'.strtoupper(bin2hex(random_bytes(4))));
+        $before = $this->readCourse($client, $id);
+        $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAAALUlEQVR4nGNUaHBgoCVgoqnpoxaMWjBqwagFoxaMWjBqwagFoxaMWjBqARUBACr0ASCdAvrgAAAAAElFTkSuQmCC', true);
+        self::assertIsString($png);
+        foreach (['qa.png' => 'Invalid image', 'qa.svg' => $png] as $name => $content) {
+            $path = tempnam(sys_get_temp_dir(), 'qa-picture-');
+            self::assertIsString($path);
+
+            try {
+                self::assertNotFalse(file_put_contents($path, $content));
+                // The global extension policy may reject SVG before the controller runs.
+                $client->catchExceptions('qa.svg' !== $name);
+                $client->request('POST', '/admin/course-edit-picture-action/'.$id.'?cid=0&sid=0&gid=0', [
+                    'original' => json_encode($before['pictureRevision'], JSON_THROW_ON_ERROR),
+                ], ['picture' => new UploadedFile($path, $name, null, null, true)], [
+                    'HTTP_SEC_FETCH_SITE' => 'same-origin',
+                    'HTTP_ACCEPT' => 'application/json',
+                ]);
+                self::assertResponseStatusCodeSame(400);
+            } catch (BadRequestHttpException $exception) {
+                self::assertSame('qa.svg', $name);
+                self::assertSame(400, $exception->getStatusCode());
+                self::assertSame('File upload rejected by extension policy.', $exception->getMessage());
+            } finally {
+                $client->catchExceptions(true);
+                if (is_file($path)) {
+                    unlink($path);
+                }
+            }
+            self::assertSame($before['pictureRevision'], $this->readCourse($client, $id)['pictureRevision']);
+        }
     }
 
     public function testInvalidFieldsAndForeignSelectionsDoNotChangeCourse(): void
@@ -186,6 +325,10 @@ final class CourseEditControllerTest extends WebTestCase
         $before = $this->readCourse($client, $id);
         self::assertContains($administratorId, $before['course']['course_teachers']);
         self::assertFalse($before['course']['add_teachers_to_sessions_courses']);
+
+        $initialSessions = array_column($before['sessions'], null, 'id');
+        self::assertSame([], $initialSessions[$sessionIds[0]]['coaches']);
+        self::assertSame([$teacherId], array_column($initialSessions[$sessionIds[1]]['coaches'], 'id'));
 
         $after = $before;
         foreach ([true, false, true] as $propagate) {
@@ -330,7 +473,8 @@ final class CourseEditControllerTest extends WebTestCase
             self::assertResponseIsSuccessful();
             $replaced = array_column($this->readCourse($client, $id)['extraFields'], null, 'variable')[$variable];
             self::assertCount(1, $replaced['fileRevision']);
-            self::assertNotSame($oldRevision, $replaced['fileRevision']);
+            self::assertSame($oldRevision[0][0], $replaced['fileRevision'][0][0]);
+            self::assertNotSame($oldRevision[0][1], $replaced['fileRevision'][0][1]);
             self::assertTrue($replaced['fileExists']);
             $this->saveExtra($client, $id, $variable, $oldRevision, ['extra_'.$variable.'_remove' => '1']);
             self::assertResponseStatusCodeSame(409);
@@ -346,6 +490,74 @@ final class CourseEditControllerTest extends WebTestCase
         self::assertSame($initial['course'], $after['course']);
         self::assertSame($initial['pictureRevision'], $after['pictureRevision']);
         self::assertSame('Keep unrelated text', array_column($after['extraFields'], null, 'variable')[$textVariable]['initialValue']);
+    }
+
+    public function testCoachEditsPreserveHiddenAssignmentsAndRejectConflictingRoles(): void
+    {
+        $client = self::createClient();
+        $this->configureCreation();
+        $setting = 'workflows.disabled_edit_session_coaches_course_editing_course';
+        $settings = self::getContainer()->get(SettingsManager::class);
+        $previous = $settings->getSetting($setting, true);
+        $settings->updateSetting($setting, 'false');
+
+        try {
+            $suffix = strtoupper(bin2hex(random_bytes(4)));
+            $client->loginUser($this->getAdmin());
+            $id = $this->createSyntheticCourse($client, 'QACOACH'.$suffix);
+            $em = self::getContainer()->get(EntityManagerInterface::class);
+            $course = $em->find(Course::class, $id);
+            $url = $this->getAccessUrl();
+            self::assertInstanceOf(Course::class, $course);
+            self::assertInstanceOf(AccessUrl::class, $url);
+            $other = (new AccessUrl())->setUrl('https://qa-coach-'.strtolower($suffix).'.example.org/')->setActive(1)->setCreator($this->getAdmin())->setSuperior($url);
+            self::getContainer()->get(AccessUrlRepository::class)->create($other);
+            $foreign = $this->createUser('qa_outside_'.$suffix, '', '', 'ROLE_TEACHER');
+            $local = $this->createUser('qa_local_'.$suffix, '', '', 'ROLE_TEACHER');
+            $student = $this->createUser('qa_member_'.$suffix, '', '', 'ROLE_TEACHER');
+            self::assertInstanceOf(User::class, $foreign);
+            self::assertInstanceOf(User::class, $local);
+            self::assertInstanceOf(User::class, $student);
+            $foreign->getPortals()->clear();
+            $foreign->setCurrentUrl($other);
+            $session = (new Session())->setTitle('QA scoped coaches '.$suffix)->addAccessUrl($url)->addCourse($course);
+            $session->addUserInSession(Session::COURSE_COACH, $foreign);
+            $session->addUserInCourse(Session::COURSE_COACH, $foreign, $course);
+            $session->addUserInSession(Session::STUDENT, $student);
+            $session->addUserInCourse(Session::STUDENT, $student, $course);
+            $em->persist($session);
+            $em->flush();
+            $sessionId = (int) $session->getId();
+            $localId = (int) $local->getId();
+            $foreignId = (int) $foreign->getId();
+            $studentId = (int) $student->getId();
+
+            $sessions = array_column($this->readCourse($client, $id)['sessions'], null, 'id');
+            self::assertSame([], $sessions[$sessionId]['coaches']);
+            $this->saveCoaches($client, $id, $sessionId, [$foreignId], []);
+            self::assertResponseStatusCodeSame(403);
+            $this->saveCoaches($client, $id, $sessionId, [$localId], []);
+            self::assertResponseIsSuccessful();
+            $this->saveCoaches($client, $id, $sessionId, [], []);
+            self::assertResponseStatusCodeSame(409);
+            $this->saveCoaches($client, $id, $sessionId, [$studentId], [$localId]);
+            self::assertResponseStatusCodeSame(409);
+            $sessions = array_column($this->readCourse($client, $id)['sessions'], null, 'id');
+            self::assertSame([$localId], array_column($sessions[$sessionId]['coaches'], 'id'));
+            $this->saveCoaches($client, $id, $sessionId, [], [$localId]);
+            self::assertResponseIsSuccessful();
+            $connection = self::getContainer()->get(EntityManagerInterface::class)->getConnection();
+            foreach ([[$foreignId, Session::COURSE_COACH], [$studentId, Session::STUDENT]] as [$userId, $status]) {
+                self::assertSame(1, (int) $connection->fetchOne(
+                    'SELECT COUNT(*) FROM session_rel_course_rel_user WHERE session_id = ? AND c_id = ? AND user_id = ? AND status = ?',
+                    [$sessionId, $id, $userId, $status]
+                ));
+            }
+            $sessions = array_column($this->readCourse($client, $id)['sessions'], null, 'id');
+            self::assertSame([], $sessions[$sessionId]['coaches']);
+        } finally {
+            self::getContainer()->get(SettingsManager::class)->updateSetting($setting, $previous);
+        }
     }
 
     public function testRemovingSharedCoachPreservesOtherCourseAndGeneralRole(): void
@@ -405,6 +617,185 @@ final class CourseEditControllerTest extends WebTestCase
         } finally {
             self::getContainer()->get(SettingsManager::class)->updateSetting($setting, $previous);
         }
+    }
+
+    public function testCourseTagsAreSharedAndClearedOnlyForTheSelectedCourse(): void
+    {
+        $client = self::createClient();
+        $this->configureCreation();
+        $client->loginUser($this->getAdmin());
+        $suffix = strtoupper(bin2hex(random_bytes(4)));
+        $first = $this->createSyntheticCourse($client, 'QATAGA'.$suffix);
+        $second = $this->createSyntheticCourse($client, 'QATAGB'.$suffix);
+        $variable = 'qa_tags_'.strtolower($suffix);
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $field = (new ExtraField())
+            ->setItemType(ExtraField::COURSE_FIELD_TYPE)
+            ->setValueType(ExtraField::FIELD_TYPE_TAG)
+            ->setVariable($variable)
+            ->setDisplayText('QA tags')
+            ->setDefaultValue('')
+            ->setFieldOrder(1)
+            ->setVisibleToSelf(false)
+            ->setChangeable(true)
+        ;
+        $em->persist($field);
+        $em->flush();
+        $fieldId = $field->getId();
+        $key = 'extra_'.$variable;
+        foreach ([$first, $second] as $courseId) {
+            $this->saveExtra($client, $courseId, $variable, [], [$key => ['Shared', 'Shared']]);
+            self::assertResponseIsSuccessful();
+            self::assertSame(['Shared'], array_column($this->readCourse($client, $courseId)['extraFields'], 'initialValue', 'variable')[$variable]);
+        }
+        $this->saveExtra($client, $first, $variable, [], []);
+        self::assertResponseStatusCodeSame(409);
+        $this->saveExtra($client, $first, $variable, ['Shared'], [$key => [str_repeat('x', 256)]]);
+        self::assertResponseStatusCodeSame(400);
+        $this->saveExtra($client, $first, $variable, ['Shared'], []);
+        self::assertResponseIsSuccessful();
+        self::assertSame([], array_column($this->readCourse($client, $first)['extraFields'], 'initialValue', 'variable')[$variable]);
+        self::assertSame(['Shared'], array_column($this->readCourse($client, $second)['extraFields'], 'initialValue', 'variable')[$variable]);
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $em->clear();
+        $tags = $em->getRepository(Tag::class)->findBy(['field' => $fieldId]);
+        self::assertCount(1, $tags);
+        self::assertSame(1, $tags[0]->getCount());
+    }
+
+    public function testCourseExtraValuesPreserveCommentsAndRejectPartialWrites(): void
+    {
+        $client = self::createClient();
+        $this->configureCreation();
+        $client->loginUser($this->getAdmin());
+        $suffix = strtoupper(bin2hex(random_bytes(4)));
+        $id = $this->createSyntheticCourse($client, 'QABATCH'.$suffix);
+        $geo = 'qa_geo_'.strtolower($suffix);
+        $flag = 'qa_flag_'.strtolower($suffix);
+        $date = 'qa_date_'.strtolower($suffix);
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $fields = [];
+        foreach ([$geo => ExtraField::FIELD_TYPE_GEOLOCALIZATION, $flag => ExtraField::FIELD_TYPE_CHECKBOX, $date => ExtraField::FIELD_TYPE_DATE] as $variable => $type) {
+            $field = (new ExtraField())
+                ->setItemType(ExtraField::COURSE_FIELD_TYPE)
+                ->setValueType($type)
+                ->setVariable($variable)
+                ->setDisplayText($variable)
+                ->setDefaultValue('')
+                ->setFieldOrder(1)
+                ->setChangeable(true)
+            ;
+            $em->persist($field);
+            $fields[$variable] = $field;
+        }
+        $row = (new ExtraFieldValues())->setField($fields[$geo])->setItemId($id)->setFieldValue('Lima')->setComment('Keep me');
+        $em->persist($row);
+        $em->flush();
+        $rowId = $row->getId();
+        $payload = [
+            'changed_fields' => [$geo, $flag, $date],
+            'original' => json_encode([$geo => ['Lima'], $flag => '', $date => ''], JSON_THROW_ON_ERROR),
+            'extra_'.$geo => 'Iquitos',
+            'extra_'.$geo.'_coordinates' => '-3.75,-73.25',
+            'extra_'.$flag => '1',
+            'extra_'.$date => '2026-02-30',
+        ];
+        $url = '/admin/course-edit-extra-action/'.$id.'?cid=0&sid=0&gid=0';
+        $headers = ['HTTP_SEC_FETCH_SITE' => 'same-origin', 'HTTP_ACCEPT' => 'application/json'];
+        $client->request('POST', $url, $payload, [], $headers);
+        self::assertResponseStatusCodeSame(400);
+        $payload['extra_'.$date] = '2026-02-28';
+        $client->request('POST', $url, $payload, [], $headers);
+        self::assertResponseIsSuccessful();
+        $this->saveExtra($client, $id, $date, '2026-02-28', []);
+        self::assertResponseIsSuccessful();
+        $this->saveExtra($client, $id, $flag, '1', ['extra_'.$flag => '0']);
+        self::assertResponseIsSuccessful();
+        $values = array_column($this->readCourse($client, $id)['extraFields'], 'initialValue', 'variable');
+        self::assertSame(['Iquitos', '-3.75,-73.25'], $values[$geo]);
+        self::assertSame('0', $values[$flag]);
+        self::assertSame('', $values[$date]);
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $em->clear();
+        $stored = $em->find(ExtraFieldValues::class, $rowId);
+        self::assertNotNull($stored);
+        self::assertSame('Iquitos::-3.75,-73.25', $stored->getFieldValue());
+        self::assertSame('Keep me', $stored->getComment());
+    }
+
+    public function testMissingChoicesKeepStoredCourseValuesReadOnly(): void
+    {
+        $client = self::createClient();
+        $this->configureCreation();
+        $client->loginUser($this->getAdmin());
+        $suffix = strtoupper(bin2hex(random_bytes(4)));
+        $id = $this->createSyntheticCourse($client, 'QAFIELD'.$suffix);
+        $variable = 'qa_choices_'.strtolower($suffix);
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $field = (new ExtraField())
+            ->setItemType(ExtraField::COURSE_FIELD_TYPE)
+            ->setValueType(ExtraField::FIELD_TYPE_SELECT_MULTIPLE)
+            ->setVariable($variable)
+            ->setDisplayText('QA choices')
+            ->setDefaultValue('')
+            ->setFieldOrder(1)
+            ->setVisibleToSelf(true)
+            ->setChangeable(true)
+        ;
+        $em->persist($field);
+        $em->persist((new ExtraFieldValues())->setField($field)->setItemId($id)->setFieldValue('old'));
+        $em->flush();
+
+        $before = array_column($this->readCourse($client, $id)['extraFields'], null, 'variable')[$variable];
+        self::assertTrue($before['readOnly']);
+        self::assertSame('missing_options', $before['readOnlyReason']);
+        self::assertSame(['old'], $before['initialValue']);
+        $this->saveExtra($client, $id, $variable, $before['initialValue'], []);
+        self::assertResponseStatusCodeSame(400);
+        $after = array_column($this->readCourse($client, $id)['extraFields'], null, 'variable')[$variable];
+        self::assertSame($before['initialValue'], $after['initialValue']);
+    }
+
+    public function testCatalogueShowsOnlyLocalClassesAndPreservesOutOfScopeLinks(): void
+    {
+        $client = self::createClient();
+        $this->configureCreation();
+        $client->loginUser($this->getAdmin());
+        $suffix = strtoupper(bin2hex(random_bytes(4)));
+        $id = $this->createSyntheticCourse($client, 'QACAT'.$suffix);
+        $portal = $this->getAccessUrl();
+        self::assertNotNull($portal);
+        $admin = $this->getAdmin();
+        $other = (new AccessUrl())->setUrl('https://qa-cat-'.strtolower($suffix).'.example.org/')->setActive(1)->setCreator($admin)->setSuperior($portal);
+        self::getContainer()->get(AccessUrlRepository::class)->create($other);
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $course = $em->find(Course::class, $id);
+        self::assertInstanceOf(Course::class, $course);
+        $local = (new Usergroup())->setTitle('Local '.$suffix)->setCreator($admin)->addAccessUrl($portal);
+        $foreign = (new Usergroup())->setTitle('Foreign '.$suffix)->setCreator($admin)->addAccessUrl($other);
+        foreach ([$local, $foreign] as $group) {
+            $em->persist($group);
+            $em->persist((new CatalogueCourseRelAccessUrlRelUsergroup())->setCourse($course)->setAccessUrl($portal)->setUsergroup($group));
+        }
+        $em->flush();
+        $localId = (int) $local->getId();
+        $foreignId = (int) $foreign->getId();
+        $data = $this->readCourse($client, $id);
+        self::assertFalse($data['canEditCatalogue']);
+        self::assertSame([$localId], $data['selectedGroups']);
+        self::assertNotContains($foreignId, array_column($data['groups'], 'value'));
+
+        $client->jsonRequest('POST', '/admin/course-edit-catalogue-action/'.$id.'?cid=0&sid=0&gid=0', [
+            'groups' => [],
+            'original' => [$localId],
+            'global' => true,
+            'originalGlobal' => $data['globalCatalogueEntry'],
+        ], ['HTTP_SEC_FETCH_SITE' => 'same-origin']);
+        self::assertResponseStatusCodeSame(403);
+        $after = $this->readCourse($client, $id);
+        self::assertFalse($after['canEditCatalogue']);
+        self::assertSame([$localId], $after['selectedGroups']);
+        self::assertSame($data['globalCatalogueEntry'], $after['globalCatalogueEntry']);
     }
 
     public function testForeignCourseAndSharedSessionCannotBeEditedThroughCurrentPortal(): void

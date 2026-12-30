@@ -12,6 +12,7 @@ use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\ResourceRight;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\SessionRelCourse;
+use Chamilo\CoreBundle\Helpers\ResourceVisibilityLockHelper;
 use Chamilo\CoreBundle\Security\Authorization\Voter\ResourceNodeVoter;
 use Chamilo\CoreBundle\Service\Mcp\McpTeacherCourseContext;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -33,6 +34,7 @@ final readonly class SetResourceVisibilityTool
     public function __construct(
         private McpTeacherCourseContext $courseContext,
         private EntityManagerInterface $entityManager,
+        private ResourceVisibilityLockHelper $visibilityLockHelper,
     ) {}
 
     /**
@@ -61,6 +63,11 @@ final readonly class SetResourceVisibilityTool
             if (!$node instanceof ResourceNode || [] === $this->findContextLinks($node, $course, $session)) {
                 // Same message whether the node is missing or belongs to another course: no existence leak.
                 throw new InvalidArgumentException('No resource with this resourceNodeId was found in this course (or session context).');
+            }
+
+            $lockReason = $this->visibilityLockHelper->getLockReason($node, $course, $session);
+            if (null !== $lockReason) {
+                throw new AccessDeniedException($lockReason);
             }
 
             $target = $visible ? ResourceLink::VISIBILITY_PUBLISHED : ResourceLink::VISIBILITY_DRAFT;

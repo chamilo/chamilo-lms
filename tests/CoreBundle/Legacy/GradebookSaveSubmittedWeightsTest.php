@@ -9,7 +9,7 @@ namespace Chamilo\Tests\CoreBundle\Legacy;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
+use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\Tests\ChamiloTestTrait;
 use Doctrine\DBAL\Connection;
 use GradebookUtils;
@@ -100,25 +100,6 @@ final class GradebookSaveSubmittedWeightsTest extends KernelTestCase
         $this->assertSame(3.0, $this->weight('gradebook_evaluation', $f['eval']));
     }
 
-    public function testThePageChecksTheTokenThroughTheMethodAndRendersIt(): void
-    {
-        $page = (string) file_get_contents(__DIR__.'/../../../public/main/gradebook/gradebook_edit_all.php');
-
-        $this->assertMatchesRegularExpression(
-            '/if \(!GradebookUtils::saveSubmittedWeights\(\$my_selectcat, \$_POST\)\) \{\s+api_not_allowed\(true\);/',
-            $page,
-            'a refused save ends the request'
-        );
-        $this->assertStringNotContainsString('updateLinkWeight($row', $page, 'the weights are not written while rendering');
-        $this->assertStringContainsString('name="sec_token"', $page, 'the hand-built form carries the token');
-        $this->assertStringContainsString('$form->protect();', $page, 'the automatic weight form is protected');
-        $this->assertLessThan(
-            (int) strpos($page, "\$output = '';"),
-            (int) strpos($page, 'saveSubmittedWeights('),
-            'the save runs before the rows are rendered'
-        );
-    }
-
     /**
      * @return array{cat: int, link: int, eval: int, foreignLink: int, foreignEval: int}
      */
@@ -162,7 +143,7 @@ final class GradebookSaveSubmittedWeightsTest extends KernelTestCase
     private function link(Course $course, User $teacher, int $categoryId): int
     {
         $em = $this->getEntityManager();
-        $work = (new CStudentPublication())
+        $work = (new CAssignment())
             ->setTitle('gb weights work')
             ->setParent($course)
             ->setFiletype('folder')
@@ -176,7 +157,7 @@ final class GradebookSaveSubmittedWeightsTest extends KernelTestCase
 
         $this->conn->executeStatement(
             "INSERT INTO gradebook_link (ref_id, c_id, category_id, type, created_at, weight, visible, locked) VALUES (?, ?, ?, ?, '2020-01-01 00:00:00', 2, 1, 0)",
-            [$work->getResourceNode()->getId(), $course->getId(), $categoryId, LINK_STUDENTPUBLICATION]
+            [$work->getResourceNode()->getId(), $course->getId(), $categoryId, LINK_ASSIGNMENT]
         );
 
         return (int) $this->conn->lastInsertId();

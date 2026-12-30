@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Service\Exercise;
 
+use Chamilo\CoreBundle\Doctrine\Dbal\IdentityInsert;
 use Chamilo\CoreBundle\Entity\TrackEExercise;
 use Chamilo\CoreBundle\Helpers\RowLock;
 use Chamilo\CoreBundle\Service\RecycleBin\RecycleBinRetentionService;
@@ -184,7 +185,7 @@ final readonly class ExerciseAttemptRecycleBin
                     if ([] !== array_diff(array_keys($record), $columns[$table])) {
                         throw new ConflictHttpException('The recycle archive schema no longer matches the database.');
                     }
-                    $connection->insert($table, $record);
+                    IdentityInsert::insert($connection, $table, $record);
                 }
             }
 
@@ -238,7 +239,8 @@ final readonly class ExerciseAttemptRecycleBin
                 continue;
             }
             foreach ($schemaManager->listTableColumns($table) as $column) {
-                $columns[$table][] = $column->getName();
+                // Oracle (beta) lists names in upper case.
+                $columns[$table][] = strtolower($column->getName());
             }
         }
         foreach (self::TABLES as $table => [$column]) {
@@ -260,7 +262,7 @@ final readonly class ExerciseAttemptRecycleBin
         $supported = array_keys(self::TABLES);
         foreach ($connection->createSchemaManager()->introspectSchema()->getTables() as $table) {
             foreach ($table->getForeignKeys() as $foreignKey) {
-                if (\in_array(strtolower($foreignKey->getForeignTableName()), ['track_e_exercises', 'track_e_attempt'], true) && !\in_array($table->getName(), $supported, true)) {
+                if (\in_array(strtolower($foreignKey->getForeignTableName()), ['track_e_exercises', 'track_e_attempt'], true) && !\in_array(strtolower($table->getName()), $supported, true)) {
                     throw new RuntimeException('An unhandled dependent table prevents safe recycling: '.$table->getName());
                 }
             }

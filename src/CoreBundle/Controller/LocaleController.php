@@ -50,9 +50,9 @@ class LocaleController extends BaseController
 
         $storedIso = $language->getIsocode();
 
-        // An edit rewrites the .po, so its modification time is the cache version.
+        // A content hash distinguishes consecutive edits within the same second.
         $poFile = $this->projectDir.'/var/translations/messages.'.$storedIso.'.po';
-        $version = is_file($poFile) ? (string) filemtime($poFile) : '0';
+        $version = is_file($poFile) ? (@hash_file('sha256', $poFile) ?: '0') : '0';
 
         $messages = $this->cache->get(
             'vue_locale.'.rawurlencode($storedIso).'.'.$version,

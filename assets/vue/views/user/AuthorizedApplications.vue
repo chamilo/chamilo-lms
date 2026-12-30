@@ -43,7 +43,7 @@
 
         <div
           v-if="isLoading"
-          class="text-sm text-gray-50"
+          class="text-sm text-gray-90"
         >
           {{ t("Loading...") }}
         </div>
@@ -66,7 +66,7 @@
           >
             <div class="min-w-0">
               <p class="font-semibold text-gray-90">{{ app.clientName }}</p>
-              <p class="text-sm text-gray-50">
+              <p class="text-sm text-gray-90">
                 {{ t("Connected on") }}: {{ abbreviatedDatetime(app.connectedAt) }}
                 <template v-if="app.lastUsedAt">
                   · {{ t("Last used") }}: {{ abbreviatedDatetime(app.lastUsedAt) }}</template

@@ -1,44 +1,23 @@
 <?php
 
+declare(strict_types=1);
+
 /* For licensing terms, see /license.txt */
 
-/**
- * Code for Aiken import integration.
- *
- * @author Ronny Velasquez <ronny.velasquez@beeznest.com>
- * @author César Perales <cesar.perales@gmail.com> Updated function names and import files for Aiken format support
- */
+// Deprecated file left here to redirect old links to the Aiken import in Vue. Should be removed before the next major version.
 require_once __DIR__.'/../inc/global.inc.php';
 
 api_protect_course_script(true);
 
-require_once __DIR__.'/export/aiken/aiken_import.inc.php';
-require_once __DIR__.'/export/aiken/aiken_classes.php';
-
-// section (for the tabs)
-$this_section = SECTION_COURSES;
-
-// access restriction: only teachers are allowed here
-if (!api_is_allowed_to_edit(null, true)) {
-    api_not_allowed();
+$nodeId = (int) (api_get_course_entity()?->getResourceNode()?->getId() ?? 0);
+if ($nodeId <= 0) {
+    api_not_allowed(true);
 }
 
-$interbreadcrumb[] = [
-    'url' => 'exercise.php?'.api_get_cidreq(),
-    'name' => get_lang('Tests'),
-];
-$is_allowedToEdit = api_is_allowed_to_edit(null, true);
+header('Location: '.api_get_path(WEB_PATH).'resources/exercise/'.$nodeId.'/import/aiken?'.http_build_query([
+    'cid' => api_get_course_int_id(),
+    'sid' => api_get_session_id(),
+    'gid' => api_get_group_id(),
+]));
 
-if (api_is_allowed_to_edit(null, true)) {
-    if (isset($_POST['submit'])) {
-        $id = aiken_import_file($_FILES['userFile']);
-        if (is_numeric($id) && !empty($id)) {
-            header('Location: admin.php?'.api_get_cidreq().'&exerciseId='.$id);
-            exit;
-        }
-    }
-}
-
-Display::display_header(get_lang('Import Aiken quiz'), 'Exercises');
-aiken_display_form();
-Display::display_footer();
+exit;

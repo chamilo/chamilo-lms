@@ -233,8 +233,8 @@ final readonly class PortfolioActionProcessor implements ProcessorInterface
                 if ([] === $studentIds) {
                     throw new BadRequestHttpException('At least one learner is required.');
                 }
-                $title = $this->sanitizePortfolioHtml($data->title);
-                $content = $this->sanitizePortfolioHtml($data->content);
+                $title = $this->sanitizePortfolioHtml($data->title, $this->isPortfolioTeacherAuthor($currentUser, $course, $session));
+                $content = $this->sanitizePortfolioHtml($data->content, $this->isPortfolioTeacherAuthor($currentUser, $course, $session));
                 if ('' === trim(strip_tags($title))) {
                     throw new BadRequestHttpException('A title is required for copied Portfolio items.');
                 }

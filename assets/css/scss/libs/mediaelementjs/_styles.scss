@@ -7,6 +7,12 @@
     video {
       @apply rounded-lg w-full h-full object-contain;
     }
+
+    // An <audio height="30"> (content migrated from 1.11) makes mediaelement size the player to 30px,
+    // while its controls bar is 2.5rem high and anchored at the bottom: it would overflow onto the text above
+    &.mejs__audio {
+      min-height: 2.5rem;
+    }
   }
 
   &__mediaelement {

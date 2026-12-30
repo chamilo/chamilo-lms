@@ -9,12 +9,13 @@ namespace Chamilo\CoreBundle\State\CourseUser;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use Chamilo\CoreBundle\ApiResource\CourseUser\CourseUserImport;
+use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Import;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
-use UserManager;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 use const CASE_LOWER;
 
@@ -27,6 +28,8 @@ final readonly class CourseUserImportProcessor implements ProcessorInterface
         private RequestStack $requestStack,
         private CourseUserManager $courseUserManager,
         private CourseUserWriteManager $writeManager,
+        private TranslatorInterface $translator,
+        private UserRepository $userRepository,
     ) {}
 
     /**
@@ -73,12 +76,12 @@ final readonly class CourseUserImportProcessor implements ProcessorInterface
             $userId = 0;
             $username = trim((string) ($row['username'] ?? ''));
             if ('' !== $username) {
-                $userId = (int) UserManager::get_user_id_from_username($username);
+                $userId = (int) $this->userRepository->findOneBy(['username' => $username])?->getId();
             } elseif (isset($row['id'])) {
                 $userId = (int) $row['id'];
             }
 
-            if ($userId > 0 && UserManager::is_user_id_valid($userId)) {
+            if ($userId > 0 && null !== $this->userRepository->find($userId)) {
                 $validUserIds[] = $userId;
 
                 continue;
@@ -92,14 +95,14 @@ final readonly class CourseUserImportProcessor implements ProcessorInterface
         $response->invalidRows = $invalidRows;
 
         if ([] !== $invalidRows) {
-            $response->message = get_lang('Use user\'s IDs from the file to subscribe them');
+            $response->message = $this->translator->trans('Use user\'s IDs from the file to subscribe them');
 
             return $response;
         }
 
         $validUserIds = array_values(array_unique($validUserIds));
         if ([] === $validUserIds) {
-            $response->message = get_lang('No user has been found');
+            $response->message = $this->translator->trans('No user has been found');
 
             return $response;
         }
@@ -114,13 +117,13 @@ final readonly class CourseUserImportProcessor implements ProcessorInterface
         $ineligibleUserIds = array_values(array_diff($validUserIds, $eligibleUserIds));
         if ([] !== $ineligibleUserIds) {
             $response->failed = array_map(
-                static fn (int $userId): array => [
+                fn (int $userId): array => [
                     'id' => $userId,
-                    'message' => get_lang('The selected user cannot be subscribed in this context'),
+                    'message' => $this->translator->trans('The selected user cannot be subscribed in this context'),
                 ],
                 $ineligibleUserIds,
             );
-            $response->message = get_lang('Some users could not be subscribed');
+            $response->message = $this->translator->trans('Some users could not be subscribed');
 
             return $response;
         }
@@ -138,8 +141,8 @@ final readonly class CourseUserImportProcessor implements ProcessorInterface
         $response->failed = $result['failed'];
         $response->success = [] !== $response->importedUserIds;
         $response->message = [] === $response->failed
-            ? get_lang('List of users subscribed to course')
-            : get_lang('Some users could not be subscribed');
+            ? $this->translator->trans('List of users subscribed to course')
+            : $this->translator->trans('Some users could not be subscribed');
 
         return $response;
     }

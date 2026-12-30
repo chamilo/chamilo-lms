@@ -1,80 +1,45 @@
 <template>
   <section class="space-y-6">
-    <div
-      v-if="errorMessage"
-      class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-      role="alert"
+    <SectionHeader
+      :show-student-view-button="false"
+      :title="t('Skills ranking')"
     >
-      {{ errorMessage }}
-    </div>
-
-    <div
-      v-if="infoMessage"
-      class="rounded-xl border border-info/30 bg-support-1 p-4 text-sm text-support-4"
-      role="status"
-    >
-      {{ infoMessage }}
-    </div>
+      <BaseButton
+        :label="t('Back')"
+        :route="backRoute"
+        icon="back"
+        only-icon
+        size="normal"
+        type="tertiary-alternative-text"
+      />
+    </SectionHeader>
 
     <div
       v-if="isLoading"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-600 shadow-sm"
+      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-90 shadow-sm"
       role="status"
     >
       {{ t("Loading...") }}
     </div>
 
     <template v-else-if="data">
-      <div class="flex w-fit flex-wrap items-center gap-1 rounded-xl border border-gray-20 bg-white px-2 py-1 shadow-sm">
-        <BaseButton
-          :label="t('Back')"
-          :route="backRoute"
-          icon="back"
-          only-icon
-          size="normal"
-          type="primary-text"
-        />
-        <BaseButton
-          v-if="data.canManage && data.customEnabled"
-          :disabled="isSaving"
-          :is-loading="isSaving"
-          :label="t('Save')"
-          icon="save"
-          only-icon
-          size="normal"
-          type="success"
-          @click="save"
-        />
-      </div>
+      <p
+        v-if="categorySubtitle"
+        class="text-sm text-gray-90"
+      >
+        {{ categorySubtitle }}
+      </p>
 
-      <div class="rounded-xl border border-gray-20 bg-white p-4 shadow-sm">
-        <div class="flex items-center gap-2">
-          <BaseIcon
-            icon="graph"
-            size="normal"
-          />
-          <h1 class="text-xl font-semibold text-gray-90">
-            {{ t("Skills ranking") }}
-          </h1>
-        </div>
-        <p
-          v-if="categorySubtitle"
-          class="mt-2 text-sm text-gray-600"
-        >
-          {{ categorySubtitle }}
-        </p>
-      </div>
-
-      <div
+      <BaseMessage
         v-if="!data.customEnabled"
-        class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+        type="danger"
       >
         {{ t("Skills ranking") }}: {{ t("Disabled") }}
-      </div>
+      </BaseMessage>
 
       <div
         v-else
-        class="space-y-6 rounded-xl border border-gray-20 bg-white p-4 shadow-sm"
+        class="space-y-6"
       >
         <div
           v-if="data.coloringEnabled"
@@ -95,7 +60,7 @@
           <div class="mb-3 flex items-center justify-between gap-4">
             <div>
               <h2 class="font-semibold text-gray-90">{{ t("Skills ranking") }}</h2>
-              <p class="text-sm text-gray-600">{{ t("Information") }}</p>
+              <p class="text-sm text-gray-90">{{ t("Information") }}</p>
             </div>
             <BaseButton
               v-if="data.canManage && ranges.length < 20"
@@ -142,6 +107,20 @@
             </div>
           </div>
         </div>
+
+        <div
+          v-if="data.canManage"
+          class="flex justify-end"
+        >
+          <BaseButton
+            :disabled="isSaving"
+            :is-loading="isSaving"
+            :label="t('Save')"
+            icon="save"
+            type="success"
+            @click="save"
+          />
+        </div>
       </div>
     </template>
   </section>
@@ -150,14 +129,17 @@
 <script setup>
 import { computed, onMounted, ref } from "vue"
 import { useI18n } from "vue-i18n"
+import { useNotification } from "../../composables/notification"
 import { useRoute } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
-import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseInputNumber from "../../components/basecomponents/BaseInputNumber.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
 import gradebookService from "../../services/gradebookService"
 
 const { t } = useI18n()
+const { showErrorNotification, showSuccessNotification } = useNotification()
 const route = useRoute()
 
 const data = ref(null)
@@ -165,8 +147,6 @@ const ranges = ref([])
 const colorSplitPercent = ref(50)
 const isLoading = ref(false)
 const isSaving = ref(false)
-const errorMessage = ref("")
-const infoMessage = ref("")
 let nextKey = 1
 
 const categorySubtitle = computed(() => {
@@ -205,7 +185,6 @@ function getContextParams() {
 
 async function loadData() {
   isLoading.value = true
-  errorMessage.value = ""
 
   try {
     data.value = await gradebookService.getScoringSettings(getContextParams())
@@ -220,7 +199,7 @@ async function loadData() {
     }
   } catch (error) {
     console.error("Failed to load Gradebook scoring settings:", error)
-    errorMessage.value = error?.response?.data?.detail || error?.message || t("An error occurred")
+    showErrorNotification(error?.response?.data?.detail || error?.message || t("An error occurred"))
   } finally {
     isLoading.value = false
   }
@@ -244,8 +223,6 @@ function removeRange(index) {
 
 async function save() {
   isSaving.value = true
-  errorMessage.value = ""
-  infoMessage.value = ""
 
   try {
     await gradebookService.runScoringAction(
@@ -260,11 +237,11 @@ async function save() {
       },
       getContextParams(),
     )
-    infoMessage.value = t("Update successful")
+    showSuccessNotification(t("Update successful"))
     await loadData()
   } catch (error) {
     console.error("Failed to save Gradebook scoring settings:", error)
-    errorMessage.value = error?.response?.data?.detail || error?.message || t("An error occurred")
+    showErrorNotification(error?.response?.data?.detail || error?.message || t("An error occurred"))
   } finally {
     isSaving.value = false
   }

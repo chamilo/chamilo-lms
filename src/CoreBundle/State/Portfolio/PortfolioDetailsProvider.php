@@ -15,11 +15,12 @@ use Chamilo\CoreBundle\Entity\PortfolioComment;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\CourseUserListHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\PortfolioCommentRepository;
 use Chamilo\CoreBundle\Repository\Node\PortfolioRepository;
 use Chamilo\CoreBundle\Settings\SettingsManager;
-use CourseManager;
+use Chamilo\CourseBundle\Settings\SettingsCourseManager;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -44,6 +45,8 @@ final readonly class PortfolioDetailsProvider implements ProviderInterface
         private UserHelper $userHelper,
         private SettingsManager $settingsManager,
         private CidReqHelper $cidReqHelper,
+        private CourseUserListHelper $courseUserList,
+        private SettingsCourseManager $courseSettings,
     ) {}
 
     /**
@@ -265,29 +268,9 @@ final readonly class PortfolioDetailsProvider implements ProviderInterface
      */
     private function loadCourseOwners(Course $course, ?Session $session): array
     {
-        if (!class_exists(CourseManager::class)) {
-            return [];
-        }
-        $rows = CourseManager::get_user_list_from_course_code(
-            $course->getCode(),
-            $session?->getId() ?? 0,
-            null,
-            null,
-            null,
-            false,
-            false,
-            false,
-            [],
-            [],
-            [],
-            true,
-        );
+        $rows = $this->courseUserList->getRows($course, $session, null, true);
         $result = [];
-        foreach ($rows as $row) {
-            $id = (int) ($row['user_id'] ?? $row['id'] ?? 0);
-            if ($id <= 0) {
-                continue;
-            }
+        foreach (array_keys($rows) as $id) {
             $user = $this->entityManager->getRepository(User::class)->find($id);
             if ($user instanceof User) {
                 $result[] = $this->normalizePortfolioUser($user);
@@ -300,10 +283,6 @@ final readonly class PortfolioDetailsProvider implements ProviderInterface
 
     private function getCourseSettingInt(string $variable, Course $course): int
     {
-        if (!\function_exists('api_get_course_setting') || !\function_exists('api_get_course_info')) {
-            return 0;
-        }
-
-        return max(0, (int) api_get_course_setting($variable, api_get_course_info($course->getCode())));
+        return max(0, (int) $this->courseSettings->getSettingOfCourse((int) $course->getId(), $variable));
     }
 }

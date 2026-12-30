@@ -1,0 +1,29 @@
+{% extends "@ChamiloCore/Layout/layout_one_col.html.twig" %}
+
+{% block content %}
+    {% include "@ChamiloCore/AccessUrl/_breadcrumb_users_to_url.twig" with {
+        'parentUrl': '/admin/urls/assign-courses',
+        'parentTitle': 'Edit courses of an URL'|trans
+    } %}
+
+    <div class="mb-6">
+        <a href="/admin/urls/assign-courses"
+           class="inline-flex items-center gap-2 text-sm text-primary hover:underline">
+            <i class="mdi mdi-arrow-left rtl:rotate-180"></i>
+            {{ 'Back to course assignment page'|trans }}
+        </a>
+    </div>
+
+    <div class="section-header section-header--h2 mb-4">
+        <h2 class="section-header__title">{{ title }}</h2>
+    </div>
+
+    <p class="text-sm text-gray-90 mb-4 max-w-3xl">
+        {{ 'Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Existing assignments will not be removed.'|trans }}
+    </p>
+
+    {% include "@ChamiloCore/AccessUrl/_import_form.twig" with {
+        'report': report,
+        'submitLabel': 'Assign courses'|trans
+    } %}
+{% endblock %}

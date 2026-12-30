@@ -7,7 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Twig;
 
 use Chamilo\CoreBundle\Framework\Container;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
+use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 use Database;
@@ -52,7 +52,7 @@ final class WorkViewDescriptionEscapingTest extends AbstractApiTest
         $request->setSession(new Session(new MockArraySessionStorage()));
         self::getContainer()->get('request_stack')->push($request);
 
-        $work = (new CStudentPublication())
+        $work = (new CAssignment())
             ->setTitle('Submission')
             ->setDescription($description)
         ;

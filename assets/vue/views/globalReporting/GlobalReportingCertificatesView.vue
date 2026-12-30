@@ -15,7 +15,7 @@
       @print="printReport"
     />
 
-    <p class="text-body-2 text-gray-50">
+    <p class="text-body-2 text-gray-90">
       {{
         t(
           isExpiredReport
@@ -31,7 +31,7 @@
         :class="report.meta.supportsLearnerFilter ? 'lg:col-span-8' : 'lg:col-span-12'"
       >
         <h2 class="text-lg font-semibold text-gray-90">{{ t("Filter by session and course") }}</h2>
-        <p class="mt-1 text-sm text-gray-50">
+        <p class="mt-1 text-sm text-gray-90">
           {{ t("Choose a session, course and optional date to list the generated certificates.") }}
         </p>
 
@@ -110,7 +110,7 @@
         class="rounded-xl border border-gray-25 bg-white p-4 shadow-sm lg:col-span-4"
       >
         <h2 class="text-lg font-semibold text-gray-90">{{ t("Filter by learner") }}</h2>
-        <p class="mt-1 text-sm text-gray-50">
+        <p class="mt-1 text-sm text-gray-90">
           {{ t("Find certificates for a specific learner across sessions and courses.") }}
         </p>
 
@@ -146,7 +146,7 @@
           <h2 class="text-lg font-semibold text-gray-90">
             {{ t(isExpiredReport ? "Expired certificates" : "List of learner certificates") }}
           </h2>
-          <p class="mt-1 text-sm text-gray-50">
+          <p class="mt-1 text-sm text-gray-90">
             {{ t("Certificates found") }}: <strong>{{ report.total }}</strong>
           </p>
         </div>
@@ -192,7 +192,7 @@
             :header="t('Date')"
           >
             <template #body="{ data }">
-              <span class="rounded-full bg-gray-10 px-3 py-1 text-sm text-gray-50">
+              <span class="rounded-full bg-gray-10 px-3 py-1 text-sm text-gray-90">
                 {{ formatDate(data.createdAt) }}
               </span>
             </template>
@@ -223,7 +223,7 @@
               </BaseAppLink>
               <span
                 v-else
-                class="text-sm text-gray-50"
+                class="text-sm text-gray-90"
               >
                 {{ t("Certificate file not available") }}
               </span>

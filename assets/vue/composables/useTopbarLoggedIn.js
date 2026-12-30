@@ -293,6 +293,9 @@ export function useTopbarLoggedIn(props) {
   const canCreateCourseFromTopbar = computed(() => isAdmin.value || serverAllowsCourseCreation.value)
 
   const hideLogoutButton = computed(() => isSettingEnabled(platformConfigStore, "display.hide_logout_button"))
+  const sessionRequestsEnabled = computed(() =>
+    isSettingEnabled(platformConfigStore, "workflows.session_subscription_requests_enabled"),
+  )
 
   const showTicketLink = computed(
     () =>
@@ -572,14 +575,21 @@ export function useTopbarLoggedIn(props) {
     if (isTopbarEnabled("topbar_skills") && skillsToolAllowed.value) {
       items[0].items.push({
         label: t("My skills"),
-        url: "/main/social/my_skills_report.php",
+        route: { name: "MySkills" },
       })
     }
 
     if (canManageSkills.value) {
       items[0].items.push({
         label: t("Manage skills"),
-        url: "/main/skills/skill_list.php",
+        url: "/admin/skill-definitions",
+      })
+    }
+
+    if (!isAnonymous.value && sessionRequestsEnabled.value) {
+      items[0].items.push({
+        label: t("My session requests"),
+        route: { name: "SessionSubscriptionMine" },
       })
     }
 

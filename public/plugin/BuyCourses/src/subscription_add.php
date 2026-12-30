@@ -196,7 +196,7 @@ function styleBuyCoursesFormHtml(string $html): string
                 addTailwindClassesToElement($input, [
                     'h-4',
                     'w-4',
-                    'border-gray-25',
+                    'border-gray-50',
                     'text-primary',
                     'focus:ring-primary',
                 ]);
@@ -222,7 +222,7 @@ function styleBuyCoursesFormHtml(string $html): string
                     'hover:opacity-90',
                     'focus:outline-none',
                     'focus:ring-2',
-                    'focus:ring-success/30',
+                    'focus:ring-success-border',
                     'focus:ring-offset-2',
                 ]);
 
@@ -318,7 +318,7 @@ function styleBuyCoursesFormHtml(string $html): string
                 'bg-success',
                 'text-white',
                 'hover:opacity-90',
-                'focus:ring-success/30',
+                'focus:ring-success-border',
             ]);
 
             addTailwindClassesToElement($button, $buttonClasses);
@@ -340,7 +340,7 @@ function styleBuyCoursesFormHtml(string $html): string
                 'mt-3',
                 'block',
                 'text-sm',
-                'text-gray-50',
+                'text-gray-90',
             ]);
         }
     }
@@ -422,7 +422,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!frequencies.length) {
             tableBody.innerHTML = `
                 <tr id="subscription-empty-row">
-                    <td colspan="3" class="px-4 py-8 text-center text-sm text-gray-50">
+                    <td colspan="3" class="px-4 py-8 text-center text-sm text-gray-90">
                         No subscription periods added yet.
                     </td>
                 </tr>
@@ -444,7 +444,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     <td class="px-4 py-4 text-end">
                         <button
                             type="button"
-                            class="inline-flex items-center justify-center gap-2 rounded-xl bg-danger px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-danger/30 focus:ring-offset-2"
+                            class="inline-flex items-center justify-center gap-2 rounded-xl bg-danger px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-danger-border focus:ring-offset-2"
                             data-remove-index="${index}"
                         >
                             <em class="fa fa-trash fa-fw"></em>
@@ -701,13 +701,13 @@ if ($hasFrequencies) {
             <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div>
                     <h2 class="text-xl font-semibold text-gray-90">'.$plugin->get_lang('FrequencyConfig').'</h2>
-                    <p class="mt-2 text-sm leading-6 text-gray-50">
+                    <p class="mt-2 text-sm leading-6 text-gray-90">
                         Add one or more subscription periods with a price for each duration.
                     </p>
                 </div>
                 <a
                     href="'.htmlspecialchars($frequencyConfigUrl, ENT_QUOTES, 'UTF-8').'"
-                    class="inline-flex items-center justify-center gap-2 rounded-xl border border-primary/20 bg-white px-4 py-2.5 text-sm font-semibold text-primary transition hover:border-primary/40 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:ring-offset-2"
+                    class="inline-flex items-center justify-center gap-2 rounded-xl border border-primary-border bg-white px-4 py-2.5 text-sm font-semibold text-primary transition hover:border-primary-border focus:outline-none focus:ring-2 focus:ring-primary-border focus:ring-offset-2"
                 >
                     <em class="fa fa-calendar-alt fa-fw"></em>
                     '.$plugin->get_lang('ConfigureSubscriptionsFrequencies').'
@@ -742,7 +742,7 @@ if ($hasFrequencies) {
                                     id="subscription-frequency-price"
                                     placeholder="0.00"
                                 >
-                                <span class="shrink-0 text-sm font-semibold text-gray-50">'.htmlspecialchars((string) $currencyIso, ENT_QUOTES, 'UTF-8').'</span>
+                                <span class="shrink-0 text-sm font-semibold text-gray-90">'.htmlspecialchars((string) $currencyIso, ENT_QUOTES, 'UTF-8').'</span>
                             </div>
                         </div>
 
@@ -750,7 +750,7 @@ if ($hasFrequencies) {
                             <button
                                 id="subscription-add-frequency"
                                 type="button"
-                                class="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:ring-offset-2"
+                                class="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary-border focus:ring-offset-2"
                             >
                                 <em class="fa fa-plus fa-fw"></em>
                                 '.htmlspecialchars(get_lang('Add'), ENT_QUOTES, 'UTF-8').'
@@ -768,14 +768,14 @@ if ($hasFrequencies) {
                         <table class="min-w-full divide-y divide-gray-25">
                             <thead class="bg-gray-15">
                                 <tr>
-                                    <th class="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wide text-gray-50">'.$plugin->get_lang('Duration').'</th>
-                                    <th class="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wide text-gray-50">'.$plugin->get_lang('Price').'</th>
-                                    <th class="px-4 py-3 text-end text-xs font-semibold uppercase tracking-wide text-gray-50">'.$plugin->get_lang('Actions').'</th>
+                                    <th class="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wide text-gray-90">'.$plugin->get_lang('Duration').'</th>
+                                    <th class="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wide text-gray-90">'.$plugin->get_lang('Price').'</th>
+                                    <th class="px-4 py-3 text-end text-xs font-semibold uppercase tracking-wide text-gray-90">'.$plugin->get_lang('Actions').'</th>
                                 </tr>
                             </thead>
                             <tbody id="subscription-frequencies-body" class="divide-y divide-gray-25 bg-white">
                                 <tr id="subscription-empty-row">
-                                    <td colspan="3" class="px-4 py-8 text-center text-sm text-gray-50">
+                                    <td colspan="3" class="px-4 py-8 text-center text-sm text-gray-90">
                                         No subscription periods added yet.
                                     </td>
                                 </tr>
@@ -792,7 +792,7 @@ if ($hasFrequencies) {
 } else {
     $form->addHtml(
         '
-        <section class="rounded-3xl border border-danger/20 bg-white p-5 shadow-sm">
+        <section class="rounded-3xl border border-danger-border bg-white p-5 shadow-sm">
             <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div class="flex items-start gap-3">
                     <div class="mt-0.5 text-danger">
@@ -808,7 +808,7 @@ if ($hasFrequencies) {
 
                 <a
                     href="'.htmlspecialchars($frequencyConfigUrl, ENT_QUOTES, 'UTF-8').'"
-                    class="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:ring-offset-2"
+                    class="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary-border focus:ring-offset-2"
                 >
                     <em class="fa fa-calendar-alt fa-fw"></em>
                     '.$plugin->get_lang('ConfigureSubscriptionsFrequencies').'

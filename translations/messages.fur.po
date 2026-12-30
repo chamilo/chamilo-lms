@@ -47273,6 +47273,9 @@ msgstr "Rie %s: utent '%s' no cjatât."
 msgid "Line %s: user '%s' removed from '%s'."
 msgstr "Rie %s: utent '%s' gjavât di '%s'."
 
+msgid "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest."
+msgstr "La modifiche e je limitade ai utents regjistrâts. Par plasê, controlâ che tu ti iscrivis uficialmentri a chest cors prin dal catalic dai cors. Tu lu stâs doprant come ospit."
+
 msgid "Line %s: user '%s' successfully assigned to '%s'."
 msgstr "Rie %s: utent '%s' assegnât cun sucès a '%s'."
 

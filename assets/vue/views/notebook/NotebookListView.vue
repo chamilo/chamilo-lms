@@ -17,6 +17,17 @@
       />
     </SectionHeader>
 
+    <BaseMessage
+      v-if="isGuest"
+      type="warning"
+    >
+      {{
+        t(
+          "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest.",
+        )
+      }}
+    </BaseMessage>
+
     <div class="w-56 max-w-full">
       <BaseSelect
         id="notebook_sort"
@@ -156,6 +167,7 @@ const notes = ref([])
 const isLoading = ref(false)
 const errorMessage = ref("")
 const canWrite = ref(false)
+const isGuest = ref(false)
 const deletingId = ref(null)
 const sortField = ref(normalizeSort(getQueryValue(route.query.sort)))
 const sortDirection = ref(normalizeDirection(getQueryValue(route.query.direction)))
@@ -334,6 +346,7 @@ async function loadNotes() {
     const response = await notebookService.getList(getListParams())
     notes.value = Array.isArray(response.items) ? response.items : []
     canWrite.value = Boolean(response.canWrite)
+    isGuest.value = Boolean(response.isGuest)
     sortField.value = normalizeSort(response.sort)
     sortDirection.value = normalizeDirection(response.direction)
   } catch (error) {

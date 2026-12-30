@@ -6455,6 +6455,7 @@
     "Errors": "\u932f\u8aa4",
     "Terms": "\u8a5e\u689d",
     "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "\u4ee5 AI \u7522\u751f\u8a5e\u5f59\u8868\u5efa\u8b70\uff0c\u6aa2\u8996\uff0f\u7de8\u8f2f\u7d50\u679c\u5f8c\uff0c\u518d\u532f\u5165\u8ab2\u7a0b\u8a5e\u5f59\u8868\u3002",
+    "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest.": "\u7de8\u8f2f\u50c5\u9650\u65bc\u8a3b\u518a\u4f7f\u7528\u8005\u3002\u8acb\u5148\u5f9e\u8ab2\u7a0b\u76ee\u9304\u6b63\u5f0f\u8a02\u95b1\u672c\u8ab2\u7a0b\u3002\u60a8\u76ee\u524d\u6b63\u4ee5\u8a2a\u5ba2\u8eab\u5206\u4f7f\u7528\u5b83\u3002",
     "Add as simple user": "新增為一般使用者",
     "Add as moderator": "新增為管理員",
     "Deny access": "拒絕存取",

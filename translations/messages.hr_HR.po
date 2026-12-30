@@ -47278,6 +47278,9 @@ msgstr "Redak %s: korisnik '%s' nije pronađen."
 msgid "Line %s: user '%s' removed from '%s'."
 msgstr "Redak %s: korisnik '%s' uklonjen s '%s'."
 
+msgid "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest."
+msgstr "Uređivanje je ograničeno na registrirane korisnike. Molimo provjerite jeste li se službeno pretplatili na ovaj tečaj prvo iz kataloga tečajeva. Trenutno ga koristite kao gost."
+
 msgid "Line %s: user '%s' successfully assigned to '%s'."
 msgstr "Redak %s: korisnik '%s' uspješno dodijeljen na '%s'."
 

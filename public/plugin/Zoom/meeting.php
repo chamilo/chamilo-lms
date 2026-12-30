@@ -6,6 +6,7 @@ use Chamilo\PluginBundle\Zoom\Meeting;
 
 require_once __DIR__.'/config.php';
 
+api_block_anonymous_users();
 
 $meetingId = isset($_REQUEST['meetingId']) ? (int) $_REQUEST['meetingId'] : 0;
 if (empty($meetingId)) {
@@ -54,6 +55,12 @@ if ($meeting->isCourseMeeting()) {
             'name' => get_lang('Group area').' '.$group->getTitle(),
         ];
     }
+} elseif (!$meeting->isGlobalMeeting()
+    && !$plugin->userIsConferenceManager($meeting)
+    && null === $meeting->getRegistrant(api_get_user_entity())
+) {
+    // The personal meeting of another user is only for the people that they registered.
+    api_not_allowed(true);
 }
 
 $logInfo = [

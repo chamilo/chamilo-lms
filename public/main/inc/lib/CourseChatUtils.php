@@ -463,11 +463,11 @@ class CourseChatUtils
 
             $bubble = $isMaster
                 ? '<div class="message-teacher"><div class="content-message"><div class="chat-message-block-name">'
-                .\UserManager::formatUserFullName($user).'</div><div class="chat-message-block-content">'
+                .htmlspecialchars((string) \UserManager::formatUserFullName($user), ENT_QUOTES, 'UTF-8').'</div><div class="chat-message-block-content">'
                 .$htmlMsg.'</div><div class="message-date">'.$timeNow
                 .'</div></div><div class="icon-message"></div><img class="chat-image" src="'.$userPhoto.'"></div>'
                 : '<div class="message-student"><img class="chat-image" src="'.$userPhoto.'"><div class="icon-message"></div>'
-                .'<div class="content-message"><div class="chat-message-block-name">'.\UserManager::formatUserFullName($user)
+                .'<div class="content-message"><div class="chat-message-block-name">'.htmlspecialchars((string) \UserManager::formatUserFullName($user), ENT_QUOTES, 'UTF-8')
                 .'</div><div class="chat-message-block-content">'.$htmlMsg.'</div><div class="message-date">'
                 .$timeNow.'</div></div></div>';
 

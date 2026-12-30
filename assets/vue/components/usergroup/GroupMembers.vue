@@ -77,6 +77,14 @@
         </div>
       </div>
     </div>
+    <Paginator
+      v-if="totalMembers > MEMBERS_PER_PAGE"
+      :first="(page - 1) * MEMBERS_PER_PAGE"
+      :rows="MEMBERS_PER_PAGE"
+      :total-records="totalMembers"
+      template="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink"
+      @page="changePage"
+    />
   </div>
 </template>
 
@@ -84,6 +92,7 @@
 import { computed, onMounted, ref } from "vue"
 import { useI18n } from "vue-i18n"
 import { useRoute } from "vue-router"
+import Paginator from "primevue/paginator"
 import BaseButton from "../basecomponents/BaseButton.vue"
 import usergroupService from "../../services/usergroupService"
 import socialService from "../../services/socialService"
@@ -94,10 +103,13 @@ import { useSecurityStore } from "../../store/securityStore"
 
 const READER = 2
 const MODERATOR = 5
+const MEMBERS_PER_PAGE = 24
 
 const { t } = useI18n()
 const route = useRoute()
 const members = ref([])
+const totalMembers = ref(0)
+const page = ref(1)
 const groupId = ref(route.params.group_id)
 const { groupInfo } = useSocialInfo()
 const securityStore = useSecurityStore()
@@ -118,7 +130,19 @@ const roleLabels = {
 const fetchMembers = async (groupId) => {
   if (groupId.value) {
     try {
-      const { items } = await usergroupService.getMembers(groupId.value)
+      const { items, totalItems } = await usergroupService.getMembers(groupId.value, {
+        page: page.value,
+        itemsPerPage: MEMBERS_PER_PAGE,
+      })
+
+      // The last member of the last page was removed.
+      if (0 === items.length && page.value > 1) {
+        page.value--
+
+        return fetchMembers(groupId)
+      }
+
+      totalMembers.value = totalItems
       members.value = items.map((member) => ({
         id: member.id,
         relationType: member.relationType,
@@ -132,6 +156,15 @@ const fetchMembers = async (groupId) => {
       members.value = []
     }
   }
+}
+
+/**
+ * Shows another page of members.
+ * @param {{page: number}} event PrimeVue page event, with a zero-based page
+ */
+const changePage = (event) => {
+  page.value = event.page + 1
+  fetchMembers(groupId)
 }
 
 const change = async (member, action) => {

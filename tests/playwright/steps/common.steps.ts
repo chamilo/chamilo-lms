@@ -6500,6 +6500,26 @@ When("I open the social group I just created", async ({ page }) => {
   await gotoReliably(page, `/resources/usergroups/show/${lastCreatedGroupId}`)
 })
 
+// A group with several pages of members needs dozens of accounts: only the answers of the API are simulated here,
+// SocialGroupMembersApiTest checks the real pages.
+Given("the social group I just created has {int} simulated members", async ({ page }, total: number) => {
+  await page.context().route(`**/api/usergroups/${lastCreatedGroupId}/members*`, async (route) => {
+    const query = new URL(route.request().url()).searchParams
+    const size = Number(query.get("itemsPerPage"))
+    const first = (Number(query.get("page")) - 1) * size
+    const members = Array.from({ length: total }, (_, index) => ({
+      id: 9332000 + index,
+      username: `member-${index + 1}.`,
+      relationType: 2,
+    }))
+    await route.fulfill({
+      status: 200,
+      contentType: "application/ld+json",
+      body: JSON.stringify({ "hydra:member": members.slice(first, first + size), "hydra:totalItems": total }),
+    })
+  })
+})
+
 When("I open the waiting list of the social group I just created", async ({ page }) => {
   await gotoReliably(page, `/resources/usergroups/show/${lastCreatedGroupId}/waiting-list`)
 })

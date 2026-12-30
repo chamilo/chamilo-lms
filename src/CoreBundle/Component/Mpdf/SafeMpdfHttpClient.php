@@ -30,11 +30,14 @@ use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
 final class SafeMpdfHttpClient implements ClientInterface
 {
     /**
-     * Ready-to-use mPDF container that overrides only the HTTP client.
+     * Ready-to-use mPDF container: SSRF-safe HTTP client and confined local asset loader.
      */
     public static function container(): SimpleContainer
     {
-        return new SimpleContainer(['httpClient' => new self()]);
+        return new SimpleContainer([
+            'httpClient' => new self(),
+            'localContentLoader' => new SafeMpdfLocalContentLoader(),
+        ]);
     }
 
     public function sendRequest(RequestInterface $request): Response

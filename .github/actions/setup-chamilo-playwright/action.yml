@@ -25,25 +25,14 @@ inputs:
 runs:
   using: "composite"
   steps:
-      # As of PHP 8.5, opcache is compiled into core (php-src RFC "Make OPcache a
-      # non-optional part of PHP") and no longer ships as its own loadable
-      # extension/package — there's no php8.5-opcache on packages.sury.org, and
-      # requesting the "opcache" extension by name would fail. Both spots below
-      # that reference it (this apt package list, and the extensions: list two
-      # steps down) skip it for 8.5 accordingly. Computed here in plain bash
-      # rather than a GitHub Actions `${{ cond && a || b }}` expression — a first
-      # attempt at that pattern broke on the classic JS-ternary-via-&&/||
-      # pitfall (the "true" branch value was '', which is falsy, so `||` fell
-      # through to the fallback branch instead — i.e. it did the opposite of
-      # what was intended, and 8.5 tried to install php8.5-opcache anyway,
-      # failing the whole apt-get install command). Extend the version check if
-      # a future PHP version keeps this behavior, since it isn't range-proofed.
+      # Since PHP 8.5, opcache is compiled into core (php-src RFC "Make OPcache a
+      # non-optional part of PHP"), so there is no opcache package to install.
       -   name: Setup apache
           shell: bash
           run: |
               PHP_VERSION="${{ inputs.php-version }}"
               OPCACHE_PACKAGE="php${PHP_VERSION}-opcache"
-              if [ "$PHP_VERSION" = "8.5" ]; then
+              if dpkg --compare-versions "$PHP_VERSION" ge 8.5; then
                 OPCACHE_PACKAGE=""
               fi
               # The steps of https://packages.sury.org/php/README.txt, plus a check of
@@ -84,7 +73,7 @@ runs:
           uses: shivammathur/setup-php@v2
           with:
               php-version: ${{ inputs.php-version }}
-              extensions: bcmath, ctype, curl, dom, gd, iconv, intl, json, ldap, mbstring, pdo_mysql, mysqli, soap, xml, zip${{ inputs.php-version != '8.5' && ', opcache' || '' }}
+              extensions: bcmath, ctype, curl, dom, gd, iconv, intl, json, ldap, mbstring, pdo_mysql, mysqli, soap, xml, zip
               ini-values: post_max_size=256M, max_execution_time=600, memory_limit=4096M, date.timezone=Europe/Paris, opcache.enable=1, opcache.memory_consumption=64M
 
       -   name: Get composer cache directory

@@ -31,6 +31,7 @@ use League\Flysystem\UnableToDeleteDirectory;
 use League\Flysystem\UnableToDeleteFile;
 use RuntimeException;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Throwable;
@@ -63,13 +64,28 @@ final class DocumentRecycleBin
             throw new AccessDeniedHttpException('Authentication required.');
         }
 
-        $this->archiveInCourse(
-            $document,
-            $this->cidReqHelper->requireDoctrineCourseEntity(),
-            $actor,
-            $this->cidReqHelper->getDoctrineSessionEntity(),
-            $this->cidReqHelper->getDoctrineGroupEntity(),
-        );
+        $courses = $this->publishingCourses($document);
+        $current = $this->cidReqHelper->getDoctrineCourseEntity();
+        if ($current instanceof Course && (isset($courses[(int) $current->getId()]) || [] === $courses)) {
+            $this->archiveInCourse(
+                $document,
+                $current,
+                $actor,
+                $this->cidReqHelper->getDoctrineSessionEntity(),
+                $this->cidReqHelper->getDoctrineGroupEntity(),
+            );
+
+            return;
+        }
+
+        if ([] === $courses) {
+            throw new BadRequestHttpException('A valid course id is required.');
+        }
+
+        // An API client may delete without a course context: the document then leaves every course that shows it.
+        foreach ($courses as $course) {
+            $this->archiveInCourse($document, $course, $actor);
+        }
     }
 
     /**
@@ -290,6 +306,22 @@ final class DocumentRecycleBin
     }
 
     /**
+     * @return array<int, Course> by id
+     */
+    private function publishingCourses(CDocument $document): array
+    {
+        $courses = [];
+        foreach ($document->getResourceNode()?->getResourceLinks() ?? [] as $link) {
+            $course = $link->getCourse();
+            if (null === $link->getDeletedAt() && $course instanceof Course) {
+                $courses[(int) $course->getId()] = $course;
+            }
+        }
+
+        return $courses;
+    }
+
+    /**
      * @param list<int> $nodeIds
      *
      * @return list<ResourceLink>
@@ -314,29 +346,22 @@ final class DocumentRecycleBin
     }
 
     /**
+     * The document and everything below it. The stored node path holds titles, so follow the parents instead.
+     *
      * @return list<int>
      */
     private function documentNodeIds(ResourceNode $root): array
     {
         $ids = [(int) $root->getId() => (int) $root->getId()];
-        $path = (string) $root->getPath();
-        if (1 !== preg_match('#^/[0-9]+(/[0-9]+)*/$#', $path)) {
-            return array_values(array_filter($ids));
-        }
-
-        $nodes = $this->entityManager->createQueryBuilder()
-            ->select('node')
-            ->from(ResourceNode::class, 'node')
-            ->where('node.path LIKE :prefix')
-            ->setParameter('prefix', $path.'%')
-            ->getQuery()
-            ->getResult()
-        ;
-        foreach ($nodes as $node) {
-            if ($node instanceof ResourceNode && $this->access->isDocumentNode($node)) {
-                $id = (int) $node->getId();
-                if ($id > 0) {
+        $level = [$root];
+        while ([] !== $level) {
+            $children = $this->entityManager->getRepository(ResourceNode::class)->findBy(['parent' => $level]);
+            $level = [];
+            foreach ($children as $child) {
+                $id = (int) $child->getId();
+                if (!isset($ids[$id]) && $this->access->isDocumentNode($child)) {
                     $ids[$id] = $id;
+                    $level[] = $child;
                 }
             }
         }
@@ -404,7 +429,9 @@ final class DocumentRecycleBin
             $parentId,
             $parent instanceof ResourceNode,
             $parentInBin,
-            $parent instanceof ResourceNode && $this->access->hasLivePublication((int) $parent->getId()),
+            // A top-level document hangs from the course node, which has no document link of its own.
+            $parent instanceof ResourceNode
+                && ($parent === $course->getResourceNode() || $this->access->hasLivePublication((int) $parent->getId())),
             (int) $root->getId(),
         );
         $target = $targetId === (int) $root->getId() ? $root : $parent;
@@ -611,12 +638,16 @@ final class DocumentRecycleBin
             return null;
         }
 
-        return \is_string($path) && '' !== $path ? $path : null;
+        // The resolved URI starts with a slash; the storage paths are relative.
+        $path = \is_string($path) ? ltrim($path, '/') : '';
+
+        return '' !== $path ? $path : null;
     }
 
     private function courseRoot(Course $course): ResourceNode
     {
-        $root = $this->documents->getCourseDocumentsRootNode($course);
+        // Only some courses have a separate "Documents" node; the others keep their documents on the course node.
+        $root = $this->documents->getCourseDocumentsRootNode($course) ?? $course->getResourceNode();
         if (!$root instanceof ResourceNode) {
             throw new RuntimeException('The course documents folder could not be found.');
         }

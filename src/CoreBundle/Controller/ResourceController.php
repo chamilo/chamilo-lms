@@ -770,23 +770,34 @@ class ResourceController extends AbstractResourceController implements CourseCon
 
         // Defense-in-depth: social post and blog attachments must never render HTML inline (XSS mitigation).
         // This covers files uploaded before the MIME-type allowlist was introduced.
+        // The node type is checked, not the type in the URL, because the node is found by its UUID only.
         $isSocialAttachment = \in_array(
-            (string) $request->attributes->get('type'),
+            $resourceNode->getResourceType()?->getTitle(),
             ['social_post_attachments', 'blog'],
             true
         );
 
         // The files a user attaches to an exercise answer are opened by the teachers who grade it.
-        // The node type is checked, not the type in the URL, because the node is found by its UUID only.
         $isAttemptFile = 'attempt_file' === $resourceNode->getResourceType()?->getTitle();
         $isMessageAttachment = 'message_attachments' === $resourceNode->getResourceType()?->getTitle()
             || 'message_attachments' === (string) $request->attributes->get('type');
 
-        // Same for the files learners submit to an assignment or attach to its comments,
-        // and for the files they share through the dropbox, the forum and the portfolio.
-        $isAssignmentFile = \in_array(
+        // Same for every other type of file that a user uploads as an attachment, and not as a page.
+        $isUserUpload = \in_array(
             $resourceNode->getResourceType()?->getTitle(),
-            ['student_publications', 'student_publications_comments', 'dropbox', 'forum_attachments', 'portfolio_items', 'portfolio_comments'],
+            [
+                'student_publications',
+                'student_publications_comments',
+                'student_publications_corrections',
+                'attempt_feedback',
+                'dropbox',
+                'forum_attachments',
+                'portfolio_items',
+                'portfolio_comments',
+                'ticket_message_attachments',
+                'event_attachments',
+                'announcements_attachments',
+            ],
             true
         );
 
@@ -795,7 +806,7 @@ class ResourceController extends AbstractResourceController implements CourseCon
         // XML counts too (an XHTML document runs script), except SVG, which is sanitized below.
         $isPersonalFile = $resourceNodeRepo->isPersonalFileNode($resourceNode);
 
-        $forceSocialHtmlDownload = ($isSocialAttachment || $isAttemptFile || $isMessageAttachment || $isAssignmentFile || $isPersonalFile)
+        $forceSocialHtmlDownload = ($isSocialAttachment || $isAttemptFile || $isMessageAttachment || $isUserUpload || $isPersonalFile)
             && (str_contains($mimeType, 'html')
                 || (str_contains($mimeType, 'xml') && !str_contains($mimeType, 'svg')));
         if ($forceSocialHtmlDownload) {

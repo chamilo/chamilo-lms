@@ -815,8 +815,8 @@ class ResourceNodeVoter extends Voter
             return true;
         }
 
-        // A hidden course is not visible to anyone except admins, who are granted earlier.
-        if ($linkCourse->isHidden()) {
+        // These courses may still share the resource with another course that the user can read.
+        if ($linkCourse->isHidden() || Course::CLOSED === $linkCourse->getVisibility()) {
             return $user instanceof User && $this->resourceAccessResolver->mayReadPublishedLink($link, $user);
         }
 

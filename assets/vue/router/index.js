@@ -72,7 +72,7 @@ import { useCourseSettings } from "../store/courseSettingStore"
 import { useSecurityStore } from "../store/securityStore"
 import { usePlatformConfig } from "../store/platformConfig"
 import courseService from "../services/courseService"
-import { checkIsAllowedToEdit } from "../composables/userPermissions"
+import { checkIsAllowedToEdit, prefetchIsAllowedToEdit } from "../composables/userPermissions"
 import securityService from "../services/securityService"
 import globalReportingService from "../services/globalReportingService"
 import { customVueTemplateEnabled } from "../config/env"
@@ -291,7 +291,18 @@ async function courseHomeBeforeEnter(to) {
   }
 
   try {
-    const check = await courseService.checkLegal(courseId, sessionId)
+    // These requests only need the course and session ids: they start together instead of one after the other.
+    // The server refuses the course requests while an agreement or a password is pending, so starting them before
+    // the answer of checkLegal reveals nothing; the redirect is still decided before the page is shown.
+    const cidReqStore = useCidReqStore()
+    const checkPromise = courseService.checkLegal(courseId, sessionId)
+    const coursePromise = cidReqStore.setCourseAndSessionById(courseId, sessionId)
+    // The permission this guard needs, and the one CourseHome and its tools read.
+    void prefetchIsAllowedToEdit({ tutor: true, coach: true, sessionCoach: true }, courseId, sessionId)
+    void prefetchIsAllowedToEdit({}, courseId, sessionId)
+    prefetchCourseContextRoles(courseId, sessionId, 0)
+
+    const check = await checkPromise
 
     if (check.redirect) {
       window.location.href = check.url
@@ -299,8 +310,7 @@ async function courseHomeBeforeEnter(to) {
       return false
     }
 
-    const cidReqStore = useCidReqStore()
-    await cidReqStore.setCourseAndSessionById(courseId, sessionId)
+    await coursePromise
 
     if (!cidReqStore.course) {
       return false
@@ -979,6 +989,23 @@ router.beforeEach(async (to, from, next) => {
 // skip the backend round-trip when navigating between tools of the same course.
 let lastCourseContextKey = null
 
+// Context roles requested by a guard that runs before beforeResolve (the course home), keyed by "cid:sid:gid", so
+// that they load next to the course instead of after it. beforeResolve takes the promise once.
+const prefetchedContextRoles = new Map()
+
+function prefetchCourseContextRoles(cid, sid, gid) {
+  const key = `${cid}:${sid}:${gid}`
+
+  if (key === lastCourseContextKey) {
+    return
+  }
+
+  prefetchedContextRoles.set(
+    key,
+    securityService.getCourseContextRoles({ cid, sid, gid }).catch(() => null),
+  )
+}
+
 router.beforeResolve(async (to) => {
   const cidReqStore = useCidReqStore()
   const securityStore = useSecurityStore()
@@ -1015,6 +1042,9 @@ router.beforeResolve(async (to) => {
   // Skip the backend round-trip when navigating between tools of the same course.
   const courseContextKey = `${cid}:${sid}:${gid}`
 
+  const prefetchedRoles = prefetchedContextRoles.get(courseContextKey)
+  prefetchedContextRoles.clear()
+
   if (courseContextKey === lastCourseContextKey) {
     return
   }
@@ -1024,7 +1054,8 @@ router.beforeResolve(async (to) => {
   // The backend (CourseAccessResolver) is the single source of truth for the
   // ROLE_CURRENT_COURSE_* roles; replace the contextual roles with its result.
   try {
-    const roles = freshRoles ?? (await securityService.getCourseContextRoles({ cid, sid, gid }))
+    const roles =
+      freshRoles ?? (await prefetchedRoles) ?? (await securityService.getCourseContextRoles({ cid, sid, gid }))
 
     securityStore.setContextRoles(roles)
   } catch (error) {

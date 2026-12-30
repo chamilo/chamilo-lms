@@ -11,6 +11,7 @@ use Chamilo\LtiBundle\Entity\LineItem;
 use Chamilo\LtiBundle\Entity\Platform;
 use Chamilo\LtiBundle\Entity\Token;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\SafeHttpClientHelper;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\PluginSchemaHelper;
 use Firebase\JWT\JWK;
@@ -522,7 +523,7 @@ class ImsLtiPlugin extends Plugin
     /**
      * @return ImsLtiServiceResponse|null
      */
-    public function processServiceRequest()
+    public function processServiceRequest(array $allowedEvaluationIds = [])
     {
         $xml = $this->getRequestXmlElement();
 
@@ -531,6 +532,7 @@ class ImsLtiPlugin extends Plugin
         }
 
         $request = ImsLtiServiceRequestFactory::create($xml);
+        $request->setAllowedEvaluationIds($allowedEvaluationIds);
 
         return $request->process();
     }
@@ -653,6 +655,40 @@ class ImsLtiPlugin extends Plugin
     }
 
     /**
+     * Only http(s) may be saved for any tool URL (jwks_url, launch_url, login_url, redirect_url).
+     * The JWKS fetch itself (getToolPublicKey()) is already protected against SSRF by
+     * SafeHttpClientHelper (private/loopback/reserved ranges, redirects, scheme); the other three
+     * are never fetched server-side, but are echoed back into a <form action> at launch time
+     * (form.php, login.php, auth.php), so rejecting an unsafe scheme (file://, javascript:, ...) at
+     * save time keeps that output from ever being asked to render one.
+     *
+     * Beyond the scheme, the URL must also be well-formed (FILTER_VALIDATE_URL, non-empty host)
+     * and contain none of the characters that would break out of an HTML attribute if it is ever
+     * echoed without being re-escaped at that point: quotes, angle brackets, whitespace and
+     * control characters are all rejected, even though some of them are technically legal in a
+     * URL. This matters most for a value extracted from cartridge XML (see
+     * ImsLtiCartridge::extractLaunchUrlFromCartridgeXml()), which is not otherwise trusted.
+     */
+    public static function isHttpUrl(string $url): bool
+    {
+        $scheme = parse_url($url, \PHP_URL_SCHEME);
+        if (!is_string($scheme) || !in_array(strtolower($scheme), ['http', 'https'], true)) {
+            return false;
+        }
+
+        $host = parse_url($url, \PHP_URL_HOST);
+        if (!is_string($host) || '' === $host) {
+            return false;
+        }
+
+        if (1 === preg_match('/[\s"\'<>\x00-\x1f\x7f]/', $url)) {
+            return false;
+        }
+
+        return false !== filter_var($url, \FILTER_VALIDATE_URL);
+    }
+
+    /**
      * It gets the public key from jwks or rsa keys.
      *
      * @return mixed|string|null
@@ -671,7 +707,13 @@ class ImsLtiPlugin extends Plugin
             return '';
         }
 
-        $jwksRaw = @file_get_contents($tool->getJwksUrl());
+        try {
+            $jwksRaw = SafeHttpClientHelper::create()
+                ->request('GET', (string) $tool->getJwksUrl(), SafeHttpClientHelper::withChamiloProxy(['timeout' => 10]))
+                ->getContent();
+        } catch (\Throwable $e) {
+            return '';
+        }
         if (false === $jwksRaw || '' === trim($jwksRaw)) {
             return '';
         }

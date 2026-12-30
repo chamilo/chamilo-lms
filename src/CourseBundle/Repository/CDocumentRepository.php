@@ -13,6 +13,8 @@ use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\ResourceUploadDirectory;
+use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
 use Chamilo\CoreBundle\Repository\ResourceRepository;
 use Chamilo\CourseBundle\Entity\CDocument;
@@ -27,6 +29,7 @@ use Doctrine\Persistence\ManagerRegistry;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Throwable;
 
 use const ENT_HTML5;
@@ -42,8 +45,11 @@ final class CDocumentRepository extends ResourceRepository
      */
     private const LEARNING_PATH_SYSTEM_FOLDERS = ['learning_path', 'Learning paths', 'Learning path'];
 
-    public function __construct(ManagerRegistry $registry)
-    {
+    public function __construct(
+        ManagerRegistry $registry,
+        private readonly TranslatorInterface $translator,
+        private readonly UserHelper $userHelper,
+    ) {
         parent::__construct($registry, CDocument::class);
     }
 
@@ -56,6 +62,31 @@ final class CDocumentRepository extends ResourceRepository
         }
 
         return null;
+    }
+
+    /**
+     * The document itself and, for a folder, everything below it (see ResourceListener::preRemove()).
+     *
+     * @return array<int, int>
+     */
+    public function findIidsDeletedWith(int $iid): array
+    {
+        $iids = [];
+        $level = [$iid];
+        while ([] !== $level) {
+            $iids = [...$iids, ...$level];
+            $level = $this->createQueryBuilder('child')
+                ->select('child.iid')
+                ->innerJoin('child.resourceNode', 'node')
+                ->innerJoin(CDocument::class, 'folder', Join::ON, 'folder.resourceNode = node.parent')
+                ->where('folder.iid IN (:folders)')
+                ->setParameter('folders', $level)
+                ->getQuery()
+                ->getSingleColumnResult()
+            ;
+        }
+
+        return $iids;
     }
 
     public function updateStoredFileContent(CDocument $document, string $content, string $mimeType): bool
@@ -202,8 +233,8 @@ final class CDocumentRepository extends ResourceRepository
 
         $learningPathFolderTitles = array_values(array_unique(array_filter([
             'learning_path',
-            \function_exists('get_lang') ? get_lang('Learning paths') : null,
-            \function_exists('get_lang') ? get_lang('Learning path') : null,
+            $this->translator->trans('Learning paths'),
+            $this->translator->trans('Learning path'),
             'Learning paths',
             'Learning path',
         ])));
@@ -397,7 +428,7 @@ final class CDocumentRepository extends ResourceRepository
         $type = $this->getResourceType();
 
         /** @var User|null $user */
-        $user = api_get_user_entity();
+        $user = $this->getEntityManager()->find(User::class, $this->userHelper->getCurrentId());
 
         $node = new ResourceNode();
         $node->setTitle('Documents');
@@ -442,7 +473,7 @@ final class CDocumentRepository extends ResourceRepository
             }
 
             /** @var User|null $user */
-            $user = api_get_user_entity();
+            $user = $this->getEntityManager()->find(User::class, $this->userHelper->getCurrentId());
             $doc = new CDocument();
             $doc->setTitle($folderTitle);
             $doc->setFiletype('folder');
@@ -491,7 +522,7 @@ final class CDocumentRepository extends ResourceRepository
         ?string $filetype = null,
     ): ResourceNode {
         /** @var User|null $user */
-        $user = api_get_user_entity();
+        $user = $this->getEntityManager()->find(User::class, $this->userHelper->getCurrentId());
 
         $title = $uploaded->getClientOriginalName();
 
@@ -627,8 +658,8 @@ final class CDocumentRepository extends ResourceRepository
 
         $titles = array_values(array_unique(array_filter([
             'learning_path',
-            \function_exists('get_lang') ? get_lang('Learning paths') : null,
-            \function_exists('get_lang') ? get_lang('Learning path') : null,
+            $this->translator->trans('Learning paths'),
+            $this->translator->trans('Learning path'),
             'Learning paths',
             'Learning path',
         ])));
@@ -721,8 +752,7 @@ final class CDocumentRepository extends ResourceRepository
         $out = [];
         $stack = [$parentNode->getId()];
 
-        $projectDir = Container::$container->get('kernel')->getProjectDir();
-        $resourceBase = rtrim($projectDir, '/').'/var/upload/resource';
+        $resourceBase = ResourceUploadDirectory::path();
 
         /** @var ResourceNodeRepository $rnRepo */
         $rnRepo = Container::$container->get(ResourceNodeRepository::class);
@@ -757,27 +787,10 @@ final class CDocumentRepository extends ResourceRepository
                     $fullPath = (string) $doc->getFullPath(); // e.g. "document/Folder/file.ext"
                     $relPath = preg_replace('#^document/+#', '', $fullPath) ?? $fullPath;
 
-                    $absPath = null;
-                    $size = 0;
-
-                    if ($rn) {
-                        $file = $rn->getFirstResourceFile();
-
-                        /** @var ResourceFile|null $file */
-                        if ($file) {
-                            $storedRel = (string) $rnRepo->getFilename($file);
-                            if ('' !== $storedRel) {
-                                $candidate = $resourceBase.$storedRel;
-                                if (is_readable($candidate)) {
-                                    $absPath = $candidate;
-                                    $size = (int) $file->getSize();
-                                    if ($size <= 0 && is_file($candidate)) {
-                                        $st = @stat($candidate);
-                                        $size = $st ? (int) $st['size'] : 0;
-                                    }
-                                }
-                            }
-                        }
+                    $absPath = $this->getAbsolutePathForDocument($doc);
+                    $size = (int) $rn?->getFirstResourceFile()?->getSize();
+                    if ($size <= 0 && null !== $absPath) {
+                        $size = (int) filesize($absPath);
                     }
 
                     $out[] = [
@@ -892,6 +905,9 @@ final class CDocumentRepository extends ResourceRepository
      */
     public function getAbsolutePathForDocument(CDocument $doc): ?string
     {
+        $file = $doc->getResourceNode()?->getFirstResourceFile();
+
+        return $file ? Container::getResourceNodeRepository()->getLocalPath($file) : null;
         $rn = $doc->getResourceNode();
         if (!$rn) {
             return null;
@@ -911,8 +927,7 @@ final class CDocumentRepository extends ResourceRepository
             return null;
         }
 
-        $projectDir = Container::$container->get('kernel')->getProjectDir();
-        $resourceBase = rtrim($projectDir, '/').'/var/upload/resource';
+        $resourceBase = ResourceUploadDirectory::path();
 
         $candidate = $resourceBase.$storedRel;
 
@@ -1318,6 +1333,9 @@ final class CDocumentRepository extends ResourceRepository
         $files = [];
         $published = [];
         foreach ($qb->getQuery()->getArrayResult() as $row) {
+            // Oracle reads the NULL of IDENTITY() as an empty string.
+            $row['parentId'] = '' === (string) ($row['parentId'] ?? '') ? null : $row['parentId'];
+            $row['fileUrlId'] = '' === (string) ($row['fileUrlId'] ?? '') ? null : $row['fileUrlId'];
             $metadata = $row['fileMetadata'] ?? [];
             if (\is_array($metadata) && isset($metadata['chamilo_document_format']['source_id'])) {
                 continue;
@@ -1402,7 +1420,7 @@ final class CDocumentRepository extends ResourceRepository
             $pending = [];
             foreach ($rows as $row) {
                 $id = (int) $row['id'];
-                $parentId = null === $row['parentId'] ? null : (int) $row['parentId'];
+                $parentId = '' === (string) ($row['parentId'] ?? '') ? null : (int) $row['parentId'];
                 $folders[$id] = [
                     'title' => null === $row['documentId'] ? null : (string) $row['title'],
                     'parentId' => $parentId,

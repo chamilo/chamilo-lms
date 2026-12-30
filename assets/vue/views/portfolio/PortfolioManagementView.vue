@@ -1,53 +1,39 @@
 <template>
   <section class="space-y-6">
-    <BaseToolbar class="mb-4 border-b border-gray-25 bg-white">
-      <template #start>
-        <BaseButton
-          icon="back"
-          :label="t('Back')"
-          only-icon
-          size="large"
-          type="primary-text"
-          class="!flex !h-12 !w-12 !items-center !justify-center !rounded-xl !p-0 [&_.p-button-icon]:!text-2xl"
-          :route="listRoute"
-        />
-        <BaseButton
-          v-if="canManageCurrent"
-          icon="plus"
-          :label="t('Add')"
-          only-icon
-          size="large"
-          type="success"
-          class="!flex !h-12 !w-12 !items-center !justify-center !rounded-xl !p-0 [&_.p-button-icon]:!text-2xl"
-          @click="openCreate"
-        />
-      </template>
-    </BaseToolbar>
+    <SectionHeader :title="isCategories ? t('Categories') : t('Tags')">
+      <BaseButton
+        icon="back"
+        :label="t('Back')"
+        only-icon
+        type="tertiary-alternative-text"
+        :route="listRoute"
+      />
+      <BaseButton
+        v-if="canManageCurrent"
+        icon="plus"
+        :label="t('Add')"
+        type="success"
+        @click="openCreate"
+      />
+    </SectionHeader>
 
     <div
       v-if="isLoading"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-600 shadow-sm"
+      class="py-6 text-center text-gray-90"
     >
       {{ t("Loading...") }}
     </div>
-    <div
+    <BaseMessage
       v-else-if="errorMessage"
-      class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+      type="danger"
     >
       {{ errorMessage }}
-    </div>
+    </BaseMessage>
 
-    <BaseCard v-else>
-      <template #title>
-        <div class="flex items-center gap-2">
-          <BaseIcon :icon="isCategories ? 'folder-generic' : 'tag-outline'" />
-          <span>{{ isCategories ? t("Categories") : t("Tags") }}</span>
-        </div>
-      </template>
-
+    <div v-else>
       <div
         v-if="rows.length === 0"
-        class="py-8 text-center text-sm italic text-gray-500"
+        class="py-8 text-center text-body-2 italic text-gray-90"
       >
         {{ t("No data available") }}
       </div>
@@ -59,7 +45,7 @@
         <div
           v-for="row in rows"
           :key="row.id"
-          class="flex flex-wrap items-start justify-between gap-3 rounded-lg border border-gray-20 p-4"
+          class="flex flex-wrap items-start justify-between gap-3 border-b border-gray-25 py-3 last:border-0"
         >
           <div class="min-w-0 flex-1">
             <div class="font-semibold text-gray-90">
@@ -67,11 +53,11 @@
             </div>
             <div
               v-if="isCategories && row.description"
-              class="mt-1 text-sm text-gray-600"
+              class="mt-1 text-body-2 text-gray-90"
               dir="auto"
               v-html="row.description"
             ></div>
-            <div class="mt-1 text-xs text-gray-500">
+            <div class="mt-1 text-caption text-gray-90">
               <template v-if="isCategories">
                 {{ row.itemsCount }} {{ t("Portfolio items") }} ·
                 {{ row.visible ? t("Visible") : t("Hidden") }}
@@ -113,7 +99,7 @@
           </div>
         </div>
       </div>
-    </BaseCard>
+    </div>
 
     <BaseDialog
       v-model:is-visible="dialogVisible"
@@ -176,14 +162,13 @@ import { useRoute } from "vue-router"
 import { useNotification } from "../../composables/notification"
 import { useConfirmation } from "../../composables/useConfirmation"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
-import BaseCard from "../../components/basecomponents/BaseCard.vue"
 import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
 import BaseDialog from "../../components/basecomponents/BaseDialog.vue"
-import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue"
-import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import portfolioService from "../../services/portfolioService"
 
 const { t } = useI18n()

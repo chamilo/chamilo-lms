@@ -185,10 +185,10 @@ final class W25LearnpathQueriesTest extends AbstractApiTest
     {
         // The old "SET ref = NULL" raised on this NOT NULL column (the page died); no ref is the empty string.
         learnpath::setLpItemRef($this->itemA1, 0);
-        self::assertSame('', $this->itemRow($this->itemA1)['ref']);
+        self::assertSame($this->rawEmpty(), $this->itemRow($this->itemA1)['ref']);
         learnpath::setLpItemRef($this->itemA2, 7);
         learnpath::setLpItemRef($this->itemA2, -3);
-        self::assertSame('', $this->itemRow($this->itemA2)['ref']);
+        self::assertSame($this->rawEmpty(), $this->itemRow($this->itemA2)['ref']);
         self::assertSame('orig', $this->itemRow($this->itemB1)['ref']);
         self::assertSame('Final one', $this->itemRow($this->itemA1)['title']);
     }

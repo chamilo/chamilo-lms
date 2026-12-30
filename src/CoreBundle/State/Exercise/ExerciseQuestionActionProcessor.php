@@ -13,6 +13,8 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
+use Chamilo\CoreBundle\Helpers\SessionContentWriteHelper;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CLpItem;
 use Chamilo\CourseBundle\Entity\CQuiz;
 use Chamilo\CourseBundle\Entity\CQuizAnswer;
@@ -50,6 +52,8 @@ final readonly class ExerciseQuestionActionProcessor implements ProcessorInterfa
         private CQuizRepository $quizRepository,
         private CQuizQuestionRepository $questionRepository,
         private IsAllowedToEditHelper $isAllowedToEditHelper,
+        private SettingsManager $settingsManager,
+        private SessionContentWriteHelper $sessionContentWriteHelper,
     ) {}
 
     /**
@@ -80,6 +84,9 @@ final readonly class ExerciseQuestionActionProcessor implements ProcessorInterfa
 
         $quiz = $this->quizRepository->findInCourseContext($exerciseId, $course, $session)
         ?? throw new NotFoundHttpException('The requested exercise was not found.');
+        if (!$this->sessionContentWriteHelper->canModify($quiz, $course, $session)) {
+            throw new AccessDeniedHttpException('This exercise belongs to the base course and cannot be changed from a session.');
+        }
         if ($this->isExerciseReadOnlyFromLearningPath((int) $quiz->getIid())) {
             throw new AccessDeniedHttpException('This exercise is read-only because it is included in a learning path.');
         }
@@ -87,10 +94,10 @@ final readonly class ExerciseQuestionActionProcessor implements ProcessorInterfa
         $action = strtolower(trim($data->action));
 
         $message = match ($action) {
-            self::ACTION_DELETE => $this->deleteQuestions($quiz, [(int) $data->questionId]),
-            self::ACTION_BULK_DELETE => $this->deleteQuestions($quiz, $data->questionIds),
+            self::ACTION_DELETE => $this->deleteQuestions($quiz, [(int) $data->questionId], $course, $session),
+            self::ACTION_BULK_DELETE => $this->deleteQuestions($quiz, $data->questionIds, $course, $session),
             self::ACTION_DUPLICATE => $this->duplicateQuestion($quiz, (int) $data->questionId, $course, $session),
-            self::ACTION_REORDER => $this->reorderQuestions($quiz, $data->questionIds),
+            self::ACTION_REORDER => $this->reorderQuestions($quiz, $data->questionIds, $course, $session),
             default => throw new BadRequestHttpException('Unsupported exercise question action.'),
         };
 
@@ -128,7 +135,7 @@ final readonly class ExerciseQuestionActionProcessor implements ProcessorInterfa
 
     private function isSettingEnabled(string $settingName): bool
     {
-        $value = api_get_setting($settingName);
+        $value = $this->settingsManager->getSetting($settingName, true);
 
         return true === $value || 'true' === strtolower((string) $value) || '1' === (string) $value;
     }
@@ -162,7 +169,7 @@ final readonly class ExerciseQuestionActionProcessor implements ProcessorInterfa
     /**
      * @param array<int, mixed> $questionIds
      */
-    private function deleteQuestions(CQuiz $quiz, array $questionIds): string
+    private function deleteQuestions(CQuiz $quiz, array $questionIds, Course $course, ?Session $session): string
     {
         if ([] === $questionIds) {
             throw new BadRequestHttpException('At least one question id is required.');
@@ -197,7 +204,10 @@ final readonly class ExerciseQuestionActionProcessor implements ProcessorInterfa
                 $this->entityManager->remove($relation);
             }
 
-            if ($relationCount <= \count($questionRelations)) {
+            // A base course question only leaves the session exercise, it stays in the course
+            if ($relationCount <= \count($questionRelations)
+                && $this->sessionContentWriteHelper->canModify($question, $course, $session)
+            ) {
                 foreach ($this->getAnswers($question) as $answer) {
                     $this->entityManager->remove($answer);
                 }
@@ -214,7 +224,9 @@ final readonly class ExerciseQuestionActionProcessor implements ProcessorInterfa
                 continue;
             }
             $relation->setQuestionOrder($position);
-            if ($this->countQuestionRelations($question) <= 1) {
+            if ($this->countQuestionRelations($question) <= 1
+                && $this->sessionContentWriteHelper->canModify($question, $course, $session)
+            ) {
                 $question->setPosition($position);
             }
             ++$position;
@@ -392,7 +404,7 @@ final readonly class ExerciseQuestionActionProcessor implements ProcessorInterfa
     /**
      * @param array<int, mixed> $questionIds
      */
-    private function reorderQuestions(CQuiz $quiz, array $questionIds): string
+    private function reorderQuestions(CQuiz $quiz, array $questionIds, Course $course, ?Session $session): string
     {
         $orderedQuestionIds = array_values(array_unique(array_map('intval', $questionIds)));
         if (empty($orderedQuestionIds)) {
@@ -412,14 +424,19 @@ final readonly class ExerciseQuestionActionProcessor implements ProcessorInterfa
             }
 
             $relationsByQuestionId[$questionId]->setQuestionOrder($position);
-            $relationsByQuestionId[$questionId]->getQuestion()->setPosition($position);
+            $question = $relationsByQuestionId[$questionId]->getQuestion();
+            if ($this->sessionContentWriteHelper->canModify($question, $course, $session)) {
+                $question->setPosition($position);
+            }
             unset($relationsByQuestionId[$questionId]);
             ++$position;
         }
 
         foreach ($relationsByQuestionId as $relation) {
             $relation->setQuestionOrder($position);
-            $relation->getQuestion()->setPosition($position);
+            if ($this->sessionContentWriteHelper->canModify($relation->getQuestion(), $course, $session)) {
+                $relation->getQuestion()->setPosition($position);
+            }
             ++$position;
         }
 

@@ -9,6 +9,7 @@ namespace Chamilo\CoreBundle\Controller\Api;
 use Chamilo\CoreBundle\Entity\AbstractResource;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Language;
+use Chamilo\CoreBundle\Entity\PersonalFile;
 use Chamilo\CoreBundle\Entity\ResourceFile;
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\ResourceNode;
@@ -83,7 +84,7 @@ class BaseResourceFileAction
                 $user = null;
 
                 if (isset($link['cid']) && !empty($link['cid'])) {
-                    $course = $courseRepo->find($link['cid']);
+                    $course = $courseRepo->find((int) $link['cid']);
                     if (null !== $course) {
                         $linkSet = true;
                         $resourceLink->setCourse($course);
@@ -93,7 +94,7 @@ class BaseResourceFileAction
                 }
 
                 if (isset($link['sid']) && !empty($link['sid'])) {
-                    $session = $sessionRepo->find($link['sid']);
+                    $session = $sessionRepo->find((int) $link['sid']);
                     if (null !== $session) {
                         $linkSet = true;
                         $resourceLink->setSession($session);
@@ -103,7 +104,7 @@ class BaseResourceFileAction
                 }
 
                 if (isset($link['gid']) && !empty($link['gid'])) {
-                    $group = $groupRepo->find($link['gid']);
+                    $group = $groupRepo->find((int) $link['gid']);
                     if (null !== $group) {
                         $linkSet = true;
                         $resourceLink->setGroup($group);
@@ -113,7 +114,7 @@ class BaseResourceFileAction
                 }
 
                 if (isset($link['uid']) && !empty($link['uid'])) {
-                    $user = $userRepo->find($link['uid']);
+                    $user = $userRepo->find((int) $link['uid']);
                     if (null !== $user) {
                         $linkSet = true;
                         $resourceLink->setUser($user);
@@ -612,7 +613,11 @@ class BaseResourceFileAction
             throw new Exception('parentResourceNodeId int value needed');
         }
 
-        $this->assertParentNodeIsInCurrentCourse($cidReqHelper, $parentResourceNodeId, $em, $course);
+        // A personal file never lives in a course tree, even when it is uploaded from a course page.
+        // Its callers check the parent with StorageQuotaService::assertPersonalParent() instead.
+        if (!$resource instanceof PersonalFile) {
+            $this->assertParentNodeIsInCurrentCourse($cidReqHelper, $parentResourceNodeId, $em, $course);
+        }
 
         $resource->setParentResourceNode($parentResourceNodeId);
 
@@ -883,6 +888,7 @@ class BaseResourceFileAction
         callable $assertLinksAllowed,
         bool $keepParentInTree = true,
         ?callable $assertMoveAllowed = null,
+        ?callable $assertContentFits = null,
     ): AbstractResource {
         $contentData = $request->getContent();
         $resourceLinkList = [];
@@ -944,12 +950,22 @@ class BaseResourceFileAction
         if ($hasFile && null !== $content) {
             $content = $this->sanitizeContentFileForUpdate((string) $content, $request, $resourceNode);
 
+            if (null !== $assertContentFits) {
+                $assertContentFits($resourceNode, \strlen($content));
+            }
+
             if ($resource instanceof CDocument && $repo instanceof CDocumentRepository) {
-                $repo->updateStoredFileContent(
-                    $resource,
-                    $content,
-                    $this->resolveUpdatedContentMimeType($request, $resourceNode, $content),
-                );
+                $mime = $this->resolveUpdatedContentMimeType($request, $resourceNode, $content);
+                $file = $resourceNode->getFirstResourceFile();
+                if ('text/html' === $mime && $file instanceof ResourceFile) {
+                    if ($resourceNode->hasDocumentAlternativeFormats()) {
+                        throw new BadRequestHttpException('Remove the alternative formats before replacing the original file.');
+                    }
+                    // The PUT processor writes sanitized HTML only after link, move and validation checks.
+                    $request->attributes->set('_chamilo_document_html', [$resource->getIid(), $file->getId(), $content]);
+                } else {
+                    $repo->updateStoredFileContent($resource, $content, $mime);
+                }
             } else {
                 $repo->updateResourceFileContent($resource, $content);
             }
@@ -1958,12 +1974,15 @@ class BaseResourceFileAction
         $sanitizedParts = [];
 
         foreach ($parts as $idx => $part) {
-            if ('..' === $part) {
+            if ('..' === $part || '.' === trim($part) || '..' === trim($part)) {
                 return null;
             }
 
             $isLast = ($idx === \count($parts) - 1);
             $part = $this->sanitizeZipSegment($part);
+            if ('..' === $part || '.' === $part) {
+                return null;
+            }
             $part = $this->disableDangerousZipName($part);
 
             // Apply extension allow/deny only to files (last segment when not dir)
@@ -1982,8 +2001,8 @@ class BaseResourceFileAction
 
         $safe = implode('/', $sanitizedParts);
 
-        // Avoid empty results
-        if ('' === $safe) {
+        // Avoid empty results or post-sanitization traversal segments
+        if ('' === $safe || preg_match('#(^|/)\.\.(/|$)#', $safe)) {
             return null;
         }
 

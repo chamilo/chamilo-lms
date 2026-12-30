@@ -9,15 +9,16 @@ namespace Chamilo\CoreBundle\Service\Exercise;
 use ApiPlatform\Metadata\Get;
 use Chamilo\CoreBundle\ApiResource\Exercise\ExerciseRuntimeResult;
 use Chamilo\CoreBundle\Component\Mpdf\SafeMpdfHttpClient;
+use Chamilo\CoreBundle\Component\Mpdf\SafeMpdf;
 use Chamilo\CoreBundle\Entity\TrackEExercise;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CoreBundle\State\Exercise\ExerciseRuntimeResultProvider;
+use Chamilo\CourseBundle\Entity\CQuiz;
 use DateTimeImmutable;
 use DateTimeInterface;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
-use Mpdf\Mpdf;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\ResponseHeaderBag;
@@ -72,9 +73,28 @@ final readonly class ExerciseRuntimeAttemptPdfService
         }
 
         $attempt = $this->getAttempt($exerciseId, $attemptId, $request);
+
+        return $this->renderPdfFile($result, $attempt);
+    }
+
+    /**
+     * @return array{fileName: string, content: string}
+     */
+    public function buildAdministrativeAttemptPdfFile(CQuiz $quiz, TrackEExercise $attempt): array
+    {
+        $result = $this->resultProvider->provideForAdministrativeExport(new Get(), $quiz, $attempt);
+
+        return $this->renderPdfFile($result, $attempt);
+    }
+
+    /**
+     * @return array{fileName: string, content: string}
+     */
+    private function renderPdfFile(ExerciseRuntimeResult $result, TrackEExercise $attempt): array
+    {
         $html = $this->renderHtml($result, $attempt);
 
-        $pdf = new Mpdf([
+        $pdf = new SafeMpdf([
             'format' => 'A4',
             'mode' => 'utf-8',
             'tempDir' => sys_get_temp_dir(),
@@ -146,7 +166,7 @@ final readonly class ExerciseRuntimeAttemptPdfService
         $html .= $this->summaryRow('Learner', trim($user->getFirstname().' '.$user->getLastname()));
         $html .= $this->summaryRow('Username', $user->getUsername());
         $html .= $this->summaryRow('Course', $course->getTitle());
-        if (null !== $session) {
+        if (null !== $session && $session->getId() > 0) {
             $html .= $this->summaryRow('Session', '#'.(int) $session->getId());
         }
         $html .= $this->summaryRow('Attempt', '#'.(int) $attempt->getExeId());
@@ -155,6 +175,9 @@ final readonly class ExerciseRuntimeAttemptPdfService
         $html .= $this->summaryRow('Completed at', $this->formatDateValue($attemptData['completedAt'] ?? null));
         $html .= $this->summaryRow('Duration', $this->formatDuration((int) ($attemptData['duration'] ?? $attempt->getExeDuration())));
         $html .= $this->summaryRow('Score', $score);
+        if (true === ($attemptData['scoreIsPartial'] ?? false) && 'completed' !== ($attemptData['status'] ?? '')) {
+            $html .= $this->summaryRow('Result', 'Partial result — attempt not completed');
+        }
         $html .= $this->summaryRow('Percentage', $percentage);
         $html .= '</tbody></table>';
 
@@ -463,7 +486,10 @@ final readonly class ExerciseRuntimeAttemptPdfService
     private function renderManualAnswer(array $answer): string
     {
         $html = '<div class="answer-block">';
-        if ('' !== $this->text($answer['studentAnswer'] ?? '')) {
+        // A free answer's HTML, already filtered by the result provider
+        if ('' !== $this->text($answer['studentAnswerHtml'] ?? '')) {
+            $html .= '<div><strong>Your answer:</strong><br>'.$answer['studentAnswerHtml'].'</div>';
+        } elseif ('' !== $this->text($answer['studentAnswer'] ?? '')) {
             $html .= '<div><strong>Your answer:</strong><br>'.$this->nl2br($answer['studentAnswer']).'</div>';
         }
 

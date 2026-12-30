@@ -19,11 +19,11 @@ class WorkSettingsSchema extends AbstractSettingsSchema
         $builder
             ->setDefaults(
                 [
-                    'block_student_publication_edition' => 'false',
-                    'block_student_publication_add_documents' => 'false',
-                    'block_student_publication_score_edition' => 'false',
-                    'allow_only_one_student_publication_per_user' => 'false',
-                    'allow_my_student_publication_page' => 'false',
+                    'block_assignment_edition' => 'false',
+                    'block_assignment_add_documents' => 'false',
+                    'block_assignment_score_edition' => 'false',
+                    'allow_only_one_assignment_per_user' => 'false',
+                    'allow_my_assignment_page' => 'false',
                     'assignment_prevent_duplicate_upload' => 'false',
                     'considered_working_time' => 'work_time',
                     'force_download_doc_before_upload_work' => 'true',
@@ -41,11 +41,11 @@ class WorkSettingsSchema extends AbstractSettingsSchema
     public function buildForm(FormBuilderInterface $builder): void
     {
         $builder
-            ->add('block_student_publication_edition', YesNoType::class)
-            ->add('block_student_publication_add_documents', YesNoType::class)
-            ->add('block_student_publication_score_edition', YesNoType::class)
-            ->add('allow_only_one_student_publication_per_user', YesNoType::class)
-            ->add('allow_my_student_publication_page', YesNoType::class)
+            ->add('block_assignment_edition', YesNoType::class)
+            ->add('block_assignment_add_documents', YesNoType::class)
+            ->add('block_assignment_score_edition', YesNoType::class)
+            ->add('allow_only_one_assignment_per_user', YesNoType::class)
+            ->add('allow_my_assignment_page', YesNoType::class)
             ->add('assignment_prevent_duplicate_upload', YesNoType::class)
             ->add('considered_working_time', TextType::class)
             ->add('force_download_doc_before_upload_work', YesNoType::class)

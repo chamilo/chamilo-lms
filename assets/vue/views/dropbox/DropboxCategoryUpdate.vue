@@ -1,13 +1,50 @@
 <template>
-  <div class="max-w-lg" v-if="cat">
-    <BaseToolbar><template #start><h3 class="font-semibold">Edit folder</h3></template></BaseToolbar>
-    <BaseInputText id="catTitle2" label="Category name" v-model="name" :form-submitted="submitted" :is-invalid="!name" />
-    <div class="flex justify-end gap-2 mt-2">
-      <BaseAppLink :to="backTo"><BaseButton type="tertiary-alternative" icon="xmark" :label="t('Cancel')" /></BaseAppLink>
-      <BaseButton type="primary" icon="check" :label="t('Save')" @click="save" />
+  <div v-if="cat">
+    <SectionHeader
+      :show-student-view-button="false"
+      :title="t('Rename folder')"
+      size="3"
+    >
+      <BaseButton
+        :label="t('Back')"
+        :route="backTo"
+        icon="back"
+        only-icon
+        type="tertiary-alternative-text"
+      />
+    </SectionHeader>
+
+    <BaseInputText
+      id="catTitle2"
+      v-model="name"
+      :error-text="t('This field is required')"
+      :form-submitted="submitted"
+      :is-invalid="submitted && !name.trim()"
+      :label="t('Category name')"
+      name="title"
+    />
+
+    <div class="flex justify-end gap-2">
+      <BaseButton
+        :label="t('Cancel')"
+        :route="backTo"
+        icon="close"
+        type="tertiary-alternative"
+      />
+      <BaseButton
+        :label="t('Save')"
+        icon="save"
+        type="success"
+        @click="save"
+      />
     </div>
   </div>
-  <div v-else>Not found (demo)</div>
+  <p
+    v-else
+    class="text-gray-90"
+  >
+    {{ t("Not found") }}
+  </p>
 </template>
 
 <script setup>
@@ -15,9 +52,9 @@ import { ref, computed, onMounted } from "vue"
 import { useI18n } from "vue-i18n"
 import { useRoute, useRouter } from "vue-router"
 import service from "../../services/dropbox"
-import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
 
 const { t } = useI18n()
 const route = useRoute()

@@ -27,7 +27,7 @@ function iconFor(item) {
     video: "file-video",
     quiz: "multiple-marked",
     link: "link",
-    student_publication: "inbox",
+    assignment: "inbox",
     forum: "comment",
     thread: "comment",
     survey: "form-dropdown",
@@ -124,7 +124,7 @@ function addItem(item) {
           </div>
           <div
             v-if="item.questionCount === 0"
-            class="text-caption text-gray-50"
+            class="text-caption text-gray-90"
           >
             {{ t("You must add at least one question") }}
           </div>
@@ -143,7 +143,7 @@ function addItem(item) {
 
   <div
     v-else-if="depth === 0"
-    class="rounded-lg border border-dashed border-gray-25 p-6 text-center text-body-2 text-gray-50"
+    class="rounded-lg border border-dashed border-gray-25 p-6 text-center text-body-2 text-gray-90"
   >
     {{ t("No data available") }}
   </div>

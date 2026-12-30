@@ -63,7 +63,7 @@
     >
       <template #body="{ data }">
         <BaseButton
-          :class="{ '!text-gray-400': !data.enabled }"
+          :class="{ '!text-gray-90': !data.enabled }"
           :icon="data.enabled ? 'toggle-switch' : 'toggle-switch-off'"
           :is-loading="togglingId === data['@id']"
           :label="data.enabled ? t('Enabled') : t('Disabled')"
@@ -188,7 +188,7 @@
     <p class="mb-2 font-semibold">{{ t("The following page will be deleted:") }}</p>
     <p class="mb-3">{{ item.title }} ({{ ensureLanguageName(item.locale) }})</p>
 
-    <p class="mb-3 text-sm">
+    <p class="mb-3 text-body-2">
       {{ t("Pages in different languages are not automatically linked. Select only related pages.") }}
     </p>
 
@@ -196,7 +196,7 @@
     <p v-if="isLoadingLanguagePages">{{ t("Loading") }}</p>
     <p
       v-else-if="languageCandidatesLoadFailed"
-      class="text-sm"
+      class="text-body-2"
     >
       {{ t("Other language pages could not be loaded. You can still delete only the current page.") }}
     </p>
@@ -217,7 +217,9 @@
     </div>
     <p v-else>{{ t("No other language pages were found in this category.") }}</p>
 
-    <p class="mt-3 text-sm font-semibold">{{ t("Selected pages to delete:") }} {{ selectedLanguagePageIds.length }}</p>
+    <p class="mt-3 text-body-2 font-semibold">
+      {{ t("Selected pages to delete:") }} {{ selectedLanguagePageIds.length }}
+    </p>
 
     <template #footer>
       <BaseButton
@@ -256,7 +258,7 @@
         {{ page.title }} ({{ ensureLanguageName(page.locale) }} · {{ page.category?.title || "-" }})
       </li>
     </ul>
-    <p class="text-sm font-semibold">{{ t("Selected pages to delete:") }} {{ bulkDeletePages.length }}</p>
+    <p class="text-body-2 font-semibold">{{ t("Selected pages to delete:") }} {{ bulkDeletePages.length }}</p>
     <template #footer>
       <BaseButton
         :label="t('Cancel')"
@@ -284,14 +286,14 @@
     :style="{ width: '500px' }"
   >
     <div class="text-center">
-      <p class="text-sm mb-2">{{ t("You can share or copy this link:") }}</p>
+      <p class="text-body-2 mb-2">{{ t("You can share or copy this link:") }}</p>
       <InputText
         v-model="publicLink"
         readonly
         class="w-full mb-3 cursor-pointer"
         @focus="$event.target.select()"
       />
-      <p class="text-xs text-gray-500 italic">{{ t("Select the link above and press Ctrl+C to copy it") }}</p>
+      <p class="text-caption text-gray-90 italic">{{ t("Select the link above and press Ctrl+C to copy it") }}</p>
     </div>
   </Dialog>
 
@@ -299,7 +301,7 @@
     v-if="securityStore.isAdmin"
     :closable="false"
     class="mt-5"
-    icon="mdi mdi-information"
+    icon="information"
     severity="info"
   >
     {{

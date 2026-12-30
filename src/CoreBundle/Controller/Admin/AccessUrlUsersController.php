@@ -11,6 +11,7 @@ use Chamilo\CoreBundle\Entity\AccessUrlRelUser;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
+use Chamilo\CoreBundle\Service\AccessUrl\AccessUrlAssigner;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -19,7 +20,6 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
-use UrlManager;
 
 use const PHP_SESSION_ACTIVE;
 
@@ -43,6 +43,7 @@ class AccessUrlUsersController extends AbstractController
         private readonly EntityManagerInterface $em,
         private readonly AccessUrlScopeHelper $accessUrlScope,
         private readonly UserHelper $userHelper,
+        private readonly AccessUrlAssigner $accessUrlAssigner,
     ) {}
 
     private function currentUser(): User
@@ -144,7 +145,7 @@ class AccessUrlUsersController extends AbstractController
             array_map('intval', $data['user_ids'] ?? [])
         );
 
-        UrlManager::update_urls_rel_user($userIds, $accessUrlId, true);
+        $this->accessUrlAssigner->replaceUsersWithLogin($userIds, $accessUrlId);
 
         return $this->json(['success' => true]);
     }
@@ -171,10 +172,12 @@ class AccessUrlUsersController extends AbstractController
 
         $userIds = $this->accessUrlScope->filterManagedUserIds($currentUser, $userIds);
 
-        if ('add' === $action) {
-            UrlManager::add_users_to_urls($userIds, $urlIds);
-        } else {
-            UrlManager::remove_users_from_urls($userIds, $urlIds);
+        foreach ($urlIds as $urlId) {
+            if ('add' === $action) {
+                $this->accessUrlAssigner->addUsersWithLogin($userIds, $urlId);
+            } else {
+                $this->accessUrlAssigner->remove(AccessUrlRelUser::class, $userIds, $urlId);
+            }
         }
 
         return $this->json(['success' => true]);

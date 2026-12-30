@@ -4,7 +4,7 @@
       v-if="mode === 'picture'"
       class="rounded-lg border border-gray-25 bg-gray-10 p-4"
     >
-      <div class="mb-4 flex items-center gap-2 font-semibold text-gray-800">
+      <div class="mb-4 flex items-center gap-2 font-semibold text-gray-90">
         <BaseIcon icon="file-image" />
         <span>{{ t("Course picture") }}</span>
       </div>
@@ -55,7 +55,7 @@
 
         <div class="rounded-lg border border-gray-25 bg-white p-3">
           <div class="mb-3 flex items-center justify-between gap-2">
-            <span class="font-semibold text-gray-800">{{ t("Preview") }}</span>
+            <span class="font-semibold text-gray-90">{{ t("Preview") }}</span>
             <BaseButton
               v-if="media.hasCustomPicture"
               icon="delete"
@@ -75,7 +75,7 @@
           />
           <div
             v-else
-            class="flex aspect-video items-center justify-center rounded-lg border border-dashed border-gray-40 bg-gray-10 text-gray-500"
+            class="flex aspect-video items-center justify-center rounded-lg border border-dashed border-gray-25 bg-gray-10 text-gray-90"
           >
             <BaseIcon
               icon="file-image"
@@ -90,7 +90,7 @@
       v-else-if="mode === 'watermark' && media.watermarkEnabled"
       class="rounded-lg border border-gray-25 bg-gray-10 p-4"
     >
-      <div class="mb-4 flex items-center gap-2 font-semibold text-gray-800">
+      <div class="mb-4 flex items-center gap-2 font-semibold text-gray-90">
         <BaseIcon icon="file-image" />
         <span>{{ t("PDF watermark") }}</span>
       </div>
@@ -105,7 +105,7 @@
           />
           <p
             v-else
-            class="rounded-lg border border-dashed border-gray-40 bg-white p-6 text-center text-gray-500"
+            class="rounded-lg border border-dashed border-gray-25 bg-white p-6 text-center text-gray-90"
           >
             {{ t("No watermark image") }}
           </p>
@@ -142,7 +142,7 @@
       v-else-if="mode === 'legal' && integrations.courseLegal?.enabled"
       class="rounded-lg border border-gray-25 bg-gray-10 p-4"
     >
-      <div class="mb-4 flex items-center gap-2 font-semibold text-gray-800">
+      <div class="mb-4 flex items-center gap-2 font-semibold text-gray-90">
         <BaseIcon icon="file-text" />
         <span>{{ t("Course legal agreement file") }}</span>
       </div>
@@ -185,7 +185,7 @@
       "
       class="rounded-lg border border-gray-25 bg-gray-10 p-4"
     >
-      <div class="mb-4 flex items-center gap-2 font-semibold text-gray-800">
+      <div class="mb-4 flex items-center gap-2 font-semibold text-gray-90">
         <BaseIcon icon="gradebook" />
         <span>{{ t("Custom certificate images") }}</span>
       </div>
@@ -195,7 +195,7 @@
           :key="field.key"
           class="rounded-lg border border-gray-25 bg-white p-4"
         >
-          <p class="mb-3 font-semibold text-gray-700">{{ t(field.label) }}</p>
+          <p class="mb-3 font-semibold text-gray-90">{{ t(field.label) }}</p>
           <img
             v-if="values[`customcertificate_${field.key}`]"
             :alt="t(field.label)"

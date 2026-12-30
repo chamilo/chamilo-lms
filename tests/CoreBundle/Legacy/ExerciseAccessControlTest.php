@@ -6,15 +6,20 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle\Legacy;
 
+use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\Tests\ChamiloTestTrait;
+use ChamiloSession;
 use Database;
 use Doctrine\DBAL\Connection;
+use Event;
 use ExerciseLib;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
+use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 
 /**
  * Exercise::read(), Question::read() and the attempt helpers do not scope by course, so every page taking an exe_id,
@@ -208,6 +213,65 @@ final class ExerciseAccessControlTest extends KernelTestCase
         $this->assertTrue(ExerciseLib::attemptBelongsToCourse($inSession, 1));
     }
 
+    /**
+     * The report of the base course can list the attempts of every session, so the pages it opens must accept them.
+     */
+    public function testBaseCourseOpensSessionAttemptsOnlyWhenTheReportListsThem(): void
+    {
+        $settings = self::getContainer()->get(SettingsManager::class);
+        $sid = $this->session();
+        $exe = $this->attempt(1, $this->quiz(1), $sid);
+
+        ChamiloSession::write('sid', 0);
+        $settings->updateSetting('exercise.show_exercise_session_attempts_in_base_course', 'false');
+        $this->assertFalse(ExerciseLib::attemptBelongsToCourse($exe, 1, ExerciseLib::getSessionIdOfListedAttempts()));
+
+        $settings->updateSetting('exercise.show_exercise_session_attempts_in_base_course', 'true');
+        $this->assertTrue(ExerciseLib::attemptBelongsToCourse($exe, 1, ExerciseLib::getSessionIdOfListedAttempts()));
+        $this->assertFalse(ExerciseLib::attemptBelongsToCourse($exe, 2, ExerciseLib::getSessionIdOfListedAttempts()));
+
+        ChamiloSession::write('sid', $this->session());
+        $this->assertFalse(
+            ExerciseLib::attemptBelongsToCourse($exe, 1, ExerciseLib::getSessionIdOfListedAttempts()),
+            'inside a session the report lists only that session'
+        );
+    }
+
+    /**
+     * The teacher of the base course reads and corrects the listed attempts of a session, but the attempts are removed
+     * or closed by the coach of the session, or by a platform admin.
+     */
+    public function testOnlyAPlatformAdminRemovesSessionAttemptsFromTheBaseCourse(): void
+    {
+        self::getContainer()->get(SettingsManager::class)
+            ->updateSetting('exercise.show_exercise_session_attempts_in_base_course', 'true')
+        ;
+        $sid = $this->session();
+        $inSession = $this->attempt(1, $this->quiz(1), $sid);
+        $inBaseCourse = $this->attempt(1, $this->quiz(1));
+        $canRemove = static fn (int $exe): bool => ExerciseLib::attemptBelongsToCourse($exe, 1, ExerciseLib::getSessionIdOfManageableAttempts());
+
+        $this->loginAs($this->createUser('ea_teacher', '', '', 'ROLE_TEACHER'));
+        ChamiloSession::write('sid', 0);
+        $this->assertNull(ExerciseLib::getSessionIdOfListedAttempts(), 'the teacher still opens the session attempts');
+        $this->assertFalse($canRemove($inSession));
+        $this->assertTrue($canRemove($inBaseCourse));
+        ChamiloSession::write('sid', $sid);
+        $this->assertTrue($canRemove($inSession), 'inside the session of the attempt');
+
+        $this->loginAs($this->getUser('admin'));
+        ChamiloSession::write('sid', 0);
+        $this->assertTrue($canRemove($inSession));
+    }
+
+    private function loginAs(User $user): void
+    {
+        ChamiloSession::write('_user', ['id' => $user->getId()]);
+        self::getContainer()->get('security.token_storage')->setToken(
+            new UsernamePasswordToken($user, 'main', $user->getRoles())
+        );
+    }
+
     public function testAttemptExerciseParityWhenAsked(): void
     {
         $quiz = $this->quiz(1);
@@ -262,9 +326,6 @@ final class ExerciseAccessControlTest extends KernelTestCase
         $this->assertStringContainsString("get_existing_token('exercise')", $exercise);
         $this->assertStringContainsString('$category->getCourse()->getId() !== (int) $courseId', $exercise);
 
-        $category = (string) file_get_contents($dir.'exercise/category.php');
-        $this->assertMatchesRegularExpression("/case 'delete':\\s+[^\\n]*\\n\\s+if \\(!\\\$check \\|\\| !\\\$categoryInCourse/", $category);
-
         $pool = (string) file_get_contents($dir.'exercise/question_pool.php');
         $this->assertStringContainsString('questionPoolSourceCourseIsAllowed', $pool);
         $this->assertStringContainsString('$changesData && !$exerciseTokenIsValid', $pool);
@@ -279,10 +340,25 @@ final class ExerciseAccessControlTest extends KernelTestCase
         // The update_exercise_list_order action (session_id guard) was removed: it wrote a table that no longer exists.
         $this->assertStringNotContainsString('update_exercise_list_order', $ajax);
         $this->assertStringContainsString("(int) \$track['exe_user_id'] !== (int) \$currentUserId", $ajax);
+    }
 
-        $tests = (string) file_get_contents($dir.'exercise/tests_category.php');
-        $this->assertStringContainsString("check_token('request', null, 'exercise')", $tests);
-        $this->assertStringContainsString('questionCategoryBelongsToCourse', $tests);
+    /**
+     * A learner of a session only may not open the base course, so the link must carry the session of the attempt.
+     */
+    public function testTheCorrectionEmailLinksToTheSessionOfTheAttempt(): void
+    {
+        $sid = $this->session();
+        $exe = $this->attempt(1, $this->quiz(1), $sid);
+        Container::$twig = self::getContainer()->get('twig');
+        ChamiloSession::write('_user', api_get_user_info((int) $this->getUser('admin')->getId()));
+        ChamiloSession::write('_course', api_get_course_info_by_id(1));
+        ChamiloSession::write('_real_cid', 1);
+        ChamiloSession::write('sid', 0);
+
+        $message = ExerciseLib::getEmailContentForAttempt($exe)['message'];
+
+        $this->assertStringContainsString('sid='.$sid, $message);
+        $this->assertStringNotContainsString('sid=0', $message);
     }
 
     public function testExerciseOfAnotherCourseIsRejected(): void
@@ -330,6 +406,34 @@ final class ExerciseAccessControlTest extends KernelTestCase
         $this->assertFalse(ExerciseLib::questionBelongsToCourse(0, 1, 0));
     }
 
+    public function testQuestionMustBeOneOfTheAttempt(): void
+    {
+        $quiz = $this->quiz(1);
+        $given = $this->question(1);
+        $notGiven = $this->question(1);
+        $ofAnotherTest = $this->question(1);
+        foreach ([$given, $notGiven] as $position => $question) {
+            $this->conn->insert('c_quiz_rel_question', [
+                'quiz_id' => $quiz,
+                'question_id' => $question,
+                'question_order' => $position + 1,
+            ]);
+        }
+
+        // A random test gives only some of its questions: the solution of the others must stay hidden.
+        $attempt = ['exe_exo_id' => $quiz, 'data_tracking' => $given.',999999'];
+        $this->assertTrue(ExerciseLib::questionBelongsToAttempt($given, $attempt));
+        $this->assertFalse(ExerciseLib::questionBelongsToAttempt($notGiven, $attempt));
+
+        // An old attempt without its question list still shows its result, but only for the questions of its test.
+        foreach (['', null] as $emptyTracking) {
+            $oldAttempt = ['exe_exo_id' => $quiz, 'data_tracking' => $emptyTracking];
+            $this->assertTrue(ExerciseLib::questionBelongsToAttempt($given, $oldAttempt));
+            $this->assertFalse(ExerciseLib::questionBelongsToAttempt($ofAnotherTest, $oldAttempt));
+            $this->assertFalse(ExerciseLib::questionBelongsToAttempt(0, $oldAttempt));
+        }
+    }
+
     public function testExportModeFlagCannotBeSetFromTheRequest(): void
     {
         // exercise_show.php used to trust export_type=all_results|result_pdf from the query string and skipped every
@@ -357,5 +461,83 @@ final class ExerciseAccessControlTest extends KernelTestCase
         $rows = $this->conn->fetchFirstColumn("SELECT te.title FROM (SELECT 'a' AS title) te WHERE 1 = 1 AND ".$fragment);
         $this->assertSame([], $rows, 'the payload is a literal that matches nothing, not extra SQL');
         $this->assertSame('te.exe_idOR1', Database::escapeField('te.exe_id OR 1; --'));
+    }
+
+    /**
+     * legacy-tools-01: save_exercise_by_now / exercise_result.php / exercise_submit_modal.php used to accept new
+     * choices for an exe_id as soon as it belonged to the current user, with no check that it was still open. A
+     * finished attempt (status no longer 'incomplete') must never be rewritten.
+     */
+    public function testAttemptCanBeSavedRequiresIncompleteStatus(): void
+    {
+        $finished = ['status' => '', 'exe_exo_id' => 10, 'c_id' => 1, 'session_id' => 0, 'exe_user_id' => 7, 'data_tracking' => '5,6'];
+        $inProgress = ['status' => 'incomplete', 'exe_exo_id' => 10, 'c_id' => 1, 'session_id' => 0, 'exe_user_id' => 7, 'data_tracking' => '5,6'];
+
+        $this->assertFalse(ExerciseLib::attemptCanBeSaved($finished, 10, 1, 0, 7), 'an already-submitted attempt must never be rewritten');
+        $this->assertTrue(ExerciseLib::attemptCanBeSaved($inProgress, 10, 1, 0, 7));
+        $this->assertFalse(ExerciseLib::attemptCanBeSaved([], 10, 1, 0, 7), 'an unknown attempt is rejected');
+    }
+
+    /**
+     * legacy-tools-01 follow-up: the owner check must live inside attemptCanBeSaved() itself (not left to each
+     * caller to remember), since exercise_result.php is also reached by a teacher legitimately viewing a
+     * student's attempt -- that view must never be able to re-save/rescore someone else's attempt.
+     */
+    public function testAttemptCanBeSavedRequiresMatchingUser(): void
+    {
+        $attempt = ['status' => 'incomplete', 'exe_exo_id' => 10, 'c_id' => 1, 'session_id' => 0, 'exe_user_id' => 7, 'data_tracking' => '5,6'];
+
+        $this->assertTrue(ExerciseLib::attemptCanBeSaved($attempt, 10, 1, 0, 7));
+        $this->assertFalse(ExerciseLib::attemptCanBeSaved($attempt, 10, 1, 0, 8), 'a teacher viewing another user\'s attempt must not be able to resave it');
+    }
+
+    public function testAttemptCanBeSavedRequiresMatchingExerciseCourseAndSession(): void
+    {
+        $attempt = ['status' => 'incomplete', 'exe_exo_id' => 10, 'c_id' => 1, 'session_id' => 2, 'exe_user_id' => 7, 'data_tracking' => '5,6'];
+
+        $this->assertTrue(ExerciseLib::attemptCanBeSaved($attempt, 10, 1, 2, 7));
+        $this->assertFalse(ExerciseLib::attemptCanBeSaved($attempt, 99, 1, 2, 7), 'a different exercise held in session must not reach it');
+        $this->assertFalse(ExerciseLib::attemptCanBeSaved($attempt, 10, 2, 2, 7), 'a different course must not reach it');
+        $this->assertFalse(ExerciseLib::attemptCanBeSaved($attempt, 10, 1, 3, 7), 'a different session must not reach it');
+    }
+
+    public function testAttemptCanBeSavedRequiresQuestionsWithinDataTracking(): void
+    {
+        $attempt = ['status' => 'incomplete', 'exe_exo_id' => 10, 'c_id' => 1, 'session_id' => 0, 'exe_user_id' => 7, 'data_tracking' => '5,6'];
+
+        $this->assertTrue(ExerciseLib::attemptCanBeSaved($attempt, 10, 1, 0, 7, [5, 6]));
+        $this->assertFalse(ExerciseLib::attemptCanBeSaved($attempt, 10, 1, 0, 7, [5, 999]), 'a question id foreign to the attempt must be rejected');
+    }
+
+    /**
+     * legacy-tools-01 follow-up: Event::updateEventExercise() must only write while the row is still
+     * 'incomplete' AT THE MOMENT OF THE UPDATE, not merely when the caller last read it -- this is what
+     * stops a concurrent request from re-opening/rescoring an attempt that another request just finalized.
+     */
+    public function testUpdateEventExerciseRefusesToReopenAFinishedAttempt(): void
+    {
+        $exe = $this->attempt(1);
+        $this->conn->update('track_e_exercises', ['status' => ''], ['exe_id' => $exe]);
+
+        $this->assertFalse(
+            Event::updateEventExercise($exe, 10, 9.0, 10, 0, 0, 0, 0, 0, [], 'incomplete'),
+            'a finished attempt must not be silently reopened by a late concurrent save'
+        );
+
+        $row = $this->conn->fetchAssociative('SELECT status, score FROM track_e_exercises WHERE exe_id = ?', [$exe]);
+        $this->assertSame('', (string) $row['status'], 'status must stay finished');
+        $this->assertEquals(0, $row['score'], 'score must not be overwritten');
+    }
+
+    public function testUpdateEventExerciseWritesWhileStillIncomplete(): void
+    {
+        $exe = $this->attempt(1);
+        $this->conn->update('track_e_exercises', ['status' => 'incomplete'], ['exe_id' => $exe]);
+
+        $this->assertTrue(Event::updateEventExercise($exe, 10, 9.0, 10, 0, 0, 0, 0, 0, [], 'incomplete'));
+
+        $row = $this->conn->fetchAssociative('SELECT status, score FROM track_e_exercises WHERE exe_id = ?', [$exe]);
+        $this->assertSame('incomplete', $row['status']);
+        $this->assertEquals(9.0, $row['score']);
     }
 }

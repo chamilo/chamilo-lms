@@ -41,22 +41,8 @@
     </div>
 
     <div
-      v-if="errorMessage"
-      class="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-    >
-      {{ errorMessage }}
-    </div>
-
-    <div
-      v-if="infoMessage"
-      class="rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-700"
-    >
-      {{ infoMessage }}
-    </div>
-
-    <div
       v-if="isLoading && !report"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-600 shadow-sm"
+      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-90 shadow-sm"
     >
       {{ t("Loading") }}...
     </div>
@@ -67,14 +53,14 @@
           <div>
             <p
               v-if="categorySubtitle"
-              class="text-sm text-gray-500"
+              class="text-sm text-gray-90"
             >
               {{ categorySubtitle }}
             </p>
             <h1 class="mt-1 text-xl font-semibold text-gray-90">
               {{ report.learner?.fullName || t("Learner") }}
             </h1>
-            <div class="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-gray-600">
+            <div class="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-gray-90">
               <span v-if="report.learner?.username">{{ report.learner.username }}</span>
               <span v-if="report.learner?.officialCode">{{ report.learner.officialCode }}</span>
               <a
@@ -87,12 +73,12 @@
             </div>
           </div>
 
-          <div
+          <BaseMessage
             v-if="report.total"
-            class="rounded-lg bg-blue-50 px-4 py-3 text-sm text-blue-800"
+            :title="t('Result')"
+            type="info"
           >
-            <div class="font-semibold">{{ t("Result") }}</div>
-            <div class="mt-1 text-lg">
+            <div class="text-lg">
               <template v-if="report.total.score !== null && report.total.score !== undefined">
                 {{ formatNumber(report.total.score) }}
                 <template v-if="report.total.maxScore !== null && report.total.maxScore !== undefined">
@@ -104,12 +90,12 @@
               </template>
               <span v-else>-</span>
             </div>
-          </div>
+          </BaseMessage>
         </div>
 
         <div
           v-if="report.canManage && report.settings?.allowComments && report.comment"
-          class="mt-4 rounded-lg bg-gray-50 p-3 text-sm text-gray-700"
+          class="mt-4 rounded-lg bg-gray-10 p-3 text-sm text-gray-90"
         >
           <div class="font-semibold">{{ t("Comment") }}</div>
           <p class="mt-1 whitespace-pre-line">{{ report.comment }}</p>
@@ -194,7 +180,7 @@
       <BaseTextArea
         id="gradebook-learner-comment"
         v-model="commentForm"
-        :label="t('Comment')"
+        label="Comment"
         name="gradebook_learner_comment"
         rows="6"
       />
@@ -216,21 +202,22 @@
 <script setup>
 import { computed, onMounted, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
+import { useNotification } from "../../composables/notification"
 import { useRoute } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseDialog from "../../components/basecomponents/BaseDialog.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
 import gradebookService from "../../services/gradebookService"
 
 const { t } = useI18n()
+const { showErrorNotification, showSuccessNotification } = useNotification()
 const route = useRoute()
 
 const report = ref(null)
 const isLoading = ref(false)
 const isSavingComment = ref(false)
-const errorMessage = ref("")
-const infoMessage = ref("")
 const commentDialogVisible = ref(false)
 const commentForm = ref("")
 
@@ -320,13 +307,12 @@ function formatNumber(value) {
 
 async function loadReport() {
   isLoading.value = true
-  errorMessage.value = ""
 
   try {
     report.value = await gradebookService.getLearnerReport(getContextParams())
   } catch (error) {
     console.error("Failed to load Gradebook learner report:", error)
-    errorMessage.value = extractErrorMessage(error)
+    showErrorNotification(extractErrorMessage(error))
   } finally {
     isLoading.value = false
   }
@@ -343,8 +329,6 @@ async function saveComment() {
   }
 
   isSavingComment.value = true
-  errorMessage.value = ""
-  infoMessage.value = ""
 
   try {
     const response = await gradebookService.saveComment(
@@ -358,10 +342,10 @@ async function saveComment() {
     )
     report.value.comment = response.comment || ""
     commentDialogVisible.value = false
-    infoMessage.value = t("Saved")
+    showSuccessNotification(t("Saved"))
   } catch (error) {
     console.error("Failed to save Gradebook learner comment:", error)
-    errorMessage.value = extractErrorMessage(error)
+    showErrorNotification(extractErrorMessage(error))
   } finally {
     isSavingComment.value = false
   }

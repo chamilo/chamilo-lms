@@ -12,6 +12,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use const JSON_THROW_ON_ERROR;
 use const JSON_UNESCAPED_SLASHES;
 use const LOCK_EX;
+use const LOCK_SH;
 use const LOCK_UN;
 
 final readonly class VideoChatSignalService
@@ -52,6 +53,42 @@ final readonly class VideoChatSignalService
     }
 
     /**
+     * Detect an incoming offer without creating or draining the signaling queue.
+     */
+    public function hasPendingOffer(int $recipientId): bool
+    {
+        if ($recipientId <= 0) {
+            return false;
+        }
+
+        $path = $this->queuePath($recipientId);
+        if (!is_file($path)) {
+            return false;
+        }
+
+        $handle = @fopen($path, 'rb');
+        if (false === $handle) {
+            throw new RuntimeException('Could not read the video-chat signaling queue.');
+        }
+
+        try {
+            if (!flock($handle, LOCK_SH)) {
+                throw new RuntimeException('Could not lock the video-chat signaling queue.');
+            }
+
+            foreach ($this->removeExpired($this->readQueue($handle)) as $signal) {
+                if ('offer' === ($signal['type'] ?? null)) {
+                    return true;
+                }
+            }
+
+            return false;
+        } finally {
+            $this->unlockAndClose($handle);
+        }
+    }
+
+    /**
      * @return list<array<string, mixed>>
      */
     public function pull(int $recipientId): array
@@ -83,13 +120,17 @@ final readonly class VideoChatSignalService
             throw new RuntimeException('Could not create the video-chat signaling directory.');
         }
 
-        $path = $directory.'/'.hash('sha256', (string) $recipientId).'.json';
-        $handle = @fopen($path, 'c+');
+        $handle = @fopen($this->queuePath($recipientId), 'c+');
         if (false === $handle) {
             throw new RuntimeException('Could not open the video-chat signaling queue.');
         }
 
         return $handle;
+    }
+
+    private function queuePath(int $recipientId): string
+    {
+        return $this->cacheDir.'/video_chat_signals/'.hash('sha256', (string) $recipientId).'.json';
     }
 
     /**

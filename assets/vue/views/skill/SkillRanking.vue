@@ -1,15 +1,19 @@
 <template>
   <div class="flex flex-col gap-8">
-    <div class="flex items-center justify-between">
-      <h2 class="text-2xl font-semibold text-gray-800">{{ t("Skills ranking") }}</h2>
-    </div>
+    <SectionHeader
+      :title="t('Skills ranking')"
+      :show-student-view-button="false"
+    />
 
     <BaseTable
       :values="rows"
       :is-loading="isLoading"
       :text-for-empty="t('No data available')"
     >
-      <Column :header="t('Photo')" field="avatarUrl">
+      <Column
+        :header="t('Photo')"
+        field="avatarUrl"
+      >
         <template #body="{ data }">
           <img
             :src="data.avatarUrl"
@@ -54,6 +58,7 @@
 import { onMounted, ref } from "vue"
 import { useI18n } from "vue-i18n"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
 import baseService from "../../services/baseService"
 
 const { t } = useI18n()

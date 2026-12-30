@@ -59,12 +59,12 @@
         class="rounded-xl border border-gray-25 bg-white p-4 shadow-sm"
       >
         <div class="flex items-center gap-3">
-          <span class="inline-flex h-11 w-11 items-center justify-center rounded-full bg-primary/10 text-primary">
+          <span class="inline-flex h-11 w-11 items-center justify-center rounded-full bg-support-1 text-primary">
             <i :class="card.icon" />
           </span>
           <div>
             <div class="text-xl font-semibold">{{ card.value }}</div>
-            <div class="text-sm text-gray-50">{{ card.label }}</div>
+            <div class="text-body-2 text-gray-90">{{ card.label }}</div>
           </div>
         </div>
       </article>
@@ -115,11 +115,11 @@
         </div>
         <p
           v-else
-          class="text-center text-sm text-gray-50"
+          class="text-center text-body-2 text-gray-90"
         >
           {{ t("No data available") }}
         </p>
-        <p class="mt-4 text-sm">
+        <p class="mt-4 text-body-2">
           {{ t("This progress combines learning path progress and the learner's average exercise result") }}
         </p>
       </article>
@@ -160,8 +160,8 @@
               :alt="teacher.fullName"
             />
             <div>
-              <div class="font-medium">{{ teacher.fullName }}</div>
-              <div class="text-xs text-gray-50">{{ teacher.username }}</div>
+              <div class="font-semibold">{{ teacher.fullName }}</div>
+              <div class="text-caption text-gray-90">{{ teacher.username }}</div>
             </div>
           </div>
         </div>
@@ -175,7 +175,7 @@
           <i class="mdi mdi-google-classroom text-primary" />
           {{ t("Session list") }}
         </h2>
-        <ul class="space-y-1 text-sm">
+        <ul class="space-y-1 text-body-2">
           <li
             v-for="session in configuration.sessions"
             :key="session.id"
@@ -198,14 +198,14 @@
           {{ t("Learner list") }}
         </h2>
 
-        <button
-          type="button"
-          class="no-print ms-auto inline-flex items-center gap-2 text-sm font-semibold text-primary"
+        <BaseButton
+          :icon="advancedOpen ? 'fold' : 'unfold'"
+          :label="t('Advanced search')"
+          class="no-print ms-auto"
+          size="small"
+          type="primary-text"
           @click="advancedOpen = !advancedOpen"
-        >
-          <i :class="advancedOpen ? 'mdi mdi-chevron-up' : 'mdi mdi-chevron-down'" />
-          {{ t("Advanced search") }}
-        </button>
+        />
       </header>
 
       <div
@@ -337,7 +337,7 @@
           <Column
             v-if="isColumnVisible('learningPathProgress')"
             field="learningPathProgress"
-            :header="t('Course progress')"
+            :header="t('Progress')"
           >
             <template #body="{ data }">{{ formatPercent(data.learningPathProgress) }}</template>
           </Column>
@@ -510,13 +510,13 @@
         </h2>
       </header>
       <div class="overflow-x-auto p-4">
-        <table class="w-full border-collapse text-sm">
+        <table class="w-full border-collapse text-body-2">
           <thead>
             <tr class="bg-gray-15 text-start">
               <th class="px-3 py-2 font-semibold">{{ t("Name") }}</th>
               <th class="px-3 py-2 font-semibold">{{ t("Time") }}</th>
               <th class="px-3 py-2 font-semibold">{{ t("Average time in the course") }}</th>
-              <th class="px-3 py-2 font-semibold">{{ t("Course progress") }}</th>
+              <th class="px-3 py-2 font-semibold">{{ t("Progress") }}</th>
               <th class="px-3 py-2 font-semibold">{{ t("Exercise average") }}</th>
             </tr>
           </thead>
@@ -534,7 +534,7 @@
             </tr>
             <tr v-if="!learnersLoading && !(groupSummary.items || []).length">
               <td
-                class="px-3 py-4 text-center text-gray-50"
+                class="px-3 py-4 text-center text-gray-90"
                 colspan="5"
               >
                 {{ t("No results found") }}
@@ -544,24 +544,24 @@
         </table>
       </div>
     </section>
-  <CourseAutomationPanel
-    v-if="!configurationLoading && Number(gid || 0) === 0"
-    :course-id="Number(configuration.courseId || cid || 0)"
-    :session-id="Number(configuration.sessionId || 0)"
-  />
-  <LearnerCoachTeacherHistory
-    v-model:visible="learnerHistoryVisible"
-    :user-id="selectedLearnerHistoryId"
-    :course-id="Number(configuration.courseId || cid || 0)"
-    :session-id="Number(configuration.sessionId || 0)"
-  />
-  <StudentSuccessAiCoachDialog
-    v-model:visible="studentSuccessDialogVisible"
-    :learner="selectedStudentSuccessLearner"
-    :course-id="Number(configuration.courseId || cid || 0)"
-    :session-id="Number(configuration.sessionId || 0)"
-    :course-title="configuration.courseTitle || ''"
-  />
+    <CourseAutomationPanel
+      v-if="!configurationLoading && Number(gid || 0) === 0"
+      :course-id="Number(configuration.courseId || cid || 0)"
+      :session-id="Number(configuration.sessionId || 0)"
+    />
+    <LearnerCoachTeacherHistory
+      v-model:visible="learnerHistoryVisible"
+      :user-id="selectedLearnerHistoryId"
+      :course-id="Number(configuration.courseId || cid || 0)"
+      :session-id="Number(configuration.sessionId || 0)"
+    />
+    <StudentSuccessAiCoachDialog
+      v-model:visible="studentSuccessDialogVisible"
+      :learner="selectedStudentSuccessLearner"
+      :course-id="Number(configuration.courseId || cid || 0)"
+      :session-id="Number(configuration.sessionId || 0)"
+      :course-title="configuration.courseTitle || ''"
+    />
   </div>
 </template>
 
@@ -673,7 +673,7 @@ const allColumns = [
   { value: "firstname", label: "First name" },
   { value: "username", label: "Login" },
   { value: "timeSeconds", label: "Time" },
-  { value: "learningPathProgress", label: "Course progress" },
+  { value: "learningPathProgress", label: "Progress" },
   { value: "exerciseProgress", label: "Exercise progress" },
   { value: "exerciseAverage", label: "Exercise average" },
   { value: "score", label: "Score" },
@@ -832,10 +832,31 @@ async function loadConfiguration() {
     const learnerToken = ++learnerStatusGeneration
     canReadLearnerAnalyses.value = false
     learnerHistoryVisible.value = false
-    if (configuration.canUseStudentSuccessAiCoach && [true, "true"].includes(learnerPlatformConfig.getSetting("ai_helpers.student_success_self_service"))) {
-      learnerCoachService.teacherStatus(Number(configuration.courseId || cid.value), Number(configuration.sessionId || 0)).then((learnerStatus) => {
-        if (learnerToken === learnerStatusGeneration) canReadLearnerAnalyses.value = learnerStatus.shareWithTeachers === true
-      }).catch(() => { /* Keep the existing teacher coach unchanged. */ })
+    if (
+      configuration.canUseStudentSuccessAiCoach &&
+      [true, "true"].includes(learnerPlatformConfig.getSetting("ai_helpers.student_success_self_service"))
+    ) {
+      const courseId = Number(configuration.courseId || cid.value)
+      const sessionId = Number(configuration.sessionId || 0)
+
+      // Discover course-level availability before requesting protected teacher status.
+      learnerCoachService
+        .entryStatus(courseId, sessionId)
+        .then((entry) => {
+          if (learnerToken !== learnerStatusGeneration || entry.enabled !== true || entry.teacher !== true) {
+            return null
+          }
+
+          return learnerCoachService.teacherStatus(courseId, sessionId)
+        })
+        .then((learnerStatus) => {
+          if (learnerToken === learnerStatusGeneration && learnerStatus) {
+            canReadLearnerAnalyses.value = learnerStatus.shareWithTeachers === true
+          }
+        })
+        .catch(() => {
+          // Keep the existing teacher coach unchanged.
+        })
     }
 
     const defaultVariables = new Set(configuration.defaultExtraFieldVariables || [])

@@ -198,7 +198,11 @@ class AssetControllerTest extends WebTestCase
         $assetRepo->getFileSystem()->write(Asset::EXTRA_FIELD.'/'.$dir.'/profile.html', '<!doctype html><p>asset</p>');
 
         try {
-            foreach (['/assets/scorm/..%5Cef/', '/assets/scorm/../ef/', '/assets/scorm/x/..%5C..%5Cef/'] as $prefix) {
+            // The router itself refuses a literal ".." segment.
+            $client->request('GET', '/assets/scorm/../ef/'.$dir.'/profile.html');
+            $this->assertResponseStatusCodeSame(404);
+
+            foreach (['/assets/scorm/..%5Cef/', '/assets/scorm/x/..%5C..%5Cef/'] as $prefix) {
                 $client->request('GET', $prefix.$dir.'/profile.html');
                 $this->assertResponseIsSuccessful($prefix);
 

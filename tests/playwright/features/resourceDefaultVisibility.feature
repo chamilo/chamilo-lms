@@ -54,9 +54,9 @@ Feature: Default visibility of new documents, tests and learning paths
     And I wait for the page to be loaded
     And I follow the course tool "Users"
     And I wait for the page to be loaded
-    And I press "Teachers"
+    And I click the "[role='tab']:has-text('Teachers')" element
     And the URL should contain "type=1"
-    And I click the "[title='Add']" element
+    And I click the "a[href*='/resources/course-users/'][href*='/subscribe']" element
     And the URL should contain "type=1"
     And I wait for the page to be loaded
     And I fill in the following:
@@ -77,7 +77,7 @@ Feature: Default visibility of new documents, tests and learning paths
     And I wait for the page content to settle
     And I follow the course tool "Users"
     And I wait for the page to be loaded
-    And I click the "[title='Add']" element
+    And I click the "a[href*='/resources/course-users/'][href*='/subscribe']" element
     And I wait for the page to be loaded
     And I fill in the following:
       | search | acostea |

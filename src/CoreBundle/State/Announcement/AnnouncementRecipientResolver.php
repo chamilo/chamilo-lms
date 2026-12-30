@@ -21,6 +21,7 @@ use Chamilo\CourseBundle\Repository\CGroupRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 final readonly class AnnouncementRecipientResolver
 {
@@ -28,6 +29,7 @@ final readonly class AnnouncementRecipientResolver
         private EntityManagerInterface $entityManager,
         private CGroupRepository $groupRepository,
         private UsergroupRepository $usergroupRepository,
+        private TranslatorInterface $translator,
     ) {}
 
     /**
@@ -160,6 +162,24 @@ final readonly class AnnouncementRecipientResolver
         }
 
         return array_values(array_unique($normalized));
+    }
+
+    /**
+     * Selection of the users who can receive the announcements of the course. The others, such as those with an
+     * inactive account, are left out.
+     *
+     * @param int[] $userIds
+     *
+     * @return list<string>
+     */
+    public function getUserSelection(array $userIds, Course $course, ?Session $session, ?CGroup $group): array
+    {
+        $availableIds = array_keys($this->getAvailableUsers($course, $session, $group));
+
+        return array_map(
+            static fn (int $userId): string => 'USER:'.$userId,
+            array_values(array_intersect($userIds, $availableIds))
+        );
     }
 
     /**
@@ -636,10 +656,6 @@ final readonly class AnnouncementRecipientResolver
 
     private function translate(string $message): string
     {
-        if (\function_exists('get_lang')) {
-            return (string) get_lang($message);
-        }
-
-        return $message;
+        return $this->translator->trans($message);
     }
 }

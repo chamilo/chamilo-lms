@@ -8,6 +8,7 @@ namespace Chamilo\Tests\CoreBundle\Legacy;
 
 use Chamilo\CoreBundle\Framework\Container;
 use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Platforms\OraclePlatform;
 use ExerciseLib;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
@@ -84,7 +85,9 @@ final class ExerciseExpiredAttemptTest extends KernelTestCase
         ExerciseLib::completeExpiredAttempt($blank, '2020-06-15 08:30:00');
 
         $this->assertSame(['status' => 'completed', 'exe_date' => '2020-01-01 10:00:00'], $this->row($completed));
-        $this->assertSame(['status' => '', 'exe_date' => '2020-01-01 10:00:00'], $this->row($blank));
+        // The empty status is NULL on Oracle, which has no empty string.
+        $emptyStatus = $this->conn->getDatabasePlatform() instanceof OraclePlatform ? null : '';
+        $this->assertSame(['status' => $emptyStatus, 'exe_date' => '2020-01-01 10:00:00'], $this->row($blank));
     }
 
     public function testAQuoteInTheTimeLimitCannotBreakOutOfTheStatement(): void

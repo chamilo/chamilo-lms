@@ -401,6 +401,7 @@ function who_is_online_in_this_course($from, $number_of_items, $uid, $time_limit
         ->andWhere('u.status <> :anonymous')
         ->andWhere('o.cId = :courseId')
         ->andWhere('o.loginDate >= :currentDate')
+        ->orderBy('o.loginId')
         ->setFirstResult((int) $from)
         ->setMaxResults((int) $number_of_items)
         ->setParameter('softDeleted', USER_SOFT_DELETED)

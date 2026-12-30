@@ -42,7 +42,7 @@
           :label="t('Require unique presence')"
           name="attendance_require_unique"
         />
-        <p class="text-caption text-gray-50">
+        <p class="text-caption text-gray-90">
           {{ t("If enabled, the gradebook will give a learner 100% when present at least once.") }}
         </p>
       </div>

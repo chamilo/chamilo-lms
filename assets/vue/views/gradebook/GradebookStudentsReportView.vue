@@ -1,29 +1,16 @@
 <template>
   <section class="space-y-6">
-    <div
-      v-if="errorMessage"
-      class="rounded-xl border border-danger/30 bg-danger/10 p-4 text-sm text-danger"
-      role="alert"
+    <SectionHeader
+      :show-student-view-button="false"
+      :title="t('Students list report')"
     >
-      {{ errorMessage }}
-    </div>
-
-    <div
-      v-if="infoMessage"
-      class="rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-700"
-      role="status"
-    >
-      {{ infoMessage }}
-    </div>
-
-    <div class="flex flex-wrap items-center gap-1 rounded-xl border border-gray-20 bg-white px-2 py-1 shadow-sm">
       <BaseButton
         :label="t('Back')"
         :route="gradebookRoute"
         icon="back"
         only-icon
         size="normal"
-        type="primary-text"
+        type="tertiary-alternative-text"
       />
       <BaseButton
         v-if="report?.totalItems > 0"
@@ -34,51 +21,42 @@
         size="normal"
         type="primary-text"
       />
-    </div>
+    </SectionHeader>
 
-    <div class="rounded-xl border border-gray-20 bg-white p-4 shadow-sm">
-      <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-        <div>
-          <h1 class="text-xl font-semibold text-gray-90">
-            {{ t("Students list report") }}
-          </h1>
-          <p
-            v-if="categorySubtitle"
-            class="mt-1 text-sm text-gray-600"
-          >
-            {{ categorySubtitle }}
-          </p>
-        </div>
+    <p
+      v-if="categorySubtitle"
+      class="text-sm text-gray-90"
+    >
+      {{ categorySubtitle }}
+    </p>
 
-        <form
-          class="flex w-full flex-col gap-2 sm:flex-row sm:items-end md:w-auto [&_.field]:mb-0"
-          @submit.prevent="applySearch"
-        >
-          <BaseInputText
-            id="gradebook-students-report-search"
-            v-model="searchForm"
-            :label="t('Search')"
-            name="gradebook_students_report_search"
-          />
-          <div class="flex items-end gap-2">
-            <BaseButton
-              :is-loading="isLoading"
-              :label="t('Search')"
-              icon="search"
-              :is-submit="true"
-              type="primary"
-            />
-            <BaseButton
-              v-if="search"
-              :label="t('Clear search')"
-              icon="close"
-              type="secondary"
-              @click="clearSearch"
-            />
-          </div>
-        </form>
+    <form
+      class="flex w-full flex-col gap-2 sm:flex-row sm:items-end [&_.field]:mb-0"
+      @submit.prevent="applySearch"
+    >
+      <BaseInputText
+        id="gradebook-students-report-search"
+        v-model="searchForm"
+        :label="t('Search')"
+        name="gradebook_students_report_search"
+      />
+      <div class="flex items-end gap-2">
+        <BaseButton
+          :is-loading="isLoading"
+          :label="t('Search')"
+          icon="search"
+          :is-submit="true"
+          type="primary"
+        />
+        <BaseButton
+          v-if="search"
+          :label="t('Clear search')"
+          icon="close"
+          type="secondary"
+          @click="clearSearch"
+        />
       </div>
-    </div>
+    </form>
 
     <BaseTable
       v-model:rows="itemsPerPage"
@@ -100,12 +78,12 @@
           <div class="font-semibold text-gray-90">
             {{ data.fullName || "-" }}
           </div>
-          <div class="text-xs text-gray-500">
+          <div class="text-xs text-gray-90">
             {{ data.username }}
           </div>
           <p
             v-if="data.comment"
-            class="mt-1 line-clamp-2 text-xs text-gray-500"
+            class="mt-1 line-clamp-2 text-xs text-gray-90"
           >
             {{ data.comment }}
           </p>
@@ -163,7 +141,7 @@
       <BaseTextArea
         id="gradebook-student-comment"
         v-model="commentForm"
-        :label="t('Comment')"
+        label="Comment"
         name="gradebook_student_comment"
         rows="6"
       />
@@ -185,22 +163,23 @@
 <script setup>
 import { computed, onMounted, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
+import { useNotification } from "../../composables/notification"
 import { useRoute } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseDialog from "../../components/basecomponents/BaseDialog.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
 import gradebookService from "../../services/gradebookService"
 
 const { t } = useI18n()
+const { showErrorNotification, showSuccessNotification } = useNotification()
 const route = useRoute()
 
 const report = ref(null)
 const isLoading = ref(false)
 const isSavingComment = ref(false)
-const errorMessage = ref("")
-const infoMessage = ref("")
 const page = ref(1)
 const itemsPerPage = ref(20)
 const search = ref("")
@@ -315,13 +294,12 @@ function buildSkillsRoute(userId) {
 
 async function loadReport() {
   isLoading.value = true
-  errorMessage.value = ""
 
   try {
     report.value = await gradebookService.getReport(getContextParams())
   } catch (error) {
     console.error("Failed to load Gradebook students report:", error)
-    errorMessage.value = error?.response?.data?.detail || error?.message || t("An error occurred")
+    showErrorNotification(error?.response?.data?.detail || error?.message || t("An error occurred"))
   } finally {
     isLoading.value = false
   }
@@ -366,8 +344,6 @@ async function saveComment() {
   }
 
   isSavingComment.value = true
-  errorMessage.value = ""
-  infoMessage.value = ""
 
   try {
     const response = await gradebookService.saveComment(
@@ -385,10 +361,10 @@ async function saveComment() {
       sourceRow.comment = response.comment || ""
     }
     commentDialogVisible.value = false
-    infoMessage.value = t("Saved")
+    showSuccessNotification(t("Saved"))
   } catch (error) {
     console.error("Failed to save Gradebook learner comment:", error)
-    errorMessage.value = error?.response?.data?.detail || error?.message || t("An error occurred")
+    showErrorNotification(error?.response?.data?.detail || error?.message || t("An error occurred"))
   } finally {
     isSavingComment.value = false
   }

@@ -15,8 +15,8 @@ use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
 use Chamilo\CoreBundle\Helpers\SessionVisibilityHelper;
 use Chamilo\CoreBundle\Helpers\StudentViewHelper;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentSessionDuplicator;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
-use Chamilo\CourseBundle\Repository\CStudentPublicationRepository;
+use Chamilo\CourseBundle\Entity\CAssignment;
+use Chamilo\CourseBundle\Repository\CAssignmentRepository;
 use InvalidArgumentException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -37,7 +37,7 @@ final class AssignmentSessionController extends AbstractController
         private readonly IsAllowedToEditHelper $editHelper,
         private readonly SessionVisibilityHelper $sessionVisibilityHelper,
         private readonly AccessUrlHelper $accessUrlHelper,
-        private readonly CStudentPublicationRepository $repository,
+        private readonly CAssignmentRepository $repository,
         private readonly AssignmentSessionDuplicator $duplicator,
     ) {}
 
@@ -84,7 +84,7 @@ final class AssignmentSessionController extends AbstractController
         }
 
         $assignment = $this->repository->find($assignmentId);
-        if (!$assignment instanceof CStudentPublication
+        if (!$assignment instanceof CAssignment
             || 'folder' !== $assignment->getFiletype()
             || null !== $assignment->getPublicationParent()
             || null === $this->duplicator->findExactCourseLink($assignment, $course, null)

@@ -152,15 +152,16 @@ final class W2bUsernameAvailableRuleTest extends AbstractApiTest
 
         $this->assertTrue($this->validate(''));
         $this->assertTrue($this->validate('', null));
-        $this->assertFalse($this->validate('', 'w2b_whoever'));
+        // Oracle stores the empty username as NULL, which no comparison matches: nothing blocks the empty username.
+        $this->assertSame(!$this->isOracle(), !$this->validate('', 'w2b_whoever'));
     }
 
     public function testTrailingSpacesFollowTheColumnCollation(): void
     {
         $this->user('w2b_pad');
 
-        // PINNED: the comparison pads with spaces.
-        $this->assertFalse($this->validate('w2b_pad  '));
+        // PINNED: the comparison pads with spaces (Oracle compares a VARCHAR2 without padding: the trailing spaces count).
+        $this->assertSame($this->isOracle(), $this->validate('w2b_pad  '));
         $this->assertTrue($this->validate(' w2b_pad'));
     }
 

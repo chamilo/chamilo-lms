@@ -6,21 +6,57 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle\Service\Assignment;
 
+use Chamilo\CoreBundle\Entity\AccessUrl;
+use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\ResourceLink;
+use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
+use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentSessionDuplicator;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
-use Chamilo\CourseBundle\Entity\CStudentPublicationAssignment;
-use Chamilo\CourseBundle\Entity\CStudentPublicationRelUser;
-use Chamilo\CourseBundle\Repository\CStudentPublicationRepository;
+use Chamilo\CourseBundle\Entity\CAssignment;
+use Chamilo\CourseBundle\Entity\CAssignmentRelUser;
+use Chamilo\CourseBundle\Entity\CAssignmentSettings;
+use Chamilo\CourseBundle\Repository\CAssignmentRepository;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 use DateTime;
 use InvalidArgumentException;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
+use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 
 final class AssignmentSessionDuplicatorTest extends AbstractApiTest
 {
     use ChamiloTestTrait;
+
+    public function testAPlainAdminCannotImportFromACourseOfAnotherPortal(): void
+    {
+        $suffix = substr(str_replace('.', '', uniqid('', true)), -12);
+        $plainAdmin = $this->createUser('dup_plain_admin_'.$suffix, '', '', 'ROLE_ADMIN');
+        $ownCourse = $this->createCourse('Own portal course '.$suffix);
+
+        $foreignUrl = (new AccessUrl())
+            ->setUrl('https://dup-'.$suffix.'.example.org/')
+            ->setActive(1)
+            ->setCreator($this->getAdmin())
+        ;
+        self::getContainer()->get(AccessUrlRepository::class)->create($foreignUrl);
+        $foreignCourse = (new Course())
+            ->setTitle('Foreign portal course '.$suffix)
+            ->addAccessUrl($foreignUrl)
+            ->setCreator($this->getAdmin())
+        ;
+        self::getContainer()->get(CourseRepository::class)->create($foreignCourse);
+
+        self::getContainer()->get('security.token_storage')
+            ->setToken(new UsernamePasswordToken($plainAdmin, 'main', $plainAdmin->getRoles()))
+        ;
+        $service = self::getContainer()->get(AssignmentSessionDuplicator::class);
+
+        $service->assertAdministrativeCourseScope($ownCourse);
+
+        $this->expectException(AccessDeniedHttpException::class);
+        $service->assertAdministrativeCourseScope($foreignCourse);
+    }
 
     public function testCopiesAreSessionScopedIdempotentAndNotSubmissions(): void
     {
@@ -32,7 +68,7 @@ final class AssignmentSessionDuplicatorTest extends AbstractApiTest
         $second->addCourse($course);
         $teacher = $this->getUser('admin');
         $learner = $this->createUser('assignment_copy_learner');
-        $source = (new CStudentPublication())
+        $source = (new CAssignment())
             ->setTitle('Original task')
             ->setDescription('Instructions')
             ->setUser($teacher)
@@ -43,15 +79,15 @@ final class AssignmentSessionDuplicatorTest extends AbstractApiTest
             ->setParent($course)
             ->addCourseLink($course, null, null, ResourceLink::VISIBILITY_PUBLISHED)
         ;
-        $source->setAssignment((new CStudentPublicationAssignment())
+        $source->setAssignment((new CAssignmentSettings())
             ->setExpiresOn(new DateTime('2027-01-01'))
             ->setEndsOn(new DateTime('2027-01-02'))
             ->setEventCalendarId(123));
         $em->persist($source);
-        $em->persist((new CStudentPublicationRelUser())->setPublication($source)->setUser($learner));
+        $em->persist((new CAssignmentRelUser())->setPublication($source)->setUser($learner));
         $em->flush();
 
-        $submission = (new CStudentPublication())
+        $submission = (new CAssignment())
             ->setTitle('Base submission')
             ->setFiletype('file')
             ->setUser($learner)
@@ -82,9 +118,9 @@ final class AssignmentSessionDuplicatorTest extends AbstractApiTest
         self::assertNull($service->findExactCourseLink($copy, $course, null));
         self::assertNull($service->findExactCourseLink($copy, $course, $second));
         self::assertNotNull($service->findExactCourseLink($copy, $course, $first));
-        self::assertSame(1, $em->getRepository(CStudentPublicationRelUser::class)->count(['publication' => $copy, 'user' => $learner]));
+        self::assertSame(1, $em->getRepository(CAssignmentRelUser::class)->count(['publication' => $copy, 'user' => $learner]));
 
-        $repo = self::getContainer()->get(CStudentPublicationRepository::class);
+        $repo = self::getContainer()->get(CAssignmentRepository::class);
         self::assertSame([(int) $learner->getId()], array_map('intval', $repo->findUserIdsWithSubmissions($source->getIid())));
         self::assertSame([], $repo->findUserIdsWithSubmissions($copy->getIid()));
         self::assertSame([], $repo->findUserIdsWithSubmissions($other->getIid()));
@@ -101,7 +137,7 @@ final class AssignmentSessionDuplicatorTest extends AbstractApiTest
         $session = $this->createSession('Assignment soft deletion session');
         $session->addCourse($course);
         $teacher = $this->getUser('admin');
-        $source = (new CStudentPublication())
+        $source = (new CAssignment())
             ->setTitle('Original soft-deleted task')
             ->setUser($teacher)
             ->setCreator($teacher)
@@ -113,7 +149,7 @@ final class AssignmentSessionDuplicatorTest extends AbstractApiTest
         $id = $source->getIid();
 
         // The legacy soft-delete path writes directly without refreshing managed objects.
-        $em->getConnection()->update('c_student_publication', ['active' => 2], ['iid' => $id]);
+        $em->getConnection()->update('c_assignment', ['active' => 2], ['iid' => $id]);
         self::assertSame(1, $source->getActive());
         $service = self::getContainer()->get(AssignmentSessionDuplicator::class);
 
@@ -122,7 +158,7 @@ final class AssignmentSessionDuplicatorTest extends AbstractApiTest
             self::fail('A deleted original must not be duplicated.');
         } catch (InvalidArgumentException) {
             self::assertSame(2, $source->getActive());
-            self::assertSame(0, $em->getRepository(CStudentPublication::class)->count(['publicationParent' => $id, 'filetype' => 'folder']));
+            self::assertSame(0, $em->getRepository(CAssignment::class)->count(['publicationParent' => $id, 'filetype' => 'folder']));
         }
     }
 
@@ -133,7 +169,7 @@ final class AssignmentSessionDuplicatorTest extends AbstractApiTest
         $session = $this->createSession('Assignment repository deletion session');
         $session->addCourse($course);
         $teacher = $this->getUser('admin');
-        $source = (new CStudentPublication())
+        $source = (new CAssignment())
             ->setTitle('Original protected task')
             ->setUser($teacher)
             ->setCreator($teacher)
@@ -143,7 +179,7 @@ final class AssignmentSessionDuplicatorTest extends AbstractApiTest
         $em->persist($source);
         $em->flush();
         $copy = self::getContainer()->get(AssignmentSessionDuplicator::class)->getOrCreate($source, $course, $session);
-        $repo = self::getContainer()->get(CStudentPublicationRepository::class);
+        $repo = self::getContainer()->get(CAssignmentRepository::class);
 
         foreach (['delete', 'hardDelete'] as $method) {
             try {
@@ -163,7 +199,7 @@ final class AssignmentSessionDuplicatorTest extends AbstractApiTest
         $course = $this->createCourse('Assignment isolated course');
         $session = $this->createSession('Assignment unrelated session');
         $teacher = $this->getUser('admin');
-        $source = (new CStudentPublication())
+        $source = (new CAssignment())
             ->setTitle('Original task')
             ->setUser($teacher)
             ->setCreator($teacher)

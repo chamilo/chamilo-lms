@@ -11,12 +11,23 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UserAuthSource;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AuthenticationConfigHelper;
+use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\DateTimeHelper;
+use Chamilo\CoreBundle\Helpers\LanguageHelper;
 use Chamilo\CoreBundle\Helpers\LoginOnlyUrlAccessHelper;
+use Chamilo\CoreBundle\Helpers\NameConventionHelper;
+use Chamilo\CoreBundle\Helpers\UsernameHelper;
 use Chamilo\CoreBundle\Repository\Node\IllustrationRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
+use Chamilo\CoreBundle\Security\PasswordPolicyValidator;
 use Chamilo\CoreBundle\Service\Enrollment\UserCreationEnrollmentService;
+use Chamilo\CoreBundle\Service\User\NewUser;
+use Chamilo\CoreBundle\Service\User\UserRefusedException;
+use Chamilo\CoreBundle\Service\User\UserRoleOptions;
+use Chamilo\CoreBundle\Service\User\UserWriter;
 use Chamilo\CoreBundle\Service\UserExtraFieldFormService;
-use Database;
+use Chamilo\CoreBundle\Settings\SettingsManager;
+use Doctrine\DBAL\Connection;
 use ExtraFieldValue;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -29,7 +40,6 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Throwable;
-use UserManager;
 
 use const FILTER_VALIDATE_EMAIL;
 use const UPLOAD_ERR_OK;
@@ -63,6 +73,14 @@ final class UserAddController extends AbstractController
         private readonly UserCreationEnrollmentService $enrollmentService,
         private readonly UserExtraFieldFormService $extraFieldForm,
         private readonly LoginOnlyUrlAccessHelper $loginOnlyUrlAccess,
+        private readonly Connection $connection,
+        private readonly SettingsManager $settingsManager,
+        private readonly UsernameHelper $usernameHelper,
+        private readonly UserWriter $userWriter,
+        private readonly UserRoleOptions $userRoleOptions,
+        private readonly CidReqHelper $cidReqHelper,
+        private readonly NameConventionHelper $nameConventionHelper,
+        private readonly PasswordPolicyValidator $passwordPolicy,
     ) {}
 
     #[Route('/admin/user-add-data', name: 'admin_user_add_data', methods: ['GET'])]
@@ -73,22 +91,22 @@ final class UserAddController extends AbstractController
         }
 
         $isSessionAdmin = $this->isGranted('ROLE_SESSION_MANAGER') && !$this->isGranted('ROLE_ADMIN');
-        $days = (int) api_get_setting('account_valid_duration');
+        $days = (int) $this->settingsManager->getSetting('account_valid_duration', true);
         $enrollmentUrl = $this->enrollmentUrl($request);
         $enrollmentOptions = null === $enrollmentUrl
             ? ['courses' => [], 'sessions' => []]
             : $this->enrollmentService->getOptions($enrollmentUrl);
 
         return $this->json([
-            'westernNameOrder' => api_is_western_name_order(),
-            'loginIsEmail' => 'true' === api_get_setting('login_is_email'),
-            'emailRequired' => 'true' === api_get_setting('registration', 'email'),
-            'firstnameRequired' => 'false' !== api_get_setting('registration.firstname_required'),
-            'hideNeverExpireOption' => 'true' === api_get_setting('registration.user_hide_never_expire_option') && !$this->isGranted('ROLE_ADMIN'),
-            'adminsCanSetUsersPass' => 'true' === api_get_setting('security.admins_can_set_users_pass'),
-            'defaultExpirationDate' => api_get_local_time('+'.$days.' day'),
-            'defaultLocale' => api_get_language_isocode(),
-            'redirectToAddAnotherAfterCreate' => $isSessionAdmin && 'true' === api_get_setting('session.limit_session_admin_list_users'),
+            'westernNameOrder' => $this->nameConventionHelper->isFirstNameFirst(),
+            'loginIsEmail' => 'true' === $this->settingsManager->getSetting('login_is_email', true),
+            'emailRequired' => $this->isEmailRequired(),
+            'firstnameRequired' => 'false' !== $this->settingsManager->getSetting('registration.firstname_required', true),
+            'hideNeverExpireOption' => 'true' === $this->settingsManager->getSetting('registration.user_hide_never_expire_option', true) && !$this->isGranted('ROLE_ADMIN'),
+            'adminsCanSetUsersPass' => 'true' === $this->settingsManager->getSetting('security.admins_can_set_users_pass', true),
+            'defaultExpirationDate' => DateTimeHelper::localTimeYmdHis('+'.$days.' day'),
+            'defaultLocale' => LanguageHelper::getRequestLocale(),
+            'redirectToAddAnotherAfterCreate' => $isSessionAdmin && 'true' === $this->settingsManager->getSetting('session.limit_session_admin_list_users', true),
             'authSources' => $this->buildAuthSources(),
             'roleOptions' => $this->buildRoleOptions(),
             'canEnroll' => null !== $enrollmentUrl,
@@ -108,19 +126,19 @@ final class UserAddController extends AbstractController
 
         $payload = $request->request;
 
-        $loginIsEmail = 'true' === api_get_setting('login_is_email');
-        $hideNeverExpireOption = 'true' === api_get_setting('registration.user_hide_never_expire_option') && !$this->isGranted('ROLE_ADMIN');
-        $adminsCanSetUsersPass = 'true' === api_get_setting('security.admins_can_set_users_pass');
+        $loginIsEmail = 'true' === $this->settingsManager->getSetting('login_is_email', true);
+        $hideNeverExpireOption = 'true' === $this->settingsManager->getSetting('registration.user_hide_never_expire_option', true) && !$this->isGranted('ROLE_ADMIN');
+        $adminsCanSetUsersPass = 'true' === $this->settingsManager->getSetting('security.admins_can_set_users_pass', true);
 
         $firstname = UserExtraFieldFormService::sanitizePlainText((string) $payload->get('firstname', ''));
         $lastname = UserExtraFieldFormService::sanitizePlainText((string) $payload->get('lastname', ''));
 
-        if ('' === $lastname || ('' === $firstname && 'false' !== api_get_setting('registration.firstname_required'))) {
+        if ('' === $lastname || ('' === $firstname && 'false' !== $this->settingsManager->getSetting('registration.firstname_required', true))) {
             return $this->json(['error' => $this->translator->trans('Required field')], Response::HTTP_BAD_REQUEST);
         }
 
         $email = trim((string) $payload->get('email', ''));
-        if ('' === $email && ('true' === api_get_setting('registration', 'email') || $loginIsEmail)) {
+        if ('' === $email && ($this->isEmailRequired() || $loginIsEmail)) {
             return $this->json(['error' => $this->translator->trans('Required field')], Response::HTTP_BAD_REQUEST);
         }
         if ('' !== $email && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
@@ -137,7 +155,7 @@ final class UserAddController extends AbstractController
                     'error' => \sprintf($this->translator->trans('The login needs to be maximum %s characters long'), (string) User::USERNAME_MAX_LENGTH),
                 ], Response::HTTP_BAD_REQUEST);
             }
-            if (!UserManager::is_username_valid($username)) {
+            if (!$this->usernameHelper->isValid($username)) {
                 return $this->json(['error' => $this->translator->trans('Only letters and numbers allowed')], Response::HTTP_BAD_REQUEST);
             }
         }
@@ -146,13 +164,13 @@ final class UserAddController extends AbstractController
         }
 
         $roles = array_values(array_unique(array_map(
-            'api_normalize_role_code',
+            UserRoleOptions::normalizeRole(...),
             array_filter((array) $payload->all('roles'), static fn (mixed $role): bool => \is_scalar($role) && '' !== (string) $role)
         )));
-        if ([] === $roles || !UserManager::areRolesAllowedInUserForm($roles)) {
+        if ([] === $roles || !$this->userRoleOptions->areAllowed($roles)) {
             return $this->json(['error' => $this->translator->trans('Error')], Response::HTTP_FORBIDDEN);
         }
-        $status = api_status_from_roles($roles);
+        $status = UserRoleOptions::getStatusFromRoles($roles);
 
         $allowedAuthSources = array_map('strval', array_keys($this->authSourceMap()));
         $submittedAuthSources = array_values(array_intersect(
@@ -173,13 +191,13 @@ final class UserAddController extends AbstractController
             if ('' === $password || '0' === $password) {
                 return $this->json(['error' => $this->translator->trans('The password is too short')], Response::HTTP_BAD_REQUEST);
             }
-            if ('true' === api_get_setting('security.check_password') && !api_check_password($password)) {
+            if ('true' === $this->settingsManager->getSetting('security.check_password', true) && !$this->passwordPolicy->isValid($password)) {
                 return $this->json([
-                    'error' => $this->translator->trans('this password  is too simple. Use a pass like this').': '.api_generate_password(),
+                    'error' => $this->translator->trans('this password  is too simple. Use a pass like this').': '.$this->passwordPolicy->generate(),
                 ], Response::HTTP_BAD_REQUEST);
             }
         } else {
-            $password = api_generate_password();
+            $password = $this->passwordPolicy->generate();
         }
 
         // Mirrors the legacy page's unconditional server-side override: when
@@ -192,14 +210,14 @@ final class UserAddController extends AbstractController
         if ($hasExpirationDate) {
             $expirationDate = (string) $payload->get('expirationDate', '');
             if ('' === $expirationDate) {
-                $days = (int) api_get_setting('account_valid_duration');
-                $expirationDate = api_get_local_time('+'.$days.' day');
+                $days = (int) $this->settingsManager->getSetting('account_valid_duration', true);
+                $expirationDate = DateTimeHelper::localTimeYmdHis('+'.$days.' day');
             }
         }
 
         $officialCode = UserExtraFieldFormService::sanitizePlainText((string) $payload->get('officialCode', ''));
         $phone = UserExtraFieldFormService::sanitizePlainText((string) $payload->get('phone', ''));
-        $locale = (string) $payload->get('locale', api_get_language_isocode());
+        $locale = (string) $payload->get('locale', LanguageHelper::getRequestLocale());
         // Allowlist, tighter than the legacy page: only a real "active"/"inactive" toggle
         // is a legitimate value at creation time — never SOFT_DELETED or an arbitrary int.
         $active = User::ACTIVE === (int) $payload->get('active', User::ACTIVE) ? User::ACTIVE : User::INACTIVE;
@@ -231,9 +249,8 @@ final class UserAddController extends AbstractController
                 return $this->json(['error' => $this->translator->trans('Subscription not allowed')], Response::HTTP_FORBIDDEN);
             }
 
-            // CourseManager::subscribeUser() falls back to the current session when given 0.
             // Never allow an unrelated course context to redirect a direct enrollment.
-            if ([] !== $courseIds && 0 !== api_get_session_id()) {
+            if ([] !== $courseIds && 0 !== (int) $this->cidReqHelper->getSessionId()) {
                 return $this->json(['error' => $this->translator->trans('Subscription not allowed')], Response::HTTP_BAD_REQUEST);
             }
 
@@ -245,46 +262,35 @@ final class UserAddController extends AbstractController
 
         ['extra' => $extra, 'files' => $extraFiles] = $this->extraFieldForm->collectValues($request, $extraFieldDefinitions);
 
-        $userId = UserManager::create_user(
-            $firstname,
-            $lastname,
-            $status,
-            $email,
-            $username,
-            $password,
-            $officialCode,
-            $locale,
-            $phone,
-            null,
-            $submittedAuthSources,
-            $expirationDate,
-            $active,
-            0,
-            $extra,
-            '',
-            (bool) $sendMail,
-            false,
-            '',
-            false,
-            null,
-            0,
-            $emailTemplate,
-            applyTemporaryPasswordPolicy: true
-        );
-
-        if (!$userId) {
-            return $this->json(['error' => $this->translator->trans('Error')], Response::HTTP_INTERNAL_SERVER_ERROR);
+        try {
+            $user = $this->userWriter->create(new NewUser(
+                $firstname,
+                $lastname,
+                $username,
+                $email,
+                $password,
+                status: $status,
+                officialCode: $officialCode,
+                phone: $phone,
+                locale: $locale,
+                authSources: $submittedAuthSources,
+                expirationDate: $expirationDate,
+                active: $active,
+                isTemporary: true,
+                extraFields: $extra,
+                sendMail: (bool) $sendMail,
+                mailTemplates: $emailTemplate
+            ));
+        } catch (UserRefusedException $exception) {
+            return $this->json(['error' => $exception->getMessage()], Response::HTTP_CONFLICT);
         }
+        $userId = (int) $user->getId();
+        $user->setRoles($roles);
+        $this->userRepository->updateUser($user);
 
-        $userEntity = $this->userRepository->find($userId);
-        if ($userEntity instanceof User) {
-            $userEntity->setRoles($roles);
-            $this->userRepository->updateUser($userEntity);
-
-            $creationUrl = $this->accessUrlHelper->getCurrent();
-            if (null !== $creationUrl) {
-                $this->loginOnlyUrlAccess->grantOnCreation($userEntity, $creationUrl);
-            }
+        $creationUrl = $this->accessUrlHelper->getCurrent();
+        if (null !== $creationUrl) {
+            $this->loginOnlyUrlAccess->grantOnCreation($user, $creationUrl);
         }
 
         $extra['item_id'] = $userId;
@@ -351,7 +357,7 @@ final class UserAddController extends AbstractController
             return $this->json(['error' => 'A valid image file is required.'], Response::HTTP_BAD_REQUEST);
         }
 
-        UserManager::update_user_picture($userId, $file);
+        $this->illustrationRepository->addIllustration($user, $user, $file);
 
         return $this->json([
             'success' => true,
@@ -377,7 +383,7 @@ final class UserAddController extends AbstractController
     private function denyIfSessionAdminLimited(): ?JsonResponse
     {
         $isSessionAdmin = $this->isGranted('ROLE_SESSION_MANAGER') && !$this->isGranted('ROLE_ADMIN');
-        if ($isSessionAdmin && 'true' === api_get_setting('limit_session_admin_role')) {
+        if ($isSessionAdmin && 'true' === $this->settingsManager->getSetting('limit_session_admin_role', true)) {
             return $this->json(['error' => 'Access denied.'], Response::HTTP_FORBIDDEN);
         }
 
@@ -422,7 +428,7 @@ final class UserAddController extends AbstractController
     private function buildRoleOptions(): array
     {
         $items = [];
-        foreach (UserManager::getAllowedRoleOptionsForUserForm() as $code => $label) {
+        foreach ($this->userRoleOptions->getOptions() as $code => $label) {
             $items[] = ['value' => (string) $code, 'label' => $this->translator->trans((string) $label)];
         }
 
@@ -434,14 +440,13 @@ final class UserAddController extends AbstractController
      */
     private function buildEmailTemplateTypes(): array
     {
-        $urlId = api_get_current_access_url_id();
+        $urlId = $this->accessUrlHelper->getCurrentId();
         $items = [];
 
         foreach (self::EMAIL_TEMPLATE_TYPES as $type) {
-            $rows = Database::select(
-                'id, title, template, default_template',
-                'mail_template',
-                ['where' => ['type = ? AND url_id = ?' => [$type, $urlId]]]
+            $rows = $this->connection->fetchAllAssociative(
+                'SELECT id, title, template, default_template FROM mail_template WHERE type = ? AND url_id = ? ORDER BY id',
+                [$type, $urlId]
             );
 
             if (empty($rows)) {
@@ -469,5 +474,10 @@ final class UserAddController extends AbstractController
         }
 
         return $items;
+    }
+
+    private function isEmailRequired(): bool
+    {
+        return \in_array('email', (array) $this->settingsManager->getDecodedSetting('registration.required_profile_fields'), true);
     }
 }

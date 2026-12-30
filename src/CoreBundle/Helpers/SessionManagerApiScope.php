@@ -103,6 +103,38 @@ final readonly class SessionManagerApiScope
             && \in_array((int) $course->getId(), $this->getCourseIds($actor), true);
     }
 
+    /**
+     * Whether a course is registered on the actor's own access URL, regardless of whether it is
+     * already used by one of the actor's sessions. Used when assigning a course to a brand new
+     * session, where "manage all sessions" has nothing to do with URL isolation.
+     */
+    public function isCourseOnCurrentUrl(User $actor, int $courseId): bool
+    {
+        $urlId = $this->currentUrlIdForActor($actor);
+
+        return null !== $urlId && (bool) $this->connection->fetchOne(
+            'SELECT 1 FROM access_url_rel_course WHERE access_url_id = :urlId AND c_id = :courseId LIMIT 1',
+            ['urlId' => $urlId, 'courseId' => $courseId],
+            ['urlId' => Types::INTEGER, 'courseId' => Types::INTEGER]
+        );
+    }
+
+    /**
+     * Whether a user is registered on the actor's own access URL. Same reasoning as
+     * isCourseOnCurrentUrl(): enrolling someone into a brand new session only needs URL
+     * isolation, not the "manage all sessions" scope of the read-side helpers above.
+     */
+    public function isUserOnCurrentUrl(User $actor, int $userId): bool
+    {
+        $urlId = $this->currentUrlIdForActor($actor);
+
+        return null !== $urlId && (bool) $this->connection->fetchOne(
+            'SELECT 1 FROM access_url_rel_user WHERE access_url_id = :urlId AND user_id = :userId LIMIT 1',
+            ['urlId' => $urlId, 'userId' => $userId],
+            ['urlId' => Types::INTEGER, 'userId' => Types::INTEGER]
+        );
+    }
+
     public function canReadExtraField(User $actor, ExtraField $field): bool
     {
         return match ($field->getItemType()) {

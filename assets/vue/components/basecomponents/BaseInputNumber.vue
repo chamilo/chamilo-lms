@@ -4,6 +4,7 @@
       <InputNumber
         :disabled="disabled"
         :input-id="id"
+        :name="name"
         :invalid="isInvalid"
         :max="max"
         :min="min"
@@ -39,6 +40,10 @@ const props = defineProps({
   id: {
     type: String,
     required: true,
+  },
+  name: {
+    type: String,
+    default: undefined,
   },
   label: {
     type: String,

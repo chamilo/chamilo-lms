@@ -23,6 +23,11 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ORM\Entity(repositoryClass: CLpItemRepository::class)]
 class CLpItem implements Stringable
 {
+    /**
+     * An HTML document that the learner completes only by clicking a button under it, never by opening it.
+     */
+    public const string TYPE_MANUAL_VALIDATION = 'manual_validation';
+
     #[ORM\Column(name: 'iid', type: 'integer')]
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -157,7 +162,8 @@ class CLpItem implements Stringable
 
     public function setItemType(string $itemType): self
     {
-        $this->itemType = $itemType;
+        // Backups made before 3.1 use the previous name of the assignments
+        $this->itemType = 'student_publication' === $itemType ? 'assignment' : $itemType;
 
         return $this;
     }

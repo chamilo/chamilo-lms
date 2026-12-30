@@ -1275,6 +1275,9 @@ msgstr "לחצן סיום תרגיל"
 msgid "Hide question title"
 msgstr "הסתר את כותרת השאלה"
 
+msgid "Hide question type"
+msgstr "הסתרת סוג השאלה"
+
 msgid "Question selection type"
 msgstr "סוג בחירת שאלה"
 
@@ -1394,6 +1397,9 @@ msgstr "תצוגה חודשית"
 
 msgid "Weekly"
 msgstr "שבועי"
+
+msgid "At once"
+msgstr "בבת אחת"
 
 msgid "Daily"
 msgstr "יומי"
@@ -3686,6 +3692,9 @@ msgstr "בטל דחיסה של zip"
 
 msgid "Export as SCORM"
 msgstr "ייצא כ-SCORM"
+
+msgid "Export as SCORM (offline)"
+msgstr "ייצוא כ-SCORM (לא מקוון)"
 
 msgid "All day"
 msgstr "כל היום"
@@ -6398,6 +6407,9 @@ msgstr "יצירת גיבוי מלא מיוחד"
 
 msgid "Special let me select items"
 msgstr "תן לי לבחור פריטים מיוחדים"
+
+msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
+msgstr "מסמכים שהם טיוטות (לא פורסמו) נכללים בייצוא: שם הקובץ שלהם מסתיים ב־(#) לפני הסיומת."
 
 msgid "Allow coaches to edit inside course sessions"
 msgstr "אפשר למאמנים לערוך בתוך מפגשי הקורס"
@@ -14388,6 +14400,9 @@ msgstr "השרת שלך חייב לספק את הספריות הבאות כדי 
 msgid "PHP version"
 msgstr "גרסת PHP"
 
+msgid "PHP server API (how PHP is run by the web server)"
+msgstr "ממשק API של שרת PHP (כיצד PHP מופעל על ידי שרת האינטרנט)"
+
 msgid "Support"
 msgstr "תמיכה"
 
@@ -20607,6 +20622,9 @@ msgstr "בדוק את הדואר האלקטרוני שלך ופעל לפי הה�
 
 msgid "Link expired, please try again."
 msgstr "פג תוקף הקישור, אנא נסה שוב."
+
+msgid "This link has expired. Please use the link in the most recent notification email."
+msgstr "קישור זה פג תוקף. אנא השתמשו בקישור מהודעת הדוא״ל האחרונה."
 
 msgid "Instructions for the password change procedure"
 msgstr "הוראות להליך שינוי הסיסמה"
@@ -30134,6 +30152,12 @@ msgstr "שלח פרטי גישה למשתמש בדוא\"ל"
 msgid "Course sent to"
 msgstr "קורס נשלח אל"
 
+msgid "Resend invitation"
+msgstr "שליחת הזמנה מחדש"
+
+msgid "Invitation resent to"
+msgstr "ההזמנה נשלחה מחדש אל"
+
 msgid "An error occurred while sending the course."
 msgstr "אירעה שגיאה בשליחת הקורס."
 
@@ -32977,6 +33001,12 @@ msgstr "על ידי קבלת הזמנה זו, תהפוך למקושר למשתמ
 
 msgid "Showing %d of approximately %d result(s) for %s."
 msgstr "מציג %d מתוך כ-%d תוצאה(ות) עבור %s."
+
+msgid "%d/%d items match your search."
+msgstr "%d/%d פריטים תואמים לחיפוש שלכם."
+
+msgid "Showing %d of %d result(s) for %s."
+msgstr "מוצגים %d מתוך %d תוצאה/ות עבור %s."
 
 msgid "Showing %d accessible result(s) for %s."
 msgstr "מציג %d תוצאה(ות) נגישות עבור %s."
@@ -38369,6 +38399,9 @@ msgstr "בחר סוג שאלה ליצירת שאלה."
 msgid "Click to preview"
 msgstr "לחץ לתצוגה מקדימה"
 
+msgid "Thresholds need to be set for the question validation to work."
+msgstr "יש להגדיר ספי ערכים כדי שאימות השאלה יפעל."
+
 msgid "Hide preview"
 msgstr "הסתר תצוגה מקדימה"
 
@@ -41564,8 +41597,29 @@ msgstr "מפתח שדה נוסף של משתמש לשימוש בחיפוש וב�
 msgid "JSON configuration for search prefilter fields."
 msgstr "תצורת JSON לשדות סינון מוקדם בחיפוש."
 
-msgid "This records the migrations your database already carries, and leaves the newer ones pending so the update can execute them. Your data is not modified."
-msgstr "פעולה זו רושמת את המיגרציות שכבר קיימות במסד הנתונים שלך, ומשאירה את החדשות יותר במצב ממתין כדי שהעדכון יוכל לבצע אותן. הנתונים שלך אינם משתנים."
+msgid "Fill in the migration history"
+msgstr "מילוי היסטוריית ההעברות"
+
+msgid "Fill in the history"
+msgstr "מילוי ההיסטוריה"
+
+msgid "Doctrine, which runs the updates of Chamilo, needs a record in the version table for every migration applied to the database. Chamilo 2.0 and 3.0.0 created the database without these records, so the next update would try to apply every migration again over your current database."
+msgstr "Doctrine, שמריץ את עדכוני Chamilo, זקוק לרשומה בטבלת הגרסאות עבור כל העברה (migration) שהוחלה על מסד הנתונים. Chamilo 2.0 ו-3.0.0 יצרו את מסד הנתונים ללא רשומות אלה, כך שהעדכון הבא ינסה להחיל שוב כל העברה על מסד הנתונים הנוכחי שלכם."
+
+msgid "Your database structure already includes the changes of %s migrations."
+msgstr "מבנה מסד הנתונים שלכם כבר כולל את השינויים של %s העברות."
+
+msgid "The changes of %s newer migrations are not applied yet."
+msgstr "השינויים של %s העברות חדשות יותר עדיין לא הוחלו."
+
+msgid "This action adds the %s missing records to the version table. These migrations are not executed again, and your data is not modified."
+msgstr "פעולה זו מוסיפה את %s הרשומות החסרות לטבלת הגרסאות. העברות אלה אינן מבוצעות שוב, והנתונים שלכם אינם משתנים."
+
+msgid "After this action, the update applies only the %s pending migrations."
+msgstr "לאחר פעולה זו, העדכון יחיל רק את %s ההעברות הממתינות."
+
+msgid "After this action, your platform is up to date, and future updates work normally."
+msgstr "לאחר פעולה זו, הפלטפורמה שלכם מעודכנת, ועדכונים עתידיים יעבדו כרגיל."
 
 msgid "%s migrations recorded. Your platform can now be updated normally."
 msgstr "%s מיגרציות תועדו. כעת ניתן לעדכן את הפלטפורמה כרגיל."
@@ -41573,11 +41627,23 @@ msgstr "%s מיגרציות תועדו. כעת ניתן לעדכן את הפלט
 msgid "%s migrations recorded, and %s are still pending. Run the update to execute them."
 msgstr "%s מיגרציות נרשמו, ו-%s עדיין ממתינות. הפעל את העדכון כדי לבצע אותן."
 
-msgid "No migration history: click to fix (or updates might break)"
-msgstr "אין היסטוריית מיגרציות: לחצו לתיקון (או שעדכונים עלולים להישבר)"
+msgid "Migration history is empty: fill in the missing records"
+msgstr "היסטוריית ההעברות ריקה: מלאו את הרשומות החסרות"
+
+msgid "Migration history is inconsistent: %s. Review it before you run the update"
+msgstr "היסטוריית ההעברות אינה עקבית: %s. בדקו אותה לפני הרצת העדכון"
+
+msgid "%s migrations older than the last executed one are not recorded"
+msgstr "%s העברות ישנות יותר מהאחרונה שבוצעה אינן רשומות"
+
+msgid "%s records match no migration of this version"
+msgstr "%s רשומות אינן תואמות להעברה כלשהי בגרסה זו"
 
 msgid "Migration history is recorded"
 msgstr "היסטוריית המיגרציות מתועדת"
+
+msgid "%s migrations pending: execute them from the command line"
+msgstr "%s העברות ממתינות: בצעו אותן משורת הפקודה"
 
 msgid "%s is present in the project root: delete it to close the upgrade endpoints"
 msgstr "%s קיים בשורש הפרויקט: מחקו אותו כדי לסגור את נקודות הקצה של השדרוג"
@@ -43194,3 +43260,4131 @@ msgstr "קורס"
 msgid "You have been enrolled in %s"
 msgstr "נרשמת ל-%s"
 
+msgid "Delete CMS pages"
+msgstr "מחיקת דפי CMS"
+
+msgid "The following page will be deleted:"
+msgstr "הדף הבא יימחק:"
+
+msgid "Pages in different languages are not automatically linked. Select only related pages."
+msgstr "דפים בשפות שונות אינם מקושרים אוטומטית. בחרו רק דפים קשורים."
+
+msgid "Select additional pages from other languages"
+msgstr "בחירת דפים נוספים משפות אחרות"
+
+msgid "No other language pages were found in this category."
+msgstr "לא נמצאו דפים בשפות אחרות בקטגוריה זו."
+
+msgid "Other language pages could not be loaded. You can still delete only the current page."
+msgstr "לא ניתן היה לטעון דפים בשפות אחרות. עדיין ניתן למחוק רק את הדף הנוכחי."
+
+msgid "Selected pages to delete:"
+msgstr "דפים שנבחרו למחיקה:"
+
+msgid "Delete selected pages"
+msgstr "מחיקת הדפים שנבחרו"
+
+msgid "The following pages will be deleted:"
+msgstr "הדפים הבאים יימחקו:"
+
+msgid "A maximum of 100 pages can be deleted at once."
+msgstr "ניתן למחוק לכל היותר 100 דפים בבת אחת."
+
+msgid "Chart color palette"
+msgstr "לוח צבעים לתרשימים"
+
+msgid "Upload a .color file to customize chart colors in the current visual theme."
+msgstr "העלו קובץ .color כדי להתאים אישית את צבעי התרשימים בערכת הנושא החזותית הנוכחית."
+
+msgid "One color per line: R,G,B,Alpha (RGB 0-255, Alpha 0-100; maximum 256 colors)."
+msgstr "צבע אחד בכל שורה: R,G,B,Alpha (RGB 0-255, Alpha 0-100; לכל היותר 256 צבעים)."
+
+msgid "Custom chart palette"
+msgstr "לוח צבעים מותאם לתרשימים"
+
+msgid "Default chart palette"
+msgstr "לוח צבעים ברירת מחדל לתרשימים"
+
+msgid "Upload chart palette"
+msgstr "העלאת לוח צבעים לתרשימים"
+
+msgid "Restore default palette"
+msgstr "שחזור לוח ברירת המחדל"
+
+msgid "Remove chart palette"
+msgstr "הסרת לוח צבעים לתרשימים"
+
+msgid "Restore the default chart palette for this theme?"
+msgstr "לשחזר את לוח הצבעים ברירת המחדל לתרשימים עבור ערכת נושא זו?"
+
+msgid "Chart palette uploaded"
+msgstr "לוח הצבעים לתרשימים הועלה"
+
+msgid "Default chart palette restored"
+msgstr "לוח הצבעים ברירת המחדל לתרשימים שוחזר"
+
+msgid "Select a .color file smaller than 16 KB."
+msgstr "בחרו קובץ .color הקטן מ-16 ק״ב."
+
+msgid "The active visual theme has no assets directory. Install its theme files or select another theme to upload a chart palette."
+msgstr "לערכת הנושא החזותית הפעילה אין ספריית נכסים. התקינו את קבצי ערכת הנושא שלה או בחרו ערכת נושא אחרת כדי להעלות לוח צבעים לתרשימים."
+
+msgid "Selecting a color theme only previews its colors. Click 'Select as current theme' to activate it."
+msgstr "בחירת ערכת צבעים מציגה רק תצוגה מקדימה של הצבעים. לחצו על 'בחירה כערכת הנושא הנוכחית' כדי להפעיל אותה."
+
+msgid "Chart palettes and logos belong to the active visual theme, not the previewed color theme."
+msgstr "לוחות צבעים לתרשימים ולוגואים שייכים לערכת הנושא החזותית הפעילה, לא לערכת הצבעים בתצוגה המקדימה."
+
+msgid "Color theme (preview)"
+msgstr "ערכת צבעים (תצוגה מקדימה)"
+
+msgid "The themes storage is not writable. Check its file permissions before saving."
+msgstr "אחסון ערכות הנושא אינו ניתן לכתיבה. בדוק את הרשאות הקבצים לפני השמירה."
+
+msgid "The recording will be saved with the correction."
+msgstr "ההקלטה תישמר יחד עם התיקון."
+
+msgid "Create linked exercise"
+msgstr "יצירת תרגיל מקושר"
+
+msgid "Questions will be shared between both exercises. Editing a shared question affects both exercises. Continue?"
+msgstr "השאלות ישותפו בין שני התרגילים. עריכת שאלה משותפת משפיעה על שני התרגילים. להמשיך?"
+
+msgid "Linked exercise created"
+msgstr "נוצר תרגיל מקושר"
+
+msgid "My Files: total storage quota per user (MB)"
+msgstr "הקבצים שלי: מכסת אחסון כוללת למשתמש (MB)"
+
+msgid "Maximum total size in MB of personal files owned by each user. 0 means unlimited. This does not affect course quotas or BuyCourses benefits."
+msgstr "הגודל הכולל המרבי במגה־בתים של קבצים אישיים בבעלות כל משתמש. 0 פירושו ללא הגבלה. זה אינו משפיע על מכסות קורס או על הטבות BuyCourses."
+
+msgid "Dropbox: total storage quota per user (MB)"
+msgstr "תיבת דרופבוקס: מכסת אחסון כוללת למשתמש (MB)"
+
+msgid "Maximum combined size of files uploaded by one user across courses. 0 means unlimited. Recipients do not incur a second charge."
+msgstr "הגודל המשולב המרבי של קבצים שהועלו על ידי משתמש אחד בכל הקורסים. 0 פירושו ללא הגבלה. נמענים אינם מחויבים בשנית."
+
+msgid "Dropbox: total storage quota per course (MB)"
+msgstr "תיבת דרופבוקס: מכסת אחסון כוללת לקורס (MB)"
+
+msgid "Maximum combined size of Dropbox files for one course, including sessions. 0 means unlimited. Separate from the Documents course quota."
+msgstr "הגודל המשולב המרבי של קבצי דרופבוקס לקורס אחד, כולל מפגשים. 0 פירושו ללא הגבלה. נפרד ממכסת מסמכי הקורס."
+
+msgid "Dropbox storage quotas are enabled. Please upload files from the new Dropbox interface."
+msgstr "מכסות אחסון דרופבוקס מופעלות. אנא העלה קבצים מממשק הדרופבוקס החדש."
+
+msgid "Your Dropbox storage quota has been reached. Delete some sent files or contact an administrator to increase the limit."
+msgstr "מכסת אחסון הדרופבוקס שלך הגיעה למקסימום. מחק קבצים שנשלחו או פנה למנהל להגדלת המגבלה."
+
+msgid "The Dropbox storage quota for this course has been reached. Delete some sent files or contact a teacher or administrator."
+msgstr "מכסת אחסון הדרופבוקס לקורס זה הגיעה למקסימום. מחק קבצים שנשלחו או פנה למורה או למנהל."
+
+msgid "This file exceeds the maximum size allowed for Dropbox. Choose a smaller file."
+msgstr "קובץ זה חורג מהגודל המרבי המותר לדרופבוקס. בחר קובץ קטן יותר."
+
+msgid "Show maximum score per question during the test"
+msgstr "הצג ציון מרבי לכל שאלה במהלך המבחן"
+
+msgid "Expired certificates"
+msgstr "תעודות שפג תוקפן"
+
+msgid "Disable account"
+msgstr "השבתת חשבון"
+
+msgid "Disable selected accounts"
+msgstr "השבתת חשבונות נבחרים"
+
+msgid "Are you sure you want to disable the selected accounts?"
+msgstr "האם אתה בטוח שברצונך להשבית את החשבונות שנבחרו?"
+
+msgid "Disabled users cannot sign in until an administrator reactivates their account."
+msgstr "משתמשים מושבתים אינם יכולים להתחבר עד שמנהל מפעיל מחדש את חשבונם."
+
+msgid "SVG only (maximum 256 KB)"
+msgstr "SVG בלבד (מקסימום 256 KB)"
+
+msgid "The web updater must temporarily write to the whole Chamilo installation at %s to replace application code. Grant the web server write access only for the update, then restore restricted ownership and permissions. Do not use chmod 777."
+msgstr "מעדכן האינטרנט חייב לכתוב זמנית לכל התקנת Chamilo ב־%s כדי להחליף את קוד היישום. הענק לשרת האינטרנט גישת כתיבה רק לעדכון, ואז שחזר בעלות והרשאות מוגבלות. אל תשתמש ב־chmod 777."
+
+msgid "Example Linux command (review before running): %s"
+msgstr "דוגמה לפקודת Linux (בדוק לפני הרצה): %s"
+
+msgid "Composer dependencies have changed or vendor/autoload.php is missing. The web updater deliberately preserves vendor/ and cannot finish this update without matching PHP dependencies. Deploy them separately as the deployment owner; do not run Composer as the web server user."
+msgstr "תלויות Composer השתנו או ש־vendor/autoload.php חסר. מעדכן האינטרנט משמר במכוון את vendor/ ואינו יכול להשלים עדכון זה ללא תלויות PHP תואמות. פרוס אותן בנפרד כבעל הפריסה; אל תריץ Composer כמשתמש שרת האינטרנט."
+
+msgid "The staged update does not contain compiled frontend entrypoints. Use a release package with public/build assets; Yarn is not required on a correctly packaged production server."
+msgstr "העדכון המוכן אינו מכיל נקודות כניסה מקומפלות לממשק הקדמי. השתמש בחבילת שחרור עם נכסי public/build; Yarn אינו נדרש בשרת ייצור ארוז כראוי."
+
+msgid "The update package requires additional deployment steps before the installation can be considered complete. Review the warnings and install a complete release package."
+msgstr "חבילת העדכון דורשת שלבי פריסה נוספים לפני שניתן לראות את ההתקנה כשלמה. עיין באזהרות והתקן חבילת שחרור מלאה."
+
+msgid "The PHP CLI used by the web updater is missing the mbstring extension (mb_ord, mb_strlen or mb_detect_encoding). Install or enable mbstring for the CLI PHP version, check php --ini and php -m, then retry cache:clear."
+msgstr "ל־PHP CLI שבשימוש מעדכן האינטרנט חסרה הרחבת mbstring (mb_ord, mb_strlen או mb_detect_encoding). התקן או הפעל mbstring לגרסת PHP של ה־CLI, בדוק php --ini ו־php -m, ואז נסה שוב cache:clear."
+
+msgid "Temporary update permissions"
+msgstr "הרשאות עדכון זמניות"
+
+msgid "The web server must temporarily write to the Chamilo code to apply this update. Review the actual installation path and account before running commands. Never use chmod 777."
+msgstr "שרת האינטרנט חייב לכתוב זמנית לקוד Chamilo כדי להחיל עדכון זה. בדוק את נתיב ההתקנה בפועל ואת החשבון לפני הרצת פקודות. לעולם אל תשתמש ב־chmod 777."
+
+msgid "Restore permissions after the update"
+msgstr "שחזור הרשאות לאחר העדכון"
+
+msgid "These commands use the original root and var directory owners captured at the first apply-plan check. They are examples only: do not run recursive ownership changes on installations with mixed file ownership. Restore ACLs and file modes separately if necessary."
+msgstr "פקודות אלה משתמשות בבעלי root וספריית var המקוריים שנלכדו בבדיקת apply-plan הראשונה. הן דוגמאות בלבד: אל תריץ שינויי בעלות רקורסיביים בהתקנות עם בעלות קבצים מעורבת. שחזר ACL ומצבי קבצים בנפרד במידת הצורך."
+
+msgid "The original ownership snapshot could not be saved. Record ownership manually before changing permissions."
+msgstr "לא ניתן היה לשמור את תמונת הבעלות המקורית. רשום בעלות ידנית לפני שינוי הרשאות."
+
+msgid "Only use these example commands if the installation originally had uniform ownership. Restore any mixed ownership or ACLs from your own backup."
+msgstr "השתמש בפקודות הדוגמה האלה רק אם להתקנה הייתה במקור בעלות אחידה. שחזר כל בעלות מעורבת או ACL מגיבוי משלך."
+
+msgid "Database migrations can modify the database. Select them only after confirming backups and permissions."
+msgstr "מיגרציות מסד נתונים יכולות לשנות את מסד הנתונים. בחר אותן רק לאחר אישור גיבויים והרשאות."
+
+msgid "These commands can modify the cache or the database. Confirm backups before continuing."
+msgstr "פקודות אלה יכולות לשנות את המטמון או את מסד הנתונים. אשר גיבויים לפני המשך."
+
+msgid "I understand that database migrations can modify the database."
+msgstr "אני מבין שמיגרציות מסד נתונים יכולות לשנות את מסד הנתונים."
+
+msgid "Post-apply actions are blocked because the release package readiness checks failed. Resolve those errors and review post-apply checks again."
+msgstr "פעולות לאחר החלה חסומות כי בדיקות מוכנות חבילת השחרור נכשלו. תקן שגיאות אלה ובדוק שוב את בדיקות לאחר ההחלה."
+
+msgid "The import finished, but some content could not be restored: %s"
+msgstr "הייבוא הסתיים, אך לא ניתן היה לשחזר חלק מהתוכן: %s"
+
+msgid "SCORM learning paths were not imported. To import them, enable SCORM import within course import in the learning path settings."
+msgstr "נתיבי למידה מסוג SCORM לא יובאו. כדי לייבא אותם, הפעל ייבוא SCORM בתוך ייבוא קורס בהגדרות נתיב הלמידה."
+
+msgid "Number of users by language"
+msgstr "מספר משתמשים לפי שפה"
+
+msgid "All languages"
+msgstr "כל השפות"
+
+msgid "Select a ZIP file smaller than 10 MB."
+msgstr "בחר קובץ ZIP קטן מ־10 MB."
+
+msgid "Color theme imported"
+msgstr "ערכת צבעים יובאה"
+
+msgid "Theme renamed"
+msgstr "שם ערכת הנושא שונה"
+
+msgid "Delete color theme"
+msgstr "מחיקת ערכת צבעים"
+
+msgid "Delete this theme permanently? This is only possible when it is not in use."
+msgstr "למחוק ערכת נושא זו לצמיתות? אפשר רק כאשר אינה בשימוש."
+
+msgid "Theme deleted"
+msgstr "ערכת הנושא נמחקה"
+
+msgid "Import color theme ZIP"
+msgstr "ייבוא ZIP של ערכת צבעים"
+
+msgid "New theme name"
+msgstr "שם ערכת נושא חדש"
+
+msgid "Import theme ZIP"
+msgstr "ייבוא ערכת נושא ZIP"
+
+msgid "Export theme ZIP"
+msgstr "ייצוא ערכת נושא ZIP"
+
+msgid "Rename theme"
+msgstr "שינוי שם ערכת נושא"
+
+msgid "Delete theme"
+msgstr "מחיקת ערכת נושא"
+
+msgid "Certificates whose validity period has ended."
+msgstr "תעודות שתקופת התוקף שלהן הסתיימה."
+
+msgid "External ID"
+msgstr "מזהה חיצוני"
+
+msgid "Generate TXT"
+msgstr "יצירת TXT"
+
+msgid "Generate XLSX"
+msgstr "יצירת XLSX"
+
+msgid "Allow inviting non-friends to social groups"
+msgstr "אפשר הזמנת משתמשים שאינם חברים לקבוצות חברתיות"
+
+msgid "By default (off), the admin or moderator of a social group can only invite their own friends to it. Enable this to let them invite any user of the platform."
+msgstr "כברירת מחדל (כבוי), מנהל או מנחה של קבוצה חברתית יכולים להזמין אליה רק את החברים שלהם. הפעילו אפשרות זו כדי לאפשר להם להזמין כל משתמש בפלטפורמה."
+
+msgid "Some of the selected users cannot be invited and were skipped"
+msgstr "חלק מהמשתמשים שנבחרו אינם ניתנים להזמנה ודולגו"
+
+msgid "Your first message in this thread must contain at least %d words (currently %d)."
+msgstr "ההודעה הראשונה שלכם בשרשור זה חייבת להכיל לפחות %d מילים (כרגע %d)."
+
+msgid "Your next messages in this thread must contain at least %d words (currently %d)."
+msgstr "ההודעות הבאות שלכם בשרשור זה חייבות להכיל לפחות %d מילים (כרגע %d)."
+
+msgid "Share of the thread's posts"
+msgstr "חלק מפרסומי השרשור"
+
+msgid "AI course analyzer is disabled for this course."
+msgstr "מנתח הקורס בבינה מלאכותית מושבת לקורס זה."
+
+msgid "AI-assisted skills mapping"
+msgstr "מיפוי מיומנויות בסיוע בינה מלאכותית"
+
+msgid "Add selected skills to referential and Gradebook"
+msgstr "הוספת המיומנויות שנבחרו למאגר ולגריידבוק"
+
+msgid "Analyzing course, please wait…"
+msgstr "מנתח את הקורס, אנא המתינו…"
+
+msgid "Back to AI course analyzer"
+msgstr "חזרה למנתח הקורס בבינה מלאכותית"
+
+msgid "Course content and existing skills may be sent to an external AI provider. Only continue if sharing is authorized."
+msgstr "תוכן הקורס ומיומנויות קיימות עשויים להישלח לספק בינה מלאכותית חיצוני. המשיכו רק אם השיתוף מורשה."
+
+msgid "Criteria"
+msgstr "קריטריונים"
+
+msgid "Existing skill"
+msgstr "מיומנות קיימת"
+
+msgid "Match course content with existing skills or propose new skills for administrator approval."
+msgstr "התאמת תוכן הקורס למיומנויות קיימות או הצעת מיומנויות חדשות לאישור מנהל."
+
+msgid "New skill"
+msgstr "מיומנות חדשה"
+
+msgid "Only a platform administrator can create new skills."
+msgstr "רק מנהל פלטפורמה יכול ליצור מיומנויות חדשות."
+
+msgid "Parent skill"
+msgstr "מיומנות הורה"
+
+msgid "Review all suggestions before adding skills. AI suggestions never change the referential automatically."
+msgstr "סקרו את כל ההצעות לפני הוספת מיומנויות. הצעות בינה מלאכותית אינן משנות את המאגר באופן אוטומטי."
+
+msgid "Review suggested skills"
+msgstr "סקירת מיומנויות מוצעות"
+
+msgid "Suggest skills for this course"
+msgstr "הצעת מיומנויות לקורס זה"
+
+msgid "The selected session is used for analysis. Approved skills are attached to the main course Gradebook."
+msgstr "הסשן שנבחר משמש לניתוח. מיומנויות שאושרו משויכות לגריידבוק של הקורס הראשי."
+
+msgid "You can review suggestions, but you do not have permission to assign skills to Gradebook."
+msgstr "ניתן לסקור הצעות, אך אין לכם הרשאה לשייך מיומנויות לגריידבוק."
+
+msgid "Invalid JSON syntax"
+msgstr "תחביר JSON לא תקין"
+
+msgid "Conversations"
+msgstr "שיחות"
+
+msgid "Published and archived trees are read-only. To make changes, duplicate the tree, edit the new draft, and publish it. Publishing a new tree automatically archives the previously published tree for the same portal."
+msgstr "עצים שפורסמו ואוחסנו בארכיון הם לקריאה בלבד. לביצוע שינויים, שכפלו את העץ, ערכו את הטיוטה החדשה ופרסמו אותה. פרסום עץ חדש מאחסן אוטומטית בארכיון את העץ שפורסם קודם לאותו פורטל."
+
+msgid "Use View conversations on any tree to review its conversation logs, even when the count is zero."
+msgstr "השתמשו ב״הצגת שיחות״ בכל עץ כדי לסקור את יומני השיחות שלו, גם כאשר הספירה היא אפס."
+
+msgid "Download an example file, edit its questions and options, then import it. The examples work without an existing ticket project; add ticket escalation after importing if needed."
+msgstr "הורידו קובץ לדוגמה, ערכו את השאלות והאפשרויות שבו, ואז ייבאו אותו. הדוגמאות פועלות ללא פרויקט כרטיסים קיים; הוסיפו הסלמת כרטיסים לאחר הייבוא במידת הצורך."
+
+msgid "Download JSON example"
+msgstr "הורדת דוגמת JSON"
+
+msgid "Download CSV example"
+msgstr "הורדת דוגמת CSV"
+
+msgid "Page backgrounds"
+msgstr "רקעי עמודים"
+
+msgid "Images shown at the bottom of some pages, repeated horizontally. Upload a PNG, JPEG or WebP image (2 MB maximum) to replace one, or hide it."
+msgstr "תמונות המוצגות בתחתית חלק מהעמודים, חוזרות אופקית. העלו תמונת PNG, JPEG או WebP (עד 2 מ״ב) להחלפה, או הסתירו אותה."
+
+msgid "Uploaded image"
+msgstr "תמונה שהועלתה"
+
+msgid "Image of the theme"
+msgstr "תמונת ערכת הנושא"
+
+msgid "Restore the image of the theme"
+msgstr "שחזור תמונת ערכת הנושא"
+
+msgid "Select a PNG, JPEG or WebP image smaller than 2 MB."
+msgstr "בחרו תמונת PNG, JPEG או WebP הקטנה מ־2 מ״ב."
+
+msgid "Delete the uploaded image and restore the image of the theme?"
+msgstr "למחוק את התמונה שהועלתה ולשחזר את תמונת ערכת הנושא?"
+
+msgid "Theme image restored"
+msgstr "תמונת ערכת הנושא שוחזרה"
+
+msgid "Login page (visitors who are not signed in)"
+msgstr "עמוד התחברות (מבקרים שאינם מחוברים)"
+
+msgid "Interface of signed-in users"
+msgstr "ממשק משתמשים מחוברים"
+
+msgid "Too many results. Please refine your search."
+msgstr "יותר מדי תוצאות. אנא צמצמו את החיפוש."
+
+msgid "Password fortress: visual preview"
+msgstr "מצודת סיסמאות: תצוגה מקדימה חזותית"
+
+msgid "Try an example password to explore the visual indicator. Do not enter a real password here."
+msgstr "נסו סיסמת דוגמה כדי לבחון את המחוון החזותי. אל תזינו כאן סיסמה אמיתית."
+
+msgid "Example password"
+msgstr "סיסמת דוגמה"
+
+msgid "Show or hide example password"
+msgstr "הצגת או הסתרת סיסמת הדוגמה"
+
+msgid "Illustration only. Passwords are not submitted or stored, and the existing security rules still apply."
+msgstr "להמחשה בלבד. הסיסמאות אינן נשלחות או נשמרות, וכללי האבטחה הקיימים עדיין חלים."
+
+msgid "Illustration only. The configured password policy is enforced by the existing form validation."
+msgstr "להמחשה בלבד. מדיניות הסיסמאות שהוגדרה נאכפת באמצעות אימות הטופס הקיים."
+
+msgid "Unprotected"
+msgstr "לא מוגן"
+
+msgid "Fence"
+msgstr "גדר"
+
+msgid "Palisade"
+msgstr "מגן"
+
+msgid "Stone walls"
+msgstr "חומות אבן"
+
+msgid "Castle"
+msgstr "טירה"
+
+msgid "Fortified castle"
+msgstr "טירה מבוצרת"
+
+msgid "Visual guide only"
+msgstr "מדריך חזותי בלבד"
+
+msgid "Treasure stolen"
+msgstr "האוצר נגנב"
+
+msgid "Attack blocked"
+msgstr "ההתקפה נחסמה"
+
+msgid "Automation"
+msgstr "אוטומציה"
+
+msgid "Configure actions to run when the course opens or closes."
+msgstr "הגדירו פעולות שיופעלו בפתיחת הקורס או בסגירתו."
+
+msgid "Course opens now"
+msgstr "הקורס נפתח כעת"
+
+msgid "Course ends now"
+msgstr "הקורס מסתיים כעת"
+
+msgid "Add action"
+msgstr "הוספת פעולה"
+
+msgid "Configured actions"
+msgstr "פעולות מוגדרות"
+
+msgid "No actions configured"
+msgstr "לא הוגדרו פעולות"
+
+msgid "Make content visible"
+msgstr "הפיכת התוכן לגלוי"
+
+msgid "Make content invisible"
+msgstr "הפיכת התוכן לבלתי גלוי"
+
+msgid "Send survey invitation"
+msgstr "שליחת הזמנה לסקר"
+
+msgid "Send certificates to students"
+msgstr "שליחת תעודות לסטודנטים"
+
+msgid "Change course visibility"
+msgstr "שינוי נראות הקורס"
+
+msgid "Execute the configured course actions now? Completed actions will not run again."
+msgstr "להפעיל כעת את פעולות הקורס שהוגדרו? פעולות שהושלמו לא יופעלו שוב."
+
+msgid "Unable to load automation"
+msgstr "לא ניתן לטעון את האוטומציה"
+
+msgid "Automation action failed"
+msgstr "פעולת האוטומציה נכשלה"
+
+msgid "pending"
+msgstr "ממתין"
+
+msgid "running"
+msgstr "פועל"
+
+msgid "success"
+msgstr "הצלחה"
+
+msgid "This action is already configured."
+msgstr "פעולה זו כבר מוגדרת."
+
+msgid "Personality survey"
+msgstr "סקר אישיות"
+
+msgid "Personality surveys use preference categories and do not generate grades."
+msgstr "סקרי אישיות משתמשים בקטגוריות העדפה ואינם מייצרים ציונים."
+
+msgid "Personality categories"
+msgstr "קטגוריות אישיות"
+
+msgid "Define preference categories before adding personality questions. Each answer option must belong to a category."
+msgstr "הגדירו קטגוריות העדפה לפני הוספת שאלות אישיות. כל אפשרות תשובה חייבת להשתייך לקטגוריה."
+
+msgid "Personality category"
+msgstr "קטגוריית אישיות"
+
+msgid "Select a personality category for every answer option. The survey will display a preference profile, not a grade."
+msgstr "בחרו קטגוריית אישיות לכל אפשרות תשובה. הסקר יציג פרופיל העדפות, ולא ציון."
+
+msgid "Every personality option must have a valid category."
+msgstr "לכל אפשרות אישיות חייבת להיות קטגוריה תקפה."
+
+msgid "Could not add category"
+msgstr "לא ניתן להוסיף קטגוריה"
+
+msgid "Category choice"
+msgstr "בחירת קטגוריה"
+
+msgid "Most / least agreement"
+msgstr "הסכמה מרבית / מזערית"
+
+msgid "Agreement scale"
+msgstr "סולם הסכמה"
+
+msgid "Preference ranking"
+msgstr "דירוג העדפות"
+
+msgid "Survey type"
+msgstr "סוג סקר"
+
+msgid "Preference scores are descriptive, not grades or a clinical assessment."
+msgstr "ציוני העדפה הם תיאוריים, ולא ציונים או הערכה קלינית."
+
+msgid "Preference score"
+msgstr "ציון העדפה"
+
+msgid "Your personality profile"
+msgstr "פרופיל האישיות שלך"
+
+msgid "Personality profile — all learners"
+msgstr "פרופיל אישיות — כל הלומדים"
+
+msgid "Most like me"
+msgstr "הכי דומה לי"
+
+msgid "Least like me"
+msgstr "הכי פחות דומה לי"
+
+msgid "Use the arrows to rank these options from most to least preferred."
+msgstr "השתמשו בחצים כדי לדרג את האפשרויות מהמועדפת ביותר לפחות מועדפת."
+
+msgid "Select rating"
+msgstr "בחירת דירוג"
+
+msgid "Download configuration for debugging"
+msgstr "הורדת תצורה לניפוי באגים"
+
+msgid "The download excludes confidential values. Review the file before sharing it."
+msgstr "ההורדה אינה כוללת ערכים סודיים. בדקו את הקובץ לפני שיתוף."
+
+msgid "The selected file is empty."
+msgstr "הקובץ שנבחר ריק."
+
+msgid "ZIP uploads are unavailable on this server."
+msgstr "העלאות ZIP אינן זמינות בשרת זה."
+
+msgid "The selected ZIP file is invalid."
+msgstr "קובץ ה-ZIP שנבחר אינו תקין."
+
+msgid "The selected ZIP file contains no non-empty files."
+msgstr "קובץ ה-ZIP שנבחר אינו מכיל קבצים שאינם ריקים."
+
+msgid "Teachers can use JavaScript in WYSIWYG editors"
+msgstr "מורים יכולים להשתמש ב-JavaScript בעורכי WYSIWYG"
+
+msgid "When disabled, apply the teacher HTMLPurifier profile to content that was explicitly marked as trusted teacher HTML. Scripts and unsafe HTML attributes are removed from those paths. This is a global setting for all access URLs."
+msgstr "כאשר האפשרות מושבתת, מוחל פרופיל HTMLPurifier של מורה על תוכן שסומן במפורש כ-HTML מהימן של מורה. סקריפטים ומאפייני HTML לא בטוחים מוסרים מנתיבים אלה. זוהי הגדרה גלובלית לכל כתובות ה-URL לגישה."
+
+msgid "Already attempted"
+msgstr "כבר נוסה"
+
+msgid "Show learners the time spent in the course"
+msgstr "הצגת זמן השהייה בקורס ללומדים"
+
+msgid "Time spent clock can be changed by course"
+msgstr "ניתן לשנות את שעון זמן השהייה לפי קורס"
+
+msgid "Display, on every page of a course including the learning paths, a clock showing learners the total time they have spent in the course, as counted by the course tracking. It keeps running while the learner is active and stops after the maximum inactivity time considered by the tracking."
+msgstr "הצגה, בכל עמוד בקורס כולל נתיבי הלמידה, של שעון המציג ללומדים את סך הזמן ששהו בקורס, כפי שנספר במעקב הקורס. השעון ממשיך לפעול בזמן שהלומד פעיל ונעצר לאחר זמן חוסר הפעילות המרבי שנחשב במעקב."
+
+msgid "When enabled, teachers can choose in the course settings whether their course shows learners the time spent in the course, instead of following the platform setting."
+msgstr "כאשר האפשרות מופעלת, מורים יכולים לבחור בהגדרות הקורס אם הקורס שלהם מציג ללומדים את זמן השהייה בקורס, במקום לעקוב אחר הגדרת הפלטפורמה."
+
+msgid "Access conditions before a test"
+msgstr "תנאי גישה לפני מבחן"
+
+msgid "Lets teachers keep a test, such as a final exam, closed until the learner has spent a minimum time in the course and has filled in a required profile field."
+msgstr "מאפשר למורים להשאיר מבחן, כגון בחינה סופית, סגור עד שהלומד שהה זמן מינימלי בקורס ומילא שדה פרופיל נדרש."
+
+msgid "You do not meet the conditions to start this test yet."
+msgstr "עדיין אינכם עומדים בתנאים להתחיל מבחן זה."
+
+msgid "Access conditions"
+msgstr "תנאי גישה"
+
+msgid "The learner can only start the test once these conditions are met. Teachers are not concerned."
+msgstr "הלומד יכול להתחיל את המבחן רק לאחר עמידה בתנאים אלה. מורים אינם כפופים לכך."
+
+msgid "Time spent in the course, as the course reports count it. 0 sets no minimum."
+msgstr "זמן השהייה בקורס, כפי שנספר בדוחות הקורס. 0 מגדיר שאין מינימום."
+
+msgid "Minimum time in the course before starting the test (in minutes)"
+msgstr "זמן מינימלי בקורס לפני תחילת המבחן (בדקות)"
+
+msgid "Profile field required before starting the test"
+msgstr "שדה פרופיל נדרש לפני תחילת המבחן"
+
+msgid "The learner can choose not to fill in this field"
+msgstr "הלומד יכול לבחור שלא למלא שדה זה"
+
+msgid "Question asked to the learner, answered with Yes or No. No starts the test without the field."
+msgstr "שאלה המוצגת ללומד, עם תשובה כן או לא. לא מתחיל את המבחן ללא השדה."
+
+msgid "Question asked before filling in the field"
+msgstr "שאלה המוצגת לפני מילוי השדה"
+
+msgid "You must spend {0} more in this course before starting this test."
+msgstr "עליכם לשהות עוד {0} בקורס זה לפני תחילת מבחן זה."
+
+msgid "Time spent in the course: {0} of {1}"
+msgstr "זמן שהייה בקורס: {0} מתוך {1}"
+
+msgid "Your {0} is required to start this test."
+msgstr "השדה {0} שלכם נדרש כדי להתחיל מבחן זה."
+
+msgid "Digits only"
+msgstr "ספרות בלבד"
+
+msgid "Please enter at least 3 digits."
+msgstr "נא להזין לפחות 3 ספרות."
+
+msgid "The value could not be saved."
+msgstr "לא ניתן היה לשמור את הערך."
+
+msgid "{0} h {1} min"
+msgstr "{0} שע׳ {1} דק׳"
+
+msgid "Access conditions in JSON"
+msgstr "תנאי גישה ב-JSON"
+
+msgid "The saved JSON is invalid. Edit it, or save the fields above to replace it."
+msgstr "ה-JSON השמור אינו תקין. ערכו אותו, או שמרו את השדות למעלה כדי להחליפו."
+
+msgid "Edit the JSON"
+msgstr "עריכת ה-JSON"
+
+msgid "The JSON of the access conditions must be a JSON object."
+msgstr "ה-JSON של תנאי הגישה חייב להיות אובייקט JSON."
+
+msgid "Enable the CAS sign-in button when the server and portal URL are correctly configured."
+msgstr "הפעלת כפתור הכניסה ב-CAS כאשר השרת וכתובת ה-URL של הפורטל מוגדרים כראוי."
+
+msgid "Use false to disable automatic creation, platform to use CAS attributes, or extldap to use the configured LDAP directory."
+msgstr "השתמשו ב-false כדי להשבית יצירה אוטומטית, ב-platform כדי להשתמש במאפייני CAS, או ב-extldap כדי להשתמש בספריית LDAP המוגדרת."
+
+msgid "Select CAS1, CAS2 (default), or CAS3. TLS is always required. The legacy SAML 1.1 protocol is not supported."
+msgstr "בחרו CAS1, CAS2 (ברירת מחדל) או CAS3. TLS נדרש תמיד. פרוטוקול SAML 1.1 הישן אינו נתמך."
+
+msgid "Update the first name, last name and email from the configured LDAP directory over verified LDAPS. Roles and passwords are never synchronized by CAS."
+msgstr "עדכון שם פרטי, שם משפחה ודוא״ל מספריית LDAP המוגדרת דרך LDAPS מאומת. תפקידים וסיסמאות לעולם אינם מסונכרנים באמצעות CAS."
+
+msgid "User authentication method not allowed"
+msgstr "שיטת אימות המשתמש אינה מותרת"
+
+msgid "Two-factor authentication is required for this account."
+msgstr "נדרש אימות דו-שלבי עבור חשבון זה."
+
+msgid "Migration completed with warnings"
+msgstr "ההעברה הושלמה עם אזהרות"
+
+msgid "Recoverable data issues recorded:"
+msgstr "בעיות נתונים הניתנות לשחזור שנרשמו:"
+
+msgid "Review affected content before use. The full report is available on the server at:"
+msgstr "בדקו את התוכן המושפע לפני השימוש. הדוח המלא זמין בשרת בכתובת:"
+
+msgid "Unable to summarize migration data issues. Ask the server administrator to check var/log/migration-data-issues."
+msgstr "לא ניתן לסכם בעיות נתונים בהעברה. בקשו ממנהל השרת לבדוק את var/log/migration-data-issues."
+
+msgid "Download the migration report (global administrator login required)"
+msgstr "הורדת דוח ההעברה (נדרשת התחברות כמנהל גלובלי)"
+
+msgid "Assign scores"
+msgstr "הקצאת ציונים"
+
+msgid "Assign these scores to the selected questions?"
+msgstr "להקצות ציונים אלה לשאלות שנבחרו?"
+
+msgid "Below-full-score attempts"
+msgstr "ניסיונות מתחת לציון מלא"
+
+msgid "Edit classification"
+msgstr "עריכת סיווג"
+
+msgid "Full-score attempts"
+msgstr "ניסיונות בציון מלא"
+
+msgid "Occurrences"
+msgstr "הופעות"
+
+msgid "Only unused single-answer questions owned by this context can receive bulk scores."
+msgstr "רק שאלות עם תשובה יחידה שאינן בשימוש ושייכות להקשר זה יכולות לקבל ציונים בכמות."
+
+msgid "Question classification updated"
+msgstr "סיווג השאלה עודכן"
+
+msgid "Question scores updated"
+msgstr "ציוני השאלות עודכנו"
+
+msgid "Questions in test"
+msgstr "שאלות במבחן"
+
+msgid "Statistics count completed, graded attempts in this course and session, using the current maximum question score. Partial scores count as below full score."
+msgstr "סטטיסטיקות סופרות ניסיונות שהושלמו ודורגו בקורס ובסשן זה, לפי ציון השאלה המרבי הנוכחי. ציונים חלקיים נספרים כמתחת לציון מלא."
+
+msgid "Antivirus scan report"
+msgstr "דוח סריקת אנטי־וירוס"
+
+msgid "Enable antivirus upload scanning"
+msgstr "הפעלת סריקת אנטי־וירוס בהעלאות"
+
+msgid "Require a successful ClamAV scan for protected upload paths. Configure the daemon before enabling this setting. This setting is global for all access URLs."
+msgstr "דרוש סריקת ClamAV מוצלחת לנתיבי העלאה מוגנים. הגדר את ה-daemon לפני הפעלת הגדרה זו. הגדרה זו גלובלית לכל כתובות הגישה."
+
+msgid "Infected"
+msgstr "נגוע"
+
+msgid "Scan error"
+msgstr "שגיאת סריקה"
+
+msgid "Threat"
+msgstr "איום"
+
+msgid "Size (bytes)"
+msgstr "גודל (בתים)"
+
+msgid "Export includes up to 10000 matching scans. Dates are in UTC."
+msgstr "הייצוא כולל עד 10000 סריקות תואמות. התאריכים ב-UTC."
+
+msgid "File upload rejected by antivirus."
+msgstr "העלאת הקובץ נדחתה על ידי האנטי־וירוס."
+
+msgid "File upload rejected: antivirus scan could not be completed."
+msgstr "העלאת הקובץ נדחתה: לא ניתן היה להשלים את סריקת האנטי־וירוס."
+
+msgid "File upload rejected: antivirus audit is unavailable."
+msgstr "העלאת הקובץ נדחתה: ביקורת האנטי־וירוס אינה זמינה."
+
+msgid "Session ID"
+msgstr "מזהה סשן"
+
+msgid "Each row represents a scan, not necessarily a separate upload."
+msgstr "כל שורה מייצגת סריקה, ולא בהכרח העלאה נפרדת."
+
+msgid "Total scans"
+msgstr "סה״כ סריקות"
+
+msgid "No threat detected"
+msgstr "לא זוהה איום"
+
+msgid "HTTP upload"
+msgstr "העלאת HTTP"
+
+msgid "Resource storage"
+msgstr "אחסון משאבים"
+
+msgid "Asset storage"
+msgstr "אחסון נכסים"
+
+msgid "ZIP entry"
+msgstr "רשומת ZIP"
+
+msgid "SCORM package"
+msgstr "חבילת SCORM"
+
+msgid "SCORM entry"
+msgstr "רשומת SCORM"
+
+msgid "((user_first_name)),<br /><br />You have obtained the certificate of the course ((course_title)).<br />You can view it here: ((certificate_link))"
+msgstr "((user_first_name)),<br /><br />קיבלת את תעודת הקורס ((course_title)).<br />ניתן לצפות בה כאן: ((certificate_link))"
+
+msgid "Learners who reached the minimum certification score ({0}%) are highlighted in green."
+msgstr "לומדים שהגיעו לציון המינימלי לקבלת תעודה ({0}%) מודגשים בירוק."
+
+msgid "List by documents"
+msgstr "רשימה לפי מסמכים"
+
+msgid "List by users"
+msgstr "רשימה לפי משתמשים"
+
+msgid "%s Completed"
+msgstr "%s הושלם"
+
+msgid "Received invitations"
+msgstr "הזמנות שהתקבלו"
+
+msgid "Quick test: %s"
+msgstr "מבחן מהיר: %s"
+
+msgid "Quick test: Document"
+msgstr "מבחן מהיר: מסמך"
+
+msgid "Invitation history"
+msgstr "היסטוריית הזמנות"
+
+msgid "No invitation history found"
+msgstr "לא נמצאה היסטוריית הזמנות"
+
+msgid "Invitation history records messages accepted by Chamilo, not confirmed email delivery."
+msgstr "היסטוריית ההזמנות מתעדת הודעות שהתקבלו ב-Chamilo, ולא אישור מסירה בדוא״ל."
+
+msgid "Additional email addresses"
+msgstr "כתובות דוא״ל נוספות"
+
+msgid "Enter up to 50 external email addresses separated by commas, semicolons or line breaks. Existing invitations are not resent unless requested."
+msgstr "הזן עד 50 כתובות דוא״ל חיצוניות מופרדות בפסיקים, נקודה־פסיק או שורות חדשות. הזמנות קיימות לא יישלחו מחדש אלא אם תתבקש."
+
+msgid "Automatically invite newly enrolled learners"
+msgstr "הזמנה אוטומטית של לומדים שנרשמו לאחרונה"
+
+msgid "New enrollments are processed by the scheduled survey invitation command while the survey is open."
+msgstr "רישומים חדשים מעובדים על ידי פקודת הזמנות הסקר המתוזמנת כל עוד הסקר פתוח."
+
+msgid "Some external invitations could not be sent. Check the mail configuration and retry the failed recipients."
+msgstr "חלק מההזמנות החיצוניות לא נשלחו. בדוק את תצורת הדוא״ל ונסה שוב את הנמענים שנכשלו."
+
+msgid "Subscription column in the learner sessions report"
+msgstr "עמודת הרשמה בדוח סשני הלומד"
+
+msgid "In the reporting page of a learner, add a column to the list of session courses to subscribe the learner to a course of the session or unsubscribe them from it, one course at a time or several at once."
+msgstr "בדף הדיווח של לומד, הוסף עמודה לרשימת קורסי הסשן כדי לרשום את הלומד לקורס בסשן או לבטל את הרישום ממנו, קורס אחד בכל פעם או כמה יחד."
+
+msgid "Sessions progress summary in the learner report"
+msgstr "סיכום התקדמות מפגשים בדוח הלומד"
+
+msgid "In the reporting page of a learner, show the average progress in each session, the time spent during the last week with an exportable detail, and a summary of the time spent per week over the last 52 weeks."
+msgstr "בדף הדיווח של לומד, הצג את ממוצע ההתקדמות בכל מפגש, את הזמן שהושקע בשבוע האחרון עם פירוט לייצוא, וסיכום של הזמן שהושקע בכל שבוע במהלך 52 השבועות האחרונים."
+
+msgid "Show the theoretical time of courses"
+msgstr "הצג את הזמן התיאורטי של קורסים"
+
+msgid "Show the expected time to spend in each course next to the time actually spent, in the reporting page of a learner and in the session summary page. The expected time is read from the course extra field with the identifier 'theoretical_time', which has to be created first."
+msgstr "הצג את הזמן הצפוי להשקעה בכל קורס לצד הזמן שהושקע בפועל, בדף הדיווח של לומד ובדף סיכום המפגש. הזמן הצפוי נקרא משדה הנוסף של הקורס עם המזהה 'theoretical_time', שיש ליצור תחילה."
+
+msgid "The original calculated variables are unavailable. Existing variations are preserved if the calculation is unchanged."
+msgstr "המשתנים המחושבים המקוריים אינם זמינים. וריאציות קיימות נשמרות אם החישוב לא השתנה."
+
+msgid "Theoretical time"
+msgstr "זמן תיאורטי"
+
+msgid "Synthesis"
+msgstr "סינתזה"
+
+msgid "Average progress in sessions"
+msgstr "ממוצע התקדמות במפגשים"
+
+msgid "Time spent in courses last week"
+msgstr "זמן שהושקע בקורסים בשבוע האחרון"
+
+msgid "Session progress"
+msgstr "התקדמות במפגש"
+
+msgid "Weekly time spent summary"
+msgstr "סיכום זמן שבועי שהושקע"
+
+msgid "Time report"
+msgstr "דוח זמן"
+
+msgid "Starting access date"
+msgstr "תאריך גישה התחלתי"
+
+msgid "Ending access date"
+msgstr "תאריך גישה סופי"
+
+msgid "Email preview"
+msgstr "תצוגה מקדימה של דוא\"ל"
+
+msgid "This preview uses your own recipient details. Remote images and links are disabled."
+msgstr "תצוגה מקדימה זו משתמשת בפרטי הנמען שלך. תמונות מרוחקות וקישורים מושבתים."
+
+msgid "The email preview is unavailable."
+msgstr "תצוגה מקדימה של הדוא\"ל אינה זמינה."
+
+msgid "Complete all learning paths before notifying the teacher."
+msgstr "השלם את כל מסלולי הלמידה לפני הודעה למורה."
+
+msgid "No teacher is available to receive the notification."
+msgstr "אין מורה זמין לקבלת ההודעה."
+
+msgid "Enroll the new user as a learner (optional)."
+msgstr "רשום את המשתמש החדש כלומד (אופציונלי)."
+
+msgid "The user was created, but some enrollments could not be completed. Check the course and session subscriptions."
+msgstr "המשתמש נוצר, אך חלק מהרישומים לא הושלמו. בדוק את המנויים לקורס ולמפגש."
+
+msgid "Enrollment-relative announcement"
+msgstr "הודעה יחסית לרישום"
+
+msgid "Enrollment-relative announcements"
+msgstr "הודעות יחסיות לרישום"
+
+msgid "Add enrollment-relative announcement"
+msgstr "הוסף הודעה יחסית לרישום"
+
+msgid "Days after enrollment"
+msgstr "ימים לאחר הרישום"
+
+msgid "Messages are scheduled from each learner’s registration date. Dates before the announcement was created are skipped."
+msgstr "הודעות מתוזמנות מתאריך הרישום של כל לומד. תאריכים שלפני יצירת ההודעה מדולגים."
+
+msgid "Enter a valid subject, message and number of days within the session duration."
+msgstr "הזן נושא, הודעה ומספר ימים תקפים בתוך משך המפגש."
+
+msgid "Needs review"
+msgstr "דורש בדיקה"
+
+msgid "Delete announcement and delivery history"
+msgstr "מחק הודעה והיסטוריית משלוח"
+
+msgid "Based on learner enrollment"
+msgstr "בהתבסס על רישום הלומד"
+
+msgid "Browser local time"
+msgstr "שעון מקומי של הדפדפן"
+
+msgid "Fixed-date announcements processed"
+msgstr "הודעות בתאריך קבוע עובדו"
+
+msgid "Invalid dispatch date."
+msgstr "תאריך משלוח לא תקין."
+
+msgid "Reference date"
+msgstr "תאריך ייחוס"
+
+msgid "Remove attachment"
+msgstr "הסר קובץ מצורף"
+
+msgid "Schedule type"
+msgstr "סוג תזמון"
+
+msgid "Send pending announcements"
+msgstr "שלח הודעות ממתינות"
+
+msgid "Send pending announcements for this session?"
+msgstr "לשלוח הודעות ממתינות למפגש זה?"
+
+msgid "Some announcement deliveries need review."
+msgstr "חלק ממשלוחי ההודעות דורשים בדיקה."
+
+msgid "Allow multiple files per submission"
+msgstr "אפשר מספר קבצים לכל הגשה"
+
+msgid "Maximum number of submissions"
+msgstr "מספר הגשות מרבי"
+
+msgid "0 means unlimited. The platform single-submission setting takes precedence."
+msgstr "0 פירושו ללא הגבלה. הגדרת ההגשה הבודדת של הפלטפורמה גוברת."
+
+msgid "Submissions used: {0} of {1}"
+msgstr "הגשות שנוצלו: {0} מתוך {1}"
+
+msgid "You have reached the maximum number of submissions."
+msgstr "הגעת למספר ההגשות המרבי."
+
+msgid "Select up to 10 files. Multiple files will be submitted together as one ZIP archive."
+msgstr "בחר עד 10 קבצים. מספר קבצים יוגשו יחד כארכיון ZIP אחד."
+
+msgid "The file upload failed."
+msgstr "העלאת הקובץ נכשלה."
+
+msgid "File type not allowed."
+msgstr "סוג קובץ אינו מותר."
+
+msgid "Multiple files are not enabled for this assignment."
+msgstr "מספר קבצים אינו מופעל למשימה זו."
+
+msgid "Select between 2 and 10 files for one submission."
+msgstr "בחר בין 2 ל-10 קבצים להגשה אחת."
+
+msgid "ZIP uploads are not allowed by the campus upload policy."
+msgstr "העלאות ZIP אינן מותרות לפי מדיניות ההעלאה של הקמפוס."
+
+msgid "The submission archive could not be created."
+msgstr "לא ניתן היה ליצור את ארכיון ההגשות."
+
+msgid "Enable training follow-up emails"
+msgstr "הפעלת הודעות דוא\"ל למעקב אחר הכשרה"
+
+msgid "Enable recurring training reminders on this access URL. Configure the app:send-training-follow-ups command separately. Disabled by default."
+msgstr "הפעלת תזכורות הכשרה חוזרות בכתובת גישה זו. יש להגדיר בנפרד את הפקודה app:send-training-follow-ups. כבוי כברירת מחדל."
+
+msgid "Training follow-up interval (days)"
+msgstr "מרווח מעקב הכשרה (ימים)"
+
+msgid "Minimum number of days between reminders and before the first reminder after enrollment or access starts (1 to 365)."
+msgstr "מספר הימים המינימלי בין תזכורות ולפני התזכורת הראשונה לאחר ההרשמה או תחילת הגישה (1 עד 365)."
+
+msgid "Training follow-up recipients"
+msgstr "נמעני מעקב הכשרה"
+
+msgid "Remind learners with incomplete learning paths, without an issued certificate when configured, or matching either condition."
+msgstr "תזכור ללומדים עם מסלולי למידה לא שלמים, ללא תעודה שהונפקה כאשר מוגדר, או התואמים לאחד מהתנאים."
+
+msgid "Training follow-up email subject"
+msgstr "נושא דוא\"ל למעקב הכשרה"
+
+msgid "Reusable plain-text email subject. Supports the same placeholders as the email body."
+msgstr "נושא דוא\"ל בטקסט פשוט לשימוש חוזר. תומך באותם מצייני מיקום כמו בגוף ההודעה."
+
+msgid "Training follow-up email template"
+msgstr "תבנית דוא\"ל למעקב הכשרה"
+
+msgid "Reusable plain-text email body. Placeholders: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+msgstr "גוף דוא\"ל בטקסט פשוט לשימוש חוזר. מצייני מיקום: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+
+msgid "Certificate not issued"
+msgstr "תעודה לא הונפקה"
+
+msgid "Either condition"
+msgstr "אחד מהתנאים"
+
+msgid "Question and answer forum"
+msgstr "פורום שאלות ותשובות"
+
+msgid "Learners must answer before viewing other replies. Replies unlock after 30 minutes."
+msgstr "על הלומדים לענות לפני צפייה בתשובות אחרות. התשובות נפתחות לאחר 30 דקות."
+
+msgid "Other replies unlock 30 minutes after your first answer."
+msgstr "תשובות אחרות נפתחות 30 דקות לאחר תשובתך הראשונה."
+
+msgid "Available at"
+msgstr "זמין ב־"
+
+msgid "Answer the question first. Other replies unlock after 30 minutes."
+msgstr "ענה תחילה על השאלה. תשובות אחרות נפתחות לאחר 30 דקות."
+
+msgid "The question and answer editing window has ended."
+msgstr "חלון העריכה של שאלות ותשובות הסתיים."
+
+msgid "Allow learners to edit their posts if they should be able to revise their answers during the first 30 minutes."
+msgstr "אפשר ללומדים לערוך את הפוסטים שלהם אם עליהם להיות מסוגלים לתקן את תשובותיהם במהלך 30 הדקות הראשונות."
+
+msgid "Generate audio narration for each page"
+msgstr "יצירת קריינות שמע לכל עמוד"
+
+msgid "Audio provider"
+msgstr "ספק שמע"
+
+msgid "Audio narration supports up to five pages and 4096 characters per page. Text is sent to the selected audio provider."
+msgstr "קריינות שמע תומכת בעד חמישה עמודים ו־4096 תווים לעמוד. הטקסט נשלח לספק השמע שנבחר."
+
+msgid "Select an audio provider and a maximum of five pages."
+msgstr "בחר ספק שמע ומקסימום חמישה עמודים."
+
+msgid "The learning path was saved, but audio narration is incomplete. Generated: {0}. Missing: {1}."
+msgstr "מסלול הלמידה נשמר, אך קריינות השמע אינה שלמה. נוצר: {0}. חסר: {1}."
+
+msgid "AI-generated narration"
+msgstr "קריינות שנוצרה באמצעות בינה מלאכותית"
+
+msgid "Select words"
+msgstr "בחירת מילים"
+
+msgid "Not marked"
+msgstr "לא מסומן"
+
+msgid "Word groups"
+msgstr "קבוצות מילים"
+
+msgid "Text to classify"
+msgstr "טקסט לסיווג"
+
+msgid "Choose a group, then select words. Select a marked word again to clear it."
+msgstr "בחר קבוצה, ואז בחר מילים. בחר שוב מילה מסומנת כדי לנקות אותה."
+
+msgid "Enter one group per line and a plain text passage. Changing either clears the word selections."
+msgstr "הזן קבוצה אחת בכל שורה וקטע טקסט פשוט. שינוי באחד מהם מנקה את בחירות המילים."
+
+msgid "Correctly marked words earn points. Incorrectly marked distractors deduct points, down to zero."
+msgstr "מילים שסומנו נכון מקנות נקודות. מסיחים שסומנו בטעות מורידים נקודות, עד לאפס."
+
+msgid "Define between 1 and 8 word groups, enter 2 to 300 words and mark at least one word."
+msgstr "הגדר בין 1 ל־8 קבוצות מילים, הזן 2 עד 300 מילים וסמן לפחות מילה אחת."
+
+msgid "Identify and classify words in a text."
+msgstr "זיהוי וסיווג מילים בטקסט."
+
+msgid "Edit this word selection question using the modern exercise editor."
+msgstr "ערוך שאלה זו לבחירת מילים באמצעות עורך התרגילים המודרני."
+
+msgid "Insert GeoGebra"
+msgstr "הוספת GeoGebra"
+
+msgid "GeoGebra material URL"
+msgstr "כתובת URL של חומר GeoGebra"
+
+msgid "Enter a valid GeoGebra material URL."
+msgstr "הזן כתובת URL תקפה של חומר GeoGebra."
+
+msgid "Scratch example project"
+msgstr "פרויקט Scratch לדוגמה"
+
+msgid "Scratch project"
+msgstr "פרויקט Scratch"
+
+msgid "Preview Scratch project"
+msgstr "תצוגה מקדימה של פרויקט Scratch"
+
+msgid "Open in Scratch"
+msgstr "פתיחה ב־Scratch"
+
+msgid "For a Scratch assignment, add a public project link in Enrich question and ask learners to submit their own project URL."
+msgstr "למשימת Scratch, הוסף קישור ציבורי לפרויקט בהעשרת השאלה ובקש מהלומדים להגיש את כתובת ה-URL של הפרויקט שלהם."
+
+msgid "Share your project on Scratch and paste its public project URL as your answer."
+msgstr "שתף את הפרויקט שלך ב־Scratch והדבק את כתובת ה-URL הציבורית של הפרויקט כתשובה."
+
+msgid "Alternative formats"
+msgstr "פורמטים חלופיים"
+
+msgid "Upload another version of this media file. The original file will be kept."
+msgstr "העלה גרסה נוספת של קובץ המדיה הזה. הקובץ המקורי יישמר."
+
+msgid "Format label"
+msgstr "תווית פורמט"
+
+msgid "Upload format"
+msgstr "העלאת פורמט"
+
+msgid "Remove the alternative formats before replacing the original file."
+msgstr "הסר את הפורמטים החלופיים לפני החלפת הקובץ המקורי."
+
+msgid "Require password change after administrator reset"
+msgstr "דרוש שינוי סיסמה לאחר איפוס על ידי מנהל"
+
+msgid "Temporary password validity (hours)"
+msgstr "תוקף סיסמה זמנית (שעות)"
+
+msgid "Require a new password after an administrator creates or resets a local password in the user administration forms or CSV import."
+msgstr "דרוש סיסמה חדשה לאחר שמנהל יוצר או מאפס סיסמה מקומית בטפסי ניהול משתמשים או בייבוא CSV."
+
+msgid "A positive value enables temporary passwords for administrative local password creation and resets. Zero disables expiration; the separate renewal setting may still require a password change."
+msgstr "ערך חיובי מפעיל סיסמאות זמניות ליצירה ואיפוס של סיסמאות מקומיות על ידי מנהל. אפס מבטל תפוגה; הגדרת החידוש הנפרדת עשויה עדיין לדרוש שינוי סיסמה."
+
+msgid "This temporary password has expired. Contact an administrator or request a password reset."
+msgstr "הסיסמה הזמנית פגה. פנה למנהל או בקש איפוס סיסמה."
+
+msgid "Password change required."
+msgstr "נדרש שינוי סיסמה."
+
+msgid "Choose a password different from your temporary password."
+msgstr "בחר סיסמה שונה מהסיסמה הזמנית שלך."
+
+msgid "Change your temporary password before continuing."
+msgstr "שנה את הסיסמה הזמנית לפני המשך."
+
+msgid "Require 2FA for these roles"
+msgstr "דרוש 2FA לתפקידים אלה"
+
+msgid "JSON. Roles listed here must set up two-factor authentication before using the platform. Requires Enable 2FA. Leave empty to keep 2FA optional. Exempt service accounts explicitly."
+msgstr "JSON. תפקידים הרשומים כאן חייבים להגדיר אימות דו-שלבי לפני השימוש בפלטפורמה. דורש הפעלת 2FA. השאר ריק כדי להשאיר 2FA אופציונלי. פטור חשבונות שירות במפורש."
+
+msgid "Invalid JSON for required 2FA roles."
+msgstr "JSON לא תקין לתפקידי 2FA נדרשים."
+
+msgid "Required 2FA configuration must contain roles and only supported keys."
+msgstr "תצורת 2FA נדרשת חייבת להכיל תפקידים ורק מפתחות נתמכים."
+
+msgid "Invalid required 2FA roles or option types."
+msgstr "תפקידי 2FA נדרשים או סוגי אפשרויות לא תקינים."
+
+msgid "Invalid or duplicate required 2FA role."
+msgstr "תפקיד 2FA נדרש לא תקין או כפול."
+
+msgid "Invalid required 2FA exemption."
+msgstr "פטור 2FA נדרש לא תקין."
+
+msgid "Enable 2FA must be turned on to require it for roles."
+msgstr "יש להפעיל את Enable 2FA כדי לדרוש אותו לתפקידים."
+
+msgid "Your role requires two-factor authentication."
+msgstr "התפקיד שלך דורש אימות דו-שלבי."
+
+msgid "Regenerate recovery codes"
+msgstr "יצירת קודי שחזור מחדש"
+
+msgid "Too many authentication attempts. Try again later."
+msgstr "יותר מדי ניסיונות אימות. נסה שוב מאוחר יותר."
+
+msgid "Two-factor authentication"
+msgstr "אימות דו-שלבי"
+
+msgid "Save these recovery codes in a safe place. Each code can be used only once."
+msgstr "שמור את קודי השחזור האלה במקום בטוח. כל קוד ניתן לשימוש פעם אחת בלבד."
+
+msgid "Your role requires two-factor authentication. Set it up to continue."
+msgstr "התפקיד שלך דורש אימות דו-שלבי. הגדר אותו כדי להמשיך."
+
+msgid "QR code for your authenticator app"
+msgstr "קוד QR לאפליקציית האימות שלך"
+
+msgid "Manual setup key"
+msgstr "מפתח הגדרה ידנית"
+
+msgid "Set up two-factor authentication before"
+msgstr "הגדר אימות דו-שלבי לפני"
+
+msgid "Regenerating recovery codes invalidates all previous recovery codes."
+msgstr "יצירת קודי שחזור מחדש מבטלת את כל קודי השחזור הקודמים."
+
+msgid "Enter an authentication code or a recovery code."
+msgstr "הזן קוד אימות או קוד שחזור."
+
+msgid "Authentication code"
+msgstr "קוד אימות"
+
+msgid "Remind me later"
+msgstr "הזכר לי מאוחר יותר"
+
+msgid "Reset 2FA"
+msgstr "איפוס 2FA"
+
+msgid "Two-factor authentication has been reset."
+msgstr "האימות הדו-שלבי אופס."
+
+msgid "Resetting two-factor authentication removes the current authenticator, recovery codes and remember-me tokens."
+msgstr "איפוס אימות דו-שלבי מסיר את המאמת הנוכחי, קודי השחזור וטוקני זכור-אותי."
+
+msgid "Require re-enrolment"
+msgstr "דרוש הרשמה מחדש"
+
+msgid "Authentication code or recovery code"
+msgstr "קוד אימות או קוד שחזור"
+
+msgid "Set up two-factor authentication"
+msgstr "הגדרת אימות דו-שלבי"
+
+msgid "Users matching the new role policy will be asked to set up two-factor authentication."
+msgstr "משתמשים התואמים למדיניות התפקידים החדשה יתבקשו להגדיר אימות דו-שלבי."
+
+msgid "Course tool access rules"
+msgstr "כללי גישה לכלי קורס"
+
+msgid "Optional JSON rules for forum access by course ID and private administrator-managed user extra fields. Use dedicated tool_access_ fields. All conditions must match. Platform administrators are exempt. Leave empty to disable."
+msgstr "כללי JSON אופציונליים לגישה לפורום לפי מזהה קורס ושדות משתמש נוספים פרטיים בניהול מנהל. השתמש בשדות tool_access_ ייעודיים. כל התנאים חייבים להתקיים. מנהלי פלטפורמה פטורים. השאר ריק כדי לבטל."
+
+msgid "Invalid course tool access rules."
+msgstr "כללי גישה לכלי קורס לא תקינים."
+
+msgid "Use an existing course and a private administrator-managed tool access field of the correct type."
+msgstr "השתמש בקורס קיים ובשדה גישה לכלי פרטי בניהול מנהל מהסוג הנכון."
+
+msgid "You are not allowed to access this course tool."
+msgstr "אינך מורשה לגשת לכלי קורס זה."
+
+msgid "Allow learners to request aggregate study advice when explicitly enabled in their course."
+msgstr "אפשר ללומדים לבקש ייעוץ לימודים מצטבר כאשר מופעל במפורש בקורס שלהם."
+
+msgid "Allow learners to request their own Student Success analysis"
+msgstr "אפשר ללומדים לבקש ניתוח הצלחת סטודנט משלהם"
+
+msgid "Allow teachers to read learner-requested analyses. Disabled by default for privacy."
+msgstr "אפשר למורים לקרוא ניתוחים שביקשו לומדים. מושבת כברירת מחדל מטעמי פרטיות."
+
+msgid "Always"
+msgstr "תמיד"
+
+msgid "Analyse my progress"
+msgstr "נתח את ההתקדמות שלי"
+
+msgid "Analysis content is retained for %s days when scheduled cleanup is enabled."
+msgstr "תוכן הניתוח נשמר למשך %s ימים כאשר ניקוי מתוזמן מופעל."
+
+msgid "Analysis content is retained until you delete it."
+msgstr "תוכן הניתוח נשמר עד שתמחק אותו."
+
+msgid "Automatic"
+msgstr "אוטומטי"
+
+msgid "Calendar day, week or month."
+msgstr "יום, שבוע או חודש בלוח השנה."
+
+msgid "Completed analyses per learner and course context per quota period. Zero means unlimited."
+msgstr "ניתוחים שהושלמו לכל לומד ולהקשר קורס לכל תקופת מכסה. אפס פירושו ללא הגבלה."
+
+msgid "Daily usage for the current portal (UTC). Token totals may include conservative estimates for pending or unreported requests."
+msgstr "שימוש יומי בפורטל הנוכחי (UTC). סך האסימונים עשוי לכלול הערכות שמרניות לבקשות ממתינות או שלא דווחו."
+
+msgid "Days to retain analysis content. Zero means keep until deleted."
+msgstr "ימים לשמירת תוכן הניתוח. אפס פירושו לשמור עד למחיקה."
+
+msgid "Delete all my analyses"
+msgstr "מחק את כל הניתוחים שלי"
+
+msgid "Enable learner self-service analysis"
+msgstr "הפעל ניתוח בשירות עצמי ללומדים"
+
+msgid "Enable the course analyser before learner self-service analysis."
+msgstr "הפעל את מנתח הקורס לפני ניתוח בשירות עצמי ללומדים."
+
+msgid "Estimated requests"
+msgstr "בקשות משוערות"
+
+msgid "Generated with AI. It may contain mistakes. If something seems wrong, talk to your teacher."
+msgstr "נוצר באמצעות בינה מלאכותית. עלול להכיל טעויות. אם משהו נראה שגוי, פנה למורה."
+
+msgid "High priority"
+msgstr "עדיפות גבוהה"
+
+msgid "I understand"
+msgstr "אני מבין/ה"
+
+msgid "Learner analysis age threshold"
+msgstr "סף גיל לניתוח לומדים"
+
+msgid "Learner analysis audience"
+msgstr "קהל יעד לניתוח לומדים"
+
+msgid "Learner analysis cooldown minutes"
+msgstr "דקות המתנה בין ניתוחי לומדים"
+
+msgid "Learner analysis monthly token budget"
+msgstr "תקציב אסימונים חודשי לניתוח לומדים"
+
+msgid "Learner analysis quota period"
+msgstr "תקופת מכסה לניתוח לומדים"
+
+msgid "Learner analysis retention days"
+msgstr "ימי שמירה לניתוח לומדים"
+
+msgid "Learner analysis usage"
+msgstr "שימוש בניתוח לומדים"
+
+msgid "Learner-requested analyses"
+msgstr "ניתוחים לבקשת הלומד"
+
+msgid "Looking at your results…"
+msgstr "בודקים את התוצאות שלך…"
+
+msgid "Low priority"
+msgstr "עדיפות נמוכה"
+
+msgid "Maximum learner analyses"
+msgstr "מספר ניתוחי לומדים מרבי"
+
+msgid "Medium priority"
+msgstr "עדיפות בינונית"
+
+msgid "Minimum elapsed minutes between completed analyses."
+msgstr "מספר דקות מינימלי שחלפו בין ניתוחים שהושלמו."
+
+msgid "My learning coach"
+msgstr "המאמן הלימודי שלי"
+
+msgid "Optional per-portal token budget. Usage may be estimated. Zero means unlimited."
+msgstr "תקציב אסימונים אופציונלי לכל פורטל. השימוש עשוי להיות משוער. אפס פירושו ללא הגבלה."
+
+msgid "Personal analyses are not enabled in this course."
+msgstr "ניתוחים אישיים אינם מופעלים בקורס זה."
+
+msgid "Personal analyses are paused while you are taking a test."
+msgstr "ניתוחים אישיים מושהים בזמן שאתה נבחן."
+
+msgid "Please accept the current privacy notice first."
+msgstr "יש לאשר תחילה את הודעת הפרטיות הנוכחית."
+
+msgid "Prepare this course for learner analyses"
+msgstr "הכן קורס זה לניתוחי לומדים"
+
+msgid "Privacy notice"
+msgstr "הודעת פרטיות"
+
+msgid "Quota period ends: %s"
+msgstr "תקופת המכסה מסתיימת: %s"
+
+msgid "Request personal study advice based on a sample of your learning activity."
+msgstr "בקש ייעוץ לימודי אישי על סמך מדגם מפעילות הלמידה שלך."
+
+msgid "Share learner analyses with teachers"
+msgstr "שתף ניתוחי לומדים עם מורים"
+
+msgid "Study tips"
+msgstr "טיפים ללמידה"
+
+msgid "Summary"
+msgstr "סיכום"
+
+msgid "The AI service configured by your institution receives aggregate activity counts and learning path progress. It does not receive your name, email, files, answers or teacher instructions."
+msgstr "שירות הבינה המלאכותית שהוגדר על ידי המוסד שלך מקבל ספירות פעילות מצטברות והתקדמות במסלולי למידה. הוא אינו מקבל את שמך, הדוא\"ל, קבצים, תשובות או הוראות מורה."
+
+msgid "The analysis could not be completed. Please try again later."
+msgstr "לא ניתן היה להשלים את הניתוח. נסה שוב מאוחר יותר."
+
+msgid "The analysis is not available right now. Please try again later or ask your teacher."
+msgstr "הניתוח אינו זמין כרגע. נסה שוב מאוחר יותר או פנה למורה."
+
+msgid "This course is prepared for learner analyses."
+msgstr "קורס זה מוכן לניתוחי לומדים."
+
+msgid "Tokens"
+msgstr "אסימונים"
+
+msgid "Too many results. Select a shorter date range."
+msgstr "יותר מדי תוצאות. בחר טווח תאריכים קצר יותר."
+
+msgid "Topics to reinforce"
+msgstr "נושאים לחיזוק"
+
+msgid "Try again from %s"
+msgstr "נסה שוב מ-%s"
+
+msgid "Unlimited analyses"
+msgstr "ניתוחים ללא הגבלה"
+
+msgid "Use a young learner prompt automatically, always or never."
+msgstr "השתמש בהנחיה ללומדים צעירים באופן אוטומטי, תמיד או לעולם לא."
+
+msgid "What you're doing well"
+msgstr "מה אתה עושה היטב"
+
+msgid "You can delete your analyses from the history below. Deleting a result does not reset your quota."
+msgstr "ניתן למחוק את הניתוחים שלך מההיסטוריה למטה. מחיקת תוצאה אינה מאפסת את המכסה."
+
+msgid "You have used all your analyses for this period."
+msgstr "ניצלת את כל הניתוחים שלך לתקופה זו."
+
+msgid "You just received an analysis. Try the suggested next steps before requesting another."
+msgstr "זה עתה קיבלת ניתוח. נסה את הצעדים המוצעים הבאים לפני בקשת ניתוח נוסף."
+
+msgid "Young learner age threshold, between 1 and 18."
+msgstr "סף גיל ללומד צעיר, בין 1 ל-18."
+
+msgid "Your analyses are not shared with teachers through course reporting."
+msgstr "הניתוחים שלך אינם משותפים עם מורים דרך דיווח הקורס."
+
+msgid "Your analysis is already being prepared…"
+msgstr "הניתוח שלך כבר בהכנה…"
+
+msgid "Your next steps"
+msgstr "הצעדים הבאים שלך"
+
+msgid "Your teacher has not prepared this course for personal analyses yet."
+msgstr "המורה שלך עדיין לא הכין קורס זה לניתוחים אישיים."
+
+msgid "Your teachers may see analyses created after you accept this notice."
+msgstr "המורים שלך עשויים לראות ניתוחים שנוצרו לאחר שתאשר הודעה זו."
+
+msgid "%s analyses remaining out of %s"
+msgstr "נותרו %s ניתוחים מתוך %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Deleting messages: %s of %s"
+msgstr "מוחק הודעות: %s מתוך %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s"
+msgstr "הודעות שנמחקו: %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s. Deletion not confirmed: %s. Refresh and try again."
+msgstr "הודעות שנמחקו: %s. מחיקה לא אושרה: %s. רענן ונסה שוב."
+
+msgid "Too many registration attempts from your network. Please try again later."
+msgstr "יותר מדי ניסיונות הרשמה מהרשת שלך. אנא נסה שוב מאוחר יותר."
+
+msgid "This value is too long. It should have %s characters or less."
+msgstr "ערך זה ארוך מדי. עליו להכיל %s תווים או פחות."
+
+msgid "This file type is not allowed."
+msgstr "סוג קובץ זה אינו מותר."
+
+msgid "The file is too large."
+msgstr "הקובץ גדול מדי."
+
+msgid "A valid start and end date are required."
+msgstr "נדרשים תאריך התחלה ותאריך סיום תקפים."
+
+msgid "Are you sure you want to cancel \"%s\"?"
+msgstr "האם אתה בטוח שברצונך לבטל את \"%s\"?"
+
+msgid "Cancel meeting"
+msgstr "ביטול פגישה"
+
+msgid "Copy meeting link"
+msgstr "העתקת קישור לפגישה"
+
+msgid "Create a course announcement for this meeting"
+msgstr "יצירת הודעת קורס עבור פגישה זו"
+
+msgid "Edit Microsoft Teams meeting"
+msgstr "עריכת פגישת Microsoft Teams"
+
+msgid "Global conferences"
+msgstr "ועידות גלובליות"
+
+msgid "Join Microsoft Teams meeting"
+msgstr "הצטרפות לפגישת Microsoft Teams"
+
+msgid "Join meeting"
+msgstr "הצטרפות לפגישה"
+
+msgid "Meeting details"
+msgstr "פרטי הפגישה"
+
+msgid "Meeting link copied."
+msgstr "קישור הפגישה הועתק."
+
+msgid "Microsoft Teams"
+msgstr "Microsoft Teams"
+
+msgid "Microsoft Teams integration is not configured."
+msgstr "שילוב Microsoft Teams אינו מוגדר."
+
+msgid "Microsoft Teams meeting"
+msgstr "פגישת Microsoft Teams"
+
+msgid "Microsoft sign-in could not be completed. Please try joining the meeting again."
+msgstr "לא ניתן היה להשלים את הכניסה ל-Microsoft. אנא נסה להצטרף לפגישה שוב."
+
+msgid "No past conferences."
+msgstr "אין ועידות קודמות."
+
+msgid "No upcoming conferences."
+msgstr "אין ועידות קרובות."
+
+msgid "Organizer"
+msgstr "מארגן"
+
+msgid "Past conferences"
+msgstr "ועידות קודמות"
+
+msgid "Personal conferences"
+msgstr "ועידות אישיות"
+
+msgid "Schedule Microsoft Teams meeting"
+msgstr "תזמון פגישת Microsoft Teams"
+
+msgid "Schedule meeting"
+msgstr "תזמון פגישה"
+
+msgid "Sign in to Microsoft with the same account used by this meeting organizer, then try again."
+msgstr "היכנס ל-Microsoft עם אותו חשבון שבו משתמש מארגן הפגישה, ואז נסה שוב."
+
+msgid "Start Microsoft Teams meeting"
+msgstr "התחלת פגישת Microsoft Teams"
+
+msgid "Start meeting"
+msgstr "התחלת פגישה"
+
+msgid "The meeting join link is not available."
+msgstr "קישור ההצטרפות לפגישה אינו זמין."
+
+msgid "The meeting starts immediately and is created with a one-hour duration."
+msgstr "הפגישה מתחילה מיד ונוצרת למשך שעה אחת."
+
+msgid "The meeting was cancelled."
+msgstr "הפגישה בוטלה."
+
+msgid "The meeting was created, but its announcement could not be created because the join link is missing."
+msgstr "הפגישה נוצרה, אך לא ניתן היה ליצור את ההודעה עליה מכיוון שקישור ההצטרפות חסר."
+
+msgid "The meeting was created, but the course announcement could not be created."
+msgstr "הפגישה נוצרה, אך לא ניתן היה ליצור את הודעת הקורס."
+
+msgid "The meeting was created."
+msgstr "הפגישה נוצרה."
+
+msgid "The meeting was scheduled."
+msgstr "הפגישה תוזמנה."
+
+msgid "The meeting was updated."
+msgstr "הפגישה עודכנה."
+
+msgid "Upcoming"
+msgstr "קרובות"
+
+msgid "Upcoming conferences"
+msgstr "ועידות קרובות"
+
+msgid "You are not allowed to manage Microsoft Teams meetings in this context."
+msgstr "אינך מורשה לנהל פגישות Microsoft Teams בהקשר זה."
+
+msgid "%s conference"
+msgstr "ועידה %s"
+
+msgid "%s conferences"
+msgstr "%s ועידות"
+
+msgid "Temporary password"
+msgstr "סיסמה זמנית"
+
+msgid "Temporary password valid until %s"
+msgstr "סיסמה זמנית בתוקף עד %s"
+
+msgid "The temporary password could not be generated."
+msgstr "לא ניתן היה ליצור את הסיסמה הזמנית."
+
+msgid "Logins with a temporary password"
+msgstr "כניסות עם סיסמה זמנית"
+
+msgid "Show the base course forum threads in sessions"
+msgstr "הצגת שרשורי פורום הקורס הבסיסי בסשנים"
+
+msgid "Inside a session, also show the threads of the base course forums and the messages posted in them from the base course. Learners can reply to them: a reply posted from a session is only seen in that session. Those threads can only be edited, deleted, locked, moved or graded from the base course."
+msgstr "בתוך סשן, הצג גם את השרשורים של פורומי הקורס הבסיסי ואת ההודעות שפורסמו בהם מהקורס הבסיסי. הלומדים יכולים להשיב להם: תשובה שפורסמה מסשן נראית רק באותו סשן. ניתן לערוך, למחוק, לנעול, להעביר או לדרג שרשורים אלה רק מהקורס הבסיסי."
+
+msgid "Test report"
+msgstr "דוח מבחן"
+
+msgid "%s through %s"
+msgstr "%s עד %s"
+
+msgid "through"
+msgstr "דרך"
+
+msgid "Open Badges 3.0"
+msgstr "Open Badges 3.0"
+
+msgid "Not revoked"
+msgstr "לא בוטל"
+
+msgid "Status unavailable"
+msgstr "סטטוס לא זמין"
+
+msgid "Issuer status only. Independent verification is required."
+msgstr "סטטוס המנפיק בלבד. נדרש אימות עצמאי."
+
+msgid "Administrator ID"
+msgstr "מזהה מנהל"
+
+msgid "Assignment ID"
+msgstr "מזהה הקצאה"
+
+msgid "Eligible skill assignments"
+msgstr "הקצאות מיומנות זכאיות"
+
+msgid "I confirm recipient approval and reviewed the achievement information for public release."
+msgstr "אני מאשר/ת את אישור הנמען ובדקתי את פרטי ההישג לפרסום ציבורי."
+
+msgid "Invalid user ID"
+msgstr "מזהה משתמש לא חוקי"
+
+msgid "Issued credentials"
+msgstr "אישורים שהונפקו"
+
+msgid "Issuer"
+msgstr "מנפיק"
+
+msgid "Open Badges issuer is not configured for this portal. Contact the server operator."
+msgstr "מנפיק Open Badges אינו מוגדר עבור פורטל זה. פנו למפעיל השרת."
+
+msgid "Operation history"
+msgstr "היסטוריית פעולות"
+
+msgid "Private keys and signing remain on the server. Requests are processed by the configured operator command."
+msgstr "מפתחות פרטיים וחתימה נשארים בשרת. הבקשות מעובדות על ידי פקודת המפעיל המוגדרת."
+
+msgid "Request issuance"
+msgstr "בקשת הנפקה"
+
+msgid "Request queued. It is not completed until the operator processes it."
+msgstr "הבקשה בתור. היא לא תושלם עד שהמפעיל יעבד אותה."
+
+msgid "Request revocation"
+msgstr "בקשת ביטול"
+
+msgid "Review issuance"
+msgstr "סקירת הנפקה"
+
+msgid "Revocation is permanent. Do you want to queue this request?"
+msgstr "הביטול הוא סופי. האם להוסיף בקשה זו לתור?"
+
+msgid "Signed status list"
+msgstr "רשימת סטטוס חתומה"
+
+msgid "Signing key"
+msgstr "מפתח חתימה"
+
+msgid "Status list is current"
+msgstr "רשימת הסטטוס מעודכנת"
+
+msgid "Target"
+msgstr "יעד"
+
+msgid "The assignment is not eligible or has already been issued."
+msgstr "ההקצאה אינה זכאית או שכבר הונפקה."
+
+msgid "The operation could not be queued. Refresh and review the request."
+msgstr "לא ניתן היה להוסיף את הפעולה לתור. רעננו ובדקו את הבקשה."
+
+msgid "Cancel request"
+msgstr "ביטול בקשה"
+
+msgid "Cancel this pending request?"
+msgstr "לבטל בקשה ממתינה זו?"
+
+msgid "Request cancelled."
+msgstr "הבקשה בוטלה."
+
+msgid "The operation could not be cancelled. Refresh and try again."
+msgstr "לא ניתן היה לבטל את הפעולה. רעננו ונסו שוב."
+
+msgid "Allow learners to request Open Badges 3.0"
+msgstr "לאפשר ללומדים לבקש Open Badges 3.0"
+
+msgid "Allows users to request signed Open Badges 3.0 credentials for their own eligible skills on this portal. Disabled by default. Requires an initialized issuer and a configured signing worker. Each portal must opt in separately."
+msgstr "מאפשר למשתמשים לבקש אישורי Open Badges 3.0 חתומים עבור המיומנויות הזכאיות שלהם בפורטל זה. מושבת כברירת מחדל. דורש מנפיק מאותחל ועובד חתימה מוגדר. כל פורטל חייב להצטרף בנפרד."
+
+msgid "I agree to publish the achievement metadata and issue a credential containing a salted hash of my email address."
+msgstr "אני מסכים/ה לפרסם את מטא-נתוני ההישג ולהנפיק אישור המכיל גיבוב מומלח של כתובת הדוא\"ל שלי."
+
+msgid "Issuance requested. Refresh this page when processing is complete."
+msgstr "הנפקה התבקשה. רעננו דף זה כשהעיבוד יושלם."
+
+msgid "Database system"
+msgstr "מערכת מסד נתונים"
+
+msgid "MySQL / MariaDB"
+msgstr "MySQL / MariaDB"
+
+msgid "SQLite (beta)"
+msgstr "SQLite (בטא)"
+
+msgid "PostgreSQL (beta)"
+msgstr "PostgreSQL (בטא)"
+
+msgid "Support for SQLite and PostgreSQL is experimental: do not use it in production."
+msgstr "התמיכה ב-SQLite וב-PostgreSQL היא ניסיונית: אין להשתמש בה בסביבת ייצור."
+
+msgid "Database file"
+msgstr "קובץ מסד נתונים"
+
+msgid "The database is a file inside the var/ directory of Chamilo, created if it does not exist. ex. var/data/chamilo.sqlite"
+msgstr "מסד הנתונים הוא קובץ בתוך ספריית var/ של Chamilo, ונוצר אם אינו קיים. לדוגמה var/data/chamilo.sqlite"
+
+msgid "The database is created if the user is allowed to create databases; otherwise, create it first and enter its name here."
+msgstr "מסד הנתונים נוצר אם למשתמש מותר ליצור מסדי נתונים; אחרת, צרו אותו תחילה והזינו את שמו כאן."
+
+msgid "ex. 5432"
+msgstr "לדוגמה 5432"
+
+msgid "A CSV record contains more values than its header."
+msgstr "רשומת CSV מכילה יותר ערכים מכותרת שלה."
+
+msgid "Access denied."
+msgstr "הגישה נדחתה."
+
+msgid "CSV requires a comma-separated header containing LastName."
+msgstr "CSV דורש כותרת מופרדת בפסיקים הכוללת LastName."
+
+msgid "Cancel the pending import? Users already created will not be removed."
+msgstr "לבטל את הייבוא הממתין? משתמשים שכבר נוצרו לא יוסרו."
+
+msgid "Conflicting expiry date columns."
+msgstr "עמודות תאריך תפוגה מתנגשות."
+
+msgid "Duplicate or namespaced XML field."
+msgstr "שדה XML כפול או עם מרחב שמות."
+
+msgid "Empty, invalid or duplicate import field."
+msgstr "שדה ייבוא ריק, לא חוקי או כפול."
+
+msgid "Fields in bold are mandatory."
+msgstr "שדות מודגשים הם חובה."
+
+msgid "Finish or cancel the previous import before starting a new one."
+msgstr "סיימו או בטלו את הייבוא הקודם לפני התחלת ייבוא חדש."
+
+msgid "Import cancelled"
+msgstr "הייבוא בוטל"
+
+msgid "Import files must be CSV (comma-separated) or XML, up to 5 MiB and 5000 users."
+msgstr "קבצי ייבוא חייבים להיות CSV (מופרד בפסיקים) או XML, עד 5 MiB ו-5000 משתמשים."
+
+msgid "Invalid XML import file. DTDs are not allowed."
+msgstr "קובץ ייבוא XML לא תקין. DTD אינו מותר."
+
+msgid "Invalid account status"
+msgstr "סטטוס חשבון לא תקין"
+
+msgid "Invalid expiration date"
+msgstr "תאריך תפוגה לא תקין"
+
+msgid "Invalid import header."
+msgstr "כותרת ייבוא לא תקינה."
+
+msgid "Invalid import state."
+msgstr "מצב ייבוא לא תקין."
+
+msgid "Invalid redirection URL"
+msgstr "כתובת URL להפניה לא תקינה"
+
+msgid "Invalid username"
+msgstr "שם משתמש לא תקין"
+
+msgid "Pause"
+msgstr "השהיה"
+
+msgid "Please select a file"
+msgstr "נא לבחור קובץ"
+
+msgid "The account could not be created. Check user limits and platform notifications."
+msgstr "לא ניתן היה ליצור את החשבון. בדקו מגבלות משתמשים והתראות הפלטפורמה."
+
+msgid "The import could not be completed for this user. Check the user list before retrying."
+msgstr "לא ניתן היה להשלים את הייבוא עבור משתמש זה. בדקו את רשימת המשתמשים לפני ניסיון חוזר."
+
+msgid "The import data is too large. Split the file into smaller batches."
+msgstr "נתוני הייבוא גדולים מדי. פצלו את הקובץ למנות קטנות יותר."
+
+msgid "The import file contains invalid UTF-8 or binary data."
+msgstr "קובץ הייבוא מכיל נתוני UTF-8 לא תקינים או נתונים בינאריים."
+
+msgid "The import file contains more than 5000 users. Split the file into smaller batches."
+msgstr "קובץ הייבוא מכיל יותר מ-5000 משתמשים. פצלו את הקובץ למנות קטנות יותר."
+
+msgid "The import file contains no users."
+msgstr "קובץ הייבוא אינו מכיל משתמשים."
+
+msgid "The import file is empty or exceeds 5 MiB."
+msgstr "קובץ הייבוא ריק או חורג מ-5 MiB."
+
+msgid "The import session has changed. Reload the page."
+msgstr "הפעלת הייבוא השתנתה. טענו מחדש את הדף."
+
+msgid "The import session has expired. Please select the file again."
+msgstr "הפעלת הייבוא פגה. נא לבחור את הקובץ שוב."
+
+msgid "XML fields must contain plain text."
+msgstr "שדות XML חייבים להכיל טקסט רגיל."
+
+msgid "XML requires Contact elements."
+msgstr "XML דורש רכיבי Contact."
+
+msgid "XML requires a Contacts root element."
+msgstr "XML דורש רכיב שורש Contacts."
+
+msgid "Users updated"
+msgstr "משתמשים עודכנו"
+
+msgid "Cancel the pending import? Changes already saved will not be reverted."
+msgstr "לבטל את הייבוא הממתין? שינויים שכבר נשמרו לא יבוטלו."
+
+msgid "Clear optional fields when cells are empty"
+msgstr "נקו שדות אופציונליים כאשר התאים ריקים"
+
+msgid "Generated passwords are sent by email."
+msgstr "סיסמאות שנוצרו נשלחות בדוא״ל."
+
+msgid "Only include fields you want to update. Blank cells are ignored unless clearing optional fields is enabled. Use 0000-00-00 to remove an expiration date."
+msgstr "כללו רק שדות שברצונכם לעדכן. תאים ריקים מתעלמים מהם אלא אם ניקוי שדות אופציונליים מופעל. השתמשו ב-0000-00-00 להסרת תאריך תפוגה."
+
+msgid "Require a password change at next login"
+msgstr "דרישת שינוי סיסמה בכניסה הבאה"
+
+msgid "Update files must be CSV (comma or semicolon separated) or XML, up to 5 MiB and 5000 users."
+msgstr "קבצי עדכון חייבים להיות CSV (מופרד בפסיקים או בנקודה-פסיק) או XML, עד 5 MiB ו-5000 משתמשים."
+
+msgid "Required field: UserName"
+msgstr "שדה חובה: UserName"
+
+msgid "User not found or access denied."
+msgstr "המשתמש לא נמצא או הגישה נדחתה."
+
+msgid "The user has changed since the import started."
+msgstr "המשתמש השתנה מאז תחילת הייבוא."
+
+msgid "No changes requested."
+msgstr "לא התבקשו שינויים."
+
+msgid "Anonymization only replaces selected personal data. It does not revoke credentials or erase learning content."
+msgstr "אנונימיזציה מחליפה רק נתונים אישיים נבחרים. היא אינה מבטלת אישורים ואינה מוחקת תוכן למידה."
+
+msgid "This operation is irreversible. Only the reviewed users will be anonymized."
+msgstr "פעולה זו אינה הפיכה. רק המשתמשים שנבדקו יעברו אנונימיזציה."
+
+msgid "Please confirm the irreversible operation."
+msgstr "נא לאשר את הפעולה הבלתי הפיכה."
+
+msgid "Please select a plain text (.txt) file."
+msgstr "נא לבחור קובץ טקסט רגיל (.txt)."
+
+msgid "Invalid username list. Use UTF-8 text with one username per line."
+msgstr "רשימת שמות משתמש לא תקינה. השתמשו בטקסט UTF-8 עם שם משתמש אחד בכל שורה."
+
+msgid "The import file contains too many lines. Split the file into smaller batches."
+msgstr "קובץ הייבוא מכיל יותר מדי שורות. פצלו את הקובץ למנות קטנות יותר."
+
+msgid "Protected account."
+msgstr "חשבון מוגן."
+
+msgid "Anonymization failed or could not be fully verified. Check the account before continuing."
+msgstr "האנונימיזציה נכשלה או לא ניתן היה לאמת אותה במלואה. בדקו את החשבון לפני המשך."
+
+msgid "Anonymization completed"
+msgstr "האנונימיזציה הושלמה"
+
+msgid "Users anonymized"
+msgstr "משתמשים שעברו אנונימיזציה"
+
+msgid "Eligible"
+msgstr "זכאי"
+
+msgid "Excluded"
+msgstr "מנוּדה"
+
+msgid "Sessions eligible for renaming"
+msgstr "מפגשים הזכאים לשינוי שם"
+
+msgid "Sessions renamed"
+msgstr "מפגשים ששמם שונה"
+
+msgid "Sessions skipped"
+msgstr "מפגשים שדולגו"
+
+msgid "Course creation may have completed. Check the course list before retrying."
+msgstr "ייתכן שיצירת הקורס הושלמה. בדוק את רשימת הקורסים לפני ניסיון חוזר."
+
+msgid "Course information"
+msgstr "מידע על הקורס"
+
+msgid "Invalid course template"
+msgstr "תבנית קורס לא חוקית"
+
+msgid "Current file"
+msgstr "קובץ נוכחי"
+
+msgid "Legacy editor"
+msgstr "עורך ישן"
+
+msgid "Save extra fields"
+msgstr "שמירת שדות נוספים"
+
+msgid "Some classes are outside this portal. Catalogue access is read-only. Only local classes are listed."
+msgstr "חלק מהכיתות מחוץ לפורטל זה. הגישה לקטלוג היא לקריאה בלבד. מוצגות רק כיתות מקומיות."
+
+msgid "This field has multiple stored values. Review the duplicate records before editing."
+msgstr "לשדה זה יש מספר ערכים שמורים. בדוק את הרשומות הכפולות לפני העריכה."
+
+msgid "The stored checkbox value does not identify individual options."
+msgstr "ערך תיבת הסימון השמור אינו מזהה אפשרויות בודדות."
+
+msgid "This file has no safe local preview."
+msgstr "לקובץ זה אין תצוגה מקדימה מקומית בטוחה."
+
+msgid "No choices are configured for this field."
+msgstr "לא הוגדרו אפשרויות לשדה זה."
+
+msgid "A saved choice is no longer available. The original value has been preserved."
+msgstr "בחירה שמורה אינה זמינה עוד. הערך המקורי נשמר."
+
+msgid "Some catalogue classes are outside this portal. Use the legacy editor to review them."
+msgstr "חלק מכיתות הקטלוג מחוץ לפורטל זה. השתמש בעורך הישן כדי לעיין בהן."
+
+msgid "Some sessions belong to another portal. Automatic tutor updates are unavailable."
+msgstr "חלק מהמפגשים שייכים לפורטל אחר. עדכוני מדריך אוטומטיים אינם זמינים."
+
+msgid "The course was modified. Reload the page before saving."
+msgstr "הקורס שונה. טען מחדש את הדף לפני השמירה."
+
+msgid "The selected teacher already has a different course relationship."
+msgstr "למורה שנבחר כבר יש קשר אחר לקורס."
+
+msgid "The selected tutor already has a different course relationship in this session."
+msgstr "למדריך שנבחר כבר יש קשר אחר לקורס במפגש זה."
+
+msgid "This course is shared by several portals. General changes affect the shared course."
+msgstr "קורס זה משותף לכמה פורטלים. שינויים כלליים משפיעים על הקורס המשותף."
+
+msgid "This visual code is already used by another course."
+msgstr "קוד חזותי זה כבר בשימוש בקורס אחר."
+
+msgid "Use the legacy editor to modify this field."
+msgstr "השתמש בעורך הישן כדי לשנות שדה זה."
+
+msgid "Visible in the catalogue for all users"
+msgstr "גלוי בקטלוג לכל המשתמשים"
+
+msgid "Invalid course category."
+msgstr "קטגוריית קורס לא חוקית."
+
+msgid "Another course request operation is in progress. Please refresh and try again."
+msgstr "פעולת בקשת קורס אחרת מתבצעת. רענן ונסה שוב."
+
+msgid "The course export format includes only one visible category per course. Courses without a visible category have empty category fields."
+msgstr "פורמט ייצוא הקורסים כולל קטגוריה גלויה אחת בלבד לכל קורס. לקורסים ללא קטגוריה גלויה שדות הקטגוריה ריקים."
+
+msgid "Could not subscribe teacher"
+msgstr "לא ניתן היה לרשום מורה"
+
+msgid "The course code is invalid."
+msgstr "קוד הקורס אינו חוקי."
+
+msgid "The CSV file contains no courses."
+msgstr "קובץ ה-CSV אינו מכיל קורסים."
+
+msgid "Invalid course language."
+msgstr "שפת קורס לא חוקית."
+
+msgid "Course imports require comma-separated CSV files."
+msgstr "ייבוא קורסים דורש קובצי CSV מופרדים בפסיקים."
+
+msgid "The import file contains more than 5000 course records. Split the file into smaller batches."
+msgstr "קובץ הייבוא מכיל יותר מ-5000 רשומות קורס. פצל את הקובץ לאצוות קטנות יותר."
+
+msgid "Leave the course session before importing courses."
+msgstr "עזוב את מפגש הקורס לפני ייבוא קורסים."
+
+msgid "Another course import is in progress. Please try again later."
+msgstr "ייבוא קורס אחר מתבצע. נסה שוב מאוחר יותר."
+
+msgid "Course import failed. Check the course list before retrying."
+msgstr "ייבוא הקורסים נכשל. בדוק את רשימת הקורסים לפני ניסיון חוזר."
+
+msgid "Course creation did not complete. Check the course list before retrying."
+msgstr "יצירת הקורס לא הושלמה. בדוק את רשימת הקורסים לפני ניסיון חוזר."
+
+msgid "Not processed after an uncertain course creation."
+msgstr "לא עובד לאחר יצירת קורס לא ודאית."
+
+msgid "The created course code differs from the requested code."
+msgstr "קוד הקורס שנוצר שונה מהקוד המבוקש."
+
+msgid "Creation uncertain"
+msgstr "יצירה לא ודאית"
+
+msgid "Not processed"
+msgstr "לא עובד"
+
+msgid "Do not close this page while importing courses."
+msgstr "אל תסגור דף זה בזמן ייבוא קורסים."
+
+msgid "The CSV contains errors. No courses were imported."
+msgstr "ה-CSV מכיל שגיאות. לא יובאו קורסים."
+
+msgid "The CourseCategory column is required, but its value may be empty."
+msgstr "עמודת CourseCategory נדרשת, אך ערכה יכול להיות ריק."
+
+msgid "Course imports require comma-separated CSV files. The maximum file size is 5 MiB and 5000 course records."
+msgstr "ייבוא קורסים דורש קובצי CSV מופרדים בפסיקים. גודל הקובץ המרבי הוא 5 MiB ו-5000 רשומות קורס."
+
+msgid "Only course details, one category and teachers are imported. Users and OtherTeachers are ignored."
+msgstr "מיובאים רק פרטי קורס, קטגוריה אחת ומורים. Users ו-OtherTeachers מתעלמים."
+
+msgid "Enrollment failed. Check the course list before retrying."
+msgstr "ההרשמה נכשלה. בדוק את רשימת הקורסים לפני ניסיון חוזר."
+
+msgid "Not processed. Check the course list before retrying."
+msgstr "לא עובד. בדוק את רשימת הקורסים לפני ניסיון חוזר."
+
+msgid "Another course enrollment is in progress. Please try again later."
+msgstr "הרשמה לקורס אחרת מתבצעת. נסה שוב מאוחר יותר."
+
+msgid "Leave the course session before enrolling users."
+msgstr "עזוב את מפגש הקורס לפני הרשמת משתמשים."
+
+msgid "Invalid user or course selection."
+msgstr "בחירת משתמש או קורס לא חוקית."
+
+msgid "Confirm import"
+msgstr "אישור ייבוא"
+
+msgid "UserName, CourseCode and a valid Status (1 or 5) are required."
+msgstr "נדרשים UserName, CourseCode וסטטוס תקף (1 או 5)."
+
+msgid "The import file contains no enrollment records."
+msgstr "קובץ הייבוא אינו מכיל רשומות הרשמה."
+
+msgid "Duplicate or conflicting enrollment record."
+msgstr "רשומת הרשמה כפולה או מתנגשת."
+
+msgid "Too many course relations. Split the file into smaller batches."
+msgstr "יותר מדי קשרי קורסים. פצלו את הקובץ למנות קטנות יותר."
+
+msgid "Existing course role is preserved."
+msgstr "תפקיד הקורס הקיים נשמר."
+
+msgid "Enrollment is disabled."
+msgstr "ההרשמה מושבתת."
+
+msgid "Course enrollment limit reached."
+msgstr "הגעתם למגבלת ההרשמה לקורס."
+
+msgid "Removal skipped because a requested enrollment is blocked."
+msgstr "ההסרה דולגה כי הרשמה מבוקשת חסומה."
+
+msgid "Enrollment state changed. Preview the file again."
+msgstr "מצב ההרשמה השתנה. הציגו שוב תצוגה מקדימה של הקובץ."
+
+msgid "Special or duplicate course relations are protected."
+msgstr "קשרי קורסים מיוחדים או כפולים מוגנים."
+
+msgid "Removal is disabled while course subscription in user sessions is enabled."
+msgstr "ההסרה מושבתת כל עוד מנוי לקורס בסשני משתמשים מופעל."
+
+msgid "Courses shared with another portal are protected from removal."
+msgstr "קורסים משותפים עם פורטל אחר מוגנים מפני הסרה."
+
+msgid "Session or group memberships are protected from removal."
+msgstr "חברויות בסשן או בקבוצה מוגנות מפני הסרה."
+
+msgid "Select at least one import action."
+msgstr "בחרו לפחות פעולת ייבוא אחת."
+
+msgid "Maximum 5 MiB and 5000 enrollment records, comma-separated CSV."
+msgstr "מקסימום 5 MiB ו־5000 רשומות הרשמה, CSV מופרד בפסיקים."
+
+msgid "Only the users listed in the file are affected. Review every removal before confirming."
+msgstr "רק המשתמשים המופיעים בקובץ מושפעים. בדקו כל הסרה לפני האישור."
+
+msgid "Shared courses, special relations and session or group memberships are protected from removal."
+msgstr "קורסים משותפים, קשרים מיוחדים וחברויות בסשן או בקבוצה מוגנים מפני הסרה."
+
+msgid "Enrollment preview"
+msgstr "תצוגה מקדימה של הרשמה"
+
+msgid "The CSV contains errors. No enrollments were changed."
+msgstr "קובץ ה־CSV מכיל שגיאות. לא שונו הרשמות."
+
+msgid "No changes have been made. Confirm the reviewed operations within 15 minutes."
+msgstr "לא בוצעו שינויים. אשרו את הפעולות שנבדקו תוך 15 דקות."
+
+msgid "Removed enrollments cannot be restored automatically."
+msgstr "לא ניתן לשחזר אוטומטית הרשמות שהוסרו."
+
+msgid "Do not close this page during the import."
+msgstr "אל תסגרו דף זה במהלך הייבוא."
+
+msgid "Course user imports require comma-separated CSV files."
+msgstr "ייבוא משתמשי קורס דורש קבצי CSV מופרדים בפסיקים."
+
+msgid "The import file contains more than 5000 enrollment records. Split the file into smaller batches."
+msgstr "קובץ הייבוא מכיל יותר מ־5000 רשומות הרשמה. פצלו את הקובץ למנות קטנות יותר."
+
+msgid "Invalid CSV quoting or line ending."
+msgstr "ציטוט CSV או סיום שורה לא תקפים."
+
+msgid "Missing required CSV column: UserName."
+msgstr "חסרה עמודת CSV נדרשת: UserName."
+
+msgid "Missing required CSV column: CourseCode."
+msgstr "חסרה עמודת CSV נדרשת: CourseCode."
+
+msgid "Missing required CSV column: Status."
+msgstr "חסרה עמודת CSV נדרשת: Status."
+
+msgid "Unable to read import file."
+msgstr "לא ניתן לקרוא את קובץ הייבוא."
+
+msgid "Disable custom CSS"
+msgstr "השבתת CSS מותאם אישית"
+
+msgid "Custom CSS setting saved"
+msgstr "הגדרת CSS מותאם אישית נשמרה"
+
+msgid "This theme contains custom CSS"
+msgstr "ערכת נושא זו מכילה CSS מותאם אישית"
+
+msgid "Custom CSS can change how any page of the platform looks, for every user, including the login page. A malicious theme could use it to hide or fake buttons, links or messages, for example to trick users into entering their password on a fake form, or to make administration pages unusable. Such changes can be limited to specific pages, roles or devices, so they may not show up in a quick preview."
+msgstr "CSS מותאם אישית יכול לשנות את מראה כל דף בפלטפורמה, לכל משתמש, כולל דף ההתחברות. ערכת נושא זדונית עלולה להשתמש בכך כדי להסתיר או לזייף כפתורים, קישורים או הודעות, למשל כדי להטעות משתמשים להזין סיסמה בטופס מזויף, או להפוך דפי ניהול לבלתי שמישים. שינויים כאלה יכולים להיות מוגבלים לדפים, תפקידים או מכשירים ספציפיים, ולכן ייתכן שלא יופיעו בתצוגה מקדימה מהירה."
+
+msgid "Chamilo removes external resources and known dangerous instructions from this file, but cannot detect misleading visual changes."
+msgstr "Chamilo מסיר משאבים חיצוניים והוראות מסוכנות ידועות מקובץ זה, אך אינו יכול לזהות שינויים חזותיים מטעים."
+
+msgid "Only import themes from a source you trust. The theme is added as inactive: preview it on several pages before making it the current theme. If a theme breaks the interface, you can disable its custom CSS from Administration > System > Colors, or by adding ?nocustomcss=1 to any page URL as an administrator."
+msgstr "ייבאו ערכות נושא רק ממקור שאתם סומכים עליו. ערכת הנושא מתווספת כלא פעילה: הציגו תצוגה מקדימה בכמה דפים לפני שתהפכו אותה לערכת הנושא הנוכחית. אם ערכת נושא שוברת את הממשק, ניתן להשבית את ה־CSS המותאם שלה מניהול > מערכת > צבעים, או על ידי הוספת ?nocustomcss=1 לכל כתובת URL של דף כמנהל."
+
+msgid "I trust the source of this theme"
+msgstr "אני סומך על מקור ערכת הנושא הזו"
+
+msgid "Confirm that you trust the source of this theme before importing custom CSS."
+msgstr "אשרו שאתם סומכים על מקור ערכת הנושא לפני ייבוא CSS מותאם אישית."
+
+msgid "Leave the course session before creating a session."
+msgstr "עזבו את סשן הקורס לפני יצירת סשן."
+
+msgid "Session created, but the image could not be saved."
+msgstr "הסשן נוצר, אך לא ניתן היה לשמור את התמונה."
+
+msgid "Session creation may have completed. Check the session list before retrying."
+msgstr "ייתכן שיצירת הסשן הושלמה. בדקו את רשימת הסשנים לפני ניסיון חוזר."
+
+msgid "Session information"
+msgstr "מידע על הסשן"
+
+msgid "Session settings"
+msgstr "הגדרות סשן"
+
+msgid "Use the legacy form for this configuration."
+msgstr "השתמשו בטופס הישן עבור תצורה זו."
+
+msgid "Available courses"
+msgstr "קורסים זמינים"
+
+msgid "Selected courses"
+msgstr "קורסים שנבחרו"
+
+msgid "Selected users"
+msgstr "משתמשים שנבחרו"
+
+msgid "Shared sessions cannot be modified from this form."
+msgstr "לא ניתן לשנות סשנים משותפים מטופס זה."
+
+msgid "Invalid selection."
+msgstr "בחירה לא תקפה."
+
+msgid "Invalid search parameters."
+msgstr "פרמטרי חיפוש לא תקפים."
+
+msgid "Invalid import options."
+msgstr "אפשרויות ייבוא לא תקפות."
+
+msgid "Another session enrollment is in progress. Please try again later."
+msgstr "רישום לסשן אחר מתבצע כעת. נסה שוב מאוחר יותר."
+
+msgid "A related user or course is outside the current portal."
+msgstr "משתמש או קורס קשור נמצאים מחוץ לפורטל הנוכחי."
+
+msgid "One or more selected users cannot be subscribed to this session."
+msgstr "לא ניתן לרשום לסשן זה משתמש אחד או יותר שנבחרו."
+
+msgid "Session enrollment may have completed partially. Check the session overview before retrying."
+msgstr "ייתכן שרישום לסשן הושלם באופן חלקי. בדוק את סקירת הסשן לפני ניסיון חוזר."
+
+msgid "Discard unsaved class selection?"
+msgstr "לבטל בחירת כיתה שלא נשמרה?"
+
+msgid "Discard unsaved selections?"
+msgstr "לבטל בחירות שלא נשמרו?"
+
+msgid "Legacy session overview"
+msgstr "סקירת סשן ישנה"
+
+msgid "No classes selected"
+msgstr "לא נבחרו כיתות"
+
+msgid "No courses selected"
+msgstr "לא נבחרו קורסים"
+
+msgid "No users selected"
+msgstr "לא נבחרו משתמשים"
+
+msgid "Other enrollment methods"
+msgstr "שיטות רישום אחרות"
+
+msgid "Selected classes"
+msgstr "כיתות שנבחרו"
+
+msgid "Session category"
+msgstr "קטגוריית סשן"
+
+msgid "The session operation did not complete."
+msgstr "פעולת הסשן לא הושלמה."
+
+msgid "Source sessions"
+msgstr "סשני מקור"
+
+msgid "Destination courses"
+msgstr "קורסי יעד"
+
+msgid "Destination sessions"
+msgstr "סשני יעד"
+
+msgid "Copy trainers as teachers of the selected base courses? Existing course roles may change."
+msgstr "להעתיק מדריכים כמורים בקורסי הבסיס שנבחרו? ייתכן שתפקידים קיימים בקורס ישתנו."
+
+msgid "Copy learners to the selected destination sessions?"
+msgstr "להעתיק לומדים לסשני היעד שנבחרו?"
+
+msgid "Copy course tutors from the source sessions as teachers of the selected base courses, not as session tutors."
+msgstr "העתק חונכי קורס מסשני המקור כמורים בקורסי הבסיס שנבחרו, ולא כחונכי סשן."
+
+msgid "Copy learners from source sessions to destination sessions. Existing enrollments are preserved."
+msgstr "העתק לומדים מסשני מקור לסשני יעד. רישומים קיימים נשמרים."
+
+msgid "No users found in this source session."
+msgstr "לא נמצאו משתמשים בסשן המקור הזה."
+
+msgid "Applied"
+msgstr "הוחל"
+
+msgid "Already enrolled"
+msgstr "כבר רשום"
+
+msgid "The destination was skipped as its own source."
+msgstr "היעד דולג מכיוון שהוא מקור לעצמו."
+
+msgid "Selected sessions"
+msgstr "סשנים שנבחרו"
+
+msgid "No selection"
+msgstr "אין בחירה"
+
+msgid "Copy trainers to base courses"
+msgstr "העתקת מדריכים לקורסי בסיס"
+
+msgid "Copy learners to sessions"
+msgstr "העתקת לומדים לסשנים"
+
+msgid "Copy may have completed partially. Check the destination courses or sessions before retrying."
+msgstr "ייתכן שההעתקה הושלמה באופן חלקי. בדוק את קורסי או סשני היעד לפני ניסיון חוזר."
+
+msgid "The session copy operation did not complete."
+msgstr "פעולת העתקת הסשן לא הושלמה."
+
+msgid "Available skills"
+msgstr "מיומנויות זמינות"
+
+msgid "Selected skills"
+msgstr "מיומנויות שנבחרו"
+
+msgid "Only users already subscribed to this session can be added."
+msgstr "ניתן להוסיף רק משתמשים שכבר רשומים לסשן זה."
+
+msgid "Users without a session"
+msgstr "משתמשים ללא סשן"
+
+msgid "The selection has changed. Reload before saving."
+msgstr "הבחירה השתנתה. טען מחדש לפני השמירה."
+
+msgid "Select at most 200 items per operation."
+msgstr "בחר לכל היותר 200 פריטים בכל פעולה."
+
+msgid "Legacy user information"
+msgstr "מידע משתמש ישן"
+
+msgid "User information"
+msgstr "מידע משתמש"
+
+msgid "This course has session subscriptions and shared group or forum relations that cannot be safely separated."
+msgstr "לקורס זה יש מנויי סשן וקשרי קבוצה או פורום משותפים שלא ניתן להפריד בבטחה."
+
+msgid "Available sessions"
+msgstr "סשנים זמינים"
+
+msgid "Assigned sessions"
+msgstr "סשנים שהוקצו"
+
+msgid "Restored course access for existing learners"
+msgstr "שוחזרה גישה לקורס ללומדים קיימים"
+
+msgid "Maximum 200 records per import (5 MiB)."
+msgstr "מקסימום 200 רשומות לייבוא (5 MiB)."
+
+msgid "Restore missing course subscriptions for existing session learners"
+msgstr "שחזור מנויי קורס חסרים ללומדי סשן קיימים"
+
+msgid "Only editable HRM relationships in the current portal can be removed."
+msgstr "ניתן להסיר רק קשרי HRM הניתנים לעריכה בפורטל הנוכחי."
+
+msgid "Existing session learners keep their current course access unless this option is selected."
+msgstr "לומדי סשן קיימים שומרים על גישתם הנוכחית לקורס אלא אם אפשרות זו נבחרת."
+
+msgid "SessionId can be used instead of SessionName."
+msgstr "ניתן להשתמש ב-SessionId במקום SessionName."
+
+msgid "Maximum 200 changes per save."
+msgstr "מקסימום 200 שינויים בכל שמירה."
+
+msgid "Session imports require comma-separated CSV files."
+msgstr "ייבוא סשנים דורש קבצי CSV מופרדים בפסיקים."
+
+msgid "The import file contains more than 200 enrollment records. Split the file into smaller batches."
+msgstr "קובץ הייבוא מכיל יותר מ-200 רשומות הרשמה. פצל את הקובץ לאצוות קטנות יותר."
+
+msgid "The session was updated, but the image could not be saved."
+msgstr "המפגש עודכן, אך לא ניתן היה לשמור את התמונה."
+
+msgid "Crop image"
+msgstr "חיתוך תמונה"
+
+msgid "This session has an unrestricted catalogue rule."
+msgstr "למפגש זה יש כלל קטלוג ללא הגבלה."
+
+msgid "Replace the unrestricted catalogue rule"
+msgstr "החלף את כלל הקטלוג ללא הגבלה"
+
+msgid "A session outside the selection depends on a selected session."
+msgstr "מפגש מחוץ לבחירה תלוי במפגש שנבחר."
+
+msgid "Delete the selected categories and all their sessions? Session data will be permanently deleted."
+msgstr "למחוק את הקטגוריות שנבחרו ואת כל המפגשים שלהן? נתוני המפגשים יימחקו לצמיתות."
+
+msgid "Delete the selected categories and their sessions"
+msgstr "מחק את הקטגוריות שנבחרו ואת המפגשים שלהן"
+
+msgid "Protected session relationships are not editable."
+msgstr "קשרי מפגש מוגנים אינם ניתנים לעריכה."
+
+msgid "Select category"
+msgstr "בחר קטגוריה"
+
+msgid "The import file must contain between 1 and 200 sessions."
+msgstr "קובץ הייבוא חייב להכיל בין 1 ל-200 מפגשים."
+
+msgid "Duplicate session name in the import file."
+msgstr "שם מפגש כפול בקובץ הייבוא."
+
+msgid "Duplicate or invalid course code in the import file."
+msgstr "קוד קורס כפול או לא תקין בקובץ הייבוא."
+
+msgid "The import file exceeds 10000 relationship records."
+msgstr "קובץ הייבוא חורג מ-10000 רשומות קשר."
+
+msgid "The import file contains unsupported fields."
+msgstr "קובץ הייבוא מכיל שדות שאינם נתמכים."
+
+msgid "A CSV record does not match its header."
+msgstr "רשומת CSV אינה תואמת לכותרת שלה."
+
+msgid "Invalid course subscription format."
+msgstr "פורמט הרשמה לקורס אינו תקין."
+
+msgid "XML resource definitions require the legacy importer."
+msgstr "הגדרות משאבי XML דורשות את המייבא הישן."
+
+msgid "Invalid session name."
+msgstr "שם מפגש לא תקין."
+
+msgid "Class assignments require the legacy importer."
+msgstr "הקצאות כיתות דורשות את המייבא הישן."
+
+msgid "Duration and fixed dates cannot be imported together."
+msgstr "לא ניתן לייבא יחד משך זמן ותאריכים קבועים."
+
+msgid "A username or course code cannot be represented in CSV. Use XML instead."
+msgstr "לא ניתן לייצג שם משתמש או קוד קורס ב-CSV. השתמש ב-XML במקום זאת."
+
+msgid "A field cannot be represented safely in CSV. Use XML instead."
+msgstr "לא ניתן לייצג שדה בצורה בטוחה ב-CSV. השתמש ב-XML במקום זאת."
+
+msgid "Excel cell limit exceeded. Use CSV instead."
+msgstr "חריגה ממגבלת תאי Excel. השתמש ב-CSV במקום זאת."
+
+msgid "The session could not be created. Check the name, dates and hosting limits."
+msgstr "לא ניתן היה ליצור את המפגש. בדוק את השם, התאריכים ומגבלות האחסון."
+
+msgid "The session import did not complete. Check the session list before retrying."
+msgstr "ייבוא המפגשים לא הושלם. בדוק את רשימת המפגשים לפני ניסיון חוזר."
+
+msgid "A session name already exists or is outside the current scope."
+msgstr "שם מפגש כבר קיים או מחוץ להיקף הנוכחי."
+
+msgid "Sessions created"
+msgstr "מפגשים שנוצרו"
+
+msgid "Existing sessions updated"
+msgstr "מפגשים קיימים שעודכנו"
+
+msgid "Import sessions using existing users and courses. Existing memberships and session properties are preserved."
+msgstr "ייבוא מפגשים באמצעות משתמשים וקורסים קיימים. חברויות קיימות ומאפייני מפגש נשמרים."
+
+msgid "Maximum 200 sessions per import (5 MiB, 10000 relationships)."
+msgstr "מקסימום 200 מפגשים לייבוא (5 MiB, 10000 קשרים)."
+
+msgid "Add memberships to existing sessions"
+msgstr "הוסף חברויות למפגשים קיימים"
+
+msgid "Matching sessions are not replaced. No users, tutors, courses or classes are removed."
+msgstr "מפגשים תואמים אינם מוחלפים. לא מוסרים משתמשים, מדריכים, קורסים או כיתות."
+
+msgid "Session exports contain session properties and enrollments, not learning results or account passwords."
+msgstr "ייצואי מפגשים כוללים מאפייני מפגש והרשמות, לא תוצאות למידה או סיסמאות חשבון."
+
+msgid "Use existing usernames and course codes. Empty brackets keep a course without learners."
+msgstr "השתמש בשמות משתמש וקודי קורס קיימים. סוגריים ריקים משאירים קורס ללא לומדים."
+
+msgid "Resource creation, class assignments and replacement of existing session data are not supported by this importer yet."
+msgstr "יצירת משאבים, הקצאות כיתות והחלפת נתוני מפגש קיימים עדיין אינם נתמכים במייבא זה."
+
+msgid "Legacy session importer"
+msgstr "מייבא מפגשים ישן"
+
+msgid "CSV imports use existing resources. XML imports can also create new users and courses."
+msgstr "ייבוא CSV משתמש במשאבים קיימים. ייבוא XML יכול גם ליצור משתמשים וקורסים חדשים."
+
+msgid "Create users and courses defined in the XML file"
+msgstr "צור משתמשים וקורסים המוגדרים בקובץ ה-XML"
+
+msgid "Email is sent only when creating accounts from XML."
+msgstr "דוא\"ל נשלח רק בעת יצירת חשבונות מ-XML."
+
+msgid "Existing courses, HRM relationships and class memberships are preserved. Course tutors are replaced only for listed courses."
+msgstr "קורסים קיימים, קשרי HRM וחברויות כיתה נשמרים. מדריכי קורס מוחלפים רק עבור קורסים שברשימה."
+
+msgid "Existing accounts are not modified. New users and courses may remain if session import fails."
+msgstr "חשבונות קיימים אינם משתנים. משתמשים וקורסים חדשים עשויים להישאר אם ייבוא המפגש נכשל."
+
+msgid "New users and courses may be created before session import. Check the results before retrying a failed import."
+msgstr "ייתכן שמשתמשים וקורסים חדשים ייווצרו לפני ייבוא המפגש. בדוק את התוצאות לפני ניסיון חוזר לייבוא שנכשל."
+
+msgid "Existing session properties or memberships may change. Confirm the imported lists before continuing."
+msgstr "מאפייני מפגש או חברויות קיימים עשויים להשתנות. אשר את הרשימות המיובאות לפני המשך."
+
+msgid "To use the XML resource definitions, enable resource creation. Use test data only."
+msgstr "כדי להשתמש בהגדרות משאבי XML, הפעל יצירת משאבים. השתמש בנתוני בדיקה בלבד."
+
+msgid "XML resource creation must be explicitly enabled."
+msgstr "יש להפעיל במפורש יצירת משאבי XML."
+
+msgid "Invalid or duplicate XML resource definition."
+msgstr "הגדרת משאב XML לא תקינה או כפולה."
+
+msgid "The Users column is required when removing learners."
+msgstr "עמודת המשתמשים נדרשת בעת הסרת לומדים."
+
+msgid "Resource creation may have completed partially. Check the user, course and session lists before retrying."
+msgstr "ייתכן שיצירת המשאבים הושלמה חלקית. בדוק את רשימות המשתמשים, הקורסים והמפגשים לפני ניסיון חוזר."
+
+msgid "Users created"
+msgstr "משתמשים שנוצרו"
+
+msgid "Courses created"
+msgstr "קורסים שנוצרו"
+
+msgid "Copy type"
+msgstr "סוג העתקה"
+
+msgid "Please wait"
+msgstr "נא להמתין"
+
+msgid "Review resources"
+msgstr "סקירת משאבים"
+
+msgid "No resources available."
+msgstr "אין משאבים זמינים."
+
+msgid "Gradebook (all)"
+msgstr "יומן ציונים (הכל)"
+
+msgid "Failed tools"
+msgstr "כלים שנכשלו"
+
+msgid "Resources to copy"
+msgstr "משאבים להעתקה"
+
+msgid "When disabled, base course resources are included."
+msgstr "כאשר האפשרות מושבתת, משאבי קורס הבסיס נכללים."
+
+msgid "Copy course resources between two different sessions. Student results and enrollments are not copied."
+msgstr "העתקת משאבי קורס בין שני מפגשים שונים. תוצאות סטודנטים והרשמות אינן מועתקות."
+
+msgid "Copy resources to the selected destination? Copying is not reversible and duplicate resources may be renamed."
+msgstr "להעתיק משאבים ליעד שנבחר? ההעתקה אינה הפיכה ומשאבים כפולים עשויים לקבל שם חדש."
+
+msgid "Copy may be incomplete. Check the destination before retrying."
+msgstr "ייתכן שההעתקה לא הושלמה. בדקו את היעד לפני ניסיון חוזר."
+
+msgid "Copy operation finished. Check the destination."
+msgstr "פעולת ההעתקה הסתיימה. בדקו את היעד."
+
+msgid "Select linked resources together, including resources used by assessments and learning paths."
+msgstr "בחרו משאבים מקושרים יחד, כולל משאבים המשמשים הערכות ומסלולי למידה."
+
+msgid "Source course has no resources."
+msgstr "לקורס המקור אין משאבים."
+
+msgid "Copying assessments replaces existing destination gradebook categories and may remove their results."
+msgstr "העתקת הערכות מחליפה קטגוריות יומן ציונים קיימות ביעד ועשויה להסיר את תוצאותיהן."
+
+msgid "Allow replacing destination assessments and their existing results"
+msgstr "אפשר החלפת הערכות ביעד ואת התוצאות הקיימות שלהן"
+
+msgid "Start a new copy"
+msgstr "התחלת העתקה חדשה"
+
+msgid "Unable to load source resources."
+msgstr "לא ניתן לטעון את משאבי המקור."
+
+msgid "Another session operation is in progress. Please try again later."
+msgstr "פעולת מפגש אחרת מתבצעת. נסו שוב מאוחר יותר."
+
+msgid "Confirm replacement of destination assessments before copying."
+msgstr "אשרו החלפת הערכות ביעד לפני ההעתקה."
+
+msgid "The resource selection has changed. Please select resources again."
+msgstr "בחירת המשאבים השתנתה. בחרו משאבים שוב."
+
+msgid "Please select at least one resource."
+msgstr "נא לבחור לפחות משאב אחד."
+
+msgid "Back up the affected data and stop learner activity in both contexts before moving results. Existing enrollments in the source are retained."
+msgstr "גבו את הנתונים המושפעים והפסיקו פעילות לומדים בשני ההקשרים לפני העברת תוצאות. הרשמות קיימות במקור נשמרות."
+
+msgid "Forums, surveys and gradebook results are not relocated by this tool."
+msgstr "פורומים, סקרים ותוצאות יומן ציונים אינם מועברים בכלי זה."
+
+msgid "Resolve all listed conflicts before moving results. No data has been moved."
+msgstr "פתרו את כל הקונפליקטים הרשומים לפני העברת תוצאות. לא הועברו נתונים."
+
+msgid "The comparison below shows the data before the move. Compare again to verify the new state."
+msgstr "ההשוואה למטה מציגה את הנתונים לפני ההעברה. השוו שוב כדי לאמת את המצב החדש."
+
+msgid "I have a backup and learners are not using the affected contexts."
+msgstr "יש לי גיבוי והלומדים אינם משתמשים בהקשרים המושפעים."
+
+msgid "Move the selected learners' results permanently? The source results will no longer be in their original context."
+msgstr "להעביר לצמיתות את תוצאות הלומדים שנבחרו? תוצאות המקור לא יישארו עוד בהקשר המקורי שלהן."
+
+msgid "Moved records"
+msgstr "רשומות שהועברו"
+
+msgid "Exercise corrections"
+msgstr "תיקוני תרגילים"
+
+msgid "Exercise confirmations"
+msgstr "אישורי תרגילים"
+
+msgid "Dropbox recipients"
+msgstr "נמעני תיבת מסירה"
+
+msgid "This operation supports at most 200 learners."
+msgstr "פעולה זו תומכת לכל היותר ב-200 לומדים."
+
+msgid "This operation supports at most 10000 tracking records."
+msgstr "פעולה זו תומכת לכל היותר ב-10000 רשומות מעקב."
+
+msgid "A learner has another role in the destination session."
+msgstr "ללומד יש תפקיד אחר במפגש היעד."
+
+msgid "Enroll inactive learners manually before moving results."
+msgstr "רשמו לומדים לא פעילים ידנית לפני העברת תוצאות."
+
+msgid "Enroll learners first when destination subscription notifications are enabled."
+msgstr "רשמו לומדים תחילה כאשר התראות מנוי ביעד מופעלות."
+
+msgid "A learner is enrolled in the destination session but not in this course."
+msgstr "לומד רשום במפגש היעד אך לא בקורס זה."
+
+msgid "The destination already contains results for the same exercise or learning path."
+msgstr "ביעד כבר קיימות תוצאות לאותו תרגיל או מסלול למידה."
+
+msgid "An exercise attempt is not completed."
+msgstr "ניסיון תרגיל לא הושלם."
+
+msgid "An exercise or learning path is not linked to the destination."
+msgstr "תרגיל או מסלול למידה אינם מקושרים ליעד."
+
+msgid "An exercise attempt has inconsistent learning path references."
+msgstr "לניסיון תרגיל יש הפניות לא עקביות למסלול למידה."
+
+msgid "The destination already contains last-access records for the same tool."
+msgstr "ביעד כבר קיימות רשומות גישה אחרונה לאותו כלי."
+
+msgid "A related record belongs to another context."
+msgstr "רשומה קשורה שייכת להקשר אחר."
+
+msgid "An agenda event or assignment has shared or dependent resources."
+msgstr "לאירוע יומן או למטלה יש משאבים משותפים או תלויים."
+
+msgid "An assignment requires its original parent and files in the destination."
+msgstr "מטלה דורשת את ההורה המקורי שלה ואת הקבצים ביעד."
+
+msgid "A Dropbox file has posts in another context or category."
+msgstr "לקובץ תיבת מסירה יש פרסומים בהקשר או בקטגוריה אחרים."
+
+msgid "A Dropbox recipient is not enrolled in the destination course."
+msgstr "נמען תיבת מסירה אינו רשום בקורס היעד."
+
+msgid "Unable to compare session results."
+msgstr "לא ניתן להשוות תוצאות מפגש."
+
+msgid "Compare the results and confirm the move first."
+msgstr "השוו את התוצאות ואשרו תחילה את ההעברה."
+
+msgid "Moving session results requires the supported MySQL or MariaDB database."
+msgstr "העברת תוצאות מושב דורשת מסד נתונים נתמך מסוג MySQL או MariaDB."
+
+msgid "The results or enrollments have changed or contain conflicts. Compare again before moving."
+msgstr "התוצאות או הרישומים השתנו או מכילים התנגשויות. השוו שוב לפני ההעברה."
+
+msgid "The move failed. Compare the results before retrying."
+msgstr "ההעברה נכשלה. השוו את התוצאות לפני ניסיון חוזר."
+
+msgid "Duplicate LDAP user identifier."
+msgstr "מזהה משתמש LDAP כפול."
+
+msgid "Import the selected LDAP learners into this session?"
+msgstr "לייבא את לומדי ה-LDAP שנבחרו למושב זה?"
+
+msgid "Invalid LDAP attribute mapping."
+msgstr "מיפוי מאפייני LDAP לא חוקי."
+
+msgid "Invalid LDAP learner selection."
+msgstr "בחירת לומדי LDAP לא חוקית."
+
+msgid "Invalid LDAP user identifier."
+msgstr "מזהה משתמש LDAP לא חוקי."
+
+msgid "LDAP accounts created"
+msgstr "חשבונות LDAP נוצרו"
+
+msgid "LDAP is not available on this portal."
+msgstr "LDAP אינו זמין בפורטל זה."
+
+msgid "Learners enrolled"
+msgstr "לומדים נרשמו"
+
+msgid "Select up to 200 LDAP learners per import."
+msgstr "בחרו עד 200 לומדי LDAP בכל ייבוא."
+
+msgid "Too many LDAP users. Select a smaller organizational unit."
+msgstr "יותר מדי משתמשי LDAP. בחרו יחידה ארגונית קטנה יותר."
+
+msgid "Unable to import LDAP learners."
+msgstr "לא ניתן לייבא לומדי LDAP."
+
+msgid "Unable to query the LDAP directory."
+msgstr "לא ניתן לשאול את ספריית LDAP."
+
+msgid "A field with existing data or dependencies cannot change its label or type."
+msgstr "שדה עם נתונים קיימים או תלויות אינו יכול לשנות את התווית או הסוג שלו."
+
+msgid "A field with this label already exists."
+msgstr "שדה עם תווית זו כבר קיים."
+
+msgid "Delete child options first."
+msgstr "מחקו תחילה אפשרויות בנות."
+
+msgid "Delete this field and all its stored values across all portals?"
+msgstr "למחוק שדה זה ואת כל הערכים השמורים שלו בכל הפורטלים?"
+
+msgid "Duplicate or too many initial options."
+msgstr "אפשרויות התחלתיות כפולות או רבות מדי."
+
+msgid "Invalid field label."
+msgstr "תווית שדה לא חוקית."
+
+msgid "Invalid parent option."
+msgstr "אפשרות הורה לא חוקית."
+
+msgid "Options cannot be deleted while the field has values, a default value or dependencies."
+msgstr "לא ניתן למחוק אפשרויות כל עוד לשדה יש ערכים, ערך ברירת מחדל או תלויות."
+
+msgid "Parent option"
+msgstr "אפשרות הורה"
+
+msgid "Session field definitions are shared by all portals."
+msgstr "הגדרות שדות מושב משותפות לכל הפורטלים."
+
+msgid "Stored values"
+msgstr "ערכים שמורים"
+
+msgid "The data has changed. Please refresh the page."
+msgstr "הנתונים השתנו. אנא רעננו את הדף."
+
+msgid "The field has dependencies or the deletion was not confirmed."
+msgstr "לשדה יש תלויות או שהמחיקה לא אושרה."
+
+msgid "This option already exists."
+msgstr "אפשרות זו כבר קיימת."
+
+msgid "A sequence cannot contain circular requirements."
+msgstr "רצף אינו יכול להכיל דרישות מעגליות."
+
+msgid "Delete this sequence and its requirements?"
+msgstr "למחוק רצף זה ואת הדרישות שלו?"
+
+msgid "Only sequences whose resources are available in the current portal are shown. Saving or deleting a sequence can change learner access."
+msgstr "מוצגים רק רצפים שמשאביהם זמינים בפורטל הנוכחי. שמירה או מחיקה של רצף עלולות לשנות את גישת הלומדים."
+
+msgid "Select at least one resource for the sequence."
+msgstr "בחרו לפחות משאב אחד לרצף."
+
+msgid "Analyze user's learning"
+msgstr "ניתוח למידת המשתמש"
+
+msgid "Too many attempts. Narrow the date range."
+msgstr "יותר מדי ניסיונות. צמצמו את טווח התאריכים."
+
+msgid "Changes saved"
+msgstr "השינויים נשמרו"
+
+msgid "Some related sessions are shared with or belong to another portal."
+msgstr "חלק מהמושבים הקשורים משותפים עם פורטל אחר או שייכים לו."
+
+msgid "Changing the status changes the visibility of related sessions."
+msgstr "שינוי הסטטוס משנה את הנראות של מושבים קשורים."
+
+msgid "Changing the status changes the visibility of related sessions. Adding a session may move it from another promotion. Continue?"
+msgstr "שינוי הסטטוס משנה את הנראות של מושבים קשורים. הוספת מושב עשויה להעביר אותו מקידום אחר. להמשיך?"
+
+msgid "Copy this item and its academic structure? Learners, results and session-specific content are not copied."
+msgstr "להעתיק פריט זה ואת המבנה האקדמי שלו? לומדים, תוצאות ותוכן ספציפי למושב אינם מועתקים."
+
+msgid "Delete this promotion? Its sessions will be detached, not deleted."
+msgstr "למחוק קידום זה? המושבים שלו ינותקו, לא יימחקו."
+
+msgid "Delete this career and its extra field values? Related promotions must be removed first."
+msgstr "למחוק קריירה זו ואת ערכי השדות הנוספים שלה? יש להסיר תחילה קידומים קשורים."
+
+msgid "Check the list before retrying this operation."
+msgstr "בדקו את הרשימה לפני ניסיון חוזר של פעולה זו."
+
+msgid "Maximum 100 promotions and 100 sessions per copy."
+msgstr "מקסימום 100 קידומים ו-100 מושבים לכל העתקה."
+
+msgid "Some related courses are not available on this portal."
+msgstr "חלק מהקורסים הקשורים אינם זמינים בפורטל זה."
+
+msgid "Some related coaches are not available on this portal."
+msgstr "חלק מהמאמנים הקשורים אינם זמינים בפורטל זה."
+
+msgid "Remove related announcements before deleting this item."
+msgstr "הסירו הודעות קשורות לפני מחיקת פריט זה."
+
+msgid "Remove related promotions and user associations before deleting this career."
+msgstr "הסירו קידומים קשורים וקישורי משתמשים לפני מחיקת קריירה זו."
+
+msgid "This career diagram cannot be displayed. The original data has not been changed."
+msgstr "לא ניתן להציג תרשים קריירה זה. הנתונים המקוריים לא שונו."
+
+msgid "No career diagram available."
+msgstr "אין תרשים קריירה זמין."
+
+msgid "Existing account"
+msgstr "חשבון קיים"
+
+msgid "Enrolled"
+msgstr "רשום"
+
+msgid "Select up to 200 LDAP users per import."
+msgstr "יש לבחור עד 200 משתמשי LDAP בכל ייבוא."
+
+msgid "Some LDAP accounts cannot be imported on this portal."
+msgstr "לא ניתן לייבא חלק מחשבונות LDAP בפורטל זה."
+
+msgid "Import the selected LDAP learners into this course?"
+msgstr "לייבא את לומדי ה-LDAP שנבחרו לקורס זה?"
+
+msgid "Import or update the selected LDAP users?"
+msgstr "לייבא או לעדכן את משתמשי ה-LDAP שנבחרו?"
+
+msgid "Some LDAP users could not be imported."
+msgstr "לא ניתן היה לייבא חלק ממשתמשי LDAP."
+
+msgid "LDAP import completed."
+msgstr "ייבוא LDAP הושלם."
+
+msgid "Invalid LDAP user selection."
+msgstr "בחירת משתמשי LDAP אינה חוקית."
+
+msgid "Too many LDAP users. Refine your search."
+msgstr "יותר מדי משתמשי LDAP. יש לצמצם את החיפוש."
+
+msgid "LDAP import failed. Check the user or course list before retrying."
+msgstr "ייבוא LDAP נכשל. יש לבדוק את רשימת המשתמשים או הקורסים לפני ניסיון חוזר."
+
+msgid "Another language update is in progress. Please try again later."
+msgstr "עדכון שפה אחר מתבצע כעת. נא לנסות שוב מאוחר יותר."
+
+msgid "Enter at least 3 characters to search."
+msgstr "יש להזין לפחות 3 תווים לחיפוש."
+
+msgid "Invalid language data."
+msgstr "נתוני שפה אינם חוקיים."
+
+msgid "Invalid language selection."
+msgstr "בחירת שפה אינה חוקית."
+
+msgid "Invalid parent language."
+msgstr "שפת האב אינה חוקית."
+
+msgid "Language definitions are shared by all portals and can only be changed by a global administrator."
+msgstr "הגדרות השפה משותפות לכל הפורטלים וניתן לשנותן רק על ידי מנהל מערכת גלובלי."
+
+msgid "Languages in use or configured as a portal default were not disabled."
+msgstr "שפות שבשימוש או שהוגדרו כברירת מחדל לפורטל לא הושבתו."
+
+msgid "Leave the translation empty to restore the parent language."
+msgstr "יש להשאיר את התרגום ריק כדי לשחזר את שפת האב."
+
+msgid "Please reload the page."
+msgstr "נא לטעון מחדש את הדף."
+
+msgid "The default language could not be changed."
+msgstr "לא ניתן היה לשנות את שפת ברירת המחדל."
+
+msgid "The default language must be available."
+msgstr "שפת ברירת המחדל חייבת להיות זמינה."
+
+msgid "The language does not exist."
+msgstr "השפה אינה קיימת."
+
+msgid "The language file could not be read."
+msgstr "לא ניתן היה לקרוא את קובץ השפה."
+
+msgid "The language file could not be updated safely."
+msgstr "לא ניתן היה לעדכן את קובץ השפה באופן בטוח."
+
+msgid "The language is still in use."
+msgstr "השפה עדיין בשימוש."
+
+msgid "The sub-language code is generated automatically."
+msgstr "קוד תת-השפה נוצר באופן אוטומטי."
+
+msgid "The sub-language could not be created. Check the translation directory."
+msgstr "לא ניתן היה ליצור את תת-השפה. יש לבדוק את תיקיית התרגום."
+
+msgid "The sub-language could not be deleted."
+msgstr "לא ניתן היה למחוק את תת-השפה."
+
+msgid "The translation has changed. Search again before saving."
+msgstr "התרגום השתנה. יש לחפש שוב לפני השמירה."
+
+msgid "This language is used by users. Move their language to the platform default and make it unavailable?"
+msgstr "שפה זו בשימוש על ידי משתמשים. להעביר את שפתם לברירת המחדל של הפלטפורמה ולהפוך אותה ללא זמינה?"
+
+msgid "This language is used by users or courses. Move them to the platform default language and make it unavailable?"
+msgstr "שפה זו בשימוש על ידי משתמשים או קורסים. להעביר אותם לשפת ברירת המחדל של הפלטפורמה ולהפוך אותה ללא זמינה?"
+
+msgid "The language name was saved."
+msgstr "שם השפה נשמר."
+
+msgid "Content Security Policy mode"
+msgstr "מצב מדיניות אבטחת תוכן (CSP)"
+
+msgid "Disabled preserves existing behavior. Report only observes violations without blocking. Enforce applies the configured policy. Start with Report only on a test portal. The policy applies to pages using the shared Chamilo layout."
+msgstr "מושבת שומר על ההתנהגות הקיימת. דיווח בלבד מתעד הפרות ללא חסימה. אכיפה מיישמת את המדיניות שהוגדרה. מומלץ להתחיל בדיווח בלבד בפורטל בדיקה. המדיניות חלה על דפים המשתמשים בפריסת Chamilo המשותפת."
+
+msgid "Policy used in Enforce mode. Configure and test it before enabling enforcement. Use 'nonce-{nonce}' to authorize explicitly marked core scripts with a fresh nonce per response. Leave blank to omit this header. Existing course content and plugins may need compatible directives."
+msgstr "מדיניות בשימוש במצב אכיפה. יש להגדיר ולבדוק אותה לפני הפעלת האכיפה. השתמשו ב-'nonce-{nonce}' כדי לאשר סקריפטים ליבה שסומנו במפורש עם nonce חדש בכל תגובה. השאירו ריק כדי להשמיט כותרת זו. תוכן קורסים קיים ותוספים עשויים לדרוש הנחיות תואמות."
+
+msgid "Policy used in Report only mode. Use 'nonce-{nonce}' to test nonce-based script protection. Violations can be inspected in browser developer tools or sent to a configured reporting endpoint. Leave blank to omit this header."
+msgstr "מדיניות בשימוש במצב דיווח בלבד. השתמשו ב-'nonce-{nonce}' כדי לבדוק הגנת סקריפטים מבוססת nonce. ניתן לבדוק הפרות בכלי המפתחים של הדפדפן או לשלוח אותן לנקודת דיווח מוגדרת. השאירו ריק כדי להשמיט כותרת זו."
+
+msgid "Report only"
+msgstr "דיווח בלבד"
+
+msgid "Enforce"
+msgstr "אכיפה"
+
+msgid "Field definitions are shared by all portals."
+msgstr "הגדרות השדות משותפות לכל הפורטלים."
+
+msgid "Record and store sessions"
+msgstr "הקלטת ואחסון מפגשים"
+
+msgid "Allow conference in groups"
+msgstr "אפשר ועידה בקבוצות"
+
+msgid "Force record generation at the end of the meeting"
+msgstr "כפה יצירת הקלטה בסוף הפגישה"
+
+msgid "Allow students to start conference in their groups."
+msgstr "אפשר לתלמידים להתחיל ועידה בקבוצות שלהם."
+
+msgid "No available search field codes."
+msgstr "אין קודי שדות חיפוש זמינים."
+
+msgid "Field code"
+msgstr "קוד שדה"
+
+msgid "Only an unrestricted global administrator can install or uninstall plugins on a multi-portal platform."
+msgstr "רק מנהל מערכת גלובלי ללא הגבלות יכול להתקין או להסיר תוספים בפלטפורמה מרובת פורטלים."
+
+msgid "Uninstalling this plugin may remove its data and configuration from all portals. Please confirm your choice."
+msgstr "הסרת תוסף זה עלולה למחוק את הנתונים וההגדרות שלו מכל הפורטלים. נא לאשר את בחירתך."
+
+msgid "The configuration has changed. Please reload the page."
+msgstr "ההגדרות השתנו. נא לטעון מחדש את הדף."
+
+msgid "Assigned regions"
+msgstr "אזורים שהוקצו"
+
+msgid "Back to plugin"
+msgstr "חזרה לתוסף"
+
+msgid "Invalid data"
+msgstr "נתונים לא חוקיים"
+
+msgid "Retry"
+msgstr "נסה שוב"
+
+msgid "Missing plugin parameter"
+msgstr "פרמטר תוסף חסר"
+
+msgid "Invalid plugin parameter"
+msgstr "פרמטר תוסף לא חוקי"
+
+msgid "Plugin not found"
+msgstr "התוסף לא נמצא"
+
+msgid "Cannot enable/disable an uninstalled plugin"
+msgstr "לא ניתן להפעיל/להשבית תוסף שאינו מותקן"
+
+msgid "Available variables depend on the template type, for example {username} or {email}."
+msgstr "המשתנים הזמינים תלויים בסוג התבנית, למשל {username} או {email}."
+
+msgid "Invalid date range"
+msgstr "טווח תאריכים לא חוקי"
+
+msgid "Announcement saved, but notification sending did not complete."
+msgstr "ההודעה נשמרה, אך שליחת ההתראות לא הושלמה."
+
+msgid "Check the announcement list before retrying notification sending."
+msgstr "בדוק את רשימת ההודעות לפני ניסיון חוזר לשליחת התראות."
+
+msgid "Time difference (days)"
+msgstr "הפרש זמן (ימים)"
+
+msgid "Edit notification"
+msgstr "עריכת התראה"
+
+msgid "The mailer accepted the test email. Check the destination mailbox to confirm delivery."
+msgstr "שירות הדוא\"ל קיבל את הודעת הבדיקה. בדוק את תיבת הדואר של היעד כדי לאשר מסירה."
+
+msgid "The test email could not be sent. Check the e-mail settings and server logs."
+msgstr "לא ניתן היה לשלוח את הודעת הבדיקה. בדוק את הגדרות הדוא\"ל ואת יומני השרת."
+
+msgid "Skill level profiles"
+msgstr "פרופילי רמות מיומנות"
+
+msgid "Create profiles, add levels to them, then assign a profile to each skill."
+msgstr "צור פרופילים, הוסף להם רמות, ואז הקצה פרופיל לכל מיומנות."
+
+msgid "Profile is in use."
+msgstr "הפרופיל בשימוש."
+
+msgid "This level is in use."
+msgstr "רמה זו בשימוש."
+
+msgid "Disabling a skill also disables its direct child skills."
+msgstr "השבתת מיומנות משביתה גם את מיומנויות הבת הישירות שלה."
+
+msgid "Existing relationships outside your management scope are preserved."
+msgstr "קשרים קיימים מחוץ להיקף הניהול שלך נשמרים."
+
+msgid "No skills found"
+msgstr "לא נמצאו מיומנויות"
+
+msgid "This skill form contains additional field types that still use the legacy editor."
+msgstr "טופס מיומנות זה מכיל סוגי שדות נוספים שעדיין משתמשים בעורך הישן."
+
+msgid "This skill has multiple parents. The legacy form cannot safely change them."
+msgstr "למיומנות זו יש מספר הורים. הטופס הישן אינו יכול לשנות אותם בבטחה."
+
+msgid "Skill imports require comma-separated UTF-8 CSV files. Maximum: 5 MiB and 5000 skills."
+msgstr "ייבוא מיומנויות דורש קבצי CSV בקידוד UTF-8 מופרדים בפסיקים. מקסימום: 5 MiB ו-5000 מיומנויות."
+
+msgid "Validate file"
+msgstr "אימות קובץ"
+
+msgid "Import preview"
+msgstr "תצוגה מקדימה של ייבוא"
+
+msgid "Top-level skills"
+msgstr "מיומנויות ברמה העליונה"
+
+msgid "No skills have been imported yet."
+msgstr "עדיין לא יובאו מיומנויות."
+
+msgid "CSV ID"
+msgstr "מזהה CSV"
+
+msgid "Top level"
+msgstr "רמה עליונה"
+
+msgid "CSV identifiers refer only to this file. Empty, 0 or implicit parent 1 means top level."
+msgstr "מזהי CSV מתייחסים רק לקובץ זה. ריק, 0 או הורה מרומז 1 משמעם רמה עליונה."
+
+msgid "Only id, parent_id, title (or name) and optional description are supported."
+msgstr "נתמכים רק id, parent_id, title (או name) ו-description אופציונלי."
+
+msgid "Importing the same file again creates new skills. Existing skills are not updated."
+msgstr "ייבוא אותו קובץ שוב יוצר מיומנויות חדשות. מיומנויות קיימות אינן מתעדכנות."
+
+msgid "Import these skills? Importing the same file again creates new skills."
+msgstr "לייבא מיומנויות אלה? ייבוא אותו קובץ שוב יוצר מיומנויות חדשות."
+
+msgid "Skill imports require comma-separated CSV files."
+msgstr "ייבוא מיומנויות דורש קבצי CSV מופרדים בפסיקים."
+
+msgid "Invalid skill CSV header."
+msgstr "כותרת CSV של מיומנויות לא חוקית."
+
+msgid "The import file contains too many CSV records."
+msgstr "קובץ הייבוא מכיל יותר מדי רשומות CSV."
+
+msgid "Duplicate skill ID in CSV file."
+msgstr "מזהה מיומנות כפול בקובץ CSV."
+
+msgid "Invalid skill title or description."
+msgstr "כותרת או תיאור מיומנות לא חוקיים."
+
+msgid "The import file contains more than 5000 skill records."
+msgstr "קובץ הייבוא מכיל יותר מ-5000 רשומות מיומנות."
+
+msgid "The import file contains no skills."
+msgstr "קובץ הייבוא אינו מכיל מיומנויות."
+
+msgid "Invalid CSV quoting."
+msgstr "ציטוט CSV לא חוקי."
+
+msgid "Invalid skill or parent ID in CSV file."
+msgstr "מזהה מיומנות או הורה לא חוקי בקובץ CSV."
+
+msgid "Unknown parent ID in CSV file."
+msgstr "מזהה הורה לא ידוע בקובץ CSV."
+
+msgid "The CSV contains a cycle in the skill hierarchy."
+msgstr "ה-CSV מכיל מעגל בהיררכיית המיומנויות."
+
+msgid "The file or portal has changed. Validate the file again."
+msgstr "הקובץ או הפורטל השתנו. אמת את הקובץ שוב."
+
+msgid "Skill import failed. Check the skill list before retrying."
+msgstr "ייבוא המיומנויות נכשל. בדוק את רשימת המיומנויות לפני ניסיון חוזר."
+
+msgid "Turn into a manual validation item"
+msgstr "הפוך לפריט אימות ידני"
+
+msgid "Turn into a standard document"
+msgstr "הפוך למסמך רגיל"
+
+msgid "I have completed this step"
+msgstr "השלמתי שלב זה"
+
+msgid "You have indicated that you have completed this step."
+msgstr "ציינת שהשלמת שלב זה."
+
+msgid "Highlight learners who completed a manual validation item"
+msgstr "הדגש לומדים שהשלימו פריט אימות ידני"
+
+msgid "In the list view of the assessments, highlight in yellow the learners who clicked the button of at least one manual validation item of a learning path of the course."
+msgstr "בתצוגת הרשימה של ההערכות, הדגש בצהוב את הלומדים שלחצו על הכפתור של לפחות פריט אימות ידני אחד בנתיב למידה של הקורס."
+
+msgid "Learners who validated at least one manual validation item are highlighted in yellow."
+msgstr "לומדים שאימתו לפחות פריט אימות ידני אחד מודגשים בצהוב."
+
+#: assets/vue/views/exercise/ExerciseAiAikenGeneratorView.vue
+msgid "The text of a PDF is read on the server. Scanned or protected PDFs cannot be used, and only the first pages of long PDFs are taken into account."
+msgstr "טקסט של קובץ PDF נקרא בשרת. לא ניתן להשתמש בקבצי PDF סרוקים או מוגנים, ורק העמודים הראשונים של קבצי PDF ארוכים נלקחים בחשבון."
+
+msgid "Invalid badge image"
+msgstr "תמונת תג לא חוקית"
+
+msgid "Use a PNG or JPEG image up to 1024 by 1024 pixels and 4 MiB."
+msgstr "השתמש בתמונת PNG או JPEG עד 1024 על 1024 פיקסלים ו-4 MiB."
+
+msgid "Badges recognize the skills and competencies acquired by learners and can be displayed on their profiles."
+msgstr "תגים מכירים בכישורים ובמיומנויות שרכשו הלומדים וניתן להציגם בפרופילים שלהם."
+
+msgid "No image selected"
+msgstr "לא נבחרה תמונה"
+
+msgid "Badge ready to be saved"
+msgstr "התג מוכן לשמירה"
+
+msgid "Select an image (upload or Badge Studio) to enable saving."
+msgstr "בחר תמונה (העלאה או Badge Studio) כדי לאפשר שמירה."
+
+msgid "Activities audit"
+msgstr "ביקורת פעילויות"
+
+msgid "Important activities"
+msgstr "פעילויות חשובות"
+
+msgid "Data type"
+msgstr "סוג דאטה"
+
+msgid "Reports catalog"
+msgstr "קטלוג דוחות"
+
+#: assets/vue/views/admin/ActivitiesAudit.vue
+msgid "Resource"
+msgstr "משאב"
+
+#: assets/vue/views/admin/ActivitiesAudit.vue
+msgid "Webservice"
+msgstr "שירות רשת"
+
+#: assets/vue/views/admin/ActivitiesAudit.vue
+msgid "Ambiguous cross-portal events are excluded from this report."
+msgstr "אירועים חוצי-פורטלים מעורפלים אינם נכללים בדוח זה."
+
+#: assets/vue/views/admin/ActivitiesAudit.vue
+msgid "Protected event values are omitted. Keyword search does not include protected or structured values."
+msgstr "ערכי אירועים מוגנים מושמטים. חיפוש לפי מילת מפתח אינו כולל ערכים מוגנים או מובנים."
+
+#: assets/vue/views/admin/ActivitiesAudit.vue
+msgid "IP addresses are hidden; keyword search excludes event values."
+msgstr "כתובות IP מוסתרות; חיפוש לפי מילת מפתח אינו כולל ערכי אירועים."
+
+msgid "Login attempts"
+msgstr "ניסיונות כניסה"
+
+msgid "Simple IDS"
+msgstr "IDS פשוט"
+
+msgid "Detection type"
+msgstr "סוג זיהוי"
+
+msgid "All event types"
+msgstr "כל סוגי האירועים"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Latest 100 records"
+msgstr "100 הרשומות האחרונות"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "This report contains installation-wide security records."
+msgstr "דוח זה מכיל רשומות אבטחה ברמת ההתקנה כולה."
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Request URLs, parameters and payloads are omitted to protect sensitive data."
+msgstr "כתובות URL של בקשות, פרמטרים ומטענים מושמטים כדי להגן על נתונים רגישים."
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "IP addresses are hidden."
+msgstr "כתובות IP מוסתרות."
+
+msgid "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
+msgstr "IDS מושבת כרגע. הגדר IDS_ENABLED=true בקובץ .env כדי להפעיל סריקה."
+
+msgid "Events by day (last 7 days)"
+msgstr "אירועים לפי יום (7 ימים אחרונים)"
+
+msgid "Events by type (last 30 days)"
+msgstr "אירועים לפי סוג (30 ימים אחרונים)"
+
+msgid "Top attacking IPs (last 30 days)"
+msgstr "כתובות IP תוקפות מובילות (30 ימים אחרונים)"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Attempts by day (last 7 days)"
+msgstr "ניסיונות לפי יום (7 הימים האחרונים)"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Failed attempts by month (last 12 months)"
+msgstr "ניסיונות כושלים לפי חודש (12 החודשים האחרונים)"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Success vs failed (last 30 days)"
+msgstr "הצלחה מול כישלון (30 הימים האחרונים)"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Attempts by hour (last 7 days)"
+msgstr "ניסיונות לפי שעה (7 הימים האחרונים)"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Top IPs (last 30 days)"
+msgstr "כתובות IP מובילות (30 הימים האחרונים)"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Unique IPs per day (last 30 days)"
+msgstr "כתובות IP ייחודיות ליום (30 הימים האחרונים)"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Failed attempts"
+msgstr "ניסיונות כושלים"
+
+msgid "Failed"
+msgstr "נכשל"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Unique IPs"
+msgstr "כתובות IP ייחודיות"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Failed login attempts"
+msgstr "ניסיונות התחברות כושלים"
+
+msgid "Anonymize this account? Personal data will be changed irreversibly."
+msgstr "למחוק ללא זיהוי חשבון זה? הנתונים האישיים ישונו באופן בלתי הפיך."
+
+msgid "Delete this account? The account will be marked as deleted, not permanently erased."
+msgstr "למחוק חשבון זה? החשבון יסומן כמחוק, ולא יימחק לצמיתות."
+
+msgid "Remove legal agreement"
+msgstr "הסר הסכם משפטי"
+
+msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
+msgstr "להסיר את ההסכם המשפטי ואת בקשת הביטול שלו? בקשות הסרת חשבון אחרות יישמרו."
+
+msgid "Request type"
+msgstr "סוג בקשה"
+
+msgid "Requests for users shared with other portals are restricted to global administrators."
+msgstr "בקשות עבור משתמשים משותפים עם פורטלים אחרים מוגבלות למנהלים גלובליים."
+
+msgid "Right to be forgotten"
+msgstr "הזכות להישכח"
+
+msgid "The request could not be processed. It may have changed or the action may be restricted."
+msgstr "לא ניתן היה לעבד את הבקשה. ייתכן שהיא השתנתה או שהפעולה מוגבלת."
+
+msgid "User consent list"
+msgstr "רשימת הסכמות משתמש"
+
+msgid "%count% file(s) could not be read (permissions) and were skipped."
+msgstr "%count% קובץ/ים לא ניתן/ו לקריאה (הרשאות) ולכן דולג/ו."
+
+msgid "A full scan can take several minutes."
+msgstr "סריקה מלאה עשויה להימשך מספר דקות."
+
+msgid "A previous scan (started at %date%) was interrupted before it finished — the process is no longer running. You can safely start a new one."
+msgstr "סריקה קודמת (החלה ב־%date%) הופסקה לפני שהסתיימה — התהליך אינו פעיל עוד. ניתן להתחיל סריקה חדשה בבטחה."
+
+msgid "A scan is currently running (started at %date%). A full scan can take several minutes; this page can be safely reloaded to check progress."
+msgstr "סריקה מתבצעת כעת (החלה ב־%date%). סריקה מלאה עשויה להימשך מספר דקות; ניתן לטעון מחדש את הדף בבטחה כדי לבדוק את ההתקדמות."
+
+msgid "Alert history"
+msgstr "היסטוריית התראות"
+
+msgid "Alerting is currently paused for maintenance. It will automatically resume at %date%."
+msgstr "התראות מושהות כעת לצורכי תחזוקה. הן יחודשו אוטומטית ב-%date%."
+
+msgid "Are you sure you want to reset the selected users passwords?"
+msgstr "האם אתה בטוח שברצונך לאפס את סיסמאות המשתמשים שנבחרו?"
+
+msgid "CEF log"
+msgstr "יומן CEF"
+
+msgid "Check the current report before retrying this operation."
+msgstr "בדוק את הדוח הנוכחי לפני ניסיון חוזר של פעולה זו."
+
+msgid "Commonly used password detected"
+msgstr "זוהתה סיסמה נפוצה"
+
+msgid "Currently processing"
+msgstr "מעבד כעת"
+
+msgid "E-mail settings need to be configured"
+msgstr "יש להגדיר את הגדרות הדוא\"ל"
+
+msgid "Establish new baseline"
+msgstr "הקם קו בסיס חדש"
+
+msgid "Every scan that found something, kept even after the drift is resolved or a new baseline is established — unlike the report above, a clean scan or a rebaseline never clears this."
+msgstr "כל סריקה שמצאה משהו נשמרת גם לאחר פתרון הסטייה או קביעת בסיס חדש — בניגוד לדוח לעיל, סריקה נקייה או איפוס בסיס אינם מוחקים אותה לעולם."
+
+msgid "File integrity"
+msgstr "שלמות קבצים"
+
+msgid "Files scanned"
+msgstr "קבצים שנסרקו"
+
+msgid "Forced password reset"
+msgstr "איפוס סיסמה כפוי"
+
+msgid "Git remote changed"
+msgstr "ה־Git המרוחק שונה"
+
+msgid "Invalid user IDs."
+msgstr "מזהי משתמש לא חוקיים."
+
+msgid "Last scan"
+msgstr "סריקה אחרונה"
+
+msgid "Leave this field empty to scan all active users."
+msgstr "השאר שדה זה ריק כדי לסרוק את כל המשתמשים הפעילים."
+
+msgid "No alert has been recorded yet."
+msgstr "טרם נרשמה התראה."
+
+msgid "No baseline existed yet: this scan established one. Changes will be reported starting from the next scan."
+msgstr "טרם נוצר קו בסיס: סריקה זו הקימה אחד. שינויים ידווחו החל מהסריקה הבאה."
+
+msgid "No baseline exists yet. The first scan will establish one."
+msgstr "עדיין אין קו בסיס. הסריקה הראשונה תקים אחד."
+
+msgid "No changes detected since the baseline."
+msgstr "לא זוהו שינויים מאז קו הבסיס."
+
+msgid "No scan has run yet. Run one from here, or from the command line with app:file-integrity:scan."
+msgstr "טרם בוצעה סריקה. ניתן להפעיל סריקה מכאן או משורת הפקודה עם app:file-integrity:scan."
+
+msgid "Password strength checker"
+msgstr "בודק חוזק סיסמה"
+
+msgid "Password to confirm pausing alerts"
+msgstr "סיסמה לאישור השהיית התראות"
+
+msgid "Password to confirm the new baseline"
+msgstr "סיסמה לאישור קו הבסיס החדש"
+
+msgid "Pause alerting for 1 hour (for maintenance)"
+msgstr "השהה התראות למשך שעה אחת (לתחזוקה)"
+
+msgid "Pause for 1 hour"
+msgstr "השהה למשך שעה אחת"
+
+msgid "Permissions changed"
+msgstr "הרשאות שונו"
+
+msgid "Request password change"
+msgstr "בקש שינוי סיסמה"
+
+msgid "Run a new scan"
+msgstr "הפעל סריקה חדשה"
+
+msgid "Run a scan now"
+msgstr "הפעל סריקה כעת"
+
+msgid "Run password strength scan"
+msgstr "הפעל סריקת חוזק סיסמאות"
+
+msgid "Scanning passwords..."
+msgstr "סורק סיסמאות..."
+
+msgid "Schedule the scan from a system crontab, for example"
+msgstr "תזמן את הסריקה מ-crontab של המערכת, לדוגמה"
+
+msgid "Some users were skipped or the operation failed."
+msgstr "חלק מהמשתמשים דולגו או שהפעולה נכשלה."
+
+msgid "Stop"
+msgstr "עצור"
+
+msgid "The Git remote configuration (.git/config) has changed. Verify this was expected."
+msgstr "הגדרת ה-Git המרוחקת (.git\/config) השתנתה. יש לוודא ששינוי זה צפוי."
+
+msgid "The scan stopped early because a subdirectory could not be read (check file permissions). Results below may be partial."
+msgstr "הסריקה הופסקה מוקדם מכיוון שלא ניתן לקרוא תיקיית משנה (בדוק הרשאות קבצים). התוצאות להלן עשויות להיות חלקיות."
+
+msgid "This entry was truncated at capture time; see the CEF log for the complete list."
+msgstr "רשומה זו קוצרה בזמן הלכידה; ראה את יומן ה־CEF לרשימה המלאה."
+
+msgid "This report compares the installed files (everything except var/ and .git/, though .git/config is still watched to catch a hijacked remote) against a trusted baseline, to detect unexpected additions, modifications or deletions."
+msgstr "דוח זה משווה את הקבצים המותקנים (הכולל את כל התיקיות למעט var\/ ו-.git\/, אם כי .git\/config עדיין נצפה כדי לזהות שליטה מרוחקת שנחטפה) מול קו בסיס מהימן, כדי לזהות הוספות, שינויים או מחיקות בלתי צפויות."
+
+msgid "This report lists active users whose current password matches a list of commonly used passwords. The password itself is never displayed."
+msgstr "דוח זה מציג משתמשים פעילים שסיסמתם הנוכחית תואמת לרשימת סיסמאות נפוצות. הסיסמה עצמה אינה מוצגת לעולם."
+
+msgid "This scan can take time because every active user password has to be checked against a list of commonly used passwords. Passwords are never displayed."
+msgstr "הסריקה עשויה להימשך זמן רב מכיוון שיש לבדוק את סיסמת כל משתמש פעיל מול רשימת סיסמאות נפוצות. הסיסמאות אינן מוצגות לעולם."
+
+msgid "This will trust every current file as correct, including any unreviewed change. Continue?"
+msgstr "פעולה זו תסמוך על כל קובץ נוכחי כתקין, כולל כל שינוי שלא נסקר. להמשיך?"
+
+msgid "User IDs to scan"
+msgstr "מזהי משתמשים לסריקה"
+
+msgid "Users with commonly used passwords found"
+msgstr "נמצאו משתמשים עם סיסמאות נפוצות"
+
+msgid "Users with commonly used passwords found so far"
+msgstr "משתמשים עם סיסמאות נפוצות שנמצאו עד כה"
+
+msgid "Verified users"
+msgstr "משתמשים שאומתו"
+
+msgid "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator."
+msgstr "ניתן לעיין בדוח האחרון להלן. הפעלת סריקה, השהיית התראות או הקמת קו בסיס חדש דורשת מנהל מערכת גלובלי."
+
+msgid "files"
+msgstr "קבצים"
+
+msgid "Acronym"
+msgstr "ראשי תיבות"
+
+msgid "The sum of all values must be 100"
+msgstr "הסכום של כל הערכים חייב להיות 100"
+
+msgid "This grading model is in use."
+msgstr "מודל הציון הזה נמצא בשימוש."
+
+msgid "AI recommendations and change history"
+msgstr "המלצות בינה מלאכותית והיסטוריית שינויים"
+
+msgid "Actionable recommendations"
+msgstr "המלצות ליישום"
+
+msgid "Apply recommendations"
+msgstr "החלת המלצות"
+
+msgid "Compare document versions"
+msgstr "השוואת גרסאות מסמך"
+
+msgid "Content analyzer"
+msgstr "מנתח תוכן"
+
+msgid "Course analyzer"
+msgstr "מנתח קורס"
+
+msgid "Document not found."
+msgstr "המסמך לא נמצא."
+
+msgid "Explicit confirmation is required."
+msgstr "נדרש אישור מפורש."
+
+msgid "Generate preview"
+msgstr "יצירת תצוגה מקדימה"
+
+msgid "Generating a preview sends the complete document to the configured AI provider. The original is not modified until you confirm."
+msgstr "יצירת תצוגה מקדימה שולחת את המסמך המלא לספק הבינה המלאכותית שהוגדר. המקור אינו משתנה עד לאישורך."
+
+msgid "HTML source"
+msgstr "מקור HTML"
+
+msgid "I confirm that I want to restore the original version."
+msgstr "אני מאשר/ת שאני רוצה לשחזר את הגרסה המקורית."
+
+msgid "I have reviewed the proposed changes and confirm that I want to update this document."
+msgstr "עיינתי בשינויים המוצעים ואני מאשר/ת שאני רוצה לעדכן מסמך זה."
+
+msgid "Invalid recommendation selection."
+msgstr "בחירת המלצות לא חוקית."
+
+msgid "Invalid request parameters."
+msgstr "פרמטרי בקשה לא חוקיים."
+
+msgid "Multilingual HTML documents are not supported by AI editing."
+msgstr "מסמכי HTML רב־לשוניים אינם נתמכים בעריכה באמצעות בינה מלאכותית."
+
+msgid "Next"
+msgstr "הבא"
+
+msgid "No actionable recommendations or document changes found."
+msgstr "לא נמצאו המלצות ליישום או שינויים במסמך."
+
+msgid "No valid AI text provider is configured."
+msgstr "לא הוגדר ספק טקסט תקין של בינה מלאכותית."
+
+msgid "Only documents with a single stored file can be modified."
+msgstr "ניתן לשנות רק מסמכים עם קובץ מאוחסן יחיד."
+
+msgid "Only standalone editable HTML files without alternative formats can be modified."
+msgstr "ניתן לשנות רק קובצי HTML עצמאיים הניתנים לעריכה ללא פורמטים חלופיים."
+
+msgid "Pagination"
+msgstr "עימוד"
+
+msgid "Pending review"
+msgstr "ממתין לבדיקה"
+
+msgid "Preview available"
+msgstr "תצוגה מקדימה זמינה"
+
+msgid "Previous"
+msgstr "קודם"
+
+msgid "Restore original version"
+msgstr "שחזור הגרסה המקורית"
+
+msgid "Restored"
+msgstr "שוחזר"
+
+msgid "Review AI document changes"
+msgstr "בדיקת שינויי מסמך של בינה מלאכותית"
+
+msgid "Review recommendations"
+msgstr "בדיקת המלצות"
+
+msgid "Review recommendations from your analyses and the document changes you have approved."
+msgstr "עיין בהמלצות מהניתוחים שלך ובשינויי המסמך שאישרת."
+
+msgid "Review the complete text and HTML source of both versions. Check that links, images and unrelated content are preserved."
+msgstr "עיין בטקסט המלא ובמקור ה־HTML של שתי הגרסאות. ודא שקישורים, תמונות ותוכן שאינו קשור נשמרים."
+
+msgid "Select at least one recommendation."
+msgstr "בחר לפחות המלצה אחת."
+
+msgid "Selected recommendations"
+msgstr "המלצות שנבחרו"
+
+msgid "Session"
+msgstr "מושב"
+
+msgid "Status"
+msgstr "סטטוס"
+
+msgid "The AI analysis could not be completed."
+msgstr "לא ניתן היה להשלים את ניתוח הבינה המלאכותית."
+
+msgid "The AI did not propose any document changes."
+msgstr "הבינה המלאכותית לא הציעה שינויים במסמך."
+
+msgid "The HTML document is empty, too large or not valid UTF-8."
+msgstr "מסמך ה־HTML ריק, גדול מדי או אינו UTF-8 תקין."
+
+msgid "The HTML document is too large for AI editing."
+msgstr "מסמך ה־HTML גדול מדי לעריכה באמצעות בינה מלאכותית."
+
+msgid "The analysis completed, but the actionable recommendations could not be saved."
+msgstr "הניתוח הושלם, אך לא ניתן היה לשמור את ההמלצות ליישום."
+
+msgid "The document has been replaced. Run a new analysis."
+msgstr "המסמך הוחלף. הפעל ניתוח חדש."
+
+msgid "The document has changed since the analysis. Run a new analysis before editing it."
+msgstr "המסמך השתנה מאז הניתוח. הפעל ניתוח חדש לפני עריכתו."
+
+msgid "The document is no longer eligible for AI editing."
+msgstr "המסמך אינו כשיר עוד לעריכה באמצעות בינה מלאכותית."
+
+msgid "The operation could not be completed. Check the document and its history before trying again."
+msgstr "לא ניתן היה להשלים את הפעולה. בדוק את המסמך ואת ההיסטוריה שלו לפני ניסיון חוזר."
+
+msgid "The proposed HTML contains new external URLs or removes existing images. Generate another preview."
+msgstr "קוד ה־HTML המוצע מכיל כתובות URL חיצוניות חדשות או מסיר תמונות קיימות. צור תצוגה מקדימה נוספת."
+
+msgid "The proposed HTML is empty or too large after sanitization."
+msgstr "ה־HTML המוצע ריק או גדול מדי לאחר ניקוי."
+
+msgid "The proposed HTML is empty, too large or invalid."
+msgstr "ה־HTML המוצע ריק, גדול מדי או לא תקין."
+
+msgid "The recommendation has changed. Reload the page."
+msgstr "ההמלצה השתנתה. טען מחדש את הדף."
+
+msgid "The stored document could not be read."
+msgstr "לא ניתן היה לקרוא את המסמך השמור."
+
+msgid "This AI feature is not enabled for this course."
+msgstr "תכונת הבינה המלאכותית אינה מופעלת בקורס זה."
+
+msgid "Unsupported file type. Only PDF, TXT and HTML are supported."
+msgstr "סוג קובץ שאינו נתמך. נתמכים רק PDF, TXT ו־HTML."
+
+msgid "Your AI token limit has been reached."
+msgstr "הגעת למגבלת אסימוני הבינה המלאכותית שלך."
+
+msgid "Original document"
+msgstr "מסמך מקורי"
+
+msgid "Proposed document"
+msgstr "מסמך מוצע"
+
+msgid "Open document"
+msgstr "פתח מסמך"
+
+msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
+msgstr "הניתוח הגיע למגבלה המוגדרת של %limit% מסמכים עצמאיים. ייתכן שמסמכים אחרים לא נכללו."
+
+msgid "No compatible AI providers available for this file type."
+msgstr "אין ספקי בינה מלאכותית תואמים לסוג קובץ זה."
+
+msgid "Mode: PDF (document processing)"
+msgstr "מצב: PDF (עיבוד מסמכים)"
+
+msgid "Mode: TXT (text processing)"
+msgstr "מצב: TXT (עיבוד טקסט)"
+
+msgid "Write your question for the AI..."
+msgstr "כתוב את שאלתך לבינה המלאכותית..."
+
+msgid "Navigation"
+msgstr "ניווט"
+
+msgid "Documents"
+msgstr "מסמכים"
+
+msgid "AI analyzer"
+msgstr "מנתח AI"
+
+msgid "Course homepage"
+msgstr "דף הבית של הקורס"
+
+msgid "In progress"
+msgstr "בתהליך"
+
+msgid "Added"
+msgstr "התווסף"
+
+msgid "Removed"
+msgstr "הוסר"
+
+msgid "Mode: unsupported"
+msgstr "מצב: לא נתמך"
+
+msgid "AI provider"
+msgstr "ספק AI"
+
+msgid "Prompt"
+msgstr "הנחיה"
+
+msgid "Answer"
+msgstr "תשובה"
+
+msgid "Student linking requests"
+msgstr "בקשות קישור של סטודנטים"
+
+msgid "Linked to student"
+msgstr "מקושר לתלמיד"
+
+msgid "Student linking request accepted"
+msgstr "בקשת קישור סטודנט התקבלה"
+
+msgid "Student linking request rejected"
+msgstr "בקשת קישור לתלמיד נדחתה"
+
+msgid "Student link removed"
+msgstr "קישור סטודנט הוסר"
+
+msgid "This student linking request is no longer available."
+msgstr "בקשת קישור הסטודנט אינה זמינה עוד."
+
+msgid "This student is already linked to the Human Resources Manager."
+msgstr "סטודנט זה כבר מקושר למנהל משאבי האנוש."
+
+msgid "Request linking to student"
+msgstr "בקש קישור לתלמיד"
+
+msgid "Request linking with student"
+msgstr "בקש קישור עם תלמיד"
+
+msgid "Link me to student"
+msgstr "קשר אותי לתלמיד"
+
+msgid "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request."
+msgstr "אנא בחר את התלמיד שאליו ברצונך לבקש קישור, כדי שמנהלי המערכת יוכלו לבדוק ולאשר את בקשתך. אנא שים לב שהליכים ניהוליים נאותים היו צריכים לפעול תחילה כדי להבטיח שהמנהל יוכל לקבל את בקשתך באופן חוקי."
+
+msgid "Linking request added"
+msgstr "נוספה בקשת קישור"
+
+msgid "No new linking requests were needed."
+msgstr "לא נדרשו בקשות קישור חדשות."
+
+msgid "Select no more than 100 students at a time."
+msgstr "בחר לא יותר מ־100 סטודנטים בכל פעם."
+
+msgid "Report role matrix"
+msgstr "דוח מטריצת תפקידים"
+
+msgid "Report permission categories"
+msgstr "דוח קטגוריות הרשאות"
+
+msgid "Permission"
+msgstr "הרשאה"
+
+msgid "Canonical URL"
+msgstr "כתובת URL קנונית"
+
+msgid "Legacy URL"
+msgstr "כתובת URL מדור קודם"
+
+msgid "Permission category"
+msgstr "קטגוריית הרשאה"
+
+msgid "Teachers time report"
+msgstr "דוח זמן של המורים"
+
+msgid "Excel export"
+msgstr "ייצוא לאקסל"
+
+msgid "Invalid date range."
+msgstr "טווח תאריכים לא תקין."
+
+msgid "Time spent between %s and %s"
+msgstr "זמן שהוקדש בין %s ל-%s"
+
+msgid "Time report including all courses and sessions, by teacher"
+msgstr "דוח שעות כולל כל הקורסים והמפגשים, לפי מורה"
+
+msgid "Time report for course %s"
+msgstr "דוח זמן עבור הקורס %s"
+
+msgid "Time report for session %s"
+msgstr "דוח זמן עבור הפגישה %s"
+
+msgid "Time report for teacher %s"
+msgstr "דוח זמן למורה %s"
+
+msgid "Tutor"
+msgstr "מדריך"
+
+msgid "Total time"
+msgstr "סך הכל זמן"
+
+msgid "Code"
+msgstr "מזהה"
+
+msgid "Tutor name"
+msgstr "שם המדריך"
+
+msgid "Time spent in portal"
+msgstr "זמן שהייה בפורטל"
+
+msgid "First login in platform"
+msgstr "כניסה ראשונה לפלטפורמה"
+
+msgid "Latest login in platform"
+msgstr "כניסה אחרונה לפלטפורמה"
+
+msgid "Number of students"
+msgstr "מספר סטודנטים"
+
+msgid "Number of works"
+msgstr "מספר יצירות"
+
+msgid "Last work"
+msgstr "עבודה אחרונה"
+
+msgid "h"
+msgstr "ש"
+
+msgid "Access denied"
+msgstr "גישה נדחתה"
+
+msgid "Add"
+msgstr "הוסף"
+
+msgid "An error occurred. Please try again."
+msgstr "אירעה שגיאה. נסה שוב."
+
+msgid "Back"
+msgstr "חזרה"
+
+msgid "Cancel"
+msgstr "ביטול"
+
+msgid "Category exists"
+msgstr "קיימת קטגוריה"
+
+msgid "Check the gradebook and its dependencies."
+msgstr "בדוק את גיליון הציונים ואת התלויות שלו."
+
+msgid "Course"
+msgstr "קורס"
+
+msgid "Course list"
+msgstr "רשימת קורסים"
+
+msgid "Depends on assessments"
+msgstr "תלוי בהערכות"
+
+msgid "Detail"
+msgstr "פרט"
+
+msgid "Edit"
+msgstr "ערוך"
+
+msgid "Gradebooks"
+msgstr "פנקסי ציונים"
+
+msgid "Loading"
+msgstr "טוען"
+
+msgid "Mandatory courses"
+msgstr "קורסים חובה"
+
+msgid "Minimum number of assessments to validate"
+msgstr "מספר מינימלי של הערכות לאימות"
+
+msgid "Name"
+msgstr "שם"
+
+msgid "Name or course code"
+msgstr "שם או קוד קורס"
+
+msgid "No"
+msgstr "לא"
+
+msgid "No results found"
+msgstr "לא נמצאו תוצאות"
+
+msgid "Not found"
+msgstr "לא נמצא"
+
+msgid "Number of assessments to validate in dependencies"
+msgstr "מספר הערכות לאימות בתלות"
+
+msgid "Other courses"
+msgstr "קורסים אחרים"
+
+msgid "Other courses passed"
+msgstr "קורסים אחרים שעברו"
+
+msgid "Passed"
+msgstr "עבר"
+
+msgid "Reset"
+msgstr "אתחול"
+
+msgid "Save"
+msgstr "שמור"
+
+msgid "Search"
+msgstr "חיפוש"
+
+msgid "The required number exceeds the selected dependencies."
+msgstr "המספר הנדרש עולה על התלויות שנבחרו."
+
+msgid "This gradebook has no dependency"
+msgstr "לספר הציונים הזה אין תלות"
+
+msgid "Update successful"
+msgstr "העדכון הצליח"
+
+msgid "Users"
+msgstr "משתמשים"
+
+msgid "Weight"
+msgstr "משקל"
+
+msgid "Yes"
+msgstr "כן"
+
+msgid "Special exports"
+msgstr "ייצוא מיוחד"
+
+msgid "Special create full backup"
+msgstr "יצירת גיבוי מלא מיוחד"
+
+msgid "Special let me select items"
+msgstr "תן לי לבחור פריטים מיוחדים"
+
+msgid "This is a very heavy operation. Run it outside normal usage hours."
+msgstr "זו פעולה כבדה מאוד. הפעל אותה מחוץ לשעות השימוש הרגילות."
+
+msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
+msgstr "מסמכים שהם טיוטות (לא פורסמו) נכללים בייצוא: שם הקובץ שלהם מסתיים ב־(#) לפני הסיומת."
+
+msgid "Selecting a session also includes the base course documents."
+msgstr "בחירת מפגש כוללת גם את מסמכי קורס הבסיס."
+
+msgid "No documents to export."
+msgstr "אין מסמכים לייצוא."
+
+msgid "Create a backup"
+msgstr "צור גיבוי"
+
+msgid "Partial score: some answers have not been reviewed yet."
+msgstr "ציון חלקי: חלק מהתשובות עדיין לא נבדקו."
+
+msgid "All answers to this question have a score."
+msgstr "לכל התשובות לשאלה זו יש ציון."
+
+msgid "Attempt ID"
+msgstr "מזהה ניסיון"
+
+msgid "Attempt moved to recycle bin"
+msgstr "הניסיון הועבר לסל המיחזור"
+
+msgid "Attempt restored"
+msgstr "הניסיון שוחזר"
+
+msgid "Could not load recycle bin"
+msgstr "לא ניתן היה לטעון את סל המיחזור"
+
+msgid "Could not load the answers to grade"
+msgstr "לא ניתן היה לטעון את התשובות לציון"
+
+msgid "Could not restore attempt"
+msgstr "לא ניתן היה לשחזר את הניסיון"
+
+msgid "Deleted at"
+msgstr "נמחק ב־"
+
+msgid "Deleted exercise attempts can be restored with their saved answers."
+msgstr "ניתן לשחזר ניסיונות תרגיל שנמחקו יחד עם התשובות השמורות שלהם."
+
+msgid "Full review"
+msgstr "סקירה מלאה"
+
+msgid "Grade by question"
+msgstr "ציון לפי שאלה"
+
+msgid "Hot Potatoes"
+msgstr "Hot Potatoes"
+
+msgid "No answer to this question yet."
+msgstr "עדיין אין תשובה לשאלה זו."
+
+msgid "Not scored yet"
+msgstr "עדיין לא נבדק"
+
+msgid "Only answers not scored yet"
+msgstr "רק תשובות שטרם נבדקו"
+
+msgid "Open the full review to see this answer."
+msgstr "פתח את הסקירה המלאה כדי לראות תשובה זו."
+
+msgid "Recycle bin"
+msgstr "סל מיחזור"
+
+msgid "Restore this exercise attempt?"
+msgstr "לשחזר את ניסיון התרגיל הזה?"
+
+msgid "Save score"
+msgstr "שמירת ציון"
+
+msgid "Score saved"
+msgstr "הציון נשמר"
+
+msgid "Scores saved here only update the answer and the attempt total. Learners are not notified and the attempts stay pending until you validate the full review."
+msgstr "ציונים שנשמרים כאן מעדכנים רק את התשובה ואת סך הניסיון. הלומדים אינם מקבלים התראה והניסיונות נשארים ממתינים עד שתאמתו את הבדיקה המלאה."
+
+msgid "Submission date"
+msgstr "תאריך הגשה"
+
+msgid "Submitted on"
+msgstr "הוגש ב־"
+
+msgid "This exercise has no question to grade manually."
+msgstr "בתרגיל זה אין שאלה לציון ידני."
+
+msgid "This exercise is locked by gradebook."
+msgstr "תרגיל זה נעול על ידי ספר הציונים."
+
+msgid "Assign users to URLs from CSV"
+msgstr "הקצה משתמשים לכתובות URL מקובץ CSV"
+
+msgid "Remove users from URLs with a CSV file"
+msgstr "הסר משתמשים מכתובות URL באמצעות קובץ CSV"
+
+msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
+msgstr "העלו קובץ CSV עם שתי עמודות: שם משתמש וכתובת URL. כל כתובת URL חייבת להתחיל ב־https:// ולהסתיים ב־/. משימות קיימות לא יוסרו."
+
+msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Only existing assignments will be removed."
+msgstr "העלו קובץ CSV עם שתי עמודות: שם משתמש וכתובת URL. כל כתובת URL חייבת להתחיל ב־https:// ולהסתיים ב־/. רק משימות קיימות יוסרו."
+
+msgid "Are you sure you want to remove users from URLs in batch?"
+msgstr "האם אתם בטוחים שברצונכם להסיר משתמשים מכתובות URL באופן מרוכז?"
+
+msgid "Import report"
+msgstr "דוח ייבוא"
+
+msgid "Multiple access URL"
+msgstr "כתובת URL לגישה מרובה"
+
+msgid "Line %s: empty fields."
+msgstr "שורה %s: שדות ריקים."
+
+msgid "Line %s: invalid format. Two columns expected."
+msgstr "שורה %s: פורמט לא תקין. צפויות שתי עמודות."
+
+msgid "Line %s: missing username or URL."
+msgstr "שורה %s: חסרים שם משתמש או כתובת URL."
+
+msgid "Line %s: no relation found between user and URL."
+msgstr "שורה %s: לא נמצא קשר בין המשתמש לכתובת ה־URL."
+
+msgid "Line %s: URL '%s' not found."
+msgstr "שורה %s: כתובת ה־URL '%s' לא נמצאה."
+
+msgid "Line %s: user '%s' is already assigned to '%s'."
+msgstr "שורה %s: המשתמש '%s' כבר משויך ל־'%s'."
+
+msgid "Line %s: user '%s' not found."
+msgstr "שורה %s: המשתמש '%s' לא נמצא."
+
+msgid "Line %s: user '%s' removed from '%s'."
+msgstr "שורה %s: המשתמש '%s' הוסר מ־'%s'."
+
+msgid "Line %s: user '%s' successfully assigned to '%s'."
+msgstr "שורה %s: המשתמש '%s' שויך בהצלחה ל־'%s'."
+
+msgid "Slack"
+msgstr "Slack"
+
+msgid "Slack channel"
+msgstr "ערוץ Slack"
+
+msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
+msgstr "מזהה ערוץ (למשל C0123456789) להתראות של קורס זה. השאר ריק כדי להשתמש בערוץ הפלטפורמה. הזמן תחילה את אפליקציית Slack לערוץ."
+
+msgid "this password  is too simple. Use a pass like this"
+msgstr "סיסמה זו פשוטה מדי. השתמש בכרטיס כזה"
+
+msgid "This version will be restored. The current content stays in the history."
+msgstr "גרסה זו תשוחזר. התוכן הנוכחי יישאר בהיסטוריה."
+
+msgid "The content has changed. Reload the page and try again."
+msgstr "התוכן השתנה. טען מחדש את הדף ונסה שוב."
+
+msgid "Only HTML documents keep versions, from their first change on."
+msgstr "רק מסמכי HTML שומרים גרסאות, מהשינוי הראשון שלהם ואילך."
+
+msgid "Initial content"
+msgstr "תוכן ראשוני"
+
+msgid "Resources with changes to their title or content. Only the text is kept: dates, settings and the work of the learners are not included."
+msgstr "משאבים עם שינויים בכותרת או בתוכן. נשמר רק הטקסט: תאריכים, הגדרות ועבודת הלומדים אינם כלולים."
+
+msgid "Assign courses to URLs from CSV"
+msgstr "שיוך קורסים לכתובות URL מקובץ CSV"
+
+msgid "Remove courses from URLs with a CSV file"
+msgstr "הסרת קורסים מכתובות URL באמצעות קובץ CSV"
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
+msgstr "העלה קובץ CSV עם שתי עמודות: code ו-url. כל url חייב להתחיל ב-https:// ולהסתיים ב-/. שיוכים קיימים לא יוסרו."
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Only existing assignments will be removed."
+msgstr "העלה קובץ CSV עם שתי עמודות: code ו-url. כל url חייב להתחיל ב-https:// ולהסתיים ב-/. רק שיוכים קיימים יוסרו."
+
+msgid "Are you sure you want to remove courses from URLs in batch?"
+msgstr "האם אתה בטוח שברצונך להסיר קורסים מכתובות URL באופן מרוכז?"
+
+msgid "Back to course assignment page"
+msgstr "חזרה לדף שיוך הקורסים"
+
+msgid "Remove courses"
+msgstr "הסרת קורסים"
+
+msgid "Line %s: missing course code or URL."
+msgstr "שורה %s: חסר קוד קורס או כתובת URL."
+
+msgid "Line %s: course '%s' not found."
+msgstr "שורה %s: הקורס '%s' לא נמצא."
+
+msgid "Line %s: course '%s' is already assigned to '%s'."
+msgstr "שורה %s: הקורס '%s' כבר משויך ל-'%s'."
+
+msgid "Line %s: course '%s' successfully assigned to '%s'."
+msgstr "שורה %s: הקורס '%s' שויך בהצלחה ל-'%s'."
+
+msgid "Line %s: course '%s' removed from '%s'."
+msgstr "שורה %s: הקורס '%s' הוסר מ-'%s'."
+
+msgid "Line %s: no relation found between course and URL."
+msgstr "שורה %s: לא נמצא קשר בין הקורס לכתובת ה-URL."
+
+msgid "Number of terms"
+msgstr "מספר מונחים"
+
+msgid "Result (edit before import)"
+msgstr "תוצאה (ערוך לפני הייבוא)"
+
+msgid "Detected terms: %s"
+msgstr "מונחים שזוהו: %s"
+
+msgid "Restore default prompt"
+msgstr "שחזור הנחיה ברירת מחדל"
+
+msgid "Errors"
+msgstr "שגיאות"
+
+msgid "Terms"
+msgstr "מונחים"
+
+msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
+msgstr "צור הצעות למילון מונחים באמצעות בינה מלאכותית, סקור/ערוך את התוצאה, ואז ייבא אותה למילון המונחים של הקורס."
+
+msgid "Display users' online status"
+msgstr "הצגת מצב החיבור של משתמשים"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "מי יכול לראות את רשימת המשתמשים המחוברים. עם האפשרות \"לא\", משתמשים רואים רק את מצב החיבור של החברים ואנשי הקשר שלהם בצ'אט."

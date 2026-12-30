@@ -7,13 +7,14 @@ declare(strict_types=1);
 namespace Chamilo\LtiBundle\Util;
 
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\LtiBundle\Entity\ExternalTool;
 use OAuthConsumer;
 use OAuthRequest;
 use OAuthSignatureMethod_HMAC_SHA1;
 use URLify;
-use UserManager;
 
 use const PHP_URL_QUERY;
 
@@ -21,8 +22,11 @@ class Utils
 {
     private SettingsManager $settingsManager;
 
-    public function __construct(SettingsManager $settingsManager)
-    {
+    public function __construct(
+        SettingsManager $settingsManager,
+        private readonly UserRepository $userRepository,
+        private readonly AccessUrlHelper $accessUrlHelper,
+    ) {
         $this->settingsManager = $settingsManager;
     }
 
@@ -88,11 +92,15 @@ class Utils
             return '';
         }
 
-        $followedUsers = UserManager::get_users_followed_by_hrm($currentUser->getId());
+        $followedUsers = $this->userRepository->getUsersFollowedByHrm(
+            (int) $currentUser->getId(),
+            $this->accessUrlHelper->getCurrentId(),
+            true
+        );
         $scope = [];
 
-        foreach ($followedUsers as $userInfo) {
-            $scope[] = $this->generateToolUserId($userInfo['user_id']);
+        foreach ($followedUsers as $followedUser) {
+            $scope[] = $this->generateToolUserId($followedUser->getId());
         }
 
         return implode(',', $scope);

@@ -533,12 +533,12 @@ final class TrackingCoachCharacterizationTest extends KernelTestCase
     }
 
     /**
-     * A student publication; $parentId null makes it an assignment (folder), otherwise it is a submission.
+     * An assignment; $parentId null makes it an assignment (folder), otherwise it is a submission.
      */
     private function work(int $userId, int $courseId, ?int $sessionId = null, ?int $parentId = null, int $active = 1, bool $linked = true): int
     {
         $this->conn->executeStatement(
-            "INSERT INTO c_student_publication (parent_id, user_id, title, active, post_group_id, filetype, has_properties,
+            "INSERT INTO c_assignment (parent_id, user_id, title, active, post_group_id, filetype, has_properties,
                 qualification, qualificator_id, weight, allow_text_assignment, contains_file, document_id, resource_node_id)
              VALUES (?, ?, 'tc_work', ?, 0, 'file', 0, 0, 0, 0, 0, 0, 0, ?)",
             [$parentId, $userId, $active, $node = $this->node(6, 'tc_work', $userId)]
@@ -794,12 +794,12 @@ final class TrackingCoachCharacterizationTest extends KernelTestCase
         $this->assertSame([1, 0, 0, 0], $delta($count(null, $g), $groupCtx));
     }
 
-    public function testStudentPublicationCountsOnlyCountPublishedLinkedItems(): void
+    public function testAssignmentCountsOnlyCountPublishedLinkedItems(): void
     {
         $a = $this->session('tc_a');
         $s1 = $this->user('tc_s1');
-        $base = Tracking::countStudentPublications(self::COURSE);
-        $baseSession = Tracking::countStudentPublications(self::COURSE, $a);
+        $base = Tracking::countAssignments(self::COURSE);
+        $baseSession = Tracking::countAssignments(self::COURSE, $a);
 
         $assignment = $this->work($this->creator, self::COURSE);
         $this->work($s1, self::COURSE, null, $assignment);
@@ -808,9 +808,9 @@ final class TrackingCoachCharacterizationTest extends KernelTestCase
         $this->work($s1, self::COURSE, null, $assignment, 1, false);
 
         // The assignment and the base submission count (parent or not): the unlinked one does not.
-        $this->assertSame(2, Tracking::countStudentPublications(self::COURSE) - $base);
+        $this->assertSame(2, Tracking::countAssignments(self::COURSE) - $base);
         // Session context: only the publication linked to the session (publications do not show base content).
-        $this->assertSame(1, Tracking::countStudentPublications(self::COURSE, $a) - $baseSession);
+        $this->assertSame(1, Tracking::countAssignments(self::COURSE, $a) - $baseSession);
     }
 
     public function testForumPostsForAStudentListCountsVisiblePostsOfThoseUsersEverywhere(): void
@@ -1736,7 +1736,7 @@ final class TrackingCoachCharacterizationTest extends KernelTestCase
         $this->assertStringNotContainsString('Stats moved.', $out);
     }
 
-    public function testProcessUserDataMoveRelinksTheStudentPublicationsOfTheUser(): void
+    public function testProcessUserDataMoveRelinksTheAssignmentsOfTheUser(): void
     {
         $s1 = $this->user('tc_s1');
         $from = $this->session('tc_from');
@@ -1745,7 +1745,7 @@ final class TrackingCoachCharacterizationTest extends KernelTestCase
         $work = $this->work($s1, self::COURSE, $from, $assignment);
         $untouched = $this->work($s1, self::COURSE, null, $assignment);
         $linkOf = fn (int $workId): array => $this->conn->fetchAssociative(
-            'SELECT rl.id, rl.session_id FROM resource_link rl INNER JOIN c_student_publication w ON w.resource_node_id = rl.resource_node_id WHERE w.iid = ?',
+            'SELECT rl.id, rl.session_id FROM resource_link rl INNER JOIN c_assignment w ON w.resource_node_id = rl.resource_node_id WHERE w.iid = ?',
             [$workId]
         );
         $untouchedBefore = $linkOf($untouched);
@@ -1778,7 +1778,7 @@ final class TrackingCoachCharacterizationTest extends KernelTestCase
         $this->assertSame(0, (int) $value('track_e_course_access', 'course_access_id', $ids['access']));
         $this->assertSame(0, (int) $value('track_e_attempt_qualify', 'id', $ids['qualify']));
         $this->assertNull($this->conn->fetchOne(
-            'SELECT rl.session_id FROM resource_link rl INNER JOIN c_student_publication w ON w.resource_node_id = rl.resource_node_id WHERE w.iid = ?',
+            'SELECT rl.session_id FROM resource_link rl INNER JOIN c_assignment w ON w.resource_node_id = rl.resource_node_id WHERE w.iid = ?',
             [$work]
         ));
     }

@@ -115,7 +115,7 @@
               class="grid grid-cols-[auto_1fr] gap-x-2 gap-y-1"
             >
               <dt class="text-caption font-semibold text-gray-90">{{ t(item.label) }}:</dt>
-              <dd class="text-caption text-gray-50">{{ t(item.value) }}</dd>
+              <dd class="text-caption text-gray-90">{{ t(item.value) }}</dd>
             </div>
 
             <div
@@ -149,7 +149,7 @@
       >
         <p
           v-if="loading || isSubscribed === null"
-          class="inline-flex items-center gap-2 text-caption text-gray-50"
+          class="inline-flex items-center gap-2 text-caption text-gray-90"
         >
           <i
             class="mdi mdi-loading mdi-spin"
@@ -195,7 +195,7 @@
 
               <div
                 v-if="showDetails"
-                class="w-full rounded-xl border border-gray-25 bg-white p-3 text-start text-tiny text-gray-50 break-all"
+                class="w-full rounded-xl border border-gray-25 bg-white p-3 text-start text-tiny text-gray-90 break-all"
               >
                 <strong class="text-gray-90">{{ t("Endpoint") }}:</strong>
                 <br />

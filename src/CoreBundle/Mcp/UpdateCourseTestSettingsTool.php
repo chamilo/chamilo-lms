@@ -8,6 +8,7 @@ namespace Chamilo\CoreBundle\Mcp;
 
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\ResourceLink;
+use Chamilo\CoreBundle\Helpers\ResourceVisibilityLockHelper;
 use Chamilo\CoreBundle\Service\Mcp\McpTeacherCourseContext;
 use Chamilo\CourseBundle\Entity\CQuiz;
 use DateTime;
@@ -28,6 +29,7 @@ final readonly class UpdateCourseTestSettingsTool
     public function __construct(
         private McpTeacherCourseContext $courseContext,
         private EntityManagerInterface $entityManager,
+        private ResourceVisibilityLockHelper $visibilityLockHelper,
     ) {}
 
     /**
@@ -138,6 +140,10 @@ final readonly class UpdateCourseTestSettingsTool
                     ? ResourceLink::VISIBILITY_PUBLISHED
                     : ResourceLink::VISIBILITY_DRAFT;
                 if ($resourceLink->getVisibility() !== $visibility) {
+                    $lockReason = $this->visibilityLockHelper->getTestLockReason($quiz);
+                    if (null !== $lockReason) {
+                        throw new AccessDeniedException($lockReason);
+                    }
                     $resourceLink->setVisibility($visibility);
                     $this->entityManager->persist($resourceLink);
                     $changedFields[] = 'visibility';

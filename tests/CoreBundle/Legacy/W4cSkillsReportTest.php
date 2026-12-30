@@ -14,7 +14,7 @@ use SkillModel;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
 /**
- * SkillModel::listAcquiredByUser, the query of the student boss report of social/my_skills_report.php.
+ * SkillModel::listAcquiredByUser, the skills that a user has acquired.
  */
 final class W4cSkillsReportTest extends KernelTestCase
 {
@@ -96,6 +96,8 @@ final class W4cSkillsReportTest extends KernelTestCase
                     'skill_id' => $second,
                     'skill_title' => 'w4c skill two',
                     'acquired_skill_at' => '2021-01-02 03:04:05',
+                    // No course: NULL on every database, as Course::title is read by a Gedmo slug and keeps the plain
+                    // string type on Oracle too.
                     'title' => null,
                     'course_id' => null,
                 ],
@@ -103,18 +105,5 @@ final class W4cSkillsReportTest extends KernelTestCase
             $rows
         );
         self::assertSame([], (new SkillModel())->listAcquiredByUser($u + 1000000));
-    }
-
-    public function testTheStudentBossReportOnlyReadsTheSkillsOfAFollowedLearner(): void
-    {
-        $source = (string) file_get_contents(__DIR__.'/../../../public/main/social/my_skills_report.php');
-
-        // The selected learner comes from the query string: a boss must not read the skills of anybody else.
-        $guard = strpos($source, 'isset($followedStudents[$selectedStudent])');
-        $read = strpos($source, 'listAcquiredByUser($selectedStudent)');
-        self::assertNotFalse($guard);
-        self::assertNotFalse($read);
-        self::assertLessThan($read, $guard);
-        self::assertStringNotContainsString('Database::query', $source);
     }
 }

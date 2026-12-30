@@ -12,6 +12,7 @@ use Chamilo\CoreBundle\Entity\OpenBadge3IssuedCredential;
 use Chamilo\CoreBundle\Entity\OpenBadge3Issuer;
 use Chamilo\CoreBundle\Entity\SkillRelUser;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Service\Badge\OpenBadgeExportPolicy;
 use Doctrine\ORM\EntityManagerInterface;
 use InvalidArgumentException;
@@ -30,7 +31,8 @@ final readonly class OpenBadgeExportController
     public function __construct(
         private EntityManagerInterface $em,
         private Security $security,
-        private OpenBadgeExportPolicy $policy
+        private OpenBadgeExportPolicy $policy,
+        private AccessUrlHelper $accessUrlHelper,
     ) {}
 
     #[Route('/open-badges/exports/{id}.{format}', name: 'chamilo_ob_version_download', requirements: ['id' => '[1-9][0-9]*', 'format' => 'png|jwt'], methods: ['GET', 'HEAD'])]
@@ -42,7 +44,7 @@ final readonly class OpenBadgeExportController
         if (!\in_array($version, ['1', '2', '3'], true) || ('jwt' === $format && '3' !== $version) || !$user instanceof User || !$user->isActive() || User::ANONYMOUS === $user->getStatus() || $this->security->isGranted('IS_IMPERSONATOR')) {
             throw new NotFoundHttpException();
         }
-        $portalId = (int) api_get_current_access_url_id();
+        $portalId = $this->accessUrlHelper->getCurrentId();
         $portal = $this->em->find(AccessUrl::class, $portalId);
         if (!$portal instanceof AccessUrl || 1 !== $portal->getActive() || $portal->isLoginOnly() || rtrim($portal->getUrl(), '/') !== $request->getSchemeAndHttpHost().$request->getBasePath()) {
             throw new NotFoundHttpException();

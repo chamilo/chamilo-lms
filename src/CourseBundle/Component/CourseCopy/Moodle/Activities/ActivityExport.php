@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\CourseBundle\Component\CourseCopy\Moodle\Activities;
 
+use Chamilo\CourseBundle\Component\CourseCopy\CourseArchiver;
 use Chamilo\CourseBundle\Component\CourseCopy\Moodle\Builder\MoodleExport;
 use DocumentManager;
 use Exception;
@@ -113,7 +114,7 @@ abstract class ActivityExport
     {
         $activityDir = rtrim($exportDir, '/')."/activities/{$activityType}_{$moduleId}";
 
-        if (!is_dir($activityDir) && !@mkdir($activityDir, api_get_permissions_for_new_directories(), true) && !is_dir($activityDir)) {
+        if (!is_dir($activityDir) && !@mkdir($activityDir, CourseArchiver::getDirectoryPermissions(), true) && !is_dir($activityDir)) {
             throw new Exception("Unable to create activity directory: {$activityDir}");
         }
 
@@ -442,7 +443,8 @@ abstract class ActivityExport
     private function normalizeLpItemTypeForComparison(string $type): string
     {
         switch ($type) {
-            case 'student_publication':
+            case 'assignment':
+            case 'student_publication': // backups of older versions
             case 'work':
             case 'assign':
                 return 'work';

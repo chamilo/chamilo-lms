@@ -9,6 +9,7 @@ namespace Chamilo\Tests\CoreBundle\Security\Authenticator\OAuth2;
 use Chamilo\CoreBundle\Entity\AccessUrl;
 use Chamilo\CoreBundle\Entity\AccessUrlRelUser;
 use Chamilo\CoreBundle\Entity\ExtraField;
+use Chamilo\CoreBundle\Entity\ExtraFieldValues;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UserAuthSource;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
@@ -25,6 +26,7 @@ use KnpU\OAuth2ClientBundle\Client\ClientRegistry;
 use KnpU\OAuth2ClientBundle\Client\OAuth2ClientInterface;
 use League\OAuth2\Client\Provider\FacebookUser;
 use League\OAuth2\Client\Token\AccessToken;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionMethod;
@@ -36,7 +38,7 @@ use Symfony\Component\Security\Core\Exception\CustomUserMessageAuthenticationExc
 
 /**
  * Chamilo does not keep e-mails unique and Facebook may return an empty e-mail. The e-mail claim
- * must therefore never pick an arbitrary account: an empty e-mail reaches no account, and among
+ * must therefore never pick an arbitrary account: a missing e-mail reaches no account, and among
  * accounts that share one, only the account enrolled in Facebook may be linked.
  */
 final class FacebookAuthenticatorTest extends TestCase
@@ -54,14 +56,67 @@ final class FacebookAuthenticatorTest extends TestCase
         (new ReflectionProperty(AccessUrl::class, 'id'))->setValue($this->url, 1);
     }
 
-    public function testEmptyEmailDoesNotReachAnAccountWithoutEmail(): void
+    /**
+     * Facebook returns no e-mail when the person refuses the permission or registered with a phone
+     * number. A Chamilo account needs one, so the login stops with a message instead of an error 500.
+     */
+    #[DataProvider('missingEmails')]
+    public function testMissingEmailCreatesAndReachesNoAccount(?string $email): void
     {
         $withoutEmail = $this->member(5, 'noemail', '', [UserAuthSource::FACEBOOK]);
 
-        $result = $this->load('', [$withoutEmail]);
+        $this->expectException(CustomUserMessageAuthenticationException::class);
 
-        self::assertNotSame($withoutEmail, $result);
-        self::assertNotContains($withoutEmail, array_column($this->bound, 0));
+        try {
+            $this->load($email, [$withoutEmail]);
+        } finally {
+            self::assertSame([], $this->bound);
+        }
+    }
+
+    #[DataProvider('missingEmails')]
+    public function testMissingEmailKeepsTheEmailAndUsernameOfABoundAccount(?string $email): void
+    {
+        $bound = $this->member(5, 'jdoe', 'jdoe@example.com', [UserAuthSource::FACEBOOK]);
+
+        $result = $this->load($email, [$bound], $bound);
+
+        self::assertSame($bound, $result);
+        self::assertSame('jdoe@example.com', $result->getEmail());
+        self::assertSame('jdoe', $result->getUsername());
+    }
+
+    /**
+     * @return array<string, array{0: ?string}>
+     */
+    public static function missingEmails(): array
+    {
+        return ['no e-mail' => [null], 'empty e-mail' => ['']];
+    }
+
+    /**
+     * Facebook knows nothing about Chamilo roles: a login must not turn a teacher into a student.
+     */
+    public function testLoginKeepsTheStatusAndRolesOfAnExistingAccount(): void
+    {
+        $teacher = $this->member(5, 'teacher', 'teacher@example.com', [UserAuthSource::FACEBOOK]);
+        $teacher->setStatus(COURSEMANAGER)->setRoleFromStatus(COURSEMANAGER);
+        $roles = $teacher->getRoles();
+
+        $result = $this->load('teacher@example.com', [$teacher]);
+
+        self::assertSame($teacher, $result);
+        self::assertSame(COURSEMANAGER, $result->getStatus());
+        self::assertSame($roles, $result->getRoles());
+    }
+
+    public function testNewAccountIsAStudent(): void
+    {
+        $result = $this->load('new@example.com', []);
+
+        self::assertSame(STUDENT, $result->getStatus());
+        self::assertContains('ROLE_STUDENT', $result->getRoles());
+        self::assertSame('new@example.com', $result->getEmail());
     }
 
     public function testSharedEmailLinksTheAccountEnrolledInFacebook(): void
@@ -92,7 +147,7 @@ final class FacebookAuthenticatorTest extends TestCase
     /**
      * @param array<int, User> $users
      */
-    private function load(?string $email, array $users): User
+    private function load(?string $email, array $users, ?User $boundUser = null): User
     {
         $root = new User();
         (new ReflectionProperty(User::class, 'id'))->setValue($root, 1);
@@ -120,6 +175,8 @@ final class FacebookAuthenticatorTest extends TestCase
             }
         );
 
+        $userRepo->method('find')->willReturn($boundUser);
+
         $accessUrlRepo = $this->createStub(AccessUrlRepository::class);
         $accessUrlRepo->method('getFirstId')->willReturn(1);
         $accessUrlRepo->method('find')->willReturn($this->url);
@@ -129,7 +186,11 @@ final class FacebookAuthenticatorTest extends TestCase
         $extraFieldRepo->method('findByVariable')->willReturn($this->createStub(ExtraField::class));
 
         $valuesRepo = $this->createStub(ExtraFieldValuesRepository::class);
-        $valuesRepo->method('findByVariableAndValue')->willReturn([]);
+        $boundValues = [];
+        if (null !== $boundUser) {
+            $boundValues[] = (new ExtraFieldValues())->setItemId((int) $boundUser->getId())->setFieldValue('facebook-id');
+        }
+        $valuesRepo->method('findByVariableAndValue')->willReturn($boundValues);
         $valuesRepo->method('updateItemData')->willReturnCallback(
             function (ExtraField $field, User $user, ?string $data): null {
                 $this->bound[] = [$user, $data];

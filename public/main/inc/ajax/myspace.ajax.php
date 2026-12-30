@@ -57,6 +57,12 @@ switch ($action) {
         if (empty($userId)) {
             exit;
         }
+        if (!api_is_platform_admin(true, true)
+            && $userId !== (int) api_get_user_id()
+            && !Tracking::is_allowed_to_coach_student(api_get_user_id(), $userId)
+        ) {
+            exit;
+        }
         $cacheAvailable = api_get_configuration_value('apc');
         $table = null;
         $variable = 'lp_global_report_'.$userId;
@@ -230,16 +236,16 @@ switch ($action) {
             $stats = '
             <dl class="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div class="rounded-xl bg-gray-20 p-4">
-                    <dt class="text-sm font-medium text-gray-500">'.$totalLabel.'</dt>
-                    <dd class="mt-2 text-xl font-semibold text-gray-900">'.$totalValue.'</dd>
+                    <dt class="text-sm font-medium text-gray-90">'.$totalLabel.'</dt>
+                    <dd class="mt-2 text-xl font-semibold text-gray-90">'.$totalValue.'</dd>
                 </div>
                 <div class="rounded-xl bg-gray-20 p-4">
-                    <dt class="text-sm font-medium text-gray-500">'.$averageLabel.'</dt>
-                    <dd class="mt-2 text-xl font-semibold text-gray-900">'.$averageValue.'</dd>
+                    <dt class="text-sm font-medium text-gray-90">'.$averageLabel.'</dt>
+                    <dd class="mt-2 text-xl font-semibold text-gray-90">'.$averageValue.'</dd>
                 </div>
                 <div class="rounded-xl bg-gray-20 p-4">
-                    <dt class="text-sm font-medium text-gray-500">'.$quantityLabel.'</dt>
-                    <dd class="mt-2 text-xl font-semibold text-gray-900">'.$quantityValue.'</dd>
+                    <dt class="text-sm font-medium text-gray-90">'.$quantityLabel.'</dt>
+                    <dd class="mt-2 text-xl font-semibold text-gray-90">'.$quantityValue.'</dd>
                 </div>
             </dl>';
 
@@ -251,7 +257,7 @@ switch ($action) {
             $result['result'] = Display::return_message($emptyMessage, 'warning');
             $result['graph_result'] = Display::return_message($emptyMessage, 'warning');
             $result['stats'] = '
-            <div class="rounded-xl border border-gray-30 bg-gray-10 px-4 py-3 text-sm text-amber-800">
+            <div class="rounded-xl border border-gray-30 bg-gray-10 px-4 py-3 text-sm text-gray-90">
                 '.$emptyMessage.'
             </div>';
         }

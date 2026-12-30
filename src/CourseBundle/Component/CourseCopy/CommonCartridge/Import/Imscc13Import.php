@@ -6,17 +6,13 @@ namespace Chamilo\CourseBundle\Component\CourseCopy\CommonCartridge\Import;
 
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CourseBundle\Component\CourseCopy\CommonCartridge\Import\Base\Validator\ManifestValidator;
-use Chamilo\CourseBundle\Component\CourseCopy\CommonCartridge\Import\Converter\CcEntities;
-use Chamilo\CourseBundle\Component\CourseCopy\CourseRestorer;
 use DOMDocument;
-use DOMElement;
 use DOMXPath;
 use FilesystemIterator;
 use PclZip;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use RuntimeException;
-use Symfony\Component\Filesystem\Filesystem;
 use Throwable;
 use ZipArchive;
 
@@ -72,12 +68,9 @@ class Imscc13Import
      * Validates the manifest and triggers the converter pipeline that creates
      * Chamilo resources (documents, links, forums, quizzes).
      *
-     * After the standard converter runs, a "best-effort" importer kicks in for
-     * types not (yet) handled by the converter:
-     *   - imswl_xmlv1p1 (Web Links)  -> Links tool
-     *   - imsdt_xmlv1p1 (Discussions)-> Forum + Thread + Post
+     * @return array{imported: array<string, int>, failures: list<array{type: string, title: string, reason: string}>}
      */
-    public function execute(string $extractedDir): void
+    public function execute(string $extractedDir): array
     {
         $manifest = Cc1p3Convert::getManifest($extractedDir);
         if (!$manifest || !is_file($manifest)) {
@@ -119,33 +112,15 @@ class Imscc13Import
 
         self::assertResourceFsWritable();
 
-        // Standard converter pipeline (keep existing behavior)
-        try {
-            $cc = new Cc1p3Convert($manifest);
-            if ($cc->isAuth()) {
-                // CC with basiclti/authorization not supported in this importer
-                throw new RuntimeException('Protected Common Cartridge is not supported.');
-            }
-            $cc->generateImportData();
-            $this->log('imscc13: converter pipeline executed', 'info');
-        } catch (Throwable $e) {
-            // We don't fail; we will try our best-effort importer below.
-            $this->log('imscc13: converter pipeline failed; falling back to built-in importer', 'warn', [
-                'error' => $e->getMessage(),
-            ]);
+        $cc = new Cc1p3Convert($manifest);
+        if ($cc->isAuth()) {
+            // CC with basiclti/authorization not supported in this importer
+            throw new RuntimeException('Protected Common Cartridge is not supported.');
         }
+        $result = $cc->generateImportData();
+        $this->log('imscc13: import finished', 'info', $result);
 
-        // --- Best-effort importer for WebLinks + Discussions (non-destructive) ---
-        try {
-            $added = $this->bestEffortImportLinksAndDiscussions($manifest, $extractedDir);
-            $this->log('imscc13: best-effort import finished', 'info', $added);
-            // If nothing was added, that's fine (converter may have handled it).
-        } catch (Throwable $e) {
-            $this->log('imscc13: best-effort importer failed', 'error', [
-                'error' => $e->getMessage(),
-            ]);
-            // Do not rethrow; execute() must remain resilient.
-        }
+        return $result;
     }
 
     /**
@@ -297,342 +272,14 @@ class Imscc13Import
 
     private static function assertResourceFsWritable(): void
     {
-        // ResourceFile base path used by Chamilo 2
-        $base = rtrim((string) Container::getParameter('kernel.project_dir'), DIRECTORY_SEPARATOR).'/var/upload/resource';
+        $fs = Container::getResourceNodeRepository()->getFileSystem();
+        $probe = '.write-test-'.bin2hex(random_bytes(8));
 
-        $fs = new Filesystem();
-        // Ensure base directory exists
-        if (!is_dir($base)) {
-            try {
-                $fs->mkdir($base, 0775);
-            } catch (Throwable $e) {
-                throw new RuntimeException("Resource FS not available: failed to create {$base}: ".$e->getMessage());
-            }
+        try {
+            $fs->write($probe, '');
+            $fs->delete($probe);
+        } catch (Throwable $e) {
+            throw new RuntimeException('The storage of resource files is not writable: '.$e->getMessage(), 0, $e);
         }
-
-        // Check writability
-        if (!is_writable($base)) {
-            $who = \function_exists('posix_geteuid') ? ('uid='.posix_geteuid()) : (get_current_user() ?: 'unknown-user');
-
-            throw new RuntimeException("Resource FS not writable: {$base} (php user: {$who}). ".'Fix permissions: chown -R www-data:www-data var && chmod -R 775 var');
-        }
-    }
-
-    /**
-     * Parse the manifest and import imswl_xmlv1p1 + imsdt_xmlv1p1 resources.
-     * Non-destructive: if converter already did it, this can end up importing zero.
-     *
-     * @return array<string,int> counts per bucket created
-     */
-    private function bestEffortImportLinksAndDiscussions(string $manifestPath, string $extractDir): array
-    {
-        $doc = new DOMDocument();
-        $doc->preserveWhiteSpace = false;
-        $doc->formatOutput = false;
-        if (!@$doc->load($manifestPath)) {
-            throw new RuntimeException('Invalid imsmanifest.xml (XML load failed)');
-        }
-
-        $xp = new DOMXPath($doc);
-        $xp->registerNamespace('imscp', 'http://www.imsglobal.org/xsd/imsccv1p3/imscp_v1p1');
-
-        $resNodes = $xp->query('/imscp:manifest/imscp:resources/imscp:resource');
-        if (!$resNodes || 0 === $resNodes->length) {
-            return ['links' => 0, 'forums' => 0, 'threads' => 0, 'posts' => 0];
-        }
-
-        $links = [];
-        $linkCategories = [];
-        $forumCats = [];
-        $forums = [];
-        $threads = [];
-        $posts = [];
-
-        $linkCatId = 1;
-        $linkCategories[$linkCatId] = (object) [
-            'id' => $linkCatId,
-            'title' => 'Imported CC Links',
-            'description' => '',
-        ];
-
-        $forumCatId = 1001;
-        $forumId = 1002;
-        $forumCats[$forumCatId] = (object) [
-            'id' => $forumCatId,
-            'cat_title' => 'Imported CC Discussions',
-            'cat_comment' => '',
-        ];
-        $forums[$forumId] = (object) [
-            'id' => $forumId,
-            'forum_title' => 'Imported discussions',
-            'forum_comment' => '',
-            'forum_category' => $forumCatId,
-        ];
-
-        $nextId = 1;
-        $added = ['links' => 0, 'forums' => 0, 'threads' => 0, 'posts' => 0];
-
-        /** @var DOMElement $res */
-        foreach ($resNodes as $res) {
-            $typeRaw = (string) $res->getAttribute('type');
-            $hrefRaw = (string) $res->getAttribute('href');
-
-            // Some exporters put href only in <file href="...">
-            if ('' === trim($hrefRaw)) {
-                // read first <file> regardless of prefix
-                $fileHref = '';
-                // try with ns
-                $files = $res->getElementsByTagNameNS('http://www.imsglobal.org/xsd/imsccv1p3/imscp_v1p1', 'file');
-                if ($files->length > 0) {
-                    $fileHref = (string) $files->item(0)->getAttribute('href');
-                }
-                // fallback without ns
-                if ('' === $fileHref) {
-                    $files = $res->getElementsByTagName('file');
-                    if ($files->length > 0) {
-                        $fileHref = (string) $files->item(0)->getAttribute('href');
-                    }
-                }
-                $hrefRaw = $this->firstNonEmpty($hrefRaw, $fileHref);
-            }
-
-            $kind = $this->classifyCcResourceType($typeRaw, $hrefRaw);
-            if ('other' === $kind || '' === $hrefRaw) {
-                continue;
-            }
-
-            // Manifest hrefs are attacker-controlled; keep the resolved file inside the package.
-            $abs = CcEntities::safeResolveInside($extractDir, $hrefRaw);
-            if (null === $abs) {
-                continue;
-            }
-
-            if ('weblink' === $kind) {
-                $wl = $this->parseWebLink($abs);
-                if (!$wl) {
-                    continue;
-                }
-                $id = $nextId++;
-                $links[$id] = (object) [
-                    'id' => $id,
-                    'title' => (string) $wl['title'],
-                    'url' => (string) $wl['url'],
-                    'description' => (string) ($wl['description'] ?? ''),
-                    'category_id' => $linkCatId,
-                    'target' => '_blank',
-                ];
-                $added['links']++;
-
-                continue;
-            }
-
-            if ('discussion' === $kind) {
-                $dt = $this->parseDiscussionTopic($abs);
-                if (!$dt) {
-                    continue;
-                }
-                $tid = $nextId++;
-                $threads[$tid] = (object) [
-                    'id' => $tid,
-                    'forum_id' => $forumId,
-                    'thread_title' => '' !== $dt['title'] ? (string) $dt['title'] : 'Discussion',
-                    'thread_date' => date('Y-m-d H:i:s'),
-                    'poster_name' => 'importer',
-                ];
-                $pid = $nextId++;
-                $posts[$pid] = (object) [
-                    'id' => $pid,
-                    'thread_id' => $tid,
-                    'post_text' => (string) $dt['body'],
-                    'post_date' => date('Y-m-d H:i:s'),
-                ];
-                $added['threads']++;
-                $added['posts']++;
-            }
-        }
-
-        // Nothing to import? done
-        if (0 === $added['links'] && 0 === $added['threads'] && 0 === $added['posts']) {
-            return $added;
-        }
-
-        // Build minimal legacy Course object
-        $legacy = (object) ['resources' => []];
-        if (!empty($links)) {
-            $legacy->resources['link'] = $this->wrapAsLegacy($links);
-            $legacy->resources['link_category'] = $this->wrapAsLegacy($linkCategories);
-        }
-        if ($added['threads'] > 0 || $added['posts'] > 0) {
-            $legacy->resources['Forum_Category'] = $this->wrapAsLegacy($forumCats);
-            $legacy->resources['forum'] = $this->wrapAsLegacy($forums);
-            $legacy->resources['thread'] = $this->wrapAsLegacy($threads);
-            $legacy->resources['post'] = $this->wrapAsLegacy($posts);
-            $added['forums'] = \count($forums);
-        }
-
-        // Restore into the current course using the standard restorer
-        $restorer = new CourseRestorer($legacy);
-        if (method_exists($restorer, 'setDebug')) {
-            $restorer->setDebug(true); // keep verbose while stabilizing the importer
-        }
-        $restorer->restore();
-
-        return $added;
-    }
-
-    /**
-     * Convert a plain [id => entity] array into the legacy wrapper form
-     * [id => (object)['obj' => entity]] used by CourseRestorer/CourseBuilder.
-     *
-     * @param array<int|string,object> $bucket
-     *
-     * @return array<int|string,object>
-     */
-    private function wrapAsLegacy(array $bucket): array
-    {
-        $out = [];
-        foreach ($bucket as $id => $entity) {
-            $out[$id] = (object) ['obj' => $entity];
-        }
-
-        return $out;
-    }
-
-    /**
-     * Parse IMS Web Link (v1p1).
-     * Returns ['title' => string, 'url' => string, 'description' => string].
-     */
-    private function parseWebLink(string $file): ?array
-    {
-        if (!is_file($file)) {
-            $this->log('weblink xml not found', 'warn', ['file' => $file]);
-
-            return null;
-        }
-        $d = new DOMDocument();
-        if (!@$d->load($file)) {
-            $this->log('weblink xml invalid', 'warn', ['file' => $file]);
-
-            return null;
-        }
-        $xp = new DOMXPath($d);
-        // Support both v1p1 and v1p3, or even no namespace
-        $xp->registerNamespace('wl11', 'http://www.imsglobal.org/xsd/imswl_v1p1');
-        $xp->registerNamespace('wl13', 'http://www.imsglobal.org/xsd/imswl_v1p3');
-
-        // Query by local-name() to ignore the namespace version
-        $title = trim((string) $xp->evaluate('string(/*[local-name()="webLink"]/*[local-name()="title"])'));
-        $url = trim((string) $xp->evaluate('string(/*[local-name()="webLink"]/*[local-name()="url"]/@href)'));
-        if ('' === $url) {
-            // Some exports put the URL as text node inside <url>
-            $url = trim((string) $xp->evaluate('string(/*[local-name()="webLink"]/*[local-name()="url"])'));
-        }
-        $desc = trim((string) $xp->evaluate('string(/*[local-name()="webLink"]/*[local-name()="description"])'));
-
-        if ('' === $title) {
-            // Try LOM-like nested <string>
-            $title = trim((string) $xp->evaluate('string(/*[local-name()="webLink"]/*[local-name()="title"]/*[local-name()="string"])'));
-        }
-        if ('' === $title) {
-            $title = $url;
-        }
-        if ('' === $url) {
-            $this->log('weblink missing href', 'warn', ['file' => $file]);
-
-            return null;
-        }
-
-        return ['title' => $title, 'url' => $url, 'description' => $desc];
-    }
-
-    /**
-     * Parse IMS Discussion Topic (v1p1).
-     * Returns ['title' => string, 'body' => html].
-     * Keeps inner HTML of <dt:text> exactly as-is (CDATA-safe).
-     */
-    private function parseDiscussionTopic(string $file): ?array
-    {
-        if (!is_file($file)) {
-            $this->log('discussion xml not found', 'warn', ['file' => $file]);
-
-            return null;
-        }
-        $d = new DOMDocument();
-        if (!@$d->load($file)) {
-            $this->log('discussion xml invalid', 'warn', ['file' => $file]);
-
-            return null;
-        }
-        $xp = new DOMXPath($d);
-        $xp->registerNamespace('dt11', 'http://www.imsglobal.org/xsd/imsdt_v1p1');
-        $xp->registerNamespace('dt13', 'http://www.imsglobal.org/xsd/imsdt_v1p3');
-
-        $title = trim((string) $xp->evaluate('string(/*[local-name()="topic"]/*[local-name()="title"])'));
-
-        // Body can be <text> or <message> depending on exporter
-        $node = $xp->query('/*[local-name()="topic"]/*[local-name()="text"]')->item(0)
-            ?: $xp->query('/*[local-name()="topic"]/*[local-name()="message"]')->item(0);
-
-        $body = '';
-        if ($node) {
-            foreach ($node->childNodes as $child) {
-                $chunk = $d->saveXML($child);
-                if (false !== $chunk) {
-                    $body .= $chunk;
-                }
-            }
-        }
-
-        return ['title' => $title, 'body' => $body];
-    }
-
-    /**
-     * helper to classify resource types more loosely.
-     */
-    private function classifyCcResourceType(string $type, string $href): string
-    {
-        $t = strtolower(trim($type));
-        if ('' === $t) {
-            return 'other';
-        }
-
-        // WebLink: imswl_* (v1p1, v1p3, vendor prefixes)
-        if (str_contains($t, 'imswl')) {
-            return 'weblink';
-        }
-
-        // Discussion: imsdt_* (v1p1, v1p3)
-        if (str_contains($t, 'imsdt')) {
-            return 'discussion';
-        }
-
-        // Many exports mark files as webcontent; keep for future doc import
-        if (str_contains($t, 'webcontent')) {
-            return 'webcontent';
-        }
-
-        // Fallback by extension (rare but harmless)
-        if ('' !== $href && preg_match('~\.(xml)$~i', $href)) {
-            // Heuristic: WL-*.xml under /weblinks/
-            if (preg_match('~weblinks/[^/]+\.xml$~i', $href)) {
-                return 'weblink';
-            }
-            if (preg_match('~discussions/[^/]+\.xml$~i', $href)) {
-                return 'discussion';
-            }
-        }
-
-        return 'other';
-    }
-
-    private function firstNonEmpty(string ...$vals): string
-    {
-        foreach ($vals as $v) {
-            if ('' !== trim($v)) {
-                return $v;
-            }
-        }
-
-        return '';
     }
 }

@@ -11,13 +11,15 @@ use Chamilo\CoreBundle\Helpers\NamedLock;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Platforms\AbstractPlatform;
 use Doctrine\DBAL\Platforms\MySQLPlatform;
+use Doctrine\DBAL\Platforms\OraclePlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\DBAL\Platforms\SqlitePlatform;
+use Doctrine\DBAL\Platforms\SQLServerPlatform;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The cross-process locks (survey publication, BuyCourses lifecycle) ask the database for a named lock: GET_LOCK on
- * MySQL/MariaDB (unchanged), advisory locks on PostgreSQL, nothing on SQLite.
+ * MySQL/MariaDB (unchanged), advisory locks on PostgreSQL, a lock file on SQL Server and Oracle, nothing on SQLite.
  */
 final class NamedLockTest extends TestCase
 {
@@ -69,6 +71,23 @@ final class NamedLockTest extends TestCase
 
         $this->assertTrue(NamedLock::acquire($connection, 'name', 2));
         $this->assertCount(2, $calls);
+    }
+
+    public function testSqlServerAndOracleHoldALockFileUntilItIsReleased(): void
+    {
+        foreach ([new SQLServerPlatform(), new OraclePlatform()] as $platform) {
+            $calls = new ArrayObject();
+            $connection = $this->connection($platform, [], $calls);
+            $name = 'named-lock-test-'.bin2hex(random_bytes(8));
+
+            $this->assertTrue(NamedLock::acquire($connection, $name));
+            $this->assertFalse(NamedLock::acquire($connection, $name), 'Held until released.');
+            NamedLock::release($connection, $name);
+            $this->assertTrue(NamedLock::acquire($connection, $name));
+            NamedLock::release($connection, $name);
+
+            $this->assertSame([], $calls->getArrayCopy(), 'No SQL: neither has GET_LOCK().');
+        }
     }
 
     public function testSqliteAlwaysGrantsTheLockAndAsksNothing(): void

@@ -91,6 +91,12 @@ final readonly class AnnouncementEmailProcessor implements ProcessorInterface
             throw new BadRequestHttpException('Additional recipients require email delivery to be enabled.');
         }
 
+        if (($data->sendToUsersInSessions || $data->sendToHrmUsers)
+            && !$this->canSendBeyondAnnouncementContext($this->security, $course, $session, $group)
+        ) {
+            throw new AccessDeniedHttpException('Only teachers can send to the users of all sessions or to HR managers.');
+        }
+
         if ($data->sendToUsersInSessions && $session instanceof Session) {
             throw new BadRequestHttpException('Users from all sessions can only be selected from the base course.');
         }

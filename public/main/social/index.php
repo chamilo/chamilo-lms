@@ -1,7 +1,10 @@
 <?php
+
+declare(strict_types=1);
+
 /* For licensing terms, see /license.txt */
-/**
- * Redirect file for social network default page.
- */
-header('Location: profile.php');
-exit();
+
+// Deprecated file left here to redirect old links to the social network in Vue. Should be removed before the next major version.
+header('Location: /social');
+
+exit;

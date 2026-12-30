@@ -57,6 +57,7 @@ class SettingsCurrentFixtures extends Fixture implements FixtureGroupInterface
         'message_max_upload_filesize',
         'use_custom_pages',
         'security_strict_transport',
+        'content_security_policy_mode',
         'security_content_policy',
         'security_content_policy_report_only',
         'security_public_key_pins',
@@ -159,7 +160,7 @@ class SettingsCurrentFixtures extends Fixture implements FixtureGroupInterface
             'STUDENT' => 'courses',
             'HRM' => '',
             'SESSIONADMIN' => 'admin-dashboard',
-            'STUDENT_BOSS' => 'main/my_space/student.php',
+            'STUDENT_BOSS' => 'reporting/learners',
             'INVITEE' => 'courses',
             'ADMIN' => 'admin',
         ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
@@ -745,11 +746,6 @@ class SettingsCurrentFixtures extends Fixture implements FixtureGroupInterface
                     'comment' => 'Show the number of courses in each category in the courses categories on the homepage',
                 ],
                 [
-                    'name' => 'showonline',
-                    'title' => "Who's Online",
-                    'comment' => 'Display the number of persons that are online?',
-                ],
-                [
                     'name' => 'time_limit_whosonline',
                     'title' => 'Time limit on Who Is Online',
                     'comment' => 'This time limit defines for how many minutes after his last action a user will be considered *online*',
@@ -1062,7 +1058,7 @@ class SettingsCurrentFixtures extends Fixture implements FixtureGroupInterface
                     'comment' => 'Show additional columns in the student view of the gradebook with the best score of all students, the relative position of the student looking at the report and the average score of the whole group of students.',
                 ],
                 [
-                    'name' => 'student_publication_to_take_in_gradebook',
+                    'name' => 'assignment_to_take_in_gradebook',
                     'title' => 'Assignment considered for gradebook',
                     'comment' => "In the assignments tool, students can upload more than one file. In case there is more than one for a single assignment, which one should be considered when ranking them in the gradebook? This depends on your methodology. Use 'first' to put the accent on attention to detail (like handling in time and handling the right work first). Use 'last' to highlight collaborative and adaptative work.",
                 ],
@@ -3000,6 +2996,11 @@ class SettingsCurrentFixtures extends Fixture implements FixtureGroupInterface
             ],
             'gradebook' => [
                 [
+                    'name' => 'gradebook_highlight_manual_validation',
+                    'title' => 'Highlight learners who completed a manual validation item',
+                    'comment' => 'In the list view of the assessments, highlight in yellow the learners who clicked the button of at least one manual validation item of a learning path of the course.',
+                ],
+                [
                     'name' => 'my_display_coloring',
                     'title' => 'Display colors for scores in the gradebook',
                     'comment' => 'Enables color coding for better score visibility in the gradebook.',
@@ -3397,6 +3398,11 @@ class SettingsCurrentFixtures extends Fixture implements FixtureGroupInterface
                     'comment' => 'Limits online user visibility to specific user roles.',
                 ],
                 [
+                    'name' => 'showonline',
+                    'title' => "Display users' online status",
+                    'comment' => 'Who can see the list of online users. With "No", users only see the online status of their friends and chat contacts.',
+                ],
+                [
                     'name' => 'anonymous_autoprovisioning',
                     'title' => 'Auto-provision more anonymous users',
                     'comment' => 'Dynamically creates new anonymous users to support high visitor traffic.',
@@ -3417,14 +3423,20 @@ class SettingsCurrentFixtures extends Fixture implements FixtureGroupInterface
                     'comment' => 'Immediately block users who have been disabled by the admin through users management. Otherwise, users who have been disabled will keep their previous privileges until they logout.',
                 ],
                 [
+                    'name' => 'content_security_policy_mode',
+                    'title' => 'Content Security Policy mode',
+                    'comment' => 'Disabled preserves existing behavior. Report only observes violations without blocking. Enforce applies the configured policy. Start with Report only on a test portal. The policy applies to pages using the shared Chamilo layout.',
+                    'selected_value' => 'disabled',
+                ],
+                [
                     'name' => 'security_content_policy',
                     'title' => 'Content Security Policy',
-                    'comment' => "Content Security Policy is an effective measure to protect your site from XSS attacks. By whitelisting sources of approved content, you can prevent the browser from loading malicious assets. This setting is particularly complicated to set with WYSIWYG editors, but if you add all domains that you want to authorize for iframes inclusion in the child-src statement, this example should work for you. You can prevent JavaScript from executing from external sources (including inside SVG images) by using a strict list in the 'script-src' argument. Leave blank to disable. Example setting: default-src 'self'; script-src 'self' 'unsafe-eval' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; child-src 'self' *.youtube.com yt.be *.vimeo.com *.slideshare.com;",
+                    'comment' => "Policy used in Enforce mode. Configure and test it before enabling enforcement. Use 'nonce-{nonce}' to authorize explicitly marked core scripts with a fresh nonce per response. Leave blank to omit this header. Existing course content and plugins may need compatible directives.",
                 ],
                 [
                     'name' => 'security_content_policy_report_only',
                     'title' => 'Content Security Policy report only',
-                    'comment' => 'This setting allows you to experiment by reporting but not enforcing some Content Security Policy.',
+                    'comment' => "Policy used in Report only mode. Use 'nonce-{nonce}' to test nonce-based script protection. Violations can be inspected in browser developer tools or sent to a configured reporting endpoint. Leave blank to omit this header.",
                 ],
                 [
                     'name' => 'security_public_key_pins',
@@ -3808,12 +3820,12 @@ class SettingsCurrentFixtures extends Fixture implements FixtureGroupInterface
                     'comment' => 'Compilatio is an anti-cheating service that compares text between two submissions and reports if there is a high probability the content (usually assignments) is not genuine.',
                 ],
                 [
-                    'name' => 'allow_my_student_publication_page',
+                    'name' => 'allow_my_assignment_page',
                     'title' => 'Enable My assignments page',
                     'comment' => '',
                 ],
                 [
-                    'name' => 'allow_only_one_student_publication_per_user',
+                    'name' => 'allow_only_one_assignment_per_user',
                     'title' => 'Students can only upload one assignment',
                     'comment' => '',
                 ],
@@ -3833,17 +3845,17 @@ class SettingsCurrentFixtures extends Fixture implements FixtureGroupInterface
                     'comment' => 'Add the student full name to assignment file names when downloading individual submissions or assignment packages.',
                 ],
                 [
-                    'name' => 'block_student_publication_add_documents',
+                    'name' => 'block_assignment_add_documents',
                     'title' => 'Prevent adding documents to assignments',
                     'comment' => '',
                 ],
                 [
-                    'name' => 'block_student_publication_edition',
+                    'name' => 'block_assignment_edition',
                     'title' => 'Prevent assignments edition',
                     'comment' => '',
                 ],
                 [
-                    'name' => 'block_student_publication_score_edition',
+                    'name' => 'block_assignment_score_edition',
                     'title' => 'Prevent teacher from modifying assignment scores',
                     'comment' => '',
                 ],
@@ -4099,6 +4111,12 @@ class SettingsCurrentFixtures extends Fixture implements FixtureGroupInterface
                     'comment' => 'Show a tag on any content or feedback that has been generated or co-generated by any AI system, evidencing to the user that the content was built with the help of some AI system. Details about which AI system was used in which case are kept inside the database for audit, but are not directly accessible by the final user.',
                     'selected_value' => 'true',
                 ],
+                [
+                    'name' => 'pdf_processing_order',
+                    'title' => 'PDF processing order',
+                    'comment' => 'Order in which the AI helpers try to read a PDF document. "Provider document API" uploads the PDF to a dedicated document service of the AI provider, "Provider text API" sends the PDF with the prompt through the provider\'s text service, and "Local PDF parser" extracts the text on this server and sends only that text. Letting the provider read the PDF is usually better because it also sees images, charts, tables and scanned pages, which the local parser cannot read, but it costs more and sends the whole file to the provider. A method the chosen provider does not support, or that fails, is skipped and the next one is tried.',
+                    'selected_value' => 'document_api,text_api,local_parser',
+                ],
             ],
             'privacy' => [
                 [
@@ -4296,6 +4314,51 @@ class SettingsCurrentFixtures extends Fixture implements FixtureGroupInterface
                     'name' => 'session_admin_user_subscription_search_extra_field_to_search',
                     'title' => 'Extra user field used to search and name sessions',
                     'comment' => 'This setting defines the extra user field key (e.g., "company") that will be used to search for users and to define the name of the session when registering students from /admin-dashboard/register.',
+                ],
+                [
+                    'name' => 'session_subscription_requests_enabled',
+                    'title' => 'Enable session subscription requests',
+                    'comment' => 'Learners request their subscription to sessions that require it, and their student boss and/or an administrator approve it. Each session chooses its own mode.',
+                ],
+                [
+                    'name' => 'session_subscription_request_without_boss',
+                    'title' => 'Requests of learners without a student boss',
+                    'comment' => 'What happens when a session requires the approval of a student boss and the learner has none.',
+                ],
+                [
+                    'name' => 'session_subscription_request_max_sessions',
+                    'title' => 'Maximum sessions per year',
+                    'comment' => 'Sessions a learner can take in a year, pending requests included. 0 means no limit.',
+                ],
+                [
+                    'name' => 'session_subscription_request_max_hours',
+                    'title' => 'Maximum teaching hours per year',
+                    'comment' => 'Teaching hours a learner can take in a year, pending requests included. 0 means no limit.',
+                ],
+                [
+                    'name' => 'session_subscription_request_max_cost',
+                    'title' => 'Maximum cost per year',
+                    'comment' => 'Total cost of the sessions a learner can take in a year, pending requests included. 0 means no limit.',
+                ],
+                [
+                    'name' => 'session_subscription_request_year_start',
+                    'title' => 'First day of the year for yearly limits',
+                    'comment' => 'Month and day (MM-DD) on which the yearly limits start again.',
+                ],
+                [
+                    'name' => 'session_subscription_request_require_induction',
+                    'title' => 'Require the induction session',
+                    'comment' => 'A learner can only request a session after completing the induction session it names.',
+                ],
+                [
+                    'name' => 'session_subscription_request_link_days',
+                    'title' => 'Validity of the approval link sent by email, in days',
+                    'comment' => 'A student boss can decide on a request from the link in the email during this number of days.',
+                ],
+                [
+                    'name' => 'session_subscription_request_terms',
+                    'title' => 'Default terms for subscription requests',
+                    'comment' => 'Text learners accept when requesting a session that has no terms of its own. Leave empty to ask for no acceptance.',
                 ],
             ],
         ];

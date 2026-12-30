@@ -1,20 +1,21 @@
 <template>
   <section class="space-y-6">
+    <SectionHeader :title="form.iid ? t('Edit thematic advance') : t('New thematic advance')" />
+
     <div
       v-if="isLoading"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-600 shadow-sm"
+      class="py-6 text-center text-gray-90"
       role="status"
     >
       {{ t("Loading...") }}
     </div>
 
-    <div
+    <BaseMessage
       v-else-if="loadErrorMessage"
-      class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-      role="alert"
+      type="danger"
     >
       {{ loadErrorMessage }}
-    </div>
+    </BaseMessage>
 
     <form
       v-else
@@ -22,138 +23,113 @@
       novalidate
       @submit.prevent="saveAdvance"
     >
-      <div
-        v-if="formErrorMessage"
-        class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-        role="alert"
-        aria-live="polite"
-      >
-        {{ formErrorMessage }}
-      </div>
+      <div class="space-y-6">
+        <div
+          class="prose max-w-none break-words text-gray-90"
+          dir="auto"
+          v-html="thematicTitle"
+        ></div>
 
-      <BaseCard>
-        <template #title>
-          <div class="flex items-center gap-2">
-            <BaseIcon
-              icon="agenda-plan"
-              size="normal"
-            />
-            <span>{{ form.iid ? t("Edit thematic advance") : t("New thematic advance") }}</span>
-          </div>
-        </template>
-
-        <div class="space-y-6">
-          <div
-            class="prose max-w-none break-words text-gray-90"
-            dir="auto"
-            v-html="thematicTitle"
-          ></div>
-
-          <fieldset class="space-y-3 rounded-xl border border-gray-25 p-4">
-            <legend class="px-2 text-sm font-semibold text-gray-90">
-              {{ t("Start date options") }}
-            </legend>
-
-            <label class="flex cursor-pointer items-center gap-3 text-sm text-gray-90">
-              <input
-                id="from_attendance"
-                v-model="form.dateSource"
-                :disabled="attendanceOptions.length === 0"
-                name="start_date_type"
-                type="radio"
-                value="attendance"
-              />
-              <span>{{ t("Start date taken from an attendance date") }}</span>
-            </label>
-
-            <label class="flex cursor-pointer items-center gap-3 text-sm text-gray-90">
-              <input
-                id="custom_date"
-                v-model="form.dateSource"
-                name="start_date_type"
-                type="radio"
-                value="custom"
-              />
-              <span>{{ t("Custom start date") }}</span>
-            </label>
-          </fieldset>
-
-          <div
-            v-if="form.dateSource === 'attendance'"
-            class="space-y-5"
+        <div
+          aria-labelledby="start-date-options"
+          role="radiogroup"
+        >
+          <p
+            id="start-date-options"
+            class="mb-2 font-semibold text-gray-90"
           >
-            <div
-              v-if="attendanceOptions.length === 0"
-              class="rounded-lg border border-gray-25 bg-support-2 p-4 text-sm italic text-gray-90"
-            >
-              {{ t("There is no attendance sheet in this course") }}
-            </div>
-
-            <template v-else>
-              <BaseSelect
-                id="course_progress_attendance"
-                v-model="form.attendanceId"
-                :is-invalid="formSubmitted && !form.attendanceId"
-                :label="t('Attendances')"
-                :message-text="formSubmitted && !form.attendanceId ? t('Please fill all required fields') : null"
-                name="attendance_select"
-                :options="attendanceOptions"
-              />
-
-              <BaseSelect
-                v-if="attendanceDateOptions.length > 0"
-                id="course_progress_attendance_date"
-                v-model="form.attendanceCalendarId"
-                :is-invalid="formSubmitted && !form.attendanceCalendarId"
-                :label="t('Start Date')"
-                :message-text="
-                  formSubmitted && !form.attendanceCalendarId ? t('Please fill all required fields') : null
-                "
-                name="start_date_by_attendance"
-                :options="attendanceDateOptions"
-              />
-
-              <div
-                v-else
-                class="rounded-lg border border-gray-25 bg-support-2 p-4 text-sm italic text-gray-90"
-              >
-                {{ t("There is no date/time registered yet") }}
-              </div>
-            </template>
-          </div>
-
-          <BaseCalendar
-            v-else
-            id="course_progress_custom_start_date"
-            v-model="form.customStartDate"
-            :error-text="t('Please fill all required fields')"
-            :is-invalid="formSubmitted && !form.customStartDate"
-            :label="t('Start Date')"
-            show-time
+            {{ t("Start date options") }}
+          </p>
+          <BaseRadioButton
+            id="from_attendance"
+            v-model="form.dateSource"
+            :disabled="attendanceOptions.length === 0"
+            :label="t('Start date taken from an attendance date')"
+            name="start_date_type"
+            value="attendance"
           />
-
-          <BaseInputNumber
-            id="course_progress_duration"
-            v-model="form.duration"
-            :error-text="t('Please fill all required fields')"
-            :is-invalid="formSubmitted && (!Number.isInteger(form.duration) || form.duration < 1)"
-            :label="t('Duration in hours')"
-            :min="1"
-          />
-
-          <BaseTinyEditor
-            v-model="form.content"
-            editor-id="course_progress_thematic_advance_content"
-            :editor-config="contentEditorConfig"
-            :full-page="false"
-            :title="t('Content')"
+          <BaseRadioButton
+            id="custom_date"
+            v-model="form.dateSource"
+            :label="t('Custom start date')"
+            name="start_date_type"
+            value="custom"
           />
         </div>
-      </BaseCard>
+
+        <div
+          v-if="form.dateSource === 'attendance'"
+          class="space-y-5"
+        >
+          <BaseMessage
+            v-if="attendanceOptions.length === 0"
+            type="info"
+          >
+            {{ t("There is no attendance sheet in this course") }}
+          </BaseMessage>
+
+          <template v-else>
+            <BaseSelect
+              id="course_progress_attendance"
+              v-model="form.attendanceId"
+              :is-invalid="formSubmitted && !form.attendanceId"
+              :label="t('Attendances')"
+              :message-text="formSubmitted && !form.attendanceId ? t('Please fill all required fields') : null"
+              name="attendance_select"
+              :options="attendanceOptions"
+            />
+
+            <BaseSelect
+              v-if="attendanceDateOptions.length > 0"
+              id="course_progress_attendance_date"
+              v-model="form.attendanceCalendarId"
+              :is-invalid="formSubmitted && !form.attendanceCalendarId"
+              :label="t('Start Date')"
+              :message-text="formSubmitted && !form.attendanceCalendarId ? t('Please fill all required fields') : null"
+              name="start_date_by_attendance"
+              :options="attendanceDateOptions"
+            />
+
+            <BaseMessage
+              v-else
+              type="info"
+            >
+              {{ t("There is no date/time registered yet") }}
+            </BaseMessage>
+          </template>
+        </div>
+
+        <BaseCalendar
+          v-else
+          id="course_progress_custom_start_date"
+          v-model="form.customStartDate"
+          :error-text="t('Please fill all required fields')"
+          :is-invalid="formSubmitted && !form.customStartDate"
+          :label="t('Start Date')"
+          show-time
+        />
+
+        <BaseInputNumber
+          id="course_progress_duration"
+          v-model="form.duration"
+          :error-text="t('Please fill all required fields')"
+          :is-invalid="formSubmitted && (!Number.isInteger(form.duration) || form.duration < 1)"
+          :label="t('Duration in hours')"
+          :min="1"
+        />
+
+        <BaseTinyEditor
+          v-model="form.content"
+          editor-id="course_progress_thematic_advance_content"
+          :editor-config="contentEditorConfig"
+          :full-page="false"
+          :title="t('Content')"
+        />
+      </div>
 
       <div class="flex flex-wrap justify-end gap-2">
         <BaseButton
-          icon="back"
+          icon="close"
           :label="t('Cancel')"
           type="tertiary-alternative"
           :route="listRoute"
@@ -178,15 +154,18 @@ import { useI18n } from "vue-i18n"
 import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseCalendar from "../../components/basecomponents/BaseCalendar.vue"
-import BaseCard from "../../components/basecomponents/BaseCard.vue"
-import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseInputNumber from "../../components/basecomponents/BaseInputNumber.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
+import BaseRadioButton from "../../components/basecomponents/BaseRadioButton.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import { useFormatDate } from "../../composables/formatDate"
 import courseProgressService from "../../services/courseProgressService"
+import { useNotification } from "../../composables/notification"
 
 const { t } = useI18n()
+const { showErrorNotification } = useNotification()
 const route = useRoute()
 const router = useRouter()
 const { getCurrentTimezone } = useFormatDate()
@@ -195,7 +174,6 @@ const isLoading = ref(false)
 const isSaving = ref(false)
 const formSubmitted = ref(false)
 const loadErrorMessage = ref("")
-const formErrorMessage = ref("")
 const thematicTitle = ref("")
 const attendanceOptions = ref([])
 
@@ -316,7 +294,6 @@ function serializeDate(value) {
 async function loadForm() {
   isLoading.value = true
   loadErrorMessage.value = ""
-  formErrorMessage.value = ""
   formSubmitted.value = false
 
   try {
@@ -360,11 +337,8 @@ async function saveAdvance() {
   }
 
   formSubmitted.value = true
-  formErrorMessage.value = ""
 
   if (!validateForm()) {
-    formErrorMessage.value = t("Please fill all required fields")
-
     return
   }
 
@@ -397,8 +371,9 @@ async function saveAdvance() {
     })
   } catch (error) {
     console.error("Error saving thematic advance", error)
-    formErrorMessage.value =
-      error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("An error occurred")
+    showErrorNotification(
+      error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("An error occurred"),
+    )
   } finally {
     isSaving.value = false
   }

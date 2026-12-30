@@ -14,7 +14,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
     normalizationContext: ['groups' => ['third_party_user:read']],
     denormalizationContext: ['groups' => ['third_party_user:write']],
     paginationEnabled: false,
-    security: "is_granted('ROLE_ADMIN')",
+    security: "is_granted('GDPR_SHARED_ADMINISTRATION')",
 )]
 #[ORM\Table(name: 'third_party_data_exchange_user')]
 #[ORM\Entity]

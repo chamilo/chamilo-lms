@@ -1,3 +1,5 @@
+import { sessionLearnerCourseRoute, sessionReportingCrumbs } from "../utils/sessionReportingNavigation"
+
 export default {
   path: "/resources/lp/:node(\\d+)",
   name: "lp",
@@ -71,7 +73,25 @@ export default {
       name: "LpReporting",
       path: ":lpId(\\d+)/reporting",
       component: () => import("../views/lp/LpReporting.vue"),
-      meta: { breadcrumb: "Reporting" },
+      meta: {
+        breadcrumb: "Reporting",
+        breadcrumbParents: (route) => {
+          if (
+            route.query.returnTo !== "global-reporting-learner-course-detail" ||
+            route.query.returnParentTo !== "admin-session-overview"
+          )
+            return []
+          const target = sessionLearnerCourseRoute(
+            route.query,
+            route.query.returnUserId,
+            route.query.returnCourseId,
+            route.query.returnSessionId,
+          )
+          return target
+            ? [...sessionReportingCrumbs(target, true), { label: "Learner details in course", route: target }]
+            : []
+        },
+      },
     },
     {
       name: "LpScormUpdate",
@@ -112,6 +132,5 @@ export default {
         breadcrumb: "Advanced access",
       },
     },
-
   ],
 }

@@ -672,596 +672,50 @@ Feature: Special admin settings flows (platform searches, extra fields, teardown
     Then I should see "Terms and Conditions"
 
   Scenario: Add user extra fields
-    # 1) Gender (Radio buttons)
-    Given I am on "/main/admin/extra_fields.php?type=user&action=add"
-    And I wait for the page to be loaded
-    And I fill in the following:
-      | user_field_display_text | Genre |
-      | user_field_variable     | terms_genre |
-    And I fill in the following:
-      | field_options | homme;femme |
-    And I select "Radio buttons" from "field_type"
-    And I click the "#visible_to_self_yes" element
-    And I click the "#visible_to_others_no" element
-    And I click the "#changeable_yes" element
-    And I click the "#filter_no" element
-    And I press "user_field_submit"
-    And I wait for the page to be loaded
-    Then I should not see an error
-
-    # 2) Date of birth (Date)
-    Given I am on "/main/admin/extra_fields.php?type=user&action=add"
-    And I wait for the page to be loaded
-    And I fill in the following:
-      | user_field_display_text | Date de naissance |
-      | user_field_variable     | terms_datedenaissance |
-    And I select "Date" from "field_type"
-    And I click the "#visible_to_self_yes" element
-    And I click the "#visible_to_others_yes" element
-    And I click the "#changeable_yes" element
-    And I click the "#filter_yes" element
-    And I press "user_field_submit"
-    And I wait for the page to be loaded
-
-    # 3) Nationality (Text)
-    Given I am on "/main/admin/extra_fields.php?type=user&action=add"
-    And I wait for the page to be loaded
-    And I fill in the following:
-      | user_field_display_text | Nationalité |
-      | user_field_variable     | terms_nationalite |
-    And I select "Text" from "field_type"
-    And I click the "#visible_to_self_yes" element
-    And I click the "#visible_to_others_no" element
-    And I click the "#changeable_yes" element
-    And I click the "#filter_no" element
-    And I press "user_field_submit"
-    And I wait for the page to be loaded
-
-    # 4) Address (Text)
-    Given I am on "/main/admin/extra_fields.php?type=user&action=add"
-    And I wait for the page to be loaded
-    And I fill in the following:
-      | user_field_display_text | Adresse |
-      | user_field_variable     | terms_adresse |
-    And I select "Text" from "field_type"
-    And I click the "#visible_to_self_yes" element
-    And I click the "#visible_to_others_no" element
-    And I click the "#changeable_yes" element
-    And I click the "#filter_no" element
-    And I press "user_field_submit"
-    And I wait for the page to be loaded
-
-    # 5) Postal code (Text)
-    Given I am on "/main/admin/extra_fields.php?type=user&action=add"
-    And I wait for the page to be loaded
-    And I fill in the following:
-      | user_field_display_text | Code postal |
-      | user_field_variable     | terms_codepostal |
-    And I select "Text" from "field_type"
-    And I click the "#visible_to_self_yes" element
-    And I click the "#visible_to_others_no" element
-    And I click the "#changeable_yes" element
-    And I click the "#filter_no" element
-    And I press "user_field_submit"
-    And I wait for the page to be loaded
-
-    # 6) City (Geolocalization). The installer already creates this field, hidden: "add" would be refused as a
-    # duplicate variable and the registration form would never show it, so edit the existing one.
-    Given I am on the edit page of the user extra field "terms_ville"
-    And I wait for the page to be loaded
-    And I fill in "user_field_display_text" with "Ville"
-    And I click the "#visible_to_self_yes" element
-    And I click the "#visible_to_others_yes" element
-    And I click the "#changeable_yes" element
-    And I click the "#filter_no" element
-    And I press "user_field_submit"
-    And I wait for the page to be loaded
-
-    # 7) Country of residence (Text)
-    Given I am on "/main/admin/extra_fields.php?type=user&action=add"
-    And I wait for the page to be loaded
-    And I fill in the following:
-      | user_field_display_text | Pays de Résidence |
-      | user_field_variable     | terms_paysresidence |
-    And I select "Text" from "field_type"
-    And I click the "#visible_to_self_yes" element
-    And I click the "#visible_to_others_yes" element
-    And I click the "#changeable_yes" element
-    And I click the "#filter_yes" element
-    And I press "user_field_submit"
-    And I wait for the page to be loaded
-
-    # 8) Target learning language (Select drop-down)
-    Given I am on "/main/admin/extra_fields.php?type=user&action=add"
-    And I wait for the page to be loaded
-    And I fill in the following:
-      | user_field_display_text | Langue cible d'apprentissage |
-      | user_field_variable     | langue_cible |
-    And I select "Select drop-down" from "field_type"
-    And I fill in the following:
-      | field_options | french;english |
-    And I click the "#visible_to_self_yes" element
-    And I click the "#visible_to_others_yes" element
-    And I click the "#changeable_yes" element
-    And I click the "#filter_yes" element
-    And I press "user_field_submit"
-    And I wait for the page to be loaded
-
-    # 9) Currently, I am (Radio buttons)
-    Given I am on "/main/admin/extra_fields.php?type=user&action=add"
-    And I wait for the page to be loaded
-    And I fill in the following:
-      | user_field_display_text | Actuellement, je suis |
-      | user_field_variable     | statusocial |
-    And I fill in the following:
-      | field_options | eleve;apprentie |
-    And I select "Radio buttons" from "field_type"
-    And I click the "#visible_to_self_yes" element
-    And I click the "#visible_to_others_no" element
-    And I click the "#changeable_yes" element
-    And I click the "#filter_yes" element
-    And I press "user_field_submit"
-    And I wait for the page to be loaded
-
-    # 10) Field of study (Radio buttons)
-    Given I am on "/main/admin/extra_fields.php?type=user&action=add"
-    And I wait for the page to be loaded
-    And I fill in the following:
-      | user_field_display_text | Je suis actuellement dans une filière ou je suis diplômé(e) d’une filière |
-      | user_field_variable     | filiere_user |
-    And I fill in the following:
-      | field_options | art-et-culture;enseignement-et-deducation;tourisme |
-    And I select "Radio buttons" from "field_type"
-    And I click the "#visible_to_self_yes" element
-    And I click the "#visible_to_others_yes" element
-    And I click the "#changeable_yes" element
-    And I click the "#filter_yes" element
-    And I press "user_field_submit"
-    And I wait for the page to be loaded
-    Then I should not see an error
-
-    # 11) Last diploma obtained (Text)
-    Given I am on "/main/admin/extra_fields.php?type=user&action=add"
-    And I wait for the page to be loaded
-    And I fill in the following:
-      | user_field_display_text | Dernier diplôme obtenu |
-      | user_field_variable     | terms_formation_niveau |
-    And I select "Text" from "field_type"
-    And I click the "#visible_to_self_yes" element
-    And I click the "#visible_to_others_no" element
-    And I click the "#changeable_yes" element
-    And I click the "#filter_no" element
-    And I press "user_field_submit"
-    And I wait for the page to be loaded
-
-    # 12) Internship city (Geolocalization): created hidden by the installer too, edit the existing field
-    Given I am on the edit page of the user extra field "terms_villedustage"
-    And I wait for the page to be loaded
-    And I fill in "user_field_display_text" with "Ville du stage"
-    And I click the "#visible_to_self_yes" element
-    And I click the "#visible_to_others_yes" element
-    And I click the "#changeable_yes" element
-    And I click the "#filter_no" element
-    And I press "user_field_submit"
-    And I wait for the page to be loaded
-
-    # 13) If your field is not indicated... (Text)
-    Given I am on "/main/admin/extra_fields.php?type=user&action=add"
-    And I wait for the page to be loaded
-    And I fill in the following:
-      | user_field_display_text | Si ta filière n’est pas indiquée ci-dessus, veux-tu la préciser ici ? |
-      | user_field_variable     | filiereprecision |
-    And I select "Text" from "field_type"
-    And I click the "#visible_to_self_no" element
-    And I click the "#visible_to_others_no" element
-    And I click the "#changeable_yes" element
-    And I click the "#filter_yes" element
-    And I press "user_field_submit"
-    And I wait for the page to be loaded
-
-    # 14) During this period... hours per week (Integer value)
-    Given I am on "/main/admin/extra_fields.php?type=user&action=add"
-    And I wait for the page to be loaded
-    And I fill in the following:
-      | user_field_display_text | Pendant cette durée, je peux / je veux consacrer en moyenne en heures par semaine à mon apprentissage sur la plateforme. |
-      | user_field_variable     | heures_disponibilite_par_semaine |
-    And I select "Integer value" from "field_type"
-    And I click the "#visible_to_self_no" element
-    And I click the "#visible_to_others_no" element
-    And I click the "#changeable_yes" element
-    And I click the "#filter_yes" element
-    And I press "user_field_submit"
-    And I wait for the page to be loaded
-
-    # 15) My internship starts on (Date)
-    Given I am on "/main/admin/extra_fields.php?type=user&action=add"
-    And I wait for the page to be loaded
-    And I fill in the following:
-      | user_field_display_text | Mon stage commence le |
-      | user_field_variable     | datedebutstage |
-    And I select "Date" from "field_type"
-    And I click the "#visible_to_self_no" element
-    And I click the "#visible_to_others_no" element
-    And I click the "#changeable_yes" element
-    And I click the "#filter_yes" element
-    And I press "user_field_submit"
-    And I wait for the page to be loaded
-
-    # 16) and ends on (Date)
-    Given I am on "/main/admin/extra_fields.php?type=user&action=add"
-    And I wait for the page to be loaded
-    And I fill in the following:
-      | user_field_display_text | et dure jusqu’au |
-      | user_field_variable     | datefinstage |
-    And I select "Date" from "field_type"
-    And I click the "#visible_to_self_no" element
-    And I click the "#visible_to_others_no" element
-    And I click the "#changeable_yes" element
-    And I click the "#filter_yes" element
-    And I press "user_field_submit"
-    And I wait for the page to be loaded
-
-    # 17) During my internship... hours per week (Text)
-    Given I am on "/main/admin/extra_fields.php?type=user&action=add"
-    And I wait for the page to be loaded
-    And I fill in the following:
-      | user_field_display_text | Pendant mon stage, je peux / je veux consacrer en moyenne en heures par semaine à mon apprentissage sur la plateforme. |
-      | user_field_variable     | heures_disponibilite_par_semaine_stage |
-    And I select "Text" from "field_type"
-    And I click the "#visible_to_self_no" element
-    And I click the "#visible_to_others_no" element
-    And I click the "#changeable_yes" element
-    And I click the "#filter_yes" element
-    And I press "user_field_submit"
-    And I wait for the page to be loaded
-
-    # 18) I wish to continue... during my internship (Radio buttons)
-    Given I am on "/main/admin/extra_fields.php?type=user&action=add"
-    And I wait for the page to be loaded
-    And I fill in the following:
-      | user_field_display_text | Je souhaite poursuivre mon apprentissage sur la plateforme pendant mon stage. |
-      | user_field_variable     | poursuiteapprentissagestage |
-    And I fill in the following:
-      | field_options | oui;non;je-ne-sais-pas-encore |
-    And I select "Radio buttons" from "field_type"
-    And I click the "#visible_to_self_no" element
-    And I click the "#visible_to_others_no" element
-    And I click the "#changeable_yes" element
-    And I click the "#filter_yes" element
-    And I press "user_field_submit"
-    And I wait for the page to be loaded
-
-    # 19) Learning objective (User tag)
-    Given I am on "/main/admin/extra_fields.php?type=user&action=add"
-    And I wait for the page to be loaded
-    And I fill in the following:
-      | user_field_display_text | Objectif d'apprentissage |
-      | user_field_variable     | objectif_apprentissage |
-    And I select "User tag" from "field_type"
-    And I click the "#visible_to_self_no" element
-    And I click the "#visible_to_others_no" element
-    And I click the "#changeable_yes" element
-    And I click the "#filter_yes" element
-    And I press "user_field_submit"
-    And I wait for the page to be loaded
-
-    # 20) I like to work (Radio buttons)
-    Given I am on "/main/admin/extra_fields.php?type=user&action=add"
-    And I wait for the page to be loaded
-    And I fill in the following:
-      | user_field_display_text | J’aime travailler |
-      | user_field_variable     | methode_de_travaille |
-    And I fill in the following:
-      | field_options | plutot-seule;plutot-avec-dautres-apprenants |
-    And I select "Radio buttons" from "field_type"
-    And I click the "#visible_to_self_no" element
-    And I click the "#visible_to_others_no" element
-    And I click the "#changeable_yes" element
-    And I click the "#filter_yes" element
-    And I press "user_field_submit"
-    And I wait for the page to be loaded
-
-    # 21) I wish to be supported (Radio buttons)
-    Given I am on "/main/admin/extra_fields.php?type=user&action=add"
-    And I wait for the page to be loaded
-    And I fill in the following:
-      | user_field_display_text | Je souhaite etre accompagne(e) |
-      | user_field_variable     | accompagnement |
-    And I fill in the following:
-      | field_options | pas-du-tout;un-peu |
-    And I select "Radio buttons" from "field_type"
-    And I click the "#visible_to_self_no" element
-    And I click the "#visible_to_others_no" element
-    And I click the "#changeable_yes" element
-    And I click the "#filter_yes" element
-    And I press "user_field_submit"
-    And I wait for the page to be loaded
-
-    # 22) termactivated (Text)
-    Given I am on "/main/admin/extra_fields.php?type=user&action=add"
-    And I wait for the page to be loaded
-    And I fill in the following:
-      | user_field_display_text | termactivated |
-      | user_field_variable     | termactivated |
-    And I select "Text" from "field_type"
-    And I click the "#visible_to_self_no" element
-    And I click the "#visible_to_others_no" element
-    And I click the "#changeable_yes" element
-    And I click the "#filter_yes" element
-    And I press "user_field_submit"
-    And I wait for the page to be loaded
-
-    # 23) I want to do the internship in this field (Radio buttons)
-    Given I am on "/main/admin/extra_fields.php?type=user&action=add"
-    And I wait for the page to be loaded
-    And I fill in the following:
-      | user_field_display_text | Je veux faire le stage dans cette filiere |
-      | user_field_variable     | filiere_want_stage |
-    And I fill in the following:
-      | field_options | yes;no |
-    And I select "Radio buttons" from "field_type"
-    And I click the "#visible_to_self_no" element
-    And I click the "#visible_to_others_no" element
-    And I click the "#changeable_yes" element
-    And I click the "#filter_yes" element
-    And I press "user_field_submit"
-    And I wait for the page to be loaded
-
-    # 24) PlatformUseConditions (Checkbox options)
-    Given I am on "/main/admin/extra_fields.php?type=user&action=add"
-    And I wait for the page to be loaded
-    And I fill in the following:
-      | user_field_display_text | PlatformUseConditions |
-      | user_field_variable     | platformuseconditions |
-    And I select "Checkbox options" from "field_type"
-    And I fill in the following:
-      | field_options | art-et-culture;enseignement-et-deducation;tourisme |
-    And I click the "#visible_to_self_yes" element
-    And I click the "#visible_to_others_no" element
-    And I click the "#changeable_yes" element
-    And I click the "#filter_yes" element
-    And I press "user_field_submit"
-    And I wait for the page to be loaded
-
-    # 25) DiagnosisCompleted (Text)
-    Given I am on "/main/admin/extra_fields.php?type=user&action=add"
-    And I wait for the page to be loaded
-    And I fill in the following:
-      | user_field_display_text | DiagnosisCompleted |
-      | user_field_variable     | diagnosis_completed |
-    And I select "Text" from "field_type"
-    And I click the "#visible_to_self_no" element
-    And I click the "#visible_to_others_no" element
-    And I click the "#changeable_yes" element
-    And I click the "#filter_no" element
-    And I press "user_field_submit"
-    And I wait for the page to be loaded
-
-    # 26) Je ne connais pas encore mes dates de stage (Checkbox options)
-    Given I am on "/main/admin/extra_fields.php?type=user&action=add"
-    And I wait for the page to be loaded
-    And I fill in the following:
-      | user_field_display_text | Je ne connais pas encore mes dates de stage |
-      | user_field_variable     | je_ne_connais_pas_encore_mes_dates_de_stage |
-    And I select "Checkbox options" from "field_type"
-    And I click the "#visible_to_self_no" element
-    And I click the "#visible_to_others_no" element
-    And I click the "#changeable_yes" element
-    And I click the "#filter_no" element
-    And I press "user_field_submit"
-    And I wait for the page to be loaded
-
-    # 27) En general, je suis plutot disponible (Multiple selection drop-down)
-    Given I am on "/main/admin/extra_fields.php?type=user&action=add"
-    And I wait for the page to be loaded
-    And I fill in the following:
-      | user_field_display_text | En general, je suis plutot disponible |
-      | user_field_variable     | moment_de_disponibilite |
-    And I select "Multiple selection drop-down" from "field_type"
-    And I click the "#visible_to_self_no" element
-    And I click the "#visible_to_others_no" element
-    And I click the "#changeable_yes" element
-    And I click the "#filter_yes" element
-    And I press "user_field_submit"
-    And I wait for the page to be loaded
-
-    # 28) Je suis deja sur place /mon stage/mon emploi a deja commence (Checkbox options)
-    Given I am on "/main/admin/extra_fields.php?type=user&action=add"
-    And I wait for the page to be loaded
-    And I fill in the following:
-      | user_field_display_text | Je suis deja sur place /mon stage/mon emploi a deja commence |
-      | user_field_variable     | deja_sur_place |
-    And I select "Checkbox options" from "field_type"
-    And I click the "#visible_to_self_no" element
-    And I click the "#visible_to_others_no" element
-    And I click the "#changeable_yes" element
-    And I click the "#filter_no" element
-    And I press "user_field_submit"
-    And I wait for the page to be loaded
-
-    # 29) Un ordinateur fixe ou portable (Checkbox options)
-    Given I am on "/main/admin/extra_fields.php?type=user&action=add"
-    And I wait for the page to be loaded
-    And I fill in the following:
-      | user_field_display_text | Un ordinateur fixe ou portable |
-      | user_field_variable     | outil_de_travail_ordinateur |
-    And I select "Checkbox options" from "field_type"
-    And I fill in the following:
-      | field_options | art-et-culture;enseignement-et-deducation;tourisme |
-    And I click the "#visible_to_self_no" element
-    And I click the "#visible_to_others_no" element
-    And I click the "#changeable_yes" element
-    And I click the "#filter_yes" element
-    And I press "user_field_submit"
-    And I wait for the page to be loaded
-
-    # 30) Une tablette (Checkbox options)
-    Given I am on "/main/admin/extra_fields.php?type=user&action=add"
-    And I wait for the page to be loaded
-    And I fill in the following:
-      | user_field_display_text | Une tablette |
-      | user_field_variable     | outil_de_travail_tablette |
-    And I select "Checkbox options" from "field_type"
-    And I click the "#visible_to_self_no" element
-    And I click the "#visible_to_others_no" element
-    And I click the "#changeable_yes" element
-    And I click the "#filter_yes" element
-    And I press "user_field_submit"
-    And I wait for the page to be loaded
-
-    # 31) Un smartphone (Checkbox options)
-    Given I am on "/main/admin/extra_fields.php?type=user&action=add"
-    And I wait for the page to be loaded
-    And I fill in the following:
-      | user_field_display_text | Un smartphone |
-      | user_field_variable     | outil_de_travail_smartphone |
-    And I select "Checkbox options" from "field_type"
-    And I click the "#visible_to_self_no" element
-    And I click the "#visible_to_others_no" element
-    And I click the "#changeable_yes" element
-    And I click the "#filter_yes" element
-    And I press "user_field_submit"
-    And I wait for the page to be loaded
-
-    # 32) Quel est le systeme d'exploitation ? (computer) (Text)
-    Given I am on "/main/admin/extra_fields.php?type=user&action=add"
-    And I wait for the page to be loaded
-    And I fill in the following:
-      | user_field_display_text | Quel est le systeme d'exploitation ? |
-      | user_field_variable     | outil_de_travail_ordinateur_so |
-    And I select "Text" from "field_type"
-    And I click the "#visible_to_self_no" element
-    And I click the "#visible_to_others_no" element
-    And I click the "#changeable_yes" element
-    And I click the "#filter_yes" element
-    And I press "user_field_submit"
-    And I wait for the page to be loaded
-
-    # 33) Quel est le systeme d'exploitation ? (tablet) (Text)
-    Given I am on "/main/admin/extra_fields.php?type=user&action=add"
-    And I wait for the page to be loaded
-    And I fill in the following:
-      | user_field_display_text | Quel est le systeme d'exploitation ? |
-      | user_field_variable     | outil_de_travail_tablette_so |
-    And I select "Text" from "field_type"
-    And I click the "#visible_to_self_no" element
-    And I click the "#visible_to_others_no" element
-    And I click the "#changeable_yes" element
-    And I click the "#filter_yes" element
-    And I press "user_field_submit"
-    And I wait for the page to be loaded
-
-    # 34) Quel est le systeme d'exploitation ? (smartphone) (Text)
-    Given I am on "/main/admin/extra_fields.php?type=user&action=add"
-    And I wait for the page to be loaded
-    And I fill in the following:
-      | user_field_display_text | Quel est le systeme d'exploitation ? |
-      | user_field_variable     | outil_de_travail_smartphone_so |
-    And I select "Text" from "field_type"
-    And I click the "#visible_to_self_no" element
-    And I click the "#visible_to_others_no" element
-    And I click the "#changeable_yes" element
-    And I click the "#filter_yes" element
-    And I press "user_field_submit"
-    And I wait for the page to be loaded
-
-    # 35) Pour travailler sur la plateforme, j'utilise le browser suivant : (Multiple selection drop-down)
-    Given I am on "/main/admin/extra_fields.php?type=user&action=add"
-    And I wait for the page to be loaded
-    And I fill in the following:
-      | user_field_display_text | Pour travailler sur la plateforme, j'utilise le browser suivant : |
-      | user_field_variable     | browser_platforme |
-    And I select "Multiple selection drop-down" from "field_type"
-    And I click the "#visible_to_self_no" element
-    And I click the "#visible_to_others_no" element
-    And I click the "#changeable_yes" element
-    And I click the "#filter_yes" element
-    And I press "user_field_submit"
-    And I wait for the page to be loaded
-
-    # 36) Autre (preciser) : (Text)
-    Given I am on "/main/admin/extra_fields.php?type=user&action=add"
-    And I wait for the page to be loaded
-    And I fill in the following:
-      | user_field_display_text | Autre (preciser) : |
-      | user_field_variable     | browser_platforme_autre |
-    And I select "Text" from "field_type"
-    And I click the "#visible_to_self_no" element
-    And I click the "#visible_to_others_no" element
-    And I click the "#changeable_yes" element
-    And I click the "#filter_yes" element
-    And I press "user_field_submit"
-    And I wait for the page to be loaded
-
-    # 37) Quelle est la version ? (Text)
-    Given I am on "/main/admin/extra_fields.php?type=user&action=add"
-    And I wait for the page to be loaded
-    And I fill in the following:
-      | user_field_display_text | Quelle est la version ? |
-      | user_field_variable     | browser_platforme_version |
-    And I select "Text" from "field_type"
-    And I click the "#visible_to_self_no" element
-    And I click the "#visible_to_others_no" element
-    And I click the "#changeable_yes" element
-    And I click the "#filter_yes" element
-    And I press "user_field_submit"
-    And I wait for the page to be loaded
-
-    # 38) Hobbies (User tag)
-    Given I am on "/main/admin/extra_fields.php?type=user&action=add"
-    And I wait for the page to be loaded
-    And I fill in the following:
-      | user_field_display_text | Hobbies |
-      | user_field_variable     | hobbies |
-    And I select "User tag" from "field_type"
-    And I click the "#visible_to_self_yes" element
-    And I click the "#visible_to_others_yes" element
-    And I click the "#changeable_yes" element
-    And I click the "#filter_yes" element
-    And I press "user_field_submit"
-    And I wait for the page to be loaded
-
-    # 39) State (Text)
-    Given I am on "/main/admin/extra_fields.php?type=user&action=add"
-    And I wait for the page to be loaded
-    And I fill in the following:
-      | user_field_display_text | State |
-      | user_field_variable     | etat |
-    And I select "Text" from "field_type"
-    And I click the "#visible_to_self_no" element
-    And I click the "#visible_to_others_no" element
-    And I click the "#changeable_yes" element
-    And I click the "#filter_yes" element
-    And I press "user_field_submit"
-    And I wait for the page to be loaded
-
-    # 40) Level (Text)
-    Given I am on "/main/admin/extra_fields.php?type=user&action=add"
-    And I wait for the page to be loaded
-    And I fill in the following:
-      | user_field_display_text | Level |
-      | user_field_variable     | niveau |
-    And I select "Text" from "field_type"
-    And I click the "#visible_to_self_no" element
-    And I click the "#visible_to_others_no" element
-    And I click the "#changeable_yes" element
-    And I click the "#filter_yes" element
-    And I press "user_field_submit"
-    And I wait for the page to be loaded
-
-    # 41) Quality (Text)
-    Given I am on "/main/admin/extra_fields.php?type=user&action=add"
-    And I wait for the page to be loaded
-    And I fill in the following:
-      | user_field_display_text | Quality |
-      | user_field_variable     | qualite |
-    And I select "Text" from "field_type"
-    And I click the "#visible_to_self_no" element
-    And I click the "#visible_to_others_no" element
-    And I click the "#changeable_yes" element
-    And I click the "#filter_yes" element
-    And I press "user_field_submit"
-    And I wait for the page to be loaded
+    # Preserve all 41 original fixture operations on the Vue administration forms.
+    When I configure the following user extra fields:
+      | action | variable | name | type | options | visibleToSelf | visibleToOthers | changeable | filter |
+      | add | terms_genre | Genre | Radio buttons | homme;femme | yes | no | yes | no |
+      | add | terms_datedenaissance | Date de naissance | Date |  | yes | yes | yes | yes |
+      | add | terms_nationalite | Nationalité | Text |  | yes | no | yes | no |
+      | add | terms_adresse | Adresse | Text |  | yes | no | yes | no |
+      | add | terms_codepostal | Code postal | Text |  | yes | no | yes | no |
+      | edit | terms_ville | Ville |  |  | yes | yes | yes | no |
+      | add | terms_paysresidence | Pays de Résidence | Text |  | yes | yes | yes | yes |
+      | add | langue_cible | Langue cible d'apprentissage | Select drop-down | french;english | yes | yes | yes | yes |
+      | add | statusocial | Actuellement, je suis | Radio buttons | eleve;apprentie | yes | no | yes | yes |
+      | add | filiere_user | Je suis actuellement dans une filière ou je suis diplômé(e) d’une filière | Radio buttons | art-et-culture;enseignement-et-deducation;tourisme | yes | yes | yes | yes |
+      | add | terms_formation_niveau | Dernier diplôme obtenu | Text |  | yes | no | yes | no |
+      | edit | terms_villedustage | Ville du stage |  |  | yes | yes | yes | no |
+      | add | filiereprecision | Si ta filière n’est pas indiquée ci-dessus, veux-tu la préciser ici ? | Text |  | no | no | yes | yes |
+      | add | heures_disponibilite_par_semaine | Pendant cette durée, je peux / je veux consacrer en moyenne en heures par semaine à mon apprentissage sur la plateforme. | Integer value |  | no | no | yes | yes |
+      | add | datedebutstage | Mon stage commence le | Date |  | no | no | yes | yes |
+      | add | datefinstage | et dure jusqu’au | Date |  | no | no | yes | yes |
+      | add | heures_disponibilite_par_semaine_stage | Pendant mon stage, je peux / je veux consacrer en moyenne en heures par semaine à mon apprentissage sur la plateforme. | Text |  | no | no | yes | yes |
+      | add | poursuiteapprentissagestage | Je souhaite poursuivre mon apprentissage sur la plateforme pendant mon stage. | Radio buttons | oui;non;je-ne-sais-pas-encore | no | no | yes | yes |
+      | add | objectif_apprentissage | Objectif d'apprentissage | User tag |  | no | no | yes | yes |
+      | add | methode_de_travaille | J’aime travailler | Radio buttons | plutot-seule;plutot-avec-dautres-apprenants | no | no | yes | yes |
+      | add | accompagnement | Je souhaite etre accompagne(e) | Radio buttons | pas-du-tout;un-peu | no | no | yes | yes |
+      | edit | termactivated | termactivated |  |  | no | no | yes | yes |
+      | add | filiere_want_stage | Je veux faire le stage dans cette filiere | Radio buttons | yes;no | no | no | yes | yes |
+      | add | platformuseconditions | PlatformUseConditions | Checkbox options | art-et-culture;enseignement-et-deducation;tourisme | yes | no | yes | yes |
+      | add | diagnosis_completed | DiagnosisCompleted | Text |  | no | no | yes | no |
+      | add | je_ne_connais_pas_encore_mes_dates_de_stage | Je ne connais pas encore mes dates de stage | Checkbox options |  | no | no | yes | no |
+      | add | moment_de_disponibilite | En general, je suis plutot disponible | Multiple selection drop-down |  | no | no | yes | yes |
+      | add | deja_sur_place | Je suis deja sur place /mon stage/mon emploi a deja commence | Checkbox options |  | no | no | yes | no |
+      | add | outil_de_travail_ordinateur | Un ordinateur fixe ou portable | Checkbox options | art-et-culture;enseignement-et-deducation;tourisme | no | no | yes | yes |
+      | add | outil_de_travail_tablette | Une tablette | Checkbox options |  | no | no | yes | yes |
+      | add | outil_de_travail_smartphone | Un smartphone | Checkbox options |  | no | no | yes | yes |
+      | add | outil_de_travail_ordinateur_so | Quel est le systeme d'exploitation ? | Text |  | no | no | yes | yes |
+      | add | outil_de_travail_tablette_so | Quel est le systeme d'exploitation ? | Text |  | no | no | yes | yes |
+      | add | outil_de_travail_smartphone_so | Quel est le systeme d'exploitation ? | Text |  | no | no | yes | yes |
+      | add | browser_platforme | Pour travailler sur la plateforme, j'utilise le browser suivant : | Multiple selection drop-down |  | no | no | yes | yes |
+      | add | browser_platforme_autre | Autre (preciser) : | Text |  | no | no | yes | yes |
+      | add | browser_platforme_version | Quelle est la version ? | Text |  | no | no | yes | yes |
+      | add | hobbies | Hobbies | User tag |  | yes | yes | yes | yes |
+      | add | etat | State | Text |  | no | no | yes | yes |
+      | add | niveau | Level | Text |  | no | no | yes | yes |
+      | add | qualite | Quality | Text |  | no | no | yes | yes |
     Then I should not see an error
 
   # NOT @skip'd, despite a real CI crash — 2026-08-06: this scenario already
@@ -1311,190 +765,22 @@ Feature: Special admin settings flows (platform searches, extra fields, teardown
   # creates) is itself already fully @skip'd, so no other file is currently
   # affected by this one being skipped too.
   Scenario: Add minimal session extra fields
-    # 1) Je commence mon apprentissage sur la plateforme le (Date)
-    Given I am on "/main/admin/extra_fields.php?type=session&action=add"
-    And I wait for the page to be loaded
-    And I fill in the following:
-      | session_field_display_text | Je commence mon apprentissage sur la plateforme le |
-      | session_field_variable     | access_start_date |
-    And I select "Date" from "field_type"
-    And I click the "#visible_to_self_no" element
-    And I click the "#visible_to_others_no" element
-    And I click the "#changeable_yes" element
-    And I click the "#filter_yes" element
-    And I press "session_field_submit"
-    And I wait for the page to be loaded
-
-    # 2) Je suis disponible jusqu'au (Date)
-    Given I am on "/main/admin/extra_fields.php?type=session&action=add"
-    And I wait for the page to be loaded
-    And I fill in the following:
-      | session_field_display_text | Je suis disponible jusqu'au |
-      | session_field_variable     | access_end_date |
-    And I select "Date" from "field_type"
-    And I click the "#visible_to_self_no" element
-    And I click the "#visible_to_others_no" element
-    And I click the "#changeable_yes" element
-    And I click the "#filter_yes" element
-    And I press "session_field_submit"
-    And I wait for the page to be loaded
-    Then I should not see an error
-
-    # 3) I want to register in a sector (Radio buttons)
-    Given I am on "/main/admin/extra_fields.php?type=session&action=add"
-    And I wait for the page to be loaded
-    And I fill in the following:
-      | session_field_display_text | Je souhaite m'inscrire dans une filière |
-      | session_field_variable     | filiere |
-    And I select "Radio buttons" from "field_type"
-    And I fill in the following:
-      | field_options | art-et-culture;enseignement-et-deducation;tourisme |
-    And I click the "#visible_to_self_yes" element
-    And I click the "#visible_to_others_no" element
-    And I click the "#changeable_yes" element
-    And I click the "#filter_yes" element
-    And I press "session_field_submit"
-    And I wait for the page to be loaded
-
-    # 4) Learning islands (Multiple selection drop-down)
-    Given I am on "/main/admin/extra_fields.php?type=session&action=add"
-    And I wait for the page to be loaded
-    And I fill in the following:
-      | session_field_display_text | Les îlots d'apprentissage sont conçus autour des trois grands domaines suivants. Numérote-les de 1 à 3 selon tes priorités et tes intérêts. |
-      | session_field_variable     | domaine |
-    And I select "Multiple selection drop-down" from "field_type"
-    And I fill in the following:
-      | field_options | vie-quotidienne;arrivee-sur-mon-poste-de-travail;competente-dans-mon-domaine-de-specialite |
-    And I click the "#visible_to_self_yes" element
-    And I click the "#visible_to_others_no" element
-    And I click the "#changeable_yes" element
-    And I click the "#filter_yes" element
-    And I press "session_field_submit"
-    And I wait for the page to be loaded
-
-    # 5) Temps de travail (Integer value)
-    Given I am on "/main/admin/extra_fields.php?type=session&action=add"
-    And I wait for the page to be loaded
-    And I fill in the following:
-      | session_field_display_text | Temps de travail |
-      | session_field_variable     | temps_de_travail |
-    And I select "Integer value" from "field_type"
-    And I click the "#visible_to_self_yes" element
-    And I click the "#visible_to_others_no" element
-    And I click the "#changeable_yes" element
-    And I click the "#filter_yes" element
-    And I press "session_field_submit"
-    And I wait for the page to be loaded
-
-    # 6) Choose 5 themes and objectives (User tag)
-    Given I am on "/main/admin/extra_fields.php?type=session&action=add"
-    And I wait for the page to be loaded
-    And I fill in the following:
-      | session_field_display_text | Choisis 5 thèmes et objectifs et numérote-les de 1 à 5. |
-      | session_field_variable     | theme_fr |
-    And I select "User tag" from "field_type"
-    And I click the "#visible_to_self_yes" element
-    And I click the "#visible_to_others_no" element
-    And I click the "#changeable_yes" element
-    And I click the "#filter_yes" element
-    And I press "session_field_submit"
-    And I wait for the page to be loaded
-
-    # 7) Ecouter (Multiple selection drop-down)
-    Given I am on "/main/admin/extra_fields.php?type=session&action=add"
-    And I wait for the page to be loaded
-    And I fill in the following:
-      | session_field_display_text | Ecouter |
-      | session_field_variable     | ecouter |
-    And I fill in the following:
-      | field_options | jePeuxComprendreDesMotsEtDesExpressionsElementairesSurMoiMemeEtMaFamilleSiParleLentementEtDistinctement;JePeuxComprendreLessentielDannoncesEtDeMessagesSimplesEtClairs |
-    And I select "Multiple selection drop-down" from "field_type"
-    And I click the "#visible_to_self_yes" element
-    And I click the "#visible_to_others_no" element
-    And I click the "#changeable_yes" element
-    And I click the "#filter_yes" element
-    And I press "session_field_submit"
-    And I wait for the page to be loaded
-    Then I should not see an error
-
-    # 8) Lire (Multiple selection drop-down)
-    Given I am on "/main/admin/extra_fields.php?type=session&action=add"
-    And I wait for the page to be loaded
-    And I fill in the following:
-      | session_field_display_text | Lire |
-      | session_field_variable     | lire |
-    And I fill in the following:
-      | field_options | JePeuxComprendreLessentielDannoncesEtDeMessagesSimplesEtClairs;JePeuxComprendreDesTextesCourtsTresSimplesEtTrouverUneInformationParticuliere |
-    And I select "Multiple selection drop-down" from "field_type"
-    And I click the "#visible_to_self_yes" element
-    And I click the "#visible_to_others_no" element
-    And I click the "#changeable_yes" element
-    And I click the "#filter_yes" element
-    And I press "session_field_submit"
-    And I wait for the page to be loaded
-
-    # 9) Participer a une conversation (Multiple selection drop-down)
-    Given I am on "/main/admin/extra_fields.php?type=session&action=add"
-    And I wait for the page to be loaded
-    And I fill in the following:
-      | session_field_display_text | Participer à une conversation |
-      | session_field_variable     | participer_a_une_conversation |
-    And I fill in the following:
-      | field_options | JePeuxPoserDesQuestionsSimplesEtYRepondreConditionQueMonInterlocuteurSoitDisposeRepeterOuReformulerLesPhrasesPlusLentement;JePeuxAvoirDesEchangesTresBrefsMemeSiEnGeneralJeNeComprendsPasAssezPourPoursuivreUneConversation |
-    And I select "Multiple selection drop-down" from "field_type"
-    And I click the "#visible_to_self_yes" element
-    And I click the "#visible_to_others_no" element
-    And I click the "#changeable_yes" element
-    And I click the "#filter_yes" element
-    And I press "session_field_submit"
-    And I wait for the page to be loaded
-
-    # 10) S'exprimer oralement en continu (Multiple selection drop-down)
-    Given I am on "/main/admin/extra_fields.php?type=session&action=add"
-    And I wait for the page to be loaded
-    And I fill in the following:
-      | session_field_display_text | S'exprimer oralement en continu |
-      | session_field_variable     | s_exprimer_oralement_en_continu |
-    And I fill in the following:
-      | field_options | JePeuxUtiliserDesExpressionsOuDesPhrasesSimplesPourDonnerDesRenseignementsSurMoiOuDecrireDesGensQueJeConnais;JePeuxUtiliserUneSerieDePhrasesOuDexpressionsPourDecrireSimplementMonEntourage |
-    And I select "Multiple selection drop-down" from "field_type"
-    And I click the "#visible_to_self_yes" element
-    And I click the "#visible_to_others_no" element
-    And I click the "#changeable_yes" element
-    And I click the "#filter_yes" element
-    And I press "session_field_submit"
-    And I wait for the page to be loaded
-
-    # 11) Ecrire (Multiple selection drop-down)
-    Given I am on "/main/admin/extra_fields.php?type=session&action=add"
-    And I wait for the page to be loaded
-    And I fill in the following:
-      | session_field_display_text | Ecrire |
-      | session_field_variable     | ecrire |
-    And I fill in the following:
-      | field_options | JePeuxEcrireUneCourteCartePostaleSimpleEtJePeuxRemplirUnQuestionnaireAvecMesDetailsPersonnelsNomAdresseNationalite;JePeuxEcrireUneLettrePersonnelleTresSimplePExDeRemerciements |
-    And I select "Multiple selection drop-down" from "field_type"
-    And I click the "#visible_to_self_yes" element
-    And I click the "#visible_to_others_no" element
-    And I click the "#changeable_yes" element
-    And I click the "#filter_yes" element
-    And I press "session_field_submit"
-    And I wait for the page to be loaded
-
-    # 12) Thema (User tag)
-    Given I am on "/main/admin/extra_fields.php?type=session&action=add"
-    And I wait for the page to be loaded
-    And I fill in the following:
-      | session_field_display_text | Thema |
-      | session_field_variable     | theme_de |
-    And I select "User tag" from "field_type"
-    And I click the "#visible_to_self_yes" element
-    And I click the "#visible_to_others_no" element
-    And I click the "#changeable_yes" element
-    And I click the "#filter_yes" element
-    And I press "session_field_submit"
-    And I wait for the page to be loaded
-    Then I should not see an error
+    # 1) start date, 2) availability, 3) sector, 4) learning islands, 5) work time, 6) themes,
+    # 7-11) language skills, 12) German themes
+    When I configure the following session extra fields:
+      | action | variable | name | type | options | visibleToSelf | visibleToOthers | changeable | filter |
+      | add | access_start_date | Je commence mon apprentissage sur la plateforme le | Date |  | no | no | yes | yes |
+      | add | access_end_date | Je suis disponible jusqu'au | Date |  | no | no | yes | yes |
+      | add | filiere | Je souhaite m'inscrire dans une filière | Radio buttons | art-et-culture;enseignement-et-deducation;tourisme | yes | no | yes | yes |
+      | add | domaine | Les îlots d'apprentissage sont conçus autour des trois grands domaines suivants. Numérote-les de 1 à 3 selon tes priorités et tes intérêts. | Multiple selection drop-down | vie-quotidienne;arrivee-sur-mon-poste-de-travail;competente-dans-mon-domaine-de-specialite | yes | no | yes | yes |
+      | add | temps_de_travail | Temps de travail | Integer value |  | yes | no | yes | yes |
+      | add | theme_fr | Choisis 5 thèmes et objectifs et numérote-les de 1 à 5. | User tag |  | yes | no | yes | yes |
+      | add | ecouter | Ecouter | Multiple selection drop-down | jePeuxComprendreDesMotsEtDesExpressionsElementairesSurMoiMemeEtMaFamilleSiParleLentementEtDistinctement;JePeuxComprendreLessentielDannoncesEtDeMessagesSimplesEtClairs | yes | no | yes | yes |
+      | add | lire | Lire | Multiple selection drop-down | JePeuxComprendreLessentielDannoncesEtDeMessagesSimplesEtClairs;JePeuxComprendreDesTextesCourtsTresSimplesEtTrouverUneInformationParticuliere | yes | no | yes | yes |
+      | add | participer_a_une_conversation | Participer à une conversation | Multiple selection drop-down | JePeuxPoserDesQuestionsSimplesEtYRepondreConditionQueMonInterlocuteurSoitDisposeRepeterOuReformulerLesPhrasesPlusLentement;JePeuxAvoirDesEchangesTresBrefsMemeSiEnGeneralJeNeComprendsPasAssezPourPoursuivreUneConversation | yes | no | yes | yes |
+      | add | s_exprimer_oralement_en_continu | S'exprimer oralement en continu | Multiple selection drop-down | JePeuxUtiliserDesExpressionsOuDesPhrasesSimplesPourDonnerDesRenseignementsSurMoiOuDecrireDesGensQueJeConnais;JePeuxUtiliserUneSerieDePhrasesOuDexpressionsPourDecrireSimplementMonEntourage | yes | no | yes | yes |
+      | add | ecrire | Ecrire | Multiple selection drop-down | JePeuxEcrireUneCourteCartePostaleSimpleEtJePeuxRemplirUnQuestionnaireAvecMesDetailsPersonnelsNomAdresseNationalite;JePeuxEcrireUneLettrePersonnelleTresSimplePExDeRemerciements | yes | no | yes | yes |
+      | add | theme_de | Thema | User tag |  | yes | no | yes | yes |
 
     Given I am on "/admin/settings/search_settings?keyword=required_extra_fields_in_inscription"
     And I wait for the page to be loaded
@@ -1683,28 +969,26 @@ Feature: Special admin settings flows (platform searches, extra fields, teardown
     And I press "Save settings"
     And I wait for the page to be loaded
 
-    Given I am on "main/skills/skill_create.php"
-    And I wait for the page to be loaded
-    And I fill in the following:
-      | title      | NewSkill |
-      | short_code | NS       |
-      | description| skill created by behat |
-      | criteria   | criteria |
-    And I press "submit"
-    And I wait for the page to be loaded
-    Then I should see "NewSkill"
+    And I am on "/admin/skill-definitions/create"
+    And I wait for the element "[name='shortCode']" to appear
+    When I fill in "title" with "NewSkill"
+    And I fill in "shortCode" with "NS"
+    And I fill in "description" with "skill created by behat"
+    And I fill in "criteria" with "criteria"
+    And I press "Save"
+    Then I wait for the element "[data-testid='skill-definition-list']" to appear
+    And I should see "NewSkill"
 
-    Given I am on "main/skills/skill_create.php"
-    And I wait for the page to be loaded
-    And I fill in the following:
-      | title      | SubSkill |
-      | short_code | SS       |
-      | description| subskill created by behat |
-      | criteria   | criteria |
-    And I select "NewSkill" from "parent_id"
-    And I press "submit"
-    And I wait for the page to be loaded
-    Then I should see "SubSkill"
+    And I remember the id of the skill "NewSkill"
+    And I am on "/admin/skill-definitions/create?parent=SKILL_ID" with the remembered skill id
+    And I wait for the element "[name='shortCode']" to appear
+    When I fill in "title" with "SubSkill"
+    And I fill in "shortCode" with "SS"
+    And I fill in "description" with "subskill created by behat"
+    And I fill in "criteria" with "criteria"
+    And I press "Save"
+    Then I wait for the element "[data-testid='skill-definition-list']" to appear
+    And I should see "SubSkill"
 
     # Assign parent skill and check subskill list appears for user.
     # NOTE: "SubSkill" itself can't be asserted via plain text — it only

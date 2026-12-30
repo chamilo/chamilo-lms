@@ -8,6 +8,7 @@ import BaseCheckbox from "../basecomponents/BaseCheckbox.vue"
 import BaseInputText from "../basecomponents/BaseInputText.vue"
 import BaseSelect from "../basecomponents/BaseSelect.vue"
 import BaseTinyEditor from "../basecomponents/BaseTinyEditor.vue"
+import SectionHeader from "../layout/SectionHeader.vue"
 import TemplateList from "../documents/TemplateList.vue"
 import documentsService from "../../services/documents"
 import lpService from "../../services/lpService"
@@ -139,29 +140,27 @@ async function saveDocument() {
 
 <template>
   <div class="grid gap-4 xl:grid-cols-[minmax(220px,30%)_minmax(0,1fr)]">
-    <div class="rounded-lg border border-gray-20 bg-gray-10 p-3">
-      <div class="mb-3 text-body-1 font-semibold text-gray-90">
-        {{ t("Templates") }}
-      </div>
+    <div>
+      <SectionHeader
+        :show-student-view-button="false"
+        :title="t('Templates')"
+        size="3"
+      />
 
       <TemplateList
         v-if="templates.length"
         :templates="templates"
         @template-selected="selectTemplate"
       />
-      <div
-        v-else
-        class="rounded-lg border border-dashed border-gray-25 p-4 text-center text-caption text-gray-50"
-      >
-        {{ t("No data available") }}
-      </div>
+      <p v-else>{{ t("No data available") }}</p>
     </div>
 
     <div class="space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="text-h4 font-semibold text-gray-90">
-          {{ t("Add") }}
-        </div>
+      <SectionHeader
+        :show-student-view-button="false"
+        :title="t('Add')"
+        size="3"
+      >
         <BaseButton
           :is-loading="saving"
           :label="t('Save')"
@@ -169,7 +168,7 @@ async function saveDocument() {
           type="success"
           @click="saveDocument"
         />
-      </div>
+      </SectionHeader>
 
       <BaseInputText
         id="lp-inline-document-title"

@@ -63,6 +63,14 @@ if (!$exportTypeAllResults) {
         if ((int) ($track_exercise_info['c_id'] ?? 0) !== api_get_course_int_id()) {
             api_not_allowed($printHeaders);
         }
+
+        // Outside of platform admins and the owner of the attempt, it must also belong to the current session.
+        if (!api_is_platform_admin()
+            && (int) $student_id !== (int) $currentUserId
+            && !ExerciseLib::attemptBelongsToCourse((int) $id, api_get_course_int_id(), ExerciseLib::getSessionIdOfListedAttempts())
+        ) {
+            api_not_allowed($printHeaders);
+        }
     }
 }
 
@@ -108,7 +116,8 @@ $is_allowedToEdit =
     api_is_allowed_to_edit(null, true) ||
     api_is_course_tutor() ||
     api_is_session_admin() ||
-    api_is_hrm() ||
+    api_is_hrm_of_course() ||
+    (api_is_hrm() && UserManager::is_user_followed_by_hrm($student_id, $currentUserId)) ||
     api_is_student_boss() ||
     $exportTypeAllResults;
 
@@ -759,7 +768,7 @@ foreach ($questionList as $questionId) {
                         'marks',
                         get_lang('Assign a grade'),
                         [],
-                        ['disable_js' => true, 'extra_class' => 'grade_select']
+                        ['disable_js' => true, 'extra_class' => 'grade_select', 'id' => "select_marks_$questionId"]
                     );
 
                     if (empty($model)) {
@@ -1143,14 +1152,15 @@ if ($isFeedbackAllowed && 'learnpath' !== $origin && 'student_progress' !== $ori
         $emailForm->addHtml('</div>');
     }
 
+    // The learner opens the attempt in its own session, which the report of the base course may not be in.
+    $attemptCidReq = api_get_cidreq(false).'&sid='.(int) $track_exercise_info['session_id'];
     if (empty($track_exercise_info['orig_lp_id']) || empty($track_exercise_info['orig_lp_item_id'])) {
         // Default url
-        $url = api_get_path(WEB_CODE_PATH).'exercise/result.php?id='.$track_exercise_info['exe_id'].'&'.api_get_cidreq()
-            .'&show_headers=1&id_session='.api_get_session_id();
+        $url = api_get_path(WEB_CODE_PATH).'exercise/result.php?id='.$track_exercise_info['exe_id'].'&'.$attemptCidReq
+            .'&show_headers=1';
     } else {
         $url = api_get_path(WEB_CODE_PATH).'lp/lp_controller.php?action=view&item_id='
-            .$track_exercise_info['orig_lp_item_id'].'&lp_id='.$track_exercise_info['orig_lp_id'].'&'.api_get_cidreq()
-            .'&id_session='.api_get_session_id();
+            .$track_exercise_info['orig_lp_item_id'].'&lp_id='.$track_exercise_info['orig_lp_id'].'&'.$attemptCidReq;
     }
 
     SkillModel::addSkillsToUserForm(
@@ -1197,7 +1207,7 @@ if ('student_progress' == $origin) {
     }
 ?>
 <?php if ($enableAi && $openAnsGrader) { ?>
-    <div id="aiSuggestionOverlay" class="hidden fixed inset-0 bg-black/50 z-50"></div>
+    <div id="aiSuggestionOverlay" class="hidden fixed inset-0 bg-overlay z-50"></div>
     <div id="aiSuggestionModal" class="hidden fixed inset-0 flex items-center justify-center z-50">
         <div class="bg-white p-6 rounded-2xl shadow-lg w-full max-w-md">
             <h2 class="text-xl font-semibold mb-4"><?php echo  get_lang('AI suggestion') ?></h2>
@@ -1207,11 +1217,11 @@ if ('student_progress' == $origin) {
                 <label for="aiProviderSelect" class="font-semibold"><?php echo  get_lang('AI provider') ?>:</label>
                 <select
                     id="aiProviderSelect"
-                    class="ms-2 border border-gray-200 rounded-md px-2 py-1"
+                    class="ms-2 border border-gray-25 rounded-md px-2 py-1"
                 >
                     <option value=""><?php echo  get_lang('Default') ?></option>
                 </select>
-                <div id="aiProviderHint" class="text-body-3 text-gray-70 mt-2 hidden"></div>
+                <div id="aiProviderHint" class="text-body-3 text-gray-90 mt-2 hidden"></div>
             </div>
 
             <p class="mb-2">
@@ -1222,7 +1232,7 @@ if ('student_progress' == $origin) {
 
             <div
                 id="aiFeedbackPreview"
-                class="border border-gray-200 p-4 rounded-md mb-6 max-h-60 overflow-y-auto text-body-2"
+                class="border border-gray-25 p-4 rounded-md mb-6 max-h-60 overflow-y-auto text-body-2"
                 style="white-space: pre-wrap;"
             ></div>
 
@@ -1235,7 +1245,7 @@ if ('student_progress' == $origin) {
                 </button>
                 <button
                     id="aiApplyBtn"
-                    class="px-4 py-2 rounded-md bg-primary hover:bg-primary/90 text-white"
+                    class="px-4 py-2 rounded-md bg-primary hover:opacity-90 text-white"
                 >
                     <?php echo get_lang('Apply suggestion') ?>
                 </button>

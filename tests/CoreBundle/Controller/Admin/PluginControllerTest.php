@@ -9,6 +9,8 @@ namespace Chamilo\Tests\CoreBundle\Controller\Admin;
 use Chamilo\Tests\ChamiloTestTrait;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
+use const JSON_THROW_ON_ERROR;
+
 class PluginControllerTest extends WebTestCase
 {
     use ChamiloTestTrait;
@@ -16,27 +18,38 @@ class PluginControllerTest extends WebTestCase
     public function testIndex(): void
     {
         $client = static::createClient();
-        $admin = $this->getUser('admin');
-        $client->loginUser($admin);
-
+        $client->loginUser($this->getAdmin());
         $client->request('GET', '/plugins/');
-
-        $content = (string) $client->getResponse()->getContent();
-
-        $this->assertStringContainsString('Plugin', $content);
+        self::assertResponseRedirects('/admin/manage-plugins');
     }
 
     public function testAdd(): void
     {
         $client = static::createClient();
-        $admin = $this->getUser('admin');
-        $client->loginUser($admin);
-
+        $client->loginUser($this->getAdmin());
         $client->request('GET', '/plugins/add');
-        $this->assertResponseIsSuccessful();
+        self::assertResponseRedirects('/admin/manage-plugins?plugin_tab=all&show_all_plugins=1');
+    }
 
-        $content = (string) $client->getResponse()->getContent();
+    public function testCatalogDoesNotExposePluginConfiguration(): void
+    {
+        $client = static::createClient();
+        $client->loginUser($this->getAdmin());
+        $client->request('GET', '/admin/plugin-administration-data?cid=0&sid=0&gid=0');
+        self::assertResponseIsSuccessful();
+        $data = json_decode((string) $client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
+        self::assertArrayHasKey('canManageLifecycle', $data);
+        self::assertContains('HelloWorld', array_column($data['items'], 'name'));
+        foreach ($data['items'] as $item) {
+            self::assertSame(['name', 'title', 'version', 'comment', 'source', 'commercialModel', 'stable', 'installed', 'enabled', 'hasNoRegions', 'adminPlugin', 'coursePlugin', 'regions', 'regionOptions', 'configureUrl', 'openUrl', 'hasReadme'], array_keys($item));
+        }
+    }
 
-        $this->assertStringContainsString('Add', $content);
+    public function testInvalidRegionBatchIsRejected(): void
+    {
+        $client = static::createClient();
+        $client->loginUser($this->getAdmin());
+        $client->jsonRequest('POST', '/admin/plugin-administration-data/regions?cid=0&sid=0&gid=0', ['changes' => [['name' => '../invalid', 'regions' => [], 'originalRegions' => []]]], ['HTTP_SEC_FETCH_SITE' => 'same-origin']);
+        self::assertResponseStatusCodeSame(422);
     }
 }

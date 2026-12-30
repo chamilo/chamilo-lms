@@ -89,7 +89,8 @@ final class Version20260116085001 extends AbstractMigrationChamilo
 
     private function replaceUserFilePaths(string $content): string
     {
-        $pattern = '/(src|href)=["\']?(https?:\/\/[^\/]+)?(\/app\/upload\/users\/(?:(\d+)\/)?(\d+)\/my_files\/([^\/"\']+))["\']?/i';
+        // Also a file of a subfolder of my_files ("my_files/lms/devoirs.png"), see getLegacyPersonalFileTitle()
+        $pattern = '/(src|href)=["\']?(https?:\/\/[^\/]+)?(\/app\/upload\/users\/(?:(\d+)\/)?(\d+)\/my_files\/([^"\'<>]+))["\']?/i';
         preg_match_all($pattern, $content, $matches, PREG_SET_ORDER);
 
         foreach ($matches as $match) {
@@ -97,7 +98,7 @@ final class Version20260116085001 extends AbstractMigrationChamilo
             $userId = (int) $match[5];
             $filename = (string) $match[6];
 
-            $decodedFilename = urldecode($filename);
+            $decodedFilename = $this->getLegacyPersonalFileTitle(urldecode($filename));
             $user = $this->userRepo?->find($userId);
             if (null === $user) {
                 continue;

@@ -3,7 +3,7 @@
     <div class="flex flex-wrap items-start justify-between gap-4">
       <div>
         <h1 class="text-2xl font-semibold text-gray-90">{{ t("Course lifecycle") }}</h1>
-        <p class="mt-2 text-sm text-gray-60">
+        <p class="mt-2 text-sm text-gray-90">
           {{ t("Review the courses linked to expired BuyCourses subscriptions before taking action.") }}
         </p>
       </div>
@@ -15,26 +15,26 @@
       </a>
     </div>
 
-    <div
+    <BaseMessage
       v-if="errorMessage"
-      class="rounded border border-red-200 bg-red-50 p-4 text-red-700"
       role="alert"
+      type="danger"
     >
       {{ errorMessage }}
-    </div>
-    <div
+    </BaseMessage>
+    <BaseMessage
       v-if="successMessage"
-      class="rounded border border-green-200 bg-green-50 p-4 text-green-700"
       role="status"
+      type="success"
     >
       {{ successMessage }}
-    </div>
+    </BaseMessage>
 
     <section class="rounded-lg border border-gray-25 bg-white p-5">
       <div class="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 class="text-lg font-semibold text-gray-90">{{ t("Lifecycle simulation") }}</h2>
-          <p class="mt-1 text-sm text-gray-60">
+          <p class="mt-1 text-sm text-gray-90">
             {{ t("Simulation shows planned actions without changing course or subscription data.") }}
           </p>
         </div>
@@ -70,14 +70,26 @@
 
     <section class="rounded-lg border border-gray-25 bg-white p-5">
       <h2 class="text-lg font-semibold text-gray-90">{{ t("Tracked hidden subscription courses") }}</h2>
-      <p class="mb-4 mt-1 text-sm text-gray-60">
+      <p class="mb-4 mt-1 text-sm text-gray-90">
         {{ t("Only courses marked for deletion are eligible; other courses remain untouched.") }}
       </p>
       <div class="mb-4 flex flex-wrap gap-3 text-sm">
-        <span class="rounded bg-green-100 px-3 py-2 text-green-700">{{ t("Eligible") }}: {{ counts.delete }}</span>
-        <span class="rounded bg-blue-100 px-3 py-2 text-blue-700">{{ t("Pending") }}: {{ counts.pending }}</span>
-        <span class="rounded bg-red-100 px-3 py-2 text-red-700">{{ t("Blocked") }}: {{ counts.blocked }}</span>
-        <span class="rounded bg-gray-100 px-3 py-2 text-gray-700">{{ t("Disabled") }}: {{ counts.disabled }}</span>
+        <BaseTag
+          :label="`${t('Eligible')}: ${counts.delete}`"
+          type="success"
+        />
+        <BaseTag
+          :label="`${t('Pending')}: ${counts.pending}`"
+          type="info"
+        />
+        <BaseTag
+          :label="`${t('Blocked')}: ${counts.blocked}`"
+          type="danger"
+        />
+        <BaseTag
+          :label="`${t('Disabled')}: ${counts.disabled}`"
+          type="neutral"
+        />
       </div>
       <BaseTable
         :values="courses"
@@ -88,7 +100,7 @@
         <Column :header="t('Course')">
           <template #body="{ data }">
             <div class="font-medium">{{ data.course_title }}</div>
-            <div class="text-sm text-gray-60">{{ data.course_code }} (ID: {{ data.course_id }})</div>
+            <div class="text-sm text-gray-90">{{ data.course_code }} (ID: {{ data.course_id }})</div>
           </template>
         </Column>
         <Column
@@ -101,12 +113,10 @@
         />
         <Column :header="t('Action')">
           <template #body="{ data }">
-            <span
-              class="rounded px-2 py-1 text-sm font-semibold"
-              :class="statusClass(data.decision.action)"
-            >
-              {{ statusLabel(data.decision.action) }}
-            </span>
+            <BaseTag
+              :label="statusLabel(data.decision.action)"
+              :type="statusType(data.decision.action)"
+            />
           </template>
         </Column>
         <Column :header="t('Due (UTC)')">
@@ -122,14 +132,14 @@
       </BaseTable>
     </section>
 
-    <section class="rounded-lg border border-red-200 bg-white p-5">
+    <section class="rounded-lg border border-danger-border bg-white p-5">
       <h2 class="text-lg font-semibold text-gray-90">{{ t("Manual execution") }}</h2>
-      <p class="mb-4 mt-2 text-sm text-gray-60">
+      <p class="mb-4 mt-2 text-sm text-gray-90">
         {{ t("Permanent course deletion cannot be undone. Only one eligible course can be deleted per execution.") }}
       </p>
       <p
         v-if="counts.delete === 0"
-        class="mb-4 text-sm text-gray-60"
+        class="mb-4 text-sm text-gray-90"
       >
         {{ t("There are currently no eligible courses to delete.") }}
       </p>
@@ -161,7 +171,7 @@
           />
         </div>
       </div>
-      <p class="mt-4 text-sm text-gray-60">
+      <p class="mt-4 text-sm text-gray-90">
         {{ t("Scheduled deletion requires the explicit --delete-expired command option.") }}
       </p>
     </section>
@@ -169,6 +179,8 @@
 </template>
 
 <script setup>
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import { computed, onMounted, ref } from "vue"
 import { useI18n } from "vue-i18n"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
@@ -196,14 +208,14 @@ const isSimulating = ref(false)
 const isExecuting = ref(false)
 const isBusy = computed(() => isLoading.value || isSimulating.value || isExecuting.value)
 
-function statusClass(action) {
+function statusType(action) {
   return (
     {
-      delete: "bg-green-100 text-green-700",
-      pending: "bg-blue-100 text-blue-700",
-      blocked: "bg-red-100 text-red-700",
-      disabled: "bg-gray-100 text-gray-700",
-    }[action] || "bg-gray-100 text-gray-700"
+      delete: "success",
+      pending: "info",
+      blocked: "danger",
+      disabled: "neutral",
+    }[action] || "neutral"
   )
 }
 

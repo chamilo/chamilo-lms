@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle\Api;
 
+use Chamilo\CoreBundle\Entity\AccessUrl;
 use Chamilo\CoreBundle\Entity\Message;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\Usergroup;
@@ -96,6 +97,45 @@ class UsergroupApiTest extends AbstractApiTest
         $this->assertSame(Message::MESSAGE_TYPE_GROUP, $message['msgType']);
     }
 
+    public function testTheThreadsAreListedWithTheNumberOfTheirReplies(): void
+    {
+        $group = $this->createOpenUsergroup('replies_group');
+        $reader = $this->createUser('replies_reader');
+        $this->addReader($reader, $group);
+        $this->createGroupMessage($reader, $group, 'First', 'without replies');
+        $this->createGroupMessage($reader, $group, 'Second', 'with replies');
+        $em = $this->getEntityManager();
+        $thread = $em->getRepository(Message::class)->findOneBy(['title' => 'Second']);
+        $reply = $this->createReply($reader, $group, $thread);
+        $this->createReply($reader, $group, $reply);
+        $em->clear();
+
+        $threads = $this
+            ->createClientWithCredentials($this->getUserTokenFromUser($reader))
+            ->request('GET', '/api/usergroups/'.$group->getId().'/messages')
+            ->toArray()['hydra:member']
+        ;
+
+        $this->assertSame(['Second' => 2, 'First' => 0], array_column($threads, 'repliesCount', 'title'));
+    }
+
+    private function createReply(User $sender, Usergroup $group, Message $parent): Message
+    {
+        $reply = (new Message())
+            ->setSender($sender)
+            ->addReceiverTo($sender)
+            ->setTitle('Reply')
+            ->setContent('Reply')
+            ->setMsgType(Message::MESSAGE_TYPE_GROUP)
+            ->setGroup($group)
+            ->setParent($parent)
+        ;
+        $this->getEntityManager()->persist($reply);
+        $this->getEntityManager()->flush();
+
+        return $reply;
+    }
+
     public function testAdminCanListAnyGroupMessages(): void
     {
         $group = $this->createOpenUsergroup('idor_admin_group');
@@ -126,6 +166,71 @@ class UsergroupApiTest extends AbstractApiTest
         ;
 
         $this->assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
+    }
+
+    /**
+     * UsergroupVoter now rejects a group that does not belong to the current access URL before
+     * its own ROLE_ADMIN shortcut, so MessageByGroupQueryExtension's isGranted(VIEW, ...) call
+     * (the only authorization gate this collection goes through) denies a genuine member once
+     * the group has been moved to another portal.
+     */
+    public function testMemberOfAGroupMovedToAnotherAccessUrlIsForbidden(): void
+    {
+        $group = $this->createOpenUsergroup('idor_other_url_group');
+        $member = $this->createUser('idor_other_url_member');
+        $this->addReader($member, $group);
+        $this->createGroupMessage($member, $group, 'Other portal memo', 'should not leak');
+
+        $this->moveGroupToAnotherAccessUrl($group);
+
+        $memberToken = $this->getUserTokenFromUser($member);
+
+        $this
+            ->createClientWithCredentials($memberToken)
+            ->request('GET', '/api/usergroups/'.$group->getId().'/messages')
+        ;
+
+        $this->assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
+    }
+
+    /**
+     * The access-URL scope is checked before the ROLE_ADMIN shortcut precisely so even a platform
+     * admin cannot read a group's messages once that group belongs to another portal.
+     */
+    public function testAdminCannotListMessagesOfAGroupMovedToAnotherAccessUrl(): void
+    {
+        $group = $this->createOpenUsergroup('idor_admin_other_url_group');
+        $sender = $this->createUser('idor_admin_other_url_sender');
+        $this->addReader($sender, $group);
+        $this->createGroupMessage($sender, $group, 'Admin cross-portal', 'should not leak either');
+
+        $this->moveGroupToAnotherAccessUrl($group);
+
+        $adminToken = $this->getUserToken();
+
+        $this
+            ->createClientWithCredentials($adminToken)
+            ->request('GET', '/api/usergroups/'.$group->getId().'/messages')
+        ;
+
+        $this->assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
+    }
+
+    private function moveGroupToAnotherAccessUrl(Usergroup $group): void
+    {
+        $em = $this->getEntityManager();
+        $otherUrl = (new AccessUrl())
+            ->setUrl('https://usergroupapi-other-portal.example.com/')
+            ->setActive(1)
+            ->setCreator($this->getAdmin())
+        ;
+        $em->persist($otherUrl);
+        $em->flush();
+
+        $em->getConnection()->executeStatement(
+            'UPDATE access_url_rel_usergroup SET access_url_id = ? WHERE usergroup_id = ?',
+            [$otherUrl->getId(), $group->getId()]
+        );
     }
 
     private function createOpenUsergroup(string $title): Usergroup

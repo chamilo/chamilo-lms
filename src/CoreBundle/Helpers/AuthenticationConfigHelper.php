@@ -9,7 +9,6 @@ namespace Chamilo\CoreBundle\Helpers;
 use Chamilo\CoreBundle\Entity\AccessUrl;
 use Chamilo\CoreBundle\Entity\UserAuthSource;
 use Chamilo\CoreBundle\Security\Authenticator\Cas\CasConfiguration;
-use InvalidArgumentException;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 
 readonly class AuthenticationConfigHelper
@@ -20,19 +19,13 @@ readonly class AuthenticationConfigHelper
         private ?CasConfiguration $casConfiguration = null,
     ) {}
 
+    /**
+     * The configuration of the provider, or an empty array when authentication.yaml does not declare it.
+     * The firewall asks for every provider on each request, so a missing one counts as disabled.
+     */
     public function getOAuthProviderConfig(string $providerName, ?AccessUrl $url = null): array
     {
-        $providers = $this->getOAuthProvidersForUrl($url);
-
-        if ([] === $providers) {
-            return [];
-        }
-
-        if (!isset($providers[$providerName])) {
-            throw new InvalidArgumentException('Invalid authentication provider for access URL');
-        }
-
-        return $providers[$providerName];
+        return $this->getOAuthProvidersForUrl($url)[$providerName] ?? [];
     }
 
     /**
@@ -243,26 +236,79 @@ readonly class AuthenticationConfigHelper
     }
 
     /**
+     * The login page of each enabled authentication method that declares a "route": the home page, offering
+     * only that method. Such a method no longer appears on the standard login page.
+     *
+     * The first method to declare a route keeps it. 'platform' is the local login form, which is always enabled.
+     *
+     * @return array<string, string> the method (an OAuth2 provider name, 'cas', 'ldap' or 'platform'), keyed by route
+     */
+    public function getLoginRoutes(?AccessUrl $url = null): array
+    {
+        $routes = [];
+        $sources = $this->getAuthSources($url);
+
+        $route = $this->normalizeLoginRoute(\is_array($sources['platform'] ?? null) ? ($sources['platform']['route'] ?? null) : null);
+        if (null !== $route) {
+            $routes[$route] = 'platform';
+        }
+
+        foreach ($this->getEnabledOAuthProviders($url) as $providerName => $providerConfig) {
+            $route = $this->normalizeLoginRoute($providerConfig['route'] ?? null);
+            if (null !== $route) {
+                $routes[$route] ??= (string) $providerName;
+            }
+        }
+
+        if ($this->getLdapConfig($url)['enabled']) {
+            $route = $this->normalizeLoginRoute(\is_array($sources['ldap'] ?? null) ? ($sources['ldap']['route'] ?? null) : null);
+            if (null !== $route) {
+                $routes[$route] ??= 'ldap';
+            }
+        }
+
+        if (null !== $this->casConfiguration?->get($url)) {
+            $route = $this->normalizeLoginRoute(\is_array($sources['cas'] ?? null) ? ($sources['cas']['route'] ?? null) : null);
+            if (null !== $route) {
+                $routes[$route] ??= 'cas';
+            }
+        }
+
+        return $routes;
+    }
+
+    public function hasLoginRoute(string $method, ?AccessUrl $url = null): bool
+    {
+        return \in_array($method, $this->getLoginRoutes($url), true);
+    }
+
+    /**
      * Returns the first authentication method marked as "force_as_login_method" in the authentication configuration.
      * Checks LDAP first, then enabled OAuth providers. Returns the provider name or null if none is forced.
+     *
+     * A method with its own login route is never forced: the standard login page does not offer it.
      */
     public function getForcedLoginMethod(?AccessUrl $url = null): ?string
     {
+        $routedMethods = $this->getLoginRoutes($url);
         $ldapConfig = $this->getLdapConfig($url);
 
-        if ($ldapConfig['enabled'] && ($ldapConfig['force_as_login_method'] ?? false)) {
+        if ($ldapConfig['enabled'] && ($ldapConfig['force_as_login_method'] ?? false) && !\in_array('ldap', $routedMethods, true)) {
             return 'ldap';
         }
 
         $oauthProviders = $this->getEnabledOAuthProviders($url);
 
         foreach ($oauthProviders as $providerName => $providerConfig) {
-            if ($providerConfig['force_as_login_method'] ?? false) {
+            if (($providerConfig['force_as_login_method'] ?? false) && !\in_array($providerName, $routedMethods, true)) {
                 return $providerName;
             }
         }
 
-        if ($this->getCasOptions($url)['force_as_login_method'] && null !== $this->casConfiguration?->get($url)) {
+        if ($this->getCasOptions($url)['force_as_login_method']
+            && null !== $this->casConfiguration?->get($url)
+            && !\in_array('cas', $routedMethods, true)
+        ) {
             return 'cas';
         }
 
@@ -279,8 +325,11 @@ readonly class AuthenticationConfigHelper
      */
     public function getForcedRedirectProvider(?AccessUrl $url = null): ?array
     {
+        // A method with its own login route is only offered there, so it never takes over the other pages
+        $routedMethods = $this->getLoginRoutes($url);
+
         foreach ($this->getEnabledOAuthProviders($url) as $providerName => $providerConfig) {
-            if (!($providerConfig['force_redirect'] ?? false)) {
+            if (!($providerConfig['force_redirect'] ?? false) || \in_array($providerName, $routedMethods, true)) {
                 continue;
             }
 
@@ -298,7 +347,7 @@ readonly class AuthenticationConfigHelper
         }
 
         $cas = $this->getCasOptions($url);
-        if ($cas['force_redirect'] && null !== $this->casConfiguration?->get($url)) {
+        if ($cas['force_redirect'] && null !== $this->casConfiguration?->get($url) && !\in_array('cas', $routedMethods, true)) {
             $fragments = array_values(array_filter(array_map(
                 static fn (mixed $fragment): string => \is_string($fragment) ? trim($fragment) : '',
                 $cas['skip_force_redirect_in']
@@ -376,6 +425,21 @@ readonly class AuthenticationConfigHelper
         }
 
         return rtrim($url, '/');
+    }
+
+    /**
+     * A login route is one path segment ('gestionnaire', '/gestionnaire/'), so it cannot shadow a deeper page.
+     * Returns null when unset, empty or not a single segment of letters, digits, '-' and '_'.
+     */
+    private function normalizeLoginRoute(mixed $route): ?string
+    {
+        if (!\is_string($route)) {
+            return null;
+        }
+
+        $route = trim($route, " \t\n\r\0\x0B/");
+
+        return 1 === preg_match('/^[A-Za-z0-9_-]+$/', $route) ? $route : null;
     }
 
     /**

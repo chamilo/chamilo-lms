@@ -6,6 +6,8 @@ declare(strict_types=1);
 
 namespace Chamilo\CourseBundle\Component\CourseCopy\Resources;
 
+use Chamilo\CoreBundle\Framework\Container;
+
 /**
  * Class GradeBookBackup
  *
@@ -44,7 +46,6 @@ class GradeBookBackup extends Resource
         parent::show();
 
         // Do not return any value here; echo/print or set properties instead.
-        // Keep user-facing text retrievable via get_lang for localization.
-        echo get_lang('All');
+        echo Container::getTranslator()->trans('All');
     }
 }

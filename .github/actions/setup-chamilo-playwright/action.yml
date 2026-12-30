@@ -160,14 +160,17 @@ runs:
           run: yarn playwright install --with-deps chromium
 
       # The vhost is the example given to administrators, so the suite also
-      # tests that file. Only its path and host name change, and the installer
-      # gets a known administrator password (see public/main/install/index.php).
+      # tests that file. Only its path and host name change, the installer gets a
+      # known administrator password (see public/main/install/index.php), and the
+      # memory limit comes from "Configure PHP" above: the installer needs more
+      # than the 256M that the example sets, and cannot raise it (#10511).
       -   name: Configure apache vhost
           shell: bash
           run: |
               sudo a2dissite 000-default.conf
               sed -e 's#/var/www/chamilo#${{ github.workspace }}#' \
                 -e 's#my\.chamilo\.net#localhost#' \
+                -e 's/php_.*memory_limit/#&/' \
                 -e 's#^</VirtualHost>#  SetEnv CHAMILO_INSTALLER_DEFAULT_ADMIN_PASSWORD admin\n&#' \
                 public/main/install/apache.dist.conf | sudo tee /etc/apache2/sites-available/000-default.conf
               sudo a2ensite 000-default.conf

@@ -82,6 +82,8 @@ runs:
               memory_limit=4096M
               date.timezone=Europe/Paris
               opcache.memory_consumption=256
+              opcache.interned_strings_buffer=32
+              opcache.max_accelerated_files=20000
               EOF
               sudo phpenmod -v "$PHP_VERSION" chamilo-ci
               php -v
@@ -200,6 +202,9 @@ runs:
               fi
               sudo php bin/console cache:clear
               sudo chmod -R 777 var
+              # The installation fills OPcache with files that are deleted since. Without a restart, no room is
+              # left for the container of the production site, and PHP compiles it again on every request.
+              sudo systemctl restart apache2
 
       # Seeds the fixed test accounts (mmosquera, acostea, ptook, etc.)
       # that the rest of the suite logs in as via "I am a teacher" /

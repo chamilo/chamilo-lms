@@ -14,19 +14,13 @@ name: SQL Server and Oracle (beta support) 🗄️
 # It does not run the rest of the Playwright suite or the PHPUnit suite on these systems: both are written for MySQL
 # and are run on the beta systems by hand. Add scenarios to databaseBeta.feature (tag @databasebeta) to widen it.
 #
-# Two PHP extensions are not packaged by the distribution:
-#  - pdo_sqlsrv: shivammathur/setup-php builds it, but only installs unixodbc-dev; the Microsoft ODBC Driver 18 for SQL
-#    Server comes from Microsoft's repository, installed by the first steps of the job.
-#  - oci8: shivammathur/setup-php installs Oracle Instant Client and builds the extension itself.
+# PHP comes from packages.sury.org (.github/actions/install-php), which has no package of oci8. Outside of it:
+#  - pdo_sqlsrv needs the Microsoft ODBC Driver 18 for SQL Server, from Microsoft's repository.
+#  - oci8 is built in the Oracle job, against Oracle Instant Client.
 #
 # Unlike playwright.yml this uses PHP's built-in web server (.github/ci-router.php) instead of Apache: nothing here
 # needs mod_php, and one process is enough for a single browser. The server starts with the installer's default
 # administrator password set (see public/main/install/index.php), as the Apache virtual host of playwright.yml does.
-#
-# NOT YET RUN ON GITHUB: every command of it was run, in the same order, against throwaway containers with the same
-# images, passwords and grants on a developer machine (the web installer and the databaseBeta scenarios passed there on
-# both systems). What that could not check is the runner itself: the Microsoft ODBC repository, shivammathur/setup-php
-# building pdo_sqlsrv and oci8, and the service container start-up. The first run on GitHub may need adjusting there.
 
 on:
     # Every night on master instead of on every push: a run takes about 45 minutes of runner time, and few commits
@@ -38,6 +32,7 @@ on:
         types: [ opened, synchronize, reopened, closed ]
         paths:
             - '.github/workflows/database_beta.yml'
+            - '.github/actions/install-php/**'
             - '.github/ci-router.php'
             - 'config/packages/doctrine.yaml'
             - 'src/CoreBundle/Doctrine/**'
@@ -71,7 +66,7 @@ jobs:
     sqlserver:
         name: SQL Server (beta), PHP 8.3
         if: github.event.action != 'closed'
-        runs-on: ubuntu-24.04
+        runs-on: ubuntu-26.04
         timeout-minutes: 75
 
         services:
@@ -94,21 +89,17 @@ jobs:
 
             -   name: Install the Microsoft ODBC Driver 18 for SQL Server
                 run: |
-                    curl -sSL -O https://packages.microsoft.com/config/ubuntu/24.04/packages-microsoft-prod.deb
+                    curl -sSL -O https://packages.microsoft.com/config/ubuntu/26.04/packages-microsoft-prod.deb
                     sudo dpkg -i packages-microsoft-prod.deb
                     rm packages-microsoft-prod.deb
                     sudo apt-get update
-                    sudo ACCEPT_EULA=Y apt-get install -y msodbcsql18 unixodbc-dev
+                    sudo ACCEPT_EULA=Y apt-get install -y msodbcsql18
 
-            -   name: Setup PHP, with composer and extensions
-                uses: shivammathur/setup-php@v2
+            -   name: Install PHP
+                uses: ./.github/actions/install-php
                 with:
                     php-version: '8.3'
-                    extensions: bcmath, ctype, curl, dom, gd, iconv, intl, json, mbstring, pdo_sqlsrv, sqlsrv, soap, xml, zip, opcache
-                    tools: composer
-                    ini-values: post_max_size=256M, max_execution_time=600, memory_limit=4096M, date.timezone=Europe/Paris, opcache.enable=1, opcache.memory_consumption=256, opcache.interned_strings_buffer=32, opcache.max_accelerated_files=20000
-                env:
-                    fail-fast: true
+                    packages: sqlsrv pdo-sqlsrv
 
             -   name: Check the extension and the connection
                 run: |
@@ -157,7 +148,8 @@ jobs:
                     while pgrep -f ci-router.php > /dev/null; do sleep 1; done
                     PHP_CLI_SERVER_WORKERS=4 \
                         nohup php -d memory_limit=-1 -d max_execution_time=0 -d max_input_time=-1 -S 127.0.0.1:8000 -t public .github/ci-router.php >> web-server.log 2>&1 &
-                    curl -s -o /dev/null --retry 30 --retry-delay 2 --retry-connrefused -w "home page: %{http_code}\n" http://127.0.0.1:8000/
+                    for i in $(seq 1 30); do curl -s -o /dev/null http://127.0.0.1:8000/ && break; sleep 2; done
+                    curl -s -o /dev/null -w "home page: %{http_code}\n" http://127.0.0.1:8000/
 
             -   name: Basic scenarios on SQL Server
                 run: yarn test:playwright:databasebeta
@@ -177,7 +169,7 @@ jobs:
     oracle:
         name: Oracle (beta), PHP 8.3
         if: github.event.action != 'closed'
-        runs-on: ubuntu-24.04
+        runs-on: ubuntu-26.04
         timeout-minutes: 90
 
         steps:
@@ -210,15 +202,41 @@ jobs:
                     EXIT
                     SQL
 
-            -   name: Setup PHP, with composer and extensions
-                uses: shivammathur/setup-php@v2
+            -   name: Install PHP
+                uses: ./.github/actions/install-php
                 with:
                     php-version: '8.3'
-                    extensions: bcmath, ctype, curl, dom, gd, iconv, intl, json, mbstring, oci8, soap, xml, zip, opcache
-                    tools: composer
-                    ini-values: post_max_size=256M, max_execution_time=600, memory_limit=4096M, date.timezone=Europe/Paris, opcache.enable=1, opcache.memory_consumption=256, opcache.interned_strings_buffer=32, opcache.max_accelerated_files=20000
-                env:
-                    fail-fast: true
+                    packages: dev
+
+            # No distribution packages oci8: it is built against Oracle Instant Client. Both downloads are fixed versions,
+            # checked before they are used. The client looks for libaio under the name it had before Ubuntu 24.04.
+            -   name: Build the oci8 extension
+                run: |
+                    cd /tmp
+                    CLIENT=https://download.oracle.com/otn_software/linux/instantclient/2326200
+                    curl -fsSLo basiclite.zip "$CLIENT/instantclient-basiclite-linux.x64-23.26.2.0.0.zip"
+                    curl -fsSLo sdk.zip "$CLIENT/instantclient-sdk-linux.x64-23.26.2.0.0.zip"
+                    curl -fsSLo oci8.tgz https://pecl.php.net/get/oci8-3.4.0.tgz
+                    sha256sum -c - <<'EOF'
+                    c5e97765e633ad02597b8274c35efe5c10bd249a3285e34ee58fa7b318243225  basiclite.zip
+                    b49ce017cb1c8035b0506289f95cd6ee69173632e2795e4520fd2a38b51fbedb  sdk.zip
+                    60f5c38a3c90c461d96d61c5129c78c53ab7842254dc0355222e6dd0ea8c11a8  oci8.tgz
+                    EOF
+                    unzip -qo basiclite.zip
+                    unzip -qo sdk.zip
+                    sudo mv instantclient_23_26 /opt/instantclient
+                    sudo apt-get install -y libaio1t64
+                    sudo ln -sf libaio.so.1t64 /usr/lib/x86_64-linux-gnu/libaio.so.1
+                    echo /opt/instantclient | sudo tee /etc/ld.so.conf.d/oracle-instantclient.conf
+                    sudo ldconfig
+                    tar -xzf oci8.tgz
+                    cd oci8-3.4.0
+                    phpize8.3
+                    ./configure --with-php-config=/usr/bin/php-config8.3 --with-oci8=instantclient,/opt/instantclient
+                    make -j"$(nproc)"
+                    sudo make install
+                    echo "extension=oci8.so" | sudo tee /etc/php/8.3/mods-available/oci8.ini
+                    sudo phpenmod -v 8.3 oci8
 
             -   name: Check the extension and the connection
                 run: |
@@ -268,7 +286,8 @@ jobs:
                     while pgrep -f ci-router.php > /dev/null; do sleep 1; done
                     PHP_CLI_SERVER_WORKERS=4 \
                         nohup php -d memory_limit=-1 -d max_execution_time=0 -d max_input_time=-1 -S 127.0.0.1:8000 -t public .github/ci-router.php >> web-server.log 2>&1 &
-                    curl -s -o /dev/null --retry 30 --retry-delay 2 --retry-connrefused -w "home page: %{http_code}\n" http://127.0.0.1:8000/
+                    for i in $(seq 1 30); do curl -s -o /dev/null http://127.0.0.1:8000/ && break; sleep 2; done
+                    curl -s -o /dev/null -w "home page: %{http_code}\n" http://127.0.0.1:8000/
 
             -   name: Basic scenarios on Oracle
                 run: yarn test:playwright:databasebeta

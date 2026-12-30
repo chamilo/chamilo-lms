@@ -228,7 +228,7 @@ watch([sessionId, courseId], load, { immediate: true })
         <LayoutFormButtons>
           <BaseButton
             :label="t('Cancel')"
-            icon="arrow-left"
+            icon="close"
             type="tertiary-alternative"
             :disabled="saving"
             @click="navigate(returnRoute)"

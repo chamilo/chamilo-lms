@@ -97,7 +97,7 @@ Create `assets/vue/views/<domain>/YourComponent.vue`.
 - **Read** (export, view, list) → `type="primary"`
 - **Update** (edit, move, configure) → `type="secondary"`
 - **Delete** (delete, disable) → `type="danger"`
-- **Cancel/dismiss** → `type="plain"`
+- **Cancel/dismiss** → `type="tertiary-alternative"`
 - Buttons are for **actions only** — never style a non-action link as a button.
 
 **Icons:** Use `<BaseIcon icon="{key}" />` (see CLAUDE.md "Icons"). `icon` takes a key of `assets/vue/components/basecomponents/ChamiloIcons.js` (e.g. `edit`, `delete`, `search`), not an MDI class; inside a button, use the button's `icon` prop instead.
@@ -110,11 +110,13 @@ Create `assets/vue/views/<domain>/YourComponent.vue`.
   - Active/inactive: `mdi-toggle-switch` / `mdi-toggle-switch-off`
   - Success/error: `mdi-check-circle` / `mdi-alert-circle`
 
-**Status badges / colored indicators:** Use Tailwind utility classes for status colors:
-- Planned/info: `bg-blue-100 text-blue-700`
-- Active/success: `bg-green-100 text-green-700`
-- Finished/neutral: `bg-gray-100 text-gray-700`
-- Error/cancelled: `bg-red-100 text-red-700`
+**Status badges and notices:** use `BaseTag` for a status in a list and `BaseMessage` for a notice inside a page (see AGENTS.md
+"Notices and statuses"). Never build them with colour utilities: Tailwind's default colours (`bg-blue-100`, `text-gray-600`) do not
+exist in this theme and produce no CSS (see AGENTS.md "Colours"). A helper that picks the colour returns a `type`:
+- Planned/info: `info`
+- Active/success: `success`
+- Finished/neutral: `neutral`
+- Error/cancelled: `danger`
 
 **Tables:** Use `BaseTable` (`components/basecomponents/BaseTable.vue`) wrapping PrimeVue `DataTable`. Key props: `:values`, `:total-items`, `:is-loading`, `:lazy`, `@page`, `@sort`. `Column` is globally registered.
 

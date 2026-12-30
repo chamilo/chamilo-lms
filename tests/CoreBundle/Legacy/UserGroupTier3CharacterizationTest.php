@@ -22,6 +22,7 @@ use Chamilo\Tests\ChamiloTestTrait;
 use ChamiloSession;
 use Database;
 use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use InvalidArgumentException;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
@@ -520,6 +521,10 @@ final class UserGroupTier3CharacterizationTest extends KernelTestCase
 
     public function testTheMigrationCopiesTheOldLearningPathSubscriptionsWithoutTheRemovedEntity(): void
     {
+        if (!$this->conn()->getDatabasePlatform() instanceof AbstractMySQLPlatform) {
+            self::markTestSkipped('The test shadows a removed table with a MySQL TEMPORARY table.');
+        }
+
         $course = $this->createCourse('ug3_lpmig_course');
         $teacher = $this->createUser('ug3_lpmig_teacher');
         $session = $this->createSession('ug3_lpmig_session');
@@ -758,6 +763,10 @@ final class UserGroupTier3CharacterizationTest extends KernelTestCase
 
     public function testTheMigrationCopiesTheOldCategorySubscriptionsAndDoesNotDuplicateThem(): void
     {
+        if (!$this->conn()->getDatabasePlatform() instanceof AbstractMySQLPlatform) {
+            self::markTestSkipped('The test shadows a removed table with a MySQL TEMPORARY table.');
+        }
+
         $course = $this->createCourse('ug3_mig_course');
         $teacher = $this->createUser('ug3_mig_teacher');
         $a = $this->group('ug3_mig_a');

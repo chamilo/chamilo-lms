@@ -8,13 +8,22 @@ namespace Chamilo\CoreBundle\State\CourseSession;
 
 use Chamilo\CoreBundle\Entity\AccessUrlRelUser;
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\SessionRelCourse;
 use Chamilo\CoreBundle\Entity\SessionRelUser;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\CourseUserLimitHelper;
+use Chamilo\CoreBundle\Helpers\DateTimeHelper;
+use Chamilo\CoreBundle\Helpers\NameConventionHelper;
+use Chamilo\CoreBundle\Helpers\SessionLabelHelper;
+use Chamilo\CoreBundle\Helpers\UserExtraFieldFilterHelper;
+use Chamilo\CoreBundle\Helpers\UserHelper;
+use Chamilo\CoreBundle\Repository\ExtraFieldValuesRepository;
+use Chamilo\CoreBundle\Service\AccessUrl\AccessUrlAssigner;
+use Chamilo\CoreBundle\Service\Enrollment\SessionSubscriptionWriter;
 use Chamilo\CoreBundle\Settings\SettingsManager;
-use CourseManager;
 use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
@@ -22,14 +31,11 @@ use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
-use SessionManager;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
-use UrlManager;
-use UserManager;
 
 use const ANONYMOUS;
 use const HRM;
@@ -44,6 +50,14 @@ final readonly class CourseSessionManager
         private Security $security,
         private SettingsManager $settingsManager,
         private AccessUrlHelper $accessUrlHelper,
+        private UserHelper $userHelper,
+        private NameConventionHelper $nameConventionHelper,
+        private SessionLabelHelper $sessionLabelHelper,
+        private CourseUserLimitHelper $courseUserLimitHelper,
+        private SessionSubscriptionWriter $sessionSubscriptions,
+        private ExtraFieldValuesRepository $extraFieldValuesRepository,
+        private UserExtraFieldFilterHelper $userExtraFieldFilter,
+        private AccessUrlAssigner $accessUrlAssigner,
     ) {}
 
     public function assertFeatureEnabled(): void
@@ -79,7 +93,7 @@ final readonly class CourseSessionManager
             return false;
         }
 
-        if (api_is_session_admin() && $this->isEnabled(
+        if ($this->userHelper->hasRole('ROLE_SESSION_MANAGER') && $this->isEnabled(
             $this->settingsManager->getSetting('session.allow_session_admins_to_manage_all_sessions', true),
         )) {
             return true;
@@ -87,7 +101,7 @@ final readonly class CourseSessionManager
 
         return $session->hasUserAsSessionAdmin($user)
             || $session->hasUserAsGeneralCoach($user)
-            || $session->hasCourseCoachInCourse($user);
+            || $session->hasCoachInCourseList($user);
     }
 
     public function canManageUserCourses(Session $session): bool
@@ -197,14 +211,14 @@ final readonly class CourseSessionManager
             $course = $sessionRelCourse->getCourse();
             $coachNames = [];
             foreach ($session->getSessionRelCourseRelUsersByStatus($course, Session::COURSE_COACH) as $relation) {
-                $coachNames[] = UserManager::formatUserFullName($relation->getUser());
+                $coachNames[] = $this->nameConventionHelper->getCompleteName($relation->getUser());
             }
 
             $courses[] = [
                 'id' => (int) $course->getId(),
                 'title' => $course->getTitle(),
                 'code' => $course->getVisualCode(),
-                'url' => api_get_course_url((int) $course->getId(), (int) $session->getId()),
+                'url' => '/course/'.$course->getId().'/home?sid='.$session->getId().'&gid=0',
                 'coaches' => $coachNames,
                 'nbrUsers' => $sessionRelCourse->getNbrUsers(),
             ];
@@ -216,7 +230,7 @@ final readonly class CourseSessionManager
             $inCurrentUrl = $this->userBelongsToCurrentUrl($user);
             $users[] = [
                 'id' => (int) $user->getId(),
-                'fullname' => UserManager::formatUserFullName($user),
+                'fullname' => $this->nameConventionHelper->getCompleteName($user),
                 'username' => $user->getUsername(),
                 'profileUrl' => '/main/admin/user_information.php?user_id='.(int) $user->getId(),
                 'reportingUrl' => '/reporting/learners/'.(int) $user->getId().'?'.http_build_query([
@@ -238,7 +252,7 @@ final readonly class CourseSessionManager
 
         $generalCoaches = [];
         foreach ($session->getGeneralCoaches() as $coach) {
-            $generalCoaches[] = UserManager::formatUserFullName($coach);
+            $generalCoaches[] = $this->nameConventionHelper->getCompleteName($coach);
         }
 
         $urls = [];
@@ -266,7 +280,7 @@ final readonly class CourseSessionManager
                     $session->getCoachAccessStartDate(),
                     $session->getCoachAccessEndDate(),
                 ),
-                'visibility' => SessionManager::getSessionVisibility($session),
+                'visibility' => $this->sessionLabelHelper->getVisibility($session),
                 'urls' => $urls,
             ],
             'courses' => $courses,
@@ -346,10 +360,7 @@ final readonly class CourseSessionManager
         }
 
         $user = $this->findSessionStudent($session, $userId);
-        $avoidedIds = array_map(
-            'intval',
-            SessionManager::getAvoidedCoursesInSession($user, $session),
-        );
+        $avoidedIds = $this->getAvoidedCourseIds($user, $session);
         $courses = [];
 
         foreach ($session->getCourses() as $relation) {
@@ -371,7 +382,7 @@ final readonly class CourseSessionManager
             'sessionTitle' => $session->getTitle(),
             'user' => [
                 'id' => (int) $user->getId(),
-                'fullname' => UserManager::formatUserFullName($user),
+                'fullname' => $this->nameConventionHelper->getCompleteName($user),
                 'username' => $user->getUsername(),
             ],
             'courses' => $courses,
@@ -410,13 +421,7 @@ final readonly class CourseSessionManager
 
         $this->assertUsersPerCourseLimits($session, $validUserIds);
 
-        return SessionManager::subscribeUsersToSession(
-            (int) $session->getId(),
-            $validUserIds,
-            null,
-            false,
-            true,
-        );
+        return $this->sessionSubscriptions->subscribeStudents((int) $session->getId(), $validUserIds);
     }
 
     /**
@@ -433,7 +438,7 @@ final readonly class CourseSessionManager
             }
 
             $this->findSessionStudent($session, $userId);
-            SessionManager::unsubscribe_user_from_session((int) $session->getId(), $userId);
+            $this->sessionSubscriptions->unsubscribeUser((int) $session->getId(), $userId);
             $processed = true;
         }
 
@@ -459,7 +464,9 @@ final readonly class CourseSessionManager
 
         $currentUrl = $this->accessUrlHelper->getCurrent();
 
-        return UrlManager::add_user_to_url((int) $user->getId(), (int) $currentUrl->getId());
+        $this->accessUrlAssigner->add(AccessUrlRelUser::class, [(int) $user->getId()], (int) $currentUrl->getId());
+
+        return true;
     }
 
     /**
@@ -491,10 +498,7 @@ final readonly class CourseSessionManager
             throw new UnprocessableEntityHttpException('A user cannot be blocked from every course in the session. Unsubscribe the user instead.');
         }
 
-        $currentAvoidedIds = array_map(
-            'intval',
-            SessionManager::getAvoidedCoursesInSession($user, $session),
-        );
+        $currentAvoidedIds = $this->getAvoidedCourseIds($user, $session);
 
         foreach ($avoidedCourseIds as $courseId) {
             $course = $this->entityManager->getRepository(Course::class)->find($courseId);
@@ -571,7 +575,7 @@ final readonly class CourseSessionManager
             ;
         }
 
-        $canManageAll = $this->security->isGranted('ROLE_ADMIN') || (api_is_session_admin() && $this->isEnabled(
+        $canManageAll = $this->security->isGranted('ROLE_ADMIN') || ($this->userHelper->hasRole('ROLE_SESSION_MANAGER') && $this->isEnabled(
             $this->settingsManager->getSetting('session.allow_session_admins_to_manage_all_sessions', true),
         ));
 
@@ -669,7 +673,7 @@ final readonly class CourseSessionManager
             }
 
             if ('' !== $firstLetter) {
-                $nameProperty = api_sort_by_first_name() ? 'user.firstname' : 'user.lastname';
+                $nameProperty = $this->nameConventionHelper->isSortedByFirstName() ? 'user.firstname' : 'user.lastname';
                 $queryBuilder
                     ->andWhere('LOWER('.$nameProperty.') LIKE :firstLetter')
                     ->setParameter('firstLetter', mb_strtolower($firstLetter).'%', Types::STRING)
@@ -733,7 +737,7 @@ final readonly class CourseSessionManager
             'username' => 'user.username',
             'officialCode' => 'user.officialCode',
         ];
-        $property = $sortMap[$sort] ?? (api_sort_by_first_name() ? 'user.firstname' : 'user.lastname');
+        $property = $sortMap[$sort] ?? ($this->nameConventionHelper->isSortedByFirstName() ? 'user.firstname' : 'user.lastname');
 
         $queryBuilder->orderBy($property, $direction);
         if ('user.firstname' === $property) {
@@ -756,6 +760,24 @@ final readonly class CourseSessionManager
     }
 
     /**
+     * Ids of the courses of the session the user is not subscribed to.
+     *
+     * @return list<int>
+     */
+    private function getAvoidedCourseIds(User $user, Session $session): array
+    {
+        $courseIds = [];
+        foreach ($session->getCourses() as $relation) {
+            $course = $relation->getCourse();
+            if (null !== $course && !$session->hasUserInCourse($user, $course)) {
+                $courseIds[] = (int) $course->getId();
+            }
+        }
+
+        return $courseIds;
+    }
+
+    /**
      * @param array<string, string> $extraFilters
      *
      * @return int[]|null
@@ -768,11 +790,7 @@ final readonly class CourseSessionManager
 
         $matchingIds = null;
         foreach ($extraFilters as $variable => $value) {
-            $fieldIds = UserManager::get_extra_user_data_by_value($variable, $value);
-            $fieldIds = array_values(array_unique(array_filter(array_map(
-                'intval',
-                \is_array($fieldIds) ? $fieldIds : [],
-            ))));
+            $fieldIds = $this->extraFieldValuesRepository->getItemIdsByValue(ExtraField::USER_FIELD_TYPE, $variable, $value);
             $matchingIds = null === $matchingIds
                 ? $fieldIds
                 : array_values(array_intersect($matchingIds, $fieldIds));
@@ -790,7 +808,7 @@ final readonly class CourseSessionManager
      */
     private function assertUsersPerCourseLimits(Session $session, array $userIds): void
     {
-        if (api_is_platform_admin()) {
+        if ($this->userHelper->isPlatformAdmin()) {
             return;
         }
 
@@ -801,11 +819,11 @@ final readonly class CourseSessionManager
 
             $course = $relation->getCourse();
             $courseId = (int) $course->getId();
-            if (!CourseManager::wouldOperationExceedUsersPerCourseLimit($courseId, $userIds)) {
+            if (!$this->courseUserLimitHelper->wouldExceed($courseId, $userIds)) {
                 continue;
             }
 
-            throw new UnprocessableEntityHttpException(CourseManager::getUsersPerCourseLimitCancelMessage($courseId).' '.$course->getTitle());
+            throw new UnprocessableEntityHttpException($this->courseUserLimitHelper->getExceededMessage($courseId).' '.$course->getTitle());
         }
     }
 
@@ -856,7 +874,7 @@ final readonly class CourseSessionManager
     {
         $coachNames = [];
         foreach ($session->getGeneralCoaches() as $coach) {
-            $coachNames[] = UserManager::formatUserFullName($coach);
+            $coachNames[] = $this->nameConventionHelper->getCompleteName($coach);
         }
 
         return [
@@ -870,7 +888,7 @@ final readonly class CourseSessionManager
             'accessEndDate' => $this->formatDate($session->getAccessEndDate()),
             'coachName' => implode(', ', $coachNames),
             'active' => $this->isSessionActive($session) ? 1 : 0,
-            'visibility' => SessionManager::getSessionVisibility($session),
+            'visibility' => $this->sessionLabelHelper->getVisibility($session),
         ];
     }
 
@@ -881,7 +899,7 @@ final readonly class CourseSessionManager
     {
         return [
             'id' => (int) $user->getId(),
-            'fullname' => UserManager::formatUserFullName($user),
+            'fullname' => $this->nameConventionHelper->getCompleteName($user),
             'firstname' => $user->getFirstname(),
             'lastname' => $user->getLastname(),
             'username' => $user->getUsername(),
@@ -894,38 +912,20 @@ final readonly class CourseSessionManager
      */
     private function getProfilingFields(): array
     {
-        $fields = UserManager::get_extra_fields();
         $result = [];
-
-        foreach (\is_array($fields) ? $fields : [] as $field) {
-            if (!\is_array($field) || 1 !== (int) ($field[8] ?? 0) || 4 !== (int) ($field[2] ?? 0)) {
-                continue;
-            }
-
-            $fieldId = (int) ($field[0] ?? 0);
-            $variable = (string) ($field[1] ?? '');
-            if ($fieldId <= 0 || '' === $variable) {
-                continue;
-            }
-
-            $options = [];
-            foreach ((array) ($field[9] ?? []) as $option) {
-                $value = (string) ($option[1] ?? '');
-                if ('' === $value) {
-                    continue;
-                }
-
-                $options[] = [
-                    'value' => $value,
-                    'label' => $value,
-                ];
-            }
-
+        foreach ($this->userExtraFieldFilter->getFields([ExtraField::FIELD_TYPE_SELECT]) as $field) {
+            $values = array_filter(
+                array_column($this->userExtraFieldFilter->getOptions($field, $this->accessUrlHelper->getCurrentId()), 'value'),
+                static fn (string $value): bool => '' !== $value
+            );
             $result[] = [
-                'id' => $fieldId,
-                'variable' => $variable,
-                'label' => (string) ($field[3] ?? $variable),
-                'options' => $options,
+                'id' => $field['id'],
+                'variable' => $field['variable'],
+                'label' => $field['label'],
+                'options' => array_map(
+                    static fn (string $value): array => ['value' => $value, 'label' => $value],
+                    array_values($values)
+                ),
             ];
         }
 
@@ -977,7 +977,7 @@ final readonly class CourseSessionManager
             return '';
         }
 
-        return api_get_local_time($date->format('Y-m-d H:i:s'));
+        return DateTimeHelper::localTimeYmdHis($date->format('Y-m-d H:i:s'));
     }
 
     private function formatDateRange(?DateTimeInterface $start, ?DateTimeInterface $end): string

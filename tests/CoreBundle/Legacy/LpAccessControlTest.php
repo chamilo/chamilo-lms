@@ -23,8 +23,6 @@ use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 use Symfony\Component\Uid\Uuid;
 use Symfony\Component\Uid\UuidV4;
 
-use const PREG_OFFSET_CAPTURE;
-
 /**
  * The legacy learning path pages (lp_controller.php, lp_add_category.php, lp_stats.php, lp.ajax.php) take learning
  * path, item and category ids from the request. The guard helpers of the learnpath class must prove the id belongs to
@@ -512,27 +510,27 @@ final class LpAccessControlTest extends KernelTestCase
         $this->assertStringNotContainsString('Message Sent', $block);
     }
 
-    /**
-     * These pages still process a POST reaching them directly (the controller only redirects their GET): a FormValidator
-     * checks its token only when protect() was called.
-     */
-    #[DataProvider('legacyFormPages')]
-    public function testLegacyFormPagesProtectTheirForms(string $path, int $forms): void
+    #[DataProvider('migratedFormActions')]
+    public function testMigratedFormActionsOnlyRedirect(string $case, string $page): void
     {
-        $code = $this->source($path);
-        $this->assertSame($forms, substr_count($code, '->protect();'), $path);
+        $block = $this->caseBlock($case);
+        $this->assertStringContainsString('api_not_allowed(true);', $block);
+        $this->assertStringContainsString('$redirectToModernTeacherPage(', $block);
+        $this->assertStringNotContainsString('require ', $block);
+        $this->assertContains('public/main/lp/'.$page, json_decode($this->source('UPDATE-METADATA.json'), true)['deprecated']);
     }
 
     /**
-     * @return array<string, array{string, int}>
+     * @return array<string, array{string, string}>
      */
-    public static function legacyFormPages(): array
+    public static function migratedFormActions(): array
     {
         return [
-            'lp_edit' => ['public/main/lp/lp_edit.php', 1],
-            'lp_add' => ['public/main/lp/lp_add.php', 1],
-            'lp_add_category' => ['public/main/lp/lp_add_category.php', 1],
-            'lp_subscribe_users_to_category' => ['public/main/lp/lp_subscribe_users_to_category.php', 3],
+            'create' => ['add_lp', 'lp_add.php'],
+            'edit' => ['edit', 'lp_edit.php'],
+            'category' => ['add_lp_category', 'lp_add_category.php'],
+            'category subscriptions' => ['add_users_to_category', 'lp_subscribe_users_to_category.php'],
+            'ai generator' => ['ai_helper', 'lp_add_ai_helper.php'],
         ];
     }
 
@@ -544,27 +542,12 @@ final class LpAccessControlTest extends KernelTestCase
         $this->assertContains($page, json_decode($this->source('UPDATE-METADATA.json'), true)['remove']);
     }
 
-    /**
-     * The subscription pages load the path or category by the id of the request: the course guard has to deny the
-     * request before the first write.
-     */
-    #[DataProvider('subscriptionPages')]
-    public function testSubscriptionPagesOnlyChangeResourcesOfTheCurrentCourse(string $path, string $guard): void
+    public function testSubscriptionRedirectOnlyAcceptsAPathOfTheCurrentCourse(): void
     {
-        $code = $this->source($path);
-        $this->assertSame(1, preg_match('/if \(!'.preg_quote($guard, '/').'\) \{\s*api_not_allowed\(true\);/', $code, $match, PREG_OFFSET_CAPTURE), $path);
-        $this->assertLessThan(strpos($code, '->flush('), $match[0][1], $path);
-    }
-
-    /**
-     * @return array<string, array{string, string}>
-     */
-    public static function subscriptionPages(): array
-    {
-        return [
-            'lp_subscribe_users' => ['public/main/lp/lp_subscribe_users.php', 'learnpath::lpBelongsToCurrentCourse($lpId)'],
-            'lp_subscribe_users_to_category' => ['public/main/lp/lp_subscribe_users_to_category.php', 'learnpath::categoryBelongsToCurrentCourse($categoryId)'],
-        ];
+        $this->assertMatchesRegularExpression(
+            '/if \(!learnpath::lpBelongsToCurrentCourse\(\$lpId\)\) \{\s*api_not_allowed\(true\);.*header\(/s',
+            $this->source('public/main/lp/lp_subscribe_users.php')
+        );
     }
 
     public function testAudioActionChecksTheItemBelongsToThePath(): void
@@ -592,11 +575,6 @@ final class LpAccessControlTest extends KernelTestCase
         $code = $this->source('public/main/lp/lp_stats.php');
         $this->assertStringContainsString('mayViewStatsOfUser', $code);
         $this->assertStringContainsString('api_not_allowed', $code);
-    }
-
-    public function testCategoryFormOnlyReadsCategoriesOfTheCurrentCourse(): void
-    {
-        $this->assertStringContainsString('categoryBelongsToCurrentCourse', $this->source('public/main/lp/lp_add_category.php'));
     }
 
     public function testAiCreationEndpointIsTeacherOnlyAndBoundToTheCurrentCourse(): void
@@ -679,33 +657,12 @@ final class LpAccessControlTest extends KernelTestCase
         $this->assertStringContainsString('learnpath::lpItemBelongsToLp($safe_item_id, $safe_id)', $code);
     }
 
-    public function testCreationFormOnlyAcceptsACategoryOfTheCourse(): void
-    {
-        $code = $this->source('public/main/lp/lp_add.php');
-        $this->assertStringContainsString('if (!isset($items[$categoryId])) {', $code);
-        $this->assertStringNotContainsString("\$request->request->get('category_id')", $code);
-    }
-
     public function testPlayerPageOnlyLoadsLearningPathsOfTheCurrentCourse(): void
     {
         $this->assertStringContainsString(
             'learnpath::lpBelongsToCurrentCourse($lp_id) ? $lpRepo->find($lp_id) : null',
             $this->source('public/main/lp/lp_view.php')
         );
-    }
-
-    /**
-     * The settings form saves the learning path the controller checked, never one loaded again from a request id, and
-     * only a category the form offered (those of the current course).
-     */
-    public function testSettingsFormSavesTheCheckedLearningPathAndACategoryOfTheCourse(): void
-    {
-        $code = $this->source('public/main/lp/lp_edit.php');
-        $this->assertStringNotContainsString("getInt('lp_id')", $code);
-        $this->assertStringNotContainsString('$lpRepo->find(', $code);
-        $this->assertMatchesRegularExpression('/if \(!isset\(\$lp\) \|\| !\$lp instanceof CLp\) \{\s*api_not_allowed\(true\);/', $code);
-        $this->assertStringContainsString('$lpId = (int) $lp->getIid();', $code);
-        $this->assertStringContainsString('if ($categoryId > 0 && isset($items[$categoryId])) {', $code);
     }
 
     public function testRequestValuesAreNotEchoedRawInTheSearchLinks(): void

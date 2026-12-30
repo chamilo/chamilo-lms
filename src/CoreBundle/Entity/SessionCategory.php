@@ -13,6 +13,7 @@ use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\Metadata\Put;
+use Chamilo\CoreBundle\Repository\SessionCategoryRepository;
 use DateTime;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -23,11 +24,11 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 #[ApiResource(
     operations: [
-        new Get(),
+        new Get(security: "is_granted('ROLE_ADMIN') or is_granted('ROLE_SESSION_MANAGER') or is_granted('VIEW', object)"),
         new Put(security: "is_granted('ROLE_ADMIN')"),
         new Patch(security: "is_granted('ROLE_ADMIN')"),
         new Delete(security: "is_granted('ROLE_ADMIN')"),
-        new GetCollection(security: "is_granted('ROLE_USER')"),
+        new GetCollection(security: "is_granted('ROLE_ADMIN') or is_granted('ROLE_SESSION_MANAGER')"),
         new Post(security: "is_granted('ROLE_ADMIN')"),
     ],
     security: "is_granted('ROLE_USER')",
@@ -35,7 +36,7 @@ use Symfony\Component\Validator\Constraints as Assert;
     normalizationContext: ['groups' => ['session_category:read']],
 )]
 #[ORM\Table(name: 'session_category')]
-#[ORM\Entity]
+#[ORM\Entity(repositoryClass: SessionCategoryRepository::class)]
 class SessionCategory implements Stringable
 {
     #[Groups(['session_category:read', 'session_rel_user:read', 'user_subscriptions:sessions'])]
@@ -131,7 +132,7 @@ class SessionCategory implements Stringable
         return $this->dateEnd;
     }
 
-    public function setDateEnd(DateTime $dateEnd): self
+    public function setDateEnd(?DateTime $dateEnd): self
     {
         $this->dateEnd = $dateEnd;
 

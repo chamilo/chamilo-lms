@@ -82,21 +82,43 @@ class SessionRepository extends ServiceEntityRepository
             ->setParameter('url', (int) $url->getId())
         ;
 
-        // When manual session ordering is enabled, position is the primary sort
+        return $this->orderSessions($qb, 's');
+    }
+
+    /**
+     * When manual session ordering is enabled, position is the primary sort.
+     */
+    private function orderSessions(QueryBuilder $qb, string $alias): QueryBuilder
+    {
         if ('true' === $this->settingsManager->getSetting('session.session_list_order')) {
-            $qb->orderBy('s.position', 'ASC')
-                ->addOrderBy('s.category', 'ASC')
-                ->addOrderBy('s.title', 'ASC')
-            ;
-        } else {
-            $qb->orderBy('s.category', 'ASC')
-                ->addOrderBy('s.displayStartDate', 'ASC')
-                ->addOrderBy('s.title', 'ASC')
-                ->addOrderBy('s.position', 'ASC')
+            return $qb->orderBy($alias.'.position', 'ASC')
+                ->addOrderBy($alias.'.category', 'ASC')
+                ->addOrderBy($alias.'.title', 'ASC')
             ;
         }
 
-        return $qb;
+        return $qb->orderBy($alias.'.category', 'ASC')
+            ->addOrderBy($alias.'.displayStartDate', 'ASC')
+            ->addOrderBy($alias.'.title', 'ASC')
+            ->addOrderBy($alias.'.position', 'ASC')
+        ;
+    }
+
+    /**
+     * The sessions that the conditions of $filtered select, each once, as a query of their own to order and to page.
+     *
+     * The user can have several rows in a session (learner and coach) and the filter joins them. A DISTINCT over the
+     * sessions would compare every column of a session, the text columns included, which Oracle refuses (ORA-22848).
+     * The filter selects the identifiers only.
+     */
+    private function sessionsOf(QueryBuilder $filtered): QueryBuilder
+    {
+        $filtered->resetDQLPart('orderBy')->select('s.id');
+
+        return $this->createQueryBuilder('listed')
+            ->where('listed.id IN ('.$filtered->getDQL().')')
+            ->setParameters($filtered->getParameters())
+        ;
     }
 
     public function getSessionsByCourse(Course $course): array
@@ -158,7 +180,7 @@ class SessionRepository extends ServiceEntityRepository
 
     public function getCurrentSessionsOfUserInUrl(User $user, AccessUrl $url): QueryBuilder
     {
-        $qb = $this->getSessionsByUser($user, $url)->distinct();
+        $qb = $this->getSessionsByUser($user, $url);
 
         $now = new DateTime();
 
@@ -222,7 +244,7 @@ class SessionRepository extends ServiceEntityRepository
 
         $dateBasedCurrent = $qb->expr()->andX($startOk, $endOk);
 
-        return $qb
+        $qb
             ->andWhere(
                 $qb->expr()->orX(
                     // Duration sessions are candidates for "current" (provider filters expired ones via daysLeft)
@@ -234,16 +256,16 @@ class SessionRepository extends ServiceEntityRepository
             )
             ->setParameter('now', $now, Types::DATETIME_MUTABLE)
             ->setParameter('coachRelationType', 3)
-            // IMPORTANT: stable ordering for scan pagination in the provider
-            ->addOrderBy('s.position', 'ASC')
-            ->addOrderBy('s.id', 'ASC')
         ;
+
+        // IMPORTANT: stable ordering for scan pagination in the provider. The position is already in the order of
+        // orderSessions(): a column twice in ORDER BY is refused by SQL Server.
+        return $this->orderSessions($this->sessionsOf($qb), 'listed')->addOrderBy('listed.id', 'ASC');
     }
 
     public function getUpcomingSessionsOfUserInUrl(User $user, AccessUrl $url): QueryBuilder
     {
-        $qb = $this->getSessionsByUser($user, $url)->distinct();
-        $qb->resetDQLPart('orderBy');
+        $qb = $this->getSessionsByUser($user, $url);
         $now = new DateTime();
 
         $nonDuration = $qb->expr()->orX(
@@ -267,13 +289,17 @@ class SessionRepository extends ServiceEntityRepository
             ->setParameter('now', $now, Types::DATETIME_MUTABLE)
         ;
 
+        $listed = $this->sessionsOf($qb);
         if ('true' === $this->settingsManager->getSetting('session.session_list_order')) {
-            $qb->addOrderBy('s.position', 'ASC');
+            $listed->addOrderBy('listed.position', 'ASC');
         }
 
-        return $qb
-            ->addOrderBy('sru.accessStartDate', 'ASC')
-            ->addOrderBy('s.id', 'ASC')
+        // The order is the start date of the user in the session (the earliest one when the user has several rows in
+        // it). HIDDEN keeps it out of the result.
+        return $listed
+            ->addSelect('(SELECT MIN(upcomingRelation.accessStartDate) FROM '.SessionRelUser::class.' upcomingRelation WHERE upcomingRelation.session = listed AND upcomingRelation.user = :user AND upcomingRelation.accessStartDate > :now) AS HIDDEN upcomingStart')
+            ->addOrderBy('upcomingStart', 'ASC')
+            ->addOrderBy('listed.id', 'ASC')
         ;
     }
 
@@ -643,5 +669,181 @@ class SessionRepository extends ServiceEntityRepository
         ;
 
         return (int) $qb->getQuery()->getSingleScalarResult();
+    }
+
+    /**
+     * Whether the user is subscribed to the session as a student.
+     */
+    public function isStudentInSession(int $sessionId, int $userId): bool
+    {
+        return $this->getEntityManager()->getRepository(SessionRelUser::class)->count([
+            'session' => $sessionId,
+            'user' => $userId,
+            'relationType' => Session::STUDENT,
+        ]) > 0;
+    }
+
+    /**
+     * Learners of the session who are in the URL, or in none, without those deleted.
+     *
+     * @return list<int> by name
+     */
+    public function getStudentIdsInUrl(int $sessionId, int $accessUrlId, bool $byFirstName): array
+    {
+        $names = $byFirstName ? ['u.firstname', 'u.lastname'] : ['u.lastname', 'u.firstname'];
+        $ids = $this->getEntityManager()->createQueryBuilder()
+            ->select('u.id')
+            ->from(SessionRelUser::class, 'sru')
+            ->innerJoin('sru.user', 'u')
+            ->leftJoin('u.portals', 'p')
+            ->where('sru.session = :session')
+            ->andWhere('sru.relationType = :relationType')
+            ->andWhere('p.url = :url OR p.url IS NULL')
+            ->andWhere('u.active <> :deleted')
+            ->setParameter('session', $sessionId)
+            ->setParameter('relationType', Session::STUDENT)
+            ->setParameter('url', $accessUrlId)
+            ->setParameter('deleted', User::SOFT_DELETED)
+            ->orderBy($names[0])
+            ->addOrderBy($names[1])
+            ->getQuery()
+            ->getSingleColumnResult()
+        ;
+
+        return array_map('intval', $ids);
+    }
+
+    public function hasCourse(int $sessionId, int $courseId): bool
+    {
+        return $this->getEntityManager()->getRepository(SessionRelCourse::class)->count([
+            'session' => $sessionId,
+            'course' => $courseId,
+        ]) > 0;
+    }
+
+    /**
+     * @return list<int>
+     */
+    public function getStudentIds(int $sessionId): array
+    {
+        $ids = $this->getEntityManager()->createQueryBuilder()
+            ->select('DISTINCT IDENTITY(sru.user)')
+            ->from(SessionRelUser::class, 'sru')
+            ->where('sru.session = :session')
+            ->andWhere('sru.relationType = :relationType')
+            ->setParameter('session', $sessionId)
+            ->setParameter('relationType', Session::STUDENT)
+            ->getQuery()
+            ->getSingleColumnResult()
+        ;
+
+        return array_map('intval', $ids);
+    }
+
+    /**
+     * Ids of the sessions of an access URL that contain a course.
+     *
+     * @return list<int>
+     */
+    public function getIdsByCourseInUrl(int $courseId, int $accessUrlId): array
+    {
+        $ids = $this->createQueryBuilder('s')
+            ->select('s.id')
+            ->innerJoin('s.courses', 'sc')
+            ->innerJoin('s.urls', 'su')
+            ->where('sc.course = :course')
+            ->andWhere('su.url = :url')
+            ->setParameter('course', $courseId)
+            ->setParameter('url', $accessUrlId)
+            ->orderBy('s.id', 'ASC')
+            ->getQuery()
+            ->getSingleColumnResult()
+        ;
+
+        return array_map('intval', $ids);
+    }
+
+    /**
+     * Ids and titles of the sessions of an access URL, ordered by title.
+     *
+     * @return list<array{id: int, title: string}>
+     */
+    public function getTitlesByUrl(int $accessUrlId): array
+    {
+        return $this->createQueryBuilder('s')
+            ->select('s.id', 's.title')
+            ->innerJoin('s.urls', 'su')
+            ->where('su.url = :url')
+            ->setParameter('url', $accessUrlId)
+            ->orderBy('s.title', 'ASC')
+            ->addOrderBy('s.id', 'ASC')
+            ->getQuery()
+            ->getArrayResult()
+        ;
+    }
+
+    /**
+     * Ids of the sessions of an access URL assigned to a human resources manager.
+     *
+     * @return list<int>
+     */
+    public function getIdsAssignedToHrm(int $userId, int $accessUrlId): array
+    {
+        $ids = $this->createQueryBuilder('s')
+            ->select('DISTINCT s.id')
+            ->innerJoin('s.users', 'sru')
+            ->innerJoin('s.urls', 'su')
+            ->where('sru.user = :user')
+            ->andWhere('sru.relationType = :relationType')
+            ->andWhere('su.url = :url')
+            ->setParameter('user', $userId)
+            ->setParameter('relationType', Session::HRM)
+            ->setParameter('url', $accessUrlId)
+            ->getQuery()
+            ->getSingleColumnResult()
+        ;
+
+        return array_map('intval', $ids);
+    }
+
+    /**
+     * @return list<int>
+     */
+    public function getIdsByCategory(int $categoryId): array
+    {
+        $ids = $this->createQueryBuilder('s')
+            ->select('s.id')
+            ->where('s.category = :category')
+            ->setParameter('category', $categoryId)
+            ->orderBy('s.id', 'ASC')
+            ->getQuery()
+            ->getSingleColumnResult()
+        ;
+
+        return array_map('intval', $ids);
+    }
+
+    /**
+     * @param list<int> $sessionIds
+     *
+     * @return list<int> the ones that are in the URL
+     */
+    public function filterIdsByUrl(array $sessionIds, int $accessUrlId): array
+    {
+        if ([] === $sessionIds) {
+            return [];
+        }
+        $ids = $this->createQueryBuilder('s')
+            ->select('DISTINCT s.id')
+            ->innerJoin('s.urls', 'su')
+            ->where('su.url = :url')
+            ->andWhere('s.id IN (:ids)')
+            ->setParameter('url', $accessUrlId)
+            ->setParameter('ids', $sessionIds)
+            ->getQuery()
+            ->getSingleColumnResult()
+        ;
+
+        return array_map('intval', $ids);
     }
 }

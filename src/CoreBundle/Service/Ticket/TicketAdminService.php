@@ -27,6 +27,7 @@ use Doctrine\ORM\QueryBuilder;
 use Security;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use URLify;
 
 use const COURSEMANAGERLOWSECURITY;
@@ -47,6 +48,7 @@ final readonly class TicketAdminService
         private EntityManagerInterface $entityManager,
         private AccessUrlHelper $accessUrlHelper,
         private SettingsManager $settingsManager,
+        private TranslatorInterface $translator,
     ) {}
 
     /**
@@ -399,7 +401,7 @@ final readonly class TicketAdminService
                 'ticket.code AS code',
                 'ticket.startDate AS createdAt',
                 'ticket.lastEditDateTime AS updatedAt',
-                'category.title AS category',
+                'category.title AS categoryTitle',
                 'creator.firstname AS creatorFirstname',
                 'creator.lastname AS creatorLastname',
                 'creator.username AS creatorUsername',
@@ -407,7 +409,7 @@ final readonly class TicketAdminService
                 'assigned.firstname AS assignedFirstname',
                 'assigned.lastname AS assignedLastname',
                 'assigned.username AS assignedUsername',
-                'status.title AS status',
+                'status.title AS statusTitle',
                 'ticket.message AS description',
             ])
             ->orderBy('ticket.id', 'DESC')
@@ -417,25 +419,25 @@ final readonly class TicketAdminService
 
         $result = [[
             '#',
-            get_lang('Date'),
-            get_lang('Last update'),
-            get_lang('Category'),
-            get_lang('User'),
-            get_lang('Title'),
-            get_lang('Assigned to'),
-            get_lang('Status'),
-            get_lang('Description'),
+            $this->translator->trans('Date'),
+            $this->translator->trans('Last update'),
+            $this->translator->trans('Category'),
+            $this->translator->trans('User'),
+            $this->translator->trans('Title'),
+            $this->translator->trans('Assigned to'),
+            $this->translator->trans('Status'),
+            $this->translator->trans('Description'),
         ]];
         foreach ($rows as $row) {
             $result[] = [
                 $this->safeSpreadsheetValue((string) ($row['code'] ?? '')),
                 $this->formatDate($row['createdAt'] ?? null),
                 $this->formatDate($row['updatedAt'] ?? null),
-                $this->safeSpreadsheetValue((string) ($row['category'] ?? '')),
+                $this->safeSpreadsheetValue((string) ($row['categoryTitle'] ?? '')),
                 $this->safeSpreadsheetValue($this->buildUserLabel($row, 'creator')),
                 $this->safeSpreadsheetValue((string) ($row['subject'] ?? '')),
                 $this->safeSpreadsheetValue($this->buildUserLabel($row, 'assigned')),
-                $this->safeSpreadsheetValue((string) ($row['status'] ?? '')),
+                $this->safeSpreadsheetValue((string) ($row['statusTitle'] ?? '')),
                 $this->safeSpreadsheetValue(
                     html_entity_decode(
                         trim(strip_tags((string) ($row['description'] ?? ''))),

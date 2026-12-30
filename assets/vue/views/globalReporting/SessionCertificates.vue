@@ -295,7 +295,7 @@ watch(
           <Column :header="t('Learner')">
             <template #body="{ data }">
               <strong>{{ data.firstname }} {{ data.lastname }}</strong>
-              <div class="text-sm text-gray-50">{{ data.username }}</div>
+              <div class="text-sm text-gray-90">{{ data.username }}</div>
             </template>
           </Column>
           <Column

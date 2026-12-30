@@ -4,7 +4,7 @@
     class="no-print rounded-xl border border-gray-25 bg-white p-5 shadow-sm"
   >
     <h2 class="mb-2 text-lg font-semibold">{{ t("Automation") }}</h2>
-    <p class="mb-4 text-sm text-gray-50">
+    <p class="mb-4 text-sm text-gray-90">
       {{ t("Configure actions to run when the course opens or closes.") }}
     </p>
 
@@ -102,7 +102,7 @@
 
     <div class="mt-5">
       <h3 class="mb-2 font-semibold">{{ t("Configured actions") }}</h3>
-      <p v-if="!configuration.actions.length" class="text-sm text-gray-50">
+      <p v-if="!configuration.actions.length" class="text-sm text-gray-90">
         {{ t("No actions configured") }}
       </p>
       <div
@@ -112,7 +112,7 @@
       >
         <div class="min-w-0">
           <p class="font-medium">{{ describeAction(action) }}</p>
-          <p class="text-xs text-gray-50">
+          <p class="text-xs text-gray-90">
             {{ action.eventType === 'start' ? t('Course opens now') : t('Course ends now') }}
             · {{ t(action.status) }}
             <template v-if="action.lastExecutedAt"> · {{ new Date(action.lastExecutedAt).toLocaleString() }}</template>

@@ -34,7 +34,7 @@ $form->addElement(
     null,
     get_lang('Enable legal terms')
 );
-$form->addHtml('<p class="mb-4 text-body-2 text-gray-70">'.get_lang('Show a legal notice when entering the course').'</p>');
+$form->addHtml('<p class="mb-4 text-body-2 text-gray-90">'.get_lang('Show a legal notice when entering the course').'</p>');
 
 $form->addHtml('
     <div class="rounded-2xl border border-gray-25 bg-white p-6 shadow-sm">
@@ -44,7 +44,7 @@ $form->addHtml('
                     <span class="mdi mdi-file-document-check-outline ch-tool-icon text-primary"></span>
                     <h2 class="m-0 text-h3 font-semibold text-gray-90">'.$legal->get_lang('CourseLegal').'</h2>
                 </div>
-                <p class="m-0 text-body-2 text-gray-70">
+                <p class="m-0 text-body-2 text-gray-90">
                     Configure the legal agreement that learners must accept before accessing this course.
                 </p>
             </div>

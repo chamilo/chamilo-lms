@@ -21,11 +21,11 @@ use Chamilo\CoreBundle\Event\GradebookResultsSavedEvent;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\State\CourseSettings\CourseSettingsPluginStore;
 use Chamilo\CourseBundle\Entity\CAnnouncement;
+use Chamilo\CourseBundle\Entity\CAssignment;
+use Chamilo\CourseBundle\Entity\CAssignmentSettings;
 use Chamilo\CourseBundle\Entity\CForum;
 use Chamilo\CourseBundle\Entity\CForumPost;
 use Chamilo\CourseBundle\Entity\CForumThread;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
-use Chamilo\CourseBundle\Entity\CStudentPublicationAssignment;
 use Chamilo\PluginBundle\CourseSettings\SlackCourseSettings;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
@@ -89,6 +89,27 @@ final class SlackNotificationsTest extends AbstractApiTest
         self::assertSame('C0COURSE', $this->singleRequest('/chat.postMessage')['body']['channel']);
     }
 
+    // A container compiled before the upgrade builds the subscriber with two arguments, and every console
+    // command, cache:clear included, instantiates it. It must not crash, and it falls back to the platform channel.
+    public function testSubscriberBuiltWithoutTheCourseSettingsStoreUsesThePlatformChannel(): void
+    {
+        $this->subscriber(['notify_announcements' => 'true']);
+        self::getContainer()->get(CourseSettingsPluginStore::class)->save($this->course, 'slack_channel', 'C0COURSE');
+        $this->getEntityManager()->flush();
+        $http = new MockHttpClient(function (string $method, string $url, array $options): MockResponse {
+            $this->requests[] = ['method' => $method, 'url' => $url, 'body' => json_decode((string) ($options['body'] ?? ''), true)];
+
+            return new MockResponse('{"ok":true}');
+        });
+        $subscriber = new SlackEventSubscriber($http, new NullLogger());
+        $announcement = (new CAnnouncement())->setTitle('Old container')->setContent('x');
+
+        $subscriber->onAnnouncementCreated(new AnnouncementCreatedEvent($this->context(['announcement' => $announcement, 'recipients' => ['everyone']])));
+        $subscriber->flush();
+
+        self::assertSame('C0TEST', $this->singleRequest('/chat.postMessage')['body']['channel']);
+    }
+
     public function testCourseChannelIsEnoughWhenThePlatformHasNone(): void
     {
         $subscriber = $this->subscriber(['notify_announcements' => 'true', 'channel' => '', 'webhook_url' => '']);
@@ -137,12 +158,12 @@ final class SlackNotificationsTest extends AbstractApiTest
     public function testNewAssignmentIsPostedWithItsDeadline(): void
     {
         $subscriber = $this->subscriber(['notify_assignments' => 'true']);
-        $assignment = (new CStudentPublication())->setTitle('Essay')->setDescription('Write 500 words')->setParent($this->course)
+        $assignment = (new CAssignment())->setTitle('Essay')->setDescription('Write 500 words')->setParent($this->course)
             ->setFiletype('folder')->setWeight(0)->setActive(1)->setCreator($this->getAdmin())->addCourseLink($this->course)
         ;
         $this->getEntityManager()->persist($assignment);
         $this->getEntityManager()->flush();
-        $assignment->setAssignment((new CStudentPublicationAssignment())->setExpiresOn(new DateTime('2030-01-15 10:00:00')));
+        $assignment->setAssignment((new CAssignmentSettings())->setExpiresOn(new DateTime('2030-01-15 10:00:00')));
 
         $subscriber->onAssignmentCreated(new AssignmentCreatedEvent($this->context(['assignment' => $assignment])));
         $subscriber->flush();
@@ -161,7 +182,7 @@ final class SlackNotificationsTest extends AbstractApiTest
         $subscriber->onAnnouncementCreated(new AnnouncementCreatedEvent($this->context(['announcement' => $announcement, 'recipients' => ['everyone']])));
 
         $this->course->setVisibility(Course::OPEN_PLATFORM);
-        $assignment = (new CStudentPublication())->setTitle('Group work')->setParent($this->course)->setFiletype('folder')
+        $assignment = (new CAssignment())->setTitle('Group work')->setParent($this->course)->setFiletype('folder')
             ->setWeight(0)->setActive(1)->setCreator($this->getAdmin())->setGroupCategoryWorkId(-1)
             ->addCourseLink($this->course)
         ;
@@ -176,7 +197,7 @@ final class SlackNotificationsTest extends AbstractApiTest
     public function testHiddenAssignmentIsNotPosted(): void
     {
         $subscriber = $this->subscriber(['notify_assignments' => 'true']);
-        $assignment = (new CStudentPublication())->setTitle('Draft')->setParent($this->course)->setFiletype('folder')
+        $assignment = (new CAssignment())->setTitle('Draft')->setParent($this->course)->setFiletype('folder')
             ->setWeight(0)->setActive(1)->setCreator($this->getAdmin())
             ->addCourseLink($this->course, null, null, ResourceLink::VISIBILITY_DRAFT)
         ;
@@ -206,6 +227,22 @@ final class SlackNotificationsTest extends AbstractApiTest
         self::assertArrayNotHasKey('channel', $request['body'], 'A webhook cannot choose its channel.');
         self::assertSame('New forum thread in Slack course: Welcome thread', $request['body']['text']);
         self::assertSame('Posted by '.$author->getFullName(), $request['body']['blocks'][2]['elements'][0]['text']);
+    }
+
+    public function testPostOfAGroupForumStaysOutOfTheChannel(): void
+    {
+        $subscriber = $this->subscriber(['notify_forum_posts' => 'true']);
+        // As CourseGroupWriter creates it: linked to the whole course, the group is only in the forum.
+        $forum = (new CForum())->setTitle('Group')->setForumOfGroup('1')->setParent($this->course)->setCreator($this->getAdmin())->addCourseLink($this->course);
+        $this->getEntityManager()->persist($forum);
+        $this->getEntityManager()->flush();
+        $thread = (new CForumThread())->setTitle('Private thread')->setForum($forum);
+        $post = (new CForumPost())->setTitle('Private thread')->setPostText('Secret')->setThread($thread)->setForum($forum)->setUser($this->getAdmin());
+
+        $subscriber->onForumPostPublished(new ForumPostPublishedEvent($this->context(['post' => $post, 'new_thread' => true])));
+        $subscriber->flush();
+
+        self::assertSame([], $this->requests);
     }
 
     public function testGradesGoOnlyToEachLearnerByDirectMessage(): void

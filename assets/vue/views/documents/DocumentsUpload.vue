@@ -1,19 +1,24 @@
 <template>
-  <BaseToolbar>
+  <SectionHeader
+    :show-student-view-button="false"
+    :title="t('Upload')"
+  >
     <BaseButton
       :label="t('Back')"
       icon="back"
-      type="tertiary-alternative"
+      only-icon
+      type="tertiary-alternative-text"
       @click="back"
     />
-  </BaseToolbar>
+  </SectionHeader>
 
   <div class="flex flex-col justify-start">
     <!-- Quota warning banner (visible when threshold is reached) -->
-    <div
+    <BaseMessage
       v-if="quotaWarningMessage"
-      class="mb-4 rounded border border-yellow-200 bg-yellow-50 px-4 py-3 text-sm text-yellow-900"
+      class="mb-4"
       role="alert"
+      type="warning"
     >
       <p>{{ quotaWarningMessage }}</p>
       <p
@@ -22,7 +27,7 @@
       >
         {{ t("Space is limited through your course properties. To increase your limit, get a") }}
         <a
-          class="font-semibold text-primary underline"
+          class="font-semibold underline"
           href="/resources/courses/new"
         >
           {{ t("pro plan") }}
@@ -33,7 +38,7 @@
           )
         }}
       </p>
-    </div>
+    </BaseMessage>
 
     <div class="mb-4">
       <Dashboard
@@ -46,94 +51,63 @@
         :uppy="uppy"
       />
     </div>
-    <div class="mb-4 rounded-lg border border-gray-25 bg-white p-4">
-      <div class="mb-3 flex items-center justify-between gap-4">
-        <div>
-          <h2 class="text-base font-semibold text-gray-90">
-            {{ t("Cloud link") }}
-          </h2>
-          <p class="text-sm text-gray-50">
-            {{ t("Add a link to a cloud document, such as Google Drive or Google Docs.") }}
-          </p>
-        </div>
-
-        <button
-          type="button"
-          class="inline-flex items-center gap-2 rounded-md border border-primary px-3 py-2 text-sm font-semibold text-primary hover:bg-primary hover:text-white"
-          @click="isCloudLinkFormVisible = !isCloudLinkFormVisible"
-        >
-          <span
-            class="mdi mdi-link-variant"
-            aria-hidden="true"
-          />
-          {{ isCloudLinkFormVisible ? t("Cancel") : t("Add cloud link") }}
-        </button>
-      </div>
+    <section class="mb-4">
+      <SectionHeader
+        :show-student-view-button="false"
+        :title="t('Cloud link')"
+        size="3"
+      >
+        <BaseButton
+          v-if="!isCloudLinkFormVisible"
+          :label="t('Add cloud link')"
+          icon="link"
+          size="small"
+          type="success"
+          @click="isCloudLinkFormVisible = true"
+        />
+      </SectionHeader>
+      <p class="mb-4 text-sm text-gray-90">
+        {{ t("Add a link to a cloud document, such as Google Drive or Google Docs.") }}
+      </p>
 
       <form
         v-if="isCloudLinkFormVisible"
-        class="grid gap-4 md:grid-cols-[1fr_2fr_auto]"
+        novalidate
         @submit.prevent="saveCloudLink"
       >
-        <div class="flex flex-col gap-1">
-          <label
-            for="cloud_link_title"
-            class="text-sm font-semibold text-gray-70"
-          >
-            {{ t("Title") }}
-          </label>
-          <input
+        <div class="grid gap-x-4 md:grid-cols-[1fr_2fr]">
+          <BaseInputTextWithVuelidate
             id="cloud_link_title"
             v-model.trim="cloudLinkTitle"
+            :label="t('Title')"
+            :vuelidate-property="cloudLinkValidation.title"
             name="cloud_link_title"
-            type="text"
-            class="rounded-md border border-gray-25 px-3 py-2 text-sm"
-            :placeholder="t('Document title')"
-            required
           />
-        </div>
-
-        <div class="flex flex-col gap-1">
-          <label
-            for="cloud_link_url"
-            class="text-sm font-semibold text-gray-70"
-          >
-            {{ t("URL") }}
-          </label>
-          <input
+          <BaseInputTextWithVuelidate
             id="cloud_link_url"
             v-model.trim="cloudLinkUrl"
+            :label="t('URL')"
+            :vuelidate-property="cloudLinkValidation.url"
             name="cloud_link_url"
-            type="url"
-            class="rounded-md border border-gray-25 px-3 py-2 text-sm"
-            placeholder="https://docs.google.com/..."
-            required
           />
         </div>
-
-        <div class="flex items-end">
-          <button
-            type="submit"
-            class="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60"
-            :disabled="isSavingCloudLink"
-          >
-            <span
-              class="mdi mdi-content-save"
-              aria-hidden="true"
-            />
-            {{ isSavingCloudLink ? t("Saving...") : t("Save") }}
-          </button>
-        </div>
-
-        <div
-          v-if="cloudLinkError"
-          class="md:col-span-3 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
-          role="alert"
-        >
-          {{ cloudLinkError }}
+        <div class="flex justify-end gap-2">
+          <BaseButton
+            :label="t('Cancel')"
+            icon="close"
+            type="tertiary-alternative"
+            @click="closeCloudLinkForm"
+          />
+          <BaseButton
+            :is-loading="isSavingCloudLink"
+            :label="t('Save')"
+            icon="save"
+            is-submit
+            type="success"
+          />
         </div>
       </form>
-    </div>
+    </section>
 
     <BaseAdvancedSettingsButton v-model="showAdvancedSettings">
       <ResourceLanguageSelector v-model="selectedLanguage" />
@@ -165,8 +139,7 @@
         </div>
       </div>
 
-      <div class="flex flex-row mb-2">
-        <label class="font-semibold w-28">{{ t("If file exists") }}:</label>
+      <div class="mb-4">
         <BaseRadioButtons
           id="fileExistsOption"
           v-model="fileExistsOption"
@@ -176,6 +149,7 @@
             { label: t('Overwrite the existing file'), value: 'overwrite' },
             { label: t('Rename the uploaded file if it exists'), value: 'rename' },
           ]"
+          :title="t('If file exists')"
           name="fileExistsOption"
         />
       </div>
@@ -185,7 +159,7 @@
         v-if="isSearchEnabled"
         class="mb-2 flex flex-col gap-2 sm:flex-row sm:items-center"
       >
-        <label class="w-28 shrink-0 font-semibold">{{ t("Search") }}:</label>
+        <span class="w-28 shrink-0 font-semibold">{{ t("Search") }}:</span>
 
         <div class="flex items-center gap-2">
           <BaseCheckbox
@@ -212,30 +186,17 @@
       <!-- Specific search fields -->
       <div
         v-if="isSearchEnabled && searchFields.length > 0"
-        class="flex flex-col gap-2 mt-3"
+        class="mt-4"
       >
-        <div
+        <BaseInputText
           v-for="field in searchFields"
+          :id="`upload_search_field_${field.code}`"
           :key="field.id"
-          class="flex flex-row items-center gap-3"
-        >
-          <label
-            class="font-semibold w-28"
-            :for="`upload_search_field_${field.code}`"
-          >
-            {{ field.title }}:
-          </label>
-
-          <input
-            :id="`upload_search_field_${field.code}`"
-            :name="`searchFieldValues[${field.code}]`"
-            v-model="searchFieldValues[field.code]"
-            type="text"
-            class="w-full border border-gray-300 rounded px-3 py-2"
-            :placeholder="field.title"
-            autocomplete="off"
-          />
-        </div>
+          v-model="searchFieldValues[field.code]"
+          :label="field.title"
+          :name="`searchFieldValues[${field.code}]`"
+          autocomplete="off"
+        />
       </div>
     </BaseAdvancedSettingsButton>
   </div>
@@ -255,12 +216,18 @@ import ImageEditor from "@uppy/image-editor"
 import { useRoute, useRouter } from "vue-router"
 import { getCourseContext } from "../../utils/courseContext"
 import { useUpload } from "../../composables/upload"
+import useVuelidate from "@vuelidate/core"
+import { helpers, required } from "@vuelidate/validators"
 import { useI18n } from "vue-i18n"
-import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
-import BaseRadioButtons from "../../components/basecomponents/BaseRadioButtons.vue"
+import { useNotification } from "../../composables/notification"
 import BaseAdvancedSettingsButton from "../../components/basecomponents/BaseAdvancedSettingsButton.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
-import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue"
+import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
+import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseInputTextWithVuelidate from "../../components/basecomponents/BaseInputTextWithVuelidate.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
+import BaseRadioButtons from "../../components/basecomponents/BaseRadioButtons.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
 import ResourceLanguageSelector from "../../components/resources/ResourceLanguageSelector.vue"
 import { usePlatformConfig } from "../../store/platformConfig"
 import documentsService from "../../services/documents"
@@ -272,6 +239,7 @@ const router = useRouter()
 const { gid, sid, cid } = getCourseContext()
 const { onCreated } = useUpload()
 const { t } = useI18n()
+const { showErrorNotification } = useNotification()
 const { uppyLocale } = useUppyLocale()
 const platformConfigStore = usePlatformConfig()
 
@@ -358,7 +326,13 @@ const parentResourceNodeId = ref(Number(route.query.parentResourceNodeId || rout
 const isCloudLinkFormVisible = ref(false)
 const cloudLinkTitle = ref("")
 const cloudLinkUrl = ref("")
-const cloudLinkError = ref("")
+const cloudLinkValidation = useVuelidate(
+  {
+    title: { required: helpers.withMessage(() => t("The title is required."), required) },
+    url: { required: helpers.withMessage(() => t("The URL is required."), required) },
+  },
+  { title: cloudLinkTitle, url: cloudLinkUrl },
+)
 const isSavingCloudLink = ref(false)
 const selectedLanguage = ref("")
 
@@ -465,25 +439,27 @@ function buildSearchFieldMeta(values, fields) {
   return meta
 }
 
-async function saveCloudLink() {
-  cloudLinkError.value = ""
+/**
+ * Closes the cloud link form and clears its fields and errors.
+ */
+function closeCloudLinkForm() {
+  isCloudLinkFormVisible.value = false
+  cloudLinkTitle.value = ""
+  cloudLinkUrl.value = ""
+  cloudLinkValidation.value.$reset()
+}
 
+async function saveCloudLink() {
   const title = String(cloudLinkTitle.value || "").trim()
   const url = String(cloudLinkUrl.value || "").trim()
   const parentNodeId = Number(parentResourceNodeId.value) || 0
 
-  if (!title) {
-    cloudLinkError.value = t("The title is required.")
-    return
-  }
-
-  if (!url) {
-    cloudLinkError.value = t("The URL is required.")
+  if (!(await cloudLinkValidation.value.$validate())) {
     return
   }
 
   if (parentNodeId <= 0) {
-    cloudLinkError.value = t("The destination folder is missing.")
+    showErrorNotification(t("The destination folder is missing."))
     return
   }
 
@@ -519,7 +495,7 @@ async function saveCloudLink() {
     router.back()
   } catch (error) {
     console.error("[Documents] Failed to create cloud link.", error)
-    cloudLinkError.value = error?.message || t("Unable to create cloud link.")
+    showErrorNotification(error?.message || t("Unable to create cloud link."))
   } finally {
     isSavingCloudLink.value = false
   }

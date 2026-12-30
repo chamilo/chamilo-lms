@@ -18,7 +18,7 @@ class WikiStudent extends Basic
      */
     public function getConfig()
     {
-        if ('true' !== api_get_setting('more_buttons_maximized_mode')) {
+        if ('true' !== $this->getSetting('more_buttons_maximized_mode')) {
             $config['toolbar'] = $this->getNormalToolbar();
         } else {
             $config['toolbar_minToolbar'] = $this->getMinimizedToolbar();
@@ -27,7 +27,7 @@ class WikiStudent extends Basic
 
         $config['forcePasteAsPlainText'] = false;
 
-        if ('true' === api_get_setting('force_wiki_paste_as_plain_text')) {
+        if ('true' === $this->getSetting('force_wiki_paste_as_plain_text')) {
             $config['forcePasteAsPlainText'] = true;
         }
 
@@ -65,10 +65,10 @@ class WikiStudent extends Basic
             ['BulletedList', 'NumberedList', 'HorizontalRule', '-', 'Outdent', 'Indent', 'Blockquote'],
             ['JustifyLeft', 'JustifyCenter', 'JustifyRight', 'JustifyBlock'],
             ['Bold', 'Italic', 'Underline', 'Strike', '-', 'Subscript', 'Superscript', '-', 'TextColor', 'BGColor'],
-            ['true' === api_get_setting('allow_spellcheck') ? 'Scayt' : ''],
+            ['true' === $this->getSetting('allow_spellcheck') ? 'Scayt' : ''],
             ['Styles', 'Format', 'Font', 'FontSize'],
             ['PageBreak', 'ShowBlocks'],
-            'true' === api_get_setting('enabled_wiris') ? ['ckeditor_wiris_formulaEditor', 'ckeditor_wiris_CAS'] : [''],
+            'true' === $this->getSetting('enabled_wiris') ? ['ckeditor_wiris_formulaEditor', 'ckeditor_wiris_CAS'] : [''],
             ['Toolbarswitch'],
         ];
     }
@@ -119,7 +119,7 @@ class WikiStudent extends Basic
                 'TextColor',
                 'BGColor',
             ],
-            'true' === api_get_setting('enabled_wiris') ? ['ckeditor_wiris_formulaEditor', 'ckeditor_wiris_CAS'] : [''],
+            'true' === $this->getSetting('enabled_wiris') ? ['ckeditor_wiris_formulaEditor', 'ckeditor_wiris_CAS'] : [''],
             ['ShowBlocks'],
         ];
     }
@@ -138,7 +138,7 @@ class WikiStudent extends Basic
             ['BulletedList', 'NumberedList', 'HorizontalRule'],
             ['JustifyLeft', 'JustifyCenter', 'JustifyRight'],
             ['Format', 'Font', 'FontSize', 'Bold', 'Italic', 'Underline', 'TextColor', 'BGColor'],
-            'true' === api_get_setting('enabled_wiris') ? ['ckeditor_wiris_formulaEditor', 'ckeditor_wiris_CAS'] : [''],
+            'true' === $this->getSetting('enabled_wiris') ? ['ckeditor_wiris_formulaEditor', 'ckeditor_wiris_CAS'] : [''],
             ['Toolbarswitch'],
         ];
     }

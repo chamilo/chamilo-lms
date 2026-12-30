@@ -12,15 +12,21 @@ use Chamilo\CoreBundle\Entity\MailTemplate;
 use Chamilo\CoreBundle\Entity\SystemTemplate;
 use Chamilo\CoreBundle\Entity\SystemTemplatePortal;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\DateTimeHelper;
+use Chamilo\CoreBundle\Helpers\StudentViewHelper;
 use Chamilo\CoreBundle\Helpers\SystemTemplatePortalContext;
-use Chamilo\CoreBundle\Repository\AssetRepository;
+use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\SystemTemplateRepository;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Event;
 use MailTemplateManager;
 use Security;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Finder\Finder;
 use Symfony\Component\HttpFoundation\Exception\JsonException;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -28,6 +34,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 use const ENT_QUOTES;
 
@@ -39,7 +46,14 @@ final class TemplateAdministrationController extends AbstractController
         private readonly EntityManagerInterface $em,
         private readonly SystemTemplateRepository $templates,
         private readonly SystemTemplatePortalContext $portalContext,
-        private readonly AssetRepository $assets,
+        private readonly SettingsManager $settingsManager,
+        private readonly TranslatorInterface $translator,
+        private readonly UserHelper $userHelper,
+        #[Autowire('%kernel.project_dir%')]
+        private readonly string $projectDir,
+        private readonly CidReqHelper $cidReqHelper,
+        private readonly AccessUrlHelper $accessUrlHelper,
+        private readonly StudentViewHelper $studentView,
     ) {}
 
     #[Route('', name: 'admin_template_administration_list', methods: ['GET'], priority: 10)]
@@ -52,8 +66,8 @@ final class TemplateAdministrationController extends AbstractController
             foreach ($this->templates->createVisibleQueryBuilder()->orderBy('template.title', 'ASC')->getQuery()->getResult() as $template) {
                 $items[] = [
                     'id' => $template->getId(),
-                    'title' => get_lang($template->getTitle()),
-                    'imageUrl' => $this->imageUrl($template),
+                    'title' => $this->translator->trans($template->getTitle()),
+                    'imageUrl' => $this->templates->getImageUrl($template),
                     'manageable' => \in_array((int) $template->getId(), $manageable, true),
                 ];
             }
@@ -83,7 +97,8 @@ final class TemplateAdministrationController extends AbstractController
                 'title' => $template?->getTitle() ?? '',
                 'comment' => $template?->getComment() ?? '',
                 'content' => $template?->getContent() ?? '',
-                'imageUrl' => $template ? $this->imageUrl($template) : null,
+                'imageUrl' => $template ? $this->templates->getImageUrl($template) : null,
+                'hasImage' => $template?->hasImage() ?? false,
             ]);
         }
         $template = $id ? $this->mail($id, $portal) : null;
@@ -202,12 +217,9 @@ final class TemplateAdministrationController extends AbstractController
         if (!\in_array($deletePicture, ['0', '1'], true) || ($file && '1' === $deletePicture)) {
             return $this->reply(['error' => 'Invalid data'], 422);
         }
-        if (!$template->hasImage() && !$file) {
-            return $this->reply(['error' => 'Required field'], 422);
-        }
         if (null !== $file) {
             if (!$file instanceof UploadedFile || !$file->isValid() || $file->getSize() > 10 * 1024 * 1024
-                || !\in_array(strtolower($file->getClientOriginalExtension()), api_get_supported_image_extensions(false), true)
+                || !\in_array(strtolower($file->getClientOriginalExtension()), ['jpg', 'jpeg', 'jpe', 'jfif', 'jif', 'png', 'gif', 'webp'], true)
                 || !\in_array($file->getMimeType(), ['image/jpeg', 'image/png', 'image/gif', 'image/webp'], true)) {
                 return $this->reply(['error' => 'Invalid format'], 422);
             }
@@ -217,12 +229,14 @@ final class TemplateAdministrationController extends AbstractController
             }
         }
         // Retain the document template's stylesheet and viewport metadata, without nesting heads on edits.
+        $stylesheet = $this->accessUrlHelper->getRequestBaseUrl().'build/css/bootstrap.css';
+        $link = '<link href="'.$stylesheet.'" rel="stylesheet" type="text/css" />'."\n";
         $head = '<meta name="viewport" content="width=device-width, initial-scale=1.0"><title>'
-            .htmlspecialchars($title, ENT_QUOTES, 'UTF-8').'</title>'.api_get_bootstrap_and_font_awesome();
+            .htmlspecialchars($title, ENT_QUOTES, 'UTF-8').'</title>'.$link;
         if (!preg_match('/<head(?:\s|>)/i', $content)) {
             $content = '<head>'.$head.'</head>'.$content;
-        } elseif (!str_contains($content, api_get_bootstrap_and_font_awesome(true))) {
-            $content = preg_replace_callback('/<\/head\s*>/i', static fn (): string => api_get_bootstrap_and_font_awesome().'</head>', $content, 1) ?? $content;
+        } elseif (!str_contains($content, $stylesheet)) {
+            $content = preg_replace_callback('/<\/head\s*>/i', static fn (): string => $link.'</head>', $content, 1) ?? $content;
         }
         $template->setTitle(trim($title))
             ->setComment(Security::remove_XSS($comment))
@@ -248,9 +262,9 @@ final class TemplateAdministrationController extends AbstractController
     private function scope(): AccessUrl
     {
         $actor = $this->getUser();
-        if (!$actor instanceof User || !$actor->isActive() || !api_is_platform_admin() || api_is_student_view_active()
-            || (api_is_session_admin() && 'true' === api_get_setting('limit_session_admin_role'))
-            || api_get_course_int_id() > 0 || api_get_session_id() > 0 || api_get_group_id() > 0) {
+        if (!$actor instanceof User || !$actor->isActive() || !$this->userHelper->isPlatformAdmin() || $this->studentView->isActive()
+            || ($this->userHelper->hasRole('ROLE_SESSION_MANAGER') && 'true' === $this->settingsManager->getSetting('limit_session_admin_role', true))
+            || $this->cidReqHelper->hasContext()) {
             throw $this->createAccessDeniedException();
         }
 
@@ -274,23 +288,16 @@ final class TemplateAdministrationController extends AbstractController
     private function mailTypes(): array
     {
         $types = [];
-        foreach ((new Finder())->files()->in(api_get_path(SYS_CODE_PATH).'template/default/mail')->sortByName() as $file) {
+        foreach ((new Finder())->files()->in($this->projectDir.'/public/main/template/default/mail')->sortByName() as $file) {
             $types[] = $file->getFilename();
         }
 
         return array_values(array_unique($types));
     }
 
-    private function imageUrl(SystemTemplate $template): ?string
-    {
-        $asset = $template->getImage();
-
-        return $asset ? $this->assets->getAssetUrl($asset) : null;
-    }
-
     private function logSystemChange(): void
     {
-        Event::addEvent(LOG_CONFIGURATION_SETTINGS_CHANGE, LOG_CONFIGURATION_SETTINGS_CATEGORY, 'Templates', api_get_utc_datetime(), api_get_user_id());
+        Event::addEvent(LOG_CONFIGURATION_SETTINGS_CHANGE, LOG_CONFIGURATION_SETTINGS_CATEGORY, 'Templates', DateTimeHelper::nowUtc(), $this->userHelper->getCurrentId());
     }
 
     private function reply(array $data, int $status = 200): JsonResponse

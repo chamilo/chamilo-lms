@@ -66,6 +66,12 @@ export default {
       component: () => import("../views/documents/DocumentShow.vue"),
     },
     {
+      name: "DocumentsHistory",
+      path: "history",
+      meta: { breadcrumb: "Version history" },
+      component: () => import("../views/documents/DocumentHistory.vue"),
+    },
+    {
       name: "DocumentsGenerateMedia",
       path: "generate_media",
       component: () => import("../views/documents/DocumentsGenerateMedia.vue"),

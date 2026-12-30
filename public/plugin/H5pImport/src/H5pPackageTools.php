@@ -11,6 +11,7 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\PluginBundle\H5pImport\Entity\H5pImport;
 use Chamilo\PluginBundle\H5pImport\Entity\H5pImportLibrary;
+use InvalidArgumentException;
 use Symfony\Component\Filesystem\Filesystem;
 
 class H5pPackageTools
@@ -554,6 +555,7 @@ class H5pPackageTools
                 empty($dependency->machineName)
                 || !isset($dependency->majorVersion)
                 || !isset($dependency->minorVersion)
+                || !self::isValidMachineName((string) $dependency->machineName)
             ) {
                 return false;
             }
@@ -936,23 +938,50 @@ class H5pPackageTools
         return $libraryList;
     }
 
+    /**
+     * machineName comes from the uploaded h5p.json: it must never be allowed to carry a path
+     * separator or a ".." segment, or it can be used to escape the package's own directory when the
+     * library folder name built from it is used in a filesystem path (see checkPackageIntegrity()).
+     */
+    private static function isValidMachineName(string $machineName): bool
+    {
+        return 1 === preg_match('/^[A-Za-z0-9._-]+$/', $machineName) && !str_contains($machineName, '..');
+    }
+
     private static function buildLibraryFolderName(string $machineName, int $majorVersion, int $minorVersion): string
     {
+        if (!self::isValidMachineName($machineName)) {
+            throw new InvalidArgumentException('Invalid H5P library machine name.');
+        }
+
         return $machineName.'-'.$majorVersion.'.'.$minorVersion;
     }
 
     private static function resolveExistingLibraryPath(string $basePath, string $expectedFolderName): ?string
     {
         $filesystem = new Filesystem();
+        $realBasePath = realpath($basePath);
 
-        $rawPath = rtrim($basePath, '/').'/'.$expectedFolderName;
-        if ($filesystem->exists($rawPath)) {
-            return $rawPath;
+        if (false === $realBasePath) {
+            return null;
         }
 
-        $safePath = rtrim($basePath, '/').'/'.api_replace_dangerous_char($expectedFolderName);
-        if ($filesystem->exists($safePath)) {
-            return $safePath;
+        foreach ([$expectedFolderName, api_replace_dangerous_char($expectedFolderName)] as $candidateFolderName) {
+            $candidatePath = rtrim($basePath, '/').'/'.$candidateFolderName;
+
+            if (!$filesystem->exists($candidatePath)) {
+                continue;
+            }
+
+            // Defense in depth: the resolved path must stay strictly under the package's own
+            // extraction directory, whatever got past the machineName validation above.
+            $realCandidatePath = realpath($candidatePath);
+
+            if (false === $realCandidatePath || !str_starts_with($realCandidatePath.'/', $realBasePath.'/')) {
+                continue;
+            }
+
+            return $candidatePath;
         }
 
         return null;

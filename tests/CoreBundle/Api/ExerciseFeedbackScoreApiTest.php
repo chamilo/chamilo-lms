@@ -66,6 +66,14 @@ final class ExerciseFeedbackScoreApiTest extends AbstractApiTest
         yield 'menu, wrong choice' => ['Lima|Paris', null, 'Paris', 'incorrect'];
     }
 
+    public function testSwitchableBlanksInAnotherOrder(): void
+    {
+        $question = $this->createQuestion(self::FILL_IN_BLANKS);
+        $this->addAnswer($question, 'Type [Lima] and [Paris].::0.5,0.5:200,200:0@1', 0, 1);
+
+        $this->assertFeedbackMatchesFinalScore($question, ['blanks' => [1 => 'Paris', 2 => 'Lima']], 'correct');
+    }
+
     public function testDraggableCombinationWithAnOptionLeftOver(): void
     {
         $question = $this->createQuestion(self::MATCHING_DRAGGABLE_COMBINATION);

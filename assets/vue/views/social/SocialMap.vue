@@ -9,17 +9,17 @@
 
       <div
         v-if="isLoading"
-        class="py-8 text-center text-gray-50"
+        class="py-8 text-center text-gray-90"
       >
         {{ t("Loading") }}
       </div>
 
-      <div
+      <BaseMessage
         v-else-if="!mapConfig.enabled"
-        class="rounded-lg border border-warning bg-warning/10 p-4 text-warning"
+        type="warning"
       >
         {{ t("The map plugin is not enabled or configured.") }}
-      </div>
+      </BaseMessage>
 
       <div
         v-else
@@ -27,7 +27,7 @@
       >
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p class="text-body-2 text-gray-50">
+            <p class="text-body-2 text-gray-90">
               {{ providerLabel }}
             </p>
             <p
@@ -47,7 +47,7 @@
 
         <div
           v-if="!markers.length"
-          class="rounded-lg border border-gray-20 bg-support-1 p-6 text-center text-gray-50"
+          class="rounded-lg border border-gray-25 bg-support-1 p-6 text-center text-gray-90"
         >
           {{ t("No user locations were found.") }}
         </div>
@@ -70,20 +70,20 @@
             />
             <div
               v-else
-              class="bg-support-1 p-6 text-center text-gray-50"
+              class="bg-support-1 p-6 text-center text-gray-90"
             >
               {{ t("OpenStreetMap needs coordinates to display an embedded marker. Address-only locations are listed below.") }}
             </div>
           </div>
 
-          <BaseCard class="border border-gray-20 shadow-none">
+          <BaseCard class="border border-gray-25 shadow-none">
             <template #header>
               <div class="-mb-2 bg-gray-15 px-4 py-2">
                 <h3 class="text-body-1 font-semibold">{{ t("Locations") }}</h3>
               </div>
             </template>
 
-            <ul class="divide-y divide-gray-20">
+            <ul class="divide-y divide-gray-25">
               <li
                 v-for="marker in markers"
                 :key="`${marker.userId}-${marker.field}-${marker.label}`"
@@ -96,10 +96,10 @@
                   >
                     {{ marker.userName }}
                   </BaseAppLink>
-                  <div class="text-body-2 text-gray-70">
+                  <div class="text-body-2 text-gray-90">
                     {{ marker.label || marker.address }}
                   </div>
-                  <div class="text-caption text-gray-50">
+                  <div class="text-caption text-gray-90">
                     {{ marker.fieldLabel || marker.field }}
                   </div>
                 </div>
@@ -133,6 +133,7 @@ import { useI18n } from "vue-i18n"
 import BaseAppLink from "../../components/basecomponents/BaseAppLink.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseCard from "../../components/basecomponents/BaseCard.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import socialService from "../../services/socialService"
 
 const { t } = useI18n()

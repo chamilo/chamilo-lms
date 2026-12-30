@@ -18,7 +18,7 @@
                 <h1 class="text-2xl font-semibold text-gray-90">
                     {{ title|default('Add classroom activity'|trans) }}
                 </h1>
-                <p class="mt-2 text-body-2 text-gray-50">
+                <p class="mt-2 text-body-2 text-gray-90">
                     {{ 'Create a gradebook activity linked to an external tool in this course.'|trans }}
                 </p>
             </div>
@@ -47,7 +47,7 @@
                                                     {{ 'Selected in this form'|trans }}
                                                 </p>
                                             {% elseif isGradeableTool %}
-                                                <p class="mt-1 text-caption text-gray-50">
+                                                <p class="mt-1 text-caption text-gray-90">
                                                     {{ 'Available for gradebook'|trans }}
                                                 </p>
                                             {% else %}
@@ -90,7 +90,7 @@
                             <p class="text-body-2 font-semibold text-gray-90">
                                 {{ 'Selected tool'|trans }}: {{ selected_tool.title }}
                             </p>
-                            <p class="mt-1 text-caption text-gray-50">
+                            <p class="mt-1 text-caption text-gray-90">
                                 {{ 'You can still change it from the list on the left before creating the evaluation.'|trans }}
                             </p>
                         </div>
@@ -121,7 +121,7 @@
           wrapper.find("legend").addClass("px-2 text-body-2 font-semibold text-gray-90");
 
           wrapper.find(".form_required, .required").addClass("text-danger");
-          wrapper.find(".help-block, .form-text, small").addClass("mt-2 block text-caption text-gray-50");
+          wrapper.find(".help-block, .form-text, small").addClass("mt-2 block text-caption text-gray-90");
 
           wrapper.find("table").removeClass("table-fixed").addClass("w-full table-auto border-separate border-spacing-y-4");
           wrapper.find("tr").addClass("align-top");

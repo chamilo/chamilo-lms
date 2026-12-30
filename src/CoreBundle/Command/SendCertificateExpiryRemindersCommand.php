@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Command;
 
+use Chamilo\CoreBundle\Entity\AccessUrl;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\GradebookCategory;
@@ -13,6 +14,7 @@ use Chamilo\CoreBundle\Entity\GradebookCertificate;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Repository\GradebookCertificateRepository;
 use Chamilo\CoreBundle\Service\Gradebook\GradebookCertificateExpiryNotifier;
 use Chamilo\CoreBundle\Service\Gradebook\GradebookCertificateGenerator;
@@ -46,6 +48,7 @@ class SendCertificateExpiryRemindersCommand extends Command
         private readonly GradebookCertificateGenerator $certificateGenerator,
         private readonly GradebookCertificateExpiryNotifier $expiryNotifier,
         private readonly SettingsManager $settingsManager,
+        private readonly AccessUrlHelper $accessUrlHelper,
     ) {
         parent::__construct();
     }
@@ -180,7 +183,9 @@ class SendCertificateExpiryRemindersCommand extends Command
 
             $summary = $this->certificateGenerator->normalizeCertificate($certificate, false);
             $viewUrl = (string) ($summary['viewUrl'] ?? '');
-            $certificateUrl = '' !== $viewUrl ? rtrim((string) api_get_path(WEB_PATH), '/').$viewUrl : '';
+            $certificateUrl = '' !== $viewUrl
+                ? rtrim($this->getPortalBaseUrl($course, $accessUrlId), '/').$viewUrl
+                : '';
 
             $result = $this->expiryNotifier->notify($certificate, $certificateUrl, $resend, null);
             if ($result['sent']) {
@@ -209,6 +214,29 @@ class SendCertificateExpiryRemindersCommand extends Command
             : 'Dry run complete. Re-run with --force to actually send.');
 
         return Command::SUCCESS;
+    }
+
+    /**
+     * Base URL of the portal that the link of the e-mail must open. There is no request in the console, so it is
+     * the scanned portal or, without --access-url-id, the main portal when it has the course, or else the first one
+     * that has it.
+     */
+    private function getPortalBaseUrl(Course $course, ?int $accessUrlId): string
+    {
+        $wantedId = $accessUrlId ?? $this->accessUrlHelper->getCurrent()?->getId();
+        $first = null;
+        foreach ($course->getUrls() as $relation) {
+            $url = $relation->getUrl();
+            if (null === $url || AccessUrl::DEFAULT_ACCESS_URL === $url->getUrl()) {
+                continue;
+            }
+            if ($url->getId() === $wantedId) {
+                return $url->getUrl();
+            }
+            $first ??= $url->getUrl();
+        }
+
+        return $first ?? $this->accessUrlHelper->getCurrentBaseUrl();
     }
 
     private function isSubscribed(User $user, Course $course, ?Session $session): bool

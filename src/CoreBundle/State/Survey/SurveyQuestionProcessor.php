@@ -123,6 +123,7 @@ final readonly class SurveyQuestionProcessor implements ProcessorInterface
         $survey = $this->getSurveyFromCurrentContext($surveyId, $course, $session);
         $this->assertPersonalitySurveySupported($survey);
         $this->assertCanWriteSurvey($survey);
+        $this->surveyHelper->assertCanModifyInContext($survey, $course, $session);
 
         $operationName = (string) $operation->getName();
         $questionId = isset($uriVariables['questionId']) ? (int) $uriVariables['questionId'] : 0;
@@ -141,6 +142,8 @@ final readonly class SurveyQuestionProcessor implements ProcessorInterface
             throw new BadRequestHttpException('Unsupported survey question operation.');
         }
 
+        // The renumbering reads the order from the database: a move or a deletion must be there first.
+        $this->entityManager->flush();
         $this->normalizeSortOrder($survey);
         $this->entityManager->flush();
 

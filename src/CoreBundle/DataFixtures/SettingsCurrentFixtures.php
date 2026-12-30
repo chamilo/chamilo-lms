@@ -160,7 +160,7 @@ class SettingsCurrentFixtures extends Fixture implements FixtureGroupInterface
             'STUDENT' => 'courses',
             'HRM' => '',
             'SESSIONADMIN' => 'admin-dashboard',
-            'STUDENT_BOSS' => 'main/my_space/student.php',
+            'STUDENT_BOSS' => 'reporting/learners',
             'INVITEE' => 'courses',
             'ADMIN' => 'admin',
         ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
@@ -746,11 +746,6 @@ class SettingsCurrentFixtures extends Fixture implements FixtureGroupInterface
                     'comment' => 'Show the number of courses in each category in the courses categories on the homepage',
                 ],
                 [
-                    'name' => 'showonline',
-                    'title' => "Who's Online",
-                    'comment' => 'Display the number of persons that are online?',
-                ],
-                [
                     'name' => 'time_limit_whosonline',
                     'title' => 'Time limit on Who Is Online',
                     'comment' => 'This time limit defines for how many minutes after his last action a user will be considered *online*',
@@ -1063,7 +1058,7 @@ class SettingsCurrentFixtures extends Fixture implements FixtureGroupInterface
                     'comment' => 'Show additional columns in the student view of the gradebook with the best score of all students, the relative position of the student looking at the report and the average score of the whole group of students.',
                 ],
                 [
-                    'name' => 'student_publication_to_take_in_gradebook',
+                    'name' => 'assignment_to_take_in_gradebook',
                     'title' => 'Assignment considered for gradebook',
                     'comment' => "In the assignments tool, students can upload more than one file. In case there is more than one for a single assignment, which one should be considered when ranking them in the gradebook? This depends on your methodology. Use 'first' to put the accent on attention to detail (like handling in time and handling the right work first). Use 'last' to highlight collaborative and adaptative work.",
                 ],
@@ -3403,6 +3398,11 @@ class SettingsCurrentFixtures extends Fixture implements FixtureGroupInterface
                     'comment' => 'Limits online user visibility to specific user roles.',
                 ],
                 [
+                    'name' => 'showonline',
+                    'title' => "Display users' online status",
+                    'comment' => 'Who can see the list of online users. With "No", users only see the online status of their friends and chat contacts.',
+                ],
+                [
                     'name' => 'anonymous_autoprovisioning',
                     'title' => 'Auto-provision more anonymous users',
                     'comment' => 'Dynamically creates new anonymous users to support high visitor traffic.',
@@ -3820,12 +3820,12 @@ class SettingsCurrentFixtures extends Fixture implements FixtureGroupInterface
                     'comment' => 'Compilatio is an anti-cheating service that compares text between two submissions and reports if there is a high probability the content (usually assignments) is not genuine.',
                 ],
                 [
-                    'name' => 'allow_my_student_publication_page',
+                    'name' => 'allow_my_assignment_page',
                     'title' => 'Enable My assignments page',
                     'comment' => '',
                 ],
                 [
-                    'name' => 'allow_only_one_student_publication_per_user',
+                    'name' => 'allow_only_one_assignment_per_user',
                     'title' => 'Students can only upload one assignment',
                     'comment' => '',
                 ],
@@ -3845,17 +3845,17 @@ class SettingsCurrentFixtures extends Fixture implements FixtureGroupInterface
                     'comment' => 'Add the student full name to assignment file names when downloading individual submissions or assignment packages.',
                 ],
                 [
-                    'name' => 'block_student_publication_add_documents',
+                    'name' => 'block_assignment_add_documents',
                     'title' => 'Prevent adding documents to assignments',
                     'comment' => '',
                 ],
                 [
-                    'name' => 'block_student_publication_edition',
+                    'name' => 'block_assignment_edition',
                     'title' => 'Prevent assignments edition',
                     'comment' => '',
                 ],
                 [
-                    'name' => 'block_student_publication_score_edition',
+                    'name' => 'block_assignment_score_edition',
                     'title' => 'Prevent teacher from modifying assignment scores',
                     'comment' => '',
                 ],
@@ -4314,6 +4314,51 @@ class SettingsCurrentFixtures extends Fixture implements FixtureGroupInterface
                     'name' => 'session_admin_user_subscription_search_extra_field_to_search',
                     'title' => 'Extra user field used to search and name sessions',
                     'comment' => 'This setting defines the extra user field key (e.g., "company") that will be used to search for users and to define the name of the session when registering students from /admin-dashboard/register.',
+                ],
+                [
+                    'name' => 'session_subscription_requests_enabled',
+                    'title' => 'Enable session subscription requests',
+                    'comment' => 'Learners request their subscription to sessions that require it, and their student boss and/or an administrator approve it. Each session chooses its own mode.',
+                ],
+                [
+                    'name' => 'session_subscription_request_without_boss',
+                    'title' => 'Requests of learners without a student boss',
+                    'comment' => 'What happens when a session requires the approval of a student boss and the learner has none.',
+                ],
+                [
+                    'name' => 'session_subscription_request_max_sessions',
+                    'title' => 'Maximum sessions per year',
+                    'comment' => 'Sessions a learner can take in a year, pending requests included. 0 means no limit.',
+                ],
+                [
+                    'name' => 'session_subscription_request_max_hours',
+                    'title' => 'Maximum teaching hours per year',
+                    'comment' => 'Teaching hours a learner can take in a year, pending requests included. 0 means no limit.',
+                ],
+                [
+                    'name' => 'session_subscription_request_max_cost',
+                    'title' => 'Maximum cost per year',
+                    'comment' => 'Total cost of the sessions a learner can take in a year, pending requests included. 0 means no limit.',
+                ],
+                [
+                    'name' => 'session_subscription_request_year_start',
+                    'title' => 'First day of the year for yearly limits',
+                    'comment' => 'Month and day (MM-DD) on which the yearly limits start again.',
+                ],
+                [
+                    'name' => 'session_subscription_request_require_induction',
+                    'title' => 'Require the induction session',
+                    'comment' => 'A learner can only request a session after completing the induction session it names.',
+                ],
+                [
+                    'name' => 'session_subscription_request_link_days',
+                    'title' => 'Validity of the approval link sent by email, in days',
+                    'comment' => 'A student boss can decide on a request from the link in the email during this number of days.',
+                ],
+                [
+                    'name' => 'session_subscription_request_terms',
+                    'title' => 'Default terms for subscription requests',
+                    'comment' => 'Text learners accept when requesting a session that has no terms of its own. Leave empty to ask for no acceptance.',
                 ],
             ],
         ];

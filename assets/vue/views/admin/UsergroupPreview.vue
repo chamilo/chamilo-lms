@@ -146,11 +146,11 @@ onMounted(loadData)
           </div>
 
           <div class="grid grid-cols-2 gap-3 text-sm md:grid-cols-3">
-            <div class="rounded-xl bg-primary-light px-4 py-3 text-primary">
+            <div class="rounded-xl bg-support-1 px-4 py-3 text-primary">
               <div class="text-2xl font-bold">{{ users.length }}</div>
               <div class="font-medium">{{ t("Members") }}</div>
             </div>
-            <div class="rounded-xl bg-primary-light px-4 py-3 text-primary">
+            <div class="rounded-xl bg-support-1 px-4 py-3 text-primary">
               <div class="text-2xl font-bold">{{ courses.length }}</div>
               <div class="font-medium">{{ t("Courses") }}</div>
             </div>
@@ -193,7 +193,7 @@ onMounted(loadData)
             <div class="text-sm text-gray-90">
               {{ user.email || t("No email") }}
             </div>
-            <div class="text-sm text-gray-50 md:text-end">
+            <div class="text-sm text-gray-90 md:text-end">
               {{ user.username }}
             </div>
           </div>
@@ -231,7 +231,7 @@ onMounted(loadData)
             </div>
             <div
               v-if="course.code && course.visualCode && course.code !== course.visualCode"
-              class="mt-1 text-sm text-gray-50"
+              class="mt-1 text-sm text-gray-90"
             >
               {{ course.code }}
             </div>

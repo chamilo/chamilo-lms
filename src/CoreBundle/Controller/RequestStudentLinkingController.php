@@ -10,6 +10,7 @@ use Chamilo\CoreBundle\Entity\AccessUrl;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UserRelUser;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -22,7 +23,6 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
-use UserManager;
 
 #[IsGranted('ROLE_HR')]
 #[Route('/social/student-linking-data')]
@@ -37,6 +37,7 @@ final class RequestStudentLinkingController extends AbstractController
         private readonly AccessUrlHelper $accessUrls,
         private readonly AccessUrlRepository $urls,
         private readonly UserRepository $users,
+        private readonly NameConventionHelper $nameConventionHelper,
     ) {}
 
     #[Route('', name: 'social_student_linking_data', methods: ['GET'], priority: 10)]
@@ -46,7 +47,7 @@ final class RequestStudentLinkingController extends AbstractController
         $relations = $this->em->createQueryBuilder()->select('r', 'u')->from(UserRelUser::class, 'r')
             ->innerJoin('r.user', 'u')->innerJoin('u.portals', 'p')
             ->where('r.friend = :actor AND p.url = :url AND r.relationType IN (:types)')
-            ->setParameter('actor', $actor)->setParameter('url', $url)->setParameter('types', self::TYPES)
+            ->setParameter('actor', (int) $actor->getId())->setParameter('url', (int) $url->getId())->setParameter('types', self::TYPES)
             ->orderBy('u.firstname', 'ASC')->addOrderBy('u.lastname', 'ASC')->addOrderBy('u.id', 'ASC')
             ->getQuery()->getResult()
         ;
@@ -79,12 +80,12 @@ final class RequestStudentLinkingController extends AbstractController
             ->andWhere("(u.firstname LIKE :keyword ESCAPE '!' OR u.lastname LIKE :keyword ESCAPE '!' OR u.username LIKE :keyword ESCAPE '!')")
             ->andWhere('NOT EXISTS (SELECT r.id FROM '.UserRelUser::class.' r WHERE r.user = u AND r.friend = :actor AND r.relationType IN (:types))')
             ->setParameter('role', '%"ROLE_STUDENT"%')->setParameter('actorId', $actor->getId())
-            ->setParameter('keyword', '%'.strtr($keyword, ['!' => '!!', '%' => '!%', '_' => '!_']).'%')->setParameter('actor', $actor)->setParameter('types', self::TYPES)
+            ->setParameter('keyword', '%'.strtr($keyword, ['!' => '!!', '%' => '!%', '_' => '!_']).'%')->setParameter('actor', (int) $actor->getId())->setParameter('types', self::TYPES)
             ->orderBy('u.firstname', 'ASC')->addOrderBy('u.lastname', 'ASC')->addOrderBy('u.id', 'ASC')->setMaxResults(30)
         ;
         $items = [];
         foreach ($qb->getQuery()->getResult() as $user) {
-            $items[] = ['id' => $user->getId(), 'label' => UserManager::formatUserFullName($user, true)];
+            $items[] = ['id' => $user->getId(), 'label' => $this->nameConventionHelper->getCompleteName($user, true)];
         }
 
         return $this->reply(['items' => $items]);
@@ -117,7 +118,7 @@ final class RequestStudentLinkingController extends AbstractController
                 // since the administrator may approve a request while this form is open.
                 $this->em->lock($actor, LockMode::PESSIMISTIC_WRITE);
                 $students = $this->users->createQueryBuilder('u')->innerJoin('u.portals', 'p')
-                    ->where('u.id IN (:ids) AND p.url = :url')->setParameter('ids', $ids)->setParameter('url', $url)
+                    ->where('u.id IN (:ids) AND p.url = :url')->setParameter('ids', $ids)->setParameter('url', (int) $url->getId())
                     ->getQuery()->getResult()
                 ;
                 if (\count($students) !== \count($ids)) {
@@ -130,7 +131,7 @@ final class RequestStudentLinkingController extends AbstractController
                 }
                 $existing = $this->em->createQueryBuilder()->select('r')->from(UserRelUser::class, 'r')
                     ->where('r.friend = :actor AND r.user IN (:ids) AND r.relationType IN (:types)')
-                    ->setParameter('actor', $actor)->setParameter('ids', $ids)->setParameter('types', self::TYPES)
+                    ->setParameter('actor', (int) $actor->getId())->setParameter('ids', $ids)->setParameter('types', self::TYPES)
                     ->getQuery()->setLockMode(LockMode::PESSIMISTIC_WRITE)->getResult()
                 ;
                 $skip = [];
@@ -178,7 +179,7 @@ final class RequestStudentLinkingController extends AbstractController
     {
         return [
             'id' => $user->getId(),
-            'name' => UserManager::formatUserFullName($user),
+            'name' => $this->nameConventionHelper->getCompleteName($user),
             'username' => $user->getUsername(),
             'avatar' => $this->users->getUserPicture($user->getId(), UserRepository::USER_IMAGE_SIZE_ORIGINAL, false),
         ];

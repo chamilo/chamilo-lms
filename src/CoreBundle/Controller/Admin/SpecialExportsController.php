@@ -6,14 +6,17 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Controller\Admin;
 
+use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
+use Chamilo\CoreBundle\Helpers\RuntimeLimitsHelper;
 use Chamilo\CoreBundle\Helpers\SpecialDocumentExportHelper;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
+use Chamilo\CoreBundle\Repository\SessionRepository;
 use Chamilo\CoreBundle\Repository\TrackEDownloadsRepository;
 use ChamiloSession;
 use RuntimeException;
-use SessionManager;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -33,6 +36,8 @@ final class SpecialExportsController extends AbstractController
         private readonly AccessUrlScopeHelper $scope,
         private readonly SpecialDocumentExportHelper $export,
         private readonly TrackEDownloadsRepository $downloads,
+        private readonly SessionRepository $sessions,
+        private readonly AccessUrlHelper $accessUrlHelper,
     ) {}
 
     #[Route('/admin/special-exports-data', name: 'admin_special_exports_data', methods: ['GET'], priority: 10)]
@@ -86,7 +91,7 @@ final class SpecialExportsController extends AbstractController
         }
 
         $impersonating = (bool) ChamiloSession::read('login_as');
-        api_set_more_memory_and_time_limits();
+        RuntimeLimitsHelper::raiseFor(1800, '256M');
         if ($request->hasSession() && $request->getSession()->isStarted()) {
             $request->getSession()->save();
         }
@@ -147,7 +152,10 @@ final class SpecialExportsController extends AbstractController
     {
         $sessionIds = null;
         if (!$user->isAdmin() && !$user->isSuperAdmin()) {
-            $sessionIds = array_map('intval', SessionManager::getSessionsFollowedByUser($user->getId(), SESSIONADMIN, null, null, false, false, true));
+            $sessionIds = $this->sessions->filterIdsByUrl(
+                array_map(static fn (Session $session): int => (int) $session->getId(), array_values($user->getSessionsAsAdmin())),
+                $this->accessUrlHelper->getCurrentId()
+            );
         }
         $courses = $this->courses->getCoursesWithSessionsForExport($sessionIds);
         $courses = array_intersect_key($courses, array_flip($this->scope->filterManagedCourseIds($user, array_keys($courses))));

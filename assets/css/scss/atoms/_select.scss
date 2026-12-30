@@ -55,6 +55,10 @@
 
     .p-select:has(.p-select-clear-icon) & {}
 
+    .p-select.p-invalid & {
+      @apply text-danger;
+    }
+
     .p-select.p-disabled & {
       @apply text-gray-50;
     }

@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Command;
 
 use Chamilo\Tests\ChamiloTestTrait;
+use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Console\Command\Command;
@@ -96,6 +97,9 @@ final class RawSqlMaintenanceCommandsTest extends KernelTestCase
 
     public function testQuizRelationRepairIsReadOnlyByDefaultAndRefusesApplyWithoutLegacyDatabase(): void
     {
+        if (!self::getContainer()->get('doctrine')->getConnection()->getDatabasePlatform() instanceof AbstractMySQLPlatform) {
+            $this->markTestSkipped('Repairs a platform upgraded from 1.11, from MySQL metadata: upgrades are MySQL/MariaDB only.');
+        }
         $relations = (int) $this->scalar('SELECT COUNT(*) FROM c_quiz_rel_question');
 
         $audit = $this->tester('chamilo:migration:repair-quiz-relations-from-legacy');
@@ -156,8 +160,7 @@ final class RawSqlMaintenanceCommandsTest extends KernelTestCase
     {
         // A migrated database still holds the legacy c_item_property table; a fresh install does not, and the
         // command exits cleanly with an explanation (it used to fail with SQLSTATE 42S02) without repairing anything.
-        $legacyTable = (int) $this->scalar("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'c_item_property'");
-        if ($legacyTable > 0) {
+        if ($this->getEntityManager()->getConnection()->createSchemaManager()->tablesExist(['c_item_property'])) {
             $this->markTestSkipped('The legacy c_item_property table exists: the repair would run for real.');
         }
         $nodes = (int) $this->scalar('SELECT COUNT(*) FROM resource_node');

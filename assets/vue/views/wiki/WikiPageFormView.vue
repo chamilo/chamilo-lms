@@ -1,89 +1,58 @@
 <template>
   <section class="space-y-6">
-    <BaseToolbar class="border-b border-gray-25 bg-white">
-      <template #start>
-        <BaseButton
-          icon="back"
-          :label="t('Back')"
-          only-icon
-          size="large"
-          type="primary-text"
-          class="!flex !h-12 !w-12 !items-center !justify-center !rounded-xl !p-0 [&_.p-button-icon]:!text-2xl"
-          @click="cancelForm"
-        />
-      </template>
-    </BaseToolbar>
+    <SectionHeader :title="form.isNew ? t('Add new page') : t('Edit page')">
+      <BaseButton
+        icon="back"
+        :label="t('Back')"
+        only-icon
+        type="tertiary-alternative-text"
+        @click="cancelForm"
+      />
+    </SectionHeader>
 
     <div
       v-if="isLoading"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-600 shadow-sm"
+      class="py-6 text-center text-gray-90"
       role="status"
     >
       {{ t("Loading...") }}
     </div>
 
-    <div
-      v-else-if="loadErrorMessage"
-      class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-      role="alert"
-    >
-      {{ loadErrorMessage }}
-    </div>
-
-    <form v-else class="space-y-6" novalidate @submit.prevent="savePage">
-      <div
-        v-if="formErrorMessage"
-        class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-        role="alert"
-        aria-live="polite"
-      >
-        {{ formErrorMessage }}
-      </div>
-
-      <div
+    <form v-else-if="!loadFailed" class="space-y-6" novalidate @submit.prevent="savePage">
+      <BaseMessage
         v-if="form.isInheritedFromCourse"
-        class="rounded-xl border border-blue-100 bg-blue-50 p-4 text-sm text-blue-800"
-        role="status"
+        type="info"
       >
         {{
           t(
             "This page comes from the base course. Saving it will create a version for the current session.",
           )
         }}
-      </div>
+      </BaseMessage>
 
-      <div
+      <BaseMessage
         v-if="form.requiresLock && form.lockAcquired"
-        class="rounded-xl border border-yellow-200 bg-yellow-50 p-4 text-sm text-yellow-800"
-        role="status"
+        type="warning"
       >
         {{
           t(
             "You have 20 minutes to edit this page before the editing lock expires.",
           )
         }}
-      </div>
+      </BaseMessage>
 
-      <div
+      <BaseMessage
         v-if="!form.isNew && Number(form.assignment) === 1"
-        class="rounded-xl border border-yellow-200 bg-yellow-50 p-4 text-sm text-yellow-800"
-        role="status"
+        type="warning"
       >
         {{
           t(
             "You can edit this assignment page, but learner work pages will not be modified.",
           )
         }}
-      </div>
+      </BaseMessage>
 
-      <BaseCard>
-        <template #title>
-          <div class="flex items-center gap-2">
-            <BaseIcon :icon="form.isNew ? 'plus' : 'edit'" size="normal" />
-            <span>{{ form.isNew ? t("Add new page") : t("Edit page") }}</span>
-          </div>
-        </template>
-
+      <section>
         <div class="space-y-5">
           <BaseInputText
             v-if="form.isNew"
@@ -97,13 +66,8 @@
             required
           />
 
-          <div
-            v-else
-            class="rounded-lg border border-gray-20 bg-gray-10 px-4 py-3"
-          >
-            <p
-              class="text-xs font-semibold uppercase tracking-wide text-gray-500"
-            >
+          <div v-else>
+            <p class="text-caption font-semibold uppercase tracking-wide text-gray-90">
               {{ t("Title") }}
             </p>
             <p class="mt-1 break-words text-base font-semibold text-gray-90">
@@ -112,22 +76,20 @@
             <input name="title" type="hidden" :value="form.title" />
           </div>
 
-          <div
+          <BaseMessage
             v-if="Number(form.assignment) === 2 && form.assignmentOwnerName"
-            class="rounded-lg border border-blue-100 bg-blue-50 p-4 text-sm text-blue-800"
+            type="info"
           >
             {{ t("Learner") }}: {{ form.assignmentOwnerName }}
-          </div>
+          </BaseMessage>
 
-          <div
-            class="rounded-lg border border-blue-100 bg-blue-50 p-4 text-sm text-blue-800"
-          >
+          <BaseMessage type="info">
             {{
               t(
                 "Use [[Page]] or [[Page|Visible text]] to create internal Wiki links.",
               )
             }}
-          </div>
+          </BaseMessage>
 
           <div
             v-if="usesEtherpadEditor"
@@ -138,36 +100,30 @@
                 icon="edit"
                 size="normal"
               />
-              <h2 class="text-base font-semibold text-gray-90">
-                {{ t("Collaborative Wiki editor") }}
-              </h2>
+              <SectionHeader
+                :show-student-view-button="false"
+                :title="t('Collaborative Wiki editor')"
+                size="3"
+              />
             </div>
 
             <div
               v-if="isEtherpadLoading"
-              class="rounded-lg border border-gray-20 bg-gray-10 p-6 text-center text-sm text-gray-600"
+              class="py-6 text-center text-gray-90"
               role="status"
             >
               {{ t("Connecting to Etherpad...") }}
-            </div>
-
-            <div
-              v-else-if="etherpadErrorMessage"
-              class="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-              role="alert"
-            >
-              {{ etherpadErrorMessage }}
             </div>
 
             <iframe
               v-else-if="etherpadEditorUrl"
               :src="etherpadEditorUrl"
               :title="t('Collaborative Wiki editor')"
-              class="h-[36rem] w-full rounded-lg border border-gray-20 bg-white"
+              class="h-[36rem] w-full rounded-lg border border-gray-25 bg-white"
               referrerpolicy="same-origin"
             ></iframe>
 
-            <p class="text-sm text-gray-600">
+            <p class="text-body-2 text-gray-90">
               {{ t("Save creates a new Chamilo Wiki version from the current Etherpad content.") }}
             </p>
           </div>
@@ -226,20 +182,22 @@
               />
             </div>
 
-            <div
+            <BaseMessage
               v-else
-              class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-blue-100 bg-blue-50 p-4 text-sm text-blue-800"
-              role="status"
+              type="info"
+              :variant="form.canManageCategories ? 'card' : 'filled'"
             >
-              <span>{{ t("No Wiki categories are available yet.") }}</span>
-              <BaseButton
-                v-if="form.canManageCategories"
-                icon="folder-plus"
-                :label="t('Manage categories')"
-                type="primary"
-                :route="getCategoryRoute()"
-              />
-            </div>
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <span>{{ t("No Wiki categories are available yet.") }}</span>
+                <BaseButton
+                  v-if="form.canManageCategories"
+                  icon="folder-plus"
+                  :label="t('Manage categories')"
+                  type="tertiary-alternative"
+                  :route="getCategoryRoute()"
+                />
+              </div>
+            </BaseMessage>
             <input
               name="categoryIds"
               type="hidden"
@@ -262,12 +220,17 @@
               />
 
               <template v-if="form.canConfigureAssignment">
-                <div class="border-t border-gray-20 pt-6">
+                <div class="border-t border-gray-25 pt-6">
                   <div class="mb-4 flex items-center gap-2">
-                    <BaseIcon icon="human-male-board" size="normal" />
-                    <h2 class="text-lg font-semibold text-gray-90">
-                      {{ t("Assignment") }}
-                    </h2>
+                    <BaseIcon
+                      icon="human-male-board"
+                      size="normal"
+                    />
+                    <SectionHeader
+                      :show-student-view-button="false"
+                      :title="t('Assignment')"
+                      size="3"
+                    />
                   </div>
 
                   <BaseCheckbox
@@ -278,10 +241,10 @@
                     name="createAssignment"
                   />
 
-                  <div
+                  <BaseMessage
                     v-if="form.isNew && form.createAssignment"
-                    class="mt-4 rounded-lg border border-blue-100 bg-blue-50 p-4 text-sm text-blue-800"
-                    role="status"
+                    class="mt-4"
+                    type="info"
                   >
                     {{
                       t(
@@ -289,7 +252,7 @@
                         [Number(form.assignmentTargetCount || 0)],
                       )
                     }}
-                  </div>
+                  </BaseMessage>
                 </div>
 
                 <BaseTinyEditor
@@ -303,33 +266,22 @@
                 <input name="task" type="hidden" :value="form.task" />
 
                 <div class="space-y-4">
-                  <p class="text-sm text-gray-600">
-                    {{
-                      t(
-                        "Add guidance messages associated with the progress on the page",
-                      )
-                    }}
+                  <p class="text-body-2 text-gray-90">
+                    {{ t("Add guidance messages associated with the progress on the page") }}
                   </p>
 
                   <div
                     v-for="index in 3"
                     :key="index"
-                    class="grid gap-4 rounded-lg border border-gray-20 p-4 lg:grid-cols-[minmax(0,1fr)_16rem]"
+                    class="grid gap-x-4 lg:grid-cols-[minmax(0,1fr)_16rem]"
                   >
-                    <div>
-                      <label
-                        class="mb-1 block text-sm font-medium text-gray-700"
-                        :for="`wiki_feedback_${index}`"
-                      >
-                        {{ feedbackLabel(index) }}
-                      </label>
-                      <textarea
-                        :id="`wiki_feedback_${index}`"
-                        v-model="form[`feedback${index}`]"
-                        class="min-h-24 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
-                        :name="`feedback${index}`"
-                      ></textarea>
-                    </div>
+                    <BaseTextArea
+                      :id="`wiki_feedback_${index}`"
+                      v-model="form[`feedback${index}`]"
+                      :label="feedbackLabel(index)"
+                      :name="`feedback${index}`"
+                      rows="3"
+                    />
 
                     <BaseSelect
                       :id="`wiki_feedback_progress_${index}`"
@@ -343,8 +295,8 @@
                   </div>
                 </div>
 
-                <div class="grid gap-4 lg:grid-cols-2">
-                  <div class="space-y-3 rounded-lg border border-gray-20 p-4">
+                <div class="grid gap-x-4 lg:grid-cols-2">
+                  <div>
                     <BaseCheckbox
                       id="wiki_use_start_date"
                       v-model="useStartDate"
@@ -355,6 +307,8 @@
                       v-if="useStartDate"
                       id="wiki_assignment_start_date"
                       v-model="startDateValue"
+                      :error-text="assignmentValidation.startDate.$errors[0]?.$message"
+                      :is-invalid="assignmentValidation.startDate.$error"
                       :label="t('Start date')"
                       show-time
                     />
@@ -365,7 +319,7 @@
                     />
                   </div>
 
-                  <div class="space-y-3 rounded-lg border border-gray-20 p-4">
+                  <div>
                     <BaseCheckbox
                       id="wiki_use_end_date"
                       v-model="useEndDate"
@@ -376,6 +330,8 @@
                       v-if="useEndDate"
                       id="wiki_assignment_end_date"
                       v-model="endDateValue"
+                      :error-text="assignmentValidation.endDate.$errors[0]?.$message"
+                      :is-invalid="assignmentValidation.endDate.$error"
                       :label="t('End date')"
                       show-time
                     />
@@ -394,11 +350,14 @@
                   name="delayedSubmit"
                 />
 
-                <div class="grid gap-4 lg:grid-cols-2">
+                <div class="grid gap-x-4 lg:grid-cols-2">
                   <BaseInputText
                     id="wiki_max_words"
                     v-model="form.maxWords"
+                    :error-text="assignmentValidation.maxWords.$errors[0]?.$message"
+                    :is-invalid="assignmentValidation.maxWords.$error"
                     :label="t('Maximum number of words')"
+                    form-submitted
                     min="0"
                     name="maxWords"
                     type="number"
@@ -406,7 +365,10 @@
                   <BaseInputText
                     id="wiki_max_versions"
                     v-model="form.maxVersions"
+                    :error-text="assignmentValidation.maxVersions.$errors[0]?.$message"
+                    :is-invalid="assignmentValidation.maxVersions.$error"
                     :label="t('Maximum number of versions')"
+                    form-submitted
                     min="0"
                     name="maxVersions"
                     type="number"
@@ -416,11 +378,11 @@
             </div>
           </BaseAdvancedSettingsButton>
         </div>
-      </BaseCard>
+      </section>
 
       <div class="flex flex-wrap justify-end gap-2">
         <BaseButton
-          icon="back"
+          icon="close"
           :label="t('Cancel')"
           type="tertiary-alternative"
           @click="cancelForm"
@@ -439,36 +401,39 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref } from "vue";
-import { useI18n } from "vue-i18n";
-import { useRoute, useRouter } from "vue-router";
-import BaseAdvancedSettingsButton from "../../components/basecomponents/BaseAdvancedSettingsButton.vue";
-import BaseButton from "../../components/basecomponents/BaseButton.vue";
-import BaseCalendar from "../../components/basecomponents/BaseCalendar.vue";
-import BaseCard from "../../components/basecomponents/BaseCard.vue";
-import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue";
-import BaseIcon from "../../components/basecomponents/BaseIcon.vue";
-import BaseInputText from "../../components/basecomponents/BaseInputText.vue";
-import BaseMultiSelect from "../../components/basecomponents/BaseMultiSelect.vue";
-import BaseSelect from "../../components/basecomponents/BaseSelect.vue";
-import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue";
-import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue";
-import ResourceLanguageSelector from "../../components/resources/ResourceLanguageSelector.vue";
-import { useResourceLanguageVisibility } from "../../composables/useResourceLanguageVisibility";
-import wikiService from "../../services/wikiService";
+import { computed, onBeforeUnmount, onMounted, ref } from "vue"
+import useVuelidate from "@vuelidate/core"
+import { helpers } from "@vuelidate/validators"
+import { useI18n } from "vue-i18n"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
+import { useRoute, useRouter } from "vue-router"
+import BaseAdvancedSettingsButton from "../../components/basecomponents/BaseAdvancedSettingsButton.vue"
+import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import BaseCalendar from "../../components/basecomponents/BaseCalendar.vue"
+import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
+import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
+import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
+import BaseMultiSelect from "../../components/basecomponents/BaseMultiSelect.vue"
+import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
+import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
+import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue"
+import ResourceLanguageSelector from "../../components/resources/ResourceLanguageSelector.vue"
+import { useResourceLanguageVisibility } from "../../composables/useResourceLanguageVisibility"
+import wikiService from "../../services/wikiService"
+import { useNotification } from "../../composables/notification"
 
-const { t } = useI18n();
-const route = useRoute();
-const router = useRouter();
-const { resourceLanguageEnabled } = useResourceLanguageVisibility();
+const { t } = useI18n()
+const { showErrorNotification, showWarningNotification } = useNotification()
+const route = useRoute()
+const router = useRouter()
+const { resourceLanguageEnabled } = useResourceLanguageVisibility()
 
-const isLoading = ref(false);
-const isSaving = ref(false);
-const formSubmitted = ref(false);
-const loadErrorMessage = ref("");
-const formErrorMessage = ref("");
+const isLoading = ref(false)
+const isSaving = ref(false)
+const formSubmitted = ref(false)
+const loadFailed = ref(false)
 const etherpadEditorUrl = ref("")
-const etherpadErrorMessage = ref("")
 const isEtherpadLoading = ref(false)
 const showAdvancedSettings = ref(false);
 const isLeavingAfterSave = ref(false);
@@ -478,6 +443,64 @@ const startDateValue = ref(null);
 const endDateValue = ref(null);
 
 const form = ref(createEmptyForm());
+
+/**
+ * Checks that a limit field holds a non-negative integer (empty means no limit).
+ */
+const isNonNegativeInteger = (value) => {
+  const number = Number(value || 0);
+
+  return Number.isInteger(number) && number >= 0;
+};
+
+// The assignment fields exist only for users who can configure the assignment.
+const assignmentRules = computed(() => {
+  const active = Boolean(form.value.canConfigureAssignment);
+
+  return {
+    startDate: {
+      valid: helpers.withMessage(
+        t("The start date is invalid"),
+        (value) => !active || !useStartDate.value || value instanceof Date,
+      ),
+    },
+    endDate: {
+      valid: helpers.withMessage(
+        t("The end date is invalid"),
+        (value) => !active || !useEndDate.value || value instanceof Date,
+      ),
+      afterStart: helpers.withMessage(
+        t("The end date cannot be before the start date"),
+        (value) =>
+          !active ||
+          !useStartDate.value ||
+          !useEndDate.value ||
+          !(startDateValue.value instanceof Date) ||
+          !(value instanceof Date) ||
+          startDateValue.value.getTime() <= value.getTime(),
+      ),
+    },
+    maxWords: {
+      nonNegativeInteger: helpers.withMessage(
+        t("The maximum number of words must be a non-negative integer"),
+        (value) => !active || isNonNegativeInteger(value),
+      ),
+    },
+    maxVersions: {
+      nonNegativeInteger: helpers.withMessage(
+        t("The maximum number of versions must be a non-negative integer"),
+        (value) => !active || isNonNegativeInteger(value),
+      ),
+    },
+  };
+});
+
+const assignmentValidation = useVuelidate(assignmentRules, {
+  startDate: startDateValue,
+  endDate: endDateValue,
+  maxWords: computed(() => form.value.maxWords),
+  maxVersions: computed(() => form.value.maxVersions),
+});
 
 const usesEtherpadEditor = computed(() => !form.value.isNew && Boolean(form.value.settings?.etherpadEnabled))
 
@@ -648,7 +671,8 @@ function serializeDate(value) {
 }
 
 function feedbackLabel(index) {
-  const labels = [t("First message"), t("Second message"), t("Third message")];
+  // BaseTextArea translates its label.
+  const labels = ["First message", "Second message", "Third message"];
 
   return labels[index - 1];
 }
@@ -678,7 +702,6 @@ async function startEtherpadSession() {
 
   isEtherpadLoading.value = true
   etherpadEditorUrl.value = ""
-  etherpadErrorMessage.value = ""
 
   try {
     const response = await wikiService.startEtherpadSession(form.value.pageId, getContextParams())
@@ -689,7 +712,7 @@ async function startEtherpadSession() {
     etherpadEditorUrl.value = editorUrl
   } catch (error) {
     console.error("Error starting Etherpad Wiki editor", error)
-    etherpadErrorMessage.value = getErrorMessage(error)
+    showErrorNotification(getErrorMessage(error))
   } finally {
     isEtherpadLoading.value = false
   }
@@ -727,8 +750,7 @@ async function releaseLock() {
 
 async function loadForm() {
   isLoading.value = true;
-  loadErrorMessage.value = "";
-  formErrorMessage.value = "";
+  loadFailed.value = false;
 
   try {
     const response = await wikiService.getForm(getFormParams());
@@ -757,6 +779,7 @@ async function loadForm() {
     useStartDate.value = startDateValue.value instanceof Date;
     useEndDate.value = endDateValue.value instanceof Date;
     showAdvancedSettings.value = hasAssignmentConfiguration();
+    assignmentValidation.value.$reset();
     if (usesEtherpadEditor.value) {
       await startEtherpadSession()
     } else {
@@ -764,68 +787,23 @@ async function loadForm() {
     }
   } catch (error) {
     console.error("Error loading Wiki page form", error);
-    loadErrorMessage.value = getErrorMessage(error);
+    loadFailed.value = true;
+    showErrorNotification(getErrorMessage(error));
   } finally {
     isLoading.value = false;
   }
 }
 
-function validateAssignmentLimits() {
-  const maxWords = Number(form.value.maxWords || 0);
-  const maxVersions = Number(form.value.maxVersions || 0);
-
-  if (!Number.isInteger(maxWords) || maxWords < 0) {
-    formErrorMessage.value = t(
-      "The maximum number of words must be a non-negative integer",
-    );
-    return false;
-  }
-
-  if (!Number.isInteger(maxVersions) || maxVersions < 0) {
-    formErrorMessage.value = t(
-      "The maximum number of versions must be a non-negative integer",
-    );
-    return false;
-  }
-
-  return true;
-}
-
-function validateAssignmentDates() {
-  if (useStartDate.value && !(startDateValue.value instanceof Date)) {
-    formErrorMessage.value = t("The start date is invalid");
-    return false;
-  }
-
-  if (useEndDate.value && !(endDateValue.value instanceof Date)) {
-    formErrorMessage.value = t("The end date is invalid");
-    return false;
-  }
-
-  if (
-    useStartDate.value &&
-    useEndDate.value &&
-    startDateValue.value.getTime() > endDateValue.value.getTime()
-  ) {
-    formErrorMessage.value = t("The end date cannot be before the start date");
-    return false;
-  }
-
-  return true;
-}
-
 async function savePage() {
   formSubmitted.value = true;
-  formErrorMessage.value = "";
 
   if (form.value.isNew && !form.value.title.trim()) {
     return;
   }
 
-  if (
-    form.value.canConfigureAssignment &&
-    (!validateAssignmentDates() || !validateAssignmentLimits())
-  ) {
+  if (!(await assignmentValidation.value.$validate())) {
+    // The invalid fields are inside the advanced settings.
+    showAdvancedSettings.value = true;
     return;
   }
 
@@ -834,14 +812,14 @@ async function savePage() {
     !form.value.lockAcquired &&
     !form.value.canManage
   ) {
-    formErrorMessage.value = t(
-      "The Wiki page edition lock is required before saving.",
+    showWarningNotification(
+      t("The Wiki page edition lock is required before saving."),
     );
     return;
   }
 
   if (usesEtherpadEditor.value && !etherpadEditorUrl.value) {
-    formErrorMessage.value = t("The collaborative editor could not be loaded.")
+    showWarningNotification(t("The collaborative editor could not be loaded."))
     return
   }
 
@@ -898,7 +876,7 @@ async function savePage() {
     );
   } catch (error) {
     console.error("Error saving Wiki page", error);
-    formErrorMessage.value = getErrorMessage(error);
+    showErrorNotification(getErrorMessage(error));
   } finally {
     isSaving.value = false;
   }

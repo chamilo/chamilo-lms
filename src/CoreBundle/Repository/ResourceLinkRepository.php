@@ -37,7 +37,7 @@ class ResourceLinkRepository extends SortableRepository
         'course_progress' => '/resources/course-progress/%resource_node_id%/',
         'agenda' => '/resources/ccalendarevent',
         'forum' => '/resources/forum/%resource_node_id%/',
-        'student_publication' => '/resources/assignment/%resource_node_id%',
+        'assignment' => '/resources/assignment/%resource_node_id%',
         'survey' => '/resources/survey/%resource_node_id%/',
         'notebook' => '/resources/notebook/%resource_node_id%/',
         'portfolio' => '/resources/portfolio/%resource_node_id%/',
@@ -150,7 +150,9 @@ class ResourceLinkRepository extends SortableRepository
             ->innerJoin(Course::class, 'c', Join::ON, 'c.id = rl.course')
             ->leftJoin(Session::class, 's', Join::ON, 's.id = rl.session')
             ->where($queryBuilder->expr()->in('t.id', ':toolIds'))
-            ->groupBy('rl.course, rl.session, t.title')
+            // Every column of the select list that is not an aggregate is in the GROUP BY (the course and the session
+            // determine their own columns, so the groups are the same): a database other than MySQL refuses it otherwise.
+            ->groupBy('rl.course, rl.session, t.title, c.title, s.title, c.resourceNode')
             ->orderBy('t.title', 'ASC')
             ->addOrderBy('c.title', 'ASC')
             ->addOrderBy('s.title', 'ASC')

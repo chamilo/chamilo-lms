@@ -102,7 +102,7 @@ class MailTemplateManager extends Model
         $html .= '<div class="w-full overflow-hidden rounded-2xl border border-gray-25 bg-white shadow-sm">';
 
         if (empty($templates)) {
-            $html .= '<div class="p-6 text-sm text-gray-70">'.get_lang('No data available').'</div>';
+            $html .= '<div class="p-6 text-sm text-gray-90">'.get_lang('No data available').'</div>';
             $html .= '</div></section>';
 
             return $html;
@@ -276,7 +276,7 @@ class MailTemplateManager extends Model
         $filters = api_htmlentities(implode(', ', self::ALLOWED_FILTERS));
         $functions = api_htmlentities(implode(', ', self::ALLOWED_FUNCTIONS));
 
-        $html = '<div class="space-y-2 mt-2 rounded-lg border border-gray-25 bg-gray-15 p-4 text-sm text-gray-70">';
+        $html = '<div class="space-y-2 mt-2 rounded-lg border border-gray-25 bg-gray-15 p-4 text-sm text-gray-90">';
         $html .= '<p><strong>'.api_htmlentities(get_lang('Tags')).':</strong> <code>'.$tags.'</code></p>';
         $html .= '<p><strong>'.api_htmlentities(get_lang('Filters')).':</strong> <code>'.$filters.'</code></p>';
         $html .= '<p><strong>'.api_htmlentities(get_lang('Functions')).':</strong> <code>'.$functions.'</code></p>';

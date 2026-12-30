@@ -12,6 +12,7 @@ use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Helpers\LearnerPortalUrlHelper;
 use Chamilo\Tests\ChamiloTestTrait;
 use Chamilo\Tests\CoreBundle\Service\RawReportingFixturesTrait;
+use Doctrine\DBAL\Platforms\OraclePlatform;
 use RuntimeException;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
@@ -23,7 +24,8 @@ use Twig\Environment;
  * students are pending, how an ambiguous category is resolved, and the course extra fields that carry the
  * notification and the legacy confirmation. The service is built by hand, like the commands do (Component classes
  * are not autowired). Raw rows only, FIXED dates; the foreign keys are off for the test (session variable) since
- * categories and certificates need no parents here. Tag sv3_.
+ * categories and certificates need no parents here, except on Oracle, which has no such variable: there the sessions
+ * are real, and the legacy 0 of "no session" and "no parent" is NULL (see legacyZero()). Tag sv3_.
  */
 final class AchievementCertificateBatchServiceTest extends KernelTestCase
 {
@@ -73,6 +75,16 @@ final class AchievementCertificateBatchServiceTest extends KernelTestCase
         return (int) $this->conn()->lastInsertId();
     }
 
+    /**
+     * The legacy "no session" and "no parent" of a category is 0, which is no row, so a foreign key refuses it. Where the
+     * foreign keys cannot be switched off for a test (Oracle) the category gets NULL, the same context, which is all
+     * such a database can hold.
+     */
+    private function legacyZero(): ?int
+    {
+        return $this->conn()->getDatabasePlatform() instanceof OraclePlatform ? null : 0;
+    }
+
     private function certificate(int $categoryId, int $userId, ?int $nodeIndex): void
     {
         $this->conn()->executeStatement(
@@ -115,12 +127,13 @@ final class AchievementCertificateBatchServiceTest extends KernelTestCase
 
     public function testEligibleCategoriesAreRootGenerateCertificatesOnesOrderedBySessionThenId(): void
     {
+        $session = $this->rawSession('eligible');
         $base2 = $this->category('base2');
-        $base1 = $this->category('base1', 0);   // session 0 and NULL are the same context
-        $s7 = $this->category('s7', 7);
+        $base1 = $this->category('base1', $this->legacyZero());   // session 0 and NULL are the same context
+        $s7 = $this->category('s7', $session);
         $sub = $this->category('sub', null, $base1);
         $off = $this->category('off', null, null, 0);
-        $zeroParent = $this->category('zeroParent', null, 0);
+        $zeroParent = $this->category('zeroParent', null, $this->legacyZero());
         $other = $this->category('othercourse', null, null, 1, 50.0, 2);
 
         $all = $this->service->loadEligibleCategories(1, null);
@@ -128,12 +141,12 @@ final class AchievementCertificateBatchServiceTest extends KernelTestCase
 
         $this->assertSame([$base2, $base1, $zeroParent, $s7], $mine, 'Sub-categories, disabled and other-course ones are excluded; order is session then id');
         $this->assertSame([$base2, $base1, $zeroParent], array_values(array_intersect($this->ids($this->service->loadEligibleCategories(1, 0)), [$base1, $base2, $zeroParent, $s7])));
-        $this->assertSame([$s7], array_values(array_intersect($this->ids($this->service->loadEligibleCategories(1, 7)), [$base1, $base2, $zeroParent, $s7])));
+        $this->assertSame([$s7], array_values(array_intersect($this->ids($this->service->loadEligibleCategories(1, $session)), [$base1, $base2, $zeroParent, $s7])));
         $this->assertSame([$base1], $this->ids($this->service->loadEligibleCategories(1, 0, $base1)));
         $this->assertSame([], $this->service->loadEligibleCategories(1, 0, $s7), 'Category filter and session filter combine');
-        $row = $this->service->loadEligibleCategories(1, 7, $s7)[0];
+        $row = $this->service->loadEligibleCategories(1, $session, $s7)[0];
         $this->assertSame('sv3_s7', $row['title']);
-        $this->assertSame(7, (int) $row['session_id']);
+        $this->assertSame($session, (int) $row['session_id']);
         $this->assertSame(50.0, (float) $row['certif_min_score']);
         $this->assertSame(0, (int) $this->service->loadEligibleCategories(1, 0, $base2)[0]['session_id'], 'NULL session reads as 0');
     }
@@ -183,9 +196,9 @@ final class AchievementCertificateBatchServiceTest extends KernelTestCase
 
     public function testPendingStudentsOfASessionUseTheSessionSubscriptionsOnly(): void
     {
-        $cat = $this->category('s', 5);
         $s5 = $this->rawSession('s5');
         $s6 = $this->rawSession('s6');
+        $cat = $this->category('s', $s5);
         $a = $this->rawUser('a');
         $b = $this->rawUser('b');
         $coach = $this->rawUser('coach');

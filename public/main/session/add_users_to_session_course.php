@@ -479,10 +479,10 @@ echo Display::page_header($tool_name.' ('.$session_info['name'].') - '.$courseIn
             if (is_array($new_field_list) && count($new_field_list) > 0) {
                 echo '<h3 class="text-xl font-bold mb-4">'.get_lang('Filter users').'</h3>';
                 foreach ($new_field_list as $new_field) {
-                    echo '<label class="block text-gray-700 font-semibold mb-2">'.$new_field['name'].'</label>';
+                    echo '<label class="block text-gray-90 font-semibold mb-2">'.$new_field['name'].'</label>';
                     $varname = 'field_'.$new_field['variable'];
                     $fieldtype = $new_field['type'];
-                    echo '<select name="'.$varname.'" class="w-full border border-gray-300 p-2 rounded mb-4">';
+                    echo '<select name="'.$varname.'" class="w-full border border-gray-30 p-2 rounded mb-4">';
                     echo '<option value="0">--'.get_lang('Select').'--</option>';
                     foreach ($new_field['data'] as $option) {
                         $checked = '';
@@ -520,19 +520,19 @@ echo Display::page_header($tool_name.' ('.$session_info['name'].') - '.$courseIn
 
     <div id="multiple-add-session" class="flex justify-between items-start my-5">
         <div class="w-1/3 p-2">
-            <label class="block text-gray-700 font-semibold mb-2"><?php echo get_lang('Portal users list'); ?> </label>
+            <label class="block text-gray-90 font-semibold mb-2"><?php echo get_lang('Portal users list'); ?> </label>
             <?php
             if (!('multiple' == $add_type)) {
                 ?>
                 <input type="text" id="user_to_add" onkeyup="xajax_search_users(this.value,'single')"
-                       class="w-full border border-gray-300 p-2 rounded"/>
+                       class="w-full border border-gray-30 p-2 rounded"/>
                 <div id="ajax_list_users_single" class="mt-2"></div>
                 <?php
             } else {
                 ?>
                 <div id="ajax_list_users_multiple">
                     <select id="origin_users" name="nosessionUsersList[]" multiple="multiple" size="15"
-                            class="w-full border border-gray-300 p-2 rounded">
+                            class="w-full border border-gray-30 p-2 rounded">
                         <?php
                         foreach ($nosessionUsersList as $uid => $enreg) {
                             ?>
@@ -609,9 +609,9 @@ echo Display::page_header($tool_name.' ('.$session_info['name'].') - '.$courseIn
             </button>
         </div>
         <div class="w-1/3 p-2">
-            <label class="block text-gray-700 font-semibold mb-2"><?php echo get_lang('List of users registered in this session'); ?>:</label>
+            <label class="block text-gray-90 font-semibold mb-2"><?php echo get_lang('List of users registered in this session'); ?>:</label>
             <select id="destination_users" name="sessionUsersList[]" multiple="multiple" size="15"
-                    class="w-full border border-gray-300 p-2 rounded">
+                    class="w-full border border-gray-30 p-2 rounded">
                 <?php
                 foreach ($sessionUsersList as $enreg) {
                     ?>

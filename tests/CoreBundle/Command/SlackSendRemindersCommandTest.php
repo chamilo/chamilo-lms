@@ -21,9 +21,9 @@ use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Repository\SessionRepository;
 use Chamilo\CoreBundle\State\CourseSettings\CourseSettingsPluginStore;
+use Chamilo\CourseBundle\Entity\CAssignment;
+use Chamilo\CourseBundle\Entity\CAssignmentSettings;
 use Chamilo\CourseBundle\Entity\CLp;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
-use Chamilo\CourseBundle\Entity\CStudentPublicationAssignment;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 use Database;
@@ -252,7 +252,7 @@ final class SlackSendRemindersCommandTest extends AbstractApiTest
     private function createAssignment(Course $course, string $title, string $dueIn): void
     {
         $em = $this->getEntityManager();
-        $publication = (new CStudentPublication())
+        $publication = (new CAssignment())
             ->setTitle($title)
             ->setParent($course)
             ->setFiletype('folder')
@@ -262,7 +262,7 @@ final class SlackSendRemindersCommandTest extends AbstractApiTest
             ->addCourseLink($course)
         ;
         $em->persist($publication);
-        $assignment = (new CStudentPublicationAssignment())
+        $assignment = (new CAssignmentSettings())
             ->setPublication($publication)
             ->setExpiresOn(new DateTime($dueIn, new DateTimeZone('UTC')))
         ;

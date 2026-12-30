@@ -61,6 +61,8 @@ final class MigrationMoodleSourceDbTest extends AbstractApiTest
     public static function setUpBeforeClass(): void
     {
         parent::setUpBeforeClass();
+        // The plugin tables are created through a MySQL connection of their own (see the class comment).
+        PluginTestDatabase::skipUnlessMySql();
         $pdo = self::pdo();
         if (!$pdo->query("SHOW TABLES LIKE 'plugin_migrationmoodle_item'")->fetch()) {
             exec('APP_ENV=test '.escapeshellarg(PHP_BINARY).' -d memory_limit=2G '.escapeshellarg(__DIR__.'/MigrationMoodleInstallSchema.php').' 2>&1', $out, $status);

@@ -60,38 +60,47 @@ class FacebookAuthenticator extends AbstractAuthenticator
         $resourceOwner = $this->client->fetchUserFromToken($accessToken);
 
         $subject = (string) $resourceOwner->getId();
+        $email = (string) $resourceOwner->getEmail();
 
         $user = $this->federatedIdentityHelper->resolve(
             UserAuthSource::FACEBOOK,
             FederatedIdentityHelper::FIELD_FACEBOOK_ID,
             $subject,
-            $this->findClaimMatch($resourceOwner->getEmail())
+            $this->findClaimMatch($email)
         );
 
         $isNewUser = null === $user;
 
         if ($isNewUser) {
+            // Facebook omits the e-mail if the person refused it or registered with a phone number.
+            if ('' === $email) {
+                throw new CustomUserMessageAuthenticationException('Facebook did not return an e-mail address, which is required to create an account.');
+            }
+
+            // Facebook knows nothing about roles: an existing account keeps its own.
             $user = (new User())
                 ->setCreatorId($this->userRepository->getRootUser()->getId())
                 ->setPlainPassword(bin2hex(random_bytes(32)))
             ;
+            $user->setRoleFromStatus(STUDENT);
         }
 
         $user
             ->setFirstname($resourceOwner->getFirstName())
             ->setLastname($resourceOwner->getLastName())
             // ->setLocale($resourceOwner->getLocale())
-            ->setEmail($resourceOwner->getEmail())
-            ->setStatus(STUDENT)
-            ->setRoleFromStatus(STUDENT)
         ;
 
-        // A changed e-mail may give a username that belongs to another account: keep the current one.
-        $username = $this->changeToValidChamiloLogin((string) $resourceOwner->getEmail());
-        $usernameHolder = $this->userRepository->findOneBy(['username' => $username]);
+        if ('' !== $email) {
+            $user->setEmail($email);
 
-        if (null === $usernameHolder || $usernameHolder === $user) {
-            $user->setUsername($username);
+            // A changed e-mail may give a username that belongs to another account: keep the current one.
+            $username = $this->changeToValidChamiloLogin($email);
+            $usernameHolder = $this->userRepository->findOneBy(['username' => $username]);
+
+            if (null === $usernameHolder || $usernameHolder === $user) {
+                $user->setUsername($username);
+            }
         }
 
         // access_url_rel_user and user_auth_source decide where an existing account may
@@ -119,9 +128,9 @@ class FacebookAuthenticator extends AbstractAuthenticator
      * The e-mail is not unique in Chamilo and Facebook may not return it. Among several
      * accounts with the e-mail, only the one enrolled in Facebook may be linked.
      */
-    private function findClaimMatch(?string $email): ?User
+    private function findClaimMatch(string $email): ?User
     {
-        if (null === $email || '' === $email) {
+        if ('' === $email) {
             return null;
         }
 

@@ -21,16 +21,23 @@ class HTML_QuickForm_Rule_UsernameAvailable extends HTML_QuickForm_Rule
      */
     public function validate($username, $current_username = null)
     {
-        // A missing current username is the empty string: the rule has always excluded "username != current".
-        $number = (int) Container::getEntityManager()->createQueryBuilder()
+        $queryBuilder = Container::getEntityManager()->createQueryBuilder()
             ->select('COUNT(u.id)')
             ->from(User::class, 'u')
             ->where('u.username = :username')
-            ->andWhere('u.username <> :currentUsername')
             ->setParameter('username', (string) $username)
-            ->setParameter('currentUsername', (string) $current_username)
-            ->getQuery()
-            ->getSingleScalarResult();
+        ;
+        // The rule has always excluded "username <> current"; a missing current username is the empty string, written as
+        // a literal (a bound '' is NULL on Oracle, and "<> NULL" matches no row).
+        if ('' !== (string) $current_username) {
+            $queryBuilder
+                ->andWhere('u.username <> :currentUsername')
+                ->setParameter('currentUsername', (string) $current_username)
+            ;
+        } else {
+            $queryBuilder->andWhere("u.username <> ''");
+        }
+        $number = (int) $queryBuilder->getQuery()->getSingleScalarResult();
 
         return 0 == $number;
     }

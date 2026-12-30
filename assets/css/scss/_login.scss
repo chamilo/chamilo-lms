@@ -7,29 +7,6 @@
     min-height: 0;
   }
 
-  .p-inputtext {
-    @apply h-auto border-none py-4 ps-4 text-support-3;
-
-    font-size: 16px;
-
-    &.p-invalid.p-component {
-      @apply border-error;
-    }
-
-    &::placeholder {
-      @apply text-support-3;
-    }
-
-    &:hover,
-    &:focus {
-      @apply ring-1 ring-primary text-primary;
-
-      + i.pi:last-of-type {
-        @apply text-primary;
-      }
-    }
-  }
-
   .p-input-icon-right {
     > i:last-of-type {
       @apply text-support-3;

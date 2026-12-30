@@ -45,7 +45,7 @@ Feature: Groups of a private course used in a session
     And I wait for the page to be loaded
     And I follow the course tool "Groups"
     And I wait for the page to be loaded when ready
-    When I click the "[aria-label='Create new group(s)']" element
+    When I follow "Create new group(s)"
     And I wait for the page to be loaded when ready
     Then I should see "Create manual groups"
     When I fill in the following:
@@ -72,6 +72,12 @@ Feature: Groups of a private course used in a session
     And I follow the course tool "Groups"
     And I wait for the page to be loaded when ready
     Then I should see "Session group B"
+    # A new group takes the settings of "Default groups", where every tool is off: nobody could enter it.
+    When I click the "[aria-label='Edit']" icon in the row for "Session group A"
+    And I wait up to 30 seconds for the element "#course-group-title" to appear
+    And I select the dropdown option "Private" in "group-docState"
+    And I press "Save settings"
+    Then the URL should not contain "/edit"
 
   Scenario: The learner enters their group from inside the session
     Given I am not logged

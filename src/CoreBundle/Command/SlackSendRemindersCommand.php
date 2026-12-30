@@ -16,10 +16,10 @@ use Chamilo\CoreBundle\Entity\TrackECourseAccess;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\State\CourseSettings\CourseSettingsPluginStore;
+use Chamilo\CourseBundle\Entity\CAssignment;
+use Chamilo\CourseBundle\Entity\CAssignmentRelUser;
 use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Entity\CLpView;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
-use Chamilo\CourseBundle\Entity\CStudentPublicationRelUser;
 use Chamilo\PluginBundle\Slack\SlackLinks;
 use Chamilo\PluginBundle\Slack\SlackMessageBuilder;
 use DateTimeImmutable;
@@ -247,7 +247,7 @@ class SlackSendRemindersCommand extends Command
         $qb = $this->entityManager->createQueryBuilder();
         $assignedToUsers = $this->entityManager->createQueryBuilder()
             ->select('1')
-            ->from(CStudentPublicationRelUser::class, 'relUser')
+            ->from(CAssignmentRelUser::class, 'relUser')
             ->where('relUser.publication = publication')
             ->getDQL()
         ;
@@ -259,7 +259,7 @@ class SlackSendRemindersCommand extends Command
             ->addSelect('assignment.expiresOn AS expiresOn')
             ->addSelect('assignment.endsOn AS endsOn')
             ->addSelect('COALESCE(assignment.expiresOn, assignment.endsOn) AS HIDDEN deadlineSort')
-            ->from(CStudentPublication::class, 'publication')
+            ->from(CAssignment::class, 'publication')
             ->innerJoin('publication.assignment', 'assignment')
             ->innerJoin('publication.resourceNode', 'node')
             ->innerJoin('node.resourceLinks', 'link')

@@ -80,7 +80,7 @@ class Login
     /**
      * This function sends the actual password to the user.
      *
-     * @param int $user
+     * @param array $user
      *
      * @return string
      *
@@ -285,6 +285,9 @@ class Login
         // Token is valid. Change password and mail it.
         $user['password'] = api_generate_password();
         UserManager::updatePassword($userEntity->getId(), $user['password']);
+
+        // The password travels by e-mail: it must be replaced at the next login.
+        $userEntity->markTemporaryPassword(null);
 
         // Invalidate the token so it cannot be reused.
         $userEntity->setConfirmationToken(null);

@@ -30,7 +30,7 @@ class GradebookSettingsSchema extends AbstractSettingsSchema
             'gradebook_locking_enabled' => 'false',
             'gradebook_default_grade_model_id' => '',
             'my_display_coloring' => 'false',
-            'student_publication_to_take_in_gradebook' => 'first',
+            'assignment_to_take_in_gradebook' => 'first',
             'gradebook_detailed_admin_view' => 'false',
             'gradebook_hide_graph' => 'false',
             'gradebook_hide_pdf_report_button' => 'false',
@@ -59,7 +59,7 @@ class GradebookSettingsSchema extends AbstractSettingsSchema
             'gradebook_enable' => ['string'],
             'gradebook_number_decimals' => ['string'],
             'gradebook_default_weight' => ['string'],
-            'student_publication_to_take_in_gradebook' => ['string'],
+            'assignment_to_take_in_gradebook' => ['string'],
             'gradebook_detailed_admin_view' => ['string'],
         ];
 
@@ -81,7 +81,7 @@ class GradebookSettingsSchema extends AbstractSettingsSchema
             ->add('gradebook_locking_enabled', YesNoType::class)
             ->add('gradebook_default_grade_model_id')
             ->add('my_display_coloring', YesNoType::class)
-            ->add('student_publication_to_take_in_gradebook', ChoiceType::class, [
+            ->add('assignment_to_take_in_gradebook', ChoiceType::class, [
                 'choices' => [
                     'First' => 'first',
                     'Last' => 'last',

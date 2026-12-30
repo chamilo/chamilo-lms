@@ -42,6 +42,8 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Tour;
 
+use const ARRAY_FILTER_USE_KEY;
+
 #[Route('/platform-config')]
 class PlatformConfigurationController extends AbstractController
 {
@@ -89,12 +91,17 @@ class PlatformConfigurationController extends AbstractController
             $forcedLoginMethod = null;
         }
 
+        // A method with its own login route stays in the payload whatever is forced: the Vue store offers it on
+        // that route only.
+        $loginRoutes = $authenticationConfigHelper->getLoginRoutes();
+
         if ($forcedLoginMethod) {
-            if (\array_key_exists($forcedLoginMethod, $enabledOAuthProviders)) {
-                $enabledOAuthProviders = [$forcedLoginMethod => $enabledOAuthProviders[$forcedLoginMethod]];
-            } else {
-                $enabledOAuthProviders = [];
-            }
+            $enabledOAuthProviders = array_filter(
+                $enabledOAuthProviders,
+                static fn (string $providerName): bool => $providerName === $forcedLoginMethod
+                    || \in_array($providerName, $loginRoutes, true),
+                ARRAY_FILTER_USE_KEY
+            );
         }
 
         $oauth2Providers = [];
@@ -116,11 +123,12 @@ class PlatformConfigurationController extends AbstractController
             'visual_theme' => $this->themeHelper->getVisualTheme(),
             'page_backgrounds' => $this->themeHelper->getPageBackgroundUrls(),
             'oauth2_providers' => $oauth2Providers,
-            'cas_auth' => $casEnabled && \in_array($forcedLoginMethod, [null, 'cas'], true)
+            'cas_auth' => $casEnabled && (\in_array($forcedLoginMethod, [null, 'cas'], true) || \in_array('cas', $loginRoutes, true))
                 ? ['title' => 'CAS', 'url' => $urlGenerator->generate('chamilo.cas_start')]
                 : null,
             'ldap_auth' => null,
             'forced_login_method' => $forcedLoginMethod,
+            'login_routes' => (object) $loginRoutes,
         ];
 
         if ($requestSession->isStarted()) {
@@ -129,7 +137,7 @@ class PlatformConfigurationController extends AbstractController
 
         $ldapConfig = $authenticationConfigHelper->getLdapConfig();
 
-        if ($ldapConfig['enabled'] && \in_array($forcedLoginMethod, ['ldap', null], true)) {
+        if ($ldapConfig['enabled'] && (\in_array($forcedLoginMethod, ['ldap', null], true) || \in_array('ldap', $loginRoutes, true))) {
             $configuration['ldap_auth'] = [
                 'enabled' => true,
                 'title' => $ldapConfig['title'],
@@ -157,6 +165,7 @@ class PlatformConfigurationController extends AbstractController
         $configuration['settings']['platform.timepicker_increment'] = (int) $settingsManager->getSetting('platform.timepicker_increment', true);
         $configuration['settings']['course.course_student_info'] = $this->decodeSetting($settingsManager->getSetting('course.course_student_info', true));
         $configuration['settings']['course.display_coursecode_in_courselist'] = $settingsManager->getSetting('course.display_coursecode_in_courselist', true);
+        $configuration['settings']['course.display_teacher_in_courselist'] = $settingsManager->getSetting('course.display_teacher_in_courselist', true);
         $configuration['settings']['course.course_images_in_courses_list'] = $settingsManager->getSetting('course.course_images_in_courses_list', true);
         $configuration['settings']['course.enable_unsubscribe_button_on_my_course_page'] = $settingsManager->getSetting('course.enable_unsubscribe_button_on_my_course_page', true);
         $configuration['settings']['platform.institution_address'] = $settingsManager->getSetting('platform.institution_address', true);
@@ -181,6 +190,7 @@ class PlatformConfigurationController extends AbstractController
                 'platform.registered',
                 'platform.donotlistcampus',
                 'workflows.load_term_conditions_section',
+                'workflows.session_subscription_requests_enabled',
                 'platform.cookie_warning',
                 'display.show_tabs',
                 'catalog.show_courses_sessions',
@@ -257,7 +267,7 @@ class PlatformConfigurationController extends AbstractController
                 'certificate.allow_general_certificate',
                 'language.show_different_course_language',
                 'workflows.allow_users_to_create_courses',
-                'work.allow_only_one_student_publication_per_user',
+                'work.allow_only_one_assignment_per_user',
                 'work.add_fullname_in_file_download',
                 'course.course_creation_form_hide_course_code',
                 'course.course_creation_form_set_course_category_mandatory',

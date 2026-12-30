@@ -9,15 +9,28 @@ namespace Chamilo\Tests\CoreBundle\Repository\Node;
 use Chamilo\CoreBundle\Doctrine\Filter\DeletedCourseFilter;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
+use Chamilo\CoreBundle\Entity\CourseRelUserCatalogue;
+use Chamilo\CoreBundle\Entity\ExtraField;
+use Chamilo\CoreBundle\Entity\PortfolioRelTag;
+use Chamilo\CoreBundle\Entity\Tag;
+use Chamilo\CoreBundle\Entity\XApiCmi5Item;
+use Chamilo\CoreBundle\Entity\XApiToolLaunch;
+use Chamilo\CoreBundle\Event\Events;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\CourseHelper;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
+use Chamilo\CourseBundle\Entity\CDocument;
+use Chamilo\CourseBundle\Entity\CLp;
+use Chamilo\CourseBundle\Entity\CLpRelUser;
+use Chamilo\CourseBundle\Repository\CDocumentRepository;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 use CourseManager;
 use CoursesAndSessionsCatalog;
 use Database;
+use DateTime;
 use Doctrine\DBAL\Connection;
+use LogicException;
 use Statistics;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session as HttpSession;
@@ -79,6 +92,77 @@ class CourseDeletedRowTest extends AbstractApiTest
             (int) $connection->fetchOne('SELECT COUNT(*) FROM track_e_default WHERE c_id = ? AND default_event_type = ?', [$courseId, LOG_COURSE_DELETE]),
             'The deletion log must point at the real id of the deleted course.'
         );
+    }
+
+    /**
+     * Learners subscribed to a learning path, tags of the portfolio, xAPI activities and limits of the catalogue.
+     */
+    public function testACourseWithRelationsThatRefuseItsDeletionIsDeleted(): void
+    {
+        $em = $this->getEntityManager();
+        $student = $this->createUser('student_relations');
+        $course = $this->createCourse('Relations');
+        $courseId = $course->getId();
+
+        $lp = (new CLp())->setTitle('Lesson')->setLpType(CLp::LP_TYPE);
+        $lp->setParent($course)->setCreator($student)->addCourseLink($course);
+        $em->persist($lp);
+        $em->persist((new CLpRelUser())->setLp($lp)->setCourse($course)->setUser($student)->setCreatedAt(new DateTime()));
+        $tag = (new Tag())->setTag('Reading')->setCount(0)->setField($em->getRepository(ExtraField::class)->findOneBy([]));
+        $em->persist($tag);
+        $em->persist((new PortfolioRelTag())->setTag($tag)->setCourse($course)->setSession(null));
+        $em->persist((new CourseRelUserCatalogue())->setCourse($course)->setUser($student)->setVisible(1));
+        $activity = (new XApiToolLaunch())->setTitle('Activity')->setLaunchUrl('https://example.org')->setCourse($course);
+        $em->persist($activity);
+        $block = (new XApiCmi5Item())->setIdentifier('block')->setType('block')->setTitle([])->setDescription([])->setTool($activity);
+        $em->persist($block);
+        $em->persist((new XApiCmi5Item())->setIdentifier('unit')->setType('au')->setTitle([])->setDescription([])->setTool($activity)->setParent($block));
+        $em->flush();
+        $activityId = $activity->getId();
+
+        $this->deleteThroughHelper($course);
+
+        $connection = $this->getConnection();
+        $this->assertNotNull($connection->fetchOne('SELECT deleted_at FROM course WHERE id = ?', [$courseId]));
+        foreach (['c_lp_rel_user' => 'c_id', 'portfolio_rel_tag' => 'c_id', 'course_rel_user_catalogue' => 'c_id', 'xapi_tool_launch' => 'course_id'] as $table => $column) {
+            $this->assertSame(0, (int) $connection->fetchOne("SELECT COUNT(*) FROM $table WHERE $column = ?", [$courseId]), $table);
+        }
+        $this->assertSame(0, (int) $connection->fetchOne('SELECT COUNT(*) FROM xapi_cmi5_item WHERE tool_id = ?', [$activityId]));
+    }
+
+    public function testACourseThatCannotBeDeletedStaysAsItWas(): void
+    {
+        $student = $this->createUser('student_kept');
+        $course = $this->createCourse('Kept course');
+        $course->addSubscriptionForUser($student, 0, '', CourseRelUser::STUDENT);
+        self::getContainer()->get(CourseRepository::class)->update($course);
+        $document = (new CDocument())->setTitle('notes.txt')->setFiletype('file');
+        $document->setParent($course)->setCreator($student)->addCourseLink($course);
+        $documents = self::getContainer()->get(CDocumentRepository::class);
+        $documents->create($document);
+        $documents->addFileFromString($document, 'notes.txt', 'text/plain', 'my notes', true);
+        $courseId = $course->getId();
+        $documentId = $document->getIid();
+
+        self::getContainer()->get('event_dispatcher')->addListener(
+            Events::COURSE_DELETED,
+            static fn () => throw new LogicException('Something fails halfway.')
+        );
+        $this->setUpLegacy();
+
+        try {
+            self::getContainer()->get(CourseHelper::class)->deleteCourse($course, true);
+            $this->fail('The deletion must fail.');
+        } catch (LogicException $exception) {
+            $this->assertSame('Something fails halfway.', $exception->getMessage());
+        }
+
+        $em = $this->getEntityManager();
+        $em->clear();
+        $connection = $this->getConnection();
+        $this->assertNull($connection->fetchOne('SELECT deleted_at FROM course WHERE id = ?', [$courseId]));
+        $this->assertSame(1, (int) $connection->fetchOne('SELECT COUNT(*) FROM course_rel_user WHERE c_id = ?', [$courseId]));
+        $this->assertSame('my notes', $documents->getResourceFileContent($documents->find($documentId)));
     }
 
     public function testDeletedCourseIsHiddenFromTheOrm(): void

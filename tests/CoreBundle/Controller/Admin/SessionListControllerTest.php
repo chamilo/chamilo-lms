@@ -8,6 +8,7 @@ namespace Chamilo\Tests\CoreBundle\Controller\Admin;
 
 use Chamilo\CoreBundle\Controller\Admin\SessionListController;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
@@ -86,7 +87,8 @@ final class SessionListControllerTest extends TestCase
         $controller = new SessionListController(
             $entityManager,
             $settings,
-            $this->createStub(EventDispatcherInterface::class)
+            $this->createStub(EventDispatcherInterface::class),
+            $this->createStub(AccessUrlHelper::class)
         );
         $controller->setContainer($container);
 

@@ -23,7 +23,7 @@ Feature: Learning path completion notification button
     And I wait for the page content to settle
     And I follow the course tool "Users"
     And I wait for the page to be loaded
-    And I click the "[title='Add']" element
+    And I click the "a[href*='/resources/course-users/'][href*='/subscribe']" element
     And I wait for the page to be loaded
     And I fill in "search" with "acostea"
     And I submit the field "search"

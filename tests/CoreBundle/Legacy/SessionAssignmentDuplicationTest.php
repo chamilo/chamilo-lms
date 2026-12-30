@@ -11,7 +11,7 @@ use Chamilo\CoreBundle\Entity\GradebookLink;
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\State\Gradebook\GradebookLinkResourceResolver;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
+use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 use Database;
@@ -58,14 +58,14 @@ final class SessionAssignmentDuplicationTest extends AbstractApiTest
         $third = $this->createSession('Import assignments only');
         $em = $this->getEntityManager();
         $teacher = $this->getAdmin();
-        $assignment = (new CStudentPublication())
+        $assignment = (new CAssignment())
             ->setTitle('Base linked assignment')
             ->setUser($teacher)
             ->setCreator($teacher)
             ->setParent($course)
             ->addCourseLink($course, null, null, ResourceLink::VISIBILITY_PUBLISHED)
         ;
-        $unlinked = (new CStudentPublication())
+        $unlinked = (new CAssignment())
             ->setTitle('Base unlinked assignment')
             ->setUser($teacher)
             ->setCreator($teacher)
@@ -84,7 +84,7 @@ final class SessionAssignmentDuplicationTest extends AbstractApiTest
         $em->persist($category);
         $em->flush();
         $link = (new GradebookLink())
-            ->setType(GradebookLinkResourceResolver::LINK_STUDENT_PUBLICATION)
+            ->setType(GradebookLinkResourceResolver::LINK_ASSIGNMENT)
             ->setCourse($course)
             ->setCategory($category)
             ->setResourceNode($assignment->getResourceNode())
@@ -110,7 +110,7 @@ final class SessionAssignmentDuplicationTest extends AbstractApiTest
         $em->clear();
         self::assertTrue(SessionManager::add_courses_to_session($firstId, [$courseId], false, true, false, true));
         $em->clear();
-        $repo = $em->getRepository(CStudentPublication::class);
+        $repo = $em->getRepository(CAssignment::class);
         $copies = $repo->findBy(['publicationParent' => $sourceId, 'filetype' => 'folder']);
         self::assertCount(3, $copies);
         $unlinkedCopies = $repo->findBy(['publicationParent' => $unlinkedId, 'filetype' => 'folder']);

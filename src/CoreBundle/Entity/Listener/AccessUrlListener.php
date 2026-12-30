@@ -10,7 +10,6 @@ use Chamilo\CoreBundle\Entity\AccessUrl;
 use Chamilo\CoreBundle\Entity\AccessUrlRelColorTheme;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
-use Doctrine\ORM\Event\PostPersistEventArgs;
 use Doctrine\ORM\Event\PrePersistEventArgs;
 
 readonly class AccessUrlListener
@@ -30,16 +29,11 @@ readonly class AccessUrlListener
             return;
         }
 
-        if ($loginOnlyAccessUrl = $this->accessUrlRepo->getOnlyLoginAccessUrl()) {
-            $accessUrl
-                ->setIsLoginOnly(false)
-                ->setSuperior($loginOnlyAccessUrl)
-                ->setParentResourceNode($loginOnlyAccessUrl->resourceNode->getId())
-            ;
-
-            $this->inheritColorTheme($accessUrl, $loginOnlyAccessUrl);
-
-            return;
+        // Only one URL may be the login-only one: once it exists, a new URL can never be another.
+        // It is no longer forced as the parent of the new URL: the login page redirects to any
+        // URL whatever its place in the hierarchy.
+        if (null !== $this->accessUrlRepo->getOnlyLoginAccessUrl()) {
+            $accessUrl->setIsLoginOnly(false);
         }
 
         if ($accessUrl->isLoginOnly()) {
@@ -47,9 +41,7 @@ readonly class AccessUrlListener
         }
 
         // A caller (e.g. the URL management page's parent selector) may already have chosen
-        // an explicit parent before persisting; only fall back to the first URL when none was
-        // set. This does not apply above: a login-only URL always wins, since every other URL
-        // must funnel through it for the central-login feature to work.
+        // an explicit parent before persisting; only fall back to the first URL when none was set.
         if (null !== $accessUrl->getSuperior()) {
             $this->inheritColorTheme($accessUrl, $accessUrl->getSuperior());
 
@@ -62,31 +54,6 @@ readonly class AccessUrlListener
         ;
 
         $this->inheritColorTheme($accessUrl, $firstAccessUrl);
-    }
-
-    public function postPersist(AccessUrl $currentAccessUrl, PostPersistEventArgs $args): void
-    {
-        if (!$currentAccessUrl->isLoginOnly()) {
-            return;
-        }
-
-        /** @var array<int, AccessUrl> $all */
-        $all = $this->accessUrlRepo->findAll();
-
-        $firstAccessUrl = $this->accessUrlHelper->getFirstAccessUrl();
-
-        foreach ($all as $accessUrl) {
-            if (\in_array($accessUrl->getId(), [$firstAccessUrl->getId(), $currentAccessUrl->getId()])) {
-                continue;
-            }
-
-            $accessUrl
-                ->setSuperior($currentAccessUrl)
-                ->resourceNode->setParent($currentAccessUrl->resourceNode)
-            ;
-        }
-
-        $args->getObjectManager()->flush();
     }
 
     /**

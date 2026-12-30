@@ -327,7 +327,7 @@ onMounted(() => {
               icon="join-group"
               only-icon
               size="small"
-              type="success"
+              type="success-text"
               :route="{ name: 'AdminUsergroupAddUsers', params: { id: data.id } }"
             />
             <BaseButton
@@ -335,7 +335,7 @@ onMounted(() => {
               icon="courses"
               only-icon
               size="small"
-              type="success"
+              type="success-text"
               :route="{ name: 'AdminUsergroupAddCourses', params: { id: data.id } }"
             />
             <BaseButton
@@ -343,7 +343,7 @@ onMounted(() => {
               icon="sessions"
               only-icon
               size="small"
-              type="success"
+              type="success-text"
               :route="{ name: 'AdminUsergroupAddSessions', params: { id: data.id } }"
             />
             <BaseButton
@@ -351,7 +351,7 @@ onMounted(() => {
               icon="list"
               only-icon
               size="small"
-              type="primary"
+              type="primary-text"
               :route="{ name: 'AdminUsergroupPreview', params: { id: data.id } }"
             />
             <BaseButton

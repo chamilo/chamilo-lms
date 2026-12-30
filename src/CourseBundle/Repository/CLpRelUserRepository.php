@@ -9,9 +9,12 @@ namespace Chamilo\CourseBundle\Repository;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\ResourceRepository;
 use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Entity\CLpRelUser;
+use DateTime;
+use DateTimeZone;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -19,8 +22,10 @@ use Doctrine\Persistence\ManagerRegistry;
  */
 final class CLpRelUserRepository extends ResourceRepository
 {
-    public function __construct(ManagerRegistry $registry)
-    {
+    public function __construct(
+        ManagerRegistry $registry,
+        private readonly UserHelper $userHelper,
+    ) {
         parent::__construct($registry, CLpRelUser::class);
     }
 
@@ -103,8 +108,8 @@ final class CLpRelUserRepository extends ResourceRepository
                         ->setUser($userObj)
                         ->setCourse($course)
                         ->setLp($lp)
-                        ->setCreatedAt(api_get_utc_datetime(null, false, true))
-                        ->setCreatorUser(api_get_user_entity())
+                        ->setCreatedAt(new DateTime('now', new DateTimeZone('UTC')))
+                        ->setCreatorUser($this->getEntityManager()->find(User::class, $this->userHelper->getCurrentId()))
                     ;
 
                     if (!empty($session)) {
@@ -139,7 +144,7 @@ final class CLpRelUserRepository extends ResourceRepository
                         'course' => $course,
                         'session' => $session,
                         'lp' => $lp,
-                        'user' => api_get_user_entity($userId),
+                        'user' => $this->getEntityManager()->find(User::class, $userId),
                     ]
                 );
                 if ($item) {

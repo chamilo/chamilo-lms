@@ -36,32 +36,29 @@
 
             <div
               v-if="forum.forumComment"
-              class="prose prose-sm mt-1 max-w-none text-sm leading-5 text-gray-600"
+              class="prose prose-sm mt-1 max-w-none text-sm leading-5 text-gray-90"
               dir="auto"
               v-html="sanitizeForumComment(forum.forumComment)"
             />
 
-            <div class="mt-2 flex flex-wrap items-center gap-2 text-xs text-gray-500">
+            <div class="mt-2 flex flex-wrap items-center gap-2 text-xs text-gray-90">
               <span>{{ t("Threads") }}: {{ forum.forumThreads || 0 }}</span>
               <span>{{ t("Posts") }}: {{ forum.forumPosts || 0 }}</span>
-              <span
+              <BaseTag
                 v-if="forum.locked"
-                class="rounded-full bg-gray-100 px-2 py-0.5 text-gray-700"
-              >
-                {{ t("Locked") }}
-              </span>
-              <span
+                :label="t('Locked')"
+                type="neutral"
+              />
+              <BaseTag
                 v-if="!isForumVisible(forum)"
-                class="rounded-full bg-gray-100 px-2 py-0.5 text-gray-700"
-              >
-                {{ t("Hidden") }}
-              </span>
-              <span
+                :label="t('Hidden')"
+                type="neutral"
+              />
+              <BaseTag
                 v-if="forum.moderated"
-                class="rounded-full bg-blue-100 px-2 py-0.5 text-blue-700"
-              >
-                {{ t("Moderated") }}
-              </span>
+                :label="t('Moderated')"
+                type="info"
+              />
             </div>
           </div>
         </div>
@@ -156,6 +153,7 @@ import { useI18n } from "vue-i18n"
 import { useRoute } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import { sanitizeHtml } from "../../utils/sanitizeHtml"
 
 const { t } = useI18n()

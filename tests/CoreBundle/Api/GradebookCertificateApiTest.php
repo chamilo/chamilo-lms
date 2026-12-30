@@ -13,11 +13,16 @@ use Chamilo\CoreBundle\Entity\GradebookCertificate;
 use Chamilo\CoreBundle\Entity\GradebookCertificateCredential;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
+use Chamilo\CoreBundle\Service\Gradebook\GradebookCertificateGenerator;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CCourseSetting;
+use Chamilo\CourseBundle\Entity\CDocument;
+use Chamilo\CourseBundle\Entity\CGroup;
+use Chamilo\CourseBundle\Repository\CDocumentRepository;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 use DateTime;
+use DocumentManager;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
@@ -401,6 +406,161 @@ final class GradebookCertificateApiTest extends AbstractApiTest
 
         $this->certificateAction($ctx, ['action' => 'set_template', 'documentId' => 2147483000]);
         $this->assertResponseStatusCodeSame(404);
+    }
+
+    private function storeTemplate(Course $course, string $filetype, string $html, ?CGroup $group = null): int
+    {
+        /** @var CDocumentRepository $documentRepo */
+        $documentRepo = self::getContainer()->get(CDocumentRepository::class);
+        $course = $this->getCourse($course->getId());
+
+        $document = (new CDocument())
+            ->setFiletype($filetype)
+            ->setTitle('Template '.$html)
+            ->setParent($course)
+            ->setCreator($this->getUser('admin'))
+            ->addCourseLink($course, null, $group)
+        ;
+        $documentRepo->create($document);
+        $documentRepo->addFileFromString($document, 'template.html', 'text/html', '<p>'.$html.'</p>');
+        $this->getEntityManager()->flush();
+
+        return (int) $document->getIid();
+    }
+
+    /**
+     * Attaches a document straight in the database, as the generic update allowed before it was closed.
+     */
+    private function categoryWithDocument(int $categoryId, int $documentId): GradebookCategory
+    {
+        $em = $this->getEntityManager();
+        $em->clear();
+
+        $category = $em->getRepository(GradebookCategory::class)->find($categoryId);
+        $category->setDocument($em->getRepository(CDocument::class)->find($documentId));
+        $em->flush();
+
+        return $category;
+    }
+
+    /**
+     * @return array{id: int, title: string, system: bool, attachedDocumentId: int|null, fallback: bool}|null
+     */
+    private function templateSummaryWith(int $categoryId, int $documentId): ?array
+    {
+        $category = $this->categoryWithDocument($categoryId, $documentId);
+
+        return self::getContainer()->get(GradebookCertificateGenerator::class)->getTemplateSummary($category);
+    }
+
+    /**
+     * The migration from 1.11 keeps the type "file" of a certificate template: the course must still use it.
+     */
+    public function testATemplateMigratedFromAnOldVersionIsStillUsed(): void
+    {
+        $ctx = $this->bootstrap('migrated');
+
+        $summary = $this->templateSummaryWith($ctx['rootId'], $documentId = $this->storeTemplate($ctx['course'], 'file', 'migrated'));
+
+        $this->assertSame($documentId, $summary['id'] ?? null);
+        $this->assertFalse($summary['fallback']);
+    }
+
+    public function testATemplateOfAnotherCourseIsNotRead(): void
+    {
+        $ctx = $this->bootstrap('foreign');
+
+        $summary = $this->templateSummaryWith($ctx['rootId'], $this->storeTemplate($ctx['otherCourse'], 'certificate', 'foreign'));
+
+        $this->assertSame(0, $summary['id'] ?? null, 'The platform template replaces a document of another course.');
+        $this->assertTrue($summary['system']);
+    }
+
+    /**
+     * The certificate goes to every learner of the course, so a document of one group is not a template.
+     */
+    public function testATemplateOfAGroupIsNotRead(): void
+    {
+        $ctx = $this->bootstrap('group');
+        $course = $this->getCourse($ctx['course']->getId());
+        $group = $this->createGroup('Group', $course);
+
+        $summary = $this->templateSummaryWith($ctx['rootId'], $this->storeTemplate($course, 'certificate', 'group', $group));
+
+        $this->assertSame(0, $summary['id'] ?? null);
+    }
+
+    /**
+     * Some certificates are still made by the legacy code, which finds the template by itself.
+     */
+    public function testTheLegacyCodeFollowsTheSameRule(): void
+    {
+        $ctx = $this->bootstrap('legacy');
+        $courseId = (int) $ctx['course']->getId();
+
+        $this->categoryWithDocument($ctx['rootId'], $this->storeTemplate($ctx['otherCourse'], 'certificate', 'foreign'));
+        $this->assertNull(DocumentManager::get_default_certificate_id($courseId, -1));
+
+        $this->categoryWithDocument($ctx['rootId'], $ownId = $this->storeTemplate($ctx['course'], 'file', 'own'));
+        $this->assertSame($ownId, DocumentManager::get_default_certificate_id($courseId, -1));
+    }
+
+    /**
+     * The copy belongs to the course, so once it is made nothing can tell that its content came from another one.
+     */
+    public function testADefaultCertificateDoesNotCopyATemplateOfAnotherCourse(): void
+    {
+        $ctx = $this->bootstrap('copy');
+        $foreignId = $this->storeTemplate($ctx['otherCourse'], 'certificate', 'foreign');
+        $category = $this->categoryWithDocument($ctx['rootId'], $foreignId);
+
+        $copy = self::getContainer()->get(GradebookCertificateGenerator::class)->createDefaultCertificateDocument(
+            $category,
+            $category->getCourse(),
+            null,
+            $this->getUser('admin'),
+            $category,
+        );
+
+        $this->assertNotSame($foreignId, $copy->getIid());
+        $this->assertStringNotContainsString(
+            'foreign',
+            self::getContainer()->get(CDocumentRepository::class)->getResourceFileContent($copy),
+        );
+    }
+
+    public function testTheOverviewDoesNotShowTheTitleOfATemplateOfAnotherCourse(): void
+    {
+        $ctx = $this->bootstrap('overview');
+        $this->categoryWithDocument($ctx['rootId'], $this->storeTemplate($ctx['otherCourse'], 'certificate', 'foreign'));
+
+        $data = $this->get($this->client($ctx['s1']), '/api/gradebook/overview', $ctx['course']);
+
+        $this->assertResponseIsSuccessful();
+        $this->assertStringNotContainsString('foreign', (string) json_encode($data));
+    }
+
+    /**
+     * The template and the validity period have their own action, which checks the course and the platform
+     * settings. The generic update must not be a way around it.
+     */
+    public function testTheGenericUpdateCannotChangeTheTemplateOrTheValidityPeriod(): void
+    {
+        $ctx = $this->bootstrap('generic');
+        $documentId = $this->storeTemplate($ctx['otherCourse'], 'certificate', 'private');
+
+        $this->gbSelectClient($ctx['client']);
+        $ctx['client']->request('PATCH', '/api/gradebook_categories/'.$ctx['rootId'].$this->query($ctx['course']), [
+            'headers' => ['Content-Type' => 'application/merge-patch+json'],
+            'json' => ['document' => '/api/documents/'.$documentId, 'certificateValidityPeriod' => 30],
+        ]);
+        $this->assertResponseIsSuccessful();
+
+        $em = $this->getEntityManager();
+        $em->clear();
+        $category = $em->getRepository(GradebookCategory::class)->find($ctx['rootId']);
+        $this->assertNotSame($documentId, $category->getDocument()?->getIid());
+        $this->assertNull($category->getCertificateValidityPeriod());
     }
 
     public function testUnknownCertificateActionIsRejected(): void

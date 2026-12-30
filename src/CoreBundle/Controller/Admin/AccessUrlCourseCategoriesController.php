@@ -12,6 +12,7 @@ use Chamilo\CoreBundle\Entity\CourseCategory;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
+use Chamilo\CoreBundle\Service\AccessUrl\AccessUrlAssigner;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -19,7 +20,6 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
-use UrlManager;
 
 use const PHP_SESSION_ACTIVE;
 
@@ -43,6 +43,7 @@ class AccessUrlCourseCategoriesController extends AbstractController
         private readonly EntityManagerInterface $em,
         private readonly AccessUrlScopeHelper $accessUrlScope,
         private readonly UserHelper $userHelper,
+        private readonly AccessUrlAssigner $accessUrlAssigner,
     ) {}
 
     private function currentUser(): User
@@ -139,7 +140,7 @@ class AccessUrlCourseCategoriesController extends AbstractController
             array_map('intval', $data['category_ids'] ?? [])
         );
 
-        UrlManager::updateUrlRelCourseCategory($categoryIds, $accessUrlId);
+        $this->accessUrlAssigner->replaceCourseCategories($categoryIds, $accessUrlId);
 
         return $this->json(['success' => true]);
     }

@@ -24,7 +24,7 @@ $content = '
             <div>
                 <div class="text-sm font-semibold uppercase text-primary">'.$plugin->get_lang('plugin_title').'</div>
                 <h1 class="text-2xl font-bold">'.$plugin->get_lang('UsersCoordinatesMap').'</h1>
-                <p class="text-gray-500">'.$plugin->get_lang('GoogleMapsAdminIntro').'</p>
+                <p class="text-gray-90">'.$plugin->get_lang('GoogleMapsAdminIntro').'</p>
             </div>
         </div>
     </section>

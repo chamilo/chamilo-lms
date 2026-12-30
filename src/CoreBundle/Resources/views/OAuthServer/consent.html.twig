@@ -13,7 +13,7 @@
             </p>
 
             <div class="mt-4 rounded-xl border border-gray-25 bg-gray-10 p-4">
-                <p class="text-body-2 text-gray-50">
+                <p class="text-body-2 text-gray-90">
                     {{ 'Signed in as'|trans }}
                 </p>
                 <p class="font-semibold text-gray-90">
@@ -26,7 +26,7 @@
                     {{ 'Application trust information'|trans }}
                 </p>
 
-                <p class="mt-2 text-body-2 text-gray-50">
+                <p class="mt-2 text-body-2 text-gray-90">
                     {% if client_registration_age_days == 0 %}
                         {{ 'This application was registered today.'|trans }}
                     {% elseif client_registration_age_days == 1 %}
@@ -36,7 +36,7 @@
                     {% endif %}
                 </p>
 
-                <p class="mt-2 text-body-2 text-gray-50">
+                <p class="mt-2 text-body-2 text-gray-90">
                     {% if first_granted_at %}
                         {{ 'You first approved this application on %date%.'|trans({'%date%': first_granted_at|date('Y-m-d')}) }}
                     {% else %}
@@ -45,7 +45,7 @@
                 </p>
             </div>
 
-            <p class="mt-4 text-body-2 text-gray-50">
+            <p class="mt-4 text-body-2 text-gray-90">
                 {{ 'This application will be able to act on Chamilo exactly as you can — using your existing account permissions and nothing more. It will never gain any access you do not already have.'|trans }}
             </p>
 

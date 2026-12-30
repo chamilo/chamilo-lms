@@ -105,7 +105,7 @@ function remove() {
       {{ t("Upload a .color file to customize chart colors in the current visual theme.") }}
       <code>palettes/pchart/default.color</code>
     </p>
-    <p class="text-sm opacity-70">
+    <p class="text-caption text-gray-90">
       {{ t("One color per line: R,G,B,Alpha (RGB 0-255, Alpha 0-100; maximum 256 colors).") }}
     </p>
     <p class="text-sm">

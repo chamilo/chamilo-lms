@@ -7,7 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Entity;
 
 use Chamilo\CoreBundle\Entity\Session;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
+use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 
@@ -27,7 +27,7 @@ class SessionDeletionTest extends AbstractApiTest
         $session = $this->createSession('Session deletion with resources');
         $admin = $this->getUser('admin');
 
-        $assignment = (new CStudentPublication())
+        $assignment = (new CAssignment())
             ->setTitle('Assignment of the course and of the session')
             ->setParent($course)
             ->setFiletype('folder')

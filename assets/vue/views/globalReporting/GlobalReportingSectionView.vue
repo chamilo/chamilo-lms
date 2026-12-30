@@ -27,6 +27,18 @@
       </div>
     </section>
 
+    <div
+      v-if="report.meta.importUsersUrl"
+      class="no-print"
+    >
+      <BaseButton
+        :label="t('Import users list')"
+        icon="import"
+        type="success"
+        :to-url="report.meta.importUsersUrl"
+      />
+    </div>
+
     <section
       v-if="showFilters"
       class="no-print"
@@ -171,7 +183,7 @@
         :key="card.key"
         class="rounded-xl border border-gray-25 bg-white p-4 shadow-sm"
       >
-        <div class="text-sm text-gray-50">{{ t(card.label) }}</div>
+        <div class="text-body-2 text-gray-90">{{ t(card.label) }}</div>
         <div class="mt-2 text-2xl font-semibold text-gray-90">{{ formatSummary(card) }}</div>
       </article>
     </section>
@@ -227,11 +239,11 @@
       >
         <p
           v-if="report.meta.user"
-          class="text-sm text-gray-50"
+          class="text-body-2 text-gray-90"
         >
           {{ report.meta.user.firstname }} {{ report.meta.user.lastname }} · {{ report.meta.user.username }}
         </p>
-        <span class="ms-auto text-sm text-gray-50"> {{ report.total }} {{ t("Results") }} </span>
+        <span class="ms-auto text-body-2 text-gray-90"> {{ report.total }} {{ t("Results") }} </span>
       </header>
 
       <div
@@ -436,15 +448,28 @@
                   },
                 }"
               />
-              <BaseButton
+              <div
                 v-else-if="column.type === 'learner-detail'"
-                :label="t('Details')"
-                icon="eye-on"
-                only-icon
-                size="small"
-                type="primary-alternative"
-                :route="learnerDetailRoute(data)"
-              />
+                class="flex items-center gap-1"
+              >
+                <BaseButton
+                  v-if="data.editUrl"
+                  :label="t('Edit')"
+                  icon="edit"
+                  only-icon
+                  size="small"
+                  type="secondary-text"
+                  :to-url="data.editUrl"
+                />
+                <BaseButton
+                  :label="t('Details')"
+                  icon="eye-on"
+                  only-icon
+                  size="small"
+                  type="primary-alternative"
+                  :route="learnerDetailRoute(data)"
+                />
+              </div>
               <BaseButton
                 v-else-if="column.type === 'course-detail'"
                 :label="t('Details')"
@@ -454,20 +479,16 @@
                 :type="isSelectedCourse(data) ? 'primary' : 'primary-alternative'"
                 @click="selectCourse(data)"
               />
-              <span
+              <BaseTag
                 v-else-if="column.type === 'certificate'"
-                class="inline-flex rounded-full px-2 py-1 text-xs font-medium"
-                :class="data.certificatePath ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-700'"
-              >
-                {{ data.certificatePath ? t("Available") : t("Not available") }}
-              </span>
-              <span
+                :label="data.certificatePath ? t('Available') : t('Not available')"
+                :type="data.certificatePath ? 'success' : 'neutral'"
+              />
+              <BaseTag
                 v-else-if="column.type === 'status'"
-                class="inline-flex rounded-full px-2 py-1 text-xs font-medium"
-                :class="statusClass(data[column.key])"
-              >
-                {{ t(String(data[column.key] || "")) }}
-              </span>
+                :label="t(String(data[column.key] || ''))"
+                :type="statusType(data[column.key])"
+              />
               <div
                 v-else-if="column.type === 'last-access-status'"
                 class="inline-flex items-center gap-2"
@@ -480,23 +501,20 @@
                 >
                   <BaseIcon
                     icon="alert"
-                    class="text-yellow-600"
+                    class="text-warning"
                   />
                 </BaseAppLink>
                 <BaseIcon
                   v-else-if="data.lastAccessIsStale"
                   icon="alert"
-                  class="text-yellow-600"
+                  class="text-warning"
                 />
-                <span
-                  v-if="data[column.key]"
-                  class="inline-flex text-xs font-semibold"
-                  :class="
-                    data.lastAccessIsStale ? 'rounded-full bg-yellow-100 px-3 py-1 text-yellow-800' : 'text-gray-90'
-                  "
-                >
-                  {{ formatValue(data[column.key], "date") }}
-                </span>
+                <BaseTag
+                  v-if="data[column.key] && data.lastAccessIsStale"
+                  :label="formatValue(data[column.key], 'date')"
+                  type="warning"
+                />
+                <span v-else-if="data[column.key]">{{ formatValue(data[column.key], "date") }}</span>
                 <span v-else>-</span>
               </div>
               <div
@@ -598,6 +616,7 @@ import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import { useNotification } from "../../composables/notification"
 import globalReportingService from "../../services/globalReportingService"
 import GlobalReportingToolbar from "./GlobalReportingToolbar.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
 
 const props = defineProps({
   section: {
@@ -826,8 +845,12 @@ const adminReportActions = [
   { label: "Works in session report", icon: "file-text", route: { name: "GlobalReportingWorksInSession" } },
 ]
 
+// The list of learners follows profile.my_space_users_items_per_page until the user picks another size.
+const hasChosenPageSize = ref(true)
+
 function hydrateFromRoute() {
   filters.page = Math.max(1, Number(route.query.page || 1))
+  hasChosenPageSize.value = props.section !== "learners" || Boolean(route.query.itemsPerPage)
   filters.itemsPerPage = Math.min(100, Math.max(10, Number(route.query.itemsPerPage || 20)))
   filters.keyword = String(route.query.keyword || "")
   filters.status = route.query.status ? Number(route.query.status) : 0
@@ -850,7 +873,7 @@ function hydrateFromRoute() {
 function requestParams() {
   return {
     page: filters.page,
-    itemsPerPage: filters.itemsPerPage,
+    itemsPerPage: hasChosenPageSize.value ? filters.itemsPerPage : undefined,
     keyword: filters.keyword.trim(),
     sort: filters.sort,
     direction: filters.direction,
@@ -882,6 +905,7 @@ async function loadReport() {
       sections: response.sections || [],
       meta: response.meta || {},
     })
+    filters.itemsPerPage = report.itemsPerPage
   } catch (error) {
     showErrorNotification(error)
   } finally {
@@ -934,6 +958,7 @@ async function resetFilters() {
 
 async function onPage(event) {
   filters.page = Number(event.page || 0) + 1
+  hasChosenPageSize.value ||= Number(event.rows) !== report.itemsPerPage
   filters.itemsPerPage = Number(event.rows || filters.itemsPerPage)
   await syncRouteAndLoad()
 }
@@ -956,7 +981,7 @@ function learnerDetailRoute(data) {
       returnActive: filters.active ?? undefined,
       returnSleepingDays: filters.sleepingDays ?? undefined,
       returnTo: route.query.returnTo || undefined,
-      returnList: isUserList.value ? "users" : "learners",
+      returnList: props.section,
       returnStatus: filters.status || undefined,
     },
   }
@@ -993,7 +1018,7 @@ function isSelectedCourse(data) {
 }
 
 function reportRowClass(data) {
-  return isSelectedCourse(data) ? "!bg-yellow-50" : ""
+  return isSelectedCourse(data) ? "!bg-support-1" : ""
 }
 
 async function selectCourse(data) {
@@ -1068,15 +1093,15 @@ function formatDuration(value) {
     .join(":")
 }
 
-function statusClass(value) {
+function statusType(value) {
   const normalized = String(value || "").toLowerCase()
   if (["active", "yes", "pass", "teacher", "learner"].includes(normalized)) {
-    return "bg-green-100 text-green-700"
+    return "success"
   }
   if (["inactive", "no", "fail"].includes(normalized)) {
-    return "bg-red-100 text-red-700"
+    return "danger"
   }
-  return "bg-gray-100 text-gray-700"
+  return "neutral"
 }
 
 function parseDate(value) {

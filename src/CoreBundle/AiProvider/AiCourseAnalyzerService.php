@@ -12,13 +12,13 @@ use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Service\Ai\AiDocumentRecommendationPayload;
+use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Entity\CLpItem;
 use Chamilo\CourseBundle\Entity\CQuiz;
 use Chamilo\CourseBundle\Entity\CQuizAnswer;
 use Chamilo\CourseBundle\Entity\CQuizQuestion;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
 use Chamilo\CourseBundle\Entity\CSurvey;
 use Chamilo\CourseBundle\Repository\CDocumentRepository;
 use Doctrine\DBAL\ArrayParameterType;
@@ -974,7 +974,7 @@ final class AiCourseAnalyzerService
         $qb = $this->entityManager->createQueryBuilder();
         $qb
             ->select('assignment', 'resourceNode', 'resourceLink')
-            ->from(CStudentPublication::class, 'assignment')
+            ->from(CAssignment::class, 'assignment')
             ->innerJoin('assignment.resourceNode', 'resourceNode')
             ->innerJoin('resourceNode.resourceLinks', 'resourceLink')
             ->andWhere('resourceLink.course = :course')
@@ -999,7 +999,7 @@ final class AiCourseAnalyzerService
             $qb->andWhere('resourceLink.session IS NULL');
         }
 
-        /** @var CStudentPublication[] $assignmentList */
+        /** @var CAssignment[] $assignmentList */
         $assignmentList = $qb->getQuery()->getResult();
 
         $assignments = [];

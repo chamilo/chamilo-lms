@@ -4,6 +4,7 @@ declare(strict_types=1);
 /* For licensing terms, see /license.txt */
 
 use Chamilo\CoreBundle\Helpers\PluginSchemaHelper;
+use Doctrine\DBAL\Platforms\SQLServerPlatform;
 use Doctrine\DBAL\Schema\AbstractSchemaManager;
 use Doctrine\DBAL\Schema\Table;
 use Doctrine\DBAL\Types\Types;
@@ -45,8 +46,8 @@ class teachdoc_hub extends Plugin
             $table->addColumn('quizztheme', Types::STRING, ['length' => 25]);
             $table->addColumn('id_url', Types::INTEGER, ['notnull' => false]);
             $table->addColumn('lp_id', Types::INTEGER, ['notnull' => false]);
-            $table->addColumn('behavior', Types::BOOLEAN, ['default' => false]);
-            $table->addColumn('leveldoc', Types::BOOLEAN, ['default' => false]);
+            $table->addColumn('behavior', $this->smallNumberType(), ['default' => 0]);
+            $table->addColumn('leveldoc', $this->smallNumberType(), ['default' => 0]);
             $table->addColumn('local_folder', Types::STRING, ['length' => 255]);
             $table->addColumn('date_create', Types::STRING, ['length' => 12]);
             $table->addColumn('base_html', Types::TEXT, ['length' => self::LONGTEXT]);
@@ -61,6 +62,17 @@ class teachdoc_hub extends Plugin
         }
 
         $this->ensureTokenTable();
+    }
+
+    /**
+     * The type of the columns that hold small numbers (0 to 3) and were created as booleans. SQL Server keeps only 0 or 1
+     * in a boolean (BIT); the other database systems keep their original column.
+     */
+    private function smallNumberType(): string
+    {
+        $platform = Database::getManager()->getConnection()->getDatabasePlatform();
+
+        return $platform instanceof SQLServerPlatform ? Types::SMALLINT : Types::BOOLEAN;
     }
 
     /**
@@ -100,7 +112,7 @@ class teachdoc_hub extends Plugin
         $columns = [
             'options' => [Types::TEXT, ['length' => self::LONGTEXT]],
             'quizztheme' => [Types::STRING, ['length' => 25]],
-            'leveldoc' => [Types::BOOLEAN, ['default' => false]],
+            'leveldoc' => [$this->smallNumberType(), ['default' => 0]],
         ];
         foreach ($columns as $name => [$type, $options]) {
             if (!$current->hasColumn($name)) {
@@ -131,7 +143,7 @@ class teachdoc_hub extends Plugin
             $table->addColumn('id_user', Types::INTEGER, ['notnull' => false]);
             $table->addColumn('id_page', Types::INTEGER, ['default' => 0]);
             $table->addColumn('id_project', Types::INTEGER, ['default' => 0]);
-            $table->addColumn('type_log', Types::BOOLEAN, ['default' => false]);
+            $table->addColumn('type_log', $this->smallNumberType(), ['default' => 0]);
             $table->addColumn('title', Types::TEXT, ['length' => self::LONGTEXT, 'notnull' => false]);
             $table->addColumn('logs', Types::TEXT, ['length' => self::LONGTEXT, 'notnull' => false]);
             $table->addColumn('result', Types::BOOLEAN, ['default' => false]);

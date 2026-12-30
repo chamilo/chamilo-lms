@@ -6,16 +6,17 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Controller\Api;
 
+use Chamilo\CoreBundle\Component\Mpdf\SafeMpdf;
 use Chamilo\CoreBundle\Component\Mpdf\SafeMpdfHttpClient;
 use Chamilo\CoreBundle\Helpers\CsvFormulaEscaper;
 use Chamilo\CoreBundle\Helpers\SpreadsheetFormulaEscaper;
 use Chamilo\CoreBundle\State\CourseGroup\CourseGroupManager;
-use Mpdf\Mpdf;
 use Mpdf\Output\Destination;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use RuntimeException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -23,6 +24,7 @@ use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 use const ENT_QUOTES;
 use const PHP_SESSION_ACTIVE;
@@ -32,6 +34,9 @@ final class CourseGroupExportController extends AbstractController
 {
     public function __construct(
         private readonly CourseGroupManager $manager,
+        private readonly TranslatorInterface $translator,
+        #[Autowire('%kernel.cache_dir%')]
+        private readonly string $cacheDir,
     ) {}
 
     #[Route(
@@ -108,7 +113,7 @@ final class CourseGroupExportController extends AbstractController
      */
     private function exportPdf(array $rows, string $filename): Response
     {
-        $html = '<h1>'.htmlspecialchars(get_lang('Groups overview'), ENT_QUOTES, 'UTF-8').'</h1>';
+        $html = '<h1>'.htmlspecialchars($this->translator->trans('Groups overview'), ENT_QUOTES, 'UTF-8').'</h1>';
         $html .= '<table style="border-collapse:collapse;width:100%;font-size:8pt">';
         foreach ($rows as $index => $row) {
             $html .= '<tr>';
@@ -124,12 +129,12 @@ final class CourseGroupExportController extends AbstractController
         if (PHP_SESSION_ACTIVE === session_status()) {
             session_write_close();
         }
-        $mpdf = new Mpdf([
+        $mpdf = new SafeMpdf([
             'format' => 'A4',
             'orientation' => 'L',
-            'tempDir' => api_get_path(SYS_ARCHIVE_PATH).'mpdf/',
+            'tempDir' => $this->cacheDir.'/mpdf/',
         ], SafeMpdfHttpClient::container());
-        $mpdf->SetTitle(get_lang('Groups overview'));
+        $mpdf->SetTitle($this->translator->trans('Groups overview'));
         $mpdf->WriteHTML($html);
 
         return new Response(

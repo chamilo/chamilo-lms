@@ -1,90 +1,73 @@
 <template>
   <section class="space-y-6">
-    <BaseToolbar>
-      <template #start>
-        <BaseButton
-          :label="t('Session list')"
-          :route="buildListRoute()"
-          icon="back"
-          type="primary-text"
-        />
-      </template>
-      <template #end>
-        <BaseButton
-          v-if="canManageUsers"
-          :label="t('Subscribe users to this session')"
-          :route="buildUsersRoute()"
-          icon="account-plus"
-          only-icon
-          size="normal"
-          :tooltip="t('Subscribe users to this session')"
-          type="success"
-        />
-      </template>
-    </BaseToolbar>
-
-    <div
-      v-if="errorMessage"
-      class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-    >
-      {{ errorMessage }}
-    </div>
-    <div
-      v-if="successMessage"
-      class="rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-700"
-    >
-      {{ successMessage }}
-    </div>
+    <SectionHeader :title="session.title || t('Session overview')">
+      <BaseButton
+        :label="t('Session list')"
+        :route="buildListRoute()"
+        icon="back"
+        only-icon
+        type="tertiary-alternative-text"
+      />
+      <BaseButton
+        v-if="canManageUsers"
+        :label="t('Subscribe users to this session')"
+        :route="buildUsersRoute()"
+        icon="user-add"
+        only-icon
+        type="success-text"
+      />
+    </SectionHeader>
 
     <div
       v-if="loading"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-gray-500 shadow-sm"
+      class="py-6 text-center text-gray-90"
     >
       {{ t("Loading") }}
     </div>
 
     <template v-else-if="session.id">
-      <div class="rounded-xl border border-gray-20 bg-white p-6 shadow-sm">
-        <h2 class="mb-4 text-xl font-semibold text-gray-900">
-          {{ session.title }}
-        </h2>
+      <div>
         <dl class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           <div>
-            <dt class="text-sm font-semibold text-gray-600">{{ t("Tutor") }}</dt>
-            <dd class="mt-1 text-gray-900">{{ session.generalCoaches?.join(", ") || "-" }}</dd>
+            <dt class="text-body-2 font-semibold text-gray-90">{{ t("Tutor") }}</dt>
+            <dd class="mt-1 text-gray-90">{{ session.generalCoaches?.join(", ") || "-" }}</dd>
           </div>
           <div>
-            <dt class="text-sm font-semibold text-gray-600">{{ t("Category name") }}</dt>
-            <dd class="mt-1 text-gray-900">{{ session.category || "-" }}</dd>
+            <dt class="text-body-2 font-semibold text-gray-90">{{ t("Category name") }}</dt>
+            <dd class="mt-1 text-gray-90">{{ session.category || "-" }}</dd>
           </div>
           <div>
-            <dt class="text-sm font-semibold text-gray-600">{{ t("Duration") }}</dt>
-            <dd class="mt-1 text-gray-900">{{ session.duration || "-" }}</dd>
+            <dt class="text-body-2 font-semibold text-gray-90">{{ t("Duration") }}</dt>
+            <dd class="mt-1 text-gray-90">{{ session.duration || "-" }}</dd>
           </div>
           <div>
-            <dt class="text-sm font-semibold text-gray-600">{{ t("Access dates") }}</dt>
-            <dd class="mt-1 text-gray-900">{{ session.accessDates || "-" }}</dd>
+            <dt class="text-body-2 font-semibold text-gray-90">{{ t("Access dates") }}</dt>
+            <dd class="mt-1 text-gray-90">{{ session.accessDates || "-" }}</dd>
           </div>
           <div>
-            <dt class="text-sm font-semibold text-gray-600">{{ t("Coach access dates") }}</dt>
-            <dd class="mt-1 text-gray-900">{{ session.coachDates || "-" }}</dd>
+            <dt class="text-body-2 font-semibold text-gray-90">{{ t("Coach access dates") }}</dt>
+            <dd class="mt-1 text-gray-90">{{ session.coachDates || "-" }}</dd>
           </div>
           <div>
-            <dt class="text-sm font-semibold text-gray-600">{{ t("Visibility") }}</dt>
-            <dd class="mt-1 text-gray-900">{{ session.visibility || "-" }}</dd>
+            <dt class="text-body-2 font-semibold text-gray-90">{{ t("Visibility") }}</dt>
+            <dd class="mt-1 text-gray-90">{{ session.visibility || "-" }}</dd>
           </div>
           <div
             v-if="session.urls?.length"
             class="md:col-span-2 xl:col-span-3"
           >
-            <dt class="text-sm font-semibold text-gray-600">{{ t("Access URL") }}</dt>
-            <dd class="mt-1 text-gray-900">{{ session.urls.join(", ") }}</dd>
+            <dt class="text-body-2 font-semibold text-gray-90">{{ t("Access URL") }}</dt>
+            <dd class="mt-1 text-gray-90">{{ session.urls.join(", ") }}</dd>
           </div>
         </dl>
       </div>
 
       <div class="space-y-3">
-        <h2 class="text-lg font-semibold text-gray-900">{{ t("Courses") }}</h2>
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Courses')"
+          size="3"
+        />
         <BaseTable
           :is-loading="loading"
           :text-for-empty="t('No courses found')"
@@ -122,7 +105,11 @@
       </div>
 
       <div class="space-y-3">
-        <h2 class="text-lg font-semibold text-gray-900">{{ t("Users") }}</h2>
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Users')"
+          size="3"
+        />
         <BaseTable
           :is-loading="loading"
           :text-for-empty="t('No users found')"
@@ -172,7 +159,7 @@
                 <BaseButton
                   v-if="data.canAddToCurrentUrl"
                   :label="t('Add user to this URL')"
-                  icon="account-plus"
+                  icon="user-add"
                   only-icon
                   size="small"
                   type="success-text"
@@ -202,17 +189,17 @@ import { useI18n } from "vue-i18n"
 import { useRoute } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
-import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
 import { useConfirmation } from "../../composables/useConfirmation"
 import courseSessionService from "../../services/courseSessionService"
+import { useNotification } from "../../composables/notification"
 
 const { t } = useI18n()
+const { showErrorNotification, showSuccessNotification } = useNotification()
 const route = useRoute()
 const { requireConfirmation } = useConfirmation()
 
 const loading = ref(false)
-const errorMessage = ref("")
-const successMessage = ref("")
 const session = ref({})
 const courses = ref([])
 const users = ref([])
@@ -222,7 +209,6 @@ const sessionId = Number(route.params.sessionId)
 
 async function loadOverview() {
   loading.value = true
-  errorMessage.value = ""
 
   try {
     const response = await courseSessionService.getOverview(sessionId)
@@ -232,7 +218,7 @@ async function loadOverview() {
     canManageUsers.value = Boolean(response.canManageUsers)
   } catch (error) {
     console.error("[CourseSession] Failed to load session overview", error)
-    errorMessage.value = error?.response?.data?.detail || error?.message || t("An error occurred")
+    showErrorNotification(error?.response?.data?.detail || error?.message || t("An error occurred"))
   } finally {
     loading.value = false
   }
@@ -267,16 +253,14 @@ function confirmUnsubscribe(user) {
 
 async function unsubscribeUser(userId) {
   loading.value = true
-  errorMessage.value = ""
-  successMessage.value = ""
 
   try {
     const response = await courseSessionService.unsubscribeUsers(sessionId, [userId])
-    successMessage.value = response.message ? t(response.message) : t("Update successful")
+    showSuccessNotification(response.message ? t(response.message) : t("Update successful"))
     await loadOverview()
   } catch (error) {
     console.error("[CourseSession] Failed to unsubscribe session user", error)
-    errorMessage.value = error?.response?.data?.detail || error?.message || t("An error occurred")
+    showErrorNotification(error?.response?.data?.detail || error?.message || t("An error occurred"))
   } finally {
     loading.value = false
   }
@@ -284,16 +268,14 @@ async function unsubscribeUser(userId) {
 
 async function addUserToCurrentUrl(user) {
   loading.value = true
-  errorMessage.value = ""
-  successMessage.value = ""
 
   try {
     const response = await courseSessionService.addUserToUrl(sessionId, user.id)
-    successMessage.value = response.message ? t(response.message) : t("Update successful")
+    showSuccessNotification(response.message ? t(response.message) : t("Update successful"))
     await loadOverview()
   } catch (error) {
     console.error("[CourseSession] Failed to add user to current URL", error)
-    errorMessage.value = error?.response?.data?.detail || error?.message || t("An error occurred")
+    showErrorNotification(error?.response?.data?.detail || error?.message || t("An error occurred"))
   } finally {
     loading.value = false
   }

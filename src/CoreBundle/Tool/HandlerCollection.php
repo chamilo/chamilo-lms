@@ -13,7 +13,7 @@ class HandlerCollection
     /**
      * @var AbstractTool[]|iterable
      */
-    private $handlers;
+    private iterable $handlers;
 
     public function __construct(iterable $handlers)
     {

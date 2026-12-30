@@ -129,10 +129,6 @@ async function save() {
     return
   }
   const file = uppy.value.getFiles()[0]
-  if (system.value && !form.value.imageUrl && !file) {
-    error.value = t("Required field")
-    return
-  }
   saving.value = true
   error.value = ""
   const token = generation
@@ -359,7 +355,7 @@ watch(() => [props.kind, props.mode, id.value], load, { immediate: true })
             class="max-h-32 max-w-48 object-contain"
           />
           <BaseCheckbox
-            v-if="form.imageUrl"
+            v-if="form.hasImage"
             id="delete_image"
             v-model="deletePicture"
             name="delete_image"
@@ -372,7 +368,7 @@ watch(() => [props.kind, props.mode, id.value], load, { immediate: true })
             :plugins="['ImageEditor']"
             :props="{ proudlyDisplayPoweredByUppy: false, hideUploadButton: true, height: 260, width: '100%' }"
           />
-          <p class="text-sm text-gray-50">
+          <p class="text-sm text-gray-90">
             {{
               t(
                 "This image will represent the template in the templates list. It should be no larger than 100x70 pixels",
@@ -428,7 +424,7 @@ watch(() => [props.kind, props.mode, id.value], load, { immediate: true })
         />
         <div
           v-if="id"
-          class="text-sm text-gray-50"
+          class="text-sm text-gray-90"
         >
           <p>{{ t("Created at") }}: {{ form.createdAt }}</p>
           <p>{{ t("Updated at") }}: {{ form.updatedAt }}</p>

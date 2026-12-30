@@ -125,7 +125,7 @@
 
           <div
             v-else-if="!commentsLoading"
-            class="text-sm text-gray-50"
+            class="text-sm text-gray-90"
           >
             {{ t("No comments yet.") }}
           </div>

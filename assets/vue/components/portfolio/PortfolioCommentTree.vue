@@ -4,7 +4,7 @@
       v-for="comment in comments"
       :id="`portfolio-comment-${comment.id}`"
       :key="comment.id"
-      class="rounded-xl border border-gray-20 bg-white p-4"
+      class="rounded-xl border border-gray-25 bg-white p-4"
     >
       <div class="flex items-start gap-3">
         <BaseUserAvatar
@@ -18,15 +18,14 @@
               <div class="font-semibold text-gray-90">
                 {{ comment.author?.fullName || t("User") }}
               </div>
-              <div class="mt-1 flex flex-wrap items-center gap-2 text-xs text-gray-500">
+              <div class="mt-1 flex flex-wrap items-center gap-2 text-caption text-gray-90">
                 <span>{{ formatDate(comment.date) }}</span>
-                <span
+                <BaseTag
                   v-if="comment.isImportant"
-                  class="inline-flex items-center gap-1 font-medium text-warning"
-                >
-                  <BaseIcon icon="trophy" size="small" />
-                  {{ t("Important") }}
-                </span>
+                  :label="t('Important')"
+                  icon="trophy"
+                  type="warning"
+                />
                 <span v-if="comment.score !== null && comment.score !== undefined">
                   {{ t("Score") }}: {{ comment.score }}
                 </span>
@@ -58,7 +57,7 @@
                 :label="t('Important')"
                 only-icon
                 size="small"
-                :type="comment.isImportant ? 'primary' : 'secondary-text'"
+                :type="comment.isImportant ? 'success-text' : 'secondary-text'"
                 @click="$emit('action', { comment, action: 'toggle_important' })"
               />
               <BaseButton
@@ -135,7 +134,7 @@
             >
               <a
                 :href="attachment.downloadUrl"
-                class="inline-flex min-w-0 items-center gap-1 truncate text-sm text-primary hover:underline"
+                class="inline-flex min-w-0 items-center gap-1 truncate text-body-2 text-primary hover:underline"
               >
                 <BaseIcon icon="attachment" size="small" />
                 {{ attachment.filename }}
@@ -157,7 +156,7 @@
       <PortfolioCommentTree
         v-if="comment.children?.length"
         :comments="comment.children"
-        class="ms-6 mt-4 border-s border-gray-20 ps-4"
+        class="ms-6 mt-4 border-s border-gray-25 ps-4"
         @action="$emit('action', $event)"
         @copy-students="$emit('copy-students', $event)"
         @delete="$emit('delete', $event)"
@@ -174,6 +173,7 @@
 <script setup>
 import { useI18n } from "vue-i18n"
 import BaseButton from "../basecomponents/BaseButton.vue"
+import BaseTag from "../basecomponents/BaseTag.vue"
 import BaseIcon from "../basecomponents/BaseIcon.vue"
 import BaseUserAvatar from "../basecomponents/BaseUserAvatar.vue"
 

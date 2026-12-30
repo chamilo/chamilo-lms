@@ -603,7 +603,7 @@ final class SessionManagerLpSurveyReportsTest extends KernelTestCase
         $this->assertFalse(reportScopeIsConsistent('get_survey_overview', (string) $s, (string) $c, '987654'), 'no such survey');
         $this->assertFalse(reportScopeIsConsistent('get_survey_overview', '', '', ''), 'a survey report needs its three ids');
 
-        foreach (['get_session_lp_progress', 'get_session_progress', 'get_exercise_progress', 'get_session_access_overview'] as $action) {
+        foreach (['get_session_lp_progress', 'get_session_progress', 'get_exercise_progress', 'get_session_access_overview', 'get_exercise_grade'] as $action) {
             $this->assertTrue(reportScopeIsConsistent($action, (string) $s, (string) $c, 0), $action);
             $this->assertFalse(reportScopeIsConsistent($action, (string) $s, (string) $otherCourse->getId(), 0), $action.': course not in the session');
         }

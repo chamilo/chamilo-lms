@@ -7,7 +7,7 @@
       <div
         v-for="column in layoutColumns"
         :key="column.id"
-        class="flex-1 border border-gray-300 rounded p-4 bg-gray-50 min-h-[200px]"
+        class="flex-1 border border-gray-25 rounded p-4 bg-gray-15 min-h-[200px]"
       >
         <h3 class="text-center font-semibold mb-4">
           {{ t("Column") }} {{ column.id }}
@@ -24,7 +24,7 @@
             <div
               class="p-2 bg-white border rounded shadow cursor-move flex justify-between items-center"
             >
-              <span>{{ element.name }}</span>
+              <span>{{ element.name ? t(element.name) : "" }}</span>
               <BaseIcon
                 icon="drag"
                 v-if="!readonly"
@@ -45,14 +45,14 @@
         <div
           v-for="block in blocksPalette"
           :key="block.id"
-          class="cursor-pointer bg-gray-100 p-3 rounded shadow hover:bg-gray-200 flex items-center gap-2"
+          class="cursor-pointer bg-gray-15 p-3 rounded shadow hover:bg-gray-20 flex items-center gap-2"
           @click="addBlockToFirstColumn(block)"
         >
           <BaseIcon
             :icon="block.icon"
             class="text-primary"
           />
-          <span>{{ block.name }}</span>
+          <span>{{ t(block.name) }}</span>
         </div>
       </div>
     </div>

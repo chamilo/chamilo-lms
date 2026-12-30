@@ -39,7 +39,7 @@ class SecuritySettingsSchema extends AbstractSettingsSchema
             'admins_can_set_users_pass' => 'true',
             'allow_strength_pass_checker' => 'true',
             'allow_captcha' => 'false',
-            'user_reset_password' => 'false',
+            'user_reset_password' => 'true',
             'user_reset_password_token_limit' => '3600',
             'captcha_number_mistakes_to_block_account' => '',
             'captcha_time_to_block' => '',
@@ -58,6 +58,7 @@ class SecuritySettingsSchema extends AbstractSettingsSchema
             'security_block_inactive_users_immediately' => 'false',
             'password_requirements' => '',
             'allow_online_users_by_status' => '',
+            'showonline' => 'no',
             'security_session_cookie_samesite_none' => 'false',
             'session_expiration_warning_enabled' => 'false',
             'session_expiration_warning_seconds' => '180',
@@ -150,6 +151,18 @@ class SecuritySettingsSchema extends AbstractSettingsSchema
             ->add('security_block_inactive_users_immediately', YesNoType::class)
             ->add('password_requirements', TextareaType::class)
             ->add('allow_online_users_by_status', TextareaType::class)
+            ->add(
+                'showonline',
+                ChoiceType::class,
+                [
+                    'choices' => [
+                        'No' => 'no',
+                        'Course' => 'course',
+                        'Users' => 'users',
+                        'World' => 'world',
+                    ],
+                ]
+            )
             ->add('security_session_cookie_samesite_none', YesNoType::class)
             ->add('session_expiration_warning_enabled', YesNoType::class)
             ->add('session_expiration_warning_seconds', TextType::class)

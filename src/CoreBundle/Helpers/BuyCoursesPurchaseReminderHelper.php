@@ -7,6 +7,8 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Helpers;
 
 use BuyCoursesPlugin;
+use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
@@ -63,6 +65,8 @@ final class BuyCoursesPurchaseReminderHelper
 
     public function __construct(
         private readonly Connection $connection,
+        private readonly SettingsManager $settingsManager,
+        private readonly AccessUrlHelper $accessUrlHelper,
     ) {}
 
     public function setMailSender(?callable $mailSender): void
@@ -495,9 +499,7 @@ final class BuyCoursesPurchaseReminderHelper
             $params['c'] = $couponId;
         }
 
-        $base = \function_exists('api_get_path')
-            ? api_get_path(WEB_PLUGIN_PATH).'BuyCourses/src/purchase_reminder_link.php'
-            : '/plugin/BuyCourses/src/purchase_reminder_link.php';
+        $base = $this->accessUrlHelper->getCurrentBaseUrl().'plugin/BuyCourses/src/purchase_reminder_link.php';
 
         return $base.'?'.http_build_query($params);
     }
@@ -551,9 +553,7 @@ final class BuyCoursesPurchaseReminderHelper
             ? 'service_process_confirm.php'
             : 'process_confirm.php';
 
-        $base = \function_exists('api_get_path')
-            ? api_get_path(WEB_PLUGIN_PATH).'BuyCourses/src/'.$redirect
-            : '/plugin/BuyCourses/src/'.$redirect;
+        $base = $this->accessUrlHelper->getRequestBaseUrl().'plugin/BuyCourses/src/'.$redirect;
 
         return [
             'ok' => true,
@@ -1062,11 +1062,7 @@ final class BuyCoursesPurchaseReminderHelper
             return $locale;
         }
 
-        if (\function_exists('api_get_setting')) {
-            return (string) api_get_setting('platformLanguage');
-        }
-
-        return 'en_US';
+        return (string) $this->settingsManager->getSetting('platformLanguage', true);
     }
 
     private function sendMail(string $name, string $email, string $subject, string $body): bool
@@ -1075,11 +1071,7 @@ final class BuyCoursesPurchaseReminderHelper
             return (bool) ($this->mailSender)($name, $email, $subject, $body);
         }
 
-        if (!\function_exists('api_mail_html')) {
-            return false;
-        }
-
-        return (bool) api_mail_html($name, $email, $subject, $body);
+        return Container::$container->get(MailHelper::class)->send($name, $email, $subject, $body);
     }
 
     private function uniqueCouponCode(): string

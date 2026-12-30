@@ -6,6 +6,10 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Doctrine\Dbal;
 
+use Doctrine\DBAL\Platforms\Keywords\OracleKeywords;
+
+use const ARRAY_FILTER_USE_BOTH;
+
 /**
  * Makes the raw SQL of the legacy code and of the fixtures, written for MySQL/MariaDB, valid on SQL Server (beta):
  *
@@ -30,6 +34,55 @@ final class SqlServerSqlRewriter
      * The tables Oracle creates quoted, because their name is a reserved word (ReservedWordQuotingListener).
      */
     private const ORACLE_RESERVED_TABLES = ['USER' => '"USER"', 'SESSION' => '"SESSION"'];
+
+    /**
+     * The columns that Oracle holds as a CLOB (text of unbounded length), which it can neither compare with "=" nor sort.
+     */
+    private const ORACLE_CLOB_COLUMNS = ['field_value', 'option_value', 'question'];
+
+    /**
+     * The names of every CLOB column of the schema (lower case), read once from the database by the Oracle middleware;
+     * ORACLE_CLOB_COLUMNS is what is known without a connection.
+     *
+     * @var array<string, true>
+     */
+    private static array $oracleClobColumns = [];
+
+    /**
+     * The columns of every table of the schema, read once from the database by the Oracle middleware: the lower case
+     * name of the table => [name of the column as Oracle stores it, whether it is a CLOB].
+     *
+     * @var array<string, list<array{0: string, 1: bool}>>
+     */
+    private static array $oracleTableColumns = [];
+
+    /**
+     * The alternation of the names of the CLOB columns, for the quick check of run().
+     */
+    private static ?string $oracleClobPattern = null;
+
+    /**
+     * @var array<string, list<string>> the lower case name of a table => its columns (lower case) that were NOT NULL and
+     *                                  hold an empty string as NULL on Oracle
+     */
+    private static array $oracleEmptyAsNull = [];
+
+    /**
+     * Words that Oracle refuses as the alias of a column but not as the alias of a table, which is quoted elsewhere
+     * ("session.title AS session": ORA-00923).
+     */
+    private const ORACLE_RESERVED_COLUMN_ALIASES = ['SESSION'];
+
+    /**
+     * Words that Oracle reserves and that the legacy SQL uses as the alias of a table (FROM c_quiz resource): Oracle
+     * refuses them there (ORA-00936, ORA-03048), and as the alias of a column (AS date: ORA-00923). Words of the
+     * grammar (WHERE, ORDER, GROUP, ON ...) are not here.
+     */
+    private const ORACLE_RESERVED_ALIASES = [
+        'ACCESS', 'AUDIT', 'CLUSTER', 'COLUMN', 'COMMENT', 'CONNECT', 'CURRENT', 'DATE', 'DEFAULT', 'FILE', 'IMMEDIATE', 'INCREMENT',
+        'INDEX', 'INITIAL', 'LEVEL', 'LOCK', 'LONG', 'MODE', 'NUMBER', 'ONLINE', 'OPTION', 'PRIOR', 'PUBLIC', 'RAW', 'RESOURCE',
+        'ROW', 'ROWS', 'SHARE', 'SIZE', 'SYNONYM', 'TRIGGER', 'UID', 'VALIDATE', 'VIEW',
+    ];
 
     private const TABLE_KEYWORDS = ['FROM', 'JOIN', 'INTO', 'UPDATE', 'TABLE', 'TRUNCATE', 'REFERENCES'];
 
@@ -61,20 +114,78 @@ final class SqlServerSqlRewriter
     }
 
     /**
+     * A statement that uses a named parameter more than once, with a "?" for each use: the driver of SQL Server takes a name
+     * once only. [the statement, the name of each "?" in order]; [the statement as it is, []] when no name is repeated.
+     *
+     * @return array{0: string, 1: list<string>}
+     */
+    public static function expandRepeatedNamedParameters(string $sql): array
+    {
+        if (1 !== preg_match('/:[A-Za-z]/', $sql)) {
+            return [$sql, []];
+        }
+
+        $names = [];
+        foreach (self::tokenize($sql) as $token) {
+            if ('param' === $token[0] && ':' === $token[1][0]) {
+                $names[] = substr($token[1], 1);
+            }
+        }
+        if (\count($names) === \count(array_unique($names))) {
+            return [$sql, []];
+        }
+
+        $out = '';
+        foreach (self::tokenize($sql) as $token) {
+            $out .= 'param' === $token[0] && ':' === $token[1][0] ? '?' : $token[1];
+        }
+
+        return [$out, $names];
+    }
+
+    /**
      * @return array{0: string, 1: list<int>}
      */
     private static function run(string $sql, bool $oracle): array
     {
-        if (1 !== preg_match('/`|(?<![A-Za-z0-9_$])(?:(?:limit|user|session)(?![A-Za-z0-9_$])|date\s*\()/i', $sql)) {
+        if (!$oracle && 1 !== preg_match('/`|(?<![A-Za-z0-9_$])(?:(?:limit|user|session)(?![A-Za-z0-9_$])|date\s*\(|date_format|group\s+by|order\s+by|view|timestampdiff|like|avg\s*\(|length\s*\(|update\s+\w+\s+(?!set\b)\w)/i', $sql)) {
+            return [$sql, []];
+        }
+        if ($oracle && 1 !== preg_match('/`|"|<>|!=|\'\'|\.\s*[A-Za-z_]|(?<![A-Za-z0-9_$])(?:as|not|limit|user|session|date|group|order|like|comment|level|date_format|timestampdiff|field_value|option_value|question'.(null === self::$oracleClobPattern ? '' : '|'.self::$oracleClobPattern).')(?![A-Za-z0-9_$])/i', $sql)) {
             return [$sql, []];
         }
 
         $swaps = [];
         $tokens = self::quoteIdentifiers(self::tokenize($sql), $oracle);
-        $tokens = self::rewriteDateFunction($tokens, $oracle);
+        if ($oracle) {
+            $tokens = self::quoteMixedCaseAliases(self::adaptClobDistinct(self::adaptClobColumns(self::adaptEqualToStatus(self::adaptNotEqualToString(self::adaptEmptyStringInLists(self::adaptEmptyStringComparisons(self::adaptOracleAliases(self::adaptOracleNames($tokens)))))))));
+        }
+        $tokens = self::rewriteDateFormat(self::rewriteDateFunction($tokens, $oracle), $oracle);
+        if ($oracle) {
+            $tokens = self::truncateCastToDate($tokens);
+        }
+        if (!$oracle) {
+            $tokens = self::averageAsDecimal(self::renameFunction($tokens, 'TIMESTAMPDIFF', 'DATEDIFF_BIG'));
+            $tokens = self::updateThroughAlias(self::renameFunction($tokens, 'LENGTH', 'LEN'));
+        } else {
+            $tokens = self::rewriteTimestampDiffSeconds($tokens);
+        }
+        $tokens = self::dedupeOrderBy($tokens);
+        $tokens = self::addLikeEscape($tokens);
+        $tokens = self::completeGroupBy($tokens, $oracle);
         $tokens = self::rewriteLimits($tokens, $swaps, $oracle);
+        if ($oracle) {
+            // Last: the GROUP BY completion reads an ORDER BY item as the expression and its direction.
+            $tokens = self::adaptOracleNullOrder($tokens);
+        }
 
-        return [implode('', array_column($tokens, 1)), $swaps];
+        $sql = implode('', array_column($tokens, 1));
+        if (!$oracle) {
+            // Database::addLimit() lets DBAL add its own "ORDER BY (SELECT 0)" to a query that has an ORDER BY with a quoted name.
+            $sql = (string) preg_replace('/(\bORDER\s+BY\s+[^()]*?)\s+ORDER\s+BY\s+\(SELECT\s+0\)(\s+OFFSET\b)/i', '$1$2', $sql);
+        }
+
+        return [$sql, $swaps];
     }
 
     /**
@@ -148,6 +259,1325 @@ final class SqlServerSqlRewriter
     }
 
     /**
+     * "x IN ('', 'a')" and "x NOT IN ('', 'a')": the empty string of the list is a NULL on Oracle, which no value is ever
+     * "in". The list is written as the NULL test with the other values: "(x IS NULL OR x IN ('a'))" and
+     * "(x IS NOT NULL AND x NOT IN ('a'))".
+     *
+     * @param list<array{0: string, 1: string, 2?: int}> $tokens
+     *
+     * @return list<array{0: string, 1: string, 2?: int}>
+     */
+    private static function adaptEmptyStringInLists(array $tokens): array
+    {
+        if (1 !== preg_match("/''/", implode('', array_column($tokens, 1)))) {
+            return $tokens;
+        }
+
+        $out = [];
+        $count = \count($tokens);
+        for ($i = 0; $i < $count; ++$i) {
+            if ('word' !== $tokens[$i][0] || 'IN' !== strtoupper($tokens[$i][1])) {
+                $out[] = $tokens[$i];
+
+                continue;
+            }
+            $open = self::significantAfter($tokens, $i);
+            $close = null !== $open && '(' === $tokens[$open][1] ? self::inListEnd($tokens, $open) : null;
+            $values = [];
+            $hasEmpty = false;
+            if (null !== $close) {
+                for ($j = $open + 1; $j < $close; ++$j) {
+                    [$type, $text] = $tokens[$j];
+                    if (\in_array($type, ['space', 'comment'], true) || ',' === $text) {
+                        continue;
+                    }
+                    if ('string' === $type && "''" === $text) {
+                        $hasEmpty = true;
+                    } else {
+                        $values[] = $text;
+                    }
+                }
+            }
+            if (!$hasEmpty) {
+                $out[] = $tokens[$i];
+
+                continue;
+            }
+
+            // The column that is tested, and the NOT before IN, are what the output ends with.
+            $spaces = [];
+            while ([] !== $out && \in_array($out[array_key_last($out)][0], ['space', 'comment'], true)) {
+                array_unshift($spaces, array_pop($out));
+            }
+            $negated = false;
+            if ([] !== $out && 'word' === $out[array_key_last($out)][0] && 'NOT' === strtoupper($out[array_key_last($out)][1])) {
+                $negated = true;
+                array_pop($out);
+                while ([] !== $out && \in_array($out[array_key_last($out)][0], ['space', 'comment'], true)) {
+                    array_pop($out);
+                }
+            }
+            $refStart = self::referenceStart($out);
+            if (null === $refStart) {
+                array_push($out, ...$spaces);
+                $out[] = $tokens[$i];
+
+                continue;
+            }
+            $reference = implode('', array_column(\array_slice($out, $refStart), 1));
+            array_splice($out, $refStart);
+            $list = implode(', ', $values);
+            if ($negated) {
+                $out[] = ['word', '('.$reference.' IS NOT NULL'.([] === $values ? '' : ' AND '.$reference.' NOT IN ('.$list.')').')'];
+            } else {
+                $out[] = ['word', '('.$reference.' IS NULL'.([] === $values ? '' : ' OR '.$reference.' IN ('.$list.')').')'];
+            }
+            $i = $close;
+        }
+
+        return $out;
+    }
+
+    /**
+     * A column that was NOT NULL and holds an empty string as NULL on Oracle: "x <> 'a'" and "x NOT IN ('a', 'b')" are true
+     * for the empty string on MySQL, and unknown for the NULL Oracle stores, so the row would be lost. They are written so
+     * that the NULL is counted in. Another column (a NULL that is really none) is left as it is, as are comparisons with
+     * anything but a string or a parameter.
+     *
+     * @param list<array{0: string, 1: string, 2?: int}> $tokens
+     *
+     * @return list<array{0: string, 1: string, 2?: int}>
+     */
+    private static function adaptNotEqualToString(array $tokens): array
+    {
+        if ([] === self::$oracleEmptyAsNull) {
+            return $tokens;
+        }
+
+        $tables = self::statementTables($tokens);
+        $out = [];
+        $count = \count($tokens);
+        for ($i = 0; $i < $count; ++$i) {
+            $operatorEnd = self::notEqualEnd($tokens, $i);
+            if (null === $operatorEnd) {
+                $out[] = $tokens[$i];
+
+                continue;
+            }
+
+            // The column reference to the left is what the output already ends with (trailing space tokens removed).
+            $spaces = [];
+            while ([] !== $out && \in_array($out[array_key_last($out)][0], ['space', 'comment'], true)) {
+                array_unshift($spaces, array_pop($out));
+            }
+            $refStart = self::referenceStart($out);
+            $reference = null === $refStart ? [] : \array_slice($out, $refStart);
+            $right = self::significantAfter($tokens, $operatorEnd);
+            $rightEnd = $right;
+            $isIn = 'NOT' === strtoupper($tokens[$i][1]);
+            if ($isIn) {
+                $open = $right;
+                $rightEnd = null;
+                if (null !== $open && '(' === $tokens[$open][1]) {
+                    $rightEnd = self::inListEnd($tokens, $open);
+                    $right = $open;
+                }
+            } elseif (null === $right || !\in_array($tokens[$right][0], ['string', 'param'], true)) {
+                $rightEnd = null;
+            }
+
+            if ([] === $reference || null === $rightEnd || !self::referenceIsEmptyAsNull($reference, $tables)) {
+                array_push($out, ...$spaces);
+                $out[] = $tokens[$i];
+
+                continue;
+            }
+
+            array_splice($out, $refStart);
+            // Token by token, not one block of text: a CLOB column of the comparison has still to be rewritten.
+            $space = ['space', ' '];
+            array_push(
+                $out,
+                ['punct', '('],
+                ...$reference,
+                ...[$space, ['word', 'IS'], $space, ['word', 'NULL'], $space, ['word', 'OR'], $space],
+                ...$reference,
+                ...[$space],
+                ...\array_slice($tokens, $i, $operatorEnd - $i + 1),
+                ...[$space],
+                ...\array_slice($tokens, $right, $rightEnd - $right + 1),
+                ...[['punct', ')']],
+            );
+            $i = $rightEnd;
+        }
+
+        return $out;
+    }
+
+    /**
+     * "status = ?" on a status that was NOT NULL: '' is one of its values (a finished attempt), stored as NULL on Oracle,
+     * and a bound '' is NULL as well. The comparison is written so that the two NULLs match. Only for this column name:
+     * the form gives up the index, which the lookups by name or code need.
+     *
+     * @param list<array{0: string, 1: string, 2?: int}> $tokens
+     *
+     * @return list<array{0: string, 1: string, 2?: int}>
+     */
+    private static function adaptEqualToStatus(array $tokens): array
+    {
+        if ([] === self::$oracleEmptyAsNull) {
+            return $tokens;
+        }
+
+        $tables = self::statementTables($tokens);
+        $out = [];
+        $count = \count($tokens);
+        for ($i = 0; $i < $count; ++$i) {
+            $right = '=' === $tokens[$i][1] ? self::significantAfter($tokens, $i) : null;
+            if (null === $right || 'param' !== $tokens[$right][0]) {
+                $out[] = $tokens[$i];
+
+                continue;
+            }
+
+            $end = \count($out);
+            while ($end > 0 && \in_array($out[$end - 1][0], ['space', 'comment'], true)) {
+                --$end;
+            }
+            $left = \array_slice($out, 0, $end);
+            $refStart = self::referenceStart($left);
+            $reference = null === $refStart ? [] : \array_slice($left, $refStart);
+            $before = null === $refStart ? [] : \array_slice($left, 0, $refStart);
+            while ([] !== $before && \in_array($before[array_key_last($before)][0], ['space', 'comment'], true)) {
+                array_pop($before);
+            }
+            // A condition only: "UPDATE ... SET status = ?" assigns.
+            $opener = [] === $before ? '' : strtoupper($before[array_key_last($before)][1]);
+            if (!\in_array($opener, ['WHERE', 'AND', 'OR', 'ON', '('], true)
+                || [] === $reference
+                || 'status' !== strtolower(trim($reference[array_key_last($reference)][1], '[]"`'))
+                || !self::referenceIsEmptyAsNull($reference, $tables)
+            ) {
+                $out[] = $tokens[$i];
+
+                continue;
+            }
+
+            array_splice($out, $refStart);
+            $text = implode('', array_column($reference, 1));
+            $out[] = ['word', 'NVL('.$text.', CHR(1)) = NVL('.$tokens[$right][1].', CHR(1))'];
+            $i = $right;
+        }
+
+        return $out;
+    }
+
+    /**
+     * "<>" or "!=" starting at $at, or "NOT IN" (the position of IN): the index of the last token of the operator; null when
+     * $at is not the start of one.
+     *
+     * @param list<array{0: string, 1: string, 2?: int}> $tokens
+     */
+    private static function notEqualEnd(array $tokens, int $at): ?int
+    {
+        $text = $tokens[$at][1];
+        if ('punct' === $tokens[$at][0] && ('<' === $text || '!' === $text)) {
+            $next = $tokens[$at + 1] ?? null;
+
+            return null !== $next && (('<' === $text && '>' === $next[1]) || ('!' === $text && '=' === $next[1])) ? $at + 1 : null;
+        }
+        if ('word' === $tokens[$at][0] && 'NOT' === strtoupper($text)) {
+            $in = self::significantAfter($tokens, $at);
+
+            return null !== $in && 'IN' === strtoupper($tokens[$in][1]) ? $in : null;
+        }
+
+        return null;
+    }
+
+    /**
+     * The index of the closing parenthesis of "(a, 'b', ?)" that opens at $open, when it only holds strings, parameters and
+     * numbers; null otherwise.
+     *
+     * @param list<array{0: string, 1: string, 2?: int}> $tokens
+     */
+    private static function inListEnd(array $tokens, int $open): ?int
+    {
+        $expectValue = true;
+        $seen = false;
+        for ($j = $open + 1, $count = \count($tokens); $j < $count; ++$j) {
+            [$type, $text] = $tokens[$j];
+            if (\in_array($type, ['space', 'comment'], true)) {
+                continue;
+            }
+            if (')' === $text) {
+                return $seen && !$expectValue ? $j : null;
+            }
+            if (',' === $text && !$expectValue) {
+                $expectValue = true;
+
+                continue;
+            }
+            if (!$expectValue || !\in_array($type, ['string', 'param', 'number'], true)) {
+                return null;
+            }
+            $expectValue = false;
+            $seen = true;
+        }
+
+        return null;
+    }
+
+    /**
+     * Where the column reference (name, or alias.name) that ends the tokens starts; null when they do not end in one.
+     *
+     * @param list<array{0: string, 1: string, 2?: int}> $out
+     */
+    private static function referenceStart(array $out): ?int
+    {
+        $last = \count($out) - 1;
+        if ($last < 0 || !\in_array($out[$last][0], ['word', 'quoted'], true)) {
+            return null;
+        }
+        $start = $last;
+        while ($start >= 2 && '.' === $out[$start - 1][1] && \in_array($out[$start - 2][0], ['word', 'quoted'], true)) {
+            $start -= 2;
+        }
+
+        return $start;
+    }
+
+    /**
+     * @param list<array{0: string, 1: string, 2?: int}>  $reference
+     * @param array<string, array{0: ?string, 1: string}> $tables
+     */
+    private static function referenceIsEmptyAsNull(array $reference, array $tables): bool
+    {
+        $column = strtolower(trim($reference[array_key_last($reference)][1], '[]"`'));
+        if (3 === \count($reference)) {
+            $alias = strtolower(trim($reference[0][1], '[]"`'));
+            $table = ($tables[$alias] ?? [null])[0];
+
+            return null !== $table && \in_array($column, self::$oracleEmptyAsNull[$table] ?? [], true);
+        }
+
+        // Without an alias, the column must be the one of a single table of the statement.
+        $found = [];
+        foreach ($tables as [$table]) {
+            if (null !== $table && isset(self::$oracleTableColumns[$table])) {
+                foreach (self::$oracleTableColumns[$table] as [$name]) {
+                    if (strtolower($name) === $column) {
+                        $found[$table] = true;
+                    }
+                }
+            }
+        }
+        if (1 !== \count($found)) {
+            return false;
+        }
+
+        return \in_array($column, self::$oracleEmptyAsNull[array_key_first($found)] ?? [], true);
+    }
+
+    /**
+     * Oracle stores an empty string as NULL: "x = ''" and "x <> ''" are never true there (they are NULL), and on a CLOB
+     * they are refused. Compared with the empty string, a value is "empty" when it is NULL. An assignment ("SET x = ''")
+     * is left as it is: the value is stored as NULL by Oracle itself.
+     *
+     * @param list<array{0: string, 1: string, 2?: int}> $tokens
+     *
+     * @return list<array{0: string, 1: string, 2?: int}>
+     */
+    private static function adaptEmptyStringComparisons(array $tokens): array
+    {
+        $significant = [];
+        foreach ($tokens as $index => [$type]) {
+            if ('space' !== $type && 'comment' !== $type) {
+                $significant[] = $index;
+            }
+        }
+
+        $depth = 0;
+        $setDepth = null;
+        $count = \count($significant);
+        for ($i = 0; $i < $count; ++$i) {
+            [$type, $text] = $tokens[$significant[$i]];
+            $upper = strtoupper($text);
+
+            if ('(' === $text) {
+                ++$depth;
+
+                continue;
+            }
+            if (')' === $text) {
+                --$depth;
+                if (null !== $setDepth && $depth < $setDepth) {
+                    $setDepth = null;
+                }
+
+                continue;
+            }
+            if ('word' === $type && 'SET' === $upper) {
+                $setDepth = $depth;
+
+                continue;
+            }
+            if ('word' === $type && null !== $setDepth && $depth === $setDepth && \in_array($upper, ['WHERE', 'FROM', 'RETURNING'], true)) {
+                $setDepth = null;
+
+                continue;
+            }
+
+            if ('punct' !== $type || !\in_array($text, ['<', '!', '='], true)) {
+                continue;
+            }
+
+            // The operator is "<>" or "!=" (two tokens), or "=" (one), followed by the empty string.
+            $negated = false;
+            $last = $i;
+            if (('<' === $text && '>' === ($tokens[$significant[$i + 1] ?? -1][1] ?? ''))
+                || ('!' === $text && '=' === ($tokens[$significant[$i + 1] ?? -1][1] ?? ''))) {
+                $negated = true;
+                $last = $i + 1;
+            } elseif ('=' !== $text) {
+                continue;
+            } else {
+                // The "=" of "<=", ">=" and "!=" is the end of another operator.
+                $before = $i > 0 ? $tokens[$significant[$i - 1]][1] : '';
+                if (\in_array($before, ['<', '>', '!', ':'], true)) {
+                    continue;
+                }
+            }
+
+            $value = $tokens[$significant[$last + 1] ?? -1] ?? null;
+            if (null === $value || 'string' !== $value[0] || "''" !== $value[1]) {
+                continue;
+            }
+            if (null !== $setDepth && $depth === $setDepth) {
+                continue;
+            }
+
+            $tokens[$significant[$i]] = ['word', $negated ? 'IS NOT NULL' : 'IS NULL'];
+            // Everything up to the empty string goes, the spaces between the operator and the value included.
+            for ($j = $significant[$i] + 1; $j <= $significant[$last + 1]; ++$j) {
+                $tokens[$j] = ['space', ''];
+            }
+            $i = $last + 1;
+        }
+
+        return $tokens;
+    }
+
+    /**
+     * Oracle gives a column that is named by an unquoted alias in upper case ("AS sessionId" comes back as SESSIONID),
+     * and the code that reads the row asks for 'sessionId'. An alias written in mixed case is quoted, where it is
+     * declared and wherever the statement uses it again (access_metrics.timeSeconds, ORDER BY sessionId), so that
+     * Oracle keeps its case. An alias in one case only is left alone: the result gives it back in lower case.
+     * The type of a CAST (CAST(x AS Date)) is not an alias.
+     *
+     * A word that Oracle reserves cannot be the alias of a column either ("rl.created_at AS date": ORA-00923): it is
+     * quoted in lower case where it is declared, and where ORDER BY or the select list uses it by itself again, so
+     * the result still has the column "date". It is not touched when it qualifies a column (x.date), starts a call
+     * (date(x)) or a literal (date '2024-01-01'), nor as the type of a CAST.
+     *
+     * @param list<array{0: string, 1: string, 2?: int}> $tokens
+     *
+     * @return list<array{0: string, 1: string, 2?: int}>
+     */
+    private static function quoteMixedCaseAliases(array $tokens): array
+    {
+        $names = [];
+        $reserved = [];
+        $declarations = [];
+        $cast = [];
+        foreach ($tokens as $i => [$type, $text]) {
+            if ('(' === $text) {
+                $before = self::significantBefore($tokens, $i);
+                $cast[] = null !== $before && 'CAST' === strtoupper($tokens[$before][1]);
+
+                continue;
+            }
+            if (')' === $text) {
+                array_pop($cast);
+
+                continue;
+            }
+            if ('word' !== $type || 'AS' !== strtoupper($text) || [] !== array_filter($cast)) {
+                continue;
+            }
+            $alias = self::significantAfter($tokens, $i);
+            if (null === $alias || 'word' !== $tokens[$alias][0]) {
+                continue;
+            }
+            if (1 === preg_match('/\A(?=.*[a-z])(?=.*[A-Z])[A-Za-z0-9_$]+\z/', $tokens[$alias][1])) {
+                $names[$tokens[$alias][1]] = true;
+            } elseif (\in_array(strtoupper($tokens[$alias][1]), [...self::ORACLE_RESERVED_ALIASES, ...self::ORACLE_RESERVED_COLUMN_ALIASES], true)) {
+                $reserved[$tokens[$alias][1]] = true;
+                $declarations[$alias] = true;
+            }
+        }
+
+        if ([] === $names && [] === $reserved) {
+            return $tokens;
+        }
+
+        foreach ($tokens as $i => [$type, $text]) {
+            if ('word' !== $type) {
+                continue;
+            }
+            if (isset($names[$text])) {
+                $tokens[$i][1] = '"'.$text.'"';
+
+                continue;
+            }
+            if (!isset($reserved[$text])) {
+                continue;
+            }
+            if (isset($declarations[$i])) {
+                $tokens[$i][1] = '"'.strtolower($text).'"';
+
+                continue;
+            }
+
+            $before = self::significantBefore($tokens, $i);
+            $after = self::significantAfter($tokens, $i);
+            $isQualifier = null !== $before && '.' === $tokens[$before][1];
+            $isTypeOrCall = null !== $before && 'AS' === strtoupper($tokens[$before][1])
+                || null !== $after && ('(' === $tokens[$after][1] || 'string' === $tokens[$after][0]);
+            if (!$isQualifier && !$isTypeOrCall) {
+                $tokens[$i][1] = '"'.strtolower($text).'"';
+            }
+        }
+
+        return $tokens;
+    }
+
+    /**
+     * A word that Oracle reserves cannot be the alias of a table ("FROM c_quiz resource"): it is given a "_" at the end
+     * (resource_) where the alias is declared and wherever it qualifies a column (resource.iid).
+     *
+     * @param list<array{0: string, 1: string, 2?: int}> $tokens
+     *
+     * @return list<array{0: string, 1: string, 2?: int}>
+     */
+    private static function adaptOracleAliases(array $tokens): array
+    {
+        $renamed = [];
+        $declarations = [];
+        foreach ($tokens as $i => [$type, $text]) {
+            if ('word' !== $type || !\in_array(strtoupper($text), ['FROM', 'JOIN', 'UPDATE'], true)) {
+                continue;
+            }
+
+            // FROM table [. table] alias
+            $table = self::significantAfter($tokens, $i);
+            if (null === $table || 'word' !== $tokens[$table][0]) {
+                continue;
+            }
+            $end = $table;
+            while ('.' === ($tokens[$end + 1][1] ?? '') && 'word' === ($tokens[$end + 2][0] ?? '')) {
+                $end += 2;
+            }
+            $alias = self::significantAfter($tokens, $end);
+            if (null === $alias || 'word' !== $tokens[$alias][0] || !\in_array(strtoupper($tokens[$alias][1]), self::ORACLE_RESERVED_ALIASES, true)) {
+                continue;
+            }
+            $after = self::nextSignificant($tokens, $alias);
+            if (null !== $after && '(' === $after[1]) {
+                continue;
+            }
+
+            $renamed[strtolower($tokens[$alias][1])] = true;
+            $declarations[$alias] = true;
+        }
+
+        if ([] === $renamed) {
+            return $tokens;
+        }
+
+        foreach ($tokens as $i => [$type, $text]) {
+            if ('word' !== $type || !isset($renamed[strtolower($text)])) {
+                continue;
+            }
+            $qualifies = '.' === ($tokens[$i + 1][1] ?? '') && '.' !== ($tokens[$i - 1][1] ?? '');
+            if (isset($declarations[$i]) || $qualifies) {
+                $tokens[$i][1] = $text.'_';
+            }
+        }
+
+        return $tokens;
+    }
+
+    /**
+     * Oracle cannot compare the values of a CLOB, which is what DISTINCT does: "SELECT DISTINCT c.*, ... FROM course c"
+     * fails with ORA-22848 as soon as the table has a CLOB column. A SELECT DISTINCT with a CLOB in its list (written
+     * out, or hidden in "alias.*") becomes a SELECT of the other columns grouped by themselves, the CLOB columns being
+     * the first 4000 characters of the value of the group; the rows of one group are the same row of that table
+     * joined many times, so the value is the same in each. COUNT(DISTINCT clob) counts the first 4000 characters.
+     *
+     * @param list<array{0: string, 1: string, 2?: int}> $tokens
+     *
+     * @return list<array{0: string, 1: string, 2?: int}>
+     */
+    private static function adaptClobDistinct(array $tokens): array
+    {
+        if ([] === self::$oracleClobColumns) {
+            return $tokens;
+        }
+        $tables = self::statementTables($tokens);
+
+        for ($i = 0; $i < \count($tokens); ++$i) {
+            if ('word' !== $tokens[$i][0]) {
+                continue;
+            }
+            $upper = strtoupper($tokens[$i][1]);
+            if ('SELECT' === $upper) {
+                $distinct = self::significantAfter($tokens, $i);
+                if (null !== $distinct && 'DISTINCT' === strtoupper($tokens[$distinct][1])) {
+                    $rewritten = self::rewriteClobDistinct($tokens, $i, $distinct);
+                    if (null !== $rewritten) {
+                        $tokens = $rewritten;
+                    }
+                }
+            } elseif ('COUNT' === $upper) {
+                $open = self::significantAfter($tokens, $i);
+                $keyword = null !== $open && '(' === $tokens[$open][1] ? self::significantAfter($tokens, $open) : null;
+                if (null === $keyword) {
+                    continue;
+                }
+                $distinctCount = 'DISTINCT' === strtoupper($tokens[$keyword][1]);
+                $start = $distinctCount ? self::significantAfter($tokens, $keyword) : $keyword;
+                $end = null !== $start && \in_array($tokens[$start][0], ['word', 'quoted'], true) ? self::clobColumnEnd($tokens, $start, $tables) : null;
+                $close = null !== $end ? self::significantAfter($tokens, $end) : null;
+                if (null === $close || ')' !== $tokens[$close][1]) {
+                    continue;
+                }
+                if (!$distinctCount) {
+                    // COUNT(clob) is not supported either: it counts the rows where the CLOB has a value.
+                    $reference = implode('', array_column(\array_slice($tokens, $start, $end - $start + 1), 1));
+                    $tokens = array_merge(
+                        \array_slice($tokens, 0, $open + 1),
+                        [['word', 'CASE WHEN '.$reference.' IS NOT NULL THEN 1 END']],
+                        \array_slice($tokens, $close),
+                    );
+
+                    continue;
+                }
+                $tokens = array_merge(
+                    \array_slice($tokens, 0, $start),
+                    [['word', 'DBMS_LOB.SUBSTR(']],
+                    \array_slice($tokens, $start, $end - $start + 1),
+                    [['word', ', 4000, 1)']],
+                    \array_slice($tokens, $end + 1),
+                );
+            }
+        }
+
+        return $tokens;
+    }
+
+    /**
+     * Every table the statement reads from, with the name it goes by: alias => [table, alias as written]. An alias that two
+     * parts of the statement give to different tables maps to no table, so nothing is read from it.
+     *
+     * @param list<array{0: string, 1: string, 2?: int}> $tokens
+     *
+     * @return array<string, array{0: ?string, 1: string}>
+     */
+    private static function statementTables(array $tokens): array
+    {
+        $tables = [];
+        foreach ($tokens as $i => $token) {
+            $keyword = 'word' === $token[0] ? strtoupper($token[1]) : '';
+            if ('UPDATE' === $keyword) {
+                // "UPDATE table SET ...", not "FOR UPDATE" or "ON UPDATE CASCADE".
+                $before = $i - 1;
+                while ($before >= 0 && \in_array($tokens[$before][0], ['space', 'comment'], true)) {
+                    --$before;
+                }
+                if ($before >= 0 && \in_array(strtoupper($tokens[$before][1]), ['FOR', 'ON', 'DO'], true)) {
+                    continue;
+                }
+            } elseif ('FROM' !== $keyword && 'JOIN' !== $keyword) {
+                continue;
+            }
+            $at = self::significantAfter($tokens, $i);
+            while (null !== $at) {
+                $reference = self::tableReference($tokens, $at);
+                if (null === $reference) {
+                    break;
+                }
+                [$table, $alias, $last] = $reference;
+                $key = strtolower(trim($alias, '[]"`'));
+                $tables[$key] = isset($tables[$key]) && $tables[$key][0] !== $table ? [null, $alias] : [$table, $alias];
+                $next = self::significantAfter($tokens, $last);
+                if ('FROM' !== $keyword || null === $next || ',' !== $tokens[$next][1]) {
+                    break;
+                }
+                $at = self::significantAfter($tokens, $next);
+            }
+        }
+
+        return $tables;
+    }
+
+    /**
+     * "table", "table alias" or "table AS alias" at $at: [table, alias as written, index of the last token]; null when
+     * it is not a table (a subquery, a function, a column of EXTRACT(x FROM y)).
+     *
+     * @param list<array{0: string, 1: string, 2?: int}> $tokens
+     *
+     * @return array{0: string, 1: string, 2: int}|null
+     */
+    private static function tableReference(array $tokens, int $at): ?array
+    {
+        if (!\in_array($tokens[$at][0], ['word', 'quoted'], true)) {
+            return null;
+        }
+        $next = self::significantAfter($tokens, $at);
+        if (null !== $next && \in_array($tokens[$next][1], ['.', '('], true)) {
+            return null;
+        }
+        $table = strtolower(trim($tokens[$at][1], '[]"`'));
+        $alias = $tokens[$at][1];
+        $last = $at;
+        if (null !== $next && 'word' === $tokens[$next][0] && 'AS' === strtoupper($tokens[$next][1])) {
+            $next = self::significantAfter($tokens, $next);
+        }
+        $notAlias = ['ON', 'INNER', 'LEFT', 'RIGHT', 'FULL', 'CROSS', 'JOIN', 'WHERE', 'GROUP', 'ORDER', 'UNION', 'USING', 'NATURAL', 'LIMIT', 'HAVING', 'FETCH', 'OFFSET', 'FOR', 'OUTER', 'SET', 'INTERSECT', 'EXCEPT', 'MINUS'];
+        if (null !== $next && \in_array($tokens[$next][0], ['word', 'quoted'], true) && !\in_array(strtoupper($tokens[$next][1]), $notAlias, true)) {
+            $alias = $tokens[$next][1];
+            $last = $next;
+        }
+
+        return [$table, $alias, $last];
+    }
+
+    /**
+     * Whether "name" or "alias.name" is a CLOB column, by what the schema says of the table it belongs to and not by the
+     * name alone: "title" is a CLOB in one table and a VARCHAR in the next. A column that cannot be placed in a table is
+     * a CLOB when it is one of the names known without the schema.
+     *
+     * @param list<array{0: string, 1: string, 2?: int}>  $sig
+     * @param array<string, array{0: ?string, 1: string}> $tables
+     */
+    private static function referenceIsClob(array $sig, array $tables): bool
+    {
+        $count = \count($sig);
+        $column = strtolower(trim($sig[$count - 1][1], '[]"`'));
+        $static = \in_array($column, self::ORACLE_CLOB_COLUMNS, true);
+        if (3 === $count) {
+            $table = $tables[strtolower(trim($sig[0][1], '[]"`'))][0] ?? null;
+
+            return (null === $table ? null : self::columnIsClob($table, $column)) ?? $static;
+        }
+
+        $answers = [];
+        foreach ($tables as [$table]) {
+            if (null !== $table && null !== ($found = self::columnIsClob($table, $column))) {
+                $answers[$table] = $found;
+            }
+        }
+        if ([] === $answers) {
+            return $static;
+        }
+
+        return \in_array(true, $answers, true) && \in_array(false, $answers, true) ? $static : (bool) reset($answers);
+    }
+
+    private static function columnIsClob(string $table, string $column): ?bool
+    {
+        foreach (self::$oracleTableColumns[$table] ?? [] as [$name, $clob]) {
+            if (strtolower($name) === $column) {
+                return $clob;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Whether the token $n of $sig, a column, is a CLOB; the table is the one written before it ("alias.name") or, when
+     * the name stands alone, the ones of the statement.
+     *
+     * @param list<array{0: string, 1: string, 2?: int}>  $sig
+     * @param array<string, array{0: ?string, 1: string}> $tables
+     */
+    private static function tokenIsClob(array $sig, int $n, array $tables): bool
+    {
+        $qualified = $n >= 2 && '.' === $sig[$n - 1][1] && \in_array($sig[$n - 2][0], ['word', 'quoted'], true);
+
+        return self::referenceIsClob($qualified ? [$sig[$n - 2], $sig[$n - 1], $sig[$n]] : [$sig[$n]], $tables);
+    }
+
+    /**
+     * The items of a select list with each "alias.*" written out with the columns of the schema, a CLOB column returning
+     * the value of its group; null when no item is a star, or when one cannot be written out. A column that is already
+     * in the list as written ("user.email" next to "user.*") is not repeated: a derived table cannot have two of the
+     * same name.
+     *
+     * @param list<list<array{0: string, 1: string, 2?: int}>> $selectItems
+     * @param array<string, array{0: ?string, 1: string}>      $tables
+     *
+     * @return list<string>|null the items as text
+     */
+    private static function expandStarItems(array $selectItems, array $tables): ?array
+    {
+        $written = [];
+        foreach ($selectItems as $item) {
+            [$expression, $alias] = self::splitAlias($item);
+            if (null === $alias) {
+                $written[self::normalize($expression)] = true;
+            }
+        }
+
+        $items = [];
+        $starColumns = [];
+        $expanded = false;
+        foreach ($selectItems as $item) {
+            $sig = self::significant($item);
+            if (!(3 === \count($sig) && '.' === $sig[1][1] && '*' === $sig[2][1])) {
+                $items[] = ' '.implode('', array_column(self::significantRun($item), 1));
+
+                continue;
+            }
+
+            $table = $tables[strtolower(trim($sig[0][1], '[]"`'))][0] ?? null;
+            if (null === $table || !isset(self::$oracleTableColumns[$table])) {
+                return null;
+            }
+            $expanded = true;
+            foreach (self::$oracleTableColumns[$table] as [$column, $clob]) {
+                $reference = $sig[0][1].'."'.$column.'"';
+                if (isset($written[strtolower(str_replace('"', '', $reference))])) {
+                    continue;
+                }
+                // Two stars with a column of the same name ("user.*, course.*"): MySQL gives the row the value of the later
+                // one, and a derived table cannot have the name twice.
+                if (isset($starColumns[strtolower($column)])) {
+                    $items[$starColumns[strtolower($column)]] = null;
+                }
+                $starColumns[strtolower($column)] = \count($items);
+                $items[] = $clob ? ' TO_CLOB(MIN(DBMS_LOB.SUBSTR('.$reference.', 4000, 1))) AS "'.$column.'"' : ' '.$reference;
+            }
+        }
+
+        return $expanded ? array_values(array_filter($items, static fn (?string $item): bool => null !== $item)) : null;
+    }
+
+    /**
+     * @param list<array{0: string, 1: string, 2?: int}> $tokens
+     *
+     * @return list<array{0: string, 1: string, 2?: int}>|null null when the SELECT has nothing to change, or is not
+     *                                                         understood
+     */
+    private static function rewriteClobDistinct(array $tokens, int $select, int $distinct): ?array
+    {
+        $count = \count($tokens);
+
+        $from = null;
+        $depth = 0;
+        for ($j = $distinct + 1; $j < $count; ++$j) {
+            $text = $tokens[$j][1];
+            if ('(' === $text) {
+                ++$depth;
+            } elseif (')' === $text) {
+                if (0 === $depth) {
+                    return null;
+                }
+                --$depth;
+            } elseif (0 === $depth && 'word' === $tokens[$j][0] && 'FROM' === strtoupper($text)) {
+                $from = $j;
+
+                break;
+            }
+        }
+        if (null === $from) {
+            return null;
+        }
+
+        // The end of the block.
+        $stop = ['ORDER', 'LIMIT', 'UNION', 'INTERSECT', 'EXCEPT', 'MINUS', 'FETCH', 'OFFSET', 'FOR'];
+        $end = $count;
+        $depth = 0;
+        for ($j = $from + 1; $j < $count; ++$j) {
+            $text = $tokens[$j][1];
+            if ('(' === $text) {
+                ++$depth;
+            } elseif (')' === $text) {
+                if (0 === $depth) {
+                    $end = $j;
+
+                    break;
+                }
+                --$depth;
+            } elseif (0 === $depth && 'word' === $tokens[$j][0]) {
+                $upper = strtoupper($text);
+                if ('GROUP' === $upper || 'HAVING' === $upper) {
+                    return null;
+                }
+                if (\in_array($upper, $stop, true)) {
+                    $end = $j;
+
+                    break;
+                }
+            }
+        }
+        $tables = self::statementTables($tokens);
+
+        $isAggregate = static fn (array $sig): bool => (bool) array_filter(
+            $sig,
+            static fn (array $token, int $n): bool => 'word' === $token[0]
+                && \in_array(strtoupper($token[1]), ['COUNT', 'SUM', 'MIN', 'MAX', 'AVG', 'GROUP_CONCAT', 'LISTAGG'], true)
+                && '(' === ($sig[$n + 1][1] ?? ''),
+            ARRAY_FILTER_USE_BOTH,
+        );
+
+        $selectItems = self::splitItems($tokens, $distinct + 1, $from);
+        $expansion = self::expandStarItems($selectItems, $tables);
+        if (null !== $expansion) {
+            $selectItems = array_map(static fn (string $text): array => self::tokenize($text), $expansion);
+        }
+
+        $items = [];
+        $group = [];
+        $touched = false;
+        foreach ($selectItems as $item) {
+            $text = implode('', array_column($item, 1));
+            if (str_contains($text, 'TO_CLOB(MIN(DBMS_LOB.SUBSTR(')) {
+                // A CLOB column that a star wrote out.
+                $touched = true;
+                $items[] = ' '.trim($text);
+
+                continue;
+            }
+
+            $sig = self::significant($item);
+            if ($isAggregate($sig)) {
+                return null;
+            }
+
+            [$expression, $alias] = self::splitAlias($item);
+            $expressionSig = self::significant($expression);
+            $size = \count($expressionSig);
+            $isReference = (1 === $size && \in_array($expressionSig[0][0], ['word', 'quoted'], true))
+                || (3 === $size && \in_array($expressionSig[0][0], ['word', 'quoted'], true) && '.' === $expressionSig[1][1] && \in_array($expressionSig[2][0], ['word', 'quoted'], true));
+            if ($isReference && self::referenceIsClob($expressionSig, $tables)) {
+                $touched = true;
+                $name = null !== $alias ? $alias[1] : $expressionSig[$size - 1][1];
+                $items[] = ' TO_CLOB(MIN(DBMS_LOB.SUBSTR('.implode('', array_column($expressionSig, 1)).', 4000, 1))) AS '.$name;
+
+                continue;
+            }
+
+            $items[] = ' '.implode('', array_column(self::significantRun($item), 1));
+            $written = implode('', array_column(self::significantRun($expression), 1));
+            $group[strtolower($written)] = $written;
+        }
+
+        if (!$touched || [] === $group) {
+            return null;
+        }
+
+        return array_merge(
+            \array_slice($tokens, 0, $select + 1),
+            self::tokenize(implode(',', $items).' '),
+            \array_slice($tokens, $from, $end - $from),
+            self::tokenize(' GROUP BY '.implode(', ', $group).' '),
+            \array_slice($tokens, $end),
+        );
+    }
+
+    /**
+     * Oracle refuses to compare a CLOB with "=" or to sort by one (ORA-22848), and the text of an extra field value or
+     * of an option is one. A comparison with "=", "<>" or "!=" becomes DBMS_LOB.COMPARE() on the upper case of both
+     * sides (a MySQL comparison of text ignores the case, and so does the one of the other text columns of Oracle here),
+     * and a sort uses the first 4000 characters. An assignment ("SET field_value = ?") is left as it is, and so is a
+     * column that is part of an expression (LOWER(x.field_value) = ?).
+     *
+     * @param list<array{0: string, 1: string, 2?: int}> $tokens
+     *
+     * @return list<array{0: string, 1: string, 2?: int}>
+     */
+    private static function adaptClobColumns(array $tokens): array
+    {
+        $out = [];
+        $depth = 0;
+        $setDepth = null;
+        $orderDepth = null;
+        $count = \count($tokens);
+        $tables = self::statementTables($tokens);
+
+        for ($i = 0; $i < $count;) {
+            [$type, $text] = $tokens[$i];
+            $upper = strtoupper($text);
+
+            if ('(' === $text) {
+                ++$depth;
+            } elseif (')' === $text) {
+                --$depth;
+                if (null !== $setDepth && $depth < $setDepth) {
+                    $setDepth = null;
+                }
+                if (null !== $orderDepth && $depth < $orderDepth) {
+                    $orderDepth = null;
+                }
+            } elseif ('word' === $type || 'quoted' === $type) {
+                if ('SET' === $upper) {
+                    $setDepth = $depth;
+                } elseif (null !== $setDepth && $depth === $setDepth && \in_array($upper, ['WHERE', 'FROM', 'RETURNING'], true)) {
+                    $setDepth = null;
+                } elseif (('ORDER' === $upper || 'GROUP' === $upper) && 'BY' === strtoupper((string) (self::nextSignificant($tokens, $i)[1] ?? ''))) {
+                    $orderDepth = $depth;
+                } elseif (null !== $orderDepth && $depth === $orderDepth && \in_array($upper, ['FETCH', 'OFFSET', 'LIMIT', 'UNION', 'INTERSECT', 'MINUS', 'FOR', 'HAVING'], true)) {
+                    $orderDepth = null;
+                } else {
+                    $end = self::clobColumnEnd($tokens, $i, $tables);
+                    if (null !== $end) {
+                        $operand = \array_slice($tokens, $i, $end - $i + 1);
+
+                        $aggregate = false;
+                        for ($k = \count($out) - 1; $k >= 0 && \in_array($out[$k][0], ['space', 'comment'], true); --$k) {
+                        }
+                        if ($k >= 1 && '(' === $out[$k][1] && 'word' === $out[$k - 1][0]) {
+                            $function = strtoupper($out[$k - 1][1]);
+                            // MIN and MAX of a CLOB are not defined; COALESCE and NVL of a CLOB with the text of the
+                            // other argument are a type conflict: both read the first 4000 characters.
+                            if (\in_array($function, ['MIN', 'MAX'], true)) {
+                                $aggregate = ')' === (self::nextSignificant($tokens, $end)[1] ?? '');
+                            } elseif (\in_array($function, ['COALESCE', 'NVL', 'IFNULL'], true)) {
+                                $aggregate = ',' === (self::nextSignificant($tokens, $end)[1] ?? '');
+                            }
+                        }
+
+                        if ($aggregate || (null !== $orderDepth && $depth === $orderDepth)) {
+                            $out[] = ['word', 'DBMS_LOB.SUBSTR('];
+                            array_push($out, ...$operand);
+                            $out[] = ['word', ', 4000, 1)'];
+                            $i = $end + 1;
+
+                            continue;
+                        }
+
+                        $inSet = null !== $setDepth && $depth === $setDepth;
+                        $list = $inSet ? null : self::clobInList($tokens, $end);
+                        if (null !== $list) {
+                            [$negated, $values, $listEnd] = $list;
+                            $parts = [];
+                            foreach ($values as $value) {
+                                $parts[] = 'DBMS_LOB.COMPARE(UPPER('.implode('', array_column($operand, 1)).'), UPPER('.implode('', array_column($value, 1)).')) '.($negated ? '<>' : '=').' 0';
+                            }
+                            $out[] = ['word', '('.implode($negated ? ' AND ' : ' OR ', $parts).')'];
+                            $i = $listEnd + 1;
+
+                            continue;
+                        }
+
+                        $comparison = $inSet ? null : self::clobComparison($tokens, $end);
+                        if (null !== $comparison) {
+                            [$operator, $rightStart, $rightEnd] = $comparison;
+                            $out[] = ['word', 'DBMS_LOB.COMPARE(UPPER('];
+                            array_push($out, ...$operand);
+                            $out[] = ['word', '), UPPER('];
+                            array_push($out, ...\array_slice($tokens, $rightStart, $rightEnd - $rightStart + 1));
+                            $out[] = ['word', ')) '.$operator.' 0'];
+                            $i = $rightEnd + 1;
+
+                            continue;
+                        }
+                    }
+                }
+            }
+
+            $out[] = $tokens[$i];
+            ++$i;
+        }
+
+        return $out;
+    }
+
+    /**
+     * @param list<string> $names the lower case names of the CLOB columns of the schema
+     */
+    public static function setOracleClobColumns(array $names): void
+    {
+        self::$oracleClobColumns = array_fill_keys(array_map('strtolower', $names), true);
+        self::$oracleClobPattern = [] === self::$oracleClobColumns
+            ? null
+            : implode('|', array_map(static fn (string $name): string => preg_quote($name, '/'), array_keys(self::$oracleClobColumns)));
+    }
+
+    /**
+     * @param array<string, list<array{0: string, 1: bool}>> $tables the lower case name of a table => its columns as
+     *                                                               [name as Oracle stores it, is a CLOB]
+     */
+    public static function setOracleTableColumns(array $tables): void
+    {
+        self::$oracleTableColumns = $tables;
+        $names = [];
+        foreach ($tables as $columns) {
+            foreach ($columns as [$name, $clob]) {
+                if ($clob) {
+                    $names[] = $name;
+                }
+            }
+        }
+        self::setOracleClobColumns($names);
+    }
+
+    /**
+     * @param array<string, list<string>> $columns the lower case name of a table => its columns that hold an empty string as NULL
+     */
+    public static function setOracleEmptyAsNullColumns(array $columns): void
+    {
+        self::$oracleEmptyAsNull = $columns;
+    }
+
+    public static function hasOracleClobColumns(): bool
+    {
+        return [] !== self::$oracleClobColumns;
+    }
+
+    private static function isOracleClobName(string $name): bool
+    {
+        $name = strtolower(trim($name, '[]"`'));
+
+        return \in_array($name, self::ORACLE_CLOB_COLUMNS, true) || isset(self::$oracleClobColumns[$name]);
+    }
+
+    /**
+     * The index of the last token of a column name written "name" or "alias.name" that starts at $start, when the name
+     * is one of a CLOB column of Oracle and the column is not called as a function.
+     *
+     * @param list<array{0: string, 1: string, 2?: int}>  $tokens
+     * @param array<string, array{0: ?string, 1: string}> $tables
+     */
+    private static function clobColumnEnd(array $tokens, int $start, array $tables = []): ?int
+    {
+        $end = $start;
+        while ('.' === ($tokens[$end + 1][1] ?? '') && \in_array($tokens[$end + 2][0] ?? '', ['word', 'quoted'], true)) {
+            $end += 2;
+        }
+        if (!\in_array($tokens[$end][0], ['word', 'quoted'], true) || !self::isOracleClobName($tokens[$end][1])) {
+            return null;
+        }
+        $next = self::nextSignificant($tokens, $end);
+        if (null !== $next && '(' === $next[1]) {
+            return null;
+        }
+
+        return self::referenceIsClob(\array_slice($tokens, $start, $end - $start + 1), $tables) ? $end : null;
+    }
+
+    /**
+     * "x IN (a, b)" and "x NOT IN (a, b)" of a CLOB column x with values: [negated, the values as token lists, index of the
+     * closing parenthesis]; null when it is anything else.
+     *
+     * @param list<array{0: string, 1: string, 2?: int}> $tokens
+     *
+     * @return array{0: bool, 1: list<list<array{0: string, 1: string, 2?: int}>>, 2: int}|null
+     */
+    private static function clobInList(array $tokens, int $columnEnd): ?array
+    {
+        $at = self::significantAfter($tokens, $columnEnd);
+        $negated = false;
+        if (null !== $at && 'NOT' === strtoupper($tokens[$at][1])) {
+            $negated = true;
+            $at = self::significantAfter($tokens, $at);
+        }
+        if (null === $at || 'IN' !== strtoupper($tokens[$at][1])) {
+            return null;
+        }
+        $open = self::significantAfter($tokens, $at);
+        if (null === $open || '(' !== $tokens[$open][1]) {
+            return null;
+        }
+
+        $values = [];
+        $expectValue = true;
+        for ($j = $open + 1, $count = \count($tokens); $j < $count; ++$j) {
+            [$type, $text] = $tokens[$j];
+            if (\in_array($type, ['space', 'comment'], true)) {
+                continue;
+            }
+            if (')' === $text) {
+                return [] !== $values && !$expectValue ? [$negated, $values, $j] : null;
+            }
+            if (',' === $text && !$expectValue) {
+                $expectValue = true;
+
+                continue;
+            }
+            if (!$expectValue || !\in_array($type, ['param', 'string', 'number'], true)) {
+                return null;
+            }
+            $values[] = [$tokens[$j]];
+            $expectValue = false;
+        }
+
+        return null;
+    }
+
+    /**
+     * What follows a CLOB column when it is compared with "=", "<>" or "!=" to a value, a bound parameter or another
+     * column: [negated, first token, last token of the right side]; null when it is anything else.
+     *
+     * @param list<array{0: string, 1: string, 2?: int}> $tokens
+     *
+     * @return array{0: string, 1: int, 2: int}|null [the operator, first token, last token of the right side]
+     */
+    private static function clobComparison(array $tokens, int $columnEnd): ?array
+    {
+        $operator = self::significantAfter($tokens, $columnEnd);
+        if (null === $operator || !\in_array($tokens[$operator][1], ['=', '<', '>', '!'], true)) {
+            return null;
+        }
+
+        $symbol = $tokens[$operator][1];
+        $last = $operator;
+        $second = self::significantAfter($tokens, $operator);
+        $pair = $symbol.($tokens[$second ?? 0][1] ?? '');
+        if (null !== $second && \in_array($pair, ['<>', '!=', '<=', '>='], true)) {
+            $symbol = '!=' === $pair ? '<>' : $pair;
+            $last = $second;
+        } elseif ('!' === $symbol) {
+            return null;
+        }
+
+        $start = self::significantAfter($tokens, $last);
+        if (null === $start) {
+            return null;
+        }
+        [$type] = $tokens[$start];
+        if (\in_array($type, ['param', 'string', 'number'], true)) {
+            return [$symbol, $start, $start];
+        }
+        if ('word' !== $type) {
+            return null;
+        }
+
+        $end = $start;
+        while ('.' === ($tokens[$end + 1][1] ?? '') && 'word' === ($tokens[$end + 2][0] ?? '')) {
+            $end += 2;
+        }
+        $after = self::nextSignificant($tokens, $end);
+
+        return null !== $after && '(' === $after[1] ? null : [$symbol, $start, $end];
+    }
+
+    /**
+     * Two things the legacy SQL does that Oracle refuses, in the statements that are not generated by the ORM:
+     * a column whose name is a reserved word, written after its table or alias (`rf.size`: the schema holds it in
+     * upper case, so it becomes rf."SIZE"), and the AS before the alias of a table or of a derived table
+     * (`FROM course AS c`, `JOIN (SELECT ..) AS t`), which Oracle does not accept (an AS before a column alias is fine).
+     *
+     * @param list<array{0: string, 1: string, 2?: int}> $tokens
+     *
+     * @return list<array{0: string, 1: string, 2?: int}>
+     */
+    private static function adaptOracleNames(array $tokens): array
+    {
+        $keywords = new OracleKeywords();
+        $significant = [];
+        foreach ($tokens as $index => [$type]) {
+            if ('space' !== $type && 'comment' !== $type) {
+                $significant[] = $index;
+            }
+        }
+
+        $state = 'none';        // expect: the next name is a table; after: a table was just named (or a derived table closed)
+        $clause = '';
+        $frames = [];           // [clause before the parenthesis, whether it opens a derived table]
+
+        foreach ($significant as $position => $index) {
+            [$type, $text] = $tokens[$index];
+            $upper = strtoupper($text);
+            $previous = $position > 0 ? $tokens[$significant[$position - 1]][1] : '';
+            $next = $tokens[$significant[$position + 1] ?? -1][1] ?? '';
+
+            if ('word' === $type) {
+                if ('.' === $previous && '(' !== $next && $keywords->isKeyword($upper)) {
+                    $tokens[$index] = ['quoted', '"'.$upper.'"'];
+                    $state = 'after' === $state || 'expect' === $state ? 'after' : 'none';
+
+                    continue;
+                }
+                if ('expect' === $state) {
+                    $state = 'after';
+
+                    continue;
+                }
+                if ('after' === $state && 'AS' === $upper) {
+                    $tokens[$index] = ['space', ''];
+                    if ('space' === ($tokens[$index + 1][0] ?? '')) {
+                        $tokens[$index + 1] = ['space', ''];
+                    }
+                    $state = 'none';
+
+                    continue;
+                }
+                $state = \in_array($upper, ['FROM', 'JOIN', 'INTO', 'UPDATE'], true) ? 'expect' : 'none';
+                if (\in_array($upper, self::CLAUSE_KEYWORDS, true)) {
+                    $clause = $upper;
+                } elseif ('JOIN' === $upper) {
+                    $clause = 'FROM';
+                }
+
+                continue;
+            }
+
+            if ('quoted' === $type) {
+                // Quoted by hand, in lower case ("user"): the schema holds the names in upper case.
+                if (1 === preg_match('/\A"[a-z_][a-z0-9_$]*"\z/', $text)) {
+                    $tokens[$index] = ['quoted', strtoupper($text)];
+                }
+                $state = 'expect' === $state ? 'after' : 'none';
+
+                continue;
+            }
+
+            if ('.' === $text) {
+                $state = 'after' === $state ? 'expect' : 'none';
+            } elseif ('(' === $text) {
+                $frames[] = [$clause, 'expect' === $state];
+                $clause = '';
+                $state = 'none';
+            } elseif (')' === $text) {
+                [$clause, $derived] = array_pop($frames) ?? ['', false];
+                $state = $derived ? 'after' : 'none';
+            } elseif (',' === $text) {
+                $state = 'FROM' === $clause ? 'expect' : 'none';
+            } else {
+                $state = 'none';
+            }
+        }
+
+        return $tokens;
+    }
+
+    /**
+     * Whether the statement names a column alias with the given word ("created_at AS date"): the word then stands for
+     * that alias wherever it appears, and is left to the alias handling.
+     *
+     * @param list<array{0: string, 1: string, 2?: int}> $tokens
+     */
+    private static function declaresAlias(array $tokens, string $word): bool
+    {
+        $previous = '';
+        foreach ($tokens as [$type, $text]) {
+            if ('space' === $type || 'comment' === $type) {
+                continue;
+            }
+            if ('AS' === $previous && 'word' === $type && strtoupper($text) === $word) {
+                return true;
+            }
+            $previous = strtoupper($text);
+        }
+
+        return false;
+    }
+
+    /**
      * @param list<array{0: string, 1: string, 2?: int}> $tokens
      *
      * @return list<array{0: string, 1: string, 2?: int}>
@@ -190,6 +1620,54 @@ final class SqlServerSqlRewriter
 
                         continue;
                     }
+
+                    // A column named user (c_survey_answer.user): unquoted, the database reads the function USER.
+                    if ('USER' === $upper && '(' !== ($next[1] ?? '')) {
+                        $tokens[$index] = ['quoted', $quotedTable];
+                        $previous = 'QUOTED';
+
+                        continue;
+                    }
+                }
+
+                // COMMENT is a keyword on Oracle and the name of a column of many tables, created quoted: "COMMENT".
+                if ($oracle && 'COMMENT' === $upper && 'ON' !== $previous) {
+                    $nextWord = self::nextSignificant($tokens, $index);
+                    if ('ON' !== strtoupper($nextWord[1] ?? '')) {
+                        $tokens[$index] = ['quoted', '"COMMENT"'];
+                        $previous = 'QUOTED';
+
+                        continue;
+                    }
+                }
+
+                // DATE is reserved on Oracle and the name of a column (legal.date), created quoted: "DATE". Only where it
+                // is a column: in a list, after SET or WHERE, before a comparison; not CAST(x AS DATE) nor DATE '2020-01-01'.
+                if ($oracle && 'DATE' === $upper && !self::declaresAlias($tokens, 'DATE') && \in_array($previous, ['(', ',', 'SET', 'WHERE', 'AND', 'OR', 'BY', 'SELECT', 'ON'], true)) {
+                    $nextToken = self::nextSignificant($tokens, $index);
+                    $nextText = strtoupper($nextToken[1] ?? '');
+                    if (\in_array($nextText, [',', ')', '=', '<', '>', '<=', '>=', '<>', '!=', 'IS', 'LIKE', 'BETWEEN', 'IN', 'ASC', 'DESC', 'FROM'], true)) {
+                        $tokens[$index] = ['quoted', '"DATE"'];
+                        $previous = 'QUOTED';
+
+                        continue;
+                    }
+                }
+
+                // LEVEL is a keyword of Oracle and the name of a column, created quoted: "LEVEL".
+                if ($oracle && 'LEVEL' === $upper && 'ON' !== $previous) {
+                    $tokens[$index] = ['quoted', '"LEVEL"'];
+                    $previous = 'QUOTED';
+
+                    continue;
+                }
+
+                // "lp_view view": VIEW is reserved on SQL Server, and the legacy code uses it as an alias.
+                if (!$oracle && 'VIEW' === $upper && !\in_array($previous, ['CREATE', 'DROP', 'ALTER', 'MATERIALIZED', 'REPLACE', 'TEMPORARY'], true)) {
+                    $tokens[$index] = ['quoted', '[view]'];
+                    $previous = 'QUOTED';
+
+                    continue;
                 }
 
                 if (\in_array($upper, self::CLAUSE_KEYWORDS, true)) {
@@ -309,14 +1787,48 @@ final class SqlServerSqlRewriter
                 }
             }
 
-            $replacement = ($oracle || self::hasOrderBy($tokens, $i) ? '' : 'ORDER BY (SELECT NULL) ')
-                .'OFFSET '.$offset.' ROWS FETCH NEXT '.$limit.' ROWS ONLY';
+            // SQL Server refuses FETCH NEXT 0 ROWS (Oracle and MySQL answer an empty page): skip past the end instead.
+            if (!$oracle && ctype_digit($limit) && 0 === (int) $limit) {
+                $offset = '2147483647';
+                $limit = '1';
+            }
+
+            // A SELECT DISTINCT refuses an ORDER BY that is not one of its columns: order by the first one.
+            $order = !$oracle && !self::hasOrderBy($tokens, $i) ? (self::isDistinctSelect($tokens, $i) ? 'ORDER BY 1 ' : 'ORDER BY (SELECT NULL) ') : '';
+            $replacement = $order.'OFFSET '.$offset.' ROWS FETCH NEXT '.$limit.' ROWS ONLY';
 
             array_splice($tokens, $i, $end - $i + 1, [['word', $replacement]]);
             $count = \count($tokens);
         }
 
         return $tokens;
+    }
+
+    /**
+     * Whether the SELECT that ends at $position (the same parenthesis level) is a SELECT DISTINCT.
+     *
+     * @param list<array{0: string, 1: string, 2?: int}> $tokens
+     */
+    private static function isDistinctSelect(array $tokens, int $position): bool
+    {
+        $depth = 0;
+        for ($i = $position - 1; $i >= 0; --$i) {
+            [$type, $text] = $tokens[$i];
+            if (')' === $text) {
+                ++$depth;
+            } elseif ('(' === $text) {
+                if (0 === $depth) {
+                    return false;
+                }
+                --$depth;
+            } elseif (0 === $depth && 'word' === $type && 'SELECT' === strtoupper($text)) {
+                $next = self::significantAfter($tokens, $i);
+
+                return null !== $next && 'DISTINCT' === strtoupper($tokens[$next][1]);
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -347,6 +1859,1152 @@ final class SqlServerSqlRewriter
         }
 
         return false;
+    }
+
+    /**
+     * MySQL (and PostgreSQL) read the backslash as the escape character of a LIKE pattern; SQL Server and Oracle have no
+     * default one, so the legacy code that escapes "_" and "%" with a backslash needs it said.
+     *
+     * @param list<array{0: string, 1: string, 2?: int}> $tokens
+     *
+     * @return list<array{0: string, 1: string, 2?: int}>
+     */
+    private static function addLikeEscape(array $tokens): array
+    {
+        for ($i = 0; $i < \count($tokens); ++$i) {
+            if ('word' !== $tokens[$i][0] || 'LIKE' !== strtoupper($tokens[$i][1])) {
+                continue;
+            }
+            $operand = self::significantAfter($tokens, $i);
+            if (null === $operand) {
+                continue;
+            }
+
+            $end = self::likeOperandEnd($tokens, $operand);
+            if (null === $end) {
+                continue;
+            }
+
+            // "'%' || ? || '%'": the clause goes after the last piece, not after the first one.
+            while (null !== ($pipe = self::significantAfter($tokens, $end)) && str_starts_with($tokens[$pipe][1], '|')) {
+                $piece = self::significantAfter($tokens, $pipe);
+                if (null !== $piece && str_starts_with($tokens[$piece][1], '|')) {
+                    $piece = self::significantAfter($tokens, $piece);
+                }
+                $pieceEnd = null === $piece ? null : self::likeOperandEnd($tokens, $piece);
+                if (null === $pieceEnd) {
+                    break;
+                }
+                $end = $pieceEnd;
+            }
+
+            $next = self::significantAfter($tokens, $end);
+            if (null !== $next && 'word' === $tokens[$next][0] && 'ESCAPE' === strtoupper($tokens[$next][1])) {
+                continue;
+            }
+
+            array_splice($tokens, $end + 1, 0, [['word', " ESCAPE '\\'"]]);
+        }
+
+        return $tokens;
+    }
+
+    /**
+     * The last token of the value that starts at $operand: a parameter, a string or a whole function call.
+     *
+     * @param list<array{0: string, 1: string, 2?: int}> $tokens
+     */
+    private static function likeOperandEnd(array $tokens, int $operand): ?int
+    {
+        if (\in_array($tokens[$operand][0], ['param', 'string'], true)) {
+            return $operand;
+        }
+        if ('word' !== $tokens[$operand][0]) {
+            return null;
+        }
+
+        // LIKE CONCAT('%', ?, '%'): the whole call.
+        $open = self::significantAfter($tokens, $operand);
+        if (null === $open || '(' !== $tokens[$open][1]) {
+            return null;
+        }
+        $depth = 0;
+        $count = \count($tokens);
+        for ($j = $open; $j < $count; ++$j) {
+            if ('(' === $tokens[$j][1]) {
+                ++$depth;
+            } elseif (')' === $tokens[$j][1] && 0 === --$depth) {
+                return $j;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * DATE_FORMAT(x, '%Y-%m-%d') is TO_CHAR(x, 'YYYY-MM-DD') on Oracle and FORMAT(x, 'yyyy-MM-dd') on SQL Server. Only a
+     * format written as a string and made of the codes known here is changed; anything else is left as it is.
+     *
+     * @param list<array{0: string, 1: string, 2?: int}> $tokens
+     *
+     * @return list<array{0: string, 1: string, 2?: int}>
+     */
+    private static function rewriteDateFormat(array $tokens, bool $oracle): array
+    {
+        $out = [];
+        $count = \count($tokens);
+        for ($i = 0; $i < $count; ++$i) {
+            if ('word' === $tokens[$i][0] && 'DATE_FORMAT' === strtoupper($tokens[$i][1])) {
+                $open = self::significantAfter($tokens, $i);
+                if (null !== $open && '(' === $tokens[$open][1]) {
+                    $depth = 0;
+                    $comma = null;
+                    $close = null;
+                    for ($j = $open + 1; $j < $count; ++$j) {
+                        $text = $tokens[$j][1];
+                        if ('(' === $text) {
+                            ++$depth;
+                        } elseif (')' === $text) {
+                            if (0 === $depth) {
+                                $close = $j;
+
+                                break;
+                            }
+                            --$depth;
+                        } elseif (',' === $text && 0 === $depth && null === $comma) {
+                            $comma = $j;
+                        }
+                    }
+                    $formatAt = null !== $close && null !== $comma ? self::significantAfter($tokens, $comma) : null;
+                    if (null !== $formatAt && 'string' === $tokens[$formatAt][0] && self::significantAfter($tokens, $formatAt) === $close) {
+                        $format = self::convertDateFormat(substr($tokens[$formatAt][1], 1, -1), $oracle);
+                        if (null !== $format) {
+                            $out[] = ['word', $oracle ? 'TO_CHAR(' : 'FORMAT('];
+                            foreach (\array_slice($tokens, $open + 1, $comma - $open - 1) as $token) {
+                                $out[] = $token;
+                            }
+                            $out[] = ['word', ", '".$format."')"];
+                            $i = $close;
+
+                            continue;
+                        }
+                    }
+                }
+            }
+            $out[] = $tokens[$i];
+        }
+
+        return $out;
+    }
+
+    /**
+     * The format of DATE_FORMAT of MySQL as TO_CHAR (Oracle) or FORMAT (SQL Server) writes it; null when it has a code or
+     * a character that is not known.
+     */
+    private static function convertDateFormat(string $format, bool $oracle): ?string
+    {
+        $codes = $oracle
+            ? ['%Y' => 'YYYY', '%y' => 'YY', '%m' => 'MM', '%c' => 'FMMM', '%d' => 'DD', '%e' => 'FMDD', '%H' => 'HH24', '%k' => 'FMHH24', '%h' => 'HH12', '%I' => 'HH12', '%i' => 'MI', '%s' => 'SS', '%S' => 'SS', '%p' => 'AM', '%M' => 'FMMonth', '%b' => 'Mon', '%W' => 'FMDay', '%a' => 'Dy', '%j' => 'DDD', '%T' => 'HH24:MI:SS', '%%' => '%']
+            : ['%Y' => 'yyyy', '%y' => 'yy', '%m' => 'MM', '%c' => 'M', '%d' => 'dd', '%e' => 'd', '%H' => 'HH', '%k' => 'H', '%h' => 'hh', '%I' => 'hh', '%i' => 'mm', '%s' => 'ss', '%S' => 'ss', '%p' => 'tt', '%M' => 'MMMM', '%b' => 'MMM', '%W' => 'dddd', '%a' => 'ddd', '%T' => 'HH:mm:ss', '%%' => '%'];
+
+        $result = '';
+        for ($i = 0, $length = \strlen($format); $i < $length; ++$i) {
+            if ('%' === $format[$i]) {
+                $code = substr($format, $i, 2);
+                if (!isset($codes[$code])) {
+                    return null;
+                }
+                $result .= $codes[$code];
+                ++$i;
+            } elseif (str_contains('-/:., ', $format[$i])) {
+                $result .= $format[$i];
+            } else {
+                return null;
+            }
+        }
+
+        return $result;
+    }
+
+    /**
+     * Oracle has no TIMESTAMPDIFF: TIMESTAMPDIFF(SECOND, a, b) is the number of seconds from a to b, a DATE minus a DATE
+     * being a number of days (the cast drops the fraction of a second of a TIMESTAMP). Other units are left alone.
+     *
+     * @param list<array{0: string, 1: string, 2?: int}> $tokens
+     *
+     * @return list<array{0: string, 1: string, 2?: int}>
+     */
+    private static function rewriteTimestampDiffSeconds(array $tokens): array
+    {
+        for ($i = 0, $count = \count($tokens); $i < $count; ++$i) {
+            if ('word' !== $tokens[$i][0] || 'TIMESTAMPDIFF' !== strtoupper($tokens[$i][1])) {
+                continue;
+            }
+            $open = self::significantAfter($tokens, $i);
+            if (null === $open || '(' !== $tokens[$open][1]) {
+                continue;
+            }
+
+            $depth = 0;
+            $arguments = [''];
+            for ($k = $open; $k < $count; ++$k) {
+                $text = $tokens[$k][1];
+                if ('(' === $text && 'quoted' !== $tokens[$k][0] && 'string' !== $tokens[$k][0]) {
+                    ++$depth;
+                    if (1 === $depth) {
+                        continue;
+                    }
+                } elseif (')' === $text && 'quoted' !== $tokens[$k][0] && 'string' !== $tokens[$k][0]) {
+                    --$depth;
+                    if (0 === $depth) {
+                        break;
+                    }
+                } elseif (',' === $text && 1 === $depth) {
+                    $arguments[] = '';
+
+                    continue;
+                }
+                $arguments[\count($arguments) - 1] .= $text;
+            }
+            if ($k >= $count || 3 !== \count($arguments) || 'SECOND' !== strtoupper(trim($arguments[0]))) {
+                continue;
+            }
+
+            $from = trim($arguments[1]);
+            $to = trim($arguments[2]);
+            $tokens[$i] = ['word', 'ROUND((CAST('.$to.' AS DATE) - CAST('.$from.' AS DATE)) * 86400)'];
+            for ($m = $i + 1; $m <= $k; ++$m) {
+                $tokens[$m] = ['space', ''];
+            }
+        }
+
+        return $tokens;
+    }
+
+    /**
+     * Renames a function that SQL Server has under another name and with the same arguments.
+     *
+     * @param list<array{0: string, 1: string, 2?: int}> $tokens
+     *
+     * @return list<array{0: string, 1: string, 2?: int}>
+     */
+    private static function renameFunction(array $tokens, string $from, string $to): array
+    {
+        foreach ($tokens as $i => $token) {
+            if ('word' === $token[0] && $from === strtoupper($token[1])) {
+                $next = self::significantAfter($tokens, $i);
+                if (null !== $next && '(' === $tokens[$next][1]) {
+                    $tokens[$i] = ['word', $to];
+                }
+            }
+        }
+
+        return $tokens;
+    }
+
+    /**
+     * SQL Server averages integers as an integer (the average of 100 and 51 is 75), the other database platforms keep
+     * the decimals: AVG(x) becomes AVG(1.0 * (x)).
+     *
+     * @param list<array{0: string, 1: string, 2?: int}> $tokens
+     *
+     * @return list<array{0: string, 1: string, 2?: int}>
+     */
+    private static function averageAsDecimal(array $tokens): array
+    {
+        $before = [];
+        $after = [];
+        foreach ($tokens as $i => $token) {
+            if ('word' !== $token[0] || 'AVG' !== strtoupper($token[1])) {
+                continue;
+            }
+            $open = self::significantAfter($tokens, $i);
+            if (null === $open || '(' !== $tokens[$open][1]) {
+                continue;
+            }
+            $start = $open;
+            $first = self::significantAfter($tokens, $open);
+            if (null !== $first && 'DISTINCT' === strtoupper($tokens[$first][1])) {
+                $start = $first;
+            }
+            $depth = 0;
+            for ($k = $open, $count = \count($tokens); $k < $count; ++$k) {
+                if ('(' === $tokens[$k][1]) {
+                    ++$depth;
+                } elseif (')' === $tokens[$k][1] && 0 === --$depth) {
+                    $after[$start] = true;
+                    $before[$k] = ($before[$k] ?? 0) + 1;
+
+                    break;
+                }
+            }
+        }
+        if ([] === $before) {
+            return $tokens;
+        }
+
+        $out = [];
+        foreach ($tokens as $i => $token) {
+            for ($n = $before[$i] ?? 0; $n > 0; --$n) {
+                $out[] = ['punct', ')'];
+            }
+            $out[] = $token;
+            if (isset($after[$i])) {
+                array_push($out, ['space', ' '], ['number', '1.0'], ['space', ' '], ['punct', '*'], ['space', ' '], ['punct', '(']);
+            }
+        }
+
+        return $out;
+    }
+
+    /**
+     * "UPDATE table a SET a.x = ... WHERE ..." is written "UPDATE a SET a.x = ... FROM table a WHERE ..." on SQL Server.
+     * The FROM clause holds no placeholder, so the values keep their order.
+     *
+     * @param list<array{0: string, 1: string, 2?: int}> $tokens
+     *
+     * @return list<array{0: string, 1: string, 2?: int}>
+     */
+    private static function updateThroughAlias(array $tokens): array
+    {
+        $update = self::firstWordFrom($tokens, -1);
+        if (null === $update || 'UPDATE' !== strtoupper($tokens[$update][1])) {
+            return $tokens;
+        }
+        $table = self::firstWordFrom($tokens, $update);
+        $alias = null === $table ? null : self::firstWordFrom($tokens, $table);
+        if (null !== $alias && 'AS' === strtoupper($tokens[$alias][1])) {
+            $alias = self::firstWordFrom($tokens, $alias);
+        }
+        $set = null === $alias ? null : self::firstWordFrom($tokens, $alias);
+        if (null === $set || 'SET' !== strtoupper($tokens[$set][1]) || 'SET' === strtoupper($tokens[$alias][1])) {
+            return $tokens;
+        }
+
+        $where = \count($tokens);
+        $depth = 0;
+        for ($k = $set + 1, $count = \count($tokens); $k < $count; ++$k) {
+            if ('(' === $tokens[$k][1]) {
+                ++$depth;
+            } elseif (')' === $tokens[$k][1]) {
+                --$depth;
+            } elseif (0 === $depth && 'WHERE' === strtoupper($tokens[$k][1])) {
+                $where = $k;
+
+                break;
+            }
+        }
+
+        $from = [['word', ' FROM'], ['space', ' '], $tokens[$table], ['space', ' '], $tokens[$alias], ['space', ' ']];
+
+        return array_merge(
+            \array_slice($tokens, 0, $table),
+            [$tokens[$alias], ['space', ' ']],
+            \array_slice($tokens, $set, $where - $set),
+            $from,
+            \array_slice($tokens, $where),
+        );
+    }
+
+    /**
+     * The position of the first token after $position that is neither a space nor a comment.
+     *
+     * @param list<array{0: string, 1: string, 2?: int}> $tokens
+     */
+    private static function firstWordFrom(array $tokens, int $position): ?int
+    {
+        for ($k = $position + 1, $count = \count($tokens); $k < $count; ++$k) {
+            if (!\in_array($tokens[$k][0], ['space', 'comment'], true)) {
+                return $k;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * The CAST(x AS DATE) at $from..$to is an operand of a plus or a minus: the difference of two dates keeps their time.
+     *
+     * @param list<array{0: string, 1: string, 2?: int}> $tokens
+     */
+    private static function isDateArithmetic(array $tokens, int $from, int $to): bool
+    {
+        $after = self::significantAfter($tokens, $to);
+        if (null !== $after && \in_array($tokens[$after][1], ['-', '+'], true)) {
+            return true;
+        }
+        for ($k = $from - 1; $k >= 0; --$k) {
+            if (\in_array($tokens[$k][0], ['space', 'comment'], true)) {
+                continue;
+            }
+
+            return \in_array($tokens[$k][1], ['-', '+'], true);
+        }
+
+        return false;
+    }
+
+    /**
+     * CAST(x AS DATE) is the day of x on MySQL and on SQL Server; the DATE of Oracle holds the time too, so it is cut
+     * to the day, like DATE(x) is (TRUNC).
+     *
+     * @param list<array{0: string, 1: string, 2?: int}> $tokens
+     *
+     * @return list<array{0: string, 1: string, 2?: int}>
+     */
+    private static function truncateCastToDate(array $tokens): array
+    {
+        $count = \count($tokens);
+        $closes = [];
+        for ($i = 0; $i < $count; ++$i) {
+            if ('word' !== $tokens[$i][0] || 'CAST' !== strtoupper($tokens[$i][1])) {
+                continue;
+            }
+            $open = self::significantAfter($tokens, $i);
+            if (null === $open || '(' !== $tokens[$open][1]) {
+                continue;
+            }
+            $depth = 0;
+            for ($j = $open; $j < $count; ++$j) {
+                if ('(' === $tokens[$j][1]) {
+                    ++$depth;
+                } elseif (')' === $tokens[$j][1] && 0 === --$depth) {
+                    $before = [];
+                    for ($k = $j - 1; $k > $open && \count($before) < 2; --$k) {
+                        if (!\in_array($tokens[$k][0], ['space', 'comment'], true)) {
+                            array_unshift($before, strtoupper($tokens[$k][1]));
+                        }
+                    }
+                    if (['AS', 'DATE'] === $before && !self::isDateArithmetic($tokens, $i, $j)) {
+                        $closes[$i] = $j;
+                    }
+
+                    break;
+                }
+            }
+        }
+        if ([] === $closes) {
+            return $tokens;
+        }
+
+        $closing = array_flip($closes);
+        $out = [];
+        foreach ($tokens as $index => $token) {
+            if (isset($closes[$index])) {
+                $out[] = ['word', 'TRUNC('];
+            }
+            $out[] = $token;
+            if (isset($closing[$index])) {
+                $out[] = ['word', ')'];
+            }
+        }
+
+        return $out;
+    }
+
+    /**
+     * MySQL (and SQL Server) sort a NULL before every value of an ascending order and after every value of a descending
+     * one; Oracle sorts it last in an ascending order. Each item of an ORDER BY gets the NULLS FIRST or NULLS LAST that
+     * gives the order of MySQL, unless it states its own.
+     *
+     * @param list<array{0: string, 1: string, 2?: int}> $tokens
+     *
+     * @return list<array{0: string, 1: string, 2?: int}>
+     */
+    private static function adaptOracleNullOrder(array $tokens): array
+    {
+        $stop = ['LIMIT', 'UNION', 'INTERSECT', 'EXCEPT', 'MINUS', 'FETCH', 'OFFSET', 'FOR'];
+        $count = \count($tokens);
+        $inserts = [];
+
+        for ($i = 0; $i < $count; ++$i) {
+            if ('word' !== $tokens[$i][0] || 'ORDER' !== strtoupper($tokens[$i][1])) {
+                continue;
+            }
+            $by = self::significantAfter($tokens, $i);
+            if (null === $by || 'BY' !== strtoupper($tokens[$by][1])) {
+                continue;
+            }
+
+            $depth = 0;
+            $itemStart = $by + 1;
+            for ($j = $by + 1; $j <= $count; ++$j) {
+                $text = $j < $count ? $tokens[$j][1] : '';
+                if ($j < $count && 0 === $depth && ',' === $text) {
+                    self::markNullOrder($tokens, $itemStart, $j, $inserts);
+                    $itemStart = $j + 1;
+
+                    continue;
+                }
+                if (
+                    $j === $count
+                    || (0 === $depth && ')' === $text)
+                    || (0 === $depth && 'word' === $tokens[$j][0] && \in_array(strtoupper(strtok(ltrim($text).' ', ' ') ?: ''), $stop, true))
+                ) {
+                    self::markNullOrder($tokens, $itemStart, $j, $inserts);
+
+                    break;
+                }
+                if ('(' === $text) {
+                    ++$depth;
+                } elseif (')' === $text) {
+                    --$depth;
+                }
+            }
+        }
+
+        if ([] === $inserts) {
+            return $tokens;
+        }
+
+        $out = [];
+        foreach ($tokens as $index => $token) {
+            $out[] = $token;
+            if (isset($inserts[$index])) {
+                $out[] = ['word', $inserts[$index]];
+            }
+        }
+
+        return $out;
+    }
+
+    /**
+     * @param list<array{0: string, 1: string, 2?: int}> $tokens
+     * @param array<int, string>                         $inserts the text that follows the token of that index
+     */
+    private static function markNullOrder(array $tokens, int $start, int $end, array &$inserts): void
+    {
+        $last = null;
+        for ($k = $start; $k < $end; ++$k) {
+            if (\in_array($tokens[$k][0], ['space', 'comment'], true)) {
+                continue;
+            }
+            if ('word' === $tokens[$k][0] && 'NULLS' === strtoupper($tokens[$k][1])) {
+                return;
+            }
+            $last = $k;
+        }
+        if (null === $last) {
+            return;
+        }
+        $inserts[$last] = 'word' === $tokens[$last][0] && 'DESC' === strtoupper($tokens[$last][1]) ? ' NULLS LAST' : ' NULLS FIRST';
+    }
+
+    /**
+     * MySQL accepts the same column twice in an ORDER BY, SQL Server refuses it: the repeats change nothing, so they go.
+     *
+     * @param list<array{0: string, 1: string, 2?: int}> $tokens
+     *
+     * @return list<array{0: string, 1: string, 2?: int}>
+     */
+    private static function dedupeOrderBy(array $tokens): array
+    {
+        $stop = ['LIMIT', 'UNION', 'INTERSECT', 'EXCEPT', 'MINUS', 'FETCH', 'OFFSET', 'FOR'];
+        for ($i = 0; $i < \count($tokens); ++$i) {
+            if ('word' !== $tokens[$i][0] || 'ORDER' !== strtoupper($tokens[$i][1])) {
+                continue;
+            }
+            $by = self::significantAfter($tokens, $i);
+            if (null === $by || 'BY' !== strtoupper($tokens[$by][1])) {
+                continue;
+            }
+
+            $count = \count($tokens);
+            $end = $count;
+            $depth = 0;
+            for ($j = $by + 1; $j < $count; ++$j) {
+                $text = $tokens[$j][1];
+                if ('(' === $text) {
+                    ++$depth;
+                } elseif (')' === $text) {
+                    if (0 === $depth) {
+                        $end = $j;
+
+                        break;
+                    }
+                    --$depth;
+                } elseif (0 === $depth && 'word' === $tokens[$j][0] && \in_array(strtoupper($text), $stop, true)) {
+                    $end = $j;
+
+                    break;
+                }
+            }
+
+            $items = self::splitItems($tokens, $by + 1, $end);
+            $kept = [];
+            $seen = [];
+            foreach ($items as $item) {
+                $sig = self::significant($item);
+                $expression = self::firstSignificant($item, \count($sig));
+                if ([] !== $sig && \in_array(strtoupper($sig[\count($sig) - 1][1]), ['ASC', 'DESC'], true)) {
+                    $expression = self::firstSignificant($item, \count($sig) - 1);
+                }
+                $key = self::normalize($expression);
+                if ('' !== $key && isset($seen[$key])) {
+                    continue;
+                }
+                $seen[$key] = true;
+                $kept[] = self::firstSignificant($item, \count($sig));
+            }
+            if (\count($kept) === \count($items)) {
+                $i = $by;
+
+                continue;
+            }
+
+            $list = [['space', ' ']];
+            foreach ($kept as $n => $item) {
+                if ($n > 0) {
+                    $list[] = ['punct', ','];
+                    $list[] = ['space', ' '];
+                }
+                foreach ($item as $token) {
+                    $list[] = $token;
+                }
+            }
+            $tail = \array_slice($tokens, $end);
+            if ([] !== $tail && 'word' === $tail[0][0]) {
+                $list[] = ['space', ' '];
+            }
+            $tokens = array_merge(\array_slice($tokens, 0, $by + 1), $list, $tail);
+            $i = $by;
+        }
+
+        return $tokens;
+    }
+
+    /**
+     * MySQL accepts a SELECT list (and an ORDER BY) with columns that are not in the GROUP BY, and a select alias in
+     * the GROUP BY: the legacy code relies on both. SQL Server and Oracle refuse them. A column that is left out of
+     * the GROUP BY is, in those queries, one that follows from the grouped columns (they group on the primary key),
+     * so adding it does not change the groups.
+     *
+     * Left alone, and failing as before: an expression with a parameter or a subquery (it would have to be repeated,
+     * and a repeated parameter is a different parameter), a "table.*", and an aggregate.
+     *
+     * @param list<array{0: string, 1: string, 2?: int}> $tokens
+     *
+     * @return list<array{0: string, 1: string, 2?: int}>
+     */
+    private static function completeGroupBy(array $tokens, bool $oracle): array
+    {
+        for ($i = 0; $i < \count($tokens); ++$i) {
+            if ('word' !== $tokens[$i][0] || 'GROUP' !== strtoupper($tokens[$i][1])) {
+                continue;
+            }
+            $by = self::significantAfter($tokens, $i);
+            if (null === $by || 'BY' !== strtoupper($tokens[$by][1])) {
+                continue;
+            }
+
+            $rebuilt = self::completeGroupByAt($tokens, $by, $oracle);
+            if (null !== $rebuilt) {
+                $tokens = $rebuilt;
+            }
+            $i = $by;
+        }
+
+        return $tokens;
+    }
+
+    /**
+     * @param list<array{0: string, 1: string, 2?: int}> $tokens
+     *
+     * @return list<array{0: string, 1: string, 2?: int}>|null null when there is nothing to change
+     */
+    private static function completeGroupByAt(array $tokens, int $by, bool $oracle): ?array
+    {
+        $count = \count($tokens);
+
+        // The SELECT of this block: the nearest one before the GROUP BY on the same parenthesis level.
+        $select = null;
+        $depth = 0;
+        for ($j = $by - 1; $j >= 0; --$j) {
+            $text = $tokens[$j][1];
+            if (')' === $text) {
+                ++$depth;
+            } elseif ('(' === $text) {
+                if (0 === $depth) {
+                    return null;
+                }
+                --$depth;
+            } elseif (0 === $depth && 'word' === $tokens[$j][0] && 'SELECT' === strtoupper($text)) {
+                $select = $j;
+
+                break;
+            }
+        }
+        if (null === $select) {
+            return null;
+        }
+
+        // Its FROM, and the end of the GROUP BY list.
+        $from = null;
+        $depth = 0;
+        for ($j = $select + 1; $j < $by; ++$j) {
+            $text = $tokens[$j][1];
+            if ('(' === $text) {
+                ++$depth;
+            } elseif (')' === $text) {
+                --$depth;
+            } elseif (0 === $depth && 'word' === $tokens[$j][0] && 'FROM' === strtoupper($text)) {
+                $from = $j;
+
+                break;
+            }
+        }
+        if (null === $from) {
+            return null;
+        }
+
+        $stop = ['HAVING', 'ORDER', 'LIMIT', 'UNION', 'INTERSECT', 'EXCEPT', 'MINUS', 'FETCH', 'OFFSET', 'FOR'];
+        $groupEnd = $count;
+        $depth = 0;
+        for ($j = $by + 1; $j < $count; ++$j) {
+            $text = $tokens[$j][1];
+            if ('(' === $text) {
+                ++$depth;
+            } elseif (')' === $text) {
+                if (0 === $depth) {
+                    $groupEnd = $j;
+
+                    break;
+                }
+                --$depth;
+            } elseif (0 === $depth && 'word' === $tokens[$j][0] && \in_array(strtoupper($text), $stop, true)) {
+                $groupEnd = $j;
+
+                break;
+            } elseif ('word' === $tokens[$j][0] && 'ROLLUP' === strtoupper($text)) {
+                return null;
+            }
+        }
+
+        // The ORDER BY of the block, if any.
+        $orderStart = null;
+        $orderEnd = $count;
+        $depth = 0;
+        $isOrder = false;
+        for ($j = $groupEnd; $j < $count; ++$j) {
+            $text = $tokens[$j][1];
+            $upper = strtoupper($text);
+            if ('(' === $text) {
+                ++$depth;
+            } elseif (')' === $text) {
+                if (0 === $depth) {
+                    $orderEnd = $j;
+
+                    break;
+                }
+                --$depth;
+            } elseif (0 === $depth && 'word' === $tokens[$j][0]) {
+                if (!$isOrder && 'ORDER' === $upper) {
+                    $next = self::significantAfter($tokens, $j);
+                    if (null !== $next && 'BY' === strtoupper($tokens[$next][1])) {
+                        $isOrder = true;
+                        $orderStart = $next + 1;
+                    }
+                } elseif ($isOrder && \in_array($upper, ['LIMIT', 'UNION', 'INTERSECT', 'EXCEPT', 'MINUS', 'FETCH', 'OFFSET', 'FOR'], true)) {
+                    $orderEnd = $j;
+
+                    break;
+                } elseif (!$isOrder && \in_array($upper, ['LIMIT', 'UNION', 'INTERSECT', 'EXCEPT', 'MINUS', 'FETCH', 'OFFSET', 'FOR'], true)) {
+                    break;
+                }
+            }
+        }
+
+        // The select items, minus DISTINCT / ALL / TOP n.
+        $selectStart = $select + 1;
+        $first = self::significantAfter($tokens, $select);
+        if (null !== $first && \in_array(strtoupper($tokens[$first][1]), ['DISTINCT', 'ALL'], true)) {
+            $selectStart = $first + 1;
+        }
+        $selectItems = self::splitItems($tokens, $selectStart, $from);
+        $groupItems = self::splitItems($tokens, $by + 1, $groupEnd);
+        $orderItems = null === $orderStart ? [] : self::splitItems($tokens, $orderStart, $orderEnd);
+
+        // On Oracle the tables of the statement tell which columns are CLOB, and "SELECT s.* ... GROUP BY s.id" is written
+        // out: MySQL reads the other columns of s as following from the key, Oracle needs them listed.
+        $tables = [];
+        if ($oracle) {
+            $tables = self::statementTables($tokens);
+            $written = self::expandStarItems($selectItems, $tables);
+            if (null !== $written) {
+                $rebuilt = array_merge(\array_slice($tokens, 0, $selectStart), self::tokenize(implode(',', $written).' '), \array_slice($tokens, $from));
+
+                return self::completeGroupByAt($rebuilt, $by + \count($rebuilt) - \count($tokens), true);
+            }
+        }
+
+        // SELECT s.* ... GROUP BY s.id: MySQL reads the other columns of s as following from its key. SQL Server does not,
+        // and the grouping only removes the rows the joins repeat, which DISTINCT does.
+        if (!$oracle && 'HAVING' !== strtoupper((string) ($tokens[$groupEnd][1] ?? ''))) {
+            $collapsed = self::collapseStarGroupBy($tokens, $select, $selectStart, $by, $groupEnd, $selectItems, $groupItems, $orderItems);
+            if (null !== $collapsed) {
+                return $collapsed;
+            }
+        }
+
+        // Expression and alias of each select item.
+        $expressions = [];
+        $aliases = [];
+        $aliasTokens = [];
+        foreach ($selectItems as $n => $item) {
+            [$expression, $alias] = self::splitAlias($item);
+            $expressions[$n] = $expression;
+            $aliasTokens[$n] = $alias;
+            if (null !== $alias) {
+                $aliases[strtolower(trim($alias[1], '[]"`'))] = $n;
+            }
+        }
+
+        $changed = false;
+        $final = [];
+        $known = [];
+        foreach ($groupItems as $item) {
+            $sig = self::significant($item);
+            // GROUP BY alias, GROUP BY 2: the expression the item stands for.
+            if (1 === \count($sig)) {
+                $name = strtolower(trim($sig[0][1], '[]"`'));
+                $target = null;
+                if ('number' === $sig[0][0] && ctype_digit($sig[0][1]) && isset($selectItems[(int) $sig[0][1] - 1])) {
+                    $target = (int) $sig[0][1] - 1;
+                } elseif (\in_array($sig[0][0], ['word', 'quoted'], true) && isset($aliases[$name])) {
+                    $target = $aliases[$name];
+                }
+                if (null !== $target && self::isGroupable($expressions[$target], $oracle, $tables) && self::normalize($expressions[$target]) !== $name) {
+                    $item = $expressions[$target];
+                    $changed = true;
+                }
+            }
+            $final[] = $item;
+            $known[self::normalize($item)] = true;
+        }
+
+        foreach ($expressions as $expression) {
+            if (self::isGroupable($expression, $oracle, $tables) && !isset($known[self::normalize($expression)])) {
+                $final[] = $expression;
+                $known[self::normalize($expression)] = true;
+                $changed = true;
+            }
+        }
+        // The name of each select item that is a plain column (t.col or col): an unqualified ORDER BY on that name is the
+        // item of the select list, which is grouped under its qualified name (the unqualified one can be ambiguous).
+        $columnNames = [];
+        foreach ($expressions as $expression) {
+            $sig = self::significant($expression);
+            $count = \count($sig);
+            if ((1 === $count && 'word' === $sig[0][0]) || (3 === $count && 'word' === $sig[0][0] && '.' === $sig[1][1] && \in_array($sig[2][0], ['word', 'quoted'], true))) {
+                $columnNames[strtolower(trim($sig[$count - 1][1], '[]"`'))] = true;
+            }
+        }
+        foreach ($orderItems as $item) {
+            $sig = self::significant($item);
+            $expression = self::firstSignificant($item, \count($sig));
+            if ([] !== $sig && \in_array(strtoupper($sig[\count($sig) - 1][1]), ['ASC', 'DESC'], true)) {
+                $expression = self::firstSignificant($item, \count($sig) - 1);
+                array_pop($sig);
+            }
+            if (1 === \count($sig) && ('number' === $sig[0][0] || isset($aliases[strtolower(trim($sig[0][1], '[]"`'))]) || isset($columnNames[strtolower(trim($sig[0][1], '[]"`'))]))) {
+                continue;
+            }
+            if (self::isGroupable($expression, $oracle, $tables) && !isset($known[self::normalize($expression)])) {
+                $final[] = $expression;
+                $known[self::normalize($expression)] = true;
+                $changed = true;
+            }
+        }
+
+        // A CLOB column of the select list cannot be grouped, and Oracle does not read it as following from the key:
+        // its value is the one of the group, which MIN() of its first 4000 characters gives back as a CLOB.
+        $wrapped = [];
+        if ($oracle) {
+            foreach ($expressions as $n => $expression) {
+                $sig = self::significant($expression);
+                $count = \count($sig);
+                $isReference = (1 === $count && 'word' === $sig[0][0])
+                    || (3 === $count && 'word' === $sig[0][0] && '.' === $sig[1][1] && 'word' === $sig[2][0]);
+                if ($isReference && self::referenceIsClob($sig, $tables) && !isset($known[self::normalize($expression)])) {
+                    $wrapped[$n] = $sig[$count - 1][1];
+                }
+            }
+        }
+
+        if (!$changed && [] === $wrapped) {
+            return null;
+        }
+
+        $list = [['space', ' ']];
+        foreach ($final as $n => $item) {
+            if ($n > 0) {
+                $list[] = ['punct', ','];
+                $list[] = ['space', ' '];
+            }
+            foreach (self::significantRun($item) as $token) {
+                $list[] = $token;
+            }
+        }
+        $tail = \array_slice($tokens, $groupEnd);
+        if ([] !== $tail && 'word' === $tail[0][0]) {
+            $list[] = ['space', ' '];
+        }
+
+        if ([] === $wrapped) {
+            return array_merge(\array_slice($tokens, 0, $by + 1), $list, $tail);
+        }
+
+        $newSelect = [];
+        foreach ($selectItems as $n => $item) {
+            if ($n > 0) {
+                $newSelect[] = ['punct', ','];
+            }
+            if (!isset($wrapped[$n])) {
+                foreach ($item as $token) {
+                    $newSelect[] = $token;
+                }
+
+                continue;
+            }
+            $newSelect[] = ['space', ' '];
+            $newSelect[] = ['word', 'TO_CLOB(MIN(DBMS_LOB.SUBSTR('];
+            foreach (self::significantRun($expressions[$n]) as $token) {
+                $newSelect[] = $token;
+            }
+            $newSelect[] = ['word', ', 4000, 1))) AS '];
+            $newSelect[] = ['word', null !== $aliasTokens[$n] ? $aliasTokens[$n][1] : $wrapped[$n]];
+            $newSelect[] = ['space', ' '];
+        }
+
+        return array_merge(
+            \array_slice($tokens, 0, $selectStart),
+            $newSelect,
+            \array_slice($tokens, $from, $by + 1 - $from),
+            $list,
+            $tail
+        );
+    }
+
+    /**
+     * @param list<array{0: string, 1: string, 2?: int}>       $tokens
+     * @param list<list<array{0: string, 1: string, 2?: int}>> $selectItems
+     * @param list<list<array{0: string, 1: string, 2?: int}>> $groupItems
+     * @param list<list<array{0: string, 1: string, 2?: int}>> $orderItems
+     *
+     * @return list<array{0: string, 1: string, 2?: int}>|null
+     */
+    private static function collapseStarGroupBy(array $tokens, int $select, int $selectStart, int $by, int $groupEnd, array $selectItems, array $groupItems, array $orderItems): ?array
+    {
+        if (1 !== \count($selectItems) || 1 !== \count($groupItems)) {
+            return null;
+        }
+        $star = self::normalize(self::firstSignificant($selectItems[0], \count(self::significant($selectItems[0]))));
+        if (1 !== preg_match('/\A([a-z0-9_\[\]"]+)\.\*\z/i', $star, $m)) {
+            return null;
+        }
+        $alias = strtolower($m[1]);
+        $group = strtolower(self::normalize(self::firstSignificant($groupItems[0], \count(self::significant($groupItems[0])))));
+        if ($group !== $alias.'.id' && $group !== $alias.'.iid') {
+            return null;
+        }
+        foreach ($orderItems as $item) {
+            $sig = self::significant($item);
+            if ([] === $sig || !str_starts_with(strtolower(self::normalize($item)), $alias.'.')) {
+                return null;
+            }
+        }
+
+        $groupStart = self::significantBefore($tokens, $by);
+        if (null === $groupStart) {
+            return null;
+        }
+        $head = \array_slice($tokens, 0, $selectStart);
+        $hasDistinct = $selectStart > $select + 1;
+        if (!$hasDistinct) {
+            $head[] = ['space', ' '];
+            $head[] = ['word', 'DISTINCT'];
+        }
+        $tail = \array_slice($tokens, $groupEnd);
+        $selectList = \array_slice($tokens, $selectStart, $groupStart - $selectStart);
+
+        return array_merge($head, $selectList, [] !== $tail ? [['space', ' ']] : [], $tail);
+    }
+
+    /**
+     * The items of a comma separated list, at the parenthesis level of its start.
+     *
+     * @param list<array{0: string, 1: string, 2?: int}> $tokens
+     *
+     * @return list<list<array{0: string, 1: string, 2?: int}>>
+     */
+    private static function splitItems(array $tokens, int $start, int $end): array
+    {
+        $items = [];
+        $current = [];
+        $depth = 0;
+        for ($j = $start; $j < $end; ++$j) {
+            $text = $tokens[$j][1];
+            if ('(' === $text) {
+                ++$depth;
+            } elseif (')' === $text) {
+                --$depth;
+            }
+            if (0 === $depth && ',' === $text && 'punct' === $tokens[$j][0]) {
+                $items[] = $current;
+                $current = [];
+
+                continue;
+            }
+            $current[] = $tokens[$j];
+        }
+        $items[] = $current;
+
+        return $items;
+    }
+
+    /**
+     * @param list<array{0: string, 1: string, 2?: int}> $item
+     *
+     * @return list<array{0: string, 1: string, 2?: int}>
+     */
+    private static function significant(array $item): array
+    {
+        return array_values(array_filter($item, static fn (array $token): bool => !\in_array($token[0], ['space', 'comment'], true)));
+    }
+
+    /**
+     * The tokens of an item without the comments, the spaces between them kept as one space.
+     *
+     * @param list<array{0: string, 1: string, 2?: int}> $item
+     *
+     * @return list<array{0: string, 1: string, 2?: int}>
+     */
+    private static function significantRun(array $item): array
+    {
+        $run = [];
+        foreach ($item as $token) {
+            if ('comment' === $token[0]) {
+                continue;
+            }
+            if ('space' === $token[0]) {
+                if ([] !== $run) {
+                    $run[] = ['space', ' '];
+                }
+
+                continue;
+            }
+            $run[] = $token;
+        }
+        while ([] !== $run && 'space' === $run[\count($run) - 1][0]) {
+            array_pop($run);
+        }
+
+        return $run;
+    }
+
+    /**
+     * @param list<array{0: string, 1: string, 2?: int}> $item
+     */
+    private static function normalize(array $item): string
+    {
+        $text = '';
+        foreach (self::significant($item) as $token) {
+            $text .= strtolower(str_replace(['[', ']', '"', '`'], '', $token[1]));
+        }
+
+        return $text;
+    }
+
+    /**
+     * Splits "expression AS alias" (or "expression alias").
+     *
+     * @param list<array{0: string, 1: string, 2?: int}> $item
+     *
+     * @return array{0: list<array{0: string, 1: string, 2?: int}>, 1: array{0: string, 1: string, 2?: int}|null}
+     */
+    private static function splitAlias(array $item): array
+    {
+        $sig = self::significant($item);
+        $count = \count($sig);
+        if ($count >= 3 && 'AS' === strtoupper($sig[$count - 2][1]) && \in_array($sig[$count - 1][0], ['word', 'quoted'], true)) {
+            return [self::firstSignificant($item, $count - 2), $sig[$count - 1]];
+        }
+        if ($count >= 2
+            && \in_array($sig[$count - 1][0], ['word', 'quoted'], true)
+            && !\in_array(strtoupper($sig[$count - 1][1]), ['END', 'NULL', 'TRUE', 'FALSE', 'ASC', 'DESC'], true)
+            && (\in_array($sig[$count - 2][0], ['word', 'quoted', 'number', 'string'], true) || ')' === $sig[$count - 2][1])
+            && !\in_array(strtoupper($sig[$count - 2][1]), ['AND', 'OR', 'NOT', 'IS', 'IN', 'LIKE', 'THEN', 'ELSE', 'WHEN', 'CASE', 'BETWEEN', 'DISTINCT', 'BY'], true)) {
+            return [self::firstSignificant($item, $count - 1), $sig[$count - 1]];
+        }
+
+        return [self::firstSignificant($item, $count), null];
+    }
+
+    /**
+     * The tokens of an item up to its $keep-th token that is not a space or a comment.
+     *
+     * @param list<array{0: string, 1: string, 2?: int}> $item
+     *
+     * @return list<array{0: string, 1: string, 2?: int}>
+     */
+    private static function firstSignificant(array $item, int $keep): array
+    {
+        $result = [];
+        $seen = 0;
+        foreach ($item as $token) {
+            if (!\in_array($token[0], ['space', 'comment'], true)) {
+                if ($seen === $keep) {
+                    break;
+                }
+                ++$seen;
+            }
+            if ([] === $result && \in_array($token[0], ['space', 'comment'], true)) {
+                continue;
+            }
+            $result[] = $token;
+        }
+        while ([] !== $result && \in_array($result[\count($result) - 1][0], ['space', 'comment'], true)) {
+            array_pop($result);
+        }
+
+        return $result;
+    }
+
+    /**
+     * Whether $expression can be added to a GROUP BY: it has a column, and no aggregate, subquery, window,
+     * parameter, star, or (for Oracle) text column.
+     *
+     * @param list<array{0: string, 1: string, 2?: int}>  $expression
+     * @param array<string, array{0: ?string, 1: string}> $tables     the tables of the statement, which tell whether a column is a CLOB (Oracle)
+     */
+    private static function isGroupable(array $expression, bool $oracle, array $tables = []): bool
+    {
+        $sig = self::significant($expression);
+        if ([] === $sig) {
+            return false;
+        }
+
+        $aggregates = ['COUNT', 'SUM', 'MIN', 'MAX', 'AVG', 'GROUP_CONCAT', 'STRING_AGG', 'LISTAGG', 'STDEV', 'STDEVP', 'VAR', 'VARP', 'COUNT_BIG', 'GROUPING'];
+        $notColumns = ['CASE', 'WHEN', 'THEN', 'ELSE', 'END', 'AND', 'OR', 'NOT', 'IN', 'IS', 'NULL', 'LIKE', 'AS', 'CAST', 'DISTINCT', 'BETWEEN', 'TRUE', 'FALSE', 'INTERVAL', 'CHAR', 'INT', 'INTEGER', 'DATE', 'DATETIME', 'DECIMAL', 'SIGNED', 'UNSIGNED', 'VARCHAR', 'NVARCHAR', 'FLOAT', 'BIGINT'];
+        $column = false;
+        foreach ($sig as $n => $token) {
+            $upper = strtoupper($token[1]);
+            $next = $sig[$n + 1][1] ?? '';
+            if ('param' === $token[0] || '*' === $token[1]) {
+                return false;
+            }
+            if ('word' === $token[0] && ('SELECT' === $upper || 'OVER' === $upper || (\in_array($upper, $aggregates, true) && '(' === $next))) {
+                return false;
+            }
+            if ($oracle && \in_array($token[0], ['word', 'quoted'], true) && self::isOracleClobName($token[1]) && self::tokenIsClob($sig, $n, $tables)) {
+                return false;
+            }
+            if (\in_array($token[0], ['word', 'quoted'], true) && '(' !== $next && !('word' === $token[0] && \in_array($upper, $notColumns, true))) {
+                $column = true;
+            }
+        }
+
+        return $column;
     }
 
     /**

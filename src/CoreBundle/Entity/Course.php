@@ -316,7 +316,12 @@ class Course extends AbstractResource implements ResourceInterface, ResourceWith
     #[Groups(['course:read', 'course:write'])]
     #[ORM\Column(name: 'video_url', type: 'string', length: 255)]
     protected string $videoUrl;
-    #[Groups(['course:read', 'course:write'])]
+
+    /**
+     * Platform-wide featured status, an administrator decision — writable only by admins, see
+     * CourseSerializerContextBuilder.
+     */
+    #[Groups(['course:read', 'course:admin:write'])]
     #[ORM\Column(name: 'sticky', type: 'boolean')]
     protected bool $sticky;
     #[ORM\Column(name: 'disk_quota', type: 'integer', unique: false, nullable: true)]
@@ -366,9 +371,13 @@ class Course extends AbstractResource implements ResourceInterface, ResourceWith
     #[ORM\ManyToOne(targetEntity: Room::class)]
     #[ORM\JoinColumn(name: 'room_id', referencedColumnName: 'id')]
     protected ?Room $room;
+
+    /**
+     * Writable only by admins, see CourseSerializerContextBuilder.
+     */
     #[Groups([
         'course:read',
-        'course:write',
+        'course:admin:write',
         'course_catalogue:read',
     ])]
     #[ORM\Column(name: 'popularity', type: 'integer', nullable: false, options: ['default' => 0])]

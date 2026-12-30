@@ -7,6 +7,7 @@ use Chamilo\CoreBundle\Enums\ToolIcon;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\ExtraFieldFilter;
 use Chamilo\CoreBundle\Helpers\GridFilter;
+use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
 use Chamilo\CourseBundle\Entity\CQuizCategory;
 use ChamiloSession as Session;
 
@@ -151,6 +152,7 @@ if (in_array($action, [
         'get_exercise_progress',
         'get_session_access_overview',
         'get_survey_overview',
+        'get_exercise_grade',
     ], true)
     && !api_is_platform_admin()
 ) {
@@ -195,6 +197,7 @@ function reportScopeIsConsistent(string $action, $sessionId, $courseId, $surveyI
         'get_exercise_progress',
         'get_session_access_overview',
         'get_survey_overview',
+        'get_exercise_grade',
     ];
     if (!in_array($action, $reportActions, true)) {
         return true;
@@ -348,8 +351,22 @@ function getExamResultsGridConditions(): array
         'group_operator' => $groupOperator,
         'search_filter' => $searchFilter,
     ];
+    // An HRM with no actual teaching relationship to the current course/session (the student_boss
+    // and session_admin branches of api_is_allowed_to_edit()'s OR-chain are handled the same way by
+    // their own callers) must only ever read their own followed learners' attempts, never every
+    // learner in the course: scope the query to that set, and ignore/empty-out an out-of-set
+    // filter_by_user instead of trusting it blindly.
+    $isScopedHrm = api_is_hrm()
+        && !Container::$container->get(IsAllowedToEditHelper::class)->check(tutor: true, coach: true, sessionCoach: true);
+    if ($isScopedHrm) {
+        $followedUserIds = array_map('intval', UserManager::get_users_followed_by_hrm(api_get_user_id(), 0, true, true));
+        $conditions['user_id_in'] = !empty($followedUserIds) ? $followedUserIds : [0];
+    }
     if (!empty($_GET['filter_by_user'])) {
-        $conditions['user_id'] = (int) $_GET['filter_by_user'];
+        $requestedUserId = (int) $_GET['filter_by_user'];
+        if (!$isScopedHrm || in_array($requestedUserId, $conditions['user_id_in'], true)) {
+            $conditions['user_id'] = $requestedUserId;
+        }
     }
     if (!empty($_GET['group_id_in_toolbar'])) {
         $conditions['group_id'] = (int) $_GET['group_id_in_toolbar'];
@@ -864,9 +881,10 @@ switch ($action) {
         );
         break;
     case 'get_group_reporting':
-        $course_id = isset($_REQUEST['course_id']) ? $_REQUEST['course_id'] : null;
+        // The access check above was made for the current course and session.
+        $course_id = api_get_course_int_id();
         $group_id = isset($_REQUEST['gidReq']) ? $_REQUEST['gidReq'] : null;
-        $sessionId = isset($_REQUEST['session_id']) ? $_REQUEST['session_id'] : null;
+        $sessionId = api_get_session_id();
         $count = Tracking::get_group_reporting(
             $course_id,
             $sessionId,
@@ -1383,10 +1401,6 @@ if ($start < 0) {
     $start = 0;
 }
 
-//4. Deleting an element if the user wants to
-if (isset($_REQUEST['oper']) && 'del' == $_REQUEST['oper']) {
-    $obj->delete($_REQUEST['id']);
-}
 
 $is_allowedToEdit = api_is_allowed_to_edit(null, true) || api_is_allowed_to_edit(true) || api_is_hrm();
 
@@ -1938,7 +1952,7 @@ switch ($action) {
         break;
     case 'get_exercise_results':
         $is_allowedToEdit = api_is_allowed_to_edit(null, true) ||
-            api_is_hrm() ||
+            api_is_hrm_of_course() ||
             api_is_student_boss() ||
             api_is_session_admin();
         if ($is_allowedToEdit || api_is_student_boss()) {

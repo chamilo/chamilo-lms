@@ -24,7 +24,7 @@
             <h3 class="mb-1 text-xl font-semibold text-gray-90">
                 {{ 'UrlMeetingToShare'|get_plugin_lang('BBBPlugin') }}
             </h3>
-            <p class="mb-0 text-body-2 text-gray-50">
+            <p class="mb-0 text-body-2 text-gray-90">
                 {{ 'Share the conference link with allowed participants.'|get_plugin_lang('BBBPlugin') }}
             </p>
         </div>
@@ -51,7 +51,7 @@
 
     <section class="rounded-2xl border border-gray-25 bg-support-2 p-5 shadow-sm">
         <div class="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
-            <div class="inline-flex items-center gap-2 rounded-full bg-warning/10 px-3 py-1 text-caption font-semibold text-warning">
+            <div class="inline-flex items-center gap-2 rounded-full bg-support-1 px-3 py-1 text-caption font-semibold text-gray-90">
                 <span>{{ 'XUsersOnLine'|get_plugin_lang('BBBPlugin')|format(users_online) }}</span>
             </div>
 
@@ -64,7 +64,7 @@
                 {% endif %}
             </p>
             {% elseif max_users_limit > 0 %}
-            <p class="mb-0 text-body-2 text-gray-50">
+            <p class="mb-0 text-body-2 text-gray-90">
                 {{ 'MaxXUsersWarning'|get_plugin_lang('BBBPlugin')|format(max_users_limit) }}
             </p>
             {% endif %}
@@ -77,7 +77,7 @@
                 <h2 class="mb-1 text-2xl font-semibold text-gray-90">
                     {{ 'RecordList'|get_plugin_lang('BBBPlugin') }}
                 </h2>
-                <p class="mb-0 text-body-2 text-gray-50">
+                <p class="mb-0 text-body-2 text-gray-90">
                     {{ 'Review meetings, recordings and available actions.'|get_plugin_lang('BBBPlugin') }}
                 </p>
             </div>
@@ -92,17 +92,17 @@
                 <table class="min-w-full divide-y divide-gray-25">
                     <thead class="bg-support-2">
                     <tr>
-                        <th class="px-4 py-3 text-start text-caption font-semibold uppercase tracking-wide text-gray-50">
+                        <th class="px-4 py-3 text-start text-caption font-semibold uppercase tracking-wide text-gray-90">
                             {{ 'CreatedAt'|get_plugin_lang('BBBPlugin') }}
                         </th>
-                        <th class="px-4 py-3 text-start text-caption font-semibold uppercase tracking-wide text-gray-50">
+                        <th class="px-4 py-3 text-start text-caption font-semibold uppercase tracking-wide text-gray-90">
                             {{ 'Status'|get_lang }}
                         </th>
-                        <th class="px-4 py-3 text-start text-caption font-semibold uppercase tracking-wide text-gray-50">
+                        <th class="px-4 py-3 text-start text-caption font-semibold uppercase tracking-wide text-gray-90">
                             {{ 'Records'|get_plugin_lang('BBBPlugin') }}
                         </th>
                         {% if allow_to_edit %}
-                        <th class="px-4 py-3 text-start text-caption font-semibold uppercase tracking-wide text-gray-50">
+                        <th class="px-4 py-3 text-start text-caption font-semibold uppercase tracking-wide text-gray-90">
                             {{ 'Actions'|get_lang }}
                         </th>
                         {% endif %}
@@ -111,16 +111,16 @@
                     <tbody class="divide-y divide-gray-20">
                     {% for meeting in meetings %}
                     <tr class="transition hover:bg-gray-15">
-                        <td class="px-4 py-4 align-top text-body-2 {% if meeting.visibility == 0 %}text-gray-50{% else %}text-gray-90{% endif %}">
+                        <td class="px-4 py-4 align-top text-body-2 {% if meeting.visibility == 0 %}text-gray-90{% else %}text-gray-90{% endif %}">
                             <div class="font-medium">{{ meeting.created_at }}</div>
                         </td>
                         <td class="px-4 py-4 align-top text-body-2 text-gray-90">
                             {% if meeting.status == 1 %}
-                            <span class="inline-flex items-center rounded-full bg-success/10 px-3 py-1 text-caption font-semibold text-success">
+                            <span class="badge badge--success">
                                                     {{ 'MeetingOpened'|get_plugin_lang('BBBPlugin') }}
                                                 </span>
                             {% else %}
-                            <span class="inline-flex items-center rounded-full bg-info/10 px-3 py-1 text-caption font-semibold text-info">
+                            <span class="badge badge--info">
                                                     {{ 'MeetingClosed'|get_plugin_lang('BBBPlugin') }}
                                                 </span>
                             {% endif %}
@@ -138,15 +138,15 @@
                                 {% endfor %}
                             </div>
                             {% else %}
-                            <span class="text-gray-50">
+                            <span class="text-gray-90">
                                                         {{ 'NoRecording'|get_plugin_lang('BBBPlugin') }}
                                                     </span>
                             {% endif %}
                             {% else %}
                             {% if showLinks %}
-                            <span class="text-gray-50">{{ showLinks }}</span>
+                            <span class="text-gray-90">{{ showLinks }}</span>
                             {% else %}
-                            <span class="text-gray-50">
+                            <span class="text-gray-90">
                                                         {{ 'NoRecording'|get_plugin_lang('BBBPlugin') }}
                                                     </span>
                             {% endif %}
@@ -188,19 +188,19 @@
             <p class="mb-0 text-body-1 font-medium text-gray-90">
                 {{ 'No recording'|get_plugin_lang('BBBPlugin') }}
             </p>
-            <p class="mt-2 text-body-2 text-gray-50">
+            <p class="mt-2 text-body-2 text-gray-90">
                 {{ 'No meetings or recordings are available yet.'|get_plugin_lang('BBBPlugin') }}
             </p>
         </div>
         {% endif %}
     </section>
     {% else %}
-    <section class="rounded-2xl border border-danger/20 bg-danger/5 px-6 py-10 text-center shadow-sm">
+    <section class="alert alert-danger px-6 py-10 text-center">
         <div class="mx-auto max-w-2xl">
-            <h2 class="mb-3 text-2xl font-semibold text-danger">
+            <h2 class="mb-3 text-2xl font-semibold">
                 {{ 'ServerIsNotRunning'|get_plugin_lang('BBBPlugin') }}
             </h2>
-            <p class="mb-0 text-body-2 text-gray-90">
+            <p class="mb-0 text-body-2">
                 {{ 'Check the BigBlueButton server configuration and try again.'|get_plugin_lang('BBBPlugin') }}
             </p>
         </div>

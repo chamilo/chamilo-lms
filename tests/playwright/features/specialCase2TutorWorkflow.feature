@@ -34,9 +34,9 @@
 #   selector. The list also already holds 19+ real superiors on this box, so
 #   scrolling/guessing a row is not reliable either. "I assign the learner
 #   ... to the student's superior ..." (new step, common.steps.ts) exercises
-#   the exact same underlying action (tc_report.php's add_user), just reached
-#   by resolving the superior's id via find_users instead of that filter —
-#   see the step's own comment for the full reasoning.
+#   the exact same underlying action (the endpoint behind "Add learner"), just
+#   reached by resolving the superior's id via find_users instead of that
+#   filter — see the step's own comment for the full reasoning.
 #
 # NOT PORTED FROM THESE SCENARIOS, MATCHING THE SOURCE'S OWN SCOPE:
 # - The Behat source's own commented-out Videoconference/BBB check (its
@@ -128,13 +128,11 @@ Feature: Special case 2 — tutor workflow
     And I press "submit"
     And I wait for the page to be loaded
     Then I should not see an error
-    When I click the "i.mdi-pencil" element
+    When I click the ":is(a[href*='session_edit.php?page=resume_session.php'], a[href*='/admin/session-edit?id_session='])" element
     And I wait for the page to be loaded
-    And I press "Advanced settings"
-    And I select "vie-quotidienne" from "extra_domaine"
-    And I select "theme1" from the ajax select "extra_theme_fr"
-    And I press "Edit this session"
-    And I wait for the page to be loaded
+    And I press the multiselect option "vie-quotidienne" in "extra_domaine"
+    And I add the tag "theme1" in "extra_theme_fr"
+    And I save the session
     Then I should not see an error
 
     When I am on "/main/session/session_add.php"
@@ -150,13 +148,11 @@ Feature: Special case 2 — tutor workflow
     And I press "submit"
     And I wait for the page to be loaded
     Then I should not see an error
-    When I click the "i.mdi-pencil" element
+    When I click the ":is(a[href*='session_edit.php?page=resume_session.php'], a[href*='/admin/session-edit?id_session='])" element
     And I wait for the page to be loaded
-    And I press "Advanced settings"
-    And I select "vie-quotidienne" from "extra_domaine"
-    And I select "theme1" from the ajax select "extra_theme_fr"
-    And I press "Edit this session"
-    And I wait for the page to be loaded
+    And I press the multiselect option "vie-quotidienne" in "extra_domaine"
+    And I add the tag "theme1" in "extra_theme_fr"
+    And I save the session
     Then I should not see an error
 
     When I am on "/main/session/session_add.php"
@@ -172,13 +168,11 @@ Feature: Special case 2 — tutor workflow
     And I press "submit"
     And I wait for the page to be loaded
     Then I should not see an error
-    When I click the "i.mdi-pencil" element
+    When I click the ":is(a[href*='session_edit.php?page=resume_session.php'], a[href*='/admin/session-edit?id_session='])" element
     And I wait for the page to be loaded
-    And I press "Advanced settings"
-    And I select "vie-quotidienne" from "extra_domaine"
-    And I select "theme1" from the ajax select "extra_theme_fr"
-    And I press "Edit this session"
-    And I wait for the page to be loaded
+    And I press the multiselect option "vie-quotidienne" in "extra_domaine"
+    And I add the tag "theme1" in "extra_theme_fr"
+    And I save the session
     Then I should not see an error
 
     When I am on "/main/session/session_add.php"
@@ -194,13 +188,11 @@ Feature: Special case 2 — tutor workflow
     And I press "submit"
     And I wait for the page to be loaded
     Then I should not see an error
-    When I click the "i.mdi-pencil" element
+    When I click the ":is(a[href*='session_edit.php?page=resume_session.php'], a[href*='/admin/session-edit?id_session='])" element
     And I wait for the page to be loaded
-    And I press "Advanced settings"
-    And I select "vie-quotidienne" from "extra_domaine"
-    And I select "theme1" from the ajax select "extra_theme_fr"
-    And I press "Edit this session"
-    And I wait for the page to be loaded
+    And I press the multiselect option "vie-quotidienne" in "extra_domaine"
+    And I add the tag "theme1" in "extra_theme_fr"
+    And I save the session
     Then I should not see an error
 
     When I am on "/main/session/session_add.php"
@@ -216,13 +208,11 @@ Feature: Special case 2 — tutor workflow
     And I press "submit"
     And I wait for the page to be loaded
     Then I should not see an error
-    When I click the "i.mdi-pencil" element
+    When I click the ":is(a[href*='session_edit.php?page=resume_session.php'], a[href*='/admin/session-edit?id_session='])" element
     And I wait for the page to be loaded
-    And I press "Advanced settings"
-    And I select "vie-quotidienne" from "extra_domaine"
-    And I select "theme1" from the ajax select "extra_theme_fr"
-    And I press "Edit this session"
-    And I wait for the page to be loaded
+    And I press the multiselect option "vie-quotidienne" in "extra_domaine"
+    And I add the tag "theme1" in "extra_theme_fr"
+    And I save the session
     Then I should not see an error
 
   Scenario: Tuteur_fr opens diagnosis page and sends finalization message
@@ -368,9 +358,8 @@ Feature: Special case 2 — tutor workflow
     # only "tutor"/"tutors" ones throughout). Its own former filter-icon
     # step is likewise gone: Start/End date fields plus Search/Reset are
     # always visible now, no icon needed to reveal them.
-    When I am on "/main/my_space/index.php"
+    When I am on "/reporting/admin"
     And I wait for the page to be loaded
-    And I click the "i.mdi-star-outline" element
     And I wait for the page content to settle
     And I follow "General tutor planning"
     And I wait for the page to be loaded

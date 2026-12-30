@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Security;
 
+use Chamilo\CoreBundle\Exception\ActiveSessionException;
 use Chamilo\CoreBundle\Helpers\ForcedLoginRedirectHelper;
 use Chamilo\CoreBundle\Helpers\RequestExpectsJsonHelper;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -28,10 +29,14 @@ class AuthenticationEntryPoint implements AuthenticationEntryPointInterface
 
     public function start(Request $request, ?AuthenticationException $authException = null): Response
     {
+        $hasActiveSession = $authException instanceof ActiveSessionException;
+
         // Symfony's own text ("Full authentication is required...") has no translation anywhere.
         // The visitor is not logged in, so the request locale is the one LocaleSubscriber chose
         // for anonymous visitors: the platform language, or the browser's when allowed.
-        $message = $this->translator->trans('Please try to login again using the form below');
+        $message = $this->translator->trans(
+            $hasActiveSession ? $authException->getMessageKey() : 'Please try to login again using the form below'
+        );
 
         // XHR/JSON consumers get a status code they can act on. Redirecting them
         // would answer 200 with the login page, which they cannot tell apart from
@@ -44,8 +49,9 @@ class AuthenticationEntryPoint implements AuthenticationEntryPointInterface
         }
 
         // A provider with force_redirect owns the sign-in, so the visitor goes straight
-        // there. No flash either: the next page belongs to the provider.
-        $forcedRedirectUrl = $this->forcedLoginRedirectHelper->resolveRedirectUrl($request);
+        // there. No flash either: the next page belongs to the provider. Not after a login that
+        // another active session blocked: the provider would repeat it, in a loop.
+        $forcedRedirectUrl = $hasActiveSession ? null : $this->forcedLoginRedirectHelper->resolveRedirectUrl($request);
 
         if (null !== $forcedRedirectUrl) {
             return new RedirectResponse($forcedRedirectUrl);
@@ -57,6 +63,9 @@ class AuthenticationEntryPoint implements AuthenticationEntryPointInterface
             $session->getFlashBag()->add('error', $message);
         }
 
-        return new RedirectResponse($this->urlGenerator->generate('login'));
+        return new RedirectResponse($this->urlGenerator->generate(
+            'login',
+            $hasActiveSession ? [ForcedLoginRedirectHelper::ESCAPE_PARAMETER => 1] : []
+        ));
     }
 }

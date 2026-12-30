@@ -10,6 +10,7 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Security\PasswordPolicyValidator;
 use Chamilo\CoreBundle\Security\TwoFactor\TotpSecretCipher;
 use Chamilo\CoreBundle\Security\TwoFactor\TotpVerifier;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
@@ -33,6 +34,7 @@ class ChangePasswordType extends AbstractType
         private readonly PasswordPolicyValidator $passwordPolicyValidator,
         private readonly TotpSecretCipher $totpSecretCipher,
         private readonly TotpVerifier $totpVerifier,
+        private readonly SettingsManager $settingsManager,
     ) {}
 
     public function buildForm(FormBuilderInterface $builder, array $options): void
@@ -88,7 +90,7 @@ class ChangePasswordType extends AbstractType
                 ? $form->get('confirm2FACode')->getData()
                 : null;
             $passwordHasher = $form->getConfig()->getOption('password_hasher');
-            $checkPasswordRequirements = 'true' === api_get_setting('security.check_password', true);
+            $checkPasswordRequirements = 'true' === $this->settingsManager->getDecodedSetting('security.check_password');
 
             // Validate current password and confirmation if user wants to update password
             if ('' !== $newPassword || '' !== $confirmPassword) {

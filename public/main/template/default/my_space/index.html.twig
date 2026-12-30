@@ -14,7 +14,7 @@
             </section>
 
             <header class="page-header flex items-center justify-between">
-                <h4 class="text-2xl font-semibold text-gray-900">
+                <h4 class="text-2xl font-semibold text-gray-90">
                     {{ 'Overview' | trans }}
                 </h4>
             </header>
@@ -24,10 +24,10 @@
                 <div class="content bg-white rounded-2xl shadow-sm border border-gray-20 p-4 flex flex-col items-center text-center hover:shadow-md transition-shadow">
                     <div class="flex items-center justify-center gap-3 text-primary">
                         {{ 'ToolIcon::GROUP'|mdi_icon(48) }}
-                        <span class="text-3xl font-semibold text-gray-900">{{ students }}</span>
+                        <span class="text-3xl font-semibold text-gray-90">{{ students }}</span>
                     </div>
-                    <div class="card-title mt-2 text-sm text-gray-500">
-                        <a href="/reporting/learners?returnTo=global-reporting-overview" class="font-medium text-gray-900 hover:text-primary underline">
+                    <div class="card-title mt-2 text-sm text-gray-90">
+                        <a href="/reporting/learners?returnTo=global-reporting-overview" class="font-medium text-gray-90 hover:text-primary underline">
                             {{ 'Followed students' | trans }}
                         </a>
                     </div>
@@ -36,10 +36,10 @@
                 <div class="content bg-white rounded-2xl shadow-sm border border-gray-20 p-4 flex flex-col items-center text-center hover:shadow-md transition-shadow">
                     <div class="flex items-center justify-center gap-3 text-primary">
                         {{ 'ObjectIcon::HRM_USER'|mdi_icon(48) }}
-                        <span class="text-3xl font-semibold text-gray-900">{{ studentbosses }}</span>
+                        <span class="text-3xl font-semibold text-gray-90">{{ studentbosses }}</span>
                     </div>
-                    <div class="card-title mt-2 text-sm text-gray-500">
-                        <a href="/reporting/users?status={{ studentboss }}&returnTo=global-reporting-overview" class="font-medium text-gray-900 hover:text-primary underline">
+                    <div class="card-title mt-2 text-sm text-gray-90">
+                        <a href="/reporting/users?status={{ studentboss }}&returnTo=global-reporting-overview" class="font-medium text-gray-90 hover:text-primary underline">
                             {{ 'Followed student bosses' | trans }}
                         </a>
                     </div>
@@ -48,10 +48,10 @@
                 <div class="content bg-white rounded-2xl shadow-sm border border-gray-20 p-4 flex flex-col items-center text-center hover:shadow-md transition-shadow">
                     <div class="flex items-center justify-center gap-3 text-primary">
                         {{ 'ObjectIcon::TEACHER'|mdi_icon(48) }}
-                        <span class="text-3xl font-semibold text-gray-900">{{ numberTeachers }}</span>
+                        <span class="text-3xl font-semibold text-gray-90">{{ numberTeachers }}</span>
                     </div>
-                    <div class="card-title mt-2 text-sm text-gray-500">
-                        <a href="/reporting/teachers?returnTo=global-reporting-overview" class="font-medium text-gray-900 hover:text-primary underline">
+                    <div class="card-title mt-2 text-sm text-gray-90">
+                        <a href="/reporting/teachers?returnTo=global-reporting-overview" class="font-medium text-gray-90 hover:text-primary underline">
                             {{ 'Followed teachers' | trans }}
                         </a>
                     </div>
@@ -60,10 +60,10 @@
                 <div class="content bg-white rounded-2xl shadow-sm border border-gray-20 p-4 flex flex-col items-center text-center hover:shadow-md transition-shadow">
                     <div class="flex items-center justify-center gap-3 text-primary">
                         {{ 'ObjectIcon::USER'|mdi_icon(48) }}
-                        <span class="text-3xl font-semibold text-gray-900">{{ humanresources }}</span>
+                        <span class="text-3xl font-semibold text-gray-90">{{ humanresources }}</span>
                     </div>
-                    <div class="card-title mt-2 text-sm text-gray-500">
-                        <a href="/reporting/users?status={{ drh }}&returnTo=global-reporting-overview" class="font-medium text-gray-900 hover:text-primary underline">
+                    <div class="card-title mt-2 text-sm text-gray-90">
+                        <a href="/reporting/users?status={{ drh }}&returnTo=global-reporting-overview" class="font-medium text-gray-90 hover:text-primary underline">
                             {{ 'Followed HR directors' | trans }}
                         </a>
                     </div>
@@ -79,11 +79,11 @@
                                 class="easypiechart relative w-[120px] h-[120px]"
                                 data-percent="{{ total_user }}"
                         >
-                        <span class="percent absolute inset-0 flex items-center justify-center text-3xl font-semibold text-gray-900">
+                        <span class="percent absolute inset-0 flex items-center justify-center text-3xl font-semibold text-gray-90">
                             {{ total_user }}
                         </span>
                         </div>
-                        <div class="mt-3 text-sm text-gray-900 flex items-center gap-2">
+                        <div class="mt-3 text-sm text-gray-90 flex items-center gap-2">
                             <a class="hover:underline inline-flex items-center gap-1" href="/reporting/users?returnTo=global-reporting-overview">
                                 {{ 'ObjectIcon::USER'|mdi_icon(16) }}
                                 <span>{{ 'Followed users' | trans }}</span>
@@ -107,11 +107,11 @@
                                 class="easypiechart relative w-[120px] h-[120px]"
                                 data-percent="{{ stats.courses }}"
                         >
-                        <span class="percent absolute inset-0 flex items-center justify-center text-3xl font-semibold text-gray-900">
+                        <span class="percent absolute inset-0 flex items-center justify-center text-3xl font-semibold text-gray-90">
                             {{ stats.courses }}
                         </span>
                         </div>
-                        <div class="mt-3 text-sm text-gray-900">
+                        <div class="mt-3 text-sm text-gray-90">
                             <a
                                     class="hover:underline inline-flex items-center gap-1"
                                     href="/reporting/courses?mode=assigned&returnTo=global-reporting-overview"
@@ -130,11 +130,11 @@
                                 class="easypiechart relative w-[120px] h-[120px]"
                                 data-percent="{{ stats.assigned_courses }}"
                         >
-                        <span class="percent absolute inset-0 flex items-center justify-center text-3xl font-semibold text-gray-900">
+                        <span class="percent absolute inset-0 flex items-center justify-center text-3xl font-semibold text-gray-90">
                             {{ stats.assigned_courses }}
                         </span>
                         </div>
-                        <div class="mt-3 text-sm text-gray-900">
+                        <div class="mt-3 text-sm text-gray-90">
                             <a class="hover:underline inline-flex items-center gap-1" href="/reporting/courses?mode=followed&returnTo=global-reporting-overview">
                                 {{ 'ObjectIcon::COURSE'|mdi_icon(16) }}
                                 <span>{{ 'Followed courses' | trans }}</span>
@@ -150,11 +150,11 @@
                                 class="easypiechart relative w-[120px] h-[120px]"
                                 data-percent="{{ stats.session_list | length }}"
                         >
-                        <span class="percent absolute inset-0 flex items-center justify-center text-3xl font-semibold text-gray-900">
+                        <span class="percent absolute inset-0 flex items-center justify-center text-3xl font-semibold text-gray-90">
                             {{ stats.session_list | length }}
                         </span>
                         </div>
-                        <div class="mt-3 text-sm text-gray-900 flex items-center gap-2">
+                        <div class="mt-3 text-sm text-gray-90 flex items-center gap-2">
                             <a
                                     class="hover:underline inline-flex items-center gap-1"
                                     href="/reporting/sessions?returnTo=global-reporting-overview"
@@ -176,7 +176,7 @@
             </section>
 
             <section class="my-6 page-header">
-                <h3 class="text-xl font-semibold text-gray-900">
+                <h3 class="text-xl font-semibold text-gray-90">
                     {{ title }}
                 </h3>
             </section>
@@ -184,64 +184,64 @@
             <section class="report-section grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
 
                 <div class="item-report bg-white rounded-2xl shadow-sm border border-gray-20 p-4 flex flex-col gap-2">
-                    <div class="item-report-number text-3xl font-semibold text-gray-900 text-center">
+                    <div class="item-report-number text-3xl font-semibold text-gray-90 text-center">
                         {{ report.AverageCoursePerStudent }}
                     </div>
-                    <div class="text-center text-sm text-gray-500">
+                    <div class="text-center text-sm text-gray-90">
                         {{ 'Average number of courses to which my learners are subscribed' | trans }}
                     </div>
                 </div>
 
                 <div class="item-report bg-white rounded-2xl shadow-sm border border-gray-20 p-4 flex flex-col gap-2">
-                    <div class="item-report-number text-3xl font-semibold text-gray-900 text-center">
+                    <div class="item-report-number text-3xl font-semibold text-gray-90 text-center">
                         {{ report.InactivesStudents }}
                     </div>
-                    <div class="text-center text-sm text-gray-500">
+                    <div class="text-center text-sm text-gray-90">
                         {{ 'Learners not connected for a week or more' | trans }}
                     </div>
                 </div>
 
                 <div class="item-report bg-white rounded-2xl shadow-sm border border-gray-20 p-4 flex flex-col gap-2">
-                    <div class="item-report-number text-3xl font-semibold text-gray-900 text-center">
+                    <div class="item-report-number text-3xl font-semibold text-gray-90 text-center">
                         {{ report.AverageTimeSpentOnThePlatform }}
                     </div>
-                    <div class="text-center text-sm text-gray-500">
+                    <div class="text-center text-sm text-gray-90">
                         {{ 'Time spent on portal' | trans }}
                     </div>
                 </div>
 
                 <div class="item-report bg-white rounded-2xl shadow-sm border border-gray-20 p-4 flex flex-col gap-2">
-                    <div class="item-report-number text-3xl font-semibold text-gray-900 text-center">
+                    <div class="item-report-number text-3xl font-semibold text-gray-90 text-center">
                         {{ report.AverageProgressInLearnpath }}
                     </div>
-                    <div class="text-center text-sm text-gray-500">
+                    <div class="text-center text-sm text-gray-90">
                         {{ 'Progress in courses' | trans }}
                     </div>
                 </div>
 
                 <div class="item-report bg-white rounded-2xl shadow-sm border border-gray-20 p-4 flex flex-col gap-2">
-                    <div class="item-report-number text-3xl font-semibold text-gray-900 text-center">
+                    <div class="item-report-number text-3xl font-semibold text-gray-90 text-center">
                         {{ report.AvgCourseScore }}
                     </div>
-                    <div class="text-center text-sm text-gray-500">
+                    <div class="text-center text-sm text-gray-90">
                         {{ 'Average score in learning paths' | trans }}
                     </div>
                 </div>
 
                 <div class="item-report bg-white rounded-2xl shadow-sm border border-gray-20 p-4 flex flex-col gap-2">
-                    <div class="item-report-number text-3xl font-semibold text-gray-900 text-center">
+                    <div class="item-report-number text-3xl font-semibold text-gray-90 text-center">
                         {{ report.AveragePostsInForum }}
                     </div>
-                    <div class="text-center text-sm text-gray-500">
+                    <div class="text-center text-sm text-gray-90">
                         {{ 'Posts in forum' | trans }}
                     </div>
                 </div>
 
                 <div class="item-report bg-white rounded-2xl shadow-sm border border-gray-20 p-4 flex flex-col gap-2">
-                    <div class="item-report-number text-3xl font-semibold text-gray-900 text-center">
+                    <div class="item-report-number text-3xl font-semibold text-gray-90 text-center">
                         {{ report.AverageAssignments }}
                     </div>
-                    <div class="text-center text-sm text-gray-500">
+                    <div class="text-center text-sm text-gray-90">
                         {{ 'Average assignments per learner' | trans }}
                     </div>
                 </div>

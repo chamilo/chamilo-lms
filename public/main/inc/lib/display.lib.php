@@ -3270,7 +3270,7 @@ HTML;
         $html .= '    <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">';
         $html .= '      <div class="min-w-0">';
         $html .= '        <h1 class="text-lg font-semibold text-gray-90">'.htmlspecialchars($headerTitle, ENT_QUOTES, api_get_system_encoding()).'</h1>';
-        $html .= '        <p class="text-sm text-gray-50">'.$safeTitle.'</p>';
+        $html .= '        <p class="text-sm text-gray-90">'.$safeTitle.'</p>';
         $html .= '      </div>';
         $html .= '      <div class="flex items-center gap-2">';
         $html .= '        <a href="'.htmlspecialchars($backUrl, ENT_QUOTES, api_get_system_encoding()).'" class="'.$btnNeutral.'">'.get_lang('Back').'</a>';

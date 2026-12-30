@@ -11,7 +11,6 @@ use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
 use Chamilo\CoreBundle\Helpers\StudentViewHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Security\Authorization\Voter\SkillLevelAdministrationVoter;
-use Doctrine\DBAL\Connection;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
@@ -24,8 +23,7 @@ final class SkillLevelAdministrationVoterTest extends TestCase
     {
         $urls = $this->createStub(AccessUrlRepository::class);
         $urls->method('count')->willReturn($portals);
-        $connection = $this->createStub(Connection::class);
-        $connection->method('fetchOne')->willReturn($unrestricted ? 1 : false);
+        $urls->method('isUserInRootUrl')->willReturn($unrestricted);
         $student = $this->createStub(StudentViewHelper::class);
         $student->method('isActive')->willReturn($studentView);
         $user = $this->createStub(User::class);
@@ -35,7 +33,7 @@ final class SkillLevelAdministrationVoterTest extends TestCase
         $user->method('getId')->willReturn(12);
         $token = $this->createStub(TokenInterface::class);
         $token->method('getUser')->willReturn($user);
-        $voter = new SkillLevelAdministrationVoter($urls, new AccessUrlScopeHelper($connection), $student);
+        $voter = new SkillLevelAdministrationVoter($urls, new AccessUrlScopeHelper($urls), $student);
 
         self::assertSame(
             $allowed ? VoterInterface::ACCESS_GRANTED : VoterInterface::ACCESS_DENIED,

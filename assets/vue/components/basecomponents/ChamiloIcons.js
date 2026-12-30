@@ -220,6 +220,7 @@ export const chamiloIconToClass = {
   "delete-forever": "mdi mdi-delete-forever",
   "copy": "mdi mdi-content-duplicate",
   "restore": "mdi mdi-restore",
+  "history": "mdi mdi-history",
   "shield-star": "mdi mdi-shield-star",
   "assign-users": "mdi mdi-account-child",
   "learning-paths": "mdi mdi-map-marker-path",

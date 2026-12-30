@@ -27,6 +27,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 use const FILTER_VALIDATE_INT;
 
@@ -41,6 +42,7 @@ final class StudentCareerDiagramController extends AbstractController
         private readonly AccessUrlRepository $urls,
         private readonly AccessUrlScopeHelper $scope,
         private readonly StudentViewHelper $studentView,
+        private readonly TranslatorInterface $translator,
     ) {}
 
     #[Route('/global-reporting/career-diagram-data', name: 'global_reporting_career_diagram_data', methods: ['GET'], priority: 10)]
@@ -133,7 +135,7 @@ final class StudentCareerDiagramController extends AbstractController
         return $this->json([
             'title' => $career->getTitle(),
             'footer' => [] === $diagram['nodes'] ? [] : $this->footer(),
-            'compactLabel' => get_lang('Open compact view'),
+            'compactLabel' => $this->translator->trans('Open compact view'),
         ] + $diagram, 200, ['Cache-Control' => 'private, no-store', 'Referrer-Policy' => 'no-referrer']);
     }
 
@@ -163,15 +165,15 @@ final class StudentCareerDiagramController extends AbstractController
             if (!\in_array(strtolower(trim((string) $this->settings->getSetting('session.'.$setting, true))), ['1', 'true', 'yes', 'on'], true)) {
                 continue;
             }
-            $content = trim((string) get_lang($key));
+            $content = trim($this->translator->trans($key));
             if ('' === $content || $key === $content) {
-                $content = trim((string) get_lang($legacyKey));
+                $content = trim($this->translator->trans($legacyKey));
                 if ($legacyKey === $content) {
                     $content = '';
                 }
             }
             if ('' !== $content) {
-                $items[] = ['title' => get_lang($title), 'html' => Security::remove_XSS($content), 'severity' => $severity];
+                $items[] = ['title' => $this->translator->trans($title), 'html' => Security::remove_XSS($content), 'severity' => $severity];
             }
         }
 

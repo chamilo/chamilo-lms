@@ -28,6 +28,7 @@ use Chamilo\CourseBundle\Entity\CDocument;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use DOMDocument;
+use DOMElement;
 use DOMXPath;
 use InvalidArgumentException;
 use Psr\Log\LoggerInterface;
@@ -115,7 +116,7 @@ final readonly class AiDocumentRecommendationService
             ->select('IDENTITY(link.course) AS courseId', 'IDENTITY(link.session) AS sessionId', 'IDENTITY(link.group) AS groupId', 'IDENTITY(link.userGroup) AS userGroupId', 'IDENTITY(link.user) AS userId')
             ->from(ResourceLink::class, 'link')
             ->where('link.resourceNode = :node AND link.deletedAt IS NULL')
-            ->setParameter('node', $node)
+            ->setParameter('node', (int) $node->getId())
             ->getQuery()->getArrayResult()
         ;
         if ([] === $links) {
@@ -398,6 +399,9 @@ PROMPT, ['recommendations' => $selected, 'html' => $original], 12000);
             $urls = [];
             $images = [];
             foreach ($xpath->query('//*[@href or @src or @poster or @srcset]') as $element) {
+                if (!$element instanceof DOMElement) {
+                    continue;
+                }
                 foreach (['href', 'src', 'poster', 'srcset'] as $attribute) {
                     if (!$element->hasAttribute($attribute)) {
                         continue;

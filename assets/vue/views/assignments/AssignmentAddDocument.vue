@@ -1,77 +1,89 @@
 <template>
   <div>
-    <div class="flex items-center justify-between">
+    <SectionHeader
+      :show-student-view-button="false"
+      :title="`${t('Add documents')} - ${publicationTitle}`"
+    >
       <BaseButton
         :label="t('Back')"
         icon="back"
         only-icon
-        size="small"
-        type="tertiary-alternative"
+        type="tertiary-alternative-text"
         @click="goBack"
       />
-    </div>
-    <hr />
-    <h1 class="text-2xl font-bold">{{ t("Add documents") }} - {{ publicationTitle }}</h1>
+    </SectionHeader>
 
-    <div class="m-4">
-      <h2 class="text-xl font-semibold mb-2">{{ t("Documents added") }}</h2>
-      <div v-if="addedDocuments.length">
-        <div
-          v-for="doc in addedDocuments"
-          :key="doc.document.iid"
-          class="flex items-center justify-between bg-gray-100 p-2 rounded mb-2"
+    <div
+      v-if="!loadFailed"
+      class="space-y-6"
+    >
+      <section>
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Documents added')"
+          size="3"
+        />
+        <ul
+          v-if="addedDocuments.length"
+          class="divide-y divide-gray-20"
         >
-          <span>{{ doc.document.title }}</span>
-          <BaseButton
-            type="danger"
-            size="small"
-            :label="t('Remove')"
-            @click="removeDocument(doc.iid)"
-            icon=""
-          />
-        </div>
-      </div>
-      <p
-        v-else
-        class="text-gray-500"
-      >
-        {{ t("No documents added yet.") }}
-      </p>
-    </div>
+          <li
+            v-for="doc in addedDocuments"
+            :key="doc.document.iid"
+            class="flex items-center justify-between gap-4 py-2"
+          >
+            <span>{{ doc.document.title }}</span>
+            <BaseButton
+              :label="t('Remove')"
+              icon="delete"
+              only-icon
+              size="small"
+              type="danger-text"
+              @click="removeDocument(doc.iid)"
+            />
+          </li>
+        </ul>
+        <p v-else>{{ t("No documents added yet.") }}</p>
+      </section>
 
-    <div class="m-4">
-      <h2 class="text-xl font-semibold mb-2">{{ t("Available documents") }}</h2>
-      <div v-if="availableDocuments.length">
-        <div
-          v-for="doc in availableDocuments"
-          :key="doc.iid"
-          class="flex items-center justify-between bg-white border p-2 rounded mb-2"
+      <section>
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Available documents')"
+          size="3"
+        />
+        <ul
+          v-if="availableDocuments.length"
+          class="divide-y divide-gray-20"
         >
-          <span>{{ doc.title }}</span>
-          <BaseButton
-            type="primary"
-            size="small"
-            :label="t('Add')"
-            @click="addDocument(doc.iid)"
-            icon=""
-          />
-        </div>
-      </div>
-      <p
-        v-else
-        class="text-gray-500"
-      >
-        {{ t("No available documents.") }}
-      </p>
+          <li
+            v-for="doc in availableDocuments"
+            :key="doc.iid"
+            class="flex items-center justify-between gap-4 py-2"
+          >
+            <span>{{ doc.title }}</span>
+            <BaseButton
+              :label="t('Add')"
+              icon="plus"
+              only-icon
+              size="small"
+              type="success-text"
+              @click="addDocument(doc.iid)"
+            />
+          </li>
+        </ul>
+        <p v-else>{{ t("No available documents.") }}</p>
+      </section>
     </div>
   </div>
 </template>
 <script setup>
 import { ref, onMounted } from "vue"
 import { useI18n } from "vue-i18n"
-import cStudentPublicationService from "../../services/cstudentpublication"
+import assignmentService from "../../services/assignmentService"
 import documentService from "../../services/documents"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
 import { useRoute, useRouter } from "vue-router"
 import { useNotification } from "../../composables/notification"
 import { getCourseContext } from "../../utils/courseContext"
@@ -87,6 +99,7 @@ const publicationTitle = ref("")
 const addedDocuments = ref([])
 const availableDocuments = ref([])
 const parentResourceNodeId = ref(null)
+const loadFailed = ref(false)
 
 function buildCidParams() {
   return {
@@ -94,6 +107,16 @@ function buildCidParams() {
     ...(sid && { sid }),
     ...(gid && { gid }),
   }
+}
+
+/**
+ * Tells the user that the page could not load and hides its content.
+ *
+ * @param {Error} error
+ */
+function handleLoadError(error) {
+  loadFailed.value = true
+  notification.showErrorNotification(error)
 }
 
 onMounted(() => {
@@ -107,7 +130,7 @@ function extractIdFromIri(iri) {
 
 async function loadPublicationMetadata() {
   try {
-    const data = await cStudentPublicationService.getPublication(publicationId, buildCidParams())
+    const data = await assignmentService.getPublication(publicationId, buildCidParams())
     publicationTitle.value = data.title
 
     parentResourceNodeId.value = extractIdFromIri(data.resourceLinkListFromEntity?.[0]?.course?.resourceNode?.["@id"])
@@ -116,19 +139,19 @@ async function loadPublicationMetadata() {
       await loadAvailableDocuments()
     }
   } catch (e) {
-    console.error("Error loading publication metadata", e)
+    handleLoadError(e)
   }
 }
 
 async function loadAddedDocuments() {
   try {
-    const { items } = await cStudentPublicationService.getRelDocuments({
+    const { items } = await assignmentService.getRelDocuments({
       ...buildCidParams(),
       "publication.iid": publicationId,
     })
     addedDocuments.value = items
   } catch (e) {
-    console.error("Error loading added documents", e)
+    handleLoadError(e)
   }
 }
 
@@ -142,15 +165,15 @@ async function loadAvailableDocuments() {
     })
     availableDocuments.value = items
   } catch (e) {
-    console.error("Error loading available documents", e)
+    handleLoadError(e)
   }
 }
 
 async function addDocument(documentId) {
   try {
-    await cStudentPublicationService.addRelDocument(
+    await assignmentService.addRelDocument(
       {
-        publication: `/api/c_student_publications/${publicationId}`,
+        publication: `/api/c_assignments/${publicationId}`,
         document: `/api/documents/${documentId}`,
       },
       buildCidParams(),
@@ -164,7 +187,7 @@ async function addDocument(documentId) {
 
 async function removeDocument(relId) {
   try {
-    await cStudentPublicationService.removeRelDocument(relId, buildCidParams())
+    await assignmentService.removeRelDocument(relId, buildCidParams())
     await loadAddedDocuments()
     notification.showSuccessNotification(t("Document removed"))
   } catch (e) {

@@ -41,6 +41,14 @@ final class LtiProviderLaunchToken
     }
 
     /**
+     * Value that ties a token to the client which made the launch, without showing its address in the URL.
+     */
+    public function fingerprintClient(string $clientIp): string
+    {
+        return hash_hmac('sha256', 'client:'.$clientIp, $this->secret);
+    }
+
+    /**
      * Parse and validate a compact signed token.
      *
      * @return array<string, mixed>|null

@@ -11,7 +11,7 @@
               <h1 class="text-2xl font-semibold tracking-tight text-gray-90">
                 {{ t("System update") }}
               </h1>
-              <p class="mt-1 max-w-3xl text-body-2 text-gray-50">
+              <p class="mt-1 max-w-3xl text-body-2 text-gray-90">
                 {{
                   t(
                     "Check for available Chamilo updates, verify packages, stage files and run controlled post-update steps.",
@@ -32,7 +32,7 @@
 
       <dl class="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <div class="rounded-2xl border border-gray-20 bg-support-2 p-4">
-          <dt class="flex items-center gap-2 text-caption font-semibold uppercase tracking-wide text-gray-50">
+          <dt class="flex items-center gap-2 text-caption font-semibold uppercase tracking-wide text-gray-90">
             <i class="mdi mdi-tag-outline text-primary" />
             {{ t("Installed version") }}
           </dt>
@@ -42,7 +42,7 @@
         </div>
 
         <div class="rounded-2xl border border-gray-20 bg-support-2 p-4">
-          <dt class="flex items-center gap-2 text-caption font-semibold uppercase tracking-wide text-gray-50">
+          <dt class="flex items-center gap-2 text-caption font-semibold uppercase tracking-wide text-gray-90">
             <i class="mdi mdi-download-box-outline text-primary" />
             {{ t("Update directory") }}
           </dt>
@@ -52,7 +52,7 @@
         </div>
 
         <div class="rounded-2xl border border-gray-20 bg-support-2 p-4">
-          <dt class="flex items-center gap-2 text-caption font-semibold uppercase tracking-wide text-gray-50">
+          <dt class="flex items-center gap-2 text-caption font-semibold uppercase tracking-wide text-gray-90">
             <i class="mdi mdi-archive-arrow-up-outline text-primary" />
             {{ t("Staging directory") }}
           </dt>
@@ -62,7 +62,7 @@
         </div>
 
         <div class="rounded-2xl border border-gray-20 bg-support-2 p-4">
-          <dt class="flex items-center gap-2 text-caption font-semibold uppercase tracking-wide text-gray-50">
+          <dt class="flex items-center gap-2 text-caption font-semibold uppercase tracking-wide text-gray-90">
             <i class="mdi mdi-key-variant text-primary" />
             {{ t("Trusted signing key") }}
           </dt>
@@ -71,21 +71,21 @@
           </dd>
           <dd
             v-if="status.trustedPublicKeyFingerprint"
-            class="mt-1 break-all font-mono text-caption text-gray-50"
+            class="mt-1 break-all font-mono text-caption text-gray-90"
           >
             {{ status.trustedPublicKeyFingerprint }}
           </dd>
         </div>
 
         <div class="rounded-2xl border border-gray-20 bg-support-2 p-4">
-          <dt class="flex items-center gap-2 text-caption font-semibold uppercase tracking-wide text-gray-50">
+          <dt class="flex items-center gap-2 text-caption font-semibold uppercase tracking-wide text-gray-90">
             <i class="mdi mdi-test-tube text-primary" />
             {{ t("Local test options") }}
           </dt>
           <dd class="mt-2 text-body-2 font-semibold text-gray-90">
             {{ status.allowLocalPaths ? t("Enabled") : t("Disabled") }}
           </dd>
-          <dd class="mt-1 text-caption text-gray-50">
+          <dd class="mt-1 text-caption text-gray-90">
             {{ status.productionMode ? t("Production mode") : t("Development mode") }}
           </dd>
         </div>
@@ -111,7 +111,7 @@
           <h2 class="text-body-1 font-semibold text-gray-90">
             {{ updateEntryNotice.title }}
           </h2>
-          <p class="mt-1 text-body-2 text-gray-50">
+          <p class="mt-1 text-body-2 text-gray-90">
             {{ updateEntryNotice.description }}
           </p>
           <p
@@ -136,7 +136,7 @@
           <h2 class="text-body-1 font-semibold text-gray-90">
             {{ t("Local test update notice link") }}
           </h2>
-          <p class="mt-1 text-body-2 text-gray-50">
+          <p class="mt-1 text-body-2 text-gray-90">
             {{ t("Use this link to simulate the future Chamilo.org update notice during development tests.") }}
           </p>
           <code
@@ -160,10 +160,10 @@
           <h2 class="text-body-1 font-semibold text-gray-90">
             {{ t("Update workflow restored after page refresh") }}
           </h2>
-          <p class="mt-1 text-body-2 text-gray-50">
+          <p class="mt-1 text-body-2 text-gray-90">
             {{ t("Last completed step") }}: <strong>{{ workflowResumeNotice.completed }}</strong>
           </p>
-          <p class="mt-1 text-body-2 text-gray-50">
+          <p class="mt-1 text-body-2 text-gray-90">
             {{ t("Next step") }}: <strong>{{ workflowResumeNotice.next }}</strong>
           </p>
           <p
@@ -243,7 +243,7 @@
             :key="item.label"
             class="grid gap-1 px-4 py-3 md:grid-cols-4 md:gap-4"
           >
-            <dt class="text-body-2 font-semibold text-gray-50">
+            <dt class="text-body-2 font-semibold text-gray-90">
               {{ item.label }}
             </dt>
             <dd
@@ -301,7 +301,7 @@
           <h2 class="text-xl font-semibold text-gray-90">
             {{ t("Package verification") }}
           </h2>
-          <p class="mt-1 text-body-2 text-gray-50">
+          <p class="mt-1 text-body-2 text-gray-90">
             {{
               t(
                 "Leave package and signature paths empty to download them from the verified manifest URLs. Local paths are only available for development tests.",
@@ -354,7 +354,7 @@
 
       <div
         v-else
-        class="mt-5 rounded-2xl border border-gray-20 bg-support-2 p-4 text-body-2 text-gray-50"
+        class="mt-5 rounded-2xl border border-gray-20 bg-support-2 p-4 text-body-2 text-gray-90"
       >
         <span class="mdi mdi-download-lock-outline me-2 text-primary" />
         {{
@@ -375,7 +375,7 @@
 
       <p
         v-else
-        class="mt-4 rounded-2xl border border-gray-20 bg-support-2 p-3 text-caption text-gray-50"
+        class="mt-4 rounded-2xl border border-gray-20 bg-support-2 p-3 text-caption text-gray-90"
       >
         <span class="mdi mdi-shield-lock-outline me-1 text-primary" />
         {{ t("Signature verification cannot be skipped in this environment.") }}
@@ -417,7 +417,7 @@
           <h2 class="text-xl font-semibold text-gray-90">
             {{ t("Preflight checks") }}
           </h2>
-          <p class="mt-1 text-body-2 text-gray-50">
+          <p class="mt-1 text-body-2 text-gray-90">
             {{
               t(
                 "Run environment checks before any future update application step. This does not modify files or the database.",
@@ -469,7 +469,7 @@
           <h2 class="text-xl font-semibold text-gray-90">
             {{ t("Staging extraction") }}
           </h2>
-          <p class="mt-1 text-body-2 text-gray-50">
+          <p class="mt-1 text-body-2 text-gray-90">
             {{
               t(
                 "Extract the verified update package into a staging directory for inspection. This does not replace files, run migrations, or modify the database.",
@@ -509,12 +509,12 @@
           class="mb-4 grid gap-3 text-body-2 md:grid-cols-2"
         >
           <div class="rounded-2xl border border-gray-20 bg-support-2 p-4">
-            <dt class="font-semibold text-gray-50">{{ t("Staging directory") }}</dt>
+            <dt class="font-semibold text-gray-90">{{ t("Staging directory") }}</dt>
             <dd class="mt-1 break-all font-mono text-caption text-gray-90">{{ staging.staging.stagingPath }}</dd>
           </div>
 
           <div class="rounded-2xl border border-gray-20 bg-support-2 p-4">
-            <dt class="font-semibold text-gray-50">{{ t("Application path") }}</dt>
+            <dt class="font-semibold text-gray-90">{{ t("Application path") }}</dt>
             <dd class="mt-1 break-all font-mono text-caption text-gray-90">{{ staging.staging.applicationPath }}</dd>
           </div>
         </dl>
@@ -537,7 +537,7 @@
           <h2 class="text-xl font-semibold text-gray-90">
             {{ t("Apply preparation") }}
           </h2>
-          <p class="mt-1 text-body-2 text-gray-50">
+          <p class="mt-1 text-body-2 text-gray-90">
             {{
               t(
                 "Build a safe apply plan from the staged package. This checks files to replace, add or remove, permissions, backup path and lock status. It does not modify the installation.",
@@ -600,27 +600,27 @@
           class="mb-4 grid gap-3 text-body-2 md:grid-cols-2 xl:grid-cols-5"
         >
           <div class="rounded-2xl border border-gray-20 bg-support-2 p-4">
-            <dt class="font-semibold text-gray-50">{{ t("Files to replace") }}</dt>
+            <dt class="font-semibold text-gray-90">{{ t("Files to replace") }}</dt>
             <dd class="mt-1 font-mono text-caption text-gray-90">{{ applyPlanFilePlan.files_to_replace || 0 }}</dd>
           </div>
 
           <div class="rounded-2xl border border-gray-20 bg-support-2 p-4">
-            <dt class="font-semibold text-gray-50">{{ t("New files") }}</dt>
+            <dt class="font-semibold text-gray-90">{{ t("New files") }}</dt>
             <dd class="mt-1 font-mono text-caption text-gray-90">{{ applyPlanFilePlan.files_new || 0 }}</dd>
           </div>
 
           <div class="rounded-2xl border border-gray-20 bg-support-2 p-4">
-            <dt class="font-semibold text-gray-50">{{ t("Files to remove") }}</dt>
+            <dt class="font-semibold text-gray-90">{{ t("Files to remove") }}</dt>
             <dd class="mt-1 font-mono text-caption text-gray-90">{{ applyPlanFilePlan.files_to_remove || 0 }}</dd>
           </div>
 
           <div class="rounded-2xl border border-gray-20 bg-support-2 p-4">
-            <dt class="font-semibold text-gray-50">{{ t("Planned backup path") }}</dt>
+            <dt class="font-semibold text-gray-90">{{ t("Planned backup path") }}</dt>
             <dd class="mt-1 break-all font-mono text-caption text-gray-90">{{ applyPlan.applyPlan.backupPath }}</dd>
           </div>
 
           <div class="rounded-2xl border border-gray-20 bg-support-2 p-4">
-            <dt class="font-semibold text-gray-50">{{ t("Update lock path") }}</dt>
+            <dt class="font-semibold text-gray-90">{{ t("Update lock path") }}</dt>
             <dd class="mt-1 break-all font-mono text-caption text-gray-90">{{ applyPlan.applyPlan.lockPath }}</dd>
           </div>
         </dl>
@@ -686,7 +686,7 @@
           <h2 class="text-xl font-semibold text-gray-90">
             {{ t("Apply staged files") }}
           </h2>
-          <p class="mt-1 text-body-2 text-gray-50">
+          <p class="mt-1 text-body-2 text-gray-90">
             {{
               t(
                 "Replace Chamilo files from the staged package and remove obsolete files explicitly declared by the signed package metadata. This does not run database migrations, Composer, Yarn or cache commands.",
@@ -808,14 +808,14 @@
           class="mb-4 grid gap-3 text-body-2 md:grid-cols-2"
         >
           <div class="rounded-2xl border border-gray-20 bg-support-2 p-4">
-            <dt class="font-semibold text-gray-50">{{ t("Backup directory") }}</dt>
+            <dt class="font-semibold text-gray-90">{{ t("Backup directory") }}</dt>
             <dd class="mt-1 break-all font-mono text-caption text-gray-90">
               {{ applyFilesResult.applyFiles.backupPath }}
             </dd>
           </div>
 
           <div class="rounded-2xl border border-gray-20 bg-support-2 p-4">
-            <dt class="font-semibold text-gray-50">{{ t("Audit file") }}</dt>
+            <dt class="font-semibold text-gray-90">{{ t("Audit file") }}</dt>
             <dd class="mt-1 break-all font-mono text-caption text-gray-90">
               {{ applyFilesResult.applyFiles.auditPath }}
             </dd>
@@ -840,7 +840,7 @@
           <h2 class="text-xl font-semibold text-gray-90">
             {{ t("Post-apply checks") }}
           </h2>
-          <p class="mt-1 text-body-2 text-gray-50">
+          <p class="mt-1 text-body-2 text-gray-90">
             {{
               t(
                 "Review recommended manual commands after applying update files. This step does not run Composer, Yarn, migrations or cache commands.",
@@ -894,7 +894,7 @@
                 <h3 class="text-body-2 font-semibold text-gray-90">
                   {{ action.title }}
                 </h3>
-                <p class="mt-1 text-caption text-gray-50">
+                <p class="mt-1 text-caption text-gray-90">
                   {{ action.description }}
                 </p>
               </div>
@@ -1069,7 +1069,7 @@
 
             <div class="mt-4 grid gap-3 md:grid-cols-2 lg:grid-cols-4">
               <div class="rounded-xl border border-gray-20 bg-support-2 p-3">
-                <p class="text-caption font-semibold uppercase text-gray-50">
+                <p class="text-caption font-semibold uppercase text-gray-90">
                   {{ t("Current migration") }}
                 </p>
                 <p class="mt-1 break-all font-mono text-caption text-gray-90">
@@ -1077,7 +1077,7 @@
                 </p>
               </div>
               <div class="rounded-xl border border-gray-20 bg-support-2 p-3">
-                <p class="text-caption font-semibold uppercase text-gray-50">
+                <p class="text-caption font-semibold uppercase text-gray-90">
                   {{ t("Next migration") }}
                 </p>
                 <p class="mt-1 break-all font-mono text-caption text-gray-90">
@@ -1085,7 +1085,7 @@
                 </p>
               </div>
               <div class="rounded-xl border border-gray-20 bg-support-2 p-3">
-                <p class="text-caption font-semibold uppercase text-gray-50">
+                <p class="text-caption font-semibold uppercase text-gray-90">
                   {{ t("Latest migration") }}
                 </p>
                 <p class="mt-1 break-all font-mono text-caption text-gray-90">
@@ -1093,7 +1093,7 @@
                 </p>
               </div>
               <div class="rounded-xl border border-gray-20 bg-support-2 p-3">
-                <p class="text-caption font-semibold uppercase text-gray-50">
+                <p class="text-caption font-semibold uppercase text-gray-90">
                   {{ t("New migrations reported by Doctrine") }}
                 </p>
                 <p class="mt-1 font-mono text-caption text-gray-90">
@@ -1193,7 +1193,7 @@
             <h3 class="text-body-1 font-semibold text-gray-90">
               {{ t("Run post-apply actions") }}
             </h3>
-            <p class="mt-1 text-body-2 text-gray-50">
+            <p class="mt-1 text-body-2 text-gray-90">
               {{
                 t(
                   "Run selected post-apply commands from the server using a controlled allowlist. No custom shell commands are accepted.",
@@ -1225,7 +1225,7 @@
               <p class="text-body-2 font-semibold text-gray-90">
                 {{ t("Safe actions") }}
               </p>
-              <p class="mt-1 text-caption text-gray-50">
+              <p class="mt-1 text-caption text-gray-90">
                 {{ t("These actions are safe to run from the UI after reviewing the update result.") }}
               </p>
 
@@ -1996,9 +1996,9 @@ const CheckTable = defineComponent({
         h("table", { class: "min-w-full divide-y divide-gray-20 text-body-2" }, [
           h("thead", { class: "bg-support-2" }, [
             h("tr", [
-              h("th", { class: "px-4 py-3 text-start font-semibold text-gray-50" }, t("Status")),
-              h("th", { class: "px-4 py-3 text-start font-semibold text-gray-50" }, t("Check")),
-              h("th", { class: "px-4 py-3 text-start font-semibold text-gray-50" }, t("Message")),
+              h("th", { class: "px-4 py-3 text-start font-semibold text-gray-90" }, t("Status")),
+              h("th", { class: "px-4 py-3 text-start font-semibold text-gray-90" }, t("Check")),
+              h("th", { class: "px-4 py-3 text-start font-semibold text-gray-90" }, t("Message")),
             ]),
           ]),
           h(
@@ -2018,7 +2018,7 @@ const CheckTable = defineComponent({
                     [h("span", { class: ["mdi", props.statusIconClass(check.status)] }), check.status],
                   ),
                 ]),
-                h("td", { class: "px-4 py-3 font-mono text-caption text-gray-50" }, check.key),
+                h("td", { class: "px-4 py-3 font-mono text-caption text-gray-90" }, check.key),
                 h("td", { class: "px-4 py-3 text-gray-90" }, check.message),
               ]),
             ),

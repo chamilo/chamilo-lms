@@ -136,7 +136,7 @@ echo '  <div class="rounded-lg border border-gray-30 bg-white p-4 shadow-sm">';
 echo '    <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">';
 echo '      <div class="min-w-0">';
 echo '        <h1 class="text-xl font-semibold text-gray-90">'.api_htmlentities($toolName, ENT_QUOTES).'</h1>';
-echo '        <p class="mt-1 text-sm text-gray-50">'.api_htmlentities($sessionTitle.' — '.$courseTitle, ENT_QUOTES).'</p>';
+echo '        <p class="mt-1 text-sm text-gray-90">'.api_htmlentities($sessionTitle.' — '.$courseTitle, ENT_QUOTES).'</p>';
 echo '      </div>';
 echo        $toolbarActions;
 echo '    </div>';
@@ -153,7 +153,7 @@ echo '<input type="hidden" name="sec_token" value="'.$token.'">';
 echo '  <div class="overflow-hidden rounded-lg border border-gray-30 bg-white shadow-sm">';
 echo '    <div class="overflow-x-auto">';
 echo '      <table class="min-w-full divide-y divide-gray-20 text-sm">';
-echo '        <thead class="bg-gray-10 text-start text-gray-70">';
+echo '        <thead class="bg-gray-10 text-start text-gray-90">';
 echo '          <tr>';
 echo '            <th class="w-12 px-4 py-3"><span class="sr-only">'.get_lang('Select').'</span></th>';
 
@@ -176,7 +176,7 @@ echo '        </thead>';
 echo '        <tbody class="divide-y divide-gray-20 bg-white">';
 
 if (empty($userRows)) {
-    echo '      <tr><td colspan="6" class="px-4 py-10 text-center text-sm text-gray-50">'.get_lang('No user').'</td></tr>';
+    echo '      <tr><td colspan="6" class="px-4 py-10 text-center text-sm text-gray-90">'.get_lang('No user').'</td></tr>';
 } else {
     foreach ($userRows as $userRow) {
         $userId = (int) $userRow['user_id'];
@@ -194,8 +194,8 @@ if (empty($userRows)) {
             echo '  <td class="px-4 py-3 align-middle text-gray-90">'.api_htmlentities($userRow['firstname'], ENT_QUOTES).'</td>';
         }
 
-        echo '    <td class="px-4 py-3 align-middle text-gray-70">'.api_htmlentities($userRow['username'], ENT_QUOTES).'</td>';
-        echo '    <td class="px-4 py-3 align-middle text-gray-70">'.api_htmlentities($statusLabel, ENT_QUOTES).'</td>';
+        echo '    <td class="px-4 py-3 align-middle text-gray-90">'.api_htmlentities($userRow['username'], ENT_QUOTES).'</td>';
+        echo '    <td class="px-4 py-3 align-middle text-gray-90">'.api_htmlentities($statusLabel, ENT_QUOTES).'</td>';
         echo '    <td class="px-4 py-3 align-middle text-end"><button type="submit" form="session-course-user-row-delete" name="idChecked[]" value="'.$userId.'" class="border-0 bg-transparent p-0" aria-label="'.api_htmlentities(get_lang('Delete'), ENT_QUOTES).'" title="'.api_htmlentities(get_lang('Delete'), ENT_QUOTES).'">'.Display::getMdiIcon(ActionIcon::DELETE, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Delete')).'</button></td>';
         echo '  </tr>';
     }

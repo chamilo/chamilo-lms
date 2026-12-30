@@ -432,7 +432,7 @@ final class CourseAddControllerTest extends WebTestCase
             ->innerJoin('node.resourceLinks', 'link')
             ->where('link.course = :course')
             ->andWhere('link.session IS NULL AND link.group IS NULL AND link.deletedAt IS NULL')
-            ->setParameter('course', $course)
+            ->setParameter('course', (int) $course->getId())
             ->getQuery()
             ->getResult()
         ;

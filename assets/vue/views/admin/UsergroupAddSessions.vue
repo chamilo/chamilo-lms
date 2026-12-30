@@ -213,7 +213,7 @@ onMounted(() => {
       />
       <BaseButton
         :label="t('Cancel')"
-        icon="back"
+        icon="close"
         type="tertiary-alternative"
         :route="{ name: 'AdminUsergroupList' }"
       />

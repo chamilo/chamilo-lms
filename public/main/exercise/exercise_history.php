@@ -40,7 +40,11 @@ $interbreadcrumb[] = [
 ];
 
 // The attempt must belong to the current course: exe_id is a sequential integer.
-if (!ExerciseLib::attemptBelongsToCourse((int) ($_GET['exe_id'] ?? 0))) {
+if (!ExerciseLib::attemptBelongsToCourse(
+    (int) ($_GET['exe_id'] ?? 0),
+    null,
+    api_is_platform_admin() ? null : ExerciseLib::getSessionIdOfListedAttempts()
+)) {
     api_not_allowed(true);
 }
 
@@ -81,7 +85,7 @@ foreach (ExerciseLib::getAttemptRevisionHistory((int) $_GET['exe_id']) as $row) 
     } else {
         echo '<td>'.get_lang('Without comment').'</td>';
     }
-    echo '<td>'.(empty($row['firstname']) && empty($row['lastname']) ? '<i>'.get_lang('Original value').'</i>' : api_get_person_name($row['firstname'], $row['lastname'])).'</td>';
+    echo '<td>'.(empty($row['firstname']) && empty($row['lastname']) ? '<i>'.get_lang('Original value').'</i>' : api_htmlentities(api_get_person_name($row['firstname'], $row['lastname']), ENT_QUOTES)).'</td>';
     echo '<td>'.api_convert_and_format_date($row['insert_date'], DATE_TIME_FORMAT_LONG).'</td>';
     echo '</tr>';
 }

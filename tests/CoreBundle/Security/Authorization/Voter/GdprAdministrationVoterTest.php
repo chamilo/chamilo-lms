@@ -39,8 +39,9 @@ final class GdprAdministrationVoterTest extends TestCase
         $urls->method('getFirstId')->willReturn(1);
         $urls->method('find')->willReturn($url);
         $urls->method('isUrlActiveForUser')->willReturnCallback(static fn (AccessUrl $url, User $user): bool => $user === $actor || $targetMember);
+        $urls->method('isUserInRootUrl')->willReturn($unrestricted);
         $db = $this->createStub(Connection::class);
-        $db->method('fetchOne')->willReturnCallback(static fn (string $sql): mixed => str_contains($sql, 'parent_id') ? ($unrestricted ? 1 : false) : ($sharedTarget ? 1 : false));
+        $db->method('fetchOne')->willReturn($sharedTarget ? 1 : false);
         $settings = $this->createStub(SettingsManager::class);
         $settings->method('getSetting')->willReturn($disabled ? 'true' : 'false');
         $view = $this->createStub(StudentViewHelper::class);
@@ -49,7 +50,7 @@ final class GdprAdministrationVoterTest extends TestCase
         $token->method('getUser')->willReturn($actor);
         $requests = new RequestStack();
         $requests->push(Request::create('https://portal.example.test/'));
-        $voter = new GdprAdministrationVoter($urls, new AccessUrlHelper($urls, $requests), new AccessUrlScopeHelper($db), $view, $requests, $settings, $db);
+        $voter = new GdprAdministrationVoter($urls, new AccessUrlHelper($urls, $requests), new AccessUrlScopeHelper($urls), $view, $requests, $settings, $db);
         $subject = GdprAdministrationVoter::MANAGE_USER === $attribute ? $target : null;
         self::assertSame($allowed ? VoterInterface::ACCESS_GRANTED : VoterInterface::ACCESS_DENIED, $voter->vote($token, $subject, [$attribute]));
     }

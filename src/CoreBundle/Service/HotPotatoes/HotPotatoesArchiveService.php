@@ -121,27 +121,38 @@ final readonly class HotPotatoesArchiveService
      */
     public function listDocuments(Course $course, ?Session $session, ?CGroup $group): array
     {
-        $qb = $this->entityManager->createQueryBuilder()
-            ->select('DISTINCT document')
-            ->from(CDocument::class, 'document')
-            ->innerJoin('document.resourceNode', 'node')
+        // A document with several matching links is found once, by id in a subquery: a DISTINCT on the document would
+        // compare its text, which Oracle refuses.
+        $inner = $this->entityManager->createQueryBuilder()
+            ->select('inner_document.iid')
+            ->from(CDocument::class, 'inner_document')
+            ->innerJoin('inner_document.resourceNode', 'node')
             ->innerJoin('node.resourceLinks', 'link')
             ->andWhere('IDENTITY(link.course) = :courseId')
             ->andWhere('link.deletedAt IS NULL')
-            ->setParameter('courseId', $course->getId())
-            ->orderBy('document.title', 'ASC')
         ;
         if ($session instanceof Session) {
-            $qb->andWhere('(IDENTITY(link.session) = :sid OR link.session IS NULL)')
+            $inner->andWhere('(IDENTITY(link.session) = :sid OR link.session IS NULL)')
                 ->setParameter('sid', $session->getId())
             ;
         } else {
-            $qb->andWhere('link.session IS NULL');
+            $inner->andWhere('link.session IS NULL');
         }
         if ($group instanceof CGroup) {
-            $qb->andWhere('IDENTITY(link.group) = :gid')->setParameter('gid', $group->getIid());
+            $inner->andWhere('IDENTITY(link.group) = :gid')->setParameter('gid', $group->getIid());
         } else {
-            $qb->andWhere('link.group IS NULL');
+            $inner->andWhere('link.group IS NULL');
+        }
+
+        $qb = $this->entityManager->createQueryBuilder()
+            ->select('document')
+            ->from(CDocument::class, 'document')
+            ->andWhere('document.iid IN ('.$inner->getDQL().')')
+            ->setParameter('courseId', $course->getId())
+            ->orderBy('document.title', 'ASC')
+        ;
+        foreach ($inner->getParameters() as $parameter) {
+            $qb->setParameter($parameter->getName(), $parameter->getValue());
         }
 
         return array_values(array_filter($qb->getQuery()->getResult(), self::isHotPotatoesDocument(...)));

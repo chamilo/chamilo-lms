@@ -37,6 +37,7 @@ use Chamilo\CoreBundle\Service\HotPotatoes\HotPotatoesArchiveService;
 use Chamilo\CoreBundle\Service\HotPotatoes\HotPotatoesEntrypoints;
 use Chamilo\CoreBundle\Service\LearningPath\LearningPathItemPrerequisiteService;
 use Chamilo\CoreBundle\Settings\SettingsManager;
+use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Entity\CForum;
 use Chamilo\CourseBundle\Entity\CForumThread;
@@ -45,7 +46,6 @@ use Chamilo\CourseBundle\Entity\CLink;
 use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Entity\CLpItem;
 use Chamilo\CourseBundle\Entity\CQuiz;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
 use Chamilo\CourseBundle\Entity\CSurvey;
 use Chamilo\CourseBundle\Entity\CToolbox;
 use Chamilo\CourseBundle\Repository\CLpItemRepository;
@@ -305,6 +305,10 @@ final readonly class LearningPathBuilderMutationProcessor implements ProcessorIn
                 if (null === $resourceNode || !$resourceNode->hasEditableTextContent()) {
                     throw new BadRequestHttpException('The document content cannot be edited.');
                 }
+                // The learning path right does not extend to the documents it points to
+                if (!$this->security->isGranted('EDIT', $resourceNode)) {
+                    throw new AccessDeniedHttpException('You are not allowed to edit this document.');
+                }
 
                 $document->setTitle($title);
                 $this->writeDocumentContent($document, $data->content);
@@ -521,9 +525,12 @@ final readonly class LearningPathBuilderMutationProcessor implements ProcessorIn
         if ($resource instanceof CQuiz) {
             $item->setMaxScore((float) $resource->getMaxScore());
             $link = $this->getContextResourceLink($resource, $course, $session, $group);
-            if ($link instanceof ResourceLink) {
+            if ($link instanceof ResourceLink && $link->getSession()?->getId() === $session?->getId()) {
                 $link->setVisibility(ResourceLink::VISIBILITY_DRAFT);
                 $this->entityManager->persist($link);
+            } elseif (null !== $session) {
+                // A base course link is shared with every session: hide the test in this session only
+                $this->entityManager->getRepository(CQuiz::class)->setVisibilityDraft($resource, $course, $session);
             }
         }
 
@@ -867,7 +874,7 @@ final readonly class LearningPathBuilderMutationProcessor implements ProcessorIn
                 ->select('extraFieldValue.itemId AS itemId')
                 ->from(ExtraFieldValues::class, 'extraFieldValue')
                 ->andWhere('IDENTITY(extraFieldValue.field) = :fieldId')
-                ->andWhere('extraFieldValue.fieldValue = :enabledValue')
+                ->andWhere('extraFieldValue.fieldValue LIKE :enabledValue')
                 ->andWhere('extraFieldValue.itemId IN (:authorIds)')
                 ->setParameter('fieldId', (int) $authorFlagField->getId(), Types::INTEGER)
                 ->setParameter('enabledValue', '1', Types::STRING)
@@ -1065,7 +1072,7 @@ final readonly class LearningPathBuilderMutationProcessor implements ProcessorIn
             'document', 'video', 'hotpotatoes' => CDocument::class,
             'quiz' => CQuiz::class,
             'link' => CLink::class,
-            'student_publication' => CStudentPublication::class,
+            'assignment' => CAssignment::class,
             'forum' => CForum::class,
             'thread' => CForumThread::class,
             'survey' => CSurvey::class,
@@ -1108,7 +1115,7 @@ final readonly class LearningPathBuilderMutationProcessor implements ProcessorIn
             }
         }
 
-        if ($resource instanceof CStudentPublication && 'folder' !== $resource->getFiletype()) {
+        if ($resource instanceof CAssignment && 'folder' !== $resource->getFiletype()) {
             throw new BadRequestHttpException('Only assignments can be added to a learning path.');
         }
 
@@ -1122,7 +1129,7 @@ final readonly class LearningPathBuilderMutationProcessor implements ProcessorIn
         }
 
         return match ($resourceType) {
-            'document', 'video', 'quiz', 'hotpotatoes', 'link', 'student_publication', 'forum', 'thread', 'survey', 'toolbox' => $resourceType,
+            'document', 'video', 'quiz', 'hotpotatoes', 'link', 'assignment', 'forum', 'thread', 'survey', 'toolbox' => $resourceType,
             default => throw new BadRequestHttpException('Unsupported learning path item type.'),
         };
     }
@@ -1133,7 +1140,7 @@ final readonly class LearningPathBuilderMutationProcessor implements ProcessorIn
             $resource instanceof CDocument,
             $resource instanceof CQuiz,
             $resource instanceof CLink,
-            $resource instanceof CStudentPublication,
+            $resource instanceof CAssignment,
             $resource instanceof CForum,
             $resource instanceof CForumThread,
             $resource instanceof CSurvey,

@@ -147,7 +147,7 @@ class LegacyListener
         // Extra content
         $extraHeader = '';
         if (!$isAdmin) {
-            $extraHeader = trim(api_get_setting('header_extra_content'));
+            $extraHeader = trim($this->settingsManager->getSetting('header_extra_content', true));
         }
         $twig->addGlobal('header_extra_content', $extraHeader);
 

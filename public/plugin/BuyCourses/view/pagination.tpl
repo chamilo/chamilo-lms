@@ -5,7 +5,7 @@
             {% set pageQuery = query|merge({'page': page}) %}
             <a
                 href="{{ pagination_base_path }}?{{ pageQuery|url_encode }}"
-                class="inline-flex h-10 min-w-[2.5rem] items-center justify-center rounded-xl border px-3 text-sm font-semibold transition {{ page == pagination_current_page ? 'border-primary bg-primary text-white shadow-sm' : 'border-gray-25 bg-white text-gray-90 hover:border-primary/30 hover:text-primary' }}"
+                class="inline-flex h-10 min-w-[2.5rem] items-center justify-center rounded-xl border px-3 text-sm font-semibold transition {{ page == pagination_current_page ? 'border-primary bg-primary text-white shadow-sm' : 'border-gray-25 bg-white text-gray-90 hover:border-primary-border hover:text-primary' }}"
             >
                 {{ page }}
             </a>

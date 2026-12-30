@@ -1,9 +1,8 @@
 <template>
-  <Dialog
-    v-model:visible="isVisible"
-    :modal="true"
+  <BaseDialog
+    v-model:is-visible="isVisible"
     :style="{ width: '600px' }"
-    header="Upload Correction"
+    :title="t('Upload correction')"
     @hide="onDialogHide"
   >
     <Dashboard
@@ -16,16 +15,17 @@
       :hideCancelButton="false"
       note="Only one file allowed"
     />
-  </Dialog>
+  </BaseDialog>
 </template>
 
 <script setup>
 import { ref, watch, onBeforeUnmount, shallowRef, markRaw, computed } from "vue"
 import { Dashboard } from "@uppy/vue"
 import Uppy from "@uppy/core"
-import Dialog from "primevue/dialog"
+import { useI18n } from "vue-i18n"
+import BaseDialog from "../basecomponents/BaseDialog.vue"
 import { useNotification } from "../../composables/notification"
-import cStudentPublicationService from "../../services/cstudentpublication"
+import assignmentService from "../../services/assignmentService"
 import "@uppy/core/dist/style.css"
 import "@uppy/dashboard/dist/style.css"
 import { useUppyLocale } from "../../composables/uppyLocale"
@@ -47,12 +47,13 @@ const props = defineProps({
 
 const emit = defineEmits(["close", "uploaded"])
 
+const { t } = useI18n()
 const isVisible = ref(false)
 
 const uppy = shallowRef(null)
 const uppyInstance = computed(() => uppy.value)
 
-const { showErrorNotification, showSuccessNotification } = useNotification()
+const { showErrorNotification } = useNotification()
 const { uppyLocale } = useUppyLocale()
 
 watch(
@@ -84,17 +85,14 @@ function setupUppy() {
       const formData = new FormData()
       formData.append("uploadFile", file.data)
 
-      await cStudentPublicationService.uploadCorrection(formData, {
+      await assignmentService.uploadCorrection(formData, {
         parentResourceNodeId: props.parentResourceNodeId,
         submissionId: props.submissionId,
       })
 
-      showSuccessNotification("Correction uploaded successfully!")
       emit("uploaded", file)
       closeUploader()
     } catch (error) {
-      // Keep console output for debugging, but show a user-friendly notification.
-      console.error("[UppyModalUploader] Upload failed", error)
       showErrorNotification(error)
     }
   })

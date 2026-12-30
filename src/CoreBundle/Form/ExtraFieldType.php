@@ -226,8 +226,8 @@ class ExtraFieldType extends AbstractType
             }
 
             switch ($extraField->getValueType()) {
-                case \ExtraField::FIELD_TYPE_GEOLOCALIZATION_COORDINATES:
-                case \ExtraField::FIELD_TYPE_GEOLOCALIZATION:
+                case ExtraField::FIELD_TYPE_GEOLOCALIZATION_COORDINATES:
+                case ExtraField::FIELD_TYPE_GEOLOCALIZATION:
                     if ($pluginEnabled && $apiEnabled) {
                         $defaultOptions['data'] = [];
                         if (!empty($value)) {
@@ -250,7 +250,7 @@ class ExtraFieldType extends AbstractType
 
                     break;
 
-                case \ExtraField::FIELD_TYPE_TAG:
+                case ExtraField::FIELD_TYPE_TAG:
                     $defaultOptions['expanded'] = false;
                     $defaultOptions['multiple'] = true;
 
@@ -283,25 +283,25 @@ class ExtraFieldType extends AbstractType
 
                     break;
 
-                case \ExtraField::FIELD_TYPE_VIDEO_URL:
-                case \ExtraField::FIELD_TYPE_SOCIAL_PROFILE:
+                case ExtraField::FIELD_TYPE_VIDEO_URL:
+                case ExtraField::FIELD_TYPE_SOCIAL_PROFILE:
                     $builder->add($variable, UrlType::class, $defaultOptions);
 
                     break;
 
-                case \ExtraField::FIELD_TYPE_MOBILE_PHONE_NUMBER:
+                case ExtraField::FIELD_TYPE_MOBILE_PHONE_NUMBER:
                     $builder->add($variable, TelType::class, $defaultOptions);
 
                     break;
 
-                case \ExtraField::FIELD_TYPE_DATE:
+                case ExtraField::FIELD_TYPE_DATE:
                     $defaultOptions['data'] = !empty($value) ? new DateTime((string) $value) : null;
                     $defaultOptions['widget'] = 'single_text';
                     $builder->add($variable, DateType::class, $defaultOptions);
 
                     break;
 
-                case \ExtraField::FIELD_TYPE_DATETIME:
+                case ExtraField::FIELD_TYPE_DATETIME:
                     $defaultOptions['data'] = !empty($value) ? new DateTime((string) $value) : null;
                     $defaultOptions['widget'] = 'single_text';
 
@@ -314,40 +314,40 @@ class ExtraFieldType extends AbstractType
 
                     break;
 
-                case \ExtraField::FIELD_TYPE_TEXTAREA:
+                case ExtraField::FIELD_TYPE_TEXTAREA:
                     $builder->add($variable, TextareaType::class, $defaultOptions);
 
                     break;
 
-                case \ExtraField::FIELD_TYPE_FLOAT:
+                case ExtraField::FIELD_TYPE_FLOAT:
                     $builder->add($variable, NumberType::class, $defaultOptions);
 
                     break;
 
-                case \ExtraField::FIELD_TYPE_INTEGER:
+                case ExtraField::FIELD_TYPE_INTEGER:
                     $builder->add($variable, IntegerType::class, $defaultOptions);
 
                     break;
 
-                case \ExtraField::FIELD_TYPE_LETTERS_ONLY:
-                case \ExtraField::FIELD_TYPE_ALPHANUMERIC:
-                case \ExtraField::FIELD_TYPE_TEXT:
+                case ExtraField::FIELD_TYPE_LETTERS_ONLY:
+                case ExtraField::FIELD_TYPE_ALPHANUMERIC:
+                case ExtraField::FIELD_TYPE_TEXT:
                     $builder->add($variable, TextType::class, $defaultOptions);
 
                     break;
 
-                case \ExtraField::FIELD_TYPE_CHECKBOX:
+                case ExtraField::FIELD_TYPE_CHECKBOX:
                     $defaultOptions['data'] = '1' === (string) $value || 1 === (int) $value;
                     $builder->add($variable, CheckboxType::class, $defaultOptions);
 
                     break;
 
-                case \ExtraField::FIELD_TYPE_RADIO:
-                case \ExtraField::FIELD_TYPE_SELECT:
+                case ExtraField::FIELD_TYPE_RADIO:
+                case ExtraField::FIELD_TYPE_SELECT:
                     $defaultOptions['attr']['class'] = 'p-select p-component p-inputwrapper p-inputwrapper-filled';
 
                     // no break
-                case \ExtraField::FIELD_TYPE_SELECT_MULTIPLE:
+                case ExtraField::FIELD_TYPE_SELECT_MULTIPLE:
                     if (empty($value)) {
                         $defaultOptions['data'] = null;
                     }
@@ -359,12 +359,12 @@ class ExtraFieldType extends AbstractType
                     }
                     $defaultOptions['choices'] = $choices;
 
-                    if (\ExtraField::FIELD_TYPE_SELECT === $extraField->getValueType()) {
+                    if (ExtraField::FIELD_TYPE_SELECT === $extraField->getValueType()) {
                         $defaultOptions['expanded'] = false;
                         $defaultOptions['multiple'] = false;
                     }
 
-                    if (\ExtraField::FIELD_TYPE_SELECT_MULTIPLE === $extraField->getValueType()) {
+                    if (ExtraField::FIELD_TYPE_SELECT_MULTIPLE === $extraField->getValueType()) {
                         $defaultOptions['expanded'] = false;
                         $defaultOptions['multiple'] = true;
                     }
@@ -430,8 +430,8 @@ class ExtraFieldType extends AbstractType
                     $newValue = $submittedData[$variable];
 
                     switch ($extraField->getValueType()) {
-                        case \ExtraField::FIELD_TYPE_GEOLOCALIZATION_COORDINATES:
-                        case \ExtraField::FIELD_TYPE_GEOLOCALIZATION:
+                        case ExtraField::FIELD_TYPE_GEOLOCALIZATION_COORDINATES:
+                        case ExtraField::FIELD_TYPE_GEOLOCALIZATION:
                             if (!empty($newValue) && \is_array($newValue)) {
                                 $newValue = ($newValue['address'] ?? '').'::'.($newValue['latitude'] ?? '').','.($newValue['longitude'] ?? '');
                             }
@@ -439,7 +439,7 @@ class ExtraFieldType extends AbstractType
 
                             break;
 
-                        case \ExtraField::FIELD_TYPE_TAG:
+                        case ExtraField::FIELD_TYPE_TAG:
                             $formItem = $event->getForm()->get($variable);
                             $fieldOptions = $formItem->getConfig()->getOptions();
                             $fieldOptions['choices'] = $newValue;

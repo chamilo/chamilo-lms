@@ -238,6 +238,11 @@ final class ForumThreadGradingProcessor implements ProcessorInterface
             return false;
         }
 
+        // Peer graders must be able to see the thread, including its group.
+        if (null === $thread->getResourceNode() || !$this->security->isGranted('VIEW', $thread->getResourceNode())) {
+            return false;
+        }
+
         if ($targetUser->getId() === $qualifyUser->getId()) {
             return false;
         }

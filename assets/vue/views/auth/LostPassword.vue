@@ -7,18 +7,21 @@
       {{ t("Loading") }}
     </div>
 
-    <div
+    <BaseMessage
       v-else-if="loadError"
-      class="rounded-lg bg-red-100 p-4 text-red-700"
+      type="danger"
     >
       {{ loadError }}
-    </div>
+    </BaseMessage>
 
     <div v-else-if="successMessage">
       <h1 class="mb-4 text-2xl font-semibold">{{ data.labels.title }}</h1>
-      <div class="mb-4 rounded-lg bg-green-100 p-4 text-green-700">
+      <BaseMessage
+        class="mb-4"
+        type="success"
+      >
         {{ successMessage }}
-      </div>
+      </BaseMessage>
       <BaseButton
         :label="t('Sign in')"
         icon="account-key"
@@ -34,12 +37,13 @@
     >
       <h1 class="mb-4 text-2xl font-semibold">{{ data.labels.title }}</h1>
 
-      <div
+      <BaseMessage
         v-if="generalError"
-        class="mb-4 rounded-lg bg-red-100 p-3 text-red-700"
+        class="mb-4"
+        type="danger"
       >
         {{ generalError }}
-      </div>
+      </BaseMessage>
 
       <div class="flex flex-col gap-4">
         <BaseInputText
@@ -110,6 +114,7 @@ import { useI18n } from "vue-i18n"
 import baseService from "../../services/baseService"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 
 const { t } = useI18n()
 const isLoading = ref(true)

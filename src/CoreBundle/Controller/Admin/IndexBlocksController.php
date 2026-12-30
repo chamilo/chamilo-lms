@@ -15,7 +15,9 @@ use Chamilo\CoreBundle\Event\AdminBlockDisplayedEvent;
 use Chamilo\CoreBundle\Event\Events;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AuthenticationConfigHelper;
+use Chamilo\CoreBundle\Helpers\LanguageHelper;
 use Chamilo\CoreBundle\Helpers\NotificationEventAdministrationAccess;
+use Chamilo\CoreBundle\Helpers\PluginHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Installer\InstallerGate;
 use Chamilo\CoreBundle\Installer\MigrationHistoryRecorder;
@@ -43,6 +45,8 @@ use Symfony\Contracts\Cache\ItemInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Throwable;
 
+use const FILTER_VALIDATE_BOOL;
+
 #[IsGranted(new Expression('is_granted("ROLE_ADMIN") or is_granted("ROLE_SESSION_MANAGER")'))]
 #[Route('/admin/index', name: 'admin_index_blocks')]
 class IndexBlocksController extends BaseController
@@ -67,6 +71,9 @@ class IndexBlocksController extends BaseController
         #[Autowire(service: 'chamilo.admin_index_blocks')]
         private readonly CacheInterface $adminIndexBlocksCache,
         private readonly UserHelper $userHelper,
+        #[Autowire('%kernel.project_dir%')]
+        private readonly string $projectDir,
+        private readonly PluginHelper $pluginHelper,
     ) {
         $this->isLdapActive = $authConfigHelper->getLdapConfig()['enabled'];
     }
@@ -570,7 +577,7 @@ class IndexBlocksController extends BaseController
         if (api_get_configuration_value('chamilo_cms')) {
             $items[] = [
                 'class' => 'item-cms',
-                'url' => api_get_path(WEB_PATH).'web/app_dev.php/administration/dashboard',
+                'url' => $this->accessUrlHelper->getRequestBaseUrl().'web/app_dev.php/administration/dashboard',
                 'label' => $this->translator->trans('CMS'),
             ];
         }
@@ -597,10 +604,10 @@ class IndexBlocksController extends BaseController
             ];
         }
 
-        if ('true' === api_get_plugin_setting('dictionary', 'enable_plugin_dictionary')) {
+        if (filter_var($this->pluginHelper->getPluginSetting('dictionary', 'enable_plugin_dictionary'), FILTER_VALIDATE_BOOL)) {
             $items[] = [
                 'class' => 'item-dictionary',
-                'url' => api_get_path(WEB_PLUGIN_PATH).'Dictionary/terms.php',
+                'url' => $this->accessUrlHelper->getRequestBaseUrl().'plugin/Dictionary/terms.php',
                 'label' => $this->translator->trans('Dictionary'),
             ];
         }
@@ -619,7 +626,7 @@ class IndexBlocksController extends BaseController
             'label' => $this->translator->trans('Mail templates'),
         ];
 
-        if ('true' === api_get_setting('platform.notification_event') && NotificationEventAdministrationAccess::canManage()) {
+        if ('true' === $this->settingsManager->getSetting('platform.notification_event', true) && NotificationEventAdministrationAccess::canManage()) {
             $items[] = [
                 'class' => 'item-notification-list',
                 'route' => ['name' => 'AdminNotificationEvents'],
@@ -627,12 +634,12 @@ class IndexBlocksController extends BaseController
             ];
         }
 
-        $allowJustification = 'true' === api_get_plugin_setting('justification', 'tool_enable');
+        $allowJustification = $this->pluginHelper->isPluginEnabled('justification');
 
         if ($allowJustification) {
             $items[] = [
                 'class' => 'item-justification-list',
-                'url' => api_get_path(WEB_PLUGIN_PATH).'Justification/list.php',
+                'url' => $this->accessUrlHelper->getRequestBaseUrl().'plugin/Justification/list.php',
                 'label' => $this->translator->trans('Justification'),
             ];
         }
@@ -655,6 +662,12 @@ class IndexBlocksController extends BaseController
             'class' => 'item-system-template-admin',
             'route' => ['name' => 'AdminSystemTemplates'],
             'label' => $this->translator->trans('System templates'),
+        ];
+
+        $items[] = [
+            'class' => 'item-common-files-admin',
+            'route' => ['name' => 'AdminCommonFiles'],
+            'label' => $this->translator->trans('Common files'),
         ];
 
         return $items;
@@ -735,7 +748,7 @@ class IndexBlocksController extends BaseController
             'label' => $this->translator->trans('System update'),
         ];
 
-        if (is_dir(api_get_path(SYS_TEST_PATH).'datafiller/')) {
+        if (is_dir($this->projectDir.'/tests/datafiller/')) {
             $items[] = [
                 'class' => 'item-data-filler',
                 'url' => '/main/admin/filler.php',
@@ -743,7 +756,7 @@ class IndexBlocksController extends BaseController
             ];
         }
 
-        if (is_dir(api_get_path(SYS_TEST_PATH))) {
+        if (is_dir($this->projectDir.'/tests/')) {
             $items[] = [
                 'class' => 'item-email-tester',
                 'url' => '/admin/email_tester',
@@ -867,7 +880,7 @@ class IndexBlocksController extends BaseController
 
     private function getItemsChamilo(): array
     {
-        $languageInterface = api_get_language_isocode();
+        $languageInterface = LanguageHelper::getRequestLocale();
 
         $items = [];
         $items[] = [
@@ -1111,7 +1124,7 @@ class IndexBlocksController extends BaseController
 
         // Multi-URL diagnostics link to global-administrator-only pages.
         if ($this->isGlobalAdmin) {
-            if (api_is_admin_in_all_active_urls()) {
+            if ($this->isInEveryActiveUrl()) {
                 $items[] = [
                     'class' => 'item-health-check-admin-urls text-success',
                     'route' => ['name' => 'AccessUrlManage'],
@@ -1288,5 +1301,17 @@ class IndexBlocksController extends BaseController
                 'label' => $this->translator->trans('Room availability finder'),
             ],
         ];
+    }
+
+    private function isInEveryActiveUrl(): bool
+    {
+        $user = $this->userHelper->getCurrent();
+        foreach ($this->accessUrlRepository->findBy(['active' => 1]) as $url) {
+            if (null === $user || !$this->accessUrlRepository->isUrlActiveForUser($url, $user)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 }

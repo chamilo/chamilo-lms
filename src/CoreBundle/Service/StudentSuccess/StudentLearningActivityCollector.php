@@ -212,7 +212,8 @@ final readonly class StudentLearningActivityCollector
                 'viewCount' => (int) ($row['view_count'] ?? 0),
                 'lastItemId' => (int) ($row['last_item'] ?? 0),
                 'progress' => null !== $row['progress'] ? (int) $row['progress'] : null,
-                'completionDate' => null !== $row['completion_date'] ? (string) $row['completion_date'] : null,
+                // Oracle (beta) gives a date with its time.
+                'completionDate' => null !== $row['completion_date'] ? substr((string) $row['completion_date'], 0, 10) : null,
                 'items' => $itemsByView[$viewId] ?? [],
             ];
         }
@@ -491,8 +492,8 @@ final readonly class StudentLearningActivityCollector
                     submission.accepted,
                     submission.sent_date,
                     submission.date_of_qualification
-               FROM c_student_publication submission
-               INNER JOIN c_student_publication assignment ON assignment.iid = submission.parent_id
+               FROM c_assignment submission
+               INNER JOIN c_assignment assignment ON assignment.iid = submission.parent_id
                INNER JOIN resource_link submission_link ON submission_link.resource_node_id = submission.resource_node_id
               WHERE submission.user_id = :userId
                 AND submission_link.c_id = :courseId

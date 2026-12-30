@@ -20,6 +20,7 @@ use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\MailHelper;
+use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Helpers\QueryCacheHelper;
 use Chamilo\CoreBundle\Helpers\TempUploadHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
@@ -28,13 +29,13 @@ use Chamilo\CoreBundle\Repository\Node\TicketMessageAttachmentRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Repository\ResourceFileRepository;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
+use Chamilo\CoreBundle\Service\Mailer\MailQueueReader;
 use Chamilo\CoreBundle\Service\Mailer\MassMailingTransportSelector;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CDocument;
 use Closure;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\ORM\EntityManagerInterface;
-use MessageManager;
 use RuntimeException;
 use Symfony\Component\DependencyInjection\Attribute\AutowireServiceClosure;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -44,7 +45,6 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Throwable;
-use UserManager;
 
 #[Route('/admin')]
 class AdminController extends BaseController
@@ -55,7 +55,8 @@ class AdminController extends BaseController
         private readonly ResourceNodeRepository $resourceNodeRepository,
         private readonly AccessUrlHelper $accessUrlHelper,
         private readonly UserHelper $userHelper,
-        private readonly CidReqHelper $cidReqHelper
+        private readonly CidReqHelper $cidReqHelper,
+        private readonly NameConventionHelper $nameConventionHelper,
     ) {}
 
     #[IsGranted('ROLE_ADMIN')]
@@ -85,6 +86,8 @@ class AdminController extends BaseController
         TicketMessageAttachmentRepository $ticketMessageAttachmentRepository,
         EntityManagerInterface $em
     ): Response {
+        $this->denyAccessUnlessAllUrlsAdmin();
+
         $page = $request->query->getInt('page', 1);
         $search = $request->query->get('search', '');
         $offset = ($page - 1) * self::ITEMS_PER_PAGE;
@@ -402,6 +405,8 @@ class AdminController extends BaseController
         EntityManagerInterface $em,
         TranslatorInterface $translator
     ): Response {
+        $this->denyAccessUnlessAllUrlsAdmin();
+
         $token = (string) $request->request->get('_token', '');
         if (!$this->isCsrfTokenValid('attach_orphan_file', $token)) {
             throw $this->createAccessDeniedException('Invalid CSRF token.');
@@ -591,6 +596,8 @@ class AdminController extends BaseController
         EntityManagerInterface $em,
         TranslatorInterface $translator
     ): Response {
+        $this->denyAccessUnlessAllUrlsAdmin();
+
         $token = (string) $request->request->get('_token', '');
         if (!$this->isCsrfTokenValid('detach_file_from_course', $token)) {
             throw $this->createAccessDeniedException('Invalid CSRF token.');
@@ -674,6 +681,8 @@ class AdminController extends BaseController
         EntityManagerInterface $em,
         TranslatorInterface $translator
     ): Response {
+        $this->denyAccessUnlessAllUrlsAdmin();
+
         $token = (string) $request->request->get('_token', '');
         if (!$this->isCsrfTokenValid('delete_orphan_file', $token)) {
             throw $this->createAccessDeniedException('Invalid CSRF token.');
@@ -749,6 +758,8 @@ class AdminController extends BaseController
         ResourceNodeRepository $resourceNodeRepo,
         EntityManagerInterface $em
     ): Response {
+        $this->denyAccessUnlessAllUrlsAdmin();
+
         $resourceTypeId = $request->query->getInt('type');
         $resourceTypes = $em->getRepository(ResourceType::class)->findAll();
 
@@ -974,6 +985,7 @@ class AdminController extends BaseController
         SettingsManager $settingsManager,
         UserHelper $userHelper,
         MassMailingTransportSelector $transportSelector,
+        MailQueueReader $mailQueueReader,
     ): Response {
         $actor = $userHelper->getCurrent();
         if (null === $actor) {
@@ -999,7 +1011,7 @@ class AdminController extends BaseController
                         $data['destination'],
                         $data['subject'],
                         $data['content'],
-                        UserManager::formatUserFullName($actor),
+                        $this->nameConventionHelper->getCompleteName($actor),
                         $settingsManager->getSetting('mail.mailer_from_email')
                     );
                 } catch (Throwable $e) {
@@ -1022,7 +1034,7 @@ class AdminController extends BaseController
         if (Container::getAccessUrlRepository()->count([]) <= 1
             || ($actor->isSuperAdmin() && Container::getAccessUrlScopeHelper()->isUnrestricted($actor))) {
             try {
-                $errorsInfo = MessageManager::failedSentMailErrors() ?: [];
+                $errorsInfo = $mailQueueReader->getErrors();
             } catch (Throwable $e) {
                 error_log('Email tester: unable to read the mail queue log ('.$e::class.').');
             }
@@ -1184,7 +1196,7 @@ class AdminController extends BaseController
 
         return match ($type) {
             'dropbox' => $this->fetchDropboxRecipients($em, $keysMeta),
-            // 'student_publications' => $this->fetchStudentPublicationsUsers($em, $keysMeta), // TODO
+            // 'assignments' => $this->fetchAssignmentsUsers($em, $keysMeta), // TODO
             default => $this->fetchUsersFromResourceLinks($em, $keysMeta),
         };
     }
@@ -1302,5 +1314,21 @@ class AdminController extends BaseController
     private static function makeKey(int $cid, int $sid): string
     {
         return $sid > 0 ? ('s'.$sid.'-'.$cid) : ('c'.$cid);
+    }
+
+    /**
+     * These pages show and change the files and resources of all the access URLs, so with several access URLs
+     * they are reserved to the administrators of all of them.
+     */
+    private function denyAccessUnlessAllUrlsAdmin(): void
+    {
+        if (!$this->accessUrlHelper->isMultiple()) {
+            return;
+        }
+
+        $user = $this->userHelper->getCurrent();
+        if (null === $user || !Container::getAccessUrlScopeHelper()->isUnrestricted($user)) {
+            throw $this->createAccessDeniedException();
+        }
     }
 }

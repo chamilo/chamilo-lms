@@ -17,6 +17,7 @@ use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 use const FILTER_NULL_ON_FAILURE;
 use const FILTER_VALIDATE_BOOLEAN;
@@ -27,6 +28,7 @@ final readonly class TicketWorkflowController
     public function __construct(
         private TicketWorkflowService $workflowService,
         private Security $security,
+        private TranslatorInterface $translator,
     ) {}
 
     #[Route('/api/ticket/create', name: 'ticket_create', methods: ['POST'])]
@@ -43,7 +45,7 @@ final readonly class TicketWorkflowController
         return new JsonResponse([
             'id' => (int) $ticket->getId(),
             'code' => $ticket->getCode(),
-            'message' => get_lang('Saved.'),
+            'message' => $this->translator->trans('Saved.'),
         ], Response::HTTP_CREATED);
     }
 
@@ -67,7 +69,7 @@ final readonly class TicketWorkflowController
 
         return new JsonResponse([
             'id' => (int) $message->getId(),
-            'message' => get_lang('Saved.'),
+            'message' => $this->translator->trans('Saved.'),
         ]);
     }
 
@@ -86,7 +88,7 @@ final readonly class TicketWorkflowController
 
         return new JsonResponse([
             'subscribed' => true,
-            'message' => get_lang("You're now subscribed."),
+            'message' => $this->translator->trans("You're now subscribed."),
         ]);
     }
 
@@ -105,7 +107,7 @@ final readonly class TicketWorkflowController
 
         return new JsonResponse([
             'subscribed' => false,
-            'message' => get_lang("You're now unsubscribed."),
+            'message' => $this->translator->trans("You're now unsubscribed."),
         ]);
     }
 
@@ -124,7 +126,7 @@ final readonly class TicketWorkflowController
 
         return new JsonResponse([
             'closed' => true,
-            'message' => get_lang('Ticket closed'),
+            'message' => $this->translator->trans('Ticket closed'),
         ]);
     }
 
@@ -157,7 +159,7 @@ final readonly class TicketWorkflowController
 
         return new JsonResponse([
             'confirmed' => $confirmed,
-            'message' => get_lang('Saved.'),
+            'message' => $this->translator->trans('Saved.'),
         ]);
     }
 

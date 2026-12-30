@@ -188,7 +188,7 @@ $form->addHtml(
     '<div class="buycourses-applies-to-card rounded-2xl border border-gray-20 bg-support-2 p-4">'.
     '<div class="text-body-2 font-semibold text-primary">'.$plugin->get_lang('AppliesTo').'</div>'.
     '<div class="mt-2 text-body-2 font-medium text-gray-90">'.get_lang('User').'</div>'.
-    '<div class="mt-1 text-caption text-gray-50">'.$plugin->get_lang('ServiceTypeFixedToUser').'</div>'.
+    '<div class="mt-1 text-caption text-gray-90">'.$plugin->get_lang('ServiceTypeFixedToUser').'</div>'.
     '</div>'
 );
 
@@ -257,7 +257,7 @@ $form->addElement(
 $form->addHtml(
     '<div class="buycourses-ai-intro mt-4 rounded-2xl border border-gray-20 bg-support-2 p-4">'.
     '<div class="text-body-2 font-semibold text-primary">'.$plugin->get_lang('AiCourseFeaturesGranted').'</div>'.
-    '<div class="mt-1 text-caption text-gray-50">'.$plugin->get_lang('AiCourseFeaturesGrantedHelp').'</div>'.
+    '<div class="mt-1 text-caption text-gray-90">'.$plugin->get_lang('AiCourseFeaturesGrantedHelp').'</div>'.
     '</div>'
 );
 
@@ -392,7 +392,7 @@ function buycoursesBuildServiceFormShell(
                             <h1 class="text-3xl font-semibold tracking-tight text-gray-90">
                                 {$safePageTitle}
                             </h1>
-                            <p class="mt-2 text-body-2 text-gray-50">
+                            <p class="mt-2 text-body-2 text-gray-90">
                                 {$safeSubtitle}
                             </p>
                         </div>
@@ -436,7 +436,7 @@ function buycoursesBuildServiceFormShell(
                 <section class="overflow-hidden rounded-3xl border border-gray-25 bg-white shadow-sm">
                     <div class="border-b border-gray-20 px-6 py-5 lg:px-8">
                         <h2 class="text-body-1 font-semibold text-gray-90">{$plugin->get_lang('ServiceFormTitle')}</h2>
-                        <p class="mt-1 text-body-2 text-gray-50">
+                        <p class="mt-1 text-body-2 text-gray-90">
                             {$safeFormSubtitle}
                         </p>
                     </div>

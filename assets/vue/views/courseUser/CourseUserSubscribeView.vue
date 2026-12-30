@@ -1,66 +1,31 @@
 <template>
   <section class="space-y-6">
-    <BaseToolbar>
-      <template #start>
-        <div class="flex flex-wrap items-center gap-2">
-          <BaseButton
-            :label="t('Learners')"
-            icon="account"
-            :type="userType === STUDENT ? 'primary' : 'primary-text'"
-            @click="changeType(STUDENT)"
-          />
-          <BaseButton
-            :label="t('Teachers')"
-            icon="human-male-board"
-            :type="userType === TEACHER ? 'primary' : 'primary-text'"
-            @click="changeType(TEACHER)"
-          />
-          <BaseButton
-            v-if="showSubscriptionTabs"
-            :label="t('Groups')"
-            :route="buildGroupsRoute()"
-            icon="join-group"
-            type="primary-text"
-          />
-          <BaseButton
-            v-if="showSubscriptionTabs && showClasses"
-            :label="t('Classes')"
-            :route="buildClassesRoute()"
-            icon="sessions"
-            type="primary-text"
-          />
-        </div>
-      </template>
+    <SectionHeader :title="t('Add users')">
+      <BaseButton
+        :label="t('Back')"
+        :route="buildListRoute()"
+        icon="back"
+        only-icon
+        type="tertiary-alternative-text"
+      />
+      <BaseButton
+        v-if="canInviteByEmail"
+        :label="t('Invite by email')"
+        :route="buildInvitationRoute()"
+        icon="email-outline"
+        only-icon
+        type="success-text"
+      />
+    </SectionHeader>
 
-      <template #end>
-        <div class="flex flex-wrap items-center gap-2">
-          <BaseButton
-            v-if="canInviteByEmail"
-            :label="t('Invite by email')"
-            :route="buildInvitationRoute()"
-            icon="email-outline"
-            only-icon
-            size="normal"
-            :tooltip="t('Invite by email')"
-            type="success"
-          />
-          <BaseButton
-            :label="t('Back')"
-            :route="buildListRoute()"
-            icon="back"
-            only-icon
-            size="normal"
-            :tooltip="t('Back')"
-            type="tertiary-alternative"
-          />
-        </div>
-      </template>
-    </BaseToolbar>
+    <CourseUserTabs
+      :active="userType === TEACHER ? 'teachers' : 'learners'"
+      :show-classes="showSubscriptionTabs && showClasses"
+      :show-groups="showSubscriptionTabs"
+      user-route-name="CourseUserSubscribe"
+    />
 
-    <form
-      class="rounded-xl border border-gray-20 bg-white p-4 shadow-sm"
-      @submit.prevent="applySearch"
-    >
+    <form @submit.prevent="applySearch">
       <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
         <BaseInputText
           id="available-user-search"
@@ -85,7 +50,7 @@
           :options="selectedProfilingField.options || []"
           allow-clear
         />
-        <div class="flex flex-wrap items-start gap-2 md:pt-1">
+        <div class="flex flex-wrap items-start gap-2 xl:col-span-2">
           <BaseButton
             :is-loading="loading"
             :label="t('Search')"
@@ -96,16 +61,16 @@
           <BaseButton
             :label="t('Clear search')"
             icon="close"
-            type="secondary"
+            type="tertiary-alternative"
             @click="clearSearch"
           />
         </div>
       </div>
     </form>
 
-    <div
+    <BaseMessage
       v-if="warningMessage"
-      class="rounded-xl border border-orange-200 bg-orange-50 p-4 text-sm text-orange-800"
+      type="warning"
     >
       <p>{{ warningMessage }}</p>
       <p
@@ -114,7 +79,7 @@
       >
         {{ t("User subscriptions are limited through your course properties. To increase your limit, get a") }}
         <a
-          class="font-semibold text-primary underline"
+          class="font-semibold underline"
           href="/resources/courses/new"
         >
           {{ t("pro plan") }}
@@ -125,27 +90,13 @@
           )
         }}
       </p>
-    </div>
-
-    <div
-      v-if="errorMessage"
-      class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-    >
-      {{ errorMessage }}
-    </div>
-
-    <div
-      v-if="successMessage"
-      class="rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-700"
-    >
-      {{ successMessage }}
-    </div>
+    </BaseMessage>
 
     <div
       v-if="selectedUserIds.length > 0"
-      class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gray-20 bg-white px-4 py-3 shadow-sm"
+      class="flex flex-wrap items-center justify-between gap-3"
     >
-      <span class="font-semibold text-gray-800">
+      <span class="font-semibold text-gray-90">
         {{ t("{0} users selected", [selectedUserIds.length]) }}
       </span>
       <div class="flex gap-2">
@@ -263,23 +214,26 @@
 <script setup>
 import { computed, onMounted, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
-import { useRoute, useRouter } from "vue-router"
+import { useRoute } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
-import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
+import CourseUserTabs from "../../components/courseUser/CourseUserTabs.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import courseUserService from "../../services/courseUserService"
 import { useRouteCourseContext } from "../../composables/useRouteCourseContext"
+import { useNotification } from "../../composables/notification"
 
 const STUDENT = 5
 const TEACHER = 1
 
 const { t } = useI18n()
+const { showErrorNotification, showSuccessNotification } = useNotification()
 const route = useRoute()
-const router = useRouter()
 const { cid, sid, gid, contextQuery } = useRouteCourseContext()
 
 const users = ref([])
@@ -287,8 +241,6 @@ const totalItems = ref(0)
 const loading = ref(false)
 const saving = ref(false)
 const savingUserId = ref(null)
-const errorMessage = ref("")
-const successMessage = ref("")
 const warningMessage = ref("")
 const showUpgradeCta = ref(false)
 const selectedUserIds = ref([])
@@ -350,7 +302,6 @@ function requestParams() {
 
 async function loadUsers() {
   loading.value = true
-  errorMessage.value = ""
 
   try {
     const response = await courseUserService.getAvailable(requestParams())
@@ -369,16 +320,10 @@ async function loadUsers() {
     selectedUserIds.value = selectedUserIds.value.filter((id) => users.value.some((user) => user.id === id))
   } catch (error) {
     console.error("[CourseUser] Failed to load available users", error)
-    errorMessage.value = error?.response?.data?.detail || error?.message || t("An error occurred")
+    showErrorNotification(error?.response?.data?.detail || error?.message || t("An error occurred"))
   } finally {
     loading.value = false
   }
-}
-
-function changeType(type) {
-  selectedUserIds.value = []
-  page.value = 1
-  router.push({ name: "CourseUserSubscribe", params: route.params, query: { ...contextQuery.value, type } })
 }
 
 function buildListRoute() {
@@ -394,14 +339,6 @@ function buildInvitationRoute() {
       type: userType.value,
     },
   }
-}
-
-function buildGroupsRoute() {
-  return { name: "CourseUserGroups", params: route.params, query: contextQuery.value }
-}
-
-function buildClassesRoute() {
-  return { name: "CourseUserClasses", params: route.params, query: { ...contextQuery.value, type: undefined } }
 }
 
 function applySearch() {
@@ -446,17 +383,15 @@ async function subscribeUsers(userIds) {
 
   saving.value = true
   savingUserId.value = userIds.length === 1 ? userIds[0] : null
-  errorMessage.value = ""
-  successMessage.value = ""
 
   try {
     const response = await courseUserService.subscribe(userIds, requestParams())
-    successMessage.value = response.message || t("The selected users have been subscribed to the course")
+    showSuccessNotification(response.message || t("The selected users have been subscribed to the course"))
     selectedUserIds.value = []
     await loadUsers()
   } catch (error) {
     console.error("[CourseUser] Failed to subscribe users", error)
-    errorMessage.value = error?.response?.data?.detail || error?.message || t("An error occurred")
+    showErrorNotification(error?.response?.data?.detail || error?.message || t("An error occurred"))
   } finally {
     saving.value = false
     savingUserId.value = null
@@ -466,7 +401,11 @@ async function subscribeUsers(userIds) {
 watch(extraFieldIdDraft, () => {
   extraFieldValueDraft.value = ""
 })
-watch(userType, () => loadUsers())
+watch(userType, () => {
+  selectedUserIds.value = []
+  page.value = 1
+  loadUsers()
+})
 
 onMounted(loadUsers)
 </script>

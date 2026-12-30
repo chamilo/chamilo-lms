@@ -66,6 +66,7 @@ final class CourseAddController extends AbstractController
         private readonly TranslatorInterface $translator,
         private readonly AdministrativeCourseCreator $creator,
         private readonly LoggerInterface $logger,
+        private readonly CourseHelper $courseHelper,
     ) {}
 
     #[Route('/admin/course-add-data', name: 'admin_course_add_data', methods: ['GET'], priority: 10)]
@@ -175,7 +176,7 @@ final class CourseAddController extends AbstractController
     {
         [$actor, $url] = $this->scope();
         // Plugin and example-content writers still consume the session context.
-        if (api_get_user_id() !== $actor->getId() || api_get_current_access_url_id() !== $url->getId()) {
+        if (!$this->accessUrls->isLegacyContextOf($actor, $url)) {
             throw new AccessDeniedHttpException('The authenticated user and legacy creation context do not match.');
         }
         $payload = $request->request;
@@ -328,9 +329,7 @@ final class CourseAddController extends AbstractController
 
     private function globalTemplateId(): int
     {
-        $value = $this->settings->getSetting('course.course_creation_use_template', true);
-
-        return is_numeric($value) ? max(0, (int) $value) : 0;
+        return $this->courseHelper->getDefaultTemplateId();
     }
 
     /**

@@ -21,7 +21,7 @@
           dialog-mode
         />
 
-        <template v-if="hasCourseTMenuItems">
+        <template v-if="isAllowedToEdit">
           <BaseButton
             :label="t('More actions')"
             icon="cog"
@@ -31,10 +31,10 @@
             @click="toggleCourseTMenu"
           />
 
-          <BaseMenu
+          <BaseTieredMenu
             id="course-tmenu"
             ref="courseTMenu"
-            :model="courseItems"
+            :model="courseTMenuItems"
           />
         </template>
 
@@ -50,7 +50,7 @@
 
       <p
         v-if="isAllowedToEdit && documentAutoLaunch === 1"
-        class="text-sm text-gray-600"
+        class="text-sm text-gray-90"
       >
         {{
           t(
@@ -61,21 +61,21 @@
 
       <p
         v-if="isAllowedToEdit && (exerciseAutoLaunch === 1 || exerciseAutoLaunch === 2)"
-        class="text-sm text-gray-600"
+        class="text-sm text-gray-90"
       >
         {{ exerciseAutoLaunchMessage }}
       </p>
 
       <p
         v-if="isAllowedToEdit && (lpAutoLaunch === 1 || lpAutoLaunch === 2)"
-        class="text-sm text-gray-600"
+        class="text-sm text-gray-90"
       >
         {{ lpAutoLaunchMessage }}
       </p>
 
       <p
         v-if="isAllowedToEdit && (forumAutoLaunch === 1 || forumAutoLaunch === 2)"
-        class="text-sm text-gray-600"
+        class="text-sm text-gray-90"
       >
         {{
           t(
@@ -105,81 +105,71 @@
         ]"
       >
         <div class="course-home__intro">
-          <IntroductionPositionPicker
-            v-if="isAllowedToEdit"
-            v-model="introductionPosition"
-            :disabled="isSavingIntroductionPosition"
-            :error="introductionPositionError"
-            @change="saveIntroductionPosition"
-          />
           <CourseIntroduction ref="courseIntroEl" />
         </div>
 
         <div class="course-home__tools-area">
-          <div
+          <SectionHeader
             v-if="isAllowedToEdit"
-            class="section-header section-header--h6"
+            :show-student-view-button="false"
+            :title="t('Tools')"
+            size="6"
           >
-            <h6 v-text="t('Tools')" />
-
-            <div class="ms-auto">
-              <BaseToggleButton
-                :disabled="
-                  isCourseLoading ||
-                  courseToolsLoadError ||
-                  isSorting ||
-                  isCustomizing ||
-                  !allowEditToolVisibilityInSession
-                "
-                :model-value="false"
-                :off-label="t('Show all')"
-                :on-label="t('Show all')"
-                class="ms-auto"
-                off-icon="eye-on"
-                on-icon="eye-on"
-                size="small"
-                without-borders
-                @click="onClickShowAll"
-              />
-              <BaseToggleButton
-                :disabled="
-                  isCourseLoading ||
-                  courseToolsLoadError ||
-                  isSorting ||
-                  isCustomizing ||
-                  !allowEditToolVisibilityInSession
-                "
-                :model-value="false"
-                :off-label="t('Hide all')"
-                :on-label="t('Hide all')"
-                off-icon="eye-off"
-                on-icon="eye-off"
-                size="small"
-                without-borders
-                @click="onClickHideAll"
-              />
-              <BaseToggleButton
-                v-model="isSorting"
-                :disabled="isCourseLoading || courseToolsLoadError || isCustomizing"
-                :off-label="t('Sort')"
-                :on-label="t('Sort')"
-                off-icon="swap-vertical"
-                on-icon="swap-vertical"
-                size="small"
-                without-borders
-              />
-              <BaseToggleButton
-                v-model="isCustomizing"
-                :disabled="isCourseLoading || courseToolsLoadError || isSorting || !!session?.id"
-                :off-label="t('Customize')"
-                :on-label="t('Customize')"
-                off-icon="customize"
-                on-icon="customize"
-                size="small"
-                without-borders
-              />
-            </div>
-          </div>
+            <BaseToggleButton
+              :disabled="
+                isCourseLoading ||
+                courseToolsLoadError ||
+                isSorting ||
+                isCustomizing ||
+                !allowEditToolVisibilityInSession
+              "
+              :model-value="false"
+              :off-label="t('Show all')"
+              :on-label="t('Show all')"
+              off-icon="eye-on"
+              on-icon="eye-on"
+              size="small"
+              without-borders
+              @click="onClickShowAll"
+            />
+            <BaseToggleButton
+              :disabled="
+                isCourseLoading ||
+                courseToolsLoadError ||
+                isSorting ||
+                isCustomizing ||
+                !allowEditToolVisibilityInSession
+              "
+              :model-value="false"
+              :off-label="t('Hide all')"
+              :on-label="t('Hide all')"
+              off-icon="eye-off"
+              on-icon="eye-off"
+              size="small"
+              without-borders
+              @click="onClickHideAll"
+            />
+            <BaseToggleButton
+              v-model="isSorting"
+              :disabled="isCourseLoading || courseToolsLoadError || isCustomizing"
+              :off-label="t('Sort')"
+              :on-label="t('Sort')"
+              off-icon="swap-vertical"
+              on-icon="swap-vertical"
+              size="small"
+              without-borders
+            />
+            <BaseToggleButton
+              v-model="isCustomizing"
+              :disabled="isCourseLoading || courseToolsLoadError || isSorting || !!session?.id"
+              :off-label="t('Customize')"
+              :on-label="t('Customize')"
+              off-icon="customize"
+              on-icon="customize"
+              size="small"
+              without-borders
+            />
+          </SectionHeader>
 
           <div
             v-if="courseToolsLoadError && !isCourseLoading"
@@ -285,20 +275,14 @@
               class="block w-full"
               @change="onCustomizeIconChange"
             />
-            <p class="mt-1 text-xs text-gray-600">{{ t("SVG only (maximum 256 KB)") }}</p>
+            <p class="mt-1 text-xs text-gray-90">{{ t("SVG only (maximum 256 KB)") }}</p>
           </div>
-          <p
-            v-if="customizeError"
-            role="alert"
-            class="text-red-600 text-sm"
-          >
-            {{ customizeError }}
-          </p>
         </form>
         <template #footer>
           <BaseButton
             :label="t('Save')"
             icon="save"
+            type="success"
             :is-loading="isSavingCustomization"
             :disabled="isSavingCustomization || !customToolTitle.trim()"
             @click="saveToolCustomization"
@@ -331,10 +315,11 @@ import Skeleton from "primevue/skeleton"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseDialog from "../../components/basecomponents/BaseDialog.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
-import BaseMenu from "../../components/basecomponents/BaseMenu.vue"
+import BaseTieredMenu from "../../components/basecomponents/BaseTieredMenu.vue"
 import BaseToggleButton from "../../components/basecomponents/BaseToggleButton.vue"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
 import Sortable from "sortablejs"
+import { useNotification } from "../../composables/notification"
 import { useIsAllowedToEdit } from "../../composables/userPermissions"
 import { useCidReqStore } from "../../store/cidReq"
 import { useSecurityStore } from "../../store/securityStore"
@@ -342,7 +327,6 @@ import { storeToRefs } from "pinia"
 import courseService from "../../services/courseService"
 import baseService from "../../services/baseService"
 import CourseIntroduction from "../../components/course/CourseIntroduction.vue"
-import IntroductionPositionPicker from "../../components/course/IntroductionPositionPicker.vue"
 import { usePlatformConfig } from "../../store/platformConfig"
 import { useCourseSettings } from "../../store/courseSettingStore"
 import { useCourseHomeToolsStore } from "../../store/courseHomeToolsStore"
@@ -350,6 +334,7 @@ import NextCourseSequence from "../../components/course/NextCourseSequence.vue"
 import courseSettingsService from "../../services/courseSettingsService"
 import {
   INTRODUCTION_POSITION_DEFAULT,
+  introductionPositionOptions,
   normalizeIntroductionPosition,
   resolveIntroductionLayout,
 } from "../../utils/introductionPosition"
@@ -359,6 +344,7 @@ import PluginRegion from "../../components/layout/PluginRegion.vue"
 import { useStudentViewRefresh } from "../../composables/useStudentViewRefresh"
 
 const { t } = useI18n()
+const { showErrorNotification } = useNotification()
 const cidReqStore = useCidReqStore()
 const securityStore = useSecurityStore()
 const platformConfigStore = usePlatformConfig()
@@ -387,7 +373,6 @@ const showCustomizeDialog = ref(false)
 const selectedTool = ref(null)
 const customToolTitle = ref("")
 const customToolIcon = ref(null)
-const customizeError = ref("")
 const isSavingCustomization = ref(false)
 
 function openCustomizeDialog(tool) {
@@ -396,7 +381,6 @@ function openCustomizeDialog(tool) {
   selectedTool.value = tool
   customToolTitle.value = tool.customTitle || t(tool.tool.titleToShow)
   customToolIcon.value = null
-  customizeError.value = ""
   showCustomizeDialog.value = true
 }
 
@@ -407,7 +391,6 @@ function onCustomizeIconChange(event) {
 async function saveToolCustomization() {
   if (!selectedTool.value || isSavingCustomization.value) return
 
-  customizeError.value = ""
   isSavingCustomization.value = true
 
   try {
@@ -428,7 +411,7 @@ async function saveToolCustomization() {
     courseHomeToolsStore.invalidate(course.value.id, 0, "view")
     showCustomizeDialog.value = false
   } catch (error) {
-    customizeError.value = error?.response?.data?.detail || t("An error occurred")
+    showErrorNotification(error?.response?.data?.detail || t("An error occurred"))
   } finally {
     isSavingCustomization.value = false
   }
@@ -452,7 +435,7 @@ const routerTools = [
   "link",
   "glossary",
   "agenda",
-  "student_publication",
+  "assignment",
   "course_homepage",
   "announcement",
   "attendance",
@@ -472,7 +455,6 @@ const routerTools = [
 const courseSettingsStore = useCourseSettings()
 
 const introductionPosition = ref(INTRODUCTION_POSITION_DEFAULT)
-const introductionPositionError = ref("")
 const isSavingIntroductionPosition = ref(false)
 
 watch(
@@ -487,7 +469,6 @@ async function saveIntroductionPosition(position) {
   const next = normalizeIntroductionPosition(position)
   const previous = normalizeIntroductionPosition(courseSettingsStore.getSetting("introduction_position"))
 
-  introductionPositionError.value = ""
   introductionPosition.value = next
   isSavingIntroductionPosition.value = true
 
@@ -501,7 +482,7 @@ async function saveIntroductionPosition(position) {
     courseSettingsStore.setSetting("introduction_position", saved)
   } catch (error) {
     introductionPosition.value = previous
-    introductionPositionError.value = error?.response?.data?.detail || t("An error occurred")
+    showErrorNotification(error)
   } finally {
     isSavingIntroductionPosition.value = false
   }
@@ -779,9 +760,18 @@ courseService
 
 const courseTMenu = ref(null)
 
-const hasCourseTMenuItems = computed(() => {
-  return isAllowedToEdit.value && Array.isArray(courseItems.value) && courseItems.value.length > 0
-})
+const courseTMenuItems = computed(() => [
+  ...courseItems.value,
+  {
+    label: t("Introduction position"),
+    disabled: isSavingIntroductionPosition.value,
+    items: introductionPositionOptions(t).map(({ label, value }) => ({
+      label,
+      icon: value === introductionPosition.value ? "mdi mdi-check" : "mdi mdi-blank",
+      command: () => saveIntroductionPosition(value),
+    })),
+  },
+])
 
 const toggleCourseTMenu = (event) => {
   if (!courseTMenu.value) {

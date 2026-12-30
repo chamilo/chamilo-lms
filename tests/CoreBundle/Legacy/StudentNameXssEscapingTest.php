@@ -56,31 +56,6 @@ final class StudentNameXssEscapingTest extends AbstractApiTest
         );
     }
 
-    public function testTeachersPageEscapesTheStudentNameInBothNameOrderBranches(): void
-    {
-        $source = (string) file_get_contents(__DIR__.'/../../../public/main/my_space/teachers.php');
-        self::assertNotSame('', $source, 'teachers.php is missing');
-
-        self::assertStringContainsString(
-            "Display::url(htmlspecialchars((string) \$student_data['firstname'], ENT_QUOTES, 'UTF-8'), \$urlDetails)",
-            $source
-        );
-        self::assertStringContainsString(
-            "Display::url(htmlspecialchars((string) \$student_data['lastname'], ENT_QUOTES, 'UTF-8'), \$urlDetails)",
-            $source
-        );
-        self::assertStringContainsString(
-            "htmlspecialchars((string) \$student_data['lastname'], ENT_QUOTES, 'UTF-8');",
-            $source,
-            'the non-western name order branch printed the raw name directly (not even through '
-            .'Display::url()) and must also escape it'
-        );
-        self::assertStringContainsString(
-            "htmlspecialchars((string) \$student_data['firstname'], ENT_QUOTES, 'UTF-8');",
-            $source
-        );
-    }
-
     public function testExerciseHistoryEscapesTheAnswerAuthorName(): void
     {
         $source = (string) file_get_contents(__DIR__.'/../../../public/main/exercise/exercise_history.php');

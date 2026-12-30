@@ -71,6 +71,15 @@ export default {
       component: () => import("../views/globalReporting/GlobalReportingLearnerCourseDetailView.vue"),
     },
     {
+      path: "learners/:userId(\\d+)/courses/:courseId(\\d+)/access-details",
+      name: "GlobalReportingLearnerAccessDetails",
+      meta: {
+        breadcrumb: "Access details",
+        breadcrumbParents: (route) => sessionReportingCrumbs(route, true),
+      },
+      component: () => import("../views/globalReporting/GlobalReportingLearnerAccessDetailsView.vue"),
+    },
+    {
       path: "teachers",
       name: "GlobalReportingTeachers",
       meta: { breadcrumb: "Teachers" },
@@ -210,6 +219,12 @@ export default {
       name: "GlobalReportingExerciseCategories",
       meta: { breadcrumb: "Exercise report by category for all sessions" },
       ...adminView("exercise-categories"),
+    },
+    {
+      path: "admin/administrators",
+      name: "GlobalReportingAdministrators",
+      meta: { breadcrumb: "Administrators" },
+      ...adminView("administrators"),
     },
     {
       path: "admin/surveys",

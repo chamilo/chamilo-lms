@@ -17,6 +17,7 @@ use League\Flysystem\FilesystemException;
 use League\Flysystem\FilesystemOperator;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\String\Slugger\AsciiSlugger;
+use Symfony\Component\Uid\Uuid;
 use Throwable;
 
 use const PATHINFO_EXTENSION;
@@ -98,7 +99,7 @@ final readonly class CommonFileHelper
         $file = (new CommonFile())
             ->setUrl($url)
             ->setTitle($this->defaultTitle($upload))
-            ->setFileName($this->uniqueFileName($url, $upload, $extension))
+            ->setFileName(self::storedFileName($upload->getClientOriginalName(), $extension))
             ->setCreator($creator)
         ;
 
@@ -281,18 +282,17 @@ final readonly class CommonFileHelper
         return mb_substr('' === $title ? $upload->getClientOriginalName() : $title, 0, 255);
     }
 
-    private function uniqueFileName(AccessUrl $url, UploadedFile $upload, string $extension): string
+    /**
+     * A common file is public: a random UUID in front of its name, as for the pictures of the
+     * system templates, keeps its address from being guessed from the name of the file, and
+     * makes it unique.
+     */
+    private static function storedFileName(string $originalName, string $extension): string
     {
-        $base = (new AsciiSlugger())->slug(pathinfo($upload->getClientOriginalName(), PATHINFO_FILENAME))->lower()->toString();
-        $base = substr('' === $base ? 'file' : $base, 0, 150);
+        $base = (new AsciiSlugger())->slug(pathinfo($originalName, PATHINFO_FILENAME))->lower()->toString();
 
-        $fileName = $base.'.'.$extension;
-        for ($i = 1; $this->repository->fileNameExists($url, $fileName)
-            || $this->assetFilesystem->fileExists(self::folderOf((int) $url->getId()).'/'.$fileName); $i++) {
-            $fileName = $base.'-'.$i.'.'.$extension;
-        }
-
-        return $fileName;
+        // The column holds 190 characters: the UUID and its dash take 37, the extension up to 5.
+        return Uuid::v4()->toRfc4122().'-'.substr('' === $base ? 'file' : $base, 0, 140).'.'.$extension;
     }
 
     private function readAsDataUri(string $path, string $fileName): ?string

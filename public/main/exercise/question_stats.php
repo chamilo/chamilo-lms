@@ -74,7 +74,7 @@ if (!empty($courseUsers)) {
     array_walk(
         $courseUsers,
         function (&$data, $key) {
-            $data = api_get_person_name($data['firstname'], $data['lastname']);
+            $data = htmlspecialchars(api_get_person_name($data['firstname'], $data['lastname']), ENT_QUOTES, 'UTF-8');
         }
     );
 }

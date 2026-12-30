@@ -1203,32 +1203,6 @@ switch ($action) {
             exit;
         }
 
-        // Chunk upload "send" phase
-        if (isset($_REQUEST['chunkAction']) && 'send' === $_REQUEST['chunkAction']) {
-            if (!empty($_FILES)) {
-                $tempDirectory = api_get_path(SYS_ARCHIVE_PATH);
-                $files = $_FILES['files'];
-                $fileList = [];
-                foreach ($files as $name => $array) {
-                    foreach ($array as $i => $data) {
-                        $fileList[$i][$name] = $data;
-                    }
-                }
-                foreach ($fileList as $file) {
-                    // Chunks of one user live under their own prefix: the "done" phase would otherwise read (and
-                    // unlink) any file of the shared archive directory named like the posted file.
-                    $tmpFile = 'exa_'.$currentUserId.'_'.disable_dangerous_file(api_replace_dangerous_char($file['name']));
-                    file_put_contents(
-                        $tempDirectory.$tmpFile,
-                        fopen($file['tmp_name'], 'r'),
-                        FILE_APPEND
-                    );
-                }
-            }
-            echo json_encode(['files' => $_FILES, 'errorStatus' => 0]);
-            exit;
-        }
-
         if (!empty($_FILES)) {
             $files = $_FILES['files'];
             $fileList = [];
@@ -1261,13 +1235,6 @@ switch ($action) {
                 );
                 $tmpPath = $file['tmp_name'];
 
-                if (isset($_REQUEST['chunkAction']) && 'done' === $_REQUEST['chunkAction']) {
-                    // Same sanitization as the "send" phase, so the path stays inside the
-                    // archive directory and still matches the chunk written there.
-                    $chunkName = 'exa_'.$currentUserId.'_'.disable_dangerous_file(api_replace_dangerous_char($file['name'] ?? $originalName));
-                    $tmpPath = api_get_path(SYS_ARCHIVE_PATH).$chunkName;
-                }
-
                 $uploadedFile = new UploadedFile(
                     $tmpPath,
                     $originalName,
@@ -1289,10 +1256,6 @@ switch ($action) {
                 $em->persist($resourceFile);
 
                 $em->flush();
-
-                if (isset($_REQUEST['chunkAction']) && 'done' === $_REQUEST['chunkAction']) {
-                    @unlink($tmpPath);
-                }
 
                 $key     = 'upload_answer_assets_'.$questionId;
                 $current = (array) ChamiloSession::read($key);

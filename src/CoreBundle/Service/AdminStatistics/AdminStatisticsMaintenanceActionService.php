@@ -163,7 +163,7 @@ final readonly class AdminStatisticsMaintenanceActionService
         }
 
         $affected = $this->entityManager->getConnection()->executeStatement(
-            'UPDATE user SET active = :active WHERE id IN (:ids) AND active <> :softDeleted',
+            'UPDATE user SET active = :active, confirmation_token = CASE WHEN confirmation_token LIKE \'emailconfirm%\' THEN NULL ELSE confirmation_token END WHERE id IN (:ids) AND active <> :softDeleted',
             [
                 'active' => $active,
                 'ids' => $ids,

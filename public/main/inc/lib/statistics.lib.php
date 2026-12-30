@@ -2572,6 +2572,15 @@ class Statistics
 
         $em->createQueryBuilder()
             ->update(User::class, 'u')
+            ->set('u.confirmationToken', 'NULL')
+            ->where('u.id = :userId')
+            ->setParameter('userId', $userId)
+            ->andWhere("u.confirmationToken LIKE 'emailconfirm%'")
+            ->getQuery()
+            ->execute()
+        ;
+        $em->createQueryBuilder()
+            ->update(User::class, 'u')
             ->set('u.active', ':active')
             ->where('u.id = :userId')
             ->setParameter('active', $active)

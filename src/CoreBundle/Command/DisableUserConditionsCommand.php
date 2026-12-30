@@ -656,6 +656,10 @@ final class DisableUserConditionsCommand extends Command
 
     private function disableUser(int $userId): void
     {
+        $this->connection->executeStatement(
+            "UPDATE user SET confirmation_token = NULL WHERE id = :id AND active = :active AND confirmation_token LIKE 'emailconfirm%'",
+            ['id' => $userId, 'active' => self::USER_ACTIVE_ENABLED]
+        );
         $this->connection->update(
             'user',
             ['active' => self::USER_ACTIVE_DISABLED],

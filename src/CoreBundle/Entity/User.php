@@ -1206,6 +1206,11 @@ class User implements UserInterface, EquatableInterface, ResourceInterface, Reso
 
     public function setActive(int $active): self
     {
+        if (isset($this->active) && $active !== $this->active
+            && str_starts_with((string) $this->confirmationToken, 'emailconfirm')
+        ) {
+            $this->confirmationToken = null;
+        }
         $this->active = $active;
 
         return $this;
@@ -1315,6 +1320,15 @@ class User implements UserInterface, EquatableInterface, ResourceInterface, Reso
         $this->confirmationToken = $confirmationToken;
 
         return $this;
+    }
+
+    /**
+     * Whether this account is waiting for its e-mail address to be confirmed.
+     */
+    public function isEmailConfirmationPending(): bool
+    {
+        return self::INACTIVE === $this->active
+            && str_starts_with((string) $this->confirmationToken, 'emailconfirm');
     }
 
     public function isPasswordRequestNonExpired(int $ttl): bool

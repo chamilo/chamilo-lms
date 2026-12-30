@@ -169,7 +169,7 @@ final class UserAccountNotifier
      */
     public function askConfirmation(User $user): void
     {
-        $token = api_generate_secure_token();
+        $token = 'emailconfirm'.api_generate_secure_token();
         $user->setConfirmationToken($token);
         $this->entityManager->flush();
 

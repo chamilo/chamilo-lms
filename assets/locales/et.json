@@ -6709,5 +6709,15 @@
     "Export badge": "Ekspordi m\u00e4rk",
     "Issued badge information": "V\u00e4ljastatud m\u00e4rgi teave",
     "Share with your friends": "Jaga s\u00f5pradega",
-    "On a grade of 1 to 10, how well did you observe that this person could put this skill in practice?": "Hinnangul 1 kuni 10, kui h\u00e4sti t\u00e4heldasite, et see inimene suutis seda oskust praktikas rakendada?"
+    "On a grade of 1 to 10, how well did you observe that this person could put this skill in practice?": "Hinnangul 1 kuni 10, kui h\u00e4sti t\u00e4heldasite, et see inimene suutis seda oskust praktikas rakendada?",
+    "First access": "Esimene juurdep\u00e4\u00e4s",
+    "Learning path progress": "\u00d5ppetee edenemine",
+    "Trainers": "Koolitajad",
+    "Forum threads": "Foorumi teemad",
+    "Documents most downloaded": "K\u00f5ige allalaaditud dokumendid",
+    "Tools most used": "K\u00f5ige kasutatavamad t\u00f6\u00f6riistad",
+    "Links most visited": "K\u00f5ige k\u00fclastatud lingid",
+    "Tests score": "Testide tulemus",
+    "Total learnpath time": "\u00d5pperaja koguaeg",
+    "Connections to the chat during last {0} days": "Vestluse \u00fchendused viimase {0} p\u00e4eva jooksul"
 }

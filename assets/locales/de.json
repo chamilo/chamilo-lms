@@ -6732,5 +6732,15 @@
     "Share with your friends": "Mit Freunden teilen",
     "On a grade of 1 to 10, how well did you observe that this person could put this skill in practice?": "Auf eine Notenskala von 1 bis 10, wie gut hat diese Person diese Fertigkeit in der Praxis eingesetzt?",
     "completed": "abgeschlossen",
-    "incomplete": "unvollst\u00e4ndig"
+    "incomplete": "unvollst\u00e4ndig",
+    "First access": "Erster Zugriff",
+    "Learning path progress": "Lernpfad-Fortschritt",
+    "Trainers": "Kursleiter",
+    "Forum threads": "Forums-Themen",
+    "Documents most downloaded": "Meist herunter geladene Dokumente",
+    "Tools most used": "Meist genutzte Werkzeuge",
+    "Links most visited": "Meist besuchte Links",
+    "Tests score": "Test-Ergebnisse",
+    "Total learnpath time": "Gesamte Lernpfadzeit",
+    "Connections to the chat during last {0} days": "Anwesenheit im Chat w\u00e4hrend der letzten {0} Tage"
 }

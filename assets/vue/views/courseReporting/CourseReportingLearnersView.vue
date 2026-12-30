@@ -580,6 +580,7 @@ import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import BaseUserAvatar from "../../components/basecomponents/BaseUserAvatar.vue"
 import { useRouteCourseContext } from "../../composables/useRouteCourseContext"
+import { useReportingCellFormat } from "../../composables/courseReporting/reportingCellFormat"
 import courseReportingService from "../../services/courseReportingService"
 import CourseReportingTabs from "./CourseReportingTabs.vue"
 import CourseAutomationPanel from "../../components/courseReporting/CourseAutomationPanel.vue"
@@ -589,6 +590,7 @@ import { usePlatformConfig } from "../../store/platformConfig"
 import learnerCoachService from "../../services/learnerCoachService"
 
 const { t } = useI18n()
+const { formatValue } = useReportingCellFormat()
 const route = useRoute()
 const router = useRouter()
 const { cid, sid, gid, contextQuery } = useRouteCourseContext()
@@ -1061,12 +1063,7 @@ function formatOptionalPercent(value) {
 }
 
 function formatDateTime(value) {
-  if (!value) {
-    return "-"
-  }
-
-  const parsed = new Date(String(value).replace(" ", "T"))
-  return Number.isNaN(parsed.getTime()) ? String(value) : parsed.toLocaleString()
+  return formatValue(value, "datetime")
 }
 
 function printReport() {

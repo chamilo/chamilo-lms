@@ -6709,5 +6709,15 @@
     "Export badge": "\ubc30\uc9c0 \ub0b4\ubcf4\ub0b4\uae30",
     "Issued badge information": "\ubc1c\uae09\ub41c \ubc30\uc9c0 \uc815\ubcf4",
     "Share with your friends": "\uce5c\uad6c\uc640 \uacf5\uc720",
-    "On a grade of 1 to 10, how well did you observe that this person could put this skill in practice?": "1\uc5d0\uc11c 10\uc810 \uc911 \uc774 \uc0ac\ub78c\uc774 \uc774 \uae30\uc220\uc744 \uc2e4\ucc9c\ud558\ub294 \uac83\uc744 \uc5bc\ub9c8\ub098 \uc798 \uad00\ucc30\ud588\uc2b5\ub2c8\uae4c?"
+    "On a grade of 1 to 10, how well did you observe that this person could put this skill in practice?": "1\uc5d0\uc11c 10\uc810 \uc911 \uc774 \uc0ac\ub78c\uc774 \uc774 \uae30\uc220\uc744 \uc2e4\ucc9c\ud558\ub294 \uac83\uc744 \uc5bc\ub9c8\ub098 \uc798 \uad00\ucc30\ud588\uc2b5\ub2c8\uae4c?",
+    "First access": "\uccab\ubc88\uc9f8 \uc811\uc18d",
+    "Learning path progress": "\ud559\uc2b5 \uacbd\ub85c \uc9c4\ud589 \uc0c1\ud669",
+    "Trainers": "\uad50\uc0ac",
+    "Forum threads": "\ud3ec\ub7fc \uc2a4\ub808\ub4dc",
+    "Documents most downloaded": "\uac00\uc7a5 \ub9ce\uc774 \ub2e4\uc6b4\ub85c\ub4dc\ub41c \ubb38\uc11c",
+    "Tools most used": "\uac00\uc7a5 \ub9ce\uc774 \uc0ac\uc6a9\ub41c \ub3c4\uad6c",
+    "Links most visited": "\uac00\uc7a5 \ub9ce\uc774 \ubc29\ubb38\ud55c \ub9c1\ud06c",
+    "Tests score": "\uc2dc\ud5d8 \uc810\uc218",
+    "Total learnpath time": "\ud559\uc2b5 \uacbd\ub85c \ucd1d \uc2dc\uac04",
+    "Connections to the chat during last {0} days": "\ucd5c\uadfc {0}\uc77c \ub3d9\uc548 \ucc44\ud305 \uc5f0\uacb0"
 }

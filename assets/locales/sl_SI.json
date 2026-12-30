@@ -6709,5 +6709,15 @@
     "Export badge": "Izvozi zna\u010dko",
     "Issued badge information": "Informacija je bila vstavljena v zna\u010dko",
     "Share with your friends": "Deli s prijatelji",
-    "On a grade of 1 to 10, how well did you observe that this person could put this skill in practice?": "Z lestvice od 1 do 10; kako ocenjuje\u0161, da bo ta oseba uspe\u0161no uporabila to kompetenco/spretnost v praksi?"
+    "On a grade of 1 to 10, how well did you observe that this person could put this skill in practice?": "Z lestvice od 1 do 10; kako ocenjuje\u0161, da bo ta oseba uspe\u0161no uporabila to kompetenco/spretnost v praksi?",
+    "First access": "Prvi dostop",
+    "Learning path progress": "Napredek u\u010dne poti",
+    "Trainers": "U\u010ditelji",
+    "Forum threads": "Niti foruma",
+    "Documents most downloaded": "Najve\u010dkrat preneseni dokumenti",
+    "Tools most used": "Najve\u010dkrat uporabljena orodja",
+    "Links most visited": "Najve\u010dkrat uporabljene povezave",
+    "Tests score": "Rezultati vaj/testov",
+    "Total learnpath time": "Skupen \u010das v u\u010dnih poteh",
+    "Connections to the chat during last {0} days": "Povezave na klepet v zadnjih {0} dneh"
 }

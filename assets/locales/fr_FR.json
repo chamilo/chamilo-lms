@@ -6965,5 +6965,15 @@
     "Share with your friends": "Partager avec vos amis",
     "On a grade of 1 to 10, how well did you observe that this person could put this skill in practice?": "Sur une \u00e9chelle de 1 \u00e0 10 o\u00f9 10 repr\u00e9sente le meilleur score, comment diriez-vous que cette personne est capable de mettre cette comp\u00e9tence en pratique\u202f?",
     "completed": "compl\u00e9t\u00e9",
-    "incomplete": "Non compl\u00e9t\u00e9"
+    "incomplete": "Non compl\u00e9t\u00e9",
+    "First access": "Premier acc\u00e8s",
+    "Learning path progress": "Progr\u00e8s parcours",
+    "Trainers": "Formateurs",
+    "Forum threads": "Fils de discussion du forum",
+    "Documents most downloaded": "Documents les plus t\u00e9l\u00e9charg\u00e9s",
+    "Tools most used": "Outils les plus utilis\u00e9s",
+    "Links most visited": "Liens les plus visit\u00e9s",
+    "Tests score": "Score moyen aux tests",
+    "Total learnpath time": "Temps total parcours",
+    "Connections to the chat during last {0} days": "Connexions au chat au cours des {0} derniers jours"
 }

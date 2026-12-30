@@ -6979,5 +6979,15 @@
     "Share with your friends": "Share with your friends",
     "On a grade of 1 to 10, how well did you observe that this person could put this skill in practice?": "On a grade of 1 to 10, how well did you observe that this person could put this skill in practice?",
     "completed": "completed",
-    "incomplete": "incomplete"
+    "incomplete": "incomplete",
+    "First access": "First access",
+    "Learning path progress": "Learning path progress",
+    "Trainers": "Trainers",
+    "Forum threads": "Forum threads",
+    "Documents most downloaded": "Documents most downloaded",
+    "Tools most used": "Tools most used",
+    "Links most visited": "Links most visited",
+    "Tests score": "Tests score",
+    "Total learnpath time": "Total learnpath time",
+    "Connections to the chat during last {0} days": "Connections to the chat during last {0} days"
 }

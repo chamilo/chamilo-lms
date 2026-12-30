@@ -6709,5 +6709,15 @@
     "Export badge": "Badge exporteren",
     "Issued badge information": "Verleende badge informatie",
     "Share with your friends": "Deel met je vrienden",
-    "On a grade of 1 to 10, how well did you observe that this person could put this skill in practice?": "Op een schaal van 1 tot 10, hoe goed heeft u waargenomen dat deze persoon deze vaardigheid in praktijk kon brengen?"
+    "On a grade of 1 to 10, how well did you observe that this person could put this skill in practice?": "Op een schaal van 1 tot 10, hoe goed heeft u waargenomen dat deze persoon deze vaardigheid in praktijk kon brengen?",
+    "First access": "Eerste toegang",
+    "Learning path progress": "Leerpadvoortgang",
+    "Trainers": "Lesgevers",
+    "Forum threads": "Forum berichten",
+    "Documents most downloaded": "Meest gedownloade documenten",
+    "Tools most used": "Meest gebruikte diensten",
+    "Links most visited": "Meest bezochte links",
+    "Tests score": "Gemiddeld resultaat voor de oefeningen",
+    "Total learnpath time": "Total learnpath time",
+    "Connections to the chat during last {0} days": "Verbindingen met die chat tijdens de laatste % dagen"
 }

@@ -6709,5 +6709,15 @@
     "Export badge": "Exportera m\u00e4rke",
     "Issued badge information": "Utf\u00e4rdat m\u00e4rke information",
     "Share with your friends": "Dela med dina v\u00e4nner",
-    "On a grade of 1 to 10, how well did you observe that this person could put this skill in practice?": "P\u00e5 en skala fr\u00e5n 1 till 10, hur v\u00e4l observerade du att denna person kunde till\u00e4mpa denna kompetens?"
+    "On a grade of 1 to 10, how well did you observe that this person could put this skill in practice?": "P\u00e5 en skala fr\u00e5n 1 till 10, hur v\u00e4l observerade du att denna person kunde till\u00e4mpa denna kompetens?",
+    "First access": "F\u00f6rsta access",
+    "Learning path progress": "Framsteg i inl\u00e4rningsv\u00e4g",
+    "Trainers": "L\u00e4rare",
+    "Forum threads": "Forumtr\u00e5dar",
+    "Documents most downloaded": "Mest nedladdade dokument",
+    "Tools most used": "Mest anv\u00e4nda verktyg",
+    "Links most visited": "Mest bes\u00f6kta l\u00e4nkar",
+    "Tests score": "Provresultat",
+    "Total learnpath time": "Total inl\u00e4rningsv\u00e4gstid",
+    "Connections to the chat during last {0} days": "Anslutningar till chatten under senaste {0} dagar"
 }

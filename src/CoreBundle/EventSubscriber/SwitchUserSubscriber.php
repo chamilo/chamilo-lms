@@ -7,9 +7,11 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\EventSubscriber;
 
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\AuditTrailHelper;
 use Chamilo\CoreBundle\Security\Authorization\LoginAsAuthorizationChecker;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpFoundation\Session\Flash\FlashBagInterface;
+use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Authentication\Token\SwitchUserToken;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
@@ -21,6 +23,8 @@ class SwitchUserSubscriber implements EventSubscriberInterface
     public function __construct(
         private readonly TranslatorInterface $translator,
         private readonly LoginAsAuthorizationChecker $loginAsChecker,
+        private readonly TokenStorageInterface $tokenStorage,
+        private readonly AuditTrailHelper $auditTrail,
     ) {}
 
     public function onSecuritySwitchUser(SwitchUserEvent $event): void
@@ -37,6 +41,17 @@ class SwitchUserSubscriber implements EventSubscriberInterface
         // which is the single source of truth shared with the legacy api_can_login_as() helper.
         if ($newToken instanceof SwitchUserToken) {
             $this->assertImpersonationAllowed($newToken->getOriginalToken(), $targetUser);
+
+            /** @var User $impersonator */
+            $impersonator = $newToken->getOriginalToken()->getUser();
+            $this->audit(AuditTrailHelper::USER_LOGIN_AS, $impersonator, $targetUser);
+        } else {
+            // The storage still holds the impersonation token while the administrator is leaving it.
+            $token = $this->tokenStorage->getToken();
+            $impersonated = $token instanceof SwitchUserToken ? $token->getUser() : null;
+            if ($impersonated instanceof User) {
+                $this->audit(AuditTrailHelper::USER_LOGIN_AS_EXIT, $targetUser, $impersonated);
+            }
         }
 
         if (!$request->hasSession()) {
@@ -65,6 +80,11 @@ class SwitchUserSubscriber implements EventSubscriberInterface
         return [
             'security.switch_user' => 'onSecuritySwitchUser',
         ];
+    }
+
+    private function audit(string $eventType, User $impersonator, User $impersonated): void
+    {
+        $this->auditTrail->record($eventType, LOG_USER_ID, (int) $impersonated->getId(), (int) $impersonator->getId());
     }
 
     /**

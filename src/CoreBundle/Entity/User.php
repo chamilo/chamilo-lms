@@ -219,7 +219,7 @@ class User implements UserInterface, EquatableInterface, ResourceInterface, Reso
         'user_export',
         'user:read',
         'user:read:public',
-        'user:write',
+        'user:admin:write',
         'course:read',
         'course_rel_user:read',
         'resource_node:read',
@@ -281,8 +281,16 @@ class User implements UserInterface, EquatableInterface, ResourceInterface, Reso
     #[Groups(['user:read', 'user:write', 'user_json:read'])]
     #[ORM\Column(name: 'locale', type: 'string', length: 10)]
     protected string $locale;
-    #[Groups(['user:write'])]
+    #[Groups(['user:admin:write'])]
     protected ?string $plainPassword = null;
+
+    /**
+     * Not persisted: carries the caller's current password through PUT/PATCH /api/users/{id} so
+     * UserRolesProcessor can require it when the caller is changing their own plainPassword. See
+     * UpdateUserPasswordAction for the same rule on the dedicated /password endpoint.
+     */
+    #[Groups(['user:admin:write'])]
+    protected ?string $currentPassword = null;
     #[ORM\Column(name: 'password', type: 'string', length: 255)]
     protected string $password = '';
     #[ORM\Column(name: 'username_canonical', type: 'string', length: 255)]
@@ -308,7 +316,7 @@ class User implements UserInterface, EquatableInterface, ResourceInterface, Reso
     protected ?DateTime $credentialsExpireAt;
     #[ORM\Column(name: 'date_of_birth', type: 'datetime', nullable: true)]
     protected ?DateTime $dateOfBirth = null;
-    #[Groups(['user:read', 'user:write'])]
+    #[Groups(['user:read', 'user:admin:write'])]
     #[ORM\Column(name: 'expires_at', type: 'datetime', nullable: true)]
     protected ?DateTime $expiresAt;
     #[Groups(['user:read', 'user:write'])]
@@ -766,7 +774,7 @@ class User implements UserInterface, EquatableInterface, ResourceInterface, Reso
     protected ?string $mfaBackupCodes = null;
     #[ORM\Column(name: 'mfa_last_used', type: 'datetime', nullable: true)]
     protected ?DateTimeInterface $mfaLastUsed = null;
-    #[Groups(['user:read', 'user:write'])]
+    #[Groups(['user:read', 'user:admin:write'])]
     #[ORM\Column(name: 'password_updated_at', type: 'datetime', nullable: true)]
     protected ?DateTimeInterface $passwordUpdatedAt = null;
 
@@ -1350,6 +1358,18 @@ class User implements UserInterface, EquatableInterface, ResourceInterface, Reso
         return $this;
     }
 
+    public function getCurrentPassword(): ?string
+    {
+        return $this->currentPassword;
+    }
+
+    public function setCurrentPassword(?string $currentPassword): self
+    {
+        $this->currentPassword = $currentPassword;
+
+        return $this;
+    }
+
     /**
      * Returns the expiration date.
      */
@@ -1578,8 +1598,19 @@ class User implements UserInterface, EquatableInterface, ResourceInterface, Reso
             return false;
         }
 
-        // Closing an account ends its open sessions, as a new password does.
-        return !$user instanceof self || $this->active === $user->getActive();
+        if (!$user instanceof self) {
+            return true;
+        }
+
+        // A stateful firewall calls this to decide whether the session-stored user still matches the freshly
+        // reloaded one; returning false forces re-authentication. Closing an account ends its open sessions, as a
+        // new password does, and so does its expiration.
+        $expirationDate = $user->getExpirationDate();
+        if (!$user->getIsActive() || (null !== $expirationDate && $expirationDate <= new DateTime())) {
+            return false;
+        }
+
+        return $this->active === $user->getActive();
     }
 
     public function getPassword(): ?string
@@ -1645,6 +1676,7 @@ class User implements UserInterface, EquatableInterface, ResourceInterface, Reso
     public function eraseCredentials(): void
     {
         $this->plainPassword = null;
+        $this->currentPassword = null;
     }
 
     /**

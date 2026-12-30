@@ -6699,5 +6699,14 @@
     "Sessions that depend on this session": "이 세션에 종속된 세션",
     "Delete from group": "그룹에서 삭제",
     "Remove moderator": "관리자 제거",
-    "User updated to reader": "사용자가 독자로 업데이트됨"
+    "User updated to reader": "사용자가 독자로 업데이트됨",
+    "Recipient details": "\uc218\ub839\uc778 \uc0c1\uc138\uc815\ubcf4",
+    "Skill acquired at": "\uae30\uc220 \ud68d\ub4dd \uc2dc\uc810",
+    "Change acquired level": "\ud68d\ub4dd\ub41c \uc218\uc900 \ubcc0\uacbd",
+    "New comment": "\uc0c8 \ub313\uae00",
+    "No level acquired yet": "\uc544\uc9c1 \ud68d\ub4dd\ub41c \uc218\uc900\uc774 \uc5c6\uc2b5\ub2c8\ub2e4",
+    "Export badge": "\ubc30\uc9c0 \ub0b4\ubcf4\ub0b4\uae30",
+    "Issued badge information": "\ubc1c\uae09\ub41c \ubc30\uc9c0 \uc815\ubcf4",
+    "Share with your friends": "\uce5c\uad6c\uc640 \uacf5\uc720",
+    "On a grade of 1 to 10, how well did you observe that this person could put this skill in practice?": "1\uc5d0\uc11c 10\uc810 \uc911 \uc774 \uc0ac\ub78c\uc774 \uc774 \uae30\uc220\uc744 \uc2e4\ucc9c\ud558\ub294 \uac83\uc744 \uc5bc\ub9c8\ub098 \uc798 \uad00\ucc30\ud588\uc2b5\ub2c8\uae4c?"
 }

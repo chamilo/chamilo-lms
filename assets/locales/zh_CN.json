@@ -6699,5 +6699,14 @@
     "Sessions that depend on this session": "依赖此会话的会话",
     "Delete from group": "从群组删除",
     "Remove moderator": "移除版主",
-    "User updated to reader": "用户已更新为读者"
+    "User updated to reader": "用户已更新为读者",
+    "Recipient details": "\u63a5\u6536\u8005\u8be6\u60c5",
+    "Skill acquired at": "\u6280\u80fd\u83b7\u5f97\u4e8e",
+    "Change acquired level": "\u66f4\u6539\u83b7\u5f97\u7b49\u7ea7",
+    "New comment": "\u65b0\u8bc4\u8bba",
+    "No level acquired yet": "\u5c1a\u672a\u83b7\u5f97\u7b49\u7ea7",
+    "Export badge": "\u5bfc\u51fa\u5fbd\u7ae0",
+    "Issued badge information": "\u9881\u53d1\u5fbd\u7ae0\u4fe1\u606f",
+    "Share with your friends": "\u4e0e\u60a8\u7684\u670b\u53cb\u5206\u4eab",
+    "On a grade of 1 to 10, how well did you observe that this person could put this skill in practice?": "\u5728 1 \u5230 10 \u7684\u8bc4\u5206\u4e2d\uff0c\u60a8\u89c2\u5bdf\u5230\u6b64\u4eba\u5b9e\u8df5\u8be5\u6280\u80fd\u7684\u7a0b\u5ea6\u5982\u4f55\uff1f"
 }

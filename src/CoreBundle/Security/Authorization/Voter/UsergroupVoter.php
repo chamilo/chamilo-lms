@@ -55,12 +55,22 @@ class UsergroupVoter extends Voter
             return false;
         }
 
+        /** @var Usergroup $usergroup */
+        $usergroup = $subject;
+
+        // A group from another portal is never reachable, admin or not -- checked before the
+        // ROLE_ADMIN shortcut below so every attribute and every caller (including
+        // MessageByGroupQueryExtension's own isGranted(VIEW, ...) call before listing a group's
+        // messages) gets this protection automatically, without needing to remember it per call
+        // site. A not-yet-persisted group (no id) has nothing to scope, so it is left to the
+        // match() below.
+        if (null !== $usergroup->getId() && !$this->usergroupRepository->isGroupInCurrentAccessUrl($usergroup->getId())) {
+            return false;
+        }
+
         if ($this->accessDecisionManager->decide($token, ['ROLE_ADMIN'])) {
             return true;
         }
-
-        /** @var Usergroup $usergroup */
-        $usergroup = $subject;
 
         return match ($attribute) {
             self::EDIT => $this->canEdit($usergroup, $currentUser),

@@ -722,6 +722,20 @@ const router = createRouter({
     pageLayoutRoutes,
     publicPageRoutes,
     skillRoutes,
+    {
+      // The public page of an issued badge, which the learner shares.
+      path: "/badge/:issueId(\\d+)",
+      name: "IssuedBadge",
+      component: () => import("../views/skill/IssuedBadges.vue"),
+      meta: { requiresAuth: false, showBreadcrumb: false },
+    },
+    {
+      path: "/badge/:skillId(\\d+)/user/:userId(\\d+)",
+      alias: "/skill/:skillId(\\d+)/user/:userId(\\d+)",
+      name: "IssuedBadges",
+      component: () => import("../views/skill/IssuedBadges.vue"),
+      meta: { requiresAuth: true, showBreadcrumb: true, breadcrumb: "Issued badge information" },
+    },
     sessionAdminRoutes,
     accessUrlRoutes,
     branchRoutes,

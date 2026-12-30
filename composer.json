@@ -84,7 +84,6 @@
     "ezyang/htmlpurifier": "~4.13",
     "firebase/php-jwt": "^7.0",
     "graphp/algorithms": "~0.8",
-    "graphp/graphviz": "~0.2",
     "gregwar/captcha-bundle": "^2.2",
     "h5p/h5p-core": "^1.24",
     "jbroadway/urlify": "~1.1",
@@ -252,7 +251,8 @@
     ],
     "pre-update-cmd": [],
     "pre-autoload-dump": [
-      "Aws\\Script\\Composer\\Composer::removeUnusedServices"
+      "Aws\\Script\\Composer\\Composer::removeUnusedServices",
+      "Chamilo\\CoreBundle\\Component\\Composer\\MpdfFontCleanup::removeUnusedFonts"
     ],
     "phpcs": "@php vendor/bin/ecs check --no-blink --no-interaction",
     "phpcs-fix": "@php vendor/bin/ecs check --no-blink --no-interaction --fix",

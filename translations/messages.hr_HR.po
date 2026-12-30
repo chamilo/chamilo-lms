@@ -47371,3 +47371,8 @@ msgstr "Pojmovi"
 msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 msgstr "Generirajte prijedloge pojmovnika umjetnom inteligencijom, pregledajte/uredite rezultat, zatim ga uvezite u pojmovnik tečaja."
 
+msgid "Display users' online status"
+msgstr "Prikaži online status korisnika"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "Tko može vidjeti popis korisnika na mreži. S opcijom „Ne“ korisnici vide samo online status svojih prijatelja i kontakata u chatu."

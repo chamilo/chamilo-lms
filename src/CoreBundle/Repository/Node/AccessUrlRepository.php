@@ -219,6 +219,20 @@ class AccessUrlRepository extends ResourceRepository
     }
 
     /**
+     * @return int[] the URL ids the user is registered in, without their descendants
+     */
+    public function findIdsOfUserUrls(int $userId): array
+    {
+        return array_map('intval', $this->getEntityManager()->createQueryBuilder()
+            ->select('IDENTITY(r.url)')
+            ->from(AccessUrlRelUser::class, 'r')
+            ->where('r.user = :userId')
+            ->setParameter('userId', $userId)
+            ->getQuery()
+            ->getSingleColumnResult());
+    }
+
+    /**
      * @return int[] every URL id in the subtrees of the URLs the user is registered in
      */
     public function findSubtreeIdsOfUserUrls(int $userId): array

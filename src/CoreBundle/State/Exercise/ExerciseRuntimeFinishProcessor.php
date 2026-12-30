@@ -40,6 +40,7 @@ use DateTimeInterface;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
+use QuestionOptionsEvaluationPlugin;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -157,7 +158,7 @@ final readonly class ExerciseRuntimeFinishProcessor implements ProcessorInterfac
             throw new BadRequestHttpException('The attempt does not contain a persisted question list.');
         }
 
-        $questionIds = $this->reachedQuestionResolver->resolve($quiz, $attempt, $questionIds);
+        $questionIds = $this->reachedQuestionResolver->resolvePath($quiz, $attempt, $questionIds);
         if ([] === $questionIds) {
             throw new BadRequestHttpException('The attempt does not contain answered questions.');
         }
@@ -171,6 +172,7 @@ final readonly class ExerciseRuntimeFinishProcessor implements ProcessorInterfac
         $totalScore = 0.0;
         $totalWeight = 0.0;
         $questionsToCheck = [];
+        $answeredQuestionIds = [];
 
         foreach ($questionIds as $questionId) {
             $question = $questions[$questionId] ?? null;
@@ -179,6 +181,10 @@ final readonly class ExerciseRuntimeFinishProcessor implements ProcessorInterfac
             }
 
             $rows = $this->exerciseAttemptScoringService->getAttemptRows($attemptId, $questionId);
+            if ([] !== $rows) {
+                $answeredQuestionIds[] = $questionId;
+            }
+
             $answers = $this->exerciseAttemptScoringService->getQuestionAnswers($questionId);
             $options = $this->exerciseAttemptScoringService->getQuestionOptions($questionId);
             $score = $this->exerciseAttemptScoringService->scoreQuestion($quiz, $question, $answers, $options, $rows);
@@ -202,20 +208,27 @@ final readonly class ExerciseRuntimeFinishProcessor implements ProcessorInterfac
             $totalWeight = (float) $attempt->getMaxScore();
         }
 
+        // Persist the scored question list and marks first so the plugin formula reads this attempt.
+        $attempt
+            ->setMaxScore($totalWeight)
+            ->setDataTracking(implode(',', $questionIds))
+        ;
+        $this->entityManager->flush();
+        $totalScore = $this->applyQuestionOptionsEvaluation($quiz, $attempt, $totalScore, $totalWeight);
+
         $finishedAt = $this->getFinishedAt($attempt);
         $duration = max(0, $finishedAt->getTimestamp() - $attempt->getStartDate()->getTimestamp());
 
         $attempt
             ->setScore($totalScore)
-            ->setMaxScore($totalWeight)
-            ->setDataTracking(implode(',', $questionIds))
             ->setStatus(self::STATUS_COMPLETED)
             ->setExeDate($finishedAt)
             ->setExeDuration($duration)
             ->setQuestionsToCheck(implode(',', $questionsToCheck))
         ;
 
-        $this->recordProgressiveAdaptiveResult($quiz, $attempt, $questions, $questionIds, $user);
+        // The level reached comes from the answered questions only, not from those a cut path counts as failed
+        $this->recordProgressiveAdaptiveResult($quiz, $attempt, $questions, $answeredQuestionIds, $user);
         $this->recordSavedAnswersConfirmation($data, $attempt, $quiz, $course, $session, $user, \count($questionIds));
         $learnpathTracking = $this->synchronizeLearnpathTracking($request, $attempt, $quiz, $course, $session, $user);
 
@@ -709,6 +722,24 @@ final readonly class ExerciseRuntimeFinishProcessor implements ProcessorInterfac
         }
 
         return null;
+    }
+
+    private function applyQuestionOptionsEvaluation(
+        CQuiz $quiz,
+        TrackEExercise $attempt,
+        float $nativeScore,
+        float $maxScore,
+    ): float {
+        if (!class_exists(QuestionOptionsEvaluationPlugin::class)) {
+            return $nativeScore;
+        }
+
+        return QuestionOptionsEvaluationPlugin::create()->applyFormulaToNativeScore(
+            (int) $quiz->getIid(),
+            (int) $attempt->getExeId(),
+            $nativeScore,
+            $maxScore,
+        );
     }
 
     private function getFinishedAt(TrackEExercise $attempt): DateTime

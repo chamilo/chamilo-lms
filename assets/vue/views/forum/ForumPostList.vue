@@ -1292,12 +1292,16 @@ async function savePostEdit() {
   isSavingEdit.value = true
 
   try {
-    await forumService.updatePost(editPost.value.iid, baseQuery.value, {
+    const response = await forumService.updatePost(editPost.value.iid, baseQuery.value, {
       title: editForm.title.trim(),
       text: editForm.text.trim(),
     })
 
-    notifications.showSuccessNotification(t("Post updated"))
+    if (response.requiresApproval) {
+      notifications.showInfoNotification(t("Your message has to be approved before people can view it."))
+    } else {
+      notifications.showSuccessNotification(t("Post updated"))
+    }
     editDialogVisible.value = false
     await loadPosts()
   } catch (error) {

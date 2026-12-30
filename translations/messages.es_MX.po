@@ -47943,6 +47943,12 @@ msgstr "Bloque de texto"
 msgid "Image Block"
 msgstr "Bloque de imagen"
 
+msgid "Display users' online status"
+msgstr "Mostrar el estado en línea de los usuarios"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "Quién puede ver la lista de usuarios en línea. Con «No», los usuarios solo ven el estado en línea de sus amigos y contactos de chat."
+
 msgid "Button Block"
 msgstr "Bloque de botón"
 
@@ -47978,3 +47984,6 @@ msgstr "No tiene preguntas que se puedan exportar."
 
 msgid "This type of question cannot be exported, or it has no right answer."
 msgstr "Este tipo de pregunta no se puede exportar, o no tiene respuesta correcta."
+
+msgid "The assessments were not copied because the destination already has marks or certificates of its learners."
+msgstr "Las evaluaciones no se copiaron porque el destino ya tiene notas o certificados de sus alumnos."

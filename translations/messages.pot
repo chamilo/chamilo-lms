@@ -47361,6 +47361,9 @@ msgstr ""
 msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 msgstr ""
 
+msgid "Too many invitations or messages sent. Please try again later."
+msgstr ""
+
 msgid "Submissions"
 msgstr ""
 
@@ -48111,8 +48114,8 @@ msgstr "I accept these terms"
 msgid "Waiting for an administrator"
 msgstr "Waiting for an administrator"
 
-msgid "Rejected by the student boss"
-msgstr "Rejected by the student boss"
+msgid "Rejected by superior"
+msgstr "Rejected by superior"
 
 msgid "Rejected by an administrator"
 msgstr "Rejected by an administrator"
@@ -48165,6 +48168,12 @@ msgstr "See all pending requests"
 msgid "Your request was received. You will be told when it is decided on."
 msgstr "Your request was received. You will be told when it is decided on."
 
+msgid "Display users' online status"
+msgstr ""
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr ""
+
 msgid "Your request was rejected."
 msgstr "Your request was rejected."
 
@@ -48195,8 +48204,62 @@ msgstr ""
 msgid "Green"
 msgstr ""
 
-msgid "Graphviz for sequence diagrams"
+msgid "Show this session folded by default in the classic course list."
 msgstr ""
 
-msgid "Show this session folded by default in the classic course list."
+msgid "The assessments were not copied because the destination already has marks or certificates of its learners."
+msgstr ""
+
+msgid "Please select the parent URL."
+msgstr ""
+
+msgid "The color themes are created and managed on the %s page."
+msgstr ""
+
+msgid "Common files"
+msgstr ""
+
+msgid "Delete the common file %s? The contents that use it will no longer show this image or this link."
+msgstr ""
+
+msgid "Every file added here is public: anyone who knows its address can open it, even without logging in. No access right protects it. Do not put any confidential document or personal data here."
+msgstr ""
+
+msgid "No common file yet"
+msgstr ""
+
+msgid "Please select a file."
+msgstr ""
+
+msgid "Public files of this site, managed by its administrators. Anyone who knows their address can open them."
+msgstr ""
+
+msgid "The address has been copied"
+msgstr ""
+
+msgid "The file has been added"
+msgstr ""
+
+msgid "The file has been replaced"
+msgstr ""
+
+msgid "The new file keeps the same address, so every content that uses this file shows the new one."
+msgstr ""
+
+msgid "This file will be public: anyone who knows its address can open it, even without logging in."
+msgstr ""
+
+msgid "Add a file"
+msgstr ""
+
+msgid "Allowed types: %s"
+msgstr ""
+
+msgid "Copy the address"
+msgstr ""
+
+msgid "Replace the file"
+msgstr ""
+
+msgid "These files are public"
 msgstr ""

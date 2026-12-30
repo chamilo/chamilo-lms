@@ -664,6 +664,12 @@ class IndexBlocksController extends BaseController
             'label' => $this->translator->trans('System templates'),
         ];
 
+        $items[] = [
+            'class' => 'item-common-files-admin',
+            'route' => ['name' => 'AdminCommonFiles'],
+            'label' => $this->translator->trans('Common files'),
+        ];
+
         return $items;
     }
 

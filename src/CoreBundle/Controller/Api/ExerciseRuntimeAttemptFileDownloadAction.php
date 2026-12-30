@@ -31,6 +31,14 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_USER')]
 final class ExerciseRuntimeAttemptFileDownloadAction extends AbstractController
 {
+    /**
+     * MIME types inert enough to render inline: the browser can only display them, never execute
+     * script in the Chamilo origin. Everything else (HTML, XML, SVG, ...) is always forced to a
+     * neutral octet-stream download, whatever the stored MIME type or the `inline` query parameter.
+     */
+    private const INLINE_SAFE_EXACT_MIME_TYPES = ['image/png', 'image/jpeg', 'image/gif', 'image/webp', 'application/pdf'];
+    private const INLINE_SAFE_MIME_PREFIXES = ['audio/', 'video/'];
+
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly ResourceNodeRepository $resourceNodeRepository,
@@ -87,20 +95,39 @@ final class ExerciseRuntimeAttemptFileDownloadAction extends AbstractController
             }
         });
 
-        $response->headers->set('Content-Type', $resourceFile->getMimeType() ?: 'application/octet-stream');
+        $mimeType = $resourceFile->getMimeType() ?: 'application/octet-stream';
+        $allowInline = true === $request->query->getBoolean('inline') && $this->isSafeForInlineDisplay($mimeType);
+
+        $response->headers->set('Content-Type', $allowInline ? $mimeType : 'application/octet-stream');
+        $response->headers->set('X-Content-Type-Options', 'nosniff');
         if ((int) $resourceFile->getSize() > 0) {
             $response->headers->set('Content-Length', (string) $resourceFile->getSize());
         }
         $response->headers->set(
             'Content-Disposition',
             $response->headers->makeDisposition(
-                true === $request->query->getBoolean('inline') ? ResponseHeaderBag::DISPOSITION_INLINE : ResponseHeaderBag::DISPOSITION_ATTACHMENT,
+                $allowInline ? ResponseHeaderBag::DISPOSITION_INLINE : ResponseHeaderBag::DISPOSITION_ATTACHMENT,
                 $fileName,
                 $this->getAsciiFileName($fileName)
             )
         );
 
         return $response;
+    }
+
+    private function isSafeForInlineDisplay(string $mimeType): bool
+    {
+        if (\in_array($mimeType, self::INLINE_SAFE_EXACT_MIME_TYPES, true)) {
+            return true;
+        }
+
+        foreach (self::INLINE_SAFE_MIME_PREFIXES as $prefix) {
+            if (str_starts_with($mimeType, $prefix)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function getCourse(Request $request): Course

@@ -540,7 +540,10 @@ final readonly class ExerciseRuntimeResultProvider implements ProviderInterface
      */
     private function normalizeResultQuestionIds(CQuiz $quiz, TrackEExercise $attempt, array $questionIds): array
     {
-        if (self::FEEDBACK_TYPE_DIRECT !== (int) $quiz->getFeedbackType()) {
+        // A finished attempt already holds the list that was scored. The answer filter below is only for the others.
+        if (self::FEEDBACK_TYPE_DIRECT !== (int) $quiz->getFeedbackType()
+            || self::STATUS_COMPLETED === (string) $attempt->getStatus()
+        ) {
             return $questionIds;
         }
 
@@ -2531,7 +2534,10 @@ final readonly class ExerciseRuntimeResultProvider implements ProviderInterface
 
         $lp = $this->entityManager->find(CLp::class, $lpContext['lpId']);
 
-        return $lp instanceof CLp && !$lp->getPreventReinit();
+        return $lp instanceof CLp
+            && !$lp->getPreventReinit()
+            && ($this->isAllowedToEditHelper->check(tutor: true, coach: true)
+                || null === $this->exerciseLearnpathVisibilityHelper->getStartDenialReason($quiz, $course, $session));
     }
 
     private function getAttemptCountForResultContext(CQuiz $quiz, TrackEExercise $attempt, Course $course, ?Session $session): int

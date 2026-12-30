@@ -718,6 +718,32 @@ final class GlobalReportingSectionListsTest extends KernelTestCase
         $this->assertSame(1, $this->examRow($result, 1, $quiz)['taken'], 'the base course context keeps its own attempts (clamped to its registered learners)');
     }
 
+    public function testExamsOfASessionCoachStopAtHisOwnSession(): void
+    {
+        $own = $this->rawSession('r2q3own');
+        $other = $this->rawSession('r2q3other');
+        $this->sessionCourse($own, 1);
+        $this->sessionCourse($other, 1);
+        $quiz = $this->quiz(1, 'rp_r2 scoped exam');
+        $coach = $this->rawUser('r2q3c', self::TEACHER);
+        $this->sessionCourseUser($own, 1, $coach, 2);
+        // Being a learner of a course gives no reporting on it.
+        $this->courseUser($coach, 2, 5);
+
+        $result = $this->section($this->ctx($coach), 'exams', ['itemsPerPage' => 100]);
+
+        $ids = array_column($result['items'], 'id');
+        $this->assertContains('1-'.$quiz.'-'.$own, $ids);
+        $this->assertNotContains('1-'.$quiz.'-0', $ids);
+        $this->assertNotContains('1-'.$quiz.'-'.$other, $ids);
+        $this->assertSame([1], array_values(array_unique(array_column($result['items'], 'courseId'))));
+
+        $this->courseUser($coach, 1, 1);
+        $ids = array_column($this->section($this->ctx($coach), 'exams', ['itemsPerPage' => 100])['items'], 'id');
+        $this->assertContains('1-'.$quiz.'-0', $ids, 'the teacher of the course keeps every context');
+        $this->assertContains('1-'.$quiz.'-'.$other, $ids);
+    }
+
     public function testExamsListACoursePlaceholderWhenItHasNoTestAndOnlyCoursesOfTheScope(): void
     {
         $other = $this->secondUrl();
@@ -1206,30 +1232,6 @@ final class GlobalReportingSectionListsTest extends KernelTestCase
             $this->assertSame([], $result['items']);
             $this->assertSame(0, $result['total']);
         }
-    }
-
-    public function testExerciseCategoriesSummariseAttemptsLearnersAndAverageScore(): void
-    {
-        $quiz = $this->quiz(1, 'rp_r2 cat quiz');
-        $a = $this->rawUser('r2ec1');
-        $b = $this->rawUser('r2ec2');
-        $this->attemptId($a, 1, $quiz, 5, 10, '2001-01-01 10:00:00');
-        $this->attemptId($a, 1, $quiz, 10, 10, '2001-02-01 10:00:00');
-        $this->attemptId($b, 1, $quiz, 3, 0, '2001-03-01 10:00:00');
-
-        $result = $this->section($this->admin(), 'exercise-categories', ['courseId' => 1, 'exerciseId' => $quiz]);
-
-        $this->assertSame(1, $result['total']);
-        $row = $result['items'][0];
-        $this->assertSame($quiz, $row['id']);
-        $this->assertSame('rp_r2 cat quiz', $row['test']);
-        $this->assertSame(3, $row['attempts']);
-        $this->assertSame(2, $row['learners']);
-        $this->assertSame(50.0, $row['score'], '(50 + 100 + 0 for a zero maximum) / 3');
-        $this->assertSame('2001-03-01 10:00:00', $row['lastAttempt']);
-        $since = $this->section($this->admin(), 'exercise-categories', ['courseId' => 1, 'exerciseId' => $quiz, 'startDate' => '2001-02-01']);
-        $this->assertSame(2, $since['items'][0]['attempts']);
-        $this->assertSame(2, $since['items'][0]['learners']);
     }
 
     /**

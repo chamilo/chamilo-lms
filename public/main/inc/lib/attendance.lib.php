@@ -303,10 +303,7 @@ class Attendance
                 $session_star = api_get_session_image($session_id, $user_info['status']);
             }*/
             if (1 == $active) {
-                $isDrhOfCourse = CourseManager::isUserSubscribedInCourseAsHrm(
-                    api_get_user_id(),
-                    api_get_course_info()
-                ) || api_is_hrm();
+                $isDrhOfCourse = api_is_hrm_of_course();
                 if ($isDrhOfCourse || api_is_allowed_to_edit(null, true)) {
                     // Link to edit
                     $row[1] = '<a href="index.php?'.api_get_cidreq().'&action=attendance_sheet_list&attendance_id='.$id.$student_param.'">'.$title.'</a>'.$session_star;
@@ -2498,10 +2495,7 @@ class Attendance
 
         $allowToEdit = api_is_allowed_to_edit(null, true);
 
-        $isDrhOfCourse = api_is_hrm() || CourseManager::isUserSubscribedInCourseAsHrm(
-                api_get_user_id(),
-                api_get_course_info()
-            );
+        $isDrhOfCourse = api_is_hrm_of_course();
         if ($edit) {
             if ($isDrhOfCourse || $allowToEdit) {
                 $users_presence = $this->get_users_attendance_sheet(
@@ -2993,7 +2987,7 @@ class Attendance
             $groupId
         );
 
-        if (api_is_allowed_to_edit(null, true) || api_is_hrm()) {
+        if (api_is_allowed_to_edit(null, true) || api_is_hrm_of_course()) {
             $data_array['users_presence'] = $this->get_users_attendance_sheet($attendance_id, 0, $groupId);
         } else {
             if (!empty($student_id)) {
@@ -3150,7 +3144,7 @@ class Attendance
             $groupId
         );
 
-        if (api_is_allowed_to_edit(null, true) || api_is_hrm()) {
+        if (api_is_allowed_to_edit(null, true) || api_is_hrm_of_course()) {
             $usersPresence = $this->get_users_attendance_sheet($attendance_id, 0, $groupId);
         } else {
             if (!empty($student_id)) {

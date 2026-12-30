@@ -6699,5 +6699,14 @@
     "Sessions that depend on this session": "Økter som er avhengige av denne økten",
     "Delete from group": "Fjern fra gruppe",
     "Remove moderator": "Fjern moderator",
-    "User updated to reader": "Bruker oppdatert til leser"
+    "User updated to reader": "Bruker oppdatert til leser",
+    "Recipient details": "Mottakerdetaljer",
+    "Skill acquired at": "Kompetanse oppn\u00e5dd den",
+    "Change acquired level": "Endre oppn\u00e5dd niv\u00e5",
+    "New comment": "Ny kommentar",
+    "No level acquired yet": "Ingen niv\u00e5 oppn\u00e5dd enn\u00e5",
+    "Export badge": "Eksporter merke",
+    "Issued badge information": "Utstedt merkeinformasjon",
+    "Share with your friends": "Del med vennene dine",
+    "On a grade of 1 to 10, how well did you observe that this person could put this skill in practice?": "P\u00e5 en skala fra 1 til 10, hvor godt observerte du at denne personen kunne bruke denne ferdigheten i praksis?"
 }

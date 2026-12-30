@@ -243,6 +243,24 @@ final class BuyCoursesCouponsSubscriptionsCharacterizationTest extends BuyCourse
         $this->assertNotEmpty($this->plugin->getCouponByCode('BC_UNL', 1, 1), '0 means unlimited');
     }
 
+    public function testUpdateCouponDeliveredIsAnAtomicConditionalIncrement(): void
+    {
+        // Fixed: the increment was unconditional, so two near-simultaneous purchases of the same single-use coupon
+        // could both succeed (delivered going past times_applied). The UPDATE's own WHERE clause now refuses to
+        // move "delivered" past the cap, and reports whether it actually incremented.
+        $id = $this->makeCoupon('BC_ATOMIC', 1, 5, timesApplied: 1);
+
+        $this->assertTrue($this->plugin->updateCouponDelivered($id), 'first delivery is within the cap of 1');
+        $this->assertFalse($this->plugin->updateCouponDelivered($id), 'second delivery is refused: the cap is reached');
+        $this->assertFalse($this->plugin->updateCouponDelivered($id), 'a third attempt is refused too');
+        $this->assertSame(1, (int) $this->conn->fetchOne('SELECT delivered FROM plugin_buycourses_coupon WHERE id = ?', [$id]), 'delivered never exceeds times_applied');
+
+        $unlimited = $this->makeCoupon('BC_ATOMIC_UNL', 1, 5, timesApplied: 0);
+        $this->assertTrue($this->plugin->updateCouponDelivered($unlimited));
+        $this->assertTrue($this->plugin->updateCouponDelivered($unlimited), '0 means unlimited: never refused');
+        $this->assertSame(2, (int) $this->conn->fetchOne('SELECT delivered FROM plugin_buycourses_coupon WHERE id = ?', [$unlimited]));
+    }
+
     public function testServiceCouponUsageLimitIsEnforcedOnRedemption(): void
     {
         $this->conn->insert('plugin_buycourses_services', $this->serviceRow('bc_service'));
@@ -412,6 +430,53 @@ final class BuyCoursesCouponsSubscriptionsCharacterizationTest extends BuyCourse
         // subscription_end is stored in UTC, whatever the PHP timezone.
         $days = (strtotime($sale['subscription_end'].' UTC') - time()) / 86400;
         $this->assertEqualsWithDelta(30, $days, 0.01);
+    }
+
+    public function testRegisterSubscriptionSaleChargesTheRowMatchingTheRequestedDuration(): void
+    {
+        // Fixed: the subscription row was looked up by product_id/product_type alone, ignoring
+        // duration - so a buyer could be charged the cheapest tier's price while $duration (taken from
+        // the request) granted a different, longer tier's subscription length. The lookup now matches
+        // product_id, product_type AND duration together, exactly like getSubscription() already does.
+        $this->plugin->addNewSubscription($this->subscription([
+            ['duration' => 30, 'price' => 10],
+            ['duration' => 365, 'price' => 100],
+        ]));
+
+        // A duration that isn't one of the priced tiers: no row matches, the sale is refused rather than
+        // falling back to some other tier's price.
+        $this->assertFalse($this->plugin->registerSubscriptionSale(1, 1, BuyCoursesPlugin::PAYMENT_TYPE_TRANSFER, 999));
+        $this->assertSame(0, (int) $this->conn->fetchOne('SELECT COUNT(*) FROM plugin_buycourses_subscription_rel_sale'));
+
+        // Requesting the 365-day tier charges THAT tier's own price (100), never the 30-day tier's (10).
+        $saleId = (int) $this->plugin->registerSubscriptionSale(1, 1, BuyCoursesPlugin::PAYMENT_TYPE_TRANSFER, 365);
+        $sale = $this->plugin->getSubscriptionSale($saleId);
+        $this->assertEquals(100, (float) $sale['price']);
+        $days = (strtotime($sale['subscription_end'].' UTC') - time()) / 86400;
+        $this->assertEqualsWithDelta(365, $days, 0.01);
+    }
+
+    public function testRegisterSubscriptionSaleClaimsTheCouponSlotAsPartOfTheSaleNotAfterwards(): void
+    {
+        // Fixed: the usage slot used to be claimed (updateCouponDelivered()) by the CALLER, after
+        // registerSubscriptionSale() had already returned a sale discounted at the coupon's price - so
+        // two near-simultaneous sales could both get the discount before either claimed the slot. The
+        // claim now happens inside registerSubscriptionSale() itself, atomically, before the insert.
+        $this->plugin->addNewSubscription($this->subscription([['duration' => 30, 'price' => 80]]));
+        $coupon = $this->makeCoupon('BC_SUBRACE', 1, 25, timesApplied: 1);
+        $this->conn->insert('plugin_buycourses_coupon_rel_item', ['coupon_id' => $coupon, 'product_type' => 1, 'product_id' => 1]);
+
+        $firstSaleId = (int) $this->plugin->registerSubscriptionSale(1, 1, BuyCoursesPlugin::PAYMENT_TYPE_TRANSFER, 30, $coupon);
+        $firstSale = $this->plugin->getSubscriptionSale($firstSaleId);
+        $this->assertEquals(60, (float) $firstSale['price'], 'the first sale claims the only slot and gets the discount');
+        $this->assertSame($coupon, $this->plugin->getLastAppliedCouponId(), 'registerSubscriptionSale() reports which coupon it actually applied');
+
+        $secondSaleId = (int) $this->plugin->registerSubscriptionSale(1, 1, BuyCoursesPlugin::PAYMENT_TYPE_TRANSFER, 30, $coupon);
+        $secondSale = $this->plugin->getSubscriptionSale($secondSaleId);
+        $this->assertEquals(80, (float) $secondSale['price'], 'the slot is already claimed: the second sale gets no discount');
+        $this->assertNull($this->plugin->getLastAppliedCouponId(), 'no coupon was actually applied to the second sale');
+
+        $this->assertSame(1, (int) $this->conn->fetchOne('SELECT delivered FROM plugin_buycourses_coupon WHERE id = ?', [$coupon]), 'delivered is incremented exactly once, not twice');
     }
 
     public function testRegisterSubscriptionSaleCapsTheDiscountAtThePrice(): void

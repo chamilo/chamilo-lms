@@ -9,6 +9,7 @@ namespace Chamilo\CoreBundle\Controller;
 use Chamilo\CoreBundle\Entity\Asset;
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\CommonFileHelper;
 use Chamilo\CoreBundle\Helpers\GlideAssetHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\AssetRepository;
@@ -26,6 +27,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 
 #[Route('/assets')]
@@ -57,6 +59,15 @@ class AssetController
         if ($isSystemTemplate && ($filePath !== 'system_templates/'.basename($filePath)
             || !$systemTemplateRepository->isVisibleImage(basename($filePath)))) {
             throw new AccessDeniedHttpException();
+        }
+
+        // A common file is public on every URL, since the contents that use it are shared.
+        $isCommonFile = CommonFileHelper::CATEGORY === $category;
+        if ($isCommonFile && (
+            !CommonFileHelper::isServablePath($filePath)
+            || !$assetRepository->getFileSystem()->fileExists($filePath)
+        )) {
+            throw new NotFoundHttpException();
         }
 
         // A SCORM package is course content: only who can follow one of its learning paths reads it.
@@ -91,6 +102,10 @@ class AssetController
             // user upload (e.g. a profile file field), so it is delivered as a neutral download.
             $forceDownload = Asset::SCORM !== $category
                 && (str_contains($mimeType, 'html') || str_contains($mimeType, 'xml'));
+            // Of the common files, only the images and the PDF files are shown in the browser.
+            if ($isCommonFile && !CommonFileHelper::isInlineFileName($fileName)) {
+                $forceDownload = true;
+            }
             if ($forceDownload) {
                 $mimeType = 'application/octet-stream';
             }
@@ -113,7 +128,7 @@ class AssetController
             $response->headers->set('Content-Disposition', $disposition);
             $response->headers->set('Content-Type', $mimeType ?: 'application/octet-stream');
 
-            if ($forceDownload) {
+            if ($forceDownload || $isCommonFile) {
                 $response->headers->set('X-Content-Type-Options', 'nosniff');
             }
 

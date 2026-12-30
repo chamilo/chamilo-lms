@@ -14,6 +14,7 @@ use Chamilo\CoreBundle\Entity\CourseInvitation;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Repository\CourseInvitationRepository;
 use Chamilo\CoreBundle\Service\CourseInvitation\CourseInvitationTokenService;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -30,6 +31,7 @@ final readonly class CourseInvitationProvider implements ProviderInterface
         private Security $security,
         private CourseInvitationTokenService $tokenService,
         private CidReqHelper $cidReqHelper,
+        private SettingsManager $settingsManager,
     ) {}
 
     /**
@@ -42,7 +44,7 @@ final readonly class CourseInvitationProvider implements ProviderInterface
         $session = $this->cidReqHelper->getDoctrineSessionEntity();
         $this->assertSessionBelongsToCourse($session, $course);
 
-        if (!$this->canManageCourseInvitations($this->security, $course, $session)) {
+        if (!$this->canManageCourseInvitations($this->security, $this->settingsManager, $course, $session)) {
             throw new AccessDeniedHttpException('You are not allowed to manage course invitations in this context.');
         }
 

@@ -6699,5 +6699,14 @@
     "Sessions that depend on this session": "Sessões que dependem desta sessão",
     "Delete from group": "Excluir do grupo",
     "Remove moderator": "Remover moderador",
-    "User updated to reader": "Utilizador atualizado para leitor"
+    "User updated to reader": "Utilizador atualizado para leitor",
+    "Recipient details": "Detalhes do destinat\u00e1rio",
+    "Skill acquired at": "Compet\u00eancia adquirida no",
+    "Change acquired level": "Alterar n\u00edvel adquirido",
+    "New comment": "Novo coment\u00e1rio",
+    "No level acquired yet": "Nenhum n\u00edvel adquirido ainda",
+    "Export badge": "Exportar emblema",
+    "Issued badge information": "Informa\u00e7\u00f5es do emblema emitido",
+    "Share with your friends": "Compartilhar com seus amigos",
+    "On a grade of 1 to 10, how well did you observe that this person could put this skill in practice?": "Em uma nota de 1 a 10, o qu\u00e3o bem voc\u00ea observou que essa pessoa poderia colocar esta compet\u00eancia na pr\u00e1tica?"
 }

@@ -77,6 +77,12 @@ final class CourseCopy
     #[Groups(['course_copy:read'])]
     public bool $created = false;
 
+    /**
+     * The gradebook was not copied: the one of the target course already holds marks or certificates.
+     */
+    #[Groups(['course_copy:read'])]
+    public bool $gradebookKept = false;
+
     public function getId(): string
     {
         return $this->id;

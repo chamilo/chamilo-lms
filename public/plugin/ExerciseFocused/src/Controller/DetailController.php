@@ -17,6 +17,7 @@ use Exception;
 use Exercise;
 use ExerciseFocusedPlugin;
 use HTML_Table;
+use Security;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
@@ -109,7 +110,7 @@ class DetailController extends BaseController
                 1,
                 api_get_local_time($log->getCreatedAt(), null, null, true, true, true)
             );
-            $table->setCellContents($row, 2, $strLevel);
+            $table->setCellContents($row, 2, Security::remove_XSS((string) $strLevel));
 
             $row++;
         }

@@ -210,6 +210,7 @@ if (isset($exerciseId) && $exerciseId > 0) {
                     $baseUrl.'&'.http_build_query([
                         'clone_question' => $id,
                         'page' => $page,
+                        'exercise_sec_token' => Security::get_existing_token('exercise'),
                     ]),
                     ['class' => 'btn btn--warning btn-sm']
                 );
@@ -235,6 +236,7 @@ if (isset($exerciseId) && $exerciseId > 0) {
                         $baseUrl.'&'.http_build_query([
                                 'deleteQuestion' => $id,
                                 'page' => $page,
+                                'exercise_sec_token' => Security::get_existing_token('exercise'),
                             ]),
                         [
                             'id' => "delete_$id",

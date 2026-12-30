@@ -47370,3 +47370,8 @@ msgstr "ဝေါဟာရများ"
 msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 msgstr "AI ဖြင့် ဝေါဟာရအဘိဓာန် အကြံပြုချက်များ ဖန်တီးပါ၊ ရလဒ်ကို စစ်ဆေး/တည်းဖြတ်ပြီးနောက် သင်တန်း ဝေါဟာရအဘိဓာန်သို့ တင်သွင်းပါ။"
 
+msgid "Display users' online status"
+msgstr ""
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr ""

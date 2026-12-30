@@ -9,17 +9,21 @@ namespace Chamilo\Tests\CoreBundle\Helpers;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\ExerciseLearnpathVisibilityHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
+use Chamilo\CoreBundle\Service\LearningPath\LearningPathAccessChecker;
 use Chamilo\CourseBundle\Entity\CQuiz;
 use Chamilo\CourseBundle\Repository\CLpItemRepository;
 use Chamilo\CourseBundle\Repository\CLpItemViewRepository;
+use Chamilo\CourseBundle\Repository\CQuizRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\ORM\Query;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 use PHPUnit\Framework\TestCase;
+use ReflectionClass;
 use ReflectionProperty;
 use stdClass;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -258,6 +262,10 @@ final class ExerciseLearnpathVisibilityHelperTest extends TestCase
             new UserHelper($security),
             $this->itemRepo,
             $this->itemViewRepository(),
+            // Final classes that only getStartDenialReason() uses: ExerciseStartAvailabilityApiSecurityTest covers it.
+            (new ReflectionClass(CQuizRepository::class))->newInstanceWithoutConstructor(),
+            (new ReflectionClass(CidReqHelper::class))->newInstanceWithoutConstructor(),
+            (new ReflectionClass(LearningPathAccessChecker::class))->newInstanceWithoutConstructor(),
         );
     }
 

@@ -22,6 +22,7 @@ use Chamilo\CoreBundle\Repository\ResourceWithLinkInterface;
 use Chamilo\CoreBundle\Repository\TrackEDownloadsRepository;
 use Chamilo\CoreBundle\Security\Authorization\Voter\ResourceFileVoter;
 use Chamilo\CoreBundle\Security\Authorization\Voter\ResourceNodeVoter;
+use Chamilo\CoreBundle\Security\ResourceAccessResolver;
 use Chamilo\CoreBundle\Service\Html\TranslateHtmlLanguageService;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CoreBundle\Tool\ToolChain;
@@ -85,6 +86,7 @@ class ResourceController extends AbstractResourceController implements CourseCon
         private readonly ResourceFileRepository $resourceFileRepository,
         private readonly CourseToolAccessTracker $courseToolAccessTracker,
         private readonly TranslateHtmlLanguageService $translateHtmlLanguageService,
+        private readonly ResourceAccessResolver $resourceAccessResolver,
         private readonly AccessUrlHelper $accessUrlHelper,
     ) {}
 
@@ -790,8 +792,11 @@ class ResourceController extends AbstractResourceController implements CourseCon
 
         // Defense-in-depth: social post and blog attachments must never render HTML inline (XSS mitigation).
         // This covers files uploaded before the MIME-type allowlist was introduced.
+        // Keyed on the node's own resource type, not the `{type}` URL segment: the segment is
+        // chosen by the client, so requesting the same node UUID through a different route must
+        // not drop the protection.
         $isSocialAttachment = \in_array(
-            (string) $request->attributes->get('type'),
+            $resourceNode->getResourceType()?->getTitle(),
             ['social_post_attachments', 'blog'],
             true
         );
@@ -802,10 +807,33 @@ class ResourceController extends AbstractResourceController implements CourseCon
         $isMessageAttachment = 'message_attachments' === $resourceNode->getResourceType()?->getTitle()
             || 'message_attachments' === (string) $request->attributes->get('type');
 
-        // Same for the files learners submit to an assignment, or attach to its comments.
+        // Same for the files learners submit to an assignment, attach to its comments, or that a
+        // teacher attaches to its correction, and for teacher feedback files on an exercise attempt.
         $isAssignmentFile = \in_array(
             $resourceNode->getResourceType()?->getTitle(),
-            ['assignments', 'assignments_comments'],
+            ['assignments', 'assignments_comments', 'assignments_corrections', 'attempt_feedback'],
+            true
+        );
+
+        // Same for files exchanged through the Dropbox tool: any course member can upload one,
+        // keyed on the node type, not the `{type}` URL segment, so requesting it through a
+        // different route cannot drop the protection.
+        $isDropboxFile = 'dropbox' === $resourceNode->getResourceType()?->getTitle();
+
+        // Every other user-uploaded attachment type that is never meant to be viewed as a page
+        // in its own right: forum posts, support tickets, portfolio entries and their comments,
+        // calendar events and course announcements all accept an attachment from any course
+        // member (or, for tickets, any platform user).
+        $isOtherUserUploadAttachment = \in_array(
+            $resourceNode->getResourceType()?->getTitle(),
+            [
+                'forum_attachments',
+                'ticket_message_attachments',
+                'portfolio_items',
+                'portfolio_comments',
+                'event_attachments',
+                'announcements_attachments',
+            ],
             true
         );
 
@@ -814,7 +842,7 @@ class ResourceController extends AbstractResourceController implements CourseCon
         // XML counts too (an XHTML document runs script), except SVG, which is sanitized below.
         $isPersonalFile = $resourceNodeRepo->isPersonalFileNode($resourceNode);
 
-        $forceSocialHtmlDownload = ($isSocialAttachment || $isAttemptFile || $isMessageAttachment || $isAssignmentFile || $isPersonalFile)
+        $forceSocialHtmlDownload = ($isSocialAttachment || $isAttemptFile || $isMessageAttachment || $isAssignmentFile || $isDropboxFile || $isOtherUserUploadAttachment || $isPersonalFile)
             && (str_contains($mimeType, 'html')
                 || (str_contains($mimeType, 'xml') && !str_contains($mimeType, 'svg')));
         if ($forceSocialHtmlDownload) {
@@ -910,6 +938,9 @@ class ResourceController extends AbstractResourceController implements CourseCon
                     );
                     $response->headers->set('Content-Disposition', $disposition);
                     $response->headers->set('Content-Type', 'text/html; charset=UTF-8');
+                    if (!$this->isTrustedMarkup($resourceNode)) {
+                        $response->headers->set('Content-Security-Policy', 'sandbox');
+                    }
 
                     // Translate HTML: show only spans matching the viewer's language, falling
                     // back to the course language, then the platform default language, then
@@ -1052,6 +1083,10 @@ class ResourceController extends AbstractResourceController implements CourseCon
             $response->headers->set('X-Content-Type-Options', 'nosniff');
         }
 
+        if ((str_contains($mimeType, 'html') || str_contains($mimeType, 'xml')) && !$this->isTrustedMarkup($resourceNode)) {
+            $response->headers->set('Content-Security-Policy', 'sandbox');
+        }
+
         $response->headers->set('Content-Length', (string) $length);
         $response->headers->set('Accept-Ranges', 'bytes');
 
@@ -1063,6 +1098,30 @@ class ResourceController extends AbstractResourceController implements CourseCon
         }
 
         return $response;
+    }
+
+    /**
+     * Markup may run scripts in the platform origin only when its author may edit the course it
+     * belongs to; anything else is shown in a sandbox. The members of a group can rewrite the files
+     * of their group, so the author of those says nothing about their content.
+     */
+    private function isTrustedMarkup(ResourceNode $resourceNode): bool
+    {
+        foreach ($resourceNode->getResourceLinks() as $link) {
+            if (null !== $link->getGroup()) {
+                return false;
+            }
+        }
+
+        if (!$resourceNode->hasCreator()) {
+            return false;
+        }
+
+        $creator = $resourceNode->getCreator();
+
+        return $creator->isAdmin()
+            || $creator->isSuperAdmin()
+            || $this->resourceAccessResolver->teachesResourceCourse($resourceNode, $creator);
     }
 
     /**

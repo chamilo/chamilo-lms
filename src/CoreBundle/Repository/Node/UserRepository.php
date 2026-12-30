@@ -877,20 +877,22 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
      */
     public function getUsersFollowedByHrm(int $hrmId, int $accessUrlId, bool $firstNameFirst): array
     {
-        $order = $firstNameFirst ? ['u.firstname', 'u.lastname'] : ['u.lastname', 'u.firstname'];
+        return $this->getFollowedUsersQueryBuilder($hrmId, UserRelUser::USER_RELATION_TYPE_HRM, $accessUrlId, $firstNameFirst)
+            ->getQuery()
+            ->getResult()
+        ;
+    }
 
-        return $this->createQueryBuilder('u')
-            ->innerJoin('u.portals', 'p')
-            ->innerJoin(UserRelUser::class, 'uru', 'WITH', 'uru.user = u')
-            ->where('p.url = :url')
-            ->andWhere('uru.friend = :hrm')
-            ->andWhere('uru.relationType = :relationType')
-            ->setParameter('url', $accessUrlId)
-            ->setParameter('hrm', $hrmId)
-            ->setParameter('relationType', UserRelUser::USER_RELATION_TYPE_HRM)
-            ->orderBy($order[0], 'ASC')
-            ->addOrderBy($order[1], 'ASC')
-            ->addOrderBy('u.id', 'ASC')
+    /**
+     * Users of an access URL followed by a student boss, ordered by name. The soft-deleted ones are left out.
+     *
+     * @return list<User>
+     */
+    public function getUsersFollowedByStudentBoss(int $bossId, int $accessUrlId, bool $firstNameFirst): array
+    {
+        return $this->getFollowedUsersQueryBuilder($bossId, UserRelUser::USER_RELATION_TYPE_BOSS, $accessUrlId, $firstNameFirst)
+            ->andWhere('u.active <> :softDeleted')
+            ->setParameter('softDeleted', User::SOFT_DELETED)
             ->getQuery()
             ->getResult()
         ;
@@ -1007,6 +1009,70 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
                  WHERE uru2.friend = :currentUser
                    AND uru2.user = $alias
                    AND uru2.relationType NOT IN (:deletedRel)"
+            ),
+            // Students of courses where the current user is a teacher.
+            $qb->expr()->exists(
+                'SELECT 1 FROM '.CourseRelUser::class.' cru_t
+                 WHERE cru_t.user = :currentUser
+                   AND cru_t.status = :teacherStatus
+                   AND EXISTS (
+                       SELECT 1 FROM '.CourseRelUser::class." cru_s
+                       WHERE cru_s.user = $alias
+                         AND cru_s.course = cru_t.course
+                   )"
+            ),
+            // Students of session-courses where the current user is a course coach.
+            $qb->expr()->exists(
+                'SELECT 1 FROM '.SessionRelCourseRelUser::class.' srcru_c
+                 WHERE srcru_c.user = :currentUser
+                   AND srcru_c.status = :courseCoachStatus
+                   AND EXISTS (
+                       SELECT 1 FROM '.SessionRelCourseRelUser::class." srcru_s
+                       WHERE srcru_s.user = $alias
+                         AND srcru_s.session = srcru_c.session
+                         AND srcru_s.course = srcru_c.course
+                   )"
+            ),
+        );
+    }
+
+    /**
+     * Same as getRelatedUsersCondition(), but for an authorization check rather than a visibility
+     * one: a user_rel_user row that is still a pending request (USER_RELATION_TYPE_FRIEND_REQUEST /
+     * HRM_REQUEST) does not count. Reusing getRelatedUsersCondition() unchanged for message
+     * authorization would let a user send themselves a friend/HRM request and message the target
+     * immediately, before the target ever confirmed it -- defeating the point of the relationship
+     * gate. The course/session teacher-coach clauses are unaffected: they were never relation rows.
+     */
+    public function getConfirmedRelatedUsersCondition(QueryBuilder $qb, string $alias, int $currentUserId): Orx
+    {
+        $qb
+            ->setParameter('currentUser', $currentUserId)
+            ->setParameter('nonConfirmedRel', [
+                UserRelUser::USER_RELATION_TYPE_DELETED,
+                UserRelUser::USER_RELATION_TYPE_FRIEND_REQUEST,
+                UserRelUser::USER_RELATION_TYPE_HRM_REQUEST,
+            ])
+            ->setParameter('teacherStatus', CourseRelUser::TEACHER)
+            ->setParameter('courseCoachStatus', Session::COURSE_COACH)
+        ;
+
+        return $qb->expr()->orX(
+            // The user themselves.
+            "$alias = :currentUser",
+            // Confirmed relationships the current user initiated.
+            $qb->expr()->exists(
+                'SELECT 1 FROM '.UserRelUser::class." uru1
+                 WHERE uru1.user = :currentUser
+                   AND uru1.friend = $alias
+                   AND uru1.relationType NOT IN (:nonConfirmedRel)"
+            ),
+            // Confirmed relationships where the current user is the target.
+            $qb->expr()->exists(
+                'SELECT 1 FROM '.UserRelUser::class." uru2
+                 WHERE uru2.friend = :currentUser
+                   AND uru2.user = $alias
+                   AND uru2.relationType NOT IN (:nonConfirmedRel)"
             ),
             // Students of courses where the current user is a teacher.
             $qb->expr()->exists(
@@ -1159,6 +1225,85 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
         }
 
         return $qb->getQuery()->getResult();
+    }
+
+    /**
+     * Whether $currentUserId is allowed to send a message to $receiverId, applying the same
+     * platform/relationship rules findUsersToSendMessage() uses to build the recipient picker
+     * (allow_message_tool, allow_social_tool, allow_send_message_to_all_platform_users, and the
+     * friends-only fallback). Used to re-check the recipient server-side when the request names
+     * one directly, instead of trusting that it only came from that picker.
+     *
+     * A platform admin is exempt from the friends-only restriction below, exactly like
+     * findUsersToSendMessage() -- but NOT from the access-URL scope: that method applies
+     * addAccessUrlQueryBuilder() unconditionally, for every caller including admins, so a portal
+     * admin of a multi-URL platform still cannot reach a user registered on another portal.
+     */
+    public function canSendMessageTo(int $currentUserId, int $receiverId): bool
+    {
+        if ($currentUserId === $receiverId) {
+            return false;
+        }
+
+        if ('true' !== $this->settingsManager->getSetting('allow_message_tool', true)) {
+            return false;
+        }
+
+        $allowSendMessageToAllUsers = $this->settingsManager->getSetting('allow_send_message_to_all_platform_users', true);
+        $accessUrlId = $this->accessUrlHelper->isMultiple() ? $this->accessUrlHelper->getCurrentId() : 1;
+
+        $qb = $this->createQueryBuilder('u');
+        $this->addActiveAndNotAnonUserQueryBuilder($qb);
+        $this->addAccessUrlQueryBuilder($accessUrlId, $qb);
+
+        if ('true' === $this->settingsManager->getSetting('allow_social_tool', true)) {
+            if ('true' !== $allowSendMessageToAllUsers && !$this->userHelper->isPlatformAdmin()) {
+                $this->addOnlyMyFriendsQueryBuilder($currentUserId, $qb);
+            }
+        } elseif ('true' !== $allowSendMessageToAllUsers) {
+            return false;
+        }
+
+        $qb
+            ->andWhere('u.id = :receiverId')
+            ->setParameter('receiverId', $receiverId, Types::INTEGER)
+        ;
+
+        return null !== $qb->getQuery()->getOneOrNullResult();
+    }
+
+    /**
+     * Whether $currentUserId may have $receiverId as a message recipient, mirroring who
+     * UserCollectionStateProvider already exposes as a selectable user on GET /api/users (the
+     * API message composer's own recipient autocomplete): allow_send_message_to_all_platform_users
+     * opens it to every active user, and otherwise only a user getConfirmedRelatedUsersCondition()
+     * allows (a CONFIRMED relation -- never a pending friend/HRM request the sender could create
+     * on the spot -- or a student of a course/session the sender teaches or coaches).
+     *
+     * $isPrivileged (ROLE_ADMIN / ROLE_TEACHER / ROLE_SESSION_MANAGER, decided by the caller --
+     * this repository has no Security service of its own) skips ONLY that relationship
+     * requirement, never the access-URL scope below: addAccessUrlQueryBuilder() applies to every
+     * caller, privileged or not, exactly like canSendMessageTo() -- a portal admin/teacher must
+     * not reach a user who only exists on another portal.
+     */
+    public function isReachableAsMessageRecipient(int $currentUserId, int $receiverId, bool $isPrivileged): bool
+    {
+        $accessUrlId = $this->accessUrlHelper->isMultiple() ? $this->accessUrlHelper->getCurrentId() : 1;
+
+        $qb = $this->createQueryBuilder('u');
+        $this->addActiveAndNotAnonUserQueryBuilder($qb);
+        $this->addAccessUrlQueryBuilder($accessUrlId, $qb);
+
+        if (!$isPrivileged && 'true' !== $this->settingsManager->getSetting('allow_send_message_to_all_platform_users', true)) {
+            $qb->andWhere($this->getConfirmedRelatedUsersCondition($qb, 'u', $currentUserId));
+        }
+
+        $qb
+            ->andWhere('u.id = :receiverId')
+            ->setParameter('receiverId', $receiverId, Types::INTEGER)
+        ;
+
+        return null !== $qb->getQuery()->getOneOrNullResult();
     }
 
     /**
@@ -1458,6 +1603,13 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
             ->leftJoin(UserRelTag::class, 'uv', Join::ON, 'u = uv.user')
             ->leftJoin(Tag::class, 'ut', Join::ON, 'uv.tag = ut')
         ;
+
+        // With several access URLs, a social search must never disclose the users of another one.
+        if ($this->accessUrlHelper->isMultiple()) {
+            $qb->andWhere('urlRelUser.url = :currentUrl')
+                ->setParameter('currentUrl', $this->accessUrlHelper->getCurrentId(), Types::INTEGER)
+            ;
+        }
 
         if (0 !== $fieldId) {
             $qb->andWhere('ut.field = :fieldId')
@@ -1808,10 +1960,11 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
     /**
      * Returns the "package" {id, username, email} to autocomplete the export.
      * Try: role-based platform admin -> current user -> fallback "1/admin/admin@example.com".
+     * Only a platform admin gets the identity of a platform admin; anyone else gets their own.
      */
     public function getDefaultAdminForExport(): array
     {
-        $u = $this->findOnePlatformAdmin();
+        $u = api_is_platform_admin() ? $this->findOnePlatformAdmin() : null;
         if ($u instanceof User) {
             return [
                 'id' => (string) $u->getId(),
@@ -2086,5 +2239,24 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
         }
 
         return $qb->getQuery()->getResult();
+    }
+
+    private function getFollowedUsersQueryBuilder(int $followerId, int $relationType, int $accessUrlId, bool $firstNameFirst): QueryBuilder
+    {
+        $order = $firstNameFirst ? ['u.firstname', 'u.lastname'] : ['u.lastname', 'u.firstname'];
+
+        return $this->createQueryBuilder('u')
+            ->innerJoin('u.portals', 'p')
+            ->innerJoin(UserRelUser::class, 'uru', 'WITH', 'uru.user = u')
+            ->where('p.url = :url')
+            ->andWhere('uru.friend = :follower')
+            ->andWhere('uru.relationType = :relationType')
+            ->setParameter('url', $accessUrlId)
+            ->setParameter('follower', $followerId)
+            ->setParameter('relationType', $relationType)
+            ->orderBy($order[0], 'ASC')
+            ->addOrderBy($order[1], 'ASC')
+            ->addOrderBy('u.id', 'ASC')
+        ;
     }
 }

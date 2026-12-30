@@ -47366,3 +47366,8 @@ msgstr "Ereyada"
 msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 msgstr "Soo saar soo jeedinno qaamuus AI ah, dib u eeg/wax ka beddel natiijada, ka dibna ku soo deji qaamuuska koorsada."
 
+msgid "Display users' online status"
+msgstr ""
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr ""

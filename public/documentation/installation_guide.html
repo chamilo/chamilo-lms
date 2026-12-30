@@ -106,7 +106,8 @@
     <h3>2.4. PHP settings</h3>
     <a id="web-install-php" class="anchor"></a>
 
-      Some PHP settings are recommended, but the default values should be enough to get you started.<br>
+      Some PHP settings are recommended, but the default values should be enough to get you started,
+      except for memory_limit: PHP's default of 128M is not enough.<br>
       If you prefer to set them previously, here are the settings to change:
       <ul>
         <li><a href="https://php.net/manual/ref.errorfunc.php#ini.display-errors">display_errors</a> off</li>
@@ -116,7 +117,7 @@
         <li><a href="https://www.php.net/manual/en/session.configuration.php#ini.session.cookie-httponly">session.cookie_httponly</a> on</li>
         <li><a href="https://php.net/manual/ini.core.php#ini.upload-max-filesize">upload_max_filesize</a> &gt;100M</li>
         <li><a href="https://php.net/manual/ini.core.php#ini.post-max-size">post_max_size</a> &gt;100M</li>
-        <li><a href="https://www.php.net/manual/en/ini.core.php#ini.memory-limit">memory_limit</a> &gt;256M</li>
+        <li><a href="https://www.php.net/manual/en/ini.core.php#ini.memory-limit">memory_limit</a> 512M or more</li>
       </ul>
     <h3>2.5. Installation wizard</h3>
     <a id="web-install-wizard" class="anchor"></a>
@@ -211,7 +212,7 @@ vim [my.chamilo.local].conf
     php_value session.cookie_httponly On
     php_value upload_max_filesize 100M
     php_value post_max_size 100M
-    php_value memory_limit 256M
+    php_value memory_limit 512M
     php_value pcre.jit 0
     #php_value session.save_handler "redis"
     #php_value session.save_path "tcp://127.0.0.1:6379"
@@ -344,7 +345,8 @@ sudo chown -R www-data:www-data var/ config/ .env</pre>
 
     <h3>3.5. PHP settings</h3>
     <a id="cli-install-php" class="anchor"></a>
-    Some PHP settings are recommended, but the default values should be enough to get you started.<br>
+    Some PHP settings are recommended, but the default values should be enough to get you started,
+    except for memory_limit: PHP's default of 128M is not enough.<br>
     See vhost config's "php_value" section above for details.
 
     <h3>3.6. Installation wizard</h3>
@@ -379,7 +381,8 @@ sudo chown -R www-data:www-data var/ config/ .env</pre>
     <a id="cli-upgrade-php" class="anchor"></a>
       Make sure no setting is in the way of a command line upgrade.
       Limits such as memory_limit or max_execution_time should be
-      vastly increased for the time of the upgrade.
+      vastly increased for the time of the upgrade.<br>
+      After it, keep a memory_limit of at least 768M for the command line: <em>cache:clear</em> needs about 600M.
 
     <h3>4.4. E-mail settings</h3>
     <a id="cli-upgrade-email" class="anchor"></a>

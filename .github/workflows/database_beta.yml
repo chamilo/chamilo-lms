@@ -126,7 +126,6 @@ jobs:
                 # packaged php.ini) running while the page runs, even with max_execution_time=0. It stopped the
                 # installation with "Maximum execution time of 0 seconds exceeded".
                 run: |
-                    chmod -R 777 var config public
                     CHAMILO_INSTALLER_DEFAULT_ADMIN_PASSWORD=admin PHP_CLI_SERVER_WORKERS=4 \
                         nohup php -d memory_limit=-1 -d max_execution_time=0 -d max_input_time=-1 -S 127.0.0.1:8000 -t public .github/ci-router.php > web-server.log 2>&1 &
                     for i in $(seq 1 30); do curl -s -o /dev/null http://127.0.0.1:8000/main/install/index.php && break; sleep 2; done
@@ -141,7 +140,6 @@ jobs:
                     sed -i "s/APP_ENV='dev'/APP_ENV='prod'/g" .env
                     sed -i "s/APP_DEBUG='1'/APP_DEBUG='0'/g" .env
                     php bin/console cache:clear
-                    chmod -R 777 var
                     # The installation fills OPcache with files that are deleted since. Without a restart, little room is left
                     # for the files of the production site, and PHP compiles them again on every request.
                     pkill -f ci-router.php
@@ -263,7 +261,6 @@ jobs:
                 # packaged php.ini) running while the page runs, even with max_execution_time=0. It stopped the
                 # installation with "Maximum execution time of 0 seconds exceeded".
                 run: |
-                    chmod -R 777 var config public
                     CHAMILO_INSTALLER_DEFAULT_ADMIN_PASSWORD=admin PHP_CLI_SERVER_WORKERS=4 \
                         nohup php -d memory_limit=-1 -d max_execution_time=0 -d max_input_time=-1 -S 127.0.0.1:8000 -t public .github/ci-router.php > web-server.log 2>&1 &
                     for i in $(seq 1 30); do curl -s -o /dev/null http://127.0.0.1:8000/main/install/index.php && break; sleep 2; done
@@ -279,7 +276,6 @@ jobs:
                     sed -i "s/APP_ENV='dev'/APP_ENV='prod'/g" .env
                     sed -i "s/APP_DEBUG='1'/APP_DEBUG='0'/g" .env
                     php bin/console cache:clear
-                    chmod -R 777 var
                     # The installation fills OPcache with files that are deleted since. Without a restart, little room is left
                     # for the files of the production site, and PHP compiles them again on every request.
                     pkill -f ci-router.php

@@ -54,7 +54,7 @@ class CommonFileControllerTest extends WebTestCase
         $client->request('POST', '/admin/common-files-data', [], ['files' => [$this->upload('Admin logo.png')]], $this->sameOrigin());
         $this->assertResponseStatusCodeSame(201);
         $created = json_decode((string) $client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR)['items'][0];
-        $this->assertSame('/assets/common/'.$this->getAccessUrl()->getId().'/admin-logo.png', $created['url']);
+        $this->assertMatchesRegularExpression('~^/assets/common/'.$this->getAccessUrl()->getId().'/[0-9a-f-]{36}-admin-logo\.png$~', $created['url']);
         $this->createdPaths[] = ltrim(substr($created['url'], \strlen('/assets')), '/');
 
         $client->request('PUT', '/admin/common-files-data/'.$created['id'], [], [], $this->sameOriginJson(), json_encode(['title' => 'Logo'], JSON_THROW_ON_ERROR));

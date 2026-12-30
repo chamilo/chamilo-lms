@@ -9,9 +9,9 @@ namespace Chamilo\CoreBundle\Security\Authorization;
 use Chamilo\CoreBundle\Entity\AccessUrlRelUser;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Settings\SettingsManager;
-use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
 use Symfony\Component\Security\Core\Role\RoleHierarchyInterface;
 
 use const COURSEMANAGER;
@@ -27,6 +27,8 @@ use const STUDENT;
  *  1. Self-impersonation is forbidden.
  *  2. Target is a platform admin -> only a global platform admin may impersonate.
  *  3. Impersonator is a platform admin (non-global) -> may impersonate any non-admin.
+ *     With several access URLs, rules 2 and 3 only reach the users of the URLs that the
+ *     impersonator manages.
  *  4. Impersonator is a session administrator (ROLE_SESSION_MANAGER) -> may impersonate
  *     only users with status STUDENT, plus COURSEMANAGER when the setting
  *     session.allow_session_admin_login_as_teacher is enabled, and only when the target is

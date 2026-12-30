@@ -568,7 +568,7 @@ final class UserMergeHelper
         $affected = $conn->executeStatement(
             "
             UPDATE user
-            SET active = :softDeleted,
+            SET active = :softDeleted, confirmation_token = CASE WHEN confirmation_token LIKE 'emailconfirm%' THEN NULL ELSE confirmation_token END,
                 username = LEFT(CONCAT('merged_', id, '_into_', :targetId), 50),
                 email = LEFT(CONCAT('merged_', id, '_into_', :targetId, '@invalid.local'), 190)
             WHERE id = :sourceId

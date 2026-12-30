@@ -6719,5 +6719,16 @@
     "Links most visited": "Mest bes\u00f8kte lenker",
     "Tests score": "Gjennomsnittlig poengsum",
     "Total learnpath time": "Total l\u00e6ringssti-tid",
-    "Connections to the chat during last {0} days": "Tilknytingar til chatten dei siste {0} dagane"
+    "Connections to the chat during last {0} days": "Tilknytingar til chatten dei siste {0} dagane",
+    "Users connected in the last 24 hours": "Brukarar tilkopla siste 24 timar",
+    "Users connected in the last week": "Brukarar tilkopla siste veke",
+    "Users connected in the last month": "Brukarar tilkopla siste m\u00e5nad",
+    "Not recently connected users": "Ikkje nyleg tilkopla brukarar",
+    "Recently used resources": "Nyleg brukte ressursar",
+    "Total connections": "Totalt tilkoplingar",
+    "Learners with at least one course access during the last 24 hours.": "Studentar med minst \u00e9in kurstilgang dei siste 24 timane.",
+    "Learners with at least one course access during the last 7 days.": "Studentar med minst \u00e9in kurstilgang dei siste 7 dagane.",
+    "Learners with at least one course access during the last 30 days.": "Studentar med minst \u00e9in kurstilgang dei siste 30 dagane.",
+    "Learners without course access since {0}.": "Studentar utan kurstilgang sidan {0}.",
+    "Course tools/resources used since {0}.": "Kursverkt\u00f8y/ressursar brukte sidan {0}."
 }

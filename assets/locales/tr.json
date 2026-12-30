@@ -6719,5 +6719,16 @@
     "Links most visited": "En \u00e7ok ziyaret edilen ba\u011flant\u0131lar",
     "Tests score": "Test puan\u0131",
     "Total learnpath time": "Toplam \u00f6\u011frenme yolu s\u00fcresi",
-    "Connections to the chat during last {0} days": "Son {0} g\u00fcnde sohbet ba\u011flant\u0131lar\u0131"
+    "Connections to the chat during last {0} days": "Son {0} g\u00fcnde sohbet ba\u011flant\u0131lar\u0131",
+    "Users connected in the last 24 hours": "Son 24 saatte ba\u011fl\u0131 kullan\u0131c\u0131lar",
+    "Users connected in the last week": "Son hafta ba\u011fl\u0131 kullan\u0131c\u0131lar",
+    "Users connected in the last month": "Son ay ba\u011fl\u0131 kullan\u0131c\u0131lar",
+    "Not recently connected users": "Son zamanlarda ba\u011flanmayan kullan\u0131c\u0131lar",
+    "Recently used resources": "Son kullan\u0131lan kaynaklar",
+    "Total connections": "Toplam ba\u011flant\u0131lar",
+    "Learners with at least one course access during the last 24 hours.": "Son 24 saat i\u00e7inde en az bir kurs eri\u015fimi olan \u00f6\u011frenciler.",
+    "Learners with at least one course access during the last 7 days.": "Son 7 g\u00fcn i\u00e7inde en az bir kurs eri\u015fimi olan \u00f6\u011frenciler.",
+    "Learners with at least one course access during the last 30 days.": "Son 30 g\u00fcn i\u00e7inde en az bir kurs eri\u015fimi olan \u00f6\u011frenciler.",
+    "Learners without course access since {0}.": "{0} tarihinden beri kurs eri\u015fimi olmayan \u00f6\u011frenciler.",
+    "Course tools/resources used since {0}.": "{0} tarihinden beri kullan\u0131lan kurs ara\u00e7lar\u0131/kaynaklar\u0131."
 }

@@ -6719,5 +6719,16 @@
     "Links most visited": "Lidhjet m\u00eb t\u00eb vizituara",
     "Tests score": "Rezultatet e testeve",
     "Total learnpath time": "Koh\u00eb totale e shtegut t\u00eb m\u00ebsimit",
-    "Connections to the chat during last {0} days": "Lidhjet n\u00eb chat gjat\u00eb {0} dit\u00ebve t\u00eb fundit"
+    "Connections to the chat during last {0} days": "Lidhjet n\u00eb chat gjat\u00eb {0} dit\u00ebve t\u00eb fundit",
+    "Users connected in the last 24 hours": "P\u00ebrdoruesit e lidhur n\u00eb 24 or\u00ebt e fundit",
+    "Users connected in the last week": "P\u00ebrdoruesit e lidhur n\u00eb jav\u00ebn e fundit",
+    "Users connected in the last month": "P\u00ebrdoruesit e lidhur n\u00eb muajin e fundit",
+    "Not recently connected users": "P\u00ebrdoruesit e palidhur koh\u00ebt e fundit",
+    "Recently used resources": "Burime t\u00eb p\u00ebrdorura koh\u00ebt e fundit",
+    "Total connections": "Lidhje totale",
+    "Learners with at least one course access during the last 24 hours.": "Nx\u00ebn\u00ebs me t\u00eb pakt\u00ebn nj\u00eb qasje n\u00eb kurs gjat\u00eb 24 or\u00ebve t\u00eb fundit.",
+    "Learners with at least one course access during the last 7 days.": "Nx\u00ebn\u00ebs me t\u00eb pakt\u00ebn nj\u00eb qasje n\u00eb kurs gjat\u00eb 7 dit\u00ebve t\u00eb fundit.",
+    "Learners with at least one course access during the last 30 days.": "Nx\u00ebn\u00ebs me t\u00eb pakt\u00ebn nj\u00eb qasje n\u00eb kurs gjat\u00eb 30 dit\u00ebve t\u00eb fundit.",
+    "Learners without course access since {0}.": "Nx\u00ebn\u00ebs pa qasje n\u00eb kurs q\u00eb nga {0}.",
+    "Course tools/resources used since {0}.": "Mjetet/burimet e kursit t\u00eb p\u00ebrdorura q\u00eb nga {0}."
 }

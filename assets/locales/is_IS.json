@@ -6719,5 +6719,16 @@
     "Links most visited": "Vins\u00e6lustu tenglar",
     "Tests score": "Pr\u00f3fseinkunn",
     "Total learnpath time": "Heildart\u00edmi n\u00e1mslei\u00f0ar",
-    "Connections to the chat during last {0} days": "Tengsl vi\u00f0 spjall s\u00ed\u00f0ustu {0} daga"
+    "Connections to the chat during last {0} days": "Tengsl vi\u00f0 spjall s\u00ed\u00f0ustu {0} daga",
+    "Users connected in the last 24 hours": "Notendur tengdir s\u00ed\u00f0ustu 24 klst.",
+    "Users connected in the last week": "Notendur tengdir s\u00ed\u00f0ustu viku",
+    "Users connected in the last month": "Notendur tengdir s\u00ed\u00f0asta m\u00e1nu\u00f0",
+    "Not recently connected users": "Ekki n\u00fdlega tengdir notendur",
+    "Recently used resources": "N\u00fdlega nota\u00f0 efni",
+    "Total connections": "Heildartengingar",
+    "Learners with at least one course access during the last 24 hours.": "Nemendur me\u00f0 a\u00f0 minnsta kosti einn a\u00f0gang a\u00f0 n\u00e1mskei\u00f0i s\u00ed\u00f0ustu 24 klst.",
+    "Learners with at least one course access during the last 7 days.": "Nemendur me\u00f0 a\u00f0 minnsta kosti einn a\u00f0gang a\u00f0 n\u00e1mskei\u00f0i s\u00ed\u00f0ustu 7 daga.",
+    "Learners with at least one course access during the last 30 days.": "Nemendur me\u00f0 a\u00f0 minnsta kosti einn a\u00f0gang a\u00f0 n\u00e1mskei\u00f0i s\u00ed\u00f0ustu 30 daga.",
+    "Learners without course access since {0}.": "Nemendur \u00e1n a\u00f0gangs a\u00f0 n\u00e1mskei\u00f0i s\u00ed\u00f0an {0}.",
+    "Course tools/resources used since {0}.": "N\u00e1mskei\u00f0st\u00f3l/efni notu\u00f0 s\u00ed\u00f0an {0}."
 }

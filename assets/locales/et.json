@@ -6719,5 +6719,16 @@
     "Links most visited": "K\u00f5ige k\u00fclastatud lingid",
     "Tests score": "Testide tulemus",
     "Total learnpath time": "\u00d5pperaja koguaeg",
-    "Connections to the chat during last {0} days": "Vestluse \u00fchendused viimase {0} p\u00e4eva jooksul"
+    "Connections to the chat during last {0} days": "Vestluse \u00fchendused viimase {0} p\u00e4eva jooksul",
+    "Users connected in the last 24 hours": "Viimase 24 tunni jooksul \u00fchendunud kasutajad",
+    "Users connected in the last week": "Viimase n\u00e4dala jooksul \u00fchendunud kasutajad",
+    "Users connected in the last month": "Viimase kuu jooksul \u00fchendunud kasutajad",
+    "Not recently connected users": "Hiljuti \u00fchendumata kasutajad",
+    "Recently used resources": "Hiljuti kasutatud ressursid",
+    "Total connections": "\u00dchendusi kokku",
+    "Learners with at least one course access during the last 24 hours.": "\u00d5ppijad, kellel oli v\u00e4hemalt \u00fcks kursusele ligip\u00e4\u00e4s viimase 24 tunni jooksul.",
+    "Learners with at least one course access during the last 7 days.": "\u00d5ppijad, kellel oli v\u00e4hemalt \u00fcks kursusele ligip\u00e4\u00e4s viimase 7 p\u00e4eva jooksul.",
+    "Learners with at least one course access during the last 30 days.": "\u00d5ppijad, kellel oli v\u00e4hemalt \u00fcks kursusele ligip\u00e4\u00e4s viimase 30 p\u00e4eva jooksul.",
+    "Learners without course access since {0}.": "\u00d5ppijad ilma kursusele ligip\u00e4\u00e4suta alates {0}.",
+    "Course tools/resources used since {0}.": "Kursuse t\u00f6\u00f6riistad/ressursid, mida on kasutatud alates {0}."
 }

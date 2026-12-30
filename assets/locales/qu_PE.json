@@ -6719,5 +6719,16 @@
     "Links most visited": "Waskhanakuna ancha watuchikusqa",
     "Tests score": "Llank'aynakunapi markakuna",
     "Total learnpath time": "Yachachisqa \u00f1awpaq pachak hora",
-    "Connections to the chat during last {0} days": "Conexiones al chat en los \u00faltimos {0} d\u00edas"
+    "Connections to the chat during last {0} days": "Conexiones al chat en los \u00faltimos {0} d\u00edas",
+    "Users connected in the last 24 hours": "Qhipa 24 urapi yaykukusqa ruraqkuna",
+    "Users connected in the last week": "Qhipa simana yaykukusqa ruraqkuna",
+    "Users connected in the last month": "Qhipa killa yaykukusqa ruraqkuna",
+    "Not recently connected users": "Mana qhipa yaykukusqa ruraqkuna",
+    "Recently used resources": "Qhipa llamk'achisqa yanapakuna",
+    "Total connections": "Yaykukuykuna llapan",
+    "Learners with at least one course access during the last 24 hours.": "Qhipa 24 urapi yachachinaq ukhupi qhipa yaykukuy ruwaq yachaqakuna.",
+    "Learners with at least one course access during the last 7 days.": "Qhipa 7 p'unchawpi yachachinaq ukhupi qhipa yaykukuy ruwaq yachaqakuna.",
+    "Learners with at least one course access during the last 30 days.": "Qhipa 30 p'unchawpi yachachinaq ukhupi qhipa yaykukuy ruwaq yachaqakuna.",
+    "Learners without course access since {0}.": "{0} p'unchawmanta yachachinaq ukhupi mana yaykukusqa yachaqakuna.",
+    "Course tools/resources used since {0}.": "{0} p'unchawmanta yachachinaq llamk'achisqa yanapakuna."
 }

@@ -137,6 +137,8 @@ final class CourseReportingSectionQueryService
             );
         }
         unset($inactiveLearner);
+        // First who never connected, then who has been away the longest.
+        usort($inactive, static fn (array $a, array $b): int => (string) $a['lastAccess'] <=> (string) $b['lastAccess']);
 
         $resourceUsage = [];
         if ($this->tableExists('track_e_access')) {
@@ -175,9 +177,11 @@ final class CourseReportingSectionQueryService
             ['key' => 'totalTime', 'label' => 'Total time', 'type' => 'duration'],
         ];
 
+        $startDateLabel = (string) api_get_local_time($startDate->format('Y-m-d H:i:s'));
+
         return $this->result(
             'activity',
-            'Course activity statistics',
+            'Users connected in the last 24 hours',
             \count($periodRows['last24Hours']),
             1,
             max(1, \count($periodRows['last24Hours'])),
@@ -187,41 +191,41 @@ final class CourseReportingSectionQueryService
             [
                 [
                     'key' => 'last-week',
-                    'title' => 'Connected users in the last week',
+                    'title' => 'Users connected in the last week',
+                    'description' => 'Learners with at least one course access during the last 7 days.',
                     'columns' => $connectedColumns,
                     'items' => $periodRows['last7Days'],
                 ],
                 [
                     'key' => 'last-month',
-                    'title' => 'Connected users in the last month',
+                    'title' => 'Users connected in the last month',
+                    'description' => 'Learners with at least one course access during the last 30 days.',
                     'columns' => $connectedColumns,
                     'items' => $periodRows['last30Days'],
                 ],
                 [
-                    'key' => 'since-reset-date',
-                    'title' => 'Connected users since reset date',
-                    'columns' => $connectedColumns,
-                    'items' => $connectedSinceStart,
-                ],
-                [
                     'key' => 'inactive',
                     'title' => 'Not recently connected users',
+                    'description' => 'Learners without course access since %s.',
+                    'descriptionParameters' => [$startDateLabel],
                     'columns' => [
                         ['key' => 'fullName', 'label' => 'Learner', 'type' => 'text'],
                         ['key' => 'username', 'label' => 'Username', 'type' => 'text'],
                         ['key' => 'email', 'label' => 'Email', 'type' => 'text'],
                         ['key' => 'lastAccess', 'label' => 'Last connection', 'type' => 'datetime'],
-                        ['key' => 'accesses', 'label' => 'Connections', 'type' => 'number'],
+                        ['key' => 'accesses', 'label' => 'Total connections', 'type' => 'number'],
                     ],
                     'items' => $inactive,
                 ],
                 [
                     'key' => 'resources',
-                    'title' => 'Resources used since reset date',
+                    'title' => 'Recently used resources',
+                    'description' => 'Course tools/resources used since %s.',
+                    'descriptionParameters' => [$startDateLabel],
                     'columns' => [
-                        ['key' => 'tool', 'label' => 'Tool', 'type' => 'text'],
-                        ['key' => 'accesses', 'label' => 'Number of accesses', 'type' => 'number'],
-                        ['key' => 'users', 'label' => 'Learners', 'type' => 'number'],
+                        ['key' => 'tool', 'label' => 'Tool', 'type' => 'label'],
+                        ['key' => 'accesses', 'label' => 'Events', 'type' => 'number'],
+                        ['key' => 'users', 'label' => 'Users', 'type' => 'number'],
                         ['key' => 'lastAccess', 'label' => 'Last access', 'type' => 'datetime'],
                     ],
                     'items' => $resourceUsage,
@@ -230,6 +234,7 @@ final class CourseReportingSectionQueryService
             [
                 'startDate' => $startDate->format('Y-m-d'),
                 'totalLearners' => \count($learners),
+                'description' => 'Learners with at least one course access during the last 24 hours.',
             ]
         );
     }
@@ -254,7 +259,8 @@ final class CourseReportingSectionQueryService
         $params = ['courseId' => $context->courseId()];
 
         if ($context->sessionId() > 0) {
-            $where[] = '(rl.session_id IS NULL OR rl.session_id = 0 OR rl.session_id = :sessionId)';
+            // As in the groups tool, a session only has its own groups.
+            $where[] = 'rl.session_id = :sessionId';
             $params['sessionId'] = $context->sessionId();
         } else {
             $where[] = '(rl.session_id IS NULL OR rl.session_id = 0)';
@@ -2690,7 +2696,7 @@ final class CourseReportingSectionQueryService
             }
         }
 
-        return new DateTimeImmutable($fallback);
+        return (new DateTimeImmutable($fallback))->setTime(0, 0);
     }
 
     private function tableExists(string $table): bool

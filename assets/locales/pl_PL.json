@@ -6719,5 +6719,16 @@
     "Links most visited": "Najcz\u0119\u015bciej odwiedzane Linki",
     "Tests score": "\u015aredni wynik w testach",
     "Total learnpath time": "Ca\u0142kowity czas \u015bcie\u017cki uczenia",
-    "Connections to the chat during last {0} days": "Po\u0142\u0105czenia na czacie podczas ostatnich {0} dni"
+    "Connections to the chat during last {0} days": "Po\u0142\u0105czenia na czacie podczas ostatnich {0} dni",
+    "Users connected in the last 24 hours": "U\u017cytkownicy po\u0142\u0105czeni w ci\u0105gu ostatnich 24 godzin",
+    "Users connected in the last week": "U\u017cytkownicy po\u0142\u0105czeni w ci\u0105gu ostatniego tygodnia",
+    "Users connected in the last month": "U\u017cytkownicy po\u0142\u0105czeni w ci\u0105gu ostatniego miesi\u0105ca",
+    "Not recently connected users": "U\u017cytkownicy niepo\u0142\u0105czeni niedawno",
+    "Recently used resources": "Ostatnio u\u017cywane zasoby",
+    "Total connections": "Ca\u0142kowita liczba po\u0142\u0105cze\u0144",
+    "Learners with at least one course access during the last 24 hours.": "Uczestnicy z co najmniej jednym dost\u0119pem do kursu w ci\u0105gu ostatnich 24 godzin.",
+    "Learners with at least one course access during the last 7 days.": "Uczestnicy z co najmniej jednym dost\u0119pem do kursu w ci\u0105gu ostatnich 7 dni.",
+    "Learners with at least one course access during the last 30 days.": "Uczestnicy z co najmniej jednym dost\u0119pem do kursu w ci\u0105gu ostatnich 30 dni.",
+    "Learners without course access since {0}.": "Uczestnicy bez dost\u0119pu do kursu od {0}.",
+    "Course tools/resources used since {0}.": "Narz\u0119dzia/zasoby kursu u\u017cywane od {0}."
 }

@@ -6719,5 +6719,16 @@
     "Links most visited": "Mga link na madalas bisitahin",
     "Tests score": "Score sa mga pagsusulit",
     "Total learnpath time": "Kabuuang oras ng learnpath",
-    "Connections to the chat during last {0} days": "Mga koneksyon sa chat sa huling {0} mga araw"
+    "Connections to the chat during last {0} days": "Mga koneksyon sa chat sa huling {0} mga araw",
+    "Users connected in the last 24 hours": "Mga user na nakakonekta sa huling 24 oras",
+    "Users connected in the last week": "Mga user na nakakonekta sa huling linggo",
+    "Users connected in the last month": "Mga user na nakakonekta sa huling buwan",
+    "Not recently connected users": "Mga user na hindi pa kamakailan nakakonekta",
+    "Recently used resources": "Kamakailang ginamit na mga mapagkukunan",
+    "Total connections": "Kabuuang koneksyon",
+    "Learners with at least one course access during the last 24 hours.": "Mga mag-aaral na may hindi bababa sa isang pag-access sa kurso sa huling 24 oras.",
+    "Learners with at least one course access during the last 7 days.": "Mga mag-aaral na may hindi bababa sa isang pag-access sa kurso sa huling 7 araw.",
+    "Learners with at least one course access during the last 30 days.": "Mga mag-aaral na may hindi bababa sa isang pag-access sa kurso sa huling 30 araw.",
+    "Learners without course access since {0}.": "Mga mag-aaral na walang pag-access sa kurso mula noong {0}.",
+    "Course tools/resources used since {0}.": "Mga course tools/resources na ginamit mula noong {0}."
 }

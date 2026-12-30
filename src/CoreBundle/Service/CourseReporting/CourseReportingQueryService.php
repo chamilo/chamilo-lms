@@ -7,7 +7,11 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Service\CourseReporting;
 
 use Chamilo\CoreBundle\Entity\ExtraField;
+use Chamilo\CoreBundle\Entity\ExtraFieldOptions;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AiFeatureAccessHelper;
+use Chamilo\CoreBundle\Helpers\ExtraFieldFilter;
+use Chamilo\CoreBundle\Helpers\ExtraFieldFilterApplier;
 use Chamilo\CoreBundle\Repository\ExtraFieldRepository;
 use Chamilo\CoreBundle\Service\Reporting\ReportIpVisibility;
 use Chamilo\CoreBundle\Service\Reporting\ReportSqlDialect;
@@ -16,8 +20,10 @@ use Chamilo\CoreBundle\Service\StudentSuccess\StudentSuccessAnalysisStorage;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\ParameterType;
+use ExtraField as ExtraFieldModel;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use TrackingCourseLog;
 
 final class CourseReportingQueryService
 {
@@ -38,6 +44,7 @@ final class CourseReportingQueryService
         private readonly AiFeatureAccessHelper $aiFeatureAccessHelper,
         private readonly ReportIpVisibility $reportIpVisibility,
         private readonly SessionTimeLimit $sessionTimeLimit,
+        private readonly AccessUrlHelper $accessUrlHelper,
     ) {}
 
     /**
@@ -50,8 +57,9 @@ final class CourseReportingQueryService
 
         $groups = [];
         if ($this->hasTables(['c_group_info', 'resource_link'])) {
+            // As in the groups tool, a session only has its own groups.
             $sessionSql = $sessionId > 0
-                ? 'AND (rl.session_id IS NULL OR rl.session_id = 0 OR rl.session_id = :sessionId)'
+                ? 'AND rl.session_id = :sessionId'
                 : 'AND (rl.session_id IS NULL OR rl.session_id = 0)';
             $parameters = ['courseId' => $courseId];
             if ($sessionId > 0) {
@@ -72,15 +80,18 @@ final class CourseReportingQueryService
         }
 
         $classes = [];
-        if ($this->hasTables(['usergroup', 'usergroup_rel_course'])) {
+        if ($this->hasTables(['usergroup', 'usergroup_rel_user'])) {
+            // The classes with somebody of this report, subscribed to the course as a class or not.
+            [$participantSql, $participantParameters] = $this->buildParticipantSource($context, false, false, '');
             $classes = $this->connection->fetchAllAssociative(
-                'SELECT DISTINCT usergroup.id, usergroup.title
+                "SELECT DISTINCT usergroup.id, usergroup.title
                    FROM usergroup
-                   INNER JOIN usergroup_rel_course relation
-                       ON relation.usergroup_id = usergroup.id
-                  WHERE relation.course_id = :courseId
-                  ORDER BY usergroup.title ASC',
-                ['courseId' => $courseId]
+                   INNER JOIN usergroup_rel_user member
+                       ON member.usergroup_id = usergroup.id
+                   INNER JOIN ($participantSql) participant
+                       ON participant.id = member.user_id
+                  ORDER BY usergroup.title ASC",
+                $participantParameters
             );
         }
 
@@ -100,6 +111,15 @@ final class CourseReportingQueryService
                 'label' => (string) ($field->getDisplayText() ?: $field->getVariable()),
                 'valueType' => $field->getValueType(),
                 'filterable' => $field->isFilter(),
+                'options' => ExtraFieldModel::FIELD_TYPE_SELECT === $field->getValueType()
+                    ? array_map(
+                        static fn (ExtraFieldOptions $option): array => [
+                            'label' => (string) ($option->getDisplayText() ?: $option->getValue()),
+                            'value' => (string) $option->getValue(),
+                        ],
+                        array_values($field->getOptions()->toArray())
+                    )
+                    : [],
             ];
         }
 
@@ -154,15 +174,20 @@ final class CourseReportingQueryService
     }
 
     /**
+     * The figures and charts of the learners that match the search: keyword, class or group and profile fields.
+     *
+     * @param array<string, mixed> $filters
+     *
      * @return array<string, mixed>
      */
-    public function getOverview(CourseReportingContext $context): array
+    public function getOverview(CourseReportingContext $context, array $filters = []): array
     {
         $participants = $this->fetchParticipantRows($context, [
             'page' => 1,
             'itemsPerPage' => 100000,
-            'keyword' => '',
-            'groupFilter' => '',
+            'keyword' => $filters['keyword'] ?? '',
+            'groupFilter' => $filters['groupFilter'] ?? '',
+            'extraFieldFilters' => $filters['extraFieldFilters'] ?? '',
             'showTeachers' => false,
             'showActiveUsers' => false,
             'sort' => 'lastname',
@@ -324,6 +349,7 @@ final class CourseReportingQueryService
         $summaryFilters['itemsPerPage'] = 100000;
         $summaryFilters['keyword'] = '';
         $summaryFilters['groupFilter'] = '';
+        $summaryFilters['extraFieldFilters'] = '';
         $summaryFilters['showTeachers'] = false;
 
         $participants = $this->fetchParticipantRows($context, $summaryFilters)['items'];
@@ -340,7 +366,7 @@ final class CourseReportingQueryService
             && $this->hasTables(['c_group_info', 'c_group_rel_user', 'resource_link'])
         ) {
             $sessionCondition = $context->sessionId() > 0
-                ? 'AND (resource_link.session_id IS NULL OR resource_link.session_id = 0 OR resource_link.session_id = :sessionId)'
+                ? 'AND resource_link.session_id = :sessionId'
                 : 'AND (resource_link.session_id IS NULL OR resource_link.session_id = 0)';
             $parameters = [
                 'courseId' => $context->courseId(),
@@ -480,7 +506,7 @@ final class CourseReportingQueryService
             $userMetrics = $metrics[$userId] ?? $this->emptyMetrics();
             $totalTime += (int) $userMetrics['timeSeconds'];
             $progressTotal += (float) $userMetrics['learningPathProgress'];
-            $exerciseTotal += (float) $userMetrics['bestScore'];
+            $exerciseTotal += (float) $userMetrics['exerciseAverage'];
         }
 
         $count = \count($userIds);
@@ -544,6 +570,7 @@ final class CourseReportingQueryService
                     download.down_doc_path,
                     resource_link.id AS resource_link_id,
                     resource_node.id AS resource_node_id,
+                    resource_node.uuid AS resource_uuid,
                     resource_node.title AS resource_title,
                     resource_node.path AS resource_path,
                     document.iid AS document_id,
@@ -564,6 +591,18 @@ final class CourseReportingQueryService
                 $parameters,
                 ['limit' => ParameterType::INTEGER]
             );
+            foreach ($downloads as &$download) {
+                $uuid = $this->connection->convertToPHPValue($download['resource_uuid'], 'uuid');
+                unset($download['resource_uuid']);
+                $download['document_url'] = null === $download['document_id'] || 'folder' === $download['document_filetype']
+                    ? null
+                    : '/r/document/files/'.$uuid.'/view?'.http_build_query([
+                        'cid' => $context->courseId(),
+                        'sid' => $context->sessionId(),
+                        'gid' => $context->groupId,
+                    ]);
+            }
+            unset($download);
         }
 
         $forumPosts = [];
@@ -680,6 +719,9 @@ final class CourseReportingQueryService
 
         return [
             'user' => [
+                'courseTitle' => $context->course->getTitle(),
+                'sessionTitle' => $context->session?->getTitle() ?? '',
+                'courseResourceNodeId' => $context->courseResourceNodeId(),
                 'id' => (int) $user['id'],
                 'officialCode' => (string) ($user['official_code'] ?? ''),
                 'firstname' => (string) ($user['firstname'] ?? ''),
@@ -749,7 +791,13 @@ final class CourseReportingQueryService
             $groupFilter
         );
 
-        $where = [];
+        $where = ['EXISTS (SELECT 1 FROM '.$this->connection->quoteIdentifier('user').' account_status
+            WHERE account_status.id = participant.id AND account_status.status <> '.INVITEE.')'];
+        if ($this->accessUrlHelper->isMultiple()) {
+            $where[] = 'EXISTS (SELECT 1 FROM access_url_rel_user url_user
+                WHERE url_user.user_id = participant.id AND url_user.access_url_id = :accessUrlId)';
+            $parameters['accessUrlId'] = $this->accessUrlHelper->getCurrentId();
+        }
         if ('' !== $keyword) {
             $where[] = '(participant.firstname LIKE :keyword
                 OR participant.lastname LIKE :keyword
@@ -761,20 +809,21 @@ final class CourseReportingQueryService
 
         $extraFieldFilters = $this->normalizeExtraFieldFilters($filters['extraFieldFilters'] ?? '');
         if ([] !== $extraFieldFilters && $this->hasTable('extra_field_values')) {
+            $filterQuery = $this->connection->createQueryBuilder();
             foreach ($extraFieldFilters as $index => $extraFieldFilter) {
-                $alias = 'extra_filter_'.$index;
-                $fieldParameter = 'extraFieldFilterId'.$index;
-                $valueParameter = 'extraFieldFilterValue'.$index;
-                $where[] = "EXISTS (
-                    SELECT 1
-                      FROM extra_field_values $alias
-                     WHERE $alias.item_id = participant.id
-                       AND $alias.field_id = :$fieldParameter
-                       AND $alias.value LIKE :$valueParameter
-                )";
-                $parameters[$fieldParameter] = $extraFieldFilter['fieldId'];
-                $parameters[$valueParameter] = '%'.$extraFieldFilter['value'].'%';
+                if (ExtraFieldFilter::TAG === $extraFieldFilter->kind) {
+                    // The tags of the users have their own table.
+                    $where[] = "EXISTS (SELECT 1 FROM user_rel_tag user_tag INNER JOIN tag ON tag.id = user_tag.tag_id
+                        WHERE user_tag.user_id = participant.id AND tag.field_id = :userTagField$index AND tag.tag LIKE :userTag$index)";
+                    $parameters['userTagField'.$index] = $extraFieldFilter->fieldId;
+                    $parameters['userTag'.$index] = '%'.$extraFieldFilter->values[0].'%';
+
+                    continue;
+                }
+
+                $where[] = ExtraFieldFilterApplier::predicate($filterQuery, $extraFieldFilter, 'participant.id', 'extraFieldFilter'.$index);
             }
+            $parameters = [...$parameters, ...$filterQuery->getParameters()];
         }
 
         $whereSql = $where ? 'WHERE '.implode(' AND ', $where) : '';
@@ -876,6 +925,7 @@ final class CourseReportingQueryService
                     AND account.active = 1';
         }
 
+        $anyRoleSql = $enrolledSql;
         $enrolledSql = "SELECT enrolled.*
             FROM ($enrolledSql) enrolled
             WHERE 1 = 1 $roleCondition";
@@ -927,7 +977,7 @@ final class CourseReportingQueryService
                 AND account.active = 1
                 AND NOT EXISTS (
                     SELECT 1
-                      FROM ($enrolledSql) enrolled_user
+                      FROM ($anyRoleSql) enrolled_user
                      WHERE enrolled_user.id = account.id
                 )";
 
@@ -1386,39 +1436,18 @@ final class CourseReportingQueryService
             return [];
         }
 
-        $rows = $this->connection->fetchAllAssociative(
-            'SELECT
-                field_values.item_id AS user_id,
-                field.variable,
-                field_values.value
-               FROM extra_field_values field_values
-               INNER JOIN extra_field field
-                   ON field.id = field_values.field_id
-              WHERE field.item_type = :itemType
-                AND field.id IN (:fieldIds)
-                AND field_values.item_id IN (:userIds)
-              ORDER BY field_values.id ASC',
-            [
-                'itemType' => ExtraField::USER_FIELD_TYPE,
-                'fieldIds' => $fieldIds,
-                'userIds' => $userIds,
-            ],
-            [
-                'fieldIds' => ArrayParameterType::INTEGER,
-                'userIds' => ArrayParameterType::INTEGER,
-            ]
-        );
-
         $result = [];
-        foreach ($rows as $row) {
-            $userId = (int) $row['user_id'];
-            $variable = (string) $row['variable'];
-            $value = trim((string) ($row['value'] ?? ''));
+        foreach ($this->extraFieldRepository->getExtraFields(ExtraField::USER_FIELD_TYPE) as $field) {
+            if (!\in_array((int) $field->getId(), $fieldIds, true)) {
+                continue;
+            }
 
-            if (isset($result[$userId][$variable]) && '' !== $value) {
-                $result[$userId][$variable] .= ', '.$value;
-            } else {
-                $result[$userId][$variable] = $value;
+            $values = TrackingCourseLog::getAdditionalProfileInformationOfFieldByUser((int) $field->getId(), $userIds);
+            foreach ($values as $userId => $userValues) {
+                $result[(int) $userId][$field->getVariable()] = implode(', ', array_filter(
+                    array_map(static fn (mixed $value): string => trim((string) $value), (array) $userValues),
+                    static fn (string $value): bool => '' !== $value
+                ));
             }
         }
 
@@ -1641,6 +1670,15 @@ final class CourseReportingQueryService
             ['courseId' => $context->courseId()]
         );
 
+        // Only administrators see every session: the others, the ones they coach, once visible.
+        if (!$context->isAdministrator) {
+            $rows = array_values(array_filter(
+                $rows,
+                static fn (array $row): bool => api_is_coach((int) $row['id'], $context->courseId())
+                    && SESSION_INVISIBLE !== api_get_session_visibility((int) $row['id'], $context->courseId())
+            ));
+        }
+
         return array_map(
             static fn (array $row): array => [
                 'id' => (int) $row['id'],
@@ -1776,7 +1814,7 @@ final class CourseReportingQueryService
     }
 
     /**
-     * @return array<int, array{fieldId: int, value: string}>
+     * @return list<ExtraFieldFilter>
      */
     private function normalizeExtraFieldFilters(mixed $value): array
     {
@@ -1789,25 +1827,26 @@ final class CourseReportingQueryService
             return [];
         }
 
-        $allowedFieldIds = [];
-        foreach ($this->extraFieldRepository->getExtraFields(ExtraField::USER_FIELD_TYPE) as $field) {
-            if ($field->isFilter() && null !== $field->getId()) {
-                $allowedFieldIds[(int) $field->getId()] = true;
-            }
-        }
-
         $filters = [];
-        foreach ($value as $fieldId => $filterValue) {
-            $fieldId = (int) $fieldId;
-            $filterValue = trim((string) $filterValue);
-            if ($fieldId <= 0 || '' === $filterValue || !isset($allowedFieldIds[$fieldId])) {
+        foreach ($this->extraFieldRepository->getExtraFields(ExtraField::USER_FIELD_TYPE) as $field) {
+            $fieldId = (int) $field->getId();
+            $filterValue = \is_scalar($value[$fieldId] ?? null) ? trim((string) $value[$fieldId]) : '';
+            if ('' === $filterValue || !$field->isFilter()) {
                 continue;
             }
 
-            $filters[] = [
-                'fieldId' => $fieldId,
-                'value' => mb_substr($filterValue, 0, 255),
-            ];
+            $kind = match ($field->getValueType()) {
+                ExtraFieldModel::FIELD_TYPE_TAG => ExtraFieldFilter::TAG,
+                ExtraFieldModel::FIELD_TYPE_SELECT => ExtraFieldFilter::OPTION,
+                default => ExtraFieldFilter::VALUE,
+            };
+            // The chosen option of a select is compared whole; what is typed, as a part of the value.
+            $filters[] = new ExtraFieldFilter(
+                $fieldId,
+                $kind,
+                ExtraFieldFilter::OPTION === $kind ? 'eq' : 'cn',
+                [mb_substr($filterValue, 0, 255)]
+            );
         }
 
         return $filters;

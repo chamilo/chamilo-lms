@@ -122,7 +122,7 @@ final class CourseReportingSectionsMoreTest extends KernelTestCase
         $this->assertSame(2, $result['summary'][1]['value'], 'distinct members over the listed groups');
 
         $inSession = $this->section('groups', ['keyword' => 'r3_grp_'], $this->ctx(1, $session));
-        $this->assertSame(['r3_grp_a', 'r3_grp_b', 'r3_grp_session'], array_column($inSession['items'], 'title'), 'a session lists the course groups and its own');
+        $this->assertSame(['r3_grp_session'], array_column($inSession['items'], 'title'), 'a session only lists its own groups, as the groups tool');
 
         $page = $this->section('groups', ['keyword' => 'r3_grp_', 'itemsPerPage' => 1, 'page' => 2]);
         $this->assertSame(['r3_grp_b'], array_column($page['items'], 'title'));

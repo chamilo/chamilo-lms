@@ -6719,5 +6719,16 @@
     "Links most visited": "K\u00e4vetyimm\u00e4t linkit",
     "Tests score": "Testitulokset",
     "Total learnpath time": "Oppipolun kokonaisaika",
-    "Connections to the chat during last {0} days": "Yhteydet keskusteluun viimeisen {0} p\u00e4iv\u00e4n aikana"
+    "Connections to the chat during last {0} days": "Yhteydet keskusteluun viimeisen {0} p\u00e4iv\u00e4n aikana",
+    "Users connected in the last 24 hours": "Viimeisen 24 tunnin aikana kirjautuneet k\u00e4ytt\u00e4j\u00e4t",
+    "Users connected in the last week": "Viimeisen viikon aikana kirjautuneet k\u00e4ytt\u00e4j\u00e4t",
+    "Users connected in the last month": "Viimeisen kuukauden aikana kirjautuneet k\u00e4ytt\u00e4j\u00e4t",
+    "Not recently connected users": "Viime aikoina kirjautumattomat k\u00e4ytt\u00e4j\u00e4t",
+    "Recently used resources": "Viimeksi k\u00e4ytetyt resurssit",
+    "Total connections": "Kirjautumisia yhteens\u00e4",
+    "Learners with at least one course access during the last 24 hours.": "Oppijat, joilla on ollut v\u00e4hint\u00e4\u00e4n yksi kurssik\u00e4ytt\u00f6 viimeisen 24 tunnin aikana.",
+    "Learners with at least one course access during the last 7 days.": "Oppijat, joilla on ollut v\u00e4hint\u00e4\u00e4n yksi kurssik\u00e4ytt\u00f6 viimeisen 7 p\u00e4iv\u00e4n aikana.",
+    "Learners with at least one course access during the last 30 days.": "Oppijat, joilla on ollut v\u00e4hint\u00e4\u00e4n yksi kurssik\u00e4ytt\u00f6 viimeisen 30 p\u00e4iv\u00e4n aikana.",
+    "Learners without course access since {0}.": "Oppijat ilman kurssik\u00e4ytt\u00f6\u00e4 {0} l\u00e4htien.",
+    "Course tools/resources used since {0}.": "Kurssity\u00f6kalut/-resurssit k\u00e4ytetty {0} l\u00e4htien."
 }

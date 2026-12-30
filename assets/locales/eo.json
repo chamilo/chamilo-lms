@@ -6719,5 +6719,16 @@
     "Links most visited": "Plej vizititaj ligiloj",
     "Tests score": "Punktoj de testoj",
     "Total learnpath time": "Totala tempo de lernvojo",
-    "Connections to the chat during last {0} days": "Konektoj al la babilo dum lastaj {0} tagoj"
+    "Connections to the chat during last {0} days": "Konektoj al la babilo dum lastaj {0} tagoj",
+    "Users connected in the last 24 hours": "Uzantoj konektitaj en la lastaj 24 horoj",
+    "Users connected in the last week": "Uzantoj konektitaj en la lasta semajno",
+    "Users connected in the last month": "Uzantoj konektitaj en la lasta monato",
+    "Not recently connected users": "Ne lastatempe konektitaj uzantoj",
+    "Recently used resources": "Lastatempe uzitaj rimedoj",
+    "Total connections": "Totalaj konektoj",
+    "Learners with at least one course access during the last 24 hours.": "Lernantoj kun almena\u016d unu aliro al la kurso dum la lastaj 24 horoj.",
+    "Learners with at least one course access during the last 7 days.": "Lernantoj kun almena\u016d unu aliro al la kurso dum la lastaj 7 tagoj.",
+    "Learners with at least one course access during the last 30 days.": "Lernantoj kun almena\u016d unu aliro al la kurso dum la lastaj 30 tagoj.",
+    "Learners without course access since {0}.": "Lernantoj sen aliro al la kurso ekde {0}.",
+    "Course tools/resources used since {0}.": "Kursaj iloj/rimedoj uzitaj ekde {0}."
 }

@@ -6719,5 +6719,16 @@
     "Links most visited": "Enllaces m\u00e1s visitaos",
     "Tests score": "Puntos nos exercicios",
     "Total learnpath time": "Temps total d'itinerariu d'apreendizaxe",
-    "Connections to the chat during last {0} days": "Conesiones al chat nos \u00faltimos {0} d\u00edes"
+    "Connections to the chat during last {0} days": "Conesiones al chat nos \u00faltimos {0} d\u00edes",
+    "Users connected in the last 24 hours": "Usuarios conectaos nes \u00faltimes 24 hores",
+    "Users connected in the last week": "Usuarios conectaos na \u00faltima selmana",
+    "Users connected in the last month": "Usuarios conectaos nel \u00faltimu mes",
+    "Not recently connected users": "Usuarios non conectaos apocay\u00e1",
+    "Recently used resources": "Recursos usaos apocay\u00e1",
+    "Total connections": "Conexones totales",
+    "Learners with at least one course access during the last 24 hours.": "Estudiantes con, polo menos, un accesu al cursu nes \u00faltimes 24 hores.",
+    "Learners with at least one course access during the last 7 days.": "Estudiantes con, polo menos, un accesu al cursu nos \u00faltimos 7 d\u00edes.",
+    "Learners with at least one course access during the last 30 days.": "Estudiantes con, polo menos, un accesu al cursu nos \u00faltimos 30 d\u00edes.",
+    "Learners without course access since {0}.": "Estudiantes ensin accesu al cursu dende {0}.",
+    "Course tools/resources used since {0}.": "Ferramientes/recursos del cursu usaos dende {0}."
 }

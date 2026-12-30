@@ -6719,5 +6719,16 @@
     "Links most visited": "A leggyakrabban l\u00e1togatott linkek",
     "Tests score": "A gyakorlatok \u00e1tlagos eredm\u00e9nye",
     "Total learnpath time": "Tananyag teljes ideje",
-    "Connections to the chat during last {0} days": "A cseveg\u00e9shez kapcsol\u00f3d\u00e1sok sz\u00e1ma az elm\u00falt {0} napban"
+    "Connections to the chat during last {0} days": "A cseveg\u00e9shez kapcsol\u00f3d\u00e1sok sz\u00e1ma az elm\u00falt {0} napban",
+    "Users connected in the last 24 hours": "Felhaszn\u00e1l\u00f3k az utols\u00f3 24 \u00f3r\u00e1ban",
+    "Users connected in the last week": "Felhaszn\u00e1l\u00f3k az elm\u00falt h\u00e9ten",
+    "Users connected in the last month": "Felhaszn\u00e1l\u00f3k az elm\u00falt h\u00f3napban",
+    "Not recently connected users": "Nemr\u00e9g nem csatlakozott felhaszn\u00e1l\u00f3k",
+    "Recently used resources": "Nemr\u00e9g haszn\u00e1lt er\u0151forr\u00e1sok",
+    "Total connections": "\u00d6sszes kapcsolat",
+    "Learners with at least one course access during the last 24 hours.": "Tanul\u00f3k, akik legal\u00e1bb egyszer hozz\u00e1f\u00e9rtek a kurzushoz az elm\u00falt 24 \u00f3r\u00e1ban.",
+    "Learners with at least one course access during the last 7 days.": "Tanul\u00f3k, akik legal\u00e1bb egyszer hozz\u00e1f\u00e9rtek a kurzushoz az elm\u00falt 7 napban.",
+    "Learners with at least one course access during the last 30 days.": "Tanul\u00f3k, akik legal\u00e1bb egyszer hozz\u00e1f\u00e9rtek a kurzushoz az elm\u00falt 30 napban.",
+    "Learners without course access since {0}.": "Tanul\u00f3k, akik {0} \u00f3ta nem f\u00e9rtek hozz\u00e1 a kurzushoz.",
+    "Course tools/resources used since {0}.": "Kurzuseszk\u00f6z\u00f6k/er\u0151forr\u00e1sok, amelyeket {0} \u00f3ta haszn\u00e1ltak."
 }

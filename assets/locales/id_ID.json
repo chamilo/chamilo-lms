@@ -6719,5 +6719,16 @@
     "Links most visited": "Tautan yang paling sering dikunjungi",
     "Tests score": "Skor tes",
     "Total learnpath time": "Total waktu learnpath",
-    "Connections to the chat during last {0} days": "Koneksi ke obrolan selama {0} hari terakhir"
+    "Connections to the chat during last {0} days": "Koneksi ke obrolan selama {0} hari terakhir",
+    "Users connected in the last 24 hours": "Pengguna yang terhubung dalam 24 jam terakhir",
+    "Users connected in the last week": "Pengguna yang terhubung dalam minggu terakhir",
+    "Users connected in the last month": "Pengguna yang terhubung dalam bulan terakhir",
+    "Not recently connected users": "Pengguna yang tidak terhubung baru-baru ini",
+    "Recently used resources": "Sumber daya yang baru digunakan",
+    "Total connections": "Total koneksi",
+    "Learners with at least one course access during the last 24 hours.": "Peserta didik dengan setidaknya satu akses kursus selama 24 jam terakhir.",
+    "Learners with at least one course access during the last 7 days.": "Peserta didik dengan setidaknya satu akses kursus selama 7 hari terakhir.",
+    "Learners with at least one course access during the last 30 days.": "Peserta didik dengan setidaknya satu akses kursus selama 30 hari terakhir.",
+    "Learners without course access since {0}.": "Peserta didik tanpa akses kursus sejak {0}.",
+    "Course tools/resources used since {0}.": "Alat/sumber daya kursus yang digunakan sejak {0}."
 }

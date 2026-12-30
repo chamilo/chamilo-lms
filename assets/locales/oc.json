@@ -6719,5 +6719,16 @@
     "Links most visited": "Ligams los mai visitats",
     "Tests score": "N\u00f2ta dels t\u00e8stes",
     "Total learnpath time": "Temps total del parcours d'aprendissatge",
-    "Connections to the chat during last {0} days": "Connexions al chat durant los darri\u00e8rs {0} jorns"
+    "Connections to the chat during last {0} days": "Connexions al chat durant los darri\u00e8rs {0} jorns",
+    "Users connected in the last 24 hours": "Utilizaires connectats dins las darri\u00e8ras 24 oras",
+    "Users connected in the last week": "Utilizaires connectats dins la darri\u00e8ra setmana",
+    "Users connected in the last month": "Utilizaires connectats dins lo darri\u00e8r mes",
+    "Not recently connected users": "Utilizaires pas connectats recentament",
+    "Recently used resources": "Ressorsas utilizadas recentament",
+    "Total connections": "Connexions totalas",
+    "Learners with at least one course access during the last 24 hours.": "Aprenents qu'an agut al mens un acc\u00e8s al cors dins las darri\u00e8ras 24 oras.",
+    "Learners with at least one course access during the last 7 days.": "Aprenents qu'an agut al mens un acc\u00e8s al cors dins los darri\u00e8rs 7 jorns.",
+    "Learners with at least one course access during the last 30 days.": "Aprenents qu'an agut al mens un acc\u00e8s al cors dins los darri\u00e8rs 30 jorns.",
+    "Learners without course access since {0}.": "Aprenents sens acc\u00e8s al cors dempu\u00e8i {0}.",
+    "Course tools/resources used since {0}.": "Otils/ressorsas del cors utilizats dempu\u00e8i {0}."
 }

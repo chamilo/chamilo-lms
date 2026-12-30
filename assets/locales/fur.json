@@ -6719,5 +6719,16 @@
     "Links most visited": "Leams pl\u00ea visit\u00e2ts",
     "Tests score": "Vot test",
     "Total learnpath time": "Temp t\u00f4ta\u00e7 dal percors di aprit",
-    "Connections to the chat during last {0} days": "Conession a la chat ne ij ultims {0} d\u00ees"
+    "Connections to the chat during last {0} days": "Conession a la chat ne ij ultims {0} d\u00ees",
+    "Users connected in the last 24 hours": "Utents coleg\u00e2ts tes ultimis 24 oris",
+    "Users connected in the last week": "Utents coleg\u00e2ts te ultime setemane",
+    "Users connected in the last month": "Utents coleg\u00e2ts tal ultin m\u00eas",
+    "Not recently connected users": "Utents no coleg\u00e2ts di resint",
+    "Recently used resources": "Risorsis dopradis di resint",
+    "Total connections": "Colegaments tot\u00e2i",
+    "Learners with at least one course access during the last 24 hours.": "Discent che a \u00e0n fat almancul un ac\u00e8s al cors tes ultimis 24 oris.",
+    "Learners with at least one course access during the last 7 days.": "Discent che a \u00e0n fat almancul un ac\u00e8s al cors tai ultins 7 d\u00ees.",
+    "Learners with at least one course access during the last 30 days.": "Discent che a \u00e0n fat almancul un ac\u00e8s al cors tai ultins 30 d\u00ees.",
+    "Learners without course access since {0}.": "Discent cence ac\u00e8s al cors dal {0}.",
+    "Course tools/resources used since {0}.": "Struments o risorsis dal cors dopradis dal {0}."
 }

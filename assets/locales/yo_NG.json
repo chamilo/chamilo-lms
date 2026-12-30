@@ -6719,5 +6719,16 @@
     "Links most visited": "\u00c0w\u00f9j\u1ecd \u00e0w\u00f9j\u1ecd t\u00ed a \u1e63\u00e0y\u1eb9\u0300w\u00f2 j\u00f9 l\u1ecd",
     "Tests score": "Aami idanwo",
     "Total learnpath time": "Akoko lapap\u1ecd \u1ecdna \u1eb9k\u1ecd",
-    "Connections to the chat during last {0} days": "\u00ccsop\u1ecd\u0300 \u00ecf\u1ecd\u0300r\u1ecd\u0300w\u00e9r\u1ecd\u0300 \u00ecp\u00e0d\u00ed {0} \u1ecdj\u1ecd\u0301"
+    "Connections to the chat during last {0} days": "\u00ccsop\u1ecd\u0300 \u00ecf\u1ecd\u0300r\u1ecd\u0300w\u00e9r\u1ecd\u0300 \u00ecp\u00e0d\u00ed {0} \u1ecdj\u1ecd\u0301",
+    "Users connected in the last 24 hours": "\u00c0w\u1ecdn ol\u00f9l\u00f2 t\u00ed a darap\u1ecd\u0300 n\u00ed w\u00e1k\u00e0t\u00ed 24 t\u00f3 k\u1ecdj\u00e1",
+    "Users connected in the last week": "\u00c0w\u1ecdn ol\u00f9l\u00f2 t\u00ed a darap\u1ecd\u0300 n\u00ed \u1ecd\u0300s\u1eb9\u0300 t\u00f3 k\u1ecdj\u00e1",
+    "Users connected in the last month": "\u00c0w\u1ecdn ol\u00f9l\u00f2 t\u00ed a darap\u1ecd\u0300 n\u00ed o\u1e63\u00f9 t\u00f3 k\u1ecdj\u00e1",
+    "Not recently connected users": "\u00c0w\u1ecdn ol\u00f9l\u00f2 t\u00ed k\u00f2 darap\u1ecd\u0300 l\u00e1\u00ecp\u1eb9\u0301",
+    "Recently used resources": "\u00c0w\u1ecdn ohun-\u00e8l\u00f2 t\u00ed a l\u00f2 l\u00e1\u00ecp\u1eb9\u0301",
+    "Total connections": "\u00c0pap\u1ecd\u0300 \u00e0w\u1ecdn \u00ecsop\u1ecd\u0300",
+    "Learners with at least one course access during the last 24 hours.": "\u00c0w\u1ecdn ak\u1eb9\u0301k\u1ecd\u0300\u1ecd\u0301 t\u00ed w\u1ecd\u0301n n\u00ed \u00ecr\u00e1\u00e0y\u00e8 s\u00ed \u00eck\u1eb9\u0301k\u1ecd\u0300\u1ecd\u0301 kan \u00f3 k\u00e9r\u00e9 t\u00e1n n\u00ed w\u00e1k\u00e0t\u00ed 24 t\u00f3 k\u1ecdj\u00e1.",
+    "Learners with at least one course access during the last 7 days.": "\u00c0w\u1ecdn ak\u1eb9\u0301k\u1ecd\u0300\u1ecd\u0301 t\u00ed w\u1ecd\u0301n n\u00ed \u00ecr\u00e1\u00e0y\u00e8 s\u00ed \u00eck\u1eb9\u0301k\u1ecd\u0300\u1ecd\u0301 kan \u00f3 k\u00e9r\u00e9 t\u00e1n n\u00ed \u1ecdj\u1ecd\u0301 7 t\u00f3 k\u1ecdj\u00e1.",
+    "Learners with at least one course access during the last 30 days.": "\u00c0w\u1ecdn ak\u1eb9\u0301k\u1ecd\u0300\u1ecd\u0301 t\u00ed w\u1ecd\u0301n n\u00ed \u00ecr\u00e1\u00e0y\u00e8 s\u00ed \u00eck\u1eb9\u0301k\u1ecd\u0300\u1ecd\u0301 kan \u00f3 k\u00e9r\u00e9 t\u00e1n n\u00ed \u1ecdj\u1ecd\u0301 30 t\u00f3 k\u1ecdj\u00e1.",
+    "Learners without course access since {0}.": "\u00c0w\u1ecdn ak\u1eb9\u0301k\u1ecd\u0300\u1ecd\u0301 t\u00ed k\u00f2 n\u00ed \u00ecr\u00e1\u00e0y\u00e8 s\u00ed \u00eck\u1eb9\u0301k\u1ecd\u0300\u1ecd\u0301 l\u00e1ti {0}.",
+    "Course tools/resources used since {0}.": "\u00c0w\u1ecdn irin\u1e63\u1eb9\u0301/\u00e0w\u1ecdn ohun-\u00e8l\u00f2 \u1eb9\u0300k\u1ecd\u0301 t\u00ed a ti l\u00f2 l\u00e1ti {0}."
 }

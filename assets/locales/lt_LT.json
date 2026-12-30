@@ -6719,5 +6719,16 @@
     "Links most visited": "Da\u017eniausiai lankomos nuorodos",
     "Tests score": "Average score in tests",
     "Total learnpath time": "Bendras mokymosi kelio laikas",
-    "Connections to the chat during last {0} days": "Paskutini\u0173 {0} dien\u0173 pokalbi\u0173 prisijungimai"
+    "Connections to the chat during last {0} days": "Paskutini\u0173 {0} dien\u0173 pokalbi\u0173 prisijungimai",
+    "Users connected in the last 24 hours": "Vartotojai prisijung\u0119 per pastar\u0105sias 24 valandas",
+    "Users connected in the last week": "Vartotojai prisijung\u0119 per pastar\u0105j\u0105 savait\u0119",
+    "Users connected in the last month": "Vartotojai prisijung\u0119 per pastar\u0105j\u012f m\u0117nes\u012f",
+    "Not recently connected users": "Neseniai neprisijung\u0119 vartotojai",
+    "Recently used resources": "Neseniai naudoti i\u0161tekliai",
+    "Total connections": "I\u0161 viso prisijungim\u0173",
+    "Learners with at least one course access during the last 24 hours.": "Besimokantieji, tur\u0117j\u0119 bent vien\u0105 kurso prieig\u0105 per pastar\u0105sias 24 valandas.",
+    "Learners with at least one course access during the last 7 days.": "Besimokantieji, tur\u0117j\u0119 bent vien\u0105 kurso prieig\u0105 per pastar\u0105sias 7 dienas.",
+    "Learners with at least one course access during the last 30 days.": "Besimokantieji, tur\u0117j\u0119 bent vien\u0105 kurso prieig\u0105 per pastar\u0105sias 30 dien\u0173.",
+    "Learners without course access since {0}.": "Besimokantieji be kurso prieigos nuo {0}.",
+    "Course tools/resources used since {0}.": "Kurso \u012frankiai/i\u0161tekliai, naudoti nuo {0}."
 }

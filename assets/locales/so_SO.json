@@ -6719,5 +6719,16 @@
     "Links most visited": "Xiriiriyada ugu badan ee la booqday",
     "Tests score": "Dhibcaha imtixaannada",
     "Total learnpath time": "Waqtiga wadista guud",
-    "Connections to the chat during last {0} days": "Xiriirka chat-ka ee maalmihii ugu dambeeyay {0}"
+    "Connections to the chat during last {0} days": "Xiriirka chat-ka ee maalmihii ugu dambeeyay {0}",
+    "Users connected in the last 24 hours": "Isticmaalayaasha ku xidhan 24 saac ee ugu dambeeyay",
+    "Users connected in the last week": "Isticmaalayaasha ku xidhan toddobaadkii hore",
+    "Users connected in the last month": "Isticmaalayaasha ku xidhan bishii hore",
+    "Not recently connected users": "Isticmaalayaasha aan dhowaan xidhnayn",
+    "Recently used resources": "Agabyada dhowaan la isticmaalay",
+    "Total connections": "Wadarta xidhiidhada",
+    "Learners with at least one course access during the last 24 hours.": "Ardayda leh ugu yaraan hal marin koorsada 24 saac ee ugu dambeeyay.",
+    "Learners with at least one course access during the last 7 days.": "Ardayda leh ugu yaraan hal marin koorsada 7 maalmood ee ugu dambeeyay.",
+    "Learners with at least one course access during the last 30 days.": "Ardayda leh ugu yaraan hal marin koorsada 30 maalmood ee ugu dambeeyay.",
+    "Learners without course access since {0}.": "Ardayda aan marin koorsada tan iyo {0}.",
+    "Course tools/resources used since {0}.": "Qalabka/ agabyada koorsada la isticmaalay tan iyo {0}."
 }

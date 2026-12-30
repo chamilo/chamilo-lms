@@ -6719,5 +6719,16 @@
     "Links most visited": "\u018fn \u00e7ox istifad\u0259 olunan ke\u00e7idl\u0259r",
     "Tests score": "Test bal\u0131",
     "Total learnpath time": "T\u0259dris ard\u0131c\u0131ll\u0131\u011f\u0131na s\u0259rf olunan \u00fcmumi vaxt",
-    "Connections to the chat during last {0} days": "Son {0} g\u00fcnd\u0259 s\u00f6hb\u0259t\u0259 qo\u015fulmalar"
+    "Connections to the chat during last {0} days": "Son {0} g\u00fcnd\u0259 s\u00f6hb\u0259t\u0259 qo\u015fulmalar",
+    "Users connected in the last 24 hours": "Son 24 saatda qo\u015fulmu\u015f istifad\u0259\u00e7il\u0259r",
+    "Users connected in the last week": "Son h\u0259ft\u0259d\u0259 qo\u015fulmu\u015f istifad\u0259\u00e7il\u0259r",
+    "Users connected in the last month": "Son ayda qo\u015fulmu\u015f istifad\u0259\u00e7il\u0259r",
+    "Not recently connected users": "Son vaxtlar qo\u015fulmayan istifad\u0259\u00e7il\u0259r",
+    "Recently used resources": "Son istifad\u0259 olunan resurslar",
+    "Total connections": "\u00dcmumi qo\u015fulma say\u0131",
+    "Learners with at least one course access during the last 24 hours.": "Son 24 saatda \u0259n az\u0131 bir d\u0259f\u0259 kursa daxil olmu\u015f t\u0259hsilalanlar.",
+    "Learners with at least one course access during the last 7 days.": "Son 7 g\u00fcnd\u0259 \u0259n az\u0131 bir d\u0259f\u0259 kursa daxil olmu\u015f t\u0259hsilalanlar.",
+    "Learners with at least one course access during the last 30 days.": "Son 30 g\u00fcnd\u0259 \u0259n az\u0131 bir d\u0259f\u0259 kursa daxil olmu\u015f t\u0259hsilalanlar.",
+    "Learners without course access since {0}.": "{0} tarixind\u0259n b\u0259ri kursa daxil olmayan t\u0259hsilalanlar.",
+    "Course tools/resources used since {0}.": "{0} tarixind\u0259n b\u0259ri istifad\u0259 olunan kurs al\u0259tl\u0259ri/resurslar\u0131."
 }

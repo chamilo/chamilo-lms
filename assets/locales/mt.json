@@ -6719,5 +6719,16 @@
     "Links most visited": "Links l-aktar mi\u017cjura",
     "Tests score": "Punte\u0121\u0121 tat-testijiet",
     "Total learnpath time": "\u0126in totali tal-learnpath",
-    "Connections to the chat during last {0} days": "Konnessjonijiet mal-chat fl-a\u0127\u0127ar {0} \u0121ranet"
+    "Connections to the chat during last {0} days": "Konnessjonijiet mal-chat fl-a\u0127\u0127ar {0} \u0121ranet",
+    "Users connected in the last 24 hours": "Utenti konnessi fl-a\u0127\u0127ar 24 sieg\u0127a",
+    "Users connected in the last week": "Utenti konnessi fl-a\u0127\u0127ar \u0121img\u0127a",
+    "Users connected in the last month": "Utenti konnessi fl-a\u0127\u0127ar xahar",
+    "Not recently connected users": "Utenti mhux konnessi re\u010bentement",
+    "Recently used resources": "Ri\u017corsi u\u017cati re\u010bentement",
+    "Total connections": "Konnessjonijiet totali",
+    "Learners with at least one course access during the last 24 hours.": "Studenti b'mill-inqas a\u010b\u010bess wie\u0127ed g\u0127all-kors fl-a\u0127\u0127ar 24 sieg\u0127a.",
+    "Learners with at least one course access during the last 7 days.": "Studenti b'mill-inqas a\u010b\u010bess wie\u0127ed g\u0127all-kors fl-a\u0127\u0127ar 7 ijiem.",
+    "Learners with at least one course access during the last 30 days.": "Studenti b'mill-inqas a\u010b\u010bess wie\u0127ed g\u0127all-kors fl-a\u0127\u0127ar 30 \u0121urnata.",
+    "Learners without course access since {0}.": "Studenti ming\u0127ajr a\u010b\u010bess g\u0127all-kors minn {0}.",
+    "Course tools/resources used since {0}.": "G\u0127odod/ri\u017corsi tal-kors u\u017cati minn {0}."
 }

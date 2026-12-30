@@ -6719,5 +6719,16 @@
     "Links most visited": "Visvair\u0101k apmekl\u0113t\u0101s hipersaites",
     "Tests score": "Testu rezult\u0101ti",
     "Total learnpath time": "Kop\u0113jais m\u0101c\u012bbu ce\u013ca laiks",
-    "Connections to the chat during last {0} days": "Pievieno\u0161anos skaits {0} t\u0113rz\u0113tavai p\u0113d\u0113jo dienu laik\u0101"
+    "Connections to the chat during last {0} days": "Pievieno\u0161anos skaits {0} t\u0113rz\u0113tavai p\u0113d\u0113jo dienu laik\u0101",
+    "Users connected in the last 24 hours": "Lietot\u0101ji, kas piesl\u0113gu\u0161ies p\u0113d\u0113j\u0101s 24 stund\u0101s",
+    "Users connected in the last week": "Lietot\u0101ji, kas piesl\u0113gu\u0161ies p\u0113d\u0113j\u0101 ned\u0113\u013c\u0101",
+    "Users connected in the last month": "Lietot\u0101ji, kas piesl\u0113gu\u0161ies p\u0113d\u0113j\u0101 m\u0113nes\u012b",
+    "Not recently connected users": "Nesen nepiesl\u0113gu\u0161ies lietot\u0101ji",
+    "Recently used resources": "Nesen izmantotie resursi",
+    "Total connections": "Kop\u0113jais piesl\u0113gumu skaits",
+    "Learners with at least one course access during the last 24 hours.": "Audz\u0113k\u0146i ar vismaz vienu kursa piek\u013cuvi p\u0113d\u0113j\u0101s 24 stund\u0101s.",
+    "Learners with at least one course access during the last 7 days.": "Audz\u0113k\u0146i ar vismaz vienu kursa piek\u013cuvi p\u0113d\u0113j\u0101s 7 dien\u0101s.",
+    "Learners with at least one course access during the last 30 days.": "Audz\u0113k\u0146i ar vismaz vienu kursa piek\u013cuvi p\u0113d\u0113j\u0101s 30 dien\u0101s.",
+    "Learners without course access since {0}.": "Audz\u0113k\u0146i bez kursa piek\u013cuves kop\u0161 {0}.",
+    "Course tools/resources used since {0}.": "Kursa r\u012bki/resursi, kas izmantoti kop\u0161 {0}."
 }

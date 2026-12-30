@@ -6989,5 +6989,16 @@
     "Links most visited": "Links most visited",
     "Tests score": "Tests score",
     "Total learnpath time": "Total learnpath time",
-    "Connections to the chat during last {0} days": "Connections to the chat during last {0} days"
+    "Connections to the chat during last {0} days": "Connections to the chat during last {0} days",
+    "Users connected in the last 24 hours": "Users connected in the last 24 hours",
+    "Users connected in the last week": "Users connected in the last week",
+    "Users connected in the last month": "Users connected in the last month",
+    "Not recently connected users": "Not recently connected users",
+    "Recently used resources": "Recently used resources",
+    "Total connections": "Total connections",
+    "Learners with at least one course access during the last 24 hours.": "Learners with at least one course access during the last 24 hours.",
+    "Learners with at least one course access during the last 7 days.": "Learners with at least one course access during the last 7 days.",
+    "Learners with at least one course access during the last 30 days.": "Learners with at least one course access during the last 30 days.",
+    "Learners without course access since {0}.": "Learners without course access since {0}.",
+    "Course tools/resources used since {0}.": "Course tools/resources used since {0}."
 }

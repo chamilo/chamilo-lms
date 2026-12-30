@@ -230,6 +230,12 @@
     <section class="rounded-xl border border-gray-25 bg-white shadow-sm">
       <header class="border-b border-gray-25 p-4">
         <h1 class="text-xl font-semibold">{{ t(report.title || title) }}</h1>
+        <p
+          v-if="report.meta?.description"
+          class="mt-1 text-body-2 text-gray-90"
+        >
+          {{ t(report.meta.description) }}
+        </p>
       </header>
 
       <div class="overflow-x-auto p-4">
@@ -299,7 +305,7 @@
           v-if="extraSection.description"
           class="mt-1 text-body-2 text-gray-90"
         >
-          {{ t(extraSection.description) }}
+          {{ t(extraSection.description.replace("%s", "{0}"), extraSection.descriptionParameters || []) }}
         </p>
       </header>
       <div class="overflow-x-auto p-4">
@@ -480,6 +486,9 @@ async function loadReport() {
   errorMessage.value = ""
   try {
     Object.assign(report, await courseReportingService.getSection(props.section, requestParams()))
+    if (supportsStartDate.value && report.meta?.startDate) {
+      startDateValue.value = new Date(`${report.meta.startDate}T00:00:00`)
+    }
     if (props.section === "exams") {
       filters.score = String(report.meta?.score ?? filters.score)
       filters.exerciseId = Number(report.meta?.exerciseId ?? filters.exerciseId)

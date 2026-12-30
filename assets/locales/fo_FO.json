@@ -6719,5 +6719,16 @@
     "Links most visited": "Harst br\u00faktilir leinkjur",
     "Tests score": "Pr\u00f8vustig",
     "Total learnpath time": "Heildar l\u00e6rugangst\u00ed\u00f0",
-    "Connections to the chat during last {0} days": "Sambond til chatin seinastu {0} dagar"
+    "Connections to the chat during last {0} days": "Sambond til chatin seinastu {0} dagar",
+    "Users connected in the last 24 hours": "Br\u00fakarar innrita\u00f0ir seinastu 24 t\u00edmar",
+    "Users connected in the last week": "Br\u00fakarar innrita\u00f0ir seinastu viku",
+    "Users connected in the last month": "Br\u00fakarar innrita\u00f0ir seinasta m\u00e1na\u00f0",
+    "Not recently connected users": "Ikki n\u00fdliga innrita\u00f0ir br\u00fakarar",
+    "Recently used resources": "N\u00fdliga br\u00fakt tilfeingi",
+    "Total connections": "Samla\u00f0ar innritingar",
+    "Learners with at least one course access during the last 24 hours.": "N\u00e6mingar vi\u00f0 \u00ed minsta lagi einum n\u00e1mskei\u00f0satgongd seinastu 24 t\u00edmar.",
+    "Learners with at least one course access during the last 7 days.": "N\u00e6mingar vi\u00f0 \u00ed minsta lagi einum n\u00e1mskei\u00f0satgongd seinastu 7 dagarnar.",
+    "Learners with at least one course access during the last 30 days.": "N\u00e6mingar vi\u00f0 \u00ed minsta lagi einum n\u00e1mskei\u00f0satgongd seinastu 30 dagarnar.",
+    "Learners without course access since {0}.": "N\u00e6mingar uttan n\u00e1mskei\u00f0satgongd s\u00ed\u00f0an {0}.",
+    "Course tools/resources used since {0}.": "N\u00e1mskei\u00f0st\u00f3l/tilfeingi br\u00fakt s\u00ed\u00f0an {0}."
 }

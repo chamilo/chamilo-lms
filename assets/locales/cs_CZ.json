@@ -6719,5 +6719,16 @@
     "Links most visited": "Nejv\u00edce nav\u0161t\u00edven\u00e9 odkazy",
     "Tests score": "Sk\u00f3re test\u016f",
     "Total learnpath time": "Celkov\u00fd \u010das nau\u010dn\u00e9 cesty",
-    "Connections to the chat during last {0} days": "P\u0159ipojen\u00ed k chatu b\u011bhem posledn\u00edch {0} dn\u016f"
+    "Connections to the chat during last {0} days": "P\u0159ipojen\u00ed k chatu b\u011bhem posledn\u00edch {0} dn\u016f",
+    "Users connected in the last 24 hours": "U\u017eivatel\u00e9 p\u0159ipojen\u00ed v posledn\u00edch 24 hodin\u00e1ch",
+    "Users connected in the last week": "U\u017eivatel\u00e9 p\u0159ipojen\u00ed v posledn\u00edm t\u00fddnu",
+    "Users connected in the last month": "U\u017eivatel\u00e9 p\u0159ipojen\u00ed v posledn\u00edm m\u011bs\u00edci",
+    "Not recently connected users": "Ned\u00e1vno nep\u0159ipojen\u00ed u\u017eivatel\u00e9",
+    "Recently used resources": "Ned\u00e1vno pou\u017eit\u00e9 zdroje",
+    "Total connections": "Celkov\u00fd po\u010det p\u0159ipojen\u00ed",
+    "Learners with at least one course access during the last 24 hours.": "Studenti s alespo\u0148 jedn\u00edm p\u0159\u00edstupem do kurzu b\u011bhem posledn\u00edch 24 hodin.",
+    "Learners with at least one course access during the last 7 days.": "Studenti s alespo\u0148 jedn\u00edm p\u0159\u00edstupem do kurzu b\u011bhem posledn\u00edch 7 dn\u016f.",
+    "Learners with at least one course access during the last 30 days.": "Studenti s alespo\u0148 jedn\u00edm p\u0159\u00edstupem do kurzu b\u011bhem posledn\u00edch 30 dn\u016f.",
+    "Learners without course access since {0}.": "Studenti bez p\u0159\u00edstupu do kurzu od {0}.",
+    "Course tools/resources used since {0}.": "N\u00e1stroje/zdroje kurzu pou\u017eit\u00e9 od {0}."
 }

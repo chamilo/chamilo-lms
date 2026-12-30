@@ -6719,5 +6719,16 @@
     "Links most visited": "Naisc is m\u00f3 cuairte",
     "Tests score": "Sc\u00f3r t\u00e1st\u00e1lacha",
     "Total learnpath time": "Am ioml\u00e1n conair foghlama",
-    "Connections to the chat during last {0} days": "Naisc leis an chomhr\u00e1 le linn {0} laethanta deireanacha"
+    "Connections to the chat during last {0} days": "Naisc leis an chomhr\u00e1 le linn {0} laethanta deireanacha",
+    "Users connected in the last 24 hours": "\u00das\u00e1ideoir\u00ed at\u00e1 ceangailte le 24 uair an chloig anuas",
+    "Users connected in the last week": "\u00das\u00e1ideoir\u00ed at\u00e1 ceangailte leis an tseachtain seo caite",
+    "Users connected in the last month": "\u00das\u00e1ideoir\u00ed at\u00e1 ceangailte leis an mh\u00ed seo caite",
+    "Not recently connected users": "\u00das\u00e1ideoir\u00ed nach bhfuil ceangailte le d\u00e9ana\u00ed",
+    "Recently used resources": "Acmhainn\u00ed a \u00fas\u00e1ideadh le d\u00e9ana\u00ed",
+    "Total connections": "Ioml\u00e1n na gceangal",
+    "Learners with at least one course access during the last 24 hours.": "Foghlaimeoir\u00ed a bhfuil rochtain amh\u00e1in ar a laghad acu ar ch\u00farsa le 24 uair an chloig anuas.",
+    "Learners with at least one course access during the last 7 days.": "Foghlaimeoir\u00ed a bhfuil rochtain amh\u00e1in ar a laghad acu ar ch\u00farsa le 7 l\u00e1 anuas.",
+    "Learners with at least one course access during the last 30 days.": "Foghlaimeoir\u00ed a bhfuil rochtain amh\u00e1in ar a laghad acu ar ch\u00farsa le 30 l\u00e1 anuas.",
+    "Learners without course access since {0}.": "Foghlaimeoir\u00ed gan rochtain ar ch\u00farsa \u00f3 {0}.",
+    "Course tools/resources used since {0}.": "Uirlis\u00ed/acmhainn\u00ed an ch\u00farsa a \u00fas\u00e1ideadh \u00f3 {0}."
 }

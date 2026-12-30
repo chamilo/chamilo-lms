@@ -6719,5 +6719,16 @@
     "Links most visited": "Liga\u00e7\u00f5es/links mais visitadas",
     "Tests score": "Pontua\u00e7\u00e3o do Exerc\u00edcio",
     "Total learnpath time": "Tempo total de percurso de aprendizagem",
-    "Connections to the chat during last {0} days": "Conex\u00f5es para o chat durante os \u00faltimos {0} dias"
+    "Connections to the chat during last {0} days": "Conex\u00f5es para o chat durante os \u00faltimos {0} dias",
+    "Users connected in the last 24 hours": "Utilizadores ligados nas \u00faltimas 24 horas",
+    "Users connected in the last week": "Utilizadores ligados na \u00faltima semana",
+    "Users connected in the last month": "Utilizadores ligados no \u00faltimo m\u00eas",
+    "Not recently connected users": "Utilizadores n\u00e3o ligados recentemente",
+    "Recently used resources": "Recursos utilizados recentemente",
+    "Total connections": "Total de liga\u00e7\u00f5es",
+    "Learners with at least one course access during the last 24 hours.": "Formandos com pelo menos um acesso ao curso nas \u00faltimas 24 horas.",
+    "Learners with at least one course access during the last 7 days.": "Formandos com pelo menos um acesso ao curso nos \u00faltimos 7 dias.",
+    "Learners with at least one course access during the last 30 days.": "Formandos com pelo menos um acesso ao curso nos \u00faltimos 30 dias.",
+    "Learners without course access since {0}.": "Formandos sem acesso ao curso desde {0}.",
+    "Course tools/resources used since {0}.": "Ferramentas/recursos do curso utilizados desde {0}."
 }

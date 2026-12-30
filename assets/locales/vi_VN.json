@@ -6719,5 +6719,16 @@
     "Links most visited": "Li\u00ean k\u1ebft \u0111\u01b0\u1ee3c truy c\u1eadp nhi\u1ec1u nh\u1ea5t",
     "Tests score": "\u0110i\u1ec3m ki\u1ec3m tra",
     "Total learnpath time": "T\u1ed5ng th\u1eddi gian l\u1ed9 tr\u00ecnh h\u1ecdc t\u1eadp",
-    "Connections to the chat during last {0} days": "K\u1ebft n\u1ed1i chat trong {0} ng\u00e0y qua"
+    "Connections to the chat during last {0} days": "K\u1ebft n\u1ed1i chat trong {0} ng\u00e0y qua",
+    "Users connected in the last 24 hours": "Ng\u01b0\u1eddi d\u00f9ng \u0111\u00e3 k\u1ebft n\u1ed1i trong 24 gi\u1edd qua",
+    "Users connected in the last week": "Ng\u01b0\u1eddi d\u00f9ng \u0111\u00e3 k\u1ebft n\u1ed1i trong tu\u1ea7n qua",
+    "Users connected in the last month": "Ng\u01b0\u1eddi d\u00f9ng \u0111\u00e3 k\u1ebft n\u1ed1i trong th\u00e1ng qua",
+    "Not recently connected users": "Ng\u01b0\u1eddi d\u00f9ng ch\u01b0a k\u1ebft n\u1ed1i g\u1ea7n \u0111\u00e2y",
+    "Recently used resources": "T\u00e0i nguy\u00ean \u0111\u00e3 s\u1eed d\u1ee5ng g\u1ea7n \u0111\u00e2y",
+    "Total connections": "T\u1ed5ng s\u1ed1 k\u1ebft n\u1ed1i",
+    "Learners with at least one course access during the last 24 hours.": "H\u1ecdc vi\u00ean c\u00f3 \u00edt nh\u1ea5t m\u1ed9t l\u1ea7n truy c\u1eadp kh\u00f3a h\u1ecdc trong 24 gi\u1edd qua.",
+    "Learners with at least one course access during the last 7 days.": "H\u1ecdc vi\u00ean c\u00f3 \u00edt nh\u1ea5t m\u1ed9t l\u1ea7n truy c\u1eadp kh\u00f3a h\u1ecdc trong 7 ng\u00e0y qua.",
+    "Learners with at least one course access during the last 30 days.": "H\u1ecdc vi\u00ean c\u00f3 \u00edt nh\u1ea5t m\u1ed9t l\u1ea7n truy c\u1eadp kh\u00f3a h\u1ecdc trong 30 ng\u00e0y qua.",
+    "Learners without course access since {0}.": "H\u1ecdc vi\u00ean ch\u01b0a truy c\u1eadp kh\u00f3a h\u1ecdc k\u1ec3 t\u1eeb {0}.",
+    "Course tools/resources used since {0}.": "C\u00f4ng c\u1ee5/t\u00e0i nguy\u00ean kh\u00f3a h\u1ecdc \u0111\u01b0\u1ee3c s\u1eed d\u1ee5ng k\u1ec3 t\u1eeb {0}."
 }

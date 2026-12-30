@@ -6719,5 +6719,16 @@
     "Links most visited": "Najposje\u0107eniji linkovi",
     "Tests score": "Rezultat testova",
     "Total learnpath time": "Ukupno vrijeme staze u\u010denja",
-    "Connections to the chat during last {0} days": "Konekcije na chat tokom posljednjih {0} dana"
+    "Connections to the chat during last {0} days": "Konekcije na chat tokom posljednjih {0} dana",
+    "Users connected in the last 24 hours": "Korisnici povezani u posljednjih 24 sata",
+    "Users connected in the last week": "Korisnici povezani u posljednjoj sedmici",
+    "Users connected in the last month": "Korisnici povezani u posljednjem mjesecu",
+    "Not recently connected users": "Nedavno nepovezani korisnici",
+    "Recently used resources": "Nedavno kori\u0161teni resursi",
+    "Total connections": "Ukupne veze",
+    "Learners with at least one course access during the last 24 hours.": "Polaznici s barem jednim pristupom kursu u posljednjih 24 sata.",
+    "Learners with at least one course access during the last 7 days.": "Polaznici s barem jednim pristupom kursu u posljednjih 7 dana.",
+    "Learners with at least one course access during the last 30 days.": "Polaznici s barem jednim pristupom kursu u posljednjih 30 dana.",
+    "Learners without course access since {0}.": "Polaznici bez pristupa kursu od {0}.",
+    "Course tools/resources used since {0}.": "Alati/resursi kursa kori\u0161teni od {0}."
 }

@@ -6719,5 +6719,16 @@
     "Links most visited": "\u6700\u5e38\u88ab\u63a2\u8a2a\u4e4b\u9023\u7d50",
     "Tests score": "\u6e2c\u9a57\u5e73\u5747\u5206\u6578",
     "Total learnpath time": "\u5b78\u7fd2\u8def\u5f91\u7e3d\u6642\u9593",
-    "Connections to the chat during last {0} days": "\u904e\u53bb {0} \u5929\u804a\u5929\u5ba4\u9023\u7dda\u6b21\u6578"
+    "Connections to the chat during last {0} days": "\u904e\u53bb {0} \u5929\u804a\u5929\u5ba4\u9023\u7dda\u6b21\u6578",
+    "Users connected in the last 24 hours": "\u904e\u53bb 24 \u5c0f\u6642\u5167\u9023\u7dda\u7684\u4f7f\u7528\u8005",
+    "Users connected in the last week": "\u904e\u53bb\u4e00\u9031\u5167\u9023\u7dda\u7684\u4f7f\u7528\u8005",
+    "Users connected in the last month": "\u904e\u53bb\u4e00\u500b\u6708\u5167\u9023\u7dda\u7684\u4f7f\u7528\u8005",
+    "Not recently connected users": "\u8fd1\u671f\u672a\u9023\u7dda\u7684\u4f7f\u7528\u8005",
+    "Recently used resources": "\u8fd1\u671f\u4f7f\u7528\u7684\u8cc7\u6e90",
+    "Total connections": "\u7e3d\u9023\u7dda\u6b21\u6578",
+    "Learners with at least one course access during the last 24 hours.": "\u904e\u53bb 24 \u5c0f\u6642\u5167\u81f3\u5c11\u5b58\u53d6\u4e00\u6b21\u8ab2\u7a0b\u7684\u5b78\u7fd2\u8005\u3002",
+    "Learners with at least one course access during the last 7 days.": "\u904e\u53bb 7 \u5929\u5167\u81f3\u5c11\u5b58\u53d6\u4e00\u6b21\u8ab2\u7a0b\u7684\u5b78\u7fd2\u8005\u3002",
+    "Learners with at least one course access during the last 30 days.": "\u904e\u53bb 30 \u5929\u5167\u81f3\u5c11\u5b58\u53d6\u4e00\u6b21\u8ab2\u7a0b\u7684\u5b78\u7fd2\u8005\u3002",
+    "Learners without course access since {0}.": "\u81ea {0} \u8d77\u672a\u5b58\u53d6\u8ab2\u7a0b\u7684\u5b78\u7fd2\u8005\u3002",
+    "Course tools/resources used since {0}.": "\u81ea {0} \u8d77\u4f7f\u7528\u7684\u8ab2\u7a0b\u5de5\u5177\uff0f\u8cc7\u6e90\u3002"
 }

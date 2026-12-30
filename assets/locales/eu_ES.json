@@ -6719,5 +6719,16 @@
     "Links most visited": "Gehien bisitatutako loturak",
     "Tests score": "Azterketen puntuazioa",
     "Total learnpath time": "Ikasteratzebide denbora guztia",
-    "Connections to the chat during last {0} days": "Txatarekiko konexioak azken {0} egunotan"
+    "Connections to the chat during last {0} days": "Txatarekiko konexioak azken {0} egunotan",
+    "Users connected in the last 24 hours": "Azken 24 ordutan konektatutako erabiltzaileak",
+    "Users connected in the last week": "Azken astean konektatutako erabiltzaileak",
+    "Users connected in the last month": "Azken hilabetean konektatutako erabiltzaileak",
+    "Not recently connected users": "Azkenaldian konektatu ez diren erabiltzaileak",
+    "Recently used resources": "Azkenaldian erabilitako baliabideak",
+    "Total connections": "Konexioak guztira",
+    "Learners with at least one course access during the last 24 hours.": "Azken 24 ordutan gutxienez ikastaro batera sartu diren ikasleak.",
+    "Learners with at least one course access during the last 7 days.": "Azken 7 egunetan gutxienez ikastaro batera sartu diren ikasleak.",
+    "Learners with at least one course access during the last 30 days.": "Azken 30 egunetan gutxienez ikastaro batera sartu diren ikasleak.",
+    "Learners without course access since {0}.": "{0}-(e)tik aurrera ikastaroetara sartu ez diren ikasleak.",
+    "Course tools/resources used since {0}.": "{0}-(e)tik aurrera erabilitako ikastaro-tresnak/baliabideak."
 }

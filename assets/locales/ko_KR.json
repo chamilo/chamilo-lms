@@ -6719,5 +6719,16 @@
     "Links most visited": "\uac00\uc7a5 \ub9ce\uc774 \ubc29\ubb38\ud55c \ub9c1\ud06c",
     "Tests score": "\uc2dc\ud5d8 \uc810\uc218",
     "Total learnpath time": "\ud559\uc2b5 \uacbd\ub85c \ucd1d \uc2dc\uac04",
-    "Connections to the chat during last {0} days": "\ucd5c\uadfc {0}\uc77c \ub3d9\uc548 \ucc44\ud305 \uc5f0\uacb0"
+    "Connections to the chat during last {0} days": "\ucd5c\uadfc {0}\uc77c \ub3d9\uc548 \ucc44\ud305 \uc5f0\uacb0",
+    "Users connected in the last 24 hours": "\uc9c0\ub09c 24\uc2dc\uac04 \ub3d9\uc548 \uc811\uc18d\ud55c \uc0ac\uc6a9\uc790",
+    "Users connected in the last week": "\uc9c0\ub09c \uc8fc \ub3d9\uc548 \uc811\uc18d\ud55c \uc0ac\uc6a9\uc790",
+    "Users connected in the last month": "\uc9c0\ub09c \ub2ec \ub3d9\uc548 \uc811\uc18d\ud55c \uc0ac\uc6a9\uc790",
+    "Not recently connected users": "\ucd5c\uadfc\uc5d0 \uc811\uc18d\ud558\uc9c0 \uc54a\uc740 \uc0ac\uc6a9\uc790",
+    "Recently used resources": "\ucd5c\uadfc\uc5d0 \uc0ac\uc6a9\ub41c \ub9ac\uc18c\uc2a4",
+    "Total connections": "\ucd1d \uc811\uc18d \uc218",
+    "Learners with at least one course access during the last 24 hours.": "\uc9c0\ub09c 24\uc2dc\uac04 \ub3d9\uc548 \ucf54\uc2a4\uc5d0 \ud55c \ubc88 \uc774\uc0c1 \uc811\uc18d\ud55c \ud559\uc2b5\uc790\uc785\ub2c8\ub2e4.",
+    "Learners with at least one course access during the last 7 days.": "\uc9c0\ub09c 7\uc77c \ub3d9\uc548 \ucf54\uc2a4\uc5d0 \ud55c \ubc88 \uc774\uc0c1 \uc811\uc18d\ud55c \ud559\uc2b5\uc790\uc785\ub2c8\ub2e4.",
+    "Learners with at least one course access during the last 30 days.": "\uc9c0\ub09c 30\uc77c \ub3d9\uc548 \ucf54\uc2a4\uc5d0 \ud55c \ubc88 \uc774\uc0c1 \uc811\uc18d\ud55c \ud559\uc2b5\uc790\uc785\ub2c8\ub2e4.",
+    "Learners without course access since {0}.": "{0} \uc774\ud6c4 \ucf54\uc2a4\uc5d0 \uc811\uc18d\ud558\uc9c0 \uc54a\uc740 \ud559\uc2b5\uc790\uc785\ub2c8\ub2e4.",
+    "Course tools/resources used since {0}.": "{0} \uc774\ud6c4 \uc0ac\uc6a9\ub41c \ucf54\uc2a4 \ub3c4\uad6c/\ub9ac\uc18c\uc2a4\uc785\ub2c8\ub2e4."
 }

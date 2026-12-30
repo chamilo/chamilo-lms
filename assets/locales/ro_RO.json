@@ -6719,5 +6719,16 @@
     "Links most visited": "Cele mai cautate linkuri",
     "Tests score": "Rezultatul mediu al exercitiilor",
     "Total learnpath time": "Timp total learnpath",
-    "Connections to the chat during last {0} days": "Conectari la chat in ultimile {0} zile"
+    "Connections to the chat during last {0} days": "Conectari la chat in ultimile {0} zile",
+    "Users connected in the last 24 hours": "Utilizatori conecta\u021bi \u00een ultimele 24 de ore",
+    "Users connected in the last week": "Utilizatori conecta\u021bi \u00een ultima s\u0103pt\u0103m\u00e2n\u0103",
+    "Users connected in the last month": "Utilizatori conecta\u021bi \u00een ultima lun\u0103",
+    "Not recently connected users": "Utilizatori neconecta\u021bi recent",
+    "Recently used resources": "Resurse utilizate recent",
+    "Total connections": "Total conect\u0103ri",
+    "Learners with at least one course access during the last 24 hours.": "Cursan\u021bi cu cel pu\u021bin o accesare a cursului \u00een ultimele 24 de ore.",
+    "Learners with at least one course access during the last 7 days.": "Cursan\u021bi cu cel pu\u021bin o accesare a cursului \u00een ultimele 7 zile.",
+    "Learners with at least one course access during the last 30 days.": "Cursan\u021bi cu cel pu\u021bin o accesare a cursului \u00een ultimele 30 de zile.",
+    "Learners without course access since {0}.": "Cursan\u021bi f\u0103r\u0103 acces la curs de la {0}.",
+    "Course tools/resources used since {0}.": "Instrumente/resurse de curs utilizate de la {0}."
 }

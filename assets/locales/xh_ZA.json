@@ -6719,5 +6719,16 @@
     "Links most visited": "Amakhonkco atyelelwe kakhulu",
     "Tests score": "Amanqaku oovavanyo",
     "Total learnpath time": "Ixesha elipheleleyo le-path yokufunda",
-    "Connections to the chat during last {0} days": "Uqhagamshelwano kwi-chat ngexesha le-{0} days"
+    "Connections to the chat during last {0} days": "Uqhagamshelwano kwi-chat ngexesha le-{0} days",
+    "Users connected in the last 24 hours": "Abasebenzisi abaqhagamshelwe kwiiyure ezingama-24 ezigqithileyo",
+    "Users connected in the last week": "Abasebenzisi abaqhagamshelwe kwiveki ephelileyo",
+    "Users connected in the last month": "Abasebenzisi abaqhagamshelwe kwinyanga ephelileyo",
+    "Not recently connected users": "Abasebenzisi abangadibananga kutshanje",
+    "Recently used resources": "Izixhobo ezisandula ukusetyenziswa",
+    "Total connections": "Uqhagamshelwano lulonke",
+    "Learners with at least one course access during the last 24 hours.": "Abafundi abanokufikelela kwikhosi enye ubuncinane kwiiyure ezingama-24 ezigqithileyo.",
+    "Learners with at least one course access during the last 7 days.": "Abafundi abanokufikelela kwikhosi enye ubuncinane kwiintsuku ezi-7 ezigqithileyo.",
+    "Learners with at least one course access during the last 30 days.": "Abafundi abanokufikelela kwikhosi enye ubuncinane kwiintsuku ezingama-30 ezigqithileyo.",
+    "Learners without course access since {0}.": "Abafundi abangenakho ukufikelela kwikhosi ukusukela {0}.",
+    "Course tools/resources used since {0}.": "Izixhobo/izixhobo zekhosi ezisetyenziswe ukusukela {0}."
 }

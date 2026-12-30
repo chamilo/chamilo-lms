@@ -6719,5 +6719,16 @@
     "Links most visited": "Viungo vinazotembelelwa zaidi",
     "Tests score": "Alama za majaribio",
     "Total learnpath time": "Muda wa jumla wa njia ya kujifunza",
-    "Connections to the chat during last {0} days": "Muunganisho kwenye mazungumzo wakati wa siku {0} zilizopita"
+    "Connections to the chat during last {0} days": "Muunganisho kwenye mazungumzo wakati wa siku {0} zilizopita",
+    "Users connected in the last 24 hours": "Watumiaji waliounganishwa katika saa 24 zilizopita",
+    "Users connected in the last week": "Watumiaji waliounganishwa katika wiki iliyopita",
+    "Users connected in the last month": "Watumiaji waliounganishwa katika mwezi uliopita",
+    "Not recently connected users": "Watumiaji wasiounganishwa hivi karibuni",
+    "Recently used resources": "Rasilimali zilizotumika hivi karibuni",
+    "Total connections": "Jumla ya miunganisho",
+    "Learners with at least one course access during the last 24 hours.": "Wanafunzi walio na angalau ufikiaji mmoja wa kozi katika saa 24 zilizopita.",
+    "Learners with at least one course access during the last 7 days.": "Wanafunzi walio na angalau ufikiaji mmoja wa kozi katika siku 7 zilizopita.",
+    "Learners with at least one course access during the last 30 days.": "Wanafunzi walio na angalau ufikiaji mmoja wa kozi katika siku 30 zilizopita.",
+    "Learners without course access since {0}.": "Wanafunzi wasio na ufikiaji wa kozi tangu {0}.",
+    "Course tools/resources used since {0}.": "Zana/rasilimali za kozi zilizotumika tangu {0}."
 }

@@ -4377,7 +4377,7 @@ class CourseRestorer
             $endDate = null;
             if ('' !== $rawDate) {
                 try {
-                    $endDate = new DateTime($rawDate);
+                    $endDate = new DateTime($rawDate, new DateTimeZone('UTC'));
                 } catch (Throwable) {
                     $endDate = null;
                     $this->dlog('restore_announcements: invalid end date, ignoring', [
@@ -4807,8 +4807,8 @@ class CourseRestorer
                 ->setDisplayChartDegreeCertaintyCategory((int) ($quiz->display_chart_degree_certainty_category ?? 0))
                 ->setGatherQuestionsCategories((int) ($quiz->gather_questions_categories ?? 0))
                 ->setDuration(isset($quiz->duration) ? (int) $quiz->duration : null)
-                ->setStartTime(!empty($quiz->start_time) ? new DateTime((string) $quiz->start_time) : null)
-                ->setEndTime(!empty($quiz->end_time) ? new DateTime((string) $quiz->end_time) : null)
+                ->setStartTime(!empty($quiz->start_time) ? new DateTime((string) $quiz->start_time, new DateTimeZone('UTC')) : null)
+                ->setEndTime(!empty($quiz->end_time) ? new DateTime((string) $quiz->end_time, new DateTimeZone('UTC')) : null)
             ;
 
             if (isset($quiz->access_condition) && '' !== (string) $quiz->access_condition) {
@@ -5421,19 +5421,19 @@ class CourseRestorer
                 $anonymous = (string) ((int) ($surveyObj->anonymous ?? 0));
 
                 try {
-                    $creationDate = !empty($surveyObj->creation_date) ? new DateTime((string) $surveyObj->creation_date) : new DateTime();
+                    $creationDate = !empty($surveyObj->creation_date) ? new DateTime((string) $surveyObj->creation_date, new DateTimeZone('UTC')) : new DateTime();
                 } catch (Throwable) {
                     $creationDate = new DateTime();
                 }
 
                 try {
-                    $availFrom = !empty($surveyObj->avail_from) ? new DateTime((string) $surveyObj->avail_from) : null;
+                    $availFrom = !empty($surveyObj->avail_from) ? new DateTime((string) $surveyObj->avail_from, new DateTimeZone('UTC')) : null;
                 } catch (Throwable) {
                     $availFrom = null;
                 }
 
                 try {
-                    $availTill = !empty($surveyObj->avail_till) ? new DateTime((string) $surveyObj->avail_till) : null;
+                    $availTill = !empty($surveyObj->avail_till) ? new DateTime((string) $surveyObj->avail_till, new DateTimeZone('UTC')) : null;
                 } catch (Throwable) {
                     $availTill = null;
                 }
@@ -7035,10 +7035,10 @@ class CourseRestorer
 
         try {
             if (!empty($source->published_on)) {
-                $lp->setPublishedOn(new DateTime((string) $source->published_on));
+                $lp->setPublishedOn(new DateTime((string) $source->published_on, new DateTimeZone('UTC')));
             }
             if (!empty($source->expired_on)) {
-                $lp->setExpiredOn(new DateTime((string) $source->expired_on));
+                $lp->setExpiredOn(new DateTime((string) $source->expired_on, new DateTimeZone('UTC')));
             }
         } catch (Throwable $e) {
             $this->dlog('LP: date not restored', ['error' => $e->getMessage()]);
@@ -7844,7 +7844,7 @@ class CourseRestorer
 
                 try {
                     $dtimeStr = (string) ($src->dtime ?? '');
-                    $wiki->setDtime('' !== trim($dtimeStr) ? new DateTime($dtimeStr) : new DateTime('now', new DateTimeZone('UTC')));
+                    $wiki->setDtime('' !== trim($dtimeStr) ? new DateTime($dtimeStr, new DateTimeZone('UTC')) : new DateTime('now', new DateTimeZone('UTC')));
                 } catch (Throwable) {
                     $wiki->setDtime(new DateTime('now', new DateTimeZone('UTC')));
                 }
@@ -7943,13 +7943,13 @@ class CourseRestorer
                         $conf->setMaxVersion(isset($src->max_version) ? (int) $src->max_version : 0);
 
                         try {
-                            $conf->setStartdateAssig(!empty($src->startdate_assig) ? new DateTime((string) $src->startdate_assig) : null);
+                            $conf->setStartdateAssig(!empty($src->startdate_assig) ? new DateTime((string) $src->startdate_assig, new DateTimeZone('UTC')) : null);
                         } catch (Throwable) {
                             $conf->setStartdateAssig(null);
                         }
 
                         try {
-                            $conf->setEnddateAssig(!empty($src->enddate_assig) ? new DateTime((string) $src->enddate_assig) : null);
+                            $conf->setEnddateAssig(!empty($src->enddate_assig) ? new DateTime((string) $src->enddate_assig, new DateTimeZone('UTC')) : null);
                         } catch (Throwable) {
                             $conf->setEnddateAssig(null);
                         }
@@ -7979,7 +7979,7 @@ class CourseRestorer
                         $discussion->setPScore((string) ($discussionData['score'] ?? '-'));
 
                         try {
-                            $discussion->setDtime(new DateTime((string) ($discussionData['dtime'] ?? 'now')));
+                            $discussion->setDtime(new DateTime((string) ($discussionData['dtime'] ?? 'now'), new DateTimeZone('UTC')));
                         } catch (Throwable) {
                             $discussion->setDtime(new DateTime('now', new DateTimeZone('UTC')));
                         }
@@ -8814,7 +8814,7 @@ class CourseRestorer
                 $expiresOn = null;
                 if (!empty($p['expires_on'])) {
                     try {
-                        $expiresOn = new DateTime((string) $p['expires_on']);
+                        $expiresOn = new DateTime((string) $p['expires_on'], new DateTimeZone('UTC'));
                     } catch (Throwable) {
                         $expiresOn = null;
                     }
@@ -8823,7 +8823,7 @@ class CourseRestorer
                 $endsOn = null;
                 if (!empty($p['ends_on'])) {
                     try {
-                        $endsOn = new DateTime((string) $p['ends_on']);
+                        $endsOn = new DateTime((string) $p['ends_on'], new DateTimeZone('UTC'));
                     } catch (Throwable) {
                         $endsOn = null;
                     }

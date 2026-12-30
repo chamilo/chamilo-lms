@@ -67,7 +67,6 @@ runs:
                 php${PHP_VERSION}-zip \
                 libapache2-mod-php${PHP_VERSION}
               sudo a2enmod rewrite actions
-              sudo chmod 777 -R $HOME
 
       # The runner has its own, newer PHP, which stays the default for the command
       # line otherwise. It also provides Composer.
@@ -180,13 +179,15 @@ runs:
               # (ProtectHome=read-only), whatever the permissions of the files.
               sudo mkdir -p /etc/systemd/system/apache2.service.d
               printf '[Service]\nReadWritePaths=%s\n' '${{ github.workspace }}' | sudo tee /etc/systemd/system/apache2.service.d/chamilo.conf
+              # Apache runs as the owner of the files, so the installer can write without changing any permission.
+              # Only for this throwaway machine: on a real server, follow the Security Guide for administrators.
+              sudo sed -i "s/^export APACHE_RUN_\(USER\|GROUP\)=.*/export APACHE_RUN_\1=$(id -un)/" /etc/apache2/envvars
               sudo systemctl daemon-reload
               sudo systemctl restart apache2
 
       -   name: Check apache is up
           shell: bash
           run: |
-              sudo chmod 777 -R ${{ github.workspace }}
               curl http://localhost/main/install/index.php
 
       -   name: Install chamilo
@@ -200,8 +201,7 @@ runs:
               if grep -q "APP_ENV='prod'" .env; then
                 printf 'framework:\n    http_cache: true\n' > config/packages/prod/framework.yaml
               fi
-              sudo php bin/console cache:clear
-              sudo chmod -R 777 var
+              php bin/console cache:clear
               # The installation fills OPcache with files that are deleted since. Without a restart, no room is
               # left for the container of the production site, and PHP compiles it again on every request.
               sudo systemctl restart apache2

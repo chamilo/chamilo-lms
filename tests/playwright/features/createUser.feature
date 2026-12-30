@@ -370,12 +370,12 @@ Feature: Users management as admin
   Scenario: HRM cannot log in as a teacher
     Given I am not logged
     Then I am logged as "hrm"
-    And I am on "/main/my_space/teachers.php"
+    And I am on "/reporting/teachers"
     And wait for the page to be loaded when ready
     Then I should see "teacher lastname"
-    Then I follow "teacher lastname"
+    Then I click the "a, button" icon in the row for "teacher lastname"
     And wait for the page to be loaded
-    And I click the "i.mdi-account-key" element
+    And I click the ".mdi-account-key" element
     And wait very long for the page to be loaded
     Then the URL should be the site root
 
@@ -386,11 +386,11 @@ Feature: Users management as admin
   Scenario: HRM cannot log in as a student
     Given I am not logged
     Then I am logged as "hrm"
-    And I am on "/main/my_space/student.php"
+    And I am on "/reporting/learners"
     And wait for the page to be loaded when ready
     Then I should see "student lastname"
-    Then I follow "student lastname"
+    Then I click the "a, button" icon in the row for "student lastname"
     And wait for the page to be loaded
-    And I click the "i.mdi-account-key" element
+    And I click the ".mdi-account-key" element
     And wait very long for the page to be loaded
     Then the URL should be the site root

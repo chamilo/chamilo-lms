@@ -11,22 +11,33 @@ use Certificate;
 use Chamilo\CoreBundle\Component\Mpdf\SafeMpdf;
 use Chamilo\CoreBundle\Component\Mpdf\SafeMpdfHttpClient;
 use Chamilo\CoreBundle\Controller\BaseController;
+use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Repository\GradebookCertificateRepository;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
+use Chamilo\CoreBundle\Repository\SessionRepository;
 use Chamilo\CoreBundle\Service\GlobalReporting\GlobalReportingContext;
 use Chamilo\CoreBundle\Service\GlobalReporting\GlobalReportingContextResolver;
 use Chamilo\CoreBundle\Service\GlobalReporting\GlobalReportingQueryService;
+use Chamilo\CoreBundle\Service\GlobalReporting\LearnerLearningPathReport;
 use Chamilo\CoreBundle\Service\GlobalReporting\LearnerMessageTracking;
+use Chamilo\CoreBundle\Service\GlobalReporting\LearnerReportPdf;
 use Chamilo\CoreBundle\Settings\SettingsManager;
+use Chamilo\CourseBundle\Entity\CLp;
+use Chamilo\CourseBundle\Entity\CLpItemView;
+use Chamilo\CourseBundle\Repository\CLpRepository;
 use DateTime;
 use DateTimeZone;
+use Doctrine\ORM\EntityManagerInterface;
 use Mpdf\Output\Destination;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -35,8 +46,8 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
- * The pages opened from the report of a learner: their attendances, their messages with another user and their general
- * certificate.
+ * The pages opened from the report of a learner: their attendances, their messages with another user, their attempts in a
+ * learning path and their general certificate.
  */
 #[IsGranted('IS_AUTHENTICATED_FULLY')]
 #[Route('/api/global-reporting/learners/{userId}', requirements: ['userId' => '\d+'])]
@@ -46,6 +57,11 @@ final class LearnerReportController extends BaseController
         private readonly GlobalReportingContextResolver $contextResolver,
         private readonly GlobalReportingQueryService $queryService,
         private readonly LearnerMessageTracking $messageTracking,
+        private readonly LearnerLearningPathReport $learningPathReport,
+        private readonly LearnerReportPdf $reportPdf,
+        private readonly CLpRepository $lpRepository,
+        private readonly SessionRepository $sessionRepository,
+        private readonly EntityManagerInterface $entityManager,
         private readonly UserRepository $userRepository,
         private readonly CourseRepository $courseRepository,
         private readonly GradebookCertificateRepository $certificateRepository,
@@ -157,6 +173,89 @@ final class LearnerReportController extends BaseController
             'Content-Disposition' => 'attachment; filename="certificate_'.$userId.'.pdf"',
             'Cache-Control' => 'private, no-store',
         ]);
+    }
+
+    /**
+     * The attempts of the learner in a learning path of a course (courseId, sessionId).
+     */
+    #[Route('/learning-paths/{lpId}', name: 'global_reporting_learner_learning_path', requirements: ['lpId' => '\d+'], methods: ['GET'])]
+    public function learningPath(int $userId, int $lpId, Request $request): JsonResponse
+    {
+        $context = $this->contextResolver->resolve();
+        [$learner, $lp, $course, $session] = $this->getLearningPathContext($context, $userId, $lpId, $request);
+
+        return $this->json($this->learningPathReport->getReport($context, $lp, $course, $session, $learner));
+    }
+
+    /**
+     * The answers of a SCORM attempt.
+     */
+    #[Route('/learning-paths/{lpId}/attempts/{itemViewId}.pdf', name: 'global_reporting_learner_scorm_attempt', requirements: ['lpId' => '\d+', 'itemViewId' => '\d+'], methods: ['GET'])]
+    public function scormAttempt(int $userId, int $lpId, int $itemViewId, Request $request): BinaryFileResponse
+    {
+        $context = $this->contextResolver->resolve();
+        [$learner, $lp, $course, $session] = $this->getLearningPathContext($context, $userId, $lpId, $request);
+        if (!$this->learningPathReport->canOpenResults($context, $userId, (int) $course->getId(), (int) $session?->getId())) {
+            throw new AccessDeniedHttpException('You cannot export the results of this learner.');
+        }
+
+        // Only an attempt of this learner in this learning path, course and session.
+        $itemView = $this->entityManager->find(CLpItemView::class, $itemViewId);
+        $view = $itemView?->getView();
+        if (
+            null === $itemView
+            || $view->getUser()->getId() !== $learner->getId()
+            || $view->getLp()->getIid() !== $lp->getIid()
+            || $view->getCourse()->getId() !== $course->getId()
+            || $view->getSession()?->getId() !== $session?->getId()
+        ) {
+            throw new NotFoundHttpException('Attempt not found.');
+        }
+
+        $report = $this->learningPathReport->getReport($context, $lp, $course, $session, $learner);
+        $startTime = max(0, (int) $itemView->getStartTime());
+        $path = $this->reportPdf->write('learner_scorm_attempt.html.twig', $learner, [
+            'title' => $lp->getTitle(),
+            'subtitle' => '',
+            'attempt' => $itemView->getViewCount(),
+            'seconds' => (int) $itemView->getTotalTime(),
+            'startDate' => api_get_local_time($startTime),
+            'endDate' => api_get_local_time($startTime + (int) $itemView->getTotalTime()),
+            'hideTime' => $report->hideTime,
+            'results' => $this->learningPathReport->getScormResults($report, $itemView),
+        ]);
+        $response = new BinaryFileResponse($path, headers: ['Content-Type' => 'application/pdf', 'Cache-Control' => 'private, no-store']);
+        $response->setContentDisposition(ResponseHeaderBag::DISPOSITION_ATTACHMENT, 'learning-path-'.$lpId.'-attempt-'.$itemViewId.'.pdf');
+
+        return $response->deleteFileAfterSend();
+    }
+
+    /**
+     * @return array{User, CLp, Course, ?Session}
+     */
+    private function getLearningPathContext(GlobalReportingContext $context, int $userId, int $lpId, Request $request): array
+    {
+        $courseId = $request->query->getInt('courseId');
+        $sessionId = $request->query->getInt('sessionId');
+        if (!$this->learningPathReport->canView($context, $userId, $courseId, $sessionId)) {
+            throw new AccessDeniedHttpException('The requested learner is outside your reporting scope.');
+        }
+
+        $learner = $this->userRepository->find($userId);
+        $lp = $this->lpRepository->find($lpId);
+        $course = $this->courseRepository->find($courseId);
+        $session = $sessionId > 0 ? $this->sessionRepository->find($sessionId) : null;
+        if (null === $learner || !$lp instanceof CLp || null === $course || ($sessionId > 0 && null === $session)) {
+            throw new NotFoundHttpException('Learning path not found.');
+        }
+
+        // The learning path must be one of the course, or of the session.
+        $node = $lp->getResourceNode();
+        if (null === $node?->getResourceLinkByContext($course, $session) && null === $node?->getResourceLinkByContext($course)) {
+            throw new NotFoundHttpException('Learning path not found.');
+        }
+
+        return [$learner, $lp, $course, $session];
     }
 
     private function getLearner(GlobalReportingContext $context, int $userId): User

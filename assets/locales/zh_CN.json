@@ -6743,5 +6743,6 @@
     "Certificate of achievement by day": "\u6309\u5929\u7edf\u8ba1\u6210\u5c31\u8bc1\u4e66",
     "Attestation of attendance": "\u51fa\u52e4\u8bc1\u660e",
     "Message tracking": "\u6d88\u606f\u8ddf\u8e2a",
-    "Messages exchange between {0} and {1}": "{0} \u548c {1} \u4e4b\u95f4\u7684\u6d88\u606f\u4ea4\u6362"
+    "Messages exchange between {0} and {1}": "{0} \u548c {1} \u4e4b\u95f4\u7684\u6d88\u606f\u4ea4\u6362",
+    "Learnpath details": "\u5b66\u4e60\u8def\u5f84\u8be6\u60c5"
 }

@@ -417,6 +417,7 @@
         "public/main/my_space/course.php",
         "public/main/my_space/exercise_category_report.php",
         "public/main/my_space/index.php",
+        "public/main/my_space/lp_tracking.php",
         "public/main/my_space/session.php",
         "public/main/my_space/student.php",
         "public/main/my_space/teachers.php",

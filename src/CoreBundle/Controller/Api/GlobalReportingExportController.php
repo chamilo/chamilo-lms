@@ -434,7 +434,10 @@ final readonly class GlobalReportingExportController
      */
     private function columnHeader(array $column): string
     {
-        $label = (string) ($column['label'] ?? $column['key'] ?? '');
+        $label = get_lang((string) ($column['label'] ?? $column['key'] ?? ''));
+        if (isset($column['labelParameters'])) {
+            $label = vsprintf($label, $column['labelParameters']).'%';
+        }
         $prefix = (string) ($column['prefix'] ?? '');
 
         return '' === $prefix ? $label : $prefix.' ('.$label.')';

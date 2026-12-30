@@ -6730,5 +6730,12 @@
     "Learners with at least one course access during the last 7 days.": "Pelajar yang mempunyai sekurang-kurangnya satu akses kursus dalam 7 hari lepas.",
     "Learners with at least one course access during the last 30 days.": "Pelajar yang mempunyai sekurang-kurangnya satu akses kursus dalam 30 hari lepas.",
     "Learners without course access since {0}.": "Pelajar tanpa akses kursus sejak {0}.",
-    "Course tools/resources used since {0}.": "Alat/sumber kursus yang digunakan sejak {0}."
+    "Course tools/resources used since {0}.": "Alat/sumber kursus yang digunakan sejak {0}.",
+    "Learner score average is calculated bases on all learning paths and all attempts": "Purata skor pelajar dikira berdasarkan semua laluan pembelajaran dan semua percubaan",
+    "These questions have been taken from the learning paths": "Soalan-soalan ini diambil dari laluan pembelajaran",
+    "All learners attempts are considered": "Semua percubaan pelajar diambil kira",
+    "Quantity": "Kuantiti",
+    "Last connexion date": "Tarikh sambungan terakhir",
+    "Pass minimum {0}": "Lulus minima {0}",
+    "Filtering with score {0}": "Penapisan dengan skor {0}"
 }

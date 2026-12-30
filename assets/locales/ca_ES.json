@@ -6730,5 +6730,12 @@
     "Learners with at least one course access during the last 7 days.": "Estudiants amb almenys un acc\u00e9s al curs durant els darrers 7 dies.",
     "Learners with at least one course access during the last 30 days.": "Estudiants amb almenys un acc\u00e9s al curs durant els darrers 30 dies.",
     "Learners without course access since {0}.": "Estudiants sense acc\u00e9s al curs des de {0}.",
-    "Course tools/resources used since {0}.": "Eines o recursos del curs utilitzats des de {0}."
+    "Course tools/resources used since {0}.": "Eines o recursos del curs utilitzats des de {0}.",
+    "Learner score average is calculated bases on all learning paths and all attempts": "La puntuaci\u00f3 mitjana de l'estudiant \u00e9s calculada sobre el conjunt de les lli\u00e7ons i dels intents",
+    "These questions have been taken from the learning paths": "Aquestes preguntes han estat agafades de les lli\u00e7ons",
+    "All learners attempts are considered": "Tots els intents dels estudiants s\u00f3n considerats",
+    "Quantity": "Quantitat",
+    "Last connexion date": "Data de la darrera connexi\u00f3",
+    "Pass minimum {0}": "Aprovats amb un m\u00ednim de {0}",
+    "Filtering with score {0}": "Filtrant amb resultat {0}"
 }

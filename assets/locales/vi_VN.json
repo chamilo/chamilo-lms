@@ -6730,5 +6730,12 @@
     "Learners with at least one course access during the last 7 days.": "H\u1ecdc vi\u00ean c\u00f3 \u00edt nh\u1ea5t m\u1ed9t l\u1ea7n truy c\u1eadp kh\u00f3a h\u1ecdc trong 7 ng\u00e0y qua.",
     "Learners with at least one course access during the last 30 days.": "H\u1ecdc vi\u00ean c\u00f3 \u00edt nh\u1ea5t m\u1ed9t l\u1ea7n truy c\u1eadp kh\u00f3a h\u1ecdc trong 30 ng\u00e0y qua.",
     "Learners without course access since {0}.": "H\u1ecdc vi\u00ean ch\u01b0a truy c\u1eadp kh\u00f3a h\u1ecdc k\u1ec3 t\u1eeb {0}.",
-    "Course tools/resources used since {0}.": "C\u00f4ng c\u1ee5/t\u00e0i nguy\u00ean kh\u00f3a h\u1ecdc \u0111\u01b0\u1ee3c s\u1eed d\u1ee5ng k\u1ec3 t\u1eeb {0}."
+    "Course tools/resources used since {0}.": "C\u00f4ng c\u1ee5/t\u00e0i nguy\u00ean kh\u00f3a h\u1ecdc \u0111\u01b0\u1ee3c s\u1eed d\u1ee5ng k\u1ec3 t\u1eeb {0}.",
+    "Learner score average is calculated bases on all learning paths and all attempts": "\u0110i\u1ec3m trung b\u00ecnh h\u1ecdc vi\u00ean \u0111\u01b0\u1ee3c t\u00ednh d\u1ef1a tr\u00ean t\u1ea5t c\u1ea3 \u0111\u01b0\u1eddng d\u1eabn h\u1ecdc t\u1eadp v\u00e0 t\u1ea5t c\u1ea3 l\u1ea7n th\u1eed",
+    "These questions have been taken from the learning paths": "C\u00e1c c\u00e2u h\u1ecfi n\u00e0y \u0111\u01b0\u1ee3c l\u1ea5y t\u1eeb l\u1ed9 tr\u00ecnh h\u1ecdc t\u1eadp",
+    "All learners attempts are considered": "T\u1ea5t c\u1ea3 l\u1ea7n th\u1eed c\u1ee7a ng\u01b0\u1eddi h\u1ecdc \u0111\u01b0\u1ee3c xem x\u00e9t",
+    "Quantity": "S\u1ed1 l\u01b0\u1ee3ng",
+    "Last connexion date": "Ng\u00e0y k\u1ebft n\u1ed1i cu\u1ed1i",
+    "Pass minimum {0}": "\u0110\u1ea1t \u0111i\u1ec3m t\u1ed1i thi\u1ec3u {0}",
+    "Filtering with score {0}": "L\u1ecdc theo \u0111i\u1ec3m {0}"
 }

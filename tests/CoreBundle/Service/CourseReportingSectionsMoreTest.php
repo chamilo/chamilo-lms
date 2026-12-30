@@ -624,17 +624,23 @@ final class CourseReportingSectionsMoreTest extends KernelTestCase
         $q1 = (int) $this->conn()->lastInsertId();
         $this->insert('c_quiz_question', ['question' => 'r3_question_two', 'ponderation' => 4, 'position' => 2]);
         $q2 = (int) $this->conn()->lastInsertId();
+        $item = $this->newLpItem($lp);
+        $this->conn()->executeStatement('UPDATE c_lp_item SET path = ? WHERE iid = ?', [(string) $quiz, $item]);
+        foreach ([$q1, $q2] as $order => $question) {
+            $this->insert('c_quiz_rel_question', ['quiz_id' => $quiz, 'question_id' => $question, 'question_order' => $order + 1]);
+        }
         $inLp1 = $this->exerciseAttempt($a, $quiz, 5, 14, null, 1, '2001-01-01 10:00:00', $lp);
         $inLp2 = $this->exerciseAttempt($a, $quiz, 9, 14, null, 1, '2001-01-02 10:00:00', $lp);
         $standalone = $this->exerciseAttempt($a, $quiz, 14, 14);
         $otherCourse = $this->exerciseAttempt($a, $quiz, 14, 14, null, 2, '2001-01-01 10:00:00', $lp);
+        $this->conn()->executeStatement('UPDATE track_e_exercises SET orig_lp_item_id = ? WHERE orig_lp_id = ?', [$item, $lp]);
         foreach ([[$inLp1, $q1, 5], [$inLp2, $q1, 10], [$inLp1, $q2, 0], [$standalone, $q2, 4], [$otherCourse, $q2, 4]] as [$exe, $q, $marks]) {
             $this->insert('track_e_attempt', ['exe_id' => $exe, 'user_id' => $a, 'question_id' => $q, 'marks' => $marks]);
         }
 
         $result = $this->section('learning-paths', ['mode' => 'questions', 'keyword' => 'r3_question']);
 
-        $this->assertSame(['r3_question_one', 'r3_question_two'], array_column($result['items'], 'title'), 'most attempted first');
+        $this->assertSame(['r3_question_one', 'r3_question_two'], array_column($result['items'], 'title'), 'in the order of the test');
         $this->assertSame([2, 1], array_column($result['items'], 'quantity'));
         $this->assertSame(['7.5 / 10', '0 / 4'], array_column($result['items'], 'score'));
         $this->assertSame(2, $result['total']);

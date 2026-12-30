@@ -6730,5 +6730,12 @@
     "Learners with at least one course access during the last 7 days.": "Nemendur me\u00f0 a\u00f0 minnsta kosti einn a\u00f0gang a\u00f0 n\u00e1mskei\u00f0i s\u00ed\u00f0ustu 7 daga.",
     "Learners with at least one course access during the last 30 days.": "Nemendur me\u00f0 a\u00f0 minnsta kosti einn a\u00f0gang a\u00f0 n\u00e1mskei\u00f0i s\u00ed\u00f0ustu 30 daga.",
     "Learners without course access since {0}.": "Nemendur \u00e1n a\u00f0gangs a\u00f0 n\u00e1mskei\u00f0i s\u00ed\u00f0an {0}.",
-    "Course tools/resources used since {0}.": "N\u00e1mskei\u00f0st\u00f3l/efni notu\u00f0 s\u00ed\u00f0an {0}."
+    "Course tools/resources used since {0}.": "N\u00e1mskei\u00f0st\u00f3l/efni notu\u00f0 s\u00ed\u00f0an {0}.",
+    "Learner score average is calculated bases on all learning paths and all attempts": "Me\u00f0aleinkunn nemanda er reiknu\u00f0 \u00fat fr\u00e1 \u00f6llum n\u00e1mslei\u00f0um og \u00f6llum tilraunum",
+    "These questions have been taken from the learning paths": "\u00deessar spurningar hafa veri\u00f0 teknar \u00far n\u00e1mslei\u00f0um",
+    "All learners attempts are considered": "Allar tilraunir nemenda eru teknar me\u00f0",
+    "Quantity": "Magn",
+    "Last connexion date": "S\u00ed\u00f0asti innskr\u00e1ningardagur",
+    "Pass minimum {0}": "L\u00e1gmarkseinkunn {0}",
+    "Filtering with score {0}": "S\u00eda\u00f0 me\u00f0 einkunn {0}"
 }

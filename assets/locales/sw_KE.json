@@ -6730,5 +6730,12 @@
     "Learners with at least one course access during the last 7 days.": "Wanafunzi walio na angalau ufikiaji mmoja wa kozi katika siku 7 zilizopita.",
     "Learners with at least one course access during the last 30 days.": "Wanafunzi walio na angalau ufikiaji mmoja wa kozi katika siku 30 zilizopita.",
     "Learners without course access since {0}.": "Wanafunzi wasio na ufikiaji wa kozi tangu {0}.",
-    "Course tools/resources used since {0}.": "Zana/rasilimali za kozi zilizotumika tangu {0}."
+    "Course tools/resources used since {0}.": "Zana/rasilimali za kozi zilizotumika tangu {0}.",
+    "Learner score average is calculated bases on all learning paths and all attempts": "Wastani wa alama za mwanafunzi huhesabiwa kulingana na njia zote za kujifunza na majaribio yote",
+    "These questions have been taken from the learning paths": "Maswali haya yametolewa kutoka kwenye njia za kujifunza",
+    "All learners attempts are considered": "Jaribio zote za wanaojifunza zinazingatiwa",
+    "Quantity": "Kiasi",
+    "Last connexion date": "Tarehe ya muunganisho wa mwisho",
+    "Pass minimum {0}": "Pita kiwango cha chini {0}",
+    "Filtering with score {0}": " Kuchuja kwa alama {0}"
 }

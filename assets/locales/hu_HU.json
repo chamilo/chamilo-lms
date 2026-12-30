@@ -6730,5 +6730,12 @@
     "Learners with at least one course access during the last 7 days.": "Tanul\u00f3k, akik legal\u00e1bb egyszer hozz\u00e1f\u00e9rtek a kurzushoz az elm\u00falt 7 napban.",
     "Learners with at least one course access during the last 30 days.": "Tanul\u00f3k, akik legal\u00e1bb egyszer hozz\u00e1f\u00e9rtek a kurzushoz az elm\u00falt 30 napban.",
     "Learners without course access since {0}.": "Tanul\u00f3k, akik {0} \u00f3ta nem f\u00e9rtek hozz\u00e1 a kurzushoz.",
-    "Course tools/resources used since {0}.": "Kurzuseszk\u00f6z\u00f6k/er\u0151forr\u00e1sok, amelyeket {0} \u00f3ta haszn\u00e1ltak."
+    "Course tools/resources used since {0}.": "Kurzuseszk\u00f6z\u00f6k/er\u0151forr\u00e1sok, amelyeket {0} \u00f3ta haszn\u00e1ltak.",
+    "Learner score average is calculated bases on all learning paths and all attempts": "A tanul\u00f3 pont\u00e1tlaga minden tanul\u00e1si \u00fatvonal \u00e9s minden k\u00eds\u00e9rlet alapj\u00e1n sz\u00e1mol\u00f3dik",
+    "These questions have been taken from the learning paths": "Ezek a k\u00e9rd\u00e9sek a tanul\u00e1si \u00fatvonalakb\u00f3l sz\u00e1rmaznak",
+    "All learners attempts are considered": "Minden tanul\u00f3 k\u00eds\u00e9rlete figyelembe vehet\u0151",
+    "Quantity": "Mennyis\u00e9g",
+    "Last connexion date": "Utols\u00f3 bejelentkez\u00e9s d\u00e1tuma",
+    "Pass minimum {0}": "\u00c1tmen\u0151 minimum {0}",
+    "Filtering with score {0}": "Sz\u0171r\u00e9s {0} ponttal"
 }

@@ -9,6 +9,7 @@ namespace Chamilo\CoreBundle\Service\CourseReporting;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\TrackingStatsHelper;
+use Chamilo\CoreBundle\Service\Reporting\LearningPathExerciseResults;
 use Chamilo\CoreBundle\Service\Reporting\ReportIpVisibility;
 use Chamilo\CoreBundle\Service\Reporting\ReportSqlDialect;
 use Chamilo\CoreBundle\Service\Reporting\SessionTimeLimit;
@@ -60,6 +61,7 @@ final class CourseReportingSectionQueryService
         private readonly AccessUrlHelper $accessUrlHelper,
         private readonly TrackingStatsHelper $trackingStatsHelper,
         private readonly CLpRepository $learningPathRepository,
+        private readonly LearningPathExerciseResults $learningPathExerciseResults,
     ) {}
 
     /**
@@ -1553,83 +1555,20 @@ final class CourseReportingSectionQueryService
         array $filters,
         array $pagination
     ): array {
-        if (
-            !$this->tableExists('track_e_attempt')
-            || !$this->tableExists('track_e_exercises')
-            || !$this->tableExists('c_quiz_question')
-        ) {
-            return $this->emptyResult(
-                'learning-paths',
-                'Question report',
-                $pagination,
-                'Question attempt tables are unavailable.',
-                ['mode' => 'questions', 'modes' => ['learners', 'paths', 'users', 'questions']]
-            );
-        }
-
-        $where = [
-            'exercise.c_id = :courseId',
-            'COALESCE(exercise.session_id, 0) = :sessionId',
-            'exercise.orig_lp_id > 0',
-        ];
-        $params = [
-            'courseId' => $context->courseId(),
-            'sessionId' => $context->sessionId(),
-        ];
-
         $keyword = trim((string) ($filters['keyword'] ?? ''));
-        if ('' !== $keyword) {
-            $where[] = 'question.question LIKE :keyword';
-            $params['keyword'] = '%'.$keyword.'%';
+        $rows = [];
+        foreach ($this->learningPathExerciseResults->getQuestions($context->course, $context->session) as $question) {
+            if ('' !== $keyword && false === mb_stripos($question['title'], $keyword)) {
+                continue;
+            }
+            if ('' === $question['title']) {
+                $question['title'] = get_lang('Untitled').' '.get_lang('Question').' #'.$question['id'];
+            }
+            $question['score'] = $question['averageMarks'].' / '.$question['weighting'];
+            $rows[] = $question;
         }
-
-        $whereSql = implode(' AND ', $where);
-        $total = (int) $this->connection->fetchOne(
-            'SELECT COUNT(DISTINCT attempt.question_id)
-               FROM track_e_attempt attempt
-               INNER JOIN track_e_exercises exercise ON exercise.exe_id = attempt.exe_id
-               INNER JOIN c_quiz_question question ON question.iid = attempt.question_id
-              WHERE '.$whereSql,
-            $params
-        );
-
-        // The attempts are counted by question in a query of their own: the text of the question is a CLOB on Oracle,
-        // which cannot be grouped by (ORA-22848). It is read afterwards, with the question.
-        $rows = $this->connection->fetchAllAssociative(
-            'SELECT stats.id,
-                    question.question AS title,
-                    question.ponderation AS weighting,
-                    stats.averageMarks,
-                    stats.quantity
-               FROM (SELECT attempt.question_id AS id,
-                            ROUND(CAST(AVG(attempt.marks) AS DECIMAL(20, 4)), 2) AS averageMarks,
-                            COUNT(*) AS quantity
-                       FROM track_e_attempt attempt
-                       INNER JOIN track_e_exercises exercise ON exercise.exe_id = attempt.exe_id
-                       INNER JOIN c_quiz_question question ON question.iid = attempt.question_id
-                      WHERE '.$whereSql.'
-                   GROUP BY attempt.question_id) stats
-               INNER JOIN c_quiz_question question ON question.iid = stats.id
-           ORDER BY stats.quantity DESC, question.question ASC
-              LIMIT :limit OFFSET :offset',
-            $params + [
-                'limit' => $pagination['itemsPerPage'],
-                'offset' => $pagination['offset'],
-            ],
-            [
-                'limit' => ParameterType::INTEGER,
-                'offset' => ParameterType::INTEGER,
-            ]
-        );
-
-        foreach ($rows as &$row) {
-            $row['id'] = (int) $row['id'];
-            $row['averageMarks'] = round((float) $row['averageMarks'], 2);
-            $row['weighting'] = round((float) $row['weighting'], 2);
-            $row['quantity'] = (int) $row['quantity'];
-            $row['score'] = $row['averageMarks'].' / '.$row['weighting'];
-        }
-        unset($row);
+        $total = \count($rows);
+        $rows = \array_slice($rows, $pagination['offset'], $pagination['itemsPerPage']);
 
         return $this->result(
             'learning-paths',
@@ -1640,7 +1579,7 @@ final class CourseReportingSectionQueryService
             [['key' => 'questions', 'label' => 'Questions', 'value' => $total]],
             [
                 ['key' => 'title', 'label' => 'Question', 'type' => 'text'],
-                ['key' => 'score', 'label' => 'Score', 'type' => 'text'],
+                ['key' => 'score', 'label' => 'Average score', 'type' => 'text'],
                 ['key' => 'quantity', 'label' => 'Quantity', 'type' => 'number'],
             ],
             $rows,

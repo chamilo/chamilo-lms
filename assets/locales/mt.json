@@ -6730,5 +6730,12 @@
     "Learners with at least one course access during the last 7 days.": "Studenti b'mill-inqas a\u010b\u010bess wie\u0127ed g\u0127all-kors fl-a\u0127\u0127ar 7 ijiem.",
     "Learners with at least one course access during the last 30 days.": "Studenti b'mill-inqas a\u010b\u010bess wie\u0127ed g\u0127all-kors fl-a\u0127\u0127ar 30 \u0121urnata.",
     "Learners without course access since {0}.": "Studenti ming\u0127ajr a\u010b\u010bess g\u0127all-kors minn {0}.",
-    "Course tools/resources used since {0}.": "G\u0127odod/ri\u017corsi tal-kors u\u017cati minn {0}."
+    "Course tools/resources used since {0}.": "G\u0127odod/ri\u017corsi tal-kors u\u017cati minn {0}.",
+    "Learner score average is calculated bases on all learning paths and all attempts": "Il-medja tal-punte\u0121\u0121 tal-istudent ti\u0121i kkalkulata abba\u017ci tal-mog\u0127dijiet tat-tag\u0127lim kollha u l-attentati kollha",
+    "These questions have been taken from the learning paths": "Dawn il-mistoqsijiet \u0121ew me\u0127uda mill-mog\u0127dijiet ta\u2019 tag\u0127lim",
+    "All learners attempts are considered": "It-tentattivi kollha tal-istudenti jitqiesu",
+    "Quantity": "Kwantit\u00e0",
+    "Last connexion date": "Data tal-a\u0127\u0127ar konnessjoni",
+    "Pass minimum {0}": "Pass minimu {0}",
+    "Filtering with score {0}": "Iffiltra b'punte\u0121\u0121 {0}"
 }

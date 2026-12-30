@@ -6730,5 +6730,12 @@
     "Learners with at least one course access during the last 7 days.": "\u6700\u8fd1 7 \u5929\u5185\u81f3\u5c11\u8bbf\u95ee\u8fc7\u4e00\u6b21\u8bfe\u7a0b\u7684\u5b66\u4e60\u8005\u3002",
     "Learners with at least one course access during the last 30 days.": "\u6700\u8fd1 30 \u5929\u5185\u81f3\u5c11\u8bbf\u95ee\u8fc7\u4e00\u6b21\u8bfe\u7a0b\u7684\u5b66\u4e60\u8005\u3002",
     "Learners without course access since {0}.": "\u81ea {0} \u8d77\u672a\u8bbf\u95ee\u8fc7\u8bfe\u7a0b\u7684\u5b66\u4e60\u8005\u3002",
-    "Course tools/resources used since {0}.": "\u81ea {0} \u8d77\u4f7f\u7528\u7684\u8bfe\u7a0b\u5de5\u5177/\u8d44\u6e90\u3002"
+    "Course tools/resources used since {0}.": "\u81ea {0} \u8d77\u4f7f\u7528\u7684\u8bfe\u7a0b\u5de5\u5177/\u8d44\u6e90\u3002",
+    "Learner score average is calculated bases on all learning paths and all attempts": "\u5b66\u4e60\u8005\u5206\u6570\u5e73\u5747\u503c\u57fa\u4e8e\u6240\u6709\u5b66\u4e60\u8def\u5f84\u548c\u6240\u6709\u5c1d\u8bd5\u8ba1\u7b97",
+    "These questions have been taken from the learning paths": "\u8fd9\u4e9b\u95ee\u9898\u6765\u81ea\u5b66\u4e60\u8def\u5f84",
+    "All learners attempts are considered": "\u8003\u8651\u6240\u6709\u5b66\u4e60\u8005\u7684\u5c1d\u8bd5",
+    "Quantity": "\u6570\u91cf",
+    "Last connexion date": "\u6700\u540e\u8fde\u63a5\u65e5\u671f",
+    "Pass minimum {0}": "\u53ca\u683c\u6700\u4f4e\u5206 {0}",
+    "Filtering with score {0}": "\u6309\u5206\u6570 {0} \u7b5b\u9009"
 }

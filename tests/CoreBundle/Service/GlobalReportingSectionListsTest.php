@@ -656,69 +656,132 @@ final class GlobalReportingSectionListsTest extends KernelTestCase
         $this->assertSame(0, $result['total']);
         $this->assertTrue($result['meta']['requiresCourse']);
         $this->assertSame('Learning paths exercises results list', $result['title']);
-        $session = $this->section($this->admin(), 'session-results', ['courseId' => 1]);
-        $this->assertSame([], $session['items']);
+        $session = $this->section($this->admin(), 'session-results');
         $this->assertTrue($session['meta']['requiresSession']);
     }
 
-    public function testLearningResultsSummariseTheLearningPathViewsOfACourse(): void
+    /**
+     * A test of a learning path of the course 1, with two questions of 5 points.
+     *
+     * @return array{lp: int, item: int, quiz: int, questions: int[]}
+     */
+    private function learningPathTest(int $sessionId = 0): array
     {
-        $a = $this->rawUser('r2l1');
-        $b = $this->rawUser('r2l2');
-        $lp1 = $this->lp();
-        $lp2 = $this->lp();
-        $this->lpView($a, 2, 100, 0, $lp1);
-        $this->lpView($a, 2, 40, 0, $lp2);
-        $this->lpView($b, 2, 61, 0, $lp1);
+        $quiz = $this->quiz(1, 'rp_r2 path test', $sessionId);
+        $node = $this->freeNode();
+        $this->linkNode($node, 1, $sessionId);
+        $lp = $this->lp();
+        $this->conn()->executeStatement('UPDATE c_lp SET resource_node_id = ? WHERE iid = ?', [$node, $lp]);
+        $this->conn()->executeStatement(
+            "UPDATE resource_node SET resource_type_id = (SELECT id FROM resource_type WHERE title = 'lps') WHERE id = ?",
+            [$node]
+        );
+        $this->conn()->executeStatement(
+            "INSERT INTO c_lp_item (lp_id, item_type, ref, title, path, min_score, display_order, launch_data, lvl, export_allowed)
+             VALUES (?, 'quiz', '', 'rp_r2 item', ?, 0, 1, '', 1, 0)",
+            [$lp, (string) $quiz]
+        );
+        $item = (int) $this->conn()->lastInsertId();
+        $questions = [];
+        foreach (['<p>rp_r2 first</p>', 'rp_r2 second'] as $order => $title) {
+            $this->conn()->executeStatement(
+                'INSERT INTO c_quiz_question (question, ponderation, position, type, level, mandatory) VALUES (?, 5, ?, 1, 1, 0)',
+                [$title, $order + 1]
+            );
+            $questions[] = (int) $this->conn()->lastInsertId();
+            $this->conn()->insert('c_quiz_rel_question', ['quiz_id' => $quiz, 'question_id' => $questions[$order], 'question_order' => $order + 1]);
+        }
 
-        $result = $this->section($this->admin(), 'learning-results', ['courseId' => 2]);
-
-        $this->assertCount(1, $result['items']);
-        $row = $result['items'][0];
-        $this->assertSame(2, $row['id']);
-        $this->assertSame(2, $row['learners']);
-        $this->assertSame(2, $row['learningPaths']);
-        $this->assertSame(67.0, $row['progress'], '(100 + 40 + 61) / 3');
-        $this->assertSame(1, $row['completed']);
-        $this->assertSame(1, $result['total']);
+        return ['lp' => $lp, 'item' => $item, 'quiz' => $quiz, 'questions' => $questions];
     }
 
-    public function testLearningResultsCanBeNarrowedToASessionAndNeverShowACourseOfAnotherUrl(): void
+    /**
+     * @param array{lp: int, item: int, quiz: int, questions: int[]} $test
+     * @param array<int, float[]>                                    $marks rows of each question, by its position
+     */
+    private function pathAttempt(array $test, int $userId, float $score, array $marks = [], int $sessionId = 0, string $status = ''): void
+    {
+        $this->attempt($userId, 1, $test['quiz'], $score, 10, $sessionId);
+        $attempt = (int) $this->conn()->lastInsertId();
+        $this->conn()->executeStatement(
+            'UPDATE track_e_exercises SET orig_lp_id = ?, orig_lp_item_id = ?, status = ? WHERE exe_id = ?',
+            [$test['lp'], $test['item'], $status, $attempt]
+        );
+        foreach ($marks as $position => $rows) {
+            foreach ($rows as $value) {
+                $this->conn()->executeStatement(
+                    "INSERT INTO track_e_attempt (exe_id, user_id, question_id, answer, teacher_comment, marks, tms, seconds_spent)
+                     VALUES (?, ?, ?, '', '', ?, '2001-01-01 10:00:00', 0)",
+                    [$attempt, $userId, $test['questions'][$position], $value]
+                );
+            }
+        }
+    }
+
+    public function testLearningResultsListEveryQuestionOfTheTestsOfTheLearningPaths(): void
+    {
+        $test = $this->learningPathTest();
+        $a = $this->rawUser('r2l1');
+        $b = $this->rawUser('r2l2');
+        // Two options marked in the first question: two rows, and the marks of the question in the last one.
+        $this->pathAttempt($test, $a, 5, [[0, 5]]);
+        $this->pathAttempt($test, $b, 2, [[2]]);
+        $this->pathAttempt($test, $b, 9, [[1]], 0, 'incomplete');
+        $this->attempt($a, 1, $test['quiz'], 10, 10);
+
+        $result = $this->section($this->admin(), 'learning-results', ['courseId' => 1, 'itemsPerPage' => 100]);
+
+        $rows = array_column($result['items'], null, 'id');
+        $this->assertSame(['id' => $test['questions'][0], 'title' => 'rp_r2 first', 'score' => '3.5 / 5', 'quantity' => 2], $rows[$test['questions'][0]]);
+        $this->assertSame(['id' => $test['questions'][1], 'title' => 'rp_r2 second', 'score' => '0 / 5', 'quantity' => 0], $rows[$test['questions'][1]], 'listed without answers');
+    }
+
+    public function testLearningResultsAreThoseOfTheSessionAndNeverOfACourseOfAnotherUrl(): void
     {
         $session = $this->rawSession('r2l3');
-        $u = $this->rawUser('r2l3a');
-        $this->lpView($u, 2, 30, 0);
-        $this->lpView($u, 2, 90, $session);
+        $this->sessionCourse($session, 1);
+        $test = $this->learningPathTest();
+        $user = $this->rawUser('r2l3a');
+        $this->pathAttempt($test, $user, 1, [[1]]);
+        $this->pathAttempt($test, $user, 4, [[4]], $session);
 
-        $inSession = $this->section($this->admin(), 'learning-results', ['courseId' => 2, 'sessionId' => $session]);
-        $this->assertSame(90.0, $inSession['items'][0]['progress']);
-        $this->assertSame(1, $inSession['items'][0]['learners']);
+        $inSession = $this->section($this->admin(), 'learning-results', ['courseId' => 1, 'sessionId' => $session, 'itemsPerPage' => 100]);
+        $this->assertSame('4 / 5', array_column($inSession['items'], 'score', 'id')[$test['questions'][0]]);
 
         $other = $this->secondUrl();
         $this->conn()->executeStatement('UPDATE access_url_rel_course SET access_url_id = ? WHERE c_id = 2', [$other]);
-        $this->assertSame([], $this->section($this->admin(), 'learning-results', ['courseId' => 2])['items']);
+        $this->expectException(AccessDeniedHttpException::class);
+        $this->section($this->admin(), 'learning-results', ['courseId' => 2]);
     }
 
-    public function testSessionResultsListOneRowPerLearnerAndCourseSortedByName(): void
+    public function testSessionResultsAverageTheTestsOfEachUserAndCourse(): void
     {
         $session = $this->rawSession('r2l4');
-        $z = $this->rawUser('r2l4z');
-        $a = $this->rawUser('r2l4a');
-        $this->conn()->executeStatement('UPDATE user SET lastname = ?, last_login = ? WHERE id = ?', ['R2Zed', '2001-02-03 04:05:06', $z]);
-        $this->conn()->executeStatement('UPDATE user SET lastname = ? WHERE id = ?', ['R2Alpha', $a]);
-        $this->lpView($z, 1, 20, $session);
-        $this->lpView($z, 1, 60, $session);
-        $this->lpView($a, 1, 100, $session);
-        $this->lpView($a, 2, 10, $session);
-        $this->lpView($a, 2, 99, 0);
+        $this->sessionCourse($session, 1);
+        $this->sessionCourse($session, 2);
+        $test = $this->learningPathTest();
+        $users = [];
+        foreach (['a', 'b', 'c'] as $tag) {
+            $users[$tag] = $this->rawUser('r2l4'.$tag);
+            $this->sessionUser($session, $users[$tag], 0);
+        }
+        $this->pathAttempt($test, $users['a'], 10, [], $session);
+        $this->pathAttempt($test, $users['a'], 5, [], $session);
+        $this->pathAttempt($test, $users['b'], 0, [], $session);
+        $this->pathAttempt($test, $users['c'], 10);
 
         $result = $this->section($this->admin(), 'session-results', ['sessionId' => $session]);
 
         $this->assertSame(3, $result['total']);
-        $this->assertSame(['R2Alpha', 'R2Alpha', 'R2Zed'], array_map(static fn (array $r): string => substr($r['user'], strpos($r['user'], ' ') + 1), $result['items']));
-        $this->assertSame([100.0, 10.0, 40.0], array_column($result['items'], 'averageScore'));
-        $this->assertSame($a.'-'.md5((string) $result['items'][0]['course']), $result['items'][0]['id']);
-        $this->assertSame('2001-02-03 04:05:06', $result['items'][2]['lastAccess']);
+        $this->assertSame(['user', 'course1', 'course2', 'averageScore', 'lastAccess'], array_column($result['columns'], 'key'));
+        $rows = array_column($result['items'], null, 'id');
+        $this->assertSame('75% (2 Attempts)', $rows[$users['a']]['course1']);
+        $this->assertNull($rows[$users['a']]['course2']);
+        $this->assertSame('75%', $rows[$users['a']]['averageScore']);
+        $this->assertSame('0% (1 Attempts)', $rows[$users['b']]['course1']);
+        $this->assertNull($rows[$users['c']]['course1'], 'his attempt is outside the session');
+        $this->assertNull($rows[$users['c']]['averageScore']);
+        $this->assertSame(['37.5%', '0%', '37.5%'], [$rows['average']['course1'], $rows['average']['course2'], $rows['average']['averageScore']]);
     }
 
     // -------------------------------------------------------------- exams
@@ -748,6 +811,11 @@ final class GlobalReportingSectionListsTest extends KernelTestCase
 
     private function quiz(int $courseId, string $title, int $sessionId = 0): int
     {
+        // The tests are reported while the course shows their tool.
+        $this->conn()->executeStatement(
+            "UPDATE resource_link SET visibility = 2 WHERE c_id = ? AND resource_node_id IN (SELECT resource_node_id FROM c_tool WHERE c_id = ? AND title = 'quiz')",
+            [$courseId, $courseId]
+        );
         $node = $this->freeNode();
         $this->conn()->executeStatement(
             "INSERT INTO c_quiz (resource_node_id, title, type, random, random_answers, results_disabled, max_attempt, feedback_type, expired_time,
@@ -808,8 +876,17 @@ final class GlobalReportingSectionListsTest extends KernelTestCase
         $this->assertSame(1, $row['failed']);
         $this->assertSame(70, $result['meta']['scoreThreshold']);
         $this->assertSame($row['id'], '1-'.$quiz.'-0');
+        // The attempts of the teacher do not count, and a course that hides its tool has no test to report.
+        $this->attempt($teacher, 1, $quiz, 10, 10);
+        $this->assertSame(2, $this->examRow($this->section($this->admin(), 'exams', ['score' => 70]), 1, $quiz)['taken']);
         $lowBar = $this->examRow($this->section($this->admin(), 'exams', ['score' => 60]), 1, $quiz);
         $this->assertSame(2, $lowBar['passed'], 'the threshold is inclusive');
+
+        $this->conn()->executeStatement(
+            "UPDATE resource_link SET visibility = 0 WHERE c_id = 1 AND resource_node_id IN (SELECT resource_node_id FROM c_tool WHERE c_id = 1 AND title = 'quiz')"
+        );
+        $hidden = $this->section($this->admin(), 'exams', ['itemsPerPage' => 100]);
+        $this->assertNotContains($row['id'], array_column($hidden['items'], 'id'));
     }
 
     public function testExamsOfASessionAreCountedAgainstTheLearnersOfThatSession(): void

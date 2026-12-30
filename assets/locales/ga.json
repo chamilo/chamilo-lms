@@ -6730,5 +6730,12 @@
     "Learners with at least one course access during the last 7 days.": "Foghlaimeoir\u00ed a bhfuil rochtain amh\u00e1in ar a laghad acu ar ch\u00farsa le 7 l\u00e1 anuas.",
     "Learners with at least one course access during the last 30 days.": "Foghlaimeoir\u00ed a bhfuil rochtain amh\u00e1in ar a laghad acu ar ch\u00farsa le 30 l\u00e1 anuas.",
     "Learners without course access since {0}.": "Foghlaimeoir\u00ed gan rochtain ar ch\u00farsa \u00f3 {0}.",
-    "Course tools/resources used since {0}.": "Uirlis\u00ed/acmhainn\u00ed an ch\u00farsa a \u00fas\u00e1ideadh \u00f3 {0}."
+    "Course tools/resources used since {0}.": "Uirlis\u00ed/acmhainn\u00ed an ch\u00farsa a \u00fas\u00e1ideadh \u00f3 {0}.",
+    "Learner score average is calculated bases on all learning paths and all attempts": "R\u00edomhtar me\u00e1nsc\u00f3r an fhoghlaimeora bunaithe ar gach cos\u00e1n foghlama agus gach iarracht",
+    "These questions have been taken from the learning paths": "T\u00e1 na ceisteanna seo t\u00f3gtha as na conair\u00ed foghlama",
+    "All learners attempts are considered": "Breithn\u00edtear gach iarracht ar fhoghlaimeoir\u00ed",
+    "Quantity": "M\u00e9id",
+    "Last connexion date": "D\u00e1ta ceangail is d\u00e9ana\u00ed",
+    "Pass minimum {0}": "Pas \u00edosta {0}",
+    "Filtering with score {0}": "Scagadh le sc\u00f3r {0}"
 }

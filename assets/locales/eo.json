@@ -6730,5 +6730,12 @@
     "Learners with at least one course access during the last 7 days.": "Lernantoj kun almena\u016d unu aliro al la kurso dum la lastaj 7 tagoj.",
     "Learners with at least one course access during the last 30 days.": "Lernantoj kun almena\u016d unu aliro al la kurso dum la lastaj 30 tagoj.",
     "Learners without course access since {0}.": "Lernantoj sen aliro al la kurso ekde {0}.",
-    "Course tools/resources used since {0}.": "Kursaj iloj/rimedoj uzitaj ekde {0}."
+    "Course tools/resources used since {0}.": "Kursaj iloj/rimedoj uzitaj ekde {0}.",
+    "Learner score average is calculated bases on all learning paths and all attempts": "Meza poentaro de lernanto kalkuli\u011das bazite sur \u0109iuj lernvojoj kaj \u0109iuj provoj",
+    "These questions have been taken from the learning paths": "\u0108i tiuj demandoj estas prenitaj el la lernvojoj",
+    "All learners attempts are considered": "\u0108iuj klientoj provoj estas konsiderataj",
+    "Quantity": "Kvantumo",
+    "Last connexion date": "Dato de lasta konekto",
+    "Pass minimum {0}": "Pasmini {0}",
+    "Filtering with score {0}": "Filtrado kun poento {0}"
 }

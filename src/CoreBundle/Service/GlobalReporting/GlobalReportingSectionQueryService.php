@@ -14,6 +14,7 @@ use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Entity\Message;
 use Chamilo\CoreBundle\Entity\MessageRelUser;
+use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\SessionRelCourse;
 use Chamilo\CoreBundle\Entity\Skill;
@@ -30,6 +31,7 @@ use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Repository\SessionRepository;
 use Chamilo\CoreBundle\Repository\SkillRepository;
 use Chamilo\CoreBundle\Security\Authorization\LoginAsAuthorizationChecker;
+use Chamilo\CoreBundle\Service\Reporting\LearningPathExerciseResults;
 use Chamilo\CoreBundle\Service\Reporting\ReportIpVisibility;
 use Chamilo\CoreBundle\Service\Reporting\ReportSqlDialect;
 use Chamilo\CoreBundle\Service\Reporting\SessionTimeLimit;
@@ -42,6 +44,7 @@ use Doctrine\DBAL\Schema\Column;
 use Doctrine\DBAL\Types\Types;
 use ExerciseLib;
 use ExtraField as LegacyExtraField;
+use SessionManager;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
@@ -153,6 +156,7 @@ final readonly class GlobalReportingSectionQueryService
         private NameConventionHelper $nameConventionHelper,
         private SessionAccessHelper $sessionAccessHelper,
         private TrackingStatsHelper $trackingStatsHelper,
+        private LearningPathExerciseResults $learningPathExerciseResults,
     ) {}
 
     /**
@@ -5184,6 +5188,7 @@ final readonly class GlobalReportingSectionQueryService
         if ([] === $courseIds || !$this->hasTables([
             'course',
             'c_quiz',
+            'c_tool',
             'resource_link',
             'course_rel_user',
             'session_rel_course',
@@ -5292,11 +5297,11 @@ final readonly class GlobalReportingSectionQueryService
                     attempts.exe_exo_id AS quizId,
                     attempts.session_id AS sessionId,
                     COUNT(*) AS taken,
-                    SUM(CASE WHEN attempts.bestScore >= :scoreThreshold THEN 1 ELSE 0 END) AS passed
+                    SUM(CASE WHEN ROUND(attempts.bestScore) >= :scoreThreshold THEN 1 ELSE 0 END) AS passed
                FROM (
                     SELECT exercise.c_id,
                            exercise.exe_exo_id,
-                           exercise.session_id,
+                           COALESCE(exercise.session_id, 0) AS session_id,
                            exercise.exe_user_id,
                            MAX(
                                CASE
@@ -5307,18 +5312,35 @@ final readonly class GlobalReportingSectionQueryService
                            ) AS bestScore
                       FROM track_e_exercises exercise
                      WHERE exercise.c_id IN (:courseIds)
+                       AND (
+                            (COALESCE(exercise.session_id, 0) = 0 AND EXISTS (
+                                SELECT 1 FROM course_rel_user learner
+                                 WHERE learner.c_id = exercise.c_id
+                                   AND learner.user_id = exercise.exe_user_id
+                                   AND learner.status = :studentStatus
+                            ))
+                            OR EXISTS (
+                                SELECT 1 FROM session_rel_course_rel_user session_learner
+                                 WHERE session_learner.c_id = exercise.c_id
+                                   AND session_learner.session_id = exercise.session_id
+                                   AND session_learner.user_id = exercise.exe_user_id
+                                   AND session_learner.status = 0
+                            )
+                       )
                   GROUP BY exercise.c_id,
                            exercise.exe_exo_id,
-                           exercise.session_id,
+                           COALESCE(exercise.session_id, 0),
                            exercise.exe_user_id
                ) attempts
            GROUP BY attempts.c_id, attempts.exe_exo_id, attempts.session_id',
             [
                 'courseIds' => $courseIds,
                 'scoreThreshold' => $scoreThreshold,
+                'studentStatus' => self::USER_STATUS_STUDENT,
             ],
             [
                 'courseIds' => ArrayParameterType::INTEGER,
+                'studentStatus' => Types::INTEGER,
                 'scoreThreshold' => Types::INTEGER,
             ],
         ) as $row) {
@@ -5347,10 +5369,33 @@ final readonly class GlobalReportingSectionQueryService
             ['courseIds' => ArrayParameterType::INTEGER],
         );
 
+        // The tests of a course that hides its tool are not reported.
+        $hiddenTools = array_flip(array_map('intval', $this->connection->fetchFirstColumn(
+            "SELECT tool.c_id
+               FROM c_tool tool
+               INNER JOIN resource_link
+                   ON resource_link.resource_node_id = tool.resource_node_id
+                  AND resource_link.c_id = tool.c_id
+                  AND COALESCE(resource_link.session_id, 0) = 0
+                  AND resource_link.user_id IS NULL
+                  AND resource_link.group_id IS NULL
+                  AND resource_link.usergroup_id IS NULL
+                  AND resource_link.deleted_at IS NULL
+              WHERE tool.c_id IN (:courseIds)
+                AND tool.title = 'quiz'
+                AND COALESCE(tool.session_id, 0) = 0
+                AND resource_link.visibility <> :published",
+            ['courseIds' => $courseIds, 'published' => ResourceLink::VISIBILITY_PUBLISHED],
+            ['courseIds' => ArrayParameterType::INTEGER, 'published' => Types::INTEGER],
+        )));
+
         $contexts = [];
         $coursesWithTests = [];
         foreach ($quizRows as $quizRow) {
             $courseId = (int) $quizRow['courseId'];
+            if (isset($hiddenTools[$courseId])) {
+                continue;
+            }
             $quizId = (int) $quizRow['quizId'];
             $resourceSessionId = (int) $quizRow['sessionId'];
             if ($resourceSessionId > 0) {
@@ -5419,7 +5464,7 @@ final readonly class GlobalReportingSectionQueryService
                 'course' => $courseTitle,
                 'quizId' => 0,
                 'testTitle' => 'There is no test for the moment',
-                'test' => 'There is no test for the moment',
+                'test' => get_lang('There is no test for the moment'),
                 'sessionId' => 0,
                 'sessionTitle' => '',
                 'taken' => null,
@@ -5450,7 +5495,7 @@ final readonly class GlobalReportingSectionQueryService
                 ['key' => 'test', 'label' => 'Tests', 'type' => 'exam-title'],
                 ['key' => 'taken', 'label' => 'Taken', 'type' => 'nullable-number'],
                 ['key' => 'notTaken', 'label' => 'Not taken', 'type' => 'nullable-number'],
-                ['key' => 'passed', 'label' => 'Pass minimum %s', 'type' => 'pass-threshold'],
+                ['key' => 'passed', 'label' => 'Pass minimum %s', 'labelParameters' => [$scoreThreshold], 'type' => 'pass-threshold'],
                 ['key' => 'failed', 'label' => 'Fail', 'type' => 'nullable-number'],
                 ['key' => 'totalLearners', 'label' => 'Total learners', 'type' => 'nullable-number'],
             ],
@@ -6369,6 +6414,9 @@ final readonly class GlobalReportingSectionQueryService
     }
 
     /**
+     * The questions of the tests of the learning paths of a course, or, by session, the average score of its users in
+     * those tests.
+     *
      * @param array<string, mixed> $filters
      *
      * @return array<string, mixed>
@@ -6376,66 +6424,61 @@ final readonly class GlobalReportingSectionQueryService
     private function getLearningResults(GlobalReportingContext $context, array $filters, bool $bySession): array
     {
         $this->assertAdministratorOrHumanResources($context);
-        $courseIds = $this->allAccessUrlCourseIds($context);
         $title = $bySession
             ? 'Results of learning paths exercises by session'
             : 'Learning paths exercises results list';
+        $courseId = (int) $filters['courseId'];
+        $sessionId = (int) $filters['sessionId'];
+        $courseOptions = $this->getAdminCourseOptions($context);
+        $sessionOptions = $this->getAdminSessionOptions($context, $bySession ? 0 : $courseId);
+        if ($bySession && $sessionId <= 0) {
+            $sessionId = (int) ($sessionOptions[0]['id'] ?? 0);
+        }
+
         $meta = [
             'supportsCourse' => !$bySession,
             'supportsSession' => true,
             'requiresCourse' => !$bySession,
             'requiresSession' => $bySession,
-            'courseOptions' => $this->getAdminCourseOptions($context),
-            'sessionOptions' => $this->getAdminSessionOptions($context, (int) $filters['courseId']),
+            'courseOptions' => $courseOptions,
+            'sessionOptions' => $sessionOptions,
+            'selectedSessionId' => $sessionId,
             'submitLabel' => 'Filter',
             'canExportCsv' => true,
             'canExportXlsx' => true,
+            'notices' => $bySession
+                ? ['Learner score average is calculated bases on all learning paths and all attempts']
+                : [
+                    'These questions have been taken from the learning paths',
+                    'All learners attempts are considered',
+                ],
         ];
 
-        if ([] === $courseIds) {
-            return $this->emptyResult($filters, $title, [], $meta);
-        }
-        if ((!$bySession && (int) $filters['courseId'] <= 0)
-            || ($bySession && (int) $filters['sessionId'] <= 0)
-        ) {
+        if ($bySession ? $sessionId <= 0 : $courseId <= 0) {
             return $this->result($filters, $title, 0, [], [], [], [], $meta);
         }
-
-        $where = ['lp_view.c_id IN (:courseIds)'];
-        $parameters = ['courseIds' => $courseIds];
-        $types = ['courseIds' => ArrayParameterType::INTEGER];
-        if ((int) $filters['courseId'] > 0) {
-            $where[] = 'lp_view.c_id = :courseId';
-            $parameters['courseId'] = (int) $filters['courseId'];
-            $types['courseId'] = Types::INTEGER;
+        if ($sessionId > 0 && !\in_array($sessionId, array_column($sessionOptions, 'id'), true)) {
+            throw new AccessDeniedHttpException('The requested session is outside the reporting scope.');
         }
-        if ((int) $filters['sessionId'] > 0) {
-            $where[] = 'COALESCE(lp_view.session_id, 0) = :sessionId';
-            $parameters['sessionId'] = (int) $filters['sessionId'];
-            $types['sessionId'] = Types::INTEGER;
-        }
+        $session = $sessionId > 0 ? $this->sessionRepository->find($sessionId) : null;
 
-        if ($bySession) {
-            $rows = $this->connection->fetchAllAssociative(
-                'SELECT usr.id,
-                        CONCAT(usr.firstname, \' \', usr.lastname) AS user,
-                        course.title AS course,
-                        AVG(lp_view.progress) AS averageScore,
-                        MAX(usr.last_login) AS lastAccess
-                   FROM c_lp_view lp_view
-                   INNER JOIN user usr ON usr.id = lp_view.user_id
-                   INNER JOIN course ON course.id = lp_view.c_id
-                  WHERE '.implode(' AND ', $where).'
-               GROUP BY usr.id, usr.firstname, usr.lastname, course.id, course.title
-               ORDER BY usr.lastname ASC, usr.firstname ASC, course.title ASC',
-                $parameters,
-                $types,
-            );
-            foreach ($rows as &$row) {
-                $row['id'] = (int) $row['id'].'-'.md5((string) $row['course']);
-                $row['averageScore'] = round((float) ($row['averageScore'] ?? 0), 2);
+        if (!$bySession) {
+            $course = \in_array($courseId, array_column($courseOptions, 'id'), true) ? $this->courseRepository->find($courseId) : null;
+            if (null === $course) {
+                throw new AccessDeniedHttpException('The requested course is outside the reporting scope.');
             }
-            unset($row);
+
+            $rows = array_map(
+                static fn (array $question): array => [
+                    'id' => $question['id'],
+                    'title' => '' !== $question['title']
+                        ? $question['title']
+                        : get_lang('Untitled').' '.get_lang('Question').' #'.$question['id'],
+                    'score' => $question['averageMarks'].' / '.$question['weighting'],
+                    'quantity' => $question['quantity'],
+                ],
+                $this->learningPathExerciseResults->getQuestions($course, $session)
+            );
 
             return $this->result(
                 $filters,
@@ -6443,10 +6486,9 @@ final readonly class GlobalReportingSectionQueryService
                 \count($rows),
                 [],
                 [
-                    ['key' => 'user', 'label' => 'User', 'type' => 'text'],
-                    ['key' => 'course', 'label' => 'Course', 'type' => 'text'],
-                    ['key' => 'averageScore', 'label' => 'Average score %', 'type' => 'percent'],
-                    ['key' => 'lastAccess', 'label' => 'Latest connection date', 'type' => 'date-status'],
+                    ['key' => 'title', 'label' => 'Question', 'type' => 'text'],
+                    ['key' => 'score', 'label' => 'Average score', 'prefix' => (string) $course->getVisualCode(), 'type' => 'text'],
+                    ['key' => 'quantity', 'label' => 'Quantity', 'type' => 'number'],
                 ],
                 \array_slice($rows, $filters['offset'], $filters['itemsPerPage']),
                 [],
@@ -6454,46 +6496,80 @@ final readonly class GlobalReportingSectionQueryService
             );
         }
 
-        $rows = $this->connection->fetchAllAssociative(
-            'SELECT lp_view.c_id AS id,
-                    course.title,
-                    COUNT(DISTINCT lp_view.user_id) AS learners,
-                    COUNT(DISTINCT lp_view.lp_id) AS learningPaths,
-                    AVG(lp_view.progress) AS progress,
-                    SUM(CASE WHEN lp_view.progress >= 100 THEN 1 ELSE 0 END) AS completed
-               FROM c_lp_view lp_view
-               INNER JOIN course ON course.id = lp_view.c_id
-              WHERE '.implode(' AND ', $where).'
-           GROUP BY lp_view.c_id, course.title
-           ORDER BY course.title ASC',
-            $parameters,
-            $types,
-        );
-        foreach ($rows as &$row) {
-            $row['id'] = (int) $row['id'];
-            $row['learners'] = (int) $row['learners'];
-            $row['learningPaths'] = (int) $row['learningPaths'];
-            $row['progress'] = round((float) $row['progress'], 2);
-            $row['completed'] = (int) $row['completed'];
-        }
-        unset($row);
+        return $this->getSessionExerciseResults($session, $filters, $title, $meta);
+    }
 
-        return $this->result(
-            $filters,
-            $title,
-            \count($rows),
-            [],
-            [
-                ['key' => 'title', 'label' => 'Course', 'type' => 'text'],
-                ['key' => 'learners', 'label' => 'Learners', 'type' => 'number'],
-                ['key' => 'learningPaths', 'label' => 'Learning paths', 'type' => 'number'],
-                ['key' => 'completed', 'label' => 'Completed', 'type' => 'number'],
-                ['key' => 'progress', 'label' => 'Progress', 'type' => 'percent'],
-            ],
-            \array_slice($rows, $filters['offset'], $filters['itemsPerPage']),
-            [],
-            $meta,
-        );
+    /**
+     * A row for each user of the session, with his average score and attempts in each course, and a last one with the
+     * averages of the courses.
+     *
+     * @param array<string, mixed> $filters
+     * @param array<string, mixed> $meta
+     *
+     * @return array<string, mixed>
+     */
+    private function getSessionExerciseResults(Session $session, array $filters, string $title, array $meta): array
+    {
+        $columns = [['key' => 'user', 'label' => 'User', 'type' => 'text']];
+        $scores = [];
+        foreach (SessionManager::get_course_list_by_session_id((int) $session->getId()) as $sessionCourse) {
+            $course = $this->courseRepository->find((int) $sessionCourse['real_id']);
+            if (null === $course) {
+                continue;
+            }
+            $key = 'course'.$course->getId();
+            $columns[] = ['key' => $key, 'label' => 'Average score', 'prefix' => (string) $course->getTitle(), 'type' => 'text'];
+            $scores[$key] = $this->learningPathExerciseResults->getScoresByUser($course, $session);
+        }
+        $columns[] = ['key' => 'averageScore', 'label' => 'Average score', 'type' => 'text'];
+        $columns[] = ['key' => 'lastAccess', 'label' => 'Last connexion date', 'type' => 'date-status'];
+
+        $rows = [];
+        $courseScores = array_fill_keys(array_keys($scores), []);
+        $averages = [];
+        // A user of several access URLs comes once for each one.
+        foreach (array_column(SessionManager::get_users_by_session((int) $session->getId()), null, 'user_id') as $userId => $user) {
+            $row = ['id' => (int) $userId, 'user' => trim($user['firstname'].' '.$user['lastname'])];
+            $userScores = [];
+            foreach ($scores as $key => $scoresByUser) {
+                $result = $scoresByUser[(int) $userId] ?? null;
+                $row[$key] = null === $result ? null : $result['score'].'% ('.$result['attempts'].' '.get_lang('Attempts').')';
+                if (null !== $result) {
+                    $userScores[] = $courseScores[$key][] = $result['score'];
+                }
+            }
+            $row['averageScore'] = null;
+            if ([] !== $userScores) {
+                $averages[] = $userAverage = round(array_sum($userScores) / \count($userScores), 2);
+                $row['averageScore'] = $userAverage.'%';
+            }
+            $rows[] = $row;
+        }
+
+        $pageRows = \array_slice($rows, $filters['offset'], $filters['itemsPerPage']);
+        if ([] !== $pageRows) {
+            $lastLogins = $this->connection->fetchAllKeyValue(
+                'SELECT login_user_id, MAX(login_date) FROM track_e_login WHERE login_user_id IN (:userIds) GROUP BY login_user_id',
+                ['userIds' => array_column($pageRows, 'id')],
+                ['userIds' => ArrayParameterType::INTEGER]
+            );
+            foreach ($pageRows as &$row) {
+                $row['lastAccess'] = api_get_local_time($lastLogins[$row['id']] ?? null, null, null, true);
+            }
+            unset($row);
+
+            $average = static fn (array $values): float => round(array_sum($values) / \count($values), 2);
+            $pageRows[] = [
+                'id' => 'average',
+                'user' => get_lang('Average score'),
+                ...array_map(static fn (array $values): string => [] === $values ? '0%' : $average($values).'%', $courseScores),
+                'averageScore' => [] === $averages ? null : $average($averages).'%',
+                'lastAccess' => null,
+                'isSummary' => true,
+            ];
+        }
+
+        return $this->result($filters, $title, \count($rows), [], $columns, $pageRows, [], $meta);
     }
 
     /**

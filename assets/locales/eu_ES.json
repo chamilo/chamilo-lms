@@ -6730,5 +6730,12 @@
     "Learners with at least one course access during the last 7 days.": "Azken 7 egunetan gutxienez ikastaro batera sartu diren ikasleak.",
     "Learners with at least one course access during the last 30 days.": "Azken 30 egunetan gutxienez ikastaro batera sartu diren ikasleak.",
     "Learners without course access since {0}.": "{0}-(e)tik aurrera ikastaroetara sartu ez diren ikasleak.",
-    "Course tools/resources used since {0}.": "{0}-(e)tik aurrera erabilitako ikastaro-tresnak/baliabideak."
+    "Course tools/resources used since {0}.": "{0}-(e)tik aurrera erabilitako ikastaro-tresnak/baliabideak.",
+    "Learner score average is calculated bases on all learning paths and all attempts": "Ikaslearen batez besteko puntuazioa ikaskuntza ibilbide guztiak eta saio guztiak kontuan hartuz kalkulatzen da",
+    "These questions have been taken from the learning paths": "Galdera hauek ikaskuntza ibilbide hauetatik hartu dira",
+    "All learners attempts are considered": "Ikasleen saio guztiak hartzen dira kontuan",
+    "Quantity": "Kantitatea",
+    "Last connexion date": "Azken konexioaren data",
+    "Pass minimum {0}": "Gainditzeko gutxienekoa: {0}",
+    "Filtering with score {0}": "Iragazten, {0} puntuazioarekin"
 }

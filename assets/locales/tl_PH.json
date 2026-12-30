@@ -6730,5 +6730,12 @@
     "Learners with at least one course access during the last 7 days.": "Mga mag-aaral na may hindi bababa sa isang pag-access sa kurso sa huling 7 araw.",
     "Learners with at least one course access during the last 30 days.": "Mga mag-aaral na may hindi bababa sa isang pag-access sa kurso sa huling 30 araw.",
     "Learners without course access since {0}.": "Mga mag-aaral na walang pag-access sa kurso mula noong {0}.",
-    "Course tools/resources used since {0}.": "Mga course tools/resources na ginamit mula noong {0}."
+    "Course tools/resources used since {0}.": "Mga course tools/resources na ginamit mula noong {0}.",
+    "Learner score average is calculated bases on all learning paths and all attempts": "Ang average na score ng mag-aaral ay tinatasa batay sa lahat ng mga learning path at lahat ng mga pagtatangka",
+    "These questions have been taken from the learning paths": "Ang mga katanungang ito ay kinuha mula sa mga landas ng pag-aaral",
+    "All learners attempts are considered": "Isinasaalang-alang ang lahat ng mga pagsubok ng mga mag-aaral",
+    "Quantity": "Dami",
+    "Last connexion date": "Huling petsa ng koneksyon",
+    "Pass minimum {0}": "Pasado sa minimum na {0}",
+    "Filtering with score {0}": "Sinasala ang may score na {0}"
 }

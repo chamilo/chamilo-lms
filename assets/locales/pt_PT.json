@@ -6730,5 +6730,12 @@
     "Learners with at least one course access during the last 7 days.": "Formandos com pelo menos um acesso ao curso nos \u00faltimos 7 dias.",
     "Learners with at least one course access during the last 30 days.": "Formandos com pelo menos um acesso ao curso nos \u00faltimos 30 dias.",
     "Learners without course access since {0}.": "Formandos sem acesso ao curso desde {0}.",
-    "Course tools/resources used since {0}.": "Ferramentas/recursos do curso utilizados desde {0}."
+    "Course tools/resources used since {0}.": "Ferramentas/recursos do curso utilizados desde {0}.",
+    "Learner score average is calculated bases on all learning paths and all attempts": "A pontua\u00e7\u00e3o m\u00e9dia do aluno \u00e9 calculada com base em todas as Rotas de Aprendizagem e todas as tentativas",
+    "These questions have been taken from the learning paths": "Estas quest\u00f5es foram selecionadas das Rotas de Aprendizagem",
+    "All learners attempts are considered": "Todas as tentativas dos alunos s\u00e3o consideradas",
+    "Quantity": "Quantidade",
+    "Last connexion date": "Data da \u00faltima entrada",
+    "Pass minimum {0}": "Aprovado com um m\u00ednimo de {0}",
+    "Filtering with score {0}": "Filtrando com pontua\u00e7\u00e3o {0}"
 }

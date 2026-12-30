@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Controller;
 
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\GradebookCategory;
 use Chamilo\CoreBundle\Repository\GradeBookCategoryRepository;
 use Chamilo\CoreBundle\Security\Authorization\Voter\CourseVoter;
+use Chamilo\CoreBundle\Security\Authorization\Voter\GradebookCategoryVoter;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -42,18 +44,18 @@ class GradebookController extends AbstractController
 
         $this->denyAccessUnlessGranted(CourseVoter::VIEW, $course);
 
-        // Ensure the default category exists
-        $this->gradeBookCategoryRepository->createDefaultCategory($courseId, $sessionId);
-
-        // Fetch categories using the repository
-        $categories = $this->gradeBookCategoryRepository->getCategoriesForCourse($courseId, $sessionId);
+        // CourseVoter reads the session from the context of the request, not from the sessionId parameter.
+        $categories = array_filter(
+            $this->gradeBookCategoryRepository->getCategoriesForCourse($courseId, $sessionId),
+            fn (GradebookCategory $category): bool => $this->isGranted(GradebookCategoryVoter::VIEW, $category)
+        );
 
         // Format the response
         $formatted = array_map(fn ($category) => [
             'id' => $category->getId(),
             'title' => $category->getTitle(),
             'parentId' => $category->getParent()?->getId(),
-        ], $categories);
+        ], array_values($categories));
 
         return new JsonResponse($formatted);
     }

@@ -1,15 +1,15 @@
 name: Install PHP from packages.sury.org
 description: >
   Installs PHP with the extensions that Chamilo needs from packages.sury.org, and makes it the default of the
-  command line. Composer comes with the runner. Used by database_beta.yml; playwright.yml has its own setup
-  (setup-chamilo-playwright), which also installs Apache.
+  command line. Composer comes with the runner. Used by all the workflows that need PHP, except playwright.yml, which
+  has its own setup (setup-chamilo-playwright) with Apache.
 
 inputs:
   php-version:
     description: PHP version to install, as in the package names of packages.sury.org (8.3, 8.4...).
     required: true
   packages:
-    description: Suffixes of the additional packages to install, separated by spaces (dev, sqlsrv...).
+    description: Suffixes of the additional packages to install, separated by spaces (dev, sqlite3, sqlsrv...).
     default: ''
 
 runs:

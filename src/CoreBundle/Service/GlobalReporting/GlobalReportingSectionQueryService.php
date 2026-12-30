@@ -160,6 +160,10 @@ final readonly class GlobalReportingSectionQueryService
             throw new BadRequestHttpException('Unsupported global reporting section.');
         }
 
+        if ('learners' === $section && empty($filters['itemsPerPage'])) {
+            $filters['itemsPerPage'] = $this->getSettingValue($context, 'my_space_users_items_per_page');
+        }
+
         $filters = $this->normalizeFilters($filters, $forExport);
         $this->assertSectionAccess($context, $section);
 
@@ -796,7 +800,13 @@ final readonly class GlobalReportingSectionQueryService
                           FROM track_e_login login
                          WHERE login.login_user_id = usr.id
                            AND (login.access_url_id = :loginUrlId OR login.access_url_id IS NULL)
-                    ), 0) AS timeSeconds
+                    ), 0) AS timeSeconds,
+                    (
+                        SELECT MIN(login.login_date)
+                          FROM track_e_login login
+                         WHERE login.login_user_id = usr.id
+                           AND (login.access_url_id = :loginUrlId OR login.access_url_id IS NULL)
+                    ) AS firstLogin
                FROM user usr
               WHERE '.implode(' AND ', $where).'
            ORDER BY '.$sort.' '.$direction.', usr.id ASC
@@ -815,6 +825,10 @@ final readonly class GlobalReportingSectionQueryService
             ],
         );
 
+        // Only the list of learners offers to edit them, as my_space/user_edit.php does.
+        $editableUserIds = self::USER_STATUS_STUDENT === $status
+            ? $this->editableUserIds($context, array_map('intval', array_column($rows, 'id')))
+            : [];
         foreach ($rows as &$row) {
             $row['id'] = (int) $row['id'];
             $row['status'] = $this->statusLabel((int) $row['status']);
@@ -822,6 +836,9 @@ final readonly class GlobalReportingSectionQueryService
             $row['courseCount'] = (int) $row['courseCount'];
             $row['sessionCount'] = (int) $row['sessionCount'];
             $row['timeSeconds'] = (int) $row['timeSeconds'];
+            $row['editUrl'] = \in_array($row['id'], $editableUserIds, true)
+                ? '/main/my_space/user_edit.php?user_id='.$row['id']
+                : null;
         }
         unset($row);
         if (!$context->showEmailAddresses) {
@@ -844,6 +861,43 @@ final readonly class GlobalReportingSectionQueryService
     }
 
     /**
+     * @param int[] $userIds
+     *
+     * @return int[]
+     */
+    private function editableUserIds(GlobalReportingContext $context, array $userIds): array
+    {
+        if ([] === $userIds || $context->isAdministrator) {
+            return $userIds;
+        }
+        if (!$context->isHumanResourcesManager) {
+            return [];
+        }
+        // The list only has the learners of their sessions and the followed ones, and user_edit.php accepts them all.
+        if ($context->humanResourcesCanAccessAllSessionContent) {
+            return $userIds;
+        }
+
+        return array_map('intval', $this->connection->fetchFirstColumn(
+            'SELECT user_id
+               FROM user_rel_user
+              WHERE friend_user_id = :managerId
+                AND relation_type = :relationType
+                AND user_id IN (:userIds)',
+            [
+                'managerId' => $context->currentUserId(),
+                'relationType' => UserRelUser::USER_RELATION_TYPE_HRM,
+                'userIds' => $userIds,
+            ],
+            [
+                'managerId' => Types::INTEGER,
+                'relationType' => Types::INTEGER,
+                'userIds' => ArrayParameterType::INTEGER,
+            ],
+        ));
+    }
+
+    /**
      * @return array<int, array<string, string|bool>>
      */
     private function userColumns(bool $showDetails, bool $showEmailAddresses = false): array
@@ -858,6 +912,7 @@ final readonly class GlobalReportingSectionQueryService
             ['key' => 'courseCount', 'label' => 'Courses', 'type' => 'number', 'sortable' => true],
             ['key' => 'sessionCount', 'label' => 'Sessions', 'type' => 'number', 'sortable' => true],
             ['key' => 'timeSeconds', 'label' => 'Time', 'type' => 'duration'],
+            ['key' => 'firstLogin', 'label' => 'First login in platform', 'type' => 'datetime'],
             ['key' => 'lastLogin', 'label' => 'Latest access', 'type' => 'datetime', 'sortable' => true],
         ];
 
@@ -2983,7 +3038,7 @@ final readonly class GlobalReportingSectionQueryService
             [],
             [
                 'user' => $this->nameConventionHelper->getPersonName($learner),
-                'course' => $course->getTitle(),
+                'course' => $course->getTitle().' ('.$course->getCode().')',
                 'startDate' => $start->format('Y-m-d'),
                 'endDate' => $end->format('Y-m-d'),
                 'mode' => $byMonth ? 'month' : 'day',
@@ -3616,6 +3671,7 @@ final readonly class GlobalReportingSectionQueryService
         $courseIds = $this->getTrackedCourseIds($context, $filters, $sessionId);
         $title = $sessionId > 0 ? 'Courses in this session' : 'Your courses';
         $columns = $this->trackedCourseColumns();
+        $importUsersUrl = $this->getSessionUsersImportUrl($context, $sessionId);
 
         if ([] === $courseIds) {
             return $this->result(
@@ -3632,6 +3688,7 @@ final readonly class GlobalReportingSectionQueryService
                     'canExportCsv' => false,
                     'canExportXlsx' => false,
                     'sessionId' => $sessionId,
+                    'importUsersUrl' => $importUsersUrl,
                 ],
             );
         }
@@ -3747,8 +3804,25 @@ final readonly class GlobalReportingSectionQueryService
                 'canExportCsv' => false,
                 'canExportXlsx' => false,
                 'sessionId' => $sessionId,
+                'importUsersUrl' => $importUsersUrl,
             ],
         );
+    }
+
+    /**
+     * The general coach of a session may import users into it when session.add_users_by_coach is on.
+     */
+    private function getSessionUsersImportUrl(GlobalReportingContext $context, int $sessionId): ?string
+    {
+        if ($sessionId <= 0 || !$context->addUsersByCoach || $context->isAdministrator) {
+            return null;
+        }
+
+        $session = $this->sessionRepository->find($sessionId);
+
+        return $session instanceof Session && $session->hasUserAsGeneralCoach($context->currentUser)
+            ? '/main/my_space/user_import.php?'.http_build_query(['id_session' => $sessionId, 'action' => 'export', 'type' => 'xml'])
+            : null;
     }
 
     /**

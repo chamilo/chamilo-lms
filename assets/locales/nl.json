@@ -6744,5 +6744,8 @@
     "Attestation of attendance": "Bewijs van deelname",
     "Message tracking": "Berichten volgen",
     "Messages exchange between {0} and {1}": "Berichtenuitwisseling tussen {0} en {1}",
-    "Learnpath details": "Details van het leerpad"
+    "Learnpath details": "Details van het leerpad",
+    "Test result": "Testresultaat",
+    "Certificate of achievement per learning path": "Certificate of achievement per learning path",
+    "Export LP Quiz results": "Exporteer LP Quizresultaten"
 }

@@ -6744,5 +6744,8 @@
     "Attestation of attendance": "Sijil kehadiran",
     "Message tracking": "Jejak mesej",
     "Messages exchange between {0} and {1}": "Pertukaran mesej antara {0} dan {1}",
-    "Learnpath details": "Butiran laluan pembelajaran"
+    "Learnpath details": "Butiran laluan pembelajaran",
+    "Test result": "Keputusan ujian",
+    "Certificate of achievement per learning path": "Sijil pencapaian setiap laluan pembelajaran",
+    "Export LP Quiz results": "Eksport keputusan Kuiz LP"
 }

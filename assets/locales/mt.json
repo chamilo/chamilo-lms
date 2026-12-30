@@ -6744,5 +6744,8 @@
     "Attestation of attendance": "Attestazzjoni ta' attendenza",
     "Message tracking": "Tra\u010b\u010bar tal-messa\u0121\u0121i",
     "Messages exchange between {0} and {1}": "Skambju ta' messa\u0121\u0121i bejn {0} u {1}",
-    "Learnpath details": "Dettalji tal-mog\u0127dija ta\u2019 tag\u0127lim"
+    "Learnpath details": "Dettalji tal-mog\u0127dija ta\u2019 tag\u0127lim",
+    "Test result": "Ri\u017cultat tat-test",
+    "Certificate of achievement per learning path": "\u010aertifikat ta' kisba g\u0127al kull mog\u0127dija ta' tag\u0127lim",
+    "Export LP Quiz results": "Esporta ri\u017cultati tal-kwizz tal-mog\u0127dija ta' tag\u0127lim"
 }

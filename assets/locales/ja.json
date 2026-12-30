@@ -6744,5 +6744,8 @@
     "Attestation of attendance": "\u51fa\u5e2d\u8a3c\u660e\u66f8",
     "Message tracking": "\u30e1\u30c3\u30bb\u30fc\u30b8\u8ffd\u8de1",
     "Messages exchange between {0} and {1}": "{0} \u3068 {1} \u9593\u306e\u30e1\u30c3\u30bb\u30fc\u30b8\u4ea4\u63db",
-    "Learnpath details": "\u5b66\u7fd2\u30d1\u30b9\u8a73\u7d30"
+    "Learnpath details": "\u5b66\u7fd2\u30d1\u30b9\u8a73\u7d30",
+    "Test result": "\u30c6\u30b9\u30c8\u7d50\u679c",
+    "Certificate of achievement per learning path": "\u30e9\u30fc\u30cb\u30f3\u30b0\u30d1\u30b9\u3054\u3068\u306e\u9054\u6210\u8a3c\u660e\u66f8",
+    "Export LP Quiz results": "LP \u30af\u30a4\u30ba\u7d50\u679c\u3092\u30a8\u30af\u30b9\u30dd\u30fc\u30c8"
 }

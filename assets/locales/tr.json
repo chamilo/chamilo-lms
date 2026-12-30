@@ -6744,5 +6744,8 @@
     "Attestation of attendance": "Kat\u0131l\u0131m belgesi",
     "Message tracking": "Mesaj izleme",
     "Messages exchange between {0} and {1}": "{0} ve {1} aras\u0131ndaki mesaj al\u0131\u015fveri\u015fi",
-    "Learnpath details": "\u00d6\u011frenme yolu detaylar\u0131"
+    "Learnpath details": "\u00d6\u011frenme yolu detaylar\u0131",
+    "Test result": "Test sonucu",
+    "Certificate of achievement per learning path": "\u00d6\u011frenme yolu ba\u015f\u0131na ba\u015far\u0131 sertifikas\u0131",
+    "Export LP Quiz results": "LP Test sonu\u00e7lar\u0131n\u0131 d\u0131\u015fa aktar"
 }

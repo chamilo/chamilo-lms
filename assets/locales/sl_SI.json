@@ -6744,5 +6744,8 @@
     "Attestation of attendance": "Potrjevanje udele\u017ebe",
     "Message tracking": "Sledenje sporo\u010dil",
     "Messages exchange between {0} and {1}": "Izmenjava sporo\u010dil med {0} in {1}",
-    "Learnpath details": "Podrobnosti u\u010dne poti"
+    "Learnpath details": "Podrobnosti u\u010dne poti",
+    "Test result": "Rezultat testa",
+    "Certificate of achievement per learning path": "Potrdilo o dose\u017eku na u\u010dno pot",
+    "Export LP Quiz results": "Izvozi rezultate kviza/testa u\u010dne poti"
 }

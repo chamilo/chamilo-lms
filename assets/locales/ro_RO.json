@@ -6744,5 +6744,8 @@
     "Attestation of attendance": "Atestat de prezen\u021b\u0103",
     "Message tracking": "Urm\u0103rirea mesajelor",
     "Messages exchange between {0} and {1}": "Schimb de mesaje \u00eentre {0} \u0219i {1}",
-    "Learnpath details": "Detaliile cursului"
+    "Learnpath details": "Detaliile cursului",
+    "Test result": "Rezultat test",
+    "Certificate of achievement per learning path": "Certificat de realizare pe parcurs de \u00eenv\u0103\u021bare",
+    "Export LP Quiz results": "Export\u0103 rezultatele Quiz LP"
 }

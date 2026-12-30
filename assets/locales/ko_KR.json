@@ -6744,5 +6744,8 @@
     "Attestation of attendance": "\ucd9c\uc11d \uc99d\uba85\uc11c",
     "Message tracking": "\uba54\uc2dc\uc9c0 \ucd94\uc801",
     "Messages exchange between {0} and {1}": "{0}\uc640 {1} \uac04 \uba54\uc2dc\uc9c0 \uad50\ud658",
-    "Learnpath details": "\ud559\uc2b5 \uacbd\ub85c \uc0c1\uc138 \uc815\ubcf4"
+    "Learnpath details": "\ud559\uc2b5 \uacbd\ub85c \uc0c1\uc138 \uc815\ubcf4",
+    "Test result": "\ud14c\uc2a4\ud2b8 \uacb0\uacfc",
+    "Certificate of achievement per learning path": "\ud559\uc2b5 \uacbd\ub85c\ubcc4 \uc131\ucde8 \uc99d\uba85\uc11c",
+    "Export LP Quiz results": "LP \ud034\uc988 \uacb0\uacfc \ub0b4\ubcf4\ub0b4\uae30"
 }

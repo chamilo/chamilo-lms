@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle\Service;
 
+use Chamilo\CoreBundle\Entity\UserRelUser;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Service\GlobalReporting\GlobalReportingContext;
 use Chamilo\CoreBundle\Service\GlobalReporting\GlobalReportingSectionQueryService;
@@ -378,8 +379,14 @@ final class GlobalReportingSectionListsTest extends KernelTestCase
         $this->courseVisit($a, 1, '2001-01-01 10:00:00', '2001-01-01 10:10:00');
         $this->courseVisit($a, 1, '2001-01-02 10:00:00', '2001-01-02 10:00:30');
         $this->courseVisit($a, 1, '2001-01-03 10:00:00', null);
-        $this->lpView($a, 1, 50);
-        $this->lpView($a, 1, 100);
+        // The progress is the average of the learning paths of the course: all of them, for the first learner.
+        $learningPaths = $this->courseLearningPaths(1);
+        foreach ($learningPaths as $index => $learningPath) {
+            $this->lpView($a, 1, 100, 0, $learningPath);
+            if (0 === $index) {
+                $this->lpView($b, 1, 40, 0, $learningPath);
+            }
+        }
         $this->certificate($this->category(1), $a, '2001-01-05 10:00:00');
 
         $result = $this->section($this->admin(), 'company', ['itemsPerPage' => 100]);
@@ -389,16 +396,125 @@ final class GlobalReportingSectionListsTest extends KernelTestCase
         $byId = array_column($rows, null, 'id');
         $this->assertSame(['1-'.$a, '1-'.$b, '2-'.$a], array_column($rows, 'id'), 'ids are course-user, ordered by course then name');
         $this->assertSame(630, $byId['1-'.$a]['timeSeconds'], '10m + 30s, the open visit counts for zero');
-        $this->assertSame(75.0, $byId['1-'.$a]['progress']);
-        $this->assertSame(1, $byId['1-'.$a]['completedLearningPaths']);
+        $this->assertSame(100, $byId['1-'.$a]['progress']);
+        $this->assertSame('Yes', $byId['1-'.$a]['completedLearningPaths']);
+        $this->assertSame((int) round(40 / \count($learningPaths), 1), $byId['1-'.$b]['progress']);
+        $this->assertSame('No', $byId['1-'.$b]['completedLearningPaths']);
         $this->assertSame('Yes', $byId['1-'.$a]['certificate']);
         $this->assertSame('No', $byId['2-'.$a]['certificate']);
         $this->assertSame(0, $byId['1-'.$b]['timeSeconds']);
-        $this->assertSame(0.0, $byId['1-'.$b]['progress']);
+        $this->assertSame(0, $byId['2-'.$a]['progress']);
+        $this->assertNotContains('group', array_column($result['columns'], 'key'), 'only for the student bosses');
         $this->assertSame('Firstr2y3 Lastr2y3', $byId['1-'.$a]['user']);
         $this->assertArrayNotHasKey('email', $byId['1-'.$a], 'e-mail addresses are hidden by default');
         $this->assertSame('Corporate report', $result['title']);
         $this->assertSame($result['total'], $result['summary'][0]['value']);
+    }
+
+    /**
+     * As in the former page, the administrators and the student bosses also get the courses followed in a session,
+     * with the time spent there; a human resources manager gets the direct ones.
+     */
+    public function testCompanyReportListsTheCoursesOfTheSessionsApart(): void
+    {
+        $boss = $this->rawUser('r2z0', self::BOSS);
+        $a = $this->rawUser('r2z1');
+        $this->userRel($a, $boss, self::REL_BOSS);
+        $this->courseUser($a, 1);
+        $this->conn()->insert('session', ['title' => 'r2z', 'nbr_courses' => 1, 'nbr_users' => 1, 'nbr_classes' => 0, 'visibility' => 1, 'status' => 0]);
+        $session = (int) $this->conn()->lastInsertId();
+        $this->conn()->insert('access_url_rel_session', ['access_url_id' => 1, 'session_id' => $session]);
+        $this->conn()->insert('session_rel_course_rel_user', ['session_id' => $session, 'c_id' => 1, 'user_id' => $a, 'status' => 0, 'visibility' => 1, 'legal_agreement' => 0, 'progress' => 0]);
+        $this->courseVisit($a, 1, '2001-01-01 10:00:00', '2001-01-01 10:10:00');
+        $this->conn()->executeStatement('UPDATE track_e_course_access SET session_id = ? WHERE user_id = ?', [$session, $a]);
+        $this->courseVisit($a, 1, '2001-01-02 10:00:00', '2001-01-02 10:01:00');
+        $group = $this->socialGroup('r2z group');
+        $this->conn()->insert('usergroup_rel_user', ['user_id' => $a, 'usergroup_id' => $group, 'relation_type' => 2]);
+        $this->certificate($this->category(1), $a, '2001-01-05 10:00:00');
+
+        $title = (string) $this->conn()->fetchOne('SELECT title FROM course WHERE id = 1');
+        $result = $this->section($this->ctx($boss, ['boss' => true]), 'company');
+        $this->assertSame(['1-'.$a, '1-'.$a.'-'.$session], array_column($result['items'], 'id'));
+        $this->assertSame([$title, $title.' (r2z)'], array_column($result['items'], 'course'));
+        $this->assertSame([60, 600], array_column($result['items'], 'timeSeconds'));
+        $this->assertSame(['Yes', 'No'], array_column($result['items'], 'certificate'), 'the certificate is of the course, not of the session');
+        $this->assertSame(['r2z group', 'r2z group'], array_column($result['items'], 'group'));
+        $this->assertCount(2, $this->companyRowsOf($this->section($this->admin(), 'company', ['itemsPerPage' => 100]), [$a]));
+        $this->assertSame(2, $this->section($this->ctx($boss, ['boss' => true]), 'company-summary')['items'][0]['subscriptions']);
+
+        $manager = $this->rawUser('r2z2', self::HR);
+        $this->userRel($a, $manager, UserRelUser::USER_RELATION_TYPE_HRM);
+        $this->assertSame(['1-'.$a], array_column($this->section($this->ctx($manager, ['hr' => true]), 'company')['items'], 'id'));
+    }
+
+    public function testCompanyReportsShowAndFilterTheUserFieldsThatAreFilters(): void
+    {
+        $boss = $this->rawUser('r2f0', self::BOSS);
+        $fields = [];
+        foreach (['ruc' => 1, 'r2_city' => 1, 'r2_hidden' => 0] as $variable => $isFilter) {
+            $this->conn()->insert('extra_field', [
+                'item_type' => 1, 'value_type' => 1, 'variable' => $variable, 'display_text' => 'Text '.$variable, 'field_order' => 1, 'visible_to_self' => 1,
+                'visible_to_others' => 0, 'changeable' => 0, 'filter' => $isFilter, 'created_at' => '2020-01-01 00:00:00', 'auto_remove' => 0,
+            ]);
+            $fields[$variable] = (int) $this->conn()->lastInsertId();
+        }
+        $users = [];
+        foreach (['a' => ['R2 Acme', 'Lima'], 'b' => ['R2 Acme', 'Cusco']] as $tag => [$company, $city]) {
+            $users[$tag] = $this->rawUser('r2f'.$tag);
+            $this->userRel($users[$tag], $boss, self::REL_BOSS);
+            $this->courseUser($users[$tag], 1);
+            foreach (['ruc' => $company, 'r2_city' => $city, 'r2_hidden' => 'secret'] as $variable => $value) {
+                $this->conn()->insert('extra_field_values', [
+                    'field_id' => $fields[$variable], 'field_value' => $value, 'item_id' => $users[$tag],
+                    'created_at' => '2020-01-01 00:00:00', 'updated_at' => '2020-01-01 00:00:00',
+                ]);
+            }
+        }
+        $context = $this->ctx($boss, ['boss' => true]);
+
+        $result = $this->section($context, 'company');
+        $this->assertSame(['Lima', 'Cusco'], array_column($result['items'], 'extra_r2_city'));
+        $this->assertSame(['R2 Acme', 'R2 Acme'], array_column($result['items'], 'extra_ruc'));
+        $columns = array_column($result['columns'], 'label', 'key');
+        $this->assertSame('Text r2_city', $columns['extra_r2_city']);
+        $this->assertArrayNotHasKey('extra_r2_hidden', $columns);
+        $this->assertContains('extra_r2_city', array_column($result['meta']['userFieldFilters'], 'key'));
+
+        $filtered = $this->section($context, 'company', ['extra_r2_city' => ' lim ', 'extra_r2_hidden' => 'nothing']);
+        $this->assertSame([$users['a']], array_column($filtered['items'], 'userId'), 'a field that is not a filter is ignored');
+        $this->assertSame(1, $filtered['total']);
+        $this->assertSame([], $this->section($context, 'company', ['extra_r2_city' => 'Lima', 'extra_ruc' => 'Other'])['items']);
+
+        $summary = $this->section($context, 'company-summary');
+        $this->assertSame(['R2 Acme'], array_column($summary['items'], 'company'));
+        $this->assertSame('Lima', $summary['items'][0]['extra_r2_city'], 'the first value of the company');
+        $this->assertNotContains('extra_ruc', array_column($summary['columns'], 'key'));
+        $this->assertSame(1, $this->section($context, 'company-summary', ['extra_r2_city' => 'Cusco'])['items'][0]['users']);
+    }
+
+    /**
+     * @return int[]
+     */
+    private function courseLearningPaths(int $courseId): array
+    {
+        $ids = $this->conn()->fetchFirstColumn(
+            'SELECT DISTINCT lp.iid FROM c_lp lp INNER JOIN resource_link link ON link.resource_node_id = lp.resource_node_id
+              WHERE link.c_id = ? AND link.session_id IS NULL AND link.deleted_at IS NULL AND link.visibility = 2',
+            [$courseId]
+        );
+        $this->assertNotSame([], $ids, 'the course of the fixtures needs a learning path');
+
+        return array_map('intval', $ids);
+    }
+
+    private function socialGroup(string $title): int
+    {
+        $this->conn()->insert('usergroup', [
+            'title' => $title, 'description' => '', 'group_type' => 1, 'visibility' => 1, 'allow_members_leave_group' => 1, 'author_id' => 1,
+            'created_at' => '2020-01-01 00:00:00', 'updated_at' => '2020-01-01 00:00:00',
+        ]);
+
+        return (int) $this->conn()->lastInsertId();
     }
 
     public function testCompanyReportShowsEmailAddressesWhenThePlatformAllowsIt(): void

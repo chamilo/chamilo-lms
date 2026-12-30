@@ -58,6 +58,28 @@ final class CCalendarEventClosedCourseApiTest extends AbstractApiTest
         $this->assertSame(['CecCoached'], $this->visibleTitles($user));
     }
 
+    /**
+     * An event sent to one user stays with them in a Closed course, but not in a hidden one.
+     */
+    public function testAHiddenCourseTakesBackTheEventsSentToAUser(): void
+    {
+        $course = $this->createCourse('CEC hidden');
+        $course->setVisibility(Course::REGISTERED);
+        $learner = $this->createUser('cec_hidden_learner');
+        $course->addUserAsStudent($learner);
+        $event = $this->createEvent('CecToUser', $course);
+        foreach ($event->getResourceNode()->getResourceLinks() as $link) {
+            $link->setUser($learner);
+        }
+        $this->getEntityManager()->flush();
+
+        $this->setVisibility($course, Course::CLOSED);
+        $this->assertSame(['CecToUser'], $this->visibleTitles($learner));
+
+        $this->setVisibility($course, Course::HIDDEN);
+        $this->assertSame([], $this->visibleTitles($learner));
+    }
+
     private function createEvent(string $title, Course $course, ?Session $session = null): CCalendarEvent
     {
         $event = (new CCalendarEvent())

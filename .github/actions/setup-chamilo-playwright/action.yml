@@ -73,7 +73,7 @@ runs:
           with:
               php-version: ${{ inputs.php-version }}
               extensions: bcmath, ctype, curl, dom, gd, iconv, intl, json, ldap, mbstring, pdo_mysql, mysqli, soap, xml, zip${{ inputs.php-version != '8.5' && ', opcache' || '' }}
-              ini-values: post_max_size=256M, max_execution_time=600, memory_limit=4096M, date.timezone=Europe/Paris, opcache.enable=1, opcache.memory_consumption=64M
+              ini-values: post_max_size=256M, max_execution_time=600, memory_limit=4096M, date.timezone=Europe/Paris, opcache.enable=1, opcache.memory_consumption=256
 
       -   name: Get composer cache directory
           id: composer-cache

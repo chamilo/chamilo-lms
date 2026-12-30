@@ -1,4 +1,4 @@
-name: Database beta (SQL Server, Oracle) 🗄️
+name: SQL Server and Oracle (beta support) 🗄️
 
 # Chamilo is developed and supported on MySQL/MariaDB (see playwright.yml and phpunit.yml). SQL Server and Oracle are
 # BETA: the web installer offers them for a new installation, and the platform has been run on them, but plugins and
@@ -29,20 +29,17 @@ name: Database beta (SQL Server, Oracle) 🗄️
 # building pdo_sqlsrv and oci8, and the service container start-up. The first run on GitHub may need adjusting there.
 
 on:
-    push:
-        branches: [ master ]
-        # As in the other workflows: no test reads these files
-        paths-ignore:
-            - '**/*.md'
-            - 'public/documentation/**'
-            - '.claude/**'
-            - '.agents/**'
+    # Every night on master instead of on every push: a run takes about 45 minutes of runner time, and few commits
+    # touch the installer or the database layer. The pull requests that do are tested below.
+    schedule:
+        - cron: '23 2 * * *'
     pull_request:
         # 'closed' only cancels the runs of the pull request, see 'concurrency' below
         types: [ opened, synchronize, reopened, closed ]
         paths:
             - '.github/workflows/database_beta.yml'
             - '.github/ci-router.php'
+            - 'config/packages/doctrine.yaml'
             - 'src/CoreBundle/Doctrine/**'
             - 'src/CoreBundle/Installer/**'
             - 'src/CoreBundle/Session/**'
@@ -58,9 +55,8 @@ on:
 permissions:
     contents: read
 
-# Cancel a still-running job when a newer commit lands on the same branch.
-# On master, a run that has started always finishes, but only the newest waiting run
-# is kept: GitHub cancels the older ones, so some commits there get no result.
+# Cancel a still-running job when a newer commit lands on the same pull request.
+# On master (nightly or started by hand), a run that has started always finishes.
 # When a pull request is merged or closed, its 'closed' event starts a run in the same group, which cancels the others.
 # The jobs of that run are skipped, so it needs no runner. The group uses the number of the pull request because two
 # forks can use the same branch name, and the event name because the ref of a merged pull request can be master.

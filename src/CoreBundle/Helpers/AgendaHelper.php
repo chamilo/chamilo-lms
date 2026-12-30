@@ -117,6 +117,12 @@ readonly class AgendaHelper
         }
 
         foreach ($resourceNode->getResourceLinks() as $link) {
+            // Nobody gets the events of a hidden course, not even the ones sent to them.
+            $course = $link->getCourse();
+            if (true === $course?->isHidden()) {
+                continue;
+            }
+
             $linkUser = $link->getUser();
             if (null !== $linkUser) {
                 if ($linkUser->getId() === $user->getId()) {
@@ -126,7 +132,6 @@ readonly class AgendaHelper
                 continue;
             }
 
-            $course = $link->getCourse();
             if (null === $course) {
                 continue;
             }
@@ -136,7 +141,7 @@ readonly class AgendaHelper
                 ? $session->hasUserAsGeneralCoach($user) || $session->hasCourseCoachInCourse($user, $course)
                 : $course->hasUserAsTeacher($user);
 
-            if ($isTeacher && !$course->isHidden()) {
+            if ($isTeacher) {
                 return true;
             }
 

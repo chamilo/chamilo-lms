@@ -10,6 +10,7 @@ use ApiPlatform\Doctrine\Orm\Extension\QueryCollectionExtensionInterface;
 use ApiPlatform\Doctrine\Orm\Util\QueryNameGeneratorInterface;
 use ApiPlatform\Metadata\Operation;
 use Chamilo\CoreBundle\Entity\AccessUrl;
+use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\Usergroup;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
@@ -168,10 +169,26 @@ final class CCalendarEventExtension implements QueryCollectionExtensionInterface
 
     private function addPersonalCalendarConditions(QueryBuilder $qb, User $user): void
     {
+        $sentToUser = $qb->expr()->andX($qb->expr()->eq('resource_links.user', ':user'));
+
+        // Only the administrators get what a hidden course sent to them, as in AgendaHelper::canViewEvent().
+        if (!$this->security->isGranted('ROLE_ADMIN')) {
+            $sentToUser->add(
+                $qb->expr()->orX(
+                    $qb->expr()->isNull('link_course.id'),
+                    $qb->expr()->neq('link_course.visibility', ':course_hidden')
+                )
+            );
+            $qb
+                ->leftJoin('resource_links.course', 'link_course')
+                ->setParameter('course_hidden', Course::HIDDEN)
+            ;
+        }
+
         $qb
             ->andWhere(
                 $qb->expr()->orX(
-                    $qb->expr()->eq('resource_links.user', ':user'),
+                    $sentToUser,
                     $qb->expr()->eq('node.creator', ':user')
                 )
             )

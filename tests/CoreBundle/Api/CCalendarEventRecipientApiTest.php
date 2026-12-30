@@ -10,6 +10,7 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\AgendaHelper;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CourseBundle\Entity\CCalendarEvent;
 use Chamilo\CourseBundle\Entity\CGroup;
@@ -17,6 +18,7 @@ use Chamilo\CourseBundle\Entity\CGroupRelUser;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 use DateTime;
+use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 
 /**
  * A course event can be sent to the whole course, to one user or to one group (legacy
@@ -69,6 +71,23 @@ final class CCalendarEventRecipientApiTest extends AbstractApiTest
         $this->assertSame([], $this->visibleTitles($ctx['other'], '', 'Cr'));
         $this->assertSame(['CrToUser'], $this->visibleTitles($ctx['member'], '', 'Cr'));
         $this->assertContains('CrEveryone', $this->visibleTitles($ctx['teacher'], '', 'Cr'));
+    }
+
+    /**
+     * Only the administrators enter a hidden course, so it also takes back the events sent to one user.
+     */
+    public function testAHiddenCourseTakesBackTheEventsSentToAUser(): void
+    {
+        $ctx = $this->bootstrapScenario('hidden');
+        $this->assertTrue($this->canViewEvent($ctx['member'], 'CrToUser'));
+
+        $em = $this->getEntityManager();
+        $em->find(Course::class, $ctx['course']->getId())->setVisibility(Course::HIDDEN);
+        $em->flush();
+
+        $this->assertSame([], $this->visibleTitles($ctx['member'], '', 'Cr'));
+        $this->assertFalse($this->canViewEvent($ctx['member'], 'CrToUser'));
+        $this->assertTrue($this->canViewEvent($this->getUser('admin'), 'CrToUser'));
     }
 
     /**
@@ -370,6 +389,21 @@ final class CCalendarEventRecipientApiTest extends AbstractApiTest
         sort($titles);
 
         return array_values($titles);
+    }
+
+    /**
+     * The answer that opens the attachments of the event.
+     */
+    private function canViewEvent(User $user, string $title): bool
+    {
+        $em = $this->getEntityManager();
+        $em->clear();
+        $user = $em->find(User::class, $user->getId());
+        self::getContainer()->get('security.token_storage')->setToken(new UsernamePasswordToken($user, 'main', $user->getRoles()));
+
+        return self::getContainer()->get(AgendaHelper::class)->canViewEvent(
+            $em->getRepository(CCalendarEvent::class)->findOneBy(['title' => $title])
+        );
     }
 
     /**

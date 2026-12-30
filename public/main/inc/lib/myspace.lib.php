@@ -614,7 +614,7 @@ class MySpace
                     $user['UserName'],
                     $user['Password'],
                     $user['OfficialCode'],
-                    api_get_setting('PlatformLanguage'),
+                    api_get_setting('language.platform_language'),
                     $user['PhoneNumber']
                 );
                 $user['added_at_platform'] = 1;

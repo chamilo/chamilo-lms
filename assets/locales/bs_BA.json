@@ -6737,5 +6737,9 @@
     "Quantity": "Koli\u010dina",
     "Last connexion date": "Datum zadnje konekcije",
     "Pass minimum {0}": "Prolazni minimum {0}",
-    "Filtering with score {0}": "Filtriranje sa ocjenom {0}"
+    "Filtering with score {0}": "Filtriranje sa ocjenom {0}",
+    "Hide connection time": "Sakrij vrijeme povezivanja",
+    "Reduced report": "Skriveni izvje\u0161taj",
+    "Certificate of achievement by day": "Certifikat uspjeha po danu",
+    "Attestation of attendance": "Potvrda prisustva"
 }

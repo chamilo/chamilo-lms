@@ -6737,5 +6737,9 @@
     "Quantity": "Dami",
     "Last connexion date": "Huling petsa ng koneksyon",
     "Pass minimum {0}": "Pasado sa minimum na {0}",
-    "Filtering with score {0}": "Sinasala ang may score na {0}"
+    "Filtering with score {0}": "Sinasala ang may score na {0}",
+    "Hide connection time": "Itago ang oras ng koneksyon",
+    "Reduced report": "Binawas na ulat",
+    "Certificate of achievement by day": "Sertipiko ng tagumpay bawat araw",
+    "Attestation of attendance": "Attestation ng pagdalo"
 }

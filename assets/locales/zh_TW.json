@@ -6737,5 +6737,9 @@
     "Quantity": "\u6578\u91cf",
     "Last connexion date": "\u4e0a\u6b21\u9023\u7dda\u65e5\u671f",
     "Pass minimum {0}": "\u53ca\u683c\u6700\u4f4e\u5206 {0}",
-    "Filtering with score {0}": "\u4ee5\u5206\u6578 {0} \u7be9\u9078"
+    "Filtering with score {0}": "\u4ee5\u5206\u6578 {0} \u7be9\u9078",
+    "Hide connection time": "\u96b1\u85cf\u9023\u7dda\u6642\u9593",
+    "Reduced report": "\u7c21\u5316\u5831\u544a",
+    "Certificate of achievement by day": "\u6309\u65e5\u6210\u5c31\u8b49\u66f8",
+    "Attestation of attendance": "\u51fa\u5e2d\u8b49\u660e"
 }

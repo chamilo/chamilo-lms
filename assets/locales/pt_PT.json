@@ -6737,5 +6737,9 @@
     "Quantity": "Quantidade",
     "Last connexion date": "Data da \u00faltima entrada",
     "Pass minimum {0}": "Aprovado com um m\u00ednimo de {0}",
-    "Filtering with score {0}": "Filtrando com pontua\u00e7\u00e3o {0}"
+    "Filtering with score {0}": "Filtrando com pontua\u00e7\u00e3o {0}",
+    "Hide connection time": "Ocultar tempo de conex\u00e3o",
+    "Reduced report": "Relat\u00f3rio reduzido",
+    "Certificate of achievement by day": "Certificado de conquista por dia",
+    "Attestation of attendance": "Atestado de presen\u00e7a"
 }

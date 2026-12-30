@@ -39,6 +39,16 @@ final class MySpaceRedirectsTest extends TestCase
 
         yield ['access_details.php', ['student' => '5', 'cid' => '3', 'from' => '2026-01-01', 'to' => '2026-02-01', 'type' => 'month'], '/reporting/learners/5/courses/3/access-details?startDate=2026-01-01&endDate=2026-02-01&mode=month'];
 
+        yield ['access_details_session.php', ['user_id' => '5'], '/reporting/learners/5/activity-report'];
+
+        yield ['access_details_session.php', ['user_id' => '5', 'cid' => '3', 'course' => 'ABC', 'sid' => '7'], '/reporting/learners/5/activity-report?cid=3&sid=7'];
+
+        yield ['session.php', [], '/reporting/sessions'];
+
+        yield ['session.php', ['action' => 'export_to_pdf', 'session_to_export' => '4', 'student' => '5'], '/api/global-reporting/sessions/4/learner-report.pdf?type=attendance&userId=5'];
+
+        yield ['session.php', ['action' => 'export_to_pdf', 'session_to_export' => '4', 'type' => 'achievement', 'all_students' => '1'], '/api/global-reporting/sessions/4/learner-reports.zip?type=achievement'];
+
         yield ['admin.php', [], '/reporting/admin/administrators'];
 
         yield ['company_reports.php', [], '/reporting/company'];

@@ -157,6 +157,8 @@ final readonly class GlobalReportingSectionQueryService
         private SessionAccessHelper $sessionAccessHelper,
         private TrackingStatsHelper $trackingStatsHelper,
         private LearningPathExerciseResults $learningPathExerciseResults,
+        private LearnerActivityReport $learnerActivityReport,
+        private SessionLearnerReport $sessionLearnerReport,
     ) {}
 
     /**
@@ -1479,6 +1481,12 @@ final readonly class GlobalReportingSectionQueryService
 
         $skills = $this->getLearnerSkills($context, $userId);
         $subscriptionBlocks = $this->getLearnerSubscriptionBlocks($rows, $managedSessionIds);
+        foreach ($subscriptionBlocks as &$block) {
+            $session = $block['sessionId'] > 0 ? $this->sessionRepository->find($block['sessionId']) : null;
+            $block['canExportPdf'] = null !== $session
+                && $this->sessionLearnerReport->canExportLearner($context, $session, $userId);
+        }
+        unset($block);
         $columns = [
             ['key' => 'sessionTitle', 'label' => 'Session', 'type' => 'text'],
             ['key' => 'title', 'label' => 'Course', 'type' => 'text'],
@@ -1551,7 +1559,7 @@ final readonly class GlobalReportingSectionQueryService
                         ]),
                 ],
                 'actions' => [
-                    'accessDetailsUrl' => '/main/my_space/access_details_session.php?user_id='.$userId,
+                    'canViewActivityReport' => $this->learnerActivityReport->canView($context, $userId),
                     'emailUrl' => $context->showEmailAddresses && '' !== (string) $user['email']
                         ? 'mailto:'.(string) $user['email']
                         : null,
@@ -4639,12 +4647,7 @@ final readonly class GlobalReportingSectionQueryService
                 (string) ($row['startDate'] ?? ''),
                 (string) ($row['endDate'] ?? ''),
             ])));
-            $row['achievementPdfUrl'] = '/main/my_space/session.php?'.http_build_query([
-                'action' => 'export_to_pdf',
-                'type' => 'achievement',
-                'session_to_export' => $row['id'],
-                'all_students' => 1,
-            ]);
+            $row['achievementPdfUrl'] = '/api/global-reporting/sessions/'.$row['id'].'/learner-reports.zip?type=achievement';
         }
         unset($row);
 

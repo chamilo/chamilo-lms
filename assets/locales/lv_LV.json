@@ -6737,5 +6737,9 @@
     "Quantity": "Daudzums",
     "Last connexion date": "P\u0113d\u0113jais piesl\u0113g\u0161an\u0101s datums",
     "Pass minimum {0}": "Nok\u0101rtots minimums {0}",
-    "Filtering with score {0}": "Atlas\u012bt ar rezult\u0101tu {0}"
+    "Filtering with score {0}": "Atlas\u012bt ar rezult\u0101tu {0}",
+    "Hide connection time": "Sl\u0113pt savienojuma laiku",
+    "Reduced report": "Sa\u012bsin\u0101ts p\u0101rskats",
+    "Certificate of achievement by day": "Sasniedzam\u012bbas sertifik\u0101ts pa dien\u0101m",
+    "Attestation of attendance": "Apmekl\u0113t\u012bbas apliecin\u0101jums"
 }

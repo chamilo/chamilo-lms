@@ -6737,5 +6737,9 @@
     "Quantity": "Ubungakanani",
     "Last connexion date": "Umhla wokugqibela woqhakambo",
     "Pass minimum {0}": "Phumelela ubuncinci {0}",
-    "Filtering with score {0}": "Uhluzo ngamanqaku {0}"
+    "Filtering with score {0}": "Uhluzo ngamanqaku {0}",
+    "Hide connection time": "Fihla ixesha loqhakambo",
+    "Reduced report": "Ingxelo encitshisiweyo",
+    "Certificate of achievement by day": "Isatifikethi sempepho ngosuku",
+    "Attestation of attendance": "Isatifikethi sokubakho"
 }

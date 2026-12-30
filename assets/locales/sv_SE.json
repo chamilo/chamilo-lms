@@ -6737,5 +6737,9 @@
     "Quantity": "Antal",
     "Last connexion date": "Senaste anslutningsdatum",
     "Pass minimum {0}": "Godk\u00e4nn minimum {0}",
-    "Filtering with score {0}": "Filtrering med po\u00e4ng {0}"
+    "Filtering with score {0}": "Filtrering med po\u00e4ng {0}",
+    "Hide connection time": "D\u00f6lj anslutningstid",
+    "Reduced report": "Reducerad rapport",
+    "Certificate of achievement by day": "Intyg om prestation per dag",
+    "Attestation of attendance": "Intyg om n\u00e4rvaro"
 }

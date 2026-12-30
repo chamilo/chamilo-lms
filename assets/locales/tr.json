@@ -6737,5 +6737,9 @@
     "Quantity": "Miktar",
     "Last connexion date": "Son ba\u011flant\u0131 tarihi",
     "Pass minimum {0}": "Ge\u00e7me minimum {0}",
-    "Filtering with score {0}": "{0} puanla filtreleme"
+    "Filtering with score {0}": "{0} puanla filtreleme",
+    "Hide connection time": "Ba\u011flant\u0131 s\u00fcresini gizle",
+    "Reduced report": "K\u0131salt\u0131lm\u0131\u015f rapor",
+    "Certificate of achievement by day": "G\u00fcne g\u00f6re ba\u015far\u0131 sertifikas\u0131",
+    "Attestation of attendance": "Kat\u0131l\u0131m belgesi"
 }

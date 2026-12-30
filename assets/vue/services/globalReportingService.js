@@ -69,6 +69,21 @@ export default {
     })
   },
 
+  /**
+   * The learner and the dates that the form of their activity report proposes.
+   *
+   * @param {number|string} userId
+   * @param {{cid?: string, sid?: string}} scope
+   * @returns {Promise<{user: string, from: string, to: string}>}
+   */
+  async getLearnerActivityReport(userId, scope) {
+    return await baseService.get(`/api/global-reporting/learners/${userId}/activity-report`, cleanParams(scope))
+  },
+
+  getLearnerActivityReportUrl(userId, params) {
+    return `/api/global-reporting/learners/${userId}/activity-report.pdf?${new URLSearchParams(cleanParams(params))}`
+  },
+
   async downloadSection(section, format, params = {}) {
     return await baseService.getRaw(`/api/global-reporting/export/${section}.${format}`, {
       params: cleanParams(params),

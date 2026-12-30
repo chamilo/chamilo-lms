@@ -6737,5 +6737,9 @@
     "Quantity": "Quantitat",
     "Last connexion date": "Data de la darrera connexi\u00f3",
     "Pass minimum {0}": "Aprovats amb un m\u00ednim de {0}",
-    "Filtering with score {0}": "Filtrant amb resultat {0}"
+    "Filtering with score {0}": "Filtrant amb resultat {0}",
+    "Hide connection time": "Amagar temps de connexi\u00f3",
+    "Reduced report": "Informe redu\u00eft",
+    "Certificate of achievement by day": "Certificat d'assoliment per dia",
+    "Attestation of attendance": "Certificat d'assist\u00e8ncia"
 }

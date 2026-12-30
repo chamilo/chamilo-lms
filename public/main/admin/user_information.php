@@ -412,15 +412,7 @@ if (count($sessions) > 0) {
 
         $certificateLink = Display::url(
             Display::getMdiIcon(ActionIcon::EXPORT_PDF, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Certificate of achievement')),
-            api_get_path(WEB_CODE_PATH).'my_space/session.php?'
-            .http_build_query(
-                [
-                    'action' => 'export_to_pdf',
-                    'type' => 'achievement',
-                    'session_to_export' => $sessionId,
-                    'student' => $userId,
-                ]
-            ),
+            '/api/global-reporting/sessions/'.$sessionId.'/learner-report.pdf?type=achievement&userId='.$userId,
             ['target' => '_blank']
         );
         $sessionInformation .= Display::page_subheader(

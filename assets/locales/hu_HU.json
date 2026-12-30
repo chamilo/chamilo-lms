@@ -6737,5 +6737,9 @@
     "Quantity": "Mennyis\u00e9g",
     "Last connexion date": "Utols\u00f3 bejelentkez\u00e9s d\u00e1tuma",
     "Pass minimum {0}": "\u00c1tmen\u0151 minimum {0}",
-    "Filtering with score {0}": "Sz\u0171r\u00e9s {0} ponttal"
+    "Filtering with score {0}": "Sz\u0171r\u00e9s {0} ponttal",
+    "Hide connection time": "Kapcsol\u00f3d\u00e1si id\u0151 elrejt\u00e9se",
+    "Reduced report": "R\u00f6vid\u00edtett jelent\u00e9s",
+    "Certificate of achievement by day": "Teljes\u00edt\u00e9si igazol\u00e1s naponta",
+    "Attestation of attendance": "R\u00e9sztv\u00e9teli igazol\u00e1s"
 }

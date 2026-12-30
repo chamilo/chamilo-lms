@@ -7007,5 +7007,9 @@
     "Quantity": "Quantity",
     "Last connexion date": "Last connection date",
     "Pass minimum {0}": "Pass minimum {0}",
-    "Filtering with score {0}": "Filtering with score {0}"
+    "Filtering with score {0}": "Filtering with score {0}",
+    "Hide connection time": "Hide connection time",
+    "Reduced report": "Reduced report",
+    "Certificate of achievement by day": "Certificate of achievement by day",
+    "Attestation of attendance": "Attestation of attendance"
 }

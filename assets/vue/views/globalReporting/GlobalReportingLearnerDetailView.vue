@@ -52,12 +52,12 @@
         :route="{ name: 'Transcript', query: { userId } }"
       />
       <BaseButton
-        v-if="report.meta.actions?.accessDetailsUrl"
+        v-if="report.meta.actions?.canViewActivityReport"
         :label="t('Access details')"
         icon="tracking"
         only-icon
         type="tertiary-alternative"
-        :to-url="report.meta.actions.accessDetailsUrl"
+        :route="{ name: 'GlobalReportingLearnerActivityReport', params: { userId }, query: route.query }"
       />
       <BaseButton
         v-if="report.meta.actions?.emailUrl"
@@ -378,9 +378,9 @@
               :is-loading="exportFormat === `xlsx-${subscription.sessionId}`"
               @click="downloadExport('xlsx', subscription.sessionId)"
             />
-            <template v-if="subscription.sessionId">
+            <template v-if="subscription.canExportPdf">
               <BaseButton
-                :label="t('Export to PDF')"
+                :label="t('Attestation of attendance')"
                 icon="file-pdf"
                 only-icon
                 size="small"
@@ -393,7 +393,7 @@
                 only-icon
                 size="small"
                 type="tertiary-alternative"
-                :to-url="sessionPdfUrl(subscription.sessionId, 'achievement')"
+                @click="openCertificate(subscription.sessionId)"
               />
             </template>
           </SectionHeader>
@@ -553,6 +553,24 @@
         @changed="loadReport(false)"
       />
     </template>
+
+    <BaseDialogConfirmCancel
+      :is-visible="certificateSessionId > 0"
+      :title="t('Certificate of achievement')"
+      :cancel-label="t('Cancel')"
+      :confirm-label="t('Generate')"
+      show-header-close-button
+      @update:is-visible="certificateSessionId = 0"
+      @cancel-clicked="certificateSessionId = 0"
+      @confirm-clicked="downloadCertificate"
+    >
+      <BaseCheckbox
+        id="hide-connection-time"
+        v-model="hideConnectionTime"
+        name="hide_connection_time"
+        :label="t('Hide connection time')"
+      />
+    </BaseDialogConfirmCancel>
   </div>
 </template>
 
@@ -566,6 +584,8 @@ import { useRoute } from "vue-router"
 import { sessionOverviewRoute, sessionReportingQuery } from "../../utils/sessionReportingNavigation"
 import BaseAppLink from "../../components/basecomponents/BaseAppLink.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
+import BaseDialogConfirmCancel from "../../components/basecomponents/BaseDialogConfirmCancel.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import BaseUserAvatar from "../../components/basecomponents/BaseUserAvatar.vue"
@@ -663,12 +683,22 @@ function coursesOf(subscription) {
 }
 
 function sessionPdfUrl(sessionId, type) {
-  return `/main/my_space/session.php?${new URLSearchParams({
-    student: String(userId.value),
-    action: "export_to_pdf",
-    type,
-    session_to_export: String(Number(sessionId)),
-  })}`
+  return `/api/global-reporting/sessions/${Number(sessionId)}/learner-report.pdf?type=${type}&userId=${userId.value}`
+}
+
+// The certificate asks first whether to leave out the connection time.
+const certificateSessionId = ref(0)
+const hideConnectionTime = ref(false)
+
+function openCertificate(sessionId) {
+  hideConnectionTime.value = false
+  certificateSessionId.value = sessionId
+}
+
+function downloadCertificate() {
+  const url = sessionPdfUrl(certificateSessionId.value, "achievement")
+  window.location.href = hideConnectionTime.value ? `${url}&hideConnectionTime=1` : url
+  certificateSessionId.value = 0
 }
 
 function skillDetailUrl(skill) {

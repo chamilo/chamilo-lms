@@ -6737,5 +6737,9 @@
     "Quantity": "Hoeveelheid",
     "Last connexion date": "Datum laatste verbinding",
     "Pass minimum {0}": "Minimum om te slagen {0}",
-    "Filtering with score {0}": "Filter op score {0}"
+    "Filtering with score {0}": "Filter op score {0}",
+    "Hide connection time": "Verberg verbindingstijd",
+    "Reduced report": "Verminderd rapport",
+    "Certificate of achievement by day": "Certificaat van prestatie per dag",
+    "Attestation of attendance": "Bewijs van deelname"
 }

@@ -6737,5 +6737,9 @@
     "Quantity": "Magn",
     "Last connexion date": "S\u00ed\u00f0asti innskr\u00e1ningardagur",
     "Pass minimum {0}": "L\u00e1gmarkseinkunn {0}",
-    "Filtering with score {0}": "S\u00eda\u00f0 me\u00f0 einkunn {0}"
+    "Filtering with score {0}": "S\u00eda\u00f0 me\u00f0 einkunn {0}",
+    "Hide connection time": "Fela tengit\u00edma",
+    "Reduced report": "Stytt sk\u00fdrsla",
+    "Certificate of achievement by day": "Vottor\u00f0 um \u00e1rangur eftir degi",
+    "Attestation of attendance": "Sta\u00f0festing \u00e1 m\u00e6tingu"
 }

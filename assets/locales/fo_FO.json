@@ -6737,5 +6737,9 @@
     "Quantity": "Magn",
     "Last connexion date": "S\u00ed\u00f0sta innloggingsdagur",
     "Pass minimum {0}": "V\u00edtna l\u00e1gst {0}",
-    "Filtering with score {0}": "Filtrera\u00f0 vi\u00f0 stig {0}"
+    "Filtering with score {0}": "Filtrera\u00f0 vi\u00f0 stig {0}",
+    "Hide connection time": "Fjal tilkn\u00fdtisst\u00f8\u00f0u",
+    "Reduced report": "\u00cdskoyt rapport",
+    "Certificate of achievement by day": "V\u00edsindapr\u00f3vur eftir dagi",
+    "Attestation of attendance": "Vitnisbur\u00f0ur um vi\u00f0comu"
 }

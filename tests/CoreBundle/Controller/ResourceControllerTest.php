@@ -232,6 +232,47 @@ class ResourceControllerTest extends WebTestCase
         );
     }
 
+    /**
+     * The certificate tags are computed only when the file is HTML (so that an image does not pay for
+     * reading the gradebook), and an HTML file viewed in a course must still get them replaced.
+     */
+    public function testViewHtmlReplacesTheCertificateTagsInACourse(): void
+    {
+        $client = static::createClient();
+        $admin = $this->getUser('admin');
+        $client->loginUser($admin);
+        $documentRepo = self::getContainer()->get(CDocumentRepository::class);
+        $course = $this->createCourse('Certificate tags in a viewed page');
+
+        $htmlDocument = (new CDocument())
+            ->setFiletype('file')
+            ->setTitle('tags.html')
+            ->setTemplate(false)
+            ->setReadonly(false)
+            ->setParent($course)
+            ->setCreator($admin)
+            ->addCourseLink($course)
+        ;
+        $documentRepo->create($htmlDocument);
+        $documentRepo->addFileFromString(
+            $htmlDocument,
+            'tags.html',
+            'text/html',
+            '<html><body><p>Hello ((user_username))</p></body></html>',
+            true
+        );
+
+        $client->request(
+            'GET',
+            '/r/document/files/'.$htmlDocument->getResourceNode()->getUuid()->toRfc4122().'/view?cid='.$course->getId()
+        );
+
+        $this->assertResponseIsSuccessful();
+        $content = (string) $client->getInternalResponse()->getContent();
+        self::assertStringContainsString('Hello '.$admin->getUsername(), $content);
+        self::assertStringNotContainsString('((user_username))', $content);
+    }
+
     public function testViewActionWithJwtAuthentication(): void
     {
         $client = static::createClient();

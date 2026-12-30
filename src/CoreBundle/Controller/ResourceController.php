@@ -35,6 +35,7 @@ use Chamilo\CourseBundle\Entity\CTool;
 use Chamilo\CourseBundle\Repository\CLinkRepository;
 use Chamilo\CourseBundle\Repository\CToolRepository;
 use Chamilo\LtiBundle\Entity\ExternalTool;
+use Closure;
 use Doctrine\Common\Collections\Criteria;
 use Doctrine\ORM\EntityManagerInterface;
 use enshrined\svgSanitize\Sanitizer as SvgSanitizer;
@@ -226,9 +227,12 @@ class ResourceController extends AbstractResourceController implements CourseCon
 
         $cid = (int) $request->query->get('cid');
         $sid = (int) $request->query->get('sid');
+        // The certificate tags are only replaced in an HTML file. Computing them reads the gradebook, the
+        // user's extra fields and the course teachers, so it is left to processFile(), which only calls it
+        // for such a file: an image (a custom tool icon, a picture in a document) does not pay for it.
         $allUserInfo = null;
         if ($cid && $user) {
-            $allUserInfo = $this->getAllInfoToCertificate(
+            $allUserInfo = fn (): array => $this->getAllInfoToCertificate(
                 $user->getId(),
                 $cid,
                 $sid,
@@ -760,7 +764,7 @@ class ResourceController extends AbstractResourceController implements CourseCon
         return $allowed;
     }
 
-    private function processFile(Request $request, ResourceNode $resourceNode, ResourceFile $resourceFile, string $mode = 'show', string $filter = '', ?array $allUserInfo = null): mixed
+    private function processFile(Request $request, ResourceNode $resourceNode, ResourceFile $resourceFile, string $mode = 'show', string $filter = '', ?Closure $allUserInfo = null): mixed
     {
         $this->denyAccessUnlessGranted(
             ResourceNodeVoter::VIEW,
@@ -919,8 +923,7 @@ class ResourceController extends AbstractResourceController implements CourseCon
                     $content = $resourceNodeRepo->getResourceNodeFileContent($resourceNode, $resourceFile);
 
                     if (null !== $allUserInfo) {
-                        $tagsToReplace = $allUserInfo[0];
-                        $replacementValues = $allUserInfo[1];
+                        [$tagsToReplace, $replacementValues] = $allUserInfo();
                         $content = str_replace($tagsToReplace, $replacementValues, $content);
                     }
 

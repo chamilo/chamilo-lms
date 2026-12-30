@@ -92,7 +92,7 @@ final readonly class CourseReportingContextResolver
             || $course->hasUserAsTeacher($currentUser)
             || ($session instanceof Session && (
                 $session->hasUserAsGeneralCoach($currentUser)
-                || $session->hasCoachInCourseList($currentUser)
+                || $session->hasCourseCoachInCourse($currentUser, $course)
             ));
 
         $isHumanResourcesManager = $this->isHumanResourcesManagerForContext(

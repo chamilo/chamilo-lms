@@ -194,4 +194,16 @@ class ResourceNodeRepository extends MaterializedPathRepository
             ->getResult()
         ;
     }
+    public function isPersonalFileNode(ResourceNode $resourceNode): bool
+    {
+        $resourceNodeId = $resourceNode->getId();
+        if (null === $resourceNodeId) {
+            return false;
+        }
+
+        return false !== $this->getEntityManager()->getConnection()->fetchOne(
+            'SELECT 1 FROM personal_file WHERE resource_node_id = :resourceNodeId LIMIT 1',
+            ['resourceNodeId' => $resourceNodeId]
+        );
+    }
 }

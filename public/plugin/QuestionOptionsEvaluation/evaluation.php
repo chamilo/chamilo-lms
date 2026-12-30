@@ -1,6 +1,8 @@
 <?php
 /* For licensing terms, see /license.txt */
 
+use Chamilo\CoreBundle\Framework\Container;
+
 require_once __DIR__.'/../../main/inc/global.inc.php';
 
 api_protect_teacher_script();
@@ -18,6 +20,15 @@ $exercise = new Exercise();
 
 if (!$exercise->read($exerciseId, false)) {
     echo Display::return_message(get_lang('Test not found or not visible'), 'error');
+
+    exit;
+}
+
+$courseEntity = api_get_course_entity();
+if (null === $courseEntity
+    || null === Container::getQuizRepository()->findInCourseContext($exerciseId, $courseEntity, api_get_session_entity())
+) {
+    echo Display::return_message(get_lang('You are not allowed to see this page. Either your connection has expired or you are trying to access a page for which you do not have the sufficient privileges.'), 'error');
 
     exit;
 }

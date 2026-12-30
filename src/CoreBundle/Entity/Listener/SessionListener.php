@@ -6,10 +6,12 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Entity\Listener;
 
+use Chamilo\CoreBundle\Entity\Portfolio;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Repository\AssetRepository;
 use Chamilo\CoreBundle\Traits\AccessUrlListenerTrait;
 use Doctrine\ORM\Event\PrePersistEventArgs;
+use Doctrine\ORM\Event\PreRemoveEventArgs;
 use Doctrine\ORM\Event\PreUpdateEventArgs;
 use Exception;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -52,6 +54,11 @@ class SessionListener
      * This code is executed when a session is updated.
      */
     public function preUpdate(Session $session, PreUpdateEventArgs $args): void {}
+
+    public function preRemove(Session $session, PreRemoveEventArgs $args): void
+    {
+        $args->getObjectManager()->getRepository(Portfolio::class)->hideVisibleItemsOnlyIn($session);
+    }
 
     /*protected function checkLimit(SessionRepository $repo, AccessUrl $url): void
      * {

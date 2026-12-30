@@ -17,6 +17,7 @@ use Chamilo\CoreBundle\Repository\ExtraFieldValuesRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use stdClass;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -27,6 +28,7 @@ use Symfony\Component\Ldap\Security\LdapBadge;
 use Symfony\Component\Ldap\Security\LdapUser;
 use Symfony\Component\Ldap\Security\LdapUserProvider;
 use Symfony\Component\PropertyAccess\Exception\AccessException;
+use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
@@ -63,6 +65,8 @@ class LdapAuthenticator extends AbstractAuthenticator implements InteractiveAuth
         private readonly TranslatorInterface $translator,
         private readonly ExtraFieldRepository $extraFieldRepo,
         private readonly ExtraFieldValuesRepository $extraFieldValuesRepo,
+        #[Autowire(service: 'limiter.two_factor_challenge')]
+        private readonly RateLimiterFactory $totpLimiter,
         Ldap $ldap,
     ) {
         $ldapConfig = $this->authConfigHelper->getLdapConfig();
@@ -172,7 +176,8 @@ class LdapAuthenticator extends AbstractAuthenticator implements InteractiveAuth
         return $this->securityController->loginJson(
             $request,
             $this->tokenStorage,
-            $this->translator
+            $this->translator,
+            $this->totpLimiter
         );
     }
 

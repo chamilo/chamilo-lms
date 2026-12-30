@@ -93,9 +93,16 @@
             id="wiki-html-strict-filtering"
             v-model="form.htmlStrictFiltering"
             name="wiki_html_strict_filtering"
-            :label="t('Wiki html strict filtering')"
+            :label="t('Wiki html permissive filtering')"
             :options="yesNoOptions"
           />
+          <p class="text-sm text-gray-50 md:col-span-2">
+            {{
+              t(
+                "Less secure: wiki content from all users, including learners, is displayed with the permissive trusted-teacher HTML filtering, which can allow scripts. Enable only if every wiki editor is trusted.",
+              )
+            }}
+          </p>
         </div>
       </div>
 

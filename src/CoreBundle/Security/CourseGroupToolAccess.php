@@ -6,6 +6,8 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Security;
 
+use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Enums\CourseGroupTool;
 use Chamilo\CourseBundle\Entity\CGroup;
@@ -51,5 +53,16 @@ final class CourseGroupToolAccess
         }
 
         return false;
+    }
+
+    /**
+     * Whether the user coaches the course in the session of the request: such a coach uses every
+     * group tool of the course, as api_protect_course_group() lets api_is_coach() through.
+     */
+    public function isCoachInSession(User $user, Course $course, ?Session $session): bool
+    {
+        return $session instanceof Session
+            && $session->hasCourse($course)
+            && ($session->hasUserAsGeneralCoach($user) || $session->hasCourseCoachInCourse($user, $course));
     }
 }

@@ -15200,9 +15200,6 @@ msgstr "Configureer extenties"
 msgid "There are not questions for this survey"
 msgstr "Er zijn geen vragen voor deze enquete"
 
-msgid "Allow learners to delete their own publications"
-msgstr "Toestaan dat studenten hun eigen werk verwijderen"
-
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "Bevestig uw keuze. Alle bestanden zullen permanent worden verwijderd."
 
@@ -42036,8 +42033,8 @@ msgstr "Juridische kennisgeving activeren"
 msgid "Agreement content"
 msgstr "Inhoud van de overeenkomst"
 
-msgid "Allow learners to delete their own publication"
-msgstr "Cursisten toestaan hun eigen publicatie te verwijderen"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "Cursisten toestaan hun eigen publicatie te bewerken of verwijderen (tot beoordeeld)"
 
 msgid "Allow learners to edit agenda"
 msgstr "Cursisten toestaan de agenda te bewerken"

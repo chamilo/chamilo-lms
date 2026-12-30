@@ -15153,9 +15153,6 @@ msgstr "Конфигурирај екстензии"
 msgid "There are not questions for this survey"
 msgstr "Нема прашања за оваа анкета"
 
-msgid "Allow learners to delete their own publications"
-msgstr "Дозволи учениците да ги бришат своите публикации"
-
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "Ве молиме потврдете го вашиот избор. Ова ќе ги избрише сите датотеки без можност за враќање"
 
@@ -39958,8 +39955,8 @@ msgstr "Активирај правно известување"
 msgid "Agreement content"
 msgstr "Содржина на договорот"
 
-msgid "Allow learners to delete their own publication"
-msgstr "Дозволи на учениците да ги бришат сопствените објави"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "Дозволи на учениците да ги уредуваат или бришат сопствените објави (додека не се оценети)"
 
 msgid "Allow learners to edit agenda"
 msgstr "Дозволи на учениците да ја уредуваат агендата"

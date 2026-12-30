@@ -20,9 +20,24 @@ if (!api_is_platform_admin(true) && !api_is_teacher()) {
 $toolName = get_lang('Teachers time report by session');
 
 $em = Database::getManager();
-$sessionsInfo = api_is_platform_admin()
-    ? SessionManager::get_sessions_list()
-    : Tracking::get_sessions_coached_by_user(api_get_user_id());
+$managesAllSessions = api_is_platform_admin()
+    || (api_is_session_admin()
+        && 'true' === api_get_setting('session.allow_session_admins_to_manage_all_sessions'));
+if ($managesAllSessions) {
+    $sessionsInfo = SessionManager::get_sessions_list();
+} else {
+    $sessionsInfo = Tracking::get_sessions_coached_by_user(api_get_user_id());
+    if (api_is_session_admin()) {
+        $sessionsInfo = array_column(
+            array_merge(
+                SessionManager::getSessionsFollowedByUser(api_get_user_id(), SESSIONADMIN),
+                $sessionsInfo
+            ),
+            null,
+            'id'
+        );
+    }
+}
 $session = null;
 
 $form = new FormValidator('teacher_time_report_by_session', 'GET');
@@ -37,9 +52,14 @@ foreach ($sessionsInfo as $sessionInfo) {
     $selectSession->addOption($sessionInfo['title'], $sessionInfo['id']);
 }
 
+$allowedSessionIds = array_map('intval', array_column($sessionsInfo, 'id'));
 if (isset($_GET['session']) && intval($_GET['session'])) {
-    $form->setDefaults(['session' => intval($_GET['session'])]);
-    $session = api_get_session_entity($_GET['session']);
+    $requestedSessionId = intval($_GET['session']);
+    if (!api_is_platform_admin() && !in_array($requestedSessionId, $allowedSessionIds, true)) {
+        api_not_allowed(true);
+    }
+    $form->setDefaults(['session' => $requestedSessionId]);
+    $session = api_get_session_entity($requestedSessionId);
 }
 
 $data = [];

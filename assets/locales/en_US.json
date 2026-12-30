@@ -1,5 +1,6 @@
 {
     "Calculation mode": "Calculation mode",
+    "Less secure: wiki content from all users, including learners, is displayed with the permissive trusted-teacher HTML filtering, which can allow scripts. Enable only if every wiki editor is trusted.": "Less secure: wiki content from all users, including learners, is displayed with the permissive trusted-teacher HTML filtering, which can allow scripts. Enable only if every wiki editor is trusted.",
     "Weighted average": "Weighted average",
     "Points sum": "Points sum",
     "Each item weight is treated as its maximum points; the grade is the sum of points, not normalized.": "Each item weight is treated as its maximum points; the grade is the sum of points, not normalized.",
@@ -3114,7 +3115,7 @@
     "Who changed": "Who changed",
     "Wiki categories are disabled for this course.": "Wiki categories are disabled for this course.",
     "Wiki categories enabled": "Wiki categories enabled",
-    "Wiki html strict filtering": "Wiki html strict filtering",
+    "Wiki html permissive filtering": "Wiki html permissive filtering",
     "Wiki settings": "Wiki settings",
     "Wiki settings updated": "Wiki settings updated",
     "Without category": "Without category",
@@ -3907,7 +3908,7 @@
     "AI helpers": "AI helpers",
     "Activate legal notice": "Activate legal notice",
     "Agreement content": "Agreement content",
-    "Allow learners to delete their own publication": "Allow learners to delete their own publication",
+    "Allow learners to edit or delete their own submissions (until graded)": "Allow learners to edit or delete their own submissions (until graded)",
     "Allow learners to edit agenda": "Allow learners to edit agenda",
     "Allow learners to edit announcements": "Allow learners to edit announcements",
     "Allow learners to validate their own attendance": "Allow learners to validate their own attendance",
@@ -4267,5 +4268,6 @@
     "Learner details in course": "Learner details in course",
     "Start test": "Start test",
     "Proceed with the test": "Proceed with the test",
+    "You already sent an invitation": "You already sent an invitation",
     "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest.": "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest."
 }

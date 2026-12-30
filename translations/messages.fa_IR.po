@@ -15153,9 +15153,6 @@ msgstr "پیکربندی افزونه‌ها"
 msgid "There are not questions for this survey"
 msgstr "هیچ سؤالی برای این نظرسنجی وجود ندارد"
 
-msgid "Allow learners to delete their own publications"
-msgstr "به دانشجویان اجازه حذف نشریاتشان را بده"
-
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "لطفا انتخاب خود را تایید کنید. این عمل تمامی فایل ها را بدون امکان بازیابی حذف می کند"
 
@@ -39958,8 +39955,8 @@ msgstr "فعال‌سازی اطلاعیه قانونی"
 msgid "Agreement content"
 msgstr "محتوای توافق‌نامه"
 
-msgid "Allow learners to delete their own publication"
-msgstr "اجازه به فراگیران برای حذف انتشار خود"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "اجازه به فراگیران برای ویرایش یا حذف انتشار خود (تا زمان نمره‌دهی)"
 
 msgid "Allow learners to edit agenda"
 msgstr "اجازه به فراگیران برای ویرایش برنامه"

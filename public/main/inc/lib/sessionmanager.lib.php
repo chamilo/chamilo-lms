@@ -1707,7 +1707,7 @@ class SessionManager
         if (isset($profile) && !empty($profile)) {
             $where .= sprintf(" AND u.status = %d", $profile);
         }
-        if (!empty($date_to) && !empty($date_from)) {
+        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $date_from) && preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $date_to)) {
             $where .= sprintf(
                 " AND a.login_course_date >= '%s 00:00:00'
                  AND a.login_course_date <= '%s 23:59:59'",
@@ -4292,7 +4292,8 @@ class SessionManager
         $userId = (int) $userId;
         $user = api_get_user_entity($userId);
 
-        $select = ' SELECT DISTINCT * '.$injectExtraFields;
+        // s.* and not *: the join with access_url_rel_session also has an id column that would replace the session id.
+        $select = ' SELECT DISTINCT s.* '.$injectExtraFields;
         if ($getCount) {
             $select = ' SELECT count(DISTINCT(s.id)) as count ';
         }
@@ -4356,7 +4357,8 @@ class SessionManager
         }
 
         $whereConditions .= $keywordCondition;
-        $subQuery = !empty($sessionsQuery) ? (' AND s.id IN ('.implode(',', $sessionsQuery).')') : '';
+        // Without sessions the result must be empty, not every session of the platform.
+        $subQuery = !empty($sessionsQuery) ? (' AND s.id IN ('.implode(',', $sessionsQuery).')') : ' AND 1 = 0';
 
         $sql = " $select
                 FROM $tbl_session s
@@ -4513,6 +4515,21 @@ class SessionManager
     }
 
     /**
+     * Gets the courses of the sessions that an HR manager follows, plus the courses assigned directly to them.
+     *
+     * @return array<int, array> course rows indexed by course id
+     */
+    public static function getAllCoursesFollowedByDrh(int $userId, ?string $keyword = null): array
+    {
+        return self::getAllCoursesFollowedByUser($userId, null, keyword: $keyword)
+            + array_column(
+                CourseManager::getCoursesFollowedByUser($userId, DRH, keyword: $keyword),
+                null,
+                'id'
+            );
+    }
+
+    /**
      * Gets the list of courses by session filtered by access_url.
      *
      * @param $userId
@@ -4555,7 +4572,7 @@ class SessionManager
         if ($getCount) {
             $select = "SELECT COUNT(DISTINCT(c.code)) as count ";
         } else {
-            $select = "SELECT DISTINCT c.* ";
+            $select = "SELECT DISTINCT c.*, c.id as real_id ";
         }
 
         $keywordCondition = null;
@@ -6506,7 +6523,7 @@ class SessionManager
                     );
                 } else {
                     $userId = UserManager::get_user_id_from_username($username);
-                    if ($userId) {
+                    if ($userId && api_is_platform_admin()) {
                         UserManager::update_user(
                             $userId,
                             $firstname,

@@ -438,7 +438,10 @@ final class ForumThreadPostsStateProvider implements ProviderInterface
                 'filename' => $attachment->getFilename(),
                 'path' => $attachment->getPath(),
                 'size' => $attachment->getSize(),
-                'downloadUrl' => $this->attachmentRepository->getResourceFileDownloadUrl($attachment),
+                'downloadUrl' => $this->attachmentRepository->getResourceFileDownloadUrl(
+                    $attachment,
+                    array_filter(['cid' => $course->getId(), 'sid' => $session?->getId(), 'gid' => $group?->getIid()]),
+                ),
                 'canDelete' => $canEdit,
             ];
         }

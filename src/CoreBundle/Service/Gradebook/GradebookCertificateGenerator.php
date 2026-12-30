@@ -229,6 +229,7 @@ final readonly class GradebookCertificateGenerator
     {
         $document = $category->getDocument();
         $attachedDocumentId = $document instanceof CDocument ? (int) $document->getIid() : null;
+        $document = $category->getCertificateTemplate();
 
         if ($document instanceof CDocument && null !== $this->getDocumentTemplateHtml($category, $document, false)) {
             return [
@@ -321,7 +322,7 @@ final readonly class GradebookCertificateGenerator
 
     private function getTemplateHtml(GradebookCategory $category): string
     {
-        $document = $category->getDocument();
+        $document = $category->getCertificateTemplate();
         if ($document instanceof CDocument) {
             $documentHtml = $this->getDocumentTemplateHtml($category, $document);
             if (null !== $documentHtml) {

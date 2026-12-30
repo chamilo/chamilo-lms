@@ -17,6 +17,7 @@ use Chamilo\CoreBundle\Repository\AssetRepository;
 use Chamilo\CoreBundle\Repository\CourseRelUserRepository;
 use Chamilo\CoreBundle\Repository\Node\IllustrationRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
+use Chamilo\CoreBundle\Security\Authorization\LoginAsAuthorizationChecker;
 use CourseManager;
 use Database;
 use Doctrine\ORM\EntityManagerInterface;
@@ -78,6 +79,7 @@ final class UserEditController extends AbstractController
         private readonly CsrfTokenManagerInterface $csrfTokenManager,
         private readonly TranslatorInterface $translator,
         private readonly LoggerInterface $logger,
+        private readonly LoginAsAuthorizationChecker $loginAsChecker,
     ) {}
 
     #[Route('/admin/user-edit-data', name: 'admin_user_edit_data', methods: ['GET'])]
@@ -138,6 +140,7 @@ final class UserEditController extends AbstractController
             'emailTemplateTypes' => $this->buildEmailTemplateTypes(),
             'loginAsToken' => $this->csrfTokenManager->getToken('login_as')->getValue(),
             'canLoginAs' => $this->canLoginAs($currentUser, $user),
+            'canManageCredentials' => $this->canManageCredentials($currentUser, $user),
             'user' => [
                 'id' => $user->getId(),
                 'firstname' => $user->getFirstname(),
@@ -269,6 +272,16 @@ final class UserEditController extends AbstractController
                     'error' => $this->translator->trans('this password  is too simple. Use a pass like this').': '.api_generate_password(),
                 ], Response::HTTP_BAD_REQUEST);
             }
+        }
+
+        // The authentication sources only change with the password: see UserManager::update_user().
+        $currentRoles = array_map('api_normalize_role_code', $this->buildSelectedRoleOptionKeys($user));
+        $changesCredentials = 0 !== $resetPassword
+            || $email !== trim((string) $user->getEmail())
+            || [] !== array_diff($roles, $currentRoles)
+            || [] !== array_diff($currentRoles, $roles);
+        if ($changesCredentials && !$this->canManageCredentials($currentUser, $user)) {
+            return $this->json(['error' => 'Access denied.'], Response::HTTP_FORBIDDEN);
         }
 
         // Mirrors the legacy page's unconditional server-side override: when
@@ -541,15 +554,17 @@ final class UserEditController extends AbstractController
 
     private function canLoginAs(User $currentUser, User $targetUser): bool
     {
-        if (User::ANONYMOUS === $targetUser->getStatus() || (int) $currentUser->getId() === (int) $targetUser->getId()) {
-            return false;
-        }
+        return User::ANONYMOUS !== $targetUser->getStatus() && $this->loginAsChecker->canLoginAs($currentUser, $targetUser);
+    }
 
-        if ($this->isGranted('ROLE_ADMIN')) {
-            return true;
-        }
-
-        return $this->isGranted('ROLE_SESSION_MANAGER') && STUDENT === $targetUser->getStatus();
+    /**
+     * The password, the e-mail that receives a password reset and the roles that decide who may log in as the user
+     * all give access to the account: whoever may not log in as the user may not change them.
+     */
+    private function canManageCredentials(User $currentUser, User $targetUser): bool
+    {
+        return (int) $currentUser->getId() === (int) $targetUser->getId()
+            || $this->loginAsChecker->canLoginAs($currentUser, $targetUser);
     }
 
     /**

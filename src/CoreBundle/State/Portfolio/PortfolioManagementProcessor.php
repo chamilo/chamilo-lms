@@ -84,7 +84,7 @@ final readonly class PortfolioManagementProcessor implements ProcessorInterface
                 }
                 $category
                     ->setTitle($title)
-                    ->setDescription($this->sanitizePortfolioHtml($data->description))
+                    ->setDescription($this->sanitizePortfolioHtml($data->description, $this->isPortfolioTeacherAuthor($currentUser, $course, $session)))
                     ->setIsVisible($data->visible)
                     ->setParent($parent)
                     ->setUser($currentUser)

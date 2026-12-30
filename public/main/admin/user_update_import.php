@@ -152,6 +152,16 @@ function updateUsers(
                 $sendEmail = true;
             }
 
+            // These fields give access to the account: only the users who can login as its owner can change them.
+            if ((0 !== $changePassMethod || $email != $userInfo['email'] || $status != $userInfo['status'])
+                && !((int) $user_id === api_get_user_id() || api_can_login_as($user_id))
+            ) {
+                Display::addFlash(
+                    Display::return_message(get_lang('Not allowed').': '.$userInfo['complete_name_with_username'], 'warning')
+                );
+                continue;
+            }
+
             UserManager::update_user(
                 $user_id,
                 $firstName,

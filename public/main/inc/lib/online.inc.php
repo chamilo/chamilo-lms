@@ -297,7 +297,7 @@ function who_is_online(
         }
     }
 
-    $direction = strtolower($direction);
+    $direction = strtolower((string) $direction);
     if (empty($direction)) {
         $direction = 'DESC';
     } else {
@@ -371,8 +371,8 @@ function who_is_online(
     $result = Database::query($query);
     if ($result) {
         $users_online = [];
-        while (list($login_user_id, $login_date) = Database::fetch_row($result)) {
-            $users_online[] = $login_user_id;
+        while ($row = Database::fetch_row($result)) {
+            $users_online[] = $row[0];
         }
 
         return $users_online;
@@ -506,13 +506,14 @@ function who_is_online_in_this_course($from, $number_of_items, $uid, $time_limit
                 o.c_id = $courseId AND
                 o.login_date >= '$current_date'
                 $urlCondition
+              ORDER BY o.login_id
               LIMIT $from, $number_of_items ";
 
     $result = Database::query($query);
     if ($result) {
         $users_online = [];
-        while (list($login_user_id, $login_date) = Database::fetch_row($result)) {
-            $users_online[] = $login_user_id;
+        while ($row = Database::fetch_row($result)) {
+            $users_online[] = $row[0];
         }
 
         return $users_online;

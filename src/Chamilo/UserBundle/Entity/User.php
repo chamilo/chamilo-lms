@@ -1299,6 +1299,11 @@ class User implements UserInterface //implements ParticipantInterface, ThemeUser
      */
     public function setActive($active)
     {
+        if ((int) $active !== (int) $this->active
+            && 0 === strpos((string) $this->confirmationToken, 'emailconfirm')
+        ) {
+            $this->confirmationToken = null;
+        }
         $this->active = $active;
 
         return $this;
@@ -1632,6 +1637,15 @@ class User implements UserInterface //implements ParticipantInterface, ThemeUser
         $this->confirmationToken = $confirmationToken;
 
         return $this;
+    }
+
+    /**
+     * Whether this account is waiting for its e-mail address to be confirmed.
+     */
+    public function isEmailConfirmationPending()
+    {
+        return in_array($this->active, [0, '0', false], true)
+            && 0 === strpos((string) $this->confirmationToken, 'emailconfirm');
     }
 
     /**

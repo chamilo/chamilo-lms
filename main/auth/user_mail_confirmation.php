@@ -12,6 +12,10 @@ if (!is_string($token) || !ctype_alnum($token)) {
 /** @var \Chamilo\UserBundle\Entity\User $user */
 $user = $token !== '' ? UserManager::getManager()->findUserByConfirmationToken($token) : null;
 
+if ($user && !$user->isEmailConfirmationPending()) {
+    $user = null;
+}
+
 if ($user) {
     $user->setActive(1); // Set to 1 to activate the user
     $user->setConfirmationToken(null);

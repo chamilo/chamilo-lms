@@ -61,7 +61,7 @@ async function fetchPermission(tutor, coach, sessionCoach, checkStudentView, cid
  * request and one cached result.
  *
  * @param {{ tutor?: boolean, coach?: boolean, sessionCoach?: boolean, checkStudentView?: boolean }} options
- * @returns {{ isAllowedToEdit: import('vue').ComputedRef<boolean> }}
+ * @returns {{ isAllowedToEdit: import('vue').ComputedRef<boolean>, isAllowedToEditLoaded: import('vue').ComputedRef<boolean> }}
  *
  * @example
  * // Default (equivalent to api_is_allowed_to_edit())
@@ -99,6 +99,10 @@ export function useIsAllowedToEdit({
     isEmbeddedStudentView.value ? false : (permissionCache.get(key.value) ?? false),
   )
 
+  // isAllowedToEdit is false until the answer arrives: a caller whose request depends on it waits for this,
+  // so that it does not load the learner version first and then the teacher one.
+  const isAllowedToEditLoaded = computed(() => isEmbeddedStudentView.value || permissionCache.has(key.value))
+
   // Trigger initial fetch (no-op if a result is already cached or pending)
   void fetchPermission(tutor, coach, sessionCoach, checkStudentView, course.value?.id, session.value?.id)
 
@@ -113,7 +117,7 @@ export function useIsAllowedToEdit({
     },
   )
 
-  return { isAllowedToEdit }
+  return { isAllowedToEdit, isAllowedToEditLoaded }
 }
 
 // Async helper (navigation guards, one-off imperative calls)

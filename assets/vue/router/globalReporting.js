@@ -71,6 +71,15 @@ export default {
       component: () => import("../views/globalReporting/GlobalReportingLearnerCourseDetailView.vue"),
     },
     {
+      path: "learners/:userId(\\d+)/courses/:courseId(\\d+)/access-details",
+      name: "GlobalReportingLearnerAccessDetails",
+      meta: {
+        breadcrumb: "Access details",
+        breadcrumbParents: (route) => sessionReportingCrumbs(route, true),
+      },
+      component: () => import("../views/globalReporting/GlobalReportingLearnerAccessDetailsView.vue"),
+    },
+    {
       path: "teachers",
       name: "GlobalReportingTeachers",
       meta: { breadcrumb: "Teachers" },

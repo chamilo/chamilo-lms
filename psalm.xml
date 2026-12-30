@@ -287,10 +287,5 @@
                 <file name="public/plugin/ExerciseFocused/src/Traits/ReportingFilterTrait.php"/>
             </errorLevel>
         </UndefinedThisPropertyFetch>
-        <UndefinedMethod>
-            <errorLevel type="suppress">
-                <file name="public/plugin/ExerciseFocused/src/Traits/ReportingFilterTrait.php"/>
-            </errorLevel>
-        </UndefinedMethod>
     </issueHandlers>
 </psalm>

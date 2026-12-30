@@ -129,7 +129,7 @@ final class GlobalReportingSectionsAccessTest extends WebTestCase
 
         // The page has the same rule. A global administrator is only for another one.
         $editor = $this->getEntityManager()->find(User::class, $administrator->getId());
-        $ids = [$followed->getId(), $taught->getId(), $this->getUser('admin')->getId()];
+        $ids = [(int) $followed->getId(), (int) $taught->getId(), (int) $this->getUser('admin')->getId()];
         self::assertEqualsCanonicalizing(
             [$followed->getId(), $taught->getId()],
             UserManager::getUserIdsEditableFromReporting($editor, $ids)

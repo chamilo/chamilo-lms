@@ -76,7 +76,7 @@ final class OnlineStatusAccessTest extends WebTestCase
         Container::setContainer(self::getContainer());
         Container::setLegacyServices(self::getContainer());
         foreach ([$this->stranger, $this->friend] as $user) {
-            UserManager::update_extra_field_value($user->getId(), 'user_chat_status', 1);
+            UserManager::update_extra_field_value($user->getId(), 'user_chat_status', '1');
         }
         $this->client->loginUser($this->learner);
 

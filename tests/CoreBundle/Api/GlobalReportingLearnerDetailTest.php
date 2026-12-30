@@ -106,7 +106,7 @@ final class GlobalReportingLearnerDetailTest extends AbstractApiTest
         $this->visit($learner, $course, 0, '2026-04-01 05:30:00', '2026-04-01 05:40:00');
         $this->visit($learner, $course, 9, '2026-03-03 15:00:00', '2026-03-03 15:20:00');
 
-        $query = ['userId' => $learner->getId(), 'courseId' => $course->getId(), 'startDate' => '2026-03-02', 'endDate' => '2026-03-31'];
+        $query = ['userId' => (int) $learner->getId(), 'courseId' => (int) $course->getId(), 'startDate' => '2026-03-02', 'endDate' => '2026-03-31'];
         $report = $this->getAccessDetails($this->client(), $query);
 
         $this->assertSame(['2026-03-03 01:00:00', '2026-03-03 14:00:00'], array_column($report['items'], 'loginDate'));

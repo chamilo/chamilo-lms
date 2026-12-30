@@ -10,6 +10,7 @@ use ApiPlatform\Doctrine\Orm\Extension\QueryCollectionExtensionInterface;
 use ApiPlatform\Doctrine\Orm\Util\QueryNameGeneratorInterface;
 use ApiPlatform\Metadata\Operation;
 use Chamilo\CoreBundle\Entity\AccessUrl;
+use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\Usergroup;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
@@ -82,6 +83,7 @@ final class CCalendarEventExtension implements QueryCollectionExtensionInterface
             $this->addPersonalCalendarConditions($qb, $user);
             $this->addCourseConditions($qb, $user, $accessUrl);
             $this->addSessionConditions($qb, $user, $accessUrl);
+            $this->addGlobalConditions($qb);
 
             return;
         }
@@ -280,5 +282,26 @@ final class CCalendarEventExtension implements QueryCollectionExtensionInterface
                 ->setParameter('session_course_id_list', $courseIdList)
             ;
         }
+    }
+
+    /**
+     * Published platform events belong on every user's personal agenda, as Agenda::getPlatformEvents()
+     * listed them. Draft global links stay hidden.
+     */
+    private function addGlobalConditions(QueryBuilder $qb): void
+    {
+        $qb
+            ->orWhere(
+                $qb->expr()->andX(
+                    $qb->expr()->isNull('resource_links.course'),
+                    $qb->expr()->isNull('resource_links.session'),
+                    $qb->expr()->isNull('resource_links.group'),
+                    $qb->expr()->isNull('resource_links.userGroup'),
+                    $qb->expr()->isNull('resource_links.user'),
+                    $qb->expr()->eq('resource_links.visibility', ':global_published')
+                )
+            )
+            ->setParameter('global_published', ResourceLink::VISIBILITY_PUBLISHED)
+        ;
     }
 }

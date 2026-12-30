@@ -9,15 +9,18 @@ namespace Chamilo\CoreBundle\Filter;
 use ApiPlatform\Doctrine\Orm\Filter\AbstractFilter;
 use ApiPlatform\Doctrine\Orm\Util\QueryNameGeneratorInterface;
 use ApiPlatform\Metadata\Operation;
+use Chamilo\CoreBundle\Entity\ResourceLink;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 use Psr\Log\LoggerInterface;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Serializer\NameConverter\NameConverterInterface;
 
 class GlobalEventFilter extends AbstractFilter
 {
     public function __construct(
         ManagerRegistry $managerRegistry,
+        private readonly Security $security,
         ?LoggerInterface $logger = null,
         ?array $properties = null,
         ?NameConverterInterface $nameConverter = null
@@ -48,8 +51,17 @@ class GlobalEventFilter extends AbstractFilter
             ->andWhere("$resourceLinkAlias.course IS NULL")
             ->andWhere("$resourceLinkAlias.session IS NULL")
             ->andWhere("$resourceLinkAlias.group IS NULL")
+            ->andWhere("$resourceLinkAlias.userGroup IS NULL")
             ->andWhere("$resourceLinkAlias.user IS NULL")
         ;
+
+        // Administrators manage unpublished global events; everyone else only sees published ones.
+        if (!$this->security->isGranted('ROLE_ADMIN')) {
+            $queryBuilder
+                ->andWhere("$resourceLinkAlias.visibility = :global_published")
+                ->setParameter('global_published', ResourceLink::VISIBILITY_PUBLISHED)
+            ;
+        }
     }
 
     public function getDescription(string $resourceClass): array

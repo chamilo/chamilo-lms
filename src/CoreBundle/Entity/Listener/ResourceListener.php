@@ -712,6 +712,7 @@ class ResourceListener
                 ->setSession(null)
                 ->setGroup(null)
                 ->setUser(null)
+                ->setVisibility(ResourceLink::VISIBILITY_PUBLISHED)
             ;
 
             $alreadyHasGlobalLink = false;
@@ -721,6 +722,10 @@ class ResourceListener
                     && null === $existingLink->getUser()
                 ) {
                     $alreadyHasGlobalLink = true;
+                    // ResourceLink defaults to DRAFT; a global event is published as soon as it is created.
+                    if (ResourceLink::VISIBILITY_PUBLISHED !== $existingLink->getVisibility()) {
+                        $existingLink->setVisibility(ResourceLink::VISIBILITY_PUBLISHED);
+                    }
 
                     break;
                 }

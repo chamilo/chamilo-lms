@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Security\Authorization\Voter;
 
+use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AgendaHelper;
 use Chamilo\CourseBundle\Entity\CCalendarEvent;
@@ -78,6 +79,17 @@ class CCalendarEventVoter extends Voter
                 );
 
             case self::VIEW:
+                if ($event->getCreator() === $user) {
+                    return true;
+                }
+
+                if ($event->isCollective() && $event->isUserSubscribedToResource($user)) {
+                    return true;
+                }
+
+                // Published platform events are readable by every authenticated user.
+                return $this->isPublishedGlobalEvent($event);
+
             case self::EDIT:
                 if ($event->getCreator() === $user) {
                     return true;
@@ -87,13 +99,36 @@ class CCalendarEventVoter extends Voter
                     return true;
                 }
 
-                // no break
+                break;
+
             case self::DELETE:
                 if ($event->getCreator() === $user) {
                     return true;
                 }
 
                 break;
+        }
+
+        return false;
+    }
+
+    private function isPublishedGlobalEvent(CCalendarEvent $event): bool
+    {
+        $resourceNode = $event->getResourceNode();
+        if (null === $resourceNode) {
+            return false;
+        }
+
+        foreach ($resourceNode->getResourceLinks() as $link) {
+            if (null === $link->getCourse()
+                && null === $link->getSession()
+                && null === $link->getGroup()
+                && null === $link->getUserGroup()
+                && null === $link->getUser()
+                && ResourceLink::VISIBILITY_PUBLISHED === $link->getVisibility()
+            ) {
+                return true;
+            }
         }
 
         return false;

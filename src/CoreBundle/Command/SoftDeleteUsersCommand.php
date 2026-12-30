@@ -78,7 +78,7 @@ final class SoftDeleteUsersCommand extends Command
             $this->assertExpectedCount($input, $count);
 
             $affected = (int) $this->connection->executeStatement(
-                'UPDATE user u SET u.active = :deleted, u.confirmation_token = CASE WHEN u.confirmation_token LIKE \'emailconfirm%\' THEN NULL ELSE u.confirmation_token END WHERE '.$where,
+                'UPDATE user SET active = :deleted, confirmation_token = CASE WHEN confirmation_token LIKE \'emailconfirm%\' THEN NULL ELSE confirmation_token END WHERE '.str_replace('u.', '', $where),
                 ['deleted' => User::SOFT_DELETED] + $params,
                 $types
             );

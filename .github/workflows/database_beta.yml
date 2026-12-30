@@ -108,9 +108,9 @@ jobs:
                 uses: shivammathur/setup-php@v2
                 with:
                     php-version: '8.3'
-                    extensions: bcmath, ctype, curl, dom, gd, iconv, intl, json, mbstring, pdo_sqlsrv, sqlsrv, soap, xml, zip
+                    extensions: bcmath, ctype, curl, dom, gd, iconv, intl, json, mbstring, pdo_sqlsrv, sqlsrv, soap, xml, zip, opcache
                     tools: composer
-                    ini-values: post_max_size=256M, max_execution_time=600, memory_limit=4096M, date.timezone=Europe/Paris
+                    ini-values: post_max_size=256M, max_execution_time=600, memory_limit=4096M, date.timezone=Europe/Paris, opcache.enable=1, opcache.memory_consumption=256, opcache.interned_strings_buffer=32, opcache.max_accelerated_files=20000
                 env:
                     fail-fast: true
 
@@ -155,6 +155,13 @@ jobs:
                     sed -i "s/APP_DEBUG='1'/APP_DEBUG='0'/g" .env
                     php bin/console cache:clear
                     chmod -R 777 var
+                    # The installation fills OPcache with files that are deleted since. Without a restart, little room is left
+                    # for the files of the production site, and PHP compiles them again on every request.
+                    pkill -f ci-router.php
+                    while pgrep -f ci-router.php > /dev/null; do sleep 1; done
+                    PHP_CLI_SERVER_WORKERS=4 \
+                        nohup php -d memory_limit=-1 -d max_execution_time=0 -d max_input_time=-1 -S 127.0.0.1:8000 -t public .github/ci-router.php >> web-server.log 2>&1 &
+                    curl -s -o /dev/null --retry 30 --retry-delay 2 --retry-connrefused -w "home page: %{http_code}\n" http://127.0.0.1:8000/
 
             -   name: Basic scenarios on SQL Server
                 run: yarn test:playwright:databasebeta
@@ -211,9 +218,9 @@ jobs:
                 uses: shivammathur/setup-php@v2
                 with:
                     php-version: '8.3'
-                    extensions: bcmath, ctype, curl, dom, gd, iconv, intl, json, mbstring, oci8, soap, xml, zip
+                    extensions: bcmath, ctype, curl, dom, gd, iconv, intl, json, mbstring, oci8, soap, xml, zip, opcache
                     tools: composer
-                    ini-values: post_max_size=256M, max_execution_time=600, memory_limit=4096M, date.timezone=Europe/Paris
+                    ini-values: post_max_size=256M, max_execution_time=600, memory_limit=4096M, date.timezone=Europe/Paris, opcache.enable=1, opcache.memory_consumption=256, opcache.interned_strings_buffer=32, opcache.max_accelerated_files=20000
                 env:
                     fail-fast: true
 
@@ -259,6 +266,13 @@ jobs:
                     sed -i "s/APP_DEBUG='1'/APP_DEBUG='0'/g" .env
                     php bin/console cache:clear
                     chmod -R 777 var
+                    # The installation fills OPcache with files that are deleted since. Without a restart, little room is left
+                    # for the files of the production site, and PHP compiles them again on every request.
+                    pkill -f ci-router.php
+                    while pgrep -f ci-router.php > /dev/null; do sleep 1; done
+                    PHP_CLI_SERVER_WORKERS=4 \
+                        nohup php -d memory_limit=-1 -d max_execution_time=0 -d max_input_time=-1 -S 127.0.0.1:8000 -t public .github/ci-router.php >> web-server.log 2>&1 &
+                    curl -s -o /dev/null --retry 30 --retry-delay 2 --retry-connrefused -w "home page: %{http_code}\n" http://127.0.0.1:8000/
 
             -   name: Basic scenarios on Oracle
                 run: yarn test:playwright:databasebeta

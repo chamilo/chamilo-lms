@@ -327,7 +327,12 @@ class Security
         }
 
         if (COURSEMANAGERLOWSECURITY == $user_status) {
-            return $var; // No filtering.
+            $teacherUseJs = api_get_setting('security.teacher_use_js');
+            if (!(false === $teacherUseJs || 0 === $teacherUseJs || 'false' === $teacherUseJs || '0' === $teacherUseJs)) {
+                return $var; // No filtering.
+            }
+
+            $user_status = COURSEMANAGER;
         }
 
         static $purifier = [];

@@ -57,7 +57,7 @@ We recommend developing Chamilo on a machine with at least
 
 ## Quick step-by-step
 
-You will need PHP8.3, 8.4 or 8.5 and NodeJS v20+ to run Chamilo 2.
+You will need PHP8.3, 8.4 or 8.5 and NodeJS v20+ to run this version of Chamilo.
 
 On Ubuntu 24.04+, the following should take care of all dependencies (certbot is optional).
 
@@ -350,7 +350,7 @@ is in charge of changing url assets as needed.
 
 ### Supporting PHP 7.4 and 8.3 in parallel
 
-You might want to support PHP 8.3 (for Chamilo 2) and PHP 7.4 (for all other
+You might want to support PHP 8.3 (for Chamilo 2 and later) and PHP 7.4 (for all other
 things) on the same server simultaneously. On Ubuntu, you could do it this way:
 ```
 sudo add-apt-repository ppa:ondrej/php
@@ -484,7 +484,7 @@ However, we do not accept contributions openly promoting or referring to one spe
 
 ## Big changes from 1.x (for developers)
 
-This is a list of structural changes to help developers/maintainers of Chamilo 1.11 find their way in Chamilo 2. It is *not* a features list (refer to `public/documentation/changelog.html` for that).
+This is a list of structural changes to help developers/maintainers of Chamilo 1.11 find their way in Chamilo 2 and later. It is *not* a features list (refer to `public/documentation/changelog.html` for that).
 
 * in general, the `main/` folder has been moved to `public/main/`
 * a big part of the frontend has been migrated to VueJS + Tailwind CSS (see `assets/vue/`)

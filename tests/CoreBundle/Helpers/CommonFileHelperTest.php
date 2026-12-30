@@ -54,16 +54,32 @@ class CommonFileHelperTest extends KernelTestCase
         $second = $helper->create($this->upload('Test Logo Unit.png', base64_decode(self::PNG)), $url, null);
 
         try {
-            $this->assertSame('test-logo-unit.png', $file->getFileName());
-            $this->assertSame('test-logo-unit-1.png', $second->getFileName(), 'A second file of the same name must not replace the first one.');
-            $this->assertSame('/assets/common/'.$url->getId().'/test-logo-unit.png', $helper->getPublicPath($file));
-            $this->assertTrue($this->assets()->fileExists('common/'.$url->getId().'/test-logo-unit.png'));
+            // The file is public: its address must not be guessable from the name of the uploaded file.
+            $this->assertMatchesRegularExpression('/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}-test-logo-unit\.png$/', $file->getFileName());
+            $this->assertNotSame($file->getFileName(), $second->getFileName(), 'A second file of the same name must not replace the first one.');
+            $this->assertSame('/assets/common/'.$url->getId().'/'.$file->getFileName(), $helper->getPublicPath($file));
+            $this->assertTrue($this->assets()->fileExists('common/'.$url->getId().'/'.$file->getFileName()));
+            $this->assertTrue(CommonFileHelper::isServablePath('common/'.$url->getId().'/'.$file->getFileName()));
         } finally {
+            $storedPath = 'common/'.$url->getId().'/'.$file->getFileName();
             $helper->delete($file);
             $helper->delete($second);
         }
 
-        $this->assertFalse($this->assets()->fileExists('common/'.$url->getId().'/logo-ras.png'));
+        $this->assertFalse($this->assets()->fileExists($storedPath));
+    }
+
+    public function testAVeryLongNameStillFitsItsColumn(): void
+    {
+        self::bootKernel();
+        $helper = self::getContainer()->get(CommonFileHelper::class);
+        $file = $helper->create($this->upload(str_repeat('a', 250).'.png', base64_decode(self::PNG)), $this->getAccessUrl(), null);
+
+        try {
+            $this->assertLessThanOrEqual(190, \strlen($file->getFileName()));
+        } finally {
+            $helper->delete($file);
+        }
     }
 
     public function testAnSvgImageIsRefused(): void

@@ -62,3 +62,14 @@ export function sessionLearnerCourseRoute(query, userId, courseId, sessionId) {
     query: { ...origin, sid: positiveId(sessionId) || "0" },
   }
 }
+
+// A page of a learner goes back to their report, or to the one of the course (courseId, sessionId) where it was opened.
+export function learnerReportRoute(route) {
+  const { courseId: course, sessionId, ...query } = route.query
+  const courseId = positiveId(course)
+  const { userId } = route.params
+
+  return courseId
+    ? { name: "GlobalReportingLearnerCourseDetail", params: { userId, courseId }, query: { ...query, sid: sessionId } }
+    : { name: "GlobalReportingLearnerDetail", params: { userId }, query }
+}

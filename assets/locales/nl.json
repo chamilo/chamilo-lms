@@ -6741,5 +6741,7 @@
     "Hide connection time": "Verberg verbindingstijd",
     "Reduced report": "Verminderd rapport",
     "Certificate of achievement by day": "Certificaat van prestatie per dag",
-    "Attestation of attendance": "Bewijs van deelname"
+    "Attestation of attendance": "Bewijs van deelname",
+    "Message tracking": "Berichten volgen",
+    "Messages exchange between {0} and {1}": "Berichtenuitwisseling tussen {0} en {1}"
 }

@@ -6741,5 +6741,7 @@
     "Hide connection time": "Ascunde timpul de conexiune",
     "Reduced report": "Raport redus",
     "Certificate of achievement by day": "Certificat de realizare pe zi",
-    "Attestation of attendance": "Atestat de prezen\u021b\u0103"
+    "Attestation of attendance": "Atestat de prezen\u021b\u0103",
+    "Message tracking": "Urm\u0103rirea mesajelor",
+    "Messages exchange between {0} and {1}": "Schimb de mesaje \u00eentre {0} \u0219i {1}"
 }

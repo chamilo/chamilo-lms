@@ -6741,5 +6741,7 @@
     "Hide connection time": "Skjul tilkoblingstid",
     "Reduced report": "Redusert rapport",
     "Certificate of achievement by day": "Sertifikat for prestasjon per dag",
-    "Attestation of attendance": "Framm\u00f8teattest"
+    "Attestation of attendance": "Framm\u00f8teattest",
+    "Message tracking": "Meldingssporing",
+    "Messages exchange between {0} and {1}": "Meldingsutveksling mellom {0} og {1}"
 }

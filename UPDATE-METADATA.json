@@ -472,6 +472,7 @@
         "public/main/tracking/course_user_details.php",
         "public/main/tracking/exams.php",
         "public/main/tracking/lp_report.php",
+        "public/main/tracking/messages.php",
         "public/main/tracking/question_course_report.php",
         "public/main/tracking/total_time.php",
         "public/main/upload/index.php",

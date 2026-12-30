@@ -6741,5 +6741,7 @@
     "Hide connection time": "Sembunyikan waktu koneksi",
     "Reduced report": "Laporan ringkas",
     "Certificate of achievement by day": "Sertifikat pencapaian per hari",
-    "Attestation of attendance": "Sertifikat kehadiran"
+    "Attestation of attendance": "Sertifikat kehadiran",
+    "Message tracking": "Pelacakan pesan",
+    "Messages exchange between {0} and {1}": "Pertukaran pesan antara {0} dan {1}"
 }

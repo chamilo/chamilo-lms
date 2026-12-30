@@ -6741,5 +6741,7 @@
     "Hide connection time": "Amagar lo temps de connexion",
     "Reduced report": "Rap\u00f2rt redugit",
     "Certificate of achievement by day": "Certificat d'aconissement per jorn",
-    "Attestation of attendance": "Atstament de pres\u00e9ncia"
+    "Attestation of attendance": "Atstament de pres\u00e9ncia",
+    "Message tracking": "Seguiment dels messatges",
+    "Messages exchange between {0} and {1}": "Escambi de messatges entre {0} e {1}"
 }

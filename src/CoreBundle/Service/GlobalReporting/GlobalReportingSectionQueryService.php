@@ -159,6 +159,7 @@ final readonly class GlobalReportingSectionQueryService
         private LearningPathExerciseResults $learningPathExerciseResults,
         private LearnerActivityReport $learnerActivityReport,
         private SessionLearnerReport $sessionLearnerReport,
+        private LearnerMessageTracking $learnerMessageTracking,
     ) {}
 
     /**
@@ -1468,7 +1469,6 @@ final readonly class GlobalReportingSectionQueryService
                 $context,
                 $userId,
                 $courseRow,
-                $canManageLearner,
             );
             $courseDetailSections = $this->getLearnerCourseDetailSections(
                 $context,
@@ -1547,17 +1547,11 @@ final readonly class GlobalReportingSectionQueryService
                 'skills' => $skills,
                 'skillTree' => $this->getLearnerSkillTree($context, $skills),
                 'legal' => $legal,
-                'certificate' => [
-                    'canGenerate' => $canManageLearner,
-                    'actionUrl' => null === $courseDetail
-                        ? '/main/my_space/myStudents.php?action=generate_certificate&student='.$userId
-                        : '/main/my_space/myStudents.php?'.http_build_query([
-                            'action' => 'generate_certificate',
-                            'student' => $userId,
-                            'cid' => (int) $courseDetail['id'],
-                            'course' => (string) $courseDetail['code'],
-                        ]),
-                ],
+                'messageContacts' => $this->learnerMessageTracking->canTrack($context, $userId)
+                    ? $this->learnerMessageTracking->getContacts($userId, (int) $filters['sessionId'])
+                    : null,
+                // As in the legacy page, everyone who follows the learner generates their general certificate.
+                'canGenerateCertificate' => $context->isAdministrator || $context->currentUserId() !== $userId,
                 'actions' => [
                     'canViewActivityReport' => $this->learnerActivityReport->canView($context, $userId),
                     'emailUrl' => $context->showEmailAddresses && '' !== (string) $user['email']
@@ -1565,9 +1559,7 @@ final readonly class GlobalReportingSectionQueryService
                         : null,
                     'loginAsUrl' => $loginAsUrl,
                     'assignSkillUrl' => $canManageLearner ? '/skill/assign/'.$userId : null,
-                    'attendanceUrl' => $canManageLearner
-                        ? '/main/my_space/myStudents.php?action=all_attendance&student='.$userId
-                        : null,
+                    'canViewAttendances' => $canManageLearner,
                     'blogUrl' => $context->studentFollowUpEnabled && $canManageLearner
                         ? '/plugin/StudentFollowUp/posts.php?student_id='.$userId
                         : null,
@@ -2727,7 +2719,6 @@ final readonly class GlobalReportingSectionQueryService
         GlobalReportingContext $context,
         int $userId,
         array $courseRow,
-        bool $canManageLearner,
     ): array {
         $courseId = (int) $courseRow['id'];
         $sessionId = (int) $courseRow['sessionId'];
@@ -2907,12 +2898,6 @@ final readonly class GlobalReportingSectionQueryService
                     'gid' => 0,
                 ]),
                 'canViewAccessDetails' => $this->canViewAccessDetails($context, $courseId, $sessionId),
-                'attendanceUrl' => $canManageLearner
-                    ? '/main/my_space/myStudents.php?'.http_build_query([
-                        'action' => 'all_attendance',
-                        'student' => $userId,
-                    ])
-                    : null,
             ],
             'showEmail' => $context->showEmailAddresses,
         ];

@@ -6741,5 +6741,7 @@
     "Hide connection time": "Amagar temps de connexi\u00f3",
     "Reduced report": "Informe redu\u00eft",
     "Certificate of achievement by day": "Certificat d'assoliment per dia",
-    "Attestation of attendance": "Certificat d'assist\u00e8ncia"
+    "Attestation of attendance": "Certificat d'assist\u00e8ncia",
+    "Message tracking": "Seguiment de missatges",
+    "Messages exchange between {0} and {1}": "Intercanvi de missatges entre {0} i {1}"
 }

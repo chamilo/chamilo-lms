@@ -6741,5 +6741,7 @@
     "Hide connection time": "Sakrij vrijeme povezivanja",
     "Reduced report": "Skriveni izvje\u0161taj",
     "Certificate of achievement by day": "Potvrda postignu\u0107a po danu",
-    "Attestation of attendance": "Potvrda nazo\u010dnosti"
+    "Attestation of attendance": "Potvrda nazo\u010dnosti",
+    "Message tracking": "Pra\u0107enje poruka",
+    "Messages exchange between {0} and {1}": "Razmjena poruka izme\u0111u {0} i {1}"
 }

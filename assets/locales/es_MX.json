@@ -6944,5 +6944,7 @@
     "Hide connection time": "Ocultar tiempo de conexi\u00f3n",
     "Reduced report": "Reporte reducido",
     "Certificate of achievement by day": "Certificado de logro por d\u00eda",
-    "Attestation of attendance": "Constancia de asistencia"
+    "Attestation of attendance": "Constancia de asistencia",
+    "Message tracking": "Seguimiento de mensajes",
+    "Messages exchange between {0} and {1}": "Intercambio de mensajes entre {0} y {1}"
 }

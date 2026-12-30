@@ -1128,13 +1128,7 @@ $actions .= '<a href="'.api_get_self().'?'.Security::remove_XSS($_SERVER['QUERY_
 
 $actions .= Display::url(
     Display::getMdiIcon(ObjectIcon::ATTENDANCE, 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang('Access details')),
-    api_get_path(WEB_CODE_PATH).'my_space/access_details_session.php?'.http_build_query([
-        'user_id' => $studentId,
-        'cid' => $courseId,
-        'course' => $courseCode,
-        'origin' => $origin,
-        'sid' => $sessionId,
-    ])
+    '/reporting/learners/'.$studentId.'/activity-report?'.http_build_query(['cid' => $courseId, 'sid' => $sessionId])
 );
 $email = $user->getEmail();
 if (!empty($email)) {
@@ -1780,27 +1774,11 @@ if (empty($details)) {
             if (!empty($sId)) {
                 $sessionAction .= Display::url(
                     Display::getMdiIcon(ActionIcon::EXPORT_PDF, 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang('Export to PDF')),
-                    api_get_path(WEB_CODE_PATH).'my_space/session.php?'
-                    .http_build_query(
-                        [
-                            'student' => $studentId,
-                            'action' => 'export_to_pdf',
-                            'type' => 'attendance',
-                            'session_to_export' => $sId,
-                        ]
-                    )
+                    '/api/global-reporting/sessions/'.$sId.'/learner-report.pdf?type=attendance&userId='.$studentId
                 );
                 $sessionAction .= Display::url(
                     Display::getMdiIcon(ObjectIcon::CERTIFICATE, 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang('Certificate of achievement')),
-                    api_get_path(WEB_CODE_PATH).'my_space/session.php?'
-                    .http_build_query(
-                        [
-                            'student' => $studentId,
-                            'action' => 'export_to_pdf',
-                            'type' => 'achievement',
-                            'session_to_export' => $sId,
-                        ]
-                    )
+                    '/api/global-reporting/sessions/'.$sId.'/learner-report.pdf?type=achievement&userId='.$studentId
                 );
             }
             echo '</tbody></table></div>'; // table wrapper + card

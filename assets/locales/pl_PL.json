@@ -6737,5 +6737,9 @@
     "Quantity": "Ilo\u015b\u0107",
     "Last connexion date": "Data ostatniego po\u0142\u0105czenia",
     "Pass minimum {0}": "Minimum, by zda\u0107 to {0}",
-    "Filtering with score {0}": "Filtrowanie z wynikiem {0}"
+    "Filtering with score {0}": "Filtrowanie z wynikiem {0}",
+    "Hide connection time": "Ukryj czas po\u0142\u0105czenia",
+    "Reduced report": "Skr\u00f3cony raport",
+    "Certificate of achievement by day": "Certyfikat osi\u0105gni\u0119\u0107 wed\u0142ug dnia",
+    "Attestation of attendance": "Za\u015bwiadczenie o uczestnictwie"
 }

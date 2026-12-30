@@ -6737,5 +6737,9 @@
     "Quantity": "Quantit\u00e0",
     "Last connexion date": "Data dell'ultimo accesso",
     "Pass minimum {0}": "Superato con un minimo di {0}",
-    "Filtering with score {0}": "Filtro con punteggio {0}"
+    "Filtering with score {0}": "Filtro con punteggio {0}",
+    "Hide connection time": "Nascondi tempo di connessione",
+    "Reduced report": "Report ridotto",
+    "Certificate of achievement by day": "Certificato di conseguimento per giorno",
+    "Attestation of attendance": "Attestato di frequenza"
 }

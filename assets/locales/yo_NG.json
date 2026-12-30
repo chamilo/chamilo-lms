@@ -6737,5 +6737,9 @@
     "Quantity": "\u00ccp\u00edn",
     "Last connexion date": "\u1eccj\u1ecd\u0301 \u00ecsop\u1ecd\u0300 \u00eck\u1eb9\u0301hin",
     "Pass minimum {0}": "K\u1ecdj\u00e1 \u00ecd\u00edw\u1ecd\u0300 \u00ecpinnu {0}",
-    "Filtering with score {0}": "\u1e62\u00ed \u00ecd\u00edw\u1ecd\u0300 p\u1eb9\u0300l\u00fa \u00e0m\u00ec {0}"
+    "Filtering with score {0}": "\u1e62\u00ed \u00ecd\u00edw\u1ecd\u0300 p\u1eb9\u0300l\u00fa \u00e0m\u00ec {0}",
+    "Hide connection time": "Fi \u00e0k\u00f3k\u00f2 \u00ecsop\u1ecd\u0300 pam\u1ecd\u0301",
+    "Reduced report": "\u00ccr\u00f2y\u00ecn d\u00ednk\u00f9",
+    "Certificate of achievement by day": "\u00ccj\u1eb9\u0301r\u1eb9\u0301 \u00ec\u1e63\u00e0t\u00fan\u1e63e \u00ecd\u00e0gb\u00e0s\u00f3k\u00e8 l\u1ecd\u0301j\u1ecd\u0301",
+    "Attestation of attendance": "\u00ccj\u1eb9\u0301r\u00ec\u00ed \u00ecdarap\u1ecd\u0300"
 }

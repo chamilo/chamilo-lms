@@ -1,0 +1,52 @@
+{% macro duration(seconds) %}{{ '%02d:%02d:%02d'|format(seconds // 3600, (seconds // 60) % 60, seconds % 60) }}{% endmacro %}
+
+{# Every connection to each course, with the first one, the last one and the total in the last row. #}
+{% macro courses(courses) %}
+    {% for course in courses %}
+        <h3 style="font-size: 14px; margin: 16px 0 6px;">{{ course.title }}</h3>
+        <table>
+            <thead>
+            <tr>
+                <th>{{ 'Start Date'|trans }}</th>
+                <th>{{ 'End Date'|trans }}</th>
+                <th>{{ 'Duration'|trans }}</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for connection in course.connections %}
+                <tr>
+                    <td>{{ connection.login|date('d/m/Y H:i:s', false) }}</td>
+                    <td>{{ connection.logout|date('d/m/Y H:i:s', false) }}</td>
+                    <td>{{ _self.duration(connection.seconds) }}</td>
+                </tr>
+            {% endfor %}
+            <tr>
+                <th>{{ course.first|date('d/m/Y H:i:s', false) }}</th>
+                <th>{{ course.last|date('d/m/Y H:i:s', false) }}</th>
+                <th>{{ _self.duration(course.seconds) }}</th>
+            </tr>
+            </tbody>
+        </table>
+    {% endfor %}
+{% endmacro %}
+
+{% macro course_totals(courses) %}
+    {% if courses %}
+        <table style="margin-top: 12px;">
+            <thead>
+            <tr>
+                <th>{{ 'Course'|trans }}</th>
+                <th>{{ 'Total time spent'|trans }}</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for course in courses %}
+                <tr>
+                    <td>{{ course.title }}</td>
+                    <td>{{ _self.duration(course.seconds) }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+{% endmacro %}

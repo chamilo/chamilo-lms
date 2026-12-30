@@ -6737,5 +6737,9 @@
     "Quantity": "Antall",
     "Last connexion date": "Siste p\u00e5loggingsdato",
     "Pass minimum {0}": "Best\u00e5tt minimum {0}",
-    "Filtering with score {0}": "Filtrering med poengsum {0}"
+    "Filtering with score {0}": "Filtrering med poengsum {0}",
+    "Hide connection time": "Skjul tilkoblingstid",
+    "Reduced report": "Redusert rapport",
+    "Certificate of achievement by day": "Sertifikat for prestasjon per dag",
+    "Attestation of attendance": "Framm\u00f8teattest"
 }

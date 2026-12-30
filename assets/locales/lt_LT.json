@@ -6737,5 +6737,9 @@
     "Quantity": "Kiekis",
     "Last connexion date": "Paskutinio prisijungimo data",
     "Pass minimum {0}": "Minimalus i\u0161laikymo {0}",
-    "Filtering with score {0}": "Filtravimas pagal bal\u0105 {0}"
+    "Filtering with score {0}": "Filtravimas pagal bal\u0105 {0}",
+    "Hide connection time": "Sl\u0117pti prisijungimo laik\u0105",
+    "Reduced report": "Sutrumpinta ataskaita",
+    "Certificate of achievement by day": "Pasiekimo pa\u017eym\u0117jimas pagal dien\u0105",
+    "Attestation of attendance": "Dalijimosi dalyvavimo pa\u017eym\u0117jimas"
 }

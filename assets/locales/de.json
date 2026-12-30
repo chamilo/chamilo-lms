@@ -6760,5 +6760,9 @@
     "Quantity": "Menge",
     "Last connexion date": "Datum der letzten Anmeldung",
     "Pass minimum {0}": "Mindestpunktzahl {0}",
-    "Filtering with score {0}": "Gefiltert mit Ergebnis  {0}"
+    "Filtering with score {0}": "Gefiltert mit Ergebnis  {0}",
+    "Hide connection time": "Verbindungsdauer ausblenden",
+    "Reduced report": "Reduzierter Bericht",
+    "Certificate of achievement by day": "Leistungszertifikat nach Tag",
+    "Attestation of attendance": "Teilnahmebescheinigung"
 }

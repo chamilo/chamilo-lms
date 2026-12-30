@@ -6737,5 +6737,9 @@
     "Quantity": "Cantitate",
     "Last connexion date": "Data ultimei conexiuni",
     "Pass minimum {0}": "Aprobati cu un minim de {0}",
-    "Filtering with score {0}": "Filtrati cu rezultate {0}"
+    "Filtering with score {0}": "Filtrati cu rezultate {0}",
+    "Hide connection time": "Ascunde timpul de conexiune",
+    "Reduced report": "Raport redus",
+    "Certificate of achievement by day": "Certificat de realizare pe zi",
+    "Attestation of attendance": "Atestat de prezen\u021b\u0103"
 }

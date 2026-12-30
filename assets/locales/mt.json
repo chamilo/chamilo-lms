@@ -6737,5 +6737,9 @@
     "Quantity": "Kwantit\u00e0",
     "Last connexion date": "Data tal-a\u0127\u0127ar konnessjoni",
     "Pass minimum {0}": "Pass minimu {0}",
-    "Filtering with score {0}": "Iffiltra b'punte\u0121\u0121 {0}"
+    "Filtering with score {0}": "Iffiltra b'punte\u0121\u0121 {0}",
+    "Hide connection time": "A\u0127bi l-\u0127in tal-konnessjoni",
+    "Reduced report": "Rapport imnaqqas",
+    "Certificate of achievement by day": "\u010aertifikat ta' kisba kuljum",
+    "Attestation of attendance": "Attestazzjoni ta' attendenza"
 }

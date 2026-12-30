@@ -6737,5 +6737,9 @@
     "Quantity": "Kogus",
     "Last connexion date": "Viimane \u00fchenduse kuup\u00e4ev",
     "Pass minimum {0}": "Minimaalne l\u00e4bimise {0}",
-    "Filtering with score {0}": "Filtreerimine tulemusega {0}"
+    "Filtering with score {0}": "Filtreerimine tulemusega {0}",
+    "Hide connection time": "Peida \u00fchenduse aeg",
+    "Reduced report": "V\u00e4hendatud aruanne",
+    "Certificate of achievement by day": "Saavutustunnistus p\u00e4eva j\u00e4rgi",
+    "Attestation of attendance": "Osalust\u00f5end"
 }

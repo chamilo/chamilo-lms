@@ -6737,5 +6737,9 @@
     "Quantity": "Kantitatea",
     "Last connexion date": "Azken konexioaren data",
     "Pass minimum {0}": "Gainditzeko gutxienekoa: {0}",
-    "Filtering with score {0}": "Iragazten, {0} puntuazioarekin"
+    "Filtering with score {0}": "Iragazten, {0} puntuazioarekin",
+    "Hide connection time": "Ezkutatu konexio denbora",
+    "Reduced report": "Txostena murriztua",
+    "Certificate of achievement by day": "Egunkako arrakasta ziurtagiria",
+    "Attestation of attendance": "Asistentzaren egiaztagiri"
 }

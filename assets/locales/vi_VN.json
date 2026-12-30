@@ -6737,5 +6737,9 @@
     "Quantity": "S\u1ed1 l\u01b0\u1ee3ng",
     "Last connexion date": "Ng\u00e0y k\u1ebft n\u1ed1i cu\u1ed1i",
     "Pass minimum {0}": "\u0110\u1ea1t \u0111i\u1ec3m t\u1ed1i thi\u1ec3u {0}",
-    "Filtering with score {0}": "L\u1ecdc theo \u0111i\u1ec3m {0}"
+    "Filtering with score {0}": "L\u1ecdc theo \u0111i\u1ec3m {0}",
+    "Hide connection time": "\u1ea8n th\u1eddi gian k\u1ebft n\u1ed1i",
+    "Reduced report": "B\u00e1o c\u00e1o r\u00fat g\u1ecdn",
+    "Certificate of achievement by day": "Ch\u1ee9ng ch\u1ec9 th\u00e0nh t\u00edch theo ng\u00e0y",
+    "Attestation of attendance": "Ch\u1ee9ng nh\u1eadn tham d\u1ef1"
 }

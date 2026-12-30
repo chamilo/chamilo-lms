@@ -6737,5 +6737,9 @@
     "Quantity": "\uc218\ub7c9",
     "Last connexion date": "\ub9c8\uc9c0\ub9c9 \uc5f0\uacb0 \ub0a0\uc9dc",
     "Pass minimum {0}": "\ud569\uaca9 \ucd5c\uc18c {0}",
-    "Filtering with score {0}": "\uc810\uc218 {0}\ub85c \ud544\ud130\ub9c1"
+    "Filtering with score {0}": "\uc810\uc218 {0}\ub85c \ud544\ud130\ub9c1",
+    "Hide connection time": "\uc811\uc18d \uc2dc\uac04 \uc228\uae30\uae30",
+    "Reduced report": "\ucd95\uc18c \ubcf4\uace0\uc11c",
+    "Certificate of achievement by day": "\uc77c\ubcc4 \uc218\ub8cc \uc99d\uba85\uc11c",
+    "Attestation of attendance": "\ucd9c\uc11d \uc99d\uba85\uc11c"
 }

@@ -6737,5 +6737,9 @@
     "Quantity": "Kiasi",
     "Last connexion date": "Tarehe ya muunganisho wa mwisho",
     "Pass minimum {0}": "Pita kiwango cha chini {0}",
-    "Filtering with score {0}": " Kuchuja kwa alama {0}"
+    "Filtering with score {0}": " Kuchuja kwa alama {0}",
+    "Hide connection time": "Ficha wakati wa muunganisho",
+    "Reduced report": "Ripoti iliyopunguzwa",
+    "Certificate of achievement by day": "Cheti cha mafanikio kwa siku",
+    "Attestation of attendance": "Cheti cha kuhudhuria"
 }

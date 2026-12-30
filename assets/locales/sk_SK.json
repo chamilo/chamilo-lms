@@ -6737,5 +6737,9 @@
     "Quantity": "Mno\u017estvo",
     "Last connexion date": "Posledn\u00fd d\u00e1tum pripojenia",
     "Pass minimum {0}": "Prekro\u010di\u0165 minimum {0}",
-    "Filtering with score {0}": "Filtrova\u0165 so sk\u00f3rom {0}"
+    "Filtering with score {0}": "Filtrova\u0165 so sk\u00f3rom {0}",
+    "Hide connection time": "Skry\u0165 \u010das pripojenia",
+    "Reduced report": "Zredukovan\u00e1 spr\u00e1va",
+    "Certificate of achievement by day": "Certifik\u00e1t \u00faspechu pod\u013ea d\u0148a",
+    "Attestation of attendance": "Potvrdenie \u00fa\u010dasti"
 }

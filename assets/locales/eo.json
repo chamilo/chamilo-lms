@@ -6737,5 +6737,9 @@
     "Quantity": "Kvantumo",
     "Last connexion date": "Dato de lasta konekto",
     "Pass minimum {0}": "Pasmini {0}",
-    "Filtering with score {0}": "Filtrado kun poento {0}"
+    "Filtering with score {0}": "Filtrado kun poento {0}",
+    "Hide connection time": "Ka\u015di tempon de konekti\u011do",
+    "Reduced report": "Mallongigita raporto",
+    "Certificate of achievement by day": "Atestilo de atingi\u011do la\u016d tago",
+    "Attestation of attendance": "Atestilo de \u0109eesto"
 }

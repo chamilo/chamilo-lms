@@ -6737,5 +6737,9 @@
     "Quantity": "Jumlah",
     "Last connexion date": "Tanggal koneksi terakhir",
     "Pass minimum {0}": "Lulus minimum {0}",
-    "Filtering with score {0}": "Filter dengan skor {0}"
+    "Filtering with score {0}": "Filter dengan skor {0}",
+    "Hide connection time": "Sembunyikan waktu koneksi",
+    "Reduced report": "Laporan ringkas",
+    "Certificate of achievement by day": "Sertifikat pencapaian per hari",
+    "Attestation of attendance": "Sertifikat kehadiran"
 }

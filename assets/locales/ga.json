@@ -6737,5 +6737,9 @@
     "Quantity": "M\u00e9id",
     "Last connexion date": "D\u00e1ta ceangail is d\u00e9ana\u00ed",
     "Pass minimum {0}": "Pas \u00edosta {0}",
-    "Filtering with score {0}": "Scagadh le sc\u00f3r {0}"
+    "Filtering with score {0}": "Scagadh le sc\u00f3r {0}",
+    "Hide connection time": "Folaigh am ceangail",
+    "Reduced report": "Tuairisc laghdaithe",
+    "Certificate of achievement by day": "Deimhni\u00fa gn\u00f3thacht\u00e1la de r\u00e9ir lae",
+    "Attestation of attendance": "Fian\u00fa freastail"
 }

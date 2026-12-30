@@ -6737,5 +6737,9 @@
     "Quantity": "Tiro",
     "Last connexion date": "Taariikhda isku xidhka ugu dambeeyay",
     "Pass minimum {0}": "Ka gudub {0} ugu yaraan",
-    "Filtering with score {0}": "Shaandhaynta dhibcaha {0}"
+    "Filtering with score {0}": "Shaandhaynta dhibcaha {0}",
+    "Hide connection time": "Dhuuq wakhtiga isku xidhka",
+    "Reduced report": "War-bixin la dhimay",
+    "Certificate of achievement by day": "Shahaadada guusha maalin walba",
+    "Attestation of attendance": "Shahaadada kaqeybgalka"
 }

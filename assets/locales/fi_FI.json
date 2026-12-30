@@ -6737,5 +6737,9 @@
     "Quantity": "M\u00e4\u00e4r\u00e4",
     "Last connexion date": "Viimeinen yhteysp\u00e4iv\u00e4",
     "Pass minimum {0}": "L\u00e4p\u00e4isyraja {0}",
-    "Filtering with score {0}": "Suodatus tuloksella {0}"
+    "Filtering with score {0}": "Suodatus tuloksella {0}",
+    "Hide connection time": "Piilota yhteysaika",
+    "Reduced report": "Tiivistetty raportti",
+    "Certificate of achievement by day": "Suoritusvarmenne p\u00e4ivitt\u00e4in",
+    "Attestation of attendance": "Osallistumistodistus"
 }

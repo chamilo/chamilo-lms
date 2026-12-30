@@ -121,6 +121,21 @@ export default {
   },
 
   /**
+   * Adds the time that an assignment is worth to the time of a learner in the course, or removes it.
+   *
+   * @param {number|string} userId
+   * @param {number} assignmentId
+   * @param {{action: "add"|"remove", courseId: number, sessionId: number}} payload
+   * @returns {Promise<{updated: boolean}>}
+   */
+  async changeLearnerWorkTime(userId, assignmentId, payload) {
+    return await baseService.post(
+      `/api/global-reporting/learners/${userId}/assignments/${assignmentId}/work-time`,
+      payload,
+    )
+  },
+
+  /**
    * Generates again the general certificate of a learner.
    *
    * @param {number|string} userId

@@ -81,9 +81,7 @@ $actions = [
             ICON_SIZE_MEDIUM,
             get_lang('Reporting')
         ),
-        api_get_path(WEB_CODE_PATH).'my_space/myStudents.php?'.http_build_query([
-            'student' => $userId,
-        ]),
+        '/reporting/learners/'.$userId,
         ['title' => get_lang('Reporting')]
     ),
 ];
@@ -370,7 +368,7 @@ if (count($sessions) > 0) {
 
             $tools = Display::url(
                 Display::getMdiIcon(ToolIcon::TRACKING, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Statistics')),
-                api_get_path(WEB_CODE_PATH).'my_space/myStudents.php?details=true&student='.$userId.'&sid='.$sessionId.'&course='.$courseCode
+                '/reporting/learners/'.$userId.'/courses/'.(int) $courseId.'?sid='.$sessionId
             );
             $tools .= '&nbsp;<a href="/admin/course-information/'.(int) $courseId.'">'.
                 Display::getMdiIcon(ActionIcon::INFORMATION, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Overview')).'</a>'.
@@ -466,7 +464,7 @@ if (count($courseRelUserList) > 0) {
         $courseUrl = api_get_course_url($courseId);
         $tools = Display::url(
             Display::getMdiIcon(ToolIcon::TRACKING, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Statistics')),
-            api_get_path(WEB_CODE_PATH).'my_space/myStudents.php?details=true&student='.$userId.'&sid=0&course='.$courseCode
+            '/reporting/learners/'.$userId.'/courses/'.(int) $courseId
         );
         $tools .= '&nbsp;<a href="/admin/course-information/'.(int) $courseId.'">'.
             Display::getMdiIcon(ActionIcon::INFORMATION, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Overview')).'</a>'.

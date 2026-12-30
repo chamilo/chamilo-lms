@@ -238,6 +238,7 @@
                 </p>
                 <BaseButton
                   v-if="report.meta.legal.actionUrl"
+                  data-testid="learner-legal-action"
                   class="mt-3"
                   :label="t(report.meta.legal.actionLabel)"
                   :icon="report.meta.legal.accepted ? 'delete' : 'send'"
@@ -552,6 +553,11 @@
         :contacts="report.meta.messageContacts"
         :query="route.query"
       />
+
+      <GlobalReportingLearnerCalendar
+        v-if="report.meta.learningCalendar"
+        :calendar="report.meta.learningCalendar"
+      />
     </template>
 
     <BaseDialogConfirmCancel
@@ -591,6 +597,7 @@ import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import BaseUserAvatar from "../../components/basecomponents/BaseUserAvatar.vue"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
 import globalReportingService from "../../services/globalReportingService"
+import GlobalReportingLearnerCalendar from "./GlobalReportingLearnerCalendar.vue"
 import GlobalReportingLearnerCertificate from "./GlobalReportingLearnerCertificate.vue"
 import GlobalReportingLearnerClasses from "./GlobalReportingLearnerClasses.vue"
 import GlobalReportingLearnerContacts from "./GlobalReportingLearnerContacts.vue"

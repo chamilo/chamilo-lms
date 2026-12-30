@@ -130,7 +130,7 @@ onMounted(load)
         <BaseTable :values="linked" :total-items="linked.length" :is-loading="loading" data-key="id" :text-for-empty="t('No results found')">
           <Column field="name" :header="t('Student')" sortable>
             <template #body="{ data }">
-              <BaseAppLink class="flex items-center gap-3" :url="`/main/my_space/myStudents.php?student=${data.id}`">
+              <BaseAppLink class="flex items-center gap-3" :url="`/reporting/learners/${data.id}`">
                 <BaseUserAvatar :image-url="data.avatar" :alt="data.name" />
                 <span class="break-words">{{ data.name }}</span>
               </BaseAppLink>

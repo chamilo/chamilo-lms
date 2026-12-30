@@ -75,6 +75,8 @@ runs:
           run: |
               PHP_VERSION="${{ inputs.php-version }}"
               sudo update-alternatives --set php "/usr/bin/php${PHP_VERSION}"
+              # Keep a time zone other than UTC: a date that is saved without being
+              # converted to UTC looks correct when PHP is in UTC, and the tests miss it.
               sudo tee "/etc/php/${PHP_VERSION}/mods-available/chamilo-ci.ini" > /dev/null <<EOF
               post_max_size=256M
               max_execution_time=600

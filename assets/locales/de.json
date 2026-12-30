@@ -3377,7 +3377,7 @@
     "Teacher correction": "Korrektur der Lehrkraft",
     "Save correction": "Korrektur speichern",
     "Save as draft": "Als Entwurf speichern",
-    "Learner audio": "Audio der Lernenden",
+    "Learner audio": "Audio des Lernenden",
     "Download audio": "Audio herunterladen",
     "No uploaded audio": "Kein hochgeladenes Audio",
     "Learner Office document": "Office-Dokument der Lernenden",
@@ -6730,5 +6730,7 @@
     "Export badge": "Abzeichen exportieren",
     "Issued badge information": "Ausgestellte Abzeicheninformationen",
     "Share with your friends": "Mit Freunden teilen",
-    "On a grade of 1 to 10, how well did you observe that this person could put this skill in practice?": "Auf eine Notenskala von 1 bis 10, wie gut hat diese Person diese Fertigkeit in der Praxis eingesetzt?"
+    "On a grade of 1 to 10, how well did you observe that this person could put this skill in practice?": "Auf eine Notenskala von 1 bis 10, wie gut hat diese Person diese Fertigkeit in der Praxis eingesetzt?",
+    "completed": "abgeschlossen",
+    "incomplete": "unvollst\u00e4ndig"
 }

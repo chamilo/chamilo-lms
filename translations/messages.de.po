@@ -39560,7 +39560,7 @@ msgid "Save correction"
 msgstr "Korrektur speichern"
 
 msgid "Learner audio"
-msgstr "Audio der Lernenden"
+msgstr "Audio des Lernenden"
 
 msgid "Download audio"
 msgstr "Audio herunterladen"

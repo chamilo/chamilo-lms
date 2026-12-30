@@ -211,6 +211,14 @@ final readonly class ExerciseRuntimeAttemptProcessor implements ProcessorInterfa
             return $this->normalizeAttemptResponse($operation, $quiz, $course, $session, $request, $incompleteAttempt, 'Attempt resumed');
         }
 
+        // Asked only here, after the resume: a running attempt goes on when its learning path closes.
+        if (!$canManagePermission) {
+            $denialReason = $this->exerciseLearnpathVisibilityHelper->getStartDenialReason($quiz, $course, $session);
+            if (null !== $denialReason) {
+                throw new AccessDeniedHttpException($denialReason);
+            }
+        }
+
         if ($this->isSettingEnabled('exercise.exercises_disable_new_attempts')) {
             return $this->createBlockedResponse(
                 $operation,

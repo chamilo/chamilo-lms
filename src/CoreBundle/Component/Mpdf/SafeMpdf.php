@@ -7,15 +7,14 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Component\Mpdf;
 
 use Chamilo\CoreBundle\Framework\Container;
-use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\CommonFileHelper;
 use Mpdf\Config\ConfigVariables;
+use Mpdf\Config\FontVariables;
 use Mpdf\Container\SimpleContainer;
 use Mpdf\HTMLParserMode;
 use Mpdf\Mpdf;
+use ReflectionClass;
 use Throwable;
-
-use const PHP_URL_HOST;
 
 /**
  * Hardened Mpdf wrapper. Mpdf keeps its inline objects as serialized text behind an
@@ -41,7 +40,7 @@ class SafeMpdf extends Mpdf
         $config['tempDir'] ??= (new ConfigVariables())->getDefaults()['tempDir'];
         $files = new SafeMpdfLocalContentLoader($config['tempDir']);
 
-        parent::__construct($config, new SimpleContainer([
+        parent::__construct($config + self::installedFontsConfig(), new SimpleContainer([
             'httpClient' => $httpClient,
             'localContentLoader' => $files,
             'assetFetcher' => new SafeMpdfAssetFetcher($this, $files, $httpClient),
@@ -49,8 +48,8 @@ class SafeMpdf extends Mpdf
     }
 
     /**
-     * The common files of the current URL are public but served by this same platform, which the
-     * HTTP client refuses to call: they are read from the storage and embedded instead.
+     * The common files, of any URL, are public but served by this same platform, which the HTTP
+     * client refuses to call: they are read from the storage and embedded instead.
      *
      * @param string $html
      * @param int    $mode
@@ -118,25 +117,56 @@ class SafeMpdf extends Mpdf
         }
 
         try {
-            $url = Container::$container->get(AccessUrlHelper::class)->getCurrent();
-            if (null === $url) {
-                return $html;
-            }
-
-            $hosts = [];
-            $urlHost = parse_url((string) $url->getUrl(), PHP_URL_HOST);
-            if (\is_string($urlHost)) {
-                $hosts[] = $urlHost;
-            }
+            $helper = Container::$container->get(CommonFileHelper::class);
+            $hosts = $helper->getPlatformHosts();
             $requestHost = Container::getRequest()?->getHost();
             if (null !== $requestHost) {
                 $hosts[] = $requestHost;
             }
 
-            return Container::$container->get(CommonFileHelper::class)->inlineForPdf($html, (int) $url->getId(), $hosts);
+            return $helper->inlineForPdf($html, $hosts);
         } catch (Throwable) {
             return $html;
         }
+    }
+
+    /**
+     * Mpdf throws when a document asks for a font whose file is missing, so only the fonts left by
+     * MpdfFontCleanup are declared. Any other font name then falls back to the default font.
+     */
+    private static function installedFontsConfig(): array
+    {
+        static $config = null;
+
+        if (null !== $config) {
+            return $config;
+        }
+
+        $defaults = (new FontVariables())->getDefaults();
+        $directory = \dirname((string) (new ReflectionClass(Mpdf::class))->getFileName(), 2).'/ttfonts/';
+
+        $fonts = array_filter($defaults['fontdata'], static function (array $font) use ($directory): bool {
+            foreach (['R', 'B', 'I', 'BI'] as $style) {
+                if (isset($font[$style]) && !is_file($directory.$font[$style])) {
+                    return false;
+                }
+            }
+
+            return true;
+        });
+
+        foreach ($fonts as &$font) {
+            if (isset($font['sip-ext']) && !isset($fonts[$font['sip-ext']])) {
+                unset($font['sip-ext']);
+            }
+        }
+        unset($font);
+
+        return $config = [
+            'fontdata' => $fonts,
+            'backupSubsFont' => array_values(array_intersect($defaults['backupSubsFont'], array_keys($fonts))),
+            'backupSIPFont' => isset($fonts[$defaults['backupSIPFont']]) ? $defaults['backupSIPFont'] : '',
+        ];
     }
 
     /**

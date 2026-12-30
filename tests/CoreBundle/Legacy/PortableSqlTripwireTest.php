@@ -83,6 +83,7 @@ final class PortableSqlTripwireTest extends TestCase
         'src/CoreBundle/Controller/SecurityController.php' => ['CURDATE/NOW' => self::PHP_CLOCK_NOW],
         'src/CoreBundle/Controller/StudentSuccessLearnerController.php' => ['CURDATE/NOW' => self::PHP_CLOCK_NOW],
         'src/CoreBundle/Controller/TwoFactorController.php' => ['CURDATE/NOW' => self::PHP_CLOCK_NOW],
+        'src/CoreBundle/Entity/SessionSubscriptionRequest.php' => ['CURDATE/NOW' => 'Not SQL: the private PHP method now(), which returns a UTC DateTime.'],
         'src/CoreBundle/Helpers/BuyCoursesPurchaseReminderHelper.php' => ['CURDATE/NOW' => self::PHP_CLOCK_NOW],
         'src/CoreBundle/Security/TemporaryPasswordPolicy.php' => ['CURDATE/NOW' => self::PHP_CLOCK_NOW],
         'src/CoreBundle/Security/TwoFactor/TotpVerifier.php' => ['CURDATE/NOW' => self::PHP_CLOCK_NOW],

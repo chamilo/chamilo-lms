@@ -10,7 +10,7 @@
       />
       <BaseButton
         :label="t('Enrolment by classes')"
-        :to-url="enrollmentByClassesUrl"
+        to-url="/admin/usergroups"
         icon="sessions"
         only-icon
         type="success-text"
@@ -251,11 +251,6 @@ const firstLetterOptions = computed(() => [
     return { label: letter, value: letter }
   }),
 ])
-const enrollmentByClassesUrl = computed(() => {
-  const returnTo = `/course-sessions/${sessionId}/users`
-
-  return `/main/admin/usergroups.php?from_session=${sessionId}&return_to=${encodeURIComponent(returnTo)}`
-})
 
 function withEmptyOption(options) {
   return [{ label: t("Select"), value: "" }, ...(options || [])]

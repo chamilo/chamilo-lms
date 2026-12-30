@@ -6699,5 +6699,14 @@
     "Sessions that depend on this session": "Sesi yang bergantung pada sesi ini",
     "Delete from group": "Hapus dari grup",
     "Remove moderator": "Hapus moderator",
-    "User updated to reader": "Pengguna diperbarui menjadi pembaca"
+    "User updated to reader": "Pengguna diperbarui menjadi pembaca",
+    "Recipient details": "Detail penerima",
+    "Skill acquired at": "Keterampilan diperoleh pada",
+    "Change acquired level": "Ubah tingkat yang dicapai",
+    "New comment": "Komentar baru",
+    "No level acquired yet": "Belum ada tingkat yang dicapai",
+    "Export badge": "Ekspor lencana",
+    "Issued badge information": "Informasi lencana yang diterbitkan",
+    "Share with your friends": "Bagikan dengan teman Anda",
+    "On a grade of 1 to 10, how well did you observe that this person could put this skill in practice?": "Dalam skala 1 hingga 10, seberapa baik Anda mengamati bahwa orang ini dapat menerapkan keterampilan ini?"
 }

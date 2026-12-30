@@ -6699,5 +6699,14 @@
     "Sessions that depend on this session": "Selle seansist sõltuvad seansid",
     "Delete from group": "Eemalda grupist",
     "Remove moderator": "Eemalda moderaator",
-    "User updated to reader": "Kasutaja muudetud lugejaks"
+    "User updated to reader": "Kasutaja muudetud lugejaks",
+    "Recipient details": "Saaja \u00fcksikasjad",
+    "Skill acquired at": "Oskus omandatud",
+    "Change acquired level": "Muuda omandatud taset",
+    "New comment": "Uus kommentaar",
+    "No level acquired yet": "Taset pole veel omandatud",
+    "Export badge": "Ekspordi m\u00e4rk",
+    "Issued badge information": "V\u00e4ljastatud m\u00e4rgi teave",
+    "Share with your friends": "Jaga s\u00f5pradega",
+    "On a grade of 1 to 10, how well did you observe that this person could put this skill in practice?": "Hinnangul 1 kuni 10, kui h\u00e4sti t\u00e4heldasite, et see inimene suutis seda oskust praktikas rakendada?"
 }

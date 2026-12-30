@@ -145,15 +145,16 @@ final readonly class CommonFileHelper
     }
 
     /**
-     * Replaces the addresses of the common files of the given URL in an HTML text by the files
-     * themselves, as data URIs, so that a PDF renderer shows them without an HTTP request.
+     * Replaces the addresses of the common files in an HTML text by the files themselves, as data
+     * URIs, so that a PDF renderer shows them without an HTTP request.
      *
-     * Only the address of this URL is replaced: a relative one, or an absolute one on one of the
-     * given hosts. Any other address is left for the renderer.
+     * The files of every URL are replaced, since a content such as a system template is used on
+     * all of them: a relative address, or an absolute one on one of the given hosts. Any other
+     * address is left for the renderer.
      *
      * @param string[] $hosts
      */
-    public function inlineForPdf(string $html, int $urlId, array $hosts): string
+    public function inlineForPdf(string $html, array $hosts): string
     {
         if (!str_contains($html, '/assets/'.self::CATEGORY.'/')) {
             return $html;
@@ -164,8 +165,8 @@ final readonly class CommonFileHelper
 
         return preg_replace_callback(
             '~(?:https?://[^/\s"\'()<>]+)?/assets/'.self::CATEGORY.'/(\d+)/([A-Za-z0-9._-]+)~i',
-            function (array $matches) use ($urlId, $hosts, &$cache): string {
-                if ((int) $matches[1] !== $urlId || !self::isImageFileName($matches[2])) {
+            function (array $matches) use ($hosts, &$cache): string {
+                if (!self::isImageFileName($matches[2])) {
                     return $matches[0];
                 }
 
@@ -174,7 +175,7 @@ final readonly class CommonFileHelper
                     return $matches[0];
                 }
 
-                $path = self::folderOf($urlId).'/'.$matches[2];
+                $path = self::folderOf((int) $matches[1]).'/'.$matches[2];
                 if (!\array_key_exists($path, $cache)) {
                     $cache[$path] = $this->readAsDataUri($path, $matches[2]);
                 }
@@ -186,12 +187,38 @@ final readonly class CommonFileHelper
     }
 
     /**
-     * Whether the path of a request to /assets/... is a common file that this URL may serve.
+     * The hosts of all the URLs of the platform: an absolute address of a common file on any of
+     * them points to this storage.
+     *
+     * @return string[]
      */
-    public static function isServablePath(string $filePath, int $currentUrlId): bool
+    public function getPlatformHosts(): array
     {
-        return 1 === preg_match('~^'.self::CATEGORY.'/(\d+)/[A-Za-z0-9._-]+$~', $filePath, $matches)
-            && (int) $matches[1] === $currentUrlId
+        $urls = $this->entityManager->createQueryBuilder()
+            ->select('u.url')
+            ->from(AccessUrl::class, 'u')
+            ->getQuery()
+            ->getSingleColumnResult()
+        ;
+
+        $hosts = [];
+        foreach ($urls as $url) {
+            $host = parse_url((string) $url, PHP_URL_HOST);
+            if (\is_string($host) && '' !== $host) {
+                $hosts[] = $host;
+            }
+        }
+
+        return $hosts;
+    }
+
+    /**
+     * Whether the path of a request to /assets/... is a common file. Every URL serves the files of
+     * all of them, as the contents that use them, such as the system templates, are shared.
+     */
+    public static function isServablePath(string $filePath): bool
+    {
+        return 1 === preg_match('~^'.self::CATEGORY.'/\d+/[A-Za-z0-9._-]+$~', $filePath)
             && \array_key_exists(self::extensionOf($filePath), self::ALLOWED_TYPES);
     }
 

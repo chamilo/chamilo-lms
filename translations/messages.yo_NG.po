@@ -47366,3 +47366,8 @@ msgstr "Àwọn ọ̀rọ̀"
 msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 msgstr "Ṣẹ̀dá àwọn àbá àkójọ ọ̀rọ̀ pẹ̀lú AI, ṣàyẹ̀wò/ṣàtúnṣe èsì, lẹ́yìn náà gbé e wọlé sínú àkójọ ọ̀rọ̀ kọ́ọ̀sì."
 
+msgid "Display users' online status"
+msgstr ""
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr ""

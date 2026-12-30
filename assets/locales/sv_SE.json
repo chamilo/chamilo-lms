@@ -6699,5 +6699,14 @@
     "Sessions that depend on this session": "Sessioner som beror på denna session",
     "Delete from group": "Ta bort från grupp",
     "Remove moderator": "Ta bort moderator",
-    "User updated to reader": "Användare uppdaterad till läsare"
+    "User updated to reader": "Användare uppdaterad till läsare",
+    "Recipient details": "Mottagar detaljer",
+    "Skill acquired at": "Kompetens f\u00f6rv\u00e4rvad vid",
+    "Change acquired level": "\u00c4ndra uppn\u00e5dd niv\u00e5",
+    "New comment": "Ny kommentar",
+    "No level acquired yet": "Ingen niv\u00e5 uppn\u00e5dd \u00e4n",
+    "Export badge": "Exportera m\u00e4rke",
+    "Issued badge information": "Utf\u00e4rdat m\u00e4rke information",
+    "Share with your friends": "Dela med dina v\u00e4nner",
+    "On a grade of 1 to 10, how well did you observe that this person could put this skill in practice?": "P\u00e5 en skala fr\u00e5n 1 till 10, hur v\u00e4l observerade du att denna person kunde till\u00e4mpa denna kompetens?"
 }

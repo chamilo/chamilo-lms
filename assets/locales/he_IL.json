@@ -6699,5 +6699,14 @@
     "Sessions that depend on this session": "המפגשים התלויים במפגש זה",
     "Delete from group": "מחק מהקבוצה",
     "Remove moderator": "הסר מנחה",
-    "User updated to reader": "המשתמש עודכן לקורא"
+    "User updated to reader": "המשתמש עודכן לקורא",
+    "Recipient details": "\u05e4\u05e8\u05d8\u05d9 \u05d4\u05e0\u05de\u05e2\u05df",
+    "Skill acquired at": "\u05de\u05d9\u05d5\u05de\u05e0\u05d5\u05ea \u05e9\u05e0\u05e8\u05db\u05e9\u05d4 \u05d1",
+    "Change acquired level": "\u05e9\u05e0\u05d4 \u05e8\u05de\u05d4 \u05e0\u05e8\u05db\u05e9\u05ea",
+    "New comment": "\u05d4\u05e2\u05e8\u05d4 \u05d7\u05d3\u05e9\u05d4",
+    "No level acquired yet": "\u05e2\u05d3\u05d9\u05d9\u05df \u05dc\u05d0 \u05e0\u05e8\u05db\u05e9\u05d4 \u05e8\u05de\u05d4",
+    "Export badge": "\u05ea\u05d2 \u05d9\u05d9\u05e6\u05d5\u05d0",
+    "Issued badge information": "\u05de\u05d9\u05d3\u05e2 \u05e2\u05dc \u05ea\u05d2 \u05e9\u05d4\u05d5\u05e0\u05e4\u05e7",
+    "Share with your friends": "\u05e9\u05ea\u05e3 \u05e2\u05dd \u05d4\u05d7\u05d1\u05e8\u05d9\u05dd \u05e9\u05dc\u05da",
+    "On a grade of 1 to 10, how well did you observe that this person could put this skill in practice?": "\u05d1\u05e6\u05d9\u05d5\u05df 1 \u05e2\u05d3 10, \u05e2\u05d3 \u05db\u05de\u05d4 \u05e8\u05d0\u05d9\u05ea \u05e9\u05d0\u05d3\u05dd \u05d6\u05d4 \u05d9\u05db\u05d5\u05dc \u05dc\u05d9\u05d9\u05e9\u05dd \u05d0\u05ea \u05d4\u05de\u05d9\u05d5\u05de\u05e0\u05d5\u05ea \u05d4\u05d6\u05d5 \u05d1\u05e4\u05d5\u05e2\u05dc?"
 }

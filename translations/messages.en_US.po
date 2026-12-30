@@ -48240,6 +48240,12 @@ msgstr "See all pending requests"
 msgid "Your request was received. You will be told when it is decided on."
 msgstr "Your request was received. You will be told when it is decided on."
 
+msgid "Display users' online status"
+msgstr "Display users' online status"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+
 msgid "Your request was rejected."
 msgstr "Your request was rejected."
 

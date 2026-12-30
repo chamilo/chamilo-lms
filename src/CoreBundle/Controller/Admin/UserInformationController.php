@@ -413,7 +413,7 @@ final class UserInformationController extends AbstractController
                 'id' => (int) $skill->getId(),
                 'label' => $skill->getTitle(),
                 'image' => SkillModel::getWebIconPath($skill),
-                'url' => '/main/skills/issued_all.php?'.http_build_query(['skill' => $skill->getId(), 'user' => $id, 'origin' => '/admin/user-information/'.$id]),
+                'url' => '/badge/'.$skill->getId().'/user/'.$id.'?'.http_build_query(['origin' => '/admin/user-information/'.$id]),
             ];
         }
         $legal = null;

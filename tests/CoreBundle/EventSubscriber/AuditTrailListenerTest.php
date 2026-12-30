@@ -50,8 +50,10 @@ class AuditTrailListenerTest extends WebTestCase
         $settings = static::getContainer()->get(SettingsManager::class);
         $current = $settings->getSetting('platform.institution', true);
 
+        // The installation can have recorded changes already.
+        $before = $this->events('settings_changed');
         $settings->updateSetting('platform.institution', $current);
-        self::assertSame([], $this->events('settings_changed'));
+        self::assertSame($before, $this->events('settings_changed'));
 
         $settings->updateSetting('platform.institution', 'Audit trail institution');
 

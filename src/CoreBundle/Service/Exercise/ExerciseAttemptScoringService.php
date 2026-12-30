@@ -23,6 +23,7 @@ use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use FillBlanks;
+use QuestionOptionsEvaluationPlugin;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 
 use const ENT_QUOTES;
@@ -155,6 +156,10 @@ final readonly class ExerciseAttemptScoringService
             $totalWeight = (float) $attempt->getMaxScore();
         }
 
+        $attempt->setMaxScore($totalWeight);
+        $this->entityManager->flush();
+        $totalScore = $this->applyQuestionOptionsEvaluation($quiz, $attempt, $totalScore, $totalWeight);
+
         $attempt
             ->setScore($totalScore)
             ->setMaxScore($totalWeight)
@@ -168,6 +173,24 @@ final readonly class ExerciseAttemptScoringService
             'maxScore' => $totalWeight,
             'questionsToCheck' => $questionsToCheck,
         ];
+    }
+
+    private function applyQuestionOptionsEvaluation(
+        CQuiz $quiz,
+        TrackEExercise $attempt,
+        float $nativeScore,
+        float $maxScore,
+    ): float {
+        if (!class_exists(QuestionOptionsEvaluationPlugin::class)) {
+            return $nativeScore;
+        }
+
+        return QuestionOptionsEvaluationPlugin::create()->applyFormulaToNativeScore(
+            (int) $quiz->getIid(),
+            (int) $attempt->getExeId(),
+            $nativeScore,
+            $maxScore,
+        );
     }
 
     private function syncLearningPathScore(TrackEExercise $attempt, float $score): void

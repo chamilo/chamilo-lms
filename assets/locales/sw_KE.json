@@ -6699,5 +6699,14 @@
     "Sessions that depend on this session": "Vikaovitokavyitegemezeavikao hivi",
     "Delete from group": "Futa kutoka kwenye kikundi",
     "Remove moderator": "Ondoa msimamizi",
-    "User updated to reader": "Mtumiaji amebadilishwa kuwa msomaji"
+    "User updated to reader": "Mtumiaji amebadilishwa kuwa msomaji",
+    "Recipient details": "Maelezo ya mpokeaji",
+    "Skill acquired at": "Ustadi ulipatikana",
+    "Change acquired level": "Badilisha ngazi iliyopatikana",
+    "New comment": "Maoni mapya",
+    "No level acquired yet": "Hakuna ngazi iliyopatikana bado",
+    "Export badge": "Hamisha nishani",
+    "Issued badge information": "Maelezo ya nishani iliyotolewa",
+    "Share with your friends": "Shiriki na marafiki wako",
+    "On a grade of 1 to 10, how well did you observe that this person could put this skill in practice?": "Kwenye alama ya 1 hadi 10, uliona vipi mtu huyu angeweza kutumia ustadi huu vizuri?"
 }

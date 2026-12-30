@@ -42,11 +42,7 @@
 # dedicated learner ("norizales") for the same reason — using the same
 # replacement user in both files would just relocate the identical race.
 #
-# Every reporting sub-page below (course_log_groups.php, course_log_resources.
-# php, course_log_tools.php, tracking/exams.php, tracking/course_log_events.
-# php, tracking/lp_report.php) is still legacy PHP, confirmed live unchanged
-# from the original scenario — only the entry point and the learner-visibility
-# precondition needed fixing.
+# The former pages of main/tracking only redirect to these Vue reports.
 @common @tools
 Feature: Reporting tool
   In order to check reporting pages

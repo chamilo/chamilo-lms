@@ -6953,5 +6953,14 @@
     "Allowed types: {0}": "Types autorisés : {0}",
     "Copy the address": "Copier l'adresse",
     "Replace the file": "Remplacer le fichier",
-    "These files are public": "Ces fichiers sont publics"
+    "These files are public": "Ces fichiers sont publics",
+    "Recipient details": "Donn\u00e9es du b\u00e9n\u00e9ficiaire",
+    "Skill acquired at": "Comp\u00e9tence acquise le",
+    "Change acquired level": "Modifier le niveau acquis",
+    "New comment": "Nouveau commentaire",
+    "No level acquired yet": "Aucun niveau acquis \u00e0 ce jour",
+    "Export badge": "Exporter ce badge",
+    "Issued badge information": "Information du badge d\u00e9livr\u00e9",
+    "Share with your friends": "Partager avec vos amis",
+    "On a grade of 1 to 10, how well did you observe that this person could put this skill in practice?": "Sur une \u00e9chelle de 1 \u00e0 10 o\u00f9 10 repr\u00e9sente le meilleur score, comment diriez-vous que cette personne est capable de mettre cette comp\u00e9tence en pratique\u202f?"
 }

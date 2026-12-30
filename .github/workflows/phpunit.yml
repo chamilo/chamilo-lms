@@ -92,14 +92,13 @@ jobs:
             - name: Install poppler-utils
               run: sudo apt-get update && sudo apt-get install -y --no-install-recommends poppler-utils
 
-            - name: Setup PHP, with composer and extensions
-              uses: shivammathur/setup-php@v2
+            - name: Install PHP
+              uses: ./.github/actions/install-php
               with:
                   php-version: ${{ matrix.php-versions }}
-                  extensions: mbstring, xml, ctype, iconv, intl, pdo, pdo_mysql, dom, gd, json, soap, zip, bcmath
-                  ini-values: post_max_size=256M, max_execution_time=600, memory_limit=4096M, date.timezone=Europe/Paris
-                  # Coverage makes the tests about 30% slower, so it is only measured on the branches, not on pull requests
-                  coverage: ${{ github.event_name == 'pull_request' && 'none' || 'pcov' }}
+                  # sqlite3: many tests use a database in memory. pcov measures the coverage, which makes the tests
+                  # about 30% slower: only on the branches, not on pull requests.
+                  packages: sqlite3 ${{ github.event_name != 'pull_request' && 'pcov' || '' }}
 
             - name: Get composer cache directory
               id: composer-cache

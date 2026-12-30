@@ -6730,5 +6730,12 @@
     "Learners with at least one course access during the last 7 days.": "\u0160tudenti s aspo\u0148 jedn\u00fdm pr\u00edstupom do kurzu za posledn\u00fdch 7 dn\u00ed.",
     "Learners with at least one course access during the last 30 days.": "\u0160tudenti s aspo\u0148 jedn\u00fdm pr\u00edstupom do kurzu za posledn\u00fdch 30 dn\u00ed.",
     "Learners without course access since {0}.": "\u0160tudenti bez pr\u00edstupu do kurzu od {0}.",
-    "Course tools/resources used since {0}.": "N\u00e1stroje/zdroje kurzu pou\u017eit\u00e9 od {0}."
+    "Course tools/resources used since {0}.": "N\u00e1stroje/zdroje kurzu pou\u017eit\u00e9 od {0}.",
+    "Learner score average is calculated bases on all learning paths and all attempts": "Priemern\u00e9 sk\u00f3re \u0161tudenta sa vypo\u010d\u00edta z\u00e1kladne na v\u0161etk\u00fdch u\u010debn\u00fdch osnov a v\u0161etky pokusov",
+    "These questions have been taken from the learning paths": "Tieto ot\u00e1zky boli prevzat\u00e9 z u\u010debn\u00fdch osnov",
+    "All learners attempts are considered": "V\u0161etky pokusy \u0161tudentov s\u00fa uznan\u00e9",
+    "Quantity": "Mno\u017estvo",
+    "Last connexion date": "Posledn\u00fd d\u00e1tum pripojenia",
+    "Pass minimum {0}": "Prekro\u010di\u0165 minimum {0}",
+    "Filtering with score {0}": "Filtrova\u0165 so sk\u00f3rom {0}"
 }

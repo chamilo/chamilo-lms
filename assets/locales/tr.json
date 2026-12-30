@@ -6730,5 +6730,12 @@
     "Learners with at least one course access during the last 7 days.": "Son 7 g\u00fcn i\u00e7inde en az bir kurs eri\u015fimi olan \u00f6\u011frenciler.",
     "Learners with at least one course access during the last 30 days.": "Son 30 g\u00fcn i\u00e7inde en az bir kurs eri\u015fimi olan \u00f6\u011frenciler.",
     "Learners without course access since {0}.": "{0} tarihinden beri kurs eri\u015fimi olmayan \u00f6\u011frenciler.",
-    "Course tools/resources used since {0}.": "{0} tarihinden beri kullan\u0131lan kurs ara\u00e7lar\u0131/kaynaklar\u0131."
+    "Course tools/resources used since {0}.": "{0} tarihinden beri kullan\u0131lan kurs ara\u00e7lar\u0131/kaynaklar\u0131.",
+    "Learner score average is calculated bases on all learning paths and all attempts": "\u00d6\u011frenci puan ortalamas\u0131 t\u00fcm \u00f6\u011frenme yollar\u0131 ve t\u00fcm denemelere g\u00f6re hesaplan\u0131r",
+    "These questions have been taken from the learning paths": "Bu sorular \u00f6\u011frenme yollar\u0131ndan al\u0131nm\u0131\u015ft\u0131r",
+    "All learners attempts are considered": "T\u00fcm \u00f6\u011frenen denemeleri dikkate al\u0131n\u0131r",
+    "Quantity": "Miktar",
+    "Last connexion date": "Son ba\u011flant\u0131 tarihi",
+    "Pass minimum {0}": "Ge\u00e7me minimum {0}",
+    "Filtering with score {0}": "{0} puanla filtreleme"
 }

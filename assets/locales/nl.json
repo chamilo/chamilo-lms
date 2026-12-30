@@ -6730,5 +6730,12 @@
     "Learners with at least one course access during the last 7 days.": "Leerlingen met ten minste \u00e9\u00e9n cursus-toegang gedurende de laatste 7 dagen.",
     "Learners with at least one course access during the last 30 days.": "Leerlingen met ten minste \u00e9\u00e9n cursus-toegang gedurende de laatste 30 dagen.",
     "Learners without course access since {0}.": "Leerlingen zonder cursus-toegang sinds {0}.",
-    "Course tools/resources used since {0}.": "Cursustools/-bronnen gebruikt sinds {0}."
+    "Course tools/resources used since {0}.": "Cursustools/-bronnen gebruikt sinds {0}.",
+    "Learner score average is calculated bases on all learning paths and all attempts": "Gemiddelde cursistenscore wordt berekend op basis van alle leerpaden en alle pogingen",
+    "These questions have been taken from the learning paths": "Deze vragen zijn uit de leerpaden gehaald",
+    "All learners attempts are considered": "Met alle studentenpogingen wordt rekening gehouden",
+    "Quantity": "Hoeveelheid",
+    "Last connexion date": "Datum laatste verbinding",
+    "Pass minimum {0}": "Minimum om te slagen {0}",
+    "Filtering with score {0}": "Filter op score {0}"
 }

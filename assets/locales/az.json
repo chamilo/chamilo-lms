@@ -6730,5 +6730,12 @@
     "Learners with at least one course access during the last 7 days.": "Son 7 g\u00fcnd\u0259 \u0259n az\u0131 bir d\u0259f\u0259 kursa daxil olmu\u015f t\u0259hsilalanlar.",
     "Learners with at least one course access during the last 30 days.": "Son 30 g\u00fcnd\u0259 \u0259n az\u0131 bir d\u0259f\u0259 kursa daxil olmu\u015f t\u0259hsilalanlar.",
     "Learners without course access since {0}.": "{0} tarixind\u0259n b\u0259ri kursa daxil olmayan t\u0259hsilalanlar.",
-    "Course tools/resources used since {0}.": "{0} tarixind\u0259n b\u0259ri istifad\u0259 olunan kurs al\u0259tl\u0259ri/resurslar\u0131."
+    "Course tools/resources used since {0}.": "{0} tarixind\u0259n b\u0259ri istifad\u0259 olunan kurs al\u0259tl\u0259ri/resurslar\u0131.",
+    "Learner score average is calculated bases on all learning paths and all attempts": "T\u0259hsilalan\u0131n orta bal\u0131 b\u00fct\u00fcn t\u0259dris yollar\u0131 v\u0259 b\u00fct\u00fcn c\u0259hdl\u0259r \u0259sas\u0131nda hesablan\u0131r",
+    "These questions have been taken from the learning paths": "Bu suallar t\u0259dris yollar\u0131ndan g\u00f6t\u00fcr\u00fcl\u00fcb",
+    "All learners attempts are considered": "T\u0259hsilalanlar\u0131n b\u00fct\u00fcn c\u0259hdl\u0259ri n\u0259z\u0259r\u0259 al\u0131n\u0131r",
+    "Quantity": "Miqdar",
+    "Last connexion date": "Son qo\u015fulma tarixi",
+    "Pass minimum {0}": "Ke\u00e7id \u00fc\u00e7\u00fcn minimum {0}",
+    "Filtering with score {0}": "{0} bal\u0131na g\u00f6r\u0259 s\u00fczg\u0259cd\u0259n ke\u00e7irm\u0259"
 }

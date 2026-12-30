@@ -6730,5 +6730,12 @@
     "Learners with at least one course access during the last 7 days.": "Polaznici s barem jednim pristupom kursu u posljednjih 7 dana.",
     "Learners with at least one course access during the last 30 days.": "Polaznici s barem jednim pristupom kursu u posljednjih 30 dana.",
     "Learners without course access since {0}.": "Polaznici bez pristupa kursu od {0}.",
-    "Course tools/resources used since {0}.": "Alati/resursi kursa kori\u0161teni od {0}."
+    "Course tools/resources used since {0}.": "Alati/resursi kursa kori\u0161teni od {0}.",
+    "Learner score average is calculated bases on all learning paths and all attempts": "Prosje\u010dna ocjena u\u010denika ra\u010duna se na osnovu svih puta u\u010denja i svih poku\u0161aja",
+    "These questions have been taken from the learning paths": "Ova pitanja su preuzeta iz puteva u\u010denja",
+    "All learners attempts are considered": "Svi poku\u0161aji u\u010denika se uzimaju u obzir",
+    "Quantity": "Koli\u010dina",
+    "Last connexion date": "Datum zadnje konekcije",
+    "Pass minimum {0}": "Prolazni minimum {0}",
+    "Filtering with score {0}": "Filtriranje sa ocjenom {0}"
 }

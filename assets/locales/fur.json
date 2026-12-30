@@ -6730,5 +6730,12 @@
     "Learners with at least one course access during the last 7 days.": "Discent che a \u00e0n fat almancul un ac\u00e8s al cors tai ultins 7 d\u00ees.",
     "Learners with at least one course access during the last 30 days.": "Discent che a \u00e0n fat almancul un ac\u00e8s al cors tai ultins 30 d\u00ees.",
     "Learners without course access since {0}.": "Discent cence ac\u00e8s al cors dal {0}.",
-    "Course tools/resources used since {0}.": "Struments o risorsis dal cors dopradis dal {0}."
+    "Course tools/resources used since {0}.": "Struments o risorsis dal cors dopradis dal {0}.",
+    "Learner score average is calculated bases on all learning paths and all attempts": "La medie dal puncio dal aprendizant al \u00e8 calcolade sui percors di apritudi e sui tentat\u00ees ducj",
+    "These questions have been taken from the learning paths": "Cheste domande a son st\u00e2t pres\u00ees des percuiris di apritude",
+    "All learners attempts are considered": "Si considerin ducj i tentat\u00eefs dai parcipalants",
+    "Quantity": "Quantit\u00e0",
+    "Last connexion date": "Dat di ultin colession",
+    "Pass minimum {0}": "Pass\u00e2 minim {0}",
+    "Filtering with score {0}": "Filtrant cu puint\u00e2j {0}"
 }

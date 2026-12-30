@@ -6730,5 +6730,12 @@
     "Learners with at least one course access during the last 7 days.": "Oppijat, joilla on ollut v\u00e4hint\u00e4\u00e4n yksi kurssik\u00e4ytt\u00f6 viimeisen 7 p\u00e4iv\u00e4n aikana.",
     "Learners with at least one course access during the last 30 days.": "Oppijat, joilla on ollut v\u00e4hint\u00e4\u00e4n yksi kurssik\u00e4ytt\u00f6 viimeisen 30 p\u00e4iv\u00e4n aikana.",
     "Learners without course access since {0}.": "Oppijat ilman kurssik\u00e4ytt\u00f6\u00e4 {0} l\u00e4htien.",
-    "Course tools/resources used since {0}.": "Kurssity\u00f6kalut/-resurssit k\u00e4ytetty {0} l\u00e4htien."
+    "Course tools/resources used since {0}.": "Kurssity\u00f6kalut/-resurssit k\u00e4ytetty {0} l\u00e4htien.",
+    "Learner score average is calculated bases on all learning paths and all attempts": "Oppijan keskiarvo lasketaan kaikkien oppimispolkujen ja yritysten perusteella",
+    "These questions have been taken from the learning paths": "N\u00e4m\u00e4 kysymykset on otettu oppimispoluista",
+    "All learners attempts are considered": "Kaikki oppilaiden yritykset otetaan huomioon",
+    "Quantity": "M\u00e4\u00e4r\u00e4",
+    "Last connexion date": "Viimeinen yhteysp\u00e4iv\u00e4",
+    "Pass minimum {0}": "L\u00e4p\u00e4isyraja {0}",
+    "Filtering with score {0}": "Suodatus tuloksella {0}"
 }

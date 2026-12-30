@@ -6730,5 +6730,12 @@
     "Learners with at least one course access during the last 7 days.": "Qhipa 7 p'unchawpi yachachinaq ukhupi qhipa yaykukuy ruwaq yachaqakuna.",
     "Learners with at least one course access during the last 30 days.": "Qhipa 30 p'unchawpi yachachinaq ukhupi qhipa yaykukuy ruwaq yachaqakuna.",
     "Learners without course access since {0}.": "{0} p'unchawmanta yachachinaq ukhupi mana yaykukusqa yachaqakuna.",
-    "Course tools/resources used since {0}.": "{0} p'unchawmanta yachachinaq llamk'achisqa yanapakuna."
+    "Course tools/resources used since {0}.": "{0} p'unchawmanta yachachinaq llamk'achisqa yanapakuna.",
+    "Learner score average is calculated bases on all learning paths and all attempts": "Yachakuq puntuq promidyoq \u00f1awpaq yachay \u00f1ankunaq churaykunaqwan rurachisqa",
+    "These questions have been taken from the learning paths": "Kay paqosqakuna yachay \u00f1anmanta kamarisqa",
+    "All learners attempts are considered": "Yachayniyoq yarpasqakunaq tukuy yarpasqakunaq",
+    "Quantity": "Pisaq",
+    "Last connexion date": "\u00d1awpaq tinkiy",
+    "Pass minimum {0}": "Pasuy {0} pishtayuq",
+    "Filtering with score {0}": "Sutiyuq {0} filterllayuq"
 }

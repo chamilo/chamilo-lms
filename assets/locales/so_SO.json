@@ -6730,5 +6730,12 @@
     "Learners with at least one course access during the last 7 days.": "Ardayda leh ugu yaraan hal marin koorsada 7 maalmood ee ugu dambeeyay.",
     "Learners with at least one course access during the last 30 days.": "Ardayda leh ugu yaraan hal marin koorsada 30 maalmood ee ugu dambeeyay.",
     "Learners without course access since {0}.": "Ardayda aan marin koorsada tan iyo {0}.",
-    "Course tools/resources used since {0}.": "Qalabka/ agabyada koorsada la isticmaalay tan iyo {0}."
+    "Course tools/resources used since {0}.": "Qalabka/ agabyada koorsada la isticmaalay tan iyo {0}.",
+    "Learner score average is calculated bases on all learning paths and all attempts": "Celceliska dhibcaha ardayga waxaa lagu xisaabiyaa dhammaan wadooyinka waxbarashada iyo dhammaan isku dayada",
+    "These questions have been taken from the learning paths": "Su'aalahan waxaa laga soo qaatay waddooyinka waxbarashada",
+    "All learners attempts are considered": "Isku dayga dhammaan baranayaasha waa la tixgelinayaa",
+    "Quantity": "Tiro",
+    "Last connexion date": "Taariikhda isku xidhka ugu dambeeyay",
+    "Pass minimum {0}": "Ka gudub {0} ugu yaraan",
+    "Filtering with score {0}": "Shaandhaynta dhibcaha {0}"
 }

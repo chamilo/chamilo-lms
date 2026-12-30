@@ -6730,5 +6730,12 @@
     "Learners with at least one course access during the last 7 days.": "Estudiantes con, polo menos, un accesu al cursu nos \u00faltimos 7 d\u00edes.",
     "Learners with at least one course access during the last 30 days.": "Estudiantes con, polo menos, un accesu al cursu nos \u00faltimos 30 d\u00edes.",
     "Learners without course access since {0}.": "Estudiantes ensin accesu al cursu dende {0}.",
-    "Course tools/resources used since {0}.": "Ferramientes/recursos del cursu usaos dende {0}."
+    "Course tools/resources used since {0}.": "Ferramientes/recursos del cursu usaos dende {0}.",
+    "Learner score average is calculated bases on all learning paths and all attempts": "La nota media de l'apprendedor cal\u00falase bas\u00e1ndose en tolos caminos d'apprendizaxe y tolos intents",
+    "These questions have been taken from the learning paths": "Estes preguntes tom\u00e1ronse de los caminos d'aprendizaxe",
+    "All learners attempts are considered": "Considerense tolos intents de los aprendices",
+    "Quantity": "Cantid\u00e1",
+    "Last connexion date": "Fecha de cabera conex\u00f3n",
+    "Pass minimum {0}": "Aprobar m\u00ednimu {0}",
+    "Filtering with score {0}": "Filtrando con puntuaci\u00f3n {0}"
 }

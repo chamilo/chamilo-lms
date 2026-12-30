@@ -6730,5 +6730,12 @@
     "Learners with at least one course access during the last 7 days.": "Cursan\u021bi cu cel pu\u021bin o accesare a cursului \u00een ultimele 7 zile.",
     "Learners with at least one course access during the last 30 days.": "Cursan\u021bi cu cel pu\u021bin o accesare a cursului \u00een ultimele 30 de zile.",
     "Learners without course access since {0}.": "Cursan\u021bi f\u0103r\u0103 acces la curs de la {0}.",
-    "Course tools/resources used since {0}.": "Instrumente/resurse de curs utilizate de la {0}."
+    "Course tools/resources used since {0}.": "Instrumente/resurse de curs utilizate de la {0}.",
+    "Learner score average is calculated bases on all learning paths and all attempts": "Media scorului elevului este calculat\u0103 pe baza tuturor parcursurilor de \u00eenv\u0103\u021bare \u0219i tuturor \u00eencerc\u0103rilor",
+    "These questions have been taken from the learning paths": "Aceste \u00eentreb\u0103ri au fost preluate din parcursurile de \u00eenv\u0103\u021bare",
+    "All learners attempts are considered": "Toate \u00eencerc\u0103rile elevilor sunt luate \u00een considerare",
+    "Quantity": "Cantitate",
+    "Last connexion date": "Data ultimei conexiuni",
+    "Pass minimum {0}": "Aprobati cu un minim de {0}",
+    "Filtering with score {0}": "Filtrati cu rezultate {0}"
 }

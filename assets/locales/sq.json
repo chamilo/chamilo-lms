@@ -6730,5 +6730,12 @@
     "Learners with at least one course access during the last 7 days.": "Nx\u00ebn\u00ebs me t\u00eb pakt\u00ebn nj\u00eb qasje n\u00eb kurs gjat\u00eb 7 dit\u00ebve t\u00eb fundit.",
     "Learners with at least one course access during the last 30 days.": "Nx\u00ebn\u00ebs me t\u00eb pakt\u00ebn nj\u00eb qasje n\u00eb kurs gjat\u00eb 30 dit\u00ebve t\u00eb fundit.",
     "Learners without course access since {0}.": "Nx\u00ebn\u00ebs pa qasje n\u00eb kurs q\u00eb nga {0}.",
-    "Course tools/resources used since {0}.": "Mjetet/burimet e kursit t\u00eb p\u00ebrdorura q\u00eb nga {0}."
+    "Course tools/resources used since {0}.": "Mjetet/burimet e kursit t\u00eb p\u00ebrdorura q\u00eb nga {0}.",
+    "Learner score average is calculated bases on all learning paths and all attempts": "Mesatarja e pik\u00ebve t\u00eb nx\u00ebn\u00ebsit llogaritet bazuar n\u00eb t\u00eb gjitha shtegjet e m\u00ebsimit dhe t\u00eb gjitha p\u00ebrpjekjet",
+    "These questions have been taken from the learning paths": "K\u00ebto pyetje jan\u00eb marr\u00eb nga shtigjet e m\u00ebsimit",
+    "All learners attempts are considered": "Merren parasysh t\u00eb gjitha p\u00ebrpjekjet e m\u00ebsimdh\u00ebn\u00ebsve",
+    "Quantity": "Sasi",
+    "Last connexion date": "Data e fundit e lidhjes",
+    "Pass minimum {0}": "Kalim minimum {0}",
+    "Filtering with score {0}": "Filtro me rezultat {0}"
 }

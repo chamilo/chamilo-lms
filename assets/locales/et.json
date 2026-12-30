@@ -6730,5 +6730,12 @@
     "Learners with at least one course access during the last 7 days.": "\u00d5ppijad, kellel oli v\u00e4hemalt \u00fcks kursusele ligip\u00e4\u00e4s viimase 7 p\u00e4eva jooksul.",
     "Learners with at least one course access during the last 30 days.": "\u00d5ppijad, kellel oli v\u00e4hemalt \u00fcks kursusele ligip\u00e4\u00e4s viimase 30 p\u00e4eva jooksul.",
     "Learners without course access since {0}.": "\u00d5ppijad ilma kursusele ligip\u00e4\u00e4suta alates {0}.",
-    "Course tools/resources used since {0}.": "Kursuse t\u00f6\u00f6riistad/ressursid, mida on kasutatud alates {0}."
+    "Course tools/resources used since {0}.": "Kursuse t\u00f6\u00f6riistad/ressursid, mida on kasutatud alates {0}.",
+    "Learner score average is calculated bases on all learning paths and all attempts": "\u00d5ppija keskmine tulemus arvutatakse k\u00f5igi \u00f5pperadade ja k\u00f5igi katsete p\u00f5hjal",
+    "These questions have been taken from the learning paths": "Need k\u00fcsimused on v\u00f5etud \u00f5ppeteedelt",
+    "All learners attempts are considered": "Arvesse v\u00f5etakse k\u00f5ik \u00f5ppijate katsed",
+    "Quantity": "Kogus",
+    "Last connexion date": "Viimane \u00fchenduse kuup\u00e4ev",
+    "Pass minimum {0}": "Minimaalne l\u00e4bimise {0}",
+    "Filtering with score {0}": "Filtreerimine tulemusega {0}"
 }

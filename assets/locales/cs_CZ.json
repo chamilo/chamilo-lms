@@ -6730,5 +6730,12 @@
     "Learners with at least one course access during the last 7 days.": "Studenti s alespo\u0148 jedn\u00edm p\u0159\u00edstupem do kurzu b\u011bhem posledn\u00edch 7 dn\u016f.",
     "Learners with at least one course access during the last 30 days.": "Studenti s alespo\u0148 jedn\u00edm p\u0159\u00edstupem do kurzu b\u011bhem posledn\u00edch 30 dn\u016f.",
     "Learners without course access since {0}.": "Studenti bez p\u0159\u00edstupu do kurzu od {0}.",
-    "Course tools/resources used since {0}.": "N\u00e1stroje/zdroje kurzu pou\u017eit\u00e9 od {0}."
+    "Course tools/resources used since {0}.": "N\u00e1stroje/zdroje kurzu pou\u017eit\u00e9 od {0}.",
+    "Learner score average is calculated bases on all learning paths and all attempts": "Pr\u016fm\u011brn\u00e9 sk\u00f3re \u017e\u00e1ka je vypo\u010d\u00edt\u00e1no na z\u00e1klad\u011b v\u0161ech v\u00fdukov\u00fdch cest a v\u0161ech pokus\u016f",
+    "These questions have been taken from the learning paths": "Tyto ot\u00e1zky byly p\u0159evzaty z u\u010debn\u00edch cest",
+    "All learners attempts are considered": "Jsou zohledn\u011bny v\u0161echny pokusy student\u016f",
+    "Quantity": "Mno\u017estv\u00ed",
+    "Last connexion date": "Datum posledn\u00edho p\u0159ipojen\u00ed",
+    "Pass minimum {0}": "Minim\u00e1ln\u00ed pr\u016fchod {0}",
+    "Filtering with score {0}": "Filtrov\u00e1n\u00ed se sk\u00f3re {0}"
 }

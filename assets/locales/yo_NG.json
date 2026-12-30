@@ -6730,5 +6730,12 @@
     "Learners with at least one course access during the last 7 days.": "\u00c0w\u1ecdn ak\u1eb9\u0301k\u1ecd\u0300\u1ecd\u0301 t\u00ed w\u1ecd\u0301n n\u00ed \u00ecr\u00e1\u00e0y\u00e8 s\u00ed \u00eck\u1eb9\u0301k\u1ecd\u0300\u1ecd\u0301 kan \u00f3 k\u00e9r\u00e9 t\u00e1n n\u00ed \u1ecdj\u1ecd\u0301 7 t\u00f3 k\u1ecdj\u00e1.",
     "Learners with at least one course access during the last 30 days.": "\u00c0w\u1ecdn ak\u1eb9\u0301k\u1ecd\u0300\u1ecd\u0301 t\u00ed w\u1ecd\u0301n n\u00ed \u00ecr\u00e1\u00e0y\u00e8 s\u00ed \u00eck\u1eb9\u0301k\u1ecd\u0300\u1ecd\u0301 kan \u00f3 k\u00e9r\u00e9 t\u00e1n n\u00ed \u1ecdj\u1ecd\u0301 30 t\u00f3 k\u1ecdj\u00e1.",
     "Learners without course access since {0}.": "\u00c0w\u1ecdn ak\u1eb9\u0301k\u1ecd\u0300\u1ecd\u0301 t\u00ed k\u00f2 n\u00ed \u00ecr\u00e1\u00e0y\u00e8 s\u00ed \u00eck\u1eb9\u0301k\u1ecd\u0300\u1ecd\u0301 l\u00e1ti {0}.",
-    "Course tools/resources used since {0}.": "\u00c0w\u1ecdn irin\u1e63\u1eb9\u0301/\u00e0w\u1ecdn ohun-\u00e8l\u00f2 \u1eb9\u0300k\u1ecd\u0301 t\u00ed a ti l\u00f2 l\u00e1ti {0}."
+    "Course tools/resources used since {0}.": "\u00c0w\u1ecdn irin\u1e63\u1eb9\u0301/\u00e0w\u1ecdn ohun-\u00e8l\u00f2 \u1eb9\u0300k\u1ecd\u0301 t\u00ed a ti l\u00f2 l\u00e1ti {0}.",
+    "Learner score average is calculated bases on all learning paths and all attempts": "\u00c0pap\u1ecd\u0300 \u00ecd\u00edyel\u00e9 ak\u1eb9\u0301k\u1ecd\u0300\u1ecd\u0301 \u1e63e \u00ec\u1e63ir\u00f2 l\u00f3r\u00ed gbogbo \u00ecl\u1ecd \u00ecm\u1ecd\u0300 \u00e0ti gbogbo \u00ecgb\u00ecy\u00e0nj\u00fa",
+    "These questions have been taken from the learning paths": "Aw\u1ecdn \u00ecb\u00e9\u00e8r\u00e8 w\u1ecd\u0300ny\u00ed ti gba l\u00e1t\u00ec \u1ecd\u0300n\u00e0 \u00eck\u1ecd\u0301nil\u1eb9\u0301k\u1ecd\u0300\u1ecd\u0301",
+    "All learners attempts are considered": "Gbogbo \u00ecgb\u00ecy\u00e0nj\u00fa ak\u1eb9\u0301k\u1ecd\u0300\u1ecd\u0301 ni a \u1e63\u00e0y\u1eb9\u0300w\u00f2",
+    "Quantity": "\u00ccp\u00edn",
+    "Last connexion date": "\u1eccj\u1ecd\u0301 \u00ecsop\u1ecd\u0300 \u00eck\u1eb9\u0301hin",
+    "Pass minimum {0}": "K\u1ecdj\u00e1 \u00ecd\u00edw\u1ecd\u0300 \u00ecpinnu {0}",
+    "Filtering with score {0}": "\u1e62\u00ed \u00ecd\u00edw\u1ecd\u0300 p\u1eb9\u0300l\u00fa \u00e0m\u00ec {0}"
 }

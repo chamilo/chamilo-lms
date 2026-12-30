@@ -75,7 +75,7 @@
           </div>
         </div>
 
-        <p class="mt-3 font-semibold">{{ t("Filtering with score %s", [scoreThreshold]) }}%</p>
+        <p class="mt-3 font-semibold">{{ t("Filtering with score {0}", [scoreThreshold]) }}%</p>
       </section>
 
       <section class="rounded-xl border border-gray-25 bg-white shadow-sm">
@@ -94,10 +94,11 @@
               v-for="column in report.columns"
               :key="column.key"
               :field="column.key"
-              :body-class="column.type === 'pass-threshold' ? 'bg-support-1' : ''"
             >
               <template #header>
-                <span v-if="column.type === 'pass-threshold'"> {{ t(column.label, [scoreThreshold]) }}% </span>
+                <span v-if="column.type === 'pass-threshold'">
+                  {{ t(column.label.replace("%s", "{0}"), [scoreThreshold]) }}%
+                </span>
                 <span v-else>{{ t(column.label) }}</span>
               </template>
 
@@ -113,6 +114,11 @@
                     ({{ data.sessionTitle }})
                   </template>
                 </span>
+                <BaseTag
+                  v-else-if="column.type === 'pass-threshold' && !data.empty"
+                  :label="String(data[column.key] ?? 0)"
+                  :type="data[column.key] > 0 ? 'success' : 'warning'"
+                />
                 <span v-else-if="column.type === 'nullable-number' || column.type === 'pass-threshold'">
                   {{ data[column.key] === null || data[column.key] === undefined ? "" : data[column.key] }}
                 </span>
@@ -175,6 +181,7 @@ import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import globalReportingService from "../../services/globalReportingService"
 import GlobalReportingToolbar from "./GlobalReportingToolbar.vue"
 

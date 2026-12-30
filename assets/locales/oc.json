@@ -6730,5 +6730,12 @@
     "Learners with at least one course access during the last 7 days.": "Aprenents qu'an agut al mens un acc\u00e8s al cors dins los darri\u00e8rs 7 jorns.",
     "Learners with at least one course access during the last 30 days.": "Aprenents qu'an agut al mens un acc\u00e8s al cors dins los darri\u00e8rs 30 jorns.",
     "Learners without course access since {0}.": "Aprenents sens acc\u00e8s al cors dempu\u00e8i {0}.",
-    "Course tools/resources used since {0}.": "Otils/ressorsas del cors utilizats dempu\u00e8i {0}."
+    "Course tools/resources used since {0}.": "Otils/ressorsas del cors utilizats dempu\u00e8i {0}.",
+    "Learner score average is calculated bases on all learning paths and all attempts": "La mitjana de las p\u00f2nts dels apr\u00e8nents es calculada basat sus totes los cam\u00e8ls d'aprendiment e totas las temptativas",
+    "These questions have been taken from the learning paths": "Aquestas questions provien dels parcours d'aprendissatge",
+    "All learners attempts are considered": "Totas las temptativas dels aprentisses son consideradas",
+    "Quantity": "Quantitat",
+    "Last connexion date": "Data de la darri\u00e8ra connexion",
+    "Pass minimum {0}": "Passar minimum {0}",
+    "Filtering with score {0}": "Filtratge amb puntuacion {0}"
 }

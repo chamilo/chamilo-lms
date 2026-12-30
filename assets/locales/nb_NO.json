@@ -6730,5 +6730,12 @@
     "Learners with at least one course access during the last 7 days.": "Elever med minst \u00e9n kurstilgang de siste 7 dagene.",
     "Learners with at least one course access during the last 30 days.": "Elever med minst \u00e9n kurstilgang de siste 30 dagene.",
     "Learners without course access since {0}.": "Elever uten kurstilgang siden {0}.",
-    "Course tools/resources used since {0}.": "Kursverkt\u00f8y/ressurser brukt siden {0}."
+    "Course tools/resources used since {0}.": "Kursverkt\u00f8y/ressurser brukt siden {0}.",
+    "Learner score average is calculated bases on all learning paths and all attempts": "Gjennomsnittlig poengsum for deltaker beregnes basert p\u00e5 alle l\u00e6ringsstier og alle fors\u00f8k",
+    "These questions have been taken from the learning paths": "Disse sp\u00f8rsm\u00e5lene er hentet fra l\u00e6ringsstiene",
+    "All learners attempts are considered": "Alle fors\u00f8k fra deltakerne blir vurdert",
+    "Quantity": "Antall",
+    "Last connexion date": "Siste p\u00e5loggingsdato",
+    "Pass minimum {0}": "Best\u00e5tt minimum {0}",
+    "Filtering with score {0}": "Filtrering med poengsum {0}"
 }

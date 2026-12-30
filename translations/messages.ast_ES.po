@@ -15077,8 +15077,8 @@ msgstr "Configurar estensiones"
 msgid "There are not questions for this survey"
 msgstr "Nun ahi entrugues pa esta encuesta"
 
-msgid "Allow learners to delete their own publications"
-msgstr "Permitir a los escolinos desaniciar les sos propies tarees"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "Permitir a los alumnos editar o desaniciar la so propia publicación (hasta que se califique)"
 
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "Confirma la to eleición, desaniciaránse tolos ficheros y nun se podrán recuperar"

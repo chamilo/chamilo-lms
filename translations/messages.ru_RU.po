@@ -15078,8 +15078,8 @@ msgstr "Настроить расширения"
 msgid "There are not questions for this survey"
 msgstr "Для этого опроса нет вопросов"
 
-msgid "Allow learners to delete their own publications"
-msgstr "Разрешить обучающимся удалять свои публикации"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "Разрешить учащимся редактировать или удалять свои публикации (пока не оценены)"
 
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "Пожалуйста, подтвердите свой выбор. Это удалит все файлы без возможности восстановления"

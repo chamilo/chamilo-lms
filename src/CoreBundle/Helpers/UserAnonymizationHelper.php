@@ -10,6 +10,7 @@ use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Entity\ExtraFieldValues;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Repository\Node\IllustrationRepository;
+use Chamilo\CoreBundle\Security\Authenticator\OAuth2\GenericAuthenticator;
 use Doctrine\DBAL\Exception;
 use Doctrine\ORM\EntityManagerInterface;
 
@@ -30,6 +31,19 @@ readonly class UserAnonymizationHelper
         'request_for_legal_agreement_consent_removal_justification',
         'request_for_delete_account_justification',
         'request_for_delete_account',
+    ];
+
+    /**
+     * Ids and addresses that the login providers know. With one of them, the next login would
+     * find the anonymized account and write the name and the e-mail of the person again.
+     */
+    private const PROVIDER_FIELDS = [
+        AzureAuthenticatorHelper::EXTRA_FIELD_ORGANISATION_EMAIL,
+        AzureAuthenticatorHelper::EXTRA_FIELD_AZURE_ID,
+        AzureAuthenticatorHelper::EXTRA_FIELD_AZURE_UID,
+        FederatedIdentityHelper::FIELD_FACEBOOK_ID,
+        FederatedIdentityHelper::FIELD_KEYCLOAK_ID,
+        GenericAuthenticator::EXTRA_FIELD_OAUTH2_ID,
     ];
 
     /**
@@ -77,7 +91,7 @@ readonly class UserAnonymizationHelper
 
     /**
      * Anonymizes the given user: erases personal fields, deletes the profile picture,
-     * removes consent extra fields, wipes IP addresses from tracking tables,
+     * removes consent and login provider extra fields, wipes IP addresses from tracking tables,
      * and logs the event.
      *
      * @param bool $anonymizeIp When true (default), replaces all stored IP addresses with 127.0.0.1
@@ -110,7 +124,7 @@ readonly class UserAnonymizationHelper
 
         $this->illustrationRepository->deleteIllustration($user);
 
-        $this->deleteConsentExtraFields($user);
+        $this->deleteExtraFields($user, [...self::CONSENT_FIELDS, ...self::PROVIDER_FIELDS]);
         $this->deleteAutoRemoveExtraFields($user);
 
         if ($anonymizeIp) {
@@ -124,14 +138,17 @@ readonly class UserAnonymizationHelper
         return true;
     }
 
-    private function deleteConsentExtraFields(User $user): void
+    /**
+     * @param array<int, string> $variables
+     */
+    private function deleteExtraFields(User $user, array $variables): void
     {
         $extraFieldRepo = $this->entityManager->getRepository(ExtraField::class);
         $extraFieldValuesRepo = $this->entityManager->getRepository(ExtraFieldValues::class);
 
-        foreach (self::CONSENT_FIELDS as $variable) {
+        foreach ($variables as $variable) {
             $field = $extraFieldRepo->findOneBy([
-                'extraFieldType' => ExtraField::USER_FIELD_TYPE,
+                'itemType' => ExtraField::USER_FIELD_TYPE,
                 'variable' => $variable,
             ]);
 
@@ -139,12 +156,10 @@ readonly class UserAnonymizationHelper
                 continue;
             }
 
-            $value = $extraFieldValuesRepo->findOneBy([
+            foreach ($extraFieldValuesRepo->findBy([
                 'field' => $field,
                 'itemId' => $user->getId(),
-            ]);
-
-            if (null !== $value) {
+            ]) as $value) {
                 $this->entityManager->remove($value);
             }
         }
@@ -157,16 +172,14 @@ readonly class UserAnonymizationHelper
 
         $autoRemoveFields = $extraFieldRepo->findBy([
             'autoRemove' => true,
-            'extraFieldType' => ExtraField::USER_FIELD_TYPE,
+            'itemType' => ExtraField::USER_FIELD_TYPE,
         ]);
 
         foreach ($autoRemoveFields as $field) {
-            $value = $extraFieldValuesRepo->findOneBy([
+            foreach ($extraFieldValuesRepo->findBy([
                 'field' => $field,
                 'itemId' => $user->getId(),
-            ]);
-
-            if (null !== $value) {
+            ]) as $value) {
                 $this->entityManager->remove($value);
             }
         }

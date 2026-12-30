@@ -20,6 +20,14 @@ if (isset($_POST['id']) || isset($_GET['id'])) {
     $indexPage = 0;
 
     $idPage = get_int_from('id');
+
+    // Only for pages opened in the editor by the current user.
+    $idsEdition = (string) ($_SESSION['idsessionedition'] ?? '');
+    if ($VDB->w_api_is_anonymous() || false === strpos($idsEdition, ";$idPage;")) {
+        http_response_code(403);
+
+        exit;
+    }
     $topPage = -1;
 
     if (0 != $idPage) {

@@ -9,18 +9,18 @@
                             <div class="flex-shrink-0">
                                 <img
                                         src="{{ item.avatar }}"
-                                        alt="{{ item.complete_name }}"
+                                        alt="{{ item.complete_name|e('html_attr') }}"
                                         class="h-14 w-14 rounded-full border border-gray-200 object-cover"
                                 >
                             </div>
 
                             <div class="flex flex-col gap-1">
                                 <a
-                                        title="{{ item.complete_name }}"
+                                        title="{{ item.complete_name|e('html_attr') }}"
                                         href="/main/social/profile.php?u={{ item.id }}"
                                         class="text-sm md:text-base font-semibold text-gray-900 hover:text-sky-600"
                                 >
-                                    {{ item.complete_name }}
+                                    {{ item.complete_name|e }}
                                 </a>
                                 <div class="text-xs text-gray-500">@{{ item.username }}</div>
                             </div>

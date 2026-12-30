@@ -11,6 +11,9 @@ if (typeof window.cstudioCotk !== 'undefined' && window.cstudioCotk) {
 if (typeof window.cstudioUploadKind !== 'undefined' && window.cstudioUploadKind) {
     cstudioExtraParams += '&uploadKind=' + encodeURIComponent(window.cstudioUploadKind);
 }
+if (typeof window.cstudioContext !== 'undefined') {
+    cstudioExtraParams += window.cstudioContext;
+}
 bigUpload.settings.scriptPathParams = cstudioExtraParams;
 
 function upload() {

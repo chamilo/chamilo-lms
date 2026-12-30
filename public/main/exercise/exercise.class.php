@@ -2658,7 +2658,7 @@ class Exercise
                 foreach ($items as $item) {
                     $itemId = $item['iid'];
                     $sql = "UPDATE $table
-                            SET title = '".$this->title."'
+                            SET title = '".Database::escape_string((string) $this->title)."'
                             WHERE iid = $itemId ";
                     Database::query($sql);
                 }
@@ -4864,7 +4864,7 @@ class Exercise
                                 }
 
                                 $ok = FillBlanks::isStudentAnswerGood($studentAnswer, $correctAnswer, $from_database, $fillBlanksCaseInsensitive);
-                                $listCorrectAnswers['student_answer'][$i] = $studentAnswerToShow;
+                                $listCorrectAnswers['student_answer'][$i] = $from_database ? $studentAnswerToShow : FillBlanks::encodeStudentAnswerSeparators($studentAnswerToShow);
                                 $listCorrectAnswers['student_score'][$i]  = $ok ? 1 : 0;
                             }
                         } else {
@@ -4907,7 +4907,7 @@ class Exercise
                                         }
                                     }
 
-                                    $listCorrectAnswers['student_answer'][$i] = $studentAnswerToShow;
+                                    $listCorrectAnswers['student_answer'][$i] = $from_database ? $studentAnswerToShow : FillBlanks::encodeStudentAnswerSeparators($studentAnswerToShow);
                                     $listCorrectAnswers['student_score'][$i]  = $found ? 1 : 0;
                                 } else {
                                     $listCorrectAnswers['student_answer'][$i] = '';
@@ -6627,15 +6627,15 @@ class Exercise
         $ip = isset($trackExerciseInfo['user_ip']) ? $trackExerciseInfo['user_ip'] : null;
 
         if (!empty($user_data)) {
-            $userFullName = $user_data['complete_name'];
+            $userFullName = htmlspecialchars($user_data['complete_name'], ENT_QUOTES, 'UTF-8');
             if (api_is_teacher() || api_is_platform_admin(true, true)) {
                 $userFullName = '<a href="'.$user_data['profile_url'].'" title="'.get_lang('Go to learner details').'">'.
-                    $user_data['complete_name'].'</a>';
+                    $userFullName.'</a>';
             }
 
             $data = [
                 'name_url' => $userFullName,
-                'complete_name' => $user_data['complete_name'],
+                'complete_name' => htmlspecialchars($user_data['complete_name'], ENT_QUOTES, 'UTF-8'),
                 'username' => $user_data['username'],
                 'avatar' => $user_data['avatar_medium'],
                 'url' => $user_data['profile_url'],
@@ -7370,6 +7370,43 @@ class Exercise
         }
 
         return $new_array;
+    }
+
+    /**
+     * Whether it is an attempt of this test in the course and session of the request.
+     *
+     * @param array $attempt as given by get_stat_track_exercise_info_by_exe_id()
+     */
+    public function isAttemptOfRequest(array $attempt): bool
+    {
+        return (int) $attempt['exe_exo_id'] === (int) $this->getId()
+            && (int) $attempt['c_id'] === (int) api_get_course_int_id()
+            && (int) $attempt['session_id'] === (int) api_get_session_id();
+    }
+
+    /**
+     * Whether answers may still be saved in an attempt of the request: it is running and has time left.
+     *
+     * @param array $attempt as given by get_stat_track_exercise_info_by_exe_id()
+     */
+    public function canSaveAnswersInAttempt(array $attempt): bool
+    {
+        return $this->isAttemptOfRequest($attempt)
+            && 'incomplete' === $attempt['status']
+            && !$this->isAttemptTimeOver($attempt);
+    }
+
+    /**
+     * The page sends the last answers some seconds after its clock stops, so they get the same margin as in
+     * ExerciseLib::exercise_time_control_is_valid(). The teacher may have removed the limit since then.
+     *
+     * @param array $attempt as given by get_stat_track_exercise_info_by_exe_id()
+     */
+    public function isAttemptTimeOver(array $attempt): bool
+    {
+        return !empty($this->expired_time)
+            && !empty($attempt['expired_time_control'])
+            && time() > api_strtotime($attempt['expired_time_control'], 'UTC') + 30;
     }
 
     /**
@@ -10076,13 +10113,41 @@ class Exercise
         $TBL_LP_ITEM_VIEW = Database::get_course_table(TABLE_LP_ITEM_VIEW);
         $TBL_LP_ITEM = Database::get_course_table(TABLE_LP_ITEM);
 
-        $sql = "SELECT start_date, exe_date, score, max_score, exe_exo_id, exe_duration
+        $lpId = (int) $lp->get_id();
+        $sessionId = api_get_session_id();
+        $sessionCondition = $sessionId > 0 ? "session_id = $sessionId" : "(session_id IS NULL OR session_id = 0)";
+
+        $sqlItem = "SELECT path FROM $TBL_LP_ITEM
+                    WHERE iid = $safe_item_id AND lp_id = $lpId AND item_type = 'quiz'";
+        $resItem = Database::query($sqlItem);
+        $rowItem = Database::fetch_array($resItem);
+        if (empty($rowItem)) {
+            return false;
+        }
+        $expectedQuizId = (int) $rowItem['path'];
+
+        // Only the newest finished attempt of this very item, in the current view of the learning path, counts:
+        // any other attempt must not be replayed to change the result. The newest one is the last started,
+        // because opening the result page of an attempt updates its end date.
+        $sql = "SELECT exe_id, start_date, exe_date, score, max_score, exe_exo_id, exe_duration
                 FROM $TBL_TRACK_EXERCICES
-                WHERE exe_id = $safe_exe_id AND exe_user_id = $userId";
+                WHERE exe_user_id = $userId
+                    AND c_id = $course_id
+                    AND $sessionCondition
+                    AND exe_exo_id = $expectedQuizId
+                    AND orig_lp_id = $lpId
+                    AND orig_lp_item_id = $safe_item_id
+                    AND orig_lp_item_view_id IN (
+                        SELECT iid FROM $TBL_LP_ITEM_VIEW
+                        WHERE lp_item_id = $safe_item_id AND lp_view_id = $viewId
+                    )
+                    AND status <> 'incomplete'
+                ORDER BY exe_id DESC
+                LIMIT 1";
         $res = Database::query($sql);
         $row_dates = Database::fetch_array($res);
 
-        if (empty($row_dates)) {
+        if (empty($row_dates) || $safe_exe_id !== (int) $row_dates['exe_id']) {
             return false;
         }
 
@@ -10090,6 +10155,7 @@ class Exercise
         $score = (float) $row_dates['score'];
         $max_score = (float) $row_dates['max_score'];
 
+        // The test may have changed since it was added to the learning path, and the reports read this value.
         $sql = "UPDATE $TBL_LP_ITEM SET
                     max_score = '$max_score'
                 WHERE iid = $safe_item_id";

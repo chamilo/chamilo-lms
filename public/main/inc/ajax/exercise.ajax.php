@@ -393,7 +393,11 @@ switch ($action) {
 
         // The attempt must belong to the current user.
         $reminderStatInfo = $objExercise->get_stat_track_exercise_info_by_exe_id($exeId);
-        if (empty($reminderStatInfo) || (int) $reminderStatInfo['exe_user_id'] !== (int) $currentUserId) {
+        if (empty($reminderStatInfo)
+            || (int) $reminderStatInfo['exe_user_id'] !== (int) $currentUserId
+            // In a finished attempt, the list holds the questions the teacher has to correct.
+            || 'incomplete' !== $reminderStatInfo['status']
+        ) {
             echo 0;
             exit;
         }
@@ -489,6 +493,8 @@ switch ($action) {
         header('Content-Type: application/json');
         $course_info = api_get_course_info_by_id($course_id);
         $course_id = $course_info['real_id'];
+        // The permission below is about the session of the request, so the answers go to that one only.
+        $session_id = api_get_session_id();
 
         // Use have permissions to edit exercises results now?
         if (false === api_is_allowed_to_session_edit()) {
@@ -562,6 +568,24 @@ switch ($action) {
                 error_log("User $currentUserId cannot save attempt #$exeId: not found or not the owner");
             }
             exit;
+        }
+
+        if (!$objExercise->canSaveAnswersInAttempt($exercise_stat_info)) {
+            // The page goes to the results when its attempt is finished or has no time left.
+            echo json_encode(['error' => true, 'closed' => $objExercise->isAttemptOfRequest($exercise_stat_info)]);
+            if ($debug) {
+                error_log(
+                    "Attempt #$exeId refused: status '{$exercise_stat_info['status']}', test {$exercise_stat_info['exe_exo_id']},".
+                    " course {$exercise_stat_info['c_id']}, session {$exercise_stat_info['session_id']},".
+                    " limit {$exercise_stat_info['expired_time_control']}"
+                );
+            }
+            exit;
+        }
+
+        // The PHP session holds the questions of the attempt opened last, which may be another one.
+        if (!empty($exercise_stat_info['data_tracking'])) {
+            $question_list = array_map('intval', explode(',', $exercise_stat_info['data_tracking']));
         }
 
         $exercise_id = $exercise_stat_info['exe_exo_id'];
@@ -1126,30 +1150,6 @@ switch ($action) {
             exit;
         }
 
-        // Chunk upload "send" phase
-        if (isset($_REQUEST['chunkAction']) && 'send' === $_REQUEST['chunkAction']) {
-            if (!empty($_FILES)) {
-                $tempDirectory = api_get_path(SYS_ARCHIVE_PATH);
-                $files = $_FILES['files'];
-                $fileList = [];
-                foreach ($files as $name => $array) {
-                    foreach ($array as $i => $data) {
-                        $fileList[$i][$name] = $data;
-                    }
-                }
-                foreach ($fileList as $file) {
-                    $tmpFile = disable_dangerous_file(api_replace_dangerous_char($file['name']));
-                    file_put_contents(
-                        $tempDirectory.$tmpFile,
-                        fopen($file['tmp_name'], 'r'),
-                        FILE_APPEND
-                    );
-                }
-            }
-            echo json_encode(['files' => $_FILES, 'errorStatus' => 0]);
-            exit;
-        }
-
         if (!empty($_FILES)) {
             $files = $_FILES['files'];
             $fileList = [];
@@ -1182,10 +1182,6 @@ switch ($action) {
                 );
                 $tmpPath = $file['tmp_name'];
 
-                if (isset($_REQUEST['chunkAction']) && 'done' === $_REQUEST['chunkAction']) {
-                    $tmpPath = api_get_path(SYS_ARCHIVE_PATH).($file['name'] ?? $originalName);
-                }
-
                 $uploadedFile = new UploadedFile(
                     $tmpPath,
                     $originalName,
@@ -1205,10 +1201,6 @@ switch ($action) {
                 $em->persist($resourceFile);
 
                 $em->flush();
-
-                if (isset($_REQUEST['chunkAction']) && 'done' === $_REQUEST['chunkAction']) {
-                    @unlink($tmpPath);
-                }
 
                 $key     = 'upload_answer_assets_'.$questionId;
                 $current = (array) ChamiloSession::read($key);

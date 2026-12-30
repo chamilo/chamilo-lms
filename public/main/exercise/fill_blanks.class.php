@@ -16,6 +16,22 @@ class FillBlanks extends Question
     public const FILL_THE_BLANK_MENU = 1;
     public const FILL_THE_BLANK_SEVERAL_ANSWER = 2;
 
+    /**
+     * The characters of getAllowedSeparator().
+     */
+    private const ENCODED_SEPARATORS = [
+        '[' => '&lsqb;',
+        ']' => '&rsqb;',
+        '{' => '&lcub;',
+        '}' => '&rcub;',
+        '(' => '&lpar;',
+        ')' => '&rpar;',
+        '*' => '&ast;',
+        '#' => '&num;',
+        '%' => '&percnt;',
+        '$' => '&dollar;',
+    ];
+
     public $typePicture = 'fill_in_blanks.png';
     public $explanationLangVar = 'Fill blanks or form';
 
@@ -607,7 +623,7 @@ class FillBlanks extends Question
                 }
 
                 foreach ($resultOptions as $key => $value) {
-                    if ($correctItem == $value) {
+                    if (self::decodeApostrophes((string) $correctItem) == self::decodeApostrophes($value)) {
                         $selected = $key;
 
                         break;
@@ -638,7 +654,7 @@ class FillBlanks extends Question
                 $result = Display::input(
                     'text',
                     "choice[$questionId][]",
-                    $correctItem,
+                    htmlspecialchars((string) $correctItem, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),
                     $attributes
                 );
 
@@ -720,6 +736,7 @@ class FillBlanks extends Question
     public static function isStudentAnswerGood($studentAnswer, $correctAnswer, $fromDatabase = false, $caseInsensitive = false)
     {
         $result = false;
+        $studentAnswer = self::decodeApostrophes((string) $studentAnswer);
 
         if ($caseInsensitive) {
             $studentAnswer = api_strtolower($studentAnswer);
@@ -734,9 +751,7 @@ class FillBlanks extends Question
                     if ($caseInsensitive) {
                         $item = api_strtolower($item);
                     }
-                    if (!$fromDatabase) {
-                        $item = sha1($item);
-                    }
+                    $item = $fromDatabase ? self::decodeApostrophes($item) : sha1($item);
                     if ($item === $studentAnswer) {
                         $result = true;
                     }
@@ -748,7 +763,7 @@ class FillBlanks extends Question
                 $listSeveral = self::getFillTheBlankSeveralAnswers($correctAnswer);
                 $listSeveral = array_map(
                     function ($item) use ($caseInsensitive) {
-                        $item = self::trimOption(api_html_entity_decode($item));
+                        $item = self::trimOption(self::decodeApostrophes(api_html_entity_decode($item)));
 
                         return $caseInsensitive ? api_strtolower($item) : $item;
                     },
@@ -759,7 +774,7 @@ class FillBlanks extends Question
                 break;
             case self::FILL_THE_BLANK_STANDARD:
             default:
-                $correctAnswer = self::trimOption(api_html_entity_decode($correctAnswer));
+                $correctAnswer = self::trimOption(self::decodeApostrophes(api_html_entity_decode($correctAnswer)));
                 if ($caseInsensitive) {
                     $correctAnswer = api_strtolower($correctAnswer);
                 }
@@ -903,7 +918,7 @@ class FillBlanks extends Question
                     // should always be
                     $i++;
                 }
-                $listAnswerResults['student_answer'][] = $listAnswerResults['words'][$i];
+                $listAnswerResults['student_answer'][] = self::decodeStudentAnswerSeparators($listAnswerResults['words'][$i]);
                 if ($i + 1 < count($listAnswerResults['words'])) {
                     // should always be
                     $i++;
@@ -1077,7 +1092,7 @@ class FillBlanks extends Question
         for ($i = 0; $i < count($listWithStudentAnswer['common_words']) - 1; $i++) {
             $answerValue = null;
             if (isset($listWithStudentAnswer['student_answer'][$i])) {
-                $answerValue = $listWithStudentAnswer['student_answer'][$i];
+                $answerValue = self::encodeStudentAnswerSeparators((string) $listWithStudentAnswer['student_answer'][$i]);
             }
             $scoreValue = null;
             if (isset($listWithStudentAnswer['student_score'][$i])) {
@@ -1215,6 +1230,7 @@ class FillBlanks extends Question
         $showTotalScoreAndUserChoices = false
     ) {
         $result = '';
+        $answer = self::escapeBrokenOutStudentText($answer);
         $listStudentAnswerInfo = self::getAnswerInfo($answer, true);
 
         // rebuild the answer with good HTML style
@@ -1347,7 +1363,7 @@ class FillBlanks extends Question
 
         $result = "<span class='feedback-question'>";
         if (false === $hideUserSelection) {
-            $result .= $iconAnswer."<span class='$style'>".$answer.'</span>';
+            $result .= $iconAnswer."<span class='$style'>".htmlspecialchars((string) $answer, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false).'</span>';
         }
         $result .= "<span class='feedback-separator'>|</span>";
         $result .= $correctAnswerHtml;
@@ -1436,6 +1452,74 @@ class FillBlanks extends Question
         }
 
         return $isCorrect;
+    }
+
+    /**
+     * Writes the separators of the blanks as entities, so an answer cannot close its own blank.
+     * Named entities, because "#" is also a separator; for the same reason the apostrophe is saved as it is.
+     */
+    public static function encodeStudentAnswerSeparators(string $answer): string
+    {
+        return strtr(self::decodeApostrophes($answer), self::ENCODED_SEPARATORS);
+    }
+
+    /**
+     * The editor writes the apostrophe of a right answer as an entity or as it is. Both are the same answer.
+     */
+    private static function decodeApostrophes(string $text): string
+    {
+        return str_replace(['&#039;', '&#39;'], "'", $text);
+    }
+
+    /**
+     * Reverts encodeStudentAnswerSeparators().
+     */
+    public static function decodeStudentAnswerSeparators(string $answer): string
+    {
+        return strtr($answer, array_flip(self::ENCODED_SEPARATORS));
+    }
+
+    /**
+     * Escapes the text that an old answer, saved with raw separators, left outside its blank.
+     */
+    public static function escapeBrokenOutStudentText($answer)
+    {
+        $answer = (string) $answer;
+        $info = self::getAnswerInfo($answer, true);
+        $text = (string) $info['text'];
+        $start = self::escapeForRegexp($info['blank_separator_start']);
+        $end = self::escapeForRegexp($info['blank_separator_end']);
+        $matches = [];
+        $count = api_preg_match_all(
+            '/'.$start.'[^'.$end.']*'.$end.'/',
+            $text,
+            $matches,
+            PREG_OFFSET_CAPTURE
+        );
+        if (!$count) {
+            return $answer;
+        }
+
+        $escape = static function ($fragment) {
+            return htmlspecialchars((string) $fragment, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false);
+        };
+
+        $expected = 3 * count($info['weighting']);
+        $wellFormed = $count === $expected;
+
+        $rebuilt = '';
+        $position = 0;
+        foreach ($matches[0] as $index => $match) {
+            $gap = substr($text, $position, $match[1] - $position);
+            $learnerGap = !$wellFormed || 0 !== $index % 3;
+            $rebuilt .= $learnerGap ? $escape($gap) : $gap;
+            $rebuilt .= $match[0];
+            $position = $match[1] + strlen($match[0]);
+        }
+        $tail = substr($text, $position);
+        $rebuilt .= $wellFormed ? $tail : $escape($tail);
+
+        return $rebuilt.substr($answer, strlen($text));
     }
 
     /**

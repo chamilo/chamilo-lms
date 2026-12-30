@@ -29,9 +29,19 @@ $courseOptions = [];
 $exerciseList = [];
 $selectedExercises = [];
 
+$isPlatformAdmin = api_is_platform_admin();
+$currentUser = api_get_user_entity();
+
 if (!empty($courseIdList)) {
     foreach ($courseIdList as $courseId) {
         $course = api_get_course_entity($courseId);
+        if (null === $course) {
+            continue;
+        }
+
+        if (!$isPlatformAdmin && (null === $currentUser || !MySpace::isCourseManagedByUser($course, $currentUser))) {
+            continue;
+        }
 
         $qb = Container::getQuizRepository()->findAllByCourse($course, null, null, 2, false);
         /** @var CQuiz[] $courseExerciseList */

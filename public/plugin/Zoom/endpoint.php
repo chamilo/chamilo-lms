@@ -15,9 +15,10 @@ if ('POST' !== $_SERVER['REQUEST_METHOD']) {
 }
 
 // @todo handle non-apache installations
-$authorizationHeaderValue = apache_request_headers()['Authorization'];
+$authorizationHeaderValue = (string) (apache_request_headers()['Authorization'] ?? '');
+$verificationToken = (string) api_get_plugin_setting('zoom', 'verificationToken');
 
-if (api_get_plugin_setting('zoom', 'verificationToken') !== $authorizationHeaderValue) {
+if ('' === $verificationToken || !hash_equals($verificationToken, $authorizationHeaderValue)) {
     error_log('verificationToken not valid, please check your zoom configuration');
     http_response_code(Response::HTTP_UNAUTHORIZED);
     exit;

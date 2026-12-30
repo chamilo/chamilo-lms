@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 require_once __DIR__.'/../../../0_dal/dal.global_lib.php';
+require_once __DIR__.'/../../../0_dal/dal.vdatabase.php';
+require_once __DIR__.'/../../../0_dal/dal.save.php';
 require_once __DIR__.'/../../../inc/csrf_token.php';
 
 use Chamilo\CoreBundle\Framework\Container;
@@ -303,7 +305,10 @@ function cstudio_upload_extension_allowed(string $filename): bool
 // Require an authenticated teacher session. The previous check only enforced
 // "any logged-in user", which let a student plant a ZIP that an anonymous
 // follow-up request (cotk=-2) could then extract and trigger.
-if (empty(api_get_user_id()) || !api_is_allowed_to_edit()) {
+// The editor uploads without the course, so the course of the project decides too.
+if (empty(api_get_user_id())
+    || (!api_is_allowed_to_edit() && !oel_can_edit_page_project((int) ($_GET['idPage'] ?? 0)))
+) {
     http_response_code(403);
     echo json_encode(['errorStatus' => 1, 'errorText' => 'Forbidden']);
     exit;

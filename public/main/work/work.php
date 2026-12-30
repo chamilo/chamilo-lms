@@ -26,6 +26,15 @@ $my_folder_data = get_work_data_by_id($work_id);
 $repo = Container::getStudentPublicationRepository();
 $studentPublication = empty($work_id) ? null : $repo->find($work_id);
 
+// The data of an assignment is read here with the same access as in work_list.php. The data of a submission is not:
+// view.php shows it.
+if (null !== $studentPublication && 'folder' !== $studentPublication->getFiletype()) {
+    $my_folder_data = [];
+}
+if (!empty($my_folder_data)) {
+    protectWork($courseInfo, $work_id);
+}
+
 $curdirpath = '';
 $htmlHeadXtra[] = to_javascript_work();
 $tool_name = get_lang('Assignments');

@@ -57,6 +57,14 @@ if (!$exportTypeAllResults) {
         if ((int) ($track_exercise_info['c_id'] ?? 0) !== api_get_course_int_id()) {
             api_not_allowed($printHeaders);
         }
+
+        // Outside of platform admins and the owner of the attempt, it must also belong to the current session.
+        if (!api_is_platform_admin()
+            && (int) $student_id !== (int) $currentUserId
+            && !ExerciseLib::attemptBelongsToCourse((int) $id, api_get_course_int_id(), ExerciseLib::getSessionIdOfListedAttempts())
+        ) {
+            api_not_allowed($printHeaders);
+        }
     }
 }
 
@@ -1098,6 +1106,7 @@ if ($isFeedbackAllowed && 'learnpath' !== $origin && 'student_progress' !== $ori
             'exerciseId' => $exercise_id,
             'filter' => 2,
             'comments' => 'update',
+            'exercise_sec_token' => Security::get_existing_token('exercise'),
             'exeid' => $id,
             'origin' => $origin,
             'details' => 'true',
@@ -1114,6 +1123,7 @@ if ($isFeedbackAllowed && 'learnpath' !== $origin && 'student_progress' !== $ori
             'exerciseId' => $exercise_id,
             'filter' => 1,
             'comments' => 'update',
+            'exercise_sec_token' => Security::get_existing_token('exercise'),
             'exeid' => $id,
         ]);
 
@@ -1136,14 +1146,15 @@ if ($isFeedbackAllowed && 'learnpath' !== $origin && 'student_progress' !== $ori
         $emailForm->addHtml('</div>');
     }
 
+    // The learner opens the attempt in its own session, which the report of the base course may not be in.
+    $attemptCidReq = api_get_cidreq(false).'&sid='.(int) $track_exercise_info['session_id'];
     if (empty($track_exercise_info['orig_lp_id']) || empty($track_exercise_info['orig_lp_item_id'])) {
         // Default url
-        $url = api_get_path(WEB_CODE_PATH).'exercise/result.php?id='.$track_exercise_info['exe_id'].'&'.api_get_cidreq()
-            .'&show_headers=1&id_session='.api_get_session_id();
+        $url = api_get_path(WEB_CODE_PATH).'exercise/result.php?id='.$track_exercise_info['exe_id'].'&'.$attemptCidReq
+            .'&show_headers=1';
     } else {
         $url = api_get_path(WEB_CODE_PATH).'lp/lp_controller.php?action=view&item_id='
-            .$track_exercise_info['orig_lp_item_id'].'&lp_id='.$track_exercise_info['orig_lp_id'].'&'.api_get_cidreq()
-            .'&id_session='.api_get_session_id();
+            .$track_exercise_info['orig_lp_item_id'].'&lp_id='.$track_exercise_info['orig_lp_id'].'&'.$attemptCidReq;
     }
 
     SkillModel::addSkillsToUserForm(

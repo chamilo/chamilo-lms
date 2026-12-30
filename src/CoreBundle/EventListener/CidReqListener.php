@@ -12,6 +12,7 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\TrackECourseAccess;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Exception\NotAllowedException;
+use Chamilo\CoreBundle\Helpers\CourseGroupToolFromRequestHelper;
 use Chamilo\CoreBundle\Security\Authorization\Voter\CourseVoter;
 use Chamilo\CoreBundle\Security\Authorization\Voter\GroupVoter;
 use Chamilo\CoreBundle\Security\Authorization\Voter\SessionVoter;
@@ -53,7 +54,8 @@ class CidReqListener
         private readonly AuthorizationCheckerInterface $authorizationChecker,
         private readonly TranslatorInterface $translator,
         private readonly EntityManagerInterface $entityManager,
-        private readonly TokenStorageInterface $tokenStorage
+        private readonly TokenStorageInterface $tokenStorage,
+        private readonly CourseGroupToolFromRequestHelper $groupToolFromRequest,
     ) {}
 
     /**
@@ -210,7 +212,11 @@ class CidReqListener
 
                 $group->setParent($course);
 
-                if (false === $checker->isGranted(GroupVoter::VIEW, $group)) {
+                // The tool the request works in decides, as each tool of the group has its own state.
+                $groupTool = $this->groupToolFromRequest->getTool($request);
+                $groupAttribute = null === $groupTool ? GroupVoter::VIEW : GroupVoter::viewToolAttribute($groupTool);
+
+                if (false === $checker->isGranted($groupAttribute, $group)) {
                     throw new AccessDeniedHttpException($this->translator->trans("You're not allowed in this group"));
                 }
 

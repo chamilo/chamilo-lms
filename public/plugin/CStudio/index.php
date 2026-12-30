@@ -11,7 +11,7 @@ $requestRouteName = $request->query->get('_route_name');
 // lp_controller.php
 $posCtr = '/main/lp/lp_controller.php' === $requestRoute;
 $posGdr = 'LpList' === $requestRouteName;
-$versionLudi = '5';
+$versionLudi = '6';
 $fhL = '';
 
 if (!$posCtr && !$posGdr) {

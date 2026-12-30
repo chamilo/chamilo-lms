@@ -32,10 +32,12 @@ use Lexik\Bundle\JWTAuthenticationBundle\Services\JWTTokenManagerInterface;
 use OTPHP\TOTP;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Cookie;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\RouterInterface;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
@@ -73,6 +75,8 @@ class SecurityController extends AbstractController
         Request $request,
         TokenStorageInterface $tokenStorage,
         TranslatorInterface $translator,
+        #[Autowire(service: 'limiter.two_factor_challenge')]
+        RateLimiterFactory $totpLimiter,
     ): Response {
         // This endpoint is expected to be reached only after successful authentication.
         // If not authenticated, return a controlled JSON error instead of exposing exception details.
@@ -126,6 +130,14 @@ class SecurityController extends AbstractController
                 $request->getSession()->invalidate();
 
                 return $this->json(['requires2FA' => true], Response::HTTP_OK);
+            }
+
+            // Per-user limit on TOTP verification attempts.
+            if (!$totpLimiter->create((string) $user->getId())->consume()->isAccepted()) {
+                $tokenStorage->setToken(null);
+                $request->getSession()->invalidate();
+
+                return $this->json(['error' => 'Too many authentication attempts. Try again later.'], Response::HTTP_TOO_MANY_REQUESTS);
             }
 
             if (!$this->isTOTPValid($user, (string) $totpCode)) {
@@ -330,6 +342,10 @@ class SecurityController extends AbstractController
      */
     private function isTOTPValid($user, string $totpCode): bool
     {
+        if (1 !== preg_match('/^[0-9]{6}$/D', $totpCode)) {
+            return false;
+        }
+
         $decryptedSecret = $this->decryptTOTPSecret($user->getMfaSecret(), $_ENV['APP_SECRET']);
 
         // Safety guard: if secret cannot be decrypted, never accept the code.
@@ -339,7 +355,19 @@ class SecurityController extends AbstractController
 
         $totp = TOTP::create($decryptedSecret);
 
-        return $totp->verify($totpCode);
+        if (!$totp->verify($totpCode)) {
+            return false;
+        }
+
+        // Replay check: a code of an already accepted time step is refused.
+        $period = $totp->getPeriod();
+        $step = gmdate('Y-m-d H:i:s', intdiv(time(), $period) * $period);
+        $changed = $this->entityManager->getConnection()->executeStatement(
+            'UPDATE user SET mfa_last_used = ? WHERE id = ? AND (mfa_last_used IS NULL OR mfa_last_used < ?)',
+            [$step, (int) $user->getId(), $step]
+        );
+
+        return 1 === $changed;
     }
 
     /**

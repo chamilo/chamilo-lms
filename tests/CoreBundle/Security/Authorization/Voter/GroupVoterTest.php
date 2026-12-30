@@ -8,6 +8,7 @@ namespace Chamilo\Tests\CoreBundle\Security\Authorization\Voter;
 
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
+use Chamilo\CoreBundle\Enums\CourseGroupTool;
 use Chamilo\CoreBundle\Security\Authorization\Voter\GroupVoter;
 use Chamilo\CourseBundle\Entity\CGroup;
 use Chamilo\CourseBundle\Entity\CGroupRelTutor;
@@ -28,9 +29,42 @@ class GroupVoterTest extends WebTestCase
         $voter = $this->getContainer()->get(GroupVoter::class);
         foreach ($tests as $message => $test) {
             [$expected, $user, $group] = $test;
+            $attribute = $test[3] ?? GroupVoter::VIEW;
             $client->loginUser($user);
             $token = $this->getContainer()->get('security.untracked_token_storage')->getToken();
-            $this->assertSame($expected, $voter->vote($token, $group, ['VIEW']), $message);
+            $this->assertSame($expected, $voter->vote($token, $group, [$attribute]), $message);
+        }
+    }
+
+    /**
+     * setParent() only sets a transient value that any caller can point to any course. The
+     * voter must judge the user against the course the group belongs to, or a teacher of one
+     * course is a teacher of every group on the platform.
+     */
+    public function testVoteUsesTheCourseOfTheGroupNotItsTransientParent(): void
+    {
+        $client = static::createClient();
+        $em = $this->getEntityManager();
+
+        $teacher = $this->createUser('teacher_of_other_course', '', '', 'ROLE_TEACHER');
+        $teacherCourse = $this->createCourse('teacher_course');
+        $teacherCourse->addSubscriptionForUser($teacher, 0, null, CourseRelUser::TEACHER);
+        $em->persist($teacherCourse);
+
+        $groupCourse = $this->createCourse('group_course');
+        $groupCourse->setVisibility(Course::REGISTERED);
+        $em->persist($groupCourse);
+        $em->flush();
+
+        $group = $this->createGroup('Group of another course', $groupCourse);
+        $group->setParent($teacherCourse);
+
+        $client->loginUser($teacher);
+        $token = $this->getContainer()->get('security.untracked_token_storage')->getToken();
+        $voter = $this->getContainer()->get(GroupVoter::class);
+
+        foreach (['VIEW', 'EDIT', 'DELETE'] as $attribute) {
+            $this->assertSame(VoterInterface::ACCESS_DENIED, $voter->vote($token, $group, [$attribute]), $attribute);
         }
     }
 
@@ -64,13 +98,32 @@ class GroupVoterTest extends WebTestCase
 
         yield 'admin access to course' => [VoterInterface::ACCESS_GRANTED, $admin, $group];
 
-        yield 'student with no access to course' => [VoterInterface::ACCESS_GRANTED, $student, $group];
+        // Every tool of a new group is private: only its members and tutors enter it.
+        yield 'student with no access to course' => [VoterInterface::ACCESS_DENIED, $student, $group];
 
-        yield 'student with access to course' => [VoterInterface::ACCESS_GRANTED, $studentWithAccess, $group];
+        yield 'student with access to course' => [VoterInterface::ACCESS_DENIED, $studentWithAccess, $group];
 
-        yield 'teacher with no access to course' => [VoterInterface::ACCESS_GRANTED, $teacher, $group];
+        yield 'teacher with no access to course' => [VoterInterface::ACCESS_DENIED, $teacher, $group];
 
         yield 'teacher with access to course' => [VoterInterface::ACCESS_GRANTED, $teacherWithAccess, $group];
+
+        // A public tool opens the group space and that tool to every learner, and nothing else.
+        $group->setDocState(CGroup::TOOL_PUBLIC);
+        $em->flush();
+
+        $documents = GroupVoter::viewToolAttribute(CourseGroupTool::DOCUMENTS);
+        $work = GroupVoter::viewToolAttribute(CourseGroupTool::WORK);
+
+        yield 'student enters a group with public documents' => [VoterInterface::ACCESS_GRANTED, $studentWithAccess, $group];
+
+        yield 'student uses the public documents' => [VoterInterface::ACCESS_GRANTED, $studentWithAccess, $group, $documents];
+
+        yield 'student does not use the private assignments' => [VoterInterface::ACCESS_DENIED, $studentWithAccess, $group, $work];
+
+        yield 'teacher uses the private assignments' => [VoterInterface::ACCESS_GRANTED, $teacherWithAccess, $group, $work];
+
+        $group->setDocState(CGroup::TOOL_PRIVATE);
+        $em->flush();
 
         $group->setStatus(false);
         $em->persist($group);
@@ -117,6 +170,7 @@ class GroupVoterTest extends WebTestCase
         ;
         $em->persist($groupRelUser);
         $em->flush();
+        $group2->getMembers()->add($groupRelUser);
 
         $groupRelTutor = (new CGroupRelTutor())
             ->setUser($studentInGroup2IsTutor)
@@ -125,6 +179,7 @@ class GroupVoterTest extends WebTestCase
         ;
         $em->persist($groupRelTutor);
         $em->flush();
+        $group2->getTutors()->add($groupRelTutor);
 
         $denied = VoterInterface::ACCESS_DENIED;
         $granted = VoterInterface::ACCESS_GRANTED;
@@ -153,9 +208,26 @@ class GroupVoterTest extends WebTestCase
 
         yield 'student no access to reg course status=true' => [$denied, $student, $group2];
 
-        yield 'student no access to group 2' => [$granted, $studentWithAccess, $group2];
+        yield 'student no access to group 2' => [$denied, $studentWithAccess, $group2];
 
         yield 'student access to reg course group status=true' => [$granted, $studentInGroup2IsMember, $group2];
+
+        $documents = GroupVoter::viewToolAttribute(CourseGroupTool::DOCUMENTS);
+
+        yield 'member uses the private documents' => [$granted, $studentInGroup2IsMember, $group2, $documents];
+
+        yield 'tutor uses the private documents' => [$granted, $studentInGroup2IsTutor, $group2, $documents];
+
+        yield 'non-member does not use the private documents' => [$denied, $studentWithAccess, $group2, $documents];
+
+        $group2->setDocState(CGroup::TOOL_NOT_AVAILABLE);
+        $em->flush();
+
+        yield 'member does not use unavailable documents' => [$denied, $studentInGroup2IsMember, $group2, $documents];
+
+        yield 'tutor uses unavailable documents' => [$granted, $studentInGroup2IsTutor, $group2, $documents];
+
+        yield 'teacher uses unavailable documents' => [$granted, $teacherWithAccess, $group2, $documents];
 
         $registeredCourse->setVisibility(Course::HIDDEN);
         $em->persist($registeredCourse);

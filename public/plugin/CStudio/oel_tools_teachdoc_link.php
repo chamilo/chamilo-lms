@@ -19,13 +19,18 @@ require_once __DIR__.'/inc/csrf_token.php';
 
 require_once __DIR__.'/0_dal/dal.insert.php';
 
+require_once __DIR__.'/0_dal/dal.save.php';
+
 $language = 'en';
 $iso = api_get_language_isocode();
 
 if (!$VDB->w_api_is_anonymous()) {
     $user = $VDB->w_api_get_user_info();
 
-    if (!$VDB->w_api_is_allowed_to_edit()) {
+    // The learning path list and the import page open a project without its course.
+    if (!$VDB->w_api_is_allowed_to_edit()
+        && !oel_can_edit_page_project(get_top_page_by_lpid((int) ($_GET['idLudiLP'] ?? 0)))
+    ) {
         Display::addFlash(
             Display::return_message(get_lang(''), 'error')
         );
@@ -59,10 +64,11 @@ $table = 'plugin_oel_tools_teachdoc';
 $action = isset($_GET['action']) ? $VDB->remove_XSS($_GET['action']) : 'add';
 $cid = isset($_GET['cid']) ? (int) $VDB->remove_XSS($_GET['cid']) : '';
 $idLudiLP = isset($_GET['idLudiLP']) ? (int) $_GET['idLudiLP'] : 0;
+$courseContext = oel_course_context_query();
 
 if (0 == $idLudiLP) {
     if (!isset($_GET['cotk']) || $_GET['cotk'] != $cotk) {
-        $redirurl = $VDB->w_get_path(WEB_PLUGIN_PATH)."CStudio/oel_tools_teachdoc_link.php?action=$action&cid=$cid&cotk=$cotk";
+        $redirurl = $VDB->w_get_path(WEB_PLUGIN_PATH)."CStudio/oel_tools_teachdoc_link.php?action=$action$courseContext&cotk=$cotk";
 
         (new RedirectResponse($redirurl))->send();
 
@@ -80,7 +86,7 @@ if (0 == $idLudiLP) {
     }
 }
 
-$urlForm = api_get_self().'?action='.$action.'&id='.$id.'&cid='.$cid;
+$urlForm = api_get_self().'?action='.$action.'&id='.$id.$courseContext;
 
 if (isset($_GET['cstudiolog'])) {
     $urlForm .= '&cstudiolog=1';
@@ -132,10 +138,10 @@ if (0 == $idLudiLP) {
 
     if ('' != $idLudiProject && 0 != $idLudiProject) {
         if (isset($_GET['first'])) {
-            (new RedirectResponse('editor/index.php?id='.$idLudiProject.'&cotk='.$cotk.'&first=1'))->send();
+            (new RedirectResponse('editor/index.php?id='.$idLudiProject.'&cotk='.$cotk.$courseContext.'&first=1'))->send();
         } else {
             if ('' != $cotk) {
-                (new RedirectResponse('editor/index.php?id='.$idLudiProject.'&cotk='.$cotk))->send();
+                (new RedirectResponse('editor/index.php?id='.$idLudiProject.'&cotk='.$cotk.$courseContext))->send();
             } else {
                 Display::display_header();
                 echo "<div style='color:red;' >CSRF Token Error !</div>";
@@ -164,13 +170,13 @@ switch ($action) {
             }
 
             if ($objectId > 0) {
-                $urlM = api_get_self().'?idLudiLP='.$objectId.'&first=1&cotk='.$cotk;
+                $urlM = api_get_self().'?idLudiLP='.$objectId.'&first=1&cotk='.$cotk.$courseContext;
                 Display::addFlash(Display::return_message(get_lang('Added'), 'success'));
                 (new RedirectResponse($urlM))->send();
 
                 exit;
             }
-            $neoLink = $VDB->w_get_path(WEB_PLUGIN_PATH).'CStudio/oel_tools_teachdoc_link.php?cstudioerror=6&cotk='.$cotk;
+            $neoLink = $VDB->w_get_path(WEB_PLUGIN_PATH).'CStudio/oel_tools_teachdoc_link.php?cstudioerror=6&cotk='.$cotk.$courseContext;
             if (!isset($_GET['cstudiolog'])) {
                 Display::addFlash(Display::return_message(get_lang('Error'), 'error'));
                 (new RedirectResponse($neoLink))->send();
@@ -217,7 +223,7 @@ function homeScreenChamidoc($VDB, $cid, $cotk)
     $html .= '            </p>';
     $html .= '        </div>';
 
-    $html .= '        <a class="action-card" href="/plugin/CStudio/editor/import-project/import.php?cid='.$cid.'&cotk='.$cotk.'" >';
+    $html .= '        <a class="action-card" href="/plugin/CStudio/editor/import-project/import.php?cotk='.$cotk.oel_course_context_query().'" >';
     $html .= '            <div class="action-icon">';
     $html .= '                <svg viewBox="0 0 24 24">';
     $html .= '                    <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z"/>';

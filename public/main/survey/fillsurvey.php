@@ -562,8 +562,10 @@ if ($survey->getFormFields() && 0 == $survey->getAnonymous() && is_array($user_d
                 Database::query($sql);
             }
 
+            // The form does not show these fields, so an administrator would save them empty.
+            $hiddenFields = array_column($extraField->get_all(['visible_to_self <> ?' => 1]), 'variable');
             $extraFieldValue = new ExtraFieldValue('user');
-            $extraFieldValue->saveFieldValues($user_data);
+            $extraFieldValue->saveFieldValues($user_data, false, false, [], $hiddenFields);
 
             echo Display::return_message(get_lang('Information updated').' '.get_lang('Please fill survey'), 'confirm', false);
         }

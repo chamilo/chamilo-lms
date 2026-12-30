@@ -15077,8 +15077,8 @@ msgstr "Cấu hình tiện ích mở rộng"
 msgid "There are not questions for this survey"
 msgstr "Không có câu hỏi nào cho khảo sát này"
 
-msgid "Allow learners to delete their own publications"
-msgstr "Cho phép người học xóa các ấn phẩm của chính họ"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "Cho phép người học chỉnh sửa hoặc xóa bài đăng của chính họ (cho đến khi được chấm điểm)"
 
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "Vui lòng xác nhận lựa chọn của bạn. Thao tác này sẽ xóa tất cả các tệp mà không thể khôi phục"

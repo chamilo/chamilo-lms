@@ -15085,8 +15085,8 @@ msgstr "Configura els serveis"
 msgid "There are not questions for this survey"
 msgstr "No hi ha preguntes per aquesta enquesta"
 
-msgid "Allow learners to delete their own publications"
-msgstr "Permet que els estudiants puguin eliminar les seves tasques"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "Permet als alumnes editar o eliminar la seva pròpia publicació (fins que es qualifiqui)"
 
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "Confirmi la seva elecció, s'eliminaran tots els arxius i no es podran recuperar"

@@ -44,6 +44,11 @@ switch ($action) {
     case 'send_message':
         api_block_anonymous_users(false);
 
+        if ('POST' !== ($_SERVER['REQUEST_METHOD'] ?? '')) {
+            http_response_code(405);
+            exit;
+        }
+
         $subject = isset($_REQUEST['subject']) ? trim($_REQUEST['subject']) : null;
         $messageContent = isset($_REQUEST['content']) ? trim($_REQUEST['content']) : null;
 
@@ -87,6 +92,11 @@ switch ($action) {
         break;
     case 'send_invitation':
         api_block_anonymous_users(false);
+
+        if ('POST' !== ($_SERVER['REQUEST_METHOD'] ?? '')) {
+            http_response_code(405);
+            exit;
+        }
 
         $subject = isset($_REQUEST['subject']) ? trim($_REQUEST['subject']) : null;
         $invitationContent = isset($_REQUEST['content']) ? trim($_REQUEST['content']) : null;

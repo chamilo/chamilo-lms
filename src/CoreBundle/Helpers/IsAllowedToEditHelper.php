@@ -47,8 +47,17 @@ readonly class IsAllowedToEditHelper
             return true;
         }
 
-        $session = $session ?: $this->cidReqHelper->getSessionEntity();
-        $course = $course ?: $this->cidReqHelper->getCourseEntity();
+        $currentCourse = $this->cidReqHelper->getCourseEntity();
+        $course = $course ?: $currentCourse;
+
+        // The contextual roles and the session of the request speak only about the course of the
+        // request, never about another course that the caller passes.
+        $isCurrentCourse = $course?->getId() === $currentCourse?->getId();
+        $currentSession = $this->cidReqHelper->getSessionEntity();
+        if ($isCurrentCourse) {
+            $session = $session ?: $currentSession;
+        }
+        $isCurrentContext = $isCurrentCourse && $session?->getId() === $currentSession?->getId();
 
         if ($session && $course && 'true' === $this->settingsManager->getSetting('session.session_courses_read_only_mode', true)) {
             $lockExrafieldField = (new ExtraFieldValue('course'))
@@ -63,13 +72,21 @@ readonly class IsAllowedToEditHelper
             }
         }
 
-        $isCoachAllowedToEdit = $session?->hasCoach($user) && !$studentViewIsActive;
+        $isCoach = $isCurrentContext
+            ? $session?->hasCoach($user)
+            : $session && $course && (
+                ($session->hasUserAsGeneralCoach($user) && $session->hasCourse($course))
+                || $session->hasCourseCoachInCourse($user, $course)
+            );
+        $isCoachAllowedToEdit = $isCoach && !$studentViewIsActive;
 
         $sessionVisibility = $session
             ? $this->sessionVisibilityHelper->getSessionVisibility($session, $user)
             : null;
 
-        $isCourseAdmin = $user->hasRole('ROLE_CURRENT_COURSE_TEACHER') || $user->hasRole('ROLE_CURRENT_COURSE_SESSION_TEACHER');
+        $isCourseAdmin = $isCurrentContext
+            ? $user->hasRole('ROLE_CURRENT_COURSE_TEACHER') || $user->hasRole('ROLE_CURRENT_COURSE_SESSION_TEACHER')
+            : $course && !$course->isHidden() && $course->hasUserAsTeacher($user);
 
         if (!$isCourseAdmin && $tutor) {
             $isCourseAdmin = $user->isCourseTutor($course, $session);

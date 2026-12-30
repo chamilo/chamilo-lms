@@ -589,6 +589,7 @@ final class UserMergeHelper
     {
         return [
             ['table' => 'access_url_rel_user', 'userField' => 'user_id', 'matchColumns' => ['access_url_id']],
+            ['table' => 'user_auth_source', 'userField' => 'user_id', 'matchColumns' => ['url_id', 'authentication']],
 
             ['table' => 'course_rel_user', 'userField' => 'user_id', 'matchColumns' => ['c_id']],
             ['table' => 'course_rel_user_catalogue', 'userField' => 'user_id', 'matchColumns' => ['c_id']],

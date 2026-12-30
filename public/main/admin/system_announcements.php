@@ -133,6 +133,9 @@ switch ($action) {
         echo Display::return_message(get_lang('Update successful'), 'confirmation');
         break;
     case 'delete':
+        if (!Security::check_token('get', null, 'admin_delete')) {
+            break;
+        }
         // Delete an announcement.
         $repo->delete($_GET['id']);
         echo Display::return_message(get_lang('Announcement has been deleted'), 'confirmation');
@@ -161,7 +164,8 @@ switch ($action) {
         $announcement = $repo->find($_GET['id']);
         $values['id'] = $announcement->getId();
         $values['title'] = $announcement->getTitle();
-        $values['content'] = $announcement->getContent();
+        // The editor shows the same filtered content as the home page.
+        $values['content'] = Security::remove_XSS($announcement->getContent(), COURSEMANAGER);
         $values['start'] = api_get_local_time($announcement->getDateStart());
         $values['end'] = api_get_local_time($announcement->getDateEnd());
         $values['range'] = substr(api_get_local_time($announcement->getDateStart()), 0, 16).' / '.
@@ -315,6 +319,19 @@ if ($action_todo) {
 
     if ($form->validate()) {
         $values = $form->getSubmitValues();
+        // The content is filtered on output. When it did not change, keep the stored one, which may
+        // hold an iframe that the platform settings hide and the editor does not show.
+        $storedContent = 'edit' === $values['action'] ? $repo->find($values['id'])?->getContent() : null;
+        $normalizeContent = static fn (?string $html): string => (string) preg_replace(
+            '/\s+/',
+            '',
+            Security::remove_XSS($html ?? '', COURSEMANAGER)
+        );
+        if (null !== $storedContent
+            && $normalizeContent($storedContent) === $normalizeContent($values['content'] ?? '')
+        ) {
+            $values['content'] = $storedContent;
+        }
         if ('all' === $values['lang']) {
             $values['lang'] = null;
         }
@@ -462,7 +479,7 @@ if ($show_announcement_list) {
             Display::getMdiIcon(ActionIcon::EDIT, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Edit')).
             '</a>
     <a
-        href="?action=delete&id='.$announcement->getId().'"
+        href="?action=delete&id='.$announcement->getId().'&admin_delete_sec_token='.Security::get_existing_token('admin_delete').'"
         class="delete-swal"
         data-title="'.$confirmMsg.'"
         data-confirm-text="'.$yesText.'"

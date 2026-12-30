@@ -36,7 +36,7 @@ require_once __DIR__.'/../../0_dal/dal.getpaths.php';
 
 require_once __DIR__.'/../../inc/csrf_token.php';
 
-$version = '1.11.26-42';
+$version = '1.11.26-43';
 $idPage = 0;
 $action = '';
 
@@ -60,7 +60,10 @@ if (!file_exists('files/tmp')) {
 }
 // Authorization gate: deny anonymous and non-teacher outright. The previous
 // nested check let anonymous callers fall through to the upload form.
-if ($VDB->w_api_is_anonymous() || !$VDB->w_api_is_allowed_to_edit()) {
+// The editor opens this page without the course, so the course of the project decides too.
+if ($VDB->w_api_is_anonymous()
+    || (!$VDB->w_api_is_allowed_to_edit() && !oel_can_edit_page_project((int) ($_GET['id'] ?? 0)))
+) {
     echo 'Context status is not valid or has expired. Form submission rejected ! '.$version;
 
     exit;
@@ -92,7 +95,7 @@ if (isset($_GET['id'])) {
         
         <h3>Direct import file</h3>
         <div id="run" style="text-align:center;" >
-          <form class="uploader" action="inc/big-upload.php?action=post-unsupported&uploadKind=asset&cotk=<?php echo htmlspecialchars($cotk, ENT_QUOTES, 'UTF-8'); ?>" method="post" enctype="multipart/form-data" id="bigUploadForm">
+          <form class="uploader" action="inc/big-upload.php?action=post-unsupported&uploadKind=asset&idPage=<?php echo $idPage; ?>&cotk=<?php echo htmlspecialchars($cotk, ENT_QUOTES, 'UTF-8'); ?>" method="post" enctype="multipart/form-data" id="bigUploadForm">
 
           <?php if ('13' == $typefile) { ?>
               <input type="file" id="bigUploadFile" onchange="readURL(this);" name="bigUploadFile" accept=".jpg,.png,.gif,.svg" />
@@ -116,6 +119,7 @@ if (isset($_GET['id'])) {
           <script>
               window.cstudioCotk = <?php echo json_encode($cotk); ?>;
               window.cstudioUploadKind = 'asset';
+              window.cstudioContext = '&idPage=<?php echo $idPage; ?>';
           </script>
           
           <?php if ('13' == $typefile) { ?>

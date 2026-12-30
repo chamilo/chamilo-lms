@@ -166,4 +166,33 @@ final class CQuizRepository extends ResourceRepository implements ResourceWithLi
 
         return $qb->getQuery()->getResult();
     }
+
+    /**
+     * The exercise, if it is linked to this course and, when there is one, to this session or
+     * to the base course. Deleted and expired links do not count.
+     */
+    public function findInCourseContext(int $exerciseId, Course $course, ?Session $session): ?CQuiz
+    {
+        $queryBuilder = $this->createQueryBuilder('quiz')
+            ->innerJoin('quiz.resourceNode', 'node')
+            ->innerJoin('node.resourceLinks', 'links')
+            ->andWhere('quiz.iid = :exerciseId')
+            ->andWhere('links.deletedAt IS NULL')
+            ->andWhere('links.endVisibilityAt IS NULL')
+            ->setParameter('exerciseId', $exerciseId)
+            ->setMaxResults(1)
+        ;
+
+        $this->addCourseQueryBuilder($course, $queryBuilder);
+
+        if (null === $session) {
+            $this->addSessionNullQueryBuilder($queryBuilder);
+        } else {
+            $this->addSessionAndBaseContentQueryBuilder($session, $queryBuilder);
+        }
+
+        $quiz = $queryBuilder->getQuery()->getOneOrNullResult();
+
+        return $quiz instanceof CQuiz ? $quiz : null;
+    }
 }

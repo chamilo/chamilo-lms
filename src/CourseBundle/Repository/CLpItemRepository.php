@@ -52,15 +52,18 @@ final class CLpItemRepository extends ServiceEntityRepository
         return $query->getResult();
     }
 
-    public function findLearningPathsUsingDocument(int $resourceFileId): array
+    /**
+     * @param array<int, int> $documentIids
+     */
+    public function findLearningPathsUsingDocuments(array $documentIids): array
     {
         return $this->createQueryBuilder('i')
-            ->select('lp.iid AS lpId, lp.title AS lpTitle')
+            ->select('DISTINCT lp.iid AS lpId, lp.title AS lpTitle')
             ->join('i.lp', 'lp')
             ->where('i.itemType = :type')
-            ->andWhere('i.path = :path')
+            ->andWhere('i.path IN (:paths)')
             ->setParameter('type', 'document')
-            ->setParameter('path', $resourceFileId)
+            ->setParameter('paths', array_map('strval', $documentIids))
             ->getQuery()
             ->getArrayResult()
         ;

@@ -1633,7 +1633,7 @@ class SessionManager
         if (isset($profile) && !empty($profile)) {
             $where .= sprintf(" AND u.status = %d", $profile);
         }
-        if (!empty($date_to) && !empty($date_from)) {
+        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $date_from) && preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $date_to)) {
             $where .= sprintf(
                 " AND a.login_course_date >= '%s 00:00:00'
                  AND a.login_course_date <= '%s 23:59:59'",
@@ -4011,7 +4011,8 @@ class SessionManager
         $userId = (int) $userId;
         $user = api_get_user_entity($userId);
 
-        $select = ' SELECT DISTINCT * '.$injectExtraFields;
+        // s.* and not *: the join with access_url_rel_session also has an id column that would replace the session id.
+        $select = ' SELECT DISTINCT s.* '.$injectExtraFields;
         if ($getCount) {
             $select = ' SELECT count(DISTINCT(s.id)) as count ';
         }
@@ -4075,7 +4076,8 @@ class SessionManager
         }
 
         $whereConditions .= $keywordCondition;
-        $subQuery = !empty($sessionsQuery) ? (' AND s.id IN ('.implode(',', $sessionsQuery).')') : '';
+        // Without sessions the result must be empty, not every session of the platform.
+        $subQuery = !empty($sessionsQuery) ? (' AND s.id IN ('.implode(',', $sessionsQuery).')') : ' AND 1 = 0';
 
         $sql = " $select
                 FROM $tbl_session s
@@ -6136,7 +6138,7 @@ class SessionManager
                     );
                 } else {
                     $userId = UserManager::get_user_id_from_username($username);
-                    if ($userId) {
+                    if ($userId && api_is_platform_admin()) {
                         UserManager::update_user(
                             $userId,
                             $firstname,
@@ -7004,7 +7006,8 @@ class SessionManager
             // Followed teachers by drh
             if (api_drh_can_access_all_session_content()) {
                 if (empty($sessionIdList)) {
-                    $sessions = self::get_sessions_followed_by_drh($userId);
+                    // An administrator follows no session, but sees the teachers of all of them.
+                    $sessions = api_is_drh() ? self::get_sessions_followed_by_drh($userId) : self::get_sessions_list();
                     $sessionIdList = [];
                     foreach ($sessions as $session) {
                         $sessionIdList[] = $session['id'];

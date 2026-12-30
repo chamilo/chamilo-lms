@@ -635,8 +635,10 @@ if ($form->validate()) {
         }
     }
 
+    // The form does not show these fields, so an administrator would save them empty.
+    $hiddenFields = array_column($extraField->get_all(['visible_to_self <> ?' => 1]), 'variable');
     $extraField = new ExtraFieldValue('user');
-    $extraField->saveFieldValues($user_data);
+    $extraField->saveFieldValues($user_data, false, false, [], $hiddenFields);
 
     $userInfo = api_get_user_info(
         api_get_user_id(),

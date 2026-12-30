@@ -301,7 +301,14 @@ $interbreadcrumb[] = ['url' => 'index.php', 'name' => get_lang('Reporting')];
 Display::display_header(get_lang('Course sessions'));
 
 if (api_is_platform_admin(true, true)) {
-    $a_sessions = SessionManager::get_sessions_followed_by_drh(api_get_user_id());
+    // Same source as the grid (get_sessions_tracking in model.ajax.php).
+    if (api_is_drh()) {
+        $a_sessions = SessionManager::get_sessions_followed_by_drh(api_get_user_id());
+    } elseif (api_is_session_admin()) {
+        $a_sessions = SessionManager::getSessionsFollowedByUser(api_get_user_id(), SESSIONADMIN);
+    } else {
+        $a_sessions = Tracking::get_sessions_coached_by_user(api_get_user_id());
+    }
 
     if (!api_is_session_admin()) {
         $menu_items[] = Display::url(

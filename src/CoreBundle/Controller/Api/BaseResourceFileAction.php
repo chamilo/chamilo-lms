@@ -72,7 +72,7 @@ class BaseResourceFileAction
                 $user = null;
 
                 if (isset($link['cid']) && !empty($link['cid'])) {
-                    $course = $courseRepo->find($link['cid']);
+                    $course = $courseRepo->find((int) $link['cid']);
                     if (null !== $course) {
                         $linkSet = true;
                         $resourceLink->setCourse($course);
@@ -82,7 +82,7 @@ class BaseResourceFileAction
                 }
 
                 if (isset($link['sid']) && !empty($link['sid'])) {
-                    $session = $sessionRepo->find($link['sid']);
+                    $session = $sessionRepo->find((int) $link['sid']);
                     if (null !== $session) {
                         $linkSet = true;
                         $resourceLink->setSession($session);
@@ -92,7 +92,7 @@ class BaseResourceFileAction
                 }
 
                 if (isset($link['gid']) && !empty($link['gid'])) {
-                    $group = $groupRepo->find($link['gid']);
+                    $group = $groupRepo->find((int) $link['gid']);
                     if (null !== $group) {
                         $linkSet = true;
                         $resourceLink->setGroup($group);
@@ -102,7 +102,7 @@ class BaseResourceFileAction
                 }
 
                 if (isset($link['uid']) && !empty($link['uid'])) {
-                    $user = $userRepo->find($link['uid']);
+                    $user = $userRepo->find((int) $link['uid']);
                     if (null !== $user) {
                         $linkSet = true;
                         $resourceLink->setUser($user);
@@ -1346,12 +1346,15 @@ class BaseResourceFileAction
         $sanitizedParts = [];
 
         foreach ($parts as $idx => $part) {
-            if ('..' === $part) {
+            if ('..' === $part || '.' === trim($part) || '..' === trim($part)) {
                 return null;
             }
 
             $isLast = ($idx === \count($parts) - 1);
             $part = $this->sanitizeZipSegment($part);
+            if ('..' === $part || '.' === $part) {
+                return null;
+            }
             $part = $this->disableDangerousZipName($part);
 
             // Apply extension allow/deny only to files (last segment when not dir)
@@ -1370,8 +1373,8 @@ class BaseResourceFileAction
 
         $safe = implode('/', $sanitizedParts);
 
-        // Avoid empty results
-        if ('' === $safe) {
+        // Avoid empty results or post-sanitization traversal segments
+        if ('' === $safe || preg_match('#(^|/)\.\.(/|$)#', $safe)) {
             return null;
         }
 

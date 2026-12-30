@@ -15136,8 +15136,8 @@ msgstr "Erweiterung konfigurieren"
 msgid "There are not questions for this survey"
 msgstr "Es gibt keine Fragen für diese Umfrage"
 
-msgid "Allow learners to delete their own publications"
-msgstr "Erlaube den Teilnehmern ihre eigenen Inhalte zu löschen"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "Lernenden erlauben, eigene Veröffentlichungen zu bearbeiten oder zu löschen (bis zur Bewertung)"
 
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "Bitte bestätigen Sie das endgültige Löschen sämtlicher Dateien."

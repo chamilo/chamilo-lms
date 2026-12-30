@@ -1015,7 +1015,7 @@ class ExerciseLib
                         $studentAnswerList = [];
                         if (isset($user_choice[0]['answer'])) {
                             $arrayStudentAnswer = FillBlanks::getAnswerInfo(
-                                $user_choice[0]['answer'],
+                                FillBlanks::escapeBrokenOutStudentText($user_choice[0]['answer']),
                                 true
                             );
                             $studentAnswerList = $arrayStudentAnswer['student_answer'];
@@ -1877,6 +1877,64 @@ HOTSPOT;
     }
 
     /**
+     * Tells whether an attempt (track_e_exercises row) belongs to the given course (the current one by default).
+     * Pages taking an exe_id from the request must call this before reading or writing through it.
+     * When $sessionId is given, the attempt must also belong to that session (0 = no session); when $exerciseId is
+     * given, to that test. Null (default) skips the check, so existing callers keep the course-only behaviour.
+     */
+    public static function attemptBelongsToCourse(
+        int $exeId,
+        ?int $courseId = null,
+        ?int $sessionId = null,
+        ?int $exerciseId = null
+    ): bool {
+        $courseId = null === $courseId ? (int) api_get_course_int_id() : $courseId;
+        if ($exeId <= 0 || $courseId <= 0) {
+            return false;
+        }
+
+        $sql = 'SELECT exe_id FROM track_e_exercises WHERE exe_id = :exe AND c_id = :cid';
+        $params = ['exe' => $exeId, 'cid' => $courseId];
+        if (null !== $sessionId) {
+            $sql .= ' AND COALESCE(session_id, 0) = :sid';
+            $params['sid'] = $sessionId;
+        }
+        if (null !== $exerciseId) {
+            $sql .= ' AND exe_exo_id = :quiz';
+            $params['quiz'] = $exerciseId;
+        }
+
+        $found = Database::getManager()->getConnection()->fetchOne($sql.' LIMIT 1', $params);
+
+        return false !== $found;
+    }
+
+    /**
+     * The session whose attempts the current page may open, for attemptBelongsToCourse(): null means any session,
+     * when the report of the base course also lists the attempts of the sessions.
+     */
+    public static function getSessionIdOfListedAttempts(): ?int
+    {
+        $sessionId = api_get_session_id();
+        if (empty($sessionId)
+            && 'true' === api_get_setting('exercise.show_exercise_session_attempts_in_base_course')
+        ) {
+            return null;
+        }
+
+        return $sessionId;
+    }
+
+    /**
+     * The session whose attempts the current user can delete or close, null for any session. The report of the base
+     * course can list the attempts of the sessions, but only a platform admin removes them from there.
+     */
+    public static function getSessionIdOfManageableAttempts(): ?int
+    {
+        return api_is_platform_admin() ? self::getSessionIdOfListedAttempts() : api_get_session_id();
+    }
+
+    /**
      * @param int $exeId
      *
      * @return array
@@ -2524,6 +2582,10 @@ HOTSPOT;
                                 $actions .= Display::getMdiIcon('human-male-board', 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Trainer'));
                             }
                         }
+                        // No link to an action that the report refuses.
+                        $manageableSessionId = self::getSessionIdOfManageableAttempts();
+                        $canManageAttempt = null === $manageableSessionId
+                            || $manageableSessionId === (int) $results[$i]['session_id'];
                         $revisedLabel = '';
                         switch ($revised) {
                             case 0:
@@ -2546,15 +2608,17 @@ HOTSPOT;
                                 );
                                 break;
                             case 2: //finished but not marked as such
-                                $actions .= '<a href="exercise_report.php?'
-                                    .api_get_cidreq()
-                                    .'&exerciseId='
-                                    .$exercise_id
-                                    .'&a=close&id='
-                                    .$id
-                                    .'">'.
-                                    Display::getMdiIcon(ActionIcon::LOCK, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Mark attempt as closed'));
-                                $actions .= '</a>';
+                                if ($canManageAttempt) {
+                                    $actions .= '<a href="exercise_report.php?'
+                                        .api_get_cidreq()
+                                        .'&exerciseId='
+                                        .$exercise_id
+                                        .'&a=close&exercise_sec_token='.Security::get_existing_token('exercise').'&id='
+                                        .$id
+                                        .'">'.
+                                        Display::getMdiIcon(ActionIcon::LOCK, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Mark attempt as closed'));
+                                    $actions .= '</a>';
+                                }
                                 $revisedLabel = Display::label(
                                     get_lang('Unclosed'),
                                     'warning'
@@ -2621,7 +2685,7 @@ HOTSPOT;
 
                             $filterByUser = isset($_GET['filter_by_user']) ? (int) $_GET['filter_by_user'] : 0;
                             $delete_link = '<a
-                            href="exercise_report.php?'.api_get_cidreq().'&filter_by_user='.$filterByUser.'&filter='.$filter.'&exerciseId='.$exercise_id.'&delete=delete&did='.$id.'"
+                            href="exercise_report.php?'.api_get_cidreq().'&filter_by_user='.$filterByUser.'&filter='.$filter.'&exerciseId='.$exercise_id.'&delete=delete&exercise_sec_token='.Security::get_existing_token('exercise').'&did='.$id.'"
                             onclick=
                             "javascript:if(!confirm(\''.sprintf(addslashes(get_lang('Delete attempt?')), $results[$i]['username'], $dt).'\')) return false;"
                             >';
@@ -2633,7 +2697,7 @@ HOTSPOT;
                             if (api_is_session_admin()) {
                                 $delete_link = '';
                             }
-                            if (3 == $revised) {
+                            if (3 == $revised || !$canManageAttempt) {
                                 $delete_link = null;
                             }
                             if (1 !== $revised) {
@@ -2868,16 +2932,17 @@ HOTSPOT;
         $courseInfo = api_get_course_info();
         $teacherId = api_get_user_id();
 
+        // The learner opens the attempt in its own session, which the report of the base course may not be in.
+        $attemptCidReq = api_get_cidreq(false).'&sid='.(int) $trackExerciseInfo['session_id'];
         if (
             empty($trackExerciseInfo['orig_lp_id']) ||
             empty($trackExerciseInfo['orig_lp_item_id'])
         ) {
-            $url = api_get_path(WEB_CODE_PATH).'exercise/result.php?id='.$trackExerciseInfo['exe_id'].'&'.api_get_cidreq()
-                .'&show_headers=1&id_session='.api_get_session_id();
+            $url = api_get_path(WEB_CODE_PATH).'exercise/result.php?id='.$trackExerciseInfo['exe_id'].'&'.$attemptCidReq
+                .'&show_headers=1';
         } else {
             $url = api_get_path(WEB_CODE_PATH).'lp/lp_controller.php?action=view&item_id='
-                .$trackExerciseInfo['orig_lp_item_id'].'&lp_id='.$trackExerciseInfo['orig_lp_id'].'&'.api_get_cidreq()
-                .'&id_session='.api_get_session_id();
+                .$trackExerciseInfo['orig_lp_item_id'].'&lp_id='.$trackExerciseInfo['orig_lp_id'].'&'.$attemptCidReq;
         }
 
         $message = self::getEmailNotification(
@@ -4584,7 +4649,10 @@ EOT;
         }
 
         if ($objExercise->getResultAccess()) {
-            if (false === $objExercise->hasResultsAccess($exercise_stat_info)) {
+            $hasResultsAccess = $objExercise->hasResultsAccess($exercise_stat_info);
+            // The limit hides the results of a finished attempt: it must not prevent an open one from being closed.
+            $isClosingAttempt = $save_user_result && 'incomplete' === ($exercise_stat_info['status'] ?? '');
+            if (!$hasResultsAccess && !$isClosingAttempt) {
                 echo Display::return_message(
                     sprintf(get_lang('You have passed the %s minutes limit to see the results.'), $objExercise->getResultsAccess())
                 );
@@ -4592,7 +4660,7 @@ EOT;
                 return false;
             }
 
-            if (!empty($objExercise->getResultAccess())) {
+            if ($hasResultsAccess) {
                 $url = api_get_path(WEB_CODE_PATH).'exercise/overview.php?'.api_get_cidreq().'&exerciseId='.$objExercise->id;
                 echo $objExercise->returnTimeLeftDiv();
                 echo $objExercise->showSimpleTimeControl(
@@ -6690,6 +6758,28 @@ EOT;
             $exeId.'-'.$trackExerciseInfo['exe_user_id'],
             api_get_utc_datetime()
         );
+    }
+
+    /**
+     * Tells whether a question is one of those the learner got in an attempt (track_e_exercises row).
+     * Old attempts may have no question list (data_tracking): for them, any question of the test is accepted.
+     */
+    public static function questionBelongsToAttempt(int $questionId, array $attemptInfo): bool
+    {
+        if ($questionId <= 0) {
+            return false;
+        }
+
+        if (!empty($attemptInfo['data_tracking'])) {
+            return in_array($questionId, array_map('intval', explode(',', (string) $attemptInfo['data_tracking'])), true);
+        }
+
+        $found = Database::getManager()->getConnection()->fetchOne(
+            'SELECT 1 FROM c_quiz_rel_question WHERE quiz_id = :quiz AND question_id = :question LIMIT 1',
+            ['quiz' => (int) ($attemptInfo['exe_exo_id'] ?? 0), 'question' => $questionId]
+        );
+
+        return false !== $found;
     }
 
     public static function scorePassed($score, $total)

@@ -15086,8 +15086,8 @@ msgstr "Configurati serviciile"
 msgid "There are not questions for this survey"
 msgstr "Nu mai sunt intrebari pentru acest sondaj"
 
-msgid "Allow learners to delete their own publications"
-msgstr "Permiteti elevilor de a putea elimina tareele"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "Permite cursanților să editeze sau șteargă propria publicație (până la notare)"
 
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "Confirmati selectia,se vor elimina toate archivele si nu se vor putea recupera"

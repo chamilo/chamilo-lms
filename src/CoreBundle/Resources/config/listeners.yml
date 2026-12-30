@@ -148,3 +148,17 @@ services:
         tags:
             - name: kernel.event_listener
               event: Symfony\Component\Security\Http\Event\CheckPassportEvent
+
+    Chamilo\CoreBundle\EventListener\AccountStatusListener:
+        tags:
+            # After CheckCredentialsListener, so the state of the account is not revealed before the password is checked
+            - name: kernel.event_listener
+              event: Symfony\Component\Security\Http\Event\CheckPassportEvent
+              dispatcher: security.event_dispatcher.api
+              method: onApiPassport
+              priority: -10
+            - name: kernel.event_listener
+              event: Symfony\Component\Security\Http\Event\CheckPassportEvent
+              dispatcher: security.event_dispatcher.main
+              method: onMainPassport
+              priority: -10

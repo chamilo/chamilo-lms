@@ -200,16 +200,16 @@ function get_users($from, $limit, $column, $direction)
 
         $row = [];
         if ($is_western_name_order) {
-            $first = Display::url($student_data['firstname'], $urlDetails);
-            $last = Display::url($student_data['lastname'], $urlDetails);
+            $first = Display::url(htmlspecialchars($student_data['firstname'], ENT_QUOTES, 'UTF-8'), $urlDetails);
+            $last = Display::url(htmlspecialchars($student_data['lastname'], ENT_QUOTES, 'UTF-8'), $urlDetails);
         } else {
-            $first = Display::url($student_data['lastname'], $urlDetails);
-            $last = Display::url($student_data['firstname'], $urlDetails);
+            $first = Display::url(htmlspecialchars($student_data['lastname'], ENT_QUOTES, 'UTF-8'), $urlDetails);
+            $last = Display::url(htmlspecialchars($student_data['firstname'], ENT_QUOTES, 'UTF-8'), $urlDetails);
         }
 
         if ($export_csv) {
-            $row[] = strip_tags($first);
-            $row[] = strip_tags($last);
+            $row[] = strip_tags((string) $student_data[$is_western_name_order ? 'firstname' : 'lastname']);
+            $row[] = strip_tags((string) $student_data[$is_western_name_order ? 'lastname' : 'firstname']);
         } else {
             $row[] = $first;
             $row[] = $last;

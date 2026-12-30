@@ -15086,8 +15086,8 @@ msgstr "Configura le estensioni"
 msgid "There are not questions for this survey"
 msgstr "Non ci sono domande nel questionario"
 
-msgid "Allow learners to delete their own publications"
-msgstr "Consenti agli studenti di eliminare i documenti da loro inviati"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "Consenti agli studenti di modificare o eliminare i propri documenti inviati (fino alla valutazione)"
 
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "TUTTI I FILE SARANNO ELIMINATI E NON POTRANNO ESSERE RECUPERATI CONFERMANDO LA SCELTA"

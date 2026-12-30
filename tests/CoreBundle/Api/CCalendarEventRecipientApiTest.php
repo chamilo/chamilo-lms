@@ -8,6 +8,7 @@ namespace Chamilo\Tests\CoreBundle\Api;
 
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\ResourceLink;
+use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CourseBundle\Entity\CCalendarEvent;
@@ -15,6 +16,7 @@ use Chamilo\CourseBundle\Entity\CGroup;
 use Chamilo\CourseBundle\Entity\CGroupRelUser;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
+use DateTime;
 
 /**
  * A course event can be sent to the whole course, to one user or to one group (legacy
@@ -67,6 +69,39 @@ final class CCalendarEventRecipientApiTest extends AbstractApiTest
         $this->assertSame([], $this->visibleTitles($ctx['other'], '', 'Cr'));
         $this->assertSame(['CrToUser'], $this->visibleTitles($ctx['member'], '', 'Cr'));
         $this->assertContains('CrEveryone', $this->visibleTitles($ctx['teacher'], '', 'Cr'));
+    }
+
+    /**
+     * A coach of one session of a Closed course can be a learner of the same course in another session.
+     */
+    public function testPersonalAgendaKeepsTheEventsOfTheCoachedSessionOfAClosedCourseOnly(): void
+    {
+        $ctx = $this->bootstrapScenario('sessions');
+        $em = $this->getEntityManager();
+        $course = $em->find(Course::class, $ctx['course']->getId());
+        $user = $em->find(User::class, $ctx['other']->getId());
+
+        foreach (['Coached' => Session::COURSE_COACH, 'Learned' => Session::STUDENT] as $name => $status) {
+            $session = $this->createSession('CER '.$name);
+            $session->addCourse($course)->addUserInSession($status, $user)->addUserInCourse($status, $user, $course);
+            $em->persist(
+                (new CCalendarEvent())
+                    ->setTitle('Cs'.$name)
+                    ->setContent('')
+                    ->setStartDate(new DateTime('2040-06-30 11:00:00'))
+                    ->setEndDate(new DateTime('2040-06-30 15:00:00'))
+                    ->setParent($course)
+                    ->setCreator($this->getUser('admin'))
+                    ->addCourseLink($course, $session)
+            );
+        }
+        $em->flush();
+        $this->assertSame(['CsCoached', 'CsLearned'], $this->visibleTitles($user, '', 'Cs'));
+
+        $em = $this->getEntityManager();
+        $em->find(Course::class, $ctx['course']->getId())->setVisibility(Course::CLOSED);
+        $em->flush();
+        $this->assertSame(['CsCoached'], $this->visibleTitles($user, '', 'Cs'));
     }
 
     public function testGroupAgendaShowsTheEventSentToTheGroup(): void

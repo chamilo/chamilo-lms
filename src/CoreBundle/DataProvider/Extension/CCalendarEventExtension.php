@@ -238,52 +238,47 @@ final class CCalendarEventExtension implements QueryCollectionExtensionInterface
 
     private function addSessionConditions(QueryBuilder $qb, User $user, AccessUrl $accessUrl): void
     {
-        $sessionIdList = [];
-        $courseIdList = [];
+        $followsAllCourses = $user->isHRM()
+            && 'true' === $this->settingsManager->getSetting('session.hrm_can_access_all_session_content');
 
-        if ($user->isHRM()
-            && 'true' === $this->settingsManager->getSetting('session.hrm_can_access_all_session_content')
-        ) {
-            $sessions = $this->sessionRepository
-                ->getUserFollowedSessionsInAccessUrl($user, $accessUrl)
-                ->getQuery()
-                ->getResult()
-            ;
+        $sessions = $followsAllCourses
+            ? $this->sessionRepository->getUserFollowedSessionsInAccessUrl($user, $accessUrl)
+            : $this->sessionRepository->getSessionsByUser($user, $accessUrl);
 
-            foreach ($sessions as $session) {
-                foreach ($session->getCourses() as $sessionRelCourse) {
-                    if ($this->agendaHelper->followsCourseEvents($user, $sessionRelCourse->getCourse(), $session)) {
-                        $courseIdList[] = $sessionRelCourse->getCourse()->getId();
-                    }
+        // One condition per session: the same course can be open to the user in one session and not in another.
+        $sessionConditions = $qb->expr()->orX();
+
+        foreach ($sessions->getQuery()->getResult() as $index => $session) {
+            $courseIdList = [];
+
+            foreach ($followsAllCourses ? $session->getCourses() : $session->getSessionRelCourseByUser($user) as $sessionRelCourse) {
+                if ($this->agendaHelper->followsCourseEvents($user, $sessionRelCourse->getCourse(), $session)) {
+                    $courseIdList[] = $sessionRelCourse->getCourse()->getId();
                 }
-
-                $sessionIdList[] = $session->getId();
             }
-        } else {
-            $sessions = $this->sessionRepository->getSessionsByUser($user, $accessUrl)->getQuery()->getResult();
 
-            foreach ($sessions as $session) {
-                foreach ($session->getSessionRelCourseByUser($user) as $sessionRelCourse) {
-                    if ($this->agendaHelper->followsCourseEvents($user, $sessionRelCourse->getCourse(), $session)) {
-                        $courseIdList[] = $sessionRelCourse->getCourse()->getId();
-                    }
-                }
-
-                $sessionIdList[] = $session->getId();
+            if ($courseIdList) {
+                $sessionConditions->add(
+                    $qb->expr()->andX(
+                        $qb->expr()->eq('resource_links.session', ":session_$index"),
+                        $qb->expr()->in('resource_links.course', ":session_course_id_list_$index")
+                    )
+                );
+                $qb
+                    ->setParameter("session_$index", $session->getId())
+                    ->setParameter("session_course_id_list_$index", $courseIdList)
+                ;
             }
         }
 
-        if ($sessionIdList && $courseIdList) {
+        if ($sessionConditions->count() > 0) {
             $qb
                 ->orWhere(
                     $qb->expr()->andX(
-                        $qb->expr()->in('resource_links.session', ':session_id_list'),
-                        $qb->expr()->in('resource_links.course', ':session_course_id_list'),
+                        $sessionConditions,
                         $this->getRecipientCondition($qb, $user, $this->agendaHelper->getGroupIdList($user), true)
                     )
                 )
-                ->setParameter('session_id_list', array_unique($sessionIdList))
-                ->setParameter('session_course_id_list', $courseIdList)
             ;
         }
     }

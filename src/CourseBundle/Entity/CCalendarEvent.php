@@ -88,7 +88,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ApiFilter(GlobalEventFilter::class, properties: ['type'])]
 class CCalendarEvent extends AbstractResource implements ResourceInterface, ResourceRestrictToGroupContextInterface, Stringable
 {
-    public const string COLOR_STUDENT_PUBLICATION = '#FF8C00';
+    public const string COLOR_ASSIGNMENT = '#FF8C00';
 
     public const string TYPE_INVITATION = 'invitation';
     public const string TYPE_SUBSCRIPTION = 'subscription';

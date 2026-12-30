@@ -12,8 +12,9 @@
   &:has(.p-inputicon:first-child) label {
   }
 
+  // Important: the label stays red when the field has a value or the focus (Figma input, error state).
   &:has(.p-invalid) label {
-    @apply text-danger;
+    @apply text-danger #{!important};
   }
 
   &:has(input:focus) label,

@@ -16,14 +16,19 @@ use Symfony\Component\HttpFoundation\Request;
  * Decorates the API Platform serializer context builder for User resources.
  *
  * Normalization (GET collection):
- *   Admins, teachers and session managers keep the full "user:read" group.
- *   All other roles receive only "user:read:public" (id/username/name/photo).
+ *   Only admins keep the full "user:read" group. Every other role, including teachers and
+ *   session managers, receives only "user:read:public" (id/username/name/photo): the item GET
+ *   already refuses user:read to them (UserVoter::VIEW), so the collection must not hand it out
+ *   either. Course-scoped tools that legitimately need a student's e-mail/profile data read it
+ *   through course_rel_user:read (e.g. CourseRelUser's own `user` relation), not this collection.
  *
- * Denormalization (PUT):
- *   The "roles" field belongs to the "user:admin:write" group and is excluded
- *   from the standard "user:write" group. This builder adds "user:admin:write"
- *   to the denormalization context only when the current user is admin,
- *   preventing privilege escalation via the PUT /api/users/{id} endpoint.
+ * Denormalization (PUT/PATCH):
+ *   "roles", "username", "plainPassword", "expiresAt" and "passwordUpdatedAt" belong to the
+ *   "user:admin:write" group and are excluded from the standard "user:write" group. This builder
+ *   adds "user:admin:write" to the denormalization context only when the current user is admin,
+ *   preventing privilege escalation and self-service bypass of account expiry/password-rotation
+ *   controls via the PUT/PATCH /api/users/{id} endpoint (a non-admin editing their own account
+ *   still goes through UserVoter::EDIT, but may no longer write these admin-only fields).
  */
 final readonly class UserSerializerContextBuilder implements SerializerContextBuilderInterface
 {
@@ -64,11 +69,7 @@ final readonly class UserSerializerContextBuilder implements SerializerContextBu
             return $context;
         }
 
-        if (
-            $this->isPrivileged()
-            || $this->security->isGranted('ROLE_TEACHER')
-            || $this->security->isGranted('ROLE_SESSION_MANAGER')
-        ) {
+        if ($this->isPrivileged()) {
             return $context;
         }
 
@@ -78,7 +79,8 @@ final readonly class UserSerializerContextBuilder implements SerializerContextBu
     }
 
     /**
-     * Allow writing the "roles" field only when the current user is admin.
+     * Allow writing admin-only fields (roles, username, plainPassword, expiresAt,
+     * passwordUpdatedAt) only when the current user is admin.
      */
     private function applyDenormalizationContext(array $context): array
     {

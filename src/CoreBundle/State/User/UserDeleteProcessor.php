@@ -10,13 +10,13 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\UserHelper;
+use Chamilo\CoreBundle\Service\User\UserDeleter;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use UserManager;
 
 /**
- * Routes the delete through UserManager::delete_user() instead of the plain Doctrine
+ * Routes the delete through UserDeleter instead of the plain Doctrine
  * remove processor, which skipped everything the platform does when a user goes:
  * the USER_DELETED events plugins clean up from, reassigning what the user created
  * to the fallback user, and dropping their files and messages.
@@ -31,6 +31,7 @@ final readonly class UserDeleteProcessor implements ProcessorInterface
     public function __construct(
         private UserHelper $userHelper,
         private TranslatorInterface $translator,
+        private UserDeleter $userDeleter,
     ) {}
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): void
@@ -47,7 +48,7 @@ final readonly class UserDeleteProcessor implements ProcessorInterface
             throw new AccessDeniedHttpException($this->translator->trans('You cannot delete this user'));
         }
 
-        if (!UserManager::delete_user($userId)) {
+        if (!$this->userDeleter->delete($userId)) {
             throw new ConflictHttpException($this->translator->trans('This user cannot be deleted because he is still teacher in a course. You can either remove his teacher status from these courses and then delete his account, or disable his account instead of deleting it.'));
         }
     }

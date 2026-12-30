@@ -1,53 +1,40 @@
 <template>
-  <div class="overflow-hidden rounded-2xl border border-gray-25 bg-white shadow-sm">
-    <BaseToolbar class="border-b border-gray-25 bg-support-2">
-      <div class="flex items-center justify-between gap-3">
-        <div>
-          <h2 class="text-lg font-semibold text-gray-90">
-            {{ uploadTitle }}
-          </h2>
-          <p class="mt-1 text-caption text-gray-50">
-            {{ uploadHelpText }}
-          </p>
-        </div>
+  <div>
+    <SectionHeader :title="uploadTitle">
+      <BaseButton
+        v-if="!embedded"
+        :label="t('Back')"
+        icon="back"
+        only-icon
+        type="tertiary-alternative-text"
+        @click="goBack"
+      />
+    </SectionHeader>
 
-        <BaseButton
-          v-if="!embedded"
-          :label="t('Back')"
-          icon="back"
-          type="tertiary-alternative"
-          @click="goBack"
-        />
-      </div>
-    </BaseToolbar>
+    <p class="mb-4 text-body-2 text-gray-90">{{ uploadHelpText }}</p>
 
-    <div class="p-4 md:p-5">
-      <div class="mb-4 flex flex-wrap items-center gap-2">
-        <span
-          class="inline-flex rounded-full bg-support-1 px-3 py-1 text-tiny font-semibold uppercase tracking-wide text-support-4"
-        >
-          {{ pickerTypeLabel }}
-        </span>
+    <div class="mb-4 flex flex-wrap items-center gap-2">
+      <BaseTag
+        :label="pickerTypeLabel"
+        type="info"
+      />
+      <BaseTag
+        :label="t('Personal files')"
+        type="neutral"
+      />
+    </div>
 
-        <span
-          class="inline-flex rounded-full bg-gray-15 px-3 py-1 text-tiny font-semibold uppercase tracking-wide text-gray-90"
-        >
-          {{ t("Personal files") }}
-        </span>
-      </div>
-
-      <div class="ch-uppy-dashboard rounded-2xl border border-gray-25 bg-white p-3">
-        <Dashboard
-          :plugins="['Webcam', 'ImageEditor']"
-          :props="{
-            proudlyDisplayPoweredByUppy: false,
-            hideCancelButton: true,
-            width: '100%',
-            height: '380px',
-          }"
-          :uppy="uppy"
-        />
-      </div>
+    <div class="ch-uppy-dashboard">
+      <Dashboard
+        :plugins="['Webcam', 'ImageEditor']"
+        :props="{
+          proudlyDisplayPoweredByUppy: false,
+          hideCancelButton: true,
+          width: '100%',
+          height: '380px',
+        }"
+        :uppy="uppy"
+      />
     </div>
   </div>
 </template>
@@ -70,7 +57,8 @@ import { useRoute, useRouter } from "vue-router"
 import { useSecurityStore } from "../../store/securityStore"
 import { storeToRefs } from "pinia"
 import { useI18n } from "vue-i18n"
-import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import { useUppyLocale } from "../../composables/uppyLocale"
 
@@ -87,7 +75,8 @@ export default {
   servicePrefix,
   components: {
     Dashboard,
-    BaseToolbar,
+    BaseTag,
+    SectionHeader,
     BaseButton,
   },
   props: {

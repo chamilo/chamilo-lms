@@ -1,39 +1,31 @@
 <template>
   <section class="space-y-6">
-    <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-      <div>
-        <h1 class="text-3xl font-bold text-gray-90">{{ t("Copy survey") }}</h1>
-        <p class="mt-1 text-sm text-gray-60">
-          {{ t("Copy this survey to another course or session") }}
-        </p>
-      </div>
-
+    <SectionHeader :title="t('Copy survey')">
       <BaseButton
         :label="t('Back to surveys')"
         :route="buildListRoute()"
         icon="back"
         type="primary-text"
       />
-    </div>
+    </SectionHeader>
 
-    <div class="border-b border-gray-20" />
-
-    <div
-      v-if="errorMessage"
-      class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-    >
-      {{ errorMessage }}
-    </div>
+    <p class="text-sm text-gray-90">
+      {{ t("Copy this survey to another course or session") }}
+    </p>
 
     <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,24rem)]">
       <form
-        class="space-y-5 rounded-xl border border-gray-25 bg-white p-5 shadow-sm"
+        class="space-y-5"
         novalidate
         @submit.prevent="confirmCopySurvey"
       >
-        <div class="space-y-1">
-          <h2 class="text-lg font-semibold text-gray-90">{{ t("Target course") }}</h2>
-          <p class="text-sm text-gray-60">
+        <div>
+          <SectionHeader
+            :show-student-view-button="false"
+            :title="t('Target course')"
+            size="3"
+          />
+          <p class="text-sm text-gray-90">
             {{ t("The survey will be copied without answers or invitations.") }}
           </p>
         </div>
@@ -53,7 +45,7 @@
           @filter="handleTargetFilter"
         />
 
-        <p class="text-xs text-gray-50">
+        <p class="text-xs text-gray-90">
           {{ t("Use Duplicate survey when you want a copy in the same course.") }}
         </p>
 
@@ -74,12 +66,16 @@
         </div>
       </form>
 
-      <aside class="space-y-4 rounded-xl border border-gray-25 bg-white p-5 shadow-sm">
+      <aside class="space-y-4">
         <div>
-          <h2 class="text-lg font-semibold text-gray-90">{{ t("Survey") }}</h2>
+          <SectionHeader
+            :show-student-view-button="false"
+            :title="t('Survey')"
+            size="3"
+          />
           <div
             v-if="survey.iid"
-            class="mt-3 space-y-2 text-sm"
+            class="space-y-2 text-sm"
           >
             <div class="flex items-start gap-2">
               <BaseIcon
@@ -88,19 +84,19 @@
               />
               <div>
                 <div class="font-semibold text-gray-90">{{ displayText(survey.title, t("Untitled")) }}</div>
-                <div class="font-mono text-xs text-gray-50">{{ survey.code || '-' }}</div>
+                <div class="font-mono text-xs text-gray-90">{{ survey.code || '-' }}</div>
               </div>
             </div>
           </div>
           <div
             v-else
-            class="mt-3 text-sm text-gray-50"
+            class="text-sm text-gray-90"
           >
             {{ t("Loading") }}...
           </div>
         </div>
 
-        <div class="rounded-lg bg-gray-10 p-3 text-xs text-gray-60">
+        <div class="rounded-lg bg-gray-10 p-3 text-xs text-gray-90">
           {{ t("Questions and options will be copied. Answers, invitations and reports will stay only in the original survey.") }}
         </div>
 
@@ -108,11 +104,11 @@
           v-if="selectedTarget"
           class="rounded-lg border border-gray-20 p-3 text-sm"
         >
-          <div class="text-xs font-semibold uppercase text-gray-50">{{ t("Selected target") }}</div>
+          <div class="text-xs font-semibold uppercase text-gray-90">{{ t("Selected target") }}</div>
           <div class="mt-1 font-semibold text-gray-90">{{ selectedTarget.label }}</div>
           <div
             v-if="selectedTarget.sublabel"
-            class="text-xs text-gray-50"
+            class="text-xs text-gray-90"
           >
             {{ selectedTarget.sublabel }}
           </div>
@@ -129,13 +125,14 @@ import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseSearchSelect from "../../components/basecomponents/BaseSearchSelect.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
 import { useConfirmation } from "../../composables/useConfirmation"
 import { useTranslatedHtml } from "../../composables/useTranslatedHtml"
 import surveyService from "../../services/surveyService"
 import { useNotification } from "../../composables/notification"
 
 const { t } = useI18n()
-const { showSuccessNotification } = useNotification()
+const { showErrorNotification, showSuccessNotification } = useNotification()
 const route = useRoute()
 const router = useRouter()
 const { displayTranslatedHtml } = useTranslatedHtml()
@@ -145,7 +142,6 @@ const survey = ref({})
 const targets = ref([])
 const selectedTargetKey = ref("")
 const searchQuery = ref("")
-const errorMessage = ref("")
 const isLoading = ref(false)
 const isSaving = ref(false)
 let searchTimer = null
@@ -177,7 +173,6 @@ function buildListRoute() {
 
 async function loadCopyForm() {
   isLoading.value = true
-  errorMessage.value = ""
 
   try {
     const response = await surveyService.getSurveyCopy(
@@ -193,7 +188,7 @@ async function loadCopyForm() {
     }
   } catch (error) {
     console.error("Error loading survey copy form", error)
-    errorMessage.value = error?.response?.data?.["hydra:description"] || t("Could not load copy form")
+    showErrorNotification(error?.response?.data?.["hydra:description"] || t("Could not load copy form"))
   } finally {
     isLoading.value = false
   }
@@ -229,7 +224,6 @@ async function copySurvey() {
   }
 
   isSaving.value = true
-  errorMessage.value = ""
 
   try {
     const response = await surveyService.copySurveyToTarget(
@@ -246,7 +240,7 @@ async function copySurvey() {
     await loadCopyForm()
   } catch (error) {
     console.error("Error copying survey", error)
-    errorMessage.value = error?.response?.data?.["hydra:description"] || t("Could not copy survey")
+    showErrorNotification(error?.response?.data?.["hydra:description"] || t("Could not copy survey"))
   } finally {
     isSaving.value = false
   }

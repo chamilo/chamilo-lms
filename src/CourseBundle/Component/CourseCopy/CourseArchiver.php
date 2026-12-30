@@ -7,6 +7,8 @@ declare(strict_types=1);
 namespace Chamilo\CourseBundle\Component\CourseCopy;
 
 use __PHP_Incomplete_Class;
+use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\DateTimeHelper;
 use Chamilo\CourseBundle\Component\CourseCopy\Resources\Asset;
 use Chamilo\CourseBundle\Component\CourseCopy\Resources\Document;
@@ -90,11 +92,21 @@ class CourseArchiver
     }
 
     /**
+     * Permissions for the directories that the copies and the backups create.
+     */
+    public static function getDirectoryPermissions(): int
+    {
+        $permissions = trim((string) Container::getSettingsManager()->getSetting('document.permissions_for_new_directories', true));
+
+        return (int) octdec('' !== $permissions && '0' !== $permissions ? $permissions : '0777');
+    }
+
+    /**
      * @return string
      */
     public static function getBackupDir()
     {
-        return api_get_path(SYS_ARCHIVE_PATH).'course_backups/';
+        return Container::getCacheDir().'course_backups/';
     }
 
     /**
@@ -102,7 +114,7 @@ class CourseArchiver
      */
     public static function createBackupDir()
     {
-        $perms = api_get_permissions_for_new_directories();
+        $perms = self::getDirectoryPermissions();
         $dir = self::getBackupDir();
         $fs = new Filesystem();
         $fs->mkdir($dir, $perms);
@@ -149,11 +161,11 @@ class CourseArchiver
         self::cleanBackupDir();
         self::createBackupDir();
 
-        $perm_dirs = api_get_permissions_for_new_directories();
+        $perm_dirs = self::getDirectoryPermissions();
         $backupDirectory = self::getBackupDir();
 
         // Create a temp directory
-        $backup_dir = $backupDirectory.'CourseArchiver_'.api_get_unique_id().'/';
+        $backup_dir = $backupDirectory.'CourseArchiver_'.bin2hex(random_bytes(16)).'/';
 
         // All course-information will be stored in course_info.dat
         $course_info_file = $backup_dir.'course_info.dat';
@@ -200,7 +212,7 @@ class CourseArchiver
 
         // Copy all documents to the temp-dir
         if (isset($course->resources[RESOURCE_DOCUMENT]) && \is_array($course->resources[RESOURCE_DOCUMENT])) {
-            $webEditorCss = api_get_path(WEB_CSS_PATH).'editor.css';
+            $webEditorCss = Container::$container->get(AccessUrlHelper::class)->getRequestBaseUrl().'build/css/editor.css';
 
             /** @var Document $document */
             foreach ($course->resources[RESOURCE_DOCUMENT] as $document) {
@@ -612,6 +624,7 @@ class CourseArchiver
 
         $zip = new ZipArchive();
         $opened = false;
+
         try {
             if (realpath(\dirname($temporaryPath)) !== realpath(\dirname($zipFilePath))) {
                 throw new RuntimeException('Temporary backup archive is outside the backup directory.');

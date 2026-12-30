@@ -161,14 +161,23 @@ class SystemAnnouncementManager
         $content = str_replace(['\r\n', '\n', '\r'], '', $content);
 
         if ($sendEmailTest) {
-            MessageManager::send_message_simple(api_get_user_id(), $title, $content, massMailing: true);
-
-            return true;
+            return false !== MessageManager::send_message_simple(api_get_user_id(), $title, $content, massMailing: true);
         }
 
         $repo = Container::getUserRepository();
-        $qb = $repo->addRoleListQueryBuilder($announcement->getRoles());
-        $repo->addAccessUrlQueryBuilder(api_get_current_access_url_id(), $qb);
+        // Only actual authenticated roles can receive a notification. Use exact JSON role tokens.
+        $roles = array_values(array_diff($announcement->getRoles(), ['ROLE_ANONYMOUS']));
+        if ([] === $roles) {
+            return false;
+        }
+        $qb = $repo->createQueryBuilder('u')->select('DISTINCT u');
+        $roleConditions = $qb->expr()->orX();
+        foreach ($roles as $index => $role) {
+            $roleConditions->add('u.roles LIKE :announcementRole'.$index);
+            $qb->setParameter('announcementRole'.$index, '%"'.$role.'"%');
+        }
+        $qb->andWhere($roleConditions);
+        $repo->addAccessUrlQueryBuilder((int) $announcement->getUrl()->getId(), $qb);
 
         if (!empty($language)) {
             $qb
@@ -185,66 +194,21 @@ class SystemAnnouncementManager
         // Expiration date
         //$sql .= " AND (expiration_date = '' OR expiration_date IS NULL OR expiration_date > '$now') ";
 
-        $userListToFilter = [];
-        if (in_array('ROLE_TEACHER', $announcement->getRoles(), true)) {
-            $users =  UserManager::get_user_list(['status' => COURSEMANAGER]);
-            if (!empty($users)) {
-                $userListToFilter = array_merge($users, $userListToFilter);
-            }
-        }
-
-        if (in_array('ROLE_STUDENT', $announcement->getRoles(), true)) {
-            $users = UserManager::get_user_list(['status' => STUDENT]);
-            if (!empty($users)) {
-                $userListToFilter = array_merge($users, $userListToFilter);
-            }
-        }
-        // @todo check if other filters will apply for the career/promotion option.
-        if (null !== $announcement->getCareer()) {
-            $promotion = new Promotion();
-            $promotionList = $promotion->get_all_promotions_by_career_id($announcement->getCareer()->getId());
-            if (null !== $announcement->getPromotion()) {
-                $promotionList = [];
-                $promotionList[] = $promotion->get($announcement->getPromotion()->getId());
-            }
-
-            if (!empty($promotionList)) {
-                foreach ($promotionList as $promotion) {
-                    $sessionList = SessionManager::get_all_sessions_by_promotion($promotion['id']);
-                    foreach ($sessionList as $session) {
-                        if (in_array('ROLE_TEACHER', $announcement->getRoles(), true)) {
-                            $users = SessionManager::get_users_by_session($session['id'], 2);
-                            if (!empty($users)) {
-                                $userListToFilter = array_merge($users, $userListToFilter);
-                            }
-                        }
-
-                        if (in_array('ROLE_STUDENT', $announcement->getRoles(), true)) {
-                            $users = SessionManager::get_users_by_session($session['id'], 0);
-                            if (!empty($users)) {
-                                $userListToFilter = array_merge($users, $userListToFilter);
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        if (!empty($userListToFilter)) {
-            $userListToFilter = array_column($userListToFilter, 'user_id');
-            //$userListToFilterToString = implode("', '", $userListToFilter);
-            $qb
-                ->andWhere('u.id IN (:users)')
-                ->setParameter('users', $userListToFilter);
-            //$sql .= " AND (u.user_id IN ('$userListToFilterToString') ) ";
-        }
+        Container::getSysAnnouncementRepository()->restrictAudience($qb, $announcement);
         $users = $qb->getQuery()->getResult();
 
         $message_sent = false;
+        $failed = false;
         /** @var User $user */
         foreach ($users as $user) {
-            MessageManager::send_message_simple($user->getId(), $title, $content, massMailing: true);
-            $message_sent = true;
+            if (!array_intersect($roles, $user->getRoles())) {
+                continue;
+            }
+            if (false === MessageManager::send_message_simple($user->getId(), $title, $content, massMailing: true)) {
+                $failed = true;
+            } else {
+                $message_sent = true;
+            }
         }
 
         // Minor validation to clean up the attachment files in the announcement
@@ -255,7 +219,7 @@ class SystemAnnouncementManager
             }
         }*/
 
-        return $message_sent; //true if at least one e-mail was sent
+        return $message_sent && !$failed; // Report incomplete sending without retrying recipients.
     }
 
     /**

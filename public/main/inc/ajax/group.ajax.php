@@ -16,7 +16,7 @@ switch ($action) {
             foreach ($groups as $group) {
                 $list[] = [
                     'id' => $group['iid'],
-                    'text' => $group['name'],
+                    'text' => $group['title'],
                 ];
             }
             echo json_encode(['items' => $list]);

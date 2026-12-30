@@ -19,7 +19,7 @@
     >
       <h2 class="mb-2 text-lg font-medium">
         {{ group.class }}
-        <span class="text-sm font-normal text-gray-50">({{ group.fqcn }})</span>
+        <span class="text-sm font-normal text-gray-90">({{ group.fqcn }})</span>
       </h2>
 
       <DataTable

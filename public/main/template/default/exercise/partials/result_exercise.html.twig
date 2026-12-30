@@ -109,7 +109,7 @@
                                 </label>
 
                                 {% if enable_form %}
-                                    <p class="text-tiny text-gray-50">
+                                    <p class="text-tiny text-gray-90">
                                         {{ 'If you are not satisfied, do not check the acceptance box and consult the course manager or the platform administrator.'|trans }}
                                     </p>
                                     <div>
@@ -133,7 +133,7 @@
 
     {% if allow_signature %}
         <div id="exercise-signature-modal"
-             class="fixed inset-0 z-50 hidden items-center justify-center bg-gray-90/60 p-4">
+             class="fixed inset-0 z-50 hidden items-center justify-center bg-overlay p-4">
             <div class="w-full max-w-2xl rounded-lg bg-white shadow-xl border border-gray-25">
                 <div class="flex items-center justify-between border-b border-gray-25 px-5 py-4">
                     <h4 class="text-lg font-semibold text-gray-90">
@@ -147,7 +147,7 @@
                     </button>
                 </div>
                 <div class="space-y-4 p-5">
-                    <p class="text-body-2 text-gray-70">
+                    <p class="text-body-2 text-gray-90">
                         {{ exercise_signature_empty_message }}
                     </p>
                     <div class="rounded-md border border-gray-25 bg-gray-5 p-3">

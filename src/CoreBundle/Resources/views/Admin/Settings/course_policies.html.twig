@@ -31,7 +31,7 @@
             <div class="px-4">
                 <div class="mb-6">
                     <h1 class="text-gray-90 text-h6 font-semibold tracking-wide">{{ 'Course settings'|trans }}</h1>
-                    <p class="mt-2 text-gray-80 text-body-2">
+                    <p class="mt-2 text-gray-90 text-body-2">
                         {{ 'Control which course settings can be changed by teachers and their platform defaults.'|trans }}
                     </p>
                 </div>
@@ -41,7 +41,7 @@
                         <div class="mb-4">
                             <label for="course_setting_search" class="block mb-2 text-gray-90 text-body-2 font-semibold">{{ 'Search'|trans }}</label>
                             <input type="search" id="course_setting_search" name="q" value="{{ search }}"
-                                   maxlength="120" class="w-full border border-gray-300 rounded px-3 py-2"
+                                   maxlength="120" class="w-full border border-gray-30 rounded px-3 py-2"
                                    placeholder="{{ 'Search'|trans }}">
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
@@ -54,9 +54,9 @@
                 </div>
 
                 <div class="mb-6 pb-3 border-b border-gray-25">
-                    <p class="text-gray-60 text-body-2">{{ definitions|length }} / {{ total_count }}</p>
+                    <p class="text-gray-90 text-body-2">{{ definitions|length }} / {{ total_count }}</p>
                     {% if ambiguous_count > 0 %}
-                        <p class="mt-2 text-gray-60 text-body-2">
+                        <p class="mt-2 text-gray-90 text-body-2">
                             {{ 'Settings with shared names are listed separately by category. Blank categories in old course records are not separate settings.'|trans }}
                         </p>
                     {% endif %}
@@ -73,12 +73,12 @@
                                     <h3 class="text-gray-90 text-body-1 font-semibold">
                                         {{ variable|replace({'.': ' / ', '_': ' '})|capitalize }}
                                     </h3>
-                                    <div class="mt-1 text-gray-60 text-body-2 break-all">{{ variable }}</div>
+                                    <div class="mt-1 text-gray-90 text-body-2 break-all">{{ variable }}</div>
                                 </div>
                             </div>
                             <div class="grid gap-5 p-4 border-t border-gray-25 md:grid-cols-2">
                                 <div>
-                                    <label for="editable_{{ variable }}" class="block mb-2 text-gray-80 text-body-2 font-semibold">
+                                    <label for="editable_{{ variable }}" class="block mb-2 text-gray-90 text-body-2 font-semibold">
                                         {{ 'Editable in course'|trans }}
                                     </label>
                                     <input type="checkbox" id="editable_{{ variable }}"
@@ -88,12 +88,12 @@
                                            {% if policy is null or policy.editable %}checked{% endif %}>
                                 </div>
                                 <div class="min-w-0">
-                                    <label for="default_{{ variable }}" class="block mb-2 text-gray-80 text-body-2 font-semibold">
+                                    <label for="default_{{ variable }}" class="block mb-2 text-gray-90 text-body-2 font-semibold">
                                         {{ 'Default platform value'|trans }}
                                     </label>
                                     {% if allowed_values[variable] is defined %}
                                         <select id="default_{{ variable }}" name="defaults[{{ variable }}]"
-                                                class="w-full border border-gray-300 rounded px-3 py-2">
+                                                class="w-full border border-gray-30 rounded px-3 py-2">
                                             {% for option in allowed_values[variable] %}
                                                 <option value="{{ option }}" {% if currentValue == option %}selected{% endif %}>
                                                     {% if option == '' %}
@@ -113,7 +113,7 @@
                                                name="defaults[{{ variable }}]"
                                                type="text"
                                                maxlength="2048"
-                                               class="w-full border border-gray-300 rounded px-3 py-2"
+                                               class="w-full border border-gray-30 rounded px-3 py-2"
                                                value="{{ currentValue }}">
                                     {% endif %}
                                 </div>

@@ -12,6 +12,7 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CourseBundle\Entity\CAttendance;
 use Chamilo\CourseBundle\Entity\CAttendanceCalendar;
+use Chamilo\CourseBundle\Entity\CAttendanceSheet;
 use Chamilo\CourseBundle\Entity\CGroup;
 use Chamilo\CourseBundle\Entity\CGroupRelTutor;
 use Chamilo\CourseBundle\Entity\CGroupRelUser;
@@ -108,8 +109,8 @@ class AttendanceRosterContextTest extends WebTestCase
     }
 
     /**
-     * A coach gets EDIT on a base course attendance in the context of their own session. That
-     * right must not open the roster of another session of the same course.
+     * A coach reads a base course attendance in the context of their own session. That right must
+     * not open the roster or the sheets of another session of the same course.
      */
     public function testSessionCoachDoesNotListAnotherSessionOfTheSameCourse(): void
     {
@@ -120,14 +121,25 @@ class AttendanceRosterContextTest extends WebTestCase
         $otherStudent = $this->createUser('roster_uncoached_student');
         $coached = $this->createSession('Roster context coached session');
         $other = $this->createSession('Roster context uncoached session');
+        // A new session ends at once by default, which makes it read-only for its coaches.
+        $coached->setAccessEndDate(new DateTime('+1 day'))->setCoachAccessEndDate(new DateTime('+1 day'));
         $coached->addCourse($own);
         $other->addCourse($own);
         $coached->addUserInCourse(Session::COURSE_COACH, $coach, $own);
         $coached->addUserInCourse(Session::STUDENT, $coachedStudent, $own);
         $other->addUserInCourse(Session::STUDENT, $otherStudent, $own);
-        $this->getEntityManager()->flush();
+        $em = $this->getEntityManager();
+        $em->flush();
 
-        $url = '/attendance/'.$attendance->getIid().'/users/context?cid='.$own->getId().'&sid='.$coached->getId()
+        $calendar = $this->createCalendar($attendance);
+        foreach ([$coachedStudent, $otherStudent] as $student) {
+            $em->persist((new CAttendanceSheet())->setAttendanceCalendar($calendar)->setUser($student)->setPresence(1));
+        }
+        $em->flush();
+        $em->refresh($calendar);
+
+        $context = '?cid='.$own->getId().'&sid='.$coached->getId();
+        $url = '/attendance/'.$attendance->getIid().'/users/context'.$context
             .'&courseId='.$own->getId().'&sessionId=';
 
         $client->loginUser($coach);
@@ -136,6 +148,15 @@ class AttendanceRosterContextTest extends WebTestCase
         $this->assertSame(['roster_coached_student'], $this->listedUsernames($client));
 
         $client->request('GET', $url.$other->getId());
+        $this->assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
+
+        $client->request('GET', '/attendance/full-data'.$context.'&attendanceId='.$attendance->getIid());
+        $this->assertResponseIsSuccessful();
+        $data = json_decode((string) $client->getResponse()->getContent(), true);
+        $this->assertSame([$coachedStudent->getId().'-'.$calendar->getIid()], array_keys($data['attendanceData']));
+
+        // Reading the roster gives no right on the shared attendance itself.
+        $client->request('GET', '/attendance/full-data?cid='.$own->getId().'&attendanceId='.$attendance->getIid());
         $this->assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
     }
 

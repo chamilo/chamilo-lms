@@ -33,14 +33,14 @@
 
             <div class="grid grid-cols-1 gap-4 px-6 py-5 lg:grid-cols-3 lg:px-8">
                 <div class="rounded-2xl border border-gray-25 bg-gray-10 p-4">
-                    <div class="text-caption font-semibold uppercase tracking-wide text-gray-50">
+                    <div class="text-caption font-semibold uppercase tracking-wide text-gray-90">
                         {{ 'LogicalTools'|get_plugin_lang('ImsLtiPlugin') }}
                     </div>
                     <div class="mt-2 text-2xl font-semibold text-gray-90">{{ tools|length }}</div>
                 </div>
 
                 <div class="rounded-2xl border border-gray-25 bg-gray-10 p-4">
-                    <div class="text-caption font-semibold uppercase tracking-wide text-gray-50">
+                    <div class="text-caption font-semibold uppercase tracking-wide text-gray-90">
                         {{ 'ReadyForCourses'|get_plugin_lang('ImsLtiPlugin') }}
                     </div>
                     <div class="mt-2 text-2xl font-semibold text-gray-90">
@@ -49,7 +49,7 @@
                 </div>
 
                 <div class="rounded-2xl border border-gray-25 bg-gray-10 p-4">
-                    <div class="text-caption font-semibold uppercase tracking-wide text-gray-50">
+                    <div class="text-caption font-semibold uppercase tracking-wide text-gray-90">
                         {{ 'WithHiddenDuplicates'|get_plugin_lang('ImsLtiPlugin') }}
                     </div>
                     <div class="mt-2 text-2xl font-semibold text-gray-90">
@@ -66,7 +66,7 @@
                         <h2 class="text-body-1 font-semibold text-gray-90">
                             {{ 'ExternalTools'|get_plugin_lang('ImsLtiPlugin') }}
                         </h2>
-                        <p class="mt-1 text-body-2 text-gray-50">
+                        <p class="mt-1 text-body-2 text-gray-90">
                             {{ tools|length }} {{ tools|length == 1 ? 'Tool'|get_plugin_lang('ImsLtiPlugin') : 'Tools'|get_plugin_lang('ImsLtiPlugin') }}
                         </p>
                     </div>
@@ -77,7 +77,7 @@
                     {% for tool in tools %}
                         <div class="grid grid-cols-1 gap-5 px-6 py-5 lg:grid-cols-[minmax(0,1.1fr)_10rem_minmax(0,1.2fr)_minmax(0,1.3fr)_22rem] lg:items-start lg:px-8">
                             <div class="min-w-0">
-                                <div class="text-caption font-semibold uppercase tracking-wide text-gray-50 lg:hidden">
+                                <div class="text-caption font-semibold uppercase tracking-wide text-gray-90 lg:hidden">
                                     {{ 'Name'|get_lang }}
                                 </div>
 
@@ -105,13 +105,13 @@
 
                             <div>
                                 <div class="flex flex-col gap-2">
-                                    <div class="text-caption font-semibold uppercase tracking-wide text-gray-50">
+                                    <div class="text-caption font-semibold uppercase tracking-wide text-gray-90">
                                         {{ 'ToolId'|get_plugin_lang('ImsLtiPlugin') }}
                                     </div>
                                     <div class="text-body-2 font-semibold text-gray-90">#{{ tool.id }}</div>
 
                                     {% if tool.client_id %}
-                                        <div class="text-caption font-semibold uppercase tracking-wide text-gray-50">
+                                        <div class="text-caption font-semibold uppercase tracking-wide text-gray-90">
                                             {{ 'ClientId'|get_plugin_lang('ImsLtiPlugin') }}
                                         </div>
                                         <code class="block break-all rounded-xl border border-gray-25 bg-gray-10 px-3 py-2 text-caption text-gray-90">
@@ -122,7 +122,7 @@
                             </div>
 
                             <div class="min-w-0">
-                                <div class="text-caption font-semibold uppercase tracking-wide text-gray-50 lg:hidden">
+                                <div class="text-caption font-semibold uppercase tracking-wide text-gray-90 lg:hidden">
                                     {{ 'Courses'|get_lang }}
                                 </div>
 
@@ -140,13 +140,13 @@
                                             {% endfor %}
                                         </div>
                                     {% else %}
-                                        <div class="text-body-2 text-gray-50">—</div>
+                                        <div class="text-body-2 text-gray-90">—</div>
                                     {% endif %}
                                 </div>
                             </div>
 
                             <div class="min-w-0">
-                                <div class="text-caption font-semibold uppercase tracking-wide text-gray-50 lg:hidden">
+                                <div class="text-caption font-semibold uppercase tracking-wide text-gray-90 lg:hidden">
                                     {{ 'LaunchUrl'|get_plugin_lang('ImsLtiPlugin') }}
                                 </div>
                                 <code class="block break-all rounded-xl border border-gray-25 bg-gray-10 px-3 py-2 text-caption text-gray-90">
@@ -155,7 +155,7 @@
                             </div>
 
                             <div>
-                                <div class="text-caption font-semibold uppercase tracking-wide text-gray-50 lg:hidden">
+                                <div class="text-caption font-semibold uppercase tracking-wide text-gray-90 lg:hidden">
                                     {{ 'Actions'|get_lang }}
                                 </div>
 
@@ -236,7 +236,7 @@
                             <div class="text-body-1 font-semibold text-gray-90">
                                 {{ 'NoData'|get_plugin_lang('ImsLtiPlugin') }}
                             </div>
-                            <div class="text-body-2 text-gray-50">
+                            <div class="text-body-2 text-gray-90">
                                 {{ 'CreateFirstExternalToolHelp'|get_plugin_lang('ImsLtiPlugin') }}
                             </div>
                             <a
@@ -259,7 +259,7 @@
     class="hidden fixed inset-0 z-50"
     aria-hidden="true"
 >
-    <div class="absolute inset-0 bg-black/40 imslti-modal__backdrop"></div>
+    <div class="absolute inset-0 bg-overlay imslti-modal__backdrop"></div>
 
     <div class="relative flex min-h-screen items-start justify-center p-4 md:p-6">
         <div
@@ -312,7 +312,7 @@ $(function () {
     function showLoading(title) {
         openModal(title);
         $modalBody.html(
-            '<div class="flex flex-col items-center justify-center gap-3 py-8 text-gray-50">' +
+            '<div class="flex flex-col items-center justify-center gap-3 py-8 text-gray-90">' +
             '<i class="mdi mdi-loading mdi-spin text-3xl"></i>' +
             '<div>{{ 'Loading'|get_lang|e('js') }}…</div>' +
             '</div>'
@@ -400,7 +400,7 @@ $(function () {
         $scope.find('.radio, .checkbox').addClass('mb-3 flex items-start gap-3').removeAttr('style');
 
         $scope.find('.help-block, .form-text, small')
-            .addClass('mt-2 block text-caption text-gray-50');
+            .addClass('mt-2 block text-caption text-gray-90');
 
         $scope.find('.alert-info')
             .addClass('rounded-xl border border-support-3 bg-support-1 p-4 text-body-2 text-support-4');

@@ -2,6 +2,11 @@
 
 /* For licensing terms, see /license.txt */
 
+if ('cli' !== PHP_SAPI) {
+    http_response_code(403);
+    exit;
+}
+
 use Chamilo\CoreBundle\Framework\Container;
 
 /**

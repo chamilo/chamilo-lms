@@ -15,6 +15,8 @@ use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\Session as SessionEntity;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\ResourceUploadDirectory;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
 use Chamilo\CourseBundle\Component\CourseCopy\Resources\Attendance;
 use Chamilo\CourseBundle\Component\CourseCopy\Resources\CalendarEvent;
@@ -23,9 +25,11 @@ use Chamilo\CourseBundle\Component\CourseCopy\Resources\Document;
 use Chamilo\CourseBundle\Component\CourseCopy\Resources\Glossary;
 use Chamilo\CourseBundle\Component\CourseCopy\Resources\GradeBookBackup;
 use Chamilo\CourseBundle\Component\CourseCopy\Resources\Thematic;
-use Chamilo\CourseBundle\Component\CourseCopy\Resources\Work;
 use Chamilo\CourseBundle\Entity\CAnnouncement;
 use Chamilo\CourseBundle\Entity\CAnnouncementAttachment;
+use Chamilo\CourseBundle\Entity\CAssignment;
+use Chamilo\CourseBundle\Entity\CAssignmentRelDocument;
+use Chamilo\CourseBundle\Entity\CAssignmentSettings;
 use Chamilo\CourseBundle\Entity\CAttendance;
 use Chamilo\CourseBundle\Entity\CAttendanceCalendar;
 use Chamilo\CourseBundle\Entity\CCalendarEvent;
@@ -48,8 +52,6 @@ use Chamilo\CourseBundle\Entity\CQuizQuestion;
 use Chamilo\CourseBundle\Entity\CQuizQuestionOption;
 use Chamilo\CourseBundle\Entity\CQuizRelQuestion;
 use Chamilo\CourseBundle\Entity\CQuizRelQuestionCategory;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
-use Chamilo\CourseBundle\Entity\CStudentPublicationAssignment;
 use Chamilo\CourseBundle\Entity\CSurvey;
 use Chamilo\CourseBundle\Entity\CSurveyQuestion;
 use Chamilo\CourseBundle\Entity\CSurveyQuestionOption;
@@ -64,20 +66,24 @@ use Chamilo\CourseBundle\Entity\CWikiDiscuss;
 use Chamilo\CourseBundle\Repository\CDocumentRepository;
 use Closure;
 use Countable;
-use Database;
 use DateTimeInterface;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ObjectRepository;
 use DocumentManager;
+use ReflectionMethod;
 use ReflectionProperty;
+use RuntimeException;
 use stdClass;
-use Symfony\Component\HttpKernel\KernelInterface;
 use Throwable;
 
 use const ENT_QUOTES;
 use const ENT_SUBSTITUTE;
+use const JSON_UNESCAPED_SLASHES;
+use const JSON_UNESCAPED_UNICODE;
 use const PHP_URL_PATH;
+use const PHP_URL_QUERY;
+use const PREG_SPLIT_NO_EMPTY;
 
 /**
  * CourseBuilder focused on Doctrine/ResourceNode export (keeps legacy orchestration).
@@ -87,7 +93,7 @@ class CourseBuilder
     /**
      * @var Course Legacy course container used by the exporter
      */
-    public $course;
+    public Course $course;
 
     /**
      * @var array<string> Only the tools to build (defaults kept)
@@ -186,18 +192,18 @@ class CourseBuilder
         $this->course = new Course();
         $this->course->code = $_course['code'];
         $this->course->type = $type;
-        $this->course->encoding = api_get_system_encoding();
+        $this->course->encoding = 'UTF-8';
         $this->course->info = $_course;
 
         /** @var EntityManagerInterface $em */
-        $em = Database::getManager();
+        $em = Container::getEntityManager();
         $this->em = $em;
 
         /** @var CDocumentRepository $docRepo */
         $docRepo = Container::getDocumentRepository();
         $this->docRepo = $docRepo;
 
-        $this->courseInfo = is_array($this->course->info ?? null) ? $this->course->info : [];
+        $this->courseInfo = \is_array($this->course->info ?? null) ? $this->course->info : [];
     }
 
     /**
@@ -255,21 +261,14 @@ class CourseBuilder
 
         // Resolve current course entity if not provided.
         if (!$course instanceof CourseEntity) {
-            $courseInfo = api_get_course_info();
-            $courseCode = (string) ($courseInfo['code'] ?? '');
-            if ('' === $courseCode) {
+            $context = Container::getCidReqHelper();
+            $course = $context->getDoctrineCourseEntity();
+            if (!$course instanceof CourseEntity) {
                 return;
             }
 
-            /** @var CourseEntity|null $resolved */
-            $resolved = $this->em->getRepository(CourseEntity::class)->findOneBy(['code' => $courseCode]);
-            if (!$resolved instanceof CourseEntity) {
-                return;
-            }
-
-            $course = $resolved;
-            if (null === $session && api_get_session_id() > 0) {
-                $session = $this->em->getRepository(SessionEntity::class)->find(api_get_session_id());
+            if (null === $session && (int) $context->getSessionId() > 0) {
+                $session = $context->getDoctrineSessionEntity();
                 if (!$session instanceof SessionEntity) {
                     return;
                 }
@@ -329,6 +328,7 @@ class CourseBuilder
         $iids = $this->resolveDocumentIidsByRelativePaths($course, $session, $paths, array_keys($uuids));
         if (empty($iids)) {
             $this->trace('COURSE_BUILD: no referenced documents matched in repository (paths_count='.\count($paths).')');
+
             return;
         }
 
@@ -346,7 +346,7 @@ class CourseBuilder
         }
 
         if (preg_match('~^[a-z][a-z0-9+.-]*:~i', $url)) {
-            $base = rtrim(api_get_path(WEB_PATH), '/').'/';
+            $base = rtrim(Container::$container->get(AccessUrlHelper::class)->getRequestBaseUrl(), '/').'/';
             if (!str_starts_with($url, $base)) {
                 return null;
             }
@@ -360,7 +360,7 @@ class CourseBuilder
 
         // Installations below a URL prefix generate root-relative resource links with that prefix.
         if (str_starts_with($path, '/') && !str_starts_with($path, '/r/document/') && !str_starts_with($path, '/document/')) {
-            $basePath = rtrim((string) parse_url(api_get_path(WEB_PATH), PHP_URL_PATH), '/');
+            $basePath = rtrim((string) parse_url(Container::$container->get(AccessUrlHelper::class)->getRequestBaseUrl(), PHP_URL_PATH), '/');
             if ('' !== $basePath && str_starts_with($path, $basePath.'/')) {
                 $path = substr($path, \strlen($basePath));
             }
@@ -437,6 +437,7 @@ class CourseBuilder
         $pos2 = stripos($path, '/document');
         if (false !== $pos2) {
             $tail = substr($path, $pos2 + \strlen('/document')) ?: '';
+
             return ltrim($tail, '/');
         }
 
@@ -469,7 +470,7 @@ class CourseBuilder
      * Resolve document IIDs by comparing computed "relative display paths" with the given list.
      *
      * @param array<int,string> $relativePaths
-     * @param list<string> $resourceUuids
+     * @param list<string>      $resourceUuids
      *
      * @return array<int>
      */
@@ -630,37 +631,31 @@ class CourseBuilder
             : (string) ($this->course->code ?? '');
 
         if ('' === $effectiveCourseCode) {
-            throw new \RuntimeException('CourseBuilder cannot determine a course code (empty effective code).');
+            throw new RuntimeException('CourseBuilder cannot determine a course code (empty effective code).');
         }
 
         // Prefer constructor-provided course info to avoid api_get_course_info() side effects.
-        if (empty($this->courseInfo) || !is_array($this->courseInfo)) {
-            $this->courseInfo = is_array($this->course->info ?? null) ? $this->course->info : [];
+        if (empty($this->courseInfo) || !\is_array($this->courseInfo)) {
+            $this->courseInfo = \is_array($this->course->info ?? null) ? $this->course->info : [];
         }
 
         // Only fetch via api_get_course_info() if we still don't have matching info.
         if (
             empty($this->courseInfo)
-            || !is_array($this->courseInfo)
+            || !\is_array($this->courseInfo)
             || (string) ($this->courseInfo['code'] ?? '') !== $effectiveCourseCode
         ) {
             $this->courseInfo = api_get_course_info($effectiveCourseCode);
         }
 
-        if (empty($this->courseInfo) || !is_array($this->courseInfo) || '' === (string) ($this->courseInfo['code'] ?? '')) {
-            throw new \RuntimeException(sprintf(
-                'CourseBuilder cannot load course info for course code "%s".',
-                $effectiveCourseCode
-            ));
+        if (empty($this->courseInfo) || !\is_array($this->courseInfo) || '' === (string) ($this->courseInfo['code'] ?? '')) {
+            throw new RuntimeException(\sprintf('CourseBuilder cannot load course info for course code "%s".', $effectiveCourseCode));
         }
 
         /** @var CourseEntity|null $courseEntity */
         $courseEntity = $this->em->getRepository(CourseEntity::class)->findOneBy(['code' => $effectiveCourseCode]);
         if (!$courseEntity instanceof CourseEntity) {
-            throw new \RuntimeException(sprintf(
-                'CourseBuilder cannot resolve CourseEntity for course code "%s".',
-                $effectiveCourseCode
-            ));
+            throw new RuntimeException(\sprintf('CourseBuilder cannot resolve CourseEntity for course code "%s".', $effectiveCourseCode));
         }
 
         /** @var SessionEntity|null $sessionEntity */
@@ -677,6 +672,7 @@ class CourseBuilder
                     continue;
                 }
             }
+
             try {
                 if ('documents' === $toolKey) {
                     $ids = $this->specific_id_list['documents'] ?? [];
@@ -703,7 +699,7 @@ class CourseBuilder
                 if ('quizzes' === $toolKey || 'quiz' === $toolKey) {
                     $ids = $this->specific_id_list['quizzes'] ?? $this->specific_id_list['quiz'] ?? [];
 
-                    $discardOrphanQuestions = 'true' === api_get_setting('exercise.quiz_discard_orphan_in_course_export');
+                    $discardOrphanQuestions = 'true' === Container::getSettingsManager()->getSetting('exercise.quiz_discard_orphan_in_course_export', true);
 
                     $neededQuestionIds = $this->build_quizzes(
                         $legacyCourse,
@@ -798,11 +794,11 @@ class CourseBuilder
                     $this->build_learnpaths($this->course, $courseEntity, $sessionEntity, $ids, true);
                 }
             } catch (Throwable $e) {
-                error_log(sprintf(
+                error_log(\sprintf(
                     '[MOODLE EXPORT] FAIL tool=%s message="%s" class="%s" file="%s" line=%d',
                     $toolKey,
                     $e->getMessage(),
-                    get_class($e),
+                    $e::class,
                     $e->getFile(),
                     $e->getLine()
                 ));
@@ -817,6 +813,55 @@ class CourseBuilder
         }
 
         return $this->course;
+    }
+
+    /**
+     * Without the base content, a learning path of a session loses the tests, links, forums, assignments and surveys
+     * of the course that it uses, and the texts lose their images. In another course they are not available, so this
+     * adds them. To be called after build().
+     */
+    public function addBaseContentInUse(CourseEntity $course, SessionEntity $session): void
+    {
+        $used = [];
+        foreach ($this->course->resources[RESOURCE_LEARNPATH] ?? [] as $learningPath) {
+            foreach ($learningPath->linked_resources ?? [] as $type => $ids) {
+                $used[$type] = [...$used[$type] ?? [], ...$ids];
+            }
+        }
+        $missing = fn (string $type, string $bucket): array => array_values(
+            array_diff($used[$type] ?? [], array_keys($this->course->resources[$bucket] ?? []))
+        );
+
+        $withBaseContent = $this->withBaseContent;
+        $this->withBaseContent = true;
+
+        try {
+            if ($ids = $missing('quiz', RESOURCE_QUIZ)) {
+                $this->build_quiz_questions($this->course, $course, $session, $this->build_quizzes($this->course, $course, $session, $ids));
+            }
+            if ($ids = $missing('link', RESOURCE_LINK)) {
+                $this->build_links($this->course, $course, $session, $ids);
+            }
+            if ($ids = $missing('assignment', RESOURCE_WORK)) {
+                $this->build_works($this->course, $course, $session, $ids);
+            }
+            if ($ids = $missing('survey', RESOURCE_SURVEY)) {
+                $questionIds = $this->build_surveys($this->course, $course, $session, $ids);
+                if ($questionIds) {
+                    $this->build_survey_questions($this->course, $course, $session, $questionIds);
+                }
+            }
+            if ($ids = $missing('forum', RESOURCE_FORUM)) {
+                $this->build_forums($this->course, $course, $session, $ids);
+            }
+            // The announcements and the wiki have a path in their text: these are the addresses that they had.
+            foreach ($this->course->documentAddresses as $address) {
+                $this->addDocumentList([[$address, 'local', 'abs']]);
+            }
+            $this->restoreDocumentsFromList($course, $session);
+        } finally {
+            $this->withBaseContent = $withBaseContent;
+        }
     }
 
     /**
@@ -989,6 +1034,7 @@ class CourseBuilder
                     'audio' => (string) ($it->getAudio() ?? ''),
                     'duration' => method_exists($it, 'getDuration') ? $it->getDuration() : null,
                     'export_allowed' => method_exists($it, 'isExportAllowed') ? (bool) $it->isExportAllowed() : null,
+                    'max_time_allowed' => $it->getMaxTimeAllowed(),
                 ];
             }
 
@@ -1023,7 +1069,7 @@ class CourseBuilder
                 'document' => [],
                 'quiz' => [],
                 'link' => [],
-                'student_publication' => [],
+                'assignment' => [],
                 'survey' => [],
                 'forum' => [],
             ];
@@ -1045,29 +1091,42 @@ class CourseBuilder
             foreach ($rawItemsById as $row) {
                 $t = strtolower((string) ($row['item_type'] ?? ''));
                 $raw = $row['path'] ?? ($row['ref'] ?? ($row['identifierref'] ?? ''));
+
                 switch ($t) {
                     case 'document':
                     case 'video':
                         $addLinked($linked, 'document', $raw);
+
                         break;
+
                     case 'quiz':
                     case 'exercise':
                         $addLinked($linked, 'quiz', $raw);
+
                         break;
+
                     case 'link':
                     case 'weblink':
                     case 'url':
                         $addLinked($linked, 'link', $raw);
+
                         break;
+
                     case 'work':
-                    case 'student_publication':
-                        $addLinked($linked, 'student_publication', $raw);
+                    case 'assignment':
+                    case 'student_publication': // backups of older versions
+                        $addLinked($linked, 'assignment', $raw);
+
                         break;
+
                     case 'survey':
                         $addLinked($linked, 'survey', $raw);
+
                         break;
+
                     case 'forum':
                         $addLinked($linked, 'forum', $raw);
+
                         break;
                 }
             }
@@ -1090,6 +1149,7 @@ class CourseBuilder
                 if ($oa !== $ob) {
                     return $oa <=> $ob;
                 }
+
                 return ((int) ($a['id'] ?? 0)) <=> ((int) ($b['id'] ?? 0));
             });
 
@@ -1189,12 +1249,13 @@ class CourseBuilder
         }
 
         /** @var EntityManagerInterface $em */
-        $em = Database::getManager();
+        $em = Container::getEntityManager();
         $catRepo = $em->getRepository(GradebookCategory::class);
 
         $qb = $catRepo->createQueryBuilder('cat')
             ->andWhere('cat.course = :course')
-            ->setParameter('course', $courseEntity);
+            ->setParameter('course', $courseEntity)
+        ;
 
         if ($sessionEntity instanceof SessionEntity) {
             if ($this->withBaseContent) {
@@ -1208,7 +1269,8 @@ class CourseBuilder
             } else {
                 // Only session-specific categories
                 $qb->andWhere('cat.session = :session')
-                    ->setParameter('session', $sessionEntity);
+                    ->setParameter('session', $sessionEntity)
+                ;
             }
         } else {
             // No session context => base only
@@ -1240,7 +1302,7 @@ class CourseBuilder
      */
     private function serializeGradebookCategory(GradebookCategory $cat): array
     {
-        $em = Database::getManager();
+        $em = Container::getEntityManager();
 
         $evalRepo = $em->getRepository(GradebookEvaluation::class);
         $linkRepo = $em->getRepository(GradebookLink::class);
@@ -1262,6 +1324,7 @@ class CourseBuilder
                 'type' => method_exists($e, 'getType') ? (string) $e->getType() : 'manual',
                 'visible' => method_exists($e, 'getVisible') ? (int) $e->getVisible() : 1,
                 'locked' => method_exists($e, 'getLocked') ? (int) $e->getLocked() : 0,
+                'min_score' => $e->getMinScore(),
             ];
         }
 
@@ -1273,6 +1336,9 @@ class CourseBuilder
                 'weight' => method_exists($l, 'getWeight') ? (float) $l->getWeight() : 0.0,
                 'visible' => method_exists($l, 'getVisible') ? (int) $l->getVisible() : 1,
                 'locked' => method_exists($l, 'getLocked') ? (int) $l->getLocked() : 0,
+                'min_score' => $l->getMinScore(),
+                'points_one' => $l->getPointsOne(),
+                'points_many' => $l->getPointsMany(),
             ];
         }
 
@@ -1284,6 +1350,13 @@ class CourseBuilder
             'weight' => method_exists($cat, 'getWeight') ? (float) $cat->getWeight() : 0.0,
             'visible' => method_exists($cat, 'getVisible') ? (bool) $cat->getVisible() : true,
             'locked' => method_exists($cat, 'getLocked') ? (int) $cat->getLocked() : 0,
+            'certif_min_score' => $cat->getCertifMinScore(),
+            'generate_certificates' => (bool) $cat->getGenerateCertificates(),
+            'certificate_validity_period' => $cat->getCertificateValidityPeriod(),
+            'certificate_document_id' => $cat->getCertificateTemplate()?->getIid(),
+            'is_requirement' => (bool) $cat->getIsRequirement(),
+            'default_lowest_eval_exclude' => $cat->getDefaultLowestEvalExclude(),
+            'calculation_mode' => $cat->getCalculationMode()->value,
             'evaluations' => $evaluations,
             'links' => $links,
         ];
@@ -1293,7 +1366,7 @@ class CourseBuilder
     {
         $resourceClass = match ((int) $link->getType()) {
             LINK_EXERCISE, LINK_HOTPOTATOES => CQuiz::class,
-            LINK_STUDENTPUBLICATION => CStudentPublication::class,
+            LINK_ASSIGNMENT => CAssignment::class,
             LINK_LEARNPATH => CLp::class,
             LINK_FORUM_THREAD, LINK_FORUM_PARTICIPATION => CForumThread::class,
             LINK_ATTENDANCE => CAttendance::class,
@@ -1305,7 +1378,7 @@ class CourseBuilder
             return 0;
         }
 
-        $resource = Database::getManager()->getRepository($resourceClass)->findOneBy([
+        $resource = Container::getEntityManager()->getRepository($resourceClass)->findOneBy([
             'resourceNode' => $link->getResourceNode(),
         ]);
 
@@ -1345,24 +1418,23 @@ class CourseBuilder
                     'course_id' => (int) $courseEntity->getId(),
                 ]);
             }
+
             return;
         }
 
+        // Force strict session links when copying only session items.
         $qb = $this->createContextQb(
-            CStudentPublication::class,
+            CAssignment::class,
             $courseEntity,
             $sessionEntity,
-            'w'
+            'w',
+            $copyOnlySessionItems && $sessionEntity
         );
-
-        $linksAlias = $this->getContextLinksAlias('w');
 
         $qb
             ->andWhere('w.filetype = :ft')
             ->setParameter('ft', 'folder')
             ->andWhere('w.active IN (0,1)')
-            ->distinct()
-            ->groupBy('w.iid')
             ->orderBy('w.iid', 'ASC')
         ;
 
@@ -1373,19 +1445,11 @@ class CourseBuilder
             ;
         }
 
-        // Force strict session links when copying only session items.
-        if ($copyOnlySessionItems && $sessionEntity) {
-            $qb
-                ->andWhere($linksAlias.'.session = :session')
-                ->setParameter('session', $sessionEntity)
-            ;
-        }
-
         $results = $qb->getQuery()->getResult();
 
         $seen = [];
         foreach ($results as $pub) {
-            if (!$pub instanceof CStudentPublication) {
+            if (!$pub instanceof CAssignment) {
                 continue;
             }
 
@@ -1410,6 +1474,12 @@ class CourseBuilder
                 'student_delete_own_publication' => (bool) ($pub->getStudentDeleteOwnPublication() ?? false),
 
                 'extensions' => (string) ($pub->getExtensions() ?? ''),
+                'view_properties' => $pub->getViewProperties(),
+                'duration' => $pub->getDuration(),
+                'documents' => array_map(
+                    static fn (CAssignmentRelDocument $relation): int => (int) $relation->getDocument()->getIid(),
+                    $this->em->getRepository(CAssignmentRelDocument::class)->findBy(['publication' => $pub], ['iid' => 'ASC'])
+                ),
                 'group_category_work_id' => 0,
                 'post_group_id' => 0,
             ];
@@ -1417,11 +1487,11 @@ class CourseBuilder
             try {
                 $u = $pub->getUser();
                 $params['user_id'] = $u ? (int) $u->getId() : 0;
-            } catch (\Throwable) {
+            } catch (Throwable) {
                 $params['user_id'] = 0;
             }
 
-            if ($assignment instanceof CStudentPublicationAssignment) {
+            if ($assignment instanceof CAssignmentSettings) {
                 $params['enable_qualification'] = (bool) ($assignment->getEnableQualification() ?? false);
                 $params['allow_multiple_files'] = $assignment->getAllowMultipleFiles();
                 $params['max_submissions'] = $assignment->getMaxSubmissions();
@@ -1429,10 +1499,11 @@ class CourseBuilder
                 $expiresOn = $assignment->getExpiresOn();
                 $endsOn = $assignment->getEndsOn();
 
-                $params['expires_on'] = $expiresOn instanceof \DateTimeInterface ? $expiresOn->format('Y-m-d H:i:s') : null;
-                $params['ends_on'] = $endsOn instanceof \DateTimeInterface ? $endsOn->format('Y-m-d H:i:s') : null;
+                $params['expires_on'] = $expiresOn instanceof DateTimeInterface ? $expiresOn->format('Y-m-d H:i:s') : null;
+                $params['ends_on'] = $endsOn instanceof DateTimeInterface ? $endsOn->format('Y-m-d H:i:s') : null;
 
                 $params['add_to_calendar'] = ((int) ($assignment->getEventCalendarId() ?? 0)) > 0;
+                $params['event_calendar_id'] = (int) ($assignment->getEventCalendarId() ?? 0);
             } else {
                 $params['enable_qualification'] = false;
                 $params['expires_on'] = null;
@@ -1440,7 +1511,7 @@ class CourseBuilder
                 $params['add_to_calendar'] = false;
             }
 
-            $work = new \stdClass();
+            $work = new stdClass();
             $work->params = $params;
             $work->destination_id = -1;
 
@@ -1450,7 +1521,7 @@ class CourseBuilder
 
         if (method_exists($this, 'dlog')) {
             $this->dlog('build_works: done', [
-                'count' => count($this->course->resources[RESOURCE_WORK]),
+                'count' => \count($this->course->resources[RESOURCE_WORK]),
                 'copy_only_session_items' => (bool) $copyOnlySessionItems,
                 'session_id' => (int) ($sessionEntity?->getId() ?? 0),
             ]);
@@ -1556,18 +1627,21 @@ class CourseBuilder
                 $fallbackQb = $this->em->createQueryBuilder()
                     ->select('resource')
                     ->from(CThematic::class, 'resource')
-                    ->orderBy('resource.iid', 'ASC');
+                    ->orderBy('resource.iid', 'ASC')
+                ;
 
                 $courseApplied = false;
                 if ($meta->hasAssociation('course')) {
                     $fallbackQb
                         ->andWhere('resource.course = :course')
-                        ->setParameter('course', $courseEntity);
+                        ->setParameter('course', $courseEntity)
+                    ;
                     $courseApplied = true;
                 } elseif ($meta->hasField('cId')) {
                     $fallbackQb
                         ->andWhere('resource.cId = :cid')
-                        ->setParameter('cid', (int) $courseEntity->getId());
+                        ->setParameter('cid', (int) $courseEntity->getId())
+                    ;
                     $courseApplied = true;
                 }
 
@@ -1587,11 +1661,13 @@ class CourseBuilder
                                             'resource.session IS NULL'
                                         )
                                     )
-                                    ->setParameter('session', $sessionEntity);
+                                    ->setParameter('session', $sessionEntity)
+                                ;
                             } else {
                                 $fallbackQb
                                     ->andWhere('resource.session = :session')
-                                    ->setParameter('session', $sessionEntity);
+                                    ->setParameter('session', $sessionEntity)
+                                ;
                             }
                         } else {
                             $fallbackQb->andWhere('resource.session IS NULL');
@@ -1607,11 +1683,13 @@ class CourseBuilder
                                             'resource.sessionId = 0'
                                         )
                                     )
-                                    ->setParameter('sid', $sessionId);
+                                    ->setParameter('sid', $sessionId)
+                                ;
                             } else {
                                 $fallbackQb
                                     ->andWhere('resource.sessionId = :sid')
-                                    ->setParameter('sid', $sessionId);
+                                    ->setParameter('sid', $sessionId)
+                                ;
                             }
                         } else {
                             $fallbackQb->andWhere(
@@ -1625,17 +1703,18 @@ class CourseBuilder
 
                     if (!empty($ids)) {
                         $fallbackQb->andWhere('resource.iid IN (:ids)')
-                            ->setParameter('ids', array_values(array_unique(array_map('intval', $ids))));
+                            ->setParameter('ids', array_values(array_unique(array_map('intval', $ids))))
+                        ;
                     }
 
                     /** @var CThematic[] $rows */
                     $rows = $fallbackQb->getQuery()->getResult();
                 }
             } catch (Throwable $e) {
-                error_log(sprintf(
+                error_log(\sprintf(
                     '[MOODLE EXPORT] Thematic fallback failed. message="%s" class="%s"',
                     $e->getMessage(),
-                    get_class($e)
+                    $e::class
                 ));
                 $rows = [];
             }
@@ -1748,7 +1827,8 @@ class CourseBuilder
 
         $qb->addOrderBy('resource.pageId', 'ASC')
             ->addOrderBy('resource.version', 'ASC')
-            ->addOrderBy('resource.iid', 'ASC');
+            ->addOrderBy('resource.iid', 'ASC')
+        ;
 
         /** @var CWiki[] $pages */
         $pages = $qb->getQuery()->getResult();
@@ -1759,7 +1839,8 @@ class CourseBuilder
             $qb = $repo->createQueryBuilder('resource')
                 ->andWhere('resource.cId = :cid')
                 ->setParameter('cid', $cid)
-                ->andWhere('COALESCE(resource.groupId, 0) = 0');
+                ->andWhere('COALESCE(resource.groupId, 0) = 0')
+            ;
 
             if ($sid > 0) {
                 if ($this->withBaseContent) {
@@ -1793,7 +1874,8 @@ class CourseBuilder
 
             $qb->addOrderBy('resource.pageId', 'ASC')
                 ->addOrderBy('resource.version', 'ASC')
-                ->addOrderBy('resource.iid', 'ASC');
+                ->addOrderBy('resource.iid', 'ASC')
+            ;
             $pages = $qb->getQuery()->getResult();
         }
 
@@ -1827,7 +1909,8 @@ class CourseBuilder
             ->addOrderBy('discussion.publicationId', 'ASC')
             ->addOrderBy('discussion.iid', 'ASC')
             ->getQuery()
-            ->getResult();
+            ->getResult()
+        ;
         $discussionsByPage = [];
         foreach ($discussionRows as $discussion) {
             $discussionsByPage[$discussion->getPublicationId()][] = [
@@ -2048,10 +2131,7 @@ class CourseBuilder
         /** @var CCalendarEvent[] $events */
         $events = $qb->getQuery()->getResult();
 
-        /** @var KernelInterface $kernel */
-        $kernel = Container::$container->get('kernel');
-        $projectDir = rtrim($kernel->getProjectDir(), '/');
-        $resourceBase = $projectDir.'/var/upload/resource';
+        $resourceBase = ResourceUploadDirectory::path();
 
         /** @var ResourceNodeRepository $rnRepo */
         $rnRepo = Container::$container->get(ResourceNodeRepository::class);
@@ -2121,6 +2201,7 @@ class CourseBuilder
                 $firstComment,
                 $allDay
             );
+            $export->color = $ev->getColor();
 
             $this->course->add_resource($export);
         }
@@ -2153,10 +2234,7 @@ class CourseBuilder
         /** @var CAnnouncement[] $anns */
         $anns = $qb->getQuery()->getResult();
 
-        /** @var KernelInterface $kernel */
-        $kernel = Container::$container->get('kernel');
-        $projectDir = rtrim($kernel->getProjectDir(), '/');
-        $resourceBase = $projectDir.'/var/upload/resource';
+        $resourceBase = ResourceUploadDirectory::path();
 
         /** @var ResourceNodeRepository $rnRepo */
         $rnRepo = Container::$container->get(ResourceNodeRepository::class);
@@ -2201,6 +2279,7 @@ class CourseBuilder
                 }
 
                 $attachmentsArr[] = [
+                    'iid' => (int) $att->getIid(),
                     'path' => $relPath,
                     'filename' => (string) $att->getFilename(),
                     'size' => (int) $att->getSize(),
@@ -2290,7 +2369,8 @@ class CourseBuilder
             $ids = array_values(array_filter($ids, static fn (int $id): bool => $id > 0));
             if (!empty($ids)) {
                 $qb->andWhere('s.iid IN (:ids)')
-                    ->setParameter('ids', $ids);
+                    ->setParameter('ids', $ids)
+                ;
             }
         }
 
@@ -2388,23 +2468,20 @@ class CourseBuilder
         $qb = $this->em->createQueryBuilder()
             ->select('q', 's')
             ->from(CSurveyQuestion::class, 'q')
-            ->innerJoin('q.survey', 's');
+            ->innerJoin('q.survey', 's')
+        ;
 
-        // Apply the same context rules on the survey alias "s".
-        $this->applyContextToQb(
-            $qb,
-            's',
-            $courseEntity,
-            $sessionEntity
-        );
+        // The same context rules, on the survey of the question.
+        $this->restrictToContext($qb, 's.iid', CSurvey::class, $courseEntity, $sessionEntity);
 
-        $qb->distinct()
-            ->orderBy('s.iid', 'ASC')
-            ->addOrderBy('q.sort', 'ASC');
+        $qb->orderBy('s.iid', 'ASC')
+            ->addOrderBy('q.sort', 'ASC')
+        ;
 
         if (!empty($questionIds)) {
             $qb->andWhere('q.iid IN (:ids)')
-                ->setParameter('ids', array_map('intval', $questionIds));
+                ->setParameter('ids', array_map('intval', $questionIds))
+            ;
         }
 
         /** @var CSurveyQuestion[] $questions */
@@ -2415,6 +2492,10 @@ class CourseBuilder
         foreach ($questions as $q) {
             $qid = (int) $q->getIid();
             $sid = (int) $q->getSurvey()->getIid();
+
+            // The answer that shows this question, by its place: the options have no identifier in a backup.
+            $parentOptions = $q->getParent()?->getOptions()->getValues() ?? [];
+            $parentOptionPosition = array_search($q->getParentOption(), $parentOptions, true);
 
             $answers = [];
             foreach ($q->getOptions() as $opt) {
@@ -2436,6 +2517,9 @@ class CourseBuilder
                 'shared_question_id' => $q->getSharedQuestionId(),
                 'max_value' => $q->getMaxValue(),
                 'is_required' => (bool) $q->isMandatory(),
+                'source_question_id' => $qid,
+                'parent_question_id' => $q->getParent()?->getIid(),
+                'parent_option_position' => false === $parentOptionPosition ? null : $parentOptionPosition,
                 'answers' => $answers,
             ];
 
@@ -2478,7 +2562,8 @@ class CourseBuilder
             $ids = array_values(array_filter($ids, static fn (int $id): bool => $id > 0));
             if (!empty($ids)) {
                 $qb->andWhere('q.iid IN (:ids)')
-                    ->setParameter('ids', $ids);
+                    ->setParameter('ids', $ids)
+                ;
             }
         }
 
@@ -2605,6 +2690,7 @@ class CourseBuilder
 
         if (empty($questionIds)) {
             $this->trace('COURSE_BUILD: build_quiz_questions called with empty questionIds.');
+
             return;
         }
 
@@ -2616,7 +2702,8 @@ class CourseBuilder
         );
 
         $qb->andWhere('qq.iid IN (:ids)')
-            ->setParameter('ids', $questionIds);
+            ->setParameter('ids', $questionIds)
+        ;
 
         /** @var CQuizQuestion[] $questions */
         $questions = $qb->getQuery()->getResult();
@@ -2808,7 +2895,8 @@ class CourseBuilder
 
         if (!empty($ids)) {
             $qb->andWhere('l.iid IN (:ids)')
-                ->setParameter('ids', array_values(array_unique(array_map('intval', $ids))));
+                ->setParameter('ids', array_values(array_unique(array_map('intval', $ids))))
+            ;
         }
 
         /** @var CLink[] $links */
@@ -2979,14 +3067,19 @@ class CourseBuilder
             ->andWhere('ct.course = :course')
             ->andWhere('ct.title = :title')
             ->setParameter('course', $courseEntity)
-            ->setParameter('title', $toolKey);
+            ->setParameter('title', $toolKey)
+        ;
 
         if ($sessionEntity) {
             $qb->andWhere('(ct.session = :session OR ct.session IS NULL)')
-                ->setParameter('session', $sessionEntity);
+                ->setParameter('session', $sessionEntity)
+            ;
 
-            // prefer session-specific tool intros first
-            $qb->addOrderBy('CASE WHEN ct.session IS NULL THEN 0 ELSE 1 END', 'DESC');
+            // prefer session-specific tool intros first. The query is DISTINCT: SQL Server wants the expression it
+            // orders by in the select list too (HIDDEN keeps it out of the result).
+            $qb->addSelect('CASE WHEN ct.session IS NULL THEN 0 ELSE 1 END AS HIDDEN sessionRank')
+                ->addOrderBy('CASE WHEN ct.session IS NULL THEN 0 ELSE 1 END', 'DESC')
+            ;
         } else {
             $qb->andWhere('ct.session IS NULL');
         }
@@ -3007,11 +3100,13 @@ class CourseBuilder
                 ->andWhere('ct.course = :course')
                 ->andWhere('ct.title = :title')
                 ->setParameter('course', $courseEntity)
-                ->setParameter('title', $toolKey);
+                ->setParameter('title', $toolKey)
+            ;
 
             if ($sessionEntity) {
                 $qb2->andWhere('(ct.session = :session OR ct.session IS NULL)')
-                    ->setParameter('session', $sessionEntity);
+                    ->setParameter('session', $sessionEntity)
+                ;
 
                 $qb2->addOrderBy('CASE WHEN ct.session IS NULL THEN 0 ELSE 1 END', 'DESC');
             } else {
@@ -3105,7 +3200,8 @@ class CourseBuilder
 
         if (!empty($ids)) {
             $qb->andWhere('f.iid IN (:ids)')
-                ->setParameter('ids', array_values(array_unique(array_map('intval', $ids))));
+                ->setParameter('ids', array_values(array_unique(array_map('intval', $ids))))
+            ;
         }
 
         /** @var CForum[] $forums */
@@ -3135,6 +3231,7 @@ class CourseBuilder
                 'forum_of_group' => '0',
                 'forum_group_public_private' => 'public',
                 'moderated' => (int) ($f->isModerated() ? 1 : 0),
+                'locked' => $f->getLocked(),
                 'start_time' => $this->fmtDate($f->getStartTime()),
                 'end_time' => $this->fmtDate($f->getEndTime()),
             ];
@@ -3170,7 +3267,8 @@ class CourseBuilder
         if (!empty($ids)) {
             $ids = array_values(array_unique(array_map('intval', $ids)));
             $qb->andWhere($qb->expr()->in($rootAlias.'.iid', ':ids'))
-                ->setParameter('ids', $ids);
+                ->setParameter('ids', $ids)
+            ;
         }
 
         // Stable order for restore/debug.
@@ -3200,13 +3298,15 @@ class CourseBuilder
                 'thread_qualify_max' => (float) $t->getThreadQualifyMax(),
                 'thread_weight' => (float) $t->getThreadWeight(),
                 'thread_peer_qualify' => (int) ($t->isThreadPeerQualify() ? 1 : 0),
+                'locked' => $t->getLocked(),
+                'thread_close_date' => $this->fmtDate($t->getThreadCloseDate()),
             ];
 
             $legacyCourse->resources[RESOURCE_FORUMTOPIC][$id] =
                 $this->mkLegacyItem(RESOURCE_FORUMTOPIC, $id, $payload);
         }
 
-        $this->trace('COURSE_BUILD: forum threads exported='.count($threads));
+        $this->trace('COURSE_BUILD: forum threads exported='.\count($threads));
     }
 
     /**
@@ -3260,7 +3360,8 @@ class CourseBuilder
         // Stable order for restore/debug.
         $qb->addOrderBy($threadAlias.'.iid', 'ASC')
             ->addOrderBy($rootAlias.'.postDate', 'ASC')
-            ->addOrderBy($rootAlias.'.iid', 'ASC');
+            ->addOrderBy($rootAlias.'.iid', 'ASC')
+        ;
 
         /** @var CForumPost[] $posts */
         $posts = $qb->getQuery()->getResult();
@@ -3370,7 +3471,8 @@ class CourseBuilder
 
         if (!empty($idList)) {
             $qb->andWhere('resource.iid IN (:ids)')
-                ->setParameter('ids', array_values(array_unique(array_map('intval', $idList))));
+                ->setParameter('ids', array_values(array_unique(array_map('intval', $idList))))
+            ;
         }
 
         /** @var CDocument[] $docs */
@@ -3449,10 +3551,11 @@ class CourseBuilder
             );
 
             $logicalRel = '';
+
             try {
                 $logicalRel = $this->getLogicalDocumentRelativePath($doc, $documentBase);
             } catch (Throwable $e) {
-                error_log(sprintf(
+                error_log(\sprintf(
                     '[MOODLE EXPORT] Failed to resolve logical document path. doc_iid=%d node_id=%d title="%s" error="%s"',
                     $iid,
                     (int) $node->getId(),
@@ -3473,7 +3576,7 @@ class CourseBuilder
                         'folder' === $filetype
                     );
                 } catch (Throwable $e) {
-                    error_log(sprintf(
+                    error_log(\sprintf(
                         '[MOODLE EXPORT] Failed to normalize document relative path. doc_iid=%d node_id=%d title="%s" error="%s"',
                         $iid,
                         (int) $node->getId(),
@@ -3501,6 +3604,7 @@ class CourseBuilder
 
             // Preserve learner-facing visibility (ResourceLink) for restore confidentiality.
             $visibility = null;
+
             try {
                 $link = $doc->getFirstResourceLinkFromCourseSession($course, $session);
                 if (null === $link && null !== $session) {
@@ -3516,6 +3620,7 @@ class CourseBuilder
 
             // ResourceNode UUID powers modern HTML embeds: /r/document/files/{uuid}/view
             $resourceNodeUuid = null;
+
             try {
                 $uuidObj = $node->getUuid();
                 if (null !== $uuidObj) {
@@ -3565,14 +3670,14 @@ class CourseBuilder
         }
 
         $this->trace('COURSE_BUILD: build_documents params '.json_encode([
-                'course_id' => (int) $courseId,
-                'session_id' => (int) $session_id,
-                'withBaseContent' => (int) $withBaseContent,
-                'effectiveWithBaseContent' => (int) $effectiveWithBaseContent,
-                'idListCount' => count($idList),
-                'courseFound' => (int) ($course instanceof CourseEntity),
-                'sessionFound' => (int) ($session instanceof SessionEntity),
-            ]));
+            'course_id' => (int) $courseId,
+            'session_id' => (int) $session_id,
+            'withBaseContent' => (int) $withBaseContent,
+            'effectiveWithBaseContent' => (int) $effectiveWithBaseContent,
+            'idListCount' => \count($idList),
+            'courseFound' => (int) ($course instanceof CourseEntity),
+            'sessionFound' => (int) ($session instanceof SessionEntity),
+        ]));
 
         $this->build_documents_with_repo($course, $session, $effectiveWithBaseContent, $idList);
     }
@@ -3587,17 +3692,55 @@ class CourseBuilder
         string $fromClass,
         CourseEntity $courseEntity,
         ?SessionEntity $sessionEntity,
-        string $alias = 'resource'
+        string $alias = 'resource',
+        bool $onlyInSession = false
     ): QueryBuilder {
+        $idField = $this->em->getClassMetadata($fromClass)->getSingleIdentifierFieldName();
+
         $qb = $this->em->createQueryBuilder()
             ->select($alias)
-            ->from($fromClass, $alias);
-
-        $this->applyContextToQb($qb, $alias, $courseEntity, $sessionEntity);
-
-        $qb->distinct();
+            ->from($fromClass, $alias)
+        ;
+        $this->restrictToContext($qb, $alias.'.'.$idField, $fromClass, $courseEntity, $sessionEntity, $onlyInSession);
 
         return $qb;
+    }
+
+    /**
+     * Keeps the rows whose id is in the course (and session) context. The context is applied in a subquery on the
+     * id: the resources would otherwise come back once per matching link, and a DISTINCT on the whole row cannot
+     * compare its text, which Oracle stores as a CLOB.
+     *
+     * @param class-string $fromClass the class of the rows the id belongs to
+     */
+    private function restrictToContext(
+        QueryBuilder $qb,
+        string $idExpression,
+        string $fromClass,
+        CourseEntity $courseEntity,
+        ?SessionEntity $sessionEntity,
+        bool $onlyInSession = false
+    ): void {
+        $idField = $this->em->getClassMetadata($fromClass)->getSingleIdentifierFieldName();
+
+        $inner = $this->em->createQueryBuilder()
+            ->select('ctx.'.$idField)
+            ->from($fromClass, 'ctx')
+        ;
+
+        $this->applyContextToQb($inner, 'ctx', $courseEntity, $sessionEntity);
+
+        if ($onlyInSession && null !== $sessionEntity) {
+            $inner
+                ->andWhere($this->getContextLinksAlias('ctx').'.session = :session')
+                ->setParameter('session', $sessionEntity)
+            ;
+        }
+
+        $qb->andWhere($idExpression.' IN ('.$inner->getDQL().')');
+        foreach ($inner->getParameters() as $parameter) {
+            $qb->setParameter($parameter->getName(), $parameter->getValue());
+        }
     }
 
     /**
@@ -3793,7 +3936,7 @@ class CourseBuilder
 
     /**
      * Build a QueryBuilder from a repository implementing getResourcesByCourse(),
-     * passing $withBaseContent
+     * passing $withBaseContent.
      */
     private function getResourcesByCourseQbFromRepo(
         object $repo,
@@ -3803,7 +3946,7 @@ class CourseBuilder
     ): QueryBuilder {
         if (method_exists($repo, 'getResourcesByCourse')) {
             try {
-                $rm = new \ReflectionMethod($repo, 'getResourcesByCourse');
+                $rm = new ReflectionMethod($repo, 'getResourcesByCourse');
                 $argc = $rm->getNumberOfParameters();
 
                 // If repo supports the override parameter, use it (no repo changes needed).
@@ -3825,7 +3968,7 @@ class CourseBuilder
                 }
 
                 // If repo does not support the override, we fallback below.
-            } catch (\Throwable) {
+            } catch (Throwable) {
                 // Fallback below.
             }
         }
@@ -3841,9 +3984,7 @@ class CourseBuilder
             }
         }
 
-        throw new \RuntimeException(
-            'Cannot build resources QB: repository lacks getResourcesByCourse() and getClassName().'
-        );
+        throw new RuntimeException('Cannot build resources QB: repository lacks getResourcesByCourse() and getClassName().');
     }
 
     private function trace(string $message, array $context = []): void
@@ -3853,7 +3994,7 @@ class CourseBuilder
         }
 
         if (!empty($context)) {
-            $message .= ' ' . json_encode($context, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+            $message .= ' '.json_encode($context, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
         }
 
         error_log($message);
@@ -4054,7 +4195,7 @@ class CourseBuilder
             }
 
             if (str_starts_with($path, $root.'/')) {
-                $path = substr($path, strlen($root) + 1);
+                $path = substr($path, \strlen($root) + 1);
             }
         }
 
@@ -4079,8 +4220,8 @@ class CourseBuilder
             $firstLower = mb_strtolower($first);
 
             if (
-                $firstLower === $courseCodeLower ||
-                str_starts_with($firstLower, $courseCodeLower.'-')
+                $firstLower === $courseCodeLower
+                || str_starts_with($firstLower, $courseCodeLower.'-')
             ) {
                 array_shift($segments);
             }
@@ -4097,6 +4238,7 @@ class CourseBuilder
 
             if ('' === $segment) {
                 unset($segments[$index]);
+
                 continue;
             }
 
@@ -4155,7 +4297,13 @@ class CourseBuilder
         }
 
         $rewrite = function (string $url): string {
-            return $this->normalizeWikiEmbeddedUrlForExport($url);
+            $exported = $this->normalizeWikiEmbeddedUrlForExport($url);
+            if ($exported !== $url && str_starts_with($exported, '/document/')) {
+                // A path only means something inside a backup: a copy goes back to what the text said.
+                $this->course->documentAddresses[$exported] ??= $url;
+            }
+
+            return $exported;
         };
 
         // src, href, poster, data
@@ -4215,7 +4363,7 @@ class CourseBuilder
         );
 
         // <style> blocks
-        $html = (string) preg_replace_callback(
+        return (string) preg_replace_callback(
             '~(<style\b[^>]*>)(.*?)(</style>)~is',
             static function (array $m) use ($rewrite): string {
                 $open = $m[1];
@@ -4234,8 +4382,6 @@ class CourseBuilder
             },
             $html
         );
-
-        return $html;
     }
 
     private function normalizeWikiEmbeddedUrlForExport(string $url): string

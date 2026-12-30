@@ -3,6 +3,12 @@
 parameters:
     authentication:
         default:
+            # The local login form (username and password of a Chamilo account), always enabled.
+            # With a route, e.g. 'local' for https://campus.example.com/local, the form is shown on that page
+            # only, and the standard login page offers the other methods alone. Same rules as the route of
+            # the methods below.
+            platform:
+                route: ''
             oauth2:
                 generic:
                     enabled: false
@@ -14,6 +20,12 @@ parameters:
                     force_redirect: false
                     # URI fragments the redirect never applies to, e.g. ['/catalogue'].
                     skip_force_redirect_in: []
+                    # A path of the platform, e.g. 'staff' for https://campus.example.com/staff, showing the
+                    # home page with this login method only. The method then no longer appears on the
+                    # standard login page, and force_as_login_method / force_redirect are ignored for it.
+                    # One path segment of letters, digits, '-' and '_', not used by any page of the platform.
+                    # Empty: the method stays on the standard login page. Same option for every method below.
+                    route: ''
                     client_id: ''
                     client_secret: ''
                     provider_options:
@@ -23,6 +35,13 @@ parameters:
                         responseResourceOwnerId: 'sub'
                     allow_create_new_users: true
                     allow_update_user_info: false
+                    # Links a federated login to a pre-existing account by username when no
+                    # stored oauth2_id matches. The username is a token-asserted claim, so an
+                    # attacker who controls it at the IdP could take an account over. Enable it
+                    # only when this provider's usernames are trusted. Only an account of the
+                    # current access URL is matched, and it gets this login method there. A
+                    # password account is never matched this way.
+                    allow_existing_user_match_by_username: false
                     resource_owner_username_field: null
                     resource_owner_firstname_field: null
                     resource_owner_lastname_field: null
@@ -41,9 +60,10 @@ parameters:
                     force_as_login_method: false
                     force_redirect: false
                     skip_force_redirect_in: []
+                    route: ''
                     client_id: ''
                     client_secret: ''
-                    #graph_api_version: 'v20.0'
+                    #graph_api_version: 'v27.0'
 
                 keycloak:
                     enabled: false
@@ -51,6 +71,7 @@ parameters:
                     force_as_login_method: false
                     force_redirect: false
                     skip_force_redirect_in: []
+                    route: ''
                     client_id: ''
                     client_secret: ''
                     auth_server_url: ''
@@ -63,6 +84,7 @@ parameters:
                     force_as_login_method: false
                     force_redirect: false
                     skip_force_redirect_in: []
+                    route: ''
                     client_id: ''
                     client_secret: ''
                     url_api: 'https://graph.microsoft.com'
@@ -86,12 +108,14 @@ parameters:
                 force_as_login_method: false
                 force_redirect: false
                 skip_force_redirect_in: []
+                route: ''
                 attributes: {} # Optional overrides: firstname, lastname, email
 
             ldap:
                 enabled: false
                 title: 'LDAP'
                 force_as_login_method: false
+                route: ''
                 connection_string: 'ldap://localhost:389'
                 # LDAPS (SSL port 636)  : 'ldaps://hostname:636'
                 # STARTTLS (port 389)   : 'ldap://hostname:389'  + tls_options: { x_tls_require_cert: … }
@@ -126,6 +150,8 @@ parameters:
                     lastname: 'sn'
                     email: 'mail'
                     locale: null
+                    # A role read from an LDAP attribute may only be ROLE_STUDENT or ROLE_TEACHER, other values
+                    # are ignored. A hardcoded "=ROLE_..." value is used as written.
                     role: null
                     phone: null
                     active: null

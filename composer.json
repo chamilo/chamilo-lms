@@ -83,9 +83,7 @@
     "essence/essence": "~3.0",
     "ezyang/htmlpurifier": "~4.13",
     "firebase/php-jwt": "^7.0",
-    "friendsofsymfony/jsrouting-bundle": "*",
     "graphp/algorithms": "~0.8",
-    "graphp/graphviz": "~0.2",
     "gregwar/captcha-bundle": "^2.2",
     "h5p/h5p-core": "^1.24",
     "jbroadway/urlify": "~1.1",
@@ -121,8 +119,10 @@
     "phpdocumentor/reflection-docblock": "^5.3",
     "phpoffice/phpspreadsheet": "~1.16",
     "phpoffice/phpword": "~0.18",
+    "sabberworm/php-css-parser": "^9.5",
     "sabre/vobject": "~4.2",
     "simpod/doctrine-utcdatetime": "^0.1.2",
+    "smalot/pdfparser": "^2.15",
     "sonata-project/exporter": "^2.2",
     "spomky-labs/otphp": "^11.4",
     "stevenmaguire/oauth2-keycloak": "^6.1",
@@ -181,6 +181,9 @@
     "webit/eval-math": "^1.0"
   },
   "extra": {
+    "aws/aws-sdk-php": [
+      "S3"
+    ],
     "symfony": {
       "require": "7.4.*"
     }
@@ -247,6 +250,10 @@
       "Chamilo\\CoreBundle\\Component\\Composer\\ScriptHandler::deleteOldFilesFrom19x"
     ],
     "pre-update-cmd": [],
+    "pre-autoload-dump": [
+      "Aws\\Script\\Composer\\Composer::removeUnusedServices",
+      "Chamilo\\CoreBundle\\Component\\Composer\\MpdfFontCleanup::removeUnusedFonts"
+    ],
     "phpcs": "@php vendor/bin/ecs check --no-blink --no-interaction",
     "phpcs-fix": "@php vendor/bin/ecs check --no-blink --no-interaction --fix",
     "psalm": "@php vendor/bin/psalm --show-info=false"

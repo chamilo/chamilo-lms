@@ -13,6 +13,7 @@ use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\Tests\ChamiloTestTrait;
 use ChamiloSession;
 use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Evaluation;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
@@ -357,6 +358,54 @@ final class GradebookCategoryCharacterizationTest extends KernelTestCase
         $this->assertSame('weighted_average', $row['calculation_mode']);
     }
 
+    public function testAddCreatesGradeModelChildrenInTheParentCourse(): void
+    {
+        $this->conn->insert('grade_model', ['title' => 'gc_model']);
+        $modelId = (int) $this->conn->lastInsertId();
+
+        try {
+            foreach ([['TA', 'Assignments', '25'], ['FE', 'Final exam', '75']] as [$acronym, $title, $percentage]) {
+                $this->conn->insert('grade_components', [
+                    'grade_model_id' => $modelId,
+                    'acronym' => $acronym,
+                    'title' => $title,
+                    'percentage' => $percentage,
+                ]);
+            }
+
+            $category = new Category();
+            $category->set_name('gc_model_root');
+            $category->set_user_id(1);
+            $category->setCourseId(2);
+            $category->set_parent_id(0);
+            $category->set_session_id(0);
+            $category->set_weight(80);
+            $category->set_grade_model_id($modelId);
+            $id = $category->add();
+
+            $this->assertGreaterThan(0, $id);
+            $children = $this->conn->fetchAllAssociative(
+                'SELECT * FROM gradebook_category WHERE parent_id = ? ORDER BY title',
+                [$id]
+            );
+            $this->assertCount(2, $children);
+            $this->assertSame(['FE', 'TA'], array_column($children, 'title'));
+            $this->assertSame(['Final exam', 'Assignments'], array_column($children, 'description'));
+            $this->assertEquals(60, $children[0]['weight']);
+            $this->assertEquals(20, $children[1]['weight']);
+            foreach ($children as $child) {
+                $this->assertSame(2, (int) $child['c_id']);
+                $this->assertSame(1, (int) $child['user_id']);
+                $this->assertNull($child['session_id']);
+                $this->assertNull($child['grade_model_id']);
+                $this->assertSame(0, (int) $child['visible']);
+            }
+        } finally {
+            Container::getEntityManager()->clear();
+            $this->conn->delete('grade_model', ['id' => $modelId]);
+        }
+    }
+
     public function testAddRefusesTheMinusOneNameAndANameWithoutUser(): void
     {
         $c = new Category();
@@ -448,6 +497,11 @@ final class GradebookCategoryCharacterizationTest extends KernelTestCase
 
     public function testShowMessageResourceDeleteWarnsOnlyForCategoriesFlaggedWithVisible3(): void
     {
+        if (!$this->conn->getDatabasePlatform() instanceof AbstractMySQLPlatform) {
+            // gradebook_category.visible is mapped as a boolean but holds 3 for a deleted resource: only the TINYINT(1)
+            // of MySQL keeps the 3. The mapping needs a smallint and a migration, which is not this test's.
+            self::markTestSkipped('gradebook_category.visible is a boolean off MySQL, which cannot hold a 3.');
+        }
         $this->assertSame('', Category::show_message_resource_delete(null));
         $this->assertSame('', Category::show_message_resource_delete(0));
         $before = Category::show_message_resource_delete(2);

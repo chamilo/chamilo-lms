@@ -1,38 +1,39 @@
 <template>
   <div class="space-y-4">
-    <h1 class="text-2xl font-bold text-gray-800">
+    <h1 class="text-2xl font-bold text-gray-90">
       {{ t("Restartable courses") }}
     </h1>
 
     <div
       v-for="item in list"
       :key="`${item.user.id}-${item.session.id}-${item.course.id}`"
-      class="p-4 bg-white rounded-xl shadow border flex justify-between items-center"
+      class="p-4 bg-white rounded-xl shadow border border-gray-25 flex justify-between items-center"
     >
       <div>
         <p class="text-base font-medium">
           <span class="font-semibold">{{ item.user.name }}</span>
-          &mdash; <span class="text-gray-700">{{ item.course.title }}</span> &mdash;
-          <span class="text-gray-500">{{ item.session.title }}</span>
+          &mdash; <span class="text-gray-90">{{ item.course.title }}</span> &mdash;
+          <span class="text-gray-90">{{ item.session.title }}</span>
         </p>
-        <p class="text-sm text-gray-400">{{ t("Ended") }}: {{ formatDate(item.session.endDate) }}</p>
+        <p class="text-sm text-gray-90">{{ t("Ended") }}: {{ formatDate(item.session.endDate) }}</p>
       </div>
 
-      <Button
-        class="p-button-sm p-button-outlined"
-        icon="mdi mdi-clock"
-        :label="t('Extend one week')"
+      <BaseButton
         :disabled="actionLoading"
+        :label="t('Extend one week')"
+        icon="clock"
+        size="small"
+        type="secondary"
         @click="extend(item)"
       />
     </div>
 
     <div class="flex justify-center mt-4">
-      <Button
+      <BaseButton
         v-if="!loading && hasMore"
-        class="p-button-text"
-        icon="mdi mdi-chevron-down"
         :label="t('Load more')"
+        icon="arrow-down"
+        type="primary-text"
         @click="loadMore"
       />
     </div>
@@ -42,7 +43,7 @@
 <script setup>
 import { ref, onMounted } from "vue"
 import { useI18n } from "vue-i18n"
-import Button from "primevue/button"
+import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import courseService from "../../services/courseService"
 import { useNotification } from "../../composables/notification"
 

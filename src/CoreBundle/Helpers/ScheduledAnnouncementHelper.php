@@ -21,7 +21,6 @@ use ExtraField;
 use ExtraFieldValue;
 use Security;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Tracking;
 
 use const ENT_QUOTES;
 use const ENT_SUBSTITUTE;
@@ -35,7 +34,8 @@ class ScheduledAnnouncementHelper
         private readonly SettingsManager $settingsManager,
         private readonly SessionRepository $sessionRepository,
         private readonly MessageHelper $messageHelper,
-        private readonly TranslatorInterface $translator
+        private readonly TranslatorInterface $translator,
+        private readonly TrackingStatsHelper $trackingStatsHelper,
     ) {}
 
     /**
@@ -364,9 +364,9 @@ class ScheduledAnnouncementHelper
     private function getUserProgress(int $userId, $courseInfo, Session $session): string
     {
         if (!empty($courseInfo) && $session) {
-            $progress = Tracking::get_avg_student_progress($userId, api_get_course_entity($courseInfo['real_id']), [], $session);
+            $progress = $this->trackingStatsHelper->getUserVisibleLpProgress($userId, $this->em->find(Course::class, $courseInfo['real_id']), $session);
 
-            return is_numeric($progress) ? $progress.'%' : '0%';
+            return ($progress ?? 0).'%';
         }
 
         return '0%';

@@ -1,53 +1,10 @@
 <?php
 
+declare(strict_types=1);
+
 /* For licensing terms, see /license.txt */
 
-/**
- * @author Julio Montoya <gugli100@gmail.com>
- */
-$cidReset = true;
-require_once __DIR__.'/../inc/global.inc.php';
+// Deprecated file left here to redirect old links to my classes in Vue. Should be removed before the next major version.
+header('Location: /my-classes?'.http_build_query(array_intersect_key($_GET, ['id' => 0])));
 
-api_block_anonymous_users();
-
-$this_section = SECTION_COURSES;
-
-$interbreadcrumb[] = ['url' => 'classes.php', 'name' => get_lang('Classes')];
-if (isset($_GET['id'])) {
-    $interbreadcrumb[] = ['url' => '#', 'name' => get_lang('Groups')];
-}
-
-$content = '';
-
-$usergroup = new UserGroupModel();
-$usergroup_list = $usergroup->get_usergroup_by_user(api_get_user_id());
-if (!empty($usergroup_list)) {
-    $content .= Display::tag('h1', get_lang('My classes'));
-    foreach ($usergroup_list as $group_id) {
-        if (isset($_GET['id']) && $_GET['id'] != $group_id) {
-            continue;
-        }
-        $data = $usergroup->get($group_id);
-        $content .= Display::tag('h2', $data['name']);
-        $content .= Display::div($data['description']);
-    }
-} else {
-    if (api_is_platform_admin()) {
-        Display::addFlash(
-            Display::return_message(
-                Display::url(
-                    get_lang('Add classes'),
-                    api_get_path(WEB_CODE_PATH).'admin/usergroups.php?action=add'
-                ),
-                'normal',
-                false
-            )
-        );
-    }
-}
-
-Display::display_header('', 'Classes');
-
-echo $content;
-
-Display::display_footer();
+exit;

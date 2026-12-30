@@ -1,0 +1,26 @@
+name: Label pull requests 🏷️
+
+on:
+    # Needed to label pull requests that come from forks. It has write access, so never check out or run the code of the
+    # pull request here. GitHub always uses the version of this file in master, whatever the target branch.
+    pull_request_target:
+        types: [opened, synchronize, reopened, edited]
+
+permissions:
+    contents: read
+    pull-requests: write
+
+jobs:
+    label:
+        if: github.repository == 'chamilo/chamilo-lms'
+        runs-on: ubuntu-latest
+        steps:
+            - name: Label by target branch
+              uses: actions/labeler@v7
+              with:
+                  sync-labels: true
+
+            - name: Label by changed files
+              uses: actions/labeler@v7
+              with:
+                  configuration-path: .github/labeler-files.yml

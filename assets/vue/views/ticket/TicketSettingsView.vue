@@ -1,39 +1,24 @@
 <template>
   <section class="space-y-4">
-    <BaseToolbar>
-      <template #start>
-        <div class="flex flex-wrap items-center gap-2">
-          <BaseButton
-            icon="back"
-            :label="t('Tickets')"
-            only-icon
-            size="normal"
-            :route="{ name: 'TicketList', query: listQuery }"
-            type="primary"
-          />
-          <BaseButton
-            v-if="canAddItem"
-            id="ticket-settings-add"
-            icon="plus"
-            :label="addLabel"
-            only-icon
-            size="normal"
-            type="success"
-            @click="openCreateDialog"
-          />
-        </div>
-      </template>
-    </BaseToolbar>
+    <SectionHeader :title="t('Settings')">
+      <BaseButton
+        icon="back"
+        :label="t('Tickets')"
+        only-icon
+        :route="{ name: 'TicketList', query: listQuery }"
+        type="tertiary-alternative-text"
+      />
+      <BaseButton
+        v-if="canAddItem"
+        id="ticket-settings-add"
+        icon="plus"
+        :label="addLabel"
+        type="success"
+        @click="openCreateDialog"
+      />
+    </SectionHeader>
 
-    <div
-      v-if="errorMessage"
-      class="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-      role="alert"
-    >
-      {{ errorMessage }}
-    </div>
-
-    <div class="flex flex-wrap gap-2 rounded-xl border border-gray-20 bg-white p-4 shadow-sm">
+    <div class="flex flex-wrap gap-2">
       <BaseButton
         v-for="sectionOption in sectionOptions"
         :key="sectionOption.value"
@@ -44,10 +29,7 @@
       />
     </div>
 
-    <div
-      v-if="section === 'categories'"
-      class="rounded-xl border border-gray-20 bg-white p-4 shadow-sm"
-    >
+    <div v-if="section === 'categories'">
       <BaseSelect
         id="ticket-settings-project"
         v-model="selectedProjectId"
@@ -73,7 +55,7 @@
       />
       <Column :header="t('Description')">
         <template #body="{ data }">
-          <div class="max-w-2xl break-words text-sm text-gray-700">
+          <div class="max-w-2xl break-words text-body-2 text-gray-90">
             {{ plainText(data.description) || "-" }}
           </div>
         </template>
@@ -190,12 +172,6 @@
       </div>
       <template #footer>
         <BaseButton
-          icon="close"
-          :label="t('Cancel')"
-          type="tertiary-alternative"
-          @click="isEditDialogVisible = false"
-        />
-        <BaseButton
           id="ticket-settings-save"
           icon="save"
           :is-loading="isSaving"
@@ -221,12 +197,6 @@
       />
       <template #footer>
         <BaseButton
-          icon="close"
-          :label="t('Cancel')"
-          type="tertiary-alternative"
-          @click="isUsersDialogVisible = false"
-        />
-        <BaseButton
           id="ticket-settings-users-save"
           icon="save"
           :is-loading="isSaving"
@@ -250,7 +220,7 @@ import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue"
-import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
 import { useConfirmation } from "../../composables/useConfirmation"
 import { useNotification } from "../../composables/notification"
 import ticketService from "../../services/ticketService"
@@ -272,7 +242,6 @@ const priorities = ref([])
 const allowCategoryEdition = ref(false)
 const isLoading = ref(false)
 const isSaving = ref(false)
-const errorMessage = ref("")
 const isEditDialogVisible = ref(false)
 const isUsersDialogVisible = ref(false)
 const editingItem = ref(null)
@@ -326,7 +295,6 @@ onMounted(loadConfiguration)
 
 async function loadConfiguration() {
   isLoading.value = true
-  errorMessage.value = ""
   try {
     const response = await ticketService.getAdminConfiguration({ projectId: selectedProjectId.value || undefined })
     projects.value = response.projects || []
@@ -338,7 +306,7 @@ async function loadConfiguration() {
     syncRoute()
   } catch (error) {
     console.error("[TicketSettings] Failed to load configuration", error)
-    errorMessage.value = getErrorMessage(error)
+    showErrorNotification(getErrorMessage(error))
   } finally {
     isLoading.value = false
   }

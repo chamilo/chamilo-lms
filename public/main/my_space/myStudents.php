@@ -2,7 +2,10 @@
 
 /* For licensing terms, see /license.txt */
 
+use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Message;
+use Chamilo\CoreBundle\Entity\Session as SessionEntity;
+use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\Usergroup;
 use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Enums\ObjectIcon;
@@ -15,7 +18,7 @@ use Chamilo\CoreBundle\Event\MyStudentsQuizTrackingEvent;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CourseBundle\Entity\CLpCategory;
 use Chamilo\CourseBundle\Entity\CQuiz;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
+use Chamilo\CourseBundle\Entity\CAssignment;
 use ChamiloSession as Session;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 
@@ -46,7 +49,7 @@ $currentUrl = api_get_self().'?student='.$studentId.'&course='.$courseCode.'&sid
     .'&origin='.$origin.'&details='.$details.'&cid='.$courseId;
 $allowMessages = ('true' === api_get_setting('message.private_messages_about_user'));
 $workingTime = api_get_setting('work.considered_working_time');
-$workingTimeEdit = api_get_setting('workflows.allow_working_time_edition');
+$workingTimeEdit = 'true' === api_get_setting('workflows.allow_working_time_edition');
 
 $allowToQualify = api_is_allowed_to_edit(null, true) ||
     api_is_course_tutor() ||
@@ -55,45 +58,202 @@ $allowToQualify = api_is_allowed_to_edit(null, true) ||
     api_is_student_boss();
 
 // Access to a student's tracking is granted on two levels:
-// 1) Wide scope: platform/session admins, HR managers (DRH) and student bosses
-//    may view any student's tracking data.
-// 2) Teachers, coaches and course tutors may only view a student they have a
-//    real relationship with: a shared course (as teacher), a shared session (as
-//    coach), or a course they tutor where the student is enrolled. This closes
-//    the hole where any teacher could read any student's data regardless of
-//    enrollment.
-$hasWideTrackingScope =
-    api_is_platform_admin(true, true) ||
-    api_is_session_admin() ||
-    api_is_hrm() ||
-    api_is_student_boss();
+// 1) Global admin: may view any student's tracking data unconditionally.
+// 2) Every other role -- teachers, coaches, course tutors, session admins, HR
+//    managers (DRH) and student bosses -- may only view a student they have an
+//    actual relationship with. This closes the hole where a session admin, HRM
+//    user or student boss could read any student's data just by changing the
+//    student GET parameter.
+//
+// A relationship to the student alone is not enough once this request names a
+// specific course (cid) and/or session (sid): the actor must manage THAT course
+// or session specifically (not merely some other one of the student's), AND the
+// student must actually be enrolled in it -- otherwise a session admin managing
+// session A, a teacher of an unrelated course, or an HRM following a different
+// session of the same student, could reach session B's or an unrelated course's
+// data of that same student just by changing cid/sid. $isAuthorizedForScope()
+// below is the single rule every scope-specific gate on this page composes (the
+// tracking gate itself, $canEditWorkingTime, and $isAuthorizedForSession for
+// session_to_export, a parameter independent of the ambient sid checked here).
+$isGlobalAdmin = api_is_platform_admin();
+$actorId = api_get_user_id();
+$actorUser = api_get_user_entity();
+// api_is_student_boss() alone only checks the actor HAS the role platform-wide, not that they are boss of
+// THIS SPECIFIC student -- computed once here and reused everywhere a boss bypass is granted below.
+$isBossOfStudent = api_is_student_boss()
+    && in_array($actorId, array_column(UserManager::getStudentBossList($studentId), 'boss_id'), true);
+
+/**
+ * Whether the actor holds a genuinely session-WIDE role on $targetSessionId: general coach, session admin, or
+ * HRM following the session. A course-coach relation is deliberately excluded here -- it is scoped to ONE
+ * course within the session, not the whole session, so it must never grant session-wide authorization (e.g.
+ * every course of the session through export_to_pdf); it is authorized per course instead, through
+ * $actorManagesCourse()'s own coach check.
+ */
+$actorManagesSession = static function (int $targetSessionId) use ($actorUser): bool {
+    if (empty($targetSessionId) || !($actorUser instanceof User)) {
+        return false;
+    }
+    $targetSession = api_get_session_entity($targetSessionId);
+    if (null === $targetSession) {
+        return false;
+    }
+
+    return $targetSession->hasUserInSession($actorUser, SessionEntity::GENERAL_COACH)
+        || (api_is_session_admin() && $targetSession->hasUserInSession($actorUser, SessionEntity::SESSION_ADMIN))
+        || (api_is_hrm() && $targetSession->hasUserAsHrManager($actorUser));
+};
+
+/**
+ * Whether $targetCourse actually belongs to $targetSessionId -- a prerequisite everywhere both a course and a
+ * session are named by the request, so a relation to EITHER one alone (e.g. a course shared with a session the
+ * actor does not manage) can never satisfy a check meant to be scoped to the two of them together.
+ */
+$courseBelongsToSession = static function (Course $targetCourse, int $targetSessionId): bool {
+    if (empty($targetSessionId)) {
+        return true;
+    }
+    $targetSession = api_get_session_entity($targetSessionId);
+
+    return null !== $targetSession && $targetSession->hasCourse($targetCourse);
+};
+
+/**
+ * Whether the actor manages course $targetCourse specifically: teacher, tutor, the coach of $targetSessionId
+ * (when one is named), or, for HRM/session admin, a relation that covers THIS course specifically. When a
+ * session IS named, that relation must be $actorManagesSession() for THAT SPECIFIC session (so managing the
+ * course only through a DIFFERENT session of theirs is never enough); when none is named, only a DIRECT HRM
+ * course subscription counts -- a session admin has no course-level relation of their own, and an HRM relation
+ * that only comes from managing some OTHER session containing this course must not apply here, since no
+ * session was named to check it against. Never "any course the actor happens to manage elsewhere".
+ */
+$actorManagesCourse = static function (Course $targetCourse, int $targetSessionId) use (
+    $actorId,
+    $actorManagesSession,
+    $courseBelongsToSession
+): bool {
+    if (!$courseBelongsToSession($targetCourse, $targetSessionId)) {
+        return false;
+    }
+
+    if (CourseManager::isCourseTeacher($actorId, $targetCourse->getId())
+        || 1 === (int) CourseManager::get_tutor_in_course_status($actorId, $targetCourse->getId())
+    ) {
+        return true;
+    }
+
+    if (!empty($targetSessionId)) {
+        return api_is_coach($targetSessionId, $targetCourse->getId())
+            || ((api_is_hrm() || api_is_session_admin()) && $actorManagesSession($targetSessionId));
+    }
+
+    return api_is_hrm()
+        && CourseManager::isUserSubscribedInCourseAsHrm($actorId, ['real_id' => $targetCourse->getId()]);
+};
+
+/**
+ * Whether $targetStudentId is actually enrolled in $targetCourse (within $targetSessionId, when one is also
+ * named) -- required alongside $actorManagesCourse so managing the course is never enough on its own: the
+ * course must genuinely be the student's, in that same session, not just a course the actor also manages. When
+ * a session IS named, this requires the EXACT (session, course, user) subscription row -- not merely "the
+ * student is subscribed to this course somewhere" (is_user_subscribed_in_course() checks the base-course
+ * enrollment table first, with no session filter at all, so it would otherwise accept a base-course enrollment
+ * that has nothing to do with the named session).
+ */
+$studentIsInCourse = static function (Course $targetCourse, int $targetSessionId, int $targetStudentId): bool {
+    if (empty($targetSessionId)) {
+        return CourseManager::is_user_subscribed_in_course($targetStudentId, $targetCourse->getCode(), false, 0);
+    }
+
+    foreach (SessionManager::getCourseSubscriptionsOfUser($targetStudentId) as $subscription) {
+        if ($targetSessionId === (int) $subscription['session_id']
+            && $targetCourse->getId() === (int) $subscription['c_id']
+        ) {
+            return true;
+        }
+    }
+
+    return false;
+};
+
+/**
+ * Whether $targetStudentId is enrolled in session $targetSessionId (any of its courses).
+ */
+$studentIsInSession = static function (int $targetSessionId, int $targetStudentId): bool {
+    return in_array(
+        $targetSessionId,
+        array_column(SessionManager::getCourseSubscriptionsOfUser($targetStudentId), 'session_id'),
+        true
+    );
+};
+
+/**
+ * The single authorization rule every scope-specific gate on this page composes: for a course named by the
+ * request, the actor must manage THAT course and the student must be enrolled in it; for a session named
+ * without a course, the actor must manage THAT session and the student must be enrolled in it. A relationship
+ * to the student through a DIFFERENT course/session is never enough once a specific one is named.
+ */
+$isAuthorizedForScope = static function (?Course $targetCourse, int $targetSessionId, int $targetStudentId) use (
+    $isGlobalAdmin,
+    $actorManagesCourse,
+    $actorManagesSession,
+    $studentIsInCourse,
+    $studentIsInSession
+): bool {
+    if ($isGlobalAdmin) {
+        return true;
+    }
+
+    if (null !== $targetCourse) {
+        return $actorManagesCourse($targetCourse, $targetSessionId)
+            && $studentIsInCourse($targetCourse, $targetSessionId, $targetStudentId);
+    }
+
+    if (!empty($targetSessionId)) {
+        return $actorManagesSession($targetSessionId) && $studentIsInSession($targetSessionId, $targetStudentId);
+    }
+
+    return false;
+};
 
 $tracksThisStudent = false;
-if (!$hasWideTrackingScope && !empty($studentId)) {
+if (!$isGlobalAdmin && !empty($studentId)) {
     $tracksThisStudent =
-        UserManager::isTeacherOfStudent(api_get_user_id(), $studentId)
-        || Tracking::is_allowed_to_coach_student(api_get_user_id(), $studentId);
+        $isBossOfStudent
+        || (null !== $course && $isAuthorizedForScope($course, $sessionId, $studentId))
+        || (null === $course && !empty($sessionId) && $isAuthorizedForScope(null, $sessionId, $studentId));
 
-    // A course tutor keeps access, but only to students enrolled in the course
-    // they tutor (not to any student, as the previous check allowed).
-    if (!$tracksThisStudent && null !== $course) {
-        $isCourseTutor = 1 === (int) CourseManager::get_tutor_in_course_status(
-            api_get_user_id(),
-            $course->getId()
-        );
-        $studentInCourse = CourseManager::is_user_subscribed_in_course(
-            $studentId,
-            $course->getCode(),
-            !empty($sessionId),
-            $sessionId
-        );
-        $tracksThisStudent = $isCourseTutor && $studentInCourse;
+    // No course/session named (e.g. the "My learners" list view): fall back to "has some relationship to the
+    // student at all" -- there is no specific scope to check it against here.
+    if (!$tracksThisStudent && null === $course && empty($sessionId)) {
+        $tracksThisStudent =
+            UserManager::isTeacherOfStudent($actorId, $studentId)
+            || Tracking::is_allowed_to_coach_student($actorId, $studentId)
+            || (api_is_hrm() && UserManager::is_user_followed_by_hrm($studentId, $actorId))
+            || (api_is_session_admin() && [] !== array_intersect(
+                array_column(SessionManager::getSessionsForAdmin($actorId), 'id'),
+                array_column(SessionManager::getCourseSubscriptionsOfUser($studentId), 'session_id')
+            ));
     }
 }
 
-if (empty($studentId) || (!$hasWideTrackingScope && !$tracksThisStudent)) {
+if (empty($studentId) || (!$isGlobalAdmin && !$tracksThisStudent)) {
     api_not_allowed(true);
 }
+
+/**
+ * Whether the actor's relationship to $studentId extends to session $id specifically. Used wherever a
+ * request names a session through a parameter other than the ambient sid already checked above (export_to_pdf
+ * and export_one_session_row's session_to_export), so a session admin/HRM cannot export a session of this
+ * same student they do not themselves manage/follow.
+ */
+$isAuthorizedForSession = static function (int $id) use ($isGlobalAdmin, $isAuthorizedForScope, $studentId): bool {
+    if ($isGlobalAdmin || empty($id)) {
+        return true;
+    }
+
+    return $isAuthorizedForScope(null, $id, $studentId);
+};
 
 $user = api_get_user_entity($studentId);
 if (null === $user) {
@@ -220,9 +380,18 @@ if (!empty($details)) {
     }
 }
 
+// The working time of a learner can only be changed in a course the actor manages AND the student is
+// actually enrolled in (reusing $isAuthorizedForScope, the same rule the tracking gate above applies). A
+// student boss has no course-management concept in this codebase (their whole relationship is to the
+// student, not to any course), so they are not given this bypass at all: there is no relationship check
+// that would mean anything for them here.
+$canEditWorkingTime = $workingTimeEdit
+    && null !== $course
+    && ($isGlobalAdmin || $isAuthorizedForScope($course, $sessionId, $studentId));
+
 switch ($action) {
     case 'add_work_time':
-        if (false === $workingTimeEdit) {
+        if (!$canEditWorkingTime || !Security::check_token('get')) {
             api_not_allowed(true);
         }
         $workingTime = $_GET['time'] ?? '';
@@ -233,7 +402,7 @@ switch ($action) {
         header('Location: '.$currentUrl);
         exit;
     case 'remove_work_time':
-        if (false === $workingTimeEdit) {
+        if (!$canEditWorkingTime || !Security::check_token('get')) {
             api_not_allowed(true);
         }
         $workingTime = $_GET['time'] ?? '';
@@ -246,6 +415,9 @@ switch ($action) {
         exit;
     case 'export_to_pdf':
         $sessionToExport = $sId = isset($_GET['session_to_export']) ? (int) $_GET['session_to_export'] : 0;
+        if (!$isAuthorizedForSession($sessionToExport)) {
+            api_not_allowed(true);
+        }
         $sessionInfo = api_get_session_info($sessionToExport);
         if (empty($sessionInfo)) {
             api_not_allowed(true);
@@ -434,6 +606,9 @@ switch ($action) {
         exit;
     case 'export_one_session_row':
         $sessionToExport = isset($_GET['session_to_export']) ? (int) $_GET['session_to_export'] : 0;
+        if (!$isAuthorizedForSession($sessionToExport)) {
+            api_not_allowed(true);
+        }
         $exportList = Session::read('export_course_list');
 
         if (isset($exportList[$sessionToExport])) {
@@ -689,49 +864,70 @@ switch ($action) {
 
 $courses_in_session = [];
 // See #4676
-$drh_can_access_all_courses = false;
-if (api_is_hrm() || api_is_platform_admin() || api_is_student_boss() || api_is_session_admin()) {
-    $drh_can_access_all_courses = true;
-}
+// A student boss has no course-management concept at all (their relationship is to the whole student), so
+// once the per-student gate above confirmed ($isBossOfStudent) they are boss of THIS student, there is nothing
+// left to scope per-course for them. HRM/session admin are deliberately excluded from this bypass: their
+// relationship to a student can be scoped to one session/course and not another, so they must go through the
+// $courses/$courses_in_session_by_coach filtering built below instead of seeing every course unconditionally.
+$drh_can_access_all_courses = $isGlobalAdmin || $isBossOfStudent;
 
-$courses = CourseManager::get_course_list_of_user_as_course_admin(api_get_user_id());
+// Course id lists below are built as plain, strictly-typed-int arrays (not keyed by course id): the lookup
+// against them uses in_array(..., true), not isset(), which would otherwise test an ARRAY INDEX rather than a
+// course id.
+$courses = array_map(
+    'intval',
+    array_column(CourseManager::get_course_list_of_user_as_course_admin($actorId), 'id')
+);
+// Keyed by session id, each value the plain int[] of course ids the actor is SPECIFICALLY
+// authorized for within that session -- never "the actor manages some course in this session, so
+// every course of it is fair game". The two branches below merge into the same session's list
+// (array_unique+array_merge, never an overwrite): a session admin/HRM who is ALSO listed as
+// coach of one course of a session they manage must keep the broader session-admin visibility
+// they are separately entitled to, not lose it to the narrower coach branch running after.
 $courses_in_session_by_coach = [];
-$sessions_coached_by_user = Tracking::get_sessions_coached_by_user(api_get_user_id());
+$sessions_coached_by_user = Tracking::get_sessions_coached_by_user($actorId);
 
-// DRH or session admin
+// DRH or session admin: every course of each session they manage.
 if (api_is_session_admin() || api_is_hrm()) {
-    $courses = CourseManager::get_courses_followed_by_hrm(api_get_user_id());
-    if (!empty($courses)) {
-        $courses = array_column($courses, 'real_id');
-    }
-    $session_by_session_admin = SessionManager::get_sessions_followed_by_hrm(api_get_user_id());
+    $courses = array_map('intval', array_column(CourseManager::get_courses_followed_by_hrm($actorId), 'real_id'));
+    $session_by_session_admin = SessionManager::get_sessions_followed_by_hrm($actorId);
 
     if (!empty($session_by_session_admin)) {
         foreach ($session_by_session_admin as $session_coached_by_user) {
-            $courses_followed_by_coach = Tracking::get_courses_list_from_session(
-                $session_coached_by_user['id']
+            $sid = (int) $session_coached_by_user['id'];
+            $courseIdsOfSession = array_map(
+                static fn (array $row): int => (int) $row['c_id'],
+                Tracking::get_courses_list_from_session($sid)
             );
-            $courses_in_session_by_coach[$session_coached_by_user['id']] = $courses_followed_by_coach;
+            $courses_in_session_by_coach[$sid] = array_values(array_unique(
+                array_merge($courses_in_session_by_coach[$sid] ?? [], $courseIdsOfSession)
+            ));
         }
     }
 }
 
-// Teacher or admin
+// Teacher or admin: only the SPECIFIC course(s) the actor coaches within each session --
+// get_courses_followed_by_coach() returns course CODES, normalized here to course ids so they
+// compare correctly against $row['c_id'] below.
 if (!empty($sessions_coached_by_user)) {
     foreach ($sessions_coached_by_user as $session_coached_by_user) {
         $sid = (int) $session_coached_by_user['id'];
-        $courses_followed_by_coach = Tracking::get_courses_followed_by_coach(api_get_user_id(), $sid);
-        $courses_in_session_by_coach[$sid] = $courses_followed_by_coach;
+        $courseIdsFollowedByCoach = [];
+        foreach (Tracking::get_courses_followed_by_coach($actorId, $sid) as $courseCode) {
+            $courseInfo = api_get_course_info($courseCode);
+            if (!empty($courseInfo['real_id'])) {
+                $courseIdsFollowedByCoach[] = (int) $courseInfo['real_id'];
+            }
+        }
+        $courses_in_session_by_coach[$sid] = array_values(array_unique(
+            array_merge($courses_in_session_by_coach[$sid] ?? [], $courseIdsFollowedByCoach)
+        ));
     }
 }
 
 foreach (CourseManager::getCourseIdsOfUserExceptHrm((int) $studentId) as $courseIdOfUser) {
-    if ($drh_can_access_all_courses) {
+    if ($drh_can_access_all_courses || in_array($courseIdOfUser, $courses, true)) {
         $courses_in_session[0][] = $courseIdOfUser;
-    } else {
-        if (isset($courses[$courseIdOfUser])) {
-            $courses_in_session[0][] = $courseIdOfUser;
-        }
     }
 }
 
@@ -739,15 +935,14 @@ foreach (CourseManager::getCourseIdsOfUserExceptHrm((int) $studentId) as $course
 $tmp_sessions = [];
 foreach (SessionManager::getCourseSubscriptionsOfUser((int) $studentId) as $row) {
     $tmp_sessions[] = $row['session_id'];
-    if ($drh_can_access_all_courses) {
-        if (in_array($row['session_id'], $tmp_sessions)) {
+    if (in_array($row['session_id'], $tmp_sessions)) {
+        // $drh_can_access_all_courses aside, the actor must be authorized for THIS SPECIFIC
+        // course of the session, not merely for some other course of the same session (the
+        // previous isset() check here only proved the latter).
+        $isAuthorizedForThisCourseOfTheSession = $drh_can_access_all_courses
+            || in_array((int) $row['c_id'], $courses_in_session_by_coach[$row['session_id']] ?? [], true);
+        if ($isAuthorizedForThisCourseOfTheSession) {
             $courses_in_session[$row['session_id']][] = $row['c_id'];
-        }
-    } else {
-        if (isset($courses_in_session_by_coach[$row['session_id']])) {
-            if (in_array($row['session_id'], $tmp_sessions)) {
-                $courses_in_session[$row['session_id']][] = $row['c_id'];
-            }
         }
     }
 }
@@ -1211,7 +1406,7 @@ $tpl = new Template(
 
 if (null !== $course) {
     $session = api_get_session_entity($sessionId);
-    $nb_assignments = Container::getStudentPublicationRepository()->countUserPublications(
+    $nb_assignments = Container::getAssignmentRepository()->countUserPublications(
         $user,
         $course,
         $session
@@ -2252,13 +2447,13 @@ if (empty($details)) {
                     <tbody>
     ';
 
-    $repo = Container::getStudentPublicationRepository();
-    $works = $repo->getStudentPublicationByUser($user, $course, $session);
+    $repo = Container::getAssignmentRepository();
+    $works = $repo->getAssignmentByUser($user, $course, $session);
 
     foreach ($works as $workData) {
-        /** @var CStudentPublication $work */
+        /** @var CAssignment $work */
         $work = $workData['work'];
-        /** @var CStudentPublication[] $results */
+        /** @var CAssignment[] $results */
         $results = $workData['results'];
         $showOnce = true;
         $key = 1;
@@ -2295,16 +2490,18 @@ if (empty($details)) {
                     $time = $field->getValue();
                     echo '<td class="text-center">';
                     echo $time;
-                    if ($workingTimeEdit && $showOnce) {
+                    if ($canEditWorkingTime && $showOnce) {
                         $showOnce = false;
                         echo '&nbsp;'.Display::url(
                                 get_lang('Add time'),
                                 $currentUrl.'&action=add_work_time&time='.$time.'&work_id='.$work->getIid()
+                                .'&sec_token='.$token
                             );
 
                         echo '&nbsp;'.Display::url(
                                 get_lang('Remove time'),
                                 $currentUrl.'&action=remove_work_time&time='.$time.'&work_id='.$work->getIid()
+                                .'&sec_token='.$token
                             );
                     }
                     echo '</td>';
@@ -2411,7 +2608,7 @@ if ($allow && (api_is_hrm() || api_is_platform_admin())) {
         $followedUserId = $userFollowed['user_id'];
         $url = api_get_path(WEB_CODE_PATH).'tracking/messages.php?from_user='.$studentId.'&to_user='.$followedUserId;
         $link = Display::url(
-            $userFollowed['complete_name'],
+            htmlspecialchars((string) $userFollowed['complete_name'], ENT_QUOTES, 'UTF-8'),
             $url
         );
         $table->setCellContents($row, $column, $link);

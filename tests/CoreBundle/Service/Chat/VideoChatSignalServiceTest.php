@@ -53,6 +53,40 @@ final class VideoChatSignalServiceTest extends TestCase
         self::assertSame([], $service->pull(20));
     }
 
+    public function testCheckingForAnOfferDoesNotCreateAnEmptyQueue(): void
+    {
+        $service = new VideoChatSignalService($this->cacheDir);
+
+        self::assertFalse($service->hasPendingOffer(20));
+        self::assertDirectoryDoesNotExist($this->cacheDir);
+    }
+
+    public function testIncomingOfferCanBeDetectedWithoutConsumingSignals(): void
+    {
+        $service = new VideoChatSignalService($this->cacheDir);
+        $ice = ['type' => 'ice', 'timestamp' => time()];
+        $offer = ['type' => 'offer', 'timestamp' => time()];
+        $service->push(20, $ice);
+        $service->push(20, $offer);
+
+        self::assertFalse($service->hasPendingOffer(21));
+        self::assertTrue($service->hasPendingOffer(20));
+        self::assertTrue($service->hasPendingOffer(20));
+        self::assertSame([$ice, $offer], $service->pull(20));
+        self::assertFalse($service->hasPendingOffer(20));
+    }
+
+    public function testExpiredOffersAndNonOfferSignalsDoNotWakeIdlePolling(): void
+    {
+        $service = new VideoChatSignalService($this->cacheDir);
+        $service->push(20, ['type' => 'offer', 'timestamp' => time() - 300]);
+        $ice = ['type' => 'ice', 'timestamp' => time()];
+        $service->push(20, $ice);
+
+        self::assertFalse($service->hasPendingOffer(20));
+        self::assertSame([$ice], $service->pull(20));
+    }
+
     private function removeDirectory(string $directory): void
     {
         if (!is_dir($directory)) {

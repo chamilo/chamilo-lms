@@ -1,55 +1,36 @@
 <template>
   <div class="space-y-6 cm-copy-course">
-    <!-- Stepper -->
-    <div class="flex items-center gap-3">
-      <Step
-        :current="step"
-        :index="1"
-        :label="t('Select source course')"
-      />
-      <Line />
-      <Step
-        :current="step"
-        :index="2"
-        :label="t('Options')"
-      />
-      <Line />
-      <Step
-        :current="step"
-        :index="3"
-        :label="t('Select items')"
-      />
-      <Line />
-      <Step
-        :current="step"
-        :index="4"
-        :label="t('Copy course')"
-      />
-    </div>
+    <MaintenanceSteps
+      :current="step"
+      :steps="[t('Select source course'), t('Options'), t('Select items'), t('Copy course')]"
+    />
 
-    <CMAlert
+    <BaseMessage
       v-if="error"
-      :text="error"
-      type="error"
-    />
-    <CMAlert
+      type="danger"
+    >
+      {{ error }}
+    </BaseMessage>
+    <BaseMessage
       v-if="notice"
-      :text="notice"
       type="success"
-    />
+    >
+      {{ notice }}
+    </BaseMessage>
 
     <!-- STEP 1: Source + options -->
     <section
       v-if="step === 1"
       class="grid grid-cols-1 gap-4 lg:grid-cols-2"
     >
-      <div class="rounded-lg border border-gray-25 p-4">
-        <h3 class="mb-3 text-sm font-semibold text-gray-90">{{ t("Source") }}</h3>
+      <div>
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Source')"
+          size="4"
+        />
 
-        <div
-          v-if="useUnifiedPicker"
-          class="space-y-2"
-        >
+        <div>
           <BaseSearchSelect
             v-model="sourceCourseId"
             :clearable="true"
@@ -62,85 +43,32 @@
             input-id="copycourse-source"
           />
         </div>
-
-        <div
-          v-else
-          class="space-y-2"
-        >
-          <label class="mb-1 block text-xs font-medium text-gray-60">
-            {{ t("Course to copy from") }}
-          </label>
-
-          <div class="relative">
-            <input
-              v-model.trim="courseQuery"
-              :placeholder="t('Search by code or title...')"
-              class="w-full rounded border border-gray-25 p-2 pe-8 text-sm"
-              type="text"
-            />
-            <button
-              v-if="courseQuery"
-              :aria-label="t('Clear search')"
-              class="absolute end-2 top-1/2 -translate-y-1/2 text-gray-50 hover:text-gray-90"
-              @click="courseQuery = ''"
-            >
-              <i class="mdi mdi-close"></i>
-            </button>
-          </div>
-
-          <select
-            v-model="sourceCourseId"
-            class="w-full rounded border border-gray-25 p-2 text-sm"
-          >
-            <option :value="''">{{ t("Select a course") }}</option>
-            <option
-              v-for="c in filteredCourses"
-              :key="c.id"
-              :value="c.id"
-            >
-              {{ c.code }} — {{ c.title }}
-            </option>
-          </select>
-
-          <p
-            v-if="!filteredCourses.length"
-            class="text-xs text-gray-50"
-          >
-            {{ t("No courses match your search.") }}
-          </p>
-        </div>
       </div>
 
-      <div class="rounded-lg border border-gray-25 p-4">
-        <h3 class="mb-3 text-sm font-semibold text-gray-90">{{ t("Copy options") }}</h3>
+      <div>
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Copy options')"
+          size="4"
+        />
 
         <div class="space-y-3">
-          <label class="flex items-center gap-2">
-            <input
-              v-model="copyOption"
-              type="radio"
-              name="copy_option"
-              value="full_copy"
-            />
-            <span class="text-sm text-gray-90">{{ t("Full copy") }}</span>
-          </label>
-          <label class="flex items-center gap-2">
-            <input
-              v-model="copyOption"
-              type="radio"
-              name="copy_option"
-              value="select_items"
-            />
-            <span class="text-sm text-gray-90">{{ t("Let me select learning objects") }}</span>
-          </label>
+          <BaseRadioButton
+            id="copy_option-full_copy"
+            v-model="copyOption"
+            :label="t('Full copy')"
+            name="copy_option"
+            value="full_copy"
+          />
+          <BaseRadioButton
+            id="copy_option-select_items"
+            v-model="copyOption"
+            :label="t('Let me select learning objects')"
+            name="copy_option"
+            value="select_items"
+          />
 
-          <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <BaseCheckbox
-              id="copy-include-users"
-              v-model="includeUsers"
-              name="include_users"
-              :label="t('Include users (enrollments)')"
-            />
+          <div class="mt-4">
             <BaseCheckbox
               id="copy-reset-dates"
               v-model="resetDates"
@@ -150,39 +78,31 @@
           </div>
 
           <div class="mt-4">
-            <p class="mb-2 text-sm font-medium text-gray-90">
+            <p class="mb-2 text-body-2 font-semibold text-gray-90">
               {{ t("When a file with the same name exists") }}
             </p>
             <div class="space-y-2">
-              <label class="flex items-center gap-2">
-                <input
-                  v-model.number="sameFileNameOption"
-                  :value="1"
-                  type="radio"
-                  name="same_file_name_option"
-                />
-                <span class="text-sm text-gray-90">{{ t("Skip same file name") }}</span>
-              </label>
-              <label class="flex items-center gap-2">
-                <input
-                  v-model.number="sameFileNameOption"
-                  :value="2"
-                  type="radio"
-                  name="same_file_name_option"
-                />
-                <span class="text-sm text-gray-90">
-                  {{ t("Rename file (eg file.pdf becomes file_1.pdf)") }}
-                </span>
-              </label>
-              <label class="flex items-center gap-2">
-                <input
-                  v-model.number="sameFileNameOption"
-                  :value="3"
-                  type="radio"
-                  name="same_file_name_option"
-                />
-                <span class="text-sm text-gray-90">{{ t("Overwrite file") }}</span>
-              </label>
+              <BaseRadioButton
+                id="same_file_name_option-1"
+                v-model="sameFileNameOption"
+                :label="t('Skip same file name')"
+                name="same_file_name_option"
+                :value="1"
+              />
+              <BaseRadioButton
+                id="same_file_name_option-2"
+                v-model="sameFileNameOption"
+                :label="t('Rename file (eg file.pdf becomes file_1.pdf)')"
+                name="same_file_name_option"
+                :value="2"
+              />
+              <BaseRadioButton
+                id="same_file_name_option-3"
+                v-model="sameFileNameOption"
+                :label="t('Overwrite file')"
+                name="same_file_name_option"
+                :value="3"
+              />
             </div>
           </div>
         </div>
@@ -211,19 +131,18 @@
       v-if="step === 2"
       class="space-y-4"
     >
-      <CMInfo :title="t('Ready to copy')">
-        <template #body>
-          <p class="text-sm text-gray-50">
-            {{
-              t("We will copy content from the selected course into this course. You can go back to change options.")
-            }}
-          </p>
-        </template>
-      </CMInfo>
+      <SectionHeader
+        :show-student-view-button="false"
+        :title="t('Ready to copy')"
+        size="3"
+      />
+      <p class="text-body-2 text-gray-90">
+        {{ t("We will copy content from the selected course into this course. You can go back to change options.") }}
+      </p>
       <div class="flex justify-between">
         <BaseButton
           :label="t('Back')"
-          icon="arrow-left"
+          icon="back"
           type="tertiary-alternative"
           :disabled="loading"
           @click="step = 1"
@@ -243,12 +162,13 @@
       v-if="step === 3"
       class="space-y-4"
     >
-      <CMAlert
+      <BaseMessage
         v-for="n in notices"
         :key="n"
-        :text="n"
         type="warning"
-      />
+      >
+        {{ n }}
+      </BaseMessage>
 
       <ResourceSelector
         v-model="selections"
@@ -260,7 +180,7 @@
       <div class="flex justify-between">
         <BaseButton
           :label="t('Back')"
-          icon="arrow-left"
+          icon="back"
           type="tertiary-alternative"
           :disabled="loading"
           @click="step = 1"
@@ -277,10 +197,14 @@
 
     <!-- STEP 4: Done -->
     <section v-if="step === 4">
-      <CMInfo :title="t('Copy completed')" />
+      <SectionHeader
+        :show-student-view-button="false"
+        :title="t('Copy completed')"
+        size="3"
+      />
     </section>
 
-    <CMLoader v-if="loading" />
+    <MaintenanceLoader v-if="loading" />
   </div>
 </template>
 
@@ -288,17 +212,22 @@
 import { computed, onMounted, ref, watch } from "vue"
 import { useRoute, useRouter } from "vue-router"
 import { useI18n } from "vue-i18n"
+import { useNotification } from "../../composables/notification"
 import svc from "../../services/courseMaintenance"
 import ResourceSelector from "../../components/coursemaintenance/ResourceSelector.vue"
 import BaseSearchSelect from "../../components/basecomponents/BaseSearchSelect.vue"
+import MaintenanceSteps from "../../components/coursemaintenance/MaintenanceSteps.vue"
+import MaintenanceLoader from "../../components/coursemaintenance/MaintenanceLoader.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
+import BaseRadioButton from "../../components/basecomponents/BaseRadioButton.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
 
 const { t } = useI18n()
+const { showWarningNotification } = useNotification()
 const route = useRoute()
 const router = useRouter()
-
-const useUnifiedPicker = ref(true)
 
 /* State */
 const node = ref(Number(route.params.node || 0))
@@ -310,9 +239,7 @@ const notice = ref("")
 /* step 1 */
 const courses = ref([]) // [{ id, code, title, ... }]
 const sourceCourseId = ref("") // string|number
-const courseQuery = ref("") // kept for legacy UI
 const copyOption = ref("full_copy") // 'full_copy' | 'select_items'
-const includeUsers = ref(false)
 const resetDates = ref(true)
 const sameFileNameOption = ref(2) // 1/2/3
 
@@ -338,7 +265,6 @@ async function bootstrap() {
     const data = await svc.getCopyOptions(node.value)
     courses.value = Array.isArray(data.courses) ? data.courses : []
     copyOption.value = data?.defaults?.copyOption || "full_copy"
-    includeUsers.value = !!data?.defaults?.includeUsers
     resetDates.value = data?.defaults?.resetDates ?? true
     sameFileNameOption.value =
       typeof data?.defaults?.sameFileNameOption !== "undefined" ? data.defaults.sameFileNameOption : 2
@@ -360,20 +286,10 @@ const courseOptions = computed(() =>
 )
 
 /* Filtering for course dropdown (kept intact) */
-const filteredCourses = computed(() => {
-  const q = courseQuery.value.trim().toLowerCase()
-  if (!q) return courses.value
-  return courses.value.filter(
-    (c) => (c.code || "").toLowerCase().includes(q) || (c.title || "").toLowerCase().includes(q),
-  )
-})
-
 /* Actions */
 function resetAll() {
   sourceCourseId.value = ""
-  courseQuery.value = ""
   copyOption.value = "full_copy"
-  includeUsers.value = false
   resetDates.value = true
   sameFileNameOption.value = 2
   selections.value = {}
@@ -413,7 +329,6 @@ async function doCopy() {
     const payload = {
       sourceCourseId: sourceCourseId.value,
       copyOption: copyOption.value,
-      includeUsers: !!includeUsers.value,
       resetDates: !!resetDates.value,
       sameFileNameOption: sameFileNameOption.value,
       resources: selections.value,
@@ -421,6 +336,24 @@ async function doCopy() {
 
     const res = await svc.copyFromCourse(node.value, payload)
     notice.value = res.message || t("Copy completed")
+    // The page redirects right away: a persistent toast is the only message the user will see.
+    if (res.failedTools?.length) {
+      showWarningNotification(t("Copy may be incomplete. Check the destination before retrying."), { persistent: true })
+    }
+    if (res.scormImportDisabled) {
+      showWarningNotification(
+        t(
+          "SCORM learning paths were not imported. To import them, enable SCORM import within course import in the learning path settings.",
+        ),
+        { persistent: true },
+      )
+    }
+    if (res.gradebookKept) {
+      showWarningNotification(
+        t("The assessments were not copied because the destination already has marks or certificates of its learners."),
+        { persistent: true },
+      )
+    }
     step.value = 4
 
     if (res.redirectUrl) {
@@ -442,82 +375,5 @@ async function doCopy() {
   } finally {
     loading.value = false
   }
-}
-</script>
-
-<script>
-/* Minimal inline helpers to match your UI kit */
-export default {
-  components: {
-    Step: {
-      name: "Step",
-      props: { index: Number, current: Number, label: String },
-      computed: {
-        state() {
-          if (this.index < this.current) return "done"
-          if (this.index === this.current) return "active"
-          return "todo"
-        },
-        ringClass() {
-          return {
-            done: "bg-support-1 border-gray-25 text-gray-90",
-            active: "bg-gray-10 border-gray-25 text-gray-90",
-            todo: "bg-gray-10 border-gray-25 text-gray-50",
-          }[this.state]
-        },
-        textClass() {
-          return { done: "text-gray-90", active: "text-gray-90", todo: "text-gray-50" }[this.state]
-        },
-        icon() {
-          return this.state === "done" ? "✓" : this.state === "active" ? "•" : "○"
-        },
-      },
-      template: `
-        <div class="flex items-center gap-2" :class="textClass">
-          <span class="h-6 w-6 rounded-full text-center text-xs leading-6 border" :class="ringClass">{{ icon }}</span>
-          <span class="text-sm font-medium">{{ label }}</span>
-        </div>
-      `,
-    },
-    Line: { name: "Line", template: `<div class="h-px flex-1 bg-gray-25"></div>` },
-    CMLoader: {
-      name: "CMLoader",
-      template: `
-        <div class="fixed inset-0 z-30 grid place-items-center bg-black/10">
-          <div class="flex items-center gap-3 rounded-lg bg-white px-4 py-3 shadow">
-            <span class="h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent"></span>
-            <span class="text-sm text-gray-90">Working…</span>
-          </div>
-        </div>
-      `,
-    },
-    CMAlert: {
-      name: "CMAlert",
-      props: { type: { type: String, default: "info" }, text: String },
-      computed: {
-        tone() {
-          return (
-            {
-              info: "bg-support-2 text-info border-gray-25",
-              success: "bg-support-2 text-success border-gray-25",
-              warning: "bg-support-6 text-warning border-gray-25",
-              error: "bg-support-6 text-danger border-gray-25",
-            }[this.type] || "bg-gray-10 text-gray-90 border-gray-25"
-          )
-        },
-      },
-      template: `<div class="rounded-md border px-3 py-2 text-sm" :class="tone">{{ text }}</div>`,
-    },
-    CMInfo: {
-      name: "CMInfo",
-      props: { title: String },
-      template: `
-        <div class="rounded-lg border border-gray-25 p-4">
-          <h3 class="mb-2 text-sm font-semibold text-gray-90">{{ title }}</h3>
-          <slot name="body"><p class="text-sm text-gray-50">—</p></slot>
-        </div>
-      `,
-    },
-  },
 }
 </script>

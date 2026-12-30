@@ -102,7 +102,7 @@
 
                                                         {% if templateId %}
                                                             <a href="#"
-                                                               class="text-info hover:text-info-dark show-template flex items-center gap-2"
+                                                               class="text-info hover:text-info show-template flex items-center gap-2"
                                                                data-template-id="{{ templateId }}"
                                                                title="{{ 'Show JSON Template'|trans }}">
                                                                 <i class="mdi mdi-information-outline text-info text-lg"></i>
@@ -182,7 +182,7 @@
                                                     {% endif %}
 
                                                     {% if field.vars.help is not empty %}
-                                                        <p class="text-gray-50 text-body-2 italic">{{ field.vars.help|raw }}</p>
+                                                        <p class="text-gray-90 text-body-2 italic">{{ field.vars.help|raw }}</p>
                                                     {% endif %}
 
                                                     {% if isUnsupported %}
@@ -216,7 +216,7 @@
         </div>
     </div>
 
-    <div id="jsonTemplateOverlay" class="fixed inset-0 bg-gray-90/50 hidden z-40"></div>
+    <div id="jsonTemplateOverlay" class="fixed inset-0 bg-overlay hidden z-40"></div>
 
     <div id="jsonTemplateModal" class="fixed inset-0 hidden z-50 flex items-center justify-center">
         <div class="bg-white rounded-lg border border-gray-50 shadow-2xl max-w-3xl w-full mx-4">

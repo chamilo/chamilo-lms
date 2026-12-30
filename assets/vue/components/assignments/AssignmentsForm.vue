@@ -1,10 +1,13 @@
 <template>
   <form @submit.prevent="onSubmit">
     <BaseInputText
+      id="assignment-title"
       v-model="v$.title.$model"
-      :error-text="v$.title.$errors.map((e) => e.$message).join('<br>')"
+      :error-text="v$.title.$errors[0]?.$message"
+      :form-submitted="v$.title.$error"
       :is-invalid="v$.title.$error"
       :label="t('Assignment name')"
+      name="title"
     />
 
     <BaseTinyEditor
@@ -38,7 +41,7 @@
           v-if="chkAssignmentByGroups && groupCategories.length > 1"
           id="assignment-group-category"
           v-model="assignment.groupCategoryWorkId"
-          :error-text="v$.groupCategoryWorkId.$errors.map((e) => e.$message).join('<br>')"
+          :message-text="v$.groupCategoryWorkId.$errors[0]?.$message"
           :is-invalid="v$.groupCategoryWorkId.$error"
           :label="t('Group category')"
           :options="groupCategories"
@@ -59,7 +62,7 @@
         <BaseSelect
           v-if="gradebookCategories.length > 1"
           v-model="assignment.gradebookId"
-          :error-text="v$.gradebookId.$errors.map((e) => e.$message).join('<br>')"
+          :message-text="v$.gradebookId.$errors[0]?.$message"
           :is-invalid="v$.gradebookId.$error"
           :label="t('Select assessment')"
           :options="gradebookCategories"
@@ -72,7 +75,7 @@
         <BaseInputNumber
           id="weight"
           v-model="assignment.weight"
-          :error-text="v$.weight.$errors.map((e) => e.$message).join('<br>')"
+          :error-text="v$.weight.$errors[0]?.$message"
           :is-invalid="v$.weight.$error"
           :label="t('Weight inside assessment')"
           :min="0"
@@ -91,7 +94,7 @@
         v-if="chkExpiresOn"
         id="expires_on"
         v-model="assignment.expiresOn"
-        :error-text="v$.expiresOn.$errors.map((e) => e.$message).join('<br>')"
+        :error-text="v$.expiresOn.$errors[0]?.$message"
         :is-invalid="v$.expiresOn.$error"
         :label="t('Posted sending deadline')"
         show-time
@@ -108,7 +111,7 @@
         v-if="chkEndsOn"
         id="ends_on"
         v-model="assignment.endsOn"
-        :error-text="v$.endsOn.$errors.map((e) => e.$message).join('<br>')"
+        :error-text="v$.endsOn.$errors[0]?.$message"
         :is-invalid="v$.endsOn.$error"
         :label="t('Ends at (completely closed)')"
         show-time
@@ -171,13 +174,13 @@
       </div>
     </BaseAdvancedSettingsButton>
 
-    <div class="flex justify-end space-x-2 mt-2">
+    <div class="mt-4 flex justify-end">
       <BaseButton
         :disabled="isFormLoading"
         :label="t('Save')"
         icon="save"
         is-submit
-        type="secondary"
+        type="success"
       />
     </div>
   </form>
@@ -201,6 +204,7 @@ import { useI18n } from "vue-i18n"
 import { useRoute } from "vue-router"
 import { RESOURCE_LINK_PUBLISHED } from "../../constants/entity/resourcelink"
 import { getCourseContext } from "../../utils/courseContext"
+import { useNotification } from "../../composables/notification"
 import gradebookService from "../../services/gradebookService"
 import courseGroupService from "../../services/courseGroupService"
 
@@ -218,6 +222,7 @@ const props = defineProps({
 const emit = defineEmits(["submit"])
 
 const { t } = useI18n()
+const { showErrorNotification } = useNotification()
 const route = useRoute()
 const { cid, sid, gid } = getCourseContext()
 
@@ -401,7 +406,7 @@ async function loadGroupAssignmentOptions() {
       assignment.groupCategoryWorkId = options[0].id
     }
   } catch (error) {
-    console.error("Error loading Assignment group categories:", error)
+    showErrorNotification(error)
     groupCategories.value = []
   }
 }
@@ -435,7 +440,7 @@ async function loadGradebookConfiguration() {
       assignment.gradebookId = rootCategoryId || null
     }
   } catch (error) {
-    console.error("Error loading assignment Gradebook configuration:", error)
+    showErrorNotification(error)
     gradebookCategories.value = []
     assignment.gradebookId = null
   }
@@ -465,25 +470,27 @@ function minDateByMinute(min) {
   )
 }
 
+const requiredField = helpers.withMessage(t("This field is required"), required)
+
 const rules = computed(() => {
-  const r = { title: { required, $autoDirty: true } }
+  const r = { title: { required: requiredField, $autoDirty: true } }
   if (showAdvancedSettings.value) {
     if (chkAddToGradebook.value) {
-      r.gradebookId = { required }
-      r.weight = { required }
+      r.gradebookId = { required: requiredField }
+      r.weight = { required: requiredField }
     }
     if (canConfigureGroupAssignment.value && chkAssignmentByGroups.value) {
-      r.groupCategoryWorkId = { required }
+      r.groupCategoryWorkId = { required: requiredField }
     }
     if (chkExpiresOn.value) {
-      r.expiresOn = { required, $autoDirty: true }
+      r.expiresOn = { required: requiredField, $autoDirty: true }
       if (chkEndsOn.value) r.expiresOn.maxValue = maxDateByMinute(assignment.endsOn)
     }
     if (chkEndsOn.value) {
-      r.endsOn = { required, $autoDirty: true }
+      r.endsOn = { required: requiredField, $autoDirty: true }
       if (chkExpiresOn.value) r.endsOn.minValue = minDateByMinute(assignment.expiresOn)
     }
-    r.allowTextAssignment = { required }
+    r.allowTextAssignment = { required: requiredField }
   }
   return r
 })

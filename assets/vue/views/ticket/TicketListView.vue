@@ -1,91 +1,69 @@
 <template>
   <section class="space-y-4">
-    <div
-      v-if="errorMessage"
-      class="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-      role="alert"
-    >
-      {{ errorMessage }}
-    </div>
+    <template v-if="!isLoading && projects.length === 0">
+      <SectionHeader :title="t('My tickets')">
+        <BaseButton
+          v-if="isAdmin"
+          icon="settings"
+          :label="t('Settings')"
+          only-icon
+          :route="{ name: 'TicketSettings' }"
+          type="secondary-text"
+        />
+      </SectionHeader>
 
-    <template v-else-if="!isLoading && projects.length === 0">
-      <BaseToolbar v-if="isAdmin">
-        <template #start>
-          <BaseButton
-            icon="settings"
-            :label="t('Settings')"
-            only-icon
-            size="normal"
-            :route="{ name: 'TicketSettings' }"
-            type="secondary"
-          />
-        </template>
-      </BaseToolbar>
-
-      <div
-        class="rounded-lg border border-yellow-200 bg-yellow-50 p-4 text-sm text-yellow-800"
-        role="status"
-      >
+      <BaseMessage type="warning">
         {{ t("No results found") }}
-      </div>
+      </BaseMessage>
     </template>
 
     <template v-else>
-      <BaseToolbar>
-        <template #start>
-          <div class="flex flex-wrap items-center gap-2">
-            <BaseButton
-              v-if="canCreate && selectedProjectId"
-              icon="plus"
-              :label="t('Add')"
-              only-icon
-              size="normal"
-              :route="{ name: 'TicketCreate', query: ticketCreateQuery }"
-              type="success"
-            />
-
-            <BaseButton
-              :icon="isSearchVisible ? 'close' : 'search'"
-              :label="isSearchVisible ? t('Cancel') : t('Search')"
-              only-icon
-              size="normal"
-              type="primary"
-              @click="toggleSearch"
-            />
-
-            <BaseButton
-              v-if="isAdmin && selectedProjectId"
-              icon="file-excel"
-              :label="t('Export')"
-              only-icon
-              size="normal"
-              :to-url="exportUrl"
-              type="primary"
-            />
-
-            <BaseButton
-              v-if="isAdmin"
-              icon="folder-backup"
-              :is-loading="isClosingOldTickets"
-              :label="t('Close old tickets')"
-              only-icon
-              size="normal"
-              type="secondary"
-              @click="confirmCloseOldTickets"
-            />
-
-            <BaseButton
-              v-if="isAdmin"
-              icon="settings"
-              :label="t('Settings')"
-              only-icon
-              size="normal"
-              :route="{ name: 'TicketSettings', query: { project_id: String(selectedProjectId || '') } }"
-              type="secondary"
-            />
-          </div>
-        </template>
-      </BaseToolbar>
+      <SectionHeader :title="t('My tickets')">
+        <BaseButton
+          v-if="canCreate && selectedProjectId"
+          icon="plus"
+          :label="t('Add')"
+          size="normal"
+          :route="{ name: 'TicketCreate', query: ticketCreateQuery }"
+          type="success"
+        />
+        <BaseButton
+          :icon="isSearchVisible ? 'close' : 'search'"
+          :label="isSearchVisible ? t('Cancel') : t('Search')"
+          only-icon
+          size="normal"
+          type="primary-text"
+          @click="toggleSearch"
+        />
+        <BaseButton
+          v-if="isAdmin && selectedProjectId"
+          icon="file-excel"
+          :label="t('Export')"
+          only-icon
+          size="normal"
+          :to-url="exportUrl"
+          type="primary-text"
+        />
+        <BaseButton
+          v-if="isAdmin"
+          icon="folder-backup"
+          :is-loading="isClosingOldTickets"
+          :label="t('Close old tickets')"
+          only-icon
+          size="normal"
+          type="secondary-text"
+          @click="confirmCloseOldTickets"
+        />
+        <BaseButton
+          v-if="isAdmin"
+          icon="settings"
+          :label="t('Settings')"
+          only-icon
+          size="normal"
+          :route="{ name: 'TicketSettings', query: { project_id: String(selectedProjectId || '') } }"
+          type="secondary-text"
+        />
+      </SectionHeader>
 
       <BaseRouteTabs
         :selected-tab="selectedTicketTab"
@@ -94,10 +72,9 @@
 
       <form
         v-if="isSearchVisible"
-        class="rounded-xl border border-gray-20 bg-white p-4 shadow-sm"
         @submit.prevent="applyFilters"
       >
-        <div class="grid grid-cols-1 gap-4 lg:grid-cols-3 lg:items-end">
+        <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
           <BaseSelect
             id="ticket-project-filter"
             v-model="pendingFilters.projectId"
@@ -110,21 +87,23 @@
             @change="changeProject"
           />
 
-          <BaseInputText
-            id="ticket-keyword-filter"
-            v-model="pendingFilters.keyword"
-            class="w-full"
-            :label="t('Keyword')"
-            name="ticket_keyword"
-          />
+          <div class="w-full">
+            <BaseInputText
+              id="ticket-keyword-filter"
+              v-model="pendingFilters.keyword"
+              :label="t('Keyword')"
+              name="ticket_keyword"
+            />
+          </div>
 
-          <BaseInputText
-            id="ticket-course-filter"
-            v-model="pendingFilters.course"
-            class="w-full"
-            :label="t('Course')"
-            name="ticket_course"
-          />
+          <div class="w-full">
+            <BaseInputText
+              id="ticket-course-filter"
+              v-model="pendingFilters.course"
+              :label="t('Course')"
+              name="ticket_course"
+            />
+          </div>
 
           <BaseSelect
             id="ticket-category-filter"
@@ -175,25 +154,27 @@
           />
 
           <div class="w-full self-start">
-            <BaseInputText
-              id="ticket-start-date-filter"
-              v-model="pendingFilters.startDate"
-              class="w-full"
-              :label="t('Created')"
-              name="ticket_start_date"
-              type="date"
-            />
+            <div class="w-full">
+              <BaseInputText
+                id="ticket-start-date-filter"
+                v-model="pendingFilters.startDate"
+                :label="t('Created')"
+                name="ticket_start_date"
+                type="date"
+              />
+            </div>
           </div>
 
           <div class="w-full self-start">
-            <BaseInputText
-              id="ticket-end-date-filter"
-              v-model="pendingFilters.endDate"
-              class="w-full"
-              :label="t('Until')"
-              name="ticket_end_date"
-              type="date"
-            />
+            <div class="w-full">
+              <BaseInputText
+                id="ticket-end-date-filter"
+                v-model="pendingFilters.endDate"
+                :label="t('Until')"
+                name="ticket_end_date"
+                type="date"
+              />
+            </div>
           </div>
         </div>
 
@@ -209,7 +190,7 @@
             v-if="hasActiveFilters"
             icon="close"
             :label="t('Clear')"
-            type="secondary"
+            type="tertiary-alternative"
             @click="clearFilters"
           />
 
@@ -223,10 +204,9 @@
         </div>
       </form>
 
-      <div
+      <BaseMessage
         v-if="!isLoading && !canViewAll && selectedProjectId"
-        class="rounded-lg border border-blue-200 bg-blue-50 p-4 text-sm text-blue-800"
-        role="status"
+        type="info"
       >
         {{
           t(
@@ -234,7 +214,7 @@
               "you created in the main tickets section.",
           )
         }}
-      </div>
+      </BaseMessage>
 
       <BaseTable
         v-model:rows="rows"
@@ -267,7 +247,7 @@
                 >
                   {{ data.code }}
                 </BaseAppLink>
-                <p class="mt-1 break-words text-sm text-gray-700">
+                <p class="mt-1 break-words text-body-2 text-gray-90">
                   {{ data.subject }}
                 </p>
               </div>
@@ -281,12 +261,10 @@
           sortable
         >
           <template #body="{ data }">
-            <span
-              class="inline-flex rounded-full px-2 py-1 text-xs font-medium"
-              :class="statusClass(data.status?.code)"
-            >
-              {{ data.status?.title || "-" }}
-            </span>
+            <BaseTag
+              :label="data.status?.title || '-'"
+              :type="ticketStatusType(data.status?.code)"
+            />
           </template>
         </Column>
 
@@ -364,10 +342,13 @@ import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import BaseRouteTabs from "../../components/basecomponents/BaseRouteTabs.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
-import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import { useConfirmation } from "../../composables/useConfirmation"
 import { useNotification } from "../../composables/notification"
 import ticketService from "../../services/ticketService"
+import { ticketStatusType } from "./ticketStatus"
 
 const { t, locale } = useI18n()
 const route = useRoute()
@@ -388,7 +369,6 @@ const sortField = ref("id")
 const sortOrder = ref(-1)
 const isLoading = ref(false)
 const isClosingOldTickets = ref(false)
-const errorMessage = ref("")
 const isSearchVisible = ref(false)
 const isAdmin = ref(false)
 const canViewAll = ref(false)
@@ -511,7 +491,6 @@ watch(ticketView, (view, previousView) => {
 
 async function loadTickets() {
   isLoading.value = true
-  errorMessage.value = ""
 
   try {
     const response = await ticketService.getList({
@@ -551,7 +530,7 @@ async function loadTickets() {
     syncRouteQuery()
   } catch (error) {
     console.error("[TicketList] Failed to load tickets", error)
-    errorMessage.value = t("An error occurred")
+    showErrorNotification(t("An error occurred"))
     tickets.value = []
     totalItems.value = 0
   } finally {
@@ -687,22 +666,6 @@ function formatDate(value) {
       dateStyle: "medium",
       timeStyle: "short",
     }).format(date)
-  }
-}
-
-function statusClass(code) {
-  switch (String(code || "")) {
-    case "1":
-      return "bg-blue-100 text-blue-700"
-    case "2":
-    case "3":
-      return "bg-yellow-100 text-yellow-800"
-    case "4":
-      return "bg-gray-100 text-gray-700"
-    case "5":
-      return "bg-green-100 text-green-700"
-    default:
-      return "bg-gray-100 text-gray-700"
   }
 }
 </script>

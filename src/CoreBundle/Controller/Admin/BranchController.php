@@ -25,12 +25,12 @@ class BranchController extends BaseController
             return $this->json([]);
         }
         $qb = $em->createQueryBuilder();
-        $qb->select('b.id, b.title, b.description, COUNT(r.id) AS roomCount')
+        // The count is a subquery, not a join and a GROUP BY: the description is a long text, which several
+        // platforms (Oracle, SQL Server) cannot group by.
+        $qb->select('b.id, b.title, b.description, (SELECT COUNT(r.id) FROM Chamilo\CoreBundle\Entity\Room r WHERE r.branch = b.id) AS roomCount')
             ->from('Chamilo\CoreBundle\Entity\Branch', 'b')
-            ->leftJoin('Chamilo\CoreBundle\Entity\Room', 'r', Join::ON, 'r.branch = b.id')
             ->where('IDENTITY(b.url) = :accessUrlId')
             ->setParameter('accessUrlId', $accessUrlId)
-            ->groupBy('b.id')
             ->orderBy('b.title', 'ASC')
         ;
 

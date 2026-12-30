@@ -1,5 +1,5 @@
 <template>
-  <div class="text-gray-800">
+  <div class="text-gray-90">
     {{ block.content || "Empty Text Block" }}
   </div>
 </template>

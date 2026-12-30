@@ -233,7 +233,7 @@ class EvalForm extends FormValidator
 		       <td style="text-align:end;">
                    <div class="inline-flex w-full items-center justify-end gap-1 whitespace-nowrap">
                        {element}
-                       <span class="text-sm text-gray-700">/ '.$this->evaluation_object->get_max().'</span>
+                       <span class="text-sm text-gray-90">/ '.$this->evaluation_object->get_max().'</span>
                    </div>
 		         <!-- BEGIN error --><br /><span style="color: #ff0000;font-size:10px">{error}</span><!-- END error -->
 		      </td>
@@ -405,7 +405,7 @@ class EvalForm extends FormValidator
                 <td style="text-align:end;">
                     <div class="inline-flex w-full items-center justify-end gap-1 whitespace-nowrap">
                         {element}
-                        <span class="text-sm text-gray-700">/ '.$this->evaluation_object->get_max().'</span>
+                        <span class="text-sm text-gray-90">/ '.$this->evaluation_object->get_max().'</span>
                     </div>
                     <!-- BEGIN error --><br /><span style="color: #ff0000;font-size:10px">{error}</span><!-- END error -->
                 </td>
@@ -457,7 +457,7 @@ class EvalForm extends FormValidator
                     <label class="form-label">{label}</label>
                     <div class="inline-flex items-center justify-start gap-1 whitespace-nowrap">
                         {element}
-                        <span class="text-sm text-gray-700">/ '.$this->evaluation_object->get_max().'</span>
+                        <span class="text-sm text-gray-90">/ '.$this->evaluation_object->get_max().'</span>
                     </div>
                     <!-- BEGIN error --><div class="mt-1 text-sm text-danger">{error}</div><!-- END error -->
                 </div>',

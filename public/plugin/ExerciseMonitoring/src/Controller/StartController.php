@@ -29,7 +29,21 @@ class StartController
         /** @var UploadedFile $imgLearner */
         $imgLearner = $this->request->files->get('learner');
 
+        if (!$this->plugin->isEnabled()) {
+            return new Response('', Response::HTTP_FORBIDDEN);
+        }
+
         $exercise = $this->em->find(CQuiz::class, $this->request->request->getInt('exercise_id'));
+
+        if (!$exercise) {
+            return new Response('', Response::HTTP_NOT_FOUND);
+        }
+
+        foreach (array_filter([$imgIddoc, $imgLearner]) as $image) {
+            if (!ExerciseMonitoringPlugin::getSnapshotMimeType($image->getContent())) {
+                return new Response('', Response::HTTP_UNSUPPORTED_MEDIA_TYPE);
+            }
+        }
 
         $fileNamesToUpdate = [];
 

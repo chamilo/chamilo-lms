@@ -2,19 +2,18 @@
   <section class="space-y-6">
     <div
       v-if="isLoading"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-600 shadow-sm"
+      class="rounded-xl border border-gray-25 bg-white p-6 text-center text-body-2 text-gray-90 shadow-sm"
       role="status"
     >
       {{ t("Loading...") }}
     </div>
 
-    <div
+    <BaseMessage
       v-else-if="loadErrorMessage"
-      class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-      role="alert"
+      type="danger"
     >
       {{ loadErrorMessage }}
-    </div>
+    </BaseMessage>
 
     <form
       v-else
@@ -22,14 +21,12 @@
       novalidate
       @submit.prevent="saveDescription"
     >
-      <div
+      <BaseMessage
         v-if="formErrorMessage"
-        class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-        role="alert"
-        aria-live="polite"
+        type="danger"
       >
         {{ formErrorMessage }}
-      </div>
+      </BaseMessage>
       <BaseCard>
         <template #title>
           <div class="flex items-center gap-2">
@@ -42,13 +39,13 @@
         </template>
 
         <div class="space-y-5">
-          <div
+          <BaseMessage
             v-if="form.help"
-            class="rounded-lg border border-blue-100 bg-blue-50 p-4 text-sm text-blue-800"
+            type="info"
           >
             <strong>{{ t("Help") }}</strong>
             <p class="mt-1">{{ t(form.help) }}</p>
-          </div>
+          </BaseMessage>
 
           <BaseTinyEditor
             v-if="settings.saveTitlesAsHtml"
@@ -106,7 +103,7 @@
 
       <div class="flex flex-wrap justify-end gap-2">
         <BaseButton
-          icon="back"
+          icon="close"
           :label="t('Cancel')"
           type="tertiary-alternative"
           :route="listRoute"
@@ -136,6 +133,7 @@ import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue"
 import ResourceLanguageSelector from "../../components/resources/ResourceLanguageSelector.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import { useResourceLanguageVisibility } from "../../composables/useResourceLanguageVisibility"
 import courseDescriptionService from "../../services/courseDescriptionService"
 

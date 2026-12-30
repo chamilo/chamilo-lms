@@ -9,6 +9,7 @@ namespace Chamilo\CoreBundle\Component\Badge;
 use Chamilo\CoreBundle\Entity\Skill;
 use Chamilo\CoreBundle\Entity\SkillRelUser;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use DateTimeInterface;
 use RuntimeException;
 
@@ -18,30 +19,30 @@ final class OpenBadge2
 {
     public static function assertionUrl(SkillRelUser $issue): string
     {
-        return api_get_path(WEB_CODE_PATH).'skills/assertion.php?issue='.(int) $issue->getId();
+        return self::getBaseUrl().'main/skills/assertion.php?issue='.(int) $issue->getId();
     }
 
     public static function assertCurrentSite(Skill $skill): void
     {
-        if ($skill->getAccessUrlId() !== (int) api_get_current_access_url_id()) {
+        if ($skill->getAccessUrlId() !== Container::getAccessUrlUtil()->getCurrentId()) {
             throw new RuntimeException('The badge does not belong to this site.');
         }
     }
 
     public static function issuer(): array
     {
-        $name = trim((string) api_get_setting('Institution'));
+        $name = trim((string) Container::getSettingsManager()->getSetting('Institution', true));
         if ('' === $name) {
             throw new RuntimeException('Configure the institution name before issuing badges.');
         }
         $issuer = [
             '@context' => 'https://w3id.org/openbadges/v2',
-            'id' => api_get_path(WEB_CODE_PATH).'skills/issuer.php',
+            'id' => self::getBaseUrl().'main/skills/issuer.php',
             'type' => 'Profile',
             'name' => $name,
-            'url' => api_get_path(WEB_PATH),
+            'url' => self::getBaseUrl(),
         ];
-        $email = trim((string) api_get_setting('emailAdministrator'));
+        $email = trim((string) Container::getSettingsManager()->getSetting('emailAdministrator', true));
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
             throw new RuntimeException('Configure a valid institution contact email before issuing badges.');
         }
@@ -58,7 +59,7 @@ final class OpenBadge2
         if ('' === $name || '' === $description) {
             throw new RuntimeException('Configure the badge title and description before issuing it.');
         }
-        $base = api_get_path(WEB_CODE_PATH).'skills/';
+        $base = self::getBaseUrl().'main/skills/';
         $criteria = trim(strip_tags((string) $skill->getCriteria()));
         if ('' === $criteria) {
             throw new RuntimeException('Configure the badge criteria before issuing it.');
@@ -117,12 +118,17 @@ final class OpenBadge2
         if ($skill->hasAsset()) {
             $content = Container::getAssetRepository()->getAssetContent($skill->getAsset());
         } else {
-            $content = @file_get_contents(api_get_path(SYS_PUBLIC_PATH).'img/icons/32/badges-default.png');
+            $content = @file_get_contents(Container::getProjectDir().'public/img/icons/32/badges-default.png');
         }
         if (!\is_string($content) || '' === $content) {
             throw new RuntimeException('The badge image is unavailable.');
         }
 
         return OpenBadgePng::stripBadgeMetadata($content);
+    }
+
+    private static function getBaseUrl(): string
+    {
+        return Container::$container->get(AccessUrlHelper::class)->getRequestBaseUrl();
     }
 }

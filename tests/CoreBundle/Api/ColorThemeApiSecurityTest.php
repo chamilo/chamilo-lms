@@ -9,13 +9,21 @@ namespace Chamilo\Tests\CoreBundle\Api;
 use Chamilo\CoreBundle\Entity\AccessUrl;
 use Chamilo\CoreBundle\Entity\AccessUrlRelColorTheme;
 use Chamilo\CoreBundle\Entity\ColorTheme;
+use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\ThemeHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Service\ColorTheme\ColorThemeArchive;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 use League\Flysystem\FilesystemOperator;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use Throwable;
+use ZipArchive;
+
+use const JSON_THROW_ON_ERROR;
 
 /**
  * Regression test for the CSS-injection fix on /api/color_themes/{id}.
@@ -41,6 +49,20 @@ class ColorThemeApiSecurityTest extends AbstractApiTest
      */
     private array $writtenSlugs = [];
 
+    /**
+     * Files added to a theme that already existed. Only the file is removed.
+     *
+     * @var list<string>
+     */
+    private array $temporaryThemeFiles = [];
+
+    /**
+     * Directories created only for the query-parameter check.
+     *
+     * @var list<string>
+     */
+    private array $temporaryThemeDirectories = [];
+
     protected function tearDown(): void
     {
         $filesystem = $this->themesFilesystem();
@@ -54,6 +76,26 @@ class ColorThemeApiSecurityTest extends AbstractApiTest
             }
         }
         $this->writtenSlugs = [];
+        foreach ($this->temporaryThemeFiles as $path) {
+            try {
+                if ($filesystem->fileExists($path)) {
+                    $filesystem->delete($path);
+                }
+            } catch (Throwable) {
+                // Best-effort cleanup; the themes filesystem is not transactional.
+            }
+        }
+        $this->temporaryThemeFiles = [];
+        foreach ($this->temporaryThemeDirectories as $path) {
+            try {
+                if ($filesystem->directoryExists($path)) {
+                    $filesystem->deleteDirectory($path);
+                }
+            } catch (Throwable) {
+                // Best-effort cleanup; the themes filesystem is not transactional.
+            }
+        }
+        $this->temporaryThemeDirectories = [];
 
         parent::tearDown();
     }
@@ -241,6 +283,207 @@ class ColorThemeApiSecurityTest extends AbstractApiTest
         self::assertSame($before, $this->getEntityManager()->getRepository(ColorTheme::class)->count([]));
     }
 
+    public function testCustomCssSurvivesSavingColors(): void
+    {
+        $theme = $this->createBoundTheme('theme_css_keep', $this->getAccessUrl());
+        $slug = $this->reloadSlug($theme->getId());
+        $this->writtenSlugs[] = $slug;
+        $filesystem = $this->themesFilesystem();
+        if (!$filesystem->directoryExists($slug)) {
+            $filesystem->createDirectory($slug);
+        }
+        $filesystem->write($slug.'/custom.css', ".banner{color:red}\n");
+        $filesystem->write($slug.'/colors.css', "old\n");
+
+        $this->patchVariables($theme->getId(), $this->validPalette());
+
+        $this->assertResponseIsSuccessful();
+        self::assertSame(".banner{color:red}\n", $filesystem->read($slug.'/custom.css'));
+        self::assertStringContainsString('--color-primary-base: 46 117 163;', $filesystem->read($slug.'/colors.css'));
+        self::assertStringNotContainsString('old', $filesystem->read($slug.'/colors.css'));
+    }
+
+    public function testImportWithoutTrustIsRefusedWhenArchiveHasCustomCss(): void
+    {
+        $admin = $this->createUser('theme_css_import', '', '', 'ROLE_ADMIN');
+        $zip = $this->uploadedThemeZip("@import url('https://evil.example/a.css');\n.banner{color:red}\n");
+
+        $response = $this->createClientWithCredentials($this->getUserTokenFromUser($admin))->request(
+            'POST',
+            '/api/color-theme-packages/import',
+            [
+                'headers' => ['Content-Type' => 'multipart/form-data'],
+                'extra' => [
+                    'parameters' => ['name' => 'Trusted later '.bin2hex(random_bytes(4))],
+                    'files' => ['archive' => $zip],
+                ],
+            ]
+        );
+
+        self::assertSame(Response::HTTP_BAD_REQUEST, $response->getStatusCode());
+        self::assertSame('custom_css_confirmation_required', $response->toArray(false)['code'] ?? null);
+    }
+
+    public function testTrustedCustomCssImportStaysInactiveAndDropsImports(): void
+    {
+        $admin = $this->createUser('theme_css_import_ok', '', '', 'ROLE_ADMIN');
+        $name = 'Trusted theme '.bin2hex(random_bytes(4));
+        $zip = $this->uploadedThemeZip("@import url('https://evil.example/a.css');\n.banner{color:red}\n");
+
+        $response = $this->createClientWithCredentials($this->getUserTokenFromUser($admin))->request(
+            'POST',
+            '/api/color-theme-packages/import',
+            [
+                'headers' => ['Content-Type' => 'multipart/form-data'],
+                'extra' => [
+                    'parameters' => ['name' => $name, 'trustCustomCss' => '1'],
+                    'files' => ['archive' => $zip],
+                ],
+            ]
+        );
+
+        self::assertSame(Response::HTTP_CREATED, $response->getStatusCode());
+        $payload = $response->toArray(false);
+        $this->writtenSlugs[] = (string) $payload['slug'];
+
+        $em = $this->getEntityManager();
+        $em->clear();
+        $theme = $em->getRepository(ColorTheme::class)->find($payload['id']);
+        self::assertInstanceOf(ColorTheme::class, $theme);
+        self::assertFalse($theme->isCustomCssDisabled());
+        self::assertGreaterThan(0, $theme->getUrls()->count());
+        foreach ($theme->getUrls() as $relation) {
+            self::assertFalse($relation->isActive());
+        }
+
+        $css = $this->themesFilesystem()->read($payload['slug'].'/custom.css');
+        self::assertStringContainsString('.banner', $css);
+        self::assertStringNotContainsString('@import', strtolower($css));
+        self::assertStringNotContainsString('evil.example', $css);
+        self::assertStringContainsString('--color-primary-base', $this->themesFilesystem()->read($payload['slug'].'/colors.css'));
+    }
+
+    public function testInvalidCustomCssIsRejectedOnImport(): void
+    {
+        $admin = $this->createUser('theme_css_bad', '', '', 'ROLE_ADMIN');
+        $zip = $this->uploadedRawThemeZip([
+            'theme.json' => json_encode([
+                'formatVersion' => 1,
+                'chamiloVersion' => '3.1',
+                'name' => 'Broken',
+                'variables' => ['--color-primary-base' => '46 117 163'],
+            ], JSON_THROW_ON_ERROR),
+            'custom.css' => '{{{{',
+        ]);
+
+        $response = $this->createClientWithCredentials($this->getUserTokenFromUser($admin))->request(
+            'POST',
+            '/api/color-theme-packages/import',
+            [
+                'headers' => ['Content-Type' => 'multipart/form-data'],
+                'extra' => [
+                    'parameters' => ['name' => 'Broken theme', 'trustCustomCss' => '1'],
+                    'files' => ['archive' => $zip],
+                ],
+            ]
+        );
+
+        self::assertSame(Response::HTTP_BAD_REQUEST, $response->getStatusCode());
+        self::assertStringContainsString('not valid CSS', (string) ($response->toArray(false)['error'] ?? ''));
+    }
+
+    public function testDisableCustomCssAndStylesheetHeaders(): void
+    {
+        $theme = $this->createBoundTheme('theme_css_switch', $this->getAccessUrl());
+        $slug = $this->reloadSlug($theme->getId());
+        $this->writtenSlugs[] = $slug;
+        $filesystem = $this->themesFilesystem();
+        if (!$filesystem->directoryExists($slug)) {
+            $filesystem->createDirectory($slug);
+        }
+        $filesystem->write($slug.'/custom.css', ".banner{color:red}\n");
+        $admin = $this->createUser('theme_css_switch_admin', '', '', 'ROLE_ADMIN');
+        $client = $this->createClientWithCredentials($this->getUserTokenFromUser($admin));
+
+        $status = $client->request('GET', '/api/color-theme-packages/'.$theme->getId().'/custom-css');
+        self::assertSame(Response::HTTP_OK, $status->getStatusCode());
+        self::assertTrue($status->toArray(false)['exists']);
+        self::assertFalse($status->toArray(false)['disabled']);
+
+        $updated = $client->request('PATCH', '/api/color-theme-packages/'.$theme->getId().'/custom-css', [
+            'json' => ['disabled' => true],
+        ]);
+        self::assertSame(Response::HTTP_OK, $updated->getStatusCode());
+        self::assertTrue($updated->toArray(false)['disabled']);
+
+        $em = $this->getEntityManager();
+        $em->clear();
+        $reloaded = $em->getRepository(ColorTheme::class)->find($theme->getId());
+        self::assertInstanceOf(ColorTheme::class, $reloaded);
+        self::assertTrue($reloaded->isCustomCssDisabled());
+        self::assertSame(".banner{color:red}\n", $filesystem->read($slug.'/custom.css'));
+
+        $asset = static::createClient()->request('GET', '/themes/'.$slug.'/custom.css');
+        self::assertSame(Response::HTTP_OK, $asset->getStatusCode());
+        self::assertStringContainsString('text/css', (string) $asset->getHeaders()['content-type'][0]);
+        self::assertSame('nosniff', $asset->getHeaders()['x-content-type-options'][0] ?? null);
+        self::assertStringContainsString("img-src 'self' data:", (string) ($asset->getHeaders()['content-security-policy'][0] ?? ''));
+    }
+
+    public function testStudentCannotChangeCustomCss(): void
+    {
+        $theme = $this->createBoundTheme('theme_css_student', $this->getAccessUrl());
+        $student = $this->createUser('theme_css_student_user', '', '', 'ROLE_STUDENT');
+
+        $response = $this->createClientWithCredentials($this->getUserTokenFromUser($student))->request(
+            'PATCH',
+            '/api/color-theme-packages/'.$theme->getId().'/custom-css',
+            ['json' => ['disabled' => true]]
+        );
+
+        self::assertSame(Response::HTTP_FORBIDDEN, $response->getStatusCode());
+        $em = $this->getEntityManager();
+        $em->clear();
+        $reloaded = $em->getRepository(ColorTheme::class)->find($theme->getId());
+        self::assertInstanceOf(ColorTheme::class, $reloaded);
+        self::assertFalse($reloaded->isCustomCssDisabled());
+    }
+
+    public function testAdministratorCanSkipCustomCssForOneRequest(): void
+    {
+        /** @var ThemeHelper $helper */
+        $helper = static::getContainer()->get(ThemeHelper::class);
+        $slug = $helper->getVisualTheme();
+        self::assertMatchesRegularExpression('/^[A-Za-z0-9][A-Za-z0-9_-]{0,254}$/', $slug);
+
+        $filesystem = $this->themesFilesystem();
+        $path = $slug.'/custom.css';
+        if (!$filesystem->fileExists($path)) {
+            if (!$filesystem->directoryExists($slug)) {
+                $filesystem->createDirectory($slug);
+                $this->temporaryThemeDirectories[] = $slug;
+            }
+            $filesystem->write($path, ".banner{color:red}\n");
+            $this->temporaryThemeFiles[] = $path;
+        }
+
+        $admin = $this->createUser('theme_css_skip_admin', '', '', 'ROLE_ADMIN');
+        $student = $this->createUser('theme_css_skip_student');
+
+        $this->authenticate($admin);
+        $this->pushRequest('/?nocustomcss=1');
+        self::assertSame('', $helper->getCustomCssUrl());
+
+        $this->authenticate($admin);
+        $this->pushRequest('/');
+        $normal = $helper->getCustomCssUrl();
+        self::assertStringContainsString('/themes/'.$slug.'/custom.css', $normal);
+
+        $this->authenticate($student);
+        $this->pushRequest('/?nocustomcss=1');
+        self::assertSame($normal, $helper->getCustomCssUrl());
+    }
+
     public function testPutByStudentIsForbidden(): void
     {
         $this->assertRejectedPut(
@@ -355,6 +598,45 @@ class ColorThemeApiSecurityTest extends AbstractApiTest
         self::assertInstanceOf(ColorTheme::class, $theme);
 
         return (string) $theme->getSlug();
+    }
+
+    private function uploadedThemeZip(string $css): UploadedFile
+    {
+        $path = tempnam(sys_get_temp_dir(), 'theme_zip_');
+        self::assertIsString($path);
+        ColorThemeArchive::write($path, 'Packed', ['--color-primary-base' => '46 117 163'], [
+            'custom.css' => $css,
+        ]);
+
+        return new UploadedFile($path, 'theme.zip', 'application/zip', null, true);
+    }
+
+    /**
+     * @param array<string, string> $files
+     */
+    private function uploadedRawThemeZip(array $files): UploadedFile
+    {
+        $path = tempnam(sys_get_temp_dir(), 'theme_zip_');
+        self::assertIsString($path);
+        $zip = new ZipArchive();
+        self::assertTrue(true === $zip->open($path, ZipArchive::CREATE | ZipArchive::OVERWRITE));
+        foreach ($files as $name => $content) {
+            $zip->addFromString($name, $content);
+        }
+        $zip->close();
+
+        return new UploadedFile($path, 'theme.zip', 'application/zip', null, true);
+    }
+
+    private function authenticate(User $user): void
+    {
+        $token = new UsernamePasswordToken($user, 'main', $user->getRoles());
+        static::getContainer()->get('security.token_storage')->setToken($token);
+    }
+
+    private function pushRequest(string $uri): void
+    {
+        static::getContainer()->get('request_stack')->push(Request::create($uri));
     }
 
     private function themesFilesystem(): FilesystemOperator

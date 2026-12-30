@@ -1,6 +1,8 @@
 <script setup>
 import { ref, computed } from "vue"
 import { useI18n } from "vue-i18n"
+import BaseButton from "../basecomponents/BaseButton.vue"
+import BaseInputText from "../basecomponents/BaseInputText.vue"
 
 const { t } = useI18n()
 
@@ -27,88 +29,84 @@ const filteredAvailable = computed(() => {
 </script>
 
 <template>
-  <div class="flex flex-col gap-3">
-    <input
-      v-model="keyword"
-      type="text"
-      :placeholder="t('Search')"
-      class="border border-gray-300 rounded px-3 py-1.5 text-sm w-full max-w-xs"
-    />
+  <div>
+    <div class="max-w-xs">
+      <BaseInputText
+        id="access-url-dual-list-search"
+        v-model="keyword"
+        :label="t('Search')"
+        name="keyword"
+      />
+    </div>
 
-    <div class="flex flex-col md:flex-row gap-6 items-start">
-      <div class="flex-1 flex flex-col gap-2 min-w-0">
-        <div class="font-medium text-gray-700">{{ availableTitle }}</div>
-        <div class="border border-gray-200 rounded overflow-y-auto h-80 bg-white">
-          <ul class="divide-y divide-gray-100">
-            <li
-              v-for="item in filteredAvailable"
-              :key="item.id"
-              class="flex items-center justify-between px-3 py-1.5 text-sm hover:bg-gray-50 cursor-pointer"
-              @dblclick="!disabled && emit('add', item)"
-            >
-              <span>{{ item.label }}</span>
-              <button
-                type="button"
-                class="text-green-600 hover:text-green-800 disabled:opacity-40"
-                :disabled="disabled"
-                :title="t('Add')"
-                @click="emit('add', item)"
-              >
-                <span class="mdi mdi-chevron-right rtl:rotate-180 ch-tool-icon" />
-              </button>
-            </li>
-          </ul>
-        </div>
-        <div class="text-xs text-gray-500">{{ filteredAvailable.length }}</div>
+    <div class="flex flex-col items-start gap-6 md:flex-row">
+      <div class="flex min-w-0 flex-1 flex-col gap-2">
+        <div class="font-semibold text-gray-90">{{ availableTitle }}</div>
+        <ul class="h-80 divide-y divide-gray-25 overflow-y-auto rounded border border-gray-25 bg-white">
+          <li
+            v-for="item in filteredAvailable"
+            :key="item.id"
+            class="flex cursor-pointer items-center justify-between px-4 py-1 text-body-2 hover:bg-gray-15"
+            @dblclick="!disabled && emit('add', item)"
+          >
+            <span>{{ item.label }}</span>
+            <BaseButton
+              :disabled="disabled"
+              :label="t('Add')"
+              icon="chevron-right"
+              only-icon
+              size="small"
+              type="success-text"
+              @click="emit('add', item)"
+            />
+          </li>
+        </ul>
+        <div class="text-caption text-gray-90">{{ filteredAvailable.length }}</div>
       </div>
 
-      <div class="flex flex-col items-center justify-center gap-4 mt-8">
-        <button
-          type="button"
-          class="w-10 h-10 rounded-full bg-green-100 hover:bg-green-200 shadow flex items-center justify-center disabled:opacity-40"
+      <div class="mt-8 flex flex-col items-center justify-center gap-4">
+        <BaseButton
           :disabled="disabled"
-          :title="t('Add all')"
+          :label="t('Add all')"
+          icon="chevron-double-right"
+          only-icon
+          type="success"
           @click="emit('add-all', filteredAvailable)"
-        >
-          <span class="mdi mdi-chevron-double-right rtl:rotate-180 text-green-700" />
-        </button>
-        <button
-          type="button"
-          class="w-10 h-10 rounded-full bg-red-100 hover:bg-red-200 shadow flex items-center justify-center disabled:opacity-40"
+        />
+        <BaseButton
           :disabled="disabled"
-          :title="t('Remove all')"
+          :label="t('Remove all')"
+          icon="chevron-double-left"
+          only-icon
+          type="danger"
           @click="emit('remove-all')"
-        >
-          <span class="mdi mdi-chevron-double-left rtl:rotate-180 text-red-700" />
-        </button>
+        />
 
         <slot name="actions" />
       </div>
 
-      <div class="flex-1 flex flex-col gap-2 min-w-0">
-        <div class="font-medium text-gray-700">{{ assignedTitle }}</div>
-        <div class="border border-gray-200 rounded overflow-y-auto h-80 bg-white">
-          <ul class="divide-y divide-gray-100">
-            <li
-              v-for="item in assigned"
-              :key="item.id"
-              class="flex items-center justify-between px-3 py-1.5 text-sm hover:bg-gray-50 cursor-pointer"
-              @dblclick="!disabled && emit('remove', item)"
-            >
-              <button
-                type="button"
-                class="text-red-500 hover:text-red-700 disabled:opacity-40"
-                :disabled="disabled"
-                :title="t('Remove')"
-                @click="emit('remove', item)"
-              >
-                <span class="mdi mdi-chevron-left rtl:rotate-180 ch-tool-icon" />
-              </button>
-              <span>{{ item.label }}</span>
-            </li>
-          </ul>
-        </div>
-        <div class="text-xs text-gray-500">{{ assigned.length }}</div>
+      <div class="flex min-w-0 flex-1 flex-col gap-2">
+        <div class="font-semibold text-gray-90">{{ assignedTitle }}</div>
+        <ul class="h-80 divide-y divide-gray-25 overflow-y-auto rounded border border-gray-25 bg-white">
+          <li
+            v-for="item in assigned"
+            :key="item.id"
+            class="flex cursor-pointer items-center justify-between px-4 py-1 text-body-2 hover:bg-gray-15"
+            @dblclick="!disabled && emit('remove', item)"
+          >
+            <BaseButton
+              :disabled="disabled"
+              :label="t('Remove')"
+              icon="chevron-left"
+              only-icon
+              size="small"
+              type="danger-text"
+              @click="emit('remove', item)"
+            />
+            <span>{{ item.label }}</span>
+          </li>
+        </ul>
+        <div class="text-caption text-gray-90">{{ assigned.length }}</div>
       </div>
     </div>
   </div>

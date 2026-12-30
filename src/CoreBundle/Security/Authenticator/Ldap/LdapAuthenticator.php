@@ -7,6 +7,8 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Security\Authenticator\Ldap;
 
 use Chamilo\CoreBundle\Controller\SecurityController;
+use Chamilo\CoreBundle\Entity\AccessUrl;
+use Chamilo\CoreBundle\Entity\AccessUrlRelUser;
 use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UserAuthSource;
@@ -16,7 +18,9 @@ use Chamilo\CoreBundle\Repository\ExtraFieldRepository;
 use Chamilo\CoreBundle\Repository\ExtraFieldValuesRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use InvalidArgumentException;
 use stdClass;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -27,6 +31,7 @@ use Symfony\Component\Ldap\Security\LdapBadge;
 use Symfony\Component\Ldap\Security\LdapUser;
 use Symfony\Component\Ldap\Security\LdapUserProvider;
 use Symfony\Component\PropertyAccess\Exception\AccessException;
+use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
@@ -63,6 +68,8 @@ class LdapAuthenticator extends AbstractAuthenticator implements InteractiveAuth
         private readonly TranslatorInterface $translator,
         private readonly ExtraFieldRepository $extraFieldRepo,
         private readonly ExtraFieldValuesRepository $extraFieldValuesRepo,
+        #[Autowire(service: 'limiter.two_factor_challenge')]
+        private readonly RateLimiterFactory $totpLimiter,
         Ldap $ldap,
     ) {
         $ldapConfig = $this->authConfigHelper->getLdapConfig();
@@ -176,7 +183,8 @@ class LdapAuthenticator extends AbstractAuthenticator implements InteractiveAuth
         return $this->securityController->loginJson(
             $request,
             $this->tokenStorage,
-            $this->translator
+            $this->translator,
+            $this->totpLimiter
         );
     }
 
@@ -233,12 +241,30 @@ class LdapAuthenticator extends AbstractAuthenticator implements InteractiveAuth
         return $credentials;
     }
 
-    public function createUser(LdapUser $ldapUser): User
+    /**
+     * An administrative expected ID of zero permits creation only; a positive ID permits refreshing that exact account.
+     * Authentication and session import keep their existing behavior when it is null.
+     */
+    public function createUser(LdapUser $ldapUser, bool $newLearnerOnly = false, ?int $administrativeExpectedId = null): User
     {
         $currentAccessUrl = $this->accessUrlHelper->getCurrent();
 
         $user = $this->userRepo->findOneBy(['username' => $ldapUser->getUserIdentifier()]);
         $isNew = null === $user;
+        if ($newLearnerOnly && (!$isNew || $this->userRepo->findOneBy(['usernameCanonical' => $this->userRepo->canonicalize($ldapUser->getUserIdentifier())]))) {
+            throw new InvalidArgumentException('Invalid LDAP learner selection.');
+        }
+
+        if (null !== $administrativeExpectedId) {
+            $matches = $this->userRepo->findBy(['usernameCanonical' => $this->userRepo->canonicalize($ldapUser->getUserIdentifier())], null, 2);
+            if (null === $currentAccessUrl || (0 === $administrativeExpectedId && (!$isNew || [] !== $matches))
+                || (0 !== $administrativeExpectedId && (1 !== \count($matches) || !$user || $user->getId() !== $administrativeExpectedId
+                    || $matches[0]->getId() !== $administrativeExpectedId || $user->getUsername() !== $ldapUser->getUserIdentifier()
+                    || !$this->canRefreshAdministrativeUser($user, $currentAccessUrl)))
+                || !$this->canImportAdministrativeEntry($ldapUser->getEntry(), $user)) {
+                throw new InvalidArgumentException('Invalid LDAP user selection.');
+            }
+        }
 
         if (!$user) {
             $user = (new User())
@@ -259,7 +285,12 @@ class LdapAuthenticator extends AbstractAuthenticator implements InteractiveAuth
                     : ($ldapEntry->getAttribute($fieldKey) ?? [])[0] ?? '';
                 if ('role' === $key) {
                     if ($isNew || $this->synchUserRoleOnUpdate) {
-                        $user->setRoles([$value]);
+                        $role = self::resolveMappedRole($fieldKey, $ldapEntry);
+                        if (null !== $role) {
+                            $user->setRoles([$role]);
+                        } elseif ($isNew) {
+                            $user->setRoles($ldapUser->getRoles());
+                        }
                     }
                 } else {
                     $this->setUserField($user, $key, $value);
@@ -273,20 +304,90 @@ class LdapAuthenticator extends AbstractAuthenticator implements InteractiveAuth
             }
         }
 
-        $user
-            ->setUsername($ldapUser->getUserIdentifier())
-            ->setPlainPassword($ldapUser->getPassword())
-        ;
+        if ($newLearnerOnly && (!$user->isActive() || !$user->isStudent() || [] !== array_diff($user->getRoles(), ['ROLE_STUDENT', 'ROLE_USER']))) {
+            throw new InvalidArgumentException('Invalid LDAP learner selection.');
+        }
+        if (null !== $administrativeExpectedId && (!$this->hasAdministrativeImportRole($user) || !\in_array($user->getActive(), [0, 1], true))) {
+            throw new InvalidArgumentException('Invalid LDAP user selection.');
+        }
+        $user->setUsername($ldapUser->getUserIdentifier());
+        if (null !== $administrativeExpectedId && !$isNew) {
+            // setPlainPassword(null) clears the stored password hash. Preserve it on administrative refresh.
+            $user->eraseCredentials();
+        } else {
+            $password = $newLearnerOnly || null !== $administrativeExpectedId
+                ? bin2hex(random_bytes(32))
+                : $ldapUser->getPassword();
+            $user->setPlainPassword($password);
+        }
 
         $this->userRepo->updateUser($user);
 
-        $currentAccessUrl->addUser($user);
+        // access_url_rel_user decides where an existing account may log in.
+        if ($isNew) {
+            $currentAccessUrl->addUser($user);
+        }
 
         $this->entityManager->flush();
 
         $this->syncExtraFields($user, $ldapEntry);
 
         return $user;
+    }
+
+    /**
+     * A value read from the directory may only grant the learner or teacher role, because the owner of the
+     * entry may be able to edit it. A "=" value comes from the server configuration and is used as written.
+     * Null means that the entry gives no usable role.
+     */
+    public static function resolveMappedRole(string $mapping, Entry $entry): ?string
+    {
+        if (str_starts_with($mapping, '=')) {
+            return substr($mapping, 1);
+        }
+
+        $role = strtoupper(trim((string) (($entry->getAttribute($mapping) ?? [])[0] ?? '')));
+
+        return \in_array($role, ['ROLE_STUDENT', 'ROLE_TEACHER'], true) ? $role : null;
+    }
+
+    public function canRefreshAdministrativeUser(User $user, AccessUrl $portal): bool
+    {
+        $relation = $user->getPortals()->first();
+
+        return 1 === $user->getPortals()->count()
+            && $relation instanceof AccessUrlRelUser && $relation->getUrl()?->getId() === $portal->getId()
+            && null !== $user->getAuthSourceByAuthentication(UserAuthSource::LDAP, $portal)
+            && \in_array($user->getActive(), [0, 1], true)
+            && !\in_array($user->getStatus(), [User::ANONYMOUS, User::ROLE_FALLBACK], true)
+            && $this->hasAdministrativeImportRole($user);
+    }
+
+    public function canImportAdministrativeEntry(Entry $entry, ?User $existing): bool
+    {
+        $roleMapping = $this->dataCorrespondence['role'] ?? null;
+        if (!$existing || $this->synchUserRoleOnUpdate) {
+            $role = $roleMapping
+                ? (str_starts_with($roleMapping, '=') ? substr($roleMapping, 1) : ($entry->getAttribute($roleMapping)[0] ?? ''))
+                : 'ROLE_STUDENT';
+            if (!\in_array(strtoupper(trim($role)), ['ROLE_STUDENT', 'ROLE_TEACHER'], true)) {
+                return false;
+            }
+        }
+        $activeMapping = $this->dataCorrespondence['active'] ?? null;
+        if ($activeMapping) {
+            $active = str_starts_with($activeMapping, '=') ? substr($activeMapping, 1) : ($entry->getAttribute($activeMapping)[0] ?? '');
+            if (!\in_array($active, ['0', '1'], true)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private function hasAdministrativeImportRole(User $user): bool
+    {
+        return ($user->isStudent() || $user->isTeacher()) && [] === array_diff($user->getRoles(), ['ROLE_STUDENT', 'ROLE_TEACHER', 'ROLE_USER']);
     }
 
     private function syncExtraFields(User $user, Entry $ldapEntry): void

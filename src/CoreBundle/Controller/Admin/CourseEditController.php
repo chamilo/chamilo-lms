@@ -14,21 +14,22 @@ use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\Language;
 use Chamilo\CoreBundle\Entity\Room;
 use Chamilo\CoreBundle\Entity\Session;
-use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\Usergroup;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\CourseHelper;
 use Chamilo\CoreBundle\Helpers\RoomAccessUrlHelper;
 use Chamilo\CoreBundle\Repository\CourseCategoryRepository;
+use Chamilo\CoreBundle\Repository\LanguageRepository;
 use Chamilo\CoreBundle\Repository\Node\IllustrationRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
+use Chamilo\CoreBundle\Repository\SessionRelCourseRelUserRepository;
 use Chamilo\CoreBundle\Service\Admin\CourseEditExtraFieldFormService;
 use Chamilo\CoreBundle\Service\UserExtraFieldFormService;
-use CourseManager;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use InvalidArgumentException;
-use SessionManager;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Exception\JsonException;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -47,6 +48,8 @@ use const JSON_THROW_ON_ERROR;
 #[IsGranted('ROLE_ADMIN')]
 final class CourseEditController extends AbstractController
 {
+    private const array PICTURE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'gif', 'jpe', 'jfif', 'jif', 'webp'];
+
     private const array VISIBILITIES = [
         Course::OPEN_WORLD => 'Public - access allowed for the whole world',
         Course::OPEN_PLATFORM => 'Open - access allowed for users registered on the platform',
@@ -58,8 +61,11 @@ final class CourseEditController extends AbstractController
     public function __construct(
         private readonly EntityManagerInterface $em,
         private readonly AccessUrlHelper $accessUrls,
+        private readonly LanguageRepository $languages,
+        private readonly SettingsManager $settings,
         private readonly RoomAccessUrlHelper $rooms,
         private readonly UserRepository $users,
+        private readonly SessionRelCourseRelUserRepository $courseSubscriptions,
         private readonly CourseCategoryRepository $categories,
         private readonly IllustrationRepository $illustrations,
         private readonly CourseEditExtraFieldFormService $extraFields,
@@ -83,7 +89,7 @@ final class CourseEditController extends AbstractController
                 $roomOptions[] = ['value' => (int) $room->getId(), 'label' => ($room->getBranch()?->getTitle() ? $room->getBranch()->getTitle().' - ' : '').$room->getTitle()];
             }
         }
-        $languages = api_get_languages_with_platform_default();
+        $languages = $this->languages->getAllForSelectIncludePlatformDefault();
         $currentLanguage = $course->getCourseLanguage();
         if ('' !== $currentLanguage && !isset($languages[$currentLanguage])) {
             $languages[$currentLanguage] = $currentLanguage;
@@ -103,13 +109,12 @@ final class CourseEditController extends AbstractController
         }
         $sessions = [];
         if ($this->canEditCoaches()) {
-            foreach ($this->editableSessions($course, $url) as $session) {
+            $editable = $this->editableSessions($course, $url);
+            $bySession = $this->courseSubscriptions->findCourseCoachesBySession($id, array_keys($editable), (int) $url->getId());
+            foreach ($editable as $sessionId => $session) {
                 $coaches = [];
-                foreach (SessionManager::getCoachesByCourseSession($session->getId(), $id) as $coachId) {
-                    $coach = $this->users->find((int) $coachId);
-                    if ($coach instanceof User) {
-                        $coaches[] = $this->teacherOption($coach);
-                    }
+                foreach ($bySession[$sessionId] ?? [] as $coach) {
+                    $coaches[] = $this->teacherOption($coach);
                 }
                 $sessions[] = ['id' => (int) $session->getId(), 'title' => $session->getTitle(), 'coaches' => $coaches];
             }
@@ -124,10 +129,13 @@ final class CourseEditController extends AbstractController
                 $selectedGroups[] = (int) $relation->getUsergroup()->getId();
             }
         }
+        // A stale link must still block writes, but its foreign class ID is not part of this portal's options.
+        $canEditCatalogue = [] === array_diff($selectedGroups, array_keys($groups));
+        $selectedGroups = array_values(array_intersect($selectedGroups, array_keys($groups)));
         sort($selectedGroups);
         $shared = $course->getUrls()->count() > 1;
         $urls = [];
-        if ('true' === api_get_setting('course.multiple_access_url_show_shared_course_marker')) {
+        if ('true' === $this->settings->getSetting('course.multiple_access_url_show_shared_course_marker', true)) {
             foreach ($course->getUrls() as $portal) {
                 if (null !== $portal->getUrl()) {
                     $urls[] = $portal->getUrl()->getUrl();
@@ -139,7 +147,7 @@ final class CourseEditController extends AbstractController
             'course' => $state,
             'id' => $id,
             'code' => $course->getCode(),
-            'codeMaxLength' => CourseManager::MAX_COURSE_LENGTH_CODE,
+            'codeMaxLength' => CourseHelper::MAX_COURSE_LENGTH_CODE,
             'categories' => $categoryOptions,
             'rooms' => $roomOptions,
             'languages' => $languageOptions,
@@ -150,7 +158,7 @@ final class CourseEditController extends AbstractController
             'canPropagate' => $this->allSessionsEditable($course, $url),
             'groups' => array_values(array_map(static fn (Usergroup $group): array => ['value' => (int) $group->getId(), 'label' => $group->getTitle()], $groups)),
             'selectedGroups' => $selectedGroups,
-            'canEditCatalogue' => [] === array_diff($selectedGroups, array_keys($groups)),
+            'canEditCatalogue' => $canEditCatalogue,
             'globalCatalogueEntry' => $globalCatalogueEntry,
             'shared' => $shared,
             'urls' => $urls,
@@ -192,6 +200,9 @@ final class CourseEditController extends AbstractController
             }
             $this->em->wrapInTransaction(function () use ($course, $url, $changes, $original): void {
                 $this->em->lock($course, LockMode::PESSIMISTIC_WRITE);
+                if (\array_key_exists('course_teachers', $changes) || \array_key_exists('add_teachers_to_sessions_courses', $changes)) {
+                    $this->lockCourseSessions($course);
+                }
                 $this->em->refresh($course);
                 $current = $this->state($course);
                 if ([] !== array_diff(array_keys($changes), array_keys($current)) || [] === $changes) {
@@ -292,14 +303,17 @@ final class CourseEditController extends AbstractController
             $sessionId = $this->integer($payload['sessionId'] ?? null, 1, 2147483647);
             $ids = $this->ids($payload['coaches'] ?? null);
             $original = $this->ids($payload['original'] ?? null);
-            $sessions = $this->editableSessions($course, $url);
-            if (!isset($sessions[$sessionId])) {
-                throw new AccessDeniedHttpException('Not allowed');
-            }
-            $session = $sessions[$sessionId];
-            $this->em->wrapInTransaction(function () use ($course, $url, $session, $sessionId, $id, $ids, $original): void {
+            $this->em->wrapInTransaction(function () use ($course, $url, $sessionId, $id, $ids, $original): void {
                 $this->em->lock($course, LockMode::PESSIMISTIC_WRITE);
-                $current = array_map('intval', SessionManager::getCoachesByCourseSession($sessionId, $id));
+                $this->lockCourseSessions($course, $sessionId);
+                $sessions = $this->editableSessions($course, $url);
+                if (!isset($sessions[$sessionId])) {
+                    throw new AccessDeniedHttpException('Not allowed');
+                }
+                $session = $sessions[$sessionId];
+                // Compare and change only the portal-visible subset, just as in the editor.
+                $bySession = $this->courseSubscriptions->findCourseCoachesBySession($id, [$sessionId], (int) $url->getId());
+                $current = array_keys($bySession[$sessionId] ?? []);
                 sort($current);
                 if ($current !== $original) {
                     throw new ConflictHttpException('The course was modified. Reload the page before saving.');
@@ -312,6 +326,8 @@ final class CourseEditController extends AbstractController
                     $this->removeCoach($course, $session, $userId);
                 }
             });
+        } catch (ConflictHttpException $exception) {
+            return $this->response(['error' => $this->translator->trans($exception->getMessage())], 409);
         } catch (InvalidArgumentException|JsonException) {
             return $this->response(['error' => $this->translator->trans('Invalid format')], 400);
         }
@@ -324,7 +340,18 @@ final class CourseEditController extends AbstractController
     {
         [$course, $url] = $this->scope($id);
         $actor = $this->getUser();
-        if (!$actor instanceof User || api_get_user_id() !== $actor->getId() || api_get_current_access_url_id() !== $url->getId()) {
+        $sessionUser = $request->hasSession() ? $request->getSession()->get('_user') : null;
+        if (!$actor instanceof User || !\is_array($sessionUser) || (int) ($sessionUser['id'] ?? 0) !== $actor->getId()) {
+            throw new AccessDeniedHttpException('Not allowed');
+        }
+
+        // Verify the request's platform root independently of the portal resolved by scope().
+        $requestUrlId = 1;
+        if ($this->accessUrls->isMultiple()) {
+            $root = $request->getSchemeAndHttpHost().$this->generateUrl('index');
+            $requestUrlId = $this->em->getRepository(AccessUrl::class)->findOneBy(['url' => $root])?->getId() ?? 1;
+        }
+        if ($requestUrlId !== $url->getId()) {
             throw new AccessDeniedHttpException('Not allowed');
         }
 
@@ -377,7 +404,7 @@ final class CourseEditController extends AbstractController
             }
             if ($file instanceof UploadedFile) {
                 $extension = strtolower($file->getClientOriginalExtension());
-                if (!$file->isValid() || !\in_array($extension, api_get_supported_image_extensions(false), true) || $file->getSize() > 10 * 1024 * 1024
+                if (!$file->isValid() || !\in_array($extension, self::PICTURE_EXTENSIONS, true) || $file->getSize() > 10 * 1024 * 1024
                     || !\in_array($file->getMimeType(), ['image/jpeg', 'image/png', 'image/gif', 'image/webp'], true)) {
                     throw new InvalidArgumentException('Invalid format');
                 }
@@ -514,7 +541,7 @@ final class CourseEditController extends AbstractController
                     break;
 
                 case 'visual_code':
-                    if (!\is_string($value) || !ctype_alnum($value) || \strlen($value) > CourseManager::MAX_COURSE_LENGTH_CODE) {
+                    if (!\is_string($value) || !ctype_alnum($value) || \strlen($value) > CourseHelper::MAX_COURSE_LENGTH_CODE) {
                         throw new InvalidArgumentException('Invalid format');
                     }
                     $course->setVisualCode(strtoupper($value));
@@ -537,10 +564,10 @@ final class CourseEditController extends AbstractController
                     break;
 
                 case 'course_language':
-                    if (!\is_string($value) || !isset(api_get_languages_with_platform_default()[$value])) {
+                    if (!\is_string($value) || !isset($this->languages->getAllForSelectIncludePlatformDefault()[$value])) {
                         throw new InvalidArgumentException('Invalid format');
                     }
-                    $language = $this->em->find(Language::class, (int) api_get_language_id($value));
+                    $language = $this->languages->findByIsoCode($value);
                     if (!$language instanceof Language) {
                         throw new InvalidArgumentException('Invalid format');
                     }
@@ -631,8 +658,10 @@ final class CourseEditController extends AbstractController
                 $coachIds[] = $userId;
             }
 
-            foreach ($this->editableSessions($course, $url) as $session) {
-                $existing = array_map('intval', SessionManager::getCoachesByCourseSession($session->getId(), $course->getId()));
+            $editable = $this->editableSessions($course, $url);
+            $bySession = $this->courseSubscriptions->findCourseCoachesBySession((int) $course->getId(), array_keys($editable), (int) $url->getId());
+            foreach ($editable as $sessionId => $session) {
+                $existing = array_keys($bySession[$sessionId] ?? []);
                 $target = array_values(array_unique([...$existing, ...$coachIds]));
                 $this->validateCoachChanges($course, $session, $url, $existing, $target);
                 foreach (array_diff($coachIds, $existing) as $userId) {
@@ -656,7 +685,7 @@ final class CourseEditController extends AbstractController
     private function portalCategoryIds(AccessUrl $url): array
     {
         $ids = [(int) $url->getId()];
-        if ('true' === api_get_setting('course.allow_base_course_category')) {
+        if ('true' === $this->settings->getSetting('course.allow_base_course_category', true)) {
             $baseId = $this->accessUrls->getFirstAccessUrl()?->getId();
             if (null !== $baseId) {
                 $ids[] = $baseId;
@@ -728,6 +757,26 @@ final class CourseEditController extends AbstractController
             }
             $this->em->persist((new CourseRelUser())->setCourse($course)->setUser($teacher)->setStatus(CourseRelUser::TEACHER)->setRelationType(0));
         }
+    }
+
+    /**
+     * Two different courses may share a session-level coach subscription.
+     * Lock the associated sessions after the course and before reading memberships.
+     */
+    private function lockCourseSessions(Course $course, ?int $sessionId = null): void
+    {
+        $query = $this->em->createQueryBuilder()
+            ->select('s.id')
+            ->from(Session::class, 's')
+            ->innerJoin('s.courses', 'sc')
+            ->where('sc.course = :course')
+            ->setParameter('course', (int) $course->getId())
+            ->orderBy('s.id', 'ASC')
+        ;
+        if (null !== $sessionId) {
+            $query->andWhere('s.id = :session')->setParameter('session', $sessionId);
+        }
+        $query->getQuery()->setLockMode(LockMode::PESSIMISTIC_WRITE)->getScalarResult();
     }
 
     /**
@@ -803,7 +852,7 @@ final class CourseEditController extends AbstractController
             $this->em->remove($relation);
         }
         // Keep the general course-coach subscription when another course still uses it.
-        $other = $this->em->getRepository(SessionRelCourseRelUser::class)->findBy([
+        $other = $this->courseSubscriptions->findBy([
             'session' => $session,
             'user' => $user,
             'status' => Session::COURSE_COACH,
@@ -839,12 +888,12 @@ final class CourseEditController extends AbstractController
 
     private function canEditCoaches(): bool
     {
-        return 'false' === api_get_setting('workflows.disabled_edit_session_coaches_course_editing_course');
+        return 'false' === $this->settings->getSetting('workflows.disabled_edit_session_coaches_course_editing_course', true);
     }
 
     private function showDuration(): bool
     {
-        return 'true' === api_get_setting('course.show_course_duration');
+        return 'true' === $this->settings->getSetting('course.show_course_duration', true);
     }
 
     private function belongsToUserUrl(User $user, AccessUrl $url): bool

@@ -1,0 +1,11 @@
+# Labels of the pull requests that target a release branch. Used by workflows/label_pull_requests.yml, which also
+# removes them when they no longer match. Add a rule here, and create the label, for each new release branch.
+
+'3.0':
+    - base-branch: '^3\.0$'
+
+'2.0':
+    - base-branch: '^2\.0$'
+
+'1.11.x':
+    - base-branch: '^1\.11\.x$'

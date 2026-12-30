@@ -26,6 +26,11 @@ class Course
     public string $backup_path = '';
     public string $backup_zip_path = '';
 
+    /**
+     * @var array<string, string> path inside a backup ("/document/...") => address that the text had
+     */
+    public array $documentAddresses = [];
+
     /** @var array<string,mixed> Legacy-friendly metadata bag (alias of $meta) */
     public array $info;
 
@@ -41,7 +46,7 @@ class Course
         $this->code = '';
         $this->path = '';
         $this->backup_path = '';
-        $this->encoding = api_get_system_encoding();
+        $this->encoding = 'UTF-8';
         $this->type = '';
 
         // Keep $info and $meta in sync (alias)
@@ -86,7 +91,7 @@ class Course
     /**
      * Does this course have resources?
      *
-     * @param int|null $type If provided, only check that type.
+     * @param int|string|null $type If provided, only check that type.
      */
     public function has_resources($type = null): bool
     {
@@ -259,7 +264,7 @@ class Course
                             // Encode nested forum fields safely
                             foreach (['cat_title', 'cat_comment', 'title', 'description'] as $f) {
                                 if (isset($resource->obj->{$f}) && \is_string($resource->obj->{$f})) {
-                                    $resource->obj->{$f} = api_to_system_encoding($resource->obj->{$f}, $this->encoding);
+                                    $resource->obj->{$f} = $this->toUtf8($resource->obj->{$f});
                                 }
                             }
                         }
@@ -304,10 +309,10 @@ class Course
                             foreach ($resource->answers as &$answer) {
                                 // Answers array may be sparse; be defensive
                                 if (isset($answer['answer']) && \is_string($answer['answer'])) {
-                                    $answer['answer'] = api_to_system_encoding($answer['answer'], $this->encoding);
+                                    $answer['answer'] = $this->toUtf8($answer['answer']);
                                 }
                                 if (isset($answer['comment']) && \is_string($answer['comment'])) {
-                                    $answer['comment'] = api_to_system_encoding($answer['comment'], $this->encoding);
+                                    $answer['comment'] = $this->toUtf8($answer['comment']);
                                 }
                             }
                         }
@@ -354,7 +359,7 @@ class Course
         }
 
         // Update current encoding after conversion
-        $this->encoding = api_get_system_encoding();
+        $this->encoding = 'UTF-8';
     }
 
     /**
@@ -416,7 +421,7 @@ class Course
     private function encodeIfSet(object $obj, string $prop): void
     {
         if (property_exists($obj, $prop) && \is_string($obj->$prop) && $obj->$prop !== '') {
-            $obj->$prop = api_to_system_encoding($obj->$prop, $this->encoding);
+            $obj->$prop = $this->toUtf8($obj->$prop);
         }
     }
 
@@ -425,6 +430,21 @@ class Course
      */
     private function toTextOrEmpty($value): string
     {
-        return (\is_string($value) && $value !== '') ? api_html_to_text($value) : '';
+        return (\is_string($value) && $value !== '') ? self::htmlToText($value) : '';
+    }
+
+    private function toUtf8(string $text): string
+    {
+        return 'UTF-8' === strtoupper((string) $this->encoding)
+            ? $text
+            : mb_convert_encoding($text, 'UTF-8', $this->encoding ?: null);
+    }
+
+    private static function htmlToText(string $html): string
+    {
+        $text = (string) preg_replace('/<br[^>]*>|<\/?(div|p|h[1-6]|table|ol|ul|blockquote)[^>]*>|<\/(tr|li)[^>]*>/i', "\n", $html);
+        $text = strip_tags((string) preg_replace('/<\/(td|th)[^>]*>/i', "\t", $text));
+
+        return trim((string) preg_replace(['/\r\n?/', '/\s*\n/', '/\n+/'], "\n", $text));
     }
 }

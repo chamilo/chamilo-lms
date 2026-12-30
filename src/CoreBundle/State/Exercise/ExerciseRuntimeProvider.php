@@ -171,6 +171,16 @@ final readonly class ExerciseRuntimeProvider implements ProviderInterface
         $response->canSubmit = $canSubmit;
         $response->usesLegacySubmit = $requiresLegacyRuntime;
 
+        // A learner reads the questions inside an attempt only: the attempt is what applies the attempt limit, the
+        // final-exam gate, the time limit and the random selection.
+        if (!$canManagePermission
+            && !($attempt instanceof TrackEExercise && self::STATUS_INCOMPLETE === (string) $attempt->getStatus())
+        ) {
+            $response->questions = [];
+            $response->settings['runtimePages'] = [];
+            $response->questionsHidden = $hasRuntimeQuestions;
+        }
+
         return $response;
     }
 
@@ -278,6 +288,12 @@ final readonly class ExerciseRuntimeProvider implements ProviderInterface
 
         if ($this->trackEExerciseRepository->countUserAttemptsInContext($exerciseId, $courseId, $sessionId, $userId, $lpContext, self::STATUS_INCOMPLETE) > 0) {
             return true;
+        }
+
+        if (!$this->userHelper->isTeacherOfCurrentCourse()
+            && null !== $this->exerciseLearnpathVisibilityHelper->getStartDenialReason($quiz, $course, $session)
+        ) {
+            return false;
         }
 
         $maxAttempt = (int) $quiz->getMaxAttempt();

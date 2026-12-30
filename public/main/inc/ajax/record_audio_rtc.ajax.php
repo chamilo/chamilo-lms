@@ -48,6 +48,27 @@ if (UPLOAD_ERR_OK !== $errorCode) {
     exit;
 }
 
+// The client declares both the filename and the MIME type; this endpoint only ever stores a
+// recorded microphone clip, so reject anything outside an audio allowlist instead of trusting
+// either value (ResourceController also forces a download for attempt_file/attempt_feedback
+// regardless, but this is cheaper and stops a mismatched extension/type from being stored at all).
+$allowedAudioExtensions = ['webm', 'ogg', 'oga', 'wav', 'mp3', 'm4a', 'aac'];
+$allowedAudioMimeTypes  = [
+    'audio/webm', 'audio/ogg', 'audio/wav', 'audio/x-wav', 'audio/mpeg', 'audio/mp4', 'audio/aac',
+];
+$uploadedExtension = strtolower((string) pathinfo((string) $originalName, PATHINFO_EXTENSION));
+if (!\in_array($uploadedExtension, $allowedAudioExtensions, true)
+    || !\in_array($mimeType, $allowedAudioMimeTypes, true)
+) {
+    Display::addFlash(
+        Display::return_message(
+            get_lang('Upload failed, please check maximum file size limits and folder rights.'),
+            'error'
+        )
+    );
+    exit;
+}
+
 $em = Container::getEntityManager();
 
 /** @var ObjectRepository<ResourceType> $resourceTypeRepo */
@@ -153,14 +174,24 @@ switch ($type) {
             throw new RuntimeException('ResourceType "attempt_feedback" not found. Audio feedback cannot be stored.');
         }
 
-        $title = "oral_feedback_q{$questionId}_u{$userId}";
-        $node  = $createResourceNodeFromUploadedFile($title, $resourceType, $fileInfo, $userId);
-
         /** @var TrackEExercise|null $exerciseAttempt */
         $exerciseAttempt = Container::getTrackEExerciseRepository()->find($trackExerciseId);
         if (null === $exerciseAttempt) {
             break;
         }
+
+        // Only the users who can correct the attempt in its course (see exercise_show.php) can give feedback.
+        $canCorrect = api_is_allowed_to_edit(null, true)
+            || api_is_course_tutor()
+            || api_is_session_admin()
+            || api_is_hrm_of_course()
+            || api_is_student_boss();
+        if (!$canCorrect || $exerciseAttempt->getCourse()->getId() !== api_get_course_int_id()) {
+            api_not_allowed();
+        }
+
+        $title = "oral_feedback_q{$questionId}_u{$userId}";
+        $node  = $createResourceNodeFromUploadedFile($title, $resourceType, $fileInfo, $userId);
 
         $attempt = $exerciseAttempt->getAttemptByQuestionId($questionId);
         if (null === $attempt) {

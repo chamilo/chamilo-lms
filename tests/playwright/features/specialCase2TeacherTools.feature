@@ -93,7 +93,7 @@ Feature: Special case 2 — teacher tools
     And I fill in tinymce field "survey_title" with "Test survey"
     # The breadcrumb and the page heading also read "Create survey".
     And I click the "button:has-text('Create survey')" element
-    Then I wait up to 60 seconds for the element "h1:has-text('Survey questions')" to appear
+    Then I wait up to 60 seconds for the element "h2:has-text('Survey questions')" to appear
 
     When I am on the modern homepage of course "CURRENT"
     And I wait for the page to be loaded
@@ -136,7 +136,7 @@ Feature: Special case 2 — teacher tools
     And I wait for the page to be loaded
     And I follow the course tool "Users"
     And I wait for the page to be loaded
-    And I click the "[title='Add']" element
+    And I click the "a[href*='/resources/course-users/'][href*='/subscribe']" element
     And I wait for the page content to settle
     And I wait for the element "[title='Register']" to appear
     And I fill in the following:

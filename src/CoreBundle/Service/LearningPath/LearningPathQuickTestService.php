@@ -12,11 +12,13 @@ use Chamilo\CoreBundle\Entity\AiRequests;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AiFeatureAccessHelper;
+use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Repository\CDocumentRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
@@ -41,6 +43,9 @@ final readonly class LearningPathQuickTestService
         private EntityManagerInterface $entityManager,
         private Security $security,
         private TranslatorInterface $translator,
+        #[Autowire('%kernel.project_dir%')]
+        private string $projectDir,
+        private CidReqHelper $cidReqHelper,
     ) {}
 
     public function isAvailable(Course $course): bool
@@ -65,7 +70,7 @@ final readonly class LearningPathQuickTestService
         }
 
         $courseId = (int) $course->getId();
-        if ((int) api_get_course_int_id() !== $courseId) {
+        if ((int) $this->cidReqHelper->getCourseId() !== $courseId) {
             throw new BadRequestHttpException('The active course context does not match the learning path.');
         }
 
@@ -474,7 +479,7 @@ PROMPT;
 
     private function loadAikenImporter(): void
     {
-        $basePath = api_get_path(SYS_CODE_PATH).'exercise/export/aiken/';
+        $basePath = $this->projectDir.'/public/main/exercise/export/aiken/';
 
         require_once $basePath.'aiken_import.inc.php';
 

@@ -9,9 +9,9 @@ namespace Chamilo\CoreBundle\Service\Exercise;
 use ApiPlatform\Metadata\Get;
 use Chamilo\CoreBundle\ApiResource\Exercise\ExerciseQuestionStats;
 use Chamilo\CoreBundle\ApiResource\Exercise\ExerciseReportByQuestion;
+use Chamilo\CoreBundle\Component\Mpdf\SafeMpdf;
 use Chamilo\CoreBundle\State\Exercise\ExerciseQuestionStatsProvider;
 use Chamilo\CoreBundle\State\Exercise\ExerciseReportByQuestionProvider;
-use Mpdf\Mpdf;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
@@ -66,7 +66,7 @@ final readonly class ExerciseQuestionReportPdfService
 
     private function createPdfResponse(string $html, string $fileName, string $title): Response
     {
-        $pdf = new Mpdf([
+        $pdf = new SafeMpdf([
             'format' => 'A4',
             'mode' => 'utf-8',
             'tempDir' => sys_get_temp_dir(),

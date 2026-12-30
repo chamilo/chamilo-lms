@@ -26,7 +26,7 @@
                     <h1 class="text-2xl font-semibold tracking-tight text-gray-90 sm:text-3xl">
                         {{ title }}
                     </h1>
-                    <p class="mt-2 max-w-3xl text-sm leading-6 text-gray-50">
+                    <p class="mt-2 max-w-3xl text-sm leading-6 text-gray-90">
                         {{ 'PayPalPaymentOKPleaseConfirm'|get_plugin_lang('BuyCoursesPlugin') }}
                     </p>
                 </div>
@@ -35,7 +35,7 @@
             <div class="flex shrink-0">
                 <a
                     href="{{ back_url }}"
-                    class="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-25 bg-white px-4 py-2.5 text-sm font-semibold text-gray-90 transition hover:border-primary/30 hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:ring-offset-2"
+                    class="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-25 bg-white px-4 py-2.5 text-sm font-semibold text-gray-90 transition hover:border-primary-border hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary-border focus:ring-offset-2"
                 >
                     <em class="mdi mdi-arrow-left rtl:rotate-180"></em>
                     {{ 'Back'|get_lang }}
@@ -66,7 +66,7 @@
                                 </h2>
 
                                 {% if service.description %}
-                                    <div class="text-sm leading-7 text-gray-50">
+                                    <div class="text-sm leading-7 text-gray-90">
                                         {{ service.description|raw }}
                                     </div>
                                 {% endif %}
@@ -74,7 +74,7 @@
 
                             <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                                 <div class="rounded-2xl bg-support-2 p-4">
-                                    <div class="text-xs font-semibold uppercase tracking-wide text-gray-50">
+                                    <div class="text-xs font-semibold uppercase tracking-wide text-gray-90">
                                         {{ 'Total'|get_lang }}
                                     </div>
                                     <div class="mt-2 text-xl font-semibold text-gray-90">
@@ -83,7 +83,7 @@
                                 </div>
 
                                 <div class="rounded-2xl bg-support-2 p-4">
-                                    <div class="text-xs font-semibold uppercase tracking-wide text-gray-50">
+                                    <div class="text-xs font-semibold uppercase tracking-wide text-gray-90">
                                         {{ 'AppliesTo'|get_plugin_lang('BuyCoursesPlugin') }}
                                     </div>
                                     <div class="mt-2 text-base font-semibold text-gray-90">
@@ -92,7 +92,7 @@
                                 </div>
 
                                 <div class="rounded-2xl bg-support-2 p-4">
-                                    <div class="text-xs font-semibold uppercase tracking-wide text-gray-50">
+                                    <div class="text-xs font-semibold uppercase tracking-wide text-gray-90">
                                         {{ 'Duration'|get_lang }}
                                     </div>
                                     <div class="mt-2 text-base font-semibold text-gray-90">
@@ -101,7 +101,7 @@
                                 </div>
                             </div>
 
-                            <div class="grid gap-3 text-sm text-gray-50">
+                            <div class="grid gap-3 text-sm text-gray-90">
                                 <div class="flex items-start gap-3">
                                     <span class="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-support-1 text-support-4">
                                         <em class="mdi mdi-account"></em>
@@ -155,7 +155,7 @@
                 <h2 class="text-xl font-semibold text-gray-90">
                     {{ 'ConfirmOrder'|get_plugin_lang('BuyCoursesPlugin') }}
                 </h2>
-                <p class="mt-2 text-sm leading-6 text-gray-50">
+                <p class="mt-2 text-sm leading-6 text-gray-90">
                     {{ 'PayPalPaymentOKPleaseConfirm'|get_plugin_lang('BuyCoursesPlugin') }}
                 </p>
 
@@ -209,7 +209,7 @@
                             type="submit"
                             name="action"
                             value="confirm"
-                            class="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-success px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-success/30 focus:ring-offset-2"
+                            class="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-success px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-success-border focus:ring-offset-2"
                         >
                             <em class="mdi mdi-check"></em>
                             {{ 'ConfirmOrder'|get_plugin_lang('BuyCoursesPlugin') }}
@@ -219,7 +219,7 @@
                             type="submit"
                             name="action"
                             value="cancel"
-                            class="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-danger px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-danger/30 focus:ring-offset-2"
+                            class="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-danger px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-danger-border focus:ring-offset-2"
                         >
                             <em class="mdi mdi-close"></em>
                             {{ 'CancelOrder'|get_plugin_lang('BuyCoursesPlugin') }}

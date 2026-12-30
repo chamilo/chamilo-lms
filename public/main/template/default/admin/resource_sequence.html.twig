@@ -9,15 +9,15 @@
           var sequenceId = 0;
 
           function showPlaceholders() {
-            $('#parents').html(`<div class="text-center text-sm text-gray-400 italic">{{ 'No dependencies selected yet' | get_lang }}</div>`);
-            $('#resource').html(`<div class="bg-white border-2 border-dashed border-gray-300 rounded-lg p-6 text-center text-gray-500"><div class="text-4xl mb-2">&#x1F50D;</div><div class="text-sm">{{ 'Please select a resource to preview the sequence' | get_lang }}</div></div>`);
-            $('#children').html(`<div class="text-center text-sm text-gray-400 italic">{{ 'No dependent items yet' | get_lang }}</div>`);
+            $('#parents').html(`<div class="text-center text-sm text-gray-90 italic">{{ 'No dependencies selected yet' | get_lang }}</div>`);
+            $('#resource').html(`<div class="bg-white border-2 border-dashed border-gray-30 rounded-lg p-6 text-center text-gray-90"><div class="text-4xl mb-2">&#x1F50D;</div><div class="text-sm">{{ 'Please select a resource to preview the sequence' | get_lang }}</div></div>`);
+            $('#children').html(`<div class="text-center text-sm text-gray-90 italic">{{ 'No dependent items yet' | get_lang }}</div>`);
             $('#show_graph').html('');
           }
 
           function showLoadingPreview() {
-            const loader = `<div class="flex justify-center items-center p-8 text-gray-500">
-                    <svg class="animate-spin h-6 w-6 me-3 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            const loader = `<div class="flex justify-center items-center p-8 text-gray-90">
+                    <svg class="animate-spin h-6 w-6 me-3 text-gray-90" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                       <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                       <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
                     </svg>
@@ -79,7 +79,7 @@
                   }));
                 });
               } else {
-                $('#parents').html(`<div class="text-center text-sm text-gray-400 italic">{{ 'No dependencies selected yet' | get_lang }}</div>`);
+                $('#parents').html(`<div class="text-center text-sm text-gray-90 italic">{{ 'No dependencies selected yet' | get_lang }}</div>`);
               }
 
               // Resource
@@ -100,7 +100,7 @@
                   });
                 });
               } else {
-                $('#children').html(`<div class="text-center text-sm text-gray-400 italic">{{ 'No dependent items yet' | get_lang }}</div>`);
+                $('#children').html(`<div class="text-center text-sm text-gray-90 italic">{{ 'No dependent items yet' | get_lang }}</div>`);
               }
 
               // Graph
@@ -280,7 +280,7 @@
         {{ tabs|raw }}
 
         <div class="bg-white rounded-lg shadow p-4 mb-6">
-            <h2 class="text-xl font-semibold text-gray-800 mb-4">{{ 'Sequence selection' | get_lang }}</h2>
+            <h2 class="text-xl font-semibold text-gray-90 mb-4">{{ 'Sequence selection' | get_lang }}</h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                     {{ create_sequence }}
@@ -292,9 +292,9 @@
         </div>
 
         <div class="bg-white rounded-lg shadow p-4 mb-6">
-            <h2 class="text-xl font-semibold text-gray-800 mb-4">
+            <h2 class="text-xl font-semibold text-gray-90 mb-4">
                 {{ 'Sequence configuration' | get_lang }}:
-                <span class="font-normal text-gray-600" id="sequence_title">{{ current_sequence_name }}</span>
+                <span class="font-normal text-gray-90" id="sequence_title">{{ current_sequence_name }}</span>
             </h2>
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-end">
                 {{ configure_sequence|raw }}
@@ -302,30 +302,30 @@
         </div>
 
         <div class="bg-white border rounded-lg shadow p-4 space-y-6">
-            <h2 class="text-xl font-semibold border-b border-gray-200 pb-2 text-gray-800">{{ 'Sequence preview' | get_lang }}</h2>
+            <h2 class="text-xl font-semibold border-b border-gray-25 pb-2 text-gray-90">{{ 'Sequence preview' | get_lang }}</h2>
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 <!-- Left: Main sequence -->
                 <div class="lg:col-span-9 space-y-6">
                     <div>
-                        <h3 class="font-medium text-gray-700">{{ 'Items the reference depends on' | get_lang }}</h3>
+                        <h3 class="font-medium text-gray-90">{{ 'Items the reference depends on' | get_lang }}</h3>
                         <div id="parents" class="min-h-[40px] bg-gray-10 p-2 border border-gray-25 rounded-md"></div>
                     </div>
 
                     <div class="flex justify-center">
-                        <div class="text-gray-400 text-3xl">&#8595;</div>
+                        <div class="text-gray-90 text-3xl">&#8595;</div>
                     </div>
 
                     <div>
-                        <h3 class="font-medium text-gray-700">{{ 'Item' | get_lang }}</h3>
-                        <div id="resource" class="min-h-[40px] bg-gray-100 p-4 border rounded-md flex justify-center items-center text-center"></div>
+                        <h3 class="font-medium text-gray-90">{{ 'Item' | get_lang }}</h3>
+                        <div id="resource" class="min-h-[40px] bg-gray-15 p-4 border rounded-md flex justify-center items-center text-center"></div>
                     </div>
 
                     <div class="flex justify-center">
-                        <div class="text-gray-400 text-3xl">&#8595;</div>
+                        <div class="text-gray-90 text-3xl">&#8595;</div>
                     </div>
 
                     <div>
-                        <h3 class="font-medium text-gray-700">{{ 'Items that depend on the reference' | get_lang }}</h3>
+                        <h3 class="font-medium text-gray-90">{{ 'Items that depend on the reference' | get_lang }}</h3>
                         <div id="children" class="min-h-[40px] bg-gray-10 p-2 border border-gray-25 rounded-md"></div>
                     </div>
 
@@ -336,7 +336,7 @@
 
                 <!-- Right: Graph -->
                 <div id="graph-wrapper" class="lg:col-span-3 hidden">
-                    <h3 class="font-medium text-gray-700">{{ 'Dependency tree' | get_lang }}</h3>
+                    <h3 class="font-medium text-gray-90">{{ 'Dependency tree' | get_lang }}</h3>
                     <div id="show_graph" class="min-h-[100px] bg-gray-15 p-2 border border-gray-25 rounded-md"></div>
                 </div>
             </div>

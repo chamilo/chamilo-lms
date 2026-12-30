@@ -50,9 +50,16 @@ use const SORT_NATURAL;
         new Post(security: "is_granted('ROLE_TEACHER') or is_granted('ROLE_ADMIN')", processor: CourseCreationPolicyProcessor::class),
         // Updating and deleting are administrator-only: they let an integration (such as an ERP) keep its courses in
         // sync. Teachers keep editing their own course through the course settings screens. Only the course:write
-        // properties can be patched, and the course code is not one of them.
-        new Patch(security: "is_granted('ROLE_ADMIN')", processor: CourseRoomAssignmentProcessor::class),
-        new Delete(security: "is_granted('ROLE_ADMIN')", processor: CourseDeleteProcessor::class),
+        // properties can be patched, and the course code is not one of them. The voter limits an admin to the courses
+        // of their access URL.
+        new Patch(
+            security: "is_granted('ROLE_ADMIN') and is_granted('EDIT', object)",
+            processor: CourseRoomAssignmentProcessor::class
+        ),
+        new Delete(
+            security: "is_granted('ROLE_ADMIN') and is_granted('DELETE', object)",
+            processor: CourseDeleteProcessor::class
+        ),
         new GetCollection(
             paginationClientEnabled: true,
             security: "is_granted('ROLE_TEACHER') or is_granted('ROLE_ADMIN') or is_granted('ROLE_SESSION_MANAGER')",
@@ -309,7 +316,12 @@ class Course extends AbstractResource implements ResourceInterface, ResourceWith
     #[Groups(['course:read', 'course:write'])]
     #[ORM\Column(name: 'video_url', type: 'string', length: 255)]
     protected string $videoUrl;
-    #[Groups(['course:read', 'course:write'])]
+
+    /**
+     * Platform-wide featured status, an administrator decision — writable only by admins, see
+     * CourseSerializerContextBuilder.
+     */
+    #[Groups(['course:read', 'course:admin:write'])]
     #[ORM\Column(name: 'sticky', type: 'boolean')]
     protected bool $sticky;
     #[ORM\Column(name: 'disk_quota', type: 'integer', unique: false, nullable: true)]
@@ -359,9 +371,13 @@ class Course extends AbstractResource implements ResourceInterface, ResourceWith
     #[ORM\ManyToOne(targetEntity: Room::class)]
     #[ORM\JoinColumn(name: 'room_id', referencedColumnName: 'id')]
     protected ?Room $room;
+
+    /**
+     * Writable only by admins, see CourseSerializerContextBuilder.
+     */
     #[Groups([
         'course:read',
-        'course:write',
+        'course:admin:write',
         'course_catalogue:read',
     ])]
     #[ORM\Column(name: 'popularity', type: 'integer', nullable: false, options: ['default' => 0])]

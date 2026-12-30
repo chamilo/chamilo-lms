@@ -10,7 +10,7 @@
       <BaseButton
         :label="t('Reports catalog')"
         icon="format-list-bulleted"
-        to-url="/main/admin/reports_catalog.php"
+        :route="{ name: 'AdminReportsCatalog' }"
         type="tertiary-alternative"
       />
     </SectionHeader>
@@ -26,7 +26,7 @@
           <template #item="{ item, props }">
             <BaseAppLink
               :aria-current="item.active ? 'page' : undefined"
-              :class="item.active ? 'bg-primary/10 font-semibold text-primary' : undefined"
+              :class="item.active ? 'bg-support-1 font-semibold text-primary' : undefined"
               :to="item.route"
               :url="item.url"
               v-bind="props.action"
@@ -302,7 +302,7 @@
             <h2 class="text-xl font-semibold text-gray-90">{{ report.title }}</h2>
             <p
               v-if="report.description"
-              class="text-sm text-gray-60"
+              class="text-sm text-gray-90"
             >
               {{ report.description }}
             </p>
@@ -352,7 +352,7 @@
                           class="h-full rounded-full bg-primary"
                         />
                       </div>
-                      <div class="min-w-14 whitespace-nowrap text-end text-xs text-gray-60">
+                      <div class="min-w-14 whitespace-nowrap text-end text-xs text-gray-90">
                         {{ legacyPercentage(stat.value) }}%
                       </div>
                     </div>
@@ -385,7 +385,7 @@
                   :key="`${item.label}-${item.value}`"
                   class="flex items-center justify-between gap-3 py-2 text-sm"
                 >
-                  <span class="text-gray-70">{{ stripHtml(item.label) }}</span>
+                  <span class="text-gray-90">{{ stripHtml(item.label) }}</span>
                   <span class="font-semibold text-gray-90">{{ formatNumber(item.value) }}</span>
                 </div>
               </div>
@@ -405,7 +405,7 @@
                   name="users_online_auto_refresh"
                   :label="t('Auto-refresh every 5 seconds')"
                 />
-                <div class="text-sm text-gray-50">{{ report.meta.generatedAt }}</div>
+                <div class="text-sm text-gray-90">{{ report.meta.generatedAt }}</div>
               </div>
             </div>
 
@@ -413,7 +413,7 @@
               <article
                 v-for="card in onlineCards"
                 :key="`online-${card.minutes}`"
-                :class="onlineCardClasses(card.minutes)"
+                class="rounded-xl border border-gray-25 bg-white p-4 shadow-sm"
               >
                 <div class="flex items-center gap-3">
                   <div :class="onlineIconClasses(card.minutes)">
@@ -423,7 +423,7 @@
                     />
                   </div>
                   <div class="min-w-0">
-                    <div class="text-sm text-gray-50">{{ card.label }}</div>
+                    <div class="text-sm text-gray-90">{{ card.label }}</div>
                     <div class="text-2xl font-semibold text-gray-90">{{ legacyInteger(card.value) }}</div>
                   </div>
                 </div>
@@ -436,7 +436,7 @@
               <article
                 v-for="card in testCards"
                 :key="`test-${card.minutes}`"
-                :class="onlineCardClasses(card.minutes)"
+                class="rounded-xl border border-gray-25 bg-white p-4 shadow-sm"
               >
                 <div class="flex items-center gap-3">
                   <div :class="onlineIconClasses(card.minutes)">
@@ -446,7 +446,7 @@
                     />
                   </div>
                   <div class="min-w-0">
-                    <div class="text-sm text-gray-50">{{ card.label }}</div>
+                    <div class="text-sm text-gray-90">{{ card.label }}</div>
                     <div class="text-2xl font-semibold text-gray-90">{{ legacyInteger(card.value) }}</div>
                   </div>
                 </div>
@@ -750,7 +750,7 @@
                         <span>{{ item.label }}</span>
                         <span
                           v-if="item.detail"
-                          class="me-[5px] text-sm text-gray-50"
+                          class="me-[5px] text-sm text-gray-90"
                         >
                           {{ item.detail }}
                         </span>
@@ -767,7 +767,7 @@
                             class="h-full rounded-full bg-primary"
                           />
                         </div>
-                        <div class="min-w-14 whitespace-nowrap text-end text-xs text-gray-60">
+                        <div class="min-w-14 whitespace-nowrap text-end text-xs text-gray-90">
                           {{ legacyGroupPercentage(group.items, item.value) }}%
                         </div>
                       </div>
@@ -870,7 +870,7 @@
             </Message>
             <article class="rounded-xl border border-gray-25 bg-white p-4 shadow-sm">
               <h3 class="font-semibold text-gray-90">{{ t("How to use this report") }}</h3>
-              <ul class="mt-2 list-disc space-y-1 ps-5 text-sm text-gray-70">
+              <ul class="mt-2 list-disc space-y-1 ps-5 text-sm text-gray-90">
                 <li>
                   <strong>{{ t("Disable / Enable") }}</strong
                   >:
@@ -901,9 +901,9 @@
             <article
               v-for="group in duplicateGroups"
               :key="group.key"
-              class="overflow-hidden rounded border border-info/30 bg-info/5"
+              class="overflow-hidden rounded border border-primary-border bg-support-1"
             >
-              <header class="flex flex-wrap items-center gap-3 border-b border-info/30 bg-info/10 px-3 py-2">
+              <header class="flex flex-wrap items-center gap-3 border-b border-primary-border px-3 py-2">
                 <h3 class="font-semibold text-gray-90">{{ group.label }}</h3>
                 <span class="rounded-full bg-info px-2 py-1 text-xs font-semibold text-white">
                   {{ group.items?.length || 0 }} {{ t("Users") }}
@@ -936,7 +936,7 @@
                         <BaseButton
                           :is-loading="maintenanceLoading"
                           :label="Number(data.active) === 1 ? t('Deactivate') : t('Enable')"
-                          :type="Number(data.active) === 1 ? 'danger' : 'success'"
+                          :type="Number(data.active) === 1 ? 'danger-text' : 'success-text'"
                           size="small"
                           @click="confirmDuplicateStatus(data)"
                         />
@@ -1003,7 +1003,7 @@
                   <template v-else-if="quarterlySections[card.id]">
                     <p
                       v-if="quarterlySections[card.id].message"
-                      class="text-sm text-gray-70"
+                      class="text-sm text-gray-90"
                     >
                       {{ quarterlySections[card.id].message }}
                     </p>
@@ -1456,7 +1456,7 @@ const ChartDataTable = defineComponent({
         { class: "mt-4 overflow-x-auto" },
         h("table", { class: "w-full text-sm" }, [
           h("thead", [
-            h("tr", { class: "border-b border-gray-25 text-start text-gray-60" }, [
+            h("tr", { class: "border-b border-gray-25 text-start text-gray-90" }, [
               h("th", { class: "px-2 py-2 font-semibold" }, t("Name")),
               h("th", { class: "px-2 py-2 font-semibold" }, "#"),
               h("th", { class: "px-2 py-2 font-semibold" }, "%"),
@@ -1720,7 +1720,7 @@ async function loadReport(pageOverride = null, rowsOverride = null) {
       }
     }
     const queryString = params.toString()
-    window.location.assign(`/main/admin/activities_audit.php${queryString ? `?${queryString}` : ""}`)
+    window.location.assign(`/admin/activities-audit${queryString ? `?${queryString}` : ""}`)
     return
   }
 
@@ -2232,22 +2232,12 @@ function legacyGroupBarPercent(items, value) {
   return Math.max(0, Math.min(100, percentage))
 }
 
-function onlineCardClasses(minutes) {
-  const classes = {
-    3: "rounded-xl border border-danger/20 bg-danger/10 p-4 shadow-sm",
-    5: "rounded-xl border border-warning/20 bg-warning/10 p-4 shadow-sm",
-    30: "rounded-xl border border-info/20 bg-info/10 p-4 shadow-sm",
-    120: "rounded-xl border border-success/20 bg-success/10 p-4 shadow-sm",
-  }
-  return classes[Number(minutes)] || "rounded-xl border border-gray-25 bg-white p-4 shadow-sm"
-}
-
 function onlineIconClasses(minutes) {
   const classes = {
-    3: "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-danger/20 text-danger",
-    5: "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-warning/20 text-warning",
-    30: "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-info/20 text-info",
-    120: "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-success/20 text-success",
+    3: "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-danger text-white",
+    5: "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-warning text-gray-90",
+    30: "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-info text-white",
+    120: "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-success text-white",
   }
   return classes[Number(minutes)] || "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-gray-20"
 }

@@ -29,13 +29,14 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ORM\Entity]
 #[ApiResource(
     operations: [
-        new Get(security: "is_granted('ROLE_USER')"),
+        new Get(security: "is_granted('VIEW', object)"),
         new GetCollection(security: "is_granted('ROLE_USER')"),
         new Post(security: "is_granted('ROLE_CURRENT_COURSE_TEACHER') or is_granted('ROLE_CURRENT_COURSE_SESSION_TEACHER')"),
         // Checked against the category's own course and session, not the request-context ones.
         new Put(security: "is_granted('EDIT', object)"),
         new Patch(security: "is_granted('EDIT', object)"),
-        new Delete(security: "is_granted('DELETE', object)"),
+        // The root category holds the whole gradebook: as in the category actions, nobody deletes it.
+        new Delete(security: "is_granted('DELETE', object) and null !== object.getParent()"),
     ],
     normalizationContext: [
         'groups' => ['gradebookCategory:read'],
@@ -139,7 +140,7 @@ class GradebookCategory
     #[ORM\Column(name: 'generate_certificates', type: 'boolean', nullable: false)]
     protected bool $generateCertificates;
 
-    #[Groups(['gradebookCategory:read', 'gradebookCategory:write'])]
+    #[Groups(['gradebookCategory:read'])]
     #[ORM\Column(name: 'certificate_validity_period', type: 'integer', nullable: true)]
     protected ?int $certificateValidityPeriod = null;
 
@@ -157,7 +158,7 @@ class GradebookCategory
 
     #[ORM\Column(name: 'allow_skills_by_subcategory', type: 'integer', nullable: true, options: ['default' => 1])]
     protected ?int $allowSkillsBySubcategory;
-    #[Groups(['gradebookCategory:read', 'gradebookCategory:write'])]
+    #[Groups(['gradebookCategory:read'])]
     #[ORM\ManyToOne(targetEntity: CDocument::class, inversedBy: 'gradebookCategories')]
     #[ORM\JoinColumn(name: 'document_id', referencedColumnName: 'iid', onDelete: 'set null')]
     private ?CDocument $document = null;
@@ -276,6 +277,36 @@ class GradebookCategory
         $this->document = $document;
 
         return $this;
+    }
+
+    /**
+     * The attached document, only when it is a valid template: read this one to use its content or its title.
+     */
+    public function getCertificateTemplate(): ?CDocument
+    {
+        return null !== $this->document && $this->acceptsCertificateTemplate($this->document) ? $this->document : null;
+    }
+
+    /**
+     * A template belongs to the course of the category, or to its session, and not to one group.
+     *
+     * The file type is not part of the rule: the templates migrated from 1.11 keep the type "file".
+     */
+    public function acceptsCertificateTemplate(CDocument $document): bool
+    {
+        foreach ($document->getResourceNode()?->getResourceLinks() ?? [] as $link) {
+            if ($link->getCourse()?->getId() !== $this->course->getId() || null !== $link->getGroup()) {
+                continue;
+            }
+
+            // A session may use the template of the course, but the course never uses the one of a session.
+            $linkSession = $link->getSession();
+            if (null === $linkSession || $linkSession->getId() === $this->session?->getId()) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

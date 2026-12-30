@@ -14,8 +14,9 @@ use RuntimeException;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
+use Throwable;
 
-final class MistralProvider implements AiProviderInterface, AiDocumentProviderInterface
+final class MistralProvider implements AiProviderInterface, AiDocumentProviderInterface, AiTextDocumentInputInterface
 {
     private string $apiKey;
     private ?string $lastTextError = null;
@@ -57,7 +58,7 @@ final class MistralProvider implements AiProviderInterface, AiDocumentProviderIn
         }
 
         $this->textApiUrl = (string) ($textCfg['url'] ?? 'https://api.mistral.ai/v1/chat/completions');
-        $this->textModel = (string) ($textCfg['model'] ?? 'mistral-large-latest');
+        $this->textModel = (string) ($textCfg['model'] ?? 'mistral-small-latest');
         $this->textTemperature = (float) ($textCfg['temperature'] ?? 0.7);
         $this->textMaxTokens = (int) ($textCfg['max_tokens'] ?? 1000);
 
@@ -182,6 +183,116 @@ final class MistralProvider implements AiProviderInterface, AiDocumentProviderIn
         ];
 
         return $this->chat($messages, $options);
+    }
+
+    /**
+     * Send a PDF inline (document_url data URI) through chat/completions.
+     *
+     * @param array<string,mixed> $options
+     */
+    public function generateTextFromDocument(
+        string $prompt,
+        string $toolName,
+        string $filename,
+        string $mimeType,
+        string $binaryContent,
+        array $options = []
+    ): ?string {
+        $userId = $this->getUserId();
+        if (!$userId) {
+            error_log('[AI][Mistral][document_input] User not authenticated.');
+
+            return 'Error: User is not authenticated.';
+        }
+
+        $promptTrimmed = trim($prompt);
+        if ('' === $promptTrimmed) {
+            return 'Error: Empty prompt.';
+        }
+
+        if ('' === trim($filename) || '' === trim($mimeType) || '' === $binaryContent) {
+            return 'Error: Missing document payload.';
+        }
+
+        if ('application/pdf' !== strtolower(trim($mimeType))) {
+            return 'Error: Unsupported document type.';
+        }
+
+        $resolved = $this->resolveTextOptions($options);
+
+        $payload = [
+            'model' => $resolved['model'],
+            'messages' => [
+                [
+                    'role' => 'user',
+                    'content' => [
+                        ['type' => 'text', 'text' => $promptTrimmed],
+                        [
+                            'type' => 'document_url',
+                            'document_url' => 'data:application/pdf;base64,'.base64_encode($binaryContent),
+                        ],
+                    ],
+                ],
+            ],
+            'temperature' => $resolved['temperature'],
+            'max_tokens' => $resolved['max_tokens'],
+        ];
+
+        try {
+            $response = $this->httpClient->request('POST', $resolved['url'], [
+                'headers' => [
+                    'Authorization' => 'Bearer '.$this->apiKey,
+                    'Content-Type' => 'application/json',
+                ],
+                'json' => $payload,
+            ]);
+
+            $statusCode = $response->getStatusCode();
+            $data = $response->toArray(false);
+
+            if (isset($data['error'])) {
+                $msg = $data['error']['message'] ?? 'Mistral returned an error response.';
+                $msg = \is_string($msg) ? trim($msg) : 'Mistral returned an error response.';
+                error_log('[AI][Mistral][document_input] Error response: '.$msg);
+
+                return 'Error: '.$msg;
+            }
+
+            if (200 !== $statusCode) {
+                error_log('[AI][Mistral][document_input] Invalid response (status='.$statusCode.').');
+
+                return 'Error: Invalid response from Mistral.';
+            }
+
+            $generated = $data['choices'][0]['message']['content'] ?? null;
+            if (!\is_string($generated) || '' === trim($generated)) {
+                error_log('[AI][Mistral][document_input] Empty content returned.');
+
+                return 'Error: Empty response from Mistral.';
+            }
+
+            $usage = $data['usage'] ?? [];
+            $promptTokens = (int) ($usage['prompt_tokens'] ?? 0);
+            $completionTokens = (int) ($usage['completion_tokens'] ?? 0);
+
+            $aiRequest = new AiRequests();
+            $aiRequest
+                ->setUserId($userId)
+                ->setToolName($toolName)
+                ->setRequestText(mb_substr($promptTrimmed, 0, 900))
+                ->setPromptTokens($promptTokens)
+                ->setCompletionTokens($completionTokens)
+                ->setTotalTokens((int) ($usage['total_tokens'] ?? ($promptTokens + $completionTokens)))
+                ->setAiProvider('mistral')
+            ;
+            $this->aiRequestsRepository->save($aiRequest);
+
+            return trim($generated);
+        } catch (Throwable $e) {
+            error_log('[AI][Mistral][document_input] Exception: '.$e->getMessage());
+
+            return 'Error: '.$e->getMessage();
+        }
     }
 
     public function generateQuestions(string $topic, int $numQuestions, string $questionType, string $language): ?string

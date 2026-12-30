@@ -358,17 +358,17 @@ $token = Security::get_existing_token('exercise');
 if ($is_allowedToEdit && 'learnpath' !== $origin) {
     $actionsLeft = '<a href="'.api_get_path(WEB_CODE_PATH).'exercise/exercise_admin.php?'.api_get_cidreq().'">'.
         Display::getMdiIcon('order-bool-ascending-variant', 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang('Create a new test')).'</a>';
-    $actionsLeft .= '<a href="'.api_get_path(WEB_CODE_PATH).'exercise/question_create.php?'.api_get_cidreq().'">'.
+    $actionsLeft .= '<a href="'.ExerciseLib::buildVueToolUrl('questions/create').'">'.
         Display::getMdiIcon('help-box', 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang('Add a question')).'</a>';
 
     if ('true' === api_get_setting('exercise.allow_exercise_categories')) {
-        $actionsLeft .= '<a href="'.api_get_path(WEB_CODE_PATH).'exercise/category.php?'.api_get_cidreq().'">';
+        $actionsLeft .= '<a href="'.ExerciseLib::buildVueToolUrl('categories').'">';
         $actionsLeft .= Display::getMdiIcon('folder-multiple', 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang('Category'));
         $actionsLeft .= '</a>';
     }
 
     // Question category
-    $actionsLeft .= '<a href="'.api_get_path(WEB_CODE_PATH).'exercise/tests_category.php?'.api_get_cidreq().'">';
+    $actionsLeft .= '<a href="'.ExerciseLib::buildVueToolUrl('question-categories').'">';
     $actionsLeft .= Display::getMdiIcon('folder-multiple', 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang('Questions category'));
     $actionsLeft .= '</a>';
     $actionsLeft .= '<a href="'.api_get_path(WEB_CODE_PATH).'exercise/question_pool.php?'.api_get_cidreq().'">';
@@ -377,7 +377,7 @@ if ($is_allowedToEdit && 'learnpath' !== $origin) {
 
     if (api_is_allowed_to_edit(null, true)
         && $aiFeatureAccessHelper->isFeatureEnabledForCourse('exercise_generator', api_get_course_int_id())) {
-        $actionsLeft .= '<a href="exercise_aiken_generator.php?'.api_get_cidreq().'">'.
+        $actionsLeft .= '<a href="'.ExerciseLib::buildVueToolUrl('aiken-generator').'">'.
             Display::getMdiIcon('robot', 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang('AI Aiken generator')).'</a>';
     }
     //echo Display::url(Display::getMdiIcon('eye', 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang('Media')), 'media.php?' . api_get_cidreq());
@@ -385,11 +385,11 @@ if ($is_allowedToEdit && 'learnpath' !== $origin) {
     /*$actionsLeft .= '<a href="'.api_get_path(WEB_CODE_PATH).'exercise/hotpotatoes.php?'.api_get_cidreq().'">'.
         Display::getMdiIcon('fire-circle', 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang('Import Hotpotatoes')).'</a>';*/
     // link to import qti2 ...
-    $actionsLeft .= '<a href="'.api_get_path(WEB_CODE_PATH).'exercise/qti2.php?'.api_get_cidreq().'">'.
+    $actionsLeft .= '<a href="'.ExerciseLib::buildVueToolUrl('import/qti2').'">'.
         Display::getMdiIcon('archive-arrow-up', 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang('Import exercises Qti2')).'</a>';
-    $actionsLeft .= '<a href="'.api_get_path(WEB_CODE_PATH).'exercise/aiken.php?'.api_get_cidreq().'">'.
+    $actionsLeft .= '<a href="'.ExerciseLib::buildVueToolUrl('import/aiken').'">'.
         Display::getMdiIcon('microsoft-word', 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang('Import Aiken quiz')).'</a>';
-    $actionsLeft .= '<a href="'.api_get_path(WEB_CODE_PATH).'exercise/upload_exercise.php?'.api_get_cidreq().'">'.
+    $actionsLeft .= '<a href="'.ExerciseLib::buildVueToolUrl('import/excel').'">'.
         Display::getMdiIcon('microsoft-excel	', 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang('Import quiz from Excel')).'</a>';
 
     $cleanAll = null;

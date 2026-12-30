@@ -10,6 +10,7 @@ use Chamilo\CoreBundle\Entity\AccessUrl;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AuthenticationConfigHelper;
+use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Service\Admin\UserImportFile;
 use Chamilo\CoreBundle\Service\Admin\UserImportJobCodec;
@@ -41,6 +42,7 @@ final class UserUpdateImportController extends AbstractController
         private readonly AccessUrlRepository $urls,
         private readonly AuthenticationConfigHelper $auth,
         private readonly TranslatorInterface $translator,
+        private readonly CidReqHelper $cidReqHelper,
     ) {}
 
     #[Route('/admin/user-update-import-data', name: 'admin_user_update_import_data', methods: ['GET'], priority: 10)]
@@ -62,7 +64,7 @@ final class UserUpdateImportController extends AbstractController
     public function start(Request $request): JsonResponse
     {
         [$actor, $url, $key] = $this->scope($request);
-        if (0 !== api_get_session_id()) {
+        if (0 !== (int) $this->cidReqHelper->getSessionId()) {
             throw new BadRequestHttpException('Unexpected course session context.');
         }
         $this->assertParameters($request, ['file_type', 'sendMail', 'reset_password', 'force_password', 'clear_empty_fields', 'resume_import']);
@@ -131,7 +133,7 @@ final class UserUpdateImportController extends AbstractController
         if ($job['cursor'] !== $request->request->getInt('cursor', -1) || [] === $job['pending']) {
             return $this->response(['job' => $this->summary($job)]);
         }
-        if (0 !== api_get_session_id()) {
+        if (0 !== (int) $this->cidReqHelper->getSessionId()) {
             throw new BadRequestHttpException('Unexpected course session context.');
         }
         $admin = $this->isGranted('ROLE_ADMIN');
@@ -207,13 +209,13 @@ final class UserUpdateImportController extends AbstractController
     {
         $actor = $this->getUser();
         $url = $this->accessUrlHelper->getCurrent();
-        if (!$actor instanceof User || !$actor->isActive() || !$url instanceof AccessUrl || null === $url->getId() || 1 !== $url->getActive() || $url->isLoginOnly() || !$this->urls->isUrlActiveForUser($url, $actor) || $actor->getId() !== (int) api_get_user_id()) {
+        if (!$actor instanceof User || !$actor->isActive() || !$url instanceof AccessUrl || null === $url->getId() || 1 !== $url->getActive() || $url->isLoginOnly() || !$this->urls->isUrlActiveForUser($url, $actor) || !$this->accessUrlHelper->isLegacyContextOf($actor, $url)) {
             throw $this->createAccessDeniedException();
         }
         if (!$this->isGranted('ROLE_ADMIN') && !$this->import->enabled('session.allow_session_admin_extra_access')) {
             throw $this->createAccessDeniedException();
         }
-        if ($this->accessUrlHelper->isMultiple() && ($url->getUrl() !== $request->getSchemeAndHttpHost().'/' || $url->getId() !== (int) api_get_current_access_url_id())) {
+        if ($this->accessUrlHelper->isMultiple() && $url->getUrl() !== $request->getSchemeAndHttpHost().'/') {
             throw $this->createAccessDeniedException();
         }
 

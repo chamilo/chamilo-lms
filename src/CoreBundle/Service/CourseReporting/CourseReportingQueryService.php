@@ -449,7 +449,7 @@ final class CourseReportingQueryService
                 ['key' => 'title', 'label' => 'Name', 'type' => 'text'],
                 ['key' => 'timeSeconds', 'label' => 'Time', 'type' => 'duration'],
                 ['key' => 'averageTimeSeconds', 'label' => 'Average time in the course', 'type' => 'duration'],
-                ['key' => 'learningPathProgress', 'label' => 'Course progress', 'type' => 'percent'],
+                ['key' => 'learningPathProgress', 'label' => 'Progress', 'type' => 'percent'],
                 ['key' => 'exerciseAverage', 'label' => 'Exercise average', 'type' => 'percent'],
             ],
             'items' => $items,
@@ -998,7 +998,7 @@ final class CourseReportingQueryService
                 FROM track_e_exercises
                 WHERE c_id = :courseId
                     AND COALESCE(session_id, 0) = :sessionId
-                    AND status IN ('', 'completed')
+                    AND (status IN ('', 'completed') OR status IS NULL)
                     AND exe_user_id IN (:userIds)
                     AND exe_exo_id IN (:quizIds)
                 GROUP BY exe_user_id, exe_exo_id",
@@ -1429,7 +1429,7 @@ final class CourseReportingQueryService
     private function getCourseWideCounts(CourseReportingContext $context): array
     {
         return [
-            'assignments' => $this->countLinkedResources('c_student_publication', $context),
+            'assignments' => $this->countLinkedResources('c_assignment', $context),
             'messages' => $this->countLinkedResources('c_forum_post', $context),
         ];
     }
@@ -1442,7 +1442,7 @@ final class CourseReportingQueryService
             return 0;
         }
 
-        if (!\in_array($resourceTable, ['c_student_publication', 'c_forum_post'], true)) {
+        if (!\in_array($resourceTable, ['c_assignment', 'c_forum_post'], true)) {
             return 0;
         }
 
@@ -1844,10 +1844,11 @@ final class CourseReportingQueryService
     private function hasTable(string $tableName): bool
     {
         if (null === $this->tableNames) {
-            $this->tableNames = $this->connection->createSchemaManager()->listTableNames();
+            // Oracle lists the names in upper case.
+            $this->tableNames = array_map('strtolower', $this->connection->createSchemaManager()->listTableNames());
         }
 
-        return \in_array($tableName, $this->tableNames, true);
+        return \in_array(strtolower($tableName), $this->tableNames, true);
     }
 
     /**

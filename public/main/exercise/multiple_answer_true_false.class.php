@@ -40,22 +40,22 @@ class MultipleAnswerTrueFalse extends Question
 
         $html = '';
         $html .= '<div class="overflow-x-auto">';
-        $html .= '<table class="min-w-full text-sm border border-gray-200 rounded-lg overflow-hidden table table-striped table-hover">';
+        $html .= '<table class="min-w-full text-sm border border-gray-25 rounded-lg overflow-hidden table table-striped table-hover">';
         $html .= '<thead class="bg-gray-20">';
         $html .= '<tr>';
-        $html .= '<th class="px-3 py-2 text-start font-semibold text-gray-700">'.get_lang('N°').'</th>';
-        $html .= '<th class="px-3 py-2 text-center font-semibold text-gray-700">'.get_lang('True').'</th>';
-        $html .= '<th class="px-3 py-2 text-center font-semibold text-gray-700">'.get_lang('False').'</th>';
-        $html .= '<th class="px-3 py-2 text-start font-semibold text-gray-700">'.get_lang('Answer').'</th>';
+        $html .= '<th class="px-3 py-2 text-start font-semibold text-gray-90">'.get_lang('N°').'</th>';
+        $html .= '<th class="px-3 py-2 text-center font-semibold text-gray-90">'.get_lang('True').'</th>';
+        $html .= '<th class="px-3 py-2 text-center font-semibold text-gray-90">'.get_lang('False').'</th>';
+        $html .= '<th class="px-3 py-2 text-start font-semibold text-gray-90">'.get_lang('Answer').'</th>';
 
         // Show column comment when feedback is enabled
         if (EXERCISE_FEEDBACK_TYPE_EXAM != $obj_ex->getFeedbackType()) {
-            $html .= '<th class="px-3 py-2 text-start font-semibold text-gray-700">'.get_lang('Comment').'</th>';
+            $html .= '<th class="px-3 py-2 text-start font-semibold text-gray-90">'.get_lang('Comment').'</th>';
         }
 
         $html .= '</tr>';
         $html .= '</thead>';
-        $html .= '<tbody class="divide-y divide-gray-200 bg-white">';
+        $html .= '<tbody class="divide-y divide-gray-25 bg-white">';
 
         $form->addHeader(get_lang('Answers'));
         $form->addHtml($html);
@@ -84,8 +84,8 @@ class MultipleAnswerTrueFalse extends Question
             $form->addHtml('<tr>');
 
             $renderer->setElementTemplate(
-                '<td class="px-3 py-2 align-top text-gray-700">'.
-                '<!-- BEGIN error --><div class="text-xs text-red-600 mb-1">{error}</div><!-- END error -->'.
+                '<td class="px-3 py-2 align-top text-gray-90">'.
+                '<!-- BEGIN error --><div class="text-xs text-danger mb-1">{error}</div><!-- END error -->'.
                 '{element}</td>',
                 'counter['.$i.']'
             );
@@ -93,20 +93,20 @@ class MultipleAnswerTrueFalse extends Question
             // This will generate 2 <td> cells for the 2 radios, matching the True/False columns.
             $renderer->setElementTemplate(
                 '<td class="px-3 py-2 align-top text-center">'.
-                '<!-- BEGIN error --><div class="text-xs text-red-600 mb-1">{error}</div><!-- END error -->'.
+                '<!-- BEGIN error --><div class="text-xs text-danger mb-1">{error}</div><!-- END error -->'.
                 '{element}</td>',
                 'correct['.$i.']'
             );
 
             $renderer->setElementTemplate(
                 '<td class="px-3 py-2 align-top">'.
-                '<!-- BEGIN error --><div class="text-xs text-red-600 mb-1">{error}</div><!-- END error -->'.
+                '<!-- BEGIN error --><div class="text-xs text-danger mb-1">{error}</div><!-- END error -->'.
                 '{element}</td>',
                 'answer['.$i.']'
             );
             $renderer->setElementTemplate(
                 '<td class="px-3 py-2 align-top">'.
-                '<!-- BEGIN error --><div class="text-xs text-red-600 mb-1">{error}</div><!-- END error -->'.
+                '<!-- BEGIN error --><div class="text-xs text-danger mb-1">{error}</div><!-- END error -->'.
                 '{element}</td>',
                 'comment['.$i.']'
             );
@@ -192,9 +192,9 @@ class MultipleAnswerTrueFalse extends Question
         $form->addHtml('</tbody></table></div>');
 
         // Score block
-        $scoreWrapperStart = '<div class="mt-6 border border-gray-200 rounded-lg bg-white p-4 mb-4">';
-        $scoreWrapperStart .= '<div class="text-sm font-semibold text-gray-700 mb-3">';
-        $scoreWrapperStart .= '<span class="text-red-600">*</span> '.get_lang('Score');
+        $scoreWrapperStart = '<div class="mt-6 border border-gray-25 rounded-lg bg-white p-4 mb-4">';
+        $scoreWrapperStart .= '<div class="text-sm font-semibold text-gray-90 mb-3">';
+        $scoreWrapperStart .= '<span class="text-danger">*</span> '.get_lang('Score');
         $scoreWrapperStart .= '</div>';
         $scoreWrapperStart .= '<div class="flex flex-wrap gap-6 items-end">';
 
@@ -202,9 +202,9 @@ class MultipleAnswerTrueFalse extends Question
 
         $scoreInputTemplate = function (string $label) {
             $tpl = '<div class="min-w-[160px]">';
-            $tpl .= '<div class="text-xs text-gray-600 mb-1">'.$label.'</div>';
+            $tpl .= '<div class="text-xs text-gray-90 mb-1">'.$label.'</div>';
             $tpl .= '{element}';
-            $tpl .= '<!-- BEGIN error --><div class="text-xs text-red-600 mt-1">{error}</div><!-- END error -->';
+            $tpl .= '<!-- BEGIN error --><div class="text-xs text-danger mt-1">{error}</div><!-- END error -->';
             $tpl .= '</div>';
 
             return $tpl;
@@ -215,7 +215,7 @@ class MultipleAnswerTrueFalse extends Question
         $renderer->setElementTemplate($scoreInputTemplate(get_lang("Don't know")).$scoreWrapperEnd, 'option[3]');
 
         $scoreInputAttrs = [
-            'class' => 'w-24 rounded-md border border-gray-300 px-2 py-1 text-sm',
+            'class' => 'w-24 rounded-md border border-gray-30 px-2 py-1 text-sm',
         ];
 
         // 3 scores

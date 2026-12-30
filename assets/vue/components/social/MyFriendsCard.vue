@@ -63,10 +63,10 @@
               <div class="truncate text-body-2 font-semibold text-gray-90">
                 {{ friend.friend.firstname }} {{ friend.friend.lastname }}
               </div>
-              <div class="truncate text-caption text-gray-50">({{ friend.friend.username }})</div>
+              <div class="truncate text-caption text-gray-90">({{ friend.friend.username }})</div>
             </div>
 
-            <span class="shrink-0 text-tiny font-medium text-gray-50">
+            <span class="shrink-0 text-tiny font-medium text-gray-90">
               {{ friend.friend.isOnline ? t("Online") : t("Offline") }}
             </span>
           </a>
@@ -81,7 +81,7 @@
           class="mdi mdi-account-multiple-outline text-3xl text-gray-50"
           aria-hidden="true"
         ></i>
-        <p class="mt-2 text-body-2 text-gray-50">{{ t("No friends found") }}</p>
+        <p class="mt-2 text-body-2 text-gray-90">{{ t("No friends found") }}</p>
       </div>
 
       <div
@@ -131,7 +131,8 @@ const securityStore = useSecurityStore()
 const allowSocialMap = ref(false)
 
 const wallIdFromRoute = computed(() => {
-  const raw = route.query.id
+  // The wall takes its owner from uid; id is how the links were before.
+  const raw = route.query.uid ?? route.query.id
 
   if (!raw) {
     return null
@@ -212,7 +213,7 @@ function redirectToGeolocalization() {
 }
 
 function goToWall(userId) {
-  router.push({ path: "/social", query: { id: userId } })
+  router.push({ path: "/social", query: { uid: userId } })
 }
 
 function buildUserIri(userId) {

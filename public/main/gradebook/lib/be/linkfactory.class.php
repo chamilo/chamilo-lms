@@ -84,8 +84,8 @@ class LinkFactory
                 return new ExerciseLink(1);
             case LINK_DROPBOX:
                 return new DropboxLink();
-            case LINK_STUDENTPUBLICATION:
-                return new StudentPublicationLink();
+            case LINK_ASSIGNMENT:
+                return new AssignmentLink();
             case LINK_LEARNPATH:
                 return new LearnpathLink();
             case LINK_FORUM_THREAD:
@@ -113,7 +113,7 @@ class LinkFactory
             LINK_EXERCISE,
             //LINK_DROPBOX,
             LINK_HOTPOTATOES,
-            LINK_STUDENTPUBLICATION,
+            LINK_ASSIGNMENT,
             LINK_LEARNPATH,
             LINK_FORUM_THREAD,
             LINK_FORUM_PARTICIPATION,

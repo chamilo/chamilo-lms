@@ -51,6 +51,7 @@ final readonly class GradebookLinkExtension implements QueryCollectionExtensionI
         $queryBuilder
             ->innerJoin("$alias.category", 'glx_category')
             ->innerJoin('glx_category.course', 'glx_course')
+            ->andWhere('glx_course.visibility <> :glx_hidden')
             ->andWhere(\sprintf(
                 '(EXISTS (SELECT 1 FROM %1$s glx_teacher WHERE glx_teacher.course = %2$s.course AND glx_teacher.user = :glx_user AND glx_teacher.status = :glx_teacher_status)
                 OR (glx_category.session IS NULL AND EXISTS (SELECT 1 FROM %1$s glx_member WHERE glx_member.course = %2$s.course AND glx_member.user = :glx_user) AND glx_course.visibility <> :glx_closed)
@@ -68,6 +69,7 @@ final readonly class GradebookLinkExtension implements QueryCollectionExtensionI
             ->setParameter('glx_coach_type', Session::GENERAL_COACH)
             ->setParameter('glx_closed', Course::CLOSED)
             ->setParameter('glx_course_coach', Session::COURSE_COACH)
+            ->setParameter('glx_hidden', Course::HIDDEN)
         ;
     }
 }

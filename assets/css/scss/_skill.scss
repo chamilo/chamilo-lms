@@ -30,7 +30,7 @@
   .panel {
     margin-bottom: var(--bs-panel-margin-bottom, 20px);
     background-color: var(--bs-panel-bg, #fff);
-    border: var(--bs-panel-border-width, 1px) solid var(--bs-panel-border-color, #ddd);
+    border: var(--bs-panel-border-width, 1px) solid var(--bs-panel-border-color, theme("colors.gray.25"));
     border-radius: var(--bs-panel-border-radius, 4px);
   }
 
@@ -41,13 +41,13 @@
   .table {
     width: 100%;
     margin-bottom: var(--bs-table-margin-bottom, 1rem);
-    color: var(--bs-table-color, #212529);
+    color: var(--bs-table-color, theme("colors.gray.90"));
   }
 
   .btn {
     display: inline-block;
     font-weight: var(--bs-btn-font-weight, 400);
-    color: var(--bs-btn-color, #212529);
+    color: var(--bs-btn-color, theme("colors.gray.90"));
     text-align: center;
     vertical-align: middle;
     user-select: none;
@@ -64,15 +64,15 @@
     text-decoration: none;
 
     &:hover {
-      color: var(--bs-btn-hover-color, #212529);
+      color: var(--bs-btn-hover-color, theme("colors.gray.90"));
       text-decoration: none;
-      background-color: var(--bs-btn-hover-bg, #e6e6e6);
-      border-color: var(--bs-btn-hover-border, #dcdcdc);
+      background-color: var(--bs-btn-hover-bg, theme("colors.gray.20"));
+      border-color: var(--bs-btn-hover-border, theme("colors.gray.25"));
     }
 
     &:focus {
       outline: 0;
-      box-shadow: 0 0 0 var(--bs-btn-focus-width, 0.2rem) var(--bs-btn-focus-shadow, rgba(0, 123, 255, .5));
+      box-shadow: 0 0 0 var(--bs-btn-focus-width, 0.2rem) var(--bs-btn-focus-shadow, rgb(var(--color-primary-base) / 0.5));
     }
 
     &:disabled,
@@ -83,26 +83,26 @@
 
     &:not(:disabled):not(.disabled):active,
     &:not(:disabled):not(.disabled).active {
-      background-color: var(--bs-btn-active-bg, #e6e6e6);
-      border-color: var(--bs-btn-active-border, #dcdcdc);
+      background-color: var(--bs-btn-active-bg, theme("colors.gray.20"));
+      border-color: var(--bs-btn-active-border, theme("colors.gray.25"));
     }
 
     &:not(:disabled):not(.disabled):active:focus,
     &:not(:disabled):not(.disabled).active:focus {
-      box-shadow: 0 0 0 var(--bs-btn-focus-width, 0.2rem) var(--bs-btn-focus-shadow, rgba(0, 123, 255, .5));
+      box-shadow: 0 0 0 var(--bs-btn-focus-width, 0.2rem) var(--bs-btn-focus-shadow, rgb(var(--color-primary-base) / 0.5));
     }
   }
 
   .btn--primary {
     color: #fff;
-    background-color: #007bff;
-    border-color: #007bff;
+    background-color: rgb(var(--color-primary-base));
+    border-color: rgb(var(--color-primary-base));
   }
 
   .btn--warning {
-    color: #212529;
-    background-color: #ffc107;
-    border-color: #ffc107;
+    color: theme("colors.gray.90");
+    background-color: rgb(var(--color-warning-base));
+    border-color: rgb(var(--color-warning-base));
   }
 
   .btn--plain {
@@ -172,7 +172,7 @@
     @apply items-center;
   }
   .skill-options .legend {
-    border: 1px dashed #cccccc;
+    border: 1px dashed theme("colors.gray.25");
     padding: 1em;
     -webkit-border-radius: 10px;
     -moz-border-radius: 10px;
@@ -226,31 +226,31 @@
   }
 
   .skill-legend-basic {
-    color: #3A87AD;
+    color: rgb(var(--color-primary-base));
   }
 
   .skill-legend-add {
-    color: #F89406;
+    color: theme("colors.gray.90");
   }
 
   .skill-legend-search {
-    color: #B94A48;
+    color: rgb(var(--color-danger-base));
   }
 
   .skill-legend-badges {
-    color: #31A354;
+    color: rgb(var(--color-success-base));
   }
 
   .page-skill .panel-default {
-    border-color: #DDDDDD;
+    border-color: theme("colors.gray.25");
   }
 
   .page-skill .btn-default {
-    background-color: #F6F6F6;
+    background-color: theme("colors.gray.15");
   }
 
   .page-skill .btn-default:hover {
-    background-color: #E6E6E6;
+    background-color: theme("colors.gray.20");
   }
 
   .page-skill #skill_info {
@@ -262,7 +262,7 @@
   }
 
   .page-skill .holder_simple li.bit-box a {
-    color: #8A6D3B;
+    color: theme("colors.gray.90");
   }
 
   .skill_partition {
@@ -299,10 +299,10 @@
   }
 
   .skill_root {
-    box-shadow: 2px 2px 19px #aaa;
+    box-shadow: 2px 2px 19px theme("colors.gray.50");
     border-radius: 6px;
-    background-color: #ccc;
-    border: 0.1em dotted #D4E06B;
+    background-color: theme("colors.gray.25");
+    border: 0.1em dotted rgb(var(--color-success-base));
     color: black;
     font-size: 0.9em;
     height: 4em;
@@ -315,10 +315,10 @@
   }
 
   .skill_child {
-    box-shadow: 2px 2px 19px #aaa;
+    box-shadow: 2px 2px 19px theme("colors.gray.50");
     border-radius: 6px;
     @apply bg-white;
-    border: 0.1em dotted #D4E06B;
+    border: 0.1em dotted rgb(var(--color-success-base));
     color: black;
     font-size: 0.9em;
     height: 4em;
@@ -365,7 +365,7 @@
   .modal-content {
     position: relative;
     @apply bg-white;
-    border: 1px solid #999;
+    border: 1px solid theme("colors.gray.50");
     border-radius: 3px;
     outline: 0;
   }
@@ -393,7 +393,7 @@
   }
 
   .panel-default {
-    border-color: #ddd;
+    border-color: theme("colors.gray.25");
   }
 
   .panel-body {
@@ -404,8 +404,8 @@
     padding: 10px 15px;
     border-start-start-radius: 3px;
     border-start-end-radius: 3px;
-    background-color: #f5f5f5;
-    border-color: #ddd;
+    background-color: theme("colors.gray.15");
+    border-color: theme("colors.gray.25");
   }
 
   .panel-title {
@@ -422,11 +422,11 @@
   }
 
   .panel-collapse {
-    border-top: 1px solid #ddd;
+    border-top: 1px solid theme("colors.gray.25");
   }
 
   .skill-profile-block {
-    border: 1px solid #ddd;
+    border: 1px solid theme("colors.gray.25");
     border-radius: 4px;
     text-align: center;
     @apply bg-white;
@@ -453,7 +453,7 @@
     @apply block;
     margin: 20px auto;
     font-size: 1rem;
-    color: #007bff;
+    color: rgb(var(--color-primary-base));
     background: none;
     border: none;
     padding: 5px 10px;

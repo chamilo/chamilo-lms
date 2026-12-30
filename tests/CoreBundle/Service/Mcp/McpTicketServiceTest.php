@@ -13,7 +13,6 @@ use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\Node\TicketMessageAttachmentRepository;
 use Chamilo\CoreBundle\Service\Mcp\McpTicketService;
-use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -25,7 +24,7 @@ use Symfony\Component\Security\Core\Exception\AccessDeniedException;
  * Every ticket MCP tool routes through McpTicketService::assertPortalAdmin() first: only
  * administrators who manage the current portal (access URL) may read or change its tickets.
  * These tests exercise that gate in isolation, using a real AccessUrlScopeHelper/AccessUrlHelper
- * (both are declared final/readonly and cannot be mocked) backed by mocked repositories/connection
+ * (both are declared final/readonly and cannot be mocked) backed by mocked repositories
  * so the exact scoping rule already covered by AccessUrlScopeHelperTest is not re-tested here.
  */
 final class McpTicketServiceTest extends TestCase
@@ -68,7 +67,7 @@ final class McpTicketServiceTest extends TestCase
         $service = $this->createService(
             $security,
             $this->createAccessUrlHelper($accessUrl),
-            new AccessUrlScopeHelper($this->createConnection(false, [])),
+            new AccessUrlScopeHelper($this->createScopeRepository(false, [])),
         );
 
         $this->expectException(AccessDeniedException::class);
@@ -77,18 +76,18 @@ final class McpTicketServiceTest extends TestCase
 
     public function testAssertPortalAdminAllowsAnAdminWhoManagesTheCurrentPortal(): void
     {
-        $user = $this->createUser(7);
+        $user = $this->createUser(7, true);
         $accessUrl = $this->createAccessUrl(5);
 
         $security = $this->createMock(Security::class);
         $security->method('getUser')->willReturn($user);
         $security->method('isGranted')->with('ROLE_ADMIN')->willReturn(true);
 
-        // Registered at a root URL: unrestricted, manages every portal.
+        // A global admin registered at a root URL: unrestricted, manages every portal.
         $service = $this->createService(
             $security,
             $this->createAccessUrlHelper($accessUrl),
-            new AccessUrlScopeHelper($this->createConnection(true, [])),
+            new AccessUrlScopeHelper($this->createScopeRepository(true, [])),
         );
 
         self::assertSame($user, $service->assertPortalAdmin());
@@ -114,16 +113,17 @@ final class McpTicketServiceTest extends TestCase
         return new McpTicketService(
             $security,
             $accessUrlHelper ?? $this->createAccessUrlHelper(null),
-            $accessUrlScopeHelper ?? new AccessUrlScopeHelper($this->createConnection(false, [])),
+            $accessUrlScopeHelper ?? new AccessUrlScopeHelper($this->createScopeRepository(false, [])),
             $this->createStub(EntityManagerInterface::class),
             $this->createStub(TicketMessageAttachmentRepository::class),
         );
     }
 
-    private function createUser(int $id): User
+    private function createUser(int $id, bool $isGlobalAdmin = false): User
     {
         $user = $this->createStub(User::class);
         $user->method('getId')->willReturn($id);
+        $user->method('isSuperAdmin')->willReturn($isGlobalAdmin);
 
         return $user;
     }
@@ -148,12 +148,12 @@ final class McpTicketServiceTest extends TestCase
     /**
      * @param int[] $managedUrlIds
      */
-    private function createConnection(bool $unrestricted, array $managedUrlIds): Connection
+    private function createScopeRepository(bool $unrestricted, array $managedUrlIds): AccessUrlRepository
     {
-        $connection = $this->createStub(Connection::class);
-        $connection->method('fetchOne')->willReturn($unrestricted ? 1 : false);
-        $connection->method('fetchFirstColumn')->willReturn($managedUrlIds);
+        $repository = $this->createStub(AccessUrlRepository::class);
+        $repository->method('isUserInRootUrl')->willReturn($unrestricted);
+        $repository->method('findSubtreeIdsOfUserUrls')->willReturn($managedUrlIds);
 
-        return $connection;
+        return $repository;
     }
 }

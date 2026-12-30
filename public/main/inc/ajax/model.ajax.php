@@ -3,13 +3,19 @@
 /* For licensing terms, see /license.txt */
 
 use Chamilo\CoreBundle\Enums\ActionIcon;
-use Chamilo\CoreBundle\Enums\StateIcon;
 use Chamilo\CoreBundle\Enums\ToolIcon;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\ExtraFieldFilter;
 use Chamilo\CoreBundle\Helpers\GridFilter;
+use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
 use Chamilo\CourseBundle\Entity\CQuizCategory;
 use ChamiloSession as Session;
+
+// Retired administrative jqGrid action. Do not reach the generic deletion handler.
+if ('get_gradebooks' === ($_GET['a'] ?? null)) {
+    http_response_code(410);
+    exit;
+}
 
 require_once __DIR__.'/../global.inc.php';
 
@@ -146,6 +152,7 @@ if (in_array($action, [
         'get_exercise_progress',
         'get_session_access_overview',
         'get_survey_overview',
+        'get_exercise_grade',
     ], true)
     && !api_is_platform_admin()
 ) {
@@ -190,6 +197,7 @@ function reportScopeIsConsistent(string $action, $sessionId, $courseId, $surveyI
         'get_exercise_progress',
         'get_session_access_overview',
         'get_survey_overview',
+        'get_exercise_grade',
     ];
     if (!in_array($action, $reportActions, true)) {
         return true;
@@ -343,8 +351,22 @@ function getExamResultsGridConditions(): array
         'group_operator' => $groupOperator,
         'search_filter' => $searchFilter,
     ];
+    // An HRM with no actual teaching relationship to the current course/session (the student_boss
+    // and session_admin branches of api_is_allowed_to_edit()'s OR-chain are handled the same way by
+    // their own callers) must only ever read their own followed learners' attempts, never every
+    // learner in the course: scope the query to that set, and ignore/empty-out an out-of-set
+    // filter_by_user instead of trusting it blindly.
+    $isScopedHrm = api_is_hrm()
+        && !Container::$container->get(IsAllowedToEditHelper::class)->check(tutor: true, coach: true, sessionCoach: true);
+    if ($isScopedHrm) {
+        $followedUserIds = array_map('intval', UserManager::get_users_followed_by_hrm(api_get_user_id(), 0, true, true));
+        $conditions['user_id_in'] = !empty($followedUserIds) ? $followedUserIds : [0];
+    }
     if (!empty($_GET['filter_by_user'])) {
-        $conditions['user_id'] = (int) $_GET['filter_by_user'];
+        $requestedUserId = (int) $_GET['filter_by_user'];
+        if (!$isScopedHrm || in_array($requestedUserId, $conditions['user_id_in'], true)) {
+            $conditions['user_id'] = $requestedUserId;
+        }
     }
     if (!empty($_GET['group_id_in_toolbar'])) {
         $conditions['group_id'] = (int) $_GET['group_id_in_toolbar'];
@@ -859,9 +881,10 @@ switch ($action) {
         );
         break;
     case 'get_group_reporting':
-        $course_id = isset($_REQUEST['course_id']) ? $_REQUEST['course_id'] : null;
+        // The access check above was made for the current course and session.
+        $course_id = api_get_course_int_id();
         $group_id = isset($_REQUEST['gidReq']) ? $_REQUEST['gidReq'] : null;
-        $sessionId = isset($_REQUEST['session_id']) ? $_REQUEST['session_id'] : null;
+        $sessionId = api_get_session_id();
         $count = Tracking::get_group_reporting(
             $course_id,
             $sessionId,
@@ -1326,12 +1349,6 @@ switch ($action) {
         $obj = new ExtraFieldOption($type);
         $count = $obj->get_count_by_field_id($field_id);
         break;
-    case 'get_gradebooks':
-        // Close the session as we don't need it any further
-        session_write_close();
-        $obj = new Gradebook();
-        $count = $obj->get_count();
-        break;
     case 'get_careers':
         // Close the session as we don't need it any further
         session_write_close();
@@ -1384,10 +1401,6 @@ if ($start < 0) {
     $start = 0;
 }
 
-//4. Deleting an element if the user wants to
-if (isset($_REQUEST['oper']) && 'del' == $_REQUEST['oper']) {
-    $obj->delete($_REQUEST['id']);
-}
 
 $is_allowedToEdit = api_is_allowed_to_edit(null, true) || api_is_allowed_to_edit(true) || api_is_hrm();
 
@@ -1663,7 +1676,7 @@ switch ($action) {
             get_lang('Man hours'),
             get_lang('Generated certificate'),
             get_lang('Approved'),
-            get_lang('Course progress'),
+            get_lang('Progress'),
         ];
 
         $userExtraFields = UserManager::get_extra_fields(
@@ -1939,7 +1952,7 @@ switch ($action) {
         break;
     case 'get_exercise_results':
         $is_allowedToEdit = api_is_allowed_to_edit(null, true) ||
-            api_is_hrm() ||
+            api_is_hrm_of_course() ||
             api_is_student_boss() ||
             api_is_session_admin();
         if ($is_allowedToEdit || api_is_student_boss()) {
@@ -2379,65 +2392,6 @@ switch ($action) {
             getReportGridOptions($sidx, $sord, (int) $start, (int) $limit)
         );
         break;
-    case 'get_gradebooks':
-        $columns = ['title', 'certificates', 'skills', 'actions', 'has_certificates'];
-        if (!in_array($sidx, $columns)) {
-            $sidx = 'title';
-        }
-        $result = Database::select(
-            '*',
-            $obj->table,
-            ['order' => "$sidx $sord", 'LIMIT' => "$start , $limit"]
-        );
-        $new_result = [];
-        foreach ($result as $item) {
-            if (0 != $item['parent_id']) {
-                continue;
-            }
-            $skills = $obj->getSkillsByGradebook($item['id']);
-            $courseId = $item['c_id'];
-            $courseInfo = api_get_course_info_by_id($courseId);
-
-            //Fixes bug when gradebook doesn't have names
-            if (empty($item['title'])) {
-                $item['title'] = $courseInfo['code'];
-            }
-
-            $item['title'] = Display::url(
-                $item['title'],
-                api_get_path(WEB_PATH).'gradebook/redirect?view=overview&sid=0&gid=0&cid='.$courseInfo['real_id']
-            );
-
-            if (!empty($item['certif_min_score']) && !empty($item['document_id'])) {
-                $item['certificates'] = Display::getMdiIcon(
-                    StateIcon::COMPLETE,
-                    'ch-tool-icon',
-                    null,
-                    ICON_SIZE_SMALL,
-                    get_lang('With Certificate')
-                );
-                $item['has_certificates'] = '1';
-            } else {
-                $item['certificates'] = Display::getMdiIcon(
-                    StateIcon::WARNING,
-                    'ch-tool-icon',
-                    null,
-                    ICON_SIZE_SMALL,
-                    get_lang('No certificate')
-                );
-                $item['has_certificates'] = '0';
-            }
-
-            if (!empty($skills)) {
-                $item['skills'] = '';
-                foreach ($skills as $skill) {
-                    $item['skills'] .= Display::span($skill['name'], ['class' => 'label_tag skill']);
-                }
-            }
-            $new_result[] = $item;
-        }
-        $result = $new_result;
-        break;
     case 'get_careers':
         $columns = ['title', 'description', 'actions'];
         if (!in_array($sidx, $columns)) {
@@ -2697,7 +2651,6 @@ $allowed_actions = [
     'get_promotions',
     'get_mail_template',
     'get_usergroups',
-    'get_gradebooks',
     'get_sessions',
     'get_session_access_overview',
     'get_session_lp_progress',

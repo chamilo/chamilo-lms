@@ -84,6 +84,6 @@ class ResourceFileRepository extends ServiceEntityRepository
             ;
         }
 
-        return $queryBuilder->getQuery()->getSingleScalarResult();
+        return (int) $queryBuilder->getQuery()->getSingleScalarResult();
     }
 }

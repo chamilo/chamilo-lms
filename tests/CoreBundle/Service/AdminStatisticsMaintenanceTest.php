@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Service;
 
 use Chamilo\CoreBundle\Entity\AccessUrl;
+use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
@@ -14,6 +15,7 @@ use Chamilo\CoreBundle\Service\AdminStatistics\AdminStatisticsMaintenanceActionS
 use Chamilo\CoreBundle\Service\AdminStatistics\AdminStatisticsMaintenanceQueryService;
 use Chamilo\Tests\ChamiloTestTrait;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
@@ -38,6 +40,14 @@ final class AdminStatisticsMaintenanceTest extends KernelTestCase
         self::bootKernel();
         $this->query = self::getContainer()->get(AdminStatisticsMaintenanceQueryService::class);
         $this->action = self::getContainer()->get(AdminStatisticsMaintenanceActionService::class);
+        $this->actAs($this->getAdmin());
+    }
+
+    private function actAs(User $user): void
+    {
+        self::getContainer()->get('security.token_storage')
+            ->setToken(new UsernamePasswordToken($user, 'main', $user->getRoles()))
+        ;
     }
 
     private function login(int $userId, string $date): void
@@ -506,6 +516,33 @@ final class AdminStatisticsMaintenanceTest extends KernelTestCase
         }
         $this->assertSame(['message' => '', 'affectedCount' => 0], $result);
         $this->assertSame(1, $this->activeOf($zombie));
+    }
+
+    public function testAnAdministratorCannotDisableOrDeleteAGlobalAdministratorOrThemselves(): void
+    {
+        $admin = $this->zombie('r2g1');
+        $global = $this->zombie('r2g2');
+        $this->conn()->executeStatement('UPDATE user SET roles = ? WHERE id = ?', ['["ROLE_ADMIN"]', $admin]);
+        $this->conn()->executeStatement('UPDATE user SET roles = ? WHERE id = ?', ['["ROLE_GLOBAL_ADMIN"]', $global]);
+        $this->fresh();
+        $this->actAs($this->entityUser($admin));
+
+        foreach (['deactivate', 'delete'] as $action) {
+            foreach ([$global, $admin] as $target) {
+                try {
+                    $this->action->runZombieAction($action, [$target], '2001-06-01', false);
+                    $this->fail($action);
+                } catch (AccessDeniedHttpException) {
+                    $this->assertSame(1, $this->activeOf($target));
+                }
+            }
+        }
+
+        $learner = $this->zombie('r2g3');
+        $result = $this->action->runZombieAction('deactivate', [$global, $learner], '2001-06-01', false);
+        $this->assertSame(1, $result['affectedCount'], 'the accounts the administrator may edit are still handled');
+        $this->assertSame(1, $this->activeOf($global));
+        $this->assertSame(0, $this->activeOf($learner));
     }
 
     // --------------------------------------------------- duplicate actions

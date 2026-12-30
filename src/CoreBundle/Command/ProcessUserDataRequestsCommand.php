@@ -11,13 +11,14 @@ use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\ExtraFieldFlagSql;
 use Chamilo\CoreBundle\Helpers\MailHelper;
+use Chamilo\CoreBundle\Helpers\MessageHelper;
+use Chamilo\CoreBundle\Service\User\PrivacyRequestFields;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Database;
 use DateInterval;
 use DateTime;
 use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManager;
-use MessageManager;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -28,7 +29,9 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\HttpKernel\KernelInterface;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use UserManager;
+
+use const ENT_QUOTES;
+use const ENT_SUBSTITUTE;
 
 #[AsCommand(
     name: 'app:process-user-data-requests',
@@ -45,6 +48,8 @@ class ProcessUserDataRequestsCommand extends Command
         private readonly TranslatorInterface $translator,
         private readonly MailHelper $mailHelper,
         private readonly KernelInterface $kernel,
+        private readonly PrivacyRequestFields $privacyRequestFields,
+        private readonly MessageHelper $messageHelper,
     ) {
         parent::__construct();
     }
@@ -112,10 +117,10 @@ class ProcessUserDataRequestsCommand extends Command
                         AND rel.access_url_id = :accessUrlId)';
         }
 
-        $extraFields = UserManager::createDataPrivacyExtraFields();
+        $extraFields = $this->privacyRequestFields->getIds();
         $params = [
-            'deleteLegal' => $extraFields['delete_legal'],
-            'deleteAccount' => $extraFields['delete_account_extra_field'],
+            'deleteLegal' => $extraFields[PrivacyRequestFields::DELETE_LEGAL],
+            'deleteAccount' => $extraFields[PrivacyRequestFields::DELETE_ACCOUNT],
             'userSoftDeleted' => User::SOFT_DELETED,
             'dateToString' => $dateToString,
             'accessUrlId' => $accessUrlId,
@@ -144,27 +149,26 @@ class ProcessUserDataRequestsCommand extends Command
         $fromAddress = $this->mailHelper->getPlatformFromAddress();
 
         $rootweb = $this->settingsManager->getSetting('platform.institution_url');
-        $link = $rootweb.'/main/admin/user_list_consent.php';
+        $link = $rootweb.'/admin/gdpr/requests';
         $subject = $this->translator->trans('A user is waiting for an action about his/her personal data request');
         $email = $this->settingsManager->getSetting('profile.data_protection_officer_email');
         $message = '';
 
         foreach ($users as $user) {
             $userId = $user['id'];
-            $userInfo = $this->connection->fetchAssociative('SELECT * FROM user WHERE id = ?', [$userId]);
-            $userInfo['complete_name'] = $userInfo['firstname'].' '.$userInfo['lastname'];
-            $userInfo['complete_name_with_username'] = $userInfo['complete_name'].' ('.$userInfo['username'].')';
-
+            $userInfo = $this->connection->fetchAssociative('SELECT firstname, lastname, username FROM user WHERE id = ?', [$userId]);
             if (!$userInfo) {
                 continue;
             }
+            $userInfo['complete_name'] = $userInfo['firstname'].' '.$userInfo['lastname'];
+            $userInfo['complete_name_with_username'] = $userInfo['complete_name'].' ('.$userInfo['username'].')';
 
             $content = \sprintf(
                 $this->translator->trans(
                     'The user %s is waiting for an action about his/her personal data request. To manage personal data requests you can follow this link: %s',
                 ),
-                $userInfo['complete_name'],
-                $link
+                htmlspecialchars($userInfo['complete_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
+                htmlspecialchars($link, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
             );
 
             if ($email) {
@@ -177,7 +181,7 @@ class ProcessUserDataRequestsCommand extends Command
 
                 $this->mailer->send($emailMessage);
             } else {
-                MessageManager::sendMessageToAllAdminUsers($defaultSenderId, $subject, $content);
+                $this->messageHelper->sendToAdministrators($subject, $content, (int) $defaultSenderId);
             }
 
             $date = (new DateTime($user['updated_at']))->format('Y-m-d H:i:s');

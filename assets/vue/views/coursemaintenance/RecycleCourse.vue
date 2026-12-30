@@ -1,44 +1,68 @@
 <template>
   <div class="space-y-6">
-    <!-- Stepper -->
-    <div class="flex items-center gap-3">
-      <Step :index="1" :current="step" :label="t('Options')" />
-      <Line />
-      <Step :index="2" :current="step" :label="t('Select items')" />
-      <Line />
-      <Step :index="3" :current="step" :label="t('Recycle course')" />
-    </div>
+    <MaintenanceSteps
+      :current="step"
+      :steps="[t('Options'), t('Select items'), t('Recycle course')]"
+    />
 
-    <CMAlert v-if="error" type="error" :text="error" />
-    <CMAlert v-if="notice" type="success" :text="notice" />
+    <BaseMessage
+      v-if="error"
+      type="danger"
+    >
+      {{ error }}
+    </BaseMessage>
+    <BaseMessage
+      v-if="notice"
+      type="success"
+    >
+      {{ notice }}
+    </BaseMessage>
 
     <!-- STEP 1: Options -->
-    <section v-if="step===1" class="rounded-lg border border-gray-25 p-4 space-y-4">
-      <h3 class="text-sm font-semibold text-gray-90">{{ t('Recycling options') }}</h3>
+    <section
+      v-if="step === 1"
+      class="space-y-4"
+    >
+      <SectionHeader
+        :show-student-view-button="false"
+        :title="t('Recycling options')"
+        size="4"
+      />
 
-      <label class="flex items-center gap-2">
-        <input type="radio" name="recycle_option" value="full_recycle" v-model="recycleOption" />
-        <span class="text-sm text-gray-90">{{ t("Delete everything") }}</span>
-      </label>
-      <label class="flex items-center gap-2">
-        <input type="radio" name="recycle_option" value="select_items" v-model="recycleOption" />
-        <span class="text-sm text-gray-90">{{ t('Let me select learning objects') }}</span>
-      </label>
+      <BaseRadioButton
+        id="recycle_option-full_recycle"
+        v-model="recycleOption"
+        :label="t('Delete everything')"
+        name="recycle_option"
+        value="full_recycle"
+      />
+      <BaseRadioButton
+        id="recycle_option-select_items"
+        v-model="recycleOption"
+        :label="t('Let me select learning objects')"
+        name="recycle_option"
+        value="select_items"
+      />
 
-      <div v-if="recycleOption==='full_recycle'" class="mt-2">
-        <BaseInputText
-          id="recycle-course-code-confirmation"
-          v-model.trim="confirm"
-          class="w-64"
-          :label="t('Type the course code to confirm')"
-          name="course_code_confirmation"
-          :placeholder="courseCode"
-          autocomplete="off"
-        />
+      <div
+        v-if="recycleOption === 'full_recycle'"
+        class="mt-2"
+      >
+        <div class="w-64">
+          <BaseInputText
+            id="recycle-course-code-confirmation"
+            v-model.trim="confirm"
+            :label="t('Type the course code to confirm')"
+            name="course_code_confirmation"
+            :placeholder="courseCode"
+            autocomplete="off"
+          />
+        </div>
       </div>
 
-      <CMAlert type="warning"
-               :text="t('This will remove or reset selected resources. This action cannot be undone.')" />
+      <BaseMessage type="warning">
+        {{ t("This will remove or reset selected resources. This action cannot be undone.") }}
+      </BaseMessage>
 
       <div class="flex justify-end gap-3">
         <BaseButton
@@ -63,7 +87,7 @@
       <div class="flex justify-between">
         <BaseButton
           :label="t('Back')"
-          icon="arrow-left"
+          icon="back"
           type="tertiary-alternative"
           :disabled="loading"
           @click="step = 1"
@@ -79,11 +103,15 @@
     </section>
 
     <!-- STEP 3: Done -->
-    <section v-if="step===3">
-      <CMInfo :title="t('Recycle is finished')" />
+    <section v-if="step === 3">
+      <SectionHeader
+        :show-student-view-button="false"
+        :title="t('Recycle is finished')"
+        size="3"
+      />
     </section>
 
-    <CMLoader v-if="loading" />
+    <MaintenanceLoader v-if="loading" />
   </div>
 </template>
 
@@ -94,8 +122,13 @@ import { useRoute } from "vue-router"
 import { useI18n } from "vue-i18n"
 import svc, { courseContextParams } from "../../services/courseMaintenance"
 import ResourceSelector from "../../components/coursemaintenance/ResourceSelector.vue"
+import MaintenanceSteps from "../../components/coursemaintenance/MaintenanceSteps.vue"
+import MaintenanceLoader from "../../components/coursemaintenance/MaintenanceLoader.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
+import BaseRadioButton from "../../components/basecomponents/BaseRadioButton.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
 
 const { t } = useI18n()
 const route = useRoute()
@@ -166,68 +199,5 @@ async function doRecycle() {
   } finally {
     loading.value = false
   }
-}
-</script>
-
-<script>
-/* Inline lightweight UI helpers – same style you use elsewhere */
-export default {
-  components: {
-    Step: {
-      name: "Step",
-      props: { index: Number, current: Number, label: String },
-      computed: {
-        state() { if (this.index < this.current) return "done"; if (this.index === this.current) return "active"; return "todo" },
-        ringClass() {
-          return { done: "bg-support-1 border-gray-25 text-gray-90", active: "bg-gray-10 border-gray-25 text-gray-90", todo: "bg-gray-10 border-gray-25 text-gray-50" }[this.state]
-        },
-        textClass() { return { done: "text-gray-90", active: "text-gray-90", todo: "text-gray-50" }[this.state] },
-        icon() { return this.state === "done" ? "✓" : (this.state === "active" ? "•" : "○") },
-      },
-      template: `
-        <div class="flex items-center gap-2" :class="textClass">
-          <span class="h-6 w-6 rounded-full text-center text-xs leading-6 border" :class="ringClass">{{ icon }}</span>
-          <span class="text-sm font-medium">{{ label }}</span>
-        </div>
-      `,
-    },
-    Line: { name: "Line", template: `<div class="h-px flex-1 bg-gray-25"></div>` },
-    CMLoader: {
-      name: "CMLoader",
-      template: `
-        <div class="fixed inset-0 z-30 grid place-items-center bg-black/10">
-          <div class="flex items-center gap-3 rounded-lg bg-white px-4 py-3 shadow">
-            <span class="h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent"></span>
-            <span class="text-sm text-gray-90">Working…</span>
-          </div>
-        </div>
-      `,
-    },
-    CMAlert: {
-      name: "CMAlert",
-      props: { type: { type: String, default: "info" }, text: String },
-      computed: {
-        tone() {
-          return {
-            info: "bg-support-2 text-info border-gray-25",
-            success: "bg-support-2 text-success border-gray-25",
-            warning: "bg-support-6 text-warning border-gray-25",
-            error: "bg-support-6 text-danger border-gray-25",
-          }[this.type] || "bg-gray-10 text-gray-90 border-gray-25"
-        },
-      },
-      template: `<div class="rounded-md border px-3 py-2 text-sm" :class="tone">{{ text }}</div>`,
-    },
-    CMInfo: {
-      name: "CMInfo",
-      props: { title: String },
-      template: `
-        <div class="rounded-lg border border-gray-25 p-4">
-          <h3 class="mb-2 text-sm font-semibold text-gray-90">{{ title }}</h3>
-          <slot name="body"><p class="text-sm text-gray-50">—</p></slot>
-        </div>
-      `,
-    },
-  },
 }
 </script>

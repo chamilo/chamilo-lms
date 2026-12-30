@@ -1,3 +1,7 @@
+parameters:
+    # Where the files of the resources are stored on disk; the test environment moves it (see test/oneup_flysystem.yaml).
+    chamilo.resource_upload_dir: '%kernel.project_dir%/var/upload/resource'
+
 oneup_flysystem:
     adapters:
         asset_adapter:
@@ -43,7 +47,7 @@ oneup_flysystem:
 
         resource_adapter:
             local:
-                location: '%kernel.project_dir%/var/upload/resource'
+                location: '%chamilo.resource_upload_dir%'
         resource_cache_adapter:
             local:
                 location: '%kernel.cache_dir%/upload/resource'

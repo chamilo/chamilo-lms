@@ -164,10 +164,10 @@
   }
 }
 
-$color_1: #71717A;
-$color_2: #18181B;
-$color_3: #3f3f46;
-$background-color_1: #fafafa;
+$color_1: theme("colors.gray.90");
+$color_2: theme("colors.gray.90");
+$color_3: theme("colors.gray.90");
+$background-color_1: theme("colors.gray.10");
 $border-color_1: transparent;
 
 .p-datatable {
@@ -187,14 +187,14 @@ $border-color_1: transparent;
             &:hover {
               color: $color_2;
               border-color: $border-color_1;
-              background: #f4f4f5;
+              background: theme("colors.gray.15");
             }
           }
 
           &:focus {
             outline: 0 none;
             outline-offset: 0;
-            box-shadow: 0 0 0 1px #6366F1;
+            box-shadow: 0 0 0 1px rgb(var(--color-primary-base));
           }
         }
 
@@ -211,14 +211,14 @@ $border-color_1: transparent;
             &:hover {
               color: $color_2;
               border-color: $border-color_1;
-              background: #f4f4f5;
+              background: theme("colors.gray.15");
             }
           }
 
           &:focus {
             outline: 0 none;
             outline-offset: 0;
-            box-shadow: 0 0 0 1px #6366F1;
+            box-shadow: 0 0 0 1px rgb(var(--color-primary-base));
           }
         }
 
@@ -236,14 +236,14 @@ $border-color_1: transparent;
             &:hover {
               color: $color_2;
               border-color: $border-color_1;
-              background: #f4f4f5;
+              background: theme("colors.gray.15");
             }
           }
 
           &:focus {
             outline: 0 none;
             outline-offset: 0;
-            box-shadow: 0 0 0 1px #6366F1;
+            box-shadow: 0 0 0 1px rgb(var(--color-primary-base));
           }
         }
 
@@ -260,14 +260,14 @@ $border-color_1: transparent;
             &:hover {
               color: $color_2;
               border-color: $border-color_1;
-              background: #f4f4f5;
+              background: theme("colors.gray.15");
             }
           }
 
           &:focus {
             outline: 0 none;
             outline-offset: 0;
-            box-shadow: 0 0 0 1px #6366F1;
+            box-shadow: 0 0 0 1px rgb(var(--color-primary-base));
           }
         }
 
@@ -279,29 +279,29 @@ $border-color_1: transparent;
 
     >tr.p-datatable-dragpoint-top {
       >td {
-        box-shadow: inset 0 2px 0 0 #EEF2FF;
-        box-shadow: inset 0 2px 0 0 #4F46E5;
+        box-shadow: inset 0 2px 0 0 rgb(var(--color-info-base) / 0.1);
+        box-shadow: inset 0 2px 0 0 rgb(var(--color-primary-base));
       }
     }
 
     >tr.p-datatable-dragpoint-bottom {
       >td {
-        box-shadow: inset 0 -2px 0 0 #EEF2FF;
-        box-shadow: inset 0 -2px 0 0 #4F46E5;
+        box-shadow: inset 0 -2px 0 0 rgb(var(--color-info-base) / 0.1);
+        box-shadow: inset 0 -2px 0 0 rgb(var(--color-primary-base));
       }
     }
   }
 
   .p-column-resizer-helper {
-    background: #4F46E5;
+    background: rgb(var(--color-primary-base));
   }
 
   .p-datatable-scrollable-header {
-    background: #fafafa;
+    background: theme("colors.gray.10");
   }
 
   .p-datatable-scrollable-footer {
-    background: #fafafa;
+    background: theme("colors.gray.10");
   }
 
   .p-datatable-loading-icon {
@@ -314,7 +314,7 @@ $border-color_1: transparent;
     >tr {
       &:not(.p-highlight) {
         &:hover {
-          background: #f4f4f5;
+          background: theme("colors.gray.15");
           color: $color_3;
         }
       }

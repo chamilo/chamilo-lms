@@ -4,7 +4,7 @@
         <a href="{{ back_url }}" class="btn btn--plain">{{ 'Back'|get_lang }}</a>
         <h2 class="text-2xl font-semibold text-gray-90">{{ 'LearningAnalytics'|get_plugin_lang('BBBPlugin') }}</h2>
         <p class="text-lg font-medium">{{ meeting_title }}</p>
-        <p class="text-body-2 text-gray-50">{{ 'AnalyticsManualSource'|get_plugin_lang('BBBPlugin') }}</p>
+        <p class="text-body-2 text-gray-90">{{ 'AnalyticsManualSource'|get_plugin_lang('BBBPlugin') }}</p>
         {% if error %}<p role="alert" class="text-danger">{{ error }}</p>{% endif %}
         {% if not report %}<p>{{ 'AnalyticsNoReport'|get_plugin_lang('BBBPlugin') }}</p>{% endif %}
         {% if can_manage %}
@@ -35,7 +35,7 @@
             <div><p>{{ 'AnalyticsImportedAt'|get_plugin_lang('BBBPlugin') }}</p><p>{{ imported_at }}</p></div>
         </div>
         <p>{{ 'Start date'|get_lang }} (UTC): {{ report.start }} — {{ 'End date'|get_lang }} (UTC): {{ report.finish }}</p>
-        <p class="text-body-2 text-gray-50">{{ 'AnalyticsUnavailable'|get_plugin_lang('BBBPlugin') }}</p>
+        <p class="text-body-2 text-gray-90">{{ 'AnalyticsUnavailable'|get_plugin_lang('BBBPlugin') }}</p>
         <div class="overflow-x-auto">
             <table class="min-w-full divide-y divide-gray-25">
                 <thead class="bg-support-2"><tr>

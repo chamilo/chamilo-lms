@@ -10,6 +10,12 @@
 use Chamilo\CoreBundle\Entity\Skill;
 use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Security\Authorization\Voter\SkillAdministrationVoter;
+use Chamilo\CoreBundle\Service\Admin\SkillAdministrationFields;
+use Chamilo\CoreBundle\Service\Admin\SkillAdministrationLegacyGuard;
+use Chamilo\CoreBundle\Service\Admin\SkillAdministrationScope;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
 
 $cidReset = true;
 
@@ -20,8 +26,46 @@ $this_section = SECTION_PLATFORM_ADMIN;
 api_protect_admin_script(false, 'true' === api_get_setting('allow_hr_skills_management'));
 SkillModel::isAllowed();
 
+$targetId = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+$target = false !== $targetId ? Container::getSkillRepository()->find($targetId) : null;
+if (!$target) {
+    api_not_allowed(true);
+    exit;
+}
+$path = '/admin/skill-definitions/'.$targetId.'/edit';
+$params = [];
+if (!Container::getAuthorizationChecker()->isGranted(SkillAdministrationVoter::WRITE, $target)) {
+    api_not_allowed(true);
+    exit;
+}
+
+$fields = new SkillAdministrationFields(Database::getManager());
+if ($fields->supportsVue()) {
+    if ('GET' !== ($_SERVER['REQUEST_METHOD'] ?? '')) {
+        http_response_code(405);
+        header('Allow: GET');
+        exit;
+    }
+    if ('skill-wheel' === ($_GET['origin'] ?? '')) {
+        $params['origin'] = 'skill-wheel';
+        $returnId = filter_var($_GET['return_skill'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        if (false !== $returnId) {
+            $params['return_skill'] = $returnId;
+        }
+    }
+    header('Location: '.$path.([] !== $params ? '?'.http_build_query($params) : ''));
+    exit;
+}
+
+// Unported custom fields retain the original FormValidator form and CSRF protection.
+$requestStack = new RequestStack();
+$requestStack->push(Container::getRequest() ?? Request::createFromGlobals());
+$scope = new SkillAdministrationScope(Container::getAccessUrlRepository(), Container::getAccessUrlScopeHelper(), $requestStack);
+$guard = new SkillAdministrationLegacyGuard(Database::getManager(), $scope);
+
+
 /* Process data */
-$skillId = isset($_REQUEST['id']) ? (int) $_REQUEST['id'] : 0;
+$skillId = $targetId;
 $returnToSkillWheel = 'skill-wheel' === ($_REQUEST['origin'] ?? '');
 $skillWheelUrl = Container::getRouter()->generate('skill_wheel');
 if ($skillId > 0) {
@@ -69,7 +113,7 @@ foreach ($allGradebooks as $gradebook) {
 }
 
 /* Form */
-$editForm = new FormValidator('skill_edit');
+$editForm = new FormValidator('skill_edit', 'post', api_get_self().'?'.http_build_query(['id' => $skillId, 'origin' => $returnToSkillWheel ? 'skill-wheel' : '', 'return_skill' => $skillId]));
 $editForm->addHeader(get_lang('Edit skill'));
 $returnParams = $objSkill->setForm($editForm, $skillInfo);
 if ($returnToSkillWheel) {
@@ -91,7 +135,13 @@ if (!empty($jquery_ready_content)) {
 
 $editForm->setDefaults($skillDefaultInfo);
 if ($editForm->validate()) {
-    $skillValues = $editForm->getSubmitValues();
+    try {
+        $skillValues = $guard->prepare(api_get_current_user(), $skillId, $editForm->getSubmitValues());
+    } catch (InvalidArgumentException $exception) {
+        Display::addFlash(Display::return_message(get_lang($exception->getMessage()), 'error'));
+        header('Location: '.api_get_path(WEB_CODE_PATH).'skills/skill_edit.php?'.http_build_query(['id' => $skillId, 'origin' => $returnToSkillWheel ? 'skill-wheel' : '']));
+        exit;
+    }
     $updated = $objSkill->edit($skillValues);
 
     $extraFieldValue = new ExtraFieldValue('skill');

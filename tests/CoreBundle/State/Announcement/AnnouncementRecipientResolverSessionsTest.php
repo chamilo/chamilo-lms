@@ -16,6 +16,7 @@ use Doctrine\ORM\EntityRepository;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
+use Symfony\Component\Translation\IdentityTranslator;
 
 final class AnnouncementRecipientResolverSessionsTest extends TestCase
 {
@@ -41,7 +42,7 @@ final class AnnouncementRecipientResolverSessionsTest extends TestCase
         $groupRepository = (new ReflectionClass(CGroupRepository::class))->newInstanceWithoutConstructor();
         $usergroupRepository = (new ReflectionClass(UsergroupRepository::class))->newInstanceWithoutConstructor();
 
-        $resolver = new AnnouncementRecipientResolver($entityManager, $groupRepository, $usergroupRepository);
+        $resolver = new AnnouncementRecipientResolver($entityManager, $groupRepository, $usergroupRepository, new IdentityTranslator());
 
         self::assertSame($expected, $resolver->hasCourseSessions($course));
     }

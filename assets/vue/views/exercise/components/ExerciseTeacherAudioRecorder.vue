@@ -3,7 +3,7 @@
     class="flex flex-col gap-2"
     data-testid="teacher-audio-recorder"
   >
-    <span class="text-sm font-semibold text-gray-700">{{ t("Audio comment") }}</span>
+    <span class="text-sm font-semibold text-gray-90">{{ t("Audio comment") }}</span>
     <AudioRecorder
       v-if="!modelValue"
       :multiple="false"
@@ -31,7 +31,7 @@
     </div>
     <span
       v-if="modelValue"
-      class="text-xs text-gray-600"
+      class="text-xs text-gray-90"
     >
       {{ t("The recording will be saved with the correction.") }}
     </span>

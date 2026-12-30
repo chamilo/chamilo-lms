@@ -177,7 +177,7 @@ class CourseChatUtils
             $fileContent = '
                 <div class="message-teacher">
                     <div class="content-message">
-                        <div class="chat-message-block-name">'.$userInfo['complete_name'].'</div>
+                        <div class="chat-message-block-name">'.htmlspecialchars((string) $userInfo['complete_name'], ENT_QUOTES, 'UTF-8').'</div>
                         <div class="chat-message-block-content">'.$message.'</div>
                         <div class="message-date">'.$timeNow.'</div>
                     </div>
@@ -191,7 +191,7 @@ class CourseChatUtils
                     <img class="chat-image" src="'.$userPhoto.'">
                     <div class="icon-message"></div>
                     <div class="content-message">
-                        <div class="chat-message-block-name">'.$userInfo['complete_name'].'</div>
+                        <div class="chat-message-block-name">'.htmlspecialchars((string) $userInfo['complete_name'], ENT_QUOTES, 'UTF-8').'</div>
                         <div class="chat-message-block-content">'.$message.'</div>
                         <div class="message-date">'.$timeNow.'</div>
                     </div>

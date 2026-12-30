@@ -1,4 +1,4 @@
-name: Database beta (SQL Server, Oracle) 🗄️
+name: SQL Server and Oracle (beta support) 🗄️
 
 # Chamilo is developed and supported on MySQL/MariaDB (see playwright.yml and phpunit.yml). SQL Server and Oracle are
 # BETA: the web installer offers them for a new installation, and the platform has been run on them, but plugins and

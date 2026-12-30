@@ -158,8 +158,8 @@ function applyActivityReportFormRenderer(FormValidator $form): void
         '
         <div class="mb-5">
             <!-- BEGIN required -->
-                <label {label-for} class="mb-2 block text-sm font-medium text-gray-700">
-                    <span class="text-red-600">*</span> {label}
+                <label {label-for} class="mb-2 block text-sm font-medium text-gray-90">
+                    <span class="text-danger">*</span> {label}
                 </label>
             <!-- END required -->
 
@@ -176,21 +176,21 @@ function applyActivityReportFormRenderer(FormValidator $form): void
             </div>
 
             <!-- BEGIN error -->
-                <div class="mt-2 text-sm text-red-600">{error}</div>
+                <div class="mt-2 text-sm text-danger">{error}</div>
             <!-- END error -->
 
             <!-- BEGIN label_2 -->
-                <div class="mt-1 text-sm text-gray-500">{label_2}</div>
+                <div class="mt-1 text-sm text-gray-90">{label_2}</div>
             <!-- END label_2 -->
         </div>'
     );
 
     $renderer->setRequiredNoteTemplate(
-        '<div class="mt-4 text-sm text-gray-500">{requiredNote}</div>'
+        '<div class="mt-4 text-sm text-gray-90">{requiredNote}</div>'
     );
 
     $form->setRequiredNote(
-        '<span class="text-red-600">*</span> '.get_lang('Required field')
+        '<span class="text-danger">*</span> '.get_lang('Required field')
     );
 }
 
@@ -518,8 +518,8 @@ if (empty($startDate) || empty($endDate)) {
     $endDate = $today->modify('last day of this month')->format('d/m/Y');
 }
 
-$inputClass = 'block w-full rounded-xl border border-gray-30 bg-white px-4 py-3 text-sm text-gray-900 shadow-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20';
-$checkboxClass = 'h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary';
+$inputClass = 'block w-full rounded-xl border border-gray-30 bg-white px-4 py-3 text-sm text-gray-90 shadow-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary-border';
+$checkboxClass = 'h-4 w-4 rounded border-gray-30 text-primary focus:ring-primary';
 
 $form = new FormValidator(
     'summary_report_form',
@@ -531,7 +531,7 @@ $form = new FormValidator(
 applyActivityReportFormRenderer($form);
 
 $form->addHtml(
-    '<div class="mb-4 rounded-xl border border-gray-10 bg-gray-20 px-4 py-3 text-sm text-sky-800">'.
+    '<div class="mb-4 rounded-xl border border-gray-10 bg-gray-20 px-4 py-3 text-sm text-primary">'.
     $summaryDescription.
     '</div>'
 );
@@ -596,7 +596,7 @@ $formByDay = new FormValidator(
 applyActivityReportFormRenderer($formByDay);
 
 $formByDay->addHtml(
-    '<div class="mb-4 rounded-xl border border-gray-20 bg-gray-20 px-4 py-3 text-sm text-amber-800">'.
+    '<div class="mb-4 rounded-xl border border-gray-20 bg-gray-20 px-4 py-3 text-sm text-gray-90">'.
     $dailyDescription.
     '</div>'
 );
@@ -930,7 +930,7 @@ document.addEventListener('DOMContentLoaded', function () {
             button.classList.toggle('text-white', isActive);
             button.classList.toggle('shadow-sm', isActive);
             button.classList.toggle('bg-white', !isActive);
-            button.classList.toggle('text-gray-700', !isActive);
+            button.classList.toggle('text-gray-90', !isActive);
             button.classList.toggle('border', !isActive);
             button.classList.toggle('border-gray-30', !isActive);
         });
@@ -972,7 +972,7 @@ Display::display_header('');
 echo '<div class="mb-4">';
 echo '    <a
             href="'.$backUrl.'"
-            class="inline-flex items-center gap-2 rounded-xl border border-gray-30 bg-white px-4 py-2 text-sm font-semibold text-gray-700 shadow-sm transition hover:bg-gray-10 hover:text-gray-900"
+            class="inline-flex items-center gap-2 rounded-xl border border-gray-30 bg-white px-4 py-2 text-sm font-semibold text-gray-90 shadow-sm transition hover:bg-gray-10 hover:text-gray-90"
         >';
 echo          Display::getMdiIcon('arrow-left', 'ch-tool-icon', null, 18, get_lang('Back'));
 echo '        <span>'.get_lang('Back').'</span>';
@@ -987,8 +987,8 @@ echo Display::page_subheader(
 echo '<div class="mt-6 space-y-6">';
 echo '    <div class="rounded-2xl border border-gray-30 bg-white shadow-sm">';
 echo '        <div class="border-b border-gray-30 px-6 py-4">';
-echo '            <h2 class="text-lg font-semibold text-gray-800">Reports</h2>';
-echo '            <p class="mt-1 text-sm text-gray-500">Choose the report type and date range to generate the learner activity PDF.</p>';
+echo '            <h2 class="text-lg font-semibold text-gray-90">Reports</h2>';
+echo '            <p class="mt-1 text-sm text-gray-90">Choose the report type and date range to generate the learner activity PDF.</p>';
 echo '        </div>';
 echo '        <div class="px-6 py-6">';
 echo '            <div class="mb-6 flex flex-wrap gap-3">';

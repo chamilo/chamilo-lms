@@ -1,44 +1,23 @@
 <?php
 
+declare(strict_types=1);
+
 /* For licensing terms, see /license.txt */
 
-/**
- * AI-powered Aiken question generator.
- */
-
+// Deprecated file left here to redirect old links to the AI Aiken generator in Vue. Should be removed before the next major version.
 require_once __DIR__.'/../inc/global.inc.php';
 
 api_protect_course_script(true);
 
-$main_path = api_get_path(SYS_CODE_PATH);
-
-require_once $main_path.'exercise/export/aiken/aiken_import.inc.php';
-require_once $main_path.'exercise/export/aiken/aiken_classes.php';
-
-// Section (for the tabs)
-$this_section = SECTION_COURSES;
-
-// Only teachers can access this page
-if (!api_is_allowed_to_edit(null, true)) {
-    api_not_allowed();
+$nodeId = (int) (api_get_course_entity()?->getResourceNode()?->getId() ?? 0);
+if ($nodeId <= 0) {
+    api_not_allowed(true);
 }
 
-$interbreadcrumb[] = [
-    'url' => 'exercise.php?'.api_get_cidreq(),
-    'name' => get_lang('Tests'),
-];
+header('Location: '.api_get_path(WEB_PATH).'resources/exercise/'.$nodeId.'/aiken-generator?'.http_build_query([
+    'cid' => api_get_course_int_id(),
+    'sid' => api_get_session_id(),
+    'gid' => api_get_group_id(),
+]));
 
-if (isset($_REQUEST['submit_aiken_generated'])) {
-    $id = aiken_import_exercise(null, $_REQUEST);
-    if (is_numeric($id) && !empty($id)) {
-        header('Location: admin.php?'.api_get_cidreq().'&exerciseId='.$id);
-        exit;
-    }
-}
-
-Display::display_header(get_lang('AI Aiken generator'), 'Exercises');
-
-// Generate Aiken form directly on this page
-generateAikenForm();
-
-Display::display_footer();
+exit;

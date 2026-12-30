@@ -8,6 +8,7 @@ namespace Chamilo\Tests\CoreBundle\Security;
 
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
+use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Security\Authorization\Voter\ResourceNodeVoter;
 use Chamilo\CoreBundle\Security\CourseAccessResolver;
 use Chamilo\Tests\ChamiloTestTrait;
@@ -121,5 +122,40 @@ class CourseAccessResolverTest extends WebTestCase
             $resolver->resolveCourseRoles($coach, $outside, $session),
             'A general coach must get no role in a course that is not part of their session.'
         );
+    }
+
+    /**
+     * An HR manager who follows a session reads its courses as a learner does, like in 1.11.x.
+     */
+    public function testHrManagerOfASessionReadsItsCoursesAsALearner(): void
+    {
+        static::createClient();
+        $em = $this->getEntityManager();
+        $resolver = static::getContainer()->get(CourseAccessResolver::class);
+
+        $hrManager = $this->createUser('hr_session_scope', '', '', 'ROLE_HR');
+        $formerHrManager = $this->createUser('hr_session_former', '', '', 'ROLE_STUDENT');
+        $otherHrManager = $this->createUser('hr_session_other', '', '', 'ROLE_HR');
+
+        $inSession = $this->createCourse('hr_in_session');
+        $inSession->setVisibility(Course::REGISTERED);
+        $outside = $this->createCourse('hr_outside_session');
+        $outside->setVisibility(Course::REGISTERED);
+
+        $session = $this->createSession('hr_scope_session');
+        $session->addUserInSession(Session::DRH, $hrManager);
+        $session->addUserInSession(Session::DRH, $formerHrManager);
+        $session->addCourse($inSession);
+        $em->persist($session);
+        $em->flush();
+
+        $this->assertSame(
+            [ResourceNodeVoter::ROLE_CURRENT_COURSE_SESSION_STUDENT],
+            $resolver->resolveCourseRoles($hrManager, $inSession, $session)
+        );
+        $this->assertSame([], $resolver->resolveCourseRoles($hrManager, $outside, $session), 'Not a course of the session.');
+        $this->assertSame([], $resolver->resolveCourseRoles($hrManager, $inSession), 'Outside the session.');
+        $this->assertSame([], $resolver->resolveCourseRoles($formerHrManager, $inSession, $session), 'No longer an HR manager.');
+        $this->assertSame([], $resolver->resolveCourseRoles($otherHrManager, $inSession, $session), 'Does not follow the session.');
     }
 }

@@ -9,9 +9,9 @@ namespace Chamilo\Tests\CoreBundle\Helpers;
 use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Enums\CourseGroupTool;
 use Chamilo\CoreBundle\Helpers\CourseGroupToolFromRequestHelper;
+use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\CourseBundle\Entity\CCalendarEvent;
 use Chamilo\CourseBundle\Entity\CDocument;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
 
@@ -25,7 +25,7 @@ final class CourseGroupToolFromRequestHelperTest extends KernelTestCase
     {
         $this->assertSame(CourseGroupTool::DOCUMENTS, $this->toolOf('/api/documents', CDocument::class));
         $this->assertSame(CourseGroupTool::CALENDAR, $this->toolOf('/api/c_calendar_events', CCalendarEvent::class));
-        $this->assertSame(CourseGroupTool::WORK, $this->toolOf('/api/c_student_publications/upload', CStudentPublication::class));
+        $this->assertSame(CourseGroupTool::WORK, $this->toolOf('/api/c_assignments/upload', CAssignment::class));
     }
 
     public function testAResourceWithoutAGroupToolResolvesToNone(): void

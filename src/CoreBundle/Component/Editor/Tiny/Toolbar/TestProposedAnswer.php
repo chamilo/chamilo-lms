@@ -20,7 +20,7 @@ class TestProposedAnswer extends Basic
     {
         $config['toolbarCanCollapse'] = true;
         $config['toolbarStartupExpanded'] = false;
-        if ('true' !== api_get_setting('more_buttons_maximized_mode')) {
+        if ('true' !== $this->getSetting('more_buttons_maximized_mode')) {
             $config['toolbar'] = $this->getNormalToolbar();
         } else {
             $config['toolbar_minToolbar'] = $this->getMinimizedToolbar();
@@ -57,7 +57,7 @@ class TestProposedAnswer extends Basic
                 'Table',
                 'PasteFromWord',
                 'inserthtml',
-                'true' === api_get_setting('enabled_mathjax') ? 'Mathjax' : '',
+                'true' === $this->getSetting('enabled_mathjax') ? 'Mathjax' : '',
             ],
             ['Asciimath', 'Asciisvg'],
             ['Maximize', 'Source'],

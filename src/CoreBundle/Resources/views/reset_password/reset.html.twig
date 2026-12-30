@@ -1,12 +1,28 @@
-{% extends 'base.html.twig' %}
+{% extends "@ChamiloCore/Layout/layout_one_col.html.twig" %}
 
-{% block title %}Reset your password{% endblock %}
+{% block title %}{{ 'Reset your password'|trans }}{% endblock %}
 
-{% block body %}
-    <h1>Reset your password</h1>
-
-    {{ form_start(resetForm) }}
-        {{ form_row(resetForm.plainPassword) }}
-        <button class="btn btn--primary">Reset password</button>
-    {{ form_end(resetForm) }}
+{% block content %}
+    <section class="py-8 px-4">
+        <div class="mx-auto w-full max-w-md rounded-lg border border-gray-25 bg-white p-6 shadow-md">
+            <h1 class="mb-6 text-center text-2xl font-semibold">{{ 'Reset your password'|trans }}</h1>
+            {{ form_start(resetForm) }}
+                {{ form_errors(resetForm) }}
+                {{ form_errors(resetForm.plainPassword) }}
+                {% for field in resetForm.plainPassword %}
+                    <div class="mb-4">
+                        {{ form_label(field, null, {'label_attr': {'class': 'block mb-2 font-semibold'}}) }}
+                        {{ form_widget(field, {'attr': {'class': 'w-full rounded border border-gray-50 px-3 py-2', 'autocomplete': 'new-password'}}) }}
+                        {{ form_errors(field) }}
+                        {{ form_help(field) }}
+                    </div>
+                {% endfor %}
+                {{ form_help(resetForm.plainPassword) }}
+                <button type="submit" class="btn btn--primary w-full">{{ 'Reset password'|trans }}</button>
+            {{ form_end(resetForm) }}
+            <div class="mt-6 text-center">
+                <a class="text-primary underline" href="{{ path('login') }}">{{ 'Sign in'|trans }}</a>
+            </div>
+        </div>
+    </section>
 {% endblock %}

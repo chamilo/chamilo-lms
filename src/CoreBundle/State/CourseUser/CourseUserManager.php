@@ -15,21 +15,26 @@ use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\CourseGroupMembershipHelper;
 use Chamilo\CoreBundle\Helpers\CourseHelper;
+use Chamilo\CoreBundle\Helpers\CourseUserLimitHelper;
+use Chamilo\CoreBundle\Helpers\CourseUserListHelper;
+use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Repository\ExtraFieldValuesRepository;
 use Chamilo\CoreBundle\Repository\Node\IllustrationRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
+use Chamilo\CoreBundle\Security\Authorization\LoginAsAuthorizationChecker;
 use Chamilo\CoreBundle\Security\CourseStudentAccessChecker;
 use Chamilo\CoreBundle\Settings\SettingsManager;
-use CourseManager;
+use Chamilo\CourseBundle\Settings\SettingsCourseManager;
 use DateTimeInterface;
 use Doctrine\ORM\EntityManagerInterface;
 use ExtraField;
 use ExtraFieldOption;
-use GroupManager;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 final readonly class CourseUserManager
 {
@@ -48,6 +53,13 @@ final readonly class CourseUserManager
         private CourseHelper $courseHelper,
         private UserRepository $userRepository,
         private CourseStudentAccessChecker $studentAccessChecker,
+        private TranslatorInterface $translator,
+        private CourseUserLimitHelper $courseUserLimitHelper,
+        private CourseGroupMembershipHelper $groupMembership,
+        private CourseUserListHelper $courseUserList,
+        private SettingsCourseManager $courseSettings,
+        private NameConventionHelper $nameConventionHelper,
+        private LoginAsAuthorizationChecker $loginAsChecker,
     ) {}
 
     /**
@@ -172,6 +184,12 @@ final readonly class CourseUserManager
             return false;
         }
 
+        if (!$this->isEnabled(
+            $this->settingsManager->getSetting('workflows.allow_user_course_subscription_by_course_admin', true),
+        )) {
+            return false;
+        }
+
         if (!$session instanceof Session) {
             return $course->hasUserAsTeacher($user)
                 || $this->security->isGranted('ROLE_CURRENT_COURSE_TEACHER');
@@ -233,12 +251,12 @@ final readonly class CourseUserManager
         }
 
         $courseId = (int) $course->getId();
-        $limit = CourseManager::getEffectiveUsersPerCourseLimit($courseId);
+        $limit = $this->courseUserLimitHelper->getLimit($courseId);
         if ($limit <= 0) {
             return $state;
         }
 
-        $count = CourseManager::countStudentsForUsersPerCourseLimit($courseId);
+        $count = $this->courseUserLimitHelper->countStudents($courseId);
         $state['reached'] = $count >= $limit;
 
         $warningFrom = max(0, $limit - self::UPGRADE_CTA_REMAINING_USERS_THRESHOLD);
@@ -246,14 +264,14 @@ final readonly class CourseUserManager
             && $this->courseHelper->shouldOfferBuyCoursesHostingLimitUpgrade($course);
 
         if ($state['reached']) {
-            $state['warning'] = CourseManager::getUsersPerCourseLimitCancelMessage($courseId);
+            $state['warning'] = $this->courseUserLimitHelper->getExceededMessage($courseId);
 
             return $state;
         }
 
         if ($state['showUpgradeCta']) {
             $state['warning'] = \sprintf(
-                get_lang('This course is close to its user subscription limit (%d/%d).'),
+                $this->translator->trans('This course is close to its user subscription limit (%d/%d).'),
                 $count,
                 $limit,
             );
@@ -275,20 +293,7 @@ final readonly class CourseUserManager
             ? (self::TYPE_TEACHER === $type ? Session::COURSE_COACH : Session::STUDENT)
             : $type;
         $active = $this->resolveActiveFilter($request);
-        $users = CourseManager::get_user_list_from_course_code(
-            $course->getCode(),
-            $session?->getId() ?? 0,
-            null,
-            null,
-            $status,
-            null,
-            false,
-            false,
-            [],
-            [],
-            [],
-            $active,
-        );
+        $users = $this->courseUserList->getRows($course, $session, $status, $active);
 
         $keyword = trim((string) $request->query->get('search', ''));
         $canManage = $this->canManage($course, $session);
@@ -368,7 +373,7 @@ final readonly class CourseUserManager
             'hiddenFields' => $this->getHiddenFields(),
             'showEmail' => $canManage
                 && $this->isEnabled($this->settingsManager->getSetting('show_email_addresses', true)),
-            'westernNameOrder' => api_is_western_name_order(),
+            'westernNameOrder' => $this->nameConventionHelper->isFirstNameFirst(),
             'showLegalAgreement' => $canManage && 1 === (int) $course->getActivateLegal(),
             'warning' => $limitState['warning'],
             'showUpgradeCta' => $limitState['showUpgradeCta'],
@@ -478,7 +483,7 @@ final readonly class CourseUserManager
             'canSubscribe' => $this->canSubscribe($course, $session)
                 && (self::TYPE_TEACHER === $type || !$limitState['reached']),
             'showEmail' => $showEmail,
-            'westernNameOrder' => api_is_western_name_order(),
+            'westernNameOrder' => $this->nameConventionHelper->isFirstNameFirst(),
             'extraFields' => $this->getProfilingFields(),
             'warning' => $limitState['warning'],
             'showUpgradeCta' => $limitState['showUpgradeCta'],
@@ -528,28 +533,12 @@ final readonly class CourseUserManager
                 : $type;
         }
 
-        $rows = CourseManager::get_user_list_from_course_code(
-            $course->getCode(),
-            $session?->getId() ?? 0,
-            null,
-            null,
-            $status,
-        );
-        $result = [];
-
-        foreach ($rows as $key => $row) {
-            $userId = (int) ($row['user_id'] ?? $key);
-            if ($userId > 0) {
-                $result[$userId] = true;
-            }
-        }
-
-        return $result;
+        return array_fill_keys(array_keys($this->courseUserList->getRows($course, $session, $status)), true);
     }
 
     public function getCourseSettingAsInt(Course $course, string $name): int
     {
-        return (int) api_get_course_setting($name, api_get_course_info($course->getCode()));
+        return (int) ($this->courseSettings->getSettingOfCourse((int) $course->getId(), $name) ?? -1);
     }
 
     public function buildLegacyUrl(string $path, Course $course, ?Session $session, array $extra = []): string
@@ -615,7 +604,7 @@ final readonly class CourseUserManager
      * illustration URLs are each fetched in a single batched query for the whole page instead
      * of one query per user, which is what made this listing slow on large courses.
      *
-     * @param array<int, array<string, mixed>> $rows        Raw rows from CourseManager::get_user_list_from_course_code(), already filtered/sorted/paginated
+     * @param array<int, array<string, mixed>> $rows        Raw rows from CourseUserListHelper::getRows(), already filtered/sorted/paginated
      * @param array<int, array<string, mixed>> $extraFields
      *
      * @return array<int, array<string, mixed>>
@@ -636,7 +625,7 @@ final readonly class CourseUserManager
             $usersById[(int) $user->getId()] = $user;
         }
 
-        $groupsByUser = GroupManager::getAllGroupsPerUsersSubscription($userIds);
+        $groupsByUser = $this->groupMembership->getGroupTitlesByUser($userIds);
         $extraValuesByUser = $this->getExtraFieldValuesForUsers($userIds, $extraFields);
         $pictureUrlsByUser = $this->illustrationRepository->getIllustrationUrlsForResources($usersById);
 
@@ -713,7 +702,7 @@ final readonly class CourseUserManager
     /**
      * @param array<string, mixed>             $userData
      * @param array<int, array<string, mixed>> $extraFields
-     * @param array<int, array<string, mixed>> $groups
+     * @param list<string>                     $groups
      * @param array<int, string>               $extraValuesForUser
      *
      * @return array<string, mixed>
@@ -730,10 +719,6 @@ final readonly class CourseUserManager
         string $pictureUrl,
     ): array {
         $userId = (int) $user->getId();
-        $groupNames = array_values(array_filter(array_map(
-            static fn (array $group): string => (string) ($group['name'] ?? $group['title'] ?? ''),
-            $groups,
-        )));
         $isTutor = 1 === (int) ($userData['is_tutor'] ?? 0);
         $status = self::TYPE_TEACHER === $type ? 'Teacher' : ($isTutor ? 'Course tutor' : 'Learner');
         $extraValues = [];
@@ -766,14 +751,16 @@ final readonly class CourseUserManager
             'phone' => $canManage ? (string) $user->getPhone() : '',
             'legalAgreement' => $canManage && 1 === (int) ($userData['legal_agreement'] ?? 0),
             'pictureUrl' => trim($pictureUrl),
-            'groups' => $groupNames,
+            'groups' => array_values(array_filter($groups)),
             'status' => $status,
             'active' => $user->isActive(),
             'isTutor' => $isTutor,
             'isInvitee' => $user->isInvitee(),
             'extraValues' => $extraValues,
             'canReport' => $canManage,
-            'canLoginAs' => $this->security->isGranted('ROLE_ADMIN'),
+            'canLoginAs' => $this->security->isGranted('ROLE_ADMIN')
+                && $currentUser instanceof User
+                && $this->loginAsChecker->canLoginAs($currentUser, $user),
             'canEdit' => null === $session && $canManage && (bool) api_get_configuration_value('extra'),
             'canSetTutor' => $this->canSetTutor($course, $session)
                 && self::TYPE_STUDENT === $type
@@ -840,7 +827,7 @@ final readonly class CourseUserManager
     }
 
     /**
-     * Sorts the raw (pre-hydration) rows returned by CourseManager::get_user_list_from_course_code(),
+     * Sorts the raw (pre-hydration) rows returned by CourseUserListHelper::getRows(),
      * so pagination can slice down to one page before the per-user enrichment queries run.
      *
      * @param array<int, array<string, mixed>> $rows
@@ -900,7 +887,7 @@ final readonly class CourseUserManager
     }
 
     /**
-     * @param array<string, mixed> $userData Raw row from CourseManager::get_user_list_from_course_code()
+     * @param array<string, mixed> $userData Raw row from CourseUserListHelper::getRows()
      */
     private function matchesKeywordInRow(array $userData, string $keyword): bool
     {

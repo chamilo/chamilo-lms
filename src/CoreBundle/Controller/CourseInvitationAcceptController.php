@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Controller;
 
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Service\CourseInvitation\CourseInvitationSubscriptionService;
 use Chamilo\CoreBundle\Service\CourseInvitation\CourseInvitationTokenService;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -27,6 +28,7 @@ final class CourseInvitationAcceptController extends BaseController
         private readonly CourseInvitationTokenService $tokenService,
         private readonly CourseInvitationSubscriptionService $subscriptionService,
         private readonly TranslatorInterface $translator,
+        private readonly AccessUrlHelper $accessUrlHelper,
     ) {}
 
     #[Route('/course-invitation/accept', name: 'course_invitation_accept', methods: ['GET'])]
@@ -47,14 +49,14 @@ final class CourseInvitationAcceptController extends BaseController
         if (null === $resolved) {
             $this->addFlash('error', $this->translator->trans('This invitation link is invalid or has expired.'));
 
-            return new RedirectResponse(api_get_path(WEB_PATH));
+            return new RedirectResponse($this->accessUrlHelper->getRequestBaseUrl());
         }
 
         $invitation = $resolved['invitation'];
         if (!$invitation->isForExistingUser()) {
             // Registration invitations must not be redeemed here.
             return new RedirectResponse(
-                api_get_path(WEB_PATH).'register?invitation='.rawurlencode($hash)
+                $this->accessUrlHelper->getRequestBaseUrl().'register?invitation='.rawurlencode($hash)
             );
         }
 
@@ -65,7 +67,7 @@ final class CourseInvitationAcceptController extends BaseController
                 $this->translator->trans('This invitation was sent to a different user. Please log in with the invited account.')
             );
 
-            return new RedirectResponse(api_get_path(WEB_PATH));
+            return new RedirectResponse($this->accessUrlHelper->getRequestBaseUrl());
         }
 
         $homeUrl = $this->subscriptionService->buildCourseHomeUrl($invitation);
@@ -79,7 +81,7 @@ final class CourseInvitationAcceptController extends BaseController
         } catch (Throwable) {
             $this->addFlash('error', $this->translator->trans('The invitation could not be accepted.'));
 
-            return new RedirectResponse(api_get_path(WEB_PATH));
+            return new RedirectResponse($this->accessUrlHelper->getRequestBaseUrl());
         }
 
         $this->addFlash('success', $this->translator->trans('You have been subscribed successfully.'));

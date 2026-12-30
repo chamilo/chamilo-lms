@@ -10,7 +10,7 @@ use const ENT_QUOTES;
 use const ENT_SUBSTITUTE;
 
 /**
- * Work/Assignment/Student publication backup resource wrapper.
+ * Work/Assignment backup resource wrapper.
  */
 class Work extends Resource
 {

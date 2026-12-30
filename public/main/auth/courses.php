@@ -162,7 +162,7 @@ switch ($action) {
                 (string) $_POST['course_registration_code'],
                 $courseInfo['registration_code']
             )) {
-                CourseManager::autoSubscribeToCourse((int)$_POST['subscribe_user_with_password']);
+                CourseManager::autoSubscribeToCourse((int) $courseInfo['id']);
 
                 if ('course_home' === $redirectAfterSubscription) {
                     $redirectionTarget = $courseInfo['course_public_url'];

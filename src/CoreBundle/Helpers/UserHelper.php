@@ -25,6 +25,59 @@ readonly class UserHelper
     }
 
     /**
+     * Id of the current user, 0 for an anonymous visitor.
+     */
+    public function getCurrentId(): int
+    {
+        return (int) $this->getCurrent()?->getId();
+    }
+
+    public function isAnonymous(): bool
+    {
+        return !$this->security->isGranted('IS_AUTHENTICATED');
+    }
+
+    /**
+     * Whether the current user is a platform or global administrator.
+     *
+     * Mirrors the legacy api_is_platform_admin(): it reads the roles stored in the account, so it does not
+     * follow the role hierarchy as isGranted('ROLE_ADMIN') does.
+     */
+    public function isPlatformAdmin(bool $allowSessionAdmins = false, bool $allowHrm = false): bool
+    {
+        $user = $this->getLoggedIn();
+
+        return null !== $user && (
+            $user->isAdmin()
+            || $user->isSuperAdmin()
+            || ($allowSessionAdmins && $user->isSessionAdmin())
+            || ($allowHrm && $user->isHRM())
+        );
+    }
+
+    public function isGlobalAdmin(): bool
+    {
+        return true === $this->getLoggedIn()?->isSuperAdmin();
+    }
+
+    /**
+     * Whether the account of the current user holds this role, without following the role hierarchy: an
+     * administrator is not a teacher here unless the account also has that role.
+     */
+    public function hasRole(string $role): bool
+    {
+        return true === $this->getLoggedIn()?->hasRole($role);
+    }
+
+    /**
+     * The current user once fully authenticated or remembered, never one half way through the login.
+     */
+    private function getLoggedIn(): ?User
+    {
+        return $this->security->isGranted('IS_AUTHENTICATED_REMEMBERED') ? $this->getCurrent() : null;
+    }
+
+    /**
      * Whether the current user teaches the current course context, base course or session.
      *
      * Mirrors the legacy api_is_course_admin(). This is the role on its own: it says nothing

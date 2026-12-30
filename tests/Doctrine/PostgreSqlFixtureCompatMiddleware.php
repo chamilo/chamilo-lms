@@ -77,6 +77,15 @@ final class PostgreSqlFixtureCompatMiddleware implements Middleware
     public static function uuidText(mixed $value): mixed
     {
         if (\is_string($value) && 16 === \strlen($value) && !mb_check_encoding($value, 'UTF-8')) {
+            $text = Uuid::fromBinary($value)->toRfc4122();
+            if (Uuid::isValid($text)) {
+                return $text;
+            }
+
+            // random_bytes(16) is not a valid uuid: the version (4) and the variant are set, which the uuid type checks.
+            $value[6] = \chr((\ord($value[6]) & 0x0F) | 0x40);
+            $value[8] = \chr((\ord($value[8]) & 0x3F) | 0x80);
+
             return Uuid::fromBinary($value)->toRfc4122();
         }
 

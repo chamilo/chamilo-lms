@@ -76,7 +76,11 @@ if ($enableCourse && $useDefault) {
     exit;
 }
 
-$allow = api_is_platform_admin() || api_is_teacher();
+if (1 === $isDefault) {
+    $allow = api_is_platform_admin();
+} else {
+    $allow = api_is_platform_admin() || CustomCertificatePlugin::canManageCourseCertificates(api_get_user_id(), $courseId, $sessionId);
+}
 if (!$allow) {
     api_not_allowed(true);
 }
@@ -301,7 +305,7 @@ echo '<div class="flex items-center gap-3">';
 echo Display::getMdiIcon(ObjectIcon::CERTIFICATE, 'ch-tool-icon-gradient', null, ICON_SIZE_MEDIUM, get_lang('Certificate'));
 echo '<div>';
 echo '<h2 class="m-0 text-xl font-semibold text-gray-90">'.$nameTools.'</h2>';
-echo '<p class="m-0 mt-1 text-body-2 text-gray-50">'.$plugin->get_lang('CertificateSetting').'</p>';
+echo '<p class="m-0 mt-1 text-body-2 text-gray-90">'.$plugin->get_lang('CertificateSetting').'</p>';
 echo '</div>';
 echo '</div>';
 echo '<div class="flex flex-wrap items-center gap-2">'.$actionsLeft.'</div>';

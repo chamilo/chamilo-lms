@@ -7,6 +7,7 @@ declare(strict_types=1);
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CourseBundle\Entity\CLp;
+use ChamiloSession as Session;
 
 /**
  * Process payments for the Buy Courses plugin.
@@ -44,39 +45,35 @@ $typeFinalLp = BuyCoursesPlugin::SERVICE_TYPE_LP_FINAL_ITEM === $type;
 
 $queryString = 'i='.$serviceId.'&t='.$type.$additionalQueryString;
 
+// Coupons are redeemed by their secret CODE only (see the "confirm_coupon" form below); the
+// resolved coupon id is then kept server-side, scoped to this exact service, rather than
+// trusted from a client-controlled "c" parameter (which would let anyone apply any coupon
+// linked to this service just by guessing its sequential database id).
+$couponSessionKey = 'buy_course_coupon_service_'.$serviceId;
 $coupon = null;
+$storedCouponId = (int) Session::read($couponSessionKey);
 
-if (isset($_REQUEST['c']) && '' !== trim((string) $_REQUEST['c'])) {
-    $couponValue = trim((string) $_REQUEST['c']);
-    $coupon = ctype_digit($couponValue)
-        ? $plugin->getCouponService((int) $couponValue, $serviceId, true)
-        : $plugin->getCouponServiceByCode($couponValue, $serviceId);
+if ($storedCouponId > 0) {
+    $coupon = $plugin->getCouponService($storedCouponId, $serviceId, true);
 
     if (empty($coupon) || empty($coupon['id'])) {
-        Display::addFlash(
-            Display::return_message(
-                $plugin->get_lang('CouponNotValid'),
-                'warning',
-                false
-            )
-        );
-
-        header('Location: '.api_get_path(WEB_PLUGIN_PATH).'BuyCourses/src/service_process.php?i='.$serviceId.'&t='.$type);
-
-        exit;
-    }
-
-    if (!empty($coupon['restricted_sale_id'])) {
-        header(
-            'Location: '.api_get_path(WEB_PLUGIN_PATH).'BuyCourses/src/purchase_reminder_link.php?'.http_build_query([
-                'k' => (string) ($coupon['restricted_sale_kind'] ?? 'service_sale'),
-                's' => (int) $coupon['restricted_sale_id'],
-                'c' => (int) $coupon['id'],
-            ])
-        );
-        exit;
+        Session::erase($couponSessionKey);
+        $coupon = null;
     }
 }
+
+if (is_array($coupon) && !empty($coupon['restricted_sale_id'])) {
+    header(
+        'Location: '.api_get_path(WEB_PLUGIN_PATH).'BuyCourses/src/purchase_reminder_link.php?'.http_build_query([
+            'k' => (string) ($coupon['restricted_sale_kind'] ?? 'service_sale'),
+            's' => (int) $coupon['restricted_sale_id'],
+            'c' => (int) $coupon['id'],
+        ])
+    );
+    exit;
+}
+
+$couponId = is_array($coupon) && !empty($coupon['id']) ? (int) $coupon['id'] : null;
 
 $serviceInfo = $plugin->getService($serviceId, $coupon);
 
@@ -246,7 +243,7 @@ if ($typeUser) {
         '<div class="rounded-2xl border border-gray-20 bg-support-2 p-4">'.
         '<div class="text-body-2 font-semibold text-primary">'.get_lang('User').'</div>'.
         '<div class="mt-2 text-body-2 font-medium text-gray-90">'.$currentUserLabel.'</div>'.
-        '<div class="mt-1 text-caption text-gray-50">'.$plugin->get_lang('ServiceAppliedToUserAccountHelp').'</div>'.
+        '<div class="mt-1 text-caption text-gray-90">'.$plugin->get_lang('ServiceAppliedToUserAccountHelp').'</div>'.
         '</div>'
     );
 } elseif ($typeCourse) {
@@ -372,7 +369,7 @@ if ($typeUser) {
 $form->addHtml(
     '<div class="mt-6 rounded-2xl border border-gray-20 bg-white p-4 shadow-sm">'.
     '<h3 class="mb-2 text-body-1 font-semibold text-gray-90">'.$plugin->get_lang('VATBuyerInformation').'</h3>'.
-    '<p class="mb-4 text-body-2 text-gray-60">'.$plugin->get_lang('VATBuyerInformationHelp').'</p>'.
+    '<p class="mb-4 text-body-2 text-gray-90">'.$plugin->get_lang('VATBuyerInformationHelp').'</p>'.
     '</div>'
 );
 
@@ -402,10 +399,6 @@ $form->setDefaults([
 $form->addHidden('t', $type);
 $form->addHidden('i', $serviceId);
 $form->addHidden('buycourses_service_checkout_action', 'confirm_order');
-
-if (null !== $coupon) {
-    $form->addHidden('c', (int) $coupon['id']);
-}
 
 $form->addButton(
     'submit',
@@ -476,8 +469,8 @@ if ('confirm_order' === $checkoutAction) {
         exit;
     }
 
-    $couponId = isset($formValues['c']) ? (int) $formValues['c'] : null;
-
+    // The coupon id is never trusted from the submitted form: it is the one resolved
+    // server-side above, from the redeemed code kept in session.
     $serviceSaleId = $plugin->registerServiceSale(
         $serviceId,
         (int) $formValues['payment_type'],
@@ -490,12 +483,17 @@ if ('confirm_order' === $checkoutAction) {
         $_SESSION['bc_service_sale_id'] = $serviceSaleId;
         $serviceSaleWasReused = $plugin->wasLastServiceSaleReused();
 
-        if (!$serviceSaleWasReused && null !== $couponId) {
-            $couponSaleId = $plugin->registerCouponServiceSale($serviceSaleId, $couponId);
+        // The coupon actually applied (its usage slot already claimed inside registerServiceSale(),
+        // in the same transaction as the sale): a submitted coupon is not necessarily the one applied,
+        // if its usage limit was reached by a concurrent sale in the meantime.
+        $appliedCouponId = $plugin->getLastAppliedCouponId();
+
+        if (!$serviceSaleWasReused && null !== $appliedCouponId) {
+            $couponSaleId = $plugin->registerCouponServiceSale($serviceSaleId, $appliedCouponId);
 
             if (false !== $couponSaleId) {
-                $plugin->updateCouponDelivered($couponId);
-                $_SESSION['bc_coupon_id'] = $couponId;
+                $_SESSION['bc_coupon_id'] = $appliedCouponId;
+                Session::erase($couponSessionKey);
             }
         }
 
@@ -567,9 +565,13 @@ if ('coupon' === $checkoutAction) {
         )
     );
 
+    // Keep the resolved coupon id server-side; never round-trip it through the URL/form,
+    // or any visitor could apply it again (or any other service-linked coupon) by id alone.
+    Session::write($couponSessionKey, (int) $coupon['id']);
+
     header(
         'Location: '.api_get_path(WEB_PLUGIN_PATH)
-        .'BuyCourses/src/service_process.php?i='.$serviceId.'&t='.$type.'&c='.urlencode($couponCode)
+        .'BuyCourses/src/service_process.php?i='.$serviceId.'&t='.$type
     );
 
     exit;

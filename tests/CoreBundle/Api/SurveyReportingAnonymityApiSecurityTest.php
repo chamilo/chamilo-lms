@@ -52,6 +52,26 @@ final class SurveyReportingAnonymityApiSecurityTest extends AbstractApiTest
         $this->assertRealParticipation($this->requestReport('1', 'on'));
     }
 
+    public function testAnonymousSurveyDoesNotSendTheIdOfAnInvitee(): void
+    {
+        $this->setShowAnswered(true);
+        $data = $this->requestReport('1', 'keys');
+
+        $this->assertCount(2, $data['users']);
+        foreach ([...array_column($data['users'], 'key'), ...array_column($data['completeRows'], 'userKey')] as $key) {
+            $this->assertMatchesRegularExpression('/^anon_[0-9a-f]{20}$/', $key);
+        }
+    }
+
+    public function testNamedSurveyKeepsTheUserIdAsKey(): void
+    {
+        $data = $this->requestReport('0', 'namedkeys');
+
+        foreach ($data['users'] as $user) {
+            $this->assertNotNull($this->getEntityManager()->getRepository(User::class)->find((int) $user['key']));
+        }
+    }
+
     public function testNamedSurveyIgnoresTheSetting(): void
     {
         $this->setShowAnswered(false);

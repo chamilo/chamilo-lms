@@ -13,7 +13,7 @@
 
             - {{ comment.sentAt | date_to_time_ago }}
             {% if comment.teacherOnly %}
-                <span class="ml-2 inline-flex items-center rounded-full border border-warning/40 bg-warning/15 px-2 py-0.5 text-xs font-semibold text-gray-90">{{ 'Private (teachers only)'|trans }}</span>
+                <span class="badge badge--warning ms-2">{{ 'Private (teachers only)'|trans }}</span>
             {% endif %}
         </div>
         <p>
@@ -31,8 +31,8 @@
                     <a
                         href="{{ url('chamilo_core_resource_view', {
                             'id': comment.resourceNode.id,
-                            'type' : 'student_publications_comments',
-                            'tool' : 'student_publications',
+                            'type' : 'assignments_comments',
+                            'tool' : 'assignment',
                         })
                         }}"
                     />

@@ -86,6 +86,12 @@ async function getQuotaUsage(courseId, { sid = 0, gid = 0, force = false, staleM
   try {
     const json = await baseService.get(`/api/documents/${cid}/usage`, { sid: s, gid: g })
     const quota = json?.quota || {}
+
+    // An unlimited quota comes as null, which Number() would turn into 0 bytes available.
+    if (null === quota.availableBytes) {
+      return null
+    }
+
     const availableBytes = Number(quota.availableBytes)
     const availablePercent = Number(quota.availablePercent)
     const showUpgradeCta = Boolean(quota.showUpgradeCta)

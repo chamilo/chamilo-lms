@@ -1,100 +1,87 @@
 <template>
   <div>
-    <SectionHeader :title="replyPageTitle" />
-
-    <BaseToolbar class="mb-4">
+    <SectionHeader :title="replyPageTitle">
       <BaseButton
         :label="t('Back to posts')"
         :route="{ name: 'ForumPostList', params: { node: parentId, forumId, threadId }, query: route.query }"
         icon="back"
         only-icon
-        size="small"
-        type="tertiary-alternative"
+        type="tertiary-alternative-text"
       />
-    </BaseToolbar>
+    </SectionHeader>
 
-    <div
+    <BaseMessage
       v-if="forumAvailabilityMessage"
-      class="mb-4 rounded-lg border border-gray-20 bg-gray-10 p-3 text-sm text-gray-700"
+      class="mb-4"
+      type="warning"
     >
       {{ forumAvailabilityMessage }}
-    </div>
+    </BaseMessage>
 
     <form
-      class="rounded-xl border border-gray-20 bg-white p-4 shadow-sm"
       novalidate
       @submit.prevent="submitReply"
     >
       <div class="flex flex-col gap-5">
-        <BaseInputText
+        <BaseInputTextWithVuelidate
           id="forum-reply-title"
           v-model="form.title"
-          :error-text="t('Title is required')"
-          :form-submitted="formSubmitted"
-          :is-invalid="formSubmitted && !form.title.trim()"
           :label="t('Title')"
+          :vuelidate-property="v$.title"
           name="reply_title"
-          required
         />
 
         <BaseTinyEditor
           v-model="form.text"
-          :help-text="formSubmitted && !hasMessage ? t('Message is required') : ''"
+          :error-text="v$.text.$errors[0]?.$message"
+          :is-invalid="v$.text.$error"
           :title="t('Message')"
+          show-required-marker
           editor-id="forum-reply-message"
         />
 
-        <div
+        <BaseMessage
           v-if="isGivingRevision"
-          class="rounded-lg border border-blue-100 bg-blue-50 p-3 text-sm text-blue-700"
+          type="info"
         >
           {{ t("This reply will be stored as a revision.") }}
+        </BaseMessage>
+
+        <BaseCheckbox
+          v-if="showPostNotification"
+          id="forum-reply-post-notification"
+          v-model="form.postNotification"
+          :label="t('Notify me by e-mail when somebody replies')"
+          name="post_notification"
+        />
+
+        <div
+          v-if="allowAttachments"
+          class="flex flex-col gap-2"
+        >
+          <div class="form__label">{{ t("Attachments") }}</div>
+          <BaseFileUploadMultiple
+            v-model="form.attachments"
+            :label="t('Attach files')"
+            name="reply_attachments"
+            size="small"
+          />
+          <p class="text-caption text-gray-90">
+            {{ t("You can attach one or more files to this reply.") }}
+          </p>
         </div>
 
-        <div class="rounded-lg border border-gray-20 bg-gray-10 p-4">
-          <div class="flex flex-col gap-4">
-            <label
-              v-if="showPostNotification"
-              class="flex items-start gap-2 text-sm text-gray-700"
-            >
-              <input
-                v-model="form.postNotification"
-                class="mt-0.5 h-4 w-4 rounded border-gray-300"
-                name="post_notification"
-                type="checkbox"
-              />
-              <span>{{ t("Notify me by e-mail when somebody replies") }}</span>
-            </label>
+        <p
+          v-else-if="forum"
+          class="text-caption text-gray-90"
+        >
+          {{ t("Attachments are disabled for this forum") }}
+        </p>
 
-            <div
-              v-if="allowAttachments"
-              class="flex flex-col gap-2"
-            >
-              <div class="text-sm font-semibold text-gray-800">{{ t("Attachments") }}</div>
-              <BaseFileUploadMultiple
-                v-model="form.attachments"
-                :label="t('Attach files')"
-                name="reply_attachments"
-                size="small"
-              />
-              <p class="text-xs text-gray-500">
-                {{ t("You can attach one or more files to this reply.") }}
-              </p>
-            </div>
-
-            <p
-              v-else-if="forum"
-              class="text-xs text-gray-500"
-            >
-              {{ t("Attachments are disabled for this forum") }}
-            </p>
-          </div>
-        </div>
-
-        <div class="flex flex-wrap justify-end gap-2 border-t border-gray-20 pt-4">
+        <div class="flex flex-wrap justify-end gap-2">
           <BaseButton
             :label="t('Cancel')"
-            icon="back"
+            icon="close"
             :route="{ name: 'ForumPostList', params: { node: parentId, forumId, threadId }, query: route.query }"
             type="tertiary-alternative"
           />
@@ -112,23 +99,23 @@
 
     <section
       v-if="posts.length"
-      class="mt-4 rounded-xl border border-gray-20 bg-white p-4 shadow-sm"
+      class="mt-8"
     >
-      <div class="mb-3 flex items-center gap-2 border-b border-gray-20 pb-3">
-        <BaseIcon
-          icon="comment"
-          size="small"
-        />
-        <h2 class="text-base font-semibold text-gray-90">{{ t("Thread history") }}</h2>
-      </div>
+      <SectionHeader
+        :show-student-view-button="false"
+        :title="t('Thread history')"
+        size="3"
+      />
 
       <div class="flex max-h-[24rem] flex-col gap-3 overflow-y-auto pe-1">
         <article
           v-for="post in posts"
           :key="post.iid"
           :class="[
-            'rounded-lg border border-gray-20 bg-gray-10 p-3',
-            Number(post.iid || 0) === parentPostId || Number(post.iid || 0) === quotePostId ? 'border-primary' : '',
+            'rounded-lg border bg-gray-10 p-3',
+            Number(post.iid || 0) === parentPostId || Number(post.iid || 0) === quotePostId
+              ? 'border-primary'
+              : 'border-gray-20',
           ]"
         >
           <div class="mb-2 flex flex-col gap-2 md:flex-row md:items-start md:justify-between">
@@ -152,7 +139,7 @@
               </div>
               <div class="min-w-0">
                 <div class="truncate text-sm font-semibold text-gray-90">{{ post.title }}</div>
-                <div class="mt-1 flex flex-wrap gap-2 text-xs text-gray-500">
+                <div class="mt-1 flex flex-wrap items-center gap-2 text-xs text-gray-90">
                   <span>{{ post.posterFullName || t("Unknown user") }}</span>
                   <span
                     v-if="getPostRelativeTime(post) || getPostDateValue(post)"
@@ -160,14 +147,18 @@
                   >
                     {{ getPostRelativeTime(post) }}
                   </span>
-                  <span v-if="!isPostVisible(post)">{{ t("Hidden") }}</span>
+                  <BaseTag
+                    v-if="!isPostVisible(post)"
+                    :label="t('Hidden')"
+                    type="neutral"
+                  />
                 </div>
               </div>
             </div>
           </div>
 
           <div
-            class="prose prose-sm max-w-none text-gray-800"
+            class="prose prose-sm max-w-none text-gray-90"
             dir="auto"
             v-html="sanitizePostText(post.postText)"
           />
@@ -176,7 +167,7 @@
             v-if="getAttachments(post).length"
             class="mt-3 rounded-lg border border-gray-20 bg-white p-3"
           >
-            <div class="mb-2 flex items-center gap-2 text-sm font-semibold text-gray-800">
+            <div class="mb-2 flex items-center gap-2 text-sm font-semibold text-gray-90">
               <BaseIcon
                 icon="attachment"
                 size="small"
@@ -201,7 +192,7 @@
                 >
                   {{ attachment.filename || attachment.path || t("Attachment") }}
                 </a>
-                <span class="shrink-0 text-xs text-gray-500">{{ formatSize(attachment.size) }}</span>
+                <span class="shrink-0 text-xs text-gray-90">{{ formatSize(attachment.size) }}</span>
               </li>
             </ul>
           </div>
@@ -213,14 +204,18 @@
 
 <script setup>
 import { computed, onMounted, reactive, ref } from "vue"
+import useVuelidate from "@vuelidate/core"
+import { helpers, required } from "@vuelidate/validators"
 import { useI18n } from "vue-i18n"
 import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
 import BaseFileUploadMultiple from "../../components/basecomponents/BaseFileUploadMultiple.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
-import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseInputTextWithVuelidate from "../../components/basecomponents/BaseInputTextWithVuelidate.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue"
-import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue"
 import BaseUserAvatar from "../../components/basecomponents/BaseUserAvatar.vue"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
 import { useNotification } from "../../composables/notification"
@@ -241,7 +236,6 @@ const courseSettingsStore = useCourseSettings()
 const { isAllowedToEdit } = useIsAllowedToEdit({ coach: true, sessionCoach: true })
 
 const isSubmitting = ref(false)
-const formSubmitted = ref(false)
 const forum = ref(null)
 const showPostNotification = computed(() => !courseSettingsStore.isSettingEnabled("hide_forum_notifications"))
 const thread = ref(null)
@@ -309,7 +303,15 @@ const replyPageTitle = computed(() => {
       ? t("Reply to this message")
       : t("Reply to this thread")
 })
-const hasMessage = computed(() => stripTags(form.text).trim().length > 0)
+const v$ = useVuelidate(
+  {
+    title: { required: helpers.withMessage(t("Title is required"), required) },
+    text: {
+      required: helpers.withMessage(t("Message is required"), (value) => stripTags(value).trim().length > 0),
+    },
+  },
+  form,
+)
 
 function getForumAvailabilityStatus(item) {
   if (!item) {
@@ -528,12 +530,17 @@ function formatSize(value) {
   return `${(size / 1024 / 1024).toFixed(1)} MB`
 }
 
-function isFormValid() {
-  return Boolean(form.title.trim() && hasMessage.value)
-}
-
 async function loadInitialData() {
-  const threadPostsData = await forumService.getThreadPosts(threadId.value, forumId.value, baseQuery.value)
+  let threadPostsData
+
+  try {
+    threadPostsData = await forumService.getThreadPosts(threadId.value, forumId.value, baseQuery.value)
+  } catch (error) {
+    console.error("Error fetching forum posts:", error)
+    notifications.showErrorNotification(t("Could not retrieve posts"))
+
+    return
+  }
 
   forum.value = threadPostsData.forum
   thread.value = threadPostsData.thread
@@ -558,14 +565,12 @@ async function loadInitialData() {
 }
 
 async function submitReply() {
-  formSubmitted.value = true
-
-  if (!isFormValid()) {
+  if (!(await v$.value.$validate())) {
     return
   }
 
   if (!canSubmitReply.value) {
-    notifications.showErrorNotification(forumAvailabilityMessage.value || t("The forum is closed."))
+    notifications.showWarningNotification(forumAvailabilityMessage.value || t("The forum is closed."))
 
     return
   }

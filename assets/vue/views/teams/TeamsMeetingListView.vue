@@ -25,7 +25,7 @@
         :label="t('Refresh')"
         icon="refresh"
         only-icon
-        type="black"
+        type="primary"
         @click="loadMeetings"
       />
     </SectionHeader>
@@ -50,18 +50,18 @@
       />
     </div>
 
-    <div
+    <BaseMessage
       v-if="loaded && !collection.configured"
-      class="rounded-lg border border-warning/30 bg-warning/10 p-4 text-warning-dark"
+      type="warning"
     >
       {{ t("Microsoft Teams integration is not configured.") }}
-    </div>
+    </BaseMessage>
 
     <div class="flex flex-col gap-3">
       <div class="flex items-center justify-between gap-3">
         <div>
           <h2 class="text-lg font-semibold text-gray-90">{{ t("Upcoming conferences") }}</h2>
-          <p class="text-sm text-gray-50">
+          <p class="text-body-2 text-gray-90">
             {{ conferenceCountLabel(collection.totalUpcoming) }}
           </p>
         </div>
@@ -80,7 +80,7 @@
         >
           <template #body="{ data }">
             <RouterLink
-              class="font-medium text-primary hover:underline"
+              class="font-semibold text-primary hover:underline"
               :to="detailRoute(data)"
             >
               {{ data.title }}
@@ -116,9 +116,10 @@
           :header="t('Status')"
         >
           <template #body="{ data }">
-            <span :class="statusClass(data.status)">
-              {{ statusLabel(data.status) }}
-            </span>
+            <BaseTag
+              :label="statusLabel(data.status)"
+              :type="statusType(data.status)"
+            />
           </template>
         </Column>
         <Column
@@ -176,7 +177,7 @@
     <div class="flex flex-col gap-3">
       <div>
         <h2 class="text-lg font-semibold text-gray-90">{{ t("Past conferences") }}</h2>
-        <p class="text-sm text-gray-50">
+        <p class="text-body-2 text-gray-90">
           {{ conferenceCountLabel(collection.totalPast) }}
         </p>
       </div>
@@ -194,7 +195,7 @@
         >
           <template #body="{ data }">
             <RouterLink
-              class="font-medium text-primary hover:underline"
+              class="font-semibold text-primary hover:underline"
               :to="detailRoute(data)"
             >
               {{ data.title }}
@@ -230,9 +231,10 @@
           :header="t('Status')"
         >
           <template #body="{ data }">
-            <span :class="statusClass(data.status)">
-              {{ statusLabel(data.status) }}
-            </span>
+            <BaseTag
+              :label="statusLabel(data.status)"
+              :type="statusType(data.status)"
+            />
           </template>
         </Column>
       </BaseTable>
@@ -248,6 +250,8 @@ import { RouterLink, useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import { useConfirmation } from "../../composables/useConfirmation"
 import { useFormatDate } from "../../composables/formatDate"
 import { useNotification } from "../../composables/notification"
@@ -444,16 +448,15 @@ function statusLabel(status) {
   return labels[status] || status || "—"
 }
 
-function statusClass(status) {
-  const base = "inline-flex rounded-full px-2 py-1 text-xs font-medium"
-  const classes = {
-    upcoming: "bg-blue-100 text-blue-700",
-    in_progress: "bg-green-100 text-green-700",
-    past: "bg-gray-100 text-gray-700",
-    cancelled: "bg-red-100 text-red-700",
+function statusType(status) {
+  const types = {
+    upcoming: "info",
+    in_progress: "success",
+    past: "neutral",
+    cancelled: "danger",
   }
 
-  return `${base} ${classes[status] || "bg-gray-100 text-gray-700"}`
+  return types[status] || "neutral"
 }
 
 function joinMeeting(meeting) {

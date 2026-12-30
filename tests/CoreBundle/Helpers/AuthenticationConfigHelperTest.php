@@ -6,11 +6,13 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle\Helpers;
 
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AuthenticationConfigHelper;
 use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
+use Symfony\Component\DependencyInjection\ParameterBag\ParameterBag;
 
 /**
  * Regression test for GH #8455 (Azure Entra ID login not working).
@@ -176,6 +178,22 @@ final class AuthenticationConfigHelperTest extends TestCase
             'https://login.microsoftonline.com/6d53d383-2e87-49dd-a756-d6156a484698/.well-known/openid-configuration',
             $discoveryUrl
         );
+    }
+
+    /**
+     * A provider missing from authentication.yaml is a disabled one: it must not break the
+     * platform, and it must never be offered.
+     */
+    public function testAProviderThatIsNotDeclaredIsDisabled(): void
+    {
+        $helper = new AuthenticationConfigHelper(
+            new ParameterBag(['authentication' => ['default' => ['oauth2' => ['keycloak' => ['enabled' => true]]]]]),
+            $this->createStub(AccessUrlHelper::class)
+        );
+
+        $this->assertSame([], $helper->getOAuthProviderConfig('azure'));
+        $this->assertSame(['enabled' => true], $helper->getOAuthProviderConfig('keycloak'));
+        $this->assertSame(['keycloak'], array_keys($helper->getEnabledOAuthProviders()));
     }
 
     /**

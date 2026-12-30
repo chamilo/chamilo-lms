@@ -42,7 +42,7 @@
 
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-25 bg-white px-4 py-2.5 text-sm font-semibold text-gray-90 shadow-sm transition hover:border-primary/30 hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:ring-offset-2" data-dismiss="modal">{{ 'Close'|get_lang }}</button>
+                    <button type="button" class="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-25 bg-white px-4 py-2.5 text-sm font-semibold text-gray-90 shadow-sm transition hover:border-primary-border hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary-border focus:ring-offset-2" data-dismiss="modal">{{ 'Close'|get_lang }}</button>
                 </div>
             </div>
         </div>
@@ -58,7 +58,7 @@
 
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-25 bg-white px-4 py-2.5 text-sm font-semibold text-gray-90 shadow-sm transition hover:border-primary/30 hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:ring-offset-2" data-dismiss="modal">{{ 'Close'|get_lang }}</button>
+                    <button type="button" class="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-25 bg-white px-4 py-2.5 text-sm font-semibold text-gray-90 shadow-sm transition hover:border-primary-border hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary-border focus:ring-offset-2" data-dismiss="modal">{{ 'Close'|get_lang }}</button>
                 </div>
             </div>
         </div>

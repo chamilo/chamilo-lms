@@ -102,11 +102,13 @@ if (empty($courseInfo) || empty($courseInfo['real_id'])) {
 }
 
 $resolvedUser = $provider->validateUser($launchData, $courseCode, $toolName);
-if (!$resolvedUser instanceof User) {
+if (!$resolvedUser instanceof User || !$resolvedUser->isActive()) {
     throw new RuntimeException('LTI user validation/login failed.');
 }
 
 $provider->logout($toolName);
+// New session id for the identity that the launch signs in.
+Container::getSession()->migrate(true);
 lti_provider_store_authenticated_user_in_session($resolvedUser, $courseInfo);
 
 $signingSecret = lti_provider_get_signing_secret();
@@ -121,6 +123,7 @@ $launchToken = $tokenHelper->createToken([
     'tool_id' => (string) $toolId,
     'launch_id' => (string) $launchId,
     'access_url_id' => $accessUrlId,
+    'client' => $tokenHelper->fingerprintClient((string) Container::getRequest()->getClientIp()),
     'exp' => time() + 600,
 ]);
 

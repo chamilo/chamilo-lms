@@ -343,7 +343,7 @@ msgid "Sincerely"
 msgstr "Helsingar"
 
 msgid "Formula sample: sqrt( [x] / [y] ) * ( e ^ ( ln(pi) ) )"
-msgstr "Formeleksempel: sqrt( [x] / [y] ) * ( e ^ ( ln(pi) ) )"
+msgstr "Formelprøve: sqrt( [x] / [y] ) * ( e ^ ( ln(pi) ) )"
 
 msgid "Variable ranges"
 msgstr "Variabelintervall"
@@ -1266,6 +1266,9 @@ msgstr "Avsluttingsknapp for øving"
 msgid "Hide question title"
 msgstr "Skjul spørsmålstitel"
 
+msgid "Hide question type"
+msgstr "Gøym spørsmålstype"
+
 msgid "Question selection type"
 msgstr "Spørsmålvals-type"
 
@@ -1385,6 +1388,9 @@ msgstr "Månedsvisning"
 
 msgid "Weekly"
 msgstr "Ukevisning"
+
+msgid "At once"
+msgstr "Med ein gong"
 
 msgid "Daily"
 msgstr "Dagvisning"
@@ -3677,6 +3683,9 @@ msgstr "Pakk ut zip"
 
 msgid "Export as SCORM"
 msgstr "Eksporter som SCORM"
+
+msgid "Export as SCORM (offline)"
+msgstr "Eksporter som SCORM (fråkopla)"
 
 msgid "All day"
 msgstr "Heile dagen"
@@ -6389,6 +6398,9 @@ msgstr "Spesial opprett full backup"
 
 msgid "Special let me select items"
 msgstr "Spesial lat meg velje element"
+
+msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
+msgstr "Dokument som er utkast (ikkje publiserte) er med i eksporten: filnamnet deira endar med (#) før filendinga."
 
 msgid "Allow coaches to edit inside course sessions"
 msgstr "Tillat trenarar å redigere innan kursøkter"
@@ -14379,6 +14391,9 @@ msgstr "Serveren din må tilby følgjande bibliotek for å aktivere alle funksjo
 msgid "PHP version"
 msgstr "PHP-versjon"
 
+msgid "PHP server API (how PHP is run by the web server)"
+msgstr "PHP-tenar-API (korleis PHP køyrer på vevtenaren)"
+
 msgid "Support"
 msgstr "Støtte"
 
@@ -20594,6 +20609,9 @@ msgstr "Sjekk e-posten din og følg instruksjonane."
 
 msgid "Link expired, please try again."
 msgstr "Lenke utløpt, prøv igjen."
+
+msgid "This link has expired. Please use the link in the most recent notification email."
+msgstr "Denne lenkja har gått ut. Bruk lenkja i den nyaste varslings-e-posten."
 
 msgid "Instructions for the password change procedure"
 msgstr "Instruksjonar for passordendringsprosedyren"
@@ -30121,6 +30139,12 @@ msgstr "Send tilgjengeliggjeringsdetaljar til brukar på e-post"
 msgid "Course sent to"
 msgstr "Kurs sendt til"
 
+msgid "Resend invitation"
+msgstr "Send invitasjon på nytt"
+
+msgid "Invitation resent to"
+msgstr "Invitasjon sendt på nytt til"
+
 msgid "An error occurred while sending the course."
 msgstr "Ein feil oppstod ved sending av kurset."
 
@@ -32964,6 +32988,12 @@ msgstr "Ved å akseptere denne invitasjonen vil du bli kobla til den som ba om i
 
 msgid "Showing %d of approximately %d result(s) for %s."
 msgstr "Viser %d av om lag %d resultat for %s."
+
+msgid "%d/%d items match your search."
+msgstr "%d/%d element passar til søket ditt."
+
+msgid "Showing %d of %d result(s) for %s."
+msgstr "Viser %d av %d resultat for %s."
 
 msgid "Showing %d accessible result(s) for %s."
 msgstr "Viser %d tilgjengelege resultat for %s."
@@ -38356,6 +38386,9 @@ msgstr "Vel ein spørsmålstype for å lage eit spørsmål."
 msgid "Click to preview"
 msgstr "Klikk for å førehandsvise"
 
+msgid "Thresholds need to be set for the question validation to work."
+msgstr "Tersklar må setjast for at spørsmålsvalideringa skal fungere."
+
 msgid "Hide preview"
 msgstr "Gøym førehandsvising"
 
@@ -41551,8 +41584,29 @@ msgstr "Nøkkel for ekstra brukarfelt som skal brukast ved søk og namngjeving a
 msgid "JSON configuration for search prefilter fields."
 msgstr "JSON-konfigurasjon for førehandsfilterfelt i søk."
 
-msgid "This records the migrations your database already carries, and leaves the newer ones pending so the update can execute them. Your data is not modified."
-msgstr "Dette registrerer migrasjonane databasen din allereie har, og let dei nyare vere ventande slik at oppdateringa kan køyra dei. Dataa dine vert ikkje endra."
+msgid "Fill in the migration history"
+msgstr "Fyll inn migrasjonshistoria"
+
+msgid "Fill in the history"
+msgstr "Fyll inn historia"
+
+msgid "Doctrine, which runs the updates of Chamilo, needs a record in the version table for every migration applied to the database. Chamilo 2.0 and 3.0.0 created the database without these records, so the next update would try to apply every migration again over your current database."
+msgstr "Doctrine, som køyrer oppdateringane av Chamilo, treng ein post i versjonstabellen for kvar migrasjon som er brukt på databasen. Chamilo 2.0 og 3.0.0 oppretta databasen utan desse postane, så neste oppdatering ville prøve å bruke kvar migrasjon på nytt over den noverande databasen din."
+
+msgid "Your database structure already includes the changes of %s migrations."
+msgstr "Databasestrukturen din inkluderer allereie endringane frå %s migrasjonar."
+
+msgid "The changes of %s newer migrations are not applied yet."
+msgstr "Endringane frå %s nyare migrasjonar er ikkje brukte enno."
+
+msgid "This action adds the %s missing records to the version table. These migrations are not executed again, and your data is not modified."
+msgstr "Denne handlinga legg til dei %s manglande postane i versjonstabellen. Desse migrasjonane vert ikkje køyrde på nytt, og dataa dine vert ikkje endra."
+
+msgid "After this action, the update applies only the %s pending migrations."
+msgstr "Etter denne handlinga brukar oppdateringa berre dei %s ventande migrasjonane."
+
+msgid "After this action, your platform is up to date, and future updates work normally."
+msgstr "Etter denne handlinga er plattforma di oppdatert, og framtidige oppdateringar fungerer normalt."
 
 msgid "%s migrations recorded. Your platform can now be updated normally."
 msgstr "%s migrasjonar registrerte. Plattforma di kan no oppdaterast på vanleg vis."
@@ -41560,11 +41614,23 @@ msgstr "%s migrasjonar registrerte. Plattforma di kan no oppdaterast på vanleg 
 msgid "%s migrations recorded, and %s are still pending. Run the update to execute them."
 msgstr "%s migrasjonar registrerte, og %s er framleis ventande. Køyr oppdateringa for å køyra dei."
 
-msgid "No migration history: click to fix (or updates might break)"
-msgstr "Inga migrasjonshistorikk: klikk for å rette (elles kan oppdateringar feile)"
+msgid "Migration history is empty: fill in the missing records"
+msgstr "Migrasjonshistoria er tom: fyll inn dei manglande postane"
+
+msgid "Migration history is inconsistent: %s. Review it before you run the update"
+msgstr "Migrasjonshistoria er inkonsekvent: %s. Gå gjennom ho før du køyrer oppdateringa"
+
+msgid "%s migrations older than the last executed one are not recorded"
+msgstr "%s migrasjonar eldre enn den sist køyrde er ikkje registrerte"
+
+msgid "%s records match no migration of this version"
+msgstr "%s postar passar ikkje til nokon migrasjon i denne versjonen"
 
 msgid "Migration history is recorded"
 msgstr "Migrasjonshistorikk er registrert"
+
+msgid "%s migrations pending: execute them from the command line"
+msgstr "%s migrasjonar ventar: køyr dei frå kommandolinja"
 
 msgid "%s is present in the project root: delete it to close the upgrade endpoints"
 msgstr "%s finst i prosjektrota: slett ho for å stengje oppgraderingsendepunkta"
@@ -43181,6 +43247,4134 @@ msgstr "kurs"
 msgid "You have been enrolled in %s"
 msgstr "Du er blitt innskriven i %s"
 
+msgid "Delete CMS pages"
+msgstr "Slett CMS-sider"
+
+msgid "The following page will be deleted:"
+msgstr "Følgjande side vert sletta:"
+
+msgid "Pages in different languages are not automatically linked. Select only related pages."
+msgstr "Sider på ulike språk er ikkje automatisk knytte saman. Vel berre relaterte sider."
+
+msgid "Select additional pages from other languages"
+msgstr "Vel fleire sider frå andre språk"
+
+msgid "No other language pages were found in this category."
+msgstr "Ingen sider på andre språk vart funne i denne kategorien."
+
+msgid "Other language pages could not be loaded. You can still delete only the current page."
+msgstr "Sider på andre språk kunne ikkje lastast. Du kan framleis slette berre den noverande sida."
+
+msgid "Selected pages to delete:"
+msgstr "Valde sider som skal slettast:"
+
+msgid "Delete selected pages"
+msgstr "Slett valde sider"
+
+msgid "The following pages will be deleted:"
+msgstr "Følgjande sider vert sletta:"
+
+msgid "A maximum of 100 pages can be deleted at once."
+msgstr "Maksimalt 100 sider kan slettast samstundes."
+
+msgid "Chart color palette"
+msgstr "Fargepalett for diagram"
+
+msgid "Upload a .color file to customize chart colors in the current visual theme."
+msgstr "Last opp ei .color-fil for å tilpasse diagramfargar i det gjeldande visuelle temaet."
+
+msgid "One color per line: R,G,B,Alpha (RGB 0-255, Alpha 0-100; maximum 256 colors)."
+msgstr "Éin farge per linje: R,G,B,Alpha (RGB 0-255, Alpha 0-100; maksimalt 256 fargar)."
+
+msgid "Custom chart palette"
+msgstr "Eigendefinert diagrampalett"
+
+msgid "Default chart palette"
+msgstr "Standard diagrampalett"
+
+msgid "Upload chart palette"
+msgstr "Last opp diagrampalett"
+
+msgid "Restore default palette"
+msgstr "Tilbakestill standardpalett"
+
+msgid "Remove chart palette"
+msgstr "Fjern diagrampalett"
+
+msgid "Restore the default chart palette for this theme?"
+msgstr "Tilbakestille standard diagrampalett for dette temaet?"
+
+msgid "Chart palette uploaded"
+msgstr "Diagrampalett lasta opp"
+
+msgid "Default chart palette restored"
+msgstr "Standard diagrampalett tilbakestilt"
+
+msgid "Select a .color file smaller than 16 KB."
+msgstr "Vel ei .color-fil som er mindre enn 16 KB."
+
+msgid "The active visual theme has no assets directory. Install its theme files or select another theme to upload a chart palette."
+msgstr "Det aktive visuelle temaet har ikkje noko assets-katalog. Installer temafilene eller vel eit anna tema for å laste opp ei diagrampalett."
+
+msgid "Selecting a color theme only previews its colors. Click 'Select as current theme' to activate it."
+msgstr "Å velje eit fargetema førehandsviser berre fargane. Klikk «Vel som gjeldande tema» for å aktivere det."
+
+msgid "Chart palettes and logos belong to the active visual theme, not the previewed color theme."
+msgstr "Diagrampalettar og logoar høyrer til det aktive visuelle temaet, ikkje det førehandsviste fargetemaet."
+
+msgid "Color theme (preview)"
+msgstr "Fargetema (førehandsvising)"
+
+msgid "The themes storage is not writable. Check its file permissions before saving."
+msgstr "Tema-lagringa er ikkje skrivbar. Sjekk filrettane før du lagrar."
+
+msgid "The recording will be saved with the correction."
+msgstr "Opptaket vert lagra saman med rettinga."
+
+msgid "Create linked exercise"
+msgstr "Opprett knytt øving"
+
+msgid "Questions will be shared between both exercises. Editing a shared question affects both exercises. Continue?"
+msgstr "Spørsmåla vert delte mellom begge øvingane. Å redigere eit delt spørsmål påverkar begge øvingane. Halde fram?"
+
+msgid "Linked exercise created"
+msgstr "Knytt øving oppretta"
+
+msgid "My Files: total storage quota per user (MB)"
+msgstr "Mine filer: total lagringskvote per brukar (MB)"
+
+msgid "Maximum total size in MB of personal files owned by each user. 0 means unlimited. This does not affect course quotas or BuyCourses benefits."
+msgstr "Maksimal totalstorleik i MB for personlege filer eigde av kvar brukar. 0 tyder ubegrensa. Dette påverkar ikkje kurskvoter eller BuyCourses-fordelar."
+
+msgid "Dropbox: total storage quota per user (MB)"
+msgstr "Dropbox: total lagringskvote per brukar (MB)"
+
+msgid "Maximum combined size of files uploaded by one user across courses. 0 means unlimited. Recipients do not incur a second charge."
+msgstr "Maksimal samla storleik på filer lasta opp av éin brukar på tvers av kurs. 0 tyder ubegrensa. Mottakarar får ikkje ei ekstra belastning."
+
+msgid "Dropbox: total storage quota per course (MB)"
+msgstr "Dropbox: total lagringskvote per kurs (MB)"
+
+msgid "Maximum combined size of Dropbox files for one course, including sessions. 0 means unlimited. Separate from the Documents course quota."
+msgstr "Maksimal samla storleik på Dropbox-filer for eitt kurs, inkludert økter. 0 tyder ubegrensa. Skild frå dokumentkvota for kurset."
+
+msgid "Dropbox storage quotas are enabled. Please upload files from the new Dropbox interface."
+msgstr "Dropbox-lagringskvoter er aktiverte. Last opp filer frå det nye Dropbox-grensesnittet."
+
+msgid "Your Dropbox storage quota has been reached. Delete some sent files or contact an administrator to increase the limit."
+msgstr "Dropbox-lagringskvota di er nådd. Slett nokre sende filer eller kontakt ein administrator for å auke grensa."
+
+msgid "The Dropbox storage quota for this course has been reached. Delete some sent files or contact a teacher or administrator."
+msgstr "Dropbox-lagringskvota for dette kurset er nådd. Slett nokre sende filer eller kontakt ein lærar eller administrator."
+
+msgid "This file exceeds the maximum size allowed for Dropbox. Choose a smaller file."
+msgstr "Denne fila overstig maksimal tillaten storleik for Dropbox. Vel ei mindre fil."
+
+msgid "Show maximum score per question during the test"
+msgstr "Vis maksimal poengsum per spørsmål under prøva"
+
+msgid "Expired certificates"
+msgstr "Utgåtte sertifikat"
+
+msgid "Disable account"
+msgstr "Deaktiver konto"
+
+msgid "Disable selected accounts"
+msgstr "Deaktiver valde kontoar"
+
+msgid "Are you sure you want to disable the selected accounts?"
+msgstr "Er du sikker på at du vil deaktivere dei valde kontoane?"
+
+msgid "Disabled users cannot sign in until an administrator reactivates their account."
+msgstr "Deaktiverte brukarar kan ikkje logge inn før ein administrator reaktiverer kontoen deira."
+
+msgid "SVG only (maximum 256 KB)"
+msgstr "Berre SVG (maksimum 256 KB)"
+
+msgid "The web updater must temporarily write to the whole Chamilo installation at %s to replace application code. Grant the web server write access only for the update, then restore restricted ownership and permissions. Do not use chmod 777."
+msgstr "Nettoppdateraren må mellombels skrive til heile Chamilo-installasjonen på %s for å erstatte programkode. Gje vevtenaren skrivetilgang berre under oppdateringa, og set deretter avgrensa eigarskap og rettar tilbake. Ikkje bruk chmod 777."
+
+msgid "Example Linux command (review before running): %s"
+msgstr "Døme på Linux-kommando (gå gjennom før du køyrer): %s"
+
+msgid "Composer dependencies have changed or vendor/autoload.php is missing. The web updater deliberately preserves vendor/ and cannot finish this update without matching PHP dependencies. Deploy them separately as the deployment owner; do not run Composer as the web server user."
+msgstr "Composer-avhengigheiter er endra, eller vendor/autoload.php manglar. Nettoppdateraren bevarer med vilje vendor/ og kan ikkje fullføre denne oppdateringa utan matchande PHP-avhengigheiter. Rull dei ut separat som utplasserings-eigar; ikkje køyr Composer som vevtenarbrukar."
+
+msgid "The staged update does not contain compiled frontend entrypoints. Use a release package with public/build assets; Yarn is not required on a correctly packaged production server."
+msgstr "Den førebuande oppdateringa inneheld ikkje kompilerte frontend-inngangspunkt. Bruk ein utgjevepakke med public/build-ressursar; Yarn er ikkje naudsynt på ein korrekt pakka produksjonsserver."
+
+msgid "The update package requires additional deployment steps before the installation can be considered complete. Review the warnings and install a complete release package."
+msgstr "Oppdateringspakka krev ekstra utplasseringssteg før installasjonen kan reknast som fullført. Gå gjennom åtvaringane og installer ein komplett utgjevepakke."
+
+msgid "The PHP CLI used by the web updater is missing the mbstring extension (mb_ord, mb_strlen or mb_detect_encoding). Install or enable mbstring for the CLI PHP version, check php --ini and php -m, then retry cache:clear."
+msgstr "PHP CLI som nettoppdateraren brukar manglar mbstring-utvidinga (mb_ord, mb_strlen eller mb_detect_encoding). Installer eller aktiver mbstring for CLI-PHP-versjonen, sjekk php --ini og php -m, og prøv deretter cache:clear på nytt."
+
+msgid "Temporary update permissions"
+msgstr "Mellombelse oppdateringsrettar"
+
+msgid "The web server must temporarily write to the Chamilo code to apply this update. Review the actual installation path and account before running commands. Never use chmod 777."
+msgstr "Vevtenaren må mellombels skrive til Chamilo-koden for å bruke denne oppdateringa. Gå gjennom den faktiske installasjonsstien og kontoen før du køyrer kommandoar. Bruk aldri chmod 777."
+
+msgid "Restore permissions after the update"
+msgstr "Set rettane tilbake etter oppdateringa"
+
+msgid "These commands use the original root and var directory owners captured at the first apply-plan check. They are examples only: do not run recursive ownership changes on installations with mixed file ownership. Restore ACLs and file modes separately if necessary."
+msgstr "Desse kommandoane brukar dei opphavlege eigarane av rot- og var-katalogane som vart fanga ved den første apply-plan-sjekken. Dei er berre døme: ikkje køyr rekursive eigarskapsendringar på installasjonar med blanda fileigarskap. Set ACL-ar og filmodusar tilbake separat om naudsynt."
+
+msgid "The original ownership snapshot could not be saved. Record ownership manually before changing permissions."
+msgstr "Det opphavlege eigarskapssnapshotet kunne ikkje lagrast. Noter eigarskap manuelt før du endrar rettar."
+
+msgid "Only use these example commands if the installation originally had uniform ownership. Restore any mixed ownership or ACLs from your own backup."
+msgstr "Bruk berre desse dømekommandoane om installasjonen opphavleg hadde einsarta eigarskap. Set eventuell blanda eigarskap eller ACL-ar tilbake frå din eigen sikkerheitskopi."
+
+msgid "Database migrations can modify the database. Select them only after confirming backups and permissions."
+msgstr "Databasemigrasjonar kan endre databasen. Vel dei berre etter at du har stadfesta sikkerheitskopiar og rettar."
+
+msgid "These commands can modify the cache or the database. Confirm backups before continuing."
+msgstr "Desse kommandoane kan endre cache eller database. Stadfest sikkerheitskopiar før du held fram."
+
+msgid "I understand that database migrations can modify the database."
+msgstr "Eg forstår at databasemigrasjonar kan endre databasen."
+
+msgid "Post-apply actions are blocked because the release package readiness checks failed. Resolve those errors and review post-apply checks again."
+msgstr "Handlingar etter bruk er blokkerte fordi sjekkane for utgjevepakke-klarheit feila. Løys desse feila og gå gjennom sjekkane etter bruk på nytt."
+
+msgid "The import finished, but some content could not be restored: %s"
+msgstr "Importen er ferdig, men noko innhald kunne ikkje gjenopprettast: %s"
+
+msgid "SCORM learning paths were not imported. To import them, enable SCORM import within course import in the learning path settings."
+msgstr "SCORM-læringsstiar vart ikkje importerte. For å importere dei, aktiver SCORM-import under kursimport i innstillingane for læringssti."
+
+msgid "Number of users by language"
+msgstr "Tal på brukarar per språk"
+
+msgid "All languages"
+msgstr "Alle språk"
+
+msgid "Select a ZIP file smaller than 10 MB."
+msgstr "Vel ei ZIP-fil som er mindre enn 10 MB."
+
+msgid "Color theme imported"
+msgstr "Fargetema importert"
+
+msgid "Theme renamed"
+msgstr "Tema omdøypt"
+
+msgid "Delete color theme"
+msgstr "Slett fargetema"
+
+msgid "Delete this theme permanently? This is only possible when it is not in use."
+msgstr "Slette dette temaet for godt? Dette er berre mogleg når det ikkje er i bruk."
+
+msgid "Theme deleted"
+msgstr "Tema sletta"
+
+msgid "Import color theme ZIP"
+msgstr "Importer fargetema-ZIP"
+
+msgid "New theme name"
+msgstr "Nytt temanamn"
+
+msgid "Import theme ZIP"
+msgstr "Importer tema-ZIP"
+
+msgid "Export theme ZIP"
+msgstr "Eksporter tema-ZIP"
+
+msgid "Rename theme"
+msgstr "Endre namn på tema"
+
+msgid "Delete theme"
+msgstr "Slett tema"
+
+msgid "Certificates whose validity period has ended."
+msgstr "Sertifikat der gyldigheitsperioden er over."
+
+msgid "External ID"
+msgstr "Ekstern ID"
+
+msgid "Generate TXT"
+msgstr "Generer TXT"
+
+msgid "Generate XLSX"
+msgstr "Generer XLSX"
+
+msgid "Allow inviting non-friends to social groups"
+msgstr "Tillat invitasjon av ikkje-vener til sosiale grupper"
+
+msgid "By default (off), the admin or moderator of a social group can only invite their own friends to it. Enable this to let them invite any user of the platform."
+msgstr "Som standard (av) kan berre administrator eller moderator i ei sosial gruppe invitere eigne vener. Aktiver dette for å la dei invitere kven som helst på plattforma."
+
+msgid "Some of the selected users cannot be invited and were skipped"
+msgstr "Nokre av dei valde brukarane kan ikkje inviterast og vart hoppa over"
+
+msgid "Your first message in this thread must contain at least %d words (currently %d)."
+msgstr "Den første meldinga di i denne tråden må innehalde minst %d ord (no %d)."
+
+msgid "Your next messages in this thread must contain at least %d words (currently %d)."
+msgstr "Dei neste meldingane dine i denne tråden må innehalde minst %d ord (no %d)."
+
+msgid "Share of the thread's posts"
+msgstr "Del av innlegga i tråden"
+
+msgid "AI course analyzer is disabled for this course."
+msgstr "AI-kursanalysator er deaktivert for dette kurset."
+
+msgid "AI-assisted skills mapping"
+msgstr "AI-støtta ferdigheitskartlegging"
+
+msgid "Add selected skills to referential and Gradebook"
+msgstr "Legg valde ferdigheiter til referanse og karakterbok"
+
+msgid "Analyzing course, please wait…"
+msgstr "Analyserer kurs, vent litt…"
+
+msgid "Back to AI course analyzer"
+msgstr "Tilbake til AI-kursanalysator"
+
+msgid "Course content and existing skills may be sent to an external AI provider. Only continue if sharing is authorized."
+msgstr "Kursinnhald og eksisterande ferdigheiter kan sendast til ein ekstern AI-leverandør. Hald berre fram viss deling er godkjend."
+
+msgid "Criteria"
+msgstr "Kriterium"
+
+msgid "Existing skill"
+msgstr "Eksisterande ferdigheit"
+
+msgid "Match course content with existing skills or propose new skills for administrator approval."
+msgstr "Match kursinnhald med eksisterande ferdigheiter eller foreslå nye ferdigheiter til godkjenning av administrator."
+
+msgid "New skill"
+msgstr "Ny ferdigheit"
+
+msgid "Only a platform administrator can create new skills."
+msgstr "Berre ein plattformadministrator kan opprette nye ferdigheiter."
+
+msgid "Parent skill"
+msgstr "Overordna ferdigheit"
+
+msgid "Review all suggestions before adding skills. AI suggestions never change the referential automatically."
+msgstr "Gå gjennom alle forslag før du legg til ferdigheiter. AI-forslag endrar aldri referansen automatisk."
+
+msgid "Review suggested skills"
+msgstr "Gå gjennom foreslåtte ferdigheiter"
+
+msgid "Suggest skills for this course"
+msgstr "Foreslå ferdigheiter for dette kurset"
+
+msgid "The selected session is used for analysis. Approved skills are attached to the main course Gradebook."
+msgstr "Den valde økta vert brukt til analyse. Godkjende ferdigheiter vert knytte til hovudkarakterboka for kurset."
+
+msgid "You can review suggestions, but you do not have permission to assign skills to Gradebook."
+msgstr "Du kan gå gjennom forslag, men du har ikkje løyve til å tilordne ferdigheiter til karakterboka."
+
+msgid "Invalid JSON syntax"
+msgstr "Ugyldig JSON-syntaks"
+
+msgid "Conversations"
+msgstr "Samtalar"
+
+msgid "Published and archived trees are read-only. To make changes, duplicate the tree, edit the new draft, and publish it. Publishing a new tree automatically archives the previously published tree for the same portal."
+msgstr "Publiserte og arkiverte tre er skriveverna. For å gjere endringar, dupliser treet, rediger det nye utkastet og publiser det. Når eit nytt tre vert publisert, vert det tidlegare publiserte treet for same portal automatisk arkivert."
+
+msgid "Use View conversations on any tree to review its conversation logs, even when the count is zero."
+msgstr "Bruk Vis samtalar på eit tre for å gå gjennom samtaleloggane, også når talet er null."
+
+msgid "Download an example file, edit its questions and options, then import it. The examples work without an existing ticket project; add ticket escalation after importing if needed."
+msgstr "Last ned ei døme-fil, rediger spørsmål og alternativ, og importer ho. Døma fungerer utan eit eksisterande billettprosjekt; legg til billetteskalering etter import om nødvendig."
+
+msgid "Download JSON example"
+msgstr "Last ned JSON-døme"
+
+msgid "Download CSV example"
+msgstr "Last ned CSV-døme"
+
+msgid "Page backgrounds"
+msgstr "Sidebakgrunnar"
+
+msgid "Images shown at the bottom of some pages, repeated horizontally. Upload a PNG, JPEG or WebP image (2 MB maximum) to replace one, or hide it."
+msgstr "Bilete som vert viste nedst på nokre sider, gjentekne horisontalt. Last opp eit PNG-, JPEG- eller WebP-bilete (maks. 2 MB) for å erstatte eitt, eller gøym det."
+
+msgid "Uploaded image"
+msgstr "Opplasta bilete"
+
+msgid "Image of the theme"
+msgstr "Bilete for temaet"
+
+msgid "Restore the image of the theme"
+msgstr "Gjenopprett biletet for temaet"
+
+msgid "Select a PNG, JPEG or WebP image smaller than 2 MB."
+msgstr "Vel eit PNG-, JPEG- eller WebP-bilete mindre enn 2 MB."
+
+msgid "Delete the uploaded image and restore the image of the theme?"
+msgstr "Slette det opplasta biletet og gjenopprette biletet for temaet?"
+
+msgid "Theme image restored"
+msgstr "Temabilete gjenoppretta"
+
+msgid "Login page (visitors who are not signed in)"
+msgstr "Innloggingsside (vitjande som ikkje er innlogga)"
+
+msgid "Interface of signed-in users"
+msgstr "Grensesnitt for innlogga brukarar"
+
+msgid "Too many results. Please refine your search."
+msgstr "For mange treff. Avgrens søket."
+
+msgid "Password fortress: visual preview"
+msgstr "Passordfestning: visuell førehandsvising"
+
+msgid "Try an example password to explore the visual indicator. Do not enter a real password here."
+msgstr "Prøv eit døme-passord for å utforske den visuelle indikatoren. Ikkje skriv inn eit ekte passord her."
+
+msgid "Example password"
+msgstr "Døme-passord"
+
+msgid "Show or hide example password"
+msgstr "Vis eller gøym døme-passord"
+
+msgid "Illustration only. Passwords are not submitted or stored, and the existing security rules still apply."
+msgstr "Berre illustrasjon. Passord vert ikkje sende inn eller lagra, og dei gjeldande tryggleiksreglane gjeld framleis."
+
+msgid "Illustration only. The configured password policy is enforced by the existing form validation."
+msgstr "Berre illustrasjon. Den konfigurerte passordpolicyen vert handheva av den eksisterande skjemavalideringa."
+
+msgid "Unprotected"
+msgstr "Ubeskytta"
+
+msgid "Fence"
+msgstr "Gjerde"
+
+msgid "Palisade"
+msgstr "Palisade"
+
+msgid "Stone walls"
+msgstr "Steinveggar"
+
+msgid "Castle"
+msgstr "Borg"
+
+msgid "Fortified castle"
+msgstr "Forsterka borg"
+
+msgid "Visual guide only"
+msgstr "Berre visuell rettleiing"
+
+msgid "Treasure stolen"
+msgstr "Skatt stolen"
+
+msgid "Attack blocked"
+msgstr "Åtak blokkert"
+
+msgid "Automation"
+msgstr "Automatisering"
+
+msgid "Configure actions to run when the course opens or closes."
+msgstr "Konfigurer handlingar som skal køyre når kurset opnar eller stengjer."
+
+msgid "Course opens now"
+msgstr "Kurset opnar no"
+
+msgid "Course ends now"
+msgstr "Kurset sluttar no"
+
+msgid "Add action"
+msgstr "Legg til handling"
+
+msgid "Configured actions"
+msgstr "Konfigurerte handlingar"
+
+msgid "No actions configured"
+msgstr "Ingen handlingar konfigurerte"
+
+msgid "Make content visible"
+msgstr "Gjer innhald synleg"
+
+msgid "Make content invisible"
+msgstr "Gjer innhald usynleg"
+
+msgid "Send survey invitation"
+msgstr "Send spørjeundersøkingsinvitasjon"
+
+msgid "Send certificates to students"
+msgstr "Send sertifikat til studentar"
+
+msgid "Change course visibility"
+msgstr "Endre kursynlegheit"
+
+msgid "Execute the configured course actions now? Completed actions will not run again."
+msgstr "Køyre dei konfigurerte kurshandlingane no? Fullførte handlingar vert ikkje køyrde om att."
+
+msgid "Unable to load automation"
+msgstr "Kan ikkje laste automatisering"
+
+msgid "Automation action failed"
+msgstr "Automatiseringshandling mislukkast"
+
+msgid "pending"
+msgstr "ventar"
+
+msgid "running"
+msgstr "køyrer"
+
+msgid "success"
+msgstr "vellykka"
+
+msgid "This action is already configured."
+msgstr "Denne handlinga er allereie konfigurert."
+
+msgid "Personality survey"
+msgstr "Personlegdomsundersøking"
+
+msgid "Personality surveys use preference categories and do not generate grades."
+msgstr "Personlegdomsundersøkingar brukar preferansekategoriar og genererer ikkje karakterar."
+
+msgid "Personality categories"
+msgstr "Personlegdomskategoriar"
+
+msgid "Define preference categories before adding personality questions. Each answer option must belong to a category."
+msgstr "Definer preferansekategoriar før du legg til personlegdomsspørsmål. Kvart svaralternativ må høyre til ein kategori."
+
+msgid "Personality category"
+msgstr "Personlegdomskategori"
+
+msgid "Select a personality category for every answer option. The survey will display a preference profile, not a grade."
+msgstr "Vel ein personlegdomskategori for kvart svaralternativ. Undersøkinga vil vise ein preferanseprofil, ikkje ein karakter."
+
+msgid "Every personality option must have a valid category."
+msgstr "Kvart personlegdomsalternativ må ha ein gyldig kategori."
+
+msgid "Could not add category"
+msgstr "Kunne ikkje leggje til kategori"
+
+msgid "Category choice"
+msgstr "Kategorival"
+
+msgid "Most / least agreement"
+msgstr "Mest / minst samde"
+
+msgid "Agreement scale"
+msgstr "Samd-skala"
+
+msgid "Preference ranking"
+msgstr "Preferanserangering"
+
+msgid "Survey type"
+msgstr "Undersøkingstype"
+
+msgid "Preference scores are descriptive, not grades or a clinical assessment."
+msgstr "Preferansescore er skildrande, ikkje karakterar eller ei klinisk vurdering."
+
+msgid "Preference score"
+msgstr "Preferansescore"
+
+msgid "Your personality profile"
+msgstr "Din personlegdomsprofil"
+
+msgid "Personality profile — all learners"
+msgstr "Personlegdomsprofil — alle lærande"
+
+msgid "Most like me"
+msgstr "Mest lik meg"
+
+msgid "Least like me"
+msgstr "Minst lik meg"
+
+msgid "Use the arrows to rank these options from most to least preferred."
+msgstr "Bruk pilene til å rangere desse alternativa frå mest til minst føretrekt."
+
+msgid "Select rating"
+msgstr "Vel vurdering"
+
+msgid "Download configuration for debugging"
+msgstr "Last ned konfigurasjon for feilsøking"
+
+msgid "The download excludes confidential values. Review the file before sharing it."
+msgstr "Nedlastinga utelèt konfidensielle verdiar. Gå gjennom fila før du deler ho."
+
+msgid "The selected file is empty."
+msgstr "Den valde fila er tom."
+
+msgid "ZIP uploads are unavailable on this server."
+msgstr "ZIP-opplastingar er ikkje tilgjengelege på denne tenaren."
+
+msgid "The selected ZIP file is invalid."
+msgstr "Den valde ZIP-fila er ugyldig."
+
+msgid "The selected ZIP file contains no non-empty files."
+msgstr "Den valde ZIP-fila inneheld ingen ikkje-tomme filer."
+
+msgid "Teachers can use JavaScript in WYSIWYG editors"
+msgstr "Lærarar kan bruke JavaScript i WYSIWYG-redigerarar"
+
+msgid "When disabled, apply the teacher HTMLPurifier profile to content that was explicitly marked as trusted teacher HTML. Scripts and unsafe HTML attributes are removed from those paths. This is a global setting for all access URLs."
+msgstr "Når dette er slått av, bruk lærar-HTMLPurifier-profilen på innhald som er merkt som påliteleg lærar-HTML. Skript og usikre HTML-attributt blir fjerna frå desse stiane. Dette er ei global innstilling for alle tilgangs-URL-ar."
+
+msgid "Already attempted"
+msgstr "Allereie forsøkt"
+
+msgid "Show learners the time spent in the course"
+msgstr "Vis elevane tida brukt i kurset"
+
+msgid "Time spent clock can be changed by course"
+msgstr "Klokka for tid brukt kan endrast per kurs"
+
+msgid "Display, on every page of a course including the learning paths, a clock showing learners the total time they have spent in the course, as counted by the course tracking. It keeps running while the learner is active and stops after the maximum inactivity time considered by the tracking."
+msgstr "Vis på kvar side i eit kurs, inkludert læringsstiane, ei klokke som viser elevane den totale tida dei har brukt i kurset, slik kursoppfølginga tel ho. Ho går så lenge eleven er aktiv og stoppar etter maksimal inaktivitetstid som oppfølginga reknar med."
+
+msgid "When enabled, teachers can choose in the course settings whether their course shows learners the time spent in the course, instead of following the platform setting."
+msgstr "Når dette er slått på, kan lærarar i kursinnstillingane velje om kurset skal vise elevane tida brukt i kurset, i staden for å følgje plattforminnstillinga."
+
+msgid "Access conditions before a test"
+msgstr "Tilgangsvilkår før ein test"
+
+msgid "Lets teachers keep a test, such as a final exam, closed until the learner has spent a minimum time in the course and has filled in a required profile field."
+msgstr "Lar lærarar halde ein test, til dømes ein avsluttande eksamen, stengd til eleven har brukt ei minste tid i kurset og har fylt ut eit påkravd profilfelt."
+
+msgid "You do not meet the conditions to start this test yet."
+msgstr "Du oppfyller ikkje vilkåra for å starte denne testen enno."
+
+msgid "Access conditions"
+msgstr "Tilgangsvilkår"
+
+msgid "The learner can only start the test once these conditions are met. Teachers are not concerned."
+msgstr "Eleven kan berre starte testen når desse vilkåra er oppfylte. Lærarar er ikkje omfatta."
+
+msgid "Time spent in the course, as the course reports count it. 0 sets no minimum."
+msgstr "Tid brukt i kurset, slik kursrapportane tel ho. 0 set ingen minimum."
+
+msgid "Minimum time in the course before starting the test (in minutes)"
+msgstr "Minimumstid i kurset før testen startar (i minutt)"
+
+msgid "Profile field required before starting the test"
+msgstr "Profilfelt som krevst før testen startar"
+
+msgid "The learner can choose not to fill in this field"
+msgstr "Eleven kan velje å ikkje fylle ut dette feltet"
+
+msgid "Question asked to the learner, answered with Yes or No. No starts the test without the field."
+msgstr "Spørsmål stilt til eleven, svara med Ja eller Nei. Nei startar testen utan feltet."
+
+msgid "Question asked before filling in the field"
+msgstr "Spørsmål stilt før feltet fyllast ut"
+
+msgid "You must spend {0} more in this course before starting this test."
+msgstr "Du må bruke {0} meir i dette kurset før du startar denne testen."
+
+msgid "Time spent in the course: {0} of {1}"
+msgstr "Tid brukt i kurset: {0} av {1}"
+
+msgid "Your {0} is required to start this test."
+msgstr "{0} di er påkravd for å starte denne testen."
+
+msgid "Digits only"
+msgstr "Berre siffer"
+
+msgid "Please enter at least 3 digits."
+msgstr "Skriv inn minst 3 siffer."
+
+msgid "The value could not be saved."
+msgstr "Verdien kunne ikkje lagrast."
+
+msgid "{0} h {1} min"
+msgstr "{0} t {1} min"
+
+msgid "Access conditions in JSON"
+msgstr "Tilgangsvilkår i JSON"
+
+msgid "The saved JSON is invalid. Edit it, or save the fields above to replace it."
+msgstr "Den lagra JSON-en er ugyldig. Rediger han, eller lagre felta ovanfor for å erstatte han."
+
+msgid "Edit the JSON"
+msgstr "Rediger JSON"
+
+msgid "The JSON of the access conditions must be a JSON object."
+msgstr "JSON for tilgangsvilkåra må vere eit JSON-objekt."
+
+msgid "Enable the CAS sign-in button when the server and portal URL are correctly configured."
+msgstr "Aktiver CAS-innloggingsknappen når tenaren og portal-URL er rett konfigurerte."
+
+msgid "Use false to disable automatic creation, platform to use CAS attributes, or extldap to use the configured LDAP directory."
+msgstr "Bruk false for å slå av automatisk oppretting, platform for å bruke CAS-attributt, eller extldap for å bruke den konfigurerte LDAP-katalogen."
+
+msgid "Select CAS1, CAS2 (default), or CAS3. TLS is always required. The legacy SAML 1.1 protocol is not supported."
+msgstr "Vel CAS1, CAS2 (standard) eller CAS3. TLS er alltid påkravd. Den eldre SAML 1.1-protokollen er ikkje støtta."
+
+msgid "Update the first name, last name and email from the configured LDAP directory over verified LDAPS. Roles and passwords are never synchronized by CAS."
+msgstr "Oppdater fornamn, etternamn og e-post frå den konfigurerte LDAP-katalogen over verifisert LDAPS. Roller og passord blir aldri synkroniserte av CAS."
+
+msgid "User authentication method not allowed"
+msgstr "Brukarautentiseringsmetode ikkje tillaten"
+
+msgid "Two-factor authentication is required for this account."
+msgstr "Tofaktorautentisering er påkravd for denne kontoen."
+
+msgid "Migration completed with warnings"
+msgstr "Migrering fullført med åtvaringar"
+
+msgid "Recoverable data issues recorded:"
+msgstr "Gjenopprettbare dataproblem registrerte:"
+
+msgid "Review affected content before use. The full report is available on the server at:"
+msgstr "Gå gjennom påverka innhald før bruk. Full rapport er tilgjengeleg på tenaren på:"
+
+msgid "Unable to summarize migration data issues. Ask the server administrator to check var/log/migration-data-issues."
+msgstr "Kan ikkje oppsummere dataproblem frå migreringa. Be tenaradministratoren sjekke var/log/migration-data-issues."
+
+msgid "Download the migration report (global administrator login required)"
+msgstr "Last ned migreringsrapporten (innlogging som global administrator krevst)"
+
+msgid "Assign scores"
+msgstr "Tildel poeng"
+
+msgid "Assign these scores to the selected questions?"
+msgstr "Tildela desse poenga til dei valde spørsmåla?"
+
+msgid "Below-full-score attempts"
+msgstr "Forsøk under full score"
+
+msgid "Edit classification"
+msgstr "Rediger klassifisering"
+
+msgid "Full-score attempts"
+msgstr "Forsøk med full score"
+
+msgid "Occurrences"
+msgstr "Førekomstar"
+
+msgid "Only unused single-answer questions owned by this context can receive bulk scores."
+msgstr "Berre ubrukte spørsmål med eitt svar som høyrer til denne konteksten kan få massepoeng."
+
+msgid "Question classification updated"
+msgstr "Spørsmålsklassifisering oppdatert"
+
+msgid "Question scores updated"
+msgstr "Spørsmålspoeng oppdaterte"
+
+msgid "Questions in test"
+msgstr "Spørsmål i test"
+
+msgid "Statistics count completed, graded attempts in this course and session, using the current maximum question score. Partial scores count as below full score."
+msgstr "Statistikken tel fullførte, vurderte forsøk i dette kurset og denne økta, med gjeldande maksimal spørsmålsscore. Delpoeng tel som under full score."
+
+msgid "Antivirus scan report"
+msgstr "Antivirus-skannerapport"
+
+msgid "Enable antivirus upload scanning"
+msgstr "Slå på antivirus-skanning ved opplasting"
+
+msgid "Require a successful ClamAV scan for protected upload paths. Configure the daemon before enabling this setting. This setting is global for all access URLs."
+msgstr "Krev vellukka ClamAV-skanning for verna opplastingsstiar. Set opp tenesta før du slår på denne innstillinga. Innstillinga er global for alle tilgangs-URL-ar."
+
+msgid "Infected"
+msgstr "Infisert"
+
+msgid "Scan error"
+msgstr "Skannfeil"
+
+msgid "Threat"
+msgstr "Trussel"
+
+msgid "Size (bytes)"
+msgstr "Storleik (byte)"
+
+msgid "Export includes up to 10000 matching scans. Dates are in UTC."
+msgstr "Eksporten inkluderer opptil 10000 treffande skanningar. Datoar er i UTC."
+
+msgid "File upload rejected by antivirus."
+msgstr "Filopplasting avvist av antivirus."
+
+msgid "File upload rejected: antivirus scan could not be completed."
+msgstr "Filopplasting avvist: antivirus-skanninga kunne ikkje fullførast."
+
+msgid "File upload rejected: antivirus audit is unavailable."
+msgstr "Filopplasting avvist: antivirus-revisjon er utilgjengeleg."
+
+msgid "Session ID"
+msgstr "Økt-ID"
+
+msgid "Each row represents a scan, not necessarily a separate upload."
+msgstr "Kvar rad representerer ei skanning, ikkje nødvendigvis ei eiga opplasting."
+
+msgid "Total scans"
+msgstr "Totalt tal skanningar"
+
+msgid "No threat detected"
+msgstr "Ingen trussel oppdaga"
+
+msgid "HTTP upload"
+msgstr "HTTP-opplasting"
+
+msgid "Resource storage"
+msgstr "Ressurslagring"
+
+msgid "Asset storage"
+msgstr "Ressursfil-lagring"
+
+msgid "ZIP entry"
+msgstr "ZIP-oppføring"
+
+msgid "SCORM package"
+msgstr "SCORM-pakke"
+
+msgid "SCORM entry"
+msgstr "SCORM-oppføring"
+
+msgid "((user_first_name)),<br /><br />You have obtained the certificate of the course ((course_title)).<br />You can view it here: ((certificate_link))"
+msgstr "((user_first_name)),<br /><br />Du har fått sertifikatet for kurset ((course_title)).<br />Du kan sjå det her: ((certificate_link))"
+
+msgid "Learners who reached the minimum certification score ({0}%) are highlighted in green."
+msgstr "Lærande som har nådd minste sertifiseringsscore ({0} %) er utheva i grønt."
+
+msgid "List by documents"
+msgstr "Liste etter dokument"
+
+msgid "List by users"
+msgstr "Liste etter brukarar"
+
+msgid "%s Completed"
+msgstr "%s fullført"
+
+msgid "Received invitations"
+msgstr "Mottatte invitasjonar"
+
+msgid "Quick test: %s"
+msgstr "Hurtigtest: %s"
+
+msgid "Quick test: Document"
+msgstr "Hurtigtest: Dokument"
+
+msgid "Invitation history"
+msgstr "Invitasjonshistorikk"
+
+msgid "No invitation history found"
+msgstr "Ingen invitasjonshistorikk funnen"
+
+msgid "Invitation history records messages accepted by Chamilo, not confirmed email delivery."
+msgstr "Invitasjonshistorikken registrerer meldingar som er godtekne av Chamilo, ikkje stadfesta e-postlevering."
+
+msgid "Additional email addresses"
+msgstr "Fleire e-postadresser"
+
+msgid "Enter up to 50 external email addresses separated by commas, semicolons or line breaks. Existing invitations are not resent unless requested."
+msgstr "Skriv inn opptil 50 eksterne e-postadresser skilte med komma, semikolon eller linjeskift. Eksisterande invitasjonar blir ikkje sende på nytt med mindre det blir bede om."
+
+msgid "Automatically invite newly enrolled learners"
+msgstr "Inviter automatisk nyinnmelde lærande"
+
+msgid "New enrollments are processed by the scheduled survey invitation command while the survey is open."
+msgstr "Nye innmeldingar blir handsama av den planlagde kommandoen for spørjeundersøkingsinvitasjon medan undersøkinga er open."
+
+msgid "Some external invitations could not be sent. Check the mail configuration and retry the failed recipients."
+msgstr "Nokre eksterne invitasjonar kunne ikkje sendast. Sjekk e-postoppsettet og prøv på nytt for mottakarane som feila."
+
+msgid "Subscription column in the learner sessions report"
+msgstr "Abonnementskolonne i rapporten for lærandeøkter"
+
+msgid "In the reporting page of a learner, add a column to the list of session courses to subscribe the learner to a course of the session or unsubscribe them from it, one course at a time or several at once."
+msgstr "På rapportsida til ein lærande, legg til ei kolonne i lista over øktkurs for å melde lærande inn på eit kurs i økta eller melde dei ut, eitt kurs om gongen eller fleire samstundes."
+
+msgid "Sessions progress summary in the learner report"
+msgstr "Samandrag av framgang i økter i elevrapporten"
+
+msgid "In the reporting page of a learner, show the average progress in each session, the time spent during the last week with an exportable detail, and a summary of the time spent per week over the last 52 weeks."
+msgstr "På rapportsida til ein elev, vis gjennomsnittleg framgang i kvar økt, tida brukt den siste veka med eksporterbar detalj, og eit samandrag av tida brukt per veke dei siste 52 vekene."
+
+msgid "Show the theoretical time of courses"
+msgstr "Vis teoretisk tid for kurs"
+
+msgid "Show the expected time to spend in each course next to the time actually spent, in the reporting page of a learner and in the session summary page. The expected time is read from the course extra field with the identifier 'theoretical_time', which has to be created first."
+msgstr "Vis forventa tid å bruke i kvart kurs ved sida av tida som faktisk er brukt, på rapportsida til ein elev og på samandragssida for økta. Den forventa tida blir henta frå det ekstra kursfeltet med identifikatoren 'theoretical_time', som må opprettast først."
+
+msgid "The original calculated variables are unavailable. Existing variations are preserved if the calculation is unchanged."
+msgstr "Dei opphavleg utrekna variablane er utilgjengelege. Eksisterande variantar blir bevarte viss utrekninga er uendra."
+
+msgid "Theoretical time"
+msgstr "Teoretisk tid"
+
+msgid "Synthesis"
+msgstr "Syntese"
+
+msgid "Average progress in sessions"
+msgstr "Gjennomsnittleg framgang i økter"
+
+msgid "Time spent in courses last week"
+msgstr "Tid brukt i kurs siste veke"
+
+msgid "Session progress"
+msgstr "Øktframgang"
+
+msgid "Weekly time spent summary"
+msgstr "Samandrag av vekeleg tid brukt"
+
+msgid "Time report"
+msgstr "Tidrapport"
+
+msgid "Starting access date"
+msgstr "Startdato for tilgang"
+
+msgid "Ending access date"
+msgstr "Sluttdato for tilgang"
+
+msgid "Email preview"
+msgstr "E-postførehandsvising"
+
+msgid "This preview uses your own recipient details. Remote images and links are disabled."
+msgstr "Denne førehandsvisinga brukar dine eigne mottakardetaljar. Eksterne bilete og lenkjer er deaktiverte."
+
+msgid "The email preview is unavailable."
+msgstr "E-postførehandsvisinga er utilgjengeleg."
+
+msgid "Complete all learning paths before notifying the teacher."
+msgstr "Fullfør alle læringsstigar før du varslar læraren."
+
+msgid "No teacher is available to receive the notification."
+msgstr "Ingen lærar er tilgjengeleg til å ta imot varselet."
+
+msgid "Enroll the new user as a learner (optional)."
+msgstr "Meld den nye brukaren inn som elev (valfritt)."
+
+msgid "The user was created, but some enrollments could not be completed. Check the course and session subscriptions."
+msgstr "Brukaren blei oppretta, men nokre innmeldingar kunne ikkje fullførast. Sjekk kurs- og øktabonnements."
+
+msgid "Enrollment-relative announcement"
+msgstr "Innmeldingsrelatert kunngjering"
+
+msgid "Enrollment-relative announcements"
+msgstr "Innmeldingsrelaterte kunngjeringar"
+
+msgid "Add enrollment-relative announcement"
+msgstr "Legg til innmeldingsrelatert kunngjering"
+
+msgid "Days after enrollment"
+msgstr "Dagar etter innmelding"
+
+msgid "Messages are scheduled from each learner’s registration date. Dates before the announcement was created are skipped."
+msgstr "Meldingar blir planlagde frå registreringsdatoen til kvar elev. Datoar før kunngjeringa blei oppretta blir hoppa over."
+
+msgid "Enter a valid subject, message and number of days within the session duration."
+msgstr "Skriv inn eit gyldig emne, melding og tal på dagar innanfor øktvarigheita."
+
+msgid "Needs review"
+msgstr "Treng gjennomgang"
+
+msgid "Delete announcement and delivery history"
+msgstr "Slett kunngjering og leveringshistorikk"
+
+msgid "Based on learner enrollment"
+msgstr "Basert på elevinnmelding"
+
+msgid "Browser local time"
+msgstr "Lokal tid i nettlesaren"
+
+msgid "Fixed-date announcements processed"
+msgstr "Kunngjeringar med fast dato handsama"
+
+msgid "Invalid dispatch date."
+msgstr "Ugyldig utsendingsdato."
+
+msgid "Reference date"
+msgstr "Referansedato"
+
+msgid "Remove attachment"
+msgstr "Fjern vedlegg"
+
+msgid "Schedule type"
+msgstr "Planleggingstype"
+
+msgid "Send pending announcements"
+msgstr "Send ventande kunngjeringar"
+
+msgid "Send pending announcements for this session?"
+msgstr "Sende ventande kunngjeringar for denne økta?"
+
+msgid "Some announcement deliveries need review."
+msgstr "Nokre kunngjeringsleveringar treng gjennomgang."
+
+msgid "Allow multiple files per submission"
+msgstr "Tillat fleire filer per innlevering"
+
+msgid "Maximum number of submissions"
+msgstr "Maksimalt tal på innleveringar"
+
+msgid "0 means unlimited. The platform single-submission setting takes precedence."
+msgstr "0 tyder ubegrensa. Plattforminnstillinga for enkeltinnlevering har prioritet."
+
+msgid "Submissions used: {0} of {1}"
+msgstr "Innleveringar brukte: {0} av {1}"
+
+msgid "You have reached the maximum number of submissions."
+msgstr "Du har nådd maksimalt tal på innleveringar."
+
+msgid "Select up to 10 files. Multiple files will be submitted together as one ZIP archive."
+msgstr "Vel opptil 10 filer. Fleire filer blir sende inn saman som eitt ZIP-arkiv."
+
+msgid "The file upload failed."
+msgstr "Filopplastinga mislukkast."
+
+msgid "File type not allowed."
+msgstr "Filtype ikkje tillaten."
+
+msgid "Multiple files are not enabled for this assignment."
+msgstr "Fleire filer er ikkje aktiverte for denne oppgåva."
+
+msgid "Select between 2 and 10 files for one submission."
+msgstr "Vel mellom 2 og 10 filer for éi innlevering."
+
+msgid "ZIP uploads are not allowed by the campus upload policy."
+msgstr "ZIP-opplastingar er ikkje tillatne av campus sin opplastingspolicy."
+
+msgid "The submission archive could not be created."
+msgstr "Innleveringsarkivet kunne ikkje opprettast."
+
+msgid "Enable training follow-up emails"
+msgstr "Aktiver oppfølgings-e-postar for opplæring"
+
+msgid "Enable recurring training reminders on this access URL. Configure the app:send-training-follow-ups command separately. Disabled by default."
+msgstr "Aktiver gjentakande opplæringspåminningar på denne tilgangs-URL-en. Konfigurer kommandoen app:send-training-follow-ups separat. Deaktivert som standard."
+
+msgid "Training follow-up interval (days)"
+msgstr "Intervall for opplæringsoppfølging (dagar)"
+
+msgid "Minimum number of days between reminders and before the first reminder after enrollment or access starts (1 to 365)."
+msgstr "Minste tal dagar mellom påminningar og før første påminning etter påmelding eller start av tilgang (1 til 365)."
+
+msgid "Training follow-up recipients"
+msgstr "Mottakarar av opplæringsoppfølging"
+
+msgid "Remind learners with incomplete learning paths, without an issued certificate when configured, or matching either condition."
+msgstr "Minn lærande med ufullstendige læringsstiar, utan utferda sertifikat når det er konfigurert, eller som oppfyller anten vilkåret."
+
+msgid "Training follow-up email subject"
+msgstr "Emne for e-post om opplæringsoppfølging"
+
+msgid "Reusable plain-text email subject. Supports the same placeholders as the email body."
+msgstr "Gjenbrukbart emne for e-post i rein tekst. Støttar same plasshaldarar som e-postteksten."
+
+msgid "Training follow-up email template"
+msgstr "Mal for e-post om opplæringsoppfølging"
+
+msgid "Reusable plain-text email body. Placeholders: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+msgstr "Gjenbrukbar e-posttekst i rein tekst. Plasshaldarar: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+
+msgid "Certificate not issued"
+msgstr "Sertifikat ikkje utferda"
+
+msgid "Either condition"
+msgstr "Anten vilkår"
+
+msgid "Question and answer forum"
+msgstr "Spørsmål-og-svar-forum"
+
+msgid "Learners must answer before viewing other replies. Replies unlock after 30 minutes."
+msgstr "Lærande må svare før dei kan sjå andre svar. Svar blir opplåste etter 30 minutt."
+
+msgid "Other replies unlock 30 minutes after your first answer."
+msgstr "Andre svar blir opplåste 30 minutt etter det første svaret ditt."
+
+msgid "Available at"
+msgstr "Tilgjengeleg kl."
+
+msgid "Answer the question first. Other replies unlock after 30 minutes."
+msgstr "Svar på spørsmålet først. Andre svar blir opplåste etter 30 minutt."
+
+msgid "The question and answer editing window has ended."
+msgstr "Redigeringsvindauget for spørsmål og svar er avslutta."
+
+msgid "Allow learners to edit their posts if they should be able to revise their answers during the first 30 minutes."
+msgstr "Tillat lærande å redigere innlegga sine viss dei skal kunne endre svara sine i løpet av dei første 30 minuta."
+
+msgid "Generate audio narration for each page"
+msgstr "Generer lydforteljing for kvar side"
+
+msgid "Audio provider"
+msgstr "Lydleverandør"
+
+msgid "Audio narration supports up to five pages and 4096 characters per page. Text is sent to the selected audio provider."
+msgstr "Lydforteljing støttar opptil fem sider og 4096 teikn per side. Tekst blir send til den valde lydleverandøren."
+
+msgid "Select an audio provider and a maximum of five pages."
+msgstr "Vel ein lydleverandør og maksimalt fem sider."
+
+msgid "The learning path was saved, but audio narration is incomplete. Generated: {0}. Missing: {1}."
+msgstr "Læringsstien blei lagra, men lydforteljinga er ufullstendig. Generert: {0}. Manglar: {1}."
+
+msgid "AI-generated narration"
+msgstr "KI-generert forteljing"
+
+msgid "Select words"
+msgstr "Vel ord"
+
+msgid "Not marked"
+msgstr "Ikkje merka"
+
+msgid "Word groups"
+msgstr "Ordgrupper"
+
+msgid "Text to classify"
+msgstr "Tekst som skal klassifiserast"
+
+msgid "Choose a group, then select words. Select a marked word again to clear it."
+msgstr "Vel ei gruppe, og vel deretter ord. Vel eit merka ord på nytt for å fjerne merkinga."
+
+msgid "Enter one group per line and a plain text passage. Changing either clears the word selections."
+msgstr "Skriv inn éi gruppe per linje og ein rein tekstpassasje. Endring av anten tømmer ordvala."
+
+msgid "Correctly marked words earn points. Incorrectly marked distractors deduct points, down to zero."
+msgstr "Riktig merka ord gir poeng. Feil merka distraktorar trekkjer poeng, ned til null."
+
+msgid "Define between 1 and 8 word groups, enter 2 to 300 words and mark at least one word."
+msgstr "Definer mellom 1 og 8 ordgrupper, skriv inn 2 til 300 ord og merk minst eitt ord."
+
+msgid "Identify and classify words in a text."
+msgstr "Identifiser og klassifiser ord i ein tekst."
+
+msgid "Edit this word selection question using the modern exercise editor."
+msgstr "Rediger dette spørsmålet om ordval med den moderne øvingsredigeraren."
+
+msgid "Insert GeoGebra"
+msgstr "Set inn GeoGebra"
+
+msgid "GeoGebra material URL"
+msgstr "URL til GeoGebra-materiale"
+
+msgid "Enter a valid GeoGebra material URL."
+msgstr "Skriv inn ein gyldig URL til GeoGebra-materiale."
+
+msgid "Scratch example project"
+msgstr "Scratch-eksempelprosjekt"
+
+msgid "Scratch project"
+msgstr "Scratch-prosjekt"
+
+msgid "Preview Scratch project"
+msgstr "Førehandsvis Scratch-prosjekt"
+
+msgid "Open in Scratch"
+msgstr "Opne i Scratch"
+
+msgid "For a Scratch assignment, add a public project link in Enrich question and ask learners to submit their own project URL."
+msgstr "For ei Scratch-oppgåve, legg til ei offentleg prosjektlenkje under Berik spørsmål og be lærande sende inn si eiga prosjekt-URL."
+
+msgid "Share your project on Scratch and paste its public project URL as your answer."
+msgstr "Del prosjektet ditt på Scratch og lim inn den offentlege prosjekt-URL-en som svar."
+
+msgid "Alternative formats"
+msgstr "Alternative format"
+
+msgid "Upload another version of this media file. The original file will be kept."
+msgstr "Last opp ei anna versjon av denne mediefila. Originalfila blir behalden."
+
+msgid "Format label"
+msgstr "Formatetikett"
+
+msgid "Upload format"
+msgstr "Last opp format"
+
+msgid "Remove the alternative formats before replacing the original file."
+msgstr "Fjern dei alternative formata før du byter ut originalfila."
+
+msgid "Require password change after administrator reset"
+msgstr "Krev passordbyte etter administrator-nullstilling"
+
+msgid "Temporary password validity (hours)"
+msgstr "Gyldigheit for mellombels passord (timar)"
+
+msgid "Require a new password after an administrator creates or resets a local password in the user administration forms or CSV import."
+msgstr "Krev eit nytt passord etter at ein administrator opprettar eller nullstiller eit lokalt passord i brukaradministrasjonsskjema eller CSV-import."
+
+msgid "A positive value enables temporary passwords for administrative local password creation and resets. Zero disables expiration; the separate renewal setting may still require a password change."
+msgstr "Ein positiv verdi aktiverer mellombelse passord for administrativ oppretting og nullstilling av lokale passord. Null slår av utløp; den separate fornyingsinnstillinga kan framleis krevje passordbyte."
+
+msgid "This temporary password has expired. Contact an administrator or request a password reset."
+msgstr "Dette mellombelse passordet har gått ut. Kontakt ein administrator eller be om passordnullstilling."
+
+msgid "Password change required."
+msgstr "Passordbyte er påkravd."
+
+msgid "Choose a password different from your temporary password."
+msgstr "Vel eit passord som er ulikt det mellombelse passordet ditt."
+
+msgid "Change your temporary password before continuing."
+msgstr "Byt det mellombelse passordet ditt før du held fram."
+
+msgid "Require 2FA for these roles"
+msgstr "Krev 2FA for desse rollene"
+
+msgid "JSON. Roles listed here must set up two-factor authentication before using the platform. Requires Enable 2FA. Leave empty to keep 2FA optional. Exempt service accounts explicitly."
+msgstr "JSON. Roller som er lista her må setje opp tofaktorautentisering før dei brukar plattforma. Krev at Aktiver 2FA er slått på. Lat stå tomt for å halde 2FA valfritt. Friservicekontoar eksplisitt."
+
+msgid "Invalid JSON for required 2FA roles."
+msgstr "Ugyldig JSON for påkravde 2FA-roller."
+
+msgid "Required 2FA configuration must contain roles and only supported keys."
+msgstr "Påkravd 2FA-konfigurasjon må innehalde roller og berre støtta nøklar."
+
+msgid "Invalid required 2FA roles or option types."
+msgstr "Ugyldige påkravde 2FA-roller eller alternativtypar."
+
+msgid "Invalid or duplicate required 2FA role."
+msgstr "Ugyldig eller duplisert påkravd 2FA-rolle."
+
+msgid "Invalid required 2FA exemption."
+msgstr "Ugyldig påkravd 2FA-fritak."
+
+msgid "Enable 2FA must be turned on to require it for roles."
+msgstr "Aktiver 2FA må vere slått på for å krevje det for roller."
+
+msgid "Your role requires two-factor authentication."
+msgstr "Rolla di krev tofaktorautentisering."
+
+msgid "Regenerate recovery codes"
+msgstr "Generer gjenopprettingskodar på nytt"
+
+msgid "Too many authentication attempts. Try again later."
+msgstr "For mange autentiseringsforsøk. Prøv igjen seinare."
+
+msgid "Two-factor authentication"
+msgstr "Tofaktorautentisering"
+
+msgid "Save these recovery codes in a safe place. Each code can be used only once."
+msgstr "Lagre desse gjenopprettingskodane på ein trygg stad. Kvar kode kan berre brukast éin gong."
+
+msgid "Your role requires two-factor authentication. Set it up to continue."
+msgstr "Rolla di krev tofaktorautentisering. Set det opp for å halde fram."
+
+msgid "QR code for your authenticator app"
+msgstr "QR-kode for autentiseringsappen din"
+
+msgid "Manual setup key"
+msgstr "Manuell oppsettsnøkkel"
+
+msgid "Set up two-factor authentication before"
+msgstr "Set opp tofaktorautentisering før"
+
+msgid "Regenerating recovery codes invalidates all previous recovery codes."
+msgstr "Å generere gjenopprettingskodar på nytt ugyldiggjer alle tidlegare gjenopprettingskodar."
+
+msgid "Enter an authentication code or a recovery code."
+msgstr "Skriv inn ein autentiseringskode eller ein gjenopprettingskode."
+
+msgid "Authentication code"
+msgstr "Autentiseringskode"
+
+msgid "Remind me later"
+msgstr "Minn meg på det seinare"
+
+msgid "Reset 2FA"
+msgstr "Nullstill 2FA"
+
+msgid "Two-factor authentication has been reset."
+msgstr "Tofaktorautentisering er nullstilt."
+
+msgid "Resetting two-factor authentication removes the current authenticator, recovery codes and remember-me tokens."
+msgstr "Nullstilling av tofaktorautentisering fjernar gjeldande autentikator, gjenopprettingskodar og hugse-meg-token."
+
+msgid "Require re-enrolment"
+msgstr "Krev ny innmelding"
+
+msgid "Authentication code or recovery code"
+msgstr "Autentiseringskode eller gjenopprettingskode"
+
+msgid "Set up two-factor authentication"
+msgstr "Set opp tofaktorautentisering"
+
+msgid "Users matching the new role policy will be asked to set up two-factor authentication."
+msgstr "Brukarar som passar til den nye rollepolicyen vil bli bedne om å setje opp tofaktorautentisering."
+
+msgid "Course tool access rules"
+msgstr "Tilgangsreglar for kursverktøy"
+
+msgid "Optional JSON rules for forum access by course ID and private administrator-managed user extra fields. Use dedicated tool_access_ fields. All conditions must match. Platform administrators are exempt. Leave empty to disable."
+msgstr "Valfrie JSON-reglar for forumtilgang etter kurs-ID og private, administratorkontrollerte ekstra brukarfelt. Bruk eigne tool_access_-felt. Alle vilkår må stemme. Plattformadministratorar er fritekne. Lat stå tomt for å slå av."
+
+msgid "Invalid course tool access rules."
+msgstr "Ugyldige tilgangsreglar for kursverktøy."
+
+msgid "Use an existing course and a private administrator-managed tool access field of the correct type."
+msgstr "Bruk eit eksisterande kurs og eit privat, administratorkontrollert verktøytilgangsfelt av rett type."
+
+msgid "You are not allowed to access this course tool."
+msgstr "Du har ikkje lov til å få tilgang til dette kursverktøyet."
+
+msgid "Allow learners to request aggregate study advice when explicitly enabled in their course."
+msgstr "Tillat lærande å be om samla studieråd når det er eksplisitt aktivert i kurset deira."
+
+msgid "Allow learners to request their own Student Success analysis"
+msgstr "Tillat lærande å be om si eiga Student Success-analyse"
+
+msgid "Allow teachers to read learner-requested analyses. Disabled by default for privacy."
+msgstr "Tillat lærarar å lese analysar som lærande har bede om. Deaktivert som standard av personvernhensyn."
+
+msgid "Always"
+msgstr "Alltid"
+
+msgid "Analyse my progress"
+msgstr "Analyser framgangen min"
+
+msgid "Analysis content is retained for %s days when scheduled cleanup is enabled."
+msgstr "Analyseinnhald blir teke vare på i %s dagar når planlagd opprydding er aktivert."
+
+msgid "Analysis content is retained until you delete it."
+msgstr "Analyseinnhald blir teke vare på til du slettar det."
+
+msgid "Automatic"
+msgstr "Automatisk"
+
+msgid "Calendar day, week or month."
+msgstr "Kalenderdag, veke eller månad."
+
+msgid "Completed analyses per learner and course context per quota period. Zero means unlimited."
+msgstr "Fullførte analysar per elev og kurskontekst per kvoteperiode. Null tyder ubegrensa."
+
+msgid "Daily usage for the current portal (UTC). Token totals may include conservative estimates for pending or unreported requests."
+msgstr "Dagleg bruk for gjeldande portal (UTC). Tokentotalar kan inkludere konservative estimat for ventande eller urapporterte førespurnader."
+
+msgid "Days to retain analysis content. Zero means keep until deleted."
+msgstr "Dagar å behalde analyseinnhald. Null tyder behald til det vert sletta."
+
+msgid "Delete all my analyses"
+msgstr "Slett alle analysane mine"
+
+msgid "Enable learner self-service analysis"
+msgstr "Aktiver elevsjølvtenesteanalyse"
+
+msgid "Enable the course analyser before learner self-service analysis."
+msgstr "Aktiver kursanalysatoren før elevsjølvtenesteanalyse."
+
+msgid "Estimated requests"
+msgstr "Estimerte førespurnader"
+
+msgid "Generated with AI. It may contain mistakes. If something seems wrong, talk to your teacher."
+msgstr "Generert med KI. Det kan innehalde feil. Viss noko ser gale ut, snakk med læraren din."
+
+msgid "High priority"
+msgstr "Høg prioritet"
+
+msgid "I understand"
+msgstr "Eg forstår"
+
+msgid "Learner analysis age threshold"
+msgstr "Aldersgrense for elevanalyse"
+
+msgid "Learner analysis audience"
+msgstr "Målgruppe for elevanalyse"
+
+msgid "Learner analysis cooldown minutes"
+msgstr "Nedkjølingsminutt for elevanalyse"
+
+msgid "Learner analysis monthly token budget"
+msgstr "Månadleg tokenbudsjett for elevanalyse"
+
+msgid "Learner analysis quota period"
+msgstr "Kvoteperiode for elevanalyse"
+
+msgid "Learner analysis retention days"
+msgstr "Oppbevaringsdagar for elevanalyse"
+
+msgid "Learner analysis usage"
+msgstr "Bruk av elevanalyse"
+
+msgid "Learner-requested analyses"
+msgstr "Elevførespurde analysar"
+
+msgid "Looking at your results…"
+msgstr "Ser på resultata dine…"
+
+msgid "Low priority"
+msgstr "Låg prioritet"
+
+msgid "Maximum learner analyses"
+msgstr "Maksimum elevanalysar"
+
+msgid "Medium priority"
+msgstr "Middels prioritet"
+
+msgid "Minimum elapsed minutes between completed analyses."
+msgstr "Minimum minutt som må gå mellom fullførte analysar."
+
+msgid "My learning coach"
+msgstr "Min læringscoach"
+
+msgid "Optional per-portal token budget. Usage may be estimated. Zero means unlimited."
+msgstr "Valfritt tokenbudsjett per portal. Bruk kan vere estimert. Null tyder ubegrensa."
+
+msgid "Personal analyses are not enabled in this course."
+msgstr "Personlege analysar er ikkje aktiverte i dette kurset."
+
+msgid "Personal analyses are paused while you are taking a test."
+msgstr "Personlege analysar er pause medan du tek ein test."
+
+msgid "Please accept the current privacy notice first."
+msgstr "Godta gjeldande personvernmerknad først."
+
+msgid "Prepare this course for learner analyses"
+msgstr "Førebu dette kurset for elevanalysar"
+
+msgid "Privacy notice"
+msgstr "Personvernmerknad"
+
+msgid "Quota period ends: %s"
+msgstr "Kvoteperioden sluttar: %s"
+
+msgid "Request personal study advice based on a sample of your learning activity."
+msgstr "Be om personlege studieråd basert på eit utval av læringsaktiviteten din."
+
+msgid "Share learner analyses with teachers"
+msgstr "Del elevanalysar med lærarar"
+
+msgid "Study tips"
+msgstr "Studietips"
+
+msgid "Summary"
+msgstr "Samandrag"
+
+msgid "The AI service configured by your institution receives aggregate activity counts and learning path progress. It does not receive your name, email, files, answers or teacher instructions."
+msgstr "KI-tenesta som institusjonen din har sett opp, får aggregerte aktivitetstal og framgang i læringsstigar. Ho får ikkje namnet, e-postadressa, filene, svara eller lærarinstruksjonane dine."
+
+msgid "The analysis could not be completed. Please try again later."
+msgstr "Analysen kunne ikkje fullførast. Prøv igjen seinare."
+
+msgid "The analysis is not available right now. Please try again later or ask your teacher."
+msgstr "Analysen er ikkje tilgjengeleg akkurat no. Prøv igjen seinare eller spør læraren din."
+
+msgid "This course is prepared for learner analyses."
+msgstr "Dette kurset er førebudd for elevanalysar."
+
+msgid "Tokens"
+msgstr "Token"
+
+msgid "Too many results. Select a shorter date range."
+msgstr "For mange resultat. Vel eit kortare datointervall."
+
+msgid "Topics to reinforce"
+msgstr "Emne å styrke"
+
+msgid "Try again from %s"
+msgstr "Prøv igjen frå %s"
+
+msgid "Unlimited analyses"
+msgstr "Ubegrensa analysar"
+
+msgid "Use a young learner prompt automatically, always or never."
+msgstr "Bruk ein ung elev-prompt automatisk, alltid eller aldri."
+
+msgid "What you're doing well"
+msgstr "Det du gjer bra"
+
+msgid "You can delete your analyses from the history below. Deleting a result does not reset your quota."
+msgstr "Du kan slette analysane dine frå historikken under. Å slette eit resultat nullstiller ikkje kvoten din."
+
+msgid "You have used all your analyses for this period."
+msgstr "Du har brukt alle analysane dine for denne perioden."
+
+msgid "You just received an analysis. Try the suggested next steps before requesting another."
+msgstr "Du har nettopp fått ein analyse. Prøv dei foreslåtte neste stega før du ber om ein ny."
+
+msgid "Young learner age threshold, between 1 and 18."
+msgstr "Aldersgrense for unge elevar, mellom 1 og 18."
+
+msgid "Your analyses are not shared with teachers through course reporting."
+msgstr "Analysane dine vert ikkje delte med lærarane gjennom kursrapportering."
+
+msgid "Your analysis is already being prepared…"
+msgstr "Analysen din vert allereie førebudd…"
+
+msgid "Your next steps"
+msgstr "Dine neste steg"
+
+msgid "Your teacher has not prepared this course for personal analyses yet."
+msgstr "Læraren din har ikkje førebudd dette kurset for personlege analysar enno."
+
+msgid "Your teachers may see analyses created after you accept this notice."
+msgstr "Lærarane dine kan sjå analysar som vert laga etter at du godtek denne meldinga."
+
+msgid "%s analyses remaining out of %s"
+msgstr "%s analysar att av %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Deleting messages: %s of %s"
+msgstr "Slettar meldingar: %s av %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s"
+msgstr "Meldingar sletta: %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s. Deletion not confirmed: %s. Refresh and try again."
+msgstr "Meldingar sletta: %s. Sletting ikkje stadfesta: %s. Oppdater og prøv på nytt."
+
+msgid "Too many registration attempts from your network. Please try again later."
+msgstr "For mange registreringsforsøk frå nettverket ditt. Prøv igjen seinare."
+
+msgid "This value is too long. It should have %s characters or less."
+msgstr "Denne verdien er for lang. Ho bør ha %s teikn eller færre."
+
+msgid "This file type is not allowed."
+msgstr "Denne filtypen er ikkje tillaten."
+
+msgid "The file is too large."
+msgstr "Fila er for stor."
+
+msgid "A valid start and end date are required."
+msgstr "Ein gyldig start- og sluttdato er påkravd."
+
+msgid "Are you sure you want to cancel \"%s\"?"
+msgstr "Er du sikker på at du vil avlyse \"%s\"?"
+
+msgid "Cancel meeting"
+msgstr "Avlys møte"
+
+msgid "Copy meeting link"
+msgstr "Kopier møtelenkje"
+
+msgid "Create a course announcement for this meeting"
+msgstr "Opprett ei kurskunngjering for dette møtet"
+
+msgid "Edit Microsoft Teams meeting"
+msgstr "Rediger Microsoft Teams-møte"
+
+msgid "Global conferences"
+msgstr "Globale konferansar"
+
+msgid "Join Microsoft Teams meeting"
+msgstr "Bli med i Microsoft Teams-møte"
+
+msgid "Join meeting"
+msgstr "Bli med i møte"
+
+msgid "Meeting details"
+msgstr "Møtedetaljar"
+
+msgid "Meeting link copied."
+msgstr "Møtelenkje kopiert."
+
+msgid "Microsoft Teams"
+msgstr "Microsoft Teams"
+
+msgid "Microsoft Teams integration is not configured."
+msgstr "Microsoft Teams-integrasjonen er ikkje konfigurert."
+
+msgid "Microsoft Teams meeting"
+msgstr "Microsoft Teams-møte"
+
+msgid "Microsoft sign-in could not be completed. Please try joining the meeting again."
+msgstr "Microsoft-innlogging kunne ikkje fullførast. Prøv å bli med i møtet på nytt."
+
+msgid "No past conferences."
+msgstr "Ingen tidlegare konferansar."
+
+msgid "No upcoming conferences."
+msgstr "Ingen komande konferansar."
+
+msgid "Organizer"
+msgstr "Arrangør"
+
+msgid "Past conferences"
+msgstr "Tidlegare konferansar"
+
+msgid "Personal conferences"
+msgstr "Personlege konferansar"
+
+msgid "Schedule Microsoft Teams meeting"
+msgstr "Planlegg Microsoft Teams-møte"
+
+msgid "Schedule meeting"
+msgstr "Planlegg møte"
+
+msgid "Sign in to Microsoft with the same account used by this meeting organizer, then try again."
+msgstr "Logg inn på Microsoft med same konto som arrangøren av dette møtet brukte, og prøv deretter på nytt."
+
+msgid "Start Microsoft Teams meeting"
+msgstr "Start Microsoft Teams-møte"
+
+msgid "Start meeting"
+msgstr "Start møte"
+
+msgid "The meeting join link is not available."
+msgstr "Møtelenkja for å bli med er ikkje tilgjengeleg."
+
+msgid "The meeting starts immediately and is created with a one-hour duration."
+msgstr "Møtet startar med ein gong og vert oppretta med éin times varigheit."
+
+msgid "The meeting was cancelled."
+msgstr "Møtet vart avlyst."
+
+msgid "The meeting was created, but its announcement could not be created because the join link is missing."
+msgstr "Møtet vart oppretta, men kunngjeringa kunne ikkje opprettast fordi lenkja for å bli med manglar."
+
+msgid "The meeting was created, but the course announcement could not be created."
+msgstr "Møtet vart oppretta, men kurskunngjeringa kunne ikkje opprettast."
+
+msgid "The meeting was created."
+msgstr "Møtet vart oppretta."
+
+msgid "The meeting was scheduled."
+msgstr "Møtet vart planlagt."
+
+msgid "The meeting was updated."
+msgstr "Møtet vart oppdatert."
+
+msgid "Upcoming"
+msgstr "Komande"
+
+msgid "Upcoming conferences"
+msgstr "Komande konferansar"
+
+msgid "You are not allowed to manage Microsoft Teams meetings in this context."
+msgstr "Du har ikkje løyve til å handsame Microsoft Teams-møte i denne samanhengen."
+
+msgid "%s conference"
+msgstr "%s konferanse"
+
+msgid "%s conferences"
+msgstr "%s konferansar"
+
+msgid "Temporary password"
+msgstr "Mellombels passord"
+
+msgid "Temporary password valid until %s"
+msgstr "Mellombels passord gyldig til %s"
+
+msgid "The temporary password could not be generated."
+msgstr "Det mellombelse passordet kunne ikkje genererast."
+
+msgid "Logins with a temporary password"
+msgstr "Innloggingar med mellombels passord"
+
+msgid "Show the base course forum threads in sessions"
+msgstr "Vis forumtrådane frå basiskurset i økter"
+
+msgid "Inside a session, also show the threads of the base course forums and the messages posted in them from the base course. Learners can reply to them: a reply posted from a session is only seen in that session. Those threads can only be edited, deleted, locked, moved or graded from the base course."
+msgstr "Inne i ei økt, vis òg trådane frå basiskursfora og meldingane som er lagde inn i dei frå basiskurset. Deltakarar kan svare på dei: eit svar som er lagt inn frå ei økt, er berre synleg i den økta. Desse trådane kan berre redigerast, slettast, låsast, flyttast eller vurderast frå basiskurset."
+
+msgid "Test report"
+msgstr "Testrapport"
+
+msgid "%s through %s"
+msgstr "%s gjennom %s"
+
+msgid "through"
+msgstr "gjennom"
+
+msgid "Open Badges 3.0"
+msgstr "Open Badges 3.0"
+
+msgid "Not revoked"
+msgstr "Ikkje tilbakekalla"
+
+msgid "Status unavailable"
+msgstr "Status utilgjengeleg"
+
+msgid "Issuer status only. Independent verification is required."
+msgstr "Berre utskrivarstatus. Uavhengig verifisering er påkravd."
+
+msgid "Administrator ID"
+msgstr "Administrator-ID"
+
+msgid "Assignment ID"
+msgstr "Tildelings-ID"
+
+msgid "Eligible skill assignments"
+msgstr "Kvalifiserte ferdigheitstildelingar"
+
+msgid "I confirm recipient approval and reviewed the achievement information for public release."
+msgstr "Eg stadfestar godkjenning frå mottakar og har gått gjennom prestasjonsinformasjonen for offentleg utgjeving."
+
+msgid "Invalid user ID"
+msgstr "Ugyldig brukar-ID"
+
+msgid "Issued credentials"
+msgstr "Utferda legitimasjonar"
+
+msgid "Issuer"
+msgstr "Utskrivar"
+
+msgid "Open Badges issuer is not configured for this portal. Contact the server operator."
+msgstr "Open Badges-utskrivar er ikkje sett opp for denne portalen. Kontakt serveroperatøren."
+
+msgid "Operation history"
+msgstr "Operasjonshistorikk"
+
+msgid "Private keys and signing remain on the server. Requests are processed by the configured operator command."
+msgstr "Private nøklar og signering blir verande på serveren. Førespurnader blir handsama av den konfigurerte operatørkommandoen."
+
+msgid "Request issuance"
+msgstr "Be om utferding"
+
+msgid "Request queued. It is not completed until the operator processes it."
+msgstr "Førespurnad sett i kø. Han er ikkje fullført før operatøren handsamar han."
+
+msgid "Request revocation"
+msgstr "Be om tilbakekalling"
+
+msgid "Review issuance"
+msgstr "Gå gjennom utferding"
+
+msgid "Revocation is permanent. Do you want to queue this request?"
+msgstr "Tilbakekalling er permanent. Vil du setje denne førespurnaden i kø?"
+
+msgid "Signed status list"
+msgstr "Signert statusliste"
+
+msgid "Signing key"
+msgstr "Signeringsnøkkel"
+
+msgid "Status list is current"
+msgstr "Statuslista er oppdatert"
+
+msgid "Target"
+msgstr "Mål"
+
+msgid "The assignment is not eligible or has already been issued."
+msgstr "Tildelinga er ikkje kvalifisert eller er allereie utferda."
+
+msgid "The operation could not be queued. Refresh and review the request."
+msgstr "Operasjonen kunne ikkje setjast i kø. Oppdater og gå gjennom førespurnaden."
+
+msgid "Cancel request"
+msgstr "Avbryt førespurnad"
+
+msgid "Cancel this pending request?"
+msgstr "Avbryte denne ventande førespurnaden?"
+
+msgid "Request cancelled."
+msgstr "Førespurnad avbroten."
+
+msgid "The operation could not be cancelled. Refresh and try again."
+msgstr "Operasjonen kunne ikkje avbrytast. Oppdater og prøv på nytt."
+
+msgid "Allow learners to request Open Badges 3.0"
+msgstr "Tillat lærande å be om Open Badges 3.0"
+
+msgid "Allows users to request signed Open Badges 3.0 credentials for their own eligible skills on this portal. Disabled by default. Requires an initialized issuer and a configured signing worker. Each portal must opt in separately."
+msgstr "Tillèt brukarar å be om signerte Open Badges 3.0-legitimasjonar for eigne kvalifiserte ferdigheiter på denne portalen. Deaktivert som standard. Krev ein initialisert utskrivar og ein konfigurert signeringsarbeidar. Kvar portal må velje dette separat."
+
+msgid "I agree to publish the achievement metadata and issue a credential containing a salted hash of my email address."
+msgstr "Eg godtek å publisere prestasjonsmetadata og utferde ei legitimasjon som inneheld ein salta hash av e-postadressa mi."
+
+msgid "Issuance requested. Refresh this page when processing is complete."
+msgstr "Utferding er førespurd. Oppdater denne sida når handsaminga er ferdig."
+
+msgid "Database system"
+msgstr "Databasesystem"
+
+msgid "MySQL / MariaDB"
+msgstr "MySQL / MariaDB"
+
+msgid "SQLite (beta)"
+msgstr "SQLite (beta)"
+
+msgid "PostgreSQL (beta)"
+msgstr "PostgreSQL (beta)"
+
+msgid "Support for SQLite and PostgreSQL is experimental: do not use it in production."
+msgstr "Støtte for SQLite og PostgreSQL er eksperimentell: ikkje bruk det i produksjon."
+
+msgid "Database file"
+msgstr "Databasefil"
+
+msgid "The database is a file inside the var/ directory of Chamilo, created if it does not exist. ex. var/data/chamilo.sqlite"
+msgstr "Databasen er ei fil inne i var/-mappa til Chamilo, oppretta om ho ikkje finst. t.d. var/data/chamilo.sqlite"
+
+msgid "The database is created if the user is allowed to create databases; otherwise, create it first and enter its name here."
+msgstr "Databasen blir oppretta om brukaren har lov til å opprette databasar; elles, opprett han først og skriv inn namnet her."
+
+msgid "ex. 5432"
+msgstr "t.d. 5432"
+
+msgid "A CSV record contains more values than its header."
+msgstr "Ein CSV-post inneheld fleire verdiar enn overskrifta."
+
+msgid "Access denied."
+msgstr "Tilgang nekta."
+
+msgid "CSV requires a comma-separated header containing LastName."
+msgstr "CSV krev ei komma-separert overskrift som inneheld LastName."
+
+msgid "Cancel the pending import? Users already created will not be removed."
+msgstr "Avbryte den ventande importen? Brukarar som allereie er oppretta, blir ikkje fjerna."
+
+msgid "Conflicting expiry date columns."
+msgstr "Konfliktande kolonnar for utløpsdato."
+
+msgid "Duplicate or namespaced XML field."
+msgstr "Duplikat eller namneområde-XML-felt."
+
+msgid "Empty, invalid or duplicate import field."
+msgstr "Tomt, ugyldig eller duplikat importfelt."
+
+msgid "Fields in bold are mandatory."
+msgstr "Felt i fet skrift er obligatoriske."
+
+msgid "Finish or cancel the previous import before starting a new one."
+msgstr "Fullfør eller avbryt den førre importen før du startar ein ny."
+
+msgid "Import cancelled"
+msgstr "Import avbroten"
+
+msgid "Import files must be CSV (comma-separated) or XML, up to 5 MiB and 5000 users."
+msgstr "Importfiler må vere CSV (kommaskilde) eller XML, opptil 5 MiB og 5000 brukarar."
+
+msgid "Invalid XML import file. DTDs are not allowed."
+msgstr "Ugyldig XML-importfil. DTD-ar er ikkje tillatne."
+
+msgid "Invalid account status"
+msgstr "Ugyldig kontostatus"
+
+msgid "Invalid expiration date"
+msgstr "Ugyldig utløpsdato"
+
+msgid "Invalid import header."
+msgstr "Ugyldig importhovud."
+
+msgid "Invalid import state."
+msgstr "Ugyldig importtilstand."
+
+msgid "Invalid redirection URL"
+msgstr "Ugyldig omdirigerings-URL"
+
+msgid "Invalid username"
+msgstr "Ugyldig brukarnamn"
+
+msgid "Pause"
+msgstr "Pause"
+
+msgid "Please select a file"
+msgstr "Vel ei fil"
+
+msgid "The account could not be created. Check user limits and platform notifications."
+msgstr "Kontoen kunne ikkje opprettast. Sjekk brukargrenser og plattformvarsel."
+
+msgid "The import could not be completed for this user. Check the user list before retrying."
+msgstr "Importen kunne ikkje fullførast for denne brukaren. Sjekk brukarlista før du prøver på nytt."
+
+msgid "The import data is too large. Split the file into smaller batches."
+msgstr "Importdataa er for store. Del fila i mindre batchar."
+
+msgid "The import file contains invalid UTF-8 or binary data."
+msgstr "Importfila inneheld ugyldig UTF-8 eller binærdata."
+
+msgid "The import file contains more than 5000 users. Split the file into smaller batches."
+msgstr "Importfila inneheld meir enn 5000 brukarar. Del fila i mindre batchar."
+
+msgid "The import file contains no users."
+msgstr "Importfila inneheld ingen brukarar."
+
+msgid "The import file is empty or exceeds 5 MiB."
+msgstr "Importfila er tom eller overstig 5 MiB."
+
+msgid "The import session has changed. Reload the page."
+msgstr "Importøkta er endra. Last sida på nytt."
+
+msgid "The import session has expired. Please select the file again."
+msgstr "Importøkta er utgått. Vel fila på nytt."
+
+msgid "XML fields must contain plain text."
+msgstr "XML-felt må innehalde rein tekst."
+
+msgid "XML requires Contact elements."
+msgstr "XML krev Contact-element."
+
+msgid "XML requires a Contacts root element."
+msgstr "XML krev eit Contacts-rotelement."
+
+msgid "Users updated"
+msgstr "Brukarar oppdaterte"
+
+msgid "Cancel the pending import? Changes already saved will not be reverted."
+msgstr "Avbryte den ventande importen? Endringar som allereie er lagra, vert ikkje tilbakestilte."
+
+msgid "Clear optional fields when cells are empty"
+msgstr "Tøm valfrie felt når celler er tomme"
+
+msgid "Generated passwords are sent by email."
+msgstr "Genererte passord vert sende på e-post."
+
+msgid "Only include fields you want to update. Blank cells are ignored unless clearing optional fields is enabled. Use 0000-00-00 to remove an expiration date."
+msgstr "Ta berre med felt du vil oppdatere. Tomme celler vert ignorerte med mindre tømming av valfrie felt er aktivert. Bruk 0000-00-00 for å fjerne ei utløpsdato."
+
+msgid "Require a password change at next login"
+msgstr "Krev passordbyte ved neste innlogging"
+
+msgid "Update files must be CSV (comma or semicolon separated) or XML, up to 5 MiB and 5000 users."
+msgstr "Oppdateringsfiler må vere CSV (komma- eller semikolonseparerte) eller XML, opptil 5 MiB og 5000 brukarar."
+
+msgid "Required field: UserName"
+msgstr "Obligatorisk felt: UserName"
+
+msgid "User not found or access denied."
+msgstr "Brukar ikkje funnen eller tilgang nekta."
+
+msgid "The user has changed since the import started."
+msgstr "Brukaren er endra sidan importen starta."
+
+msgid "No changes requested."
+msgstr "Ingen endringar førespurde."
+
+msgid "Anonymization only replaces selected personal data. It does not revoke credentials or erase learning content."
+msgstr "Anonymisering byter berre ut utvalde personopplysningar. Ho tilbakekallar ikkje legitimasjon eller slettar læringsinnhald."
+
+msgid "This operation is irreversible. Only the reviewed users will be anonymized."
+msgstr "Denne operasjonen er irreversibel. Berre dei gjennomgåtte brukarane vert anonymiserte."
+
+msgid "Please confirm the irreversible operation."
+msgstr "Stadfest den irreversible operasjonen."
+
+msgid "Please select a plain text (.txt) file."
+msgstr "Vel ei rein tekstfil (.txt)."
+
+msgid "Invalid username list. Use UTF-8 text with one username per line."
+msgstr "Ugyldig brukarnamnliste. Bruk UTF-8-tekst med eitt brukarnamn per linje."
+
+msgid "The import file contains too many lines. Split the file into smaller batches."
+msgstr "Importfila inneheld for mange linjer. Del fila i mindre batchar."
+
+msgid "Protected account."
+msgstr "Verna konto."
+
+msgid "Anonymization failed or could not be fully verified. Check the account before continuing."
+msgstr "Anonymisering mislukkast eller kunne ikkje fullt stadfestast. Sjekk kontoen før du held fram."
+
+msgid "Anonymization completed"
+msgstr "Anonymisering fullført"
+
+msgid "Users anonymized"
+msgstr "Brukarar anonymiserte"
+
+msgid "Eligible"
+msgstr "Kvalifisert"
+
+msgid "Excluded"
+msgstr "Utelaten"
+
+msgid "Sessions eligible for renaming"
+msgstr "Økter som kan gjevast nytt namn"
+
+msgid "Sessions renamed"
+msgstr "Økter omdøypte"
+
+msgid "Sessions skipped"
+msgstr "Økter hoppa over"
+
+msgid "Course creation may have completed. Check the course list before retrying."
+msgstr "Kursoppretting kan ha fullført. Sjekk kurslista før du prøver på nytt."
+
+msgid "Course information"
+msgstr "Kursinformasjon"
+
+msgid "Invalid course template"
+msgstr "Ugyldig kursmal"
+
+msgid "Current file"
+msgstr "Gjeldande fil"
+
+msgid "Legacy editor"
+msgstr "Eldre redigeringsverktøy"
+
+msgid "Save extra fields"
+msgstr "Lagre ekstra felt"
+
+msgid "Some classes are outside this portal. Catalogue access is read-only. Only local classes are listed."
+msgstr "Nokre klassar er utanfor denne portalen. Katalogtilgang er berre lesing. Berre lokale klassar er lista."
+
+msgid "This field has multiple stored values. Review the duplicate records before editing."
+msgstr "Dette feltet har fleire lagra verdiar. Gå gjennom dubletter før du redigerer."
+
+msgid "The stored checkbox value does not identify individual options."
+msgstr "Den lagra avkryssingsverdien identifiserer ikkje enkeltval."
+
+msgid "This file has no safe local preview."
+msgstr "Denne fila har ingen trygg lokal førehandsvisning."
+
+msgid "No choices are configured for this field."
+msgstr "Ingen val er konfigurerte for dette feltet."
+
+msgid "A saved choice is no longer available. The original value has been preserved."
+msgstr "Eit lagra val er ikkje lenger tilgjengeleg. Den opphavlege verdien er teken vare på."
+
+msgid "Some catalogue classes are outside this portal. Use the legacy editor to review them."
+msgstr "Nokre katalogklassar er utanfor denne portalen. Bruk det eldre redigeringsverktøyet for å sjå gjennom dei."
+
+msgid "Some sessions belong to another portal. Automatic tutor updates are unavailable."
+msgstr "Nokre økter høyrer til ein annan portal. Automatiske rettleiaroppdateringar er ikkje tilgjengelege."
+
+msgid "The course was modified. Reload the page before saving."
+msgstr "Kurset vart endra. Last sida på nytt før du lagrar."
+
+msgid "The selected teacher already has a different course relationship."
+msgstr "Den valde læraren har allereie eit anna kursforhold."
+
+msgid "The selected tutor already has a different course relationship in this session."
+msgstr "Den valde rettleiaren har allereie eit anna kursforhold i denne økta."
+
+msgid "This course is shared by several portals. General changes affect the shared course."
+msgstr "Dette kurset er delt av fleire portalar. Generelle endringar påverkar det delte kurset."
+
+msgid "This visual code is already used by another course."
+msgstr "Denne visuelle koden er allereie brukt av eit anna kurs."
+
+msgid "Use the legacy editor to modify this field."
+msgstr "Bruk det eldre redigeringsverktøyet for å endre dette feltet."
+
+msgid "Visible in the catalogue for all users"
+msgstr "Synleg i katalogen for alle brukarar"
+
+msgid "Invalid course category."
+msgstr "Ugyldig kurskategori."
+
+msgid "Another course request operation is in progress. Please refresh and try again."
+msgstr "Ei anna kursførespurnadsoperasjon er i gang. Oppdater og prøv på nytt."
+
+msgid "The course export format includes only one visible category per course. Courses without a visible category have empty category fields."
+msgstr "Kurs-eksportformatet inkluderer berre éi synleg kategori per kurs. Kurs utan synleg kategori har tomme kategorifelt."
+
+msgid "Could not subscribe teacher"
+msgstr "Kunne ikkje melde på lærar"
+
+msgid "The course code is invalid."
+msgstr "Kurskoden er ugyldig."
+
+msgid "The CSV file contains no courses."
+msgstr "CSV-fila inneheld ingen kurs."
+
+msgid "Invalid course language."
+msgstr "Ugyldig kurspråk."
+
+msgid "Course imports require comma-separated CSV files."
+msgstr "Kursimport krev komma-separerte CSV-filer."
+
+msgid "The import file contains more than 5000 course records. Split the file into smaller batches."
+msgstr "Importfila inneheld meir enn 5000 kurspostar. Del fila i mindre parti."
+
+msgid "Leave the course session before importing courses."
+msgstr "Forlat kursøkta før du importerer kurs."
+
+msgid "Another course import is in progress. Please try again later."
+msgstr "Ei anna kursimport er i gang. Prøv på nytt seinare."
+
+msgid "Course import failed. Check the course list before retrying."
+msgstr "Kursimport mislukkast. Sjekk kurslista før du prøver på nytt."
+
+msgid "Course creation did not complete. Check the course list before retrying."
+msgstr "Kursoppretting fullførte ikkje. Sjekk kurslista før du prøver på nytt."
+
+msgid "Not processed after an uncertain course creation."
+msgstr "Ikkje handsama etter ei usikker kursoppretting."
+
+msgid "The created course code differs from the requested code."
+msgstr "Den oppretta kurskoden skil seg frå den førespurde koden."
+
+msgid "Creation uncertain"
+msgstr "Oppretting usikker"
+
+msgid "Not processed"
+msgstr "Ikkje handsama"
+
+msgid "Do not close this page while importing courses."
+msgstr "Ikkje lukk denne sida medan du importerer kurs."
+
+msgid "The CSV contains errors. No courses were imported."
+msgstr "CSV-fila inneheld feil. Ingen kurs vart importerte."
+
+msgid "The CourseCategory column is required, but its value may be empty."
+msgstr "Kolonna CourseCategory er påkravd, men verdien kan vere tom."
+
+msgid "Course imports require comma-separated CSV files. The maximum file size is 5 MiB and 5000 course records."
+msgstr "Kursimport krev komma-separerte CSV-filer. Maksimal filstorleik er 5 MiB og 5000 kurspostar."
+
+msgid "Only course details, one category and teachers are imported. Users and OtherTeachers are ignored."
+msgstr "Berre kursdetaljar, éi kategori og lærarar vert importerte. Users og OtherTeachers vert ignorerte."
+
+msgid "Enrollment failed. Check the course list before retrying."
+msgstr "Påmelding mislukkast. Sjekk kurslista før du prøver på nytt."
+
+msgid "Not processed. Check the course list before retrying."
+msgstr "Ikkje handsama. Sjekk kurslista før du prøver på nytt."
+
+msgid "Another course enrollment is in progress. Please try again later."
+msgstr "Ei anna kurspåmelding er i gang. Prøv på nytt seinare."
+
+msgid "Leave the course session before enrolling users."
+msgstr "Forlat kursøkta før du melder på brukarar."
+
+msgid "Invalid user or course selection."
+msgstr "Ugyldig brukar- eller kursval."
+
+msgid "Confirm import"
+msgstr "Stadfest import"
+
+msgid "UserName, CourseCode and a valid Status (1 or 5) are required."
+msgstr "Brukarnamn, kurskode og ein gyldig status (1 eller 5) er påkravde."
+
+msgid "The import file contains no enrollment records."
+msgstr "Importfila inneheld ingen påmeldingspostar."
+
+msgid "Duplicate or conflicting enrollment record."
+msgstr "Duplikat eller konfliktfylt påmeldingspost."
+
+msgid "Too many course relations. Split the file into smaller batches."
+msgstr "For mange kursrelasjonar. Del fila i mindre parti."
+
+msgid "Existing course role is preserved."
+msgstr "Eksisterande kursrolle er teke vare på."
+
+msgid "Enrollment is disabled."
+msgstr "Påmelding er deaktivert."
+
+msgid "Course enrollment limit reached."
+msgstr "Grensa for kursoppmelding er nådd."
+
+msgid "Removal skipped because a requested enrollment is blocked."
+msgstr "Fjerning hoppa over fordi ei førespurd påmelding er blokkert."
+
+msgid "Enrollment state changed. Preview the file again."
+msgstr "Påmeldingsstatus er endra. Førehandsvis fila på nytt."
+
+msgid "Special or duplicate course relations are protected."
+msgstr "Spesielle eller duplikate kursrelasjonar er verna."
+
+msgid "Removal is disabled while course subscription in user sessions is enabled."
+msgstr "Fjerning er deaktivert medan kursabonnement i brukarsesjonar er aktivert."
+
+msgid "Courses shared with another portal are protected from removal."
+msgstr "Kurs delte med ein annan portal er verna mot fjerning."
+
+msgid "Session or group memberships are protected from removal."
+msgstr "Sesjons- eller gruppemedlemskap er verna mot fjerning."
+
+msgid "Select at least one import action."
+msgstr "Vel minst éi importhandling."
+
+msgid "Maximum 5 MiB and 5000 enrollment records, comma-separated CSV."
+msgstr "Maksimum 5 MiB og 5000 påmeldingspostar, komma-separert CSV."
+
+msgid "Only the users listed in the file are affected. Review every removal before confirming."
+msgstr "Berre brukarane som er lista i fila blir påverka. Gå gjennom kvar fjerning før du stadfestar."
+
+msgid "Shared courses, special relations and session or group memberships are protected from removal."
+msgstr "Delte kurs, spesielle relasjonar og sesjons- eller gruppemedlemskap er verna mot fjerning."
+
+msgid "Enrollment preview"
+msgstr "Førehandsvising av påmelding"
+
+msgid "The CSV contains errors. No enrollments were changed."
+msgstr "CSV-fila inneheld feil. Ingen påmeldinger blei endra."
+
+msgid "No changes have been made. Confirm the reviewed operations within 15 minutes."
+msgstr "Ingen endringar er gjort. Stadfest dei gjennomgåtte operasjonane innan 15 minutt."
+
+msgid "Removed enrollments cannot be restored automatically."
+msgstr "Fjerna påmeldinger kan ikkje gjenopprettast automatisk."
+
+msgid "Do not close this page during the import."
+msgstr "Ikkje lukk denne sida under importen."
+
+msgid "Course user imports require comma-separated CSV files."
+msgstr "Import av kursbrukarar krev komma-separerte CSV-filer."
+
+msgid "The import file contains more than 5000 enrollment records. Split the file into smaller batches."
+msgstr "Importfila inneheld meir enn 5000 påmeldingspostar. Del fila i mindre parti."
+
+msgid "Invalid CSV quoting or line ending."
+msgstr "Ugyldig CSV-sitering eller linjeslutt."
+
+msgid "Missing required CSV column: UserName."
+msgstr "Manglar påkravd CSV-kolonne: UserName."
+
+msgid "Missing required CSV column: CourseCode."
+msgstr "Manglar påkravd CSV-kolonne: CourseCode."
+
+msgid "Missing required CSV column: Status."
+msgstr "Manglar påkravd CSV-kolonne: Status."
+
+msgid "Unable to read import file."
+msgstr "Kan ikkje lese importfila."
+
+msgid "Disable custom CSS"
+msgstr "Deaktiver tilpassa CSS"
+
+msgid "Custom CSS setting saved"
+msgstr "Innstilling for tilpassa CSS lagra"
+
+msgid "This theme contains custom CSS"
+msgstr "Dette temaet inneheld tilpassa CSS"
+
+msgid "Custom CSS can change how any page of the platform looks, for every user, including the login page. A malicious theme could use it to hide or fake buttons, links or messages, for example to trick users into entering their password on a fake form, or to make administration pages unusable. Such changes can be limited to specific pages, roles or devices, so they may not show up in a quick preview."
+msgstr "Tilpassa CSS kan endre korleis kva som helst side på plattforma ser ut, for alle brukarar, inkludert innloggingssida. Eit vondsinna tema kan bruke det til å gøyme eller forfalske knappar, lenkjer eller meldingar, til dømes for å lure brukarar til å skrive inn passordet sitt i eit falskt skjema, eller for å gjere administrasjonssider ubrukelege. Slike endringar kan avgrensast til bestemte sider, roller eller einingar, så dei treng ikkje vise seg i ei rask førehandsvising."
+
+msgid "Chamilo removes external resources and known dangerous instructions from this file, but cannot detect misleading visual changes."
+msgstr "Chamilo fjernar eksterne ressursar og kjende farlege instruksjonar frå denne fila, men kan ikkje oppdage misvisande visuelle endringar."
+
+msgid "Only import themes from a source you trust. The theme is added as inactive: preview it on several pages before making it the current theme. If a theme breaks the interface, you can disable its custom CSS from Administration > System > Colors, or by adding ?nocustomcss=1 to any page URL as an administrator."
+msgstr "Importer berre tema frå ei kjelde du stolar på. Temaet blir lagt til som inaktivt: førehandsvis det på fleire sider før du gjer det til gjeldande tema. Om eit tema øydelegg grensesnittet, kan du deaktivere den tilpassa CSS-en frå Administrasjon > System > Fargar, eller ved å leggje til ?nocustomcss=1 til kva som helst side-URL som administrator."
+
+msgid "I trust the source of this theme"
+msgstr "Eg stolar på kjelda til dette temaet"
+
+msgid "Confirm that you trust the source of this theme before importing custom CSS."
+msgstr "Stadfest at du stolar på kjelda til dette temaet før du importerer tilpassa CSS."
+
+msgid "Leave the course session before creating a session."
+msgstr "Forlat kursesjonen før du opprettar ein sesjon."
+
+msgid "Session created, but the image could not be saved."
+msgstr "Sesjon oppretta, men biletet kunne ikkje lagrast."
+
+msgid "Session creation may have completed. Check the session list before retrying."
+msgstr "Sesjonsoppretting kan ha fullført. Sjekk sesjonslista før du prøver på nytt."
+
+msgid "Session information"
+msgstr "Sesjonsinformasjon"
+
+msgid "Session settings"
+msgstr "Sesjonsinnstillingar"
+
+msgid "Use the legacy form for this configuration."
+msgstr "Bruk det eldre skjemaet for denne konfigurasjonen."
+
+msgid "Available courses"
+msgstr "Tilgjengelege kurs"
+
+msgid "Selected courses"
+msgstr "Valde kurs"
+
+msgid "Selected users"
+msgstr "Valde brukarar"
+
+msgid "Shared sessions cannot be modified from this form."
+msgstr "Delte sesjonar kan ikkje endrast frå dette skjemaet."
+
+msgid "Invalid selection."
+msgstr "Ugyldig utval."
+
+msgid "Invalid search parameters."
+msgstr "Ugyldige søkjeparametrar."
+
+msgid "Invalid import options."
+msgstr "Ugyldige importval."
+
+msgid "Another session enrollment is in progress. Please try again later."
+msgstr "Ei anna sesjonsinnmelding er i gang. Prøv igjen seinare."
+
+msgid "A related user or course is outside the current portal."
+msgstr "Ein relatert brukar eller eit kurs er utanfor den gjeldande portalen."
+
+msgid "One or more selected users cannot be subscribed to this session."
+msgstr "Ein eller fleire valde brukarar kan ikkje meldast inn i denne sesjonen."
+
+msgid "Session enrollment may have completed partially. Check the session overview before retrying."
+msgstr "Sesjonsinnmeldinga kan ha blitt delvis fullført. Sjekk sesjonsoversikta før du prøver igjen."
+
+msgid "Discard unsaved class selection?"
+msgstr "Forkaste ulagra klasseval?"
+
+msgid "Discard unsaved selections?"
+msgstr "Forkaste ulagra val?"
+
+msgid "Legacy session overview"
+msgstr "Eldre sesjonsoversikt"
+
+msgid "No classes selected"
+msgstr "Ingen klassar valde"
+
+msgid "No courses selected"
+msgstr "Ingen kurs valde"
+
+msgid "No users selected"
+msgstr "Ingen brukarar valde"
+
+msgid "Other enrollment methods"
+msgstr "Andre innmeldingsmetodar"
+
+msgid "Selected classes"
+msgstr "Valde klassar"
+
+msgid "Session category"
+msgstr "Sesjonskategori"
+
+msgid "The session operation did not complete."
+msgstr "Sesjonsoperasjonen vart ikkje fullført."
+
+msgid "Source sessions"
+msgstr "Kjeldesesjonar"
+
+msgid "Destination courses"
+msgstr "Målkurs"
+
+msgid "Destination sessions"
+msgstr "Målsesjonar"
+
+msgid "Copy trainers as teachers of the selected base courses? Existing course roles may change."
+msgstr "Kopiere trenarar som lærarar på dei valde basiskursa? Eksisterande kursroller kan endrast."
+
+msgid "Copy learners to the selected destination sessions?"
+msgstr "Kopiere elevane til dei valde målsesjonane?"
+
+msgid "Copy course tutors from the source sessions as teachers of the selected base courses, not as session tutors."
+msgstr "Kopiere kursrettleiarar frå kjeldesesjonane som lærarar på dei valde basiskursa, ikkje som sesjonsrettleiarar."
+
+msgid "Copy learners from source sessions to destination sessions. Existing enrollments are preserved."
+msgstr "Kopiere elevar frå kjeldesesjonar til målsesjonar. Eksisterande innmeldingar blir bevarte."
+
+msgid "No users found in this source session."
+msgstr "Ingen brukarar funne i denne kjeldesesjonen."
+
+msgid "Applied"
+msgstr "Brukt"
+
+msgid "Already enrolled"
+msgstr "Allereie innmeld"
+
+msgid "The destination was skipped as its own source."
+msgstr "Målet vart hoppa over som si eiga kjelde."
+
+msgid "Selected sessions"
+msgstr "Valde sesjonar"
+
+msgid "No selection"
+msgstr "Ingen val"
+
+msgid "Copy trainers to base courses"
+msgstr "Kopier trenarar til basiskurs"
+
+msgid "Copy learners to sessions"
+msgstr "Kopier elevar til sesjonar"
+
+msgid "Copy may have completed partially. Check the destination courses or sessions before retrying."
+msgstr "Kopieringa kan ha blitt delvis fullført. Sjekk målkursa eller sesjonane før du prøver igjen."
+
+msgid "The session copy operation did not complete."
+msgstr "Sesjonskopieringsoperasjonen vart ikkje fullført."
+
+msgid "Available skills"
+msgstr "Tilgjengelege ferdigheiter"
+
+msgid "Selected skills"
+msgstr "Valde ferdigheiter"
+
+msgid "Only users already subscribed to this session can be added."
+msgstr "Berre brukarar som allereie er innmelde i denne sesjonen kan leggjast til."
+
+msgid "Users without a session"
+msgstr "Brukarar utan sesjon"
+
+msgid "The selection has changed. Reload before saving."
+msgstr "Valet har endra seg. Last inn på nytt før du lagrar."
+
+msgid "Select at most 200 items per operation."
+msgstr "Vel høgst 200 element per operasjon."
+
+msgid "Legacy user information"
+msgstr "Eldre brukarinformasjon"
+
+msgid "User information"
+msgstr "Brukarinformasjon"
+
+msgid "This course has session subscriptions and shared group or forum relations that cannot be safely separated."
+msgstr "Dette kurset har sesjonsabonnement og delte gruppe- eller forumrelasjonar som ikkje trygt kan skillast."
+
+msgid "Available sessions"
+msgstr "Tilgjengelege sesjonar"
+
+msgid "Assigned sessions"
+msgstr "Tildelte sesjonar"
+
+msgid "Restored course access for existing learners"
+msgstr "Gjenoppretta kurs tilgang for eksisterande elevar"
+
+msgid "Maximum 200 records per import (5 MiB)."
+msgstr "Maksimalt 200 postar per import (5 MiB)."
+
+msgid "Restore missing course subscriptions for existing session learners"
+msgstr "Gjenopprett manglande kursabonnement for eksisterande sesjonselevar"
+
+msgid "Only editable HRM relationships in the current portal can be removed."
+msgstr "Berre redigerbare HRM-relasjonar i den gjeldande portalen kan fjernast."
+
+msgid "Existing session learners keep their current course access unless this option is selected."
+msgstr "Eksisterande sesjonselevar behaldt den noverande kurstilgangen med mindre dette valet er merkt."
+
+msgid "SessionId can be used instead of SessionName."
+msgstr "SessionId kan brukast i staden for SessionName."
+
+msgid "Maximum 200 changes per save."
+msgstr "Maksimalt 200 endringar per lagring."
+
+msgid "Session imports require comma-separated CSV files."
+msgstr "Sesjonsimportar krev komma-separerte CSV-filer."
+
+msgid "The import file contains more than 200 enrollment records. Split the file into smaller batches."
+msgstr "Importfila inneheld meir enn 200 påmeldingspostar. Del fila i mindre batchar."
+
+msgid "The session was updated, but the image could not be saved."
+msgstr "Økta vart oppdatert, men biletet kunne ikkje lagrast."
+
+msgid "Crop image"
+msgstr "Beskjer bilete"
+
+msgid "This session has an unrestricted catalogue rule."
+msgstr "Denne økta har ei uavgrensa katalogregel."
+
+msgid "Replace the unrestricted catalogue rule"
+msgstr "Erstatt den uavgrensa katalogregelen"
+
+msgid "A session outside the selection depends on a selected session."
+msgstr "Ei økt utanfor utvalet er avhengig av ei vald økt."
+
+msgid "Delete the selected categories and all their sessions? Session data will be permanently deleted."
+msgstr "Slette dei valde kategoriane og alle øktene deira? Øktdata vert sletta permanent."
+
+msgid "Delete the selected categories and their sessions"
+msgstr "Slett dei valde kategoriane og øktene deira"
+
+msgid "Protected session relationships are not editable."
+msgstr "Verna øktrelasjonar kan ikkje redigerast."
+
+msgid "Select category"
+msgstr "Vel kategori"
+
+msgid "The import file must contain between 1 and 200 sessions."
+msgstr "Importfila må innehalde mellom 1 og 200 økter."
+
+msgid "Duplicate session name in the import file."
+msgstr "Duplikat øktnamn i importfila."
+
+msgid "Duplicate or invalid course code in the import file."
+msgstr "Duplikat eller ugyldig kurskode i importfila."
+
+msgid "The import file exceeds 10000 relationship records."
+msgstr "Importfila overstig 10000 relasjonspostar."
+
+msgid "The import file contains unsupported fields."
+msgstr "Importfila inneheld felt som ikkje er støtta."
+
+msgid "A CSV record does not match its header."
+msgstr "Ein CSV-post samsvarar ikkje med overskrifta si."
+
+msgid "Invalid course subscription format."
+msgstr "Ugyldig format for kursabonnement."
+
+msgid "XML resource definitions require the legacy importer."
+msgstr "XML-ressursdefinisjonar krev den eldre importøren."
+
+msgid "Invalid session name."
+msgstr "Ugyldig øktnamn."
+
+msgid "Class assignments require the legacy importer."
+msgstr "Klasseoppgåver krev den eldre importøren."
+
+msgid "Duration and fixed dates cannot be imported together."
+msgstr "Varigheit og faste datoar kan ikkje importerast saman."
+
+msgid "A username or course code cannot be represented in CSV. Use XML instead."
+msgstr "Eit brukarnamn eller ein kurskode kan ikkje representerast i CSV. Bruk XML i staden."
+
+msgid "A field cannot be represented safely in CSV. Use XML instead."
+msgstr "Eit felt kan ikkje representerast trygt i CSV. Bruk XML i staden."
+
+msgid "Excel cell limit exceeded. Use CSV instead."
+msgstr "Excel-cellegrensa er overskriden. Bruk CSV i staden."
+
+msgid "The session could not be created. Check the name, dates and hosting limits."
+msgstr "Økta kunne ikkje opprettast. Kontroller namn, datoar og vertskapgrenser."
+
+msgid "The session import did not complete. Check the session list before retrying."
+msgstr "Øktimporten vart ikkje fullført. Kontroller øktlista før du prøver på nytt."
+
+msgid "A session name already exists or is outside the current scope."
+msgstr "Eit øktnamn finst allereie eller er utanfor gjeldande omfang."
+
+msgid "Sessions created"
+msgstr "Økter oppretta"
+
+msgid "Existing sessions updated"
+msgstr "Eksisterande økter oppdaterte"
+
+msgid "Import sessions using existing users and courses. Existing memberships and session properties are preserved."
+msgstr "Importer økter med eksisterande brukarar og kurs. Eksisterande medlemskap og økteigenskapar vert bevarte."
+
+msgid "Maximum 200 sessions per import (5 MiB, 10000 relationships)."
+msgstr "Maksimum 200 økter per import (5 MiB, 10000 relasjonar)."
+
+msgid "Add memberships to existing sessions"
+msgstr "Legg til medlemskap i eksisterande økter"
+
+msgid "Matching sessions are not replaced. No users, tutors, courses or classes are removed."
+msgstr "Samsvarande økter vert ikkje erstatta. Ingen brukarar, rettleiarar, kurs eller klassar vert fjerna."
+
+msgid "Session exports contain session properties and enrollments, not learning results or account passwords."
+msgstr "Økteksportar inneheld økteigenskapar og påmeldingar, ikkje læringsresultat eller kontopassord."
+
+msgid "Use existing usernames and course codes. Empty brackets keep a course without learners."
+msgstr "Bruk eksisterande brukarnamn og kurskodar. Tomme parentesar behald eit kurs utan deltakarar."
+
+msgid "Resource creation, class assignments and replacement of existing session data are not supported by this importer yet."
+msgstr "Ressursoppretting, klasseoppgåver og erstatning av eksisterande øktdata er enno ikkje støtta av denne importøren."
+
+msgid "Legacy session importer"
+msgstr "Eldre øktimportør"
+
+msgid "CSV imports use existing resources. XML imports can also create new users and courses."
+msgstr "CSV-importar brukar eksisterande ressursar. XML-importar kan òg opprette nye brukarar og kurs."
+
+msgid "Create users and courses defined in the XML file"
+msgstr "Opprett brukarar og kurs definerte i XML-fila"
+
+msgid "Email is sent only when creating accounts from XML."
+msgstr "E-post vert berre sendt når kontoar vert oppretta frå XML."
+
+msgid "Existing courses, HRM relationships and class memberships are preserved. Course tutors are replaced only for listed courses."
+msgstr "Eksisterande kurs, HRM-relasjonar og klassemedlemskap vert bevarte. Kursrettleiarar vert berre erstatta for oppførte kurs."
+
+msgid "Existing accounts are not modified. New users and courses may remain if session import fails."
+msgstr "Eksisterande kontoar vert ikkje endra. Nye brukarar og kurs kan bli verande viss øktimporten mislukkast."
+
+msgid "New users and courses may be created before session import. Check the results before retrying a failed import."
+msgstr "Nye brukarar og kurs kan verta oppretta før øktimport. Kontroller resultata før du prøver ein mislukka import på nytt."
+
+msgid "Existing session properties or memberships may change. Confirm the imported lists before continuing."
+msgstr "Eksisterande økteigenskapar eller medlemskap kan endrast. Stadfest dei importerte listene før du held fram."
+
+msgid "To use the XML resource definitions, enable resource creation. Use test data only."
+msgstr "For å bruke XML-ressursdefinisjonane, aktiver ressursoppretting. Bruk berre testdata."
+
+msgid "XML resource creation must be explicitly enabled."
+msgstr "XML-ressursoppretting må aktiverast eksplisitt."
+
+msgid "Invalid or duplicate XML resource definition."
+msgstr "Ugyldig eller duplikat XML-ressursdefinisjon."
+
+msgid "The Users column is required when removing learners."
+msgstr "Kolonna Brukarar er påkravd når deltakarar vert fjerna."
+
+msgid "Resource creation may have completed partially. Check the user, course and session lists before retrying."
+msgstr "Ressursoppretting kan ha vorte delvis fullført. Kontroller brukar-, kurs- og øktlistene før du prøver på nytt."
+
+msgid "Users created"
+msgstr "Brukarar oppretta"
+
+msgid "Courses created"
+msgstr "Kurs oppretta"
+
+msgid "Copy type"
+msgstr "Kopitype"
+
+msgid "Please wait"
+msgstr "Vent litt"
+
+msgid "Review resources"
+msgstr "Gå gjennom ressursar"
+
+msgid "No resources available."
+msgstr "Ingen ressursar tilgjengelege."
+
+msgid "Gradebook (all)"
+msgstr "Karakterbok (alle)"
+
+msgid "Failed tools"
+msgstr "Mislykka verktøy"
+
+msgid "Resources to copy"
+msgstr "Ressursar som skal kopierast"
+
+msgid "When disabled, base course resources are included."
+msgstr "Når dette er slått av, blir ressursar frå basiskurset tekne med."
+
+msgid "Copy course resources between two different sessions. Student results and enrollments are not copied."
+msgstr "Kopier kursressursar mellom to ulike økter. Studentresultat og påmeldingar blir ikkje kopierte."
+
+msgid "Copy resources to the selected destination? Copying is not reversible and duplicate resources may be renamed."
+msgstr "Kopiere ressursar til vald destinasjon? Kopiering kan ikkje angrast, og duplikatressursar kan bli omdøypte."
+
+msgid "Copy may be incomplete. Check the destination before retrying."
+msgstr "Kopieringa kan vere ufullstendig. Sjekk destinasjonen før du prøver på nytt."
+
+msgid "Copy operation finished. Check the destination."
+msgstr "Kopieringa er ferdig. Sjekk destinasjonen."
+
+msgid "Select linked resources together, including resources used by assessments and learning paths."
+msgstr "Vel tilknytte ressursar saman, inkludert ressursar brukte av vurderingar og læringsstiar."
+
+msgid "Source course has no resources."
+msgstr "Kjeldekurset har ingen ressursar."
+
+msgid "Copying assessments replaces existing destination gradebook categories and may remove their results."
+msgstr "Kopiering av vurderingar erstattar eksisterande karakterbok-kategoriar på destinasjonen og kan fjerne resultata deira."
+
+msgid "Allow replacing destination assessments and their existing results"
+msgstr "Tillat erstatning av vurderingar på destinasjonen og eksisterande resultat"
+
+msgid "Start a new copy"
+msgstr "Start ei ny kopiering"
+
+msgid "Unable to load source resources."
+msgstr "Kunne ikkje laste kjelderessursar."
+
+msgid "Another session operation is in progress. Please try again later."
+msgstr "Ei anna øktoperasjon er i gang. Prøv igjen seinare."
+
+msgid "Confirm replacement of destination assessments before copying."
+msgstr "Stadfest erstatning av vurderingar på destinasjonen før kopiering."
+
+msgid "The resource selection has changed. Please select resources again."
+msgstr "Ressursvalet er endra. Vel ressursar på nytt."
+
+msgid "Please select at least one resource."
+msgstr "Vel minst éin ressurs."
+
+msgid "Back up the affected data and stop learner activity in both contexts before moving results. Existing enrollments in the source are retained."
+msgstr "Ta sikkerheitskopi av berørte data og stopp elevaktivitet i begge kontekstar før du flyttar resultat. Eksisterande påmeldingar i kjelda blir behaldne."
+
+msgid "Forums, surveys and gradebook results are not relocated by this tool."
+msgstr "Forum, undersøkingar og karakterbokresultat blir ikkje flytta med dette verktøyet."
+
+msgid "Resolve all listed conflicts before moving results. No data has been moved."
+msgstr "Løys alle oppførte konfliktar før du flyttar resultat. Ingen data er flytta."
+
+msgid "The comparison below shows the data before the move. Compare again to verify the new state."
+msgstr "Samanlikninga under viser data før flyttinga. Samanlikn på nytt for å stadfeste den nye tilstanden."
+
+msgid "I have a backup and learners are not using the affected contexts."
+msgstr "Eg har ein sikkerheitskopi, og elevane brukar ikkje dei berørte kontekstane."
+
+msgid "Move the selected learners' results permanently? The source results will no longer be in their original context."
+msgstr "Flytte resultata til dei valde elevane permanent? Kjelderesultata vil ikkje lenger vere i opphavleg kontekst."
+
+msgid "Moved records"
+msgstr "Flytta postar"
+
+msgid "Exercise corrections"
+msgstr "Øvingsrettingar"
+
+msgid "Exercise confirmations"
+msgstr "Øvingsstadfestingar"
+
+msgid "Dropbox recipients"
+msgstr "Dropbox-mottakarar"
+
+msgid "This operation supports at most 200 learners."
+msgstr "Denne operasjonen støttar høgst 200 elevar."
+
+msgid "This operation supports at most 10000 tracking records."
+msgstr "Denne operasjonen støttar høgst 10000 sporingspostar."
+
+msgid "A learner has another role in the destination session."
+msgstr "Ein elev har ei anna rolle i destinasjonsøkta."
+
+msgid "Enroll inactive learners manually before moving results."
+msgstr "Meld inn inaktive elevar manuelt før du flyttar resultat."
+
+msgid "Enroll learners first when destination subscription notifications are enabled."
+msgstr "Meld inn elevar først når varsel om destinasjonspåmelding er slått på."
+
+msgid "A learner is enrolled in the destination session but not in this course."
+msgstr "Ein elev er påmeldt destinasjonsøkta, men ikkje dette kurset."
+
+msgid "The destination already contains results for the same exercise or learning path."
+msgstr "Destinasjonen har allereie resultat for same øving eller læringssti."
+
+msgid "An exercise attempt is not completed."
+msgstr "Eit øvingsforsøk er ikkje fullført."
+
+msgid "An exercise or learning path is not linked to the destination."
+msgstr "Ei øving eller læringssti er ikkje knytt til destinasjonen."
+
+msgid "An exercise attempt has inconsistent learning path references."
+msgstr "Eit øvingsforsøk har inkonsistente referansar til læringssti."
+
+msgid "The destination already contains last-access records for the same tool."
+msgstr "Destinasjonen har allereie postar for siste tilgang for same verktøy."
+
+msgid "A related record belongs to another context."
+msgstr "Ein relatert post høyrer til ein annan kontekst."
+
+msgid "An agenda event or assignment has shared or dependent resources."
+msgstr "Ei agenda-hending eller ei innlevering har delte eller avhengige ressursar."
+
+msgid "An assignment requires its original parent and files in the destination."
+msgstr "Ei innlevering krev opphavleg overordna element og filer på destinasjonen."
+
+msgid "A Dropbox file has posts in another context or category."
+msgstr "Ei Dropbox-fil har innlegg i ein annan kontekst eller kategori."
+
+msgid "A Dropbox recipient is not enrolled in the destination course."
+msgstr "Ein Dropbox-mottakar er ikkje påmeldt destinasjonskurset."
+
+msgid "Unable to compare session results."
+msgstr "Kunne ikkje samanlikne øktresultat."
+
+msgid "Compare the results and confirm the move first."
+msgstr "Samanlikn resultata og stadfest flyttinga først."
+
+msgid "Moving session results requires the supported MySQL or MariaDB database."
+msgstr "Å flytte øktresultat krev støtta MySQL- eller MariaDB-database."
+
+msgid "The results or enrollments have changed or contain conflicts. Compare again before moving."
+msgstr "Resultata eller påmeldingane er endra eller inneheld konfliktar. Samanlikn på nytt før du flyttar."
+
+msgid "The move failed. Compare the results before retrying."
+msgstr "Flyttinga mislukkast. Samanlikn resultata før du prøver på nytt."
+
+msgid "Duplicate LDAP user identifier."
+msgstr "Duplikat LDAP-brukaridentifikator."
+
+msgid "Import the selected LDAP learners into this session?"
+msgstr "Importer dei valde LDAP-elevane til denne økta?"
+
+msgid "Invalid LDAP attribute mapping."
+msgstr "Ugyldig LDAP-attributtkobling."
+
+msgid "Invalid LDAP learner selection."
+msgstr "Ugyldig LDAP-elevutval."
+
+msgid "Invalid LDAP user identifier."
+msgstr "Ugyldig LDAP-brukaridentifikator."
+
+msgid "LDAP accounts created"
+msgstr "LDAP-kontoar oppretta"
+
+msgid "LDAP is not available on this portal."
+msgstr "LDAP er ikkje tilgjengeleg på denne portalen."
+
+msgid "Learners enrolled"
+msgstr "Elevar påmelde"
+
+msgid "Select up to 200 LDAP learners per import."
+msgstr "Vel opptil 200 LDAP-elevar per import."
+
+msgid "Too many LDAP users. Select a smaller organizational unit."
+msgstr "For mange LDAP-brukarar. Vel ei mindre organisasjonseining."
+
+msgid "Unable to import LDAP learners."
+msgstr "Kan ikkje importere LDAP-elevar."
+
+msgid "Unable to query the LDAP directory."
+msgstr "Kan ikkje spørje LDAP-katalogen."
+
+msgid "A field with existing data or dependencies cannot change its label or type."
+msgstr "Eit felt med eksisterande data eller avhengnader kan ikkje endre merkelapp eller type."
+
+msgid "A field with this label already exists."
+msgstr "Eit felt med denne merkelappen finst allereie."
+
+msgid "Delete child options first."
+msgstr "Slett underalternativ først."
+
+msgid "Delete this field and all its stored values across all portals?"
+msgstr "Slette dette feltet og alle lagra verdiar på tvers av alle portalar?"
+
+msgid "Duplicate or too many initial options."
+msgstr "Duplikat eller for mange startalternativ."
+
+msgid "Invalid field label."
+msgstr "Ugyldig feltmerkelapp."
+
+msgid "Invalid parent option."
+msgstr "Ugyldig overordna alternativ."
+
+msgid "Options cannot be deleted while the field has values, a default value or dependencies."
+msgstr "Alternativ kan ikkje slettast medan feltet har verdiar, ein standardverdi eller avhengnader."
+
+msgid "Parent option"
+msgstr "Overordna alternativ"
+
+msgid "Session field definitions are shared by all portals."
+msgstr "Definisjonar av øktfelt er delte av alle portalar."
+
+msgid "Stored values"
+msgstr "Lagra verdiar"
+
+msgid "The data has changed. Please refresh the page."
+msgstr "Dataa er endra. Oppdater sida."
+
+msgid "The field has dependencies or the deletion was not confirmed."
+msgstr "Feltet har avhengnader, eller slettinga vart ikkje stadfesta."
+
+msgid "This option already exists."
+msgstr "Dette alternativet finst allereie."
+
+msgid "A sequence cannot contain circular requirements."
+msgstr "Ei rekkjefølgje kan ikkje innehalde sirkulære krav."
+
+msgid "Delete this sequence and its requirements?"
+msgstr "Slette denne rekkjefølgja og krava hennar?"
+
+msgid "Only sequences whose resources are available in the current portal are shown. Saving or deleting a sequence can change learner access."
+msgstr "Berre rekkjefølgjer der ressursane er tilgjengelege i den gjeldande portalen vert viste. Å lagre eller slette ei rekkjefølgje kan endre elevtilgang."
+
+msgid "Select at least one resource for the sequence."
+msgstr "Vel minst éin ressurs for rekkjefølgja."
+
+msgid "Analyze user's learning"
+msgstr "Analyser læringa til brukaren"
+
+msgid "Too many attempts. Narrow the date range."
+msgstr "For mange forsøk. Avgrens datoperioden."
+
+msgid "Changes saved"
+msgstr "Endringar lagra"
+
+msgid "Some related sessions are shared with or belong to another portal."
+msgstr "Nokre tilknytte økter er delte med eller høyrer til ein annan portal."
+
+msgid "Changing the status changes the visibility of related sessions."
+msgstr "Å endre statusen endrar synlegheita til tilknytte økter."
+
+msgid "Changing the status changes the visibility of related sessions. Adding a session may move it from another promotion. Continue?"
+msgstr "Å endre statusen endrar synlegheita til tilknytte økter. Å leggje til ei økt kan flytte ho frå ein annan promosjon. Halde fram?"
+
+msgid "Copy this item and its academic structure? Learners, results and session-specific content are not copied."
+msgstr "Kopiere dette elementet og den akademiske strukturen? Elevar, resultat og øktspecifikt innhald vert ikkje kopiert."
+
+msgid "Delete this promotion? Its sessions will be detached, not deleted."
+msgstr "Slette denne promosjonen? Øktene vert frakopla, ikkje sletta."
+
+msgid "Delete this career and its extra field values? Related promotions must be removed first."
+msgstr "Slette denne karrieren og ekstra feltverdiane? Tilknytte promosjonar må fjernast først."
+
+msgid "Check the list before retrying this operation."
+msgstr "Sjekk lista før du prøver denne operasjonen på nytt."
+
+msgid "Maximum 100 promotions and 100 sessions per copy."
+msgstr "Maksimum 100 promosjonar og 100 økter per kopi."
+
+msgid "Some related courses are not available on this portal."
+msgstr "Nokre tilknytte kurs er ikkje tilgjengelege på denne portalen."
+
+msgid "Some related coaches are not available on this portal."
+msgstr "Nokre tilknytte rettleiarar er ikkje tilgjengelege på denne portalen."
+
+msgid "Remove related announcements before deleting this item."
+msgstr "Fjern tilknytte kunngjeringar før du slettar dette elementet."
+
+msgid "Remove related promotions and user associations before deleting this career."
+msgstr "Fjern tilknytte promosjonar og brukartilknytingar før du slettar denne karrieren."
+
+msgid "This career diagram cannot be displayed. The original data has not been changed."
+msgstr "Dette karrierediagrammet kan ikkje visast. Dei opphavlege dataa er ikkje endra."
+
+msgid "No career diagram available."
+msgstr "Ingen karrierediagram tilgjengeleg."
+
+msgid "Existing account"
+msgstr "Eksisterande konto"
+
+msgid "Enrolled"
+msgstr "Påmeld"
+
+msgid "Select up to 200 LDAP users per import."
+msgstr "Vel opptil 200 LDAP-brukarar per import."
+
+msgid "Some LDAP accounts cannot be imported on this portal."
+msgstr "Nokre LDAP-kontoar kan ikkje importerast på denne portalen."
+
+msgid "Import the selected LDAP learners into this course?"
+msgstr "Importere dei valde LDAP-elevane til dette kurset?"
+
+msgid "Import or update the selected LDAP users?"
+msgstr "Importere eller oppdatere dei valde LDAP-brukarane?"
+
+msgid "Some LDAP users could not be imported."
+msgstr "Nokre LDAP-brukarar kunne ikkje importerast."
+
+msgid "LDAP import completed."
+msgstr "LDAP-import fullført."
+
+msgid "Invalid LDAP user selection."
+msgstr "Ugyldig LDAP-brukarval."
+
+msgid "Too many LDAP users. Refine your search."
+msgstr "For mange LDAP-brukarar. Avgrens søket."
+
+msgid "LDAP import failed. Check the user or course list before retrying."
+msgstr "LDAP-import mislukkast. Sjekk brukar- eller kurslista før du prøver igjen."
+
+msgid "Another language update is in progress. Please try again later."
+msgstr "Ei anna språkoppdatering er i gang. Prøv igjen seinare."
+
+msgid "Enter at least 3 characters to search."
+msgstr "Skriv inn minst 3 teikn for å søke."
+
+msgid "Invalid language data."
+msgstr "Ugyldige språkdata."
+
+msgid "Invalid language selection."
+msgstr "Ugyldig språkval."
+
+msgid "Invalid parent language."
+msgstr "Ugyldig overordna språk."
+
+msgid "Language definitions are shared by all portals and can only be changed by a global administrator."
+msgstr "Språkdefinisjonar er delte av alle portalar og kan berre endrast av ein global administrator."
+
+msgid "Languages in use or configured as a portal default were not disabled."
+msgstr "Språk som er i bruk eller sett som standard for portalen vart ikkje deaktiverte."
+
+msgid "Leave the translation empty to restore the parent language."
+msgstr "Lat omsetjinga stå tom for å gjenopprette det overordna språket."
+
+msgid "Please reload the page."
+msgstr "Last inn sida på nytt."
+
+msgid "The default language could not be changed."
+msgstr "Standardspråket kunne ikkje endrast."
+
+msgid "The default language must be available."
+msgstr "Standardspråket må vere tilgjengeleg."
+
+msgid "The language does not exist."
+msgstr "Språket finst ikkje."
+
+msgid "The language file could not be read."
+msgstr "Språkfila kunne ikkje lesast."
+
+msgid "The language file could not be updated safely."
+msgstr "Språkfila kunne ikkje oppdaterast trygt."
+
+msgid "The language is still in use."
+msgstr "Språket er framleis i bruk."
+
+msgid "The sub-language code is generated automatically."
+msgstr "Koden for underspråket vert generert automatisk."
+
+msgid "The sub-language could not be created. Check the translation directory."
+msgstr "Underspråket kunne ikkje opprettast. Sjekk omsetjingsmappa."
+
+msgid "The sub-language could not be deleted."
+msgstr "Underspråket kunne ikkje slettast."
+
+msgid "The translation has changed. Search again before saving."
+msgstr "Omsetjinga er endra. Søk på nytt før du lagrar."
+
+msgid "This language is used by users. Move their language to the platform default and make it unavailable?"
+msgstr "Dette språket er i bruk av brukarar. Flytte språket deira til plattformstandarden og gjere det utilgjengeleg?"
+
+msgid "This language is used by users or courses. Move them to the platform default language and make it unavailable?"
+msgstr "Dette språket er i bruk av brukarar eller kurs. Flytte dei til plattformens standardspråk og gjere det utilgjengeleg?"
+
+msgid "The language name was saved."
+msgstr "Språknamnet vart lagra."
+
+msgid "Content Security Policy mode"
+msgstr "Content Security Policy-modus"
+
+msgid "Disabled preserves existing behavior. Report only observes violations without blocking. Enforce applies the configured policy. Start with Report only on a test portal. The policy applies to pages using the shared Chamilo layout."
+msgstr "Deaktivert bevarer eksisterande åtferd. Berre rapport observerer brot utan å blokkere. Handhev brukar den konfigurerte policyen. Start med Berre rapport på ein testportal. Policyen gjeld sider som brukar den delte Chamilo-layouten."
+
+msgid "Policy used in Enforce mode. Configure and test it before enabling enforcement. Use 'nonce-{nonce}' to authorize explicitly marked core scripts with a fresh nonce per response. Leave blank to omit this header. Existing course content and plugins may need compatible directives."
+msgstr "Policy brukt i Handhev-modus. Konfigurer og test den før du slår på handheving. Bruk 'nonce-{nonce}' for å autorisere eksplisitt merkte kjernescript med ein ny nonce per svar. Lat stå tom for å utelate denne headeren. Eksisterande kursinnhald og programtillegg kan trenge kompatible direktiv."
+
+msgid "Policy used in Report only mode. Use 'nonce-{nonce}' to test nonce-based script protection. Violations can be inspected in browser developer tools or sent to a configured reporting endpoint. Leave blank to omit this header."
+msgstr "Policy brukt i Berre rapport-modus. Bruk 'nonce-{nonce}' for å teste nonce-basert scriptvern. Brot kan sjåast i utviklarverktøya i nettlesaren eller sendast til eit konfigurert rapporteringsendepunkt. Lat stå tom for å utelate denne headeren."
+
+msgid "Report only"
+msgstr "Berre rapport"
+
+msgid "Enforce"
+msgstr "Handhev"
+
+msgid "Field definitions are shared by all portals."
+msgstr "Feltedefinisjonar er delte av alle portalar."
+
+msgid "Record and store sessions"
+msgstr "Ta opp og lagre økter"
+
+msgid "Allow conference in groups"
+msgstr "Tillat konferanse i grupper"
+
+msgid "Force record generation at the end of the meeting"
+msgstr "Tving generering av opptak ved slutten av møtet"
+
+msgid "Allow students to start conference in their groups."
+msgstr "Tillat studentar å starte konferanse i gruppene sine."
+
+msgid "No available search field codes."
+msgstr "Ingen tilgjengelege søkjefeltkodar."
+
+msgid "Field code"
+msgstr "Feltkode"
+
+msgid "Only an unrestricted global administrator can install or uninstall plugins on a multi-portal platform."
+msgstr "Berre ein uavgrensa global administrator kan installere eller avinstallere programtillegg på ei multi-portal-plattform."
+
+msgid "Uninstalling this plugin may remove its data and configuration from all portals. Please confirm your choice."
+msgstr "Å avinstallere dette programtillegget kan fjerne data og konfigurasjon frå alle portalar. Stadfest valet ditt."
+
+msgid "The configuration has changed. Please reload the page."
+msgstr "Konfigurasjonen er endra. Last inn sida på nytt."
+
+msgid "Assigned regions"
+msgstr "Tildelte regionar"
+
+msgid "Back to plugin"
+msgstr "Tilbake til utviding"
+
+msgid "Invalid data"
+msgstr "Ugyldige data"
+
+msgid "Retry"
+msgstr "Prøv på nytt"
+
+msgid "Missing plugin parameter"
+msgstr "Manglande utvidingsparameter"
+
+msgid "Invalid plugin parameter"
+msgstr "Ugyldig utvidingsparameter"
+
+msgid "Plugin not found"
+msgstr "Utvidinga vart ikkje funnen"
+
+msgid "Cannot enable/disable an uninstalled plugin"
+msgstr "Kan ikkje slå på/av ei utviding som ikkje er installert"
+
+msgid "Available variables depend on the template type, for example {username} or {email}."
+msgstr "Tilgjengelege variablar avheng av maltypen, til dømes {username} eller {email}."
+
+msgid "Invalid date range"
+msgstr "Ugyldig datoperiode"
+
+msgid "Announcement saved, but notification sending did not complete."
+msgstr "Kunngjeringa er lagra, men sendinga av meldingar vart ikkje fullført."
+
+msgid "Check the announcement list before retrying notification sending."
+msgstr "Sjekk kunngjeringslista før du prøver å sende meldingar på nytt."
+
+msgid "Time difference (days)"
+msgstr "Tidsforskjell (dagar)"
+
+msgid "Edit notification"
+msgstr "Rediger melding"
+
+msgid "The mailer accepted the test email. Check the destination mailbox to confirm delivery."
+msgstr "E-posttenesta tok imot testmeldinga. Sjekk mottakarboksen for å stadfeste leveringa."
+
+msgid "The test email could not be sent. Check the e-mail settings and server logs."
+msgstr "Testmeldinga kunne ikkje sendast. Sjekk e-postinnstillingane og tenarloggane."
+
+msgid "Skill level profiles"
+msgstr "Ferdigheitsnivåprofilar"
+
+msgid "Create profiles, add levels to them, then assign a profile to each skill."
+msgstr "Opprett profilar, legg til nivå i dei, og tildel deretter ein profil til kvar ferdigheit."
+
+msgid "Profile is in use."
+msgstr "Profilen er i bruk."
+
+msgid "This level is in use."
+msgstr "Dette nivået er i bruk."
+
+msgid "Disabling a skill also disables its direct child skills."
+msgstr "Å slå av ei ferdigheit slår òg av dei direkte underferdigheitene."
+
+msgid "Existing relationships outside your management scope are preserved."
+msgstr "Eksisterande relasjonar utanfor ditt administrasjonsområde blir bevarte."
+
+msgid "No skills found"
+msgstr "Ingen ferdigheiter funne"
+
+msgid "This skill form contains additional field types that still use the legacy editor."
+msgstr "Dette ferdigheitsskjemaet inneheld ekstra felttypar som framleis brukar den eldre redigeraren."
+
+msgid "This skill has multiple parents. The legacy form cannot safely change them."
+msgstr "Denne ferdigheita har fleire foreldre. Det eldre skjemaet kan ikkje trygt endre dei."
+
+msgid "Skill imports require comma-separated UTF-8 CSV files. Maximum: 5 MiB and 5000 skills."
+msgstr "Import av ferdigheiter krev komma-separerte UTF-8 CSV-filer. Maksimum: 5 MiB og 5000 ferdigheiter."
+
+msgid "Validate file"
+msgstr "Valider fil"
+
+msgid "Import preview"
+msgstr "Importførehandsvising"
+
+msgid "Top-level skills"
+msgstr "Ferdigheiter på toppnivå"
+
+msgid "No skills have been imported yet."
+msgstr "Ingen ferdigheiter er importerte enno."
+
+msgid "CSV ID"
+msgstr "CSV-ID"
+
+msgid "Top level"
+msgstr "Toppnivå"
+
+msgid "CSV identifiers refer only to this file. Empty, 0 or implicit parent 1 means top level."
+msgstr "CSV-identifikatorar viser berre til denne fila. Tom, 0 eller implisitt forelder 1 tyder toppnivå."
+
+msgid "Only id, parent_id, title (or name) and optional description are supported."
+msgstr "Berre id, parent_id, title (eller name) og valfri description er støtta."
+
+msgid "Importing the same file again creates new skills. Existing skills are not updated."
+msgstr "Å importere same fil på nytt opprettar nye ferdigheiter. Eksisterande ferdigheiter blir ikkje oppdaterte."
+
+msgid "Import these skills? Importing the same file again creates new skills."
+msgstr "Importere desse ferdigheitene? Å importere same fil på nytt opprettar nye ferdigheiter."
+
+msgid "Skill imports require comma-separated CSV files."
+msgstr "Import av ferdigheiter krev komma-separerte CSV-filer."
+
+msgid "Invalid skill CSV header."
+msgstr "Ugyldig CSV-hovud for ferdigheiter."
+
+msgid "The import file contains too many CSV records."
+msgstr "Importfila inneheld for mange CSV-postar."
+
+msgid "Duplicate skill ID in CSV file."
+msgstr "Duplikat ferdigheits-ID i CSV-fila."
+
+msgid "Invalid skill title or description."
+msgstr "Ugyldig ferdigheitstittel eller skildring."
+
+msgid "The import file contains more than 5000 skill records."
+msgstr "Importfila inneheld meir enn 5000 ferdigheitspostar."
+
+msgid "The import file contains no skills."
+msgstr "Importfila inneheld ingen ferdigheiter."
+
+msgid "Invalid CSV quoting."
+msgstr "Ugyldig CSV-sitering."
+
+msgid "Invalid skill or parent ID in CSV file."
+msgstr "Ugyldig ferdigheits- eller foreldre-ID i CSV-fila."
+
+msgid "Unknown parent ID in CSV file."
+msgstr "Ukjend foreldre-ID i CSV-fila."
+
+msgid "The CSV contains a cycle in the skill hierarchy."
+msgstr "CSV-fila inneheld ein syklus i ferdigheitshierarkiet."
+
+msgid "The file or portal has changed. Validate the file again."
+msgstr "Fila eller portalen er endra. Valider fila på nytt."
+
+msgid "Skill import failed. Check the skill list before retrying."
+msgstr "Import av ferdigheiter mislukkast. Sjekk ferdigheitslista før du prøver på nytt."
+
+msgid "Turn into a manual validation item"
+msgstr "Gjer om til eit manuelt valideringselement"
+
+msgid "Turn into a standard document"
+msgstr "Gjer om til eit standarddokument"
+
+msgid "I have completed this step"
+msgstr "Eg har fullført dette steget"
+
+msgid "You have indicated that you have completed this step."
+msgstr "Du har peikt på at du har fullført dette steget."
+
+msgid "Highlight learners who completed a manual validation item"
+msgstr "Uthev lærande som har fullført eit manuelt valideringselement"
+
+msgid "In the list view of the assessments, highlight in yellow the learners who clicked the button of at least one manual validation item of a learning path of the course."
+msgstr "I listevisninga av vurderingar, uthev i gult dei lærande som har klikka på knappen for minst eitt manuelt valideringselement i ein læringssti i kurset."
+
+msgid "Learners who validated at least one manual validation item are highlighted in yellow."
+msgstr "Lærande som har validert minst eitt manuelt valideringselement er utheva i gult."
+
+#: assets/vue/views/exercise/ExerciseAiAikenGeneratorView.vue
+msgid "The text of a PDF is read on the server. Scanned or protected PDFs cannot be used, and only the first pages of long PDFs are taken into account."
+msgstr "Teksten i ein PDF vert lesen på tenaren. Skanna eller verna PDF-ar kan ikkje brukast, og berre dei første sidene av lange PDF-ar vert tekne med."
+
+msgid "Invalid badge image"
+msgstr "Ugyldig merke-bilete"
+
+msgid "Use a PNG or JPEG image up to 1024 by 1024 pixels and 4 MiB."
+msgstr "Bruk eit PNG- eller JPEG-bilete på opptil 1024 gonger 1024 pikslar og 4 MiB."
+
+msgid "Badges recognize the skills and competencies acquired by learners and can be displayed on their profiles."
+msgstr "Merke anerkjenner ferdigheitene og kompetansane som lærande har oppnådd, og kan visast på profilane deira."
+
+msgid "No image selected"
+msgstr "Inkje bilete valt"
+
+msgid "Badge ready to be saved"
+msgstr "Merke klart til å lagrast"
+
+msgid "Select an image (upload or Badge Studio) to enable saving."
+msgstr "Vel eit bilete (opplasting eller Badge Studio) for å aktivere lagring."
+
+msgid "Activities audit"
+msgstr "Aktivitetsrevisjon"
+
+msgid "Important activities"
+msgstr "Viktige aktiviteter"
+
+msgid "Data type"
+msgstr "Datatype"
+
+msgid "Reports catalog"
+msgstr "Rapportkatalog"
+
+#: assets/vue/views/admin/ActivitiesAudit.vue
+msgid "Resource"
+msgstr "Ressurs"
+
+#: assets/vue/views/admin/ActivitiesAudit.vue
+msgid "Webservice"
+msgstr "Vevteneste"
+
+#: assets/vue/views/admin/ActivitiesAudit.vue
+msgid "Ambiguous cross-portal events are excluded from this report."
+msgstr "Tvetydige hendingar på tvers av portalar er utelatne frå denne rapporten."
+
+#: assets/vue/views/admin/ActivitiesAudit.vue
+msgid "Protected event values are omitted. Keyword search does not include protected or structured values."
+msgstr "Verna hendingverdiar er utelatne. Nøkkelordsøk inkluderer ikkje verna eller strukturerte verdiar."
+
+#: assets/vue/views/admin/ActivitiesAudit.vue
+msgid "IP addresses are hidden; keyword search excludes event values."
+msgstr "IP-adresser er gøymde; nøkkelordsøk ekskluderer hendingverdiar."
+
+msgid "Login attempts"
+msgstr "Innloggingsforsøk"
+
+msgid "Simple IDS"
+msgstr "Einaste IDS"
+
+msgid "Detection type"
+msgstr "Oppdagings type"
+
+msgid "All event types"
+msgstr "Alle hendingstypar"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Latest 100 records"
+msgstr "Siste 100 postar"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "This report contains installation-wide security records."
+msgstr "Denne rapporten inneheld tryggleikspostar for heile installasjonen."
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Request URLs, parameters and payloads are omitted to protect sensitive data."
+msgstr "Førespurnads-URL-ar, parametrar og nyttelaster er utelatne for å verna sensitive data."
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "IP addresses are hidden."
+msgstr "IP-adresser er gøymde."
+
+msgid "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
+msgstr "IDS er for tida deaktivert. Sett IDS_ENABLED=true i .env-fila di for å aktivere skanning."
+
+msgid "Events by day (last 7 days)"
+msgstr "Hendelser per dag (siste 7 dagar)"
+
+msgid "Events by type (last 30 days)"
+msgstr "Hendelser per type (siste 30 dagar)"
+
+msgid "Top attacking IPs (last 30 days)"
+msgstr "Topp angripande IP-adressar (siste 30 dagar)"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Attempts by day (last 7 days)"
+msgstr "Forsøk per dag (siste 7 dagar)"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Failed attempts by month (last 12 months)"
+msgstr "Mislykka forsøk per månad (siste 12 månader)"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Success vs failed (last 30 days)"
+msgstr "Vellukka mot mislykka (siste 30 dagar)"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Attempts by hour (last 7 days)"
+msgstr "Forsøk per time (siste 7 dagar)"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Top IPs (last 30 days)"
+msgstr "Topp-IP-ar (siste 30 dagar)"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Unique IPs per day (last 30 days)"
+msgstr "Unike IP-ar per dag (siste 30 dagar)"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Failed attempts"
+msgstr "Mislykka forsøk"
+
+msgid "Failed"
+msgstr "Strøken"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Unique IPs"
+msgstr "Unike IP-ar"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Failed login attempts"
+msgstr "Mislykka innloggingsforsøk"
+
+msgid "Anonymize this account? Personal data will be changed irreversibly."
+msgstr "Anonymiser denne kontoen? Personlege data vert endra ugjenkalleleg."
+
+msgid "Delete this account? The account will be marked as deleted, not permanently erased."
+msgstr "Slett denne kontoen? Kontoen vert merkt som sletta, ikkje permanent sletta."
+
+msgid "Remove legal agreement"
+msgstr "Fjern juridisk avtale"
+
+msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
+msgstr "Fjern den juridiske avtalen og tilbaketrekkingsførespurnaden? Andre førespurnader om kontofjerning vert behaldne."
+
+msgid "Request type"
+msgstr "Forespørselstype"
+
+msgid "Requests for users shared with other portals are restricted to global administrators."
+msgstr "Førespurnader for brukarar delte med andre portalar er avgrensa til globale administratorar."
+
+msgid "Right to be forgotten"
+msgstr "Rett til å bli gløymd"
+
+msgid "The request could not be processed. It may have changed or the action may be restricted."
+msgstr "Førespurnaden kunne ikkje handsamast. Han kan ha endra seg, eller handlinga kan vere avgrensa."
+
+msgid "User consent list"
+msgstr "Brukarsamtykkeliste"
+
+msgid "%count% file(s) could not be read (permissions) and were skipped."
+msgstr "%count% fil(er) kunne ikkje lesast (rettar) og vart hoppa over."
+
+msgid "A full scan can take several minutes."
+msgstr "Ein full skanning kan ta fleire minutt."
+
+msgid "A previous scan (started at %date%) was interrupted before it finished — the process is no longer running. You can safely start a new one."
+msgstr "Ei tidlegare skanning (starta %date%) vart avbroten før ho var ferdig — prosessen køyrer ikkje lenger. Du kan trygt starte ei ny."
+
+msgid "A scan is currently running (started at %date%). A full scan can take several minutes; this page can be safely reloaded to check progress."
+msgstr "Ei skanning køyrer no (starta %date%). Ei fullstendig skanning kan ta fleire minutt; sida kan trygt lastast på nytt for å sjekke framdrift."
+
+msgid "Alert history"
+msgstr "Varselhistorikk"
+
+msgid "Alerting is currently paused for maintenance. It will automatically resume at %date%."
+msgstr "Varsling er no pausa for vedlikehald. Det vil automatisk starte igjen %date%."
+
+msgid "Are you sure you want to reset the selected users passwords?"
+msgstr "Er du sikker på at du vil nullstille passorda til dei valde brukarane?"
+
+msgid "CEF log"
+msgstr "CEF-logg"
+
+msgid "Check the current report before retrying this operation."
+msgstr "Sjekk den gjeldande rapporten før du prøver denne operasjonen på nytt."
+
+msgid "Commonly used password detected"
+msgstr "Vanleg brukt passord oppdaga"
+
+msgid "Currently processing"
+msgstr "Behandlar no"
+
+msgid "E-mail settings need to be configured"
+msgstr "E-postinnstillingar må setjast opp"
+
+msgid "Establish new baseline"
+msgstr "Opprett ny referanse"
+
+msgid "Every scan that found something, kept even after the drift is resolved or a new baseline is established — unlike the report above, a clean scan or a rebaseline never clears this."
+msgstr "Kvar skanning som fann noko, vert lagra sjølv etter at avviket er løyst eller ny referanse er oppretta — i motsetnad til rapporten ovanfor, vil ei rein skanning eller ny referanse aldri tømme denne."
+
+msgid "File integrity"
+msgstr "Filintegritet"
+
+msgid "Files scanned"
+msgstr "Filer skanna"
+
+msgid "Forced password reset"
+msgstr "Påtvinga passordnullstilling"
+
+msgid "Git remote changed"
+msgstr "Git-fjernlager endra"
+
+msgid "Invalid user IDs."
+msgstr "Ugyldige brukar-ID-ar."
+
+msgid "Last scan"
+msgstr "Siste skanning"
+
+msgid "Leave this field empty to scan all active users."
+msgstr "Lat dette feltet stå tomt for å skanne alle aktive brukarar."
+
+msgid "No alert has been recorded yet."
+msgstr "Ingen varsel er registrert enno."
+
+msgid "No baseline existed yet: this scan established one. Changes will be reported starting from the next scan."
+msgstr "Inga basislinje fanst enno: denne skanninga etablerte ei. Endringar vil bli rapporterte frå neste skanning."
+
+msgid "No baseline exists yet. The first scan will establish one."
+msgstr "Inkje grunnlag finst enno. Den første skanninga vil etablere eitt."
+
+msgid "No changes detected since the baseline."
+msgstr "Ingen endringar oppdaga sidan basislinja."
+
+msgid "No scan has run yet. Run one from here, or from the command line with app:file-integrity:scan."
+msgstr "Ingen skanning har vore køyrd enno. Køyr ein frå her, eller frå kommandolinja med app:file-integrity:scan."
+
+msgid "Password strength checker"
+msgstr "Passordstyrke-kontroll"
+
+msgid "Password to confirm pausing alerts"
+msgstr "Passord for å stadfeste pause av varslar"
+
+msgid "Password to confirm the new baseline"
+msgstr "Passord for å stadfeste ny referanse"
+
+msgid "Pause alerting for 1 hour (for maintenance)"
+msgstr "Pause varsling i 1 time (for vedlikehald)"
+
+msgid "Pause for 1 hour"
+msgstr "Pause i 1 time"
+
+msgid "Permissions changed"
+msgstr "Løyve endra"
+
+msgid "Request password change"
+msgstr "Be om passordendring"
+
+msgid "Run a new scan"
+msgstr "Køyr ei ny skanning"
+
+msgid "Run a scan now"
+msgstr "Køyr ein skanning no"
+
+msgid "Run password strength scan"
+msgstr "Køyr skanning av passordstyrke"
+
+msgid "Scanning passwords..."
+msgstr "Skannar passord..."
+
+msgid "Schedule the scan from a system crontab, for example"
+msgstr "Planlegg skanninga frå ein system-crontab, til dømes"
+
+msgid "Some users were skipped or the operation failed."
+msgstr "Nokre brukarar vart hoppa over, eller operasjonen mislukkast."
+
+msgid "Stop"
+msgstr "Stopp"
+
+msgid "The Git remote configuration (.git/config) has changed. Verify this was expected."
+msgstr "Git-fjernkonfigurasjonen (.git/config) har endra seg. Verifiser at dette var forventa."
+
+msgid "The scan stopped early because a subdirectory could not be read (check file permissions). Results below may be partial."
+msgstr "Skanninga stoppa tidleg fordi ei undermappe ikkje kunne lesast (sjekk filrettar). Resultata nedanfor kan vere ufullstendige."
+
+msgid "This entry was truncated at capture time; see the CEF log for the complete list."
+msgstr "Denne oppføringa vart avkorta ved registreringstidspunktet; sjå CEF-logg for fullstendig liste."
+
+msgid "This report compares the installed files (everything except var/ and .git/, though .git/config is still watched to catch a hijacked remote) against a trusted baseline, to detect unexpected additions, modifications or deletions."
+msgstr "Denne rapporten samanliknar dei installerte filene (alt unntatt var/ og .git/, sjølv om .git/config framleis blir overvaka for å fange opp ein kapra ekstern) mot ei påliteleg basislinje, for å oppdage uventa tillegg, endringar eller slettingar."
+
+msgid "This report lists active users whose current password matches a list of commonly used passwords. The password itself is never displayed."
+msgstr "Denne rapporten listar aktive brukarar der det noverande passordet samsvarar med ei liste over vanleg brukte passord. Sjølve passordet vert aldri vist."
+
+msgid "This scan can take time because every active user password has to be checked against a list of commonly used passwords. Passwords are never displayed."
+msgstr "Denne skanninga kan ta tid fordi kvart aktivt brukarpassord må sjekkast mot ei liste over vanleg brukte passord. Passord vert aldri viste."
+
+msgid "This will trust every current file as correct, including any unreviewed change. Continue?"
+msgstr "Dette vil godta alle gjeldande filer som korrekte, inkludert endringar som ikkje er gjennomgått. Fortsetje?"
+
+msgid "User IDs to scan"
+msgstr "Brukar-ID-ar som skal skannast"
+
+msgid "Users with commonly used passwords found"
+msgstr "Brukarar med vanleg brukte passord funne"
+
+msgid "Users with commonly used passwords found so far"
+msgstr "Brukarar med vanleg brukte passord funne hittil"
+
+msgid "Verified users"
+msgstr "Verifiserte brukarar"
+
+msgid "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator."
+msgstr "Du kan sjå den siste rapporten nedanfor. Å køyre ein skanning, pause varsling eller etablere ei ny basislinje krev ein global administrator."
+
+msgid "files"
+msgstr "filer"
+
+msgid "Acronym"
+msgstr "Akronym"
+
+msgid "The sum of all values must be 100"
+msgstr "Summen av alle verdiar må vere 100"
+
+msgid "This grading model is in use."
+msgstr "Denne vurderingsmodellen er i bruk."
+
+msgid "AI recommendations and change history"
+msgstr "AI-tilrådingar og endringshistorikk"
+
+msgid "Actionable recommendations"
+msgstr "Handlingsretta tilrådingar"
+
+msgid "Apply recommendations"
+msgstr "Bruk tilrådingar"
+
+msgid "Compare document versions"
+msgstr "Samanlikn dokumentversjonar"
+
+msgid "Content analyzer"
+msgstr "Innhaldsanalysator"
+
+msgid "Course analyzer"
+msgstr "Kursanalysator"
+
+msgid "Document not found."
+msgstr "Dokumentet vart ikkje funne."
+
+msgid "Explicit confirmation is required."
+msgstr "Eksplisitt stadfesting er påkravd."
+
+msgid "Generate preview"
+msgstr "Generer førehandsvising"
+
+msgid "Generating a preview sends the complete document to the configured AI provider. The original is not modified until you confirm."
+msgstr "Å generere ei førehandsvising sender heile dokumentet til den konfigurerte AI-leverandøren. Originalen vert ikkje endra før du stadfestar."
+
+msgid "HTML source"
+msgstr "HTML-kjelde"
+
+msgid "I confirm that I want to restore the original version."
+msgstr "Eg stadfestar at eg vil gjenopprette den opphavlege versjonen."
+
+msgid "I have reviewed the proposed changes and confirm that I want to update this document."
+msgstr "Eg har gått gjennom dei foreslåtte endringane og stadfestar at eg vil oppdatere dette dokumentet."
+
+msgid "Invalid recommendation selection."
+msgstr "Ugyldig val av tilråding."
+
+msgid "Invalid request parameters."
+msgstr "Ugyldige førespurnadsparametrar."
+
+msgid "Multilingual HTML documents are not supported by AI editing."
+msgstr "Fleirspråklege HTML-dokument er ikkje støtta av AI-redigering."
+
+msgid "Next"
+msgstr "Neste"
+
+msgid "No actionable recommendations or document changes found."
+msgstr "Ingen handlingsretta tilrådingar eller dokumentendringar funne."
+
+msgid "No valid AI text provider is configured."
+msgstr "Ingen gyldig AI-tekstleverandør er konfigurert."
+
+msgid "Only documents with a single stored file can be modified."
+msgstr "Berre dokument med éi lagra fil kan endrast."
+
+msgid "Only standalone editable HTML files without alternative formats can be modified."
+msgstr "Berre sjølvstendige, redigerbare HTML-filer utan alternative format kan endrast."
+
+msgid "Pagination"
+msgstr "Paginering"
+
+msgid "Pending review"
+msgstr "Ventar på gjennomgang"
+
+msgid "Preview available"
+msgstr "Førehandsvising tilgjengeleg"
+
+msgid "Previous"
+msgstr "Forrige"
+
+msgid "Restore original version"
+msgstr "Gjenopprett opphavleg versjon"
+
+msgid "Restored"
+msgstr "Gjenoppretta"
+
+msgid "Review AI document changes"
+msgstr "Gå gjennom AI-dokumentendringar"
+
+msgid "Review recommendations"
+msgstr "Gå gjennom tilrådingar"
+
+msgid "Review recommendations from your analyses and the document changes you have approved."
+msgstr "Gå gjennom tilrådingar frå analysane dine og dokumentendringane du har godkjent."
+
+msgid "Review the complete text and HTML source of both versions. Check that links, images and unrelated content are preserved."
+msgstr "Gå gjennom heile teksten og HTML-kjelda for begge versjonane. Kontroller at lenkjer, bilete og urelatert innhald er bevarte."
+
+msgid "Select at least one recommendation."
+msgstr "Vel minst éi tilråding."
+
+msgid "Selected recommendations"
+msgstr "Valde tilrådingar"
+
+msgid "Session"
+msgstr "Økt"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "The AI analysis could not be completed."
+msgstr "AI-analysen kunne ikkje fullførast."
+
+msgid "The AI did not propose any document changes."
+msgstr "AI-en foreslo ingen dokumentendringar."
+
+msgid "The HTML document is empty, too large or not valid UTF-8."
+msgstr "HTML-dokumentet er tomt, for stort eller ikkje gyldig UTF-8."
+
+msgid "The HTML document is too large for AI editing."
+msgstr "HTML-dokumentet er for stort for AI-redigering."
+
+msgid "The analysis completed, but the actionable recommendations could not be saved."
+msgstr "Analysen vart fullført, men dei handlingsretta tilrådingane kunne ikkje lagrast."
+
+msgid "The document has been replaced. Run a new analysis."
+msgstr "Dokumentet er erstatta. Køyr ei ny analyse."
+
+msgid "The document has changed since the analysis. Run a new analysis before editing it."
+msgstr "Dokumentet har endra seg sidan analysen. Køyr ei ny analyse før du redigerer det."
+
+msgid "The document is no longer eligible for AI editing."
+msgstr "Dokumentet er ikkje lenger eigna for AI-redigering."
+
+msgid "The operation could not be completed. Check the document and its history before trying again."
+msgstr "Operasjonen kunne ikkje fullførast. Sjekk dokumentet og historikken før du prøver igjen."
+
+msgid "The proposed HTML contains new external URLs or removes existing images. Generate another preview."
+msgstr "Den foreslåtte HTML-en inneheld nye eksterne URL-ar eller fjernar eksisterande bilete. Generer ei ny førehandsvising."
+
+msgid "The proposed HTML is empty or too large after sanitization."
+msgstr "Den føreslegne HTML-en er tom eller for stor etter reinsing."
+
+msgid "The proposed HTML is empty, too large or invalid."
+msgstr "Den føreslegne HTML-en er tom, for stor eller ugyldig."
+
+msgid "The recommendation has changed. Reload the page."
+msgstr "Tilrådinga er endra. Last sida på nytt."
+
+msgid "The stored document could not be read."
+msgstr "Det lagra dokumentet kunne ikkje lesast."
+
+msgid "This AI feature is not enabled for this course."
+msgstr "Denne AI-funksjonen er ikkje aktivert for dette kurset."
+
+msgid "Unsupported file type. Only PDF, TXT and HTML are supported."
+msgstr "Filtypen er ikkje støtta. Berre PDF, TXT og HTML er støtta."
+
+msgid "Your AI token limit has been reached."
+msgstr "AI-tokengrensa di er nådd."
+
+msgid "Original document"
+msgstr "Originaldokument"
+
+msgid "Proposed document"
+msgstr "Føreslege dokument"
+
+msgid "Open document"
+msgstr "Opne dokument"
+
+msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
+msgstr "Analysen nådde den konfigurerte grensa på %limit% frittståande dokument. Andre dokument kan ha vorte utelatne."
+
+msgid "No compatible AI providers available for this file type."
+msgstr "Ingen kompatible AI-leverandørar tilgjengelege for denne filtypen."
+
+msgid "Mode: PDF (document processing)"
+msgstr "Modus: PDF (dokumenthandsaming)"
+
+msgid "Mode: TXT (text processing)"
+msgstr "Modus: TXT (teksthandsaming)"
+
+msgid "Write your question for the AI..."
+msgstr "Skriv spørsmålet ditt til AI-en..."
+
+msgid "Navigation"
+msgstr "Navigering"
+
+msgid "Documents"
+msgstr "Dokumenter"
+
+msgid "AI analyzer"
+msgstr "AI-analysator"
+
+msgid "Course homepage"
+msgstr "Kurs hovudsida"
+
+msgid "In progress"
+msgstr "På gong"
+
+msgid "Added"
+msgstr "Lagt til"
+
+msgid "Removed"
+msgstr "Fjerna"
+
+msgid "Mode: unsupported"
+msgstr "Modus: ikkje støtta"
+
+msgid "AI provider"
+msgstr "AI-leverandør"
+
+msgid "Prompt"
+msgstr "Spørsmål"
+
+msgid "Answer"
+msgstr "Svar"
+
+msgid "Student linking requests"
+msgstr "Førespurnadar om kobling til elev"
+
+msgid "Linked to student"
+msgstr "Kobla til elev"
+
+msgid "Student linking request accepted"
+msgstr "Førespurnad om kobling til elev godkjent"
+
+msgid "Student linking request rejected"
+msgstr "Førespurnad om kobling til elev avvist"
+
+msgid "Student link removed"
+msgstr "Elevlenke fjerna"
+
+msgid "This student linking request is no longer available."
+msgstr "Denne studentkoplingsførespurnaden er ikkje lenger tilgjengeleg."
+
+msgid "This student is already linked to the Human Resources Manager."
+msgstr "Denne studenten er allereie kopla til personalansvarleg."
+
+msgid "Request linking to student"
+msgstr "Be om kobling til elev"
+
+msgid "Request linking with student"
+msgstr "Be om kobling med elev"
+
+msgid "Link me to student"
+msgstr "Kobl meg til elev"
+
+msgid "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request."
+msgstr "Vel ein elev du vil be om lenke til, så administratorane kan gjennomgå og godkjenne førespurnaden din. Merk at eigne administrative rutinar burde ha blitt fulgt først for å sikre at admin kan godta førespurnaden din lovleg."
+
+msgid "Linking request added"
+msgstr "Koblingsførespurnad lagt til"
+
+msgid "No new linking requests were needed."
+msgstr "Ingen nye koplingsførespurnader var nødvendige."
+
+msgid "Select no more than 100 students at a time."
+msgstr "Vel ikkje meir enn 100 studentar om gongen."
+
+msgid "Report role matrix"
+msgstr "Rapport rollematrise"
+
+msgid "Report permission categories"
+msgstr "Rapport løyve-kategoriar"
+
+msgid "Permission"
+msgstr "Løyve"
+
+msgid "Canonical URL"
+msgstr "Kanonisk URL"
+
+msgid "Legacy URL"
+msgstr "Eldre URL"
+
+msgid "Permission category"
+msgstr "Løyve-kategori"
+
+msgid "Teachers time report"
+msgstr "Lærartid-rapport"
+
+msgid "Excel export"
+msgstr "Excel-eksport"
+
+msgid "Invalid date range."
+msgstr "Ugyldig datointervall."
+
+msgid "Time spent between %s and %s"
+msgstr "Tid brukt mellom %s og %s"
+
+msgid "Time report including all courses and sessions, by teacher"
+msgstr "Tidsrapport som inkluderer alle kurs og samlingar, etter lærar"
+
+msgid "Time report for course %s"
+msgstr "Tidsrapport for kurs %s"
+
+msgid "Time report for session %s"
+msgstr "Tidsrapport for samling %s"
+
+msgid "Time report for teacher %s"
+msgstr "Tidsrapport for lærar %s"
+
+msgid "Tutor"
+msgstr "Instruktør"
+
+msgid "Total time"
+msgstr "Total tid"
+
+msgid "Code"
+msgstr "Kurs kode"
+
+msgid "Tutor name"
+msgstr "Namn på instruktør"
+
+msgid "Time spent in portal"
+msgstr "Tid brukt i portala"
+
+msgid "First login in platform"
+msgstr "Første innlogging på plattform"
+
+msgid "Latest login in platform"
+msgstr "Siste innlogging på plattform"
+
+msgid "Number of students"
+msgstr "Tal på studentar"
+
+msgid "Number of works"
+msgstr "Antall arbeid"
+
+msgid "Last work"
+msgstr "Siste arbeid"
+
+msgid "h"
+msgstr "t"
+
+msgid "Access denied"
+msgstr "Tilgang nekta"
+
+msgid "Add"
+msgstr "Legg til"
+
+msgid "An error occurred. Please try again."
+msgstr "Ein feil oppstod. Prøv igjen."
+
+msgid "Back"
+msgstr "Tilbake"
+
+msgid "Cancel"
+msgstr "Avbryt"
+
+msgid "Category exists"
+msgstr "Kategori finst"
+
+msgid "Check the gradebook and its dependencies."
+msgstr "Kontroller karakterboka og avhengnadene hennar."
+
+msgid "Course"
+msgstr "Kurs"
+
+msgid "Course list"
+msgstr "Kursliste"
+
+msgid "Depends on assessments"
+msgstr "Avheng av vurderingar"
+
+msgid "Detail"
+msgstr "Detaljer"
+
+msgid "Edit"
+msgstr "Rediger"
+
+msgid "Gradebooks"
+msgstr "Karakterbøker"
+
+msgid "Loading"
+msgstr "Lastar"
+
+msgid "Mandatory courses"
+msgstr "Obligatoriske kurs"
+
+msgid "Minimum number of assessments to validate"
+msgstr "Minimum tal vurderingar for å validere"
+
+msgid "Name"
+msgstr "Navn"
+
+msgid "Name or course code"
+msgstr "Namn eller kurskode"
+
+msgid "No"
+msgstr "Nei"
+
+msgid "No results found"
+msgstr "Ingen resultat funne"
+
+msgid "Not found"
+msgstr "Ikkje funne"
+
+msgid "Number of assessments to validate in dependencies"
+msgstr "Tal vurderingar å validere i avhengigheiter"
+
+msgid "Other courses"
+msgstr "Andre kurs"
+
+msgid "Other courses passed"
+msgstr "Andre bestådde kurs"
+
+msgid "Passed"
+msgstr "Bestått"
+
+msgid "Reset"
+msgstr "Nullstill"
+
+msgid "Save"
+msgstr "Lagre"
+
+msgid "Search"
+msgstr "Søk"
+
+msgid "The required number exceeds the selected dependencies."
+msgstr "Det kravde talet overstig dei valde avhengnadene."
+
+msgid "This gradebook has no dependency"
+msgstr "Denne karakterboka har ingen avhengigheit"
+
+msgid "Update successful"
+msgstr "Oppdatering vellykka"
+
+msgid "Users"
+msgstr "Brukere"
+
+msgid "Weight"
+msgstr "Vekt"
+
+msgid "Yes"
+msgstr "ja"
+
+msgid "Special exports"
+msgstr "Spesialeksportar"
+
+msgid "Special create full backup"
+msgstr "Spesial opprett full backup"
+
+msgid "Special let me select items"
+msgstr "Spesial lat meg velje element"
+
+msgid "This is a very heavy operation. Run it outside normal usage hours."
+msgstr "Dette er ein svært tung operasjon. Køyr han utanom normal brukstid."
+
+msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
+msgstr "Dokument som er utkast (ikkje publiserte) er med i eksporten: filnamnet deira endar med (#) før filendinga."
+
+msgid "Selecting a session also includes the base course documents."
+msgstr "Val av ei økt inkluderer òg dokumenta frå basiskurset."
+
+msgid "No documents to export."
+msgstr "Ingen dokument å eksportere."
+
+msgid "Create a backup"
+msgstr "Opprett en sikkerhetskopi"
+
+msgid "Partial score: some answers have not been reviewed yet."
+msgstr "Delvis poengsum: nokre svar er enno ikkje vurderte."
+
+msgid "All answers to this question have a score."
+msgstr "Alle svar på dette spørsmålet har poengsum."
+
+msgid "Attempt ID"
+msgstr "Forsøks-ID"
+
+msgid "Attempt moved to recycle bin"
+msgstr "Forsøk flytta til papirkorga"
+
+msgid "Attempt restored"
+msgstr "Forsøk gjenoppretta"
+
+msgid "Could not load recycle bin"
+msgstr "Kunne ikkje laste papirkorga"
+
+msgid "Could not load the answers to grade"
+msgstr "Kunne ikkje laste svara som skal vurderast"
+
+msgid "Could not restore attempt"
+msgstr "Kunne ikkje gjenopprette forsøket"
+
+msgid "Deleted at"
+msgstr "Sletta den"
+
+msgid "Deleted exercise attempts can be restored with their saved answers."
+msgstr "Sletta øvingsforsøk kan gjenopprettast med dei lagra svara."
+
+msgid "Full review"
+msgstr "Full gjennomgang"
+
+msgid "Grade by question"
+msgstr "Vurder etter spørsmål"
+
+msgid "Hot Potatoes"
+msgstr "Hot Potatoes"
+
+msgid "No answer to this question yet."
+msgstr "Enno ikkje noko svar på dette spørsmålet."
+
+msgid "Not scored yet"
+msgstr "Enno ikkje poengsett"
+
+msgid "Only answers not scored yet"
+msgstr "Berre svar som enno ikkje er poengsette"
+
+msgid "Open the full review to see this answer."
+msgstr "Opne full gjennomgang for å sjå dette svaret."
+
+msgid "Recycle bin"
+msgstr "Papirkorg"
+
+msgid "Restore this exercise attempt?"
+msgstr "Gjenopprette dette øvingsforsøket?"
+
+msgid "Save score"
+msgstr "Lagre poengsum"
+
+msgid "Score saved"
+msgstr "Poengsum lagra"
+
+msgid "Scores saved here only update the answer and the attempt total. Learners are not notified and the attempts stay pending until you validate the full review."
+msgstr "Poengsumar lagra her oppdaterer berre svaret og totalsummen for forsøket. Elevane får ikkje melding, og forsøka blir verande ventande til du stadfestar heile gjennomgangen."
+
+msgid "Submission date"
+msgstr "Innleveringsdato"
+
+msgid "Submitted on"
+msgstr "Levert den"
+
+msgid "This exercise has no question to grade manually."
+msgstr "Denne øvinga har ingen spørsmål som skal rettast manuelt."
+
+msgid "This exercise is locked by gradebook."
+msgstr "Denne øvinga er låst av karakterboka."
+
+msgid "Assign users to URLs from CSV"
+msgstr "Tildel brukarar til lenker frå CSV"
+
+msgid "Remove users from URLs with a CSV file"
+msgstr "Fjern brukarar frå lenker med ei CSV-fil"
+
+msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
+msgstr "Last opp ei CSV-fil med to kolonnar: brukarnamn og url. Kvar url må starte med https:// og slutte med /. Eksisterande tildelingar blir ikkje fjerna."
+
+msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Only existing assignments will be removed."
+msgstr "Last opp ei CSV-fil med to kolonnar: brukarnamn og url. Kvar url må starte med https:// og slutte med /. Berre eksisterande tildelingar blir fjerna."
+
+msgid "Are you sure you want to remove users from URLs in batch?"
+msgstr "Er du sikker på at du vil fjerne brukarar frå URL-ar i batch?"
+
+msgid "Import report"
+msgstr "Importrapport"
+
+msgid "Multiple access URL"
+msgstr "Fleire tilgangs-URL-ar"
+
+msgid "Line %s: empty fields."
+msgstr "Linje %s: tomme felt."
+
+msgid "Line %s: invalid format. Two columns expected."
+msgstr "Linje %s: ugyldig format. To kolonnar venta."
+
+msgid "Line %s: missing username or URL."
+msgstr "Linje %s: manglar brukarnamn eller URL."
+
+msgid "Line %s: no relation found between user and URL."
+msgstr "Linje %s: ingen relasjon funnen mellom brukar og URL."
+
+msgid "Line %s: URL '%s' not found."
+msgstr "Linje %s: URL '%s' ikkje funnen."
+
+msgid "Line %s: user '%s' is already assigned to '%s'."
+msgstr "Linje %s: brukar '%s' er allereie tildelt '%s'."
+
+msgid "Line %s: user '%s' not found."
+msgstr "Linje %s: brukar '%s' ikkje funnen."
+
+msgid "Line %s: user '%s' removed from '%s'."
+msgstr "Linje %s: brukar '%s' fjerna frå '%s'."
+
+msgid "Line %s: user '%s' successfully assigned to '%s'."
+msgstr "Linje %s: brukar '%s' tildelt '%s' med hell."
+
+msgid "Slack"
+msgstr "Slack"
+
+msgid "Slack channel"
+msgstr "Slack-kanal"
+
+msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
+msgstr "Kanal-ID (t.d. C0123456789) for varsel for dette kurset. Lat stå tomt for å bruke plattformkanalen. Inviter Slack-appen til kanalen først."
+
+msgid "this password  is too simple. Use a pass like this"
+msgstr "dette passordet er for enkelt. Bruk eit passord som dette"
+
+msgid "This version will be restored. The current content stays in the history."
+msgstr "Denne versjonen vert gjenoppretta. Det noverande innhaldet blir verande i historikken."
+
+msgid "The content has changed. Reload the page and try again."
+msgstr "Innhaldet har endra seg. Last sida på nytt og prøv igjen."
+
+msgid "Only HTML documents keep versions, from their first change on."
+msgstr "Berre HTML-dokument behald versjonar, frå den første endringa av dei."
+
+msgid "Initial content"
+msgstr "Opphavleg innhald"
+
+msgid "Resources with changes to their title or content. Only the text is kept: dates, settings and the work of the learners are not included."
+msgstr "Ressursar med endringar i tittel eller innhald. Berre teksten vert teken vare på: datoar, innstillingar og arbeidet til elevane er ikkje med."
+
+msgid "Assign courses to URLs from CSV"
+msgstr "Tildel kurs til URL-ar frå CSV"
+
+msgid "Remove courses from URLs with a CSV file"
+msgstr "Fjern kurs frå URL-ar med ei CSV-fil"
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
+msgstr "Last opp ei CSV-fil med to kolonnar: code og url. Kvar url må starte med https:// og slutte med /. Eksisterande tildelingar vert ikkje fjerna."
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Only existing assignments will be removed."
+msgstr "Last opp ei CSV-fil med to kolonnar: code og url. Kvar url må starte med https:// og slutte med /. Berre eksisterande tildelingar vert fjerna."
+
+msgid "Are you sure you want to remove courses from URLs in batch?"
+msgstr "Er du sikker på at du vil fjerne kurs frå URL-ar i batch?"
+
+msgid "Back to course assignment page"
+msgstr "Tilbake til sida for kurstildeling"
+
+msgid "Remove courses"
+msgstr "Fjern kurs"
+
+msgid "Line %s: missing course code or URL."
+msgstr "Linje %s: manglar kurskode eller URL."
+
+msgid "Line %s: course '%s' not found."
+msgstr "Linje %s: kurset '%s' vart ikkje funne."
+
+msgid "Line %s: course '%s' is already assigned to '%s'."
+msgstr "Linje %s: kurset '%s' er allereie tildelt '%s'."
+
+msgid "Line %s: course '%s' successfully assigned to '%s'."
+msgstr "Linje %s: kurset '%s' vart tildelt '%s' med hell."
+
+msgid "Line %s: course '%s' removed from '%s'."
+msgstr "Linje %s: kurset '%s' fjerna frå '%s'."
+
+msgid "Line %s: no relation found between course and URL."
+msgstr "Linje %s: ingen relasjon funnen mellom kurs og URL."
+
+msgid "Number of terms"
+msgstr "Tal på termar"
+
+msgid "Result (edit before import)"
+msgstr "Resultat (rediger før import)"
+
+msgid "Detected terms: %s"
+msgstr "Oppdaga termar: %s"
+
+msgid "Restore default prompt"
+msgstr "Gjenopprett standardprompt"
+
+msgid "Errors"
+msgstr "Feil"
+
+msgid "Terms"
+msgstr "Termar"
+
+msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
+msgstr "Generer ordboksforslag med KI, gå gjennom/rediger resultatet, og importer det deretter til kursordboka."
+
+msgid "Display users' online status"
+msgstr "Vis onlinestatusen til brukarane"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "Kven som kan sjå lista over brukarar som er online. Med «Nei» ser brukarane berre onlinestatusen til vennene og chat-kontaktane sine."
 
 msgid "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest."
 msgstr "Redigering er begrensa til registrerte brukarar. Ver venleg og abonner offisielt på dette kurset frå kurskatalogen først. Du brukar det no som gjest."

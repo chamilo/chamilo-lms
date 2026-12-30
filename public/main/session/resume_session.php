@@ -157,7 +157,9 @@ if ($isMultipleUrl) {
 
 $courseListActions = Display::url(
     Display::getMdiIcon(ActionIcon::ADD, 'ch-tool-icon-gradient', null, 32, get_lang('Add')),
-    "add_courses_to_session.php?page=resume_session.php&id_session=$sessionId",
+    (api_is_platform_admin() || api_is_session_admin())
+        ? "/admin/session-add-courses?id_session=$sessionId"
+        : "add_courses_to_session.php?page=resume_session.php&id_session=$sessionId",
     ['class' => 'inline-flex items-center']
 );
 $courseListActions .= Display::url(
@@ -173,7 +175,7 @@ $courseListToShow .= '<div class="flex items-center gap-3">'.$courseListActions.
 $courseListToShow .= '</div>';
 $courseListToShow .= '<div class="overflow-x-auto">';
 $courseListToShow .= '<table id="session-list-course" class="min-w-full divide-y divide-gray-20 text-sm">';
-$courseListToShow .= '<thead class="bg-gray-10 text-start text-gray-70"><tr>';
+$courseListToShow .= '<thead class="bg-gray-10 text-start text-gray-90"><tr>';
 $courseListToShow .= '<th class="px-4 py-3 font-semibold">'.get_lang('Course title').'</th>';
 $theoreticalTimeEnabled = 'true' === api_get_setting('tracking.display_theoretical_time');
 if ($theoreticalTimeEnabled) {
@@ -186,7 +188,7 @@ $courseListToShow .= '<th class="px-4 py-3 font-semibold text-end">'.get_lang('D
 $courseListToShow .= '</tr></thead><tbody class="divide-y divide-gray-20 bg-white">';
 
 if (0 === $session->getNbrCourses()) {
-    $courseListToShow .= '<tr><td colspan="'.($theoreticalTimeEnabled ? 6 : 5).'" class="px-4 py-10 text-center text-sm text-gray-50">'.get_lang('No course for this session').'</td></tr>';
+    $courseListToShow .= '<tr><td colspan="'.($theoreticalTimeEnabled ? 6 : 5).'" class="px-4 py-10 text-center text-sm text-gray-90">'.get_lang('No course for this session').'</td></tr>';
 } else {
     $count = 0;
     $courses = $session->getCourses();
@@ -313,12 +315,12 @@ if (0 === $session->getNbrCourses()) {
             $theoreticalTime = CourseManager::get_course_extra_field_value('theoretical_time', $courseCode);
             $theoreticalMinutes = is_numeric($theoreticalTime) ? (int) $theoreticalTime : 0;
             $totalTheoreticalTime += $theoreticalMinutes;
-            $courseListToShow .= '<td class="px-4 py-3 align-middle text-gray-70">'
+            $courseListToShow .= '<td class="px-4 py-3 align-middle text-gray-90">'
                 .sprintf('%02d:%02d', intdiv($theoreticalMinutes, 60), $theoreticalMinutes % 60).'</td>';
         }
-        $courseListToShow .= '<td class="px-4 py-3 align-middle text-gray-70">'.($namesOfTutors ? implode('<br>', $namesOfTutors) : get_lang('none')).'</td>';
-        $courseListToShow .= '<td class="px-4 py-3 align-middle text-gray-70">'.api_htmlentities($roomLabel, ENT_QUOTES).'</td>';
-        $courseListToShow .= '<td class="px-4 py-3 align-middle text-gray-70">'.$numberOfUsers.'</td>';
+        $courseListToShow .= '<td class="px-4 py-3 align-middle text-gray-90">'.($namesOfTutors ? implode('<br>', $namesOfTutors) : get_lang('none')).'</td>';
+        $courseListToShow .= '<td class="px-4 py-3 align-middle text-gray-90">'.api_htmlentities($roomLabel, ENT_QUOTES).'</td>';
+        $courseListToShow .= '<td class="px-4 py-3 align-middle text-gray-90">'.$numberOfUsers.'</td>';
         $courseListToShow .= '<td class="px-4 py-3 align-middle"><div class="flex flex-wrap items-center justify-end gap-2">'.$courseActions.'</div></td>';
         $courseListToShow .= '</tr>';
         $count++;
@@ -338,7 +340,9 @@ $courseListToShow .= '</tbody></table></div></div>';
 
 $url = '&nbsp;'.Display::url(
     Display::getMdiIcon(ActionIcon::ADD, 'ch-tool-icon-gradient', null, 32, get_lang('Add')),
-    $codePath."session/add_users_to_session.php?page=resume_session.php&id_session=$sessionId"
+    (api_is_platform_admin() || api_is_session_admin())
+        ? "/admin/session-add-users?id_session=$sessionId"
+        : $codePath."session/add_users_to_session.php?page=resume_session.php&id_session=$sessionId"
 );
 $url .= Display::url(
     Display::getMdiIcon('archive-arrow-up', 'ch-tool-icon-gradient', null, 32, get_lang('Import users')),

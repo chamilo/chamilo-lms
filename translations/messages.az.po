@@ -344,7 +344,7 @@ msgid "Sincerely"
 msgstr "Hörmətlə"
 
 msgid "Formula sample: sqrt( [x] / [y] ) * ( e ^ ( ln(pi) ) )"
-msgstr "Formula nümunəsi: sqrt( [x] / [y] ) * ( e ^ ( ln(pi) ) )"
+msgstr "Formula nümunəsi: sqrt( [x] \/ [y] ) * ( e ^ ( ln(pi) ) )"
 
 msgid "Variable ranges"
 msgstr "Dəyişənlərin aralıqları"
@@ -1267,6 +1267,9 @@ msgstr "Tapşırığı bitirmə düyməsi"
 msgid "Hide question title"
 msgstr "Sualın başlığını gizlət"
 
+msgid "Hide question type"
+msgstr "Sual növünü gizlət"
+
 msgid "Question selection type"
 msgstr "Sual seçiminin növü"
 
@@ -1386,6 +1389,9 @@ msgstr "Aylıq görünüş"
 
 msgid "Weekly"
 msgstr "Həftəlik"
+
+msgid "At once"
+msgstr "Dərhal"
 
 msgid "Daily"
 msgstr "Gündəlik"
@@ -2021,7 +2027,7 @@ msgid ":yes:copyright,, no:no copyright"
 msgstr ":yes:müəllif hüququ var,, no:müəllif hüququ yoxdur"
 
 msgid ":text/plain;iso-8859-1:text/plain;iso-8859-1,, text/plain;utf-8:text/plain;utf-8,, text/html;iso-8859-1:text/html;iso-8859-1,, text/html;utf-8:text/html;utf-8,, inode/directory:Folder,, application/msword:MsWord,, application/octet-stream:Octet stream,, application/pdf:PDF,, application/postscript:PostScript,, application/rtf:RTF,, application/vnd.ms-excel:MsExcel,, application/vnd.ms-powerpoint:MsPowerpoint,, application/xml;iso-8859-1:XML;iso-8859-1,, application/xml;utf-8:XML;utf-8,, application/zip:ZIP"
-msgstr ":text/plain;iso-8859-1:text/plain;iso-8859-1,, text/plain;utf-8:text/plain;utf-8,, text/html;iso-8859-1:text/html;iso-8859-1,, text/html;utf-8:text/html;utf-8,, inode/directory:Qovluq,, application/msword:MsWord,, application/octet-stream:Oktet axını,, application/pdf:PDF,, application/postscript:PostScript,, application/rtf:RTF,, application/vnd.ms-excel:MsExcel,, application/vnd.ms-powerpoint:MsPowerpoint,, application/xml;iso-8859-1:XML;iso-8859-1,, application/xml;utf-8:XML;utf-8,, application/zip:ZIP"
+msgstr ":text\/plain;iso-8859-1:text\/plain;iso-8859-1,, text\/plain;utf-8:text\/plain;utf-8,, text\/html;iso-8859-1:text\/html;iso-8859-1,, text\/html;utf-8:text\/html;utf-8,, inode\/directory:Qovluq,, application\/msword:MsWord,, application\/octet-stream:Oktet axını,, application\/pdf:PDF,, application\/postscript:PostScript,, application\/rtf:RTF,, application\/vnd.ms-excel:MsExcel,, application\/vnd.ms-powerpoint:MsPowerpoint,, application\/xml;iso-8859-1:XML;iso-8859-1,, application\/xml;utf-8:XML;utf-8,, application\/zip:ZIP"
 
 msgid ":exercise:exercise,,      simulation:simulation,,      questionnaire:questionnaire,,      diagram:diagram,,      figure:figure,,      graph:graf,,      index:index,,      slide:slide,,      table:table,,      narrative text:narrative text,,      exam:exam,,      experiment:experiment,,      problem statement:problem statement,,      self assessment:self assessment,,      lecture:lecture"
 msgstr ":exercise:tapşırıq,,      simulation:simulyasiya,,      questionnaire:sorğu anketi,,      diagram:diaqram,,      figure:şəkil,,      graph:qrafik,,      index:göstərici,,      slide:slayd,,      table:cədvəl,,      narrative text:nəqli mətn,,      exam:imtahan,,      experiment:təcrübə,,      problem statement:məsələnin şərti,,      self assessment:özünüqiymətləndirmə,,      lecture:mühazirə"
@@ -3679,6 +3685,9 @@ msgstr "ZIP arxivini aç"
 msgid "Export as SCORM"
 msgstr "SCORM kimi ixrac et"
 
+msgid "Export as SCORM (offline)"
+msgstr "SCORM kimi ixrac et (oflayn)"
+
 msgid "All day"
 msgstr "Bütün gün"
 
@@ -4640,7 +4649,7 @@ msgid "Invalid end date was given."
 msgstr "Yanlış bitmə tarixi verilib."
 
 msgid "(d/m/y h:m)"
-msgstr "(d/m/y h:m)"
+msgstr "(g\/a\/i s:d)"
 
 msgid "Homepage-files are not writable!"
 msgstr "Ana səhifə fayllarına yazmaq mümkün deyil!"
@@ -6390,6 +6399,9 @@ msgstr "Xüsusi tam ehtiyat nüsxə yarat"
 
 msgid "Special let me select items"
 msgstr "Xüsusi element seçiminə icazə ver"
+
+msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
+msgstr "Qaralama (nəşr olunmamış) sənədlər ixracata daxildir: fayl adları uzantıdan əvvəl (#) ilə bitir."
 
 msgid "Allow coaches to edit inside course sessions"
 msgstr "Təlimçilərə kurs sessiyalarında redaktə etməyə icazə ver"
@@ -14380,6 +14392,9 @@ msgstr "Chamilo-nun bütün imkanlarını aktivləşdirmək üçün serveriniz a
 msgid "PHP version"
 msgstr "PHP versiyası"
 
+msgid "PHP server API (how PHP is run by the web server)"
+msgstr "PHP server API (PHP-nin veb server tərəfindən necə işlədilməsi)"
+
 msgid "Support"
 msgstr "Dəstək"
 
@@ -20596,6 +20611,9 @@ msgstr "E-poçtunuzu yoxlayın və təlimatlara əməl edin."
 msgid "Link expired, please try again."
 msgstr "Keçidin müddəti bitib, yenidən cəhd edin."
 
+msgid "This link has expired. Please use the link in the most recent notification email."
+msgstr "Bu keçidin müddəti bitib. Zəhmət olmasa, ən son bildiriş e-poçtundakı keçiddən istifadə edin."
+
 msgid "Instructions for the password change procedure"
 msgstr "Parolun dəyişdirilməsi proseduru üçün təlimatlar"
 
@@ -20660,7 +20678,7 @@ msgid "Input size of box to fill"
 msgstr "Doldurulacaq xananın ölçüsünü daxil et"
 
 msgid "MM dd, yy"
-msgstr "MM dd, yy"
+msgstr "AA gg, ii"
 
 msgid "HH:mm"
 msgstr "HH:mm"
@@ -30121,6 +30139,12 @@ msgstr "Giriş məlumatlarını istifadəçiyə e-poçtla göndər"
 msgid "Course sent to"
 msgstr "Kursun göndərildiyi şəxs"
 
+msgid "Resend invitation"
+msgstr "Dəvəti yenidən göndər"
+
+msgid "Invitation resent to"
+msgstr "Dəvət yenidən göndərildi:"
+
 msgid "An error occurred while sending the course."
 msgstr "Kursu göndərərkən xəta baş verdi."
 
@@ -32964,6 +32988,12 @@ msgstr "Bu dəvəti qəbul etməklə siz sorğu göndərən istifadəçi ilə ə
 
 msgid "Showing %d of approximately %d result(s) for %s."
 msgstr "%d nəticə göstərilir (təxminən %d nəticədən), axtarış: %s."
+
+msgid "%d/%d items match your search."
+msgstr "%d\/%d element axtarışınıza uyğundur."
+
+msgid "Showing %d of %d result(s) for %s."
+msgstr "%s üçün %d nəticədən %d-i göstərilir."
 
 msgid "Showing %d accessible result(s) for %s."
 msgstr "Giriş icazəsi olan %d nəticə göstərilir, axtarış: %s."
@@ -38356,6 +38386,9 @@ msgstr "Sual yaratmaq üçün sual növünü seçin."
 msgid "Click to preview"
 msgstr "Önbaxış üçün kliklə"
 
+msgid "Thresholds need to be set for the question validation to work."
+msgstr "Sualın yoxlanmasının işləməsi üçün həddlər təyin edilməlidir."
+
 msgid "Hide preview"
 msgstr "Önbaxışı gizlət"
 
@@ -41551,8 +41584,29 @@ msgstr "/admin-dashboard/register ünvanından sessiyaları axtararkən və adla
 msgid "JSON configuration for search prefilter fields."
 msgstr "Axtarışın ilkin süzgəc sahələri üçün JSON konfiqurasiyası."
 
-msgid "This records the migrations your database already carries, and leaves the newer ones pending so the update can execute them. Your data is not modified."
-msgstr "Bu əməliyyat verilənlər bazanızda artıq mövcud olan miqrasiyaları qeydə alır və yeniləmənin icra edə bilməsi üçün daha yeni miqrasiyaları gözləmədə saxlayır. Məlumatlarınız dəyişdirilmir."
+msgid "Fill in the migration history"
+msgstr "Miqrasiya tarixçəsini doldurun"
+
+msgid "Fill in the history"
+msgstr "Tarixçəni doldurun"
+
+msgid "Doctrine, which runs the updates of Chamilo, needs a record in the version table for every migration applied to the database. Chamilo 2.0 and 3.0.0 created the database without these records, so the next update would try to apply every migration again over your current database."
+msgstr "Chamilo yeniləmələrini icra edən Doctrine, verilənlər bazasına tətbiq olunmuş hər miqrasiya üçün version cədvəlində qeyd tələb edir. Chamilo 2.0 və 3.0.0 verilənlər bazasını bu qeydlər olmadan yaratdı, ona görə növbəti yeniləmə hər miqrasiyanı cari verilənlər bazanız üzərində yenidən tətbiq etməyə çalışardı."
+
+msgid "Your database structure already includes the changes of %s migrations."
+msgstr "Verilənlər bazası strukturunuz artıq %s miqrasiyanın dəyişikliklərini ehtiva edir."
+
+msgid "The changes of %s newer migrations are not applied yet."
+msgstr "%s daha yeni miqrasiyanın dəyişiklikləri hələ tətbiq olunmayıb."
+
+msgid "This action adds the %s missing records to the version table. These migrations are not executed again, and your data is not modified."
+msgstr "Bu əməliyyat version cədvəlinə çatışmayan %s qeydi əlavə edir. Bu miqrasiyalar yenidən icra olunmur və məlumatlarınız dəyişdirilmir."
+
+msgid "After this action, the update applies only the %s pending migrations."
+msgstr "Bu əməliyyatdan sonra yeniləmə yalnız gözləyən %s miqrasiyanı tətbiq edir."
+
+msgid "After this action, your platform is up to date, and future updates work normally."
+msgstr "Bu əməliyyatdan sonra platformanız aktualdır və gələcək yeniləmələr normal işləyir."
 
 msgid "%s migrations recorded. Your platform can now be updated normally."
 msgstr "%s miqrasiya qeydə alındı. Platformanız artıq normal qaydada yenilənə bilər."
@@ -41560,11 +41614,23 @@ msgstr "%s miqrasiya qeydə alındı. Platformanız artıq normal qaydada yenil�
 msgid "%s migrations recorded, and %s are still pending. Run the update to execute them."
 msgstr "%s miqrasiya qeydə alındı və %s miqrasiya hələ gözləmədədir. Onları icra etmək üçün yeniləməni başladın."
 
-msgid "No migration history: click to fix (or updates might break)"
-msgstr "Miqrasiya tarixçəsi yoxdur: düzəltmək üçün basın (əks halda yeniləmələr pozula bilər)"
+msgid "Migration history is empty: fill in the missing records"
+msgstr "Miqrasiya tarixçəsi boşdur: çatışmayan qeydləri doldurun"
+
+msgid "Migration history is inconsistent: %s. Review it before you run the update"
+msgstr "Miqrasiya tarixçəsi uyğunsuzdur: %s. Yeniləməni işə salmazdan əvvəl onu yoxlayın"
+
+msgid "%s migrations older than the last executed one are not recorded"
+msgstr "Son icra olunmuşdan köhnə %s miqrasiya qeydə alınmayıb"
+
+msgid "%s records match no migration of this version"
+msgstr "%s qeyd bu versiyanın heç bir miqrasiyasına uyğun gəlmir"
 
 msgid "Migration history is recorded"
 msgstr "Miqrasiya tarixçəsi qeydə alınıb"
+
+msgid "%s migrations pending: execute them from the command line"
+msgstr "%s miqrasiya gözləyir: onları əmr sətirindən icra edin"
 
 msgid "%s is present in the project root: delete it to close the upgrade endpoints"
 msgstr "Layihənin kök qovluğunda %s mövcuddur: versiya yeniləməsinin son nöqtələrini bağlamaq üçün onu silin"
@@ -43181,6 +43247,4134 @@ msgstr "kurs"
 msgid "You have been enrolled in %s"
 msgstr "Siz %s-də qeydiyyatdan keçmisiniz"
 
+msgid "Delete CMS pages"
+msgstr "CMS səhifələrini sil"
+
+msgid "The following page will be deleted:"
+msgstr "Aşağıdakı səhifə silinəcək:"
+
+msgid "Pages in different languages are not automatically linked. Select only related pages."
+msgstr "Müxtəlif dillərdəki səhifələr avtomatik əlaqələndirilmir. Yalnız əlaqəli səhifələri seçin."
+
+msgid "Select additional pages from other languages"
+msgstr "Digər dillərdən əlavə səhifələr seçin"
+
+msgid "No other language pages were found in this category."
+msgstr "Bu kateqoriyada digər dil səhifələri tapılmadı."
+
+msgid "Other language pages could not be loaded. You can still delete only the current page."
+msgstr "Digər dil səhifələri yüklənə bilmədi. Yenə də yalnız cari səhifəni silə bilərsiniz."
+
+msgid "Selected pages to delete:"
+msgstr "Silinəcək seçilmiş səhifələr:"
+
+msgid "Delete selected pages"
+msgstr "Seçilmiş səhifələri sil"
+
+msgid "The following pages will be deleted:"
+msgstr "Aşağıdakı səhifələr silinəcək:"
+
+msgid "A maximum of 100 pages can be deleted at once."
+msgstr "Birdəfəyə maksimum 100 səhifə silinə bilər."
+
+msgid "Chart color palette"
+msgstr "Diaqram rəng palitrası"
+
+msgid "Upload a .color file to customize chart colors in the current visual theme."
+msgstr "Cari vizual mövzuda diaqram rənglərini fərdiləşdirmək üçün .color faylı yükləyin."
+
+msgid "One color per line: R,G,B,Alpha (RGB 0-255, Alpha 0-100; maximum 256 colors)."
+msgstr "Hər sətirdə bir rəng: R,G,B,Alpha (RGB 0-255, Alpha 0-100; maksimum 256 rəng)."
+
+msgid "Custom chart palette"
+msgstr "Fərdi diaqram palitrası"
+
+msgid "Default chart palette"
+msgstr "Standart diaqram palitrası"
+
+msgid "Upload chart palette"
+msgstr "Diaqram palitrasını yüklə"
+
+msgid "Restore default palette"
+msgstr "Standart palitranı bərpa et"
+
+msgid "Remove chart palette"
+msgstr "Diaqram palitrasını sil"
+
+msgid "Restore the default chart palette for this theme?"
+msgstr "Bu mövzu üçün standart diaqram palitrası bərpa edilsin?"
+
+msgid "Chart palette uploaded"
+msgstr "Diaqram palitrası yükləndi"
+
+msgid "Default chart palette restored"
+msgstr "Standart diaqram palitrası bərpa edildi"
+
+msgid "Select a .color file smaller than 16 KB."
+msgstr "16 KB-dan kiçik .color faylı seçin."
+
+msgid "The active visual theme has no assets directory. Install its theme files or select another theme to upload a chart palette."
+msgstr "Aktiv vizual mövzunun assets qovluğu yoxdur. Diaqram palitrası yükləmək üçün mövzu fayllarını quraşdırın və ya başqa mövzu seçin."
+
+msgid "Selecting a color theme only previews its colors. Click 'Select as current theme' to activate it."
+msgstr "Rəng mövzusu seçmək yalnız rənglərin önizləməsini göstərir. Aktivləşdirmək üçün «Cari mövzu kimi seç» düyməsinə klikləyin."
+
+msgid "Chart palettes and logos belong to the active visual theme, not the previewed color theme."
+msgstr "Diaqram palitraları və loqolar aktiv vizual mövzuya aiddir, önizlənən rəng mövzusuna deyil."
+
+msgid "Color theme (preview)"
+msgstr "Rəng mövzusu (önizləmə)"
+
+msgid "The themes storage is not writable. Check its file permissions before saving."
+msgstr "Mövzular saxlama yeri yazıla bilən deyil. Saxlamazdan əvvəl fayl icazələrini yoxlayın."
+
+msgid "The recording will be saved with the correction."
+msgstr "Yazı düzəlişlə birlikdə saxlanılacaq."
+
+msgid "Create linked exercise"
+msgstr "Əlaqəli tapşırıq yarat"
+
+msgid "Questions will be shared between both exercises. Editing a shared question affects both exercises. Continue?"
+msgstr "Suallar hər iki tapşırıq arasında paylaşılacaq. Paylaşılan sualın redaktəsi hər iki tapşırığa təsir edir. Davam edilsin?"
+
+msgid "Linked exercise created"
+msgstr "Əlaqəli tapşırıq yaradıldı"
+
+msgid "My Files: total storage quota per user (MB)"
+msgstr "Fayllarım: istifadəçi üzrə ümumi yaddaş kvotası (MB)"
+
+msgid "Maximum total size in MB of personal files owned by each user. 0 means unlimited. This does not affect course quotas or BuyCourses benefits."
+msgstr "Hər istifadəçiyə məxsus şəxsi faylların MB ilə maksimum ümumi ölçüsü. 0 limitsiz deməkdir. Bu, kurs kvotalarına və ya BuyCourses üstünlüklərinə təsir etmir."
+
+msgid "Dropbox: total storage quota per user (MB)"
+msgstr "Dropbox: istifadəçi üzrə ümumi yaddaş kvotası (MB)"
+
+msgid "Maximum combined size of files uploaded by one user across courses. 0 means unlimited. Recipients do not incur a second charge."
+msgstr "Bir istifadəçinin kurslar üzrə yüklədiyi faylların maksimum birgə ölçüsü. 0 limitsiz deməkdir. Alıcılar ikinci dəfə yüklənməmiş sayılmır."
+
+msgid "Dropbox: total storage quota per course (MB)"
+msgstr "Dropbox: kurs üzrə ümumi yaddaş kvotası (MB)"
+
+msgid "Maximum combined size of Dropbox files for one course, including sessions. 0 means unlimited. Separate from the Documents course quota."
+msgstr "Bir kurs üçün Dropbox fayllarının (sessiyalar daxil olmaqla) maksimum birgə ölçüsü. 0 limitsiz deməkdir. Sənədlər kurs kvotasından ayrıdır."
+
+msgid "Dropbox storage quotas are enabled. Please upload files from the new Dropbox interface."
+msgstr "Dropbox yaddaş kvotaları aktivdir. Zəhmət olmasa faylları yeni Dropbox interfeysindən yükləyin."
+
+msgid "Your Dropbox storage quota has been reached. Delete some sent files or contact an administrator to increase the limit."
+msgstr "Dropbox yaddaş kvotanız dolub. Bəzi göndərilmiş faylları silin və ya limiti artırmaq üçün administratorla əlaqə saxlayın."
+
+msgid "The Dropbox storage quota for this course has been reached. Delete some sent files or contact a teacher or administrator."
+msgstr "Bu kurs üçün Dropbox yaddaş kvotası dolub. Bəzi göndərilmiş faylları silin və ya müəllim və ya administratorla əlaqə saxlayın."
+
+msgid "This file exceeds the maximum size allowed for Dropbox. Choose a smaller file."
+msgstr "Bu fayl Dropbox üçün icazə verilən maksimum ölçünü aşır. Daha kiçik fayl seçin."
+
+msgid "Show maximum score per question during the test"
+msgstr "Test zamanı hər sual üzrə maksimum balı göstər"
+
+msgid "Expired certificates"
+msgstr "Müddəti bitmiş sertifikatlar"
+
+msgid "Disable account"
+msgstr "Hesabı deaktiv et"
+
+msgid "Disable selected accounts"
+msgstr "Seçilmiş hesabları deaktiv et"
+
+msgid "Are you sure you want to disable the selected accounts?"
+msgstr "Seçilmiş hesabları deaktiv etmək istədiyinizə əminsiniz?"
+
+msgid "Disabled users cannot sign in until an administrator reactivates their account."
+msgstr "Deaktiv edilmiş istifadəçilər administrator hesabı yenidən aktivləşdirənə qədər daxil ola bilməz."
+
+msgid "SVG only (maximum 256 KB)"
+msgstr "Yalnız SVG (maksimum 256 KB)"
+
+msgid "The web updater must temporarily write to the whole Chamilo installation at %s to replace application code. Grant the web server write access only for the update, then restore restricted ownership and permissions. Do not use chmod 777."
+msgstr "Veb yeniləyici tətbiq kodunu əvəz etmək üçün müvəqqəti olaraq bütün Chamilo quraşdırmasına %s ünvanında yazmalıdır. Yalnız yeniləmə üçün veb serverə yazma icazəsi verin, sonra məhdud sahiblik və icazələri bərpa edin. chmod 777 istifadə etməyin."
+
+msgid "Example Linux command (review before running): %s"
+msgstr "Nümunə Linux əmri (işə salmazdan əvvəl yoxlayın): %s"
+
+msgid "Composer dependencies have changed or vendor/autoload.php is missing. The web updater deliberately preserves vendor/ and cannot finish this update without matching PHP dependencies. Deploy them separately as the deployment owner; do not run Composer as the web server user."
+msgstr "Composer asılılıqları dəyişib və ya vendor/autoload.php yoxdur. Veb yeniləyici qəsdən vendor/ qovluğunu saxlayır və uyğun PHP asılılıqları olmadan bu yeniləməni bitirə bilməz. Onları yerləşdirmə sahibi kimi ayrıca yerləşdirin; Composer-i veb server istifadəçisi kimi işə salmayın."
+
+msgid "The staged update does not contain compiled frontend entrypoints. Use a release package with public/build assets; Yarn is not required on a correctly packaged production server."
+msgstr "Hazırlanmış yeniləmədə tərtib olunmuş frontend giriş nöqtələri yoxdur. public/build aktivləri olan buraxılış paketindən istifadə edin; düzgün paketlənmiş istehsal serverində Yarn tələb olunmur."
+
+msgid "The update package requires additional deployment steps before the installation can be considered complete. Review the warnings and install a complete release package."
+msgstr "Yeniləmə paketi quraşdırmanın tamamlanmış hesab edilməsi üçün əlavə yerləşdirmə addımları tələb edir. Xəbərdarlıqları nəzərdən keçirin və tam buraxılış paketini quraşdırın."
+
+msgid "The PHP CLI used by the web updater is missing the mbstring extension (mb_ord, mb_strlen or mb_detect_encoding). Install or enable mbstring for the CLI PHP version, check php --ini and php -m, then retry cache:clear."
+msgstr "Veb yeniləyicinin istifadə etdiyi PHP CLI-də mbstring genişlənməsi yoxdur (mb_ord, mb_strlen və ya mb_detect_encoding). CLI PHP versiyası üçün mbstring-i quraşdırın və ya aktivləşdirin, php --ini və php -m yoxlayın, sonra cache:clear-i yenidən cəhd edin."
+
+msgid "Temporary update permissions"
+msgstr "Müvəqqəti yeniləmə icazələri"
+
+msgid "The web server must temporarily write to the Chamilo code to apply this update. Review the actual installation path and account before running commands. Never use chmod 777."
+msgstr "Veb server bu yeniləməni tətbiq etmək üçün müvəqqəti olaraq Chamilo koduna yazmalıdır. Əmrləri işə salmazdan əvvəl faktiki quraşdırma yolunu və hesabı nəzərdən keçirin. Heç vaxt chmod 777 istifadə etməyin."
+
+msgid "Restore permissions after the update"
+msgstr "Yeniləmədən sonra icazələri bərpa edin"
+
+msgid "These commands use the original root and var directory owners captured at the first apply-plan check. They are examples only: do not run recursive ownership changes on installations with mixed file ownership. Restore ACLs and file modes separately if necessary."
+msgstr "Bu əmrlər ilk apply-plan yoxlamasında qeydə alınmış orijinal root və var kataloqu sahiblərindən istifadə edir. Onlar yalnız nümunədir: qarışıq fayl sahibliyi olan quraşdırmalarda rekursiv sahiblik dəyişiklikləri etməyin. Lazım gələrsə, ACL-ləri və fayl rejimlərini ayrıca bərpa edin."
+
+msgid "The original ownership snapshot could not be saved. Record ownership manually before changing permissions."
+msgstr "Orijinal sahiblik anlıq görüntüsü saxlanıla bilmədi. İcazələri dəyişməzdən əvvəl sahibliyi əl ilə qeyd edin."
+
+msgid "Only use these example commands if the installation originally had uniform ownership. Restore any mixed ownership or ACLs from your own backup."
+msgstr "Bu nümunə əmrlərindən yalnız quraşdırmanın əvvəlcə vahid sahibliyi olduqda istifadə edin. Hər hansı qarışıq sahibliyi və ya ACL-ləri öz ehtiyat nüsxənizdən bərpa edin."
+
+msgid "Database migrations can modify the database. Select them only after confirming backups and permissions."
+msgstr "Verilənlər bazası miqrasiyaları verilənlər bazasını dəyişə bilər. Onları yalnız ehtiyat nüsxələri və icazələri təsdiq etdikdən sonra seçin."
+
+msgid "These commands can modify the cache or the database. Confirm backups before continuing."
+msgstr "Bu əmrlər keşi və ya verilənlər bazasını dəyişə bilər. Davam etməzdən əvvəl ehtiyat nüsxələri təsdiq edin."
+
+msgid "I understand that database migrations can modify the database."
+msgstr "Verilənlər bazası miqrasiyalarının verilənlər bazasını dəyişə biləcəyini başa düşürəm."
+
+msgid "Post-apply actions are blocked because the release package readiness checks failed. Resolve those errors and review post-apply checks again."
+msgstr "Buraxılış paketinin hazırlıq yoxlamaları uğursuz olduğu üçün tətbiqdən sonrakı əməliyyatlar bloklanıb. Həmin xətaları həll edin və tətbiqdən sonrakı yoxlamaları yenidən nəzərdən keçirin."
+
+msgid "The import finished, but some content could not be restored: %s"
+msgstr "İdxal bitdi, lakin bəzi məzmun bərpa edilə bilmədi: %s"
+
+msgid "SCORM learning paths were not imported. To import them, enable SCORM import within course import in the learning path settings."
+msgstr "SCORM öyrənmə yolları idxal edilmədi. Onları idxal etmək üçün öyrənmə yolu parametrlərində kurs idxalı daxilində SCORM idxalını aktivləşdirin."
+
+msgid "Number of users by language"
+msgstr "Dilə görə istifadəçi sayı"
+
+msgid "All languages"
+msgstr "Bütün dillər"
+
+msgid "Select a ZIP file smaller than 10 MB."
+msgstr "10 MB-dan kiçik ZIP faylı seçin."
+
+msgid "Color theme imported"
+msgstr "Rəng teması idxal edildi"
+
+msgid "Theme renamed"
+msgstr "Tema yenidən adlandırıldı"
+
+msgid "Delete color theme"
+msgstr "Rəng temasını sil"
+
+msgid "Delete this theme permanently? This is only possible when it is not in use."
+msgstr "Bu temani həmişəlik silmək istəyirsiniz? Bu, yalnız istifadədə olmadıqda mümkündür."
+
+msgid "Theme deleted"
+msgstr "Tema silindi"
+
+msgid "Import color theme ZIP"
+msgstr "Rəng teması ZIP-ini idxal et"
+
+msgid "New theme name"
+msgstr "Yeni tema adı"
+
+msgid "Import theme ZIP"
+msgstr "Tema ZIP-ini idxal et"
+
+msgid "Export theme ZIP"
+msgstr "Tema ZIP-ini ixrac et"
+
+msgid "Rename theme"
+msgstr "Temanı yenidən adlandır"
+
+msgid "Delete theme"
+msgstr "Temanı sil"
+
+msgid "Certificates whose validity period has ended."
+msgstr "Etibarlılıq müddəti bitmiş sertifikatlar."
+
+msgid "External ID"
+msgstr "Xarici ID"
+
+msgid "Generate TXT"
+msgstr "TXT yarat"
+
+msgid "Generate XLSX"
+msgstr "XLSX yarat"
+
+msgid "Allow inviting non-friends to social groups"
+msgstr "Dost olmayanları sosial qruplara dəvət etməyə icazə ver"
+
+msgid "By default (off), the admin or moderator of a social group can only invite their own friends to it. Enable this to let them invite any user of the platform."
+msgstr "Standart olaraq (söndürülüb), sosial qrupun admini və ya moderatoru yalnız öz dostlarını dəvət edə bilər. Platformanın istənilən istifadəçisini dəvət etmələrinə icazə vermək üçün bunu aktivləşdirin."
+
+msgid "Some of the selected users cannot be invited and were skipped"
+msgstr "Seçilmiş istifadəçilərdən bəziləri dəvət edilə bilmədi və buraxıldı"
+
+msgid "Your first message in this thread must contain at least %d words (currently %d)."
+msgstr "Bu mövzudakı ilk mesajınız ən azı %d sözdən ibarət olmalıdır (hazırda %d)."
+
+msgid "Your next messages in this thread must contain at least %d words (currently %d)."
+msgstr "Bu mövzudakı növbəti mesajlarınız ən azı %d sözdən ibarət olmalıdır (hazırda %d)."
+
+msgid "Share of the thread's posts"
+msgstr "Mövzu yazılarının payı"
+
+msgid "AI course analyzer is disabled for this course."
+msgstr "AI kurs analizatoru bu kurs üçün deaktiv edilib."
+
+msgid "AI-assisted skills mapping"
+msgstr "AI dəstəkli bacarıq xəritələşdirməsi"
+
+msgid "Add selected skills to referential and Gradebook"
+msgstr "Seçilmiş bacarıqları referensiala və Gradebook-a əlavə et"
+
+msgid "Analyzing course, please wait…"
+msgstr "Kurs təhlil edilir, zəhmət olmasa gözləyin…"
+
+msgid "Back to AI course analyzer"
+msgstr "AI kurs analizatoruna qayıt"
+
+msgid "Course content and existing skills may be sent to an external AI provider. Only continue if sharing is authorized."
+msgstr "Kurs məzmunu və mövcud bacarıqlar xarici AI təminatçısına göndərilə bilər. Yalnız paylaşım icazəli olduqda davam edin."
+
+msgid "Criteria"
+msgstr "Meyarlar"
+
+msgid "Existing skill"
+msgstr "Mövcud bacarıq"
+
+msgid "Match course content with existing skills or propose new skills for administrator approval."
+msgstr "Kurs məzmununu mövcud bacarıqlarla uyğunlaşdırın və ya administrator təsdiqi üçün yeni bacarıqlar təklif edin."
+
+msgid "New skill"
+msgstr "Yeni bacarıq"
+
+msgid "Only a platform administrator can create new skills."
+msgstr "Yalnız platforma administratoru yeni bacarıqlar yarada bilər."
+
+msgid "Parent skill"
+msgstr "Ana bacarıq"
+
+msgid "Review all suggestions before adding skills. AI suggestions never change the referential automatically."
+msgstr "Bacarıqlar əlavə etməzdən əvvəl bütün təklifləri nəzərdən keçirin. Süni intellekt təklifləri referansı avtomatik dəyişdirmir."
+
+msgid "Review suggested skills"
+msgstr "Təklif olunan bacarıqlara baxın"
+
+msgid "Suggest skills for this course"
+msgstr "Bu kurs üçün bacarıqlar təklif edin"
+
+msgid "The selected session is used for analysis. Approved skills are attached to the main course Gradebook."
+msgstr "Seçilmiş sessiya təhlil üçün istifadə olunur. Təsdiqlənmiş bacarıqlar əsas kursun Qiymət jurnalına əlavə olunur."
+
+msgid "You can review suggestions, but you do not have permission to assign skills to Gradebook."
+msgstr "Təklifləri nəzərdən keçirə bilərsiniz, lakin bacarıqları Qiymət jurnalına təyin etmək icazəniz yoxdur."
+
+msgid "Invalid JSON syntax"
+msgstr "Yanlış JSON sintaksisi"
+
+msgid "Conversations"
+msgstr "Söhbətlər"
+
+msgid "Published and archived trees are read-only. To make changes, duplicate the tree, edit the new draft, and publish it. Publishing a new tree automatically archives the previously published tree for the same portal."
+msgstr "Dərc edilmiş və arxivləşdirilmiş ağaclar yalnız oxuna bilər. Dəyişiklik etmək üçün ağacı təkrarlayın, yeni qaralamada redaktə edin və dərc edin. Yeni ağacın dərc edilməsi eyni portal üçün əvvəl dərc edilmiş ağacı avtomatik arxivləşdirir."
+
+msgid "Use View conversations on any tree to review its conversation logs, even when the count is zero."
+msgstr "Say sıfır olsa belə, söhbət jurnallarını nəzərdən keçirmək üçün istənilən ağacda Söhbətlərə bax seçimindən istifadə edin."
+
+msgid "Download an example file, edit its questions and options, then import it. The examples work without an existing ticket project; add ticket escalation after importing if needed."
+msgstr "Nümunə faylı endirin, suallarını və seçimlərini redaktə edin, sonra idxal edin. Nümunələr mövcud bilet layihəsi olmadan işləyir; lazım gələrsə, idxaldan sonra bilet eskalasiyası əlavə edin."
+
+msgid "Download JSON example"
+msgstr "JSON nümunəsini endir"
+
+msgid "Download CSV example"
+msgstr "CSV nümunəsini endir"
+
+msgid "Page backgrounds"
+msgstr "Səhifə fonları"
+
+msgid "Images shown at the bottom of some pages, repeated horizontally. Upload a PNG, JPEG or WebP image (2 MB maximum) to replace one, or hide it."
+msgstr "Bəzi səhifələrin aşağısında üfüqi təkrarlanan şəkillər. Birini əvəz etmək və ya gizlətmək üçün PNG, JPEG və ya WebP şəkil yükləyin (maksimum 2 MB)."
+
+msgid "Uploaded image"
+msgstr "Yüklənmiş şəkil"
+
+msgid "Image of the theme"
+msgstr "Mövzunun şəkli"
+
+msgid "Restore the image of the theme"
+msgstr "Mövzunun şəklini bərpa et"
+
+msgid "Select a PNG, JPEG or WebP image smaller than 2 MB."
+msgstr "2 MB-dan kiçik PNG, JPEG və ya WebP şəkil seçin."
+
+msgid "Delete the uploaded image and restore the image of the theme?"
+msgstr "Yüklənmiş şəkli silib mövzunun şəklini bərpa edək?"
+
+msgid "Theme image restored"
+msgstr "Mövzu şəkli bərpa edildi"
+
+msgid "Login page (visitors who are not signed in)"
+msgstr "Giriş səhifəsi (daxil olmamış ziyarətçilər)"
+
+msgid "Interface of signed-in users"
+msgstr "Daxil olmuş istifadəçilərin interfeysi"
+
+msgid "Too many results. Please refine your search."
+msgstr "Nəticə çoxdur. Axtarışınızı dəqiqləşdirin."
+
+msgid "Password fortress: visual preview"
+msgstr "Parol qalası: vizual önbaxış"
+
+msgid "Try an example password to explore the visual indicator. Do not enter a real password here."
+msgstr "Vizual göstəricini kəşf etmək üçün nümunə parol yoxlayın. Buraya real parol daxil etməyin."
+
+msgid "Example password"
+msgstr "Nümunə parol"
+
+msgid "Show or hide example password"
+msgstr "Nümunə parolu göstər və ya gizlət"
+
+msgid "Illustration only. Passwords are not submitted or stored, and the existing security rules still apply."
+msgstr "Yalnız illüstrasiya. Parollar göndərilmir və saxlanılmır; mövcud təhlükəsizlik qaydaları hələ də tətbiq olunur."
+
+msgid "Illustration only. The configured password policy is enforced by the existing form validation."
+msgstr "Yalnız illüstrasiya. Konfiqurasiya edilmiş parol siyasəti mövcud forma yoxlaması ilə tətbiq olunur."
+
+msgid "Unprotected"
+msgstr "Qorunmayan"
+
+msgid "Fence"
+msgstr "Hasar"
+
+msgid "Palisade"
+msgstr "Palisa"
+
+msgid "Stone walls"
+msgstr "Daş divarlar"
+
+msgid "Castle"
+msgstr "Qala"
+
+msgid "Fortified castle"
+msgstr "Möhkəmləndirilmiş qala"
+
+msgid "Visual guide only"
+msgstr "Yalnız vizual bələdçi"
+
+msgid "Treasure stolen"
+msgstr "Xəzinə oğurlandı"
+
+msgid "Attack blocked"
+msgstr "Hücum bloklandı"
+
+msgid "Automation"
+msgstr "Avtomatlaşdırma"
+
+msgid "Configure actions to run when the course opens or closes."
+msgstr "Kurs açıldıqda və ya bağlandıqda işləyəcək əməliyyatları konfiqurasiya edin."
+
+msgid "Course opens now"
+msgstr "Kurs indi açılır"
+
+msgid "Course ends now"
+msgstr "Kurs indi bitir"
+
+msgid "Add action"
+msgstr "Əməliyyat əlavə et"
+
+msgid "Configured actions"
+msgstr "Konfiqurasiya edilmiş əməliyyatlar"
+
+msgid "No actions configured"
+msgstr "Heç bir əməliyyat konfiqurasiya edilməyib"
+
+msgid "Make content visible"
+msgstr "Məzmunu görünən et"
+
+msgid "Make content invisible"
+msgstr "Məzmunu görünməz et"
+
+msgid "Send survey invitation"
+msgstr "Sorğu dəvəti göndər"
+
+msgid "Send certificates to students"
+msgstr "Tələbələrə sertifikatlar göndər"
+
+msgid "Change course visibility"
+msgstr "Kursun görünürlüyünü dəyiş"
+
+msgid "Execute the configured course actions now? Completed actions will not run again."
+msgstr "Konfiqurasiya olunmuş kurs əməliyyatları indi icra edilsin? Tamamlanmış əməliyyatlar yenidən işləməyəcək."
+
+msgid "Unable to load automation"
+msgstr "Avtomatlaşdırmanı yükləmək mümkün olmadı"
+
+msgid "Automation action failed"
+msgstr "Avtomatlaşdırma əməliyyatı uğursuz oldu"
+
+msgid "pending"
+msgstr "gözləyir"
+
+msgid "running"
+msgstr "işləyir"
+
+msgid "success"
+msgstr "uğurlu"
+
+msgid "This action is already configured."
+msgstr "Bu əməliyyat artıq konfiqurasiya olunub."
+
+msgid "Personality survey"
+msgstr "Şəxsiyyət sorğusu"
+
+msgid "Personality surveys use preference categories and do not generate grades."
+msgstr "Şəxsiyyət sorğuları üstünlük kateqoriyalarından istifadə edir və qiymət yaratmır."
+
+msgid "Personality categories"
+msgstr "Şəxsiyyət kateqoriyaları"
+
+msgid "Define preference categories before adding personality questions. Each answer option must belong to a category."
+msgstr "Şəxsiyyət sualları əlavə etməzdən əvvəl üstünlük kateqoriyalarını müəyyən edin. Hər cavab variantı bir kateqoriyaya aid olmalıdır."
+
+msgid "Personality category"
+msgstr "Şəxsiyyət kateqoriyası"
+
+msgid "Select a personality category for every answer option. The survey will display a preference profile, not a grade."
+msgstr "Hər cavab variantı üçün şəxsiyyət kateqoriyası seçin. Sorğu qiymət deyil, üstünlük profili göstərəcək."
+
+msgid "Every personality option must have a valid category."
+msgstr "Hər şəxsiyyət variantının etibarlı kateqoriyası olmalıdır."
+
+msgid "Could not add category"
+msgstr "Kateqoriya əlavə etmək mümkün olmadı"
+
+msgid "Category choice"
+msgstr "Kateqoriya seçimi"
+
+msgid "Most / least agreement"
+msgstr "Ən çox / ən az razılıq"
+
+msgid "Agreement scale"
+msgstr "Razılıq şkalası"
+
+msgid "Preference ranking"
+msgstr "Üstünlük sıralaması"
+
+msgid "Survey type"
+msgstr "Sorğu növü"
+
+msgid "Preference scores are descriptive, not grades or a clinical assessment."
+msgstr "Üstünlük balları təsviri xarakter daşıyır; qiymət və ya klinik qiymətləndirmə deyil."
+
+msgid "Preference score"
+msgstr "Üstünlük balı"
+
+msgid "Your personality profile"
+msgstr "Sizin şəxsiyyət profiliniz"
+
+msgid "Personality profile — all learners"
+msgstr "Şəxsiyyət profili — bütün öyrənənlər"
+
+msgid "Most like me"
+msgstr "Mənə ən çox oxşar"
+
+msgid "Least like me"
+msgstr "Mənə ən az oxşar"
+
+msgid "Use the arrows to rank these options from most to least preferred."
+msgstr "Bu variantları ən çoxdan ən aza üstünlük sırasına qoymaq üçün oxlardan istifadə edin."
+
+msgid "Select rating"
+msgstr "Reytinq seçin"
+
+msgid "Download configuration for debugging"
+msgstr "Sazlama üçün konfiqurasiyanı endir"
+
+msgid "The download excludes confidential values. Review the file before sharing it."
+msgstr "Endirmə məxfi dəyərləri daxil etmir. Paylaşmazdan əvvəl faylı yoxlayın."
+
+msgid "The selected file is empty."
+msgstr "Seçilmiş fayl boşdur."
+
+msgid "ZIP uploads are unavailable on this server."
+msgstr "Bu serverdə ZIP yükləmələri əlçatan deyil."
+
+msgid "The selected ZIP file is invalid."
+msgstr "Seçilmiş ZIP faylı etibarsızdır."
+
+msgid "The selected ZIP file contains no non-empty files."
+msgstr "Seçilmiş ZIP faylında boş olmayan fayl yoxdur."
+
+msgid "Teachers can use JavaScript in WYSIWYG editors"
+msgstr "Müəllimlər WYSIWYG redaktorlarında JavaScript istifadə edə bilər"
+
+msgid "When disabled, apply the teacher HTMLPurifier profile to content that was explicitly marked as trusted teacher HTML. Scripts and unsafe HTML attributes are removed from those paths. This is a global setting for all access URLs."
+msgstr "Deaktiv edildikdə, etibarlı müəllim HTML-i kimi açıq şəkildə işarələnmiş məzmuna müəllim HTMLPurifier profili tətbiq olunur. Skriptlər və təhlükəsiz olmayan HTML atributları həmin yollardan silinir. Bu, bütün giriş URL-ləri üçün qlobal ayardır."
+
+msgid "Already attempted"
+msgstr "Artıq cəhd edilib"
+
+msgid "Show learners the time spent in the course"
+msgstr "Öyrənənlərə kursda sərf olunan vaxtı göstər"
+
+msgid "Time spent clock can be changed by course"
+msgstr "Sərf olunan vaxt saatı kurs üzrə dəyişdirilə bilər"
+
+msgid "Display, on every page of a course including the learning paths, a clock showing learners the total time they have spent in the course, as counted by the course tracking. It keeps running while the learner is active and stops after the maximum inactivity time considered by the tracking."
+msgstr "Kursun hər səhifəsində, o cümlədən öyrənmə yollarında, kurs izləməsi ilə hesablanan, öyrənənin kursda sərf etdiyi ümumi vaxtı göstərən saat göstərin. Öyrənən aktiv olduqda işləməyə davam edir və izləmənin nəzərə aldığı maksimum hərəkətsizlik müddətindən sonra dayanır."
+
+msgid "When enabled, teachers can choose in the course settings whether their course shows learners the time spent in the course, instead of following the platform setting."
+msgstr "Aktiv edildikdə, müəllimlər platforma ayarına əməl etmək əvəzinə kurs ayarlarında kursun öyrənənlərə sərf olunan vaxtı göstərib-göstərməyəcəyini seçə bilərlər."
+
+msgid "Access conditions before a test"
+msgstr "Testdən əvvəl giriş şərtləri"
+
+msgid "Lets teachers keep a test, such as a final exam, closed until the learner has spent a minimum time in the course and has filled in a required profile field."
+msgstr "Müəllimlərə yekun imtahan kimi bir testi öyrənən kursda minimum vaxt sərf edənə və tələb olunan profil sahəsini doldurana qədər bağlı saxlamağa imkan verir."
+
+msgid "You do not meet the conditions to start this test yet."
+msgstr "Bu testi başlatmaq üçün hələ şərtləri ödəmirsiniz."
+
+msgid "Access conditions"
+msgstr "Giriş şərtləri"
+
+msgid "The learner can only start the test once these conditions are met. Teachers are not concerned."
+msgstr "Öyrənən testi yalnız bu şərtlər yerinə yetirildikdə başlaya bilər. Müəllimlərə aid deyil."
+
+msgid "Time spent in the course, as the course reports count it. 0 sets no minimum."
+msgstr "Kurs hesabatlarının hesabladığı kursda keçirilən vaxt. 0 minimum təyin etmir."
+
+msgid "Minimum time in the course before starting the test (in minutes)"
+msgstr "Testə başlamazdan əvvəl kursda minimum vaxt (dəqiqə ilə)"
+
+msgid "Profile field required before starting the test"
+msgstr "Testə başlamazdan əvvəl tələb olunan profil sahəsi"
+
+msgid "The learner can choose not to fill in this field"
+msgstr "Öyrənən bu sahəni doldurmamağı seçə bilər"
+
+msgid "Question asked to the learner, answered with Yes or No. No starts the test without the field."
+msgstr "Öyrənənə verilən sual, Bəli və ya Xeyr ilə cavablandırılır. Xeyr sahə olmadan testi başladır."
+
+msgid "Question asked before filling in the field"
+msgstr "Sahəni doldurmazdan əvvəl verilən sual"
+
+msgid "You must spend {0} more in this course before starting this test."
+msgstr "Bu testi başlamazdan əvvəl bu kursda daha {0} keçirməlisiniz."
+
+msgid "Time spent in the course: {0} of {1}"
+msgstr "Kursda keçirilən vaxt: {0} / {1}"
+
+msgid "Your {0} is required to start this test."
+msgstr "Bu testi başlatmaq üçün {0} tələb olunur."
+
+msgid "Digits only"
+msgstr "Yalnız rəqəmlər"
+
+msgid "Please enter at least 3 digits."
+msgstr "Zəhmət olmasa ən azı 3 rəqəm daxil edin."
+
+msgid "The value could not be saved."
+msgstr "Dəyər yadda saxlanıla bilmədi."
+
+msgid "{0} h {1} min"
+msgstr "{0} s {1} dəq"
+
+msgid "Access conditions in JSON"
+msgstr "JSON-da giriş şərtləri"
+
+msgid "The saved JSON is invalid. Edit it, or save the fields above to replace it."
+msgstr "Saxlanılmış JSON etibarsızdır. Onu redaktə edin və ya yuxarıdakı sahələri saxlayaraq əvəz edin."
+
+msgid "Edit the JSON"
+msgstr "JSON-u redaktə et"
+
+msgid "The JSON of the access conditions must be a JSON object."
+msgstr "Giriş şərtlərinin JSON-u JSON obyekti olmalıdır."
+
+msgid "Enable the CAS sign-in button when the server and portal URL are correctly configured."
+msgstr "Server və portal URL düzgün konfiqurasiya edildikdə CAS giriş düyməsini aktivləşdirin."
+
+msgid "Use false to disable automatic creation, platform to use CAS attributes, or extldap to use the configured LDAP directory."
+msgstr "Avtomatik yaratmanı deaktiv etmək üçün false, CAS atributlarından istifadə üçün platform, konfiqurasiya edilmiş LDAP kataloqundan istifadə üçün isə extldap seçin."
+
+msgid "Select CAS1, CAS2 (default), or CAS3. TLS is always required. The legacy SAML 1.1 protocol is not supported."
+msgstr "CAS1, CAS2 (standart) və ya CAS3 seçin. TLS həmişə tələb olunur. Köhnə SAML 1.1 protokolu dəstəklənmir."
+
+msgid "Update the first name, last name and email from the configured LDAP directory over verified LDAPS. Roles and passwords are never synchronized by CAS."
+msgstr "Doğrulanmış LDAPS üzərindən konfiqurasiya edilmiş LDAP kataloqundan ad, soyad və e-poçtu yeniləyin. Rollar və parollar heç vaxt CAS ilə sinxronlaşdırılmır."
+
+msgid "User authentication method not allowed"
+msgstr "İstifadəçi autentifikasiya metoduna icazə verilmir"
+
+msgid "Two-factor authentication is required for this account."
+msgstr "Bu hesab üçün iki faktorlu autentifikasiya tələb olunur."
+
+msgid "Migration completed with warnings"
+msgstr "Miqrasiya xəbərdarlıqlarla tamamlandı"
+
+msgid "Recoverable data issues recorded:"
+msgstr "Qeydə alınan bərpa oluna bilən məlumat problemləri:"
+
+msgid "Review affected content before use. The full report is available on the server at:"
+msgstr "İstifadədən əvvəl təsirlənmiş məzmunu nəzərdən keçirin. Tam hesabat serverdə buradadır:"
+
+msgid "Unable to summarize migration data issues. Ask the server administrator to check var/log/migration-data-issues."
+msgstr "Miqrasiya məlumat problemlərini ümumiləşdirmək mümkün deyil. Server administratorundan var/log/migration-data-issues yoxlamasını xahiş edin."
+
+msgid "Download the migration report (global administrator login required)"
+msgstr "Miqrasiya hesabatını endir (qlobal administrator girişi tələb olunur)"
+
+msgid "Assign scores"
+msgstr "Balları təyin et"
+
+msgid "Assign these scores to the selected questions?"
+msgstr "Bu balları seçilmiş suallara təyin edilsin?"
+
+msgid "Below-full-score attempts"
+msgstr "Tam baldan aşağı cəhdlər"
+
+msgid "Edit classification"
+msgstr "Təsnifatı redaktə et"
+
+msgid "Full-score attempts"
+msgstr "Tam ballı cəhdlər"
+
+msgid "Occurrences"
+msgstr "Təkrarlar"
+
+msgid "Only unused single-answer questions owned by this context can receive bulk scores."
+msgstr "Yalnız bu kontekstə aid istifadə olunmamış tək cavablı suallar toplu ballar ala bilər."
+
+msgid "Question classification updated"
+msgstr "Sual təsnifatı yeniləndi"
+
+msgid "Question scores updated"
+msgstr "Sual balları yeniləndi"
+
+msgid "Questions in test"
+msgstr "Testdəki suallar"
+
+msgid "Statistics count completed, graded attempts in this course and session, using the current maximum question score. Partial scores count as below full score."
+msgstr "Statistika bu kurs və sessiyada tamamlanmış, qiymətləndirilmiş cəhdləri cari maksimum sual balı ilə sayır. Qismən ballar tam baldan aşağı sayılır."
+
+msgid "Antivirus scan report"
+msgstr "Antivirus skan hesabatı"
+
+msgid "Enable antivirus upload scanning"
+msgstr "Antivirus yükləmə skanını aktivləşdir"
+
+msgid "Require a successful ClamAV scan for protected upload paths. Configure the daemon before enabling this setting. This setting is global for all access URLs."
+msgstr "Qorunan yükləmə yolları üçün uğurlu ClamAV skanı tələb edin. Bu parametri aktivləşdirməzdən əvvəl daemon-u konfiqurasiya edin. Bu parametr bütün giriş URL-ləri üçün qlobaldır."
+
+msgid "Infected"
+msgstr "Yoluxmuş"
+
+msgid "Scan error"
+msgstr "Skan xətası"
+
+msgid "Threat"
+msgstr "Təhdid"
+
+msgid "Size (bytes)"
+msgstr "Ölçü (bayt)"
+
+msgid "Export includes up to 10000 matching scans. Dates are in UTC."
+msgstr "İxrac 10000-ə qədər uyğun skanı əhatə edir. Tarixlər UTC-dir."
+
+msgid "File upload rejected by antivirus."
+msgstr "Fayl yükləməsi antivirus tərəfindən rədd edildi."
+
+msgid "File upload rejected: antivirus scan could not be completed."
+msgstr "Fayl yükləməsi rədd edildi: antivirus skanı tamamlanmadı."
+
+msgid "File upload rejected: antivirus audit is unavailable."
+msgstr "Fayl yükləməsi rədd edildi: antivirus auditi əlçatan deyil."
+
+msgid "Session ID"
+msgstr "Sessiya ID"
+
+msgid "Each row represents a scan, not necessarily a separate upload."
+msgstr "Hər sətir bir skanı təmsil edir, mütləq ayrıca yükləmə deyil."
+
+msgid "Total scans"
+msgstr "Ümumi skanlar"
+
+msgid "No threat detected"
+msgstr "Təhlükə aşkar edilmədi"
+
+msgid "HTTP upload"
+msgstr "HTTP yükləmə"
+
+msgid "Resource storage"
+msgstr "Resurs saxlanması"
+
+msgid "Asset storage"
+msgstr "Aktiv saxlanması"
+
+msgid "ZIP entry"
+msgstr "ZIP girişi"
+
+msgid "SCORM package"
+msgstr "SCORM paketi"
+
+msgid "SCORM entry"
+msgstr "SCORM girişi"
+
+msgid "((user_first_name)),<br /><br />You have obtained the certificate of the course ((course_title)).<br />You can view it here: ((certificate_link))"
+msgstr "((user_first_name)),<br /><br />Siz ((course_title)) kursunun sertifikatını əldə etmisiniz.<br />Onu burada görə bilərsiniz: ((certificate_link))"
+
+msgid "Learners who reached the minimum certification score ({0}%) are highlighted in green."
+msgstr "Minimum sertifikat balına ({0}%) çatan öyrənənlər yaşıl rənglə vurğulanır."
+
+msgid "List by documents"
+msgstr "Sənədlərə görə siyahı"
+
+msgid "List by users"
+msgstr "İstifadəçilərə görə siyahı"
+
+msgid "%s Completed"
+msgstr "%s tamamlandı"
+
+msgid "Received invitations"
+msgstr "Alınmış dəvətlər"
+
+msgid "Quick test: %s"
+msgstr "Sürətli test: %s"
+
+msgid "Quick test: Document"
+msgstr "Sürətli test: Sənəd"
+
+msgid "Invitation history"
+msgstr "Dəvət tarixçəsi"
+
+msgid "No invitation history found"
+msgstr "Dəvət tarixçəsi tapılmadı"
+
+msgid "Invitation history records messages accepted by Chamilo, not confirmed email delivery."
+msgstr "Dəvət tarixçəsi Chamilo tərəfindən qəbul edilmiş mesajları qeyd edir, e-poçt çatdırılmasının təsdiqini deyil."
+
+msgid "Additional email addresses"
+msgstr "Əlavə e-poçt ünvanları"
+
+msgid "Enter up to 50 external email addresses separated by commas, semicolons or line breaks. Existing invitations are not resent unless requested."
+msgstr "Vergüllə, nöqtəli vergüllə və ya sətir sonları ilə ayrılmış 50-yə qədər xarici e-poçt ünvanı daxil edin. Mövcud dəvətlər tələb edilmədikcə yenidən göndərilmir."
+
+msgid "Automatically invite newly enrolled learners"
+msgstr "Yeni qeydiyyatdan keçmiş öyrənənləri avtomatik dəvət et"
+
+msgid "New enrollments are processed by the scheduled survey invitation command while the survey is open."
+msgstr "Yeni qeydiyyatlar sorğu açıq olduğu müddətdə planlaşdırılmış sorğu dəvəti əmri ilə emal olunur."
+
+msgid "Some external invitations could not be sent. Check the mail configuration and retry the failed recipients."
+msgstr "Bəzi xarici dəvətlər göndərilə bilmədi. Poçt konfiqurasiyasını yoxlayın və uğursuz alıcıları yenidən cəhd edin."
+
+msgid "Subscription column in the learner sessions report"
+msgstr "Öyrənən sessiyaları hesabatında abunəlik sütunu"
+
+msgid "In the reporting page of a learner, add a column to the list of session courses to subscribe the learner to a course of the session or unsubscribe them from it, one course at a time or several at once."
+msgstr "Öyrənənin hesabat səhifəsində sessiya kursları siyahısına öyrənəni sessiyanın kursuna abunə etmək və ya abunəlikdən çıxarmaq üçün sütun əlavə edin, bir kurs və ya bir neçəsi eyni anda."
+
+msgid "Sessions progress summary in the learner report"
+msgstr "Öyrənən hesabatında sessiyaların irəliləyiş xülasəsi"
+
+msgid "In the reporting page of a learner, show the average progress in each session, the time spent during the last week with an exportable detail, and a summary of the time spent per week over the last 52 weeks."
+msgstr "Öyrənənin hesabat səhifəsində hər sessiyada orta irəliləyişi, son həftə ərzində sərf olunan vaxtı ixrac edilə bilən təfərrüatla və son 52 həftə ərzində həftəlik sərf olunan vaxtın xülasəsini göstərin."
+
+msgid "Show the theoretical time of courses"
+msgstr "Kursların nəzəri vaxtını göstər"
+
+msgid "Show the expected time to spend in each course next to the time actually spent, in the reporting page of a learner and in the session summary page. The expected time is read from the course extra field with the identifier 'theoretical_time', which has to be created first."
+msgstr "Öyrənənin hesabat səhifəsində və sessiya xülasə səhifəsində hər kursda gözlənilən vaxtı faktiki sərf olunan vaxtın yanında göstərin. Gözlənilən vaxt əvvəlcə yaradılmalı olan 'theoretical_time' identifikatorlu kurs əlavə sahəsindən oxunur."
+
+msgid "The original calculated variables are unavailable. Existing variations are preserved if the calculation is unchanged."
+msgstr "Orijinal hesablanmış dəyişənlər əlçatan deyil. Hesablama dəyişməzsə, mövcud variantlar saxlanılır."
+
+msgid "Theoretical time"
+msgstr "Nəzəri vaxt"
+
+msgid "Synthesis"
+msgstr "Sintez"
+
+msgid "Average progress in sessions"
+msgstr "Sessiyalarda orta irəliləyiş"
+
+msgid "Time spent in courses last week"
+msgstr "Keçən həftə kurslarda sərf olunan vaxt"
+
+msgid "Session progress"
+msgstr "Sessiya irəliləyişi"
+
+msgid "Weekly time spent summary"
+msgstr "Həftəlik sərf olunan vaxt xülasəsi"
+
+msgid "Time report"
+msgstr "Vaxt hesabatı"
+
+msgid "Starting access date"
+msgstr "Başlanğıc giriş tarixi"
+
+msgid "Ending access date"
+msgstr "Bitmə giriş tarixi"
+
+msgid "Email preview"
+msgstr "E-poçt önizləməsi"
+
+msgid "This preview uses your own recipient details. Remote images and links are disabled."
+msgstr "Bu önizləmə sizin öz alıcı məlumatlarınızdan istifadə edir. Uzaq şəkillər və keçidlər deaktiv edilib."
+
+msgid "The email preview is unavailable."
+msgstr "E-poçt önizləməsi əlçatan deyil."
+
+msgid "Complete all learning paths before notifying the teacher."
+msgstr "Müəllimə bildiriş göndərməzdən əvvəl bütün öyrənmə yollarını tamamlayın."
+
+msgid "No teacher is available to receive the notification."
+msgstr "Bildirişi qəbul edəcək müəllim yoxdur."
+
+msgid "Enroll the new user as a learner (optional)."
+msgstr "Yeni istifadəçini öyrənən kimi qeydiyyatdan keçirin (ixtiyari)."
+
+msgid "The user was created, but some enrollments could not be completed. Check the course and session subscriptions."
+msgstr "İstifadəçi yaradıldı, lakin bəzi qeydiyyatlar tamamlanmadı. Kurs və sessiya abunəliklərini yoxlayın."
+
+msgid "Enrollment-relative announcement"
+msgstr "Qeydiyyata nisbi elan"
+
+msgid "Enrollment-relative announcements"
+msgstr "Qeydiyyata bağlı elanlar"
+
+msgid "Add enrollment-relative announcement"
+msgstr "Qeydiyyata bağlı elan əlavə et"
+
+msgid "Days after enrollment"
+msgstr "Qeydiyyatdan sonrakı günlər"
+
+msgid "Messages are scheduled from each learner’s registration date. Dates before the announcement was created are skipped."
+msgstr "Mesajlar hər öyrənənin qeydiyyat tarixindən planlaşdırılır. Elanın yaradılmasından əvvəlki tarixlər buraxılır."
+
+msgid "Enter a valid subject, message and number of days within the session duration."
+msgstr "Sessiya müddəti daxilində etibarlı mövzu, mesaj və gün sayı daxil edin."
+
+msgid "Needs review"
+msgstr "Yoxlama tələb olunur"
+
+msgid "Delete announcement and delivery history"
+msgstr "Elanı və çatdırılma tarixçəsini sil"
+
+msgid "Based on learner enrollment"
+msgstr "Öyrənənin qeydiyyatına əsasən"
+
+msgid "Browser local time"
+msgstr "Brauzerin yerli vaxtı"
+
+msgid "Fixed-date announcements processed"
+msgstr "Sabit tarixli elanlar emal edildi"
+
+msgid "Invalid dispatch date."
+msgstr "Yanlış göndərmə tarixi."
+
+msgid "Reference date"
+msgstr "İstinad tarixi"
+
+msgid "Remove attachment"
+msgstr "Əlavəni sil"
+
+msgid "Schedule type"
+msgstr "Planlaşdırma növü"
+
+msgid "Send pending announcements"
+msgstr "Gözləyən elanları göndər"
+
+msgid "Send pending announcements for this session?"
+msgstr "Bu sessiya üçün gözləyən elanlar göndərilsin?"
+
+msgid "Some announcement deliveries need review."
+msgstr "Bəzi elan çatdırılmaları yoxlama tələb edir."
+
+msgid "Allow multiple files per submission"
+msgstr "Hər təqdimat üçün bir neçə fayla icazə ver"
+
+msgid "Maximum number of submissions"
+msgstr "Maksimum təqdimat sayı"
+
+msgid "0 means unlimited. The platform single-submission setting takes precedence."
+msgstr "0 limitsiz deməkdir. Platformanın tək təqdimat ayarı üstünlük təşkil edir."
+
+msgid "Submissions used: {0} of {1}"
+msgstr "İstifadə olunan təqdimatlar: {0} / {1}"
+
+msgid "You have reached the maximum number of submissions."
+msgstr "Maksimum təqdimat sayına çatdınız."
+
+msgid "Select up to 10 files. Multiple files will be submitted together as one ZIP archive."
+msgstr "Ən çox 10 fayl seçin. Bir neçə fayl bir ZIP arxivi kimi birlikdə təqdim olunacaq."
+
+msgid "The file upload failed."
+msgstr "Fayl yükləməsi uğursuz oldu."
+
+msgid "File type not allowed."
+msgstr "Fayl növünə icazə verilmir."
+
+msgid "Multiple files are not enabled for this assignment."
+msgstr "Bu tapşırıq üçün bir neçə fayl aktiv deyil."
+
+msgid "Select between 2 and 10 files for one submission."
+msgstr "Bir təqdimat üçün 2–10 fayl seçin."
+
+msgid "ZIP uploads are not allowed by the campus upload policy."
+msgstr "Kampusun yükləmə siyasətinə görə ZIP yükləmələrinə icazə verilmir."
+
+msgid "The submission archive could not be created."
+msgstr "Təqdimat arxivi yaradıla bilmədi."
+
+msgid "Enable training follow-up emails"
+msgstr "Təlim izləmə e-poçtlarını aktiv et"
+
+msgid "Enable recurring training reminders on this access URL. Configure the app:send-training-follow-ups command separately. Disabled by default."
+msgstr "Bu giriş URL-ində təkrarlanan təlim xatırlatmalarını aktiv edin. app:send-training-follow-ups əmrini ayrıca konfiqurasiya edin. Standart olaraq deaktivdir."
+
+msgid "Training follow-up interval (days)"
+msgstr "Təlim izləmə intervalı (gün)"
+
+msgid "Minimum number of days between reminders and before the first reminder after enrollment or access starts (1 to 365)."
+msgstr "Xatırlatmalar arasında və qeydiyyat və ya giriş başladıqdan sonra ilk xatırlatmadan əvvəl minimum gün sayı (1–365)."
+
+msgid "Training follow-up recipients"
+msgstr "Təlim izləmə alıcıları"
+
+msgid "Remind learners with incomplete learning paths, without an issued certificate when configured, or matching either condition."
+msgstr "Natamam öyrənmə yolları olan, konfiqurasiya edildikdə sertifikat verilməmiş və ya hər iki şərtə uyğun öyrənənləri xatırlat."
+
+msgid "Training follow-up email subject"
+msgstr "Təlim izləmə e-poçt mövzusu"
+
+msgid "Reusable plain-text email subject. Supports the same placeholders as the email body."
+msgstr "Təkrar istifadə olunan sadə mətn e-poçt mövzusu. E-poçt gövdəsi ilə eyni yer tutucuları dəstəkləyir."
+
+msgid "Training follow-up email template"
+msgstr "Təlim izləmə e-poçt şablonu"
+
+msgid "Reusable plain-text email body. Placeholders: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+msgstr "Təkrar istifadə olunan sadə mətn e-poçt gövdəsi. Yer tutucular: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+
+msgid "Certificate not issued"
+msgstr "Sertifikat verilməyib"
+
+msgid "Either condition"
+msgstr "Hər iki şərtdən biri"
+
+msgid "Question and answer forum"
+msgstr "Sual və cavab forumu"
+
+msgid "Learners must answer before viewing other replies. Replies unlock after 30 minutes."
+msgstr "Öyrənənlər digər cavablara baxmazdan əvvəl cavab verməlidir. Cavablar 30 dəqiqədən sonra açılır."
+
+msgid "Other replies unlock 30 minutes after your first answer."
+msgstr "Digər cavablar ilk cavabınızdan 30 dəqiqə sonra açılır."
+
+msgid "Available at"
+msgstr "Mövcuddur"
+
+msgid "Answer the question first. Other replies unlock after 30 minutes."
+msgstr "Əvvəlcə suala cavab verin. Digər cavablar 30 dəqiqədən sonra açılır."
+
+msgid "The question and answer editing window has ended."
+msgstr "Sual və cavab redaktə pəncərəsi bitib."
+
+msgid "Allow learners to edit their posts if they should be able to revise their answers during the first 30 minutes."
+msgstr "Öyrənənlərin ilk 30 dəqiqə ərzində cavablarını yenidən işləyə bilməsi üçün yazılarını redaktə etməsinə icazə verin."
+
+msgid "Generate audio narration for each page"
+msgstr "Hər səhifə üçün audio nəql yarat"
+
+msgid "Audio provider"
+msgstr "Audio provayder"
+
+msgid "Audio narration supports up to five pages and 4096 characters per page. Text is sent to the selected audio provider."
+msgstr "Audio narrasiya ən çox beş səhifəni və səhifə başına 4096 simvolu dəstəkləyir. Mətn seçilmiş audio provayderə göndərilir."
+
+msgid "Select an audio provider and a maximum of five pages."
+msgstr "Audio provayder seçin və ən çox beş səhifə."
+
+msgid "The learning path was saved, but audio narration is incomplete. Generated: {0}. Missing: {1}."
+msgstr "Öyrənmə yolu yadda saxlanıldı, lakin audio narrasiya natamamdır. Yaradılan: {0}. Çatışmayan: {1}."
+
+msgid "AI-generated narration"
+msgstr "AI ilə yaradılmış narrasiya"
+
+msgid "Select words"
+msgstr "Sözləri seçin"
+
+msgid "Not marked"
+msgstr "İşarələnməyib"
+
+msgid "Word groups"
+msgstr "Söz qrupları"
+
+msgid "Text to classify"
+msgstr "Təsnif ediləcək mətn"
+
+msgid "Choose a group, then select words. Select a marked word again to clear it."
+msgstr "Qrup seçin, sonra sözləri seçin. İşarələnmiş sözü yenidən seçərək onu silin."
+
+msgid "Enter one group per line and a plain text passage. Changing either clears the word selections."
+msgstr "Hər sətirdə bir qrup və sadə mətn parçası daxil edin. Hər hansı birini dəyişdirmək söz seçimlərini silir."
+
+msgid "Correctly marked words earn points. Incorrectly marked distractors deduct points, down to zero."
+msgstr "Düzgün işarələnmiş sözlər xal qazandırır. Səhv işarələnmiş diqqəti yayındıranlar xalları sıfıra qədər azaldır."
+
+msgid "Define between 1 and 8 word groups, enter 2 to 300 words and mark at least one word."
+msgstr "1–8 söz qrupu təyin edin, 2–300 söz daxil edin və ən azı bir sözü işarələyin."
+
+msgid "Identify and classify words in a text."
+msgstr "Mətndə sözləri müəyyən edin və təsnif edin."
+
+msgid "Edit this word selection question using the modern exercise editor."
+msgstr "Bu söz seçimi sualını müasir tapşırıq redaktoru ilə redaktə edin."
+
+msgid "Insert GeoGebra"
+msgstr "GeoGebra daxil edin"
+
+msgid "GeoGebra material URL"
+msgstr "GeoGebra material URL-i"
+
+msgid "Enter a valid GeoGebra material URL."
+msgstr "Etibarlı GeoGebra material URL-i daxil edin."
+
+msgid "Scratch example project"
+msgstr "Scratch nümunə layihəsi"
+
+msgid "Scratch project"
+msgstr "Scratch layihəsi"
+
+msgid "Preview Scratch project"
+msgstr "Scratch layihəsinə baxış"
+
+msgid "Open in Scratch"
+msgstr "Scratch-də açın"
+
+msgid "For a Scratch assignment, add a public project link in Enrich question and ask learners to submit their own project URL."
+msgstr "Scratch tapşırığı üçün Enrich sualında ictimai layihə linki əlavə edin və öyrənənlərdən öz layihə URL-lərini təqdim etmələrini xahiş edin."
+
+msgid "Share your project on Scratch and paste its public project URL as your answer."
+msgstr "Layihənizi Scratch-də paylaşın və ictimai layihə URL-ini cavab kimi yapışdırın."
+
+msgid "Alternative formats"
+msgstr "Alternativ formatlar"
+
+msgid "Upload another version of this media file. The original file will be kept."
+msgstr "Bu media faylının başqa versiyasını yükləyin. Orijinal fayl saxlanılacaq."
+
+msgid "Format label"
+msgstr "Format etiketi"
+
+msgid "Upload format"
+msgstr "Format yükləyin"
+
+msgid "Remove the alternative formats before replacing the original file."
+msgstr "Orijinal faylı əvəz etməzdən əvvəl alternativ formatları silin."
+
+msgid "Require password change after administrator reset"
+msgstr "Administrator sıfırlamasından sonra parol dəyişikliyi tələb olunsun"
+
+msgid "Temporary password validity (hours)"
+msgstr "Müvəqqəti parolun etibarlılıq müddəti (saat)"
+
+msgid "Require a new password after an administrator creates or resets a local password in the user administration forms or CSV import."
+msgstr "Administrator istifadəçi idarəetmə formalarında və ya CSV idxalında yerli parol yaradan və ya sıfırlayan zaman yeni parol tələb olunsun."
+
+msgid "A positive value enables temporary passwords for administrative local password creation and resets. Zero disables expiration; the separate renewal setting may still require a password change."
+msgstr "Müsbət dəyər inzibati yerli parol yaratma və sıfırlamalar üçün müvəqqəti parolları aktivləşdirir. Sıfır müddəti söndürür; ayrıca yeniləmə parametri hələ də parol dəyişikliyi tələb edə bilər."
+
+msgid "This temporary password has expired. Contact an administrator or request a password reset."
+msgstr "Bu müvəqqəti parolun müddəti bitib. Administratorla əlaqə saxlayın və ya parol sıfırlaması tələb edin."
+
+msgid "Password change required."
+msgstr "Parol dəyişikliyi tələb olunur."
+
+msgid "Choose a password different from your temporary password."
+msgstr "Müvəqqəti parolunuzdan fərqli parol seçin."
+
+msgid "Change your temporary password before continuing."
+msgstr "Davam etməzdən əvvəl müvəqqəti parolunuzu dəyişin."
+
+msgid "Require 2FA for these roles"
+msgstr "Bu rollar üçün 2FA tələb olunsun"
+
+msgid "JSON. Roles listed here must set up two-factor authentication before using the platform. Requires Enable 2FA. Leave empty to keep 2FA optional. Exempt service accounts explicitly."
+msgstr "JSON. Burada sadalanan rollar platformadan istifadə etməzdən əvvəl iki faktorlu autentifikasiya qurmalıdır. Enable 2FA tələb olunur. 2FA-nın istəyə bağlı qalması üçün boş buraxın. Xidmət hesablarını açıq şəkildə azad edin."
+
+msgid "Invalid JSON for required 2FA roles."
+msgstr "Tələb olunan 2FA rolları üçün etibarsız JSON."
+
+msgid "Required 2FA configuration must contain roles and only supported keys."
+msgstr "Tələb olunan 2FA konfiqurasiyası rolları və yalnız dəstəklənən açarları ehtiva etməlidir."
+
+msgid "Invalid required 2FA roles or option types."
+msgstr "Tələb olunan 2FA rolları və ya seçim tipləri etibarsızdır."
+
+msgid "Invalid or duplicate required 2FA role."
+msgstr "Tələb olunan 2FA rolu etibarsızdır və ya təkrardır."
+
+msgid "Invalid required 2FA exemption."
+msgstr "Tələb olunan 2FA azadlığı etibarsızdır."
+
+msgid "Enable 2FA must be turned on to require it for roles."
+msgstr "Rollar üçün tələb etmək üçün Enable 2FA aktiv olmalıdır."
+
+msgid "Your role requires two-factor authentication."
+msgstr "Rolunuz iki faktorlu autentifikasiya tələb edir."
+
+msgid "Regenerate recovery codes"
+msgstr "Bərpa kodlarını yenidən yaradın"
+
+msgid "Too many authentication attempts. Try again later."
+msgstr "Həddindən artıq autentifikasiya cəhdi. Sonra yenidən cəhd edin."
+
+msgid "Two-factor authentication"
+msgstr "İki faktorlu autentifikasiya"
+
+msgid "Save these recovery codes in a safe place. Each code can be used only once."
+msgstr "Bu bərpa kodlarını təhlükəsiz yerdə saxlayın. Hər kod yalnız bir dəfə istifadə oluna bilər."
+
+msgid "Your role requires two-factor authentication. Set it up to continue."
+msgstr "Rolunuz iki faktorlu autentifikasiya tələb edir. Davam etmək üçün onu qurun."
+
+msgid "QR code for your authenticator app"
+msgstr "Autentifikator tətbiqiniz üçün QR kod"
+
+msgid "Manual setup key"
+msgstr "Əl ilə quraşdırma açarı"
+
+msgid "Set up two-factor authentication before"
+msgstr "İki faktorlu autentifikasiyanı əvvəlcədən qurun"
+
+msgid "Regenerating recovery codes invalidates all previous recovery codes."
+msgstr "Bərpa kodlarının yenidən yaradılması bütün əvvəlki bərpa kodlarını etibarsız edir."
+
+msgid "Enter an authentication code or a recovery code."
+msgstr "Autentifikasiya kodu və ya bərpa kodu daxil edin."
+
+msgid "Authentication code"
+msgstr "Autentifikasiya kodu"
+
+msgid "Remind me later"
+msgstr "Sonra xatırlat"
+
+msgid "Reset 2FA"
+msgstr "2FA-nı sıfırla"
+
+msgid "Two-factor authentication has been reset."
+msgstr "İki faktorlu autentifikasiya sıfırlandı."
+
+msgid "Resetting two-factor authentication removes the current authenticator, recovery codes and remember-me tokens."
+msgstr "İki faktorlu autentifikasiyanın sıfırlanması cari autentifikatoru, bərpa kodlarını və məni xatırla nişanlarını silir."
+
+msgid "Require re-enrolment"
+msgstr "Yenidən qeydiyyatı tələb et"
+
+msgid "Authentication code or recovery code"
+msgstr "Autentifikasiya kodu və ya bərpa kodu"
+
+msgid "Set up two-factor authentication"
+msgstr "İki faktorlu autentifikasiyanı qurun"
+
+msgid "Users matching the new role policy will be asked to set up two-factor authentication."
+msgstr "Yeni rol siyasətinə uyğun istifadəçilərdən iki faktorlu autentifikasiyanı qurmaq tələb olunacaq."
+
+msgid "Course tool access rules"
+msgstr "Kurs aləti giriş qaydaları"
+
+msgid "Optional JSON rules for forum access by course ID and private administrator-managed user extra fields. Use dedicated tool_access_ fields. All conditions must match. Platform administrators are exempt. Leave empty to disable."
+msgstr "Kurs ID-si və administrator tərəfindən idarə olunan şəxsi istifadəçi əlavə sahələri üzrə forum girişi üçün isteğe bağlı JSON qaydaları. Xüsusi tool_access_ sahələrindən istifadə edin. Bütün şərtlər uyğun gəlməlidir. Platforma administratorları istisna olunur. Deaktiv etmək üçün boş buraxın."
+
+msgid "Invalid course tool access rules."
+msgstr "Kurs aləti giriş qaydaları etibarsızdır."
+
+msgid "Use an existing course and a private administrator-managed tool access field of the correct type."
+msgstr "Mövcud kursdan və düzgün tipdə administrator tərəfindən idarə olunan şəxsi alət giriş sahəsindən istifadə edin."
+
+msgid "You are not allowed to access this course tool."
+msgstr "Bu kurs alətinə daxil olmaq icazəniz yoxdur."
+
+msgid "Allow learners to request aggregate study advice when explicitly enabled in their course."
+msgstr "Kurslarında açıq şəkildə aktiv edildikdə öyrənənlərin ümumi təhsil məsləhəti tələb etməsinə icazə verin."
+
+msgid "Allow learners to request their own Student Success analysis"
+msgstr "Öyrənənlərin öz Tələbə Uğuru təhlilini tələb etməsinə icazə verin"
+
+msgid "Allow teachers to read learner-requested analyses. Disabled by default for privacy."
+msgstr "Müəllimlərin öyrənən tərəfindən tələb olunan təhlilləri oxumasına icazə verin. Məxfilik üçün standart olaraq deaktivdir."
+
+msgid "Always"
+msgstr "Həmişə"
+
+msgid "Analyse my progress"
+msgstr "İrəliləyişimi təhlil et"
+
+msgid "Analysis content is retained for %s days when scheduled cleanup is enabled."
+msgstr "Planlaşdırılmış təmizləmə aktiv olduqda təhlil məzmunu %s gün saxlanılır."
+
+msgid "Analysis content is retained until you delete it."
+msgstr "Təhlil məzmunu siz silənə qədər saxlanılır."
+
+msgid "Automatic"
+msgstr "Avtomatik"
+
+msgid "Calendar day, week or month."
+msgstr "Təqvim günü, həftə və ya ay."
+
+msgid "Completed analyses per learner and course context per quota period. Zero means unlimited."
+msgstr "Hər kvota dövrü üçün öyrənən və kurs konteksti üzrə tamamlanmış təhlillər. Sıfır limitsiz deməkdir."
+
+msgid "Daily usage for the current portal (UTC). Token totals may include conservative estimates for pending or unreported requests."
+msgstr "Cari portal üçün gündəlik istifadə (UTC). Token cəmləri gözləyən və ya bildirilməmiş sorğular üçün ehtiyatlı təxminləri əhatə edə bilər."
+
+msgid "Days to retain analysis content. Zero means keep until deleted."
+msgstr "Təhlil məzmununun saxlanma günləri. Sıfır silinənə qədər saxlamaq deməkdir."
+
+msgid "Delete all my analyses"
+msgstr "Bütün təhlillərimi sil"
+
+msgid "Enable learner self-service analysis"
+msgstr "Öyrənən özünəxidmət təhlilini aktiv et"
+
+msgid "Enable the course analyser before learner self-service analysis."
+msgstr "Öyrənən özünəxidmət təhlilindən əvvəl kurs təhlilçisini aktiv edin."
+
+msgid "Estimated requests"
+msgstr "Təxmini sorğular"
+
+msgid "Generated with AI. It may contain mistakes. If something seems wrong, talk to your teacher."
+msgstr "Süni intellektlə yaradılıb. Səhvlər ola bilər. Nəsə səhv görünürsə, müəlliminizlə danışın."
+
+msgid "High priority"
+msgstr "Yüksək prioritet"
+
+msgid "I understand"
+msgstr "Başa düşürəm"
+
+msgid "Learner analysis age threshold"
+msgstr "Öyrənən təhlili yaş həddi"
+
+msgid "Learner analysis audience"
+msgstr "Öyrənən təhlili auditoriyası"
+
+msgid "Learner analysis cooldown minutes"
+msgstr "Öyrənən təhlili gözləmə dəqiqələri"
+
+msgid "Learner analysis monthly token budget"
+msgstr "Öyrənən təhlili aylıq token büdcəsi"
+
+msgid "Learner analysis quota period"
+msgstr "Öyrənən təhlili kvota dövrü"
+
+msgid "Learner analysis retention days"
+msgstr "Öyrənən təhlili saxlanma günləri"
+
+msgid "Learner analysis usage"
+msgstr "Öyrənən təhlili istifadəsi"
+
+msgid "Learner-requested analyses"
+msgstr "Öyrənən tərəfindən tələb olunan təhlillər"
+
+msgid "Looking at your results…"
+msgstr "Nəticələrinizə baxılır…"
+
+msgid "Low priority"
+msgstr "Aşağı prioritet"
+
+msgid "Maximum learner analyses"
+msgstr "Maksimum öyrənən təhlilləri"
+
+msgid "Medium priority"
+msgstr "Orta prioritet"
+
+msgid "Minimum elapsed minutes between completed analyses."
+msgstr "Tamamlanmış analizlər arasında minimum keçən dəqiqələr."
+
+msgid "My learning coach"
+msgstr "Mənim öyrənmə məşqçim"
+
+msgid "Optional per-portal token budget. Usage may be estimated. Zero means unlimited."
+msgstr "Portal üzrə isteğe bağlı token büdcəsi. İstifadə təxmini ola bilər. Sıfır limitsiz deməkdir."
+
+msgid "Personal analyses are not enabled in this course."
+msgstr "Bu kursda şəxsi analizlər aktiv deyil."
+
+msgid "Personal analyses are paused while you are taking a test."
+msgstr "Test verərkən şəxsi analizlər dayandırılır."
+
+msgid "Please accept the current privacy notice first."
+msgstr "Əvvəlcə cari məxfilik bildirişini qəbul edin."
+
+msgid "Prepare this course for learner analyses"
+msgstr "Bu kursu öyrənən analizləri üçün hazırlayın"
+
+msgid "Privacy notice"
+msgstr "Məxfilik bildirişi"
+
+msgid "Quota period ends: %s"
+msgstr "Kvota dövrü bitir: %s"
+
+msgid "Request personal study advice based on a sample of your learning activity."
+msgstr "Öyrənmə fəaliyyətinizin nümunəsinə əsasən şəxsi təhsil məsləhəti tələb edin."
+
+msgid "Share learner analyses with teachers"
+msgstr "Öyrənən analizlərini müəllimlərlə paylaşın"
+
+msgid "Study tips"
+msgstr "Təhsil məsləhətləri"
+
+msgid "Summary"
+msgstr "Xülasə"
+
+msgid "The AI service configured by your institution receives aggregate activity counts and learning path progress. It does not receive your name, email, files, answers or teacher instructions."
+msgstr "Müəssisəniz tərəfindən konfiqurasiya edilmiş AI xidməti ümumi fəaliyyət saylarını və öyrənmə yolu irəliləyişini alır. Adınızı, e-poçtunuzu, faylları, cavabları və ya müəllim təlimatlarını almır."
+
+msgid "The analysis could not be completed. Please try again later."
+msgstr "Analiz tamamlanmadı. Zəhmət olmasa sonra yenidən cəhd edin."
+
+msgid "The analysis is not available right now. Please try again later or ask your teacher."
+msgstr "Analiz hazırda əlçatan deyil. Zəhmət olmasa sonra yenidən cəhd edin və ya müəlliminizdən soruşun."
+
+msgid "This course is prepared for learner analyses."
+msgstr "Bu kurs öyrənən analizləri üçün hazırlanıb."
+
+msgid "Tokens"
+msgstr "Tokenlər"
+
+msgid "Too many results. Select a shorter date range."
+msgstr "Çox nəticə. Daha qısa tarix aralığı seçin."
+
+msgid "Topics to reinforce"
+msgstr "Möhkəmləndiriləcək mövzular"
+
+msgid "Try again from %s"
+msgstr "%s-dən yenidən cəhd edin"
+
+msgid "Unlimited analyses"
+msgstr "Limitsiz analizlər"
+
+msgid "Use a young learner prompt automatically, always or never."
+msgstr "Gənc öyrənən sorğusunu avtomatik, həmişə və ya heç vaxt istifadə edin."
+
+msgid "What you're doing well"
+msgstr "Yaxşı etdiyiniz şeylər"
+
+msgid "You can delete your analyses from the history below. Deleting a result does not reset your quota."
+msgstr "Analizlərinizi aşağıdakı tarixdən silə bilərsiniz. Nəticənin silinməsi kvotanızı sıfırlamır."
+
+msgid "You have used all your analyses for this period."
+msgstr "Bu dövr üçün bütün analizlərinizi istifadə etmisiniz."
+
+msgid "You just received an analysis. Try the suggested next steps before requesting another."
+msgstr "Yenicə analiz aldınız. Başqa birini tələb etməzdən əvvəl təklif olunan növbəti addımları sınayın."
+
+msgid "Young learner age threshold, between 1 and 18."
+msgstr "Gənc öyrənən yaş həddi, 1 ilə 18 arasında."
+
+msgid "Your analyses are not shared with teachers through course reporting."
+msgstr "Analizləriniz kurs hesabatı vasitəsilə müəllimlərlə paylaşılmır."
+
+msgid "Your analysis is already being prepared…"
+msgstr "Analiziniz artıq hazırlanır…"
+
+msgid "Your next steps"
+msgstr "Növbəti addımlarınız"
+
+msgid "Your teacher has not prepared this course for personal analyses yet."
+msgstr "Müəlliminiz hələ bu kursu şəxsi analizlər üçün hazırlamayıb."
+
+msgid "Your teachers may see analyses created after you accept this notice."
+msgstr "Müəllimləriniz bu bildirişi qəbul etdikdən sonra yaradılan analizləri görə bilərlər."
+
+msgid "%s analyses remaining out of %s"
+msgstr "%s-dən %s analiz qalıb"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Deleting messages: %s of %s"
+msgstr "Mesajlar silinir: %s / %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s"
+msgstr "Silinmiş mesajlar: %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s. Deletion not confirmed: %s. Refresh and try again."
+msgstr "Silinmiş mesajlar: %s. Silinmə təsdiqlənmədi: %s. Yeniləyin və yenidən cəhd edin."
+
+msgid "Too many registration attempts from your network. Please try again later."
+msgstr "Şəbəkənizdən çox sayda qeydiyyat cəhdi. Zəhmət olmasa sonra yenidən cəhd edin."
+
+msgid "This value is too long. It should have %s characters or less."
+msgstr "Bu dəyər çox uzundur. %s simvol və ya daha az olmalıdır."
+
+msgid "This file type is not allowed."
+msgstr "Bu fayl növünə icazə verilmir."
+
+msgid "The file is too large."
+msgstr "Fayl çox böyükdür."
+
+msgid "A valid start and end date are required."
+msgstr "Etibarlı başlanğıc və bitmə tarixi tələb olunur."
+
+msgid "Are you sure you want to cancel \"%s\"?"
+msgstr "\"%s\" ləğv etmək istədiyinizə əminsiniz?"
+
+msgid "Cancel meeting"
+msgstr "Görüşü ləğv et"
+
+msgid "Copy meeting link"
+msgstr "Görüş keçidini kopyala"
+
+msgid "Create a course announcement for this meeting"
+msgstr "Bu görüş üçün kurs elanı yarat"
+
+msgid "Edit Microsoft Teams meeting"
+msgstr "Microsoft Teams görüşünü redaktə et"
+
+msgid "Global conferences"
+msgstr "Qlobal konfranslar"
+
+msgid "Join Microsoft Teams meeting"
+msgstr "Microsoft Teams görüşünə qoşul"
+
+msgid "Join meeting"
+msgstr "Görüşə qoşul"
+
+msgid "Meeting details"
+msgstr "Görüş təfərrüatları"
+
+msgid "Meeting link copied."
+msgstr "Görüş keçidi kopyalandı."
+
+msgid "Microsoft Teams"
+msgstr "Microsoft Teams"
+
+msgid "Microsoft Teams integration is not configured."
+msgstr "Microsoft Teams inteqrasiyası konfiqurasiya edilməyib."
+
+msgid "Microsoft Teams meeting"
+msgstr "Microsoft Teams görüşü"
+
+msgid "Microsoft sign-in could not be completed. Please try joining the meeting again."
+msgstr "Microsoft-a giriş tamamlanmadı. Zəhmət olmasa görüşə yenidən qoşulmağa cəhd edin."
+
+msgid "No past conferences."
+msgstr "Keçmiş konfrans yoxdur."
+
+msgid "No upcoming conferences."
+msgstr "Gələcək konfrans yoxdur."
+
+msgid "Organizer"
+msgstr "Təşkilatçı"
+
+msgid "Past conferences"
+msgstr "Keçmiş konfranslar"
+
+msgid "Personal conferences"
+msgstr "Şəxsi konfranslar"
+
+msgid "Schedule Microsoft Teams meeting"
+msgstr "Microsoft Teams görüşü planlaşdır"
+
+msgid "Schedule meeting"
+msgstr "Görüş planlaşdır"
+
+msgid "Sign in to Microsoft with the same account used by this meeting organizer, then try again."
+msgstr "Bu görüşün təşkilatçısının istifadə etdiyi eyni hesabla Microsoft-a daxil olun, sonra yenidən cəhd edin."
+
+msgid "Start Microsoft Teams meeting"
+msgstr "Microsoft Teams görüşünə başla"
+
+msgid "Start meeting"
+msgstr "Görüşə başla"
+
+msgid "The meeting join link is not available."
+msgstr "Görüşə qoşulma keçidi mövcud deyil."
+
+msgid "The meeting starts immediately and is created with a one-hour duration."
+msgstr "Görüş dərhal başlayır və bir saatlıq müddətlə yaradılır."
+
+msgid "The meeting was cancelled."
+msgstr "Görüş ləğv edildi."
+
+msgid "The meeting was created, but its announcement could not be created because the join link is missing."
+msgstr "Görüş yaradıldı, lakin qoşulma keçidi olmadığı üçün elanı yaradıla bilmədi."
+
+msgid "The meeting was created, but the course announcement could not be created."
+msgstr "Görüş yaradıldı, lakin kurs elanı yaradıla bilmədi."
+
+msgid "The meeting was created."
+msgstr "Görüş yaradıldı."
+
+msgid "The meeting was scheduled."
+msgstr "Görüş planlaşdırıldı."
+
+msgid "The meeting was updated."
+msgstr "Görüş yeniləndi."
+
+msgid "Upcoming"
+msgstr "Gələcək"
+
+msgid "Upcoming conferences"
+msgstr "Gələcək konfranslar"
+
+msgid "You are not allowed to manage Microsoft Teams meetings in this context."
+msgstr "Bu kontekstdə Microsoft Teams görüşlərini idarə etməyə icazəniz yoxdur."
+
+msgid "%s conference"
+msgstr "%s konfrans"
+
+msgid "%s conferences"
+msgstr "%s konfrans"
+
+msgid "Temporary password"
+msgstr "Müvəqqəti parol"
+
+msgid "Temporary password valid until %s"
+msgstr "Müvəqqəti parol %s tarixinə qədər etibarlıdır"
+
+msgid "The temporary password could not be generated."
+msgstr "Müvəqqəti parol yaradıla bilmədi."
+
+msgid "Logins with a temporary password"
+msgstr "Müvəqqəti parolla girişlər"
+
+msgid "Show the base course forum threads in sessions"
+msgstr "Sessiyalarda əsas kurs forum mövzularını göstər"
+
+msgid "Inside a session, also show the threads of the base course forums and the messages posted in them from the base course. Learners can reply to them: a reply posted from a session is only seen in that session. Those threads can only be edited, deleted, locked, moved or graded from the base course."
+msgstr "Sessiya daxilində əsas kurs forumlarının mövzularını və onlarda əsas kursdan göndərilmiş mesajları da göstər. Tələbələr onlara cavab verə bilər: sessiyadan göndərilən cavab yalnız həmin sessiyada görünür. Bu mövzular yalnız əsas kursdan redaktə, silinmə, kilidlənmə, köçürülmə və ya qiymətləndirilə bilər."
+
+msgid "Test report"
+msgstr "Test hesabatı"
+
+msgid "%s through %s"
+msgstr "%s – %s"
+
+msgid "through"
+msgstr "vasitəsilə"
+
+msgid "Open Badges 3.0"
+msgstr "Open Badges 3.0"
+
+msgid "Not revoked"
+msgstr "Ləğv edilməyib"
+
+msgid "Status unavailable"
+msgstr "Status əlçatan deyil"
+
+msgid "Issuer status only. Independent verification is required."
+msgstr "Yalnız buraxanın statusu. Müstəqil yoxlama tələb olunur."
+
+msgid "Administrator ID"
+msgstr "Administrator ID"
+
+msgid "Assignment ID"
+msgstr "Tapşırıq ID"
+
+msgid "Eligible skill assignments"
+msgstr "Uyğun bacarıq tapşırıqları"
+
+msgid "I confirm recipient approval and reviewed the achievement information for public release."
+msgstr "Alıcının razılığını və nailiyyət məlumatının ictimai buraxılış üçün nəzərdən keçirildiyini təsdiq edirəm."
+
+msgid "Invalid user ID"
+msgstr "Yanlış istifadəçi ID"
+
+msgid "Issued credentials"
+msgstr "Verilmiş etimadnamələr"
+
+msgid "Issuer"
+msgstr "Buraxan"
+
+msgid "Open Badges issuer is not configured for this portal. Contact the server operator."
+msgstr "Bu portal üçün Open Badges buraxanı konfiqurasiya edilməyib. Server operatoru ilə əlaqə saxlayın."
+
+msgid "Operation history"
+msgstr "Əməliyyat tarixçəsi"
+
+msgid "Private keys and signing remain on the server. Requests are processed by the configured operator command."
+msgstr "Şəxsi açarlar və imzalama serverdə qalır. Sorğular konfiqurasiya edilmiş operator əmri ilə emal olunur."
+
+msgid "Request issuance"
+msgstr "Buraxılış sorğusu"
+
+msgid "Request queued. It is not completed until the operator processes it."
+msgstr "Sorğu növbəyə alındı. Operator emal edənə qədər tamamlanmayıb."
+
+msgid "Request revocation"
+msgstr "Ləğvetmə sorğusu"
+
+msgid "Review issuance"
+msgstr "Buraxılışı nəzərdən keçir"
+
+msgid "Revocation is permanent. Do you want to queue this request?"
+msgstr "Ləğvetmə daimidir. Bu sorğunu növbəyə almaq istəyirsiniz?"
+
+msgid "Signed status list"
+msgstr "İmzalanmış status siyahısı"
+
+msgid "Signing key"
+msgstr "İmzalama açarı"
+
+msgid "Status list is current"
+msgstr "Status siyahısı aktualdır"
+
+msgid "Target"
+msgstr "Hədəf"
+
+msgid "The assignment is not eligible or has already been issued."
+msgstr "Tapşırıq uyğun deyil və ya artıq buraxılıb."
+
+msgid "The operation could not be queued. Refresh and review the request."
+msgstr "Əməliyyat növbəyə alına bilmədi. Yeniləyin və sorğunu nəzərdən keçirin."
+
+msgid "Cancel request"
+msgstr "Sorğunu ləğv et"
+
+msgid "Cancel this pending request?"
+msgstr "Bu gözləyən sorğu ləğv edilsin?"
+
+msgid "Request cancelled."
+msgstr "Sorğu ləğv edildi."
+
+msgid "The operation could not be cancelled. Refresh and try again."
+msgstr "Əməliyyat ləğv edilə bilmədi. Yeniləyin və yenidən cəhd edin."
+
+msgid "Allow learners to request Open Badges 3.0"
+msgstr "Öyrənənlərə Open Badges 3.0 sorğusu etməyə icazə ver"
+
+msgid "Allows users to request signed Open Badges 3.0 credentials for their own eligible skills on this portal. Disabled by default. Requires an initialized issuer and a configured signing worker. Each portal must opt in separately."
+msgstr "İstifadəçilərə bu portaldakı öz uyğun bacarıqları üçün imzalanmış Open Badges 3.0 etimadnamələri sorğusu etməyə imkan verir. Defolt olaraq deaktivdir. İlkinləşdirilmiş buraxan və konfiqurasiya edilmiş imzalama işçisi tələb olunur. Hər portal ayrıca qoşulmalıdır."
+
+msgid "I agree to publish the achievement metadata and issue a credential containing a salted hash of my email address."
+msgstr "Nailiyyət metadata-sını dərc etməyə və e-poçt ünvanımın duzlanmış heşini ehtiva edən etimadnamə buraxmağa razıyam."
+
+msgid "Issuance requested. Refresh this page when processing is complete."
+msgstr "Buraxılış sorğusu edildi. Emal tamamlandıqda bu səhifəni yeniləyin."
+
+msgid "Database system"
+msgstr "Verilənlər bazası sistemi"
+
+msgid "MySQL / MariaDB"
+msgstr "MySQL / MariaDB"
+
+msgid "SQLite (beta)"
+msgstr "SQLite (beta)"
+
+msgid "PostgreSQL (beta)"
+msgstr "PostgreSQL (beta)"
+
+msgid "Support for SQLite and PostgreSQL is experimental: do not use it in production."
+msgstr "SQLite və PostgreSQL dəstəyi eksperimentaldır: istehsal mühitində istifadə etməyin."
+
+msgid "Database file"
+msgstr "Verilənlər bazası faylı"
+
+msgid "The database is a file inside the var/ directory of Chamilo, created if it does not exist. ex. var/data/chamilo.sqlite"
+msgstr "Verilənlər bazası Chamilo-nun var/ kataloqunda yerləşən fayldır; yoxdursa yaradılır. məs. var/data/chamilo.sqlite"
+
+msgid "The database is created if the user is allowed to create databases; otherwise, create it first and enter its name here."
+msgstr "İstifadəçiyə verilənlər bazası yaratmağa icazə verilibsə, verilənlər bazası yaradılır; əks halda əvvəlcə yaradın və adını bura daxil edin."
+
+msgid "ex. 5432"
+msgstr "məs. 5432"
+
+msgid "A CSV record contains more values than its header."
+msgstr "CSV qeydində başlıqdan daha çox dəyər var."
+
+msgid "Access denied."
+msgstr "Giriş rədd edildi."
+
+msgid "CSV requires a comma-separated header containing LastName."
+msgstr "CSV üçün LastName ehtiva edən vergüllə ayrılmış başlıq tələb olunur."
+
+msgid "Cancel the pending import? Users already created will not be removed."
+msgstr "Gözləyən idxal ləğv edilsin? Artıq yaradılmış istifadəçilər silinməyəcək."
+
+msgid "Conflicting expiry date columns."
+msgstr "Ziddiyyətli bitmə tarixi sütunları."
+
+msgid "Duplicate or namespaced XML field."
+msgstr "Təkrarlanan və ya ad sahəli XML sahəsi."
+
+msgid "Empty, invalid or duplicate import field."
+msgstr "Boş, yanlış və ya təkrarlanan idxal sahəsi."
+
+msgid "Fields in bold are mandatory."
+msgstr "Qalın yazılmış sahələr məcburidir."
+
+msgid "Finish or cancel the previous import before starting a new one."
+msgstr "Yeni idxala başlamazdan əvvəl əvvəlki idxalı bitirin və ya ləğv edin."
+
+msgid "Import cancelled"
+msgstr "İdxal ləğv edildi"
+
+msgid "Import files must be CSV (comma-separated) or XML, up to 5 MiB and 5000 users."
+msgstr "İdxal faylları CSV (vergüllə ayrılmış) və ya XML olmalıdır, ən çox 5 MiB və 5000 istifadəçi."
+
+msgid "Invalid XML import file. DTDs are not allowed."
+msgstr "Yanlış XML idxal faylı. DTD-lərə icazə verilmir."
+
+msgid "Invalid account status"
+msgstr "Yanlış hesab statusu"
+
+msgid "Invalid expiration date"
+msgstr "Yanlış bitmə tarixi"
+
+msgid "Invalid import header."
+msgstr "Yanlış idxal başlığı."
+
+msgid "Invalid import state."
+msgstr "Yanlış idxal vəziyyəti."
+
+msgid "Invalid redirection URL"
+msgstr "Yanlış yönləndirmə URL-i"
+
+msgid "Invalid username"
+msgstr "Yanlış istifadəçi adı"
+
+msgid "Pause"
+msgstr "Fasilə"
+
+msgid "Please select a file"
+msgstr "Zəhmət olmasa fayl seçin"
+
+msgid "The account could not be created. Check user limits and platform notifications."
+msgstr "Hesab yaradıla bilmədi. İstifadəçi limitlərini və platforma bildirişlərini yoxlayın."
+
+msgid "The import could not be completed for this user. Check the user list before retrying."
+msgstr "Bu istifadəçi üçün idxal tamamlanmadı. Yenidən cəhd etməzdən əvvəl istifadəçi siyahısını yoxlayın."
+
+msgid "The import data is too large. Split the file into smaller batches."
+msgstr "İdxal məlumatları çox böyükdür. Faylı kiçik hissələrə bölün."
+
+msgid "The import file contains invalid UTF-8 or binary data."
+msgstr "İdxal faylında yanlış UTF-8 və ya ikili məlumat var."
+
+msgid "The import file contains more than 5000 users. Split the file into smaller batches."
+msgstr "İdxal faylında 5000-dən çox istifadəçi var. Faylı kiçik hissələrə bölün."
+
+msgid "The import file contains no users."
+msgstr "İdxal faylında istifadəçi yoxdur."
+
+msgid "The import file is empty or exceeds 5 MiB."
+msgstr "İdxal faylı boşdur və ya 5 MiB-dən böyükdür."
+
+msgid "The import session has changed. Reload the page."
+msgstr "İdxal sessiyası dəyişib. Səhifəni yeniləyin."
+
+msgid "The import session has expired. Please select the file again."
+msgstr "İdxal sessiyasının vaxtı bitib. Zəhmət olmasa faylı yenidən seçin."
+
+msgid "XML fields must contain plain text."
+msgstr "XML sahələri sadə mətn olmalıdır."
+
+msgid "XML requires Contact elements."
+msgstr "XML Contact elementləri tələb edir."
+
+msgid "XML requires a Contacts root element."
+msgstr "XML Contacts kök elementi tələb edir."
+
+msgid "Users updated"
+msgstr "İstifadəçilər yeniləndi"
+
+msgid "Cancel the pending import? Changes already saved will not be reverted."
+msgstr "Gözləyən idxal ləğv edilsin? Artıq yadda saxlanmış dəyişikliklər geri qaytarılmayacaq."
+
+msgid "Clear optional fields when cells are empty"
+msgstr "Xanalar boş olduqda isteğe bağlı sahələri təmizlə"
+
+msgid "Generated passwords are sent by email."
+msgstr "Yaradılmış parollar e-poçtla göndərilir."
+
+msgid "Only include fields you want to update. Blank cells are ignored unless clearing optional fields is enabled. Use 0000-00-00 to remove an expiration date."
+msgstr "Yalnız yeniləmək istədiyiniz sahələri daxil edin. Boş xanalar, isteğe bağlı sahələrin təmizlənməsi aktiv edilməyibsə, nəzərə alınmır. Bitmə tarixini silmək üçün 0000-00-00 istifadə edin."
+
+msgid "Require a password change at next login"
+msgstr "Növbəti girişdə parol dəyişikliyi tələb et"
+
+msgid "Update files must be CSV (comma or semicolon separated) or XML, up to 5 MiB and 5000 users."
+msgstr "Yeniləmə faylları CSV (vergül və ya nöqtəli vergüllə ayrılmış) və ya XML olmalıdır, ən çox 5 MiB və 5000 istifadəçi."
+
+msgid "Required field: UserName"
+msgstr "Məcburi sahə: UserName"
+
+msgid "User not found or access denied."
+msgstr "İstifadəçi tapılmadı və ya giriş rədd edildi."
+
+msgid "The user has changed since the import started."
+msgstr "İdxal başladıqdan sonra istifadəçi dəyişib."
+
+msgid "No changes requested."
+msgstr "Heç bir dəyişiklik tələb olunmayıb."
+
+msgid "Anonymization only replaces selected personal data. It does not revoke credentials or erase learning content."
+msgstr "Anonimləşdirmə yalnız seçilmiş şəxsi məlumatları əvəz edir. Etibarnamələri ləğv etmir və ya tədris məzmununu silmir."
+
+msgid "This operation is irreversible. Only the reviewed users will be anonymized."
+msgstr "Bu əməliyyat geri dönməzdir. Yalnız yoxlanılmış istifadəçilər anonimləşdiriləcək."
+
+msgid "Please confirm the irreversible operation."
+msgstr "Zəhmət olmasa geri dönməz əməliyyatı təsdiqləyin."
+
+msgid "Please select a plain text (.txt) file."
+msgstr "Zəhmət olmasa sadə mətn (.txt) faylı seçin."
+
+msgid "Invalid username list. Use UTF-8 text with one username per line."
+msgstr "Yanlış istifadəçi adı siyahısı. Hər sətirdə bir istifadəçi adı olan UTF-8 mətndən istifadə edin."
+
+msgid "The import file contains too many lines. Split the file into smaller batches."
+msgstr "İdxal faylında çox sətir var. Faylı kiçik hissələrə bölün."
+
+msgid "Protected account."
+msgstr "Qorunan hesab."
+
+msgid "Anonymization failed or could not be fully verified. Check the account before continuing."
+msgstr "Anonimləşdirmə uğursuz oldu və ya tam yoxlanıla bilmədi. Davam etməzdən əvvəl hesabı yoxlayın."
+
+msgid "Anonymization completed"
+msgstr "Anonimləşdirmə tamamlandı"
+
+msgid "Users anonymized"
+msgstr "İstifadəçilər anonimləşdirildi"
+
+msgid "Eligible"
+msgstr "Uyğun"
+
+msgid "Excluded"
+msgstr "İstisna edilib"
+
+msgid "Sessions eligible for renaming"
+msgstr "Ad dəyişdirməyə uyğun sessiyalar"
+
+msgid "Sessions renamed"
+msgstr "Sessiyaların adı dəyişdirildi"
+
+msgid "Sessions skipped"
+msgstr "Buraxılmış sessiyalar"
+
+msgid "Course creation may have completed. Check the course list before retrying."
+msgstr "Kursun yaradılması tamamlanmış ola bilər. Yenidən cəhd etməzdən əvvəl kurs siyahısını yoxlayın."
+
+msgid "Course information"
+msgstr "Kurs məlumatı"
+
+msgid "Invalid course template"
+msgstr "Yanlış kurs şablonu"
+
+msgid "Current file"
+msgstr "Cari fayl"
+
+msgid "Legacy editor"
+msgstr "Köhnə redaktor"
+
+msgid "Save extra fields"
+msgstr "Əlavə sahələri yadda saxla"
+
+msgid "Some classes are outside this portal. Catalogue access is read-only. Only local classes are listed."
+msgstr "Bəzi siniflər bu portalın xaricindədir. Kataloqa giriş yalnız oxumaq üçündür. Yalnız yerli siniflər siyahıya alınır."
+
+msgid "This field has multiple stored values. Review the duplicate records before editing."
+msgstr "Bu sahədə bir neçə saxlanılmış dəyər var. Redaktə etməzdən əvvəl təkrarlanan qeydləri nəzərdən keçirin."
+
+msgid "The stored checkbox value does not identify individual options."
+msgstr "Saxlanılmış onay qutusu dəyəri fərdi seçimləri müəyyən etmir."
+
+msgid "This file has no safe local preview."
+msgstr "Bu faylın təhlükəsiz yerli önizləməsi yoxdur."
+
+msgid "No choices are configured for this field."
+msgstr "Bu sahə üçün heç bir seçim konfiqurasiya edilməyib."
+
+msgid "A saved choice is no longer available. The original value has been preserved."
+msgstr "Saxlanılmış seçim artıq mövcud deyil. Orijinal dəyər qorunub saxlanılıb."
+
+msgid "Some catalogue classes are outside this portal. Use the legacy editor to review them."
+msgstr "Bəzi kataloq sinifləri bu portalın xaricindədir. Onları nəzərdən keçirmək üçün köhnə redaktordan istifadə edin."
+
+msgid "Some sessions belong to another portal. Automatic tutor updates are unavailable."
+msgstr "Bəzi sessiyalar digər portala aiddir. Avtomatik müəllim yeniləmələri əlçatan deyil."
+
+msgid "The course was modified. Reload the page before saving."
+msgstr "Kurs dəyişdirilib. Yadda saxlamazdan əvvəl səhifəni yenidən yükləyin."
+
+msgid "The selected teacher already has a different course relationship."
+msgstr "Seçilmiş müəllimin artıq fərqli kurs əlaqəsi var."
+
+msgid "The selected tutor already has a different course relationship in this session."
+msgstr "Seçilmiş müəllimin bu sessiyada artıq fərqli kurs əlaqəsi var."
+
+msgid "This course is shared by several portals. General changes affect the shared course."
+msgstr "Bu kurs bir neçə portal tərəfindən paylaşılır. Ümumi dəyişikliklər paylaşılan kursa təsir edir."
+
+msgid "This visual code is already used by another course."
+msgstr "Bu vizual kod artıq başqa kurs tərəfindən istifadə olunur."
+
+msgid "Use the legacy editor to modify this field."
+msgstr "Bu sahəni dəyişdirmək üçün köhnə redaktordan istifadə edin."
+
+msgid "Visible in the catalogue for all users"
+msgstr "Kataloqda bütün istifadəçilər üçün görünür"
+
+msgid "Invalid course category."
+msgstr "Yanlış kurs kateqoriyası."
+
+msgid "Another course request operation is in progress. Please refresh and try again."
+msgstr "Başqa bir kurs sorğusu əməliyyatı davam edir. Zəhmət olmasa yeniləyin və yenidən cəhd edin."
+
+msgid "The course export format includes only one visible category per course. Courses without a visible category have empty category fields."
+msgstr "Kurs ixrac formatına hər kurs üçün yalnız bir görünən kateqoriya daxildir. Görünən kateqoriyası olmayan kursların kateqoriya sahələri boşdur."
+
+msgid "Could not subscribe teacher"
+msgstr "Müəllimi qeydiyyatdan keçirmək mümkün olmadı"
+
+msgid "The course code is invalid."
+msgstr "Kurs kodu yanlışdır."
+
+msgid "The CSV file contains no courses."
+msgstr "CSV faylında heç bir kurs yoxdur."
+
+msgid "Invalid course language."
+msgstr "Yanlış kurs dili."
+
+msgid "Course imports require comma-separated CSV files."
+msgstr "Kurs idxalı vergüllə ayrılmış CSV faylları tələb edir."
+
+msgid "The import file contains more than 5000 course records. Split the file into smaller batches."
+msgstr "İdxal faylında 5000-dən çox kurs qeydi var. Faylı kiçik hissələrə bölün."
+
+msgid "Leave the course session before importing courses."
+msgstr "Kursları idxal etməzdən əvvəl kurs sessiyasından çıxın."
+
+msgid "Another course import is in progress. Please try again later."
+msgstr "Başqa bir kurs idxalı davam edir. Zəhmət olmasa sonra yenidən cəhd edin."
+
+msgid "Course import failed. Check the course list before retrying."
+msgstr "Kurs idxalı uğursuz oldu. Yenidən cəhd etməzdən əvvəl kurs siyahısını yoxlayın."
+
+msgid "Course creation did not complete. Check the course list before retrying."
+msgstr "Kursun yaradılması tamamlanmadı. Yenidən cəhd etməzdən əvvəl kurs siyahısını yoxlayın."
+
+msgid "Not processed after an uncertain course creation."
+msgstr "Qeyri-müəyyən kurs yaradılmasından sonra emal edilməyib."
+
+msgid "The created course code differs from the requested code."
+msgstr "Yaradılmış kurs kodu tələb olunan koddan fərqlənir."
+
+msgid "Creation uncertain"
+msgstr "Yaradılma qeyri-müəyyəndir"
+
+msgid "Not processed"
+msgstr "Emal edilməyib"
+
+msgid "Do not close this page while importing courses."
+msgstr "Kursları idxal edərkən bu səhifəni bağlamayın."
+
+msgid "The CSV contains errors. No courses were imported."
+msgstr "CSV-də xətalar var. Heç bir kurs idxal edilməyib."
+
+msgid "The CourseCategory column is required, but its value may be empty."
+msgstr "CourseCategory sütunu tələb olunur, lakin onun dəyəri boş ola bilər."
+
+msgid "Course imports require comma-separated CSV files. The maximum file size is 5 MiB and 5000 course records."
+msgstr "Kurs idxalı vergüllə ayrılmış CSV faylları tələb edir. Maksimum fayl ölçüsü 5 MiB və 5000 kurs qeydidir."
+
+msgid "Only course details, one category and teachers are imported. Users and OtherTeachers are ignored."
+msgstr "Yalnız kurs təfərrüatları, bir kateqoriya və müəllimlər idxal olunur. Users və OtherTeachers nəzərə alınmır."
+
+msgid "Enrollment failed. Check the course list before retrying."
+msgstr "Qeydiyyat uğursuz oldu. Yenidən cəhd etməzdən əvvəl kurs siyahısını yoxlayın."
+
+msgid "Not processed. Check the course list before retrying."
+msgstr "Emal edilməyib. Yenidən cəhd etməzdən əvvəl kurs siyahısını yoxlayın."
+
+msgid "Another course enrollment is in progress. Please try again later."
+msgstr "Başqa bir kurs qeydiyyatı davam edir. Zəhmət olmasa sonra yenidən cəhd edin."
+
+msgid "Leave the course session before enrolling users."
+msgstr "İstifadəçiləri qeydiyyatdan keçirməzdən əvvəl kurs sessiyasından çıxın."
+
+msgid "Invalid user or course selection."
+msgstr "Yanlış istifadəçi və ya kurs seçimi."
+
+msgid "Confirm import"
+msgstr "İdxalı təsdiqlə"
+
+msgid "UserName, CourseCode and a valid Status (1 or 5) are required."
+msgstr "UserName, CourseCode və etibarlı Status (1 və ya 5) tələb olunur."
+
+msgid "The import file contains no enrollment records."
+msgstr "İdxal faylında qeydiyyat qeydləri yoxdur."
+
+msgid "Duplicate or conflicting enrollment record."
+msgstr "Təkrarlanan və ya ziddiyyətli qeydiyyat qeydi."
+
+msgid "Too many course relations. Split the file into smaller batches."
+msgstr "Çox sayda kurs əlaqəsi. Faylı kiçik hissələrə bölün."
+
+msgid "Existing course role is preserved."
+msgstr "Mövcud kurs rolu saxlanılır."
+
+msgid "Enrollment is disabled."
+msgstr "Qeydiyyat deaktiv edilib."
+
+msgid "Course enrollment limit reached."
+msgstr "Kurs qeydiyyatı limitinə çatılıb."
+
+msgid "Removal skipped because a requested enrollment is blocked."
+msgstr "Tələb olunan qeydiyyat bloklandığı üçün silinmə atlandı."
+
+msgid "Enrollment state changed. Preview the file again."
+msgstr "Qeydiyyat vəziyyəti dəyişdi. Faylı yenidən önizləyin."
+
+msgid "Special or duplicate course relations are protected."
+msgstr "Xüsusi və ya təkrarlanan kurs əlaqələri qorunur."
+
+msgid "Removal is disabled while course subscription in user sessions is enabled."
+msgstr "İstifadəçi sessiyalarında kurs abunəliyi aktiv olduqda silinmə deaktivdir."
+
+msgid "Courses shared with another portal are protected from removal."
+msgstr "Başqa portal ilə paylaşılan kurslar silinmədən qorunur."
+
+msgid "Session or group memberships are protected from removal."
+msgstr "Sessiya və ya qrup üzvlükləri silinmədən qorunur."
+
+msgid "Select at least one import action."
+msgstr "Ən azı bir idxal əməliyyatı seçin."
+
+msgid "Maximum 5 MiB and 5000 enrollment records, comma-separated CSV."
+msgstr "Maksimum 5 MiB və 5000 qeydiyyat qeydi, vergüllə ayrılmış CSV."
+
+msgid "Only the users listed in the file are affected. Review every removal before confirming."
+msgstr "Yalnız faylda sadalanan istifadəçilər təsirlənir. Təsdiqləməzdən əvvəl hər silinməni yoxlayın."
+
+msgid "Shared courses, special relations and session or group memberships are protected from removal."
+msgstr "Paylaşılan kurslar, xüsusi əlaqələr və sessiya və ya qrup üzvlükləri silinmədən qorunur."
+
+msgid "Enrollment preview"
+msgstr "Qeydiyyat önizləməsi"
+
+msgid "The CSV contains errors. No enrollments were changed."
+msgstr "CSV-də xətalar var. Heç bir qeydiyyat dəyişdirilmədi."
+
+msgid "No changes have been made. Confirm the reviewed operations within 15 minutes."
+msgstr "Heç bir dəyişiklik edilməyib. Yoxlanılmış əməliyyatları 15 dəqiqə ərzində təsdiqləyin."
+
+msgid "Removed enrollments cannot be restored automatically."
+msgstr "Silinmiş qeydiyyatlar avtomatik bərpa edilə bilməz."
+
+msgid "Do not close this page during the import."
+msgstr "İdxal zamanı bu səhifəni bağlamayın."
+
+msgid "Course user imports require comma-separated CSV files."
+msgstr "Kurs istifadəçi idxalları vergüllə ayrılmış CSV faylları tələb edir."
+
+msgid "The import file contains more than 5000 enrollment records. Split the file into smaller batches."
+msgstr "İdxal faylında 5000-dən çox qeydiyyat qeydi var. Faylı kiçik hissələrə bölün."
+
+msgid "Invalid CSV quoting or line ending."
+msgstr "Yanlış CSV dırnaqları və ya sətir sonu."
+
+msgid "Missing required CSV column: UserName."
+msgstr "Tələb olunan CSV sütunu çatışmır: UserName."
+
+msgid "Missing required CSV column: CourseCode."
+msgstr "Tələb olunan CSV sütunu çatışmır: CourseCode."
+
+msgid "Missing required CSV column: Status."
+msgstr "Tələb olunan CSV sütunu çatışmır: Status."
+
+msgid "Unable to read import file."
+msgstr "İdxal faylını oxumaq mümkün deyil."
+
+msgid "Disable custom CSS"
+msgstr "Fərdi CSS-i deaktiv et"
+
+msgid "Custom CSS setting saved"
+msgstr "Fərdi CSS ayarı yadda saxlanıldı"
+
+msgid "This theme contains custom CSS"
+msgstr "Bu mövzu fərdi CSS ehtiva edir"
+
+msgid "Custom CSS can change how any page of the platform looks, for every user, including the login page. A malicious theme could use it to hide or fake buttons, links or messages, for example to trick users into entering their password on a fake form, or to make administration pages unusable. Such changes can be limited to specific pages, roles or devices, so they may not show up in a quick preview."
+msgstr "Fərdi CSS platformanın istənilən səhifəsinin, o cümlədən giriş səhifəsinin, hər istifadəçi üçün görünüşünü dəyişə bilər. Zərərli mövzu ondan düymələri, keçidləri və ya mesajları gizlətmək və ya saxtalaşdırmaq üçün istifadə edə bilər, məsələn, istifadəçiləri saxta formada parollarını daxil etməyə aldatmaq və ya idarəetmə səhifələrini yararsız etmək üçün. Belə dəyişikliklər müəyyən səhifələr, rollar və ya cihazlarla məhdudlaşdırıla bilər, ona görə də tez önizləmədə görünməyə bilər."
+
+msgid "Chamilo removes external resources and known dangerous instructions from this file, but cannot detect misleading visual changes."
+msgstr "Chamilo bu fayldan xarici resursları və məlum təhlükəli təlimatları silir, lakin yanıltıcı vizual dəyişiklikləri aşkarlaya bilmir."
+
+msgid "Only import themes from a source you trust. The theme is added as inactive: preview it on several pages before making it the current theme. If a theme breaks the interface, you can disable its custom CSS from Administration > System > Colors, or by adding ?nocustomcss=1 to any page URL as an administrator."
+msgstr "Mövzuları yalnız etibar etdiyiniz mənbədən idxal edin. Mövzu qeyri-aktiv əlavə olunur: cari mövzu etməzdən əvvəl bir neçə səhifədə önizləyin. Mövzu interfeysi pozarsa, fərdi CSS-i İdarəetmə > Sistem > Rənglər bölməsindən və ya administrator kimi istənilən səhifə URL-inə ?nocustomcss=1 əlavə etməklə deaktiv edə bilərsiniz."
+
+msgid "I trust the source of this theme"
+msgstr "Bu mövzunun mənbəyinə etibar edirəm"
+
+msgid "Confirm that you trust the source of this theme before importing custom CSS."
+msgstr "Fərdi CSS idxal etməzdən əvvəl bu mövzunun mənbəyinə etibar etdiyinizi təsdiqləyin."
+
+msgid "Leave the course session before creating a session."
+msgstr "Sessiya yaratmazdan əvvəl kurs sessiyasından çıxın."
+
+msgid "Session created, but the image could not be saved."
+msgstr "Sessiya yaradıldı, lakin şəkil yadda saxlanıla bilmədi."
+
+msgid "Session creation may have completed. Check the session list before retrying."
+msgstr "Sessiya yaradılması tamamlanmış ola bilər. Yenidən cəhd etməzdən əvvəl sessiya siyahısını yoxlayın."
+
+msgid "Session information"
+msgstr "Sessiya məlumatı"
+
+msgid "Session settings"
+msgstr "Sessiya ayarları"
+
+msgid "Use the legacy form for this configuration."
+msgstr "Bu konfiqurasiya üçün köhnə formadan istifadə edin."
+
+msgid "Available courses"
+msgstr "Mövcud kurslar"
+
+msgid "Selected courses"
+msgstr "Seçilmiş kurslar"
+
+msgid "Selected users"
+msgstr "Seçilmiş istifadəçilər"
+
+msgid "Shared sessions cannot be modified from this form."
+msgstr "Paylaşılan sessiyalar bu formadan dəyişdirilə bilməz."
+
+msgid "Invalid selection."
+msgstr "Yanlış seçim."
+
+msgid "Invalid search parameters."
+msgstr "Yanlış axtarış parametrləri."
+
+msgid "Invalid import options."
+msgstr "Yanlış idxal seçimləri."
+
+msgid "Another session enrollment is in progress. Please try again later."
+msgstr "Başqa sessiya qeydiyyatı davam edir. Zəhmət olmasa sonra yenidən cəhd edin."
+
+msgid "A related user or course is outside the current portal."
+msgstr "Əlaqəli istifadəçi və ya kurs cari portalın xaricindədir."
+
+msgid "One or more selected users cannot be subscribed to this session."
+msgstr "Seçilmiş istifadəçilərdən biri və ya bir neçəsi bu sessiyaya abunə edilə bilməz."
+
+msgid "Session enrollment may have completed partially. Check the session overview before retrying."
+msgstr "Sessiya qeydiyyatı qismən tamamlanmış ola bilər. Yenidən cəhd etməzdən əvvəl sessiya icmalını yoxlayın."
+
+msgid "Discard unsaved class selection?"
+msgstr "Saxlanılmamış sinif seçimi ləğv edilsin?"
+
+msgid "Discard unsaved selections?"
+msgstr "Saxlanılmamış seçimlər ləğv edilsin?"
+
+msgid "Legacy session overview"
+msgstr "Köhnə sessiya icmalı"
+
+msgid "No classes selected"
+msgstr "Heç bir sinif seçilməyib"
+
+msgid "No courses selected"
+msgstr "Heç bir kurs seçilməyib"
+
+msgid "No users selected"
+msgstr "Heç bir istifadəçi seçilməyib"
+
+msgid "Other enrollment methods"
+msgstr "Digər qeydiyyat üsulları"
+
+msgid "Selected classes"
+msgstr "Seçilmiş siniflər"
+
+msgid "Session category"
+msgstr "Sessiya kateqoriyası"
+
+msgid "The session operation did not complete."
+msgstr "Sessiya əməliyyatı tamamlanmadı."
+
+msgid "Source sessions"
+msgstr "Mənbə sessiyaları"
+
+msgid "Destination courses"
+msgstr "Təyinat kursları"
+
+msgid "Destination sessions"
+msgstr "Təyinat sessiyaları"
+
+msgid "Copy trainers as teachers of the selected base courses? Existing course roles may change."
+msgstr "Təlimçilər seçilmiş əsas kursların müəllimləri kimi kopyalansın? Mövcud kurs rolları dəyişə bilər."
+
+msgid "Copy learners to the selected destination sessions?"
+msgstr "Öyrənənlər seçilmiş təyinat sessiyalarına kopyalansın?"
+
+msgid "Copy course tutors from the source sessions as teachers of the selected base courses, not as session tutors."
+msgstr "Mənbə sessiyalarından kurs müəllimlərini sessiya müəllimi kimi deyil, seçilmiş əsas kursların müəllimləri kimi kopyalayın."
+
+msgid "Copy learners from source sessions to destination sessions. Existing enrollments are preserved."
+msgstr "Öyrənənləri mənbə sessiyalarından təyinat sessiyalarına kopyalayın. Mövcud qeydiyyatlar saxlanılır."
+
+msgid "No users found in this source session."
+msgstr "Bu mənbə sessiyasında heç bir istifadəçi tapılmadı."
+
+msgid "Applied"
+msgstr "Tətbiq olundu"
+
+msgid "Already enrolled"
+msgstr "Artıq qeydiyyatdadır"
+
+msgid "The destination was skipped as its own source."
+msgstr "Təyinat öz mənbəsi kimi buraxıldı."
+
+msgid "Selected sessions"
+msgstr "Seçilmiş sessiyalar"
+
+msgid "No selection"
+msgstr "Seçim yoxdur"
+
+msgid "Copy trainers to base courses"
+msgstr "Təlimçiləri əsas kurslara kopyala"
+
+msgid "Copy learners to sessions"
+msgstr "Öyrənənləri sessiyalara kopyala"
+
+msgid "Copy may have completed partially. Check the destination courses or sessions before retrying."
+msgstr "Kopyalama qismən tamamlanmış ola bilər. Yenidən cəhd etməzdən əvvəl təyinat kurslarını və ya sessiyalarını yoxlayın."
+
+msgid "The session copy operation did not complete."
+msgstr "Sessiya kopyalama əməliyyatı tamamlanmadı."
+
+msgid "Available skills"
+msgstr "Mövcud bacarıqlar"
+
+msgid "Selected skills"
+msgstr "Seçilmiş bacarıqlar"
+
+msgid "Only users already subscribed to this session can be added."
+msgstr "Yalnız bu sessiyaya artıq abunə olan istifadəçilər əlavə edilə bilər."
+
+msgid "Users without a session"
+msgstr "Sessiyası olmayan istifadəçilər"
+
+msgid "The selection has changed. Reload before saving."
+msgstr "Seçim dəyişib. Saxlamazdan əvvəl yenidən yükləyin."
+
+msgid "Select at most 200 items per operation."
+msgstr "Hər əməliyyatda ən çox 200 element seçin."
+
+msgid "Legacy user information"
+msgstr "Köhnə istifadəçi məlumatı"
+
+msgid "User information"
+msgstr "İstifadəçi məlumatı"
+
+msgid "This course has session subscriptions and shared group or forum relations that cannot be safely separated."
+msgstr "Bu kursun sessiya abunəlikləri və təhlükəsiz şəkildə ayrıla bilməyən paylaşılan qrup və ya forum əlaqələri var."
+
+msgid "Available sessions"
+msgstr "Mövcud sessiyalar"
+
+msgid "Assigned sessions"
+msgstr "Təyin edilmiş sessiyalar"
+
+msgid "Restored course access for existing learners"
+msgstr "Mövcud öyrənənlər üçün kurs girişi bərpa edildi"
+
+msgid "Maximum 200 records per import (5 MiB)."
+msgstr "İdxal üçün maksimum 200 qeyd (5 MiB)."
+
+msgid "Restore missing course subscriptions for existing session learners"
+msgstr "Mövcud sessiya öyrənənləri üçün çatışmayan kurs abunəliklərini bərpa et"
+
+msgid "Only editable HRM relationships in the current portal can be removed."
+msgstr "Yalnız cari portaldakı redaktə edilə bilən HRM əlaqələri silinə bilər."
+
+msgid "Existing session learners keep their current course access unless this option is selected."
+msgstr "Bu seçim seçilmədikcə mövcud sessiya öyrənənləri cari kurs girişini saxlayır."
+
+msgid "SessionId can be used instead of SessionName."
+msgstr "SessionId SessionName əvəzinə istifadə edilə bilər."
+
+msgid "Maximum 200 changes per save."
+msgstr "Hər saxlamada maksimum 200 dəyişiklik."
+
+msgid "Session imports require comma-separated CSV files."
+msgstr "Sessiya idxalları vergüllə ayrılmış CSV faylları tələb edir."
+
+msgid "The import file contains more than 200 enrollment records. Split the file into smaller batches."
+msgstr "İdxal faylı 200-dən çox qeydiyyat qeydi ehtiva edir. Faylı kiçik partiyalara bölün."
+
+msgid "The session was updated, but the image could not be saved."
+msgstr "Sessiya yeniləndi, lakin şəkil yadda saxlanıla bilmədi."
+
+msgid "Crop image"
+msgstr "Şəkli kəs"
+
+msgid "This session has an unrestricted catalogue rule."
+msgstr "Bu sessiyanın məhdudiyyətsiz kataloq qaydası var."
+
+msgid "Replace the unrestricted catalogue rule"
+msgstr "Məhdudiyyətsiz kataloq qaydasını əvəz et"
+
+msgid "A session outside the selection depends on a selected session."
+msgstr "Seçimdən kənar sessiya seçilmiş sessiyadan asılıdır."
+
+msgid "Delete the selected categories and all their sessions? Session data will be permanently deleted."
+msgstr "Seçilmiş kateqoriyalar və onların bütün sessiyaları silinsin? Sessiya məlumatları həmişəlik silinəcək."
+
+msgid "Delete the selected categories and their sessions"
+msgstr "Seçilmiş kateqoriyaları və onların sessiyalarını sil"
+
+msgid "Protected session relationships are not editable."
+msgstr "Qorunan sessiya əlaqələri redaktə edilə bilməz."
+
+msgid "Select category"
+msgstr "Kateqoriya seçin"
+
+msgid "The import file must contain between 1 and 200 sessions."
+msgstr "İdxal faylı 1 ilə 200 arasında sessiya ehtiva etməlidir."
+
+msgid "Duplicate session name in the import file."
+msgstr "İdxal faylında təkrarlanan sessiya adı."
+
+msgid "Duplicate or invalid course code in the import file."
+msgstr "İdxal faylında təkrarlanan və ya etibarsız kurs kodu."
+
+msgid "The import file exceeds 10000 relationship records."
+msgstr "İdxal faylı 10000 əlaqə qeydini aşır."
+
+msgid "The import file contains unsupported fields."
+msgstr "İdxal faylı dəstəklənməyən sahələr ehtiva edir."
+
+msgid "A CSV record does not match its header."
+msgstr "CSV qeydi başlığı ilə uyğun gəlmir."
+
+msgid "Invalid course subscription format."
+msgstr "Etibarsız kurs abunə formatı."
+
+msgid "XML resource definitions require the legacy importer."
+msgstr "XML resurs tərifləri köhnə idxalçını tələb edir."
+
+msgid "Invalid session name."
+msgstr "Etibarsız sessiya adı."
+
+msgid "Class assignments require the legacy importer."
+msgstr "Sinif təyinatları köhnə idxalçını tələb edir."
+
+msgid "Duration and fixed dates cannot be imported together."
+msgstr "Müddət və sabit tarixlər birlikdə idxal edilə bilməz."
+
+msgid "A username or course code cannot be represented in CSV. Use XML instead."
+msgstr "İstifadəçi adı və ya kurs kodu CSV-də təmsil oluna bilməz. Əvəzinə XML istifadə edin."
+
+msgid "A field cannot be represented safely in CSV. Use XML instead."
+msgstr "Sahə CSV-də təhlükəsiz şəkildə təmsil oluna bilməz. Əvəzinə XML istifadə edin."
+
+msgid "Excel cell limit exceeded. Use CSV instead."
+msgstr "Excel xana limiti aşıldı. Əvəzinə CSV istifadə edin."
+
+msgid "The session could not be created. Check the name, dates and hosting limits."
+msgstr "Sessiya yaradıla bilmədi. Adı, tarixləri və hosting limitlərini yoxlayın."
+
+msgid "The session import did not complete. Check the session list before retrying."
+msgstr "Sessiya idxalı tamamlanmadı. Yenidən cəhd etməzdən əvvəl sessiya siyahısını yoxlayın."
+
+msgid "A session name already exists or is outside the current scope."
+msgstr "Sessiya adı artıq mövcuddur və ya cari əhatə dairəsindən kənardadır."
+
+msgid "Sessions created"
+msgstr "Yaradılmış sessiyalar"
+
+msgid "Existing sessions updated"
+msgstr "Mövcud sessiyalar yeniləndi"
+
+msgid "Import sessions using existing users and courses. Existing memberships and session properties are preserved."
+msgstr "Mövcud istifadəçilər və kurslarla sessiyaları idxal edin. Mövcud üzvlüklər və sessiya xüsusiyyətləri qorunur."
+
+msgid "Maximum 200 sessions per import (5 MiB, 10000 relationships)."
+msgstr "Hər idxal üçün maksimum 200 sessiya (5 MiB, 10000 əlaqə)."
+
+msgid "Add memberships to existing sessions"
+msgstr "Mövcud sessiyalara üzvlüklər əlavə et"
+
+msgid "Matching sessions are not replaced. No users, tutors, courses or classes are removed."
+msgstr "Uyğun sessiyalar əvəz edilmir. Heç bir istifadəçi, müəllim, kurs və ya sinif silinmir."
+
+msgid "Session exports contain session properties and enrollments, not learning results or account passwords."
+msgstr "Sessiya ixracları sessiya xüsusiyyətlərini və qeydiyyatları ehtiva edir, öyrənmə nəticələrini və ya hesab parollarını deyil."
+
+msgid "Use existing usernames and course codes. Empty brackets keep a course without learners."
+msgstr "Mövcud istifadəçi adlarından və kurs kodlarından istifadə edin. Boş mötərizələr kursu tələbələr olmadan saxlayır."
+
+msgid "Resource creation, class assignments and replacement of existing session data are not supported by this importer yet."
+msgstr "Resurs yaratma, sinif təyinatları və mövcud sessiya məlumatlarının əvəz edilməsi hələ bu idxalçı tərəfindən dəstəklənmir."
+
+msgid "Legacy session importer"
+msgstr "Köhnə sessiya idxalçısı"
+
+msgid "CSV imports use existing resources. XML imports can also create new users and courses."
+msgstr "CSV idxalları mövcud resurslardan istifadə edir. XML idxalları həmçinin yeni istifadəçilər və kurslar yarada bilər."
+
+msgid "Create users and courses defined in the XML file"
+msgstr "XML faylında müəyyən edilmiş istifadəçiləri və kursları yarat"
+
+msgid "Email is sent only when creating accounts from XML."
+msgstr "E-poçt yalnız XML-dən hesablar yaradılarkən göndərilir."
+
+msgid "Existing courses, HRM relationships and class memberships are preserved. Course tutors are replaced only for listed courses."
+msgstr "Mövcud kurslar, HRM əlaqələri və sinif üzvlükləri qorunur. Kurs müəllimləri yalnız siyahıya alınmış kurslar üçün əvəz edilir."
+
+msgid "Existing accounts are not modified. New users and courses may remain if session import fails."
+msgstr "Mövcud hesablar dəyişdirilmir. Sessiya idxalı uğursuz olarsa, yeni istifadəçilər və kurslar qala bilər."
+
+msgid "New users and courses may be created before session import. Check the results before retrying a failed import."
+msgstr "Yeni istifadəçilər və kurslar sessiya idxalından əvvəl yaradıla bilər. Uğursuz idxalı yenidən cəhd etməzdən əvvəl nəticələri yoxlayın."
+
+msgid "Existing session properties or memberships may change. Confirm the imported lists before continuing."
+msgstr "Mövcud sessiya xüsusiyyətləri və ya üzvlüklər dəyişə bilər. Davam etməzdən əvvəl idxal edilmiş siyahıları təsdiqləyin."
+
+msgid "To use the XML resource definitions, enable resource creation. Use test data only."
+msgstr "XML resurs təriflərindən istifadə etmək üçün resurs yaratmanı aktivləşdirin. Yalnız test məlumatlarından istifadə edin."
+
+msgid "XML resource creation must be explicitly enabled."
+msgstr "XML resurs yaratma açıq şəkildə aktivləşdirilməlidir."
+
+msgid "Invalid or duplicate XML resource definition."
+msgstr "Etibarsız və ya təkrarlanan XML resurs tərifi."
+
+msgid "The Users column is required when removing learners."
+msgstr "Tələbələri silərkən Users sütunu tələb olunur."
+
+msgid "Resource creation may have completed partially. Check the user, course and session lists before retrying."
+msgstr "Resurs yaratma qismən tamamlanmış ola bilər. Yenidən cəhd etməzdən əvvəl istifadəçi, kurs və sessiya siyahılarını yoxlayın."
+
+msgid "Users created"
+msgstr "Yaradılmış istifadəçilər"
+
+msgid "Courses created"
+msgstr "Yaradılmış kurslar"
+
+msgid "Copy type"
+msgstr "Kopyalama növü"
+
+msgid "Please wait"
+msgstr "Zəhmət olmasa gözləyin"
+
+msgid "Review resources"
+msgstr "Resurslara baxış"
+
+msgid "No resources available."
+msgstr "Mövcud resurs yoxdur."
+
+msgid "Gradebook (all)"
+msgstr "Qiymət jurnalı (hamısı)"
+
+msgid "Failed tools"
+msgstr "Uğursuz alətlər"
+
+msgid "Resources to copy"
+msgstr "Kopyalanacaq resurslar"
+
+msgid "When disabled, base course resources are included."
+msgstr "Deaktiv edildikdə əsas kurs resursları daxil edilir."
+
+msgid "Copy course resources between two different sessions. Student results and enrollments are not copied."
+msgstr "İki fərqli sessiya arasında kurs resurslarını kopyalayın. Tələbə nəticələri və qeydiyyatlar kopyalanmır."
+
+msgid "Copy resources to the selected destination? Copying is not reversible and duplicate resources may be renamed."
+msgstr "Resurslar seçilmiş təyinata kopyalansın? Kopyalama geri qaytarıla bilməz və təkrarlanan resurslar ad dəyişə bilər."
+
+msgid "Copy may be incomplete. Check the destination before retrying."
+msgstr "Kopyalama natamam ola bilər. Yenidən cəhd etməzdən əvvəl təyinatı yoxlayın."
+
+msgid "Copy operation finished. Check the destination."
+msgstr "Kopyalama əməliyyatı tamamlandı. Təyinatı yoxlayın."
+
+msgid "Select linked resources together, including resources used by assessments and learning paths."
+msgstr "Bağlı resursları birlikdə seçin, o cümlədən qiymətləndirmə və öyrənmə yollarında istifadə olunan resursları."
+
+msgid "Source course has no resources."
+msgstr "Mənbə kursunda resurs yoxdur."
+
+msgid "Copying assessments replaces existing destination gradebook categories and may remove their results."
+msgstr "Qiymətləndirmələrin kopyalanması mövcud təyinat qiymət jurnalı kateqoriyalarını əvəz edir və onların nəticələrini silə bilər."
+
+msgid "Allow replacing destination assessments and their existing results"
+msgstr "Təyinat qiymətləndirmələrinin və mövcud nəticələrinin əvəz edilməsinə icazə verin"
+
+msgid "Start a new copy"
+msgstr "Yeni kopyalama başlat"
+
+msgid "Unable to load source resources."
+msgstr "Mənbə resurslarını yükləmək mümkün olmadı."
+
+msgid "Another session operation is in progress. Please try again later."
+msgstr "Başqa bir sessiya əməliyyatı davam edir. Zəhmət olmasa sonra yenidən cəhd edin."
+
+msgid "Confirm replacement of destination assessments before copying."
+msgstr "Kopyalamadan əvvəl təyinat qiymətləndirmələrinin əvəz edilməsini təsdiqləyin."
+
+msgid "The resource selection has changed. Please select resources again."
+msgstr "Resurs seçimi dəyişib. Zəhmət olmasa resursları yenidən seçin."
+
+msgid "Please select at least one resource."
+msgstr "Zəhmət olmasa ən azı bir resurs seçin."
+
+msgid "Back up the affected data and stop learner activity in both contexts before moving results. Existing enrollments in the source are retained."
+msgstr "Nəticələri köçürməzdən əvvəl təsirlənmiş məlumatların ehtiyat nüsxəsini götürün və hər iki kontekstdə tələbə fəaliyyətini dayandırın. Mənbədəki mövcud qeydiyyatlar saxlanılır."
+
+msgid "Forums, surveys and gradebook results are not relocated by this tool."
+msgstr "Forumlar, sorğular və qiymət jurnalı nəticələri bu alətlə köçürülmür."
+
+msgid "Resolve all listed conflicts before moving results. No data has been moved."
+msgstr "Nəticələri köçürməzdən əvvəl bütün sadalanan münaqişələri həll edin. Heç bir məlumat köçürülməyib."
+
+msgid "The comparison below shows the data before the move. Compare again to verify the new state."
+msgstr "Aşağıdakı müqayisə köçürmədən əvvəlki məlumatları göstərir. Yeni vəziyyəti yoxlamaq üçün yenidən müqayisə edin."
+
+msgid "I have a backup and learners are not using the affected contexts."
+msgstr "Ehtiyat nüsxəm var və tələbələr təsirlənmiş kontekstlərdən istifadə etmir."
+
+msgid "Move the selected learners' results permanently? The source results will no longer be in their original context."
+msgstr "Seçilmiş tələbələrin nəticələri daimi köçürülsün? Mənbə nəticələri artıq orijinal kontekstdə olmayacaq."
+
+msgid "Moved records"
+msgstr "Köçürülmüş qeydlər"
+
+msgid "Exercise corrections"
+msgstr "Tapşırıq düzəlişləri"
+
+msgid "Exercise confirmations"
+msgstr "Tapşırıq təsdiqləri"
+
+msgid "Dropbox recipients"
+msgstr "Dropbox alıcıları"
+
+msgid "This operation supports at most 200 learners."
+msgstr "Bu əməliyyat ən çox 200 tələbəni dəstəkləyir."
+
+msgid "This operation supports at most 10000 tracking records."
+msgstr "Bu əməliyyat ən çox 10000 izləmə qeydini dəstəkləyir."
+
+msgid "A learner has another role in the destination session."
+msgstr "Tələbənin təyinat sessiyasında başqa rolu var."
+
+msgid "Enroll inactive learners manually before moving results."
+msgstr "Nəticələri köçürməzdən əvvəl qeyri-aktiv tələbələri əl ilə qeydiyyatdan keçirin."
+
+msgid "Enroll learners first when destination subscription notifications are enabled."
+msgstr "Təyinat abunə bildirişləri aktivdirsə, əvvəlcə tələbələri qeydiyyatdan keçirin."
+
+msgid "A learner is enrolled in the destination session but not in this course."
+msgstr "Tələbə təyinat sessiyasında qeydiyyatdadır, lakin bu kursda deyil."
+
+msgid "The destination already contains results for the same exercise or learning path."
+msgstr "Təyinatda eyni tapşırıq və ya öyrənmə yolu üçün artıq nəticələr var."
+
+msgid "An exercise attempt is not completed."
+msgstr "Tapşırıq cəhdi tamamlanmayıb."
+
+msgid "An exercise or learning path is not linked to the destination."
+msgstr "Tapşırıq və ya öyrənmə yolu təyinata bağlı deyil."
+
+msgid "An exercise attempt has inconsistent learning path references."
+msgstr "Tapşırıq cəhdinin öyrənmə yolu istinadları uyğunsuzdur."
+
+msgid "The destination already contains last-access records for the same tool."
+msgstr "Təyinatda eyni alət üçün artıq son giriş qeydləri var."
+
+msgid "A related record belongs to another context."
+msgstr "Əlaqəli qeyd başqa kontekstə aiddir."
+
+msgid "An agenda event or assignment has shared or dependent resources."
+msgstr "Gündəm hadisəsi və ya tapşırıqda paylaşılan və ya asılı resurslar var."
+
+msgid "An assignment requires its original parent and files in the destination."
+msgstr "Tapşırıq təyinatda orijinal ana elementini və fayllarını tələb edir."
+
+msgid "A Dropbox file has posts in another context or category."
+msgstr "Dropbox faylının başqa kontekstdə və ya kateqoriyada yazıları var."
+
+msgid "A Dropbox recipient is not enrolled in the destination course."
+msgstr "Dropbox alıcısı təyinat kursunda qeydiyyatda deyil."
+
+msgid "Unable to compare session results."
+msgstr "Sessiya nəticələrini müqayisə etmək mümkün olmadı."
+
+msgid "Compare the results and confirm the move first."
+msgstr "Nəticələri müqayisə edin və əvvəlcə köçürməni təsdiqləyin."
+
+msgid "Moving session results requires the supported MySQL or MariaDB database."
+msgstr "Sessiya nəticələrinin köçürülməsi dəstəklənən MySQL və ya MariaDB verilənlər bazasını tələb edir."
+
+msgid "The results or enrollments have changed or contain conflicts. Compare again before moving."
+msgstr "Nəticələr və ya qeydiyyatlar dəyişib və ya ziddiyyətlər var. Köçürməzdən əvvəl yenidən müqayisə edin."
+
+msgid "The move failed. Compare the results before retrying."
+msgstr "Köçürmə uğursuz oldu. Yenidən cəhd etməzdən əvvəl nəticələri müqayisə edin."
+
+msgid "Duplicate LDAP user identifier."
+msgstr "Təkrarlanan LDAP istifadəçi identifikatoru."
+
+msgid "Import the selected LDAP learners into this session?"
+msgstr "Seçilmiş LDAP tələbələrini bu sessiyaya idxal etmək istəyirsiniz?"
+
+msgid "Invalid LDAP attribute mapping."
+msgstr "Yanlış LDAP atribut uyğunlaşdırması."
+
+msgid "Invalid LDAP learner selection."
+msgstr "Yanlış LDAP tələbə seçimi."
+
+msgid "Invalid LDAP user identifier."
+msgstr "Yanlış LDAP istifadəçi identifikatoru."
+
+msgid "LDAP accounts created"
+msgstr "LDAP hesabları yaradıldı"
+
+msgid "LDAP is not available on this portal."
+msgstr "Bu portaldа LDAP əlçatan deyil."
+
+msgid "Learners enrolled"
+msgstr "Tələbələr qeydiyyata alındı"
+
+msgid "Select up to 200 LDAP learners per import."
+msgstr "Hər idxal üçün ən çox 200 LDAP tələbəsi seçin."
+
+msgid "Too many LDAP users. Select a smaller organizational unit."
+msgstr "Həddindən artıq LDAP istifadəçisi. Daha kiçik təşkilati vahid seçin."
+
+msgid "Unable to import LDAP learners."
+msgstr "LDAP tələbələrini idxal etmək mümkün deyil."
+
+msgid "Unable to query the LDAP directory."
+msgstr "LDAP kataloqunu sorğulamaq mümkün deyil."
+
+msgid "A field with existing data or dependencies cannot change its label or type."
+msgstr "Mövcud məlumatı və ya asılılıqları olan sahənin etiketi və ya növü dəyişdirilə bilməz."
+
+msgid "A field with this label already exists."
+msgstr "Bu etiketə malik sahə artıq mövcuddur."
+
+msgid "Delete child options first."
+msgstr "Əvvəlcə alt seçimləri silin."
+
+msgid "Delete this field and all its stored values across all portals?"
+msgstr "Bu sahəni və bütün portallardakı saxlanılmış dəyərlərini silmək istəyirsiniz?"
+
+msgid "Duplicate or too many initial options."
+msgstr "Təkrarlanan və ya həddindən artıq ilkin seçimlər."
+
+msgid "Invalid field label."
+msgstr "Yanlış sahə etiketi."
+
+msgid "Invalid parent option."
+msgstr "Yanlış ana seçim."
+
+msgid "Options cannot be deleted while the field has values, a default value or dependencies."
+msgstr "Sahədə dəyərlər, standart dəyər və ya asılılıqlar olduqda seçimlər silinə bilməz."
+
+msgid "Parent option"
+msgstr "Ana seçim"
+
+msgid "Session field definitions are shared by all portals."
+msgstr "Sessiya sahə tərifləri bütün portallar arasında paylaşılır."
+
+msgid "Stored values"
+msgstr "Saxlanılmış dəyərlər"
+
+msgid "The data has changed. Please refresh the page."
+msgstr "Məlumat dəyişib. Zəhmət olmasa səhifəni yeniləyin."
+
+msgid "The field has dependencies or the deletion was not confirmed."
+msgstr "Sahənin asılılıqları var və ya silinmə təsdiqlənməyib."
+
+msgid "This option already exists."
+msgstr "Bu seçim artıq mövcuddur."
+
+msgid "A sequence cannot contain circular requirements."
+msgstr "Ardıcıllıq dairəvi tələblər ehtiva edə bilməz."
+
+msgid "Delete this sequence and its requirements?"
+msgstr "Bu ardıcıllığı və onun tələblərini silmək istəyirsiniz?"
+
+msgid "Only sequences whose resources are available in the current portal are shown. Saving or deleting a sequence can change learner access."
+msgstr "Yalnız resursları cari portaldа əlçatan olan ardıcıllıqlar göstərilir. Ardıcıllığın saxlanması və ya silinməsi tələbə girişini dəyişə bilər."
+
+msgid "Select at least one resource for the sequence."
+msgstr "Ardıcıllıq üçün ən azı bir resurs seçin."
+
+msgid "Analyze user's learning"
+msgstr "İstifadəçinin öyrənməsini təhlil et"
+
+msgid "Too many attempts. Narrow the date range."
+msgstr "Həddindən artıq cəhd. Tarix aralığını daraldın."
+
+msgid "Changes saved"
+msgstr "Dəyişikliklər saxlanıldı"
+
+msgid "Some related sessions are shared with or belong to another portal."
+msgstr "Bəzi əlaqəli sessiyalar digər portal ilə paylaşılır və ya ona aiddir."
+
+msgid "Changing the status changes the visibility of related sessions."
+msgstr "Statusun dəyişdirilməsi əlaqəli sessiyaların görünürlüyünü dəyişir."
+
+msgid "Changing the status changes the visibility of related sessions. Adding a session may move it from another promotion. Continue?"
+msgstr "Statusun dəyişdirilməsi əlaqəli sessiyaların görünürlüyünü dəyişir. Sessiya əlavə etmək onu digər promosiyadan köçürə bilər. Davam etmək istəyirsiniz?"
+
+msgid "Copy this item and its academic structure? Learners, results and session-specific content are not copied."
+msgstr "Bu elementi və onun akademik strukturunu kopyalamaq istəyirsiniz? Tələbələr, nəticələr və sessiyaya xas məzmun kopyalanmır."
+
+msgid "Delete this promotion? Its sessions will be detached, not deleted."
+msgstr "Bu promosiyanı silmək istəyirsiniz? Sessiyaları silinməyəcək, yalnız ayrılacaq."
+
+msgid "Delete this career and its extra field values? Related promotions must be removed first."
+msgstr "Bu karyeranı və əlavə sahə dəyərlərini silmək istəyirsiniz? Əlaqəli promosiyalar əvvəlcə silinməlidir."
+
+msgid "Check the list before retrying this operation."
+msgstr "Bu əməliyyatı yenidən cəhd etməzdən əvvəl siyahını yoxlayın."
+
+msgid "Maximum 100 promotions and 100 sessions per copy."
+msgstr "Hər kopyalama üçün maksimum 100 promosiya və 100 sessiya."
+
+msgid "Some related courses are not available on this portal."
+msgstr "Bəzi əlaqəli kurslar bu portaldа əlçatan deyil."
+
+msgid "Some related coaches are not available on this portal."
+msgstr "Bəzi əlaqəli məşqçilər bu portaldа əlçatan deyil."
+
+msgid "Remove related announcements before deleting this item."
+msgstr "Bu elementi silməzdən əvvəl əlaqəli elanları silin."
+
+msgid "Remove related promotions and user associations before deleting this career."
+msgstr "Bu karyeranı silməzdən əvvəl əlaqəli promosiyaları və istifadəçi əlaqələrini silin."
+
+msgid "This career diagram cannot be displayed. The original data has not been changed."
+msgstr "Bu karyera diaqramı göstərilə bilməz. Orijinal məlumat dəyişdirilməyib."
+
+msgid "No career diagram available."
+msgstr "Karyera diaqramı mövcud deyil."
+
+msgid "Existing account"
+msgstr "Mövcud hesab"
+
+msgid "Enrolled"
+msgstr "Qeydiyyatdan keçib"
+
+msgid "Select up to 200 LDAP users per import."
+msgstr "Hər idxal üçün ən çox 200 LDAP istifadəçisi seçin."
+
+msgid "Some LDAP accounts cannot be imported on this portal."
+msgstr "Bəzi LDAP hesabları bu portala idxal edilə bilməz."
+
+msgid "Import the selected LDAP learners into this course?"
+msgstr "Seçilmiş LDAP tələbələri bu kursa idxal edilsin?"
+
+msgid "Import or update the selected LDAP users?"
+msgstr "Seçilmiş LDAP istifadəçiləri idxal edilsin və ya yenilənsin?"
+
+msgid "Some LDAP users could not be imported."
+msgstr "Bəzi LDAP istifadəçiləri idxal edilə bilmədi."
+
+msgid "LDAP import completed."
+msgstr "LDAP idxalı tamamlandı."
+
+msgid "Invalid LDAP user selection."
+msgstr "Yanlış LDAP istifadəçi seçimi."
+
+msgid "Too many LDAP users. Refine your search."
+msgstr "Həddindən artıq LDAP istifadəçisi. Axtarışınızı dəqiqləşdirin."
+
+msgid "LDAP import failed. Check the user or course list before retrying."
+msgstr "LDAP idxalı uğursuz oldu. Yenidən cəhd etməzdən əvvəl istifadəçi və ya kurs siyahısını yoxlayın."
+
+msgid "Another language update is in progress. Please try again later."
+msgstr "Başqa bir dil yeniləməsi davam edir. Zəhmət olmasa sonra yenidən cəhd edin."
+
+msgid "Enter at least 3 characters to search."
+msgstr "Axtarış üçün ən azı 3 simvol daxil edin."
+
+msgid "Invalid language data."
+msgstr "Yanlış dil məlumatı."
+
+msgid "Invalid language selection."
+msgstr "Yanlış dil seçimi."
+
+msgid "Invalid parent language."
+msgstr "Yanlış ana dil."
+
+msgid "Language definitions are shared by all portals and can only be changed by a global administrator."
+msgstr "Dil tərifləri bütün portallar arasında paylaşılır və yalnız qlobal administrator tərəfindən dəyişdirilə bilər."
+
+msgid "Languages in use or configured as a portal default were not disabled."
+msgstr "İstifadədə olan və ya portalın standart dili kimi konfiqurasiya edilmiş dillər deaktiv edilmədi."
+
+msgid "Leave the translation empty to restore the parent language."
+msgstr "Ana dili bərpa etmək üçün tərcüməni boş buraxın."
+
+msgid "Please reload the page."
+msgstr "Zəhmət olmasa səhifəni yenidən yükləyin."
+
+msgid "The default language could not be changed."
+msgstr "Standart dil dəyişdirilə bilmədi."
+
+msgid "The default language must be available."
+msgstr "Standart dil əlçatan olmalıdır."
+
+msgid "The language does not exist."
+msgstr "Dil mövcud deyil."
+
+msgid "The language file could not be read."
+msgstr "Dil faylı oxuna bilmədi."
+
+msgid "The language file could not be updated safely."
+msgstr "Dil faylı təhlükəsiz şəkildə yenilənə bilmədi."
+
+msgid "The language is still in use."
+msgstr "Dil hələ də istifadədədir."
+
+msgid "The sub-language code is generated automatically."
+msgstr "Alt dil kodu avtomatik yaradılır."
+
+msgid "The sub-language could not be created. Check the translation directory."
+msgstr "Alt dil yaradıla bilmədi. Tərcümə qovluğunu yoxlayın."
+
+msgid "The sub-language could not be deleted."
+msgstr "Alt dil silinə bilmədi."
+
+msgid "The translation has changed. Search again before saving."
+msgstr "Tərcümə dəyişib. Saxlamazdan əvvəl yenidən axtarın."
+
+msgid "This language is used by users. Move their language to the platform default and make it unavailable?"
+msgstr "Bu dil istifadəçilər tərəfindən istifadə olunur. Onların dilini platformanın standart dilinə köçürüb onu əlçatmaz etmək istəyirsiniz?"
+
+msgid "This language is used by users or courses. Move them to the platform default language and make it unavailable?"
+msgstr "Bu dil istifadəçilər və ya kurslar tərəfindən istifadə olunur. Onları platformanın standart dilinə köçürüb onu əlçatmaz etmək istəyirsiniz?"
+
+msgid "The language name was saved."
+msgstr "Dil adı yadda saxlanıldı."
+
+msgid "Content Security Policy mode"
+msgstr "Məzmun Təhlükəsizliyi Siyasəti rejimi"
+
+msgid "Disabled preserves existing behavior. Report only observes violations without blocking. Enforce applies the configured policy. Start with Report only on a test portal. The policy applies to pages using the shared Chamilo layout."
+msgstr "Disabled mövcud davranışı saxlayır. Report only pozuntuları bloklamadan müşahidə edir. Enforce konfiqurasiya edilmiş siyasəti tətbiq edir. Test portalında Report only ilə başlayın. Siyasət paylaşılan Chamilo tərtibatından istifadə edən səhifələrə tətbiq olunur."
+
+msgid "Policy used in Enforce mode. Configure and test it before enabling enforcement. Use 'nonce-{nonce}' to authorize explicitly marked core scripts with a fresh nonce per response. Leave blank to omit this header. Existing course content and plugins may need compatible directives."
+msgstr "Enforce rejimində istifadə olunan siyasət. Tətbiqi aktiv etməzdən əvvəl onu konfiqurasiya edib sınaqdan keçirin. Hər cavab üçün təzə nonce ilə açıq şəkildə işarələnmiş əsas skriptləri icazə vermək üçün 'nonce-{nonce}' istifadə edin. Bu başlığı buraxmaq üçün boş buraxın. Mövcud kurs məzmunu və plaginlər uyğun direktivlər tələb edə bilər."
+
+msgid "Policy used in Report only mode. Use 'nonce-{nonce}' to test nonce-based script protection. Violations can be inspected in browser developer tools or sent to a configured reporting endpoint. Leave blank to omit this header."
+msgstr "Report only rejimində istifadə olunan siyasət. Nonce əsaslı skript qorunmasını sınaqdan keçirmək üçün 'nonce-{nonce}' istifadə edin. Pozuntular brauzerin tərtibatçı alətlərində yoxlanıla və ya konfiqurasiya edilmiş hesabat son nöqtəsinə göndərilə bilər. Bu başlığı buraxmaq üçün boş buraxın."
+
+msgid "Report only"
+msgstr "Yalnız hesabat"
+
+msgid "Enforce"
+msgstr "Tətbiq et"
+
+msgid "Field definitions are shared by all portals."
+msgstr "Sahə tərifləri bütün portallar arasında paylaşılır."
+
+msgid "Record and store sessions"
+msgstr "Sessiyaları qeydə al və saxla"
+
+msgid "Allow conference in groups"
+msgstr "Qruplarda konfransa icazə ver"
+
+msgid "Force record generation at the end of the meeting"
+msgstr "Görüşün sonunda qeydin yaradılmasını məcburi et"
+
+msgid "Allow students to start conference in their groups."
+msgstr "Tələbələrə öz qruplarında konfrans başlatmağa icazə ver."
+
+msgid "No available search field codes."
+msgstr "Mövcud axtarış sahəsi kodları yoxdur."
+
+msgid "Field code"
+msgstr "Sahə kodu"
+
+msgid "Only an unrestricted global administrator can install or uninstall plugins on a multi-portal platform."
+msgstr "Çoxportallı platformada plaginləri yalnız məhdudiyyətsiz qlobal administrator quraşdıra və ya silə bilər."
+
+msgid "Uninstalling this plugin may remove its data and configuration from all portals. Please confirm your choice."
+msgstr "Bu plagini silmək onun məlumatlarını və konfiqurasiyasını bütün portallardan silə bilər. Zəhmət olmasa seçiminizi təsdiq edin."
+
+msgid "The configuration has changed. Please reload the page."
+msgstr "Konfiqurasiya dəyişib. Zəhmət olmasa səhifəni yenidən yükləyin."
+
+msgid "Assigned regions"
+msgstr "Təyin edilmiş regionlar"
+
+msgid "Back to plugin"
+msgstr "Əlavəyə qayıt"
+
+msgid "Invalid data"
+msgstr "Yanlış məlumat"
+
+msgid "Retry"
+msgstr "Yenidən cəhd et"
+
+msgid "Missing plugin parameter"
+msgstr "Əlavə parametri çatışmır"
+
+msgid "Invalid plugin parameter"
+msgstr "Yanlış əlavə parametri"
+
+msgid "Plugin not found"
+msgstr "Əlavə tapılmadı"
+
+msgid "Cannot enable/disable an uninstalled plugin"
+msgstr "Quraşdırılmamış əlavəni aktiv/deaktiv etmək olmur"
+
+msgid "Available variables depend on the template type, for example {username} or {email}."
+msgstr "Mövcud dəyişənlər şablon növündən asılıdır, məsələn {username} və ya {email}."
+
+msgid "Invalid date range"
+msgstr "Yanlış tarix aralığı"
+
+msgid "Announcement saved, but notification sending did not complete."
+msgstr "Elan yadda saxlanıldı, lakin bildiriş göndərilməsi tamamlanmadı."
+
+msgid "Check the announcement list before retrying notification sending."
+msgstr "Bildiriş göndərilməsini yenidən cəhd etməzdən əvvəl elan siyahısını yoxlayın."
+
+msgid "Time difference (days)"
+msgstr "Vaxt fərqi (gün)"
+
+msgid "Edit notification"
+msgstr "Bildirişi redaktə et"
+
+msgid "The mailer accepted the test email. Check the destination mailbox to confirm delivery."
+msgstr "Poçt göndəricisi test e-poçtunu qəbul etdi. Çatdırılmanı təsdiqləmək üçün təyinat poçt qutusunu yoxlayın."
+
+msgid "The test email could not be sent. Check the e-mail settings and server logs."
+msgstr "Test e-poçtu göndərilə bilmədi. E-poçt parametrlərini və server jurnallarını yoxlayın."
+
+msgid "Skill level profiles"
+msgstr "Bacarıq səviyyəsi profilləri"
+
+msgid "Create profiles, add levels to them, then assign a profile to each skill."
+msgstr "Profillər yaradın, onlara səviyyələr əlavə edin, sonra hər bacarığa bir profil təyin edin."
+
+msgid "Profile is in use."
+msgstr "Profil istifadədədir."
+
+msgid "This level is in use."
+msgstr "Bu səviyyə istifadədədir."
+
+msgid "Disabling a skill also disables its direct child skills."
+msgstr "Bacarığı deaktiv etmək onun birbaşa alt bacarıqlarını da deaktiv edir."
+
+msgid "Existing relationships outside your management scope are preserved."
+msgstr "İdarəetmə dairənizdən kənar mövcud əlaqələr qorunur."
+
+msgid "No skills found"
+msgstr "Bacarıq tapılmadı"
+
+msgid "This skill form contains additional field types that still use the legacy editor."
+msgstr "Bu bacarıq forması hələ köhnə redaktordan istifadə edən əlavə sahə növləri ehtiva edir."
+
+msgid "This skill has multiple parents. The legacy form cannot safely change them."
+msgstr "Bu bacarığın bir neçə valideyni var. Köhnə forma onları təhlükəsiz dəyişə bilməz."
+
+msgid "Skill imports require comma-separated UTF-8 CSV files. Maximum: 5 MiB and 5000 skills."
+msgstr "Bacarıq idxalı vergüllə ayrılmış UTF-8 CSV faylları tələb edir. Maksimum: 5 MiB və 5000 bacarıq."
+
+msgid "Validate file"
+msgstr "Faylı yoxla"
+
+msgid "Import preview"
+msgstr "İdxal önbaxışı"
+
+msgid "Top-level skills"
+msgstr "Üst səviyyə bacarıqları"
+
+msgid "No skills have been imported yet."
+msgstr "Hələ heç bir bacarıq idxal edilməyib."
+
+msgid "CSV ID"
+msgstr "CSV ID"
+
+msgid "Top level"
+msgstr "Üst səviyyə"
+
+msgid "CSV identifiers refer only to this file. Empty, 0 or implicit parent 1 means top level."
+msgstr "CSV identifikatorları yalnız bu fayla aiddir. Boş, 0 və ya gizli valideyn 1 üst səviyyə deməkdir."
+
+msgid "Only id, parent_id, title (or name) and optional description are supported."
+msgstr "Yalnız id, parent_id, title (və ya name) və istəyə bağlı description dəstəklənir."
+
+msgid "Importing the same file again creates new skills. Existing skills are not updated."
+msgstr "Eyni faylı yenidən idxal etmək yeni bacarıqlar yaradır. Mövcud bacarıqlar yenilənmir."
+
+msgid "Import these skills? Importing the same file again creates new skills."
+msgstr "Bu bacarıqlar idxal edilsin? Eyni faylı yenidən idxal etmək yeni bacarıqlar yaradır."
+
+msgid "Skill imports require comma-separated CSV files."
+msgstr "Bacarıq idxalı vergüllə ayrılmış CSV faylları tələb edir."
+
+msgid "Invalid skill CSV header."
+msgstr "Yanlış bacarıq CSV başlığı."
+
+msgid "The import file contains too many CSV records."
+msgstr "İdxal faylında çox sayda CSV qeydi var."
+
+msgid "Duplicate skill ID in CSV file."
+msgstr "CSV faylında təkrarlanan bacarıq ID-si."
+
+msgid "Invalid skill title or description."
+msgstr "Yanlış bacarıq başlığı və ya təsviri."
+
+msgid "The import file contains more than 5000 skill records."
+msgstr "İdxal faylında 5000-dən çox bacarıq qeydi var."
+
+msgid "The import file contains no skills."
+msgstr "İdxal faylında bacarıq yoxdur."
+
+msgid "Invalid CSV quoting."
+msgstr "Yanlış CSV dırnaq işarələməsi."
+
+msgid "Invalid skill or parent ID in CSV file."
+msgstr "CSV faylında yanlış bacarıq və ya valideyn ID-si."
+
+msgid "Unknown parent ID in CSV file."
+msgstr "CSV faylında naməlum valideyn ID-si."
+
+msgid "The CSV contains a cycle in the skill hierarchy."
+msgstr "CSV bacarıq iyerarxiyasında dövrə ehtiva edir."
+
+msgid "The file or portal has changed. Validate the file again."
+msgstr "Fayl və ya portal dəyişib. Faylı yenidən yoxlayın."
+
+msgid "Skill import failed. Check the skill list before retrying."
+msgstr "Bacarıq idxalı uğursuz oldu. Yenidən cəhd etməzdən əvvəl bacarıq siyahısını yoxlayın."
+
+msgid "Turn into a manual validation item"
+msgstr "Əl ilə yoxlama elementinə çevir"
+
+msgid "Turn into a standard document"
+msgstr "Standart sənədə çevir"
+
+msgid "I have completed this step"
+msgstr "Bu addımı tamamladım"
+
+msgid "You have indicated that you have completed this step."
+msgstr "Bu addımı tamamladığınızı bildirdiniz."
+
+msgid "Highlight learners who completed a manual validation item"
+msgstr "Əl ilə təsdiq elementini tamamlayan tələbələri vurğula"
+
+msgid "In the list view of the assessments, highlight in yellow the learners who clicked the button of at least one manual validation item of a learning path of the course."
+msgstr "Qiymətləndirmələrin siyahı görünüşündə kursun öyrənmə yolunun ən azı bir əl ilə təsdiq elementinin düyməsini basmış tələbələri sarı rənglə vurğulayın."
+
+msgid "Learners who validated at least one manual validation item are highlighted in yellow."
+msgstr "Ən azı bir əl ilə təsdiq elementini təsdiqləyən tələbələr sarı rənglə vurğulanır."
+
+#: assets/vue/views/exercise/ExerciseAiAikenGeneratorView.vue
+msgid "The text of a PDF is read on the server. Scanned or protected PDFs cannot be used, and only the first pages of long PDFs are taken into account."
+msgstr "PDF-in mətni serverdə oxunur. Skan edilmiş və ya qorunan PDF-lərdən istifadə etmək olmaz və uzun PDF-lərin yalnız ilk səhifələri nəzərə alınır."
+
+msgid "Invalid badge image"
+msgstr "Etibarsız nişan şəkli"
+
+msgid "Use a PNG or JPEG image up to 1024 by 1024 pixels and 4 MiB."
+msgstr "1024×1024 pikselə və 4 MiB-ə qədər PNG və ya JPEG şəkil istifadə edin."
+
+msgid "Badges recognize the skills and competencies acquired by learners and can be displayed on their profiles."
+msgstr "Nişanlar tələbələrin əldə etdiyi bacarıq və səriştələri tanıyır və onların profillərində göstərilə bilər."
+
+msgid "No image selected"
+msgstr "Şəkil seçilməyib"
+
+msgid "Badge ready to be saved"
+msgstr "Nişan yadda saxlamağa hazırdır"
+
+msgid "Select an image (upload or Badge Studio) to enable saving."
+msgstr "Yadda saxlamağı aktivləşdirmək üçün şəkil seçin (yükləmə və ya Badge Studio)."
+
+msgid "Activities audit"
+msgstr "Fəaliyyətlərin auditi"
+
+msgid "Important activities"
+msgstr "Vacib fəaliyyətlər"
+
+msgid "Data type"
+msgstr "Verilənlərin növü"
+
+msgid "Reports catalog"
+msgstr "Hesabat kataloqu"
+
+#: assets/vue/views/admin/ActivitiesAudit.vue
+msgid "Resource"
+msgstr "Resurs"
+
+#: assets/vue/views/admin/ActivitiesAudit.vue
+msgid "Webservice"
+msgstr "Veb-xidmət"
+
+#: assets/vue/views/admin/ActivitiesAudit.vue
+msgid "Ambiguous cross-portal events are excluded from this report."
+msgstr "Qeyri-müəyyən portal-arası hadisələr bu hesabatdan çıxarılır."
+
+#: assets/vue/views/admin/ActivitiesAudit.vue
+msgid "Protected event values are omitted. Keyword search does not include protected or structured values."
+msgstr "Qorunan hadisə dəyərləri buraxılır. Açar söz axtarışı qorunan və ya strukturlaşdırılmış dəyərləri əhatə etmir."
+
+#: assets/vue/views/admin/ActivitiesAudit.vue
+msgid "IP addresses are hidden; keyword search excludes event values."
+msgstr "IP ünvanları gizlədilir; açar söz axtarışı hadisə dəyərlərini istisna edir."
+
+msgid "Login attempts"
+msgstr "Giriş cəhdləri"
+
+msgid "Simple IDS"
+msgstr "Sadə IDS"
+
+msgid "Detection type"
+msgstr "Aşkarlama növü"
+
+msgid "All event types"
+msgstr "Bütün hadisə növləri"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Latest 100 records"
+msgstr "Son 100 qeyd"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "This report contains installation-wide security records."
+msgstr "Bu hesabat quraşdırma miqyasında təhlükəsizlik qeydlərini ehtiva edir."
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Request URLs, parameters and payloads are omitted to protect sensitive data."
+msgstr "Həssas məlumatları qorumaq üçün sorğu URL-ləri, parametrlər və yük məlumatları buraxılır."
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "IP addresses are hidden."
+msgstr "IP ünvanları gizlədilir."
+
+msgid "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
+msgstr "IDS hazırda deaktivdir. Skanlamanı aktivləşdirmək üçün .env faylında IDS_ENABLED=true təyin edin."
+
+msgid "Events by day (last 7 days)"
+msgstr "Günlər üzrə hadisələr (son 7 gün)"
+
+msgid "Events by type (last 30 days)"
+msgstr "Növlər üzrə hadisələr (son 30 gün)"
+
+msgid "Top attacking IPs (last 30 days)"
+msgstr "Ən çox hücum edən IP-lər (son 30 gün)"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Attempts by day (last 7 days)"
+msgstr "Günə görə cəhdlər (son 7 gün)"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Failed attempts by month (last 12 months)"
+msgstr "Aya görə uğursuz cəhdlər (son 12 ay)"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Success vs failed (last 30 days)"
+msgstr "Uğurlu və uğursuz (son 30 gün)"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Attempts by hour (last 7 days)"
+msgstr "Saata görə cəhdlər (son 7 gün)"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Top IPs (last 30 days)"
+msgstr "Ən çox IP-lər (son 30 gün)"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Unique IPs per day (last 30 days)"
+msgstr "Günə görə unikal IP-lər (son 30 gün)"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Failed attempts"
+msgstr "Uğursuz cəhdlər"
+
+msgid "Failed"
+msgstr "Keçməyib"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Unique IPs"
+msgstr "Unikal IP-lər"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Failed login attempts"
+msgstr "Uğursuz giriş cəhdləri"
+
+msgid "Anonymize this account? Personal data will be changed irreversibly."
+msgstr "Bu hesabı anonimləşdirmək? Şəxsi məlumatlar geri dönməz şəkildə dəyişdiriləcək."
+
+msgid "Delete this account? The account will be marked as deleted, not permanently erased."
+msgstr "Bu hesabı silmək? Hesab silinmiş kimi işarələnəcək, daimi silinməyəcək."
+
+msgid "Remove legal agreement"
+msgstr "Hüquqi razılığı ləğv et"
+
+msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
+msgstr "Hüquqi razılaşmanı və onun geri çəkilmə sorğusunu silmək? Digər hesab silmə sorğuları saxlanılacaq."
+
+msgid "Request type"
+msgstr "Sorğunun növü"
+
+msgid "Requests for users shared with other portals are restricted to global administrators."
+msgstr "Digər portallarla paylaşılan istifadəçilər üçün sorğular yalnız qlobal administratorlarla məhdudlaşır."
+
+msgid "Right to be forgotten"
+msgstr "Unudulma hüququ"
+
+msgid "The request could not be processed. It may have changed or the action may be restricted."
+msgstr "Sorğu emal edilə bilmədi. Dəyişmiş ola bilər və ya əməliyyat məhdudlaşdırılmış ola bilər."
+
+msgid "User consent list"
+msgstr "İstifadəçi razılıqları siyahısı"
+
+msgid "%count% file(s) could not be read (permissions) and were skipped."
+msgstr "%count% faylı oxumaq mümkün olmadı (icazələr) və onlar ötürüldü."
+
+msgid "A full scan can take several minutes."
+msgstr "Tam skan bir neçə dəqiqə çəkə bilər."
+
+msgid "A previous scan (started at %date%) was interrupted before it finished — the process is no longer running. You can safely start a new one."
+msgstr "Əvvəlki yoxlama (başlama vaxtı: %date%) tamamlanmadan kəsilib. Proses artıq işləmir. Təhlükəsiz şəkildə yeni yoxlama başlada bilərsiniz."
+
+msgid "A scan is currently running (started at %date%). A full scan can take several minutes; this page can be safely reloaded to check progress."
+msgstr "Hazırda yoxlama davam edir (başlama vaxtı: %date%). Tam yoxlama bir neçə dəqiqə çəkə bilər; gedişatı yoxlamaq üçün bu səhifəni təhlükəsiz yenidən yükləmək olar."
+
+msgid "Alert history"
+msgstr "Xəbərdarlıq tarixçəsi"
+
+msgid "Alerting is currently paused for maintenance. It will automatically resume at %date%."
+msgstr "Texniki xidmət üçün xəbərdarlıqlar hazırda dayandırılıb. Onlar %date% tarixində avtomatik bərpa olunacaq."
+
+msgid "Are you sure you want to reset the selected users passwords?"
+msgstr "Seçilmiş istifadəçilərin parollarını sıfırlamaq istədiyinizə əminsiniz?"
+
+msgid "CEF log"
+msgstr "CEF jurnalı"
+
+msgid "Check the current report before retrying this operation."
+msgstr "Bu əməliyyatı yenidən cəhd etməzdən əvvəl cari hesabatı yoxlayın."
+
+msgid "Commonly used password detected"
+msgstr "Tez-tez istifadə olunan parol aşkarlandı"
+
+msgid "Currently processing"
+msgstr "Hazırda emal edilir"
+
+msgid "E-mail settings need to be configured"
+msgstr "E-poçt parametrləri tənzimlənməlidir"
+
+msgid "Establish new baseline"
+msgstr "Yeni ilkin vəziyyət təyin et"
+
+msgid "Every scan that found something, kept even after the drift is resolved or a new baseline is established — unlike the report above, a clean scan or a rebaseline never clears this."
+msgstr "Dəyişiklik aşkar edən hər yoxlama, uyğunsuzluq aradan qaldırıldıqdan və ya yeni ilkin vəziyyət təyin edildikdən sonra da saxlanılır. Yuxarıdakı hesabatdan fərqli olaraq, problemsiz yoxlama və ya ilkin vəziyyətin yenidən təyin edilməsi bu tarixçəni heç vaxt təmizləmir."
+
+msgid "File integrity"
+msgstr "Fayl bütövlüyü"
+
+msgid "Files scanned"
+msgstr "Yoxlanılmış fayllar"
+
+msgid "Forced password reset"
+msgstr "Məcburi parol sıfırlanması"
+
+msgid "Git remote changed"
+msgstr "Git uzaq repozitoriyası dəyişdirilib"
+
+msgid "Invalid user IDs."
+msgstr "Etibarsız istifadəçi ID-ləri."
+
+msgid "Last scan"
+msgstr "Son yoxlama"
+
+msgid "Leave this field empty to scan all active users."
+msgstr "Bütün aktiv istifadəçiləri skan etmək üçün bu sahəni boş buraxın."
+
+msgid "No alert has been recorded yet."
+msgstr "Hələ xəbərdarlıq qeydə alınmayıb."
+
+msgid "No baseline existed yet: this scan established one. Changes will be reported starting from the next scan."
+msgstr "İlkin vəziyyət hələ mövcud deyildi: bu yoxlama onu yaratdı. Dəyişikliklər növbəti yoxlamadan etibarən bildiriləcək."
+
+msgid "No baseline exists yet. The first scan will establish one."
+msgstr "Hələ baza xətti yoxdur. İlk skan onu yaradacaq."
+
+msgid "No changes detected since the baseline."
+msgstr "İlkin vəziyyətdən sonra dəyişiklik aşkar edilməyib."
+
+msgid "No scan has run yet. Run one from here, or from the command line with app:file-integrity:scan."
+msgstr "Hələ yoxlama aparılmayıb. Buradan və ya əmr sətrində app:file-integrity:scan əmri ilə yoxlama başladın."
+
+msgid "Password strength checker"
+msgstr "Parolun etibarlılıq yoxlayıcısı"
+
+msgid "Password to confirm pausing alerts"
+msgstr "Xəbərdarlıqların dayandırılmasını təsdiqləmək üçün parol"
+
+msgid "Password to confirm the new baseline"
+msgstr "Yeni ilkin vəziyyəti təsdiqləmək üçün parol"
+
+msgid "Pause alerting for 1 hour (for maintenance)"
+msgstr "Xəbərdarlıqları 1 saatlıq dayandır (texniki xidmət üçün)"
+
+msgid "Pause for 1 hour"
+msgstr "1 saatlıq dayandır"
+
+msgid "Permissions changed"
+msgstr "İcazələr dəyişdirilib"
+
+msgid "Request password change"
+msgstr "Parol dəyişikliyi tələb et"
+
+msgid "Run a new scan"
+msgstr "Yeni skan işə sal"
+
+msgid "Run a scan now"
+msgstr "İndi yoxlama apar"
+
+msgid "Run password strength scan"
+msgstr "Parol gücü skanını işə sal"
+
+msgid "Scanning passwords..."
+msgstr "Parollar skan edilir..."
+
+msgid "Schedule the scan from a system crontab, for example"
+msgstr "Yoxlamanı sistemin crontab faylından planlaşdırın, məsələn"
+
+msgid "Some users were skipped or the operation failed."
+msgstr "Bəzi istifadəçilər atlandı və ya əməliyyat uğursuz oldu."
+
+msgid "Stop"
+msgstr "Dayandır"
+
+msgid "The Git remote configuration (.git/config) has changed. Verify this was expected."
+msgstr "Git uzaq repozitoriya konfiqurasiyası (.git/config) dəyişib. Bunun gözlənilən dəyişiklik olduğunu yoxlayın."
+
+msgid "The scan stopped early because a subdirectory could not be read (check file permissions). Results below may be partial."
+msgstr "Alt qovluğu oxumaq mümkün olmadığı üçün yoxlama vaxtından əvvəl dayandı (fayl icazələrini yoxlayın). Aşağıdakı nəticələr natamam ola bilər."
+
+msgid "This entry was truncated at capture time; see the CEF log for the complete list."
+msgstr "Bu qeyd qeydə alınarkən qısaldılıb; tam siyahı üçün CEF jurnalına baxın."
+
+msgid "This report compares the installed files (everything except var/ and .git/, though .git/config is still watched to catch a hijacked remote) against a trusted baseline, to detect unexpected additions, modifications or deletions."
+msgstr "Bu hesabat gözlənilməz əlavələri, dəyişiklikləri və ya silinmələri aşkar etmək üçün quraşdırılmış faylları etibarlı ilkin vəziyyətlə müqayisə edir (var/ və .git/ istisna olmaqla hər şey yoxlanılır, lakin ələ keçirilmiş uzaq repozitoriyanı aşkar etmək üçün .git/config izlənməyə davam edir)."
+
+msgid "This report lists active users whose current password matches a list of commonly used passwords. The password itself is never displayed."
+msgstr "Bu hesabat cari parolu tez-tez istifadə olunan parollar siyahısına uyğun gələn aktiv istifadəçiləri sadalayır. Parolun özü heç vaxt göstərilmir."
+
+msgid "This scan can take time because every active user password has to be checked against a list of commonly used passwords. Passwords are never displayed."
+msgstr "Bu skan vaxt apara bilər, çünki hər aktiv istifadəçi parolu tez-tez istifadə olunan parollar siyahısı ilə yoxlanılmalıdır. Parollar heç vaxt göstərilmir."
+
+msgid "This will trust every current file as correct, including any unreviewed change. Continue?"
+msgstr "Bu əməl yoxlanılmamış dəyişikliklər də daxil olmaqla bütün cari faylları düzgün hesab edəcək. Davam edilsin?"
+
+msgid "User IDs to scan"
+msgstr "Skan ediləcək istifadəçi ID-ləri"
+
+msgid "Users with commonly used passwords found"
+msgstr "Tez-tez istifadə olunan parolları olan istifadəçilər tapıldı"
+
+msgid "Users with commonly used passwords found so far"
+msgstr "İndiyədək tapılan tez-tez istifadə olunan parolları olan istifadəçilər"
+
+msgid "Verified users"
+msgstr "Yoxlanılmış istifadəçilər"
+
+msgid "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator."
+msgstr "Ən son hesabatı aşağıda nəzərdən keçirə bilərsiniz. Yoxlama aparmaq, xəbərdarlıqları dayandırmaq və ya yeni ilkin vəziyyət təyin etmək üçün ümumi administrator səlahiyyəti tələb olunur."
+
+msgid "files"
+msgstr "fayl"
+
+msgid "Acronym"
+msgstr "Akronim"
+
+msgid "The sum of all values must be 100"
+msgstr "Bütün dəyərlərin cəmi 100 olmalıdır"
+
+msgid "This grading model is in use."
+msgstr "Bu qiymətləndirmə modeli istifadədədir."
+
+msgid "AI recommendations and change history"
+msgstr "AI tövsiyələri və dəyişiklik tarixçəsi"
+
+msgid "Actionable recommendations"
+msgstr "Tətbiq edilə bilən tövsiyələr"
+
+msgid "Apply recommendations"
+msgstr "Tövsiyələri tətbiq et"
+
+msgid "Compare document versions"
+msgstr "Sənəd versiyalarını müqayisə et"
+
+msgid "Content analyzer"
+msgstr "Məzmun analizatoru"
+
+msgid "Course analyzer"
+msgstr "Kurs analizatoru"
+
+msgid "Document not found."
+msgstr "Sənəd tapılmadı."
+
+msgid "Explicit confirmation is required."
+msgstr "Açıq təsdiq tələb olunur."
+
+msgid "Generate preview"
+msgstr "Önizləmə yarat"
+
+msgid "Generating a preview sends the complete document to the configured AI provider. The original is not modified until you confirm."
+msgstr "Önizləmə yaratmaq tam sənədi konfiqurasiya edilmiş AI provayderinə göndərir. Orijinal siz təsdiq edənə qədər dəyişdirilmir."
+
+msgid "HTML source"
+msgstr "HTML mənbəyi"
+
+msgid "I confirm that I want to restore the original version."
+msgstr "Orijinal versiyanı bərpa etmək istədiyimi təsdiq edirəm."
+
+msgid "I have reviewed the proposed changes and confirm that I want to update this document."
+msgstr "Təklif olunan dəyişiklikləri nəzərdən keçirdim və bu sənədi yeniləmək istədiyimi təsdiq edirəm."
+
+msgid "Invalid recommendation selection."
+msgstr "Yanlış tövsiyə seçimi."
+
+msgid "Invalid request parameters."
+msgstr "Yanlış sorğu parametrləri."
+
+msgid "Multilingual HTML documents are not supported by AI editing."
+msgstr "Çoxdilli HTML sənədləri AI redaktəsi tərəfindən dəstəklənmir."
+
+msgid "Next"
+msgstr "Növbəti"
+
+msgid "No actionable recommendations or document changes found."
+msgstr "Tətbiq edilə bilən tövsiyə və ya sənəd dəyişikliyi tapılmadı."
+
+msgid "No valid AI text provider is configured."
+msgstr "Etibarlı AI mətn provayderi konfiqurasiya edilməyib."
+
+msgid "Only documents with a single stored file can be modified."
+msgstr "Yalnız tək saxlanılmış faylı olan sənədlər dəyişdirilə bilər."
+
+msgid "Only standalone editable HTML files without alternative formats can be modified."
+msgstr "Yalnız alternativ formatları olmayan müstəqil redaktə edilə bilən HTML faylları dəyişdirilə bilər."
+
+msgid "Pagination"
+msgstr "Səhifələmə"
+
+msgid "Pending review"
+msgstr "Nəzərdən keçirmə gözləyir"
+
+msgid "Preview available"
+msgstr "Önizləmə mövcuddur"
+
+msgid "Previous"
+msgstr "Əvvəlki"
+
+msgid "Restore original version"
+msgstr "Orijinal versiyanı bərpa et"
+
+msgid "Restored"
+msgstr "Bərpa edildi"
+
+msgid "Review AI document changes"
+msgstr "AI sənəd dəyişikliklərini nəzərdən keçir"
+
+msgid "Review recommendations"
+msgstr "Tövsiyələri nəzərdən keçir"
+
+msgid "Review recommendations from your analyses and the document changes you have approved."
+msgstr "Analizlərinizdən gələn tövsiyələri və təsdiq etdiyiniz sənəd dəyişikliklərini nəzərdən keçirin."
+
+msgid "Review the complete text and HTML source of both versions. Check that links, images and unrelated content are preserved."
+msgstr "Hər iki versiyanın tam mətnini və HTML mənbəyini nəzərdən keçirin. Keçidlərin, şəkillərin və əlaqəsiz məzmunun qorunduğunu yoxlayın."
+
+msgid "Select at least one recommendation."
+msgstr "Ən azı bir tövsiyə seçin."
+
+msgid "Selected recommendations"
+msgstr "Seçilmiş tövsiyələr"
+
+msgid "Session"
+msgstr "Sessiya"
+
+msgid "Status"
+msgstr "Vəziyyət"
+
+msgid "The AI analysis could not be completed."
+msgstr "AI analizi tamamlanmadı."
+
+msgid "The AI did not propose any document changes."
+msgstr "AI heç bir sənəd dəyişikliyi təklif etmədi."
+
+msgid "The HTML document is empty, too large or not valid UTF-8."
+msgstr "HTML sənədi boşdur, çox böyükdür və ya etibarlı UTF-8 deyil."
+
+msgid "The HTML document is too large for AI editing."
+msgstr "HTML sənədi AI redaktəsi üçün çox böyükdür."
+
+msgid "The analysis completed, but the actionable recommendations could not be saved."
+msgstr "Analiz tamamlandı, lakin tətbiq edilə bilən tövsiyələr saxlanıla bilmədi."
+
+msgid "The document has been replaced. Run a new analysis."
+msgstr "Sənəd əvəz edilib. Yeni analiz işə salın."
+
+msgid "The document has changed since the analysis. Run a new analysis before editing it."
+msgstr "Sənəd analizdən sonra dəyişib. Redaktə etməzdən əvvəl yeni analiz işə salın."
+
+msgid "The document is no longer eligible for AI editing."
+msgstr "Sənəd artıq AI redaktəsi üçün uyğun deyil."
+
+msgid "The operation could not be completed. Check the document and its history before trying again."
+msgstr "Əməliyyat tamamlanmadı. Yenidən cəhd etməzdən əvvəl sənədi və onun tarixçəsini yoxlayın."
+
+msgid "The proposed HTML contains new external URLs or removes existing images. Generate another preview."
+msgstr "Təklif olunan HTML yeni xarici URL-lər ehtiva edir və ya mövcud şəkilləri silir. Başqa önizləmə yaradın."
+
+msgid "The proposed HTML is empty or too large after sanitization."
+msgstr "Təklif olunan HTML təmizləndikdən sonra boşdur və ya çox böyükdür."
+
+msgid "The proposed HTML is empty, too large or invalid."
+msgstr "Təklif olunan HTML boşdur, çox böyükdür və ya etibarsızdır."
+
+msgid "The recommendation has changed. Reload the page."
+msgstr "Tövsiyə dəyişib. Səhifəni yenidən yükləyin."
+
+msgid "The stored document could not be read."
+msgstr "Saxlanılmış sənədi oxumaq mümkün olmadı."
+
+msgid "This AI feature is not enabled for this course."
+msgstr "Bu AI funksiyası bu kurs üçün aktiv deyil."
+
+msgid "Unsupported file type. Only PDF, TXT and HTML are supported."
+msgstr "Dəstəklənməyən fayl növü. Yalnız PDF, TXT və HTML dəstəklənir."
+
+msgid "Your AI token limit has been reached."
+msgstr "AI token limitinizə çatılıb."
+
+msgid "Original document"
+msgstr "Orijinal sənəd"
+
+msgid "Proposed document"
+msgstr "Təklif olunan sənəd"
+
+msgid "Open document"
+msgstr "Sənədi aç"
+
+msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
+msgstr "Analiz %limit% müstəqil sənəd limitinə çatıb. Digər sənədlər daxil edilməmiş ola bilər."
+
+msgid "No compatible AI providers available for this file type."
+msgstr "Bu fayl növü üçün uyğun AI provayderi yoxdur."
+
+msgid "Mode: PDF (document processing)"
+msgstr "Rejim: PDF (sənəd emalı)"
+
+msgid "Mode: TXT (text processing)"
+msgstr "Rejim: TXT (mətn emalı)"
+
+msgid "Write your question for the AI..."
+msgstr "AI üçün sualınızı yazın..."
+
+msgid "Navigation"
+msgstr "Naviqasiya"
+
+msgid "Documents"
+msgstr "Sənədlər"
+
+msgid "AI analyzer"
+msgstr "Süni intellekt təhlilçisi"
+
+msgid "Course homepage"
+msgstr "Kursun ana səhifəsi"
+
+msgid "In progress"
+msgstr "İcra olunur"
+
+msgid "Added"
+msgstr "Əlavə edilib"
+
+msgid "Removed"
+msgstr "Çıxarıldı"
+
+msgid "Mode: unsupported"
+msgstr "Rejim: dəstəklənmir"
+
+msgid "AI provider"
+msgstr "Süni intellekt təminatçısı"
+
+msgid "Prompt"
+msgstr "Sorğu"
+
+msgid "Answer"
+msgstr "Cavab"
+
+msgid "Student linking requests"
+msgstr "Tələbə ilə əlaqələndirilmə sorğuları"
+
+msgid "Linked to student"
+msgstr "Tələbə ilə əlaqələndirilib"
+
+msgid "Student linking request accepted"
+msgstr "Tələbə ilə əlaqələndirilmə sorğusu qəbul edildi"
+
+msgid "Student linking request rejected"
+msgstr "Tələbə ilə əlaqələndirilmə sorğusu rədd edildi"
+
+msgid "Student link removed"
+msgstr "Tələbə ilə əlaqə silindi"
+
+msgid "This student linking request is no longer available."
+msgstr "Bu tələbə əlaqələndirmə sorğusu artıq mövcud deyil."
+
+msgid "This student is already linked to the Human Resources Manager."
+msgstr "Bu tələbə artıq İnsan Resursları Meneceri ilə əlaqələndirilib."
+
+msgid "Request linking to student"
+msgstr "Tələbə ilə əlaqələndirilmə sorğusu göndər"
+
+msgid "Request linking with student"
+msgstr "Tələbə ilə əlaqələndirilmə sorğusu göndər"
+
+msgid "Link me to student"
+msgstr "Məni tələbə ilə əlaqələndir"
+
+msgid "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request."
+msgstr "Əlaqələndirilmək istədiyiniz tələbəni seçin ki, administratorlar sorğunuzu nəzərdən keçirib təsdiqləyə bilsinlər. Administratorun sorğunuzu qanuni olaraq qəbul edə bilməsi üçün əvvəlcə müvafiq inzibati prosedurlara əməl olunmalıdır."
+
+msgid "Linking request added"
+msgstr "Əlaqələndirilmə sorğusu əlavə edildi"
+
+msgid "No new linking requests were needed."
+msgstr "Yeni əlaqələndirmə sorğularına ehtiyac yox idi."
+
+msgid "Select no more than 100 students at a time."
+msgstr "Birdəfəyə 100-dən çox tələbə seçməyin."
+
+msgid "Report role matrix"
+msgstr "Hesabat rolları matrisi"
+
+msgid "Report permission categories"
+msgstr "Hesabat icazəsi kateqoriyaları"
+
+msgid "Permission"
+msgstr "İcazə"
+
+msgid "Canonical URL"
+msgstr "Kanonik URL"
+
+msgid "Legacy URL"
+msgstr "Köhnə URL"
+
+msgid "Permission category"
+msgstr "İcazə kateqoriyası"
+
+msgid "Teachers time report"
+msgstr "Müəllimlərin vaxt hesabatı"
+
+msgid "Excel export"
+msgstr "Excel formatına ixrac"
+
+msgid "Invalid date range."
+msgstr "Etibarsız tarix aralığı."
+
+msgid "Time spent between %s and %s"
+msgstr "%s və %s arasında sərf edilən vaxt"
+
+msgid "Time report including all courses and sessions, by teacher"
+msgstr "Müəllim üzrə bütün kurs və sessiyaları əhatə edən vaxt hesabatı"
+
+msgid "Time report for course %s"
+msgstr "%s kursu üzrə vaxt hesabatı"
+
+msgid "Time report for session %s"
+msgstr "%s sessiyası üzrə vaxt hesabatı"
+
+msgid "Time report for teacher %s"
+msgstr "%s müəllimi üzrə vaxt hesabatı"
+
+msgid "Tutor"
+msgstr "Təlimçi"
+
+msgid "Total time"
+msgstr "Ümumi vaxt"
+
+msgid "Code"
+msgstr "Kod"
+
+msgid "Tutor name"
+msgstr "Təlimçinin adı"
+
+msgid "Time spent in portal"
+msgstr "Portalda keçirilmiş vaxt"
+
+msgid "First login in platform"
+msgstr "Platformaya ilk giriş"
+
+msgid "Latest login in platform"
+msgstr "Platformaya son giriş"
+
+msgid "Number of students"
+msgstr "Tələbələrin sayı"
+
+msgid "Number of works"
+msgstr "İşlərin sayı"
+
+msgid "Last work"
+msgstr "Son iş"
+
+msgid "h"
+msgstr "s"
+
+msgid "Access denied"
+msgstr "Giriş qadağandır"
+
+msgid "Add"
+msgstr "Əlavə et"
+
+msgid "An error occurred. Please try again."
+msgstr "Xəta baş verdi. Yenidən cəhd edin."
+
+msgid "Back"
+msgstr "Geri"
+
+msgid "Cancel"
+msgstr "Ləğv et"
+
+msgid "Category exists"
+msgstr "Kateqoriya mövcuddur"
+
+msgid "Check the gradebook and its dependencies."
+msgstr "Qiymət kitabçasını və onun asılılıqlarını yoxlayın."
+
+msgid "Course"
+msgstr "Kurs"
+
+msgid "Course list"
+msgstr "Kurs siyahısı"
+
+msgid "Depends on assessments"
+msgstr "Qiymətləndirmələrdən asılıdır"
+
+msgid "Detail"
+msgstr "Təfərrüat"
+
+msgid "Edit"
+msgstr "Redaktə et"
+
+msgid "Gradebooks"
+msgstr "Qiymət kitabçaları"
+
+msgid "Loading"
+msgstr "Yüklənir"
+
+msgid "Mandatory courses"
+msgstr "Məcburi kurslar"
+
+msgid "Minimum number of assessments to validate"
+msgstr "Təsdiqlənəcək qiymətləndirmələrin minimum sayı"
+
+msgid "Name"
+msgstr "Ad"
+
+msgid "Name or course code"
+msgstr "Ad və ya kurs kodu"
+
+msgid "No"
+msgstr "Xeyr"
+
+msgid "No results found"
+msgstr "Nəticə tapılmadı"
+
+msgid "Not found"
+msgstr "Tapılmadı"
+
+msgid "Number of assessments to validate in dependencies"
+msgstr "Asılılıqlarda təsdiqlənəcək qiymətləndirmələrin sayı"
+
+msgid "Other courses"
+msgstr "Digər kurslar"
+
+msgid "Other courses passed"
+msgstr "Keçilmiş digər kurslar"
+
+msgid "Passed"
+msgstr "Keçib"
+
+msgid "Reset"
+msgstr "Sıfırla"
+
+msgid "Save"
+msgstr "Yadda saxla"
+
+msgid "Search"
+msgstr "Axtarış"
+
+msgid "The required number exceeds the selected dependencies."
+msgstr "Tələb olunan say seçilmiş asılılıqları aşır."
+
+msgid "This gradebook has no dependency"
+msgstr "Bu qiymət cədvəlinin asılılığı yoxdur"
+
+msgid "Update successful"
+msgstr "Uğurla yeniləndi"
+
+msgid "Users"
+msgstr "İstifadəçilər"
+
+msgid "Weight"
+msgstr "Çəki"
+
+msgid "Yes"
+msgstr "Bəli"
+
+msgid "Special exports"
+msgstr "Xüsusi ixraclar"
+
+msgid "Special create full backup"
+msgstr "Xüsusi tam ehtiyat nüsxə yarat"
+
+msgid "Special let me select items"
+msgstr "Xüsusi element seçiminə icazə ver"
+
+msgid "This is a very heavy operation. Run it outside normal usage hours."
+msgstr "Bu çox ağır əməliyyatdır. Onu normal istifadə saatlarından kənar yerinə yetirin."
+
+msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
+msgstr "Qaralama (nəşr olunmamış) sənədlər ixracata daxildir: fayl adları uzantıdan əvvəl (#) ilə bitir."
+
+msgid "Selecting a session also includes the base course documents."
+msgstr "Sessiya seçimi əsas kurs sənədlərini də daxil edir."
+
+msgid "No documents to export."
+msgstr "İxrac ediləcək sənəd yoxdur."
+
+msgid "Create a backup"
+msgstr "Ehtiyat nüsxə yarat"
+
+msgid "Partial score: some answers have not been reviewed yet."
+msgstr "Qismən bal: bəzi cavablar hələ yoxlanılmayıb."
+
+msgid "All answers to this question have a score."
+msgstr "Bu sualın bütün cavablarının balı var."
+
+msgid "Attempt ID"
+msgstr "Cəhd ID"
+
+msgid "Attempt moved to recycle bin"
+msgstr "Cəhd zibil qutusuna köçürüldü"
+
+msgid "Attempt restored"
+msgstr "Cəhd bərpa olundu"
+
+msgid "Could not load recycle bin"
+msgstr "Zibil qutusunu yükləmək mümkün olmadı"
+
+msgid "Could not load the answers to grade"
+msgstr "Qiymətləndiriləcək cavabları yükləmək mümkün olmadı"
+
+msgid "Could not restore attempt"
+msgstr "Cəhdi bərpa etmək mümkün olmadı"
+
+msgid "Deleted at"
+msgstr "Silinmə vaxtı"
+
+msgid "Deleted exercise attempts can be restored with their saved answers."
+msgstr "Silinmiş məşq cəhdləri saxlanılmış cavabları ilə bərpa oluna bilər."
+
+msgid "Full review"
+msgstr "Tam yoxlama"
+
+msgid "Grade by question"
+msgstr "Sual üzrə qiymətləndirmə"
+
+msgid "Hot Potatoes"
+msgstr "Hot Potatoes"
+
+msgid "No answer to this question yet."
+msgstr "Bu suala hələ cavab yoxdur."
+
+msgid "Not scored yet"
+msgstr "Hələ qiymətləndirilməyib"
+
+msgid "Only answers not scored yet"
+msgstr "Yalnız hələ qiymətləndirilməmiş cavablar"
+
+msgid "Open the full review to see this answer."
+msgstr "Bu cavabı görmək üçün tam yoxlamanı açın."
+
+msgid "Recycle bin"
+msgstr "Zibil qutusu"
+
+msgid "Restore this exercise attempt?"
+msgstr "Bu məşq cəhdi bərpa edilsin?"
+
+msgid "Save score"
+msgstr "Balı yadda saxla"
+
+msgid "Score saved"
+msgstr "Bal yadda saxlanıldı"
+
+msgid "Scores saved here only update the answer and the attempt total. Learners are not notified and the attempts stay pending until you validate the full review."
+msgstr "Burada yadda saxlanılan ballar yalnız cavabı və cəhdin ümumi balını yeniləyir. Tələbələrə bildiriş göndərilmir və cəhdlər tam yoxlamanı təsdiqləyənə qədər gözləmədə qalır."
+
+msgid "Submission date"
+msgstr "Təqdim etmə tarixi"
+
+msgid "Submitted on"
+msgstr "Təqdim edilib"
+
+msgid "This exercise has no question to grade manually."
+msgstr "Bu tapşırıqda əl ilə qiymətləndiriləcək sual yoxdur."
+
+msgid "This exercise is locked by gradebook."
+msgstr "Bu tapşırıq qiymət jurnalı tərəfindən kilidlənib."
+
+msgid "Assign users to URLs from CSV"
+msgstr "CSV-dən istifadəçiləri URL-lərə təyin et"
+
+msgid "Remove users from URLs with a CSV file"
+msgstr "CSV faylı ilə istifadəçiləri URL-lərdən çıxar"
+
+msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
+msgstr "İki sütunlu CSV faylı yükləyin: istifadəçi adı və url. Hər url https:// ilə başlamalı və / ilə bitməlidir. Mövcud təyinatlar silinməyəcək."
+
+msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Only existing assignments will be removed."
+msgstr "İki sütunlu CSV faylı yükləyin: istifadəçi adı və url. Hər url https:// ilə başlamalı və / ilə bitməlidir. Yalnız mövcud təyinatlar silinəcək."
+
+msgid "Are you sure you want to remove users from URLs in batch?"
+msgstr "İstifadəçiləri URL-lərdən toplu şəkildə silmək istədiyinizə əminsiniz?"
+
+msgid "Import report"
+msgstr "İdxal hesabatı"
+
+msgid "Multiple access URL"
+msgstr "Çoxsaylı giriş URL-i"
+
+msgid "Line %s: empty fields."
+msgstr "Sətir %s: boş sahələr."
+
+msgid "Line %s: invalid format. Two columns expected."
+msgstr "Sətir %s: yanlış format. İki sütun gözlənilir."
+
+msgid "Line %s: missing username or URL."
+msgstr "Sətir %s: istifadəçi adı və ya URL yoxdur."
+
+msgid "Line %s: no relation found between user and URL."
+msgstr "Sətir %s: istifadəçi ilə URL arasında əlaqə tapılmadı."
+
+msgid "Line %s: URL '%s' not found."
+msgstr "Sətir %s: '%s' URL-i tapılmadı."
+
+msgid "Line %s: user '%s' is already assigned to '%s'."
+msgstr "Sətir %s: '%s' istifadəçisi artıq '%s'-ə təyin edilib."
+
+msgid "Line %s: user '%s' not found."
+msgstr "Sətir %s: '%s' istifadəçisi tapılmadı."
+
+msgid "Line %s: user '%s' removed from '%s'."
+msgstr "Sətir %s: '%s' istifadəçisi '%s'-dən silindi."
+
+msgid "Line %s: user '%s' successfully assigned to '%s'."
+msgstr "Sətir %s: '%s' istifadəçisi uğurla '%s'-ə təyin edildi."
+
+msgid "Slack"
+msgstr "Slack"
+
+msgid "Slack channel"
+msgstr "Slack kanalı"
+
+msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
+msgstr "Bu kursun bildirişləri üçün kanal ID (məs. C0123456789). Platforma kanalından istifadə etmək üçün boş buraxın. Əvvəlcə Slack tətbiqini kanala dəvət edin."
+
+msgid "this password  is too simple. Use a pass like this"
+msgstr "Bu parol çox sadədir. Buna bənzər paroldan istifadə edin"
+
+msgid "This version will be restored. The current content stays in the history."
+msgstr "Bu versiya bərpa ediləcək. Cari məzmun tarixdə qalır."
+
+msgid "The content has changed. Reload the page and try again."
+msgstr "Məzmun dəyişib. Səhifəni yenidən yükləyin və yenidən cəhd edin."
+
+msgid "Only HTML documents keep versions, from their first change on."
+msgstr "Yalnız HTML sənədləri ilk dəyişiklikdən etibarən versiyaları saxlayır."
+
+msgid "Initial content"
+msgstr "İlkin məzmun"
+
+msgid "Resources with changes to their title or content. Only the text is kept: dates, settings and the work of the learners are not included."
+msgstr "Başlıq və ya məzmununda dəyişiklik olan resurslar. Yalnız mətn saxlanılır: tarixlər, parametrlər və öyrənənlərin işi daxil edilmir."
+
+msgid "Assign courses to URLs from CSV"
+msgstr "CSV-dən URL-lərə kurslar təyin et"
+
+msgid "Remove courses from URLs with a CSV file"
+msgstr "CSV faylı ilə URL-lərdən kursları sil"
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
+msgstr "İki sütunlu CSV faylı yükləyin: code və url. Hər url https:// ilə başlamalı və / ilə bitməlidir. Mövcud təyinatlar silinməyəcək."
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Only existing assignments will be removed."
+msgstr "İki sütunlu CSV faylı yükləyin: code və url. Hər url https:// ilə başlamalı və / ilə bitməlidir. Yalnız mövcud təyinatlar silinəcək."
+
+msgid "Are you sure you want to remove courses from URLs in batch?"
+msgstr "Kursları URL-lərdən toplu şəkildə silmək istədiyinizə əminsiniz?"
+
+msgid "Back to course assignment page"
+msgstr "Kurs təyinatı səhifəsinə qayıt"
+
+msgid "Remove courses"
+msgstr "Kursları sil"
+
+msgid "Line %s: missing course code or URL."
+msgstr "Sətir %s: kurs kodu və ya URL yoxdur."
+
+msgid "Line %s: course '%s' not found."
+msgstr "Sətir %s: '%s' kursu tapılmadı."
+
+msgid "Line %s: course '%s' is already assigned to '%s'."
+msgstr "Sətir %s: '%s' kursu artıq '%s' ünvanına təyin edilib."
+
+msgid "Line %s: course '%s' successfully assigned to '%s'."
+msgstr "Sətir %s: '%s' kursu uğurla '%s' ünvanına təyin edildi."
+
+msgid "Line %s: course '%s' removed from '%s'."
+msgstr "Sətir %s: '%s' kursu '%s' ünvanından silindi."
+
+msgid "Line %s: no relation found between course and URL."
+msgstr "Sətir %s: kurs ilə URL arasında əlaqə tapılmadı."
+
+msgid "Number of terms"
+msgstr "Terminlərin sayı"
+
+msgid "Result (edit before import)"
+msgstr "Nəticə (idxaldan əvvəl redaktə edin)"
+
+msgid "Detected terms: %s"
+msgstr "Aşkar edilən terminlər: %s"
+
+msgid "Restore default prompt"
+msgstr "Defolt sorğunu bərpa et"
+
+msgid "Errors"
+msgstr "Xətalar"
+
+msgid "Terms"
+msgstr "Terminlər"
+
+msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
+msgstr "AI ilə lüğət təklifləri yaradın, nəticəni yoxlayın/redaktə edin, sonra kurs lüğətinə idxal edin."
+
+msgid "Display users' online status"
+msgstr "İstifadəçilərin onlayn statusunu göstər"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "Onlayn istifadəçilərin siyahısını kimlərin görə biləcəyi. «Xeyr» seçildikdə istifadəçilər yalnız dostlarının və çat kontaktlarının onlayn statusunu görür."
 
 msgid "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest."
 msgstr "Redaktə yalnız qeydiyyatdan keçmiş istifadəçilər üçün məhduddur. Zəhmət olmasa, əvvəlcə kurslar kataloqundan bu kursa rəsmi olaraq abunə olun. Hazırda siz onu qonaq kimi istifadə edirsiniz."

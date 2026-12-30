@@ -19,6 +19,7 @@ class Answer
     public $questionId;
 
     // these are arrays
+    public $id;
     public $answer;
     public $correct;
     public $comment;
@@ -923,9 +924,10 @@ class Answer
                 $quizAnswer = new CQuizAnswer();
                 $quizAnswer
                     ->setQuestion($question)
-                    ->setAnswer($this->answer[$i])
+                    // Cast: a raw row holds NULL where the text is empty on Oracle (beta).
+                    ->setAnswer((string) $this->answer[$i])
                     ->setCorrect($correct)
-                    ->setComment($this->comment[$i])
+                    ->setComment((string) $this->comment[$i])
                     ->setPonderation($this->weighting[$i])
                     ->setPosition($this->position[$i])
                     ->setHotspotCoordinates($this->hotspot_coordinates[$i])

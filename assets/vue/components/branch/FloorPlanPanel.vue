@@ -1,7 +1,7 @@
 <template>
   <section class="mt-5 rounded border p-4">
     <h3 class="font-semibold">{{ t("Floor plan") }}</h3>
-    <p class="mt-1 text-sm text-gray-600">
+    <p class="mt-1 text-body-2 text-gray-90">
       {{ t("Upload a PNG, JPEG or safe static SVG floor plan, or select an existing image from Documents.") }}
     </p>
 
@@ -9,7 +9,7 @@
       <div class="min-w-52 flex-1">
         <label
           for="branch_floor_plan_upload"
-          class="mb-1 block text-sm"
+          class="mb-1 block text-body-2"
           >{{ t("Upload floor plan") }}</label
         >
         <input
@@ -18,7 +18,7 @@
           name="branch_floor_plan_upload"
           type="file"
           accept="image/png,image/jpeg,image/svg+xml,.png,.jpg,.jpeg,.svg"
-          class="block w-full text-sm"
+          class="block w-full text-body-2"
           :disabled="busy || searching"
           @change="onFileSelected"
         />
@@ -31,14 +31,14 @@
         :disabled="!selectedFile || busy || searching"
         @click="uploadPlan"
       />
-      <p class="w-full text-xs text-gray-600">{{ t("PNG, JPEG or static SVG, maximum 10 MB") }}</p>
+      <p class="w-full text-caption text-gray-90">{{ t("PNG, JPEG or static SVG, maximum 10 MB") }}</p>
     </div>
 
     <div class="mt-4 flex flex-wrap items-end gap-2">
       <div class="min-w-48 flex-1">
         <label
           for="floor_plan_search"
-          class="mb-1 block text-sm"
+          class="mb-1 block text-body-2"
         >
           {{ t("Search images by name") }}
         </label>
@@ -90,13 +90,13 @@
     <p
       v-if="error"
       role="alert"
-      class="mt-2 text-sm text-red-600"
+      class="mt-2 text-body-2 text-danger"
     >
       {{ error }}
     </p>
     <p
       v-if="!searching && !options.length"
-      class="mt-2 text-sm text-gray-600"
+      class="mt-2 text-body-2 text-gray-90"
     >
       {{ t("No matching images found in Documents.") }}
     </p>
@@ -105,7 +105,7 @@
       v-if="planId"
       class="mt-4"
     >
-      <p class="mb-2 text-sm text-gray-600">{{ t("Current floor plan") }}: {{ currentPlanName }}</p>
+      <p class="mb-2 text-body-2 text-gray-90">{{ t("Current floor plan") }}: {{ currentPlanName }}</p>
       <img
         :key="previewUrl"
         :src="previewUrl"
@@ -113,7 +113,7 @@
         class="max-h-96 max-w-full rounded border"
       />
       <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
-        <p class="text-sm text-gray-600">
+        <p class="text-body-2 text-gray-90">
           {{ t("Floor plan changes are saved automatically.") }}
         </p>
         <BaseButton

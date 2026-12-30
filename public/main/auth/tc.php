@@ -96,7 +96,7 @@ if (
 
         Session::write('term_and_condition', null);
 
-        ChamiloHelper::redirectTo($return);
+        ChamiloHelper::redirectTo(ChamiloHelper::normalizeReturnUrl($return));
     } else {
         die('Error: Unable to identify user accepting terms.');
     }

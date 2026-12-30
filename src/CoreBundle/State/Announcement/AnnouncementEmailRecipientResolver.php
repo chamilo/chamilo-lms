@@ -15,6 +15,7 @@ use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CourseBundle\Entity\CGroup;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 final readonly class AnnouncementEmailRecipientResolver
 {
@@ -23,6 +24,7 @@ final readonly class AnnouncementEmailRecipientResolver
         private AnnouncementRecipientResolver $recipientResolver,
         private UserRepository $userRepository,
         private AccessUrlHelper $accessUrlHelper,
+        private TranslatorInterface $translator,
     ) {}
 
     /**
@@ -162,7 +164,7 @@ final readonly class AnnouncementEmailRecipientResolver
         }
 
         if ([] === $labels && \in_array('everyone', $selection, true)) {
-            $labels[] = \function_exists('get_lang') ? (string) get_lang('Everyone') : 'Everyone';
+            $labels[] = $this->translator->trans('Everyone');
         }
 
         natcasesort($labels);

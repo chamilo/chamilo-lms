@@ -6,9 +6,9 @@
         <BaseButton
           v-if="securityStore.isAdmin"
           :label="$t('Edit')"
-          :to-url="`/main/admin/system_announcements.php?id=${announcement['id']}&action=edit`"
+          :route="{ name: 'AdminSystemAnnouncementEdit', params: { announcementId: announcement.id } }"
           class="ms-auto"
-          icon="edit"
+          icon="pencil"
           only-icon
           size="small"
           type="secondary-text"

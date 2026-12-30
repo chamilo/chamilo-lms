@@ -769,7 +769,7 @@ class FileIntegrityChecker
                 'establishedBaseline' => $report['establishedBaseline'],
                 'scannedCount' => $report['scannedCount'],
             ],
-            api_get_utc_datetime(),
+            DateTimeHelper::nowUtc(),
             $triggeredByUserId ?? 0
         );
     }

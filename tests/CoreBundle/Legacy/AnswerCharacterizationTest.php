@@ -161,7 +161,8 @@ final class AnswerCharacterizationTest extends KernelTestCase
         $this->assertEquals(3, $ans->selectPosition(3));
         $this->assertSame('1;2|3;4', $ans->selectHotspotCoordinates(3));
         $this->assertSame('square', $ans->selectHotspotType(3));
-        $this->assertNull($ans->selectHotspotType(1));
+        // Oracle cannot tell a NULL from '' and gives its text columns as '' (OracleStringType).
+        $this->assertEmpty($ans->selectHotspotType(1));
     }
 
     public function testAQuestionWithoutAnswersHasNone(): void

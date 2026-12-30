@@ -13,7 +13,6 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\GradebookCategory;
 use Chamilo\CoreBundle\Entity\GradebookEvaluation;
 use Chamilo\CoreBundle\Entity\GradebookLink;
-use Chamilo\CoreBundle\Entity\GradeComponents;
 use Chamilo\CoreBundle\Entity\GradeModel;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\Skill;
@@ -24,6 +23,7 @@ use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\EventLoggerHelper;
 use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
 use Chamilo\CoreBundle\Service\Gradebook\GradebookRootCategoryFactory;
+use Chamilo\CoreBundle\Service\Gradebook\GradeModelApplier;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CGroup;
 use Doctrine\ORM\EntityManagerInterface;
@@ -62,6 +62,7 @@ final readonly class GradebookCategoryActionProcessor implements ProcessorInterf
         private EventLoggerHelper $eventLoggerHelper,
         private IsAllowedToEditHelper $isAllowedToEditHelper,
         private GradebookRootCategoryFactory $gradebookRootCategoryFactory,
+        private GradeModelApplier $gradeModelApplier,
     ) {}
 
     /**
@@ -570,44 +571,7 @@ final readonly class GradebookCategoryActionProcessor implements ProcessorInterf
             throw new BadRequestHttpException('The requested Grade Model was not found.');
         }
 
-        $rootCategory->setGradeModel($gradeModel);
-        $components = $this->entityManager->getRepository(GradeComponents::class)->findBy(
-            ['gradeModel' => $gradeModel],
-            ['id' => 'ASC'],
-        );
-
-        foreach ($components as $component) {
-            if (!$component instanceof GradeComponents) {
-                continue;
-            }
-
-            $title = trim(strip_tags((string) $component->getAcronym()));
-            if ('' === $title) {
-                $title = trim(strip_tags((string) $component->getTitle()));
-            }
-            if ('' === $title) {
-                continue;
-            }
-
-            $child = new GradebookCategory();
-            $child
-                ->setTitle($title)
-                ->setDescription($this->normalizeDescription((string) $component->getTitle()))
-                ->setUser($user)
-                ->setCourse($course)
-                ->setSession($session)
-                ->setParent($rootCategory)
-                ->setWeight((float) $component->getPercentage() / 100 * (float) $rootCategory->getWeight())
-                ->setCalculationMode(GradebookCalculationMode::WEIGHTED_AVERAGE)
-                ->setVisible(false)
-                ->setCertifMinScore(0)
-                ->setLocked(0)
-                ->setGenerateCertificates(false)
-                ->setIsRequirement(false)
-                ->setAllowSkillsBySubcategory(1)
-            ;
-            $this->entityManager->persist($child);
-        }
+        $this->gradeModelApplier->apply($rootCategory, $gradeModel, $course, $session, $user);
     }
 
     /**

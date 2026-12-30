@@ -575,6 +575,21 @@ export function useSidebarMenu() {
       }
     }
 
+    // One entry for those who decide on requests. Learners reach their own from the user menu in the header.
+    if ("true" === platformConfigStore.getSetting("workflows.session_subscription_requests_enabled")) {
+      const requestsRoute =
+        (securityStore.isGranted("ROLE_SESSION_MANAGER") && "SessionSubscriptionQueue") ||
+        (securityStore.isStudentBoss && "SessionSubscriptionApprovals")
+
+      if (requestsRoute) {
+        items.push({
+          icon: "mdi mdi-clipboard-check-outline",
+          label: t("Session requests"),
+          route: { name: requestsRoute },
+        })
+      }
+    }
+
     if (showBuyCoursesMenuItem.value) {
       items.push({
         icon: "mdi mdi-cart-outline",

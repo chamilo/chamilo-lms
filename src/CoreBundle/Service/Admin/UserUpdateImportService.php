@@ -14,13 +14,22 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UserAuthSource;
 use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
 use Chamilo\CoreBundle\Helpers\AuthenticationConfigHelper;
+use Chamilo\CoreBundle\Helpers\CourseMembershipHelper;
+use Chamilo\CoreBundle\Helpers\DateTimeHelper;
+use Chamilo\CoreBundle\Helpers\UsernameHelper;
 use Chamilo\CoreBundle\Repository\CourseRelUserRepository;
+use Chamilo\CoreBundle\Repository\LanguageRepository;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
+use Chamilo\CoreBundle\Security\Authorization\LoginAsAuthorizationChecker;
+use Chamilo\CoreBundle\Security\PasswordPolicyValidator;
 use Chamilo\CoreBundle\Security\TemporaryPasswordPolicy;
+use Chamilo\CoreBundle\Service\User\UserChanges;
+use Chamilo\CoreBundle\Service\User\UserRefusedException;
+use Chamilo\CoreBundle\Service\User\UserRoleOptions;
+use Chamilo\CoreBundle\Service\User\UserWriter;
 use Chamilo\CoreBundle\Service\UserExtraFieldFormService;
 use Chamilo\CoreBundle\Settings\SettingsManager;
-use CourseManager;
 use DateTimeImmutable;
 use DateTimeZone;
 use Doctrine\ORM\EntityManagerInterface;
@@ -28,7 +37,6 @@ use Psr\Log\LoggerInterface;
 use SensitiveParameter;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Throwable;
-use UserManager;
 
 use const ARRAY_FILTER_USE_BOTH;
 use const ARRAY_FILTER_USE_KEY;
@@ -55,6 +63,13 @@ final readonly class UserUpdateImportService
         private TemporaryPasswordPolicy $passwordPolicy,
         private TranslatorInterface $translator,
         private LoggerInterface $logger,
+        private UsernameHelper $usernameHelper,
+        private CourseMembershipHelper $courseMembershipHelper,
+        private UserWriter $userWriter,
+        private UserRoleOptions $userRoleOptions,
+        private LoginAsAuthorizationChecker $loginAsChecker,
+        private LanguageRepository $languageRepository,
+        private PasswordPolicyValidator $passwordRules,
     ) {}
 
     public function enabled(string $setting): bool
@@ -68,7 +83,7 @@ final readonly class UserUpdateImportService
     public function extraFields(bool $admin): array
     {
         $reserved = array_map('strtolower', [...self::COLUMNS, ...self::METADATA, 'PictureUri', 'ask_new_password']);
-        $conditions = api_get_setting('profile.show_conditions_to_user', true);
+        $conditions = $this->settings->getDecodedSetting('profile.show_conditions_to_user');
         if (\is_array($conditions) && \is_array($conditions['conditions'] ?? null)) {
             foreach ($conditions['conditions'] as $condition) {
                 if (\is_array($condition) && \is_string($condition['variable'] ?? null)) {
@@ -169,7 +184,7 @@ final readonly class UserUpdateImportService
                 }
             }
             if ($name !== $user->getUsername()) {
-                if ('' === $name || ($emailLogin ? !filter_var($name, FILTER_VALIDATE_EMAIL) : (\strlen($name) > User::USERNAME_MAX_LENGTH || !UserManager::is_username_valid($name)))) {
+                if ('' === $name || ($emailLogin ? !filter_var($name, FILTER_VALIDATE_EMAIL) : (\strlen($name) > User::USERNAME_MAX_LENGTH || !$this->usernameHelper->isValid($name)))) {
                     throw new UserImportValidationException('Invalid username');
                 }
                 $other = $this->users->findByUsernameCaseInsensitive($name);
@@ -191,10 +206,10 @@ final readonly class UserUpdateImportService
             }
             if ($status !== $user->getStatus()) {
                 $role = User::getRoleFromStatus($status);
-                if (!UserManager::areRolesAllowedInUserForm([$role]) || (!$admin && !\in_array($role, ['ROLE_STUDENT', 'ROLE_TEACHER', 'ROLE_INVITEE'], true))) {
+                if (!$this->userRoleOptions->areAllowed([$role]) || (!$admin && !\in_array($role, ['ROLE_STUDENT', 'ROLE_TEACHER', 'ROLE_INVITEE'], true))) {
                     throw new UserImportValidationException('Access denied.');
                 }
-                if (HRM === $status && CourseManager::is_user_subscribed_in_course($targetId)) {
+                if (HRM === $status && $this->courseMembershipHelper->isSubscribedToAnyCourse($targetId)) {
                     throw new UserImportValidationException('The status of this user cannot be changed to human resources manager.');
                 }
                 if (STUDENT === $status) {
@@ -220,17 +235,24 @@ final readonly class UserUpdateImportService
                     throw new UserImportValidationException('Authentication source unavailable.');
                 }
                 if ($resetPassword) {
-                    $password = api_generate_password();
+                    $password = $this->passwordRules->generate();
                     $sendMail = true;
                 } else {
                     if (!$this->enabled('security.admins_can_set_users_pass')) {
                         throw new UserImportValidationException('Access denied.');
                     }
                     $password = $row['Password'];
-                    if ('0' === $password || \strlen($password) > 4096 || ($this->enabled('security.check_password') && !api_check_password($password))) {
+                    if ('0' === $password || \strlen($password) > 4096 || ($this->enabled('security.check_password') && !$this->passwordRules->isValid($password))) {
                         throw new UserImportValidationException('The password is too short');
                     }
                 }
+            }
+            // The same rule as the user form: these fields give access to the account.
+            if ($actor->getId() !== $targetId
+                && ($auth !== $previousAuth || null !== $password || $email !== $user->getEmail() || $status !== $user->getStatus())
+                && !$this->loginAsChecker->canLoginAs($actor, $user)
+            ) {
+                throw new UserImportValidationException('Access denied.');
             }
             if ($forcePassword && !\in_array(UserAuthSource::PLATFORM, $auth, true)) {
                 throw new UserImportValidationException('Authentication source unavailable.');
@@ -256,14 +278,11 @@ final readonly class UserUpdateImportService
                 throw new UserImportValidationException('One or more fields contain invalid values.');
             }
 
-            // Method 3 preserves explicitly selected authentication sources instead
-            // of replacing them with platform. Issue the policy before the same
-            // repository flush that writes the password, not after sending email.
-            $method = $auth !== $previousAuth || null !== $password ? 3 : 0;
+            $hasNewLogin = $auth !== $previousAuth || null !== $password;
             $hasProfileChange = $first !== $user->getFirstname() || $last !== $user->getLastname() || $email !== $user->getEmail()
                 || $name !== $user->getUsername() || $status !== $user->getStatus() || $active !== $user->getActive()
                 || $officialCode !== $user->getOfficialCode() || $phone !== $user->getPhone() || $language !== $user->getLocale()
-                || $expiration !== $user->getExpirationDate()?->format('c') || 0 !== $method || $sendMail;
+                || $expiration !== $user->getExpirationDate()?->format('c') || $hasNewLogin || $sendMail;
             $hasOtherChange = $forcePassword || isset($row['Courses']) || isset($row['ClassId']) || isset($row['Sessions']) || [] !== array_intersect_key($row, $fields);
             if (!$hasProfileChange && !$hasOtherChange) {
                 $result['status'] = 'partial';
@@ -271,6 +290,7 @@ final readonly class UserUpdateImportService
 
                 return $result;
             }
+            // The policy is issued before the flush that writes the password, not after sending the e-mail.
             if (null !== $password) {
                 $this->passwordPolicy->issue($user);
             }
@@ -278,31 +298,26 @@ final readonly class UserUpdateImportService
                 $user->markTemporaryPassword($user->getPasswordTemporaryExpiresAt());
             }
             if ($hasProfileChange) {
-                $updated = UserManager::update_user(
-                    $targetId,
-                    $first,
-                    $last,
-                    $name,
-                    $password,
-                    $auth,
-                    $email,
-                    $status,
-                    $officialCode,
-                    $phone,
-                    null,
-                    $expiration,
-                    $active,
-                    $user->getCreatorId(),
-                    $user->getHrDeptId() ?? 0,
-                    null,
-                    $language,
-                    '',
-                    $sendMail,
-                    $method,
-                    $user->getAddress(),
-                    applyTemporaryPasswordPolicy: true
-                );
-                if (!$updated) {
+                try {
+                    $this->userWriter->update($user, new UserChanges(
+                        $first,
+                        $last,
+                        $name,
+                        $email,
+                        $status,
+                        $active,
+                        $language,
+                        $officialCode,
+                        $phone,
+                        $user->getAddress(),
+                        expirationDate: $expiration,
+                        hrDeptId: $user->getHrDeptId() ?? 0,
+                        password: $password,
+                        authSources: $hasNewLogin ? $auth : null,
+                        sendMail: $sendMail,
+                        senderId: (int) $user->getCreatorId()
+                    ));
+                } catch (UserRefusedException) {
                     $this->em->refresh($user);
 
                     throw new UserImportValidationException('An error occurred. Please try again.');
@@ -328,7 +343,7 @@ final readonly class UserUpdateImportService
                         break;
                     }
                 }
-                if (false === UserManager::update_extra_field_value($targetId, $variable, $value)) {
+                if (!$this->userWriter->saveExtraField($targetId, $variable, $value)) {
                     $warnings[] = $this->translator->trans('One or more fields contain invalid values.').': '.$variable;
                 }
             }
@@ -355,7 +370,7 @@ final readonly class UserUpdateImportService
         return null !== $target->getId()
             && User::SOFT_DELETED !== $target->getActive()
             && $this->urls->isUrlActiveForUser($url, $target)
-            && api_global_admin_can_edit_admin($target->getId(), $actor->getId(), true)
+            && $this->scope->canManageAccount($actor, $target, true)
             && $this->scope->canEditUser($actor, $target)
             && ($admin || $target->getId() === $actor->getId() || (!$target->isAdmin() && !$target->isSuperAdmin() && !$target->isSessionAdmin() && \in_array($target->getStatus(), [STUDENT, CourseRelUser::TEACHER, INVITEE], true)));
     }
@@ -382,7 +397,7 @@ final readonly class UserUpdateImportService
 
             return null;
         }
-        $zone = new DateTimeZone(api_get_timezone());
+        $zone = new DateTimeZone(DateTimeHelper::resolveTimezone());
         foreach (['Y-m-d H:i:s', 'Y-m-d'] as $format) {
             $date = DateTimeImmutable::createFromFormat('!'.$format, $value, $zone);
             if (false !== $date && $date->format($format) === $value) {
@@ -396,7 +411,7 @@ final readonly class UserUpdateImportService
     private function locale(string $value): string
     {
         $value = trim($value);
-        if (isset(api_get_languages()[$value])) {
+        if (isset($this->languageRepository->getAllAvailableToArray()[$value])) {
             return $value;
         }
         $language = $this->em->getRepository(Language::class)->findOneBy(['englishName' => $value, 'available' => true]);

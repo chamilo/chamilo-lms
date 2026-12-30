@@ -7,6 +7,7 @@ declare(strict_types=1);
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\GradebookCategory;
 use Chamilo\CoreBundle\Entity\Level;
+use Chamilo\CoreBundle\Entity\Session as CoreSession;
 use Chamilo\CoreBundle\Entity\Skill;
 use Chamilo\CoreBundle\Entity\SkillRelCourse;
 use Chamilo\CoreBundle\Entity\SkillRelGradebook;
@@ -24,7 +25,7 @@ use Chamilo\CourseBundle\Entity\CForumThread;
 use Chamilo\CourseBundle\Entity\CLink;
 use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Entity\CQuiz;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
+use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\CourseBundle\Entity\CSurvey;
 use Doctrine\ORM\OptimisticLockException;
 use Doctrine\ORM\ORMException;
@@ -758,7 +759,7 @@ class SkillModel extends Model
 
             // Cannot change parent of root
             if (1 == $skillId) {
-                $params['parent_id'] = 0;
+                $params['parent_id'] = [];
             }
 
             foreach ($params['parent_id'] as $parent_id) {
@@ -2218,6 +2219,59 @@ class SkillModel extends Model
     }
 
     /**
+     * Whether a teacher of $course (in $session) may award or revoke $skill for $user there:
+     * the user belongs to that course and the skill is linked to one of its items.
+     */
+    public static function canAssignCourseSkill(Skill $skill, User $user, Course $course, ?CoreSession $session): bool
+    {
+        if (!self::isCourseMember($user, $course, $session)) {
+            return false;
+        }
+
+        $items = self::getSkillRelItemsPerCourse($course->getId(), $session?->getId());
+
+        /** @var SkillRelItem $item */
+        foreach ($items as $item) {
+            if ($item->getSkill()->getId() === $skill->getId()) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Whether a teacher of $course (in $session) may change the status of $user on $item. An item of
+     * the base course stays usable from its sessions.
+     */
+    public static function canAssignCourseSkillItem(
+        SkillRelItem $item,
+        User $user,
+        Course $course,
+        ?CoreSession $session
+    ): bool {
+        if ((int) $item->getCourseId() !== (int) $course->getId()) {
+            return false;
+        }
+
+        $itemSessionId = (int) $item->getSessionId();
+        if (0 !== $itemSessionId && $itemSessionId !== (int) $session?->getId()) {
+            return false;
+        }
+
+        return self::isCourseMember($user, $course, $session);
+    }
+
+    private static function isCourseMember(User $user, Course $course, ?CoreSession $session): bool
+    {
+        if (null !== $session) {
+            return $session->hasUserInCourse($user, $course);
+        }
+
+        return $course->hasSubscriptionByUser($user);
+    }
+
+    /**
      * @param int $itemId
      * @param int $itemType
      *
@@ -2264,9 +2318,9 @@ class SkillModel extends Model
             case ITEM_TYPE_GRADEBOOK:
                 break;
 
-            case ITEM_TYPE_STUDENT_PUBLICATION:
-                /** @var CStudentPublication $item */
-                $item = $em->getRepository(CStudentPublication::class)->find($itemId);
+            case ITEM_TYPE_ASSIGNMENT:
+                /** @var CAssignment $item */
+                $item = $em->getRepository(CAssignment::class)->find($itemId);
                 if ($item) {
                     $itemInfo['name'] = $item->getTitle();
                 }
@@ -2658,7 +2712,7 @@ class SkillModel extends Model
         }
 
         $safeSkillTitle = Security::remove_XSS($skillTitle);
-        $issuedUrl = api_get_path(WEB_CODE_PATH).'skills/issued_all.php?skill='.$skillId.'&user='.$userId;
+        $issuedUrl = api_get_path(WEB_PATH).'badge/'.$skillId.'/user/'.$userId;
         $issuedLink = Display::url($issuedUrl, $issuedUrl);
 
         $subject = sprintf(

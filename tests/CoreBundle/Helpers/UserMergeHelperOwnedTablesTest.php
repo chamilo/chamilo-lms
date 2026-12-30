@@ -120,7 +120,10 @@ final class UserMergeHelperOwnedTablesTest extends KernelTestCase
             $first = $rule['matchColumns'][0];
             $keep = $this->rawUser('keep', 5, 1, null);
             $merge = $this->rawUser('merge', 5, 1, null);
-            $pk = (string) $this->conn()->fetchOne("SELECT column_name FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = ? AND column_key = 'PRI' AND extra LIKE '%auto_increment%'", [$t]);
+            $definition = $this->conn()->createSchemaManager()->introspectTable($t);
+            // Not by the auto-increment flag: Oracle does not report one for a key filled by a sequence.
+            $keyColumns = $definition->getPrimaryKey()?->getColumns() ?? [];
+            $pk = 1 === \count($keyColumns) ? strtolower(trim($keyColumns[0], '"')) : '';
             $this->assertNotSame('', $pk, $t);
 
             $zeros = array_fill_keys($rule['matchColumns'], 0);
@@ -182,7 +185,7 @@ final class UserMergeHelperOwnedTablesTest extends KernelTestCase
         $this->assertSame(['attendance_id'], $moves['c_attendance_result']);
 
         $updates = array_map(static fn (array $r): string => $r['table'].'.'.$r['field'], $this->rules('getUpdateRules'));
-        foreach (['c_blog_post.author_id', 'c_notebook.user_id', 'c_student_publication.user_id', 'gradebook_result_log.user_id', 'ticket_ticket.assigned_last_user', 'course_invitation.created_by', 'message.user_sender_id', 'track_e_login.login_user_id'] as $entry) {
+        foreach (['c_blog_post.author_id', 'c_notebook.user_id', 'c_assignment.user_id', 'gradebook_result_log.user_id', 'ticket_ticket.assigned_last_user', 'course_invitation.created_by', 'message.user_sender_id', 'track_e_login.login_user_id'] as $entry) {
             $this->assertContains($entry, $updates);
         }
         foreach (['user_auth_source', 'oauth_access_token', 'reset_password_request', 'push_subscription', 'user_api_key', 'ai_tutor_conversation'] as $table) {

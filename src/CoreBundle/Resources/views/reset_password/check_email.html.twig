@@ -1,11 +1,22 @@
 {% extends "@ChamiloCore/Layout/layout_one_col.html.twig" %}
 
-{% block title %}Password Reset Email Sent{% endblock %}
+{% block title %}{{ 'Password Reset Email Sent'|trans }}{% endblock %}
 
 {% block content %}
-    <p>
-        If an account matching your email exists, then an email was just sent that contains a link that you can use to reset your password.
-        This link will expire in {{ resetToken.expirationMessageKey|trans(resetToken.expirationMessageData, 'ResetPasswordBundle') }}.
-    </p>
-    <p>If you don't receive an email please check your spam folder or <a href="{{ path('app_forgot_password_request') }}">try again</a>.</p>
+    <section class="py-8 px-4">
+        <div class="mx-auto w-full max-w-md rounded-lg border border-gray-25 bg-white p-6 shadow-md">
+            <h1 class="mb-6 text-center text-2xl font-semibold">{{ 'Password Reset Email Sent'|trans }}</h1>
+            <div class="space-y-4 text-gray-90" role="status">
+                <p>{{ 'If an account matching your email exists, then an email was just sent that contains a link that you can use to reset your password.'|trans }}</p>
+                <p>{{ 'This link will expire in %expiration%.'|trans({'%expiration%': resetToken.expirationMessageKey|trans(resetToken.expirationMessageData, 'ResetPasswordBundle')}) }}</p>
+                <p>{{ "If you don't receive an email please check your spam folder."|trans }}</p>
+            </div>
+            <div class="mt-6">
+                <a class="btn btn--primary w-full text-center" href="{{ path('app_forgot_password_request') }}">{{ 'Try again'|trans }}</a>
+            </div>
+            <div class="mt-6 text-center">
+                <a class="text-primary underline" href="{{ path('login') }}">{{ 'Sign in'|trans }}</a>
+            </div>
+        </div>
+    </section>
 {% endblock %}

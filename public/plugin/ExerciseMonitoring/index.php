@@ -12,7 +12,10 @@ $requestRoute = $request->query->get('_route');
 
 $isEnabled = $plugin->isEnabled();
 $showOverviewRegion = $isEnabled && '/main/exercise/overview.php' === $requestRoute;
-$showSubmitRegion = $isEnabled && '/main/exercise/exercise_submit.php' === $requestRoute;
+// Without an attempt, the page only shows why the test is refused.
+$showSubmitRegion = $isEnabled
+    && '/main/exercise/exercise_submit.php' === $requestRoute
+    && !empty(ChamiloSession::read('exe_id'));
 
 $_template['enabled'] = false;
 $_template['show_overview_region'] = $showOverviewRegion;

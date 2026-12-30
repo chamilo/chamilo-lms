@@ -20,6 +20,7 @@ use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[AsController]
 #[Route('/api/ticket/admin')]
@@ -29,6 +30,7 @@ final readonly class TicketAdminController
     public function __construct(
         private TicketAdminService $adminService,
         private Security $security,
+        private TranslatorInterface $translator,
     ) {}
 
     #[Route('/configuration', name: 'ticket_admin_configuration', methods: ['GET'])]
@@ -46,7 +48,7 @@ final readonly class TicketAdminController
         $project = $this->adminService->createProject($this->getAuthenticatedUser(), $data);
 
         return new JsonResponse(
-            ['id' => (int) $project->getId(), 'message' => get_lang('Added')],
+            ['id' => (int) $project->getId(), 'message' => $this->translator->trans('Added')],
             Response::HTTP_CREATED,
         );
     }
@@ -57,7 +59,7 @@ final readonly class TicketAdminController
         $data = $this->getRequestData($request);
         $project = $this->adminService->updateProject($id, $this->getAuthenticatedUser(), $data);
 
-        return new JsonResponse(['id' => (int) $project->getId(), 'message' => get_lang('Update successful')]);
+        return new JsonResponse(['id' => (int) $project->getId(), 'message' => $this->translator->trans('Update successful')]);
     }
 
     #[Route('/projects/{id}', name: 'ticket_admin_project_delete', requirements: ['id' => '\d+'], methods: ['DELETE'])]
@@ -65,7 +67,7 @@ final readonly class TicketAdminController
     {
         $this->adminService->deleteProject($id);
 
-        return new JsonResponse(['message' => get_lang('Deleted')]);
+        return new JsonResponse(['message' => $this->translator->trans('Deleted')]);
     }
 
     #[Route(
@@ -80,7 +82,7 @@ final readonly class TicketAdminController
         $category = $this->adminService->createCategory($projectId, $this->getAuthenticatedUser(), $data);
 
         return new JsonResponse(
-            ['id' => (int) $category->getId(), 'message' => get_lang('Added')],
+            ['id' => (int) $category->getId(), 'message' => $this->translator->trans('Added')],
             Response::HTTP_CREATED,
         );
     }
@@ -91,7 +93,7 @@ final readonly class TicketAdminController
         $data = $this->getRequestData($request);
         $category = $this->adminService->updateCategory($id, $this->getAuthenticatedUser(), $data);
 
-        return new JsonResponse(['id' => (int) $category->getId(), 'message' => get_lang('Update successful')]);
+        return new JsonResponse(['id' => (int) $category->getId(), 'message' => $this->translator->trans('Update successful')]);
     }
 
     #[Route(
@@ -104,7 +106,7 @@ final readonly class TicketAdminController
     {
         $this->adminService->deleteCategory($id);
 
-        return new JsonResponse(['message' => get_lang('Deleted')]);
+        return new JsonResponse(['message' => $this->translator->trans('Deleted')]);
     }
 
     #[Route(
@@ -122,7 +124,7 @@ final readonly class TicketAdminController
         }
         $this->adminService->replaceCategoryUsers($id, array_map('intval', $rawUserIds));
 
-        return new JsonResponse(['message' => get_lang('Update successful')]);
+        return new JsonResponse(['message' => $this->translator->trans('Update successful')]);
     }
 
     #[Route('/statuses', name: 'ticket_admin_status_create', methods: ['POST'])]
@@ -132,7 +134,7 @@ final readonly class TicketAdminController
         $status = $this->adminService->createStatus($data);
 
         return new JsonResponse(
-            ['id' => (int) $status->getId(), 'message' => get_lang('Added')],
+            ['id' => (int) $status->getId(), 'message' => $this->translator->trans('Added')],
             Response::HTTP_CREATED,
         );
     }
@@ -143,7 +145,7 @@ final readonly class TicketAdminController
         $data = $this->getRequestData($request);
         $status = $this->adminService->updateStatus($id, $data);
 
-        return new JsonResponse(['id' => (int) $status->getId(), 'message' => get_lang('Update successful')]);
+        return new JsonResponse(['id' => (int) $status->getId(), 'message' => $this->translator->trans('Update successful')]);
     }
 
     #[Route('/statuses/{id}', name: 'ticket_admin_status_delete', requirements: ['id' => '\d+'], methods: ['DELETE'])]
@@ -151,7 +153,7 @@ final readonly class TicketAdminController
     {
         $this->adminService->deleteStatus($id);
 
-        return new JsonResponse(['message' => get_lang('Deleted')]);
+        return new JsonResponse(['message' => $this->translator->trans('Deleted')]);
     }
 
     #[Route('/priorities', name: 'ticket_admin_priority_create', methods: ['POST'])]
@@ -161,7 +163,7 @@ final readonly class TicketAdminController
         $priority = $this->adminService->createPriority($this->getAuthenticatedUser(), $data);
 
         return new JsonResponse(
-            ['id' => (int) $priority->getId(), 'message' => get_lang('Added')],
+            ['id' => (int) $priority->getId(), 'message' => $this->translator->trans('Added')],
             Response::HTTP_CREATED,
         );
     }
@@ -172,7 +174,7 @@ final readonly class TicketAdminController
         $data = $this->getRequestData($request);
         $priority = $this->adminService->updatePriority($id, $this->getAuthenticatedUser(), $data);
 
-        return new JsonResponse(['id' => (int) $priority->getId(), 'message' => get_lang('Update successful')]);
+        return new JsonResponse(['id' => (int) $priority->getId(), 'message' => $this->translator->trans('Update successful')]);
     }
 
     #[Route(
@@ -185,7 +187,7 @@ final readonly class TicketAdminController
     {
         $this->adminService->deletePriority($id);
 
-        return new JsonResponse(['message' => get_lang('Deleted')]);
+        return new JsonResponse(['message' => $this->translator->trans('Deleted')]);
     }
 
     #[Route('/close-old', name: 'ticket_admin_close_old', methods: ['POST'])]
@@ -194,7 +196,7 @@ final readonly class TicketAdminController
         $data = $this->getRequestData($request);
         $count = $this->adminService->closeOldTickets($this->getAuthenticatedUser());
 
-        return new JsonResponse(['count' => $count, 'message' => get_lang('Update successful')]);
+        return new JsonResponse(['count' => $count, 'message' => $this->translator->trans('Update successful')]);
     }
 
     #[Route('/export', name: 'ticket_admin_export', methods: ['GET'])]

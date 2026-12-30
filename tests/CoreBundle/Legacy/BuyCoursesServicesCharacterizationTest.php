@@ -182,6 +182,29 @@ final class BuyCoursesServicesCharacterizationTest extends BuyCoursesCharacteriz
         $this->assertSame(0, (int) $this->conn->fetchOne('SELECT COUNT(*) FROM plugin_buycourses_service_sale WHERE service_id = ?', [$service]));
     }
 
+    public function testRegisterServiceSaleClaimsTheCouponSlotAsPartOfTheSaleNotAfterwards(): void
+    {
+        // Fixed: the usage slot used to be claimed (updateCouponDelivered()) by the CALLER, after
+        // registerServiceSale() had already returned a sale discounted at the coupon's price - so two
+        // near-simultaneous sales could both get the discount before either claimed the slot. The
+        // claim now happens inside registerServiceSale() itself, atomically, before the sale is inserted.
+        $first = $this->makeService();
+        $second = $this->makeService();
+        $coupon = $this->makeCoupon('BC_SVCRACE', 2, 30, timesApplied: 1);
+        $this->conn->insert('plugin_buycourses_coupon_rel_service', ['coupon_id' => $coupon, 'service_id' => $first]);
+        $this->conn->insert('plugin_buycourses_coupon_rel_service', ['coupon_id' => $coupon, 'service_id' => $second]);
+
+        $firstSale = $this->serviceSaleRow((int) $this->plugin->registerServiceSale($first, BuyCoursesPlugin::PAYMENT_TYPE_TRANSFER, 2, $coupon));
+        $this->assertSame('70.00', $firstSale['price'], 'the first sale claims the only slot and gets the discount');
+        $this->assertSame($coupon, $this->plugin->getLastAppliedCouponId(), 'registerServiceSale() reports which coupon it actually applied');
+
+        $secondSale = $this->serviceSaleRow((int) $this->plugin->registerServiceSale($second, BuyCoursesPlugin::PAYMENT_TYPE_TRANSFER, 2, $coupon));
+        $this->assertSame('100.00', $secondSale['price'], 'the slot is already claimed: the second sale gets no discount');
+        $this->assertNull($this->plugin->getLastAppliedCouponId(), 'no coupon was actually applied to the second sale');
+
+        $this->assertSame(1, (int) $this->conn->fetchOne('SELECT delivered FROM plugin_buycourses_coupon WHERE id = ?', [$coupon]), 'delivered is incremented exactly once, not twice');
+    }
+
     public function testRegisterServiceSaleRenewableKeepsTheRecurringAmount(): void
     {
         $service = $this->makeService(['price' => '50.00', 'renewable' => 1]);

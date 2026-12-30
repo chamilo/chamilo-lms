@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /* For licensing terms, see /license.txt */
 
 use Chamilo\CoreBundle\Entity\ExtraField;
@@ -25,6 +27,27 @@ $extraField = $extraFieldRepo->find($fieldId);
 
 if (null === $extraField) {
     api_not_allowed(true);
+
+    exit;
+}
+
+// User, course and session labels are managed in the Vue administration form.
+$handler = match ($extraField->getItemType()) {
+    ExtraField::USER_FIELD_TYPE => 'user',
+    ExtraField::COURSE_FIELD_TYPE => 'course',
+    ExtraField::SESSION_FIELD_TYPE => 'session',
+    default => null,
+};
+if (null !== $handler) {
+    if (!in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true)) {
+        header('Allow: GET, HEAD');
+        http_response_code(405);
+
+        exit;
+    }
+    header('Location: /admin/'.$handler.'-extra-field-edit/'.(int) $extraField->getId().'?translate=1');
+
+    exit;
 }
 
 $currentUrl = api_get_self().'?extra_field='.$fieldId;

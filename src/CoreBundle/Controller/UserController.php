@@ -10,14 +10,15 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\UsergroupRelCourse;
 use Chamilo\CoreBundle\Entity\UsergroupRelSession;
+use Chamilo\CoreBundle\Helpers\CourseUsersUrlHelper;
 use Chamilo\CoreBundle\Security\Authorization\Voter\CourseVoter;
 use Chamilo\CoreBundle\State\CourseClass\CourseClassManager;
-use CourseManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use UserGroupModel;
 
 /**
@@ -31,6 +32,8 @@ class UserController extends AbstractController
         Request $request,
         EntityManagerInterface $em,
         CourseClassManager $courseClassManager,
+        TranslatorInterface $translator,
+        CourseUsersUrlHelper $courseUsersUrlHelper,
     ): Response {
         $this->denyAccessUnlessGranted('IS_AUTHENTICATED_FULLY');
 
@@ -77,25 +80,19 @@ class UserController extends AbstractController
             throw $this->createNotFoundException('Class not found');
         }
 
-        $courseLib = new CourseManager();
-        $courseCode = $courseLib->get_course_code_from_course_id($courseId);
-        $courseName = $courseLib->getCourseNameFromCode($courseCode);
-
-        if (empty($courseName)) {
-            throw $this->createNotFoundException('Course not found');
-        }
+        $courseName = $course->getTitle();
 
         $data = $usergroupLib->getUsersInAndOutOfCourse($usergroupId, $courseId);
-        $courseUsersUrl = CourseManager::getCourseUsersUrl($courseId, $sessionId);
-        $courseClassesUrl = CourseManager::getCourseUsersUrl($courseId, $sessionId, 'classes');
+        $courseUsersUrl = $courseUsersUrlHelper->getUrl($course, $sessionId);
+        $courseClassesUrl = $courseUsersUrlHelper->getUrl($course, $sessionId, 'classes');
 
         $breadcrumb = json_encode([
-            ['name' => get_lang('My courses'), 'url' => '/courses'],
+            ['name' => $translator->trans('My courses'), 'url' => '/courses'],
             ['name' => $courseName, 'url' => '/course/'.$courseId.'/home'],
-            ['name' => get_lang('Users'), 'url' => $courseUsersUrl],
-            ['name' => get_lang('Classes'), 'url' => $courseClassesUrl],
+            ['name' => $translator->trans('Users'), 'url' => $courseUsersUrl],
+            ['name' => $translator->trans('Classes'), 'url' => $courseClassesUrl],
             ['name' => $usergroup['title'], 'url' => '#'],
-            ['name' => get_lang('Overview'), 'url' => ''],
+            ['name' => $translator->trans('Overview'), 'url' => ''],
         ]);
 
         return $this->render('@ChamiloCore/User/usergroup_overview.html.twig', [

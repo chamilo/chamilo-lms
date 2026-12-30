@@ -15,6 +15,7 @@ use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\DelineationThresholds;
 use Chamilo\CoreBundle\Helpers\ExerciseDraggableAnswerHelper;
 use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
 use Chamilo\CoreBundle\Service\Exercise\ExerciseCalculatedAnswerHelper;
@@ -35,6 +36,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
 use OnlyofficePlugin;
 use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
@@ -46,7 +48,6 @@ use Throwable;
 use const ENT_HTML5;
 use const ENT_QUOTES;
 use const PHP_EOL;
-use const SYS_PLUGIN_PATH;
 
 /**
  * @implements ProviderInterface<ExerciseQuestionEditor>
@@ -98,6 +99,8 @@ final readonly class ExerciseQuestionEditorProvider implements ProviderInterface
         private SettingsManager $settingsManager,
         private IsAllowedToEditHelper $isAllowedToEditHelper,
         private TranslatorInterface $translator,
+        #[Autowire('%kernel.project_dir%')]
+        private string $projectDir,
     ) {}
 
     /**
@@ -1228,9 +1231,9 @@ final readonly class ExerciseQuestionEditorProvider implements ProviderInterface
                     'position' => 1,
                     'hotspotType' => 'delineation',
                     'coordinates' => '0;0|0|0',
-                    'minOverlap' => 1,
-                    'maxExcess' => 100,
-                    'maxMissing' => 100,
+                    'minOverlap' => DelineationThresholds::DEFAULT_MIN_OVERLAP,
+                    'maxExcess' => DelineationThresholds::DEFAULT_MAX_EXCESS,
+                    'maxMissing' => DelineationThresholds::DEFAULT_MAX_MISSING,
                 ],
             ];
         }
@@ -1275,9 +1278,9 @@ final readonly class ExerciseQuestionEditorProvider implements ProviderInterface
             }
 
             $result[(int) $position] = [
-                'minOverlap' => $this->normalizePercentage($values['minOverlap'] ?? 1, 1),
-                'maxExcess' => $this->normalizePercentage($values['maxExcess'] ?? 100, 100),
-                'maxMissing' => $this->normalizePercentage($values['maxMissing'] ?? 100, 100),
+                'minOverlap' => $this->normalizePercentage($values['minOverlap'] ?? DelineationThresholds::DEFAULT_MIN_OVERLAP, DelineationThresholds::DEFAULT_MIN_OVERLAP),
+                'maxExcess' => $this->normalizePercentage($values['maxExcess'] ?? DelineationThresholds::DEFAULT_MAX_EXCESS, DelineationThresholds::DEFAULT_MAX_EXCESS),
+                'maxMissing' => $this->normalizePercentage($values['maxMissing'] ?? DelineationThresholds::DEFAULT_MAX_MISSING, DelineationThresholds::DEFAULT_MAX_MISSING),
             ];
         }
 
@@ -1373,7 +1376,7 @@ final readonly class ExerciseQuestionEditorProvider implements ProviderInterface
     {
         try {
             if (!class_exists('OnlyofficePlugin')) {
-                $pluginPath = api_get_path(SYS_PLUGIN_PATH).'Onlyoffice/lib/onlyofficePlugin.php';
+                $pluginPath = $this->projectDir.'/public/plugin/Onlyoffice/lib/onlyofficePlugin.php';
                 if (is_file($pluginPath)) {
                     require_once $pluginPath;
                 }

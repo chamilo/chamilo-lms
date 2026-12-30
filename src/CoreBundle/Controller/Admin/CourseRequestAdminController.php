@@ -12,13 +12,17 @@ use Chamilo\CoreBundle\Entity\CourseRequest;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Repository\CourseCategoryRepository;
+use Chamilo\CoreBundle\Repository\LanguageRepository;
+use Chamilo\CoreBundle\Service\Admin\CourseRequestWorkflow;
 use Chamilo\CoreBundle\Settings\SettingsManager;
-use CourseManager;
-use CourseRequestManager;
+use DateTimeImmutable;
 use DateTimeInterface;
+use DateTimeZone;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
+use Exception;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -29,7 +33,6 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
-/** The existing manager owns course creation and notification side effects. */
 #[IsGranted('ROLE_ADMIN')]
 #[Route('/admin/course-request-data', name: 'admin_course_request_')]
 final class CourseRequestAdminController extends AbstractController
@@ -46,6 +49,8 @@ final class CourseRequestAdminController extends AbstractController
         private readonly EntityManagerInterface $em,
         private readonly AccessUrlHelper $accessUrls,
         private readonly CourseCategoryRepository $categories,
+        private readonly CourseRequestWorkflow $workflow,
+        private readonly LanguageRepository $languages,
         private readonly SettingsManager $settings,
         private readonly TranslatorInterface $translator,
     ) {}
@@ -57,7 +62,7 @@ final class CourseRequestAdminController extends AbstractController
         if (!$this->enabled()) {
             return $this->response(['enabled' => false]);
         }
-        $status = $this->status($request->query->getInt('status', COURSE_REQUEST_PENDING));
+        $status = $this->status($request->query->getInt('status', CourseRequest::PENDING));
         $keyword = mb_substr(trim($request->query->getString('keyword')), 0, 250);
         $sort = self::SORTS[$request->query->getString('sort')] ?? self::SORTS['date'];
         $direction = 'asc' === $request->query->getString('direction') ? 'ASC' : 'DESC';
@@ -81,10 +86,20 @@ final class CourseRequestAdminController extends AbstractController
             ->orderBy($sort, $direction)->addOrderBy('cr.id', 'DESC')
             ->setFirstResult(($page - 1) * $limit)->setMaxResults($limit)->getQuery()->getArrayResult()
         ;
+        $timezone = $this->getUser()->getTimezone() ?: (string) $this->settings->getSetting('platform.timezone', true);
+
+        try {
+            $zone = new DateTimeZone($timezone);
+        } catch (Exception) {
+            $zone = new DateTimeZone('UTC');
+        }
         foreach ($items as &$item) {
             $item['id'] = (int) $item['id'];
             $item['userId'] = (int) $item['userId'];
-            $item['date'] = api_get_local_time($item['date'] instanceof DateTimeInterface ? $item['date']->format('Y-m-d H:i:s') : (string) $item['date']);
+            $date = $item['date'] instanceof DateTimeInterface
+                ? DateTimeImmutable::createFromInterface($item['date'])
+                : new DateTimeImmutable((string) $item['date'], new DateTimeZone('UTC'));
+            $item['date'] = $date->setTimezone($zone)->format('Y-m-d H:i:s');
             $item['info'] = (int) $item['info'];
         }
         unset($item);
@@ -106,7 +121,7 @@ final class CourseRequestAdminController extends AbstractController
             $categoryOptions[] = ['value' => (int) $category->getId(), 'label' => $category->getTitle().' ('.$category->getCode().')'];
         }
         $languages = [];
-        foreach (api_get_languages_with_platform_default() as $value => $label) {
+        foreach ($this->languages->getAllForSelectIncludePlatformDefault() as $value => $label) {
             $languages[] = ['value' => $value, 'label' => $label];
         }
         // Historic requests may contain a language which is no longer available.
@@ -156,7 +171,6 @@ final class CourseRequestAdminController extends AbstractController
 
         // Serialize the administrative workflow before re-reading state. On MySQL/MariaDB,
         // a database advisory lock also covers concurrent workers on different web servers.
-        // Do not wrap course creation and external notifications in an ORM transaction.
         $connection = $this->em->getConnection();
         $mysql = $connection->getDatabasePlatform() instanceof AbstractMySQLPlatform;
         $key = hash('sha256', 'chamilo:course-requests:'.($mysql ? (string) $connection->fetchOne('SELECT DATABASE()') : serialize($connection->getParams())));
@@ -185,7 +199,6 @@ final class CourseRequestAdminController extends AbstractController
                 return $this->response(['message' => $this->translator->trans('The selected course requests have been deleted.')]);
             }
             $item = $items[0];
-            $id = (int) $item->getId();
             if ($payload->getBoolean('edit')) {
                 $categoryId = $payload->getInt('categoryId', -1);
                 if ($categoryId < 0 || ($categoryId > 0 && !\in_array($categoryId, $this->categoryIds($url), true))) {
@@ -205,26 +218,31 @@ final class CourseRequestAdminController extends AbstractController
                     || '' === $description || '' === $objectives || '' === $audience
                     || max(mb_strlen($description), mb_strlen($objectives), mb_strlen($audience)) > 10000
                     || '' === $language || \strlen($language) > 20
-                    || ($language !== $item->getCourseLanguage() && !isset(api_get_languages_with_platform_default()[$language]))
+                    || ($language !== $item->getCourseLanguage() && !isset($this->languages->getAllForSelectIncludePlatformDefault()[$language]))
                 ) {
                     return $this->error('Required field', 400);
                 }
                 if ($code !== $item->getCode()) {
-                    $normalized = CourseManager::generate_course_code($code);
-                    if ('' === $normalized || CourseRequestManager::course_code_exists($normalized)
-                        || null !== $this->em->getRepository(CourseRequest::class)->findOneBy(['code' => $normalized])) {
+                    $normalized = $this->workflow->availableCode($code, $item);
+                    if (null === $normalized) {
                         return $this->error('This course code already exists, please choose another code.', 409);
                     }
+                    $item->setCode($normalized)->setVisualCode($normalized);
                 }
-                // The manager accepts category codes and IDs, rejecting ambiguous numeric references.
-                $requesterId = (int) $this->scoped($url)->select('IDENTITY(cr.user)')->andWhere('cr.id = :id')->setParameter('id', $id)->getQuery()->getSingleScalarResult();
-                if (!CourseRequestManager::update_course_request($id, $code, $title, $description, $category?->getCode() ?? '', $language, $objectives, $audience, $requesterId, (int) $payload->getBoolean('demo'))) {
-                    return $this->error('An error occurred', 400);
-                }
+                $item->setTitle($title)
+                    ->setDescription($description)
+                    ->setCategory($category)
+                    ->setCourseLanguage($language)
+                    ->setObjetives($objectives)
+                    ->setTargetAudience($audience)
+                    ->setExemplaryContent((int) $payload->getBoolean('demo', (bool) $item->getExemplaryContent()))
+                ;
             } elseif ('save' === $operation) {
                 throw new BadRequestHttpException('Missing edit fields.');
             }
             if ('save' === $operation) {
+                $this->em->flush();
+
                 return $this->response(['message' => $this->translator->trans('Saved.')]);
             }
             $code = $item->getCode();
@@ -233,20 +251,43 @@ final class CourseRequestAdminController extends AbstractController
                 if ($categoryId > 0 && !\in_array($categoryId, $this->categoryIds($url), true)) {
                     return $this->error('Invalid course category.', 400);
                 }
-                if (CourseManager::course_code_exists($code) || CourseManager::course_code_exists(CourseManager::generate_course_code($code))) {
+                if (null === $this->workflow->availableCode($code, $item)) {
                     return $this->error('This course code already exists, please choose another code.', 409);
                 }
-                $created = CourseRequestManager::accept_course_request($id);
-                if (!$created) {
+                $result = $this->workflow->accept($item, $url, $this->getUser());
+                if (null === $result) {
                     return $this->error('The course has not been created due to an internal error.', 409);
                 }
+                $message = \sprintf($this->translator->trans('The course request %s has been accepted. A new course %s has been created.'), $code, $result['createdCode']);
+            } elseif ('reject' === $operation) {
+                $result = $this->workflow->reject($item);
+                if (null === $result) {
+                    return $this->error('The course request you wanted to access has not been found or it does not exist.', 409);
+                }
+                $message = \sprintf($this->translator->trans('The course request %s has been rejected.'), $code);
+            } else {
+                // The state guard above already rejected repeated information requests.
+                if (!$this->workflow->requestInformation($item)) {
+                    return $this->response([
+                        'message' => $this->translator->trans('The email could not be sent. Additional information was not requested. Check the email addresses and mail service before retrying.'),
+                        'notificationSent' => false,
+                        'code' => 'course_request_email_failed',
+                    ], 409);
+                }
 
-                return $this->response(['message' => \sprintf($this->translator->trans('The course request %s has been accepted. A new course %s has been created.'), $code, $created), 'createdCode' => $created]);
+                return $this->response([
+                    'message' => \sprintf($this->translator->trans('Additional information about the course request %s has been asked.'), $code),
+                    'notificationSent' => true,
+                ]);
             }
-            $ok = 'reject' === $operation ? CourseRequestManager::reject_course_request($id) : CourseRequestManager::ask_for_additional_info($id);
-            $message = 'reject' === $operation ? 'The course request %s has been rejected.' : 'Additional information about the course request %s has been asked.';
 
-            return $ok ? $this->response(['message' => \sprintf($this->translator->trans($message), $code)]) : $this->error('An error occurred', 409);
+            if (!$result['notificationSent']) {
+                $message .= ' '.$this->translator->trans('The decision was saved, but the notification email could not be sent.');
+            }
+
+            return $this->response(['message' => $message] + $result);
+        } catch (UniqueConstraintViolationException) {
+            return $this->error('This course code already exists, please choose another code.', 409);
         } finally {
             if ($mysql) {
                 $connection->fetchOne('SELECT RELEASE_LOCK(?)', [$key]);
@@ -275,7 +316,7 @@ final class CourseRequestAdminController extends AbstractController
 
     private function status(int $status): int
     {
-        if (!\in_array($status, [COURSE_REQUEST_PENDING, COURSE_REQUEST_ACCEPTED, COURSE_REQUEST_REJECTED], true)) {
+        if (!\in_array($status, [CourseRequest::PENDING, CourseRequest::ACCEPTED, CourseRequest::REJECTED], true)) {
             throw new BadRequestHttpException('Invalid course request status.');
         }
 
@@ -313,7 +354,7 @@ final class CourseRequestAdminController extends AbstractController
 
     private function canDelete(int $status): bool
     {
-        return COURSE_REQUEST_PENDING !== $status || DELETE_ACTION_ENABLED;
+        return CourseRequest::PENDING !== $status;
     }
 
     private function allowed(CourseRequest $item, string $action): bool
@@ -322,9 +363,9 @@ final class CourseRequestAdminController extends AbstractController
 
         return match ($action) {
             'save' => true,
-            'accept' => COURSE_REQUEST_ACCEPTED !== $status,
-            'reject' => COURSE_REQUEST_PENDING === $status,
-            'info' => COURSE_REQUEST_ACCEPTED !== $status && 0 === $item->getInfo(),
+            'accept' => CourseRequest::ACCEPTED !== $status,
+            'reject' => CourseRequest::PENDING === $status,
+            'info' => CourseRequest::ACCEPTED !== $status && 0 === $item->getInfo(),
             'delete' => $this->canDelete($status),
             default => false,
         };

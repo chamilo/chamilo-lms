@@ -1,14 +1,22 @@
 <template>
   <div>
-    <div class="flex items-center gap-2 mb-4">
+    <SectionHeader
+      :show-student-view-button="false"
+      :title="`${t('Users without submission for assignment')}: ${assignment?.title || `#${id}`}`"
+    >
       <BaseButton
         :label="t('Back')"
         icon="back"
         only-icon
-        size="small"
-        type="tertiary-alternative"
+        type="tertiary-alternative-text"
         @click="goBack"
       />
+    </SectionHeader>
+
+    <div
+      v-if="!loadFailed"
+      class="mb-4 flex items-center gap-2"
+    >
       <BaseButton
         :label="t('Send email to all')"
         icon="email-unread"
@@ -31,15 +39,11 @@
       />
       <span
         v-if="selectedUsers.length"
-        class="text-sm text-gray-600"
+        class="text-body-2 text-gray-90"
       >
         {{ t("{0} users selected", [selectedUsers.length]) }}
       </span>
     </div>
-    <hr />
-    <h1 class="text-xl font-bold">
-      {{ t("Users without submission for assignment") }}: {{ assignment?.title || `#${id}` }}
-    </h1>
 
     <div
       v-if="loading"
@@ -80,21 +84,19 @@
       </Column>
     </BaseTable>
 
-    <div
-      v-else
-      class="text-gray-500"
-    >
+    <p v-else-if="!loadFailed">
       {{ t("No missing submissions found for this assignment or data is not available") }}
-    </div>
+    </p>
   </div>
 </template>
 <script setup>
 import { ref, onMounted } from "vue"
 import { useRouter, useRoute } from "vue-router"
 import { useI18n } from "vue-i18n"
-import cstudentpublication from "../../services/cstudentpublication"
+import assignmentService from "../../services/assignmentService"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
 import Column from "primevue/column"
 import ProgressSpinner from "primevue/progressspinner"
 import { getCourseContext } from "../../utils/courseContext"
@@ -108,6 +110,7 @@ const props = defineProps({
 const users = ref([])
 const assignment = ref(null)
 const loading = ref(true)
+const loadFailed = ref(false)
 const sending = ref(false)
 const selectedUsers = ref([])
 
@@ -121,10 +124,11 @@ const { requireConfirmation } = useConfirmation()
 onMounted(async () => {
   loading.value = true
   try {
-    users.value = await cstudentpublication.getUnsubmittedUsers(props.id)
-    assignment.value = await cstudentpublication.getAssignmentMetadata(props.id, cid, sid, gid)
+    users.value = await assignmentService.getUnsubmittedUsers(props.id)
+    assignment.value = await assignmentService.getAssignmentMetadata(props.id, cid, sid, gid)
   } catch (error) {
-    console.error("Error loading data", error)
+    loadFailed.value = true
+    notification.showErrorNotification(error)
   } finally {
     loading.value = false
   }
@@ -154,7 +158,7 @@ async function sendReminders(userIds = null) {
 
   sending.value = true
   try {
-    await cstudentpublication.sendEmailToUnsubmitted(
+    await assignmentService.sendEmailToUnsubmitted(
       props.id,
       { cid, ...(sid && { sid }), ...(gid && { gid }) },
       userIds,
@@ -165,9 +169,9 @@ async function sendReminders(userIds = null) {
   } finally {
     selectedUsers.value = []
     try {
-      users.value = await cstudentpublication.getUnsubmittedUsers(props.id)
+      users.value = await assignmentService.getUnsubmittedUsers(props.id)
     } catch (error) {
-      console.error("Failed to refresh unsubmitted users", error)
+      notification.showErrorNotification(error)
     }
     sending.value = false
   }

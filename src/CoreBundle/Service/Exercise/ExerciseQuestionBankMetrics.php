@@ -9,9 +9,9 @@ namespace Chamilo\CoreBundle\Service\Exercise;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\TrackEAttempt;
+use Chamilo\CoreBundle\Entity\TrackEExercise;
 use Chamilo\CourseBundle\Entity\CQuizQuestion;
 use Chamilo\CourseBundle\Entity\CQuizRelQuestion;
-use Doctrine\ORM\AbstractQuery;
 use Doctrine\ORM\EntityManagerInterface;
 
 /** Course/session-scoped usage and completed attempt metrics for the question bank. */
@@ -65,17 +65,18 @@ final readonly class ExerciseQuestionBankMetrics
 
             // One observation per question and completed exercise attempt, not per answer row.
             $attempts = $this->entityManager->createQueryBuilder()
-                ->select('attempt.questionId AS questionId', 'tracked.exeId AS attemptId', 'tracked.questionsToCheck AS pending', 'SUM(attempt.marks) AS marks', 'question.ponderation AS maxScore')
+                ->select('attempt.questionId AS questionId', 'tracked.exeId AS attemptId', 'SUM(attempt.marks) AS marks', 'question.ponderation AS maxScore')
                 ->from(TrackEAttempt::class, 'attempt')
                 ->innerJoin('attempt.trackExercise', 'tracked')
                 ->innerJoin(CQuizQuestion::class, 'question', 'ON', 'question.iid = attempt.questionId')
                 ->where('attempt.questionId IN (:ids)')
                 ->andWhere('IDENTITY(tracked.course) = :courseId')
-                ->andWhere('tracked.status IN (:completed)')
+                // Oracle stores the empty status as NULL.
+                ->andWhere('(tracked.status IN (:completed) OR tracked.status IS NULL)')
                 ->setParameter('ids', $chunk)
                 ->setParameter('courseId', $course->getId())
                 ->setParameter('completed', ['', 'completed'])
-                ->groupBy('attempt.questionId, tracked.exeId, tracked.questionsToCheck, question.ponderation')
+                ->groupBy('attempt.questionId, tracked.exeId, question.ponderation')
             ;
             if (null === $session) {
                 $attempts->andWhere('tracked.session IS NULL');
@@ -84,9 +85,13 @@ final readonly class ExerciseQuestionBankMetrics
                     ->setParameter('sessionId', $session->getId())
                 ;
             }
-            foreach ($attempts->getQuery()->toIterable([], AbstractQuery::HYDRATE_ARRAY) as $row) {
+            // The questions to check are a text column: a database that cannot group by one (Oracle stores it as a
+            // CLOB) gets them in a second query, by attempt, instead of in the grouped one.
+            $rows = $attempts->getQuery()->getArrayResult();
+            $pending = $this->pendingQuestionsByAttempt(array_values(array_unique(array_map(static fn (array $row): int => (int) $row['attemptId'], $rows))));
+            foreach ($rows as $row) {
                 $id = (int) $row['questionId'];
-                $metric = self::classifyAttempt($id, (float) $row['marks'], (float) $row['maxScore'], (string) $row['pending']);
+                $metric = self::classifyAttempt($id, (float) $row['marks'], (float) $row['maxScore'], $pending[(int) $row['attemptId']] ?? '');
                 if (null !== $metric) {
                     ++$result[$id][$metric];
                 }
@@ -94,6 +99,32 @@ final readonly class ExerciseQuestionBankMetrics
         }
 
         return $result;
+    }
+
+    /**
+     * @param list<int> $attemptIds
+     *
+     * @return array<int, string> the questions to check of each attempt, as the comma separated list it is stored as
+     */
+    private function pendingQuestionsByAttempt(array $attemptIds): array
+    {
+        $pending = [];
+        // Oracle accepts at most 1000 values in an IN list.
+        foreach (array_chunk($attemptIds, 500) as $chunk) {
+            $rows = $this->entityManager->createQueryBuilder()
+                ->select('tracked.exeId AS attemptId', 'tracked.questionsToCheck AS pending')
+                ->from(TrackEExercise::class, 'tracked')
+                ->where('tracked.exeId IN (:attempts)')
+                ->setParameter('attempts', $chunk)
+                ->getQuery()
+                ->getArrayResult()
+            ;
+            foreach ($rows as $row) {
+                $pending[(int) $row['attemptId']] = (string) $row['pending'];
+            }
+        }
+
+        return $pending;
     }
 
     public static function classifyAttempt(int $questionId, float $marks, float $maxScore, string $pending): ?string

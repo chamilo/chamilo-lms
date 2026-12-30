@@ -170,6 +170,7 @@ final readonly class SurveyConfigurationProcessor implements ProcessorInterface
     private function updateSurvey(int $surveyId, SurveyConfiguration $data, Course $course, ?Session $session): CSurvey
     {
         $survey = $this->getSurveyFromCurrentContext($surveyId, $course, $session);
+        $this->surveyHelper->assertCanModifyInContext($survey, $course, $session);
         if (3 === $survey->getSurveyType()) {
             throw new BadRequestHttpException('Meeting polls must be managed from the meeting poll view.');
         }

@@ -1,36 +1,29 @@
 <template>
   <section class="space-y-6">
-    <SectionHeader :title="t('Import course progress')" />
-
-    <BaseToolbar class="mb-4 border-b border-gray-25 bg-white">
-      <template #start>
-        <BaseButton
-          icon="back"
-          :label="t('Back')"
-          only-icon
-          size="large"
-          type="primary-text"
-          class="!flex !h-12 !w-12 !items-center !justify-center !rounded-xl !p-0 [&_.p-button-icon]:!text-2xl"
-          :route="listRoute"
-        />
-      </template>
-    </BaseToolbar>
+    <SectionHeader :title="t('Import course progress')">
+      <BaseButton
+        icon="back"
+        :label="t('Back')"
+        only-icon
+        type="tertiary-alternative-text"
+        :route="listRoute"
+      />
+    </SectionHeader>
 
     <div
       v-if="isLoading"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-600 shadow-sm"
+      class="py-6 text-center text-gray-90"
       role="status"
     >
       {{ t("Loading...") }}
     </div>
 
-    <div
+    <BaseMessage
       v-else-if="loadErrorMessage"
-      class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-      role="alert"
+      type="danger"
     >
       {{ loadErrorMessage }}
-    </div>
+    </BaseMessage>
 
     <form
       v-else
@@ -38,51 +31,28 @@
       novalidate
       @submit.prevent="importCourseProgress"
     >
-      <div
-        v-if="formErrorMessage"
-        class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-        role="alert"
-        aria-live="polite"
-      >
-        {{ formErrorMessage }}
+      <div class="space-y-5">
+        <BaseFileUpload
+          :key="fileInputKey"
+          accept=".csv,text/csv"
+          :error-text="t('Please fill all required fields')"
+          :is-invalid="fileMissing"
+          :label="t('Select file')"
+          name="course_progress_file"
+          @fileSelected="selectFile"
+        />
+
+        <BaseCheckbox
+          id="course_progress_replace"
+          v-model="replaceCurrentProgress"
+          :label="t('Delete all course progress')"
+          name="replace"
+        />
       </div>
-
-      <BaseCard>
-        <template #title>
-          <div class="flex items-center gap-2">
-            <BaseIcon
-              icon="import"
-              size="normal"
-            />
-            <span>{{ t("Import course progress") }}</span>
-          </div>
-        </template>
-
-        <div class="space-y-5">
-          <BaseFileUpload
-            :key="fileInputKey"
-            accept=".csv,text/csv"
-            :label="t('Select file')"
-            @fileSelected="selectFile"
-          />
-          <input
-            :value="selectedFile?.name || ''"
-            name="course_progress_file"
-            type="hidden"
-          />
-
-          <BaseCheckbox
-            id="course_progress_replace"
-            v-model="replaceCurrentProgress"
-            :label="t('Delete all course progress')"
-            name="replace"
-          />
-        </div>
-      </BaseCard>
 
       <div class="flex flex-wrap justify-end gap-2">
         <BaseButton
-          icon="back"
+          icon="close"
           :label="t('Cancel')"
           type="tertiary-alternative"
           :route="listRoute"
@@ -105,17 +75,17 @@ import { computed, onMounted, ref } from "vue"
 import { useI18n } from "vue-i18n"
 import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
-import BaseCard from "../../components/basecomponents/BaseCard.vue"
 import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
 import BaseFileUpload from "../../components/basecomponents/BaseFileUpload.vue"
-import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
-import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import courseProgressService from "../../services/courseProgressService"
 import { usePlatformConfig } from "../../store/platformConfig"
 import { useStudentViewRefresh } from "../../composables/useStudentViewRefresh"
+import { useNotification } from "../../composables/notification"
 
 const { t } = useI18n()
+const { showErrorNotification } = useNotification()
 const route = useRoute()
 const router = useRouter()
 const platformConfigStore = usePlatformConfig()
@@ -123,8 +93,8 @@ const platformConfigStore = usePlatformConfig()
 const isLoading = ref(false)
 const isImporting = ref(false)
 const loadErrorMessage = ref("")
-const formErrorMessage = ref("")
 const selectedFile = ref(null)
+const fileMissing = ref(false)
 const replaceCurrentProgress = ref(false)
 const canManage = ref(false)
 const fileInputKey = ref(0)
@@ -160,13 +130,12 @@ function getContextParams() {
 
 function selectFile(file) {
   selectedFile.value = file
-  formErrorMessage.value = ""
+  fileMissing.value = false
 }
 
 async function loadImportForm() {
   isLoading.value = true
   loadErrorMessage.value = ""
-  formErrorMessage.value = ""
 
   try {
     const response = await courseProgressService.getList(getContextParams())
@@ -193,10 +162,8 @@ async function importCourseProgress() {
     return
   }
 
-  formErrorMessage.value = ""
-
   if (!(selectedFile.value instanceof File) || !canManage.value) {
-    formErrorMessage.value = t("Please fill all required fields")
+    fileMissing.value = true
 
     return
   }
@@ -215,8 +182,9 @@ async function importCourseProgress() {
     })
   } catch (error) {
     console.error("Error importing course progress", error)
-    formErrorMessage.value =
-      error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("An error occurred")
+    showErrorNotification(
+      error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("An error occurred"),
+    )
   } finally {
     isImporting.value = false
   }

@@ -37,7 +37,7 @@ const isLoading = ref(false)
 
 const onSubmit = async (messageToSend) => {
   if (!messageToSend.receivers || messageToSend.receivers.length === 0) {
-    notification.showErrorNotification("You must add at least one recipient.")
+    notification.showErrorNotification(t("You must add at least one recipient."))
     return
   }
 

@@ -142,18 +142,14 @@ final class MessageStateProvider implements ProviderInterface
      */
     private function createQueryWithFilters(array $filters, bool $isCountQuery = false): QueryBuilder
     {
-        $queryBuilder = $this->entityManager->createQueryBuilder();
-
-        // Adjust SELECT statement for count or distinct query
-        if ($isCountQuery) {
-            $queryBuilder->select('COUNT(DISTINCT m.id)');
-        } else {
-            $queryBuilder->select('DISTINCT m');
-        }
-
-        $queryBuilder->from(Message::class, 'm')
-            ->leftJoin('m.receivers', 'r', 'WITH', 'r.deletedAt IS NULL OR r.deletedAt > CURRENT_TIMESTAMP()')
-            ->where('m.sender = :user OR r.receiver = :user')
+        // A message is found through its receivers, so one with several matching receivers would be returned once
+        // per receiver. They are collapsed on the id, in a subquery: a DISTINCT on the whole message cannot compare
+        // its text, which Oracle stores as a CLOB.
+        $queryBuilder = $this->entityManager->createQueryBuilder()
+            ->select('mi.id')
+            ->from(Message::class, 'mi')
+            ->leftJoin('mi.receivers', 'r', 'WITH', 'r.deletedAt IS NULL OR r.deletedAt > CURRENT_TIMESTAMP()')
+            ->where('mi.sender = :user OR r.receiver = :user')
             ->setParameter('user', $filters['sender'])
         ;
 
@@ -161,12 +157,12 @@ final class MessageStateProvider implements ProviderInterface
         foreach ($filters as $key => $value) {
             switch ($key) {
                 case 'msgType':
-                    $queryBuilder->andWhere('m.msgType = :msgType')->setParameter('msgType', $value);
+                    $queryBuilder->andWhere('mi.msgType = :msgType')->setParameter('msgType', $value);
 
                     break;
 
                 case 'status':
-                    $queryBuilder->andWhere('m.status = :status')->setParameter('status', $value);
+                    $queryBuilder->andWhere('mi.status = :status')->setParameter('status', $value);
 
                     break;
 
@@ -190,7 +186,7 @@ final class MessageStateProvider implements ProviderInterface
                     break;
 
                 case 'search':
-                    $queryBuilder->andWhere('m.title LIKE :search OR m.content LIKE :search')
+                    $queryBuilder->andWhere('mi.title LIKE :search OR mi.content LIKE :search')
                         ->setParameter('search', '%'.$value.'%')
                     ;
 
@@ -198,6 +194,11 @@ final class MessageStateProvider implements ProviderInterface
             }
         }
 
-        return $queryBuilder;
+        return $this->entityManager->createQueryBuilder()
+            ->select($isCountQuery ? 'COUNT(m.id)' : 'm')
+            ->from(Message::class, 'm')
+            ->where('m.id IN ('.$queryBuilder->getDQL().')')
+            ->setParameters($queryBuilder->getParameters())
+        ;
     }
 }

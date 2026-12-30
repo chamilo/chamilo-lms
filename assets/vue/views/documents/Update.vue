@@ -3,16 +3,20 @@
     v-if="item && canEditItem"
     class="mx-auto w-full max-w-4xl px-4 pb-8"
   >
-    <div class="mb-4 flex items-center">
+    <SectionHeader
+      :show-student-view-button="false"
+      :title="item.title || t('Edit')"
+    >
       <BaseButton
         :label="t('Back')"
         icon="back"
-        type="primary"
+        only-icon
+        type="tertiary-alternative-text"
         @click="handleBack"
       />
-    </div>
+    </SectionHeader>
 
-    <div class="rounded-lg border border-gray-25 bg-white p-4 shadow-sm sm:p-6">
+    <div>
       <DocumentsForm
         v-model="item"
         @submit="updateAndReturnToList"
@@ -37,6 +41,7 @@ import { computed, onMounted } from "vue"
 import { useI18n } from "vue-i18n"
 import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
 import DocumentsForm from "../../components/documents/Form.vue"
 import Loading from "../../components/Loading.vue"
 import EditLinks from "../../components/resource_links/EditLinks.vue"

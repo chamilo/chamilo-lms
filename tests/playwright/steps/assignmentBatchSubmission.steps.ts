@@ -7,7 +7,7 @@ const requests = new WeakMap<Page, string[]>()
 Given("I open the GH2924 assignment upload page with multiple files enabled", async ({ page }) => {
   const assignmentId = 9982924
   requests.set(page, [])
-  await page.route(`**/api/c_student_publications/${assignmentId}*`, (route) =>
+  await page.route(`**/api/c_assignments/${assignmentId}*`, (route) =>
     route.fulfill({
       status: 200,
       contentType: "application/json",
@@ -20,7 +20,7 @@ Given("I open the GH2924 assignment upload page with multiple files enabled", as
       }),
     }),
   )
-  await page.route("**/api/c_student_publications/upload?*", async (route) => {
+  await page.route("**/api/c_assignments/upload?*", async (route) => {
     requests.get(page)?.push(route.request().postData() ?? "")
     await route.fulfill({ status: 201, contentType: "application/json", body: JSON.stringify({ iid: 9982925 }) })
   })

@@ -12,6 +12,8 @@ use Chamilo\CoreBundle\Service\CourseReporting\CourseReportingContext;
 use Chamilo\CoreBundle\Service\CourseReporting\CourseReportingSectionQueryService;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\Tests\ChamiloTestTrait;
+use Doctrine\DBAL\Platforms\OraclePlatform;
+use Doctrine\DBAL\Platforms\SQLServerPlatform;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
 /**
@@ -126,11 +128,11 @@ final class CourseReportingSectionsMoreTest extends KernelTestCase
         $view = (int) $this->conn()->lastInsertId();
         $this->lpItemView($view, $this->newLpItem($lp), 3, '4');
         $this->lpItemView($view, $this->newLpItem($lp, 'document'), 0, '100');
-        $this->insert('c_student_publication', ['user_id' => $a, 'title' => 'r3_assignment']);
+        $this->insert('c_assignment', ['user_id' => $a, 'title' => 'r3_assignment']);
         $assignment = (int) $this->conn()->lastInsertId();
         foreach ([[$assignment, 'r3_work_1'], [$assignment, 'r3_work_2'], [null, 'r3_work_root']] as [$parent, $title]) {
-            $node = $this->node('student_publications', $title);
-            $this->insert('c_student_publication', ['resource_node_id' => $node, 'user_id' => $a, 'parent_id' => $parent, 'title' => $title]);
+            $node = $this->node('assignments', $title);
+            $this->insert('c_assignment', ['resource_node_id' => $node, 'user_id' => $a, 'parent_id' => $parent, 'title' => $title]);
             $this->link($node, 1);
         }
         $forumNode = $this->node('forums', 'r3_forum_grp');
@@ -163,11 +165,11 @@ final class CourseReportingSectionsMoreTest extends KernelTestCase
         $this->groupMember($g, $gone);
         $this->courseVisit($a, '2001-01-01 10:00:00', '2001-01-01 10:10:00');
         $this->courseVisit($gone, '2001-01-01 10:00:00', '2001-01-01 12:00:00');
-        $this->insert('c_student_publication', ['user_id' => $a, 'title' => 'r3_assignment_gone']);
+        $this->insert('c_assignment', ['user_id' => $a, 'title' => 'r3_assignment_gone']);
         $assignment = (int) $this->conn()->lastInsertId();
         foreach ([$a, $gone] as $i => $uid) {
-            $node = $this->node('student_publications', 'r3_gwork'.$i);
-            $this->insert('c_student_publication', ['resource_node_id' => $node, 'user_id' => $uid, 'parent_id' => $assignment, 'title' => 'r3_gwork'.$i]);
+            $node = $this->node('assignments', 'r3_gwork'.$i);
+            $this->insert('c_assignment', ['resource_node_id' => $node, 'user_id' => $uid, 'parent_id' => $assignment, 'title' => 'r3_gwork'.$i]);
             $this->link($node, 1);
         }
         $forumNode = $this->node('forums', 'r3_forum_gone');
@@ -507,7 +509,12 @@ final class CourseReportingSectionsMoreTest extends KernelTestCase
         $this->assertSame(100.0, round($first['score'], 2), 'the video counts toward time, not the grade');
         $this->assertSame('2001-09-09', $first['completionDate']);
         $this->assertSame('r3_lpu_a', $first['title']);
-        $this->assertSame($this->conn()->fetchOne('SELECT FROM_UNIXTIME(1000000000)'), $first['firstAccess'], 'earliest started item of the latest view');
+        $expectedFirstAccess = $this->conn()->getDatabasePlatform() instanceof OraclePlatform
+            ? $this->conn()->fetchOne("SELECT DATE '1970-01-01' + 1000000000 / 86400 FROM DUAL")
+            : $this->conn()->fetchOne($this->conn()->getDatabasePlatform() instanceof SQLServerPlatform
+                ? "SELECT DATEADD(SECOND, 1000000000, CAST('1970-01-01' AS DATETIME2(0)))"
+                : 'SELECT FROM_UNIXTIME(1000000000)');
+        $this->assertSame($expectedFirstAccess, $first['firstAccess'], 'earliest started item of the latest view');
         $this->assertSame(2, $result['total']);
         $this->assertSame('users', $result['meta']['mode']);
         $byUserName = $this->section('learning-paths', ['mode' => 'users', 'keyword' => 'rp_r3lp2b_']);

@@ -345,7 +345,7 @@ msgid "Sincerely"
 msgstr "Trân trọng"
 
 msgid "Formula sample: sqrt( [x] / [y] ) * ( e ^ ( ln(pi) ) )"
-msgstr "Ví dụ công thức: sqrt( [x] / [y] ) * ( e ^ ( ln(pi) ) )"
+msgstr "Công thức mẫu: sqrt( [x] \/ [y] ) * ( e ^ ( ln(pi) ) )"
 
 msgid "Variable ranges"
 msgstr "Phạm vi biến"
@@ -1268,6 +1268,9 @@ msgstr "Nút kết thúc bài tập"
 msgid "Hide question title"
 msgstr "Ẩn tiêu đề câu hỏi"
 
+msgid "Hide question type"
+msgstr "Ẩn loại câu hỏi"
+
 msgid "Question selection type"
 msgstr "Loại chọn câu hỏi"
 
@@ -1387,6 +1390,9 @@ msgstr "Xem theo tháng"
 
 msgid "Weekly"
 msgstr "Hàng tuần"
+
+msgid "At once"
+msgstr "Ngay lập tức"
 
 msgid "Daily"
 msgstr "Hàng ngày"
@@ -3679,6 +3685,9 @@ msgstr "Giải nén zip"
 
 msgid "Export as SCORM"
 msgstr "Xuất dưới dạng SCORM"
+
+msgid "Export as SCORM (offline)"
+msgstr "Xuất dưới dạng SCORM (ngoại tuyến)"
 
 msgid "All day"
 msgstr "Cả ngày"
@@ -6391,6 +6400,9 @@ msgstr "Tạo bản sao lưu đầy đủ đặc biệt"
 
 msgid "Special let me select items"
 msgstr "Để tôi chọn mục đặc biệt"
+
+msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
+msgstr "Các tài liệu ở dạng nháp (chưa xuất bản) được đưa vào xuất: tên tệp kết thúc bằng (#) trước phần mở rộng."
 
 msgid "Allow coaches to edit inside course sessions"
 msgstr "Cho phép huấn luyện viên chỉnh sửa trong phiên khóa học"
@@ -14381,6 +14393,9 @@ msgstr "Máy chủ của bạn phải cung cấp các thư viện sau để kíc
 msgid "PHP version"
 msgstr "Phiên bản PHP"
 
+msgid "PHP server API (how PHP is run by the web server)"
+msgstr "API máy chủ PHP (cách PHP được máy chủ web chạy)"
+
 msgid "Support"
 msgstr "Hỗ trợ"
 
@@ -20596,6 +20611,9 @@ msgstr "Kiểm tra email của bạn và làm theo hướng dẫn."
 
 msgid "Link expired, please try again."
 msgstr "Liên kết đã hết hạn, vui lòng thử lại."
+
+msgid "This link has expired. Please use the link in the most recent notification email."
+msgstr "Liên kết này đã hết hạn. Vui lòng sử dụng liên kết trong email thông báo gần nhất."
 
 msgid "Instructions for the password change procedure"
 msgstr "Hướng dẫn cho quy trình thay đổi mật khẩu"
@@ -30123,6 +30141,12 @@ msgstr "Gửi chi tiết truy cập cho người dùng qua email"
 msgid "Course sent to"
 msgstr "Khóa học đã gửi đến"
 
+msgid "Resend invitation"
+msgstr "Gửi lại lời mời"
+
+msgid "Invitation resent to"
+msgstr "Đã gửi lại lời mời tới"
+
 msgid "An error occurred while sending the course."
 msgstr "Đã xảy ra lỗi khi gửi khóa học."
 
@@ -32966,6 +32990,12 @@ msgstr "Bằng cách chấp nhận lời mời này, bạn sẽ được liên k
 
 msgid "Showing %d of approximately %d result(s) for %s."
 msgstr "Hiển thị %d trong khoảng %d kết quả cho %s."
+
+msgid "%d/%d items match your search."
+msgstr "%d\/%d mục khớp với tìm kiếm của bạn."
+
+msgid "Showing %d of %d result(s) for %s."
+msgstr "Hiển thị %d trong số %d kết quả cho %s."
 
 msgid "Showing %d accessible result(s) for %s."
 msgstr "Hiển thị %d kết quả có thể truy cập cho %s."
@@ -38358,6 +38388,9 @@ msgstr "Chọn loại câu hỏi để tạo câu hỏi."
 msgid "Click to preview"
 msgstr "Nhấn để xem trước"
 
+msgid "Thresholds need to be set for the question validation to work."
+msgstr "Cần thiết lập ngưỡng để xác thực câu hỏi hoạt động."
+
 msgid "Hide preview"
 msgstr "Ẩn xem trước"
 
@@ -41553,8 +41586,29 @@ msgstr "Khóa trường bổ sung của người dùng dùng khi tìm kiếm và
 msgid "JSON configuration for search prefilter fields."
 msgstr "Cấu hình JSON cho các trường bộ lọc trước khi tìm kiếm."
 
-msgid "This records the migrations your database already carries, and leaves the newer ones pending so the update can execute them. Your data is not modified."
-msgstr "Thao tác này ghi nhận các migration mà cơ sở dữ liệu của bạn đã có và để các migration mới hơn ở trạng thái chờ để quá trình cập nhật có thể thực thi chúng. Dữ liệu của bạn không bị thay đổi."
+msgid "Fill in the migration history"
+msgstr "Điền lịch sử di chuyển"
+
+msgid "Fill in the history"
+msgstr "Điền lịch sử"
+
+msgid "Doctrine, which runs the updates of Chamilo, needs a record in the version table for every migration applied to the database. Chamilo 2.0 and 3.0.0 created the database without these records, so the next update would try to apply every migration again over your current database."
+msgstr "Doctrine, công cụ chạy các bản cập nhật của Chamilo, cần một bản ghi trong bảng version cho mỗi lần di chuyển đã áp dụng vào cơ sở dữ liệu. Chamilo 2.0 và 3.0.0 đã tạo cơ sở dữ liệu mà không có các bản ghi này, nên lần cập nhật tiếp theo sẽ cố gắng áp dụng lại mọi lần di chuyển trên cơ sở dữ liệu hiện tại của bạn."
+
+msgid "Your database structure already includes the changes of %s migrations."
+msgstr "Cấu trúc cơ sở dữ liệu của bạn đã bao gồm các thay đổi của %s lần di chuyển."
+
+msgid "The changes of %s newer migrations are not applied yet."
+msgstr "Các thay đổi của %s lần di chuyển mới hơn chưa được áp dụng."
+
+msgid "This action adds the %s missing records to the version table. These migrations are not executed again, and your data is not modified."
+msgstr "Thao tác này thêm %s bản ghi còn thiếu vào bảng version. Các lần di chuyển này không được thực thi lại và dữ liệu của bạn không bị sửa đổi."
+
+msgid "After this action, the update applies only the %s pending migrations."
+msgstr "Sau thao tác này, bản cập nhật chỉ áp dụng %s lần di chuyển đang chờ."
+
+msgid "After this action, your platform is up to date, and future updates work normally."
+msgstr "Sau thao tác này, nền tảng của bạn đã cập nhật và các bản cập nhật sau sẽ hoạt động bình thường."
 
 msgid "%s migrations recorded. Your platform can now be updated normally."
 msgstr "%s migration đã được ghi nhận. Nền tảng của bạn giờ có thể được cập nhật bình thường."
@@ -41562,11 +41616,23 @@ msgstr "%s migration đã được ghi nhận. Nền tảng của bạn giờ c�
 msgid "%s migrations recorded, and %s are still pending. Run the update to execute them."
 msgstr "%s migration đã được ghi nhận, và %s vẫn đang chờ. Chạy cập nhật để thực thi chúng."
 
-msgid "No migration history: click to fix (or updates might break)"
-msgstr "Không có lịch sử migration: nhấn để sửa (hoặc các bản cập nhật có thể bị lỗi)"
+msgid "Migration history is empty: fill in the missing records"
+msgstr "Lịch sử di chuyển trống: điền các bản ghi còn thiếu"
+
+msgid "Migration history is inconsistent: %s. Review it before you run the update"
+msgstr "Lịch sử di chuyển không nhất quán: %s. Hãy xem lại trước khi chạy cập nhật"
+
+msgid "%s migrations older than the last executed one are not recorded"
+msgstr "%s lần di chuyển cũ hơn lần thực thi cuối chưa được ghi nhận"
+
+msgid "%s records match no migration of this version"
+msgstr "%s bản ghi không khớp với lần di chuyển nào của phiên bản này"
 
 msgid "Migration history is recorded"
 msgstr "Lịch sử migration đã được ghi nhận"
+
+msgid "%s migrations pending: execute them from the command line"
+msgstr "%s lần di chuyển đang chờ: thực thi chúng từ dòng lệnh"
 
 msgid "%s is present in the project root: delete it to close the upgrade endpoints"
 msgstr "%s đang có trong thư mục gốc dự án: xóa nó để đóng các điểm cuối nâng cấp"
@@ -43183,6 +43249,4134 @@ msgstr "khóa học"
 msgid "You have been enrolled in %s"
 msgstr "Bạn đã được ghi danh vào %s"
 
+msgid "Delete CMS pages"
+msgstr "Xóa trang CMS"
+
+msgid "The following page will be deleted:"
+msgstr "Trang sau sẽ bị xóa:"
+
+msgid "Pages in different languages are not automatically linked. Select only related pages."
+msgstr "Các trang bằng ngôn ngữ khác không được liên kết tự động. Chỉ chọn các trang liên quan."
+
+msgid "Select additional pages from other languages"
+msgstr "Chọn thêm các trang từ ngôn ngữ khác"
+
+msgid "No other language pages were found in this category."
+msgstr "Không tìm thấy trang ngôn ngữ khác trong danh mục này."
+
+msgid "Other language pages could not be loaded. You can still delete only the current page."
+msgstr "Không thể tải các trang ngôn ngữ khác. Bạn vẫn có thể chỉ xóa trang hiện tại."
+
+msgid "Selected pages to delete:"
+msgstr "Các trang đã chọn để xóa:"
+
+msgid "Delete selected pages"
+msgstr "Xóa các trang đã chọn"
+
+msgid "The following pages will be deleted:"
+msgstr "Các trang sau sẽ bị xóa:"
+
+msgid "A maximum of 100 pages can be deleted at once."
+msgstr "Tối đa 100 trang có thể bị xóa cùng lúc."
+
+msgid "Chart color palette"
+msgstr "Bảng màu biểu đồ"
+
+msgid "Upload a .color file to customize chart colors in the current visual theme."
+msgstr "Tải lên tệp .color để tùy chỉnh màu biểu đồ trong giao diện trực quan hiện tại."
+
+msgid "One color per line: R,G,B,Alpha (RGB 0-255, Alpha 0-100; maximum 256 colors)."
+msgstr "Một màu mỗi dòng: R,G,B,Alpha (RGB 0-255, Alpha 0-100; tối đa 256 màu)."
+
+msgid "Custom chart palette"
+msgstr "Bảng màu biểu đồ tùy chỉnh"
+
+msgid "Default chart palette"
+msgstr "Bảng màu biểu đồ mặc định"
+
+msgid "Upload chart palette"
+msgstr "Tải lên bảng màu biểu đồ"
+
+msgid "Restore default palette"
+msgstr "Khôi phục bảng màu mặc định"
+
+msgid "Remove chart palette"
+msgstr "Gỡ bảng màu biểu đồ"
+
+msgid "Restore the default chart palette for this theme?"
+msgstr "Khôi phục bảng màu biểu đồ mặc định cho giao diện này?"
+
+msgid "Chart palette uploaded"
+msgstr "Đã tải lên bảng màu biểu đồ"
+
+msgid "Default chart palette restored"
+msgstr "Đã khôi phục bảng màu biểu đồ mặc định"
+
+msgid "Select a .color file smaller than 16 KB."
+msgstr "Chọn tệp .color nhỏ hơn 16 KB."
+
+msgid "The active visual theme has no assets directory. Install its theme files or select another theme to upload a chart palette."
+msgstr "Giao diện trực quan đang dùng không có thư mục assets. Cài đặt tệp giao diện của nó hoặc chọn giao diện khác để tải lên bảng màu biểu đồ."
+
+msgid "Selecting a color theme only previews its colors. Click 'Select as current theme' to activate it."
+msgstr "Chọn một chủ đề màu chỉ xem trước màu của nó. Nhấp 'Chọn làm giao diện hiện tại' để kích hoạt."
+
+msgid "Chart palettes and logos belong to the active visual theme, not the previewed color theme."
+msgstr "Bảng màu biểu đồ và logo thuộc giao diện trực quan đang dùng, không phải chủ đề màu đang xem trước."
+
+msgid "Color theme (preview)"
+msgstr "Chủ đề màu (xem trước)"
+
+msgid "The themes storage is not writable. Check its file permissions before saving."
+msgstr "Kho lưu trữ giao diện không thể ghi. Kiểm tra quyền tệp trước khi lưu."
+
+msgid "The recording will be saved with the correction."
+msgstr "Bản ghi sẽ được lưu cùng với phần sửa."
+
+msgid "Create linked exercise"
+msgstr "Tạo bài tập liên kết"
+
+msgid "Questions will be shared between both exercises. Editing a shared question affects both exercises. Continue?"
+msgstr "Các câu hỏi sẽ được chia sẻ giữa cả hai bài tập. Chỉnh sửa một câu hỏi dùng chung sẽ ảnh hưởng cả hai bài tập. Tiếp tục?"
+
+msgid "Linked exercise created"
+msgstr "Đã tạo bài tập liên kết"
+
+msgid "My Files: total storage quota per user (MB)"
+msgstr "Tệp của tôi: hạn mức lưu trữ tổng theo người dùng (MB)"
+
+msgid "Maximum total size in MB of personal files owned by each user. 0 means unlimited. This does not affect course quotas or BuyCourses benefits."
+msgstr "Kích thước tối đa tính bằng MB của các tệp cá nhân thuộc mỗi người dùng. 0 nghĩa là không giới hạn. Không ảnh hưởng hạn mức khóa học hoặc quyền lợi BuyCourses."
+
+msgid "Dropbox: total storage quota per user (MB)"
+msgstr "Dropbox: hạn mức lưu trữ tổng theo người dùng (MB)"
+
+msgid "Maximum combined size of files uploaded by one user across courses. 0 means unlimited. Recipients do not incur a second charge."
+msgstr "Kích thước tối đa kết hợp của các tệp một người dùng tải lên trên các khóa học. 0 nghĩa là không giới hạn. Người nhận không bị tính thêm lần nữa."
+
+msgid "Dropbox: total storage quota per course (MB)"
+msgstr "Dropbox: hạn mức lưu trữ tổng theo khóa học (MB)"
+
+msgid "Maximum combined size of Dropbox files for one course, including sessions. 0 means unlimited. Separate from the Documents course quota."
+msgstr "Kích thước tối đa kết hợp của tệp Dropbox cho một khóa học, gồm cả phiên. 0 nghĩa là không giới hạn. Tách biệt với hạn mức Tài liệu của khóa học."
+
+msgid "Dropbox storage quotas are enabled. Please upload files from the new Dropbox interface."
+msgstr "Hạn mức lưu trữ Dropbox đã được bật. Vui lòng tải tệp từ giao diện Dropbox mới."
+
+msgid "Your Dropbox storage quota has been reached. Delete some sent files or contact an administrator to increase the limit."
+msgstr "Bạn đã đạt hạn mức lưu trữ Dropbox. Xóa một số tệp đã gửi hoặc liên hệ quản trị viên để tăng giới hạn."
+
+msgid "The Dropbox storage quota for this course has been reached. Delete some sent files or contact a teacher or administrator."
+msgstr "Hạn mức lưu trữ Dropbox của khóa học này đã đạt. Xóa một số tệp đã gửi hoặc liên hệ giáo viên hay quản trị viên."
+
+msgid "This file exceeds the maximum size allowed for Dropbox. Choose a smaller file."
+msgstr "Tệp này vượt quá kích thước tối đa cho phép của Dropbox. Chọn tệp nhỏ hơn."
+
+msgid "Show maximum score per question during the test"
+msgstr "Hiển thị điểm tối đa mỗi câu hỏi trong bài kiểm tra"
+
+msgid "Expired certificates"
+msgstr "Chứng chỉ đã hết hạn"
+
+msgid "Disable account"
+msgstr "Vô hiệu hóa tài khoản"
+
+msgid "Disable selected accounts"
+msgstr "Vô hiệu hóa các tài khoản đã chọn"
+
+msgid "Are you sure you want to disable the selected accounts?"
+msgstr "Bạn có chắc muốn vô hiệu hóa các tài khoản đã chọn?"
+
+msgid "Disabled users cannot sign in until an administrator reactivates their account."
+msgstr "Người dùng bị vô hiệu hóa không thể đăng nhập cho đến khi quản trị viên kích hoạt lại tài khoản."
+
+msgid "SVG only (maximum 256 KB)"
+msgstr "Chỉ SVG (tối đa 256 KB)"
+
+msgid "The web updater must temporarily write to the whole Chamilo installation at %s to replace application code. Grant the web server write access only for the update, then restore restricted ownership and permissions. Do not use chmod 777."
+msgstr "Trình cập nhật web phải tạm thời ghi vào toàn bộ cài đặt Chamilo tại %s để thay mã ứng dụng. Chỉ cấp quyền ghi cho máy chủ web trong lúc cập nhật, rồi khôi phục quyền sở hữu và quyền hạn hạn chế. Không dùng chmod 777."
+
+msgid "Example Linux command (review before running): %s"
+msgstr "Ví dụ lệnh Linux (xem lại trước khi chạy): %s"
+
+msgid "Composer dependencies have changed or vendor/autoload.php is missing. The web updater deliberately preserves vendor/ and cannot finish this update without matching PHP dependencies. Deploy them separately as the deployment owner; do not run Composer as the web server user."
+msgstr "Phụ thuộc Composer đã thay đổi hoặc thiếu vendor/autoload.php. Trình cập nhật web cố ý giữ vendor/ và không thể hoàn tất cập nhật nếu thiếu phụ thuộc PHP khớp. Triển khai riêng với tư cách chủ triển khai; không chạy Composer bằng người dùng máy chủ web."
+
+msgid "The staged update does not contain compiled frontend entrypoints. Use a release package with public/build assets; Yarn is not required on a correctly packaged production server."
+msgstr "Bản cập nhật đã chuẩn bị không chứa các entrypoint frontend đã biên dịch. Dùng gói phát hành có tài nguyên public/build; Yarn không cần trên máy chủ production đóng gói đúng."
+
+msgid "The update package requires additional deployment steps before the installation can be considered complete. Review the warnings and install a complete release package."
+msgstr "Gói cập nhật yêu cầu thêm bước triển khai trước khi cài đặt được coi là hoàn tất. Xem các cảnh báo và cài gói phát hành đầy đủ."
+
+msgid "The PHP CLI used by the web updater is missing the mbstring extension (mb_ord, mb_strlen or mb_detect_encoding). Install or enable mbstring for the CLI PHP version, check php --ini and php -m, then retry cache:clear."
+msgstr "PHP CLI dùng bởi trình cập nhật web thiếu tiện ích mbstring (mb_ord, mb_strlen hoặc mb_detect_encoding). Cài hoặc bật mbstring cho phiên bản PHP CLI, kiểm tra php --ini và php -m, rồi thử lại cache:clear."
+
+msgid "Temporary update permissions"
+msgstr "Quyền tạm thời khi cập nhật"
+
+msgid "The web server must temporarily write to the Chamilo code to apply this update. Review the actual installation path and account before running commands. Never use chmod 777."
+msgstr "Máy chủ web phải tạm thời ghi vào mã Chamilo để áp dụng cập nhật này. Xem đường dẫn cài đặt và tài khoản thực tế trước khi chạy lệnh. Không bao giờ dùng chmod 777."
+
+msgid "Restore permissions after the update"
+msgstr "Khôi phục quyền sau khi cập nhật"
+
+msgid "These commands use the original root and var directory owners captured at the first apply-plan check. They are examples only: do not run recursive ownership changes on installations with mixed file ownership. Restore ACLs and file modes separately if necessary."
+msgstr "Các lệnh này dùng chủ sở hữu gốc và thư mục var được ghi nhận ở lần kiểm tra apply-plan đầu tiên. Chỉ là ví dụ: không chạy đổi quyền sở hữu đệ quy trên cài đặt có quyền sở hữu tệp hỗn hợp. Khôi phục ACL và chế độ tệp riêng nếu cần."
+
+msgid "The original ownership snapshot could not be saved. Record ownership manually before changing permissions."
+msgstr "Không lưu được ảnh chụp quyền sở hữu ban đầu. Ghi lại quyền sở hữu thủ công trước khi đổi quyền."
+
+msgid "Only use these example commands if the installation originally had uniform ownership. Restore any mixed ownership or ACLs from your own backup."
+msgstr "Chỉ dùng các lệnh ví dụ này nếu cài đặt ban đầu có quyền sở hữu đồng nhất. Khôi phục quyền sở hữu hỗn hợp hoặc ACL từ bản sao lưu của bạn."
+
+msgid "Database migrations can modify the database. Select them only after confirming backups and permissions."
+msgstr "Di chuyển cơ sở dữ liệu có thể thay đổi CSDL. Chỉ chọn sau khi xác nhận bản sao lưu và quyền."
+
+msgid "These commands can modify the cache or the database. Confirm backups before continuing."
+msgstr "Các lệnh này có thể thay đổi bộ nhớ đệm hoặc cơ sở dữ liệu. Xác nhận bản sao lưu trước khi tiếp tục."
+
+msgid "I understand that database migrations can modify the database."
+msgstr "Tôi hiểu rằng di chuyển cơ sở dữ liệu có thể thay đổi CSDL."
+
+msgid "Post-apply actions are blocked because the release package readiness checks failed. Resolve those errors and review post-apply checks again."
+msgstr "Các hành động sau khi áp dụng bị chặn vì kiểm tra sẵn sàng gói phát hành thất bại. Khắc phục các lỗi đó và xem lại kiểm tra sau khi áp dụng."
+
+msgid "The import finished, but some content could not be restored: %s"
+msgstr "Nhập đã xong, nhưng một số nội dung không khôi phục được: %s"
+
+msgid "SCORM learning paths were not imported. To import them, enable SCORM import within course import in the learning path settings."
+msgstr "Các lộ trình học SCORM không được nhập. Để nhập, bật nhập SCORM trong nhập khóa học ở cài đặt lộ trình học."
+
+msgid "Number of users by language"
+msgstr "Số người dùng theo ngôn ngữ"
+
+msgid "All languages"
+msgstr "Tất cả ngôn ngữ"
+
+msgid "Select a ZIP file smaller than 10 MB."
+msgstr "Chọn tệp ZIP nhỏ hơn 10 MB."
+
+msgid "Color theme imported"
+msgstr "Đã nhập chủ đề màu"
+
+msgid "Theme renamed"
+msgstr "Đã đổi tên chủ đề"
+
+msgid "Delete color theme"
+msgstr "Xóa chủ đề màu"
+
+msgid "Delete this theme permanently? This is only possible when it is not in use."
+msgstr "Xóa vĩnh viễn chủ đề này? Chỉ được khi nó không đang được dùng."
+
+msgid "Theme deleted"
+msgstr "Đã xóa chủ đề"
+
+msgid "Import color theme ZIP"
+msgstr "Nhập ZIP chủ đề màu"
+
+msgid "New theme name"
+msgstr "Tên chủ đề mới"
+
+msgid "Import theme ZIP"
+msgstr "Nhập gói ZIP giao diện"
+
+msgid "Export theme ZIP"
+msgstr "Xuất gói ZIP giao diện"
+
+msgid "Rename theme"
+msgstr "Đổi tên giao diện"
+
+msgid "Delete theme"
+msgstr "Xóa giao diện"
+
+msgid "Certificates whose validity period has ended."
+msgstr "Chứng chỉ đã hết thời hạn hiệu lực."
+
+msgid "External ID"
+msgstr "ID bên ngoài"
+
+msgid "Generate TXT"
+msgstr "Tạo TXT"
+
+msgid "Generate XLSX"
+msgstr "Tạo XLSX"
+
+msgid "Allow inviting non-friends to social groups"
+msgstr "Cho phép mời người không phải bạn bè vào nhóm xã hội"
+
+msgid "By default (off), the admin or moderator of a social group can only invite their own friends to it. Enable this to let them invite any user of the platform."
+msgstr "Theo mặc định (tắt), quản trị viên hoặc điều phối viên của nhóm xã hội chỉ có thể mời bạn bè của chính họ. Bật tùy chọn này để họ có thể mời bất kỳ người dùng nào trên nền tảng."
+
+msgid "Some of the selected users cannot be invited and were skipped"
+msgstr "Một số người dùng đã chọn không thể được mời và đã bị bỏ qua"
+
+msgid "Your first message in this thread must contain at least %d words (currently %d)."
+msgstr "Tin nhắn đầu tiên của bạn trong chủ đề này phải có ít nhất %d từ (hiện tại %d)."
+
+msgid "Your next messages in this thread must contain at least %d words (currently %d)."
+msgstr "Các tin nhắn tiếp theo của bạn trong chủ đề này phải có ít nhất %d từ (hiện tại %d)."
+
+msgid "Share of the thread's posts"
+msgstr "Tỷ lệ bài viết trong chủ đề"
+
+msgid "AI course analyzer is disabled for this course."
+msgstr "Trình phân tích khóa học AI đã bị tắt cho khóa học này."
+
+msgid "AI-assisted skills mapping"
+msgstr "Ánh xạ kỹ năng hỗ trợ bởi AI"
+
+msgid "Add selected skills to referential and Gradebook"
+msgstr "Thêm các kỹ năng đã chọn vào khung tham chiếu và Sổ điểm"
+
+msgid "Analyzing course, please wait…"
+msgstr "Đang phân tích khóa học, vui lòng đợi…"
+
+msgid "Back to AI course analyzer"
+msgstr "Quay lại trình phân tích khóa học AI"
+
+msgid "Course content and existing skills may be sent to an external AI provider. Only continue if sharing is authorized."
+msgstr "Nội dung khóa học và các kỹ năng hiện có có thể được gửi tới nhà cung cấp AI bên ngoài. Chỉ tiếp tục nếu việc chia sẻ được phép."
+
+msgid "Criteria"
+msgstr "Tiêu chí"
+
+msgid "Existing skill"
+msgstr "Kỹ năng hiện có"
+
+msgid "Match course content with existing skills or propose new skills for administrator approval."
+msgstr "Khớp nội dung khóa học với các kỹ năng hiện có hoặc đề xuất kỹ năng mới để quản trị viên phê duyệt."
+
+msgid "New skill"
+msgstr "Kỹ năng mới"
+
+msgid "Only a platform administrator can create new skills."
+msgstr "Chỉ quản trị viên nền tảng mới có thể tạo kỹ năng mới."
+
+msgid "Parent skill"
+msgstr "Kỹ năng cha"
+
+msgid "Review all suggestions before adding skills. AI suggestions never change the referential automatically."
+msgstr "Xem lại tất cả đề xuất trước khi thêm kỹ năng. Đề xuất của AI không bao giờ tự động thay đổi khung tham chiếu."
+
+msgid "Review suggested skills"
+msgstr "Xem lại các kỹ năng được đề xuất"
+
+msgid "Suggest skills for this course"
+msgstr "Đề xuất kỹ năng cho khóa học này"
+
+msgid "The selected session is used for analysis. Approved skills are attached to the main course Gradebook."
+msgstr "Phiên đã chọn được dùng để phân tích. Các kỹ năng đã phê duyệt được gắn vào Sổ điểm của khóa học chính."
+
+msgid "You can review suggestions, but you do not have permission to assign skills to Gradebook."
+msgstr "Bạn có thể xem lại các đề xuất, nhưng bạn không có quyền gán kỹ năng vào Sổ điểm."
+
+msgid "Invalid JSON syntax"
+msgstr "Cú pháp JSON không hợp lệ"
+
+msgid "Conversations"
+msgstr "Cuộc hội thoại"
+
+msgid "Published and archived trees are read-only. To make changes, duplicate the tree, edit the new draft, and publish it. Publishing a new tree automatically archives the previously published tree for the same portal."
+msgstr "Các cây đã xuất bản và đã lưu trữ ở chế độ chỉ đọc. Để thay đổi, hãy nhân bản cây, chỉnh sửa bản nháp mới rồi xuất bản. Xuất bản cây mới sẽ tự động lưu trữ cây đã xuất bản trước đó cho cùng cổng thông tin."
+
+msgid "Use View conversations on any tree to review its conversation logs, even when the count is zero."
+msgstr "Dùng Xem cuộc hội thoại trên bất kỳ cây nào để xem nhật ký hội thoại, kể cả khi số lượng bằng không."
+
+msgid "Download an example file, edit its questions and options, then import it. The examples work without an existing ticket project; add ticket escalation after importing if needed."
+msgstr "Tải tệp mẫu, chỉnh sửa câu hỏi và tùy chọn, rồi nhập vào. Các mẫu hoạt động mà không cần dự án phiếu hỗ trợ sẵn có; thêm leo thang phiếu sau khi nhập nếu cần."
+
+msgid "Download JSON example"
+msgstr "Tải mẫu JSON"
+
+msgid "Download CSV example"
+msgstr "Tải mẫu CSV"
+
+msgid "Page backgrounds"
+msgstr "Nền trang"
+
+msgid "Images shown at the bottom of some pages, repeated horizontally. Upload a PNG, JPEG or WebP image (2 MB maximum) to replace one, or hide it."
+msgstr "Hình ảnh hiển thị ở cuối một số trang, lặp theo chiều ngang. Tải lên ảnh PNG, JPEG hoặc WebP (tối đa 2 MB) để thay thế, hoặc ẩn đi."
+
+msgid "Uploaded image"
+msgstr "Ảnh đã tải lên"
+
+msgid "Image of the theme"
+msgstr "Ảnh của giao diện"
+
+msgid "Restore the image of the theme"
+msgstr "Khôi phục ảnh của giao diện"
+
+msgid "Select a PNG, JPEG or WebP image smaller than 2 MB."
+msgstr "Chọn ảnh PNG, JPEG hoặc WebP nhỏ hơn 2 MB."
+
+msgid "Delete the uploaded image and restore the image of the theme?"
+msgstr "Xóa ảnh đã tải lên và khôi phục ảnh của giao diện?"
+
+msgid "Theme image restored"
+msgstr "Đã khôi phục ảnh giao diện"
+
+msgid "Login page (visitors who are not signed in)"
+msgstr "Trang đăng nhập (khách chưa đăng nhập)"
+
+msgid "Interface of signed-in users"
+msgstr "Giao diện người dùng đã đăng nhập"
+
+msgid "Too many results. Please refine your search."
+msgstr "Quá nhiều kết quả. Vui lòng tinh chỉnh tìm kiếm."
+
+msgid "Password fortress: visual preview"
+msgstr "Pháo đài mật khẩu: xem trước trực quan"
+
+msgid "Try an example password to explore the visual indicator. Do not enter a real password here."
+msgstr "Thử một mật khẩu mẫu để xem chỉ báo trực quan. Không nhập mật khẩu thật tại đây."
+
+msgid "Example password"
+msgstr "Mật khẩu mẫu"
+
+msgid "Show or hide example password"
+msgstr "Hiện hoặc ẩn mật khẩu mẫu"
+
+msgid "Illustration only. Passwords are not submitted or stored, and the existing security rules still apply."
+msgstr "Chỉ mang tính minh họa. Mật khẩu không được gửi hoặc lưu trữ, và các quy tắc bảo mật hiện có vẫn áp dụng."
+
+msgid "Illustration only. The configured password policy is enforced by the existing form validation."
+msgstr "Chỉ mang tính minh họa. Chính sách mật khẩu đã cấu hình được thực thi bởi xác thực biểu mẫu hiện có."
+
+msgid "Unprotected"
+msgstr "Không được bảo vệ"
+
+msgid "Fence"
+msgstr "Hàng rào"
+
+msgid "Palisade"
+msgstr "Hàng rào cọc"
+
+msgid "Stone walls"
+msgstr "Tường đá"
+
+msgid "Castle"
+msgstr "Lâu đài"
+
+msgid "Fortified castle"
+msgstr "Lâu đài kiên cố"
+
+msgid "Visual guide only"
+msgstr "Chỉ là hướng dẫn trực quan"
+
+msgid "Treasure stolen"
+msgstr "Kho báu bị đánh cắp"
+
+msgid "Attack blocked"
+msgstr "Tấn công bị chặn"
+
+msgid "Automation"
+msgstr "Tự động hóa"
+
+msgid "Configure actions to run when the course opens or closes."
+msgstr "Cấu hình các hành động chạy khi khóa học mở hoặc đóng."
+
+msgid "Course opens now"
+msgstr "Khóa học mở ngay"
+
+msgid "Course ends now"
+msgstr "Khóa học kết thúc ngay"
+
+msgid "Add action"
+msgstr "Thêm hành động"
+
+msgid "Configured actions"
+msgstr "Các hành động đã cấu hình"
+
+msgid "No actions configured"
+msgstr "Chưa cấu hình hành động nào"
+
+msgid "Make content visible"
+msgstr "Làm nội dung hiển thị"
+
+msgid "Make content invisible"
+msgstr "Làm nội dung ẩn"
+
+msgid "Send survey invitation"
+msgstr "Gửi lời mời khảo sát"
+
+msgid "Send certificates to students"
+msgstr "Gửi chứng chỉ cho học viên"
+
+msgid "Change course visibility"
+msgstr "Thay đổi mức hiển thị khóa học"
+
+msgid "Execute the configured course actions now? Completed actions will not run again."
+msgstr "Thực thi các hành động khóa học đã cấu hình ngay bây giờ? Các hành động đã hoàn thành sẽ không chạy lại."
+
+msgid "Unable to load automation"
+msgstr "Không thể tải tự động hóa"
+
+msgid "Automation action failed"
+msgstr "Hành động tự động hóa thất bại"
+
+msgid "pending"
+msgstr "đang chờ"
+
+msgid "running"
+msgstr "đang chạy"
+
+msgid "success"
+msgstr "thành công"
+
+msgid "This action is already configured."
+msgstr "Hành động này đã được cấu hình."
+
+msgid "Personality survey"
+msgstr "Khảo sát tính cách"
+
+msgid "Personality surveys use preference categories and do not generate grades."
+msgstr "Khảo sát tính cách dùng các danh mục sở thích và không tạo điểm số."
+
+msgid "Personality categories"
+msgstr "Danh mục tính cách"
+
+msgid "Define preference categories before adding personality questions. Each answer option must belong to a category."
+msgstr "Xác định các danh mục sở thích trước khi thêm câu hỏi tính cách. Mỗi lựa chọn trả lời phải thuộc một danh mục."
+
+msgid "Personality category"
+msgstr "Danh mục tính cách"
+
+msgid "Select a personality category for every answer option. The survey will display a preference profile, not a grade."
+msgstr "Chọn một danh mục tính cách cho mọi lựa chọn trả lời. Khảo sát sẽ hiển thị hồ sơ sở thích, không phải điểm số."
+
+msgid "Every personality option must have a valid category."
+msgstr "Mọi lựa chọn tính cách phải có danh mục hợp lệ."
+
+msgid "Could not add category"
+msgstr "Không thể thêm danh mục"
+
+msgid "Category choice"
+msgstr "Lựa chọn danh mục"
+
+msgid "Most / least agreement"
+msgstr "Đồng ý nhiều nhất / ít nhất"
+
+msgid "Agreement scale"
+msgstr "Thang mức đồng ý"
+
+msgid "Preference ranking"
+msgstr "Xếp hạng sở thích"
+
+msgid "Survey type"
+msgstr "Loại khảo sát"
+
+msgid "Preference scores are descriptive, not grades or a clinical assessment."
+msgstr "Điểm sở thích mang tính mô tả, không phải điểm số hay đánh giá lâm sàng."
+
+msgid "Preference score"
+msgstr "Điểm sở thích"
+
+msgid "Your personality profile"
+msgstr "Hồ sơ tính cách của bạn"
+
+msgid "Personality profile — all learners"
+msgstr "Hồ sơ tính cách — tất cả người học"
+
+msgid "Most like me"
+msgstr "Giống tôi nhất"
+
+msgid "Least like me"
+msgstr "Ít giống tôi nhất"
+
+msgid "Use the arrows to rank these options from most to least preferred."
+msgstr "Dùng mũi tên để xếp hạng các lựa chọn từ ưa thích nhất đến ít ưa thích nhất."
+
+msgid "Select rating"
+msgstr "Chọn mức đánh giá"
+
+msgid "Download configuration for debugging"
+msgstr "Tải cấu hình để gỡ lỗi"
+
+msgid "The download excludes confidential values. Review the file before sharing it."
+msgstr "Bản tải xuống không gồm các giá trị bảo mật. Hãy xem lại tệp trước khi chia sẻ."
+
+msgid "The selected file is empty."
+msgstr "Tệp đã chọn trống."
+
+msgid "ZIP uploads are unavailable on this server."
+msgstr "Máy chủ này không hỗ trợ tải lên ZIP."
+
+msgid "The selected ZIP file is invalid."
+msgstr "Tệp ZIP đã chọn không hợp lệ."
+
+msgid "The selected ZIP file contains no non-empty files."
+msgstr "Tệp ZIP đã chọn không chứa tệp nào khác rỗng."
+
+msgid "Teachers can use JavaScript in WYSIWYG editors"
+msgstr "Giáo viên có thể dùng JavaScript trong trình soạn thảo WYSIWYG"
+
+msgid "When disabled, apply the teacher HTMLPurifier profile to content that was explicitly marked as trusted teacher HTML. Scripts and unsafe HTML attributes are removed from those paths. This is a global setting for all access URLs."
+msgstr "Khi tắt, áp dụng hồ sơ HTMLPurifier dành cho giáo viên cho nội dung đã được đánh dấu rõ là HTML tin cậy của giáo viên. Script và thuộc tính HTML không an toàn sẽ bị gỡ khỏi các đường dẫn đó. Đây là cài đặt toàn cục cho mọi URL truy cập."
+
+msgid "Already attempted"
+msgstr "Đã thử"
+
+msgid "Show learners the time spent in the course"
+msgstr "Hiển thị cho người học thời gian đã dành trong khóa học"
+
+msgid "Time spent clock can be changed by course"
+msgstr "Đồng hồ thời gian đã dành có thể thay đổi theo khóa học"
+
+msgid "Display, on every page of a course including the learning paths, a clock showing learners the total time they have spent in the course, as counted by the course tracking. It keeps running while the learner is active and stops after the maximum inactivity time considered by the tracking."
+msgstr "Hiển thị trên mọi trang của khóa học, kể cả lộ trình học, một đồng hồ cho người học thấy tổng thời gian họ đã dành trong khóa học theo theo dõi khóa học. Đồng hồ chạy khi người học đang hoạt động và dừng sau thời gian không hoạt động tối đa mà theo dõi tính đến."
+
+msgid "When enabled, teachers can choose in the course settings whether their course shows learners the time spent in the course, instead of following the platform setting."
+msgstr "Khi bật, giáo viên có thể chọn trong cài đặt khóa học liệu khóa học có hiển thị cho người học thời gian đã dành trong khóa học hay không, thay vì theo cài đặt nền tảng."
+
+msgid "Access conditions before a test"
+msgstr "Điều kiện truy cập trước bài kiểm tra"
+
+msgid "Lets teachers keep a test, such as a final exam, closed until the learner has spent a minimum time in the course and has filled in a required profile field."
+msgstr "Cho phép giáo viên giữ bài kiểm tra (ví dụ bài thi cuối kỳ) đóng cho đến khi người học đã dành tối thiểu thời gian trong khóa học và đã điền trường hồ sơ bắt buộc."
+
+msgid "You do not meet the conditions to start this test yet."
+msgstr "Bạn chưa đủ điều kiện để bắt đầu bài kiểm tra này."
+
+msgid "Access conditions"
+msgstr "Điều kiện truy cập"
+
+msgid "The learner can only start the test once these conditions are met. Teachers are not concerned."
+msgstr "Người học chỉ có thể bắt đầu bài kiểm tra khi đáp ứng các điều kiện này. Giáo viên không bị áp dụng."
+
+msgid "Time spent in the course, as the course reports count it. 0 sets no minimum."
+msgstr "Thời gian đã dành trong khóa học theo báo cáo khóa học. 0 nghĩa là không có mức tối thiểu."
+
+msgid "Minimum time in the course before starting the test (in minutes)"
+msgstr "Thời gian tối thiểu trong khóa học trước khi bắt đầu bài kiểm tra (phút)"
+
+msgid "Profile field required before starting the test"
+msgstr "Trường hồ sơ bắt buộc trước khi bắt đầu bài kiểm tra"
+
+msgid "The learner can choose not to fill in this field"
+msgstr "Người học có thể chọn không điền trường này"
+
+msgid "Question asked to the learner, answered with Yes or No. No starts the test without the field."
+msgstr "Câu hỏi hỏi người học, trả lời Có hoặc Không. Không sẽ bắt đầu bài kiểm tra mà không cần trường."
+
+msgid "Question asked before filling in the field"
+msgstr "Câu hỏi hỏi trước khi điền trường"
+
+msgid "You must spend {0} more in this course before starting this test."
+msgstr "Bạn cần dành thêm {0} trong khóa học này trước khi bắt đầu bài kiểm tra."
+
+msgid "Time spent in the course: {0} of {1}"
+msgstr "Thời gian đã dành trong khóa học: {0} / {1}"
+
+msgid "Your {0} is required to start this test."
+msgstr "{0} của bạn là bắt buộc để bắt đầu bài kiểm tra này."
+
+msgid "Digits only"
+msgstr "Chỉ chữ số"
+
+msgid "Please enter at least 3 digits."
+msgstr "Vui lòng nhập ít nhất 3 chữ số."
+
+msgid "The value could not be saved."
+msgstr "Không thể lưu giá trị."
+
+msgid "{0} h {1} min"
+msgstr "{0} giờ {1} phút"
+
+msgid "Access conditions in JSON"
+msgstr "Điều kiện truy cập dạng JSON"
+
+msgid "The saved JSON is invalid. Edit it, or save the fields above to replace it."
+msgstr "JSON đã lưu không hợp lệ. Hãy chỉnh sửa, hoặc lưu các trường phía trên để thay thế."
+
+msgid "Edit the JSON"
+msgstr "Chỉnh sửa JSON"
+
+msgid "The JSON of the access conditions must be a JSON object."
+msgstr "JSON của điều kiện truy cập phải là một đối tượng JSON."
+
+msgid "Enable the CAS sign-in button when the server and portal URL are correctly configured."
+msgstr "Bật nút đăng nhập CAS khi máy chủ và URL cổng đã được cấu hình đúng."
+
+msgid "Use false to disable automatic creation, platform to use CAS attributes, or extldap to use the configured LDAP directory."
+msgstr "Dùng false để tắt tạo tự động, platform để dùng thuộc tính CAS, hoặc extldap để dùng thư mục LDAP đã cấu hình."
+
+msgid "Select CAS1, CAS2 (default), or CAS3. TLS is always required. The legacy SAML 1.1 protocol is not supported."
+msgstr "Chọn CAS1, CAS2 (mặc định) hoặc CAS3. Luôn yêu cầu TLS. Giao thức SAML 1.1 cũ không được hỗ trợ."
+
+msgid "Update the first name, last name and email from the configured LDAP directory over verified LDAPS. Roles and passwords are never synchronized by CAS."
+msgstr "Cập nhật tên, họ và email từ thư mục LDAP đã cấu hình qua LDAPS đã xác minh. Vai trò và mật khẩu không bao giờ được đồng bộ bởi CAS."
+
+msgid "User authentication method not allowed"
+msgstr "Phương thức xác thực người dùng không được phép"
+
+msgid "Two-factor authentication is required for this account."
+msgstr "Tài khoản này yêu cầu xác thực hai yếu tố."
+
+msgid "Migration completed with warnings"
+msgstr "Di chuyển hoàn tất kèm cảnh báo"
+
+msgid "Recoverable data issues recorded:"
+msgstr "Các sự cố dữ liệu có thể khôi phục đã ghi nhận:"
+
+msgid "Review affected content before use. The full report is available on the server at:"
+msgstr "Xem lại nội dung bị ảnh hưởng trước khi dùng. Báo cáo đầy đủ có trên máy chủ tại:"
+
+msgid "Unable to summarize migration data issues. Ask the server administrator to check var/log/migration-data-issues."
+msgstr "Không thể tóm tắt sự cố dữ liệu di chuyển. Hãy nhờ quản trị viên máy chủ kiểm tra var/log/migration-data-issues."
+
+msgid "Download the migration report (global administrator login required)"
+msgstr "Tải báo cáo di chuyển (cần đăng nhập quản trị viên toàn cục)"
+
+msgid "Assign scores"
+msgstr "Gán điểm"
+
+msgid "Assign these scores to the selected questions?"
+msgstr "Gán các điểm này cho các câu hỏi đã chọn?"
+
+msgid "Below-full-score attempts"
+msgstr "Lần làm chưa đạt điểm tối đa"
+
+msgid "Edit classification"
+msgstr "Chỉnh sửa phân loại"
+
+msgid "Full-score attempts"
+msgstr "Lần làm đạt điểm tối đa"
+
+msgid "Occurrences"
+msgstr "Số lần xuất hiện"
+
+msgid "Only unused single-answer questions owned by this context can receive bulk scores."
+msgstr "Chỉ các câu hỏi một đáp án chưa dùng thuộc ngữ cảnh này mới có thể nhận điểm hàng loạt."
+
+msgid "Question classification updated"
+msgstr "Đã cập nhật phân loại câu hỏi"
+
+msgid "Question scores updated"
+msgstr "Đã cập nhật điểm câu hỏi"
+
+msgid "Questions in test"
+msgstr "Câu hỏi trong bài kiểm tra"
+
+msgid "Statistics count completed, graded attempts in this course and session, using the current maximum question score. Partial scores count as below full score."
+msgstr "Thống kê đếm các lần làm đã hoàn thành và đã chấm trong khóa học và phiên này, theo điểm tối đa hiện tại của câu hỏi. Điểm một phần được tính là dưới điểm tối đa."
+
+msgid "Antivirus scan report"
+msgstr "Báo cáo quét antivirus"
+
+msgid "Enable antivirus upload scanning"
+msgstr "Bật quét antivirus khi tải lên"
+
+msgid "Require a successful ClamAV scan for protected upload paths. Configure the daemon before enabling this setting. This setting is global for all access URLs."
+msgstr "Yêu cầu quét ClamAV thành công cho các đường dẫn tải lên được bảo vệ. Cấu hình daemon trước khi bật tùy chọn này. Tùy chọn này mang tính toàn cục cho mọi URL truy cập."
+
+msgid "Infected"
+msgstr "Bị nhiễm"
+
+msgid "Scan error"
+msgstr "Lỗi quét"
+
+msgid "Threat"
+msgstr "Mối đe dọa"
+
+msgid "Size (bytes)"
+msgstr "Kích thước (byte)"
+
+msgid "Export includes up to 10000 matching scans. Dates are in UTC."
+msgstr "Xuất bao gồm tối đa 10000 lần quét khớp. Ngày tháng theo UTC."
+
+msgid "File upload rejected by antivirus."
+msgstr "Tệp tải lên bị từ chối bởi antivirus."
+
+msgid "File upload rejected: antivirus scan could not be completed."
+msgstr "Tệp tải lên bị từ chối: không thể hoàn tất quét antivirus."
+
+msgid "File upload rejected: antivirus audit is unavailable."
+msgstr "Tệp tải lên bị từ chối: kiểm toán antivirus không khả dụng."
+
+msgid "Session ID"
+msgstr "ID phiên"
+
+msgid "Each row represents a scan, not necessarily a separate upload."
+msgstr "Mỗi dòng đại diện cho một lần quét, không nhất thiết là một lần tải lên riêng."
+
+msgid "Total scans"
+msgstr "Tổng số lần quét"
+
+msgid "No threat detected"
+msgstr "Không phát hiện mối đe dọa"
+
+msgid "HTTP upload"
+msgstr "Tải lên HTTP"
+
+msgid "Resource storage"
+msgstr "Lưu trữ tài nguyên"
+
+msgid "Asset storage"
+msgstr "Lưu trữ asset"
+
+msgid "ZIP entry"
+msgstr "Mục trong ZIP"
+
+msgid "SCORM package"
+msgstr "Gói SCORM"
+
+msgid "SCORM entry"
+msgstr "Mục SCORM"
+
+msgid "((user_first_name)),<br /><br />You have obtained the certificate of the course ((course_title)).<br />You can view it here: ((certificate_link))"
+msgstr "((user_first_name)),<br /><br />Bạn đã nhận được chứng chỉ của khóa học ((course_title)).<br />Bạn có thể xem tại đây: ((certificate_link))"
+
+msgid "Learners who reached the minimum certification score ({0}%) are highlighted in green."
+msgstr "Người học đạt điểm chứng nhận tối thiểu ({0}%) được tô màu xanh lá."
+
+msgid "List by documents"
+msgstr "Danh sách theo tài liệu"
+
+msgid "List by users"
+msgstr "Danh sách theo người dùng"
+
+msgid "%s Completed"
+msgstr "%s đã hoàn thành"
+
+msgid "Received invitations"
+msgstr "Lời mời đã nhận"
+
+msgid "Quick test: %s"
+msgstr "Kiểm tra nhanh: %s"
+
+msgid "Quick test: Document"
+msgstr "Kiểm tra nhanh: Tài liệu"
+
+msgid "Invitation history"
+msgstr "Lịch sử lời mời"
+
+msgid "No invitation history found"
+msgstr "Không tìm thấy lịch sử lời mời"
+
+msgid "Invitation history records messages accepted by Chamilo, not confirmed email delivery."
+msgstr "Lịch sử lời mời ghi lại các thông điệp được Chamilo chấp nhận, không xác nhận việc gửi email thành công."
+
+msgid "Additional email addresses"
+msgstr "Địa chỉ email bổ sung"
+
+msgid "Enter up to 50 external email addresses separated by commas, semicolons or line breaks. Existing invitations are not resent unless requested."
+msgstr "Nhập tối đa 50 địa chỉ email bên ngoài, cách nhau bằng dấu phẩy, dấu chấm phẩy hoặc xuống dòng. Lời mời hiện có sẽ không được gửi lại trừ khi được yêu cầu."
+
+msgid "Automatically invite newly enrolled learners"
+msgstr "Tự động mời người học mới ghi danh"
+
+msgid "New enrollments are processed by the scheduled survey invitation command while the survey is open."
+msgstr "Các ghi danh mới được xử lý bởi lệnh mời khảo sát theo lịch trong khi khảo sát còn mở."
+
+msgid "Some external invitations could not be sent. Check the mail configuration and retry the failed recipients."
+msgstr "Một số lời mời bên ngoài không thể gửi. Kiểm tra cấu hình thư và thử lại với các người nhận thất bại."
+
+msgid "Subscription column in the learner sessions report"
+msgstr "Cột đăng ký trong báo cáo phiên của người học"
+
+msgid "In the reporting page of a learner, add a column to the list of session courses to subscribe the learner to a course of the session or unsubscribe them from it, one course at a time or several at once."
+msgstr "Trong trang báo cáo của người học, thêm một cột vào danh sách khóa học trong phiên để đăng ký người học vào một khóa học của phiên hoặc hủy đăng ký, từng khóa một hoặc nhiều khóa cùng lúc."
+
+msgid "Sessions progress summary in the learner report"
+msgstr "Tóm tắt tiến độ phiên trong báo cáo người học"
+
+msgid "In the reporting page of a learner, show the average progress in each session, the time spent during the last week with an exportable detail, and a summary of the time spent per week over the last 52 weeks."
+msgstr "Trên trang báo cáo của người học, hiển thị tiến độ trung bình trong mỗi phiên, thời gian đã dành trong tuần trước kèm chi tiết có thể xuất, và tóm tắt thời gian đã dành mỗi tuần trong 52 tuần gần nhất."
+
+msgid "Show the theoretical time of courses"
+msgstr "Hiển thị thời gian lý thuyết của khóa học"
+
+msgid "Show the expected time to spend in each course next to the time actually spent, in the reporting page of a learner and in the session summary page. The expected time is read from the course extra field with the identifier 'theoretical_time', which has to be created first."
+msgstr "Hiển thị thời gian dự kiến cần dành cho mỗi khóa học bên cạnh thời gian thực tế đã dành, trên trang báo cáo của người học và trang tóm tắt phiên. Thời gian dự kiến được lấy từ trường bổ sung của khóa học có định danh 'theoretical_time', trường này phải được tạo trước."
+
+msgid "The original calculated variables are unavailable. Existing variations are preserved if the calculation is unchanged."
+msgstr "Các biến đã tính ban đầu không khả dụng. Các biến thể hiện có được giữ nguyên nếu phép tính không thay đổi."
+
+msgid "Theoretical time"
+msgstr "Thời gian lý thuyết"
+
+msgid "Synthesis"
+msgstr "Tổng hợp"
+
+msgid "Average progress in sessions"
+msgstr "Tiến độ trung bình trong các phiên"
+
+msgid "Time spent in courses last week"
+msgstr "Thời gian đã dành trong khóa học tuần trước"
+
+msgid "Session progress"
+msgstr "Tiến độ phiên"
+
+msgid "Weekly time spent summary"
+msgstr "Tóm tắt thời gian đã dành theo tuần"
+
+msgid "Time report"
+msgstr "Báo cáo thời gian"
+
+msgid "Starting access date"
+msgstr "Ngày bắt đầu truy cập"
+
+msgid "Ending access date"
+msgstr "Ngày kết thúc truy cập"
+
+msgid "Email preview"
+msgstr "Xem trước email"
+
+msgid "This preview uses your own recipient details. Remote images and links are disabled."
+msgstr "Bản xem trước này dùng thông tin người nhận của chính bạn. Hình ảnh và liên kết từ xa bị tắt."
+
+msgid "The email preview is unavailable."
+msgstr "Không thể xem trước email."
+
+msgid "Complete all learning paths before notifying the teacher."
+msgstr "Hoàn thành tất cả lộ trình học trước khi thông báo cho giáo viên."
+
+msgid "No teacher is available to receive the notification."
+msgstr "Không có giáo viên nào để nhận thông báo."
+
+msgid "Enroll the new user as a learner (optional)."
+msgstr "Ghi danh người dùng mới với vai trò người học (tùy chọn)."
+
+msgid "The user was created, but some enrollments could not be completed. Check the course and session subscriptions."
+msgstr "Người dùng đã được tạo, nhưng một số ghi danh không hoàn tất. Kiểm tra đăng ký khóa học và phiên."
+
+msgid "Enrollment-relative announcement"
+msgstr "Thông báo theo ghi danh"
+
+msgid "Enrollment-relative announcements"
+msgstr "Thông báo theo ghi danh"
+
+msgid "Add enrollment-relative announcement"
+msgstr "Thêm thông báo theo ghi danh"
+
+msgid "Days after enrollment"
+msgstr "Số ngày sau khi ghi danh"
+
+msgid "Messages are scheduled from each learner’s registration date. Dates before the announcement was created are skipped."
+msgstr "Tin nhắn được lên lịch từ ngày đăng ký của từng người học. Các ngày trước khi thông báo được tạo sẽ bị bỏ qua."
+
+msgid "Enter a valid subject, message and number of days within the session duration."
+msgstr "Nhập chủ đề, nội dung tin nhắn hợp lệ và số ngày trong thời gian phiên."
+
+msgid "Needs review"
+msgstr "Cần xem xét"
+
+msgid "Delete announcement and delivery history"
+msgstr "Xóa thông báo và lịch sử gửi"
+
+msgid "Based on learner enrollment"
+msgstr "Dựa trên ghi danh của người học"
+
+msgid "Browser local time"
+msgstr "Giờ địa phương của trình duyệt"
+
+msgid "Fixed-date announcements processed"
+msgstr "Đã xử lý thông báo theo ngày cố định"
+
+msgid "Invalid dispatch date."
+msgstr "Ngày gửi không hợp lệ."
+
+msgid "Reference date"
+msgstr "Ngày tham chiếu"
+
+msgid "Remove attachment"
+msgstr "Gỡ tệp đính kèm"
+
+msgid "Schedule type"
+msgstr "Loại lịch trình"
+
+msgid "Send pending announcements"
+msgstr "Gửi các thông báo đang chờ"
+
+msgid "Send pending announcements for this session?"
+msgstr "Gửi các thông báo đang chờ cho phiên này?"
+
+msgid "Some announcement deliveries need review."
+msgstr "Một số lần gửi thông báo cần được xem xét."
+
+msgid "Allow multiple files per submission"
+msgstr "Cho phép nhiều tệp cho mỗi lần nộp"
+
+msgid "Maximum number of submissions"
+msgstr "Số lần nộp tối đa"
+
+msgid "0 means unlimited. The platform single-submission setting takes precedence."
+msgstr "0 nghĩa là không giới hạn. Cài đặt nộp một lần của nền tảng được ưu tiên."
+
+msgid "Submissions used: {0} of {1}"
+msgstr "Số lần nộp đã dùng: {0} trên {1}"
+
+msgid "You have reached the maximum number of submissions."
+msgstr "Bạn đã đạt số lần nộp tối đa."
+
+msgid "Select up to 10 files. Multiple files will be submitted together as one ZIP archive."
+msgstr "Chọn tối đa 10 tệp. Nhiều tệp sẽ được nộp cùng nhau dưới dạng một tệp ZIP."
+
+msgid "The file upload failed."
+msgstr "Tải tệp lên thất bại."
+
+msgid "File type not allowed."
+msgstr "Loại tệp không được phép."
+
+msgid "Multiple files are not enabled for this assignment."
+msgstr "Bài tập này không cho phép nhiều tệp."
+
+msgid "Select between 2 and 10 files for one submission."
+msgstr "Chọn từ 2 đến 10 tệp cho một lần nộp."
+
+msgid "ZIP uploads are not allowed by the campus upload policy."
+msgstr "Chính sách tải lên của campus không cho phép tải lên tệp ZIP."
+
+msgid "The submission archive could not be created."
+msgstr "Không thể tạo kho lưu trữ bài nộp."
+
+msgid "Enable training follow-up emails"
+msgstr "Bật email theo dõi khóa đào tạo"
+
+msgid "Enable recurring training reminders on this access URL. Configure the app:send-training-follow-ups command separately. Disabled by default."
+msgstr "Bật nhắc nhở khóa đào tạo định kỳ trên URL truy cập này. Cấu hình lệnh app:send-training-follow-ups riêng. Mặc định tắt."
+
+msgid "Training follow-up interval (days)"
+msgstr "Khoảng cách theo dõi khóa đào tạo (ngày)"
+
+msgid "Minimum number of days between reminders and before the first reminder after enrollment or access starts (1 to 365)."
+msgstr "Số ngày tối thiểu giữa các lần nhắc và trước lần nhắc đầu sau khi ghi danh hoặc bắt đầu truy cập (1 đến 365)."
+
+msgid "Training follow-up recipients"
+msgstr "Người nhận theo dõi khóa đào tạo"
+
+msgid "Remind learners with incomplete learning paths, without an issued certificate when configured, or matching either condition."
+msgstr "Nhắc người học có lộ trình học chưa hoàn thành, chưa được cấp chứng chỉ khi đã cấu hình, hoặc khớp một trong hai điều kiện."
+
+msgid "Training follow-up email subject"
+msgstr "Tiêu đề email theo dõi khóa đào tạo"
+
+msgid "Reusable plain-text email subject. Supports the same placeholders as the email body."
+msgstr "Tiêu đề email văn bản thuần có thể tái sử dụng. Hỗ trợ cùng các phần giữ chỗ như nội dung email."
+
+msgid "Training follow-up email template"
+msgstr "Mẫu email theo dõi khóa đào tạo"
+
+msgid "Reusable plain-text email body. Placeholders: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+msgstr "Nội dung email văn bản thuần có thể tái sử dụng. Phần giữ chỗ: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+
+msgid "Certificate not issued"
+msgstr "Chưa cấp chứng chỉ"
+
+msgid "Either condition"
+msgstr "Một trong hai điều kiện"
+
+msgid "Question and answer forum"
+msgstr "Diễn đàn hỏi và đáp"
+
+msgid "Learners must answer before viewing other replies. Replies unlock after 30 minutes."
+msgstr "Người học phải trả lời trước khi xem các phản hồi khác. Phản hồi được mở khóa sau 30 phút."
+
+msgid "Other replies unlock 30 minutes after your first answer."
+msgstr "Các phản hồi khác được mở khóa 30 phút sau câu trả lời đầu tiên của bạn."
+
+msgid "Available at"
+msgstr "Có sẵn lúc"
+
+msgid "Answer the question first. Other replies unlock after 30 minutes."
+msgstr "Hãy trả lời câu hỏi trước. Các phản hồi khác được mở khóa sau 30 phút."
+
+msgid "The question and answer editing window has ended."
+msgstr "Thời gian chỉnh sửa hỏi và đáp đã kết thúc."
+
+msgid "Allow learners to edit their posts if they should be able to revise their answers during the first 30 minutes."
+msgstr "Cho phép người học chỉnh sửa bài đăng nếu họ cần sửa câu trả lời trong 30 phút đầu."
+
+msgid "Generate audio narration for each page"
+msgstr "Tạo thuyết minh âm thanh cho mỗi trang"
+
+msgid "Audio provider"
+msgstr "Nhà cung cấp âm thanh"
+
+msgid "Audio narration supports up to five pages and 4096 characters per page. Text is sent to the selected audio provider."
+msgstr "Thuyết minh âm thanh hỗ trợ tối đa năm trang và 4096 ký tự mỗi trang. Văn bản được gửi tới nhà cung cấp âm thanh đã chọn."
+
+msgid "Select an audio provider and a maximum of five pages."
+msgstr "Chọn một nhà cung cấp âm thanh và tối đa năm trang."
+
+msgid "The learning path was saved, but audio narration is incomplete. Generated: {0}. Missing: {1}."
+msgstr "Lộ trình học đã được lưu, nhưng thuyết minh âm thanh chưa hoàn tất. Đã tạo: {0}. Còn thiếu: {1}."
+
+msgid "AI-generated narration"
+msgstr "Thuyết minh do AI tạo"
+
+msgid "Select words"
+msgstr "Chọn từ"
+
+msgid "Not marked"
+msgstr "Chưa đánh dấu"
+
+msgid "Word groups"
+msgstr "Nhóm từ"
+
+msgid "Text to classify"
+msgstr "Văn bản cần phân loại"
+
+msgid "Choose a group, then select words. Select a marked word again to clear it."
+msgstr "Chọn một nhóm, rồi chọn các từ. Chọn lại từ đã đánh dấu để xóa."
+
+msgid "Enter one group per line and a plain text passage. Changing either clears the word selections."
+msgstr "Nhập mỗi nhóm một dòng và một đoạn văn bản thuần. Thay đổi một trong hai sẽ xóa các lựa chọn từ."
+
+msgid "Correctly marked words earn points. Incorrectly marked distractors deduct points, down to zero."
+msgstr "Từ đánh dấu đúng được điểm. Từ nhiễu đánh dấu sai bị trừ điểm, tối thiểu về không."
+
+msgid "Define between 1 and 8 word groups, enter 2 to 300 words and mark at least one word."
+msgstr "Định nghĩa từ 1 đến 8 nhóm từ, nhập 2 đến 300 từ và đánh dấu ít nhất một từ."
+
+msgid "Identify and classify words in a text."
+msgstr "Nhận diện và phân loại từ trong văn bản."
+
+msgid "Edit this word selection question using the modern exercise editor."
+msgstr "Chỉnh sửa câu hỏi chọn từ này bằng trình soạn thảo bài tập hiện đại."
+
+msgid "Insert GeoGebra"
+msgstr "Chèn GeoGebra"
+
+msgid "GeoGebra material URL"
+msgstr "URL tài liệu GeoGebra"
+
+msgid "Enter a valid GeoGebra material URL."
+msgstr "Nhập URL tài liệu GeoGebra hợp lệ."
+
+msgid "Scratch example project"
+msgstr "Dự án Scratch mẫu"
+
+msgid "Scratch project"
+msgstr "Dự án Scratch"
+
+msgid "Preview Scratch project"
+msgstr "Xem trước dự án Scratch"
+
+msgid "Open in Scratch"
+msgstr "Mở trong Scratch"
+
+msgid "For a Scratch assignment, add a public project link in Enrich question and ask learners to submit their own project URL."
+msgstr "Với bài tập Scratch, thêm liên kết dự án công khai trong Làm phong phú câu hỏi và yêu cầu người học nộp URL dự án của họ."
+
+msgid "Share your project on Scratch and paste its public project URL as your answer."
+msgstr "Chia sẻ dự án trên Scratch và dán URL dự án công khai làm câu trả lời."
+
+msgid "Alternative formats"
+msgstr "Định dạng thay thế"
+
+msgid "Upload another version of this media file. The original file will be kept."
+msgstr "Tải lên phiên bản khác của tệp phương tiện này. Tệp gốc sẽ được giữ lại."
+
+msgid "Format label"
+msgstr "Nhãn định dạng"
+
+msgid "Upload format"
+msgstr "Tải lên định dạng"
+
+msgid "Remove the alternative formats before replacing the original file."
+msgstr "Xóa các định dạng thay thế trước khi thay thế tệp gốc."
+
+msgid "Require password change after administrator reset"
+msgstr "Yêu cầu đổi mật khẩu sau khi quản trị viên đặt lại"
+
+msgid "Temporary password validity (hours)"
+msgstr "Thời hạn hiệu lực mật khẩu tạm thời (giờ)"
+
+msgid "Require a new password after an administrator creates or resets a local password in the user administration forms or CSV import."
+msgstr "Yêu cầu mật khẩu mới sau khi quản trị viên tạo hoặc đặt lại mật khẩu cục bộ trong biểu mẫu quản trị người dùng hoặc nhập CSV."
+
+msgid "A positive value enables temporary passwords for administrative local password creation and resets. Zero disables expiration; the separate renewal setting may still require a password change."
+msgstr "Giá trị dương bật mật khẩu tạm thời khi quản trị viên tạo và đặt lại mật khẩu cục bộ. Số 0 tắt hết hạn; cài đặt gia hạn riêng vẫn có thể yêu cầu đổi mật khẩu."
+
+msgid "This temporary password has expired. Contact an administrator or request a password reset."
+msgstr "Mật khẩu tạm thời này đã hết hạn. Liên hệ quản trị viên hoặc yêu cầu đặt lại mật khẩu."
+
+msgid "Password change required."
+msgstr "Yêu cầu đổi mật khẩu."
+
+msgid "Choose a password different from your temporary password."
+msgstr "Chọn mật khẩu khác với mật khẩu tạm thời của bạn."
+
+msgid "Change your temporary password before continuing."
+msgstr "Đổi mật khẩu tạm thời trước khi tiếp tục."
+
+msgid "Require 2FA for these roles"
+msgstr "Yêu cầu 2FA cho các vai trò này"
+
+msgid "JSON. Roles listed here must set up two-factor authentication before using the platform. Requires Enable 2FA. Leave empty to keep 2FA optional. Exempt service accounts explicitly."
+msgstr "JSON. Các vai trò liệt kê ở đây phải thiết lập xác thực hai yếu tố trước khi dùng nền tảng. Cần bật Enable 2FA. Để trống để 2FA tùy chọn. Miễn trừ rõ ràng tài khoản dịch vụ."
+
+msgid "Invalid JSON for required 2FA roles."
+msgstr "JSON không hợp lệ cho các vai trò bắt buộc 2FA."
+
+msgid "Required 2FA configuration must contain roles and only supported keys."
+msgstr "Cấu hình 2FA bắt buộc phải chứa các vai trò và chỉ các khóa được hỗ trợ."
+
+msgid "Invalid required 2FA roles or option types."
+msgstr "Vai trò 2FA bắt buộc hoặc kiểu tùy chọn không hợp lệ."
+
+msgid "Invalid or duplicate required 2FA role."
+msgstr "Vai trò 2FA bắt buộc không hợp lệ hoặc trùng lặp."
+
+msgid "Invalid required 2FA exemption."
+msgstr "Miễn trừ 2FA bắt buộc không hợp lệ."
+
+msgid "Enable 2FA must be turned on to require it for roles."
+msgstr "Phải bật Enable 2FA để yêu cầu 2FA cho các vai trò."
+
+msgid "Your role requires two-factor authentication."
+msgstr "Vai trò của bạn yêu cầu xác thực hai yếu tố."
+
+msgid "Regenerate recovery codes"
+msgstr "Tạo lại mã khôi phục"
+
+msgid "Too many authentication attempts. Try again later."
+msgstr "Quá nhiều lần thử xác thực. Thử lại sau."
+
+msgid "Two-factor authentication"
+msgstr "Xác thực hai yếu tố"
+
+msgid "Save these recovery codes in a safe place. Each code can be used only once."
+msgstr "Lưu các mã khôi phục này ở nơi an toàn. Mỗi mã chỉ dùng một lần."
+
+msgid "Your role requires two-factor authentication. Set it up to continue."
+msgstr "Vai trò của bạn yêu cầu xác thực hai yếu tố. Thiết lập để tiếp tục."
+
+msgid "QR code for your authenticator app"
+msgstr "Mã QR cho ứng dụng xác thực của bạn"
+
+msgid "Manual setup key"
+msgstr "Khóa thiết lập thủ công"
+
+msgid "Set up two-factor authentication before"
+msgstr "Thiết lập xác thực hai yếu tố trước"
+
+msgid "Regenerating recovery codes invalidates all previous recovery codes."
+msgstr "Tạo lại mã khôi phục sẽ vô hiệu hóa tất cả mã khôi phục trước đó."
+
+msgid "Enter an authentication code or a recovery code."
+msgstr "Nhập mã xác thực hoặc mã khôi phục."
+
+msgid "Authentication code"
+msgstr "Mã xác thực"
+
+msgid "Remind me later"
+msgstr "Nhắc tôi sau"
+
+msgid "Reset 2FA"
+msgstr "Đặt lại 2FA"
+
+msgid "Two-factor authentication has been reset."
+msgstr "Xác thực hai yếu tố đã được đặt lại."
+
+msgid "Resetting two-factor authentication removes the current authenticator, recovery codes and remember-me tokens."
+msgstr "Đặt lại xác thực hai yếu tố sẽ xóa trình xác thực hiện tại, mã khôi phục và token ghi nhớ đăng nhập."
+
+msgid "Require re-enrolment"
+msgstr "Yêu cầu đăng ký lại"
+
+msgid "Authentication code or recovery code"
+msgstr "Mã xác thực hoặc mã khôi phục"
+
+msgid "Set up two-factor authentication"
+msgstr "Thiết lập xác thực hai yếu tố"
+
+msgid "Users matching the new role policy will be asked to set up two-factor authentication."
+msgstr "Người dùng khớp chính sách vai trò mới sẽ được yêu cầu thiết lập xác thực hai yếu tố."
+
+msgid "Course tool access rules"
+msgstr "Quy tắc truy cập công cụ khóa học"
+
+msgid "Optional JSON rules for forum access by course ID and private administrator-managed user extra fields. Use dedicated tool_access_ fields. All conditions must match. Platform administrators are exempt. Leave empty to disable."
+msgstr "Quy tắc JSON tùy chọn cho truy cập diễn đàn theo ID khóa học và trường bổ sung người dùng riêng do quản trị viên quản lý. Dùng các trường tool_access_ chuyên dụng. Tất cả điều kiện phải khớp. Quản trị viên nền tảng được miễn. Để trống để tắt."
+
+msgid "Invalid course tool access rules."
+msgstr "Quy tắc truy cập công cụ khóa học không hợp lệ."
+
+msgid "Use an existing course and a private administrator-managed tool access field of the correct type."
+msgstr "Dùng khóa học hiện có và trường truy cập công cụ riêng do quản trị viên quản lý đúng kiểu."
+
+msgid "You are not allowed to access this course tool."
+msgstr "Bạn không được phép truy cập công cụ khóa học này."
+
+msgid "Allow learners to request aggregate study advice when explicitly enabled in their course."
+msgstr "Cho phép người học yêu cầu tư vấn học tập tổng hợp khi được bật rõ ràng trong khóa học của họ."
+
+msgid "Allow learners to request their own Student Success analysis"
+msgstr "Cho phép người học yêu cầu phân tích Thành công của Sinh viên của chính họ"
+
+msgid "Allow teachers to read learner-requested analyses. Disabled by default for privacy."
+msgstr "Cho phép giáo viên đọc các phân tích do người học yêu cầu. Tắt mặc định vì lý do riêng tư."
+
+msgid "Always"
+msgstr "Luôn luôn"
+
+msgid "Analyse my progress"
+msgstr "Phân tích tiến độ của tôi"
+
+msgid "Analysis content is retained for %s days when scheduled cleanup is enabled."
+msgstr "Nội dung phân tích được giữ trong %s ngày khi dọn dẹp theo lịch được bật."
+
+msgid "Analysis content is retained until you delete it."
+msgstr "Nội dung phân tích được giữ cho đến khi bạn xóa."
+
+msgid "Automatic"
+msgstr "Tự động"
+
+msgid "Calendar day, week or month."
+msgstr "Ngày, tuần hoặc tháng theo lịch."
+
+msgid "Completed analyses per learner and course context per quota period. Zero means unlimited."
+msgstr "Phân tích đã hoàn thành theo người học và ngữ cảnh khóa học trong mỗi kỳ hạn hạn mức. Số 0 nghĩa là không giới hạn."
+
+msgid "Daily usage for the current portal (UTC). Token totals may include conservative estimates for pending or unreported requests."
+msgstr "Mức sử dụng hàng ngày của cổng hiện tại (UTC). Tổng token có thể bao gồm ước tính thận trọng cho các yêu cầu đang chờ hoặc chưa báo cáo."
+
+msgid "Days to retain analysis content. Zero means keep until deleted."
+msgstr "Số ngày lưu nội dung phân tích. Số 0 nghĩa là giữ cho đến khi bị xóa."
+
+msgid "Delete all my analyses"
+msgstr "Xóa tất cả phân tích của tôi"
+
+msgid "Enable learner self-service analysis"
+msgstr "Bật phân tích tự phục vụ cho người học"
+
+msgid "Enable the course analyser before learner self-service analysis."
+msgstr "Bật trình phân tích khóa học trước khi bật phân tích tự phục vụ cho người học."
+
+msgid "Estimated requests"
+msgstr "Yêu cầu ước tính"
+
+msgid "Generated with AI. It may contain mistakes. If something seems wrong, talk to your teacher."
+msgstr "Được tạo bằng AI. Có thể có sai sót. Nếu có điều gì không đúng, hãy trao đổi với giáo viên của bạn."
+
+msgid "High priority"
+msgstr "Ưu tiên cao"
+
+msgid "I understand"
+msgstr "Tôi đã hiểu"
+
+msgid "Learner analysis age threshold"
+msgstr "Ngưỡng tuổi phân tích người học"
+
+msgid "Learner analysis audience"
+msgstr "Đối tượng phân tích người học"
+
+msgid "Learner analysis cooldown minutes"
+msgstr "Phút chờ giữa các lần phân tích người học"
+
+msgid "Learner analysis monthly token budget"
+msgstr "Ngân sách token hàng tháng cho phân tích người học"
+
+msgid "Learner analysis quota period"
+msgstr "Kỳ hạn hạn mức phân tích người học"
+
+msgid "Learner analysis retention days"
+msgstr "Số ngày lưu trữ phân tích người học"
+
+msgid "Learner analysis usage"
+msgstr "Mức sử dụng phân tích người học"
+
+msgid "Learner-requested analyses"
+msgstr "Phân tích do người học yêu cầu"
+
+msgid "Looking at your results…"
+msgstr "Đang xem kết quả của bạn…"
+
+msgid "Low priority"
+msgstr "Ưu tiên thấp"
+
+msgid "Maximum learner analyses"
+msgstr "Số phân tích người học tối đa"
+
+msgid "Medium priority"
+msgstr "Ưu tiên trung bình"
+
+msgid "Minimum elapsed minutes between completed analyses."
+msgstr "Số phút tối thiểu giữa các phân tích đã hoàn thành."
+
+msgid "My learning coach"
+msgstr "Huấn luyện viên học tập của tôi"
+
+msgid "Optional per-portal token budget. Usage may be estimated. Zero means unlimited."
+msgstr "Ngân sách token tùy chọn theo cổng. Mức sử dụng có thể được ước tính. Số 0 nghĩa là không giới hạn."
+
+msgid "Personal analyses are not enabled in this course."
+msgstr "Phân tích cá nhân chưa được bật trong khóa học này."
+
+msgid "Personal analyses are paused while you are taking a test."
+msgstr "Phân tích cá nhân tạm dừng trong khi bạn đang làm bài kiểm tra."
+
+msgid "Please accept the current privacy notice first."
+msgstr "Vui lòng chấp nhận thông báo quyền riêng tư hiện tại trước."
+
+msgid "Prepare this course for learner analyses"
+msgstr "Chuẩn bị khóa học này cho phân tích người học"
+
+msgid "Privacy notice"
+msgstr "Thông báo quyền riêng tư"
+
+msgid "Quota period ends: %s"
+msgstr "Kỳ hạn hạn mức kết thúc: %s"
+
+msgid "Request personal study advice based on a sample of your learning activity."
+msgstr "Yêu cầu lời khuyên học tập cá nhân dựa trên mẫu hoạt động học tập của bạn."
+
+msgid "Share learner analyses with teachers"
+msgstr "Chia sẻ phân tích người học với giáo viên"
+
+msgid "Study tips"
+msgstr "Mẹo học tập"
+
+msgid "Summary"
+msgstr "Tóm tắt"
+
+msgid "The AI service configured by your institution receives aggregate activity counts and learning path progress. It does not receive your name, email, files, answers or teacher instructions."
+msgstr "Dịch vụ AI do cơ sở của bạn cấu hình nhận số liệu hoạt động tổng hợp và tiến độ lộ trình học. Dịch vụ không nhận tên, email, tệp, câu trả lời hay hướng dẫn của giáo viên của bạn."
+
+msgid "The analysis could not be completed. Please try again later."
+msgstr "Không thể hoàn thành phân tích. Vui lòng thử lại sau."
+
+msgid "The analysis is not available right now. Please try again later or ask your teacher."
+msgstr "Phân tích hiện không khả dụng. Vui lòng thử lại sau hoặc hỏi giáo viên của bạn."
+
+msgid "This course is prepared for learner analyses."
+msgstr "Khóa học này đã được chuẩn bị cho phân tích người học."
+
+msgid "Tokens"
+msgstr "Token"
+
+msgid "Too many results. Select a shorter date range."
+msgstr "Quá nhiều kết quả. Hãy chọn khoảng ngày ngắn hơn."
+
+msgid "Topics to reinforce"
+msgstr "Chủ đề cần củng cố"
+
+msgid "Try again from %s"
+msgstr "Thử lại từ %s"
+
+msgid "Unlimited analyses"
+msgstr "Phân tích không giới hạn"
+
+msgid "Use a young learner prompt automatically, always or never."
+msgstr "Tự động dùng lời nhắc cho người học nhỏ tuổi, luôn luôn hoặc không bao giờ."
+
+msgid "What you're doing well"
+msgstr "Những gì bạn đang làm tốt"
+
+msgid "You can delete your analyses from the history below. Deleting a result does not reset your quota."
+msgstr "Bạn có thể xóa các phân tích của mình từ lịch sử bên dưới. Xóa một kết quả không đặt lại hạn mức của bạn."
+
+msgid "You have used all your analyses for this period."
+msgstr "Bạn đã dùng hết số phân tích trong kỳ này."
+
+msgid "You just received an analysis. Try the suggested next steps before requesting another."
+msgstr "Bạn vừa nhận được một phân tích. Hãy thử các bước tiếp theo được đề xuất trước khi yêu cầu thêm."
+
+msgid "Young learner age threshold, between 1 and 18."
+msgstr "Ngưỡng tuổi người học nhỏ, từ 1 đến 18."
+
+msgid "Your analyses are not shared with teachers through course reporting."
+msgstr "Phân tích của bạn không được chia sẻ với giáo viên qua báo cáo khóa học."
+
+msgid "Your analysis is already being prepared…"
+msgstr "Phân tích của bạn đang được chuẩn bị…"
+
+msgid "Your next steps"
+msgstr "Các bước tiếp theo của bạn"
+
+msgid "Your teacher has not prepared this course for personal analyses yet."
+msgstr "Giáo viên của bạn chưa chuẩn bị khóa học này cho phân tích cá nhân."
+
+msgid "Your teachers may see analyses created after you accept this notice."
+msgstr "Giáo viên có thể xem các phân tích được tạo sau khi bạn chấp nhận thông báo này."
+
+msgid "%s analyses remaining out of %s"
+msgstr "Còn %s phân tích trong tổng số %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Deleting messages: %s of %s"
+msgstr "Đang xóa tin nhắn: %s trên %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s"
+msgstr "Tin nhắn đã xóa: %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s. Deletion not confirmed: %s. Refresh and try again."
+msgstr "Tin nhắn đã xóa: %s. Xóa chưa được xác nhận: %s. Tải lại và thử lại."
+
+msgid "Too many registration attempts from your network. Please try again later."
+msgstr "Quá nhiều lần đăng ký từ mạng của bạn. Vui lòng thử lại sau."
+
+msgid "This value is too long. It should have %s characters or less."
+msgstr "Giá trị này quá dài. Nó phải có %s ký tự trở xuống."
+
+msgid "This file type is not allowed."
+msgstr "Loại tệp này không được phép."
+
+msgid "The file is too large."
+msgstr "Tệp quá lớn."
+
+msgid "A valid start and end date are required."
+msgstr "Cần có ngày bắt đầu và ngày kết thúc hợp lệ."
+
+msgid "Are you sure you want to cancel \"%s\"?"
+msgstr "Bạn có chắc muốn hủy \"%s\"?"
+
+msgid "Cancel meeting"
+msgstr "Hủy cuộc họp"
+
+msgid "Copy meeting link"
+msgstr "Sao chép liên kết cuộc họp"
+
+msgid "Create a course announcement for this meeting"
+msgstr "Tạo thông báo khóa học cho cuộc họp này"
+
+msgid "Edit Microsoft Teams meeting"
+msgstr "Chỉnh sửa cuộc họp Microsoft Teams"
+
+msgid "Global conferences"
+msgstr "Hội nghị toàn cục"
+
+msgid "Join Microsoft Teams meeting"
+msgstr "Tham gia cuộc họp Microsoft Teams"
+
+msgid "Join meeting"
+msgstr "Tham gia cuộc họp"
+
+msgid "Meeting details"
+msgstr "Chi tiết cuộc họp"
+
+msgid "Meeting link copied."
+msgstr "Đã sao chép liên kết cuộc họp."
+
+msgid "Microsoft Teams"
+msgstr "Microsoft Teams"
+
+msgid "Microsoft Teams integration is not configured."
+msgstr "Tích hợp Microsoft Teams chưa được cấu hình."
+
+msgid "Microsoft Teams meeting"
+msgstr "Cuộc họp Microsoft Teams"
+
+msgid "Microsoft sign-in could not be completed. Please try joining the meeting again."
+msgstr "Không thể hoàn tất đăng nhập Microsoft. Vui lòng thử tham gia cuộc họp lại."
+
+msgid "No past conferences."
+msgstr "Không có hội nghị đã qua."
+
+msgid "No upcoming conferences."
+msgstr "Không có hội nghị sắp tới."
+
+msgid "Organizer"
+msgstr "Người tổ chức"
+
+msgid "Past conferences"
+msgstr "Hội nghị đã qua"
+
+msgid "Personal conferences"
+msgstr "Hội nghị cá nhân"
+
+msgid "Schedule Microsoft Teams meeting"
+msgstr "Lên lịch cuộc họp Microsoft Teams"
+
+msgid "Schedule meeting"
+msgstr "Lên lịch cuộc họp"
+
+msgid "Sign in to Microsoft with the same account used by this meeting organizer, then try again."
+msgstr "Đăng nhập Microsoft bằng cùng tài khoản mà người tổ chức cuộc họp này đã dùng, rồi thử lại."
+
+msgid "Start Microsoft Teams meeting"
+msgstr "Bắt đầu cuộc họp Microsoft Teams"
+
+msgid "Start meeting"
+msgstr "Bắt đầu cuộc họp"
+
+msgid "The meeting join link is not available."
+msgstr "Liên kết tham gia cuộc họp không khả dụng."
+
+msgid "The meeting starts immediately and is created with a one-hour duration."
+msgstr "Cuộc họp bắt đầu ngay và được tạo với thời lượng một giờ."
+
+msgid "The meeting was cancelled."
+msgstr "Cuộc họp đã bị hủy."
+
+msgid "The meeting was created, but its announcement could not be created because the join link is missing."
+msgstr "Cuộc họp đã được tạo, nhưng không thể tạo thông báo vì thiếu liên kết tham gia."
+
+msgid "The meeting was created, but the course announcement could not be created."
+msgstr "Cuộc họp đã được tạo, nhưng không thể tạo thông báo khóa học."
+
+msgid "The meeting was created."
+msgstr "Cuộc họp đã được tạo."
+
+msgid "The meeting was scheduled."
+msgstr "Cuộc họp đã được lên lịch."
+
+msgid "The meeting was updated."
+msgstr "Cuộc họp đã được cập nhật."
+
+msgid "Upcoming"
+msgstr "Sắp tới"
+
+msgid "Upcoming conferences"
+msgstr "Hội nghị sắp tới"
+
+msgid "You are not allowed to manage Microsoft Teams meetings in this context."
+msgstr "Bạn không được phép quản lý cuộc họp Microsoft Teams trong ngữ cảnh này."
+
+msgid "%s conference"
+msgstr "%s hội nghị"
+
+msgid "%s conferences"
+msgstr "%s hội nghị"
+
+msgid "Temporary password"
+msgstr "Mật khẩu tạm thời"
+
+msgid "Temporary password valid until %s"
+msgstr "Mật khẩu tạm thời có hiệu lực đến %s"
+
+msgid "The temporary password could not be generated."
+msgstr "Không thể tạo mật khẩu tạm thời."
+
+msgid "Logins with a temporary password"
+msgstr "Đăng nhập bằng mật khẩu tạm thời"
+
+msgid "Show the base course forum threads in sessions"
+msgstr "Hiển thị các chủ đề diễn đàn khóa học gốc trong phiên"
+
+msgid "Inside a session, also show the threads of the base course forums and the messages posted in them from the base course. Learners can reply to them: a reply posted from a session is only seen in that session. Those threads can only be edited, deleted, locked, moved or graded from the base course."
+msgstr "Trong một phiên, cũng hiển thị các chủ đề của diễn đàn khóa học gốc và các tin nhắn đã đăng trong đó từ khóa học gốc. Người học có thể trả lời: câu trả lời đăng từ một phiên chỉ được thấy trong phiên đó. Các chủ đề đó chỉ có thể được chỉnh sửa, xóa, khóa, di chuyển hoặc chấm điểm từ khóa học gốc."
+
+msgid "Test report"
+msgstr "Báo cáo bài kiểm tra"
+
+msgid "%s through %s"
+msgstr "%s đến %s"
+
+msgid "through"
+msgstr "qua"
+
+msgid "Open Badges 3.0"
+msgstr "Open Badges 3.0"
+
+msgid "Not revoked"
+msgstr "Chưa thu hồi"
+
+msgid "Status unavailable"
+msgstr "Trạng thái không khả dụng"
+
+msgid "Issuer status only. Independent verification is required."
+msgstr "Chỉ trạng thái của bên cấp. Cần xác minh độc lập."
+
+msgid "Administrator ID"
+msgstr "ID quản trị viên"
+
+msgid "Assignment ID"
+msgstr "ID bài gán"
+
+msgid "Eligible skill assignments"
+msgstr "Các bài gán kỹ năng đủ điều kiện"
+
+msgid "I confirm recipient approval and reviewed the achievement information for public release."
+msgstr "Tôi xác nhận đã được người nhận chấp thuận và đã xem xét thông tin thành tích để công bố công khai."
+
+msgid "Invalid user ID"
+msgstr "ID người dùng không hợp lệ"
+
+msgid "Issued credentials"
+msgstr "Chứng chỉ đã cấp"
+
+msgid "Issuer"
+msgstr "Bên cấp"
+
+msgid "Open Badges issuer is not configured for this portal. Contact the server operator."
+msgstr "Bên cấp Open Badges chưa được cấu hình cho cổng này. Liên hệ nhà vận hành máy chủ."
+
+msgid "Operation history"
+msgstr "Lịch sử thao tác"
+
+msgid "Private keys and signing remain on the server. Requests are processed by the configured operator command."
+msgstr "Khóa riêng và việc ký vẫn nằm trên máy chủ. Yêu cầu được xử lý bởi lệnh nhà vận hành đã cấu hình."
+
+msgid "Request issuance"
+msgstr "Yêu cầu cấp phát"
+
+msgid "Request queued. It is not completed until the operator processes it."
+msgstr "Yêu cầu đã được xếp hàng. Chưa hoàn tất cho đến khi nhà vận hành xử lý."
+
+msgid "Request revocation"
+msgstr "Yêu cầu thu hồi"
+
+msgid "Review issuance"
+msgstr "Xem xét cấp phát"
+
+msgid "Revocation is permanent. Do you want to queue this request?"
+msgstr "Thu hồi là vĩnh viễn. Bạn có muốn xếp hàng yêu cầu này không?"
+
+msgid "Signed status list"
+msgstr "Danh sách trạng thái đã ký"
+
+msgid "Signing key"
+msgstr "Khóa ký"
+
+msgid "Status list is current"
+msgstr "Danh sách trạng thái hiện hành"
+
+msgid "Target"
+msgstr "Đối tượng"
+
+msgid "The assignment is not eligible or has already been issued."
+msgstr "Bài gán không đủ điều kiện hoặc đã được cấp."
+
+msgid "The operation could not be queued. Refresh and review the request."
+msgstr "Không thể xếp hàng thao tác. Làm mới và xem lại yêu cầu."
+
+msgid "Cancel request"
+msgstr "Hủy yêu cầu"
+
+msgid "Cancel this pending request?"
+msgstr "Hủy yêu cầu đang chờ này?"
+
+msgid "Request cancelled."
+msgstr "Đã hủy yêu cầu."
+
+msgid "The operation could not be cancelled. Refresh and try again."
+msgstr "Không thể hủy thao tác. Làm mới và thử lại."
+
+msgid "Allow learners to request Open Badges 3.0"
+msgstr "Cho phép người học yêu cầu Open Badges 3.0"
+
+msgid "Allows users to request signed Open Badges 3.0 credentials for their own eligible skills on this portal. Disabled by default. Requires an initialized issuer and a configured signing worker. Each portal must opt in separately."
+msgstr "Cho phép người dùng yêu cầu chứng chỉ Open Badges 3.0 đã ký cho các kỹ năng đủ điều kiện của chính họ trên cổng này. Tắt theo mặc định. Cần bên cấp đã khởi tạo và worker ký đã cấu hình. Mỗi cổng phải bật riêng."
+
+msgid "I agree to publish the achievement metadata and issue a credential containing a salted hash of my email address."
+msgstr "Tôi đồng ý công bố siêu dữ liệu thành tích và cấp chứng chỉ chứa hàm băm có muối của địa chỉ email của tôi."
+
+msgid "Issuance requested. Refresh this page when processing is complete."
+msgstr "Đã yêu cầu cấp phát. Làm mới trang này khi xử lý hoàn tất."
+
+msgid "Database system"
+msgstr "Hệ thống cơ sở dữ liệu"
+
+msgid "MySQL / MariaDB"
+msgstr "MySQL / MariaDB"
+
+msgid "SQLite (beta)"
+msgstr "SQLite (beta)"
+
+msgid "PostgreSQL (beta)"
+msgstr "PostgreSQL (beta)"
+
+msgid "Support for SQLite and PostgreSQL is experimental: do not use it in production."
+msgstr "Hỗ trợ SQLite và PostgreSQL mang tính thử nghiệm: không dùng trong môi trường sản xuất."
+
+msgid "Database file"
+msgstr "Tệp cơ sở dữ liệu"
+
+msgid "The database is a file inside the var/ directory of Chamilo, created if it does not exist. ex. var/data/chamilo.sqlite"
+msgstr "Cơ sở dữ liệu là một tệp trong thư mục var/ của Chamilo, được tạo nếu chưa tồn tại. vd. var/data/chamilo.sqlite"
+
+msgid "The database is created if the user is allowed to create databases; otherwise, create it first and enter its name here."
+msgstr "Cơ sở dữ liệu được tạo nếu người dùng được phép tạo cơ sở dữ liệu; nếu không, hãy tạo trước rồi nhập tên vào đây."
+
+msgid "ex. 5432"
+msgstr "vd. 5432"
+
+msgid "A CSV record contains more values than its header."
+msgstr "Một bản ghi CSV chứa nhiều giá trị hơn tiêu đề của nó."
+
+msgid "Access denied."
+msgstr "Truy cập bị từ chối."
+
+msgid "CSV requires a comma-separated header containing LastName."
+msgstr "CSV yêu cầu tiêu đề phân tách bằng dấu phẩy có chứa LastName."
+
+msgid "Cancel the pending import? Users already created will not be removed."
+msgstr "Hủy nhập đang chờ? Người dùng đã tạo sẽ không bị xóa."
+
+msgid "Conflicting expiry date columns."
+msgstr "Các cột ngày hết hạn xung đột."
+
+msgid "Duplicate or namespaced XML field."
+msgstr "Trường XML trùng lặp hoặc có không gian tên."
+
+msgid "Empty, invalid or duplicate import field."
+msgstr "Trường nhập trống, không hợp lệ hoặc trùng lặp."
+
+msgid "Fields in bold are mandatory."
+msgstr "Các trường in đậm là bắt buộc."
+
+msgid "Finish or cancel the previous import before starting a new one."
+msgstr "Hoàn tất hoặc hủy lần nhập trước trước khi bắt đầu lần mới."
+
+msgid "Import cancelled"
+msgstr "Đã hủy nhập"
+
+msgid "Import files must be CSV (comma-separated) or XML, up to 5 MiB and 5000 users."
+msgstr "Tệp nhập phải là CSV (phân tách bằng dấu phẩy) hoặc XML, tối đa 5 MiB và 5000 người dùng."
+
+msgid "Invalid XML import file. DTDs are not allowed."
+msgstr "Tệp nhập XML không hợp lệ. Không cho phép DTD."
+
+msgid "Invalid account status"
+msgstr "Trạng thái tài khoản không hợp lệ"
+
+msgid "Invalid expiration date"
+msgstr "Ngày hết hạn không hợp lệ"
+
+msgid "Invalid import header."
+msgstr "Tiêu đề nhập không hợp lệ."
+
+msgid "Invalid import state."
+msgstr "Trạng thái nhập không hợp lệ."
+
+msgid "Invalid redirection URL"
+msgstr "URL chuyển hướng không hợp lệ"
+
+msgid "Invalid username"
+msgstr "Tên người dùng không hợp lệ"
+
+msgid "Pause"
+msgstr "Tạm dừng"
+
+msgid "Please select a file"
+msgstr "Vui lòng chọn một tệp"
+
+msgid "The account could not be created. Check user limits and platform notifications."
+msgstr "Không thể tạo tài khoản. Kiểm tra giới hạn người dùng và thông báo nền tảng."
+
+msgid "The import could not be completed for this user. Check the user list before retrying."
+msgstr "Không thể hoàn tất nhập cho người dùng này. Kiểm tra danh sách người dùng trước khi thử lại."
+
+msgid "The import data is too large. Split the file into smaller batches."
+msgstr "Dữ liệu nhập quá lớn. Chia tệp thành các lô nhỏ hơn."
+
+msgid "The import file contains invalid UTF-8 or binary data."
+msgstr "Tệp nhập chứa dữ liệu UTF-8 không hợp lệ hoặc dữ liệu nhị phân."
+
+msgid "The import file contains more than 5000 users. Split the file into smaller batches."
+msgstr "Tệp nhập chứa hơn 5000 người dùng. Chia tệp thành các lô nhỏ hơn."
+
+msgid "The import file contains no users."
+msgstr "Tệp nhập không chứa người dùng nào."
+
+msgid "The import file is empty or exceeds 5 MiB."
+msgstr "Tệp nhập trống hoặc vượt quá 5 MiB."
+
+msgid "The import session has changed. Reload the page."
+msgstr "Phiên nhập đã thay đổi. Tải lại trang."
+
+msgid "The import session has expired. Please select the file again."
+msgstr "Phiên nhập đã hết hạn. Vui lòng chọn lại tệp."
+
+msgid "XML fields must contain plain text."
+msgstr "Các trường XML phải chứa văn bản thuần."
+
+msgid "XML requires Contact elements."
+msgstr "XML yêu cầu các phần tử Contact."
+
+msgid "XML requires a Contacts root element."
+msgstr "XML yêu cầu phần tử gốc Contacts."
+
+msgid "Users updated"
+msgstr "Đã cập nhật người dùng"
+
+msgid "Cancel the pending import? Changes already saved will not be reverted."
+msgstr "Hủy lần nhập đang chờ? Các thay đổi đã lưu sẽ không được hoàn tác."
+
+msgid "Clear optional fields when cells are empty"
+msgstr "Xóa các trường tùy chọn khi ô trống"
+
+msgid "Generated passwords are sent by email."
+msgstr "Mật khẩu được tạo sẽ được gửi qua email."
+
+msgid "Only include fields you want to update. Blank cells are ignored unless clearing optional fields is enabled. Use 0000-00-00 to remove an expiration date."
+msgstr "Chỉ bao gồm các trường bạn muốn cập nhật. Ô trống sẽ bị bỏ qua trừ khi bật xóa trường tùy chọn. Dùng 0000-00-00 để xóa ngày hết hạn."
+
+msgid "Require a password change at next login"
+msgstr "Yêu cầu đổi mật khẩu ở lần đăng nhập tiếp theo"
+
+msgid "Update files must be CSV (comma or semicolon separated) or XML, up to 5 MiB and 5000 users."
+msgstr "Tệp cập nhật phải là CSV (phân tách bằng dấu phẩy hoặc chấm phẩy) hoặc XML, tối đa 5 MiB và 5000 người dùng."
+
+msgid "Required field: UserName"
+msgstr "Trường bắt buộc: UserName"
+
+msgid "User not found or access denied."
+msgstr "Không tìm thấy người dùng hoặc bị từ chối truy cập."
+
+msgid "The user has changed since the import started."
+msgstr "Người dùng đã thay đổi kể từ khi bắt đầu nhập."
+
+msgid "No changes requested."
+msgstr "Không có thay đổi nào được yêu cầu."
+
+msgid "Anonymization only replaces selected personal data. It does not revoke credentials or erase learning content."
+msgstr "Ẩn danh hóa chỉ thay thế dữ liệu cá nhân đã chọn. Nó không thu hồi thông tin đăng nhập hay xóa nội dung học tập."
+
+msgid "This operation is irreversible. Only the reviewed users will be anonymized."
+msgstr "Thao tác này không thể hoàn tác. Chỉ những người dùng đã xem xét mới được ẩn danh hóa."
+
+msgid "Please confirm the irreversible operation."
+msgstr "Vui lòng xác nhận thao tác không thể hoàn tác."
+
+msgid "Please select a plain text (.txt) file."
+msgstr "Vui lòng chọn tệp văn bản thuần (.txt)."
+
+msgid "Invalid username list. Use UTF-8 text with one username per line."
+msgstr "Danh sách tên người dùng không hợp lệ. Dùng văn bản UTF-8 với một tên người dùng mỗi dòng."
+
+msgid "The import file contains too many lines. Split the file into smaller batches."
+msgstr "Tệp nhập chứa quá nhiều dòng. Chia tệp thành các lô nhỏ hơn."
+
+msgid "Protected account."
+msgstr "Tài khoản được bảo vệ."
+
+msgid "Anonymization failed or could not be fully verified. Check the account before continuing."
+msgstr "Ẩn danh hóa thất bại hoặc không thể xác minh đầy đủ. Kiểm tra tài khoản trước khi tiếp tục."
+
+msgid "Anonymization completed"
+msgstr "Đã hoàn tất ẩn danh hóa"
+
+msgid "Users anonymized"
+msgstr "Người dùng đã ẩn danh hóa"
+
+msgid "Eligible"
+msgstr "Đủ điều kiện"
+
+msgid "Excluded"
+msgstr "Bị loại trừ"
+
+msgid "Sessions eligible for renaming"
+msgstr "Phiên đủ điều kiện đổi tên"
+
+msgid "Sessions renamed"
+msgstr "Phiên đã đổi tên"
+
+msgid "Sessions skipped"
+msgstr "Phiên đã bỏ qua"
+
+msgid "Course creation may have completed. Check the course list before retrying."
+msgstr "Việc tạo khóa học có thể đã hoàn tất. Kiểm tra danh sách khóa học trước khi thử lại."
+
+msgid "Course information"
+msgstr "Thông tin khóa học"
+
+msgid "Invalid course template"
+msgstr "Mẫu khóa học không hợp lệ"
+
+msgid "Current file"
+msgstr "Tệp hiện tại"
+
+msgid "Legacy editor"
+msgstr "Trình soạn thảo cũ"
+
+msgid "Save extra fields"
+msgstr "Lưu trường bổ sung"
+
+msgid "Some classes are outside this portal. Catalogue access is read-only. Only local classes are listed."
+msgstr "Một số lớp nằm ngoài cổng này. Truy cập danh mục chỉ đọc. Chỉ liệt kê các lớp cục bộ."
+
+msgid "This field has multiple stored values. Review the duplicate records before editing."
+msgstr "Trường này có nhiều giá trị đã lưu. Xem lại các bản ghi trùng lặp trước khi chỉnh sửa."
+
+msgid "The stored checkbox value does not identify individual options."
+msgstr "Giá trị hộp kiểm đã lưu không xác định từng tùy chọn riêng."
+
+msgid "This file has no safe local preview."
+msgstr "Tệp này không có bản xem trước cục bộ an toàn."
+
+msgid "No choices are configured for this field."
+msgstr "Không có lựa chọn nào được cấu hình cho trường này."
+
+msgid "A saved choice is no longer available. The original value has been preserved."
+msgstr "Một lựa chọn đã lưu không còn khả dụng. Giá trị gốc đã được giữ lại."
+
+msgid "Some catalogue classes are outside this portal. Use the legacy editor to review them."
+msgstr "Một số lớp trong danh mục nằm ngoài cổng này. Dùng trình soạn thảo cũ để xem lại."
+
+msgid "Some sessions belong to another portal. Automatic tutor updates are unavailable."
+msgstr "Một số phiên thuộc cổng khác. Không thể cập nhật gia sư tự động."
+
+msgid "The course was modified. Reload the page before saving."
+msgstr "Khóa học đã được sửa đổi. Tải lại trang trước khi lưu."
+
+msgid "The selected teacher already has a different course relationship."
+msgstr "Giáo viên đã chọn đã có quan hệ khóa học khác."
+
+msgid "The selected tutor already has a different course relationship in this session."
+msgstr "Gia sư đã chọn đã có quan hệ khóa học khác trong phiên này."
+
+msgid "This course is shared by several portals. General changes affect the shared course."
+msgstr "Khóa học này được chia sẻ bởi nhiều cổng. Thay đổi chung ảnh hưởng đến khóa học dùng chung."
+
+msgid "This visual code is already used by another course."
+msgstr "Mã hình ảnh này đã được dùng bởi khóa học khác."
+
+msgid "Use the legacy editor to modify this field."
+msgstr "Dùng trình soạn thảo cũ để sửa trường này."
+
+msgid "Visible in the catalogue for all users"
+msgstr "Hiển thị trong danh mục cho tất cả người dùng"
+
+msgid "Invalid course category."
+msgstr "Danh mục khóa học không hợp lệ."
+
+msgid "Another course request operation is in progress. Please refresh and try again."
+msgstr "Một thao tác yêu cầu khóa học khác đang diễn ra. Vui lòng làm mới và thử lại."
+
+msgid "The course export format includes only one visible category per course. Courses without a visible category have empty category fields."
+msgstr "Định dạng xuất khóa học chỉ gồm một danh mục hiển thị cho mỗi khóa học. Các khóa học không có danh mục hiển thị sẽ có trường danh mục trống."
+
+msgid "Could not subscribe teacher"
+msgstr "Không thể đăng ký giáo viên"
+
+msgid "The course code is invalid."
+msgstr "Mã khóa học không hợp lệ."
+
+msgid "The CSV file contains no courses."
+msgstr "Tệp CSV không chứa khóa học nào."
+
+msgid "Invalid course language."
+msgstr "Ngôn ngữ khóa học không hợp lệ."
+
+msgid "Course imports require comma-separated CSV files."
+msgstr "Nhập khóa học yêu cầu tệp CSV phân tách bằng dấu phẩy."
+
+msgid "The import file contains more than 5000 course records. Split the file into smaller batches."
+msgstr "Tệp nhập chứa hơn 5000 bản ghi khóa học. Chia tệp thành các lô nhỏ hơn."
+
+msgid "Leave the course session before importing courses."
+msgstr "Rời phiên khóa học trước khi nhập khóa học."
+
+msgid "Another course import is in progress. Please try again later."
+msgstr "Một lần nhập khóa học khác đang diễn ra. Vui lòng thử lại sau."
+
+msgid "Course import failed. Check the course list before retrying."
+msgstr "Nhập khóa học thất bại. Kiểm tra danh sách khóa học trước khi thử lại."
+
+msgid "Course creation did not complete. Check the course list before retrying."
+msgstr "Tạo khóa học chưa hoàn tất. Kiểm tra danh sách khóa học trước khi thử lại."
+
+msgid "Not processed after an uncertain course creation."
+msgstr "Chưa xử lý sau khi tạo khóa học không chắc chắn."
+
+msgid "The created course code differs from the requested code."
+msgstr "Mã khóa học đã tạo khác với mã yêu cầu."
+
+msgid "Creation uncertain"
+msgstr "Tạo không chắc chắn"
+
+msgid "Not processed"
+msgstr "Chưa xử lý"
+
+msgid "Do not close this page while importing courses."
+msgstr "Không đóng trang này khi đang nhập khóa học."
+
+msgid "The CSV contains errors. No courses were imported."
+msgstr "CSV chứa lỗi. Không có khóa học nào được nhập."
+
+msgid "The CourseCategory column is required, but its value may be empty."
+msgstr "Cột CourseCategory là bắt buộc, nhưng giá trị có thể để trống."
+
+msgid "Course imports require comma-separated CSV files. The maximum file size is 5 MiB and 5000 course records."
+msgstr "Nhập khóa học yêu cầu tệp CSV phân tách bằng dấu phẩy. Kích thước tệp tối đa là 5 MiB và 5000 bản ghi khóa học."
+
+msgid "Only course details, one category and teachers are imported. Users and OtherTeachers are ignored."
+msgstr "Chỉ nhập chi tiết khóa học, một danh mục và giáo viên. Users và OtherTeachers bị bỏ qua."
+
+msgid "Enrollment failed. Check the course list before retrying."
+msgstr "Đăng ký thất bại. Kiểm tra danh sách khóa học trước khi thử lại."
+
+msgid "Not processed. Check the course list before retrying."
+msgstr "Chưa xử lý. Kiểm tra danh sách khóa học trước khi thử lại."
+
+msgid "Another course enrollment is in progress. Please try again later."
+msgstr "Một lần đăng ký khóa học khác đang diễn ra. Vui lòng thử lại sau."
+
+msgid "Leave the course session before enrolling users."
+msgstr "Rời phiên khóa học trước khi đăng ký người dùng."
+
+msgid "Invalid user or course selection."
+msgstr "Lựa chọn người dùng hoặc khóa học không hợp lệ."
+
+msgid "Confirm import"
+msgstr "Xác nhận nhập"
+
+msgid "UserName, CourseCode and a valid Status (1 or 5) are required."
+msgstr "Yêu cầu UserName, CourseCode và Status hợp lệ (1 hoặc 5)."
+
+msgid "The import file contains no enrollment records."
+msgstr "Tệp nhập không chứa bản ghi ghi danh nào."
+
+msgid "Duplicate or conflicting enrollment record."
+msgstr "Bản ghi ghi danh trùng lặp hoặc xung đột."
+
+msgid "Too many course relations. Split the file into smaller batches."
+msgstr "Quá nhiều quan hệ khóa học. Hãy chia tệp thành các lô nhỏ hơn."
+
+msgid "Existing course role is preserved."
+msgstr "Vai trò khóa học hiện có được giữ nguyên."
+
+msgid "Enrollment is disabled."
+msgstr "Ghi danh đã bị tắt."
+
+msgid "Course enrollment limit reached."
+msgstr "Đã đạt giới hạn ghi danh khóa học."
+
+msgid "Removal skipped because a requested enrollment is blocked."
+msgstr "Bỏ qua gỡ bỏ vì một yêu cầu ghi danh bị chặn."
+
+msgid "Enrollment state changed. Preview the file again."
+msgstr "Trạng thái ghi danh đã thay đổi. Hãy xem trước tệp lại."
+
+msgid "Special or duplicate course relations are protected."
+msgstr "Các quan hệ khóa học đặc biệt hoặc trùng lặp được bảo vệ."
+
+msgid "Removal is disabled while course subscription in user sessions is enabled."
+msgstr "Gỡ bỏ bị tắt khi đăng ký khóa học trong phiên người dùng đang bật."
+
+msgid "Courses shared with another portal are protected from removal."
+msgstr "Các khóa học chia sẻ với cổng khác được bảo vệ khỏi gỡ bỏ."
+
+msgid "Session or group memberships are protected from removal."
+msgstr "Tư cách thành viên phiên hoặc nhóm được bảo vệ khỏi gỡ bỏ."
+
+msgid "Select at least one import action."
+msgstr "Chọn ít nhất một thao tác nhập."
+
+msgid "Maximum 5 MiB and 5000 enrollment records, comma-separated CSV."
+msgstr "Tối đa 5 MiB và 5000 bản ghi ghi danh, CSV phân tách bằng dấu phẩy."
+
+msgid "Only the users listed in the file are affected. Review every removal before confirming."
+msgstr "Chỉ những người dùng được liệt kê trong tệp bị ảnh hưởng. Xem lại mọi lần gỡ bỏ trước khi xác nhận."
+
+msgid "Shared courses, special relations and session or group memberships are protected from removal."
+msgstr "Khóa học chia sẻ, quan hệ đặc biệt và tư cách thành viên phiên hoặc nhóm được bảo vệ khỏi gỡ bỏ."
+
+msgid "Enrollment preview"
+msgstr "Xem trước ghi danh"
+
+msgid "The CSV contains errors. No enrollments were changed."
+msgstr "CSV chứa lỗi. Không có ghi danh nào bị thay đổi."
+
+msgid "No changes have been made. Confirm the reviewed operations within 15 minutes."
+msgstr "Chưa có thay đổi nào. Xác nhận các thao tác đã xem lại trong vòng 15 phút."
+
+msgid "Removed enrollments cannot be restored automatically."
+msgstr "Các ghi danh đã gỡ bỏ không thể khôi phục tự động."
+
+msgid "Do not close this page during the import."
+msgstr "Không đóng trang này trong khi nhập."
+
+msgid "Course user imports require comma-separated CSV files."
+msgstr "Nhập người dùng khóa học yêu cầu tệp CSV phân tách bằng dấu phẩy."
+
+msgid "The import file contains more than 5000 enrollment records. Split the file into smaller batches."
+msgstr "Tệp nhập chứa hơn 5000 bản ghi ghi danh. Hãy chia tệp thành các lô nhỏ hơn."
+
+msgid "Invalid CSV quoting or line ending."
+msgstr "Trích dẫn CSV hoặc kết thúc dòng không hợp lệ."
+
+msgid "Missing required CSV column: UserName."
+msgstr "Thiếu cột CSV bắt buộc: UserName."
+
+msgid "Missing required CSV column: CourseCode."
+msgstr "Thiếu cột CSV bắt buộc: CourseCode."
+
+msgid "Missing required CSV column: Status."
+msgstr "Thiếu cột CSV bắt buộc: Status."
+
+msgid "Unable to read import file."
+msgstr "Không thể đọc tệp nhập."
+
+msgid "Disable custom CSS"
+msgstr "Tắt CSS tùy chỉnh"
+
+msgid "Custom CSS setting saved"
+msgstr "Đã lưu cài đặt CSS tùy chỉnh"
+
+msgid "This theme contains custom CSS"
+msgstr "Chủ đề này chứa CSS tùy chỉnh"
+
+msgid "Custom CSS can change how any page of the platform looks, for every user, including the login page. A malicious theme could use it to hide or fake buttons, links or messages, for example to trick users into entering their password on a fake form, or to make administration pages unusable. Such changes can be limited to specific pages, roles or devices, so they may not show up in a quick preview."
+msgstr "CSS tùy chỉnh có thể thay đổi giao diện mọi trang của nền tảng, với mọi người dùng, kể cả trang đăng nhập. Một chủ đề độc hại có thể dùng nó để ẩn hoặc giả mạo nút, liên kết hay thông báo, ví dụ lừa người dùng nhập mật khẩu vào biểu mẫu giả, hoặc làm trang quản trị không dùng được. Những thay đổi đó có thể giới hạn theo trang, vai trò hoặc thiết bị cụ thể, nên có thể không hiện trong xem trước nhanh."
+
+msgid "Chamilo removes external resources and known dangerous instructions from this file, but cannot detect misleading visual changes."
+msgstr "Chamilo loại bỏ tài nguyên bên ngoài và các lệnh nguy hiểm đã biết khỏi tệp này, nhưng không thể phát hiện thay đổi hình ảnh gây hiểu nhầm."
+
+msgid "Only import themes from a source you trust. The theme is added as inactive: preview it on several pages before making it the current theme. If a theme breaks the interface, you can disable its custom CSS from Administration > System > Colors, or by adding ?nocustomcss=1 to any page URL as an administrator."
+msgstr "Chỉ nhập chủ đề từ nguồn bạn tin cậy. Chủ đề được thêm ở trạng thái không hoạt động: hãy xem trước trên nhiều trang trước khi đặt làm chủ đề hiện tại. Nếu chủ đề làm hỏng giao diện, bạn có thể tắt CSS tùy chỉnh từ Administration > System > Colors, hoặc thêm ?nocustomcss=1 vào URL bất kỳ trang nào với tư cách quản trị viên."
+
+msgid "I trust the source of this theme"
+msgstr "Tôi tin cậy nguồn của chủ đề này"
+
+msgid "Confirm that you trust the source of this theme before importing custom CSS."
+msgstr "Xác nhận bạn tin cậy nguồn của chủ đề này trước khi nhập CSS tùy chỉnh."
+
+msgid "Leave the course session before creating a session."
+msgstr "Rời phiên khóa học trước khi tạo phiên."
+
+msgid "Session created, but the image could not be saved."
+msgstr "Đã tạo phiên, nhưng không thể lưu hình ảnh."
+
+msgid "Session creation may have completed. Check the session list before retrying."
+msgstr "Việc tạo phiên có thể đã hoàn tất. Kiểm tra danh sách phiên trước khi thử lại."
+
+msgid "Session information"
+msgstr "Thông tin phiên"
+
+msgid "Session settings"
+msgstr "Cài đặt phiên"
+
+msgid "Use the legacy form for this configuration."
+msgstr "Dùng biểu mẫu cũ cho cấu hình này."
+
+msgid "Available courses"
+msgstr "Khóa học khả dụng"
+
+msgid "Selected courses"
+msgstr "Khóa học đã chọn"
+
+msgid "Selected users"
+msgstr "Người dùng đã chọn"
+
+msgid "Shared sessions cannot be modified from this form."
+msgstr "Không thể sửa phiên chia sẻ từ biểu mẫu này."
+
+msgid "Invalid selection."
+msgstr "Lựa chọn không hợp lệ."
+
+msgid "Invalid search parameters."
+msgstr "Tham số tìm kiếm không hợp lệ."
+
+msgid "Invalid import options."
+msgstr "Tùy chọn nhập không hợp lệ."
+
+msgid "Another session enrollment is in progress. Please try again later."
+msgstr "Đang có một đăng ký phiên khác đang diễn ra. Vui lòng thử lại sau."
+
+msgid "A related user or course is outside the current portal."
+msgstr "Người dùng hoặc khóa học liên quan nằm ngoài cổng thông tin hiện tại."
+
+msgid "One or more selected users cannot be subscribed to this session."
+msgstr "Một hoặc nhiều người dùng đã chọn không thể được đăng ký vào phiên này."
+
+msgid "Session enrollment may have completed partially. Check the session overview before retrying."
+msgstr "Đăng ký phiên có thể đã hoàn tất một phần. Kiểm tra tổng quan phiên trước khi thử lại."
+
+msgid "Discard unsaved class selection?"
+msgstr "Hủy lựa chọn lớp chưa lưu?"
+
+msgid "Discard unsaved selections?"
+msgstr "Hủy các lựa chọn chưa lưu?"
+
+msgid "Legacy session overview"
+msgstr "Tổng quan phiên cũ"
+
+msgid "No classes selected"
+msgstr "Chưa chọn lớp nào"
+
+msgid "No courses selected"
+msgstr "Chưa chọn khóa học nào"
+
+msgid "No users selected"
+msgstr "Chưa chọn người dùng nào"
+
+msgid "Other enrollment methods"
+msgstr "Các phương thức đăng ký khác"
+
+msgid "Selected classes"
+msgstr "Các lớp đã chọn"
+
+msgid "Session category"
+msgstr "Danh mục phiên"
+
+msgid "The session operation did not complete."
+msgstr "Thao tác phiên chưa hoàn tất."
+
+msgid "Source sessions"
+msgstr "Các phiên nguồn"
+
+msgid "Destination courses"
+msgstr "Các khóa học đích"
+
+msgid "Destination sessions"
+msgstr "Các phiên đích"
+
+msgid "Copy trainers as teachers of the selected base courses? Existing course roles may change."
+msgstr "Sao chép giảng viên làm giáo viên của các khóa học cơ sở đã chọn? Vai trò khóa học hiện có có thể thay đổi."
+
+msgid "Copy learners to the selected destination sessions?"
+msgstr "Sao chép người học sang các phiên đích đã chọn?"
+
+msgid "Copy course tutors from the source sessions as teachers of the selected base courses, not as session tutors."
+msgstr "Sao chép gia sư khóa học từ các phiên nguồn làm giáo viên của các khóa học cơ sở đã chọn, không phải làm gia sư phiên."
+
+msgid "Copy learners from source sessions to destination sessions. Existing enrollments are preserved."
+msgstr "Sao chép người học từ các phiên nguồn sang các phiên đích. Các đăng ký hiện có được giữ nguyên."
+
+msgid "No users found in this source session."
+msgstr "Không tìm thấy người dùng nào trong phiên nguồn này."
+
+msgid "Applied"
+msgstr "Đã áp dụng"
+
+msgid "Already enrolled"
+msgstr "Đã đăng ký"
+
+msgid "The destination was skipped as its own source."
+msgstr "Đích đã bị bỏ qua vì chính nó là nguồn."
+
+msgid "Selected sessions"
+msgstr "Các phiên đã chọn"
+
+msgid "No selection"
+msgstr "Không có lựa chọn"
+
+msgid "Copy trainers to base courses"
+msgstr "Sao chép giảng viên sang khóa học cơ sở"
+
+msgid "Copy learners to sessions"
+msgstr "Sao chép người học sang phiên"
+
+msgid "Copy may have completed partially. Check the destination courses or sessions before retrying."
+msgstr "Sao chép có thể đã hoàn tất một phần. Kiểm tra các khóa học hoặc phiên đích trước khi thử lại."
+
+msgid "The session copy operation did not complete."
+msgstr "Thao tác sao chép phiên chưa hoàn tất."
+
+msgid "Available skills"
+msgstr "Các kỹ năng khả dụng"
+
+msgid "Selected skills"
+msgstr "Các kỹ năng đã chọn"
+
+msgid "Only users already subscribed to this session can be added."
+msgstr "Chỉ những người dùng đã đăng ký phiên này mới có thể được thêm."
+
+msgid "Users without a session"
+msgstr "Người dùng không có phiên"
+
+msgid "The selection has changed. Reload before saving."
+msgstr "Lựa chọn đã thay đổi. Tải lại trước khi lưu."
+
+msgid "Select at most 200 items per operation."
+msgstr "Chọn tối đa 200 mục cho mỗi thao tác."
+
+msgid "Legacy user information"
+msgstr "Thông tin người dùng cũ"
+
+msgid "User information"
+msgstr "Thông tin người dùng"
+
+msgid "This course has session subscriptions and shared group or forum relations that cannot be safely separated."
+msgstr "Khóa học này có đăng ký phiên và quan hệ nhóm hoặc diễn đàn dùng chung không thể tách an toàn."
+
+msgid "Available sessions"
+msgstr "Các phiên khả dụng"
+
+msgid "Assigned sessions"
+msgstr "Các phiên đã gán"
+
+msgid "Restored course access for existing learners"
+msgstr "Đã khôi phục quyền truy cập khóa học cho người học hiện có"
+
+msgid "Maximum 200 records per import (5 MiB)."
+msgstr "Tối đa 200 bản ghi mỗi lần nhập (5 MiB)."
+
+msgid "Restore missing course subscriptions for existing session learners"
+msgstr "Khôi phục đăng ký khóa học còn thiếu cho người học phiên hiện có"
+
+msgid "Only editable HRM relationships in the current portal can be removed."
+msgstr "Chỉ có thể gỡ các quan hệ HRM có thể chỉnh sửa trong cổng thông tin hiện tại."
+
+msgid "Existing session learners keep their current course access unless this option is selected."
+msgstr "Người học phiên hiện có giữ quyền truy cập khóa học hiện tại trừ khi chọn tùy chọn này."
+
+msgid "SessionId can be used instead of SessionName."
+msgstr "Có thể dùng SessionId thay cho SessionName."
+
+msgid "Maximum 200 changes per save."
+msgstr "Tối đa 200 thay đổi mỗi lần lưu."
+
+msgid "Session imports require comma-separated CSV files."
+msgstr "Nhập phiên yêu cầu tệp CSV phân tách bằng dấu phẩy."
+
+msgid "The import file contains more than 200 enrollment records. Split the file into smaller batches."
+msgstr "Tệp nhập chứa hơn 200 bản ghi ghi danh. Hãy chia tệp thành các lô nhỏ hơn."
+
+msgid "The session was updated, but the image could not be saved."
+msgstr "Phiên đã được cập nhật, nhưng không thể lưu hình ảnh."
+
+msgid "Crop image"
+msgstr "Cắt ảnh"
+
+msgid "This session has an unrestricted catalogue rule."
+msgstr "Phiên này có quy tắc danh mục không giới hạn."
+
+msgid "Replace the unrestricted catalogue rule"
+msgstr "Thay thế quy tắc danh mục không giới hạn"
+
+msgid "A session outside the selection depends on a selected session."
+msgstr "Một phiên ngoài lựa chọn phụ thuộc vào một phiên đã chọn."
+
+msgid "Delete the selected categories and all their sessions? Session data will be permanently deleted."
+msgstr "Xóa các danh mục đã chọn và tất cả phiên của chúng? Dữ liệu phiên sẽ bị xóa vĩnh viễn."
+
+msgid "Delete the selected categories and their sessions"
+msgstr "Xóa các danh mục đã chọn và phiên của chúng"
+
+msgid "Protected session relationships are not editable."
+msgstr "Các mối quan hệ phiên được bảo vệ không thể chỉnh sửa."
+
+msgid "Select category"
+msgstr "Chọn danh mục"
+
+msgid "The import file must contain between 1 and 200 sessions."
+msgstr "Tệp nhập phải chứa từ 1 đến 200 phiên."
+
+msgid "Duplicate session name in the import file."
+msgstr "Tên phiên trùng lặp trong tệp nhập."
+
+msgid "Duplicate or invalid course code in the import file."
+msgstr "Mã khóa học trùng lặp hoặc không hợp lệ trong tệp nhập."
+
+msgid "The import file exceeds 10000 relationship records."
+msgstr "Tệp nhập vượt quá 10000 bản ghi quan hệ."
+
+msgid "The import file contains unsupported fields."
+msgstr "Tệp nhập chứa các trường không được hỗ trợ."
+
+msgid "A CSV record does not match its header."
+msgstr "Một bản ghi CSV không khớp với tiêu đề của nó."
+
+msgid "Invalid course subscription format."
+msgstr "Định dạng đăng ký khóa học không hợp lệ."
+
+msgid "XML resource definitions require the legacy importer."
+msgstr "Định nghĩa tài nguyên XML yêu cầu trình nhập cũ."
+
+msgid "Invalid session name."
+msgstr "Tên phiên không hợp lệ."
+
+msgid "Class assignments require the legacy importer."
+msgstr "Phân công lớp yêu cầu trình nhập cũ."
+
+msgid "Duration and fixed dates cannot be imported together."
+msgstr "Không thể nhập đồng thời thời lượng và ngày cố định."
+
+msgid "A username or course code cannot be represented in CSV. Use XML instead."
+msgstr "Không thể biểu diễn tên người dùng hoặc mã khóa học trong CSV. Hãy dùng XML."
+
+msgid "A field cannot be represented safely in CSV. Use XML instead."
+msgstr "Không thể biểu diễn an toàn một trường trong CSV. Hãy dùng XML."
+
+msgid "Excel cell limit exceeded. Use CSV instead."
+msgstr "Vượt quá giới hạn ô Excel. Hãy dùng CSV."
+
+msgid "The session could not be created. Check the name, dates and hosting limits."
+msgstr "Không thể tạo phiên. Kiểm tra tên, ngày và giới hạn lưu trữ."
+
+msgid "The session import did not complete. Check the session list before retrying."
+msgstr "Nhập phiên chưa hoàn tất. Kiểm tra danh sách phiên trước khi thử lại."
+
+msgid "A session name already exists or is outside the current scope."
+msgstr "Tên phiên đã tồn tại hoặc nằm ngoài phạm vi hiện tại."
+
+msgid "Sessions created"
+msgstr "Phiên đã tạo"
+
+msgid "Existing sessions updated"
+msgstr "Phiên hiện có đã cập nhật"
+
+msgid "Import sessions using existing users and courses. Existing memberships and session properties are preserved."
+msgstr "Nhập phiên bằng người dùng và khóa học hiện có. Thành viên và thuộc tính phiên hiện có được giữ nguyên."
+
+msgid "Maximum 200 sessions per import (5 MiB, 10000 relationships)."
+msgstr "Tối đa 200 phiên mỗi lần nhập (5 MiB, 10000 quan hệ)."
+
+msgid "Add memberships to existing sessions"
+msgstr "Thêm thành viên vào các phiên hiện có"
+
+msgid "Matching sessions are not replaced. No users, tutors, courses or classes are removed."
+msgstr "Các phiên khớp không bị thay thế. Không xóa người dùng, gia sư, khóa học hay lớp."
+
+msgid "Session exports contain session properties and enrollments, not learning results or account passwords."
+msgstr "Xuất phiên gồm thuộc tính phiên và ghi danh, không gồm kết quả học tập hay mật khẩu tài khoản."
+
+msgid "Use existing usernames and course codes. Empty brackets keep a course without learners."
+msgstr "Dùng tên người dùng và mã khóa học hiện có. Dấu ngoặc vuông trống giữ khóa học không có người học."
+
+msgid "Resource creation, class assignments and replacement of existing session data are not supported by this importer yet."
+msgstr "Trình nhập này chưa hỗ trợ tạo tài nguyên, phân công lớp và thay thế dữ liệu phiên hiện có."
+
+msgid "Legacy session importer"
+msgstr "Trình nhập phiên cũ"
+
+msgid "CSV imports use existing resources. XML imports can also create new users and courses."
+msgstr "Nhập CSV dùng tài nguyên hiện có. Nhập XML cũng có thể tạo người dùng và khóa học mới."
+
+msgid "Create users and courses defined in the XML file"
+msgstr "Tạo người dùng và khóa học được định nghĩa trong tệp XML"
+
+msgid "Email is sent only when creating accounts from XML."
+msgstr "Email chỉ được gửi khi tạo tài khoản từ XML."
+
+msgid "Existing courses, HRM relationships and class memberships are preserved. Course tutors are replaced only for listed courses."
+msgstr "Khóa học hiện có, quan hệ HRM và thành viên lớp được giữ nguyên. Gia sư khóa học chỉ được thay thế cho các khóa học được liệt kê."
+
+msgid "Existing accounts are not modified. New users and courses may remain if session import fails."
+msgstr "Tài khoản hiện có không bị sửa. Người dùng và khóa học mới có thể còn lại nếu nhập phiên thất bại."
+
+msgid "New users and courses may be created before session import. Check the results before retrying a failed import."
+msgstr "Người dùng và khóa học mới có thể được tạo trước khi nhập phiên. Kiểm tra kết quả trước khi thử lại lần nhập thất bại."
+
+msgid "Existing session properties or memberships may change. Confirm the imported lists before continuing."
+msgstr "Thuộc tính hoặc thành viên phiên hiện có có thể thay đổi. Xác nhận danh sách đã nhập trước khi tiếp tục."
+
+msgid "To use the XML resource definitions, enable resource creation. Use test data only."
+msgstr "Để dùng định nghĩa tài nguyên XML, hãy bật tạo tài nguyên. Chỉ dùng dữ liệu thử nghiệm."
+
+msgid "XML resource creation must be explicitly enabled."
+msgstr "Phải bật rõ ràng việc tạo tài nguyên XML."
+
+msgid "Invalid or duplicate XML resource definition."
+msgstr "Định nghĩa tài nguyên XML không hợp lệ hoặc trùng lặp."
+
+msgid "The Users column is required when removing learners."
+msgstr "Cột Users là bắt buộc khi xóa người học."
+
+msgid "Resource creation may have completed partially. Check the user, course and session lists before retrying."
+msgstr "Tạo tài nguyên có thể đã hoàn tất một phần. Kiểm tra danh sách người dùng, khóa học và phiên trước khi thử lại."
+
+msgid "Users created"
+msgstr "Người dùng đã tạo"
+
+msgid "Courses created"
+msgstr "Khóa học đã tạo"
+
+msgid "Copy type"
+msgstr "Loại sao chép"
+
+msgid "Please wait"
+msgstr "Vui lòng đợi"
+
+msgid "Review resources"
+msgstr "Xem lại tài nguyên"
+
+msgid "No resources available."
+msgstr "Không có tài nguyên nào."
+
+msgid "Gradebook (all)"
+msgstr "Sổ điểm (tất cả)"
+
+msgid "Failed tools"
+msgstr "Công cụ thất bại"
+
+msgid "Resources to copy"
+msgstr "Tài nguyên cần sao chép"
+
+msgid "When disabled, base course resources are included."
+msgstr "Khi tắt, tài nguyên khóa học gốc sẽ được bao gồm."
+
+msgid "Copy course resources between two different sessions. Student results and enrollments are not copied."
+msgstr "Sao chép tài nguyên khóa học giữa hai phiên khác nhau. Kết quả và đăng ký của học viên không được sao chép."
+
+msgid "Copy resources to the selected destination? Copying is not reversible and duplicate resources may be renamed."
+msgstr "Sao chép tài nguyên đến đích đã chọn? Việc sao chép không thể hoàn tác và tài nguyên trùng lặp có thể được đổi tên."
+
+msgid "Copy may be incomplete. Check the destination before retrying."
+msgstr "Sao chép có thể chưa hoàn tất. Kiểm tra đích trước khi thử lại."
+
+msgid "Copy operation finished. Check the destination."
+msgstr "Thao tác sao chép đã hoàn tất. Kiểm tra đích."
+
+msgid "Select linked resources together, including resources used by assessments and learning paths."
+msgstr "Chọn các tài nguyên liên kết cùng nhau, bao gồm tài nguyên dùng bởi đánh giá và lộ trình học."
+
+msgid "Source course has no resources."
+msgstr "Khóa học nguồn không có tài nguyên."
+
+msgid "Copying assessments replaces existing destination gradebook categories and may remove their results."
+msgstr "Sao chép đánh giá sẽ thay thế các danh mục sổ điểm ở đích và có thể xóa kết quả của chúng."
+
+msgid "Allow replacing destination assessments and their existing results"
+msgstr "Cho phép thay thế đánh giá ở đích và kết quả hiện có của chúng"
+
+msgid "Start a new copy"
+msgstr "Bắt đầu sao chép mới"
+
+msgid "Unable to load source resources."
+msgstr "Không thể tải tài nguyên nguồn."
+
+msgid "Another session operation is in progress. Please try again later."
+msgstr "Một thao tác phiên khác đang diễn ra. Vui lòng thử lại sau."
+
+msgid "Confirm replacement of destination assessments before copying."
+msgstr "Xác nhận thay thế đánh giá ở đích trước khi sao chép."
+
+msgid "The resource selection has changed. Please select resources again."
+msgstr "Lựa chọn tài nguyên đã thay đổi. Vui lòng chọn lại tài nguyên."
+
+msgid "Please select at least one resource."
+msgstr "Vui lòng chọn ít nhất một tài nguyên."
+
+msgid "Back up the affected data and stop learner activity in both contexts before moving results. Existing enrollments in the source are retained."
+msgstr "Sao lưu dữ liệu bị ảnh hưởng và dừng hoạt động của người học ở cả hai ngữ cảnh trước khi chuyển kết quả. Đăng ký hiện có ở nguồn vẫn được giữ."
+
+msgid "Forums, surveys and gradebook results are not relocated by this tool."
+msgstr "Diễn đàn, khảo sát và kết quả sổ điểm không được chuyển bởi công cụ này."
+
+msgid "Resolve all listed conflicts before moving results. No data has been moved."
+msgstr "Giải quyết tất cả xung đột đã liệt kê trước khi chuyển kết quả. Chưa có dữ liệu nào được chuyển."
+
+msgid "The comparison below shows the data before the move. Compare again to verify the new state."
+msgstr "So sánh bên dưới hiển thị dữ liệu trước khi chuyển. So sánh lại để xác minh trạng thái mới."
+
+msgid "I have a backup and learners are not using the affected contexts."
+msgstr "Tôi đã có bản sao lưu và người học không đang dùng các ngữ cảnh bị ảnh hưởng."
+
+msgid "Move the selected learners' results permanently? The source results will no longer be in their original context."
+msgstr "Chuyển vĩnh viễn kết quả của các học viên đã chọn? Kết quả nguồn sẽ không còn ở ngữ cảnh ban đầu."
+
+msgid "Moved records"
+msgstr "Bản ghi đã chuyển"
+
+msgid "Exercise corrections"
+msgstr "Bài sửa bài tập"
+
+msgid "Exercise confirmations"
+msgstr "Xác nhận bài tập"
+
+msgid "Dropbox recipients"
+msgstr "Người nhận hộp thư thả"
+
+msgid "This operation supports at most 200 learners."
+msgstr "Thao tác này hỗ trợ tối đa 200 học viên."
+
+msgid "This operation supports at most 10000 tracking records."
+msgstr "Thao tác này hỗ trợ tối đa 10000 bản ghi theo dõi."
+
+msgid "A learner has another role in the destination session."
+msgstr "Một học viên có vai trò khác trong phiên đích."
+
+msgid "Enroll inactive learners manually before moving results."
+msgstr "Đăng ký thủ công học viên không hoạt động trước khi chuyển kết quả."
+
+msgid "Enroll learners first when destination subscription notifications are enabled."
+msgstr "Đăng ký học viên trước khi thông báo đăng ký ở đích được bật."
+
+msgid "A learner is enrolled in the destination session but not in this course."
+msgstr "Một học viên đã đăng ký phiên đích nhưng chưa đăng ký khóa học này."
+
+msgid "The destination already contains results for the same exercise or learning path."
+msgstr "Đích đã chứa kết quả cho cùng bài tập hoặc lộ trình học."
+
+msgid "An exercise attempt is not completed."
+msgstr "Một lần làm bài tập chưa hoàn thành."
+
+msgid "An exercise or learning path is not linked to the destination."
+msgstr "Một bài tập hoặc lộ trình học chưa được liên kết với đích."
+
+msgid "An exercise attempt has inconsistent learning path references."
+msgstr "Một lần làm bài tập có tham chiếu lộ trình học không nhất quán."
+
+msgid "The destination already contains last-access records for the same tool."
+msgstr "Đích đã chứa bản ghi truy cập lần cuối cho cùng công cụ."
+
+msgid "A related record belongs to another context."
+msgstr "Một bản ghi liên quan thuộc ngữ cảnh khác."
+
+msgid "An agenda event or assignment has shared or dependent resources."
+msgstr "Một sự kiện lịch hoặc bài tập có tài nguyên dùng chung hoặc phụ thuộc."
+
+msgid "An assignment requires its original parent and files in the destination."
+msgstr "Một bài tập yêu cầu thư mục cha gốc và tệp ở đích."
+
+msgid "A Dropbox file has posts in another context or category."
+msgstr "Một tệp Hộp thư thả có bài đăng ở ngữ cảnh hoặc danh mục khác."
+
+msgid "A Dropbox recipient is not enrolled in the destination course."
+msgstr "Một người nhận Hộp thư thả chưa đăng ký khóa học đích."
+
+msgid "Unable to compare session results."
+msgstr "Không thể so sánh kết quả phiên."
+
+msgid "Compare the results and confirm the move first."
+msgstr "So sánh kết quả và xác nhận việc chuyển trước."
+
+msgid "Moving session results requires the supported MySQL or MariaDB database."
+msgstr "Chuyển kết quả phiên yêu cầu cơ sở dữ liệu MySQL hoặc MariaDB được hỗ trợ."
+
+msgid "The results or enrollments have changed or contain conflicts. Compare again before moving."
+msgstr "Kết quả hoặc đăng ký đã thay đổi hoặc có xung đột. So sánh lại trước khi chuyển."
+
+msgid "The move failed. Compare the results before retrying."
+msgstr "Chuyển thất bại. So sánh kết quả trước khi thử lại."
+
+msgid "Duplicate LDAP user identifier."
+msgstr "Mã định danh người dùng LDAP trùng lặp."
+
+msgid "Import the selected LDAP learners into this session?"
+msgstr "Nhập các học viên LDAP đã chọn vào phiên này?"
+
+msgid "Invalid LDAP attribute mapping."
+msgstr "Ánh xạ thuộc tính LDAP không hợp lệ."
+
+msgid "Invalid LDAP learner selection."
+msgstr "Lựa chọn học viên LDAP không hợp lệ."
+
+msgid "Invalid LDAP user identifier."
+msgstr "Mã định danh người dùng LDAP không hợp lệ."
+
+msgid "LDAP accounts created"
+msgstr "Tài khoản LDAP đã được tạo"
+
+msgid "LDAP is not available on this portal."
+msgstr "LDAP không khả dụng trên cổng này."
+
+msgid "Learners enrolled"
+msgstr "Học viên đã được ghi danh"
+
+msgid "Select up to 200 LDAP learners per import."
+msgstr "Chọn tối đa 200 học viên LDAP mỗi lần nhập."
+
+msgid "Too many LDAP users. Select a smaller organizational unit."
+msgstr "Quá nhiều người dùng LDAP. Chọn một đơn vị tổ chức nhỏ hơn."
+
+msgid "Unable to import LDAP learners."
+msgstr "Không thể nhập học viên LDAP."
+
+msgid "Unable to query the LDAP directory."
+msgstr "Không thể truy vấn thư mục LDAP."
+
+msgid "A field with existing data or dependencies cannot change its label or type."
+msgstr "Trường đã có dữ liệu hoặc phụ thuộc không thể đổi nhãn hoặc kiểu."
+
+msgid "A field with this label already exists."
+msgstr "Đã tồn tại trường với nhãn này."
+
+msgid "Delete child options first."
+msgstr "Xóa các tùy chọn con trước."
+
+msgid "Delete this field and all its stored values across all portals?"
+msgstr "Xóa trường này và tất cả giá trị đã lưu trên mọi cổng?"
+
+msgid "Duplicate or too many initial options."
+msgstr "Tùy chọn ban đầu trùng lặp hoặc quá nhiều."
+
+msgid "Invalid field label."
+msgstr "Nhãn trường không hợp lệ."
+
+msgid "Invalid parent option."
+msgstr "Tùy chọn cha không hợp lệ."
+
+msgid "Options cannot be deleted while the field has values, a default value or dependencies."
+msgstr "Không thể xóa tùy chọn khi trường còn giá trị, giá trị mặc định hoặc phụ thuộc."
+
+msgid "Parent option"
+msgstr "Tùy chọn cha"
+
+msgid "Session field definitions are shared by all portals."
+msgstr "Định nghĩa trường phiên được chia sẻ bởi tất cả các cổng."
+
+msgid "Stored values"
+msgstr "Giá trị đã lưu"
+
+msgid "The data has changed. Please refresh the page."
+msgstr "Dữ liệu đã thay đổi. Vui lòng làm mới trang."
+
+msgid "The field has dependencies or the deletion was not confirmed."
+msgstr "Trường còn phụ thuộc hoặc việc xóa chưa được xác nhận."
+
+msgid "This option already exists."
+msgstr "Tùy chọn này đã tồn tại."
+
+msgid "A sequence cannot contain circular requirements."
+msgstr "Một chuỗi không thể chứa yêu cầu vòng tròn."
+
+msgid "Delete this sequence and its requirements?"
+msgstr "Xóa chuỗi này và các yêu cầu của nó?"
+
+msgid "Only sequences whose resources are available in the current portal are shown. Saving or deleting a sequence can change learner access."
+msgstr "Chỉ hiển thị các chuỗi có tài nguyên khả dụng trên cổng hiện tại. Lưu hoặc xóa chuỗi có thể thay đổi quyền truy cập của học viên."
+
+msgid "Select at least one resource for the sequence."
+msgstr "Chọn ít nhất một tài nguyên cho chuỗi."
+
+msgid "Analyze user's learning"
+msgstr "Phân tích việc học của người dùng"
+
+msgid "Too many attempts. Narrow the date range."
+msgstr "Quá nhiều lần thử. Thu hẹp khoảng ngày."
+
+msgid "Changes saved"
+msgstr "Đã lưu thay đổi"
+
+msgid "Some related sessions are shared with or belong to another portal."
+msgstr "Một số phiên liên quan được chia sẻ với hoặc thuộc về cổng khác."
+
+msgid "Changing the status changes the visibility of related sessions."
+msgstr "Thay đổi trạng thái sẽ thay đổi khả năng hiển thị của các phiên liên quan."
+
+msgid "Changing the status changes the visibility of related sessions. Adding a session may move it from another promotion. Continue?"
+msgstr "Thay đổi trạng thái sẽ thay đổi khả năng hiển thị của các phiên liên quan. Thêm một phiên có thể chuyển nó từ chương trình khuyến tiến khác. Tiếp tục?"
+
+msgid "Copy this item and its academic structure? Learners, results and session-specific content are not copied."
+msgstr "Sao chép mục này và cấu trúc học thuật của nó? Học viên, kết quả và nội dung riêng của phiên sẽ không được sao chép."
+
+msgid "Delete this promotion? Its sessions will be detached, not deleted."
+msgstr "Xóa chương trình khuyến tiến này? Các phiên của nó sẽ được tách ra, không bị xóa."
+
+msgid "Delete this career and its extra field values? Related promotions must be removed first."
+msgstr "Xóa nghề nghiệp này và các giá trị trường bổ sung của nó? Phải gỡ các chương trình khuyến tiến liên quan trước."
+
+msgid "Check the list before retrying this operation."
+msgstr "Kiểm tra danh sách trước khi thử lại thao tác này."
+
+msgid "Maximum 100 promotions and 100 sessions per copy."
+msgstr "Tối đa 100 chương trình khuyến tiến và 100 phiên mỗi lần sao chép."
+
+msgid "Some related courses are not available on this portal."
+msgstr "Một số khóa học liên quan không khả dụng trên cổng này."
+
+msgid "Some related coaches are not available on this portal."
+msgstr "Một số huấn luyện viên liên quan không khả dụng trên cổng này."
+
+msgid "Remove related announcements before deleting this item."
+msgstr "Gỡ các thông báo liên quan trước khi xóa mục này."
+
+msgid "Remove related promotions and user associations before deleting this career."
+msgstr "Gỡ các chương trình khuyến tiến liên quan và liên kết người dùng trước khi xóa nghề nghiệp này."
+
+msgid "This career diagram cannot be displayed. The original data has not been changed."
+msgstr "Không thể hiển thị sơ đồ nghề nghiệp này. Dữ liệu gốc chưa bị thay đổi."
+
+msgid "No career diagram available."
+msgstr "Không có sơ đồ nghề nghiệp."
+
+msgid "Existing account"
+msgstr "Tài khoản hiện có"
+
+msgid "Enrolled"
+msgstr "Đã ghi danh"
+
+msgid "Select up to 200 LDAP users per import."
+msgstr "Chọn tối đa 200 người dùng LDAP mỗi lần nhập."
+
+msgid "Some LDAP accounts cannot be imported on this portal."
+msgstr "Một số tài khoản LDAP không thể nhập trên cổng này."
+
+msgid "Import the selected LDAP learners into this course?"
+msgstr "Nhập các học viên LDAP đã chọn vào khóa học này?"
+
+msgid "Import or update the selected LDAP users?"
+msgstr "Nhập hoặc cập nhật các người dùng LDAP đã chọn?"
+
+msgid "Some LDAP users could not be imported."
+msgstr "Một số người dùng LDAP không thể nhập."
+
+msgid "LDAP import completed."
+msgstr "Nhập LDAP đã hoàn tất."
+
+msgid "Invalid LDAP user selection."
+msgstr "Lựa chọn người dùng LDAP không hợp lệ."
+
+msgid "Too many LDAP users. Refine your search."
+msgstr "Quá nhiều người dùng LDAP. Hãy tinh chỉnh tìm kiếm."
+
+msgid "LDAP import failed. Check the user or course list before retrying."
+msgstr "Nhập LDAP thất bại. Kiểm tra danh sách người dùng hoặc khóa học trước khi thử lại."
+
+msgid "Another language update is in progress. Please try again later."
+msgstr "Đang có cập nhật ngôn ngữ khác. Vui lòng thử lại sau."
+
+msgid "Enter at least 3 characters to search."
+msgstr "Nhập ít nhất 3 ký tự để tìm kiếm."
+
+msgid "Invalid language data."
+msgstr "Dữ liệu ngôn ngữ không hợp lệ."
+
+msgid "Invalid language selection."
+msgstr "Lựa chọn ngôn ngữ không hợp lệ."
+
+msgid "Invalid parent language."
+msgstr "Ngôn ngữ cha không hợp lệ."
+
+msgid "Language definitions are shared by all portals and can only be changed by a global administrator."
+msgstr "Định nghĩa ngôn ngữ được chia sẻ bởi tất cả các cổng và chỉ quản trị viên toàn cục mới có thể thay đổi."
+
+msgid "Languages in use or configured as a portal default were not disabled."
+msgstr "Các ngôn ngữ đang dùng hoặc được cấu hình làm mặc định của cổng không bị vô hiệu hóa."
+
+msgid "Leave the translation empty to restore the parent language."
+msgstr "Để trống bản dịch để khôi phục ngôn ngữ cha."
+
+msgid "Please reload the page."
+msgstr "Vui lòng tải lại trang."
+
+msgid "The default language could not be changed."
+msgstr "Không thể thay đổi ngôn ngữ mặc định."
+
+msgid "The default language must be available."
+msgstr "Ngôn ngữ mặc định phải khả dụng."
+
+msgid "The language does not exist."
+msgstr "Ngôn ngữ không tồn tại."
+
+msgid "The language file could not be read."
+msgstr "Không thể đọc tệp ngôn ngữ."
+
+msgid "The language file could not be updated safely."
+msgstr "Không thể cập nhật an toàn tệp ngôn ngữ."
+
+msgid "The language is still in use."
+msgstr "Ngôn ngữ vẫn đang được sử dụng."
+
+msgid "The sub-language code is generated automatically."
+msgstr "Mã ngôn ngữ con được tạo tự động."
+
+msgid "The sub-language could not be created. Check the translation directory."
+msgstr "Không thể tạo ngôn ngữ con. Kiểm tra thư mục dịch."
+
+msgid "The sub-language could not be deleted."
+msgstr "Không thể xóa ngôn ngữ con."
+
+msgid "The translation has changed. Search again before saving."
+msgstr "Bản dịch đã thay đổi. Tìm kiếm lại trước khi lưu."
+
+msgid "This language is used by users. Move their language to the platform default and make it unavailable?"
+msgstr "Ngôn ngữ này đang được người dùng sử dụng. Chuyển ngôn ngữ của họ sang mặc định nền tảng và làm cho nó không khả dụng?"
+
+msgid "This language is used by users or courses. Move them to the platform default language and make it unavailable?"
+msgstr "Ngôn ngữ này đang được người dùng hoặc khóa học sử dụng. Chuyển họ sang ngôn ngữ mặc định của nền tảng và làm cho nó không khả dụng?"
+
+msgid "The language name was saved."
+msgstr "Tên ngôn ngữ đã được lưu."
+
+msgid "Content Security Policy mode"
+msgstr "Chế độ Content Security Policy"
+
+msgid "Disabled preserves existing behavior. Report only observes violations without blocking. Enforce applies the configured policy. Start with Report only on a test portal. The policy applies to pages using the shared Chamilo layout."
+msgstr "Disabled giữ hành vi hiện có. Report only quan sát vi phạm mà không chặn. Enforce áp dụng chính sách đã cấu hình. Bắt đầu bằng Report only trên cổng thử nghiệm. Chính sách áp dụng cho các trang dùng bố cục Chamilo chung."
+
+msgid "Policy used in Enforce mode. Configure and test it before enabling enforcement. Use 'nonce-{nonce}' to authorize explicitly marked core scripts with a fresh nonce per response. Leave blank to omit this header. Existing course content and plugins may need compatible directives."
+msgstr "Chính sách dùng ở chế độ Enforce. Cấu hình và kiểm thử trước khi bật thực thi. Dùng 'nonce-{nonce}' để ủy quyền các script cốt lõi được đánh dấu rõ với nonce mới mỗi phản hồi. Để trống để bỏ header này. Nội dung khóa học và plugin hiện có có thể cần các chỉ thị tương thích."
+
+msgid "Policy used in Report only mode. Use 'nonce-{nonce}' to test nonce-based script protection. Violations can be inspected in browser developer tools or sent to a configured reporting endpoint. Leave blank to omit this header."
+msgstr "Chính sách dùng ở chế độ Report only. Dùng 'nonce-{nonce}' để kiểm thử bảo vệ script dựa trên nonce. Vi phạm có thể xem trong công cụ nhà phát triển trình duyệt hoặc gửi tới endpoint báo cáo đã cấu hình. Để trống để bỏ header này."
+
+msgid "Report only"
+msgstr "Chỉ báo cáo"
+
+msgid "Enforce"
+msgstr "Thực thi"
+
+msgid "Field definitions are shared by all portals."
+msgstr "Định nghĩa trường được chia sẻ bởi tất cả các cổng."
+
+msgid "Record and store sessions"
+msgstr "Ghi và lưu phiên"
+
+msgid "Allow conference in groups"
+msgstr "Cho phép hội nghị trong nhóm"
+
+msgid "Force record generation at the end of the meeting"
+msgstr "Bắt buộc tạo bản ghi khi kết thúc cuộc họp"
+
+msgid "Allow students to start conference in their groups."
+msgstr "Cho phép học viên bắt đầu hội nghị trong nhóm của họ."
+
+msgid "No available search field codes."
+msgstr "Không có mã trường tìm kiếm khả dụng."
+
+msgid "Field code"
+msgstr "Mã trường"
+
+msgid "Only an unrestricted global administrator can install or uninstall plugins on a multi-portal platform."
+msgstr "Chỉ quản trị viên toàn cục không bị hạn chế mới có thể cài hoặc gỡ plugin trên nền tảng đa cổng."
+
+msgid "Uninstalling this plugin may remove its data and configuration from all portals. Please confirm your choice."
+msgstr "Gỡ plugin này có thể xóa dữ liệu và cấu hình của nó khỏi tất cả các cổng. Vui lòng xác nhận lựa chọn."
+
+msgid "The configuration has changed. Please reload the page."
+msgstr "Cấu hình đã thay đổi. Vui lòng tải lại trang."
+
+msgid "Assigned regions"
+msgstr "Các vùng đã gán"
+
+msgid "Back to plugin"
+msgstr "Quay lại plugin"
+
+msgid "Invalid data"
+msgstr "Dữ liệu không hợp lệ"
+
+msgid "Retry"
+msgstr "Thử lại"
+
+msgid "Missing plugin parameter"
+msgstr "Thiếu tham số plugin"
+
+msgid "Invalid plugin parameter"
+msgstr "Tham số plugin không hợp lệ"
+
+msgid "Plugin not found"
+msgstr "Không tìm thấy plugin"
+
+msgid "Cannot enable/disable an uninstalled plugin"
+msgstr "Không thể bật/tắt plugin chưa cài đặt"
+
+msgid "Available variables depend on the template type, for example {username} or {email}."
+msgstr "Các biến khả dụng phụ thuộc vào loại mẫu, ví dụ {username} hoặc {email}."
+
+msgid "Invalid date range"
+msgstr "Khoảng ngày không hợp lệ"
+
+msgid "Announcement saved, but notification sending did not complete."
+msgstr "Đã lưu thông báo, nhưng việc gửi thông báo chưa hoàn tất."
+
+msgid "Check the announcement list before retrying notification sending."
+msgstr "Kiểm tra danh sách thông báo trước khi thử gửi lại."
+
+msgid "Time difference (days)"
+msgstr "Chênh lệch thời gian (ngày)"
+
+msgid "Edit notification"
+msgstr "Chỉnh sửa thông báo"
+
+msgid "The mailer accepted the test email. Check the destination mailbox to confirm delivery."
+msgstr "Trình gửi thư đã chấp nhận email thử. Kiểm tra hộp thư đích để xác nhận đã nhận."
+
+msgid "The test email could not be sent. Check the e-mail settings and server logs."
+msgstr "Không thể gửi email thử. Kiểm tra cài đặt email và nhật ký máy chủ."
+
+msgid "Skill level profiles"
+msgstr "Hồ sơ cấp độ kỹ năng"
+
+msgid "Create profiles, add levels to them, then assign a profile to each skill."
+msgstr "Tạo hồ sơ, thêm cấp độ vào hồ sơ, rồi gán một hồ sơ cho mỗi kỹ năng."
+
+msgid "Profile is in use."
+msgstr "Hồ sơ đang được sử dụng."
+
+msgid "This level is in use."
+msgstr "Cấp độ này đang được sử dụng."
+
+msgid "Disabling a skill also disables its direct child skills."
+msgstr "Tắt một kỹ năng cũng tắt các kỹ năng con trực tiếp của nó."
+
+msgid "Existing relationships outside your management scope are preserved."
+msgstr "Các mối quan hệ hiện có ngoài phạm vi quản lý của bạn được giữ nguyên."
+
+msgid "No skills found"
+msgstr "Không tìm thấy kỹ năng"
+
+msgid "This skill form contains additional field types that still use the legacy editor."
+msgstr "Biểu mẫu kỹ năng này chứa các loại trường bổ sung vẫn dùng trình soạn thảo cũ."
+
+msgid "This skill has multiple parents. The legacy form cannot safely change them."
+msgstr "Kỹ năng này có nhiều cha. Biểu mẫu cũ không thể thay đổi chúng một cách an toàn."
+
+msgid "Skill imports require comma-separated UTF-8 CSV files. Maximum: 5 MiB and 5000 skills."
+msgstr "Nhập kỹ năng yêu cầu tệp CSV UTF-8 phân tách bằng dấu phẩy. Tối đa: 5 MiB và 5000 kỹ năng."
+
+msgid "Validate file"
+msgstr "Xác thực tệp"
+
+msgid "Import preview"
+msgstr "Xem trước nhập"
+
+msgid "Top-level skills"
+msgstr "Kỹ năng cấp cao nhất"
+
+msgid "No skills have been imported yet."
+msgstr "Chưa có kỹ năng nào được nhập."
+
+msgid "CSV ID"
+msgstr "ID CSV"
+
+msgid "Top level"
+msgstr "Cấp cao nhất"
+
+msgid "CSV identifiers refer only to this file. Empty, 0 or implicit parent 1 means top level."
+msgstr "Các định danh CSV chỉ áp dụng cho tệp này. Trống, 0 hoặc cha ngầm định 1 nghĩa là cấp cao nhất."
+
+msgid "Only id, parent_id, title (or name) and optional description are supported."
+msgstr "Chỉ hỗ trợ id, parent_id, title (hoặc name) và description tùy chọn."
+
+msgid "Importing the same file again creates new skills. Existing skills are not updated."
+msgstr "Nhập lại cùng một tệp sẽ tạo kỹ năng mới. Các kỹ năng hiện có không được cập nhật."
+
+msgid "Import these skills? Importing the same file again creates new skills."
+msgstr "Nhập các kỹ năng này? Nhập lại cùng một tệp sẽ tạo kỹ năng mới."
+
+msgid "Skill imports require comma-separated CSV files."
+msgstr "Nhập kỹ năng yêu cầu tệp CSV phân tách bằng dấu phẩy."
+
+msgid "Invalid skill CSV header."
+msgstr "Tiêu đề CSV kỹ năng không hợp lệ."
+
+msgid "The import file contains too many CSV records."
+msgstr "Tệp nhập chứa quá nhiều bản ghi CSV."
+
+msgid "Duplicate skill ID in CSV file."
+msgstr "ID kỹ năng trùng lặp trong tệp CSV."
+
+msgid "Invalid skill title or description."
+msgstr "Tiêu đề hoặc mô tả kỹ năng không hợp lệ."
+
+msgid "The import file contains more than 5000 skill records."
+msgstr "Tệp nhập chứa hơn 5000 bản ghi kỹ năng."
+
+msgid "The import file contains no skills."
+msgstr "Tệp nhập không chứa kỹ năng nào."
+
+msgid "Invalid CSV quoting."
+msgstr "Dấu ngoặc CSV không hợp lệ."
+
+msgid "Invalid skill or parent ID in CSV file."
+msgstr "ID kỹ năng hoặc cha không hợp lệ trong tệp CSV."
+
+msgid "Unknown parent ID in CSV file."
+msgstr "ID cha không xác định trong tệp CSV."
+
+msgid "The CSV contains a cycle in the skill hierarchy."
+msgstr "CSV chứa chu trình trong hệ thống phân cấp kỹ năng."
+
+msgid "The file or portal has changed. Validate the file again."
+msgstr "Tệp hoặc cổng thông tin đã thay đổi. Hãy xác thực lại tệp."
+
+msgid "Skill import failed. Check the skill list before retrying."
+msgstr "Nhập kỹ năng thất bại. Kiểm tra danh sách kỹ năng trước khi thử lại."
+
+msgid "Turn into a manual validation item"
+msgstr "Chuyển thành mục xác thực thủ công"
+
+msgid "Turn into a standard document"
+msgstr "Chuyển thành tài liệu chuẩn"
+
+msgid "I have completed this step"
+msgstr "Tôi đã hoàn thành bước này"
+
+msgid "You have indicated that you have completed this step."
+msgstr "Bạn đã xác nhận đã hoàn thành bước này."
+
+msgid "Highlight learners who completed a manual validation item"
+msgstr "Đánh dấu người học đã hoàn thành mục xác nhận thủ công"
+
+msgid "In the list view of the assessments, highlight in yellow the learners who clicked the button of at least one manual validation item of a learning path of the course."
+msgstr "Trong chế độ xem danh sách đánh giá, tô vàng những người học đã nhấp nút của ít nhất một mục xác nhận thủ công trong lộ trình học của khóa học."
+
+msgid "Learners who validated at least one manual validation item are highlighted in yellow."
+msgstr "Người học đã xác nhận ít nhất một mục xác nhận thủ công được tô màu vàng."
+
+#: assets/vue/views/exercise/ExerciseAiAikenGeneratorView.vue
+msgid "The text of a PDF is read on the server. Scanned or protected PDFs cannot be used, and only the first pages of long PDFs are taken into account."
+msgstr "Văn bản của PDF được đọc trên máy chủ. Không thể dùng PDF đã quét hoặc được bảo vệ, và chỉ các trang đầu của PDF dài được tính đến."
+
+msgid "Invalid badge image"
+msgstr "Hình ảnh huy hiệu không hợp lệ"
+
+msgid "Use a PNG or JPEG image up to 1024 by 1024 pixels and 4 MiB."
+msgstr "Dùng ảnh PNG hoặc JPEG tối đa 1024 x 1024 pixel và 4 MiB."
+
+msgid "Badges recognize the skills and competencies acquired by learners and can be displayed on their profiles."
+msgstr "Huy hiệu ghi nhận kỹ năng và năng lực mà người học đạt được và có thể hiển thị trên hồ sơ của họ."
+
+msgid "No image selected"
+msgstr "Chưa chọn hình ảnh"
+
+msgid "Badge ready to be saved"
+msgstr "Huy hiệu sẵn sàng để lưu"
+
+msgid "Select an image (upload or Badge Studio) to enable saving."
+msgstr "Chọn một hình ảnh (tải lên hoặc Badge Studio) để bật lưu."
+
+msgid "Activities audit"
+msgstr "Kiểm toán hoạt động"
+
+msgid "Important activities"
+msgstr "Hoạt động quan trọng"
+
+msgid "Data type"
+msgstr "Kiểu dữ liệu"
+
+msgid "Reports catalog"
+msgstr "Danh mục báo cáo"
+
+#: assets/vue/views/admin/ActivitiesAudit.vue
+msgid "Resource"
+msgstr "Tài nguyên"
+
+#: assets/vue/views/admin/ActivitiesAudit.vue
+msgid "Webservice"
+msgstr "Dịch vụ web"
+
+#: assets/vue/views/admin/ActivitiesAudit.vue
+msgid "Ambiguous cross-portal events are excluded from this report."
+msgstr "Các sự kiện liên cổng mơ hồ bị loại khỏi báo cáo này."
+
+#: assets/vue/views/admin/ActivitiesAudit.vue
+msgid "Protected event values are omitted. Keyword search does not include protected or structured values."
+msgstr "Các giá trị sự kiện được bảo vệ bị bỏ qua. Tìm kiếm từ khóa không bao gồm giá trị được bảo vệ hoặc có cấu trúc."
+
+#: assets/vue/views/admin/ActivitiesAudit.vue
+msgid "IP addresses are hidden; keyword search excludes event values."
+msgstr "Địa chỉ IP bị ẩn; tìm kiếm từ khóa loại trừ giá trị sự kiện."
+
+msgid "Login attempts"
+msgstr "Số lần thử đăng nhập"
+
+msgid "Simple IDS"
+msgstr "IDS đơn giản"
+
+msgid "Detection type"
+msgstr "Loại phát hiện"
+
+msgid "All event types"
+msgstr "Tất cả loại sự kiện"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Latest 100 records"
+msgstr "100 bản ghi mới nhất"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "This report contains installation-wide security records."
+msgstr "Báo cáo này chứa các bản ghi bảo mật trên toàn cài đặt."
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Request URLs, parameters and payloads are omitted to protect sensitive data."
+msgstr "URL yêu cầu, tham số và payload bị bỏ qua để bảo vệ dữ liệu nhạy cảm."
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "IP addresses are hidden."
+msgstr "Địa chỉ IP bị ẩn."
+
+msgid "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
+msgstr "IDS hiện đang bị tắt. Đặt IDS_ENABLED=true trong tệp .env để kích hoạt quét."
+
+msgid "Events by day (last 7 days)"
+msgstr "Sự kiện theo ngày (7 ngày qua)"
+
+msgid "Events by type (last 30 days)"
+msgstr "Sự kiện theo loại (30 ngày qua)"
+
+msgid "Top attacking IPs (last 30 days)"
+msgstr "Top IP tấn công (30 ngày qua)"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Attempts by day (last 7 days)"
+msgstr "Số lần thử theo ngày (7 ngày gần nhất)"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Failed attempts by month (last 12 months)"
+msgstr "Số lần thất bại theo tháng (12 tháng gần nhất)"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Success vs failed (last 30 days)"
+msgstr "Thành công so với thất bại (30 ngày gần nhất)"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Attempts by hour (last 7 days)"
+msgstr "Số lần thử theo giờ (7 ngày gần nhất)"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Top IPs (last 30 days)"
+msgstr "IP hàng đầu (30 ngày gần nhất)"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Unique IPs per day (last 30 days)"
+msgstr "IP duy nhất mỗi ngày (30 ngày gần nhất)"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Failed attempts"
+msgstr "Lần thử thất bại"
+
+msgid "Failed"
+msgstr "Trượt"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Unique IPs"
+msgstr "IP duy nhất"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Failed login attempts"
+msgstr "Lần đăng nhập thất bại"
+
+msgid "Anonymize this account? Personal data will be changed irreversibly."
+msgstr "Ẩn danh tài khoản này? Dữ liệu cá nhân sẽ bị thay đổi không thể hoàn tác."
+
+msgid "Delete this account? The account will be marked as deleted, not permanently erased."
+msgstr "Xóa tài khoản này? Tài khoản sẽ được đánh dấu đã xóa, không bị xóa vĩnh viễn."
+
+msgid "Remove legal agreement"
+msgstr "Xóa thỏa thuận pháp lý"
+
+msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
+msgstr "Gỡ thỏa thuận pháp lý và yêu cầu rút lại của nó? Các yêu cầu gỡ tài khoản khác sẽ được giữ."
+
+msgid "Request type"
+msgstr "Loại yêu cầu"
+
+msgid "Requests for users shared with other portals are restricted to global administrators."
+msgstr "Yêu cầu đối với người dùng dùng chung với các cổng khác chỉ dành cho quản trị viên toàn cục."
+
+msgid "Right to be forgotten"
+msgstr "Quyền được lãng quên"
+
+msgid "The request could not be processed. It may have changed or the action may be restricted."
+msgstr "Không thể xử lý yêu cầu. Có thể yêu cầu đã thay đổi hoặc thao tác bị hạn chế."
+
+msgid "User consent list"
+msgstr "Danh sách đồng ý của người dùng"
+
+msgid "%count% file(s) could not be read (permissions) and were skipped."
+msgstr "%count% tệp không thể đọc (quyền) và đã bị bỏ qua."
+
+msgid "A full scan can take several minutes."
+msgstr "Quét toàn bộ có thể mất vài phút."
+
+msgid "A previous scan (started at %date%) was interrupted before it finished — the process is no longer running. You can safely start a new one."
+msgstr "Một lần quét trước đó (bắt đầu lúc %date%) đã bị gián đoạn trước khi hoàn tất — tiến trình không còn chạy nữa. Bạn có thể bắt đầu một lần quét mới an toàn."
+
+msgid "A scan is currently running (started at %date%). A full scan can take several minutes; this page can be safely reloaded to check progress."
+msgstr "Một lần quét đang chạy (bắt đầu lúc %date%). Một lần quét đầy đủ có thể mất vài phút; trang này có thể được tải lại an toàn để kiểm tra tiến độ."
+
+msgid "Alert history"
+msgstr "Lịch sử cảnh báo"
+
+msgid "Alerting is currently paused for maintenance. It will automatically resume at %date%."
+msgstr "Cảnh báo hiện đang tạm dừng để bảo trì. Nó sẽ tự động tiếp tục vào %date%."
+
+msgid "Are you sure you want to reset the selected users passwords?"
+msgstr "Bạn có chắc muốn đặt lại mật khẩu của các người dùng đã chọn?"
+
+msgid "CEF log"
+msgstr "Nhật ký CEF"
+
+msgid "Check the current report before retrying this operation."
+msgstr "Kiểm tra báo cáo hiện tại trước khi thử lại thao tác này."
+
+msgid "Commonly used password detected"
+msgstr "Phát hiện mật khẩu thường dùng"
+
+msgid "Currently processing"
+msgstr "Đang xử lý"
+
+msgid "E-mail settings need to be configured"
+msgstr "Cài đặt email cần được cấu hình"
+
+msgid "Establish new baseline"
+msgstr "Thiết lập đường cơ sở mới"
+
+msgid "Every scan that found something, kept even after the drift is resolved or a new baseline is established — unlike the report above, a clean scan or a rebaseline never clears this."
+msgstr "Mỗi lần quét phát hiện điều gì đó đều được giữ lại ngay cả sau khi sự lệch đã được giải quyết hoặc một đường cơ sở mới được thiết lập — không giống như báo cáo trên, một lần quét sạch hoặc thiết lập lại đường cơ sở không bao giờ xóa mục này."
+
+msgid "File integrity"
+msgstr "Toàn vẹn tệp"
+
+msgid "Files scanned"
+msgstr "Tệp đã quét"
+
+msgid "Forced password reset"
+msgstr "Bắt buộc đặt lại mật khẩu"
+
+msgid "Git remote changed"
+msgstr "Git remote đã thay đổi"
+
+msgid "Invalid user IDs."
+msgstr "ID người dùng không hợp lệ."
+
+msgid "Last scan"
+msgstr "Lần quét gần nhất"
+
+msgid "Leave this field empty to scan all active users."
+msgstr "Để trống trường này để quét tất cả người dùng đang hoạt động."
+
+msgid "No alert has been recorded yet."
+msgstr "Chưa có cảnh báo nào được ghi lại."
+
+msgid "No baseline existed yet: this scan established one. Changes will be reported starting from the next scan."
+msgstr "Chưa có đường cơ sở nào: lần quét này đã thiết lập một đường cơ sở. Các thay đổi sẽ được báo cáo bắt đầu từ lần quét tiếp theo."
+
+msgid "No baseline exists yet. The first scan will establish one."
+msgstr "Chưa có đường cơ sở. Lần quét đầu sẽ thiết lập một đường cơ sở."
+
+msgid "No changes detected since the baseline."
+msgstr "Không phát hiện thay đổi nào kể từ đường cơ sở."
+
+msgid "No scan has run yet. Run one from here, or from the command line with app:file-integrity:scan."
+msgstr "Chưa có lần quét nào được chạy. Chạy một lần từ đây hoặc từ dòng lệnh với app:file-integrity:scan."
+
+msgid "Password strength checker"
+msgstr "Công cụ kiểm tra độ mạnh mật khẩu"
+
+msgid "Password to confirm pausing alerts"
+msgstr "Mật khẩu để xác nhận tạm dừng cảnh báo"
+
+msgid "Password to confirm the new baseline"
+msgstr "Mật khẩu để xác nhận đường cơ sở mới"
+
+msgid "Pause alerting for 1 hour (for maintenance)"
+msgstr "Tạm dừng cảnh báo trong 1 giờ (để bảo trì)"
+
+msgid "Pause for 1 hour"
+msgstr "Tạm dừng trong 1 giờ"
+
+msgid "Permissions changed"
+msgstr "Quyền đã thay đổi"
+
+msgid "Request password change"
+msgstr "Yêu cầu đổi mật khẩu"
+
+msgid "Run a new scan"
+msgstr "Chạy quét mới"
+
+msgid "Run a scan now"
+msgstr "Chạy quét ngay"
+
+msgid "Run password strength scan"
+msgstr "Chạy quét độ mạnh mật khẩu"
+
+msgid "Scanning passwords..."
+msgstr "Đang quét mật khẩu..."
+
+msgid "Schedule the scan from a system crontab, for example"
+msgstr "Lên lịch quét từ crontab hệ thống, ví dụ"
+
+msgid "Some users were skipped or the operation failed."
+msgstr "Một số người dùng đã bị bỏ qua hoặc thao tác thất bại."
+
+msgid "Stop"
+msgstr "Dừng"
+
+msgid "The Git remote configuration (.git/config) has changed. Verify this was expected."
+msgstr "Cấu hình Git remote (.git\/config) đã thay đổi. Hãy xác minh đây là điều mong muốn."
+
+msgid "The scan stopped early because a subdirectory could not be read (check file permissions). Results below may be partial."
+msgstr "Quét đã dừng sớm vì không thể đọc một thư mục con (kiểm tra quyền tệp). Kết quả bên dưới có thể chỉ là một phần."
+
+msgid "This entry was truncated at capture time; see the CEF log for the complete list."
+msgstr "Mục này đã bị cắt bớt tại thời điểm thu thập; xem nhật ký CEF để có danh sách đầy đủ."
+
+msgid "This report compares the installed files (everything except var/ and .git/, though .git/config is still watched to catch a hijacked remote) against a trusted baseline, to detect unexpected additions, modifications or deletions."
+msgstr "Báo cáo này so sánh các tệp đã cài đặt (tất cả ngoại trừ var\/ và .git\/, mặc dù .git\/config vẫn được theo dõi để phát hiện điều khiển từ xa bị chiếm đoạt) với đường cơ sở đáng tin cậy, nhằm phát hiện các thêm, sửa đổi hoặc xóa không mong muốn."
+
+msgid "This report lists active users whose current password matches a list of commonly used passwords. The password itself is never displayed."
+msgstr "Báo cáo này liệt kê các người dùng đang hoạt động có mật khẩu hiện tại trùng với danh sách mật khẩu thường dùng. Bản thân mật khẩu không bao giờ được hiển thị."
+
+msgid "This scan can take time because every active user password has to be checked against a list of commonly used passwords. Passwords are never displayed."
+msgstr "Quá trình quét này có thể mất thời gian vì mật khẩu của mọi người dùng đang hoạt động phải được kiểm tra với danh sách mật khẩu thường dùng. Mật khẩu không bao giờ được hiển thị."
+
+msgid "This will trust every current file as correct, including any unreviewed change. Continue?"
+msgstr "Thao tác này sẽ tin tưởng mọi tệp hiện tại là đúng, bao gồm mọi thay đổi chưa được xem xét. Tiếp tục?"
+
+msgid "User IDs to scan"
+msgstr "ID người dùng cần quét"
+
+msgid "Users with commonly used passwords found"
+msgstr "Đã tìm thấy người dùng có mật khẩu thường dùng"
+
+msgid "Users with commonly used passwords found so far"
+msgstr "Người dùng có mật khẩu thường dùng tìm thấy đến nay"
+
+msgid "Verified users"
+msgstr "Người dùng đã xác minh"
+
+msgid "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator."
+msgstr "Bạn có thể xem báo cáo mới nhất bên dưới. Chạy quét, tạm dừng cảnh báo hoặc thiết lập đường cơ sở mới yêu cầu quản trị viên toàn cục."
+
+msgid "files"
+msgstr "tệp"
+
+msgid "Acronym"
+msgstr "Viết tắt"
+
+msgid "The sum of all values must be 100"
+msgstr "Tổng tất cả giá trị phải là 100"
+
+msgid "This grading model is in use."
+msgstr "Mô hình chấm điểm này đang được sử dụng."
+
+msgid "AI recommendations and change history"
+msgstr "Khuyến nghị AI và lịch sử thay đổi"
+
+msgid "Actionable recommendations"
+msgstr "Khuyến nghị có thể thực hiện"
+
+msgid "Apply recommendations"
+msgstr "Áp dụng khuyến nghị"
+
+msgid "Compare document versions"
+msgstr "So sánh các phiên bản tài liệu"
+
+msgid "Content analyzer"
+msgstr "Trình phân tích nội dung"
+
+msgid "Course analyzer"
+msgstr "Trình phân tích khóa học"
+
+msgid "Document not found."
+msgstr "Không tìm thấy tài liệu."
+
+msgid "Explicit confirmation is required."
+msgstr "Cần xác nhận rõ ràng."
+
+msgid "Generate preview"
+msgstr "Tạo bản xem trước"
+
+msgid "Generating a preview sends the complete document to the configured AI provider. The original is not modified until you confirm."
+msgstr "Việc tạo bản xem trước sẽ gửi toàn bộ tài liệu tới nhà cung cấp AI đã cấu hình. Bản gốc không bị sửa cho đến khi bạn xác nhận."
+
+msgid "HTML source"
+msgstr "Mã nguồn HTML"
+
+msgid "I confirm that I want to restore the original version."
+msgstr "Tôi xác nhận muốn khôi phục phiên bản gốc."
+
+msgid "I have reviewed the proposed changes and confirm that I want to update this document."
+msgstr "Tôi đã xem xét các thay đổi đề xuất và xác nhận muốn cập nhật tài liệu này."
+
+msgid "Invalid recommendation selection."
+msgstr "Lựa chọn khuyến nghị không hợp lệ."
+
+msgid "Invalid request parameters."
+msgstr "Tham số yêu cầu không hợp lệ."
+
+msgid "Multilingual HTML documents are not supported by AI editing."
+msgstr "Tài liệu HTML đa ngôn ngữ không được hỗ trợ bởi chỉnh sửa AI."
+
+msgid "Next"
+msgstr "Tiếp theo"
+
+msgid "No actionable recommendations or document changes found."
+msgstr "Không tìm thấy khuyến nghị có thể thực hiện hoặc thay đổi tài liệu."
+
+msgid "No valid AI text provider is configured."
+msgstr "Chưa cấu hình nhà cung cấp văn bản AI hợp lệ."
+
+msgid "Only documents with a single stored file can be modified."
+msgstr "Chỉ các tài liệu có một tệp lưu trữ duy nhất mới có thể được sửa."
+
+msgid "Only standalone editable HTML files without alternative formats can be modified."
+msgstr "Chỉ các tệp HTML độc lập, có thể chỉnh sửa và không có định dạng thay thế mới có thể được sửa."
+
+msgid "Pagination"
+msgstr "Phân trang"
+
+msgid "Pending review"
+msgstr "Chờ xem xét"
+
+msgid "Preview available"
+msgstr "Có bản xem trước"
+
+msgid "Previous"
+msgstr "Trước"
+
+msgid "Restore original version"
+msgstr "Khôi phục phiên bản gốc"
+
+msgid "Restored"
+msgstr "Đã khôi phục"
+
+msgid "Review AI document changes"
+msgstr "Xem xét thay đổi tài liệu do AI"
+
+msgid "Review recommendations"
+msgstr "Xem xét khuyến nghị"
+
+msgid "Review recommendations from your analyses and the document changes you have approved."
+msgstr "Xem xét các khuyến nghị từ phân tích của bạn và các thay đổi tài liệu bạn đã phê duyệt."
+
+msgid "Review the complete text and HTML source of both versions. Check that links, images and unrelated content are preserved."
+msgstr "Xem xét toàn bộ văn bản và mã nguồn HTML của cả hai phiên bản. Kiểm tra rằng liên kết, hình ảnh và nội dung không liên quan được giữ nguyên."
+
+msgid "Select at least one recommendation."
+msgstr "Chọn ít nhất một khuyến nghị."
+
+msgid "Selected recommendations"
+msgstr "Khuyến nghị đã chọn"
+
+msgid "Session"
+msgstr "Buổi học"
+
+msgid "Status"
+msgstr "Trạng thái"
+
+msgid "The AI analysis could not be completed."
+msgstr "Không thể hoàn tất phân tích AI."
+
+msgid "The AI did not propose any document changes."
+msgstr "AI không đề xuất thay đổi tài liệu nào."
+
+msgid "The HTML document is empty, too large or not valid UTF-8."
+msgstr "Tài liệu HTML trống, quá lớn hoặc không phải UTF-8 hợp lệ."
+
+msgid "The HTML document is too large for AI editing."
+msgstr "Tài liệu HTML quá lớn để chỉnh sửa bằng AI."
+
+msgid "The analysis completed, but the actionable recommendations could not be saved."
+msgstr "Phân tích đã hoàn tất, nhưng không thể lưu các khuyến nghị có thể thực hiện."
+
+msgid "The document has been replaced. Run a new analysis."
+msgstr "Tài liệu đã được thay thế. Chạy phân tích mới."
+
+msgid "The document has changed since the analysis. Run a new analysis before editing it."
+msgstr "Tài liệu đã thay đổi kể từ lần phân tích. Chạy phân tích mới trước khi chỉnh sửa."
+
+msgid "The document is no longer eligible for AI editing."
+msgstr "Tài liệu không còn đủ điều kiện để chỉnh sửa bằng AI."
+
+msgid "The operation could not be completed. Check the document and its history before trying again."
+msgstr "Không thể hoàn tất thao tác. Kiểm tra tài liệu và lịch sử trước khi thử lại."
+
+msgid "The proposed HTML contains new external URLs or removes existing images. Generate another preview."
+msgstr "HTML đề xuất chứa URL bên ngoài mới hoặc loại bỏ hình ảnh hiện có. Tạo bản xem trước khác."
+
+msgid "The proposed HTML is empty or too large after sanitization."
+msgstr "HTML đề xuất trống hoặc quá lớn sau khi làm sạch."
+
+msgid "The proposed HTML is empty, too large or invalid."
+msgstr "HTML đề xuất trống, quá lớn hoặc không hợp lệ."
+
+msgid "The recommendation has changed. Reload the page."
+msgstr "Đề xuất đã thay đổi. Tải lại trang."
+
+msgid "The stored document could not be read."
+msgstr "Không thể đọc tài liệu đã lưu."
+
+msgid "This AI feature is not enabled for this course."
+msgstr "Tính năng AI này chưa được bật cho khóa học này."
+
+msgid "Unsupported file type. Only PDF, TXT and HTML are supported."
+msgstr "Loại tệp không được hỗ trợ. Chỉ hỗ trợ PDF, TXT và HTML."
+
+msgid "Your AI token limit has been reached."
+msgstr "Bạn đã đạt giới hạn token AI."
+
+msgid "Original document"
+msgstr "Tài liệu gốc"
+
+msgid "Proposed document"
+msgstr "Tài liệu đề xuất"
+
+msgid "Open document"
+msgstr "Mở tài liệu"
+
+msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
+msgstr "Phân tích đã đạt giới hạn cấu hình %limit% tài liệu độc lập. Các tài liệu khác có thể chưa được đưa vào."
+
+msgid "No compatible AI providers available for this file type."
+msgstr "Không có nhà cung cấp AI tương thích cho loại tệp này."
+
+msgid "Mode: PDF (document processing)"
+msgstr "Chế độ: PDF (xử lý tài liệu)"
+
+msgid "Mode: TXT (text processing)"
+msgstr "Chế độ: TXT (xử lý văn bản)"
+
+msgid "Write your question for the AI..."
+msgstr "Viết câu hỏi của bạn cho AI..."
+
+msgid "Navigation"
+msgstr "Điều hướng"
+
+msgid "Documents"
+msgstr "tài liệu"
+
+msgid "AI analyzer"
+msgstr "Bộ phân tích AI"
+
+msgid "Course homepage"
+msgstr "Trang chủ khóa học"
+
+msgid "In progress"
+msgstr "Đang tiến hành"
+
+msgid "Added"
+msgstr "Đã thêm mới"
+
+msgid "Removed"
+msgstr "Đã xóa"
+
+msgid "Mode: unsupported"
+msgstr "Chế độ: không được hỗ trợ"
+
+msgid "AI provider"
+msgstr "Nhà cung cấp AI"
+
+msgid "Prompt"
+msgstr "Lời nhắc"
+
+msgid "Answer"
+msgstr "Trả lời"
+
+msgid "Student linking requests"
+msgstr "Yêu cầu liên kết học viên"
+
+msgid "Linked to student"
+msgstr "Đã liên kết với học viên"
+
+msgid "Student linking request accepted"
+msgstr "Yêu cầu liên kết học viên được chấp nhận"
+
+msgid "Student linking request rejected"
+msgstr "Yêu cầu liên kết học viên bị từ chối"
+
+msgid "Student link removed"
+msgstr "Liên kết học viên đã xóa"
+
+msgid "This student linking request is no longer available."
+msgstr "Yêu cầu liên kết học viên này không còn khả dụng."
+
+msgid "This student is already linked to the Human Resources Manager."
+msgstr "Học viên này đã được liên kết với Quản lý Nhân sự."
+
+msgid "Request linking to student"
+msgstr "Yêu cầu liên kết với học viên"
+
+msgid "Request linking with student"
+msgstr "Yêu cầu liên kết với học viên"
+
+msgid "Link me to student"
+msgstr "Liên kết tôi với học viên"
+
+msgid "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request."
+msgstr "Vui lòng chọn học viên bạn muốn yêu cầu liên kết, để quản trị viên xem xét và phê duyệt yêu cầu. Lưu ý rằng các thủ tục hành chính thích hợp nên được thực hiện trước để đảm bảo quản trị viên có thể chấp nhận yêu cầu một cách hợp pháp."
+
+msgid "Linking request added"
+msgstr "Yêu cầu liên kết đã thêm"
+
+msgid "No new linking requests were needed."
+msgstr "Không cần yêu cầu liên kết mới."
+
+msgid "Select no more than 100 students at a time."
+msgstr "Chọn không quá 100 học viên mỗi lần."
+
+msgid "Report role matrix"
+msgstr "Ma trận vai trò báo cáo"
+
+msgid "Report permission categories"
+msgstr "Danh mục quyền báo cáo"
+
+msgid "Permission"
+msgstr "Quyền"
+
+msgid "Canonical URL"
+msgstr "URL chuẩn"
+
+msgid "Legacy URL"
+msgstr "URL cũ"
+
+msgid "Permission category"
+msgstr "Danh mục quyền"
+
+msgid "Teachers time report"
+msgstr "Báo cáo thời gian giảng viên"
+
+msgid "Excel export"
+msgstr "Xuất Excel"
+
+msgid "Invalid date range."
+msgstr "Khoảng ngày không hợp lệ."
+
+msgid "Time spent between %s and %s"
+msgstr "Thời gian dành từ %s đến %s"
+
+msgid "Time report including all courses and sessions, by teacher"
+msgstr "Báo cáo thời gian bao gồm tất cả khóa học và buổi học, theo giảng viên"
+
+msgid "Time report for course %s"
+msgstr "Báo cáo thời gian cho khóa học %s"
+
+msgid "Time report for session %s"
+msgstr "Báo cáo thời gian cho buổi %s"
+
+msgid "Time report for teacher %s"
+msgstr "Báo cáo thời gian cho giảng viên %s"
+
+msgid "Tutor"
+msgstr "Gia sư"
+
+msgid "Total time"
+msgstr "Tổng thời gian"
+
+msgid "Code"
+msgstr "Mã"
+
+msgid "Tutor name"
+msgstr "Tên gia sư"
+
+msgid "Time spent in portal"
+msgstr "Thời gian dành trên cổng"
+
+msgid "First login in platform"
+msgstr "Đăng nhập đầu tiên trên nền tảng"
+
+msgid "Latest login in platform"
+msgstr "Đăng nhập gần nhất trên nền tảng"
+
+msgid "Number of students"
+msgstr "Số lượng học viên"
+
+msgid "Number of works"
+msgstr "Số lượng bài tập"
+
+msgid "Last work"
+msgstr "Bài tập cuối cùng"
+
+msgid "h"
+msgstr "g"
+
+msgid "Access denied"
+msgstr "Truy cập bị từ chối"
+
+msgid "Add"
+msgstr "Thêm"
+
+msgid "An error occurred. Please try again."
+msgstr "Đã xảy ra lỗi. Vui lòng thử lại."
+
+msgid "Back"
+msgstr "Quay lại"
+
+msgid "Cancel"
+msgstr "Hủy"
+
+msgid "Category exists"
+msgstr "Danh mục đã tồn tại"
+
+msgid "Check the gradebook and its dependencies."
+msgstr "Kiểm tra sổ điểm và các phụ thuộc của nó."
+
+msgid "Course"
+msgstr "Khóa học"
+
+msgid "Course list"
+msgstr "Danh sách khóa học"
+
+msgid "Depends on assessments"
+msgstr "Phụ thuộc vào các đánh giá"
+
+msgid "Detail"
+msgstr "Chi tiết"
+
+msgid "Edit"
+msgstr "Chỉnh sửa"
+
+msgid "Gradebooks"
+msgstr "Sổ điểm"
+
+msgid "Loading"
+msgstr "Đang tải"
+
+msgid "Mandatory courses"
+msgstr "Khóa học bắt buộc"
+
+msgid "Minimum number of assessments to validate"
+msgstr "Số lượng đánh giá tối thiểu để xác thực"
+
+msgid "Name"
+msgstr "Tên"
+
+msgid "Name or course code"
+msgstr "Tên hoặc mã khóa học"
+
+msgid "No"
+msgstr "Không"
+
+msgid "No results found"
+msgstr "Không tìm thấy kết quả"
+
+msgid "Not found"
+msgstr "Không tìm thấy"
+
+msgid "Number of assessments to validate in dependencies"
+msgstr "Số lượng đánh giá để xác thực trong các phụ thuộc"
+
+msgid "Other courses"
+msgstr "Các khóa học khác"
+
+msgid "Other courses passed"
+msgstr "Các khóa học khác đã hoàn thành"
+
+msgid "Passed"
+msgstr "Đạt"
+
+msgid "Reset"
+msgstr "Đặt lại"
+
+msgid "Save"
+msgstr "Lưu"
+
+msgid "Search"
+msgstr "Tìm kiếm"
+
+msgid "The required number exceeds the selected dependencies."
+msgstr "Số lượng yêu cầu vượt quá các phụ thuộc đã chọn."
+
+msgid "This gradebook has no dependency"
+msgstr "Sổ điểm này không có phụ thuộc"
+
+msgid "Update successful"
+msgstr "Cập nhật thành công"
+
+msgid "Users"
+msgstr "Người dùng"
+
+msgid "Weight"
+msgstr "Trọng số"
+
+msgid "Yes"
+msgstr "Có"
+
+msgid "Special exports"
+msgstr "Xuất đặc biệt"
+
+msgid "Special create full backup"
+msgstr "Tạo bản sao lưu đầy đủ đặc biệt"
+
+msgid "Special let me select items"
+msgstr "Để tôi chọn mục đặc biệt"
+
+msgid "This is a very heavy operation. Run it outside normal usage hours."
+msgstr "Đây là thao tác rất nặng. Hãy chạy ngoài giờ sử dụng thông thường."
+
+msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
+msgstr "Các tài liệu ở dạng nháp (chưa xuất bản) được đưa vào xuất: tên tệp kết thúc bằng (#) trước phần mở rộng."
+
+msgid "Selecting a session also includes the base course documents."
+msgstr "Chọn một phiên cũng bao gồm tài liệu của khóa học cơ sở."
+
+msgid "No documents to export."
+msgstr "Không có tài liệu để xuất."
+
+msgid "Create a backup"
+msgstr "Tạo bản sao lưu"
+
+msgid "Partial score: some answers have not been reviewed yet."
+msgstr "Điểm một phần: một số câu trả lời chưa được chấm."
+
+msgid "All answers to this question have a score."
+msgstr "Tất cả câu trả lời cho câu hỏi này đã có điểm."
+
+msgid "Attempt ID"
+msgstr "ID lần làm"
+
+msgid "Attempt moved to recycle bin"
+msgstr "Lần làm đã chuyển vào thùng rác"
+
+msgid "Attempt restored"
+msgstr "Lần làm đã được khôi phục"
+
+msgid "Could not load recycle bin"
+msgstr "Không thể tải thùng rác"
+
+msgid "Could not load the answers to grade"
+msgstr "Không thể tải các câu trả lời cần chấm"
+
+msgid "Could not restore attempt"
+msgstr "Không thể khôi phục lần làm"
+
+msgid "Deleted at"
+msgstr "Đã xóa lúc"
+
+msgid "Deleted exercise attempts can be restored with their saved answers."
+msgstr "Các lần làm bài tập đã xóa có thể được khôi phục cùng câu trả lời đã lưu."
+
+msgid "Full review"
+msgstr "Xem xét đầy đủ"
+
+msgid "Grade by question"
+msgstr "Chấm theo câu hỏi"
+
+msgid "Hot Potatoes"
+msgstr "Hot Potatoes"
+
+msgid "No answer to this question yet."
+msgstr "Chưa có câu trả lời cho câu hỏi này."
+
+msgid "Not scored yet"
+msgstr "Chưa chấm điểm"
+
+msgid "Only answers not scored yet"
+msgstr "Chỉ các câu trả lời chưa chấm"
+
+msgid "Open the full review to see this answer."
+msgstr "Mở xem xét đầy đủ để xem câu trả lời này."
+
+msgid "Recycle bin"
+msgstr "Thùng rác"
+
+msgid "Restore this exercise attempt?"
+msgstr "Khôi phục lần làm bài tập này?"
+
+msgid "Save score"
+msgstr "Lưu điểm"
+
+msgid "Score saved"
+msgstr "Đã lưu điểm"
+
+msgid "Scores saved here only update the answer and the attempt total. Learners are not notified and the attempts stay pending until you validate the full review."
+msgstr "Điểm lưu tại đây chỉ cập nhật câu trả lời và tổng điểm của lần làm. Người học không được thông báo và các lần làm vẫn ở trạng thái chờ cho đến khi bạn xác nhận toàn bộ bài chấm."
+
+msgid "Submission date"
+msgstr "Ngày nộp"
+
+msgid "Submitted on"
+msgstr "Nộp vào"
+
+msgid "This exercise has no question to grade manually."
+msgstr "Bài tập này không có câu hỏi nào cần chấm thủ công."
+
+msgid "This exercise is locked by gradebook."
+msgstr "Bài tập này bị khóa bởi sổ điểm."
+
+msgid "Assign users to URLs from CSV"
+msgstr "Gán người dùng cho URL từ CSV"
+
+msgid "Remove users from URLs with a CSV file"
+msgstr "Xóa người dùng khỏi URL bằng tệp CSV"
+
+msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
+msgstr "Tải lên tệp CSV gồm hai cột: tên người dùng và url. Mỗi url phải bắt đầu bằng https:// và kết thúc bằng /. Các gán hiện có sẽ không bị xóa."
+
+msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Only existing assignments will be removed."
+msgstr "Tải lên tệp CSV gồm hai cột: tên người dùng và url. Mỗi url phải bắt đầu bằng https:// và kết thúc bằng /. Chỉ các gán hiện có sẽ bị xóa."
+
+msgid "Are you sure you want to remove users from URLs in batch?"
+msgstr "Bạn có chắc muốn gỡ người dùng khỏi URL theo lô không?"
+
+msgid "Import report"
+msgstr "Báo cáo nhập"
+
+msgid "Multiple access URL"
+msgstr "URL truy cập đa miền"
+
+msgid "Line %s: empty fields."
+msgstr "Dòng %s: các trường trống."
+
+msgid "Line %s: invalid format. Two columns expected."
+msgstr "Dòng %s: định dạng không hợp lệ. Cần hai cột."
+
+msgid "Line %s: missing username or URL."
+msgstr "Dòng %s: thiếu tên người dùng hoặc URL."
+
+msgid "Line %s: no relation found between user and URL."
+msgstr "Dòng %s: không tìm thấy quan hệ giữa người dùng và URL."
+
+msgid "Line %s: URL '%s' not found."
+msgstr "Dòng %s: không tìm thấy URL '%s'."
+
+msgid "Line %s: user '%s' is already assigned to '%s'."
+msgstr "Dòng %s: người dùng '%s' đã được gán cho '%s'."
+
+msgid "Line %s: user '%s' not found."
+msgstr "Dòng %s: không tìm thấy người dùng '%s'."
+
+msgid "Line %s: user '%s' removed from '%s'."
+msgstr "Dòng %s: đã gỡ người dùng '%s' khỏi '%s'."
+
+msgid "Line %s: user '%s' successfully assigned to '%s'."
+msgstr "Dòng %s: đã gán thành công người dùng '%s' cho '%s'."
+
+msgid "Slack"
+msgstr "Slack"
+
+msgid "Slack channel"
+msgstr "Kênh Slack"
+
+msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
+msgstr "ID kênh (ví dụ: C0123456789) cho thông báo của khóa học này. Để trống để dùng kênh của nền tảng. Hãy mời ứng dụng Slack vào kênh trước."
+
+msgid "this password  is too simple. Use a pass like this"
+msgstr "Mật khẩu không đủ mạnh. Nên sử dụng mật khẩu khác"
+
+msgid "This version will be restored. The current content stays in the history."
+msgstr "Phiên bản này sẽ được khôi phục. Nội dung hiện tại vẫn được giữ trong lịch sử."
+
+msgid "The content has changed. Reload the page and try again."
+msgstr "Nội dung đã thay đổi. Tải lại trang và thử lại."
+
+msgid "Only HTML documents keep versions, from their first change on."
+msgstr "Chỉ tài liệu HTML mới giữ phiên bản, kể từ lần thay đổi đầu tiên."
+
+msgid "Initial content"
+msgstr "Nội dung ban đầu"
+
+msgid "Resources with changes to their title or content. Only the text is kept: dates, settings and the work of the learners are not included."
+msgstr "Tài nguyên có thay đổi tiêu đề hoặc nội dung. Chỉ giữ văn bản: ngày tháng, cài đặt và bài làm của người học không được bao gồm."
+
+msgid "Assign courses to URLs from CSV"
+msgstr "Gán khóa học cho URL từ CSV"
+
+msgid "Remove courses from URLs with a CSV file"
+msgstr "Gỡ khóa học khỏi URL bằng tệp CSV"
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
+msgstr "Tải lên tệp CSV gồm hai cột: code và url. Mỗi url phải bắt đầu bằng https:// và kết thúc bằng /. Các gán hiện có sẽ không bị gỡ."
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Only existing assignments will be removed."
+msgstr "Tải lên tệp CSV gồm hai cột: code và url. Mỗi url phải bắt đầu bằng https:// và kết thúc bằng /. Chỉ các gán hiện có sẽ bị gỡ."
+
+msgid "Are you sure you want to remove courses from URLs in batch?"
+msgstr "Bạn có chắc muốn gỡ khóa học khỏi URL hàng loạt?"
+
+msgid "Back to course assignment page"
+msgstr "Quay lại trang gán khóa học"
+
+msgid "Remove courses"
+msgstr "Gỡ khóa học"
+
+msgid "Line %s: missing course code or URL."
+msgstr "Dòng %s: thiếu mã khóa học hoặc URL."
+
+msgid "Line %s: course '%s' not found."
+msgstr "Dòng %s: không tìm thấy khóa học '%s'."
+
+msgid "Line %s: course '%s' is already assigned to '%s'."
+msgstr "Dòng %s: khóa học '%s' đã được gán cho '%s'."
+
+msgid "Line %s: course '%s' successfully assigned to '%s'."
+msgstr "Dòng %s: khóa học '%s' đã được gán thành công cho '%s'."
+
+msgid "Line %s: course '%s' removed from '%s'."
+msgstr "Dòng %s: khóa học '%s' đã được gỡ khỏi '%s'."
+
+msgid "Line %s: no relation found between course and URL."
+msgstr "Dòng %s: không tìm thấy quan hệ giữa khóa học và URL."
+
+msgid "Number of terms"
+msgstr "Số thuật ngữ"
+
+msgid "Result (edit before import)"
+msgstr "Kết quả (chỉnh sửa trước khi nhập)"
+
+msgid "Detected terms: %s"
+msgstr "Thuật ngữ phát hiện: %s"
+
+msgid "Restore default prompt"
+msgstr "Khôi phục lời nhắc mặc định"
+
+msgid "Errors"
+msgstr "Lỗi"
+
+msgid "Terms"
+msgstr "Thuật ngữ"
+
+msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
+msgstr "Tạo gợi ý bảng thuật ngữ bằng AI, xem/chỉnh sửa kết quả, rồi nhập vào bảng thuật ngữ của khóa học."
+
+msgid "Display users' online status"
+msgstr "Hiển thị trạng thái trực tuyến của người dùng"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "Ai có thể xem danh sách người dùng đang trực tuyến. Với \"Không\", người dùng chỉ thấy trạng thái trực tuyến của bạn bè và các liên hệ trò chuyện của mình."
 
 msgid "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest."
 msgstr "Chỉnh sửa chỉ giới hạn cho người dùng đã đăng ký. Vui lòng đảm bảo bạn chính thức đăng ký khóa học này trước từ danh mục khóa học. Bạn hiện đang sử dụng nó với tư cách là khách."

@@ -57,29 +57,18 @@ function msort($array, $id = 'id', $order = 'asc')
 }
 
 /**
- * @param $array
+ * Sorts strings by the rules of the user's language, and keeps their keys.
  *
- * @return mixed
+ * Collator doesn't need the locales of the server's system, unlike strcoll().
+ *
+ * @param array $array
+ *
+ * @return array
  */
 function utf8_sort($array)
 {
-    $old_locale = setlocale(LC_ALL, 0);
-    $code = api_get_language_isocode();
-    $locale_list = [$code.'.utf8', 'en.utf8', 'en_US.utf8', 'en_GB.utf8'];
-    $try_sort = false;
-
-    foreach ($locale_list as $locale) {
-        $my_local = setlocale(LC_COLLATE, $locale);
-        if ($my_local) {
-            $try_sort = true;
-            break;
-        }
-    }
-
-    if ($try_sort) {
-        uasort($array, 'strcoll');
-    }
-    setlocale(LC_COLLATE, $old_locale);
+    $collator = new Collator(api_get_language_isocode());
+    $collator->asort($array, Collator::SORT_STRING);
 
     return $array;
 }

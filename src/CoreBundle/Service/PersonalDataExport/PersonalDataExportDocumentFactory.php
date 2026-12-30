@@ -19,11 +19,11 @@ use Chamilo\CoreBundle\Entity\TrackELogin;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Serializer\UserToJsonNormalizer;
+use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\CourseBundle\Entity\CAttendanceSheet;
 use Chamilo\CourseBundle\Entity\CForumPost;
 use Chamilo\CourseBundle\Entity\CLpView;
 use Chamilo\CourseBundle\Entity\CQuiz;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
 use Chamilo\CourseBundle\Entity\CSurveyAnswer;
 use DateTimeImmutable;
 use DateTimeInterface;
@@ -103,7 +103,7 @@ final class PersonalDataExportDocumentFactory
             'course_categories' => $collected['CourseCategories'] ?? [],
             'course_votes' => $this->asRatings($collected['CourseVotes'] ?? []),
             'assignment_comments' => $this->asSchemaDocuments(
-                $collected['StudentPublicationComments'] ?? [],
+                $collected['AssignmentComments'] ?? [],
                 'Comment',
                 'Comment',
                 'File',
@@ -350,7 +350,7 @@ final class PersonalDataExportDocumentFactory
             );
         }
 
-        $assignments = $this->entityManager->getRepository(CStudentPublication::class)->findBy(['user' => $userId]);
+        $assignments = $this->entityManager->getRepository(CAssignment::class)->findBy(['user' => $userId]);
         foreach ($assignments as $assignment) {
             $link = $assignment->getFirstResourceLink();
             $course = $link?->getCourse();

@@ -71,12 +71,12 @@
             <span
               v-if="user.status === 'online'"
               class="mdi mdi-circle circle-green mx-2"
-              title="Online"
+              :title="t('Online')"
             ></span>
             <span
               v-else
               class="mdi mdi-circle circle-gray mx-2"
-              title="Offline"
+              :title="t('Offline')"
             ></span>
             <span
               :class="getRoleIcon(user.role)"
@@ -94,7 +94,7 @@
             />
 
             <BaseButton
-              icon="email"
+              icon="email-outline"
               :label="t('Send message')"
               type="primary"
               @click="openMessageModal(user, $event)"
@@ -129,7 +129,7 @@
           </div>
           <div class="mt-3 text-center">
             <h3 class="font-semibold text-gray-90">{{ group.name }}</h3>
-            <p class="mt-1 text-sm text-gray-60">{{ group.description }}</p>
+            <p class="mt-1 text-body-2 text-gray-90">{{ group.description }}</p>
             <a :href="group.url">
               <BaseButton
                 :label="t('See more')"
@@ -172,14 +172,14 @@
           v-model="invitationMessage"
           class="invitation-modal-textarea"
           :aria-label="t('Message')"
-          placeholder="Add a personal message"
+          :placeholder="t('Add a personal message')"
         ></textarea>
         <button
           class="invitation-modal-send"
           type="button"
           @click="sendInvitation"
         >
-          Send message
+          {{ t("Send message") }}
         </button>
       </div>
     </div>
@@ -213,7 +213,7 @@
           <div class="message-user-info">
             <img
               :src="selectedUser.avatar"
-              alt="User avatar"
+              :alt="t('User avatar')"
               class="message-user-avatar"
             />
             <span class="message-user-name">{{ selectedUser.name }}</span>
@@ -382,7 +382,7 @@ const closeInvitationModal = () => {
 }
 const sendInvitation = async () => {
   if (!selectedUser.value) {
-    notification.showErrorNotification("No user selected.")
+    notification.showErrorNotification(t("No user selected."))
     return
   }
 
@@ -396,14 +396,14 @@ const sendInvitation = async () => {
   try {
     const result = await baseService.post("/social-network/user-action", invitationData)
     if (result.success) {
-      notification.showSuccessNotification("Invitation sent successfully.")
+      notification.showSuccessNotification(t("Invitation sent successfully."))
       users.value = users.value.filter((user) => user.id !== selectedUser.value.id)
       selectedUser.value = null
     } else {
       notification.showErrorNotification(result.error)
     }
   } catch (error) {
-    notification.showErrorNotification("An error occurred while sending the invitation.")
+    notification.showErrorNotification(t("An error occurred while sending the invitation."))
     console.error("Error sending invitation:", error)
   }
 
@@ -411,7 +411,7 @@ const sendInvitation = async () => {
 }
 const sendMessage = async () => {
   if (!selectedUser.value) {
-    notification.showErrorNotification("No user selected.")
+    notification.showErrorNotification(t("No user selected."))
     return
   }
 
@@ -425,12 +425,12 @@ const sendMessage = async () => {
   try {
     const result = await baseService.post("/social-network/user-action", messageData)
     if (result.success) {
-      notification.showSuccessNotification("Message sent successfully.")
+      notification.showSuccessNotification(t("Message sent successfully."))
     } else {
-      notification.showErrorNotification("Failed to send message.")
+      notification.showErrorNotification(t("Failed to send message."))
     }
   } catch (error) {
-    notification.showErrorNotification("An error occurred while sending the message.")
+    notification.showErrorNotification(t("An error occurred while sending the message."))
     console.error("Error sending message:", error)
   }
 

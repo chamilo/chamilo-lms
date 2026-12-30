@@ -12,14 +12,22 @@ use Chamilo\CoreBundle\Settings\SettingsManager;
 use Exception;
 use RuntimeException;
 use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\Mime\Part\DataPart;
+use Symfony\Component\Mime\Part\Multipart\FormDataPart;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
+use Throwable;
 
-final class GrokProvider implements AiProviderInterface, AiImageProviderInterface, AiDocumentProviderInterface, AiVideoJobProviderInterface
+final class GrokProvider implements AiProviderInterface, AiImageProviderInterface, AiDocumentProviderInterface, AiVideoJobProviderInterface, AiDocumentProcessProviderInterface
 {
     private const float DEFAULT_TEXT_TIMEOUT = 180.0;
 
     private string $apiKey;
+
+    /**
+     * @var array<string, mixed>
+     */
+    private array $providerConfig = [];
     private ?string $lastTextError = null;
 
     // Text
@@ -59,6 +67,7 @@ final class GrokProvider implements AiProviderInterface, AiImageProviderInterfac
         }
 
         $providerConfig = $config['grok'];
+        $this->providerConfig = $providerConfig;
 
         $this->apiKey = (string) ($providerConfig['api_key'] ?? '');
         if ('' === $this->apiKey) {
@@ -71,8 +80,8 @@ final class GrokProvider implements AiProviderInterface, AiImageProviderInterfac
             throw new RuntimeException('Grok configuration for text processing is missing.');
         }
 
-        $this->textApiUrl = (string) ($textCfg['url'] ?? 'https://api.x.ai/v1/chat/completions');
-        $this->textModel = (string) ($textCfg['model'] ?? 'grok-beta');
+        $this->textApiUrl = (string) ($textCfg['url'] ?? 'https://api.grok.com/v1/chat/completions');
+        $this->textModel = (string) ($textCfg['model'] ?? 'grok-4.7');
         $this->textTemperature = (float) ($textCfg['temperature'] ?? 0.7);
         $this->textMaxTokens = (int) ($textCfg['max_tokens'] ?? 1000);
         $this->textTimeout = $this->normalizeTimeout($textCfg['timeout'] ?? null, self::DEFAULT_TEXT_TIMEOUT);
@@ -80,7 +89,7 @@ final class GrokProvider implements AiProviderInterface, AiImageProviderInterfac
         // IMAGE config (optional)
         $imageCfg = $providerConfig['image'] ?? null;
         if (\is_array($imageCfg)) {
-            $this->imageApiUrl = (string) ($imageCfg['url'] ?? 'https://api.x.ai/v1/images/generations');
+            $this->imageApiUrl = (string) ($imageCfg['url'] ?? 'https://api.grok.com/v1/images/generations');
             $this->imageModel = (string) ($imageCfg['model'] ?? 'grok-imagine-image');
 
             $this->imageDefaultOptions = [
@@ -107,7 +116,7 @@ final class GrokProvider implements AiProviderInterface, AiImageProviderInterfac
         // VIDEO config (optional)
         $videoCfg = $providerConfig['video'] ?? null;
         if (\is_array($videoCfg)) {
-            $this->videoApiUrl = (string) ($videoCfg['url'] ?? 'https://api.x.ai/v1/videos/generations');
+            $this->videoApiUrl = (string) ($videoCfg['url'] ?? 'https://api.grok.com/v1/videos/generations');
             $this->videoModel = (string) ($videoCfg['model'] ?? 'grok-imagine-video');
 
             $this->videoDefaultOptions = [
@@ -378,6 +387,219 @@ final class GrokProvider implements AiProviderInterface, AiImageProviderInterfac
             $toolName,
             $this->documentTimeout,
         );
+    }
+
+    /**
+     * Process a document through the Responses API: upload to /v1/files, reference the file_id, then delete it.
+     *
+     * @param array<string,mixed> $options
+     */
+    public function processDocument(
+        string $prompt,
+        string $toolName,
+        string $filename,
+        string $mimeType,
+        string $binaryContent,
+        array $options = []
+    ): ?string {
+        $userId = $this->getUserId();
+        if (!$userId) {
+            error_log('[AI][Grok][document_process] User not authenticated.');
+
+            return 'Error: User is not authenticated.';
+        }
+
+        $promptTrimmed = trim($prompt);
+        if ('' === $promptTrimmed) {
+            return 'Error: Empty prompt.';
+        }
+
+        if ('' === trim($filename) || '' === trim($mimeType) || '' === $binaryContent) {
+            return 'Error: Missing document payload.';
+        }
+
+        if ('application/pdf' !== strtolower(trim($mimeType))) {
+            return 'Error: Unsupported document type.';
+        }
+
+        $cfg = $this->getTypeConfig('document_process');
+        $textCfg = $this->getTypeConfig('text');
+
+        $url = (string) ($cfg['url'] ?? 'https://api.grok.com/v1/responses');
+        $model = (string) ($options['model'] ?? ($cfg['model'] ?? ($textCfg['model'] ?? $this->textModel)));
+        $temperature = (float) ($options['temperature'] ?? ($cfg['temperature'] ?? ($textCfg['temperature'] ?? $this->textTemperature)));
+        $maxOutputTokens = (int) ($options['max_output_tokens'] ?? ($cfg['max_output_tokens'] ?? ($textCfg['max_output_tokens'] ?? ($textCfg['max_tokens'] ?? $this->textMaxTokens))));
+        $timeout = $this->normalizeTimeout($options['timeout'] ?? ($cfg['timeout'] ?? null), $this->textTimeout);
+
+        $fileId = $this->uploadDocumentFile($filename, $mimeType, $binaryContent, $timeout);
+        if (null === $fileId) {
+            return 'Error: Failed to upload document for processing.';
+        }
+
+        try {
+            $response = $this->httpClient->request('POST', $url, [
+                'headers' => [
+                    'Authorization' => 'Bearer '.$this->apiKey,
+                    'Content-Type' => 'application/json',
+                ],
+                'json' => [
+                    'model' => $model,
+                    'temperature' => $temperature,
+                    'max_output_tokens' => $maxOutputTokens,
+                    // Do not keep the prompt and the answer (which quote the course document) on xAI's servers.
+                    'store' => false,
+                    'input' => [
+                        [
+                            'role' => 'user',
+                            'content' => [
+                                ['type' => 'input_text', 'text' => $promptTrimmed],
+                                ['type' => 'input_file', 'file_id' => $fileId],
+                            ],
+                        ],
+                    ],
+                ],
+                'timeout' => $timeout,
+            ]);
+
+            $raw = (string) $response->getContent(false);
+            $data = json_decode($raw, true);
+
+            if (!\is_array($data)) {
+                error_log('[AI][Grok][document_process] Invalid JSON response: '.mb_substr($raw, 0, 1200));
+
+                return 'Error: Invalid JSON response from Grok.';
+            }
+
+            if (isset($data['error'])) {
+                $msg = \is_array($data['error']) ? ($data['error']['message'] ?? null) : $data['error'];
+                $msg = \is_string($msg) && '' !== trim($msg) ? trim($msg) : 'Grok returned an error response.';
+                error_log('[AI][Grok][document_process] Error response: '.$msg);
+
+                return 'Error: '.$msg;
+            }
+
+            $text = $this->extractResponsesOutputText($data);
+            if ('' === trim($text)) {
+                error_log('[AI][Grok][document_process] Empty output_text.');
+
+                return 'Error: Empty response from Grok.';
+            }
+
+            $usage = $this->extractUsage($data);
+            $this->logRequest(
+                $userId,
+                $toolName,
+                mb_substr($promptTrimmed, 0, 900),
+                $usage['prompt_tokens'],
+                $usage['completion_tokens'],
+                $usage['total_tokens'],
+                'grok'
+            );
+
+            return trim($text);
+        } catch (Throwable $e) {
+            error_log('[AI][Grok][document_process] Exception: '.$e->getMessage());
+
+            return 'Error: '.$e->getMessage();
+        } finally {
+            $this->deleteDocumentFile($fileId);
+        }
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function getTypeConfig(string $type): array
+    {
+        $cfg = $this->providerConfig[$type] ?? null;
+
+        return \is_array($cfg) ? $cfg : [];
+    }
+
+    private function uploadDocumentFile(string $filename, string $mimeType, string $binaryContent, float $timeout): ?string
+    {
+        try {
+            $formData = new FormDataPart([
+                'purpose' => 'assistants',
+                'file' => new DataPart($binaryContent, $filename, $mimeType),
+            ]);
+
+            $response = $this->httpClient->request('POST', 'https://api.grok.com/v1/files', [
+                'headers' => array_merge(
+                    ['Authorization' => 'Bearer '.$this->apiKey],
+                    $formData->getPreparedHeaders()->toArray(),
+                    ['Accept' => 'application/json']
+                ),
+                'body' => $formData->bodyToIterable(),
+                'timeout' => $timeout,
+            ]);
+
+            $raw = (string) $response->getContent(false);
+            $data = json_decode($raw, true);
+
+            if (!\is_array($data)) {
+                error_log('[AI][Grok][files] Invalid JSON response: '.mb_substr($raw, 0, 1200));
+
+                return null;
+            }
+
+            if (isset($data['error'])) {
+                $msg = \is_array($data['error']) ? ($data['error']['message'] ?? null) : $data['error'];
+                error_log('[AI][Grok][files] Error response: '.(\is_string($msg) ? trim($msg) : 'unknown error'));
+
+                return null;
+            }
+
+            $fileId = $data['id'] ?? null;
+            if (!\is_string($fileId) || '' === trim($fileId)) {
+                error_log('[AI][Grok][files] Missing file id in response.');
+
+                return null;
+            }
+
+            return $fileId;
+        } catch (Throwable $e) {
+            error_log('[AI][Grok][files] Upload exception: '.$e->getMessage());
+
+            return null;
+        }
+    }
+
+    private function deleteDocumentFile(string $fileId): void
+    {
+        try {
+            $response = $this->httpClient->request('DELETE', 'https://api.grok.com/v1/files/'.rawurlencode($fileId), [
+                'headers' => ['Authorization' => 'Bearer '.$this->apiKey],
+            ]);
+            $response->getStatusCode();
+        } catch (Throwable $e) {
+            error_log('[AI][Grok][files] Delete exception: '.$e->getMessage());
+        }
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     */
+    private function extractResponsesOutputText(array $data): string
+    {
+        if (isset($data['output_text']) && \is_string($data['output_text'])) {
+            return $data['output_text'];
+        }
+
+        $parts = [];
+        foreach (\is_array($data['output'] ?? null) ? $data['output'] : [] as $item) {
+            if (!\is_array($item) || !\is_array($item['content'] ?? null)) {
+                continue;
+            }
+
+            foreach ($item['content'] as $content) {
+                if (\is_array($content) && 'output_text' === ($content['type'] ?? null) && \is_string($content['text'] ?? null)) {
+                    $parts[] = $content['text'];
+                }
+            }
+        }
+
+        return implode("\n", $parts);
     }
 
     private function buildTextFailureMessage(string $provider): string
@@ -906,7 +1128,7 @@ final class GrokProvider implements AiProviderInterface, AiImageProviderInterfac
             return null;
         }
 
-        $url = 'https://api.x.ai/v1/videos/'.rawurlencode($jobId);
+        $url = 'https://api.grok.com/v1/videos/'.rawurlencode($jobId);
 
         try {
             $resp = $this->httpClient->request('GET', $url, [

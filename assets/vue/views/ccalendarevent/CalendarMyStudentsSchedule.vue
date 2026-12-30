@@ -64,34 +64,34 @@
       :header="t('Event details')"
       :style="{ width: '520px' }"
     >
-      <div class="flex flex-col gap-2 text-sm">
+      <div class="flex flex-col gap-2 text-body-2">
         <div class="font-semibold">
           {{ details.title || "-" }}
         </div>
-        <div class="text-gray-700">
+        <div class="text-gray-90">
           <span class="font-semibold">{{ t("Course") }}:</span>
           {{ details.courseTitle || "-" }}
         </div>
-        <div class="text-gray-700">
+        <div class="text-gray-90">
           <span class="font-semibold">{{ t("From") }}:</span>
           {{ details.start || "-" }}
         </div>
-        <div class="text-gray-700">
+        <div class="text-gray-90">
           <span class="font-semibold">{{ t("Until") }}:</span>
           {{ details.end || "-" }}
         </div>
-        <div class="text-gray-600 text-xs">
+        <div class="text-gray-90 text-caption">
           {{ t("You cannot access the linked course from this view.") }}
         </div>
       </div>
 
       <template #footer>
-        <button
-          class="border rounded px-3 py-2 text-sm bg-white"
+        <BaseButton
+          :label="t('Close')"
+          icon="close"
+          type="tertiary-alternative"
           @click="detailsVisible = false"
-        >
-          {{ t("Close") }}
-        </button>
+        />
       </template>
     </Dialog>
   </div>
@@ -112,6 +112,7 @@ import calendarService from "../../services/calendarService"
 import CalendarSectionHeader from "../../components/ccalendarevent/CalendarSectionHeader.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
+import BaseButton from "../../components/basecomponents/BaseButton.vue"
 
 const { t } = useI18n()
 const route = useRoute()

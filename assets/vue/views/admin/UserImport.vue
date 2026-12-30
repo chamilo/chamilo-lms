@@ -5,6 +5,7 @@ import Column from "primevue/column"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
 import BaseDialog from "../../components/basecomponents/BaseDialog.vue"
+import BaseFileUpload from "../../components/basecomponents/BaseFileUpload.vue"
 import BaseRadioButtons from "../../components/basecomponents/BaseRadioButtons.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
@@ -212,7 +213,7 @@ async function startImport() {
     data.append("resume_import", resume.value ? "1" : "0")
     const response = await baseService.post("/admin/user-import-data", data, {}, options)
     job.value = response.job
-    if (fileInput.value) fileInput.value.value = ""
+    fileInput.value?.clear()
   } catch (exception) {
     running.value = false
     resultsVisible.value = false
@@ -519,19 +520,15 @@ onBeforeUnmount(() => {
         >
           {{ formError }}
         </p>
-        <div class="flex flex-col gap-1">
-          <label for="import_file">{{ t("Import file") }}</label>
-          <input
-            id="import_file"
-            ref="fileInput"
-            name="import_file"
-            type="file"
-            :accept="`.${format}`"
-            class="border border-gray-300 rounded px-3 py-2"
-            :disabled="busy || pending"
-            required
-          />
-        </div>
+        <BaseFileUpload
+          id="import_file"
+          ref="fileInput"
+          name="import_file"
+          :accept="`.${format}`"
+          :disabled="busy || pending"
+          :label="t('Import file')"
+          required
+        />
         <BaseRadioButtons
           v-model="format"
           name="file_type"
@@ -586,11 +583,11 @@ onBeforeUnmount(() => {
       <section class="flex flex-col gap-2">
         <p>{{ t("The CSV file must look like this") }} ({{ t("Fields in bold are mandatory.") }})</p>
         <pre
-          class="w-full overflow-auto bg-gray-100 border-s-4 border-gray-400 p-4 rounded-md text-sm font-mono"
+          class="w-full overflow-auto bg-gray-15 border-s-4 border-gray-50 p-4 rounded-md text-sm font-mono"
         ><template v-for="(field, index) in fields" :key="field"><strong v-if="required.has(field)">{{ field }}</strong><template v-else>{{ field }}</template>{{ index + 1 < fields.length ? ',' : '\n' }}</template>{{ fields.map((field) => examples[field] ?? 'xxx').join(',') }}</pre>
         <p>{{ t("The XML file must look like this") }} ({{ t("Fields in bold are mandatory.") }})</p>
         <pre
-          class="w-full overflow-auto bg-gray-100 border-s-4 border-gray-400 p-4 rounded-md text-sm font-mono"
+          class="w-full overflow-auto bg-gray-15 border-s-4 border-gray-50 p-4 rounded-md text-sm font-mono"
         >&lt;?xml version="1.0" encoding="UTF-8"?&gt;
 &lt;Contacts&gt;
   &lt;Contact&gt;

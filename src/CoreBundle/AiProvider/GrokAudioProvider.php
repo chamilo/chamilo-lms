@@ -11,7 +11,9 @@ use RuntimeException;
 /** xAI Text-to-Speech REST adapter; returns MP3 bytes without requesting timestamps. */
 final class GrokAudioProvider extends AbstractAudioProvider
 {
-    private const string ENDPOINT = 'https://api.x.ai/v1/tts';
+    private const string ENDPOINT = 'https://api.grok.com/v1/tts';
+    // Deprecated: deliberately not redirected, so that administrators update their configuration.
+    private const string DEPRECATED_ENDPOINT = 'https://api.x.ai/v1/tts';
 
     protected function providerName(): string
     {
@@ -21,7 +23,11 @@ final class GrokAudioProvider extends AbstractAudioProvider
     protected function resolveModel(array $audio): string
     {
         // Keep credentials restricted to the official service, even if a URL is configured.
-        if (self::ENDPOINT !== ($audio['url'] ?? self::ENDPOINT)) {
+        $url = $audio['url'] ?? self::ENDPOINT;
+        if (self::DEPRECATED_ENDPOINT === $url) {
+            throw new RuntimeException('The Grok speech endpoint '.self::DEPRECATED_ENDPOINT.' is deprecated and may stop working at any time. An administrator should set "audio.url" of the "grok" provider to '.self::ENDPOINT.' in the AI Helpers configuration (Administration > Settings > AI helpers > AI providers connection data). Grok narration is disabled until then.');
+        }
+        if (self::ENDPOINT !== $url) {
             throw new RuntimeException('Invalid Grok speech endpoint.');
         }
         $language = $audio['language'] ?? 'auto';

@@ -40,6 +40,9 @@ switch ($action) {
         break;
     case 'delete_skill':
         if (api_is_platform_admin() || api_is_hrm()) {
+            if (false === Security::check_token('get')) {
+                exit;
+            }
             // Close the session as we don't need it any further
             session_write_close();
             echo $skill->delete($_REQUEST['skill_id']);
@@ -482,8 +485,9 @@ switch ($action) {
         $itemId = isset($_REQUEST['item_id']) ? (int) $_REQUEST['item_id'] : 0;
         $skillId = isset($_REQUEST['skill_id']) ? (int) $_REQUEST['skill_id'] : 0;
         $userId = isset($_REQUEST['user_id']) ? (int) $_REQUEST['user_id'] : 0;
-        $courseId = isset($_REQUEST['course_id']) ? (int) $_REQUEST['course_id'] : 0;
-        $sessionId = isset($_REQUEST['session_id']) ? (int) $_REQUEST['session_id'] : 0;
+        // The course and session come from the context that api_is_allowed_to_edit() checked.
+        $courseId = api_get_course_int_id();
+        $sessionId = api_get_session_id();
         $resultId = isset($_REQUEST['result_id']) ? (int) $_REQUEST['result_id'] : 0;
 
         if (!empty($typeId) && !empty($itemId) && !empty($skillId) && !empty($userId) && !empty($courseId)) {
@@ -498,7 +502,7 @@ switch ($action) {
                 exit;
             }
 
-            $session = api_get_session_entity($sessionId);
+            $session = $sessionId ? api_get_session_entity($sessionId) : null;
             // Close the session as we don't need it any further
             session_write_close();
 
@@ -507,28 +511,30 @@ switch ($action) {
                 ['itemId' => $itemId, 'itemType' => $typeId, 'skill' => $skillId]
             );
 
-            if ($skillRelItem) {
-                $criteria = [
-                    'user' => $userId,
-                    'skillRelItem' => $skillRelItem,
-                ];
-                $skillRelItemRelUser = $em->getRepository(SkillRelItemRelUser::class)->findOneBy($criteria);
-                if ($skillRelItemRelUser) {
-                    $em->remove($skillRelItemRelUser);
-                    $em->flush();
-                    $skillRelItemRelUser = null;
-                } else {
-                    $skillRelItemRelUser = new SkillRelItemRelUser();
-                    $skillRelItemRelUser
-                        ->setUser($user)
-                        ->setSkillRelItem($skillRelItem)
-                        ->setResultId($resultId)
-                        ->setCreatedBy($creatorId)
-                        ->setUpdatedBy($creatorId)
-                    ;
-                    $em->persist($skillRelItemRelUser);
-                    $em->flush();
-                }
+            if (!$skillRelItem || !SkillModel::canAssignCourseSkillItem($skillRelItem, $user, $course, $session)) {
+                exit;
+            }
+
+            $criteria = [
+                'user' => $userId,
+                'skillRelItem' => $skillRelItem,
+            ];
+            $skillRelItemRelUser = $em->getRepository(SkillRelItemRelUser::class)->findOneBy($criteria);
+            if ($skillRelItemRelUser) {
+                $em->remove($skillRelItemRelUser);
+                $em->flush();
+                $skillRelItemRelUser = null;
+            } else {
+                $skillRelItemRelUser = new SkillRelItemRelUser();
+                $skillRelItemRelUser
+                    ->setUser($user)
+                    ->setSkillRelItem($skillRelItem)
+                    ->setResultId($resultId)
+                    ->setCreatedBy($creatorId)
+                    ->setUpdatedBy($creatorId)
+                ;
+                $em->persist($skillRelItemRelUser);
+                $em->flush();
             }
             echo SkillModel::getUserSkillStatusLabel($skillRelItem, $skillRelItemRelUser, false);
         }
@@ -549,10 +555,11 @@ switch ($action) {
 
         $skillId = isset($_REQUEST['skill_id']) ? (int) $_REQUEST['skill_id'] : 0;
         $userId = isset($_REQUEST['user_id']) ? (int) $_REQUEST['user_id'] : 0;
-        $courseId = isset($_REQUEST['course_id']) ? (int) $_REQUEST['course_id'] : 0;
-        $sessionId = isset($_REQUEST['session_id']) ? (int) $_REQUEST['session_id'] : null;
+        // The course and session come from the context that api_is_allowed_to_edit() checked.
+        $courseId = api_get_course_int_id();
+        $sessionId = api_get_session_id();
 
-        if (empty($skillId) || empty($userId)) {
+        if (empty($skillId) || empty($userId) || empty($courseId)) {
             exit;
         }
 
@@ -576,6 +583,10 @@ switch ($action) {
             if (empty($session)) {
                 exit;
             }
+        }
+
+        if (!SkillModel::canAssignCourseSkill($skill, $user, $course, $session)) {
+            exit;
         }
 
         $skillUserRepo = $em->getRepository(\Chamilo\CoreBundle\Entity\SkillRelUser::class);

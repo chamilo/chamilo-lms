@@ -192,51 +192,81 @@ final readonly class GlobalReportingQueryService
             );
         }
 
-        $courseIds = [];
-        $queries = [
-            [
-                'SELECT DISTINCT subscription.c_id
-                   FROM course_rel_user subscription
-                   INNER JOIN access_url_rel_course access_course
-                       ON access_course.c_id = subscription.c_id
-                  WHERE subscription.user_id = :currentUserId
-                    AND access_course.access_url_id = :accessUrlId',
-                [],
-            ],
-            [
-                'SELECT DISTINCT session_course.c_id
-                   FROM session_rel_course session_course
-                   INNER JOIN session_rel_user relation
-                       ON relation.session_id = session_course.session_id
-                   INNER JOIN access_url_rel_session access_session
-                       ON access_session.session_id = relation.session_id
-                  WHERE relation.user_id = :currentUserId
-                    AND access_session.access_url_id = :accessUrlId',
-                [],
-            ],
-            [
-                'SELECT DISTINCT relation.c_id
-                   FROM session_rel_course_rel_user relation
-                   INNER JOIN access_url_rel_session access_session
-                       ON access_session.session_id = relation.session_id
-                  WHERE relation.user_id = :currentUserId
-                    AND access_session.access_url_id = :accessUrlId',
-                [],
-            ],
+        return array_keys($this->getScopedCourseContexts($context));
+    }
+
+    /**
+     * The courses a non-administrator may report on, being their teacher, tutor, coach, session administrator or
+     * human resources manager. Being a learner gives no access.
+     *
+     * @return array<int, array<int, true>|null> per course id: null when the base course and all its sessions are
+     *                                           in scope, otherwise the ids of the only sessions that are
+     */
+    public function getScopedCourseContexts(GlobalReportingContext $context): array
+    {
+        $parameters = [
+            'currentUserId' => $context->currentUserId(),
+            'accessUrlId' => $context->accessUrlId,
         ];
 
-        foreach ($queries as [$sql]) {
-            foreach ($this->fetchIntegerColumn($sql, [
-                'currentUserId' => $context->currentUserId(),
-                'accessUrlId' => $context->accessUrlId,
-            ]) as $courseId) {
-                $courseIds[$courseId] = $courseId;
-            }
+        $contexts = [];
+        foreach ($this->fetchIntegerColumn(
+            'SELECT DISTINCT subscription.c_id
+               FROM course_rel_user subscription
+               INNER JOIN access_url_rel_course access_course
+                   ON access_course.c_id = subscription.c_id
+              WHERE subscription.user_id = :currentUserId
+                AND access_course.access_url_id = :accessUrlId
+                AND (subscription.status = :teacherStatus
+                    OR subscription.is_tutor = 1
+                    OR subscription.relation_type = :followedRelation)',
+            [
+                ...$parameters,
+                'teacherStatus' => self::COURSE_STATUS_TEACHER,
+                'followedRelation' => self::COURSE_RELATION_TYPE_HUMAN_RESOURCES,
+            ],
+        ) as $courseId) {
+            $contexts[$courseId] = null;
         }
 
-        ksort($courseIds);
+        $sessionCourses = $this->connection->fetchAllAssociative(
+            'SELECT session_course.c_id AS courseId, session_course.session_id AS sessionId
+               FROM session_rel_course session_course
+               INNER JOIN session_rel_user relation
+                   ON relation.session_id = session_course.session_id
+               INNER JOIN access_url_rel_session access_session
+                   ON access_session.session_id = relation.session_id
+              WHERE relation.user_id = :currentUserId
+                AND relation.relation_type IN (:humanResources, :generalCoach, :sessionAdmin)
+                AND access_session.access_url_id = :accessUrlId
+              UNION
+             SELECT relation.c_id AS courseId, relation.session_id AS sessionId
+               FROM session_rel_course_rel_user relation
+               INNER JOIN access_url_rel_session access_session
+                   ON access_session.session_id = relation.session_id
+              WHERE relation.user_id = :currentUserId
+                AND relation.status = :courseCoach
+                AND access_session.access_url_id = :accessUrlId',
+            [
+                ...$parameters,
+                'humanResources' => self::SESSION_RELATION_TYPE_HUMAN_RESOURCES,
+                'generalCoach' => self::SESSION_RELATION_TYPE_GENERAL_COACH,
+                'sessionAdmin' => self::SESSION_RELATION_TYPE_SESSION_ADMIN,
+                'courseCoach' => self::SESSION_STATUS_COURSE_COACH,
+            ],
+        );
+        foreach ($sessionCourses as $row) {
+            $courseId = (int) $row['courseId'];
+            if (\array_key_exists($courseId, $contexts) && null === $contexts[$courseId]) {
+                continue;
+            }
 
-        return array_values($courseIds);
+            $contexts[$courseId][(int) $row['sessionId']] = true;
+        }
+
+        ksort($contexts);
+
+        return $contexts;
     }
 
     /**
@@ -835,7 +865,7 @@ final readonly class GlobalReportingQueryService
 
         $assignments = (int) $this->connection->fetchOne(
             'SELECT COUNT(publication.iid)
-               FROM c_student_publication publication
+               FROM c_assignment publication
               WHERE publication.user_id IN (:studentIds)
                 AND publication.parent_id IS NOT NULL
                 AND publication.active IN (0, 1)',

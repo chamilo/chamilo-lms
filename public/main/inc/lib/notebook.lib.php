@@ -199,7 +199,7 @@ class NotebookManager
 
         // Empty state
         if (empty($notebooks)) {
-            echo '<div class="rounded-2xl border border-dashed border-gray-200 p-10 text-center text-gray-600 bg-white">
+            echo '<div class="rounded-2xl border border-dashed border-gray-25 p-10 text-center text-gray-90 bg-white">
                     <div class="text-lg font-medium mb-1">'.get_lang('No notes yet').'</div>
                     <div class="text-sm">'.get_lang('Create your first note to get started.').'</div>
                   </div>';
@@ -227,14 +227,14 @@ class NotebookManager
                 Display::url(
                     Display::getMdiIcon(ActionIcon::EDIT, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Edit')),
                     $editUrl,
-                    ['class' => 'text-sky-700 hover:text-sky-800', 'aria-label' => get_lang('Edit')]
+                    ['class' => 'text-primary hover:text-primary', 'aria-label' => get_lang('Edit')]
                 ).
                 Display::url(
                     Display::getMdiIcon(ActionIcon::DELETE, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Delete')),
                     $delUrl,
                     [
                         'onclick' => "return confirmation('".addslashes($item->getTitle())."');",
-                        'class'   => 'text-rose-600 hover:text-rose-700',
+                        'class'   => 'text-danger hover:text-danger',
                         'aria-label' => get_lang('Delete'),
                     ]
                 ).
@@ -243,19 +243,19 @@ class NotebookManager
             // Sanitize description for safe display (keeps basic formatting)
             $desc = Security::remove_XSS($item->getDescription(), COURSEMANAGERLOWSECURITY);
 
-            echo '<div class="bg-white shadow-sm rounded-2xl p-5 border border-gray-100">';
+            echo '<div class="bg-white shadow-sm rounded-2xl p-5 border border-gray-25">';
             echo '<div class="flex items-start justify-between gap-4">';
             echo '<div class="min-w-0">';
             echo '<div class="flex items-center gap-2">';
-            echo '<h3 class="font-semibold text-gray-900 text-lg leading-snug break-words">'.$item->getTitle().'</h3>';
+            echo '<h3 class="font-semibold text-gray-90 text-lg leading-snug break-words">'.$item->getTitle().'</h3>';
             echo '<span class="inline-flex">'.$session_img.'</span>';
             echo '</div>';
-            echo '<div class="prose prose-sm max-w-none text-gray-700 mt-2">'.$desc.'</div>';
+            echo '<div class="prose prose-sm max-w-none text-gray-90 mt-2">'.$desc.'</div>';
             echo '</div>';
             echo $actions;
             echo '</div>';
 
-            echo '<div class="mt-3 text-xs text-gray-500">';
+            echo '<div class="mt-3 text-xs text-gray-90">';
             echo get_lang('Creation date').': '.Display::dateToStringAgoAndLongDate($item->getCreationDate()).$updateValue;
             echo '</div>';
             echo '</div>';

@@ -79,12 +79,19 @@ class SessionCourseCopyController extends AbstractController
             $legacyCourse = $builder->build((int) $origin->getId(), $course->getCode());
 
             $restorer = new CourseRestorer($legacyCourse);
+            $restorer->isCopy = true;
             $restorer->restore($course->getCode(), (int) $destination->getId());
         } catch (Throwable) {
             return $this->json(['error' => 'Copy failed'], 500);
         }
 
-        return $this->json(['ok' => true]);
+        return $this->json([
+            'ok' => true,
+            // The errors themselves are in the PHP error log (COURSE_RESTORE), not sent to the browser.
+            'failedTools' => $restorer->getFailedTools(),
+            'scormImportDisabled' => $restorer->isScormImportDisabled(),
+            'gradebookKept' => $restorer->isGradebookKept(),
+        ]);
     }
 
     /**

@@ -389,7 +389,8 @@ Feature: Users management as admin
     And I am on "/reporting/learners"
     And wait for the page to be loaded when ready
     Then I should see "student lastname"
-    Then I click the "a, button" icon in the row for "student lastname"
+    # Not the first button of the row, which edits the learner.
+    Then I click the ".mdi-eye" icon in the row for "student lastname"
     And wait for the page to be loaded
     And I click the ".mdi-account-key" element
     And wait very long for the page to be loaded

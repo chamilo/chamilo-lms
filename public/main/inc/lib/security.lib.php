@@ -304,6 +304,11 @@ class Security
      *
      * @return mixed Filtered string or array
      */
+    public static function shouldFilterTeacherHtml(mixed $setting): bool
+    {
+        return false === $setting || 0 === $setting || 'false' === $setting || '0' === $setting;
+    }
+
     public static function remove_XSS($var, int $user_status = null, bool $filter_terms = false)
     {
         if (null === $var) {
@@ -327,7 +332,11 @@ class Security
         }
 
         if (COURSEMANAGERLOWSECURITY == $user_status) {
-            return $var; // No filtering.
+            if (!self::shouldFilterTeacherHtml(api_get_setting('security.teacher_use_js'))) {
+                return $var;
+            }
+
+            $user_status = COURSEMANAGER;
         }
 
         static $purifier = [];

@@ -37,6 +37,7 @@ class SettingsCurrentFixtures extends Fixture implements FixtureGroupInterface
         'multiple_url_hide_disabled_settings',
         'login_is_email',
         'proxy_settings',
+        'teacher_use_js',
         'login_max_attempt_before_blocking_account',
         'permanently_remove_deleted_files',
         'allow_use_sub_language',
@@ -3125,6 +3126,12 @@ class SettingsCurrentFixtures extends Fixture implements FixtureGroupInterface
                     'name' => 'anonymous_autoprovisioning',
                     'title' => 'Auto-provision more anonymous users',
                     'comment' => 'Dynamically creates new anonymous users to support high visitor traffic.',
+                ],
+                [
+                    'name' => 'teacher_use_js',
+                    'title' => 'Teachers can use JavaScript in WYSIWYG editors',
+                    'comment' => 'When disabled, apply the teacher HTMLPurifier profile to content that was explicitly marked as trusted teacher HTML. Scripts and unsafe HTML attributes are removed from those paths. This is a global setting for all access URLs.',
+                    'selected_value' => 'true',
                 ],
                 [
                     'name' => 'admins_can_set_users_pass',

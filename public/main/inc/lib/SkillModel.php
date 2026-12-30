@@ -2629,6 +2629,11 @@ class SkillModel extends Model
 
         $url = trim($url);
 
+        // Browsers read "/\host" like "//host".
+        if (str_contains($url, '\\')) {
+            return null;
+        }
+
         // Block protocols/hosts and javascript URLs
         if (preg_match('#^(https?:)?//#i', $url) || preg_match('#^\s*javascript:#i', $url)) {
             return null;

@@ -205,6 +205,71 @@ final class ResourceNodeVoterLearnerVisibilityTest extends AbstractApiTest
     }
 
     /**
+     * The first course of the resource must not close it to the teachers of the Closed course that shares it.
+     */
+    public function testATeacherOfAClosedCourseReadsItsDocumentWhenAnotherCourseHidesIt(): void
+    {
+        foreach ([Course::HIDDEN, Course::CLOSED] as $visibility) {
+            $first = $this->bootstrapScenario('first_'.$visibility);
+            $closed = $this->bootstrapScenario('second_'.$visibility);
+            $documentId = $this->document($first['course'], ResourceLink::VISIBILITY_PUBLISHED);
+
+            $em = $this->getEntityManager();
+            $em->clear();
+            $em->find(Course::class, $first['course']->getId())->setVisibility($visibility);
+            $course = $em->find(Course::class, $closed['course']->getId())->setVisibility(Course::CLOSED);
+            $em->find(CDocument::class, $documentId)->getResourceNode()->addResourceLink(
+                (new ResourceLink())->setCourse($course)->setVisibility(ResourceLink::VISIBILITY_PUBLISHED)
+            );
+            $em->flush();
+
+            $this->assertTrue($this->mayOpenFile($closed['teacher'], $documentId));
+            $this->assertTrue($this->mayOpenFile($closed['coach'], $documentId));
+            $this->assertFalse($this->mayOpenFile($closed['courseLearner'], $documentId));
+            $this->assertFalse($this->mayOpenFile($closed['sessionLearner'], $documentId));
+        }
+    }
+
+    /**
+     * SessionVoter refuses the coach once the session is over: a request without the session must not be a way
+     * around it.
+     */
+    public function testACoachStopsReadingTheClosedCourseWhenTheirSessionIsOver(): void
+    {
+        $ctx = $this->bootstrapScenario('closed_over');
+        $documentId = $this->document($ctx['course'], ResourceLink::VISIBILITY_PUBLISHED);
+
+        $em = $this->getEntityManager();
+        $em->clear();
+        $course = $em->find(Course::class, $ctx['course']->getId())->setVisibility(Course::CLOSED);
+        $courseCoach = $em->find(User::class, $this->createUser('rnv_course_coach_over')->getId());
+        $session = $em->find(Session::class, $ctx['session']->getId());
+        $session->addUserInCourse(Session::COURSE_COACH, $courseCoach, $course);
+        $em->flush();
+
+        foreach ([$ctx['coach'], $courseCoach] as $coach) {
+            $this->assertTrue($this->mayOpenFile($coach, $documentId));
+        }
+
+        foreach ([Session::INVISIBLE => false, Session::LIST_ONLY => false, Session::READ_ONLY => true] as $visibility => $mayOpen) {
+            $em = $this->getEntityManager();
+            $em->clear();
+            $em->find(Session::class, $ctx['session']->getId())
+                ->setAccessStartDate(new DateTime('-2 months'))
+                ->setAccessEndDate(new DateTime('-1 month'))
+                ->setCoachAccessStartDate(new DateTime('-2 months'))
+                ->setCoachAccessEndDate(new DateTime('-1 month'))
+                ->setVisibility($visibility)
+            ;
+            $em->flush();
+
+            foreach ([$ctx['coach'], $courseCoach] as $coach) {
+                $this->assertSame($mayOpen, $this->mayOpenFile($coach, $documentId), $coach->getUsername().' '.$visibility);
+            }
+        }
+    }
+
+    /**
      * The rights that come from the teachers of the resource, and not from the request, end too.
      */
     public function testATeacherDoesNotTeachTheResourcesOfAHiddenCourse(): void

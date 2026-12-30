@@ -60,7 +60,7 @@ final class LoginRedirectResolverTest extends TestCase
 
         yield 'canonical HRM key' => [['ROLE_HR'], '{"HRM":"reporting/learners","DRH":"reporting"}', '/reporting/learners'];
 
-        yield 'empty canonical HRM key' => [['ROLE_HR'], '{"HRM":"","DRH":"reporting"}', '/'];
+        yield 'empty canonical HRM key' => [['ROLE_HR'], '{"HRM":"","DRH":"reporting"}', '/home'];
 
         yield 'legacy home' => [['ROLE_STUDENT'], '{"STUDENT":"user_portal.php"}', '/home'];
 
@@ -68,29 +68,29 @@ final class LoginRedirectResolverTest extends TestCase
 
         yield 'query and fragment' => [['ROLE_STUDENT'], '{"STUDENT":"sessions?page=2#current"}', '/sessions?page=2#current'];
 
-        yield 'empty configuration' => [['ROLE_STUDENT'], '', '/'];
+        yield 'empty configuration' => [['ROLE_STUDENT'], '', '/home'];
 
-        yield 'missing configuration' => [['ROLE_STUDENT'], null, '/'];
+        yield 'missing configuration' => [['ROLE_STUDENT'], null, '/home'];
 
-        yield 'invalid JSON' => [['ROLE_STUDENT'], '{', '/'];
+        yield 'invalid JSON' => [['ROLE_STUDENT'], '{', '/home'];
 
-        yield 'invalid value type' => [['ROLE_STUDENT'], '{"STUDENT":["sessions"]}', '/'];
+        yield 'invalid value type' => [['ROLE_STUDENT'], '{"STUDENT":["sessions"]}', '/home'];
 
-        yield 'no profile configured' => [['ROLE_STUDENT'], '{"ADMIN":"admin"}', '/'];
+        yield 'no profile configured' => [['ROLE_STUDENT'], '{"ADMIN":"admin"}', '/home'];
 
-        yield 'user without a profile role' => [['ROLE_USER'], '{"STUDENT":"sessions"}', '/'];
+        yield 'user without a profile role' => [['ROLE_USER'], '{"STUDENT":"sessions"}', '/home'];
 
-        yield 'absolute URL' => [['ROLE_STUDENT'], '{"STUDENT":"https://example.invalid"}', '/'];
+        yield 'absolute URL' => [['ROLE_STUDENT'], '{"STUDENT":"https://example.invalid"}', '/home'];
 
-        yield 'network-path reference' => [['ROLE_STUDENT'], '{"STUDENT":"//example.invalid"}', '/'];
+        yield 'network-path reference' => [['ROLE_STUDENT'], '{"STUDENT":"//example.invalid"}', '/home'];
 
-        yield 'backslash reference' => [['ROLE_STUDENT'], json_encode(['STUDENT' => '/\example.invalid']), '/'];
+        yield 'backslash reference' => [['ROLE_STUDENT'], json_encode(['STUDENT' => '/\example.invalid']), '/home'];
 
-        yield 'encoded authority' => [['ROLE_STUDENT'], '{"STUDENT":"/%2fexample.invalid"}', '/'];
+        yield 'encoded authority' => [['ROLE_STUDENT'], '{"STUDENT":"/%2fexample.invalid"}', '/home'];
 
-        yield 'header injection' => [['ROLE_STUDENT'], json_encode(['STUDENT' => "/sessions\r\nLocation: //example.invalid"]), '/'];
+        yield 'header injection' => [['ROLE_STUDENT'], json_encode(['STUDENT' => "/sessions\r\nLocation: //example.invalid"]), '/home'];
 
-        yield 'encoded control' => [['ROLE_STUDENT'], '{"STUDENT":"/sessions%0d%0a"}', '/'];
+        yield 'encoded control' => [['ROLE_STUDENT'], '{"STUDENT":"/sessions%0d%0a"}', '/home'];
     }
 
     /**
@@ -126,8 +126,8 @@ final class LoginRedirectResolverTest extends TestCase
 
         $router = $this->createStub(RouterInterface::class);
         $router->method('generate')->willReturnCallback(
-            static fn (string $name, array $parameters = []): string => 'index' === $name
-                ? '/'
+            static fn (string $name, array $parameters = []): string => 'home' === $name
+                ? '/home'
                 : '/course/'.$parameters['cid'].'/home?sid='.$parameters['sid']
         );
 

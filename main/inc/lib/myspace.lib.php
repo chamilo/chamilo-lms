@@ -4652,7 +4652,7 @@ class MySpace
 
         // Deactivate
         $tblUser = Database::get_main_table(TABLE_MAIN_USER);
-        $sql = "UPDATE $tblUser SET active = 0 WHERE user_id = $userId";
+        $sql = "UPDATE $tblUser SET active = 0, confirmation_token = CASE WHEN confirmation_token LIKE 'emailconfirm%' THEN NULL ELSE confirmation_token END WHERE user_id = $userId";
 
         return (bool) Database::query($sql);
     }

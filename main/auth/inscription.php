@@ -889,12 +889,12 @@ if ($form->validate()) {
                 Display::display_footer();
                 exit;
             } elseif (api_get_setting('allow_registration') === 'confirmation') {
-                // 1. Send mail to the user
+                // 1. set account inactive
+                UserManager::disable($user_id);
+
+                // 2. Send mail to the user
                 $thisUser = api_get_user_entity($user_id);
                 UserManager::sendUserConfirmationMail($thisUser);
-
-                // 2. set account inactive
-                UserManager::disable($user_id);
 
                 // 3. exit the page
                 unset($user_id);

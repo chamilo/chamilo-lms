@@ -234,6 +234,7 @@ import { useFormatDate } from "../../composables/formatDate"
 import { useNotification } from "../../composables/notification"
 import { useConfirmation } from "../../composables/useConfirmation"
 import * as skillService from "../../services/skillService"
+import { toLocalPath } from "../../utils/localPath"
 
 const VALUES = Array.from({ length: 10 }, (_, index) => ({ label: String(index + 1), value: index + 1 }))
 
@@ -249,11 +250,7 @@ const hasError = ref(false)
 const isSaving = ref(false)
 
 // Only a path of this site: the address can come from anywhere.
-const origin = computed(() => {
-  const value = String(route.query.origin || "")
-
-  return /^\/(?![/\\])/.test(value) ? value : ""
-})
+const origin = computed(() => toLocalPath(route.query.origin))
 
 function shareLinks(badge) {
   const url = encodeURIComponent(`${window.location.origin}/badge/${badge.id}`)

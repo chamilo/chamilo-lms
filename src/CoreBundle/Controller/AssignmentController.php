@@ -26,6 +26,7 @@ use Chamilo\CoreBundle\Repository\CourseRelUserRepository;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentGroupCategoryResolver;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentHtmlSubmission;
+use Chamilo\CoreBundle\Service\Assignment\AssignmentScoreLock;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentSessionCoachAccess;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentSubmissionLimit;
 use Chamilo\CoreBundle\Service\Assignment\MobileAssignmentSubmissionAccess;
@@ -1040,6 +1041,35 @@ class AssignmentController extends AbstractController
             'success' => true,
             'deleted' => $count,
         ]);
+    }
+
+    #[Route('/submissions/{id}/correction', name: 'chamilo_core_assignment_delete_correction', requirements: ['id' => '\d+'], methods: ['DELETE'])]
+    public function deleteCorrection(
+        int $id,
+        EntityManagerInterface $em,
+        CAssignmentRepository $repo,
+        AssignmentScoreLock $scoreLock,
+    ): JsonResponse {
+        $submission = $repo->find($id);
+        if (!$submission instanceof CAssignment) {
+            throw $this->createNotFoundException('Assignment submission not found.');
+        }
+        // As the deletion of every correction: on the assignment, which the learner who owns the submission cannot edit.
+        $this->assertSubmissionContext($submission);
+        $this->denyAccessUnlessGranted('EDIT', $submission->getPublicationParent()?->getResourceNode());
+        if ($scoreLock->isLocked($submission->getQualification())) {
+            throw $this->createAccessDeniedException('The correction of this submission can no longer be changed.');
+        }
+
+        $correction = $submission->getCorrection();
+        if (null === $correction) {
+            throw $this->createNotFoundException('This submission has no correction.');
+        }
+        $em->remove($correction);
+        $submission->setExtensions(null);
+        $em->flush();
+
+        return new JsonResponse(null, Response::HTTP_NO_CONTENT);
     }
 
     #[Route('/{assignmentId}/download-package', name: 'chamilo_core_assignment_download_package', methods: ['GET'])]

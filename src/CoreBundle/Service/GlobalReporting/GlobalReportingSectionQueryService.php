@@ -32,6 +32,7 @@ use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Repository\SessionRepository;
 use Chamilo\CoreBundle\Repository\SkillRepository;
 use Chamilo\CoreBundle\Security\Authorization\LoginAsAuthorizationChecker;
+use Chamilo\CoreBundle\Service\Assignment\AssignmentSubmissionUrl;
 use Chamilo\CoreBundle\Service\Reporting\LearningPathExerciseResults;
 use Chamilo\CoreBundle\Service\Reporting\ReportIpVisibility;
 use Chamilo\CoreBundle\Service\Reporting\ReportSqlDialect;
@@ -3166,7 +3167,7 @@ final readonly class GlobalReportingSectionQueryService
 
         $skills = $this->skillDetailRows($userId, $courseId, $sessionId);
         $tests = $this->exerciseDetailRows($userId, $courseId, $sessionId);
-        $assignments = $this->assignmentDetailRows($userId, $courseId, $sessionId);
+        $assignments = $this->assignmentDetailRows($context, $userId, $courseId, $sessionId);
         $canEditWorkTime = $this->learnerWorkTime->canEdit($context, $userId, $courseId, $sessionId);
         $editable = [];
         foreach ($assignments as &$assignment) {
@@ -3280,7 +3281,7 @@ final readonly class GlobalReportingSectionQueryService
     /**
      * @return array<int, array<string, mixed>>
      */
-    private function assignmentDetailRows(int $userId, int $courseId, int $sessionId): array
+    private function assignmentDetailRows(GlobalReportingContext $context, int $userId, int $courseId, int $sessionId): array
     {
         if (!$this->hasTables(['c_assignment', 'resource_link'])) {
             return [];
@@ -3313,7 +3314,8 @@ final readonly class GlobalReportingSectionQueryService
                     result.qualification,
                     result.sent_date AS sentDate,
                     '.$deadlineSelect.',
-                    parent.iid AS assignmentId
+                    parent.iid AS assignmentId,
+                    resource_link.group_id AS groupId
                FROM c_assignment result
                INNER JOIN c_assignment parent ON parent.iid = result.parent_id
                INNER JOIN resource_link ON resource_link.resource_node_id = result.resource_node_id'.$assignmentJoin.'
@@ -3324,15 +3326,20 @@ final readonly class GlobalReportingSectionQueryService
             $parameters,
             $types,
         );
+        $canOpenResults = $this->learnerLearningPathReport->canOpenResults($context, $userId, $courseId, $sessionId);
+        // The assignments in Vue do not show the submissions to the human resources managers of the course.
+        $usesLegacyPage = !$canOpenResults && api_is_hrm_of_course($courseId, 0);
+        $courseNodeId = (int) $this->connection->fetchOne('SELECT resource_node_id FROM course WHERE id = ?', [$courseId]);
         foreach ($rows as &$row) {
             $row['id'] = (int) $row['id'];
             $row['documentId'] = (int) $row['documentId'];
             $row['assignmentId'] = (int) $row['assignmentId'];
-            $row['detailsUrl'] = '/main/work/view.php?'.http_build_query([
-                'cid' => $courseId,
-                'sid' => $sessionId,
-                'id' => $row['id'],
-            ]);
+            $row['detailsUrl'] = match (true) {
+                $canOpenResults => AssignmentSubmissionUrl::create($courseNodeId, $row['assignmentId'], $row['id'], $courseId, $sessionId, (int) $row['groupId']),
+                $usesLegacyPage => '/main/work/view.php?'.http_build_query(['cid' => $courseId, 'sid' => $sessionId, 'id' => $row['id']]),
+                default => null,
+            };
+            unset($row['groupId']);
         }
         unset($row);
 

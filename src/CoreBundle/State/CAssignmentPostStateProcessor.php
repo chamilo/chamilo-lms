@@ -16,6 +16,7 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Event\AssignmentCreatedEvent;
 use Chamilo\CoreBundle\Event\Events;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentGroupCategoryResolver;
+use Chamilo\CoreBundle\Service\Assignment\AssignmentScoreLock;
 use Chamilo\CoreBundle\Service\Gradebook\GradebookLinkManager;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CoreBundle\State\CourseGroup\CourseGroupManager;
@@ -31,6 +32,7 @@ use DateTimeZone;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Routing\RouterInterface;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
@@ -58,6 +60,7 @@ final class CAssignmentPostStateProcessor implements ProcessorInterface
         private readonly CAssignmentFollowRepository $followRepository,
         private readonly EventDispatcherInterface $eventDispatcher,
         private readonly SettingsCourseManager $courseSettings,
+        private readonly AssignmentScoreLock $scoreLock,
     ) {}
 
     public function process(
@@ -159,6 +162,13 @@ final class CAssignmentPostStateProcessor implements ProcessorInterface
             $this->applyResourceLanguage($publication, $payload);
 
             if (\array_key_exists('qualification', $payload)) {
+                if ('file' === $publication->getFiletype()
+                    && $previous instanceof CAssignment
+                    && (float) $payload['qualification'] !== $previous->getQualification()
+                    && $this->scoreLock->isLocked($previous->getQualification())
+                ) {
+                    throw new AccessDeniedHttpException('The score of this submission can no longer be changed.');
+                }
                 $publication->setQualification((float) $payload['qualification']);
 
                 // Store who graded (qualificator) and when.

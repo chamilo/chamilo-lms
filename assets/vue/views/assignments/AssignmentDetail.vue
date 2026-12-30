@@ -212,6 +212,15 @@
     </div>
   </div>
 
+  <!-- The submission named in the address: the links of the notifications and of the reports -->
+  <CorrectAndRateModal
+    v-if="linkedSubmission"
+    v-model="linkedSubmissionVisible"
+    :flags="{ allowText: allowTextFlag || (isTeacherUI && !forceStudentView), allowFile: allowFileFlag }"
+    :item="linkedSubmission"
+    @comment-sent="submissionListKey++"
+  />
+
   <BaseDialogConfirmCancel
     v-model:is-visible="exportPdfDialogVisible"
     :title="t('Export to PDF')"
@@ -231,7 +240,7 @@
   </BaseDialogConfirmCancel>
 </template>
 <script setup>
-import { ref, computed, onMounted, watch } from "vue"
+import { ref, computed, nextTick, onMounted, watch } from "vue"
 import { useRoute, useRouter } from "vue-router"
 import { useI18n } from "vue-i18n"
 import { getCourseContext } from "../../utils/courseContext"
@@ -245,6 +254,7 @@ import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
 import BaseDialogConfirmCancel from "../../components/basecomponents/BaseDialogConfirmCancel.vue"
 import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
+import CorrectAndRateModal from "../../components/assignments/CorrectAndRateModal.vue"
 import StudentSubmissionList from "../../components/assignments/StudentSubmissionList.vue"
 import TeacherSubmissionGroupList from "../../components/assignments/TeacherSubmissionGroupList.vue"
 import TeacherSubmissionList from "../../components/assignments/TeacherSubmissionList.vue"
@@ -374,7 +384,36 @@ onMounted(async () => {
     notification.showErrorNotification(e)
     return
   }
-  await Promise.all([loadAddedDocuments(), loadFollowStatus()])
+  await Promise.all([loadAddedDocuments(), loadFollowStatus(), openLinkedSubmission()])
+})
+
+const linkedSubmission = ref(null)
+const linkedSubmissionVisible = ref(false)
+
+async function openLinkedSubmission() {
+  const submissionId = Number(route.query.submission || 0)
+  if (!submissionId) return
+  try {
+    const submission = await assignmentService.getPublication(submissionId, buildCidParams())
+    if (submission.publicationParent?.iid !== assignmentId) {
+      notification.showErrorNotification(t("Invalid submission"))
+      return
+    }
+    linkedSubmission.value = submission
+    // The dialog loads its content when it goes from closed to open.
+    await nextTick()
+    linkedSubmissionVisible.value = true
+  } catch (e) {
+    notification.showErrorNotification(e)
+  }
+}
+
+// Once closed, reloading the page does not open it again.
+watch(linkedSubmissionVisible, (visible) => {
+  if (visible) return
+  const query = { ...route.query }
+  delete query.submission
+  router.replace({ query })
 })
 
 async function toggleFollow() {

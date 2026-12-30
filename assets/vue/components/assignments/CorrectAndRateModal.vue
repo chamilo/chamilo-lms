@@ -61,6 +61,40 @@
         />
       </section>
 
+      <!-- Files of the submission and of its correction -->
+      <div
+        v-if="props.item.downloadUrl || correctionTitle"
+        class="flex flex-wrap items-center gap-2"
+        data-testid="assignment-submission-files"
+      >
+        <BaseButton
+          v-if="props.item.downloadUrl"
+          :label="t('Download')"
+          :to-url="props.item.downloadUrl"
+          icon="download"
+          size="small"
+          type="primary-alternative"
+        />
+        <BaseButton
+          v-if="correctionTitle && props.item.correctionDownloadUrl"
+          :label="t('Correction')"
+          :title="correctionTitle"
+          :to-url="props.item.correctionDownloadUrl"
+          icon="check"
+          size="small"
+          type="success"
+        />
+        <BaseButton
+          v-if="correctionTitle && props.item.correctionDownloadUrl && !forceStudentView && !scoreLocked"
+          :label="`${t('Delete')}: ${t('Correction')}`"
+          icon="delete"
+          size="small"
+          type="danger"
+          data-testid="assignment-delete-correction"
+          @click="deleteCorrection"
+        />
+      </div>
+
       <!-- AI Task Grader -->
       <section v-if="canUseAiTaskGrader">
         <SectionHeader
@@ -167,7 +201,7 @@
               @click="applyAiFeedbackToComment"
             />
             <BaseButton
-              v-if="aiSuggestedScore !== null && !forceStudentView"
+              v-if="aiSuggestedScore !== null && !forceStudentView && !scoreLocked"
               :disabled="aiBusy"
               :label="t('Apply score')"
               icon="confirm"
@@ -216,7 +250,7 @@
 
         <!-- Not BaseInputNumber: the score needs one decimal at most and the locale of the platform -->
         <div
-          v-if="!forceStudentView"
+          v-if="!forceStudentView && !scoreLocked"
           class="field"
         >
           <FloatLabel variant="on">
@@ -422,6 +456,35 @@ const isEditor = securityStore.isCourseAdmin || securityStore.isTeacher
 // this was the one place that only matched the exact string "true", so ?isStudentView=1
 // silently did nothing here.
 const forceStudentView = computed(() => !isEditor || platform.isStudentViewActive)
+
+// With work.block_assignment_score_edition, only an administrator changes a score already given or its correction.
+const scoreLocked = computed(
+  () =>
+    platform.getSetting("work.block_assignment_score_edition") === "true" &&
+    !securityStore.isAdmin &&
+    Number(props.item?.qualification || 0) !== 0,
+)
+
+const correctionDeleted = ref(false)
+const correctionTitle = computed(() => (correctionDeleted.value ? "" : String(props.item?.correctionTitle || "")))
+
+/**
+ * Asks for confirmation, then deletes the correction of the submission.
+ */
+function deleteCorrection() {
+  requireConfirmation({
+    accept: async () => {
+      try {
+        await assignmentService.deleteCorrection(props.item.iid)
+        correctionDeleted.value = true
+        notification.showSuccessNotification(t("Deleted"))
+        emit("commentSent")
+      } catch (e) {
+        notification.showErrorNotification(e)
+      }
+    },
+  })
+}
 
 const { relativeDatetime } = useFormatDate()
 const comments = ref([])
@@ -810,6 +873,7 @@ watch(
     if (!newVal) return
 
     comment.value = ""
+    correctionDeleted.value = false
     sendMail.value = false
     teacherOnly.value = false
     selectedFile.value = null
